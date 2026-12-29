@@ -1,8 +1,12 @@
-import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress
+import CnLaw.Kernel.Syntax.Tree.Nominal
+import CnLaw.Semantics.Constitution.History
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
+import CnLaw.Kernel.Metadata.Declarations
+import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.PowerVocabulary
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»
 import CnLaw.Semantics.Constitution.Editions
-import CnLaw.Kernel.LegalModel.Attributes
-import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
+import CnLaw.Semantics.Shared.OpenEnumeration
 
 /-!
 # 全国人大其他明列及开放职权（第62条第10—16项）
@@ -25,71 +29,121 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 /-! ## 第62条第10—15项：明列职权及行为对象 -/
 
 open CnLaw.Syntax CnLaw.Objects
-open CnLaw.Semantics.Constitution.CongressStatus (highest standing)
-/- 第10至15项明列职权。第12项要求对象确为常委会的决定，其是否不适当另行认定。
-对 actor、action、subject 联合匹配；仅对常委会决定这个对象行使改变或撤销权时才使用不适当事实，其它明列事项按各自行为判断。 -/
+open CnLaw.Syntax.Static GeneralPrinciple StateInstitution
 
-/-- A legacy vocabulary view of the already compiled clauses, preserving their
-numbered group and source frame. The qualifier test uses the exact attachment's
-head instead of another item's or predicate's condition. -/
-@[legal_auxiliary "Project the explicit listed vocabulary from the native source frames"]
-def listedItemRoutesFor
-    (authority : NumberedAuthority NKind ObjectId SourcePayloadBinding ObjectId) :
-    List (List (Action × Subject)) :=
-  authority.governedRows.filterMap fun (_, clauses) =>
-    let pairs := clauses.flatMap fun clause =>
-      let actions := clause.actions.filterMap Action.ofObjectId
-      (clause.targetIdentities.filterMap Subject.ofObjectId).flatMap fun target =>
-        actions.map (·, target)
-    -- The enumeration is of legal grants, not of their repeated source occurrences.
-    if pairs.isEmpty then none else some pairs.eraseDups
+private structure ListedRoute where
+  action : Action
+  subject : Subject
+  constrained : Bool
+  qualified : Bool
 
-@[legal_auxiliary "Read only the open scope from the native authority"]
-def residualBasesFor
-    (authority : NumberedAuthority NKind ObjectId SourcePayloadBinding ObjectId) :
-    List ResidualPowerBasis :=
-  authority.openRows.filterMap fun (_, basis, context) => do
-    let bound := context.values.filterMap fun node => node.binding.bind (·.identity)
-    guard ([highest.rank, highest.power, highest.category, authority.exercise].all bound.contains &&
-      highest.frame.modality? == some .definition &&
-      highest.frame.subjectBinding?.bind (·.referent) == some (.organization authority.actor))
-    ResidualPowerBasis.ofObjectId basis
+private structure ListedScope where
+  actor : ObjectId
+  items : List (List ListedRoute)
 
-@[legal_auxiliary "The actual decision qualifier remains attached to its own source frame"]
-def listedPowerFor
-    (authority : NumberedAuthority NKind ObjectId SourcePayloadBinding ObjectId)
+private def decisionScope {db : Registry Edition} {key} {s : Selected db key}
+    (arg : Cursor s) : Option Bool := do
+  let holder ← arg.role .nmod
+  let head ← arg.nominalHead.toOption
+  let qualifier ← (← head.parent?).role .amod
+  let owner := (← (query s `powers.committee).toOption).cursor
+  let unsuitable := (← (query s `powers.impropriety).toOption).cursor
+  guard (holder.node.start ≤ owner.id && owner.id ≤ holder.id)
+  guard (qualifier.node.start ≤ unsuitable.id && unsuitable.id ≤ qualifier.id)
+  let peer ← (owner.resolve `CongressStatus.standing.npcscTerm).toOption
+  return peer.targetKey == CongressStatus.article57.key `standing &&
+    unsuitable.identity == some ⟨"cn.qualifier.inappropriate"⟩
+
+private def subjects {db : Registry Edition} {key} {s : Selected db key}
+    (arg : Cursor s) : Option (List Subject) := do
+  let heads := fun (nodes : List (Cursor s)) => nodes.mapM fun c => do
+    Subject.ofObjectId (← (← c.nominalHead.toOption).identity)
+  if let some group := arg.projectedGroup then return ← heads group.members
+  if let some target := arg.identity.bind Subject.ofObjectId then return [target]
+  let group ← (← arg.role .nmod).projectedGroup
+  heads group.members
+
+private def routes {db : Registry Edition} {key} {s : Selected db key}
+    (list child : Cursor s) : Option (List ListedRoute) := do
+  let rows := (s.record.tree.rows.drop child.node.start).take (child.id - child.node.start)
+  let mut exercises := []
+  for row in rows do
+    unless row.grammar.category == .lex .VERB do continue
+    let .token _ := row.shape | continue
+    let some [value] := row.value | continue
+    let some action := value.identity.bind Action.ofObjectId | continue
+    let [name] := row.names | none
+    let power ← (list.powerItem (← child.node.row.grammar.address)).toOption
+    let clause ← (power.action name).toOption
+    let [arg] := clause.arguments | none
+    let limited := !(clause.conditions.isEmpty && clause.qualifications.isEmpty &&
+      clause.prohibitions.isEmpty)
+    exercises := (action,arg,limited) :: exercises
+  let some (_,target,_) := exercises.head? | return []
+  guard (exercises.all fun (_,arg,_) => arg.id == target.id)
+  let values ← subjects target
+  let qualified := values.contains .standingCommitteeDecision && (decisionScope target).getD false
+  return values.flatMap fun subject => exercises.reverse.map fun (action,_,constrained) =>
+    ⟨action,subject,constrained,qualified⟩
+
+private def listedScope (edition : Edition) : Option ListedScope := do
+  let db ← (History.registryFor [article1,article2,CongressStatus.article57,article62]).toOption
+  let s ← (db.atEdition (article62.key `powers) edition).toOption
+  let list := (← (query s `powers.items).toOption).cursor
+  let actor ← (← (← (← list.parent?).parent?).role .nsubj).objectId.toOption
+  let groups ← (← list.children).mapM (routes list)
+  return ⟨actor, groups.filter (!·.isEmpty)⟩
+
+@[legal_auxiliary "Project the numbered action and object pairs from one edition"]
+def listedItemRoutesFor (edition : Edition) : Option (List (List (Action × Subject))) := do
+  let scope ← listedScope edition
+  return scope.items.map fun rows => rows.map fun r => (r.action,r.subject)
+
+@[legal_auxiliary "Check the residual scope against the standing classification in the same edition"]
+def residualScope (edition : Edition) : Option (ObjectId × ResidualPowerBasis) := do
+  let db ← (History.registryFor [article1,article2,CongressStatus.article57,article62]).toOption
+  let s ← (db.atEdition (article62.key `powers) edition).toOption
+  let h ← (db.atEdition (CongressStatus.article57.key `highest) edition).toOption
+  let list := (← (query s `powers.items).toOption).cursor
+  let child ← (← list.children).getLast?
+  let item ← (list.powerItem (← child.node.row.grammar.address)).toOption
+  let actor ← (← item.subject).objectId.toOption
+  guard ((← (query h `highest.classification).toOption).cursor.modality == some .definition)
+  guard ((← (query h `highest.congress).toOption).cursor.binding.bind (·.referent) == some (.object actor))
+  let inside := fun name => do
+    let hit ← (query s name).toOption
+    guard (item.item.node.start ≤ hit.id && hit.id < item.item.id)
+    return hit.cursor
+  for (fromName,toName) in [(`powers.residualRank,`highest.rank),
+      (`powers.residualPowerDomain,`highest.power),(`powers.residualAuthorityKind,`highest.category)] do
+    let a ← (← inside fromName).identity
+    let b ← (← (query h toName).toOption).cursor.identity
+    guard (a == b)
+  let verb ← ((← inside `powers.exerciseResidual).resolve `powers.exerciseAuthorityTerm).toOption
+  guard (verb.targetKey == article62.key `powers && verb.origin.id == (← (query s `powers.exerciseListed).toOption).id)
+  guard ((← inside `powers.residualExtent).binding.any (·.meaning == some (.enumerationExtent .nonExhaustive)))
+  let basis ← ResidualPowerBasis.ofObjectId (← (← inside `powers.residual).identity)
+  return (actor,basis)
+
+/-- Keep the linked qualifier on the same governed object. An absent
+or ambiguous interpretation cannot establish a grant. -/
+@[legal_auxiliary "Evaluate one exact action and subject in the selected list"]
+private def listedPowerFor (authority : ListedScope)
     (actor : OrgId) (action : Action) (subject : Subject) (impropriety : FactStatus) : FactStatus :=
-  if actor != authority.actor || authority.mode != .power then .negated else
-    let clauses := authority.governedRows.flatMap Prod.snd
-    let matching := clauses.filter fun clause =>
-      (clause.actions.filterMap Action.ofObjectId).contains action &&
-      (clause.targetIdentities.filterMap Subject.ofObjectId).contains subject
-    match matching with
-    | [clause] =>
-      if !clause.conditions.isEmpty || !clause.restrictions.isEmpty then .undetermined
-      else if subject != .standingCommitteeDecision then .established
-      else if clause.sourceFrames.any (fun frame =>
-        frame.predicate.bind Action.ofObjectId == some action &&
-          (frame.argumentAt? .obj).any fun target =>
-            target.nominalFrames.any fun nominal =>
-              Subject.ofObjectId nominal.head == some subject &&
-                (nominal.attachments.any fun edge =>
-                  edge.role == .nmod && edge.governed.source == nominal.headBinding.source &&
-                    (match edge.facet with
-                    | .bound modifier =>
-                      (modifier.referent <|> modifier.value.map ObjectRef.object) == some standing.committee
-                    | .predication _ => false)) &&
-                (nominal.directQualifications.any fun edge =>
-                  edge.role == .amod &&
-                    edge.modifier.value == ⟨"cn.qualifier.inappropriate"⟩)) then impropriety
-      else .undetermined
+  if actor != authority.actor then .negated else
+    match authority.items.flatten.filter (fun row => row.action == action && row.subject == subject) with
     | [] => .negated
+    | [route] =>
+      if route.constrained then .undetermined
+      else if subject != .standingCommitteeDecision then .established
+      else if route.qualified then impropriety else .undetermined
     | _ => .undetermined
 
 @[legal_model] def listedPower (actor : OrgId) (action : Action) (subject : Subject)
     (impropriety : FactStatus) : FactStatus :=
-  listedPowerFor (StateInstitution.powers.modelInEdition ⟨.amended2018, by decide⟩).expected
-    actor action subject impropriety
+  match listedScope .amended2018 with
+  | some scope => listedPowerFor scope actor action subject impropriety
+  | none => .undetermined
 
 @[deprecated listedPower (since := "2026-12-20"), legal_auxiliary "旧查询入口转发到正式条文派生模型"]
 abbrev listed (actor : OrgId) (action : Action) (subject : Subject)
@@ -119,9 +173,11 @@ basis 是针对具体 matter 的外部依据评估；即使机关为人大，缺
     (basis : Option (Matter → FactStatus)) : FactStatus :=
   let other : ComparisonConditions.Residual Matter :=
     .explicit (fun m => (basis.map (fun assess => assess m)).getD .undetermined)
-  let authority := (StateInstitution.powers.modelInEdition ⟨.amended2018, by decide⟩).expected
-  (FactStatus.ofBool (actor == authority.actor && authority.mode == .power &&
-    (residualBasesFor authority).contains .highestStatePowerOrganMatter)).and (other.assess .negated matter)
+  match residualScope .amended2018 with
+  | none => .undetermined
+  | some (holder,ground) =>
+    (FactStatus.ofBool (actor == holder && ground == .highestStatePowerOrganMatter)).and
+      (other.assess .negated matter)
 
 @[deprecated residualPower (since := "2026-12-20"), legal_auxiliary "旧查询入口转发到正式条文派生模型"]
 abbrev otherPower {Matter : Type} (actor : OrgId) (matter : Matter)

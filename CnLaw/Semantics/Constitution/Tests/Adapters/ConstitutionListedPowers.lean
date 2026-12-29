@@ -41,23 +41,19 @@ private def listedPairsItemIndependentRows : List (List (Action × Subject)) :=
 
 @[legal_auxiliary "从正式条文树读取按印刷项分组的权能"]
 private def listedPairsItemRoutes : List (List (Action × Subject)) :=
-  listedItemRoutesFor CongressPowers.current.expected
+  (listedItemRoutesFor .amended2018).getD []
 
 @[legal_auxiliary "Independently checked open-scope basis"]
 private def residualIndependentBases : List ResidualPowerBasis := [.highestStatePowerOrganMatter]
 
 @[legal_auxiliary "Project the open basis from the same selected authority"]
 private def residualActualBases : List ResidualPowerBasis :=
-  residualBasesFor CongressPowers.current.expected
+  ((residualScope .amended2018).map Prod.snd).toList
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 900000 in
 @[legal_auxiliary "一次核对所有编号项的短语配对与正式句树"]
 private theorem listedPairsItemRowsMatch : listedPairsItemIndependentRows = listedPairsItemRoutes := by
   decide +kernel
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 900000 in
 @[legal_auxiliary "Verify the open scope independently of the closed enumeration"]
 private theorem residualBasesMatch : residualIndependentBases = residualActualBases := by
   decide +kernel
