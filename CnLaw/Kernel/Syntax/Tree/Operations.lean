@@ -166,4 +166,47 @@ def Cursor.relation {Time Instant : Type} [DecidableEq E] [Hashable E]
   return ⟨fun role => roles.lookup role, ⟨identity,[reading],attributes.reverse.map fun (name,value) =>
     ⟨identity,name,value,active,.interpreted reading⟩⟩⟩
 
+/-- A conclusion under a definition. The condition plan is compiled once
+from the clause. Its input occurrences remain distinct even when two
+objects happen to have the same identity. -/
+structure DefinitionCase (s : Selected db key) where
+  private mk ::
+  effect : Cursor s
+  result : Cursor s
+  value : ObjectId
+  inputs : List (Lean.Name × Cursor s × ObjectId)
+  plan : CompiledCondition Facts
+
+/-- Bind only conditions with real object identities. The conclusion must
+come from the actual predicate of this clause, never a sibling clause. -/
+def Hit.definitionCase {owner : Lean.Name} (clause : Hit s owner)
+    (effect result : Cursor s) : Except Failure (DefinitionCase s) := do
+  unless clause.node.row.grammar.category == .S &&
+      clause.node.children.contains effect.id && effect.modality == some .definition &&
+      effect.node.start ≤ result.id && result.id ≤ effect.id do throw .wrongSource
+  let some value := result.identity | throw .missingEvidence
+  let .ok plan := interpret clause | throw .invalidTree
+  let bindings ← plan.inputs.mapM fun name => do
+    let occurrence := (← query s name).cursor
+    let some id := occurrence.identity | throw .missingEvidence
+    return (name,occurrence,id)
+  return ⟨effect,result,value,bindings,plan⟩
+
+def DefinitionCase.evaluate (c : DefinitionCase s) (force : FactStatus)
+    (observe : Cursor s → ObjectId → FactStatus) : FactStatus × Option ObjectId :=
+  let facts : Facts := fun name =>
+    match c.inputs.lookup name with
+    | some (node,id) => observe node id
+    | none => .undetermined
+  let status := force.and (c.plan.evaluate facts)
+  (status, if status == .established then some c.value else none)
+
+theorem DefinitionCase.conclusion_iff (c : DefinitionCase s) (force : FactStatus)
+    (observe : Cursor s → ObjectId → FactStatus) (id : ObjectId) :
+    (c.evaluate force observe).2 = some id ↔
+      (c.evaluate force observe).1 = .established ∧ c.value = id := by
+  unfold evaluate
+  simp only
+  split <;> simp_all
+
 end CnLaw.Syntax.Static

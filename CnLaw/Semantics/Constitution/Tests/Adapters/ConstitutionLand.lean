@@ -1,80 +1,79 @@
 -- @audit-support
-import CnLawNormVerify.CheckedSentence
-import CnLaw.Kernel.Syntax.Query.SourceQueries.Contracts
+import Lean.Elab.Tactic.Basic
+import CnLaw.Semantics.Constitution.Tests.Adapters.Reviewed
+import CnLaw.Kernel.Syntax.Tree.Operations
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«010-Land»
 
-/-! 第十条第一款。城市土地归属由树中的主体、关系和证据查询确定。
-其余句保留为尚未接入本比较的独立记录。 -/
+/-! 第十条第一款。仅城市土地归属已与独立规范记录对照。 -/
 namespace CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionLand
-open CnLawNormVerify
-open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.LegalModel
-open CnLaw.Semantics.Constitution.Land
-open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
-open CnLawNormVerify.ArticleAlignment
+open CnLawNormVerify CnLawNormVerify.ArticleAlignment CnLaw.Syntax.Static
+open CnLaw.Objects CnLaw.Organization GeneralPrinciple Land
 
-def projection := article10.reviewProjection.get
-def current := urbanLand.modelAtKnown .amended2018
-private def articles : List CompiledArticle := normverify_compiled_articles
+private def urban {db : Registry Edition} {key : ProvisionId}
+    {s : Selected db key} (root : Cursor s) (kind : NKind) : Option Norm := do
+  let [subject,predicate,_] ← root.children | none
+  let [location,parcel] ← subject.children | none
+  let [city,_] ← location.children | none
+  let [land] ← parcel.children | none
+  let [relation,holding] ← predicate.children | none
+  let [state,mode] ← holding.children | none
+  let clause ← (query s `urbanLand).toOption
+  let plan ← (clause.definitionCase predicate state).toOption
+  guard (clause.id == root.id && location.node.row.grammar.attachment == .adjunction &&
+    relation.identity == some ⟨"cn.constitution.art10.urbanLandHolding"⟩ &&
+    mode.identity == some ⟨"cn.constitution.art10.stateLandOwnership"⟩ &&
+    plan.value == ⟨"cn-prc"⟩ &&
+    plan.inputs.map (·.2.1.id) == [city.id,land.id] &&
+    plan.inputs.map (·.2.2.key) == ["cn.constitution.art10.urbanArea","cn.constitution.art10.land"])
+  let statuses := [FactStatus.established,.negated,.undetermined]
+  for force in statuses do
+    for parcelStatus in statuses do
+      for area in statuses do
+        let actual := plan.evaluate force fun node _ =>
+          if node.id == land.id then parcelStatus else area
+        let expected := FactStatus.all [force,parcelStatus,area]
+        guard (actual == (expected,if expected == .established then some ⟨"cn-prc"⟩ else none))
+  simplePredication root kind
 
-abbrev OwnershipQuery :=
-  FactStatus → (ObjectId → FactStatus) → Option (FactStatus × Option ObjectId)
+def ownership : CheckedSentence.Binding Edition :=
+  ⟨article10,reviewed2018 [article1,article10] article10 `urbanLand
+    [`urbanLand.normEffect] .definition urban⟩
 
-abbrev UrbanHoldingRule := RulePair.Rule (FactStatus × FactStatus × FactStatus)
-  (PropertyAttribution ObjectId (ObjectId × ObjectId)) FactStatus
+#guard ownership.describe.isSome
 
-/-- This adapter only renders the actual selected rule conclusion for the
-independent Norm comparison. Selection failure is not unknown case evidence. -/
-def ownershipResult (query : SourceQuery ReviewTypeBinding UrbanHoldingRule)
-    (force : FactStatus) (facts : ObjectId → FactStatus) :
+/- The independent snapshot is not used to compute this theorem. The
+closed part reads the actual 2018 selection, then reduction leaves only
+the input function and the external applicability evidence. -/
+private def selected (force : FactStatus) (facts : ObjectId → FactStatus) :
     Option (FactStatus × Option ObjectId) := do
-  let answer ← (query.evaluate (⟨force, facts⟩ : RuleCase (ObjectId → FactStatus))).toOption
-  return Observation.conclusion answer.status answer.candidate.expected.subject
+  let db ← (History.registryFor [article1,article10]).toOption
+  let s ← (db.atEdition (article10.key `urbanLand) .amended2018).toOption
+  let clause ← (query s `urbanLand).toOption
+  let predicate := (← (query s `urbanLand.normEffect).toOption).cursor
+  let target := (← (query s `urbanLand.state).toOption).cursor
+  let plan ← (clause.definitionCase predicate target).toOption
+  return plan.evaluate force (fun _ id => facts id)
 
-def ownershipQuery : OwnershipQuery := fun force facts => do
-  let some query := urbanLand.ownership.queryAt .amended2018 | none
-  ownershipResult query force facts
-
--- The independent record describes ownership. The three-valued evidence
--- policy is a separate check of the executable model, including missing facts.
-private def validOwnership (query : OwnershipQuery) : Bool :=
-  let m := current.expected
-  let holding := m.ownership.effect
-  let statuses : List FactStatus := [.established, .negated, .undetermined]
-  urbanLand.city.key == "cn.constitution.art10.urbanArea" && urbanLand.land.key == "cn.constitution.art10.land" &&
-  urbanLand.state == stateNature.subject && holding.subject == urbanLand.state &&
-  holding.property == (urbanLand.holdingRelation, urbanLand.holdingMode) &&
-  urbanLand.holdingRelation.key == "cn.constitution.art10.urbanLandHolding" &&
-  urbanLand.holdingMode.key == "cn.constitution.art10.stateLandOwnership" &&
-  statuses.all fun force => statuses.all fun land => statuses.all fun city =>
-    let facts := fun key => if key == urbanLand.land then land else if key == urbanLand.city then city else .undetermined
-    let status := FactStatus.all [force, land, city]
-    m.ownership.activeStatus (force, city, land) == status &&
-    query force facts == some (status, if status == .established then some stateNature.subject else none)
-
--- Select by the model's versioned source and discovered declaration. The
--- snapshot supplies no input to the model or the subject/predicate split.
-def compareOwnership (base : Snapshot) (bindings : List CompiledRelation)
-    (query : OwnershipQuery := ownershipQuery) :=
-  let results := comparePayloads base articles bindings fun name sentence effect => do
-    let [declared] := bindings.filter (·.sentence == name) | none
-    guard (declared.declaration == ``urbanLand.normEffect && sentence.source == current.reading.source &&
-      name == (``urbanLand.ownership).getPrefix && effect.distribution.isNone &&
-      validOwnership query)
-    simplePredication sentence effect.kind
-  results.filter fun (source, _) => source.provision.article == current.provision.article
-
-def results (snapshot : Snapshot) :=
-  compareOwnership snapshot normverify_relational_effects
-
-def evidence (source : LawSource.SourceText) (snapshot : Snapshot) :=
-  CheckedSentence.evidence source snapshot (results snapshot)
-
-def checkedEvidence {α : Type} (model reviewed : LegalModel α) (snapshot : Snapshot)
-    (_same : model = reviewed := by rfl) :=
-  evidence model.reading.source snapshot
-
-def regressions {α : Type} (model reviewed : LegalModel α) (snapshot : Snapshot)
-    (_same : model = reviewed := by rfl) :=
-  CheckedSentence.regressions model snapshot evidence
+example (force : FactStatus) (facts : ObjectId → FactStatus) :
+    selected force facts =
+      some (let status := FactStatus.all [force,facts ⟨"cn.constitution.art10.land"⟩,
+          facts ⟨"cn.constitution.art10.urbanArea"⟩]
+        (status,if status == .established then some (⟨"cn-prc"⟩ : ObjectId) else none)) := by
+  let city := facts ⟨"cn.constitution.art10.urbanArea"⟩
+  let land := facts ⟨"cn.constitution.art10.land"⟩
+  have h : selected force facts =
+      some (let status := force.and (city.and land)
+        (status,if status == .established then some (⟨"cn-prc"⟩ : ObjectId) else none)) := by
+    -- Emit just Eq.refl. The kernel checks its type against the full
+    -- selected-source equality, including both occurrence bindings.
+    run_tac
+      let goal ← Lean.Elab.Tactic.getMainGoal
+      let some (_,lhs,_) := (← goal.getType).eq? | throwError "expected equality"
+      Lean.Elab.Tactic.closeMainGoal `rfl (← Lean.Meta.mkEqRefl lhs)
+  rw [h]
+  change _ = some (let status := FactStatus.all [force,land,city]
+    (status,if status == .established then some (⟨"cn-prc"⟩ : ObjectId) else none))
+  cases force <;> cases city <;> cases land <;> rfl
 
 end CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionLand

@@ -399,6 +399,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.SyntaxCandidateOrigin.ne_of_targetPath_ne
 -- CnLaw.Kernel.Syntax.Tree.Facts
 #print axioms CnLaw.Syntax.Static.FactKey.read_single
+-- CnLaw.Kernel.Syntax.Tree.Operations
+#print axioms CnLaw.Syntax.Static.DefinitionCase.conclusion_iff
 -- CnLaw.Kernel.Syntax.Tree.Predication
 #print axioms CnLaw.Syntax.Static.BoundTarget.evaluate_established_iff
 -- CnLaw.Kernel.Syntax.Tree.Qualification
