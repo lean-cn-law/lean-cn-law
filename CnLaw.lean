@@ -114,9 +114,11 @@ import CnLaw.Kernel.Syntax.Source.SentenceAddress
 import CnLaw.Kernel.Syntax.Static
 import CnLaw.Kernel.Syntax.Tree.Adposition
 import CnLaw.Kernel.Syntax.Tree.Audit
+import CnLaw.Kernel.Syntax.Tree.Collective
 import CnLaw.Kernel.Syntax.Tree.Competition
 import CnLaw.Kernel.Syntax.Tree.Coordination
 import CnLaw.Kernel.Syntax.Tree.Core
+import CnLaw.Kernel.Syntax.Tree.Grant
 import CnLaw.Kernel.Syntax.Tree.Layout
 import CnLaw.Kernel.Syntax.Tree.Locations
 import CnLaw.Kernel.Syntax.Tree.Operations
