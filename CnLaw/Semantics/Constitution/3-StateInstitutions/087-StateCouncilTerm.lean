@@ -65,15 +65,18 @@ formalized_article article87
 end CnLaw.Semantics.Constitution.StateCouncilTerm
 
 /- CNLAW-EMBEDDED-TESTS
-import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
-import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
-import CnLaw.Kernel.Syntax.Query.Quantifiers
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«087-StateCouncilTerm»
+import CnLaw.Semantics.Constitution.Tests.Semantics.TenureEvidence
 import CnLawNational.N.Constitution.S001.Part002
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
-open CnLaw.Semantics.Constitution.StateCouncilTerm
-open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
-open CnLaw.Semantics.Constitution.CongressStatus (standing)
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«085-StateCouncilIdentity»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«086-StateCouncilOrganization»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«087-StateCouncilTerm»
+
+namespace CheckTenure87
+open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax.Static
+open CnLaw.Semantics.Constitution StateCouncilTerm Tests.Sources.HistoricalCorpus
+open CnLawNational.N.Constitution.S001
 
 private def rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article87] article87).getD []
 private def reference := CnLawNational.N.Constitution.S001.i_186.rules ++ CnLawNational.N.Constitution.S001.i_187.rules
@@ -81,128 +84,39 @@ private def reference := CnLawNational.N.Constitution.S001.i_186.rules ++ CnLawN
 #guard ((rows.filter (·.source.provision.edition == "2018-03-11")).map (·.source.quotation)) ==
   reference.map (·.quote)
 #guard reference.map (·.kind) == [.other, .prohibition]
-private def states : List FactStatus := [.established, .negated, .undetermined]
 
-open CnLaw.Semantics.Constitution
-open CnLaw.Semantics.Constitution.StateCouncilOrganization (composition)
--- The operation and its two actual endpoints share one dated reading.
-#guard Id.run do
-  let some binding := duration.retainedBinding .amended2004 | return false
-  let rel := binding.asRelation article87.sourceWindow TemporalValidity.dateClock ObjectId
-  let active := rel.history.attributesAt (fun _ _ => true) binding.view.key
-  let [row] := active 20040314 | return false
-  let some comparison := row.value.measureComparison? | return false
-  return (active 20040313).isEmpty && (active 20180311).isEmpty &&
-    comparison.first.owner.reference? == some (.object ⟨"cn-state-council"⟩) &&
-    comparison.second.owner.reference? == some (.object ⟨"cn-npc"⟩) &&
-    comparison.first.quantifier.value == .universal && comparison.second.quantifier.value == .universal &&
-    comparison.first.quantity.value == some ⟨"cn.constitution.art60.tenure"⟩ &&
-    comparison.second.quantity.value == some ⟨"cn.constitution.art60.tenure"⟩ &&
-    comparison.operation.value.test 5 5 && comparison.operation.value.test 6 6 &&
-    !comparison.operation.value.test 5 6 && !comparison.operation.value.test 6 5
+private def articles := [GeneralPrinciple.article2,CongressTerm.article60,StateInstitution.article62,
+  StateCouncilIdentity.article85,StateCouncilOrganization.article86,article87]
+#guard Tests.TenureEvidence.check articles article87 ⟨"cn-state-council"⟩ `duration.cabinetTerm
 
-open CnLaw.Semantics.Constitution.CongressTerm
+private def limits87 : Option Bool := do
+  let db ← (registryFor articles).toOption
+  let windows := articlePreparedWindows.windowIndex article87.domain.editions
+  for e in supportedEditions do
+    let s ← (db.atEdition (article87.key `limit) e).toOption
+    if e == .amended2018 then
+      guard (!s.active (windows.selectionAtLegalDay 20180310) && s.active (windows.selectionAtLegalDay 20180311))
+    let frame ← (query s `limit.limitFrame).toOption
+    let limit ← frame.cursor.memberBound.toOption
+    let roster ← (db.atEdition (StateCouncilOrganization.article86.key `composition) e).toOption
+    let persons ← (query roster `composition.persons).toOption
+    let group ← (← persons.cursor.apposition.toOption).supplement.projectedGroup
+    let heads ← (group.members.mapM Cursor.nominalHead).toOption
+    let ids ← (heads.mapM Cursor.objectId).toOption
+    guard (limit.participants == [⟨"cn.office.premier"⟩,⟨"cn.office.vicePremier"⟩,⟨"cn.office.stateCouncillor"⟩] &&
+      ids.take 3 == limit.participants && ids.contains ⟨"cn.office.secretaryGeneral"⟩ &&
+      ids.contains ⟨"cn.office.minister"⟩ && limit.kind == .prohibition &&
+      limit.op == .gt && limit.limit.amount == 2 && limit.limit.scale == .count &&
+      limit.predicate == ⟨"cn.constitution.art87.holding"⟩ &&
+      limit.modifier == ⟨"cn.constitution.art87.consecutive"⟩ &&
+      Tests.TenureEvidence.samples limit (ids.drop 3))
+    let consecutive ← (query s `limit.consecutive).toOption
+    let bad := s.record.tree.rows.zipIdx.map fun (row,i) =>
+      if i == consecutive.id then {row with grammar := {row.grammar with dependency := some .nmod}} else row
+    guard (bad != s.record.tree.rows && (← prepare bad).text == s.record.tree.index.text &&
+      !validate s s.record.site bad)
+  return true
+#guard limits87 == some true
 
-private def durationCase (e : CnLaw.Semantics.Constitution.Edition) (body : ObjectRef)
-    (years : Nat) : QualifiedMeasureComparisonCase where
-  firstOwner := body
-  sources := article60.nativeSourcesAt e
-  qualifierRole := none
-  qualification :=
-    { candidate := ⟨"cn-state-council"⟩
-      member := fun _ _ => .undetermined
-      modifier := fun _ _ _ => .undetermined
-      predicate := fun _ _ _ => .undetermined }
-  magnitude := years
-  unit := .calendarYear
-
-#guard
-  let dates := [CnLaw.Semantics.Constitution.Edition.enacted1982,.amended1988,.amended1993,
-    .amended1999,.amended2004,.amended2018]
-  dates.all fun e => (duration.comparison.queryAt e).any (fun query =>
-    (durationCase e (.object ⟨"cn-state-council"⟩) 5).evaluate query == some true &&
-    (durationCase e (.object ⟨"cn-state-council"⟩) 6).evaluate query == some false &&
-    (durationCase e (.object ⟨"another.organ"⟩) 5).evaluate query == none)
-
-#guard Id.run do
-  let some query := duration.comparison.queryAt .amended2018 | return false
-  let facts := durationCase .amended2018 (.object ⟨"cn-state-council"⟩) 5
-  let first :: second :: _ := facts.sources | return false
-  let wrong := { first with reading := second.reading }
-  let malformed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := first.tree.fold fun label children =>
-    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
-    if label.cat.payloads.any (fun payload => match payload.meaning with
-      | some (.quantityMagnitude _) => true
-      | _ => false) then node.withDependency .nmod else node
-  let bad := { first with originCertificate := none, tree := malformed }
-  return ({ facts with sources := facts.sources ++ facts.sources }).evaluate query == none &&
-    ({ facts with sources := [wrong] ++ facts.sources.tail }).evaluate query == none &&
-    ({ facts with sources := [bad] ++ facts.sources.tail }).evaluate query == none &&
-    ({ facts with sources := article60.nativeSourcesAt .enacted1982 }).evaluate query == none &&
-    ({ facts with unit := .calendarMonth }).evaluate query == none
-
-#guard limit.force == .prohibition
-#guard Id.run do
-  let some binding := limit.retainedBinding .amended2018 | return false
-  let rel := binding.asRelation article87.sourceWindow TemporalValidity.dateClock ObjectId
-  let active := rel.history.attributesAt (fun _ _ => true) binding.view.key
-  let [row] := active 20180311 | return false
-  let frame := row.value.limitFrame
-  let some boundary := limit.syntax.numericBoundaryFor? frame .obj | return false
-  return (active 20180310).isEmpty && frame == limit.limitFrame &&
-    frame.membersAt? .nsubj == some [⟨"cn.office.premier"⟩,⟨"cn.office.vicePremier"⟩,⟨"cn.office.stateCouncillor"⟩] &&
-    boundary.operation.value == .gt && boundary.modality.value == .prohibition &&
-    boundary.measure.magnitude.value == 2 && boundary.measure.unit.value == .count &&
-    !boundary.operation.value.test 2 2 && boundary.operation.value.test 3 2
-
-private def countingBasis (office : ObjectId) : CnLaw.Semantics.ComparisonConditions.Basis :=
-  ⟨office.key,"consecutive-terms"⟩
-
-private def boundFacts (office : ObjectId) (n : Nat) : NumericMemberBoundCase where
-  participant := .object office
-  caseKey := "test.term"
-  sample := ⟨n,.count,countingBasis office,"test.term"⟩
-  observeParticipant member := if member.attachments.isEmpty then .established else .undetermined
-  observeBasis _ contexts :=
-    match contexts with
-    | [frame] =>
-      if frame.predicate == some limit.holding &&
-          (frame.singleBindingAt? .advmod).any (·.value == some limit.consecutive) then
-        some (countingBasis office)
-      else none
-    | _ => none
-
-private def exceeds (facts : NumericMemberBoundCase) : Option FactStatus :=
-  (((limit.limitFrame.query.evaluate facts).toOption).join).map (·.status)
-
-#guard
-  let premier : ObjectId := ⟨"cn.office.premier"⟩
-  let vice : ObjectId := ⟨"cn.office.vicePremier"⟩
-  let councillor : ObjectId := ⟨"cn.office.stateCouncillor"⟩
-  exceeds (boundFacts premier 2) == some .negated &&
-    exceeds (boundFacts premier 3) == some .established &&
-    exceeds (boundFacts vice 3) == some .established &&
-    exceeds (boundFacts councillor 3) == some .established &&
-    (composition.syntax.nominalMembersAtSyntaxRef? `compositionMembers).any (fun members =>
-      members.any (fun member =>
-        member.headBinding.any (fun binding => binding.value == some ⟨"cn.office.secretaryGeneral"⟩))) &&
-    exceeds (boundFacts ⟨"cn.office.secretaryGeneral"⟩ 3) == none &&
-    exceeds (boundFacts ⟨"cn.office.minister"⟩ 3) == none
-
-#guard
-  let facts := boundFacts ⟨"cn.office.premier"⟩ 3
-  exceeds ({ facts with sample := { facts.sample with unit := .calendarYear } }) == some .undetermined &&
-    exceeds ({ facts with sample := { facts.sample with basis := ⟨"other","nonconsecutive"⟩ } }) == some .undetermined &&
-    exceeds ({ facts with sample := { facts.sample with caseKey := "other.case" } }) == some .undetermined &&
-    exceeds ({ facts with observeBasis := fun _ _ => none }) == some .undetermined
-
-#guard
-  let q := limit.limitFrame.query
-  let changed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := q.tree.fold fun label children =>
-    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
-    if label.cat.fields.contains ``limit.consecutive then node.withDependency .nmod else node
-  q.tree.components.map (·.text) == changed.components.map (·.text) &&
-    (match ({ q with originCertificate := none, tree := changed }).evaluate (boundFacts ⟨"cn.office.premier"⟩ 3) with
-     | .error _ | .ok none => true
-     | .ok (some report) => report.status == .undetermined)
+end CheckTenure87
 CNLAW-END-TESTS -/

@@ -90,7 +90,7 @@ formalized_article article66
 end CnLaw.Semantics.Constitution.StandingCommitteeDuration
 
 /- CNLAW-EMBEDDED-TESTS
-import CnLaw.Kernel.Syntax.Tree.Quantity
+import CnLaw.Semantics.Constitution.Tests.Semantics.TenureEvidence
 import CnLaw.Kernel.Syntax.Tree.Completion
 import CnLaw.Kernel.Syntax.Tree.Grant
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
@@ -150,27 +150,6 @@ private def geometry66 (e : Edition) : Bool := Id.run do
 #guard supportedEditions.all geometry66
 
 
-private def checkMeasure66 (e : Edition) : Bool := Id.run do
-  let .ok db := database | return false
-  let .ok s := db.atEdition (article66.key `duration) e | return false
-  let .ok h := query s `duration.comparison | return false
-  let .ok rule := h.cursor.measureComparison | return false
-  let .ok source := db.atEdition (CongressTerm.article60.key `termLength) e | return false
-  let .ok origin := query source `termLength.tenure | return false
-  let .ok left := query s `duration.committeeTerm | return false
-  let .ok right := query s `duration.legislativeTerm | return false
-  let .ok refL := left.cursor.resolve `termLength.tenureTerm | return false
-  let .ok refR := right.cursor.resolve `termLength.tenureTerm | return false
-  return rule.owner == ⟨"cn-npcsc"⟩ && rule.referenceOwner == ⟨"cn-npc"⟩ &&
-    rule.magnitude == 5 && rule.scale == .calendarYear && rule.operation == .eq &&
-    decide (rule.source = source.record.site) && rule.origin == origin.id &&
-    refL.targetKey == CongressTerm.article60.key `termLength && refL.targetKey == refR.targetKey &&
-    refL.origin.id == refR.origin.id && refL.origin.id == rule.origin &&
-    rule.evaluate ⟨"cn-npcsc"⟩ 5 .calendarYear == some true &&
-    rule.evaluate ⟨"cn-npcsc"⟩ 6 .calendarYear == some false &&
-    (rule.evaluate ⟨"other"⟩ 5 .calendarYear).isNone &&
-    (rule.evaluate rule.owner 5 .calendarMonth).isNone
-
 private def checkCompletion66 (e : Edition) : Bool := Id.run do
   let .ok db := database | return false
   let .ok s := db.atEdition (article66.key `duration) e | return false
@@ -216,29 +195,9 @@ private def checkBounds66 (e : Edition) : Bool := Id.run do
       limit.predicate != ⟨"cn.constitution.art66.holding"⟩ || limit.modifier != ⟨"cn.constitution.art66.consecutive"⟩ ||
       chairRef.targetKey != StandingCommitteeComposition.article65.key `offices ||
       chairRef.targetKey != viceRef.targetKey || chairRef.origin.id == viceRef.origin.id then return false
-  for office in limit.participants do
-    let some need := limit.demand office "test.term" | return false
-    let basis : Semantics.ComparisonConditions.Basis := ⟨office.key,"consecutive-terms"⟩
-    let sample : Semantics.ComparisonConditions.QuantitySample := ⟨3,.count,basis,"test.term"⟩
-    let facts := [(need,basis)]
-    let test := limit.evaluate office "test.term"
-    if !(decide (need.site = s.record.site) && need.occurrence == frame.id && need.participant == office &&
-      need.predicate == limit.predicate && need.modifier == limit.modifier &&
-      test sample facts == some .established && test {sample with amount := 2} facts == some .negated &&
-      test {sample with amount := 0} facts == some .negated &&
-      test sample [] == some .undetermined && test {sample with unit := .calendarYear} facts == some .undetermined &&
-      test {sample with caseKey := "other.case"} facts == some .undetermined &&
-      test {sample with basis := ⟨"other","nonconsecutive"⟩} facts == some .undetermined &&
-      test sample [({need with participant := ⟨"other.office"⟩},basis)] == some .undetermined &&
-      test sample [({need with predicate := ⟨"other.action"⟩},basis)] == some .undetermined &&
-      test sample [({need with modifier := ⟨"nonconsecutive"⟩},basis)] == some .undetermined &&
-      test sample [({need with caseKey := "other.case"},basis)] == some .undetermined &&
-      test sample [(need,basis),(need,basis)] == some .undetermined &&
-      (limit.evaluate ⟨"cn.constitution.art65.ordinaryMember"⟩ "test.term" sample facts).isNone &&
-      (limit.evaluate ⟨"other.office"⟩ "test.term" sample facts).isNone) then return false
-  return true
+  return TenureEvidence.samples limit [⟨"cn.constitution.art65.ordinaryMember"⟩]
 
-#guard supportedEditions.all checkMeasure66
+#guard TenureEvidence.check articles article66 ⟨"cn-npcsc"⟩ `duration.committeeTerm
 #guard supportedEditions.all checkCompletion66
 #guard supportedEditions.all checkBounds66
 
@@ -273,11 +232,6 @@ private def checkMutations66 (e : Edition) : Bool := Id.run do
     if i == pr.id then {row with grammar := {row.grammar with references := row.grammar.references.map fun link =>
       match link with | .alias localKey _ view => .alias localKey `duration.electedBody view | _ => link}}
     else row
-  let .ok source := db.atEdition (CongressTerm.article60.key `termLength) e | return false
-  let .ok years := query source `termLength.years | return false
-  let missingMeasure := source.record.tree.rows.zipIdx.map fun (row,i) =>
-    if i == years.id then {row with grammar := {row.grammar with dependency := some .nmod}}
-    else row
   let .ok limits := db.atEdition (article66.key `consecutiveTenure) e | return false
   let .ok consecutive := query limits `consecutiveTenure.consecutive | return false
   let malformed := limits.record.tree.rows.zipIdx.map fun (row,i) =>
@@ -286,23 +240,9 @@ private def checkMutations66 (e : Edition) : Bool := Id.run do
   let invalid := fun {k : ProvisionId} (sel : Selected db k) candidate =>
     candidate != sel.record.tree.rows && (prepare candidate).any (fun tree => tree.text == sel.record.tree.index.text) &&
     !validate sel sel.record.site candidate
-  return invalid s redirect && invalid source missingMeasure && invalid limits malformed && successor.id != pr.id
+  return invalid s redirect && invalid limits malformed && successor.id != pr.id
 #guard supportedEditions.all checkMutations66
 
-
--- The selected source is not a concatenated bag of independently supplied
--- readings. Duplicate registration and wrong editions cannot certify a term.
-#guard (registryFor (articles ++ [CongressTerm.article60])).toOption.isNone
-private def checkSourcePairs66 (requested supplied : Edition) : Bool := Id.run do
-  let .ok db := database | return false
-  let some req := articlePreparedWindows.referenceFor? requested | return false
-  let some sup := articlePreparedWindows.referenceFor? supplied | return false
-  let .ok a := select db (article66.key `duration) (.unique requested req) | return false
-  let .ok b := select db (CongressTerm.article60.key `termLength) (.unique supplied sup) | return false
-  return (select db (CongressTerm.article60.key `termLength) (.unique requested sup)).toOption.isSome == (requested == supplied) &&
-    !validate a b.record.site a.record.tree.rows &&
-    !validate b a.record.site b.record.tree.rows
-#guard supportedEditions.all fun a => supportedEditions.all (checkSourcePairs66 a)
 
 end CnLaw.Semantics.Constitution.Tests.DurationContract066
 CNLAW-END-TESTS -/
