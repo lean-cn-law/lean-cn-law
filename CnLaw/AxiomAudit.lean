@@ -21462,6 +21462,30 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.WillFormalityRequirements.art1138_oral_survives_if_emergency_ongoing_or_incapable_concrete
 #print axioms CnLaw.Semantics.WillFormalityRequirements.art1139_1140_notarized_and_witness_exclusion_concrete
 #print axioms CnLaw.Semantics.WillFormalityRequirements.art1140_disqualified_witness_never_counts
+-- CnLaw.Semantics.CivilCommercial.Succession.WillIntestateFallback
+#print axioms CnLaw.Semantics.WillIntestateFallback.binding_amounts_eq_summarize
+#print axioms CnLaw.Semantics.WillIntestateFallback.conflicting_or_missing_facts_pending
+#print axioms CnLaw.Semantics.WillIntestateFallback.conflicting_wills_not_listed_fallback
+#print axioms CnLaw.Semantics.WillIntestateFallback.fallbackAmount_le_total
+#print axioms CnLaw.Semantics.WillIntestateFallback.fallbackAmount_zero_of_all_negated
+#print axioms CnLaw.Semantics.WillIntestateFallback.fallback_amount_counts_part_once
+#print axioms CnLaw.Semantics.WillIntestateFallback.fallback_disposition_eq
+#print axioms CnLaw.Semantics.WillIntestateFallback.fallback_disposition_established_iff
+#print axioms CnLaw.Semantics.WillIntestateFallback.fallback_disposition_negated_iff
+#print axioms CnLaw.Semantics.WillIntestateFallback.fallback_disposition_none_of_kind_mismatch
+#print axioms CnLaw.Semantics.WillIntestateFallback.fallback_disposition_none_of_no_unique
+#print axioms CnLaw.Semantics.WillIntestateFallback.fallback_disposition_undetermined_iff
+#print axioms CnLaw.Semantics.WillIntestateFallback.fallback_invalid
+#print axioms CnLaw.Semantics.WillIntestateFallback.fallback_undisposed
+#print axioms CnLaw.Semantics.WillIntestateFallback.fully_disposed_valid_no_fallback
+#print axioms CnLaw.Semantics.WillIntestateFallback.individual_grounds_sufficient
+#print axioms CnLaw.Semantics.WillIntestateFallback.multiple_grounds_count_once
+#print axioms CnLaw.Semantics.WillIntestateFallback.partial_invalidity_scope
+#print axioms CnLaw.Semantics.WillIntestateFallback.partly_undisposed_scope
+#print axioms CnLaw.Semantics.WillIntestateFallback.pending_not_fallback
+#print axioms CnLaw.Semantics.WillIntestateFallback.public_amounts_eq_summarize
+#print axioms CnLaw.Semantics.WillIntestateFallback.summarize_partition
+#print axioms CnLaw.Semantics.WillIntestateFallback.undetermined_three_state
 -- CnLaw.Semantics.CivilCommercial.Succession.WillPriority
 #print axioms CnLaw.Semantics.WillPriority.applies_iff
 #print axioms CnLaw.Semantics.WillPriority.applies_negated_iff
@@ -27200,6 +27224,23 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.CriminalAbuseOfDetainees.art248_penalty_tiers_exclusive
 #print axioms CnLaw.Semantics.CriminalAbuseOfDetainees.art248_penalty_tiers_iff
 #print axioms CnLaw.Semantics.CriminalAbuseOfDetainees.art248_penalty_tiers_negated_iff
+-- CnLaw.Semantics.Criminal.GeneralProvisions.AbuseOfFamilyMembersCrime
+#print axioms CnLaw.Semantics.CriminalAbuseOfFamilyMembers.art260_abuse_elements_edges
+#print axioms CnLaw.Semantics.CriminalAbuseOfFamilyMembers.art260_abuse_elements_iff
+#print axioms CnLaw.Semantics.CriminalAbuseOfFamilyMembers.art260_abuse_elements_negated_iff
+#print axioms CnLaw.Semantics.CriminalAbuseOfFamilyMembers.art260_aggravated_fixed_term_bounds_edges
+#print axioms CnLaw.Semantics.CriminalAbuseOfFamilyMembers.art260_aggravated_fixed_term_bounds_iff
+#print axioms CnLaw.Semantics.CriminalAbuseOfFamilyMembers.art260_aggravated_fixed_term_bounds_negated_iff
+#print axioms CnLaw.Semantics.CriminalAbuseOfFamilyMembers.art260_basic_fixed_term_bounds_edges
+#print axioms CnLaw.Semantics.CriminalAbuseOfFamilyMembers.art260_basic_fixed_term_bounds_iff
+#print axioms CnLaw.Semantics.CriminalAbuseOfFamilyMembers.art260_basic_fixed_term_bounds_negated_iff
+#print axioms CnLaw.Semantics.CriminalAbuseOfFamilyMembers.art260_complaint_required_edges
+#print axioms CnLaw.Semantics.CriminalAbuseOfFamilyMembers.art260_complaint_required_iff
+#print axioms CnLaw.Semantics.CriminalAbuseOfFamilyMembers.art260_complaint_required_negated_iff
+#print axioms CnLaw.Semantics.CriminalAbuseOfFamilyMembers.art260_penalty_tiers_edges
+#print axioms CnLaw.Semantics.CriminalAbuseOfFamilyMembers.art260_penalty_tiers_exclusive
+#print axioms CnLaw.Semantics.CriminalAbuseOfFamilyMembers.art260_penalty_tiers_iff
+#print axioms CnLaw.Semantics.CriminalAbuseOfFamilyMembers.art260_penalty_tiers_negated_iff
 -- CnLaw.Semantics.Criminal.GeneralProvisions.AccompliceLiability
 #print axioms CnLaw.Semantics.CriminalAccompliceLiability.art27_accessory_iff
 #print axioms CnLaw.Semantics.CriminalAccompliceLiability.art27_art28_range_comparison
