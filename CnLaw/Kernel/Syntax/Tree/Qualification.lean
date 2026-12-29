@@ -105,4 +105,23 @@ theorem Qualification.excluded [DecidableEq T] (q : Qualification s) (atTime : T
   cases (q.membership atTime person).read facts <;>
     cases (q.holding atTime person (some (.category system category))).read facts <;> rfl
 
+omit [DecidableEq E] in
+/-- A classification may be used only for a subject in the same clause.
+The caller supplies the actual evidence for the specified features. -/
+def Cursor.assessClassification (definition subject category : Cursor s) (scope : List (Cursor s))
+    (observe : Cursor s → Cursor s → FactStatus) : Except Failure (FactStatus × Option ObjectId) := do
+  unless definition.modality == some .definition do throw .wrongSource
+  let some clause := definition.parent? | throw .invalidTree
+  let some (first :: _) := clause.children | throw .missingField
+  unless clause.node.row.grammar.category == .S && first.id < definition.id &&
+      first.node.start ≤ subject.id && subject.id ≤ first.id &&
+      definition.node.start ≤ category.id && category.id ≤ definition.id &&
+      scope.all (fun q => first.node.start ≤ q.id && q.id ≤ first.id && q.id != subject.id) do
+    throw .wrongSource
+  if scope.isEmpty then throw .missingEvidence
+  unless (scope.map (·.id)).Nodup do throw .conflict
+  let some value := category.identity | throw .missingEvidence
+  let status := FactStatus.all (scope.map fun feature => observe feature subject)
+  return (status, if status == .established then some value else none)
+
 end CnLaw.Syntax.Static

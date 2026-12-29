@@ -1,212 +1,190 @@
 -- @audit-support
-import CnLaw.Kernel.Syntax.Query.SourceQueries.Cases
-import CnLawNormVerify.CheckedSentence
-import CnLaw.Kernel.Syntax.Tree.SharedAdjunct
+import CnLaw.Semantics.Constitution.Tests.Adapters.Reviewed
+import CnLaw.Kernel.Syntax.Tree.Qualification
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«008-CollectiveEconomy»
 
-/-! 分类、受限权利和国家职责分别核对。「实行」给出了体制及其特征，
-没有给出将该关系判作定义的模态。保留该句，不从独立抽取补入模态。 -/
 namespace CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionCollective
-open CnLawNormVerify
-open CnLaw CnLaw.Syntax CnLaw.Objects
-open CnLaw.Semantics.Constitution.CollectiveEconomy
-open CnLaw.Semantics.Constitution.EconomicSystem (publicOwnershipFoundation)
-open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
-open CnLawNormVerify.ArticleAlignment
+open CnLawNormVerify CnLawNormVerify.ArticleAlignment CnLaw.Syntax.Static
+open CnLaw.Objects CnLaw.Organization GeneralPrinciple EthnicRelations EconomicSystem CollectiveEconomy
 
-def projection := article8.reviewProjection.get
-def rural := ruralCooperatives.modelInEdition ⟨.amended2018, by decide⟩
-def rights := boundedRuralRights.modelAtKnown .amended2018
-def urban := urbanCooperatives.modelAtKnown .amended2018
-def protection := protectAndSupport.modelAtKnown .amended2018
+private def inputs := [article1,article4,article6,article8]
 
-private def key (s : String) : ObjectId := ⟨"cn.constitution.art8." ++ s⟩
+variable {db : Registry Edition} {key : ProvisionId} {s : Selected db key}
 
--- Verify the actual nominal compound within the independently compared sentence.
-private def nominalQualifiers (source : LawSource.SourceText) (region : String) : Bool :=
-  projection.sentences.any fun sentence => sentence.source == source &&
-    sentence.tree.subtrees.any fun node =>
-      Tree.tokens node == [region, "集体", "经济", "组织"] &&
-      node.children.map Tree.tokens == [[region], ["集体"], ["经济"], ["组织"]] &&
-      (node.children.take 3).all (fun child => child.value.cat.dependency == some .compound)
+private def atName (s : Selected db key) (name : Lean.Name) : Option (Cursor s) := do
+  return (← (query s name).toOption).cursor
 
-private def ruralValid : Bool :=
-  let (prior, examples, subject, category, isOpen, area) := rural.expected
-  prior.isEmpty && area == some (key "ruralContext") &&
-    subject == key "ruralCooperativeEconomy" && isOpen &&
-    examples == ["productionCooperation", "supplyCooperation", "creditCooperation",
-      "consumerCooperation"].map key &&
-    category == publicOwnershipFoundation.collectiveOwnership &&
-    ruralCooperatives.ways == key "cooperativeForms" &&
-    ruralCooperatives.cooperationCharacter == key "cooperationCharacter"
+private def art8 (key : String) : ObjectId := ⟨"cn.constitution.art8." ++ key⟩
+private def art6 (key : String) : ObjectId := ⟨"cn.constitution.art6." ++ key⟩
 
-private def urbanValid : Bool :=
-  let category := publicOwnershipFoundation.collectiveOwnership
-  let form := key "urbanCooperativeEconomy"
-  let aspects := [key "industryDomain", key "cooperativeForms", key "cooperationCharacter"]
-  let query := urbanCooperatives.ownershipForIndustryScope false
-  urbanCooperatives.urban == key "urbanArea" && urbanCooperatives.form == form && urbanCooperatives.category == category &&
-    urbanCooperatives.quantified == .universal && urbanCooperatives.openIndustries &&
-    [urbanCooperatives.handicrafts, urbanCooperatives.industry, urbanCooperatives.construction, urbanCooperatives.transport, urbanCooperatives.commerce, urbanCooperatives.services] ==
-      ["handicrafts", "industry", "construction", "transport", "commerce", "services"].map key &&
-    urbanCooperatives.classifiedOwnershipCharacter.subject == category &&
-    urbanCooperatives.classifiedOwnershipCharacter.property ==
-      (stateNature.ideology, publicOwnershipFoundation.workersAsGroup,
-       publicOwnershipFoundation.collectiveOwner, publicOwnershipFoundation.economicDomain) &&
-    query (fun area => if area == urbanCooperatives.urban then .established else .negated)
-      (fun aspect target => if target == form && aspects.contains aspect then .established else .negated)
-      == (.established, some category) &&
-    [Organization.FactStatus.negated, .undetermined].all (fun status =>
-      query (fun _ => status) (fun _ _ => .established) == (status, none)) &&
-    aspects.all fun missing =>
-      query (fun _ => .established) (fun a _ => if a == missing then .undetermined else .established)
-        == (.undetermined, none)
+private def checkIds (s : Selected db key) (owner : Lean.Name)
+    (fields : List (Lean.Name × ObjectId)) : Option Unit := do
+  for (name,expected) in fields do
+    guard ((← atName s (owner ++ name)).identity == some expected)
 
-private def rightsValid : Bool :=
-  let m := rights.expected
-  let pairs := [(boundedRuralRights.operate, boundedRuralRights.land), (boundedRuralRights.operate, boundedRuralRights.hill), (boundedRuralRights.operate, boundedRuralRights.sidelineHead), (boundedRuralRights.raise, boundedRuralRights.livestock)]
-  let basis := (boundedRuralRights.scopeLaw, boundedRuralRights.scopePrescription)
-  let check := fun eligible sourced within action target =>
-    (boundedRuralRights.rule.query.evaluate (⟨.established,
-      ⟨eligible, some sourced, within, action, target⟩⟩ : RuleCase ActivityRangeEvidence)).toOption.map (·.status)
-  let participant := fun (h r g : ObjectId) =>
-    if (h,r,g) == (boundedRuralRights.holder, boundedRuralRights.participates, boundedRuralRights.participatingOrganization)
-    then Organization.FactStatus.established else .negated
-  let statute := fun (law rule : ObjectId) =>
-    if (law,rule) == basis then Organization.FactStatus.established else .negated
-  boundedRuralRights.holder == key "participatingRuralWorker" && boundedRuralRights.participates == key "participatesInRuralCollective" &&
-    boundedRuralRights.participatingOrganization == key "ruralCollectiveEconomicOrganization" &&
-    boundedRuralRights.participatingOrganization == ruralOperatingSystem.actor &&
-    nominalQualifiers rights.reading.source "农村" &&
-    boundedRuralRights.rightsRuralScope == key "ruralScope" &&
-    boundedRuralRights.rightsCollectiveScope == publicOwnershipFoundation.collectiveOwnership &&
-    boundedRuralRights.rightsEconomicScope == publicOwnershipFoundation.economicDomain &&
-    boundedRuralRights.modality == m.rule.effect && boundedRuralRights.modality == .right &&
-    boundedRuralRights.statutoryScope == key "statutoryActivityScope" &&
-    basis == (key "applicableScopeLaw", key "prescribedScope") &&
-    [boundedRuralRights.operate, boundedRuralRights.land, boundedRuralRights.hill, boundedRuralRights.sidelineHead, boundedRuralRights.raise, boundedRuralRights.livestock] ==
-      ["householdOperation", "retainedPlot", "retainedHill", "householdSideline",
-       "raiseRetainedLivestock", "retainedLivestock"].map key &&
-    [boundedRuralRights.operate, boundedRuralRights.raise].all (fun act =>
-      [boundedRuralRights.land, boundedRuralRights.hill, boundedRuralRights.sidelineHead, boundedRuralRights.livestock].all fun target =>
-        check participant statute (fun _ _ _ => .established) act target ==
-          some (if pairs.contains (act, target) then .established else .negated)) &&
-    pairs.all fun (act, target) =>
-      let withinScope := fun (s a b : ObjectId) =>
-        if (s,a,b) == (boundedRuralRights.statutoryScope, act, target) then Organization.FactStatus.established else .undetermined
-      check participant statute withinScope act target == some .established &&
-      check (fun _ _ _ => .undetermined) statute withinScope act target == some .undetermined &&
-      check participant (fun _ _ => .undetermined) withinScope act target == some .undetermined &&
-      check participant statute (fun _ _ _ => .undetermined) act target == some .undetermined
+private def qualifiedHead (node : Cursor s) (count : Nat) : Option (Cursor s) := do
+  let head :: modifiers := (← node.children).reverse | none
+  guard (modifiers.length == count &&
+    modifiers.all (·.node.row.grammar.attachment == .adjunction) &&
+    head.node.row.grammar.attachment == .projection)
+  return head
 
-private def protectionValid : Bool :=
-  let action := protectAndSupport.protect
-  let support := [protectAndSupport.encourage, protectAndSupport.guide, protectAndSupport.assist]
-  let outputs := fun observe => protectAndSupport.protection.query.evaluate
-    (⟨.established, observe⟩ : QualifiedMemberCase)
-  (protectAndSupport.syntax.fieldOccurrence? ``protectAndSupport.protect).isSome &&
-    protectAndSupport.state == stateNature.subject && action == key "protectCollectiveOrganizations" &&
-    protectAndSupport.organizations == key "urbanAndRuralCollectiveOrganizations" &&
-    nominalQualifiers protection.reading.source "城乡" &&
-    protectAndSupport.territorialScope == key "urbanAndRuralScope" &&
-    protectAndSupport.protectedCollective == publicOwnershipFoundation.collectiveOwnership &&
-    protectAndSupport.protectedEconomicDomain == publicOwnershipFoundation.economicDomain &&
-    protectAndSupport.lawful == key "lawfulRightsAndInterests" && protectAndSupport.rights == key "protectedRights" &&
-    protectAndSupport.interests == key "protectedInterests" &&
-    [Organization.FactStatus.negated, .undetermined].all (fun status =>
-      (outputs (fun scope _ => if scope == protectAndSupport.organizations then status else .established)).toOption ==
-        some ([protectAndSupport.rights, protectAndSupport.interests].map (fun item => (action, item, status)))) &&
-    [protectAndSupport.rights, protectAndSupport.interests].all (fun confirmed =>
-      (outputs (fun scope item => if scope == protectAndSupport.organizations then .established
-        else if scope == protectAndSupport.lawful && item == confirmed then .established else .undetermined)).toOption ==
-      some ([protectAndSupport.rights, protectAndSupport.interests].map (fun item =>
-        (action, item, if item == confirmed then .established else .undetermined)))) &&
-    protectAndSupport.development == key "collectiveEconomicDevelopment" &&
-    protectAndSupport.developmentCharacter.head == protectAndSupport.development &&
-    (protectAndSupport.developmentCharacter.modifierAt? .nmod).any (fun bound =>
-      bound.value == publicOwnershipFoundation.economicDomain &&
-      protectAndSupport.developmentCharacter.qualifications.any (fun edge =>
-        edge.governed == bound && edge.role == .compound && edge.modifier.value == publicOwnershipFoundation.collectiveOwnership)) &&
-    support ==
-      ["encourageDevelopment", "guideDevelopment", "assistDevelopment"].map key &&
-    (protectAndSupport.query.evaluate SourceStructureCase.predicateFrames).toOption ==
-      some (support.map (fun member => ⟨protectAndSupport.state, member, protectAndSupport.development⟩))
-
--- The modifiers must share one head. A same-text change of attachment
--- cannot be detected by comparing the current tree with itself.
-private def qualifiedHead (node : Tree) (count : Nat) : Option Tree := do
-  let head :: modifiers := node.children.reverse | none
-  guard (modifiers.length == count && modifiers.all fun child =>
-    match child.value with | .phrase _ .adjunction => true | _ => false)
-  match head.value with
-  | .phrase _ .projection => return head
-  | _ => none
-
-private def project (name : Lean.Name) (s : SentenceProjection) (kind : NKind) : Option Norm := do
-  let [original] := projection.sentences.filter (·.source == s.source) | none
-  guard (original.key == s.key && original.tree.shape == s.tree.shape &&
-    name == `CnLaw.Semantics.Constitution.CollectiveEconomy ++ original.legacyDeclarationKey)
-  if s.source == protection.reading.source then
-    let [_, predicate, _] := s.tree.children | none
-    let [protect, comma, support] := predicate.children | none
-    guard (Tree.tokens comma == ["，"] && support.value.cat.dependency == some .conj)
-    let [_, objects] := protect.children | none
-    let pair ← qualifiedHead objects 2
-    let [_, conjunction, interest] := pair.children | none
-    let [actions, goal] := support.children | none
-    let [_, _, guide, _, help] := actions.children | none
-    let [domain, _] := goal.children | none
-    guard (Tree.tokens conjunction == ["和"] &&
-      [interest, guide, help].all (·.value.cat.dependency == some .conj))
-    match domain.value with
-    | .phrase _ .adjunction => return ← simplePredication s kind
-    | _ => none
-  let subject :: comma :: rest := s.tree.children | none
-  guard (Tree.tokens comma == ["，"])
-  let who := String.join (Tree.tokens subject)
-  let (what, cond) ← if s.source == rights.reading.source then do
-      let [predicate, _] := rest | none
-      let [_, activities] := predicate.children | none
-      let [scope, _] := activities.children | none
-      let edges := s.sharedAdjunctAttachments
-      guard (edges.map (·.target) == [[2,1,1,0], [2,1,1,2]] &&
-        edges.all (fun e => e.source == [2,1,0] && e.distribution == .distributive))
-      pure (String.join (Tree.tokens predicate), [String.join (Tree.tokens scope)])
-    else if s.source == rural.reading.source then do
-      let [copula, category, _] := rest | none
-      let _ ← qualifiedHead subject 1
-      guard (Tree.tokens copula == ["是"])
-      pure (String.join (Tree.tokens copula ++ Tree.tokens category), [])
+private def classified (owner : Lean.Name) (root : Cursor s) (kind : NKind) : Option Norm := do
+  let subject :: comma :: rest := (← root.children) | none
+  guard (comma.spelling == "，" && kind == .definition)
+  let rural := owner == `ruralCooperatives
+  let _ ← qualifiedHead subject (if rural then 1 else 2)
+  let examples := if rural then
+      [(`production,"productionCooperation"),(`supply,"supplyCooperation"),(`credit,"creditCooperation"),
+        (`consumption,"consumerCooperation")]
+    else [(`handicrafts,"handicrafts"),(`industry,"industry"),(`construction,"construction"),
+      (`transport,"transport"),(`commerce,"commerce"),(`services,"services")]
+  let nodes ← examples.mapM fun (name,id) => do
+    let word ← atName s (owner ++ name)
+    guard (word.identity == some (art8 id) && word.id < subject.id)
+    return word.id
+  guard (nodes.Pairwise (· < ·))
+  let extent ← atName s (owner ++ if rural then `openExamples else `openIndustries)
+  let universal ← atName s (owner ++ if rural then `allForms else `quantified)
+  guard ((← extent.binding).meaning == some (.boolean true) &&
+    (← universal.binding).meaning == some (.quantifier .universal))
+  checkIds s owner [(`category,art6 "collectiveOwnershipByWorkers"),
+    (if rural then `ways else `urbanWays,art8 "cooperativeForms"),
+    (if rural then `cooperationCharacter else `urbanCooperation,art8 "cooperationCharacter"),
+    (if rural then `ownersAsGroup else `urbanWorkers,art6 "workingPeople"),
+    (if rural then `collectiveCharacter else `urbanCollective,art6 "collectiveOwner"),
+    (if rural then `economicCategoryHead else `urbanClassHead,art6 "economicDomain")]
+  let what ← if rural then do
+      checkIds s owner [(`forms,art8 "ruralCooperativeEconomy"),(`ruralContext,art8 "ruralContext")]
+      let [copula,category,_] := rest | none
+      guard (copula.spelling == "是")
+      pure (copula.spelling ++ category.spelling)
     else do
-      guard (s.source == urban.reading.source)
-      let [predicate, _] := rest | none
-      let _ ← qualifiedHead subject 2
-      let [quantifier, copula, _] := predicate.children | none
-      guard (Tree.tokens quantifier == ["都"] && Tree.tokens copula == ["是"])
-      pure (String.join (Tree.tokens predicate), [])
-  guard (!who.isEmpty && !what.isEmpty && who ++ "，" ++ what ++ "。" == s.source.quotation)
-  return { kind, who, what, cond, quote := s.source.quotation }
+      checkIds s owner [(`form,art8 "urbanCooperativeEconomy"),(`urban,art8 "urbanArea"),
+        (`industryDomain,art8 "industryDomain")]
+      let [pred,_] := rest | none
+      let form ← atName s `urbanCooperatives.form
+      let category ← atName s `urbanCooperatives.category
+      let features ← [`urban,`industryDomain,`urbanWays,`urbanCooperation].mapM
+        (fun name => atName s (owner ++ name))
+      let evaluate := fun evidence => (pred.assessClassification form category features evidence).toOption
+      guard (evaluate (fun _ target => if target.id == form.id then .established else .negated) ==
+        some (.established, some (art6 "collectiveOwnershipByWorkers")))
+      for missing in features do
+        for value in [FactStatus.undetermined,.negated] do
+          guard (evaluate (fun feature _ => if feature.id == missing.id then value else .established) ==
+            some (value, none))
+      guard ((pred.assessClassification form category [category] (fun _ _ => .established)).toOption.isNone)
+      let [q,copula,_] ← pred.children | none
+      guard (q.spelling == "都" && copula.spelling == "是")
+      pure pred.spelling
+  let who := subject.spelling
+  let quote := s.record.site.source.quotation
+  guard (who ++ "，" ++ what ++ "。" == quote)
+  return { kind,who,what,quote }
 
-def compareArticle (snapshot : Snapshot) (articles : List CompiledArticle)
-    (payloads : List CompiledModality) :=
-  CheckedSentence.compareModalities snapshot articles payloads projection rights.provision.edition project
-    [([``ruralCooperatives.classification], .definition, ruralValid),
-     ([``boundedRuralRights.modality], boundedRuralRights.modality, rightsValid),
-     ([``urbanCooperatives.classification], .definition, urbanValid),
-     ([``protectAndSupport.responsibility], .duty, protectionValid)]
+private def organization (root : Cursor s) (region : String) : Option Unit := do
+  let [area,collective,economy,org] ← root.children | none
+  guard ([area,collective,economy,org].map Cursor.spelling == [region,"集体","经济","组织"] &&
+    [area,collective,economy].all (·.node.row.grammar.dependency == some .compound))
 
-def results (snapshot : Snapshot) :=
-  compareArticle snapshot normverify_compiled_articles normverify_modalities
+private def bounded (root : Cursor s) (kind : NKind) : Option Norm := do
+  let [subject,comma,predicate,stop] ← root.children | none
+  let [_,activities] ← predicate.children | none
+  let [scope,_] ← activities.children | none
+  let owner := `boundedRuralRights
+  checkIds s owner [(`participates,art8 "participatesInRuralCollective"),
+    (`participatingOrganization,art8 "ruralCollectiveEconomicOrganization"),
+    (`holder,art8 "participatingRuralWorker"),(`statutoryScope,art8 "statutoryActivityScope"),
+    (`scopeLaw,art8 "applicableScopeLaw"),(`scopePrescription,art8 "prescribedScope"),
+    (`operate,art8 "householdOperation"),(`raise,art8 "raiseRetainedLivestock")]
+  let org ← atName s `boundedRuralRights.participatingOrganization
+  organization (← org.parent?) "农村"
+  let pairs := [(`operate,["retainedPlot","retainedHill","householdSideline"]),
+    (`raise,["retainedLivestock"])]
+  for (verb,expected) in pairs do
+    let action ← atName s (owner ++ verb)
+    let frame ← action.predication.toOption
+    let targets ← frame.targets.toOption
+    guard (frame.subject.id == subject.id && targets.length == expected.length)
+    for t in targets, id in expected do
+      let member ← t.member.nominalHead.toOption
+      guard (member.identity == some (art8 id) && t.modifiers.map (·.id) == [scope.id])
+      for value in [FactStatus.established,.undetermined,.negated] do
+        guard (t.evaluate .established (fun _ _ _ => value.and .established) == value)
+        let observe := fun (q a o : Cursor s) =>
+          if q.id == scope.id && a.id == action.id && o.id == t.member.id then value else .undetermined
+        guard (t.evaluate .established observe == value &&
+          t.evaluate value (fun _ _ _ => .established) == value)
+  let who := subject.spelling
+  let what := predicate.spelling
+  let quote := s.record.site.source.quotation
+  guard (kind == .right && comma.spelling == "，" && stop.spelling == "。" &&
+    who ++ "，" ++ what ++ "。" == quote)
+  return { kind,who,what,cond := [scope.spelling],quote }
 
-def evidence (source : LawSource.SourceText) (snapshot : Snapshot) :=
-  CheckedSentence.evidence source snapshot (results snapshot)
+private def protect (root : Cursor s) (kind : NKind) : Option Norm := do
+  let [state,predicate,_] ← root.children | none
+  let [first,comma,second] ← predicate.children | none
+  let [_,object] ← first.children | none
+  let [organizations,lawful,_] ← object.children | none
+  let pair ← qualifiedHead object 2
+  let [_,conjunction,interest] ← pair.children | none
+  let [actions,goal] ← second.children | none
+  let [_,_,guide,_,help] ← actions.children | none
+  let [domain,_] ← goal.children | none
+  let [collective,economy,_] ← domain.children | none
+  let [org,_] ← organizations.children | none
+  organization org "城乡"
+  guard ((← state.objectId.toOption) == ⟨"cn-prc"⟩ && kind == .duty &&
+    comma.spelling == "，" && conjunction.spelling == "和" &&
+    [interest,second,guide,help].all (·.node.row.grammar.dependency == some .conj) &&
+    domain.node.row.grammar.dependency == some .nmod &&
+    collective.node.row.grammar.dependency == some .compound &&
+    collective.identity == some (art6 "collectiveOwnershipByWorkers") &&
+    economy.identity == some (art6 "economicDomain"))
+  let owner := `protectAndSupport
+  checkIds s owner [(`organizations,art8 "urbanAndRuralCollectiveOrganizations"),
+    (`protectedCollective,art6 "collectiveOwnershipByWorkers"),
+    (`protectedEconomicDomain,art6 "economicDomain"),(`lawful,art8 "lawfulRightsAndInterests"),
+    (`protect,art8 "protectCollectiveOrganizations"),(`development,art8 "collectiveEconomicDevelopment"),
+    (`encourage,art8 "encourageDevelopment"),(`guide,art8 "guideDevelopment"),(`assist,art8 "assistDevelopment")]
+  let protection ← (← atName s `protectAndSupport.protect).predication.toOption
+  let targets ← protection.targets.toOption
+  guard (targets.map (·.member.identity) ==
+    [some (art8 "protectedRights"),some (art8 "protectedInterests")])
+  for t in targets do
+    guard (t.modifiers.map (·.id) == [organizations.id,lawful.id])
+    for value in [FactStatus.negated,.undetermined] do
+      guard (t.evaluate .established (fun q _ _ =>
+        if q.id == organizations.id then value else .established) == value)
+    for other in targets do
+      guard (other.evaluate .established (fun q _ o =>
+        if q.id == lawful.id && o.id != t.member.id then .undetermined else .established) ==
+          (if other.member.id == t.member.id then .established else .undetermined))
+  for verb in [`encourage,`guide,`assist] do
+    let frame ← (← atName s (owner ++ verb)).predication.toOption
+    guard (frame.object.id == goal.id && frame.subject.id == state.id)
+  simplePredication root kind
 
-def checkedEvidence {α : Type} (model reviewed : LegalModel α) (snapshot : Snapshot)
-    (_same : model = reviewed := by rfl) :=
-  evidence model.reading.source snapshot
+def rural : CheckedSentence.Binding Edition :=
+  ⟨article8,reviewed2018 inputs article8 `ruralCooperatives [`ruralCooperatives.classification]
+    .definition (classified `ruralCooperatives)⟩
+def urban : CheckedSentence.Binding Edition :=
+  ⟨article8,reviewed2018 inputs article8 `urbanCooperatives [`urbanCooperatives.classification]
+    .definition (classified `urbanCooperatives)⟩
+def rights : CheckedSentence.Binding Edition :=
+  ⟨article8,reviewed2018 inputs article8 `boundedRuralRights
+    [`boundedRuralRights.rule,`boundedRuralRights.modality] .right bounded⟩
+def protection : CheckedSentence.Binding Edition :=
+  ⟨article8,reviewed2018 inputs article8 `protectAndSupport [`protectAndSupport.responsibility] .duty protect⟩
 
-def regressions {α : Type} (model reviewed : LegalModel α) (snapshot : Snapshot)
-    (_same : model = reviewed := by rfl) :=
-  CheckedSentence.regressions model snapshot evidence
+#guard rural.describe.isSome
+#guard urban.describe.isSome
+#guard rights.describe.isSome
+#guard protection.describe.isSome
 
 end CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionCollective

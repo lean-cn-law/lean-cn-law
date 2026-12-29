@@ -29,7 +29,7 @@ def reviewedVerdicts (article : Author) (bindings : List (CheckedSentence.Bindin
     (snapshot : Snapshot) : List Result :=
   ((History.indexed article .amended2018).getD []).map fun site =>
     match bindings.filter (fun b => b.review.site == site && b.article.symbols == article.symbols) with
-    | [b] => CheckedSentence.verdict b snapshot
+    | [b] => CheckedSentence.verdict { b with article := article } snapshot
     | _ => .unavailable
 
 end CnLaw.Semantics.Constitution.Tests.Adapters
