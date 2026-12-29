@@ -1,8 +1,5 @@
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivateProperty»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
-
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Semantics.Constitution.EditionRegistry
 /-!
 # 特定问题调查、决议和材料
 
@@ -10,11 +7,7 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
 -/
 
 namespace CnLaw.Semantics.Constitution.InvestigationCommittees
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
-open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
-open CnLaw.Semantics.Constitution.CongressStatus (standing)
-open CnLaw.Semantics.Constitution.PrivateProperty (protectListedOwnership)
-open CnLaw.Semantics.Constitution.RuleOfLaw
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 
 formalized_article article71
   retained_from .enacted1982

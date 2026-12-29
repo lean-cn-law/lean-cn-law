@@ -1,31 +1,10 @@
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«072-ProposalRights»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-AdministrativeDivisions»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«095-LocalInstitutions»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«096-LocalCongressStatus»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«065-StandingCommitteeComposition»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«069-StandingCommitteeAccountability»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«101-LocalPersonnel»
-
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Semantics.Constitution.EditionRegistry
 /-! # 地方人大常委会组成、负责与任职限制 -/
 namespace CnLaw.Semantics.Constitution.LocalCommitteeComposition
-open CnLaw CnLaw.Syntax CnLaw.Objects
-open CnLaw.Semantics.Constitution.GeneralPrinciple
-open CnLaw.Semantics.Constitution.RuleOfLaw
-open CnLaw.Semantics.Constitution.EthnicRelations
-open CnLaw.Semantics.Constitution.StateInstitution
-open CnLaw.Semantics.Constitution.LocalInstitutions
-open CnLaw.Semantics.Constitution.LocalCongressStatus
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 
-open CnLaw.Semantics.Constitution.StandingCommitteeComposition
-open CnLaw.Semantics.Constitution.StandingCommitteeAccountability
-open CnLaw.Semantics.Constitution.LocalPersonnel
 
-open CnLaw.Semantics.Constitution.ProposalRights
 
 formalized_article article103
   retained_from .enacted1982

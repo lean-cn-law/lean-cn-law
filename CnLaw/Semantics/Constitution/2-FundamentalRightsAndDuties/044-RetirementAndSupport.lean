@@ -1,9 +1,5 @@
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
-import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«041-CivicSupervision»
-import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«043-RestAndLeave»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
-
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Semantics.Constitution.EditionRegistry
 /-!
 # 宪法第二章：退休制度和退休人员的生活保障
 
@@ -12,13 +8,8 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelation
 不把首句工作单位类型额外设为第二句的适用前提。
 -/
 namespace CnLaw.Semantics.Constitution.RetirementAndSupport
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
-open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
-open CnLaw.Semantics.Constitution.RuleOfLaw
-open CnLaw.Semantics.Constitution.CivicSupervision
-open CnLaw.Semantics.Constitution.RestAndLeave
-open CnLaw.Semantics.Constitution.EthnicRelations
 
 formalized_article article44
   retained_from .enacted1982

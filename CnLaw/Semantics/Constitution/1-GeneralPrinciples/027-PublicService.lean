@@ -1,7 +1,5 @@
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«019-Education»
-
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Semantics.Constitution.EditionRegistry
 /-!
 # 宪法总纲：国家机关、人民监督和宪法宣誓
 
@@ -9,11 +7,8 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«019-Education»
 宣誓义务、依法适用的具体程序、履行事实和任职效力分别处理。
 -/
 namespace CnLaw.Semantics.Constitution.PublicService
-
 open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
-open CnLaw.Semantics.Constitution.GeneralPrinciple (popularSovereignty)
-open CnLaw.Semantics.Constitution.RuleOfLaw
-open CnLaw.Semantics.Constitution.Education
+
 
 formalized_article article27
   retained_from .enacted1982

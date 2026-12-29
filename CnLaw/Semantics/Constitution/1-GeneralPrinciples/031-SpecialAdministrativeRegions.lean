@@ -1,9 +1,5 @@
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-AdministrativeDivisions»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
-
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Semantics.Constitution.EditionRegistry
 /-!
 # 宪法总纲：特别行政区的设立和制度
 
@@ -11,11 +7,8 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelation
 本条不将普通地方区划规则直接套用至特别行政区，也不推定个案中的设立事实或制度内容。
 -/
 namespace CnLaw.Semantics.Constitution.GeneralPrinciple
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 
-open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects
-open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature powerOrgans)
-open CnLaw.Semantics.Constitution.RuleOfLaw
-open CnLaw.Semantics.Constitution.EthnicRelations
 
 formalized_article article31
   retained_from .enacted1982

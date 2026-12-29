@@ -1,9 +1,5 @@
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«079-PresidentialElection»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»
-
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Semantics.Constitution.EditionRegistry
 /-!
 # 主席、副主席继续行权的终点
 
@@ -11,12 +7,7 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers
 -/
 
 namespace CnLaw.Semantics.Constitution.PresidentialContinuance
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
-open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
-open CnLaw.Semantics.Constitution.CongressStatus (standing)
-open CnLaw.Semantics.Constitution
-open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
-open CnLaw.Semantics.Constitution.PresidentialElection (election)
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 
 formalized_article article83
   retained_from .enacted1982

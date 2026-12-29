@@ -1,8 +1,5 @@
-import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«040-CommunicationsProtection»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
-
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Semantics.Constitution.EditionRegistry
 /-!
 # 宪法总纲：维护社会秩序
 
@@ -10,12 +7,8 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelation
 本条表达国家职责和规范分工，不认定具体违法犯罪、处罚种类或执行权限。
 -/
 namespace CnLaw.Semantics.Constitution.PublicOrder
-
 open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
-open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
-open CnLaw.Semantics.Constitution.EconomicSystem (publicOwnershipFoundation)
-open CnLaw.Semantics.Constitution.CommunicationsProtection
-open CnLaw.Semantics.Constitution.EthnicRelations
+
 
 formalized_article article28
   retained_from .enacted1982

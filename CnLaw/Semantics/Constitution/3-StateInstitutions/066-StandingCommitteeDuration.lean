@@ -1,8 +1,5 @@
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«060-CongressTerm»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«065-StandingCommitteeComposition»
-
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Semantics.Constitution.EditionRegistry
 /-!
 # 全国人大常委会任期与连续任职限制
 
@@ -10,12 +7,8 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«065-StandingCommit
 下届全国人大已经选出新常委会的证据。
 -/
 namespace CnLaw.Semantics.Constitution.StandingCommitteeDuration
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 
-open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax
-open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
-open CnLaw.Semantics.Constitution.CongressStatus (standing)
-open CnLaw.Semantics.Constitution.StandingCommitteeComposition (offices)
-open CnLaw.Semantics.Constitution.CongressTerm (termLength)
 
 formalized_article article66
   retained_from .enacted1982

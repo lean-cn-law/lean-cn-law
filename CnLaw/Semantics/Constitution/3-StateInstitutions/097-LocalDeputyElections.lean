@@ -1,18 +1,8 @@
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-AdministrativeDivisions»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«059-CongressComposition»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«095-LocalInstitutions»
-
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Semantics.Constitution.EditionRegistry
 /-! # 地方人大代表的两种选举路径 -/
 namespace CnLaw.Semantics.Constitution.LocalDeputyElections
-open CnLaw CnLaw.Syntax CnLaw.Objects
-open CnLaw.Semantics.Constitution.GeneralPrinciple
-open CnLaw.Semantics.Constitution.RuleOfLaw
-open CnLaw.Semantics.Constitution.EthnicRelations
-open CnLaw.Semantics.Constitution.StateInstitution
-open CnLaw.Semantics.Constitution.LocalInstitutions
-open CnLaw.Semantics.Constitution.CongressComposition
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 
 formalized_article article97
   retained_from .enacted1982

@@ -1,9 +1,5 @@
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«025-PopulationPolicy»
-import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«046-EducationRights»
-import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«048-EqualRights»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
-
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Semantics.Constitution.EditionRegistry
 /-!
 # 婚姻家庭保护及家庭成员的义务
 
@@ -12,13 +8,8 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelation
 -/
 
 namespace CnLaw.Semantics.Constitution.FamilyProtection
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
-open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
-open CnLaw.Semantics.Constitution.PopulationPolicy (populationPolicy)
-open CnLaw.Semantics.Constitution.EducationRights (cultivateFullDevelopment)
-open CnLaw.Semantics.Constitution.EqualRights (equalLifeRights)
-open CnLaw.Semantics.Constitution.EthnicRelations
 
 formalized_article article49
   retained_from .enacted1982

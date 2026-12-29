@@ -1,6 +1,5 @@
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«065-StandingCommitteeComposition»
-
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Semantics.Constitution.EditionRegistry
 /-!
 # 全国人大常委会委员长与委员长会议
 
@@ -9,9 +8,7 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«065-StandingCommit
 -/
 
 namespace CnLaw.Semantics.Constitution.StandingCommitteeLeadership
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
-open CnLaw.Semantics.Constitution.CongressStatus (standing)
-open CnLaw.Semantics.Constitution.StandingCommitteeComposition (offices)
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 
 formalized_article article68
   retained_from .enacted1982

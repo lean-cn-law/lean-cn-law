@@ -1,10 +1,5 @@
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«028-PublicOrder»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivateProperty»
-import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«034-ElectoralRights»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
-
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Semantics.Constitution.EditionRegistry
 /-!
 # 宪法第二章：宗教信仰自由
 
@@ -13,15 +8,9 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelation
 「正常」「利用宗教」「支配」等是待证条件；本条不据此认定具体行为或制裁。
 -/
 namespace CnLaw.Semantics.Constitution.ReligiousFreedom
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 
-open CnLaw.Semantics.Constitution.PublicOrder
 
-open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects
-open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature prohibitUndermine)
-open CnLaw.Semantics.Constitution.RuleOfLaw
-open CnLaw.Semantics.Constitution.PrivateProperty (protectListedOwnership)
-open CnLaw.Semantics.Constitution.ElectoralRights
-open CnLaw.Semantics.Constitution.EthnicRelations
 
 formalized_article article36
   retained_from .enacted1982

@@ -1,30 +1,9 @@
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-AdministrativeDivisions»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«095-LocalInstitutions»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«096-LocalCongressStatus»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«027-PublicService»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«097-LocalDeputyElections»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«099-LocalCongressPowers»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«101-LocalPersonnel»
-
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Semantics.Constitution.EditionRegistry
 /-! # 地方人大常委会六组职权 -/
 namespace CnLaw.Semantics.Constitution.LocalCommitteePowers
-open CnLaw CnLaw.Syntax CnLaw.Objects
-open CnLaw.Semantics.Constitution.GeneralPrinciple
-open CnLaw.Semantics.Constitution.RuleOfLaw
-open CnLaw.Semantics.Constitution.EthnicRelations
-open CnLaw.Semantics.Constitution.StateInstitution
-open CnLaw.Semantics.Constitution.LocalInstitutions
-open CnLaw.Semantics.Constitution.LocalCongressStatus
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 
-open CnLaw.Semantics.Constitution.PublicService
-open CnLaw.Semantics.Constitution.LocalDeputyElections
-open CnLaw.Semantics.Constitution.LocalCongressPowers
-open CnLaw.Semantics.Constitution.LocalPersonnel
 
 formalized_article article104
   retained_from .enacted1982

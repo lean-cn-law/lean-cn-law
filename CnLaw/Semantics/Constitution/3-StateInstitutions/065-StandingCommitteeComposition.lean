@@ -1,9 +1,5 @@
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«072-ProposalRights»
-
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Semantics.Constitution.EditionRegistry
 /-!
 # 全国人大常委会组成与组成人员
 
@@ -12,11 +8,8 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«072-ProposalRights
 「各少数民族都」的量化。选举事实、罢免权限和实际罢免分别核验。
 -/
 namespace CnLaw.Semantics.Constitution.StandingCommitteeComposition
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
-open CnLaw.Semantics.Constitution.GeneralPrinciple
-open CnLaw.Semantics.Constitution.EthnicRelations
-open CnLaw.Semantics.Constitution.CongressStatus (standing)
 
 formalized_article article65
   retained_from .enacted1982

@@ -1,8 +1,5 @@
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«014-EconomicDevelopment»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«016-StateEnterprise»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
-
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Semantics.Constitution.EditionRegistry
 /-!
 # 宪法第二章：休息、休养设施、工作时间和休假制度
 
@@ -11,12 +8,8 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelation
 限定制度对象，不把这个限定倒加到第一款的「劳动者」。
 -/
 namespace CnLaw.Semantics.Constitution.RestAndLeave
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 
-open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects
-open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
-open CnLaw.Semantics.Constitution.EconomicDevelopment
-open CnLaw.Semantics.Constitution.StateEnterprise
-open CnLaw.Semantics.Constitution.EthnicRelations
 
 formalized_article article43
   retained_from .enacted1982

@@ -1,25 +1,9 @@
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-AdministrativeDivisions»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«095-LocalInstitutions»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«096-LocalCongressStatus»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«089-StateCouncilPowers»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«099-LocalCongressPowers»
-
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Semantics.Constitution.EditionRegistry
 /-! # 地方政府的工作领导与不适当决定的处理 -/
 namespace CnLaw.Semantics.Constitution.LocalGovernmentDirection
-open CnLaw CnLaw.Syntax CnLaw.Objects
-open CnLaw.Semantics.Constitution.GeneralPrinciple
-open CnLaw.Semantics.Constitution.RuleOfLaw
-open CnLaw.Semantics.Constitution.EthnicRelations
-open CnLaw.Semantics.Constitution.StateInstitution
-open CnLaw.Semantics.Constitution.LocalInstitutions
-open CnLaw.Semantics.Constitution.LocalCongressStatus
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 
-open CnLaw.Semantics.Constitution
-open CnLaw.Semantics.Constitution.LocalCongressPowers
 
 formalized_article article108
   retained_from .enacted1982

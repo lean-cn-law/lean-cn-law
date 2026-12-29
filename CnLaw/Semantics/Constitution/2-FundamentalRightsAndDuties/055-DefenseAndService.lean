@@ -1,9 +1,5 @@
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivateProperty»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«029-NationalDefense»
-import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«054-Motherland»
-
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Semantics.Constitution.EditionRegistry
 /-!
 # 保卫祖国、抵抗侵略的职责和依法服兵役、参加民兵组织的义务
 
@@ -12,13 +8,8 @@ import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«054-Mothe
 -/
 
 namespace CnLaw.Semantics.Constitution.DefenseAndService
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
-open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
-open CnLaw.Semantics.Constitution.PrivateProperty (protectListedOwnership)
-open CnLaw.Semantics.Constitution.RuleOfLaw
-open CnLaw.Semantics.Constitution.NationalDefense (constitutionalMissions)
-open CnLaw.Semantics.Constitution.Motherland (safeguardHomeland)
 
 formalized_article article55
   retained_from .enacted1982

@@ -1,10 +1,5 @@
-import CnLaw.Semantics.Constitution.EditionRegistry
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
-import CnLaw.Kernel.Entity.Objects
-import CnLaw.Kernel.Entity.Organization
-import CnLaw.Kernel.Normative.Norm
 import CnLaw.Kernel.Syntax.Article
-
+import CnLaw.Semantics.Constitution.EditionRegistry
 /-!
 # 中华人民共和国宪法第30条及1975年第21条第二款：行政区划与特别行政区
 
@@ -15,7 +10,7 @@ import CnLaw.Kernel.Syntax.Article
 第31条另规定特别行政区制度的法律依据，不能推定适用第30条的每一普通地方规则。
 -/
 namespace CnLaw.Semantics.Constitution.GeneralPrinciple
-open CnLaw CnLaw.Organization CnLaw.Syntax CnLaw.Objects
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 
 /-! ## 第30条：在原文节点登记区划类别 -/
 
