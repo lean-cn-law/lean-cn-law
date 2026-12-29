@@ -110,7 +110,21 @@ structure MeasureComparison where
 /-- Both comparands must cite the very same quantity occurrence.
 The operand's owner and distributive scope are checked at its origin. -/
 def Cursor.measureComparison (frame : Cursor s) : Except Failure MeasureComparison := do
-  let some left := frame.role .nsubj | throw .missingField
+  -- A comparand can be local to the predicate or the subject of its
+  -- immediate clause. Never cross a subordinate or coordinated edge.
+  let some parts := frame.children | throw .invalidTree
+  let mut subjects := parts.filter (·.node.row.grammar.dependency == some .nsubj)
+  if let some parent := frame.parent? then
+    if parent.node.row.grammar.category == .S then
+      let some siblings := parent.children | throw .invalidTree
+      let external := siblings.filter (·.node.row.grammar.dependency == some .nsubj)
+      if !external.isEmpty then
+        let [head] := siblings.filter (fun child =>
+          let g := child.node.row.grammar
+          g.category == .lex .VERB && g.dependency.isNone && !g.adjunction) | throw .conflict
+        unless head.id == frame.id do throw .wrongSource
+        subjects := subjects ++ external
+  let [left] := subjects | throw .wrongSource
   let some right := (frame.role .obl).bind (·.role .obl) | throw .missingField
   universal left
   universal right
