@@ -432,7 +432,7 @@ formalized_article article62
                   | NOUN "直辖市" .conj =>
                       model municipality : ObjectId := ⟨"cn.subject.municipalityEstablishment"⟩ =>
                         { explanation := "该并列组的具体事项。" }
-                | PART "的"
+                | PART "的" .case
               | NOUN "建置" =>
                   model divisionEstablishment : ObjectId := ⟨"cn.constitution.art62.divisionEstablishment"⟩ =>
                     { explanation := "共同限定三个省级类别的建置事项。" }
