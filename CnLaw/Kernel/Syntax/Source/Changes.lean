@@ -175,11 +175,4 @@ def Article.entries (a : Article E G V) (pin : ProvisionId → E → Option Site
     entries := ⟨key, Thunk.mk fun _ => changes a.domain s.rows, declared⟩ :: entries
   return entries.reverse
 
-def registry (reference : E → Option Edition.Reference)
-    (corpus : ProvisionId → Edition.Reference → Option Site)
-    (pin : ProvisionId → E → Option Site) (articles : List (Article E G V))
-    (targets : ProvisionId → E → Lean.Name → List (ProvisionId × Lean.Name) := fun _ _ _ => []) :
-    Except Failure (Archive E G V) := do
-  register reference corpus (← articles.mapM (·.entries pin)).flatten targets
-
 end CnLaw.Syntax.Static

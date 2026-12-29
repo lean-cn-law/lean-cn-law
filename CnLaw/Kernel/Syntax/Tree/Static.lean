@@ -1,4 +1,4 @@
-import CnLaw.Kernel.Syntax.Static
+import CnLaw.Kernel.Syntax.Source.Changes
 import CnLaw.Kernel.Syntax.Model.SourcePayload
 import CnLaw.Kernel.Syntax.Tree.Reading
 import Linglib.Semantics.ClauseLinking
@@ -12,6 +12,7 @@ deriving instance DecidableEq for LegalModel.ReviewScopeFacet
 /-- The declared use is retained even when several references happen to
 resolve to the same legal identity. -/
 inductive Link where
+  | alias (localKey target : Lean.Name)
   | exported (target : Lean.Name)
   | term (target : Lean.Name)
   | temporalConcept (target : Lean.Name)
@@ -158,6 +159,60 @@ def Cursor.frame (c : Cursor selected) : Option (Frame selected) := do
 abbrev Bindings := List SourcePayloadBinding
 abbrev Registry (E : Type) := Archive E Label Bindings
 
+private inductive Definition where
+  | atom (value : SourcePayloadBinding)
+  | alias (target : Lean.Name)
+
+private abbrev Definitions := Std.TreeMap Lean.Name (List (ProvisionId × Definition)) Lean.Name.cmp
+
+private def Definitions.addBinding (table : Definitions) (key : ProvisionId)
+    (name : Lean.Name) (d : Definition) : Definitions :=
+  table.insert name ((key,d) :: table.getD name [])
+
+/-- Build only a declaration index, without realizing any time slice.
+Repeated local names need explicit disambiguation outside their sentence. -/
+private def definitions (articles : List (Article E Label Bindings)) : Definitions := Id.run do
+  let mut table : Definitions := {}
+  for a in articles do
+    for sentence in a.sentences do
+      let key := a.key sentence.owner
+      for r in sentence.rows do
+        for binding in r.row.value.getD [] do
+          if let some name := binding.declaration then
+            table := table.addBinding key name (.atom binding)
+        for link in r.row.grammar.references do
+          if let .alias name target := link then
+            table := table.addBinding key name (.alias target)
+  return table
+
+private def resolveDefinition (table : Definitions) (caller : ProvisionId) (name : Lean.Name) :
+    Except Failure Bindings := do
+  let mut owner := caller
+  let mut current := name
+  let mut seen : Std.TreeSet Lean.Name Lean.Name.cmp := {}
+  for _ in [:table.size + 1] do
+    if seen.contains current then throw .conflict
+    seen := seen.insert current
+    let options := table.getD current []
+    let nearby := options.filter (·.1 == owner)
+    match (if nearby.isEmpty then options else nearby) with
+    | [] => throw .missingEvidence
+    | [(_, .atom value)] => return [value]
+    | [(next, .alias target)] =>
+      owner := next
+      current := target
+    | _ => throw .conflict
+  throw .conflict
+
+def registry (reference : E → Option Edition.Reference)
+    (corpus : ProvisionId → Edition.Reference → Option Site)
+    (pin : ProvisionId → E → Option Site) (articles : List (Article E Label Bindings))
+    (targets : ProvisionId → E → Lean.Name → List (ProvisionId × Lean.Name) := fun _ _ _ => []) :
+    Except Failure (Registry E) := do
+  let db ← register reference corpus (← articles.mapM (·.entries pin)).flatten targets
+  let table := definitions articles
+  return {db with model := resolveDefinition table}
+
 section Legal
 variable {registry : Registry E} {source : Selected registry key}
 
@@ -166,7 +221,8 @@ clause, qualifier or competing unmarked head cannot donate a value. -/
 def Cursor.head (c : Cursor source) : Option (Cursor source) := do
   let mut current := c
   for _ in [:c.id - c.node.start + 1] do
-    if current.node.row.value.isSome then return current
+    if current.node.row.value.isSome || current.node.row.grammar.references.any
+        (fun link => match link with | .alias .. => true | _ => false) then return current
     let parts ← current.children
     let [head] := parts.filter (fun part =>
       let g := part.node.row.grammar
@@ -175,9 +231,21 @@ def Cursor.head (c : Cursor source) : Option (Cursor source) := do
     current := head
   none
 
-def Cursor.binding (c : Cursor source) : Option SourcePayloadBinding := do
-  let [value] ← (← c.head).node.row.value | none
-  return value
+def Cursor.bound (c : Cursor source) : Except Failure SourcePayloadBinding := do
+  let some h := c.head | throw .missingField
+  let aliases := h.node.row.grammar.references.filterMap fun link =>
+    match link with | .alias name target => some (name,target) | _ => none
+  match h.node.row.value, aliases with
+  | some [value], [] => return value
+  | none, [(name,target)] =>
+    unless h.node.row.names.contains name do throw .wrongSource
+    let [value] ← registry.model key target | throw .conflict
+    return value
+  | none, [] => throw .missingField
+  | _, _ => throw .conflict
+
+def Cursor.binding (c : Cursor source) : Option SourcePayloadBinding :=
+  c.bound.toOption
 
 def Cursor.identity (c : Cursor source) : Option Objects.ObjectId := do
   (← c.binding).identity

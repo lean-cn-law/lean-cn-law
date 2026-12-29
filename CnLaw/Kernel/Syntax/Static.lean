@@ -141,6 +141,10 @@ structure Archive (EditionId Grammar Value : Type) where
   where a possibly shortened reference was printed. -/
   targets : ProvisionId → EditionId → Lean.Name → List (ProvisionId × Lean.Name) := fun _ _ _ => []
 
+  /-- A shared definition is not a citation. Resolving a model grants
+  no claim that the place where it was defined is currently in force. -/
+  model : ProvisionId → Lean.Name → Except Failure Value := fun _ _ => .error .missingEvidence
+
 variable {E : Type}
 
 def verify (archive : Archive E Grammar Value) (key : ProvisionId)

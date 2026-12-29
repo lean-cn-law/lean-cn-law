@@ -189,4 +189,27 @@ private def checkArticle : Bool := Id.run do
 
 #guard checkArticle
 
+formalized_article sharing retained_from false where
+  | S earlier source 7 "1" retained_from false through false
+    | NOUN "甲" => model subject : ObjectId := ⟨"stable"⟩ => { explanation := "测试对象" }
+  | S later source 8 "2" inserted_from true
+    | NOUN "甲" => model subject := earlier.subject => { explanation := "复用身份" }
+
+formalized_article cyclic retained_from false where
+  | S cycle source 7 "1"
+    | NOUN "甲" => model actor := cycle.actor => { explanation := "循环引用" }
+
+private def checkSharedModel : Bool := Id.run do
+  let corpus := fun id r => some (pinned id (r == ref true))
+  let .ok db := registry (some ∘ ref) corpus (fun id e => some (pinned id e)) [sharing,cyclic] | return false
+  let .error .absent := select db (sharing.key `earlier) (.unique true (ref true)) | return false
+  let .ok s := select db (sharing.key `later) (.unique true (ref true)) | return false
+  let .ok hit := query s `later.subject | return false
+  let .ok loop := select db (cyclic.key `cycle) (.unique false (ref false)) | return false
+  let .ok bad := query loop `cycle.actor | return false
+  let .error .conflict := bad.cursor.bound | return false
+  return hit.cursor.identity == some ⟨"stable"⟩ && (evidence hit).site.identity == sharing.key `later
+
+#guard checkSharedModel
+
 end StaticAscriptionFixture

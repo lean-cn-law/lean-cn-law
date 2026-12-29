@@ -48,6 +48,11 @@ structure Fields where
 
 def bound (f : Fields) (key : Name) (ty : Option Term) (value : Term) :
     MacroM Fields := do
+  if ty.isNone && value.raw.isIdent && !value.raw.getId.getPrefix.isAnonymous then
+    let target := value.raw.getId
+    if (← Macro.resolveGlobalName target).isEmpty then
+      let edge ← `(Link.alias $(quote key) $(quote target))
+      return { f with names := f.names.push key, references := f.references.push edge }
   let v ← match ty with
     | some t => `(($value : $t))
     | none => pure value
