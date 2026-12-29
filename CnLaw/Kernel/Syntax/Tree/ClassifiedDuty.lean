@@ -27,9 +27,9 @@ private def universal [DecidableEq E] (node : Cursor s) : Bool :=
 
 /-- Descend through coordinated subjects and determiners only. A coordination
 inside a nominal modifier specializes that head, never a sibling class. -/
-def Cursor.subjectClasses [DecidableEq E] (subject : Cursor s) :
+private def subjectClassesIn [DecidableEq E] (subject : Cursor s) (quantified : Bool) :
     Except Failure (List (SubjectClass s)) := do
-  let mut stack := [(subject,false)]
+  let mut stack := [(subject,quantified)]
   let mut result := []
   for _ in [:subject.id - subject.node.start + 1] do
     let (node,inherited) :: tail := stack | break
@@ -60,7 +60,15 @@ def Cursor.subjectClasses [DecidableEq E] (subject : Cursor s) :
     let some children := member.children | throw .invalidTree
     if children.any (·.node.row.grammar.dependency == some .conj) then throw .conflict
     let head ← member.nominalHead
-    let category ← head.objectId
+    let citations := head.node.row.grammar.references.filterMap fun link =>
+      match link with | .exported name => some name | _ => none
+    let category ← match quantified, head.identity, citations with
+      | true, some localClass, [name] => do
+        -- A local membership class can specialize a cited general category.
+        let ref ← head.resolve name
+        let some (.category ..) := (← ref.origin.bound).referent | throw .wrongSource
+        pure localClass
+      | _,_,_ => head.objectId
     let modifiers := children.filter (·.node.row.grammar.adjunction)
     let branches ← match modifiers with
       | [] => pure []
@@ -75,6 +83,9 @@ def Cursor.subjectClasses [DecidableEq E] (subject : Cursor s) :
     result := (⟨head,category,qualifier,branches⟩ : SubjectClass s) :: result
   unless stack.isEmpty && !result.isEmpty && (result.map (·.category)).Nodup do throw .conflict
   return result.reverse
+
+def Cursor.subjectClasses [DecidableEq E] (subject : Cursor s) :
+    Except Failure (List (SubjectClass s)) := subjectClassesIn subject false
 
 def Predication.classifiedDuty [DecidableEq E] (frame : Predication s) :
     Except Failure (ClassifiedDuty s) := do
@@ -130,6 +141,50 @@ theorem ClassifiedDuty.established_iff [DecidableEq T] (rule : ClassifiedDuty s)
     rule.status event actor force facts = .established ↔ force = .established ∧
       ∃ c ∈ rule.classes, c.status event actor facts = .established := by
   simp [status, FactStatus.and_eq_established_iff, FactStatus.any_eq_established_iff]
+
+/-- The restrictive clause binds the same participant and object as the
+duty. A manner adjunct describes performance and supplies no premise. -/
+structure RelativeDuty (s : Selected db key) where
+  private mk ::
+  duty : ClassifiedDuty s
+  verb : Cursor s
+  relation : ObjectId
+  manner : List (Cursor s)
+
+def Predication.relativeDuty [DecidableEq E] (frame : Predication s) :
+    Except Failure (RelativeDuty s) := do
+  unless frame.modality == some .duty do throw .wrongSource
+  let some [det,clause,body] := frame.subject.children | throw .missingField
+  unless universal det && det.node.row.grammar.dependency == some .det &&
+      clause.node.row.grammar.distribution == .distributive &&
+      clause.node.row.input.isSome && body.node.row.group == some .any &&
+      body.node.row.grammar.dependency.isNone do throw .wrongSource
+  let (verb,patient) ← clause.relativeRelation .obj
+  let [target] ← frame.targets | throw .conflict
+  let category ← patient.objectId
+  unless target.modifiers.isEmpty && (← (← target.member.nominalHead).objectId) == category do
+    throw .wrongSource
+  let classes ← subjectClassesIn body true
+  let some parent := frame.predicate.parent? | throw .invalidTree
+  let some parts := parent.children | throw .invalidTree
+  let manner := parts.filter (·.node.row.grammar.adjunction)
+  unless manner.all (fun c => c.node.row.grammar.dependency == some .advmod &&
+      c.node.row.input.isNone && c.node.row.group.isNone) do throw .wrongSource
+  return ⟨⟨frame,← frame.predicate.objectId,classes,[target],[category]⟩,verb,← verb.objectId,manner⟩
+
+def RelativeDuty.useKey (r : RelativeDuty s) (event : T) (actor item : ObjectId) : FactKey T :=
+  ⟨s.record.site,r.verb.id,event,.relation actor r.relation item⟩
+
+def RelativeDuty.status [DecidableEq T] (r : RelativeDuty s) (event : T)
+    (actor item : ObjectId) (facts : Observations T) : FactStatus :=
+  r.duty.status event actor ((r.useKey event actor item).read facts) facts
+
+theorem RelativeDuty.established_iff [DecidableEq T] (r : RelativeDuty s) (event : T)
+    (actor item : ObjectId) (facts : Observations T) :
+    r.status event actor item facts = .established ↔
+      (r.useKey event actor item).read facts = .established ∧
+      ∃ c ∈ r.duty.classes, c.status event actor facts = .established :=
+  r.duty.established_iff _ _ _ _
 
 /-- A class-wide adjectival assertion. The applicable domain, relation
 and quantification each come from a distinct source occurrence. -/

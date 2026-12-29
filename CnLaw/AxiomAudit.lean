@@ -389,6 +389,7 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.validate_exact
 -- CnLaw.Kernel.Syntax.Tree.ClassifiedDuty
 #print axioms CnLaw.Syntax.Static.ClassifiedDuty.established_iff
+#print axioms CnLaw.Syntax.Static.RelativeDuty.established_iff
 #print axioms CnLaw.Syntax.Static.UniversalProperty.applies_iff
 -- CnLaw.Kernel.Syntax.Tree.Collective
 #print axioms CnLaw.Syntax.Static.Collective.ballot_known
@@ -400,6 +401,7 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.Completion.continues_observed
 -- CnLaw.Kernel.Syntax.Tree.ControlledPower
 #print axioms CnLaw.Syntax.Static.ExerciseDemand.exercised_iff
+#print axioms CnLaw.Syntax.Static.ThemePermission.established_iff
 -- CnLaw.Kernel.Syntax.Tree.Core
 #print axioms CnLaw.Syntax.SyntaxCandidateOrigin.ne_of_targetPath_ne
 -- CnLaw.Kernel.Syntax.Tree.Facts

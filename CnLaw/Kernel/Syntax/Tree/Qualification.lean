@@ -126,12 +126,12 @@ theorem ScopedDemand.established_iff [DecidableEq T] (d : ScopedDemand T)
   simp only [evaluate, FactStatus.and_eq_established_iff]
 
 omit [DecidableEq E] in
-private def relative (noun : Cursor s) (role : UD.DepRel) :
+/-- Bind only the direct argument of a restrictive relative clause. -/
+def Cursor.relativeRelation (clause : Cursor s) (role : UD.DepRel) :
     Except Failure (Cursor s × Cursor s) := do
-  let some [clause,head] := noun.children | throw .missingField
-  unless clause.node.row.grammar.adjunction && clause.node.row.grammar.dependency == some .acl &&
-      clause.node.row.grammar.category == .lex .VERB && (← noun.nominalHead).id == head.id &&
-      (noun.node.row.input.isSome || noun.node.row.group == some .all) do throw .wrongSource
+  let g := clause.node.row.grammar
+  unless g.adjunction && g.dependency == some .acl && g.category == .lex .VERB do
+    throw .wrongSource
   let some parts := clause.children | throw .invalidTree
   let [verb] := parts.filter (·.node.row.grammar.category == .lex .VERB) | throw .missingField
   let some arg := clause.role role | throw .missingField
@@ -140,6 +140,13 @@ private def relative (noun : Cursor s) (role : UD.DepRel) :
       parts.all (fun c => c.id == verb.id || c.id == arg.id ||
         c.node.row.grammar.category == .lex .PART) do throw .wrongSource
   return (verb,← arg.nominalHead)
+omit [DecidableEq E] in
+private def relative (noun : Cursor s) (role : UD.DepRel) :
+    Except Failure (Cursor s × Cursor s) := do
+  let some [clause,head] := noun.children | throw .missingField
+  unless (← noun.nominalHead).id == head.id &&
+      (noun.node.row.input.isSome || noun.node.row.group == some .all) do throw .wrongSource
+  clause.relativeRelation role
 
 def BoundTarget.scopedDemand (t : BoundTarget s) (event : T) : Except Failure (ScopedDemand T) := do
   let [scope] := t.modifiers | throw .missingField

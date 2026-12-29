@@ -60,6 +60,69 @@ private def following (branch parent : Cursor s) : Except Failure (Option (Conse
       !verb.node.row.grammar.adjunction && target.node.row.grammar.dependency == some .obj do throw .wrongSource
   return some ⟨marker,kind,verb,target⟩
 
+omit [DecidableEq E] in
+private def oblique (c : Cursor s) : Except Failure (Cursor s × Cursor s) := do
+  let g := c.node.row.grammar
+  unless g.dependency == some .obl && g.category == .lex .ADP && g.adjunction do
+    throw .wrongSource
+  let some [prep,noun] := c.children | throw .wrongSource
+  unless prep.isWord .ADP && prep.node.row.grammar.dependency.isNone &&
+    noun.node.row.grammar.dependency == some .obl &&
+    noun.node.row.grammar.category == .lex .NOUN do throw .wrongSource
+  return (prep,noun)
+
+/-- The grammatical subject is explicitly marked as the theme. Neither
+the holder nor the person performing the transaction occurs as an agent
+in this clause. Both questions refer to the concrete item, not its domain. -/
+structure ThemePermission (s : Selected db key) where
+  private mk ::
+  theme : Cursor s
+  action : Cursor s
+  basis : Cursor s
+  category : ObjectId
+  operation : ObjectId
+  law : ObjectId
+  provision : ObjectId
+
+def Cursor.themePermission (clause : Cursor s) : Except Failure (ThemePermission s) := do
+  unless clause.node.row.grammar.category == .S do throw .wrongSource
+  let some parts := clause.children | throw .invalidTree
+  let [theme,body] := parts.filter (fun c => !c.isWord .PUNCT) | throw .missingField
+  let t := theme.node.row.grammar
+  let g := body.node.row.grammar
+  unless t.category == .lex .NOUN && t.dependency == some .nsubj && !t.adjunction &&
+      (theme.binding.bind (·.meaning)) == some (.participantRole .theme) &&
+      g.category == .lex .VERB && g.dependency.isNone && !g.adjunction do throw .wrongSource
+  let some [modal,scope,action] := body.children | throw .missingField
+  unless modal.node.row.grammar.dependency == some .aux && !modal.node.row.grammar.adjunction &&
+      (modal.isWord .AUX || modal.isWord .VERB) && modal.modality == some .permission &&
+      action.isWord .VERB && action.node.row.grammar.dependency.isNone &&
+      !action.node.row.grammar.adjunction do throw .wrongSource
+  let (prep,basis) ← oblique scope
+  unless (prep.binding.bind (·.meaning)) == some (.legalBasis .sourceRequired) do
+    throw .missingEvidence
+  let some law ← basis.nominalModifier .nmod | throw .missingField
+  return ⟨theme,action,basis,← (← theme.nominalHead).objectId,← action.objectId,
+    ← (← law.nominalHead).objectId,← (← basis.nominalHead).objectId⟩
+
+def ThemePermission.holding (p : ThemePermission s) (event : T) (holder item : ObjectId) :
+    FactKey T := ⟨s.record.site,p.theme.id,event,.association holder p.category item⟩
+
+def ThemePermission.authority (p : ThemePermission s) (event : T) (holder item : ObjectId) :
+    FactKey T := ⟨s.record.site,p.basis.id,event,.applicability p.law p.provision p.operation holder item⟩
+
+def ThemePermission.status [DecidableEq T] (p : ThemePermission s) (event : T)
+    (holder item : ObjectId) (facts : Observations T) : FactStatus :=
+  ((p.holding event holder item).read facts).and ((p.authority event holder item).read facts)
+
+omit [DecidableEq E] in
+theorem ThemePermission.established_iff [DecidableEq T] (p : ThemePermission s) (event : T)
+    (holder item : ObjectId) (facts : Observations T) :
+    p.status event holder item facts = .established ↔
+      (p.holding event holder item).read facts = .established ∧
+      (p.authority event holder item).read facts = .established := by
+  simp only [status, FactStatus.and_eq_established_iff]
+
 /- Start at the exercise phrase, not a descendant chosen by spelling.
 The same complement and trigger rules apply under a numbered heading. -/
 omit [DecidableEq E] in
@@ -85,10 +148,7 @@ private def controlled (branch body subject : Cursor s) (heading : Option (Curso
       if modal.isSome then throw .conflict
       modal := some c
     else if g.dependency == some .obl && g.category == .lex .ADP && g.adjunction then
-      let some [prep,noun] := c.children | throw .wrongSource
-      unless prep.isWord .ADP && prep.node.row.grammar.dependency.isNone &&
-        noun.node.row.grammar.dependency == some .obl &&
-        noun.node.row.grammar.category == .lex .NOUN do throw .wrongSource
+      let (prep,noun) ← oblique c
       match prep.binding.bind (·.meaning) with
       | some (.participantRole .goal) =>
         if goal.isSome then throw .conflict
