@@ -55,19 +55,25 @@ def Cursor.nominalHead (c : Cursor s) : Except Failure (Cursor s) := do
 /- Only a modifier on the head's projection can qualify this nominal.
 Keep its cursor so later evidence can be bound to the actual occurrence. -/
 omit [DecidableEq E] in
-def Cursor.nominalModifier (c : Cursor s) (role : UD.DepRel) :
-    Except Failure (Option (Cursor s)) := do
+def Cursor.nominalDependents (c : Cursor s) (keep : UD.DepRel → Bool) :
+    Except Failure (List (Cursor s)) := do
   let h ← c.nominalHead
-  let mut result := none
+  let mut result := []
   for i in [h.id+1:c.id+1] do
     let some host := Cursor.at? s i | throw .invalidTree
     unless host.node.start ≤ h.id do continue
     let some children := host.children | throw .invalidTree
     for child in children do
-      if child.node.row.grammar.dependency == some role then
-        if result.isSome then throw .conflict
-        result := some child
-  return result
+      if child.node.row.grammar.dependency.any keep then result := child :: result
+  return result.reverse
+
+omit [DecidableEq E] in
+def Cursor.nominalModifier (c : Cursor s) (role : UD.DepRel) :
+    Except Failure (Option (Cursor s)) := do
+  match ← c.nominalDependents (· == role) with
+  | [] => return none
+  | [node] => return some node
+  | _ => throw .conflict
 
 def Cursor.nominalOwner (c : Cursor s) : Except Failure (Option ObjectId) := do
   let some owner ← c.nominalModifier .nmod | return none

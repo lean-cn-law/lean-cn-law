@@ -212,6 +212,57 @@ private def restriction (node : Cursor s) : Except Failure (Cursor s) := do
     c := head
   throw .invalidTree
 
+/-- A legal source is a requirement, not evidence. A printed statute
+can occur alone or with an explicit provision. Nominal restrictions
+belong to the selected member or to its distributive modifiers. -/
+structure StatutoryDemand (T : Type) where
+  private mk ::
+  principal : ObjectId
+  authority : FactKey T
+  subjectMatter : FactKey T
+  restrictions : List (FactKey T)
+
+def BoundTarget.statutoryDemand (t : BoundTarget s) (event : T) (holder item : ObjectId) :
+    Except Failure (StatutoryDemand T) := do
+  unless t.frame.modality == some .duty do throw .wrongSource
+  let [scope] := t.modifiers.filter (·.node.row.grammar.category == .lex .ADP)
+    | throw .missingEvidence
+  let some (prep,basis) := scope.adposition .obl | throw .wrongSource
+  unless scope.node.row.grammar.dependency == some .obl &&
+      scope.node.row.grammar.distribution == .distributive &&
+      (prep.binding.bind (·.meaning)) == some (.legalBasis .sourceRequired) do throw .wrongSource
+  let basisHead ← (← basis.nominalHead).objectId
+  let (law,provision) ← match ← basis.nominalModifier .nmod with
+    | none => pure (basisHead,none)
+    | some n => do pure (← (← n.nominalHead).objectId,some basisHead)
+  let operation ← t.frame.predicate.objectId
+  let site := s.record.site
+  let mut deps := t.modifiers.filter (·.id != scope.id)
+  for child in ← t.member.nominalDependents (fun role => role == .nmod || role == .compound) do
+    if child.node.row.grammar.category == .lex .NOUN && !deps.any (·.id == child.id) then
+      deps := child :: deps
+  let restrictions ← deps.mapM fun d => do
+    let head ← restriction d
+    let some id := head.identity | throw .missingEvidence
+    return (⟨site,head.id,event,.association holder id item⟩ : FactKey T)
+  let head ← t.member.nominalHead
+  return ⟨← t.frame.subject.objectId,
+    ⟨site,basis.id,event,.applicability law provision operation holder item⟩,
+    ⟨site,head.id,event,.association holder (← head.objectId) item⟩,restrictions⟩
+
+omit [DecidableEq E] in
+def StatutoryDemand.evaluate [DecidableEq T] (d : StatutoryDemand T)
+    (actor : ObjectId) (facts : Observations T) : FactStatus :=
+  if actor != d.principal then .negated else
+    FactStatus.all ((d.authority :: d.subjectMatter :: d.restrictions).map (·.read facts))
+
+omit [DecidableEq E] in
+theorem StatutoryDemand.established_iff [DecidableEq T] (d : StatutoryDemand T)
+    (actor : ObjectId) (facts : Observations T) :
+    d.evaluate actor facts = .established ↔ actor = d.principal ∧
+      ∀ k ∈ d.authority :: d.subjectMatter :: d.restrictions, k.read facts = .established := by
+  by_cases h : actor = d.principal <;> simp [evaluate,h,FactStatus.all_eq_established_iff]
+
 omit [DecidableEq E] in
 /-- The definition supplies all restrictions. The subject and category
 arguments identify the requested reading, never a subset of its premises. -/

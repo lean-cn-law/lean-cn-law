@@ -13,7 +13,7 @@ def observed {K α : Type} [DecidableEq K] (rows : List (K × α)) (wanted : K) 
 
 inductive FactRole where
   | relation (subject predicate target : ObjectId)
-  | applicability (law provision operation holder item : ObjectId)
+  | applicability (law : ObjectId) (provision : Option ObjectId) (operation holder item : ObjectId)
   | qualifiedRelation (subject predicate qualifier target : ObjectId)
   | withinScope (scope action member : ObjectId)
   | action (actor verb person target owner : ObjectId)

@@ -108,7 +108,7 @@ def ThemePermission.holding (p : ThemePermission s) (event : T) (holder item : O
     FactKey T := ⟨s.record.site,p.theme.id,event,.association holder p.category item⟩
 
 def ThemePermission.authority (p : ThemePermission s) (event : T) (holder item : ObjectId) :
-    FactKey T := ⟨s.record.site,p.basis.id,event,.applicability p.law p.provision p.operation holder item⟩
+    FactKey T := ⟨s.record.site,p.basis.id,event,.applicability p.law (some p.provision) p.operation holder item⟩
 
 def ThemePermission.status [DecidableEq T] (p : ThemePermission s) (event : T)
     (holder item : ObjectId) (facts : Observations T) : FactStatus :=
