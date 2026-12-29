@@ -306,6 +306,7 @@ formalized_article article5
 end CnLaw.Semantics.Constitution.RuleOfLaw
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Kernel.Syntax.Query.SourceQueries.Cases
 import CnLaw.Kernel.Syntax.Query.SourceQueries.Relations
@@ -341,17 +342,18 @@ private def maintenanceFrameValid (frame : SourcePredicateFrame) : Bool :=
 #guard [Edition.enacted1982, .amended2018].all fun edition =>
   (legalUnity.modelAt edition).any (fun m => maintenanceFrameValid m.expected)
 
-private def exactAddresses (edition : String) :=
-  (article5.reviewProjection.get.sentences.filter (·.source.provision.edition == edition)).map
-    (·.source.provision.paragraph)
+private def checkedAddresses5 := CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article5] article5
+private def exactAddresses (edition : String) : Option (List String) :=
+  checkedAddresses5.map fun rows =>
+    (rows.filter (·.source.provision.edition == edition)).map (·.source.provision.paragraph)
 
-#guard exactAddresses "1982-12-04" == ["1", "2", "3", "3", "4"]
-#guard exactAddresses "1993-03-29" == ["1", "2", "3", "3", "4"]
-#guard exactAddresses "1999-03-15" == ["1", "2", "3", "4", "4", "5"]
-#guard exactAddresses "2018-03-11" == ["1", "2", "3", "4", "4", "5"]
-#guard article5.reviewProjection.get.sentences.length == 33
-#guard article5.reviewProjection.get.sentences.all fun row =>
-  String.join row.tree.tokens == row.source.quotation
+#guard exactAddresses "1982-12-04" == some ["1", "2", "3", "3", "4"]
+#guard exactAddresses "1993-03-29" == some ["1", "2", "3", "3", "4"]
+#guard exactAddresses "1999-03-15" == some ["1", "2", "3", "4", "4", "5"]
+#guard exactAddresses "2018-03-11" == some ["1", "2", "3", "4", "4", "5"]
+#guard (checkedAddresses5.map List.length) == some 33
+-- checkedSites certifies exact selected tree text for every archived source.
+#guard checkedAddresses5.isSome
 
 
 #guard constitutionalSupremacy.model.expected.rule.activeStatus
