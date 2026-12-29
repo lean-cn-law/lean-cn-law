@@ -54,6 +54,9 @@ def bound (f : Fields) (key : Name) (ty : Option Term) (value : Term) :
       | _ => pure none
     if let some t := head then
       let resolved ← Macro.resolveGlobalName t.getId
+      if resolved == [(`CnLaw.Syntax.AdjunctDistribution, [])] then
+        if f.distribution.isSome then Macro.throwErrorAt written "duplicate modifier distribution"
+        return {f with names := f.names.push key, distribution := some value}
       let makeAlias (target : Ident) (view : Term) := do
         let edge ← `(Link.alias $(quote key) $(quote target.getId) $view)
         return { f with names := f.names.push key, references := f.references.push edge }
@@ -129,7 +132,9 @@ private def annotations (owner : Name) (f : Fields) (note : Term) : MacroM Field
     if seen.contains key.getId then Macro.throwErrorAt key "duplicate source annotation"
     seen := seen.insert key.getId
     match key.getId with
-    | `adjunctDistribution => result := { result with distribution := some v }
+    | `adjunctDistribution =>
+      if result.distribution.isSome then Macro.throwErrorAt key "duplicate modifier distribution"
+      result := { result with distribution := some v }
     | `value => result := { result with references := result.references.push (← link v) }
     | `interpretations =>
       let entry ← `(Link.alternatives $v)
