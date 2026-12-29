@@ -1086,17 +1086,12 @@ example :
     (source 61 "1").agreesWith (officer 0 .procedure "召集全国人民代表大会会议")
       Function.conveneSession.holder = some true ∧
     (source 62 "1").agreesWith (officer 6 .power "选举国家监察委员会主任")
-      CnLaw.Semantics.Constitution.CongressPowers.current.expected.actor = some true ∧
+      Function.electSupervisionDirector.holder = some true ∧
     (source 62 "1").agreesWith (officer 6 .power "选举国家监察委员会主任")
       Function.conveneSession.holder = some false := by
   simp only [source, lookup, constitution, CnLawNational.N.Constitution.S001.items, List.filter_append]
-  have checked :
-      [CnLaw.Semantics.OrganizationAuthority.npcOrgId].Perm
-        [CnLaw.Semantics.Constitution.CongressPowers.current.expected.actor] :=
-    CnLaw.Semantics.Constitution.LegislativePowers.congressPowerIntroductionMapping.complete
-  have actor := List.singleton_inj.mp (List.perm_singleton.mp checked.symm)
   refine ⟨rfl, rfl, ?_, rfl⟩
-  rw [actor]
+  rw [CnLaw.Semantics.Constitution.Congress.supervisionDirectorElectedByCongress]
   rfl
 
 private def termYears : List Norm → Option Nat

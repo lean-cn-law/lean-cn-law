@@ -1,14 +1,10 @@
-import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CongressPowerSelection
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«059-CongressComposition»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«061-CongressSessions»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«065-StandingCommitteeComposition»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»
+import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Personnel
 import CnLaw.Semantics.Constitution.Editions
 import CnLaw.Semantics.Shared.ActionVocabulary
-import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.Metadata.Declarations
 import CnLaw.Kernel.Temporal.TimePeriod
 import CnLaw.Kernel.Quantitative.QuantityCriteria
-import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
+import CnLaw.Semantics.Shared.OpenEnumeration
 
 /-!
 # 形式化范围：中华人民共和国宪法第59—61条及第62条第七项（2018年文本）
@@ -45,12 +41,14 @@ end CnLaw.Semantics.Constitution.StandingCommitteeComposition
 
 namespace CnLaw.Semantics.Constitution.CongressPowers
 
-open CnLaw.Semantics.Constitution
+open CnLaw.Semantics.Constitution CnLaw.Syntax.Static GeneralPrinciple StateInstitution
 
 /-- 供既有 2018 年权限入口和独立抽取对照读取的同一棵树。 -/
 @[legal_model, deprecated "Read powers from the Article 62 tree in the requested edition." (since := "2026-12-20")]
 def current :=
-  StateInstitution.powers.modelInEdition ⟨.amended2018, by decide⟩
+  (History.registryFor [article1, article2, article62]).bind fun db => do
+    let s ← db.atEdition (article62.key `powers) .amended2018
+    return s.record
 
 end CnLaw.Semantics.Constitution.CongressPowers
 
@@ -128,17 +126,11 @@ example : ¬ minorityRepresentationSupported (fun _ : _root_.Unit => .undetermin
 /-! ## 第59条第二款、第61条第一二款、第62条第七项：共同机关职权模型 -/
 
 
-@[legal_auxiliary "由第62条共同主体节点读取既有的监察委主任选举机关"]
-private def supervisionDirectorElector : Option OrgId :=
-  match StateInstitution.powers.congress with
-  | .organization actor => some actor
-  | _ => none
-
 /-- 将各条明示动作映射至承担机关：代表选举主持与会议召集归常委会，主席团和国家监察委员会主任选举归全国人大。 -/
 @[legal_model, deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def Function.holder : Function → OrgId
   | .presideDeputyElection | .conveneSession => npcscOrgId
   | .electSessionPresidium => npcOrgId
-  | .electSupervisionDirector => supervisionDirectorElector.get (by decide)
+  | .electSupervisionDirector => (Personnel.selectionForOffice .supervisionDirector).actor
 
 
 @[deprecated "Compatibility declaration. Use the formal source tree for the corresponding provision." (since := "2026-12-20")] def institutionFunctionsReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
@@ -163,7 +155,8 @@ private def supervisionDirectorElector : Option OrgId :=
 -- 常委会主持全国人大代表选举这一机关关系。
 example : Function.presideDeputyElection.holder = npcscOrgId := rfl
 -- 国家监察委员会主任由全国人大选举，和选举主持权区分。
-example : Function.electSupervisionDirector.holder = npcOrgId := rfl
+theorem supervisionDirectorElectedByCongress :
+    Function.electSupervisionDirector.holder = npcOrgId := by decide +kernel
 
 /-! ## 第60条第一款：通常届期 -/
 
