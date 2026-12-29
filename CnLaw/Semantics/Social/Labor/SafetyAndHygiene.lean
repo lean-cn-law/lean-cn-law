@@ -1,6 +1,7 @@
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
+import CnLaw.Semantics.Social.WorkerSafeguards.WorkplaceRights
 
 /-!
 # 劳动安全卫生：制度、设施、防护、特种作业、操作规程与统计报告处理（劳动法第 52–57 条）
@@ -835,5 +836,95 @@ inductive ClauseArt57CaseHandling where
     variants := [(fun t => t.replace "处理" "搁置", none)]
     wrongActors := ["劳动者"]
     auditModelOmissions := true }
+
+
+section CrossLawBridge
+
+open CnLaw.Semantics.WorkerSafeguards.WorkplaceRights
+
+/-! ## 跨法衔接：《劳动法》第 56 条拒绝权与《安全生产法》第 54 条拒绝权模型对照
+
+两套既有模型分别建模《劳动法》（`cn_06_010`，2018-12-29）第 56 条第 2 款与《安全生产法》（`cn_06_016`，
+2021-09-01）第 54 条第 1 款的拒绝违章指挥、强令冒险作业权，均采「两类事由任一成立即可拒绝」的事由析取口径，
+但《劳动法》本款明写「对用人单位管理人员」的指令，而 `mayRefuse` 只以从业人员身份是否
+`.established` 为门控、其余身份输入一律保守返回 `.undetermined`。本节把两侧主体前提按同一三值输入 `w` 作对照
+映射（不宣称两法在法学上完全同义），用全称定理精确给出两者全域相等的充要条件与分歧输入形态；不修改两侧既有定义。
+-/
+
+/-- 跨模型拒绝权对照输入构造：把主体前提对齐输入 `w` 放在劳动法侧 `byEmployerManager` 槽位，
+三类事由槽位放 `illegalCommand`、`forcedRiskyWork`；与拒绝权分量无关的另外三个字段固定为成立。 -/
+@[legal_auxiliary "构造跨法拒绝权比较输入，非拒绝权分量固定无关常量以聚焦第56条与安法第54条拒绝权函数"]
+def bridgeRefuseFacts (w illegal forced : FactStatus) : Art56Facts :=
+  { inLaborProcess := .established
+    followsSafetyRules := .established
+    byEmployerManager := w
+    illegalCommand := illegal
+    forcedRiskyWork := forced
+    lifeHealthEndangeringAct := .established }
+
+/-- 组合模型拒绝权分量与单独拒绝权函数的一致投影（对任意输入成立）。 -/
+theorem art56_assess_refuse_projection (f : Art56Facts) :
+    (art56Assess f).refuseExecutionRight = art56RefuseExecutionRight f := by
+  rfl
+
+/-- 《安全生产法》侧 `mayRefuse` 在三值输入上的精确化简：仅当主体输入确认成立时取两事由析取，否则保守给待核。 -/
+theorem bridge_may_refuse_reduce (w illegal forced : FactStatus) :
+    mayRefuse.expected w illegal forced =
+      (if w = .established then illegal.or forced else .undetermined) := by
+  cases w <;> cases illegal <;> cases forced <;> decide
+
+/-- 跨法全域相等充要：两侧主体前提对齐为同一 `w` 时，两模型拒绝权输出相等当且仅当
+`w` 确认成立（两侧均按事由析取），或 `w` 待核且两类事由至少一项未被否定（两侧同得待核）。
+27 种三值输入组合中恰有 17 种满足该条件。 -/
+theorem bridge_refuse_eq_all_inputs_iff (w illegal forced : FactStatus) :
+    art56RefuseExecutionRight (bridgeRefuseFacts w illegal forced) =
+        mayRefuse.expected w illegal forced ↔
+      (w = .established ∨
+        (w = .undetermined ∧ (illegal ≠ .negated ∨ forced ≠ .negated))) := by
+  cases w <;> cases illegal <;> cases forced <;> decide
+
+/-- 主体前提确认成立时，两模型在全部 9 种事由组合下拒绝权输出完全相等（均等于事由强克莱尼析取）。 -/
+theorem bridge_refuse_equal_when_manager_established (illegal forced : FactStatus) :
+    art56RefuseExecutionRight (bridgeRefuseFacts .established illegal forced) =
+      mayRefuse.expected .established illegal forced := by
+  cases illegal <;> cases forced <;> decide
+
+/-- 主体前提确认成立且事由析取成立时两模型同得拒绝权成立；其否定端亦给充要（事由析取否定即两事由均否定）。 -/
+theorem bridge_aligned_established_iff (illegal forced : FactStatus) :
+    (art56RefuseExecutionRight (bridgeRefuseFacts .established illegal forced) = .established ∧
+      mayRefuse.expected .established illegal forced = .established) ↔
+      (illegal = .established ∨ forced = .established) := by
+  cases illegal <;> cases forced <;> decide
+
+theorem bridge_aligned_negated_iff (illegal forced : FactStatus) :
+    (art56RefuseExecutionRight (bridgeRefuseFacts .established illegal forced) = .negated ↔
+      (illegal = .negated ∧ forced = .negated)) ∧
+    (mayRefuse.expected .established illegal forced = .negated ↔
+      (illegal = .negated ∧ forced = .negated)) := by
+  cases illegal <;> cases forced <;> decide
+
+/-- 主体前提否定时的精确分歧形态：劳动法侧因 `byEmployerManager` 强克莱尼合取否定而输出否定，
+安法侧因主体非 `.established` 保守返回待核；全部 9 种事由组合均如此。 -/
+theorem bridge_diverge_when_subject_negated (illegal forced : FactStatus) :
+    art56RefuseExecutionRight (bridgeRefuseFacts .negated illegal forced) = .negated ∧
+      mayRefuse.expected .negated illegal forced = .undetermined := by
+  cases illegal <;> cases forced <;> decide
+
+/-- 主体前提待核且两类事由均明确否定时的分歧见证：劳动法侧强克莱尼合取判否定，安法侧仍保留待核。 -/
+theorem bridge_pending_subject_negated_grounds_diverge :
+    art56RefuseExecutionRight (bridgeRefuseFacts .undetermined .negated .negated) = .negated ∧
+      mayRefuse.expected .undetermined .negated .negated = .undetermined := by
+  decide
+
+/-- 拒绝权一致性不受 `Art56Facts` 其余非拒绝字段影响：对任意两个只在前三槽不同而拒绝三槽相同的输入，
+本桥接结论同样适用于 `art56Assess` 输出的拒绝权分量。 -/
+theorem bridge_art56_assess_refuse_eq_may_refuse_iff (w illegal forced : FactStatus) :
+    (art56Assess (bridgeRefuseFacts w illegal forced)).refuseExecutionRight =
+        mayRefuse.expected w illegal forced ↔
+      (w = .established ∨
+        (w = .undetermined ∧ (illegal ≠ .negated ∨ forced ≠ .negated))) :=
+  bridge_refuse_eq_all_inputs_iff w illegal forced
+
+end CrossLawBridge
 
 end CnLaw.Semantics.SafetyAndHygiene

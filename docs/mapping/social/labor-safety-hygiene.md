@@ -48,3 +48,14 @@
 - 上游抽取在第 57 条提示「应当依法」词组未进入结构化字段（非上游 ceiling 阻断项）：本模块在业务层以 `handledLawfully` 显式纳入依法处理限定并在文档披露，在对照投影层保持与上游 `what`、`cond`、`when` 字段的精确一致核验。
 - 第 56 条第 2 款上游记录将拒绝执行与批评检举控告两组权利合并为一个 `what` 字段并以顿号、分号串联 `cond`；对照投影忠实对齐上游字段，业务模型则按原文分号结构拆分为两项独立权利并分别给出触发条件。
 - 覆盖分片登记表示所登记定理在 Lean 内核中证明了对应条文的上述规则，不等于已由法学专家对全部学理争议作最终定性。
+
+## 六、跨法衔接：与《安全生产法》第 54 条拒绝权模型的对照定理
+
+本专题在 `CnLaw.Semantics.Social.Labor.SafetyAndHygiene` 模块内新增一组纯定理（`CrossLawBridge` 段），与既有模块《安全生产法》（`cn_06_016`，版别键 `2021-09-01`）第 54 条第 1 款拒绝权模型 `WorkplaceRights` 中的拒绝权判断做跨法对照；不修改两侧任何既有定义或定理。
+
+1. **对照输入映射（非同一概念断言）**：辅助构造 `bridgeRefuseFacts` 把同一个三值输入 `w` 同时传给劳动法侧 `byEmployerManager`（管理人员主体前提）与安全生产法侧拒绝权函数的第一个参数 `worker`（从业人员身份），把 `illegal`、`forced` 分别传给两侧「违章指挥」「强令冒险作业」事由；与劳动法拒绝权分量无关的另外三个字段固定为成立。这是为比较两套模型行为而设定的对齐假设，**不宣称两部法律在法学上完全同义**：劳动法第 56 条明文限定「用人单位管理人员」，安全生产法第 54 条原文为「从业人员有权拒绝违章指挥和强令冒险作业」。
+2. **对照结论**：
+   - `art56_assess_refuse_projection` 确认组合输出的拒绝权分量与拒绝权函数对任意输入一致；`bridge_may_refuse_reduce` 证明安全生产法侧模型在三值下精确等价于「主体确认成立时取事由析取、否则返回待核」。
+   - `bridge_refuse_eq_all_inputs_iff` 给出两侧在主体输入对齐下**全域相等充要条件**（`w` 确认成立，或 `w` 待核且两类事由至少一项非否定；全部 27 种三值组合中 17 种相等），并同步以 `bridge_art56_assess_refuse_eq_may_refuse_iff` 写在组合输出分量上。
+   - 主体前提确认成立时，两模型在全部事由组合下输出相等（`bridge_refuse_equal_when_manager_established`），且成立与否定各有双充要（`bridge_aligned_established_iff`、`bridge_aligned_negated_iff`）。
+   - 主体前提为否定时（`bridge_diverge_when_subject_negated`），劳动法侧因强克莱尼合取给否定而安全生产法侧模型保守给待核（全部 9 种事由组合均如此）；主体待核但两事由均否定时的分歧另有具体见证 `bridge_pending_subject_negated_grounds_diverge`。下游组合使用两套模型时须按上述条件核对映射前提，不可不加条件地把一套模型的输出替代另一套。
