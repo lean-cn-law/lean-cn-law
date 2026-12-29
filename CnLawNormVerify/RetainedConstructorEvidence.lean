@@ -34,7 +34,8 @@ private def candidates (modules : Std.HashSet String) (body : Expr) :
     unless sentence.isAppOf ``Sentence.mk do continue
     let rows := literalList sentence.getAppArgs[7]!
     for ri in [:rows.size] do
-      let timed := rows[ri]!.consumeMData.headBeta
+      let timed := rows[ri]!.consumeMData
+      let timed ← if timed.isLet then Meta.whnf timed else pure timed
       unless timed.isAppOf ``TimedRow.mk do continue
       let row := timed.getAppArgs[2]!.consumeMData
       unless row.isAppOf ``Row.mk do continue
@@ -125,12 +126,18 @@ def checkedNumberedItems? {E : Type} {db : Registry E} {key : ProvisionId}
   let [outline] := structures.filter fun row =>
     ref.law == .registered row.reference.instrument && ref.edition == row.reference.key
     | none
-  guard (outline.expectedDigest == site.position.sha256)
+  -- The selected archive has its own verified pin. The national skeleton
+  -- and the history archive can serialize the same provision differently.
+  -- Verify the national digest against its own pin, then join on the exact
+  -- provision, complete print and ordered item paths.
+  let [sec] := outline.statute.sections.filter (·.articleId == ref.article) | none
   let full ← NormSemanticsPilot.verifiedCompleteSource? site.source [outline] sources
   guard (!site.source.quotation.isEmpty && (full.quotation == site.source.quotation ||
     full.quotation.replace "\n" "" == site.source.quotation))
   let children ← list.children
   guard (!children.isEmpty)
+  let paths := sec.childPaths.filter fun path => path.head? == some paragraph && path.length == 2
+  guard (paths == (List.range children.length).map fun i => [paragraph,i+1])
   children.zipIdx.mapM fun (child,i) => do
     let address := ArticlePosition.sentence label ordinal [i+1]
     guard (child.node.row.grammar.address == some address)
