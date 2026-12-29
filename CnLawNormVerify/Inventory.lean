@@ -137,6 +137,26 @@ private partial def theoremSpans (cmd : Syntax) (replay : Bool := false) (attrib
   let clauseGrammar := syntaxModule == `CnLaw.Kernel.Syntax.Model.Sentence
   let editionGrammar := syntaxModule == `CnLaw.Kernel.Syntax.Source.EditionRegistry
   let actionGrammar := syntaxModule == `CnLaw.Semantics.Shared.ActionVocabulary
+  -- Data parser categories are confined to their declaring module.
+  -- No command, term or tactic registration is covered by this list.
+  let localCategory := fun category =>
+    (syntaxModule == `CnLaw.Kernel.Syntax.Compiler.Grammar &&
+      [`generatedModelOutput, `articleNodeWindow, `articleSourceNumber, `articleSourceWindow,
+       `articleSourceParagraph, `articlePhraseExport, `articleHeadingReview, `loweredArticleSentence,
+       `articleRootSource, `articleSentenceSpec, `articleEditionScope].contains category) ||
+    (editionGrammar && category == `editionClockTime)
+  if (kind == ``Parser.Command.syntaxCat && localCategory cmd[2].getId) ||
+     (kind == ``Parser.Command.syntax && localCategory cmd[9].getId) then return #[]
+  if kind == `Lean.Parser.Command.deriving && cmd.getArgs.size == 6 &&
+      cmd[1].getArgs.isEmpty && cmd[5].getArgs.size == 1 then
+    let target := cmd[5][0].getId
+    let classes := cmd[3].getArgs.map fun c => c[1].getId
+    if (syntaxModule == `CnLaw.Kernel.Syntax.Tree.Static &&
+        classes == #[`DecidableEq] &&
+        [`LegalModel.ReviewScopeFacet, `LocalSyntaxCandidate, `ConfirmedApposition].contains target) ||
+       (syntaxModule == `CnLaw.Kernel.Syntax.Source.SentenceAddress &&
+        classes == #[`ReflBEq, .anonymous, `LawfulBEq] &&
+        target == `CnLaw.LawSource.ArticlePosition) then return #[]
   if kind == ``Parser.Command.syntax then
     let keyword := ((cmd[7][0][0].isStrLit?).getD "").trimAscii.toString
     let category := cmd[9].getId
@@ -184,8 +204,10 @@ private partial def theoremSpans (cmd : Syntax) (replay : Bool := false) (attrib
   -- AI: These named registrations produce lookup metadata or term notation.
   -- The compiled theorem inventory still checks every public proof in this module.
   if articleGrammar && kind == ``Parser.Command.initialize &&
-      [`articleProjectionTag, `indexTag, `formalizedNodePayloadTag, `reportTag,
-       `articleModelCoverageTag].contains cmd[2][0].getId &&
+      ((syntaxModule == `CnLaw.Kernel.Syntax.Compiler.StaticArticle &&
+        cmd[2][0].getId == `staticArticleTag) ||
+       [`articleProjectionTag, `indexTag, `formalizedNodePayloadTag, `reportTag,
+        `articleModelCoverageTag].contains cmd[2][0].getId) &&
       cmd[2][1][1].getId == `Lean.TagAttribute && namesSyntax `Lean.registerTagAttribute cmd[3] then
     return #[]
   if syntaxModule == `CnLawNormVerify.ArticleLayers && kind == `Lean.runCmd &&
@@ -193,12 +215,13 @@ private partial def theoremSpans (cmd : Syntax) (replay : Bool := false) (attrib
       cmd[1][0][0][0].isOfKind ``Parser.Term.doExpr &&
       cmd[1][0][0][0][0].getId == `checkInheritedFields then return #[]
   -- Discovery terms and the layer-report command emit no theorem declarations.
+  if syntaxModule == `CnLaw.Kernel.Syntax.Compiler.Command &&
+      kind == `Lean.Parser.Command.elab && cmd.getArgs.size == 9 &&
+      cmd[8][1].getId == `term && cmd[7][0][1][0].isStrLit? == some "selected_scope% " then
+    return #[]
   -- Keep both the declaring module and the parser category exact.
   if kind == `Lean.Parser.Command.elab && cmd.getArgs.size == 9 && cmd[7].getArgs.size == 1 then
     let token := cmd[7][0][1][0].isStrLit?
-    if syntaxModule == `CnLawNormVerify.ArticleAlignment && cmd[8][1].getId == `term &&
-        ["normverify_compiled_articles", "normverify_modalities", "normverify_simple_effects",
-         "normverify_relational_effects"].contains (token.getD "") then return #[]
     if syntaxModule == `CnLawNormVerify.ArticleLayers && cmd[8][1].getId == `command &&
         token == some "#articleLayers" then return #[]
   if articleGrammar && cmd.getArgs.size == 9 then
