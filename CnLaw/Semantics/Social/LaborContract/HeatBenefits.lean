@@ -601,8 +601,9 @@ theorem separate_shared_equivalent_on_hot_outdoor :
   rw [hw]
   cases wf.canCool <;> decide
 
-/-- 共同定义域不能去掉“达 35℃ 以上”或“露天作业”任一前提：取 34.9℃、非露天、
-不能有效降温至 33℃ 以下，两个公开候选的 `holds` 立即分离。 -/
+/-- 两个公开候选在全域上不等价（见证同时取 34.9℃、非露天、不能有效降温至 33℃ 以下）；
+本定理只否定全域等价，不主张逐一删除单个前提均会失效：在已达 35℃ 以上（不要求露天）的
+定义域上两读法仍等价，仅“达 35℃ 以上”前提不能删去。 -/
 theorem separate_shared_domain_boundary_witness :
     ¬ ∀ wf : WorkFacts,
       ((candidateRule.expected .separate).holds wf ↔
