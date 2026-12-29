@@ -1,6 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
 import CnLaw.Semantics.Constitution.EditionRegistry
-import CnLaw.Kernel.Syntax.Model.ScopedMembers
 
 /-!
 # 国务院列举职权

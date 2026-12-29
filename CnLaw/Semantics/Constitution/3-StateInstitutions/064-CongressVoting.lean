@@ -1,6 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
 import CnLaw.Semantics.Constitution.EditionRegistry
-import CnLaw.Kernel.Quantitative.VotingEvidence
 
 /-!
 # 全国人大修宪提议与表决
