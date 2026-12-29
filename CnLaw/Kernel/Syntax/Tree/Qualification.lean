@@ -105,23 +105,108 @@ theorem Qualification.excluded [DecidableEq T] (q : Qualification s) (atTime : T
   cases (q.membership atTime person).read facts <;>
     cases (q.holding atTime person (some (.category system category))).read facts <;> rfl
 
+/-- Independent source questions for a relative-clause qualification and
+a distributed statutory scope. The latter is tested separately for each
+(predicate, patient) pair. -/
+structure ScopedDemand (T : Type) where
+  private mk ::
+  participation : FactKey T
+  prescription : FactKey T
+  application : FactKey T
+
+def ScopedDemand.evaluate [DecidableEq T] (d : ScopedDemand T) (facts : Observations T) :
+    FactStatus :=
+  (d.participation.read facts).and ((d.prescription.read facts).and (d.application.read facts))
+
+theorem ScopedDemand.established_iff [DecidableEq T] (d : ScopedDemand T)
+    (facts : Observations T) :
+    d.evaluate facts = .established ↔
+      d.participation.read facts = .established ∧
+      d.prescription.read facts = .established ∧ d.application.read facts = .established := by
+  simp only [evaluate, FactStatus.and_eq_established_iff]
+
 omit [DecidableEq E] in
-/-- A classification may be used only for a subject in the same clause.
-The caller supplies the actual evidence for the specified features. -/
-def Cursor.assessClassification (definition subject category : Cursor s) (scope : List (Cursor s))
+private def relative (noun : Cursor s) (role : UD.DepRel) :
+    Except Failure (Cursor s × Cursor s) := do
+  let some [clause,head] := noun.children | throw .missingField
+  unless clause.node.row.grammar.adjunction && clause.node.row.grammar.dependency == some .acl &&
+      clause.node.row.grammar.category == .lex .VERB && (← noun.nominalHead).id == head.id &&
+      (noun.node.row.input.isSome || noun.node.row.group == some .all) do throw .wrongSource
+  let some parts := clause.children | throw .invalidTree
+  let [verb] := parts.filter (·.node.row.grammar.category == .lex .VERB) | throw .missingField
+  let some arg := clause.role role | throw .missingField
+  unless verb.node.children.isEmpty && verb.node.row.grammar.dependency.isNone &&
+      !verb.node.row.grammar.adjunction && arg.node.row.grammar.category == .lex .NOUN &&
+      parts.all (fun c => c.id == verb.id || c.id == arg.id ||
+        c.node.row.grammar.category == .lex .PART) do throw .wrongSource
+  return (verb,← arg.nominalHead)
+
+def BoundTarget.scopedDemand (t : BoundTarget s) (event : T) : Except Failure (ScopedDemand T) := do
+  let [scope] := t.modifiers | throw .missingField
+  let g := scope.node.row.grammar
+  unless g.category == .lex .ADP && g.dependency == some .obl &&
+      g.distribution == .distributive && g.adjunction do throw .wrongSource
+  let some parts := scope.children | throw .invalidTree
+  let [range] := parts.filter (·.node.row.grammar.category != .lex .ADP) | throw .conflict
+  unless range.node.row.grammar.category == .lex .NOUN do throw .wrongSource
+  let (joins,org) ← relative t.frame.subject .obj
+  let (prescribes,law) ← relative range .nsubj
+  let actor ← (← t.frame.subject.nominalHead).objectId
+  let limit ← (← range.nominalHead).objectId
+  let member ← (← t.member.nominalHead).objectId
+  let site := s.record.site
+  return ⟨⟨site,joins.id,event,.relation actor (← joins.objectId) (← org.objectId)⟩,
+    ⟨site,prescribes.id,event,.relation (← law.objectId) (← prescribes.objectId) limit⟩,
+    ⟨site,t.member.id,event,.withinScope limit (← t.frame.predicate.objectId) member⟩⟩
+
+omit [DecidableEq E] in
+/-- A nominal restriction denotes its head, not every example in its open
+enumeration. A detached list with no following class head is ambiguous. -/
+private def restriction (node : Cursor s) : Except Failure (Cursor s) := do
+  let mut c := node
+  for _ in [:node.id - node.node.start + 1] do
+    if c.node.children.isEmpty then
+      unless c.node.row.grammar.category == .lex .NOUN && c.identity.isSome do throw .missingEvidence
+      return c
+    let some parts := c.children | throw .invalidTree
+    let rest := parts.dropWhile fun p => p.node.row.grammar.category != .lex .PART ||
+      (p.binding.bind (·.meaning)) != some (.boolean true)
+    let nouns := (if rest.isEmpty then parts else rest.drop 1).filter fun p =>
+      p.node.row.grammar.category == .lex .NOUN && !p.node.row.grammar.adjunction &&
+        p.node.row.grammar.dependency.isNone
+    let [head] := nouns | throw .conflict
+    c := head
+  throw .invalidTree
+
+omit [DecidableEq E] in
+/-- The definition supplies all restrictions. The subject and category
+arguments identify the requested reading, never a subset of its premises. -/
+def Cursor.assessClassification (definition subject category : Cursor s)
     (observe : Cursor s → Cursor s → FactStatus) : Except Failure (FactStatus × Option ObjectId) := do
   unless definition.modality == some .definition do throw .wrongSource
   let some clause := definition.parent? | throw .invalidTree
-  let some (first :: _) := clause.children | throw .missingField
+  let some first := clause.role .nsubj | throw .missingField
   unless clause.node.row.grammar.category == .S && first.id < definition.id &&
-      first.node.start ≤ subject.id && subject.id ≤ first.id &&
-      definition.node.start ≤ category.id && category.id ≤ definition.id &&
-      scope.all (fun q => first.node.start ≤ q.id && q.id ≤ first.id && q.id != subject.id) do
-    throw .wrongSource
-  if scope.isEmpty then throw .missingEvidence
-  unless (scope.map (·.id)).Nodup do throw .conflict
+      (← first.nominalHead).id == subject.id && subject.identity.isSome &&
+      definition.node.start ≤ category.id && category.id ≤ definition.id do throw .wrongSource
+  let some host := category.parent? | throw .invalidTree
+  unless host.node.row.grammar.adjunction &&
+      host.node.row.grammar.references.any (fun link => match link with
+        | .exported .. => true | _ => false) do throw .wrongSource
+  let some members := host.children | throw .invalidTree
+  unless members.getLast?.map (·.id) == some category.id do throw .wrongSource
   let some value := category.identity | throw .missingEvidence
-  let status := FactStatus.all (scope.map fun feature => observe feature subject)
+  let mut scope := []
+  for i in [first.node.start:first.id] do
+    let some part := Cursor.at? s i | throw .invalidTree
+    let some parent := part.parent? | throw .invalidTree
+    if parent.node.start ≤ subject.id && subject.id ≤ parent.id &&
+        !(part.node.start ≤ subject.id && subject.id ≤ part.id) then
+      let g := part.node.row.grammar
+      unless g.adjunction || g.dependency == some .compound do throw .wrongSource
+      scope := (← restriction part) :: scope
+  if scope.isEmpty then throw .missingEvidence
+  let status := FactStatus.all (scope.reverse.map fun feature => observe feature subject)
   return (status, if status == .established then some value else none)
 
 end CnLaw.Syntax.Static

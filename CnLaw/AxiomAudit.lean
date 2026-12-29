@@ -408,6 +408,7 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.BoundTarget.evaluate_established_iff
 -- CnLaw.Kernel.Syntax.Tree.Qualification
 #print axioms CnLaw.Syntax.Static.Qualification.excluded
+#print axioms CnLaw.Syntax.Static.ScopedDemand.established_iff
 -- CnLaw.Kernel.Syntax.Tree.Quantity
 #print axioms CnLaw.Syntax.Static.MemberBound.with_basis
 -- CnLaw.Kernel.Syntax.Tree.Reading

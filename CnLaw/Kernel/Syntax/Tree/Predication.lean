@@ -56,7 +56,11 @@ def Cursor.predication (verb : Cursor s) : Except Failure (Predication s) := do
       let label := part.node.row.grammar
       if label.adjunction && label.distribution == .distributive then
         scopes := part :: scopes
-      if label.category == .lex .AUX && annotatedModal part then
+      -- A verbal auxiliary keeps its lexical POS. Only a local auxiliary
+      -- relation licenses it to govern other predicate heads.
+      let auxiliary := label.category == .lex .AUX ||
+        (label.category == .lex .VERB && label.dependency == some .aux)
+      if auxiliary && !label.adjunction && annotatedModal part then
         if modal.isSome then throw .conflict
         modal := some part
     current := parent

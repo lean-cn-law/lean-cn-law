@@ -12,6 +12,8 @@ def observed {K α : Type} [DecidableEq K] (rows : List (K × α)) (wanted : K) 
   return value
 
 inductive FactRole where
+  | relation (subject predicate target : ObjectId)
+  | withinScope (scope action member : ObjectId)
   | action (actor verb person target owner : ObjectId)
   | incident (event person : ObjectId) (place : Option ObjectId) (action : ObjectId) (qualification : Option ObjectId)
   | membership (person body role : ObjectId)
