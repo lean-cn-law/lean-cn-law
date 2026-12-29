@@ -14,7 +14,7 @@ open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 formalized_article article39
   retained_from .enacted1982
   where
-  | S dwellingInviolable source 39 "1" model protection  -- AI 层级原文：句子｜中华人民共和国公民的住宅不受侵犯。
+  | S dwellingInviolable source 39 "1"  -- AI 层级原文：句子｜中华人民共和国公民的住宅不受侵犯。
     | NOUN .nsubj condition  -- AI 层级原文：名词短语｜中华人民共和国公民的住宅
       | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜中华人民共和国公民的
         | NOUN condition citizenship  -- AI 层级原文：名词短语｜中华人民共和国公民
@@ -30,7 +30,8 @@ formalized_article article39
           model dwelling : ObjectId := ⟨"cn.constitution.art39.dwelling"⟩ =>
             { explanation := "公民生活居住的住宅；是否属于同一公民的住宅须另以事实核实。" }
     | VERB  -- AI 层级原文：动词短语｜不受侵犯
-      | ADV "不", { explanation := "否定住宅遭受侵犯；缺少证据并不证明未受侵犯。" }
+      | ADV "不" => model polarity : SourceOperation := .negation =>
+          { explanation := "否定住宅遭受侵犯；缺少证据并不证明未受侵犯。" }
       | AUX "受" .aux => model rightModality : NKind := .right =>
           { explanation := "确认住宅不受侵犯的权利，不表示个案已经发生或未发生侵犯。" }
       | VERB "侵犯" =>
@@ -78,11 +79,13 @@ formalized_article article39
 end CnLaw.Semantics.Constitution.DwellingInviolability
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivateProperty»
+import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«033-CitizenshipAndRights»
 import CnLaw.Kernel.Syntax.Tree.Locations
 import CnLaw.Kernel.Syntax.Tree.Impersonal
 import CnLaw.Semantics.Constitution.History
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
-import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«039-DwellingInviolability»
 import CnLawNational.N.Constitution.S001.Part001
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«037-PersonalFreedom»
@@ -95,15 +98,64 @@ private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalC
   [article39] article39).getD []
 private def protectedText := "中华人民共和国公民的住宅不受侵犯。"
 private def prohibitionText := "禁止非法搜查或者非法侵入公民的住宅。"
-example : CnLaw.Semantics.Constitution.DwellingInviolability.dwellingInviolable.country =
-    CnLaw.Semantics.Constitution.CitizenshipAndRights.defineCitizenship.citizenshipState := rfl
+open CnLaw.Syntax.Static
+open CnLaw.Semantics.Constitution
+
+private def rightDb39 := History.registryFor
+  [GeneralPrinciple.article1,PrivateProperty.article13,CitizenshipAndRights.article33,article39]
+
+private def rightReport39 (e : Edition) (day : Nat) (event who place : ObjectId)
+    (scope member related infringement : FactStatus) : Option ProtectionReport := do
+  let db ← rightDb39.toOption
+  let s ← (db.atEdition (article39.key `dwellingInviolable) e).toOption
+  let hit ← (query s `dwellingInviolable).toOption
+  let rule ← hit.passiveRight.toOption
+  let keys ← (rule.demands day event who (some place)).toOption
+  let relation ← keys.relation
+  (rule.evaluate day event who (some place) scope
+    [(keys.membership,member),(relation,related),(keys.infringement,infringement)]).toOption
+
+private def rightShape39 (e : Edition) : Bool := (show Option Bool from do
+  let db ← rightDb39.toOption
+  let s ← (db.atEdition (article39.key `dwellingInviolable) e).toOption
+  let hit ← (query s `dwellingInviolable).toOption
+  let rule ← hit.passiveRight.toOption
+  let dwelling := (← (query s `dwellingInviolable.dwelling).toOption).cursor
+  let infringement := (← (query s `dwellingInviolable.infringement).toOption).cursor
+  return rule.modal.modality == some .right && rule.interest.id == dwelling.id &&
+    rule.action.id == infringement.id &&
+    rule.category == ⟨"cn.constitution.art39.dwelling"⟩ &&
+    rule.relation.isSome && rule.plan.inputs == rule.membership :: rule.relation.toList
+  ).getD false
+
+#guard (show Option Bool from do
+  let db ← rightDb39.toOption
+  let s ← (db.atEdition (article39.key `dwellingInviolable) .amended2018).toOption
+  let r ← (← (query s `dwellingInviolable).toOption).passiveRight.toOption
+  let c ← (db.atEdition (CitizenshipAndRights.article33.key `defineCitizenship) .amended2018).toOption
+  let country := (← (query c `defineCitizenship.citizenshipState).toOption).cursor
+  return country.objectId.toOption == some r.country).getD false
 
 #guard sentences.length == 12
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (sentences.filter (·.source.quotation == protectedText)).length == 6
 #guard (sentences.filter (·.source.quotation == prohibitionText)).length == 6
-#guard dwellingInviolable.termEntries.get.any (fun row => row.declaresTerm && row.spelling == "住宅")
-#guard prohibitDwellingIntrusions.termEntries.get.any (fun row => !row.declaresTerm && row.spelling == "住宅")
+#guard (show Option Bool from do
+  let db ← rightDb39.toOption
+  let s ← (db.atEdition (article39.key `dwellingInviolable) .amended2018).toOption
+  let r ← (← (query s `dwellingInviolable).toOption).passiveRight.toOption
+  return r.interest.spelling == "住宅" &&
+    r.interest.node.row.exports.any (fun name => name.getString! == "dwellingTerm")).getD false
+#guard (show Option Bool from do
+  let db ← rightDb39.toOption
+  let s ← (db.atEdition (article39.key `prohibitDwellingIntrusions) .amended2018).toOption
+  let target := (← (query s `prohibitDwellingIntrusions.targetDwelling).toOption).cursor
+  let [term] := target.node.row.grammar.references.filterMap
+    (fun link => match link with | .exported name => some name | _ => none) | none
+  let c ← (target.resolve term).toOption
+  return target.spelling == "住宅" && target.node.row.exports.isEmpty &&
+    c.targetKey == article39.key `dwellingInviolable &&
+    c.origin.spelling == "住宅").getD false
 
 private def resident : ObjectId := ⟨"resident"⟩
 private def other : ObjectId := ⟨"other-person"⟩
@@ -111,7 +163,6 @@ private def house : ObjectId := ⟨"dwelling"⟩
 private def otherHouse : ObjectId := ⟨"other-dwelling"⟩
 private def event : ObjectId := ⟨"event"⟩
 private def otherEvent : ObjectId := ⟨"other-event"⟩
-private def protection := dwellingInviolable.model.expected.protection
 open CnLaw.Syntax.Static
 open CnLaw.Semantics.Constitution
 
@@ -155,33 +206,41 @@ private def evaluateBan39 (day : Nat) (event person place : ObjectId) (eligible 
 
 private def holder : FactStatus := .established
 
-#guard [FactStatus.established, .undetermined, .negated].all fun resides =>
-  (dwellingInviolable.syntax.queryRule dwellingInviolable.model
-    (clause_field dwellingInviolable.model.Shape.protection) .established (holder, resides)).toOption.any fun result =>
-      result.status == resides && result.observations == [(`citizenship, .established), (`dwelling, resides)]
+#guard [FactStatus.established,.undetermined,.negated].all fun resides =>
+  (rightReport39 .amended2018 5 event resident house .established holder resides .undetermined).map
+    (·.applicable) == some resides
 
-#guard protection.activeStatus (.established, holder, .established) == .established
-#guard protection.activeStatus (.established, holder, .undetermined) == .undetermined
-#guard protection.activeStatus (.established, holder, .negated) == .negated
+#guard (rightReport39 .amended2018 5 event resident house .established holder .established
+  .undetermined).map (·.applicable) == some .established
+#guard (rightReport39 .amended2018 5 event resident house .established holder .undetermined
+  .undetermined).map (·.applicable) == some .undetermined
+#guard (rightReport39 .amended2018 5 event resident house .established holder .negated
+  .undetermined).map (·.applicable) == some .negated
 #guard (banView39 .amended2018).any fun rows =>
-  rows.all (fun r => some r.2.2.2 == protection.effect.governing.subjectBinding?.bind (·.value))
+  rows.all (fun r => r.2.2.2 == ⟨"cn.constitution.art39.dwelling"⟩) &&
+  rightShape39 .amended2018
 
-#guard protection.effect.governing.subjectBinding?.bind (·.value) == some dwellingInviolable.dwelling
-#guard protection.effect.governing.predicate == some dwellingInviolable.infringement
+#guard History.supportedEditions.all rightShape39
+#guard (show Option Bool from do
+  let db ← rightDb39.toOption
+  let s ← (db.atEdition (article39.key `dwellingInviolable) .amended2018).toOption
+  let r ← (← (query s `dwellingInviolable).toOption).passiveRight.toOption
+  return r.action.identity == some ⟨"cn.constitution.art39.infringement"⟩).getD false
 
-private def evaluateInfringement (place : ObjectId) (status : FactStatus) :=
-  let q : QualifiedNominalEvidence :=
-    ⟨resident, fun _ _ => .established, fun _ _ _ => .established⟩
-  let actual := dwellingInviolable.protection.query.evaluate (NormativeAscriptionCase.mk .established q
-    (fun _ frame =>
-      if place == house && frame.subjectBinding?.bind (·.value) == some dwellingInviolable.dwelling &&
-        frame.predicate == some dwellingInviolable.infringement then status.not else .undetermined))
-  actual.toOption.bind fun (_, rows) => rows.head?.bind fun (_, reports) => reports.head?
-#guard [.established, .negated, .undetermined].all (fun status =>
+private def evaluateInfringement (place : ObjectId) (status : FactStatus) : Option FactStatus := do
+  let db ← rightDb39.toOption
+  let s ← (db.atEdition (article39.key `dwellingInviolable) .amended2018).toOption
+  let rule ← (← (query s `dwellingInviolable).toOption).passiveRight.toOption
+  let keys ← (rule.demands 5 event resident (some house)).toOption
+  let relation ← keys.relation
+  let report ← (rule.evaluate 5 event resident (some place) .established
+    [(keys.membership,.established),(relation,.established),(keys.infringement,status)]).toOption
+  return report.observance
+#guard [.established,.negated,.undetermined].all fun status =>
   evaluateInfringement house status == some status.not &&
   evaluateInfringement otherHouse status == some .undetermined &&
-  protection.activeStatus (.established, holder, .established) == .established)
-
+  (rightReport39 .amended2018 5 event resident house .established holder .established
+    .undetermined).map (·.applicable) == some .established
 
 private def only (kind : ObjectId) (state : FactStatus := .established) : ObjectId → FactStatus :=
   fun k => if k == kind then state else .negated
@@ -211,8 +270,8 @@ private def checkEvent (day : Nat) (e person place : ObjectId) : FactStatus :=
 private def norm := CnLawNational.N.Constitution.S001.i_93.rules
 #guard norm.map (·.quote) ==
   (sentences.filter (·.source.provision.edition == "2018-03-11")).map (·.source.quotation)
-#guard norm.map (·.kind) == (protection.effect.positions.map (·.modality.value) ++
-  (((banView39 .amended2018).getD []).map Prod.fst).eraseDups)
+#guard norm.map (·.kind) == ([.right] ++ (((banView39 .amended2018).getD []).map Prod.fst).eraseDups) &&
+  History.supportedEditions.all rightShape39
 #print axioms CnLaw.Syntax.Static.Prohibition.evaluate
 
 -- The possessive marker belongs to the resident and the illegal condition
@@ -315,43 +374,23 @@ private def states39 : List FactStatus := [.established, .negated, .undetermined
         (fun key => if key == unlawfulSearch39 then us else if key == unlawfulEntry39 then ue else .undetermined)
       actual == some (((scope.and citizen).and home).and ((s.and us).or (e.and ue)))).getD false
 
-private def classify39 (person kind : ObjectId) : FactStatus :=
-  if person == resident && kind == defineCitizenship.person then .established else .undetermined
-private def nationality39 (day : Nat) (person : ObjectId) (country : ObjectId) (relation kind : ObjectId) :=
-  if day == 5 && person == resident && country == defineCitizenship.nationalityState &&
-      relation == defineCitizenship.hasNationality && kind == defineCitizenship.nationality
-  then FactStatus.established else FactStatus.undetermined
-private def resides39 (day : Nat) (person place kind : ObjectId) :=
-  if day == 5 && person == resident && place == house && kind == dwellingInviolable.dwelling
-  then FactStatus.established else FactStatus.undetermined
 private def nativeDwelling39 (day : Nat) (who place : ObjectId) (scope : FactStatus) :=
-  let q : QualifiedNominalEvidence :=
-    ⟨who, fun _ _ => .undetermined, fun person role country =>
-      if role == dwellingInviolable.citizenship then
-        (classify39 person defineCitizenship.person).and
-          (nationality39 day person country defineCitizenship.hasNationality defineCitizenship.nationality)
-      else if role == dwellingInviolable.dwelling then resides39 day person place role
-      else .undetermined⟩
-  (dwellingInviolable.protection.query.evaluate (NormativeAscriptionCase.mk scope q (fun _ _ => .undetermined))).toOption.map Prod.fst
+  let citizenship := if day == 5 && who == resident then FactStatus.established else .undetermined
+  let residence := if day == 5 && who == resident && place == house then FactStatus.established else .undetermined
+  (rightReport39 .amended2018 day event who place scope citizenship residence .undetermined).map
+    (·.applicable)
 
 #guard [house, otherHouse].map (fun place => nativeDwelling39 5 resident place .established) ==
-  [some .established, some .undetermined]
+  [some .established,some .undetermined]
 #guard nativeDwelling39 4 resident house .established == some .undetermined
 #guard nativeDwelling39 5 other house .established == some .undetermined
 #guard nativeDwelling39 5 resident house .negated == some .negated
 
--- Separate residence evidence is required even when citizenship is known;
--- the relative possessive never proves occupancy or property title.
+-- Citizenship is not proof of residency or title.
 #guard [.established,.negated,.undetermined].all fun nationality =>
   [.established,.negated,.undetermined].all fun residence =>
-    let q : QualifiedNominalEvidence :=
-      ⟨resident, fun _ _ => .undetermined, fun person role country =>
-        if person != resident then .undetermined
-        else if role == dwellingInviolable.citizenship && country == dwellingInviolable.country then nationality
-        else if role == dwellingInviolable.dwelling then residence else .undetermined⟩
-    (dwellingInviolable.protection.query.evaluate (NormativeAscriptionCase.mk .established q
-        (fun _ _ => .undetermined))).toOption ==
-      some (nationality.and residence, [(.right, [.undetermined])])
+    rightReport39 .amended2018 5 event resident house .established nationality residence .undetermined ==
+      some ⟨nationality.and residence,.undetermined⟩
 
 private def incident39 (act legality : ObjectId) (id : ObjectId := event) :=
   let evidence := fun wanted key => if id == event && key == wanted then FactStatus.established else .undetermined
