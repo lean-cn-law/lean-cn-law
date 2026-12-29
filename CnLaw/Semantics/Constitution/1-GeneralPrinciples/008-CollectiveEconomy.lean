@@ -15,7 +15,7 @@ open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 formalized_article article8
   retained_from .enacted1982
   where
-  | S ruralOperatingSystem source 8 "1" retained_from .amended1999 model operatingSystem
+  | S ruralOperatingSystem source 8 "1" retained_from .amended1999
     -- AI 层级原文：句子｜农村集体经济组织实行家庭承包经营为基础、统分结合的双层经营体制。
     | NOUN .nsubj
       -- AI 层级原文：名词短语｜农村集体经济组织
@@ -94,7 +94,7 @@ formalized_article article8
     -- AI 层级原文：句子｜农村人民公社、农业生产合作社和其他生产、供销、信用、消费等各种形式的合作经济，是社会主义劳动群众集体所有制经济。
       ({ conclusion := "按版列举的农村合作经济属于社会主义劳动群众集体所有制经济。",
          scopeNote := "1993 年改写前置对象，1999 年分设经营体制条句；「等」不封闭合作形式。" })
-    | NOUN as subjectRange  -- AI 层级原文：名词短语｜农村人民公社、农业生产合作社和其他生产、供销、信用、消费等各种形式的合作经济
+    | NOUN .nsubj as subjectRange  -- AI 层级原文：名词短语｜农村人民公社、农业生产合作社和其他生产、供销、信用、消费等各种形式的合作经济
       | ADP .adjunction retained_from .amended1993 as ruralRange  -- AI 层级原文：介词短语·修饰｜农村中的
         | NOUN "农村" =>
             model ruralContext : ObjectId := ⟨"cn.constitution.art8.ruralContext"⟩ =>
@@ -174,14 +174,14 @@ formalized_article article8
                     { explanation := "中心词承接开放的合作形式列举。" }
           | PART "的",
                   { explanation := "形式限定合作经济。" }
-        | NOUN "合作" =>
+        | NOUN "合作" .compound =>
             model cooperationCharacter : ObjectId := ⟨"cn.constitution.art8.cooperationCharacter"⟩ =>
                 { explanation := "分类对象须为合作经济，不是所有农村经济。" }
         | NOUN "经济" =>
             model forms : ObjectId := ⟨"cn.constitution.art8.ruralCooperativeEconomy"⟩ =>
               { explanation := "「等」表明形式列举开放，未列明不等于不属于合作经济。" }
     | PUNCT "，"
-    | AUX "是",
+    | AUX "是" .cop,
             { explanation := "将合作经济归入本句的所有制类别。" }
     | NOUN model classification : NKind := .definition  -- AI 层级原文：名词短语｜社会主义劳动群众集体所有制经济
       | NOUN "社会主义" =>
@@ -205,9 +205,8 @@ formalized_article article8
 
   | S boundedRuralRights source 8 "1"
     -- AI 层级原文：句子｜参加农村集体经济组织的劳动者，有权在法律规定的范围内经营自留地、自留山、家庭副业和饲养自留畜。
-    model rule := boundedRuralRights.modality
     | NOUN .nsubj condition  -- AI 层级原文：名词短语｜参加农村集体经济组织的劳动者
-      | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜参加农村集体经济组织的
+      | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜参加农村集体经济组织的
         | VERB "参加" =>
             model participates : ObjectId := ⟨"cn.constitution.art8.participatesInRuralCollective"⟩ =>
               { explanation := "与农村集体经济组织的参加关系，不当然等同现行法上的登记成员身份。" }
@@ -233,17 +232,17 @@ formalized_article article8
             { explanation := "权利主体是满足修饰条件的劳动者，不是任意农村居住人。" }
     | PUNCT "，"
     | VERB  -- AI 层级原文：动词短语｜有权在法律规定的范围内经营自留地、自留山、家庭副业和饲养自留畜
-      | VERB "有权" =>
+      | VERB "有权" .aux =>
           model modality : NKind := .right =>
             { explanation := "权利覆盖列举的经营和饲养活动，且受共同范围限制。" }
       | VERB  -- AI 层级原文：动词短语｜在法律规定的范围内经营自留地、自留山、家庭副业和饲养自留畜
-        | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在法律规定的范围内
+        | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜在法律规定的范围内
           , { description := "同一法定范围限定经营与饲养；不另猜许可或禁止。",
               adjunctDistribution := .distributive }
           | ADP "在", { explanation := "检查所问动作和对象是否落在同一法定范围里，不借用另一项活动的范围证据。",
                           value := .term boundedRuralRights.statutoryScope }
           | NOUN condition  -- AI 层级原文：名词短语｜法律规定的范围
-            | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜法律规定的
+            | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜法律规定的
               | NOUN "法律" .nsubj =>
                   model scopeLaw : ObjectId := ⟨"cn.constitution.art8.applicableScopeLaw"⟩ =>
                     { explanation := "要求核实适用于所问活动的规范，不以一般“合法”标签代替。" }
@@ -270,7 +269,7 @@ formalized_article article8
                   model hill : ObjectId := ⟨"cn.constitution.art8.retainedHill"⟩ =>
                     { explanation := "与自留地分别列入经营范围。" }
               | PUNCT "、"
-              | NOUN .conj export_term householdSidelineTerm as sidelineCharacter : (PropertyAttribution ObjectId ObjectId)  -- AI 层级原文：名词短语｜家庭副业
+              | NOUN .conj export_term householdSidelineTerm  -- AI 层级原文：名词短语｜家庭副业
                 | NOUN "家庭" .compound =>
                     model sidelineHousehold := ruralOperatingSystem.operationHousehold =>
                       { explanation := "限定副业是家庭副业，不等同于任意经营。" }
@@ -291,7 +290,7 @@ formalized_article article8
 
   | S urbanCooperatives source 8 "2"
     -- AI 层级原文：句子｜城镇中的手工业、工业、建筑业、运输业、商业、服务业等行业的各种形式的合作经济，都是社会主义劳动群众集体所有制经济。
-    | NOUN  -- AI 层级原文：名词短语｜城镇中的手工业、工业、建筑业、运输业、商业、服务业等行业的各种形式的合作经济
+    | NOUN .nsubj  -- AI 层级原文：名词短语｜城镇中的手工业、工业、建筑业、运输业、商业、服务业等行业的各种形式的合作经济
       | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜城镇中的
         | NOUN "城镇" =>
             model urban : ObjectId := ⟨"cn.constitution.art8.urbanArea"⟩ =>
@@ -344,7 +343,7 @@ formalized_article article8
                 { explanation := "各种形式是同一分类下的方式，不限制为前款列出的四种。" }
           | PART "的",
                   { explanation := "各形式限定合作经济。" }
-        | NOUN "合作" =>
+        | NOUN "合作" .compound =>
             model urbanCooperation := ruralCooperatives.cooperationCharacter =>
               { explanation := "只分类有合作性质的经营体，不把所有城镇企业都归入。" }
         | NOUN "经济" =>
@@ -355,7 +354,7 @@ formalized_article article8
       | ADV "都" =>
           model quantified : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "在本款条件范围内对各种合作形式逐一分类；「等」并不封闭行业。" }
-      | AUX "是",
+      | AUX "是" .cop,
               { explanation := "各项合作经济共同归属本句的类别。" }
       | NOUN  -- AI 层级原文：名词短语｜社会主义劳动群众集体所有制经济
         | NOUN "社会主义" =>
@@ -387,7 +386,7 @@ formalized_article article8
             model protect : ObjectId := ⟨"cn.constitution.art8.protectCollectiveOrganizations"⟩ =>
               { explanation := "保护对象是这些组织的合法权利和合法利益。" }
         | NOUN .obj  -- AI 层级原文：名词短语｜城乡集体经济组织的合法的权利和利益
-          | NOUN .adjunction condition organizations  -- AI 层级原文：名词短语·修饰｜城乡集体经济组织的
+          | NOUN .adjunction .nmod condition organizations  -- AI 层级原文：名词短语·修饰｜城乡集体经济组织的
             , { description := "组织归属分别限定权利和利益。", adjunctDistribution := .distributive }
             | NOUN model organizations : ObjectId := ⟨"cn.constitution.art8.urbanAndRuralCollectiveOrganizations"⟩
               -- AI 层级原文：名词短语｜城乡集体经济组织
@@ -454,533 +453,236 @@ formalized_article article8
 end CnLaw.Semantics.Constitution.CollectiveEconomy
 
 /- CNLAW-EMBEDDED-TESTS
-import CnLaw.Kernel.Syntax.Tree.Predication
-import CnLaw.Semantics.Constitution.History
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem»
-import CnLaw.Kernel.Syntax.Query.Quantifiers
-import CnLaw.Kernel.Syntax.Query.SourceQueries.Relations
-import CnLaw.Kernel.Syntax.Query.SourceQueries.Cases
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«008-CollectiveEconomy»
-import CnLaw.Kernel.Syntax.Tree.SharedAdjunct
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+import CnLaw.Semantics.Constitution.Tests.Sources.Geometry
+import CnLaw.Kernel.Syntax.Tree.Predication
+import CnLaw.Kernel.Syntax.Tree.Qualification
 
-open CnLaw CnLaw.Syntax CnLaw.Semantics.Constitution
-open CnLaw.Semantics.Constitution.CollectiveEconomy
+open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static
+open CnLaw.Semantics.Constitution GeneralPrinciple EthnicRelations EconomicSystem CollectiveEconomy
+open CnLaw.Semantics.Constitution.Tests.Sources
 
-private def editions : List Edition :=
-  [.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018]
-private def rows := article8.reviewProjection.get.sentences
-private def textOfRight := boundedRuralRights.model.reading.source.quotation
-private def paragraphOne (edition : String) := rows.filter fun row =>
-  row.source.provision.edition == edition && row.source.provision.paragraph == "1"
+private def inputs8 := [article1,article4,article6,article8]
+private def id8 (id : String) : ObjectId := ⟨"cn.constitution.art8." ++ id⟩
+private def states8 : List FactStatus := [.established,.negated,.undetermined]
+private def early8 (e : Edition) := [.enacted1982,.amended1988].contains e
+private def system8 (e : Edition) := [.amended1999,.amended2004,.amended2018].contains e
+private def sites8 := (HistoricalCorpus.checkedSites inputs8 article8).getD []
+#guard sites8.length == 27
+#guard History.supportedEditions.all fun e =>
+  (HistoricalCorpus.checkedSitesAt inputs8 article8 e).any fun sites =>
+    sites.length == (if system8 e then 5 else 4) &&
+    sites.map (·.source.provision.paragraph) ==
+      (if system8 e then ["1","1","1","2","3"] else ["1","1","2","3"])
 
-#guard ruralCooperatives.classification == .definition
-#guard urbanCooperatives.classification == .definition
-#guard protectAndSupport.responsibility == .duty
-#guard rows.length == 27
-#guard ((paragraphOne "1993-03-29")[1]?).any fun row =>
-  row.source.quotation == textOfRight && row.legacyDeclarationKey == `boundedRuralRights
-#guard ((paragraphOne "1999-03-15")[2]?).any fun row =>
-  row.source.quotation == textOfRight && row.legacyDeclarationKey == `boundedRuralRights
-#guard ((paragraphOne "1999-03-15")[1]?).any fun row =>
-  row.source.quotation != textOfRight && row.legacyDeclarationKey == `ruralCooperatives
-#guard ((paragraphOne "1993-03-29")[1]?).map (·.key) !=
-  ((paragraphOne "1999-03-15")[2]?).map (·.key)
-private def rightsRows := rows.filter (·.source.quotation == textOfRight)
-#guard rightsRows.length == 6
-#guard rightsRows.all fun row =>
-  let edges := row.sharedAdjunctAttachments
-  edges.length == 2 && (edges.map (·.target)).eraseDups.length == 2 &&
-  edges.all (·.distribution == .distributive)
+private def history8 (e : Edition) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs8).toOption
+  let root ← (db.atEdition (article8.key `ruralCooperatives) e).toOption
+  let rural := (← (query root `ruralCooperatives).toOption).cursor
+  let [subject,comma,copula,category,stop] ← rural.children | none
+  let unit := (← (query root `ruralCooperatives.category).toOption).cursor
+  let prior := (query root `ruralCooperatives.earlyForms).toOption
+  let middle := (query root `ruralCooperatives.householdForm).toOption
+  let area := (query root `ruralCooperatives.ruralContext).toOption
+  let sourceTerm ← (← (query root `ruralCooperatives.category).toOption).cursor.parent?
+  let actual ← (sourceTerm.resolve `publicOwnershipFoundation.collectiveOwnershipTerm).toOption
+  guard (subject.node.row.grammar.dependency == some .nsubj &&
+    copula.node.row.grammar.dependency == some .cop &&
+    prior.isSome == early8 e && middle.isSome == (e == .amended1993) &&
+    area.isSome == !(early8 e) && unit.identity == some ⟨"cn.constitution.art6.collectiveOwnershipByWorkers"⟩ &&
+    actual.target.edition == e && actual.targetKey == article6.key `publicOwnershipFoundation &&
+    comma.spelling == "，" && stop.spelling == "。" && category.modality == some .definition)
+  let operating := db.atEdition (article8.key `ruralOperatingSystem) e
+  guard (operating.toOption.isSome == system8 e)
+  if let .ok s := operating then
+    let op := (← (query s `ruralOperatingSystem.implement).toOption).cursor
+    let frame ← op.predication.toOption
+    let m := (← (query s `ruralOperatingSystem.levelCount).toOption).cursor
+    let [number,unit] ← (← m.parent?).children | none
+    let actor ← frame.subject.nominalHead.toOption
+    let target ← frame.object.nominalHead.toOption
+    guard (actor.identity == some (id8 "ruralCollectiveEconomicOrganization") &&
+      target.identity == some (id8 "twoTierOperation") &&
+      number.id == m.id && number.node.row.grammar.dependency == some .nummod &&
+      (← number.binding).meaning == some (.quantityMagnitude 2) &&
+      (← unit.binding).meaning == some (.quantityUnit .count) && unit.spelling == "层")
+  return true).getD false
+#guard History.supportedEditions.all history8
 
-private def rule := boundedRuralRights.model.expected.rule
-open CnLaw.Objects in
-private def actualRange (force : Organization.FactStatus)
-    (eligible : ObjectId → ObjectId → ObjectId → Organization.FactStatus)
-    (sourced : Option (ObjectId → ObjectId → Organization.FactStatus))
-    (within : ObjectId → ObjectId → ObjectId → Organization.FactStatus) (action target : ObjectId) :=
-  (boundedRuralRights.rule.query.evaluate
-    (⟨force, ⟨eligible, sourced, within, action, target⟩⟩ : RuleCase ActivityRangeEvidence)).toOption.map (·.status)
+private def rights8 (e : Edition) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs8).toOption
+  let s ← (db.atEdition (article8.key `boundedRuralRights) e).toOption
+  let root := (← (query s `boundedRuralRights).toOption).cursor
+  let [subject,_,predicate,_] ← root.children | none
+  let [modal,body] ← predicate.children | none
+  let [scope,_] ← body.children | none
+  let holder := (← (query s `boundedRuralRights.holder).toOption).cursor
+  let relation := (← (query s `boundedRuralRights.participates).toOption).cursor
+  let group := (← (query s `boundedRuralRights.participatingOrganization).toOption).cursor
+  let law := (← (query s `boundedRuralRights.scopeLaw).toOption).cursor
+  let prescription := (← (query s `boundedRuralRights.scopePrescription).toOption).cursor
+  let range := (← (query s `boundedRuralRights.statutoryScope).toOption).cursor
+  let operated := (← (query s `boundedRuralRights.operate).toOption).cursor
+  let raised := (← (query s `boundedRuralRights.raise).toOption).cursor
+  let op ← operated.predication.toOption
+  let ra ← raised.predication.toOption
+  let ots ← op.targets.toOption
+  let rts ← ra.targets.toOption
+  let targets := ots ++ rts
+  guard (subject.id == op.subject.id && subject.id == ra.subject.id &&
+    modal.modality == some .right && op.modality == some .right && ra.modality == some .right &&
+    holder.identity == some (id8 "participatingRuralWorker") &&
+    relation.identity == some (id8 "participatesInRuralCollective") &&
+    group.identity == some (id8 "ruralCollectiveEconomicOrganization") &&
+    law.identity == some (id8 "applicableScopeLaw") &&
+    prescription.identity == some (id8 "prescribedScope") &&
+    range.identity == some (id8 "statutoryActivityScope") &&
+    (← targets.mapM fun t => do return (← t.member.nominalHead.toOption).identity) ==
+      ["retainedPlot","retainedHill","householdSideline","retainedLivestock"].map (some ∘ id8) &&
+    ots.length == 3 && rts.length == 1 &&
+    targets.all (fun t => t.modifiers.map (·.id) == [scope.id]))
+  let demands ← targets.mapM fun t => (t.scopedDemand (100 : Nat)).toOption
+  for target in targets, demand in demands do
+    let object ← (← target.member.nominalHead.toOption).objectId.toOption
+    let action ← target.frame.predicate.objectId.toOption
+    guard (demand.participation ==
+        ⟨s.record.site,relation.id,100,.relation (id8 "participatingRuralWorker")
+          (id8 "participatesInRuralCollective") (id8 "ruralCollectiveEconomicOrganization")⟩ &&
+      demand.prescription ==
+        ⟨s.record.site,prescription.id,100,.relation (id8 "applicableScopeLaw")
+          (id8 "prescribedScope") (id8 "statutoryActivityScope")⟩ &&
+      demand.application ==
+        ⟨s.record.site,target.member.id,100,.withinScope (id8 "statutoryActivityScope") action object⟩)
+    for source in demands do
+      guard (states8.all fun a => states8.all fun b => states8.all fun c =>
+        demand.evaluate [(source.participation,a),(source.prescription,b),(source.application,c)] ==
+          a.and (b.and (if source.application == demand.application then c else .undetermined)))
+    let yes : Observations Nat := [(demand.participation,.established),
+      (demand.prescription,.established),(demand.application,.established)]
+    for key in [demand.participation,demand.prescription,demand.application] do
+      let rest := yes.filter (·.1 != key)
+      guard (demand.evaluate rest == .undetermined &&
+        demand.evaluate ((key,.established)::yes) == .undetermined &&
+        demand.evaluate (({key with instanceId := 101},.established)::rest) == .undetermined &&
+        demand.evaluate (({key with occurrence := key.occurrence + 1},.established)::rest) == .undetermined &&
+        demand.evaluate (({key with role := (FactRole.withinScope (id8 "wrongScope") (id8 "wrongAction") (id8 "wrongMember"))},.established)::rest) == .undetermined)
+  return targets.all fun target => targets.all fun evidenceTarget =>
+    states8.all fun eligible => states8.all fun within =>
+      let evidence := fun (q a o : Cursor s) =>
+        if q.id == scope.id && a.id == evidenceTarget.frame.predicate.id &&
+          o.id == evidenceTarget.member.id then within else .undetermined
+      target.evaluate eligible evidence ==
+        eligible.and (if target.member.id == evidenceTarget.member.id then within else .undetermined)
+  ).getD false
+#guard History.supportedEditions.all rights8
 
-open CnLaw.Objects in
-private def rightFor (force : Organization.FactStatus) (eligible within : ObjectId → ObjectId → ObjectId → Organization.FactStatus)
-    (action target : ObjectId) :=
-  actualRange force eligible none within action target
-
-open CnLaw.Objects in
-private def rightForScopeSource (force : Organization.FactStatus)
-    (eligible : ObjectId → ObjectId → ObjectId → Organization.FactStatus)
-    (sourced : ObjectId → ObjectId → Organization.FactStatus)
-    (within : ObjectId → ObjectId → ObjectId → Organization.FactStatus) (action target : ObjectId) :=
-  actualRange force eligible (some sourced) within action target
-
-open CnLaw.Objects in
-private def byActivityKey (worker legal operate raise : Organization.FactStatus) (key : ObjectId) :=
-  if key == boundedRuralRights.holder then worker
-  else if key == boundedRuralRights.statutoryScope then legal
-  else if key == boundedRuralRights.operate then operate
-  else if key == boundedRuralRights.raise then raise else .negated
-
-#guard rule.activeStatus (.established, byActivityKey .established .negated .established .negated) == .negated
-#guard rule.activeStatus (.established, byActivityKey .undetermined .established .established .negated) == .undetermined
-#guard match rule.conclusion (.established, byActivityKey .established .established .established .negated) with
-  | .ok .right => true
-  | _ => false
-
-#guard (ruralCooperatives.modelAt .enacted1982).any (fun m => m.expected.1.length == 2)
-#guard (ruralCooperatives.modelAt .amended1993).any (fun m => m.expected.1.length == 1)
-#guard (ruralCooperatives.modelAt .amended1999).any (fun m => m.expected.1.isEmpty)
-#guard (ruralCooperatives.modelAt .enacted1982).any fun m =>
-  let (_, _, _, _, _, scope) := m.expected
-  scope.isNone
-#guard [Edition.amended1993, .amended1999, .amended2004, .amended2018].all fun edition =>
-  (ruralCooperatives.modelAt edition).any fun m =>
-    let (_, _, _, _, _, scope) := m.expected
-    scope == some ruralCooperatives.ruralContext
-#guard ((paragraphOne "1993-03-29")[0]?).any fun row =>
-  row.tree.subtrees.any fun node =>
-    node.children.map (fun child => String.join ((PhraseStructure.Tree.terminals child).map (·.2))) ==
-      ["农村中的", "家庭联产承包为主的责任制和", "生产、供销、信用、消费等各种形式的合作经济"]
-#guard (ruralCooperatives.termOccurrencesAt .amended1993).any (fun e =>
-  e.declaresTerm && e.spelling == "家庭联产承包为主的责任制")
-#guard !(ruralCooperatives.termOccurrencesAt .amended2018).any (fun e =>
-  e.declaresTerm && e.spelling == "家庭联产承包为主的责任制")
-
-
-#guard (ruralOperatingSystem.operatingSystem.subjectBinding?.bind (·.value)) == some ruralOperatingSystem.actor
-#guard ruralOperatingSystem.operatingSystem.predicate == some ruralOperatingSystem.implement
-#guard ruralOperatingSystem.operatingSystem.membersAt? .obj == some [ruralOperatingSystem.system]
-open ruralOperatingSystem in
-#guard (operatingSystem.argumentAt? .obj).any fun argument =>
-  argument.nominalStructure.any fun member =>
-    member.headBinding.any (fun head =>
-      head.value == some system &&
-      member.attachments.any (fun edge =>
-        edge.governed == some head && edge.role == .acl &&
-          (ruralOperatingSystem.syntax.nominalPredicateGroup? head edge.role edge.attachment).any
-            (fun group => group.target == head && group.predicates == systemFeatures)))
-#guard ruralOperatingSystem.systemFeatures.length == 2 &&
-  (ruralOperatingSystem.systemFeatures[0]?).any (fun frame =>
-    frame.subjectBinding?.bind (·.value) == some ruralOperatingSystem.householdOperation &&
-    frame.predicate == some ruralOperatingSystem.basis) &&
-  (ruralOperatingSystem.systemFeatures[1]?).any
-    (fun frame => frame.predicate == some ruralOperatingSystem.integration)
-#guard boundedRuralRights.participatingOrganization == ruralOperatingSystem.actor
-#guard (boundedRuralRights.termEntries.get.filter (·.declaresTerm)).any (fun e =>
-  e.spelling == "农村集体经济组织" && e.source.provision.edition == "1982-12-04")
-
-#guard [(boundedRuralRights.operate, boundedRuralRights.land),
-        (boundedRuralRights.operate, boundedRuralRights.hill),
-        (boundedRuralRights.operate, boundedRuralRights.sidelineHead),
-        (boundedRuralRights.raise, boundedRuralRights.livestock)].all fun (action, target) =>
-  rightFor .established
-    (fun holder relation organization =>
-      if (holder, relation, organization) ==
-          (boundedRuralRights.holder, boundedRuralRights.participates, boundedRuralRights.participatingOrganization)
-      then .established else .undetermined)
-    (fun scope a t =>
-      if scope == boundedRuralRights.statutoryScope && a == action && t == target
-      then .established else .undetermined)
-    action target == some .established
-#guard rightFor .established (fun _ _ _ => .established) (fun _ _ _ => .established)
-  boundedRuralRights.raise boundedRuralRights.land == some .negated
-#guard rightFor .established (fun _ _ _ => .established) (fun _ _ _ => .undetermined)
-  boundedRuralRights.operate boundedRuralRights.land == some .undetermined
-#guard rightFor .established (fun _ _ _ => .established) (fun _ _ _ => .undetermined)
-  boundedRuralRights.raise boundedRuralRights.livestock == some .undetermined
-#guard rightFor .established (fun _ _ _ => .undetermined) (fun _ _ _ => .established)
-  boundedRuralRights.raise boundedRuralRights.livestock == some .undetermined
-
-#guard editions.all fun e =>
-  (ruralCooperatives.modelAt e).any (fun m =>
-    let (_, _, _, category, openExamples, _) := m.expected
-    category == CnLaw.Semantics.Constitution.EconomicSystem.publicOwnershipFoundation.collectiveOwnership &&
-    openExamples)
-#guard (urbanCooperatives.ownershipFor false (fun key =>
-  if key == urbanCooperatives.form then .established else .undetermined)) ==
-    (.established, some urbanCooperatives.category)
-#guard urbanCooperatives.ownershipFor true (fun _ => .undetermined) == (.undetermined, none)
-#guard urbanCooperatives.ownershipFor false (fun _ => .negated) == (.negated, none)
-
-open CnLaw.Syntax.Static
-open CnLaw.Semantics.Constitution
-open CnLaw.Semantics.Constitution.GeneralPrinciple (article1)
-open CnLaw.Semantics.Constitution.EthnicRelations (article4)
-open CnLaw.Semantics.Constitution.EconomicSystem (article6)
-
-private def protectionDb8 := History.registryFor [article1,article4,article6,article8]
-
-private def protectionId8 (suffix : String) : ObjectId := ⟨"cn.constitution.art8." ++ suffix⟩
-
-private def protectionRead8 (edition : Edition) : Bool := (show Option Bool from do
-  let db ← protectionDb8.toOption
-  let s ← (db.atEdition (article8.key `protectAndSupport) edition).toOption
+private def protection8 (e : Edition) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs8).toOption
+  let s ← (db.atEdition (article8.key `protectAndSupport) e).toOption
   let action := (← (query s `protectAndSupport.protect).toOption).cursor
   let frame ← action.predication.toOption
   let targets ← frame.targets.toOption
-  let organization := (← (query s `protectAndSupport.organizations).toOption).cursor
-  let lawful := (← (query s `protectAndSupport.lawful).toOption).cursor
-  guard (action.identity == some (protectionId8 "protectCollectiveOrganizations") &&
-    frame.modality == some .duty)
-  return targets.map (·.member.identity) ==
-      [some (protectionId8 "protectedRights"),some (protectionId8 "protectedInterests")] &&
-    targets.all (fun t => t.modifiers.map (·.id) ==
-      (frame.object.projectedGroup.map (·.modifiers.map (·.id))).getD []) &&
-    (targets.map fun t => t.evaluate .established (fun scope act goods =>
-      if act.id != action.id then .undetermined else
-      if scope.node.start ≤ organization.id && organization.id ≤ scope.id then .established
-      else if scope.node.start ≤ lawful.id && lawful.id ≤ scope.id &&
-        goods.identity == some (protectionId8 "protectedRights") then .established
-      else .undetermined)) == [.established,.undetermined]
+  let [org,lawful,_] ← frame.object.children | none
+  guard (frame.modality == some .duty && targets.map (·.member.identity) ==
+    [some (id8 "protectedRights"),some (id8 "protectedInterests")] &&
+    targets.all (fun t => t.modifiers.map (·.id) == [org.id,lawful.id]))
+  for v in [`encourage,`guide,`assist] do
+    let p ← (← (query s (`protectAndSupport ++ v)).toOption).cursor.predication.toOption
+    let t ← p.targets.toOption
+    let [only] := t | none
+    guard (p.subject.id == frame.subject.id && p.modality == some .duty &&
+      (← only.member.nominalHead.toOption).identity == some (id8 "collectiveEconomicDevelopment") &&
+      !only.modifiers.any (fun m => m.id == org.id || m.id == lawful.id))
+  return targets.all fun t => targets.all fun other =>
+    states8.all fun first => states8.all fun second => states8.all fun subject =>
+      other.evaluate subject (fun q a o =>
+        if a.id != action.id || o.id != t.member.id then .undetermined
+        else if q.id == org.id then first else if q.id == lawful.id then second else .undetermined) ==
+      subject.and (if other.member.id == t.member.id then first.and second else .undetermined)
   ).getD false
+#guard History.supportedEditions.all protection8
 
-#guard [Edition.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018].all
-  protectionRead8
+private def classifications8 (e : Edition) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs8).toOption
+  for owner in [`ruralCooperatives,`urbanCooperatives] do
+    let s ← (db.atEdition (article8.key owner) e).toOption
+    let rural := owner == `ruralCooperatives
+    let names := if rural then [`production,`supply,`credit,`consumption]
+      else [`handicrafts,`industry,`construction,`transport,`commerce,`services]
+    let nodes ← names.mapM fun k => do return (← (query s (owner ++ k)).toOption).cursor
+    let quant := (← (query s (owner ++ if rural then `allForms else `quantified)).toOption).cursor
+    let extent := (← (query s (owner ++ if rural then `openExamples else `openIndustries)).toOption).cursor
+    let category := (← (query s (owner ++ `category)).toOption).cursor
+    guard ((nodes.map Cursor.id).Pairwise (· < ·) &&
+      (← quant.binding).meaning == some (.quantifier .universal) &&
+      (← extent.binding).meaning == some (.boolean true) &&
+      category.identity == some ⟨"cn.constitution.art6.collectiveOwnershipByWorkers"⟩)
+    if !rural then
+      let subject := (← (query s `urbanCooperatives.form).toOption).cursor
+      let root := (← (query s owner).toOption).cursor
+      let [_,_,defn,_] ← root.children | none
+      let features ← [`urban,`industryDomain,`urbanWays,`urbanCooperation].mapM fun k =>
+        return (← (query s (owner ++ k)).toOption).cursor
+      let [a,b,c,d] := features | none
+      guard (states8.all fun sa => states8.all fun sb => states8.all fun sc => states8.all fun sd =>
+        let status := sa.and (sb.and (sc.and sd))
+        (defn.assessClassification subject category (fun feature target =>
+          if target.id != subject.id then .undetermined
+          else if feature.id == a.id then sa else if feature.id == b.id then sb
+          else if feature.id == c.id then sc else if feature.id == d.id then sd else .undetermined)).toOption ==
+          some (status, if status == .established then category.identity else none))
+      guard ((defn.assessClassification category subject (fun _ _ => .established)).toOption.isNone)
+  return true).getD false
+#guard History.supportedEditions.all classifications8
 
--- Move the lawful modifier into the first nominal member while conserving the
--- exact printed text and every original field. The selected authority rejects
--- importing this different structural annotation as its own certified tree.
-private def movedLawful8 : Bool := (show Option Bool from do
-  let db ← protectionDb8.toOption
-  let s ← (db.atEdition (article8.key `protectAndSupport) .amended2018).toOption
-  let action := (← (query s `protectAndSupport.protect).toOption).cursor
-  let frame ← action.predication.toOption
-  let [organization,lawful,group] ← frame.object.children | none
-  let first :: rest ← group.children | none
-  guard (!rest.isEmpty && lawful.id + 1 == first.node.start)
-  let data := s.record.tree.rows
-  let wrapped : Row Label Bindings := { shape := .branch 2, grammar := { category := .lex .NOUN } }
-  let altered := data.zipIdx.flatMap fun (row,k) =>
-    if k == first.id then [row,wrapped]
-    else if k == frame.object.id then [{row with shape := .branch 2}]
-    else [row]
-  let prepared ← certify altered
-  guard (organization.id < lawful.id && prepared.index.text == s.record.tree.index.text &&
-    prepared.index.named.toList.map Prod.fst == s.record.tree.index.named.toList.map Prod.fst)
-  return validate s s.record.site data && !validate s s.record.site altered
-  ).getD false
+private def crossEdition8 (requested supplied : Edition) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs8).toOption
+  for owner in [`ruralCooperatives,`urbanCooperatives,`boundedRuralRights,`protectAndSupport] do
+    let k := article8.key owner
+    let a ← (db.atEdition k requested).toOption
+    let b ← (db.atEdition k supplied).toOption
+    guard (validate a b.record.site b.record.tree.rows == (requested == supplied))
+  return true).getD false
+#guard History.supportedEditions.all fun a => History.supportedEditions.all (crossEdition8 a)
 
-#guard movedLawful8
-
-#guard (protectAndSupport.query.evaluate SourceStructureCase.predicateFrames).toOption ==
-    some [⟨protectAndSupport.state, protectAndSupport.encourage, protectAndSupport.development⟩,
-      ⟨protectAndSupport.state, protectAndSupport.guide, protectAndSupport.development⟩,
-      ⟨protectAndSupport.state, protectAndSupport.assist, protectAndSupport.development⟩]
-
--- A shared direct object is a real role, not a list of tokens. Changing
--- it to an oblique while preserving text cannot produce the same frames.
-#guard
-  let tree : ClauseTree LegalModel.ReviewTypeBinding := protectAndSupport.syntax
-  let changed : ClauseTree LegalModel.ReviewTypeBinding := tree.fold fun label children =>
-    let node : ClauseTree LegalModel.ReviewTypeBinding := RoseTree.node label children
-    if label.cat.fields.contains ``protectAndSupport.developmentCharacter then node.withDependency .obl else node
-  changed.components.map (·.text) == tree.components.map (·.text) &&
-    (match ({ protectAndSupport.query with originCertificate := none, tree := changed }).evaluate SourceStructureCase.predicateFrames with
-     | .error .missingRoot => true
-     | _ => false)
-
-open ruralOperatingSystem in
-private def writtenLayers8 (frame : SourcePredicateFrame) : Bool :=
-  (frame.argumentAt? .obj).any fun argument =>
-    argument.nominalStructure.length == 1 && argument.nominalStructure.all fun member =>
-      member.headBinding.any (·.value == some system) &&
-      member.exactMeasures?.any fun measures =>
-        measures.length == 1 && measures.all fun measure =>
-          measure.magnitude.value == 2 && measure.unit.value == .count &&
-          measure.magnitude.source != measure.unit.source &&
-          measure.magnitude.source.take (measure.magnitude.source.depth - 1) ==
-            measure.unit.source.take (measure.unit.source.depth - 1) &&
-          [1,3].all (· != measure.magnitude.value)
-
-#guard writtenLayers8 ruralOperatingSystem.operatingSystem
-
-open ruralOperatingSystem in
-#guard editions.all fun edition =>
-  let selected := (article8.nativeSourcesAt edition).filter (fun source => source.predicateFrames?.any (fun frames => frames.any (·.predicate == some implement)))
-  if [.enacted1982,.amended1988,.amended1993].contains edition then selected.isEmpty
-  else selected.length == 1 && selected.all fun source =>
-    source.predicateFrames?.any fun frames =>
-      frames.length == 1 && frames.all fun frame =>
-        frame.predicate == some implement && frame.subjectBinding?.any (·.value == some actor) &&
-          writtenLayers8 frame
-#guard ruralOperatingSystem.operationModes ==
-  [ruralOperatingSystem.unifiedOperation, ruralOperatingSystem.separateOperation]
-#guard ruralOperatingSystem.unifiedOperation != ruralOperatingSystem.separateOperation
-
-#guard boundedRuralRights.rightsRuralScope == ruralOperatingSystem.ruralScope
-#guard boundedRuralRights.rightsCollectiveScope == ruralOperatingSystem.collectiveScope
-#guard boundedRuralRights.rightsEconomicScope == ruralOperatingSystem.economicScope
-#guard (article8.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).countP
-  (fun row => row.tree.subtrees.any (fun n =>
-    Tree.tokens n == ["农村", "集体", "经济", "组织"] &&
-    n.children.map Tree.tokens == [["农村"], ["集体"], ["经济"], ["组织"]] &&
-    (n.children.take 3).all (fun child => child.value.cat.dependency == some .compound))) == 2
-open boundedRuralRights in
-#guard boundedRuralRights.syntax.subtrees.any fun part =>
-  part.value.cat.dependency == some .obj &&
-    ((ClauseTree.nominalFrames part).map fun frames =>
-      frames.map fun frame => (frame.head, frame.qualifiers)) ==
-      some [(land, []), (hill, []), (sidelineHead, [sidelineHousehold])]
-#guard boundedRuralRights.sidelineCharacter.subject == boundedRuralRights.sidelineHead
-#guard rightForScopeSource .established (fun _ _ _ => .established)
-  (fun _ _ => .undetermined) (fun _ _ _ => .established)
-  boundedRuralRights.operate boundedRuralRights.sidelineHead == some .undetermined
-#guard rightForScopeSource .established (fun _ _ _ => .established)
-  (fun statute provision =>
-    if statute == boundedRuralRights.scopeLaw && provision == boundedRuralRights.scopePrescription
-    then .established else .negated)
-  (fun _ _ _ => .established) boundedRuralRights.raise boundedRuralRights.livestock == some .established
-
-private def ruralHistoricalSlots (edition : Edition) (isCommune isLinkedContract : Bool) : Bool :=
-  ((ruralCooperatives.retainedSyntax edition).join).any fun tree =>
-    ((ruralCooperatives.communeScopeAtNode tree).join.isSome == isCommune) &&
-    ((ruralCooperatives.outputLinkAtNode tree).join.isSome == isLinkedContract) &&
-    ((ruralCooperatives.historicContractingAtNode tree).join.isSome == isLinkedContract) &&
-    ((ruralCooperatives.priorityAtNode tree).join.isSome == isLinkedContract) &&
-    ((ruralCooperatives.waysAtNode tree).join == some ruralCooperatives.ways)
-
-#guard ruralHistoricalSlots .enacted1982 true false
-#guard ruralHistoricalSlots .amended1988 true false
-#guard ruralHistoricalSlots .amended1993 false true
-#guard [Edition.amended1999, .amended2004, .amended2018].all fun e =>
-  ruralHistoricalSlots e false false
-
-#guard urbanCooperatives.classifiedFormCharacter.subject == urbanCooperatives.form
-#guard urbanCooperatives.classifiedOwnershipCharacter.subject == urbanCooperatives.category
-#guard urbanCooperatives.ownershipForIndustryScope false (fun _ => .established)
-  (fun _ _ => .established) == (.established, some urbanCooperatives.category)
-#guard urbanCooperatives.ownershipForIndustryScope false (fun _ => .established)
-  (fun aspect _ => if aspect == urbanCooperatives.urbanCooperation then .undetermined else .established) ==
-  (.undetermined, none)
-#guard protectAndSupport.developmentCharacter.head == protectAndSupport.development
-#guard (protectAndSupport.developmentCharacter.modifierAt? .nmod).any
-  (fun bound => bound.value == protectAndSupport.promotionDomain &&
-    protectAndSupport.developmentCharacter.qualifications.any (fun edge =>
-      edge.governed == bound && edge.role == .compound && edge.modifier.value == protectAndSupport.promotedCollective))
-#guard editions.all fun edition =>
-  (protectAndSupport.developmentCharacter.queryAt edition).any fun query =>
-    query.hasSelectedProvision && query.value.head == protectAndSupport.development &&
-    (query.value.modifierAt? .nmod).any (fun bound =>
-      bound.value == protectAndSupport.promotionDomain &&
-      query.value.qualifications.any (fun edge => edge.governed == bound &&
-        edge.role == .compound && edge.modifier.value == protectAndSupport.promotedCollective))
--- A same-text wrong nested attachment cannot retain the original legal modifier.
-#guard
-  let tree : ClauseTree LegalModel.ReviewTypeBinding := protectAndSupport.syntax
-  let changed : ClauseTree LegalModel.ReviewTypeBinding := tree.fold fun label children =>
-    let node : ClauseTree LegalModel.ReviewTypeBinding := RoseTree.node label children
-    if label.cat.fields.contains ``protectAndSupport.promotedCollective then node.withDependency .obj else node
-  changed.components.map (·.text) == tree.components.map (·.text) &&
-    !(changed.nominalFrameFor? ``protectAndSupport.developmentCharacter).any fun frame =>
-      (frame.modifierAt? .nmod).any fun bound =>
-        frame.qualifications.any fun edge => edge.governed == bound &&
-          edge.role == .compound && edge.modifier.value == protectAndSupport.promotedCollective
-#guard (article8.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).any
-  (fun row => row.tree.subtrees.any (fun n =>
-    Tree.tokens n == ["城乡", "集体", "经济", "组织"] &&
-    n.children.map Tree.tokens == [["城乡"], ["集体"], ["经济"], ["组织"]] &&
-    (n.children.take 3).all (fun child => child.value.cat.dependency == some .compound)))
-
-private def limitedActions :=
-  [(boundedRuralRights.operate, boundedRuralRights.land),
-   (boundedRuralRights.operate, boundedRuralRights.hill),
-   (boundedRuralRights.operate, boundedRuralRights.sidelineHead),
-   (boundedRuralRights.raise, boundedRuralRights.livestock)]
-private def onlyScopeFor (record request : CnLaw.Objects.ObjectId × CnLaw.Objects.ObjectId)
-    (lawStatus scopeStatus : Organization.FactStatus) :=
-  rightForScopeSource .established (fun _ _ _ => .established)
-    (fun law prescription =>
-      if (law, prescription) == (boundedRuralRights.scopeLaw, boundedRuralRights.scopePrescription) then lawStatus else .negated)
-    (fun scope act target =>
-      if scope == boundedRuralRights.statutoryScope && (act, target) == record then scopeStatus
-      else .undetermined)
-    request.1 request.2
--- 固定生效及主体条件。跨项记录没有证明力，明确否定仍优先于缺证。
-private def states8 : List Organization.FactStatus := [.established, .negated, .undetermined]
-#guard limitedActions.eraseDups.length == 4
-private def allPairs :=
-  [boundedRuralRights.operate, boundedRuralRights.raise].flatMap fun act =>
-    [boundedRuralRights.land, boundedRuralRights.hill, boundedRuralRights.sidelineHead,
-      boundedRuralRights.livestock].map (act, ·)
-#guard allPairs.eraseDups.length == 8
-#guard allPairs.all fun record => allPairs.all fun request =>
-  states8.all fun law => states8.all fun member =>
-    onlyScopeFor record request law member ==
-      some (if limitedActions.contains request then
-        law.and (if record == request then member else .undetermined)
-       else .negated)
-
-private def ruralPrinting (e : Edition) : Nat :=
-  if [.enacted1982, .amended1988].contains e then 0 else if e == .amended1993 then 1 else 2
-
-#guard editions.all fun e =>
-  (ruralCooperatives.modelAt e).any fun m =>
-    let (named, examples, forms, category, isOpen, _) := m.expected
-    named == (match ruralPrinting e with
-      | 0 => [ruralCooperatives.communes, ruralCooperatives.cooperatives]
-      | 1 => [ruralCooperatives.responsibility]
-      | _ => []) &&
-    examples == [ruralCooperatives.production, ruralCooperatives.supply,
-      ruralCooperatives.credit, ruralCooperatives.consumption] &&
-    examples.eraseDups.length == 4 && isOpen && forms == ruralCooperatives.forms &&
-    category == EconomicSystem.publicOwnershipFoundation.collectiveOwnership
-
--- The generated query selects the same typed legal model and the
--- requested edition, even when two editions print identical words.
--- Heterogeneous, versioned phrase payloads use the same selected evaluator.
-#guard [Edition.enacted1982, .amended1988].all fun edition =>
-  (ruralCooperatives.earlyForms.queryAt edition).any fun query =>
-    (query.evaluate SourceNodeCase.selected).toOption.any fun selected =>
-      selected.model.expected.1 == ruralCooperatives.communeScope &&
-      selected.model.expected.2.1 == [ruralCooperatives.communes, ruralCooperatives.cooperatives]
-#guard (ruralCooperatives.earlyForms.queryAt .amended1993).isNone &&
-  (ruralCooperatives.earlyForms.queryAt .amended2018).isNone
-#guard (ruralCooperatives.householdForm.queryAt .amended1993).any fun query =>
-  (query.evaluate SourceNodeCase.selected).toOption.any fun selected =>
-    selected.model.expected.2.1 == ruralCooperatives.responsibility
-#guard (ruralCooperatives.householdForm.queryAt .enacted1982).isNone &&
-  (ruralCooperatives.householdForm.queryAt .amended2018).isNone
-
--- The node itself is now a generated, edition-specific query entrance.
-#guard [Edition.enacted1982, .amended1988].all fun edition =>
-  (ruralCooperatives.communeScope.queryAt edition).any fun query =>
-    query.reference.isNone &&
-    (query.evaluate SourceNodeCase.selected).toOption.any fun selected =>
-      selected.model.expected == ruralCooperatives.communeScope &&
-      selected.model.reading.source == query.reading.source &&
-      (ruralCooperatives.queryAt edition).any (fun sentence => sentence.reading.source == query.reading.source)
-#guard [Edition.amended1993, .amended1999, .amended2004, .amended2018].all fun edition =>
-  (ruralCooperatives.communeScope.queryAt edition).isNone
-#guard (ruralCooperatives.historicContracting.queryAt .amended1993).any fun query =>
-  query.reference.isNone &&
-  (query.evaluate SourceNodeCase.selected).toOption.any
-    (fun selected => selected.model.expected == ruralCooperatives.historicContracting)
-#guard (ruralCooperatives.historicContracting.queryAt .enacted1982).isNone &&
-  (ruralCooperatives.historicContracting.queryAt .amended2018).isNone
-
-#guard editions.all fun edition =>
-  match ruralCooperatives.queryAt edition, ruralCooperatives.modelAt edition with
-  | some query, some model =>
-    match query.evaluate SourceModelCase.selected with
-    | .ok selected =>
-      selected.reading.source == model.reading.source &&
-      selected.expected == model.expected &&
-      String.join (query.tree.components.map (·.text)) == selected.reading.source.quotation
-    | .error _ => false
-  | _, _ => false
-
-#guard
-  match ruralCooperatives.queryAt .enacted1982, ruralCooperatives.queryAt .amended1988 with
-  | some first, some second =>
-    first.reading.source.provision.edition == "1982-12-04" &&
-    second.reading.source.provision.edition == "1988-04-12" &&
-    first.reading.source.quotation == second.reading.source.quotation
-  | _, _ => false
-
--- 「其他」限定后面的合作经济，不能挂在公社、合作社一侧。
-#guard ["1982-12-04", "1988-04-12"].all fun date =>
-  ((paragraphOne date)[0]?).any fun row =>
-    row.tree.subtrees.any fun node =>
-      node.children.map (fun child => String.join ((PhraseStructure.Tree.terminals child).map (·.2))) ==
-        ["其他", "生产、供销、信用、消费等各种形式的", "合作", "经济"]
-
-#guard editions.all fun requested => editions.all fun supplied =>
-  ((ruralCooperatives.retainedSyntax supplied).join).any fun tree =>
-    (ruralCooperatives.retainedSource.evaluate requested tree).isSome ==
-      (ruralPrinting requested == ruralPrinting supplied)
-
--- 旧版可无整个「农村中的」。生效后，少一个连接或重复一个连接均不成句。
-#guard editions.all fun e =>
-  ((ruralCooperatives.retainedSyntax e).join).any fun t =>
-    let applicable := ruralPrinting e != 0
-    ((ruralCooperatives.withinAreaAtNode t).join.isSome == applicable) &&
-    ((ruralCooperatives.qualifyRangeAtNode t).join.isSome == applicable) &&
-    (!applicable || [`withinArea, `qualifyRange].all fun key =>
-      let edit := fun (copies : Nat) =>
-        t.fold fun label (children : List (ClauseTree CnLaw.LegalModel.ReviewTypeBinding)) =>
-          RoseTree.node label (children.flatMap fun child =>
-            if child.value.cat.anchor.any (·.slot == key) then List.replicate copies child else [child])
-      (ruralCooperatives.retainedSource.evaluate e (edit 0)).isNone &&
-      (ruralCooperatives.retainedSource.evaluate e (edit 2)).isNone)
-
--- Keep every token, but move each operative binding into a wrong role.
-#guard editions.all fun edition =>
-  ((ruralCooperatives.retainedSyntax edition).join).any fun tree =>
-    let keys := match ruralPrinting edition with
-      | 0 => [`earlyCoordination, `otherCooperatives]
-      | 1 => [`historicCoordination, `madePrimary]
-      | _ => []
-    (ruralCooperatives.retainedSource.evaluate edition tree).isSome &&
-      keys.all fun key =>
-        let wrong := RoseTree.map (fun label => match label with
-          | .terminal category token =>
-            let anchor := category.anchor.map fun anchor =>
-              if anchor.slot == key then { anchor with role := .sentence } else anchor
-            .terminal { category with anchor := anchor } token
-          | _ => label) tree
-        (PhraseStructure.Tree.terminals wrong).map (·.2.text) ==
-            (PhraseStructure.Tree.terminals tree).map (·.2.text) &&
-          (ruralCooperatives.retainedSource.evaluate edition wrong).isNone
-
-#guard urbanCooperatives.ownershipForIndustryScope true
-  (fun location => if location == urbanCooperatives.urban then .established else .negated)
-  (fun aspect subject =>
-    if subject == urbanCooperatives.form &&
-      [urbanCooperatives.industryDomain, ruralCooperatives.ways, ruralCooperatives.cooperationCharacter].contains aspect
-    then .established else .negated) == (.established, some urbanCooperatives.category)
-
--- A range and its two alternative actions are separate source conditions.
--- The action choice comes from .any, not a function-built list.
-#guard (boundedRuralRights.syntax.fieldOccurrence? ``boundedRuralRights.rule).any fun (_, part) =>
-  (part.compileTuple `holder [`operate, `statutoryScope, `raise]).toOption.isNone &&
-  (part.compileTuple `holder [`statutoryScope, `operate, `raise]).toOption.any fun plan =>
-    let states := [CnLaw.Organization.FactStatus.established, .negated, .undetermined]
-    states.all fun scope => states.all fun worker => states.all fun legal =>
-      states.all fun operate => states.all fun raise =>
-        let expected := scope.and (worker.and (legal.and (operate.or raise)))
-        rule.activeStatus (scope, byActivityKey worker legal operate raise) == expected &&
-          scope.and (plan.evaluate (worker, legal, operate, raise)) == expected
-
--- Only the selected relation, organization and activity may supply evidence.
--- Both activity pairs are in the text. The other pair's evidence is insufficient.
-open boundedRuralRights in
-#guard
-  let observed := fun (subject relation group scope action target : CnLaw.Objects.ObjectId) =>
-    rightFor .established
-      (fun h r g => if (h, r, g) == (subject, relation, group) then .established else .undetermined)
-      (fun s a t => if (s, a, t) == (scope, action, target) then .established else .undetermined)
-      operate land
-  observed holder participates participatingOrganization statutoryScope operate land == some .established &&
-  observed participatingOrganization participates holder statutoryScope operate land == some .undetermined &&
-  observed holder scopePrescription participatingOrganization statutoryScope operate land == some .undetermined &&
-  observed holder participates rightsEconomicScope statutoryScope operate land == some .undetermined &&
-  observed holder participates participatingOrganization scopeLaw operate land == some .undetermined &&
-  observed holder participates participatingOrganization statutoryScope operate hill == some .undetermined &&
-  observed holder participates participatingOrganization statutoryScope raise livestock == some .undetermined
-
--- A changed grammatical object or a non-distributive legal-range attachment
--- cannot be treated as an unknown fact or silently fall back to another pair.
-#guard
-  let query := boundedRuralRights.rule.query
-  let facts : RuleCase ActivityRangeEvidence :=
-    ⟨.established, ⟨fun _ _ _ => .established, some (fun _ _ => .established),
-      fun _ _ _ => .established, boundedRuralRights.raise, boundedRuralRights.livestock⟩⟩
-  let wrongObject : ClauseTree LegalModel.ReviewTypeBinding := query.tree.fold fun label children =>
-    let node : ClauseTree LegalModel.ReviewTypeBinding := RoseTree.node label children
-    if label.cat.fields.contains ``boundedRuralRights.livestock then node.withDependency .obl else node
-  let wrongRange : ClauseTree LegalModel.ReviewTypeBinding := query.tree.fold fun label children =>
-    let revised := match label with
-      | .phrase cat kind =>
-        .phrase { cat with note := cat.note.map (fun note =>
-          if note.adjunctDistribution == .distributive then
-            { note with adjunctDistribution := .collective } else note) } kind
-      | _ => label
-    RoseTree.node revised children
-  (query.evaluate facts).toOption.any (·.status == .established) &&
-  wrongObject.components.map (·.text) == query.tree.components.map (·.text) &&
-  wrongRange.components.map (·.text) == query.tree.components.map (·.text) &&
-  (({query with originCertificate := none, tree := wrongObject}).evaluate facts).toOption.isNone &&
-  (({query with originCertificate := none, tree := wrongRange}).evaluate facts).toOption.isNone
-
+-- A deliberately different but independently authorized annotation must
+-- still not borrow roles, mode or scope from its neighboring action.
+private def mutate8 (e : Edition) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs8).toOption
+  let k := article8.key `boundedRuralRights
+  let s ← (db.atEdition k e).toOption
+  let root := (← (query s `boundedRuralRights).toOption).cursor
+  let [subject,_,pred,_] ← root.children | none
+  let [modal,body] ← pred.children | none
+  let [scope,_] ← body.children | none
+  let livestock := (← (query s `boundedRuralRights.livestock).toOption).cursor
+  for mode in List.range 5 do
+    let rows := s.record.tree.rows.zipIdx.map fun (r,i) =>
+      if mode == 0 && i == subject.id then {r with grammar.dependency := some .obj}
+      else if mode == 1 && i == modal.id then {r with grammar.dependency := some .conj}
+      else if mode == 2 && i == modal.id then {r with value := none}
+      else if mode == 3 && i == livestock.id then {r with grammar.dependency := some .obl}
+      else if mode == 4 && i == scope.id then {r with grammar.distribution := .unresolved}
+      else r
+    let tree ← certify rows
+    guard (tree.index.text == s.record.tree.index.text && !validate s s.record.site rows)
+    let alternate (id : ProvisionId) (edition : Edition) : Except Failure (CnLaw.Syntax.Static.Record Label Bindings) :=
+      if id == k && edition == e then .ok ⟨s.record.site,tree⟩ else db.record id edition
+    let modified : Registry Edition := {db with record := alternate}
+    let chosen ← (modified.atEdition k e).toOption
+    for actor in [`boundedRuralRights.operate,`boundedRuralRights.raise] do
+      let verb := (← (query chosen actor).toOption).cursor
+      let frame := verb.predication.toOption
+      if mode == 0 then guard frame.isNone
+      else if mode == 1 || mode == 2 then guard ((frame.bind Predication.modality).isNone)
+      else if mode == 3 && actor == `boundedRuralRights.raise then
+        guard ((frame.bind (fun p => p.targets.toOption)).all (fun ts => !(ts.any (·.member.id == livestock.id))))
+      else if mode == 4 then guard ((frame.bind (fun p => p.targets.toOption)).all (fun ts =>
+        !(ts.any (fun t => t.modifiers.any (·.id == scope.id)))))
+  return true).getD false
+#guard History.supportedEditions.all mutate8
 CNLAW-END-TESTS -/
