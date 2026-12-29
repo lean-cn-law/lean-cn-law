@@ -36,7 +36,11 @@ def Cursor.nominalHead (c : Cursor s) : Except Failure (Cursor s) := do
     node := head
   throw .invalidTree
 
-def Cursor.nominalOwner (c : Cursor s) : Except Failure (Option ObjectId) := do
+/- Only a modifier on the head's projection can qualify this nominal.
+Keep its cursor so later evidence can be bound to the actual occurrence. -/
+omit [DecidableEq E] in
+def Cursor.nominalModifier (c : Cursor s) (role : UD.DepRel) :
+    Except Failure (Option (Cursor s)) := do
   let h ← c.nominalHead
   let mut result := none
   for i in [h.id+1:c.id+1] do
@@ -44,10 +48,14 @@ def Cursor.nominalOwner (c : Cursor s) : Except Failure (Option ObjectId) := do
     unless host.node.start ≤ h.id do continue
     let some children := host.children | throw .invalidTree
     for child in children do
-      if child.node.row.grammar.dependency == some .nmod then
+      if child.node.row.grammar.dependency == some role then
         if result.isSome then throw .conflict
-        result := some (← (← child.nominalHead).objectId)
+        result := some child
   return result
+
+def Cursor.nominalOwner (c : Cursor s) : Except Failure (Option ObjectId) := do
+  let some owner ← c.nominalModifier .nmod | return none
+  return some (← (← owner.nominalHead).objectId)
 
 /-- An attribution preserves one local edge, including the selected source
 of each argument. Nested arguments remain selectable in their own right. -/

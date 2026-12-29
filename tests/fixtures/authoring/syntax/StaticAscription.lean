@@ -1,5 +1,6 @@
 import CnLaw.Kernel.Syntax.Article
 import CnLaw.Kernel.Syntax.Tree.Predication
+import CnLaw.Kernel.Syntax.Tree.ControlledPower
 import CnLaw.Kernel.Syntax.Tree.Audit
 import CnLaw.Kernel.Syntax.Tree.Operations
 import CnLaw.Kernel.Syntax.Tree.Threshold
@@ -859,5 +860,60 @@ private def exceptionScope : Bool := Id.run do
       plan.evaluate (fun k => if k == `defaultRule.base then a else b) == a.and b.not
 
 #guard exceptionScope
+
+formalized_article controlledSample retained_from false where
+  | S controlled source 7 "1"
+    | NOUN "甲" .nsubj => model issuer : ObjectId := ⟨"issuer"⟩ => { explanation := "机关" }
+    | VERB
+      | NOUN "权" => model power : NKind := .power => { explanation := "赋权" }
+      | VERB as list
+        | VERB source "1[1].1"
+          | VERB as branch
+            | ADP .adjunction .obl
+              | ADP "为" => model goal : ArgumentStructure.ThetaRole := .goal => { explanation := "目的" }
+              | NOUN .obl
+                | NOUN .nmod
+                  | ADJ "公" .amod => model publicQuality : ObjectId := ⟨"public"⟩ => { explanation := "性质" }
+                  | NOUN "益" => model purpose : ObjectId := ⟨"interest"⟩ => { explanation := "对象" }
+                | NOUN "需" => model need : ObjectId := ⟨"need"⟩ => { explanation := "需求" }
+            | ADP .adjunction .obl
+              | ADP "据" => model basis : NormativeBasis := .sourceRequired => { explanation := "依据" }
+              | NOUN .obl
+                | NOUN "法" .nmod => model law : ObjectId := ⟨"law"⟩ => { explanation := "法源" }
+                | NOUN "规" => model rule : ObjectId := ⟨"rule"⟩ => { explanation := "范围" }
+            | ADP .adjunction .obl
+              | ADP "对" => model theme : ArgumentStructure.ThetaRole := .theme => { explanation := "客体" }
+              | NOUN "物" .obl => model item : ObjectId := ⟨"item"⟩ => { explanation := "标的" }
+            | VERB
+              | VERB "施"
+              | VERB .xcomp
+                | VERB "行" => model mode : ObjectId := ⟨"mode"⟩ => { explanation := "行为" }
+
+private def checkControlled : Bool := Id.run do
+  let id := controlledSample.key `controlled
+  let site := {pinned id false with
+    source := LawSource.SourceText.inEdition (ref false) 7 "1" "甲权为公益需据法规对物施行"}
+  let .ok db := registry (some ∘ ref) (fun _ _ => some site) (fun _ _ => some site)
+    [controlledSample] | return false
+  let .ok sel := select db id (.unique false (ref false)) | return false
+  let .ok list := query sel `controlled.list | return false
+  let .ok branch := query sel `controlled.branch | return false
+  let .ok item := list.cursor.powerItem (.sentence "1" 1 [1]) | return false
+  let .ok p := item.controlledPower branch.cursor | return false
+  let .error _ := branch.cursor.controlledPower | return false
+  let .error _ := item.controlledPower list.cursor | return false
+  let event : ExerciseInstance Nat := ⟨1,⟨"issuer"⟩,⟨"asset"⟩,none,⟨"mode"⟩⟩
+  let .ok d := p.demands event | return false
+  let .error _ := p.demands {event with mode := ⟨"other"⟩} | return false
+  let facts := (d.scope :: d.purpose :: d.authority :: d.allowed :: d.qualifications).map
+    (fun k => (k,Organization.FactStatus.established))
+  let yes := d.evaluate ((d.performed,.established) :: facts)
+  let other := {d.performed with instanceId.item := ⟨"other"⟩}
+  return yes.authorized == .established && yes.exercised == .established &&
+    yes.due.isNone && yes.fulfilled.isNone &&
+    (d.evaluate ((other,.established) :: facts)).exercised == .undetermined &&
+    (d.evaluate ((d.authority,.negated) :: facts)).authorized == .undetermined
+
+#guard checkControlled
 
 end StaticAscriptionFixture

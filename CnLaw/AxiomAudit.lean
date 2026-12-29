@@ -398,6 +398,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.recordedRole_exact
 -- CnLaw.Kernel.Syntax.Tree.Completion
 #print axioms CnLaw.Syntax.Static.Completion.continues_observed
+-- CnLaw.Kernel.Syntax.Tree.ControlledPower
+#print axioms CnLaw.Syntax.Static.ExerciseDemand.exercised_iff
 -- CnLaw.Kernel.Syntax.Tree.Core
 #print axioms CnLaw.Syntax.SyntaxCandidateOrigin.ne_of_targetPath_ne
 -- CnLaw.Kernel.Syntax.Tree.Facts
