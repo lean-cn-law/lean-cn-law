@@ -1,0 +1,26 @@
+[
+  {
+    "law_id": "cn_08_001",
+    "article": "297",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.AssemblyWeaponsAndDisruptionCrime",
+    "theorem": "CnLaw.Semantics.CriminalAssemblyWeaponsAndDisruption.art297_carrying_weapons_to_assembly_elements_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "297",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.AssemblyWeaponsAndDisruptionCrime",
+    "theorem": "CnLaw.Semantics.CriminalAssemblyWeaponsAndDisruption.art297_fixed_term_bounds_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "298",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.AssemblyWeaponsAndDisruptionCrime",
+    "theorem": "CnLaw.Semantics.CriminalAssemblyWeaponsAndDisruption.art298_disrupting_lawful_assembly_elements_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "298",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.AssemblyWeaponsAndDisruptionCrime",
+    "theorem": "CnLaw.Semantics.CriminalAssemblyWeaponsAndDisruption.art298_fixed_term_bounds_iff"
+  }
+]
