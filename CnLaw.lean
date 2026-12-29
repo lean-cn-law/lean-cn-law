@@ -142,6 +142,7 @@ import CnLaw.Kernel.Syntax.Tree.Qualification
 import CnLaw.Kernel.Syntax.Tree.Quantity
 import CnLaw.Kernel.Syntax.Tree.Reading
 import CnLaw.Kernel.Syntax.Tree.ReflexiveRight
+import CnLaw.Kernel.Syntax.Tree.Relation
 import CnLaw.Kernel.Syntax.Tree.Retained
 import CnLaw.Kernel.Syntax.Tree.Retained.Proofs
 import CnLaw.Kernel.Syntax.Tree.SharedAdjunct

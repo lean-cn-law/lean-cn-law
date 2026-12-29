@@ -23,31 +23,65 @@ private def annotatedModal (c : Cursor s) : Bool :=
   (c.node.row.value.isSome || c.node.row.grammar.references.any
     (fun link => match link with | .alias .. => true | _ => false)) && c.modality.isSome
 
-/-- An explicit modal verb can govern an overt subject and its predicate
-through a direct clausal complement. An adjunct, an unmarked sentence or
-a neighbouring conjunct cannot supply that operator. -/
-private def governingModal (clause : Cursor s) : Option (Cursor s) := do
+/-- A normative operator and the parties on its own side of the clause
+boundary. A statutory adjunct belongs to the issuing authority alone. -/
+structure GoverningModal (s : Selected db key) where
+  private mk ::
+  operator : Cursor s
+  principal : Option (Cursor s)
+  basis : Option (Cursor s)
+
+private def governingModal (clause : Cursor s) : Option (GoverningModal s) := do
   let g := clause.node.row.grammar
   guard (g.category == .S && g.dependency == some .ccomp && !g.adjunction)
   let matrix ← clause.parent?
   let m := matrix.node.row.grammar
   guard (m.category == .lex .VERB && !m.adjunction &&
     [none,some UD.DepRel.conj].contains m.dependency)
-  let [head,body] ← matrix.children | none
+  let parts ← matrix.children
+  let (head,body,basis) ← match parts with
+    | [h,c] => some (h,c,none)
+    | [a,h,c] => do
+      let label := a.node.row.grammar
+      guard (label.adjunction && label.dependency == some .obl)
+      let (prep,law) ← a.adposition .obl
+      guard (prep.binding.bind (·.meaning) == some (.legalBasis .sourceRequired))
+      some (h,c,some law)
+    | _ => none
   let h := head.node.row.grammar
   guard (body.id == clause.id && h.category == .lex .VERB && h.dependency.isNone &&
     !h.adjunction && head.node.children.isEmpty && annotatedModal head &&
     head.modality.any (fun kind => match kind with
       | .prohibition | .duty | .right | .permission | .power => true
       | .exemption | .definition | .penalty | .effect | .procedure | .purpose | .other => false))
-  return head
+  let host ← matrix.parent?
+  let actors := (← host.children).filter (·.node.row.grammar.dependency == some .nsubj)
+  guard (host.node.row.grammar.category == .S && actors.length ≤ 1)
+  return ⟨head,actors.head?,basis⟩
+
+def Predication.governor (p : Predication s) : Option (GoverningModal s) := do
+  let clause ← p.subject.parent?
+  let gov ← governingModal clause
+  guard ((← p.modal).id == gov.operator.id)
+  return gov
+
+/-- A purpose or instrument has its own object. Only explicit subject
+control permits treating its predicate as a predication of the host. -/
+structure OpenComplement (s : Selected db key) where
+  private mk ::
+  predicate : Cursor s
+  preposition : Cursor s
+  complement : Cursor s
+  subject : Option (Cursor s)
+  object : Cursor s
 
 /-- Start at the named verbal leaf. Stop at the first clause. A local
 object overrides an inherited one. An attachment or subordinate event
 cannot borrow its host's participants. Multiple modal scopes require
 a separate interpretation and are not silently collapsed. -/
 private def predicatePath {α : Type} (verb : Cursor s)
-    (finish : Cursor s → Option (Cursor s) → Option (Cursor s) → List (Cursor s) → Except Failure α) :
+    (finish : Option (Cursor s) → Option (Cursor s) → Option (Cursor s) → List (Cursor s) →
+      Option (Cursor s × Cursor s) → Except Failure α) :
     Except Failure α := do
   unless verb.node.children.isEmpty do throw .wrongSource
   let mut current := verb
@@ -56,6 +90,20 @@ private def predicatePath {α : Type} (verb : Cursor s)
   let mut scopes := []
   for _ in [verb.id:s.record.tree.index.nodes.size] do
     let g := current.node.row.grammar
+    if g.dependency == some .xcomp then
+      unless g.category == .lex .VERB && !g.adjunction && g.details.controlledSubjectFrom.isNone do
+        throw .wrongSource
+      let some phrase := current.parent? | throw .invalidTree
+      let label := phrase.node.row.grammar
+      unless label.adjunction && label.dependency == some .advcl do throw .wrongSource
+      let some (prep,body) := phrase.adposition .xcomp | throw .wrongSource
+      let some clause := phrase.parent? | throw .invalidTree
+      unless body.id == current.id && clause.node.row.grammar.category == .S do throw .wrongSource
+      let subject ← if g.details.controlledSubject then do
+          let some actor := clause.role .nsubj | throw .missingEvidence
+          pure (some actor)
+        else pure none
+      return ← finish subject object modal scopes.reverse (some (prep,body))
     unless g.category == .lex .VERB && !g.adjunction &&
         [none,some UD.DepRel.conj].contains g.dependency do throw .wrongSource
     if annotatedModal current then
@@ -68,8 +116,8 @@ private def predicatePath {α : Type} (verb : Cursor s)
         | throw .missingField
       if let some governor := governingModal parent then
         if modal.isSome then throw .conflict
-        modal := some governor
-      return ← finish subject object modal scopes.reverse
+        modal := some governor.operator
+      return ← finish (some subject) object modal scopes.reverse none
     if parts.any (·.node.row.grammar.dependency == some .nsubj) then throw .wrongSource
     let mut targets := parts.filter (·.node.row.grammar.dependency == some .obj)
     for part in parts do
@@ -95,8 +143,15 @@ private def predicatePath {α : Type} (verb : Cursor s)
     current := parent
   throw .invalidTree
 
+def Cursor.openComplement (verb : Cursor s) : Except Failure (OpenComplement s) :=
+  predicatePath verb fun subject object _ _ parent => do
+    let some (prep,body) := parent | throw .wrongSource
+    let some target := object | throw .missingField
+    return ⟨verb,prep,body,subject,target⟩
+
 def Cursor.predication (verb : Cursor s) : Except Failure (Predication s) :=
-  predicatePath verb fun subject object modal scopes => do
+  predicatePath verb fun subject object modal scopes _ => do
+    let some subject := subject | throw .missingEvidence
     let some target := object | throw .missingField
     return ⟨verb,subject,target,modal,scopes⟩
 
@@ -104,7 +159,8 @@ def Cursor.predication (verb : Cursor s) : Except Failure (Predication s) :=
 exact predicate as part of the request, and never infer an actor for it.
 This view exposes its content only when it is the sole complement. -/
 def Cursor.reportedContent (verb inner : Cursor s) : Except Failure (Predication s) :=
-  predicatePath verb fun subject object modal scopes => do
+  predicatePath verb fun subject object modal scopes _ => do
+    let some subject := subject | throw .missingEvidence
     if object.isSome then throw .conflict
     let some parent := verb.parent? | throw .wrongSource
     let some clause := parent.role .ccomp | throw .missingField
@@ -125,7 +181,8 @@ structure Activity (s : Selected db key) where
   distributed : List (Cursor s)
 
 def Cursor.activity (verb : Cursor s) : Except Failure (Activity s) :=
-  predicatePath verb fun subject object modal scopes => do
+  predicatePath verb fun subject object modal scopes _ => do
+    let some subject := subject | throw .missingEvidence
     if object.isSome then throw .wrongSource
     let some operator := modal | throw .missingField
     return ⟨verb,subject,operator,scopes⟩
