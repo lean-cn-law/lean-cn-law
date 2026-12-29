@@ -5,6 +5,7 @@ import CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionEconomy
 import CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionOrganization
 import CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionEthnicRelations
 import CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionRuleOfLaw
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLawNormVerify.Adapter
 import CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
@@ -83,8 +84,8 @@ open ConstitutionOrganization in
 -- not evidence identifying the person or authority committing the conduct.
 open CnLaw.Semantics.Constitution.EthnicRelations in
 private def article4Texts :=
-  (article4.reviewProjection.get.sentences.filter
-    (·.source.provision.edition == "2018-03-11")).map (·.source.quotation)
+  ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
+    [article4] article4 .amended2018).getD []).map (·.source.quotation)
 
 private def article4National := source.items.filter fun row =>
   row.loc.sec.articleId == .ordinary 4 && row.read && row.loc.valid
@@ -206,7 +207,8 @@ end
 -- emits only the duty to pursue responsibility, with no sanction supplied.
 open CnLaw.Semantics.Constitution.RuleOfLaw in
 private def article5Texts :=
-  (article5.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
+    [article5] article5 .amended2018).getD []).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article5National := source.items.filter fun row =>
@@ -267,7 +269,8 @@ end
 
 open CnLaw.Semantics.Constitution.EconomicSystem in
 private def article6Texts :=
-  (article6.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
+    [article6] article6 .amended2018).getD []).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article6National := source.items.filter fun row =>
@@ -283,7 +286,8 @@ private def article6Records := article6National.flatMap fun row =>
 
 open CnLaw.Semantics.Constitution.StateOwnershipEconomy in
 private def article7Texts :=
-  (article7.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
+    [article7] article7 .amended2018).getD []).map
     (·.source.quotation)
 
 private def article7National := source.items.filter fun row =>
@@ -296,7 +300,8 @@ private def article7National := source.items.filter fun row =>
 
 open CnLaw.Semantics.Constitution.CollectiveEconomy in
 private def article8Texts :=
-  (article8.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
+    [article8] article8 .amended2018).getD []).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article8National := source.items.filter fun row =>
@@ -311,7 +316,8 @@ private def article8Records := article8National.flatMap fun row =>
 
 open CnLaw.Semantics.Constitution.NaturalResources in
 private def article9Texts :=
-  (article9.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
+    [article9] article9 .amended2018).getD []).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article9National := source.items.filter fun row =>
@@ -328,7 +334,8 @@ private def article9Records := article9National.flatMap fun row =>
 
 open CnLaw.Semantics.Constitution.Land in
 private def article10Texts :=
-  (article10.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
+    [article10] article10 .amended2018).getD []).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article10Records := (source.items.filter fun row =>
@@ -343,7 +350,8 @@ private def article10Records := (source.items.filter fun row =>
 
 open CnLaw.Semantics.Constitution.NonPublicEconomy in
 private def article11Texts :=
-  (article11.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
+    [article11] article11 .amended2018).getD []).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article11Records := (source.items.filter fun row =>
@@ -356,7 +364,8 @@ private def article11Records := (source.items.filter fun row =>
 
 open CnLaw.Semantics.Constitution.PublicProperty in
 private def article12Texts :=
-  (article12.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
+    [article12] article12 .amended2018).getD []).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article12Records := (source.items.filter fun row =>
@@ -370,7 +379,8 @@ private def article12Records := (source.items.filter fun row =>
 
 open CnLaw.Semantics.Constitution.PrivateProperty in
 private def article13Texts :=
-  (article13.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
+    [article13] article13 .amended2018).getD []).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article13Records := (source.items.filter fun row =>
@@ -385,7 +395,8 @@ private def article13Records := (source.items.filter fun row =>
 
 open CnLaw.Semantics.Constitution.EconomicDevelopment in
 private def article14Texts :=
-  (article14.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
+    [article14] article14 .amended2018).getD []).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article14Records := (source.items.filter fun row =>
@@ -398,7 +409,8 @@ private def article14Records := (source.items.filter fun row =>
 
 open CnLaw.Semantics.Constitution.EconomicOrder in
 private def article15Texts :=
-  (article15.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
+    [article15] article15 .amended2018).getD []).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article15Records := (source.items.filter fun row =>
@@ -412,7 +424,8 @@ private def article15Records := (source.items.filter fun row =>
 
 open CnLaw.Semantics.Constitution.StateEnterprise in
 private def article16Texts :=
-  (article16.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
+    [article16] article16 .amended2018).getD []).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article16Records := (source.items.filter fun row =>
@@ -426,7 +439,8 @@ private def article16Records := (source.items.filter fun row =>
 
 open CnLaw.Semantics.Constitution.CollectiveEnterprise in
 private def article17Texts :=
-  (article17.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
+    [article17] article17 .amended2018).getD []).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article17Records := (source.items.filter fun row =>
@@ -440,7 +454,8 @@ private def article17Records := (source.items.filter fun row =>
 
 open CnLaw.Semantics.Constitution.ForeignInvestment in
 private def article18Texts :=
-  (article18.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
+    [article18] article18 .amended2018).getD []).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article18Records := (source.items.filter fun row =>
@@ -455,7 +470,8 @@ private def article18Records := (source.items.filter fun row =>
 
 open CnLaw.Semantics.Constitution.Education in
 private def article19Texts :=
-  (article19.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
+    [article19] article19 .amended2018).getD []).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article19Records := (source.items.filter fun row =>
@@ -471,7 +487,8 @@ private def article19Records := (source.items.filter fun row =>
 
 open CnLaw.Semantics.Constitution.ScienceAndTechnology in
 private def article20Texts :=
-  (article20.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
+    [article20] article20 .amended2018).getD []).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article20Records := (source.items.filter fun row =>
@@ -484,7 +501,8 @@ private def article20Records := (source.items.filter fun row =>
 
 open CnLaw.Semantics.Constitution.HealthAndSports in
 private def article21Texts :=
-  (article21.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
+    [article21] article21 .amended2018).getD []).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article21Records := (source.items.filter fun row =>
@@ -497,7 +515,8 @@ private def article21Records := (source.items.filter fun row =>
 
 open CnLaw.Semantics.Constitution.CultureAndHeritage in
 private def article22Texts :=
-  (article22.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
+    [article22] article22 .amended2018).getD []).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article22Records := (source.items.filter fun row =>
@@ -510,7 +529,8 @@ private def article22Records := (source.items.filter fun row =>
 
 open CnLaw.Semantics.Constitution.ProfessionalTalent in
 private def article23Texts :=
-  (article23.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
+    [article23] article23 .amended2018).getD []).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article23Records := (source.items.filter fun row =>
@@ -523,7 +543,8 @@ private def article23Records := (source.items.filter fun row =>
 
 open CnLaw.Semantics.Constitution.CivicEducation in
 private def article24Texts :=
-  (article24.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
+    [article24] article24 .amended2018).getD []).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article24Records := (source.items.filter fun row =>
@@ -536,7 +557,8 @@ private def article24Records := (source.items.filter fun row =>
 
 open CnLaw.Semantics.Constitution.PopulationPolicy in
 private def article25Texts :=
-  (article25.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
+    [article25] article25 .amended2018).getD []).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article25Records := (source.items.filter fun row =>
@@ -549,7 +571,8 @@ private def article25Records := (source.items.filter fun row =>
 
 open CnLaw.Semantics.Constitution.Environment in
 private def article26Texts :=
-  (article26.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
+    [article26] article26 .amended2018).getD []).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article26Records := (source.items.filter fun row =>
@@ -562,7 +585,8 @@ private def article26Records := (source.items.filter fun row =>
 
 open CnLaw.Semantics.Constitution.PublicService in
 private def article27Texts :=
-  (article27.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
+    [article27] article27 .amended2018).getD []).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article27Records := (source.items.filter fun row =>
@@ -575,7 +599,8 @@ private def article27Records := (source.items.filter fun row =>
 
 open CnLaw.Semantics.Constitution.PublicOrder in
 private def article28Texts :=
-  (article28.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
+    [article28] article28 .amended2018).getD []).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article28Records := (source.items.filter fun row =>
@@ -588,7 +613,8 @@ private def article28Records := (source.items.filter fun row =>
 
 open CnLaw.Semantics.Constitution.NationalDefense in
 private def article29Texts :=
-  let rows := article29.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")
+  let rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
+    [article29] article29 .amended2018).getD []
   ["1", "2"].map fun p =>
     (p, String.join ((rows.filter (·.source.provision.paragraph == p)).map (·.source.quotation)))
 
@@ -606,7 +632,8 @@ open CnLaw.Objects
 
 @[legal_auxiliary "第30条 Norm 与正式树的引句对照"]
 private def article30Texts :=
-  let rows := article30.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")
+  let rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
+    [article30] article30 .amended2018).getD []
   ["1", "2", "3"].map fun p =>
     (p, String.join ((rows.filter (fun r =>
       r.source.provision.paragraph == p || r.source.provision.paragraph.startsWith (p ++ "."))).map
@@ -727,8 +754,8 @@ end Article30
 
 open CnLaw.Semantics.Constitution.GeneralPrinciple in
 private def article31Text :=
-  String.join ((article31.reviewProjection.get.sentences.filter
-    (·.source.provision.edition == "2018-03-11")).map (·.source.quotation))
+  String.join (((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
+    [article31] article31 .amended2018).getD []).map (·.source.quotation))
 
 private def article31Records := (source.items.filter fun row =>
     row.loc.sec.articleId == .ordinary 31 && row.read && row.loc.valid).flatMap (·.rules)
@@ -743,7 +770,8 @@ open CnLaw.Semantics.Constitution in
 
 open CnLaw.Semantics.Constitution.ForeignPersons in
 private def article32Texts :=
-  (article32.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
+    [article32] article32 .amended2018).getD []).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article32Records := (source.items.filter fun row =>
@@ -762,7 +790,8 @@ private def article32Records := (source.items.filter fun row =>
 
 open CnLaw.Semantics.Constitution.CitizenshipAndRights in
 private def article33Texts :=
-  (article33.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
+    [article33] article33 .amended2018).getD []).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article33Records := (source.items.filter fun row =>
@@ -775,7 +804,8 @@ private def article33Records := (source.items.filter fun row =>
 
 open CnLaw.Semantics.Constitution.ElectoralRights in
 private def article34Texts :=
-  (article34.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
+    [article34] article34 .amended2018).getD []).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article34Records := (source.items.filter fun row =>
@@ -795,12 +825,14 @@ private def electoralFieldsMatch (who what : String) (conditions exceptions : Li
   | [age, disregard], [loss] =>
     let body := who ++ "，" ++ disregard ++ "，" ++ what ++ "；但是" ++ loss ++ "。"
     article34Texts == [("1", body)] &&
-      article34.reviewProjection.get.sentences.all fun row =>
-        let groups := row.tree.subtrees.map fun n => n.children.map (String.join ∘ CnLaw.Syntax.Tree.tokens)
-        groups.contains ["中华人民共和国", age ++ "的", "公民"] &&
-        groups.any fun
-          | ["但是", subject, "除外"] => loss == subject ++ "除外"
-          | _ => false
+      (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites
+    [article34] article34
+        (fun _ index =>
+          (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun groups =>
+            groups.contains ["中华人民共和国", age ++ "的", "公民"] &&
+            groups.any fun
+              | ["但是", subject, "除外"] => loss == subject ++ "除外"
+              | _ => false)).isSome
   | _, _ => false
 
 #guard article34Records.any fun (_, rule) =>
@@ -811,7 +843,8 @@ private def electoralFieldsMatch (who what : String) (conditions exceptions : Li
 
 open CnLaw.Semantics.Constitution.PoliticalFreedoms in
 private def article35Texts :=
-  (article35.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
+    [article35] article35 .amended2018).getD []).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article35Records := (source.items.filter fun row =>
@@ -824,7 +857,8 @@ private def article35Records := (source.items.filter fun row =>
 
 open CnLaw.Semantics.Constitution.ReligiousFreedom in
 private def article36Texts :=
-  (article36.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
+    [article36] article36 .amended2018).getD []).map
     (fun r => (r.source.provision.paragraph, r.source.quotation))
 
 private def article36Records := (source.items.filter fun row =>
@@ -842,7 +876,8 @@ private def article36Records := (source.items.filter fun row =>
 
 open CnLaw.Semantics.Constitution.PersonalFreedom in
 private def article37Texts :=
-  (article37.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
+  ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
+    [article37] article37 .amended2018).getD []).map
     (fun row => (row.source.provision.paragraph, row.source.quotation))
 
 private def article37Norms := (source.items.filter fun row =>

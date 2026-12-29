@@ -36,6 +36,7 @@ formalized_article article58
 end CnLaw.Semantics.Constitution.LegislativePower
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«058-LegislativePower»
 import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
@@ -45,16 +46,19 @@ open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
 open CnLaw.Semantics.Constitution CnLaw.Semantics.OrganizationAuthority
 open CnLaw.Semantics.Constitution.LegislativePower
 
-private def rows58 := article58.reviewProjection.get.sentences
+private def rows58 := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites
+    [article58] article58).getD []
 private def norms58 := CnLawNational.N.Constitution.S001.i_126.rules
 #guard rows58.length == 6 && (rows58.map (·.source.provision.edition)).eraseDups.length == 6
-#guard rows58.all fun row =>
-  let src := row.source.provision
-  let parts := row.tree.subtrees.map fun n => n.children.map (String.join ∘ Tree.tokens)
-  src.paragraph == "1" &&
-    parts.contains ["全国人民代表大会和全国人民代表大会常务委员会","行使国家立法权","。"] &&
-    parts.contains ["全国人民代表大会","和","全国人民代表大会常务委员会"] &&
-    parts.contains ["行使","国家立法权"] && parts.contains ["国家","立法权"]
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites
+    [article58] article58 (fun site index =>
+  (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun parts =>
+    let src := site.source.provision
+    src.paragraph == "1" &&
+      parts.contains ["全国人民代表大会和全国人民代表大会常务委员会","行使国家立法权","。"] &&
+      parts.contains ["全国人民代表大会","和","全国人民代表大会常务委员会"] &&
+      parts.contains ["行使","国家立法权"] && parts.contains ["国家","立法权"]
+)).isSome
 private def offices58 : List CnLaw.Objects.ObjectRef := [.object npcOrgId,.object npcscOrgId]
 private def action58 : ObjectId := ⟨"cn.constitution.art58.exerciseLegislativePower"⟩
 private def target58 : PropertyAttribution ObjectId ObjectId :=

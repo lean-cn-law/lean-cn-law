@@ -56,6 +56,7 @@ formalized_article article57
 end CnLaw.Semantics.Constitution.CongressStatus
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Query.SourceQueries.Cases
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
 import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
@@ -70,7 +71,8 @@ open CnLaw.Semantics.Constitution.CongressStatus
       entry.spelling == "全国人民代表大会常务委员会")
 example : standing.npcscTerm.exportedModel.value = standing.committee := rfl
 
-private def rows57 := article57.reviewProjection.get.sentences
+private def rows57 := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites
+    [article57] article57).getD []
 #guard rows57.length == 12
 #guard (rows57.map (·.source.provision.edition)).eraseDups.length == 6
 #guard rows57.all fun row =>
@@ -122,15 +124,17 @@ private def standingFrameValid (f : SourcePredicateFrame) : Bool :=
   | some (.object h), some (.object s), .object p =>
     statePowerRelationProjection.decode r.what == some [.highest h,.standingOf s p]
   | _,_,_ => false
-#guard rows57.all fun row =>
-  let parts := row.tree.subtrees.map fun n => n.children.map (String.join ∘ CnLaw.Syntax.Tree.tokens)
-  if row.source.quotation.startsWith "中华人民共和国" then
-    parts.contains ["中华人民共和国全国人民代表大会","是","最高国家权力机关","。"] &&
-    parts.contains ["最高","国家权力机关"] && parts.contains ["国家权力","机关"]
-  else
-    parts.contains ["它的常设机关","是","全国人民代表大会常务委员会","。"] &&
-    parts.contains ["它的","常设机关"] && parts.contains ["它","的"] &&
-    parts.contains ["常设","机关"]
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites
+    [article57] article57 (fun site index =>
+  (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun parts =>
+    if site.source.quotation.startsWith "中华人民共和国" then
+      parts.contains ["中华人民共和国全国人民代表大会","是","最高国家权力机关","。"] &&
+      parts.contains ["最高","国家权力机关"] && parts.contains ["国家权力","机关"]
+    else
+      parts.contains ["它的常设机关","是","全国人民代表大会常务委员会","。"] &&
+      parts.contains ["它的","常设机关"] && parts.contains ["它","的"] &&
+      parts.contains ["常设","机关"]
+)).isSome
 
 #guard highest.country == GeneralPrinciple.stateNature.subject
 #guard highest.congress == .object npcOrgId && standing.principal == .object npcOrgId &&

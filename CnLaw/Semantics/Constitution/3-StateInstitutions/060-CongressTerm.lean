@@ -201,6 +201,7 @@ formalized_article article60
 end CnLaw.Semantics.Constitution.CongressTerm
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Query.Quantifiers
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«060-CongressTerm»
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress
@@ -210,7 +211,8 @@ import CnLawNational.N.Constitution.S001.Part002
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.LegalModel
 open CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.CongressTerm
-private def sentences := article60.reviewProjection.get.sentences
+private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites
+    [article60] article60).getD []
 #guard sentences.length == 24
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 
@@ -221,26 +223,34 @@ open CnLawNational.N.Constitution.S001
 open CnLaw.Semantics.Constitution.CongressComposition
 private def national60 := i_130.rules ++ i_131.rules
 #guard (sentences.map (·.source.quotation)).eraseDups == national60.map (·.quote)
-#guard sentences.all fun row =>
-  let p := row.source.provision
-  let rows := sentences.filter (·.source.provision.edition == p.edition)
-  let parts := rows.flatMap fun r => r.tree.subtrees.map fun n => n.children.map (String.join ∘ Tree.tokens)
-  rows.map (·.source.provision.paragraph) == ["1","2","2","2"] &&
-    parts.contains ["全国人民代表大会每届","任期五年","。"] &&
-    parts.contains ["全国人民代表大会任期届满的两个月以前","，","全国人民代表大会常务委员会",
-      "必须完成下届全国人民代表大会代表的选举","。"] &&
-    parts.contains ["不能进行选举的","非常情况"] &&
-    parts.contains ["由全国人民代表大会常务委员会","以全体组成人员的三分之二以上的多数","通过"] &&
-    parts.contains ["全体组成人员的","三分之二以上的","多数"] &&
-    parts.contains ["全体组成人员","的"] && parts.contains ["全体","组成人员"] &&
-    parts.contains ["三分之二以上","的"] &&
-    parts.contains ["三分之","二","以上"] && parts.contains ["三","分之"] &&
-    parts.contains ["本届","全国人民代表大会"] && parts.contains ["本届全国人民代表大会的","任期"] &&
-    parts.contains ["不能","进行","选举"] && parts.contains ["非常情况","结束"] &&
-    parts.contains ["可以","推迟选举，延长本届全国人民代表大会的任期"] &&
-    parts.contains ["推迟选举","，","延长本届全国人民代表大会的任期"] &&
-    parts.contains ["在非常情况结束后一年内","，","必须完成下届全国人民代表大会代表的选举","。"] &&
-    parts.count ["下届","全国人民代表大会代表"] == 2
+#guard [Edition.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018].all fun e =>
+  (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
+    [article60] article60 e
+    (fun site index =>
+      (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun parts =>
+        let repeated := parts.count ["下届","全国人民代表大会代表"]
+        if site.source.provision.paragraph == "1" then
+          parts.contains ["全国人民代表大会每届","任期五年","。"] && repeated == 0
+        else if site.source.quotation.startsWith "全国人民代表大会任期届满" then
+          parts.contains ["全国人民代表大会任期届满的两个月以前","，","全国人民代表大会常务委员会",
+            "必须完成下届全国人民代表大会代表的选举","。"] && repeated == 1
+        else if site.source.quotation.startsWith "如果" then
+          parts.contains ["不能进行选举的","非常情况"] &&
+          parts.contains ["由全国人民代表大会常务委员会","以全体组成人员的三分之二以上的多数","通过"] &&
+          parts.contains ["全体组成人员的","三分之二以上的","多数"] &&
+          parts.contains ["全体组成人员","的"] && parts.contains ["全体","组成人员"] &&
+          parts.contains ["三分之二以上","的"] &&
+          parts.contains ["三分之","二","以上"] && parts.contains ["三","分之"] &&
+          parts.contains ["本届","全国人民代表大会"] && parts.contains ["本届全国人民代表大会的","任期"] &&
+          parts.contains ["不能","进行","选举"] &&
+          parts.contains ["可以","推迟选举，延长本届全国人民代表大会的任期"] &&
+          parts.contains ["推迟选举","，","延长本届全国人民代表大会的任期"] && repeated == 0
+        else
+          site.source.quotation.startsWith "在非常情况结束" &&
+          parts.contains ["非常情况","结束"] &&
+          parts.contains ["在非常情况结束后一年内","，","必须完成下届全国人民代表大会代表的选举","。"] &&
+          repeated == 1)).any fun rows =>
+    rows.map (·.source.provision.paragraph) == ["1","2","2","2"]
 #guard (termLength.syntax.predicateFrameAt? ⟨[]⟩).any fun frame =>
   frame.predicate == some termLength.tenure &&
   (frame.quantifiedArguments?).any (fun args => args.length == 1 && args.all
