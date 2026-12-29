@@ -1,174 +1,213 @@
 -- @audit-support
-import CnLaw.Kernel.Syntax.Query.SourceQueries.Cases
-import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
-import CnLawNormVerify.CheckedSentence
+import CnLaw.Semantics.Constitution.Tests.Adapters.Reviewed
+import CnLaw.Kernel.Syntax.Tree.Predication
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
 
-/-! Check the selected printed models against the independent snapshot.
-The requirement to pursue a violation does not specify a punishment. -/
 namespace CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionRuleOfLaw
-open CnLawNormVerify
-open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.Organization
-open CnLaw.Semantics.Constitution.RuleOfLaw
-open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
-open CnLawNormVerify.ArticleAlignment
+open CnLawNormVerify CnLawNormVerify.ArticleAlignment CnLaw.Syntax.Static
+open CnLaw.Objects CnLaw.Organization GeneralPrinciple EthnicRelations RuleOfLaw
 
--- Independently select the reviewed edition. The generated driver selects
--- by the compiled article window and must produce this very model.
-def governance := (ruleOfLawState.modelAt .amended2018).get (by decide +kernel)
-def unity := (legalUnity.modelAt .amended2018).get (by decide +kernel)
-def supremacy := (constitutionalSupremacy.modelAt .amended2018).get (by decide +kernel)
-def compliance := (complianceDuty.modelAt .amended2018).get (by decide +kernel)
-def pursuit := (accountability.modelAt .amended2018).get (by decide +kernel)
-def privilege := (noPrivilege.modelAt .amended2018).get (by decide +kernel)
+private def inputs := [article1,article4,article5]
+private def id5 (name : String) : ObjectId := ⟨"cn.constitution.art5." ++ name⟩
 
-private def key (s : String) : ObjectId := ⟨"cn.constitution.art5." ++ s⟩
+variable {db : Registry Edition} {key : ProvisionId} {s : Selected db key}
 
-private def validGovernance : Bool :=
-  ruleOfLawState.state == stateNature.subject && ruleOfLawState.socialist == stateNature.ideology &&
-  ruleOfLawState.governing.predicate == some (key "governUnderLaw") &&
-  (ruleOfLawState.governing.singleBindingAt? .obl).bind (·.value) == some (key "governanceLegalBasis") &&
-  ruleOfLawState.governing.membersAt? .obj == some [stateNature.subject] &&
-  ruleOfLawState.target.head == key "socialistRuleOfLawState" &&
-  ruleOfLawState.target.qualifiers.length == 2 &&
-  ruleOfLawState.target.qualifiers.contains stateNature.ideology &&
-  ruleOfLawState.target.qualifiers.contains (key "ruleOfLawStateKind") &&
-  ruleOfLawState.target.directQualifications.all (·.role == .compound) &&
-  ruleOfLawState.stateTasks.map (·.predicate) ==
-    [some (key "implementRuleOfLaw"), some (key "buildRuleOfLawState")] &&
-  ruleOfLawState.stateTasks.all (fun frame => frame.membersAt? .nsubj == some [stateNature.subject]) &&
-  (ruleOfLawState.stateTasks[0]?).any (fun frame => frame.clauseAt? .xcomp == some ruleOfLawState.governing.source) &&
-  (ruleOfLawState.stateTasks[1]?).any (fun frame => frame.membersAt? .obj == some [key "socialistRuleOfLawState"])
+private def word (s : Selected db key) (name : Lean.Name) : Option (Cursor s) := do
+  return (← (query s name).toOption).cursor
 
-private def validUnity : Bool :=
-  legalUnity.state == stateNature.subject && legalUnity.institutionalSystem == key "socialistLegalSystem" &&
-  legalUnity.modality == .duty &&
-  unity.expected.modality? == some .duty && unity.expected.head == some ``legalUnity.modality &&
-  unity.expected.membersAt? .nsubj == some [stateNature.subject] &&
-  (unity.expected.argumentAt? .obj).any (fun argument =>
-    argument.nominalFrames.map (·.head) == [key "legalSystemUnity", key "legalSystemDignity"] &&
-    argument.nominalFrames.all (fun member =>
-      member.qualifications.any (fun q => q.role == .nmod && q.modifier.value == legalUnity.institutionalSystem))) &&
-  (legalUnity.systemCharacter.queryAt .amended2018).any fun query =>
-    (query.evaluate SourceNodeCase.selected).toOption.any fun selected =>
-      selected.model.expected.head == legalUnity.institutionalSystem &&
-      selected.model.expected.qualifiers == [stateNature.ideology]
+private def universal (s : Selected db key) (owner : Lean.Name) (fields : List Lean.Name) :
+    Option Unit := do
+  for name in fields do
+    guard ((← (← word s (owner ++ name)).binding).meaning == some (.quantifier .universal))
 
-private def validSupremacy : Bool :=
-  let m := supremacy.expected
-  let kinds := [key "nationalLaw", key "administrativeRegulation", key "localRegulation"]
-  constitutionalSupremacy.quantified == .universal && constitutionalSupremacy.each == .universal && m.rule.effect == constitutionalSupremacy.modality &&
-  [constitutionalSupremacy.nationalLaw, constitutionalSupremacy.administrativeRegulation, constitutionalSupremacy.localRegulation] == kinds &&
-  (constitutionalSupremacy.syntax.nominalFramesFor? ``constitutionalSupremacy.instruments).any (fun frames =>
-    frames.any (fun frame => frame.head == constitutionalSupremacy.administrativeRegulation &&
-      (frame.modifierAt? .compound).any (·.value == key "administrativeScope")) &&
-    frames.any (fun frame => frame.head == constitutionalSupremacy.localRegulation &&
-      (frame.modifierAt? .amod).any (·.value == key "localScope"))) &&
-  kinds.all fun kind =>
-    let facts : SourceConditionEvidence := ⟨fun source =>
-      match source.role, source.content with
-      | .root, .predicate frame =>
-        FactStatus.ofBool (frame.membersAt? .obl == some [key "constitution"] &&
-          frame.predicate == some (key "constitutionalConflict") && frame.modality? == some .prohibition)
-      | .nsubj, _ => FactStatus.ofBool (source.binding.value == kind)
-      | _, _ => .undetermined⟩
-    (constitutionalSupremacy.rule.queryAt .amended2018).any fun query =>
-      (query.evaluate (RuleCase.mk .established facts)).toOption.any fun answer =>
-        answer.status == .established && answer.candidate.expected == .prohibition
+private def govern (root : Cursor s) (kind : NKind) : Option Norm := do
+  let [state,tasks,_] ← root.children | none
+  let [implement,_,build] ← tasks.children | none
+  let [first,governing] ← implement.children | none
+  let [ground,governed] ← governing.children | none
+  let [verb,target] ← governed.children | none
+  let [second,goal] ← build.children | none
+  let [socialist,category] ← goal.children | none
+  let [law,head] ← category.children | none
+  guard ((← state.objectId.toOption) == ⟨"cn-prc"⟩ &&
+    state.node.row.grammar.dependency == some .nsubj &&
+    first.identity == some (id5 "implementRuleOfLaw") &&
+    governing.node.row.grammar.dependency == some .xcomp &&
+    ground.node.row.grammar.dependency == some .obl &&
+    (← ground.role .obl).identity == some (id5 "governanceLegalBasis") &&
+    verb.identity == some (id5 "governUnderLaw") &&
+    target.node.row.grammar.dependency == some .obj && target.identity == some ⟨"cn-prc"⟩ &&
+    build.node.row.grammar.dependency == some .conj &&
+    second.identity == some (id5 "buildRuleOfLawState") &&
+    goal.node.row.grammar.dependency == some .obj &&
+    (← socialist.objectId.toOption) == ⟨"cn.constitution.socialism"⟩ &&
+    [socialist,law].all (·.node.row.grammar.dependency == some .compound) &&
+    law.identity == some (id5 "ruleOfLawStateKind") &&
+    head.identity == some (id5 "socialistRuleOfLawState"))
+  simplePredication root kind
 
-private def validCompliance : Bool :=
-  let kinds := [key "stateOrgans", key "armedForces", key "politicalParties",
-    key "socialAssociations", key "enterpriseAndInstitutionOrganizations"]
-  complianceDuty.quantified == .universal && [complianceDuty.stateOrgans, complianceDuty.armedForces, complianceDuty.parties, complianceDuty.associations, complianceDuty.units] == kinds &&
-  complianceDuty.stateOrganClassFor stateNature.subject == some complianceDuty.stateOrgans &&
-  [key "enterpriseOrganization", key "institutionOrganization"].all
-    (fun k => complianceDuty.unitConstituent k == some complianceDuty.units) &&
-  kinds.all fun kind =>
-    (complianceDuty.complianceForSubject .established ⟨"subject"⟩ fun candidate =>
-      some (⟨"subject"⟩, if candidate == kind then .established else .negated)).any fun duties =>
-        duties.map (fun r => (r.subject, r.property)) ==
-          [key "constitution", key "complianceLaws"].map fun law => (law, key "complyWithLaw", complianceDuty.modality)
+private def maintain (root : Cursor s) (kind : NKind) : Option Norm := do
+  let [state,predicate,_] ← root.children | none
+  let [act,obj] ← predicate.children | none
+  let group ← obj.projectedGroup
+  guard (state.node.row.grammar.dependency == some .nsubj &&
+    (← state.objectId.toOption) == ⟨"cn-prc"⟩ && act.modality == some .duty &&
+    obj.node.row.grammar.dependency == some .obj &&
+    group.members.mapM Cursor.identity == some [id5 "legalSystemUnity",id5 "legalSystemDignity"])
+  for member in group.members do
+    let [scope] ← group.modifiersFor member | none
+    let [system,_] ← scope.children | none
+    let [qualifier,head] ← system.children | none
+    guard (scope.node.row.grammar.dependency == some .nmod &&
+      qualifier.node.row.grammar.dependency == some .compound &&
+      (← qualifier.objectId.toOption) == ⟨"cn.constitution.socialism"⟩ &&
+      head.identity == some (id5 "socialistLegalSystem"))
+  simplePredication root kind
 
-private def validPursuit : Bool :=
-  let m := pursuit.expected
-  accountability.quantified == .universal && accountability.modality == m.rule.effect &&
-  [key "constitution", key "complianceLaws"].all fun law =>
-    accountability.accountabilityOutcomeFor .established ⟨"act"⟩ (fun source relation =>
-      if source == law && relation == key "violatesApplicableLaw" then some (⟨"act"⟩, .established)
-      else none) == (.established, some (accountability.modality, key "pursueAccountability"))
+private def distributed (root : Cursor s) (kind : NKind) : Option Norm := do
+  let [subject,predicate,stop] ← root.children | none
+  let each :: rest ← predicate.children | none
+  guard (each.spelling == "都" && stop.spelling == "。" && !rest.isEmpty &&
+    (← each.binding).meaning == some (.quantifier .universal))
+  return {
+    kind, who := subject.spelling, what := String.join (rest.map Cursor.spelling),
+    quote := root.spelling }
 
-private def validPrivilege : Bool :=
-  let m := privilege.expected
-  noPrivilege.subjects == .universal && noPrivilege.each == .universal && noPrivilege.modality == m.rule.effect &&
-  [key "organizations", key "persons"].all fun who =>
-    (noPrivilege.rule.query.evaluate (⟨.established, {
-      classify := fun c => if c == who then .established else .negated
-      observe := fun frame =>
-        if frame.governing.predicate == some (key "holdsPrivilege") && frame.object == key "extraLegalPrivilege" &&
-          frame.qualifiers.any (fun qualifier => qualifier.predicate == some (key "exceedsConstitutionAndLaws") &&
-            qualifier.membersAt? .obj == some [key "constitution", key "complianceLaws"])
-        then .established else .undetermined
-    }⟩ : RuleCase QualifiedPredicateEvidence)).toOption.any (·.status == .established)
+private def superior (root : Cursor s) (kind : NKind) : Option Norm := do
+  let owner := `constitutionalSupremacy
+  universal s owner [`quantified,`each]
+  let [subject,predicate,_] ← root.children | none
+  let [_,instruments] ← subject.children | none
+  let group ← instruments.coordination
+  let [_,admin,localRule] := group.members | none
+  let [first,_] ← admin.children | none
+  let [second,_] ← localRule.children | none
+  let [_,modal,verb] ← predicate.children | none
+  let [oblique,_,action] ← verb.children | none
+  let [_,constitution] ← oblique.children | none
+  let kinds := ["nationalLaw","administrativeRegulation","localRegulation"].map id5
+  guard (subject.node.row.grammar.dependency == some .nsubj &&
+    first.node.row.grammar.dependency == some .compound &&
+    first.identity == some (id5 "administrativeScope") &&
+    second.node.row.grammar.dependency == some .amod &&
+    second.identity == some (id5 "localScope") &&
+    oblique.node.row.grammar.dependency == some .obl &&
+    constitution.identity == some (id5 "constitution") &&
+    modal.modality == some .prohibition && action.identity == some (id5 "constitutionalConflict"))
+  let heads ← group.members.mapM (·.nominalHead.toOption)
+  guard (heads.mapM Cursor.identity == some kinds)
+  let plan ← (interpret (← (query s owner).toOption)).toOption
+  for instrument in heads do
+    for observed in [FactStatus.established,.undetermined,.negated] do
+      let facts : Facts := fun field =>
+        if field == owner ++ `conflict then observed
+        else FactStatus.ofBool ((word s field).map (·.id) == some instrument.id)
+      guard (plan.evaluate facts == observed)
+  distributed root kind
 
-private def project (name : Lean.Name) (sentence : SentenceProjection) (kind : NKind) : Option Norm := do
-  let [original] := article5.reviewProjection.get.sentences.filter (·.source == sentence.source) | none
-  guard (original.tree.shape == sentence.tree.shape && original.key == sentence.key &&
-    name == `CnLaw.Semantics.Constitution.RuleOfLaw ++ original.legacyDeclarationKey)
-  if sentence.source == governance.reading.source || sentence.source == unity.reading.source then
-    return ← simplePredication sentence kind
-  if sentence.source == pursuit.reading.source then
-    let [subject, comma, predicate, stop] := sentence.tree.children | none
-    guard (Tree.tokens comma == ["，"] && Tree.tokens stop == ["。"])
-    return { kind, who := String.join (Tree.tokens subject), what := String.join (Tree.tokens predicate),
-             quote := sentence.source.quotation }
-  -- 都 distributes the predicate over the quantified groups. It is not
-  -- part of the extracted action. The role checks above require this scope.
-  let (subject, predicate, stop) ← match sentence.tree.children with
-    | [clause, stop] => do
-      let [subject, predicate] := clause.children | none
-      pure (subject, predicate, stop)
-    | [subject, predicate, stop] => some (subject, predicate, stop)
-    | _ => none
-  let "都" :: action := (Tree.tokens predicate) | none
-  guard ((Tree.tokens stop) == ["。"] && !action.isEmpty)
-  return { kind, who := String.join (Tree.tokens subject), what := String.join action, quote := sentence.source.quotation }
+private def sources (law : Cursor s) : Option Unit := do
+  let [constitution,_,laws] ← law.children | none
+  let link ← (constitution.resolve `constitutionalSupremacy.constitutionTerm).toOption
+  guard (link.targetKey == article5.key `constitutionalSupremacy &&
+    link.origin.identity == some (id5 "constitution") && laws.identity == some (id5 "complianceLaws"))
 
-def compareArticle (snapshot : Snapshot) (articles : List CompiledArticle)
-    (payloads : List CompiledModality) :=
-  let select := fun (declaration : Lean.Name) (valid : Bool) (expectedKind : NKind) => do
-    guard valid
-    let [row] := payloads.filter (·.sentence == declaration.getPrefix) | none
-    guard (row.declaration == declaration && row.effect == expectedKind)
-    some row
-  let effects := [
-    select ``ruleOfLawState.principle validGovernance ruleOfLawState.principle,
-    select ``legalUnity.modality validUnity legalUnity.modality,
-    select ``constitutionalSupremacy.modality validSupremacy constitutionalSupremacy.modality,
-    select ``complianceDuty.modality validCompliance complianceDuty.modality,
-    select ``accountability.modality validPursuit accountability.modality,
-    select ``noPrivilege.modality validPrivilege noPrivilege.modality
-  ].filterMap id
-  let results := comparePayloads snapshot articles effects project
-  let expected := article5.reviewProjection.get.sentences.filter
-    (·.source.provision.edition == governance.provision.edition)
-  expected.map fun sentence =>
-    let result := match results.filter (·.1 == sentence.source) with
-      | [(_, answer)] => answer
-      | _ => .unavailable
-    (sentence.source, result)
+private def comply (root : Cursor s) (kind : NKind) : Option Norm := do
+  let owner := `complianceDuty
+  universal s owner [`publicScope,`partyScope,`associationScope,`unitScope,`quantified]
+  let [subject,predicate,_] ← root.children | none
+  let [publicBodies,_,civilBodies,_,organizations] ← subject.children | none
+  let [_,organs,_,forces] ← publicBodies.children | none
+  let [country,head] ← organs.children | none
+  let [parties,_,associations] ← civilBodies.children | none
+  let [_,party] ← parties.children | none
+  let [_,association] ← associations.children | none
+  let [_,units] ← organizations.children | none
+  let [constituents,unit] ← units.children | none
+  let [_,modal,act,law] ← predicate.children | none
+  sources law
+  guard (country.identity == some ⟨"cn-prc"⟩ &&
+    [head,forces,party,association,unit].mapM Cursor.identity == some
+      (["stateOrgans","armedForces","politicalParties","socialAssociations",
+        "enterpriseAndInstitutionOrganizations"].map id5) &&
+    (← constituents.children).filterMap Cursor.identity ==
+      [id5 "enterpriseOrganization",id5 "institutionOrganization"] &&
+    modal.modality == some .duty && act.identity == some (id5 "complyWithLaw"))
+  distributed root kind
 
-def results (snapshot : Snapshot) :=
-  compareArticle snapshot normverify_compiled_articles normverify_modalities
+private def pursue (root : Cursor s) (kind : NKind) : Option Norm := do
+  universal s `accountability [`quantified]
+  let [subject,comma,predicate,stop] ← root.children | none
+  let [_,modifier,conduct] ← subject.children | none
+  let [violate,law,_] ← modifier.children | none
+  sources law
+  let [modal,verb] ← predicate.children | none
+  let [_,act] ← verb.children | none
+  guard (comma.spelling == "，" && stop.spelling == "。" && modal.modality == some .duty &&
+    violate.identity == some (id5 "violatesApplicableLaw") && act.identity == some (id5 "pursueAccountability"))
+  for member in (← law.coordination).members do
+    let matched ← (law.evaluateMembers fun c => FactStatus.ofBool (c.id == member.id)).toOption
+    guard (matched == .established &&
+      (conduct.sameObject (some ⟨"case"⟩) (some ⟨"case"⟩)).toOption == some .established &&
+      (conduct.sameObject (some ⟨"case"⟩) (some ⟨"other"⟩)).toOption == some .negated)
+  return { kind, who := subject.spelling, what := predicate.spelling, quote := root.spelling }
 
-def evidence (source : LawSource.SourceText) (snapshot : Snapshot) :=
-  CheckedSentence.evidence source snapshot (results snapshot)
+private def noExemption (root : Cursor s) (kind : NKind) : Option Norm := do
+  let owner := `noPrivilege
+  universal s owner [`subjects,`each]
+  let [subject,predicate,_] ← root.children | none
+  let [_,actors] ← subject.children | none
+  let group ← actors.coordination
+  let [_,modal,possess,obj] ← predicate.children | none
+  let [qualifier,privileged] ← obj.children | none
+  let [exceeds,law,_] ← qualifier.children | none
+  sources law
+  guard (subject.node.row.grammar.dependency == some .nsubj &&
+    group.members.mapM Cursor.identity == some [id5 "organizations",id5 "persons"] &&
+    modal.modality == some .prohibition && possess.identity == some (id5 "holdsPrivilege") &&
+    obj.node.row.grammar.dependency == some .obj && privileged.identity == some (id5 "extraLegalPrivilege") &&
+    qualifier.node.row.grammar.dependency == some .acl &&
+    exceeds.identity == some (id5 "exceedsConstitutionAndLaws") &&
+    law.node.row.grammar.dependency == some .obj)
+  let plan ← (interpret (← (query s owner).toOption)).toOption
+  for who in group.members do
+    for observed in [FactStatus.established,.negated,.undetermined] do
+      let facts : Facts := fun field =>
+        if field == owner ++ `privilege then observed
+        else FactStatus.ofBool ((word s field).map (·.id) == some who.id)
+      guard (plan.evaluate facts == observed)
+  distributed root kind
 
-def checkedEvidence {α : Type} (model reviewed : LegalModel α) (snapshot : Snapshot)
-    (_same : model = reviewed := by rfl) :=
-  evidence model.reading.source snapshot
+def governance : CheckedSentence.Binding Edition :=
+  ⟨article5,reviewed2018 inputs article5 `ruleOfLawState
+    [`ruleOfLawState.principle] .purpose govern⟩
 
-def regressions {α : Type} (model reviewed : LegalModel α) (snapshot : Snapshot)
-    (_same : model = reviewed := by rfl) :=
-  CheckedSentence.regressions model snapshot evidence
+def unity : CheckedSentence.Binding Edition :=
+  ⟨article5,reviewed2018 inputs article5 `legalUnity
+    [`legalUnity.modality] .duty maintain⟩
+
+def supremacy : CheckedSentence.Binding Edition :=
+  ⟨article5,reviewed2018 inputs article5 `constitutionalSupremacy
+    [`constitutionalSupremacy.modality,`constitutionalSupremacy.rule] .prohibition superior⟩
+
+def compliance : CheckedSentence.Binding Edition :=
+  ⟨article5,reviewed2018 inputs article5 `complianceDuty
+    [`complianceDuty.modality] .duty comply⟩
+
+def pursuit : CheckedSentence.Binding Edition :=
+  ⟨article5,reviewed2018 inputs article5 `accountability
+    [`accountability.modality,`accountability.rule] .duty pursue⟩
+
+def privilege : CheckedSentence.Binding Edition :=
+  ⟨article5,reviewed2018 inputs article5 `noPrivilege
+    [`noPrivilege.modality,`noPrivilege.rule] .prohibition noExemption⟩
+
+#guard governance.describe.isSome
+#guard unity.describe.isSome
+#guard supremacy.describe.isSome
+#guard compliance.describe.isSome
+#guard pursuit.describe.isSome
+#guard privilege.describe.isSome
 
 end CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionRuleOfLaw

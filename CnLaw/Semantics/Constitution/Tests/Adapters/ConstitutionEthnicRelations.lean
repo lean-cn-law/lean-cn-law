@@ -1,170 +1,167 @@
 -- @audit-support
-import CnLawNormVerify.CheckedSentence
+import CnLaw.Semantics.Constitution.Tests.Adapters.Reviewed
+import CnLaw.Kernel.Syntax.Tree.Predication
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-AdministrativeDivisions»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«112-AutonomousOrganComposition»
 
-/-! Check the equality principle, both state duties, territorial unity and freedoms.
-The place in the autonomy clause is a topic. The protected group in the ban
-is a target. Neither supplies the missing actor of a concrete exercise. -/
 namespace CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionEthnicRelations
-open CnLawNormVerify
-open CnLaw CnLaw.Syntax CnLaw.Objects
-open CnLaw.Semantics.Constitution.EthnicRelations
-open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
-open CnLawNormVerify.ArticleAlignment
+open CnLawNormVerify CnLawNormVerify.ArticleAlignment CnLaw.Syntax.Static
+open CnLaw.Objects CnLaw.Organization GeneralPrinciple EthnicRelations StateInstitution
 
-def equality := ethnicEquality.modelAtKnown .amended2018
-def protection := protectionAndRelations.modelInEdition ⟨.amended2018, by decide⟩
-def assistance := minorityDevelopment.modelAtKnown .amended2018
-def areas := autonomousAreasInState.modelAtKnown .amended2018
-def freedoms := culturalFreedoms.modelAtKnown .amended2018
+def inputs := [article1,article4,article30,article112]
+
+variable {db : Registry Edition} {key : ProvisionId} {s : Selected db key}
 
 private def id4 (key : String) : ObjectId := ⟨"cn.constitution.art4." ++ key⟩
 
-private def equalityEffect : Option NKind := do
-  let group := id4 "testGroup"
-  guard (ethnicEquality.state == stateNature.subject && ethnicEquality.community == id4 "ethnicCommunities" &&
-    ethnicEquality.quantifier == .universal && ethnicEquality.relation == id4 "equalStanding")
-  let standing ← ethnicEquality.equalStandingFor (fun h category =>
-    if h == group && category == ethnicEquality.community then .established else .undetermined) group
-  guard (standing.subject == group && standing.property == ethnicEquality.relation)
-  guard ([Organization.FactStatus.negated, .undetermined].all fun status =>
-    (ethnicEquality.equalStandingFor (fun _ _ => status) group).isNone)
-  return ethnicEquality.principle
+private def word (s : Selected db key) (name : Lean.Name) : Option (Cursor s) := do
+  return (← (query s name).toOption).cursor
 
-private def protectionEffect : Option NKind := do
-  let [protect, maintain, develop] := protection.expected | none
-  let frames := protection.expected
-  guard (frames.all (fun frame => frame.membersAt? .nsubj == some [stateNature.subject]) &&
-    frames.map (·.predicate) == [some (id4 "protectRightsInterests"), some (id4 "maintainRelations"), some (id4 "developRelations")])
-  let arguments ← protect.argumentAt? .obj
-  guard (arguments.nominalFrames.map (·.head) == [id4 "protectedRights", id4 "protectedInterests"] &&
-    arguments.nominalFrames.all (fun nominal =>
-      (nominal.modifierAt? .nmod).any (fun owner => owner.value == id4 "ethnicMinorities" &&
-        nominal.quantifierAt? owner.source == some .universal) &&
-      (nominal.modifierAt? .amod).map (·.value) == some (id4 "lawful")))
-  for frame in [maintain, develop] do
-    let argument ← frame.argumentAt? .obj
-    let [relation] := argument.nominalFrames | none
-    guard (relation.head == id4 "interethnicRelations" &&
-      (relation.modifierAt? .nmod).any (fun owner => owner.value == id4 "ethnicCommunities" &&
-        relation.quantifierAt? owner.source == some .universal) &&
-      (relation.directQualifications.filter (·.role == .amod)).map (·.modifier.value) ==
-        [id4 "equalStanding", id4 "ethnicUnity", id4 "mutualAssistance", id4 "harmony"])
-  return protectionAndRelations.responsibility
+private def universally (s : Selected db key) (owner : Lean.Name) (names : List Lean.Name) :
+    Option Unit := do
+  for name in names do
+    guard ((← (← word s (owner ++ name)).binding).meaning == some (.quantifier .universal))
 
-private def assistanceEffect : Option NKind := do
-  let tree := minorityDevelopment.syntax
-  let frame ← tree.localPredicateFrame?
-  let grounds ← frame.argumentAt? .advmod
-  let beneficiary ← frame.argumentAt? .obj
-  let [area] := beneficiary.nominalFrames | none
-  let [kind] := frame.scopedModalities.map (·.value) | none
-  let groups := id4 "ethnicMinorities"
-  guard (frame.subjectBinding?.bind (·.value) == some stateNature.subject &&
-    frame.predicate == some (id4 "assistDevelopment") &&
-    area.head == id4 "ethnicMinorityAreas" && area.qualifiers == [groups] &&
-    (area.quantifierAt? area.headBinding.source).any (· == .universal))
-  guard (grounds.nominalFrames.map (·.head) == [id4 "minorityFeatures",id4 "minorityNeeds"] &&
-    grounds.nominalFrames.all (fun nominal =>
-      (nominal.modifierAt? .nmod).any (fun owner => owner.value == groups &&
-        (nominal.quantifierAt? owner.source).any (· == .universal))))
-  let address ← frame.clauseAt? .xcomp
-  let goal ← tree.predicateFrameAt? address
-  let development ← goal.qualifiedObject?
-  guard (goal.predicate == some (id4 "accelerateDevelopment") &&
-    goal.subjectBinding?.isNone && development.head == id4 "minorityAreaDevelopment" &&
-    development.qualifiers == [id4 "economicDevelopment",id4 "culturalDevelopment"])
-  return kind
+private def objectAt (c : Cursor s) (term : Lean.Name) (id : ObjectId) : Option Unit := do
+  let link ← (c.resolve term).toOption
+  guard (link.origin.identity == some id)
 
-private def areaEffect : Option NKind := do
-  let link ← autonomousAreasInState.partOfState
-  guard (autonomousAreasInState.classifiedAreas ==
-      [⟨"cn.category.administrative-division.autonomous-region"⟩,
-       ⟨"cn.category.administrative-division.autonomous-prefecture"⟩,
-       ⟨"cn.category.administrative-division.autonomous-county"⟩] &&
-    autonomousAreasInState.quantifier == .universal && autonomousAreasInState.state == stateNature.subject &&
-    link.participants true == .inl autonomousAreasInState.classifiedAreas && link.participants false == .inr autonomousAreasInState.state &&
-    link.property == (id4 "inseparablePartOfState", id4 "territorialSeparation", false) &&
-    autonomousAreasInState.separability == id4 "possibilityOfSeparation")
-  return autonomousAreasInState.classification
+private def principle (root : Cursor s) (kind : NKind) : Option Norm := do
+  let owner := `ethnicEquality
+  universally s owner [`quantifier,`uniformScope]
+  objectAt (← word s (owner ++ `state)) `stateNature.prcTerm ⟨"cn-prc"⟩
+  let community ← word s (owner ++ `community)
+  let relation ← word s (owner ++ `relation)
+  guard (community.identity == some (id4 "ethnicCommunities") &&
+    relation.identity == some (id4 "equalStanding"))
+  simplePredication root kind
 
-private def freedomEffect : Option NKind := do
-  guard (culturalFreedoms.holders == id4 "ethnicCommunities" &&
-    culturalFreedoms.languageModality == culturalFreedoms.customsModality &&
-    culturalFreedoms.languageCoordination == .unorderedAddition &&
-    culturalFreedoms.customsCoordination == .disjunction)
-  -- The same holder must own the objects in both branches. The witness
-  -- instantiates a model query only. It asserts no real-world membership.
-  let holder := id4 "testHolder"
-  let membership := fun person kind =>
-    if person == holder && kind == culturalFreedoms.holders then CnLaw.Organization.FactStatus.established
-    else .undetermined
-  let some [language, customs] := culturalFreedoms.freedomsFor membership holder | none
-  guard (language.participants true == .inl holder &&
-    language.participants false == .inr (holder, id4 "languageScript") &&
-    language.property == (id4 "languageScriptFreedom", [id4 "useLanguageScript", id4 "developLanguageScript"]) &&
-    customs.participants true == .inl holder &&
-    customs.participants false == .inr (holder, id4 "customaryPractice") &&
-    customs.property == (id4 "customsFreedom", [id4 "retainCustoms", id4 "reformCustoms"]))
-  return culturalFreedoms.languageModality
+private def rights (root : Cursor s) (kind : NKind) : Option Norm := do
+  let owner := `protectionAndRelations
+  universally s owner [`minorityScope,`communityScope]
+  let protect ← (← word s (owner ++ `protect)).predication.toOption
+  guard (protect.subject.identity == some ⟨"cn-prc"⟩ && protect.modality == some .duty &&
+    protect.predicate.identity == some (id4 "protectRightsInterests"))
+  let targets ← protect.targets.toOption
+  guard (targets.mapM (·.member.identity) == some [id4 "protectedRights",id4 "protectedInterests"])
+  for target in targets do
+    let [possessor,legal] := target.modifiers | none
+    let [_,minority,_] ← possessor.children | none
+    let [lawful,_] ← legal.children | none
+    guard (possessor.node.row.grammar.dependency == some .nmod &&
+      legal.node.row.grammar.dependency == some .amod &&
+      minority.identity == some (id4 "ethnicMinorities") && lawful.identity == some (id4 "lawful"))
+  for (name,action) in [(`maintain,"maintainRelations"),(`develop,"developRelations")] do
+    let frame ← (← word s (owner ++ name)).predication.toOption
+    let [possessor,qualities,relations] ← frame.object.children | none
+    let [_,community,_] ← possessor.children | none
+    let terms := (← qualities.children).filterMap Cursor.identity
+    guard (frame.subject.id == protect.subject.id && frame.modality == some .duty &&
+      frame.predicate.identity == some (id4 action) && community.identity == some (id4 "ethnicCommunities") &&
+      relations.identity == some (id4 "interethnicRelations") &&
+      possessor.node.row.grammar.dependency == some .nmod &&
+      qualities.node.row.grammar.dependency == some .amod &&
+      terms == ["equalStanding","ethnicUnity","mutualAssistance","harmony"].map id4)
+  simplePredication root kind
 
-private def project (name : Lean.Name) (sentence : SentenceProjection) (kind : NKind) : Option Norm := do
-  let [original] := article4.reviewProjection.get.sentences.filter (·.source == sentence.source) | none
-  guard (sentence.tree.shape == original.tree.shape && sentence.key == original.key &&
-    name == `CnLaw.Semantics.Constitution.EthnicRelations ++ original.legacyDeclarationKey)
-  if sentence.source == assistance.reading.source then
-    -- The basis modifies the act of assistance. Preserve it in the predicate
-    -- with the two purposes, without adding a condition for eligibility.
-    let [state, basis, comma, help, stop] := sentence.tree.children | none
-    guard ((Tree.tokens comma) == ["，"] && (Tree.tokens stop) == ["。"])
-    let who := String.join (Tree.tokens state)
-    let what := String.join ((Tree.tokens basis) ++ (Tree.tokens comma) ++ (Tree.tokens help))
-    guard (who ++ what ++ "。" == sentence.source.quotation)
-    return { kind, who, what, quote := sentence.source.quotation }
-  guard ([equality.reading.source, protection.reading.source, areas.reading.source,
-    freedoms.reading.source].contains sentence.source)
-  simplePredication sentence kind
+private def development (root : Cursor s) (kind : NKind) : Option Norm := do
+  let owner := `minorityDevelopment
+  let [state,basis,comma,help,stop] ← root.children | none
+  objectAt state `protectionAndRelations.stateActorTerm ⟨"cn-prc"⟩
+  universally s owner [`groupScope,`areaScope]
+  let [_,grounds] ← basis.children | none
+  let group ← grounds.projectedGroup
+  guard (group.members.mapM Cursor.identity == some [id4 "minorityFeatures",id4 "minorityNeeds"] &&
+    basis.node.row.grammar.dependency == some .advmod)
+  for member in group.members do
+    let [modifier] ← group.modifiersFor member | none
+    let [_,minority,_] ← modifier.children | none
+    objectAt minority `protectionAndRelations.minorityTerm (id4 "ethnicMinorities")
+  let action ← (← word s (owner ++ `assist)).predication.toOption
+  let [_,beneficiary,area] ← action.object.children | none
+  objectAt beneficiary `protectionAndRelations.minorityTerm (id4 "ethnicMinorities")
+  let goal ← help.role .xcomp
+  let [speed,development] ← goal.children | none
+  let [modifier,head] ← development.children | none
+  let fields ← modifier.projectedGroup
+  guard (action.subject.id == state.id && action.modality == some .duty &&
+    action.predicate.identity == some (id4 "assistDevelopment") &&
+    area.identity == some (id4 "ethnicMinorityAreas") &&
+    speed.identity == some (id4 "accelerateDevelopment") &&
+    (goal.role .nsubj).isNone && (goal.role .obj).map (·.id) == some development.id &&
+    head.identity == some (id4 "minorityAreaDevelopment") &&
+    fields.members.mapM Cursor.identity == some [id4 "economicDevelopment",id4 "culturalDevelopment"] &&
+    comma.spelling == "，" && stop.spelling == "。")
+  return {
+    kind, who := state.spelling, what := basis.spelling ++ comma.spelling ++ help.spelling,
+    quote := root.spelling }
 
-/-- Keep the seven sentence positions, including unsupported roles. The
-two coordinated freedoms supply one effect only if both branches resolve. -/
-def compareArticle (snapshot : Snapshot) (articles : List CompiledArticle)
-    (payloads : List CompiledModality) :=
-  let select := fun (first : Lean.Name) (others : List Lean.Name) (effect : Option NKind) => do
-    let kind ← effect
-    let seen := payloads.filter (·.sentence == first.getPrefix)
-    let required := first :: others
-    guard (seen.length == required.length && required.all fun name =>
-      (seen.filter (·.declaration == name)).length == 1)
-    guard (seen.all (·.effect == kind))
-    seen.head?
-  let effects := [
-    select ``ethnicEquality.principle [] equalityEffect,
-    select ``protectionAndRelations.responsibility [] protectionEffect,
-    select ``minorityDevelopment.responsibility [] assistanceEffect,
-    select ``autonomousAreasInState.classification [] areaEffect,
-    select ``culturalFreedoms.languageModality [``culturalFreedoms.customsModality] freedomEffect
-  ].filterMap id
-  let results := comparePayloads snapshot articles effects project
-  let expected := article4.reviewProjection.get.sentences.filter
-    (·.source.provision.edition == areas.provision.edition)
-  expected.map fun sentence =>
-    let result := match results.filter (·.1 == sentence.source) with
-      | [(_, answer)] => answer
-      | _ => .unavailable
-    (sentence.source, result)
+private def territorial (root : Cursor s) (kind : NKind) : Option Norm := do
+  let owner := `autonomousAreasInState
+  universally s owner [`allAreas,`quantifier]
+  objectAt (← word s (owner ++ `state)) `stateNature.prcTerm ⟨"cn-prc"⟩
+  let place ← word s (owner ++ `lawfulAreas)
+  let source ← (place.resolve `autonomousAreas.unitsTerm).toOption
+  let units ← source.origin.coordination
+  guard (source.targetKey == article30.key `autonomousAreas &&
+    (units.members.mapM Cursor.identity).map (List.map ObjectId.key) == some
+      ["cn.category.administrative-division.autonomous-region",
+       "cn.category.administrative-division.autonomous-prefecture",
+       "cn.category.administrative-division.autonomous-county"] &&
+    (← (← word s (owner ++ `negationOfSeparability)).binding).meaning == some (.boolean true))
+  for (name,id) in [(`relation,"inseparablePartOfState"),(`separation,"territorialSeparation"),
+      (`separability,"possibilityOfSeparation")] do
+    guard ((← word s (owner ++ name)).identity == some (id4 id))
+  simplePredication root kind
 
-def evidence (source : LawSource.SourceText) (snapshot : Snapshot) : List RecordEvidence := Id.run do
-  let results := compareArticle snapshot normverify_compiled_articles normverify_modalities
-  return CheckedSentence.evidence source snapshot results
+private def cultural (root : Cursor s) (kind : NKind) : Option Norm := do
+  let owner := `culturalFreedoms
+  universally s owner [`holderScope,`languageEach,`customsEach]
+  let holders ← word s (owner ++ `holders)
+  objectAt holders `ethnicEquality.communityTerm (id4 "ethnicCommunities")
+  let [_,predicate,_] ← root.children | none
+  let [language,_,customs] ← predicate.children | none
+  for (branch,subject,act1,act2,coordination,objectName,freedom) in [
+      (language,`languageOwner,"useLanguageScript","developLanguageScript",
+        Clause.Linking.unorderedAddition,"languageScript","languageScriptFreedom"),
+      (customs,`customsOwner,"retainCustoms","reformCustoms",
+        .disjunction,"customaryPractice","customsFreedom")] do
+    let [_,modal,nominal] ← branch.children | none
+    let [modifier,liberty] ← nominal.children | none
+    let [actions,possessed,_] ← modifier.children | none
+    let [first,join,second] ← actions.children | none
+    let [possessor,target] ← possessed.children | none
+    let [reflexive,_] ← possessor.children | none
+    let referred ← word s (owner ++ subject)
+    guard (modal.modality == some .right && liberty.identity == some (id4 freedom) &&
+      first.identity == some (id4 act1) && second.identity == some (id4 act2) &&
+      (← join.binding).meaning == some (.linking coordination) &&
+      target.identity == some (id4 objectName) &&
+      reflexive.id == referred.id && referred.identity == some (id4 "ethnicCommunities"))
+  simplePredication root kind
 
-def checkedEvidence {α : Type} (model reviewed : LegalModel α) (snapshot : Snapshot)
-    (_same : model = reviewed := by rfl) : List RecordEvidence :=
-  evidence model.reading.source snapshot
+def equality : CheckedSentence.Binding Edition :=
+  ⟨article4,reviewed2018 inputs article4 `ethnicEquality [`ethnicEquality.principle]
+    .purpose principle⟩
+def protection : CheckedSentence.Binding Edition :=
+  ⟨article4,reviewed2018 inputs article4 `protectionAndRelations [`protectionAndRelations.responsibility]
+    .duty rights⟩
+def assistance : CheckedSentence.Binding Edition :=
+  ⟨article4,reviewed2018 inputs article4 `minorityDevelopment [`minorityDevelopment.responsibility]
+    .duty development⟩
+def areas : CheckedSentence.Binding Edition :=
+  ⟨article4,reviewed2018 inputs article4 `autonomousAreasInState [`autonomousAreasInState.classification]
+    .definition territorial⟩
+def freedoms : CheckedSentence.Binding Edition :=
+  ⟨article4,reviewed2018 inputs article4 `culturalFreedoms
+    [`culturalFreedoms.languageModality,`culturalFreedoms.customsModality] .right cultural⟩
 
-/-- The generated driver must provide the exact compiled edition model.
-Equal quotations on different models cannot establish this equality. -/
-def regressions {α : Type} (model reviewed : LegalModel α) (snapshot : Snapshot)
-    (_same : model = reviewed := by rfl) : List Bool :=
-  CheckedSentence.regressions model snapshot evidence
+#guard equality.describe.isSome
+#guard protection.describe.isSome
+#guard assistance.describe.isSome
+#guard areas.describe.isSome
+#guard freedoms.describe.isSome
 
 end CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionEthnicRelations

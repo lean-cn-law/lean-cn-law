@@ -102,68 +102,82 @@ private def article4Records := article4National.flatMap (·.rules)
 -- Keep unsupported sentences visible, even with absent or ambiguous input.
 section
 open CnLawNormVerify.ArticleAlignment CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionEthnicRelations
-open CnLaw.Semantics.Constitution.EthnicRelations
+open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.EthnicRelations CnLaw.Syntax.Static
 
-private def compiled4 : List CompiledArticle :=
-  (normverify_compiled_articles).filter
-    (·.ownerNamespace == `CnLaw.Semantics.Constitution.EthnicRelations)
-private def modalities4 : List CompiledModality := normverify_modalities
-private def verdicts4 (base : Snapshot) (articles : List CompiledArticle) :=
-  (compareArticle base articles modalities4).map Prod.snd
+private def reviews4 := [equality,protection,assistance,areas,freedoms]
+private def verdicts4 (base : Snapshot) := reviewedVerdicts article4 reviews4 base
 
--- The protected group is the target of discrimination and oppression.
--- The place of settlement is a territorial topic. Neither names an actor.
-#guard
-  let ban := ethnicConductBans.modelAtKnown .amended2018
-  match align source [article4.reviewProjection.get] ban.reading.source with
-  | .aligned [r] =>
-    r == ({ kind := .prohibition, who := "任何民族",
-            what := ban.quotation.dropEnd 1 |>.toString, quote := ban.quotation } : CnLaw.Norm) &&
-    ban.expected.targetedRule.effect == .prohibition &&
-    ban.expected.targetedActions == [ethnicConductBans.discrimination, ethnicConductBans.oppression] &&
-    ethnicConductBans.targetScope == .universal &&
-    (ethnicConductBans.syntax.nominalFramesFor? ``ethnicConductBans.targetedRule).any (fun frames =>
-      frames.map (·.head) == [ethnicConductBans.discrimination,ethnicConductBans.oppression] &&
-      frames.all (fun f => (f.modifierAt? .nmod).any (fun target =>
-        target.value == ethnicConductBans.protectedCommunity &&
-        f.quantifierAt? target.source == some .universal)))
-  | _ => false
+-- No agent can be inferred from the target of a prohibition or the
+-- territory to which the independent record attributes an exercise.
+#guard (show Option Bool from do
+  let db ← (History.registryFor inputs).toOption
+  let s ← (db.atEdition (article4.key `ethnicConductBans) .amended2018).toOption
+  let src := s.record.site.source
+  let .aligned [r] := align source src | none
+  let target := (← (query s `ethnicConductBans.targetedRule).toOption).cursor
+  let group ← target.projectedGroup
+  let [scope] := group.modifiers | none
+  let protectedGroup := (← (query s `ethnicConductBans.protectedCommunity).toOption).cursor
+  let link ← (protectedGroup.resolve `ethnicEquality.communityTerm).toOption
+  let universal := (← (query s `ethnicConductBans.targetScope).toOption).cursor
+  guard (target.modality == some .prohibition && scope.node.row.grammar.dependency == some .nmod &&
+    scope.node.start ≤ universal.id && universal.id < protectedGroup.id && protectedGroup.id < scope.id &&
+    (← universal.binding).meaning == some (.quantifier .universal) &&
+    link.origin.identity.map (·.key) == some "cn.constitution.art4.ethnicCommunities" &&
+    (group.members.mapM Cursor.identity).map (List.map CnLaw.Objects.ObjectId.key) ==
+      some ["cn.constitution.art4.discrimination","cn.constitution.art4.oppression"])
+  for member in group.members do
+    guard (((← group.modifiersFor member).map (·.id)) == [scope.id])
+  return r == ({
+    kind := .prohibition, who := "任何民族",
+    what := (src.quotation.dropEnd 1).toString, quote := src.quotation } : CnLaw.Norm)).getD false
 
-#guard
-  let territory := regionalAutonomy.modelAtKnown .amended2018
-  match align source [article4.reviewProjection.get] territory.reading.source with
-  | .aligned [r] =>
-    let m := territory.expected
-    r == ({ kind := .power, who := "各少数民族聚居的地方",
-            what := "实行区域自治，设立自治机关，行使自治权", quote := territory.quotation } : CnLaw.Norm) &&
-    regionalAutonomy.settlement.participants false == regionalAutonomy.place &&
-    m.exerciseByRole.any fun role =>
-      role.participants true == .inl regionalAutonomy.organRole && role.participants false == .inr regionalAutonomy.autonomyPower
-  | _ => false
+#guard (show Option Bool from do
+  let db ← (History.registryFor inputs).toOption
+  let s ← (db.atEdition (article4.key `regionalAutonomy) .amended2018).toOption
+  let src := s.record.site.source
+  let .aligned [r] := align source src | none
+  let atField := fun (name : Lean.Name) => ((query s (`regionalAutonomy ++ name)).toOption.map (·.cursor))
+  let [topic,exercise,_] ← (← atField Lean.Name.anonymous).children | none
+  let [relative,place] ← topic.children | none
+  let [_,concentration,_] ← relative.children | none
+  let [_,_,establish,_,use] ← exercise.children | none
+  let [_,organ] ← establish.children | none
+  let [_,power] ← use.children | none
+  guard (place.id == (← atField `place).id && concentration.id == (← atField `concentration).id &&
+    relative.node.row.grammar.attachment == .adjunction && (exercise.role .nsubj).isNone &&
+    organ.id == (← atField `organRole).id && power.id == (← atField `autonomyPower).id &&
+    (← organ.binding).referent == some (.category ⟨"cn.classification.state-organ"⟩
+      ⟨"prc.ethnic_autonomous_area.autonomy_organ"⟩) &&
+    power.identity.map (·.key) == some "cn.constitution.art4.autonomyPower")
+  return r == ({
+    kind := .power, who := "各少数民族聚居的地方",
+    what := "实行区域自治，设立自治机关，行使自治权", quote := src.quotation } : CnLaw.Norm)).getD false
 
 private def firstFive : List Result := [.agrees, .agrees, .unavailable, .agrees, .unavailable]
-private def expected4 := firstFive ++ [.agrees, .agrees]
+private def expected4 := firstFive ++ [.agrees,.agrees]
 
-#guard verdicts4 source compiled4 == firstFive ++ [.agrees, .agrees]
-#guard (compareArticle source compiled4 []).all (·.2 == .unavailable)
-#guard (compareArticle source compiled4 (modalities4 ++ modalities4)).all (·.2 == .unavailable)
--- Even a matching count and kind cannot substitute one branch for the other.
+#guard verdicts4 source == expected4
+#guard (reviewedVerdicts article4 (reviews4.map fun b =>
+  { b with review := { b.review with effects := [] } }) source).all (· == .unavailable)
+#guard (reviewedVerdicts article4 (reviews4.map fun b =>
+  { b with review := { b.review with effects := b.review.effects ++ b.review.effects } }) source).all
+    (· == .unavailable)
+
 private def repeatedBranch (name : Lean.Name) (count : Nat) :=
-  let others := modalities4.filter (·.sentence != name.getPrefix)
-  let branch := modalities4.filter (·.declaration == name)
-  (compareArticle source compiled4 (others ++ (List.replicate count branch).flatten)).map Prod.snd
+  let altered := { freedoms.review with effects := List.replicate count name }
+  reviewedVerdicts article4 [equality,protection,assistance,areas,{ freedoms with review := altered }] source
 
-#guard [``culturalFreedoms.languageModality, ``culturalFreedoms.customsModality].all fun name =>
-  [1, 2, 3].all fun n => repeatedBranch name n ==
-    firstFive ++ [.agrees, .unavailable]
-#guard (compareArticle source compiled4 modalities4.reverse).map Prod.snd ==
-  firstFive ++ [.agrees, .agrees]
-
-#guard verdicts4 source [] == List.replicate 7 .unavailable
-#guard verdicts4 source (compiled4 ++ compiled4) == List.replicate 7 .unavailable
-#guard verdicts4 { source with edition := "2004-03-14" } compiled4 == List.replicate 7 .unavailable
-#guard article4.reviewProjection.get.sentences.filter (·.source.provision.edition != source.edition)
-  |>.all fun row => align source [article4.reviewProjection.get] row.source == .positionUnavailable .unavailableEdition
+#guard [`culturalFreedoms.languageModality,`culturalFreedoms.customsModality].all fun name =>
+  [1,2,3].all fun n => repeatedBranch name n == firstFive ++ [.agrees,.unavailable]
+#guard reviewedVerdicts article4 (reviews4.reverse.map fun b =>
+  { b with review := { b.review with effects := b.review.effects.reverse } }) source == expected4
+#guard reviewedVerdicts article4 [] source == List.replicate 7 .unavailable
+#guard reviewedVerdicts article4 (reviews4 ++ reviews4) source == List.replicate 7 .unavailable
+#guard verdicts4 { source with edition := "2004-03-14" } == List.replicate 7 .unavailable
+#guard (History.supportedEditions.filter (· != .amended2018)).all fun e =>
+  (History.indexed article4 e).any fun sites => sites.all fun site =>
+    align source site.source == .positionUnavailable .unavailableEdition
 
 private def changeRecord4 (quote : String) (alter : CnLaw.Norm → List CnLaw.Norm) : Snapshot :=
   { source with items := source.items.map fun item =>
@@ -171,34 +185,35 @@ private def changeRecord4 (quote : String) (alter : CnLaw.Norm → List CnLaw.No
         { item with rules := item.rules.flatMap fun rule => if rule.quote == quote then alter rule else [rule] }
       else item }
 
-#guard verdicts4 (changeRecord4 areas.quotation (fun r => [r, r])) compiled4 ==
+#guard verdicts4 (changeRecord4 areas.source.quotation (fun r => [r, r])) ==
   firstFive ++ [.unavailable, .agrees]
-#guard verdicts4 (changeRecord4 freedoms.quotation (fun _ => [])) compiled4 ==
+#guard verdicts4 (changeRecord4 freedoms.source.quotation (fun _ => [])) ==
   firstFive ++ [.agrees, .unavailable]
-#guard verdicts4 (changeRecord4 freedoms.quotation (fun r => [{ r with kind := .duty }])) compiled4 ==
+#guard verdicts4 (changeRecord4 freedoms.source.quotation (fun r => [{ r with kind := .duty }])) ==
   firstFive ++ [.agrees, .differs]
-#guard verdicts4 (changeRecord4 areas.quotation (fun r => [{ r with who := "自治机关" }])) compiled4 ==
+#guard verdicts4 (changeRecord4 areas.source.quotation (fun r => [{ r with who := "自治机关" }])) ==
   firstFive ++ [.differs, .agrees]
 
-#guard verdicts4 (changeRecord4 equality.quotation (fun r => [{ r with kind := .permission }])) compiled4 ==
+#guard verdicts4 (changeRecord4 equality.source.quotation (fun r => [{ r with kind := .permission }])) ==
   expected4.set 0 .differs
-#guard verdicts4 (changeRecord4 protection.quotation (fun r => [{ r with who := "各少数民族" }])) compiled4 ==
+#guard verdicts4 (changeRecord4 protection.source.quotation (fun r => [{ r with who := "各少数民族" }])) ==
   expected4.set 1 .differs
-#guard verdicts4 (changeRecord4 assistance.quotation (fun r =>
-  [{ r with what := r.what.replace "少数民族地区" "民族自治地方" }])) compiled4 == expected4.set 3 .differs
-#guard verdicts4 (changeRecord4 assistance.quotation (fun r =>
-  [{ r with cond := ["特点和需要"] }])) compiled4 == expected4.set 3 .differs
-#guard verdicts4 (changeRecord4 protection.quotation (fun _ => [])) compiled4 ==
+#guard verdicts4 (changeRecord4 assistance.source.quotation (fun r =>
+  [{ r with what := r.what.replace "少数民族地区" "民族自治地方" }])) == expected4.set 3 .differs
+#guard verdicts4 (changeRecord4 assistance.source.quotation (fun r =>
+  [{ r with cond := ["特点和需要"] }])) == expected4.set 3 .differs
+#guard verdicts4 (changeRecord4 protection.source.quotation (fun _ => [])) ==
   expected4.set 1 .unavailable
-#guard [(``ethnicEquality.principle, 0), (``protectionAndRelations.responsibility, 1),
-    (``minorityDevelopment.responsibility, 3)].all fun (key, i) =>
-  let without := modalities4.filter (·.declaration != key)
-  (compareArticle source compiled4 without).map Prod.snd == expected4.set i .unavailable
+#guard [(`ethnicEquality.principle, 0), (`protectionAndRelations.responsibility, 1),
+    (`minorityDevelopment.responsibility, 3)].all fun (key, i) =>
+  let without := reviews4.map fun b =>
+    { b with review := { b.review with effects := b.review.effects.filter (· != key) } }
+  reviewedVerdicts article4 without source == expected4.set i .unavailable
 
--- Selection uses the reader's own bounded list. A neighboring edition
--- cannot supply the changed 2018 clause, even with the same state actor.
-#guard (protectionAndRelations.modelInEdition ⟨.amended2004, by decide⟩).quotation !=
-  protection.quotation
+#guard (show Option Bool from do
+  let db ← (History.registryFor inputs).toOption
+  let s ← (db.atEdition (article4.key `protectionAndRelations) .amended2004).toOption
+  return s.record.site.source.quotation != protection.source.quotation).getD false
 
 end
 
@@ -231,11 +246,9 @@ section
 open CnLawNormVerify.ArticleAlignment CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionRuleOfLaw
 open CnLaw.Semantics.Constitution.RuleOfLaw
 
-private def compiled5 : List CompiledArticle :=
-  (normverify_compiled_articles).filter (·.ownerNamespace == `CnLaw.Semantics.Constitution.RuleOfLaw)
-private def modalities5 : List CompiledModality := normverify_modalities
-private def answers5 (base : Snapshot) (articles := compiled5) (effects := modalities5) :=
-  (compareArticle base articles effects).map Prod.snd
+private def compiled5 := [governance,unity,supremacy,compliance,pursuit,privilege]
+private def answers5 (base : Snapshot) (bindings := compiled5) :=
+  reviewedVerdicts article5 bindings base
 private def expected5 : List Result := [.agrees, .agrees, .agrees, .agrees, .differs, .agrees]
 private def change5 (quote : String) (alter : CnLaw.Norm → List CnLaw.Norm) : Snapshot :=
   { source with items := source.items.map fun item =>
@@ -247,22 +260,23 @@ private def change5 (quote : String) (alter : CnLaw.Norm → List CnLaw.Norm) : 
 #guard (answers5 { source with edition := "2004-03-14" }) == List.replicate 6 .unavailable
 #guard answers5 source [] == List.replicate 6 .unavailable
 #guard answers5 source (compiled5 ++ compiled5) == List.replicate 6 .unavailable
-#guard answers5 (change5 compliance.quotation (fun r => [{ r with who := "个人" }])) ==
+#guard answers5 (change5 compliance.source.quotation (fun r => [{ r with who := "个人" }])) ==
   expected5.set 3 .differs
-#guard answers5 (change5 privilege.quotation (fun r => [{ r with kind := .permission }])) ==
+#guard answers5 (change5 privilege.source.quotation (fun r => [{ r with kind := .permission }])) ==
   expected5.set 5 .differs
-#guard answers5 (change5 supremacy.quotation (fun r => [{ r with what := "不得同法律相抵触" }])) ==
+#guard answers5 (change5 supremacy.source.quotation (fun r => [{ r with what := "不得同法律相抵触" }])) ==
   expected5.set 2 .differs
-#guard answers5 (change5 governance.quotation (fun _ => [])) == expected5.set 0 .unavailable
-#guard answers5 (change5 unity.quotation (fun r => [r,r])) == expected5.set 1 .unavailable
-#guard answers5 source compiled5 (modalities5.filter (·.declaration != ``complianceDuty.modality)) ==
+#guard answers5 (change5 governance.source.quotation (fun _ => [])) == expected5.set 0 .unavailable
+#guard answers5 (change5 unity.source.quotation (fun r => [r,r])) == expected5.set 1 .unavailable
+#guard answers5 source (compiled5.map fun b =>
+  { b with review := { b.review with effects := b.review.effects.filter (· != `complianceDuty.modality) } }) ==
   expected5.set 3 .unavailable
 
 -- Preserve both differences, including the quantifier in the actual subject.
-#guard pursuit.expected.rule.effect == .duty && (evidence pursuit.reading.source source).isEmpty
-#guard answers5 (change5 pursuit.quotation (fun r => [{ r with kind := .duty }])) == expected5
-#guard answers5 (change5 pursuit.quotation (fun r => [{ r with who := "一切违反宪法和法律的行为" }])) == expected5
-#guard answers5 (change5 pursuit.quotation (fun r =>
+#guard pursuit.review.kind == .duty && (CnLawNormVerify.CheckedSentence.checkedEvidence pursuit source).isEmpty
+#guard answers5 (change5 pursuit.source.quotation (fun r => [{ r with kind := .duty }])) == expected5
+#guard answers5 (change5 pursuit.source.quotation (fun r => [{ r with who := "一切违反宪法和法律的行为" }])) == expected5
+#guard answers5 (change5 pursuit.source.quotation (fun r =>
   [{ r with kind := .duty, who := "一切违反宪法和法律的行为" }])) == expected5.set 4 .agrees
 
 end
