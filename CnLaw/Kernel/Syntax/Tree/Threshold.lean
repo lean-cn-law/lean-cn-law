@@ -118,4 +118,11 @@ def Vote.evaluate (v : Vote s) (tally : Tally) : Except Failure FactStatus := do
     | .eligible basis => tally.denominator basis
   v.threshold.evaluate (some tally.yes) (some base)
 
+/-- A tally alone supplies no authority to exclude voters. A legal basis
+for a deduction must be established separately before using the adjusted
+count. Invalid or incomplete evidence cannot establish rejection. -/
+def Vote.approvalStatus (vote : Vote s) (tally : Tally) : FactStatus :=
+  if tally.excluded != 0 then .undetermined
+  else (vote.evaluate tally).toOption.getD .undetermined
+
 end CnLaw.Syntax.Static
