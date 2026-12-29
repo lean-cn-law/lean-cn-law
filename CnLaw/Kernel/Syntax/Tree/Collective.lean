@@ -33,6 +33,32 @@ private def Cursor.argument (c : Cursor s) (d : UD.DepRel) : Except Failure (Cur
   let some noun := arg.role .obl | throw .missingField
   return noun
 
+/-- Local counting geometry. The count-only proof needs these real
+occurrences. Resolving legal identities is an additional step for
+claims about an identified actor, action and matter. -/
+inductive CountSyntax (s : Selected db key) where
+  | alternative (institution voters : Cursor s) (threshold : Threshold s)
+  | ballot (actor : Cursor s) (vote : Vote s)
+
+omit [DecidableEq E] in
+def Cursor.countSyntax (frame : Cursor s) : Except Failure (CountSyntax s) := do
+  unless frame.node.row.grammar.category == .lex .VERB do throw .wrongSource
+  let actor ← frame.argument .obl
+  if let some group := actor.projectedGroup then
+    let [institution, voters] := group.members | throw .conflict
+    let some cs := actor.children | throw .invalidTree
+    let [_] := cs.filter (·.node.row.grammar.category == .lex .CCONJ) | throw .missingField
+    unless actor.node.row.group == some .any do throw .wrongSource
+    let ratio ← frame.threshold
+    unless voters.node.start ≤ ratio.phrase.id && ratio.phrase.id ≤ voters.id do throw .wrongSource
+    return .alternative institution voters ratio
+  let method ← frame.argument .advmod
+  let vote ← frame.vote
+  unless method.node.start ≤ vote.base.id && vote.base.id ≤ method.id &&
+    method.node.start ≤ vote.threshold.phrase.id && vote.threshold.phrase.id ≤ method.id do
+    throw .wrongSource
+  return .ballot actor vote
+
 /-- The shared subject must govern this predicate through a verbal spine.
 An embedded clause or another argument cannot supply the requested frame. -/
 def Cursor.collective (frame : Cursor s) : Except Failure (Collective s) := do
@@ -61,24 +87,14 @@ def Cursor.collective (frame : Cursor s) : Except Failure (Collective s) := do
   let categories ← members.mapM fun c => do (← c.nominalHead).objectId
   unless !categories.isEmpty && categories.eraseDups.length == categories.length do throw .conflict
   let owner ← if members.length == 1 then subject.nominalOwner else pure none
-  let actor ← frame.argument .obl
-  if let some group := actor.projectedGroup then
-    let [institution, voters] := group.members | throw .conflict
-    let some cs := actor.children | throw .invalidTree
-    let [_] := cs.filter (·.node.row.grammar.category == .lex .CCONJ) | throw .missingField
-    unless actor.node.row.group == some .any do throw .wrongSource
+  match ← frame.countSyntax with
+  | .alternative institution voters ratio =>
     let some body ← voters.nominalOwner | throw .missingEvidence
-    let ratio ← frame.threshold
-    unless voters.node.start ≤ ratio.phrase.id && ratio.phrase.id ≤ voters.id do throw .wrongSource
     return ⟨predicate,subject,categories,owner,action,body,← (← voters.nominalHead).objectId,
       ratio,.alternative (← (← institution.nominalHead).objectId)⟩
-  let method ← frame.argument .advmod
-  let vote ← frame.vote
-  unless method.node.start ≤ vote.base.id && vote.base.id ≤ method.id &&
-    method.node.start ≤ vote.threshold.phrase.id && vote.threshold.phrase.id ≤ method.id do
-    throw .wrongSource
-  return ⟨predicate,subject,categories,owner,action,← (← actor.nominalHead).objectId,
-    ← (← vote.base.nominalHead).objectId,vote.threshold,.ballot vote.population⟩
+  | .ballot actor vote =>
+    return ⟨predicate,subject,categories,owner,action,← (← actor.nominalHead).objectId,
+      ← (← vote.base.nominalHead).objectId,vote.threshold,.ballot vote.population⟩
 
 /-- The key of a real-world observation. An action on another file, an
 unrelated category or the wrong population supplies no evidence. -/

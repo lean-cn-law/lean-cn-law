@@ -32,18 +32,17 @@ private abbrev LegislativeCoverage :=
 
 @[legal_auxiliary "以同一次读取取得正式条文树的明列立法和监督权能"]
 private def legislativeCoverage : LegislativeCoverage :=
-  let authority := (StateInstitution.powers.modelInEdition ⟨.amended2018, by decide⟩).expected
-  let actions := legislativeActionsFor authority
-  (actions.filter (· == .amendConstitution), actions.filter (· == .superviseImplementation),
-    basicLegislationFor authority, [authority.actor])
+  match legislativeScope .amended2018 with
+  | none => ([],[],[],[])
+  | some scope =>
+    (scope.actions.filter (· == .amendConstitution), scope.actions.filter (· == .superviseImplementation),
+      scope.pairs, [scope.actor])
 
 @[legal_auxiliary "供完整性核验的独立短语及配对"]
 private def independentLegislativeCoverage : LegislativeCoverage :=
   (constitutionalAmendmentEntries.flatMap Prod.snd, supervisionEntries.flatMap Prod.snd,
     basicLegislationEntries.flatMap Prod.snd, congressIntroductionEntries.flatMap Prod.snd)
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 900000 in
 @[legal_auxiliary "一次核验全部立法权能及其正式条文共同主体"]
 private theorem legislativeCoverageMatches :
     independentLegislativeCoverage = legislativeCoverage := by
