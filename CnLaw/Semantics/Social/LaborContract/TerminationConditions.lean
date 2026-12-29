@@ -303,45 +303,47 @@ theorem dismissal_senior_unknown_retirement (a : Nat) :
 theorem dismissal_senior_unknown_both :
     seniorEmployeeBar.expected none none = .undetermined := by decide
 
-/-- 落入第42条第5项保护时，第40条第2项路径被阻断，与医疗期及其他事实状态无关。 -/
-theorem dismissal_senior_blocks_capability_path (d u p m : FactStatus) :
+/-- 落入第42条第5项保护时，即使另有第42条其他保护情形并入 `other`，第40条第2项路径仍被阻断。 -/
+theorem dismissal_senior_blocks_capability_path (d u p m other : FactStatus) :
     (protectedExit.expected d u p m
-      (seniorEmployeeBar.expected (some 200) (some 24))).2 = .negated := by
+      ((seniorEmployeeBar.expected (some 200) (some 24)).or other)).2 = .negated := by
   have hs : seniorEmployeeBar.expected (some 200) (some 24) = .established := by decide
   rw [hs]
   cases u <;> cases p <;> cases m <;> rfl
 
-/-- 边界反例：满十五年但距退休恰五年整，不落入本项保护，第40条第2项路径不被本项阻断。 -/
+/-- 边界反例：满十五年但距退休恰五年整，不落入本项保护（本项不增加阻断）；本项结果与 `other` 合并后，
+    其余第42条保护情形原样保留：第40条第2项路径为 `(不能胜任∧手续)∧(医疗期∨other).not`。 -/
 theorem dismissal_senior_out_of_scope_keeps_route
-    (unable procedure medical : FactStatus) :
+    (unable procedure medical other : FactStatus) :
     capabilityAfterProtection unable procedure medical
-      (seniorEmployeeBar.expected (some 180) (some 60)) =
-    (unable.and procedure).and medical.not := by
+      ((seniorEmployeeBar.expected (some 180) (some 60)).or other) =
+    (unable.and procedure).and (medical.or other).not := by
   have hs : seniorEmployeeBar.expected (some 180) (some 60) = .negated := by decide
-  rw [hs]
-  cases unable <;> cases procedure <;> cases medical <;> rfl
+  rw [hs, FactStatus.negated_or]
+  cases unable <;> cases procedure <;> cases medical <;> cases other <;> rfl
 
-/-- 医疗期已排除且本项不落入保护时，第40条第2项路径恢复为事由与手续的合取。 -/
-theorem dismissal_senior_boundary_restores_route (unable procedure : FactStatus) :
+/-- 医疗期已排除且本项不落入保护时，其余保护 `other` 仍独立阻断：仅当 `other` 亦被排除，
+    第40条第2项路径才等于事由与手续的合取。 -/
+theorem dismissal_senior_boundary_keeps_other_protection (unable procedure other : FactStatus) :
     capabilityAfterProtection unable procedure .negated
-      (seniorEmployeeBar.expected (some 180) (some 60)) =
-    unable.and procedure := by
+      ((seniorEmployeeBar.expected (some 180) (some 60)).or other) =
+    (unable.and procedure).and other.not := by
   have hs : seniorEmployeeBar.expected (some 180) (some 60) = .negated := by decide
-  rw [hs]
-  cases unable <;> cases procedure <;> rfl
+  rw [hs, FactStatus.negated_or]
+  cases unable <;> cases procedure <;> cases other <;> rfl
 
-/-- 第42条第5项保护不改变第39条第4项事由的独立判断。 -/
-theorem dismissal_senior_preserves_concurrent_work (d : FactStatus) :
+/-- 第42条第5项保护（与其他保护 `other` 合并）不改变第39条第4项事由的独立判断。 -/
+theorem dismissal_senior_preserves_concurrent_work (d other : FactStatus) :
     (protectedExit.expected d .established .established .negated
-      (seniorEmployeeBar.expected (some 200) (some 24))).1 = d := by rfl
+      ((seniorEmployeeBar.expected (some 200) (some 24)).or other)).1 = d := by rfl
 
-/-- 第42条第5项保护成立时，第二分量阻断而第39条第4项事由仍保留原判断。 -/
-theorem dismissal_senior_contrast (d : FactStatus) :
+/-- 第42条第5项保护成立时（含 `other` 合并），第二分量阻断而第39条第4项事由仍保留原判断。 -/
+theorem dismissal_senior_contrast (d other : FactStatus) :
     (protectedExit.expected d .established .established .negated
-        (seniorEmployeeBar.expected (some 200) (some 24))).1 = d ∧
+        ((seniorEmployeeBar.expected (some 200) (some 24)).or other)).1 = d ∧
     (protectedExit.expected d .established .established .negated
-        (seniorEmployeeBar.expected (some 200) (some 24))).2 = .negated := by
-  exact ⟨by rfl, dismissal_senior_blocks_capability_path d .established .established .negated⟩
+        ((seniorEmployeeBar.expected (some 200) (some 24)).or other)).2 = .negated := by
+  exact ⟨by rfl, dismissal_senior_blocks_capability_path d .established .established .negated other⟩
 
 /-- 已经落入保护后，工龄更长或距退休更近不会脱离保护。 -/
 theorem dismissal_senior_monotone (a b a' b' : Nat)
