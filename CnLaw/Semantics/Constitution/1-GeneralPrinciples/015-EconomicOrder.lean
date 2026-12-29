@@ -193,7 +193,7 @@ formalized_article article15
                   model organization : ObjectId := ⟨"cn.constitution.art15.organization"⟩ =>
                       { explanation := "与个人择一的行为主体。" }
             | CCONJ "或者" =>
-                model eitherClass := FactStatus.or =>
+                model eitherClass : SourceOperation := .disjunction =>
                   { explanation := "组织和个人有一类成立即可。另一类未核且本类为否时仍缺证。" }
             | NOUN "个人" .conj =>
                 use_term prohibitUndermine.personTerm =>

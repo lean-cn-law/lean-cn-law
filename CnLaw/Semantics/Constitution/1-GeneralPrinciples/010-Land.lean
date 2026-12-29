@@ -53,7 +53,7 @@ formalized_article article10
                 model ruralArea : ObjectId := ⟨"cn.constitution.art10.ruralArea"⟩ =>
                   { explanation := "与城市郊区并列；两类同受依法国家所有的例外限制。" }
             | CCONJ "和" =>
-                model eitherArea := FactStatus.or =>
+                model eitherArea : SourceOperation := .disjunction =>
                   { explanation := "就具体土地，农村或城市郊区任一区位即可。" }
             | NOUN .conj export_term suburbTerm as suburbIdentity  -- AI 层级原文：名词短语｜城市郊区
               | NOUN "城市" .compound =>
@@ -64,7 +64,7 @@ formalized_article article10
                     { explanation := "中心词与农村并列，仍须另外证实具体区位。" }
               , { description := "城市郊区是与农村并列的地域类别，不等同于城市全部土地。" }
           | PART "的" =>
-              model inArea := FactStatus.and =>
+              model inArea : SourceOperation := .conjunction =>
                 { explanation := "两类区位共同修饰土地，另需确认客体属于土地。" }
         | NOUN "土地" =>
             use_term urbanLand.landTerm as ruralLand =>
@@ -72,7 +72,7 @@ formalized_article article10
       | PUNCT "，"
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜除由法律规定属于国家所有的以外
         | ADP "除" =>
-            model exceptState := FactStatus.not =>
+            model exceptState : SourceOperation := .negation =>
               { explanation := "与「以外」共同排除依法国家所有的土地，未定仍未定。" }
         | S  -- AI 层级原文：从句｜由法律规定属于国家所有的
           | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜由法律
@@ -97,7 +97,7 @@ formalized_article article10
                     { explanation := "该国家所有须在本例外明确有法律规定。" }
               , { description := "依法国家所有是例外，不从土地名称直接认定权属。" }
           | PART "的" =>
-              model establishException := FactStatus.and =>
+              model establishException : SourceOperation := .conjunction =>
                 { explanation := "例外需法律依据和相应国家所有权证据。" }
         | ADP "以外"
           , { explanation := "闭合前面的除外范围，不再次取反。", value := .term collectiveLand.exceptState }
@@ -122,7 +122,7 @@ formalized_article article10
             model homestead : ObjectId := ⟨"cn.constitution.art10.homestead"⟩ =>
               { explanation := "独立列示的土地类别，不从本句确认个案资格或使用范围。" }
         | CCONJ "和" =>
-            model listedKind := FactStatus.or =>
+            model listedKind : SourceOperation := .disjunction =>
               { explanation := "宅基地、自留地、自留山各自可成立，不要求同一宗地兼具三种身份。" }
         | NOUN .conj  -- AI 层级原文：名词短语｜自留地、自留山
           | NOUN "自留地" =>
@@ -158,8 +158,7 @@ formalized_article article10
     | VERB  -- AI 层级原文：动词短语｜为了公共利益的需要，可以依照法律规定对土地实行征用
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜为了公共利益的需要
         | ADP "为了" =>
-            model acquisitionPurpose : (FactStatus → FactStatus → FactStatus) :=
-              FactStatus.and =>
+            model acquisitionPurpose : SourceOperation := .conjunction =>
                 { explanation := "公共利益需要是两种取得方式共同的目的要件，不能由法律依据或补偿事实替代。" }
         | NOUN  -- AI 层级原文：名词短语｜公共利益的需要
           | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜公共利益的
@@ -180,8 +179,7 @@ formalized_article article10
             { explanation := "在条件成立时的权力，不是个案批准或已行使事实。" }
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜依照法律规定
         | ADP "依照" =>
-            model governedBy : (FactStatus → FactStatus → FactStatus) :=
-              FactStatus.and =>
+            model governedBy : SourceOperation := .conjunction =>
                 { explanation := "征收或征用都必须有相应的法律依据；仅有目的或列举名称均不够。" }
         | NOUN  -- AI 层级原文：名词短语｜法律规定
           | NOUN "法律" =>
@@ -209,7 +207,7 @@ formalized_article article10
                 model taking : ObjectId := ⟨"cn.constitution.art10.expropriation"⟩ =>
                     { explanation := "2004 年进入本款的独立方式，不与「征用」同一建模。" }
             | CCONJ "或者" =>
-                model eitherMode := FactStatus.or =>
+                model eitherMode : SourceOperation := .disjunction =>
                   { explanation := "权力可依征收或征用任一方式判断。" }
             | VERB "征用" .conj =>
                 model requisition := acquireLand.earlierRequisition =>
@@ -240,7 +238,7 @@ formalized_article article10
               model organization : ObjectId := ⟨"cn.constitution.art10.organizationTransferActor"⟩ =>
                   { explanation := "组织是一个独立主体分支，不以个人条件代替。" }
         | CCONJ "或者" =>
-            model eitherActor := FactStatus.or =>
+            model eitherActor : SourceOperation := .disjunction =>
               { explanation := "组织和个人独立适用禁令。" }
         | NOUN "个人" .conj =>
             use_term prohibitUndermine.personTerm =>
@@ -265,7 +263,7 @@ formalized_article article10
               model rental : ObjectId := ⟨"cn.constitution.art10.rental"⟩ =>
                   { explanation := "旧版在禁止动作中另列出租；新版不在此单列。" }
         | CCONJ "或者" =>
-            model eitherConduct := FactStatus.or =>
+            model eitherConduct : SourceOperation := .disjunction =>
               { explanation := "任一被禁止行为均可满足行为条件，末项另须非法。" }
         | VERB .conj as otherMeans  -- AI 层级原文：动词短语｜以其他形式非法转让
           | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜以其他形式

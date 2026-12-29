@@ -26,7 +26,7 @@ formalized_article article11
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在法律规定范围内的
         | ADP "在",
             { explanation := "与内共同引出同一法定范围。", value := .term individualSupplement.statutorilyWithin }
-        | NOUN model statutorilyWithin := Observation.inProvision  -- AI 层级原文：名词短语｜法律规定范围
+        | NOUN model statutorilyWithin : SourceOperation := .inProvision  -- AI 层级原文：名词短语｜法律规定范围
           | NOUN .adjunction as individualScopeAuthority  -- AI 层级原文：名词短语·修饰｜法律规定
             | NOUN "法律" .nmod =>
                 model individualScopeLaw : ObjectId := ⟨"cn.constitution.art11.individualScopeLaw"⟩ =>
@@ -39,7 +39,7 @@ formalized_article article11
                 { explanation := "原文范围限定同一经济活动，不能凭经济类型判断其已在范围内。" }
         | ADP "内", { explanation := "核同一法律、规定和范围的证据。", value := .term individualSupplement.statutorilyWithin }
         | PART "的" =>
-            model restrictIndividual := FactStatus.and =>
+            model restrictIndividual : SourceOperation := .conjunction =>
               { explanation := "上述范围限定后接的个体经济。" }
       | NOUN  -- AI 层级原文：名词短语｜城乡劳动者个体经济
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜城乡劳动者
@@ -59,10 +59,7 @@ formalized_article article11
       , { description := "在法律规定范围内的限制作用于所说的城乡劳动者个体经济。" }
     | PUNCT "，"
     | AUX "是" =>
-        model assertSupplement :
-          (ObjectId → ObjectId × ObjectId × ObjectId × ObjectId →
-            PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId × ObjectId)) :=
-          PropertyAttribution.mk =>
+        model assertSupplement : SourceOperation := .attribution =>
             { explanation := "把补充地位断定于前述有法定范围限制的个体经济。" }
     | NOUN  -- AI 层级原文：名词短语｜社会主义公有制经济的补充
       | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜社会主义公有制经济的
@@ -104,9 +101,9 @@ formalized_article article11
           | ADP .adjunction .advmod condition privateScope  -- AI 层级原文：介词短语·修饰｜在法律规定的范围内
             | ADP "在",
                 { explanation := "与内共同引出存在和发展的法定范围。", value := .term permitPrivateEconomy.withinPrivateScope }
-            | NOUN .obl model withinPrivateScope := Observation.inProvision  -- AI 层级原文：名词短语｜法律规定的范围
+            | NOUN .obl model withinPrivateScope : SourceOperation := .inProvision  -- AI 层级原文：名词短语｜法律规定的范围
               | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜法律规定的
-                | NOUN model privateScopeAuthority := PropertyAttribution.mk  -- AI 层级原文：名词短语｜法律规定
+                | NOUN model privateScopeAuthority : SourceOperation := .attribution  -- AI 层级原文：名词短语｜法律规定
                   | NOUN "法律" .nmod =>
                       model privateScopeLaw : ObjectId := ⟨"cn.constitution.art11.privateScopeLaw"⟩ =>
                         { explanation := "须为适用于私营经济活动的法源。" }
@@ -134,7 +131,7 @@ formalized_article article11
     | NOUN  -- AI 层级原文：名词短语｜在法律规定范围内的个体经济、私营经济等非公有制经济
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在法律规定范围内的
         | ADP "在", { explanation := "与内共同标明法定范围。", value := .term marketComponent.statutoryRange }
-        | NOUN model statutoryRange := Observation.inProvision  -- AI 层级原文：名词短语｜法律规定范围
+        | NOUN model statutoryRange : SourceOperation := .inProvision  -- AI 层级原文：名词短语｜法律规定范围
           | NOUN .adjunction as marketScopeAuthority  -- AI 层级原文：名词短语·修饰｜法律规定
             | NOUN "法律" .nmod =>
                 model marketScopeLaw : ObjectId := ⟨"cn.constitution.art11.marketScopeLaw"⟩ =>
@@ -147,7 +144,7 @@ formalized_article article11
                 { explanation := "同时限定个体、私营和列举之外的非公有制经济。" }
         | ADP "内", { explanation := "在…内共同要求有相应法律规定的范围依据。", value := .term marketComponent.statutoryRange }
         | PART "的" =>
-            model restrictTo := FactStatus.and =>
+            model restrictTo : SourceOperation := .conjunction =>
               { explanation := "法律范围修饰整个列举及其上位类别。" }
       | NOUN  -- AI 层级原文：名词短语｜个体经济、私营经济等非公有制经济
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜个体经济、私营经济等
@@ -310,10 +307,7 @@ formalized_article article11
           model subjectEconomy := permitPrivateEconomy.privateHead =>
             { explanation := "这是补充关系的主体，不是它补充的对象。" }
     | AUX "是" =>
-        model attributeSupplement :
-          (ObjectId → ObjectId × ObjectId × ObjectId →
-            PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId)) :=
-          PropertyAttribution.mk =>
+        model attributeSupplement : SourceOperation := .attribution =>
             { explanation := "把补充地位赋给私营经济。" }
     | NOUN  -- AI 层级原文：名词短语｜社会主义公有制经济的补充
       | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜社会主义公有制经济的
