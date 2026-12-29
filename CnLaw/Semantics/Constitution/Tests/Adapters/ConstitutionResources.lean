@@ -49,7 +49,7 @@ private def ownershipNorm (root : Cursor s) (kind : NKind) : Option Norm := do
   guard (citation.targetKey == article6.key `publicOwnershipFoundation)
   let owner := `resourceOwnership
   checkIds s owner [(`resources,art9 "naturalResources"),(`naturalCharacter,art9 "naturalCharacter"),
-    (`collectiveOwnerMode,art9 "legallyCollectiveOwnership"),(`collectiveHolder,art6 "collectiveOwner"),
+    (`collectiveModeHead,art9 "legallyCollectiveOwnership"),(`collectiveHolder,art6 "collectiveOwner"),
     (`exceptionRelation,art9 "belongsCollectively"),(`collectiveLaw,art9 "collectiveExceptionLaw"),
     (`collectivePrescription,art9 "prescribesCollectiveException")]
   let listed ← (← atName s (owner ++ `listedResources)).coordination
@@ -59,6 +59,11 @@ private def ownershipNorm (root : Cursor s) (kind : NKind) : Option Norm := do
     listed.members.mapM Cursor.identity == some ([art9 "mineralDeposit",art9 "waters"] ++ ids) &&
     excluded.members.mapM Cursor.identity == some ids && kinds.node.row.group == some .any)
   let plan ← (interpret (← (query s owner).toOption)).toOption
+  -- The operative ownership head is the actual token within the statutory
+  -- exception clause, not a second alias on its nominal wrapper.
+  let mode ← atName s (owner ++ `collectiveModeHead)
+  guard (law.node.start ≤ mode.id && mode.id < law.id &&
+    plan.inputs.contains (owner ++ `collectiveModeHead))
   let byLaw ← atName s (owner ++ `byLaw)
   for resource in listed.members do
     for (basis,title) in [(FactStatus.established,FactStatus.established),
