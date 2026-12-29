@@ -22,7 +22,7 @@ formalized_article article18
       | VERB "允许" =>
           model permissionKind : NKind := .permission =>
             { explanation := "这是许可，不等于已获个案准入批准。" }
-      | S .ccomp model permit := permissionKind
+      | S .ccomp model permit := permitInvestment.permissionKind
         -- AI 层级原文：从句｜外国的企业和其他经济组织或者个人依照中华人民共和国法律的规定在中国投资，同中国的企业或者其他经济组织进行各种形式的经济合作
         | NOUN .nsubj  -- AI 层级原文：名词短语｜外国的企业和其他经济组织或者个人
           , { description := "本款把外国限定共同用于企业、其他经济组织和个人；分类及其涉外联系须有证据。" }

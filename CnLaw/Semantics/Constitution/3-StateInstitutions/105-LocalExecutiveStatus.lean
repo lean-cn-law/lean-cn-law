@@ -20,8 +20,7 @@ formalized_article article105
       | NOUN  -- AI 层级原文：名词短语｜地方各级国家权力机关的执行机关
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜地方各级国家权力机关的
           | NOUN "地方各级" =>
-              use_term powerOrgans.localLevelsTerm =>
-                model levels := powerOrgans.localLevels =>
+              use_term powerOrgans.localLevelsTerm as levels =>
                   { explanation := "不含中央机关。" }
           | NOUN "国家权力" =>
               use_term powerOrgans.statePowerTerm =>
@@ -37,8 +36,7 @@ formalized_article article105
       | VERB "是" => model classification := localExecutive.statusKind => { explanation := "第二项说明行政机关类别。" }
       | NOUN  -- AI 层级原文：名词短语｜地方各级国家行政机关
         | NOUN "地方各级" .nmod =>
-            use_term powerOrgans.localLevelsTerm =>
-              model scope := powerOrgans.localLevels =>
+            use_term powerOrgans.localLevelsTerm as scope =>
                 { explanation := "地方层级，不表示最高地位。" }
         | NOUN "国家行政机关" =>
             model administration := stateOrganAccountability.administration =>

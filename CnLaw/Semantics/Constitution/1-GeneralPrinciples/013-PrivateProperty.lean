@@ -66,8 +66,7 @@ formalized_article article13
     -- AI 层级原文：句子｜公民的合法的私有财产不受侵犯。
     | NOUN .nsubj model protection := NKind.right  -- AI 层级原文：名词短语｜公民的合法的私有财产
       | NOUN .adjunction .nmod condition citizenScope  -- AI 层级原文：名词短语·修饰｜公民的
-        | NOUN "公民" =>
-            use_term protectListedOwnership.citizenTerm =>
+        | NOUN "公民" export_term _root_.protectListedOwnership.citizenTerm =>
               model citizenScope := protectListedOwnership.citizen =>
                 { explanation := "此处复用公民身份，和财产权属要分别查。" }
         | PART "的", { explanation := "公民与同一财产之间须有权属依据。" }

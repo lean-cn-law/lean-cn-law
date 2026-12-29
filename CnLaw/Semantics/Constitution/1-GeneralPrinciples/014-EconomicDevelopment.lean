@@ -308,7 +308,7 @@ formalized_article article14
             model improveSystem : ObjectId := ⟨"cn.constitution.art14.completeSocialSecurity"⟩ =>
               { explanation := "健全针对同一制度，建立了不等于健全。" }
       | NOUN model adequacy  -- AI 层级原文：名词短语｜同经济发展水平相适应的社会保障制度
-        | VERB .adjunction model standard := CnLaw.Syntax.RelationClaims.RelationalModifier.mk  -- AI 层级原文：动词短语·修饰｜同经济发展水平相适应的
+        | VERB .adjunction as standard  -- AI 层级原文：动词短语·修饰｜同经济发展水平相适应的
           | ADP .adjunction as reference  -- AI 层级原文：介词短语·修饰｜同经济发展水平
             | ADP "同" =>
                 model compareLevel : ObjectId := ⟨"role.reference"⟩ =>

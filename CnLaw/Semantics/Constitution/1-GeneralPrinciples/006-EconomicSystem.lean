@@ -174,7 +174,7 @@ formalized_article article6
     -- AI 层级原文：句子｜国家在社会主义初级阶段，坚持公有制为主体、多种所有制经济共同发展的基本经济制度，坚持按劳分配为主体、多种分配方式并存的分配制度。
     | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "国家是两项制度的共同主体；本款不指定具体机关。" }
-    | VERB model stagePolicies := primaryStageSystems.policies
+    | VERB model stagePolicies := policies
       -- AI 层级原文：动词短语｜在社会主义初级阶段，坚持公有制为主体、多种所有制经济共同发展的基本经济制度，坚持按劳分配为主体、多种分配方式并存的分配制度
       | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜在社会主义初级阶段
         , { description := "初级阶段共同限定两个坚持谓语。", adjunctDistribution := .distributive }

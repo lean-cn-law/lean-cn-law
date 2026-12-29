@@ -121,7 +121,7 @@ formalized_article article99
           | CCONJ "以及"
           | NOUN .conj  -- AI 层级原文：名词短语｜它们的执行情况的报告
             | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜它们的执行情况的
-              | PRON "它们" => model antecedents := countyOversight.instruments => { explanation := "回指计划和预算。" }
+              | PRON "它们" as antecedents, { value := .term countyOversight.instruments, explanation := "回指计划和预算。" }
               | PART "的", { explanation := "各自的执行情况。", value := .term countyOversight.execution }
               | NOUN "执行情况" =>
                   use_term powers.implementationStatusTerm as execution =>
