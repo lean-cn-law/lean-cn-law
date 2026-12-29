@@ -226,42 +226,53 @@ theorem art260_aggravated_fixed_term_bounds_edges :
 /-! ## 四、第260条第3款：第一款罪告诉才处理与两项例外 -/
 
 @[legal_model] structure AbuseOfFamilyMembersComplaintFacts where
+  /-- 是否属于第260条第1款之罪（第3款“第一款罪，告诉的才处理”仅适用于第1款之罪）。 -/
+  isParagraphOneOffence : FactStatus
   /-- 被害人没有能力告诉。 -/
   victimLacksCapacityToTell : FactStatus
   /-- 被害人因受到强制、威吓无法告诉。 -/
   victimCoercedOrThreatened : FactStatus
   deriving DecidableEq, Repr
 
-/-- “告诉才处理”是否成立：两项例外（被害人没有能力告诉；因受到强制、威吓无法告诉）均不成立时成立，
-任一例外成立时不成立（按公诉程序处理）。 -/
+/-- “告诉才处理”是否成立：属第1款之罪，且两项例外（被害人没有能力告诉；因受到强制、威吓无法告诉）均不成立时成立；
+非第1款之罪（第2款之罪）时不成立；任一例外成立时不成立（按公诉程序处理）。 -/
 @[legal_model] def art260ComplaintRequired :
     LegalModel (AbuseOfFamilyMembersComplaintFacts → FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_08_001", "2024-03-01"⟩ 260 "3"
        "第一款罪，告诉的才处理，但被害人没有能力告诉，或者因受到强制、威吓无法告诉的除外。"
      methods := [.literal, .systematic]
-     conclusion := "第260条第1款之罪，两项例外（被害人没有能力告诉；被害人因受到强制、威吓无法告诉）均不成立时，告诉才处理成立；任一项例外成立时，不适用告诉才处理。"
-     scopeNote := "只核第260条第3款第一款罪告诉才处理及其两项例外；该款仅适用于第1款之罪，第2款之罪不适用告诉才处理；“没有能力告诉”“因受到强制、威吓无法告诉”的认定由外部事实或有权解释核定。"
-     externalFacts := ["被害人是否没有能力告诉，被害人是否因受到强制、威吓无法告诉。"] },
-   fun f => (f.victimLacksCapacityToTell.or f.victimCoercedOrThreatened).not⟩
+     conclusion := "属第260条第1款之罪，且两项例外（被害人没有能力告诉；被害人因受到强制、威吓无法告诉）均不成立时，告诉才处理成立；非第1款之罪（第2款之罪）时不成立；任一项例外成立时不适用告诉才处理。"
+     scopeNote := "只核第260条第3款第一款罪告诉才处理：以“属第1款之罪”为门控入参，并以被害人没有能力告诉、因受到强制、威吓无法告诉两项例外为排除；该款仅适用于第1款之罪，第2款之罪不适用告诉才处理；“没有能力告诉”“因受到强制、威吓无法告诉”的认定由外部事实或有权解释核定。"
+     externalFacts := ["是否属于第1款之罪，被害人是否没有能力告诉，被害人是否因受到强制、威吓无法告诉。"] },
+   fun f =>
+     f.isParagraphOneOffence.and (f.victimLacksCapacityToTell.or f.victimCoercedOrThreatened).not⟩
 
 theorem art260_complaint_required_iff (f : AbuseOfFamilyMembersComplaintFacts) :
     art260ComplaintRequired.expected f = .established ↔
-      f.victimLacksCapacityToTell = .negated ∧ f.victimCoercedOrThreatened = .negated := by
+      f.isParagraphOneOffence = .established ∧
+        (f.victimLacksCapacityToTell = .negated ∧ f.victimCoercedOrThreatened = .negated) := by
   unfold art260ComplaintRequired
-  simp only [FactStatus.not_eq_established_iff, FactStatus.or_eq_negated_iff]
+  simp only [FactStatus.and_eq_established_iff, FactStatus.not_eq_established_iff,
+    FactStatus.or_eq_negated_iff]
 
 theorem art260_complaint_required_negated_iff (f : AbuseOfFamilyMembersComplaintFacts) :
     art260ComplaintRequired.expected f = .negated ↔
-      f.victimLacksCapacityToTell = .established ∨
-        f.victimCoercedOrThreatened = .established := by
+      f.isParagraphOneOffence = .negated ∨
+        (f.victimLacksCapacityToTell = .established ∨
+          f.victimCoercedOrThreatened = .established) := by
   unfold art260ComplaintRequired
-  simp only [FactStatus.not_eq_negated_iff, FactStatus.or_eq_established_iff]
+  simp only [FactStatus.and_eq_negated_iff, FactStatus.not_eq_negated_iff,
+    FactStatus.or_eq_established_iff]
 
 theorem art260_complaint_required_edges :
-    art260ComplaintRequired.expected ⟨.negated, .negated⟩ = .established ∧
-    art260ComplaintRequired.expected ⟨.established, .negated⟩ = .negated ∧
-    art260ComplaintRequired.expected ⟨.negated, .established⟩ = .negated ∧
-    art260ComplaintRequired.expected ⟨.undetermined, .negated⟩ = .undetermined := by
+    -- 仅切换“属第1款之罪”门控的对照：两例外均否定时，属第1款之罪成立 → 成立，非第1款之罪（否定） → 不成立
+    art260ComplaintRequired.expected ⟨.established, .negated, .negated⟩ = .established ∧
+    art260ComplaintRequired.expected ⟨.negated, .negated, .negated⟩ = .negated ∧
+    art260ComplaintRequired.expected ⟨.established, .established, .negated⟩ = .negated ∧
+    art260ComplaintRequired.expected ⟨.established, .negated, .established⟩ = .negated ∧
+    art260ComplaintRequired.expected ⟨.established, .undetermined, .negated⟩ = .undetermined ∧
+    art260ComplaintRequired.expected ⟨.undetermined, .negated, .negated⟩ = .undetermined ∧
+    art260ComplaintRequired.expected ⟨.undetermined, .established, .negated⟩ = .negated := by
   decide
 
 -- 逐模型核对主法源条号、款号，防止条文错位。

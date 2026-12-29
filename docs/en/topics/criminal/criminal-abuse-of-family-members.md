@@ -15,14 +15,14 @@ Article 260 of the Criminal Law provides: abusing a family member under vile cir
 - **Article 260(1) (elements)**: abuses a family member ∧ vile circumstances → elements established.
 - **Article 260 penalty tiers**: elements established and no serious injury or death caused → paragraph 1 basic tier (up to two years, criminal detention or public surveillance); elements established and serious injury or death caused → paragraph 2 aggravated tier (two to seven years); the tiers are mutually exclusive.
 - **Fixed-term months**: basic tier 6–24 months; aggravated tier 24–84 months.
-- **Article 260(3) (complaint-only)**: for a paragraph 1 offence, both exceptions being negated (victim lacks capacity to complain; unable to complain due to coercion or intimidation) → complaint-only holds; either exception established → complaint-only fails (public prosecution applies); that paragraph applies only to paragraph 1 offences.
+- **Article 260(3) (complaint-only)**: a paragraph 1 offence ∧ both exceptions being negated (victim lacks capacity to complain; unable to complain due to coercion or intimidation) → complaint-only holds; not a paragraph 1 offence (a paragraph 2 offence) → complaint-only fails; either exception established → complaint-only fails (public prosecution applies); that paragraph applies only to paragraph 1 offences.
 
 ## Examples and boundaries
 
 - Abuses a family member + vile circumstances → elements established; either element negated → negated; abuse undetermined with vile circumstances established → undetermined.
 - Elements established with serious injury and death both negated → basic tier; serious injury or death established → aggravated tier; elements negated → neither tier applies; the tiers are mutually exclusive.
 - Month bounds: basic tier 5 negated, 6 and 24 established, 25 negated; aggravated tier 23 negated, 24 and 84 established, 85 negated.
-- Both exceptions negated → complaint-only holds; either exception established → fails; exception undetermined → undetermined.
+- With both exceptions negated: paragraph 1 offence established → complaint-only holds; toggling only the “paragraph 1 offence” gate to negated (paragraph 2 offence) → fails; either exception established → fails; paragraph 1 offence with exception undetermined → undetermined.
 
 ## Questions for legal review
 
