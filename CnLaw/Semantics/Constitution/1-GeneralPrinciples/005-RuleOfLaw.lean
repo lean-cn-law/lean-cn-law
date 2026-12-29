@@ -268,7 +268,7 @@ formalized_article article5
             use_term prohibitUndermine.organizationTerm =>
               model organization : ObjectId := ⟨"cn.constitution.art5.organizations"⟩ =>
                 { explanation := "复用主体类别的术语标识，不从第一条自动采用某个限缩解释。" }
-        | CCONJ "或者", { explanation := "组织或个人任一类别成立即可。", value := .term noPrivilege.eligible.combinePair }
+        | CCONJ "或者", { explanation := "组织或个人任一类别成立即可。", value := .term noPrivilege.eligible }
         | NOUN "个人" .conj =>
             use_term prohibitUndermine.personTerm =>
               model person : ObjectId := ⟨"cn.constitution.art5.persons"⟩ =>

@@ -83,7 +83,7 @@ formalized_article article12
                 use_term prohibitUndermine.organizationTerm =>
                   model organization : ObjectId := ⟨"cn.constitution.art12.organization"⟩ =>
                     { explanation := "本禁令的法定主体类别之一。" }
-            | CCONJ "或者", { explanation := "组织、个人是独立主体分支，任一成立即可。", value := .term prohibitPropertyHarm.actorAlternative.combinePair }
+            | CCONJ "或者", { explanation := "组织、个人是独立主体分支，任一成立即可。", value := .term prohibitPropertyHarm.actorAlternative }
             | NOUN "个人" .conj =>
                 use_term prohibitUndermine.personTerm =>
                   model person : ObjectId := ⟨"cn.constitution.art12.person"⟩ =>
@@ -104,7 +104,7 @@ formalized_article article12
             | VERB "侵占" =>
                 model encroach : ObjectId := ⟨"cn.constitution.art12.encroach"⟩ =>
                   { explanation := "与破坏择一，使用同一个财产范围。" }
-            | CCONJ "或者", { explanation := "侵占和破坏是独立行为分支，不要求同时成立。", value := .term prohibitPropertyHarm.conductAlternative.combinePair }
+            | CCONJ "或者", { explanation := "侵占和破坏是独立行为分支，不要求同时成立。", value := .term prohibitPropertyHarm.conductAlternative }
             | VERB "破坏" .conj =>
                 model destroy : ObjectId := ⟨"cn.constitution.art12.destroy"⟩ =>
                   { explanation := "与侵占择一，适用同样的主体和客体。" }
@@ -115,7 +115,7 @@ formalized_article article12
                     model stateAssets : ObjectId := ⟨"cn.constitution.art12.stateAssets"⟩ =>
                       { explanation := "国家财产这一权属分支，不据名称推定权属。" }
                 | PART "的" .case, { explanation := "国家为权属一支，财产中心词由两支共用。" }
-              | CCONJ "和", { explanation := "把国家财产和集体财产都纳入保护，不要求同一财产同时归双方。", value := .term prohibitPropertyHarm.ownershipAlternative.combinePair }
+              | CCONJ "和", { explanation := "把国家财产和集体财产都纳入保护，不要求同一财产同时归双方。", value := .term prohibitPropertyHarm.ownershipAlternative }
               | NOUN .conj  -- AI 层级原文：名词短语｜集体的
                 | NOUN "集体" =>
                     model collectiveAssets : ObjectId := ⟨"cn.constitution.art12.collectiveAssets"⟩ =>
