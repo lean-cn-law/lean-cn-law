@@ -4,38 +4,58 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelation
 import CnLaw.Kernel.Syntax.Source.Continuity
 import CnLaw.Semantics.Constitution.Editions
 import CnLaw.Kernel.Syntax.Article
+import CnLaw.Semantics.Constitution.EditionRegistry
 
 open CnLaw CnLaw.LegalModel CnLaw.Syntax CnLaw.Semantics.Constitution
 
 
 -- Address depth is independent of the names or number of legal subdivisions.
 namespace NestedSourcePositions
+open CnLaw.Syntax.Static
 
 formalized_article nested retained_from .amended2018 source 7 where
   | S phrase source "1"
-      ({ conclusion := "层级回归。", scopeNote := "测试数据。", value := some () })
-    | NOUN source 7 "1[1].2"
-      | NOUN source 7 "1[1].2.3"
-        | NOUN source 7 "1[1].2.3.4"
-          | NOUN source 7 "1[1].2.3.4.5"
+    | NOUN source "1[1].2"
+      | NOUN source "1[1].2.3"
+        | NOUN source "1[1].2.3.4"
+          | NOUN source "1[1].2.3.4.5"
             | NOUN "甲"
     | PUNCT "。"
 
-#guard (editionFamily.reference? .amended2018).any fun ref =>
-  (nested.reviewProjection.get.findSource? ref (.ordinary 7) "1[1].2.3.4.5").any
-    (·.quotation == "甲") &&
-  (nested.reviewProjection.get.findSource? ref (.ordinary 7) "1[1].2.4.5").isNone
-
 formalized_article skippedParent retained_from .amended2018 source 7 where
   | S phrase2 source "1"
-      ({ conclusion := "层级回归。", scopeNote := "测试数据。", value := some () })
-    | NOUN source 7 "1[1].2"
-      | NOUN source 7 "1[1].2.3.4"
+    | NOUN source "1[1].2"
+      | NOUN source "1[1].2.3.4"
         | NOUN "甲"
     | PUNCT "。"
 
-#guard skippedParent.reviewProjection.get.locatedSources?.isNone
+formalized_article wrongBranch retained_from .amended2018 source 7 where
+  | S phrase3 source "1"
+    | NOUN source "1[1].2"
+      | NOUN source "1[1].4.3"
+        | NOUN "甲"
+    | PUNCT "。"
 
+private def checkSite (article : Article Edition Label Bindings) (owner : Lean.Name) : Option Bool := do
+  let ref ← editionFamily.reference? .amended2018
+  let key := article.key owner
+  let pin : Site := ⟨key,⟨"fixture","digest",7,[1]⟩,.paragraph "1",
+    LawSource.SourceText.inEdition ref 7 "1" "甲。"⟩
+  let db ← (registry editionFamily.reference?
+    (fun id r => if id == key && r == ref then some pin else none)
+    (fun id e => if id == key && e == .amended2018 then some pin else none) [article]).toOption
+  let actual ← (db.atEdition key .amended2018).toOption
+  if let .error .wrongSource := actual.locations then
+    let .error .wrongSource := actual.auditLocal | none
+    return false
+  let located ← actual.locations.toOption
+  let _ ← actual.auditLocal.toOption
+  guard ((located.source? (.sentence "1" 1 [2,3,4,5])).any (·.quotation == "甲") &&
+    (located.source? (.sentence "1" 1 [2,4,5])).isNone)
+  return true
+#guard checkSite nested `phrase == some true
+#guard checkSite skippedParent `phrase2 == some false
+#guard checkSite wrongBranch `phrase3 == some false
 end NestedSourcePositions
 
 private def oldClause := "国家维护社会主义法制的统一和尊严。"

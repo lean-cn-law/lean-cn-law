@@ -1,4 +1,5 @@
 import CnLaw.Kernel.Syntax.Source.Lineage
+import CnLaw.Kernel.Syntax.Tree.Locations
 import CnLaw.Kernel.Syntax.Tree.Competition
 
 /-! Exhaustive checks for a supplied article. Point selection never calls
@@ -65,6 +66,8 @@ def Cursor.termTarget {s : Selected db key} (c : Cursor s) : Except Failure (Ter
 /-- Check local bindings and same-instrument term citations. External
 citations need their own destination and window via resolveIn. -/
 def Selected.auditLocal (s : Selected db key) : Except Failure Unit := do
+  if s.record.tree.index.nodes.any (·.row.grammar.address.isSome) then
+    discard <| s.locations
   for i in [:s.record.tree.index.nodes.size] do
     let some c := Cursor.at? s i | throw .invalidTree
     let label := c.node.row.grammar

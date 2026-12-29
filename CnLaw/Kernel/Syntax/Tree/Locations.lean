@@ -36,10 +36,18 @@ def Selected.locations (selected : Selected db key) : Except Failure (Locations 
   if nodes.isEmpty then throw .invalidTree
   let mut table : Std.TreeMap String Nat := {}
   table := table.insert root.key (nodes.size - 1)
-  for h : i in [:nodes.size] do
-    let some addr := nodes[i].row.grammar.address | continue
+  -- Reverse postorder visits each address before its descendants. Its
+  -- interval ends exactly when the cursor crosses the subtree start.
+  let mut parents : List (Nat × List Nat) := []
+  for j in [:nodes.size] do
+    let i := nodes.size - 1 - j
+    let some node := nodes[i]? | throw .invalidTree
+    let some addr := node.row.grammar.address | continue
+    parents := parents.dropWhile (fun entry => i < entry.1)
     let .sentence p n path := addr | throw .wrongSource
     unless p == label && n == ordinal && !path.isEmpty && !path.contains 0 do throw .wrongSource
+    unless path.dropLast == (parents.head?.map Prod.snd).getD [] do throw .wrongSource
+    parents := (node.start, path) :: parents
     if table.contains addr.key then throw .conflict
     table := table.insert addr.key i
   return ⟨root,table⟩
