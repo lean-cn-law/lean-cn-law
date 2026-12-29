@@ -116,6 +116,7 @@ import CnLaw.Kernel.Syntax.Tree.Adposition
 import CnLaw.Kernel.Syntax.Tree.Audit
 import CnLaw.Kernel.Syntax.Tree.Collective
 import CnLaw.Kernel.Syntax.Tree.Competition
+import CnLaw.Kernel.Syntax.Tree.Completion
 import CnLaw.Kernel.Syntax.Tree.Coordination
 import CnLaw.Kernel.Syntax.Tree.Core
 import CnLaw.Kernel.Syntax.Tree.Facts
@@ -128,6 +129,7 @@ import CnLaw.Kernel.Syntax.Tree.Powers
 import CnLaw.Kernel.Syntax.Tree.Predication
 import CnLaw.Kernel.Syntax.Tree.Projection
 import CnLaw.Kernel.Syntax.Tree.Qualification
+import CnLaw.Kernel.Syntax.Tree.Quantity
 import CnLaw.Kernel.Syntax.Tree.Reading
 import CnLaw.Kernel.Syntax.Tree.Retained
 import CnLaw.Kernel.Syntax.Tree.Retained.Proofs

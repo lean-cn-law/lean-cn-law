@@ -1,0 +1,148 @@
+import CnLaw.Kernel.Syntax.Tree.Facts
+import CnLaw.Kernel.Syntax.Tree.Nominal
+
+/-! Quantities retain both lexical operands. A source-defined measurement
+and an observed count have different evidence requirements. -/
+namespace CnLaw.Syntax.Static
+open CnLaw.Organization CnLaw.Objects CnLaw.Semantics.ComparisonConditions
+
+variable {E : Type} [DecidableEq E] {db : Registry E} {key : ProvisionId} {s : Selected db key}
+
+structure Measure (s : Selected db key) where
+  private mk ::
+  number : Cursor s
+  unit : Cursor s
+  amount : Nat
+  scale : CnLaw.Semantics.ComparisonConditions.Unit
+
+omit [DecidableEq E] in
+def Cursor.measure (phrase : Cursor s) : Except Failure (Measure s) := do
+  let some [n,u] := phrase.children | throw .wrongSource
+  unless n.node.row.grammar.category == .lex .NUM &&
+      n.node.row.grammar.dependency == some .nummod &&
+      u.node.row.grammar.dependency.isNone && n.node.children.isEmpty &&
+      u.node.children.isEmpty do throw .wrongSource
+  let some (.quantityMagnitude amount) := (← n.bound).meaning | throw .missingEvidence
+  let some (.quantityUnit scale) := (← u.bound).meaning | throw .missingEvidence
+  return ⟨n,u,amount,scale⟩
+
+omit [DecidableEq E] in
+private def comparison (phrase : Cursor s) : Except Failure Comparison := do
+  let some parts := phrase.children | throw .invalidTree
+  let [op] := parts.filter (fun part =>
+    let g := part.node.row.grammar
+    part.node.children.isEmpty && g.dependency.isNone &&
+      [PhraseStructure.Cat.lex .VERB, .lex .ADJ].contains g.category)
+    | throw .missingField
+  let some (.numericComparison value) := (← op.bound).meaning | throw .missingEvidence
+  return value
+
+structure MemberBound (s : Selected db key) where
+  private mk ::
+  frame : Cursor s
+  participants : List ObjectId
+  predicate : ObjectId
+  modifier : ObjectId
+  kind : NKind
+  op : Comparison
+  limit : Measure s
+
+def Cursor.memberBound (frame : Cursor s) : Except Failure (MemberBound s) := do
+  let some clause := frame.parent? | throw .invalidTree
+  unless clause.node.row.grammar.category == .S &&
+      frame.node.row.grammar.category == .lex .VERB && frame.node.row.grammar.dependency.isNone do
+    throw .wrongSource
+  let some subject := clause.role .nsubj | throw .missingField
+  let members := (subject.projectedGroup.map (·.members)).getD [subject]
+  let ids ← members.mapM fun m => do (← m.nominalHead).objectId
+  unless ids.Nodup do throw .conflict
+  let some mode := (frame.role .aux).bind Cursor.modality | throw .missingEvidence
+  let some context := frame.role .advcl | throw .missingField
+  let some modifier := context.role .advmod | throw .missingField
+  let some obj := frame.role .obj | throw .missingField
+  return ⟨frame,ids,← context.objectId,← modifier.objectId,mode,← comparison frame,← obj.measure⟩
+
+structure BasisKey where
+  site : Site
+  occurrence : Nat
+  participant : ObjectId
+  predicate : ObjectId
+  modifier : ObjectId
+  caseKey : String
+  deriving DecidableEq
+
+omit [DecidableEq E] in
+def MemberBound.demand (b : MemberBound s) (person : ObjectId) (caseKey : String) :
+    Option BasisKey := do
+  guard (b.participants.contains person)
+  return ⟨s.record.site,b.frame.id,person,b.predicate,b.modifier,caseKey⟩
+
+omit [DecidableEq E] in
+def MemberBound.evaluate (b : MemberBound s) (person : ObjectId) (caseKey : String)
+    (sample : QuantitySample) (bases : List (BasisKey × Basis)) : Option FactStatus := do
+  let wanted ← b.demand person caseKey
+  let some basis := observed bases wanted | return .undetermined
+  let bound : Bound := ⟨b.op,b.limit.amount,b.limit.scale,basis⟩
+  return (QuantityCriterion.exact bound).assessFor caseKey sample none
+
+omit [DecidableEq E] in
+private def universal (c : Cursor s) : Except Failure _root_.Unit := do
+  let some det := c.role .det | throw .missingField
+  let some (.quantifier .universal) := (← det.bound).meaning | throw .wrongSource
+
+omit [DecidableEq E] in
+private def termName (c : Cursor s) : Except Failure Lean.Name := do
+  let [name] := c.node.row.grammar.references.filterMap (fun r =>
+    match r with | .exported n => some n | _ => none)
+    | throw .missingEvidence
+  return name
+
+structure MeasureComparison where
+  private mk ::
+  owner : ObjectId
+  referenceOwner : ObjectId
+  source : Site
+  origin : Nat
+  operation : Comparison
+  magnitude : Nat
+  scale : CnLaw.Semantics.ComparisonConditions.Unit
+
+/-- Both comparands must cite the very same quantity occurrence.
+The operand's owner and distributive scope are checked at its origin. -/
+def Cursor.measureComparison (frame : Cursor s) : Except Failure MeasureComparison := do
+  let some left := frame.role .nsubj | throw .missingField
+  let some right := (frame.role .obl).bind (·.role .obl) | throw .missingField
+  universal left
+  universal right
+  let some owner ← left.nominalOwner | throw .missingEvidence
+  let some other ← right.nominalOwner | throw .missingEvidence
+  let a ← left.nominalHead
+  let b ← right.nominalHead
+  let x ← a.resolve (← termName a)
+  let y ← b.resolve (← termName b)
+  unless x.targetKey == y.targetKey && x.origin.id == y.origin.id do throw .wrongSource
+  let some nominal := x.origin.parent? | throw .missingField
+  let some clause := nominal.parent? | throw .missingField
+  unless clause.node.row.grammar.category == .S && (← nominal.nominalHead).id == x.origin.id do
+    throw .wrongSource
+  let some subject := clause.role .nsubj | throw .missingField
+  universal subject
+  unless (← (← subject.nominalHead).objectId) == other do throw .wrongSource
+  let some phrase := nominal.role .nmod | throw .missingField
+  let amount ← phrase.measure
+  return ⟨owner,other,x.target.record.site,x.origin.id,← comparison frame,amount.amount,amount.scale⟩
+
+def MeasureComparison.evaluate (rule : MeasureComparison) (owner : ObjectId)
+    (amount : Nat) (scale : CnLaw.Semantics.ComparisonConditions.Unit) : Option Bool := do
+  guard (rule.owner == owner && rule.scale == scale)
+  return rule.operation.test amount rule.magnitude
+
+omit [DecidableEq E] in
+theorem MemberBound.with_basis (b : MemberBound s) (person : ObjectId) (caseKey : String)
+    (sample : QuantitySample) (demand : BasisKey) (basis : Basis)
+    (found : b.demand person caseKey = some demand) :
+    b.evaluate person caseKey sample [(demand,basis)] =
+      some ((QuantityCriterion.exact ⟨b.op,b.limit.amount,b.limit.scale,basis⟩).assessFor caseKey sample none) := by
+  simp [MemberBound.evaluate, found, Static.observed]
+
+end CnLaw.Syntax.Static
