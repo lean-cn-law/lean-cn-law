@@ -408,7 +408,7 @@ private def observed40 (k : CommunicationKey Nat) (act : FactStatus) :=
             "依照法律规定的程序","对通信进行检查","外"] &&
       ((node.children.filter (fun id =>
         (index.nodes[id]?).any (fun child =>
-          child.row.grammar.attachment == .adjunction && !child.children.isEmpty))).mapM fun id => do
+          child.row.grammar.adjunction && !child.children.isEmpty))).mapM fun id => do
             let p ← geo.positions[id]?
             return geo.text p) == some
           ["因国家安全或者追查刑事犯罪的需要","由公安机关或者检察机关","依照法律规定的程序"]
