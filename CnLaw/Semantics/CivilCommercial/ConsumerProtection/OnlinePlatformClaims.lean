@@ -274,7 +274,7 @@ example :
   deriving DecidableEq, Repr
 
 @[legal_model] def art44P2JointRule : LegalModel (List Art44P2JointItem) :=
-  art44P2JointSource.literalModel
+  family.literalModel .v2013 44 "2" "网络交易平台提供者明知或者应知销售者或者服务者利用其平台侵害消费者合法权益，未采取必要措施的，依法与该销售者或者服务者承担连带责任。"
     "平台明知或应知且未采取必要措施时承担连带责任。" "仅作该句词项对照载体。" [.jointLiability]
 
 @[legal_model] def art44P2JointMapping : LegalModel.EnumerationMapping art44P2JointRule :=
