@@ -12,7 +12,7 @@ or an absent pin must fail Review.check even if the quotation agrees. -/
 def reviewed2018 (articles : List Author) (article : Author) (owner : Lean.Name)
     (effects : List Lean.Name) (kind : NKind)
     (project : {db : Registry Edition} → {key : ProvisionId} → {s : Selected db key} →
-      Cursor s → NKind → Option Norm) : Review Edition :=
+      Cursor s → NKind → Option Norm) (scope : ComparisonScope := .sentence) : Review Edition :=
   let db : Registry Edition := match History.registryFor articles with
     | .ok database => database
     | .error issue => { reference := fun _ => none, corpus := fun _ _ => none,
@@ -21,7 +21,7 @@ def reviewed2018 (articles : List Author) (article : Author) (owner : Lean.Name)
   let key := article.key owner
   let site := (History.pin articles key .amended2018).getD ⟨key, ⟨"","",.body,[]⟩,.article,
     LawSource.SourceText.inEdition ref .body "" ""⟩
-  ⟨db,.amended2018,ref,site,owner,effects,kind,fun {_} root mode => project root mode⟩
+  ⟨db,.amended2018,ref,site,owner,effects,kind,(fun {_} root mode => project root mode),scope⟩
 
 /-- Keep unreviewed sentences visible. A duplicate or misplaced assessment
 does not make a claim about another source, even for identical wording. -/

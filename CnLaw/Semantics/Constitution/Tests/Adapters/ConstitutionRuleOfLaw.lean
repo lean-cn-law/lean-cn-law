@@ -197,7 +197,8 @@ def compliance : CheckedSentence.Binding Edition :=
 
 def pursuit : CheckedSentence.Binding Edition :=
   ⟨article5,reviewed2018 inputs article5 `accountability
-    [`accountability.modality,`accountability.rule] .duty pursue⟩
+    [`accountability.modality,`accountability.rule] .duty pursue
+    (.discrepancy .penalty "违反宪法和法律的行为")⟩
 
 def privilege : CheckedSentence.Binding Edition :=
   ⟨article5,reviewed2018 inputs article5 `noPrivilege

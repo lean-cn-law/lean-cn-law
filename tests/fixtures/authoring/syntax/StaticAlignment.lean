@@ -45,10 +45,10 @@ private def checks : Bool := Id.run do
     words := Cursor.spelling c :: words
   unless words.reverse == ["甲", "做", "乙", "做乙", "。", "甲做乙。"] do return false
   let review : Review Bool :=
-    ⟨db,false,reference false,pin false,`claim,[`claim.duty],.duty,simplePredication⟩
+    ⟨db,false,reference false,pin false,`claim,[`claim.duty],.duty,simplePredication,.sentence⟩
   let real := snapshot [sample]
   let outcomes := CheckedSentence.regressions ⟨demo, review⟩ real
-  unless outcomes.length == 12 && outcomes.all id do return false
+  unless outcomes.length == 13 && outcomes.all id do return false
   let rejected := fun (a : Article Bool Label Bindings) r base =>
     (CheckedSentence.checkedEvidence ⟨a, r⟩ base).isEmpty
   let changed := { demo with sentences := demo.sentences.map fun (s : Sentence Label Bindings) =>

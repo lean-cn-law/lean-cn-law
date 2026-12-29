@@ -1,5 +1,4 @@
 import CnLawNormVerify.StaticPositions
-import CnLawNormVerify.CheckedAspect
 import CnLawNormVerify.MeaningReferences
 import CnLaw.Kernel.Syntax.Article
 import CnLaw.Kernel.Syntax.Tree.Adposition
@@ -65,9 +64,7 @@ unsafe def discoverCheckedReader (decl : Name) : MetaM Json := do
       ("paragraph", toJson p.paragraph), ("quotation", toJson source.quotation),
       ("reader", toJson owner.toString), ("edition", toJson p.edition),
       ("staticKey", toJson key), ("staticArticle", toJson article.toString)])
-  let aspect := info.type.isAppOf ``CnLawNormVerify.CheckedAspect.Aspect
-  let some model := (if aspect then info.type.getAppArgs[1]?.bind Expr.constName? else some decl)
-    | throwError "Expected a named reviewed model: {decl}"
+  let model := decl
   let some (.defnInfo defn) := env.find? model | throwError "Missing definition: {model}"
   unless defn.type.isAppOf ``LegalModel do throwError "Expected LegalModel: {model}"
   let body := defn.value.consumeMData
@@ -94,13 +91,7 @@ unsafe def discoverCheckedReader (decl : Name) : MetaM Json := do
      ("article", articleJson p.article), ("suffix", articleSuffixJson p.article),
      ("paragraph", toJson p.paragraph), ("quotation", toJson reading.quotation),
      ("reader", toJson reader.toString), ("edition", toJson p.edition)]
-  if aspect then
-    let expr ← Meta.mkAppM ``CnLawNormVerify.CheckedAspect.describe #[toExpr decl.toString, mkConst decl]
-    let description ← Meta.evalExpr Json (mkConst ``Json) expr
-    let .ok terms := description.getObjVal? "terms" | throwError "Missing terms for {decl}"
-    fields := ("terms", terms) :: fields
-    unless history do fields := ("retained", toJson model.toString) :: fields
-  else if fn == ``Versioned.ruleAt? then
+  if fn == ``Versioned.ruleAt? then
     let some (.defnInfo versioned) := env.find? reader | throwError "Missing history: {reader}"
     let [root] := versioned.value.getUsedConstants.toList.filter fun n =>
       n.getString! == "model" && env.getModuleIdxFor? n == some idx &&

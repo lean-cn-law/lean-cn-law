@@ -106,6 +106,14 @@ def modalities (s : Selected db key) : Option (List (Lean.Name × NKind)) := do
       | _ => pure ()
   return effects.reverse
 
+/-- An enumeration compares a restricted aspect of the extraction. A known
+discrepancy must reproduce the independent fields but contributes no coverage.
+Neither changes the legal modality or the complete-record verdict. -/
+inductive ComparisonScope where
+  | sentence
+  | enumeration (extracted : NKind)
+  | discrepancy (extracted : NKind) (actor : String)
+
 /-- The verifier owns this review. The syntax tree stores no projector.
 The dependent type fixes the registry and stable source identity. -/
 structure Review (E : Type) where
@@ -117,6 +125,7 @@ structure Review (E : Type) where
   effects : List Lean.Name
   kind : NKind
   project : {s : Selected registry site.identity} → Cursor s → NKind → Option Norm
+  scope : ComparisonScope
 
 /-- Resolve the registered record once. Reconstruct only the selected
 rows of the supplied author data and compare them to the certified program.

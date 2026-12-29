@@ -1,4 +1,5 @@
 -- @audit-tag norm-projections
+import CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionSovereignty
 import CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionResources
 import CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionCollective
 import CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionEconomy
@@ -61,6 +62,23 @@ open CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.GeneralPrinciple
 
 #guard snapshotMatchesSource source CnLawNational.S.Constitution.S001.statute "2018-03-11"
+
+section
+open CnLawNormVerify.ArticleAlignment CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionSovereignty
+
+private def reviewed2 := [holder,organs,matters]
+
+#guard reviewedVerdicts article2 reviewed2 source == [.agrees,.differs,.agrees]
+#guard reviewedVerdicts article2 [holder,organs,organs,matters] source == [.agrees,.unavailable,.agrees]
+#guard reviewed2.all fun b =>
+  (CnLawNormVerify.CheckedSentence.regressions b source).all id &&
+  (CnLawNormVerify.CheckedSentence.checkedEvidence b source).map (·.aspect) == [.enumeration]
+#guard organs.review.kind == .definition &&
+  (CnLawNormVerify.CheckedSentence.checkedEvidence organs source).map (·.record.kind) == [.power]
+#guard (CnLawNormVerify.CheckedSentence.checkedEvidence
+  { organs with review := { organs.review with scope := .sentence } } source).isEmpty
+
+end
 
 section
 open CnLawNormVerify.ArticleAlignment CnLaw.Objects
@@ -301,6 +319,7 @@ private def change5 (quote : String) (alter : CnLaw.Norm → List CnLaw.Norm) : 
   expected5.set 3 .unavailable
 
 -- Preserve both differences, including the quantifier in the actual subject.
+#guard (CnLawNormVerify.CheckedSentence.regressions pursuit source).all id
 #guard pursuit.review.kind == .duty && (CnLawNormVerify.CheckedSentence.checkedEvidence pursuit source).isEmpty
 #guard answers5 (change5 pursuit.source.quotation (fun r => [{ r with kind := .duty }])) == expected5
 #guard answers5 (change5 pursuit.source.quotation (fun r => [{ r with who := "一切违反宪法和法律的行为" }])) == expected5

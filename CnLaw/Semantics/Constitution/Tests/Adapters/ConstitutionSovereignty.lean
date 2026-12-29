@@ -1,92 +1,96 @@
 -- @audit-support
-import CnLawNormVerify.CheckedAspect
+import CnLaw.Semantics.Constitution.Tests.Adapters.Reviewed
+import CnLaw.Kernel.Syntax.Tree.Nominal
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
-import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization
 
-/-! Preserve the four reviewed extraction checks on the compiled sentences.
-These partial correspondences do not turn the definition into a grant of
-authority or the two conditions into an individual right. -/
+/-! Article 2. Compare the holder, both channels of exercise, the shared
+act and the three matters. A definition of organs confers no authority. -/
 namespace CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionSovereignty
-open CnLawNormVerify
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
-open CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.OrganizationAuthority
-open CnLaw.Semantics.Constitution.LocalOrgans
+open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.Organization CnLaw.LegalModel
+open CnLaw.Semantics.Constitution.GeneralPrinciple
+open CnLawNormVerify CnLawNormVerify.ArticleAlignment CnLaw.Syntax.Static
 
-open CnLawNormVerify.CheckedAspect
-export CnLawNormVerify.CheckedAspect (regressions checkedEvidence describe)
+variable {db : Registry Edition} {key : ProvisionId} {s : Selected db key}
 
-private def first := popularSovereignty.modelAtKnown .amended2018
-private def second := powerOrgans.modelAtKnown .amended2018
-private def third := publicManagement.modelAtKnown .amended2018
+private def inputs := [article1,article2]
 
-def holder : Aspect first ObjectId where
-  select m := if m.state == stateNature.subject && m.quantifier == .universal &&
-      m.power.key == "cn.constitution.allPower" && m.holder.key == "cn.constitution.people"
-    then [m.relation] else []
-  mapping := { entries := [(String.join (popularSovereignty.components.dropLast.map (·.text)),
-    [⟨"cn.constitution.art2.belongsToPeople"⟩])] }
-  compare mapping :=
-    { relation := .purpose, actor := "中华人民共和国",
-      decode := fun text => mapping.decode ("中华人民共和国的" ++ text) }
+private def ownership (root : Cursor s) (kind : NKind) : Option Norm := do
+  let [subject,predicate,stop] ← root.children | none
+  let [scope,body] ← subject.children | none
+  let [country,particle] ← scope.children | none
+  let [allPower,power] ← body.children | none
+  let [act,people] ← predicate.children | none
+  guard ((← country.objectId.toOption) == ⟨"cn-prc"⟩ &&
+    (← allPower.binding).meaning == some (.quantifier .universal) &&
+    power.identity == some ⟨"cn.constitution.allPower"⟩ &&
+    act.identity == some ⟨"cn.constitution.art2.belongsToPeople"⟩ &&
+    people.identity == some ⟨"cn.constitution.people"⟩ && particle.spelling == "的" && stop.spelling == "。")
+  return {kind, who := country.spelling, what := body.spelling ++ predicate.spelling, quote := s.record.site.source.quotation}
 
-def organs : Aspect second ObjectRef where
-  select m :=
-    if m.exercise.actor == first.expected.holder && powerOrgans.statePower.key == "cn.constitution.statePower" &&
-        powerOrgans.levelQuantifier == .universal &&
-        m.exercise.action == powerOrgans.action &&
-        m.exercise.target == powerOrgans.statePower && m.exercise.channels == [powerOrgans.npc, powerOrgans.localCongress] &&
-        powerOrgans.identificationOf == (.definition, stateNature.subject, powerOrgans.statePower, [powerOrgans.npc, powerOrgans.localCongress])
-    then m.exercise.channels else []
-  mapping := { entries := [("全国人民代表大会",[.object npcOrgId]),
-    ("地方各级人民代表大会",[.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩])] }
-  compare mapping :=
-    { relation := .authority, focus := .subject "行使国家权力", auditModelOmissions := true,
-      decode := decodeCoveredClauses "和" mapping.decode }
+def exercise (root : Cursor s) (kind : NKind) : Option Norm := do
+  let [subject,copula,objects,_] ← root.children | none
+  let [modifier,organ] ← subject.children | none
+  let [actor,act,target,_] ← modifier.children | none
+  let [country,power] ← target.children | none
+  let [national,localBody] := (← objects.coordination).members | none
+  let [levels,_] ← localBody.children | none
+  let [_,levelGroup] ← levels.children | none
+  let [allLevels,level] ← levelGroup.children | none
+  guard (subject.node.row.grammar.dependency == some .nsubj &&
+    actor.node.row.grammar.dependency == some .nsubj &&
+    target.node.row.grammar.dependency == some .obj && objects.node.row.grammar.dependency == some .obj &&
+    (← actor.objectId.toOption) == ⟨"cn.constitution.people"⟩ &&
+    act.identity == some ⟨"cn.constitution.art2.exerciseStatePower"⟩ &&
+    (← country.objectId.toOption) == ⟨"cn-prc"⟩ && power.identity == some ⟨"cn.constitution.statePower"⟩ &&
+    organ.identity == some ⟨"cn.constitution.statePowerOrgan"⟩ && copula.modality == some .definition &&
+    (← allLevels.binding).meaning == some (.quantifier .universal) &&
+    level.identity == some ⟨"cn.constitution.art2.organLevel"⟩ &&
+    (← national.binding).referent == some (.object ⟨"cn-npc"⟩) &&
+    (← localBody.binding).referent == some (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩))
+  return {kind, who := objects.spelling, what := act.spelling ++ target.spelling, quote := s.record.site.source.quotation}
 
-def exercise : Aspect second (ObjectRef × ObjectId) where
-  select m := (organs.select m).filterMap fun ref => do
-    let link ← m.exercise.via? ref
-    guard (link.participants true == first.expected.holder && link.participants false == powerOrgans.statePower)
-    return (ref, link.property)
-  mapping := { entries := [(String.join (powerOrgans.components.dropLast.map (·.text)),
-                 [(.object npcOrgId, ⟨"cn.constitution.art2.exerciseStatePower"⟩),
-                  (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩, ⟨"cn.constitution.art2.exerciseStatePower"⟩)])]
-               termsPresent := by simp; decide }
-  compare _ :=
-    { relation := .authority, focus := .subject "行使国家权力", auditModelOmissions := true,
-      decode := fun text => do
-        let refs ← (organs.compare organs.mapping).decode text
-        return refs.map fun ref => (ref, powerOrgans.action) }
+def management (root : Cursor s) (kind : NKind) : Option Norm := do
+  let [actor,predicate,_] ← root.children | none
+  let [basis,_,channels,_,actions] ← predicate.children | none
+  let [first,_,second,_,third] ← actions.children | none
+  guard ((← actor.objectId.toOption) == ⟨"cn.constitution.people"⟩ &&
+    actor.node.row.grammar.dependency == some .nsubj)
+  for (step,expected) in [first,second,third].zip ["stateAffairs","economyCultureAffairs","socialAffairs"] do
+    let [act,object] ← step.children | none
+    let [_,head] ← object.children | none
+    guard ((← act.objectId.toOption) == ⟨"cn.constitution.art2.managePublicAffairs"⟩ &&
+      head.identity == some ⟨"cn.constitution." ++ expected⟩)
+  let plan ← (interpret (← (query s `publicManagement).toOption)).toOption
+  guard (plan.inputs == [`publicManagement.legalBasis,`publicManagement.channels])
+  let statuses := [FactStatus.established,.negated,.undetermined]
+  for law in statuses do
+    for means in statuses do
+      guard (plan.evaluate (fun name => if name == `publicManagement.legalBasis then law else means) ==
+        law.and means)
+  let [intro,text] ← basis.children | none
+  let [_,ways] ← channels.children | none
+  let [_,forms] ← ways.children | none
+  let [_,_,form] ← forms.children | none
+  let [_,law] ← text.children | none
+  guard (law.identity == some ⟨"cn.constitution.art2.legalBasis"⟩ &&
+    form.identity == some ⟨"cn.constitution.channelsAndForms"⟩)
+  return {kind, who := actor.spelling, what := predicate.spelling, cond := [intro.spelling ++ text.spelling], quote := s.record.site.source.quotation}
 
-def matters : Aspect third (ObjectId × ObjectId) where
-  select m :=
-    if m.management.effect.1 == .right && m.management.effect.2.1 == m.actor &&
-        m.management.effect.2.2.map (fun step => (step.1, step.2.1)) ==
-          [m.stateAffairs, m.economyCulture, m.socialAffairs].map (m.action, ·) &&
-        m.actor == first.expected.holder && m.action.key == "cn.constitution.art2.managePublicAffairs" &&
-        publicManagement.manageEconomy == m.action && publicManagement.manageSociety == m.action &&
-        publicManagement.legalBasis.key == "cn.constitution.art2.legalBasis" &&
-        publicManagement.channels.key == "cn.constitution.channelsAndForms" &&
-        m.management.activeStatus (.established, fun _ => .established) == .established &&
-        [publicManagement.legalBasis, publicManagement.channels].all (fun required =>
-          m.management.activeStatus (.established,
-            fun key => if key == required then .negated else .established) == .negated)
-    then [m.stateAffairs, m.economyCulture, m.socialAffairs].map (m.action, ·) else []
-  mapping := { entries := [(String.join (publicManagement.components.dropLast.map (·.text)),
-                 [(publicManagement.action, ⟨"cn.constitution.stateAffairs"⟩),
-                  (publicManagement.action, ⟨"cn.constitution.economyCultureAffairs"⟩),
-                  (publicManagement.action, ⟨"cn.constitution.socialAffairs"⟩)])]
-               termsPresent := by simp; decide }
-  compare mapping :=
-    { relation := .right, actor := "人民", prerequisites := ["依照法律规定"], auditModelOmissions := true,
-      decode := fun text => mapping.decode ("人民" ++ text) }
+def holder : CheckedSentence.Binding Edition :=
+  ⟨article2,reviewed2018 inputs article2 `popularSovereignty [`popularSovereignty.modality]
+    .purpose ownership (.enumeration .purpose)⟩
 
--- Changing only the supplied rule must change the audit outcome.
-#guard
-  let source := third.expected
-  let weakened := { source.management with
-    applies := fun (scope, observe) => scope.and (observe publicManagement.channels) }
-  !(matters.select source).isEmpty &&
-    (matters.select { source with management := weakened }).isEmpty
+def organs : CheckedSentence.Binding Edition :=
+  ⟨article2,reviewed2018 inputs article2 `powerOrgans [`powerOrgans.identification]
+    .definition exercise (.enumeration .power)⟩
+
+def matters : CheckedSentence.Binding Edition :=
+  ⟨article2,reviewed2018 inputs article2 `publicManagement [`publicManagement.management]
+    .right management (.enumeration .right)⟩
+
+#guard holder.describe.isSome
+#guard organs.describe.isSome
+#guard matters.describe.isSome
 
 end CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionSovereignty

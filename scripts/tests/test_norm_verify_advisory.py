@@ -1270,15 +1270,17 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
         rows = [dict(anchor, module=owner, reader=tree["sentence"], retained=model["declaration"],
                      declaration=n, terms=["fixture"])
                 for n, (_, paragraph, _) in ORGANIZATION_ASPECTS.items() if paragraph == "3"]
+        # Historical input format, independent of the current production registrations.
+        reviewers = {row["declaration"]: ("cn_01_001", "2018-03-11") for row in rows}
         self.assertEqual(len(rows), 2)
         for positions in ([], [tree, tree], [dict(tree, sentence="other")], [dict(tree, edition="old")],
                           [dict(tree, quotation="other")], [dict(tree, paragraph="2")]):
             with self.assertRaises(ValueError):
-                v.attach_reviews([dict(model, mappedText=[])], rows, positions, reviewers=repository_contracts()[0])
+                v.attach_reviews([dict(model, mappedText=[])], rows, positions, reviewers=reviewers)
         with self.assertRaises(ValueError):
-            v.attach_reviews([], rows, [tree], reviewers=repository_contracts()[0])
+            v.attach_reviews([], rows, [tree], reviewers=reviewers)
         reader = dict(model, mappedText=[])
-        v.attach_reviews([reader], rows, [tree], reviewers=repository_contracts()[0])
+        v.attach_reviews([reader], rows, [tree], reviewers=reviewers)
         self.assertEqual(reader["checkedAspects"], [r["declaration"] for r in rows])
         self.assertEqual(tree["mappedText"], [dict(kind="ordered")])
 
@@ -1307,11 +1309,13 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
         names = [name for name, (h, _, _) in SOVEREIGNTY_ASPECTS.items() if h == history]
         self.assertEqual(len(names), 2)
         rows = [dict(model, reader=history, declaration=name, terms=["fixture"]) for name in names]
+        # Historical input format, independent of the current production registrations.
+        reviewers = {row["declaration"]: ("cn_01_001", "2018-03-11") for row in rows}
         for models in ([], [model, model], [dict(model, edition="old")], [dict(model, models=[])],
                        [dict(model, mappedText=[])], [dict(model, quotation="other")]):
             with self.assertRaises(ValueError):
-                v.attach_reviews(models, rows, reviewers=repository_contracts()[0])
-        v.attach_reviews([model], rows, reviewers=repository_contracts()[0])
+                v.attach_reviews(models, rows, reviewers=reviewers)
+        v.attach_reviews([model], rows, reviewers=reviewers)
         self.assertEqual(model["checkedAspects"], names)
         before = [dict(owner=owner, key=prefix + [SOVEREIGNTY_ASPECTS[n][2], "enumeration"]) for n in names]
         after = [dict(owner=owner, key=prefix + [n, "typedAspect"]) for n in names]
@@ -1377,27 +1381,29 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
     def test_land_ownership_is_specific_to_one_reviewed_history(self):
         from generation import build_norm_verify as v
         ns = "CnLaw.Semantics.Constitution.Land."
-        binding = dict(module=LAND_OWNER, directModel=True, registration="registered",
+        binding = dict(module=LAND_OWNER, kind="realized_positions", registration="registered",
                        law="cn_01_001", edition="2018-03-11", article=10, suffix=0,
-                       paragraph="1", quotation="fixture", declaration="Fixture.rule",
-                       models=[ns + "urbanLandHistory"], mappedText=[{"kind": "ordered"}])
-        v.attach_reviews([binding], [dict(binding, declaration=LAND_CHECK + ".current", reader=ns + "urbanLandHistory")], reviewers=repository_contracts()[0])
+                       paragraph="1", quotation="fixture", declaration=ns + "article10",
+                       sentence=ns + "urbanLand", staticKey="fixture/10/1", mappedText=[{"kind": "ordered"}])
+        name = LAND_CHECK + ".ownership"
+        review = dict(binding, declaration=name, reader=binding["sentence"], staticArticle=binding["declaration"])
+        v.attach_reviews([], [review], [binding], reviewers=repository_contracts()[0])
         check = v.sentence_projection(binding, "Fixture.snapshot")
-        self.assertEqual(check["arguments"][1]["declaration"], LAND_CHECK + ".current")
+        self.assertEqual(check["arguments"][0]["declaration"], name)
         self.assertIn(check["function"], v.required_projection_functions(repository_contracts()[1]))
         source = dict(declaration="Fixture.snapshot", law=binding["law"], edition=binding["edition"],
-                      comparisons=[dict(adapter=LAND_CHECK, checks=["current"], report="projection")],
+                      comparisons=[dict(adapter=LAND_CHECK, checks=["ownership"])],
                       effective="2018-03-11", sha256="1"*64, items="Fixture.N.items",
                       statute="Fixture.S.statute", fingerprint="Fixture.S.sha256")
         driver, _, count = v.render_article_coverage(
             [binding], {"Fixture": [check]}, {"Fixture.snapshot": source}, {binding["module"]})
         self.assertEqual(count, 1)
-        self.assertIn(LAND_CHECK + ".checkedEvidence", driver)
-        self.assertEqual(driver.count(LAND_CHECK + ".results Fixture.snapshot"), 1)
-        self.assertIn(LAND_CHECK + ".projection).sentences.filter", driver)
-        self.assertIn("normverify_projection_value%", driver)
-        for change in (dict(edition="2004-03-14"), dict(models=binding["models"] * 2),
-                       dict(models=[ns + "collectiveLandHistory"]), dict(mappedText=[])):
+        self.assertIn("CheckedSentence.checkedEvidence " + name, driver)
+        self.assertEqual(driver.count("CheckedSentence.verdict " + name + " Fixture.snapshot"), 1)
+        self.assertNotIn("normverify_projection_value%", driver)
+        for change in (dict(edition="2004-03-14"), dict(mappedText=binding["mappedText"] * 2),
+                       dict(sentence=ns + "collectiveLand"), dict(mappedText=[]),
+                       dict(staticKey="fixture/10/2"), dict(declaration=ns + "article11")):
             self.assertIsNone(v.sentence_projection(dict(binding, **change), "Fixture.snapshot"))
 
     def test_collective_comparisons_do_not_promote_the_operating_system(self):
