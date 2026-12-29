@@ -391,6 +391,16 @@ open CnLaw.LawSource
     (supporting := [{ source := civil1154Full, role := .relatedProvision, scopeNote := "第1154条完整五项列举文本，作为逐项投影词项来源。" }])
     (externalFacts := ["放弃继承、放弃受遗赠、丧失继承权、丧失受遗赠权、先于遗嘱人死亡或终止的事实状态；遗嘱无效与未处分的范围；遗赠扶养协议是否另有安排。"])
 
+/-- 绑定公开输出与内部分区汇总的连接：将 `willIntestateFallbackBinding.expected`
+中的三个金额函数分别应用于任意 `facts`、`parts`，所得三元组恰等于 `summarize facts parts`。
+由此公开绑定的三个金额输出与 `summarize_partition` 直接衔接；即使只改动绑定元组中的
+金额函数，也会破坏此等式。 -/
+theorem binding_amounts_eq_summarize (facts : List BeneficiaryFacts) (parts : List EstatePart) :
+    (willIntestateFallbackBinding.expected.2.1 facts parts,
+      willIntestateFallbackBinding.expected.2.2.1 facts parts,
+      willIntestateFallbackBinding.expected.2.2.2 facts parts) = summarize facts parts := by
+  rfl
+
 /-- 《民法典》第 1154 条五项法定回退情形的规范要素。 -/
 @[legal_model, legal_non_action]
 inductive Art1154NormClause where
