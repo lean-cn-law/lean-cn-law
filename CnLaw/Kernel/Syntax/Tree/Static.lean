@@ -1,6 +1,7 @@
 import CnLaw.Kernel.Syntax.Static
 import CnLaw.Kernel.Syntax.Model.SourcePayload
-import CnLaw.Kernel.Syntax.Tree.Coordination
+import CnLaw.Kernel.Syntax.Tree.Reading
+import Linglib.Semantics.ClauseLinking
 
 /-! Direct dependencies, shared modification and argument binding on
 the same checked source index. All paths are local to the selection. -/
@@ -25,6 +26,23 @@ structure ReferentReading where
   reason : String
   deriving DecidableEq
 
+deriving instance DecidableEq for LocalSyntaxCandidate
+deriving instance DecidableEq for ConfirmedApposition
+
+/-- Optional attachment facts are independent of a review rendering. -/
+structure Attachment where
+  syntaxRef : Option Lean.Name := none
+  syntaxCandidates : List LocalSyntaxCandidate := []
+  confirmedApposition : Option ConfirmedApposition := none
+  pairedWith : Option Lean.Name := none
+  controlledSubject : Bool := false
+  scope : List (String × String) := []
+  deriving DecidableEq
+
+inductive Projection where
+  | property | measure | nominalList
+  deriving DecidableEq
+
 structure Label where
   category : PhraseStructure.Cat
   dependency : Option UD.DepRel := none
@@ -34,6 +52,11 @@ structure Label where
   facets : List LegalModel.ReviewScopeFacet := []
   slot : Option SourceRelationSlot := none
   readings : List ReferentReading := []
+  details : Attachment := {}
+  link : Option Clause.Linking := none
+  address : Option LawSource.ArticlePosition := none
+  segments : List (Lean.Name × List String) := []
+  expected : List (Lean.Name × Projection) := []
   deriving DecidableEq
 
 variable {E Value : Type} {db : Archive E Label Value} {key : ProvisionId}

@@ -36,6 +36,10 @@ private structure Fields where
   facets : Option Term := none
   slot : Option Term := none
   readings : Option Term := none
+  details : Array (TSyntax ``Lean.Parser.Term.structInstField) := #[]
+  address : Option Term := none
+  segments : Array Term := #[]
+  expected : Array Term := #[]
   values : Array Term := #[]
   input : Option Name := none
   distribution : Option Term := none
@@ -54,7 +58,29 @@ private def link (v : Term) : MacroM Term := do
   | `(.termAtType $id:ident) => `(Link.termAtType $(quote id.getId))
   | _ => Macro.throwErrorAt v "expected a typed source link"
 
-private def annotations (f : Fields) (note : Term) : MacroM Fields := do
+private def exportName (owner key : Name) : Name :=
+  if key.getRoot == `_root_ then key.replacePrefix `_root_ .anonymous else owner ++ key
+
+/-- Unwrap declarations attached to a phrase. An arbitrary function
+changing the node is never evaluated by this pass. -/
+private partial def declarations (owner node : Name) (f : Fields) (body : Term) : MacroM Fields := do
+  match body with
+  | `($id:ident) =>
+    if id.getId != node then Macro.throwErrorAt id "expected the same source node"
+    return f
+  | `(model $id:ident $[: $ty:term]? := $v:term => $rest:term) =>
+    declarations owner node (← bound f (owner ++ id.getId) ty v) rest
+  | `(export_term $id:ident => $rest:term) =>
+    declarations owner node { f with exports := f.exports.push (exportName owner id.getId) } rest
+  | `(use_term $target:ident as $id:ident => $rest:term) =>
+    let edge ← `(Link.exported $(quote target.getId))
+    declarations owner node { f with references := f.references.push edge, names := f.names.push (owner ++ id.getId) } rest
+  | `(use_term $target:ident => $rest:term) =>
+    let edge ← `(Link.exported $(quote target.getId))
+    declarations owner node { f with references := f.references.push edge } rest
+  | _ => Macro.throwErrorAt body "expected static declarations at this occurrence"
+
+private def annotations (owner : Name) (f : Fields) (note : Term) : MacroM Fields := do
   let `({ $fields:structInstField,* }) := note | Macro.throwErrorAt note "expected a source annotation"
   let mut result := f
   let mut seen : NameSet := {}
@@ -69,6 +95,11 @@ private def annotations (f : Fields) (note : Term) : MacroM Fields := do
     | `referentReadings => result := { result with readings := some v }
     | `scopeFacets => result := { result with facets := some v }
     | `relationSlot => result := { result with slot := some v }
+    | `formalization =>
+      let `(fun $node:ident => $body:term) := v | Macro.throwErrorAt v "expected local declarations"
+      result ← declarations owner node.getId result body
+    | `syntaxRef | `syntaxCandidates | `confirmedApposition | `pairedWith | `controlledSubject | `scope =>
+      result := { result with details := result.details.push field }
     | `description | `explanation => pure ()
     | _ => Macro.throwErrorAt key "unsupported semantic annotation in static source"
   return result
@@ -81,7 +112,7 @@ private partial def payload (owner : Name) (f : Fields) (body : Term) : MacroM F
     payload owner { f with names := f.names.push (owner ++ id.getId), references := f.references.push (← `(Link.exported $(quote target.getId))) } rest
   | `(use_term $target:ident => $rest:term) =>
     payload owner { f with references := f.references.push (← `(Link.exported $(quote target.getId))) } rest
-  | _ => annotations f body
+  | _ => annotations owner f body
 
 private def row (tag : Ident) (marks : Array Ident) (shape : Term) (f : Fields)
     (group : Option ConditionGrouping := none) : MacroM Term := do
@@ -91,7 +122,19 @@ private def row (tag : Ident) (marks : Array Ident) (shape : Term) (f : Fields)
   if !exceptionMarks.isEmpty && (tag.getId != `S || exceptionMarks.size != 1) then
     Macro.throwErrorAt tag "exception requires one actual clause"
   let edge ← if exceptionMarks.isEmpty then `(Use.premise) else `(Use.exception)
-  let (kinds, deps) := syntaxMarks.partition fun m => [`projection,`adjunction].contains m.getId
+  let (links, roleMarks) := syntaxMarks.partition fun m => [`conditional,`purpose,`contrast].contains m.getId
+  if links.size > 1 then Macro.throwErrorAt tag "multiple governing relations"
+  let linking ← match (links[0]? : Option Ident) with
+    | some m => `(some $(mkIdentFrom m (`Clause.Linking ++ m.getId)))
+    | none => `(none)
+  let (modes, ordinary) := roleMarks.partition fun m => [`not,`all,`any].contains m.getId
+  let negated := modes[0]?.any (·.getId == `not)
+  let ops := if negated then modes.extract 1 modes.size else modes
+  if ops.size > 1 || ops.any (·.getId == `not) then Macro.throwErrorAt tag "invalid logical group"
+  let op := ops[0]?.map fun m => if m.getId == `any then ConditionGrouping.any else .all
+  if op.isSome && group.isSome && op != group then Macro.throwErrorAt tag "conflicting logical groups"
+  let group := op.orElse (fun _ => group) |>.orElse fun _ => if negated then some .all else none
+  let (kinds, deps) := ordinary.partition fun m => [`projection,`adjunction].contains m.getId
   if kinds.size > 1 || deps.size > 1 then Macro.throwErrorAt tag "ambiguous dependency or attachment"
   let relation ← match (deps[0]? : Option Ident) with
     | some rel => `(some $(mkIdentFrom rel (`UD.DepRel ++ rel.getId)))
@@ -107,6 +150,7 @@ private def row (tag : Ident) (marks : Array Ident) (shape : Term) (f : Fields)
     | some .any => `(some .any)
     | some (.not _) => Macro.throwErrorAt tag "negation must bind an explicit condition group"
     | none => `(none)
+  let operation ← if negated then `(Option.map ConditionGrouping.not $operation) else pure operation
   let facets ← match f.facets with
     | some v => pure v
     | none => `([])
@@ -116,9 +160,16 @@ private def row (tag : Ident) (marks : Array Ident) (shape : Term) (f : Fields)
   let readings ← match f.readings with
     | some v => pure v
     | none => `([])
+  let details := f.details
+  let metadata ← if details.isEmpty then `(({} : Attachment)) else `(({ $details:structInstField,* } : Attachment))
+  let address ← match f.address with
+    | some a => pure a
+    | none => `(none)
+  let segments := f.segments
+  let expected := f.expected
   let links := f.references
   `(Row.mk $shape (Label.mk $pos $relation $attachment $distribution
-      [$links,*] $facets $slot $readings)
+      [$links,*] $facets $slot $readings $metadata $linking $address [$segments,*] [$expected,*])
       $(quote f.names.toList) $values $(quote f.input) $operation $edge $(quote f.exports.toList))
 
 private def timed (domain data : Term) (window : Option (TSyntax `articleNodeWindow)) :
@@ -136,6 +187,44 @@ private def timed (domain data : Term) (window : Option (TSyntax `articleNodeWin
       | _ => Macro.throwErrorAt w "invalid temporal selection"
   `(TimedRow.mk $data $bounds [])
 
+private def projection (ty : Term) : MacroM Term := do
+  match ty with
+  | `(SourceMeasuredNominal) => `(Projection.measure)
+  | `((PropertyAttribution ObjectId ObjectId)) => `(Projection.property)
+  | `((List SourceNominalFrame)) => `(Projection.nominalList)
+  | _ => Macro.throwErrorAt ty "unknown typed structural projection"
+
+private def specField (owner : Name) (f : Fields) (spec : TSyntax `articlePhraseExport) :
+    MacroM Fields := do
+  match spec with
+  | `(articlePhraseExport| as $id:ident : $ty:term) =>
+    let key := owner ++ id.getId
+    let expected ← `(($(quote key), $(← projection ty)))
+    return { f with names := f.names.push key, expected := f.expected.push expected }
+  | `(articlePhraseExport| as $id:ident) | `(articlePhraseExport| model $id:ident) =>
+    return { f with names := f.names.push (owner ++ id.getId) }
+  | `(articlePhraseExport| model $id:ident $[: $ty:term]? := $v:term) =>
+    bound f (owner ++ id.getId) ty v
+  | `(articlePhraseExport| condition $id:ident) =>
+    if f.input.isSome then Macro.throwErrorAt spec "duplicate condition input"
+    return { f with input := some (owner ++ id.getId) }
+  | `(articlePhraseExport| use_term $id:ident) =>
+    return { f with references := f.references.push (← `(Link.exported $(quote id.getId))) }
+  | `(articlePhraseExport| export_term $id:ident) =>
+    return { f with exports := f.exports.push (exportName owner id.getId) }
+  | `(articlePhraseExport| export_term $id:ident [$pieces:str,*]) =>
+    let name := exportName owner id.getId
+    let parts := pieces.getElems.map (·.getString)
+    if parts.isEmpty || parts.any String.isEmpty then Macro.throwErrorAt id "empty term segment"
+    let entry ← `(($(quote name), $(quote parts.toList)))
+    return { f with exports := f.exports.push name, segments := f.segments.push entry }
+  | `(articlePhraseExport| source $addr:articleSourceParagraph) =>
+    if f.address.isSome then Macro.throwErrorAt spec "duplicate source address"
+    let `(articleSourceParagraph| $txt:str) := addr | Macro.throwErrorAt addr "expected a fixed relative address"
+    if (LawSource.ArticlePosition.parse? txt.getString).isNone then Macro.throwErrorAt txt "invalid source address"
+    return { f with address := some (← `(LawSource.ArticlePosition.parse? $txt)) }
+  | _ => Macro.throwErrorAt spec "unsupported static phrase attribute"
+
 private partial def emit (domain : Term) (owner : Name) (raw : TSyntax `articleIndentedLine)
     (out : Array Term) : MacroM (Array Term) := do
   let line : TSyntax `articleIndentedLine := ⟨inferCollectedDependencies raw.raw⟩
@@ -144,11 +233,17 @@ private partial def emit (domain : Term) (owner : Name) (raw : TSyntax `articleI
     let shape ← `(Shape.token $text)
     return out.push (← timed domain (← row tag dep.toArray shape f) window)
   match lexicalCoordinator line with
+  | `(articleIndentedLine| | $tag:ident $text:str $[$w:articleNodeWindow]? use_term $id:ident $[, $note:term]?) =>
+    let f : Fields := {references := #[(← `(Link.exported $(quote id.getId)))]}
+    let fields ← match note with
+      | some n => annotations owner f n
+      | none => pure f
+    leaf tag text none fields w
   | `(articleIndentedLine| | $tag:ident $text:str $[. $d:ident]?) => leaf tag text d {}
   | `(articleIndentedLine| | $tag:ident $text:str $[. $d:ident]? $[$window:articleNodeWindow]? as $id:ident $[, $note:term]?) =>
     let f : Fields := { names := #[owner ++ id.getId] }
     let fields ← match note with
-      | some n => annotations f n
+      | some n => annotations owner f n
       | none => pure f
     leaf tag text d fields window
   | `(articleIndentedLine| | $tag:ident $text:str $[. $d:ident]? $window:articleNodeWindow $[=> $body:term]?) =>
@@ -157,24 +252,12 @@ private partial def emit (domain : Term) (owner : Name) (raw : TSyntax `articleI
       | none => pure {}
     leaf tag text d fields (some window)
   | `(articleIndentedLine| | $tag:ident $text:str $[. $d:ident]? , $note:term) =>
-    leaf tag text d (← annotations {} note)
+    leaf tag text d (← annotations owner {} note)
   | `(articleIndentedLine| | $tag:ident $text:str $[. $d:ident]? $[export_term $id:ident]? => $body:term) =>
     leaf tag text d (← payload owner { exports := id.toArray.map (fun n => owner ++ n.getId) } body)
   | `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $[$window:articleNodeWindow]? $specs:articlePhraseExport* $children:articleIndentedLine* $[, $note:term]?) =>
-    let mut f : Fields := {}
-    for spec in specs do
-      match spec with
-      | `(articlePhraseExport| as $id:ident) | `(articlePhraseExport| model $id:ident) =>
-        f := { f with names := f.names.push (owner ++ id.getId) }
-      | `(articlePhraseExport| model $id:ident $[: $ty:term]? := $v:term) =>
-        f ← bound f (owner ++ id.getId) ty v
-      | `(articlePhraseExport| condition $id:ident) =>
-        if f.input.isSome then Macro.throwErrorAt spec "duplicate condition input"
-        f := { f with input := some (owner ++ id.getId) }
-      | `(articlePhraseExport| export_term $id:ident) =>
-        f := { f with exports := f.exports.push (owner ++ id.getId) }
-      | _ => Macro.throwErrorAt spec "unsupported static phrase attribute"
-    if let some n := note then f ← annotations f n
+    let mut f ← specs.foldlM (fun acc spec => specField owner acc spec) {}
+    if let some n := note then f ← annotations owner f n
     let groups := children.filterMap conditionLink?
     if groups.any (fun g => some g != groups[0]?) then Macro.throwErrorAt line "mixed condition links"
     let rows ← children.foldlM (fun acc child => emit domain owner child acc) out
