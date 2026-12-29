@@ -131,8 +131,8 @@ formalized_article audit retained_from .enacted2020 where
         def declaration(name, stop):
             start = original.index(f"formalized_article {name} ")
             return original[start:original.index(stop, start)]
-        group = declaration("collectionExample", "\nexample : ((grouped.components")
-        reviewed = declaration("reviewedExample", "\n#guard described.components")
+        group = declaration("collectionExample", "\n-- STATIC-BOUNDARY-END collectionExample")
+        reviewed = declaration("reviewedExample", "\n-- STATIC-BOUNDARY-END reviewedExample")
         # The static source has an actual direct conjunction, not an eagerly
         # generated collection binding. Keep explicit lexical references distinct.
         header = r'''import CnLaw.Kernel.Syntax.Article
@@ -197,8 +197,8 @@ end FixtureCheck
         original = (ROOT / "tests/fixtures/authoring/syntax/AuthorMinimalArticle.lean").read_text(encoding="utf8")
         marker = '        | ADP "of"'
         start = original.index("formalized_article modifierExample ")
-        end = original.index("\nexample : qualified.model", start)
-        article = original[start:end].replace("    model headValue : ObjectId := qualified.target\n", "")
+        end = original.index("\n-- STATIC-BOUNDARY-END modifierExample", start)
+        article = original[start:end]
         # The selected source index retains the head, its local attachment,
         # and actual identity at both occurrences; no materialized model field.
         header = r'''import CnLaw.Kernel.Syntax.Article
