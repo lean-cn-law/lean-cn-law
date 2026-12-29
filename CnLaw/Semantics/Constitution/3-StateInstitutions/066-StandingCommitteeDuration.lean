@@ -57,7 +57,7 @@ formalized_article article66
             | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as successorElector =>
                 { explanation := "选出新常委会的机关。" }
           | VERB "选出" =>
-              model completion := FactStatus.not =>
+              model completion : SourceOperation := .negation =>
                 { explanation := "选出新常委会时原常委会的履职延续结束；缺证时继续待定。" }
           | NOUN  -- AI 层级原文：名词短语｜新的常务委员会
             | ADJ .adjunction  -- AI 层级原文：形容词短语·修饰｜新的

@@ -49,7 +49,7 @@ formalized_article article100
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在不同宪法、法律、行政法规相抵触的前提下
         | ADP "在", { explanation := "引出制定前提。", value := .term provinceLegislation.premise }
         | VERB  -- AI 层级原文：动词短语｜不同宪法、法律、行政法规相抵触
-          | ADV "不" => model negate := Bool.not => { explanation := "否定抵触，缺证不等于不抵触。" }
+          | ADV "不" => model negate : SourceOperation := .booleanComplement => { explanation := "否定抵触，缺证不等于不抵触。" }
           | ADP "同", { explanation := "引出比较对象。", value := .term provinceLegislation.conflict }
           | NOUN as standards  -- AI 层级原文：名词短语｜宪法、法律、行政法规
             | NOUN "宪法" =>
@@ -113,7 +113,7 @@ formalized_article article100
         -- AI 层级原文：介词短语·修饰｜在不同宪法、法律、行政法规和本省、自治区的地方性法规相抵触的前提下
         | ADP "在", { explanation := "引出制定前提。", value := .term cityLegislation.premise }
         | VERB  -- AI 层级原文：动词短语｜不同宪法、法律、行政法规和本省、自治区的地方性法规相抵触
-          | ADV "不" => model negate := Bool.not => { explanation := "否定抵触，缺证不等于不抵触。" }
+          | ADV "不" => model negate : SourceOperation := .booleanComplement => { explanation := "否定抵触，缺证不等于不抵触。" }
           | ADP "同", { explanation := "引出比较对象。", value := .term cityLegislation.conflict }
           | NOUN as standards  -- AI 层级原文：名词短语｜宪法、法律、行政法规和本省、自治区的地方性法规
             | NOUN "宪法" =>
