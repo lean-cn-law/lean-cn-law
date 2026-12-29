@@ -2620,7 +2620,7 @@ class PrGovernanceWorkflowSecurityTests(unittest.TestCase):
         # at startup without creating jobs.
         allowed = {"pull_request_target", "workflow_dispatch", "schedule"}
         on_block = self.text.split("\non:\n", 1)[1].split("\npermissions:\n", 1)[0]
-        events = set(re.findall(r"(?m)^  ([a-z_]+):[ \t]*$", on_block))
+        events = set(re.findall(r"(?m)^  ['\"]?([a-z_]+)['\"]?:(?:[ \t].*)?$", on_block))
         self.assertTrue(events, "failed to parse trigger events from on:")
         self.assertLessEqual(
             events,
