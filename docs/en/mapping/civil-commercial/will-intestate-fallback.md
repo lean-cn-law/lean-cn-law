@@ -1,0 +1,20 @@
+# Parts of the estate dealt with by intestate succession (Article 1154)
+
+Module `CnLaw.Semantics.CivilCommercial.Succession.WillIntestateFallback`, namespace `CnLaw.Semantics.WillIntestateFallback`.
+
+[Civil Code Article 1154](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_60fb3863b7364b759123a42d1df568ca.html) took effect on 1 January 2021. [WillIntestateFallback.lean](../../../../CnLaw/Semantics/CivilCommercial/Succession/WillIntestateFallback.lean) checks the five statutory grounds part by part over the "relevant part of the estate", separating amounts falling back to intestate succession, amounts retained under the will and amounts pending verification. Beneficiary kinds reuse `RoleInSuccession` from [Basic.lean](../../../../CnLaw/Semantics/CivilCommercial/Succession/Basic.lean), and renunciation and disqualification connect to the existing Articles 1124 and 1125 models through the three-valued `FactStatus`.
+
+| Check | Model | Theorems |
+|---|---|---|
+| The statutory grounds: renunciation of inheritance or legacy, loss of the right to inherit or to take a legacy, and predeceasing the testator or terminating; an invalid part (item 4) and an undisposed part (item 5) are established directly | `BeneficiaryFacts`, `EstatePart`, `fallbackStatus?` | `fallback_invalid`, `fallback_undisposed`, `fallback_disposition_eq` |
+| For a named beneficiary with a unique, kind-consistent fact record: any established ground triggers fallback; all three negated retains the will; otherwise pending | `fallbackStatus?` | `fallback_disposition_established_iff`, `fallback_disposition_negated_iff`, `fallback_disposition_undetermined_iff` |
+| Missing records, duplicate records for one identity or a kind mismatch return `none` for clarification and are neither fallback nor retained | `fallbackStatus?` | `fallback_disposition_none_of_no_unique`, `fallback_disposition_none_of_kind_mismatch` |
+| The "relevant part" does not expand to the whole estate: fallback + retained + pending always equals the total estate, and fallback never exceeds the total | `summarize`, `fallbackAmount`, `retainedAmount`, `pendingAmount`, `totalAmount` | `summarize_partition`, `fallbackAmount_le_total` |
+| Partial invalidity leaves the remaining valid part under the will; a fully valid disposition yields zero fallback; only the undisposed part falls back in a partial undisposition | `partial_invalidity_scope`, `fully_disposed_valid_no_fallback`, `partly_undisposed_scope`, etc. | same-named theorems (`decide` boundaries) |
+| Several grounds established at once count the part once, never cumulatively; each single ground suffices on its own | `fallbackAmount` | `fallback_amount_counts_part_once`, `multiple_grounds_count_once`, `individual_grounds_sufficient` |
+| Pending amounts are listed separately and count toward neither fallback nor retained | `pendingAmount` | `pending_not_fallback`, `undetermined_three_state`, `conflicting_or_missing_facts_pending` |
+| Irreconcilable conflicts among several valid wills whose later one cannot be determined are not among the closed list of Article 1154 and do not trigger fallback on this ground | `fallbackStatus?` | `conflicting_wills_not_listed_fallback` |
+
+`fallbackStatus?` decides only the five listed items. A conflict among several valid wills whose later one cannot be determined is not listed and is not treated as a ground for intestate fallback here; it remains for Article 1142 and other applicable rules and fact-finding. Article 1155's special rule on a stillborn fetus's reserved share is separate and is not absorbed as a listed ground.
+
+Renunciation, loss of rights, predecease or termination, the scope of invalidity and of undisposition, and whether a legacy-support agreement provides otherwise are externally established. Article 1154 only determines that the relevant part goes by intestate succession; the range of statutory heirs and the computation of shares lie outside this module.
