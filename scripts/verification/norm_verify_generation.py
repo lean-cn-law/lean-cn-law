@@ -2508,6 +2508,25 @@ def covered_selection(binding: dict) -> bool:
                 (binding.get("staticKey") and reviewed_sentence(binding)))
 
 
+def coverage_target(binding: dict) -> bool:
+    """A registered static sentence selects its article for inspection even
+    without a comparator. Only covered_selection can supply evidence."""
+    return covered_selection(binding) or bool(
+        binding.get("kind") == "realized_positions" and binding.get("staticKey"))
+
+
+def uncovered_article_id(base, suffix) -> str:
+    """Render only the address. Never turn the author's words into evidence."""
+    if type(suffix) is int and suffix >= 0:
+        if type(base) is int and base >= 0 and (base or not suffix):
+            return f".inserted {base} {suffix}" if suffix else f".ordinary {base}"
+        if isinstance(base, str) and not suffix:
+            from parsers import DOTTED, lean_article_id, parse_article_identity
+            if re.fullmatch(DOTTED, base):
+                return lean_article_id(parse_article_identity(f"第{base}条"))
+    raise ValueError(f"Invalid static article identity: {base!r}, {suffix!r}")
+
+
 def coverage_model(binding: dict) -> str:
     return render_argument(model_argument(binding), OUTPUT)
 
@@ -2516,14 +2535,12 @@ def render_article_coverage(bindings: list[dict], discovered: dict[str, list[dic
                             sources: dict[str, dict], changed: set[str], revision: str = "",
                             *, target_keys: list[tuple] | None = None) -> tuple[str, list[str], int]:
     """Actual extracted-record coverage, not official-text completeness or a
-    verdict on legal interpretation. Primary direct models alone select articles;
-    supporting sources are not silently promoted to separately modeled articles."""
+    verdict on legal interpretation. Direct models and registered static
+    articles select targets. Supporting sources alone cannot select an article."""
     def article_key(b):
         return (b["law"], b["edition"], b["article"], b["suffix"])
 
-    # A position alone cannot select a model. Discovered readers supply
-    # quotation evidence until a reviewed typed comparator succeeds.
-    models = [b for b in bindings if covered_selection(b)
+    models = [b for b in bindings if coverage_target(b)
               and b["registration"] == "registered"]
     selected = set()
     for b in models:
@@ -2561,15 +2578,19 @@ def render_article_coverage(bindings: list[dict], discovered: dict[str, list[dic
         name = source["declaration"]
         snapshots[name] = source
         imports.extend(source[k].rsplit(".", 1)[0] for k in ("items", "statute", "fingerprint"))
-        rows = [b for b in models if article_key(b) == key]
+        rows = [b for b in models if article_key(b) == key and covered_selection(b)]
         claims = []
         verified_bindings = []
         verified_introductions = []
         diagnoses = []
         reports = set()
         static_reports = []
-        first = coverage_model(rows[0])
-        article = first + (".source.provision.article" if rows[0].get("staticKey") else ".provision.article")
+        if rows:
+            first = coverage_model(rows[0])
+            article = first + (".source.provision.article" if rows[0].get("staticKey") else ".provision.article")
+        else:
+            article = uncovered_article_id(key[2], key[3])
+            claims.append("[]")
         for b in rows:
             model = coverage_model(b)
             imports.append(module_import(b["module"]))
@@ -3284,7 +3305,7 @@ def compute_law_fingerprint(
     law_bindings = sorted(
         [
             b for b in bindings
-            if covered_selection(b) and b.get("registration") == "registered"
+            if coverage_target(b) and b.get("registration") == "registered"
             and (b.get("law"), b.get("edition")) == (law, edition)
         ],
         key=lambda b: (b.get("declaration", ""), b.get("module", "")),
@@ -3358,7 +3379,7 @@ def report_article_coverage(
     def article_key(b):
         return (b["law"], b["edition"], b["article"], b["suffix"])
 
-    models = [b for b in bindings if covered_selection(b) and b["registration"] == "registered"]
+    models = [b for b in bindings if coverage_target(b) and b["registration"] == "registered"]
     raw_touched = sorted({article_key(b) for b in models if b["module"] in changed}, key=str)
     by_identity: dict[tuple[str, str], list[dict]] = {}
     for source in sources.values():
@@ -3507,7 +3528,7 @@ def report_article_coverage(
                        source["effective"] == meta["effective_date"])
         fresh_conclusions.append({"law":key[0],"edition":key[1],"article":key[2],"suffix":key[3],
                             "snapshotSha256":source["sha256"],"currentSnapshot":current,
-                            "owners":sorted({b["module"] for b in bindings if covered_selection(b) and
+                            "owners":sorted({b["module"] for b in bindings if coverage_target(b) and
                                 [b["law"],b["edition"],b["article"],b["suffix"]] == key}),
                             **({"sentenceComparisons":row["sentenceComparisons"]} if row.get("sentenceComparisons") else {}),
                             **verdict})
@@ -3622,7 +3643,7 @@ def relocated_owners(previous, bindings, affected):
         return tuple(row[k] for k in ("law", "edition", "article", "suffix"))
     confirmed = {key(r) for r in previous if set(r.get("owners", [])) & affected and
                  (r.get("status") == "complete" or r.get("preDeferralStatus") == "complete")}
-    return {b["module"] for b in bindings if covered_selection(b) and
+    return {b["module"] for b in bindings if coverage_target(b) and
             b["registration"] == "registered" and key(b) in confirmed}
 def load_complete_text_transition_config(
     manifest_path: Path = COMPLETE_TEXT_TRANSITION_MANIFEST,

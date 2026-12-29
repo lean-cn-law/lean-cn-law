@@ -1146,6 +1146,29 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
         self.assertNotIn("selectPrinted", driver)
         self.assertNotIn("selectRetained", driver)
 
+    def test_unreviewed_static_article_is_reported_without_evidence(self):
+        from verification.norm_verify_generation import render_article_coverage, relocated_owners
+        row = dict(kind="realized_positions", registration="registered", law="fixture",
+                   edition="v2", article=1, suffix=0, module="Fixture.Owner",
+                   staticKey="fixture/key", sentence="Fixture.line", declaration="Fixture.article")
+        source = dict(declaration="Fixture.snapshot", law="fixture", edition="v2", effective="2000-01-01",
+                      sha256="1"*64, items="Fixture.N.items", statute="Fixture.S.statute", fingerprint="Fixture.S.sha256")
+        def render(b):
+            return render_article_coverage([b], {}, {"Fixture.snapshot":source}, {row["module"]})
+        for base, suffix, expected in [(1, 0, ".ordinary 1"), (3, 2, ".inserted 3 2"),
+                                       ("3.01", 0, '.dotted 3 "01"')]:
+            driver, _, count = render(dict(row, article=base, suffix=suffix))
+            self.assertEqual(count, 1)
+            self.assertIn(expected, driver)
+            self.assertIn("    ([])", driver)
+            self.assertNotIn("quotationEvidence", driver)
+            self.assertNotIn("checkedEvidence", driver)
+        self.assertEqual(render(dict(row, registration="pending"))[2], 0)
+        with self.assertRaises(ValueError):
+            render(dict(row, article=0, suffix=1))
+        self.assertEqual(relocated_owners([dict(row, owners=["Old"], status="complete")],
+                                         [row], {"Old"}), {"Fixture.Owner"})
+
     def test_coverage_specializes_compiled_retained_reader_without_awarding_a_verdict(self):
         from generation.build_norm_verify import render_article_coverage
         row = dict(kind="realized_positions", registration="registered", law="fixture",
