@@ -27,6 +27,26 @@ def Exercise.decisionGrant (x : Exercise s) : Except Failure (DecisionGrant db) 
   let some a := x.power.subject | throw .missingEvidence
   return ⟨s, ← (← a.nominalHead).objectId,x.action,x.conditions ++ x.qualifications,x.prohibitions⟩
 
+/-- Read an authority only from the numbered item actually containing its
+governing verb. The requested targets must occur in the grant's own
+complements, never in a neighboring condition, nomination or restriction. -/
+def Cursor.numberedGrant (items : Cursor s) (name : Lean.Name)
+    (targets : List Lean.Name) : Except Failure (DecisionGrant db) := do
+  let verb ← query s name
+  let some children := items.children | throw .invalidTree
+  let [item] := children.filter (fun c => c.node.start ≤ verb.id && verb.id < c.id)
+    | throw .wrongSource
+  let some address := item.node.row.grammar.address | throw .wrongSource
+  let x ← (← items.powerItem address).action name
+  let args := x.arguments.filter (fun a =>
+    [some UD.DepRel.obj, some .ccomp, some .xcomp].contains a.node.row.grammar.dependency)
+  if targets.isEmpty then throw .missingEvidence
+  for target in targets do
+    let t ← query s target
+    unless args.any (fun a => a.node.start ≤ t.id && t.id ≤ a.id) do throw .wrongSource
+    let _ ← t.cursor.objectId
+  x.decisionGrant
+
 structure DecisionBasis (s : Selected db key) where
   private mk ::
   holder : ObjectId

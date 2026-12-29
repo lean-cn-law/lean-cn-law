@@ -97,7 +97,7 @@ def PowerItem.action (p : PowerItem s) (name : Lean.Name) : Except Failure (Exer
         premises := child :: premises
       else if g.dependency == some .advmod then
         qualifiers := child :: qualifiers
-      else if [some UD.DepRel.obj, some .iobj, some .obl, some .ccomp].contains g.dependency ||
+      else if [some UD.DepRel.obj, some .iobj, some .obl, some .ccomp, some .xcomp].contains g.dependency ||
           g.adjunction then
         args := child :: args
     branch := next

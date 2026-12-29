@@ -100,6 +100,21 @@ def Cursor.predication (verb : Cursor s) : Except Failure (Predication s) :=
     let some target := object | throw .missingField
     return ⟨verb,subject,target,modal,scopes⟩
 
+/-- An explicit clausal object has a predicate of its own. Require that
+exact predicate as part of the request, and never infer an actor for it.
+This view exposes its content only when it is the sole complement. -/
+def Cursor.reportedContent (verb inner : Cursor s) : Except Failure (Predication s) :=
+  predicatePath verb fun subject object modal scopes => do
+    if object.isSome then throw .conflict
+    let some parent := verb.parent? | throw .wrongSource
+    let some clause := parent.role .ccomp | throw .missingField
+    let some head := clause.head | throw .missingEvidence
+    unless clause.node.row.grammar.category == .S && head.id == inner.id &&
+        head.node.row.grammar.category == .lex .VERB && head.node.children.isEmpty do
+      throw .wrongSource
+    let some target := clause.role .obj | throw .missingField
+    return ⟨verb,subject,target,modal,scopes⟩
+
 /-- A governed activity without a direct object. Its subject belongs to
 the embedded clause, not to the authority governing that clause. -/
 structure Activity (s : Selected db key) where
