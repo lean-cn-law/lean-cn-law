@@ -24,10 +24,7 @@ formalized_article article12
         | NOUN "社会主义" =>
             use_term stateNature.socialismTerm as publicIdeology =>
               { explanation := "修饰公共财产，不单以政治制度推定具体财产权属。" }
-        | PART "的" =>
-            model socialistScope :
-              (ObjectId → ObjectId → ObjectId → ObjectId → PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId)) :=
-              (fun category domain nature ideology => ⟨category, (domain, nature, ideology)⟩) =>
+        | PART "的",
                 { explanation := "社会主义修饰公共财产整体，不由财产名称反推权属。" }
       | NOUN  -- AI 层级原文：名词短语｜公共财产
         | ADJ "公共" .amod =>
@@ -39,11 +36,7 @@ formalized_article article12
       , { description := "原文所称社会主义的公共财产；不由字面认定具体权属。"
           formalization := fun node =>
             model property : ObjectId :=
-              ⟨"cn.constitution.art12.socialistPublicProperty"⟩ =>
-            model publicPropertyClassification :
-              (PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId)) :=
-              (inviolability.socialistScope property inviolability.propertyDomain
-                inviolability.publicCharacter inviolability.publicIdeology) => node }
+              ⟨"cn.constitution.art12.socialistPublicProperty"⟩ => node }
     | ADJ  -- AI 层级原文：形容词短语｜神圣不可侵犯
       | ADJ "神圣" =>
           model solemnCharacter : ObjectId := ⟨"cn.constitution.art12.solemnCharacter"⟩ =>
@@ -59,17 +52,7 @@ formalized_article article12
                 { explanation := "首款的概括性行为，不限于下款具体列举的侵占、破坏。" }
       , { description := "本句陈述不可侵犯原则；具体行为、主体和客体由下款禁令另行判断。",
           formalization := fun node =>
-            model principle : NKind := .purpose =>
-            model permissionFor :
-              (FactStatus → Observation.OutcomeQuery (ObjectId → FactStatus) ObjectId Bool) :=
-              (fun (force : FactStatus) classify act =>
-                Observation.conclusion
-                  (Observation.onMember [inviolability.infringement] act
-                    (fun _ => force.and (Observation.read inviolability.property classify)))
-                  (inviolability.deny inviolability.permissible)) =>
-            model inviolableObject :
-              (PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
-              ⟨inviolability.property, (inviolability.solemnCharacter, inviolability.infringement)⟩ => node }
+            model principle : NKind := .purpose => node }
     | PUNCT "。"
 
   | S protectProperty source 12 "2"  -- AI 层级原文：句子｜国家保护社会主义的公共财产。

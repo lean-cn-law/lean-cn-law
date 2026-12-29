@@ -65,8 +65,7 @@ formalized_article article5
     -- AI 层级原文：句子｜国家维护社会主义法制的统一和尊严。
       source 5 "2" retained_from .amended1999
       ({ conclusion := "国家维护同一社会主义法制的统一和尊严。",
-         scopeNote := "义务分别涉及统一和尊严，不直接授予具体处置程序。",
-         value := some maintenance })
+         scopeNote := "义务分别涉及统一和尊严，不直接授予具体处置程序。" })
     | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "国家是维护义务的主体；本句未授予具体机关处置职权。" }
     | VERB as maintenance  -- AI 层级原文：维护社会主义法制的统一和尊严
@@ -162,12 +161,8 @@ formalized_article article5
                 { explanation := "中心词指该类机关；是否属于这类仍须核证。" }
           , { description := "「国家机关」是列举中的一类主体，不等同于某一具名机关。"
               formalization := fun node =>
-                model stateOrgans := complianceDuty.stateOrganHead =>
-                model stateOrganClassFor : (ObjectId → Option ObjectId) :=
-                  (fun country => if country == complianceDuty.organState then some stateOrgans else none) => node }
-        | CCONJ "和" =>
-            model publicBodies : (CnLaw.LegalModel.ScopeQuantifier → ObjectId → ObjectId → List (CnLaw.LegalModel.ScopeQuantifier × ObjectId)) :=
-              (fun q a b => [(q, a), (q, b)]) =>
+                model stateOrgans := complianceDuty.stateOrganHead => node }
+        | CCONJ "和",
                 { explanation := "国家机关、武装力量共享一切的范围。" }
         | NOUN "武装力量" .conj export_term armedForcesTerm =>
             model armedForces : ObjectId := ⟨"cn.constitution.art5.armedForces"⟩ =>
@@ -207,11 +202,7 @@ formalized_article article5
                 { explanation := "是企业与事业共用的中心词，不把所有组织都纳入。" }
           , { description := "「企业事业」共享「组织」，保留原文分组；不推断分类已经穷尽。"
               formalization := fun node =>
-                model units := complianceDuty.unitsHead =>
-                model unitConstituent :
-                  (ObjectId → Option ObjectId) :=
-                  (fun kind => if kind == complianceDuty.enterpriseKind || kind == complianceDuty.institutionKind
-                    then some units else none) => node }
+                model units := complianceDuty.unitsHead => node }
     | VERB  -- AI 层级原文：动词短语｜都必须遵守宪法和法律
       | ADV "都" =>
           model quantified : CnLaw.LegalModel.ScopeQuantifier := .universal =>
@@ -230,29 +221,7 @@ formalized_article article5
         | NOUN "法律" .conj =>
             model laws : ObjectId := ⟨"cn.constitution.art5.complianceLaws"⟩ =>
               { explanation := "此处作为遵守义务的对象，不按前款并列中的类型解释自动缩限。" }
-      , { description := "所列主体类别满足其一即可；遵守对象包括宪法和法律，不把法律缩成前款的规范类型。"
-          formalization := fun node =>
-            model complianceFor :=
-              (fun force belongs =>
-                Observation.directedConclusions complianceDuty.sources
-                  (complianceDuty.compliance, complianceDuty.modality)
-                  (complianceDuty.quantified == CnLaw.LegalModel.ScopeQuantifier.universal &&
-                    complianceDuty.modality == NKind.duty)
-                  (FactStatus.and force (Observation.universalClassMembership
-                    (complianceDuty.publicBodies complianceDuty.publicScope complianceDuty.stateOrgans
-                      complianceDuty.armedForces ++ complianceDuty.civilBodies ++
-                      [(complianceDuty.unitScope, complianceDuty.units)]) belongs))) =>
-            model complianceForSubject :=
-              (fun force (actor : ObjectId) (evidence : ObjectId → _) =>
-                complianceFor force fun category =>
-                  Observation.forWitness (· == ·) actor (evidence category)) =>
-            -- 只问指定的企业或事业分支能否给出义务。空列表只排除该分支，
-            -- 不能代替同一主体的总体结论；总体查询用 complianceForSubject。
-            model complianceForUnit :=
-              (fun force kind establishedKind =>
-                (complianceDuty.unitConstituent kind).bind fun category =>
-                  complianceFor force fun candidate =>
-                    Observation.onMember [category] candidate fun _ => establishedKind) => node }
+      , { description := "所列主体类别满足其一即可；遵守对象包括宪法和法律，不把法律缩成前款的规范类型。" }
     | PUNCT "。"
 
   | S accountability source 5 "3" retained_from .enacted1982 through .amended1993
@@ -277,9 +246,7 @@ formalized_article article5
           | NOUN "法律" .conj =>
               model laws := complianceDuty.laws =>
                 { explanation := "与宪法并列，针对各自适用规范核查违规事实，不要求同一行为同时违反两者。" }
-        | PART "的" =>
-            model qualifiesConduct :=
-              (fun same (act : ObjectId) evidence => Observation.forWitness same act (some evidence)) =>
+        | PART "的",
                 { explanation := "把违反事实限定到待判断的行为，其他行为的证据不代入。" }
       | NOUN "行为" =>
           model matchesConduct : (ObjectId → ObjectId → Bool) := (· == ·) =>
@@ -290,9 +257,7 @@ formalized_article article5
           model modality : NKind := .duty =>
             { explanation := "规定追究要求，不推定个案责任已经成立。" }
       | VERB  -- AI 层级原文：动词短语｜予以追究
-        | VERB "予以" =>
-            model actOnEstablished :=
-              (fun found (norm : NKind) (action : ObjectId) => Observation.whenEstablished found (norm, action)) =>
+        | VERB "予以",
                 { explanation := "把已证违规触发的要求落实到「追究」这个动作，不推定已经追究。" }
         | VERB "追究" =>
             model pursuit : ObjectId := ⟨"cn.constitution.art5.pursueAccountability"⟩ =>
@@ -300,30 +265,7 @@ formalized_article article5
         , { description := "确立追究要求；本句不指定何种责任、处罚、程序或执行机关。"
             formalization := fun node =>
               model accountabilityAction := accountability.pursuit => node }
-      , { description := "在法源适用且同一行为的违规事实确立时触发追究义务。",
-          formalization := fun node =>
-            model accountabilityStatus :=
-              (fun force check =>
-                (fun (sources : ObjectId × ObjectId) =>
-                  Observation.withNamedPair [sources.1, sources.2] id
-                    accountability.constitution accountability.laws fun constitution laws =>
-                      if accountability.quantified == .universal && accountability.modality == .duty then
-                        accountability.rule.activeStatus
-                          (force, Observation.read (constitution, accountability.violation) check,
-                           Observation.read (laws, accountability.violation) check)
-                      else .undetermined)
-                  (accountability.violationSources accountability.constitution accountability.laws)) =>
-            model accountabilityOutcome :=
-              (fun force check =>
-                (fun (status : FactStatus) =>
-                  (status, accountability.actOnEstablished status accountability.modality
-                    accountability.accountabilityAction))
-                  (accountabilityStatus force check)) =>
-            model accountabilityOutcomeFor :=
-              (fun force conduct (check : ObjectId → ObjectId → Option (ObjectId × FactStatus)) =>
-                accountabilityOutcome force fun law relation =>
-                  (check law relation).elim .undetermined
-                    (accountability.qualifiesConduct accountability.matchesConduct conduct)) => node }
+      , { description := "在法源适用且同一行为的违规事实确立时触发追究义务。" }
     | PUNCT "。"
 
   | S noPrivilege source 5 "4" retained_from .enacted1982 through .amended1993

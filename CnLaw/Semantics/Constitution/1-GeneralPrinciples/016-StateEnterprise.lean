@@ -125,24 +125,10 @@ formalized_article article16
   | S democraticManagement source 16 "2"
     -- AI 层级原文：句子｜国营企业依照法律规定，通过职工代表大会和其他形式，实行民主管理。
       ({ conclusion := "当版所指企业通过职工代表大会和其他形式依法实行民主管理。",
-         scopeNote := "方式开放。这里只核某项方式是否适用，不由一项成立推得企业已全面履行职责。",
-         value := match stateRunTerm, stateOwnedTerm with
-           | some (kind, enterprise), none | none, some (kind, enterprise) =>
-             managementAssessment kind enterprise
-           | _, _ => none })
+         scopeNote := "方式开放。这里只核某项方式是否适用，不由一项成立推得企业已全面履行职责。" })
     | NOUN "国营企业" through .amended1988 use_term operateAutonomously.stateRunTerm
     | NOUN "国有企业" retained_from .amended1993 use_term operateAutonomously.stateOwnedTerm
-    | VERB model managementAssessment :=
-      -- AI 层级原文：动词短语｜依照法律规定，通过职工代表大会和其他形式，实行民主管理
-        (fun kind enterprise =>
-          (RetainedModelContext.conditions `law [`congress, `others, `democracy]).toOption.map fun plan =>
-            (enterprise, democracy,
-             (fun (facts : EvidenceTuple 2) => plan.evaluate (facts.1, facts.2.1, facts.2.2, facts.1)),
-             Observation.assessQualification democracy (kind, enterprise) plan
-               (fun dutyApplies legal modes =>
-                 (Observation.read (statute, law) legal,
-                  Observation.allClasses [democraticCharacter, workers, representation] modes congress,
-                  Observation.allClasses [democraticCharacter, openForm] modes others, dutyApplies))))
+    | VERB as managementAssessment  -- AI 层级原文：动词短语｜依照法律规定，通过职工代表大会和其他形式，实行民主管理
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜依照法律规定
         | ADP "依照",
             { explanation := "所选方式须符合法律规定。", value := .term democraticManagement.law }
@@ -181,7 +167,7 @@ formalized_article article16
                     { explanation := "是否存在并依法适用其他方式须取证，不列封闭清单。" }
       | PUNCT "，"
       | VERB "实行" =>
-          model democracy := (CnLaw.Syntax.scopedRule NKind.duty) =>
+          model democracy : NKind := .duty =>
               { explanation := "实行民主管理是一项职责，不以某次选择何种方式作为职责是否存在的前提。" }
       | NOUN export_term democraticManagementTerm  -- AI 层级原文：名词短语｜民主管理
         | ADJ "民主" =>

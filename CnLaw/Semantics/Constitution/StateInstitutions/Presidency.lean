@@ -248,12 +248,12 @@ example : CnLaw.LegalModel.supportedEditions CnLaw.Semantics.Constitution.consti
 
 /-- 证据须针对该行为及其对象，并证明有权机关作出了适用的决定。第80条列出决定机关，具体事项上的权限须另查依据。
 applicableDecision 是针对实际决定机关、行为和对象的适用证据。机关虽在明列范围内，仍不能凭机关名称代替实际决定。 -/
-@[legal_model, deprecated "Use PresidentialDomesticPowers.domestic.modelAt with event-specific evidence." (since := "2026-12-21")]
+@[legal_model, deprecated "Use PresidentialDomesticPowers.prepareDomesticDecision? with event-specific evidence." (since := "2026-12-21")]
 def exercise (office : Personnel.Office) (act : Act) (issuer : OrgId)
     (applicableDecision : OrgId → Act → FactStatus) : FactStatus :=
   match act with
   | .promulgate =>
-    (FactStatus.ofBool ((Personnel.Office.ofClauseKey PresidentialElection.election.electPresident == some office) &&
+    (FactStatus.ofBool ((Personnel.Office.ofObjectId PresidentialElection.election.electPresident == some office) &&
       LegislativePower.legislation.actors.contains (.organization issuer))).and
       (applicableDecision issuer act)
   | _ =>

@@ -20,10 +20,8 @@ formalized_article article29
   retained_from .enacted1982
   where
   | S armedForcesBelong source 29 "1"
-    model belonging : (ObjectId × ObjectId) :=
-      (armedForcesBelong.forces, armedForcesBelong.holder)
     -- AI 层级原文：句子｜中华人民共和国的武装力量属于人民。
-    | NOUN  -- AI 层级原文：名词短语｜中华人民共和国的武装力量
+    | NOUN .nsubj  -- AI 层级原文：名词短语｜中华人民共和国的武装力量
       | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中华人民共和国的
         | PROPN "中华人民共和国" => use_term stateNature.prcTerm as state =>
             { explanation := "复用第一条的国家组织身份。" }
@@ -35,27 +33,20 @@ formalized_article article29
         | NOUN "力量" =>
             model forces := complianceDuty.armedForces =>
               { explanation := "本款所指武装力量整体，不能由类别名称推出具体机关或指挥关系。" }
-    | VERB  -- AI 层级原文：动词短语｜属于人民
+    | VERB as belonging  -- AI 层级原文：动词短语｜属于人民
       | VERB "属于" =>
           model institutionalBelonging : ObjectId := ⟨"cn.constitution.art29.constitutionalBelonging"⟩ =>
             { explanation := "连接整体与人民；不是个体物权、指挥权限或行动许可。" }
-      | NOUN "人民" =>
+      | NOUN "人民" .obj =>
           use_term popularSovereignty.peopleTerm as holder =>
             { explanation := "以人民为整体确认制度归属，不是个人对特定资产的私有权。" }
       , { formalization := fun node =>
-            model modality : NKind := .purpose =>
-            model owningPrinciple :
-              (PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId)) :=
-              ⟨armedForcesBelong.forces, (armedForcesBelong.institutionalBelonging,
-                armedForcesBelong.holder, armedForcesBelong.armed)⟩ => node }
+        model modality : NKind := .purpose => node }
     | PUNCT "。"
 
   | S constitutionalMissions source 29 "1"
-    model missionsFor : (ObjectId → List (NKind × ObjectId)) :=
-      (fun candidate => (constitutionalMissions.scopeFor candidate).map fun (kind, act, target, _) =>
-        (kind, if act == constitutionalMissions.publicService then act else target))
     -- AI 层级原文：句子｜它的任务是巩固国防，抵抗侵略，保卫祖国，保卫人民的和平劳动，参加国家建设事业，努力为人民服务。
-    | NOUN  -- AI 层级原文：名词短语｜它的任务
+    | NOUN .nsubj  -- AI 层级原文：名词短语｜它的任务
       | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜它的
         | PRON "它" =>
             model forces := armedForcesBelong.forces =>
@@ -65,12 +56,12 @@ formalized_article article29
           model mandate : ObjectId := ⟨"cn.constitution.art29.institutionalMission"⟩ =>
             { explanation := "列举任务，不是某一机构命令的授权书。" }
     | AUX "是", { explanation := "引出六项并列任务。", value := .term constitutionalMissions.mandate }
-    | VERB  -- AI 层级原文：动词短语｜巩固国防，抵抗侵略，保卫祖国，保卫人民的和平劳动，参加国家建设事业，努力为人民服务
+    | VERB as missions  -- AI 层级原文：动词短语｜巩固国防，抵抗侵略，保卫祖国，保卫人民的和平劳动，参加国家建设事业，努力为人民服务
       | VERB  -- AI 层级原文：动词短语｜巩固国防
         | VERB "巩固" =>
             model consolidation : ObjectId := ⟨"cn.constitution.art29.constitutionalConsolidation"⟩ =>
               { explanation := "条文中的一项法定任务的行为。" }
-        | NOUN "国防" =>
+        | NOUN "国防" .obj =>
             model consolidate : ObjectId := ⟨"cn.constitution.art29.consolidateDefense"⟩ =>
               { explanation := "按条文记录任务种类，不规定操作方案。" }
       | PUNCT "，"
@@ -78,7 +69,7 @@ formalized_article article29
         | VERB "抵抗" =>
             model resistance : ObjectId := ⟨"cn.constitution.art29.constitutionalResistance"⟩ =>
               { explanation := "记录制度上的防御任务，不说明行动具体方式。" }
-        | NOUN "侵略" =>
+        | NOUN "侵略" .obj =>
             model resist : ObjectId := ⟨"cn.constitution.art29.resistAggression"⟩ =>
               { explanation := "按条文记录防御性任务，不确认个案发生或谁能行动。" }
       | PUNCT "，"
@@ -86,7 +77,7 @@ formalized_article article29
         | VERB "保卫" =>
             model protectCountry : ObjectId := ⟨"cn.constitution.art29.protectCountryAction"⟩ =>
               { explanation := "与祖国这一任务对象相连。" }
-        | NOUN "祖国" =>
+        | NOUN "祖国" .obj =>
             model homeland : ObjectId := ⟨"cn.constitution.art29.protectHomeland"⟩ =>
               { explanation := "祖国是这一项的保护对象。" }
       | PUNCT "，"
@@ -94,7 +85,7 @@ formalized_article article29
         | VERB "保卫" =>
             model protectWork : ObjectId := ⟨"cn.constitution.art29.protectPeacefulWorkAction"⟩ =>
               { explanation := "与和平劳动这一任务对象相连。" }
-        | NOUN  -- AI 层级原文：名词短语｜人民的和平劳动
+        | NOUN .obj  -- AI 层级原文：名词短语｜人民的和平劳动
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜人民的
             | NOUN "人民" => use_term popularSovereignty.peopleTerm as workers => { explanation := "和平劳动的主体。" }
             | PART "的", { explanation := "人民限定和平劳动。", value := .term constitutionalMissions.workers }
@@ -109,7 +100,7 @@ formalized_article article29
         | VERB "参加" =>
             model participation : ObjectId := ⟨"cn.constitution.art29.participateNationalBuilding"⟩ =>
               { explanation := "描述参与国家建设的任务。" }
-        | NOUN  -- AI 层级原文：名词短语｜国家建设事业
+        | NOUN .obj  -- AI 层级原文：名词短语｜国家建设事业
           | NOUN "国家" =>
               model nationalState := stateNature.subject =>
                 { explanation := "限定建设事业属于国家范围。" }
@@ -124,42 +115,16 @@ formalized_article article29
         | ADV "努力" =>
             model effort : ObjectId := ⟨"cn.constitution.art29.effortToServe"⟩ =>
               { explanation := "只支配为人民服务，不修饰全部任务。" }
-        | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜为人民
+        | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜为人民
           | ADP "为", { explanation := "引出服务对象。", value := .term constitutionalMissions.beneficiaries }
-          | NOUN "人民" =>
+          | NOUN "人民" .obl =>
               use_term popularSovereignty.peopleTerm as beneficiaries =>
                 { explanation := "服务对象，区别于承担任务的武装力量。" }
         | VERB "服务" =>
             model publicService : ObjectId := ⟨"cn.constitution.art29.publicService"⟩ =>
               { explanation := "另列为人民服务；「努力」只限定这一项。" }
       , { formalization := fun node =>
-            model modality : NKind := .purpose =>
-            model scopeFor :
-              (ObjectId → List (NKind × ObjectId × ObjectId × Option ObjectId)) :=
-              (fun candidate => if candidate == constitutionalMissions.forces then
-                [(NKind.purpose, constitutionalMissions.consolidation, constitutionalMissions.consolidate, none),
-                 (NKind.purpose, constitutionalMissions.resistance, constitutionalMissions.resist, none),
-                 (NKind.purpose, constitutionalMissions.protectCountry, constitutionalMissions.homeland, none),
-                 (NKind.purpose, constitutionalMissions.protectWork, constitutionalMissions.peacefulLabor,
-                   some constitutionalMissions.peacefulCharacter),
-                 (NKind.purpose, constitutionalMissions.participation, constitutionalMissions.nationBuilding,
-                   some constitutionalMissions.buildingAction),
-                 (NKind.purpose, constitutionalMissions.publicService, constitutionalMissions.beneficiaries,
-                   some constitutionalMissions.effort)] else []) =>
-            model missionEvidence :
-              (ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) →
-                (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
-                (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
-                List (ObjectId × ObjectId × FactStatus)) :=
-              (fun actor performs qualifies national =>
-                (constitutionalMissions.scopeFor actor).map fun (_, act, target, facet) =>
-                  let extra := if act == constitutionalMissions.protectWork then
-                      qualifies actor act target constitutionalMissions.workers
-                    else if act == constitutionalMissions.participation then
-                      national actor act target constitutionalMissions.nationalState
-                    else .established
-                  (act, target, (performs actor act target).and
-                    (extra.and (facet.elim .established (qualifies actor act target))))) => node }
+        model modality : NKind := .purpose => node }
     | PUNCT "。"
 
   | S buildDefenseInstitutions source 29 "2"

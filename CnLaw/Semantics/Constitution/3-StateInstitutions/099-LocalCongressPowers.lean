@@ -54,15 +54,6 @@ formalized_article article99
           | NOUN "执行" .conj =>
               model implement : ObjectId := ⟨"cn.action.implement"⟩ =>
                 { explanation := "遵守证据不代替执行。" }
-      , { formalization := fun node =>
-          model ensureAt :=
-            (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) institution territory standard activity => do
-              let .category sys cat := localGuarantee.body | none
-              if localGuarantee.standards.contains standard && localGuarantee.implementation.contains activity then
-                facts.answer localGuarantee.ensure [(⟨"role.actor"⟩, institution),
-                  (⟨"role.organSystem"⟩, sys), (⟨"role.organKind"⟩, cat),
-                  (localGuarantee.area, territory), (⟨"role.standard"⟩, standard), (⟨"role.activity"⟩, activity)]
-              else none) => node }
     | PUNCT "；"
     | VERB .conj
       -- AI 层级原文：动词短语｜依照法律规定的权限，通过和发布决议，审查和决定地方的经济建设、文化建设和公共事业建设的计划
@@ -111,14 +102,6 @@ formalized_article article99
           | NOUN "计划" =>
               model plan : ObjectId := ⟨"cn.subject.localConstructionPlan"⟩ =>
                 { explanation := "区别于第二款的计划。" }
-      , { formalization := fun node =>
-          model competence :=
-            (fun (act target : ObjectId) (field : Option ObjectId) =>
-              if (localGuarantee.resolutionActs.contains act && target == localGuarantee.resolution && field.isNone) ||
-                (localGuarantee.planningActs.contains act && target == localGuarantee.plan &&
-                 field.any localGuarantee.fields.contains) then
-                some (localGuarantee.body, localGuarantee.statutory, localGuarantee.authority)
-              else none) => node }
     | PUNCT "。"
 
   | S countyOversight source "2"
@@ -159,13 +142,6 @@ formalized_article article99
             | NOUN "报告" =>
                 model report : ObjectId := ⟨"cn.subject.executionReport"⟩ =>
                   { explanation := "核对报告所涉事项。" }
-      , { formalization := fun node =>
-          model reviewScope :=
-            (fun (act matter : ObjectId) (asReport : Bool) =>
-              if countyOversight.reviewActs.contains act && countyOversight.instruments.contains matter then
-                some (countyOversight.body, countyOversight.inclusive, countyOversight.rank, countyOversight.area,
-                  matter, if asReport then some (countyOversight.report, countyOversight.execution) else none)
-              else none) => node }
     | PUNCT "；"
     | VERB .conj  -- AI 层级原文：动词短语｜有权改变或者撤销本级人民代表大会常务委员会不适当的决定
       | VERB "有权" => model modality := (.power : NKind) => { explanation := "授权不等于已经改变或者撤销。" }
@@ -189,18 +165,6 @@ formalized_article article99
           | NOUN "决定" =>
               model decision : ObjectId := ⟨"cn.subject.localStandingDecision"⟩ =>
                 { explanation := "不能据此改变政府命令。" }
-      , { formalization := fun node =>
-          model remedyAt :=
-            (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) actor issuer decision act => do
-              let .category sys cat := countyOversight.body | none
-              if countyOversight.remedies.contains act then
-                some (countyOversight.modality, countyOversight.choice,
-                  facts.answer countyOversight.inclusive [(⟨"role.body"⟩, actor),
-                    (⟨"role.organSystem"⟩, sys), (⟨"role.organKind"⟩, cat), (⟨"role.rank"⟩, countyOversight.rank)],
-                  facts.answer countyOversight.defect [(⟨"role.decision"⟩, decision),
-                    (⟨"role.objectKind"⟩, countyOversight.decision), (⟨"role.issuer"⟩, issuer),
-                    (⟨"role.issuerKind"⟩, countyOversight.issuer), (countyOversight.same, actor)])
-              else none) => node }
     | PUNCT "。"
 
   | S townshipMeasures source "3"
@@ -214,7 +178,8 @@ formalized_article article99
     | VERB  -- AI 层级原文：动词短语｜可以依照法律规定的权限采取适合民族特点的具体措施
       | AUX "可以" => model discretion := (.permission : NKind) => { explanation := "并非一律必须采取。" }
       | ADP "依照法律规定的权限" .obl =>
-          model authority := (localGuarantee.statutory, localGuarantee.authority) =>
+          model statutory := localGuarantee.statutory =>
+            model authority := localGuarantee.authority =>
             { explanation := "仍受法定权限限制。" }
       | VERB "采取" => model adopt : ObjectId := ⟨"cn.action.takeMeasures"⟩ => { explanation := "具体措施另核。" }
       | NOUN  -- AI 层级原文：名词短语｜适合民族特点的具体措施
@@ -230,14 +195,6 @@ formalized_article article99
         | NOUN "具体措施" =>
             model measures : ObjectId := ⟨"cn.subject.specificMeasures"⟩ =>
               { explanation := "措施应有具体对象。" }
-      , { formalization := fun node =>
-          model allowed :=
-            (fun (kind : ObjectId) =>
-              if kind == townshipMeasures.area then
-                some (townshipMeasures.body, townshipMeasures.discretion, townshipMeasures.authority,
-                  townshipMeasures.adopt, townshipMeasures.measures, townshipMeasures.fit,
-                  townshipMeasures.community, townshipMeasures.features)
-              else none) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.LocalCongressPowers

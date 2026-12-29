@@ -17,7 +17,7 @@ formalized_article article112
         | NOUN "民族", { explanation := "复用第三十条的民族自治地方分类。", value := .term autonomousAreas.ethnic }
         | ADJ "自治", { explanation := "修饰地方类别。", value := .term autonomousAreas.autonomy }
         | NOUN "地方", { explanation := "自治机关所属的法定地方类别。", value := .term autonomousAreas.place }
-        | PART "的", { explanation := "把民族自治地方限定在所属关系的一侧。", value := .term autonomousAreas.placeKind }
+        | PART "的" .case, { explanation := "把民族自治地方限定在所属关系的一侧。" }
       | ADJ "自治", { explanation := "限定机关在该制度中的角色。", value := .term autonomousAreas.autonomy }
       | NOUN "机关" =>
           model autonomyOrganRole : ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.ethnic_autonomous_area.autonomy_organ"⟩) =>

@@ -75,13 +75,6 @@ formalized_article article100
             { explanation := "制定地方性法规。" }
       | NOUN "地方性法规" => use_term constitutionalSupremacy.localRegulationTerm as instrument =>
           { explanation := "本款制定的文种。" }
-      , { formalization := fun node =>
-          model nonConflictAt :=
-            (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) actor territory draft standard =>
-              if provinceLegislation.standards.contains standard then
-                (facts.answer provinceLegislation.conflict [(⟨"role.author"⟩, actor), (⟨"role.place"⟩, territory),
-                  (⟨"role.draft"⟩, draft), (⟨"role.standard"⟩, standard)]).map provinceLegislation.negate
-              else none) => node }
     | PUNCT "，"
     | VERB .conj  -- AI 层级原文：动词短语｜报全国人民代表大会常务委员会备案
       | VERB "报" =>
@@ -92,14 +85,6 @@ formalized_article article100
             model recipient := CnLaw.Semantics.OrganizationAuthority.npcscOrgId =>
               { explanation := "备案机关。" }
       | VERB "备案" => model file : ObjectId := ⟨"cn.action.fileForRecord"⟩ => { explanation := "备案不等同批准。" }
-      , { formalization := fun node =>
-          model procedure :=
-            (fun (area : ObjectId) (actor : ObjectRef ⊕ ObjectId) =>
-              if provinceLegislation.areas.contains area &&
-                 [Sum.inl provinceLegislation.congress, Sum.inr provinceLegislation.committee].contains actor then
-                some (provinceLegislation.discretion, provinceLegislation.enact, provinceLegislation.instrument,
-                  provinceLegislation.submit, provinceLegislation.recipient, provinceLegislation.file)
-              else none) => node }
     | PUNCT "。"
 
   | S cityLegislation source "2" retained_from .amended2018
@@ -172,20 +157,6 @@ formalized_article article100
             { explanation := "制定地方性法规。" }
       | NOUN "地方性法规" => use_term constitutionalSupremacy.localRegulationTerm as instrument =>
           { explanation := "本款制定的文种。" }
-      , { formalization := fun node =>
-          model nonConflictAt :=
-            (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) actor territory draft standard
-              (superior : Option (ObjectId × ObjectId)) =>
-              if cityLegislation.standards.any (fun entry => entry.1 == standard &&
-                  match superior with
-                  | none => entry.2.isEmpty
-                  | some (kind, _) => entry.2.head? == some cityLegislation.own && (entry.2.drop 1).contains kind) then
-                (facts.answer cityLegislation.conflict ([(⟨"role.author"⟩, actor), (⟨"role.place"⟩, territory),
-                  (⟨"role.draft"⟩, draft), (⟨"role.standard"⟩, standard)] ++
-                  match superior with
-                  | none => []
-                  | some (kind, regionId) => [(cityLegislation.own, regionId), (⟨"role.regionKind"⟩, kind)])).map cityLegislation.negate
-              else none) => node }
     | PUNCT "，"
     | VERB .conj  -- AI 层级原文：动词短语｜报本省、自治区人民代表大会常务委员会批准后施行
       | VERB "报" =>

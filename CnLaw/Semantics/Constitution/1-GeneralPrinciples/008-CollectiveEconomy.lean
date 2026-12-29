@@ -98,61 +98,18 @@ formalized_article article8
   | S ruralCooperatives source 8 "1"
     -- AI 层级原文：句子｜农村人民公社、农业生产合作社和其他生产、供销、信用、消费等各种形式的合作经济，是社会主义劳动群众集体所有制经济。
       ({ conclusion := "按版列举的农村合作经济属于社会主义劳动群众集体所有制经济。",
-         scopeNote := "1993 年改写前置对象，1999 年分设经营体制条句；「等」不封闭合作形式。",
-         value := do
-           guard (socialistCharacter == stateNature.ideology &&
-             ownersAsGroup == publicOwnershipFoundation.workersAsGroup &&
-             collectiveCharacter == publicOwnershipFoundation.collectiveOwner &&
-             economicCategoryHead == publicOwnershipFoundation.economicDomain)
-           subjectRange (fun item => classifiedAs item category) })
-    | NOUN model subjectRange :=
-      -- AI 层级原文：名词短语｜农村人民公社、农业生产合作社和其他生产、供销、信用、消费等各种形式的合作经济
-        (fun (classify : ObjectId → PropertyAttribution ObjectId ObjectId) => do
-          let (named, coordinate) ← match earlyForms, householdForm, ruralRange.isSome with
-            | some (scope, listed, joinForms), none, false => do
-              guard (scope == ruralOperatingSystem.ruralScope)
-              pure (listed, joinForms)
-            | none, some (priorityOfContract, responsibility, joinForms), true => do
-              guard (priorityOfContract.subject ==
-                (ruralOperatingSystem.operationHousehold, ruralCooperatives.outputLink,
-                  ruralOperatingSystem.contracting) &&
-                priorityOfContract.property == ruralCooperatives.priority)
-              pure ([responsibility], joinForms)
-            | none, none, true => pure ([], List.concat)
-            | _, _, _ => none
-          guard (ways == ruralCooperatives.ways && cooperationCharacter == ruralCooperatives.cooperationCharacter)
-          let qualified := formQualifier ways forms
-          let ownership := classify qualified.subject
-          let subjects := coordinate named ownership.subject
-          guard (subjects == named ++ [ownership.subject])
-          guard (otherCooperatives.isSome == !ruralRange.isSome &&
-            otherCooperatives.all fun (other : List ObjectId → ObjectId → Bool) =>
-              other named ownership.subject)
-          guard (allForms == LegalModel.ScopeQuantifier.universal && qualified.property == ways)
-          let scope ← match ruralRange with
-            | none => some none
-            | some distribute => do
-              let rows : List (PropertyAttribution ObjectId ObjectId) := distribute subjects
-              guard (rows.map PropertyAttribution.subject == named ++ [forms] &&
-                rows.all (fun row => PropertyAttribution.property row == ruralCooperatives.ruralContext))
-              pure (rows.head?.map PropertyAttribution.property)
-          return (named, [production, supply, credit, consumption], ownership.subject,
-            ownership.property, openExamples, scope))
-      | ADP .adjunction retained_from .amended1993 model ruralRange := (qualifyRange (withinArea ruralContext))
-        -- AI 层级原文：介词短语·修饰｜农村中的
+         scopeNote := "1993 年改写前置对象，1999 年分设经营体制条句；「等」不封闭合作形式。" })
+    | NOUN as subjectRange  -- AI 层级原文：名词短语｜农村人民公社、农业生产合作社和其他生产、供销、信用、消费等各种形式的合作经济
+      | ADP .adjunction retained_from .amended1993 as ruralRange  -- AI 层级原文：介词短语·修饰｜农村中的
         | NOUN "农村" =>
             model ruralContext : ObjectId := ⟨"cn.constitution.art8.ruralContext"⟩ =>
                 { explanation := "改文后前置的农村范围；1993 年默认覆盖两个并列成分。" }
-        | ADP "中" =>
-            model withinArea : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
-              (fun aspect head => ⟨head, aspect⟩) =>
+        | ADP "中",
                 { explanation := "把范围附着到所列分类对象。" }
-        | PART "的" =>
-            model qualifyRange : ((ObjectId → PropertyAttribution ObjectId ObjectId) → List ObjectId → List (PropertyAttribution ObjectId ObjectId)) :=
-              (fun withinArea subjects => subjects.map withinArea) =>
+        | PART "的",
                 { explanation := "农村中共同限定同一版的各并列项。" }
-      | NOUN through .amended1988  -- AI 层级原文：名词短语｜农村人民公社、农业生产合作社和
-        model earlyForms := (communeScope, [communes, cooperatives], earlyCoordination)
+      | NOUN through .amended1988 as earlyForms  -- AI 层级原文：名词短语｜农村人民公社、农业生产合作社和
+
         | NOUN export_term ruralCommunesTerm  -- AI 层级原文：名词短语｜农村人民公社
           | NOUN "农村" =>
               model communeScope := ruralOperatingSystem.ruralScope =>
@@ -168,10 +125,7 @@ formalized_article article8
             model earlyCoordination : (List ObjectId → ObjectId → List ObjectId) :=
               List.concat =>
                 { explanation := "连接人民公社、农业生产合作社与其后的合作经济。" }
-      | NOUN retained_from .amended1993 through .amended1993  -- AI 层级原文：名词短语｜家庭联产承包为主的责任制和
-        model householdForm :=
-          (madePrimary (historicHousehold, outputLink, historicContracting) priority,
-            responsibility, historicCoordination)
+      | NOUN retained_from .amended1993 through .amended1993 as householdForm  -- AI 层级原文：名词短语｜家庭联产承包为主的责任制和
         | NOUN export_term contractedResponsibilityTerm  -- AI 层级原文：名词短语｜家庭联产承包为主的责任制
           | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜家庭联产承包为主的
             | NOUN  -- AI 层级原文：名词短语｜家庭联产承包
@@ -184,11 +138,7 @@ formalized_article article8
               | VERB "承包" =>
                   model historicContracting := ruralOperatingSystem.contracting =>
                       { explanation := "承包是这一版的责任制中的环节，不推定具体合同。" }
-            | AUX "为" =>
-                model madePrimary :
-                  (ObjectId × ObjectId × ObjectId → ObjectId →
-                    PropertyAttribution (ObjectId × ObjectId × ObjectId) ObjectId) :=
-                  (fun method degree => ⟨method, degree⟩) =>
+            | AUX "为",
                     { explanation := "把主导属性接到家庭联产承包这一整个方式上。" }
             | NOUN "主" =>
                 model priority : ObjectId := ⟨"cn.constitution.art8.historicPrimaryMethod"⟩ =>
@@ -202,9 +152,7 @@ formalized_article article8
               List.concat =>
                 { explanation := "连接家庭联产承包责任制与其后的合作经济。" }
       | NOUN  -- AI 层级原文：名词短语｜其他生产、供销、信用、消费等各种形式的合作经济
-        | DET "其他" through .amended1988 =>
-            model otherCooperatives : (List ObjectId → ObjectId → Bool) :=
-              (fun listed remaining => !listed.contains remaining) =>
+        | DET "其他" through .amended1988,
                 { explanation := "在早期条文中指此前两项以外的合作经济形式。" }
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜生产、供销、信用、消费等各种形式的
           | NOUN  -- AI 层级原文：名词短语｜生产、供销、信用、消费等各种形式
@@ -233,9 +181,7 @@ formalized_article article8
             | NOUN "形式" =>
                 model ways : ObjectId := ⟨"cn.constitution.art8.cooperativeForms"⟩ =>
                     { explanation := "中心词承接开放的合作形式列举。" }
-          | PART "的" =>
-              model formQualifier : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
-                (fun aspect head => ⟨head, aspect⟩) =>
+          | PART "的",
                   { explanation := "形式限定合作经济。" }
         | NOUN "合作" =>
             model cooperationCharacter : ObjectId := ⟨"cn.constitution.art8.cooperationCharacter"⟩ =>
@@ -244,9 +190,7 @@ formalized_article article8
             model forms : ObjectId := ⟨"cn.constitution.art8.ruralCooperativeEconomy"⟩ =>
               { explanation := "「等」表明形式列举开放，未列明不等于不属于合作经济。" }
     | PUNCT "，"
-    | AUX "是" =>
-        model classifiedAs : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
-          (fun subject category => ⟨subject, category⟩) =>
+    | AUX "是",
             { explanation := "将合作经济归入本句的所有制类别。" }
     | NOUN  -- AI 层级原文：名词短语｜社会主义劳动群众集体所有制经济
       | NOUN "社会主义" =>
@@ -363,12 +307,9 @@ formalized_article article8
         | NOUN "城镇" =>
             model urban : ObjectId := ⟨"cn.constitution.art8.urbanArea"⟩ =>
               { explanation := "限定本款分类的城镇语境；不把乡村的旧称或单位类型套入。" }
-        | ADP "中" =>
-            model withinTown := ruralCooperatives.withinArea =>
+        | ADP "中",
                 { explanation := "限定城镇范围。" }
-        | PART "的" =>
-            model areaRequirement : ((ObjectId → FactStatus) → PropertyAttribution ObjectId ObjectId → FactStatus) :=
-              (fun known location => known location.property) =>
+        | PART "的",
                 { explanation := "核对分类对象所处地域。" }
       | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜手工业、工业、建筑业、运输业、商业、服务业等行业的
         | NOUN  -- AI 层级原文：名词短语｜手工业、工业、建筑业、运输业、商业、服务业等行业
@@ -401,9 +342,7 @@ formalized_article article8
           | NOUN "行业" =>
               model industryDomain : ObjectId := ⟨"cn.constitution.art8.industryDomain"⟩ =>
                 { explanation := "行业限定合作经济的活动领域，列举仍开放。" }
-        | PART "的" =>
-            model industryQualifier : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
-              (fun aspect head => ⟨head, aspect⟩) =>
+        | PART "的",
                 { explanation := "将行业限定附着到合作经济。" }
       | NOUN  -- AI 层级原文：名词短语｜各种形式的合作经济
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜各种形式的
@@ -414,8 +353,7 @@ formalized_article article8
           | NOUN "形式" =>
               model urbanWays := ruralCooperatives.ways =>
                 { explanation := "各种形式是同一分类下的方式，不限制为前款列出的四种。" }
-          | PART "的" =>
-              model urbanFormQualifier := ruralCooperatives.formQualifier =>
+          | PART "的",
                   { explanation := "各形式限定合作经济。" }
         | NOUN "合作" =>
             model urbanCooperation := ruralCooperatives.cooperationCharacter =>
@@ -428,8 +366,7 @@ formalized_article article8
       | ADV "都" =>
           model quantified : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "在本款条件范围内对各种合作形式逐一分类；「等」并不封闭行业。" }
-      | AUX "是" =>
-          model urbanClassification := ruralCooperatives.classifiedAs =>
+      | AUX "是",
               { explanation := "各项合作经济共同归属本句的类别。" }
       | NOUN  -- AI 层级原文：名词短语｜社会主义劳动群众集体所有制经济
         | NOUN "社会主义" =>
@@ -450,33 +387,7 @@ formalized_article article8
               { explanation := "分类结果是经济领域的所有制类别。" }
       , { description := "未列名行业不能仅凭不在清单中而排除；仍须核实是城镇合作经济。"
           formalization := fun node =>
-            model classification : NKind := .definition =>
-            model classifiedFormCharacter :
-              (PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId)) :=
-              ⟨urbanCooperatives.form, (urbanCooperatives.industryDomain,
-                urbanCooperatives.urbanWays, urbanCooperatives.urbanCooperation)⟩ =>
-            model classifiedOwnershipCharacter :
-              (PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId × ObjectId)) :=
-              ⟨urbanCooperatives.category, (urbanCooperatives.urbanIdeology, urbanCooperatives.urbanWorkers,
-                urbanCooperatives.urbanCollective, urbanCooperatives.urbanClassHead)⟩ =>
-            model ownershipFor : Observation.OutcomeQuery Bool (ObjectId → FactStatus) ObjectId :=
-              (fun (isListed : Bool) verify =>
-                (fun (classified : PropertyAttribution ObjectId ObjectId) =>
-                  Observation.conclusion
-                    (if urbanCooperatives.quantified != .universal || urbanCooperatives.allUrbanForms != .universal then .undetermined
-                     else if !isListed && !urbanCooperatives.openIndustries then .negated
-                     else Observation.read classified.subject verify)
-                    classified.property)
-                  (urbanCooperatives.urbanClassification urbanCooperatives.form urbanCooperatives.category)) =>
-            model ownershipForIndustryScope :=
-              (fun listed known verify =>
-                ownershipFor listed fun form =>
-                  (fun (check : PropertyAttribution ObjectId ObjectId → FactStatus) =>
-                    FactStatus.all [urbanCooperatives.areaRequirement known (urbanCooperatives.withinTown urbanCooperatives.urban form),
-                      check (urbanCooperatives.industryQualifier urbanCooperatives.industryDomain form),
-                      check (urbanCooperatives.urbanFormQualifier urbanCooperatives.urbanWays form),
-                      Observation.read (urbanCooperatives.urbanCooperation, form) verify])
-                    (fun row => Observation.read (row.property, row.subject) verify)) => node }
+            model classification : NKind := .definition => node }
     | PUNCT "。"
 
   | S protectAndSupport source 8 "3"

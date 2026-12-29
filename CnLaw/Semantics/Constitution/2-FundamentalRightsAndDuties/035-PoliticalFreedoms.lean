@@ -21,80 +21,60 @@ formalized_article article35
   where
   | S politicalFreedoms source 35 "1"
     -- AI 层级原文：句子｜中华人民共和国公民有言论、出版、集会、结社、游行、示威的自由。
-    model entitlement := (politicalFreedoms.freedomsByActivity.map Prod.fst)
-    | NOUN condition citizen  -- AI 层级原文：名词短语｜中华人民共和国公民
-      | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
+    | NOUN .nsubj condition citizen  -- AI 层级原文：名词短语｜中华人民共和国公民
+      | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as country =>
           { explanation := "限定公民身份所属国家。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
             model citizen := protectListedOwnership.citizen =>
               { explanation := "六项自由的共同适用主体；不把特定活动的参加者当作公民的定义。" }
     | VERB  -- AI 层级原文：动词短语｜有言论、出版、集会、结社、游行、示威的自由
-      model freedomsByActivity : (List (ObjectId × ObjectId)) :=
-        [(⟨"cn.constitution.art35.freedomOfSpeech"⟩, politicalFreedoms.speech),
-            (⟨"cn.constitution.art35.freedomOfPublication"⟩, politicalFreedoms.publication),
-            (⟨"cn.constitution.art35.freedomOfAssembly"⟩, politicalFreedoms.assembly),
-            (⟨"cn.constitution.art35.freedomOfAssociation"⟩, politicalFreedoms.association),
-            (⟨"cn.constitution.art35.freedomOfProcession"⟩, politicalFreedoms.procession),
-            (⟨"cn.constitution.art35.freedomOfDemonstration"⟩, politicalFreedoms.demonstration)]
       | VERB "有" =>
-          model entitlementRelation : (FactStatus → FactStatus → FactStatus) :=
-            (fun inScope citizen => inScope.and citizen) =>
+          model entitlementAscription : NormativeAscription := .ascribes =>
             { explanation := "连接公民主体与六项自由，不等于已实际行使某项自由。" }
-      | NOUN export_term speechFreedomTerm ["言论", "自由"] export_term publicationFreedomTerm ["出版", "自由"]
+      | NOUN .obj export_term speechFreedomTerm ["言论", "自由"] export_term publicationFreedomTerm ["出版", "自由"]
         -- AI 层级原文：名词短语｜言论、出版、集会、结社、游行、示威的自由
         export_term assemblyFreedomTerm ["集会", "自由"]
         export_term associationFreedomTerm ["结社", "自由"]
         export_term processionFreedomTerm ["游行", "自由"]
         export_term demonstrationFreedomTerm ["示威", "自由"]
-        | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜言论、出版、集会、结社、游行、示威的
+        | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜言论、出版、集会、结社、游行、示威的
           | NOUN "言论" export_term speechTerm =>
               model speech : ObjectId := ⟨"cn.constitution.art35.speech"⟩ =>
+                model speechRight : CnLaw.LegalModel.NamedNormativePosition := { identity := ⟨"cn.constitution.art35.freedomOfSpeech"⟩, kind := .right } =>
                 { explanation := "表达意见的内容或活动，不等于其法律保障。" }
           | PUNCT "、"
           | VERB "出版" .conj export_term publicationTerm =>
               model publication : ObjectId := ⟨"cn.constitution.art35.publication"⟩ =>
+                model publicationRight : CnLaw.LegalModel.NamedNormativePosition := { identity := ⟨"cn.constitution.art35.freedomOfPublication"⟩, kind := .right } =>
                 { explanation := "出版活动，不等于出版自由本身。" }
           | PUNCT "、"
           | VERB "集会" .conj export_term assemblyTerm =>
               model assembly : ObjectId := ⟨"cn.constitution.art35.assembly"⟩ =>
+                model assemblyRight : CnLaw.LegalModel.NamedNormativePosition := { identity := ⟨"cn.constitution.art35.freedomOfAssembly"⟩, kind := .right } =>
                 { explanation := "集会活动，不由此认定特定集会已经举行或获准。" }
           | PUNCT "、"
           | VERB "结社" .conj export_term associationTerm =>
               model association : ObjectId := ⟨"cn.constitution.art35.association"⟩ =>
+                model associationRight : CnLaw.LegalModel.NamedNormativePosition := { identity := ⟨"cn.constitution.art35.freedomOfAssociation"⟩, kind := .right } =>
                 { explanation := "结社活动，不由此认定特定组织已经登记或成立。" }
           | PUNCT "、"
           | VERB "游行" .conj export_term processionTerm =>
               model procession : ObjectId := ⟨"cn.constitution.art35.procession"⟩ =>
+                model processionRight : CnLaw.LegalModel.NamedNormativePosition := { identity := ⟨"cn.constitution.art35.freedomOfProcession"⟩, kind := .right } =>
                 { explanation := "游行活动，与集会、示威分别识别。" }
           | PUNCT "、"
           | VERB "示威" .conj export_term demonstrationTerm =>
               model demonstration : ObjectId := ⟨"cn.constitution.art35.demonstration"⟩ =>
+                model demonstrationRight : CnLaw.LegalModel.NamedNormativePosition := { identity := ⟨"cn.constitution.art35.freedomOfDemonstration"⟩, kind := .right } =>
                 { explanation := "示威活动，与集会、游行分别识别。" }
           | PART "的", { explanation := "六项并列活动一起限定自由。", value := .term politicalFreedoms.freedomHead }
         | NOUN "自由" =>
             model freedomHead : ObjectId := ⟨"cn.constitution.art35.politicalFreedoms"⟩ =>
+              model generalFreedom : NKind := .right =>
               { explanation := "六项并列动作共同修饰「自由」。" }
       , { description :=
-            "六项以顿号并列，共用「的」修饰中心语「自由」；六项分别写入同一权利效果，互不设定前提。",
-          formalization := fun node =>
-            model freedomCategory := politicalFreedoms.freedomHead =>
-            model freedomFor : Observation.MemberQualification :=
-              (Observation.qualifiedMember politicalFreedoms.entitlement id politicalFreedoms.citizen) =>
-            model freedomOf :
-              (ObjectId → ObjectId → FactStatus → (ObjectId → ObjectId → ObjectId → FactStatus) →
-                Option (NKind × ObjectId × FactStatus)) :=
-              (fun holder activity scope identity => do
-                let (right, _) ← freedomsByActivity.find? (·.2 == activity)
-                return (.right, right, freedomFor right scope (identity holder politicalFreedoms.country))) =>
-            model protectionInCase :
-              (ObjectId → ObjectId → ObjectId → FactStatus → (ObjectId → ObjectId → ObjectId → FactStatus) →
-                (ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
-              (fun holder activity event scope identity evidence =>
-                match freedomOf holder activity scope identity with
-                | some (_, right, applies) =>
-                  applies.and (evidence holder event activity freedomCategory right)
-                | none => .negated) => node }
+            "六项以顿号并列，共用「的」修饰中心语「自由」；六项分别写入同一权利效果，互不设定前提。" }
     | PUNCT "。"
 
 /- CNLAW-EMBEDDED-TESTS

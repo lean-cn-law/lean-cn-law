@@ -149,7 +149,7 @@ formalized_article article19
 
   | S widerEducation source 19 "3"
     -- AI 层级原文：句子｜国家发展各种教育设施，扫除文盲，对工人、农民、国家工作人员和其他劳动者进行政治、文化、科学、技术、业务的教育，鼓励自学成才。
-    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+    | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "四项政策的共同主体，不据此指定个案学校。" }
     | VERB
       -- AI 层级原文：动词短语｜发展各种教育设施，扫除文盲，对工人、农民、国家工作人员和其他劳动者进行政治、文化、科学、技术、业务的教育，鼓励自学成才
@@ -157,7 +157,7 @@ formalized_article article19
         | VERB "发展" =>
             model expandFacilities : ObjectId := ⟨"cn.constitution.art19.expandFacilities"⟩ =>
               { explanation := "制定发展教育设施的职责，不要求受教育者先属于所列劳动类别。" }
-        | NOUN  -- AI 层级原文：名词短语｜各种教育设施
+        | NOUN .obj  -- AI 层级原文：名词短语｜各种教育设施
           | DET "各种" =>
               model facilityKinds : CnLaw.LegalModel.ScopeQuantifier :=
                 .universal =>
@@ -173,20 +173,17 @@ formalized_article article19
         | VERB "扫除" =>
             model removeIlliteracy : ObjectId := ⟨"cn.constitution.art19.removeIlliteracy"⟩ =>
               { explanation := "扫除文盲是职责，不由条文认定个人或群体识字情况。" }
-        | NOUN "文盲" =>
+        | NOUN "文盲" .obj =>
             model illiteracy : ObjectId := ⟨"cn.constitution.art19.illiteracy"⟩ =>
               { explanation := "指要减少的不识字状态，不是扫除具有该状态的人。" }
       | PUNCT "，"
       | VERB .conj
         -- AI 层级原文：动词短语｜对工人、农民、国家工作人员和其他劳动者进行政治、文化、科学、技术、业务的教育
-        | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜对工人、农民、国家工作人员和其他劳动者
+        | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜对工人、农民、国家工作人员和其他劳动者
           , { description := "四类对象仅限定「进行……的教育」；不要求同一人兼具各类身份。" }
-          | ADP "对" =>
-              model participants : (FactStatus × FactStatus × FactStatus × FactStatus → FactStatus) :=
-                (fun (workers, peasants, stateStaff, otherWorkers) =>
-                  workers.or (peasants.or (stateStaff.or otherWorkers))) =>
+          | ADP "对" ,
                 { explanation := "限定受教对象，四类身份择一。" }
-          | NOUN  -- AI 层级原文：名词短语｜工人、农民、国家工作人员和其他劳动者
+          | NOUN .obl .any  -- AI 层级原文：名词短语｜工人、农民、国家工作人员和其他劳动者
             | NOUN "工人" =>
                 model workers : ObjectId := ⟨"cn.constitution.art19.workers"⟩ =>
                   { explanation := "受教对象之一；不等同所有具体工人都具备同一资格。" }
@@ -206,7 +203,7 @@ formalized_article article19
                   model stateStaff : ObjectId := ⟨"cn.constitution.art19.stateStaff"⟩ =>
                     { explanation := "这个完整短语指国家工作人员。" }
             | CCONJ "和",
-                { explanation := "四类受教对象择一，限定后面的教育。", value := .term widerEducation.participants }
+                { explanation := "四类受教对象择一，限定后面的教育。" }
             | NOUN .conj  -- AI 层级原文：名词短语｜其他劳动者
               | ADJ "其他" =>
                   model otherEmployment : ObjectId := ⟨"cn.constitution.art19.openWorkerCategory"⟩ =>
@@ -256,44 +253,17 @@ formalized_article article19
               model selfStudy : ObjectId := ⟨"cn.constitution.art19.selfDirectedStudy"⟩ =>
                 { explanation := "鼓励自学成才另成一项，不被前一项的教育对象倒挂限制。" }
       , { formalization := fun node =>
-            model modality : NKind := .duty =>
-            model programs :
-              (FactStatus → (ObjectId → FactStatus) →
-                List (ObjectId × FactStatus) × List (ObjectId × FactStatus)) :=
-              (fun scope classify =>
-                let participants := widerEducation.participants
-                  (classify widerEducation.workers, classify widerEducation.farmers,
-                   classify widerEducation.stateStaff, classify widerEducation.otherWorkers)
-                ([(widerEducation.facilities, scope), (widerEducation.removeIlliteracy, scope),
-                  (widerEducation.selfStudy, scope)],
-                 widerEducation.subjects.map fun topic =>
-                    (topic, scope.and participants))) =>
-            model scopeByObject :
-              (FactStatus → ObjectId → (ObjectId → FactStatus) →
-                (ObjectId → ObjectId → ObjectId → FactStatus) →
-                List (ObjectId × FactStatus) × List (ObjectId × FactStatus)) :=
-              (fun inScope who classify applies =>
-                let scope := if who == widerEducation.state then inScope else .negated
-                let (_, topics) := programs scope classify
-                ([(widerEducation.facilities, scope.and (applies widerEducation.expandFacilities
-                     widerEducation.facilities widerEducation.facilitiesPurpose)),
-                  (widerEducation.removeIlliteracy, scope.and (applies widerEducation.removeIlliteracy
-                     widerEducation.illiteracy widerEducation.illiteracy)),
-                  (widerEducation.selfStudy, scope.and (applies widerEducation.encourageLearning
-                     widerEducation.selfStudy widerEducation.learningMode))],
-                 topics.map fun (topic, evidence) =>
-                   (topic, evidence.and (applies widerEducation.provideInstruction widerEducation.instruction topic)))) =>
-              node }
+        model modality : NKind := .duty => node }
     | PUNCT "。"
 
   | S encourageSocialEducation source 19 "4"
     -- AI 层级原文：句子｜国家鼓励集体经济组织、国家企业事业组织和其他社会力量依照法律规定举办各种教育事业。
-    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state => { explanation := "本条的鼓励主体，不指定准入机关。" }
+    | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state => { explanation := "本条的鼓励主体，不指定准入机关。" }
     | VERB  -- AI 层级原文：动词短语｜鼓励集体经济组织、国家企业事业组织和其他社会力量依照法律规定举办各种教育事业
       | VERB "鼓励" =>
           model encourage : ObjectId := ⟨"cn.constitution.art19.encourageLegalEducation"⟩ =>
             { explanation := "鼓励是政策规范效果，不能当作准入许可。" }
-      | S model support := NKind.purpose  -- AI 层级原文：从句｜集体经济组织、国家企业事业组织和其他社会力量依照法律规定举办各种教育事业
+      | S .ccomp model support := NKind.purpose  -- AI 层级原文：从句｜集体经济组织、国家企业事业组织和其他社会力量依照法律规定举办各种教育事业
         | NOUN .any model providerAlternative  -- AI 层级原文：名词短语｜集体经济组织、国家企业事业组织和其他社会力量
           | NOUN condition collectiveOrganization use_term economicAutonomy.collectiveOrganizationTerm  -- AI 层级原文：名词短语｜集体经济组织
             | ADJ "集体" =>
@@ -358,26 +328,7 @@ formalized_article article19
             | NOUN "事业" =>
                 model educationalEnterprise : ObjectId := ⟨"cn.constitution.art19.institutionalEducation"⟩ =>
                   { explanation := "教育事业作为行为客体，不与创办其他事业混同。" }
-      , { description := "国家鼓励三类主体依法办教育；这不是某一学校已经依法取得准入的证明。",
-          formalization := fun node =>
-            model encourageFor :=
-              (encourageSocialEducation.syntax.assessConditionsByObject
-                ``encourageSocialEducation.support ``encourageSocialEducation.schoolLegalBasis) =>
-            model encouragementFor :=
-              (fun scope who organizer classify stateLink legal =>
-                (encourageFor (Observation.partyScope scope encourageSocialEducation.state who)
-                  (Observation.refineClasses classify
-                    [(encourageSocialEducation.stateInstitution,
-                      Observation.linkedClass encourageSocialEducation.stateBodies
-                        encourageSocialEducation.institutionalState stateLink),
-                     (encourageSocialEducation.otherSocial,
-                      Observation.allClasses [encourageSocialEducation.otherSocial,
-                        encourageSocialEducation.otherCategory, encourageSocialEducation.socialScope] classify)]
-                    organizer)
-                  (fun provision => Observation.read (organizer, encourageSocialEducation.operate,
-                    encourageSocialEducation.educationalEnterprise, encourageSocialEducation.statute, provision)
-                    legal),
-                  encourageSocialEducation.support.effect, encourageSocialEducation.encourage)) => node }
+      , { description := "国家鼓励三类主体依法办教育；这不是某一学校已经依法取得准入的证明。" }
     | PUNCT "。"
 
   | S promotePutonghua source 19 "5"  -- AI 层级原文：句子｜国家推广全国通用的普通话。

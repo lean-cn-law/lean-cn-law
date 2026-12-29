@@ -88,20 +88,7 @@ formalized_article article60
         | NOUN "选举" =>
             use_term presiding.electionTerm as election =>
               { explanation := "第五十九条的全国人大代表选举。" }
-      , { formalization := fun node =>
-          model deadline :
-            (CnLaw.Objects.ObjectRef × NKind × ObjectId × ObjectId × CnLaw.Objects.ObjectRef × ObjectId × ObjectId × Nat) :=
-            (ordinary.committee, ordinary.obligation, ordinary.complete, ordinary.nextTerm,
-              ordinary.nextCongress, ordinary.deputy, ordinary.election, ordinary.months) =>
-          model timely :=
-            (fun (event : ObjectId) (termEnd : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → Option Ymd)
-                (record : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → Option Ymd) => do
-              let (actor, _, act, next, body, role, target, lead) := deadline
-              let date ← record event actor act next body role target
-              let expires ← termEnd event congress tenure expiry
-              let cutoff ← expires.subMonthsClamped? lead
-              guard date.valid
-              return date.le cutoff) => node }
+
     | PUNCT "。"
   | S exceptional source 60 "2"
     -- AI 层级原文：句子｜如果遇到不能进行选举的非常情况，由全国人民代表大会常务委员会以全体组成人员的三分之二以上的多数通过，可以推迟选举，延长本届全国人民代表大会的任期。
@@ -221,21 +208,7 @@ formalized_article article60
         | NOUN "选举" =>
             use_term presiding.electionTerm as election =>
               { explanation := "第五十九条的全国人大代表选举。" }
-      , { formalization := fun node =>
-          model deadline :
-            (CnLaw.Objects.ObjectRef × NKind × ObjectId × ObjectId × CnLaw.Objects.ObjectRef × ObjectId × ObjectId × Nat) :=
-            (ordinary.committee, recovery.obligation, recovery.complete, recovery.nextTerm,
-              recovery.nextCongress, recovery.deputy, recovery.election, recovery.years) =>
-          model timely :=
-            (fun (event : ObjectId)
-                (endDate : ObjectId → ObjectId → ObjectId → Option Ymd)
-                (record : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → Option Ymd) => do
-              let (actor, _, act, next, body, role, target, limit) := deadline
-              let last ← endDate event emergency ended
-              let date ← record event actor act next body role target
-              let cutoff ← last.addYearsClamped? limit
-              guard date.valid
-              return last.lt date && date.le cutoff) => node }
+
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.CongressTerm

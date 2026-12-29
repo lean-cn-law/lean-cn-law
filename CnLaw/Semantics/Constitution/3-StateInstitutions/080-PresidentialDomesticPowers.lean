@@ -27,12 +27,12 @@ formalized_article article80
   where
   | S domestic source "1"
     -- AI 层级原文：句子｜中华人民共和国主席根据全国人民代表大会的决定和全国人民代表大会常务委员会的决定，公布法律，任免国务院总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长，授予国家的勋章和荣誉称号，发布特赦令，发布戒严令，宣布战争状态，发布动员令。
-      ({ conclusion := "国家主席根据有权机关决定实施所列行为。", scopeNote := "实际决定和决定权限各自独立查证。", value := some decisionFrames })
+      -- 国家主席根据有权机关决定实施所列行为。；实际决定和决定权限各自独立查证。
     | NOUN .nsubj  -- AI 层级原文：名词短语｜中华人民共和国主席
       | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as country =>
           { explanation := "限定国家主席职务所属国家。" }
       | NOUN "主席" =>
-          model headOfState := election.electPresident.id =>
+          model headOfState := election.electPresident =>
             { explanation := "复用第七十九条的国家主席职务。" }
     | VERB model powerKind : NKind := .power
       -- AI 层级原文：动词短语｜根据全国人民代表大会的决定和全国人民代表大会常务委员会的决定，公布法律，任免国务院总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长，授予国家的勋章和荣誉称号，发布特赦令，发布戒严令，宣布战争状态，发布动员令

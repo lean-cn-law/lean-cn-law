@@ -22,164 +22,124 @@ open CnLaw.Semantics.Constitution.StandingCommitteeComposition (offices)
 formalized_article article84
   retained_from .enacted1982
   where
-  | S succession source 84 "1"  -- AI 层级原文：句子｜中华人民共和国主席缺位的时候，由副主席继任主席的职位。
-    | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中华人民共和国主席缺位的时候
-      | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜中华人民共和国主席缺位的
-        | NOUN  -- AI 层级原文：名词短语｜中华人民共和国主席
-          | PROPN "中华人民共和国" => use_term stateNature.prcTerm as vacantOfficeState =>
+  | S succession source 84 "1"
+    -- AI 层级原文：句子｜中华人民共和国主席缺位的时候，由副主席继任主席的职位。
+    | NOUN .adjunction .advmod
+      | VERB .adjunction .acl
+        | NOUN .nsubj
+          | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as vacantOfficeState =>
               { explanation := "限定中华人民共和国。" }
-          | NOUN "主席" =>
-              model vacantOffice := election.electPresident =>
-                { explanation := "沿用第七十九条的国家职务。" }
-        | VERB "缺位" =>
-            model vacancy : ObjectId := ⟨"cn.constitution.art84.vacancy"⟩ =>
-              { explanation := "本句核对相应职务缺位。" }
-        | PART "的", { explanation := "引出适用条件。", value := .term succession.vacancy }
-      | NOUN "时候", { explanation := "限于缺位时。", value := .term succession.vacancy }
-    | PUNCT "，"
-    | VERB  -- AI 层级原文：动词短语｜由副主席继任主席的职位
-      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜由副主席
-        | ADP "由", { explanation := "引出本句承担者。", value := .term succession.successor }
-        | NOUN "副主席" =>
-            model successor := election.electVicePresident =>
+          | NOUN "主席" => model vacantOffice := election.electPresident =>
               { explanation := "沿用第七十九条的国家职务。" }
-      | VERB "继任" =>
-          model succeed : ObjectId := ⟨"cn.constitution.art84.succeed"⟩ =>
-            { explanation := "副主席依缺位规则继任主席。" }
-      | NOUN  -- AI 层级原文：名词短语｜主席的职位
-        | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜主席的
-          | NOUN "主席" =>
-              model target := election.electPresident =>
-                { explanation := "沿用第七十九条的国家职务。" }
-          | PART "的", { explanation := "继任对象是主席职位。", value := .term succession.target }
-        | NOUN "职位" =>
-            model position : ObjectId := ⟨"cn.constitution.art84.position"⟩ =>
-              { explanation := "职位与具体持有人分开。" }
-      , { formalization := fun node =>
-          model rule :=
-            (succession.successor, succession.succeed, succession.target) =>
-          model successionAt :=
-            (fun (holder : (ClauseKey `office)) (vacancyCase : ObjectId)
-                (vacant : ObjectId → (ClauseKey `office) → FactStatus) =>
-              FactStatus.all [.ofBool (holder == succession.rule.1),
-                vacant vacancyCase succession.vacantOffice,
-                (vacant vacancyCase succession.rule.1).not]) => node }
-    | PUNCT "。"
-  | S electVice source 84 "2"  -- AI 层级原文：句子｜中华人民共和国副主席缺位的时候，由全国人民代表大会补选。
-    | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中华人民共和国副主席缺位的时候
-      | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜中华人民共和国副主席缺位的
-        | NOUN  -- AI 层级原文：名词短语｜中华人民共和国副主席
-          | PROPN "中华人民共和国" => use_term stateNature.prcTerm as vacantOfficeState =>
-              { explanation := "限定中华人民共和国。" }
-          | NOUN "副主席" =>
-              model vacantOffice := election.electVicePresident =>
-                { explanation := "沿用第七十九条的国家职务。" }
-        | VERB "缺位" =>
-            model vacancy : ObjectId := ⟨"cn.constitution.art84.vacancy"⟩ =>
-              { explanation := "本句核对相应职务缺位。" }
-        | PART "的", { explanation := "引出适用条件。", value := .term electVice.vacancy }
-      | NOUN "时候", { explanation := "限于缺位时。", value := .term electVice.vacancy }
+        | VERB "缺位" => model vacancy : ObjectId := ⟨"cn.constitution.art84.vacancy"⟩ =>
+            { explanation := "核相应职务缺位。" }
+        | PART "的" .mark
+      | NOUN "时候" => model vacancyTime : PredicativeNominalContent := .duringEvent =>
+          { explanation := "限于实际缺位时。" }
     | PUNCT "，"
-    | VERB  -- AI 层级原文：动词短语｜由全国人民代表大会补选
-      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜由全国人民代表大会
-        | ADP "由", { explanation := "引出本句承担者。", value := .term electVice.elector }
-        | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as elector =>
-            { explanation := "沿用第二条的全国人民代表大会。" }
-      | VERB "补选" =>
-          model byElection : ObjectId := ⟨"cn.constitution.art84.byElection"⟩ =>
-            { explanation := "本款为副主席缺位的补选。" }
-      , { formalization := fun node =>
-          model authority :=
-            (electVice.elector, electVice.byElection, electVice.vacantOffice) =>
-          model electionRequiredAt :=
-            (fun (actor : CnLaw.Objects.ObjectRef) (vacancyCase : ObjectId)
-                (vacant : ObjectId → (ClauseKey `office) → FactStatus) =>
-              FactStatus.all [.ofBool (actor == electVice.authority.1),
-                vacant vacancyCase electVice.authority.2.2,
-                (vacant vacancyCase election.electPresident).not]) => node }
+    | VERB as successionFrame
+      | ADP .adjunction .obl
+        | ADP "由", { explanation := "引出实际行为承担者。" }
+        | NOUN "副主席" .obl => model successor := election.electVicePresident =>
+            { explanation := "沿用第七十九条的国家职务。" }
+      | VERB "继任" => model succeed : ObjectId := ⟨"cn.constitution.art84.succeed"⟩ =>
+          { explanation := "副主席依缺位规则继任主席。" }
+      | NOUN .obj
+        | NOUN .adjunction .nmod
+          | NOUN "主席" => model target := election.electPresident =>
+              { explanation := "沿用第七十九条的国家职务。" }
+          | PART "的" .case
+        | NOUN "职位" => model position : ObjectId := ⟨"cn.constitution.art84.position"⟩ =>
+            { explanation := "职位与具体持有人分开。" }
     | PUNCT "。"
+
+  | S electVice source 84 "2"
+    -- AI 层级原文：句子｜中华人民共和国副主席缺位的时候，由全国人民代表大会补选。
+    | NOUN .adjunction .advmod
+      | VERB .adjunction .acl
+        | NOUN .nsubj
+          | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as vacantOfficeState =>
+              { explanation := "限定中华人民共和国。" }
+          | NOUN "副主席" => model vacantOffice := election.electVicePresident =>
+              { explanation := "沿用第七十九条的国家职务。" }
+        | VERB "缺位" => model vacancy := succession.vacancy =>
+            { explanation := "本句核相应职务缺位。" }
+        | PART "的" .mark
+      | NOUN "时候" => model vacancyTime : PredicativeNominalContent := .duringEvent =>
+          { explanation := "限于实际缺位时。" }
+    | PUNCT "，"
+    | VERB as electionFrame
+      | ADP .adjunction .obl
+        | ADP "由", { explanation := "引出实际行为承担者。" }
+        | PROPN "全国人民代表大会" .obl => use_term powerOrgans.npcTerm as elector =>
+            { explanation := "沿用第二条的全国人民代表大会。" }
+      | VERB "补选" => model byElection : ObjectId := ⟨"cn.constitution.art84.byElection"⟩ =>
+          { explanation := "本款为副主席缺位的补选。" }
+    | PUNCT "。"
+
   | S jointVacancy source 84 "3"
     -- AI 层级原文：句子｜中华人民共和国主席、副主席都缺位的时候，由全国人民代表大会补选；在补选以前，由全国人民代表大会常务委员会委员长暂时代理主席职位。
-    | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中华人民共和国主席、副主席都缺位的时候
-      | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜中华人民共和国主席、副主席都缺位的
-        | NOUN  -- AI 层级原文：名词短语｜中华人民共和国主席、副主席
-          | PROPN "中华人民共和国" => use_term stateNature.prcTerm as vacantOfficesState =>
-              { explanation := "限定中华人民共和国。" }
-          | NOUN as vacantOffices  -- AI 层级原文：名词短语｜主席、副主席
-            | NOUN "主席" =>
-                model vacantOfficesPresident := election.electPresident =>
-                  { explanation := "沿用第七十九条的国家职务。" }
-            | PUNCT "、", { explanation := "主席、副主席并列。", value := .term jointVacancy.vacantOffices }
-            | NOUN "副主席" .conj =>
-                model vacantOfficesVice := election.electVicePresident =>
-                  { explanation := "沿用第七十九条的国家职务。" }
-        | VERB  -- AI 层级原文：动词短语｜都缺位的
-          | ADV "都", { explanation := "两职均须缺位。", value := .term jointVacancy.vacantOffices }
-          | VERB "缺位" =>
-              model vacancy : ObjectId := ⟨"cn.constitution.art84.vacancy"⟩ =>
-                { explanation := "同一事件中两职均缺位。" }
-          | PART "的", { explanation := "引出共同缺位条件。", value := .term jointVacancy.vacancy }
-      | NOUN "时候", { explanation := "条件支配补选与补选前临时代理。", value := .term jointVacancy.vacancy }
+    | NOUN .adjunction .advmod
+      , { description := "实际共同缺位条件分别适用于补选和补选前代理。", adjunctDistribution := .distributive }
+      | VERB .adjunction .acl
+        | NOUN .nsubj
+          | PROPN .adjunction .nmod
+            , { description := "国家分别限定两个职位。", adjunctDistribution := .distributive }
+            | PROPN "中华人民共和国" => use_term stateNature.prcTerm as vacantOfficesState =>
+                { explanation := "限定中华人民共和国。" }
+          | NOUN
+            | NOUN "主席" => model vacantOfficesPresident := election.electPresident =>
+                { explanation := "沿用第七十九条的国家职务。" }
+            | PUNCT "、"
+            | NOUN "副主席" .conj => model vacantOfficesVice := election.electVicePresident =>
+                { explanation := "沿用第七十九条的国家职务。" }
+        | ADV "都" .advmod => model allVacant : CnLaw.LegalModel.ScopeQuantifier := .universal =>
+            { explanation := "同一事件两职均须缺位。" }
+        | VERB "缺位" => model vacancy := succession.vacancy =>
+            { explanation := "同一事件中两职均缺位。" }
+        | PART "的" .mark
+      | NOUN "时候" => model vacancyTime : PredicativeNominalContent := .duringEvent =>
+          { explanation := "条件支配补选与补选前临时代理。" }
     | PUNCT "，"
-    | VERB  -- AI 层级原文：动词短语｜由全国人民代表大会补选
-      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜由全国人民代表大会
-        | ADP "由", { explanation := "引出共同缺位时的补选机关。", value := .term jointVacancy.elector }
-        | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as elector =>
-            { explanation := "沿用第二条的全国人民代表大会。" }
-      | VERB "补选" => model byElection := electVice.byElection => { explanation := "本款补选两职。" }
-    | PUNCT "；"
-    | VERB  -- AI 层级原文：动词短语｜在补选以前，由全国人民代表大会常务委员会委员长暂时代理主席职位
-      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在补选以前
-        | ADP "在", { explanation := "引出暂时代理的期间。", value := .term jointVacancy.pending }
-        | VERB "补选", { explanation := "回指本次两职补选。", value := .term jointVacancy.byElection }
-        | ADP "以前" =>
-            model pending : ObjectId := ⟨"cn.constitution.art84.pending"⟩ =>
-              { explanation := "仅限本次补选以前。" }
-      | PUNCT "，"
-      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜由全国人民代表大会常务委员会委员长
-        | ADP "由", { explanation := "引出暂时代理的职务。", value := .term jointVacancy.chair }
-        | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会常务委员会委员长
-          | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as committee =>
-              { explanation := "沿用第五十七条的全国人大常委会。" }
-          | NOUN "委员长" =>
-              use_term offices.chairTerm as chair =>
-                { explanation := "复用第六十五条明确的委员长职务。" }
-      | ADV "暂时" =>
-          model temporary : ObjectId := ⟨"cn.constitution.art84.temporary"⟩ =>
+    | VERB as jointFrames
+      | VERB
+        | ADP .adjunction .obl
+          | ADP "由", { explanation := "引出实际行为承担者。" }
+          | PROPN "全国人民代表大会" .obl => use_term powerOrgans.npcTerm as elector =>
+              { explanation := "沿用第二条的全国人民代表大会。" }
+        | VERB "补选" => model byElection := electVice.byElection =>
+            { explanation := "本款补选两职。" }
+      | PUNCT "；"
+      | VERB .conj
+        | ADP .adjunction .advmod
+          | ADP "在", { explanation := "引出实际时间范围。" }
+          | VERB "补选" => model pendingElection := jointVacancy.byElection =>
+              { explanation := "回指本次两职补选；实际是否已经补选仍另行取证。" }
+          | ADP "以前" .case => model pending : PredicativeNominalContent := .beforeEvent =>
+              { explanation := "后置时间界标，仅限本次补选以前。" }
+        | PUNCT "，"
+        | ADP .adjunction .obl
+          | ADP "由", { explanation := "引出实际行为承担者。" }
+          | NOUN .obl
+            | PROPN "全国人民代表大会常务委员会" .nmod => use_term standing.npcscTerm as committee =>
+                { explanation := "沿用第五十七条的全国人大常委会。" }
+            | NOUN "委员长" => use_term offices.chairTerm as chair =>
+                { explanation := "沿用第六十五条的委员长职务。" }
+        | ADV "暂时" .advmod => model temporary : ObjectId := ⟨"cn.constitution.art84.temporary"⟩ =>
             { explanation := "只规定过渡代理。" }
-      | VERB "代理" =>
-          model act : ObjectId := ⟨"cn.constitution.art84.act"⟩ =>
-            { explanation := "暂时代理主席职位，并不继任。" }
-      | NOUN  -- AI 层级原文：名词短语｜主席职位
-        | NOUN "主席" =>
-            model actingOffice := election.electPresident =>
+        | VERB "代理" => model act : ObjectId := ⟨"cn.constitution.art84.act"⟩ =>
+            { explanation := "暂时代理不同于继任。" }
+        | NOUN .obj
+          | NOUN "主席" .nmod => model actingOffice := election.electPresident =>
               { explanation := "沿用第七十九条的国家职务。" }
-        | NOUN "职位" => model position := succession.position => { explanation := "代理主席职位。" }
-      , { formalization := fun node =>
-          model rule :
-            (List (ClauseKey `office) × CnLaw.Objects.ObjectRef × ObjectId × CnLaw.Objects.ObjectRef × ObjectId × (ClauseKey `office)) :=
-            (jointVacancy.vacantOffices, jointVacancy.elector, jointVacancy.byElection,
-              jointVacancy.committee, jointVacancy.chair, jointVacancy.actingOffice) =>
-          model bothVacant :=
-            (fun (vacancyCase : ObjectId) (vacant : ObjectId → (ClauseKey `office) → FactStatus) =>
-              FactStatus.all (jointVacancy.rule.1.map (vacant vacancyCase))) =>
-          model electionRequiredAt :=
-            (fun (vacancyCase : ObjectId) (actor : CnLaw.Objects.ObjectRef) (vacant : ObjectId → (ClauseKey `office) → FactStatus) =>
-              (FactStatus.ofBool (actor == jointVacancy.rule.2.1)).and (bothVacant vacancyCase vacant)) =>
-          model actingAt :=
-            (fun (vacancyCase : ObjectId) (organ : CnLaw.Objects.ObjectRef) (role : ObjectId) (office : (ClauseKey `office))
-                (vacant : ObjectId → (ClauseKey `office) → FactStatus)
-                (pending : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → FactStatus) =>
-              let (_, elector, electionAct, committee, chair, acting) := jointVacancy.rule
-              FactStatus.all [.ofBool
-                (organ == committee && role == chair && office == acting),
-                bothVacant vacancyCase vacant,
-                pending vacancyCase elector electionAct jointVacancy.pending]) => node }
+          | NOUN "职位" => model position := succession.position =>
+              { explanation := "代理主席职位。" }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.PresidentialVacancies
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.EffectCases
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«084-PresidentialVacancies»
 import CnLawNational.N.Constitution.S001.Part002
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
@@ -198,22 +158,114 @@ private def states : List FactStatus := [.established, .negated, .undetermined]
 open CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.StandingCommitteeComposition (offices)
 private def event : ObjectId := ⟨"joint-case"⟩
-#guard jointVacancy.vacantOffices == [⟨⟨"cn.office.president"⟩⟩,⟨⟨"cn.office.vicePresident"⟩⟩]
+private def source84? (edition : Edition) (paragraph : String) : Option NativeSentenceSource := do
+  let [source] := (article84.nativeSourcesAt edition).filter (·.reading.source.provision.paragraph == paragraph) | none
+  return source
+
+private def vacancyMembers84? (source : NativeSentenceSource) (frame : SourcePredicateFrame) :
+    Option (List ObjectId) := do
+  let premises ← source.tree.temporalNominalPremises? frame
+  let [actual] := premises.filter (fun p => p.source.value == .duringEvent) | none
+  let [event] := actual.contents | none
+  guard (event.predicate == some succession.vacancy)
+  event.membersAt? .nsubj
+
+private def jointMembers84? (edition : Edition) : Option (List ObjectId) := do
+  let some source := source84? edition "3" | none
+  let frame ← source.nativeFrameFor? ``jointVacancy.byElection
+  vacancyMembers84? source frame
+
+private def exclusiveVacancy84 (edition : Edition) (paragraph : String) (key : Lean.Name)
+    (vacancyCase : ObjectId) (vacant : ObjectId → ObjectId → FactStatus)
+    (choose : SourcePredicateFrame → Bool) : FactStatus := Id.run do
+  let some source := source84? edition paragraph | return .undetermined
+  let some frame := source.nativeFrameFor? key | return .undetermined
+  let some selected := vacancyMembers84? source frame | return .undetermined
+  let some joint := jointMembers84? edition | return .undetermined
+  -- The independently stated joint-vacancy branch excludes the remaining
+  -- offices from the single-vacancy case. No opposition is inferred from
+  -- word order or a single negated event.
+  unless !selected.isEmpty && selected.all joint.contains do return .undetermined
+  let others := joint.filter (fun office => !selected.contains office)
+  return FactStatus.all ([.ofBool (choose frame)] ++ selected.map (vacant vacancyCase) ++
+    others.map (fun office => (vacant vacancyCase office).not))
+
+private def successionAt84 (holder vacancyCase : ObjectId)
+    (vacant : ObjectId → ObjectId → FactStatus) : FactStatus :=
+  exclusiveVacancy84 .amended2018 "1" ``succession.succeed vacancyCase vacant
+    (fun frame => frame.membersAt? .obl == some [holder])
+
+private def electionAt84 (actor : ObjectRef) (vacancyCase : ObjectId)
+    (vacant : ObjectId → ObjectId → FactStatus) : FactStatus :=
+  exclusiveVacancy84 .amended2018 "2" ``electVice.byElection vacancyCase vacant
+    (fun frame => frame.singleBindingAt? .obl |>.bind SourceBinding.reference? == some actor)
+
+private def jointElectionAt84 (vacancyCase : ObjectId) (actor : ObjectRef)
+    (vacant : ObjectId → ObjectId → FactStatus) : FactStatus :=
+  exclusiveVacancy84 .amended2018 "3" ``jointVacancy.byElection vacancyCase vacant
+    (fun frame => frame.singleBindingAt? .obl |>.bind SourceBinding.reference? == some actor)
+
+private def actingAt84 (vacancyCase : ObjectId) (organ : ObjectRef) (role office : ObjectId)
+    (vacant : ObjectId → ObjectId → FactStatus)
+    (pending : ObjectId → ObjectRef → ObjectId → PredicativeNominalContent → FactStatus) : FactStatus := Id.run do
+  let some source := source84? .amended2018 "3" | return .undetermined
+  let some acting := source.nativeFrameFor? ``jointVacancy.act | return .undetermined
+  let some elections := source.nativeFrameFor? ``jointVacancy.byElection | return .undetermined
+  let some members := vacancyMembers84? source acting | return .undetermined
+  unless vacancyMembers84? source elections == some members do return .undetermined
+  let some premises := source.tree.temporalNominalPremises? acting | return .undetermined
+  let [before] := premises.filter (fun p => p.source.value == .beforeEvent) | return .undetermined
+  let [completion] := before.contents | return .undetermined
+  let some act := completion.predicate | return .undetermined
+  unless elections.predicate == some act do return .undetermined
+  let some elector := elections.singleBindingAt? .obl |>.bind SourceBinding.reference? | return .undetermined
+  let some actor := acting.argumentAt? .obl | return .undetermined
+  let [chair] := actor.nominalStructure | return .undetermined
+  let some authority := (chair.ownerAlong? [.nmod]).bind SourceBinding.reference? | return .undetermined
+  let some title := chair.headBinding.bind (·.value) | return .undetermined
+  let some object := acting.argumentAt? .obj | return .undetermined
+  let [position] := object.nominalStructure | return .undetermined
+  let some target := (position.ownerAlong? [.nmod]).bind (·.value) | return .undetermined
+  return FactStatus.all [.ofBool (organ == authority && role == title && office == target),
+    FactStatus.all (members.map (vacant vacancyCase)),pending vacancyCase elector act before.source.value]
+
+#guard [Edition.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018].all fun edition =>
+  jointMembers84? edition == some [jointVacancy.vacantOfficesPresident,jointVacancy.vacantOfficesVice] &&
+  (source84? edition "1").any (fun source =>
+    (source.nativeFrameFor? ``succession.succeed).any fun frame =>
+      vacancyMembers84? source frame == some [succession.vacantOffice] &&
+      frame.membersAt? .obl == some [succession.successor] &&
+      (frame.argumentAt? .obj).any fun arg =>
+        arg.nominalStructure.any fun member => (member.ownerAlong? [.nmod]).bind (·.value) == some succession.target) &&
+  (source84? edition "2").any (fun source =>
+    (source.nativeFrameFor? ``electVice.byElection).any fun frame =>
+      vacancyMembers84? source frame == some [electVice.vacantOffice] &&
+      (frame.singleBindingAt? .obl).bind SourceBinding.reference? == some powerOrgans.npc) &&
+  (source84? edition "3").any (fun source =>
+    (source.nativeFrameFor? ``jointVacancy.act).any fun acting =>
+      vacancyMembers84? source acting == jointMembers84? edition &&
+      (source.tree.temporalNominalPremises? acting).any fun premises =>
+        premises.any (fun p => p.source.value == .beforeEvent &&
+          p.contents.any (fun content => content.predicate == some jointVacancy.byElection)))
+
 #guard states.all fun president => states.all fun vice => states.all fun waiting =>
   let vacant := fun caseId office =>
     if caseId != event then .undetermined
-    else if office == (⟨⟨"cn.office.president"⟩⟩ : (ClauseKey `office)) then president else vice
+    else if office == (⟨"cn.office.president"⟩ : ObjectId) then president else vice
   let pending := fun caseId body action period =>
     if (caseId,body,action,period) == (event,powerOrgans.npc,
-        ⟨"cn.constitution.art84.byElection"⟩,⟨"cn.constitution.art84.pending"⟩)
+        ⟨"cn.constitution.art84.byElection"⟩,.beforeEvent)
     then waiting else .undetermined
-  succession.successionAt ⟨⟨"cn.office.vicePresident"⟩⟩ event vacant == president.and vice.not &&
-  succession.successionAt ⟨⟨"cn.office.president"⟩⟩ event vacant == .negated &&
-  electVice.electionRequiredAt powerOrgans.npc event vacant == vice.and president.not &&
-  jointVacancy.electionRequiredAt event powerOrgans.npc vacant == president.and vice &&
-  jointVacancy.electionRequiredAt event standing.committee vacant == .negated &&
-  jointVacancy.actingAt event standing.committee offices.chair ⟨⟨"cn.office.president"⟩⟩ vacant pending ==
+  successionAt84 ⟨"cn.office.vicePresident"⟩ event vacant == president.and vice.not &&
+  successionAt84 ⟨"cn.office.president"⟩ event vacant == .negated &&
+  electionAt84 powerOrgans.npc event vacant == vice.and president.not &&
+  jointElectionAt84 event powerOrgans.npc vacant == president.and vice &&
+  jointElectionAt84 event standing.committee vacant == .negated &&
+  actingAt84 event standing.committee offices.chair ⟨"cn.office.president"⟩ vacant pending ==
     FactStatus.all [president,vice,waiting] &&
-  jointVacancy.actingAt event standing.committee offices.secretary ⟨⟨"cn.office.president"⟩⟩ vacant pending == .negated
+  actingAt84 event standing.committee offices.secretary ⟨"cn.office.president"⟩ vacant pending == .negated &&
+  actingAt84 event standing.committee offices.chair ⟨"cn.office.vicePresident"⟩ vacant pending == .negated &&
+  actingAt84 ⟨"different.case"⟩ standing.committee offices.chair
+    ⟨"cn.office.president"⟩ vacant pending == .undetermined
 
 CNLAW-END-TESTS -/

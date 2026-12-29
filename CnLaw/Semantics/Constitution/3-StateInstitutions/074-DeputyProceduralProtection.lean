@@ -77,24 +77,7 @@ formalized_article article74
         | NOUN "刑事审判" .conj =>
             model trial : ObjectId := ⟨"cn.constitution.art74.trial"⟩ =>
               { explanation := "第二种明确列举的措施。" }
-      , { formalization := fun node =>
-          model authorities : (CnLaw.Objects.ObjectRef × CnLaw.Objects.ObjectRef) :=
-            (protection.presidium, protection.standingCommittee) =>
-          model protectionAt :=
-            (fun (person period event measure : ObjectId)
-                (holdsRole : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → FactStatus)
-                (isRecess : CnLaw.Objects.ObjectRef → ObjectId → ObjectId → FactStatus)
-                (permission : CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
-              let status := match isRecess protection.recessBody period protection.recess with
-                | .negated =>
-                  protection.withoutPermission
-                    (permission authorities.1 period person event measure protection.sittingPermission)
-                | .established =>
-                  protection.withoutRecessPermission
-                    (permission authorities.2 period person event measure protection.recessPermission)
-                | .undetermined => .undetermined
-              FactStatus.all [.ofBool (protection.measures.contains measure),
-                holdsRole person protection.deputyBody protection.deputy, status]) => node }
+
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.DeputyProceduralProtection

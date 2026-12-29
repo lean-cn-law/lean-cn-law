@@ -20,14 +20,7 @@ formalized_article article7
   where
   | S economicRole source 7 "1"  -- AI 层级原文：句子｜国营经济是社会主义全民所有制经济，是国民经济中的主导力量。
       ({ conclusion := "以版内表述说明全民所有制属性及其在国民经济中的主导地位。",
-         scopeNote := "不推断国营、国有的跨法同义或主体资产的实际归属。",
-         value := match RetainedModelContext.exclusive stateRunEconomyTerm stateOwnedEconomyTerm, copula ++ apposition with
-           | some (head, subject), [mode] => do
-             guard (head == ownershipEconomyHead && allPeopleHolder == publicOwnershipFoundation.allPeopleOwner &&
-               socialist == stateNature.ideology && nationalScope == stateNature.subject)
-             guard (scopedForce.property.2 == leadingCharacter)
-             return (subject, mode, ownership, (leadership.subject, leadership.property.1, leadership.property.2))
-           | _, _ => none })
+         scopeNote := "不推断国营、国有的跨法同义或主体资产的实际归属。" })
     | NOUN through .amended1988 export_term stateRunEconomyTerm  -- AI 层级原文：名词短语｜国营经济
       | ADJ "国营" .amod =>
           model stateRun : ObjectId := ⟨"cn.constitution.art7.stateRunEconomy"⟩ =>
@@ -67,13 +60,11 @@ formalized_article article7
             model ownershipEconomyHead := publicOwnershipFoundation.economicDomain =>
                 { explanation := "经济是被说明其所有制的对象，不替换前面的主体。" }
     | PUNCT "，"
-    | VERB model leadership :=  -- AI 层级原文：动词短语｜是国民经济中的主导力量
-        (withinEconomy scopedForce.subject scopedForce.property.1 leadershipLink)
+    | VERB as leadership  -- AI 层级原文：动词短语｜是国民经济中的主导力量
       | AUX "是" =>
           model leadershipLink : ObjectId := ⟨"cn.constitution.art7.hasLeadingRole"⟩ =>
               { explanation := "第二个「是」表达在国民经济中的主导地位，不是前面的所有制说明。" }
-      | NOUN model scopedForce := (scopeLink context (leading, leadingCharacter))
-        -- AI 层级原文：名词短语｜国民经济中的主导力量
+      | NOUN as scopedForce  -- AI 层级原文：名词短语｜国民经济中的主导力量
         | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜国民经济中的
           | NOUN export_term nationalEconomyTerm  -- AI 层级原文：名词短语｜国民经济
             | NOUN "国民" =>
@@ -82,15 +73,9 @@ formalized_article article7
             | NOUN "经济" =>
                 model context : ObjectId := ⟨"cn.constitution.art7.nationalEconomy"⟩ =>
                   { explanation := "主导地位的整体范围，不等同为某单个行业或单位。" }
-          | ADP "中" =>
-              model withinEconomy :
-                (ObjectId → ObjectId → ObjectId → PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
-                (fun scope character predicate => ⟨scope, (character, predicate)⟩) =>
+          | ADP "中",
                   { explanation := "主导地位在国民经济范围内成立，不改换为经济体自身或特定行业。" }
-          | PART "的" =>
-              model scopeLink :
-                (ObjectId → ObjectId × ObjectId → PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
-                PropertyAttribution.mk =>
+          | PART "的",
                   { explanation := "把国民经济这一范围接到整个主导力量短语。" }
         | NOUN  -- AI 层级原文：名词短语｜主导力量
           | ADJ "主导" =>
@@ -103,18 +88,14 @@ formalized_article article7
 
   | S protectEconomy source 7 "1"  -- AI 层级原文：句子｜国家保障国营经济的巩固和发展。
       ({ conclusion := "国家保障当版所指经济的巩固及发展。",
-         scopeNote := "保障义务不指派具体机关或措施。",
-         value := aspects.map (fun scope => (state, scope.subject, (scope.property, guarantee))) })
+         scopeNote := "保障义务不指派具体机关或措施。" })
     | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "国家承担保障义务，不指定个案承担机构。" }
     | VERB  -- AI 层级原文：动词短语｜保障国营经济的巩固和发展
       | VERB "保障" =>
           model guarantee : NKind := .duty =>
               { explanation := "国家的保障义务，覆盖巩固和发展；不指定具体机关或措施。" }
-      | NOUN model aspects :=  -- AI 层级原文：名词短语｜国营经济的巩固和发展
-          (((RetainedModelContext.exclusive stateRunEconomyTerm stateOwnedEconomyTerm).filter
-            (fun entry => entry.1 == publicOwnershipFoundation.economicDomain)).map
-              (fun entry => (PropertyAttribution.mk entry.2 both)))
+      | NOUN as aspects  -- AI 层级原文：名词短语｜国营经济的巩固和发展
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国营经济的
           | NOUN "国营经济" through .amended1988 use_term economicRole.stateRunEconomyTerm
           | NOUN "国有经济" retained_from .amended1993 use_term economicRole.stateOwnedEconomyTerm

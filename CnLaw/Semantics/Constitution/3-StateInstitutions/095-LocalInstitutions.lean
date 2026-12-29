@@ -152,20 +152,6 @@ formalized_article article95
             use_term constitutionalSupremacy.nationalLawTerm as statute =>
               { explanation := "组织和工作都由法律规定。" }
       | VERB "规定" => model prescribe := localOrganization.prescribe => { explanation := "本句的规范规定行为。" }
-      , { formalization := fun node =>
-          model bases :=
-            (autonomyReservation.sections.map fun part =>
-              (autonomyReservation.constitution, autonomyReservation.chapter, part,
-               autonomyReservation.specify, autonomyReservation.basic, autonomyReservation.principles)) =>
-          model conforms :=
-            (fun (body : ObjectRef) (subject form provision : ObjectId)
-                (check : ObjectId → ObjectId → ObjectRef → ObjectId →
-                  (ObjectId × Nat × Nat × ObjectId × ObjectId × ObjectId) → FactStatus) =>
-              if body == autonomyReservation.organ && autonomyReservation.subjects.contains subject &&
-                  form == autonomyReservation.statute then
-                (autonomyReservation.bases.map (check provision autonomyReservation.prescribe body subject)).foldl
-                  FactStatus.and .established
-              else .undetermined) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.LocalInstitutions

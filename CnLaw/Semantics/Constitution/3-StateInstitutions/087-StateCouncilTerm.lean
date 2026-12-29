@@ -22,7 +22,7 @@ open CnLaw.Semantics.Constitution.StateCouncilOrganization (composition councilR
 formalized_article article87
   retained_from .enacted1982
   where
-  | S duration source 87 "1" ({ conclusion := "两个实际任期的比较。", scopeNote := "每届任期逐届比较。", value := some comparison })  -- AI 层级原文：句子｜国务院每届任期同全国人民代表大会每届任期相同。
+  | S duration source 87 "1" ({ conclusion := "两个实际任期的比较。", scopeNote := "每届任期逐届比较。" })  -- AI 层级原文：句子｜国务院每届任期同全国人民代表大会每届任期相同。
     | NOUN .nsubj  -- AI 层级原文：名词短语｜国务院每届任期
       | PROPN "国务院" .nmod => use_term identity.cabinetTerm as cabinet =>
           { explanation := "实际任期所属机关。" }

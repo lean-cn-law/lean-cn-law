@@ -60,13 +60,13 @@ formalized_article article37
 
   | S arrestProtection source 37 "2"
     -- AI 层级原文：句子｜任何公民，非经人民检察院批准或者决定或者人民法院决定，并由公安机关执行，不受逮捕。
-    | NOUN  -- AI 层级原文：名词短语｜任何公民
+    | NOUN .nsubj  -- AI 层级原文：名词短语｜任何公民
       | DET "任何" =>
           model quantified : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "逐一覆盖任何公民；不把某一公民的经历当作全称规则。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
-            model citizenForArrest := defineCitizenship.recognition =>
+            model citizenForArrest := defineCitizenship.citizenClass =>
               { explanation := "沿用第三十三条第一款的公民身份认定；缺证不作否定。" }
     | PUNCT "，"
     | VERB  -- AI 层级原文：动词短语｜非经人民检察院批准或者决定或者人民法院决定，并由公安机关执行，不受逮捕
@@ -124,16 +124,7 @@ formalized_article article37
             model arrest : ObjectId :=
               ⟨"cn.constitution.art37.arrest"⟩ =>
               { explanation := "逮捕是被规范判断的行为；是否实际发生及执行主体另证。" }
-        , { description := "公民享有不受违反法定程序逮捕的保障。个案中没有法定批准或决定，或没有公安机关执行时，不得逮捕。",
-            formalization := fun node =>
-              model arrestStatusFromNationality :=
-                (fun (inScope person prcNationality arrest : FactStatus) (evidence : ObjectId → ObjectRef → FactStatus) =>
-                  let citizenship := arrestProtection.citizenForArrest.activeStatus
-                    (.established, person, prcNationality)
-                  (Except.ok (arrestProtection.arrestRuleFromTree.activeStatus
-                    (inScope.and (citizenship.and arrest), BoundCondition.observeActor evidence)) :
-                    Except ConditionError FactStatus)) =>
-                node }
+        , { description := "公民享有不受违反法定程序逮捕的保障。个案中没有法定批准或决定，或没有公安机关执行时，不得逮捕。" }
     | PUNCT "。"
 
   | S prohibitDetentionAndSearch source 37 "3"
@@ -153,9 +144,9 @@ formalized_article article37
         | CCONJ "和",
           { explanation := "连接两类独立禁止的行为。", value := .term prohibitDetentionAndSearch.detentionModality }
         | VERB .conj  -- AI 层级原文：动词短语｜以其他方法非法剥夺或者限制公民的人身自由
-          | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜以其他方法
-            | ADP "以", { explanation := "引入方式限定。", value := .term prohibitDetentionAndSearch.otherMeans }
-            | NOUN  -- AI 层级原文：名词短语｜其他方法
+          | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜以其他方法
+            | ADP "以" => model methodRole : ArgumentStructure.ThetaRole := .instrument => { explanation := "引入方式限定。" }
+            | NOUN .obl  -- AI 层级原文：名词短语｜其他方法
               | ADJ "其他" =>
                   model otherCategory : ObjectId := ⟨"cn.constitution.art37.otherMethodsCharacter"⟩ =>
                     { explanation := "与上一分支的拘禁相区分；只限定所选句法树的修饰范围，不以此证明行为非法。" }
@@ -181,11 +172,11 @@ formalized_article article37
                   model restrictionAction : ObjectId := ⟨"cn.constitution.art37.restriction"⟩ =>
                     { explanation := "限制公民的人身自由；所需方式随选定读法而定。" }
             , { description := "默认修饰对象是两个行为的并列组。", syntaxRef := some `deprivationOrRestriction }
-          | NOUN  -- AI 层级原文：名词短语｜公民的人身自由
-            | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜公民的
+          | NOUN .obj  -- AI 层级原文：名词短语｜公民的人身自由
+            | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜公民的
               | NOUN "公民" =>
                   use_term protectListedOwnership.citizenTerm =>
-                    model citizenForDeprivation := defineCitizenship.recognition =>
+                    model citizenForDeprivation := defineCitizenship.citizenClass =>
                       { explanation := "沿用第三十三条第一款的公民身份认定；缺证不作否定。" }
               | PART "的",
                 { explanation := "公民的人身自由。", value := .term prohibitDetentionAndSearch.citizenForDeprivation }
@@ -203,40 +194,7 @@ formalized_article article37
                 modifiers := [[`otherMethodPhrase]]
                 fromTargets := [`deprivationOrRestriction]
                 target := `deprivationOnly
-                reason := "「以其他方法」也可只就近限定「剥夺」，不及于「限制」。只有明确选中这项才按该限定范围推理。" }],
-              formalization := fun node =>
-                model personalFreedom := prohibitDetentionAndSearch.libertyObject =>
-                model freedomConditions :=
-                  (fun (scope, citizen, detention, unlawfulDetention, otherMethod, deprivation, restriction, unlawfulOther) =>
-                    FactStatus.and scope (FactStatus.or (prohibitDetentionAndSearch.detentionTest.combinePair unlawfulDetention detention)
-                      (FactStatus.and citizen (FactStatus.and otherMethod (FactStatus.and unlawfulOther
-                        (prohibitDetentionAndSearch.libertyTest.combinePair deprivation restriction)))))) =>
-                model freedomDeprivationBan :=
-                  (ruleFor (prohibitDetentionAndSearch.detentionModality,
-                      prohibitDetentionAndSearch.personalFreedom)
-                    (prohibitDetentionAndSearch.freedomConditions)) =>
-                -- 备选挂接只改变「限制」是否要求「以其他方法」。
-                model freedomRuleForSyntax :
-                  (Option Lean.Name → Except SyntaxSelectionError (type_of% prohibitDetentionAndSearch.freedomDeprivationBan)) :=
-                  (fun choice => do
-                    let tree := prohibitDetentionAndSearch.syntax
-                    let original := prohibitDetentionAndSearch.freedomDeprivationBan
-                    let narrow := ruleFor original.effect fun facts =>
-                      let (scope, citizen, _, _, _, _, restriction, unlawfulOther) := facts
-                      FactStatus.or (prohibitDetentionAndSearch.freedomConditions facts)
-                        (FactStatus.and scope (FactStatus.and citizen (FactStatus.and restriction unlawfulOther)))
-                    let observe := fun (rule : type_of% prohibitDetentionAndSearch.freedomDeprivationBan) facts => rule.activeStatus facts
-                    let alternative : SyntaxModelAlternative original observe :=
-                      { key := `onlyDeprivation
-                        model := narrow
-                        evidence := .different
-                          (.established, .established, .negated, .negated, .negated, .negated, .established, .established)
-                          (by decide) }
-                    if choice == some alternative.key && !tree.matchesSyntaxAttachment alternative.key
-                        [["以其他方法"]] ["剥夺或者限制"] "剥夺" then
-                      throw .invalidCandidateTree
-                    tree.selectSyntaxModel choice original [alternative]) =>
-                node }
+                reason := "「以其他方法」也可只就近限定「剥夺」，不及于「限制」。只有明确选中这项才按该限定范围推理。" }] }
     | PUNCT "，"
     | VERB .conj  -- AI 层级原文：动词短语｜禁止非法搜查公民的身体
       | VERB "禁止" =>
@@ -249,11 +207,11 @@ formalized_article article37
         | VERB "搜查" =>
             model searchAction : ObjectId := ⟨"cn.constitution.art37.search"⟩ =>
               { explanation := "搜查公民身体；是否非法另由证据核定。" }
-        | NOUN  -- AI 层级原文：名词短语｜公民的身体
-          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜公民的
+        | NOUN .obj  -- AI 层级原文：名词短语｜公民的身体
+          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜公民的
             | NOUN "公民" =>
                 use_term protectListedOwnership.citizenTerm =>
-                  model citizenForSearch := defineCitizenship.recognition =>
+                  model citizenForSearch := defineCitizenship.citizenClass =>
                     { explanation := "沿用第三十三条第一款的公民身份认定；缺证不作否定。" }
             | PART "的",
               { explanation := "搜查对象为公民的身体。", value := .term prohibitDetentionAndSearch.citizenForSearch }
@@ -261,39 +219,7 @@ formalized_article article37
               model searchObject : ObjectId :=
                 ⟨"cn.constitution.art37.body"⟩ =>
                 { explanation := "身体是搜查行为的对象；不由此认定任何具体检查程序。" }
-        , { description := "非法搜查公民身体的行为受禁止；合法性判断和个案证据仍须另核。",
-            formalization := fun node =>
-              model body := prohibitDetentionAndSearch.searchObject =>
-              model bodySearchBan :=
-                (scopedRule (prohibitDetentionAndSearch.searchModality, prohibitDetentionAndSearch.body)
-                  (fun (citizen, search, unlawful) => FactStatus.and citizen (prohibitDetentionAndSearch.searchTest.combinePair unlawful search))) =>
-              model evidenceFor :=
-                (fun (person event : ObjectId)
-                    (evidence : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) (key : ObjectId) =>
-                  Observation.readBinding
-                    ([(prohibitDetentionAndSearch.searchAction, body),
-                      (prohibitDetentionAndSearch.unlawfulSearch, body),
-                      (prohibitDetentionAndSearch.detentionAction, person),
-                      (prohibitDetentionAndSearch.unlawfulDetention, person),
-                      (prohibitDetentionAndSearch.otherMeans, prohibitDetentionAndSearch.otherCategory)] ++
-                     [prohibitDetentionAndSearch.deprivationAction, prohibitDetentionAndSearch.restrictionAction,
-                      prohibitDetentionAndSearch.unlawfulOther].map (·, prohibitDetentionAndSearch.personalFreedom))
-                    key (fun object => Observation.inOccurrence (person, event) (key, object) evidence)) =>
-              model article37ConductStatusForEvidence :
-                (FactStatus → FactStatus → (ObjectId → FactStatus) → optParam (Option Lean.Name) none →
-                  Except SyntaxSelectionError (FactStatus × FactStatus)) :=
-                (fun inScope citizen evidence choice => do
-                  let tree := prohibitDetentionAndSearch.syntax
-                  unless [`detentionAction, `deprivationAction, `restrictionAction, `searchAction].all
-                      (SemanticCompleteness.hasUniqueInputLeaf tree) do
-                    throw .invalidCandidateTree
-                  let rule ← prohibitDetentionAndSearch.freedomRuleForSyntax choice
-                  return (rule.activeStatus (inScope, citizen,
-                      evidence detentionAction, evidence unlawfulDetention, evidence otherMeans,
-                      evidence deprivationAction, evidence restrictionAction, evidence unlawfulOther),
-                    prohibitDetentionAndSearch.bodySearchBan.activeStatus (inScope, citizen,
-                      evidence searchAction, evidence unlawfulSearch))) =>
-              node }
+        , { description := "非法搜查公民身体的行为受禁止；合法性判断和个案证据仍须另核。" }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.PersonalFreedom

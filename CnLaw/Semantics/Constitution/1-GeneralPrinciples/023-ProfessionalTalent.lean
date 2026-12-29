@@ -69,7 +69,7 @@ formalized_article article23
           | VERB "创造" =>
               model enable : ObjectId := ⟨"cn.constitution.art23.enable"⟩ =>
                 { explanation := "创造条件与后项发挥作用有目的关系。" }
-          | NOUN "条件" =>
+          | NOUN "条件" .obj =>
               model conditions : ObjectId := ⟨"cn.constitution.art23.enablingConditions"⟩ =>
                 { explanation := "为后项发挥作用创造条件；不由此确定给付、岗位或既有贡献。" }
         | PUNCT "，"
@@ -80,7 +80,7 @@ formalized_article article23
           | VERB "发挥" =>
               model exercise : ObjectId := ⟨"cn.constitution.art23.exerciseRole"⟩ =>
                 { explanation := "发挥作用是创造条件所支持的目标，不证明作用已经实现。" }
-          | NOUN  -- AI 层级原文：名词短语｜他们在社会主义现代化建设中的作用
+          | NOUN .obj  -- AI 层级原文：名词短语｜他们在社会主义现代化建设中的作用
             | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜他们在社会主义现代化建设中的
               | PRON "他们" =>
                   model referent := developTalent.intellectuals =>
@@ -102,47 +102,14 @@ formalized_article article23
               | PART "的", { explanation := "限定所发挥的是谁的作用。", value := .term developTalent.referent }
               , { description := "「他们」默认承接知识分子的队伍；宽读同时涵盖前项专业人才。"
                   formalization := fun node =>
-                    model closestReferents : (List ObjectId) :=
-                      [developTalent.referent] =>
-                    model broadReferents :
-                      (SyntaxModelAlternative developTalent.closestReferents
-                        (fun (actors : List ObjectId) (_ : Unit) => actors)) :=
-                      { key := `professionalsAndIntellectuals
-                        model := [developTalent.professionals, developTalent.intellectuals]
-                        evidence := .different () (by decide) } => node }
+                    model broadReading : Lean.Name := `professionalsAndIntellectuals =>
+                    model broadReferents : List ObjectId :=
+                      [developTalent.professionals, developTalent.intellectuals] => node }
             | NOUN "作用" =>
                 model role : ObjectId := ⟨"cn.constitution.art23.modernizationRole"⟩ =>
                   { explanation := "发挥作用发生在社会主义现代化建设中的制度性目标。" }
       , { formalization := fun node =>
-            model modality : NKind := .duty =>
-            model enablingRole :
-              (ObjectId × ObjectId × ObjectId × ObjectId) :=
-              (developTalent.enable, developTalent.conditions, developTalent.exercise, developTalent.role) =>
-            model modernizationScope :
-              (PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId)) :=
-              ⟨developTalent.role, (developTalent.modernization, developTalent.modernizationIdeology,
-                developTalent.modernizationGoal)⟩ =>
-            model talentRoleFor :
-              (Option Lean.Name → (ObjectId → FactStatus) →
-                Except SyntaxSelectionError (ObjectId × ObjectId × FactStatus)) :=
-              (fun choice classify => do
-                let alternative := developTalent.broadReferents
-                let candidates ← match choice with
-                  | none => pure developTalent.closestReferents
-                  | some key => if key == alternative.key then pure alternative.model else throw .unknownCandidate
-                return (developTalent.modernization, developTalent.role,
-                  candidates.foldl (fun result actor => result.or (classify actor)) .negated)) =>
-            model conditionsFor :
-              (ObjectId → Option Lean.Name → (ObjectId → FactStatus) →
-                (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
-                (ObjectId → ObjectId → ObjectId → FactStatus) → Except SyntaxSelectionError FactStatus) :=
-              (fun who choice classify supports scope => do
-                let (context, role, eligible) ← talentRoleFor choice classify
-                let (act, target, purpose, _) := developTalent.enablingRole
-                if who != developTalent.state then return .negated
-                let (_, ideology, goal) := modernizationScope.property
-                return [eligible, supports act target purpose role, scope purpose role developTalent.fully,
-                  scope role context ideology, scope role context goal].foldl FactStatus.and .established) => node }
+        model modality : NKind := .duty => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.ProfessionalTalent

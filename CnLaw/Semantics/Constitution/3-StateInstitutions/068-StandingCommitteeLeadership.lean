@@ -102,16 +102,7 @@ formalized_article article68
                 model routine : ObjectId := ⟨"cn.constitution.art68.routine"⟩ =>
                   { explanation := "须属于日常工作。" }
             | NOUN "工作" => model work := leadership.work => { explanation := "与第一款常委会工作的对象一致。" }
-      , { formalization := fun node =>
-          model jurisdiction : (CnLaw.Objects.ObjectRef × ObjectId × CnLaw.Objects.ObjectRef × ObjectId × ObjectId × ObjectId) :=
-            (chairsMeeting.body, chairsMeeting.handle, chairsMeeting.workOwner, chairsMeeting.work,
-              chairsMeeting.importance, chairsMeeting.routine) =>
-          model matterAt :=
-            (fun (forum : CnLaw.Objects.ObjectRef) (owner : CnLaw.Objects.ObjectRef) (matter : ObjectId)
-                (classified : CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → FactStatus) =>
-              let (forumKind, _, workOwner, work, importance, routine) := jurisdiction
-              (FactStatus.ofBool (forum == forumKind && owner == workOwner)).and
-                ((classified owner matter work importance).and (classified owner matter work routine))) => node }
+
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.StandingCommitteeLeadership

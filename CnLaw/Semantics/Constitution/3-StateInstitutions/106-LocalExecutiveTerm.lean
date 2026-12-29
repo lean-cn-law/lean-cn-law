@@ -31,7 +31,7 @@ formalized_article article106
   source 106
   where
 
-  | S correspondingTerm source "1" ({ conclusion := "两实际任期的比较。", scopeNote := "每届与本级。", value := some comparison })  -- AI 层级原文：句子｜地方各级人民政府每届任期同本级人民代表大会每届任期相同。
+  | S correspondingTerm source "1" ({ conclusion := "两实际任期的比较。", scopeNote := "每届与本级。" })  -- AI 层级原文：句子｜地方各级人民政府每届任期同本级人民代表大会每届任期相同。
     | NOUN .nsubj  -- AI 层级原文：名词短语｜地方各级人民政府每届任期
       | NOUN "地方各级人民政府" .nmod =>
           use_term localOrganization.localGovernmentTerm as government =>
@@ -51,7 +51,7 @@ formalized_article article106
                   { explanation := "沿用本级人大当版任期。" }
           | DET "每届" .det => model eachBody := termLength.eachTerm => { explanation := "不涉及连任届数。" }
           | NOUN "任期" => use_term termLength.tenureTerm as bodyTerm => { explanation := "依第九十八条当版确定。" }
-      | ADJ "相同" => model equalYears := (NumericComparison.eq : NumericComparison true true) => { explanation := "以当版任期年数为准，不写死五年。" }
+      | ADJ "相同" => model equalYears : NumericComparison true true := .eq => { explanation := "以当版任期年数为准，不写死五年。" }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.LocalExecutiveTerm

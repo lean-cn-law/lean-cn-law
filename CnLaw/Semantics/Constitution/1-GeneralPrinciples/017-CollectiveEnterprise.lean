@@ -96,7 +96,7 @@ formalized_article article17
 
   | S democraticGovernance source 17 "2"
     -- AI 层级原文：句子｜集体经济组织依照法律规定实行民主管理，由它的全体劳动者选举和罢免管理人员，决定经营管理的重大问题。
-      ({ conclusion := "集体经济组织实行民主管理；选举罢免和重大决策按实际版次核对。", scopeNote := "旧版明确全体劳动者。新版主体不据本句自动认定；法律依据按实际附着读法。", value := some governanceFrames })
+      ({ conclusion := "集体经济组织实行民主管理；选举罢免和重大决策按实际版次核对。", scopeNote := "旧版明确全体劳动者。新版主体不据本句自动认定；法律依据按实际附着读法。" })
     | S as governanceFrames
       | S
         | NOUN .nsubj use_term economicAutonomy.collectiveOrganizationTerm  -- AI 层级原文：名词短语｜集体经济组织

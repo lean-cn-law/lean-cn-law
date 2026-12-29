@@ -31,7 +31,7 @@ formalized_article article107
   source 107
   where
 
-  | S countyAdministration source "1" ({ conclusion := "县级以上地方政府在法律规定的权限内管理、发布和处理人事。", scopeNote := "列举未穷尽。", value := some administrationFrames })
+  | S countyAdministration source "1" ({ conclusion := "县级以上地方政府在法律规定的权限内管理、发布和处理人事。", scopeNote := "列举未穷尽。" })
     -- AI 层级原文：句子｜县级以上地方各级人民政府依照法律规定的权限，管理本行政区域内的经济、教育、科学、文化、卫生、体育事业、城乡建设事业和财政、民政、公安、民族事务、司法行政、监察、计划生育等行政工作，发布决定和命令，任免、培训、考核和奖惩行政工作人员。
     | NOUN .nsubj  -- AI 层级原文：名词短语｜县级以上地方各级人民政府
       | NOUN "县级" .nmod => use_term localStanding.countyRankTerm as threshold => { explanation := "层级门槛。" }

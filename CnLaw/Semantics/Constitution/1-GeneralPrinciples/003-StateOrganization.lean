@@ -70,17 +70,13 @@ formalized_article article3
               { explanation := "中心词「原则」承接民主集中制，不另设一项组织制度。" }
       , { description := "「实行」连接国家机构与民主集中制组织原则，不是个案授权。"
           formalization := fun node =>
-            model normEffect : SimpleNormEffect := ⟨.purpose⟩ =>
-            model principleRelation :
-              (CnLaw.Objects.ObjectRelation Bool (ObjectId ⊕ ObjectId) ObjectId) :=
-              ⟨(fun isOrgan => if isOrgan then .inl democraticCentralism.organs
-                else .inr democraticCentralism.principle), democraticCentralism.implementation⟩ => node }
+            model normEffect : SimpleNormEffect := ⟨.purpose⟩ => node }
     | PUNCT "。"
 
   | S representativeOrigin source 3 "2"
     -- AI 层级原文：句子｜全国人民代表大会和地方各级人民代表大会都由民主选举产生，对人民负责，受人民监督。
       ({ conclusion := "全国及地方各级人民代表大会皆经民主选举产生，对人民负责，受人民监督。",
-         scopeNote := "不由本款推断具体选举方式、追责程序或监督渠道。", value := some frames })
+         scopeNote := "不由本款推断具体选举方式、追责程序或监督渠道。" })
     | NOUN .nsubj  -- AI 层级原文：名词短语｜全国人民代表大会和地方各级人民代表大会
       , { description := "全国人民代表大会和地方各级人民代表大会共同作主语，后面的三项谓语均由二者承担。" }
       | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm =>
@@ -99,16 +95,16 @@ formalized_article article3
                   powerOrgans.levelQuantifier =>
                     { explanation := "复用第二条的逐级量化；不列举具体层级。" }
             | NOUN "级" =>
-                model representativeLevelScope := powerOrgans.localLevels =>
+                model representativeLevelScope := powerOrgans.level =>
                   { explanation := "「级」承接本短语的层级范围，不另设层级名单。" }
           , { description := "复用第二条的地方各级范围，不在本款枚举人大层级。" }
         | NOUN "人民代表大会" =>
             model representativeLocalCongress := powerOrgans.localCongress =>
               { explanation := "中心词实指由本短语所限定的机关类别，不是任一具名机关。" }
         , { description := "复用第二条已限定的地方各级人民代表大会类别，不另枚举层级。" }
-    | VERB as frames  -- AI 层级原文：动词短语｜都由民主选举产生，对人民负责，受人民监督
+    | VERB as frames model relationMode : NKind := .procedure  -- AI 层级原文：动词短语｜都由民主选举产生，对人民负责，受人民监督
       | ADV .adjunction .advmod
-        | ADV "都" => model quantifier : RelationalNormEffect := ⟨.procedure, some .universal⟩ =>
+        | ADV "都" => model quantifier : ScopeQuantifier := .universal =>
             { explanation := "「都」把后面的产生、负责和监督关系一并覆盖到两类人民代表大会。"
               scopeFacets := [⟨"量化范围", "覆盖本款列出的两类机关，不把某一类的属性误读为另一类的属性。"⟩] }
         , { description := "量化共同作用于以下三项谓词。", adjunctDistribution := .distributive }
@@ -153,8 +149,7 @@ formalized_article article3
   | S stateOrganAccountability source 3 "3"
     -- AI 层级原文：句子｜国家行政机关、审判机关、检察机关都由人民代表大会产生，对它负责，受它监督。
       ({ conclusion := "列名机关均与人民代表大会具有本款的三项关系。",
-         scopeNote := "不由这三项关系推断同级机关或个案任免、报告及监督程序。",
-         value := some relations })
+         scopeNote := "不由这三项关系推断同级机关或个案任免、报告及监督程序。" })
     | NOUN .nsubj as listedOrgans  -- AI 层级原文：名词短语｜国家行政机关、审判机关、检察机关
       | NOUN "国家行政机关" =>
           model administration : ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.state_administrative_organ"⟩) =>
@@ -171,9 +166,9 @@ formalized_article article3
       | NOUN "检察机关" .conj =>
           model procuratorate : ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.people_procuratorate"⟩) =>
             { explanation := "检察机关是本款列名的机关类别，不表示具体案件的管辖权。" }
-    | VERB as relations  -- AI 层级原文：动词短语｜都由人民代表大会产生，对它负责，受它监督
+    | VERB as relations model relationMode : NKind := .procedure  -- AI 层级原文：动词短语｜都由人民代表大会产生，对它负责，受它监督
       | ADV .adjunction .advmod
-        | ADV "都" => model allOrgans : RelationalNormEffect := ⟨.procedure, some .universal⟩ => { explanation := "各类机关分别承担三项关系。" }
+        | ADV "都" => model allOrgans : ScopeQuantifier := .universal => { explanation := "各类机关分别承担三项关系。" }
         , { description := "「都」共同限定本句三个并列谓词。", adjunctDistribution := .distributive }
       | VERB  -- AI 层级原文：动词短语｜由人民代表大会产生
         | ADP .adjunction .obl
@@ -309,7 +304,7 @@ formalized_article article3
                   scopeFacets := [⟨"规范性质", "本款规定划分原则，不自行列举任何机关的权限。"⟩] }
       , { description := "职权划分遵循原文明示的一项复合原则。"
           formalization := fun node =>
-            model normEffect : RelationalNormEffect := ⟨.purpose, none⟩ => node }
+            model normEffect : NKind := .purpose => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.GeneralPrinciple

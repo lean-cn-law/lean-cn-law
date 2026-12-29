@@ -99,22 +99,14 @@ formalized_article article6
             | NOUN "所有制" =>
                 model collectiveOwnership : ObjectId := ⟨"cn.constitution.art6.collectiveOwnershipByWorkers"⟩ =>
                   { explanation := "劳动群众集体的所有制形式，不等同于全民所有制。" }
-      , { description := "生产资料限定公有制的宾域；公有制构成经济制度的基础，不等同于全部制度。"
-          formalization := fun node =>
-            model foundation :
-              (ObjectRelation Bool (ObjectId ⊕ ObjectId) (ObjectId × ObjectId)) :=
-              ⟨fun isSystem => if isSystem then .inl publicOwnershipFoundation.economicSystem
-                else .inr publicOwnershipFoundation.publicOwnership,
-                (publicOwnershipFoundation.basisRelation, publicOwnershipFoundation.productionMeans)⟩ => node }
+      , { description := "生产资料限定公有制的宾域；公有制构成经济制度的基础，不等同于全部制度。" }
     | PUNCT "。"
 
   | S publicOwnershipPrinciples source 6 "2" retained_from .enacted1982 through .amended1993
     -- AI 层级原文：句子｜社会主义公有制消灭人剥削人的制度，实行各尽所能，按劳分配的原则。
       source 6 "1" retained_from .amended1999
       ({ conclusion := "同一公有制说明消灭人剥削人的制度，并实行各尽所能、按劳分配的原则。",
-         scopeNote := "不把制度层面的表述作为个案事实；本句没有具体分配率。",
-         value := some ((retainedIdeology, owner), (abolish, exploitation, exploitationRoles),
-           (implement, principle, contributionRule, distributionRule)) })
+         scopeNote := "不把制度层面的表述作为个案事实；本句没有具体分配率。" })
     | NOUN  -- AI 层级原文：名词短语｜社会主义公有制
       | NOUN "社会主义" =>
           use_term stateNature.socialismTerm as retainedIdeology =>
@@ -224,7 +216,8 @@ formalized_article article6
                 | S .conj  -- AI 层级原文：从句｜多种所有制经济共同发展
                   | NOUN .nsubj  -- AI 层级原文：名词短语｜多种所有制经济
                     | DET "多种" =>
-                        model diverseOwnership : (List ObjectId → Bool) := (fun kinds => kinds.eraseDups.length > 1) =>
+                        model diverseOwnership : CnLaw.Semantics.ComparisonConditions.QuantityCriterion :=
+                          .exact ⟨.gt, 1, .count, ⟨"所有制类别", "不同类别标识去重计数"⟩⟩ =>
                           { explanation := "输入须已按所有制类别归组。本处仅对该类标识去重计数，不判定类别归属。" }
                     | NOUN "所有制" .nmod =>
                         model ownershipDiversity : ObjectId := ⟨"cn.constitution.art6.ownershipDiversity"⟩ =>

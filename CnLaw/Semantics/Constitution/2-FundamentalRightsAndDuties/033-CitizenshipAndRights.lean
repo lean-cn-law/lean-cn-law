@@ -21,14 +21,14 @@ formalized_article article33
   retained_from .enacted1982
   where
   | S defineCitizenship source 33 "1"  -- AI 层级原文：句子｜凡具有中华人民共和国国籍的人都是中华人民共和国公民。
-    | NOUN model recognition := defineCitizenship.definitionKind condition  -- AI 层级原文：名词短语｜凡具有中华人民共和国国籍的人
+    | NOUN .nsubj condition  -- AI 层级原文：名词短语｜凡具有中华人民共和国国籍的人
       | ADV "凡", { explanation := "凡指符合后述条件的人。", value := .term defineCitizenship.person }
-      | VERB .adjunction condition nationality  -- AI 层级原文：动词短语·修饰｜具有中华人民共和国国籍的
+      | VERB .adjunction .acl condition nationality  -- AI 层级原文：动词短语·修饰｜具有中华人民共和国国籍的
         | VERB "具有" =>
             model hasNationality : ObjectId := ⟨"cn.constitution.art33.holdsNationality"⟩ =>
               { explanation := "只以同一人的有效国籍作为本款认定的关系。" }
-        | NOUN  -- AI 层级原文：名词短语｜中华人民共和国国籍
-          | PROPN "中华人民共和国" => use_term stateNature.prcTerm as nationalityState =>
+        | NOUN .obj  -- AI 层级原文：名词短语｜中华人民共和国国籍
+          | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as nationalityState =>
               { explanation := "国籍判断的所属国家。" }
           | NOUN "国籍" export_term nationalityTerm =>
               model nationality : ObjectId := ⟨"cn.constitution.nationality"⟩ =>
@@ -39,68 +39,41 @@ formalized_article article33
             { explanation := "被分类者为人；不是依机关、团体或其他对象核证。" }
     | VERB  -- AI 层级原文：动词短语｜都是中华人民共和国公民
       | ADV "都", { explanation := "符合条件者均属公民。", value := .term defineCitizenship.citizenClass }
-      | AUX "是" => model definitionKind : NKind := .definition => { explanation := "国籍判定公民身份。" }
+      | AUX "是" .cop => model definitionKind : NKind := .definition => { explanation := "国籍判定公民身份。" }
       | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民
-        | PROPN "中华人民共和国" => use_term stateNature.prcTerm as citizenshipState =>
+        | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as citizenshipState =>
             { explanation := "公民身份所属国家。" }
         | NOUN "公民" =>
             use_term protectListedOwnership.citizenTerm =>
               model citizenClass := protectListedOwnership.citizen =>
                 { explanation := "原有公民标识在这里取得国籍定义，不另造同名类别。" }
-      , { description := "国籍已证成即可依本定义确认公民身份；缺乏国籍资料不证明没有国籍，也不由本句确定取得或丧失程序。未通过本定义确认不是反向认定非公民。",
-          formalization := fun node =>
-            model recognizeFrom : (ObjectId → ObjectId → Observation.ScopeEvidence FactStatus) :=
-              (fun country category inScope evidence =>
-                Observation.onMember [(defineCitizenship.nationalityState, defineCitizenship.citizenClass)]
-                  (country, category) fun _ =>
-                    Observation.onMember [defineCitizenship.citizenshipState] country fun _ =>
-                      defineCitizenship.recognition.activeStatus
-                        (inScope, Observation.read defineCitizenship.nationality evidence,
-                         Observation.read defineCitizenship.person evidence)) =>
-            model recognizeAt :=
-              (fun (Time : Type) (instant : Time) who scope classify nationalityRecord =>
-                Observation.subjectQualificationAt defineCitizenship.recognition Prod.swap
-                  defineCitizenship.person
-                  (defineCitizenship.nationalityState, defineCitizenship.hasNationality, defineCitizenship.nationality)
-                  instant who scope classify nationalityRecord) => node }
+      , { description := "国籍已证成即可依本定义确认公民身份；缺乏国籍资料不证明没有国籍，也不由本句确定取得或丧失程序。未通过本定义确认不是反向认定非公民。" }
     | PUNCT "。"
 
   | S equalBeforeLaw source 33 "2"  -- AI 层级原文：句子｜中华人民共和国公民在法律面前一律平等。
     model equality := NKind.right
-    | NOUN condition equalityCitizen  -- AI 层级原文：名词短语｜中华人民共和国公民
-      | PROPN "中华人民共和国" => use_term stateNature.prcTerm as citizenshipCountry =>
+    | NOUN .nsubj condition equalityCitizen  -- AI 层级原文：名词短语｜中华人民共和国公民
+      | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as citizenshipCountry =>
           { explanation := "本国公民适用平等保障。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
             model equalityCitizen := protectListedOwnership.citizen =>
               { explanation := "复用第十三条的公民类别，身份判断依第一款。" }
     | ADJ  -- AI 层级原文：形容词短语｜在法律面前一律平等
-      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在法律面前
+      | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜在法律面前
         | ADP "在", { explanation := "限定法律面前的待遇。", value := .term equalBeforeLaw.lawContext }
-        | NOUN  -- AI 层级原文：名词短语｜法律面前
-          | NOUN "法律" =>
+        | NOUN .obl  -- AI 层级原文：名词短语｜法律面前
+          | NOUN "法律" .nmod =>
               model lawContext := constitutionalSupremacy.nationalLaw =>
                 { explanation := "平等的语境是法律，不代替核查具体待遇。" }
           | NOUN "面前" =>
               model legalTreatment : ObjectId := ⟨"cn.constitution.art33.legalTreatment"⟩ =>
                 { explanation := "说明平等适用的法律语境，不等同于个案待遇已经相同。" }
-      | ADV "一律", { explanation := "平等适用于全体该国公民。", value := .term equalBeforeLaw.equalityKind }
+      | ADV "一律" .advmod => model equalityScope : CnLaw.LegalModel.ScopeQuantifier := .universal => { explanation := "平等适用于全体该国公民。" }
       | ADJ "平等" =>
           model equalityKind : ObjectId := ⟨"cn.constitution.art33.equalBeforeLaw"⟩ =>
             { explanation := "法律面前的平等，不由条文推出个案待遇已经相同。" }
-      , { description := "确认公民在法律面前的平等保障，不从形式分类反推具体待遇已经相同。",
-          formalization := fun node =>
-            model equalityFor : Observation.MemberQualification :=
-              (Observation.qualifiedMember equalBeforeLaw.equality
-                (fun _ => [equalBeforeLaw.equalityKind]) equalBeforeLaw.equalityCitizen) =>
-            model equalityInLegalContext :=
-              (fun (who context : ObjectId) (scope : FactStatus) (classify : ObjectId → _) legalContext =>
-                equalityFor equalBeforeLaw.equalityKind
-                  (scope.and (Observation.read (context, equalBeforeLaw.lawContext, equalBeforeLaw.legalTreatment) legalContext))
-                  (classify who)) =>
-            model equalityForCitizen :=
-              (fun who context scope (classify : ObjectId → _) =>
-                equalityInLegalContext who context scope (classify equalBeforeLaw.citizenshipCountry)) => node }
+      , { description := "确认公民在法律面前的平等保障，不从形式分类反推具体待遇已经相同。" }
     | PUNCT "。"
 
   | S respectHumanRights source 33 "3" retained_from .amended2004  -- AI 层级原文：句子｜国家尊重和保障人权。

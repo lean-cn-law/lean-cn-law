@@ -23,7 +23,7 @@ formalized_article article21
   where
   | S promotePublicHealth source 21 "1"
     -- AI 层级原文：句子｜国家发展医疗卫生事业，发展现代医药和我国传统医药，鼓励和支持农村集体经济组织、国家企业事业组织和街道组织举办各种医疗卫生设施，开展群众性的卫生活动，保护人民健康。
-    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+    | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "各项医疗卫生职责和支持政策共用主体；不指定个案执行机关。" }
     | VERB
       -- AI 层级原文：动词短语｜发展医疗卫生事业，发展现代医药和我国传统医药，鼓励和支持农村集体经济组织、国家企业事业组织和街道组织举办各种医疗卫生设施，开展群众性的卫生活动，保护人民健康
@@ -31,7 +31,7 @@ formalized_article article21
         | VERB "发展" =>
             model developServices : ObjectId := ⟨"cn.constitution.art21.developServices"⟩ =>
               { explanation := "发展医疗卫生事业。" }
-        | NOUN export_term healthServicesTerm  -- AI 层级原文：名词短语｜医疗卫生事业
+        | NOUN .obj export_term healthServicesTerm  -- AI 层级原文：名词短语｜医疗卫生事业
           | NOUN  -- AI 层级原文：名词短语｜医疗卫生
             | NOUN "医疗" =>
                 model serviceCare : ObjectId := ⟨"cn.constitution.art21.medicalCare"⟩ =>
@@ -47,7 +47,7 @@ formalized_article article21
         | VERB "发展" =>
             model developMedicines : ObjectId := ⟨"cn.constitution.art21.developMedicines"⟩ =>
               { explanation := "现代医药、我国传统医药是两个发展对象。" }
-        | NOUN  -- AI 层级原文：名词短语｜现代医药和我国传统医药
+        | NOUN .obj  -- AI 层级原文：名词短语｜现代医药和我国传统医药
           | NOUN export_term modernMedicineTerm  -- AI 层级原文：名词短语｜现代医药
             | ADJ "现代" =>
                 model modern : ObjectId := ⟨"cn.constitution.art21.modernMedicineAspect"⟩ =>
@@ -56,7 +56,7 @@ formalized_article article21
                 model modernMedicine : ObjectId := ⟨"cn.constitution.art21.modernMedicine"⟩ =>
                   { explanation := "发展医药的对象之一，和本国传统医药并列。" }
           | CCONJ "和",
-              { explanation := "两项均属发展对象，我国仅限后项。", value := .term (promotePublicHealth.modernMedicine, promotePublicHealth.traditionalMedicine) }
+              { explanation := "两项均属发展对象，我国仅限后项。" }
           | NOUN .conj export_term domesticTraditionalMedicineTerm  -- AI 层级原文：名词短语｜我国传统医药
             | PRON "我国" =>
                 model domesticTradition := stateNature.subject =>
@@ -77,7 +77,7 @@ formalized_article article21
           | VERB "支持" =>
               model supportFacilities : ObjectId := ⟨"cn.constitution.art21.supportFacilities"⟩ =>
                 { explanation := "与鼓励共用举办设施的从句。" }
-        | S model support := NKind.purpose  -- AI 层级原文：从句｜农村集体经济组织、国家企业事业组织和街道组织举办各种医疗卫生设施
+        | S .ccomp model support := NKind.purpose  -- AI 层级原文：从句｜农村集体经济组织、国家企业事业组织和街道组织举办各种医疗卫生设施
           | NOUN .any model providerAlternative  -- AI 层级原文：名词短语｜农村集体经济组织、国家企业事业组织和街道组织
             | NOUN condition ruralOrganization use_term boundedRuralRights.ruralCollectiveOrganizationTerm  -- AI 层级原文：名词短语｜农村集体经济组织
               | ADJ "农村" =>
@@ -134,40 +134,13 @@ formalized_article article21
               | NOUN "设施" =>
                   model facility : ObjectId := ⟨"cn.constitution.art21.healthcareFacility"⟩ =>
                     { explanation := "是举办的客体，医疗卫生是其用途范围。" }
-        , { description := "鼓励和支持共同作用于三类组织办设施；街道组织不径行等同于街道办事处。",
-            formalization := fun node =>
-              model supportFor :=
-                (fun (scope : FactStatus) (classify conduct : ObjectId → FactStatus) =>
-                  Observation.memberStatuses promotePublicHealth.support (fun _ => promotePublicHealth.measures)
-                    (fun _ _ => (scope, classify promotePublicHealth.ruralOrganization,
-                      classify promotePublicHealth.stateInstitution, classify promotePublicHealth.streetOrganization,
-                      conduct promotePublicHealth.hostingHealthFacility))) =>
-              model facilitySupportOn :=
-                (fun (scope : FactStatus) (organizer facility : ObjectId)
-                    (classify : ObjectId → ObjectId → FactStatus)
-                    (hosts : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
-                    (usage : ObjectId → ObjectId → ObjectId → FactStatus) =>
-                  Observation.memberStatuses promotePublicHealth.support (fun _ => promotePublicHealth.measures)
-                    (fun _ _ => (scope, classify organizer promotePublicHealth.ruralOrganization,
-                      classify organizer promotePublicHealth.stateInstitution, classify organizer promotePublicHealth.streetOrganization,
-                      (Observation.inOccurrence (organizer, facility)
-                        (promotePublicHealth.hostingHealthFacility, promotePublicHealth.facility) hosts).and
-                      ((Observation.read (facility, promotePublicHealth.facility, promotePublicHealth.facilityCare) usage).or
-                        (Observation.read (facility, promotePublicHealth.facility, promotePublicHealth.facilityHygiene) usage))))) =>
-              model measuresOn :=
-                (fun issuer scope provider asset classify linked hosts usage observe =>
-                  if issuer != promotePublicHealth.state then [] else
-                  (facilitySupportOn scope provider asset
-                    (Observation.refineClasses classify [(promotePublicHealth.stateInstitution,
-                      Observation.linkedClass promotePublicHealth.stateBodies
-                        promotePublicHealth.nationalProvider linked)]) hosts usage).map fun (kind, action, status) =>
-                    (kind, action, status.and (Observation.read (issuer, action, provider, asset) observe))) => node }
+        , { description := "鼓励和支持共同作用于三类组织办设施；街道组织不径行等同于街道办事处。" }
       | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜开展群众性的卫生活动
         | VERB "开展" =>
             model runHealthActivities : ObjectId := ⟨"cn.constitution.art21.runHealthActivities"⟩ =>
               { explanation := "国家开展群众性的卫生活动，独立于上一分句。" }
-        | NOUN  -- AI 层级原文：名词短语｜群众性的卫生活动
+        | NOUN .obj  -- AI 层级原文：名词短语｜群众性的卫生活动
           | ADJ .adjunction  -- AI 层级原文：形容词短语·修饰｜群众性的
             | ADJ "群众性" =>
                 model massParticipation : ObjectId := ⟨"cn.constitution.art21.massParticipation"⟩ =>
@@ -184,7 +157,7 @@ formalized_article article21
         | VERB "保护" =>
             model protectHealth : ObjectId := ⟨"cn.constitution.art21.protectHealth"⟩ =>
               { explanation := "保护人民健康，不是给付或个案效果。" }
-        | NOUN  -- AI 层级原文：名词短语｜人民健康
+        | NOUN .obj  -- AI 层级原文：名词短语｜人民健康
           | NOUN "人民" =>
               use_term popularSovereignty.peopleTerm as people =>
                 { explanation := "人民是健康的主体，国家是履行职责的主体。" }
@@ -193,29 +166,7 @@ formalized_article article21
                 { explanation := "保护对象是人民健康；不能由此直接判定个案措施已经实现该目的。" }
       , { description := "「开展」和「保护」仍由国家承接；第二款用同样的排比列举国家职责。"
           formalization := fun node =>
-            model modality : NKind := .duty =>
-            model duties :
-              (ObjectId → List (ObjectId × ObjectId)) :=
-              (fun actor => if actor == promotePublicHealth.state then
-                [(promotePublicHealth.developServices, promotePublicHealth.healthServices),
-                 (promotePublicHealth.developMedicines, promotePublicHealth.modernMedicine),
-                 (promotePublicHealth.developMedicines, promotePublicHealth.traditionalMedicine),
-                 (promotePublicHealth.runHealthActivities, promotePublicHealth.healthActivities),
-                 (promotePublicHealth.protectHealth, promotePublicHealth.publicHealth)] else []) =>
-            model healthEvidence :
-              (ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) →
-                (ObjectId → ObjectId → FactStatus) → List (ObjectId × ObjectId × FactStatus)) :=
-              (fun who observe origin => (duties who).map fun (act, target) =>
-                let check := observe act target
-                let status := if target == promotePublicHealth.healthServices then
-                    (check promotePublicHealth.serviceCare).and (check promotePublicHealth.serviceHygiene)
-                  else if target == promotePublicHealth.modernMedicine then check promotePublicHealth.modern
-                  else if target == promotePublicHealth.traditionalMedicine then
-                    (check promotePublicHealth.traditional).and (origin target promotePublicHealth.domesticTradition)
-                  else if target == promotePublicHealth.healthActivities then
-                    (check promotePublicHealth.activityHygiene).and (check promotePublicHealth.massParticipation)
-                  else check promotePublicHealth.people
-                (act, target, status)) => node }
+            model modality : NKind := .duty => node }
     | PUNCT "。"
 
   | S promoteSports source 21 "2"  -- AI 层级原文：句子｜国家发展体育事业，开展群众性的体育活动，增强人民体质。

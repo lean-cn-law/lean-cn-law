@@ -100,7 +100,7 @@ formalized_article article32
     | PUNCT "。"
 
   | S asylum source 32 "2"  -- AI 层级原文：句子｜中华人民共和国对于因为政治原因要求避难的外国人，可以给予受庇护的权利。
-    | PROPN "中华人民共和国" => use_term stateNature.prcTerm as state =>
+    | PROPN "中华人民共和国" .nsubj => use_term stateNature.prcTerm as state =>
         { explanation := "可以给予庇护的国家主体，本句没有指定审理程序或机关。" }
     | VERB  -- AI 层级原文：动词短语｜对于因为政治原因要求避难的外国人，可以给予受庇护的权利
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜对于因为政治原因要求避难的外国人
@@ -146,35 +146,7 @@ formalized_article article32
         | NOUN "权利" =>
             model right : ObjectId := ⟨"cn.constitution.art32.rightToAsylum"⟩ =>
               { explanation := "实际赋权须另有有效授予事实。" }
-      , { description := "国家可以授予；提出符合本条描述的请求并不自动取得权利，也不从第一款抄入未重述的属地条件。",
-          formalization := fun node =>
-            model grantFor : Observation.MemberQualification :=
-              (fun who inScope evidence =>
-                Observation.onMember [asylum.state] who fun _ =>
-                  asylum.grant.activeStatus
-                    (inScope, Observation.read asylum.politicalGround evidence,
-                     Observation.read asylum.asylumRequest evidence, Observation.read asylum.applicant evidence)) =>
-            model conferred :
-              (FactStatus × FactStatus → FactStatus) :=
-              (fun (applicableScope, effectiveGrant) => applicableScope.and effectiveGrant) =>
-            model conferredFor : Observation.MemberQualification :=
-              (fun who inScope evidence =>
-                asylum.conferred (asylum.grantFor who inScope evidence, Observation.read asylum.decision evidence)) =>
-            model considerRequest :
-              (ObjectId → FactStatus → ObjectId → ObjectId → (ObjectId → ObjectId → ObjectId → FactStatus) →
-                (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
-                (ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
-                (ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
-                FactStatus × FactStatus) :=
-              (fun who scope person request identity requested motivated granted =>
-                let eligible := if who == asylum.state then
-                  asylum.grant.activeStatus
-                    (scope, motivated person request asylum.asylumRequest asylum.politicalGround asylum.political,
-                     requested person request asylum.asylumRequest asylum.refuge,
-                     identity person asylum.applicant asylum.applicantForeignLink)
-                  else .negated
-                (eligible, eligible.and (granted person request asylum.decision asylum.shelter asylum.right))) =>
-              node }
+      , { description := "国家可以授予；提出符合本条描述的请求并不自动取得权利，也不从第一款抄入未重述的属地条件。" }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.ForeignPersons

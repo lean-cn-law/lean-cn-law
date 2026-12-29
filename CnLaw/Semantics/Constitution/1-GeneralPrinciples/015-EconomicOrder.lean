@@ -22,8 +22,7 @@ formalized_article article15
   where
   | S establishSystem source 15 "1"  -- AI 层级原文：句子｜国家在社会主义公有制基础上实行计划经济。
       ({ conclusion := "国家实行当版规定的经济体制。",
-         scopeNote := "旧版计划经济的制度基础不能自动套用于后版。",
-         value := some implementation })
+         scopeNote := "旧版计划经济的制度基础不能自动套用于后版。" })
     | S as implementation
       | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state => { explanation := "历版共用的规范主体。" }
       | ADP .adjunction .advmod through .amended1988
@@ -171,44 +170,19 @@ formalized_article article15
     -- AI 层级原文：句子｜禁止任何组织或者个人扰乱社会经济秩序，破坏国家经济计划。
       source 15 "3" retained_from .amended1993
       ({ conclusion := "禁止任一类主体扰乱社会经济秩序，旧版另列破坏国家经济计划。",
-         scopeNote := "新版「依法」约束国家的禁止，不把法条写成针对行为人另加的动作条件。",
-         value := assessedProhibition issuer })
+         scopeNote := "新版「依法」约束国家的禁止，不把法条写成针对行为人另加的动作条件。" })
     | NOUN retained_from .amended1993 model issuer := prohibitingState  -- AI 层级原文：名词短语｜国家
       | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as prohibitingState =>
           { explanation := "新版「国家依法禁止」的主体；不是下层的行为人。" }
-    | VERB model assessedProhibition := (fun (issuer : Option ObjectId) => do
-      -- AI 层级原文：动词短语｜禁止任何组织或者个人扰乱社会经济秩序，破坏国家经济计划
-           guard (issuer.isSome == legal.isSome && legal.isSome != plan.isSome)
-           guard (orderEconomicDomain == publicOwnershipFoundation.economicDomain &&
-             orderSocialScope == prohibitDisorder.orderSocialScope)
-           let oldPlan : Option (ObjectId × ObjectId × ObjectId × ObjectId) := plan
-           let validOldplan : Bool := match oldPlan with
-             | some (_, _, owner, domain) => owner == stateNature.subject && domain == orderEconomicDomain
-             | none => true
-           guard validOldplan
-           guard (quantifier == CnLaw.LegalModel.ScopeQuantifier.universal)
-           let effective := rule eitherClass legal.isSome plan.isSome
-           some (effective, fun (inScope : FactStatus) (authority : ObjectId → ObjectId → FactStatus)
-               (actor : ObjectId → FactStatus) (actions : ObjectId → ObjectId → FactStatus) =>
-             let legalStatus := match issuer, legal with
-               | some who, some checkBasis => checkBasis who authority
-               | _, _ => .established
-             effective.activeStatus
-               (inScope, legalStatus, actor organization, actor person, actions disruption socialOrder,
-                oldPlan.elim .negated (fun (act, target, _, _) => actions act target))))
-      | ADP .adjunction retained_from .amended1993 model legal := (fun (who : ObjectId) => Observation.read (who, legalBasis))
-        -- AI 层级原文：介词短语·修饰｜依法
+    | VERB as assessedProhibition  -- AI 层级原文：动词短语｜禁止任何组织或者个人扰乱社会经济秩序，破坏国家经济计划
+      | ADP .adjunction retained_from .amended1993 as legal  -- AI 层级原文：介词短语·修饰｜依法
         | ADP "依",
             { explanation := "依国家及其法律依据取证，不要求行为人证明自身获得授权。", value := .term prohibitDisorder.legalBasis }
         | NOUN "法" =>
             model legalBasis : ObjectId := ⟨"cn.constitution.art15.prohibitionLegalBasis"⟩ =>
               { explanation := "「依法」修饰国家禁止这一规范层的行为。" }
       | VERB "禁止" =>
-          model rule :=
-            (fun (combine : FactStatus → FactStatus → FactStatus) (requiresBasis listsPlan : Bool) => scopedRule NKind.prohibition
-              (fun (basis, a, b, disrupts, harmsPlan) =>
-                FactStatus.and (if requiresBasis then basis else .established)
-                  (FactStatus.and (combine a b) (FactStatus.or disrupts (if listsPlan then harmsPlan else .negated))))) =>
+          model modality : NKind := .prohibition =>
               { explanation := "一项经证成的列明行为足以进入本款禁止判断；不据此认定刑罚或执法机关。" }
       | S  -- AI 层级原文：从句｜任何组织或者个人扰乱社会经济秩序，破坏国家经济计划
         | NOUN  -- AI 层级原文：名词短语｜任何组织或者个人
@@ -242,8 +216,7 @@ formalized_article article15
                 model socialOrder : ObjectId := ⟨"cn.constitution.art15.socialEconomicOrder"⟩ =>
                     { explanation := "扰乱的客体是该经济秩序，不用经济计划代替。" }
 
-        | VERB .conj through .amended1988 model plan :=  -- AI 层级原文：动词短语｜，破坏国家经济计划
-            (planHarm, nationalPlan, planningState, planEconomicDomain)
+        | VERB .conj through .amended1988 as plan  -- AI 层级原文：动词短语｜，破坏国家经济计划
           | PUNCT "，"
           | VERB "破坏" =>
               model planHarm : ObjectId := ⟨"cn.constitution.art15.planDisruption"⟩ =>

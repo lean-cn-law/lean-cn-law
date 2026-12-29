@@ -50,28 +50,23 @@ formalized_article article38
         model banModality : NKind := .prohibition =>
           { explanation := "禁止下列行为，不从本句推出具体处罚。" }
     | VERB  -- AI 层级原文：动词短语｜用任何方法对公民进行侮辱、诽谤和诬告陷害
-      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜用任何方法
-        | ADP "用"
-          , { explanation := "引出施行方式。", value := .term prohibitedDignityActs.means }
-        | NOUN  -- AI 层级原文：名词短语｜任何方法
+      | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜用任何方法
+        | ADP "用" => model methodRole : ArgumentStructure.ThetaRole := .instrument => { explanation := "引出施行方式。" }
+        | NOUN .obl  -- AI 层级原文：名词短语｜任何方法
           | DET "任何" =>
               model allMethods : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                 { explanation := "任一手段都在规范范围内；手段未查明不阻断已证行为。" }
           | NOUN "方法" =>
               model means : ObjectId := ⟨"cn.constitution.art38.means"⟩ =>
                 { explanation := "三项行为共同的手段维度，不是第四种行为。" }
-      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜对公民
-        | ADP "对"
-          , { explanation := "引出行为对象。", value := .term prohibitedDignityActs.targetCitizenship }
-        | NOUN "公民" =>
+      | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜对公民
+        | ADP "对" => model targetRole : ArgumentStructure.ThetaRole := .theme => { explanation := "引出行为对象。" }
+        | NOUN "公民" .obl =>
             use_term protectListedOwnership.citizenTerm =>
-              model targetCitizenship := defineCitizenship.recognition =>
+              model targetCitizenship := defineCitizenship.citizenClass =>
                 { explanation := "三项行为共同的对象是公民；所核身份是被针对者，而非行为人。" }
-      | VERB "进行" =>
-          model directedConduct : (FactStatus → FactStatus → FactStatus) :=
-            (fun target acted => target.and acted) =>
-            { explanation := "三种行为均须针对同一公民，不另设第四种行为。" }
-      | NOUN as acts  -- AI 层级原文：名词短语｜侮辱、诽谤和诬告陷害
+      | VERB "进行", { explanation := "三种行为均须针对同一公民，不另设第四种行为。" }
+      | NOUN .obj as acts  -- AI 层级原文：名词短语｜侮辱、诽谤和诬告陷害
         | VERB "侮辱" =>
             model insult : ObjectId := ⟨"cn.constitution.art38.insult"⟩ =>
               { explanation := "独立禁止项；具体事实是否构成侮辱须另有证据。" }
@@ -84,32 +79,7 @@ formalized_article article38
             model falseAccusation : ObjectId :=
               ⟨"cn.constitution.art38.falseAccusation"⟩ =>
               { explanation := "原文中为一项，不自行拆成两个独立禁项。" }
-      , { description := "三项各自可成立；同一受针对者的身份和行为证据共同决定本句适用。",
-          formalization := fun node =>
-            model prohibition :=
-              (ruleFor (prohibitedDignityActs.banModality, prohibitedDignityActs.acts)
-                (fun (scope, directed, observe) =>
-                  Observation.onUniversal prohibitedDignityActs.allMethods
-                    (FactStatus.and scope (prohibitedDignityActs.directedConduct directed
-                      (FactStatus.any (prohibitedDignityActs.acts.map observe)))))) =>
-            model prohibitAt :=
-              (fun (Time : Type) (instant : Time) (event target : ObjectId) scope classify
-                  nationalityRecord (actedAgainst : Time → ObjectId → ObjectId → ObjectId → FactStatus) =>
-                prohibition.activeStatus
-                  (scope,
-                   Observation.subjectQualificationAt prohibitedDignityActs.targetCitizenship id
-                     defineCitizenship.person
-                     (defineCitizenship.nationalityState, defineCitizenship.hasNationality, defineCitizenship.nationality)
-                     instant target scope classify nationalityRecord,
-                   actedAgainst instant event target)) =>
-            -- 单项查询只纳入指定行为。其余分支在析取中取中性值，不改变原始证据。
-            model byActAt :=
-              (fun time instant event target scope classify nationality evidence =>
-                prohibition.effect.2.map fun act =>
-                  (act, prohibitAt time instant event target scope classify nationality
-                    (fun t id person key =>
-                      Observation.onMember [act] key (fun member => Observation.read (t, id, person, member) evidence)))) =>
-            node }
+      , { description := "三项各自可成立；同一受针对者的身份和行为证据共同决定本句适用。" }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.PersonalityDignity

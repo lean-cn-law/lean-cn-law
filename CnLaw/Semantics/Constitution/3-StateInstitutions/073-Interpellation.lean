@@ -100,31 +100,7 @@ formalized_article article73
         | NOUN "质询案" =>
             model question : ObjectId := ⟨"cn.constitution.art73.question"⟩ =>
               { explanation := "区分本案、其他质询及其他事项。" }
-      , { formalization := fun node =>
-          model filing : (NKind × ObjectId × ObjectId × ObjectId × ObjectId) :=
-            (interpellation.authorization, interpellation.submit, interpellation.question,
-              interpellation.statute, interpellation.procedure) =>
-          model targetEligible :=
-            (fun (target : CnLaw.Objects.ObjectRef)
-                (department : CnLaw.Objects.ObjectRef → CnLaw.Objects.ObjectRef → CnLaw.Objects.ObjectRef → FactStatus) =>
-              if target == interpellation.cabinet then .established else
-                FactStatus.any (interpellation.departmentTypes.map
-                  (department target interpellation.departmentOwner))) =>
-          model maySubmitAt :=
-            (fun (person meeting motion : ObjectId) (capacity : CnLaw.Objects.ObjectRef × ObjectId)
-                (assembly target : CnLaw.Objects.ObjectRef)
-                (holdsRole : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → FactStatus)
-                (sitting : CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → FactStatus)
-                (department : CnLaw.Objects.ObjectRef → CnLaw.Objects.ObjectRef → CnLaw.Objects.ObjectRef → FactStatus)
-                (followed : ObjectId → CnLaw.Objects.ObjectRef → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
-              match interpellation.routes.find? (fun (body, role, session, _) =>
-                (body, role) == capacity && session == assembly) with
-              | none => FactStatus.negated
-              | some (_, _, body, openMeeting) =>
-                FactStatus.all [holdsRole person capacity.1 capacity.2, sitting body meeting motion openMeeting,
-                  targetEligible target department,
-                  followed person body target motion interpellation.question interpellation.statute
-                    interpellation.procedure]) => node }
+
     | PUNCT "。"
   | S reply source 73 "1" model rule  -- AI 层级原文：句子｜受质询的机关必须负责答复。
     | NOUN .nsubj  -- AI 层级原文：名词短语｜受质询的机关
