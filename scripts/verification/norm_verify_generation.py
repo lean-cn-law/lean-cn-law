@@ -1745,6 +1745,7 @@ def reviewed_sentence(binding: dict) -> str | None:
         return None
     if "staticKey" in binding or "staticKey" in review:
         if (binding.get("kind") != "realized_positions" or not binding.get("staticKey")
+                or review.get("contract") not in ("typedSentence", "enumeration", "discrepancy")
                 or review.get("staticKey") != binding["staticKey"]
                 or review.get("staticArticle") != binding.get("declaration")
                 or review.get("reader") != binding.get("sentence")):
@@ -1775,7 +1776,8 @@ def sentence_projection(binding: dict, snapshot: str) -> dict | None:
         return {"function": STATIC_REGRESSION,
                 "arguments": [model_argument(binding), {"declaration": snapshot}],
                 "ownerImport": binding["module"], "comparisonImport": comparator,
-                "projectionKey": projection_identity(dict(binding, meaningType=reviewed), "typedSentence")}
+                "projectionKey": projection_identity(dict(binding, meaningType=reviewed),
+                                                     binding["checkedReader"]["contract"])}
     return {"function": comparator + ".regressions",
             "arguments": [model_argument(binding),
                           {"declaration":reviewed}, {"declaration":snapshot}],

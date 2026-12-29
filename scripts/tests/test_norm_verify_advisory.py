@@ -1126,13 +1126,18 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
                    module="Fixture.Owner", sentence="Fixture.line", staticKey="fixture/key",
                    declaration="Fixture.article", mappedText=[{"kind": "ordered"}])
         review = dict(row, kind="checked_reader", reader="Fixture.line",
-                      staticArticle="Fixture.article", declaration="Fixture.Review.checked")
+                      staticArticle="Fixture.article", declaration="Fixture.Review.checked", contract="typedSentence")
         reviewers = {review["declaration"]: ("fixture", "v2")}
-        for field in ("staticArticle", "staticKey", "reader", "edition", "paragraph", "law"):
+        for field in ("staticArticle", "staticKey", "reader", "edition", "paragraph", "law", "contract"):
             with self.subTest(field=field), self.assertRaises(ValueError):
                 attach_reviews([], [dict(review, **{field:"wrong"})], [row], reviewers=reviewers)
         self.assertIsNone(reviewed_sentence(row))
         attach_reviews([], [review], [row], reviewers=reviewers)
+        for contract in ("typedSentence", "enumeration", "discrepancy"):
+            checked = dict(row, checkedReader=dict(review, contract=contract))
+            self.assertEqual(sentence_projection(checked, "Fixture.snapshot")["projectionKey"][-1], contract)
+        self.assertIsNone(sentence_projection(dict(row, checkedReader=dict(review, contract=None)),
+                                              "Fixture.snapshot"))
         check = sentence_projection(row, "Fixture.snapshot")
         source = dict(declaration="Fixture.snapshot", law="fixture", edition="v2", effective="2000-01-01",
                       sha256="1"*64, items="Fixture.N.items", statute="Fixture.S.statute", fingerprint="Fixture.S.sha256")
@@ -1386,7 +1391,8 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
                        paragraph="1", quotation="fixture", declaration=ns + "article10",
                        sentence=ns + "urbanLand", staticKey="fixture/10/1", mappedText=[{"kind": "ordered"}])
         name = LAND_CHECK + ".ownership"
-        review = dict(binding, declaration=name, reader=binding["sentence"], staticArticle=binding["declaration"])
+        review = dict(binding, declaration=name, reader=binding["sentence"],
+                      staticArticle=binding["declaration"], contract="typedSentence")
         v.attach_reviews([], [review], [binding], reviewers=repository_contracts()[0])
         check = v.sentence_projection(binding, "Fixture.snapshot")
         self.assertEqual(check["arguments"][0]["declaration"], name)

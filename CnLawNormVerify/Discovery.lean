@@ -54,7 +54,7 @@ unsafe def discoverCheckedReader (decl : Name) : MetaM Json := do
       throwError "Expected a registered static article: {article}"
     let some idx := env.getModuleIdxFor? article | throwError "Missing owner: {article}"
     let expr ← Meta.mkAppM ``CnLawNormVerify.CheckedSentence.Binding.describe #[mkConst decl]
-    let some (owner,key,source) ← Meta.evalExpr (Option (Name × String × SourceText))
+    let some (owner,key,source,contract) ← Meta.evalExpr (Option (Name × String × SourceText × String))
         (← Meta.inferType expr) expr | throwError "Unverified static reader: {decl}"
     let p := source.provision
     return Json.mkObj (identityFields p.law ++ [
@@ -63,7 +63,8 @@ unsafe def discoverCheckedReader (decl : Name) : MetaM Json := do
       ("article", articleJson p.article), ("suffix", articleSuffixJson p.article),
       ("paragraph", toJson p.paragraph), ("quotation", toJson source.quotation),
       ("reader", toJson owner.toString), ("edition", toJson p.edition),
-      ("staticKey", toJson key), ("staticArticle", toJson article.toString)])
+      ("staticKey", toJson key), ("staticArticle", toJson article.toString),
+      ("contract", toJson contract)])
   let model := decl
   let some (.defnInfo defn) := env.find? model | throwError "Missing definition: {model}"
   unless defn.type.isAppOf ``LegalModel do throwError "Expected LegalModel: {model}"

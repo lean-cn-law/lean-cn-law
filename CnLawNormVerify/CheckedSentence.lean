@@ -17,11 +17,18 @@ structure Binding (E : Type) where
 
 def Binding.source (b : Binding E) := b.review.site.source
 
-def Binding.describe (b : Binding E) : Option (Lean.Name × String × LawSource.SourceText) :=
+/-- Inventory reports the contract tested, independently of how many
+national records actually agree. A discrepancy earns no typed coverage. -/
+def Binding.describe (b : Binding E) : Option (Lean.Name × String × LawSource.SourceText × String) :=
   letI := b.article.domain.equal
   match b.review.check b.article with
   | .error _ => none
-  | .ok _ => some (b.article.symbols ++ b.review.owner, b.review.site.identity.key, b.source)
+  | .ok _ =>
+    let contract := match b.review.scope with
+      | .sentence => "typedSentence"
+      | .enumeration _ => "enumeration"
+      | .discrepancy .. => "discrepancy"
+    some (b.article.symbols ++ b.review.owner, b.review.site.identity.key, b.source, contract)
 
 private def matchesScope (scope : ComparisonScope) (source : LawSource.SourceText) (expected : Norm)
     (snapshot : Snapshot) : Option RecordEvidence := do
