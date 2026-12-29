@@ -137,19 +137,34 @@ formalized_article article59
 end CnLaw.Semantics.Constitution.CongressComposition
 
 /- CNLAW-EMBEDDED-TESTS
-import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
-import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
-import CnLaw.Kernel.Syntax.Query.Quantifiers
-import CnLaw.Kernel.Syntax.Query.SourceQueries.Cases
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-AdministrativeDivisions»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«031-SpecialAdministrativeRegions»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«059-CongressComposition»
-import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress
-import CnLawNational.N.Constitution.S001.Part001
+import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLawNational.N.Constitution.S001.Part002
+import CnLaw.Kernel.Syntax.Tree.Grant
+import CnLawNational.N.Constitution.S001.Part001
+import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress
 
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.LegalModel
-open CnLaw.Semantics.Constitution
-open CnLaw.Semantics.Constitution.CongressComposition
-open CnLaw.Semantics.Constitution.GeneralPrinciple (divisionOutline establishSpecialRegion)
+namespace AssemblyTest59
+open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
+open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests
+open InstitutionEvidence CongressComposition
+private def inputs := [
+  GeneralPrinciple.article1,
+  GeneralPrinciple.article2,
+  EthnicRelations.article4,
+  RuleOfLaw.article5,
+  GeneralPrinciple.article30,
+  GeneralPrinciple.article31,
+  CongressStatus.article57,
+  CongressComposition.article59]
+private def registry := (History.registryFor inputs).toOption
 private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites
     [article59] article59).getD []
 #guard sentences.length == 24
@@ -188,21 +203,41 @@ private def national59 := i_127.rules ++ i_128.rules ++ i_129.rules
     rows.map (·.source.provision.paragraph) == ["1","1","2","3"] &&
     (if added59 e then rows.map (·.source.quotation) == national59.map (·.quote)
       else (rows.drop 1).map (·.source.quotation) == (national59.drop 1).map (·.quote))
-#guard editions59.all fun e => (composition.modelAt e).any fun model =>
-  let (body,units,act,_) := model.expected
-  body == .object npcOrgId && units == units59 e && act == ⟨"cn.constitution.art59.compose"⟩
-#guard editions59.all fun e => editions59.all fun supplied =>
-  ((composition.retainedSyntax supplied).join).any fun t =>
-    (composition.retainedSource.evaluate e t).isSome == (added59 e == added59 supplied)
-#guard (composition.modelAt .amended1980).isNone
+
+private def delegation (e : Edition) : Option (ObjectRef × List ObjectRef × ObjectId × ObjectId × ObjectId) := do
+  let s ← ((← registry).atEdition (article59.key `composition) e).toOption
+  let action ← loc s `composition.compose
+  let vp ← action.parent?
+  let body ← (← loc s `composition).role .nsubj
+  let role ← (← vp.role .obl).role .obl
+  let relative ← role.role .acl
+  let elect ← loc s `composition.elect
+  let units ← (← elect.parent?).role .nsubj
+  guard (relative.node.start <= units.node.start && elect.id < relative.id &&
+    units.id == (← loc s `composition.units).id && (← vp.head).id == action.id)
+  let members ← (pieces units).mapM fun node => do
+    (← node.binding).referent
+  return (← refAt body, members, ← idAt action, ← idAt elect, ← idAt role)
+
+#guard editions59.all fun e => (delegation e).any fun (body,units,act,elect,role) =>
+  body == .object npcOrgId && units == units59 e && act == ⟨"cn.constitution.art59.compose"⟩ &&
+    elect == ⟨"cn.constitution.art59.elect"⟩ && role == (⟨"cn.constitution.art59.deputy"⟩ : ObjectId)
+#guard editions59.all fun e => editions59.all fun supplied => (show Option Bool from do
+  let db ← registry
+  let s ← (db.atEdition (article59.key `composition) e).toOption
+  let other ← (db.atEdition (article59.key `composition) supplied).toOption
+  return validate s s.record.site other.record.tree.rows == (added59 e == added59 supplied)) == some true
+#guard (delegation .amended1980).isNone
 
 -- 假设有独立选举证据。即使获证，也不改变 1999 年本款的列名范围。
 private def event59 : ObjectId := ⟨"election"⟩
 private def person59 : ObjectId := ⟨"person"⟩
 private def other59 : ObjectId := ⟨"other"⟩
-#guard editions59.all fun e => (composition.modelAt e).any fun model =>
-  let (_,_,_,query) := model.expected
-  let unit := ObjectRef.category divisionOutline.system establishSpecialRegion.region
+#guard editions59.all fun e => (delegation e).any fun (body,units,_,elect,role) =>
+  let query (event person : ObjectId) (u : ObjectRef)
+      (evidence : ObjectId → ObjectId → ObjectRef → ObjectId → ObjectId → ObjectRef → FactStatus) :=
+    (units.contains u,evidence event person u elect role body)
+  let unit := ObjectRef.category (⟨"cn.classification.administrative-division"⟩ : ObjectId) (⟨"cn.category.administrative-division.special-administrative-region"⟩ : ObjectId)
   let fact := fun ev person u act role body =>
     if ev == event59 && person == person59 && u == unit &&
       act == (⟨"cn.constitution.art59.elect"⟩ : ObjectId) &&
@@ -211,97 +246,83 @@ private def other59 : ObjectId := ⟨"other"⟩
   query event59 person59 unit fact == (added59 e,.established) &&
   query other59 person59 unit fact == (added59 e,.undetermined) &&
   query event59 other59 unit fact == (added59 e,.undetermined) &&
-  query event59 person59 (.category divisionOutline.system divisionOutline.kindProvince) fact == (true,.undetermined) &&
-  query event59 person59 (.category ⟨"fixture.other-system"⟩ establishSpecialRegion.region)
+  query event59 person59 (.category (⟨"cn.classification.administrative-division"⟩ : ObjectId) (⟨"cn.category.administrative-division.province"⟩ : ObjectId)) fact == (true,.undetermined) &&
+  query event59 person59 (.category ⟨"fixture.other-system"⟩ (⟨"cn.category.administrative-division.special-administrative-region"⟩ : ObjectId))
     (fun _ _ _ _ _ _ => .established) == (false,.established) &&
-  query event59 person59 (.object establishSpecialRegion.region)
+  query event59 person59 (.object (⟨"cn.category.administrative-division.special-administrative-region"⟩ : ObjectId))
     (fun _ _ _ _ _ _ => .established) == (false,.established)
 
+open CnLaw.Semantics.ComparisonConditions
+private def appropriate : QuantityCriterion :=
+  .qualitative .count ⟨"本民族全国人大代表名额", "按本条适用解释核定的代表人数"⟩
 
-private def minorityValid (frame : SourcePredicateFrame) : Bool :=
-  frame.modality? == some .duty && frame.predicate == some minoritySeats.representation &&
-  frame.membersAt? .obj == some [minoritySeats.deputy] &&
-  (match frame.quantifiedArguments? with
-   | some [binder] => binder.role == .nsubj && binder.domain.value == some minoritySeats.minority &&
-       binder.quantifier.value == .universal
-   | _ => false) &&
-  (match frame.quantityBindings? with
-   | some [criterion] => criterion.role == .obj && criterion.owner.value == some minoritySeats.seats &&
-       criterion.criterion.value == minoritySeats.appropriate &&
-       criterion.criterion.declaration == ``minoritySeats.appropriate
-   | _ => false)
-#guard minorityValid minoritySeats.frame
+private def minority {db : Registry Edition} {k : ProvisionId} (s : Selected db k) : Option (CnLaw.LegalModel.ScopeQuantifier × QuantityCriterion) := do
+  let verb ← loc s `minoritySeats.representation
+  let p ← verb.predication.toOption
+  let det ← p.subject.role .det
+  let some (.quantifier scope) := (← det.binding).meaning | none
+  let owner ← p.object.role .nmod
+  let adjective ← qualifier owner .amod
+  let some (.quantity criterion) := (← adjective.binding).meaning | none
+  guard (scope == .universal && idAt p.subject == some (⟨"cn.constitution.art4.ethnicMinorities"⟩ : ObjectId) &&
+    idAt verb == some ⟨"cn.constitution.art59.hasRepresentation"⟩ &&
+    idAt p.object == some (⟨"cn.constitution.art59.deputy"⟩ : ObjectId) && idAt owner == some (⟨"cn.constitution.art59.seats"⟩ : ObjectId) &&
+    criterion == appropriate && adjective.id == (← loc s `minoritySeats.appropriate).id &&
+    (← (← (← verb.parent?).role .aux).binding).meaning == some (.modality .duty))
+  return (scope,criterion)
+
+#guard (show Option Bool from do
+  let s ← ((← registry).atEdition (article59.key `minoritySeats) .amended2018).toOption
+  return (minority s).isSome) == some true
 -- No numerical amount supplies the absent authorized qualitative finding.
 example (sample : QuantitySample) :
-    CnLaw.Semantics.ComparisonConditions.assessQuantity (some minoritySeats.appropriate) sample none =
+    CnLaw.Semantics.ComparisonConditions.assessQuantity (some appropriate) sample none =
       FactStatus.undetermined := by
-  simp [minoritySeats.appropriate, CnLaw.Semantics.ComparisonConditions.assessQuantity,
+  simp [appropriate, CnLaw.Semantics.ComparisonConditions.assessQuantity,
     CnLaw.Semantics.ComparisonConditions.QuantityCriterion.unit,
     CnLaw.Semantics.ComparisonConditions.QuantityCriterion.basis,
     CnLaw.Semantics.ComparisonConditions.reportedQuantity]
-#guard
-  let tree := minoritySeats.syntax
-  let changed : ClauseTree ReviewTypeBinding := tree.fold fun label children =>
-    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
-    if label.cat.fields.contains ``minoritySeats.appropriate then node.withDependency .advmod else node
-  changed.components.map (·.text) == tree.components.map (·.text) &&
-    !(changed.predicateFrameFor? ``minoritySeats.frame).any minorityValid
+#guard (show Option Bool from do
+  let s ← ((← registry).atEdition (article59.key `minoritySeats) .amended2018).toOption
+  changedLabel (← loc s `minoritySeats.appropriate) (fun g => {g with dependency := some .advmod})
+    (fun alt => some (minority alt).isSome)) == some true
 private def sample59 : QuantitySample :=
-  ⟨1,.count,minoritySeats.appropriate.basis,"group-a"⟩
-private def case59 (complete : Bool) (membership : FactStatus)
-    (finding : Option CnLaw.Semantics.ComparisonConditions.QuantityFinding) : QuantifiedQuantityCase :=
-  { candidates := ["group-a"], complete := complete,
-    membership := fun binder _ => if binder.domain.value == some minoritySeats.minority then membership else .undetermined,
-    observe := fun criterion _ => if criterion.owner.value == some minoritySeats.seats then
-      some ⟨sample59,finding⟩ else none }
-#guard editions59.all fun e =>
-  (minoritySeats.frame.queryAt e).any fun q =>
-    (q.evaluate SourceNodeCase.selected).toOption.any (fun result => minorityValid result.model.expected) &&
-    q.evaluate (case59 true .established none) == .ok .undetermined &&
-    q.evaluate (case59 true .established (some ⟨sample59,.established⟩)) == .ok .established &&
-    q.evaluate (case59 false .established (some ⟨sample59,.established⟩)) == .ok .undetermined &&
-    q.evaluate (case59 true .undetermined (some ⟨sample59,.negated⟩)) == .ok .undetermined &&
-    q.evaluate (case59 true .established (some ⟨{sample59 with amount := 2},.established⟩)) == .ok .undetermined &&
-    q.evaluate { case59 true .established (some ⟨sample59,.established⟩) with candidates := ["group-a","group-b"] } ==
-      .ok .undetermined
-private def electionFrame59 (edition : Edition) (paragraph : String) :
-    Option SourcePredicateFrame := do
-  let [source] := (article59.nativeSourcesAt edition).filter
-    (·.reading.source.provision.paragraph == paragraph) | none
-  let some [frame] := source.predicateFrames? | none
-  return frame
-
+  ⟨1,.count,appropriate.basis,"group-a"⟩
+#guard editions59.all fun e => (show Option Bool from do
+  let s ← ((← registry).atEdition (article59.key `minoritySeats) e).toOption
+  let (scope,criterion) ← minority s
+  let check (complete : Bool) (member : FactStatus) (finding : Option QuantityFinding)
+      (groups : List String) :=
+    scope.observe groups complete (fun _ => member) fun key =>
+      if key == sample59.caseKey then assessQuantity (some criterion) sample59 finding else .undetermined
+  return check true .established none ["group-a"] == .undetermined &&
+    check true .established (some ⟨sample59,.established⟩) ["group-a"] == .established &&
+    check false .established (some ⟨sample59,.established⟩) ["group-a"] == .undetermined &&
+    check true .undetermined (some ⟨sample59,.negated⟩) ["group-a"] == .undetermined &&
+    check true .established (some ⟨{sample59 with amount := 2},.established⟩) ["group-a"] == .undetermined &&
+    check true .established (some ⟨sample59,.established⟩) ["group-a","group-b"] == .undetermined) == some true
 private def chairGeometry59 (edition : Edition) : Option (ObjectRef × ObjectId × ObjectRef × ObjectId × ObjectId) := do
-  let frame ← electionFrame59 edition "2"
-  let arg ← frame.argumentAt? .nsubj
-  let [member] := arg.nominalStructure | none
-  let election ← member.headBinding.bind (·.value)
-  let deputy ← member.ownerAlong? [.nmod]
-  let role ← deputy.value
-  let congress ← (member.ownerAlongFromChecked deputy [.nmod]).toOption.join.bind SourceBinding.reference?
-  let actor ← (frame.singleBindingAt? .obl).bind SourceBinding.reference?
-  let act ← frame.predicate
-  return (actor,act,congress,role,election)
+  let s ← ((← registry).atEdition (article59.key `presiding) edition).toOption
+  let frame ← loc s `presiding.chairFrame
+  let subject ← (← loc s `presiding).role .nsubj
+  let deputy ← subject.role .nmod
+  let body ← qualifier deputy .nmod
+  let actor ← (← frame.role .obl).role .obl
+  return (← refAt actor, ← idAt (← frame.head), ← refAt body, ← idAt deputy, ← idAt subject)
 
 private def reservationGeometry59 (edition : Edition) :
     Option (ObjectRef × ObjectId × ObjectId × List ObjectId) := do
-  let frame ← electionFrame59 edition "3"
-  let arg ← frame.argumentAt? .nsubj
-  let subjects ← arg.nominalStructure.mapM fun member => do
-    let matter ← member.headBinding.bind (·.value)
-    let body ← (member.ownerAlong? [.nmod]).bind SourceBinding.reference?
-    return (body,matter)
-  let first ← subjects.head?
-  guard (subjects.all (fun item => item.1 == first.1))
-  let law ← (frame.singleBindingAt? .obl).bind (·.value)
-  let act ← frame.predicate
-  return (first.1,law,act,subjects.map (·.2))
-
+  let s ← ((← registry).atEdition (article59.key `reservation) edition).toOption
+  let frame ← loc s `reservation.reservationFrame
+  let subject ← (← loc s `reservation).role .nsubj
+  let body ← subject.role .nmod
+  let law ← (← frame.role .obl).role .obl
+  return (← refAt body, ← idAt law, ← idAt (← frame.head), ← (pieces subject).mapM idAt)
 #guard [Edition.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018].all fun edition =>
   chairGeometry59 edition == some (.object npcscOrgId,⟨"cn.constitution.art59.presideDeputyElection"⟩,
-    .object npcOrgId,composition.deputy,⟨"cn.constitution.art59.election"⟩) &&
-  reservationGeometry59 edition == some (.object npcOrgId,RuleOfLaw.constitutionalSupremacy.nationalLaw,
-    ⟨"cn.constitution.art59.prescribe"⟩,[reservation.numbers,reservation.method])
+    .object npcOrgId,(⟨"cn.constitution.art59.deputy"⟩ : ObjectId),⟨"cn.constitution.art59.election"⟩) &&
+  reservationGeometry59 edition == some (.object npcOrgId,(⟨"cn.constitution.art5.nationalLaw"⟩ : ObjectId),
+    ⟨"cn.constitution.art59.prescribe"⟩,[(⟨"cn.election.deputyQuota"⟩ : ObjectId),(⟨"cn.election.selectionMethod"⟩ : ObjectId)])
 
 private def chairedAt59 (event : ObjectId)
     (proof : ObjectId → ObjectRef → ObjectId → ObjectRef → ObjectId → ObjectId → FactStatus) : FactStatus :=
@@ -321,7 +342,7 @@ private def regulatedBy59 (provision : ObjectId)
 #guard [npcOrgId,npcscOrgId,stateCouncilOrgId].all fun actor =>
   let result := chairedAt59 event59 fun ev who act body role target =>
     if ev == event59 && who == .object actor && act == ⟨"cn.constitution.art59.presideDeputyElection"⟩ &&
-      body == .object npcOrgId && role == composition.deputy && target == presiding.election
+      body == .object npcOrgId && role == (⟨"cn.constitution.art59.deputy"⟩ : ObjectId) && target == (⟨"cn.constitution.art59.election"⟩ : ObjectId)
     then .established else .undetermined
   result == (if actor == npcscOrgId then .established else .undetermined)
 -- 两场选举仅事件标识不同，证据独立取值。
@@ -330,8 +351,8 @@ private def regulatedBy59 (provision : ObjectId)
     let another : ObjectId := ⟨"another-election"⟩
     let query (key : ObjectId) := chairedAt59 key fun supplied who act body role target =>
       if who == .object npcscOrgId && act == ⟨"cn.constitution.art59.presideDeputyElection"⟩ &&
-          body == .object npcOrgId && role == composition.deputy &&
-          target == presiding.election then
+          body == .object npcOrgId && role == (⟨"cn.constitution.art59.deputy"⟩ : ObjectId) &&
+          target == (⟨"cn.constitution.art59.election"⟩ : ObjectId) then
         if supplied == event59 then first
         else if supplied == another then second else .undetermined
       else .undetermined
@@ -345,22 +366,24 @@ private def matter59 : Congress.ReservedElectionMatter → ObjectId
 #guard reservedMatters59.all fun item =>
   regulatedBy59 event59 (fun ref body law act matter =>
     if ref == event59 && body == .object npcOrgId &&
-      law == RuleOfLaw.constitutionalSupremacy.nationalLaw &&
+      law == (⟨"cn.constitution.art5.nationalLaw"⟩ : ObjectId) &&
       act == ⟨"cn.constitution.art59.prescribe"⟩ && item == matter then .established else .undetermined) ==
     (Congress.reservedElectionMatters.expected.map matter59).map fun x =>
       (x,if x == item then .established else .undetermined)
 
 private def convert59 : Congress.ElectingUnit → ObjectRef
-  | .province => .category divisionOutline.system divisionOutline.kindProvince
-  | .autonomousRegion => .category divisionOutline.system divisionOutline.kindAutonomousRegion
-  | .municipality => .category divisionOutline.system divisionOutline.kindMunicipality
-  | .specialAdministrativeRegion => .category divisionOutline.system establishSpecialRegion.region
+  | .province => .category (⟨"cn.classification.administrative-division"⟩ : ObjectId) (⟨"cn.category.administrative-division.province"⟩ : ObjectId)
+  | .autonomousRegion => .category (⟨"cn.classification.administrative-division"⟩ : ObjectId) (⟨"cn.category.administrative-division.autonomous-region"⟩ : ObjectId)
+  | .municipality => .category (⟨"cn.classification.administrative-division"⟩ : ObjectId) (⟨"cn.category.administrative-division.municipality"⟩ : ObjectId)
+  | .specialAdministrativeRegion => .category (⟨"cn.classification.administrative-division"⟩ : ObjectId) (⟨"cn.category.administrative-division.special-administrative-region"⟩ : ObjectId)
   | .armedForces => .object ⟨"cn.constitution.art59.armedForces"⟩
-#guard (composition.modelAt .amended2018).any fun m =>
+#guard (delegation .amended2018).any fun m =>
   i_127.rules.head?.any fun r =>
-    (Congress.electingUnitsProjection.decode r.what).map (·.map convert59) == some m.expected.2.1
+    (Congress.electingUnitsProjection.decode r.what).map (·.map convert59) == some m.2.1
 #guard i_128.rules.all fun r => Congress.deputyElectionPresiderProjection.decode r.what ==
   some Congress.deputyElectionPresider.expected
 #guard i_129.rules.all fun r => (Congress.reservedElectionMattersProjection.decode r.what).map (List.map matter59) ==
   some reservedMatters59
+
+end AssemblyTest59
 CNLAW-END-TESTS -/

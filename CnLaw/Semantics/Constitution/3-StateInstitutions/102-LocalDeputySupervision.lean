@@ -131,14 +131,45 @@ formalized_article article102
 end CnLaw.Semantics.Constitution.LocalDeputySupervision
 
 /- CNLAW-EMBEDDED-TESTS
-import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-AdministrativeDivisions»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«031-SpecialAdministrativeRegions»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«059-CongressComposition»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«076-DeputyDuties»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«077-DeputySupervisionAndRecall»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«095-LocalInstitutions»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«097-LocalDeputyElections»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«102-LocalDeputySupervision»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«112-AutonomousOrganComposition»
+import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLawNational.N.Constitution.S001.Part002
-import CnLaw.Kernel.Syntax.Query.SourceQueries.BranchEvents
-import CnLaw.Kernel.Syntax.Query.SourceQueries.QualifiedCases
-open CnLaw CnLaw.Syntax CnLaw.Objects
-open CnLaw.Semantics.Constitution.LocalDeputySupervision
-open CnLaw.Semantics.Constitution.GeneralPrinciple
+import CnLaw.Semantics.Constitution.Tests.Semantics.ConstituencyEvidence
+import CnLaw.Kernel.Syntax.Tree.Predication
+
+namespace DelegationTest102
+open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
+open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests
+open InstitutionEvidence LocalDeputySupervision
+private def inputs := [
+  GeneralPrinciple.article1,
+  GeneralPrinciple.article2,
+  EthnicRelations.article4,
+  RuleOfLaw.article5,
+  GeneralPrinciple.article30,
+  GeneralPrinciple.article31,
+  CongressStatus.article57,
+  CongressComposition.article59,
+  DeputyDuties.article76,
+  DeputySupervisionAndRecall.article77,
+  LocalInstitutions.article95,
+  LocalDeputyElections.article97,
+  LocalDeputySupervision.article102,
+  StateInstitution.article112]
+private def registry := (History.registryFor inputs).toOption
 open CnLawNational.N.Constitution.S001
 
 open CnLaw.Semantics.Constitution.LocalDeputyElections
@@ -149,85 +180,64 @@ open CnLaw.Semantics.Constitution.LocalDeputyElections
     rows.all fun r =>
       let rules := if r.source.provision.paragraph == "1" then i_220.rules else i_221.rules
       String.join (rules.map (·.quote)) == r.source.quotation
-private def source102? (edition : CnLaw.Semantics.Constitution.Edition) (paragraph : String) :
-    Option NativeSentenceSource := do
-  let [source] := (article102.nativeSourcesAt edition).filter
-    (·.reading.source.provision.paragraph == paragraph) | none
-  return source
-private def electionSource102? (edition : CnLaw.Semantics.Constitution.Edition) :
-    Option NativeSentenceSource := do
-  let [source] := (article97.nativeSourcesAt edition).filter
-    (·.reading.source.provision.paragraph == "1") | none
-  return source
-private def selection102 (area : ObjectId) (districts : Option Bool) : QualifiedPredicateBranchCase :=
-  { argumentRole := .nsubj, ownerRoles := [.nmod], qualificationRole := .nmod,
-    qualification := {
-      candidate := area
-      member := fun b k => CnLaw.Organization.FactStatus.ofBool (b.value == some k)
-      modifier := fun _ _ _ => .undetermined
-      predicate := fun _ frame _ =>
-        if frame.predicate == some cityDivision.divide && frame.membersAt? .obj == some [cityDivision.district] then
-          districts.elim .undetermined CnLaw.Organization.FactStatus.ofBool else .undetermined } }
-private def supervisor102? (source : NativeSentenceSource) (area : ObjectId) (districts : Option Bool) :
-    Option (ObjectId × ObjectId × ObjectRef × ObjectId) := do
-  let report ← (selection102 area districts).selectNative source
-  let argument ← report.frame.argumentAt? .obj
-  let [member] := argument.nominalStructure | none
-  let actor ← member.ownerAlong? [.nmod]
-  return (← actor.value, ← member.headBinding.bind (·.value), ← report.owner.reference?, ← report.subject.value)
-private def election102 (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day)
-    (source : NativeSentenceSource) (area : ObjectId) (districts : Option Bool)
-    (event actor body candidate : ObjectId) : Option Bool :=
-  (QualifiedBranchEventCase.evaluateNative {
-    selection := selection102 area districts
-    evidence := facts
-    sourceRoles := [
-      ⟨⟨"role.actorSystem"⟩,[.argument .obl []],.systemWhenCategory⟩,
-      ⟨⟨"role.actorKind"⟩,[.argument .obl []],.kind⟩,
-      ⟨⟨"role.mode"⟩,[.argument .obl [.nmod],.argument .advmod []],.identity⟩,
-      ⟨⟨"role.bodySystem"⟩,[.owner],.system⟩,
-      ⟨⟨"role.bodyKind"⟩,[.owner],.kind⟩,
-      ⟨⟨"role.areaKind"⟩,[.qualifiedMember],.identity⟩,
-      ⟨⟨"role.position"⟩,[.subject],.identity⟩]
-    observedRoles := [(⟨"role.event"⟩,event),(⟨"role.actor"⟩,actor),
-      (⟨"role.body"⟩,body),(⟨"role.candidate"⟩,candidate)]
-  } source)
+
+private def supervisor102? {db : Registry Edition} {k : ProvisionId} (source : Selected db k)
+    (area : ObjectId) (districts : Option Bool) : Option (ObjectId × ObjectId × ObjectRef × ObjectId) := do
+  let clauses ← loc source `localSupervision.supervisionFrames
+  let (verb,owner,seat) ← ConstituencyEvidence.branch clauses area districts
+  let target ← verb.role .obj
+  return (← idAt (← target.role .nmod), ← idAt target, owner, seat)
+
+private def electors {db : Registry Edition} {k : ProvisionId} (source : Selected db k) :
+    Option (List (Cursor source)) := do
+  let pronoun ← loc source `localRecall.who
+  let some (.referentConstraint (.sameFromSource name)) := (← pronoun.binding).meaning | none
+  let group ← (source.syntaxEndpoint name).toOption
+  let subject ← (← loc source `localRecall).role .nsubj
+  let relative ← (← (← loc source `localRecall.recallFrame).role .obj).role .acl
+  guard ((← subject.role .nmod).node.row.grammar.distribution == .distributive &&
+    subject.id == group.id && group.id < pronoun.id &&
+    relative.node.start <= pronoun.id && pronoun.id < relative.id)
+  return (← group.projectedGroup).members
 
 private def recall102 (edition : CnLaw.Semantics.Constitution.Edition)
     (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day)
     (area : ObjectId) (districts : Option Bool) (actorKind actor body deputy election recallEvent : ObjectId) :
     Option (NKind × Option Bool × Option Bool) := do
-  let some supervision := source102? edition "1" | none
-  let some electionSource := electionSource102? edition | none
-  let some recallSource := source102? edition "2" | none
-  let (expected, _, organ, position) ← supervisor102? supervision area districts
-  let frame ← recallSource.nativeFrameFor? ``localRecall.remove
-  let [target] ← frame.memberBindingsAt? .obj | none
-  let action ← frame.predicate
-  let mode ← frame.modality?
-  let subjects ← frame.memberBindingsAt? .nsubj
-  let referents ← recallSource.referentGroupFor? ``localRecall.who
-  guard (referents.members == subjects && referents.origin == recallSource.reading.source &&
-    expected == actorKind && referents.members.any (·.value == some actorKind) &&
-    target.value == some position && organ == localRecall.body)
-  let program ← frame.argumentAt? .advmod
-  let [procedure] := program.nominalStructure | none
-  let proc ← procedure.headBinding.bind (·.value)
-  let statute ← (procedure.ownerAlong? [.nmod]).bind (·.value)
-  return (mode,election102 facts electionSource area districts election actor body deputy,
+  let db ← registry
+  let supervision ← (db.atEdition (article102.key `localSupervision) edition).toOption
+  let electionSource ← (db.atEdition (article97.key `localElection) edition).toOption
+  let recallSource ← (db.atEdition (article102.key `localRecall) edition).toOption
+  let (expected,inspect,organ,position) ← supervisor102? supervision area districts
+  let actors ← (← electors recallSource).mapM idAt
+  let pred ← (← loc recallSource `localRecall.remove).predication.toOption
+  let mode ← pred.modality
+  let action ← idAt pred.predicate
+  let frame ← loc recallSource `localRecall.recallFrame
+  let program ← (← frame.role .advmod).role .obl
+  let proc ← idAt program
+  let statute ← idAt (← program.role .nmod)
+  let selected ← loc electionSource `localElection.electionFrames
+  let (_,_,bodyKind,seat,act) ← ConstituencyEvidence.electionScope selected area districts
+  guard (expected == actorKind && actors.contains actorKind &&
+    actors == (← (pieces pred.subject).mapM idAt) && idAt pred.object == some position &&
+    refAt (← loc recallSource `localRecall.body) == some organ && organ == bodyKind && seat == position &&
+    idAt (← loc recallSource `localRecall.elect) == some act && inspect == ⟨"cn.constitution.art77.inspect"⟩)
+  return (mode,ConstituencyEvidence.election facts selected area districts election actor body deputy,
     facts.answer proc [(⟨"role.event"⟩,recallEvent),(⟨"role.action"⟩,action),
       (⟨"role.actor"⟩,actor),(⟨"role.body"⟩,body),(⟨"role.target"⟩,deputy),
       (⟨"role.statute"⟩,statute)])
 
-#guard article102.retainedEditions.all fun edition =>
-  let query := fun area flag => ((source102? edition "1").bind (fun source => supervisor102? source area flag)).map (·.1)
+#guard History.supportedEditions.all fun edition => (show Option Bool from do
+  let s ← ((← registry).atEdition (article102.key `localSupervision) edition).toOption
+  let query := fun area flag => (supervisor102? s area flag).map (·.1)
   let unit := some (⟨"cn.constitution.art76.electingUnit"⟩ : ObjectId)
   let voters := some (⟨"cn.role.elector"⟩ : ObjectId)
-  query divisionOutline.kindProvince none == unit && query divisionOutline.kindMunicipality none == unit &&
-    query divisionOutline.kindCity (some true) == unit && query divisionOutline.kindCity (some false) == voters &&
-    query divisionOutline.kindCity none == none &&
-    [divisionOutline.kindCounty, cityDivision.district, divisionOutline.kindTownship,
-      divisionOutline.kindEthnicTownship, divisionOutline.kindTown].all (fun k => query k none == voters)
+  return query (⟨"cn.category.administrative-division.province"⟩ : ObjectId) none == unit && query (⟨"cn.category.administrative-division.municipality"⟩ : ObjectId) none == unit &&
+    query (⟨"cn.category.administrative-division.city"⟩ : ObjectId) (some true) == unit && query (⟨"cn.category.administrative-division.city"⟩ : ObjectId) (some false) == voters &&
+    query (⟨"cn.category.administrative-division.city"⟩ : ObjectId) none == none &&
+    [(⟨"cn.category.administrative-division.county"⟩ : ObjectId), (⟨"cn.category.administrative-division.municipal-district"⟩ : ObjectId), (⟨"cn.category.administrative-division.township"⟩ : ObjectId),
+      (⟨"cn.category.administrative-division.ethnic-township"⟩ : ObjectId), (⟨"cn.category.administrative-division.town"⟩ : ObjectId)].all (fun k => query k none == voters)) == some true
 #guard Id.run do
   let event : ObjectId := ⟨"test.election"⟩
   let actor : ObjectId := ⟨"test.elector"⟩
@@ -236,10 +246,11 @@ private def recall102 (edition : CnLaw.Semantics.Constitution.Edition)
   let roles : List (ObjectId × ObjectId) := [(⟨"role.event"⟩, event), (⟨"role.actor"⟩, actor),
     (⟨"role.actorKind"⟩, ⟨"cn.role.elector"⟩), (⟨"role.mode"⟩, ⟨"cn.election.direct"⟩),
     (⟨"role.body"⟩, body), (⟨"role.bodySystem"⟩, ⟨"cn.classification.state-organ"⟩), (⟨"role.bodyKind"⟩, ⟨"prc.local_people_congress"⟩),
-    (⟨"role.areaKind"⟩, divisionOutline.kindCity), (⟨"role.candidate"⟩, person),
+    (⟨"role.areaKind"⟩, (⟨"cn.category.administrative-division.city"⟩ : ObjectId)), (⟨"role.candidate"⟩, person),
     (⟨"role.position"⟩, ⟨"cn.role.localCongress.deputy"⟩)]
-  let some electionSource := electionSource102? .amended2018 | return false
-  let reading := electionSource.reading
+  let some db := registry | return false
+  let .ok electionSource := db.atEdition (article97.key `localElection) .amended2018 | return false
+  let reading := stated electionSource
   let act : ObjectId := ⟨"cn.action.electLocalDeputy"⟩
   let row : CnLaw.Objects.RelationClaims.DatedClaim Nat CnLaw.LawSource.SourceText :=
     ⟨fun role => roles.lookup role,
@@ -250,14 +261,14 @@ private def recall102 (edition : CnLaw.Semantics.Constitution.Edition)
     (⟨"role.action"⟩, ⟨"cn.constitution.art77.remove"⟩), (⟨"role.actor"⟩, actor),
     (⟨"role.body"⟩, body), (⟨"role.target"⟩, person),
     (⟨"role.statute"⟩, ⟨"cn.constitution.art5.nationalLaw"⟩)]
-  let some recallSource := source102? .amended2018 "2" | return false
-  let basis := recallSource.reading
+  let .ok recallSource := db.atEdition (article102.key `localRecall) .amended2018 | return false
+  let basis := stated recallSource
   let record : RelationClaims.DatedClaim Nat CnLaw.LawSource.SourceText :=
     ⟨fun role => removalRoles.lookup role,
       ⟨removal, [], [⟨removal, proc, true, ⟨fun d => d == 20201201⟩, .recorded basis.source⟩]⟩⟩
   let query := fun flag a p => recall102 .amended2018
     ⟨20201201, [⟨act, [reading], []⟩, ⟨proc, [basis], []⟩], [row, record], fun _ _ => true⟩
-    divisionOutline.kindCity flag ⟨"cn.role.elector"⟩ a body p
+    (⟨"cn.category.administrative-division.city"⟩ : ObjectId) flag ⟨"cn.role.elector"⟩ a body p
   return query (some false) actor person event removal == some (.power, some true, some true) &&
     query (some false) actor person event event == some (.power, some true, none) &&
     query (some false) actor person removal removal == some (.power, none, some true) &&
@@ -267,33 +278,38 @@ private def recall102 (edition : CnLaw.Semantics.Constitution.Edition)
 
 -- Read the actual selected supervising clause and citing recall source in
 -- each edition. No function-valued model fields are synthesized.
-#guard article102.retainedEditions.all fun edition =>
-  (source102? edition "2").any fun source =>
-    (source.referentGroupFor? ``localRecall.who).any fun group =>
-      group.origin == source.reading.source &&
-      group.members.map (·.value) == [some localRecall.unit,some localRecall.voters] &&
-      (group.members.map (·.source)).eraseDups.length == 2 &&
-      (group.observe (fun member =>
-        if member.value == some localRecall.unit then .established else .undetermined)).map (·.status) ==
-          [.established,.undetermined]
+#guard History.supportedEditions.all fun edition => (show Option Bool from do
+  let s ← ((← registry).atEdition (article102.key `localRecall) edition).toOption
+  let group ← electors s
+  let ids ← group.mapM idAt
+  let original : ObjectId := ⟨"cn.constitution.art76.electingUnit"⟩
+  return ids == [original,⟨"cn.role.elector"⟩] && (group.map (·.id)).eraseDups.length == 2 &&
+    ids.map (fun member => if member == original then FactStatus.established else .undetermined) ==
+      [.established,.undetermined]) == some true
 
-#guard article102.retainedEditions.all fun edition => Id.run do
-  let some source := source102? edition "1" | return false
-  let some citing := source102? edition "2" | return false
-  return source.reading.source.provision.edition == citing.reading.source.provision.edition &&
-    (supervisor102? source divisionOutline.kindCity (some false)).map (·.1) == some ⟨"cn.role.elector"⟩ &&
-    (supervisor102? source divisionOutline.kindCity (some true)).map (·.1) ==
+#guard History.supportedEditions.all fun edition => Id.run do
+  let some db := registry | return false
+  let .ok source := db.atEdition (article102.key `localSupervision) edition | return false
+  let .ok citing := db.atEdition (article102.key `localRecall) edition | return false
+  return source.record.site.source.provision.edition == citing.record.site.source.provision.edition &&
+    (supervisor102? source (⟨"cn.category.administrative-division.city"⟩ : ObjectId) (some false)).map (·.1) == some ⟨"cn.role.elector"⟩ &&
+    (supervisor102? source (⟨"cn.category.administrative-division.city"⟩ : ObjectId) (some true)).map (·.1) ==
       some ⟨"cn.constitution.art76.electingUnit"⟩ &&
-    (supervisor102? source divisionOutline.kindCity none).isNone
--- A missing actual source and an ambiguous case cannot manufacture a
--- selected supervisor. The actual source remains validated by the kernel.
-#guard [CnLaw.Semantics.Constitution.Edition.enacted1982, .amended2018].all fun edition => Id.run do
-  let some source := source102? edition "1" | return false
-  let wrong : ClauseTree LegalModel.ReviewTypeBinding := source.tree.fold fun label children =>
-    let node : ClauseTree LegalModel.ReviewTypeBinding := RoseTree.node label children
-    if label.cat.dependency == some .nsubj then node.withDependency .obl else node
-  return (supervisor102? source divisionOutline.kindProvince none).isSome &&
-    source.tree.components.map (·.text) == wrong.components.map (·.text) &&
-    (supervisor102? {source with originCertificate := none, tree := wrong}
-      divisionOutline.kindProvince none).isNone
+    (supervisor102? source (⟨"cn.category.administrative-division.city"⟩ : ObjectId) none).isNone
+
+#guard [Edition.enacted1982,.amended2018].all fun e => (show Option Bool from do
+  let source ← ((← registry).atEdition (article102.key `localSupervision) e).toOption
+  let area : ObjectId := (⟨"cn.category.administrative-division.province"⟩ : ObjectId)
+  let rows := source.record.tree.rows.map fun row =>
+    if row.grammar.dependency == some .nsubj then {row with grammar := {row.grammar with dependency := some .obl}}
+    else row
+  let wrong ← certify rows
+  guard ((supervisor102? source area none).isSome && !validate source source.record.site rows &&
+    source.record.tree.index.text == wrong.index.text)
+  let (vp,_,_) ← ConstituencyEvidence.branch (← loc source `localSupervision.supervisionFrames) area none
+  let subject ← (← vp.parent?).role .nsubj
+  changedLabel subject (fun g => {g with dependency := some .obl}) (fun alt =>
+    some (supervisor102? alt area none).isSome)) == some true
+
+end DelegationTest102
 CNLAW-END-TESTS -/

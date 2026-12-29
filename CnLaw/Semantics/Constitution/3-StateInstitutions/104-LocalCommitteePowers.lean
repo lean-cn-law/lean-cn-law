@@ -166,13 +166,60 @@ formalized_article article104
 end CnLaw.Semantics.Constitution.LocalCommitteePowers
 
 /- CNLAW-EMBEDDED-TESTS
-import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
-import CnLaw.Kernel.Syntax.Query.SourceQueries.BranchEvents
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«027-PublicService»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-AdministrativeDivisions»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«031-SpecialAdministrativeRegions»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«058-LegislativePower»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«063-CongressRemoval»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«067-StandingCommitteePowers»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«078-CongressLegislativeReservation»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«079-PresidentialElection»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«095-LocalInstitutions»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«096-LocalCongressStatus»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«097-LocalDeputyElections»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«099-LocalCongressPowers»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«101-LocalPersonnel»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«104-LocalCommitteePowers»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«112-AutonomousOrganComposition»
+import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLawNational.N.Constitution.S001.Part002
-open CnLaw CnLaw.Syntax CnLaw.Objects
-open CnLaw.Semantics.Constitution.LocalCommitteePowers
-open CnLaw.Semantics.Constitution.GeneralPrinciple
+import CnLaw.Kernel.Syntax.Tree.Predication
+
+namespace AssemblyTest104
+open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
+open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests
+open InstitutionEvidence LocalCommitteePowers
+private def inputs := [
+  GeneralPrinciple.article1,
+  GeneralPrinciple.article2,
+  GeneralPrinciple.article3,
+  EthnicRelations.article4,
+  RuleOfLaw.article5,
+  PublicService.article27,
+  GeneralPrinciple.article30,
+  GeneralPrinciple.article31,
+  CongressStatus.article57,
+  LegislativePower.article58,
+  StateInstitution.article62,
+  StateInstitution.article63,
+  StandingCommitteePowers.article67,
+  CongressLegislativeReservation.article78,
+  PresidentialElection.article79,
+  LocalInstitutions.article95,
+  LocalCongressStatus.article96,
+  LocalDeputyElections.article97,
+  LocalCongressPowers.article99,
+  LocalPersonnel.article101,
+  LocalCommitteePowers.article104,
+  StateInstitution.article112]
+private def registry := (History.registryFor inputs).toOption
 open CnLawNational.N.Constitution.S001
 
 #guard Id.run do
@@ -180,37 +227,31 @@ open CnLawNational.N.Constitution.S001
   return rows.length == 6 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
     i_225.rules.length == 6 && i_225.rules.all (fun r => r.kind == .power) &&
     rows.any fun r => r.source.quotation == String.join (i_225.rules.map (·.quote))
-private def boundAt (member : SourceNominalMember) (source : GornAddress)
-    (role : UD.DepRel) : List (SourceBinding (Option ObjectId)) :=
-  member.attachments.filterMap fun edge =>
-    if edge.governedSource == source && edge.role == role then
-      match edge.facet with | some (.bound binding) => some binding | _ => none
-    else none
 
-private def boundValues (member : SourceNominalMember) : List ObjectId :=
-  member.attachments.filterMap fun edge => match edge.facet with
-    | some (.bound binding) => binding.value
-    | _ => none
+private def cancellation {db : Registry Edition} {k : ProvisionId} {s : Selected db k}
+    (p : Predication s) (organ : ObjectRef) (level instrument : ObjectId) : Bool :=
+  (show Option Bool from do
+    let issuer ← p.object.role .nmod
+    let defect ← p.object.role .amod
+    return idAt p.predicate == some ⟨"cn.action.revoke"⟩ &&
+      (← (pieces p.object).mapM idAt).contains instrument &&
+      idAt defect == some ⟨"cn.qualifier.inappropriate"⟩ &&
+      refAt issuer == some organ && idAt (← issuer.role .nmod) == some level) == some true
 
-private def refOf (binding : SourceBinding (Option ObjectId)) : Option ObjectRef :=
-  binding.referent.orElse (fun _ => binding.value.map ObjectRef.object)
+private def period {db : Registry Edition} {k : ProvisionId} {s : Selected db k}
+    (verb : Cursor s) : Option (Cursor s) := do
+  let content ← (verb.predicateContentFor none).toOption
+  let [adp] := content.obliques | none
+  let (_,target) ← adp.adposition .obl
+  return target
 
-private def matchesCancellation (frame : SourcePredicateFrame) (organ : ObjectRef)
-    (level instrument : ObjectId) : Bool :=
-  frame.predicate == some ⟨"cn.action.revoke"⟩ &&
-    (frame.argumentAt? .obj).any (fun argument => argument.nominalStructure.any fun member =>
-      member.headBinding.bind (·.value) == some instrument &&
-        (boundAt member member.headSource .amod).any (·.value == some ⟨"cn.qualifier.inappropriate"⟩) &&
-        (boundAt member member.headSource .nmod).any (fun owner =>
-          refOf owner == some organ && (boundAt member owner.source .nmod).any (·.value == some level)))
-
-#guard
-  let dates := [CnLaw.Semantics.Constitution.Edition.enacted1982, .amended1988, .amended1993,
-    .amended1999, .amended2004, .amended2018]
-  dates.all fun e => Id.run do
-    let some model := standingPowers.modelAt e | return false
-    let [discuss, decide, oversight, revokeGovernment, revokeCongress, staffing, removal, election] := model.expected | return false
-    let frames := model.expected
+#guard History.supportedEditions.all fun e => (show Option Bool from do
+    let s ← ((← registry).atEdition (article104.key `standingPowers) e).toOption
+    let frames ← [`standingPowers.discuss,`standingPowers.decide,`standingPowers.inspect,
+        `standingPowers.revoke,`standingPowers.rescind,`standingPowers.determine,
+        `standingPowers.remove,`standingPowers.byElection].mapM fun name => do
+      (← loc s name).predication.toOption
+    let [discuss,decide,oversight,revokeGovernment,revokeCongress,staffing,removal,election] := frames | none
     let government : ObjectRef := .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_government"⟩
     let congress : ObjectRef := .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩
     let same : ObjectId := ⟨"cn.relation.sameLevel"⟩
@@ -222,38 +263,44 @@ private def matchesCancellation (frame : SourcePredicateFrame) (organ : ObjectRe
       (if e == .amended2018 then [.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.supervision_organ"⟩] else []) ++
       [.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.people_court"⟩,
        .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.people_procuratorate"⟩]
-    let actualAgencies := (oversight.argumentAt? .obj).any (fun a =>
-      match a.nominalStructure with
-      | [member] =>
-        let owners := boundAt member member.headSource .nmod
-        owners.map refOf == agencies.map some &&
-          owners.all (fun owner => (boundAt member owner.source .nmod).any (·.value == some same))
-      | _ => false)
-    let validMajor := [discuss, decide].all fun f =>
-      (f.argumentAt? .obj).any (fun a => a.nominalStructure.any fun member =>
-        (boundValues member).contains ⟨"cn.qualifier.major"⟩ &&
-        (boundValues member).contains ⟨"cn.scope.ownAdministrativeArea"⟩)
+    let authority ← loc s `standingPowers.powerFrames
+    let rank ← loc s `standingPowers.threshold
+    let group ← oversight.object.role .nmod
+    let [level,organs,particle] ← group.children | none
+    guard (level.node.row.grammar.dependency == some .nmod && idAt level == some same &&
+      particle.node.row.grammar.category == .lex .PART &&
+      (← (pieces organs).mapM refAt) == agencies &&
+      idAt oversight.object == some ⟨"cn.subject.agencyWork"⟩)
+    let validMajor := [discuss,decide].all fun p => (show Option Bool from do
+      let qualifiers ← (p.object.nominalDependents (· == .nmod)).toOption
+      return idAt (← p.object.role .amod) == some ⟨"cn.qualifier.major"⟩ &&
+        (← qualifiers.mapM idAt).contains ⟨"cn.scope.ownAdministrativeArea"⟩ &&
+        idAt p.object == some ⟨"cn.subject.workMatters"⟩) == some true
     let validSubject := frames.all fun f =>
-      f.membersAt? .nsubj == some [⟨"cn.organ.localCongress.standingCommittee"⟩] &&
-        (f.argumentAt? .nsubj).any (fun a => a.nominalStructure.any fun member =>
-          (boundValues member).contains ⟨"cn.rank.local.county"⟩)
-    let validDeputies := [removal,election].all fun f =>
-      f.membersAt? .obl == some [⟨"cn.condition.localCongressRecess"⟩] &&
-      (f.argumentAt? .obj).any (fun a => a.nominalStructure.any fun member =>
-        (boundValues member).contains ⟨"relation.administration.immediateHigher"⟩ &&
-        (boundValues member).contains ⟨"cn.qualifier.individual"⟩)
+      f.modality == some .power && f.modal.map (·.id) == some authority.id &&
+      idAt f.subject == some ⟨"cn.organ.localCongress.standingCommittee"⟩ &&
+      f.subject.node.start <= rank.id && rank.id < f.subject.id &&
+      idAt rank == some ⟨"cn.rank.local.county"⟩
+    let validDeputies := [removal,election].all fun f => (show Option Bool from do
+      let owner ← f.object.role .nmod
+      return idAt (← period f.predicate) == some ⟨"cn.condition.localCongressRecess"⟩ &&
+        idAt (← owner.role .nmod) == some ⟨"relation.administration.immediateHigher"⟩ &&
+        idAt (← f.object.role .amod) == some ⟨"cn.qualifier.individual"⟩ &&
+        idAt f.object == some ⟨"cn.role.peopleCongress.deputy"⟩) == some true
     let revoke := fun organ level instrument =>
-      [revokeGovernment,revokeCongress].any (fun f => matchesCancellation f organ level instrument)
-    return validSubject && actualAgencies && validMajor && validDeputies &&
-      [discuss,decide].map (·.predicate) == [some ⟨"cn.action.discuss"⟩,some ⟨"cn.action.decide"⟩] &&
-      staffing.membersAt? .obl == some [⟨"cn.scope.competence"⟩] &&
-      staffing.membersAt? .obj == some [⟨"cn.action.appointRemove"⟩] &&
+      [revokeGovernment,revokeCongress].any (fun f => cancellation f organ level instrument)
+    return validSubject && validMajor && validDeputies &&
+      [discuss,decide].map (fun f => idAt f.predicate) == [some ⟨"cn.action.discuss"⟩,some ⟨"cn.action.decide"⟩] &&
+      idAt (← period staffing.predicate) == some ⟨"cn.scope.competence"⟩ &&
+      idAt staffing.object == some ⟨"cn.action.appointRemove"⟩ &&
       revoke government same order && revoke government same decision &&
       revoke congress lower resolution && !revoke government lower order &&
       !revoke congress same resolution && !revoke congress lower order &&
-      !revoke government same resolution
-#guard
-  (standingPowers.modelAt .amended2018).any fun model =>
+      !revoke government same resolution) == some true
+
+#guard History.supportedEditions.all fun e => (show Option Bool from do
+    let s ← ((← registry).atEdition (article104.key `standingPowers) e).toOption
+    let reading := stated s
     let event : ObjectId := ⟨"test.session"⟩
     let body : ObjectId := ⟨"test.congress"⟩
     let recess : ObjectId := ⟨"cn.condition.localCongressRecess"⟩
@@ -261,20 +308,25 @@ private def matchesCancellation (frame : SourcePredicateFrame) (organ : ObjectRe
       (⟨"role.ownerSystem"⟩, ⟨"cn.classification.state-organ"⟩), (⟨"cn.relation.sameLevel"⟩, ⟨"prc.local_people_congress"⟩)]
     let row : RelationClaims.DatedClaim Nat CnLaw.LawSource.SourceText :=
       ⟨fun role => roles.lookup role,
-        ⟨event, [], [⟨event, recess, true, ⟨fun d => d == 20201201⟩, .recorded model.reading.source⟩]⟩⟩
-    let query (d : Nat) (b action : ObjectId) : Option Bool :=
-      match standingPowers.deputyAction.queryAt .amended2018 with
-      | none => none
-      | some q => q.evaluate ({
-        evidence := ⟨d, [⟨recess, [model.reading], []⟩], [row], fun _ _ => true⟩
-        sourceRoles := [⟨⟨"role.ownerSystem"⟩,[.argument .obl [.nmod]],.system⟩,
-          ⟨⟨"cn.relation.sameLevel"⟩,[.argument .obl [.nmod]],.kind⟩]
-        observedRoles := [(⟨"role.session"⟩,event),(⟨"role.body"⟩,b)]
-        predicate := some action
-        premise := some (.argument .obl) } : PredicateEventCase Nat)
-    query 20201201 body ⟨"cn.action.byElection"⟩ == some true &&
+        ⟨event, [], [⟨event, recess, true, ⟨fun d => d == 20201201⟩, .recorded reading.source⟩]⟩⟩
+    let clause ← loc s `standingPowers.deputyAction
+    let verbs ← (pieces (← (← clause.head).parent?)).mapM idAt
+    let premise ← period (← loc s `standingPowers.byElection)
+    let owner ← premise.role .nmod
+    let .category sys kind ← refAt owner | none
+    let same ← idAt (← owner.role .nmod)
+    let condition ← idAt premise
+    let query (d : Nat) (b action : ObjectId) : Option Bool := do
+      guard (verbs.contains action)
+      let facts : RelationClaims.EvidenceAt Nat :=
+        ⟨d,[⟨recess,[reading],[]⟩],[row],fun _ _ => true⟩
+      facts.answer condition [(⟨"role.session"⟩,event),(⟨"role.body"⟩,b),
+        (⟨"role.ownerSystem"⟩,sys),(same,kind)]
+    return query 20201201 body ⟨"cn.action.byElection"⟩ == some true &&
       query 20201201 body ⟨"cn.action.remove"⟩ == some true &&
       query 20201201 ⟨"other.body"⟩ ⟨"cn.action.remove"⟩ == none &&
       query 20201202 body ⟨"cn.action.byElection"⟩ == none &&
-      query 20201201 body ⟨"cn.action.revoke"⟩ == none
+      query 20201201 body ⟨"cn.action.revoke"⟩ == none) == some true
+
+end AssemblyTest104
 CNLAW-END-TESTS -/

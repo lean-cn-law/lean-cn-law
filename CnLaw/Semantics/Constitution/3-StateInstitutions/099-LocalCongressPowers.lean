@@ -188,12 +188,52 @@ formalized_article article99
 end CnLaw.Semantics.Constitution.LocalCongressPowers
 
 /- CNLAW-EMBEDDED-TESTS
-import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-AdministrativeDivisions»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«031-SpecialAdministrativeRegions»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«058-LegislativePower»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«063-CongressRemoval»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«067-StandingCommitteePowers»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«078-CongressLegislativeReservation»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«079-PresidentialElection»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«095-LocalInstitutions»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«096-LocalCongressStatus»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«099-LocalCongressPowers»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«112-AutonomousOrganComposition»
+import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLawNational.N.Constitution.S001.Part002
-open CnLaw CnLaw.Syntax CnLaw.Objects
-open CnLaw.Semantics.Constitution.LocalCongressPowers
-open CnLaw.Semantics.Constitution.GeneralPrinciple
+import CnLaw.Kernel.Syntax.Tree.Predication
+
+namespace AssemblyTest99
+open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
+open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests
+open InstitutionEvidence LocalCongressPowers
+private def inputs := [
+  GeneralPrinciple.article1,
+  GeneralPrinciple.article2,
+  GeneralPrinciple.article3,
+  EthnicRelations.article4,
+  RuleOfLaw.article5,
+  GeneralPrinciple.article30,
+  GeneralPrinciple.article31,
+  CongressStatus.article57,
+  LegislativePower.article58,
+  StateInstitution.article62,
+  StateInstitution.article63,
+  StandingCommitteePowers.article67,
+  CongressLegislativeReservation.article78,
+  PresidentialElection.article79,
+  LocalInstitutions.article95,
+  LocalCongressStatus.article96,
+  LocalCongressPowers.article99,
+  StateInstitution.article112]
+private def registry := (History.registryFor inputs).toOption
 open CnLawNational.N.Constitution.S001
 
 #guard Id.run do
@@ -207,21 +247,84 @@ open CnLawNational.N.Constitution.S001
         | "3" => i_215.rules
         | _ => []
       String.join (rules.map (·.quote)) == r.source.quotation
-#guard
-  let accepts := fun a t f => (localGuarantee.competence a t f).isSome
+
+private def namedGroup {db : Registry Edition} {k : ProvisionId} (s : Selected db k)
+    (name : Lean.Name) : Option (List ObjectId) := do
+  let group ← (← loc s name).coordination
+  group.members.mapM idAt
+
+#guard History.supportedEditions.all fun e => (show Option Bool from do
+  let s ← ((← registry).atEdition (article99.key `localGuarantee) e).toOption
+  let resolutions ← namedGroup s `localGuarantee.resolutionActs
+  let plans ← namedGroup s `localGuarantee.planningActs
+  let fields ← namedGroup s `localGuarantee.fields
+  let resolution ← idAt (← loc s `localGuarantee.resolution)
+  let plan ← idAt (← loc s `localGuarantee.plan)
+  let .category sys kind ← refAt (← loc s `localGuarantee.body) | none
+  let area ← idAt (← loc s `localGuarantee.area)
+  let ensure ← idAt (← loc s `localGuarantee.ensure)
+  let standards ← namedGroup s `localGuarantee.standards
+  let implementation ← namedGroup s `localGuarantee.implementation
+  guard (standards.length == 3 && implementation.length == 2 &&
+    idAt (← loc s `localGuarantee.statutory) == some ⟨"cn.qualifier.statutory"⟩ &&
+    idAt (← loc s `localGuarantee.authority) == some ⟨"cn.scope.competence"⟩)
+  let reading := stated s
+  let actor : ObjectId := ⟨"test.actor"⟩
+  let territory : ObjectId := ⟨"test.territory"⟩
+  let covered := standards.all fun standard => implementation.all fun activity =>
+    let roles : List (ObjectId × ObjectId) := [(⟨"role.actor"⟩,actor),
+      (⟨"role.organSystem"⟩,sys),(⟨"role.organKind"⟩,kind),(area,territory),
+      (⟨"role.standard"⟩,standard),(⟨"role.activity"⟩,activity)]
+    let row : RelationClaims.DatedClaim Nat CnLaw.LawSource.SourceText :=
+      ⟨fun r => roles.lookup r,⟨actor,[],[⟨actor,ensure,true,⟨fun d => d == 20201201⟩,.recorded reading.source⟩]⟩⟩
+    let facts : RelationClaims.EvidenceAt Nat := ⟨20201201,[⟨ensure,[reading],[]⟩],[row],fun _ _ => true⟩
+    facts.answer ensure roles == some true &&
+      facts.answer ensure (roles.map fun (r,x) => (r,if r == area then actor else x)) == none
+  let accepts (a t : ObjectId) (field : Option ObjectId) :=
+    (resolutions.contains a && t == resolution && field.isNone) ||
+      (plans.contains a && t == plan && field.any fields.contains)
+  return covered &&
   accepts ⟨"cn.action.adopt"⟩ ⟨"cn.subject.localResolution"⟩ none &&
     accepts ⟨"cn.action.publish"⟩ ⟨"cn.subject.localResolution"⟩ none &&
     !accepts ⟨"cn.action.approve"⟩ ⟨"cn.subject.localResolution"⟩ none &&
-    localGuarantee.fields.length == 3 && localGuarantee.fields.all fun field =>
+    fields.length == 3 && fields.all fun field =>
       accepts ⟨"cn.action.decide"⟩ ⟨"cn.subject.localConstructionPlan"⟩ (some field) &&
-      !accepts ⟨"cn.action.publish"⟩ ⟨"cn.subject.localConstructionPlan"⟩ (some field)
-#guard
-  let report := countyOversight.reviewScope ⟨"cn.action.approve"⟩ ⟨"cn.subject.localBudget"⟩ true
-  (report.map fun r => r.2.2.2.2.2.isSome) == some true &&
-    (countyOversight.reviewScope ⟨"cn.action.decide"⟩ ⟨"cn.subject.localBudget"⟩ true).isNone &&
-    (townshipMeasures.allowed divisionOutline.kindEthnicTownship).isSome &&
-    (townshipMeasures.allowed divisionOutline.kindTownship).isNone
-#guard
+      !accepts ⟨"cn.action.publish"⟩ ⟨"cn.subject.localConstructionPlan"⟩ (some field)) == some true
+
+#guard History.supportedEditions.all fun e => (show Option Bool from do
+  let db ← registry
+  let s ← (db.atEdition (article99.key `countyOversight) e).toOption
+  let a ← (db.atEdition (article99.key `townshipMeasures) e).toOption
+  let acts ← namedGroup s `countyOversight.reviewActs
+  let documents ← namedGroup s `countyOversight.instruments
+  let report ← idAt (← loc s `countyOversight.report)
+  let execution ← idAt (← loc s `countyOversight.execution)
+  let pronoun ← loc s `countyOversight.antecedents
+  let [authority] ← (db.model (article99.key `townshipMeasures) e `townshipMeasures.authority).toOption | none
+  let [statutory] ← (db.model (article99.key `townshipMeasures) e `townshipMeasures.statutory).toOption | none
+  guard (pronoun.node.row.grammar.category == .lex .PRON &&
+    (← loc s `countyOversight.instruments).id < pronoun.id && pronoun.id < (← loc s `countyOversight.execution).id &&
+    idAt (← loc s `countyOversight.rank) == some ⟨"cn.rank.local.county"⟩ &&
+    idAt (← loc s `countyOversight.inclusive) == some ⟨"relation.rank.atLeast"⟩ &&
+    idAt (← loc s `countyOversight.area) == some ⟨"cn.scope.ownAdministrativeArea"⟩ &&
+    (← loc a `townshipMeasures.discretion).modality == some .permission &&
+    (← loc a `townshipMeasures.area).node.row.grammar.dependency == some .nmod &&
+    idAt (← loc a `townshipMeasures.fit) == some ⟨"cn.relation.suitedTo"⟩ &&
+    idAt (← loc a `townshipMeasures.adopt) == some ⟨"cn.action.takeMeasures"⟩ &&
+    idAt (← loc a `townshipMeasures.measures) == some ⟨"cn.subject.specificMeasures"⟩ &&
+    idAt (← loc a `townshipMeasures.features) == some ⟨"cn.subject.ethnicCharacteristics"⟩ &&
+    authority.identity == some ⟨"cn.scope.competence"⟩ && statutory.identity == some ⟨"cn.qualifier.statutory"⟩ &&
+    (refAt (← loc a `townshipMeasures.community)).isSome)
+  let area ← idAt (← loc a `townshipMeasures.area)
+  let scope (act matter : ObjectId) := if acts.contains act && documents.contains matter then
+      some (report,execution) else none
+  return (scope ⟨"cn.action.approve"⟩ ⟨"cn.subject.localBudget"⟩).isSome &&
+    (scope ⟨"cn.action.decide"⟩ ⟨"cn.subject.localBudget"⟩).isNone &&
+    area == (⟨"cn.category.administrative-division.ethnic-township"⟩ : ObjectId) && area != (⟨"cn.category.administrative-division.township"⟩ : ObjectId)) == some true
+
+#guard History.supportedEditions.all fun e => (show Option Bool from do
+  let s ← ((← registry).atEdition (article99.key `countyOversight) e).toOption
+  let reading := stated s
   let actor : ObjectId := ⟨"test.local"⟩
   let issuer : ObjectId := ⟨"test.committee"⟩
   let decision : ObjectId := ⟨"test.decision"⟩
@@ -231,18 +334,43 @@ open CnLawNational.N.Constitution.S001
   let pred : ObjectId := ⟨"cn.qualifier.inappropriate"⟩
   let row : RelationClaims.DatedClaim Nat CnLaw.LawSource.SourceText :=
     ⟨fun role => roles.lookup role,
-      ⟨decision, [], [⟨decision, pred, true, ⟨fun d => d == 20201201⟩, .recorded countyOversight.model.reading.source⟩]⟩⟩
-  let test := fun d a b c =>
-    (countyOversight.remedyAt ⟨d, [⟨pred, [countyOversight.model.reading], []⟩], [row], fun _ _ => true⟩
-      a b c ⟨"cn.action.revoke"⟩).map fun r => r.2.2
-  test 20201201 actor issuer decision == some (none, some true) &&
+      ⟨decision, [], [⟨decision, pred, true, ⟨fun d => d == 20201201⟩, .recorded reading.source⟩]⟩⟩
+  let acts ← namedGroup s `countyOversight.remedies
+  let .category sys kind ← refAt (← loc s `countyOversight.body) | none
+  let rank ← idAt (← loc s `countyOversight.rank)
+  let inclusive ← idAt (← loc s `countyOversight.inclusive)
+  let defect ← idAt (← loc s `countyOversight.defect)
+  let target ← idAt (← loc s `countyOversight.decision)
+  let committee ← idAt (← loc s `countyOversight.issuer)
+  let same ← idAt (← loc s `countyOversight.same)
+  guard ((← loc s `countyOversight.modality).modality == some .power &&
+    idAt (← loc s `countyOversight.choice) == some ⟨"logic.or"⟩)
+  let test (d : Nat) (a b c : ObjectId) : Option (Option Bool × Option Bool) := do
+    guard (acts.contains ⟨"cn.action.revoke"⟩)
+    let facts : RelationClaims.EvidenceAt Nat := ⟨d,[⟨pred,[reading],[]⟩],[row],fun _ _ => true⟩
+    return (facts.answer inclusive [(⟨"role.body"⟩,a),(⟨"role.organSystem"⟩,sys),
+      (⟨"role.organKind"⟩,kind),(⟨"role.rank"⟩,rank)],
+      facts.answer defect [(⟨"role.decision"⟩,c),(⟨"role.objectKind"⟩,target),
+        (⟨"role.issuer"⟩,b),(⟨"role.issuerKind"⟩,committee),(same,a)])
+  return test 20201201 actor issuer decision == some (none, some true) &&
     test 20201202 actor issuer decision == some (none, none) &&
     test 20201201 issuer actor decision == some (none, none) &&
-    test 20201201 actor issuer actor == some (none, none)
+    test 20201201 actor issuer actor == some (none, none)) == some true
 
--- The selected sentence must expose the same operations as its named nodes.
-example : (localGuarantee.modelAt .amended2018).map (·.expected.ensureAt) = some localGuarantee.ensureAt := rfl
-example : (localGuarantee.modelAt .amended2018).map (·.expected.competence) = some localGuarantee.competence := rfl
-example : (countyOversight.modelAt .amended2018).map (·.expected.reviewScope) = some countyOversight.reviewScope := rfl
-example : (countyOversight.modelAt .amended2018).map (·.expected.remedyAt) = some countyOversight.remedyAt := rfl
+private def sameOccurrence (sentence field : Lean.Name) (path : List Nat) : Option Bool := do
+  let db ← (History.registryFor [article99]).toOption
+  let s ← (db.atEdition (article99.key sentence) .amended2018).toOption
+  let named ← loc s (sentence ++ field)
+  let mut current ← loc s sentence
+  for i in path do
+    current ← (← current.children)[i]?
+  return current.id == named.id
+
+example : sameOccurrence `localGuarantee `ensure [1,2] = some true := by decide +kernel
+example : sameOccurrence `localGuarantee `resolutionActs [3,2,0] = some true ∧
+    sameOccurrence `localGuarantee `planningActs [3,4,0] = some true := by decide +kernel
+example : sameOccurrence `countyOversight `reviewActs [1,0] = some true := by decide +kernel
+example : sameOccurrence `countyOversight `remedies [3,1,0] = some true := by decide +kernel
+
+end AssemblyTest99
 CNLAW-END-TESTS -/

@@ -186,13 +186,52 @@ formalized_article article101
 end CnLaw.Semantics.Constitution.LocalPersonnel
 
 /- CNLAW-EMBEDDED-TESTS
-import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
-import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-AdministrativeDivisions»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«031-SpecialAdministrativeRegions»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«058-LegislativePower»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«063-CongressRemoval»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«067-StandingCommitteePowers»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«078-CongressLegislativeReservation»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«079-PresidentialElection»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«095-LocalInstitutions»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«096-LocalCongressStatus»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«101-LocalPersonnel»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«112-AutonomousOrganComposition»
+import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLawNational.N.Constitution.S001.Part002
-open CnLaw CnLaw.Syntax CnLaw.Objects
-open CnLaw.Semantics.Constitution.LocalPersonnel
-open CnLaw.Semantics.Constitution.GeneralPrinciple
+import CnLaw.Kernel.Syntax.Tree.Predication
+
+namespace AssemblyTest101
+open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
+open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests
+open InstitutionEvidence LocalPersonnel
+private def inputs := [
+  GeneralPrinciple.article1,
+  GeneralPrinciple.article2,
+  GeneralPrinciple.article3,
+  EthnicRelations.article4,
+  RuleOfLaw.article5,
+  GeneralPrinciple.article30,
+  GeneralPrinciple.article31,
+  CongressStatus.article57,
+  LegislativePower.article58,
+  StateInstitution.article62,
+  StateInstitution.article63,
+  StandingCommitteePowers.article67,
+  CongressLegislativeReservation.article78,
+  PresidentialElection.article79,
+  LocalInstitutions.article95,
+  LocalCongressStatus.article96,
+  LocalPersonnel.article101,
+  StateInstitution.article112]
+private def registry := (History.registryFor inputs).toOption
 open CnLawNational.N.Constitution.S001
 
 #guard Id.run do
@@ -202,44 +241,37 @@ open CnLawNational.N.Constitution.S001
     (rows.filter (fun r => r.source.provision.paragraph == "1")).all
       (fun r => r.source.quotation == String.join (i_218.rules.map (·.quote))) &&
     (i_219.rules.map (·.quote)).all (fun quote => rows.any (fun r => r.source.quotation == quote))
-private def refOf (binding : SourceBinding (Option ObjectId)) : Option ObjectRef :=
-  binding.referent.orElse (fun _ => binding.value.map ObjectRef.object)
 
-private def owns (member : SourceNominalMember) (organ : ObjectRef) (level : ObjectId) : Bool :=
-  member.attachments.any fun edge =>
-    edge.role == .nmod && edge.governedSource == member.headSource &&
-      (match edge.facet with
-       | some (.bound owner) =>
-         refOf owner == some organ &&
-           member.attachments.any (fun relation =>
-             relation.role == .nmod && relation.governedSource == owner.source &&
-               (match relation.facet with | some (.bound binding) => binding.value == some level | _ => false))
-       | _ => false)
+private def officers {db : Registry Edition} {key : ProvisionId} (s : Selected db key)
+    (first second : Lean.Name) (body : ObjectRef) : Option (Cursor s) := do
+  let elect ← (← loc s first).predication.toOption
+  let remove ← (← loc s second).predication.toOption
+  guard (idAt elect.predicate == some ⟨"cn.action.elect"⟩ &&
+    idAt remove.predicate == some ⟨"cn.action.remove"⟩ &&
+    elect.modality.isNone && remove.modality == some .power &&
+    elect.subject.id == remove.subject.id && refAt elect.subject == some body &&
+    elect.object.id == remove.object.id)
+  return elect.object
 
-#guard
-  let dates := [CnLaw.Semantics.Constitution.Edition.enacted1982, .amended1988, .amended1993,
-    .amended1999, .amended2004, .amended2018]
-  dates.all fun e => Id.run do
-    let sources := article101.nativeSourcesAt e
-    let [executive] := sources.filter (·.reading.source.provision.paragraph == "1") | return false
-    let some [elect,remove] := executive.predicateFrames? | return false
+#guard History.supportedEditions.all fun e => (show Option Bool from do
+    let db ← registry
+    let s ← (db.atEdition (article101.key `executiveHeads) e).toOption
+    let wrong ← (db.atEdition (article101.key `localOfficers) e).toOption
     let expected := ["province","city","county","district","township","town"].flatMap fun place =>
       ["head","deputy"].map fun kind => ObjectId.ofString ("cn.office." ++ place ++ "." ++ kind)
     let government : ObjectRef := .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_government"⟩
     let congress : ObjectRef := .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩
     let same : ObjectId := ⟨"cn.relation.sameLevel"⟩
-    let applies := [elect,remove].all fun frame =>
-      frame.subjectBinding?.bind (·.referent) == some congress &&
-        frame.membersAt? .obj == some expected &&
-        (frame.argumentAt? .obj).any (fun arg =>
-          arg.nominalStructure.length == 12 && arg.nominalStructure.all (fun member => owns member government same))
-    let wrongReading := sources.find? (fun x => x.reading.source.provision.paragraph == "2")
-    return sources.length == 3 && applies &&
-      elect.predicate == some ⟨"cn.action.elect"⟩ && remove.predicate == some ⟨"cn.action.remove"⟩ &&
-      elect.modality?.isNone && remove.modality? == some .power &&
-      (elect.argumentAt? .obj).map (·.source) == (remove.argumentAt? .obj).map (·.source) &&
-      !(elect.membersAt? .obj).any (·.contains ⟨"cn.office.courtPresident"⟩) &&
-      wrongReading.any (fun other => ({ executive with reading := other.reading }).predicateFrames?.isNone)
+    let target ← officers s `executiveHeads.elect `executiveHeads.remove congress
+    let organization ← target.role .nmod
+    let group ← target.projectedGroup
+    let pairs ← group.members.mapM fun pair => do
+      let [head,deputy] := (← pair.coordination).members | none
+      return [← idAt head,← idAt deputy]
+    return pairs.flatten == expected && pairs.length == 6 &&
+      refAt organization == some government && idAt (← organization.role .nmod) == some same &&
+      !(pairs.flatten.contains ⟨"cn.office.courtPresident"⟩) &&
+      !validate s wrong.record.site s.record.tree.rows) == some true
 
 #guard
   let dates := [CnLaw.Semantics.Constitution.Edition.enacted1982, .amended1988, .amended1993,
@@ -250,30 +282,22 @@ private def owns (member : SourceNominalMember) (organ : ObjectRef) (level : Obj
   let fixed : List (ObjectRef × ObjectId) := [
     (.category system ⟨"prc.people_court"⟩,⟨"cn.office.courtPresident"⟩),
     (.category system ⟨"prc.people_procuratorate"⟩,⟨"cn.office.procuratorGeneral"⟩)]
-  dates.all fun e => Id.run do
-    let some selected := localOfficers.modelAt e | return false
-    let [elect,remove] := selected.expected | return false
+  dates.all fun e => (show Option Bool from do
+    let s ← ((← registry).atEdition (article101.key `localOfficers) e).toOption
     let expected := if e == .amended2018 then
       (.category system ⟨"prc.supervision_organ"⟩,⟨"cn.office.supervisionDirector"⟩) :: fixed else fixed
-    let applies := [elect,remove].all fun frame =>
-      frame.subjectBinding?.bind (·.referent) == some congress &&
-      frame.membersAt? .obj == some (expected.map Prod.snd) &&
-      (frame.argumentAt? .nsubj).any (fun a => a.nominalStructure.any fun member =>
-        member.attachments.any (fun edge => match edge.facet with
-          | some (.bound binding) => binding.value == some ⟨"cn.rank.local.county"⟩
-          | _ => false) &&
-        member.attachments.any (fun edge => match edge.facet with
-          | some (.bound binding) => binding.value == some ⟨"relation.rank.atLeast"⟩
-          | _ => false)) &&
-      (frame.argumentAt? .obj).any (fun arg =>
-        arg.nominalStructure.length == expected.length &&
-          (arg.nominalStructure.zip expected).all (fun (member, owner, office) =>
-            member.headBinding.bind (·.value) == some office && owns member owner same))
-    return applies && elect.predicate == some ⟨"cn.action.elect"⟩ &&
-      remove.predicate == some ⟨"cn.action.remove"⟩ && elect.modality?.isNone &&
-      remove.modality? == some .power &&
-      (elect.argumentAt? .obj).map (·.source) == (remove.argumentAt? .obj).map (·.source)
-#guard
+    let target ← officers s `localOfficers.elect `localOfficers.remove congress
+    let range ← (← (← loc s `localOfficers).role .nsubj).role .nmod
+    let seats ← (pieces target).mapM fun member => do
+      let organ ← member.role .nmod
+      guard (idAt (← organ.role .nmod) == some same)
+      return (← refAt organ, ← idAt member)
+    return seats == expected && idAt range == some ⟨"cn.rank.local.county"⟩ &&
+      idAt (← range.role .nmod) == some ⟨"relation.rank.atLeast"⟩) == some true
+
+#guard History.supportedEditions.all fun e => (show Option Bool from do
+  let s ← ((← registry).atEdition (article101.key `procuratorApproval) e).toOption
+  let reading := stated s
   let event : ObjectId := ⟨"test.vote"⟩
   let person : ObjectId := ⟨"test.prosecutor"⟩
   let chief : ObjectId := ⟨"test.superiorChief"⟩
@@ -285,17 +309,40 @@ private def owns (member : SourceNominalMember) (organ : ObjectRef) (level : Obj
     (⟨"role.candidate"⟩, person), (⟨"role.actor"⟩, committee),
     (⟨"role.organKind"⟩, ⟨"cn.organ.localCongress.standingCommittee"⟩),
     (⟨"role.ownerSystem"⟩, ⟨"cn.classification.state-organ"⟩), (⟨"cn.relation.superiorLevel"⟩, ⟨"prc.local_people_congress"⟩)]
-  let reading := procuratorApproval.model.reading
   let row : RelationClaims.DatedClaim Nat CnLaw.LawSource.SourceText :=
     ⟨fun role => roles.lookup role,
       ⟨event, [], [⟨event, approve, true, ⟨fun d => d == 20201201⟩, .recorded reading.source⟩]⟩⟩
-  let query := fun act office body =>
-    procuratorApproval.procedureAt ⟨20201201, [⟨approve, [reading], []⟩], [row], fun _ _ => true⟩
-      event act (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.people_procuratorate"⟩) office person chief body
-  procuratorApproval.procedureAt ⟨20201201, [⟨approve, [reading], []⟩], [row], fun _ _ => true⟩
-    event elect (.category ⟨"other.system"⟩ ⟨"prc.people_procuratorate"⟩) position person chief committee == none &&
+  let facts : RelationClaims.EvidenceAt Nat := ⟨20201201,[⟨approve,[reading],[]⟩],[row],fun _ _ => true⟩
+  let triggers ← (pieces (← loc s `procuratorApproval.triggers)).mapM idAt
+  let .category sys cat ← refAt (← loc s `procuratorApproval.owner) | none
+  let .category supSys supKind ← refAt (← loc s `procuratorApproval.superior) | none
+  let institution ← refAt (← loc s `procuratorApproval.institution)
+  let office ← idAt (← loc s `procuratorApproval.position)
+  let requester ← idAt (← loc s `procuratorApproval.requester)
+  let recipient ← idAt (← loc s `procuratorApproval.committee)
+  let higher ← idAt (← loc s `procuratorApproval.higher)
+  let level ← idAt (← loc s `procuratorApproval.level)
+  let report ← idAt (← loc s `procuratorApproval.submit)
+  let request ← idAt (← loc s `procuratorApproval.request)
+  let approval ← idAt (← loc s `procuratorApproval.approve)
+  let some (.modality kind) := (← (← loc s `procuratorApproval.required).binding).meaning | none
+  guard (requester == office && institution == .category supSys supKind && level == higher)
+  let check (act : ObjectId) (organ : ObjectRef) (seat body : ObjectId) : Option (NKind × Option Bool × Option Bool × Option Bool) := do
+    guard (triggers.contains act && organ == institution && seat == office)
+    let participants : List (ObjectId × ObjectId) :=
+      [(⟨"role.event"⟩,event),(⟨"role.action"⟩,act),(⟨"role.candidate"⟩,person)]
+    return (kind,
+      facts.answer report (participants ++ [(⟨"role.recipient"⟩,chief)]),
+      facts.answer request (participants ++ [(⟨"role.actor"⟩,chief),(⟨"role.position"⟩,requester),
+        (⟨"role.superiorSystem"⟩,supSys),(higher,supKind),(⟨"role.recipient"⟩,body)]),
+      facts.answer approval (participants ++ [(⟨"role.actor"⟩,body),(⟨"role.organKind"⟩,recipient),
+        (⟨"role.ownerSystem"⟩,sys),(level,cat)]))
+  let query := fun act => check act (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.people_procuratorate"⟩)
+  return check elect (.category ⟨"other.system"⟩ ⟨"prc.people_procuratorate"⟩) position committee == none &&
   query elect position committee == some (.procedure, none, none, some true) &&
     query elect position chief == some (.procedure, none, none, none) &&
     query ⟨"cn.action.remove"⟩ position committee == some (.procedure, none, none, none) &&
-    query elect ⟨"cn.office.courtPresident"⟩ committee == none
+    query elect ⟨"cn.office.courtPresident"⟩ committee == none) == some true
+
+end AssemblyTest101
 CNLAW-END-TESTS -/

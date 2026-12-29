@@ -60,15 +60,30 @@ formalized_article article83
 end CnLaw.Semantics.Constitution.PresidentialContinuance
 
 /- CNLAW-EMBEDDED-TESTS
-import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
-import CnLaw.Kernel.Syntax.Query.SourceQueries.EffectCases
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«079-PresidentialElection»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«083-PresidentialContinuance»
+import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLawNational.N.Constitution.S001.Part002
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
-open CnLaw.Semantics.Constitution.PresidentialContinuance
-open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
-open CnLaw.Semantics.Constitution.CongressStatus (standing)
 
+namespace DelegationTest83
+open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
+open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests
+open InstitutionEvidence PresidentialContinuance
+private def inputs := [
+  GeneralPrinciple.article1,
+  GeneralPrinciple.article2,
+  RuleOfLaw.article5,
+  CongressStatus.article57,
+  StateInstitution.article62,
+  PresidentialElection.article79,
+  PresidentialContinuance.article83]
+private def registry := (History.registryFor inputs).toOption
+private def npc : ObjectRef := .object ⟨"cn-npc"⟩
 private def rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article83] article83).getD []
 private def reference := CnLawNational.N.Constitution.S001.i_171.rules
 #guard rows.length == 6 && (rows.map (·.source.provision.edition)).eraseDups.length == 6
@@ -82,57 +97,49 @@ private def session : ObjectId := ⟨"transition"⟩
 private def oldHolder : ObjectId := ⟨"outgoing"⟩
 private def chosen : ObjectId := ⟨"chosen"⟩
 private def other : ObjectId := ⟨"other"⟩
+
+private def transfer (e : Edition) :
+    Option (List ObjectId × ObjectRef × ObjectId × ObjectId × ObjectId) := do
+  let s ← ((← registry).atEdition (article83.key `continuance) e).toOption
+  let subject ← (← loc s `continuance).role .nsubj
+  let offices ← (pieces subject).mapM idAt
+  let frame ← loc s `continuance.continuanceFrame
+  let endpoint ← frame.role .advcl
+  let next ← endpoint.role .nsubj
+  let relative ← next.role .acl
+  let chosen ← loc s `continuance.elected
+  let electorate ← (← chosen.parent?).role .nsubj
+  let inauguration ← loc s `continuance.inaugurate
+  guard (endpoint.id == (← loc s `continuance.endpoint).id &&
+    (← endpoint.binding).meaning == some (.predicativeContent .untilEvent) &&
+    (← inauguration.parent?).id == endpoint.id &&
+    relative.node.row.grammar.distribution == .distributive && relative.node.row.grammar.adjunction && relative.node.start <= electorate.node.start &&
+    chosen.id < relative.id && offices.eraseDups == offices &&
+    (← (pieces next).mapM idAt) == offices &&
+    idAt (← frame.role .obj) == some ⟨"cn.constitution.art83.powers"⟩)
+  return (offices, ← refAt electorate, ← idAt (← electorate.role .det), ← idAt chosen, ← idAt inauguration)
+
 private def continuity83 (edition : Edition) (office outgoing transition : ObjectId)
     (asOf : Int) (holding : ObjectId → ObjectId → Int → FactStatus)
     (candidates : List ObjectId) (complete : FactStatus)
     (chosen : ObjectRef → ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
     (entered : ObjectId → ObjectId → ObjectId → Int → ObjectId → FactStatus) : FactStatus := Id.run do
-  let [source] := article83.nativeSourcesAt edition | return .undetermined
-  let some [frame] := source.predicateFrames? | return .undetermined
-  let some offices := frame.membersAt? .nsubj | return .undetermined
+  let some (offices,body,next,electionAct,action) := transfer edition | return .undetermined
   if !offices.contains office then return .negated
-  let some [premise] := source.tree.temporalNominalPremises? frame | return .undetermined
-  unless premise.source.value == .untilEvent do return .undetermined
-  let [arrival] := premise.contents | return .undetermined
-  let some action := arrival.predicate | return .undetermined
-  let some subjects := arrival.argumentAt? .nsubj | return .undetermined
-  let members := subjects.nominalStructure.filter (fun m => m.headBinding.any (·.value == some office))
-  let [member] := members | return if members.isEmpty then .negated else .undetermined
-  let some head := member.headBinding | return .undetermined
-  let [edge] := member.attachments.filter (·.role == .acl) | return .undetermined
-  let some selected := source.tree.nominalPredicateGroup? head edge.role edge.attachment | return .undetermined
-  let [elected] := selected.predicates | return .undetermined
-  let some electionAct := elected.predicate | return .undetermined
-  let some elector := elected.argumentAt? .nsubj | return .undetermined
-  let [actual] := elector.nominalStructure | return .undetermined
-  let some body := actual.headBinding.bind SourceBinding.reference? | return .undetermined
-  let some next := (actual.ownerAlong? [.det]).bind (·.value) | return .undetermined
   let ended := CnLaw.LegalModel.ScopeQuantifier.existential.observe candidates (complete == .established)
     (fun candidate => chosen body next transition candidate office electionAct)
     (fun candidate => entered transition candidate office asOf action)
   return (holding outgoing office asOf).and ended.not
 
-#guard [Edition.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018].all fun edition =>
-  (article83.nativeSourcesAt edition).any fun source =>
-    (source.predicateFrames?).any fun frames =>
-      match frames with
-      | [frame] => frame.membersAt? .nsubj == some [continuance.incumbentsPresident,continuance.incumbentsVice] &&
-          (source.tree.temporalNominalPremises? frame).any fun premises =>
-            match premises with
-            | [premise] => premise.source.value == .untilEvent &&
-              premise.contents.any (fun arrival => arrival.predicate == some continuance.inaugurate &&
-                arrival.membersAt? .nsubj == some [continuance.successorsPresident,continuance.successorsVice] &&
-                (arrival.argumentAt? .nsubj).any fun argument =>
-                  argument.nominalStructure.all fun member =>
-                    member.attachments.any (·.role == .acl))
-            | _ => false
-      | _ => false
+#guard History.supportedEditions.all fun edition =>
+  transfer edition == some ([⟨"cn.office.president"⟩,⟨"cn.office.vicePresident"⟩],npc,
+    ⟨"cn.constitution.art83.nextTerm"⟩,⟨"cn.action.elect"⟩,⟨"cn.constitution.art83.inaugurate"⟩)
 
 #guard states.all fun result =>
   let holding := fun _ _ _ => .established
   let elected := fun body term event person office action => FactStatus.ofBool
     ((body,term,event,person,office,action) ==
-      (powerOrgans.npc,⟨"cn.constitution.art83.nextTerm"⟩,session,chosen,⟨"cn.office.vicePresident"⟩,⟨"cn.action.elect"⟩))
+      (npc,⟨"cn.constitution.art83.nextTerm"⟩,session,chosen,⟨"cn.office.vicePresident"⟩,⟨"cn.action.elect"⟩))
   let entered := fun event person office day _ =>
     if (event,person,office,day) == (session,chosen,⟨"cn.office.vicePresident"⟩,1) then result
     else if person == other then .established else .negated
@@ -144,4 +151,5 @@ private def continuity83 (edition : Edition) (office outgoing transition : Objec
   continuity83 .amended2018 ⟨"cn.office.premier"⟩ oldHolder session 1 holding [chosen] .established elected entered == .negated &&
   continuity83 .amended2018 ⟨"cn.office.vicePresident"⟩ oldHolder ⟨"wrong.transition"⟩ 1 holding [chosen] .undetermined elected entered == .undetermined
 
+end DelegationTest83
 CNLAW-END-TESTS -/

@@ -210,10 +210,11 @@ private def predicatePath (verb : Cursor s)
           if parts.any (fun p => p.node.row.grammar.category == .lex .VERB &&
               p.node.row.grammar.dependency == some .conj) then throw .conflict
           scopes := part :: scopes
-      -- A verbal auxiliary keeps its lexical POS. Only a local auxiliary
+      -- An auxiliary keeps its lexical POS. Only a local auxiliary
       -- relation licenses it to govern other predicate heads.
       let auxiliary := label.category == .lex .AUX ||
-        (label.category == .lex .VERB && label.dependency == some .aux)
+        (label.dependency == some .aux && (label.category == .lex .VERB ||
+          (label.category == .lex .NOUN && part.normativeOperator)))
       if auxiliary && !label.adjunction && annotatedModal part then
         if modal.isSome then throw .conflict
         modal := some part

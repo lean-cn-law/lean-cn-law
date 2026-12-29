@@ -116,15 +116,45 @@ formalized_article article73
 end CnLaw.Semantics.Constitution.Interpellation
 
 /- CNLAW-EMBEDDED-TESTS
-import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
-import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-AdministrativeDivisions»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«031-SpecialAdministrativeRegions»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«059-CongressComposition»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«061-CongressSessions»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«070-SpecialCommittees»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«072-ProposalRights»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«073-Interpellation»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«086-StateCouncilOrganization»
+import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLawNational.N.Constitution.S001.Part002
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
-open CnLaw.Semantics.Constitution.Interpellation
-open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
-open CnLaw.Semantics.Constitution.CongressStatus (standing)
 
+namespace DelegationTest73
+open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
+open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests
+open InstitutionEvidence Interpellation
+private def inputs := [
+  GeneralPrinciple.article1,
+  GeneralPrinciple.article2,
+  EthnicRelations.article4,
+  RuleOfLaw.article5,
+  GeneralPrinciple.article30,
+  GeneralPrinciple.article31,
+  CongressStatus.article57,
+  CongressComposition.article59,
+  CongressSessions.article61,
+  StateInstitution.article62,
+  SpecialCommittees.article70,
+  ProposalRights.article72,
+  Interpellation.article73,
+  StateCouncilOrganization.article86]
+private def registry := (History.registryFor inputs).toOption
+private def npc : ObjectRef := .object ⟨"cn-npc"⟩
+private def committee : ObjectRef := .object ⟨"cn-npcsc"⟩
 private def rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article73] article73).getD []
 private def reference := CnLawNational.N.Constitution.S001.i_157.rules
 #guard rows.length == 12 && (rows.map (·.source.provision.edition)).eraseDups.length == 6
@@ -133,7 +163,6 @@ private def reference := CnLawNational.N.Constitution.S001.i_157.rules
 #guard reference.map (·.kind) == [.right, .duty]
 private def states : List FactStatus := [.established, .negated, .undetermined]
 
-open CnLaw.Semantics.Constitution.CongressComposition
 private def bill : ObjectId := ⟨"bill"⟩
 private def otherBill : ObjectId := ⟨"other-bill"⟩
 private def meeting : ObjectId := ⟨"meeting"⟩
@@ -143,75 +172,94 @@ private def ministry : CnLaw.Objects.ObjectRef := .object ⟨"ministry"⟩
 private def unrelated : CnLaw.Objects.ObjectRef := .object ⟨"not-a-department"⟩
 private def department (target owner : CnLaw.Objects.ObjectRef) (kind : CnLaw.Objects.ObjectRef) :=
   FactStatus.ofBool (target == ministry && owner == cabinet && kind == (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.sc_ministry"⟩))
-#guard interpellation.routes.map (fun (org, role, body, _) => ((org, role), body)) == [
-  ((powerOrgans.npc, composition.deputy), powerOrgans.npc),
-  ((standing.committee, ⟨"cn.constitution.art72.committeeMember"⟩), standing.committee)]
-#guard interpellation.routes.all fun (org, role, body, _) =>
-  let capacity := (org, role)
-  states.all fun active =>
-    let holding := fun who actor role => FactStatus.ofBool (who == proposer && (actor, role) == capacity)
-    let sitting := fun actor actual motion operation =>
-      if (actor, actual, motion, operation) == (body, meeting, bill, ⟨"cn.constitution.art61.hold"⟩)
-      then active else .undetermined
-    let followed := fun _ _ _ _ _ _ _ => .established
-    let query := interpellation.maySubmitAt proposer meeting
-    let wrong := if body == powerOrgans.npc then standing.committee else powerOrgans.npc
-    query bill capacity body cabinet holding sitting department followed == active &&
-    query bill capacity body ministry holding sitting department followed == active &&
-    query bill capacity wrong cabinet holding sitting department followed == .negated &&
-    query bill capacity body unrelated holding sitting department followed == .negated &&
-    query otherBill capacity body cabinet holding sitting department followed == .undetermined
-private def replyDutyAt (target respondent : ObjectRef) (motion : ObjectId)
-    (department : ObjectRef → ObjectRef → ObjectRef → FactStatus)
-    (addressed : ObjectRef → ObjectId → ObjectId → ObjectId → FactStatus) : FactStatus :=
-  let scope := (FactStatus.ofBool (target == respondent)).and
-    (interpellation.targetEligible target department)
-  let facts : SourceConditionEvidence := ⟨fun condition =>
-    match condition.content with
-    | .predicate frame =>
-      match frame.predicate, frame.membersAt? .obj with
-      | some action, some [question] => addressed target motion question action
-      | _, _ => .undetermined
-    | _ => .undetermined⟩
-  ((reply.rule.query.evaluate (RuleCase.mk scope facts)).toOption.map (·.status)).getD .undetermined
 
-private def replyPerformanceAt (target respondent : ObjectRef) (motion : ObjectId)
-    (department : ObjectRef → ObjectRef → ObjectRef → FactStatus)
-    (addressed answered : ObjectRef → ObjectId → ObjectId → ObjectId → FactStatus) : FactStatus :=
-  Id.run do
-    let query := reply.rule.query
-    let some actual := query.tree.conditionSource? `receive | return .undetermined
-    let .predicate premise := actual.content | return .undetermined
-    let some [question] := premise.membersAt? .obj | return .undetermined
-    let [position] := query.value.effect.positions | return .undetermined
-    let [frame] := position.contents | return .undetermined
-    let some action := frame.predicate | return .undetermined
-    return (replyDutyAt target respondent motion department addressed).and
-      (answered respondent motion question action)
+private def sittings (e : Edition) : Option (List (ObjectRef × ObjectId × ObjectRef × ObjectId)) := do
+  let s ← ((← registry).atEdition (article73.key `interpellation) e).toOption
+  let group ← (← loc s `interpellation.routes).coordination
+  group.members.mapM fun part => do
+    let [capacity,adp] ← part.children | none
+    let [organ,seat] ← capacity.children | none
+    let [_,period] ← adp.children | none
+    let [scope,_] ← period.children | none
+    let [assembly,action] ← scope.children | none
+    guard (adp.node.row.grammar.adjunction && scope.node.row.grammar.adjunction)
+    return (← refAt organ, ← idAt seat, ← refAt assembly, ← idAt action)
 
-#guard [CnLaw.Semantics.Constitution.Edition.enacted1982,.amended1988,.amended1993,
-  .amended1999,.amended2004,.amended2018].all fun edition =>
-    (reply.rule.queryAt edition).any fun query => Id.run do
-      let some actual := query.tree.conditionSource? `receive | return false
-      let .predicate frame := actual.content | return false
-      let [position] := query.value.effect.positions | return false
-      let [answer] := position.contents | return false
-      return actual.role == .acl && actual.governed.any (·.value == reply.agency) &&
-        frame.predicate == some reply.receive && frame.membersAt? .obj == some [interpellation.question] &&
-        position.modality.value == .duty && answer.predicate == some reply.answer
+private def addressees (e : Edition) : Option (ObjectRef × ObjectRef × List ObjectRef) := do
+  let s ← ((← registry).atEdition (article73.key `interpellation) e).toOption
+  let owner ← refAt (← loc s `interpellation.departmentOwner)
+  let direct ← refAt (← loc s `interpellation.cabinet)
+  let departments ← (← (← loc s `interpellation.departmentTypes).coordination).members.mapM refAt
+  guard (direct == owner && departments.length == 2 && departments.eraseDups.length == 2)
+  return (direct,owner,departments)
 
-#guard states.all fun addressed => states.all fun answered =>
-  let delivery := fun actor matter category action =>
-    if (actor, matter, category, action) ==
-      (ministry, bill, ⟨"cn.constitution.art73.question"⟩, ⟨"cn.constitution.art73.receive"⟩)
-    then addressed else .undetermined
-  let response := fun actor matter category action =>
-    if (actor, matter, category, action) ==
-      (ministry, bill, ⟨"cn.constitution.art73.question"⟩, ⟨"cn.constitution.art73.answer"⟩)
-    then answered else .undetermined
-  replyDutyAt ministry ministry bill department delivery == addressed &&
-  replyDutyAt ministry cabinet bill department delivery == .negated &&
-  replyDutyAt ministry ministry otherBill department delivery == .undetermined &&
-  replyPerformanceAt ministry ministry bill department delivery response == addressed.and answered
+private def eligible (scope : ObjectRef × ObjectRef × List ObjectRef) (target : ObjectRef) :=
+  if target == scope.1 then FactStatus.established
+  else FactStatus.any (scope.2.2.map (department target scope.2.1))
 
+#guard History.supportedEditions.all fun e => (sittings e).any fun routes =>
+  routes.map (fun (org,role,body,_) => ((org,role),body)) == [
+  ((npc, (⟨"cn.constitution.art59.deputy"⟩ : ObjectId)), npc),
+  ((committee, ⟨"cn.constitution.art72.committeeMember"⟩), committee)]
+#guard History.supportedEditions.all fun e => (show Option Bool from do
+  let s ← ((← registry).atEdition (article73.key `interpellation) e).toOption
+  let routes ← sittings e
+  let scope ← addressees e
+  let subject ← idAt (← loc s `interpellation.question)
+  let law ← idAt (← loc s `interpellation.statute)
+  let process ← idAt (← loc s `interpellation.procedure)
+  guard ((← loc s `interpellation.authorization).modality == some .right &&
+    idAt (← loc s `interpellation.submit) == some ⟨"cn.constitution.art73.submit"⟩)
+  return routes.all fun (org,role,body,action) => states.all fun active =>
+    let query (who motion : ObjectId) (assembly target : ObjectRef) :=
+      let holds := FactStatus.ofBool (who == proposer && org == assembly && body == assembly &&
+        routes.contains (org,role,assembly,action))
+      let session := if (assembly,meeting,motion,action) == (body,meeting,bill,⟨"cn.constitution.art61.hold"⟩)
+        then active else .undetermined
+      let procedure := FactStatus.ofBool (subject == ⟨"cn.constitution.art73.question"⟩ &&
+        law == ⟨"cn.constitution.art72.statute"⟩ && process == ⟨"cn.constitution.art72.procedure"⟩)
+      FactStatus.all [holds,session,eligible scope target,procedure]
+    let wrong := if body == npc then committee else npc
+    query proposer bill body cabinet == active && query proposer bill body ministry == active &&
+      query proposer bill wrong cabinet == .negated && query proposer bill body unrelated == .negated &&
+      query proposer otherBill body cabinet == .undetermined) == some true
+
+private def responseFacts (e : Edition) : Option (CompiledCondition Facts × ObjectId × ObjectId × ObjectId) := do
+  let s ← ((← registry).atEdition (article73.key `reply) e).toOption
+  let root ← (query s `reply).toOption
+  let plan ← (interpret root).toOption
+  let agency ← root.cursor.role .nsubj
+  let premise ← agency.role .acl
+  let receipt ← loc s `reply.receive
+  let answer ← loc s `reply.answer
+  guard (plan.inputs == [`reply.receive] && idAt agency == some ⟨"cn.constitution.art73.agency"⟩ &&
+    receipt.id >= premise.node.start && receipt.id < premise.id &&
+    (← (← answer.parent?).role .aux).modality == some .duty)
+  return (plan, ← idAt receipt, ← idAt (← premise.role .obj), ← idAt answer)
+
+#guard History.supportedEditions.all fun e => (responseFacts e).any fun (_,action,question,answer) =>
+  action == ⟨"cn.constitution.art73.receive"⟩ && question == ⟨"cn.constitution.art73.question"⟩ &&
+    answer == ⟨"cn.constitution.art73.answer"⟩
+
+#guard History.supportedEditions.all fun e => (show Option Bool from do
+  let (plan,action,thing,answer) ← responseFacts e
+  let scope ← addressees e
+  return states.all fun addressed => states.all fun answered =>
+    let delivery := fun actor matter category action =>
+      if (actor, matter, category, action) ==
+        (ministry, bill, ⟨"cn.constitution.art73.question"⟩, ⟨"cn.constitution.art73.receive"⟩)
+      then addressed else .undetermined
+    let response := fun actor matter category action =>
+      if (actor, matter, category, action) ==
+        (ministry, bill, ⟨"cn.constitution.art73.question"⟩, ⟨"cn.constitution.art73.answer"⟩)
+      then answered else .undetermined
+    let duty (target respondent : ObjectRef) (matter : ObjectId) :=
+      FactStatus.all [.ofBool (target == respondent), eligible scope target,
+        plan.evaluate (fun _ => delivery target matter thing action)]
+    let due := duty ministry ministry bill
+    due == addressed && duty ministry cabinet bill == .negated &&
+      duty ministry ministry otherBill == .undetermined &&
+      due.and (response ministry bill thing answer) == addressed.and answered) == some true
+
+end DelegationTest73
 CNLAW-END-TESTS -/

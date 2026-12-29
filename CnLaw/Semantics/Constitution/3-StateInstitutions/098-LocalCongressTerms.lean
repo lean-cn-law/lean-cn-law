@@ -170,80 +170,124 @@ end CnLaw.Semantics.Constitution.LocalCongressTerms
 
 
 /- CNLAW-EMBEDDED-TESTS
-import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
-import CnLaw.Kernel.Syntax.Query.Quantifiers
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-AdministrativeDivisions»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«031-SpecialAdministrativeRegions»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«059-CongressComposition»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«060-CongressTerm»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«078-CongressLegislativeReservation»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«095-LocalInstitutions»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«098-LocalCongressTerms»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«112-AutonomousOrganComposition»
+import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLawNational.N.Constitution.S001.Part002
-open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.Organization CnLaw.LegalModel
-open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.LocalCongressTerms
-open CnLaw.Semantics.Constitution.GeneralPrinciple
-open CnLawNational.N.Constitution.S001
-open CnLaw.Semantics.Constitution.LocalInstitutions
 
+namespace AssemblyTest98
+open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
+open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests
+open InstitutionEvidence LocalCongressTerms
+private def inputs := [
+  GeneralPrinciple.article1,
+  GeneralPrinciple.article2,
+  EthnicRelations.article4,
+  RuleOfLaw.article5,
+  GeneralPrinciple.article30,
+  GeneralPrinciple.article31,
+  CongressStatus.article57,
+  CongressComposition.article59,
+  CongressTerm.article60,
+  CongressLegislativeReservation.article78,
+  LocalInstitutions.article95,
+  LocalCongressTerms.article98,
+  StateInstitution.article112]
+private def registry := (History.registryFor inputs).toOption
+open CnLawNational.N.Constitution.S001
 #guard Id.run do
   let some rows := CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article98] article98 | return false
   return rows.length == 10 && (rows.filter (fun r => r.source.provision.edition == "2018-03-11")).map
     (fun r => r.source.quotation) == i_212.rules.map (·.quote)
 #guard
-  let dates := article98.retainedEditions
+  let dates := History.supportedEditions
+  let present (name : Lean.Name) := fun e => registry.any fun db =>
+    (db.atEdition (article98.key name) e).toOption.isSome
   let early := [CnLaw.Semantics.Constitution.Edition.enacted1982, .amended1988]
   let middle := [CnLaw.Semantics.Constitution.Edition.amended1993, .amended1999]
-  dates.filter (fun e => (originalFive.modelAt e).isSome) == early &&
-    dates.filter (fun e => (originalThree.modelAt e).isSome) == early &&
-    dates.filter (fun e => (revisedFive.modelAt e).isSome) == middle &&
-    dates.filter (fun e => (revisedThree.modelAt e).isSome) == middle &&
-    dates.filter (fun e => (uniformTerm.modelAt e).isSome) == [.amended2004,.amended2018]
-#guard article98.retainedEditions.all fun edition =>
-  let sources := article98.nativeSourcesAt edition
-  let expectedCount := if edition == .amended2004 || edition == .amended2018 then 1 else 2
-  sources.length == expectedCount && sources.all (fun source =>
-    source.tree.matchesReading source.reading &&
-    (article98 edition).any (fun sentence => sentence.model.reading.source == source.reading.source))
+  dates.filter (present `originalFive) == early && dates.filter (present `originalThree) == early &&
+    dates.filter (present `revisedFive) == middle && dates.filter (present `revisedThree) == middle &&
+    dates.filter (present `uniformTerm) == [.amended2004,.amended2018]
 
-private def facts98 (kind : ObjectId) (districts : FactStatus) (qualified : Bool := true)
-    (body : ObjectRef := ordinaryLocal.congress) : QualifiedMeasureCase where
-  scope := .established
-  subject b := FactStatus.ofBool (b.referent == some body)
-  qualifierRole := if qualified then some .nmod else none
-  qualification := {
-    candidate := kind
-    member b k := FactStatus.ofBool (b.value == some k)
-    modifier _ _ _ := .undetermined
-    predicate _ frame _ :=
-      if frame.predicate == some cityDivision.divide && frame.membersAt? .obj == some [cityDivision.district]
-      then districts else .undetermined
-  }
+#guard History.supportedEditions.all fun e => (show Option Bool from do
+  let db ← registry
+  let sites ← Sources.HistoricalCorpus.checkedSitesAt [article98] article98 e
+  let selected ← sites.mapM fun site => do
+    let s ← (db.atEdition site.identity e).toOption
+    guard (s.record.site == site && s.record.tree.index.text == site.source.quotation)
+    return s.record.site
+  return selected.length == (if e == .amended2004 || e == .amended2018 then 1 else 2)) == some true
 
-private def statedTerm (treeOption : Option (ClauseTree ReviewTypeBinding))
-    (kind : ObjectId) (districts : FactStatus) (qualified : Bool := true)
-    (body : ObjectRef := ordinaryLocal.congress) : Option Nat := do
-  let some tree := treeOption | none
-  let report ← (tree.qualifiedMeasureAt ⟨[]⟩ (facts98 kind districts qualified body)).toOption
-  guard (report.applicability == .established && report.quantifier.value == .universal &&
-    report.measurement.head.value == some ⟨"cn.constitution.art60.tenure"⟩)
-  let [measure] := report.measurement.measures | none
-  guard (measure.unit.value == .calendarYear)
-  return measure.magnitude.value
+private def localAssembly : ObjectRef :=
+  .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩
+private def executive : ObjectRef :=
+  .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_government"⟩
+
+private def assess (e : Edition) (root : Lean.Name) (kind : ObjectId)
+    (districts : FactStatus) (qualified : Bool := true) (body : ObjectRef := localAssembly) :
+    Option (FactStatus × Nat) := do
+  let s ← ((← registry).atEdition (article98.key root) e).toOption
+  let subject ← (← loc s root).role .nsubj
+  let quantifier ← subject.role .det
+  let duration ← loc s (root ++ `termMeasure)
+  let m ← (← duration.role .nmod).measure.toOption
+  guard ((← quantifier.binding).meaning == some (.quantifier .universal) &&
+    idAt duration == some ⟨"cn.constitution.art60.tenure"⟩ && m.scale == .calendarYear)
+  let eligible := FactStatus.ofBool (refAt subject == some body)
+  let scope ← (subject.nominalModifier .nmod).toOption
+  if !qualified then
+    guard scope.isNone
+    return (eligible,m.amount)
+  let some region := scope | none
+  let [listed,marker] ← region.children | none
+  guard (marker.node.row.grammar.category == .lex .PART)
+  let members ← (pieces listed).mapM fun member => do
+    let head ← member.nominalHead.toOption
+    let value ← (← head.binding).identity
+    let matched := FactStatus.ofBool (value == kind)
+    let some clause := member.role .acl | return matched
+    let verb ← loc s (root ++ `partition)
+    guard (verb.id >= clause.node.start && verb.id < clause.id &&
+      idAt verb == some ⟨"cn.constitution.art30.citySubdivision"⟩ &&
+      idAt (← clause.role .obj) == some (⟨"cn.category.administrative-division.municipal-district"⟩ : ObjectId))
+    let mode := clause.node.row.group.getD .all
+    return matched.and (mode.evaluate districts [])
+  return (eligible.and (FactStatus.any members),m.amount)
+
+private def statedTerm (e : Edition) (root : Lean.Name) (kind : ObjectId)
+    (districts : FactStatus) (qualified : Bool := true) (body : ObjectRef := localAssembly) : Option Nat := do
+  let (.established,amount) ← assess e root kind districts qualified body | none
+  return amount
+
 #guard
   let old := fun kind districts =>
-    [statedTerm ((originalFive.retainedSyntax .enacted1982).join) kind districts,
-      statedTerm ((originalThree.retainedSyntax .enacted1982).join) kind districts].filterMap id
+    [`originalFive,`originalThree].filterMap fun name => statedTerm .enacted1982 name kind districts
   let revised := fun kind =>
-    [statedTerm ((revisedFive.retainedSyntax .amended1993).join) kind .undetermined,
-      statedTerm ((revisedThree.retainedSyntax .amended1993).join) kind .undetermined].filterMap id
-  let city := divisionOutline.kindCity
+    [`revisedFive,`revisedThree].filterMap fun name => statedTerm .amended1993 name kind .undetermined
+  let city := (⟨"cn.category.administrative-division.city"⟩ : ObjectId)
   old city .established == [5] && old city .negated == [3] && old city .undetermined == [] &&
-    old divisionOutline.kindMunicipality .undetermined == [5] && revised city == [5] &&
-    [divisionOutline.kindCounty, cityDivision.district].all (fun k => old k .undetermined == [3] && revised k == [5]) &&
-    [divisionOutline.kindTownship, divisionOutline.kindEthnicTownship, divisionOutline.kindTown].all
+    old (⟨"cn.category.administrative-division.municipality"⟩ : ObjectId) .undetermined == [5] && revised city == [5] &&
+    [(⟨"cn.category.administrative-division.county"⟩ : ObjectId), (⟨"cn.category.administrative-division.municipal-district"⟩ : ObjectId)].all (fun k => old k .undetermined == [3] && revised k == [5]) &&
+    [(⟨"cn.category.administrative-division.township"⟩ : ObjectId), (⟨"cn.category.administrative-division.ethnic-township"⟩ : ObjectId), (⟨"cn.category.administrative-division.town"⟩ : ObjectId)].all
       (fun k => old k .undetermined == [3] && revised k == [3]) &&
-    statedTerm ((uniformTerm.retainedSyntax .amended2004).join) city .undetermined false == some 5 &&
-    (statedTerm ((uniformTerm.retainedSyntax .amended2004).join) city .undetermined false ordinaryLocal.government).isNone
+    statedTerm .amended2004 `uniformTerm city .undetermined false == some 5 &&
+    (statedTerm .amended2004 `uniformTerm city .undetermined false executive).isNone
 
 #guard [Edition.enacted1982,.amended1988].all fun edition =>
   [FactStatus.established,.negated,.undetermined].all fun status =>
-    let read := fun (tree : Option (ClauseTree ReviewTypeBinding)) => tree.bind fun t =>
-      (t.qualifiedMeasureAt ⟨[]⟩ (facts98 divisionOutline.kindCity status)).toOption.map (·.applicability)
-    read ((originalFive.retainedSyntax edition).join) == some status &&
-    read ((originalThree.retainedSyntax edition).join) == some status.not
+    let read := fun name => (assess edition name (⟨"cn.category.administrative-division.city"⟩ : ObjectId) status).map Prod.fst
+    read `originalFive == some status && read `originalThree == some status.not
+
+end AssemblyTest98
 CNLAW-END-TESTS -/

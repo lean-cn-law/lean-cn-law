@@ -129,15 +129,33 @@ formalized_article article84
 end CnLaw.Semantics.Constitution.PresidentialVacancies
 
 /- CNLAW-EMBEDDED-TESTS
-import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
-import CnLaw.Kernel.Syntax.Query.SourceQueries.EffectCases
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«065-StandingCommitteeComposition»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«079-PresidentialElection»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«084-PresidentialVacancies»
+import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLawNational.N.Constitution.S001.Part002
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
-open CnLaw.Semantics.Constitution.PresidentialVacancies
-open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
-open CnLaw.Semantics.Constitution.CongressStatus (standing)
 
+namespace DelegationTest84
+open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
+open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests
+open InstitutionEvidence PresidentialVacancies
+private def inputs := [
+  GeneralPrinciple.article1,
+  GeneralPrinciple.article2,
+  RuleOfLaw.article5,
+  CongressStatus.article57,
+  StateInstitution.article62,
+  StandingCommitteeComposition.article65,
+  PresidentialElection.article79,
+  PresidentialVacancies.article84]
+private def registry := (History.registryFor inputs).toOption
+private def npc : ObjectRef := .object ⟨"cn-npc"⟩
+private def committee : ObjectRef := .object ⟨"cn-npcsc"⟩
 private def rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article84] article84).getD []
 private def reference := CnLawNational.N.Constitution.S001.i_172.rules ++ CnLawNational.N.Constitution.S001.i_173.rules ++ CnLawNational.N.Constitution.S001.i_174.rules
 #guard rows.length == 18 && (rows.map (·.source.provision.edition)).eraseDups.length == 6
@@ -147,116 +165,97 @@ private def reference := CnLawNational.N.Constitution.S001.i_172.rules ++ CnLawN
 private def states : List FactStatus := [.established, .negated, .undetermined]
 
 open CnLaw.Semantics.Constitution
-open CnLaw.Semantics.Constitution.StandingCommitteeComposition (offices)
 private def event : ObjectId := ⟨"joint-case"⟩
-private def source84? (edition : Edition) (paragraph : String) : Option NativeSentenceSource := do
-  let [source] := (article84.nativeSourcesAt edition).filter (·.reading.source.provision.paragraph == paragraph) | none
-  return source
 
-private def vacancyMembers84? (source : NativeSentenceSource) (frame : SourcePredicateFrame) :
-    Option (List ObjectId) := do
-  let premises ← source.tree.temporalNominalPremises? frame
-  let [actual] := premises.filter (fun p => p.source.value == .duringEvent) | none
-  let [event] := actual.contents | none
-  guard (event.predicate == some succession.vacancy)
-  event.membersAt? .nsubj
+private def vacancy {db : Registry Edition} {k : ProvisionId} (s : Selected db k)
+    (root : Lean.Name) : Option (List ObjectId) := do
+  let period ← (← loc s root).role .advmod
+  let eventClause ← period.role .acl
+  let offices ← (pieces (← eventClause.role .nsubj)).mapM idAt
+  let predicate ← loc s (root ++ `vacancy)
+  guard ((← (← period.nominalHead.toOption).binding).meaning == some (.predicativeContent .duringEvent) &&
+    (← predicate.parent?).id == eventClause.id && idAt predicate == some ⟨"cn.constitution.art84.vacancy"⟩ &&
+    offices.eraseDups == offices)
+  if offices.length > 1 then
+    guard (period.node.row.grammar.distribution == .distributive &&
+      (← (← eventClause.role .advmod).binding).meaning == some (.quantifier .universal))
+  return offices
 
-private def jointMembers84? (edition : Edition) : Option (List ObjectId) := do
-  let some source := source84? edition "3" | none
-  let frame ← source.nativeFrameFor? ``jointVacancy.byElection
-  vacancyMembers84? source frame
+private def agentOf {db : Registry Edition} {k : ProvisionId} {s : Selected db k}
+    (verb : Cursor s) : Option (Cursor s) := do
+  let (_,agent) ← (← (← verb.parent?).role .obl).adposition .obl
+  return agent
 
-private def exclusiveVacancy84 (edition : Edition) (paragraph : String) (key : Lean.Name)
-    (vacancyCase : ObjectId) (vacant : ObjectId → ObjectId → FactStatus)
-    (choose : SourcePredicateFrame → Bool) : FactStatus := Id.run do
-  let some source := source84? edition paragraph | return .undetermined
-  let some frame := source.nativeFrameFor? key | return .undetermined
-  let some selected := vacancyMembers84? source frame | return .undetermined
-  let some joint := jointMembers84? edition | return .undetermined
-  -- The independently stated joint-vacancy branch excludes the remaining
-  -- offices from the single-vacancy case. No opposition is inferred from
-  -- word order or a single negated event.
-  unless !selected.isEmpty && selected.all joint.contains do return .undetermined
-  let others := joint.filter (fun office => !selected.contains office)
-  return FactStatus.all ([.ofBool (choose frame)] ++ selected.map (vacant vacancyCase) ++
-    others.map (fun office => (vacant vacancyCase office).not))
+private def vacancyCases (e : Edition) : Option (Bool × Bool) := do
+  let db ← registry
+  let first ← (db.atEdition (article84.key `succession) e).toOption
+  let second ← (db.atEdition (article84.key `electVice) e).toOption
+  let both ← (db.atEdition (article84.key `jointVacancy) e).toOption
+  let single ← vacancy first `succession
+  let alternate ← vacancy second `electVice
+  let joint ← vacancy both `jointVacancy
+  guard (single ++ alternate == joint && single.length == 1 && alternate.length == 1)
+  let succeed ← loc first `succession.succeed
+  let successor ← idAt (← agentOf succeed)
+  let target ← idAt (← (← (← succeed.parent?).role .obj).role .nmod)
+  let elect ← loc second `electVice.byElection
+  let byElection ← loc both `jointVacancy.byElection
+  let agent ← loc both `jointVacancy.act
+  let chamber ← agentOf agent
+  let acting ← agent.parent?
+  let [before] := (← acting.children).filter (fun child => child.node.row.grammar.adjunction &&
+    child.node.row.grammar.dependency == some .advmod) | none
+  let [_,pending,marker] ← before.children | none
+  let some (.predicativeContent mode) := (← marker.binding).meaning | none
+  let act ← idAt byElection
+  guard (mode == .beforeEvent && marker.node.row.grammar.dependency == some .case &&
+    idAt pending == some act && idAt elect == some act &&
+    idAt succeed == some ⟨"cn.constitution.art84.succeed"⟩ &&
+    idAt agent == some ⟨"cn.constitution.art84.act"⟩ &&
+    (← (← byElection.parent?).parent?).id == (← acting.parent?).id &&
+    (← acting.parent?).id == (← loc both `jointVacancy.jointFrames).id)
+  let elector ← refAt (← agentOf elect)
+  let jointElector ← refAt (← agentOf byElection)
+  let authority ← refAt (← chamber.role .nmod)
+  let title ← idAt chamber
+  let seat ← idAt (← (← acting.role .obj).role .nmod)
+  let head : ObjectId := ⟨"cn.office.president"⟩
+  let deputy : ObjectId := ⟨"cn.office.vicePresident"⟩
+  let scope := single == [head] && successor == deputy && target == head &&
+    alternate == [deputy] && elector == npc && joint == [head,deputy] &&
+    jointElector == npc && act == ⟨"cn.constitution.art84.byElection"⟩ &&
+    authority == committee && title == (⟨"cn.constitution.art65.chair"⟩ : ObjectId) && seat == head
+  let results := states.all fun president => states.all fun vice => states.all fun waiting =>
+    let vacant := fun caseId office =>
+      if caseId != event then .undetermined
+      else if office == (⟨"cn.office.president"⟩ : ObjectId) then president else vice
+    let pending (caseId : ObjectId) (body : ObjectRef) (action : ObjectId) (period : PredicativeNominalContent) :=
+      if (caseId,body,action,period) == (event,npc,
+          ⟨"cn.constitution.art84.byElection"⟩,.beforeEvent)
+      then waiting else .undetermined
+    let status (offices : List ObjectId) (applies : Bool) :=
+      let remaining := joint.filter (fun office => !offices.contains office)
+      FactStatus.all ([.ofBool applies] ++ offices.map (vacant event) ++
+        remaining.map (fun office => (vacant event office).not))
+    let temporary (key : ObjectId) (body : ObjectRef) (role office : ObjectId) :=
+      FactStatus.all [.ofBool ((body,role,office) == (authority,title,seat)),
+        FactStatus.all (joint.map (vacant key)),pending key jointElector act mode]
+    status single (successor == ⟨"cn.office.vicePresident"⟩) == president.and vice.not &&
+      status single (successor == ⟨"cn.office.president"⟩) == .negated &&
+      status alternate (elector == npc) == vice.and president.not &&
+      status joint (jointElector == npc) == president.and vice &&
+      status joint (jointElector == committee) == .negated &&
+    temporary event committee (⟨"cn.constitution.art65.chair"⟩ : ObjectId) ⟨"cn.office.president"⟩ ==
+      FactStatus.all [president,vice,waiting] &&
+    temporary event committee (⟨"cn.constitution.art65.secretaryGeneral"⟩ : ObjectId) ⟨"cn.office.president"⟩ == .negated &&
+    temporary event committee (⟨"cn.constitution.art65.chair"⟩ : ObjectId) ⟨"cn.office.vicePresident"⟩ == .negated &&
+    temporary ⟨"different.case"⟩ committee (⟨"cn.constitution.art65.chair"⟩ : ObjectId)
+      ⟨"cn.office.president"⟩ == .undetermined
+  return (scope,results)
 
-private def successionAt84 (holder vacancyCase : ObjectId)
-    (vacant : ObjectId → ObjectId → FactStatus) : FactStatus :=
-  exclusiveVacancy84 .amended2018 "1" ``succession.succeed vacancyCase vacant
-    (fun frame => frame.membersAt? .obl == some [holder])
+private def reports := History.supportedEditions.map vacancyCases
+#guard reports.all fun report => report.any Prod.fst
+#guard reports.all fun report => report.any Prod.snd
 
-private def electionAt84 (actor : ObjectRef) (vacancyCase : ObjectId)
-    (vacant : ObjectId → ObjectId → FactStatus) : FactStatus :=
-  exclusiveVacancy84 .amended2018 "2" ``electVice.byElection vacancyCase vacant
-    (fun frame => frame.singleBindingAt? .obl |>.bind SourceBinding.reference? == some actor)
-
-private def jointElectionAt84 (vacancyCase : ObjectId) (actor : ObjectRef)
-    (vacant : ObjectId → ObjectId → FactStatus) : FactStatus :=
-  exclusiveVacancy84 .amended2018 "3" ``jointVacancy.byElection vacancyCase vacant
-    (fun frame => frame.singleBindingAt? .obl |>.bind SourceBinding.reference? == some actor)
-
-private def actingAt84 (vacancyCase : ObjectId) (organ : ObjectRef) (role office : ObjectId)
-    (vacant : ObjectId → ObjectId → FactStatus)
-    (pending : ObjectId → ObjectRef → ObjectId → PredicativeNominalContent → FactStatus) : FactStatus := Id.run do
-  let some source := source84? .amended2018 "3" | return .undetermined
-  let some acting := source.nativeFrameFor? ``jointVacancy.act | return .undetermined
-  let some elections := source.nativeFrameFor? ``jointVacancy.byElection | return .undetermined
-  let some members := vacancyMembers84? source acting | return .undetermined
-  unless vacancyMembers84? source elections == some members do return .undetermined
-  let some premises := source.tree.temporalNominalPremises? acting | return .undetermined
-  let [before] := premises.filter (fun p => p.source.value == .beforeEvent) | return .undetermined
-  let [completion] := before.contents | return .undetermined
-  let some act := completion.predicate | return .undetermined
-  unless elections.predicate == some act do return .undetermined
-  let some elector := elections.singleBindingAt? .obl |>.bind SourceBinding.reference? | return .undetermined
-  let some actor := acting.argumentAt? .obl | return .undetermined
-  let [chair] := actor.nominalStructure | return .undetermined
-  let some authority := (chair.ownerAlong? [.nmod]).bind SourceBinding.reference? | return .undetermined
-  let some title := chair.headBinding.bind (·.value) | return .undetermined
-  let some object := acting.argumentAt? .obj | return .undetermined
-  let [position] := object.nominalStructure | return .undetermined
-  let some target := (position.ownerAlong? [.nmod]).bind (·.value) | return .undetermined
-  return FactStatus.all [.ofBool (organ == authority && role == title && office == target),
-    FactStatus.all (members.map (vacant vacancyCase)),pending vacancyCase elector act before.source.value]
-
-#guard [Edition.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018].all fun edition =>
-  jointMembers84? edition == some [jointVacancy.vacantOfficesPresident,jointVacancy.vacantOfficesVice] &&
-  (source84? edition "1").any (fun source =>
-    (source.nativeFrameFor? ``succession.succeed).any fun frame =>
-      vacancyMembers84? source frame == some [succession.vacantOffice] &&
-      frame.membersAt? .obl == some [succession.successor] &&
-      (frame.argumentAt? .obj).any fun arg =>
-        arg.nominalStructure.any fun member => (member.ownerAlong? [.nmod]).bind (·.value) == some succession.target) &&
-  (source84? edition "2").any (fun source =>
-    (source.nativeFrameFor? ``electVice.byElection).any fun frame =>
-      vacancyMembers84? source frame == some [electVice.vacantOffice] &&
-      (frame.singleBindingAt? .obl).bind SourceBinding.reference? == some powerOrgans.npc) &&
-  (source84? edition "3").any (fun source =>
-    (source.nativeFrameFor? ``jointVacancy.act).any fun acting =>
-      vacancyMembers84? source acting == jointMembers84? edition &&
-      (source.tree.temporalNominalPremises? acting).any fun premises =>
-        premises.any (fun p => p.source.value == .beforeEvent &&
-          p.contents.any (fun content => content.predicate == some jointVacancy.byElection)))
-
-#guard states.all fun president => states.all fun vice => states.all fun waiting =>
-  let vacant := fun caseId office =>
-    if caseId != event then .undetermined
-    else if office == (⟨"cn.office.president"⟩ : ObjectId) then president else vice
-  let pending := fun caseId body action period =>
-    if (caseId,body,action,period) == (event,powerOrgans.npc,
-        ⟨"cn.constitution.art84.byElection"⟩,.beforeEvent)
-    then waiting else .undetermined
-  successionAt84 ⟨"cn.office.vicePresident"⟩ event vacant == president.and vice.not &&
-  successionAt84 ⟨"cn.office.president"⟩ event vacant == .negated &&
-  electionAt84 powerOrgans.npc event vacant == vice.and president.not &&
-  jointElectionAt84 event powerOrgans.npc vacant == president.and vice &&
-  jointElectionAt84 event standing.committee vacant == .negated &&
-  actingAt84 event standing.committee offices.chair ⟨"cn.office.president"⟩ vacant pending ==
-    FactStatus.all [president,vice,waiting] &&
-  actingAt84 event standing.committee offices.secretary ⟨"cn.office.president"⟩ vacant pending == .negated &&
-  actingAt84 event standing.committee offices.chair ⟨"cn.office.vicePresident"⟩ vacant pending == .negated &&
-  actingAt84 ⟨"different.case"⟩ standing.committee offices.chair
-    ⟨"cn.office.president"⟩ vacant pending == .undetermined
-
+end DelegationTest84
 CNLAW-END-TESTS -/

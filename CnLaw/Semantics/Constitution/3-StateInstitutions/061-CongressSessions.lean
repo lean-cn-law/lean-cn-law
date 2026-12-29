@@ -118,15 +118,35 @@ formalized_article article61
 end CnLaw.Semantics.Constitution.CongressSessions
 
 /- CNLAW-EMBEDDED-TESTS
-import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
-import CnLaw.Kernel.Syntax.Query.Quantifiers
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-AdministrativeDivisions»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«031-SpecialAdministrativeRegions»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«059-CongressComposition»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«061-CongressSessions»
-import CnLawNational.N.Constitution.S001.Part001
+import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLawNational.N.Constitution.S001.Part002
+import CnLaw.Kernel.Syntax.Tree.Grant
+import CnLawNational.N.Constitution.S001.Part001
 
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
-open CnLaw.Semantics.Constitution
-open CnLaw.Semantics.Constitution.CongressSessions
+namespace AssemblyTest61
+open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
+open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests
+open InstitutionEvidence CongressSessions
+private def inputs := [
+  GeneralPrinciple.article1,
+  GeneralPrinciple.article2,
+  EthnicRelations.article4,
+  RuleOfLaw.article5,
+  GeneralPrinciple.article30,
+  GeneralPrinciple.article31,
+  CongressStatus.article57,
+  CongressComposition.article59,
+  CongressSessions.article61]
+private def registry := (History.registryFor inputs).toOption
 private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article61] article61).getD []
 #guard sentences.length == 18
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
@@ -149,10 +169,16 @@ open CnLaw.Semantics.Constitution.CongressComposition
       q.contains ["全国人民代表大会举行会议的时候","，","选举主席团主持会议","。"] &&
       q.contains ["选举","主席团","主持会议"]
 )).isSome
-#guard annual.model.expected.arrangement ==
-  (.object ⟨"cn-npc"⟩,⟨"cn.constitution.art61.meeting"⟩,⟨"cn.constitution.art61.hold"⟩,
-    .calendarYear,1,.object ⟨"cn-npcsc"⟩,⟨"cn.constitution.art61.convene"⟩)
-
+#guard History.supportedEditions.all fun e => (show Option Bool from do
+  let db ← registry
+  let s ← (db.atEdition (article61.key `annual) e).toOption
+  return refAt (← loc s `annual.congress) == some (.object ⟨"cn-npc"⟩) &&
+    idAt (← loc s `annual.meeting) == some ⟨"cn.constitution.art61.meeting"⟩ &&
+    idAt (← loc s `annual.hold) == some ⟨"cn.constitution.art61.hold"⟩ &&
+    (← (← loc s `annual.period).binding).meaning == some (.quantityUnit .calendarYear) &&
+    (← (← loc s `annual.count).binding).meaning == some (.quantityMagnitude 1) &&
+    refAt (← loc s `annual.committee) == some (.object ⟨"cn-npcsc"⟩) &&
+    idAt (← loc s `annual.convene) == some ⟨"cn.constitution.art61.convene"⟩) == some true
 private def meeting61 : ObjectId := ⟨"meeting-a"⟩
 private def otherMeeting61 : ObjectId := ⟨"meeting-b"⟩
 private def amendment64 : ObjectId := ⟨"constitutional-amendment"⟩
@@ -168,47 +194,43 @@ private def necessity61 (key : ObjectId) (known : FactStatus)
     target == target61 then known else .undetermined
 private def proposal61 (key : ObjectId) (record : Option (Nat × Nat))
     (event : ObjectId) (body : CnLaw.Objects.ObjectRef) (role proposal target : ObjectId) :=
-  if event == key && body == .object ⟨"cn-npc"⟩ && role == composition.deputy &&
+  if event == key && body == .object ⟨"cn-npc"⟩ && role == (⟨"cn.constitution.art59.deputy"⟩ : ObjectId) &&
     proposal == ⟨"cn.constitution.art61.proposal"⟩ && target == target61 then record else none
 
--- Preserve each independent evidence callback and the source-scoped
--- disjunction. The existing condition compiler, not a hand-written author
--- function, computes the actual condition group.
 private def mayConvene61 (event : ObjectId)
     (necessary : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId →
       ObjectId → ObjectId → FactStatus)
     (proposed : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId →
       ObjectId → Option (Nat × Nat))
     (edition : Edition := .amended2018) : NKind × FactStatus :=
-  let result : Option FactStatus := do
-    let some q := extraordinary.conveningFrame.queryAt edition | none
-    let some occurrence := q.tree.fieldOccurrence? ``extraordinary.proposal | none
-    let proposal ← q.tree.predicateFrameAt? ⟨occurrence.1.toList.dropLast⟩
-    let facts : NativeRatioCountCase := {
-      predicate := some extraordinary.proposal
-      role := .nsubj
-      domain := .object extraordinary.deputy
-      caseKey := event.key
-      observe := fun frame criterion => do
-        let action ← frame.predicate
-        let role ← criterion.domain.value
-        let arg ← frame.argumentAt? .nsubj
-        let [member] := arg.nominalStructure | none
-        let owner ← member.ownerAlong? [.nmod]
-        let owner ← owner.reference?
-        let (count,total) ← proposed event owner role action extraordinary.meeting
-        return { caseKey := event.key, count := count, total := total } }
-    let signed : FactStatus ← NativeRatioCountCase.assess facts proposal
-    let plan : CompiledCondition (ObjectId → FactStatus) ←
-      (q.tree.compileBoundConditions (Facts := ObjectId → FactStatus)).toOption
-    let operands ← List.mapM q.tree.conditionObjectAt? plan.inputs
-    guard (List.map Prod.snd operands == [extraordinary.necessity, extraordinary.proposal])
-    return plan.evaluate (fun object =>
-      if object == extraordinary.necessity then
-        necessary event extraordinary.committee extraordinary.necessity extraordinary.convene
-          extraordinary.special extraordinary.meeting
-      else if object == extraordinary.proposal then signed else .undetermined)
-  (extraordinary.permissionMode, result.getD .undetermined)
+  let result : Option (NKind × FactStatus) := do
+    let db ← registry
+    let s ← (db.atEdition (article61.key `extraordinary) edition).toOption
+    let proposal ← loc s `extraordinary.proposal
+    let clause ← proposal.parent?
+    let earlier ← loc s `extraordinary.necessity
+    let alternatives ← clause.parent?
+    let plan ← (interpret (← (query s `extraordinary).toOption)).toOption
+    guard (plan.inputs == [`extraordinary.necessity,`extraordinary.proposal] &&
+      alternatives.node.row.group == some .any)
+    let delegations ← clause.role .nsubj
+    let ratio ← delegations.threshold.toOption
+    let deputy ← loc s `extraordinary.deputy
+    let congress ← (← deputy.parent?).role .nmod
+    let convene ← loc s `extraordinary.convene
+    let frame ← convene.parent?
+    let meeting ← idAt (← frame.role .obj)
+    let some (.modality kind) := (← (← loc s `extraordinary.permissionMode).binding).meaning | none
+    guard (earlier.id >= alternatives.node.start && earlier.id < clause.node.start &&
+      clause.node.row.grammar.dependency == some .conj && deputy.id == (← delegations.nominalHead.toOption).id &&
+      frame.id == (← loc s `extraordinary.conveningFrame).id &&
+      refAt (← loc s `extraordinary.body) == refAt congress)
+    let need := necessary event (← refAt (← loc s `extraordinary.committee)) (← idAt earlier)
+      (← idAt convene) (← idAt (← frame.role .advmod)) meeting
+    let counts := proposed event (← refAt congress) (← idAt deputy) (← idAt proposal) meeting
+    let signed := (ratio.evaluate (counts.map Prod.fst) (counts.map Prod.snd)).toOption.getD .undetermined
+    return (kind, plan.evaluate fun name => if name == `extraordinary.necessity then need else signed)
+  result.getD (.duty,.undetermined)
 
 #guard [Edition.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018].all fun edition =>
   mayConvene61 meeting61 (necessity61 meeting61 .negated)
@@ -231,9 +253,23 @@ private def mayConvene61 (event : ObjectId)
     (.permission,.undetermined)
 
 private def candidate61 : ObjectId := ⟨"presidium-a"⟩
-#guard stages61.all fun session =>
+private def chairEvidence (e : Edition) (event candidate : ObjectId)
+    (held : ObjectId → ObjectRef → ObjectId → ObjectId → FactStatus)
+    (chosen : ObjectId → ObjectId → ObjectRef → ObjectId → ObjectRef → ObjectId → ObjectId → FactStatus) :
+    Option FactStatus := do
+  let db ← registry
+  let s ← (db.atEdition (article61.key `chairing) e).toOption
+  let owner ← refAt (← loc s `chairing.congress)
+  let target ← idAt (← loc s `chairing.meeting)
+  let chaired ← idAt (← loc s `chairing.chairedMeeting)
+  guard (target == chaired)
+  return (held event owner (← idAt (← loc s `chairing.hold)) target).and
+    (chosen event candidate owner (← idAt (← loc s `chairing.elect))
+      (← refAt (← loc s `chairing.presidium)) (← idAt (← loc s `chairing.chair)) chaired)
+
+#guard History.supportedEditions.all fun e => stages61.all fun session =>
   [meeting61,otherMeeting61].all fun electedFor =>
-    chairing.mayChairAt meeting61 candidate61
+    chairEvidence e meeting61 candidate61
       (fun ev body hold target =>
         if ev == meeting61 && body == .object ⟨"cn-npc"⟩ && hold == ⟨"cn.constitution.art61.hold"⟩ &&
           target == target61 then session else .undetermined)
@@ -242,23 +278,20 @@ private def candidate61 : ObjectId := ⟨"presidium-a"⟩
           elect == ⟨"cn.constitution.art61.elect"⟩ && group == .category ⟨"cn.classification.npc-session-body"⟩ ⟨"prc.npc.session_presidium"⟩ &&
           chair == ⟨"cn.constitution.art61.chair"⟩ && target == target61
         then .established else .undetermined) ==
-    (if electedFor == meeting61 then session else session.and .undetermined)
+    some (if electedFor == meeting61 then session else session.and .undetermined)
 
+#guard (show Option Bool from do
+  let db ← registry
+  let s ← (db.atEdition (article61.key `extraordinary) .enacted1982).toOption
+  let lookup := (articlePreparedWindows.windowIndex article61.domain.editions).selectionAtLegalDay
+  guard (s.active (lookup 19821204) && !s.active (lookup 19821203) && !s.active (lookup 19880412))
+  let clause ← (← loc s `extraordinary.proposal).parent?
+  let subject ← clause.role .nsubj
+  let ratio ← subject.threshold.toOption
+  return ratio.value == {num := 1, den := 5, kind := .ge} &&
+    idAt subject == some (⟨"cn.constitution.art59.deputy"⟩ : ObjectId) && subject.vote.toOption.isNone &&
+    ratio.operands.map (·.id) == (← [`extraordinary.ratioDenominator,`extraordinary.ratioRole,
+      `extraordinary.ratio,`extraordinary.inclusive].mapM (loc s)).map (·.id)) == some true
 
--- Check the rule in the actual 1982 source window, independently of any vote.
-#guard Id.run do
-  let some binding := extraordinary.retainedBinding .enacted1982 | return false
-  let relation := binding.asRelation article61.sourceWindow TemporalValidity.dateClock ObjectRef
-  let rows := fun day => relation.history.attributesAt (fun _ _ => true) binding.view.key day
-  let [_] := rows 19821204 | return false
-  let some query := extraordinary.conveningFrame.queryAt .enacted1982 | return false
-  let some occurrence := query.tree.fieldOccurrence? ``extraordinary.proposal | return false
-  let some frame := query.tree.predicateFrameAt? ⟨occurrence.1.toList.dropLast⟩ | return false
-  let some ratio := frame.ratioCriterionFor? .nsubj none | return false
-  return query.hasSelectedProvision && query.reading.source == binding.model.reading.source &&
-    ratio.operand.threshold == { num := 1, den := 5, kind := .ge } &&
-    ratio.domain.value == some extraordinary.deputy && ratio.base.isNone &&
-    ratio.operand.numerator.isSome && ratio.operand.denominator.isSome && ratio.operand.relation.isSome &&
-    (rows 19821203).isEmpty && (rows 19880412).isEmpty
-
+end AssemblyTest61
 CNLAW-END-TESTS -/

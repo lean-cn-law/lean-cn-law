@@ -137,14 +137,38 @@ formalized_article article97
 end CnLaw.Semantics.Constitution.LocalDeputyElections
 
 /- CNLAW-EMBEDDED-TESTS
-import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
-import CnLaw.Kernel.Syntax.Query.SourceQueries.BranchEvents
-import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-AdministrativeDivisions»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«031-SpecialAdministrativeRegions»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«059-CongressComposition»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«095-LocalInstitutions»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«097-LocalDeputyElections»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«112-AutonomousOrganComposition»
+import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLawNational.N.Constitution.S001.Part002
-open CnLaw CnLaw.Syntax CnLaw.Objects
-open CnLaw.Semantics.Constitution.LocalDeputyElections
-open CnLaw.Semantics.Constitution.GeneralPrinciple
+import CnLaw.Semantics.Constitution.Tests.Semantics.ConstituencyEvidence
+
+namespace DelegationTest97
+open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
+open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests
+open InstitutionEvidence LocalDeputyElections
+private def inputs := [
+  GeneralPrinciple.article1,
+  GeneralPrinciple.article2,
+  EthnicRelations.article4,
+  RuleOfLaw.article5,
+  GeneralPrinciple.article30,
+  GeneralPrinciple.article31,
+  CongressStatus.article57,
+  CongressComposition.article59,
+  LocalInstitutions.article95,
+  LocalDeputyElections.article97,
+  StateInstitution.article112]
+private def registry := (History.registryFor inputs).toOption
 open CnLawNational.N.Constitution.S001
 
 #guard Id.run do
@@ -153,65 +177,26 @@ open CnLawNational.N.Constitution.S001
     i_210.rules.map (·.kind) == [.procedure,.procedure] && rows.all fun r =>
       let rules := if r.source.provision.paragraph == "1" then i_210.rules else i_211.rules
       String.join (rules.map (·.quote)) == r.source.quotation
-private def source97? (edition : CnLaw.Semantics.Constitution.Edition) : Option NativeSentenceSource := do
-  let [source] := (article97.nativeSourcesAt edition).filter
-    (·.reading.source.provision.paragraph == "1") | none
-  return source
-private def selection97 (area : ObjectId) (districts : Option Bool) : QualifiedPredicateBranchCase :=
-  { argumentRole := .nsubj, ownerRoles := [.nmod], qualificationRole := .nmod,
-    qualification := {
-      candidate := area
-      member := fun b k => CnLaw.Organization.FactStatus.ofBool (b.value == some k)
-      modifier := fun _ _ _ => .undetermined
-      predicate := fun _ frame _ =>
-        if frame.predicate == some cityDivision.divide && frame.membersAt? .obj == some [cityDivision.district] then
-          districts.elim .undetermined CnLaw.Organization.FactStatus.ofBool else .undetermined } }
-private def route97? (edition : CnLaw.Semantics.Constitution.Edition) (area : ObjectId)
-    (districts : Option Bool) : Option ((ObjectRef ⊕ ObjectId) × ObjectId) := do
-  let some source := source97? edition | none
-  let actual ← (selection97 area districts).selectNative source
-  let [actor] ← actual.frame.memberBindingsAt? .obl | none
-  let reference ← actor.reference?
-  let argument ← actual.frame.argumentAt? .obl
-  let [member] := argument.nominalStructure | none
-  match reference with
-  | .category _ _ =>
-    let qualifier ← member.ownerAlong? [.nmod]
-    return (Sum.inl reference, ← qualifier.value)
-  | .object id =>
-    let modifier ← actual.frame.argumentAt? .advmod
-    let [mode] := modifier.bindings | none
-    return (Sum.inr id, ← mode.value)
-  | _ => none
 
-private def election97 (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day)
-    (source : NativeSentenceSource) (area : ObjectId) (districts : Option Bool)
-    (event actor body candidate : ObjectId) : Option Bool :=
-  (QualifiedBranchEventCase.evaluateNative {
-    selection := selection97 area districts
-    evidence := facts
-    sourceRoles := [
-      ⟨⟨"role.actorSystem"⟩,[.argument .obl []],.systemWhenCategory⟩,
-      ⟨⟨"role.actorKind"⟩,[.argument .obl []],.kind⟩,
-      ⟨⟨"role.mode"⟩,[.argument .obl [.nmod],.argument .advmod []],.identity⟩,
-      ⟨⟨"role.bodySystem"⟩,[.owner],.system⟩,
-      ⟨⟨"role.bodyKind"⟩,[.owner],.kind⟩,
-      ⟨⟨"role.areaKind"⟩,[.qualifiedMember],.identity⟩,
-      ⟨⟨"role.position"⟩,[.subject],.identity⟩]
-    observedRoles := [(⟨"role.event"⟩,event),(⟨"role.actor"⟩,actor),
-      (⟨"role.body"⟩,body),(⟨"role.candidate"⟩,candidate)]
-  } source)
+private def route97? (e : Edition) (area : ObjectId) (districts : Option Bool) :
+    Option ((ObjectRef ⊕ ObjectId) × ObjectId) := do
+  let source ← ((← registry).atEdition (article97.key `localElection) e).toOption
+  let (actor,mode,_,_,_) ← ConstituencyEvidence.electionScope (← loc source `localElection.electionFrames) area districts
+  match actor with
+  | .category .. => return (Sum.inl actor,mode)
+  | .object person => return (Sum.inr person,mode)
+  | .unidentified => none
 
 #guard [CnLaw.Semantics.Constitution.Edition.enacted1982,.amended1988,.amended1993,
     .amended1999,.amended2004,.amended2018].all fun edition =>
   let path := fun area flag => route97? edition area flag
   let via := some ((Sum.inl (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩) : ObjectRef ⊕ ObjectId), (⟨"relation.administration.immediateLower"⟩ : ObjectId))
   let direct := some ((Sum.inr ⟨"cn.role.elector"⟩ : ObjectRef ⊕ ObjectId), (⟨"cn.election.direct"⟩ : ObjectId))
-  [divisionOutline.kindProvince, divisionOutline.kindMunicipality].all (fun k => path k none == via) &&
-    [divisionOutline.kindCounty, cityDivision.district, divisionOutline.kindTownship,
-      divisionOutline.kindEthnicTownship, divisionOutline.kindTown].all (fun k => path k none == direct) &&
-    path divisionOutline.kindCity none == none && path divisionOutline.kindCity (some true) == via &&
-    path divisionOutline.kindCity (some false) == direct && path divisionOutline.kindAutonomousCounty none == none
+  [(⟨"cn.category.administrative-division.province"⟩ : ObjectId), (⟨"cn.category.administrative-division.municipality"⟩ : ObjectId)].all (fun k => path k none == via) &&
+    [(⟨"cn.category.administrative-division.county"⟩ : ObjectId), (⟨"cn.category.administrative-division.municipal-district"⟩ : ObjectId), (⟨"cn.category.administrative-division.township"⟩ : ObjectId),
+      (⟨"cn.category.administrative-division.ethnic-township"⟩ : ObjectId), (⟨"cn.category.administrative-division.town"⟩ : ObjectId)].all (fun k => path k none == direct) &&
+    path (⟨"cn.category.administrative-division.city"⟩ : ObjectId) none == none && path (⟨"cn.category.administrative-division.city"⟩ : ObjectId) (some true) == via &&
+    path (⟨"cn.category.administrative-division.city"⟩ : ObjectId) (some false) == direct && path (⟨"cn.category.administrative-division.autonomous-county"⟩ : ObjectId) none == none
 #guard Id.run do
   let event : ObjectId := ⟨"test.election"⟩
   let actor : ObjectId := ⟨"test.elector"⟩
@@ -220,60 +205,65 @@ private def election97 (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity
   let roles : List (ObjectId × ObjectId) := [(⟨"role.event"⟩, event), (⟨"role.actor"⟩, actor),
     (⟨"role.actorKind"⟩, ⟨"cn.role.elector"⟩), (⟨"role.mode"⟩, ⟨"cn.election.direct"⟩),
     (⟨"role.body"⟩, body), (⟨"role.bodySystem"⟩, ⟨"cn.classification.state-organ"⟩), (⟨"role.bodyKind"⟩, ⟨"prc.local_people_congress"⟩),
-    (⟨"role.areaKind"⟩, divisionOutline.kindCity), (⟨"role.candidate"⟩, person),
+    (⟨"role.areaKind"⟩, (⟨"cn.category.administrative-division.city"⟩ : ObjectId)), (⟨"role.candidate"⟩, person),
     (⟨"role.position"⟩, ⟨"cn.role.localCongress.deputy"⟩)]
-  let some source := source97? .amended2018 | return false
-  let reading := source.reading
+  let some db := registry | return false
+  let .ok source := db.atEdition (article97.key `localElection) .amended2018 | return false
+  let some frames := loc source `localElection.electionFrames | return false
+  let reading := stated source
   let act : ObjectId := ⟨"cn.action.electLocalDeputy"⟩
   let row : CnLaw.Objects.RelationClaims.DatedClaim Nat CnLaw.LawSource.SourceText :=
     ⟨fun role => roles.lookup role,
       ⟨event, [], [⟨event, act, true, ⟨fun d => d == 20201201⟩, .recorded reading.source⟩]⟩⟩
-  let query := election97 ⟨20201201, [⟨act, [reading], []⟩], [row], fun _ _ => true⟩ source
-    divisionOutline.kindCity
+  let query := ConstituencyEvidence.election ⟨20201201, [⟨act, [reading], []⟩], [row], fun _ _ => true⟩ frames
+    (⟨"cn.category.administrative-division.city"⟩ : ObjectId)
   return query (some false) event actor body person == some true &&
     query (some true) event actor body person == none &&
     query (some false) event body actor person == none &&
     query (some false) ⟨"other.event"⟩ actor body person == none &&
     query (some false) event actor body actor == none
-#guard [CnLaw.Semantics.Constitution.Edition.enacted1982,.amended1988,.amended1993,
-  .amended1999,.amended2004,.amended2018].all fun edition => Id.run do
-  let [source] := (article97.nativeSourcesAt edition).filter
-    (·.reading.source.provision.paragraph == "2") | return false
-  let some [frame] := source.predicateFrames? | return false
-  let some subjects := frame.argumentAt? .nsubj | return false
-  return frame.predicate == some localQuota.prescribe &&
-    frame.membersAt? .nsubj == some [⟨"cn.election.deputyQuota"⟩,⟨"cn.election.selectionMethod"⟩] &&
-    frame.membersAt? .obl == some [localQuota.statute] &&
-    subjects.nominalStructure.all (fun member =>
-      (member.ownerAlong? [.nmod]).bind SourceBinding.reference? == some powerOrgans.localCongress)
 
--- The actual collective owner is shared, while each selected reserved
--- matter has independent legal evidence; no author case-routing list.
-#guard
+private def subjects {db : Registry Edition} {k : ProvisionId} (s : Selected db k) :
+    Option (ObjectRef × List ObjectId × ObjectId × ObjectId) := do
+  let subject ← (← loc s `localQuota).role .nsubj
+  let frame ← loc s `localQuota.regulate
+  let (_,law) ← (← frame.role .obl).adposition .obl
+  guard ((← subject.role .nmod).node.row.grammar.distribution == .distributive)
+  return (← refAt (← subject.role .nmod), ← (pieces subject).mapM idAt,
+    ← idAt law, ← idAt (← frame.head))
+
+#guard History.supportedEditions.all fun edition => (show Option Bool from do
+  let s ← ((← registry).atEdition (article97.key `localQuota) edition).toOption
+  return subjects s == some (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩,
+    [⟨"cn.election.deputyQuota"⟩,⟨"cn.election.selectionMethod"⟩],
+    ⟨"cn.constitution.art5.nationalLaw"⟩,⟨"cn.constitution.art59.prescribe"⟩)) == some true
+
+#guard History.supportedEditions.all fun edition => (show Option Bool from do
+  let s ← ((← registry).atEdition (article97.key `localQuota) edition).toOption
+  let (.category sys kind,matters,form,action) ← subjects s | none
+  let [quota,method] := matters | none
+  let reading := stated s
   let provision : ObjectId := ⟨"fixture.provision"⟩
-  let reading := localQuota.model.reading
   let observe (matter : ObjectId) (value : Bool) : RelationClaims.DatedClaim Nat CnLaw.LawSource.SourceText :=
     let roles : List (ObjectId × ObjectId) := [(⟨"role.provision"⟩,provision),
       (⟨"role.organSystem"⟩,⟨"cn.classification.state-organ"⟩),
       (⟨"role.organKind"⟩,⟨"prc.local_people_congress"⟩),
-      (⟨"role.form"⟩,localQuota.statute),(⟨"role.subject"⟩,matter)]
+      (⟨"role.form"⟩,form),(⟨"role.subject"⟩,matter)]
     ⟨fun role => roles.lookup role,
-      ⟨provision,[],[⟨provision,localQuota.prescribe,value,⟨fun d => d == 20201201⟩,.recorded reading.source⟩]⟩⟩
-  let query (day : Nat) (matter source : ObjectId) rows :=
-    localQuota.regulate.query.evaluate ({
-      evidence := ⟨day,[⟨localQuota.prescribe,[reading],[]⟩],rows,fun _ _ => true⟩
-      sourceRoles := [
-        ⟨⟨"role.organSystem"⟩,[.argumentMember .nsubj (.object matter) [.nmod]],.system⟩,
-        ⟨⟨"role.organKind"⟩,[.argumentMember .nsubj (.object matter) [.nmod]],.kind⟩,
-        ⟨⟨"role.form"⟩,[.argument .obl []],.identity⟩,
-        ⟨⟨"role.subject"⟩,[.argumentMember .nsubj (.object matter) []],.identity⟩]
-      observedRoles := [(⟨"role.provision"⟩,source)] } : PredicateEventCase Nat)
-  let first := observe localQuota.quota true
-  let second := observe localQuota.method false
-  query 20201201 localQuota.quota provision [first,second] == some true &&
-    query 20201201 localQuota.method provision [first,second] == some false &&
-    query 20201201 localQuota.method provision [first] == none &&
+      ⟨provision,[],[⟨provision,action,value,⟨fun d => d == 20201201⟩,.recorded reading.source⟩]⟩⟩
+  let query (day : Nat) (matter source : ObjectId) (records : List (RelationClaims.DatedClaim Nat CnLaw.LawSource.SourceText)) : Option Bool := do
+    guard (matters.contains matter)
+    let facts : RelationClaims.EvidenceAt Nat := ⟨day,[⟨action,[reading],[]⟩],records,fun _ _ => true⟩
+    facts.answer action [(⟨"role.provision"⟩,source),(⟨"role.organSystem"⟩,sys),
+      (⟨"role.organKind"⟩,kind),(⟨"role.form"⟩,form),(⟨"role.subject"⟩,matter)]
+  let first := observe quota true
+  let second := observe method false
+  return query 20201201 quota provision [first,second] == some true &&
+    query 20201201 method provision [first,second] == some false &&
+    query 20201201 method provision [first] == none &&
     query 20201201 ⟨"not.listed"⟩ provision [first,second] == none &&
-    query 20201202 localQuota.quota provision [first] == none &&
-    query 20201201 localQuota.quota ⟨"another.provision"⟩ [first] == none
+    query 20201202 quota provision [first] == none &&
+    query 20201201 quota ⟨"another.provision"⟩ [first] == none) == some true
+
+end DelegationTest97
 CNLAW-END-TESTS -/

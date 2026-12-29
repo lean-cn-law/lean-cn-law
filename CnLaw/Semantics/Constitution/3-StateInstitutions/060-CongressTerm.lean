@@ -201,16 +201,36 @@ formalized_article article60
 end CnLaw.Semantics.Constitution.CongressTerm
 
 /- CNLAW-EMBEDDED-TESTS
-import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
-import CnLaw.Kernel.Syntax.Query.Quantifiers
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-AdministrativeDivisions»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«031-SpecialAdministrativeRegions»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«059-CongressComposition»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«060-CongressTerm»
-import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress
-import CnLawNational.N.Constitution.S001.Part001
+import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLawNational.N.Constitution.S001.Part002
+import CnLaw.Kernel.Syntax.Tree.Grant
+import CnLawNational.N.Constitution.S001.Part001
+import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress
 
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.LegalModel
-open CnLaw.Semantics.Constitution
-open CnLaw.Semantics.Constitution.CongressTerm
+namespace AssemblyTest60
+open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
+open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests
+open InstitutionEvidence CongressTerm
+private def inputs := [
+  GeneralPrinciple.article1,
+  GeneralPrinciple.article2,
+  EthnicRelations.article4,
+  RuleOfLaw.article5,
+  GeneralPrinciple.article30,
+  GeneralPrinciple.article31,
+  CongressStatus.article57,
+  CongressComposition.article59,
+  CongressTerm.article60]
+private def registry := (History.registryFor inputs).toOption
 private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites
     [article60] article60).getD []
 #guard sentences.length == 24
@@ -251,27 +271,29 @@ private def national60 := i_130.rules ++ i_131.rules
           parts.contains ["在非常情况结束后一年内","，","必须完成下届全国人民代表大会代表的选举","。"] &&
           repeated == 1)).any fun rows =>
     rows.map (·.source.provision.paragraph) == ["1","2","2","2"]
-#guard (termLength.syntax.predicateFrameAt? ⟨[]⟩).any fun frame =>
-  frame.predicate == some termLength.tenure &&
-  (frame.quantifiedArguments?).any (fun args => args.length == 1 && args.all
-    (fun a => a.domain.referent == some (.object npcOrgId) && a.quantifier.value == .universal)) &&
-  (frame.nominalHead.bind (·.exactMeasures?)).any (fun ms =>
-    ms.map (fun m => (m.magnitude.value,m.unit.value)) == [(Congress.ordinaryTermYears,.calendarYear)])
-#guard termLength.congress == .object npcOrgId && termLength.eachTerm == .universal &&
-  termLength.model.expected.duration.head.value == some ⟨"cn.constitution.art60.tenure"⟩ &&
-  (termLength.model.expected.duration.measures.map fun m => (m.magnitude.value,m.unit.value)) ==
-    [(Congress.ordinaryTermYears,.calendarYear)] &&
-  (termLength.model.expected.duration.measures.all fun m =>
-    m.magnitude.declaration == ``termLength.years && m.unit.declaration == ``termLength.year)
-#guard
-  let original := termLength.syntax
-  let changed : ClauseTree ReviewTypeBinding := original.fold fun label children =>
-    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
-    if label.cat.fields.contains ``termLength.years then node.withDependency .amod else node
-  original.components.map (·.text) == changed.components.map (·.text) &&
-    (changed.nominalProjectFor? (Value := SourceMeasuredNominal) ``termLength.duration).isNone
+
+private def lengthFacts {db : Registry Edition} {k : ProvisionId} (s : Selected db k) : Option Bool := do
+  let duration ← loc s `termLength.duration
+  let term ← duration.nominalHead.toOption
+  let m ← (← duration.role .nmod).measure.toOption
+  return term.id == (← loc s `termLength.tenure).id && idAt term == some (⟨"cn.constitution.art60.tenure"⟩ : ObjectId) &&
+    m.number.id == (← loc s `termLength.years).id && m.unit.id == (← loc s `termLength.year).id &&
+    m.amount == Congress.ordinaryTermYears && m.scale == .calendarYear
+
+#guard History.supportedEditions.all fun e => (show Option Bool from do
+  let s ← ((← registry).atEdition (article60.key `termLength) e).toOption
+  let subject ← (← loc s `termLength).role .nsubj
+  let per ← subject.role .det
+  return refAt subject == some (.object npcOrgId) && (← per.binding).meaning == some (.quantifier .universal) &&
+    per.id == (← loc s `termLength.eachTerm).id && (← lengthFacts s)) == some true
+#guard History.supportedEditions.all fun e => (show Option Bool from do
+  let s ← ((← registry).atEdition (article60.key `termLength) e).toOption
+  return refAt (← loc s `termLength.congress) == some (.object npcOrgId) && (← lengthFacts s)) == some true
+#guard (show Option Bool from do
+  let s ← ((← registry).atEdition (article60.key `termLength) .amended2018).toOption
+  changedLabel (← loc s `termLength.years) (fun g => {g with dependency := some .amod}) lengthFacts) == some true
 #guard i_130.rules.all fun r =>
-  Congress.congressTermQuantityProjection.decode r.what == some [(termLength.years,termLength.year)] &&
+  Congress.congressTermQuantityProjection.decode r.what == some [(Congress.ordinaryTermYears,.calendarYear)] &&
     Congress.congressTermOrganProjection.decode r.who == some [npcOrgId]
 -- 快照对非常情况的结构化条件未列全体分母及表决门槛。只核对其实际记载。
 #guard i_131.rules[1]?.any fun r =>
@@ -285,41 +307,81 @@ private def completion60 (key : ObjectId) (date : Ymd)
     (ev : ObjectId) (actor : CnLaw.Objects.ObjectRef) (act next : ObjectId) (office : CnLaw.Objects.ObjectRef) (role subject : ObjectId) :=
   if ev == key && actor == .object npcscOrgId && act == ⟨"cn.constitution.art60.complete"⟩ &&
       next == ⟨"cn.constitution.art60.nextTerm"⟩ && office == .object npcOrgId &&
-      role == composition.deputy && subject == presiding.election then some date else none
+      role == (⟨"cn.constitution.art59.deputy"⟩ : ObjectId) && subject == (⟨"cn.constitution.art59.election"⟩ : ObjectId) then some date else none
 private def expiry60 (date : Ymd) (ev : ObjectId) (body : CnLaw.Objects.ObjectRef) (tenure endpoint : ObjectId) :=
-  if ev == event60 && body == .object npcOrgId && tenure == termLength.tenure &&
+  if ev == event60 && body == .object npcOrgId && tenure == (⟨"cn.constitution.art60.tenure"⟩ : ObjectId) &&
       endpoint == ⟨"cn.constitution.art60.expiry"⟩ then some date else none
 private def end60 (date : Ymd) (ev issue endpoint : ObjectId) :=
   if ev == event60 && issue == ⟨"cn.constitution.art60.emergency"⟩ &&
       endpoint == ⟨"cn.constitution.art60.ended"⟩ then some date else none
-#guard ordinary.obligation == .duty && recovery.obligation == .duty && recovery.year == .calendarYear
-#guard ordinary.months == 2 && recovery.years == 1
+
+private def deadlines (e : Edition) : Option (Nat × Nat) := do
+  let db ← registry
+  let a ← (db.atEdition (article60.key `ordinary) e).toOption
+  let b ← (db.atEdition (article60.key `recovery) e).toOption
+  guard ((← (← loc a `ordinary.obligation).binding).meaning == some (.modality .duty) &&
+    (← (← loc b `recovery.obligation).binding).meaning == some (.modality .duty) &&
+    (← (← loc b `recovery.year).binding).meaning == some (.quantityUnit .calendarYear))
+  let some (.quantityMagnitude months) := (← (← loc a `ordinary.months).binding).meaning | none
+  let some (.quantityMagnitude years) := (← (← loc b `recovery.years).binding).meaning | none
+  return (months,years)
+
+#guard History.supportedEditions.all fun e => (deadlines e).isSome
+#guard History.supportedEditions.all fun e => deadlines e == some (2,1)
+
+private abbrev Completion := ObjectId → ObjectRef → ObjectId → ObjectId → ObjectRef → ObjectId → ObjectId → Option Ymd
+private def onSchedule (event : ObjectId) (expiry : ObjectId → ObjectRef → ObjectId → ObjectId → Option Ymd)
+    (complete : Completion) : Option Bool := do
+  let db ← registry
+  let s ← (db.atEdition (article60.key `ordinary) .amended2018).toOption
+  let last ← expiry event (← refAt (← loc s `ordinary.congress)) (← idAt (← loc s `ordinary.tenure))
+    (← idAt (← loc s `ordinary.expiry))
+  let finished ← complete event (← refAt (← loc s `ordinary.committee)) (← idAt (← loc s `ordinary.complete))
+    (← idAt (← loc s `ordinary.nextTerm)) (← refAt (← loc s `ordinary.nextCongress))
+    (← idAt (← loc s `ordinary.deputy)) (← idAt (← loc s `ordinary.election))
+  let limit ← last.subMonthsClamped? (← deadlines s.edition).1
+  guard finished.valid
+  return finished.le limit
+
+private def afterEnd (event : ObjectId) (ended : ObjectId → ObjectId → ObjectId → Option Ymd)
+    (complete : Completion) : Option Bool := do
+  let db ← registry
+  let s ← (db.atEdition (article60.key `recovery) .amended2018).toOption
+  let a ← (db.atEdition (article60.key `ordinary) s.edition).toOption
+  let last ← ended event (← idAt (← loc s `recovery.emergency)) (← idAt (← loc s `recovery.ended))
+  let finished ← complete event (← refAt (← loc a `ordinary.committee)) (← idAt (← loc s `recovery.complete))
+    (← idAt (← loc s `recovery.nextTerm)) (← refAt (← loc s `recovery.nextCongress))
+    (← idAt (← loc s `recovery.deputy)) (← idAt (← loc s `recovery.election))
+  let limit ← last.addYearsClamped? (← deadlines s.edition).2
+  guard finished.valid
+  return last.lt finished && finished.le limit
+
 #guard [((⟨2024,4,30⟩ : Ymd),(⟨2024,2,29⟩ : Ymd),some true),
     (⟨2024,4,30⟩,⟨2024,3,1⟩,some false),(⟨2023,4,30⟩,⟨2023,2,28⟩,some true),
     (⟨2023,4,31⟩,⟨2023,2,28⟩,none),(⟨2023,4,30⟩,⟨2023,2,29⟩,none)].all fun (last,date,answer) =>
-  ordinary.timely event60 (expiry60 last) (completion60 event60 date) == answer &&
+  onSchedule event60 (expiry60 last) (completion60 event60 date) == answer &&
     Congress.ordinaryElectionTimely last date == answer &&
-    (ordinary.timely event60 (expiry60 last) (completion60 meeting60 date)).isNone
+    (onSchedule event60 (expiry60 last) (completion60 meeting60 date)).isNone
 #guard [((⟨2024,2,29⟩ : Ymd),some false),(⟨2024,3,1⟩,some true),(⟨2025,2,28⟩,some true),
   (⟨2025,3,1⟩,some false),(⟨2025,2,29⟩,none)].all fun (date,answer) =>
   let last : Ymd := ⟨2024,2,29⟩
-  recovery.timely event60 (end60 last) (completion60 event60 date) == answer &&
+  afterEnd event60 (end60 last) (completion60 event60 date) == answer &&
     Congress.electionAfterEmergency last date == answer &&
-    (recovery.timely event60 (end60 last) (completion60 meeting60 date)).isNone &&
-    (recovery.timely event60 (fun _ _ _ => none) (completion60 event60 date)).isNone
+    (afterEnd event60 (end60 last) (completion60 meeting60 date)).isNone &&
+    (afterEnd event60 (fun _ _ _ => none) (completion60 event60 date)).isNone
 
 private def blocked60 (key : ObjectId) (s : FactStatus) (ev issue condition target : ObjectId) :=
   if ev == key && issue == ⟨"cn.constitution.art60.emergency"⟩ &&
-      condition == ⟨"cn.constitution.art60.prevent"⟩ && target == presiding.election then s
+      condition == ⟨"cn.constitution.art60.prevent"⟩ && target == (⟨"cn.constitution.art59.election"⟩ : ObjectId) then s
   else .undetermined
 private def ballot60 (key : ObjectId) (actor : ObjectId) (t : Tally)
     (ev : ObjectId) (who : CnLaw.Objects.ObjectRef) (members vote : ObjectId)
     (delay : ObjectId × ObjectId) (extension : ObjectId × ObjectId × CnLaw.Objects.ObjectRef × ObjectId) :=
   if ev == key && who == .object actor && members == ⟨"cn.constitution.art60.members"⟩ &&
       vote == ⟨"cn.constitution.art60.approve"⟩ &&
-      delay == (⟨"cn.constitution.art60.deferElection"⟩,presiding.election) &&
+      delay == (⟨"cn.constitution.art60.deferElection"⟩,(⟨"cn.constitution.art59.election"⟩ : ObjectId)) &&
       extension == (⟨"cn.constitution.art60.extend"⟩,⟨"cn.constitution.art60.current"⟩,
-        .object npcOrgId,termLength.tenure)
+        .object npcOrgId,(⟨"cn.constitution.art60.tenure"⟩ : ObjectId))
   then some t else none
 private def tally60 (yes : Nat) : Tally := {total := 30, present := 24, yes}
 -- The old independently authored authorization tuple is gone. The
@@ -330,41 +392,35 @@ private def permission60 (event : ObjectId)
     (ballot : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId →
       (ObjectId × ObjectId) → (ObjectId × ObjectId × CnLaw.Objects.ObjectRef × ObjectId) → Option Tally)
     (edition : Edition := .amended2018) : NKind × FactStatus :=
-  let selected := exceptional.voteFrame.queryAt edition
-  let result : Option FactStatus := do
-    let some q := selected | none
-    let facts : NativeRatioApprovalCase := {
-      predicate := some exceptional.approve
-      role := .advmod
-      domainRole := some .nmod
-      domain := .object exceptional.members
-      base := .totalEligible
-      caseKey := event.key
-      observe := fun frame criterion => do
-        let actor ← frame.singleBindingAt? .obl
-        let actor ← actor.reference?
-        let member ← criterion.domain.value
-        let vote ← frame.predicate
-        let t ← ballot event actor member vote
-          (exceptional.deferElection,exceptional.deferred)
-          (exceptional.extend,exceptional.current,exceptional.congress,exceptional.tenure)
-        return ({ caseKey := event.key, total := t.total, excluded := some t.excluded, present := t.present, yes := t.yes } : RatioTallySample) }
-    let vote ← q.evaluate facts
-    let plan : CompiledCondition (ObjectId → FactStatus) ←
-      (q.tree.compileBoundConditions (Facts := ObjectId → FactStatus)).toOption
-    let operands ← List.mapM q.tree.conditionObjectAt? plan.inputs
-    guard (List.map Prod.snd operands == [exceptional.emergency, exceptional.approve])
-    return plan.evaluate (fun object =>
-      if object == exceptional.emergency then
-        blocked event exceptional.emergency exceptional.prevent exceptional.election
-      else if object == exceptional.approve then vote else FactStatus.undetermined)
-  (exceptional.allowance, result.getD .undetermined)
+  let result : Option (NKind × FactStatus) := do
+    let s ← ((← registry).atEdition (article60.key `exceptional) edition).toOption
+    let q ← (query s `exceptional).toOption
+    let plan ← (interpret q).toOption
+    let frame ← loc s `exceptional.voteFrame
+    let vote ← frame.vote.toOption
+    let members ← loc s `exceptional.members
+    let actor ← (← frame.role .obl).role .obl
+    let approve ← loc s `exceptional.approve
+    guard (plan.inputs == [`exceptional.emergency,`exceptional.approve] &&
+      vote.population == .eligible .totalEligible && members.id >= vote.base.node.start &&
+      members.id <= vote.base.id && approve.id == (← frame.head).id &&
+      actor.id == (← loc s `exceptional.committee).id)
+    let first := blocked event (← idAt (← loc s `exceptional.emergency))
+      (← idAt (← loc s `exceptional.prevent)) (← idAt (← loc s `exceptional.election))
+    let evidence := ballot event (← refAt actor) (← idAt members) (← idAt approve)
+      (← idAt (← loc s `exceptional.deferElection), ← idAt (← loc s `exceptional.deferred))
+      (← idAt (← loc s `exceptional.extend), ← idAt (← loc s `exceptional.current),
+       ← refAt (← loc s `exceptional.congress), ← idAt (← loc s `exceptional.tenure))
+    let second := (evidence.map vote.approvalStatus).getD .undetermined
+    let some (.modality kind) := (← (← loc s `exceptional.allowance).binding).meaning | none
+    return (kind, plan.evaluate fun name => if name == `exceptional.emergency then first else second)
+  result.getD (.duty,.undetermined)
 
 private def decide60 := permission60 event60 (blocked60 event60 .established)
-#guard (exceptional.voteFrame.queryAt .amended2018).any fun q =>
-  (q.value.ratioCriterionFor? .advmod (some .nmod)).any fun threshold =>
-    threshold.operand.threshold == atLeastTwoThirds &&
-    threshold.base.any (·.value == .totalEligible)
+#guard History.supportedEditions.all fun e => (show Option Bool from do
+  let s ← ((← registry).atEdition (article60.key `exceptional) e).toOption
+  let vote ← (← loc s `exceptional.voteFrame).vote.toOption
+  return vote.threshold.value == atLeastTwoThirds && vote.population == .eligible .totalEligible) == some true
 #guard [Edition.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018].all fun edition =>
   permission60 event60 (blocked60 event60 .established)
     (ballot60 event60 npcscOrgId (tally60 20)) edition == (.permission,.established) &&
@@ -391,13 +447,13 @@ private def decide60 := permission60 event60 (blocked60 event60 .established)
 #guard decide60 (fun _ _ _ _ _ _ => none) == (.permission,.undetermined)
 
 -- Check the rule in the actual 1982 source window, independently of any vote.
-#guard Id.run do
-  let some binding := exceptional.retainedBinding .enacted1982 | return false
-  let relation := binding.asRelation article60.sourceWindow TemporalValidity.dateClock ObjectRef
-  let rows := fun day => relation.history.attributesAt (fun _ _ => true) binding.view.key day
-  let [rule] := rows 19821204 | return false
-  let some threshold := rule.value.voteFrame.ratioCriterionFor? .advmod (some .nmod) | return false
-  return threshold.operand.threshold == atLeastTwoThirds &&
-    (rows 19821203).isEmpty && (rows 19880412).isEmpty
+#guard (show Option Bool from do
+  let db ← registry
+  let s ← (db.atEdition (article60.key `exceptional) .enacted1982).toOption
+  let lookup := (articlePreparedWindows.windowIndex article60.domain.editions).selectionAtLegalDay
+  guard (s.active (lookup 19821204) && !s.active (lookup 19821203) && !s.active (lookup 19880412))
+  let vote ← (← loc s `exceptional.voteFrame).vote.toOption
+  return vote.threshold.value == atLeastTwoThirds) == some true
 
+end AssemblyTest60
 CNLAW-END-TESTS -/

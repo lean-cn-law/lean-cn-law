@@ -84,14 +84,41 @@ formalized_article article72
 end CnLaw.Semantics.Constitution.ProposalRights
 
 /- CNLAW-EMBEDDED-TESTS
-import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-AdministrativeDivisions»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«031-SpecialAdministrativeRegions»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«059-CongressComposition»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«061-CongressSessions»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«070-SpecialCommittees»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«072-ProposalRights»
+import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLawNational.N.Constitution.S001.Part002
-open CnLaw CnLaw.Organization CnLaw.Objects
-open CnLaw.Semantics.Constitution.ProposalRights
-open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
-open CnLaw.Semantics.Constitution.CongressStatus (standing)
 
+namespace DelegationTest72
+open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
+open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests
+open InstitutionEvidence ProposalRights
+private def inputs := [
+  GeneralPrinciple.article1,
+  GeneralPrinciple.article2,
+  EthnicRelations.article4,
+  RuleOfLaw.article5,
+  GeneralPrinciple.article30,
+  GeneralPrinciple.article31,
+  CongressStatus.article57,
+  CongressComposition.article59,
+  CongressSessions.article61,
+  StateInstitution.article62,
+  SpecialCommittees.article70,
+  ProposalRights.article72]
+private def registry := (History.registryFor inputs).toOption
+private def npc : ObjectRef := .object ⟨"cn-npc"⟩
+private def committee : ObjectRef := .object ⟨"cn-npcsc"⟩
 private def rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article72] article72).getD []
 private def reference := CnLawNational.N.Constitution.S001.i_156.rules
 #guard rows.length == 6 && (rows.map (·.source.provision.edition)).eraseDups.length == 6
@@ -100,23 +127,52 @@ private def reference := CnLawNational.N.Constitution.S001.i_156.rules
 #guard reference.map (·.kind) == [.right]
 private def states : List FactStatus := [.established, .negated, .undetermined]
 
-open CnLaw.Semantics.Constitution.CongressComposition
-#guard proposal.routes == [
-  ((powerOrgans.npc, composition.deputy), powerOrgans.npc),
-  ((standing.committee, ⟨"cn.constitution.art72.committeeMember"⟩), standing.committee)]
+
+private def mandates (e : Edition) : Option (List ((ObjectRef × ObjectId) × ObjectRef)) := do
+  let s ← ((← registry).atEdition (article72.key `proposal) e).toOption
+  let classList ← loc s `proposal.capacities
+  let organs ← loc s `proposal.authorities
+  let pairs ← (organs.pairedMembers classList).toOption
+  guard ((← loc s `proposal.authorization).modality == some .right &&
+    classList.id == (← (← loc s `proposal).role .nsubj).id)
+  pairs.mapM fun (recipient,holder) => do
+    let actor ← refAt (← holder.role .nmod)
+    let body ← refAt recipient
+    guard (actor == body)
+    return ((actor,← idAt holder),body)
+
+#guard History.supportedEditions.all fun e => mandates e == some [
+  ((npc, (⟨"cn.constitution.art59.deputy"⟩ : ObjectId)), npc),
+  ((committee, ⟨"cn.constitution.art72.committeeMember"⟩), committee)]
 private def member : ObjectId := ⟨"member"⟩
 private def bill : ObjectId := ⟨"bill"⟩
 private def otherBill : ObjectId := ⟨"other-bill"⟩
-#guard proposal.routes.all fun (capacity, body) =>
-  states.all fun competent => states.all fun followed =>
-    let holds := fun who org role => FactStatus.ofBool (who == member && (org, role) == capacity)
-    let within := fun forBody matter _ _ _ =>
-      if (forBody, matter) == (body, bill) then competent else .undetermined
-    let procedure := fun forPerson inBody matter _ _ _ =>
-      if (forPerson, inBody, matter) == (member, body, bill) then followed else .undetermined
-    let other := if body == powerOrgans.npc then standing.committee else powerOrgans.npc
-    proposal.maySubmitAt member bill capacity body holds within procedure == competent.and followed &&
-    proposal.maySubmitAt member otherBill capacity body holds within procedure == .undetermined &&
-    proposal.maySubmitAt member bill capacity other holds within procedure == .negated
+#guard History.supportedEditions.all fun e => (show Option Bool from do
+  let s ← ((← registry).atEdition (article72.key `proposal) e).toOption
+  let routes ← mandates e
+  let subject ← idAt (← loc s `proposal.bill)
+  let authority ← idAt (← loc s `proposal.authority)
+  let scope ← idAt (← loc s `proposal.scope)
+  let submit ← idAt (← loc s `proposal.submit)
+  let law ← idAt (← loc s `proposal.statute)
+  let process ← idAt (← loc s `proposal.procedure)
+  guard (subject == ⟨"cn.constitution.art70.bill"⟩ &&
+    idAt (← loc s `proposal.prescribe) == some ⟨"cn.constitution.art72.prescribe"⟩ &&
+    idAt (← loc s `proposal.belongs) == some ⟨"cn.constitution.art72.belongs"⟩)
+  return routes.all fun (capacity, body) =>
+    states.all fun competent => states.all fun followed =>
+      let test (person motion : ObjectId) (recipient : ObjectRef) :=
+        let holds := FactStatus.ofBool (routes.contains (capacity,recipient))
+        let within := if (recipient,motion,subject,authority,scope) ==
+            (body,bill,⟨"cn.constitution.art70.bill"⟩,⟨"cn.constitution.art72.authority"⟩,⟨"cn.constitution.art72.scope"⟩)
+          then competent else .undetermined
+        let procedure := if (person,recipient,motion,submit,law,process) ==
+            (member,body,bill,⟨"cn.constitution.art72.submit"⟩,⟨"cn.constitution.art72.statute"⟩,⟨"cn.constitution.art72.procedure"⟩)
+          then followed else .undetermined
+        FactStatus.all [holds,.ofBool (person == member),within,procedure]
+      let other := if body == npc then committee else npc
+      test member bill body == competent.and followed && test member otherBill body == .undetermined &&
+        test member bill other == .negated && test otherBill bill body == .negated) == some true
 
+end DelegationTest72
 CNLAW-END-TESTS -/
