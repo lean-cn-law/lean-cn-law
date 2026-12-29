@@ -149,19 +149,32 @@ private def indexed (article : Article Edition Label Bindings) (e : Edition) :
   let .ordinary n := number | none
   let [(_,sourceRows)] := (rows n).filter (fun w => w.1.contains e) | none
   guard (active.length == sourceRows.length)
-  (active.zip sourceRows).mapM fun (sentence,row) => do
+  -- Declaration order may group related historical clauses. Match the
+  -- printed paragraph first; within a paragraph an explicit sentence
+  -- ordinal takes precedence, otherwise retain local declaration order.
+  let located ← active.mapM fun sentence => do
     let [(_,actualNumber)] := sentence.numbers.filter (fun w => w.1.contains i) | none
     guard (actualNumber == number)
     let [(_,address)] := sentence.addresses.filter (fun w => w.1.contains i) | none
-    match address with
-    | .paragraph label => guard (label == row.paragraph)
-    | .sentence label ordinal nodes =>
-      guard (label == row.paragraph && ordinal == row.sentence && nodes.isEmpty)
-    | .article => guard (row.paragraph == "1")
-    let para ← row.paragraph.toNat?
+    let label ← match address with
+      | .paragraph label => some label
+      | .sentence label _ nodes => if nodes.isEmpty then some label else none
+      | .article => some "1"
+    return (sentence,address,label)
+  let bindings ← located.zipIdx.mapM fun ((sentence,address,label),j) => do
+    let localOrdinal := ((located.take j).filter (fun row => row.2.2 == label)).length + 1
+    let ordinal ← match address with
+      | .paragraph _ => some localOrdinal
+      | .sentence _ position _ => some position
+      | .article => if sourceRows.length == 1 then some 1 else none
+    let [row] := sourceRows.filter (fun row => row.paragraph == label && row.sentence == ordinal) | none
+    let para ← label.toNat?
     let id := article.key sentence.owner
-    return ⟨id,⟨snapshot,digest,number,[para,row.sentence]⟩,address,
+    let site : Site := ⟨id,⟨snapshot,digest,number,[para,ordinal]⟩,address,
       LawSource.SourceText.inEdition ref number address.key row.quotation⟩
+    return (site,(label,ordinal))
+  guard ((bindings.map (·.2)).eraseDups.length == sourceRows.length)
+  return bindings.map (·.1)
 
 def pin (articles : List (Article Edition Label Bindings)) (id : ProvisionId) (e : Edition) :
     Option Site := do
