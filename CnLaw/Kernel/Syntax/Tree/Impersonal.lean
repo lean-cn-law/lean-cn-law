@@ -38,10 +38,15 @@ private def oblique (phrase : Cursor s) : Option (ArgumentStructure.ThetaRole ×
   let some (.participantRole role) := (← adp.binding).meaning | none
   return (role,noun)
 
+structure Prohibition (s : Selected db key) where
+  private mk ::
+  scope : Cursor s
+  acts : List (ProhibitedAct s)
+
 /-- Only a declared theme allows the direct nominal complement to
 supply action words. Otherwise an ordinary verbal coordination takes
 a shared possessive object. Each adverb stays with its own conjunct. -/
-def Cursor.prohibitedActs (root : Cursor s) : Except Failure (List (ProhibitedAct s)) := do
+def Cursor.prohibition (root : Cursor s) : Except Failure (Prohibition s) := do
   let some [modal,body,stop] := root.children | throw .wrongSource
   unless root.node.row.grammar.category == .S && modal.node.children.isEmpty &&
       modal.node.row.grammar.category == .lex .VERB && modal.modality == some .prohibition &&
@@ -71,14 +76,15 @@ def Cursor.prohibitedActs (root : Cursor s) : Except Failure (List (ProhibitedAc
       | _ => throw .wrongSource
     let some person := theme | throw .missingField
     let some verbs := verbalMembers obj | throw .missingField
-    return ← verbs.mapM fun action => do
+    let acts ← verbs.mapM fun action => do
       unless action.node.children.isEmpty && action.identity.isSome do throw .missingEvidence
-      return ⟨modal,action,person,none,instrument,none⟩
+      return (⟨modal,action,person,none,instrument,none⟩ : ProhibitedAct s)
+    return ⟨obj,acts⟩
   let some possessor := obj.role .nmod | throw .missingField
   let patient ← possessor.nominalHead
   let target ← obj.nominalHead
   let some branches := verbalMembers predicate | throw .missingField
-  branches.mapM fun branch => do
+  let acts ← branches.mapM fun branch => do
     let some children := branch.children | throw .invalidTree
     let (qualifier,action) ← match children with
       | [word] => pure (none,word)
@@ -89,7 +95,11 @@ def Cursor.prohibitedActs (root : Cursor s) : Except Failure (List (ProhibitedAc
       | _ => throw .wrongSource
     unless action.node.row.grammar.category == .lex .VERB && action.node.children.isEmpty &&
         action.node.row.grammar.dependency.isNone && action.identity.isSome do throw .wrongSource
-    return ⟨modal,action,patient,some target,none,qualifier⟩
+    return (⟨modal,action,patient,some target,none,qualifier⟩ : ProhibitedAct s)
+  return ⟨predicate,acts⟩
+
+def Cursor.prohibitedActs (root : Cursor s) : Except Failure (List (ProhibitedAct s)) :=
+  root.prohibition.map (·.acts)
 
 /-- The demand for the occurrence and the demand for its legal qualifier
 are separate observations at the same event. -/
@@ -111,5 +121,15 @@ def ProhibitedAct.evaluate [DecidableEq T] (p : ProhibitedAct s)
     (eligibility : FactStatus) (facts : Observations T) : Except Failure FactStatus := do
   let keys ← p.demands time event person place
   return eligibility.and (FactStatus.all (keys.map (·.read facts)))
+
+/-- Only the explicit grouping operator at the governing coordination
+licenses a single verdict. Unmarked prohibitions remain independent. -/
+def Prohibition.evaluate [DecidableEq T] (p : Prohibition s)
+    (time : T) (event person : ObjectId) (place : Option ObjectId)
+    (eligibility : FactStatus) (facts : Observations T) : Except Failure FactStatus := do
+  let some op := p.scope.node.row.group | throw .missingField
+  let first :: second :: rest ← p.acts.mapM (·.evaluate time event person place eligibility facts)
+    | throw .invalidTree
+  return op.evaluate first (second :: rest)
 
 end CnLaw.Syntax.Static

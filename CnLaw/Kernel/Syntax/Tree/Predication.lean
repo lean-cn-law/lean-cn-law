@@ -70,14 +70,34 @@ structure BoundTarget (s : Selected db key) where
   member : Cursor s
   modifiers : List (Cursor s)
 
+/-- Within a single argument a local condition requires no distribution
+marker. Follow the nominal spine only, stopping at nested coordination
+or an ambiguous head. Do not descend into possessor or relative clauses. -/
+private def argumentConditions (arg : Cursor s) : Except Failure (List (Cursor s)) := do
+  let mut node := arg
+  let mut result := []
+  for _ in [:arg.id - arg.node.start + 1] do
+    if node.node.children.isEmpty || node.coordination.isSome then break
+    let some children := node.children | throw .invalidTree
+    for part in children do
+      let row := part.node.row
+      if row.grammar.attachment == .adjunction && (row.input.isSome || row.group.isSome) then
+        result := part :: result
+    let [head] := children.filter (fun p =>
+      let g := p.node.row.grammar
+      g.dependency.isNone && g.attachment == .projection &&
+        [.lex .NOUN, .lex .PROPN, .lex .PRON, .lex .NUM].contains g.category) | break
+    node := head
+  return result.reverse
+
 /-- Distribute only explicitly marked modifiers. A shared qualification
 belongs to the enclosing group unless the author marked distribution. -/
 def Predication.targets (frame : Predication s) : Except Failure (List (BoundTarget s)) := do
   if let some group := frame.object.projectedGroup then
     return ← group.members.mapM fun member => do
-      let some localScopes := group.modifiersFor member | throw .wrongSource
-      return ⟨frame,member,frame.distributed ++ localScopes⟩
-  return [⟨frame,frame.object,frame.distributed⟩]
+      let some shared := group.modifiersFor member | throw .wrongSource
+      return ⟨frame,member,frame.distributed ++ shared ++ (← argumentConditions member)⟩
+  return [⟨frame,frame.object,frame.distributed ++ (← argumentConditions frame.object)⟩]
 
 /-- An observation is about a modifier at a particular action and object.
 It cannot establish another conjunct by sharing only the modifier. -/
