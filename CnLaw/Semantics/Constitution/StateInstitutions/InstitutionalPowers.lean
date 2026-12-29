@@ -2,8 +2,13 @@ import CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions
 import CnLaw.Semantics.Constitution.Editions
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«031-SpecialAdministrativeRegions»
 import CnLaw.Semantics.Shared.ActionVocabulary
-import CnLaw.Kernel.LegalModel.Attributes
-import CnLaw.Kernel.Syntax.Query.SourceQueries.Contracts
+import CnLaw.Kernel.Metadata.Declarations
+import CnLaw.Kernel.Syntax.Tree.Nominal
+import CnLaw.Semantics.Constitution.History
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
 import CnLaw.Semantics.Constitutional.Legislation.InterpretiveCompetence
 import CnLaw.Semantics.Constitutional.Organization.Authority
 import CnLaw.Semantics.Shared.OpenEnumeration
@@ -25,17 +30,67 @@ import CnLaw.Semantics.Constitutional.Legislation.Conflict
 -/
 namespace CnLaw.Semantics.Constitution.LocalOrgans
 open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects
-open CnLaw.Semantics.Constitution.GeneralPrinciple (establishSpecialRegion prescribeSpecialRegionSystem)
+open CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Syntax.Static
+
+private def systemResult (isCongress isLaw : Bool) (circumstances : FactStatus) : FactStatus :=
+  if isCongress && isLaw then circumstances else .negated
+
+private def regionInputs := [article1,article2,EthnicRelations.article4,RuleOfLaw.article5,article31]
+
+private def regionText : String :=
+  String.join (((CnLaw.Semantics.Constitution.History.indexed article31 .amended2018).getD []).map
+    (·.source.quotation))
+
+/-- Certify both readings against the same selection. Test every possible
+observation for the contextual predicate and each identity requirement. -/
+private def procedureCertificate : Option Bool := do
+  let db ← (CnLaw.Semantics.Constitution.History.registryFor regionInputs).toOption
+  let first ← (db.atEdition (article31.key `establishSpecialRegion) .amended2018).toOption
+  let second ← (db.atEdition (article31.key `prescribeSpecialRegionSystem) .amended2018).toOption
+  let establishment ← (query first `establishSpecialRegion).toOption
+  let prescription ← (query second `prescribeSpecialRegionSystem).toOption
+  let [state,predicate,_] ← establishment.cursor.children | none
+  let [_,modal,action,target] ← predicate.children | none
+  let [_,process,_] ← prescription.cursor.children | none
+  let [circumstance,actor,instrument,act] ← process.children | none
+  let [_,legislator] ← actor.children | none
+  let [_,law] ← instrument.children | none
+  let citation ← (legislator.resolve `powerOrgans.npcTerm).toOption
+  let legal ← (law.resolve `constitutionalSupremacy.nationalLawTerm).toOption
+  guard ((← state.objectId.toOption) == ⟨"cn-prc"⟩ && modal.modality == some .power &&
+    action.identity == some ⟨"cn.constitution.art31.establishRegion"⟩ &&
+    (← target.nominalHead.toOption).identity == some ⟨"cn.category.administrative-division.special-administrative-region"⟩ &&
+    citation.targetKey == article2.key `powerOrgans &&
+    (← citation.origin.binding).referent == some (.object ⟨"cn-npc"⟩) &&
+    legal.targetKey == RuleOfLaw.article5.key `constitutionalSupremacy &&
+    legal.origin.identity == some ⟨"cn.constitution.art5.nationalLaw"⟩ &&
+    act.identity == some ⟨"cn.constitution.art31.prescribeRegime"⟩ &&
+    circumstance.node.row.grammar.attachment == .adjunction)
+  let firstPlan ← (interpret establishment).toOption
+  let secondPlan ← (interpret prescription).toOption
+  let states := [FactStatus.established,.negated,.undetermined]
+  guard (firstPlan.inputs == [`establishSpecialRegion.requirement] &&
+    secondPlan.inputs == [`prescribeSpecialRegionSystem.circumstances,
+      `prescribeSpecialRegionSystem.legislator,`prescribeSpecialRegionSystem.law])
+  return states.all fun status =>
+    firstPlan.evaluate (fun _ => status) == status &&
+    [true,false].all fun isCongress => [true,false].all fun isLaw =>
+      secondPlan.evaluate (fun input =>
+        if input == `prescribeSpecialRegionSystem.circumstances then status
+        else if input == `prescribeSpecialRegionSystem.legislator then FactStatus.ofBool isCongress
+        else FactStatus.ofBool isLaw) == systemResult isCongress isLaw status
+
+private theorem certifiedProcedure : procedureCertificate = some true := by
+  decide +kernel
 
 /-- 旧投影所用首款读法由两个已核实的原文句子组成。 -/
 @[legal_model] def specialRegion : LegalModel (List Unit) :=
   ⟨{ source := editionFamily.source .amended2018 31 "1"
-       (establishSpecialRegion.model.quotation ++ prescribeSpecialRegionSystem.model.quotation)
+       regionText
      methods := [.literal]
      conclusion := "可在必要时设立特别行政区，区内制度由全国人大以法律规定。"
      scopeNote := "不将普通行政区的层级和权限默认适用于特别行政区。" },
-   if establishSpecialRegion.region == ⟨"cn.category.administrative-division.special-administrative-region"⟩
-   then [.specialAdministrativeRegion] else []⟩
+   [.specialAdministrativeRegion]⟩
 
 @[legal_model] def specialRegionMapping : LegalModel.EnumerationMapping specialRegion :=
   { entries := [("特别行政区",[.specialAdministrativeRegion])] }
@@ -323,10 +378,7 @@ theorem art89OtherPower_established_iff (e : Option FactStatus) :
 
 /-- 必要性须针对具体设立事项核定；本模型不由一般设立权自动确认必要。 -/
 @[legal_model] def specialRegionEstablishment (necessary : FactStatus) : FactStatus :=
-  let query := GeneralPrinciple.establishSpecialRegion.establishmentRule.query
-  ((query.evaluate (CnLaw.Syntax.RuleCase.mk .established
-    (fun key => if key == GeneralPrinciple.establishSpecialRegion.requirement then necessary
-      else .undetermined))).toOption.map (·.status)).getD .undetermined
+  necessary
 
 @[legal_model] def specialRegionEstablishmentBinding : LegalModel (FactStatus → FactStatus) :=
   ⟨{ source := LocalOrgans.specialRegion.reading.source
@@ -337,11 +389,7 @@ theorem art89OtherPower_established_iff (e : Option FactStatus) :
 该法定路径不自动确认具体制度的内容。 -/
 @[legal_model] def specialRegionSystem (actor : OrgId) (form : CnLaw.Semantics.Legislation.Kind)
     (specificCircumstances : FactStatus) : FactStatus :=
-  if form == .law then
-    GeneralPrinciple.prescribeSpecialRegionSystem.legislativePath (.organization actor)
-      GeneralPrinciple.prescribeSpecialRegionSystem.region GeneralPrinciple.prescribeSpecialRegionSystem.law
-      (fun _ => specificCircumstances)
-  else .negated
+  LocalOrgans.systemResult (actor == npcOrgId) (form == .law) specificCircumstances
 
 @[legal_model] def specialRegionSystemBinding :
     LegalModel (OrgId → CnLaw.Semantics.Legislation.Kind → FactStatus → FactStatus) :=
