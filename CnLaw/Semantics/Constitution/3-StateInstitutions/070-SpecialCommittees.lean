@@ -157,6 +157,12 @@ formalized_article article70
 end CnLaw.Semantics.Constitution.SpecialCommittees
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
+import CnLaw.Kernel.Syntax.Tree.Predication
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+import CnLaw.Semantics.Constitution.History
 import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
 import CnLaw.Kernel.Syntax.Query.SourceQueries.Cases
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«070-SpecialCommittees»
@@ -166,7 +172,8 @@ open CnLaw.Semantics.Constitution.SpecialCommittees
 open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
 open CnLaw.Semantics.Constitution.CongressStatus (standing)
 
-private def rows := article70.reviewProjection.get.sentences
+private def rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites
+  [article70] article70).getD []
 private def reference := CnLawNational.N.Constitution.S001.i_152.rules ++ CnLawNational.N.Constitution.S001.i_153.rules
 #guard rows.length == 18 && (rows.map (·.source.provision.edition)).eraseDups.length == 6
 #guard reference.map (·.kind) == [.power,.procedure,.duty]
@@ -189,17 +196,60 @@ private def listed : List ObjectId := [
   ⟨"cn-npc-finance-economy-committee"⟩, ⟨"cn-npc-education-science-culture-health-committee"⟩,
   ⟨"cn-npc-foreign-affairs-committee"⟩, ⟨"cn-npc-overseas-chinese-committee"⟩]
 private def additional : ObjectId := ⟨"not-listed"⟩
--- The need-to-establish reading attaches to the actual nominal head
--- and its complement is the same legal establishment action.
-#guard editions.all fun edition =>
-  ((establishment.retainedSyntax edition).join).any fun tree =>
-    tree.positionedSubtrees.any fun (path, node) =>
-      node.value.cat.dependency == some .acl &&
-      (tree.relativeHeadAt? path).any (fun head =>
-        (tree.subtreeAt head).any fun part =>
-          (PhraseStructure.Tree.terminals part).map (·.2.text) == ["专门委员会"]) &&
-      node.subtrees.any (fun part => part.value.cat.dependency == some .xcomp &&
-        (PhraseStructure.Tree.terminals part).map (·.2.text) == ["设立"])
+open CnLaw.Syntax.Static
+open CnLaw.Semantics.Constitution
+open CnLaw.Semantics.Constitution.GeneralPrinciple (article1 article2)
+open CnLaw.Semantics.Constitution.CongressStatus (article57)
+
+private def database70 := History.registryFor [article1,article2,article57,article70]
+
+private def qualificationGeometry70 (edition : Edition) : Bool := (show Option Bool from do
+  let db ← database70.toOption
+  let s ← (db.atEdition (article70.key `establishment) edition).toOption
+  let q := (← (query s `establishment.qualification).toOption).cursor
+  let clause ← q.parent?
+  guard (clause.node.row.grammar.dependency == some .acl)
+  let nominal ← clause.parent?
+  let head ← nominal.nominalHead.toOption
+  let category ← (query s `establishment.category).toOption
+  let complement ← q.role .xcomp
+  let requested ← (query s `establishment.requestedAction).toOption
+  let needed ← (query s `establishment.necessary).toOption
+  let action ← (query s `establishment.establish).toOption
+  return head.id == category.id && head.node.row.shape == .token "专门委员会" &&
+    complement.id == requested.id && complement.node.row.shape == .token "设立" &&
+    complement.identity == action.cursor.identity && needed.cursor.identity.isSome
+  ).getD false
+
+private def sharedGeometry70 (edition : Edition) : Bool := (show Option Bool from do
+  let db ← database70.toOption
+  let s ← (db.atEdition (article70.key `billWork) edition).toOption
+  let root ← Cursor.at? s (s.record.tree.index.nodes.size - 1)
+  let predicate ← (← root.children)[1]?
+  let direct ← predicate.children
+  let modifier ← direct[0]?
+  let phrase ← direct[2]?
+  let verbGroup ← (← phrase.children)[0]?
+  let group ← verbGroup.coordination
+  let expected ← ([`billWork.study,`billWork.consider,`billWork.draft] : List Lean.Name).mapM
+    (fun key => (query s key).toOption.map Hit.cursor)
+  let children ← verbGroup.children
+  let exact ← [0,2,4].mapM (fun i => children[i]?)
+  guard (group.members.map (·.id) == expected.map (·.id) &&
+    group.members.map (·.id) == exact.map (·.id))
+  guard (modifier.node.row.grammar.dependency == some .advmod &&
+    modifier.node.row.grammar.distribution == .distributive)
+  let subject := (← (query s `billWork.unit).toOption).cursor
+  let object := (← (query s `billWork.bill).toOption).cursor
+  let frames ← expected.mapM fun v => v.predication.toOption
+  return frames.length == 3 && frames.all (fun frame =>
+    frame.distributed.map (·.id) == [modifier.id] &&
+    (frame.subject.nominalHead.toOption.map (·.id)) == some subject.id &&
+    (frame.object.nominalHead.toOption.map (·.id)) == some object.id &&
+    frame.modality == some .duty)
+  ).getD false
+
+#guard editions.all qualificationGeometry70
 #guard editions.all fun edition => (establishment.modelAt edition).any fun model =>
   let (issuer, kind, action, named, mayEstablish) := model.expected
   issuer == powerOrgans.npc && kind == .power && action == ⟨"cn.constitution.art70.establish"⟩ &&
@@ -267,26 +317,8 @@ private def billGeometry70 (edition : CnLaw.Semantics.Constitution.Edition) :
     let relevant ← (bill.ownerAlong? [.amod]).bind (·.value)
     return (action,category,leaders,leadership,target,relevant)
 
--- The shared raw geometry must point to the exact same three native heads.
-#guard editions.all fun edition =>
-  let sources := (article70.nativeSourcesAt edition).filter
-    (·.reading.source.provision.paragraph == "2")
-  let review := rows.filter fun row => sources.any (fun source =>
-    row.source.provision.referenceKey == source.reading.source.provision.referenceKey &&
-    row.source.quotation == source.reading.source.quotation)
-  match sources, review with
-  | [source], [row] =>
-    match source.predicateFrames? with
-    | some frames =>
-      let edges := row.sharedAdjunctAttachments.filter (·.source == [1,0])
-      edges == [⟨[1,0],[1,2,0,0],.distributive⟩,
-        ⟨[1,0],[1,2,0,2],.distributive⟩, ⟨[1,0],[1,2,0,4],.distributive⟩] &&
-      frames.length == 3 &&
-      frames.map (fun frame => frame.headSource.toList) == edges.map (·.target) &&
-      frames.all (fun frame =>
-        (frame.argumentAt? .advmod).any (fun argument => argument.source.toList == [1,0]))
-    | none => false
-  | _, _ => false
+-- The original shared modifier and each action retain the exact selected source occurrence.
+#guard editions.all sharedGeometry70
 
 private def billOperations70 := [billWork.study,billWork.consider,billWork.draft]
 
