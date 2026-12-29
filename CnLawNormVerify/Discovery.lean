@@ -1,3 +1,4 @@
+import CnLawNormVerify.StaticPositions
 import CnLawNormVerify.CheckedAspect
 import CnLawNormVerify.MeaningReferences
 import CnLaw.Kernel.Syntax.Article
@@ -296,49 +297,11 @@ private def sourcePieces (tree : Prepared Label Bindings) :
   unless markers.map Prod.fst == pieces.map Prod.fst do throw .invalidTree
   return pieces.zipWith (fun (text,bound) (_,marker) => (text, bound || marker)) markers
 
-private structure StaticPosition where
-  owner : Name
-  key : String
-  source : SourceText
-  pieces : Array (String × Bool)
+open CnLawNormVerify.StaticPositions
 
-/- Printed positions are inventory, not independent witnesses. Coverage
-can force all cuts here without affecting production point selection. -/
-open CnLaw.Syntax.Static in
-private def positionsFor {E : Type} (article : Article E Label Bindings)
-    (family : CnLaw.Edition.Family E) : Except Failure (Array StaticPosition) := do
-  letI := article.domain.equal
-  unless article.instrument == family.instrument &&
-      family.registered.map Prod.fst == article.domain.editions do throw .wrongSource
-  let mut rows := #[]
-  for sentence in article.sentences do
-    let changes ← article.plan sentence
-    let mut cache : Std.TreeMap Nat (Array (String × Bool)) := {}
-    for ((edition, named), i) in family.registered.zipIdx do
-      unless article.scope.contains i && sentence.scope.contains i do continue
-      let [(_,number)] := sentence.numbers.filter (·.1.contains i) | throw .conflict
-      let [(_,address)] := sentence.addresses.filter (·.1.contains i) | throw .conflict
-      let (cut, tree) ← changes.segmentAt edition
-      let pieces ← match cache[cut]? with
-        | some pieces => pure pieces
-        | none => sourcePieces tree
-      cache := cache.insert cut pieces
-      let src := SourceText.inEdition named.reference number address.key tree.index.text
-      rows := rows.push ⟨article.symbols ++ sentence.owner, (article.key sentence.owner).key, src, pieces⟩
-  return rows
-
-private abbrev FamilyTable := Std.HashMap Expr (Array Name)
-
-/-- Build the domain index once per scan, also for a filtered owner set. -/
-private def indexedFamilies (env : Environment) : MetaM FamilyTable := do
-  let mut index : FamilyTable := {}
-  for j in [:env.header.moduleNames.size] do
-    for family in editionFamilyTag.ext.getModuleEntries env j do
-      let ty := (← getConstInfo family).type
-      unless ty.isAppOf ``CnLaw.Edition.Family do continue
-      let some edition := ty.getAppArgs[0]? | continue
-      index := index.insert edition ((index.getD edition #[]).push family)
-  return index
+private def positionsFor {E : Type} (article : CnLaw.Syntax.Static.Article E
+    CnLaw.Syntax.Static.Label CnLaw.Syntax.Static.Bindings) (family : CnLaw.Edition.Family E) :=
+  collect (fun _ _ _ => sourcePieces) article family
 
 private unsafe def realizedMappings (index : FamilyTable) (i : ModuleIdx)
     (recordRetained : String → Name → SourceText → MetaM Unit) : MetaM Unit := do
@@ -348,7 +311,7 @@ private unsafe def realizedMappings (index : FamilyTable) (i : ModuleIdx)
     let some edition := info.type.getAppArgs[0]? | throwError "Missing article domain: {decl}"
     let #[family] := index.getD edition #[] | throwError "Missing or ambiguous edition family for {decl}"
     let expr ← Meta.mkAppM ``positionsFor #[mkConst decl,mkConst family]
-    let result ← Meta.evalExpr (Except CnLaw.Syntax.Static.Failure (Array StaticPosition))
+    let result ← Meta.evalExpr (Except CnLaw.Syntax.Static.Failure (Array (Position (Array (String × Bool)))))
       (← Meta.inferType expr) expr
     let .ok rows := result | throwError "Invalid source inventory for {decl}"
     for row in rows do
