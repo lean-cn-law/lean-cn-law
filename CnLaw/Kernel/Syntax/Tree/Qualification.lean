@@ -626,19 +626,36 @@ def AscribedAction.statutoryConduct (a : AscribedAction s) (event : T)
     ⟨s.record.site,basis.occurrence.id,event,.applicability basis.law (some provision) op person matter⟩,
     ⟨s.record.site,a.predicate.id,event,.qualifiedRelation person op provision matter⟩⟩
 
+/-- No global identity is inferred from a date, spelling or declaration
+name. A valid source-only predicate has a unique modality binding with no
+object/referent. Conflicting or unresolved references are not absence. -/
+def Cursor.predicateOccurrence (c : Cursor s) : Except Failure SourcePredicateOccurrence := do
+  unless c.node.children.isEmpty && c.node.row.grammar.category == .lex .VERB do
+    throw .wrongSource
+  if let .ok id := c.objectId then return ⟨c.id,some id⟩
+  unless !c.node.row.grammar.references.any (fun link =>
+      match link with | .exported .. => true | _ => false) do throw .wrongSource
+  let binding ← c.bound
+  unless binding.identity.isNone && binding.referent.isNone && c.modality.isSome do
+    throw .wrongSource
+  return ⟨c.id,none⟩
+
+def Cursor.objectOccurrence (c : Cursor s) : Except Failure SourceObjectOccurrence := do
+  return ⟨c.id,← c.objectId⟩
+
 /-- An actual typed state of the supplied person, not a relation of the person
 to itself. A branch with a real object uses the ordinary relation keys. -/
 private def Cursor.directQualifiedObject (obj : Cursor s) :
-    Except Failure (ObjectId × List ObjectId) := do
+    Except Failure (SourceObjectOccurrence × List SourceObjectOccurrence) := do
   let head ← obj.nominalHead
   let some parts := obj.children | throw .invalidTree
-  if parts.isEmpty then return (← obj.objectId,[])
+  if parts.isEmpty then return (← obj.objectOccurrence,[])
   let modifiers := parts.filter (·.id != head.id)
   unless head.node.children.isEmpty && parts.any (·.id == head.id) &&
       modifiers.all (fun m => m.node.children.isEmpty &&
         [some UD.DepRel.nmod,some .amod,some .compound].contains m.node.row.grammar.dependency)
     do throw .wrongSource
-  return (← head.objectId, ← modifiers.mapM Cursor.objectId)
+  return (← head.objectOccurrence, ← modifiers.mapM Cursor.objectOccurrence)
 
 /-- Read the actual marked group branch. The compiler already projects an
 explicit grouped observation to the named head; it does not observe objects
@@ -665,8 +682,8 @@ private def Cursor.circumstanceDemand (branch : Cursor s) (event : T)
       unless parts.map (·.id) == [head.id,obj.id] do throw .wrongSource
       let (target,qualifiers) ← obj.directQualifiedObject
       match qualifiers with
-      | [] => pure (FactRole.relation person op target)
-      | [q] => pure (FactRole.qualifiedRelation person op q target)
+      | [] => pure (FactRole.relation person op target.identity)
+      | [q] => pure (FactRole.qualifiedRelation person op q.identity target.identity)
       | _ => throw .conflict
     | _ => throw .wrongSource
   return (input,⟨s.record.site,head.id,event,role⟩)
@@ -769,12 +786,14 @@ def AscribedAction.participantConduct (a : AscribedAction s) (event : T)
   let some (prep,body) := scope.adposition .obl | throw .wrongSource
   unless prep.binding.bind (·.meaning) == some (.participantRole role) do throw .wrongSource
   let (target,qualifiers) ← obj.directQualifiedObject
-  let op ← a.predicate.objectId
+  let predicate ← a.predicate.predicateOccurrence
+  let subject ← (← a.position.holder.nominalHead).objectOccurrence
   let some group := body.projectedGroup | throw .missingEvidence
   unless group.modifiers.isEmpty do throw .missingEvidence
   group.members.mapM fun member => do
-    let participant ← (← member.nominalHead).objectId
-    return ⟨s.record.site,member.id,event,.participation person op role participant target qualifiers⟩
+    let participant ← (← member.nominalHead).objectOccurrence
+    return ⟨s.record.site,member.id,event,.participation {
+      predicate, subject, role := .thematic role, participant, target, qualifiers, beneficiary := some person }⟩
 
 /-- Keep the independently sourced applicability and performance even
 when the rule does not apply. -/

@@ -261,27 +261,29 @@ private def Scope.active (plan : Scope Result)
     ⟨fun facts => withException (plan.premise.evaluate facts) (exceptionPlan.evaluate facts),
       plan.premise.inputs ++ exceptionPlan.inputs⟩
 
-private def scopeAtUsing {Result : Type} (atom : Lean.Name → Facts → Result)
+private def scopeAtUsingLocated {Result : Type} (atom : Lean.Name → Facts → Result)
     (group : ConditionGrouping → Result → List Result → Result)
     (withException : Result → Result → Result)
-    (hit : Hit s name) : Except ConditionError (Scope Result) := do
+    (id : Nat) (root : Occurrence Grammar Value)
+    (_located : s.record.tree.index.nodes[id]? = some root) :
+    Except ConditionError (Option (Scope Result)) := do
   -- Walk backwards over postorder spans. An independent subtree occupies
   -- one child slot but its own conditions belong to its own query.
-  let mut stop := hit.id + 1
+  let mut stop := id + 1
   let mut active := []
   let mut excluded : Std.TreeMap Nat Nat := {}
-  for _ in List.range (stop - hit.node.start) do
-    if stop <= hit.node.start then break
+  for _ in List.range (stop - root.start) do
+    if stop <= root.start then break
     let i := stop - 1
     let some node := s.record.tree.index.nodes[i]? | throw .invalidScope
     active := (i, node) :: active
-    if i != hit.id && node.row.use == .independent then
+    if i != id && node.row.use == .independent then
       excluded := excluded.insert node.start i
       stop := node.start
     else stop := i
   let mut stack : List (Use × Option (Scope Result)) := []
   for (i, node) in active do
-    if i != hit.id && node.row.use == .independent then
+    if i != id && node.row.use == .independent then
       stack := (.independent, none) :: stack
       continue
     let n := node.children.length
@@ -304,12 +306,31 @@ private def scopeAtUsing {Result : Type} (atom : Lean.Name → Facts → Result)
     if plan.isNone && exceptionPlan.isSome then throw .missingOperand
     let scope := plan.map fun premise => { premise, exceptionPlan : Scope Result }
     stack := (node.row.use, scope) :: stack.drop n
-  let [(_, some result)] := stack | throw .missingRoot
+  let [(_, result)] := stack | throw .invalidScope
+  let some result := result | return none
   let mut seen : Std.TreeSet Lean.Name Lean.Name.cmp := {}
   for input in (result.active withException).inputs do
     if seen.contains input then throw .duplicateInput
     seen := seen.insert input
-  return result
+  return some result
+
+
+private def scopeAtUsing {Result : Type} (atom : Lean.Name → Facts → Result)
+    (group : ConditionGrouping → Result → List Result → Result)
+    (withException : Result → Result → Result)
+    (hit : Hit s name) : Except ConditionError (Scope Result) := do
+  let some plan ← scopeAtUsingLocated atom group withException hit.id hit.node hit.located |
+    throw .missingRoot
+  return plan
+
+/-- The same condition fold over one proven actual occurrence. A well-formed
+condition-free constituent is none; malformed inputs still fail closed. -/
+def interpretAssessmentAt (id : Nat) (node : Occurrence Grammar Value)
+    (located : s.record.tree.index.nodes[id]? = some node) :
+    Except ConditionError (Option (CompiledCondition Facts ConditionAssessment)) :=
+  (scopeAtUsingLocated (fun input facts => ConditionAssessment.atom input (facts input))
+    ConditionAssessment.group ConditionAssessment.withException id node located).map
+      (Option.map fun plan => plan.active ConditionAssessment.withException)
 
 private def scopeAt (hit : Hit s name) : Except ConditionError (Scope FactStatus) :=
   scopeAtUsing (fun input facts => facts input) ConditionGrouping.evaluate

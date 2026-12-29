@@ -1,9 +1,11 @@
 import CnLaw.Kernel.Syntax.Article
 import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
+import CnLaw.Kernel.Syntax.Tree.Predication
+import CnLaw.Kernel.Syntax.Tree.Facts
 import CnLaw.Kernel.Syntax.Source.EditionRegistry
 
 namespace NativeMixedConditionInputs
-open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.Organization CnLaw.LegalModel
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.LegalModel
 edition_family for registered "native-mixed-condition-inputs" titled "Native mixed condition inputs" where
   enacted ("initial",20260101)
   amended ("later",20270101)
@@ -44,105 +46,90 @@ formalized_article fixture retained_from .enactedinitial where
     | PUNCT "."
 
 private def states := [FactStatus.established,.negated,.undetermined]
-private def observe (first second clash : FactStatus) : SourceConditionEvidence := ⟨fun source =>
-  match source.role, source.content with
-  | .root, .predicate frame =>
-    if frame.headSource == source.binding.source &&
-      frame.predicate == some prohibition.conflict &&
-      frame.membersAt? .obl == some [prohibition.standard] then clash else .undetermined
-  | .nsubj, _ =>
-    if source.binding.value == prohibition.first then first
-    else if source.binding.value == prohibition.second then second else .undetermined
-  | _, _ => .undetermined⟩
 
--- The actual generated rule has a typed classification function and an
--- independent local fact. The case reader supplies no synthetic positional
--- subject or predicate list; the selected native grouping determines them.
-#guard [Edition.enactedinitial,Edition.amendedlater].all fun edition =>
-  (prohibition.rule.queryAt edition).any fun q =>
-    q.hasSelectedProvision && q.tree.matchesReading q.reading &&
-    states.all fun scope => states.all fun first => states.all fun second => states.all fun clash =>
-      let expected := scope.and ((first.or second).and clash)
-      let classify := fun key => if key == prohibition.first then first
-        else if key == prohibition.second then second else .undetermined
-      q.value.activeStatus (scope,classify,clash) == expected &&
-      (q.evaluate (RuleCase.mk scope (observe first second clash))).toOption.any fun answer =>
-        answer.candidate.expected == .prohibition && answer.status == expected
+private abbrev Input := Static.Article Edition Label Bindings
 
-private def inputKey (tree : ClauseTree ReviewTypeBinding) (field : Lean.Name) : Option Lean.Name :=
-  match tree.fieldOccurrence? field with
-  | some (_,node) => node.value.cat.conditionInput
-  | none => none
+-- Independent fixture source text; not a quotation reconstructed from the tree.
+private def selectedRegistry (a : Input)
+    (print : Lean.Name → Option (ArticleId × String × String)) : Option (Registry Edition) := do
+  let pin := fun (id : ProvisionId) (e : Edition) => do
+    let sentence ← a.sentences.find? fun s => a.key s.owner == id
+    let ref ← editionFamily.reference? e
+    let (number,para,words) ← print sentence.owner
+    return (⟨id,⟨"fixture","mixed-digest",number,[← para.toNat?]⟩,.paragraph para,
+      LawSource.SourceText.inEdition ref number para words⟩ : Site)
+  (registry editionFamily.reference? (fun id ref => do
+    let e ← articleOrdinals.editions.find? fun e => editionFamily.reference? e == some ref
+    pin id e) pin [a]).toOption
 
-#guard
-  let source := prohibition.rule.query.tree
-  (do
-    let first ← inputKey source ``prohibition.first
-    let second ← inputKey source ``prohibition.second
-    let clash ← inputKey source ``prohibition.conflict
-    let correct := [(first,.established),(second,.undetermined),(clash,.negated)]
-    let read := fun observations =>
-      (ObservedConditionInput.fromObservations source observations : Option ((ObjectId → FactStatus) × FactStatus))
-    let (classify,clashStatus) ← read correct
-    return classify prohibition.first == .established && classify prohibition.second == .undetermined &&
-      classify prohibition.standard == .undetermined && clashStatus == .negated &&
-      (read [(first,.established),(clash,.negated)]).isNone &&
-      (read [(second,.undetermined),(first,.established),(clash,.negated)]).isNone &&
-      (read [(first,.established),(first,.negated),(clash,.negated)]).isNone &&
-      (read [(clash,.negated),(first,.established),(second,.undetermined)]).isNone : Option Bool) == some true
+private def mixedRegistry := selectedRegistry fixture fun n =>
+  if n == `prohibition then some (1,"1","Rules or orders must not conflict with law.")
+  else if n == `multiple then some (1,"2","A or Buses A or C in D or E.") else none
 
--- Two distinct native groups can legally refer to the same object identity.
--- Group membership separates their independent observations, not object name.
-#guard
-  let source := multiple.syntax
-  (do
-    let hA ← inputKey source ``multiple.holderA
-    let hB ← inputKey source ``multiple.holderB
-    let tA ← inputKey source ``multiple.targetA
-    let tC ← inputKey source ``multiple.targetC
-    let (holder,target) ← (ObservedConditionInput.fromObservations source
-      [(hA,.established),(hB,.negated),(tA,.undetermined),(tC,.established)] :
-        Option ((ObjectId → FactStatus) × (ObjectId → FactStatus)))
-    return holder multiple.holderA == .established && target multiple.holderA == .undetermined &&
-      holder multiple.targetC == .undetermined && target multiple.holderB == .undetermined : Option Bool) == some true
+private def prohibitionChecks (edition : Edition) : Option Bool := do
+  let db ← mixedRegistry
+  let s ← (db.atEdition (fixture.key `prohibition) edition).toOption
+  let hit ← (query s `prohibition.rule).toOption
+  let plan ← (interpretAssessment hit).toOption
+  let first ← (query s `prohibition.first).toOption
+  let second ← (query s `prohibition.second).toOption
+  let clash ← (query s `prohibition.conflict).toOption
+  let modal ← (query s `prohibition.kind).toOption
+  let standard ← (query s `prohibition.standard).toOption
+  let parent ← clash.cursor.parent?
+  let oblique ← parent.role .obl
+  let (_,actualStandard) ← oblique.adposition .obl
+  let keys := [`prohibition.first,`prohibition.second,`prohibition.conflict]
+  guard (plan.inputs == keys && actualStandard.id == standard.id &&
+    modal.cursor.modality == some .prohibition &&
+    standard.cursor.identity == some ⟨"fixture.mixed.standard"⟩)
+  let changed ← certify (s.record.tree.rows.set first.id
+    {first.node.row with input := none})
+  guard (changed.index.text == s.record.tree.index.text && !validate s s.record.site changed.rows)
+  return (evidence first).site == (evidence second).site &&
+    (evidence clash).site == s.record.site &&
+    states.all fun scope => states.all fun a => states.all fun b => states.all fun c =>
+      let facts := fun name => ((keys.zip [a,b,c]).lookup name).getD .undetermined
+      let answer := plan.evaluate facts
+      scope.and answer.status == scope.and ((a.or b).and c) &&
+        answer.observations == keys.zip [a,b,c]
 
--- One whole-plan object provider may legally observe distinct objects
--- across several native groups. A product with two map slots, however,
--- cannot accept that same third group's evidence as its second map. Three
--- typed map slots preserve the independently selected sources, including
--- the same A object in two different groups.
-#guard
-  let source := multiple.syntax
-  (do
-    let hA ← inputKey source ``multiple.holderA
-    let hB ← inputKey source ``multiple.holderB
-    let tA ← inputKey source ``multiple.targetA
-    let tC ← inputKey source ``multiple.targetC
-    let cD ← inputKey source ``multiple.contextD
-    let cE ← inputKey source ``multiple.contextE
-    let first := [(hA,.established),(hB,.negated)]
-    let second := [(tA,.undetermined),(tC,.established)]
-    let third := [(cD,.negated),(cE,.established)]
-    let all := first ++ second ++ third
-    let flat ← (ObservedConditionInput.fromObservations source (second ++ third) : Option (ObjectId → FactStatus))
-    let (holder,target,context) ← (ObservedConditionInput.fromObservations source all :
-      Option ((ObjectId → FactStatus) × ((ObjectId → FactStatus) × (ObjectId → FactStatus))))
-    return flat multiple.targetA == .undetermined && flat multiple.targetC == .established &&
-      flat multiple.contextD == .negated && flat multiple.contextE == .established &&
-      holder multiple.holderA == .established && target multiple.holderA == .undetermined &&
-      context multiple.contextD == .negated && context multiple.contextE == .established &&
-      (ObservedConditionInput.fromObservations source all : Option ((ObjectId → FactStatus) × (ObjectId → FactStatus))).isNone : Option Bool) == some true
+#guard [Edition.enactedinitial,.amendedlater].all fun e => prohibitionChecks e == some true
 
--- Removing the actual collection scope cannot be disguised by identical
--- text, condition keys or values and must reject the mixed typed input.
-#guard [Edition.enactedinitial,Edition.amendedlater].all fun edition =>
-  (prohibition.rule.queryAt edition).any fun q =>
-    let changed : ClauseTree ReviewTypeBinding := q.tree.fold fun label children =>
-      let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
-      if label.cat.conditionCollection then node.annotate (fun cat => { cat with conditionCollection := false }) else node
-    changed.components.map (·.text) == q.tree.components.map (·.text) &&
-      ({q with originCertificate := none, tree := changed}.evaluate
-        (RuleCase.mk .established (observe .established .negated .established))).toOption.isNone
+-- Source identity separates the same A value in independent subject and
+-- object groups. Legacy positional map arities are not the evidence API.
+private def multipleChecks (edition : Edition) : Option Bool := do
+  let db ← mixedRegistry
+  let s ← (db.atEdition (fixture.key `multiple) edition).toOption
+  let hA ← (query s `multiple.holderA).toOption
+  let tA ← (query s `multiple.targetA).toOption
+  let h ← (query s `multiple.holders).toOption
+  let t ← (query s `multiple.targets).toOption
+  let c ← (query s `multiple.contexts).toOption
+  let hp ← (interpretAssessment h).toOption
+  let tp ← (interpretAssessment t).toOption
+  let cp ← (interpretAssessment c).toOption
+  let root ← (query s `multiple).toOption
+  let all ← (interpretAssessment root).toOption
+  let keys := [`multiple.holderA,`multiple.holderB,`multiple.targetA,`multiple.targetC,
+    `multiple.contextD,`multiple.contextE]
+  guard (hp.inputs == keys.take 2 && tp.inputs == (keys.drop 2).take 2 &&
+    cp.inputs == keys.drop 4 && all.inputs == keys && hA.id != tA.id &&
+    hA.cursor.identity == tA.cursor.identity && (evidence hA).first != (evidence tA).first)
+  let facts := fun name => ((keys.zip [.established,.negated,.undetermined,.established,.negated,.established]).lookup name).getD .undetermined
+  let role := FactRole.state ⟨"fixture.case.person"⟩ ⟨"fixture.mixed.A"⟩
+  let hk : FactKey Nat := ⟨s.record.site,hA.id,1,role⟩
+  let tk : FactKey Nat := ⟨s.record.site,tA.id,1,role⟩
+  return (hp.evaluate facts).status == .established && (tp.evaluate facts).status == .established &&
+    (cp.evaluate facts).status == .established && (all.evaluate facts).status == .established &&
+    hk.read [(hk,.established),(tk,.undetermined)] == .established &&
+    tk.read [(hk,.established)] == .undetermined &&
+    hk.read [(hk,.established),(hk,.negated)] == .undetermined &&
+    ({hk with instanceId := 2}).read [(hk,.established)] == .undetermined &&
+    (query s `multiple.wrong).toOption.isNone
+
+#guard [Edition.enactedinitial,.amendedlater].all fun e => multipleChecks e == some true
+
 -- An edition-specific coordinator belongs to the matching actual condition
 -- operand. The stable condition is not assigned a spurious conjunct role.
 open Lean in
@@ -222,99 +209,89 @@ formalized_article sharedConditionFixture retained_from .enactedinitial where
       | NOUN "records" .obj => model retained := allSubject.item => { explanation := "Target of this independent action." }
     | PUNCT "."
 
-private def groupedSubjectEvidence (a p : FactStatus) : SourceConditionEvidence :=
-  ⟨fun source => if source.role == .nsubj && source.binding.value == groupedSubject.authority then a
-    else if source.role == .nsubj && source.binding.value == groupedSubject.person then p else .undetermined⟩
+private def sharedRegistry := selectedRegistry sharedConditionFixture fun n =>
+  if n == `groupedSubject then some (5,"1","authority or person must not force citizens, must protect citizens.")
+  else if n == `separatePredicates then some (5,"2","holders may read documents; must preserve documents.")
+  else if n == `allSubject then some (5,"3","inspectors, directors and auditors may inspect records; must preserve records.")
+  else none
 
-#guard [Edition.enactedinitial,.amendedlater].all fun edition =>
-  (groupedSubject.prohibition.queryAt edition).any (fun query =>
-    query.value.effect.governing.predicate == some groupedSubject.force &&
-    states.all (fun a => states.all (fun p =>
-      (query.evaluate (RuleCase.mk .established (groupedSubjectEvidence a p))).toOption.any fun answer =>
-        answer.status == a.or p && answer.subject.any (fun (_, selected) => selected == .group)))) &&
-  (groupedSubject.duty.queryAt edition).any (fun query =>
-    query.value.effect.governing.predicate == some groupedSubject.protect &&
-    states.all (fun a => states.all (fun p =>
-      (query.evaluate (RuleCase.mk .established (groupedSubjectEvidence a p))).toOption.any fun answer =>
-        answer.status == a.or p && answer.subject.any (fun (_, selected) => selected == .group))))
-#guard (groupedSubject.prohibition.queryAt .enactedinitial).any fun query =>
-  let wrong : ClauseTree ReviewTypeBinding := query.tree.fold fun label children =>
-    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
-    if label.cat.fields.contains ``groupedSubject.person then node.withDependency .obj else node
-  query.tree.components.map (·.text) == wrong.components.map (·.text) &&
-    ({query with tree := wrong, originCertificate := none}.evaluate
-      (RuleCase.mk .established (groupedSubjectEvidence .established .negated))).toOption.isNone
-#guard [Edition.enactedinitial,.amendedlater].all fun edition =>
-  (separatePredicates.firstRule.queryAt edition).any (fun query =>
-    query.value.effect.governing.predicate == some separatePredicates.read &&
-    (query.evaluate (RuleCase.mk .established (fun _ : ObjectId => FactStatus.established))).toOption.any
-      (fun answer => answer.status == .established)) &&
-  (separatePredicates.secondRule.queryAt edition).any (fun query =>
-    query.value.effect.governing.predicate == some separatePredicates.preserve &&
-    (query.evaluate (RuleCase.mk .established (fun _ : ObjectId => FactStatus.undetermined))).toOption.any
-      (fun answer => answer.status == .undetermined))
+private def groupedChecks (edition : Edition) : Option Bool := do
+  let db ← sharedRegistry
+  let s ← (db.atEdition (sharedConditionFixture.key `groupedSubject) edition).toOption
+  let first ← (query s `groupedSubject.prohibition).toOption
+  let second ← (query s `groupedSubject.duty).toOption
+  let force ← (query s `groupedSubject.force).toOption
+  let protect ← (query s `groupedSubject.protect).toOption
+  let f ← force.cursor.predication.toOption
+  let p ← protect.cursor.predication.toOption
+  let fp ← (first.cursor.predicationAssessment force.cursor).toOption
+  let pp ← (second.cursor.predicationAssessment protect.cursor).toOption
+  let keys := [`groupedSubject.authority,`groupedSubject.person]
+  let person ← (query s `groupedSubject.person).toOption
+  let changed ← certify (s.record.tree.rows.set person.id
+    {person.node.row with grammar := {person.node.row.grammar with dependency := some .obj}})
+  return f.subject.id == p.subject.id && f.modality == some .prohibition && p.modality == some .duty &&
+    f.object.id != p.object.id && f.object.identity == p.object.identity &&
+    fp.inputs == keys && pp.inputs == keys &&
+    changed.index.text == s.record.tree.index.text && !validate s s.record.site changed.rows &&
+    (first.cursor.predicationAssessment protect.cursor).toOption.isNone &&
+    states.all (fun a => states.all fun b =>
+      let facts := fun name => ((keys.zip [a,b]).lookup name).getD .undetermined
+      (fp.evaluate facts).status == a.or b && (pp.evaluate facts).status == a.or b)
 
+#guard [Edition.enactedinitial,.amendedlater].all fun e => groupedChecks e == some true
 
-private def allSubjectEvidence (a b c itemStatus : FactStatus) : SourceConditionEvidence :=
-  ⟨fun source => if source.role == .nsubj then
-    if source.binding.value == allSubject.inspectors then a
-    else if source.binding.value == allSubject.directors then b
-    else if source.binding.value == allSubject.auditors then c else .undetermined
-    else if source.role == .obj && source.binding.value == allSubject.item then itemStatus else .undetermined⟩
+private def separateChecks (edition : Edition) : Option Bool := do
+  let db ← sharedRegistry
+  let s ← (db.atEdition (sharedConditionFixture.key `separatePredicates) edition).toOption
+  let first ← (query s `separatePredicates.firstRule).toOption
+  let second ← (query s `separatePredicates.secondRule).toOption
+  let read ← (query s `separatePredicates.read).toOption
+  let preserve ← (query s `separatePredicates.preserve).toOption
+  let f ← read.cursor.predication.toOption
+  let p ← preserve.cursor.predication.toOption
+  let fp ← (first.cursor.predicationAssessment read.cursor).toOption
+  let pp ← (second.cursor.predicationAssessment preserve.cursor).toOption
+  let actor := f.subject
+  let changed ← certify (s.record.tree.rows.set actor.id {actor.node.row with group := some .any})
+  return f.subject.id == p.subject.id && f.modality == some .permission && p.modality == some .duty &&
+    f.object.id != p.object.id && f.object.identity == p.object.identity &&
+    fp.inputs == [`separatePredicates.holder] && pp.inputs == fp.inputs &&
+    (fp.evaluate (fun _ => .established)).status == .established &&
+    (pp.evaluate (fun _ => .undetermined)).status == .undetermined &&
+    changed.index.text == s.record.tree.index.text && !validate s s.record.site changed.rows
 
--- All three actual shared inputs occur before the itemStatus typed operand.
--- Every three-valued combination is checked against independently applied norms.
-#guard [Edition.enactedinitial,.amendedlater].all fun edition =>
-  (allSubject.firstRule.queryAt edition).any (fun query =>
-    query.value.effect.governing.predicate == some allSubject.inspect &&
-    (do
-      let aKey ← inputKey query.tree ``allSubject.inspectors
-      let bKey ← inputKey query.tree ``allSubject.directors
-      let cKey ← inputKey query.tree ``allSubject.auditors
-      let localKey ← inputKey query.tree ``allSubject.item
-      return states.all fun scope => states.all fun a => states.all fun b => states.all fun c =>
-        states.all fun itemStatus =>
-          (query.evaluate (RuleCase.mk scope (allSubjectEvidence a b c itemStatus))).toOption.any fun answer =>
-            answer.status == scope.and (((a.and b).and c).and itemStatus) &&
-            answer.observations == [(aKey,a),(bKey,b),(cKey,c),(localKey,itemStatus)]) == some true) &&
-  (allSubject.secondRule.queryAt edition).any (fun query =>
-    query.value.effect.governing.predicate == some allSubject.preserve &&
-    states.all fun a => states.all fun b => states.all fun c =>
-      (query.evaluate (RuleCase.mk .established (allSubjectEvidence a b c .negated))).toOption.any fun answer =>
-        answer.status == (a.and b).and c && answer.observations.length == 3)
+#guard [Edition.enactedinitial,.amendedlater].all fun e => separateChecks e == some true
 
--- A concrete positional binding must identify exactly the selected itemStatus
--- input, after the full structurally proven shared group. A plausible key
--- that occurs on the real subject is not a valid itemStatus positional key.
-#guard (allSubject.firstRule.queryAt .enactedinitial).any fun query =>
-  (do
-    let aKey ← inputKey query.tree ``allSubject.inspectors
-    let bKey ← inputKey query.tree ``allSubject.directors
-    let cKey ← inputKey query.tree ``allSubject.auditors
-    let localKey ← inputKey query.tree ``allSubject.item
-    let good := ConditionEvidence.withSubject (ConditionEvidence.single localKey (id : FactStatus → FactStatus))
-    let wrong := ConditionEvidence.withSubject (ConditionEvidence.single aKey (id : FactStatus → FactStatus))
-    let .ok (_,_,plan) := query.tree.prepareConditions good ``allSubject.firstRule | none
-    return plan.inputs == [aKey,bKey,cKey,localKey] &&
-      (query.tree.prepareConditions wrong ``allSubject.firstRule).toOption.isNone : Option Bool) == some true
+private def allChecks (edition : Edition) : Option Bool := do
+  let db ← sharedRegistry
+  let s ← (db.atEdition (sharedConditionFixture.key `allSubject) edition).toOption
+  let first ← (query s `allSubject.firstRule).toOption
+  let second ← (query s `allSubject.secondRule).toOption
+  let inspect ← (query s `allSubject.inspect).toOption
+  let preserve ← (query s `allSubject.preserve).toOption
+  let f ← inspect.cursor.predication.toOption
+  let p ← preserve.cursor.predication.toOption
+  let fp ← (first.cursor.predicationAssessment inspect.cursor).toOption
+  let pp ← (second.cursor.predicationAssessment preserve.cursor).toOption
+  let shared := [`allSubject.inspectors,`allSubject.directors,`allSubject.auditors]
+  let keys := shared ++ [`allSubject.item]
+  let actor := f.subject
+  let changed ← certify (s.record.tree.rows.set actor.id
+    {actor.node.row with grammar := {actor.node.row.grammar with dependency := some .obj}})
+  guard (fp.inputs == keys && pp.inputs == shared && f.subject.id == p.subject.id &&
+    f.modality == some .permission && p.modality == some .duty &&
+    changed.index.text == s.record.tree.index.text && !validate s s.record.site changed.rows)
+  return states.all fun scope => states.all fun a => states.all fun b => states.all fun c =>
+    states.all fun item =>
+      let facts := fun name => ((keys.zip [a,b,c,item]).lookup name).getD .undetermined
+      let answer := fp.evaluate facts
+      let other := pp.evaluate facts
+      scope.and answer.status == scope.and (((a.and b).and c).and item) &&
+        answer.observations == keys.zip [a,b,c,item] &&
+        other.status == (a.and b).and c && other.observations == shared.zip [a,b,c]
 
--- Mere relabelling of a single subject as a group cannot forge the source plan.
-#guard (separatePredicates.firstRule.queryAt .enactedinitial).any fun query =>
-  let wrong : ClauseTree ReviewTypeBinding := query.tree.fold fun label children =>
-    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
-    if label.cat.fields.contains ``separatePredicates.firstRule then node.withConditionSubject .group else node
-  ({query with tree := wrong, originCertificate := none}.evaluate
-    (RuleCase.mk .established (fun _ : ObjectId => FactStatus.established))).toOption.isNone
-
--- A same-quotation object annotation cannot lend its observation a
--- different independently governed role.
-#guard (allSubject.firstRule.queryAt .enactedinitial).any fun query =>
-  let wrong : ClauseTree ReviewTypeBinding := query.tree.fold fun label children =>
-    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
-    if label.cat.dependency == some .nsubj then node.withDependency .obj else node
-  query.tree.components.map (·.text) == wrong.components.map (·.text) &&
-    ({query with tree := wrong, originCertificate := none}.evaluate
-      (RuleCase.mk .established (allSubjectEvidence .established .established .established .established))).toOption.isNone
+#guard [Edition.enactedinitial,.amendedlater].all fun e => allChecks e == some true
 
 end NativeMixedConditionInputs
 

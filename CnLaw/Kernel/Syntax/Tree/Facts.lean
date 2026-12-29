@@ -11,6 +11,37 @@ def observed {K α : Type} [DecidableEq K] (rows : List (K × α)) (wanted : K) 
   let [(_,value)] := rows.filter (fun row => decide (row.1 = wanted)) | none
   return value
 
+/-- A predicate can be a real source occurrence without introducing a
+global legal object identity. The selected source site is on FactKey. -/
+structure SourcePredicateOccurrence where
+  occurrence : Nat
+  identity : Option ObjectId
+  deriving DecidableEq
+
+/-- A named object and its actual source occurrence are both necessary. -/
+structure SourceObjectOccurrence where
+  occurrence : Nat
+  identity : ObjectId
+  deriving DecidableEq
+
+/-- Syntactic subject attachment does not imply thematic agency. -/
+inductive ParticipationRole where
+  | grammaticalSubject
+  | thematic (role : ArgumentStructure.ThetaRole)
+  deriving DecidableEq
+
+/-- A source-bound observation. The source subject can be a legal class;
+a concrete case beneficiary does not change the source subject's identity. -/
+structure ParticipationEvidence where
+  predicate : SourcePredicateOccurrence
+  subject : SourceObjectOccurrence
+  role : ParticipationRole
+  participant : SourceObjectOccurrence
+  target : SourceObjectOccurrence
+  qualifiers : List SourceObjectOccurrence
+  beneficiary : Option ObjectId
+  deriving DecidableEq
+
 inductive FactRole where
   | relation (subject predicate target : ObjectId)
   | applicability (law : ObjectId) (provision : Option ObjectId) (operation holder item : ObjectId)
@@ -26,8 +57,7 @@ inductive FactRole where
   | assessment (body group standard : ObjectId)
   | statutoryBasis (law provision item : ObjectId)
   | state (person condition : ObjectId)
-  | participation (person predicate : ObjectId) (role : ArgumentStructure.ThetaRole)
-      (participant target : ObjectId) (qualifiers : List ObjectId)
+  | participation (evidence : ParticipationEvidence)
   deriving DecidableEq
 
 structure FactKey (T : Type) where

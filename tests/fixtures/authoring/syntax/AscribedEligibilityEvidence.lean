@@ -74,16 +74,26 @@ private def actual45 (e : Edition) : Bool := (show Option Bool from do
   let [state,society] ← (a.participantConduct event person .source).toOption | none
   let stateNode ← (query s `materialAssistance.providerState).toOption
   let societyNode ← (query s `materialAssistance.providerSociety).toOption
+  let target ← (query s `materialAssistance.assistance).toOption
+  let qualifier ← (query s `materialAssistance.material).toOption
+  let subject ← (query s `materialAssistance.citizen).toOption
+  let expected : ParticipationEvidence := {
+    predicate := ⟨verb.id,some ⟨"cn.constitution.art45.receive"⟩⟩
+    subject := ⟨subject.id,⟨"cn.constitution.citizen"⟩⟩
+    role := .thematic .source
+    participant := ⟨stateNode.id,⟨"cn-prc"⟩⟩
+    target := ⟨target.id,⟨"cn.constitution.art45.assistance"⟩⟩
+    qualifiers := [⟨qualifier.id,⟨"cn.constitution.art45.material"⟩⟩]
+    beneficiary := some person }
   guard (a.position.kind == .right && a.subject.isNone && d.plan.inputs == [citizen,ageKey,sickKey,lostKey] &&
     m.occurrence == a.position.holder.id && m.role == .membership person ⟨"cn-prc"⟩ ⟨"cn.constitution.citizen"⟩ &&
     age.occurrence == oldAge.id && age.role == .state person ⟨"cn.constitution.art45.oldAge"⟩ &&
     sick.occurrence == illness.id && sick.role == .state person ⟨"cn.constitution.art45.illness"⟩ &&
     lost.occurrence == loss.id && lost.role == .qualifiedRelation person lossId laborId abilityId &&
     state.occurrence == stateNode.id && society.occurrence == societyNode.id &&
-    state.role == .participation person ⟨"cn.constitution.art45.receive"⟩ .source
-      ⟨"cn-prc"⟩ ⟨"cn.constitution.art45.assistance"⟩ [⟨"cn.constitution.art45.material"⟩] &&
-    society.role == .participation person ⟨"cn.constitution.art45.receive"⟩ .source
-      ⟨"cn.constitution.art44.society"⟩ ⟨"cn.constitution.art45.assistance"⟩ [⟨"cn.constitution.art45.material"⟩] &&
+    state.role == .participation expected &&
+    society.role == .participation {expected with
+      participant := ⟨societyNode.id,⟨"cn.constitution.art44.society"⟩⟩} &&
     (a.participantConduct event person .goal).toOption.isNone)
   guard (states.all fun c => states.all fun x => states.all fun y => states.all fun z =>
     let facts := [(m,c),(age,x),(sick,y),(lost,z),(state,.established),(society,.negated)]
@@ -108,17 +118,19 @@ private def actual45 (e : Edition) : Bool := (show Option Bool from do
   let facts := (wrong.demands ++ wrongEvent.demands).map (fun (_,k) => (k,FactStatus.established))
   let [wrongState,wrongSociety] ← (a.participantConduct other person .source).toOption | none
   let [wrongPersonState,wrongPersonSociety] ← (a.participantConduct event other .source).toOption | none
-  let wrongTarget := {state with role := (.participation person ⟨"cn.constitution.art45.receive"⟩ .source
-    ⟨"cn-prc"⟩ other [⟨"cn.constitution.art45.material"⟩])}
-  let wrongQualifier := {state with role := (.participation person ⟨"cn.constitution.art45.receive"⟩ .source
-    ⟨"cn-prc"⟩ ⟨"cn.constitution.art45.assistance"⟩ [other])}
-  let wrongRole := {state with role := (.participation person ⟨"cn.constitution.art45.receive"⟩ .goal
-    ⟨"cn-prc"⟩ ⟨"cn.constitution.art45.assistance"⟩ [⟨"cn.constitution.art45.material"⟩])}
+  let wrongTarget := {state with role := .participation {expected with target := {expected.target with identity := other}}}
+  let wrongQualifier := {state with role := .participation {expected with qualifiers := [⟨qualifier.id,other⟩]}}
+  let wrongRole := {state with role := .participation {expected with role := .thematic .goal}}
+  let wrongPredicate := {state with role := .participation {expected with predicate :=
+    {expected.predicate with occurrence := verb.id+1}}}
+  let wrongSubject := {state with role := .participation {expected with subject :=
+    {expected.subject with occurrence := subject.id+1}}}
   guard (d.evaluate .established facts == .undetermined &&
     state.read [(wrongState,.established)] == .undetermined &&
     society.read [(wrongSociety,.established)] == .undetermined &&
     state.read [(wrongPersonState,.established),(wrongTarget,.established),
-      (wrongQualifier,.established),(wrongRole,.established)] == .undetermined &&
+      (wrongQualifier,.established),(wrongRole,.established),(wrongPredicate,.established),
+      (wrongSubject,.established)] == .undetermined &&
     society.read [(wrongPersonSociety,.established),(state,.established)] == .undetermined &&
     state.read [(state,.established),(state,.established)] == .undetermined &&
     d.evaluate .established [(m,.established),({age with occurrence := oldAge.id+1},.established)] == .undetermined)
@@ -140,3 +152,42 @@ private def actual45 (e : Edition) : Bool := (show Option Bool from do
     !validate s s.record.site changedGroup
   ).getD false
 #guard History.supportedEditions.all actual45
+
+
+-- Actual source-only predicate occurrences do not manufacture global Action IDs.
+private def actualSourcePredicates (e : Edition) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs).toOption
+  let a ← (db.atEdition (RestAndLeave.article43.key `supportRest) e).toOption
+  let b ← (db.atEdition (MaterialAssistance.article45.key `developAssistanceSystems) e).toOption
+  let health ← (db.atEdition (HealthAndSports.article21.key `promotePublicHealth) e).toOption
+  let healthNode ← (query health `promotePublicHealth.healthServices).toOption
+  let healthId ← healthNode.cursor.objectId.toOption
+  let d43 ← (query a `supportRest.development).toOption
+  let r43 ← (query a `supportRest.regulation).toOption
+  let d45 ← (query b `developAssistanceSystems.development).toOption
+  let facility ← (query a `supportRest.facilities).toOption
+  let state ← (query a `supportRest.state).toOption
+  let d ← d43.cursor.predicateOccurrence.toOption
+  let r ← r43.cursor.predicateOccurrence.toOption
+  let k ← d45.cursor.predicateOccurrence.toOption
+  let frame ← d43.cursor.predication.toOption
+  let frame45 ← d45.cursor.predication.toOption
+  let actor ← (← frame.subject.nominalHead.toOption).objectOccurrence.toOption
+  let actor45 ← (← frame45.subject.nominalHead.toOption).objectOccurrence.toOption
+  let targets ← frame45.targets.toOption
+  let ids ← targets.mapM fun target => (target.member.nominalHead.toOption.bind
+    (fun h => h.objectOccurrence.toOption))
+  return d.occurrence == d43.id && d.identity.isNone && r.occurrence == r43.id &&
+    r.identity.isNone && k.occurrence == d45.id && k.identity.isNone &&
+    d43.cursor.objectId.toOption.isNone && r43.cursor.objectId.toOption.isNone &&
+    d45.cursor.objectId.toOption.isNone &&
+    frame.modality == some .duty && frame45.modality == some .duty &&
+    actor.occurrence == state.id && actor.identity == actor45.identity &&
+    (frame.object.nominalHead.toOption.map (·.id)) == some facility.id &&
+    ids.map (·.identity) == [⟨"cn.constitution.art45.insurance"⟩,⟨"cn.constitution.art45.relief"⟩,
+      healthId] &&
+    (ids.map (·.occurrence)).eraseDups.length == 3 &&
+    facility.cursor.predicateOccurrence.toOption.isNone &&
+    state.cursor.predicateOccurrence.toOption.isNone
+  ).getD false
+#guard History.supportedEditions.all actualSourcePredicates

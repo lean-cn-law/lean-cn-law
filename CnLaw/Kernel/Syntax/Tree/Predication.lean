@@ -194,6 +194,33 @@ def Cursor.predication (verb : Cursor s) : Except Failure (Predication s) :=
     let some target := object | throw .missingField
     return ⟨verb,subject,target,modal,scopes⟩
 
+/-- Compile the independent predicate's actual shared subject and local
+condition scopes. The lexical verb and modal must belong to this direct
+governing phrase; a sibling cannot lend its condition or modality. -/
+def Cursor.predicationAssessment (root verb : Cursor s) :
+    Except ConditionError (CompiledCondition Facts ConditionAssessment) := do
+  let .ok p := verb.predication | throw .invalidScope
+  let some modal := p.modal | throw .invalidScope
+  let some children := root.children | throw .invalidScope
+  unless children.any (·.id == verb.id) && children.any (·.id == modal.id) do
+    throw .invalidScope
+  let subject := p.subject
+  let contains := root.node.start ≤ subject.node.start && subject.id ≤ root.id
+  let disjoint := subject.id < root.node.start || root.id < subject.node.start
+  unless contains || disjoint do throw .invalidScope
+  let localPlan ← interpretAssessmentAt (s := s) root.id root.node root.located
+  let shared ← if contains then pure none else
+    interpretAssessmentAt (s := s) subject.id subject.node subject.located
+  let plans := [shared, localPlan].filterMap (fun plan => plan)
+  match plans with
+  | [] => return ⟨fun _ => ⟨.established, [], []⟩, []⟩
+  | [plan] => return plan
+  | _ =>
+    let some plan ← CompiledCondition.ofChildren ConditionAssessment.group (some .all) plans |
+      throw .invalidScope
+    unless plan.inputs.eraseDups.length == plan.inputs.length do throw .duplicateInput
+    return plan
+
 /-- A predicate in the content of an ascribed nominal norm. Holder and
 explicit embedded actor remain distinct; no missing object or actor is invented. -/
 structure AscribedAction (s : Selected db key) where
