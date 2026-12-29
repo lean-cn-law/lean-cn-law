@@ -216,14 +216,14 @@ def Cursor.apposition (head : Cursor s) : Except Failure (Apposition s) := do
   unless governor.node.children.contains supplement.id do throw .wrongSource
   return ⟨head,host,supplement,governor,edge.reading⟩
 
-open CnLaw.Semantics.ComparisonConditions
+open CnLaw.Quantitative
 
 structure IndefiniteMeasure (s : Selected db key) where
   private mk ::
   number : Cursor s
   unit : Cursor s
   cardinality : IndefiniteCardinality
-  measure : CnLaw.Semantics.ComparisonConditions.Unit
+  measure : CnLaw.Quantitative.Unit
 
 omit [DecidableEq E] in
 /-- Absence is distinct from an explicitly indefinite quantity. Malformed

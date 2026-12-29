@@ -64,5 +64,23 @@
     "article": "47",
     "module": "CnLaw.Semantics.Economic.PipelineProtection.ProtectionCosts",
     "theorem": "CnLaw.Semantics.Economic.PipelineProtection.ProtectionCosts.expansion_despite_care"
+  },
+  {
+    "law_id": "cn_05_043",
+    "article": "47",
+    "module": "CnLaw.Semantics.Economic.PipelineProtection.ProtectionCosts",
+    "theorem": "CnLaw.Semantics.Economic.PipelineProtection.ProtectionCosts.joint_inquiry_conditions"
+  },
+  {
+    "law_id": "cn_05_043",
+    "article": "47",
+    "module": "CnLaw.Semantics.Economic.PipelineProtection.ProtectionCosts",
+    "theorem": "CnLaw.Semantics.Economic.PipelineProtection.ProtectionCosts.joint_inquiry_costs"
+  },
+  {
+    "law_id": "cn_05_043",
+    "article": "47",
+    "module": "CnLaw.Semantics.Economic.PipelineProtection.ProtectionCosts",
+    "theorem": "CnLaw.Semantics.Economic.PipelineProtection.ProtectionCosts.joint_inquiry_scope_cases"
   }
 ]

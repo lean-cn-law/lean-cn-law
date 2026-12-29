@@ -43,10 +43,10 @@ formalized_article article86
                 { explanation := "此处列出国务院组成职务。" }
           | NOUN .nummod
             | NUM "若干" .nummod =>
-                model viceCardinality : CnLaw.Semantics.ComparisonConditions.IndefiniteCardinality := .unspecified =>
+                model viceCardinality : CnLaw.Quantitative.IndefiniteCardinality := .unspecified =>
                   { explanation := "不规定明确人数。" }
             | NOUN "人" =>
-                model viceUnit : CnLaw.Semantics.ComparisonConditions.Unit := .count =>
+                model viceUnit : CnLaw.Quantitative.Unit := .count =>
                   { explanation := "计数单位为人。" }
         | PUNCT "，"
         | NOUN .conj  -- AI 层级原文：名词短语｜国务委员若干人
@@ -55,10 +55,10 @@ formalized_article article86
                 { explanation := "此处列出国务院组成职务。" }
           | NOUN .nummod
             | NUM "若干" .nummod =>
-                model councillorCardinality : CnLaw.Semantics.ComparisonConditions.IndefiniteCardinality := .unspecified =>
+                model councillorCardinality : CnLaw.Quantitative.IndefiniteCardinality := .unspecified =>
                   { explanation := "不规定明确人数。" }
             | NOUN "人" =>
-                model councillorUnit : CnLaw.Semantics.ComparisonConditions.Unit := .count =>
+                model councillorUnit : CnLaw.Quantitative.Unit := .count =>
                   { explanation := "计数单位为人。" }
         | PUNCT "，"
         | NOUN .conj  -- AI 层级原文：名词短语｜各部部长

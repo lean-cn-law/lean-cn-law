@@ -39,7 +39,7 @@
    - 变更进入本地 `HEAD` 后须通过 `python scripts/check_semantics_conformance.py --base "<base-sha>"`；
    - `CnLaw/Semantics/` 普通模块不得导入 `CnLawNational.*`、`CnLawNormVerify.*` 或 `CnLaw.Generated.*.NormVerify`；禁用旧双字段 `ArticleId.mk`、已弃用 `ArticleKey` / `ArticleId.numbered` / `DatedReference`；
    - 人工核查 `@[legal_auxiliary "理由"]` 未滥用逃避规则绑定、`@[legal_action]` / `@[legal_non_action]` 及 `Shared.ActionVocabulary` 适配器忠实原文、`scripts/**/*.lean` 未新增或改写；
-   - 有效过渡清单按 `semantics_paths` 限域至 `2026-12-28`：`scripts/verification/normverify_transition.json`、`scripts/verification/complete_text_transition.json` 与 `scripts/verification/anti_bypass_transition.json`（均排除负控 `1856`、`2074`、`2348`；原 `2026-12-20` 语义架构过渡清单已按期清退）；清单外或过期 PR 须严格全过。
+   - 若 PR 主张适用过渡豁免，核对 `scripts/repo_rsi_digest.py` 的 `TRANSITION_WINDOW_FILES` 与 `scripts/verification/` 下实际在册且未过期的清单文件；未在有效清单内、路径外或已过期的 PR 必须严格全过，到期清单按高影响清单第 4 项整份清退。
 4. **NormVerify 与 `verify-advisory` 审阅**：
    - 核对 PR CI 中 `build_norm_verify.py` 与 `CnLawNormVerify` 诊断日志，不因 `continue-on-error` 忽略真实差异；改动 `@[norm_projection]` 或登记输入时确认已重生成并通过 `lake build CnLaw.Generated.NormVerify CnLawNormVerify`。
 5. **可选强化校验**：关键边界断言可运行 `python scripts/semantic_mutation_check.py --file <Module.lean> --check-downstream`；涉及全仓同步时核验 `python scripts/sync_registry.py --check-semantics-imports`。

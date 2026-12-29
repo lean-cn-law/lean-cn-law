@@ -1,9 +1,10 @@
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.Organization
+import CnLaw.Semantics.Social.LaborContract.OutdoorHeat
 
 /-!
 《防暑降温措施管理办法》（安监总安健〔2012〕89号，2012-06-29 印发）
-第三、十一、十七、二十四条。仅处理已确认适用本办法的同一劳动者、工作场所和作业期间。
+第三、八（一）、十一、十七、二十四条。仅处理已确认适用本办法的同一劳动者、工作场所和作业期间。
 原文 https://www.bjdch.gov.cn/zwgk/tzgg/202208/t20220802_3000518.html
 -/
 namespace CnLaw.Semantics.HeatBenefits
@@ -344,5 +345,304 @@ theorem missing_report (hot natural q h m : FactStatus)
   subst hot
   subst natural
   exact ⟨rfl, unresolved_shortage .negated .established q h m none rfl⟩
+
+/-!
+### 跨模型衔接：第八条第（一）项排班限制与第三、十一、十七条
+
+以下定理把同一劳动者、同一作业期间已核实为同一气象台站当日发布日最高气温预报的
+`OutdoorHeat.Forecast`（十分之一摄氏度整数 `t`）与 `published : Option Int`（`some t`）
+放在共同输入上对照。两类模型各自的适用前提仍由外部核实：跨模型全称关系只在给定的
+温度、露天安排、降温能力及紧急例外事实域内成立，不把任一模型结论替代另一法条的构成要件。
+-/
+
+/-- 第八条第（一）项非紧急普通情形下启动排班限制（缩短/限时/停工三档之一），
+当且仅当第三条第二款高温天气成立。低于 35℃ 时两者同时否定。 -/
+theorem art8_active_iff_art3_weather (t : Int) :
+    (OutdoorHeat.rule (.verified t) (some false) = .shortenAndNoOvertime ∨
+      OutdoorHeat.rule (.verified t) (some false) = .limited ∨
+      OutdoorHeat.rule (.verified t) (some false) = .stop) ↔
+      weather.expected (some t) = .established := by
+  by_cases h1 : 350 ≤ t <;> by_cases h2 : 370 ≤ t <;> by_cases h3 : 400 ≤ t <;>
+    simp [OutdoorHeat.rule, weather, h1, h2, h3] <;> omega
+
+/-- 日最高气温已达 35℃ 以上时，第三条高温天气与第十七条露天津贴路径均已确立，
+但第八条紧急例外事实未核（`emergency = none`）时排班规则仍须保持 `pending`。 -/
+theorem weather_known_art8_pending_on_unknown_exception (t : Int) (ht : 350 ≤ t)
+    (canCool : FactStatus) :
+    OutdoorHeat.rule (.verified t) none = .pending ∧
+    weather.expected (some t) = .established ∧
+    allowance.expected .separate (some t) .established canCool = .established := by
+  have hw : weather.expected (some t) = .established := (published_iff (some t)).1.mpr ⟨t, rfl, ht⟩
+  refine ⟨(OutdoorHeat.pending_iff _ _).2 (.inl rfl), hw, ?_⟩
+  change ((weather.expected (some t)).and .established).or (FactStatus.not canCool) = .established
+  rw [hw]
+  cases canCool <;> rfl
+
+/-- 非紧急确认（`e = some false`）且预报未核实时，第八条排班规则为 `pending`
+（双向等价刻画见 `OutdoorHeat.pending_iff`）；
+此时第三条天气模型为待查，而并列读法在已确认不能降温至 33℃ 以下时可凭场所路径
+独立确认高温津贴，共用天气前提读法仍保持待查。 -/
+theorem unverified_forecast_three_way_fork (outdoor : FactStatus) :
+    OutdoorHeat.rule .unverified (some false) = .pending ∧
+    weather.expected none = .undetermined ∧
+    allowance.expected .separate none outdoor .negated = .established ∧
+    allowance.expected .sharedWeather none outdoor .negated = .undetermined := by
+  refine ⟨(OutdoorHeat.pending_iff _ _).2 (.inr ⟨rfl, rfl⟩), rfl, ?_, ?_⟩
+  · change ((weather.expected none).and outdoor).or (FactStatus.not .negated) = .established
+    cases outdoor <;> rfl
+  · change (weather.expected none).and (outdoor.or (FactStatus.not .negated)) = .undetermined
+    cases outdoor <;> rfl
+
+/-- 从文义上看，第八条第（一）项紧急例外仅作用于该项排班调整义务（该例外范围为条文
+文义推论，并非有权机关明文解释）：当排班模型对任意预报输入
+（包括气象资料缺失）输出 `emergencyException` 时，只要高温自然气象环境作业安排已确认，
+第十七条第二款津贴候选（并列或共用天气前提读法）和第十一条供给不足责任判断
+仍可各自按其独立要件成立，不被紧急例外清零或拖入未知。 -/
+theorem emergency_exception_scoped_to_art8 (t : Int) (ht : 350 ≤ t)
+    (canCool : FactStatus) (q h m : FactStatus)
+    (short : missingSupplies.expected q h m = .established)
+    (f : OutdoorHeat.Forecast) :
+    OutdoorHeat.rule f (some true) = .emergencyException ∧
+    allowance.expected .separate (some t) .established canCool = .established ∧
+    allowance.expected .sharedWeather (some t) .established canCool = .established ∧
+    supplyBreach.expected .negated (some t) .established q h m = .established := by
+  have hw : weather.expected (some t) = .established := (published_iff (some t)).1.mpr ⟨t, rfl, ht⟩
+  have hsep : allowance.expected .separate (some t) .established canCool = .established := by
+    change ((weather.expected (some t)).and .established).or (FactStatus.not canCool) = .established
+    rw [hw]
+    cases canCool <;> rfl
+  have hsh : allowance.expected .sharedWeather (some t) .established canCool = .established := by
+    change (weather.expected (some t)).and (FactStatus.established.or (FactStatus.not canCool)) = .established
+    rw [hw]
+    cases canCool <;> rfl
+  have hsup : supplyBreach.expected .negated (some t) .established q h m = .established := by
+    change (FactStatus.negated.or ((weather.expected (some t)).and .established)).and
+      (missingSupplies.expected q h m) = .established
+    rw [hw, short]
+    rfl
+  exact ⟨(OutdoorHeat.exception_iff f (some true)).2 rfl, hsep, hsh, hsup⟩
+
+/-- 公开候选入口在紧急例外场景下同样非空真：适用域（`covered = .established`）与
+义务成立（`holds`）可同时满足，且不受第八条排班规则进入 `emergencyException` 影响。 -/
+theorem public_candidate_consistent_under_emergency (wf : WorkFacts) (t : Int) (ht : 350 ≤ t)
+    (r : Reading) (hr : r = .separate ∨ r = .sharedWeather)
+    (hpub : wf.published = some t) (hout : wf.outdoor = .established)
+    (hcov : wf.covered = .established) (f : OutdoorHeat.Forecast) :
+    (candidateRule.expected r).applies wf ∧
+    (candidateRule.expected r).holds wf ∧
+    OutdoorHeat.rule f (some true) = .emergencyException := by
+  have happ : (candidateRule.expected r).applies wf ↔ wf.covered = .established := Iff.rfl
+  refine ⟨happ.2 hcov, ?_, (OutdoorHeat.exception_iff f (some true)).2 rfl⟩
+  change allowance.expected r wf.published wf.outdoor wf.canCool = .established
+  rw [hpub, hout]
+  rcases hr with rfl | rfl
+  · exact (emergency_exception_scoped_to_art8 t ht wf.canCool .negated .negated .negated
+      (by decide) f).2.1
+  · exact (emergency_exception_scoped_to_art8 t ht wf.canCool .negated .negated .negated
+      (by decide) f).2.2.1
+
+/-- 同一温度低于 35℃、室内最低可达温度又不能降到严格低于 33℃（`best ≥ 330`，含恰好 33℃）
+时：第八条排班限制不启动、第三条高温天气为否定，并列读法却独立确认第十七条第二款津贴，
+共用天气前提读法则给出否定。此为对“高温津贴必先属高温天气”朴素跨模型假设的全称反例族。 -/
+theorem below_weather_threshold_allowance_divergence (t best : Int) (ht : t < 350)
+    (hbest : 330 ≤ best) (outdoor : FactStatus) :
+    OutdoorHeat.rule (.verified t) (some false) = .belowThreshold ∧
+    weather.expected (some t) = .negated ∧
+    allowance.expected .separate (some t) outdoor (canCoolAtBest.expected best) = .established ∧
+    allowance.expected .sharedWeather (some t) outdoor (canCoolAtBest.expected best) = .negated := by
+  have h1 : ¬ 350 ≤ t := by omega
+  have h2 : ¬ best < 330 := by omega
+  have hw : weather.expected (some t) = .negated := by simp [weather, h1]
+  have hcc : canCoolAtBest.expected best = .negated := by simp [canCoolAtBest, h2]
+  refine ⟨(OutdoorHeat.below_iff t).2 ht, hw, ?_, ?_⟩
+  · change ((weather.expected (some t)).and outdoor).or
+      (FactStatus.not (canCoolAtBest.expected best)) = .established
+    rw [hw, hcc]
+    rfl
+  · change (weather.expected (some t)).and (outdoor.or (FactStatus.not (canCoolAtBest.expected best))) =
+      .negated
+    rw [hw, hcc]
+    rfl
+
+/-- 非露天安排且能够有效降至 33℃ 以下（`outdoor = .negated`、`canCool = .established`）
+时，无论公告气温为何（含缺失 `none`），第十七条第二款三种候选读法一致否定高温津贴。 -/
+theorem coolable_indoor_allowance_negated_all_readings (t : Option Int) :
+    allowance.expected .separate t .negated .established = .negated ∧
+    allowance.expected .sharedWeather t .negated .established = .negated ∧
+    allowance.expected .cumulative t .negated .established = .negated := by
+  refine ⟨?_, ?_, ?_⟩
+  · change ((weather.expected t).and .negated).or (FactStatus.not .established) = .negated
+    cases weather.expected t <;> rfl
+  · change (weather.expected t).and (FactStatus.negated.or (FactStatus.not .established)) = .negated
+    cases weather.expected t <;> rfl
+  · change ((weather.expected t).and .negated).and (FactStatus.not .established) = .negated
+    cases weather.expected t <;> rfl
+
+/-- 第三条第一款高温作业（WBGT 超限与异常条件均成立）与第三条第二款高温天气、
+第八条室外排班限制及第十七条第二款高温津贴相互分离：即便预报气温低于 35℃、
+未安排室外露天作业且场所可降温至 33℃ 以下，第十七条第一款岗位津贴与第十一条
+供给义务仍成立，而第十七条第二款津贴在三种候选读法下全部否定。 -/
+theorem hot_work_duties_separate_from_weather_allowance (t : Int) (ht : t < 350)
+    (natural : FactStatus) :
+    postAllowance.expected (hotWork.expected .established .established) = .established ∧
+    supplyDue.expected (hotWork.expected .established .established) (some t) natural =
+      .established ∧
+    (allowance.expected .separate (some t) .negated .established = .negated ∧
+      allowance.expected .sharedWeather (some t) .negated .established = .negated ∧
+      allowance.expected .cumulative (some t) .negated .established = .negated) ∧
+    OutdoorHeat.rule (.verified t) (some false) = .belowThreshold := by
+  refine ⟨rfl, ?_, coolable_indoor_allowance_negated_all_readings (some t),
+    (OutdoorHeat.below_iff t).2 ht⟩
+  change (FactStatus.established.or ((weather.expected (some t)).and natural)) = .established
+  rfl
+
+/-- 第八条第一款第 1 目的 40℃ 室外露天停工义务与室内降温能力及室内劳动者津贴相互独立：
+当日最高气温达到 40℃ 时，即使室内最低可达温度低于 33℃（`best < 330`），室外露天
+累计作业仍须为零（`meetsItem`），而非露天劳动者的第十七条第二款津贴仍不成立。 -/
+theorem stop_outdoor_independent_of_indoor_cooling (t best : Int) (ht : 400 ≤ t)
+    (hbest : best < 330) (s : OutdoorHeat.Schedule) :
+    OutdoorHeat.rule (.verified t) (some false) = .stop ∧
+    (OutdoorHeat.meetsItem t s ↔ s.outdoorSeconds = 0) ∧
+    canCoolAtBest.expected best = .established ∧
+    (allowance.expected .separate (some t) .negated (canCoolAtBest.expected best) = .negated ∧
+      allowance.expected .sharedWeather (some t) .negated (canCoolAtBest.expected best) =
+        .negated ∧
+      allowance.expected .cumulative (some t) .negated (canCoolAtBest.expected best) = .negated) := by
+  have hcc : canCoolAtBest.expected best = .established := by
+    simp [canCoolAtBest, hbest]
+  refine ⟨(OutdoorHeat.stop_iff t).2 ht, OutdoorHeat.stop_requires_zero t ht s, hcc, ?_⟩
+  rw [hcc]
+  exact coolable_indoor_allowance_negated_all_readings (some t)
+
+/-- 在第八条缩短工时档或限时档区间（`350 ≤ t < 400`），单位全天只安排恰好 6 小时（21600 秒）
+露天作业、已采取轮休缩短措施且不安排加班、满足连续作业与避高温时段要求时，`meetsItem` 成立；
+同一事实下（确认安排露天作业）第十七条第二款津贴在并列或共用天气前提读法下依然成立，
+说明合规执行第八条排班限制本身并不豁免高温津贴。 -/
+theorem art8_compliant_six_hour_schedule_keeps_allowance (t : Int) (ht : 350 ≤ t) (ht4 : t < 400)
+    (canCool : FactStatus) (r : Reading) (hr : r = .separate ∨ r = .sharedWeather) :
+    OutdoorHeat.meetsItem t (OutdoorHeat.Schedule.mk 21600 True False True True) ∧
+    allowance.expected r (some t) .established canCool = .established := by
+  have hw : weather.expected (some t) = .established := (published_iff (some t)).1.mpr ⟨t, rfl, ht⟩
+  constructor
+  · by_cases h37 : 370 ≤ t
+    · have heq : OutdoorHeat.rule (.verified t) (some false) = .limited :=
+        (OutdoorHeat.limited_iff t).2 ⟨h37, ht4⟩
+      simp only [OutdoorHeat.meetsItem, heq]
+      exact ⟨by decide, trivial, trivial⟩
+    · have h35 : t < 370 := by omega
+      have heq : OutdoorHeat.rule (.verified t) (some false) = .shortenAndNoOvertime :=
+        (OutdoorHeat.shorten_iff t).2 ⟨ht, h35⟩
+      simp only [OutdoorHeat.meetsItem, heq]
+      exact ⟨trivial, by simp⟩
+  · rcases hr with rfl | rfl
+    · change ((weather.expected (some t)).and .established).or (FactStatus.not canCool) = .established
+      rw [hw]
+      cases canCool <;> rfl
+    · change (weather.expected (some t)).and (FactStatus.established.or (FactStatus.not canCool)) =
+        .established
+      rw [hw]
+      cases canCool <;> rfl
+
+/-- 低于第八条第（一）项第 3 目 35℃ 起点时，排班模型 `meetsItem` 对该项不作约束（等价于真），
+但“第八条本项不设排班上限”不等于整体合法，也不排除第十七条第二款因场所降温失败产生津贴。
+这里同时对照最低可达温度 `best ≥ 330` 下并列读法与共用天气前提读法的分叉结果。 -/
+theorem below_threshold_meetsItem_neutral_for_allowance (t best : Int) (ht : t < 350)
+    (hbest : 330 ≤ best) (s : OutdoorHeat.Schedule) :
+    (OutdoorHeat.meetsItem t s ↔ True) ∧
+    OutdoorHeat.rule (.verified t) (some false) = .belowThreshold ∧
+    allowance.expected .separate (some t) .established (canCoolAtBest.expected best) = .established ∧
+    allowance.expected .sharedWeather (some t) .established (canCoolAtBest.expected best) = .negated := by
+  have hbelow : OutdoorHeat.rule (.verified t) (some false) = .belowThreshold :=
+    (OutdoorHeat.below_iff t).2 ht
+  have hw : weather.expected (some t) = .negated :=
+    by simp [weather, show ¬ (350 ≤ t) by omega]
+  have h2 : ¬ best < 330 := by omega
+  have hcc : canCoolAtBest.expected best = .negated := by simp [canCoolAtBest, h2]
+  refine ⟨by simp [OutdoorHeat.meetsItem, hbelow], hbelow, ?_, ?_⟩
+  · change ((weather.expected (some t)).and .established).or
+      (FactStatus.not (canCoolAtBest.expected best)) = .established
+    rw [hcc]
+    cases weather.expected t <;> rfl
+  · change (weather.expected (some t)).and
+      (FactStatus.established.or (FactStatus.not (canCoolAtBest.expected best))) = .negated
+    rw [hcc, hw]
+    rfl
+
+/-- 第十一条第二款两项禁令均未触发（未以钱物替代饮料、未以饮料充抵津贴），
+并不意味第十一条第一款实物供给已足量合规：只要供给义务成立且实物存在缺项，
+供给不足责任依然成立，同时高温津贴义务也不因已发津贴或已供饮料而被吞并。
+（本命题为基线 `supply_breach_iff`、`separate_iff` 等刻画在具体场景下的组合实例。） -/
+theorem prohibitions_flags_do_not_discharge_supply (t : Int) (ht : 350 ≤ t)
+    (q h m : FactStatus) (short : missingSupplies.expected q h m = .established) :
+    prohibitions.expected .negated .negated = (.negated, .negated) ∧
+    supplyBreach.expected .negated (some t) .established q h m = .established ∧
+    (candidateRule.expected .separate).holds
+      (WorkFacts.mk .established (some t) .established .established) := by
+  refine ⟨rfl, (emergency_exception_scoped_to_art8 t ht .established q h m short
+    .unverified).2.2.2, ?_⟩
+  change allowance.expected .separate (some t) .established .established = .established
+  exact (emergency_exception_scoped_to_art8 t ht .established q h m short .unverified).2.1
+
+/-- 并列读法与共用天气前提读法虽在全局不等价，但在“已核实日最高气温达 35℃ 以上且
+安排室外露天作业”的共同定义域上，对任意降温能力事实给出完全相同的成立结论。
+公开候选的 `holds` 在该定义域上经 `Interpretation.EquivalentOn` 严格等价。 -/
+theorem separate_shared_equivalent_on_hot_outdoor :
+    Interpretation.EquivalentOn
+      (fun wf : WorkFacts => (∃ t, wf.published = some t ∧ 350 ≤ t) ∧ wf.outdoor = .established)
+      (candidateRule.expected .separate).holds (candidateRule.expected .sharedWeather).holds := by
+  intro wf hwf
+  rcases hwf with ⟨⟨t, hpub, ht⟩, hout⟩
+  have hw : weather.expected (some t) = .established := (published_iff (some t)).1.mpr ⟨t, rfl, ht⟩
+  change allowance.expected .separate wf.published wf.outdoor wf.canCool = .established ↔
+    allowance.expected .sharedWeather wf.published wf.outdoor wf.canCool = .established
+  rw [hpub, hout]
+  change (((weather.expected (some t)).and .established).or (FactStatus.not wf.canCool) = .established) ↔
+    ((weather.expected (some t)).and (FactStatus.established.or (FactStatus.not wf.canCool)) = .established)
+  rw [hw]
+  cases wf.canCool <;> decide
+
+/-- 两个公开候选在全域上不等价（见证同时取 34.9℃、非露天、不能有效降温至 33℃ 以下）；
+本定理只否定全域等价，不主张逐一删除单个前提均会失效：在已达 35℃ 以上（不要求露天）的
+定义域上两读法仍等价，仅“达 35℃ 以上”前提不能删去。 -/
+theorem separate_shared_domain_boundary_witness :
+    ¬ ∀ wf : WorkFacts,
+      ((candidateRule.expected .separate).holds wf ↔
+        (candidateRule.expected .sharedWeather).holds wf) := by
+  intro h
+  have hw := h (WorkFacts.mk .established (some 349) .negated .negated)
+  have hsep : (candidateRule.expected .separate).holds
+      (WorkFacts.mk .established (some 349) .negated .negated) := by
+    change allowance.expected .separate (some 349) .negated .negated = .established
+    decide
+  have hsh : ¬ (candidateRule.expected .sharedWeather).holds
+      (WorkFacts.mk .established (some 349) .negated .negated) := by
+    change ¬ (allowance.expected .sharedWeather (some 349) .negated .negated = .established)
+    decide
+  exact hsh (hw.mp hsep)
+
+-- 跨模型回归算例：覆盖 34.9、35.0、35.1、36.9、37.0、37.1、39.9、40.0、40.1℃ 联合输出，
+-- 以及紧急例外/降温失败组合，不是单独温度边界定理的重复。
+example :
+    (List.map (fun t => (OutdoorHeat.rule (.verified t) (some false),
+        weather.expected (some t))) [349, 350, 351, 369, 370, 371, 399, 400, 401]) =
+      [((.belowThreshold : OutdoorHeat.Rule), (.negated : FactStatus)),
+       (.shortenAndNoOvertime, .established),
+       (.shortenAndNoOvertime, .established), (.shortenAndNoOvertime, .established),
+       (.limited, .established), (.limited, .established), (.limited, .established),
+       (.stop, .established), (.stop, .established)] := by decide
+
+example :
+    OutdoorHeat.rule (.verified 350) (some false) = .shortenAndNoOvertime ∧
+    OutdoorHeat.rule (.verified 350) (some true) = .emergencyException ∧
+    (candidateRule.expected .sharedWeather).holds
+      (WorkFacts.mk .established (some 350) .established .established) := by
+  refine ⟨rfl, rfl, ?_⟩
+  change allowance.expected .sharedWeather (some 350) .established .established = .established
+  decide
+
+example :
+    allowance.expected .separate (some 349) .negated (canCoolAtBest.expected 330) = .established ∧
+    allowance.expected .separate (some 349) .negated (canCoolAtBest.expected 329) = .negated := by
+  decide
 
 end CnLaw.Semantics.HeatBenefits

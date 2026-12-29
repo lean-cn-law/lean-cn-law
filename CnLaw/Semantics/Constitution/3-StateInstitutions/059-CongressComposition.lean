@@ -77,7 +77,7 @@ formalized_article article59
         | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜适当名额的
           | NOUN  -- AI 层级原文：名词短语｜适当名额
             | ADJ "适当" .amod =>
-                model appropriate : CnLaw.Semantics.ComparisonConditions.QuantityCriterion :=
+                model appropriate : CnLaw.Quantitative.QuantityCriterion :=
                   (.qualitative .count ⟨"本民族全国人大代表名额", "按本条适用解释核定的代表人数"⟩) =>
                   { explanation := "沿用名额认定标准，具体数量不能自行推定。" }
             | NOUN "名额" =>
@@ -170,7 +170,7 @@ private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalC
 #guard sentences.length == 24
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 open CnLaw.Semantics.OrganizationAuthority
-open CnLaw.Semantics.ComparisonConditions (QuantitySample)
+open CnLaw.Quantitative (QuantitySample)
 open CnLawNational.N.Constitution.S001
 private def editions59 : List Edition :=
   [.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018]
@@ -252,7 +252,7 @@ private def other59 : ObjectId := ⟨"other"⟩
   query event59 person59 (.object (⟨"cn.category.administrative-division.special-administrative-region"⟩ : ObjectId))
     (fun _ _ _ _ _ _ => .established) == (false,.established)
 
-open CnLaw.Semantics.ComparisonConditions
+open CnLaw.Quantitative
 private def appropriate : QuantityCriterion :=
   .qualitative .count ⟨"本民族全国人大代表名额", "按本条适用解释核定的代表人数"⟩
 
@@ -276,12 +276,12 @@ private def minority {db : Registry Edition} {k : ProvisionId} (s : Selected db 
   return (minority s).isSome) == some true
 -- No numerical amount supplies the absent authorized qualitative finding.
 example (sample : QuantitySample) :
-    CnLaw.Semantics.ComparisonConditions.assessQuantity (some appropriate) sample none =
+    CnLaw.Quantitative.assessQuantity (some appropriate) sample none =
       FactStatus.undetermined := by
-  simp [appropriate, CnLaw.Semantics.ComparisonConditions.assessQuantity,
-    CnLaw.Semantics.ComparisonConditions.QuantityCriterion.unit,
-    CnLaw.Semantics.ComparisonConditions.QuantityCriterion.basis,
-    CnLaw.Semantics.ComparisonConditions.reportedQuantity]
+  simp [appropriate, CnLaw.Quantitative.assessQuantity,
+    CnLaw.Quantitative.QuantityCriterion.unit,
+    CnLaw.Quantitative.QuantityCriterion.basis,
+    CnLaw.Quantitative.reportedQuantity]
 #guard (show Option Bool from do
   let s ← ((← registry).atEdition (article59.key `minoritySeats) .amended2018).toOption
   changedLabel (← loc s `minoritySeats.appropriate) (fun g => {g with dependency := some .advmod})

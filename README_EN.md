@@ -28,9 +28,9 @@ Current progress at a glance (full breakdowns on the [Progress Dashboard](https:
 | Dimension | Progress | Overview |
 |---|---|---|
 | **300 National Laws: Baseline Formalization** | `██████████` **100%** | All **300 / 300** active national laws structured and screened (**23,256** articles, **48,546** rules), plus **584** State Council administrative regulations |
-| **Topic-Level Modeling (Lean 4)** | `██████████` **100.0%** | **300 / 300** national laws have a rule model and proof for at least one topic (each law counts once), plus 36 judicial interpretations, 19 administrative regulations, and 42 departmental and local rules (50,955 public Lean proofs in total). |
-| **Article-Level Machine Verification** | `█░░░░░░░░░` **11.71%** | **2,722 / 23,249** active numbered articles passed full verbatim text-to-rule machine verification (4,176 article groups checked; partial or uncertain items excluded). |
-| **Defect Discovery & Human Legal Review** | `█░░░░░░░░░` **1.7%** | **16** confirmed by legal review · **947** machine-screened candidates awaiting review (**737** backed by Lean 4 proofs) |
+| **Topic-Level Modeling (Lean 4)** | `██████████` **100.0%** | **300 / 300** national laws have a rule model and proof for at least one topic (each law counts once), plus 36 judicial interpretations, 19 administrative regulations, and 42 departmental and local rules (51,756 public Lean proofs in total). |
+| **Article-Level Machine Verification** | `█░░░░░░░░░` **12.01%** | **2,792 / 23,249** active numbered articles passed full verbatim text-to-rule machine verification (4,266 article groups checked; partial or uncertain items excluded). |
+| **Defect Discovery & Human Legal Review** | `█░░░░░░░░░` **1.7%** | **16** confirmed by legal review · **949** machine-screened candidates awaiting review (**739** backed by Lean 4 proofs) |
 <!-- status-summary:end -->
 
 ---

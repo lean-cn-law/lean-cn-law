@@ -86,13 +86,89 @@ theorem combined_pending (f : Facts) :
   have h (x : FactStatus) : x = .undetermined ↔ x ≠ .established ∧ x ≠ .negated := by cases x <;> decide
   exact ⟨h _, h _, h _⟩
 
-/-- 局部结果不读取请求时剩余义务状态，不能据此判定完整请求。 -/
+/-- 仅展示局部因素成立的一个见证，可与任意布尔标记配对。没有证明相应案情实际存在。 -/
 theorem continuation_factors_do_not_determine_remaining_obligation :
     ∃ f : Facts, continuationRule.expected f = .established ∧
       ∀ remaining : Bool, (continuationRule.expected f, remaining) = (.established, remaining) := by
   refine ⟨⟨.established, .established, .established, .established, .established,
     .established, .established, .established, .established, .established,
     .established, .established⟩, ?_, ?_⟩ <;> simp [continuationRule, FactStatus.and]
+
+/-- 同一协议下，按请求涵盖的具体期间、业务和地域分开核对。
+三项均由外部提供，不能用违约时的约定状态代填。 -/
+@[legal_model] structure RequestedPart where
+  /-- 所请求的这段时间在请求时尚余的有效期间内。 -/
+  withinTerm : FactStatus
+  /-- 所请求限制的业务、地域等在有效约定范围内，期限另查。 -/
+  withinScope : FactStatus
+  /-- 至请求时，该部分义务已因解除等期限届满以外的事由消灭。 -/
+  discharged : FactStatus
+
+/-- 前两项沿用各自的判断。第三项核对第四十条支付违约金后请求继续履行的具体部分。 -/
+@[legal_model] def combinedAtRequest :
+    LegalModel (Facts → RequestedPart → FactStatus × FactStatus × FactStatus) :=
+  ⟨{ source := continuationRule.reading.source
+     methods := [.literal, .systematic]
+     conclusion := "分别核对部分无效、返还补偿并支付违约金，以及支付后依约继续履行所审部分的请求。"
+     scopeNote := "第三项只查请求时的所审部分。期限届满或义务消灭不回推违约时的效力，不预断裁判时的状态或其他救济。"
+     supporting := [
+       { source := invalidityRule.reading.source, role := .relatedProvision, scopeNote := "解释（二）第十三条第二款，仅处理超比例部分。" },
+       { source := returnRule.reading.source, role := .relatedProvision, scopeNote := "解释（二）第十五条，按违约时的有效约定审查联合请求。" }]
+     assumptions := ["按期间和业务、地域分别核对“按照约定继续履行”的对象，跨越边界的请求分开输入。"]
+     externalFacts := ["前两项仍分别查明。第四十条的违约、已向用人单位支付违约金和此后提出的请求须对应同一约定。",
+       "请求时的有效剩余期间、有效限制范围和该部分义务是否已另行消灭。"] },
+   fun f p =>
+     let claims := combined.expected f
+     (claims.1, claims.2.1,
+       claims.2.2.and (p.withinTerm.and (p.withinScope.and p.discharged.not)))⟩
+
+/-- 请求时的判断无论如何变化，都保留前两项的全部三态结果。 -/
+theorem at_request_preserves_prior_claims (f : Facts) (p : RequestedPart) :
+    (combinedAtRequest.expected f p).1 = invalidityRule.expected f ∧
+    (combinedAtRequest.expected f p).2.1 = returnRule.expected f := by
+  exact ⟨rfl, rfl⟩
+
+/-- 从原始输入刻画第三项。已查明消灭与其他明确排除事由一样，优先于待核。 -/
+theorem at_request_conditions (f : Facts) (p : RequestedPart) :
+    let required := [f.interp1Applicable, f.breach, f.penaltyPaid, f.employerRequestsContinuation,
+                     p.withinTerm, p.withinScope, p.discharged.not]
+    let result := (combinedAtRequest.expected f p).2.2
+    (result = .established ↔ ∀ x ∈ required, x = .established) ∧
+    (result = .negated ↔ ∃ x ∈ required, x = .negated) ∧
+    (result = .undetermined ↔ (∀ x ∈ required, x ≠ .negated) ∧ ∃ x ∈ required, x = .undetermined) := by
+  intro required result
+  have same (a b : FactStatus) (yes : a = .established ↔ b = .established)
+      (no : a = .negated ↔ b = .negated) : a = b := by
+    cases a <;> cases b <;> simp_all
+  have eq : result = FactStatus.all required := by
+    apply same <;> simp only [result, required, combinedAtRequest, combined, continuationRule,
+      FactStatus.all, FactStatus.and_established, FactStatus.and_eq_established_iff,
+      FactStatus.and_eq_negated_iff, and_assoc, or_assoc]
+  rw [eq]
+  exact ⟨FactStatus.all_eq_established_iff _, FactStatus.all_eq_negated_iff _,
+    FactStatus.all_eq_undetermined_iff _⟩
+
+/-- 已付违约金且其余局部因素成立时，只改变请求的一项范围事实，就能区分三种结果。 -/
+theorem at_request_distinguishes_remaining_part (f : Facts) (s : FactStatus)
+    (applicable : f.interp1Applicable = .established) (breached : f.breach = .established)
+    (paid : f.penaltyPaid = .established) (requested : f.employerRequestsContinuation = .established) :
+    (combined.expected f).2.2 = .established ∧
+    (combinedAtRequest.expected f ⟨s, .established, .negated⟩).2.2 = s ∧
+    (combinedAtRequest.expected f ⟨.established, s, .negated⟩).2.2 = s ∧
+    (combinedAtRequest.expected f ⟨.established, .established, s⟩).2.2 = s.not := by
+  simp only [combinedAtRequest, combined, continuationRule, applicable, breached, paid, requested,
+    FactStatus.established_and, FactStatus.and_established, FactStatus.not, and_self]
+
+/-- 合成对照。联合请求的规则条件齐备，仍须另查实际付款。
+即使付款待核，已无剩余期间或义务已解除都足以排除所审部分。 -/
+theorem at_request_payment_and_expiry (paid : FactStatus) :
+    let f : Facts := ⟨.established, .established, .negated, .established, .established,
+      .established, .established, .established, .established, .established, paid, .established⟩
+    combined.expected f = (.negated, .established, paid) ∧
+    combinedAtRequest.expected f ⟨.established, .established, .negated⟩ = (.negated, .established, paid) ∧
+    combinedAtRequest.expected f ⟨.negated, .undetermined, .undetermined⟩ = (.negated, .established, .negated) ∧
+    combinedAtRequest.expected f ⟨.undetermined, .established, .established⟩ = (.negated, .established, .negated) := by
+  cases paid <;> decide
 
 theorem pending_effective_part :
     combined.expected ⟨.established, .established, .established, .established, .undetermined, .established, .established,

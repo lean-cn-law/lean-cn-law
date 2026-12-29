@@ -229,7 +229,7 @@ example (x n : Nat) : ThresholdChange.holds .le n x = decide (x ≤ n) := rfl
 example (x n : Nat) : ThresholdChange.holds .ge n x = decide (x ≥ n) := rfl
 example (x n : Nat) : ThresholdChange.holds .gt n x = decide (x > n) := rfl
 example (x n : Nat) (unit basis) :
-    (Semantics.ComparisonConditions.Bound.mk .eq n unit basis).holds x = (x == n) := rfl
+    (Quantitative.Bound.mk .eq n unit basis).holds x = (x == n) := rfl
 example : True := by
   fail_if_success have : VotingThreshold.ThresholdKind := .lt
   fail_if_success have : ThresholdChange.Op := .eq

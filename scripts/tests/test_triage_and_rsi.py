@@ -1223,29 +1223,21 @@ class RSIBacklogTriageTests(unittest.TestCase):
         self.assertIn("### Ready PR Concentration by Author", md)
         self.assertIn("| `@alice` | 13 | 76.5% |", md)
 
-    def test_default_repo_loads_checked_in_active_transition_manifests(self) -> None:
+    def test_default_repo_with_no_checked_in_transition_manifests(self) -> None:
+        self.assertEqual(rsi.TRANSITION_WINDOW_FILES, ())
         now = datetime(2026, 12, 25, 0, 0, 0, tzinfo=timezone.utc)
-        # #2066 is grandfathered in scripts/verification/normverify_transition.json (expires 2026-12-28);
-        # #1856 is explicitly in excluded_negative_controls.
         snap_default = {
             "repo": rsi.DEFAULT_REPO,
             "generated_at": "2026-12-25T00:00:00Z",
             "open_prs": [
                 {"number": 2066, "draft": False, "author": "alice", "mergeable": "MERGEABLE", "labels": []},
-                {"number": 1856, "draft": False, "author": "alice", "mergeable": "MERGEABLE", "labels": []},
+                {"number": 2663, "draft": False, "author": "alice", "mergeable": "MERGEABLE", "labels": []},
             ],
         }
-        m_default = rsi.compute_rsi_metrics(snap_default, now=now)
-        self.assertEqual(m_default.backlog_triage["stale_conflicting_or_expiring"], [2066])
-        self.assertEqual(len(m_default.expiring_transition_prs), 1)
-        self.assertEqual(m_default.expiring_transition_prs[0]["window"], "normverify_transition")
-        self.assertEqual(m_default.expiring_transition_prs[0]["expires_on"], "2026-12-28")
-        self.assertEqual(m_default.expiring_transition_prs[0]["days_remaining"], 3)
-
-        # Unrelated repositories must not inherit lean-cn-law's checked-in PR numbers.
-        m_other = rsi.compute_rsi_metrics({**snap_default, "repo": "someone/other"}, now=now)
-        self.assertEqual(m_other.expiring_transition_prs, [])
-        self.assertEqual(m_other.backlog_triage["stale_conflicting_or_expiring"], [])
+        for day in (datetime(2026, 12, 25, 0, 0, tzinfo=timezone.utc), datetime(2026, 12, 29, 0, 0, tzinfo=timezone.utc)):
+            m_default = rsi.compute_rsi_metrics(snap_default, now=day)
+            self.assertEqual(m_default.expiring_transition_prs, [])
+            self.assertEqual(m_default.backlog_triage["stale_conflicting_or_expiring"], [])
 
     def test_live_snapshot_extracts_graphql_and_rest_triage_metadata(self) -> None:
         head = "b" * 40
@@ -2371,48 +2363,31 @@ class RSIBacklogTriageTests(unittest.TestCase):
                     rsi.compute_rsi_metrics(snap)
                 self.assertIn(f"open_prs[0].{field}", str(raised.exception))
 
-    def test_all_three_checked_in_transition_manifests_load_and_trigger_7_day_expiry_warning(self) -> None:
-        root = Path(__file__).resolve().parents[2]
-        self.assertFalse((root / "scripts/verification/semantics_conformance_transition.json").exists())
-        registered = {rel for _, rel in rsi.TRANSITION_WINDOW_FILES}
-        self.assertEqual(
-            registered,
-            {
-                "scripts/verification/normverify_transition.json",
-                "scripts/verification/complete_text_transition.json",
-                "scripts/verification/anti_bypass_transition.json",
-            },
-        )
+    def test_retired_manifests_unregistered_and_synthetic_windows_still_validated(self) -> None:
+        self.assertEqual(rsi.TRANSITION_WINDOW_FILES, ())
+        self.assertEqual(rsi._load_transition_windows({}, rsi.DEFAULT_REPO), [])
 
-        windows = rsi._load_transition_windows({}, rsi.DEFAULT_REPO)
-        by_name = {w["name"]: w for w in windows}
-        self.assertEqual(
-            set(by_name),
-            {"normverify_transition", "complete_text_transition", "anti_bypass_transition"},
-        )
-        self.assertEqual(by_name["complete_text_transition"]["expires_on"], "2026-12-28")
-        self.assertEqual(len(by_name["complete_text_transition"]["prs"]), 22)
-        for neg_ctrl in (1856, 2074, 2348):
-            self.assertNotIn(neg_ctrl, by_name["complete_text_transition"]["prs"])
-
+        synthetic_windows = [
+            {"name": "normverify_transition", "expires_on": "2026-12-28", "grandfathered_prs": [2066], "excluded_negative_controls": [1856]},
+            {"name": "anti_bypass_transition", "expires_on": "2026-12-28", "grandfathered_prs": [2533], "excluded_negative_controls": [1856, 2074]},
+            {"name": "complete_text_transition", "expires_on": "2026-12-28", "grandfathered_prs": [2663], "excluded_negative_controls": [1856, 2074, 2348]},
+        ]
         open_prs = [
             {"number": 2066, "draft": False, "author": "b", "mergeable": "MERGEABLE", "labels": []},
             {"number": 2663, "draft": False, "author": "c", "mergeable": "MERGEABLE", "labels": []},
             {"number": 2533, "draft": False, "author": "g", "mergeable": "MERGEABLE", "labels": []},
             {"number": 1856, "draft": False, "author": "d", "mergeable": "MERGEABLE", "labels": []},
-            {"number": 2074, "draft": False, "author": "e", "mergeable": "MERGEABLE", "labels": []},
-            {"number": 2348, "draft": False, "author": "f", "mergeable": "MERGEABLE", "labels": []},
         ]
-        # On 2026-12-20: all three active 2026-12-28 windows have 8 days left (>7d, no warn).
         m_dec20 = rsi.compute_rsi_metrics(
-            {"repo": rsi.DEFAULT_REPO, "generated_at": "2026-12-20T12:00:00Z", "open_prs": open_prs},
+            {"repo": rsi.DEFAULT_REPO, "generated_at": "2026-12-20T12:00:00Z", "open_prs": open_prs,
+             "transition_windows": synthetic_windows},
             now=datetime(2026, 12, 20, 12, 0, tzinfo=timezone.utc),
         )
         self.assertEqual(m_dec20.expiring_transition_prs, [])
 
-        # On 2026-12-21: all three active 2026-12-28 windows enter the 7-day warning window.
         m_dec21 = rsi.compute_rsi_metrics(
-            {"repo": rsi.DEFAULT_REPO, "generated_at": "2026-12-21T12:00:00Z", "open_prs": open_prs},
+            {"repo": rsi.DEFAULT_REPO, "generated_at": "2026-12-21T12:00:00Z", "open_prs": open_prs,
+             "transition_windows": synthetic_windows},
             now=datetime(2026, 12, 21, 12, 0, tzinfo=timezone.utc),
         )
         self.assertEqual(
@@ -2424,8 +2399,11 @@ class RSIBacklogTriageTests(unittest.TestCase):
             ],
         )
 
-        # Negative control: missing required fields in complete_text_transition fails closed with TransitionWindowError
-        raw_complete = json.loads((root / "scripts/verification/complete_text_transition.json").read_text(encoding="utf-8"))
+        raw_complete = {
+            "expires_on": "2026-12-28",
+            "grandfathered_prs": [2663],
+            "excluded_negative_controls": [1856],
+        }
         with TemporaryDirectory() as tmpdir:
             tmp = Path(tmpdir)
             for missing_field in ("expires_on", "grandfathered_prs"):

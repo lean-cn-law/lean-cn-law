@@ -23,7 +23,7 @@ formalized_article article61
             { explanation := "全国人大会议，个案按会议标识查证。" }
     | VERB  -- AI 层级原文：动词短语｜每年举行一次
       | ADV "每年" =>
-          model period : CnLaw.Semantics.ComparisonConditions.Unit := .calendarYear =>
+          model period : CnLaw.Quantitative.Unit := .calendarYear =>
             { explanation := "按年。" }
       | VERB "举行" => model hold : ObjectId := ⟨"cn.constitution.art61.hold"⟩ => { explanation := "举行会议。" }
       | NOUN  -- AI 层级原文：名词短语｜一次

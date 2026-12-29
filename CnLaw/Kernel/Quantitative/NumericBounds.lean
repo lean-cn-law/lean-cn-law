@@ -2,7 +2,7 @@ import CnLaw.Kernel.Quantitative.NumericComparison
 import CnLaw.Kernel.Metadata.Declarations
 
 /-! Shared, typed comparison data. No dependency on generated Norms or parsers. -/
-namespace CnLaw.Semantics.ComparisonConditions
+namespace CnLaw.Quantitative
 
 @[legal_auxiliary "通用计量单位，不决定具体法条采用何种单位"] inductive Unit where
   | calendarDay | workingDay | calendarMonth | calendarYear | completedYear | count | yuan
@@ -33,4 +33,4 @@ instance : BEq Bound := ⟨fun a b => decide (a = b)⟩
 @[legal_auxiliary "纯比较工具，计量基准不一致时拒绝比较"] def Bound.disagreesAt (a b : Bound) (x : Nat) : Option Bool :=
   if a.unit != b.unit || a.basis != b.basis then none else some (a.holds x != b.holds x)
 
-end CnLaw.Semantics.ComparisonConditions
+end CnLaw.Quantitative

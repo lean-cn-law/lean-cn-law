@@ -10,19 +10,19 @@ The unit and magnitude are separately supplied lexical meanings, not an
 authored tuple or an externally supplied truth value. -/
 structure SourceExactMeasure where
   magnitude : SourceBinding Nat
-  unit : SourceBinding CnLaw.Semantics.ComparisonConditions.Unit
+  unit : SourceBinding CnLaw.Quantitative.Unit
   deriving BEq
 
 /-- Both exact and explicitly indefinite lexical amounts use these same
 source occurrences and relation checks. This is not a numerical threshold. -/
 structure SourceWrittenMeasure where
   amount : SourceBinding (Option ObjectId)
-  unit : SourceBinding CnLaw.Semantics.ComparisonConditions.Unit
+  unit : SourceBinding CnLaw.Quantitative.Unit
   deriving BEq
 
 structure SourceIndefiniteMeasure where
-  amount : SourceBinding CnLaw.Semantics.ComparisonConditions.IndefiniteCardinality
-  unit : SourceBinding CnLaw.Semantics.ComparisonConditions.Unit
+  amount : SourceBinding CnLaw.Quantitative.IndefiniteCardinality
+  unit : SourceBinding CnLaw.Quantitative.Unit
   deriving BEq
 
 private def isWrittenAmount (binding : SourceBinding (Option ObjectId)) : Bool :=

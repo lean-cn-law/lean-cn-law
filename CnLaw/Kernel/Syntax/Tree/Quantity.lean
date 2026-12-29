@@ -4,7 +4,7 @@ import CnLaw.Kernel.Syntax.Tree.Nominal
 /-! Quantities retain both lexical operands. A source-defined measurement
 and an observed count have different evidence requirements. -/
 namespace CnLaw.Syntax.Static
-open CnLaw.Organization CnLaw.Objects CnLaw.Semantics.ComparisonConditions
+open CnLaw.Organization CnLaw.Objects CnLaw.Quantitative
 
 variable {E : Type} [DecidableEq E] {db : Registry E} {key : ProvisionId} {s : Selected db key}
 
@@ -13,7 +13,7 @@ structure Measure (s : Selected db key) where
   number : Cursor s
   unit : Cursor s
   amount : Nat
-  scale : CnLaw.Semantics.ComparisonConditions.Unit
+  scale : CnLaw.Quantitative.Unit
 
 omit [DecidableEq E] in
 def Cursor.measure (phrase : Cursor s) : Except Failure (Measure s) := do
@@ -51,6 +51,10 @@ def Cursor.memberBound (frame : Cursor s) : Except Failure (MemberBound s) := do
   let some clause := frame.parent? | throw .invalidTree
   unless clause.node.row.grammar.category == .S &&
       frame.node.row.grammar.category == .lex .VERB && frame.node.row.grammar.dependency.isNone do
+    throw .wrongSource
+  -- A standalone numerical bound cannot discharge a marked condition or
+  -- exception. Reuse the actual condition evaluator; errors fail closed too.
+  let .ok none := interpretAssessmentAt (s := s) clause.id clause.node clause.located |
     throw .wrongSource
   let some subject := clause.role .nsubj | throw .missingField
   let members := (subject.projectedGroup.map (·.members)).getD [subject]
@@ -105,7 +109,7 @@ structure MeasureComparison where
   origin : Nat
   operation : Comparison
   magnitude : Nat
-  scale : CnLaw.Semantics.ComparisonConditions.Unit
+  scale : CnLaw.Quantitative.Unit
 
 /-- Both comparands must cite the very same quantity occurrence.
 The operand's owner and distributive scope are checked at its origin. -/
@@ -147,7 +151,7 @@ def Cursor.measureComparison (frame : Cursor s) : Except Failure MeasureComparis
   return ⟨owner,other,x.target.record.site,x.origin.id,← comparison frame,amount.amount,amount.scale⟩
 
 def MeasureComparison.evaluate (rule : MeasureComparison) (owner : ObjectId)
-    (amount : Nat) (scale : CnLaw.Semantics.ComparisonConditions.Unit) : Option Bool := do
+    (amount : Nat) (scale : CnLaw.Quantitative.Unit) : Option Bool := do
   guard (rule.owner == owner && rule.scale == scale)
   return rule.operation.test amount rule.magnitude
 

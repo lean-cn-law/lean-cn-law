@@ -4,7 +4,7 @@ import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.OfficeVocabulary
 import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.TermComparison
-import CnLaw.Kernel.Quantitative.NumericBounds
+import CnLaw.Semantics.Shared.NumericBounds
 import CnLaw.Semantics.Shared.ActionVocabulary
 
 /-!

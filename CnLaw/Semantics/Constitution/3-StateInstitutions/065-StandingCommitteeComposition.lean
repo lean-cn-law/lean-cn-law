@@ -44,10 +44,10 @@ formalized_article article65
                 { explanation := "全国人大常委会副委员长这一职务。" }
           | NOUN .nummod
             | NUM "若干" .nummod =>
-                model viceCount : CnLaw.Semantics.ComparisonConditions.IndefiniteCardinality := .unspecified =>
+                model viceCount : CnLaw.Quantitative.IndefiniteCardinality := .unspecified =>
                   { explanation := "本处未定名额，不是零席。" }
             | NOUN "人" =>
-                model viceUnit : CnLaw.Semantics.ComparisonConditions.Unit := .count =>
+                model viceUnit : CnLaw.Quantitative.Unit := .count =>
                   { explanation := "以人员计副委员长席位。" }
         | PUNCT "，"
         | NOUN "秘书长" .conj export_term secretaryTerm =>
@@ -60,10 +60,10 @@ formalized_article article65
                 { explanation := "此处明列的一类职务，不泛指常委会全部组成人员。" }
           | NOUN .nummod
             | NUM "若干" .nummod =>
-                model ordinaryCount : CnLaw.Semantics.ComparisonConditions.IndefiniteCardinality := .unspecified =>
+                model ordinaryCount : CnLaw.Quantitative.IndefiniteCardinality := .unspecified =>
                   { explanation := "本处未定名额，不是零席。" }
             | NOUN "人" =>
-                model ordinaryUnit : CnLaw.Semantics.ComparisonConditions.Unit := .count =>
+                model ordinaryUnit : CnLaw.Quantitative.Unit := .count =>
                   { explanation := "以人员计委员席位。" }
     | PUNCT "。"
   | S representation source 65 "2"

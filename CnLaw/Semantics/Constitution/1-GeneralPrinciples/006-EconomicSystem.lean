@@ -212,7 +212,7 @@ formalized_article article6
                 | S .conj  -- AI 层级原文：从句｜多种所有制经济共同发展
                   | NOUN .nsubj  -- AI 层级原文：名词短语｜多种所有制经济
                     | DET "多种" =>
-                        model diverseOwnership : CnLaw.Semantics.ComparisonConditions.QuantityCriterion :=
+                        model diverseOwnership : CnLaw.Quantitative.QuantityCriterion :=
                           (.exact ⟨.gt, 1, .count, ⟨"所有制类别", "不同类别标识去重计数"⟩⟩) =>
                           { explanation := "输入须已按所有制类别归组。本处仅对该类标识去重计数，不判定类别归属。" }
                     | NOUN "所有制" .nmod =>
@@ -264,7 +264,7 @@ formalized_article article6
                 | S .conj  -- AI 层级原文：从句｜多种分配方式并存
                   | NOUN .nsubj  -- AI 层级原文：名词短语｜多种分配方式
                     | DET "多种" =>
-                        model diverseMethods : CnLaw.Semantics.ComparisonConditions.QuantityCriterion :=
+                        model diverseMethods : CnLaw.Quantitative.QuantityCriterion :=
                           (.exact ⟨.gt, 1, .count, ⟨"分配方式", "不同方式标识去重计数"⟩⟩) =>
                           { explanation := "输入须已按分配方式归组。只复用去重算法，不能传入所有制类别。" }
                     | NOUN "分配" .nmod =>
@@ -404,7 +404,7 @@ private def ownership6 (e : Edition) : Bool := (show Option Bool from do
   return true).getD false
 #guard History.supportedEditions.all ownership6
 
-open CnLaw.Semantics.ComparisonConditions in
+open CnLaw.Quantitative in
 private def stage6 (e : Edition) : Bool := (show Option Bool from do
   let db ← (History.registryFor inputs6).toOption
   let key := article6.key `primaryStageSystems

@@ -88,8 +88,8 @@ def samples {db : Registry Edition} {key : ProvisionId} {s : Selected db key}
     (limit : MemberBound s) (excluded : List ObjectId) : Bool := Id.run do
   for office in limit.participants do
     let some need := limit.demand office "test.term" | return false
-    let basis : Semantics.ComparisonConditions.Basis := ⟨office.key,"consecutive-terms"⟩
-    let sample : Semantics.ComparisonConditions.QuantitySample := ⟨3,.count,basis,"test.term"⟩
+    let basis : Quantitative.Basis := ⟨office.key,"consecutive-terms"⟩
+    let sample : Quantitative.QuantitySample := ⟨3,.count,basis,"test.term"⟩
     let facts := [(need,basis)]
     let test := limit.evaluate office "test.term"
     if !(decide (need.site = s.record.site) && need.occurrence == limit.frame.id && need.participant == office &&

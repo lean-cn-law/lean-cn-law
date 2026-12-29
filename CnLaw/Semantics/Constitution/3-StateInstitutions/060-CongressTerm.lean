@@ -29,7 +29,7 @@ formalized_article article60
       | NOUN .nmod  -- AI 层级原文：名词短语｜五年
         | NUM "五" .nummod => model years : Nat := 5 => { explanation := "通常任期的数量。" }
         | NOUN "年" =>
-            model year : CnLaw.Semantics.ComparisonConditions.Unit := .calendarYear =>
+            model year : CnLaw.Quantitative.Unit := .calendarYear =>
               { explanation := "按公历年计。" }
 
     | PUNCT "。"

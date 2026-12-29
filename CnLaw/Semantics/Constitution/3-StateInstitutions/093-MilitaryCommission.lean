@@ -55,10 +55,10 @@ formalized_article article93
                 { explanation := "军委副主席，区别于国家副主席。" }
           | NOUN .nummod
             | NUM "若干" .nummod =>
-                model viceCount : CnLaw.Semantics.ComparisonConditions.IndefiniteCardinality := .unspecified =>
+                model viceCount : CnLaw.Quantitative.IndefiniteCardinality := .unspecified =>
                   { explanation := "未指定确数。" }
             | NOUN "人" =>
-                model viceUnit : CnLaw.Semantics.ComparisonConditions.Unit := .count =>
+                model viceUnit : CnLaw.Quantitative.Unit := .count =>
                   { explanation := "人数只限定副主席。" }
         | PUNCT "，"
         | NOUN .conj  -- AI 层级原文：名词短语｜委员若干人
@@ -67,10 +67,10 @@ formalized_article article93
                 { explanation := "只指委员，不是第六十二条除主席外的全部组成人员。" }
           | NOUN .nummod
             | NUM "若干" .nummod =>
-                model memberCount : CnLaw.Semantics.ComparisonConditions.IndefiniteCardinality := .unspecified =>
+                model memberCount : CnLaw.Quantitative.IndefiniteCardinality := .unspecified =>
                   { explanation := "委员人数另定，不必等于副主席人数。" }
             | NOUN "人" =>
-                model memberUnit : CnLaw.Semantics.ComparisonConditions.Unit := .count =>
+                model memberUnit : CnLaw.Quantitative.Unit := .count =>
                   { explanation := "人数只限定委员。" }
     | PUNCT "。"
   | S responsibility source "3"  -- AI 层级原文：句子｜中央军事委员会实行主席负责制。

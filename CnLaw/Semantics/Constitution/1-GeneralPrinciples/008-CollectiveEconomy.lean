@@ -78,7 +78,7 @@ formalized_article article8
                 model levelCount : Nat := 2 =>
                   { explanation := "法律明定经营体制的层数为二。" }
             | NOUN "层" =>
-                model layerUnit : CnLaw.Semantics.ComparisonConditions.Unit := .count =>
+                model layerUnit : CnLaw.Quantitative.Unit := .count =>
                   { explanation := "计量的是经营体制的层数，不是两项产权或两个独立体制。" }
           | NOUN "经营" .compound =>
               model operationDomain : ObjectId := ⟨"cn.constitution.art8.operationDomain"⟩ =>

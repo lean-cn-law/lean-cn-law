@@ -53,7 +53,7 @@ formalized_article article79
           | NUM "四十五" .nummod => model minimumAge : Nat := 45 =>
               { explanation := "法定最低已满周岁。" }
           | NOUN "周岁" =>
-              model completedYears : CnLaw.Semantics.ComparisonConditions.Unit := .completedYear =>
+              model completedYears : CnLaw.Quantitative.Unit := .completedYear =>
                 { explanation := "以已满周年为计量单位，不采用365日或日历年标签。" }
         | PART "的" .mark, { explanation := "年龄限定候选公民。" }
       | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as citizenCountry =>
@@ -127,7 +127,7 @@ formalized_article article79
               { explanation := "超过两届才触发旧版禁止。" }
           | NOUN .obj
             | NUM "两" .nummod => model limit : Nat := 2 => { explanation := "旧版明列两届上限。" }
-            | NOUN "届" => model termCount : CnLaw.Semantics.ComparisonConditions.Unit := .count =>
+            | NOUN "届" => model termCount : CnLaw.Quantitative.Unit := .count =>
                 { explanation := "按连续任职届数计量。" }
     | PUNCT "。"
 
@@ -246,13 +246,13 @@ private def maximum79? (edition : Edition) : Option SourceNumericBoundary := do
 
 private def person : ObjectId := ⟨"candidate"⟩
 private def occasion : ObjectId := ⟨"election"⟩
-private def ageBasis : CnLaw.Semantics.ComparisonConditions.Basis :=
+private def ageBasis : CnLaw.Quantitative.Basis :=
   ⟨person.key,"completed-anniversaries"⟩
 
 private def eligibility79 (edition : Edition) (office : ObjectId)
     (citizenship : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
     (right : ObjectId → ObjectId → ObjectId → FactStatus)
-    (age : Option CnLaw.Semantics.ComparisonConditions.QuantitySample) : FactStatus := Id.run do
+    (age : Option CnLaw.Quantitative.QuantitySample) : FactStatus := Id.run do
   let some source := selected79? edition "2" | return .undetermined
   let some frame := source.nativeFrameFor? ``eligibility.electionAct | return .undetermined
   let some offices := frame.membersAt? .obj | return .undetermined

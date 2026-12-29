@@ -55,10 +55,10 @@ inductive SourceAtomicMeaning where
   | orientation (value : RelationClaims.Orientation)
   | boolean (value : Bool)
   | quantifier (value : ScopeQuantifier)
-  | quantity (value : CnLaw.Semantics.ComparisonConditions.QuantityCriterion)
+  | quantity (value : CnLaw.Quantitative.QuantityCriterion)
   | quantityMagnitude (value : Nat)
-  | indefiniteCardinality (value : CnLaw.Semantics.ComparisonConditions.IndefiniteCardinality)
-  | quantityUnit (value : CnLaw.Semantics.ComparisonConditions.Unit)
+  | indefiniteCardinality (value : CnLaw.Quantitative.IndefiniteCardinality)
+  | quantityUnit (value : CnLaw.Quantitative.Unit)
   | relationalEffect (kind : CnLaw.NKind) (distribution : Option ScopeQuantifier)
   | modality (value : CnLaw.NKind)
   | ascription (value : CnLaw.NormativeAscription)
@@ -148,16 +148,16 @@ instance : SourceAtomicValue SourceOperation where
 instance : SourceAtomicValue ScopeQuantifier where
   meaning := .quantifier
 
-instance : SourceAtomicValue CnLaw.Semantics.ComparisonConditions.QuantityCriterion where
+instance : SourceAtomicValue CnLaw.Quantitative.QuantityCriterion where
   meaning := .quantity
 
 instance : SourceAtomicValue Nat where
   meaning := .quantityMagnitude
 
-instance : SourceAtomicValue CnLaw.Semantics.ComparisonConditions.IndefiniteCardinality where
+instance : SourceAtomicValue CnLaw.Quantitative.IndefiniteCardinality where
   meaning := .indefiniteCardinality
 
-instance : SourceAtomicValue CnLaw.Semantics.ComparisonConditions.Unit where
+instance : SourceAtomicValue CnLaw.Quantitative.Unit where
   meaning := .quantityUnit
 
 instance : SourceAtomicValue RelationalNormEffect where

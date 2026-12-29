@@ -55,6 +55,18 @@
   },
   {
     "law_id": "cn_04_023",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.PeoplePolice.DutyScope",
+    "theorem": "CnLaw.Semantics.PeoplePolice.DutyScope.emergency_status"
+  },
+  {
+    "law_id": "cn_04_023",
+    "article": "19",
+    "module": "CnLaw.Semantics.Administrative.PeoplePolice.DutyScope",
+    "theorem": "CnLaw.Semantics.PeoplePolice.DutyScope.independent_scopes"
+  },
+  {
+    "law_id": "cn_04_023",
     "article": "32",
     "module": "CnLaw.Semantics.Administrative.PeoplePolice.Powers",
     "theorem": "CnLaw.Semantics.PeoplePolice.Powers.objection_limits"
@@ -76,6 +88,24 @@
     "article": "33",
     "module": "CnLaw.Semantics.Administrative.PeoplePolice.Powers",
     "theorem": "CnLaw.Semantics.PeoplePolice.Powers.mistake_vs_excess"
+  },
+  {
+    "law_id": "cn_04_023",
+    "article": "33",
+    "module": "CnLaw.Semantics.Administrative.PeoplePolice.DutyScope",
+    "theorem": "CnLaw.Semantics.PeoplePolice.DutyScope.refusal_status"
+  },
+  {
+    "law_id": "cn_04_023",
+    "article": "33",
+    "module": "CnLaw.Semantics.Administrative.PeoplePolice.DutyScope",
+    "theorem": "CnLaw.Semantics.PeoplePolice.DutyScope.report_status"
+  },
+  {
+    "law_id": "cn_04_023",
+    "article": "33",
+    "module": "CnLaw.Semantics.Administrative.PeoplePolice.DutyScope",
+    "theorem": "CnLaw.Semantics.PeoplePolice.DutyScope.superior_order_agreement"
   },
   {
     "law_id": "cn_04_023",

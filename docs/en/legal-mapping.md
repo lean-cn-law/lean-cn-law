@@ -11201,6 +11201,24 @@ Time-period input: the one-year period in Article 61(3) is decided by `limitatio
 
 ---
 
+Module `CnLaw.Semantics.CivilCommercial.Succession.AudioVideoWillRecording`, namespace `CnLaw.Semantics.AudioVideoWillRecording`.
+
+[Civil Code Article 1137](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_60fb3863b7364b759123a42d1df568ca.html) took effect on 1 January 2021. The module unfolds the witnesses present, their qualification and the persons actually recorded in the audio-video into a per-person check, reusing `Witness` from [PrintedWillWitnesses.lean](../../CnLaw/Semantics/CivilCommercial/Succession/PrintedWillWitnesses.lean) and `isQualifiedWitness` and `WillDate` from [WillFormalityRequirements.lean](../../CnLaw/Semantics/CivilCommercial/Succession/WillFormalityRequirements.lean), and compares it with the old boolean `WillForm.audioVideo` model.
+
+| Check | Model | Theorems |
+|---|---|---|
+| Recording entries merge by identity: name or likeness established records the person; both negated or no entry means not recorded; duplicate entries merge into one identity | `RecordingEntry`, `recordedStatusOf`, `recordedStatus` | `recordedStatusOf_single_established_iff`, `recordedStatusOf_single_negated_iff` |
+| Duplicate identities on the roster, the testator on the witness roster, or undetermined recording facts for the testator or a qualified witness present return `none` for clarification | `rosterConsistent`, `check` | `check_none_iff`, `duplicate_witness_identity_conflict`, `testator_in_roster_gives_none`, `undetermined_record_evidence_gives_none` |
+| Passing requires a clean roster, at least two qualified witnesses present, a complete date, and the testator and every qualified witness present recorded by name or likeness | `check` | `check_eq_some_true_iff`, `pass_requires_two_qualified_and_clean_roster`, `pass_requires_testator_recorded`, `pass_requires_qualified_witness_recorded`, `pass_requires_complete_ymd` |
+| A recorded absent person counts toward neither the witness number nor replaces a witness present; repeated recordings of one witness do not add a witness; unqualified witnesses are not counted | `qualifiedIds`, `check` | `absent_recorded_person_not_counted`, `missing_present_witness_cannot_be_replaced`, `repeated_recording_entries_do_not_add_witness`, `repeated_recording_entries_same_verdict`, `unqualified_present_witness_not_counted` |
+| Testator and witnesses are recorded separately: recording only one side fails; name and likeness substitute for each other; missing both or missing date fails | `check` | `testator_and_witness_recorded_separately`, `name_likeness_substitution`, `missing_name_likeness_or_date_rejected`, `baseline_passes` |
+| Projection to the old `WillForm.audioVideo` interface: passing the new check implies passing the old one; on the common domain of a clean roster and settled facts the two are equivalent; duplicate identity records return `none` in the new check while the old interface passes; the old single boolean cannot express pending evidence | `toLegacy` | `check_pass_implies_legacy_valid`, `legacy_valid_iff_check`, `duplicate_identity_same_old_verdict`, `duplicate_witness_identity_conflict`, `legacy_boolean_cannot_express_pending` |
+| Projection of the four formal requirements of Article 1137: audio-video form, two or more witnesses present, recording name or likeness, recording year-month-day | `art1137Clauses`, `art1137Mapping`, `art1137Projection` | `audioVideoWillBinding`, `@[norm_projection] art1137Projection` |
+
+The module does not assess the authenticity or integrity of the recording, editing traces or the truth of the recorded date, nor the ultimate validity of the will. Witness qualification and interest follow Article 1140 and Article 24 of Succession Interpretation (I) and are externally established.
+
+---
+
 ## Ownership of audiovisual works and separate exercise of rights
 
 Module `CnLaw.Semantics.CivilCommercial.IntellectualProperty.AudiovisualCopyright`. Namespace `CnLaw.Semantics.AudiovisualCopyright`.
@@ -13321,11 +13339,11 @@ Article 955 price deviations and difference compensation, and Article 957 deposi
 
 ---
 
-Module and namespace: `CnLaw.Semantics.CivilCommercial.CommodityHousingSale.FormationAndDeposit`. Articles 2, 4 and 5 of the Supreme People's Court interpretation on disputes over commodity housing sales are pinned to the revision adopted on 23 December 2020, effective 1 January 2021. The original interpretation is Fa Shi [2003] No. 7; Fa Shi [2020] No. 17 is the amending decision. The unregistered source key is `commodity-housing-sale-interpretation`, not a national statute identifier. The reference to article 16 of the 2001 Commodity Housing Sales Administration Measures uses the pending key `commodity-housing-sales-administration-measures`.
+Module and namespace: `CnLaw.Semantics.CivilCommercial.CommodityHousingSale.FormationAndDeposit`. Articles 2, 4 and 5 of the Supreme People's Court interpretation on disputes over commodity housing sales are pinned to the revision adopted on 23 December 2020, effective 1 January 2021. The original interpretation is Fa Shi [2003] No. 7; Fa Shi [2020] No. 17 is the amending decision. The version identifier uses the adoption date of the amending decision and does not decide temporal effect in an individual case. The original interpretation took effect on 1 June 2003. The unregistered source key is `commodity-housing-sale-interpretation`, not a national statute identifier. The reference to article 16 of the 2001 Commodity Housing Sales Administration Measures uses the pending key `commodity-housing-sales-administration-measures`.
 
-[Official court text](https://gw.nscourt.gov.cn/nscourt/wzsy/swgk/sfwj/content/post_1473210.html); [amending decision](https://www.court.gov.cn/zixun/xiangqing/282621.html); [official ministry text](https://www.mohurd.gov.cn/gongkai/zhengce/gzk/art/2022/art_17337_763912.html).
+[Official court text](https://gw.nscourt.gov.cn/nscourt/wzsy/swgk/sfwj/content/post_1473210.html); [SPC Gazette full text](http://gongbao.court.gov.cn/Details/81b29f81359f5e0f216c2c5e693093.html); [amending decision](https://www.court.gov.cn/zixun/xiangqing/282621.html); [official ministry text](https://www.mohurd.gov.cn/gongkai/zhengce/gzk/art/2022/art_17337_763912.html), Construction Ministry Order No. 88, effective 1 June 2001, using the pending key `commodity-housing-sales-administration-measures`.
 
-The five outputs are, in order: invalidity of an unlicensed presale contract, possible recognition of validity after a permit before suit, referral to earnest-money rules for a unilateral cause, return for a cause attributable to neither party, and recognition of the agreement as the sale contract. `components` and `components_negated` characterize established and negated outputs. Undetermined facts remain undetermined where relevant. Permission to recognize validity is discretionary. Failure of the article 5 sufficient conditions does not prove that a contract was not formed. The assessment of principal terms is a legal and factual judgment, not a mechanical requirement that all thirteen listed items be present. Payment as a deposit for concluding a contract and payment as the purchase price are distinct inputs.
+The five outputs are, in order: invalidity of an unlicensed presale contract, possible recognition of validity after a permit before suit, referral to earnest-money rules for a unilateral cause, return for a cause attributable to neither party, and recognition of the agreement as the sale contract. `components` and `components_negated` characterize established and negated outputs. Undetermined facts remain undetermined where relevant. Permission to recognize validity is discretionary. Failure of the article 5 sufficient conditions does not prove that a contract was not formed. The assessment of principal terms is a legal and factual judgment, not a mechanical requirement that all thirteen listed items be present. Payment as a deposit for concluding a contract and payment as the purchase price are distinct inputs. The purpose of a payment cannot be determined from the name "定金" or "订金" alone, nor does the name exclude a performance deposit.
 
 `same_contract_excludes_refund` assumes consistency for the same agreement: recognition as the sale contract excludes treating that same contract as unconcluded. This is an explicit modeling assumption, not a judicial finding. Article 4 refers unilateral causes to the applicable deposit rules without computing forfeiture or double repayment. Inconsistent inputs remain possible. Temporal application, administrative liability and article 6 registration are outside this model. The [2026 notice on housing sales](https://www.mohurd.gov.cn/gongkai/zc/xzgfxwjk/art/2026/art_105194568.html), including its transitional provisions and special deposit rules for completed housing, is not modeled. Independent legal review and further verification of subsequent amendments remain necessary.
 
@@ -19219,6 +19237,24 @@ The court determines the scope of reasonable consumption and the corresponding q
 
 For example, suppose an earlier suit covered two units and the court allows one more in this suit. Enter one even if three units were reasonable for the whole period. The model neither resets nor deducts quantities automatically. It reuses the [split purchase model](mapping/civil-commercial/food-split-quantity.md) to total units and leaves price selection, the statutory floor, refunds and the final award open.
 
+## Bridge to Article 148(2) Compensation
+
+The `purchaseBasis` model above still assesses only the price base and quantity and computes no statutory floor. At the end of the same Lean file, a separate bridge entry point `foodTenfoldBridgeModel` (with calculation function `bridgeTenfold`) handles the next step under its own source binding. Once liability under Article 148(2) of the [Food Safety Law](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_6bff4ef87291497fa72949e1fc88efb5.html) (third amendment of 2025, effective 1 December 2025) is established and the claim uses the tenfold-price basis, the bridge passes either the assessed actual-payment base or `supported units × unit price` to the tenfold amount function. Buyer knowledge (`knowledgeProven`) is used only for the Interpretation's review and never substitutes for operator knowledge (`sellerKnowinglyOperated`).
+
+The bridge distinguishes six outcomes: unresolved review or missing monetary input, no Article 148(2) liability, outside the Article 1 ordinary route, a loss-threefold-only claim, zero assessed reasonable quantity, and a concrete price base with increased compensation. A court finding of zero reasonable quantity in this suit differs from an unassessed limit: the former yields zero supported quantity with no extra floor top-up, while the latter stays unresolved. When liability is definitely not triggered, the bridge returns no liability even if buyer knowledge remains unresolved. Threefold-loss claims are outside this bridge.
+
+| Source | Bridge boundary | Theorems |
+| --- | --- | --- |
+| Art. 148(2); Interpretation Art. 19 | The registered model entry point equals the bridge function. Definite non-liability overrides unrelated pending facts; loss-threefold claims are labelled separately. | `tenfoldBridge_expected_eq`, `bridge_liability_false_decides`, `bridge_loss_basis_not_mixed` |
+| Interpretation Arts. 1, 12 | Where liability is established and the claim is ten times the price: unresolved buyer knowledge, or proved buyer knowledge with an unassessed reasonable-quantity limit, stays unresolved and never becomes zero quantity or a floor award. A zero limit and an absent limit return distinct constructors proved unequal. | `bridge_pending_never_amount`, `bridge_unassessed_limit_pending`, `bridge_zero_limit_no_amount`, `bridge_none_limit_distinct_zero_limit` |
+| Art. 148(2); Interpretation Art. 12 | Feeding the zero base from a zero-quantity result directly into the amount function would wrongly award the CNY 1,000 floor. This bridge returns a dedicated zero-quantity status instead. Missing actual payments also stay unresolved. | `bridge_zero_limit_beats_naive_floor`, `bridge_actual_missing_never_zero` |
+| Interpretation Art. 1(2) | On the actual-payment route the base is the current suit's group payment total and is not capped by the quantity limit. Above a CNY 100 base, one extra fen paid adds ten fen to the award. At bases of CNY 99.99 and CNY 100.00 the increased award is CNY 1,000 in both cases, with floor top-ups of 10 fen and 0 fen respectively. | `bridge_actual_amount_formula`, `bridge_actual_cent_step`, `bridge_floor_topup_boundary` |
+| Interpretation Arts. 1, 12–14 | Where liability is established and the claim is ten times the price: a base outside the Art. 1 route returns the outside-route status; a positive supported quantity with no assessed uniform unit price stays pending; with a known uniform price the base is unit price times supported quantity, and on the positive-quantity common domain of the split-purchase model the bridge award equals `FoodSplitQuantity.evaluate`'s tenfold amount. | `bridge_outside_ordinary_route`, `bridge_reasonable_missing_unit_price_pending`, `bridge_reasonable_pos_amount`, `bridge_common_domain_matches_split` |
+| Interpretation Arts. 12, 13 | At a unit price of CNY 60 in two one-unit purchases with a limit of two, the split-purchase model returns none because each purchase is below its per-purchase threshold, whereas the bridge counts two units and computes CNY 1,200. With differently priced purchases and only one unit supported, the bridge does not guess an average or pick one payment when the unit price is absent. | `bridge_domain_wider_than_split_counterexample`, `bridge_unequal_price_no_guessing` |
+| Art. 148(2) roles | Proved buyer knowledge never replaces operator knowledge: an unknowing operator incurs no punitive liability, a producer enters review even when operator knowledge is false, and a harmless nonmisleading label defect alone blocks liability. | `bridge_buyer_knowledge_never_substitutes_role` |
+
+The bridge leaves the split-purchase model's existing per-purchase conditions untouched and does not decide which differently priced transaction a court includes. External checks still cover malicious fabrication (Interpretation Arts. 15–16) and temporal applicability under Article 19.
+
 ---
 
 ## Counting repeated purchases with knowledge of food safety noncompliance
@@ -20282,6 +20318,25 @@ The proven result is normative overlap, not a finding of legislative defect.
 
 ---
 
+Module `CnLaw.Semantics.CivilCommercial.PersonalityRights.HumanGeneticResearch`, namespace `CnLaw.Semantics.HumanGeneticResearch`.
+
+[Civil Code Article 1009](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_60fb3863b7364b759123a42d1df568ca.html) took effect on 1 January 2021. It requires medical and scientific research activities involving human genes or human embryos to comply with laws, administrative regulations and relevant state provisions and prohibits harm to human health, violation of ethics and morality, and harm to public interests. This module unfolds these four requirements into a three-valued check and treats the scope itself (`related`) as a three-valued fact: a confirmed out-of-scope activity is not covered by this article; a confirmed in-scope activity is checked against the four requirements; an undetermined scope returns `none` for clarification. The module does not replace ethics review, administrative supervision or tort liability.
+
+| Check | Model | Theorems |
+|---|---|---|
+| Scope: a confirmed activity that is not medical or scientific research involving human genes or human embryos falls outside this article; an undetermined scope returns `none` for clarification | `ActivityFacts`, `check` | `out_of_scope_passes`, `scope_pending_none` |
+| Confirmed non-compliance with the compliance duty, or any confirmed breach of the three prohibitions, fails (other undetermined facts do not change this) | `prohibitionBreached`, `check` | `noncompliance_fails`, `prohibition_breach_fails`, `multiple_violations_still_single_fail` |
+| Confirmed in scope with confirmed compliance and all three prohibitions confirmed not breached passes | `check` | `compliant_passes`, `prohibitionBreached_negated_iff` |
+| Confirmed in scope with no confirmed breach but an undetermined compliance duty or prohibition returns `none` for clarification | `check` | `check_none_iff`, `check_eq_some_false_iff`, `check_eq_some_true_iff` |
+| 162-cell regression: with scope confirmed (in or out), the result matches the former two-valued version cell by cell; the 81 cells with undetermined scope all return `none` | `check`, `checkBoolScope` | `check_agrees_with_bool_scope_162` |
+| Strong Kleene OR of the three prohibitions: any established breach establishes the composite | `prohibitionBreached` | `prohibitionBreached_established_iff` |
+| Boundary cases: compliant, harm to health/ethics/public interest, non-compliance, undetermined facts, out of scope, undetermined scope | `boundary_examples` | `boundary_examples`, `multiple_violations_still_single_fail` |
+| Projection of the four structured records of Article 1009: compliance duty, no harm to human health, no violation of ethics and morality, no harm to public interests | `art1009DutyModel`, `art1009NoHarmModel`, `art1009NoViolateEthicsModel`, `art1009NoHarmPublicModel` and full-text `art1009FullTextModel` | `art1009DutyProjection`, `art1009NoHarmProjection`, `art1009NoViolateEthicsProjection`, `art1009NoHarmPublicProjection` |
+
+Compliance and the three prohibitions are externally established facts; the module only checks the compliance structure within the article's scope and does not determine specific regulatory rules, ethics review procedure, administrative liability or civil liability.
+
+---
+
 Module `CnLaw.Semantics.CivilCommercial.Property.ImmovableGoodFaith`, namespace `CnLaw.Semantics.Property.ImmovableGoodFaith`. The model addresses the transferee's good faith and the true owner's burden when alleging bad faith. It does not decide ownership acquisition.
 
 The direct source is the [Supreme People's Court Interpretation (I) on the Property Part of the Civil Code](https://www.court.gov.cn/zixun/xiangqing/282101.html), Judicial Interpretation No. 24 of 2020, adopted December 25 and published December 29, 2020, effective January 1, 2021: article 14 paragraphs 1–2, article 15 paragraphs 1–2 and article 17 paragraphs 1 and 3. The model uses the original edition; later amendments and temporal application require case-specific verification. The registered source identity `civil_code_property_interp1` identifies this judicial interpretation and edition, not national-law article coverage or completed NormVerify. Other conditions under Civil Code article 311, such as reasonable price and registration, are not modeled here.
@@ -20396,9 +20451,39 @@ Module `CnLaw.Semantics.CivilCommercial.Insurance.BeneficiaryChange`, namespace 
 
 `combined` returns, in order, support for effectiveness upon dispatch, support for the insurer's defense that an unnotified change is ineffective against it, invalidity of a policyholder's change without consent, and non-support for the new beneficiary's claim after the insured event. Established, negated and undetermined refer only to each specific rule and do not establish opposite legal conclusions. Evidence must be assessed externally. Notice does not cure lack of consent, and lack of notice does not by itself invalidate the change against everyone. Non-support of a post-event claim does not invalidate the change in every relationship.
 
-The first component combines article 10(1) with 10(3): when the actor is established as policyholder, consent is required; unknown policyholder status may leave the outcome undetermined. This is a modeling choice, not an exhaustive assessment of validity. An actor may be both insured and policyholder; consent where they are the same person requires legal review. The second component states the unnotified-defense rule without deciding litigation treatment where invalidity also applies. Notice, receipt of written notice, and policy endorsement are distinct. The Insurance Law article 41 endorsement duty is outside this model and appears in `PersonalInsuranceContracts.lean`. Unknown event ordering is not assumed to be post-event; simultaneity, burdens of proof, other invalidity grounds and ultimate entitlement require separate assessment.
+The first component combines article 10(1) with 10(3): when the actor is established as policyholder, consent is required; unknown policyholder status may leave the outcome undetermined. This is a modeling choice, not an exhaustive assessment of validity. An actor may be both insured and policyholder; consent where they are the same person requires legal review. The second component states the unnotified-defense rule without deciding litigation treatment where invalidity also applies. Notice, receipt of written notice, and policy endorsement are distinct. The joint inquiry below pairs these four results with the existing model of article 41 of the Insurance Law. Unknown event ordering is not assumed to be post-event; simultaneity, burdens of proof, other invalidity grounds and ultimate entitlement require separate assessment.
 
 The interpretation uses pending identity `insurance_interpretation_iii` with its full official title; it is not the national-law identity `cn_03_010` and asserts neither national-law coverage nor completed NormVerify. `combined_established`, `combined_negated` and `combined_pending` characterize all outputs universally; boundary theorems cover concurrent effectiveness and defense, consent, unknown chronology, notice and a post-event claim. `sources_exact`, `quotations_exact` and `combined_sources` fix source positions, text and composition. These are deductions within the model, not findings of fact or legal expert review.
+
+## Does non-receipt of written notice establish the insurer’s defense?
+
+Non-receipt alone leaves notice under article 10(2) to be checked. Under [article 41(1) of the Insurance Law](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_4c715a53f3d4402c89f62ae77809f638.html), a change of beneficiary calls for written notice to the insurer. On receipt, the insurer must annotate the policy or other insurance certificate or attach an endorsement. Paragraph 2 requires the insured’s consent for a change by the policyholder. The joint inquiry uses the existing model in `PersonalInsuranceContracts.lean` for the April 24, 2015 amendment. That model checks authority to make the change and receipt of written notice to determine whether the duty arises. It does not assess performance.
+
+`jointInquiry` uses one change and one reference time. To fill in who made that change in the article 41 model, each role is combined with dispatch of the declaration. Confirmation requires both. This is a convention for sharing facts between the models. Article 41 does not list dispatch as a separate requirement. Consent, notice and receipt of written notice are assessed separately. The inquiry makes no assumption about the effect of oral notice.
+
+Suppose the insured, who is not the policyholder, dispatched the declaration. A party claims effectiveness upon dispatch and the insurer claims the change has no effect against it. The model supports the first claim in every row.
+
+| Notice under article 10(2) | Written notice received | Support for the defense | Duty to annotate or attach an endorsement triggered | Record discrepancy |
+| --- | --- | --- | --- | --- |
+| No | No | Established | Negated | Negated |
+| Undetermined | No | Undetermined | Negated | Negated |
+| Yes | Undetermined | Negated | Undetermined | Negated |
+| Yes | Yes | Negated | Established | Negated |
+| No | Yes | Established | Established | Established |
+
+The last row calls for review. Concurrent positive results for the defense and duty always require this pair of inconsistent entries. They do not establish that both can hold in an actual case. Confirmed notice or written receipt alongside a denial of dispatch also calls for review. The inquiry retains both models’ results without rewriting any facts. A negative flag excludes only these two discrepancies. If the evidence neither confirms nor excludes them, the flag remains undetermined.
+
+### When the insured is also the policyholder
+
+With dispatch and the claim of effectiveness established, the article 41 model treats a change by the insured as authorized. The interpretation model still checks consent if the insured is also the policyholder. Unresolved consent leaves both support for effectiveness and invalidity for lack of consent undetermined. Entering lack of consent negates support for effectiveness and triggers the invalidity rule. Whether such an entry is tenable and how to assess consent in this situation require legal review. The two models answer different questions, so different results do not establish a conflict between the provisions.
+
+| Joint inquiry proof | Scope |
+| --- | --- |
+| `joint_sources`, `joint_separate_models` | Source positions and correspondence with separate calls to each model. |
+| `joint_conditions` | Established, negated and undetermined conditions for the four judicial results, two statutory results and discrepancy flag. |
+| `joint_notice_cases`, `joint_defense_and_duty` | Separate effects of notice and written receipt, and exact conditions for concurrent positive defense and duty results. |
+| `joint_policyholder_consent`, `joint_without_dispatch` | Notice cannot supply consent and receipt cannot supply dispatch. A claim following a post-event change is assessed separately. |
+| `joint_role_difference_iff` | Given dispatch and a claim of effectiveness, the exact differences between authority and support for effectiveness across all three states of each role and consent, including unresolved roles. |
 
 ---
 
@@ -22477,6 +22562,24 @@ Match the claim to the seller for goods and to the provider for services. Whethe
 
 ---
 
+Module `CnLaw.Semantics.CivilCommercial.Succession.OralWillEmergency`, namespace `CnLaw.Semantics.OralWillEmergency`.
+
+[Civil Code Article 1138](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_60fb3863b7364b759123a42d1df568ca.html) took effect on 1 January 2021. The module separates the initial formal conditions of an oral will (a genuine emergency and two or more qualified witnesses present) from subsequent invalidation (after the emergency ends, being able to make a will in written or audio-video form), using the three-valued `FactStatus` throughout and comparing it with the old boolean `WillForm.oral` model.
+
+| Check | Model | Theorems |
+|---|---|---|
+| Three-valued verdict: `none` for roster conflicts or undetermined facts; `some true` when initial conditions hold and either the emergency is ongoing or, after it ends, both capabilities are negated; `some false` for initial formal failure or subsequent invalidation | `check`, `capabilityStatus`, `initialRequirementsMet`, `invalidatedAfterEmergencyEnded` | `check_none_iff`, `check_eq_some_true_iff`, `check_eq_some_false_iff` |
+| Initial formal defects vs subsequent invalidation: no emergency or fewer than two qualified witnesses always fails; initial conditions satisfied with ongoing emergency passes; initial conditions satisfied but emergency ended with capability fails by the subsequent rule | `check`, `initialRequirementsMet` | `initial_no_emergency_invalid`, `initial_insufficient_witnesses_invalid`, `ongoing_emergency_remains_valid`, `subsequent_invalidation`, `initial_failure_vs_subsequent_invalidation` |
+| Logical relation of the two ways to remake a will: either written or audio-video capability established invalidates; both negated remains valid; one undetermined is pending | `capabilityStatus` | `capability_established_iff`, `capability_negated_iff`, `written_capability_invalidates`, `audio_video_capability_invalidates`, `both_capabilities_negated_remains_valid`, `one_capability_undetermined_gives_none`, `capability_boundaries_concrete` |
+| Undetermined facts yield no definite conclusion: unknown emergency, unknown elimination or unknown capability returns `none`, never `some true`, and the “or” wording is not forced into requiring both forms | `check` | `emergency_end_undetermined_gives_none`, `emergency_existence_undetermined_gives_none`, `both_capabilities_undetermined_pending`, `undetermined_facts_never_some_true` |
+| Order of capability recovery and emergency elimination: the order does not change the event requirement once both have occurred; it is not met before either event; both capability-first and elimination-first timelines are covered | `conditionsMetAt` | `both_event_orders_met_at_later_day`, `before_emergency_end_not_met`, `before_capability_recovery_not_met`, `capability_recovery_order_examples` |
+| Projection to the old `WillForm.oral` interface: passing the new check implies passing the old one; they are equivalent on a consistent roster with settled facts; the old interface treats an unknown elimination as ongoing, counts duplicate identities twice, merges the two capabilities into one boolean and conflates unknown emergency with no emergency | `toLegacy` | `check_pass_implies_legacy_valid`, `legacy_valid_iff_check_when_settled`, `legacy_boolean_cannot_express_pending`, `duplicate_witness_identity_same_old_verdict`, `legacy_merges_written_and_audio_video_capability`, `legacy_conflates_unknown_emergency_with_no_emergency` |
+| Projection of the three national records of Article 1138: permission (oral will in emergency), duty (two or more witnesses present), effect (invalid after the emergency ends when a written or audio-video will can be made) | `art1138PermissionModel`, `art1138DutyModel`, `art1138EffectModel` with mappings and projections | `art1138PermissionProjection`, `art1138DutyProjection`, `art1138EffectProjection` |
+
+The phrase "able to make a will in written or audio-video form" is modelled as the disjunction (strong Kleene OR) of written capability and audio-video capability; when both are undetermined the check returns `none` rather than forcing a conclusion. The time-order analysis assumes capability persists once recovered; whether it persists is an external fact. Witness qualification and interest follow Article 1140 and Article 24 of Succession Interpretation (I); ultimate validity of the will is outside this module.
+
+---
+
 Module `CnLaw.Semantics.CivilCommercial.Property.ParkingAndDisclosure`, namespace `CnLaw.Semantics.ParkingAndDisclosure`. The [Supreme People's Court interpretation on condominium ownership disputes](https://ghzyj.gz.gov.cn/sjb/zw/zcfg/content/post_9466440.html) was adopted on 23 March 2009 and amended on 23 December 2020; the [amending decision](https://www.court.gov.cn/zixun/xiangqing/282621.html) took effect on 1 January 2021. Fa Shi [2020] No. 17 identifies the amending decision, while [Fa Shi [2009] No. 7](https://www.court.gov.cn/zixun/xiangqing/66.html) identifies the original interpretation. The Guangzhou planning authority republishes the amended text. These citations do not certify the provenance of the repository snapshot. Temporal application and subsequent changes require separate verification.
 
 Article 5 supplies a sufficient route when the developer disposes to owners by sale, gift, lease or other means in accordance with the allocation ratio. The ratio is planned parking spaces and garages divided by the number of housing units. `priority` leaves application to individual dispositions to external assessment, without assuming one space per unit or a distribution order; failure of this route does not establish illegality. Article 6's `commonSpace` covers added spaces outside planned parking occupying owners' common roads or other common grounds; `sameDistrict` independently checks that the added space, planning area and common ground belong to the same building district. A negated district link negates this route; an undetermined link leaves it undetermined when the remaining conditions are established. Failure of that route does not determine alternative ownership.
@@ -22868,6 +22971,26 @@ See also section II of the [notice implementing open licensing](https://www.cnip
 
 ---
 
+## Exact Gregorian entry for the five-year deposit-claim period under Civil Code Art. 574(2)
+
+Module `CnLaw.Semantics.CivilCommercial.Contracts.PerformanceDepositExactPeriod`, namespace `CnLaw.Semantics.PerformanceDepositExactPeriod`.
+
+The Civil Code of the PRC (`cn_03_001`, adopted 2020-05-28, effective 2021-01-01) Art. 574(2) provides that the creditor's right to claim deposited property is extinguished if not exercised within five years from the date of deposit. This module leaves the legacy 1826-day approximation interface of `CnLaw.Semantics.PerformanceDeposit` untouched and adds a default-free exact entry: `TimePeriod.computePeriodEnd` computes the five calendar years (starting the day after deposit, ending on the corresponding date or month-end), and Art. 203 governs statutory-holiday rollover of the final day; invalid dates or missing holiday coverage remain unknown.
+
+| Authority | Input and calculation | Theorems |
+| --- | --- | --- |
+| Art. 574(1) proviso | The statutory sentence is bound verbatim; the refusal duty is triggered only when the debtor has requested, the creditor owes a mature debt, and the creditor has neither performed nor provided security; "secured but unperformed" and "performed but unsecured" do not trigger refusal, matching the legacy `depositOfficeMustRefuse` decision. | `article574P1RefusalClauses_contrast` |
+| Art. 574(2), Art. 203 | `depositClaimExactModel` accepts the deposit date, the exercise date and the holiday calendar, and decides `.excludedStartOrPrior`, `.alive` or `.extinguished` using the five-year calendar span and rollover; the entry matches its definition. | `depositClaimExactModel_adapter`, `depositClaimExactModel_sound` |
+| Art. 574(2) | Any provided invalid date returns `.unknown .invalidDate`; when dates are valid and both deposit and exercise dates are known but the five-year computation returns any unknown reason, the public entry propagates that reason unchanged. | `depositClaimExactModel_invalid_date`, `depositClaimExactModel_final_unknown` |
+| Art. 574(2) | Deposit on `2023-03-11` and exercise on `2028-03-11` spans 1827 days, so the claim right is still alive that day and extinguished the next day; the legacy 1826-day approximation would end it one day early. This example passes `.noRollover` and compares only the non-rolled Gregorian span, without Art. 203 rollover of the final day (under the default `.rolloverToNextWorkday`, the deadline `2028-03-11` falls on a Saturday and rolls over to `2028-03-13`, so both `2028-03-12` and `2028-03-13` are alive). | `depositClaimExactModel_leap_year_divergence` |
+| Art. 574(2) | Deposit on `2097-01-01` crosses the non-leap century year 2100, so the five-year period ends on `2102-01-01` (1825 days); on `2102-01-02` the exact entry is extinguished, while the legacy 1826-day approximation still treats it as alive because deposit day + 1826 equals that day. This example passes `.noRollover` and compares only the non-rolled Gregorian span, without Art. 203 rollover of the final day (under the default `.rolloverToNextWorkday`, `2102-01-01` is a Sunday and rollover would require `2102-01-02`, which lies beyond the 2000–2045 regression fixture and returns `.unknown .missingHolidayData`). | `depositClaimExactModel_nonleap_century_divergence` |
+| Art. 574(2), Art. 203 | Deposit on `2024-05-01` has a five-year deadline of `2029-05-01`, a statutory holiday in the regression calendar; it rolls over to `2029-05-02`, when exercise is still alive and the next day is extinguished. That regression calendar marks only `2029-05-01` as a holiday and treats `2029-05-02` as an assumed working day; State Council Order No. 795 has listed May 2 as a holiday since January 1, 2025, so actual application should follow the official holiday schedule for the year concerned. | `depositClaimExactModel_may2029_rollover` |
+| Art. 574(2), Art. 203 | The same 2029 example returns `.unknown .missingHolidayData` when the calendar omits `2029-05-01`, without falling back to a fixed day count. | `depositClaimExactModel_missing_calendar` |
+
+The legacy module `CnLaw.Semantics.PerformanceDeposit` retains its day-ordinal approximation fields, the Art. 574(1) refusal rule and the Art. 574(2) proviso debtor-retrieval interface; callers needing the exact Gregorian five-year period and holiday rollover should use this module's exact entry. To satisfy NormVerify's whole-article coverage requirement for Art. 574, this module also registers four enumeration projections for the first sentence of Art. 574(1), the Art. 574(1) proviso, the first sentence of Art. 574(2) and the Art. 574(2) proviso, solely for sentence-level source-to-norm-element verification; the public exact-period entry and its theorems still decide only the five-year period in the first sentence of Art. 574(2) and do not change the legacy refusal and debtor-retrieval interfaces. This shard adds or modifies no statutory source text and registers no `data/semantic_coverage` shard.
+
+---
+
 Module `CnLaw.Semantics.CivilCommercial.Tort.PersonalInjuryDependentSupport`, namespace `CnLaw.Semantics.Tort.PersonalInjuryDependentSupport`.
 
 The source is the [Supreme People's Court's 2022 revised text](https://www.court.gov.cn/zixun/xiangqing/357071.html), using the registered source key `personal_injury_interp`, edition key `2022-02-15`, effective 1 May 2022. Article 16 includes dependent support in disability or death compensation. Article 17(1) specifies the calculation basis and duration; paragraph 2 defines eligible dependents and sets the victim's share when there are other supporters and an annual aggregate limit for multiple dependents. Articles 18(2), 22 and 24 bear on standard selection, statistical year and temporal application.
@@ -22895,6 +23018,34 @@ Age calculations reuse functions from `PersonalInjuryDamages`; the other calcula
 `annual_rule_complete` characterizes established, negated, and undetermined for both results of the combined entry. `list_abstract_bridge` connects the abstract statuses derived from the list and known subtotal to the numeric assessment when identities are distinct. Its legal interpretation additionally assumes externally that the list is complete, belongs to one determined year, and uses a known applicable standard; the theorem checks only distinct identities. A complete real entry that validates those assumptions remains outstanding.
 
 `listMultiple` and `listWithin` directly bind the list's count and amount statuses to Article 17(2); `list_status_sources` fixes their source positions. `list_multiple_complete` characterizes every list: duplicate identities yield undetermined; distinct identities with fewer than two rows yield negated; distinct identities with at least two rows yield established. `list_within_complete` characterizes every list and standard: an excessive known subtotal yields negated; a complete total within the standard yields established; an incomplete total with a subtotal within the standard yields undetermined. Neither theorem verifies the list or standard as factual; `yearly_assessment_spec` specifies the three states of the actual annual assessment.
+
+---
+
+## Exact Gregorian entry for the Civil Code Art. 194 suspension "final six months + six-month grace" window
+
+Module `CnLaw.Semantics.CivilCommercial.GeneralProvisions.PrescriptionSuspensionWindowExactPeriod`, namespace `CnLaw.Semantics.PrescriptionSuspensionWindowExactPeriod`.
+
+The Civil Code of the PRC (`cn_03_001`, adopted 2020-05-28, effective 2021-01-01) Art. 194 provides that limitation is suspended when a statutory obstacle in the final six months prevents the exercise of the claim, and that the limitation period expires six months after the cause of suspension is removed. The legacy module `CnLaw.Semantics.PrescriptionSuspensionWindow` approximates both six-month spans with the fixed `sixMonthsDays = 180` day count. This module leaves the legacy public signature untouched and adds the exact Gregorian entry `evaluateArt194ExactPeriod` taking the multi-year `CnLaw.TimePeriod.StatutoryHolidayCalendar`: the final six-calendar-month window is anchored by `suspensionTailStart?` on the unadjusted expiry (holiday rollover does not shrink the window), and the window start is the later of `periodStart` and the tail-window first day. The six-calendar-month post-clearing grace is computed with the Art. 203 rollover fixed to the next workday; the entry does not honor the caller-supplied `.noRollover` policy (the Art. 204 exceptions for a separate statutory rule or party agreement are out of scope), and missing holiday data or conflicting notices fail closed without being bypassed by the caller policy.
+
+| Authority | Input and calculation | Theorems |
+| --- | --- | --- |
+| Art. 194(1)–(2) | When the obstacle does not precede `periodStart`, the period is at least six months long (window start coincides with the tail-window first day), and the input policy is the default rollover, this entry agrees pointwise with `StatutoryTimePeriodBridge.evaluateArt194Exact` under `cal.classify`. | `art194_exact_period_agrees_with_bridge` |
+| Art. 194(1) | If the cause is cleared before the window start `maxYmd periodStart tailStart` (`c < winStart`), there is no suspension and expiry stays at the original effective expiry. | `art194_exact_period_cleared_before_window_normal` |
+| Art. 194(1) | If the obstacle precedes `periodStart` (`obstacleStart < periodStart`) and is cleared before `periodStart` (`c < periodStart`), the period has not begun, so there is no suspension and expiry stays at the original effective expiry. | `art194_exact_period_cleared_before_period_start_normal` |
+| Art. 194(2) | Suspension never shortens the period: every `.extended eff` result satisfies `originalEffectiveExpiry ≤ eff`. | `art194_exact_period_extended_not_before_original` |
+| Art. 194(1) | An obstacle arising before `periodStart` (`2021-01-01 < 2021-03-12`) but persisting into the final six months (cleared `2023-10-01`) suspends the period and extends expiry to `2024-04-01`. | `art194_exact_period_preperiod_obstacle_still_suspends` |
+| Art. 194(2) | An obstacle persisting beyond the original expiry (`2024-03-11`) until `2025-01-15` extends expiry to `2025-07-15`. | `art194_exact_period_obstacle_persists_past_expiry` |
+| Art. 194(1) | Three-month period (start `2024-05-01`, expiry `2024-08-01`), obstacle from `2024-03-01` cleared `2024-04-30` (before the start day): no overlap with the running period, no suspension, expiry stays `2024-08-01`. | `art194_exact_period_preperiod_cleared_before_start_normal` |
+| Art. 194(1) | Same scenario, obstacle cleared on the start day `2024-05-01`: not earlier than `winStart = 2024-05-01`; suspension holds and expiry extends to `2024-11-01`. | `art194_exact_period_cleared_on_start_day_suspends` |
+| Art. 194(1) | Same scenario, obstacle cleared `2024-05-02` (the day after the start day): suspension holds and expiry extends to `2024-11-02`. | `art194_exact_period_cleared_after_start_suspends` |
+| Art. 194(1), Art. 202 | Month-end clamping backward/forward asymmetry: `2023-08-31` minus six months clamps to `2023-02-28`, adding six months gives `2023-08-28` (3 days earlier); the window starts the next day `2023-03-01`. Leap year `2024-08-31` / `2024-02-29` likewise. | `art194_six_month_backward_forward_asymmetry` |
+| Art. 194(2), Art. 203 | Original expiry `2024-09-30`, cleared `2024-04-01`; the six-month end `2024-10-01` falls in the Oct 1–7 holiday block (synthetic calendar) and rolls over to `2024-10-08`. | `art194_exact_period_grace_holiday_rollover_witness` |
+| Art. 194(2), Art. 203 | Policy variant of the previous witness: the caller passes `.noRollover`, yet the entry still fixes the Art. 203 rollover and the end `2024-10-01` still rolls to `2024-10-08`. | `art194_exact_period_rollover_fixed_despite_no_rollover_input` |
+| Art. 194(2) | When the six-month end `2025-01-02` is outside the supplied 2024 calendar coverage, the entry returns `.unknown .missingHolidayData` instead of falling back to the 180-day approximation. | `art194_exact_period_missing_holiday_data_fails_closed` |
+| Art. 194(2) | Policy variant of the missing-data witness: the caller passes `.noRollover`, yet the missing-data fail-closed path is not bypassed and the entry returns `.unknown .missingHolidayData`. | `art194_exact_period_missing_data_fails_closed_despite_no_rollover_input` |
+| Art. 194(2) | Schedule-conflict variant: the six-month end `2025-01-02` is recorded both as a statutory holiday and a makeup workday in the synthetic calendar (`.conflict`); the caller passes `.noRollover`, yet the conflict fail-closed path is not bypassed and the entry returns `.unknown .scheduleConflict` without picking either label. | `art194_exact_period_schedule_conflict_fails_closed_despite_no_rollover_input` |
+
+The legacy module retains its 180-day approximation and public signature; callers needing the exact Gregorian window, grace and holiday rollover should use this module's exact entry (or `StatutoryTimePeriodBridge.evaluateArt194Exact`). This shard adds or modifies no statutory source text. All witness calendars in this module are synthetic fixtures for boundary checking, not official holiday notices.
 
 ---
 
@@ -33843,6 +33994,28 @@ from these differences in legal consequences.
 
 ---
 
+Module `CnLaw.Semantics.CivilCommercial.Succession.WillIntestateFallback`, namespace `CnLaw.Semantics.WillIntestateFallback`.
+
+[Civil Code Article 1154](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_60fb3863b7364b759123a42d1df568ca.html) took effect on 1 January 2021. [WillIntestateFallback.lean](../../CnLaw/Semantics/CivilCommercial/Succession/WillIntestateFallback.lean) checks the five statutory grounds part by part over the "relevant part of the estate", separating amounts falling back to intestate succession, amounts retained under the will and amounts pending verification. Beneficiary kinds reuse `RoleInSuccession` from [Basic.lean](../../CnLaw/Semantics/CivilCommercial/Succession/Basic.lean), and renunciation and disqualification connect to the existing Articles 1124 and 1125 models through the three-valued `FactStatus`.
+
+| Check | Model | Theorems |
+|---|---|---|
+| The statutory grounds: renunciation of inheritance or legacy, loss of the right to inherit or to take a legacy, and predeceasing the testator or terminating; an invalid part (item 4) and an undisposed part (item 5) are established directly | `BeneficiaryFacts`, `EstatePart`, `fallbackStatus?` | `fallback_invalid`, `fallback_undisposed`, `fallback_disposition_eq` |
+| For a named beneficiary with a unique, kind-consistent fact record: any established ground triggers fallback; all three negated retains the will; otherwise pending | `fallbackStatus?` | `fallback_disposition_established_iff`, `fallback_disposition_negated_iff`, `fallback_disposition_undetermined_iff` |
+| Missing records, duplicate records for one identity or a kind mismatch return `none` for clarification and are neither fallback nor retained | `fallbackStatus?` | `fallback_disposition_none_of_no_unique`, `fallback_disposition_none_of_kind_mismatch` |
+| Partition identity over the listed parts: fallback + retained + pending always equals the amount total of the listed parts (`totalAmount parts`; it equals the total estate when `parts` are mutually exclusive and exhaustive); the "relevant part" does not expand to the whole estate, and fallback never exceeds the listed total | `summarize`, `fallbackAmount`, `retainedAmount`, `pendingAmount`, `totalAmount` | `summarize_partition`, `public_amounts_eq_summarize`, `binding_amounts_eq_summarize`, `fallbackAmount_le_total` |
+| Partial invalidity leaves the remaining valid part under the will; a fully valid disposition yields zero fallback; only the undisposed part falls back in a partial undisposition | `partial_invalidity_scope`, `fully_disposed_valid_no_fallback`, `partly_undisposed_scope`, etc. | same-named theorems (`decide` boundaries) |
+| Several grounds established at once count the part once, never cumulatively; each single ground suffices on its own | `fallbackAmount` | `fallback_amount_counts_part_once`, `multiple_grounds_count_once`, `individual_grounds_sufficient` |
+| Pending amounts are listed separately and count toward neither fallback nor retained | `pendingAmount` | `pending_not_fallback`, `undetermined_three_state`, `conflicting_or_missing_facts_pending` |
+| Where the named beneficiary is settled and all three grounds are confirmed negated, the disposition does not fall back; irreconcilable conflicts among several valid wills whose later one cannot be determined are not among the closed list of Article 1154, but the model does not determine the validity of the conflicting wills or beneficiary attribution | `fallbackStatus?` | `conflicting_wills_not_listed_fallback` |
+| Full-text mapping covering the lead-in and all five conditions | `art1154FullTextModel`, `art1154FullTextMapping` | full-article text coverage check |
+
+`fallbackStatus?` decides only the five listed items. A conflict among several valid wills whose later one cannot be determined is not listed and is not treated as a ground for intestate fallback here, nor does the model determine the validity of the conflicting wills or beneficiary attribution; it remains for Article 1142 and other applicable rules and fact-finding. The “total estate” reading of partition conservation holds only when the listed `parts` are mutually exclusive and exhaustive; in general, `summarize_partition` proves that the three components sum to the amount total of the listed parts (`totalAmount parts`). Article 1155's special rule on a stillborn fetus's reserved share is separate and is not absorbed as a listed ground.
+
+Renunciation, loss of rights, predecease or termination, the scope of invalidity and of undisposition, and whether a legacy-support agreement provides otherwise are externally established. Article 1154 only determines that the relevant part goes by intestate succession; the range of statutory heirs and the computation of shares lie outside this module.
+
+---
+
 ## Civil Code Article 777: Mid-performance changes and attribution of rework loss (#1561)
 
 [The official Chinese text](https://gdca.miit.gov.cn/zwgk/zcwj/flfg/art/2020/art_573d6ef5018b46b6a4e1f31ca085a710.html), Article 777, was checked verbatim against [corpus line 1107](../../corpus/civil_code_contracts.md#L1107):
@@ -34461,6 +34634,28 @@ Corpus source: `corpus/administrative_penalty_law/第072条.md:5`: "(1) where a 
 | Out of scope (`inScope=false`): `lateSurcharge100` returns `none` and makes no determination, never silently zero | `lateSurcharge100` (`Option`) | `art72_lateSurcharge100_none_iff` |
 
 **Scope boundaries:** This module models only Art. 72(1)(1). Deferred or instalment payment, items (2)–(4), the period for court enforcement, and factual findings on non-payment at maturity, the number of overdue days and the fine amount are all external. `daysOverdue` is an already-counted number of overdue days supplied as input; this module computes no due date or period commencement. The scaled (×100) fen representation avoids inventing any rounding rule: a 1-fen fine on day 33 is 0.99 fen, represented exactly as scaled 99, with no rounding or truncation rule involved. Whether the late surcharge is an enforcement penalty and its relationship to Art. 45(2) of the Administrative Compulsion Law are outside this module. Acceptance example: for a fine of ¥100.00 (10000 fen), `surcharge100` on days 0/1/33/34/100 is 0/30000/990000/1000000/1000000, i.e. scaled ÷100 = 0/300/9900/10000/10000 fen.
+
+---
+
+## Exact Gregorian and three-valued fact entry for Administrative Penalty Law Art. 36 limitation periods
+
+Module `CnLaw.Semantics.Administrative.AdministrativePenalty.LimitationExact`, namespace `CnLaw.Semantics.AdministrativePenaltyLimitationExact`.
+
+Administrative Penalty Law of the PRC (`cn_04_026`, revised 2021-01-22, effective 2021-07-15), Art. 36(1): where an unlawful act is not discovered within two years, no administrative penalty shall be imposed; where it involves citizens' life or health safety or financial security and causes harmful consequences, the period is extended to five years; unless otherwise provided by law. Art. 36(2): the period runs from the date the unlawful act occurs; where the act is continuous or continuing, it runs from the date the act ends. Art. 85 defines only "two days", "three days", "five days" and "seven days" as working days; it does not directly apply to the two-year/five-year limitation period in Art. 36.
+
+This module leaves the public signatures of the legacy module `CnLaw.Semantics.AdministrativePenaltyLimitation` unchanged and adds an exact entry with no fixed-day default. `evaluateAdminPenaltyLimitationExact` computes the expiry date using Gregorian two-year/five-year periods and fixes `.noRollover`. It separates the five-year sector condition into two independent facts, "life or health safety" and "financial security", and combines their strong Kleene disjunction with "harmful consequences" by strong Kleene conjunction. A different statutory provision, invalid dates, missing dates, reversed chronology and unresolved special-tier facts are kept distinct from determined outcomes. Article 36 does not expressly exclude the start day; callers must explicitly choose `StartRule.includeStartDay` or `StartRule.excludeStartDay`, and this module does not default to Civil Code Art. 201. The two candidate readings and their boundary disagreement are registered with `Interpretation.Candidate` and `DisagreeOn`.
+
+| Authority | Input and calculation | Theorems |
+| --- | --- | --- |
+| Art. 36(1)–(2) | `limitationDeadline` delegates the two-year/five-year tier to `TimePeriod.computePeriodEnd` with `.noRollover`; `specialFiveYearCondition` combines "life/health safety or financial security" and "harmful consequences" using strong Kleene logic; `adjudicateFromAnchor` first checks the two-year and five-year limits, decides within two years or beyond five years without relying on special-tier facts, and consults the three-valued special-tier fact only between those limits. | `limitationDeadline_twoYears_include`, `limitationDeadline_twoYears_exclude`, `limitationDeadline_fiveYears_include`, `limitationDeadline_fiveYears_exclude`, `specialFiveYearCondition_eq_established_iff`, `specialFiveYearCondition_eq_negated_iff`, `adjudicate_twoYear_within`, `adjudicate_fiveYear_timeBarred`, `adjudicate_between_tiers` |
+| Art. 36(1) | Where another statutory provision applies, Art. 36 is not applicable; where that fact is unresolved, the result stays unknown; any invalid supplied date returns invalid date; missing occurrence or discovery date for an ordinary violation, missing end date for continuous/continuing conduct and unresolved conduct status return their respective reasons rather than silently barring the penalty. Discovery before occurrence, or an end date preceding the occurrence date when both dates are supplied, is a chronology violation; the ordinary, continuous/continuing and unresolved-status branches apply the same inversion rule and do not enter the period test. | `evaluate_otherLaw_established`, `evaluate_otherLaw_undetermined`, `evaluate_invalid_date`, `evaluate_ordinary_missing_occurrence`, `evaluate_ordinary_missing_discovery`, `evaluate_ordinary_chronology_violation`, `evaluate_ordinary_end_inversion`, `evaluate_undetermined_end_inversion`, `evaluate_continuous_missing_end` |
+| Art. 36(2) | For continuous/continuing conduct with a known end date, discovery on or before the end date is directly within the period; discovery after the end date uses the end date as the anchor for the two-year/five-year test; when the occurrence date is unknown but an end date exists, discovery on or before the end date is directly within the period, while discovery after the end date reduces to the known end date as the anchor and is not directly treated as within the period; where the end date is missing but conduct is established to be ongoing at discovery, the result is within the period, otherwise the missing end date remains unknown. | `evaluate_continuous_discovery_during_conduct`, `evaluate_continuous_uses_end_anchor`, `evaluate_continuous_missing_occurrence_uses_end_anchor`, `evaluate_continuous_missing_occurrence_within`, `art36_continuous_missing_occurrence_timeBarred`, `art36_continuous_missing_occurrence_within`, `evaluate_continuous_ongoing_within` |
+| Art. 36 two-year boundary | Occurrence on `2024-01-31`: including the start day expires on `2026-01-30`, excluding it expires on `2026-01-31`; from `2023-03-11` to `2025-03-11` crossing a leap day, the fixed 730-day span and the include-start-day reading both expire on `2025-03-10`, while the exclude-start-day reading expires on `2025-03-11`. For leap-day occurrence `2020-02-29`, both two-year readings expire on `2022-02-28`. | `art36_two_year_include_boundary`, `art36_two_year_exclude_boundary`, `art36_two_year_leap_span_divergence`, `art36_leap_day_boundaries` |
+| All five-year conditions in Art. 36 | Either sector fact plus harmful consequences triggers the five-year tier; both sector facts negated or harmful consequences negated returns to two years; with an unresolved sector fact and harmful consequences established, discovery between two and five years stays unknown, while discovery within two years or beyond five years is decided directly as timely or time-barred. | `art36_five_year_conditions` |
+| Art. 36(2), discovery date and missing facts | Continuous conduct ending `2021-01-01`: discovery on `2022-12-31` is timely, `2023-01-01` is time-barred; discovery during the conduct is timely; end before occurrence is a chronology violation; missing facts, invalid dates, another statutory provision and unresolved status are tested in combination; the legacy interface's `none` for same-day discovery is contrasted with the exact entry's timely result. | `art36_continuous_boundaries`, `art36_missing_facts_and_other_law`, `legacy_same_day_none_but_exact_timely` |
+| Start-day interpretive disagreement | Art. 36 does not expressly exclude the start day, and whether the civil-law rule excluding the first day can be applied by analogy is disputed. Both candidate readings are `.unverified` and not part of the current acceptable rule set (`isCurrent = false`); they disagree on whether discovery on `2026-01-31` after occurrence on `2024-01-31` is timely. | `art36_start_day_disagreeOn`, `art36_excluded_candidate_unverified`, `art36_excluded_candidate_not_current`, `art36_included_candidate_unverified`, `art36_included_candidate_not_current` |
+
+The legacy module `CnLaw.Semantics.AdministrativePenaltyLimitation` retains its Arts. 29, 36 and 37 compatibility interface with fixed 730/1825-day approximations; exact Gregorian and three-valued fact determinations should use this module. This shard adds or modifies no statutory source text and does not apply Art. 85's working-day list to the Art. 36 limitation period.
 
 ---
 
@@ -39387,7 +39582,24 @@ Article 14 addresses changes or withdrawal under [Administrative Licensing Law a
 
 When no compensation standard is prescribed by law, regulations, rules or normative documents, article 15 provides general actual-loss and article 12 item 2 actual-investment-loss approaches. The model treats the special category as taking priority, an interpretation requiring legal review. Both are general approaches, retaining exceptions and discretion, and compute no amount. An existing standard or unknown category does not produce a definite default approach.
 
+Two candidate readings of the relationship between the first sentence (general actual loss) and the second sentence (article 12 item 2) of article 15 are registered side by side as unverified candidates (`standardsSpecialPriorityCandidate`, `standardsConcretizationCandidate`; combined model `standardsReadingCandidates`):
+
+- Special-category-priority reading (`standards`): the first sentence applies only outside article 12 item 2, and the second sentence excludes it for that category; the necessary and sufficient conditions for establishment and negation are `standards_special_components` and `standards_special_negated`.
+- Concretization-guidance reading (`standardsConcretization`): the second sentence does not exclude the first but gives concretized discretionary guidance within the general actual-loss framework for article 12 item 2, so both approaches coexist for that category; the necessary and sufficient conditions are `standards_concretization_components` and `standards_concretization_negated`.
+
+`standards_readings_diverge_iff` gives all input conditions under which the two readings differ: with `s = change-or-withdrawal ∧ no prescribed standard`, they differ exactly when (`s` is established and the licensing category is undetermined) or (the licensing category is established and `s` is not negated). The second component (actual investment loss) is identical under both readings. When the category is negated the two readings agree (`standards_readings_agree_of_item2_negated`).
+
+Candidate binding: `standards_reading_candidates_expected` (with `_fst`, `_snd`) pins the combined model's `standardsReadingCandidates.expected` to (special-priority candidate, concretization candidate) with positions not interchangeable; `standards_special_priority_candidate_holds_iff` and `standards_concretization_candidate_holds_iff` bind each candidate's `holds` to the first component of `standards` and `standardsConcretization` respectively; `standards_special_priority_candidate_effective_date` and `standards_concretization_candidate_effective_date` pin the effective date of both candidates to 2010-01-04.
+
+Legal review question: should the second sentence of article 15 be read as a special-category-priority rule for article 12 item 2, or as concretized guidance for that category within the first sentence? Recorded conclusion: not yet decided; both candidates remain unverified, enter no current rule set, and no default reading is preselected.
+
 Each input is established, negated or undetermined. `combined_components` and `combined_negated` characterize each of five outputs universally; `combined_undetermined` characterizes uncertainty by exhaustion of the three states. The two judicial provisions and two supporting sources are bound to specific identity, edition, location and text. This judicial interpretation topic does not claim full verification of articles 8 or 12 of the national law. Legal assessment, subsequent legal effect and other remedies require independent review.
+
+Article 14 remedy paths are additionally modeled by `remedyBranches` (facts `RemedyFacts`): alongside the two post-application paths (no reply within the period; dissatisfaction with the compensation decision) it adds the ex officio paths for an agency acting without an application to make a compensation decision or to refuse compensation on its own initiative, where the person is dissatisfied. Exclusivity is **across groups**: post-application paths require an application, ex officio paths require no application; within a group the two paths are triggered by independent external facts with no exclusivity convention, so both can be established for some inputs (witnesses `application_paths_can_coexist`, `ex_officio_paths_can_coexist`; exact conditions `application_paths_coexist_iff`, `ex_officio_paths_coexist_iff`). `remedy_branches_components` and `remedy_branches_negated` give the establishment and negation conditions of all four paths; `ex_officio_decision_excludes_application_paths`, `ex_officio_refusal_excludes_application_paths` and `application_paths_exclude_ex_officio` prove cross-group exclusivity; `remedy_branches_none_established_of_application_undetermined` shows no path is established while the application status is undetermined. For the input "no application, agency makes a compensation decision on its own initiative, person dissatisfied (refusal slot negated)", the ex officio decision path is established and the two post-application paths plus the refusal path are negated; for "no application, agency refuses compensation on its own initiative, person dissatisfied (decision slot negated)", the ex officio refusal path is established and the other three paths are negated.
+
+Comparison of filing-deadline rules for ex officio and application-based acts: the follow-up cites the second typical case on filing deadlines of the Supreme People's Court (某科花炮公司案), which distinguishes the start of the filing period for acts made ex officio from that for acts made upon application. The official text of that case is not included in this repository; its wording is subject to the official publication and pending legal review. This model characterizes only whether a compensation remedy path is established and computes no filing deadline; commencement, extension for failure to inform of the deadline, and non-performance of statutory duties are still judged under the Administrative Litigation Law and its interpretation.
+
+Legal review question: does the "shall first apply to the administrative agency" requirement of article 14 bind only the application path where the person claims compensation, without excluding a direct suit when the agency, without an application, makes a compensation decision or refuses compensation on its own initiative? Recorded conclusion: the ex officio paths are added by systematic interpretation and marked as requiring legal review; no confirmation of that reading is claimed before review.
 
 ---
 
@@ -40688,6 +40900,8 @@ The [People’s Police Law of the People’s Republic of China](https://jyj.ln.g
 
 Module `CnLaw.Semantics.Administrative.PeoplePolice.Powers`, namespace `CnLaw.Semantics.PeoplePolice.Powers`. Each assessment concerns one event. Facts may be established, negated or undetermined. Conflicting evidence on a fact leaves it undetermined. Failure of a condition alone does not establish immunity.
 
+Module `CnLaw.Semantics.Administrative.PeoplePolice.DutyScope`, namespace `CnLaw.Semantics.PeoplePolice.DutyScope`. This module imports `Powers`, reuses its Article 19 assessment and separately examines instructions under Article 33. Both articles were checked against the texts published by the [Beijing municipal government](https://www.beijing.gov.cn/zhengce/zhengcefagui/qtwj/201301/t20130101_1162187.html) and the [Wuhan Public Security Bureau](https://gaj.wuhan.gov.cn/zwgk_12/zcfg/flfg/202001/t20200108_659553.html). The new module identifies the edition by its amendment date, `2012-10-26`. The date `2013-01-01` retained in the original module is when the amending decision took effect. `duty_sources` checks the provisions used by the new rules, the supporting citation and the term mappings.
+
 | Provision | Facts that change the result | Proof |
 | --- | --- | --- |
 | 9 para. 1 | A public security officer acting to maintain public order must show appropriate credentials and have grounds to suspect unlawful or criminal conduct for the on-site check. Taking the person to the agency after the check requires a criminal accusation, suspicion of offending at the scene, suspected offending with identity unknown, or possible possession of stolen goods. Missing evidence about identity alone cannot establish the third ground. Continued questioning also requires arrival and approval by that agency. A reported transfer after a denied check, or an approval decision despite denied arrival, leaves the assessment open. | `continuation_iff`, `inconsistent_sequence` |
@@ -40705,9 +40919,25 @@ Module `CnLaw.Semantics.Administrative.PeoplePolice.Powers`, namespace `CnLaw.Se
 | Art. 32 | Check objection, continued execution and obedience after rejection separately | `objection_status` |
 | Art. 48 | Execution requires breach, necessity, decision and approval for confirmed police with consistent records | `inspection_status` |
 
+### What if the emergency falls within the officer’s duties but the instruction goes beyond them?
+
+`assessment` returns the off-duty obligation, the right to refuse and the simultaneous reporting requirement, in that order. Each assessment requires confirmed status as a people’s police officer. The last two also require confirmed receipt of an instruction within the meaning of Article 33. Until the relevant threshold is met, the corresponding result is undetermined. Actual performance of the duty and actual reporting require separate evidence.
+
+| Provision | Test once the threshold is met | Theorem |
+| --- | --- | --- |
+| Article 19 | The duty arises when the officer is off duty, encounters an emergency and the emergency falls within that officer’s duties. Any negated condition rules it out under this article. If none is negated and at least one is unresolved, the result is undetermined. | `emergency_status` |
+| Article 33 | The officer has a right to refuse an instruction that exceeds the duties of the people’s police prescribed by laws and regulations. Uncertain excess leaves the right undetermined. Confirmed absence of excess rules out that right under this article. | `refusal_status` |
+| Article 33 | Under the existing reading, exercising the right triggers a simultaneous report to the superior agency. Both excess and actual refusal are required. Negating either rules out this trigger. The remaining unresolved cases stay open. | `report_status` |
+| Articles 32 and 33 together | Article 33 names the superior agency as the recipient of the report. It does not expressly limit instructions to those from a superior. For a superior’s decision or order, the original `order` model gives the same refusal and reporting results. The original model leaves the results open if superior origin is unconfirmed. | `superior_order_agreement` |
+| Articles 19 and 33 | An emergency within an officer’s duties may coincide with a separate instruction that exceeds the statutory scope. The officer must act on the emergency and may refuse that instruction. The independent duty remains whether or not the officer refuses. | `independent_scopes` |
+
+For example, an off-duty officer encounters an emergency within the officer’s duties. It remains unclear whether a separate instruction exceeded the legal scope, but the officer did not refuse it. The duty to act is established, the right to refuse remains undetermined and the simultaneous report is not triggered. The right to refuse creates no duty to refuse.
+
+`emergencyProjection` checks the Article 19 duty and its two conditions. `instructionProjection` checks the Article 33 right, the excess-of-scope condition and the full statement including the reporting clause. Treating actual refusal as the trigger for reporting is an interpretive assumption. The article checks cover only Articles 19 and 33. They do not allocate responsibility for the consequences of execution under Article 32.
+
 ### Scope
 
-Articles 11 and 17 of the [rules on continued questioning](https://gat.xinjiang.gov.cn/gat/flfg/201803/2107eaa25205444699e1ecfa5fcfa29f/files/%E5%85%AC%E5%AE%89%E6%9C%BA%E5%85%B3%E9%80%82%E7%94%A8%E7%BB%A7%E7%BB%AD%E7%9B%98%E9%97%AE%E8%A7%84%E5%AE%9A.pdf) provide an ordinary 12-hour limit and staged extensions. A direct extension from 12 to 48 hours is prohibited. The clock checks only the statutory ceiling. It does not assess those stages, records or overall legality. Special circumstances, necessity, approving level, causation and legal duties require external findings. Fees, damages and responsibility for consequences under Article 32 are outside scope. Article 33 is read as requiring a report upon refusal. The joint assessment covers superior decisions and orders only. Supervisory time limits apply here only to public security organs. These distinctions do not establish a legislative defect.
+Articles 11 and 17 of the [rules on continued questioning](https://gat.xinjiang.gov.cn/gat/flfg/201803/2107eaa25205444699e1ecfa5fcfa29f/files/%E5%85%AC%E5%AE%89%E6%9C%BA%E5%85%B3%E9%80%82%E7%94%A8%E7%BB%A7%E7%BB%AD%E7%9B%98%E9%97%AE%E8%A7%84%E5%AE%9A.pdf) provide an ordinary 12-hour limit and staged extensions. A direct extension from 12 to 48 hours is prohibited. The clock checks only the statutory ceiling. It does not assess those stages, records or overall legality. Special circumstances, necessity, approving level, causation and legal duties require external findings. Fees, damages and responsibility for consequences under Article 32 are outside scope. Supervisory time limits apply here only to public security organs. These distinctions do not establish a legislative defect.
 
 ---
 
@@ -47485,6 +47715,32 @@ Quotations were checked verbatim against the repository's pinned mirror norm lay
 
 ---
 
+## Individual income tax administration: taxpayer identification, withholding remittance, and interagency information assistance
+
+Module CnLaw.Semantics.Economic.Taxation.IndividualTaxAdministration, namespace CnLaw.Semantics.Economic.Taxation.IndividualTaxAdministration.
+
+The [Individual Income Tax Law of the PRC](https://www.gov.cn/xinwen/2018-09/01/content_5318219.htm) (`cn_05_002`) was adopted on 1980-09-10 and amended for the seventh time on 2018-08-31, taking effect on 2019-01-01. This topic covers Articles 9, 14 and 15. Articles 10 and 13 are handled by the existing `IndividualFiling` module; this module reuses that module and its time computation without duplicating Article 13.
+
+| Provision | Test and limits | Proofs |
+| --- | --- | --- |
+| Article 9, paragraph 1 | The income earner is the taxpayer; the entity or individual paying income is the withholding agent, so both entities and individuals may serve. | `art9_taxpayer_iff`, `art9_taxpayer_negated_iff`, `art9_agent_iff`, `art9_agent_negated_iff` |
+| Article 9, paragraph 2, first two sentences | With a PRC citizen identity number, that number is the taxpayer identification number; without one, the tax authority assigns one. Unresolved identity-number facts select no source. | `art9_id_designation_iff`, `art9_id_authority_iff`, `art9_id_pending_iff` |
+| Article 9, paragraph 2, third sentence | When the withholding agent withholds tax, the taxpayer must provide the identification number to the withholding agent; no withholding means no trigger. | `art9_provision_duty_iff`, `art9_provision_no_duty_iff` |
+| Article 14, paragraph 1, deadline | The statutory base deadline is the 15th day of the month following the month of withholding (December maps to 15 January of the next year); invalid dates return no value. An adjusted actual deadline under accompanying rules is a separate input, and no statutory holiday extension is invented. | `art14_deadline_rollover`, `art14_deadline_same_year`, `art14_deadline_invalid`, `art14_actual_no_adjustment`, `art14_actual_with_adjustment`, `art14_actual_invalid_adjustment` |
+| Boundary between Articles 13 and 14 | The next-month 15th base deadline matches the computation in existing Article 13 paragraph 1 and is strictly distinguished from the following-year 30 June deadline of Article 13 paragraph 2; they must not be conflated. | `art14_deadline_eq_filing_base`, `art14_deadline_distinct_from_missed_payment` |
+| Article 14, paragraph 1, two duties | After withholding, remitting to the treasury and filing the withholding return are two independent duties, output separately and never substitutable. | `art14_remittance_breach_iff`, `art14_filing_breach_iff`, `art14_remittance_performed_iff`, `art14_filing_performed_iff`, `art14_remittance_notTriggered_iff`, `art14_filing_notTriggered_iff`, `art14_remittance_pending_iff`, `art14_filing_pending_iff`, `art14_components_independent` |
+| Article 14, seven states | Seven distinct states: no withholding agent; agent failed to withhold; withheld but not remitted; remitted but not filed; filed but not remitted; fully performed; facts pending. The first two correspond to Article 13 paragraphs 1 and 2, whose deadlines remain in existing `IndividualFiling`. | `art14_state_noAgent_iff`, `art14_state_agentFailed_iff`, `art14_state_withheldNotRemitted_iff`, `art14_state_remittedNotFiled_iff`, `art14_state_filedNotRemitted_iff`, `art14_state_fullyPerformed_iff`, `art14_state_pending_iff`, `art14_states_pairwise_distinct`, `art14_failed_withholding_not_remittance_state` |
+| Article 14, paragraph 2 | Both the taxpayer and the withholding agent acting for the taxpayer may claim refunds from annual reconciliation; the tax authority reviews and then processes the refund under treasury administration rules; no review standard or refund amount is invented. | `art14_refund_notApplied_iff`, `art14_refund_applicationPending_iff`, `art14_refund_awaitingReview_iff`, `art14_refund_treasuryPending_iff`, `art14_refund_completed_iff`, `art14_refund_both_applicants` |
+| Article 15, paragraph 1 | Relevant departments must assist the tax authority in confirming identity and financial account information (two duties) and must provide six categories of special additional deduction information. Department scope is an open list; membership is an external fact. | `art15_identity_assist_iff`, `art15_identity_assist_negated_iff`, `art15_account_assist_iff`, `art15_account_assist_negated_iff`, `art15_deduction_info_iff`, `art15_deduction_info_negated_iff`, `deductionInfoTerms` |
+| Article 15, paragraph 2 | The tax authority's verification duty, the real estate registry's check duty, and the market registration authority's equity transfer check duty are judged separately and do not replace one another. The real estate transfer registration check presupposes an individual transfer of real estate: an inter-enterprise registration or a non-individual transfer does not trigger this individual income tax certificate check duty; where the individual-transfer fact is negated, pending or established and registration was handled without a check, the result is respectively negated, pending or established. | `art15_tax_verification_breach_iff`, `art15_transfer_check_breach_iff`, `art15_transfer_check_requires_individual_transfer`, `art15_equity_check_breach_iff`, `art15_tax_verification_negated_iff`, `art15_transfer_check_negated_iff`, `art15_equity_check_negated_iff`, `art15_check_components_independent` |
+| Article 15, paragraph 2, effect boundary | This Article creates only a check duty; failure to check means the duty remains unperformed and never by itself renders the transaction void. The input domain of `registryCheckEffect` is limited to registration stages where the Article 15 paragraph 2 check duty has been triggered (transfer registration for an individual real estate transfer, or change registration for an individual equity transfer); inter-enterprise transfer registration and other untriggered situations are outside this model’s input domain, and whether the duty arose must be read from the antecedent component of `transferCheckDuties`. | `art15_registry_effect_iff`, `art15_unchecked_no_invalidity` |
+| Article 15, paragraph 3 | Compliance with this Law is entered into the credit information system according to law, and joint incentives or sanctions are applied; inclusion and joint measures are judged separately and do not trigger without a lawful basis. | `art15_credit_breach_iff`, `art15_credit_measure_breach_iff`, `art15_credit_performed_iff`, `art15_credit_notTriggered_iff`, `art15_credit_pending_iff`, `art15_credit_measure_performed_iff`, `art15_credit_measure_notTriggered_iff`, `art15_credit_measure_pending_iff`, `art15_credit_no_lawful_basis_not_triggered` |
+| Article 15, missing information boundary | With no missing information and no independent grounds, the result is no basis; missing information alone (without independent grounds) is only insufficient evidence and never directly establishes tax evasion or illegality; the result stays pending when the independent ground is pending, or when the independent ground is negated and the missing-information fact is pending; where independent grounds are established, independent determination prevails regardless of a pending missing-information fact. An evasion finding requires independent grounds. | `art15_missing_info_no_evasion`, `art15_evasion_independent_iff`, `art15_evasion_noBasis_iff`, `art15_evasion_insufficient_iff`, `art15_evasion_pending_iff`, `art15_evasion_missing_only_insufficient` |
+
+The next-month 15th deadline under Article 14 is computed on calendar months, not converted to fixed days; an adjusted actual deadline under accompanying rules is registered separately from the statutory base deadline. All three-valued inputs are verified facts, and pending facts are never treated as negations. Refund stages represent pending stages where review or treasury processing is not yet verified as completed and do not assert that processing definitely has not occurred; the Article 14 remittance and filing duty statuses read performance facts only and do not determine whether a deadline is currently overdue. Run `lake env lean CnLaw/Semantics/Economic/Taxation/IndividualTaxAdministration.lean` from the repository root to check all theorems.
+
+---
+
 ## Who must protect a reporter when inspection staff allegedly disclose a trade secret?
 
 Module `CnLaw.Semantics.Economic.ImportExportInspection.Confidentiality`, namespace `CnLaw.Semantics.Economic.ImportExportInspection.Confidentiality`.
@@ -48554,15 +48810,22 @@ Module `CnLaw.Semantics.Economic.PipelineProtection.ProtectionCosts`, namespace 
 | 46(2) | If the mine operator’s failure to take agreed protective measures causes a geological disaster that in turn makes it necessary to alter or relocate the pipeline or take other measures to protect it, the mine operator must bear the resulting additional costs. Disaster types remain open. No separate consultation record is required as input. | `response_status`, `mining_costs_distinct` |
 | 47(1) | When railway, highway or similar construction projects build flood control, diversion or similar hydraulic protection works that may affect pipeline protection, the party carrying out the project must notify the pipeline operator in advance and take care to protect completed downstream pipeline hydraulic safeguards. | `precautions_status`, `strict_notice`, `omission_status`, `notice_edges` |
 | 47(2) | When construction projects build flood control, diversion or similar hydraulic protection works that affect those safeguards’ function and thereby require new works, alteration or expansion, the project owner bears the additional cost even after complying with both precautions. | `works_status`, `expansion_despite_care` |
+| 47(1) and (2) | Record the construction once. Apply the separate project scope in paragraph 1 to the duty and any omission. That scope has no bearing on the additional cost in paragraph 2 or its entry in the cost list. | `joint_inquiry_conditions`, `joint_inquiry_costs`, `joint_inquiry_scope_cases` |
 | 46 (also uses 47(2)) | For each evidence status, list all matching costs borne by the pipeline operator, mine operator and project owner. Exclude planning and precautionary duties. | `cost_assignment` |
 
-The combined query is registered once under Article 46. Query `costs.expected m h .established` for confirmed items and payers or use `.undetermined` for open items. If an impact on function is ruled out, omitted notice alone cannot shift costs under Article 47(2).
+The cost list theorem `cost_assignment` is registered once under Article 46. Query `costs.expected m h .established` for confirmed items and payers or use `.undetermined` for open items. If an impact on function is ruled out, omitted notice alone cannot shift costs under Article 47(2).
 
 In `Mining`, `failedAgreement` means failure to take agreed protective measures. Inconclusive evidence on performance leaves this fact open. `causedDisaster` links that failure to the disaster. Each of `requiresRebuild`, `requiresMove` and `requiresOther` links the disaster to the corresponding need.
 
 `Hydraulic.building` is shared by both paragraphs, but the subject scope differs: Article 47(1) covers railway, highway or similar construction projects, while Article 47(2) covers construction projects generally. Record `building` under the subject scope of the paragraph at issue; the wider 47(2) scope must not establish the 47(1) notification and care duty.
 
 Enter mining and hydraulic facts separately for the same covered project. Leave conflicting or missing evidence unresolved. Subtract the start time of the relevant hydraulic work from the notice time in exact common units. This reading of advance notice requires a negative difference. Confirmed simultaneity fails. Same-day records without a known order give `.unresolved`. The reference event is an interpretive choice. No minimum day count is assumed. Agreement terms, care, causation and necessity require external findings. The model leaves valuation, duplicate claims and other liabilities open.
+
+### How can both paragraphs of Article 47 be checked together?
+
+`jointInquiry.expected h projectScope n care` returns three findings in order. Do the notice and care duties apply? Was either requirement missed? Does the project owner bear the additional cost of downstream works? Enter `h.building` under paragraph 2. Use `projectScope` to record separately whether the project falls within the railway, highway or similar projects covered by paragraph 1. The list is open. Leave that finding unresolved if evidence is insufficient. Combine the construction fact and project scope only for the first two findings. Notice evidence `n` and protective care `care` determine compliance. Use the original `h` for the additional cost and the cost list.
+
+For example, a project builds diversion works. The potential impact on pipeline protection is established. The works also impair existing downstream safeguards and make expansion necessary. Care was taken but no notice was given. While the scope of paragraph 1 remains unresolved, both the duty and the omission are unresolved. If the project falls within that scope, both are established. If independent grounds exclude it, both are ruled out. The added cost under paragraph 2 is established in all three cases. If timely notice and care are both proven, an omission can be ruled out even while scope remains unresolved.
 
 ### Reproduce the preflight for four paragraphs and five records
 
@@ -50399,6 +50662,26 @@ A confirmed absence of a valid order rules out overdue status. Uncertain validit
 An enterprise standard remains unnumbered at time 11 after a deadline of 10. Both measures are triggered by the text, yet there is no number to revoke. Assigning a nonconforming number supplies an object. A proven continuing breach with uncertain number existence leaves the object unresolved. Whether publication can proceed alone remains open. The model infers no repeal of the standard. Order validity, time computation, late cure, recurrence and other remedies require separate review.
 
 From the repository root run `python3 -B scripts/normverify_scaffold.py inspect --law-id cn_05_007 --articles 24 42` to inspect the three records. Run `lake env lean CnLaw/Semantics/Economic/MarketDuties/StandardNumbering.lean` to check the proofs and examples.
+
+---
+
+## Standardization Law supervision, reporting and responsibility linkage
+
+Module `CnLaw.Semantics.Economic.MarketDuties.StandardSupervisionAndRemedies`, namespace `CnLaw.Semantics.MarketDuties.StandardSupervisionAndRemedies`.
+
+The [Standardization Law of the PRC](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_d7040b9f1d0f4980a0e55089a57bf37d.html) (`cn_05_007`) was revised on 2017-11-04 and, under Article 45, took effect on 2018-01-01. This module checks Articles 032, 033, 034, 035 and 040 of `corpus/national/cn_05_007/articles`; it does not duplicate the existing models of Articles 24, 27 and 42.
+
+| Provision | Test and limits | Proofs |
+| --- | --- | --- |
+| Article 32 | Separately outputs guidance and supervision over standard formulation and supervision and inspection over standard implementation. The statutory subjects are the standardization and relevant administrative departments of people's governments at or above the county level (the text has no "local" limitation, so State Council relevant administrative departments are included), conditioned on their statutory duties; township level and below are outside this Article. A county-level department falls within Article 32 but not within the "at or above the level of a city divided into districts" local subjects of Articles 34 and 40. | `formulationGuidance_iff`, `implementationInspection_iff`, `inArt32Scope_iff_level`, `art32_county_scope_not_art34_subject`, `art32_stateCouncil_in_scope`, `source_provisions_exact` |
+| Article 33 | A dispute between State Council relevant administrative departments arising in standard formulation or implementation is first referred by the State Council standardization administrative department for consultation. Only failure of consultation enters the State Council standardization coordination mechanism. Not yet consulting is not consultation failure; pending consultation stays unresolved; settled consultation excludes the mechanism. Both the negated and undetermined ends have iff characterizations. | `consultationTrigger_iff`, `coordinationMechanismTrigger_iff`, `coordinationMechanismTrigger_negated_iff`, `coordinationMechanismTrigger_undetermined_iff`, `unconsulted_not_failed`, `pending_coordination_undetermined`, `settled_no_coordination` |
+| Article 34 | The subjects retain both State Council relevant administrative departments and local people's government standardization departments at or above the level of a city divided into districts; the local level restriction is not applied to State Council departments. Numbering, review and filing breaches are independent three-valued facts; any one triggers the duty to require an explanation and set a correction deadline. Both the explanation requirement and the correction deadline must be established before the Article 34 procedure counts as fully initiated. | `art34Duty_iff`, `regulatedByArt34Or40_iff_structural`, `violationOf_iff`, `art34Procedure_iff`, `art34_single_violation_triggers`, `art34_unknown_stays_undetermined`, `art34_stateCouncil_department_in_scope` |
+| Article 40 | Same subject scope as Article 34. Failure to number triggers revocation of the relevant standard number; failure to file triggers public announcement of repeal of the unfiled standard; these and failure to review are judged separately, and personnel sanctions are split by paragraph 1 and paragraph 2. Every downstream consequence presupposes that Article 34 required an explanation and a correction deadline and that correction as required did not occur: an unresolved or disproved requirement, deadline or correction fact never establishes liability; completed correction excludes the downstream consequence for the corresponding obligation. Correction facts are obligation-specific: numbering, filing and review each carry their own Article 34 process facts; in a case of partial correction the paths are split by obligation (numbering corrected while filing not corrected excludes revocation but preserves repeal and the corresponding sanction), and one obligation’s correction fact is never reused for another. Review failure alone with non-correction cannot yield revocation or repeal; failure to file does not revoke a number and failure to number does not repeal an unfiled standard. `correctedAsRequired = .negated` means “not corrected” and satisfies the correction-failure condition; it does not mean that a negated correction fact bars liability. The Article 42 obligations of associations and enterprises are not mixed in. | `correctionFailure_iff`, `revocationOfNumber_iff`, `repealUnfiledStandard_iff`, `sanctionForNumberingOrFiling_iff`, `sanctionForNumberingOrFiling_negated_iff`, `sanctionForReview_iff`, `review_only_no_revocation`, `review_only_sanction_for_own_standard`, `unnumbered_unfiled_distinguish`, `partial_correction_distinguishes_paths`, `unknown_prerequisite_no_liability`, `no_liability_without_procedure`, `corrected_no_liability`, `undetermined_procedure_not_established`, `undetermined_correction_not_established`, `sanctionForNumberingOrFiling_unknown_not_negated`, `art40_subject_boundary` |
+| Article 35, paragraphs 1 and 2 | Six items are modeled separately according to the statutory wording: the right of any unit or individual to report or complain (without an interest or real-name condition), public disclosure of acceptance channels (any one of telephone, mailbox or email address), arranging personnel to accept reports and complaints, notifying the result to a real-name reporter or complainant, confidentiality for reporters, and rewarding reporters in accordance with relevant national provisions (reward conditions are external under national provisions and no automatic entitlement is inferred). The subject wording of notification, confidentiality and reward is respectively a real-name reporter or complainant, a reporter, and a reporter. | `reportRight_iff`, `reportRight_independent_of_identity`, `channelDisclosureCompliance_iff`, `channel_any_one_suffices`, `personnelAcceptanceCompliance_iff`, `resultNotificationDuty_eq`, `resultNotificationDuty_negated_iff`, `resultNotificationBreach_iff`, `reporterConfidentialityDuty_eq`, `reporterConfidentialityDuty_negated_iff`, `reporterConfidentialityBreach_iff`, `reporterRewardDuty_iff`, `reporterRewardBreach_iff`, `six_items_separate` |
+
+All unresolved facts remain three-valued: whether the act violates the Law, the three breach facts, the explanation requirement and correction deadline, whether correction as required occurred, real-name status, channel publication, personnel arrangement, notification, confidentiality, and the national reward conditions. The proofs use no `sorry`, custom axioms or kernel bypasses.
+
+From the repository root run `python3 -B scripts/normverify_scaffold.py inspect --law-id cn_05_007 --articles 32 33 34 35 40` to inspect the extracted records, and `lake env lean CnLaw/Semantics/Economic/MarketDuties/StandardSupervisionAndRemedies.lean` to check all theorems.
 
 ---
 
@@ -53526,6 +53809,31 @@ Module `CnLaw.Semantics.Social.LaborContract.HeatBenefits`, namespace `CnLaw.Sem
 | Article 11, paragraph 1 | A shortfall establishes a breach only if the supply duty applies. Suppose high-temperature work is ruled out and an assignment in naturally hot conditions is confirmed. Without a published temperature, both duty and breach remain unresolved even with a known shortfall. | `shortage_iff`, `supply_breach_iff`, `missing_report` |
 | Article 11, paragraph 2 | The result for substituting money or goods for drinks is independent of the result for crediting drinks against an allowance. | `prohibitions_substitution`, `prohibitions_offset` |
 
+## Cross-model links with the outdoor scheduling model
+
+[OutdoorHeat](../../CnLaw/Semantics/Social/LaborContract/OutdoorHeat.lean) (module `CnLaw.Semantics.OutdoorHeat`) models the Art. 8(1) open-air scheduling restrictions, while this module covers Articles 3, 11 and 17. Both use integers in tenths of a degree Celsius, but the scheduling model takes a `unverified`/`verified` forecast plus a separate emergency-exception fact, whereas this module takes an optional published temperature and three-valued `FactStatus` inputs. Cross-model comparisons place `verified t` and `some t` together only when the same prefecture-level-or-above station's same-day publication and the external applicability premises have been verified.
+
+Under Art. 8(1) the exception for urgent handling in the interest of personal or property safety and the public interest grammatically qualifies only the duty to adjust working hours according to the forecast; it does not waive the Art. 11 supply duty or Art. 17 allowances ([official text on NHC portal](https://www.nhc.gov.cn/zhjcj/s5852/201207/9871e8d92f1f4964975ad56bdeac94af.shtml), [mirror](https://www.bjdch.gov.cn/zwgk/tzgg/202208/t20220802_3000518.html)). The theorems below prove coexistence of independently established duties without enlarging the exception or propagating `pending` from the scheduling model into other provisions.
+
+The Art. 17(1) post allowance tracks Art. 3(1) high-temperature work (WBGT and abnormal conditions), not the Art. 17(2) heat allowance. When no open-air work is assigned and cooling below 33°C is achievable, all three readings negate the Art. 17(2) allowance while the post allowance and supply duty can still hold. At a daily high of 40°C, required open-air hours drop to zero regardless of whether an indoor room can be cooled below 33°C. All three Art. 17(2) readings remain `unverified` candidates.
+
+| Provision | Cross-model check | Theorems |
+| --- | --- | --- |
+| Art. 3(2), Art. 8(1), Art. 24 | On the non-emergency, verified-forecast domain, an active schedule tier (shortening, limited hours or stoppage) is equivalent to qualifying hot weather | `art8_active_iff_art3_weather` |
+| Art. 3(2), Art. 8(1) | At 35°C or above with unknown emergency status, scheduling stays `pending` while weather and the open-air allowance path are established | `weather_known_art8_pending_on_unknown_exception` |
+| Art. 3(2), Art. 8(1), Art. 17(2) | With the emergency exception excluded and the forecast unverified, scheduling and weather remain unresolved; with confirmed inability to cool below 33°C, `separate` establishes allowance while `sharedWeather` stays undetermined | `unverified_forecast_three_way_fork` |
+| Art. 8(1), Art. 11(1), Art. 17(2) | When emergency exception holds for any forecast, allowance under `separate`/`sharedWeather` and supply breach can still hold independently | `emergency_exception_scoped_to_art8` |
+| Art. 8(1), Art. 17(2) | At the public candidate entry, `applies` and `holds` are jointly satisfiable even when scheduling enters `emergencyException` (non-vacuous) | `public_candidate_consistent_under_emergency` |
+| Art. 3(2), Art. 8(1), Art. 17(2), Art. 24 | Below 35°C forecast with minimum achievable indoor temperature at or above 33°C (including exactly 33°C): scheduling below threshold and weather negated, `separate` allowance established, `sharedWeather` negated | `below_weather_threshold_allowance_divergence` |
+| Art. 17(2) | With no open-air assignment and effective cooling below 33°C, all three readings negate the Art. 17(2) allowance for every `Option Int` temperature including `none` | `coolable_indoor_allowance_negated_all_readings` |
+| Art. 3(1), Art. 8(1), Art. 11(1), Art. 17 | Below a 35°C forecast, with hot work confirmed, no open-air assignment, effective cooling below 33°C, and the emergency exception excluded from scheduling, post allowance and supply duty hold while scheduling is below threshold and all three Art. 17(2) readings are negated | `hot_work_duties_separate_from_weather_allowance` |
+| Art. 8(1), Art. 17(2), Art. 24 | At 40°C or above open-air work must be zero regardless of cooling an indoor room below 33°C, and the non-open-air Art. 17(2) allowance stays negated | `stop_outdoor_independent_of_indoor_cooling` |
+| Art. 8(1), Art. 17(2) | With exactly six outdoor hours in the 35–40°C range, rotation shortening, no overtime and timing limits met, `meetsItem` and allowance under `separate` or `sharedWeather` both hold: compliant scheduling does not exempt allowance | `art8_compliant_six_hour_schedule_keeps_allowance` |
+| Art. 8(1), Art. 17(2), Art. 24 | Below the 35°C start, `meetsItem` imposes no constraint under this item, yet with minimum reachable temperature at or above 33°C `separate` establishes allowance while `sharedWeather` is negated | `below_threshold_meetsItem_neutral_for_allowance` |
+| Art. 11, Art. 17(2) | Neither money substitution nor drink offset is needed for a supply breach: shortfall plus an active duty suffices, alongside the allowance obligation | `prohibitions_flags_do_not_discharge_supply` |
+| Art. 17(2) | `separate` and `sharedWeather` public `holds` coincide on the hot-weather open-air domain via `Interpretation.EquivalentOn` | `separate_shared_equivalent_on_hot_outdoor` |
+| Art. 17(2) | That domain cannot drop the 35°C premise (with 35°C alone, the two readings still coincide even without open-air); at 34.9°C, non-open-air and unable to cool effectively, the two candidates diverge globally | `separate_shared_domain_boundary_witness` |
+
 ---
 
 ## Home Leave Approval Resolution: Eligibility, Leave Duration and Travel Fare Sharing
@@ -53884,11 +54192,12 @@ Module `CnLaw.Semantics.Social.LaborContract.TerminationConditions`, namespace `
 | 40.1.2 | Inability must persist after training or reassignment. Two negative assessments without either intervening measure fail this ground. | `dismissal_capability_sequence` |
 | 40.1 | The employer must give the worker personal written notice at least 30 days ahead or already have paid 1 extra month of wages. Notice alone fails at 29 days and qualifies at 30 and 31. Payment suffices even when days are unknown. | `dismissal_notice_bands`, `dismissal_notice_missing` |
 | 42.1.3 | Illness or non-work injury must fall within the prescribed medical period. If the condition is established but the period is unknown, protection remains unresolved. | `dismissal_medical_scope` |
+| 42.1.5 | Protection requires at least 15 years (180 months) of continuous service with this employer and less than 5 years (60 months) to statutory retirement age. 179, 180 and 181 months of service fail, qualify and qualify; 59, 60 and 61 months to retirement qualify, fail and fail. Unknown months leave protection unresolved unless the other requirement is negated. Exactly 15 years of service with exactly 5 years to retirement does not qualify (this item adds no blocking). With the other Article 42 protections kept in the aggregate `other`, the Article 40 item 2 route equals `(unable ∧ procedure) ∧ (medical ∨ other).not`, so other protections still block independently; once this item applies, that route is blocked even if other protections also exist, while the Article 39 item 4 finding remains unchanged. | `dismissal_senior_scope`, `dismissal_senior_tenure_bands`, `dismissal_senior_retirement_bands`, `dismissal_senior_unknown_tenure`, `dismissal_senior_unknown_retirement`, `dismissal_senior_unknown_both`, `dismissal_senior_blocks_capability_path`, `dismissal_senior_out_of_scope_keeps_route`, `dismissal_senior_boundary_keeps_other_protection`, `dismissal_senior_preserves_concurrent_work`, `dismissal_senior_contrast`, `dismissal_senior_monotone` |
 | 42.1 | Even with the ground and procedure under Article 40 item 2, medical and other protections must be ruled out. After unsuccessful reassignment and extra payment, unresolved other protection still matters. The Article 39 item 4 finding remains established, negated or unresolved as originally assessed, regardless of the Article 40 ground, procedure or Article 42 protections. | `dismissal_protection_test`, `dismissal_paid_route`, `dismissal_medical_contrast`, `dismissal_preserves_concurrent_work` |
 | 43.1 | An employer with a union must notify it of the reasons before unilateral dismissal. Omission counts as a violation here. Even with notice, another statutory or administrative regulation violation or contract breach permits a union demand for correction. | `dismissal_union_review` |
 | 43.1 | Once the union comments, check separately for failure to consider the comments and failure to give written notice of the outcome. A reply alone does not establish consideration. Denying any comments while confirming consideration or a reply leaves both checks unresolved. | `dismissal_union_response` |
 
-The parties have fixed roles in one verified full-time employment relationship. Externally counted notice days are compared to inclusive minima. Eligibility across the probation boundary, serious impact, payment sufficiency and medical periods require external findings. Facts may be established, negated or unresolved. A failed test excludes only that route. Other Article 42 protections enter as one aggregate fact. Missing evidence cannot rule them out.
+The parties have fixed roles in one verified full-time employment relationship. Externally counted notice days are compared to inclusive minima. Continuous service and months to statutory retirement are also external findings; 15 years means at least 180 months and less than 5 years means fewer than 60 months. Eligibility across the probation boundary, serious impact, payment sufficiency and medical periods require external findings. Facts may be established, negated or unresolved. A failed test excludes only that route. Other Article 42 protections enter as one aggregate fact. Missing evidence cannot rule them out.
 
 Article 38 tests only the selected ground and implies no waiver of notice. Article 43 covers the original procedure only. Employers without unions, later cure and ultimate validity are outside the assessment. Existing topics retain probation restrictions under Article 21, collective redundancies under Article 41 and expiry extensions under Article 45. None is registered here.
 
@@ -54076,6 +54385,68 @@ Fix the parties, contract and event. Treating conflicting evidence as unresolved
 | 94 | Verify both the awarding organization and the individual operator. Unlawful hiring by the latter under the contract and resulting worker harm trigger joint and several liability without separate hiring by the organization. A mismatched or unverified role leaves the result open. | `labor_contractor_joint` |
 
 The caller establishes legal validity of duties, unlawful conduct, invalidity, fault and causation. The tests address only the specified grounds. They do not determine actual enforcement, amounts, contribution or general immunity. No legislative defect or competing authoritative interpretation is asserted.
+
+---
+
+Module `CnLaw.Semantics.Social.Labor.SafetyAndHygiene`, namespace `CnLaw.Semantics.SafetyAndHygiene`
+
+## 1. Source and Version
+
+- Chapter 6 ("Labor Safety and Hygiene") of the Labor Law of the People's Republic of China, Articles 52–57; adopted on 5 July 1994, first amended on 27 August 2009 and second amended on 29 December 2018. Both the repository edition key and the manifest effective-date key are `2018-12-29`.
+- Source URL recorded in the pinned corpus manifest: https://www.beijing.gov.cn/zhengce/zhengcefagui/qtwj/201912/t20191219_1309776.html
+- Pinned repository text: `corpus/labor_law.md` (all source quotations in this module are checked verbatim against the corresponding paragraphs).
+
+## 2. Scope and Conventions
+
+This topic models all six articles of Chapter 6 (Articles 52 to 57) under three conventions:
+
+1. Facts and duty-performance states use the strong Kleene three-valued status `FactStatus` (`established`, `negated`, `undetermined`): an explicit negation dominates conjunction, and an explicit establishment dominates disjunction. Absent an explicit negation, `undetermined` stays `undetermined` rather than being treated as `negated`.
+2. The non-performance count `countNegated` in Article 52 counts only items whose status is `negated` (a non-negative integer `Nat`); `undetermined` items are never counted as negations.
+3. "Duty compliance" means the duty is not breached on the given facts (either inapplicable or performed); it does not replace judicial or administrative findings on liability, burden of proof or procedural legality. In Article 52, "preventing accidents and reducing occupational hazards" is modeled as preventive duties, so an accident occurring is not equated by itself with non-performance of the duty.
+
+## 3. Rule-by-Rule Mapping and Boundaries
+
+| Article | Model functions | Rule conditions and consequences | Checked boundaries and exclusions |
+| --- | --- | --- | --- |
+| Article 52 | `art52Assess`, `art52OverallCompliance`, `countNegated` | Five parallel duties: institution building (`institutionDutyMet`), executing rules and standards (`standardDutyMet`), safety education (`educationDutyMet`), accident prevention (`accidentPreventionDutyMet`) and occupational hazard reduction (`hazardReductionDutyMet`). Component 1 is their overall compliance; component 2 counts explicitly unperformed items | Equivalences and negation forms: `art52_compliant_established_iff`, `art52_compliant_negated_iff`. Pending items are not negations: `art52_pending_not_counted_as_negated` (all pending gives overall `undetermined` and count `0`), and a single negation dominates pending: `art52_one_negation_dominates_pending`. Specific standards and performance findings are external |
+| Article 53(1)–(2) | `art53Assess`, `art53ThreeSimultMet`, `art53ThreeSimultCompliance` | Component 1: Article 53(1) facility compliance with national standards. Component 2: Article 53(2) "three simultaneities" duty compliance — for new, reconstructed or expanded projects (`newOrAlterOrExpand`) simultaneous design, construction, and commissioning/use must all be met, while projects outside that scope owe no paragraph-2-specific duty. Component 3: the factual three-simultaneity satisfaction status `art53ThreeSimultMet` | All three items are indispensable: `art53_three_simult_met_established_iff`, `art53_three_simult_met_negated_iff`. Compliance equivalence and negation: `art53_three_simult_compliance_established_iff`, `art53_three_simult_compliance_negated_iff`. Exemption by non-applicability is kept distinct from factual satisfaction: `art53_exempt_not_equal_to_three_simult_fact`. The upstream record labels the paragraph-2 actor as `建设单位` (construction unit); the business layer does not add an unstated actor restriction |
+| Article 54 | `art54Assess`, `art54GeneralProtectionCompliance`, `art54HealthCheckCompliance` | Component 1: general protection duty compliance for all workers — national-standard safety conditions (`conditionsProvided`) and necessary protective gear (`protectiveGearProvided`) both provided. Component 2: periodic health-check duty compliance — applicable only to workers exposed to occupational hazards (`occupationalHazardExposure`), requiring periodic check-ups (`periodicHealthCheckDone`) | General compliance equivalence and negation: `art54_general_compliance_established_iff`, `art54_general_compliance_negated_iff`. Health-check equivalence and negation: `art54_healthcheck_compliance_established_iff`, `art54_healthcheck_compliance_negated_iff` (pending exposure with undone check yields `undetermined`, not a categorical `negated`, per `art54_healthcheck_pending_fail_closed`). Population separation witnesses: `art54_hazard_not_required_for_general_protection` and `art54_gear_does_not_replace_healthcheck`. The word `定期` ("periodically") matches upstream `proceduralTiming` |
+| Article 55 | `art55Assess`, `art55BothRequirementsMet`, `art55QualificationDutyCompliance` | Component 1: conjunctive satisfaction of specialized training (`specialTrainingCompleted`) and special-operation qualification (`qualificationObtained`). Component 2: Article 55 duty compliance — workers engaged in special operations (`specialOperationWork`) must satisfy both, whereas workers outside special operations are outside this article's specific duty population | Both-requirements equivalence and negation: `art55_both_met_established_iff`, `art55_both_met_negated_iff`. Compliance equivalence and negation: `art55_compliance_established_iff`, `art55_compliance_negated_iff`. Training without qualification or qualification without training each fail: `art55_training_without_qualification_fails`, `art55_qualification_without_training_fails`. Special-operation catalog and licensing procedures are external |
+| Article 56(1)–(2) | `art56Assess`, `art56RuleCompliance`, `art56RefuseExecutionRight`, `art56CriticizeRight` | `Art56Result` fields: paragraph-1 rule compliance (following safety rules `followsSafetyRules` in the labor process `inLaborProcess`); paragraph-2 right to refuse execution (management personnel `byEmployerManager` engaging in illegal command `illegalCommand` or forced risky work `forcedRiskyWork`, treated disjunctively so either ground suffices); paragraph-2 right to criticize, report and accuse (an act endangering life, health or physical well-being `lifeHealthEndangeringAct`) | Refusal equivalence and negation: `art56_refuse_established_iff`, `art56_refuse_negated_iff`; forced risky work alone suffices: `art56_forced_risky_alone_gives_refuse`. The criticize/report/accuse right is broader than refusal and does not require a manager's illegal command: `art56_criticize_scope_wider_than_refuse`. Neither paragraph-2 right is gated by paragraph 1's "in the labor process" phrase: `art56_rights_not_gated_by_labor_process`. The disjunctive reading of the enumeration is declared in `assumptions` |
+| Article 57 | `art57Assess`, `art57CaseDutyTriggered`, `art57StatutoryActsDone`, `art57HandlingCompliance` | `Art57Result` fields: state institution establishment (`systemEstablished`, sentence 1); case-duty trigger (`caseDutyTriggered`, triggered when either an accident `accidentOccurred` or an occupational-disease condition `diseaseOccurred` occurs); statutory acts completion (`statutoryActsDone`: statistics `statisticsDone`, reporting `reportedDone` and lawful handling `handledLawfully` all required, explicitly modeling the original "in accordance with law" clause); case-handling compliance (`handlingCompliance`) | Trigger and act equivalences: `art57_case_trigger_established_iff`, `art57_acts_done_established_iff`, `art57_acts_done_negated_iff`; disease condition alone triggers the duty: `art57_disease_alone_triggers_duty`; unlawful handling fails compliance: `art57_unlawful_handling_not_compliant`; state institution building and case handling are distinct layers with different duty-bearers: `art57_system_layer_independent_of_case_layer`. Upstream `what` omits "依法"; the business model includes it explicitly while the projection aligns verbatim with upstream fields |
+
+## 4. Registered Coverage and Theorem Bindings
+
+The following six theorems are registered in `data/semantic_coverage/labor-safety-hygiene-chapter.json`:
+
+| Article | Registered theorem | Proved content |
+| --- | --- | --- |
+| 52 | `art52_all_met_iff` | Conjunction of the equivalence for overall five-duty compliance and the equivalence for zero explicitly unperformed items |
+| 53 | `art53_all_obligations_iff` | Separate equivalences for facility-standard conformity, paragraph-2 three-simultaneity compliance and factual three-simultaneity satisfaction |
+| 54 | `art54_duties_established_iff` | Separate equivalences for general protection compliance and occupational-hazard periodic health-check compliance |
+| 55 | `art55_both_iff` | Separate equivalences for the training-and-qualification double requirement and Article 55 duty compliance |
+| 56 | `art56_two_rights_established_iff` | Separate equivalences for safety-rule compliance, the right to refuse execution and the right to criticize, report and accuse |
+| 57 | `art57_layers_established_iff` | Separate equivalences for state institution establishment, case-duty trigger, statutory acts completion and case-handling compliance |
+
+Complementary negation theorems such as `art52_compliant_negated_iff`, `art53_three_simult_compliance_negated_iff`, `art54_general_compliance_negated_iff`, `art55_compliance_negated_iff`, `art56_refuse_negated_iff`, `art57_acts_done_negated_iff` and article-pinning theorems `art52Model_article_pinned` through `art57Model_article_pinned` lock down negative branches and article positions; all proofs use pure kernel logic and `decide` computation with no extra axioms.
+
+## 5. Verification Status and Honest Boundaries
+
+- All 9 upstream extracted records have typed term mappings and comparison projections (using `mapSingleExplicit` with fail-closed `decodeExact`), written by the official generator into the single-statute verification leaf `CnLaw.Generated.Social.S010.NormVerify`; the top-level aggregate file is untouched by this topic.
+- Upstream extraction flags the phrase `应当依法` ("shall in accordance with law") as absent from structured fields on Article 57 (a non-blocking warning, not an upstream ceiling): this module models it explicitly at the business layer via `handledLawfully` and discloses it here, while keeping the comparison projection aligned with upstream `what`, `cond` and `when`.
+- On Article 56(2), the upstream record merges refusal and criticize/report/accuse into a single `what` string and joins their conditions with a comma-separated/dunhao and semicolon string; the projection matches those upstream fields verbatim, whereas the business model splits the two rights by the semicolon in the original text and gives each its own trigger conditions.
+- Coverage-shard registration records that the listed theorems are proved in the Lean kernel for the stated rules; it does not claim final expert resolution of doctrinal controversies.
+
+## 6. Cross-Statute Bridge: Comparison with the Safety Production Law Article 54 Refusal Model
+
+This topic adds a section of pure theorems (`CrossLawBridge`) inside module `CnLaw.Semantics.Social.Labor.SafetyAndHygiene` comparing the Labor Law Article 56 refusal rule with the existing refusal model in `WorkplaceRights` for Article 54(1) of the Safety Production Law (`cn_06_016`, edition key `2021-09-01`). No existing definition or theorem on either side is changed.
+
+1. **Comparison input mapping (not a claim of doctrinal identity)**: the auxiliary constructor `bridgeRefuseFacts` feeds one three-valued input `w` both into the Labor Law `byEmployerManager` slot (employer-manager premise) and into the first parameter `worker` of the Safety Production Law refusal function (employee status), and passes `illegal` and `forced` to the illegal-command and forced-risky-work grounds on both sides. The three fields irrelevant to the Labor Law refusal component are fixed to established. This mapping exists to compare model behavior; it does not assert that the two statutes are doctrinally identical — Labor Law Article 56 expressly says "employer management personnel", whereas Safety Production Law Article 54 says employees have the right to refuse illegal commands and forced risky operations.
+2. **Bridge results**:
+   - `art56_assess_refuse_projection` equates the composite output's refusal component with the refusal function for all inputs, and `bridge_may_refuse_reduce` proves that the Safety Production Law model reduces to "disjunctive grounds when subject is established, otherwise undetermined".
+   - `bridge_refuse_eq_all_inputs_iff` gives the exact all-inputs condition under which both models produce the same refusal status when subject inputs are aligned (`w` established, or `w` undetermined with at least one ground not negated; 17 of the 27 three-valued combinations satisfy this), also stated on the composite output field by `bridge_art56_assess_refuse_eq_may_refuse_iff`.
+   - When the subject premise is established, the two models agree on all ground combinations (`bridge_refuse_equal_when_manager_established`), with double equivalences for establishment and negation (`bridge_aligned_established_iff`, `bridge_aligned_negated_iff`).
+   - When the subject premise is negated (`bridge_diverge_when_subject_negated`), the Labor Law model yields negated via strong Kleene conjunction while the Safety Production Law model conservatively yields undetermined (for all 9 ground combinations); the pending-subject case with both grounds negated is witnessed by `bridge_pending_subject_negated_grounds_diverge`. Callers combining the two models must check these mapping premises rather than substituting one output for the other unconditionally.
 
 ---
 
@@ -54454,6 +54825,15 @@ Use evidence for the same project, person or accident. An inapplicable, inconsis
 - Article 83 of the Work Safety Law separately addresses personnel at the scene and the officer receiving the report. Article 59.1 of the coal regulation requires reports to local emergency management, the department supervising coal mine safety and the local mine safety inspectorate. The comparison tests only the enterprise’s reporting trigger. Article 36 returns rescue duty, casualty reporting duty, and whether reporting was both required and performed as specified. A negative last result alone cannot establish failure to report. Immediacy is assessed externally without a fixed hour count.
 - The national audit already addresses responsibility for investigating ordinary accidents under Article 37. Article 60 of the coal regulation allocates investigations by severity. The national mine safety inspectorate and its local offices organize the investigation and handling of major, relatively major and ordinary accidents in accordance with the Regulations on the Reporting, Investigation and Handling of Production Safety Accidents. This topic does not repeat or register Article 37 or directly apply the prior result to coal mines.
 
+### Cross-Statute Comparison with Labor Law Article 53 ("Three Simultaneities")
+
+The `CrossStatuteBridge` section at the end of this module compares `synchronous` (Article 7 of the Mine Safety Law) with the existing Labor Law Article 53(2) model (`cn_06_010`, edition key `2018-12-29`) through pure theorems, changing no existing definition on either side. `bridgeStageFn` packages the three simultaneity facts into a mine-side `Stage` function, and `bridgeLaborArt53` feeds the scope input `w` into the Labor Law `newOrAlterOrExpand` slot (fixing the unrelated facility-standard field to established).
+
+- **Terminology and scope boundary**: mine construction projects are not coextensive with general new, reconstructed or expanded projects. This comparison only relates the two models' scope-gating behavior under an aligned scope input and does not merge statutory scope concepts or decide coverage of any concrete project.
+- **Equivalence with scope established**: `bridge_synchronous_established_scope_eq_met` proves for any stage-function input that the mine synchronous model equals the Labor Law factual satisfaction state `art53ThreeSimultMet` on the corresponding slots; `bridge_sync_met_double_iff` gives establishment and negation equivalences.
+- **All-inputs equivalences (81 three-valued combinations)**: `bridge_sync_eq_met_all_inputs_iff` characterizes when the mine synchronous output equals pure three-simultaneity satisfaction (scope established, or the satisfaction result itself undetermined; 41 of 81 hold). `bridge_sync_eq_compliance_all_inputs_iff` and composite-output form `bridge_assess_compliance_eq_all_inputs_iff` characterize when it equals Labor Law duty compliance (scope established, or scope undetermined with at least one node not established; 53 of 81 hold).
+- **Different conventions outside confirmed scope**: `bridge_scope_negated_metric_difference` proves that for a negated scope input, the mine model conservatively yields undetermined via `withinScope` while the Labor Law compliance indicator yields established (all 9 combinations; a model convention difference, not a statutory conflict). `bridge_scope_pending_all_met_diverge` witnesses divergence when scope is undetermined but all three nodes are established.
+
 ---
 
 ## Minimum living allowances from preliminary notice to termination
@@ -54603,15 +54983,52 @@ The model uses the registered corpus identity `labor_dispute_interp1` for Articl
 
 Module `CnLaw.Semantics.Social.Labor.NoncompeteBreachClaims`, namespace `CnLaw.Semantics.Labor.NoncompeteBreachClaims`.
 
-`CnLaw.Semantics.Labor.NoncompeteBreachClaims` combines three judicial-interpretation rules. Its outputs are, in order, support for the worker's request to invalidate the excessive part; support for the employer's combined request for agreed repayment of compensation already paid and payment of a penalty; and a partial assessment of the applicability and the factors listed in Article 40: breach, payment of a penalty, and a request for continued performance under the agreement. Applicability of each interpretation is a separate input and remains undetermined when unresolved. Each output is established, negated or undetermined; the third output establishes only those listed factors; negation means only that the specified rule's conditions do not establish that outcome.
+After a worker pays a contractual penalty, can the employer still enforce a noncompete for a particular period and location? `combined` checks the factors listed in the judicial interpretations. `combinedAtRequest` also examines the specific obligation that remains when the employer makes the request. Both return the same first two assessments, covering the worker’s request to invalidate the excessive part and the employer’s combined claim for repayment of compensation already paid and payment of a contractual penalty.
 
 The [Supreme People's Court Interpretation (II) on labor disputes](https://www.court.gov.cn/zixun/xiangqing/472691.html), Fa Shi [2025] No. 12, adopted 17 February and issued 31 July 2025, effective 1 September 2025, supplies Article 13(2) and Article 15. The [Interpretation (I)](https://www.court.gov.cn/zixun/xiangqing/282121.html), Fa Shi [2020] No. 26, adopted 25 December and issued 29 December 2020, effective 1 January 2021, supplies Article 40. Article 21 of Interpretation (II) expressly repeals Article 32(1) of Interpretation (I), and gives Interpretation (II) priority over inconsistent earlier interpretations; it does not expressly repeal Article 40. Later changes and temporal application to particular cases require further verification.
 
-Excessiveness and the worker's request require independent findings; the model does not infer validity of the rest. For Article 15, validity of the relevant part, breach of that part, the combined request, compliance with the agreement and previous payment of compensation are separate inputs. The parts may be distinct portions of one agreement. Neither excessiveness nor its absence automatically determines validity of another part; breach of the effective part is independently established. The modeling of agreement and the combined request needs legal review. The model does not calculate repayment or penalties, decide adjustment, or resolve separate claims.
+## Breach, payment and the later request
 
-Breach, payment of a penalty and a request for continued performance are independent inputs for Article 40. The third output does not determine whether an obligation remains capable of performance when requested, and its establishment alone does not establish support for the complete claim. The consequences of expiry or extinguishment and their application require separate legal assessment. `continuation_factors_do_not_determine_remaining_obligation` shows the same established output alongside either external remaining-obligation value. A successful repayment request does not establish payment of a penalty. Concurrent outputs do not assert that every input combination is factually possible; procedure and other defenses are outside scope. `combined_established` and `combined_negated` characterize each output universally, and `combined_pending` characterizes the remaining status. Concrete witnesses cover pending validity, distinct parts and absence of breach of the effective part.
+Article 13(2) of Interpretation (II) requires findings on excessiveness and the worker’s request. Article 15 separately examines whether the relevant part was effective at the time of breach, whether the conduct violated that part, whether the employer made the combined claim, whether the agreement covers both payments, and whether the employer paid compensation. The two claims may concern different parts. Invalidity of one part does not decide the validity of the rest. A general breach does not prove a breach of a particular effective part. The model leaves amounts, adjustments and separate claims open.
+
+Under Article 40 of Interpretation (I), the worker breached the noncompete and paid the employer a penalty, after which the employer requested continued performance under the agreement. The sequence and the connection to the same agreement require external findings. Neither the employer’s payment of compensation nor satisfaction of the Article 15 conditions establishes the worker’s payment of the penalty. Applicability of each interpretation is a separate input.
+
+The third output of `combined` checks only Article 40 applicability and those listed factors. Pairing one positive example with either value of a Boolean flag does not show that either factual scenario occurs in practice.
+
+## Checking each part of the request
+
+The third output of `combinedAtRequest` examines continued performance under the same agreement for a specific period, activity and territory. Split a request that crosses those boundaries. These three external findings identify the obligation under review. Article 40 does not separately enumerate them as statutory requirements.
+
+| `RequestedPart` field | Question at the time of the request |
+| --- | --- |
+| `withinTerm` | Does the requested period fall within the remaining effective term? |
+| `withinScope` | Does the effective restriction cover the activity, territory and other relevant aspects? |
+| `discharged` | Has the obligation for this part ended for a reason other than expiry, such as an effective release? |
+
+Suppose the activity and territory are covered, no other discharge has occurred and all Article 40 factors are established. A period within the remaining term gives a positive result. An unresolved term leaves the result undetermined. Confirmed expiry excludes the requested part even if payment remains uncertain. A negative result concerns only this part under this rule. It leaves other parts and remedies open. An obligation that exists at the time of the request may no longer exist at judgment.
+
+All positive conditions and confirmed absence of discharge establish the third result. Any failed positive condition or confirmed discharge negates it. All other cases are undetermined. Separate assessments do not authorize double recovery.
+
+## Legal context and limits
+
+[Articles 23 and 24 of the Labor Contract Law](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_0abfdd261c03417b949df19d869add8d.html) govern the agreement and term. Dates, validity and effective termination require separate findings. A request for termination under Articles 38 or 39 of Interpretation (I) alone does not establish that termination took effect. In the [related term model](mapping/social/labor-dispute-interp-core.md), `art40ContinuedPerformanceSupported` checks validity and remaining months regardless of the payment flag. Here the question concerns the specific post-payment scenario in Article 40. The model leaves other grounds for performance before payment open.
+
+In [Guiding Case No. 184](https://www.court.gov.cn/fabu/xiangqing/364681.html), the court invalidated an agreement to exclude time spent in arbitration or litigation from the term. By judgment the term had expired. The worker owed no further performance but still had to repay twice the compensation for certain months. The case illustrates the distinction between past payments and future performance. It does not establish expiry at the time of the request or prior payment of a penalty, and predates both interpretations.
 
 The judicial sources use registered corpus identities `labor_dispute_interp2` and `labor_dispute_interp1`, pinned to `2025-07-31` and `2020-12-29` respectively. These identities are not national-statute coverage registrations, and this work does not claim complete article-by-article verification. Lean checks implications within the model, not findings of fact or legal review.
+
+## Provisions and proofs
+
+| Provision | What the proof checks | Theorems |
+| --- | --- | --- |
+| Interpretation (II), Articles 13(2) and 15, and Interpretation (I), Article 40 | Conditions for all three states of each original output | `combined_established`, `combined_negated`, `combined_pending` |
+| Interpretation (I), Article 40 | One positive example can be paired with either Boolean value | `continuation_factors_do_not_determine_remaining_obligation` |
+| Interpretation (II), Articles 13(2) and 15 | Examining a particular part of the request leaves the first two results unchanged | `at_request_preserves_prior_claims` |
+| Interpretation (I), Article 40 | Derive all three outcomes from the inputs and vary term, scope and discharge separately | `at_request_conditions`, `at_request_distinguishes_remaining_part` |
+| Interpretation (II), Article 15, and Interpretation (I), Article 40 | Vary payment, expiry and termination while preserving the combined claim assessment | `at_request_payment_and_expiry` |
+| Applicability and validity under both interpretations | Outputs when validity or applicability is unresolved | `pending_effective_part`, `pending_applicability` |
+| Interpretation (II), Articles 13(2) and 15 | Distinct parts of an agreement and conduct that did not breach the effective part | `different_parts`, `no_breach_of_effective_part` |
+| Sources for the three rules | Check editions, provisions, quotations and erroneous references to neighboring articles | `sources_exact`, `quotations_exact`, `source_mismatches`, `adjacent_source_rejected` |
 
 ---
 
@@ -59037,6 +59454,30 @@ Module `CnLaw.Semantics.Criminal.GeneralProvisions.AbuseOfDetaineesCrime` · nam
 
 ---
 
+## Criminal Law Art. 260: abuse of family members
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 260: abusing a family member under vile circumstances — up to two years, criminal detention or public surveillance. Where the offence of the preceding paragraph causes the victim serious injury or death — two to seven years. An offence under the first paragraph is handled only upon complaint, except where the victim lacks the capacity to complain or is unable to complain because of coercion or intimidation. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.AbuseOfFamilyMembersCrime` · namespace `CnLaw.Semantics.CriminalAbuseOfFamilyMembers`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 260(1) (elements) | Abuses a family member ∧ vile circumstances → elements established. | `art260_abuse_elements_iff`, `art260_abuse_elements_negated_iff`, `art260_abuse_elements_edges` |
+| Article 260 penalty tiers | Elements established and no serious injury or death caused → paragraph 1 basic tier (up to two years, criminal detention or public surveillance); elements established and serious injury or death caused → paragraph 2 aggravated tier (two to seven years); the tiers are mutually exclusive. | `art260_penalty_tiers_iff`, `art260_penalty_tiers_negated_iff`, `art260_penalty_tiers_exclusive`, `art260_penalty_tiers_edges` |
+| Article 260(1) fixed-term bounds | Up to two years is 6 to 24 months (Article 45 six-month floor; Article 99 inclusive); criminal detention and public surveillance not modeled here. | `art260_basic_fixed_term_bounds_iff`, `art260_basic_fixed_term_bounds_negated_iff`, `art260_basic_fixed_term_bounds_edges` |
+| Article 260(2) fixed-term bounds | Two to seven years is 24 to 84 months (Article 45 general bounds; Article 99 inclusive). | `art260_aggravated_fixed_term_bounds_iff`, `art260_aggravated_fixed_term_bounds_negated_iff`, `art260_aggravated_fixed_term_bounds_edges` |
+| Article 260(3) (complaint-only and exceptions) | A paragraph 1 offence ∧ both exceptions being negated (victim lacks capacity to complain; unable to complain due to coercion or intimidation) → complaint-only holds; not a paragraph 1 offence (a paragraph 2 offence) → complaint-only fails; either exception established → complaint-only fails (public prosecution applies). | `art260_complaint_required_iff`, `art260_complaint_required_negated_iff`, `art260_complaint_required_edges` |
+
+**Outside this module.** The assessment of “abusing a family member”, “vile circumstances”, “serious injury”, “death”, “lacks capacity to complain” and “unable to complain because of coercion or intimidation”; the rule that paragraph 3 applies only to paragraph 1 offences and not to paragraph 2 offences; surrender, meritorious service, combined punishment; and sentencing discretion — all determined by external norms or facts.
+
+**Scope note.** The elements of Article 260(1) are “abuses a family member ∧ vile circumstances”; the paragraph 2 aggravated tier requires “the offence of the preceding paragraph, causing the victim serious injury or death”; fixed-term months follow Articles 45 and 99 (basic 6–24, aggravated 24–84); paragraph 3 “handled only upon complaint” is gated on a paragraph 1 offence and holds when both exceptions are negated; a non-paragraph-1 offence (paragraph 2) is not complaint-only; where either exception holds public prosecution applies. Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.AbuseOfFamilyMembersCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/AbuseOfFamilyMembersCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第260条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-abuse-of-family-members.json`](../../data/semantic_coverage/criminal-abuse-of-family-members.json).
+
+---
+
 ## Criminal Law Arts. 27–29: accessories, coerced offenders and instigators
 
 The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Articles 27–29: accessory status and the mandatory range of lighter/mitigated punishment or exemption, the coerced offender's mitigated punishment or exemption, an instigator's punishment by role in the joint crime, mandatory heavier punishment for instigating a person under 18, and discretionary lighter/mitigated punishment where the instigated person did not commit the instigated crime.
@@ -59086,6 +59527,49 @@ Module `CnLaw.Semantics.Criminal.GeneralProvisions.AircraftViolenceSafetyCrime` 
 
 ---
 
+## Criminal Law Art. 337: impairing animal and plant epidemic prevention and quarantine
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 337: violating the state regulations on animal and plant epidemic prevention and quarantine, causing a major animal or plant epidemic, or posing the risk of a major animal or plant epidemic under serious circumstances — up to three years or criminal detention, and/or a fine. Where a unit commits the offence of the preceding paragraph, the unit is fined and its directly responsible persons in charge and other directly responsible persons are punished under the preceding paragraph. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.AnimalPlantEpidemicCrime` · namespace `CnLaw.Semantics.CriminalAnimalPlantEpidemic`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 337(1) (elements) | Violates state regulations on animal and plant epidemic prevention and quarantine ∧ (causes major animal or plant epidemic ∨ (poses risk of major animal or plant epidemic ∧ serious circumstances)) → elements established. | `art337_animal_plant_epidemic_elements_iff`, `art337_animal_plant_epidemic_elements_negated_iff`, `art337_animal_plant_epidemic_elements_edges` |
+| Article 337 fixed-term bounds | Up to three years is 6 to 36 months (Article 45 six-month floor; Article 99 inclusive); criminal detention and fine not modeled here. | `art337_fixed_term_bounds_iff`, `art337_fixed_term_bounds_negated_iff`, `art337_fixed_term_bounds_edges` |
+| Article 337(2) (unit crime) | Unit ∧ commits the paragraph 1 offence → the unit is fined and the directly responsible persons are punished under paragraph 1. | `art337_unit_crime_iff`, `art337_unit_crime_negated_iff`, `art337_unit_crime_edges` |
+
+**Outside this module.** The assessment of “violates state regulations on animal and plant epidemic prevention and quarantine”, “causes major animal or plant epidemic”, “poses risk of major animal or plant epidemic”, “serious circumstances”, “unit”, “directly responsible persons in charge and other directly responsible persons”; fine amounts; surrender, meritorious service, combined punishment; and sentencing discretion — all determined by external norms or facts.
+
+**Scope note.** The elements of Article 337(1) are “violates state regulations on animal and plant epidemic prevention and quarantine ∧ (causes major animal or plant epidemic ∨ (poses risk of major animal or plant epidemic ∧ serious circumstances))”, fixed-term 6–36; paragraph 2 conditions unit liability on “unit ∧ commits the paragraph 1 offence”. Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.AnimalPlantEpidemicCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/AnimalPlantEpidemicCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第337条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-animal-plant-epidemic.json`](../../data/semantic_coverage/criminal-animal-plant-epidemic.json).
+
+---
+
+## Criminal Law Art. 296: illegal assembly, procession or demonstration
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 296: holding an assembly, procession or demonstration without applying in accordance with the law or where the application is not granted, or not proceeding in accordance with the permitted starting and ending time, place and route, and refusing to obey an order of dispersal, thereby seriously disrupting social order — the persons in charge and directly responsible persons of the assembly, procession or demonstration are punished with up to five years, criminal detention, public surveillance or deprivation of political rights. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.AssemblyProcessionDemonstrationCrime` · namespace `CnLaw.Semantics.CriminalAssemblyProcessionDemonstration`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 296 (elements) | Holds an assembly, procession or demonstration ∧ (does not apply under the law or application not granted ∨ does not follow the permitted time, place or route) ∧ refuses an order of dispersal ∧ seriously disrupts social order ∧ person in charge or directly responsible person → elements established. | `art296_assembly_procession_elements_iff`, `art296_assembly_procession_elements_negated_iff`, `art296_assembly_procession_elements_edges` |
+| Article 296 fixed-term bounds | Up to five years is 6 to 60 months (Article 45 six-month floor; Article 99 inclusive); criminal detention, public surveillance and deprivation of political rights not modeled here. | `art296_fixed_term_bounds_iff`, `art296_fixed_term_bounds_negated_iff`, `art296_fixed_term_bounds_edges` |
+
+**Outside this module.** The assessment of “holds an assembly, procession or demonstration”, “does not apply in accordance with the law or the application is not granted”, “does not proceed in accordance with the permitted time, place and route”, “refuses to obey an order of dispersal”, “seriously disrupts social order” and “persons in charge and directly responsible persons”; surrender, meritorious service, combined punishment; and sentencing discretion — all determined by external norms or facts.
+
+**Scope note.** The elements of Article 296 are “holds an assembly, procession or demonstration ∧ (does not apply, not granted, or deviates from the permitted time, place or route) ∧ refuses an order of dispersal ∧ seriously disrupts social order ∧ person in charge or directly responsible person”; fixed-term months follow Articles 45 and 99 (6–60). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.AssemblyProcessionDemonstrationCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/AssemblyProcessionDemonstrationCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第296条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-assembly-procession-demonstration.json`](../../data/semantic_coverage/criminal-assembly-procession-demonstration.json).
+
+---
+
 ## Criminal Law Art. 120-1: assisting terrorist activities
 
 The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 120-1: funding terrorist organizations or individuals carrying out terrorist activities, or funding terrorist training; recruiting or transporting personnel for terrorist organizations, terrorist activities or terrorist training; Articles 45 and 99 support the month bounds.
@@ -59106,6 +59590,27 @@ Module `CnLaw.Semantics.Criminal.GeneralProvisions.AssistingTerrorismCrime` · n
 **Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.AssistingTerrorismCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/AssistingTerrorismCrime.lean --check-downstream` (24 candidates: 23 valid, 1 invalid; killed 23/23, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
 
 **Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第120条之一.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-assisting-terrorism.json`](../../data/semantic_coverage/criminal-assisting-terrorism.json).
+
+---
+
+## Criminal Law Art. 258: bigamy
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 258: a person who, having a spouse, commits bigamy, or who knowingly marries a person who has a spouse — up to two years or criminal detention. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.BigamyCrime` · namespace `CnLaw.Semantics.CriminalBigamy`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 258 (elements, two alternative branches) | (Has a spouse ∧ commits bigamy) ∨ (knowingly marries a person who has a spouse) → elements established. | `art258_bigamy_elements_iff`, `art258_bigamy_elements_negated_iff`, `art258_bigamy_elements_edges` |
+| Article 258 fixed-term bounds | Up to two years is 6 to 24 months (Article 45 six-month floor; Article 99 inclusive); criminal detention not modeled here. | `art258_fixed_term_bounds_iff`, `art258_fixed_term_bounds_negated_iff`, `art258_fixed_term_bounds_edges` |
+
+**Outside this module.** The assessment of “has a spouse”, “commits bigamy”, “knowingly”, “a person who has a spouse” and “marries”; the civil consequence of bigamy (invalidity of the marriage); surrender, meritorious service, combined punishment; and sentencing discretion — all determined by external norms or facts.
+
+**Scope note.** The elements of Article 258 are “(has a spouse ∧ commits bigamy) ∨ (knowingly marries a person who has a spouse)”, alternative branches; fixed-term months follow Articles 45 and 99 (6–24). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.BigamyCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/BigamyCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第258条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-bigamy.json`](../../data/semantic_coverage/criminal-bigamy.json).
 
 ---
 
@@ -59160,6 +59665,28 @@ Module `CnLaw.Semantics.Criminal.GeneralProvisions.CapacityLeniency` · namespac
 
 ---
 
+## Criminal Law Art. 262: child abduction
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 262: abducting a minor under fourteen, causing the minor to leave the family or guardian — up to five years or criminal detention. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.ChildAbductionCrime` · namespace `CnLaw.Semantics.CriminalChildAbduction`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 262 (elements) | Victim under fourteen ∧ abducts the minor ∧ causes leaving the family or guardian → elements established. | `art262_child_abduction_elements_iff`, `art262_child_abduction_elements_negated_iff`, `art262_child_abduction_elements_edges` |
+| Article 262 “under fourteen” age ceiling | Age in full years < 14 established (13 or below); 14 and above negated. | `art262_under_fourteen_bound_iff`, `art262_under_fourteen_bound_negated_iff`, `art262_under_fourteen_bound_edges` |
+| Article 262 fixed-term bounds | Up to five years is 6 to 60 months (Article 45 six-month floor; Article 99 inclusive); criminal detention not modeled here. | `art262_fixed_term_bounds_iff`, `art262_fixed_term_bounds_negated_iff`, `art262_fixed_term_bounds_edges` |
+
+**Outside this module.** The assessment of “abducts” and “causes leaving the family or guardian”; the calculation of age in full years (including whether a birthday has passed); subsequent situations such as sale or adoption of the abducted child; surrender, meritorious service, combined punishment; and sentencing discretion — all determined by external norms or facts.
+
+**Scope note.** The elements of Article 262 are “victim under fourteen ∧ abducts the minor ∧ causes leaving the family or guardian”; “under fourteen” is strictly age in full years < 14 (the numeric model pins the 13/14 boundary); fixed-term months follow Articles 45 and 99 (6–60). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.ChildAbductionCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/ChildAbductionCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第262条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-child-abduction.json`](../../data/semantic_coverage/criminal-child-abduction.json).
+
+---
+
 ## Criminal Law Art. 252: infringing the freedom of correspondence
 
 The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 252: concealing, destroying or unlawfully opening another's letters, infringing the citizen's freedom of correspondence, under serious circumstances — up to one year of fixed-term imprisonment or criminal detention. Articles 45 and 99 support the month bounds.
@@ -59191,6 +59718,33 @@ Module `CnLaw.Semantics.Criminal.GeneralProvisions.CommunicationFreedomCrime` ·
 
 ---
 
+## Criminal Law Art. 300: organizing or using sects, cults or superstition to disrupt the implementation of law; deceiving others causing serious injury or death; combined punishment
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 300(1): organizing or using sects or cult organizations, or using superstition, to disrupt the implementation of state laws and administrative regulations — three to seven years and a fine; where the circumstances are especially serious — not less than seven years or life imprisonment, and a fine or confiscation of property; where the circumstances are relatively minor — up to three years or criminal detention, and/or public surveillance or deprivation of political rights, and/or a fine. (2): organizing or using sects or cult organizations, or using superstition, to deceive others and cause serious injury or death — punished according to the preceding paragraph. (3): committing the crime of paragraph 1 and also committing crimes such as rape of a woman or fraud — punished according to the provisions on combined punishment for several crimes. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.CultAndSuperstitionCrime` · namespace `CnLaw.Semantics.CriminalCultAndSuperstition`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 300(1) (elements) | (Organizes or uses sects or cult organizations ∨ uses superstition) ∧ disrupts the implementation of state laws and administrative regulations → elements established. | `art300_disrupting_law_implementation_elements_iff`, `art300_disrupting_law_implementation_elements_negated_iff`, `art300_disrupting_law_implementation_elements_edges` |
+| Article 300(1) three penalty tiers | Elements established and circumstances neither especially serious nor relatively minor → basic tier (three to seven years); circumstances especially serious → aggravated tier (not less than seven years or life imprisonment); circumstances relatively minor and not especially serious → lesser tier (up to three years or criminal detention, and/or public surveillance or deprivation of political rights); the three tiers are mutually exclusive. | `art300_penalty_tiers_iff`, `art300_penalty_tiers_negated_iff`, `art300_penalty_tiers_exclusive`, `art300_penalty_tiers_edges` |
+| Article 300(1) basic-tier fixed-term bounds | Three to seven years is 36 to 84 months (Article 99 inclusive); the fine is not modeled here. | `art300_basic_fixed_term_bounds_iff`, `art300_basic_fixed_term_bounds_negated_iff`, `art300_basic_fixed_term_bounds_edges` |
+| Article 300(1) aggravated-tier fixed-term bounds | Seven years or more of fixed-term imprisonment is 84 to 180 months (Article 99 inclusive; Article 45 fifteen-year ceiling); life imprisonment, fine and confiscation of property not modeled here. | `art300_aggravated_fixed_term_bounds_iff`, `art300_aggravated_fixed_term_bounds_negated_iff`, `art300_aggravated_fixed_term_bounds_edges` |
+| Article 300(1) lesser-tier fixed-term bounds | Up to three years is 6 to 36 months (Article 45 six-month floor; Article 99 inclusive); criminal detention, public surveillance, deprivation of political rights and the fine not modeled here. | `art300_lesser_fixed_term_bounds_iff`, `art300_lesser_fixed_term_bounds_negated_iff`, `art300_lesser_fixed_term_bounds_edges` |
+| Article 300(2) (elements) | (Organizes or uses sects or cult organizations ∨ uses superstition) ∧ deceives others ∧ causes serious injury or death → elements established. | `art300_deceiving_others_elements_iff`, `art300_deceiving_others_elements_negated_iff`, `art300_deceiving_others_elements_edges` |
+| Article 300(2) three penalty tiers | Punished per paragraph 1: elements established and circumstances neither especially serious nor relatively minor → basic tier; especially serious → aggravated tier; relatively minor and not especially serious → lesser tier; the three tiers are mutually exclusive. | `art300_paragraph2_penalty_tiers_iff`, `art300_paragraph2_penalty_tiers_negated_iff`, `art300_paragraph2_penalty_tiers_exclusive`, `art300_paragraph2_penalty_tiers_edges` |
+| Article 300(3) (combined-punishment rule) | Commits the paragraph 1 crime ∧ commits crimes such as rape of a woman or fraud → punished according to the provisions on combined punishment for several crimes. | `art300_concurrent_punishment_rule_iff`, `art300_concurrent_punishment_rule_negated_iff`, `art300_concurrent_punishment_rule_edges` |
+
+**Outside this module.** The assessment of “organizing or using sects or cult organizations”, “using superstition”, “disrupting the implementation of state laws and administrative regulations”, “especially serious circumstances”, “relatively minor circumstances”, “deceiving others, causing serious injury or death” and “crimes such as rape of a woman or fraud”; fine and confiscation amounts; life imprisonment, criminal detention, public surveillance and deprivation of political rights; the detailed rules of combined punishment under Article 69; surrender, meritorious service; and sentencing discretion — all determined by external norms or facts.
+
+**Scope note.** The elements of Article 300(1) are “(organizes or uses sects or cult organizations ∨ uses superstition) ∧ disrupts the implementation of state laws and administrative regulations”; those of paragraph 2 are “(organizes or uses sects or cult organizations ∨ uses superstition) ∧ deceives others ∧ causes serious injury or death”, whose penalty follows paragraph 1 through “punished according to the preceding paragraph”; paragraph 3 is the combined-punishment rule for committing the paragraph 1 crime and other crimes. “Especially serious circumstances” and “relatively minor circumstances” are independent three-valued inputs, not negations of each other; if both hold, the especially serious tier prevails in the statutory order. Fixed-term months follow Articles 45 and 99 (36–84 / 84–180 / 6–36). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.CultAndSuperstitionCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/CultAndSuperstitionCrime.lean --check-downstream` (24 candidate mutations, all valid and all detected, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第300条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-cult-superstition-offences.json`](../../data/semantic_coverage/criminal-cult-superstition-offences.json).
+
+---
+
 ## Criminal Law · How does custody before execution count toward a sentence?
 
 Execution starts on March 6. Eight entries cover March 1–7, with a duplicate on March 2. March 1 was already credited and March 5 is marked as residential surveillance. March 6 is the first day of the sentence. Only March 2, 3 and 4 count as prior custody here. They convert to six days of public surveillance, or three days of criminal detention or fixed-term imprisonment.
@@ -59216,6 +59770,33 @@ The dates, start of execution, term in days, completeness of the ledger, legal c
 
 ---
 
+## Criminal Law Art. 324: intentionally damaging cultural relics; intentionally damaging scenic sites; negligently damaging cultural relics
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 324: intentionally damaging a precious cultural relic protected by the state or a relic designated as a major historical and cultural site protected at the national or provincial level — up to three years or criminal detention, and/or a fine; where the circumstances are serious — three to ten years and a fine. Intentionally damaging a scenic site protected by the state, where the circumstances are serious — up to five years or criminal detention, and/or a fine. Negligently damaging a precious cultural relic protected by the state or a relic designated as a major historical and cultural site protected at the national or provincial level, causing serious consequences — up to three years or criminal detention. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.DamagingCulturalRelicsCrime` · namespace `CnLaw.Semantics.CriminalDamagingCulturalRelics`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 324(1) (elements) | Intentionally damages precious cultural relic protected by the state ∨ intentionally damages relic designated as major historical and cultural site protected at national or provincial level → elements established. | `art324_damaging_cultural_relics_elements_iff`, `art324_damaging_cultural_relics_elements_negated_iff`, `art324_damaging_cultural_relics_elements_edges` |
+| Article 324(1) two penalty tiers | Elements established and circumstances not serious → basic tier (up to three years or criminal detention); elements established and circumstances serious → aggravated tier (three to ten years); the tiers are mutually exclusive. | `art324_penalty_tiers_iff`, `art324_penalty_tiers_negated_iff`, `art324_penalty_tiers_exclusive`, `art324_penalty_tiers_edges` |
+| Article 324(1) basic-tier fixed-term bounds | Up to three years is 6 to 36 months (Article 45 six-month floor; Article 99 inclusive); criminal detention and fine not modeled here. | `art324_basic_fixed_term_bounds_iff`, `art324_basic_fixed_term_bounds_negated_iff`, `art324_basic_fixed_term_bounds_edges` |
+| Article 324(1) aggravated-tier fixed-term bounds | Three to ten years is 36 to 120 months (Article 99 inclusive). | `art324_aggravated_fixed_term_bounds_iff`, `art324_aggravated_fixed_term_bounds_negated_iff`, `art324_aggravated_fixed_term_bounds_edges` |
+| Article 324(2) (elements) | Intentionally damages a scenic site protected by the state ∧ serious circumstances → elements established. | `art324_scenic_site_elements_iff`, `art324_scenic_site_elements_negated_iff`, `art324_scenic_site_elements_edges` |
+| Article 324(2) fixed-term bounds | Up to five years is 6 to 60 months (Article 45 six-month floor; Article 99 inclusive); criminal detention and fine not modeled here. | `art324_scenic_site_fixed_term_bounds_iff`, `art324_scenic_site_fixed_term_bounds_negated_iff`, `art324_scenic_site_fixed_term_bounds_edges` |
+| Article 324(3) (elements) | Negligently damages precious cultural relic protected by the state or relic designated as major historical and cultural site protected at national or provincial level ∧ serious consequences → elements established. | `art324_negligent_damaging_elements_iff`, `art324_negligent_damaging_elements_negated_iff`, `art324_negligent_damaging_elements_edges` |
+| Article 324(3) fixed-term bounds | Up to three years is 6 to 36 months (Article 45 six-month floor; Article 99 inclusive); criminal detention not modeled here. | `art324_negligent_damaging_fixed_term_bounds_iff`, `art324_negligent_damaging_fixed_term_bounds_negated_iff`, `art324_negligent_damaging_fixed_term_bounds_edges` |
+
+**Outside this module.** The assessment of “precious cultural relic protected by the state”, “major historical and cultural site protected at national or provincial level”, “intentionally damaging”, “negligently damaging”, “scenic site”, “serious circumstances” and “serious consequences”; fine amounts; surrender, meritorious service, combined punishment; and sentencing discretion — all determined by external norms or facts.
+
+**Scope note.** The three paragraphs of Article 324 cover intentionally damaging cultural relics (two mutually exclusive tiers), intentionally damaging scenic sites (requiring serious circumstances), and negligently damaging cultural relics (requiring serious consequences); fixed-term months follow Articles 45 and 99 (6–36 / 36–120 / 6–60). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.DamagingCulturalRelicsCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/DamagingCulturalRelicsCrime.lean --check-downstream` (local sample of 24 from 83 candidate mutations, all 24 valid and detected). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第324条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-damaging-cultural-relics.json`](../../data/semantic_coverage/criminal-damaging-cultural-relics.json).
+
+---
+
 ## Criminal Law Arts. 48–51: death penalty, death-reprieve changes and period calculation
 
 The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Articles 48–51: death-penalty eligibility, death with reprieve and approval routes, persons not subject to the death penalty, outcomes during death reprieve and restriction on commutation, and the start of the reprieve period and reduced fixed-term sentence.
@@ -59238,6 +59819,30 @@ Module `CnLaw.Semantics.Criminal.Sentencing.DeathPenalty` · namespace `CnLaw.Se
 **Verification.** `lake build CnLaw.Semantics.Criminal.Sentencing.DeathPenalty`; `python scripts/check_semantics_conformance.py --base origin/main` reports 0 structural issues for this module. `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/Sentencing/DeathPenalty.lean --max-mutants-per-module 0 --check-downstream` The uncapped local run generated 83 candidates (9 invalid, 74 valid), killed 74 and left 0 survivors. `#print axioms` for its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
 
 **Citation check.** All quotations were checked verbatim against `corpus/criminal_law_general.md`; national coverage entries are in [`data/semantic_coverage/criminal-death-penalty.json`](../../data/semantic_coverage/criminal-death-penalty.json).
+
+---
+
+## Criminal Law Art. 306: defenders and agents destroying or fabricating evidence
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 306: in criminal proceedings, a defender or agent who destroys or fabricates evidence, helps a party destroy or fabricate evidence, or threatens or induces a witness to change testimony contrary to the facts or commit perjury — up to three years or criminal detention; where the circumstances are serious — three to seven years. Where testimony or other evidence provided, presented or cited by a defender or agent is untrue but not intentionally fabricated, it is not regarded as fabricated evidence. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.DefenderEvidenceCrime` · namespace `CnLaw.Semantics.CriminalDefenderEvidence`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 306(1) (elements) | In criminal proceedings ∧ defender or agent ∧ (destroys or fabricates evidence ∨ helps a party destroy or fabricate evidence ∨ threatens or induces a witness to change testimony contrary to facts or commit perjury) → elements established. | `art306_defender_evidence_elements_iff`, `art306_defender_evidence_elements_negated_iff`, `art306_defender_evidence_elements_edges` |
+| Article 306(1) two penalty tiers | Elements established and circumstances not serious → basic tier (up to three years or criminal detention); elements established and circumstances serious → aggravated tier (three to seven years); the tiers are mutually exclusive. | `art306_penalty_tiers_iff`, `art306_penalty_tiers_negated_iff`, `art306_penalty_tiers_exclusive`, `art306_penalty_tiers_edges` |
+| Article 306 basic-tier fixed-term bounds | Up to three years is 6 to 36 months (Article 45 six-month floor; Article 99 inclusive); criminal detention not modeled here. | `art306_basic_fixed_term_bounds_iff`, `art306_basic_fixed_term_bounds_negated_iff`, `art306_basic_fixed_term_bounds_edges` |
+| Article 306 aggravated-tier fixed-term bounds | Three to seven years is 36 to 84 months (Article 99 inclusive). | `art306_aggravated_fixed_term_bounds_iff`, `art306_aggravated_fixed_term_bounds_negated_iff`, `art306_aggravated_fixed_term_bounds_edges` |
+| Article 306(2) (exclusion) | Evidence provided, presented or cited is untrue ∧ not intentionally fabricated → not regarded as fabricated evidence. | `art306_not_fabricated_exclusion_iff`, `art306_not_fabricated_exclusion_negated_iff`, `art306_not_fabricated_exclusion_edges` |
+
+**Outside this module.** The assessment of “in criminal proceedings”, “defender or agent”, “destroys or fabricates evidence”, “helps a party destroy or fabricate evidence”, “threatens or induces a witness to change testimony contrary to facts or commit perjury”, “serious circumstances”, “untrue” and “intentionally fabricated”; surrender, meritorious service, combined punishment; and sentencing discretion — all determined by external norms or facts.
+
+**Scope note.** The elements of Article 306(1) are “in criminal proceedings ∧ defender or agent ∧ (destroys or fabricates evidence ∨ helps a party destroy or fabricate evidence ∨ threatens or induces a witness to change testimony contrary to facts or commit perjury)”; the two penalty tiers are the basic tier and the aggravated tier for serious circumstances, mutually exclusive; fixed-term months follow Articles 45 and 99 (6–36 / 36–84); paragraph 2 sets the exclusion “evidence untrue ∧ not intentionally fabricated”. Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.DefenderEvidenceCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/DefenderEvidenceCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第306条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-defender-evidence.json`](../../data/semantic_coverage/criminal-defender-evidence.json).
 
 ---
 
@@ -59289,6 +59894,27 @@ Module `CnLaw.Semantics.Criminal.GeneralProvisions.DisposingSealedPropertyCrime`
 **Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.DisposingSealedPropertyCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/DisposingSealedPropertyCrime.lean --check-downstream` (23 candidates: 22 valid, 1 invalid; killed 22/22, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
 
 **Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第314条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-disposing-sealed-property.json`](../../data/semantic_coverage/criminal-disposing-sealed-property.json).
+
+---
+
+## Criminal Law Art. 315: disrupting prison order
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 315: a prisoner lawfully detained who commits one of the following acts disrupting prison order, under serious circumstances — up to three years: (1) beating supervisory personnel; (2) organizing other detainees to disrupt prison order; (3) gathering a crowd to make trouble and disturbing normal prison order; (4) beating or corporally punishing other detainees, or directing others to beat or corporally punish other detainees. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.DisruptingPrisonOrderCrime` · namespace `CnLaw.Semantics.CriminalDisruptingPrisonOrder`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 315 (elements) | Lawfully detained prisoner ∧ (beats supervisory personnel ∨ organizes detainees to disrupt order ∨ gathers crowd to disturb order ∨ beats/punishes other detainees or directs others) ∧ serious circumstances → elements established. | `art315_disrupting_prison_order_elements_iff`, `art315_disrupting_prison_order_elements_negated_iff`, `art315_disrupting_prison_order_elements_edges` |
+| Article 315 fixed-term bounds | Up to three years is 6 to 36 months (Article 45 six-month floor; Article 99 inclusive). | `art315_fixed_term_bounds_iff`, `art315_fixed_term_bounds_negated_iff`, `art315_fixed_term_bounds_edges` |
+
+**Outside this module.** The assessment of “lawfully detained prisoner”, “beats supervisory personnel”, “organizes other detainees to disrupt prison order”, “gathers a crowd to make trouble and disturbs normal prison order”, “beats or corporally punishes other detainees or directs others” and “serious circumstances”; surrender, meritorious service, combined punishment; and sentencing discretion — all determined by external norms or facts.
+
+**Scope note.** The elements of Article 315 are “lawfully detained prisoner ∧ (one of the four acts disrupting prison order) ∧ serious circumstances”; fixed-term months follow Articles 45 and 99 (6–36). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.DisruptingPrisonOrderCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/DisruptingPrisonOrderCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第315条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-disrupting-prison-order.json`](../../data/semantic_coverage/criminal-disrupting-prison-order.json).
 
 ---
 
@@ -59374,6 +60000,75 @@ Module `CnLaw.Semantics.Criminal.GeneralProvisions.FalseAccusationCrime` · name
 
 ---
 
+## Criminal Law Art. 244: forced labor
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 244: forcing another to work by violence, threat or restricting personal freedom — up to three years or criminal detention, and a fine; where the circumstances are serious — three to ten years and a fine. A person who, knowing that another commits the act of the preceding paragraph, recruits or transports personnel for that person or otherwise assists in forcing another to work, is punished under the preceding paragraph. Where a unit commits the offences of the preceding two paragraphs, the unit is fined and its directly responsible persons in charge and other directly responsible persons are punished under paragraph 1. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.ForcedLaborCrime` · namespace `CnLaw.Semantics.CriminalForcedLabor`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 244(1) (elements) | (Violence ∨ threat ∨ restricting personal freedom) ∧ forces another to work → elements established. | `art244_forced_labor_elements_iff`, `art244_forced_labor_elements_negated_iff`, `art244_forced_labor_elements_edges` |
+| Article 244(1) two penalty tiers | Elements established and circumstances not serious → basic tier (up to three years or criminal detention); elements established and circumstances serious → aggravated tier (three to ten years); the tiers are mutually exclusive; both carry a fine. | `art244_penalty_tiers_iff`, `art244_penalty_tiers_negated_iff`, `art244_penalty_tiers_exclusive`, `art244_penalty_tiers_edges` |
+| Article 244 basic-tier fixed-term bounds | Up to three years is 6 to 36 months (Article 45 six-month floor; Article 99 inclusive); criminal detention and fine not modeled here. | `art244_basic_fixed_term_bounds_iff`, `art244_basic_fixed_term_bounds_negated_iff`, `art244_basic_fixed_term_bounds_edges` |
+| Article 244 aggravated-tier fixed-term bounds | Three to ten years is 36 to 120 months (Article 99 inclusive); fine not modeled here. | `art244_aggravated_fixed_term_bounds_iff`, `art244_aggravated_fixed_term_bounds_negated_iff`, `art244_aggravated_fixed_term_bounds_edges` |
+| Article 244(2) (assisting forced labor) | Knows another commits the paragraph 1 act ∧ recruits or transports personnel or otherwise assists in forcing another to work → punished under paragraph 1. | `art244_advising_forced_labor_iff`, `art244_advising_forced_labor_negated_iff`, `art244_advising_forced_labor_edges` |
+| Article 244(3) (unit crime) | Unit ∧ commits an offence under paragraph 1 or 2 → the unit is fined and the directly responsible persons are punished under paragraph 1. | `art244_unit_crime_iff`, `art244_unit_crime_negated_iff`, `art244_unit_crime_edges` |
+
+**Outside this module.** The assessment of “violence, threat or restricting personal freedom”, “forces another to work”, “serious circumstances”, “knowing”, “recruits or transports personnel”, “otherwise assists”, “unit”, “directly responsible persons in charge and other directly responsible persons”; fine amounts; surrender, meritorious service, combined punishment; and sentencing discretion — all determined by external norms or facts.
+
+**Scope note.** The elements of paragraph 1 are “(violence ∨ threat ∨ restricting personal freedom) ∧ forces another to work”, with mutually exclusive basic and aggravated tiers; paragraph 2 conditions punishment under paragraph 1 on “knows another commits the paragraph 1 act ∧ recruits or transports personnel or otherwise assists”; paragraph 3 conditions unit liability on “unit ∧ commits an offence under the preceding two paragraphs”; fixed-term months follow Articles 45 and 99 (6–36 / 36–120). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.ForcedLaborCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/ForcedLaborCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第244条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-forced-labor.json`](../../data/semantic_coverage/criminal-forced-labor.json).
+
+---
+
+## Criminal Law Art. 332: impairing frontier health quarantine
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 332: violating the regulations on frontier health quarantine and causing the spread of a quarantinable infectious disease or a serious risk of such spread — up to three years or criminal detention, and/or a fine. Where a unit commits the offence of the preceding paragraph, the unit is fined and its directly responsible persons in charge and other directly responsible persons are punished under the preceding paragraph. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.FrontierHealthQuarantineCrime` · namespace `CnLaw.Semantics.CriminalFrontierHealthQuarantine`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 332(1) (elements) | Violates frontier health quarantine regulations ∧ (causes spread of a quarantinable infectious disease ∨ serious risk of such spread) → elements established. | `art332_frontier_quarantine_elements_iff`, `art332_frontier_quarantine_elements_negated_iff`, `art332_frontier_quarantine_elements_edges` |
+| Article 332 fixed-term bounds | Up to three years is 6 to 36 months (Article 45 six-month floor; Article 99 inclusive); criminal detention and fine not modeled here. | `art332_fixed_term_bounds_iff`, `art332_fixed_term_bounds_negated_iff`, `art332_fixed_term_bounds_edges` |
+| Article 332(2) (unit crime) | Unit ∧ commits the paragraph 1 offence → the unit is fined and the directly responsible persons are punished under paragraph 1. | `art332_unit_crime_iff`, `art332_unit_crime_negated_iff`, `art332_unit_crime_edges` |
+
+**Outside this module.** The assessment of “violates frontier health quarantine regulations”, “quarantinable infectious disease”, “spread”, “serious risk of spread”, “unit”, “directly responsible persons in charge and other directly responsible persons”; fine amounts; surrender, meritorious service, combined punishment; and sentencing discretion — all determined by external norms or facts.
+
+**Scope note.** The elements of Article 332(1) are “violates frontier health quarantine regulations ∧ (causes spread of a quarantinable infectious disease ∨ serious risk of such spread)”, fixed-term 6–36; paragraph 2 conditions unit liability on “unit ∧ commits the paragraph 1 offence”. Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.FrontierHealthQuarantineCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/FrontierHealthQuarantineCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第332条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-frontier-health-quarantine.json`](../../data/semantic_coverage/criminal-frontier-health-quarantine.json).
+
+---
+
+## Criminal Law Art. 301: group promiscuity
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 301: engaging in a group promiscuous activity — the principal or a participant who has taken part several times is punished with up to five years, criminal detention or public surveillance. Luring a minor to join a group promiscuous activity is punished more severely under the preceding paragraph. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.GroupPromiscuityCrime` · namespace `CnLaw.Semantics.CriminalGroupPromiscuity`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 301(1) (elements) | Engages in a group promiscuous activity ∧ (principal ∨ repeated participant) → elements established. | `art301_group_promiscuity_elements_iff`, `art301_group_promiscuity_elements_negated_iff`, `art301_group_promiscuity_elements_edges` |
+| Article 301(1) fixed-term bounds | Up to five years is 6 to 60 months (Article 45 six-month floor; Article 99 inclusive); criminal detention and public surveillance not modeled here. | `art301_fixed_term_bounds_iff`, `art301_fixed_term_bounds_negated_iff`, `art301_fixed_term_bounds_edges` |
+| Article 301(2) (luring a minor, heavier punishment) | Lures a minor ∧ joins group promiscuous activity → punished more severely under paragraph 1. | `art301_luring_minor_aggravation_iff`, `art301_luring_minor_aggravation_negated_iff`, `art301_luring_minor_aggravation_edges` |
+
+**Outside this module.** The assessment and discretion of “engaging in a group promiscuous activity”, “principal”, “repeated participant”, “lures a minor” and “punished more severely”; surrender, meritorious service, combined punishment — all determined by external norms or facts.
+
+**Scope note.** The elements of Article 301(1) are “engages in a group promiscuous activity ∧ (principal ∨ repeated participant)”, with fixed-term months 6–60; paragraph 2 conditions heavier punishment under paragraph 1 on “lures a minor ∧ joins group promiscuous activity”. Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.GroupPromiscuityCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/GroupPromiscuityCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第301条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-group-promiscuity.json`](../../data/semantic_coverage/criminal-group-promiscuity.json).
+
+---
+
 ## Criminal Law Arts. 129–130: failure to report a lost gun and illegally carrying guns, ammunition, controlled knives or dangerous items endangering public safety
 
 The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Articles 129 (failure to report a lost gun) and 130 (illegally carrying guns, ammunition, controlled knives or dangerous items endangering public safety): the elements and fixed-term month bounds; Articles 45 and 99 support the month bounds.
@@ -59448,6 +60143,50 @@ Module `CnLaw.Semantics.Criminal.GeneralProvisions.IdentityDocumentAndImpersonat
 
 ---
 
+## Criminal Law Art. 322: illegally crossing the national border
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 322: violating the regulations on national border management and illegally crossing the border, under serious circumstances — up to one year, criminal detention or public surveillance, and a fine; where the crossing is for the purpose of joining a terrorist organization, receiving terrorist training or carrying out terrorist activities — one to three years and a fine. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.IllegalBorderCrossingCrime` · namespace `CnLaw.Semantics.CriminalIllegalBorderCrossing`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 322 (basic elements) | Violates border management regulations ∧ illegally crosses the border ∧ serious circumstances → elements established. | `art322_illegal_crossing_elements_iff`, `art322_illegal_crossing_elements_negated_iff`, `art322_illegal_crossing_elements_edges` |
+| Article 322 basic-tier fixed-term bounds | Up to one year is 6 to 12 months (Article 45 six-month floor; Article 99 inclusive); criminal detention, public surveillance and fine not modeled here. | `art322_illegal_crossing_fixed_term_bounds_iff`, `art322_illegal_crossing_fixed_term_bounds_negated_iff`, `art322_illegal_crossing_fixed_term_bounds_edges` |
+| Article 322 (terrorist-purpose case) | For the purpose of joining a terrorist organization, receiving terrorist training or carrying out terrorist activities ∧ illegally crosses the border → elements established. | `art322_terror_purpose_crossing_elements_iff`, `art322_terror_purpose_crossing_elements_negated_iff`, `art322_terror_purpose_crossing_elements_edges` |
+| Article 322 terrorist-purpose fixed-term bounds | One to three years is 12 to 36 months (Article 99 inclusive); fine not modeled here. | `art322_terror_purpose_fixed_term_bounds_iff`, `art322_terror_purpose_fixed_term_bounds_negated_iff`, `art322_terror_purpose_fixed_term_bounds_edges` |
+
+**Outside this module.** The assessment of “violates the regulations on national border management”, “illegally crosses the border”, “serious circumstances” and “for the purpose of joining a terrorist organization, receiving terrorist training or carrying out terrorist activities”; fine amounts; surrender, meritorious service, combined punishment; and sentencing discretion — all determined by external norms or facts.
+
+**Scope note.** Article 322 provides two cases: the basic case is “violates border management regulations ∧ illegally crosses the border ∧ serious circumstances”, fixed-term months 6–12; the terrorist-purpose case is “for the purpose of joining a terrorist organization, receiving terrorist training or carrying out terrorist activities ∧ illegally crosses the border”, fixed-term months 12–36. Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.IllegalBorderCrossingCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/IllegalBorderCrossingCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第322条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-illegal-border-crossing.json`](../../data/semantic_coverage/criminal-illegal-border-crossing.json).
+
+---
+
+## Criminal Law Art. 293-1: illegal debt collection
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 293-1: in any of the following circumstances, collecting an illegal debt arising from usurious lending or the like, where the circumstances are serious, is punished with up to three years of fixed-term imprisonment, criminal detention or public surveillance, and concurrently or solely with a fine: (1) using violence or coercion; (2) restricting another person's personal freedom or intruding into another person's residence; (3) intimidating, stalking or harassing another person. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.IllegalDebtCollectionCrime` · namespace `CnLaw.Semantics.CriminalIllegalDebtCollection`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 293-1 (elements) | (violence ∨ coercion ∨ restricting personal freedom ∨ intruding into a residence ∨ intimidation ∨ stalking ∨ harassment) ∧ collecting an illegal debt arising from usurious lending or the like ∧ serious circumstances → elements established; negated where all three items are negated, the debt collected is not an illegal debt arising from usurious lending or the like, or the circumstances are not serious. | `art293_1_illegal_debt_collection_elements_iff`, `art293_1_illegal_debt_collection_elements_negated_iff`, `art293_1_illegal_debt_collection_elements_edges` |
+| Article 293-1 fixed-term bounds | Up to three years is 6 to 36 months (Article 45 six-month floor; Article 99 inclusive); criminal detention, public surveillance and fines are not modeled here. | `art293_1_fixed_term_bounds_iff`, `art293_1_fixed_term_bounds_negated_iff`, `art293_1_fixed_term_bounds_edges` |
+
+**Outside this module.** The assessment of “violence”, “coercion”, “restricting another person's personal freedom”, “intruding into another person's residence”, “intimidation”, “stalking”, “harassment”, “an illegal debt arising from usurious lending or the like” and “serious circumstances”; the relationship with concurrence under Articles 238, 245 and 293; criminal detention, public surveillance and fines; surrender, meritorious service, combined punishment; and sentencing discretion — all determined by external norms or facts.
+
+**Scope note.** The three items of Article 293-1 are a closed enumeration; within each item the alternative acts (violence or coercion; restricting personal freedom or intruding into a residence; intimidation, stalking or harassment) enter the elements as disjunctions, and “or the like” in “an illegal debt arising from usurious lending or the like” is an open enumeration that this model does not narrow to usurious lending alone. “Collecting an illegal debt arising from usurious lending or the like” and “serious circumstances” are necessary elements. Fixed-term months follow Articles 45 and 99 (6–36). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.IllegalDebtCollectionCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/IllegalDebtCollectionCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第293条之一.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-illegal-debt-collection.json`](../../data/semantic_coverage/criminal-illegal-debt-collection.json).
+
+---
+
 ## Criminal Law Art. 245: unlawful search and unlawful intrusion into a residence
 
 The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 245: unlawfully searching a person's body or residence, or unlawfully intruding into another's residence — up to three years or criminal detention. Where a judicial officer abuses power to commit the preceding offence, a heavier punishment within the statutory range applies. Articles 45 and 99 support the month bounds.
@@ -59467,6 +60206,100 @@ Module `CnLaw.Semantics.Criminal.GeneralProvisions.IllegalSearchAndIntrusionCrim
 **Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.IllegalSearchAndIntrusionCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/IllegalSearchAndIntrusionCrime.lean --check-downstream` (24 candidates: 23 valid, 1 invalid; killed 23/23, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
 
 **Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第245条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-illegal-search-intrusion.json`](../../data/semantic_coverage/criminal-illegal-search-intrusion.json).
+
+---
+
+## Criminal Law Art. 279: impersonation swindling
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 279: falsely posing as personnel of a state organ to swindle — up to three years, criminal detention, public surveillance or deprivation of political rights; where the circumstances are serious — three to ten years. Falsely posing as people's police to swindle is punished more severely under the preceding paragraph. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.ImpersonationSwindlingCrime` · namespace `CnLaw.Semantics.CriminalImpersonationSwindling`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 279(1) (elements) | Falsely poses as state organ personnel ∧ swindles → elements established. | `art279_impersonation_swindling_elements_iff`, `art279_impersonation_swindling_elements_negated_iff`, `art279_impersonation_swindling_elements_edges` |
+| Article 279(1) two penalty tiers | Elements established and circumstances not serious → basic tier (up to three years, criminal detention, public surveillance or deprivation of political rights); elements established and circumstances serious → aggravated tier (three to ten years); the tiers are mutually exclusive. | `art279_penalty_tiers_iff`, `art279_penalty_tiers_negated_iff`, `art279_penalty_tiers_exclusive`, `art279_penalty_tiers_edges` |
+| Article 279(1) basic-tier fixed-term bounds | Up to three years is 6 to 36 months (Article 45 six-month floor; Article 99 inclusive); criminal detention, public surveillance and deprivation of political rights not modeled here. | `art279_basic_fixed_term_bounds_iff`, `art279_basic_fixed_term_bounds_negated_iff`, `art279_basic_fixed_term_bounds_edges` |
+| Article 279(1) aggravated-tier fixed-term bounds | Three to ten years is 36 to 120 months (Article 99 inclusive). | `art279_aggravated_fixed_term_bounds_iff`, `art279_aggravated_fixed_term_bounds_negated_iff`, `art279_aggravated_fixed_term_bounds_edges` |
+| Article 279(2) (police impersonation, heavier punishment) | Falsely poses as people's police ∧ swindles → punished more severely under paragraph 1. | `art279_police_impersonation_aggravation_iff`, `art279_police_impersonation_aggravation_negated_iff`, `art279_police_impersonation_aggravation_edges` |
+
+**Outside this module.** The assessment and discretion of “falsely poses as state organ personnel”, “swindles”, “serious circumstances”, “falsely poses as people's police” and “punished more severely”; the concurrence with fraud (Article 266); surrender, meritorious service, combined punishment — all determined by external norms or facts.
+
+**Scope note.** The elements of Article 279(1) are “falsely poses as state organ personnel ∧ swindles”, with mutually exclusive basic and aggravated tiers; paragraph 2 conditions heavier punishment under paragraph 1 on “falsely poses as people's police ∧ swindles”; fixed-term months follow Articles 45 and 99 (6–36 / 36–120). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.ImpersonationSwindlingCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/ImpersonationSwindlingCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第279条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-impersonation-swindling.json`](../../data/semantic_coverage/criminal-impersonation-swindling.json).
+
+---
+
+## Criminal Law Art. 278: inciting violent resistance to the implementation of law
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 278: inciting the masses to violently resist the implementation of national laws or administrative regulations — up to three years, criminal detention, public surveillance or deprivation of political rights; where serious consequences are caused — three to seven years. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.IncitementViolentResistanceCrime` · namespace `CnLaw.Semantics.CriminalIncitementViolentResistance`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 278 (elements) | Incites the masses ∧ violently resists the implementation of national laws or administrative regulations → elements established. | `art278_incitement_violent_resistance_elements_iff`, `art278_incitement_violent_resistance_elements_negated_iff`, `art278_incitement_violent_resistance_elements_edges` |
+| Article 278 two penalty tiers | Elements established and no serious consequences → basic tier (up to three years, criminal detention, public surveillance or deprivation of political rights); elements established and serious consequences caused → aggravated tier (three to seven years); the tiers are mutually exclusive. | `art278_penalty_tiers_iff`, `art278_penalty_tiers_negated_iff`, `art278_penalty_tiers_exclusive`, `art278_penalty_tiers_edges` |
+| Article 278 basic-tier fixed-term bounds | Up to three years is 6 to 36 months (Article 45 six-month floor; Article 99 inclusive); criminal detention, public surveillance and deprivation of political rights not modeled here. | `art278_basic_fixed_term_bounds_iff`, `art278_basic_fixed_term_bounds_negated_iff`, `art278_basic_fixed_term_bounds_edges` |
+| Article 278 aggravated-tier fixed-term bounds | Three to seven years is 36 to 84 months (Article 99 inclusive). | `art278_aggravated_fixed_term_bounds_iff`, `art278_aggravated_fixed_term_bounds_negated_iff`, `art278_aggravated_fixed_term_bounds_edges` |
+
+**Outside this module.** The assessment of “incites the masses”, “violently resists the implementation of national laws or administrative regulations” and “serious consequences”; surrender, meritorious service, combined punishment; and sentencing discretion — all determined by external norms or facts.
+
+**Scope note.** The elements of Article 278 are “incites the masses ∧ violently resists the implementation of national laws or administrative regulations”; the two penalty tiers are the basic tier and the aggravated tier for serious consequences, mutually exclusive; fixed-term months follow Articles 45 and 99 (6–36 / 36–84). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.IncitementViolentResistanceCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/IncitementViolentResistanceCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第278条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-incitement-violent-resistance.json`](../../data/semantic_coverage/criminal-incitement-violent-resistance.json).
+
+---
+
+## Criminal Law Art. 330: impairing the prevention and control of infectious diseases
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 330(1): violating the provisions of the Law on the Prevention and Treatment of Infectious Diseases, in any of the following circumstances, thereby causing the spread of a Class A infectious disease or an infectious disease for which Class A prevention and control measures are lawfully adopted, or creating a serious risk of such spread — up to three years or criminal detention; where the consequences are especially serious — three to seven years: (1) drinking water supplied by a water supply unit fails to meet the state hygiene standards; (2) refusing, in accordance with the hygiene requirements raised by a disease prevention and control institution, to disinfect sewage, waste, premises and articles contaminated by pathogens of an infectious disease; (3) permitting or conniving at an infectious disease patient, pathogen carrier or suspected patient engaging in work prohibited by the health administration department of the State Council that is likely to cause the spread of the infectious disease; (4) selling or transporting articles in an epidemic area contaminated or possibly contaminated by pathogens of an infectious disease without disinfection; (5) refusing to implement prevention and control measures raised by a people's government at or above the county level or a disease prevention and control institution in accordance with the Law on the Prevention and Treatment of Infectious Diseases. (2): where a unit commits the crime of the preceding paragraph, the unit shall be fined, and the directly responsible persons in charge and other directly responsible personnel shall be punished according to the preceding paragraph. (3): the scope of Class A infectious diseases is determined according to the Law on the Prevention and Treatment of Infectious Diseases and the relevant provisions of the State Council. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.InfectiousDiseaseControlCrime` · namespace `CnLaw.Semantics.CriminalInfectiousDiseaseControl`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 330(1) (elements) | Violates the Law on the Prevention and Treatment of Infectious Diseases ∧ (any one of items (1)–(5)) ∧ (causes spread ∨ serious risk of spread) → elements established. | `art330_infectious_disease_control_elements_iff`, `art330_infectious_disease_control_elements_negated_iff`, `art330_infectious_disease_control_elements_edges` |
+| Article 330(1) two penalty tiers | Elements established and consequences not especially serious → basic tier (up to three years or criminal detention); elements established and consequences especially serious → aggravated tier (three to seven years); the tiers are mutually exclusive. | `art330_penalty_tiers_iff`, `art330_penalty_tiers_negated_iff`, `art330_penalty_tiers_exclusive`, `art330_penalty_tiers_edges` |
+| Article 330(1) basic-tier fixed-term bounds | Up to three years is 6 to 36 months (Article 45 six-month floor; Article 99 inclusive); criminal detention not modeled here. | `art330_basic_fixed_term_bounds_iff`, `art330_basic_fixed_term_bounds_negated_iff`, `art330_basic_fixed_term_bounds_edges` |
+| Article 330(1) aggravated-tier fixed-term bounds | Three to seven years is 36 to 84 months (Article 99 inclusive). | `art330_aggravated_fixed_term_bounds_iff`, `art330_aggravated_fixed_term_bounds_negated_iff`, `art330_aggravated_fixed_term_bounds_edges` |
+| Article 330(2) (unit-crime rule) | Actor is a unit ∧ the unit commits the paragraph 1 crime → unit-crime rule established: the unit shall be fined, and the directly responsible persons in charge and other directly responsible personnel punished according to paragraph 1. | `art330_unit_crime_rule_iff`, `art330_unit_crime_rule_negated_iff`, `art330_unit_crime_rule_edges` |
+
+**Outside this module.** The assessment of “violating the provisions of the Law on the Prevention and Treatment of Infectious Diseases”, items (1)–(5), “Class A infectious disease or an infectious disease for which Class A prevention and control measures are lawfully adopted”, “spread or serious risk of spread” and “especially serious consequences”; fine amounts; criminal detention; the scope of Class A infectious diseases under paragraph 3; surrender, meritorious service, combined punishment; and sentencing discretion — all determined by external norms or facts.
+
+**Scope note.** The elements of Article 330(1) are “violates the Law on the Prevention and Treatment of Infectious Diseases ∧ (any one of items (1)–(5)) ∧ (spread ∨ serious risk of spread)”; paragraph 2 is the rule fining the unit and punishing its directly responsible personnel according to paragraph 1 when a unit commits the preceding crime. Fixed-term months follow Articles 45 and 99 (6–36 / 36–84). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.InfectiousDiseaseControlCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/InfectiousDiseaseControlCrime.lean --check-downstream` (24 candidate mutations, all valid and all detected, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第330条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-infectious-disease-control.json`](../../data/semantic_coverage/criminal-infectious-disease-control.json).
+
+---
+
+## Criminal Law Art. 331: spreading infectious disease strains or virus strains
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 331: personnel engaged in experimentation, preservation, carrying or transport of infectious disease strains or virus strains who violate the relevant provisions of the health administration department of the State Council and cause the spread of infectious disease strains or virus strains, where the consequences are serious — up to three years or criminal detention; where the consequences are especially serious — three to seven years. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.InfectiousDiseaseStrainSpreadCrime` · namespace `CnLaw.Semantics.CriminalInfectiousDiseaseStrainSpread`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 331 (elements) | Personnel engaged in experimentation, preservation, carrying or transport of infectious disease strains or virus strains ∧ violates relevant provisions of the State Council health administration department ∧ causes the spread of strains ∧ serious consequences → elements established. | `art331_infectious_disease_strain_spread_elements_iff`, `art331_infectious_disease_strain_spread_elements_negated_iff`, `art331_infectious_disease_strain_spread_elements_edges` |
+| Article 331 two penalty tiers | Elements established and consequences not especially serious → basic tier (up to three years or criminal detention); elements established and consequences especially serious → aggravated tier (three to seven years); the tiers are mutually exclusive. | `art331_penalty_tiers_iff`, `art331_penalty_tiers_negated_iff`, `art331_penalty_tiers_exclusive`, `art331_penalty_tiers_edges` |
+| Article 331 basic-tier fixed-term bounds | Up to three years is 6 to 36 months (Article 45 six-month floor; Article 99 inclusive); criminal detention not modeled here. | `art331_basic_fixed_term_bounds_iff`, `art331_basic_fixed_term_bounds_negated_iff`, `art331_basic_fixed_term_bounds_edges` |
+| Article 331 aggravated-tier fixed-term bounds | Three to seven years is 36 to 84 months (Article 99 inclusive). | `art331_aggravated_fixed_term_bounds_iff`, `art331_aggravated_fixed_term_bounds_negated_iff`, `art331_aggravated_fixed_term_bounds_edges` |
+
+**Outside this module.** The assessment of “personnel engaged in experimentation, preservation, carrying or transport of infectious disease strains or virus strains”, “relevant provisions of the State Council health administration department”, “causes the spread of strains”, “serious consequences” and “especially serious consequences”; surrender, meritorious service, combined punishment; and sentencing discretion — all determined by external norms or facts.
+
+**Scope note.** The elements of Article 331 are “personnel engaged in experimentation, preservation, carrying or transport of infectious disease strains or virus strains ∧ violates relevant provisions of the State Council health administration department ∧ causes the spread of strains ∧ serious consequences”; the two penalty tiers are the basic tier and the aggravated tier for especially serious consequences, mutually exclusive; fixed-term months follow Articles 45 and 99 (6–36 / 36–84). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.InfectiousDiseaseStrainSpreadCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/InfectiousDiseaseStrainSpreadCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第331条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-infectious-disease-strain-spread.json`](../../data/semantic_coverage/criminal-infectious-disease-strain-spread.json).
 
 ---
 
@@ -59490,6 +60323,50 @@ Module `CnLaw.Semantics.Criminal.GeneralProvisions.InsultAndDefamationCrime` · 
 **Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.InsultAndDefamationCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/InsultAndDefamationCrime.lean --check-downstream` (24 candidates: 23 valid, 1 invalid; killed 23/23, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
 
 **Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第246条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-insult-defamation.json`](../../data/semantic_coverage/criminal-insult-defamation.json).
+
+---
+
+## Criminal Law Art. 299: insulting the national flag, national emblem and national anthem
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 299: in a public place, intentionally insulting the national flag or national emblem of the PRC by burning, damaging, defacing, soiling, trampling or other means — up to three years, criminal detention, public surveillance or deprivation of political rights. In a public place, intentionally altering the lyrics or score of the national anthem, playing or singing the national anthem in a distorted or derogatory manner, or otherwise insulting the national anthem, where the circumstances are serious — punished under the preceding paragraph. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.InsultingNationalSymbolsCrime` · namespace `CnLaw.Semantics.CriminalInsultingNationalSymbols`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 299(1) (elements) | In a public place ∧ intentionally insulting the national flag or emblem by burning, damaging, defacing, soiling, trampling or other means → elements established. | `art299_flag_emblem_elements_iff`, `art299_flag_emblem_elements_negated_iff`, `art299_flag_emblem_elements_edges` |
+| Article 299(1) fixed-term bounds | Up to three years is 6 to 36 months (Article 45 six-month floor; Article 99 inclusive); criminal detention, public surveillance and deprivation of political rights not modeled here. | `art299_flag_emblem_fixed_term_bounds_iff`, `art299_flag_emblem_fixed_term_bounds_negated_iff`, `art299_flag_emblem_fixed_term_bounds_edges` |
+| Article 299(2) (elements) | In a public place ∧ intentionally altering the lyrics or score of the national anthem, playing or singing it in a distorted or derogatory manner, or otherwise insulting the national anthem ∧ serious circumstances → elements established. | `art299_anthem_elements_iff`, `art299_anthem_elements_negated_iff`, `art299_anthem_elements_edges` |
+| Article 299(2) punishment per preceding paragraph | Punished under paragraph 1, fixed-term 6 to 36 months (Articles 45, 99). | `art299_anthem_fixed_term_bounds_iff`, `art299_anthem_fixed_term_bounds_negated_iff`, `art299_anthem_fixed_term_bounds_edges` |
+
+**Outside this module.** The assessment of “in a public place”, “burning, damaging, defacing, soiling, trampling or other means”, “insulting”, “altering”, “distorted or derogatory”, “other means” and “serious circumstances”; surrender, meritorious service, combined punishment; and sentencing discretion — all determined by external norms or facts.
+
+**Scope note.** The elements of Article 299(1) are “in a public place ∧ intentionally insulting the national flag or emblem by burning, damaging, defacing, soiling, trampling or other means”, fixed-term 6–36; paragraph 2 elements are “in a public place ∧ intentionally altering the lyrics or score of the national anthem, playing or singing it in a distorted or derogatory manner, or otherwise insulting the national anthem ∧ serious circumstances”, punished under paragraph 1 (also fixed-term 6–36). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.InsultingNationalSymbolsCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/InsultingNationalSymbolsCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第299条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-insulting-national-symbols.json`](../../data/semantic_coverage/criminal-insulting-national-symbols.json).
+
+---
+
+## Criminal Law Art. 335: medical accident
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 335: medical personnel who, due to serious irresponsibility, cause the death of a patient or seriously harm the patient's health — up to three years or criminal detention. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.MedicalAccidentCrime` · namespace `CnLaw.Semantics.CriminalMedicalAccident`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 335 (elements) | Medical personnel ∧ seriously irresponsible ∧ causes death of a patient or seriously harms the patient's health → elements established. | `art335_medical_accident_elements_iff`, `art335_medical_accident_elements_negated_iff`, `art335_medical_accident_elements_edges` |
+| Article 335 fixed-term bounds | Up to three years is 6 to 36 months (Article 45 six-month floor; Article 99 inclusive); criminal detention not modeled here. | `art335_fixed_term_bounds_iff`, `art335_fixed_term_bounds_negated_iff`, `art335_fixed_term_bounds_edges` |
+
+**Outside this module.** The assessment of “medical personnel”, “seriously irresponsible” and “causes death of a patient or seriously harms the patient's health”; medical accident technical appraisal; surrender, meritorious service, combined punishment; and sentencing discretion — all determined by external norms or facts.
+
+**Scope note.** The elements of Article 335 are “medical personnel ∧ seriously irresponsible ∧ causes death of a patient or seriously harms the patient's health”; fixed-term months follow Articles 45 and 99 (6–36). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.MedicalAccidentCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/MedicalAccidentCrime.lean --check-downstream` (23 candidates: 23 valid, 0 invalid; killed 23/23, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第335条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-medical-accident.json`](../../data/semantic_coverage/criminal-medical-accident.json).
 
 ---
 
@@ -59519,6 +60396,59 @@ For justification, liability and the special-duty exclusion, each pair of equiva
 
 ---
 
+## Criminal Law Art. 163: bribery by non-state functionaries
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 163(1): a staff member of a company, enterprise or other unit who, taking advantage of his office, solicits property from another or illegally accepts property from another and seeks benefits for another, where the amount is relatively large — up to three years or criminal detention, and a fine; where the amount is huge or other serious circumstances exist — three to ten years and a fine; where the amount is especially huge or other especially serious circumstances exist — not less than ten years or life imprisonment, and a fine. (2): a staff member of a company, enterprise or other unit who, in economic dealings, taking advantage of his office and in violation of state regulations, accepts rebates or handling fees under various names and keeps them for himself — punished according to the preceding paragraph. (3): public-duty personnel in state-owned companies, enterprises or other state-owned units, and personnel dispatched by a state-owned company, enterprise or other state-owned unit to a non-state company, enterprise or other unit to perform public duties, who commit the acts of the preceding two paragraphs — convicted and punished according to Articles 385 and 386. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.NonStateStaffBriberyCrime` · namespace `CnLaw.Semantics.CriminalNonStateStaffBribery`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 163(1) (elements) | Staff member of a company, enterprise or other unit ∧ taking advantage of office ∧ (solicits property ∨ illegally accepts property) ∧ seeks benefits for another ∧ amount relatively large → elements established. | `art163_non_state_staff_bribery_elements_iff`, `art163_non_state_staff_bribery_elements_negated_iff`, `art163_non_state_staff_bribery_elements_edges` |
+| Article 163(1) three penalty tiers | Elements established and neither of the two aggravating circumstance sets established → basic tier (up to three years or criminal detention); amount huge or other serious circumstances, with the third tier not established → second tier (three to ten years); amount especially huge or other especially serious circumstances → third tier (not less than ten years or life imprisonment); the three tiers are mutually exclusive. | `art163_penalty_tiers_iff`, `art163_penalty_tiers_negated_iff`, `art163_penalty_tiers_exclusive`, `art163_penalty_tiers_edges` |
+| Article 163(1) basic-tier fixed-term bounds | Up to three years is 6 to 36 months (Article 45 six-month floor; Article 99 inclusive); criminal detention and the fine not modeled here. | `art163_basic_fixed_term_bounds_iff`, `art163_basic_fixed_term_bounds_negated_iff`, `art163_basic_fixed_term_bounds_edges` |
+| Article 163(1) second-tier fixed-term bounds | Three to ten years is 36 to 120 months (Article 99 inclusive); the fine not modeled here. | `art163_huge_fixed_term_bounds_iff`, `art163_huge_fixed_term_bounds_negated_iff`, `art163_huge_fixed_term_bounds_edges` |
+| Article 163(1) third-tier fixed-term bounds | Ten years or more of fixed-term imprisonment is 120 to 180 months (Article 99 inclusive; Article 45 fifteen-year ceiling); life imprisonment and the fine not modeled here. | `art163_especially_huge_fixed_term_bounds_iff`, `art163_especially_huge_fixed_term_bounds_negated_iff`, `art163_especially_huge_fixed_term_bounds_edges` |
+| Article 163(2) (elements) | Staff member of a company, enterprise or other unit ∧ in economic dealings ∧ taking advantage of office ∧ in violation of state regulations ∧ accepts rebates or handling fees under various names ∧ keeps them for himself → elements established. | `art163_rebate_fee_elements_iff`, `art163_rebate_fee_elements_negated_iff`, `art163_rebate_fee_elements_edges` |
+| Article 163(2) three penalty tiers | Punished per paragraph 1's three tiers: basic / amount huge or other serious circumstances / amount especially huge or other especially serious circumstances; the three tiers are mutually exclusive. | `art163_paragraph2_penalty_tiers_iff`, `art163_paragraph2_penalty_tiers_negated_iff`, `art163_paragraph2_penalty_tiers_exclusive`, `art163_paragraph2_penalty_tiers_edges` |
+| Article 163(3) (referral) | (Public-duty personnel in state-owned companies, enterprises or other state-owned units ∨ personnel dispatched by such a unit to a non-state company, enterprise or other unit to perform public duties) ∧ commits the acts of the preceding two paragraphs → convicted and punished according to Articles 385 and 386. | `art163_state_staff_referral_iff`, `art163_state_staff_referral_negated_iff`, `art163_state_staff_referral_edges` |
+
+**Outside this module.** The assessment and quantitative thresholds of “staff member of a company, enterprise or other unit”, “taking advantage of office”, “seeks benefits for another”, “amount relatively large”, “amount huge or other serious circumstances”, “amount especially huge or other especially serious circumstances”, “economic dealings”, “in violation of state regulations”, “rebates or handling fees”, “keeps them for himself” and “public-duty personnel in state-owned companies, enterprises or other state-owned units”; fine amounts; life imprisonment and criminal detention; the substantive punishment of bribery under Articles 385 and 386; surrender, meritorious service, combined punishment; and sentencing discretion — all determined by external norms or facts.
+
+**Scope note.** The elements of Article 163(1) are “staff member of a company, enterprise or other unit ∧ taking advantage of office ∧ (solicits property ∨ illegally accepts property) ∧ seeks benefits for another ∧ amount relatively large”; those of paragraph 2 are “staff member of a company, enterprise or other unit ∧ in economic dealings ∧ taking advantage of office ∧ in violation of state regulations ∧ accepts rebates or handling fees under various names ∧ keeps them for himself”, whose penalty follows paragraph 1; paragraph 3 refers state-unit public-duty personnel committing the preceding two paragraphs to Articles 385 and 386. “Amount huge or other serious circumstances” and “amount especially huge or other especially serious circumstances” are independent three-valued inputs; the latter directly enters the third tier. Fixed-term months follow Articles 45 and 99 (6–36 / 36–120 / 120–180). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.NonStateStaffBriberyCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/NonStateStaffBriberyCrime.lean --check-downstream` (24 candidate mutations, all valid and all detected, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第163条.md`, `第385条.md`, `第386条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-non-state-staff-bribery.json`](../../data/semantic_coverage/criminal-non-state-staff-bribery.json).
+
+---
+
+## Criminal Law Art. 307: obstructing testimony; helping destroy or fabricate evidence
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 307: by violence, threat, bribery or other means, preventing a witness from testifying or instructing another to give false testimony — up to three years or criminal detention; where the circumstances are serious — three to seven years. Helping a party destroy or fabricate evidence, where the circumstances are serious — up to three years or criminal detention. A judicial officer committing either of the preceding two offences is punished more severely. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.ObstructingTestimonyCrime` · namespace `CnLaw.Semantics.CriminalObstructingTestimony`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 307(1) (elements) | By violence, threat, bribery or other means ∧ (prevents a witness from testifying ∨ instructs another to give false testimony) → elements established. | `art307_obstruction_elements_iff`, `art307_obstruction_elements_negated_iff`, `art307_obstruction_elements_edges` |
+| Article 307(1) two penalty tiers | Elements established and circumstances not serious → basic tier (up to three years or criminal detention); elements established and circumstances serious → aggravated tier (three to seven years); the tiers are mutually exclusive. | `art307_penalty_tiers_iff`, `art307_penalty_tiers_negated_iff`, `art307_penalty_tiers_exclusive`, `art307_penalty_tiers_edges` |
+| Article 307(1) basic-tier fixed-term bounds | Up to three years is 6 to 36 months (Article 45 six-month floor; Article 99 inclusive); criminal detention not modeled here. | `art307_basic_fixed_term_bounds_iff`, `art307_basic_fixed_term_bounds_negated_iff`, `art307_basic_fixed_term_bounds_edges` |
+| Article 307(1) aggravated-tier fixed-term bounds | Three to seven years is 36 to 84 months (Article 99 inclusive). | `art307_aggravated_fixed_term_bounds_iff`, `art307_aggravated_fixed_term_bounds_negated_iff`, `art307_aggravated_fixed_term_bounds_edges` |
+| Article 307(2) (elements) | Helps a party destroy or fabricate evidence ∧ serious circumstances → elements established. | `art307_helping_destroy_fabricate_elements_iff`, `art307_helping_destroy_fabricate_elements_negated_iff`, `art307_helping_destroy_fabricate_elements_edges` |
+| Article 307(2) fixed-term bounds | Up to three years is 6 to 36 months (Article 45 six-month floor; Article 99 inclusive); criminal detention not modeled here. | `art307_paragraph_two_fixed_term_bounds_iff`, `art307_paragraph_two_fixed_term_bounds_negated_iff`, `art307_paragraph_two_fixed_term_bounds_edges` |
+| Article 307(3) (judicial officer, heavier punishment) | Judicial officer ∧ commits an offence under paragraph 1 or 2 → punished more severely. | `art307_judicial_officer_aggravation_iff`, `art307_judicial_officer_aggravation_negated_iff`, `art307_judicial_officer_aggravation_edges` |
+
+**Outside this module.** The assessment and discretion of “violence, threat, bribery or other means”, “prevents a witness from testifying”, “instructs another to give false testimony”, “helps a party destroy or fabricate evidence”, “serious circumstances”, “judicial officer” and “punished more severely”; surrender, meritorious service, combined punishment — all determined by external norms or facts.
+
+**Scope note.** The elements of Article 307(1) are “by violence, threat, bribery or other means ∧ (prevents a witness from testifying ∨ instructs another to give false testimony)”, with mutually exclusive basic and aggravated tiers; paragraph 2 elements are “helps a party destroy or fabricate evidence ∧ serious circumstances”; paragraph 3 conditions the heavier punishment on “judicial officer ∧ commits an offence under paragraph 1 or 2”; fixed-term months follow Articles 45 and 99 (6–36 / 36–84). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.ObstructingTestimonyCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/ObstructingTestimonyCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第307条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-obstructing-testimony.json`](../../data/semantic_coverage/criminal-obstructing-testimony.json).
+
+---
+
 ## Criminal Law Arts. 80 and 82–84: life-sentence reduction start date, parole procedure, probation period and supervision duties
 
 The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Articles 80 and 82–84: the fixed-term sentence substituted for life imprisonment runs from the date of the commutation ruling; parole follows the Article 79 procedure and no parole without statutory procedure; the parole probation period is the unserved fixed-term sentence or ten years for life imprisonment and runs from the parole date; parolees shall observe four specified duties.
@@ -59542,6 +60472,29 @@ Articles 82 and 84 each test four facts. The result is affirmative exactly when 
 **Verification.** `lake build CnLaw.Semantics.Criminal.Sentencing.ParoleProcedure`; `python scripts/check_semantics_conformance.py --base origin/main` reports 0 structural issues for this module. `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/Sentencing/ParoleProcedure.lean --max-mutants-per-module 0 --check-downstream` The uncapped local run generated 28 candidates (0 invalid, 28 valid), killed 28 and left 0 survivors. `#print axioms` for its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
 
 **Citation check.** All quotations were checked verbatim against `corpus/criminal_law_general.md`; national coverage entries are in [`data/semantic_coverage/criminal-parole-procedure.json`](../../data/semantic_coverage/criminal-parole-procedure.json).
+
+---
+
+## Criminal Law Art. 305: perjury
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 305: in criminal proceedings, a witness, expert, recorder or interpreter who intentionally makes a false proof, expert opinion, record or translation on a matter important to the case, with intent to frame another or conceal criminal evidence — up to three years or criminal detention; where the circumstances are serious — three to seven years. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.PerjuryCrime` · namespace `CnLaw.Semantics.CriminalPerjury`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 305 (elements) | In criminal proceedings ∧ witness/expert/recorder/interpreter ∧ matter important to the case ∧ intentionally makes a false proof/opinion/record/translation ∧ (intent to frame another ∨ conceal criminal evidence) → elements established. | `art305_perjury_elements_iff`, `art305_perjury_elements_negated_iff`, `art305_perjury_elements_edges` |
+| Article 305 two penalty tiers | Elements established and circumstances not serious → up to three years or criminal detention (basic tier); elements established and circumstances serious → three to seven years (aggravated tier); the tiers are mutually exclusive. | `art305_penalty_tiers_iff`, `art305_penalty_tiers_negated_iff`, `art305_penalty_tiers_exclusive`, `art305_penalty_tiers_edges` |
+| Article 305 basic-tier fixed-term bounds | Up to three years is 6 to 36 months (Article 45 six-month floor; Article 99 inclusive); criminal detention not modeled here. | `art305_basic_fixed_term_bounds_iff`, `art305_basic_fixed_term_bounds_negated_iff`, `art305_basic_fixed_term_bounds_edges` |
+| Article 305 aggravated-tier fixed-term bounds | Three to seven years is 36 to 84 months (Article 99 inclusive). | `art305_aggravated_fixed_term_bounds_iff`, `art305_aggravated_fixed_term_bounds_negated_iff`, `art305_aggravated_fixed_term_bounds_edges` |
+
+**Outside this module.** The assessment of “in criminal proceedings”, “witness, expert, recorder or interpreter”, “matter important to the case”, “intentionally makes a false proof, expert opinion, record or translation”, “frame another”, “conceal criminal evidence” and “serious circumstances”; the interface with Article 307 (suborning perjury, destroying or falsifying evidence); surrender, meritorious service, combined punishment; and sentencing discretion — all determined by external norms or facts.
+
+**Scope note.** The elements of Article 305 are “in criminal proceedings ∧ witness/expert/recorder/interpreter ∧ matter important to the case ∧ intentionally makes a false proof/opinion/record/translation ∧ (intent to frame another ∨ conceal criminal evidence)”; the two penalty tiers are the basic tier (up to three years) and the aggravated tier for serious circumstances (three to seven years), mutually exclusive; fixed-term months follow Articles 45 and 99 (6–36 / 36–84). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.PerjuryCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/PerjuryCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第305条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-perjury.json`](../../data/semantic_coverage/criminal-perjury.json).
 
 ---
 
@@ -59570,6 +60523,27 @@ Module `CnLaw.Semantics.Criminal.Sentencing.PoliticalRights` · namespace `CnLaw
 **Verification.** `lake build CnLaw.Semantics.Criminal.Sentencing.PoliticalRights`; `python scripts/check_semantics_conformance.py --base origin/main` reports 0 structural issues for this module. `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/Sentencing/PoliticalRights.lean --max-mutants-per-module 0 --check-downstream` The uncapped local run generated 73 candidates (0 invalid, 73 valid), killed 73 and left 0 survivors. `#print axioms` for its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
 
 **Citation check.** All quotations were checked verbatim against `corpus/criminal_law_general.md`; national coverage entries are in [`data/semantic_coverage/criminal-political-rights.json`](../../data/semantic_coverage/criminal-political-rights.json).
+
+---
+
+## Criminal Law Art. 304: intentionally delaying mail delivery
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 304: a postal worker who is seriously irresponsible and intentionally delays the delivery of mail, thereby causing major losses to public property and to the interests of the state and the people — up to two years or criminal detention. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.PostalDelayCrime` · namespace `CnLaw.Semantics.CriminalPostalDelay`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 304 (elements) | Postal worker ∧ seriously irresponsible ∧ intentionally delays mail delivery ∧ causes major losses to public property and to the interests of the state and the people → elements established. | `art304_postal_delay_elements_iff`, `art304_postal_delay_elements_negated_iff`, `art304_postal_delay_elements_edges` |
+| Article 304 fixed-term bounds | Up to two years is 6 to 24 months (Article 45 six-month floor; Article 99 inclusive); criminal detention not modeled here. | `art304_fixed_term_bounds_iff`, `art304_fixed_term_bounds_negated_iff`, `art304_fixed_term_bounds_edges` |
+
+**Outside this module.** The assessment of “postal worker”, “seriously irresponsible”, “intentionally delays mail delivery” and “causes major losses to public property and to the interests of the state and the people”; surrender, meritorious service, combined punishment; and sentencing discretion — all determined by external norms or facts.
+
+**Scope note.** The elements of Article 304 are “postal worker ∧ seriously irresponsible ∧ intentionally delays mail delivery ∧ causes major losses to public property and to the interests of the state and the people”; fixed-term months follow Articles 45 and 99 (6–24). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.PostalDelayCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/PostalDelayCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第304条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-postal-delay.json`](../../data/semantic_coverage/criminal-postal-delay.json).
 
 ---
 
@@ -59647,6 +60621,69 @@ Module `CnLaw.Semantics.Criminal.Sentencing.ProceedsRecovery` · namespace `CnLa
 **Verification.** `lake build CnLaw.Semantics.Criminal.Sentencing.ProceedsRecovery`; `python scripts/check_semantics_conformance.py --base origin/main` reports 0 structural issues for this module. `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/Sentencing/ProceedsRecovery.lean --max-mutants-per-module 0 --check-downstream` The uncapped local run generated 37 candidates (1 invalid, 36 valid), killed 36 and left 0 survivors. `#print axioms` for its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
 
 **Citation check.** All quotations were checked verbatim against `corpus/criminal_law_general.md`; national coverage entries are in [`data/semantic_coverage/criminal-proceeds-recovery.json`](../../data/semantic_coverage/criminal-proceeds-recovery.json).
+
+---
+
+## Criminal Law Art. 250: publishing works discriminating against or insulting ethnic minorities
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 250: publishing in a publication content that discriminates against or insults ethnic minorities, under vile circumstances and causing serious consequences — the persons directly responsible are punished with up to three years, criminal detention or public surveillance. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.PublicationDiscriminationCrime` · namespace `CnLaw.Semantics.CriminalPublicationDiscrimination`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 250 (elements) | Publishes in a publication ∧ content discriminates against or insults ethnic minorities ∧ vile circumstances ∧ serious consequences ∧ directly responsible person → elements established. | `art250_publication_discrimination_elements_iff`, `art250_publication_discrimination_elements_negated_iff`, `art250_publication_discrimination_elements_edges` |
+| Article 250 fixed-term bounds | Up to three years is 6 to 36 months (Article 45 six-month floor; Article 99 inclusive); criminal detention and public surveillance not modeled here. | `art250_fixed_term_bounds_iff`, `art250_fixed_term_bounds_negated_iff`, `art250_fixed_term_bounds_edges` |
+
+**Outside this module.** The assessment of “publication”, “publishing”, “content that discriminates against or insults ethnic minorities”, “vile circumstances”, “serious consequences” and “directly responsible person”; surrender, meritorious service, combined punishment; and sentencing discretion — all determined by external norms or facts.
+
+**Scope note.** The elements of Article 250 are “publishes in a publication ∧ content discriminates against or insults ethnic minorities ∧ vile circumstances ∧ serious consequences ∧ directly responsible person”; fixed-term months follow Articles 45 and 99 (6–36). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.PublicationDiscriminationCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/PublicationDiscriminationCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第250条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-publication-discrimination.json`](../../data/semantic_coverage/criminal-publication-discrimination.json).
+
+---
+
+## Criminal Law Art. 311: refusing to provide evidence of espionage, terrorism or extremism crimes
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 311: knowingly, when a judicial organ investigates relevant circumstances or collects relevant evidence from the person, refusing to provide evidence of another person's espionage crime or terrorism or extremism crime, under serious circumstances — up to three years, criminal detention or public surveillance. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.RefusingEvidenceCrime` · namespace `CnLaw.Semantics.CriminalRefusingEvidence`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 311 (elements) | (Knows of another's espionage crime ∨ knows of another's terrorism or extremism crime) ∧ during a judicial organ's investigation of relevant circumstances or collection of relevant evidence ∧ refuses to provide ∧ serious circumstances → elements established. | `art311_refusing_evidence_elements_iff`, `art311_refusing_evidence_elements_negated_iff`, `art311_refusing_evidence_elements_edges` |
+| Article 311 fixed-term bounds | Up to three years is 6 to 36 months (Article 45 six-month floor; Article 99 inclusive); criminal detention and public surveillance not modeled here. | `art311_fixed_term_bounds_iff`, `art311_fixed_term_bounds_negated_iff`, `art311_fixed_term_bounds_edges` |
+
+**Outside this module.** The assessment of “knowingly”, “espionage crime”, “terrorism or extremism crime”, “judicial organ”, “investigates relevant circumstances or collects relevant evidence”, “refuses to provide” and “serious circumstances”; surrender, meritorious service, combined punishment; and sentencing discretion — all determined by external norms or facts.
+
+**Scope note.** The elements of Article 311 are “(knows of another's espionage crime ∨ knows of another's terrorism or extremism crime) ∧ during a judicial organ's investigation of relevant circumstances or collection of relevant evidence ∧ refuses to provide ∧ serious circumstances”; fixed-term months follow Articles 45 and 99 (6–36). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.RefusingEvidenceCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/RefusingEvidenceCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第311条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-refusing-evidence.json`](../../data/semantic_coverage/criminal-refusing-evidence.json).
+
+---
+
+## Criminal Law Art. 251: unlawfully depriving citizens of religious freedom; infringing ethnic minorities' customs and habits
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 251: a state organ functionary who unlawfully deprives citizens of their freedom of religious belief or infringes the customs and habits of ethnic minorities, under serious circumstances — up to two years or criminal detention. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.ReligiousFreedomAndEthnicCustomsCrime` · namespace `CnLaw.Semantics.CriminalReligiousFreedomAndEthnicCustoms`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 251 (elements, two alternative conducts) | State organ functionary ∧ (unlawfully deprives citizens of religious freedom ∨ infringes ethnic minorities' customs and habits) ∧ serious circumstances → elements established. | `art251_religious_freedom_and_ethnic_customs_elements_iff`, `art251_religious_freedom_and_ethnic_customs_elements_negated_iff`, `art251_religious_freedom_and_ethnic_customs_elements_edges` |
+| Article 251 fixed-term bounds | Up to two years is 6 to 24 months (Article 45 six-month floor; Article 99 inclusive); criminal detention not modeled here. | `art251_fixed_term_bounds_iff`, `art251_fixed_term_bounds_negated_iff`, `art251_fixed_term_bounds_edges` |
+
+**Outside this module.** The assessment of “state organ functionary”, “unlawfully deprives citizens of their freedom of religious belief”, “infringes the customs and habits of ethnic minorities” and “serious circumstances”; surrender, meritorious service, combined punishment; and sentencing discretion — all determined by external norms or facts.
+
+**Scope note.** The elements of Article 251 are “state organ functionary ∧ (unlawfully deprives citizens of religious freedom ∨ infringes ethnic minorities' customs and habits) ∧ serious circumstances”; the two conducts correspond to alternative offences and either one suffices; fixed-term months follow Articles 45 and 99 (6–24). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.ReligiousFreedomAndEthnicCustomsCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/ReligiousFreedomAndEthnicCustomsCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第251条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-religious-freedom-ethnic-customs.json`](../../data/semantic_coverage/criminal-religious-freedom-ethnic-customs.json).
 
 ---
 
@@ -61163,13 +62200,52 @@ Article 138 of the [Supreme People's Court interpretation of the Civil Procedure
 
 Module CnLaw.Semantics.Procedural.CivilProcedure.AppraisalApplication, namespace CnLaw.Semantics.CivilProcedure.AppraisalApplication.
 
-The model uses Articles 30(1)–(2) and 31(1)–(2) of the Supreme People's Court's 2019 revision of its civil evidence provisions, effective 1 May 2020, and Article 96(1) of the 2022 revision of its Civil Procedure Law interpretation. Both identifiers are pending, not national-law registrations or verified complete-text projections. Subsequent validity must be reviewed.
+A party applies for an appraisal and pays the fee in advance within the period set by the court. After the deadline, the party refuses without justification to provide the relevant materials. The refusal prevents the court from ascertaining a fact that requires appraisal and that the party bears the burden of proving. The application is not deemed abandoned. Whether the party incurs the consequences of failure of proof turns on whether the time limit also qualifies refusal.
 
-`rules` separately reports the duty to explain and specify a period, the duty to commission an appraisal ex officio, deemed abandonment, and two readings of refusal to supply materials for failure of proof. The first output does not mean the duties were performed; ex officio commissioning does not depend on an application. Deemed abandonment requires a specified, expired period and either no application or no advance payment; paragraph 1 does not expressly require lack of justification. Other remedies require separate review.
+## What Articles 30 and 31 address
 
-Failure of proof also requires a fact needing appraisal, the party's burden of proof, failure to ascertain the fact, and causation by the relevant conduct. The application, payment and refusal routes have separate causal inputs. The first two additionally require independently assessed conduct within the specified period, without equating that fact with expiry. Alternative readings of whether lack of justification qualifies refusal are reported in parallel, without assuming refusal must occur after expiry. This does not resolve the interpretive question. Strong Kleene logic confirms a disjunction when any route is established and negates it only when all routes are negated. Facts and legal assessments are external. Case-specific remedies, special rules and the overall case outcome are outside this model.
+The model follows Articles 30 and 31 of the Supreme People's Court's [civil evidence provisions](https://www.court.gov.cn/fabu/xiangqing/212721.html) (2019 revision, effective 1 May 2020). Article 30(2) refers to Article 96(1) of the Court's [interpretation of the Civil Procedure Law](https://www.court.gov.cn/fabu/xiangqing/353651.html) (2022 revision, effective 10 April 2022).
 
-`rules_spec` gives complete three-valued equations for all five outputs using the input facts. `source_identity` locks the principal quotation's identity, edition, location and text; `status_or_assoc` proves associativity of three-valued disjunction. `supporting_source_identities` fixes the ordered source identity, edition, provision and quotation for Article 30(2), both paragraphs of Article 31, and Article 96(1) of the Civil Procedure Law interpretation. This checks consistency within the source code; it does not replace comparison with official texts or a pinned corpus projection. Legal review remains necessary.
+`rules.expected` returns seven results in order for one party, one fact to be proved, one appraisal and a single court-specified period.
+
+1. Under Article 30(1), when the court considers an appraisal opinion necessary to prove the fact, it must explain this to the parties and specify a period for applying. Performance of these duties is outside the model.
+2. Under Article 30(2), the court must commission an appraisal of its own motion when Article 96(1) applies. An external assessment covers the five listed circumstances. This duty does not depend on the party having failed to apply.
+3. Under Article 31(1), once the court has set a period and it has expired, failure to apply or to pay in advance entails deemed abandonment. This result requires no separate finding on justification, the burden of proof or causation.
+
+Results 4–7 address failure of proof under Article 31(2). None of the first three results is a prerequisite. The fact must require appraisal, the party must bear the burden of proving it, and the fact must remain unascertained. Given those conditions, any one of the following grounds suffices. Each requires a causal link between the conduct in question and the inability to ascertain the fact.
+
+- Failure to apply and failure to pay in advance each require a period set by the court. For each omission, check the conduct, whether it falls within that period, lack of justification and causation separately. The timing of one omission does not establish the timing of the other. Expiry alone establishes neither.
+- Refusal requires a finding that the party refused to provide relevant materials. Missing materials alone do not establish refusal. The table varies only the additional conditions for this ground. A timing condition requires the court to have set a period and the refusal to fall within it. It does not require expiry.
+
+## Four readings of refusal
+
+Article 31(2) lists refusal after a comma. We can separately test whether the preceding phrases about the court-specified period and lack of justification extend to refusal. The last column uses the opening example throughout.
+
+| Result | Candidate | Additional conditions for refusal | Failure of proof |
+| --- | --- | --- | --- |
+| 4 | `independent` | Neither | Established |
+| 5 | `reasonOnly` | No justification | Established |
+| 6 | `periodOnly` | Within the specified period | Negated |
+| 7 | `both` | Within the specified period and without justification | Negated |
+
+All four readings await legal review. The period-only reading has weaker textual support and isolates the effect of timing. The model neither chooses a reading nor combines the four results. Each candidate's `applies` requires all three common conditions to be established. Its `holds` means that the corresponding failure-of-proof result is established, including through either omission.
+
+Facts and legal assessments are external inputs. Under strong Kleene logic, a conjunction is negated if any part is negated and established if all are established. A disjunction is established if any part is established and negated if all are negated. Otherwise the result is undetermined. In the opening example, if only the timing of refusal is unknown, results 6 and 7 are undetermined. If refusal itself is uncertain, even the first two readings cannot establish failure of proof on that ground. Computing or extending periods, other grounds for commissioning an appraisal, case-specific remedies and the overall outcome require separate assessment.
+
+## Proofs and interface
+
+| Theorem | What it checks |
+| --- | --- |
+| `rules_spec` | Universal three-valued equations for all seven results in terms of the inputs. |
+| `refusal_readings_spec` | Links the four unverified candidates to the actual results and fixes their common domain, source, date, identifiers and status. |
+| `refusal_period_disagreement` | Exhibits a disagreement between results 4 and 7 where both apply and both results are determinate. Also checks changes to timing, justification and refusal. |
+| `source_identity` | Fixes the source, edition, provision and quotation for Article 30(1). |
+| `supporting_source_identities` | Fixes the same details in order for Article 30(2), both paragraphs of Article 31 and Article 96(1) of the Civil Procedure Law interpretation. |
+| `status_or_assoc` | Associativity of three-valued disjunction. |
+
+Both judicial interpretations have pending identifiers. The quotation checks establish internal consistency only. They do not certify national-law registration or projection from a pinned corpus. Subsequent validity requires review.
+
+`Facts` grows from 17 fields to 19. The former fifth field `withinPeriodFailure` splits into `applicationWithinPeriodFailure` and `prepaymentWithinPeriodFailure`, followed by the new `refusalWithinPeriod`. Reuse one value only if both timing assessments agree. Use `.undetermined` for unknown refusal timing. The output grows from five components to seven. Assigning the old value to both omission timings preserves the first five results. The fifth projection changes from `.2.2.2.2` to `.2.2.2.2.1`.
 
 ---
 
@@ -62576,9 +63652,9 @@ Articles 25, 27 and 30 of the [Supreme People’s Court interpretation](https://
 
 ---
 
-Module `CnLaw.Semantics.Procedural.CivilProcedure.MediationConfirmationMaterials`, namespace `CnLaw.Semantics.CivilProcedure.MediationConfirmationMaterials`. The source is the [Supreme People's Court interpretation of the Civil Procedure Law](https://www.court.gov.cn/zixun/xiangqing/353651.html), Judicial Interpretation No. 5 of 2015, as amended for the second time effective April 10, 2022, articles 353, 354, 356 and 357. The module binds each paragraph to its exact Chinese text and location. The existing pending key `cpl-spc-2022` is not a national-law registration or a structured source projection.
+Module `CnLaw.Semantics.Procedural.CivilProcedure.MediationConfirmationMaterials`, namespace `CnLaw.Semantics.CivilProcedure.MediationConfirmationMaterials`. The source is the [Supreme People's Court interpretation of the Civil Procedure Law](https://ipc.court.gov.cn/zh-cn/news/view-6228.html), Judicial Interpretation No. 5 of 2015, as [amended for the second time](https://www.court.gov.cn/zixun/xiangqing/353731.html) effective April 10, 2022, articles 353, 354, 356 and 357. The module binds each paragraph to its exact Chinese text and location. The existing pending key `cpl-spc-2022` is not a national-law registration or a structured source projection.
 
-The seven outputs respectively describe duties to record an oral application with signature, fingerprint or seal; require missing materials by a deadline; notify both parties to attend together when reviewing relevant circumstances to verify the case under article 356(1); and permissions to request supplementary statements or evidence, verify with the mediation organization when necessary, permit timely voluntary withdrawal, and treat an application as withdrawn for unjustified failure to supplement on time or refusal of questioning. Permissions do not mean that the court exercised its discretion. Facts are externally assessed as established, negated or undetermined; negation only excludes the modeled ground.
+The original seven outputs respectively describe duties to record an oral application with signature, fingerprint or seal; require missing materials by a deadline; notify both parties to attend together when reviewing relevant circumstances to verify the case under article 356(1); and permissions to request supplementary statements or evidence, verify with the mediation organization when necessary, permit timely voluntary withdrawal, and treat an application as withdrawn for unjustified failure to supplement on time or refusal of questioning. Permissions do not mean that the court exercised its discretion. Facts are externally assessed as established, negated or undetermined; negation only excludes the modeled ground.
 
 Missing materials exclude basic information, which the text separately requires; relevance of property-right documents is assessed externally. Missing initial materials and failure to supplement statements or evidence are distinct. General examination `examining` and `reviewingForVerification` under paragraph 1 are separately assessed externally: general examination alone does not determine the attendance notice. The latter models the reading that paragraph 1 concerns review of relevant circumstances to verify the case; written review alone does not automatically negate it. This distinction and its application require legal review; the model does not assert that written review necessarily dispenses with notice. Necessity is independently assessed and is not imposed on the permission to request supplementation. The outputs are parallel, with no invented order.
 
@@ -62586,18 +63662,68 @@ Article 357(2) is modeled provisionally with lack of justification covering both
 
 The [2020 pilot Q&A, question 10](https://www.court.gov.cn/fabu/xiangqing/266861.html), lists circumstances for a decision after written review. It is pilot background, not a claimed generally applicable current rule; its temporal and territorial scope and relationship to the 2022 interpretation require review.
 
-`attendance_trigger` characterizes all three notice states universally and `general_examination_does_not_settle_attendance` preserves uncertainty; `rules_spec` specifies all seven outputs separately and `status_classification` exhausts the three states; examples distinguish missing materials from failure to supplement and refusal from deadline expiry. Local compilation is not full repository verification or independent legal review.
+`attendance_trigger` characterizes all three notice states universally and `general_examination_does_not_settle_attendance` preserves uncertainty; `rules_spec` specifies all seven outputs separately and `status_classification` exhausts the three states; examples distinguish missing materials from failure to supplement and refusal from deadline expiry.
+
+## Does recording an oral application complete the formalities?
+
+Article 353 allows a written or oral application. For an oral application, check whether the court entered it in the record and whether each required person signed, placed a fingerprint or affixed a seal on that record. The original first output tells whether the requirement arose. It remains affirmative after completion. A missing confirmation alone does not trigger supplementation under Article 354, refusal under Article 355 or treatment as withdrawal under Article 357.
+
+`oralRecord.expected f r` returns the last five columns in order. Suppose A and B are all the people required to confirm this oral application. A both signed and placed a fingerprint. B did neither. Both marks by A count only for A.
+
+| Court entry | B sealed | Recorded | Record and confirmations complete | Entry missing | Recorded but someone has not confirmed | Any omission |
+| --- | --- | --- | --- | --- | --- | --- |
+| Made | Yes | Yes | Yes | No | No | No |
+| Made | Unresolved | Yes | Unresolved | No | Unresolved | Unresolved |
+| Made | No | Yes | No | No | Yes | Yes |
+| Unresolved | No | Unresolved | No | Unresolved | Unresolved | Yes |
+
+In the last row, B’s statement that B never signed, placed a fingerprint or affixed a seal on this record has been verified. The court’s entry is still under investigation. If the court made no entry, the omission is a missing entry. It cannot be classified as an existing record lacking confirmation.
+
+Checking each person separately is the model’s reading of Article 353. The identity of those required to confirm, authority to act through an agent, completeness of the list and attribution of each mark require external findings. Start with one known required person and add as many others as needed. If none has been identified, establish the roster first. If the list is incomplete or its coverage is uncertain, confirmation by everyone listed leaves overall confirmation unresolved. One known person lacking all three forms suffices to rule it out.
+
+All five outputs concern oral applications. A written application yields five negative results without implying a defect. Even if the filing form remains unresolved, a verified entry with all required confirmations rules out an omission. See [applications, jurisdiction and rulings](mapping/procedural/mediation-confirmation.md) for the other checks.
+
+| Provision | Question | Theorems |
+| --- | --- | --- |
+| Article 353 | Any one of the three methods works for each person. Check each person separately. | `record_confirmations_iff`, `separate_party_marks` |
+| Article 353 | Determine all three states of each of the five results from the trigger and the underlying facts. | `oral_record_spec`, `complete_record_excludes_gap` |
+| Article 353 | When is an omission certain while its location between a missing entry and an existing record lacking confirmation is unresolved? | `gap_before_cause_iff` |
+
+### Original rules and source references
+
+| Scope | Check | Theorems |
+| --- | --- | --- |
+| Articles 353, 354, 356 and 357 | For each of the original seven items concerning a judicial confirmation application, identify when the duty or permission arises. | `rules_spec` |
+| Article 356(1) | Classify the joint attendance notice requirement into three categories (established, ruled out or unresolved). General examination alone cannot determine whether both parties must be notified to attend together for verification. | `attendance_trigger`, `general_examination_does_not_settle_attendance` |
+| Three states | A finding remains open when neither affirmative nor negative is established. | `status_classification` |
+| Article 353 text | Text and location of the filing options, court entry and confirmation by the parties. | `source353_exact` |
+| Article 354 text | Paragraph 1 covers materials and basic information. Paragraph 2 covers a deadline for supplying missing materials. | `source354a_exact`, `source354b_exact` |
+| Article 356 text | Paragraph 1 covers joint attendance. Paragraph 2 covers supplementation and checks with the mediation organization. | `source356a_exact`, `source356b_exact` |
+| Article 357 text | Paragraph 1 covers voluntary withdrawal. Paragraph 2 covers treating the application as withdrawn. | `source357a_exact`, `source357b_exact` |
+
+The source theorems check the text and locations stored in the module. Authenticity and applicability require separate review.
 
 ---
 
 ## Applying for judicial confirmation of a mediation agreement
 
-[PRC Civil Procedure Law](https://enipc.court.gov.cn/zh-cn/news/view-6231.html) (2023 amendment effective 1 January 2024), arts. 205–206, and [SPC Interpretation](https://ipc.court.gov.cn/zh-cn/news/view-6228.html) (2022 amendment effective 10 April 2022), arts. 351–358. Former art. 201 cited in arts. 351–352 corresponds to current art. 205. The following results belong to `CnLaw.Semantics.MediationConfirmation`.
+[PRC Civil Procedure Law](https://enipc.court.gov.cn/zh-cn/news/view-6231.html) (2023 amendment effective 1 January 2024), arts. 205–206, and [SPC Interpretation](https://ipc.court.gov.cn/zh-cn/news/view-6228.html) (2022 amendment effective 10 April 2022), arts. 351–358. Former art. 201 cited in arts. 351–352 corresponds to current art. 205. Module `CnLaw.Semantics.Procedural.CivilProcedure.MediationConfirmation`, namespace `CnLaw.Semantics.MediationConfirmation`.
 
 - `review_iff` and `unmet_blocks` require an agreement mediated by a lawfully established organization and joint filing in person or through qualified representatives. Dates are consecutive day numbers. Same-day filing presupposes effectiveness. Under art. 85 the starting day does not count toward the ordinary 30 days. Holiday deadlines, postal transit and art. 86 extensions need separate assessment. Missing prerequisites are flagged separately from the grounds listed in art. 355.
 - `invited_iff` selects only the court that invited preliminary mediation. For independent mediation, `local_courts` and `level_exclusive` select basic courts for either party’s domicile, the property or any participating organization, switching to corresponding intermediate courts when required. Territorial mappings and the required level are verified inputs. For joint filings in multiple competent courts, `first_filing_controls` uses the court verified to have docketed first. Use `none` for a single filing.
 - `refusal_iff` and `exclusion_both_stages` cover both paragraphs of art. 355. Concurrent grounds include matters outside the courts’ remit, lack of jurisdiction, requests to determine invalidity, validity or dissolution of personal status such as marriage, parentage or adoption, other special proceedings, public notice proceedings, bankruptcy and determinations of title to property or intellectual property. The model computes jurisdiction and takes the remaining findings as inputs.
-- Filing form, materials, verification and withdrawal under arts. 353–354 and 356–357 require separate assessment. For accepted cases reaching a ruling, `dismissal_iff`, `review_outcomes` and `enforcement_iff` combine prerequisites with the court’s compliance assessment including art. 358 to distinguish dismissal, confirmation of validity and the other party’s ability to seek enforcement. Further mediation to modify or replace the agreement and litigation following dismissal under art. 206 are outside the model.
+- See [oral application records, materials, verification and withdrawal](mapping/procedural/mediation-confirmation-materials.md) for arts. 353–354 and 356–357. For accepted cases reaching a ruling, `dismissal_iff`, `review_outcomes` and `enforcement_iff` combine prerequisites with the court’s compliance assessment including art. 358 to distinguish dismissal, confirmation of validity and the other party’s ability to seek enforcement. Further mediation to modify or replace the agreement and litigation following dismissal under art. 206 are outside the model.
+
+### Theorem index for applications and review
+
+| Provision | Check | Theorems |
+| --- | --- | --- |
+| Civil Procedure Law art. 205 and Interpretation art. 351 | Check the organization’s eligibility, joint filing and the ordinary time limit. If all other requirements are met, filing on day 30 is timely. Day 31 is too late. A bar prevents acceptance even if the application is timely. | `review_iff`, `unmet_blocks`, `day30_contrast` |
+| Civil Procedure Law art. 205(1) | The inviting court handles prior mediation at its invitation. | `invited_iff` |
+| Civil Procedure Law art. 205(2) and Interpretation art. 352 | For independent mediation, check geographic connections, court level and the first court to docket among multiple competent courts. | `independent_iff`, `local_courts`, `level_exclusive`, `first_filing_controls` |
+| Interpretation art. 355 | The same bar leads to refusal before acceptance or dismissal after acceptance. | `refusal_iff`, `exclusion_both_stages` |
+| Civil Procedure Law art. 206 and Interpretation art. 358 | Use the review prerequisites and the court’s assessment to distinguish confirmation from dismissal. | `dismissal_iff`, `review_outcomes` |
+| Civil Procedure Law art. 206 | After confirmation, refusal or incomplete performance allows the other party to seek enforcement. | `enforcement_iff` |
 
 ---
 

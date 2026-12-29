@@ -24,3 +24,21 @@
 合理生活消费需要的范围和相应数量由法院在个案中裁量。法院可考虑保质期、普通消费者通常消费习惯等，多诉还可考虑购买频次。模型只接收本诉可计入的数量上限，计量单位与购买数量一致。尚未核定和核定为零分别处理。
 
 例如，某期间合理量为三件，前诉已支持两件，若法院核定本诉还可计入一件，就填一件。模型不自动重置或扣减跨诉数量。仅复用[分购数量模型](food-split-quantity.md)合计件数，不按顺序分配价款，也不计算保底、退款或最终赔偿。
+
+## 衔接至第148条第2款金额：基数审查之外的显式桥接
+
+上方 `purchaseBasis` 本身仍只审查基数和数量，不计算保底。文件末尾新增的桥接入口 `foodTenfoldBridgeModel`（计算函数 `bridgeTenfold`）在另一个独立法源绑定中处理下一步：当 [食品安全法](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2023/art_6bff4ef87291497fa72949e1fc88efb5.html)（2025年第三次修正，2025年12月1日起施行）第148条第2款责任已触发且请求基准为价款十倍时，把上面已经核定的实付基数或“支持数量 × 统一单价”交给价款十倍模型计算增加赔偿。购买者明知（`knowledgeProven`）只用于第1、12条审查，绝不替代经营者的明知（`sellerKnowinglyOperated`）。
+
+桥接结果用六个独立构造子区分：审查或必要金额待核、第148条第2款责任未触发、第1条普通路径范围外、仅走损失三倍基准、合理数量核定为零、以及具体价款基数与增加赔偿金额。法院把本诉合理数量核定为零与尚未核定合理数量分开；前一种不判给价款十倍也不另生千元保底，后一种保持待核。责任明确不成立时，即使购买者明知尚待核，也直接返回责任未触发。损失三倍请求不在本桥接换算范围内。
+
+| 法源条款 | 桥接边界 | 定理 |
+| --- | --- | --- |
+| 第148条第2款；解释第19条 | 公开模型入口与桥接函数全等。责任未触发时优先于待核证据阻断赔偿；损失三倍基准单独标识，不与价款十倍混算。 | `tenfoldBridge_expected_eq`、`bridge_liability_false_decides`、`bridge_loss_basis_not_mixed` |
+| 解释第1、12条 | 责任成立且为价款十倍请求时，明知审查未结，或已证明明知但合理量尚未核定，返回待核；不变成零支持量或保底金额；核定为零与未核定零分别对应不同构造子，并证明两结果不相等。 | `bridge_pending_never_amount`、`bridge_unassessed_limit_pending`、`bridge_zero_limit_no_amount`、`bridge_none_limit_distinct_zero_limit` |
+| 第148条第2款；解释第12条 | 若把零支持量对应的零基数直接喂给金额函数，会错误得到 1,000 元保底；本桥接对核定零数量返回独立状态。实付缺失同样保持待核。 | `bridge_zero_limit_beats_naive_floor`、`bridge_actual_missing_never_zero` |
+| 解释第1条第2款 | 实付路径基数等于本诉同组实付合计，不受合理量上限影响。基数达到 100 元后每多实付 1 分，增加赔偿恰多 10 分；基数 99.99 元与 100.00 元的增加赔偿同为 1,000 元，但千元保底补足额分别为 10 分与 0 分。 | `bridge_actual_amount_formula`、`bridge_actual_cent_step`、`bridge_floor_topup_boundary` |
+| 解释第1、12至14条 | 责任成立且为价款十倍请求时：基数属第1条路径范围外返回范围外状态；合理量路径支持数量为正但统一单价未核定时保持待核；统一单价已知时价款基数为单价乘支持数量，在分购模型的正数量共同适用域内桥接增加赔偿与 `FoodSplitQuantity.evaluate` 的十倍金额完全一致。 | `bridge_outside_ordinary_route`、`bridge_reasonable_missing_unit_price_pending`、`bridge_reasonable_pos_amount`、`bridge_common_domain_matches_split` |
+| 解释第12、13条 | 单价 60 元、两笔各一件、上限两件时，分购模型因逐笔基数未达百元而返回缺失，但桥接仍核定总数两件、基数 120 元并算出 1,200 元。异价两笔各一件、只支持一件时，未给统一单价不猜均价或任选一笔；错用单价会改变最终金额；无明知实付路径基数为两笔实付合计。 | `bridge_domain_wider_than_split_counterexample`、`bridge_unequal_price_no_guessing` |
+| 第148条第2款主体要件 | 购买者明知已证不能替代经营者明知：经营者不明知时恒无惩罚性赔偿；生产者在经营者明知为否下仍进入审查；无害且不误导的标签瑕疵直接阻断责任。 | `bridge_buyer_knowledge_never_substitutes_role` |
+
+桥接不改变分购模型的原有逐笔门槛，也不决定哪一笔异价交易被法院纳入合理数量。上述模型之外的恶意造假排除（解释第15、16条）及司法解释时间适用仍由外部核实。

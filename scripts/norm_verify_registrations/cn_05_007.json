@@ -4,5 +4,8 @@
   "complete_text": {
     "manifest": "corpus/national/cn_05_007/source.json",
     "file": "articles"
-  }
+  },
+  "models": [
+    "CnLaw.Semantics.Economic.MarketDuties.StandardSupervisionAndRemedies"
+  ]
 }

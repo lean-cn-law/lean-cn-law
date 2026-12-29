@@ -58,7 +58,7 @@ formalized_article article87
             { explanation := "恰好两届在本上限以内。" }
       | NOUN .obj  -- AI 层级原文：名词短语｜两届
         | NUM "两" .nummod => model maximum : Nat := 2 => { explanation := "连续届数的上限。" }
-        | NOUN "届" => model termCount : CnLaw.Semantics.ComparisonConditions.Unit := .count =>
+        | NOUN "届" => model termCount : CnLaw.Quantitative.Unit := .count =>
             { explanation := "按连续任职的届数计。" }
     | PUNCT "。"
 

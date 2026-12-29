@@ -2562,6 +2562,133 @@ def check_isolated_pages(root: Path, targets: list[tuple[Path, str, str]], base:
     return errors
 
 
+PHASE3_DOC_SECTIONS = (
+    ("docs/findings-for-public.md", "zh", "findings"),
+    ("docs/en/findings-for-public.md", "en", "findings"),
+    ("docs/amendment-proposals.md", "zh", "amendments"),
+    ("docs/en/amendment-proposals.md", "en", "amendments"),
+)
+
+
+def _markdown_headings(markdown: str) -> list[tuple[int, str]]:
+    """Return level 2-4 ATX headings outside fenced code blocks."""
+    headings: list[tuple[int, str]] = []
+    fenced = False
+    for line in markdown.splitlines():
+        stripped = line.strip()
+        if stripped.startswith("```"):
+            fenced = not fenced
+            continue
+        if fenced:
+            continue
+        match = re.match(r"^(#{2,4})\s+(.+?)\s*$", stripped)
+        if match:
+            headings.append((len(match.group(1)), match.group(2)))
+    return headings
+
+
+def _phase3_section(page: str, anchor: str) -> str:
+    start = page.find(f'<section id="{anchor}">')
+    if start < 0:
+        return ""
+    end = page.find("</section>", start)
+    return page[start:end] if end >= 0 else page[start:]
+
+
+def _plain_heading_text(fragment: str) -> str:
+    return html.unescape(re.sub(r"<[^>]+>", "", fragment)).strip()
+
+
+def _phase3_rendered_heading(level: int, title: str, path: Path, lang: str) -> tuple[int, str]:
+    """Return the (level, plain text) a markdown heading becomes inside phase-3.html."""
+    return (
+        min(4, level + 1),
+        _plain_heading_text(render_inline(title, path, lang, in_research_page=True)),
+    )
+
+
+def _phase3_section_markdown(md: str) -> str:
+    """Return the markdown that renders inside the target section (the part after the phase marker).
+
+    A document without the phase marker is treated as wholly inside the target section, matching the
+    fixtures and the pre-split layout; ``split_by_phase`` would otherwise report an empty section.
+    """
+    marker = "<!-- phase:v0.3 -->"
+    if marker not in md:
+        return md
+    return split_by_phase(md, marker)[1]
+
+
+def check_phase3_heading_projection(root: Path, base: str | None, pages: dict[str, str]) -> list[str]:
+    """Require every heading added to the Phase-3 research docs to render inside the matching anchor section.
+
+    ``site/{,en/}research/phase-3.html`` is a volatile page regenerated after merge, so a topic PR keeps
+    the base snapshot. Rendering the page in memory here still proves that each new subsection heading
+    lands inside ``#findings`` or ``#amendments``, making that snapshot lag machine-visible.
+
+    Counts are occurrence-sensitive and follow the markdown structure rather than rendered keys:
+
+    1. Every instance added to the document (by original level and title) must also be a net addition
+       of the target section (the part after the phase marker). A heading added before the marker, or
+       an old heading moved into the section to cover one, is reported.
+    2. For headings added or rewritten inside the section (including a level or inline-markup change),
+       the rendered HTML must contain at least as many headings for that rendered (level, plain text)
+       as the current section markdown produces; replacing an existing heading is not double counted.
+    """
+    if base is None:
+        return []
+    errors: list[str] = []
+    for rel, lang, anchor in PHASE3_DOC_SECTIONS:
+        path = root / rel
+        if not path.is_file():
+            continue
+        try:
+            previous = read_base_file(root, base, rel)
+        except TopicBaseError as exc:
+            errors.append(str(exc))
+            continue
+        previous_md = previous or ""
+        current_md = path.read_text(encoding="utf-8")
+        added = Counter(_markdown_headings(current_md)) - Counter(_markdown_headings(previous_md))
+        if not added:
+            continue
+        section = _phase3_section(pages.get(lang, ""), anchor)
+        if not section:
+            errors.append(f"Cannot find section #{anchor} in the rendered phase-3 page for {rel}")
+            continue
+        current_section = _markdown_headings(_phase3_section_markdown(current_md))
+        section_added = Counter(current_section) - Counter(
+            _markdown_headings(_phase3_section_markdown(previous_md))
+        )
+        misplaced = [
+            title
+            for (level, title), count in sorted(added.items())
+            if section_added.get((level, title), 0) < count
+        ]
+        if misplaced:
+            for title in misplaced:
+                errors.append(
+                    f"New heading in {rel} does not reach phase-3.html section #{anchor}: {title}"
+                )
+            continue
+        rendered = Counter(
+            (int(level), _plain_heading_text(inner))
+            for level, inner in re.findall(r"<h([234])[^>]*>(.*?)</h\1>", section, flags=re.S)
+        )
+        expected = Counter(
+            _phase3_rendered_heading(level, title, path, lang) for level, title in current_section
+        )
+        affected: dict[tuple[int, str], str] = {}
+        for level, title in section_added:
+            affected.setdefault(_phase3_rendered_heading(level, title, path, lang), title)
+        for key, title in affected.items():
+            if rendered.get(key, 0) < expected.get(key, 0):
+                errors.append(
+                    f"New heading in {rel} does not reach phase-3.html section #{anchor}: {title}"
+                )
+    return errors
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Build synchronized bilingual site pages (ZH & EN)")
     parser.add_argument("--check", action="store_true", help="Verify generated HTML files are up to date")
@@ -2683,6 +2810,19 @@ def main(argv: list[str] | None = None) -> int:
         if link_errors:
             print(*link_errors, sep="\n", file=sys.stderr)
             return 1
+        if not args.exclude_phase3:
+            rendered_volatile = dict(volatile_outputs)
+            projection_errors = check_phase3_heading_projection(
+                ROOT,
+                args.base,
+                {
+                    "zh": rendered_volatile.get(SITE_DIR / "research" / "phase-3.html", ""),
+                    "en": rendered_volatile.get(EN_SITE_DIR / "research" / "phase-3.html", ""),
+                },
+            )
+            if projection_errors:
+                print(*projection_errors, sep="\n", file=sys.stderr)
+                return 1
 
     tracked = volatile_outputs + outputs
     generated = tracked + review_outputs

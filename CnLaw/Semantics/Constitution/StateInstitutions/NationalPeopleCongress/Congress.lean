@@ -3,7 +3,7 @@ import CnLaw.Semantics.Constitution.Editions
 import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Kernel.Metadata.Declarations
 import CnLaw.Kernel.Temporal.TimePeriod
-import CnLaw.Kernel.Quantitative.QuantityCriteria
+import CnLaw.Semantics.Shared.NumericBounds
 import CnLaw.Semantics.Shared.OpenEnumeration
 
 /-!

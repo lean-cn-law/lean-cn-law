@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import io
 import json
 import sys
 import tempfile
@@ -897,6 +898,114 @@ class PreflightOrchestrationTests(unittest.TestCase):
                 )
             self.assertEqual(res.status, "FAIL")
             self.assertTrue(any("AFN-2" in item for item in res.items))
+
+
+class NormVerifySummaryTests(unittest.TestCase):
+    def run_summary(self, steps: dict[str, tuple[int, str]], *, expected_exit: int = 1) -> dict:
+        base = "b" * 40
+        rel = "scripts/norm_verify_registrations/cn_04_004.json"
+        changes = {"mapping": [], "committed": [rel], "uncommitted": [], "all": [rel]}
+        calls = []
+
+        def fake_run(cmd: list[str], cwd: Path) -> tuple[int, str]:
+            if cmd[1] == "scripts/build_norm_verify.py":
+                calls.append(cmd[2:])
+                return steps.get(cmd[2], (0, ""))
+            return 0, ""
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / rel).parent.mkdir(parents=True)
+            (root / rel).write_text("{}\n", encoding="utf-8")
+            summary = root / "summary.json"
+            with (
+                patch.object(preflight_pr, "ROOT", root),
+                patch.object(preflight_pr, "resolve_base_sha", return_value=base),
+                patch.object(preflight_pr, "collect_git_changes", return_value=changes),
+                patch.object(preflight_pr, "_run_subprocess", side_effect=fake_run),
+                patch("sys.stdout", new_callable=io.StringIO) as stdout,
+            ):
+                code = preflight_pr.main(["--fast", "--json-out", str(summary)])
+            self.assertEqual(calls, [
+                ["--check", "--base", base],
+                ["--required-base", base],
+                ["--require-complete-base", base],
+                ["--report", "--coverage-base", base],
+            ])
+            self.assertEqual(code, expected_exit)
+            rows = json.loads(summary.read_text(encoding="utf-8"))
+            (result,) = [row for row in rows if row["name"] == "norm_verify"]
+            self.assertEqual(result["status"], "FAIL" if expected_exit else "PASS")
+            self.assertIn(f"norm_verify: {result['detail']}", stdout.getvalue())
+            return result
+
+    def test_each_step_fails_independently_even_without_report_diagnostics(self):
+        stale = "Stale NormVerify module: CnLaw/Generated/CivilCommercial/NormVerify.lean"
+        for step in ("--check", "--required-base", "--require-complete-base", "--report"):
+            with self.subTest(step=step):
+                message = stale if step == "--check" else ""
+                result = self.run_summary({step: (1, message)})
+                expected = f"Failed (exit 1, 0 report diagnostic(s)) {step} (exit 1)"
+                self.assertEqual(result["detail"], expected + (f" {message}" if message else ""))
+                self.assertEqual(result["items"], [])
+
+    def test_stale_module_and_all_failed_steps_reach_both_summaries(self):
+        stale = "Stale NormVerify module: CnLaw/Generated/NormVerify.lean"
+        result = self.run_summary({
+            "--check": (1, f"Stale NormVerify module: CnLaw/Generated/Unrelated/NormVerify.lean\n{stale}\n"),
+            "--required-base": (7, ""),
+            "--require-complete-base": (-9, "unrelated output"),
+            "--report": (2, ""),
+        })
+        self.assertIn("exit 1, 0 report diagnostic(s)", result["detail"])
+        self.assertIn(stale, result["detail"])
+        self.assertNotIn("Unrelated", result["detail"])
+        for step, code in (
+            ("--check", 1), ("--required-base", 7), ("--require-complete-base", -9), ("--report", 2)
+        ):
+            self.assertIn(f"{step} (exit {code})", result["detail"])
+        self.assertNotIn("unrelated output", result["detail"])
+        self.assertEqual(result["items"], [])
+
+    def test_unregistered_module_does_not_displace_report_diagnostics(self):
+        missing = "Unregistered generated NormVerify module: CnLaw/Generated/Administrative/S004/NormVerify.lean"
+        issues = [f"ERROR report row {i}" for i in range(14)]
+        result = self.run_summary({"--check": (3, missing), "--report": (4, "\n".join(issues))})
+        self.assertIn(missing, result["detail"])
+        self.assertIn("exit 3, 14 report diagnostic(s)", result["detail"])
+        self.assertIn("--report (exit 4)", result["detail"])
+        self.assertEqual(result["items"], issues[:12])
+
+    def test_only_exact_generated_module_lines_from_failed_check_are_repeated(self):
+        prefix = "Stale NormVerify module: "
+        path = "CnLaw/Generated/Economic/S045/NormVerify.lean"
+        invalid = [
+            "noise " + prefix + path, prefix + "/tmp/" + path, prefix + "../" + path,
+            prefix + path + " extra", prefix + path + "\x1b[0m", "noise\v" + prefix + path,
+            prefix + path + "\rhidden", "noise\u2028" + prefix + path,
+            prefix + path + "\nother failure\n", prefix + path + "\n\n",
+            "Unregistered generated NormVerify module: /tmp/" + path,
+        ]
+        for segment in ("..", "A/B/C", "A\\B", "A\x00B", "A$B", "A" * 4096):
+            invalid.append(f"{prefix}CnLaw/Generated/{segment}/NormVerify.lean")
+        for line in invalid:
+            with self.subTest(line=line[:100]):
+                result = self.run_summary({"--check": (6, line), "--required-base": (8, prefix + path)})
+                self.assertEqual(
+                    result["detail"],
+                    "Failed (exit 6, 0 report diagnostic(s)) --check (exit 6), --required-base (exit 8)",
+                )
+                self.assertEqual(result["items"], [])
+
+    def test_success_and_diagnostic_only_failure_ignore_successful_check_output(self):
+        steps = {"--check": (0, "Stale NormVerify module: CnLaw/Generated/Economic/NormVerify.lean")}
+        passed = self.run_summary(steps, expected_exit=0)
+        self.assertEqual(passed["detail"], "NormVerify read-only & report diagnostic parity checks passed")
+        self.assertEqual(passed["items"], [])
+        steps["--report"] = (0, "ERROR unresolved edition")
+        failed = self.run_summary(steps)
+        self.assertEqual(failed["items"], ["ERROR unresolved edition"])
+        self.assertEqual(failed["detail"], "Failed (exit 1, 1 report diagnostic(s))")
 
 
 class WitnessAdvisoryTests(unittest.TestCase):

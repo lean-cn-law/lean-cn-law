@@ -8,7 +8,7 @@ import CnLaw.Kernel.Quantitative.NumericBounds
 调用方仍须绑定法源、解释、计数口径及认定证据；数值相同而单位或口径不同
 时不能混用。缺少条件或认定时保留既有 `FactStatus.undetermined`。
 -/
-namespace CnLaw.Semantics.ComparisonConditions
+namespace CnLaw.Quantitative
 
 open CnLaw.Organization
 
@@ -116,4 +116,4 @@ theorem QuantityCriterion.assessFor_other_case (criterion : QuantityCriterion)
     criterion.assessFor caseKey sample finding = .undetermined := by
   simp [QuantityCriterion.assessFor, different]
 
-end CnLaw.Semantics.ComparisonConditions
+end CnLaw.Quantitative

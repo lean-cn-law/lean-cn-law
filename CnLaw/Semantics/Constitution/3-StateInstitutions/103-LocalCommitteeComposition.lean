@@ -40,10 +40,10 @@ formalized_article article103
                     { explanation := "数量另有依据。" }
               | NOUN .nummod
                 | NUM "若干" .nummod =>
-                    model viceCount : CnLaw.Semantics.ComparisonConditions.IndefiniteCardinality := .unspecified =>
+                    model viceCount : CnLaw.Quantitative.IndefiniteCardinality := .unspecified =>
                       { explanation := "未明示副主任人数。" }
                 | NOUN "人" =>
-                    model viceUnit : CnLaw.Semantics.ComparisonConditions.Unit := .count =>
+                    model viceUnit : CnLaw.Quantitative.Unit := .count =>
                       { explanation := "以人员计。" }
             | CCONJ "和", { explanation := "并列列出委员。" }
             | NOUN .conj  -- AI 层级原文：名词短语｜委员若干人
@@ -52,10 +52,10 @@ formalized_article article103
                     { explanation := "单列委员。" }
               | NOUN .nummod
                 | NUM "若干" .nummod =>
-                    model memberCount : CnLaw.Semantics.ComparisonConditions.IndefiniteCardinality := .unspecified =>
+                    model memberCount : CnLaw.Quantitative.IndefiniteCardinality := .unspecified =>
                       { explanation := "不推定与副主任人数相等。" }
                 | NOUN "人" =>
-                    model memberUnit : CnLaw.Semantics.ComparisonConditions.Unit := .count =>
+                    model memberUnit : CnLaw.Quantitative.Unit := .count =>
                       { explanation := "以人员计。" }
         | VERB "组成" => model compose := offices.compose => { explanation := "只复用组成动作。" }
       | PUNCT "，"

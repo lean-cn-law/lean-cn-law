@@ -54,7 +54,7 @@ private def measureCase (edition : CnLaw.Semantics.Constitution.Edition) (organ 
     qualifierRole := some .nmod,
     qualification := QualifiedNominalSelectionCase.forObservedPredicate area cityDivision.divide cityDivision.district
       .obj ((district.map CnLaw.Organization.FactStatus.ofBool).getD .undetermined),
-    magnitude := years, unit := CnLaw.Semantics.ComparisonConditions.Unit.calendarYear }
+    magnitude := years, unit := CnLaw.Quantitative.Unit.calendarYear }
 private def compareAt (edition : CnLaw.Semantics.Constitution.Edition) (organ : ObjectRef)
     (area : ObjectId) (district : Option Bool) (years : Nat) : Option Bool := do
   let some query := correspondingTerm.comparison.queryAt edition | none

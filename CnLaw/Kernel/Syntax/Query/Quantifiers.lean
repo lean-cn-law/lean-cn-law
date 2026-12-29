@@ -5,7 +5,7 @@ import CnLaw.Kernel.Syntax.Query.SourceQueries.Measures
 /-! Native quantified arguments and quantity evidence, projected from existing source geometry. -/
 namespace CnLaw.Syntax
 open CnLaw.LegalModel CnLaw.Objects CnLaw.Organization
-open CnLaw.Semantics.ComparisonConditions (QuantityCriterion QuantitySample QuantityFinding)
+open CnLaw.Quantitative (QuantityCriterion QuantitySample QuantityFinding)
 /-- The binder comes from the actual typed determiner governed by this member.
 The source identifies the occurrence even when two domain objects coincide. -/
 structure SourceQuantifiedArgument where
@@ -236,25 +236,25 @@ structure SourceNumericBoundary where
 /-- Construct the existing exact quantity criterion from the actual source
 number, unit and comparator, with the independently verified counting basis. -/
 def SourceNumericBoundary.criterion (boundary : SourceNumericBoundary)
-    (basis : CnLaw.Semantics.ComparisonConditions.Basis) : QuantityCriterion :=
+    (basis : CnLaw.Quantitative.Basis) : QuantityCriterion :=
   .exact ⟨boundary.operation.value,boundary.measure.magnitude.value,boundary.measure.unit.value,basis⟩
 
 /-- A valid sample in the same case, unit and basis computes exactly the
 typed source comparison; no second numerical rule is introduced. -/
 theorem SourceNumericBoundary.assessExact (boundary : SourceNumericBoundary)
-    (basis : CnLaw.Semantics.ComparisonConditions.Basis) (amount : Nat)
+    (basis : CnLaw.Quantitative.Basis) (amount : Nat)
     (caseKey : String) (nonempty : caseKey.isEmpty = false) :
     (boundary.criterion basis).assessFor caseKey
       ⟨amount,boundary.measure.unit.value,basis,caseKey⟩ none =
         FactStatus.ofBool (boundary.operation.value.test amount boundary.measure.magnitude.value) := by
   simp [criterion,QuantityCriterion.assessFor,nonempty,
-    CnLaw.Semantics.ComparisonConditions.assessQuantity,
+    CnLaw.Quantitative.assessQuantity,
     QuantityCriterion.unit, QuantityCriterion.basis,
-    CnLaw.Semantics.ComparisonConditions.Bound.holds]
+    CnLaw.Quantitative.Bound.holds]
 
 /-- A sample owned by a different case cannot satisfy the native boundary. -/
 theorem SourceNumericBoundary.otherCase (boundary : SourceNumericBoundary)
-    (basis : CnLaw.Semantics.ComparisonConditions.Basis) (caseKey : String)
+    (basis : CnLaw.Quantitative.Basis) (caseKey : String)
     (sample : QuantitySample) (other : sample.caseKey ≠ caseKey) :
     (boundary.criterion basis).assessFor caseKey sample none = .undetermined :=
   QuantityCriterion.assessFor_other_case _ _ _ _ other
@@ -283,7 +283,7 @@ structure NumericMemberBoundCase where
   sample : QuantitySample
   observeParticipant : SourceNominalMember → FactStatus
   observeBasis : SourceNominalMember → List SourcePredicateFrame →
-    Option CnLaw.Semantics.ComparisonConditions.Basis
+    Option CnLaw.Quantitative.Basis
 
 structure NumericMemberBoundReport where
   participant : SourceBinding (Option ObjectId)
@@ -366,7 +366,7 @@ structure QualifiedMeasureComparisonCase where
   qualifierRole : Option UD.DepRel := some .nmod
   qualification : QualifiedNominalSelectionCase
   magnitude : Nat
-  unit : CnLaw.Semantics.ComparisonConditions.Unit
+  unit : CnLaw.Quantitative.Unit
 
 def QualifiedMeasureComparisonCase.assess (facts : QualifiedMeasureComparisonCase)
     (comparison : SourceMeasureComparison) : Option Bool := do
