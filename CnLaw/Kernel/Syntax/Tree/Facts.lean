@@ -13,6 +13,7 @@ def observed {K α : Type} [DecidableEq K] (rows : List (K × α)) (wanted : K) 
 
 inductive FactRole where
   | action (actor verb person target owner : ObjectId)
+  | incident (event person : ObjectId) (place : Option ObjectId) (action : ObjectId) (qualification : Option ObjectId)
   | membership (person body role : ObjectId)
   | holding (person verb : ObjectId) (category : Option Objects.ObjectRef)
   | assessment (body group standard : ObjectId)

@@ -121,6 +121,7 @@ import CnLaw.Kernel.Syntax.Tree.Coordination
 import CnLaw.Kernel.Syntax.Tree.Core
 import CnLaw.Kernel.Syntax.Tree.Facts
 import CnLaw.Kernel.Syntax.Tree.Grant
+import CnLaw.Kernel.Syntax.Tree.Impersonal
 import CnLaw.Kernel.Syntax.Tree.Layout
 import CnLaw.Kernel.Syntax.Tree.Locations
 import CnLaw.Kernel.Syntax.Tree.Nominal
