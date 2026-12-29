@@ -164,6 +164,7 @@ formalized_article article48
 end CnLaw.Semantics.Constitution.EqualRights
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.Geometry
 import CnLaw.Kernel.Syntax.Query.SourceQueries.EffectCases
 import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«048-EqualRights»
@@ -171,7 +172,7 @@ import CnLawNational.N.Constitution.S001.Part001
 
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
 open CnLaw.Semantics.Constitution.EqualRights
-private def sentences := article48.reviewProjection.get.sentences
+private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article48] article48).getD []
 private def national := CnLawNational.N.Constitution.S001.i_111.rules ++ CnLawNational.N.Constitution.S001.i_112.rules
 private def equality := equalLifeRights.equalityRule
 private def protection := stateEqualityMeasures.protectionRule
@@ -294,28 +295,29 @@ private def roleStatuses : List FactStatus := [.established, .negated, .undeterm
 #guard stateEqualityMeasures.termEntries.get.any (fun t => t.spelling == "同工同酬" && t.declaresTerm)
 #print axioms stateEqualityMeasures.equalPayRule
 
-private def spanText (row : SentenceProjection) (span : Nat × Nat) : String :=
-  ((row.source.quotation.drop span.1).take (span.2 - span.1)).toString
-#guard (sentences.filter (·.source.provision.paragraph == "1")).all fun row =>
-  row.tree.constituentSpans.any fun life =>
-    spanText row life.span == "政治的、经济的、文化的、社会的和家庭的生活" &&
-    ["政治的", "经济的", "文化的", "社会的", "家庭的"].all (fun topic =>
-      row.tree.constituentSpans.any (fun scope =>
-        spanText row scope.span == topic && scope.parent.isSome &&
-        scope.span.1 ≥ life.span.1 && scope.span.2 ≤ life.span.2))
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article48] article48 (fun site index =>
+  if site.source.provision.paragraph == "1" then (CnLaw.Semantics.Constitution.Tests.Sources.Geometry.ofIndex index).any fun geo =>
+    geo.positions.any fun life =>
+      geo.text life == "政治的、经济的、文化的、社会的和家庭的生活" &&
+      ["政治的", "经济的", "文化的", "社会的", "家庭的"].all (fun topic =>
+        geo.positions.any (fun scope =>
+          geo.text scope == topic && scope.parent.isSome &&
+          scope.first ≥ life.first && scope.stop ≤ life.stop))
+  else true)).isSome
 
 open CnLaw.Semantics.Constitution
 open LaborAndEmployment
-#guard sentences.all fun row =>
-  let p := row.source.provision
-  let parts := row.tree.subtrees.map fun n => n.children.map (String.join ∘ Tree.tokens)
-  if p.paragraph == "1" then
-    parts.contains ["政治的、经济的、文化的、社会的和家庭的", "生活"] &&
-    parts.contains ["政治的", "、", "经济的", "、", "文化的", "、", "社会的", "和", "家庭的"] &&
-    parts.contains ["同男子", "平等", "的"]
-  else parts.contains ["保护妇女的权利和利益", "，", "实行男女同工同酬", "，", "培养和选拔妇女干部"] &&
-    parts.contains ["妇女的", "权利和利益"] && parts.contains ["同工", "同酬"] &&
-    parts.contains ["培养和选拔", "妇女干部"]
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article48] article48 (fun site index =>
+  (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun parts =>
+    let p := site.source.provision
+    if p.paragraph == "1" then
+      parts.contains ["政治的、经济的、文化的、社会的和家庭的", "生活"] &&
+      parts.contains ["政治的", "、", "经济的", "、", "文化的", "、", "社会的", "和", "家庭的"] &&
+      parts.contains ["同男子", "平等", "的"]
+    else parts.contains ["保护妇女的权利和利益", "，", "实行男女同工同酬", "，", "培养和选拔妇女干部"] &&
+      parts.contains ["妇女的", "权利和利益"] && parts.contains ["同工", "同酬"] &&
+      parts.contains ["培养和选拔", "妇女干部"]
+)).isSome
 
 private def areas48 : List ObjectId :=
   [⟨"cn.constitution.art48.political"⟩,⟨"cn.constitution.art48.economic"⟩,

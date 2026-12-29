@@ -90,6 +90,7 @@ formalized_article article43
 end CnLaw.Semantics.Constitution.RestAndLeave
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.Geometry
 import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«043-RestAndLeave»
 import CnLawNational.N.Constitution.S001.Part001
@@ -99,7 +100,7 @@ open CnLaw.Semantics.Constitution.RestAndLeave
 
 private def national :=
   CnLawNational.N.Constitution.S001.i_102.rules ++ CnLawNational.N.Constitution.S001.i_103.rules
-private def sentences := article43.reviewProjection.get.sentences
+private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article43] article43).getD []
 #guard sentences.length == 12
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (sentences.map (·.source.quotation)).eraseDups == national.map (·.quote)
@@ -160,32 +161,27 @@ private def regulation := supportRest.regulateTimeAndLeave
 #guard supportRest.termEntries.get.any (fun t => t.spelling == "工作时间" && t.declaresTerm)
 #guard supportRest.termEntries.get.any (fun t => t.spelling == "休假制度" && t.declaresTerm)
 
-private def spanText (row : SentenceProjection) (span : Nat × Nat) : String :=
-  ((row.source.quotation.drop span.1).take (span.2 - span.1)).toString
-#guard (sentences.filter (·.source.provision.paragraph == "2")).all fun row =>
-  row.tree.constituentSpans.any fun develop =>
-    spanText row develop.span == "发展劳动者休息和休养的设施" &&
-    row.tree.constituentSpans.any (fun regulate =>
-      spanText row regulate.span == "规定职工的工作时间和休假制度" && regulate.parent == develop.parent)
-private def scopedMarker (row : SentenceProjection) (phrase marker : String)
-    (siblings : List String) (within : Bool) : Bool :=
-  row.tree.constituentSpans.any fun owner =>
-    let expectedParent := if within then some owner.id else owner.parent
-    owner.phrase && owner.parent.isSome && spanText row owner.span == phrase &&
-    row.tree.constituentSpans.any (fun leaf =>
-      !leaf.phrase && spanText row leaf.span == marker && leaf.parent == some owner.id) &&
-    siblings.all (fun text => row.tree.constituentSpans.any (fun child =>
-      child.parent == expectedParent && spanText row child.span == text))
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article43] article43 (fun site index =>
+  if site.source.provision.paragraph == "2" then (CnLaw.Semantics.Constitution.Tests.Sources.Geometry.ofIndex index).any fun geo =>
+    geo.positions.any fun develop =>
+      geo.text develop == "发展劳动者休息和休养的设施" &&
+      geo.positions.any (fun regulate =>
+        geo.text regulate == "规定职工的工作时间和休假制度" && regulate.parent == develop.parent)
+  else true)).isSome
 
-#guard (sentences.filter (·.source.provision.paragraph == "1")).all fun row =>
-  scopedMarker row "休息的" "的" ["权利"] false
-#guard (sentences.filter (·.source.provision.paragraph == "2")).all fun row =>
-  scopedMarker row "发展劳动者休息和休养的设施，规定职工的工作时间和休假制度" "，"
-    ["发展劳动者休息和休养的设施", "规定职工的工作时间和休假制度"] true &&
-  scopedMarker row "劳动者休息和休养的" "的" ["设施"] false &&
-  scopedMarker row "休息和休养" "和" ["休息", "休养"] true &&
-  scopedMarker row "职工的" "的" ["工作时间和休假制度"] false &&
-  scopedMarker row "工作时间和休假制度" "和" ["工作时间", "休假制度"] true
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article43] article43 (fun site index =>
+  if site.source.provision.paragraph == "1" then (CnLaw.Semantics.Constitution.Tests.Sources.Geometry.ofIndex index).any fun geo =>
+    geo.scopedMarker "休息的" "的" ["权利"] false
+  else true)).isSome
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article43] article43 (fun site index =>
+  if site.source.provision.paragraph == "2" then (CnLaw.Semantics.Constitution.Tests.Sources.Geometry.ofIndex index).any fun geo =>
+    geo.scopedMarker "发展劳动者休息和休养的设施，规定职工的工作时间和休假制度" "，"
+      ["发展劳动者休息和休养的设施", "规定职工的工作时间和休假制度"] true &&
+    geo.scopedMarker "劳动者休息和休养的" "的" ["设施"] false &&
+    geo.scopedMarker "休息和休养" "和" ["休息", "休养"] true &&
+    geo.scopedMarker "职工的" "的" ["工作时间和休假制度"] false &&
+    geo.scopedMarker "工作时间和休假制度" "和" ["工作时间", "休假制度"] true
+  else true)).isSome
 
 #print axioms supportRest.regulateTimeAndLeave
 

@@ -103,6 +103,7 @@ formalized_article article93
 end CnLaw.Semantics.Constitution.MilitaryCommission
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Query.SourceQueries.BranchEvents
 import CnLaw.Kernel.Syntax.Query.Quantifiers
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«093-MilitaryCommission»
@@ -115,7 +116,7 @@ open CnLaw.Semantics.Constitution.RuleOfLaw
 open CnLaw.Semantics.Constitution.StateInstitution
 open CnLawNational.N.Constitution.S001
 
-private def rows93 := article93.reviewProjection.get.sentences
+private def rows93 := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article93] article93).getD []
 private def reference93 := [i_197, i_198, i_199, i_200, i_201, i_202, i_203].flatMap (·.rules)
 
 -- The independent 2018 extraction has seven printed spans, including
@@ -128,7 +129,7 @@ private def reference93 := [i_197, i_198, i_199, i_200, i_201, i_202, i_203].fla
   editions.length == 6 && editions.all fun edition =>
     let rows := rows93.filter (·.source.provision.edition == edition)
     rows.map (·.source.provision.paragraph) == ["1", "2", "3", "4"] &&
-      rows.map (fun row => String.join row.tree.tokens) ==
+      rows.map (·.source.quotation) ==
         quotes.take 1 ++ [String.join ((quotes.drop 1).take 4)] ++ quotes.drop 5
 
 private def cmc93 : ObjectId := ⟨"cn-cmc"⟩

@@ -148,13 +148,14 @@ formalized_article article47
 end CnLaw.Semantics.Constitution.CreativeFreedom
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.Geometry
 import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«047-CreativeFreedom»
 import CnLawNational.N.Constitution.S001.Part001
 
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
 open CnLaw.Semantics.Constitution.CreativeFreedom
-private def sentences := article47.reviewProjection.get.sentences
+private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article47] article47).getD []
 private def national := CnLawNational.N.Constitution.S001.i_110.rules
 private def freedom := culturalFreedoms.freedomRule
 private def libertyKinds := freedom.effect.positions.map (·.modality.value)
@@ -278,30 +279,31 @@ private def splitSupport (statusWork areaWork benefitWork : CreativeWorkKey) :=
 #guard splitSupport key otherWork key == some .undetermined
 #guard splitSupport key key otherWork == some .undetermined
 
-private def spanText (row : SentenceProjection) (span : Nat × Nat) : String :=
-  ((row.source.quotation.drop span.1).take (span.2 - span.1)).toString
-#guard (sentences.filter (·.source.quotation.startsWith "国家对于")).all fun row =>
-  row.tree.constituentSpans.any fun host =>
-    spanText row host.span == "有益于人民的创造性工作" &&
-    row.tree.constituentSpans.any (fun modifier =>
-      spanText row modifier.span == "有益于人民的" && modifier.parent == some host.id)
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article47] article47 (fun site index =>
+  if site.source.quotation.startsWith "国家对于" then (CnLaw.Semantics.Constitution.Tests.Sources.Geometry.ofIndex index).any fun geo =>
+    geo.positions.any fun host =>
+      geo.text host == "有益于人民的创造性工作" &&
+      geo.positions.any (fun modifier =>
+        geo.text modifier == "有益于人民的" && modifier.parent == some host.id)
+  else true)).isSome
 #print axioms encourageCreativeWork.supportRule
 #guard encourageCreativeWork.termEntries.get.any (fun row => row.spelling == "文化事业" && !row.declaresTerm)
 
 open CnLaw.Semantics.Constitution
 open ScienceAndTechnology CultureAndHeritage
-#guard sentences.all fun row =>
-  let p := row.source.provision
-  let same := sentences.filter fun r => r.source.provision.edition == p.edition
-  let parts := row.tree.subtrees.map fun n => n.children.map (String.join ∘ Tree.tokens)
-  p.paragraph == "1" && same.length == 2 &&
-    if row.source.quotation.startsWith "国家对于" then
-      parts.contains ["从事教育、科学、技术、文学、艺术和其他文化事业的公民的", "有益于人民的创造性工作"] &&
-      parts.contains ["有益于人民的", "创造性工作"] && parts.contains ["有益", "于人民", "的"] &&
-      parts.contains ["从事教育、科学、技术、文学、艺术和其他文化事业的", "公民"] &&
-      parts.contains ["鼓励", "和", "帮助"]
-    else parts.contains ["科学研究", "、", "文学艺术创作", "和", "其他文化活动"] &&
-      parts.contains ["文学艺术", "创作"] && parts.contains ["其他", "文化活动"]
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article47] article47 (fun site index =>
+  (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun parts =>
+    let p := site.source.provision
+    let same := sentences.filter fun r => r.source.provision.edition == p.edition
+    p.paragraph == "1" && same.length == 2 &&
+      if site.source.quotation.startsWith "国家对于" then
+        parts.contains ["从事教育、科学、技术、文学、艺术和其他文化事业的公民的", "有益于人民的创造性工作"] &&
+        parts.contains ["有益于人民的", "创造性工作"] && parts.contains ["有益", "于人民", "的"] &&
+        parts.contains ["从事教育、科学、技术、文学、艺术和其他文化事业的", "公民"] &&
+        parts.contains ["鼓励", "和", "帮助"]
+      else parts.contains ["科学研究", "、", "文学艺术创作", "和", "其他文化活动"] &&
+        parts.contains ["文学艺术", "创作"] && parts.contains ["其他", "文化活动"]
+)).isSome
 #guard encourageCreativeWork.fields == [Education.developEducation.educationDomain,
   scienceAndTechnology.science, scienceAndTechnology.technicalCharacter, developCulture.literature,
   developCulture.art, encourageCreativeWork.otherUndertaking]

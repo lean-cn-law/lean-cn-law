@@ -207,6 +207,7 @@ formalized_article article21
 end CnLaw.Semantics.Constitution.HealthAndSports
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«021-HealthAndSports»
 
@@ -215,7 +216,7 @@ open CnLaw.Semantics.Constitution.CollectiveEconomy
 open CnLaw.Semantics.Constitution.Education
 open CnLaw.Semantics.Constitution.HealthAndSports
 
-private def sentences := article21.reviewProjection.get.sentences
+private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article21] article21).getD []
 #guard sentences.length == 12
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (sentences.filter (·.source.provision.paragraph == "1")).length == 6
@@ -310,20 +311,17 @@ private def testFacilitySupport (classified : ObjectId) (typeEvidence : FactStat
   (fun act target style => if act == promoteSports.runSports && target == promoteSports.sportsActivities &&
     style == promoteSports.massParticipation then .established else .negated) == some (.duty, .established)
 
-#guard sentences.all fun row => String.join (Tree.tokens row.tree) == row.source.quotation
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article21] article21).isSome
 
-private def containsGroup (tree : Tree) (text : String) (parts : List String) : Bool :=
-  tree.subtrees.any fun node =>
-    String.join (Tree.tokens node) == text &&
-    node.children.map (fun child => String.join (Tree.tokens child)) == parts
-
-#guard (sentences.filter (·.source.provision.paragraph == "1")).all fun row =>
-  containsGroup row.tree "群众性的卫生活动" ["群众性的", "卫生", "活动"] &&
-  containsGroup row.tree "现代医药和我国传统医药" ["现代医药", "和", "我国传统医药"] &&
-  containsGroup row.tree "农村集体经济组织、国家企业事业组织和街道组织举办各种医疗卫生设施"
-    ["农村集体经济组织、国家企业事业组织和街道组织", "举办各种医疗卫生设施"]
-#guard (sentences.filter (·.source.provision.paragraph == "2")).all fun row =>
-  containsGroup row.tree "群众性的体育活动" ["群众性的", "体育", "活动"]
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article21] article21 (fun site index => if site.source.provision.paragraph == "1" then
+  (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun groups =>
+    groups.contains ["群众性的", "卫生", "活动"] && groups.contains ["现代医药", "和", "我国传统医药"] &&
+    groups.contains ["农村集体经济组织、国家企业事业组织和街道组织", "举办各种医疗卫生设施"]
+  else true)).isSome
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article21] article21 (fun site index => if site.source.provision.paragraph == "2" then
+  (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun groups =>
+    groups.contains ["群众性的", "体育", "活动"]
+  else true)).isSome
 
 open promotePublicHealth in
 #guard (healthEvidence state

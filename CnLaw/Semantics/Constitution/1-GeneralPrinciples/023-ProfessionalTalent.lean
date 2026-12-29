@@ -109,13 +109,14 @@ formalized_article article23
 end CnLaw.Semantics.Constitution.ProfessionalTalent
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«023-ProfessionalTalent»
 
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.ProfessionalTalent
 
-private def sentences := article23.reviewProjection.get.sentences
+private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article23] article23).getD []
 #guard sentences.length == 6
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard sentences.all (·.source.provision.paragraph == "1")
@@ -186,11 +187,9 @@ private def trainedPerson : ObjectId := ⟨"case.professional"⟩
     target.qualifiers == [developTalent.intellectuals]
 #guard developTalent.modernizationScope.subject == developTalent.role
 
-#guard sentences.all fun row =>
-  String.join (Tree.tokens row.tree) == row.source.quotation &&
-  row.tree.subtrees.any fun node =>
-    node.children.map (fun child => String.join (Tree.tokens child)) ==
-      ["创造条件", "，", "充分发挥他们在社会主义现代化建设中的作用"]
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article23] article23 (fun site index => index.text == site.source.quotation &&
+  (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun groups =>
+    groups.contains ["创造条件", "，", "充分发挥他们在社会主义现代化建设中的作用"])).isSome
 
 open developTalent in
 #guard expansion23 state (fun act body group =>

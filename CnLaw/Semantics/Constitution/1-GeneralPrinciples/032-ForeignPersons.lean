@@ -149,12 +149,13 @@ formalized_article article32
 end CnLaw.Semantics.Constitution.ForeignPersons
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«032-ForeignPersons»
 
 open CnLaw CnLaw.Organization CnLaw.Syntax
 open CnLaw.Semantics.Constitution.ForeignPersons
 
-private def sentences := article32.reviewProjection.get.sentences
+private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article32] article32).getD []
 #guard sentences.length == 12
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (sentences.filter (·.source.provision.paragraph == "2")).length == 6
@@ -258,17 +259,18 @@ private def linkedRequest (motivatedRequest effectiveGrant : ObjectId) :=
 #guard linkedRequest requestTwo requestOne == (.undetermined, .undetermined)
 #guard linkedRequest requestOne requestTwo == (.established, .undetermined)
 
-#guard sentences.all fun row =>
-  let groups := row.tree.subtrees.map fun n => n.children.map (String.join ∘ CnLaw.Syntax.Tree.tokens)
-  if row.source.provision.paragraph == "1" then
-    groups.contains ["在中国境内的外国人的", "合法权利和利益"] &&
-    groups.contains ["合法", "权利和利益"] &&
-    groups.contains ["在中国境内的外国人", "必须遵守中华人民共和国的法律"] &&
-    groups.contains ["必须", "遵守", "中华人民共和国的法律"]
-  else
-    groups.contains ["因为政治原因", "要求避难", "的"] &&
-    groups.contains ["因为政治原因要求避难的", "外国人"] &&
-    groups.contains ["受庇护的", "权利"]
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article32] article32 (fun site index =>
+  (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun groups =>
+    if site.source.provision.paragraph == "1" then
+      groups.contains ["在中国境内的外国人的", "合法权利和利益"] &&
+      groups.contains ["合法", "权利和利益"] &&
+      groups.contains ["在中国境内的外国人", "必须遵守中华人民共和国的法律"] &&
+      groups.contains ["必须", "遵守", "中华人民共和国的法律"]
+    else
+      groups.contains ["因为政治原因", "要求避难", "的"] &&
+      groups.contains ["因为政治原因要求避难的", "外国人"] &&
+      groups.contains ["受庇护的", "权利"]
+)).isSome
 
 open CnLaw.Semantics.Constitution
 #guard protectedItems32 ==

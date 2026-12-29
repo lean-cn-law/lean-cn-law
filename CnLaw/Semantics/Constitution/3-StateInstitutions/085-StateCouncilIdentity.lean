@@ -58,6 +58,7 @@ formalized_article article85
 end CnLaw.Semantics.Constitution.StateCouncilIdentity
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.Geometry
 import CnLaw.Kernel.Syntax.Query.SourceQueries.Cases
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«085-StateCouncilIdentity»
 import CnLawNational.N.Constitution.S001.Part002
@@ -67,16 +68,19 @@ open CnLaw.Semantics.Constitution.StateCouncilIdentity
 open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
 open CnLaw.Semantics.Constitution.CongressStatus (standing)
 
-private def rows := article85.reviewProjection.get.sentences
+private def rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article85] article85).getD []
 private def reference := CnLawNational.N.Constitution.S001.i_175.rules
 #guard rows.length == 6 && (rows.map (·.source.provision.edition)).eraseDups.length == 6
 #guard ((rows.filter (·.source.provision.edition == "2018-03-11")).map (·.source.quotation)) ==
   reference.map (·.quote)
 #guard reference.map (·.kind) == [.definition]
-#guard rows.all fun row => row.tree.children.any fun node =>
-  (String.join (Tree.tokens node)).startsWith "中华人民共和国国务院" &&
-    node.children.any (fun child => child.value.cat.dependency == some .appos &&
-      String.join (Tree.tokens child) == "即中央人民政府")
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article85] article85 (fun _ index =>
+  (CnLaw.Semantics.Constitution.Tests.Sources.Geometry.ofIndex index).any fun geo =>
+    geo.positions.any fun node => node.parent == some (index.nodes.size-1) &&
+      (geo.text node).startsWith "中华人民共和国国务院" &&
+      geo.positions.any (fun child => child.parent == some node.id &&
+        (index.nodes[child.id]?).any (fun occurrence => occurrence.row.grammar.dependency == some .appos) &&
+        geo.text child == "即中央人民政府"))).isSome
 private def realStatus (frames : List SourcePredicateFrame) : Bool :=
   match frames with
   | [execution, administration] =>

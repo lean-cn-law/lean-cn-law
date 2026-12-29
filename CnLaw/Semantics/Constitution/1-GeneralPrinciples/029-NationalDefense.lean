@@ -173,6 +173,7 @@ formalized_article article29
 end CnLaw.Semantics.Constitution.NationalDefense
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«029-NationalDefense»
 
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Semantics.Constitution
@@ -180,7 +181,7 @@ open CnLaw.Semantics.Constitution.RuleOfLaw
 open CnLaw.Semantics.Constitution.NationalDefense
 open CnLaw.Semantics.Constitution.GeneralPrinciple (popularSovereignty)
 
-private def sentences := article29.reviewProjection.get.sentences
+private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article29] article29).getD []
 #guard sentences.length == 18
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (sentences.filter (·.source.provision.paragraph == "1")).length == 12
@@ -245,16 +246,17 @@ open buildDefenseInstitutions in
           target.directQualifications.map (·.modifier.value) == [revolutionary,modernized,regularized] &&
           target.directQualifications.all (fun edge => target.qualifications.any (fun child =>
             child.governed == edge.modifier && child.role == .nmod && child.modifier.value == forces))))
-#guard sentences.all fun row =>
-  let groups := row.tree.subtrees.map fun node => node.children.map (String.join ∘ Tree.tokens)
-  if row.source.provision.paragraph == "2" then
-    groups.contains ["武装力量的", "革命化、现代化、正规化", "的"] &&
-      groups.contains ["增强", "国防力量"]
-  else if row.source.quotation.startsWith "它" then
-    groups.contains ["它的任务", "是", "巩固国防，抵抗侵略，保卫祖国，保卫人民的和平劳动，参加国家建设事业，努力为人民服务", "。"] &&
-      groups.contains ["保卫", "祖国"] && groups.contains ["保卫", "人民的和平劳动"] &&
-      groups.contains ["努力", "为人民", "服务"]
-  else groups.contains ["中华人民共和国的武装力量", "属于人民", "。"]
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article29] article29 (fun site index =>
+  (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun groups =>
+    if site.source.provision.paragraph == "2" then
+      groups.contains ["武装力量的", "革命化、现代化、正规化", "的"] &&
+        groups.contains ["增强", "国防力量"]
+    else if site.source.quotation.startsWith "它" then
+      groups.contains ["它的任务", "是", "巩固国防，抵抗侵略，保卫祖国，保卫人民的和平劳动，参加国家建设事业，努力为人民服务", "。"] &&
+        groups.contains ["保卫", "祖国"] && groups.contains ["保卫", "人民的和平劳动"] &&
+        groups.contains ["努力", "为人民", "服务"]
+    else groups.contains ["中华人民共和国的武装力量", "属于人民", "。"]
+)).isSome
 
 open constitutionalMissions in
 #guard

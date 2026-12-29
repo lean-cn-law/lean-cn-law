@@ -277,6 +277,7 @@ formalized_article article27
 end CnLaw.Semantics.Constitution.PublicService
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Kernel.Syntax.Query.SourceQueries.EffectCases
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«027-PublicService»
@@ -286,7 +287,7 @@ open CnLaw.Semantics.Constitution.RuleOfLaw
 open CnLaw.Semantics.Constitution.Education
 open CnLaw.Semantics.Constitution.PublicService
 
-private def sentences := article27.reviewProjection.get.sentences
+private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article27] article27).getD []
 #guard sentences.length == 13
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (sentences.filter (·.source.provision.paragraph == "3")).map (·.source.provision.edition) == ["2018-03-11"]
@@ -583,18 +584,18 @@ private def verifiedOath (forAppointment : ObjectId) (publicEvidence : FactStatu
 #guard verifiedOath thisAppointment .undetermined == .ok (.established, .established, .undetermined)
 #guard verifiedOath otherAppointment .established == .ok (.established, .established, .negated)
 
-#guard sentences.all fun row =>
-  let groups := row.tree.subtrees.map fun node =>
-    node.children.map fun child => String.join (Tree.tokens child)
-  match row.source.provision.paragraph with
-  | "1" => groups.contains ["工作人员的", "培训和考核制度"] &&
-      groups.contains ["不断", "提高", "工作质量和工作效率"]
-  | "2" => groups.contains ["一切", "国家机关和国家工作人员"] &&
-      groups.contains ["人民的", "意见和建议"] &&
-      groups.contains ["经常", "保持", "同人民的密切联系"] &&
-      groups.contains ["努力", "为人民", "服务"]
-  | "3" => groups.contains ["就职时", "应当", "依照法律规定", "公开", "进行", "宪法宣誓"]
-  | _ => false
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article27] article27 (fun site index =>
+  (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun groups =>
+    match site.source.provision.paragraph with
+    | "1" => groups.contains ["工作人员的", "培训和考核制度"] &&
+        groups.contains ["不断", "提高", "工作质量和工作效率"]
+    | "2" => groups.contains ["一切", "国家机关和国家工作人员"] &&
+        groups.contains ["人民的", "意见和建议"] &&
+        groups.contains ["经常", "保持", "同人民的密切联系"] &&
+        groups.contains ["努力", "为人民", "服务"]
+    | "3" => groups.contains ["就职时", "应当", "依照法律规定", "公开", "进行", "宪法宣誓"]
+    | _ => false
+)).isSome
 
 open accountableAdministration in
 #guard staffTarget.head == staffSystem &&
@@ -641,10 +642,14 @@ open serveAndAnswer in
     (run official).map (List.map (·.2.2)) ==
       some [.established, .established, .established, .undetermined, .established, .undetermined]
 
-#guard sentences.any fun row =>
-  row.source.provision.paragraph == "3" &&
-  !article27.sourceInForceAt TemporalValidity.dateClock 20180310 row.source &&
-  article27.sourceInForceAt TemporalValidity.dateClock 20180311 row.source
+#guard (do
+  let db ← (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.registryFor [article27]).toOption
+  let windows := articlePreparedWindows.windowIndex article27.domain.editions
+  let id := article27.key `constitutionalOath
+  let current ← (CnLaw.Syntax.Static.select db id (windows.selectionAtLegalDay 20180311)).toOption
+  return (CnLaw.Syntax.Static.select db id (windows.selectionAtLegalDay 20180310)).toOption.isNone &&
+    current.record.site.source.provision.paragraph == "3" &&
+    sentences.any (fun row => row.source == current.record.site.source)).getD false
 
 open constitutionalOath in
 #guard
