@@ -39,7 +39,7 @@ formalized_article article12
           model solemnCharacter : ObjectId := ⟨"cn.constitution.art12.solemnCharacter"⟩ =>
             { explanation := "表明原则的郑重性质，不直接规定限制或处罚的等级。" }
       | VERB  -- AI 层级原文：动词短语｜不可侵犯
-        | ADV "不" => model deny := Bool.not => { explanation := "否定可侵犯，不否定财产的公共性质。" }
+        | ADV "不" => model deny : SourceOperation := .booleanComplement => { explanation := "否定可侵犯，不否定财产的公共性质。" }
         | VERB  -- AI 层级原文：动词短语｜可侵犯
           | AUX "可" =>
               model permissible : Bool := true =>

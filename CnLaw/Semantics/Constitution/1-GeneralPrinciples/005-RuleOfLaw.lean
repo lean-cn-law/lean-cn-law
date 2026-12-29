@@ -233,9 +233,7 @@ formalized_article article5
           | NOUN "宪法" =>
               use_term constitutionalSupremacy.constitutionTerm as constitution =>
                 { explanation := "违反所涉法源之一。" }
-          | CCONJ "和" =>
-              model violationSources : (ObjectId → ObjectId → ObjectId × ObjectId) :=
-                Prod.mk =>
+          | CCONJ "和" as violationSources,
                   { explanation := "并列两项守法依据，任一违反事实须落在同一行为上。" }
           | NOUN "法律" .conj =>
               model laws := complianceDuty.laws =>
@@ -243,7 +241,7 @@ formalized_article article5
         | PART "的",
                 { explanation := "把违反事实限定到待判断的行为，其他行为的证据不代入。" }
       | NOUN "行为" =>
-          model matchesConduct : (ObjectId → ObjectId → Bool) := (· == ·) =>
+          model matchesConduct : SourceOperation := .sameObject =>
             { explanation := "触发义务的违规证据必须属于本次判断的同一行为，不能用别的行为代替。" }
     | PUNCT "，"
     | VERB  -- AI 层级原文：动词短语｜必须予以追究

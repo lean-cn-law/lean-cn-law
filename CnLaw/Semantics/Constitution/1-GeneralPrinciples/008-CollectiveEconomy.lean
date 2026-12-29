@@ -121,9 +121,7 @@ formalized_article article8
         | NOUN "农业生产合作社" export_term agriculturalCooperativeTerm =>
             model cooperatives : ObjectId := ⟨"cn.constitution.art8.agriculturalProductionCooperatives"⟩ =>
               { explanation := "早期原文明确列举的组织形态。" }
-        | CCONJ "和" =>
-            model earlyCoordination : (List ObjectId → ObjectId → List ObjectId) :=
-              List.concat =>
+        | CCONJ "和" as earlyCoordination,
                 { explanation := "连接人民公社、农业生产合作社与其后的合作经济。" }
       | NOUN retained_from .amended1993 through .amended1993 as householdForm  -- AI 层级原文：名词短语｜家庭联产承包为主的责任制和
         | NOUN export_term contractedResponsibilityTerm  -- AI 层级原文：名词短语｜家庭联产承包为主的责任制
@@ -147,9 +145,7 @@ formalized_article article8
           | NOUN "责任制" =>
               model responsibility : ObjectId := ⟨"cn.constitution.art8.householdContractResponsibility"⟩ =>
                 { explanation := "只在 1993 年原句作为并列成分，不替代 1999 年的双层体制。" }
-        | CCONJ "和" =>
-            model historicCoordination : (List ObjectId → ObjectId → List ObjectId) :=
-              List.concat =>
+        | CCONJ "和" as historicCoordination,
                 { explanation := "连接家庭联产承包责任制与其后的合作经济。" }
       | NOUN  -- AI 层级原文：名词短语｜其他生产、供销、信用、消费等各种形式的合作经济
         | DET "其他" through .amended1988 =>

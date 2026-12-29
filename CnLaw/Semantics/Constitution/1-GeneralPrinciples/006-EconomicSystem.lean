@@ -21,20 +21,20 @@ formalized_article article6
   where
   | S publicOwnershipFoundation source 6 "1"
     -- AI 层级原文：句子｜中华人民共和国的社会主义经济制度的基础是生产资料的社会主义公有制，即全民所有制和劳动群众集体所有制。
-    | NOUN model basisOf := PropertyAttribution.mk  -- AI 层级原文：名词短语｜中华人民共和国的社会主义经济制度的基础
+    | NOUN model basisOf : SourceOperation := .attribution  -- AI 层级原文：名词短语｜中华人民共和国的社会主义经济制度的基础
       | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜中华人民共和国的社会主义经济制度的
-        | NOUN model nationalSystem := PropertyAttribution.mk  -- AI 层级原文：名词短语｜中华人民共和国的社会主义经济制度
+        | NOUN model nationalSystem : SourceOperation := .attribution  -- AI 层级原文：名词短语｜中华人民共和国的社会主义经济制度
           | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜中华人民共和国的
             | PROPN "中华人民共和国" => use_term stateNature.prcTerm as state =>
                 { explanation := "复用第一条国家主体；这里限定经济制度的归属。" }
             | PART "的", { explanation := "国家限定整个经济制度。" }
-          | NOUN export_term economicSystemTerm model economicSystemCharacter := PropertyAttribution.mk
+          | NOUN export_term economicSystemTerm model economicSystemCharacter : SourceOperation := .attribution
             -- AI 层级原文：名词短语｜社会主义经济制度
             , { description := "被说明其基础的是整个社会主义经济制度，不等同于某一个所有制形式。" }
             | NOUN "社会主义" .nmod =>
                 use_term stateNature.socialismTerm as systemDescription =>
                   { explanation := "这里限定经济制度，不把它代替本句具体的经济制度概念。" }
-            | NOUN model economicDomainCharacter := PropertyAttribution.mk  -- AI 层级原文：名词短语｜经济制度
+            | NOUN model economicDomainCharacter : SourceOperation := .attribution  -- AI 层级原文：名词短语｜经济制度
               | NOUN "经济" .compound =>
                   model economicDomain : ObjectId := ⟨"cn.constitution.art6.economicDomain"⟩ =>
                     { explanation := "限定制度属于经济，区别于法律或政治制度。" }

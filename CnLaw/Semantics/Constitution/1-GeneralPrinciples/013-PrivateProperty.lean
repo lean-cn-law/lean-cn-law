@@ -93,12 +93,11 @@ formalized_article article13
                 { explanation := "本款保障的是公民的合法私有财产；具体财产和权利人须查证。" }
     | VERB  -- AI 层级原文：动词短语｜不受侵犯
       | ADV "不" =>
-          model negate := Bool.not =>
+          model negate : SourceOperation := .booleanComplement =>
             { explanation := "否定受侵犯的可容许性，不证明现实中没有侵犯。" }
       | VERB  -- AI 层级原文：动词短语｜受侵犯
         | AUX "受" =>
-            model patientOf : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
-              PropertyAttribution.mk =>
+            model patientOf : SourceOperation := .attribution =>
                 { explanation := "财产为受事，未指定侵害人。" }
         | VERB "侵犯" =>
             model infringement : ObjectId := ⟨"cn.constitution.art13.privatePropertyInfringement"⟩ =>

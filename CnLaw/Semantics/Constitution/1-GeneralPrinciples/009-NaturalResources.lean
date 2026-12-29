@@ -119,14 +119,14 @@ formalized_article article9
                     { explanation := "这里只表达法定集体所有，不能以承包或管理代替。" }
               , { description := "是依法认定的集体所有，不由资源名称或经营方式推定。" }
           | PART "的" =>
-              model byLaw := FactStatus.and =>
+              model byLaw : SourceOperation := .conjunction =>
                   { explanation := "法律依据与集体所有证据共同限定例外。" }
         | NOUN .any as exceptionResources condition  -- AI 层级原文：名词短语｜森林和山岭、草原、荒地、滩涂
           | NOUN "森林" =>
               model exceptionForest := resourceOwnership.forest =>
                 { explanation := "复用前句的资源类别；这一类只有依法集体所有才除外。" }
           | CCONJ "和" =>
-              model exceptionKinds := FactStatus.or =>
+              model exceptionKinds : SourceOperation := .disjunction =>
                   { explanation := "就一项资源核查，五类中任一类均可进入例外审查。" }
           | NOUN "山岭" .conj =>
               model exceptionMountain := resourceOwnership.mountain =>
