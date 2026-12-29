@@ -134,6 +134,7 @@ formalized_article article79
 end CnLaw.Semantics.Constitution.PresidentialElection
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Query.Quantifiers
 import CnLaw.Kernel.Syntax.Query.SourceQueries.BranchEvents
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«079-PresidentialElection»
@@ -143,7 +144,7 @@ open CnLaw.Semantics.Constitution.PresidentialElection
 open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
 open CnLaw.Semantics.Constitution.CongressStatus (standing)
 
-private def rows := article79.reviewProjection.get.sentences
+private def rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article79] article79).getD []
 private def reference := CnLawNational.N.Constitution.S001.i_164.rules ++ CnLawNational.N.Constitution.S001.i_165.rules ++ CnLawNational.N.Constitution.S001.i_166.rules
 #guard rows.length == 18 && (rows.map (·.source.provision.edition)).eraseDups.length == 6
 #guard ((rows.filter (·.source.provision.edition == "2018-03-11")).map (·.source.quotation)) ==

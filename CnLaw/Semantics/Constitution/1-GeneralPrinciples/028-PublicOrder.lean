@@ -144,13 +144,14 @@ formalized_article article28
 end CnLaw.Semantics.Constitution.PublicOrder
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.Geometry
 import CnLaw.Kernel.Syntax.Query.SourceQueries.Cases
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«028-PublicOrder»
 
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.LegalModel CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.PublicOrder
 
-private def sentences := article28.reviewProjection.get.sentences
+private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article28] article28).getD []
 #guard sentences.length == 6
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard sentences.all (·.source.provision.paragraph == "1")
@@ -167,11 +168,10 @@ private def sentences := article28.reviewProjection.get.sentences
   m.expected.2.2.1 (.established, .established, .negated, .negated, .undetermined) == .undetermined &&
   m.expected.2.2.2.1 (.established, .undetermined) == .undetermined)
 
-#guard (sentences.filter fun row => ["1999-03-15", "2004-03-14", "2018-03-11"].contains
-  row.source.provision.edition).all fun row =>
-  row.tree.subtrees.any (fun node => node.children.map (String.join ∘ Tree.tokens) ==
-    ["叛国和其他危害国家安全的", "犯罪活动"])
-
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article28] article28 (fun site index => if ["1999-03-15", "2004-03-14", "2018-03-11"].contains site.source.provision.edition then
+  (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun groups =>
+    groups.contains ["叛国和其他危害国家安全的", "犯罪活动"]
+  else true)).isSome
 private def securityQuery (e : Edition) (named : ObjectId) (criminalStatus sanctionCrime : FactStatus) :=
   (maintainPublicOrder.modelAt e).map fun m =>
     m.expected.2.2.2.2.1 .established maintainPublicOrder.state (fun id =>
@@ -244,20 +244,24 @@ private def reviewedCase (classified : ObjectId) (conviction : FactStatus) :=
 private def orderEditions : List Edition :=
   [.enacted1982, .amended1988, .amended1993, .amended1999, .amended2004, .amended2018]
 
-#guard sentences.all fun row =>
-  let groups := row.tree.subtrees.map fun node => node.children.map (String.join ∘ Tree.tokens)
-  groups.contains ["维护", "社会秩序"] &&
-  groups.contains ["危害", "社会治安"] && groups.contains ["破坏", "社会主义经济"] &&
-  groups.contains ["危害社会治安", "、", "破坏社会主义经济", "和", "其他犯罪", "的"] &&
-  groups.contains ["惩办和改造", "犯罪分子"] &&
-  (if ["1982-12-04", "1988-04-12", "1993-03-29"].contains row.source.provision.edition then
-    groups.contains ["叛国和其他反革命的", "活动"]
-  else groups.contains ["危害", "国家安全"] &&
-      groups.contains ["危害国家安全", "的"] && groups.contains ["犯罪", "活动"] &&
-      row.tree.subtrees.any (fun node => node.value.cat.dependency == some .acl &&
-        String.join (Tree.tokens node) == "危害国家安全的" &&
-        node.subtrees.any (fun target => target.value.cat.dependency == some .obj &&
-          String.join (Tree.tokens target) == "国家安全")))
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article28] article28 (fun site index =>
+  (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun groups =>
+    groups.contains ["维护", "社会秩序"] &&
+    groups.contains ["危害", "社会治安"] && groups.contains ["破坏", "社会主义经济"] &&
+    groups.contains ["危害社会治安", "、", "破坏社会主义经济", "和", "其他犯罪", "的"] &&
+    groups.contains ["惩办和改造", "犯罪分子"] &&
+    (if ["1982-12-04", "1988-04-12", "1993-03-29"].contains site.source.provision.edition then
+      groups.contains ["叛国和其他反革命的", "活动"]
+    else groups.contains ["危害", "国家安全"] &&
+        groups.contains ["危害国家安全", "的"] && groups.contains ["犯罪", "活动"] &&
+        (CnLaw.Semantics.Constitution.Tests.Sources.Geometry.ofIndex index).any fun geo =>
+          geo.positions.any fun node =>
+            (index.nodes[node.id]?).any (fun occurrence => occurrence.row.grammar.dependency == some .acl) &&
+            geo.text node == "危害国家安全的" &&
+            geo.positions.any (fun target => (index.nodes[target.id]?).any
+              (fun occurrence => occurrence.row.grammar.dependency == some .obj) &&
+              geo.text target == "国家安全" && target.first >= node.first && target.stop <= node.stop && target.id < node.id))
+)).isSome
 
 open maintainPublicOrder in
 #guard orderEditions.all fun e =>

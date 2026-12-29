@@ -97,6 +97,7 @@ formalized_article article46
 end CnLaw.Semantics.Constitution.EducationRights
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.Geometry
 import CnLaw.Kernel.Syntax.Query.SourceQueries.Contracts
 import CnLaw.Kernel.Syntax.Query.SourceQueries.EffectCases
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«046-EducationRights»
@@ -105,7 +106,7 @@ import CnLawNational.N.Constitution.S001.Part001
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax
 open CnLaw.Semantics.Constitution.EducationRights
 
-private def sentences := article46.reviewProjection.get.sentences
+private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article46] article46).getD []
 private def national := CnLawNational.N.Constitution.S001.i_108.rules ++ CnLawNational.N.Constitution.S001.i_109.rules
 #guard sentences.length == 12
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
@@ -183,45 +184,45 @@ private def dimensions46 : Option (List ObjectId) :=
 #guard dimension ⟨"not-enumerated"⟩ (fun _ => .negated) == .ok .negated
 #guard dimension ⟨"separately-evidenced"⟩ (fun _ => .established) == .ok .established
 
-private def spanText (row : SentenceProjection) (span : Nat × Nat) : String :=
-  ((row.source.quotation.drop span.1).take (span.2 - span.1)).toString
-#guard (sentences.filter (·.source.provision.paragraph == "2")).all fun row =>
-  row.tree.constituentSpans.any fun audience =>
-    spanText row audience.span == "青年、少年、儿童" &&
-    row.tree.constituentSpans.any (fun development =>
-      spanText row development.span == "在品德、智力、体质等方面全面发展" &&
-        development.parent == audience.parent)
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article46] article46 (fun site index =>
+  if site.source.provision.paragraph == "2" then (CnLaw.Semantics.Constitution.Tests.Sources.Geometry.ofIndex index).any fun geo =>
+    geo.positions.any fun audience =>
+      geo.text audience == "青年、少年、儿童" &&
+      geo.positions.any (fun development =>
+        geo.text development == "在品德、智力、体质等方面全面发展" &&
+          development.parent == audience.parent)
+  else true)).isSome
 
 
-private def markerUnder (row : SentenceProjection) (phrase marker : String) : Bool :=
-  row.tree.constituentSpans.any fun parent =>
-    parent.phrase && spanText row parent.span == phrase &&
-    row.tree.constituentSpans.any (fun child =>
-      !child.phrase && spanText row child.span == marker && child.parent == some parent.id)
 
-#guard (sentences.filter (·.source.provision.paragraph == "1")).all fun row =>
-  markerUnder row "受教育的" "的" && markerUnder row "权利和义务" "和" &&
-  row.tree.constituentSpans.any (fun subjectMatter =>
-    spanText row subjectMatter.span == "受教育的" && subjectMatter.parent.isSome &&
-    row.tree.constituentSpans.any (fun scope =>
-      spanText row scope.span == "权利和义务" && scope.parent == subjectMatter.parent &&
-      ["权利", "义务"].all (fun label => row.tree.constituentSpans.any (fun node =>
-        spanText row node.span == label && node.parent == some scope.id))))
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article46] article46 (fun site index =>
+  if site.source.provision.paragraph == "1" then (CnLaw.Semantics.Constitution.Tests.Sources.Geometry.ofIndex index).any fun geo =>
+    geo.markerUnder "受教育的" "的" && geo.markerUnder "权利和义务" "和" &&
+    geo.positions.any (fun subjectMatter =>
+      geo.text subjectMatter == "受教育的" && subjectMatter.parent.isSome &&
+      geo.positions.any (fun scope =>
+        geo.text scope == "权利和义务" && scope.parent == subjectMatter.parent &&
+        ["权利", "义务"].all (fun label => geo.positions.any (fun node =>
+          geo.text node == label && node.parent == some scope.id))))
+  else true)).isSome
 
-#guard (sentences.filter (·.source.provision.paragraph == "2")).all fun row =>
-  markerUnder row "青年、少年、儿童" "、" &&
-  markerUnder row "品德、智力、体质" "、" &&
-  markerUnder row "品德、智力、体质等方面" "等" &&
-  markerUnder row "在品德、智力、体质等方面" "在"
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article46] article46 (fun site index =>
+  if site.source.provision.paragraph == "2" then (CnLaw.Semantics.Constitution.Tests.Sources.Geometry.ofIndex index).any fun geo =>
+    geo.markerUnder "青年、少年、儿童" "、" &&
+    geo.markerUnder "品德、智力、体质" "、" &&
+    geo.markerUnder "品德、智力、体质等方面" "等" &&
+    geo.markerUnder "在品德、智力、体质等方面" "在"
+  else true)).isSome
 
 open CnLaw.Semantics.Constitution
-#guard sentences.all fun row =>
-  let p := row.source.provision
-  let parts := row.tree.subtrees.map fun n => n.children.map (String.join ∘ Tree.tokens)
-  if p.paragraph == "1" then parts.contains ["受教育的", "权利和义务"]
-  else parts.contains ["培养", "青年、少年、儿童", "在品德、智力、体质等方面全面发展"] &&
-    parts.contains ["品德、智力、体质", "等", "方面"] &&
-    parts.contains ["在品德、智力、体质等方面", "全面发展"]
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article46] article46 (fun site index =>
+  (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun parts =>
+    let p := site.source.provision
+    if p.paragraph == "1" then parts.contains ["受教育的", "权利和义务"]
+    else parts.contains ["培养", "青年、少年、儿童", "在品德、智力、体质等方面全面发展"] &&
+      parts.contains ["品德、智力、体质", "等", "方面"] &&
+      parts.contains ["在品德、智力、体质等方面", "全面发展"]
+)).isSome
 #guard education.effect.positions.all (fun position => position.contents.all (fun frame =>
   frame.membersAt? .obj == some [Education.developEducation.educationDomain]))
 private def event46 : ObjectId := ⟨"event"⟩

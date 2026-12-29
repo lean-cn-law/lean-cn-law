@@ -91,6 +91,7 @@ formalized_article article31
 end CnLaw.Semantics.Constitution.GeneralPrinciple
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization
@@ -103,7 +104,7 @@ open CnLaw.Semantics.Constitution.LocalOrgans
 open CnLaw.Semantics.Constitution.GeneralPrinciple (article31 divisionOutline establishSpecialRegion prescribeSpecialRegionSystem)
 open CnLaw.Semantics.OrganizationAuthority (npcOrgId)
 
-private def sentences := article31.reviewProjection.get.sentences
+private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article31] article31).getD []
 #guard sentences.length == 12
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard sentences.all (·.source.provision.paragraph == "1")
@@ -227,14 +228,15 @@ private def enactedIn (region proposal : ObjectId) (status : FactStatus) :=
 #guard regimePath (.object npcOrgId) establishSpecialRegion.region ⟨"not-a-law"⟩
   (fun _ => .established) == .negated
 
-#guard sentences.all fun row =>
-  let groups := row.tree.subtrees.map fun n => n.children.map (String.join ∘ CnLaw.Syntax.Tree.tokens)
-  if row.source.quotation.startsWith "国家" then
-    groups.contains ["在必要时", "得", "设立", "特别行政区"]
-  else
-    groups.contains ["在特别行政区内", "实行", "的"] &&
-    groups.contains ["在特别行政区内实行的", "制度"] &&
-    groups.contains ["按照具体情况", "由全国人民代表大会", "以法律", "规定"]
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article31] article31 (fun site index =>
+  (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun groups =>
+    if site.source.quotation.startsWith "国家" then
+      groups.contains ["在必要时", "得", "设立", "特别行政区"]
+    else
+      groups.contains ["在特别行政区内", "实行", "的"] &&
+      groups.contains ["在特别行政区内实行的", "制度"] &&
+      groups.contains ["按照具体情况", "由全国人民代表大会", "以法律", "规定"]
+)).isSome
 
 -- 必要性、制定路径均已核实，仍需各自行为的独立证据。
 private def establishmentFact (region : ObjectId) (status : FactStatus) :=

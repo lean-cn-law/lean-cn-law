@@ -344,6 +344,7 @@ formalized_article article19
 end CnLaw.Semantics.Constitution.Education
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Query.SourceQueries.EffectCases
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«019-Education»
 
@@ -423,7 +424,7 @@ private def promotionEvidence19 (actor : ObjectId)
   let [observed] := qualification.participants | none
   return (modality,observed.status)
 
-private def sentences := article19.reviewProjection.get.sentences
+private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article19] article19).getD []
 #guard sentences.length == 30
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard [1, 2, 3, 4, 5].all fun p => (sentences.filter (·.source.provision.paragraph == toString p)).length == 6
@@ -608,17 +609,14 @@ open promotePutonghua in
       frames.any fun frame => (changed.qualifyingPredications? frame []).any fun qualifications =>
         qualifications.any (fun q => q.predicate.predicate == some promotePutonghua.commonUsage))
 
-private def childrenFor (tree : Tree) (text : String) (expected : List String) : Bool :=
-  tree.subtrees.any (fun phrase =>
-    String.join (Tree.tokens phrase) == text &&
-    phrase.children.map (fun child => String.join (Tree.tokens child)) == expected)
+#guard (sentences.filter (·.identity == article19.key `encourageSocialEducation)).length == 6 &&
+  (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article19] article19 (fun site index => if site.identity == article19.key `encourageSocialEducation then
+    (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun groups =>
+      groups.contains ["国家", "企业事业组织"] && groups.contains ["企业事业", "组织"] &&
+      groups.contains ["企业", "事业"]
+    else true)).isSome
 
-#guard (sentences.filter (·.legacyDeclarationKey == `encourageSocialEducation)).all (fun row =>
-  childrenFor row.tree "国家企业事业组织" ["国家", "企业事业组织"] &&
-  childrenFor row.tree "企业事业组织" ["企业事业", "组织"] &&
-  childrenFor row.tree "企业事业" ["企业", "事业"])
-
-#guard sentences.all fun row => String.join (Tree.tokens row.tree) == row.source.quotation
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article19] article19).isSome
 #guard (educationRows19 "1" .established developEducation.state (fun _ _ => .established)
     (fun _ _ aspect => if aspect == GeneralPrinciple.popularSovereignty.holder then .undetermined
                        else .established)).map

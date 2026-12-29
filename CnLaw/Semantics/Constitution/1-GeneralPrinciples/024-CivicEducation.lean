@@ -304,6 +304,7 @@ formalized_article article24
 end CnLaw.Semantics.Constitution.CivicEducation
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Query.SourceQueries.EffectCases
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«024-CivicEducation»
 
@@ -367,7 +368,7 @@ open buildCivicCulture in
     [(idealEducation,[ideals]),(ethicsEducation,[ethics]),(culturalEducation,[culture]),
       (sharedEducation,[discipline,legalEducation])])
 
-private def sentences := article24.reviewProjection.get.sentences
+private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article24] article24).getD []
 #guard sentences.length == 12
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (sentences.filter (·.source.provision.paragraph == "1")).length == 6
@@ -474,7 +475,7 @@ private def unbindCivicWord (key : Lean.Name) (tree : ClauseTree ReviewTypeBindi
   (changed.components.map (·.text)) == (original.components.map (·.text)) &&
     (civicAdvocacy.retainedSource.evaluate .amended2018 changed).isNone
 
-#guard sentences.all fun row => String.join (Tree.tokens row.tree) == row.source.quotation
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article24] article24).isSome
 
 private def swapCivicKeys (left right : Lean.Name) (tree : ClauseTree ReviewTypeBinding) : ClauseTree ReviewTypeBinding :=
   tree.fold fun label children =>
