@@ -38,6 +38,36 @@ def Cursor.objectStandard [DecidableEq E] (object : Cursor s) : Except Failure (
   return ⟨← (← object.nominalHead).objectId,← verb.objectId,← (← other.nominalHead).objectId,
     direction,verb,other⟩
 
+/-- Observe the standard at its actual source-defined endpoints. -/
+def ObjectStandard.assess (r : ObjectStandard s)
+    (observe : ObjectId → ObjectId → ObjectId → FactStatus) : FactStatus :=
+  r.orientation.observation (observe r.subject r.relation r.reference)
+    (observe r.reference r.relation r.subject)
+
+/-- Applicability, independent action evidence, and attainment of the
+object's standard answer different questions about the selected duty. -/
+structure StandardPerformance where
+  due : FactStatus
+  action : FactStatus
+  standard : FactStatus
+  deriving BEq
+
+def Predication.standardPerformance [DecidableEq E] (p : Predication s)
+    (scope : FactStatus) (actor : ObjectId)
+    (performed : ObjectId → ObjectId → FactStatus)
+    (present : ObjectId → FactStatus)
+    (observe : ObjectId → ObjectId → ObjectId → FactStatus) :
+    Except Failure StandardPerformance := do
+  unless p.modality == some .duty do throw .wrongSource
+  let r ← p.object.objectStandard
+  let [subject] ← p.subjectMembers | throw .conflict
+  let owner ← (← subject.nominalHead).objectId
+  let action ← p.predicate.objectId
+  unless p.distributed.isEmpty do throw .missingEvidence
+  let due := scope.and (.ofBool (actor == owner))
+  return ⟨due,due.and (performed action r.subject),
+    due.and ((present r.subject).and (r.assess observe))⟩
+
 /-- Pool both directions *before* checking agreement. An affirmative
 reverse observation must not mask conflicting direct observations. -/
 def ObjectStandard.assessAt (r : ObjectStandard s)

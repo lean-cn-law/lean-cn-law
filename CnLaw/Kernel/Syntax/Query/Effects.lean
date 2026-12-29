@@ -315,11 +315,8 @@ def qualification (target : QualifiedObject)
   match (p.reference.singleBindingAt? .obl).bind (·.value) with
   | none => .undetermined
   | some reference =>
-    let direct := observe target.subject p.key reference
-    if p.orientation == .directed then direct else
-    match direct, observe reference p.key target.subject with
-    | .undetermined, other | other, .undetermined => other
-    | a, b => if a == b then a else .undetermined
+    p.orientation.observation (observe target.subject p.key reference)
+      (observe reference p.key target.subject)
 
 def qualificationAt (target : QualifiedObject) (evidence : EvidenceAt Instant) : FactStatus :=
   let p := target.property

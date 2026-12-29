@@ -841,9 +841,20 @@ private def Cursor.nominalQualificationOccurrences (c : Cursor s) :
     return ← group.members.mapM fun m => do (← m.nominalHead).objectOccurrence
   return [← (← c.nominalHead).objectOccurrence]
 
+/-- Read the actual local predicate's lexical manner modifiers once per
+predication; these are separate from the nominal target qualifiers. -/
+private def Predication.mannerOccurrences (frame : Predication s) :
+    Except Failure (List SourceObjectOccurrence) := do
+  let some host := frame.predicate.parent? | throw .wrongSource
+  let some parts := host.children | throw .invalidTree
+  (parts.filter fun c => c.node.row.grammar.dependency == some .advmod &&
+      !c.node.row.grammar.adjunction).mapM fun c => do
+    unless c.node.children.isEmpty && c.node.row.grammar.category == .lex .ADV do throw .wrongSource
+    c.objectOccurrence
+
 private def BoundTarget.participationUsing (target : BoundTarget s)
     (op : SourcePredicateOccurrence) (actors : List SourceObjectOccurrence) (event : T)
-    (beneficiary : Option ObjectId) : Except Failure (List (FactKey T)) := do
+    (beneficiary : Option ObjectId) (manners : List SourceObjectOccurrence) : Except Failure (List (FactKey T)) := do
   if target.hasCollectiveNominalAttachment then throw .missingEvidence
   let patient ← (← target.member.nominalHead).objectOccurrence
   let mut qualifiers := []
@@ -857,7 +868,38 @@ private def BoundTarget.participationUsing (target : BoundTarget s)
   let groups := if relative.isEmpty then [[]] else relative.map (fun q => [q])
   return groups.flatMap fun clause => actors.map fun actor => ⟨s.record.site,target.member.id,event,.participation {
     predicate := op, subject := actor, role := .grammaticalSubject,
-    participant := actor, target := patient, qualifiers, beneficiary, relative := clause }⟩
+    participant := actor, target := patient, qualifiers, beneficiary, relative := clause, manner := manners }⟩
+
+/-- Observation demands for one selected target; all targets of a frame
+can reuse the prepared predicate, actors and local manners. -/
+def BoundTarget.participationDemands (target : BoundTarget s) (event : T)
+    (beneficiary : Option ObjectId := none) : Except Failure (List (FactKey T)) := do
+  let op ← target.frame.predicate.predicateOccurrence
+  let actors ← (← target.frame.subjectMembers).mapM fun c => do (← c.nominalHead).objectOccurrence
+  let manners ← target.frame.mannerOccurrences
+  target.participationUsing op actors event beneficiary manners
+
+/-- Read each actual distributed or local condition at its source. A
+structural nominal qualifier is already represented by participation; an
+unrecognized non-nominal modifier cannot supply an unconditional result. -/
+def BoundTarget.conditionAssessment (target : BoundTarget s) (facts : Facts) :
+    Except Failure ConditionAssessment := do
+  let mut plans := []
+  for modifier in target.modifiers do
+    let .ok part := interpretAssessmentAt (s := s) modifier.id modifier.node modifier.located |
+      throw .wrongSource
+    match part with
+    | some plan => plans := plans ++ [plan]
+    | none =>
+      unless target.nominalAttachments.any (·.id == modifier.id) do throw .missingEvidence
+  if plans.isEmpty then return ⟨.established,[],[]⟩
+  let .ok combined := CompiledCondition.ofChildren ConditionAssessment.group (some .all) plans |
+    throw .wrongSource
+  match combined with
+  | none => return ⟨.established,[],[]⟩
+  | some plan =>
+    unless plan.inputs.eraseDups == plan.inputs do throw .conflict
+    return plan.evaluate facts
 
 /-- Each subject/target/relative branch has an independent observation.
 A shared relative clause supplies its own subject; the host subject and
@@ -866,8 +908,9 @@ def Predication.participationDemands (frame : Predication s) (event : T)
     (beneficiary : Option ObjectId := none) : Except Failure (List (FactKey T)) := do
   let op ← frame.predicate.predicateOccurrence
   let actors ← (← frame.subjectMembers).mapM fun c => do (← c.nominalHead).objectOccurrence
+  let manners ← frame.mannerOccurrences
   unless frame.distributed.isEmpty do throw .missingEvidence
-  return (← (← frame.targets).mapM (fun target => target.participationUsing op actors event beneficiary)).flatten
+  return (← (← frame.targets).mapM (fun target => target.participationUsing op actors event beneficiary manners)).flatten
 
 /-- The qualification of the concrete beneficiary is a separate source
 question from the conduct of any provider. Without an explicit body no
@@ -936,6 +979,7 @@ def Predication.beneficiaryDemands (frame : Predication s) (event : T) (person :
     Except Failure (List (BeneficiaryParticipation T)) := do
   let op ← frame.predicate.predicateOccurrence
   let actors ← (← frame.subjectMembers).mapM fun c => do (← c.nominalHead).objectOccurrence
+  let manners ← frame.mannerOccurrences
   unless frame.distributed.isEmpty do throw .missingEvidence
   let mut scopes : List (Nat × BeneficiaryScope T) := []
   let mut results := []
@@ -947,7 +991,7 @@ def Predication.beneficiaryDemands (frame : Predication s) (event : T) (person :
     if (scopes.lookup source.id).isNone then
       scopes := (source.id,eligibility) :: scopes
     results := results ++ [⟨← (← source.nominalHead).objectOccurrence, eligibility,
-      ← target.participationUsing op actors event (some person)⟩]
+      ← target.participationUsing op actors event (some person) manners⟩]
   return results
 
 /-- A single actual thematic participant group belongs to the ascribed

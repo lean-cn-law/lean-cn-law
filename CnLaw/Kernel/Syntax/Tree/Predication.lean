@@ -371,6 +371,10 @@ private def embeddedMembers (clause : Cursor s) : Except Failure (List (Cursor s
 
 def Cursor.relativePredications (clause : Cursor s) : Except Failure (List (EmbeddedPredication s)) := do
   let g := clause.node.row.grammar
+  -- An explicitly verbal lexical relative is itself the selected predicate.
+  -- A missing expressed participant is not the host's participant.
+  if g.dependency == some .acl && g.category == .lex .VERB && clause.node.children.isEmpty then
+    return [⟨clause,clause,none,none,[]⟩]
   unless g.adjunction && g.dependency == some .acl &&
       [PhraseStructure.Cat.S,.lex .VERB].contains g.category do throw .wrongSource
   (← embeddedMembers clause).mapM (embeddedAt clause)

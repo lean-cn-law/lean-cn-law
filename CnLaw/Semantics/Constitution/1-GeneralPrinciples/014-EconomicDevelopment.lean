@@ -136,7 +136,7 @@ formalized_article article14
       | ADP "以" => model goalRole : ArgumentStructure.ThetaRole := .goal =>
             { explanation := "保留「以」引出的目的与主谓语的区别；只有显式竞争读法才可把末项纳入目的。" }
       | VERB .xcomp  -- AI 层级原文：动词短语｜不断提高劳动生产率和经济效益
-        | ADV "不断" =>
+        | ADV "不断" .advmod =>
             model continuously : ObjectId :=
               ⟨"cn.constitution.art14.continuously"⟩ =>
                 { explanation := "不断限定提高两个指标，不另设时间阈值。" }
@@ -167,7 +167,7 @@ formalized_article article14
           model developMain : ObjectId := ⟨"cn.constitution.art14.developProductiveForces"⟩ =>
             { explanation := "默认主谓语；不同于目的从句中的提高。" }
       | NOUN .obj export_term productiveForcesTerm  -- AI 层级原文：名词短语｜社会生产力
-        | NOUN "社会" =>
+        | NOUN "社会" .nmod =>
             model socialScope : ObjectId := ⟨"cn.constitution.art14.socialProductionScope"⟩ =>
               { explanation := "限定生产力的层面，不把个人产量直接当成社会生产力。" }
         | NOUN "生产力" =>
@@ -347,384 +347,435 @@ formalized_article article14
 end CnLaw.Semantics.Constitution.EconomicDevelopment
 
 /- CNLAW-EMBEDDED-TESTS
-import CnLaw.Kernel.Syntax.Query.SourceQueries.EffectCases
-import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
+import CnLaw.Kernel.Syntax.Tree.Relation
+import CnLaw.Kernel.Syntax.Tree.Qualification
+import CnLaw.Kernel.Syntax.Tree.Attachments
+import CnLaw.Semantics.Constitution.Tests.Sources.Geometry
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«014-EconomicDevelopment»
 
-open CnLaw CnLaw.Organization CnLaw.Syntax CnLaw.Semantics.Constitution CnLaw.LegalModel
-open CnLaw.Semantics.Constitution.EconomicDevelopment
+namespace CnLaw.ConstitutionArticle14Checks
+open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static CnLaw.LegalModel
+open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.EconomicDevelopment
+open CnLaw.Semantics.Constitution.Tests.Sources
 
-private def sentences := article14.reviewProjection.get.sentences
-#guard sentences.length == 20
-#guard (sentences.filter (·.source.provision.paragraph == "4")).map (·.source.provision.edition)
+private def inputs := [GeneralPrinciple.article1, GeneralPrinciple.article2,
+  EthnicRelations.article4, EconomicSystem.article6, article14]
+private def database := History.registryFor inputs
+private def id14 (suffix : String) : ObjectId := ⟨"cn.constitution.art14." ++ suffix⟩
+private def state14 : ObjectId := ⟨"cn-prc"⟩
+private def values14 := [FactStatus.established,.negated,.undetermined]
+private def sites14 := (HistoricalCorpus.checkedSites inputs article14).getD []
+#guard sites14.length == 20
+#guard (sites14.filter (·.source.provision.paragraph == "4")).map (·.source.provision.edition)
   == ["2004-03-14", "2018-03-11"]
-#guard (sentences.filter (·.legacyDeclarationKey == `developProductivity)).length == 6
+#guard (sites14.filter (·.source.provision.paragraph == "1")).length == 6
 
-private def means := developProductivity.measures
-private def actualTargets := means.flatMap fun frame =>
-  (frame.membersAt? .obj).getD [] |>.filterMap fun target => frame.predicate.map (·, target)
-#guard developProductivity.modality == .purpose
-#guard means.length == 5 && actualTargets.length == 7
-#guard means.all (fun frame => frame.subjectBinding?.bind (·.value) == some developProductivity.state)
-#guard (actualTargets.filterMap fun (action, target) =>
-  if action == developProductivity.developWorkers then some target else none)
-  == [developProductivity.workerInitiative, developProductivity.skills]
-#guard (actualTargets.filterMap fun (action, target) =>
-  if action == developProductivity.improveManagement then some target else none)
-  == [developProductivity.economicManagement, developProductivity.enterpriseManagement]
-#guard [developProductivity.productivity, developProductivity.economicBenefit, developProductivity.productiveForces].eraseDups.length == 3
-#guard economize.modality == .purpose
+private def field14 {db : Registry Edition} {key : ProvisionId} (s : Selected db key)
+    (name : Lean.Name) : Option (Cursor s) := (query s name).toOption.map (·.cursor)
 
-private def native14 (edition : Edition) (basis material cultural : FactStatus)
-    (party : CnLaw.Objects.ObjectId := improveLiving.state)
-    (holder : CnLaw.Objects.ObjectId → FactStatus := fun _ => .established) :=
-  ((article14.nativeSourcesAt edition).filter (fun source => source.reading.source.provision.paragraph == "3")).head?.bind
-    fun source =>
-      (source.predicateObservations ⟨party,.established,
-        fun frame argument groups =>
-          if frame.predicate == some improveLiving.improve then
-            if argument.role == .advmod && argument.bindings.map (·.value) == [some improveLiving.progressively]
-              && groups.isEmpty then .established
-            else if argument.role == .obl && argument.bindings.map (·.value) == [some improveLiving.productionBasis]
-              && groups.length == 1 && groups.all (fun group =>
-                group.target.value == some improveLiving.productionBasis && group.role == .acl &&
-                group.predicates.length == 1 && group.predicates.all (fun actual =>
-                  actual.predicate == some improveLiving.developProduction &&
-                  actual.membersAt? .obj == some [improveLiving.production])) then basis
-            else .negated
-          else if frame.predicate == some improveLiving.arrange && argument.role == .advmod &&
-              argument.bindings.map (·.value) == [some improveLiving.reasonable] && groups.isEmpty
-            then .established else .negated,
-        fun frame target =>
-          if frame.predicate == some improveLiving.improve then
-            if target.head == improveLiving.materialLife && target.qualifiers.contains improveLiving.materialAspect then material
-            else if target.head == improveLiving.culturalLife && target.qualifiers.contains improveLiving.culturalAspect then cultural
-            else .negated
-          else .established,
-        fun frame _ edge => if frame.predicate == some improveLiving.balance &&
-            edge.governed.value == improveLiving.interest && edge.role == .nmod then holder edge.modifier.value
-          else .established,fun _ => .dependency .obj,none⟩).toOption
+private def members14 {db : Registry Edition} {key : ProvisionId} {s : Selected db key}
+    (p : Predication s) : Option (List ObjectId) :=
+  p.object.participantIds.toOption
 
-private def lifeResults14 (basis material cultural : FactStatus) :=
-  (native14 .enacted1982 basis material cultural).map fun rows =>
-    (rows.filter (fun row => row.frame.predicate == some improveLiving.improve)).flatMap fun row =>
-      row.targets.map (·.observation)
+private def identities14 {db : Registry Edition} {key : ProvisionId} {s : Selected db key}
+    (cs : List (Cursor s)) : Option (List ObjectId) :=
+  cs.mapM (fun c => do (← c.nominalHead.toOption).objectId.toOption)
 
-#guard lifeResults14 .established .established .negated == some [.established,.negated]
-#guard lifeResults14 .established .negated .established == some [.negated,.established]
-#guard lifeResults14 .undetermined .established .established == some [.undetermined,.undetermined]
+private def productivity14 (e : Edition) : Bool := (show Option Bool from do
+  let db ← database.toOption
+  let s ← (db.atEdition (article14.key `developProductivity) e).toOption
+  let get := field14 s
+  let actions := [`developProductivity.developWorkers,`developProductivity.diffuseScience,
+    `developProductivity.improveManagement,`developProductivity.useAccountability,
+    `developProductivity.improveWork]
+  let expected := [["workerInitiative","skills"],["advancedScience"],
+    ["economicManagement","enterpriseManagement"],["socialistResponsibility"],["laborOrganization"]]
+  let root ← get `developProductivity
+  let main ← (← get `developProductivity.developMain).predication.toOption
+  guard (main.modality == some .purpose && (← main.subject.nominalHead.toOption).objectId.toOption == some state14 &&
+    (← main.object.nominalHead.toOption).identity == some (id14 "productiveForces"))
+  let means ← (← get `developProductivity.measures).coordination
+  guard (means.members.length == 5)
+  let mut seen : List ObjectId := []
+  for (name, targets) in actions.zip expected do
+    let act ← get name
+    let p ← act.predication.toOption
+    let c ← act.openComplement.toOption
+    let actor ← c.subject
+    guard ((← actor.nominalHead.toOption).objectId.toOption == some state14 &&
+      c.preposition.binding.bind (·.meaning) == some (.participantRole .instrument) &&
+      c.complement.id == (← get `developProductivity.measures).id &&
+      members14 p == some (targets.map id14) &&
+      means.members.any (fun member => member.node.start ≤ act.id && act.id ≤ member.id))
+    let actId ← act.identity
+    seen := seen ++ (targets.map id14)
+    let bound ← p.targets.toOption
+    guard (bound.length == targets.length && identities14 (bound.map (·.member)) == some (targets.map id14))
+    for t in bound do
+      let member ← t.member.nominalHead.toOption
+      let target ← member.identity
+      let [key] ← (t.participationDemands (1 : Nat)).toOption | none
+      let .participation demand := key.role | none
+      if target == id14 "enterpriseManagement" then
+        let enterpriseOperations ← get `developProductivity.enterpriseOperations
+        let [rel] := demand.relative | none
+        guard (rel.actual.predicate.identity == some (id14 "enterpriseOperations") &&
+          rel.actual.predicate.occurrence == enterpriseOperations.id &&
+          rel.actual.clause == enterpriseOperations.id && rel.actual.subject.isNone &&
+          rel.actual.object.isNone && rel.clausalModifiers.isEmpty)
+        let wrongRelative := {key with role := .participation {demand with relative := []}}
+        guard (key.read [(wrongRelative,.established)] == .undetermined)
+      let qualifiers ← key.participationQualificationDemands
+      guard (demand.subject.identity == state14 && demand.target.identity == target &&
+        demand.predicate.identity == some actId)
+      let facts := (key :: qualifiers).map (fun k => (k,FactStatus.established))
+      let some good := key.qualifiedParticipationReport .established state14 facts | none
+      let some wrong := key.qualifiedParticipationReport .established ⟨"wrong"⟩ facts | none
+      let some denied := key.qualifiedParticipationReport .established state14 [(key,.negated)] | none
+      guard (good.applicability.and good.observed == .established &&
+        wrong.applicability.and wrong.observed == .negated &&
+        denied.applicability.and denied.observed == .negated &&
+        key.read [({key with instanceId := 2},.established)] == .undetermined)
+  guard (seen.length == 7 && seen.eraseDups.length == 7)
+  let workers ← (← get `developProductivity.developWorkers).predication.toOption
+  let [initiative,skill] ← workers.targets.toOption | none
+  let owner ← get `developProductivity.workers
+  for target in [initiative,skill] do
+    let [scope] := target.modifiers | none
+    guard ((← scope.nominalHead.toOption).id == owner.id)
+  let qualifiers ← (skill.member.nominalDependents (· == .nmod)).toOption
+  guard (identities14 qualifiers == some [id14 "workerSkills"] &&
+    (initiative.member.nominalDependents (· == .nmod)).toOption.any List.isEmpty)
+  let [feature] := qualifiers | none
+  let [skillKey] ← (skill.participationDemands (1 : Nat)).toOption | none
+  let [initiativeKey] ← (initiative.participationDemands (1 : Nat)).toOption | none
+  let skillQualifiers ← skillKey.participationQualificationDemands
+  let initiativeQualifiers ← initiativeKey.participationQualificationDemands
+  let [skillFeature] := skillQualifiers.filter (·.occurrence == feature.id) | none
+  guard (!initiativeQualifiers.any (·.occurrence == feature.id))
+  for evidence in values14 do
+    let facts := (skillKey :: initiativeKey :: skillQualifiers ++ initiativeQualifiers).map
+      (fun k => (k,if k == skillFeature then evidence else .established))
+    let other ← initiativeKey.qualifiedParticipationReport .established state14 facts
+    let actual ← skillKey.qualifiedParticipationReport .established state14 facts
+    guard (actual.applicability.and actual.observed == evidence &&
+      other.applicability.and other.observed == .established)
+  let science ← (← get `developProductivity.diffuseScience).predication.toOption
+  guard (identities14 (← (science.object.nominalDependents (· == UD.DepRel.amod)).toOption) ==
+    some [id14 "advancedCharacter"])
+  let accountability ← (← get `developProductivity.useAccountability).predication.toOption
+  let extent ← get `developProductivity.variedForms
+  let modifiers ← (accountability.object.nominalDependents (· == .nmod)).toOption
+  let [forms] := modifiers.filter (fun m => m.node.start ≤ extent.id && extent.id ≤ m.id) | none
+  guard (forms.node.start ≤ extent.id && extent.id ≤ forms.id &&
+    extent.binding.bind (·.meaning) == some (.enumerationExtent .nonExhaustive) &&
+    accountability.object.node.start ≤ forms.node.start && forms.id ≤ accountability.object.id)
+  let goal ← (← get `developProductivity.increaseResults).openComplement.toOption
+  let aims ← goal.object.participantIds.toOption
+  guard (goal.preposition.binding.bind (·.meaning) == some (.participantRole .goal) &&
+    aims == [id14 "productivity",id14 "economicBenefit"] &&
+    (aims ++ [id14 "productiveForces"]).eraseDups.length == 3)
+  let [choice] ← s.attachments.toOption | none
+  guard (choice.key == `sharedProductivityPurpose &&
+    choice.host.node.start ≤ main.predicate.id && main.predicate.id ≤ choice.host.id &&
+    choice.prior.map Cursor.spelling == ["国家"] &&
+    choice.target.spelling == "以不断提高劳动生产率和经济效益" &&
+    root.node.start ≤ choice.target.id && choice.target.id ≤ root.id)
+  let noRules : List (SyntaxModelAlternative 0 (fun (n : Nat) (_ : Unit) => n)) := []
+  let .ok 0 := s.selectSyntaxModel none 0 noRules | none
+  let .error .unknownCandidate := s.selectSyntaxModel (some `notAnArticle14Reading) 0 noRules | none
+  let .error .noRuleForCandidate := s.selectSyntaxModel (some choice.key) 0 noRules | none
+  -- The two legal query readings distinguish the actual host object.
+  let mainTarget ← (← main.object.nominalHead.toOption).identity
+  let baseline : List ObjectId × Option ObjectId := (aims,some mainTarget)
+  let alternate : List ObjectId × Option ObjectId := (aims ++ [mainTarget],none)
+  if h : alternate ≠ baseline then
+    let model : SyntaxModelAlternative baseline (fun a (_ : Unit) => a) :=
+      ⟨choice.key,alternate,.different () h⟩
+    let .ok unchanged := s.selectSyntaxModel none baseline [model] | none
+    let .ok changed := s.selectSyntaxModel (some choice.key) baseline [model] | none
+    guard (unchanged == ([id14 "productivity",id14 "economicBenefit"],some (id14 "productiveForces")) &&
+      changed == ([id14 "productivity",id14 "economicBenefit",id14 "productiveForces"],none))
+  else return false
+  let rows := s.record.tree.rows.zipIdx.map fun (row,i) =>
+    if i == choice.target.id then {row with grammar.details.syntaxRef := none} else row
+  let wrongTree ← certify rows
+  let replace (k : ProvisionId) (atEdition : Edition) : Except Failure (Record Label Bindings) :=
+    if k == article14.key `developProductivity && atEdition == e then
+      .ok ⟨s.record.site,wrongTree⟩ else db.record k atEdition
+  let wrongArchive : Registry Edition := {db with record := replace}
+  let wrong ← (wrongArchive.atEdition (article14.key `developProductivity) e).toOption
+  let .error .invalidCandidateTree := wrong.selectSyntaxModel (some choice.key) 0 noRules | none
+  guard (wrong.record.tree.index.text == s.record.tree.index.text)
+  return true).getD false
 
-private def securityEvaluation14 (inScope : FactStatus) (who : CnLaw.Objects.ObjectId)
-    (present : CnLaw.Objects.ObjectId → FactStatus)
-    (fits : CnLaw.Objects.ObjectId → CnLaw.Objects.ObjectId → FactStatus) :=
-  let obligation := establishSocialSecurity.duty
-  let (due, _, qualified, _) := CnLaw.Syntax.RelationClaims.performance
-    obligation (inScope, who) (fun _ _ => .undetermined) (fun x _ y => fits x y)
-    (requirements := fun target => [present target.subject])
-  (due, qualified, obligation.effect.1)
+#guard History.supportedEditions.all productivity14
 
-private def securityActions14 (inScope : FactStatus) (actor : CnLaw.Objects.ObjectId)
-    (evidence : CnLaw.Objects.ObjectId → CnLaw.Objects.ObjectId → FactStatus)
-    (fits : CnLaw.Objects.ObjectId → CnLaw.Objects.ObjectId → CnLaw.Objects.ObjectId → FactStatus) :=
-  let (due,observations,standard,_) := CnLaw.Syntax.RelationClaims.performance
-    establishSocialSecurity.duty (inScope,actor) evidence fits
-  (due,observations,standard)
+private def policies14 (e : Edition) : Bool := (show Option Bool from do
+  let db ← database.toOption
+  let t ← (db.atEdition (article14.key `economize) e).toOption
+  let thrift ← (← field14 t `economize.practiceThrift).predication.toOption
+  let waste ← (← field14 t `economize.opposeWaste).predication.toOption
+  guard (thrift.modality == some .purpose && waste.modality == some .purpose &&
+    members14 thrift == some [id14 "thrift"] && members14 waste == some [id14 "waste"])
+  let a : FactKey Nat := ⟨t.record.site,thrift.predicate.id,1,
+    .relation state14 (id14 "practiceThrift") (id14 "thrift")⟩
+  let b : FactKey Nat := ⟨t.record.site,waste.predicate.id,1,
+    .relation state14 (id14 "opposeWaste") (id14 "waste")⟩
+  guard (a.read [(a,.established)] == .established &&
+    b.read [(a,.established)] == .undetermined)
+  let s ← (db.atEdition (article14.key `improveLiving) e).toOption
+  let get := field14 s
+  let arrange ← (← get `improveLiving.arrange).predication.toOption
+  let balance ← (← get `improveLiving.balance).predication.toOption
+  let improve ← (← get `improveLiving.improve).predication.toOption
+  guard ([arrange,balance,improve].all (fun p => p.modality == some .purpose) &&
+    [arrange,balance,improve].all (fun p => (p.subject.nominalHead.toOption.bind (fun c => c.objectId.toOption)) == some state14))
+  let [accumulation,consumption] ← arrange.targets.toOption | none
+  guard (identities14 [accumulation.member,consumption.member] == some
+    [id14 "accumulation",id14 "consumption"] && accumulation.modifiers.isEmpty && consumption.modifiers.isEmpty)
+  let manner ← (← arrange.predicate.parent?).role .advmod
+  guard (manner.identity == some (id14 "reasonable"))
+  let [holder] ← (balance.object.nominalDependents (· == .nmod)).toOption | none
+  let holders ← holder.projectedGroup
+  let holderIds ← identities14 holders.members
+  guard (holderIds.length == 3 && holderIds[1]? == some (id14 "collectiveInterestHolder") &&
+    holderIds[2]? == some (id14 "personalInterestHolder") &&
+    (← balance.object.nominalHead.toOption).identity == some (id14 "interestsForBalance"))
+  let [balanceTarget] ← balance.targets.toOption | none
+  let [balanceKey] ← (balanceTarget.participationDemands (1 : Nat)).toOption | none
+  let holderKeys ← balanceKey.participationQualificationDemands
+  let [national,collective,personal] := holderKeys | none
+  let evidence := [(balanceKey,.established),(national,.established),(collective,.undetermined),(personal,.established)]
+  let some holderReport := balanceKey.qualifiedParticipationReport .established state14 evidence | none
+  guard (holderKeys.map (·.read evidence) == [.established,.undetermined,.established] &&
+    holderReport.applicability.and holderReport.observed == .undetermined &&
+    collective.read [(national,.established),(personal,.established)] == .undetermined)
+  let [material,cultural] ← improve.targets.toOption | none
+  guard (identities14 [material.member,cultural.member] ==
+    some [id14 "materialLife",id14 "culturalLife"])
+  let person ← get `improveLiving.people
+  let basis ← (← improve.predicate.parent?).role .obl
+  let progressively ← (← improve.predicate.parent?).role .advmod
+  guard (progressively.identity == some (id14 "progressively") &&
+    basis.node.row.input == some `improveLiving.productionBasis &&
+    !arrange.distributed.any (·.id == basis.id) && !balance.distributed.any (·.id == basis.id))
+  let some (_,basisNoun) := basis.adposition .obl | none
+  let [development] ← (basisNoun.nominalDependents (· == .acl)).toOption | none
+  let basisAct ← get `improveLiving.developProduction
+  let basisObject ← development.role .obj
+  guard ((← basisNoun.nominalHead.toOption).identity == some (id14 "productionBasis") &&
+    development.node.start ≤ basisAct.id && basisAct.id ≤ development.id &&
+    basisAct.identity == some (id14 "developProduction") &&
+    basisObject.identity == some (id14 "production"))
+  for (target,aspect) in [(material,"materialAspect"),(cultural,"culturalAspect")] do
+    guard (target.modifiers.any (·.id == basis.id) &&
+      target.modifiers.any (fun m => m.node.start ≤ person.id && person.id ≤ m.id) &&
+      identities14 (← (target.member.nominalDependents (· == .amod)).toOption) == some [id14 aspect])
+  let [materialKey] ← (material.participationDemands (1 : Nat)).toOption | none
+  let [culturalKey] ← (cultural.participationDemands (1 : Nat)).toOption | none
+  let [accKey] ← (accumulation.participationDemands (1 : Nat)).toOption | none
+  let [consKey] ← (consumption.participationDemands (1 : Nat)).toOption | none
+  let materialQual ← materialKey.participationQualificationDemands
+  let culturalQual ← culturalKey.participationQualificationDemands
+  let accQual ← accKey.participationQualificationDemands
+  let consQual ← consKey.participationQualificationDemands
+  let .participation acc := accKey.role | none
+  let .participation cons := consKey.role | none
+  let .participation mat := materialKey.role | none
+  let .participation cult := culturalKey.role | none
+  guard (acc.manner.map (·.identity) == [id14 "reasonable"] &&
+    cons.manner.map (·.identity) == [id14 "reasonable"] &&
+    mat.manner.map (·.identity) == [id14 "progressively"] &&
+    cult.manner.map (·.identity) == [id14 "progressively"])
+  let some basisInput := basis.node.row.input | none
+  for first in values14 do
+    for second in values14 do
+      for other in values14 do
+        let values : Facts := fun field => if field == basisInput then first else .undetermined
+        let m ← (material.conditionAssessment values).toOption
+        let c ← (cultural.conditionAssessment values).toOption
+        let x ← (accumulation.conditionAssessment values).toOption
+        let y ← (consumption.conditionAssessment values).toOption
+        guard (m.status == first && c.status == first && x.status == .established && y.status == .established)
+        let facts := (materialKey,second) :: (culturalKey,other) ::
+          (accKey,.established) :: (consKey,.established) ::
+          ((materialQual ++ culturalQual ++ accQual ++ consQual).map (fun q => (q,.established)))
+        let a ← materialKey.qualifiedParticipationReport m.status state14 facts
+        let b ← culturalKey.qualifiedParticipationReport c.status state14 facts
+        let l ← accKey.qualifiedParticipationReport x.status state14 facts
+        let r ← consKey.qualifiedParticipationReport y.status state14 facts
+        let outside ← materialKey.qualifiedParticipationReport m.status ⟨"wrong"⟩ facts
+        guard (a.applicability.and a.observed == first.and second &&
+          b.applicability.and b.observed == first.and other &&
+          l.applicability.and l.observed == .established &&
+          r.applicability.and r.observed == .established &&
+          outside.applicability.and outside.observed == .negated)
+  for presence in values14 do
+    for decision in values14 do
+      let facts := [(accKey,presence),(consKey,decision)] ++
+        (accQual ++ consQual).map (fun q => (q,.established))
+      let x ← accKey.qualifiedParticipationReport .established state14 facts
+      let y ← consKey.qualifiedParticipationReport .established state14 facts
+      let wrongX ← accKey.qualifiedParticipationReport .established ⟨"wrong"⟩ facts
+      let wrongY ← consKey.qualifiedParticipationReport .established ⟨"wrong"⟩ facts
+      guard (x.applicability.and x.observed == presence && y.applicability.and y.observed == decision &&
+        wrongX.applicability.and wrongX.observed == .negated && wrongY.applicability.and wrongY.observed == .negated)
+      let [accManner] := accQual.filter (·.occurrence == manner.id) | none
+      let [consManner] := consQual.filter (·.occurrence == manner.id) | none
+      guard (accManner != consManner && accManner.read [(consManner,.established)] == .undetermined)
+      let missingManner := facts.filter (fun (key,_) => key != accManner)
+      let unresolved ← accKey.qualifiedParticipationReport .established state14 missingManner
+      guard (unresolved.observed == presence.and .undetermined)
+  return true).getD false
 
-open establishSocialSecurity in
-#guard duty.effect.1 == .duty && duty.effect.2.1 == [establish, improveSystem] &&
-  duty.effect.2.2.subject == system && duty.effect.2.2.property == ⟨reference, .symmetric, fitRelation⟩
-open establishSocialSecurity in
-#guard duty.activeStatus (.established, state) == .established &&
-  duty.activeStatus (.undetermined, state) == .undetermined &&
-  duty.activeStatus (.established, ⟨"other"⟩) == .negated
-open establishSocialSecurity in
-#guard [true, false].all fun reverse =>
-  let observed := securityActions14 .established state (fun _ _ => .established)
-    (fun target relation ref => if target == (if reverse then level else system) && relation == fitRelation &&
-       ref == (if reverse then system else level) then .established else .undetermined)
-  observed.1 == .established && observed.2.2 == .established
-open establishSocialSecurity in
-#guard [FactStatus.established, .negated, .undetermined].all fun fit =>
-  let check := fun step => CnLaw.Syntax.RelationClaims.performance duty (.established, state)
-    (fun action _ => if action == improveSystem then step else .established) (fun _ _ _ => fit)
-  (check .established).1 == .established && (check .established).2.2.2 == fit &&
-    (check .negated).2.2.2 == .negated
-open establishSocialSecurity in
-#guard CnLaw.Syntax.RelationClaims.qualification adequacy
-  (fun x _ _ => if x == system then .established else .negated) == .undetermined
-open establishSocialSecurity in
-#guard [FactStatus.established, .negated, .undetermined].all fun presence =>
-  [FactStatus.established, .negated, .undetermined].all fun fit =>
-    securityEvaluation14 .established state (fun _ => presence) (fun _ _ => fit) ==
-      (.established, presence.and fit, .duty)
+#guard History.supportedEditions.all policies14
 
-private def fitAt14 (day : Nat) (key ref : CnLaw.Objects.ObjectId) (conflict : Bool := false)
-    (target := establishSocialSecurity.adequacy) :=
-  let reading := (establishSocialSecurity.modelAtKnown .amended2018).reading
-  let roles : List (CnLaw.Objects.ObjectId × CnLaw.Objects.ObjectId) :=
-    [(⟨"role.subject"⟩, ref), (⟨"role.reference"⟩, establishSocialSecurity.system)]
-  let id : CnLaw.Objects.ObjectId := ⟨"case.observation"⟩
-  let record := fun (reverse value : Bool) =>
-    let endpoints := if reverse then roles else [(⟨"role.subject"⟩, establishSocialSecurity.system),
-      (⟨"role.reference"⟩, ref)]
-    (⟨fun role => endpoints.lookup role, ⟨id, [], [⟨id, key, value,
-      ⟨fun t => t == 1⟩, .recorded reading.source⟩]⟩⟩ :
-      CnLaw.Objects.RelationClaims.DatedClaim Nat CnLaw.LawSource.SourceText)
-  let observations := if conflict then [record false true, record false false, record true true]
-    else [record true true]
-  let evidence : CnLaw.Syntax.RelationClaims.EvidenceAt Nat :=
-    ⟨day, [⟨establishSocialSecurity.fitRelation, [reading], []⟩], observations, fun _ _ => true⟩
-  CnLaw.Syntax.RelationClaims.qualificationAt target evidence
+private def security14 (e : Edition) : Bool := (show Option Bool from do
+  let db ← database.toOption
+  let selected := db.atEdition (article14.key `establishSocialSecurity) e
+  if ![Edition.amended2004,.amended2018].contains e then return selected.toOption.isNone
+  let s ← selected.toOption
+  let get := field14 s
+  let a ← (← get `establishSocialSecurity.establish).predication.toOption
+  let b ← (← get `establishSocialSecurity.improveSystem).predication.toOption
+  let standard ← a.object.objectStandard.toOption
+  let standard2 ← b.object.objectStandard.toOption
+  let subject ← a.subject.nominalHead.toOption
+  guard (a.modality == some .duty && b.modality == some .duty &&
+    subject.objectId.toOption == some state14 && a.subject.id == b.subject.id &&
+    a.object.id == b.object.id && standard.predicate.id == standard2.predicate.id &&
+    a.predicate.id != b.predicate.id && a.distributed.isEmpty && b.distributed.isEmpty &&
+    standard.subject == id14 "socialSecuritySystem" &&
+    standard.reference == id14 "economicDevelopmentLevel" &&
+    standard.relation == id14 "adequacyToEconomicLevel" &&
+    standard.orientation == .symmetric &&
+    a.predicate.identity == some (id14 "establishSocialSecurity") &&
+    b.predicate.identity == some (id14 "completeSocialSecurity"))
+  let levelTerm ← get `establishSocialSecurity.level
+  let econ ← get `establishSocialSecurity.economicDomain
+  let development ← get `establishSocialSecurity.development
+  let ref ← get `establishSocialSecurity.reference
+  let some (_,reference) := ref.adposition .obl | none
+  let compounds ← (reference.nominalDependents (· == .compound)).toOption
+  guard ((← reference.nominalHead.toOption).id == levelTerm.id &&
+    compounds.map Cursor.id == [econ.id,development.id] &&
+    standard.complement.id == reference.id)
+  let term ← get `establishSocialSecurity.system
+  let some phrase := term.parent? | none
+  guard (phrase.node.row.exports.any (fun name => name.getString! == "socialSecurityTerm"))
+  let reading : ConceptReading := {
+    source := s.record.site.source
+    methods := [.literal]
+    conclusion := "同经济发展水平相适应"
+    scopeNote := "第四款" }
+  let record (reverse answer : Bool) (key reference : ObjectId) :
+      CnLaw.Objects.RelationClaims.DatedClaim Nat CnLaw.LawSource.SourceText :=
+    let subject := standard.subject
+    let endpoints := [(⟨"role.subject"⟩,if reverse then reference else subject),
+      (⟨"role.reference"⟩,if reverse then subject else reference)]
+    let id : ObjectId := ⟨"case.observation"⟩
+    ⟨fun role => endpoints.lookup role, ⟨id,[],[⟨id,key,answer,
+      ⟨fun time => time == 1⟩,.recorded reading.source⟩]⟩⟩
+  let evidence : RelationClaims.EvidenceAt Nat :=
+    ⟨1,[⟨standard.relation,[reading],[]⟩],[],fun _ _ => true⟩
+  let yes := record false true standard.relation standard.reference
+  let no := record false false standard.relation standard.reference
+  let reverse := record true true standard.relation standard.reference
+  let assess := fun rows => standard.assessAt {evidence with records := rows}
+  guard (assess [yes] == .established && assess [reverse] == .established &&
+    assess [no] == .negated && assess [yes,no,reverse] == .undetermined &&
+    assess [] == .undetermined && assess [record false true (id14 "establishSocialSecurity") standard.reference] == .undetermined &&
+    assess [record false true standard.relation state14] == .undetermined &&
+    standard.assessAt {evidence with instant := 2,records := [reverse]} == .undetermined)
+  let observeFit := fun status (target key reference : ObjectId) =>
+    if target == standard.subject && key == standard.relation && reference == standard.reference then status
+    else .undetermined
+  guard (standard.assess (fun x _ _ => if x == standard.subject then .established else .negated) == .undetermined)
+  for reversed in [true,false] do
+    let fit := fun target relation reference =>
+      if target == (if reversed then standard.reference else standard.subject) &&
+        reference == (if reversed then standard.subject else standard.reference) &&
+        relation == standard.relation then FactStatus.established else .undetermined
+    let r ← (a.standardPerformance .established state14 (fun _ _ => .established)
+      (fun _ => .established) fit).toOption
+    guard (r.due == .established && r.standard == .established)
+  for x in values14 do
+    for y in values14 do
+      for fit in values14 do
+        let action := fun key target =>
+          if target != standard.subject then FactStatus.undetermined
+          else if key == id14 "establishSocialSecurity" then x
+          else if key == id14 "completeSocialSecurity" then y else .undetermined
+        let presence := fun target => if target == standard.subject then x else .negated
+        let aReport ← (a.standardPerformance .established state14 action presence (observeFit fit)).toOption
+        let bReport ← (b.standardPerformance .established state14 action presence (observeFit fit)).toOption
+        let wrong ← (a.standardPerformance .established ⟨"wrong"⟩ action presence (observeFit fit)).toOption
+        let uncertain ← (a.standardPerformance .undetermined state14 action presence (observeFit fit)).toOption
+        guard (aReport.due == .established && bReport.due == .established &&
+          aReport.action == x && bReport.action == y &&
+          aReport.standard == x.and fit && bReport.standard == x.and fit &&
+          wrong.due == .negated && wrong.standard == .negated && wrong.action == .negated &&
+          uncertain.due == .undetermined)
+  let rows := s.record.tree.rows.zipIdx.map fun (row,i) =>
+    if i == reference.id then {row with grammar.dependency := some .obj} else row
+  let wrongTree ← certify rows
+  let replace (k : ProvisionId) (atEdition : Edition) : Except Failure (Record Label Bindings) :=
+    if k == article14.key `establishSocialSecurity && atEdition == e then
+      .ok ⟨s.record.site,wrongTree⟩ else db.record k atEdition
+  let wrongArchive : Registry Edition := {db with record := replace}
+  let wrong ← (wrongArchive.atEdition (article14.key `establishSocialSecurity) e).toOption
+  let wrongVerb ← field14 wrong `establishSocialSecurity.establish
+  let wrongFrame ← wrongVerb.predication.toOption
+  guard (wrong.record.tree.index.text == s.record.tree.index.text &&
+    wrongFrame.object.objectStandard.toOption.isNone)
+  return true).getD false
 
-open establishSocialSecurity in
-#guard fitAt14 1 fitRelation level == .established && fitAt14 2 fitRelation level == .undetermined &&
-  fitAt14 1 fitRelation level true == .undetermined &&
-  fitAt14 1 establish level == .undetermined && fitAt14 1 fitRelation state == .undetermined
+#guard History.supportedEditions.all security14
 
-open establishSocialSecurity in
-#guard
-  let original := establishSocialSecurity.syntax
-  let modified : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := original.fold fun label children =>
-    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
-    if label.cat.dependency == some .obl then node.withDependency .obj else node
-  modified.components.map (·.text) == original.components.map (·.text) &&
-    (modified.predicateFrameFor? ``establishSocialSecurity.reference).any fun wrong =>
-      let target := { adequacy with property := { adequacy.property with reference := wrong } }
-      wrong.singleComplement? == some level &&
-      CnLaw.Syntax.RelationClaims.qualification target (fun _ _ _ => .established) == .undetermined &&
-      fitAt14 1 fitRelation level false target == .undetermined
+private def group14 (index : Index Label Bindings) (whole : String) (parts : List String)
+    (modifiers conjuncts : List Nat) : Bool := (Geometry.ofIndex index).any fun g =>
+  g.positions.any fun position =>
+    position.phrase && g.text position == whole &&
+    (index.nodes[position.id]?).any fun node =>
+      node.children.map (fun id => (g.positions[id]?).map g.text) == parts.map some &&
+      node.children.zipIdx.all (fun (id,i) => (index.nodes[id]?).any fun c =>
+        (!c.children.isEmpty && c.row.grammar.adjunction) == modifiers.contains i &&
+        (c.row.grammar.dependency == some .conj) == conjuncts.contains i)
 
-private def policyResults (production : FactStatus) :=
-  (native14 .enacted1982 production .established .undetermined).map fun rows =>
-    rows.flatMap fun row =>
-      if row.frame.predicate == some improveLiving.improve then
-        row.targets.map (fun target => (target.target.head,target.observation))
-      else row.frame.predicate.toList.map fun action =>
-        (action,FactStatus.all (row.targets.map (·.observation)))
-
-#guard policyResults .undetermined == some
-  [(improveLiving.arrange, .established), (improveLiving.balance, .established),
-   (improveLiving.materialLife, .undetermined), (improveLiving.culturalLife, .undetermined)]
-#guard policyResults .established == some
-  [(improveLiving.arrange, .established), (improveLiving.balance, .established),
-   (improveLiving.materialLife, .established), (improveLiving.culturalLife, .undetermined)]
-#guard policyResults .negated == some
-  [(improveLiving.arrange, .established), (improveLiving.balance, .established),
-   (improveLiving.materialLife, .negated), (improveLiving.culturalLife, .negated)]
-
-private def securityWithFit (fit : FactStatus) :=
-  securityEvaluation14 .established establishSocialSecurity.state
-    (fun system => if system == establishSocialSecurity.system then .established else .negated)
-    (fun system level => if system == establishSocialSecurity.system &&
-       level == establishSocialSecurity.level then fit else .undetermined)
-
-#guard securityWithFit .undetermined == (.established, .undetermined, .duty)
-#guard securityWithFit .negated == (.established, .negated, .duty)
-#guard securityWithFit .established == (.established, .established, .duty)
-#guard establishSocialSecurity.termEntries.get.any
-  (fun occ => occ.declaresTerm && occ.spelling == "社会保障制度" &&
-    occ.source.provision.edition == "2004-03-14" &&
-    !(occ.recordedWindows.any (fun w => w.1 == "1999-03-15")))
-
-#guard developProductivity.syntax.matchesSyntaxAttachment `sharedProductivityPurpose
-  [] ["国家"] "以不断提高劳动生产率和经济效益"
-#guard (developProductivity.sharedPurpose.query.evaluate (⟨none⟩ : SyntaxChoiceCase)).toOption ==
-  some ([developProductivity.productivity, developProductivity.economicBenefit],
-        some developProductivity.productiveForces)
-#guard (developProductivity.sharedPurpose.query.evaluate (⟨some `sharedProductivityPurpose⟩ : SyntaxChoiceCase)).toOption ==
-  some ([developProductivity.productivity, developProductivity.economicBenefit,
-         developProductivity.productiveForces], none)
-#guard (developProductivity.sharedPurpose.query.evaluate (⟨some `notAnArticle14Reading⟩ : SyntaxChoiceCase)).toOption.isNone
-
-private def movePurposeTarget (tree : ClauseTree ReviewTypeBinding) : ClauseTree ReviewTypeBinding :=
-  tree.fold fun label children =>
-    let leaves := label.terminal?.toList.map (fun (_, word) => word.text) ++
-      children.flatMap (fun (node : ClauseTree ReviewTypeBinding) => node.components.map (·.text))
-    let text := String.join leaves
-    let note := label.cat.note.getD { description := "" }
-    let newNote :=
-      if note.syntaxRef == some `productivityPurposes then some { note with syntaxRef := none }
-      else if text == "不断提高劳动生产率和经济效益" then
-        some { note with syntaxRef := some `productivityPurposes }
-      else label.cat.note
-    let result := match label with
-      | .phrase cat kind => .phrase { cat with note := newNote } kind
-      | other => other
-    RoseTree.node result children
-
-#guard
-  let input := developProductivity.syntax
-  let moved := movePurposeTarget input
-  (input.components.map (·.text)) == (moved.components.map (·.text)) &&
-  moved.syntaxReferenceProblems.isEmpty &&
-  match ({ developProductivity.sharedPurpose.query with originCertificate := none, tree := moved }).evaluate (⟨some `sharedProductivityPurpose⟩ : SyntaxChoiceCase) with
-  | .error .invalidCandidateTree => true
-  | _ => false
-
-private def assessMeasures (scope : FactStatus) (party : CnLaw.Objects.ObjectId)
-    (evidence : CnLaw.Objects.ObjectId → CnLaw.Objects.ObjectId → FactStatus)
-    (facet : CnLaw.Objects.ObjectId → CnLaw.Objects.ObjectId → CnLaw.Objects.ObjectId → FactStatus) :=
-  (developProductivity.measures.query.evaluate
-    (⟨party, .dependency .obj, fun frame member =>
-      match frame.predicate, member.value with
-      | some action, some target =>
-        (evidence action target).and (Observation.predicateMemberQualifications frame member facet)
-      | _, _ => .undetermined, some scope⟩ : PredicateMemberCase)).toOption.map fun rows =>
-    rows.flatMap fun (frame, members) =>
-      members.filterMap fun report => do
-        let action ← frame.predicate
-        let target ← report.member.value
-        return (action, target, report.status)
-
-private def measuresWithSkills (skillEvidence : FactStatus) :=
-  (assessMeasures .established developProductivity.state (fun _ _ => .established)
-    (fun action target feature =>
-      if action == developProductivity.developWorkers && target == developProductivity.skills &&
-        feature == developProductivity.skillDomain then skillEvidence else .established)).getD []
-#guard (measuresWithSkills .undetermined).filter (fun x => x.2.2 == .undetermined) ==
-  [(developProductivity.developWorkers, developProductivity.skills, .undetermined)]
-#guard (measuresWithSkills .negated).filter (fun x => x.2.2 == .negated) ==
-  [(developProductivity.developWorkers, developProductivity.skills, .negated)]
-#guard (measuresWithSkills .established).length == 7
-#guard (assessMeasures .established developProductivity.state
-    (fun _ _ => .negated) (fun _ _ _ => .established)).any
-      (fun rows => rows.length == 7 && rows.all (fun row => row.2.2 == .negated))
-#guard (assessMeasures .established ⟨"other"⟩
-    (fun _ _ => .established) (fun _ _ _ => .established)).any
-      (fun rows => rows.length == 7 && rows.all (fun row => row.2.2 == .negated))
-#guard developProductivity.mainPredicate.2.1 == developProductivity.productiveForces
-#guard (developProductivity.purposeFacets.map (·.2.1)) ==
-  [developProductivity.productivity, developProductivity.economicBenefit]
-
-#guard (economize.nativePolicyActions.query.evaluate
-    (⟨economize.state, .dependency .obj, fun frame member =>
-      if frame.predicate == some economize.practiceThrift && member.value == some economize.thrift
-      then .established else .undetermined, some .established⟩ : PredicateMemberCase)).toOption.any
-  (fun rows => rows.map (fun (frame, members) => (frame.predicate, members.map (·.status))) ==
-    [(some economize.practiceThrift, [.established]), (some economize.opposeWaste, [.undetermined])])
-
-open improveLiving in
-#guard (native14 .enacted1982 .established .established .undetermined state
-    (fun holder => if holder == collectiveInterestHolder then .undetermined else .established)).any fun rows =>
-  (rows.filter (fun row => row.frame.predicate == some balance)).flatMap (fun row =>
-    row.targets.flatMap (fun target => target.qualifications.map (fun report =>
-      (report.member.value,report.status)))) ==
-    [(some nationalInterestHolder,.established),(some collectiveInterestHolder,.undetermined),
-     (some personalInterestHolder,.established)]
-
-open improveLiving in
-#guard (native14 .enacted1982 .established .established .undetermined).any fun rows =>
-  (rows.filter (fun row => row.frame.predicate == some improve)).flatMap (fun row =>
-    row.targets.map (fun target => (target.target.head,target.observation))) ==
-    [(materialLife,.established),(culturalLife,.undetermined)]
-
-#guard securityActions14 .established establishSocialSecurity.state
-  (fun act sys => if act == establishSocialSecurity.establish && sys == establishSocialSecurity.system
-    then .established else .negated)
-  (fun _ _ _ => .undetermined) == (.established,
-    [(establishSocialSecurity.establish, .established), (establishSocialSecurity.improveSystem, .negated)],
-    .undetermined)
-
-private def group14 (row : SentenceProjection) (whole : String) (parts : List String)
-    (modifiers conjuncts : List Nat) : Bool :=
-  row.tree.subtrees.any fun t =>
-    String.join (Tree.tokens t) == whole && t.children.map (String.join ∘ Tree.tokens) == parts &&
-    t.children.zipIdx.all fun (child, i) =>
-      ((match child.value with | .phrase _ .adjunction => true | _ => false) == modifiers.contains i) &&
-      ((child.value.cat.dependency == some .conj) == conjuncts.contains i)
-
-#guard sentences.all fun row =>
-  match row.legacyDeclarationKey with
-  | `developProductivity =>
+private def groups14 (site : Site) (index : Index Label Bindings) : Bool :=
+  let group14 := group14 index
+  match site.source.provision.paragraph with
+  | "1" =>
     let phrases := ["提高劳动者的积极性和技术水平", "推广先进的科学技术",
       "完善经济管理体制和企业经营管理制度", "实行各种形式的社会主义责任制", "改进劳动组织"]
     let measures := String.intercalate "，" phrases
-    group14 row ("通过" ++ measures) ["通过", measures] [] [] &&
-    group14 row measures (phrases.intersperse "，") [] [2, 4, 6, 8] &&
-    group14 row "劳动者的积极性和技术水平" ["劳动者的", "积极性和技术水平"] [0] [] &&
-    group14 row "积极性和技术水平" ["积极性", "和", "技术水平"] [] [2] &&
-    group14 row "各种形式的社会主义责任制" ["各种形式的", "社会主义责任制"] [0] [] &&
-    group14 row "经济管理体制和企业经营管理制度" ["经济管理体制", "和", "企业经营管理制度"] [] [2] &&
-    group14 row "不断提高劳动生产率和经济效益" ["不断", "提高", "劳动生产率和经济效益"] [] [] &&
-    group14 row "劳动生产率和经济效益" ["劳动生产率", "和", "经济效益"] [] [2]
-  | `economize => group14 row "厉行节约，反对浪费" ["厉行节约", "，", "反对浪费"] [] [2]
-  | `improveLiving =>
-    group14 row "积累和消费" ["积累", "和", "消费"] [] [2] &&
-    group14 row "国家、集体和个人的利益" ["国家、集体和个人的", "利益"] [0] [] &&
-    group14 row "国家、集体和个人" ["国家", "、", "集体", "和", "个人"] [] [2, 4] &&
-    group14 row "人民的物质生活和文化生活" ["人民的", "物质生活和文化生活"] [0] [] &&
-    group14 row "物质生活和文化生活" ["物质生活", "和", "文化生活"] [] [2] &&
-    group14 row "在发展生产的基础上，逐步改善人民的物质生活和文化生活"
+    group14 ("通过" ++ measures) ["通过", measures] [] [] &&
+    group14 measures (phrases.intersperse "，") [] [2, 4, 6, 8] &&
+    group14 "劳动者的积极性和技术水平" ["劳动者的", "积极性和技术水平"] [0] [] &&
+    group14 "积极性和技术水平" ["积极性", "和", "技术水平"] [] [2] &&
+    group14 "各种形式的社会主义责任制" ["各种形式的", "社会主义责任制"] [0] [] &&
+    group14 "经济管理体制和企业经营管理制度" ["经济管理体制", "和", "企业经营管理制度"] [] [2] &&
+    group14 "不断提高劳动生产率和经济效益" ["不断", "提高", "劳动生产率和经济效益"] [] [] &&
+    group14 "劳动生产率和经济效益" ["劳动生产率", "和", "经济效益"] [] [2]
+  | "2" => group14 "厉行节约，反对浪费" ["厉行节约", "，", "反对浪费"] [] [2]
+  | "3" =>
+    group14 "积累和消费" ["积累", "和", "消费"] [] [2] &&
+    group14 "国家、集体和个人的利益" ["国家、集体和个人的", "利益"] [0] [] &&
+    group14 "国家、集体和个人" ["国家", "、", "集体", "和", "个人"] [] [2, 4] &&
+    group14 "人民的物质生活和文化生活" ["人民的", "物质生活和文化生活"] [0] [] &&
+    group14 "物质生活和文化生活" ["物质生活", "和", "文化生活"] [] [2] &&
+    group14 "在发展生产的基础上，逐步改善人民的物质生活和文化生活"
       ["在发展生产的基础上", "，", "逐步", "改善", "人民的物质生活和文化生活"] [0] []
-  | `establishSocialSecurity =>
-    group14 row "建立健全" ["建立", "健全"] [] [1] &&
-    group14 row "同经济发展水平相适应的社会保障制度" ["同经济发展水平相适应的", "社会保障制度"] [0] []
+  | "4" => group14 "建立健全" ["建立", "健全"] [] [1] &&
+    group14 "同经济发展水平相适应的社会保障制度" ["同经济发展水平相适应的", "社会保障制度"] [0] []
   | _ => false
 
-#guard developProductivity.continuingAims.property ==
-  [developProductivity.productivity, developProductivity.economicBenefit]
-#guard developProductivity.measures.any fun frame =>
-  frame.predicate == some developProductivity.useAccountability &&
-  (frame.argumentAt? .obj).any fun arg =>
-    arg.nominalFrames.any fun nominal =>
-      nominal.head == developProductivity.socialistResponsibility &&
-      nominal.meanings.any (fun edge =>
-        edge.role == .det && edge.governed.value == developProductivity.responsibilityForm &&
-        edge.modifier.meaning == some (.enumerationExtent .nonExhaustive))
-open improveLiving in
-#guard article14.retainedEditions.all fun edition =>
-  (native14 edition .established .established .undetermined).any fun rows =>
-    let life := rows.filter (fun row => row.frame.predicate == some improve)
-    life.length == 1 && (life.flatMap (·.targets)).map (·.target.head) == [materialLife,culturalLife] &&
-    (life.flatMap (·.targets)).all (fun target =>
-      target.target.qualifications.any (fun edge => edge.role == .nmod &&
-        edge.modifier.value == CnLaw.Semantics.Constitution.GeneralPrinciple.popularSovereignty.holder)) &&
-    (life.flatMap (·.targets)).map (fun target =>
-      target.target.qualifications.filterMap (fun edge => if edge.role == .amod then some edge.modifier.value else none))
-      == [[materialAspect],[culturalAspect]]
-
-open improveLiving in
-#guard native14 .enacted1982 .established .established .established ⟨"wrong"⟩ == some []
-
-private def states14 := [FactStatus.established, .negated, .undetermined]
-private def arrangementStatuses (scope : FactStatus) (party : CnLaw.Objects.ObjectId)
-    (evidence : CnLaw.Objects.ObjectId → CnLaw.Objects.ObjectId → CnLaw.Objects.ObjectId → FactStatus) :=
-  (improveLiving.arrangement.query.evaluate
-    (⟨party, .dependency .obj, fun frame member =>
-      match frame.predicate, (frame.singleBindingAt? .advmod).bind (·.value), member.value with
-      | some action, some manner, some target => evidence action manner target
-      | _, _, _ => .undetermined, some scope⟩ : PredicateMemberCase)).toOption.map fun rows =>
-    rows.flatMap fun (_, members) => members.filterMap fun member =>
-      member.member.value.map (·, member.status)
-
-open improveLiving in
-#guard states14.all fun a => states14.all fun b =>
-  let evidence := fun act manner target =>
-    if act != arrange || manner != reasonable then FactStatus.negated
-    else if target == accumulation then a else if target == consumption then b else .negated
-  arrangementStatuses .established state evidence == some [(accumulation, a), (consumption, b)] &&
-  arrangementStatuses .established ⟨"wrong"⟩ evidence == some [(accumulation, .negated), (consumption, .negated)]
-
-open establishSocialSecurity in
-#guard states14.all fun existsStatus => states14.all fun fit =>
-  securityEvaluation14 .established state (fun target => if target == system then existsStatus else .negated)
-    (fun target ref => if target == system && ref == level then fit else .undetermined) ==
-      (.established, existsStatus.and fit, .duty) &&
-  securityEvaluation14 .established ⟨"wrong"⟩ (fun _ => existsStatus) (fun _ _ => fit) ==
-      (.negated, .negated, .duty)
-open establishSocialSecurity in
-#guard states14.all fun a => states14.all fun b =>
-  let proof := fun action target =>
-    if target != system then FactStatus.undetermined
-    else if action == establish then a else if action == improveSystem then b else .undetermined
-  (securityActions14 .established state proof (fun _ _ _ => .undetermined)).2.1 ==
-    [(establish, a), (improveSystem, b)]
-open establishSocialSecurity in
-#guard reference.predicate == some compareLevel &&
-  (reference.singleBindingAt? .obl).bind (·.value) == some level &&
-  (reference.argumentAt? .obl).any (fun argument =>
-    argument.nominalFrames.any (fun nominal =>
-      nominal.head == level && nominal.qualifiers.contains economicDomain &&
-        nominal.qualifiers.contains development))
+#guard (HistoricalCorpus.checkedSites inputs article14 groups14).any (·.length == 20)
+end CnLaw.ConstitutionArticle14Checks
 
 CNLAW-END-TESTS -/

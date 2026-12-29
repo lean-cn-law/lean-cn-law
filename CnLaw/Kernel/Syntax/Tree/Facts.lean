@@ -57,6 +57,7 @@ structure ParticipationEvidence where
   qualifiers : List SourceObjectOccurrence
   beneficiary : Option ObjectId
   relative : List SourceRelativeQualification := []
+  manner : List SourceObjectOccurrence := []
   deriving DecidableEq
 
 inductive FactRole where
@@ -102,6 +103,25 @@ def FactKey.participationReport [DecidableEq T] (key : FactKey T)
   match key.role with
   | .participation _ => some ⟨scope,key.read facts⟩
   | _ => none
+
+/-- One facet of the actual selected subject, predicate and target. Repeated
+semantic identities retain distinct source occurrences. -/
+def FactKey.participationQualificationDemands (key : FactKey T) : Option (List (FactKey T)) := do
+  let .participation p := key.role | none
+  let qualifications := p.qualifiers ++ p.manner
+  if qualifications.isEmpty then return []
+  let verb ← p.predicate.identity
+  return qualifications.map fun q =>
+    ⟨key.site,q.occurrence,key.instanceId,.qualifiedRelation p.subject.identity verb q.identity p.target.identity⟩
+
+/-- Qualification affects the reported performance, not the antecedent
+scope. A wrong subject cannot acquire applicability through observations. -/
+def FactKey.qualifiedParticipationReport [DecidableEq T] (key : FactKey T)
+    (scope : FactStatus) (actor : ObjectId) (facts : Observations T) : Option ParticipationReport := do
+  let .participation p := key.role | none
+  let qualifiers ← key.participationQualificationDemands
+  let report ← key.participationReport (scope.and (.ofBool (actor == p.subject.identity))) facts
+  return {report with observed := report.observed.and (FactStatus.all (qualifiers.map (·.read facts)))}
 
 /-- A single observation can only answer the same keyed question. -/
 theorem FactKey.read_single [DecidableEq T] (wanted given : FactKey T) (value : FactStatus) :

@@ -26,6 +26,15 @@ may be recorded. Symmetry is an interpretation, never a lexical default. -/
 inductive Orientation where
   | directed | symmetric
   deriving DecidableEq, BEq
+
+/-- Alternative directions describe observations of the same proposition.
+A missing direction is not a negative fact, and conflicting answers stay unknown. -/
+def Orientation.observation (orientation : Orientation)
+    (direct reverse : CnLaw.Organization.FactStatus) : CnLaw.Organization.FactStatus :=
+  if orientation == .directed then direct else
+  match direct, reverse with
+  | .undetermined, other | other, .undetermined => other
+  | a, b => if a == b then a else .undetermined
 end RelationClaims
 
 /-- Declarative operators have no curried arguments or author callbacks.
