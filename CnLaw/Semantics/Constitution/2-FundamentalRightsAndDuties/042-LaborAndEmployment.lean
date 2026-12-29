@@ -1,8 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivateProperty»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«016-StateEnterprise»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
+import CnLaw.Semantics.Constitution.EditionRegistry
 
 /-!
 # 宪法第二章：劳动、就业和劳动保障
@@ -15,10 +12,6 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelation
 namespace CnLaw.Semantics.Constitution.LaborAndEmployment
 
 open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects
-open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
-open CnLaw.Semantics.Constitution.PrivateProperty (protectListedOwnership)
-open CnLaw.Semantics.Constitution.StateEnterprise
-open CnLaw.Semantics.Constitution.EthnicRelations
 
 formalized_article article42
   retained_from .enacted1982

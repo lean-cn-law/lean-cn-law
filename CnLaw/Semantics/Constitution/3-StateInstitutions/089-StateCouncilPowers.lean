@@ -1,10 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«085-StateCouncilIdentity»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«086-StateCouncilOrganization»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»
+import CnLaw.Semantics.Constitution.EditionRegistry
 import CnLaw.Kernel.Syntax.Model.ScopedMembers
 
 /-!
@@ -15,11 +10,6 @@ import CnLaw.Kernel.Syntax.Model.ScopedMembers
 
 namespace CnLaw.Semantics.Constitution.StateCouncilPowers
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
-open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
-open CnLaw.Semantics.Constitution.CongressStatus (standing)
-open CnLaw.Semantics.Constitution.StateCouncilIdentity (identity)
-open CnLaw.Semantics.Constitution.StateCouncilOrganization (departmentResponsibility)
-open CnLaw.Semantics.Constitution.RuleOfLaw
 
 formalized_article article89
   retained_from .enacted1982

@@ -1,6 +1,6 @@
 import CnLaw.Kernel.Syntax.Article
+import CnLaw.Semantics.Constitution.EditionRegistry
 import CnLaw.Kernel.Syntax.Query.Effects
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 
 /-!
 # 宪法总纲：国有企业经营自主与民主管理
@@ -11,7 +11,6 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 namespace CnLaw.Semantics.Constitution.StateEnterprise
 
 open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects
-open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
 
 formalized_article article16
   retained_from .enacted1982
