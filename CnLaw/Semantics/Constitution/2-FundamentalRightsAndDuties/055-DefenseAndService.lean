@@ -101,13 +101,14 @@ formalized_article article55
 end CnLaw.Semantics.Constitution.DefenseAndService
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«055-DefenseAndService»
 import CnLawNational.N.Constitution.S001.Part001
 
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
 open CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.DefenseAndService
-private def sentences := article55.reviewProjection.get.sentences
+private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article55] article55).getD []
 #guard sentences.length == 12
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 open Motherland (safeguardHomeland)
@@ -120,18 +121,19 @@ private def national55 := CnLawNational.N.Constitution.S001.i_122.rules ++
 #guard national55.map (fun r => (r.kind, r.who, r.what)) ==
   [(defense.model.expected.defenseRule.effect.1,"中华人民共和国每一个公民","保卫祖国、抵抗侵略"),
    (legalService.model.expected.serviceRule.effect.1,"中华人民共和国公民","依照法律服兵役和参加民兵组织")]
-#guard sentences.all fun row =>
-  let parts := row.tree.subtrees.map fun n => n.children.map (String.join ∘ Tree.tokens)
-  if row.source.provision.paragraph == "1" then
-    parts.contains ["保卫祖国、抵抗侵略","是中华人民共和国每一个公民的神圣职责","。"] &&
-    parts.contains ["保卫祖国","、","抵抗侵略"] && parts.contains ["保卫","祖国"] &&
-    parts.contains ["抵抗","侵略"] && parts.contains ["每一个","公民"] &&
-    parts.contains ["中华人民共和国每一个公民的","神圣职责"]
-  else
-    parts.contains ["依照法律服兵役和参加民兵组织","是中华人民共和国公民的光荣义务","。"] &&
-    parts.contains ["依照法律","服兵役和参加民兵组织"] &&
-    parts.contains ["服兵役","和","参加民兵组织"] && parts.contains ["服","兵役"] &&
-    parts.contains ["参加","民兵组织"] && parts.contains ["中华人民共和国公民的","光荣义务"]
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article55] article55 (fun site index =>
+  (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun parts =>
+    if site.source.provision.paragraph == "1" then
+      parts.contains ["保卫祖国、抵抗侵略","是中华人民共和国每一个公民的神圣职责","。"] &&
+      parts.contains ["保卫祖国","、","抵抗侵略"] && parts.contains ["保卫","祖国"] &&
+      parts.contains ["抵抗","侵略"] && parts.contains ["每一个","公民"] &&
+      parts.contains ["中华人民共和国每一个公民的","神圣职责"]
+    else
+      parts.contains ["依照法律服兵役和参加民兵组织","是中华人民共和国公民的光荣义务","。"] &&
+      parts.contains ["依照法律","服兵役和参加民兵组织"] &&
+      parts.contains ["服兵役","和","参加民兵组织"] && parts.contains ["服","兵役"] &&
+      parts.contains ["参加","民兵组织"] && parts.contains ["中华人民共和国公民的","光荣义务"]
+)).isSome
 
 private def event55 : ObjectId := ⟨"event"⟩
 private def person55 : ObjectId := ⟨"person"⟩

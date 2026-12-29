@@ -213,13 +213,14 @@ formalized_article article30
 end CnLaw.Semantics.Constitution.GeneralPrinciple
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions
 
 open CnLaw.Semantics.Constitution.GeneralPrinciple
 open CnLaw CnLaw.Organization CnLaw.Syntax CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.LocalOrgans
 
-private def sentences := article30.reviewProjection.get.sentences
+private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article30] article30).getD []
 #guard cityDivision.parentScope ==
   [(divisionOutline.kindMunicipality, none),
    (divisionOutline.kindCity, some cityDivision.qualifiedCity)]
@@ -246,8 +247,9 @@ private def sentences := article30.reviewProjection.get.sentences
   ["中华人民共和国的行政区域划分如下：", "（一）全国分为省、自治区、直辖市；",
    "（二）省、自治区分为自治州、县、自治县、市；", "（三）县、自治县分为乡、民族乡、镇。"]
 #guard String.join printedDivisionParts == divisionOutline.model.quotation
-#guard (sentences.filter (·.source.provision.paragraph == "1")).all fun r =>
-  r.tree.children.length == 4 && String.join r.tree.tokens == String.join printedDivisionParts
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article30] article30 (fun site index => if site.source.provision.paragraph == "1" then
+  index.nodes.back?.any (fun node => node.children.length == 4) && index.text == String.join ["中华人民共和国的行政区域划分如下：", "（一）全国分为省、自治区、直辖市；", "（二）省、自治区分为自治州、县、自治县、市；", "（三）县、自治县分为乡、民族乡、镇。"]
+  else true)).isSome
 #guard ["自治区", "直辖市", "自治州", "自治县", "民族乡"].all fun term =>
   divisionOutline.termEntries.get.any (fun entry => entry.declaresTerm && entry.spelling == term)
 
@@ -266,19 +268,20 @@ private def sentences := article30.reviewProjection.get.sentences
 #guard prefectureDivision.prefectureRule.2.1 == divisionOutline.kindAutonomousPrefecture
 #guard autonomousAreas.placeKind.property.1 == autonomousAreas.ethnic
 
-#guard sentences.all fun row =>
-  let groups := row.tree.subtrees.map fun node => node.children.map (String.join ∘ Tree.tokens)
-  match row.source.provision.paragraph with
-  | "1" => groups.contains ["（", "一", "）", "全国", "分为省、自治区、直辖市", "；"] &&
-      groups.contains ["（", "二", "）", "省、自治区", "分为自治州、县、自治县、市", "；"] &&
-      groups.contains ["（", "三", "）", "县、自治县", "分为乡、民族乡、镇", "。"]
-  | "2" => if row.source.quotation.startsWith "直辖市" then
-      groups.contains ["直辖市", "和", "较大的市"] && groups.contains ["较大的", "市"] &&
-      groups.contains ["较", "大", "的"] && groups.contains ["分为", "区、县"]
-    else groups.contains ["自治州", "分为县、自治县、市", "。"]
-  | "3" => groups.contains ["自治区、自治州、自治县", "都是民族自治地方", "。"] &&
-      groups.contains ["都", "是", "民族自治地方"]
-  | _ => false
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article30] article30 (fun site index =>
+  (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun groups =>
+    match site.source.provision.paragraph with
+    | "1" => groups.contains ["（", "一", "）", "全国", "分为省、自治区、直辖市", "；"] &&
+        groups.contains ["（", "二", "）", "省、自治区", "分为自治州、县、自治县、市", "；"] &&
+        groups.contains ["（", "三", "）", "县、自治县", "分为乡、民族乡、镇", "。"]
+    | "2" => if site.source.quotation.startsWith "直辖市" then
+        groups.contains ["直辖市", "和", "较大的市"] && groups.contains ["较大的", "市"] &&
+        groups.contains ["较", "大", "的"] && groups.contains ["分为", "区、县"]
+      else groups.contains ["自治州", "分为县、自治县、市", "。"]
+    | "3" => groups.contains ["自治区、自治州、自治县", "都是民族自治地方", "。"] &&
+        groups.contains ["都", "是", "民族自治地方"]
+    | _ => false
+)).isSome
 
 open divisionOutline in
 #guard nationalPartition.2.2.2 == [divisionOutline.kindProvince, divisionOutline.kindAutonomousRegion, divisionOutline.kindMunicipality] &&
