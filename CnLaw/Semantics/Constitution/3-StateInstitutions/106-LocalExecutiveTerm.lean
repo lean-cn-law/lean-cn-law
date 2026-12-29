@@ -36,6 +36,7 @@ formalized_article article106
 end CnLaw.Semantics.Constitution.LocalExecutiveTerm
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Query.SourceQueries.Measures
 import CnLaw.Kernel.Syntax.Query.Quantifiers
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«106-LocalExecutiveTerm»
@@ -59,11 +60,11 @@ private def compareAt (edition : CnLaw.Semantics.Constitution.Edition) (organ : 
   let some query := correspondingTerm.comparison.queryAt edition | none
   (measureCase edition organ area district years).evaluate query
 
-#guard
-  let rows := article106.reviewProjection.get.sentences
-  rows.length == 6 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
+#guard Id.run do
+  let some rows := CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article106] article106 | return false
+  return rows.length == 6 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
     i_228.rules.map (·.kind) == [.other] &&
-    rows.all fun r => String.join r.tree.tokens == String.join (i_228.rules.map (·.quote))
+    rows.all fun r => r.source.quotation == String.join (i_228.rules.map (·.quote))
 #guard
   let dates := [CnLaw.Semantics.Constitution.Edition.enacted1982, .amended1988, .amended1993,
     .amended1999, .amended2004, .amended2018]

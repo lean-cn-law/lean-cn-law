@@ -239,6 +239,7 @@ formalized_article article107
 end CnLaw.Semantics.Constitution.LocalAdministration
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«107-LocalAdministration»
 import CnLawNational.N.Constitution.S001.Part002
 open CnLaw CnLaw.Syntax CnLaw.Objects
@@ -247,11 +248,11 @@ open CnLaw.Semantics.Constitution.GeneralPrinciple
 open CnLawNational.N.Constitution.S001
 
 open CnLaw.Semantics.Constitution.LocalInstitutions
-#guard
-  let rows := article107.reviewProjection.get.sentences
-  rows.length == 18 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
+#guard Id.run do
+  let some rows := CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article107] article107 | return false
+  return rows.length == 18 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
     [i_229,i_230,i_231].all fun item => rows.any fun r =>
-      String.join r.tree.tokens == String.join (item.rules.map (·.quote))
+      r.source.quotation == String.join (item.rules.map (·.quote))
 private def boundValues (member : SourceNominalMember) : List ObjectId :=
   member.attachments.filterMap fun edge => match edge.facet with
     | some (.bound binding) => binding.value

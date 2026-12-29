@@ -152,6 +152,7 @@ formalized_article article103
 end CnLaw.Semantics.Constitution.LocalCommitteeComposition
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
 import CnLaw.Kernel.Syntax.Query.SourceQueries.Measures
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«103-LocalCommitteeComposition»
@@ -161,13 +162,13 @@ open CnLaw.Semantics.Constitution.LocalCommitteeComposition
 open CnLaw.Semantics.Constitution.GeneralPrinciple
 open CnLawNational.N.Constitution.S001
 
-#guard
-  let rows := article103.reviewProjection.get.sentences
-  rows.length == 18 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
+#guard Id.run do
+  let some rows := CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article103] article103 | return false
+  return rows.length == 18 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
     i_222.rules.map (·.kind) == [.other] && i_223.rules.map (·.kind) == [.power] &&
     i_224.rules.map (·.kind) == [.prohibition] &&
     [i_222,i_223,i_224].all fun item => rows.any fun r =>
-      String.join (item.rules.map (·.quote)) == String.join r.tree.tokens
+      String.join (item.rules.map (·.quote)) == r.source.quotation
 private def seatGeometry103? (edition : CnLaw.Semantics.Constitution.Edition) :
     Option (List SourceNominalMember) := do
   let [source] := (article103.nativeSourcesAt edition).filter

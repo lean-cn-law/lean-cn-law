@@ -131,6 +131,7 @@ formalized_article article102
 end CnLaw.Semantics.Constitution.LocalDeputySupervision
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«102-LocalDeputySupervision»
 import CnLawNational.N.Constitution.S001.Part002
 import CnLaw.Kernel.Syntax.Query.SourceQueries.BranchEvents
@@ -141,13 +142,13 @@ open CnLaw.Semantics.Constitution.GeneralPrinciple
 open CnLawNational.N.Constitution.S001
 
 open CnLaw.Semantics.Constitution.LocalDeputyElections
-#guard
-  let rows := article102.reviewProjection.get.sentences
-  rows.length == 12 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
+#guard Id.run do
+  let some rows := CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article102] article102 | return false
+  return rows.length == 12 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
     i_220.rules.map (·.kind) == [.duty,.duty] && i_221.rules.map (·.kind) == [.power] &&
     rows.all fun r =>
       let rules := if r.source.provision.paragraph == "1" then i_220.rules else i_221.rules
-      String.join (rules.map (·.quote)) == String.join r.tree.tokens
+      String.join (rules.map (·.quote)) == r.source.quotation
 private def source102? (edition : CnLaw.Semantics.Constitution.Edition) (paragraph : String) :
     Option NativeSentenceSource := do
   let [source] := (article102.nativeSourcesAt edition).filter

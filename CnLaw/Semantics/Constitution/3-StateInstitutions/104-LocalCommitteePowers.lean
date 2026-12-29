@@ -166,6 +166,7 @@ formalized_article article104
 end CnLaw.Semantics.Constitution.LocalCommitteePowers
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Query.SourceQueries.BranchEvents
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«104-LocalCommitteePowers»
 import CnLawNational.N.Constitution.S001.Part002
@@ -174,11 +175,11 @@ open CnLaw.Semantics.Constitution.LocalCommitteePowers
 open CnLaw.Semantics.Constitution.GeneralPrinciple
 open CnLawNational.N.Constitution.S001
 
-#guard
-  let rows := article104.reviewProjection.get.sentences
-  rows.length == 6 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
+#guard Id.run do
+  let some rows := CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article104] article104 | return false
+  return rows.length == 6 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
     i_225.rules.length == 6 && i_225.rules.all (fun r => r.kind == .power) &&
-    rows.any fun r => String.join r.tree.tokens == String.join (i_225.rules.map (·.quote))
+    rows.any fun r => r.source.quotation == String.join (i_225.rules.map (·.quote))
 private def boundAt (member : SourceNominalMember) (source : GornAddress)
     (role : UD.DepRel) : List (SourceBinding (Option ObjectId)) :=
   member.attachments.filterMap fun edge =>

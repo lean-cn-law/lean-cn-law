@@ -147,6 +147,7 @@ formalized_article article95
 end CnLaw.Semantics.Constitution.LocalInstitutions
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Query.SourceQueries.BranchEvents
 import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«095-LocalInstitutions»
@@ -156,14 +157,14 @@ open CnLaw.Semantics.Constitution.LocalInstitutions
 open CnLaw.Semantics.Constitution.GeneralPrinciple
 open CnLawNational.N.Constitution.S001
 
-#guard
-  let rows := article95.reviewProjection.get.sentences
+#guard Id.run do
+  let some rows := CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article95] article95 | return false
   let quotes := (i_205.rules ++ i_206.rules ++ i_207.rules).map (·.quote)
-  rows.length == 24 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
+  return rows.length == 24 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
     rows.all fun r =>
       let same := rows.filter fun x => x.source.provision.edition == r.source.provision.edition
       ["1", "2", "3"].map (fun p => String.join ((same.filter
-        fun x => x.source.provision.paragraph == p).map fun x => String.join x.tree.tokens)) == quotes
+        fun x => x.source.provision.paragraph == p).map fun x => x.source.quotation)) == quotes
 
 private def frameFor? (edition : CnLaw.Semantics.Constitution.Edition) (key : Lean.Name) :
     Option SourcePredicateFrame := do

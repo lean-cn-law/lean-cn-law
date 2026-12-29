@@ -44,6 +44,7 @@ formalized_article article94
 end CnLaw.Semantics.Constitution.MilitaryAccountability
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Query.SourceQueries.BranchEvents
 import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«094-MilitaryAccountability»
@@ -54,12 +55,12 @@ open CnLaw.Semantics.Constitution.MilitaryCommission
 open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
 open CnLaw.Semantics.Constitution.CongressStatus (standing)
 
-#guard
-  let rows := article94.reviewProjection.get.sentences
+#guard Id.run do
+  let some rows := CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article94] article94 | return false
   let rules := CnLawNational.N.Constitution.S001.i_204.rules
-  rows.length == 6 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
+  return rows.length == 6 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
     rules.map (·.kind) == [.duty] && rows.all fun row =>
-      row.source.provision.paragraph == "1" && [String.join row.tree.tokens] == rules.map (·.quote)
+      row.source.provision.paragraph == "1" && [row.source.quotation] == rules.map (·.quote)
 #guard
   let frame := accountability.duty
   accountability.dutyKind == .duty &&

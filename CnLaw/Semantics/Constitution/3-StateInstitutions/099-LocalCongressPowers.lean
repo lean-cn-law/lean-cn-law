@@ -188,6 +188,7 @@ formalized_article article99
 end CnLaw.Semantics.Constitution.LocalCongressPowers
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«099-LocalCongressPowers»
 import CnLawNational.N.Constitution.S001.Part002
 open CnLaw CnLaw.Syntax CnLaw.Objects
@@ -195,9 +196,9 @@ open CnLaw.Semantics.Constitution.LocalCongressPowers
 open CnLaw.Semantics.Constitution.GeneralPrinciple
 open CnLawNational.N.Constitution.S001
 
-#guard
-  let rows := article99.reviewProjection.get.sentences
-  rows.length == 18 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
+#guard Id.run do
+  let some rows := CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article99] article99 | return false
+  return rows.length == 18 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
     i_213.rules.map (·.kind) == [.duty,.power] && i_214.rules.map (·.kind) == [.power,.power] &&
     i_215.rules.map (·.kind) == [.permission] && rows.all fun r =>
       let rules := match r.source.provision.paragraph with
@@ -205,7 +206,7 @@ open CnLawNational.N.Constitution.S001
         | "2" => i_214.rules
         | "3" => i_215.rules
         | _ => []
-      String.join (rules.map (·.quote)) == String.join r.tree.tokens
+      String.join (rules.map (·.quote)) == r.source.quotation
 #guard
   let accepts := fun a t f => (localGuarantee.competence a t f).isSome
   accepts ⟨"cn.action.adopt"⟩ ⟨"cn.subject.localResolution"⟩ none &&
