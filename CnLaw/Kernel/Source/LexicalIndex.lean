@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Interpretation.Model
-import Lean
+import Lean.Data.Json
 
 /-! AI: Discovery metadata is independent of legal application and interpretation. -/
 namespace CnLaw.Lexical

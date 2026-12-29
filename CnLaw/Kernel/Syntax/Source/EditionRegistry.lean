@@ -1,4 +1,4 @@
-import Lean
+import Lean.Parser.Command
 import CnLaw.Kernel.Metadata.Declarations
 import CnLaw.Kernel.Temporal.Edition.Ordinals
 

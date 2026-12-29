@@ -1,3 +1,5 @@
+import Lean.Elab.Command
+import Lean.Elab.SyntheticMVars
 import CnLaw.Kernel.Syntax.Compiler.StaticArticle
 
 namespace CnLaw.Syntax

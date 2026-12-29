@@ -1,4 +1,4 @@
-import Lean
+import Lean.Parser.Command
 import CnLaw.Kernel.Normative.Conditions
 
 /-! The shared article parser and pure source-structure helpers. Both
