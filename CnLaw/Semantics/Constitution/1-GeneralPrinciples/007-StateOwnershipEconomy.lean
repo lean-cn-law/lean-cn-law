@@ -85,14 +85,15 @@ formalized_article article7
   | S protectEconomy source 7 "1"  -- AI 层级原文：句子｜国家保障国营经济的巩固和发展。
       ({ conclusion := "国家保障当版所指经济的巩固及发展。",
          scopeNote := "保障义务不指派具体机关或措施。" })
-    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+    | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "国家承担保障义务，不指定个案承担机构。" }
     | VERB  -- AI 层级原文：动词短语｜保障国营经济的巩固和发展
       | VERB "保障" =>
           model guarantee : NKind := .duty =>
               { explanation := "国家的保障义务，覆盖巩固和发展；不指定具体机关或措施。" }
-      | NOUN as aspects  -- AI 层级原文：名词短语｜国营经济的巩固和发展
-        | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国营经济的
+      | NOUN .obj as aspects  -- AI 层级原文：名词短语｜国营经济的巩固和发展
+        | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜国营经济的
+          , { adjunctDistribution := .distributive }
           | NOUN "国营经济" through .amended1988 use_term economicRole.stateRunEconomyTerm
           | NOUN "国有经济" retained_from .amended1993 use_term economicRole.stateOwnedEconomyTerm
           | PART "的", { explanation := "巩固和发展都属于当版所指经济，不仅限定巩固。" }
@@ -109,217 +110,171 @@ formalized_article article7
 end CnLaw.Semantics.Constitution.StateOwnershipEconomy
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«007-StateOwnershipEconomy»
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+import CnLaw.Semantics.Constitution.Tests.Sources.Geometry
+import CnLaw.Kernel.Syntax.Tree.Predication
+import CnLaw.Kernel.Syntax.Tree.Facts
+import CnLaw.Kernel.Syntax.Tree.Nominal
+open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static
+open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.EthnicRelations CnLaw.Semantics.Constitution.EconomicSystem CnLaw.Semantics.Constitution.StateOwnershipEconomy
+open CnLaw.Semantics.Constitution.Tests.Sources
+private def inputs7 := [article1,article4,article6,article7]
+private def old7 (e : Edition) : Bool := [.enacted1982,.amended1988].contains e
+private def id7 (s : String) : ObjectId := ⟨"cn.constitution.art7." ++ s⟩
+private def states7 : List FactStatus := [.established,.negated,.undetermined]
+private def word7 (e : Edition) := if old7 e then "国营经济" else "国有经济"
+private def term7 (e : Edition) := if old7 e then `economicRole.stateRunEconomyTerm else `economicRole.stateOwnedEconomyTerm
+private def termOther7 (e : Edition) := if old7 e then `economicRole.stateOwnedEconomyTerm else `economicRole.stateRunEconomyTerm
+private def model7 (e : Edition) := if old7 e then `economicRole.stateRun else `economicRole.stateOwned
+private def source7 := (HistoricalCorpus.checkedSites inputs7 article7).getD []
+#guard source7.length == 12
+#guard History.supportedEditions.all fun e => (HistoricalCorpus.checkedSitesAt inputs7 article7 e).any fun sites =>
+  sites.map (·.source.provision.paragraph) == ["1","1"] && sites.map (·.source.quotation) ==
+    [word7 e ++ (if old7 e then "是" else "，即") ++ "社会主义全民所有制经济，是国民经济中的主导力量。",
+    "国家保障" ++ word7 e ++ "的巩固和发展。"]
 
-open CnLaw CnLaw.Syntax CnLaw.Semantics.Constitution
-open CnLaw.Semantics.Constitution.StateOwnershipEconomy
+private def role7 (e : Edition) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs7).toOption
+  let s ← (db.atEdition (article7.key `economicRole) e).toOption
+  let root := (← (query s `economicRole).toOption).cursor
+  let [subject,explanatory,comma,leadingSentence,stop] ← root.children | none
+  let [adjective,head] ← subject.children | none
+  let [marker,qualification] ← explanatory.children | none
+  let [ideology,ownership,domain] ← qualification.children | none
+  let [all,owned] ← ownership.children | none
+  let [pred,sup] ← leadingSentence.children | none
+  let [scope,position] ← sup.children | none
+  let [national,within,possessive] ← scope.children | none
+  let [nationalScope,context] ← national.children | none
+  let [quality,leading] ← position.children | none
+  let expected := if old7 e then id7 "stateRunEconomy" else id7 "stateOwnedEconomy"
+  let reference ← (ownership.resolve `publicOwnershipFoundation.ownershipByAllTerm).toOption
+  let canonicalAll := (← (query reference.target `publicOwnershipFoundation.ownershipByAll).toOption).cursor
+  let socialism ← (ideology.resolve `stateNature.socialismTerm).toOption
+  let linkName := if old7 e then `economicRole.equality else `economicRole.explanation
+  let link := (← (query s linkName).toOption).cursor
+  guard (subject.spelling == word7 e && adjective.identity == some expected &&
+    adjective.id == (← (query s (model7 e)).toOption).id && adjective.node.row.grammar.dependency == some .amod &&
+    head.identity == some ⟨"cn.constitution.art6.economicDomain"⟩ && domain.identity == head.identity &&
+    (explanatory.node.row.grammar.dependency == some .appos) == !old7 e &&
+    marker.spelling == (if old7 e then "是" else "，即") && link.node.start >= marker.node.start && link.id ≤ marker.id &&
+    link.identity == some (if old7 e then id7 "ownershipIsPredicated" else id7 "ownershipApposition") &&
+    (query s (if old7 e then `economicRole.stateOwned else `economicRole.stateRun)).toOption.isNone &&
+    (query s (if old7 e then `economicRole.explanation else `economicRole.equality)).toOption.isNone &&
+    socialism.target.edition == e && socialism.targetKey == article1.key `stateNature &&
+    reference.target.edition == e && reference.targetKey == article6.key `publicOwnershipFoundation &&
+    reference.origin.node.start ≤ canonicalAll.id && canonicalAll.id ≤ reference.origin.id &&
+    owned.identity == canonicalAll.identity && owned.identity == some ⟨"cn.constitution.art6.ownershipByAllPeople"⟩ &&
+    all.identity == some ⟨"cn.constitution.art6.allPeopleOwner"⟩ &&
+    pred.identity == some (id7 "hasLeadingRole") && scope.node.row.grammar.adjunction &&
+    within.spelling == "中" && possessive.spelling == "的" && nationalScope.identity == some ⟨"cn-prc"⟩ &&
+    context.identity == some (id7 "nationalEconomy") && quality.identity == some (id7 "leadingCharacter") &&
+    leading.identity == some (id7 "leadingForce") && comma.spelling == "，" && stop.spelling == "。")
+  let idx := s.record.tree.index
+  let g ← Geometry.ofIndex idx
+  let exports := idx.nodes.toList.zipIdx.filterMap fun (node,i) => if node.row.exports.isEmpty then none else (g.positions[i]?).map g.text
+  return exports.contains (word7 e) && !(exports.contains (if old7 e then "国有经济" else "国营经济")) && exports.contains "国民经济"
+  ).getD false
+#guard History.supportedEditions.all role7
 
-private def editions : List Edition :=
-  [.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018]
-private def rows := article7.reviewProjection.get.sentences
+private def protection7 (e : Edition) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs7).toOption
+  let s ← (db.atEdition (article7.key `protectEconomy) e).toOption
+  let root := (← (query s `protectEconomy).toOption).cursor
+  let [state,group,_] ← root.children | none
+  let [guarantee,object] ← group.children | none
+  let [scope,aspects] ← object.children | none
+  let [economy,possessive] ← scope.children | none
+  let [secure,conjunction,develop] ← aspects.children | none
+  let frame ← guarantee.predication.toOption
+  let t ← frame.targets.toOption
+  let [first,second] := t | none
+  let ref ← (economy.resolve (term7 e)).toOption
+  let kind := (← (query ref.target (model7 e)).toOption).cursor
+  let stateRef ← (state.resolve `protectionAndRelations.stateActorTerm).toOption
+  let expected := if old7 e then id7 "stateRunEconomy" else id7 "stateOwnedEconomy"
+  guard (frame.subject.id == state.id && frame.object.id == object.id && frame.modality == some .duty &&
+    stateRef.target.edition == e && stateRef.targetKey == article4.key `protectionAndRelations && stateRef.origin.identity == some ⟨"cn-prc"⟩ &&
+    ref.target.edition == e && ref.targetKey == article7.key `economicRole && ref.origin.spelling == word7 e &&
+    ref.origin.node.start ≤ kind.id && kind.id ≤ ref.origin.id && kind.identity == some expected &&
+    (economy.resolve (termOther7 e)).toOption.isNone && possessive.spelling == "的" && conjunction.spelling == "和" &&
+    scope.node.row.grammar.adjunction && scope.node.row.grammar.dependency == some .nmod &&
+    first.member.id == secure.id && second.member.id == develop.id && first.member.id != second.member.id &&
+    first.member.identity == some (id7 "consolidation") && second.member.identity == some (id7 "development") &&
+    first.modifiers.map (·.id) == [scope.id] && second.modifiers.map (·.id) == [scope.id])
+  return states7.all fun force => states7.all fun firstStatus => states7.all fun secondStatus =>
+    let evidence := fun (m action member : Cursor s) => if m.id != scope.id || action.id != guarantee.id then .undetermined
+      else if member.id == secure.id then firstStatus else if member.id == develop.id then secondStatus else .undetermined
+    first.evaluate force evidence == force.and firstStatus && second.evaluate force evidence == force.and secondStatus
+  ).getD false
+#guard History.supportedEditions.all protection7
 
-#guard rows.length == 12
-private def matchingModels (e : Edition) (subject linkage : CnLaw.Objects.ObjectId) : Bool :=
-  (economicRole.modelAt e).any (fun m =>
-    let (current, mode, ownership, (context, leading, leadershipLink)) := m.expected
-    current == subject && mode == linkage &&
-      ownership == CnLaw.Semantics.Constitution.EconomicSystem.publicOwnershipFoundation.ownershipByAll &&
-      context == economicRole.context && leading == economicRole.leading &&
-      leadershipLink == economicRole.leadershipLink) &&
-  (protectEconomy.modelAt e).any (fun m => m.expected.2.1 == subject &&
-    m.expected.2.2 == ([protectEconomy.secure, protectEconomy.develop], .duty))
+private def sameVersion7 (a b : Edition) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs7).toOption
+  for owner in [`economicRole,`protectEconomy] do
+    let key := article7.key owner
+    let current ← (db.atEdition key a).toOption
+    let other ← (db.atEdition key b).toOption
+    guard ((current.record.tree.rows == other.record.tree.rows) == (old7 a == old7 b) &&
+      validate current other.record.site other.record.tree.rows == (a == b))
+  return true).getD false
+#guard History.supportedEditions.all fun a => History.supportedEditions.all (sameVersion7 a)
 
-#guard [Edition.enacted1982,.amended1988].all fun e =>
-  matchingModels e economicRole.stateRun economicRole.equality
-#guard [Edition.amended1993,.amended1999,.amended2004,.amended2018].all fun e =>
-  matchingModels e economicRole.stateOwned economicRole.explanation
-#guard !(matchingModels .amended1993 economicRole.stateRun economicRole.equality)
-#guard !(matchingModels .amended1993 economicRole.stateRun economicRole.explanation)
-#guard !(matchingModels .amended1993 economicRole.stateOwned economicRole.equality)
-#guard protectEconomy.secure != protectEconomy.develop
-#guard (ArticleSentence.atRetainedTreeWith? `wrongEdition editionFamily economicRole.retainedSyntax
-  (fun _ => economicRole.readingAt .enacted1982) economicRole.retainedSource.evaluate .amended1993).isNone
+private def archive7 : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs7).toOption
+  for owner in [`economicRole,`protectEconomy] do
+    let key := article7.key owner
+    let chosen ← (db.atEdition key .amended1993).toOption
+    let other ← (db.atEdition key .amended1988).toOption
+    let missing : Registry Edition := {db with corpus := fun _ _ => none}
+    let wrong : Registry Edition := {db with corpus := fun id ref => if id == key then some other.record.site else db.corpus id ref}
+    let swapped : CnLaw.Syntax.Static.Record Label Bindings := ⟨chosen.record.site,other.record.tree⟩
+    let alternate (id : ProvisionId) (e : Edition) : Except Failure (CnLaw.Syntax.Static.Record Label Bindings) :=
+      if id == key && e == .amended1993 then .ok swapped else db.record id e
+    let wrongTree : Registry Edition := {db with record := alternate}
+    guard ((missing.atEdition key .amended1993).toOption.isNone &&
+      (wrong.atEdition key .amended1993).toOption.isNone && (wrongTree.atEdition key .amended1993).toOption.isNone &&
+      !(validate chosen other.record.site other.record.tree.rows) && (db.atEdition key .amended1980).toOption.isNone)
+  return (History.registryFor (article7 :: inputs7)).toOption.isNone).getD false
+#guard archive7
 
-
-private def oldSyntax := rows.find? (fun row =>
-  row.source.provision.edition == "1988-04-12" &&
-  row.source.quotation.startsWith "国营经济")
-private def newSyntax := rows.find? (fun row =>
-  row.source.provision.edition == "1993-03-29" &&
-  row.source.quotation.startsWith "国有经济")
-
-#guard oldSyntax.any fun row =>
-  !(row.tree.children.any (·.value.cat.dependency == some .appos))
-#guard newSyntax.any fun row =>
-  (row.tree.children.filter (·.value.cat.dependency == some .appos)).length == 1
-
-private def exportedAt (e : Edition) :=
-  (economicRole.termOccurrencesAt e).filter (·.declaresTerm) |>.map (·.spelling)
-#guard [Edition.enacted1982, .amended1988].all (fun e =>
-  (exportedAt e).contains "国营经济" && !(exportedAt e).contains "国有经济")
-#guard [Edition.amended1993, .amended1999, .amended2004, .amended2018].all (fun e =>
-  (exportedAt e).contains "国有经济" && !(exportedAt e).contains "国营经济")
-#guard editions.all (fun e => (exportedAt e).contains "国民经济")
-#guard (economicRole.termOccurrencesAt .amended2018).any (fun e =>
-  !e.declaresTerm && e.spelling == "全民所有制" &&
-   e.term == CnLaw.Semantics.Constitution.EconomicSystem.publicOwnershipFoundation.ownershipByAllTerm)
-#guard (protectEconomy.termOccurrencesAt .enacted1982).any (fun e =>
-  !e.declaresTerm && e.term == economicRole.stateRunEconomyTerm)
-#guard (protectEconomy.termOccurrencesAt .amended2018).any (fun e =>
-  !e.declaresTerm && e.term == economicRole.stateOwnedEconomyTerm)
-
--- At the reference, both slots must follow the same edition as the export.
-#guard editions.all fun e =>
-  ((protectEconomy.retainedSyntax e).join).any fun tree =>
-    let old := e == .enacted1982 || e == .amended1988
-    (protectEconomy.stateRunAtNode tree).join ==
-      (if old then some economicRole.stateRun else none) &&
-    (protectEconomy.stateRunEconomyHeadAtNode tree).join ==
-      (if old then some economicRole.stateRunEconomyHead else none) &&
-    (protectEconomy.stateOwnedAtNode tree).join ==
-      (if old then none else some economicRole.stateOwned) &&
-    (protectEconomy.stateOwnedEconomyHeadAtNode tree).join ==
-      (if old then none else some economicRole.stateOwnedEconomyHead)
-
--- The node that is active as the economic head must follow the printed version.
-private def economyHeads (edition : Edition) (isOld : Bool) : Bool :=
-  ((economicRole.retainedSyntax edition).join).any fun tree =>
-    ((economicRole.stateRunEconomyHeadAtNode tree).join.isSome == isOld) &&
-    ((economicRole.stateOwnedEconomyHeadAtNode tree).join.isSome == !isOld) &&
-    ((economicRole.nationalScopeAtNode tree).join == some economicRole.nationalScope) &&
-    ((economicRole.leadingCharacterAtNode tree).join == some economicRole.leadingCharacter) &&
-    ((economicRole.allPeopleHolderAtNode tree).join == some
-      CnLaw.Semantics.Constitution.EconomicSystem.publicOwnershipFoundation.allPeopleOwner)
-
-#guard [Edition.enacted1982, .amended1988].all fun edition => economyHeads edition true
-#guard [Edition.amended1993, .amended1999, .amended2004, .amended2018].all fun edition =>
-  economyHeads edition false
-
--- The two role functions are bound in, and recovered from, the selected wording.
-#guard editions.all (fun edition =>
-  ((economicRole.retainedSyntax edition).join).any (fun tree =>
-    ((economicRole.withinEconomyAtNode tree).join).any fun scope =>
-      let role := scope economicRole.context economicRole.leading economicRole.leadershipLink
-      role.subject == economicRole.context && role.property == (economicRole.leading, economicRole.leadershipLink)) &&
-  (protectEconomy.modelAt edition).any (fun model =>
-    let ownKind := if edition == .enacted1982 || edition == .amended1988
-      then economicRole.stateRun else economicRole.stateOwned
-    model.expected.2.1 == ownKind &&
-      model.expected.2.2.1 == [protectEconomy.secure, protectEconomy.develop]))
-
--- The two predicates share one subject. Only the later printing makes
--- the ownership description an apposition. Both protected aspects are
--- governed by the same possessive phrase, never just the first word.
-private def directParts (tree : Tree) (path : ChildPath) (expected : List String) : Bool :=
-  (tree.atPath? path).any fun part => part.children.map (String.join ∘ Tree.tokens) == expected
-
-private def beforeChange (e : Edition) := e == .enacted1982 || e == .amended1988
-
-#guard editions.all fun edition =>
-  let old := beforeChange edition
-  let economy := if old then "国营经济" else "国有经济"
-  (editionFamily.reference? edition).any fun ref =>
-    match rows.filter (·.source.provision.edition == ref.key) with
-    | [first, second] =>
-      let t := first.tree
-      let u := second.tree
-      directParts t [] [economy, (if old then "是" else "，即") ++ "社会主义全民所有制经济",
-        "，", "是国民经济中的主导力量", "。"] &&
-      directParts t [1, 0] (if old then ["是"] else ["，", "即"]) &&
-      (t.atPath? [1]).any (fun n => (n.value.cat.dependency == some .appos) == !old) &&
-      directParts t [1, 1] ["社会主义", "全民所有制", "经济"] &&
-      directParts t [3, 1] ["国民经济中的", "主导力量"] &&
-      directParts u [] ["国家", "保障" ++ economy ++ "的巩固和发展", "。"] &&
-      directParts u [1, 1] [economy ++ "的", "巩固和发展"] &&
-      directParts u [1, 1, 0, 0] [if old then "国营" else "国有", "经济"] &&
-      directParts u [1, 1, 1] ["巩固", "和", "发展"] &&
-      (u.atPath? [1, 1, 1]).any (fun n => match n.value with
-        | .phrase _ .projection => true
-        | _ => false) &&
-      (u.atPath? [1, 1, 1, 2]).any (·.value.cat.dependency == some .conj) &&
-      (u.atPath? [1, 1, 0]).any (fun n => match n.value with
-        | .phrase _ .adjunction => true
-        | _ => false)
-    | _ => false
-
-#guard economicRole.stateRun == ⟨"cn.constitution.art7.stateRunEconomy"⟩ &&
-  economicRole.stateOwned == ⟨"cn.constitution.art7.stateOwnedEconomy"⟩ &&
-  economicRole.leadingCharacter == ⟨"cn.constitution.art7.leadingCharacter"⟩ &&
-  economicRole.leading == ⟨"cn.constitution.art7.leadingForce"⟩ &&
-  economicRole.context == ⟨"cn.constitution.art7.nationalEconomy"⟩ &&
-  protectEconomy.secure == ⟨"cn.constitution.art7.consolidation"⟩ &&
-  protectEconomy.develop == ⟨"cn.constitution.art7.development"⟩
-#guard economicRole.stateRun != economicRole.stateOwned && economicRole.equality != economicRole.explanation
-#guard editions.all fun e =>
-  let term := if beforeChange e then economicRole.stateRunEconomyTerm else economicRole.stateOwnedEconomyTerm
-  let refs := (protectEconomy.termOccurrencesAt e).filter (fun x =>
-    x.term == economicRole.stateRunEconomyTerm || x.term == economicRole.stateOwnedEconomyTerm)
-  refs.map (·.term) == [term] && refs.all (!·.declaresTerm) &&
-    (protectEconomy.modelAt e).any fun m =>
-      m.expected.1 == CnLaw.Semantics.Constitution.GeneralPrinciple.stateNature.subject &&
-      m.expected.2.2.1 != [protectEconomy.develop, protectEconomy.secure]
-
-#guard editions.all fun requested => editions.all fun supplied =>
-  let same := beforeChange requested == beforeChange supplied
-  ((economicRole.retainedSyntax supplied).join.any fun t =>
-    (economicRole.retainedSource.evaluate requested t).isSome == same) &&
-  ((protectEconomy.retainedSyntax supplied).join.any fun t =>
-    (protectEconomy.retainedSource.evaluate requested t).isSome == same)
-
--- Preserve spelling and payload. An object is not an adjectival modifier.
-#guard editions.all fun e =>
-  ((protectEconomy.retainedSyntax e).join).any fun tree =>
-    let bad : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := tree.fold fun label children =>
-      let changed := match label with
-        | .terminal cat token =>
-          if cat.linguistic == some (.lex .ADJ) && cat.dependency == some .amod &&
-              cat.anchor.any (fun a => a.slot == `stateRun || a.slot == `stateOwned) then
-            .terminal { cat with dependency := some .obj } token
-          else label
-        | _ => label
-      RoseTree.node changed children
-    (tree.components.map (·.text)) == (bad.components.map (·.text)) &&
-    (protectEconomy.retainedSource.evaluate e tree).isSome &&
-    (protectEconomy.retainedSource.evaluate e bad).isNone
-
--- Omit the duty or duplicate a member while leaving the declared source intact.
-#guard editions.all fun e =>
-  ((protectEconomy.retainedSyntax e).join).any fun t =>
-    let missing := t.fold fun label (children : List (ClauseTree CnLaw.LegalModel.ReviewTypeBinding)) =>
-      RoseTree.node label (children.filter fun child => !child.value.cat.anchor.any (·.slot == `guarantee))
-    let doubled := RoseTree.node t.value (t.children ++ t.children)
-    (protectEconomy.retainedSource.evaluate e missing).isNone &&
-    (protectEconomy.retainedSource.evaluate e doubled).isNone
-
--- No fixed sentence anchors this article. Both sentences must independently
--- identify one printed article, including the earlier wording.
-private def sentenceIndex : CnLaw.LawSource.PrintedSentenceIndex :=
-  ⟨"cn_01_001", [(.ordinary 7, rows.filterMap fun row =>
-    if row.legacyDeclarationKey == `economicRole then
-      some (row.source.quotation, [([row.source.provision.edition], row.source.provision.paragraph)])
-    else none)]⟩
-
-private def located (archive : CnLaw.LawSource.PrintedSentenceIndex) :=
-  RetainedNode.printedArticle? editionFamily archive editions economicRole.retainedSyntax
-
-#guard located sentenceIndex == some (.ordinary 7)
-#guard (located { sentenceIndex with rows := [] }).isNone
-#guard (located { sentenceIndex with instrument := "wrong-law" }).isNone
-#guard (sentenceIndex.rows.find? (·.1 == .ordinary 7)).any fun row =>
-  (located { sentenceIndex with rows := (.ordinary 70, row.2) :: sentenceIndex.rows }).isNone
-
-#guard editions.all fun e =>
-  ((economicRole.retainedSyntax e).join).any (fun tree =>
-    ((economicRole.scopeLinkAtNode tree).join).any fun link =>
-      let bounded := link economicRole.context (economicRole.leading, economicRole.leadingCharacter)
-      bounded.subject == economicRole.context &&
-      bounded.property == (economicRole.leading, economicRole.leadingCharacter)) &&
-  ((protectEconomy.retainedSyntax e).join).any (fun tree =>
-    let misattached := tree.fold fun label children =>
-      let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
-      if label.cat.anchor.any (·.slot == `develop) then node.withDependency .obj else node
-    tree.subtrees.any (fun node =>
-      node.value.cat.dependency == some .conj && node.value.cat.anchor.any (·.slot == `develop)) &&
-    (protectEconomy.retainedSource.evaluate e tree).isSome &&
-    (protectEconomy.retainedSource.evaluate e misattached).isNone)
+private def mutate7 (e : Edition) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs7).toOption
+  let protectKey := article7.key `protectEconomy
+  let s ← (db.atEdition protectKey e).toOption
+  let root := (← (query s `protectEconomy).toOption).cursor
+  let [state,verb,_] ← root.children | none
+  let [guarantee,object] ← verb.children | none
+  let [scope,group] ← object.children | none
+  let [cite,_] ← scope.children | none
+  let [_,_,develop] ← group.children | none
+  for mode in List.range 5 do
+    let rows := s.record.tree.rows.zipIdx.map fun (r,i) =>
+      if mode == 0 && i == develop.id then {r with grammar.dependency := some .obj}
+      else if mode == 1 && i == state.id then {r with grammar.dependency := some .obj}
+      else if mode == 2 && i == guarantee.id then {r with value := none}
+      else if mode == 3 && i == cite.id then {r with grammar.references := [.exported (termOther7 e)]}
+      else if mode == 4 && i == scope.id then {r with grammar.distribution := .unresolved}
+      else r
+    let tree ← certify rows
+    guard (tree.index.text == s.record.tree.index.text && !validate s s.record.site rows)
+    let alternate (id : ProvisionId) (edition : Edition) : Except Failure (CnLaw.Syntax.Static.Record Label Bindings) :=
+      if id == protectKey && edition == e then .ok ⟨s.record.site,tree⟩ else db.record id edition
+    let modified : Registry Edition := {db with record := alternate}
+    let chosen ← (modified.atEdition protectKey e).toOption
+    let changed ← (query chosen `protectEconomy.guarantee).toOption
+    if mode == 0 then
+      guard ((changed.cursor.predication.toOption.bind (fun p => p.targets.toOption)).all (fun targets => targets.length != 2))
+    else if mode == 1 then guard changed.cursor.predication.toOption.isNone
+    else if mode == 2 then guard ((changed.cursor.predication.toOption.bind Predication.modality).isNone)
+    else if mode == 3 then
+      let newCite ← Cursor.at? chosen cite.id
+      guard ((newCite.resolve (term7 e)).toOption.isNone && (newCite.resolve (termOther7 e)).toOption.isNone)
+    else guard ((changed.cursor.predication.toOption.bind (fun p => p.targets.toOption)).all (fun ts => !(ts.all fun t => t.modifiers.any (·.id == scope.id))))
+  return true).getD false
+#guard History.supportedEditions.all mutate7
 CNLAW-END-TESTS -/
