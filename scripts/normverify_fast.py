@@ -2029,7 +2029,8 @@ def _parse_combined_driver_output(
         owners = sorted({
             b["module"]
             for b in bindings
-            if (b.get("directModel") or b.get("retainedReader")) and [b["law"], b["edition"], b["article"], b["suffix"]] == key
+            if (build_norm_verify.position_source(b) or b.get("retainedReader"))
+            and [b["law"], b["edition"], b["article"], b["suffix"]] == key
         })
         articles_out.append({
             "law": key[0],

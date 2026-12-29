@@ -465,6 +465,33 @@ class NormVerifyFastUnitTest(unittest.TestCase):
             )
             self.assertEqual(scope["relevant_laws"], [])
 
+    def test_static_inventory_owner_is_exact_and_does_not_credit_unverified_semantics(self):
+        identity = ("cn_01_001", "2018")
+        key = [*identity, 66, 0]
+        owner = "CnLaw.Semantics.Test.Static"
+        binding = {
+            "kind": "realized_positions", "registration": "registered", "law": identity[0],
+            "edition": identity[1], "article": 66, "suffix": 0, "paragraph": "1",
+            "module": owner, "declaration": "testArticle", "staticKey": "sentence",
+            "quotation": "甲乙。", "mappedText": [{"kind": "ordered", "terms": [],
+                "pieces": [["甲", True], ["乙", False], ["。", False]]}],
+        }
+        decoys = [{**binding, "module": "WrongEdition", "edition": "2004"},
+                  {**binding, "module": "WrongArticle", "article": 67},
+                  {**binding, "module": "WrongSuffix", "suffix": 1}]
+        row = {"key": key, "records": []}
+        output = "=== FAST_STAGE:DISCOVERY ===\n" + "\n".join(map(json.dumps, [binding, *decoys]))
+        output += "\n=== FAST_STAGE:COVERAGE ===\nARTICLE RECORD RESULT " + json.dumps(row) + "\n"
+        with patch.object(nf.build_norm_verify, "independently_pinned_units",
+                          return_value={"0": "甲乙。", "1": "甲乙。"}):
+            report = nf._parse_combined_driver_output(output, target_mod=owner,
+                sources_by_identity={identity: {"sha256": "0" * 64}},
+                pinned_articles_by_identity={}, national_by_id={})
+        article, = report["articles"]
+        self.assertEqual(article["owners"], [owner])
+        self.assertEqual((article["mapped"], article["extracted"], article["material"]), (1, 0, 2))
+        self.assertEqual(report["status"], "partial")
+
     def test_incomplete_targets_do_not_disappear_from_fast_status(self):
         row = {"key": ["cn_01_001", "2018", 66, 0], "records": []}
         output = "=== FAST_STAGE:COVERAGE ===\nARTICLE RECORD RESULT " + json.dumps(row) + "\n"
