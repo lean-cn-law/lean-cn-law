@@ -141,7 +141,7 @@ formalized_article article11
               { explanation := "法律范围修饰整个列举及其上位类别。" }
       | NOUN  -- AI 层级原文：名词短语｜个体经济、私营经济等非公有制经济
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜个体经济、私营经济等
-          | NOUN use_term individualSupplement.individualEconomyTerm  -- AI 层级原文：名词短语｜个体经济
+          | NOUN export_term _root_.individualSupplement.individualEconomyTerm  -- AI 层级原文：名词短语｜个体经济
             | ADJ "个体" =>
                 model listedIndividualCharacter := individualSupplement.individualCharacter =>
                   { explanation := "复用本条旧句的个体性质，不能据此推出劳动者身份。" }
@@ -149,7 +149,7 @@ formalized_article article11
                 model listedIndividualHead := individualSupplement.individualEconomy =>
                   { explanation := "是列举中的个体经济一支。" }
           | PUNCT "、"
-          | NOUN .conj use_term permitPrivateEconomy.privateEconomyTerm  -- AI 层级原文：名词短语｜私营经济
+          | NOUN .conj export_term _root_.permitPrivateEconomy.privateEconomyTerm  -- AI 层级原文：名词短语｜私营经济
             | ADJ "私营" =>
                 model listedPrivateCharacter := permitPrivateEconomy.privateCharacter =>
                   { explanation := "复用同条旧句的私营性质。" }

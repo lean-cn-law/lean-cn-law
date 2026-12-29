@@ -313,7 +313,7 @@ formalized_article article4
       | DET "各" =>
           model allAreas : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "就每个法定民族自治地方而言。" }
-      | NOUN export_term autonomousAreasTerm model classifiedAreas := autonomousAreasInState.lawfulAreas  -- AI 层级原文：名词短语｜民族自治地方
+      | NOUN export_term autonomousAreasTerm as classifiedAreas  -- AI 层级原文：名词短语｜民族自治地方
         | NOUN "民族" =>
             use_term ethnicEquality.communityTerm as areaCommunity =>
               { explanation := "民族限定本短语的自治类别，不直接认定某群体或其成员。" }
@@ -322,7 +322,7 @@ formalized_article article4
               model areaSystem := regionalAutonomy.autonomy =>
                 { explanation := "在地域上适用的自治制度，不以聚居事实代替法定设立。" }
         | NOUN "地方" =>
-            model lawfulAreas := autonomousAreas.units =>
+            use_term autonomousAreas.unitsTerm as lawfulAreas =>
                 { explanation := "中心词指法定民族自治地方类别，不指自治机关或任何聚居地。" }
         , { description := "复用第三十条第三款的法定类别；不以聚居事实代替设立认定。" }
     | VERB  -- AI 层级原文：动词短语｜都是中华人民共和国不可分离的部分
