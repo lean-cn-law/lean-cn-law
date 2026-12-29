@@ -1,8 +1,5 @@
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«007-StateOwnershipEconomy»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
-
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Semantics.Constitution.EditionRegistry
 /-!
 # 宪法总纲：经济体制、宏观调控与经济秩序
 
@@ -10,12 +7,8 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelation
 保留禁令共用的行为与主体结构；旧版单列破坏国家经济计划，新版不再单列。
 -/
 namespace CnLaw.Semantics.Constitution.EconomicOrder
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 
-open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects
-open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature prohibitUndermine)
-open CnLaw.Semantics.Constitution.EconomicSystem (publicOwnershipFoundation)
-open CnLaw.Semantics.Constitution.StateOwnershipEconomy
-open CnLaw.Semantics.Constitution.EthnicRelations
 
 formalized_article article15
   retained_from .enacted1982

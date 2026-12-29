@@ -1,8 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
-
+import CnLaw.Semantics.Constitution.EditionRegistry
 /-!
 # 宪法总纲：自然资源的归属、保护和禁令
 
@@ -10,11 +7,8 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelation
 不以资源名称代替权属证据，也不由禁令推定执法权限或处罚。
 -/
 namespace CnLaw.Semantics.Constitution.NaturalResources
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 
-open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects
-open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature prohibitUndermine)
-open CnLaw.Semantics.Constitution.EconomicSystem (publicOwnershipFoundation)
-open CnLaw.Semantics.Constitution.EthnicRelations
 
 formalized_article article9
   retained_from .enacted1982

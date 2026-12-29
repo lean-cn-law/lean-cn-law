@@ -1,9 +1,5 @@
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«008-CollectiveEconomy»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«019-Education»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
-
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Semantics.Constitution.EditionRegistry
 /-!
 # 宪法总纲：医疗卫生与体育
 
@@ -11,12 +7,8 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelation
 支持兴办医疗卫生设施不等于准予营业，也不由医药类别判定具体治疗的效果或准入。
 -/
 namespace CnLaw.Semantics.Constitution.HealthAndSports
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 
-open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects
-open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature popularSovereignty)
-open CnLaw.Semantics.Constitution.CollectiveEconomy
-open CnLaw.Semantics.Constitution.Education
-open CnLaw.Semantics.Constitution.EthnicRelations
 
 formalized_article article21
   retained_from .enacted1982

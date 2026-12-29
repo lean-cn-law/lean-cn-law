@@ -1,27 +1,10 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Kernel.Entity.MediatedAction
-import CnLaw.Kernel.Source.EditionBindings
-import CnLaw.Kernel.Source.StructuredProjection
-import CnLaw.Kernel.Temporal.Query
-import CnLaw.Kernel.Normative.Norm
-import CnLaw.Kernel.Syntax.Tree.Projection
-import CnLaw.Kernel.Syntax.Source.Continuity
-import CnLaw.Kernel.Syntax.Query.Effects
-import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
-
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
-
-
+import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitutional.Organization.Authority
 namespace CnLaw.Semantics.Constitution.GeneralPrinciple
-open CnLaw CnLaw.Organization
-open CnLaw.Syntax (ClauseTree NodeProjection)
-open CnLaw.Interpretation (Candidate)
-open CnLaw.Semantics.Shared.LegalIdentityRelations
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 
-open CnLaw.LegalModel
-open CnLaw.Objects (ObjectId PropertyAttribution PropertyCoordination)
 
-open CnLaw.TemporalValidity (Day ProvisionWindow)
 
 /-! ## 第2条：人民主权、国家权力机关与依法管理事务
 

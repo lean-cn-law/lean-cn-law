@@ -1,8 +1,5 @@
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«010-Land»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«012-PublicProperty»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
-
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Semantics.Constitution.EditionRegistry
 /-!
 # 宪法总纲：私有财产与继承
 
@@ -10,12 +7,8 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelation
 旧版所有权保护和继承权的范围由各自原文确定；本条不代替具体权属、继承资格或征收程序的判断。
 -/
 namespace CnLaw.Semantics.Constitution.PrivateProperty
-
 open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
-open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
-open CnLaw.Semantics.Constitution.Land
-open CnLaw.Semantics.Constitution.PublicProperty (inviolability)
-open CnLaw.Semantics.Constitution.EthnicRelations
+
 
 formalized_article article13
   retained_from .enacted1982

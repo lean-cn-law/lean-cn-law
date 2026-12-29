@@ -1,6 +1,5 @@
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«016-StateEnterprise»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem»
-
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Semantics.Constitution.EditionRegistry
 /-!
 # 宪法总纲：集体经济组织的自主与民主管理
 
@@ -8,11 +7,8 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem
 同年改写第二款主体及「依照法律规定」的位置；不把旧版明确的全体劳动者主体自动带入新版。
 -/
 namespace CnLaw.Semantics.Constitution.CollectiveEnterprise
-
 open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
-open CnLaw.Semantics.Constitution.StateEnterprise
-open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
-open CnLaw.Semantics.Constitution.EconomicSystem (publicOwnershipFoundation)
+
 
 formalized_article article17
   retained_from .enacted1982
