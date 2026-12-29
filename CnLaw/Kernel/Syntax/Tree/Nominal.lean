@@ -50,6 +50,12 @@ private def Cursor.nominalSpine {α : Type} (c : Cursor s) (initial : α)
     let some children := node.children | throw .invalidTree
     if single && children.any (·.node.row.grammar.dependency == some .conj) then
       throw .conflict
+    -- A nominal modifier can contain its own clause, but a direct core
+    -- argument of this nominal projection is not a nominal qualification.
+    if single && [.lex .NOUN,.lex .PROPN,.lex .PRON,.lex .NUM].contains
+        node.node.row.grammar.category && children.any (fun c =>
+          c.node.row.grammar.dependency.any (fun r => [UD.DepRel.obj,.iobj,.nsubj,.csubj].contains r))
+      then throw .wrongSource
     let [head] := children.filter (fun p =>
       let g := p.node.row.grammar
       g.dependency.isNone && !g.adjunction &&
@@ -82,6 +88,27 @@ def Cursor.nominalStructure (c : Cursor s) : Except Failure (Cursor s × List (C
       grammar.adjunction || grammar.dependency.any (fun d =>
         [UD.DepRel.nmod,.amod,.compound,.acl].contains d)) :: acc) true
   return (head,levels.reverse.flatten)
+
+/-- An actual nominal member and its attachments, shared by standalone
+nominal queries and predicate argument selection. -/
+structure NominalSelection (s : Selected db key) where
+  member : Cursor s
+  head : Cursor s
+  shared : List (Cursor s)
+  dependents : List (Cursor s)
+  collective : Bool
+
+omit [DecidableEq E] in
+def Cursor.nominalSelections (object : Cursor s) :
+    Except Failure (List (NominalSelection s)) := do
+  if let some group := object.projectedGroup then
+    return ← group.members.mapM fun member => do
+      let some shared := group.modifiersFor member | throw .wrongSource
+      let (head,attached) ← member.nominalStructure
+      return ⟨member,head,shared,attached,
+        group.modifiers.any (fun modifier => modifier.node.row.grammar.distribution != .distributive)⟩
+  let (head,attached) ← object.nominalStructure
+  return [⟨object,head,[],attached,false⟩]
 
 omit [DecidableEq E] in
 def Cursor.nominalModifier (c : Cursor s) (role : UD.DepRel) :

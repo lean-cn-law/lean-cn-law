@@ -100,11 +100,18 @@ structure ParticipationQualification where
 /-- The subject may be unexpressed. No concrete actor is inferred from
 another conjunct. The actual lexical predicate, target and exact
 qualification geometry remain part of the observation. -/
+structure SourceThematicTargetOccurrence where
+  attachment : Nat
+  marker : Nat
+  role : ArgumentStructure.ThetaRole
+  deriving DecidableEq
+
 structure SourcePredicationEvidence where
   subject : Option SourceObjectOccurrence
   predicate : SourcePredicateOccurrence
   target : SourceObjectOccurrence
   qualifications : List SourceQualificationOccurrence
+  thematic : Option SourceThematicTargetOccurrence := none
   deriving DecidableEq
 
 structure SourceAdjunctEvidence where
@@ -138,7 +145,18 @@ structure PurposeGoalEvidence where
   modifiers : List SourceQualificationOccurrence
   deriving DecidableEq
 
+/-- Control of an actual instrumental complement, not an observation that
+the complement occurred or that the host target was achieved. -/
+structure InstrumentalControlEvidence where
+  governor : SourcePredicateOccurrence
+  method : SourcePredicateOccurrence
+  subject : SourceObjectOccurrence
+  attachment : Nat
+  marker : Nat
+  deriving DecidableEq
+
 inductive FactRole where
+  | instrumentalControl (evidence : InstrumentalControlEvidence)
   | purposeInstrument (evidence : PurposeInstrumentEvidence)
   | purposeGoal (evidence : PurposeGoalEvidence)
   | relation (subject predicate target : ObjectId)

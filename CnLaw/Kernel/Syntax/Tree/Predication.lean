@@ -30,6 +30,17 @@ def Cursor.normativeOperator (c : Cursor s) : Bool :=
       | .prohibition | .duty | .right | .permission | .power => true
       | .exemption | .definition | .penalty | .effect | .procedure | .purpose | .other => false)
 
+/-- An explicitly marked local modal belongs to one actual predicate host. -/
+private def localAuxiliaryModal (part : Cursor s) : Bool :=
+  let label := part.node.row.grammar
+  let auxiliary := label.category == .lex .AUX ||
+    (label.dependency == some .aux && (label.category == .lex .VERB ||
+      (label.category == .lex .NOUN && part.normativeOperator)))
+  auxiliary && !label.adjunction && annotatedModal part
+
+private def hasLocalModality (host : Cursor s) : Bool :=
+  annotatedModal host || (host.children.getD []).any localAuxiliaryModal
+
 /-- A normative operator and the parties on its own side of the clause
 boundary. A statutory adjunct belongs to the issuing authority alone. -/
 structure GoverningModal (s : Selected db key) where
@@ -99,16 +110,38 @@ private def Selected.predicateAttachment (source : Selected db key)
     if head.binding.bind (·.meaning) == some (.participantRole .theme) then throw .wrongSource
   let some parent := host.parent? | throw .invalidTree
   let some parts := parent.children | throw .invalidTree
-  unless parent.node.row.grammar.category == .lex .VERB &&
+  unless [PhraseStructure.Cat.S,.lex .VERB].contains parent.node.row.grammar.category &&
       prior.node.row.grammar.category == .lex .VERB &&
       prior.node.row.grammar.dependency.isNone && !prior.node.row.grammar.adjunction &&
       host.id < prior.node.start && parts.any (·.id == prior.id) do throw .wrongSource
   let [actual] := parts.filter (fun part => part.node.row.grammar.category == .lex .VERB &&
     !part.node.row.grammar.adjunction && part.node.row.grammar.dependency.isNone) | throw .wrongSource
   unless actual.id == prior.id do throw .wrongSource
+  if parent.node.row.grammar.category == .S then
+    unless parts.all (fun part =>
+      part.id == prior.id || part.id == host.id ||
+      part.node.row.grammar.dependency == some .nsubj ||
+      (part.node.children.isEmpty && part.node.row.grammar.category == .lex .PUNCT))
+      do throw .wrongSource
   let some group := prior.coordination | throw .wrongSource
-  unless group.members.any (·.id == choice.target.id) &&
-      choice.target.node.row.grammar.category == .lex .VERB do throw .wrongSource
+  let [member] := group.members.filter fun m =>
+    m.node.start ≤ choice.target.node.start && choice.target.id ≤ m.id | throw .wrongSource
+  unless choice.target.node.row.grammar.category == .lex .VERB &&
+    choice.target.node.first == member.node.first && choice.target.node.stop == member.node.stop do
+    throw .wrongSource
+  -- An exact same-span verbal wrapper is transparent. A subordinate,
+  -- adjunction or a different-width descendant is not the chosen member.
+  let mut current := choice.target
+  for _ in [choice.target.id:member.id] do
+    if current.id == member.id then break
+    let some host := current.parent? | throw .invalidTree
+    let g := current.node.row.grammar
+    unless g.category == .lex .VERB && !g.adjunction && g.dependency.isNone &&
+      host.node.row.grammar.category == .lex .VERB && !host.node.row.grammar.adjunction &&
+      host.node.children == [current.id] &&
+      host.node.first == member.node.first && host.node.stop == member.node.stop do throw .wrongSource
+    current := host
+  unless current.id == member.id do throw .wrongSource
   return some choice
 
 private structure PredicatePathResult (s : Selected db key) where
@@ -170,17 +203,38 @@ private def predicatePath (verb : Cursor s)
       controlled := some target
     let atBoundary := boundary.any (·.id == parent.id)
     let actors := parts.filter (·.node.row.grammar.dependency == some .nsubj)
-    if parent.node.row.grammar.category == .S && !atBoundary then
+    let atClause := parent.node.row.grammar.category == .S && !atBoundary
+    let governingHosts := parts.filter fun p =>
+      p.node.row.grammar.category == .lex .VERB && !p.node.row.grammar.adjunction &&
+        [none,some UD.DepRel.conj].contains p.node.row.grammar.dependency
+    if atClause then
       if boundary.isSome then throw .wrongSource
-      let subject ← match actors with
-        | [actor] => pure (some actor)
-        | [] => if allowSubjectless then pure none else throw .missingField
-        | _ => throw .missingField
-      if let some governor := governingModal parent then
+      -- Consume direct clause-level arguments/modality only for the one
+      -- actual governing predicate projection. Sibling predicates may
+      -- not borrow the same argument by positional proximity.
+      let sharedRoles := parts.any fun p =>
+        let label := p.node.row.grammar
+        let thematic := label.category == .lex .ADP && label.adjunction &&
+          label.dependency == some .obl && (p.adposition .obl).any (fun (head,_) =>
+            head.binding.bind (·.meaning) == some (.participantRole .theme))
+        label.dependency == some .obj || localAuxiliaryModal p || thematic ||
+          (retainObliques && label.dependency == some .obl && label.distribution != .distributive)
+      if sharedRoles || annotatedModal parent then
+        unless governingHosts.map (·.id) == [current.id] do throw .conflict
+      if controlled.isNone && !actors.isEmpty && governingHosts.length > 1 then
+        -- A clause subject can belong to an explicitly coordinated group,
+        -- or to independent predicates that each have an actual local modal.
+        -- Their local objects, operators and conditions remain independent.
+        let anchor :: rest := governingHosts | throw .conflict
+        let coordinated := anchor.node.row.grammar.dependency.isNone &&
+          rest.all (·.node.row.grammar.dependency == some .conj)
+        let independent := governingHosts.all hasLocalModality
+        unless (coordinated || independent) &&
+          governingHosts.any (·.id == current.id) do throw .conflict
+      if annotatedModal parent then
         if modal.isSome then throw .conflict
-        modal := some governor.operator
-      return ⟨(if controlled.isSome then controlled else subject),object,modal,scopes.reverse,none,obliques.reverse⟩
-    if !actors.isEmpty && !(atBoundary && parent.node.row.grammar.category == .S) then
+        modal := some parent
+    else if !actors.isEmpty && !(atBoundary && parent.node.row.grammar.category == .S) then
       throw .wrongSource
     let mut targets := parts.filter (·.node.row.grammar.dependency == some .obj)
     for part in parts do
@@ -205,23 +259,35 @@ private def predicatePath (verb : Cursor s)
         if !label.adjunction then continue
       if label.adjunction then
         if label.distribution == .distributive then scopes := part :: scopes
+        else if label.dependency == some .advcl &&
+            (part.node.row.input.isSome || part.node.row.group.isSome) then
+          -- A marked local condition belongs to one actual predicate
+          -- projection. Multiple sibling predicates need explicit distribution.
+          unless governingHosts.map (·.id) == [current.id] do throw .conflict
+          scopes := part :: scopes
         else if boundary.isSome then
           -- Local qualifying material is not shared across sibling predicates.
           if parts.any (fun p => p.node.row.grammar.category == .lex .VERB &&
               p.node.row.grammar.dependency == some .conj) then throw .conflict
           scopes := part :: scopes
-      -- An auxiliary keeps its lexical POS. Only a local auxiliary
-      -- relation licenses it to govern other predicate heads.
-      let auxiliary := label.category == .lex .AUX ||
-        (label.dependency == some .aux && (label.category == .lex .VERB ||
-          (label.category == .lex .NOUN && part.normativeOperator)))
-      if auxiliary && !label.adjunction && annotatedModal part then
+      if localAuxiliaryModal part then
         if modal.isSome then throw .conflict
         modal := some part
     match targets with
     | [] => pure ()
-    | [target] => if object.isNone then object := some target
+    | [target] =>
+      if atClause && object.isSome then throw .conflict
+      if object.isNone then object := some target
     | _ => throw .conflict
+    if atClause then
+      let subject ← match actors with
+        | [actor] => pure (some actor)
+        | [] => if allowSubjectless then pure none else throw .missingField
+        | _ => throw .missingField
+      if let some governor := governingModal parent then
+        if modal.isSome then throw .conflict
+        modal := some governor.operator
+      return ⟨(if controlled.isSome then controlled else subject),object,modal,scopes.reverse,none,obliques.reverse⟩
     if atBoundary then
       if parts.any (·.node.row.grammar.dependency == some .csubj) then throw .wrongSource
       let subject ← match actors with
@@ -375,6 +441,7 @@ structure BoundTarget (s : Selected db key) (Frame : Type := Predication s) wher
   modifiers : List (Cursor s)
   nominalAttachments : List (Cursor s)
   hasCollectiveNominalAttachment : Bool
+  thematic : Option (Cursor s × Cursor s × ArgumentStructure.ThetaRole) := none
 
 private def localConditions (attachments : List (Cursor s)) : List (Cursor s) :=
   attachments.filter fun part =>
@@ -403,24 +470,38 @@ instance : TargetFrame s (PredicateContent s) where
 
 /-- Distribute only explicitly marked modifiers. A shared qualification
 belongs to the enclosing group unless the author marked distribution. -/
+private def bindTargetObject {Frame : Type} [TargetFrame s Frame] (frame : Frame)
+    (object : Cursor s) (thematic : Option (Cursor s × Cursor s × ArgumentStructure.ThetaRole)) :
+    Except Failure (List (BoundTarget s Frame)) := do
+  let distributed := (TargetFrame.distributed (s := s) frame).filter (fun scope =>
+    !thematic.any (fun (attachment,_,_) => attachment.id == scope.id))
+  let members ← object.nominalSelections
+  return members.map fun selected =>
+    ⟨frame,selected.member,selected.head,
+      distributed ++ selected.shared ++ localConditions selected.dependents,
+      selected.shared ++ selected.dependents,selected.collective,thematic⟩
+
 private def bindTargets {Frame : Type} [TargetFrame s Frame] (frame : Frame) :
     Except Failure (List (BoundTarget s Frame)) := do
   let some object := TargetFrame.object (s := s) frame | throw .missingField
-  let distributed := TargetFrame.distributed (s := s) frame
-  if let some group := object.projectedGroup then
-    return ← group.members.mapM fun member => do
-      let some shared := group.modifiersFor member | throw .wrongSource
-      let (head,attached) ← member.nominalStructure
-      return ⟨frame,member,head,distributed ++ shared ++ localConditions attached, shared ++ attached,
-        group.modifiers.any (fun modifier => modifier.node.row.grammar.distribution != .distributive)⟩
-  let (head,attached) ← object.nominalStructure
-  return [⟨frame,object,head,distributed ++ localConditions attached,attached,false⟩]
+  bindTargetObject frame object none
 
 def Predication.targets (frame : Predication s) : Except Failure (List (BoundTarget s)) :=
   bindTargets frame
 
 def PredicateContent.targets (frame : PredicateContent s) : Except Failure (List (BoundTarget s (PredicateContent s))) :=
   bindTargets frame
+
+/-- Select a participant introduced by an actual overt thematic marker.
+It remains a thematic target; it is never relabeled as a direct object. -/
+def PredicateContent.thematicTargets (frame : PredicateContent s)
+    (role : ArgumentStructure.ThetaRole) : Except Failure (List (BoundTarget s (PredicateContent s))) := do
+  let candidates := frame.obliques.filterMap fun scope => do
+    let (marker,body) ← scope.adposition .obl
+    guard (marker.binding.bind (·.meaning) == some (.participantRole role))
+    return (scope,marker,body)
+  let [(scope,marker,body)] := candidates | throw (if candidates.isEmpty then .missingField else .conflict)
+  bindTargetObject frame body (some (scope,marker,role))
 
 /-- A coordinated subject is not its first member. This projection
 retains real occurrences, without assigning thematic agency. -/
@@ -547,6 +628,33 @@ def Cursor.recipientFrame (verb : Cursor s) : Except Failure (RecipientFrame s) 
   unless prep.binding.bind (·.meaning) == some (.participantRole .recipient) do throw .wrongSource
   return ⟨⟨verb,subject,target,path.modal,path.distributed.filter (·.id != scope.id)⟩,scope,body⟩
 
+/-- Select actual instrumental open complements of one governing clause.
+Other adjuncts (including temporal complements) are not instruments.
+An explicit different actor cannot borrow the host's subject. -/
+def Predication.instrumentalComplements (frame : Predication s) :
+    Except Failure (List (OpenComplement s)) := do
+  let some clause := frame.subject.parent? | throw .invalidTree
+  let some parts := clause.children | throw .invalidTree
+  unless clause.node.row.grammar.category == .S do throw .wrongSource
+  let governors := parts.filter fun part =>
+    let g := part.node.row.grammar
+    g.category == .lex .VERB && !g.adjunction &&
+      [none,some UD.DepRel.conj].contains g.dependency
+  let [governor] := governors | throw .missingEvidence
+  unless governor.node.start ≤ frame.predicate.id && frame.predicate.id ≤ governor.id do throw .wrongSource
+  let mut methods := []
+  for scope in parts do
+    let g := scope.node.row.grammar
+    if !(g.adjunction && g.dependency == some .advcl && g.category == .lex .ADP) then continue
+    let some (marker,body) := scope.adposition .xcomp | throw .wrongSource
+    if marker.binding.bind (·.meaning) != some (.participantRole .instrument) then continue
+    for verb in ← embeddedMembers body do
+      let method ← verb.openComplement
+      unless method.preposition.id == marker.id && method.complement.id == body.id &&
+          method.subject.any (·.id == frame.subject.id) do throw .wrongSource
+      methods := methods ++ [method]
+  return methods
+
 def Cursor.relativePredications (clause : Cursor s) : Except Failure (List (EmbeddedPredication s)) := do
   let g := clause.node.row.grammar
   -- An explicitly verbal lexical relative is itself the selected predicate.
@@ -555,6 +663,15 @@ def Cursor.relativePredications (clause : Cursor s) : Except Failure (List (Embe
     return [⟨clause,clause,none,none,[],[]⟩]
   unless g.adjunction && g.dependency == some .acl &&
       [PhraseStructure.Cat.S,.lex .VERB].contains g.category do throw .wrongSource
+  (← embeddedMembers clause).mapM (embeddedAt clause)
+
+/-- A marked conditional modifier has its own predication boundaries.
+It does not inherit either the governing or the content clause's subject. -/
+def Cursor.conditionalPredications (clause : Cursor s) : Except Failure (List (EmbeddedPredication s)) := do
+  let g := clause.node.row.grammar
+  unless g.adjunction && g.dependency == some .advcl &&
+      [PhraseStructure.Cat.S,.lex .VERB].contains g.category &&
+      (clause.node.row.input.isSome || clause.node.row.group.isSome) do throw .wrongSource
   (← embeddedMembers clause).mapM (embeddedAt clause)
 
 /-- A real clausal complement of an adposition, not an arbitrary

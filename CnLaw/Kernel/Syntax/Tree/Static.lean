@@ -337,12 +337,25 @@ def Cursor.binding (c : Cursor source) : Option SourcePayloadBinding :=
   c.bound.toOption
 
 /-- A typed universal determiner scopes over the following conjuncts.
-Keep that determiner on the parent and use the ordinary coordination grammar. -/
-def Cursor.universalGroup (c : Cursor source) : Option (Group source) := do
+Keep that determiner on the parent and use the ordinary coordination grammar.
+
+The quantifier belongs to its outer nominal constituent. A single
+nested explicit group may carry the actual member list; the marker remains
+an independent source occurrence and cannot be reassigned to a member. -/
+def Cursor.universalGroupWithMarker (c : Cursor source) : Option (Cursor source × Group source) := do
   let quantifier :: rest ← c.children | none
   guard (quantifier.node.row.grammar.category == .lex .DET &&
+    [none,some UD.DepRel.det].contains quantifier.node.row.grammar.dependency &&
     (← quantifier.binding).meaning == some (.quantifier .universal))
-  c.groupOf rest
+  let group ← (c.groupOf rest).orElse fun _ => do
+    let [nested] := rest | none
+    guard (nested.node.row.grammar.dependency.isNone && !nested.node.row.grammar.adjunction &&
+      nested.node.row.group.isSome)
+    nested.projectedGroup
+  return (quantifier,group)
+
+def Cursor.universalGroup (c : Cursor source) : Option (Group source) :=
+  (c.universalGroupWithMarker).map Prod.snd
 
 def Cursor.identity (c : Cursor source) : Option Objects.ObjectId := do
   (← c.binding).identity

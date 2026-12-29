@@ -632,6 +632,19 @@ private def nominalQualificationEdges (fuel : Nat) (governor : Nat) (c : Cursor 
     return rows.flatten
 termination_by structural fuel
 
+/-- Nominal source observations do not require inventing a governing verb.
+Use exactly the same selection and qualifier-edge interpretation as
+predicate participation. -/
+def Cursor.nominalGroupQualifications (nominal : Cursor s) :
+    Except Failure (List (SourceObjectOccurrence × List SourceQualificationOccurrence)) := do
+  let members ← nominal.nominalSelections
+  members.mapM fun member => do
+    if member.collective then throw .missingEvidence
+    let head ← member.head.objectOccurrence
+    let edges ← (member.shared ++ member.dependents).mapM fun attachment =>
+      nominalQualificationEdges (attachment.id - attachment.node.start + 1) head.occurrence attachment
+    return (head,edges.flatten)
+
 def AscribedAction.qualifiedHolder (a : AscribedAction s) (event : T) (person : ObjectId) :
     Except Failure (FactKey T) := do
   let holder := a.position.holder
@@ -929,6 +942,16 @@ def EmbeddedPredication.qualifiedSourceOccurrence (p : EmbeddedPredication s) :
     Except Failure (SourceClauseOccurrence × List SourceQualificationOccurrence × List SourceQualificationOccurrence) :=
   p.sourceOccurrenceUsing Cursor.qualifiedConditionObject
 
+/-- A conditional clause's accepted observations name its actual lexical
+predicate and object. A missing/misattached object cannot be supplied by a
+positive case observation or by a governing predicate's target. -/
+def EmbeddedPredication.observationDemand (p : EmbeddedPredication s) (event : T) :
+    Except Failure (FactKey T) := do
+  let (clause,_,qualifications) ← p.qualifiedSourceOccurrence
+  let some target := clause.object | throw .missingEvidence
+  return ⟨s.record.site,p.predicate.id,event,.predicateObservation
+    ⟨clause.subject,clause.predicate,target,qualifications,none⟩⟩
+
 private def EmbeddedPredication.relativeQualification (p : EmbeddedPredication s) :
     Except Failure SourceRelativeQualification := do
   let mut nested := []
@@ -971,6 +994,20 @@ private def BoundTarget.participationUsing (target : BoundTarget s)
     predicate := op, subject := actor, role := .grammaticalSubject,
     participant := actor, target := patient, nominalQualifications := qualifications, beneficiary, relative := clause, manner := manners }⟩
 
+/-- One actual typed adpositional source observation, shared by ordinary
+predicate observations and qualified statutory member reports. -/
+private def Cursor.adjunctObservationKey (scope : Cursor s) (frame : SourcePredicationEvidence)
+    (event : T) : Except Failure (FactKey T) := do
+  let some (marker,nominal) := scope.adposition .obl | throw .wrongSource
+  let some meaning := marker.binding.bind (·.meaning) | throw .missingEvidence
+  unless meaning == .legalBasis .sourceRequired || meaning == .participantRole .agent do throw .wrongSource
+  let (head,edges) ← nominal.qualifiedConditionObject
+  let quantifiers ← (← nominal.nominalDependents (· == .det)).mapM fun q => do
+    let some (.quantifier kind) := q.binding.bind (·.meaning) | throw .missingEvidence
+    return (q.id,kind)
+  let evidence : SourceAdjunctEvidence := ⟨scope.id,marker.id,meaning,head,edges,quantifiers⟩
+  return ⟨s.record.site,scope.id,event,.adjunctObservation frame evidence⟩
+
 /-- Source-bound target observations use the same member and scope
 projection for strict and subjectless predications. Only actual typed
 statutory or agent adjuncts enter this particular evidence interface. -/
@@ -984,27 +1021,41 @@ def BoundTarget.observationDemands {Frame : Type} [TargetFrame s Frame]
   let patient ← target.head.objectOccurrence
   let qualifications ← (target.nominalAttachments.mapM fun attachment => nominalQualificationEdges
     (attachment.id - attachment.node.start + 1) patient.occurrence attachment)
-  let frame : SourcePredicationEvidence := ⟨subject,op,patient,qualifications.flatten⟩
-  let scopes ← target.modifiers.mapM fun scope => do
-    let some (marker,nominal) := scope.adposition .obl | throw .wrongSource
-    let some meaning := marker.binding.bind (·.meaning) | throw .missingEvidence
-    unless meaning == .legalBasis .sourceRequired || meaning == .participantRole .agent do throw .wrongSource
-    let (head,edges) ← nominal.qualifiedConditionObject
-    let quantifiers ← (← nominal.nominalDependents (· == .det)).mapM fun q => do
-      let some (.quantifier kind) := q.binding.bind (·.meaning) | throw .missingEvidence
-      return (q.id,kind)
-    let evidence : SourceAdjunctEvidence := ⟨scope.id,marker.id,meaning,head,edges,quantifiers⟩
-    return (scope.id,⟨s.record.site,scope.id,event,.adjunctObservation frame evidence⟩)
+  let thematic : Option SourceThematicTargetOccurrence :=
+    target.thematic.map (fun (scope,marker,role) => ⟨scope.id,marker.id,role⟩)
+  let frame : SourcePredicationEvidence := ⟨subject,op,patient,qualifications.flatten,thematic⟩
+  let scopes ← (target.modifiers.filter (fun scope =>
+    !target.thematic.any (fun (attachment,_,_) => attachment.id == scope.id))).mapM fun scope => do
+    return (scope.id,← scope.adjunctObservationKey frame event)
   unless (scopes.map Prod.fst).Nodup do throw .conflict
   return (⟨s.record.site,target.member.id,event,.predicateObservation frame⟩,scopes)
+
+/-- Keep source-bound conduct independent of applicability, consistently
+with participation reports. -/
+def BoundTarget.observationReport {Frame : Type} [TargetFrame s Frame] [DecidableEq T]
+    (target : BoundTarget s Frame) (event : T) (force : FactStatus) (facts : Observations T) :
+    Except Failure ParticipationReport := do
+  let (conduct,scopes) ← target.observationDemands event
+  let scope := target.evaluate force (fun modifier _ _ =>
+    ((scopes.lookup modifier.id).map (·.read facts)).getD .undetermined)
+  return ⟨scope,conduct.read facts⟩
 
 def BoundTarget.observationStatus {Frame : Type} [TargetFrame s Frame] [DecidableEq T]
     (target : BoundTarget s Frame) (event : T) (force : FactStatus) (facts : Observations T) :
     Except Failure FactStatus := do
-  let (conduct,scopes) ← target.observationDemands event
-  let scope := target.evaluate force (fun modifier _ _ =>
-    ((scopes.lookup modifier.id).map (·.read facts)).getD .undetermined)
-  return scope.and (conduct.read facts)
+  let report ← target.observationReport event force facts
+  return report.applicability.and report.observed
+
+/-- A party-restricted observation must have one actually selected
+grammatical subject. Neither a subjectless clause nor a coordinated
+subject may silently become a concrete actor. -/
+def BoundTarget.actorObservationReport {Frame : Type} [TargetFrame s Frame] [DecidableEq T]
+    (target : BoundTarget s Frame) (event : T) (force : FactStatus) (actor : ObjectId)
+    (facts : Observations T) : Except Failure ParticipationReport := do
+  let some subject := TargetFrame.subject (s := s) target.frame | throw .missingEvidence
+  let (head,_) ← subject.nominalStructure
+  let actual ← head.objectId
+  target.observationReport event (force.and (.ofBool (actor == actual))) facts
 
 /-- Observation demands for one selected target; all targets of a frame
 can reuse the prepared predicate, actors and local manners. -/
@@ -1047,6 +1098,104 @@ def Predication.participationDemands (frame : Predication s) (event : T)
   let manners ← frame.mannerOccurrences
   unless frame.distributed.isEmpty do throw .missingEvidence
   return (← (← frame.targets).mapM (fun target => target.participationUsing op actors event beneficiary manners)).flatten
+
+/-- Independent observations for one actual method and governing target.
+All three keys are derived from the same source clause and selected actor. -/
+structure InstrumentalPathwayDemand (T : Type) where
+  private mk ::
+  context : FactKey T
+  method : FactKey T
+  governing : FactKey T
+
+def InstrumentalPathwayDemand.report [DecidableEq T] (d : InstrumentalPathwayDemand T)
+    (scope : FactStatus) (actor : ObjectId) (facts : Observations T) : Option ParticipationReport := do
+  let means ← d.method.qualifiedParticipationReport .established actor facts
+  let host ← d.governing.qualifiedParticipationReport .established actor facts
+  return ⟨FactStatus.all [scope,d.context.read facts,means.applicability,host.applicability],
+    means.observed.and host.observed⟩
+
+/-- Reuse the same predicate path, actual controlled actor, nominal
+qualification edges and ordinary participation facts on both sides.
+Observing an instrumental activity does not establish another host target. -/
+def Predication.instrumentalPathways (frame : Predication s) (event : T) (actor : ObjectId) :
+    Except Failure (List (InstrumentalPathwayDemand T)) := do
+  let methods ← frame.instrumentalComplements
+  let actors ← (← frame.subjectMembers).mapM fun member => do (← member.nominalHead).objectOccurrence
+  let candidates := actors.filter (·.identity == actor)
+  let some subject := candidates.head? | return []
+  unless candidates.length == 1 do throw .conflict
+  let governor ← frame.predicate.predicateOccurrence
+  let governing ← frame.participationDemands event
+  let governing := governing.filter fun k => match k.role with
+    | .participation evidence => evidence.subject == subject
+    | _ => false
+  let mut paths := []
+  for method in methods do
+    let (target,nominalQualifications) ← method.object.qualifiedConditionObject
+    let predicate ← method.predicate.predicateOccurrence
+    let some scope := method.preposition.parent? | throw .invalidTree
+    let context : FactKey T := ⟨s.record.site,scope.id,event,.instrumentalControl {
+      governor,method := predicate,subject,attachment := scope.id,marker := method.preposition.id}⟩
+    let performance : FactKey T := ⟨s.record.site,target.occurrence,event,.participation {
+      predicate, subject, role := .grammaticalSubject, participant := subject, target,
+      nominalQualifications, beneficiary := none}⟩
+    paths := paths ++ [(context,performance)]
+  return governing.flatMap fun host => paths.map fun (context,method) => ⟨context,method,host⟩
+
+
+/-- A prepared source-bound statutory member report preserves its
+independent legal basis and all actual nominal qualifications. -/
+structure QualifiedProvisionMember (T : Type) where
+  private mk ::
+  participation : FactKey T
+  basis : FactKey T
+
+structure QualifiedProvisionMembers (T : Type) where
+  private mk ::
+  kind : NKind
+  members : List (QualifiedProvisionMember T)
+
+def QualifiedProvisionMembers.accepts [DecidableEq T] (p : QualifiedProvisionMembers T)
+    (candidate : FactKey T) : Bool :=
+  p.members.any (fun member => member.participation == candidate)
+
+def QualifiedProvisionMembers.reports [DecidableEq T] (p : QualifiedProvisionMembers T)
+    (force : FactStatus) (actor : ObjectId) (facts : Observations T) :
+    Option (List (ObjectId × ParticipationReport)) :=
+  p.members.mapM fun member => do
+    let .participation evidence := member.participation.role | none
+    let report ← member.participation.qualifiedParticipationReport
+      (force.and (member.basis.read facts)) actor facts
+    return (evidence.target.identity,report)
+
+/-- This is a selected, unconditional statutory member scope. A marked
+condition has its own plan and cannot silently become an independent norm. -/
+def Predication.prepareQualifiedProvisionMembers (frame : Predication s) (event : T) :
+    Except Failure (QualifiedProvisionMembers T) := do
+  let some kind := frame.modality | throw .missingEvidence
+  let some host := frame.predicate.parent? | throw .invalidTree
+  let .ok localPlan := interpretAssessmentAt (s := s) host.id host.node host.located | throw .wrongSource
+  let .ok shared := interpretAssessmentAt (s := s) frame.subject.id frame.subject.node frame.subject.located |
+    throw .wrongSource
+  unless localPlan.isNone && shared.isNone do throw .wrongSource
+  let [scope] := frame.distributed | throw .missingEvidence
+  let some (marker,_) := scope.adposition .obl | throw .wrongSource
+  unless marker.binding.bind (·.meaning) == some (.legalBasis .sourceRequired) do throw .wrongSource
+  let targets ← frame.targets
+  let mut members := []
+  for target in targets do
+    -- The basis is separately represented; the nominal qualifiers are
+    -- retained in the same actual target projection, not adposition scopes.
+    let keys ← target.participationDemands event
+    for key in keys do
+      let .participation evidence := key.role | throw .wrongSource
+      let source : SourcePredicationEvidence := {
+        subject := some evidence.subject, predicate := evidence.predicate,
+        target := evidence.target, qualifications := evidence.nominalQualifications }
+      let basis ← scope.adjunctObservationKey source event
+      members := members ++ [⟨key,basis⟩]
+  return ⟨kind,members⟩
+
 
 /-- The qualification of the concrete beneficiary is a separate source
 question from the conduct of any provider. Without an explicit body no
