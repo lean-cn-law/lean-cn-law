@@ -30,6 +30,16 @@
 | --- | --- | --- |
 | `CnLaw.Semantics.Administrative.PoliceRank.GovernanceAndApproval` | 第 1–6、10–13、18、23–26 条（15 条） | 立法宗旨、警衔制度确立、三重法律属性、职务等级编制原则与公安部主管定位（`art1_purpose_iff`、`art2_system_iff`、`art3_nature_iff`、`art4_post_rank_band_iff`、`art6_mps_authority_iff`）；警衔高低与职务隶属反超严格反对称定理（`art5_hierarchy_asymmetric_and_override`）；按编制授衔、四项依据、三类新进人员按确定职务授衔（`art10_grant_band_iff`、`art11_grant_criteria_iff`、`art12_intake_grant_iff`）；第 13 条地方与公安部机关直属机构管辖分界（`art13_local_vs_mps_hq_divergence`）；第 18 条警司/警员等内提前晋升提级与一级警司跨等提前晋升三级警督双解释分歧（`art18_early_promotion_escalates_local_si_and_yuan`、`art18_cross_tier_early_promotion_disagree`）；第 23 条三轨批准权限划分与三行政部门非警职务排除（`art23_three_tracks_and_para4_exclusion`）；国务院标志办法与实施办法授权及 1992/2009 精确公历分期（`art24_insignia_rule_iff`、`art25_impl_measure_iff`、`art26_calendar_partition_iff`）。 |
 
+#### 警衔条例的条文核对
+
+| 模块 | 核验要点 | 代表定理 |
+|---|---|---|
+| `CnLaw.Semantics.Administrative.PoliceRank.GovernanceAndApproval` | 第 11 条的四项授衔依据和第 12 条按确定职务授衔 | `art11_grant_criteria_iff`、`art12_intake_grant_iff` |
+
+第 2 至 6、10 至 12、18、24 至 26 条共 12 条，按 2009 年 8 月 27 日修正文本逐条核对。第 4 条和第 25 条仍支撑原有合并模型，另以各自条号核对独立记录。第 3 条、第 12 条分别核对枚举项与整句，保留称号内部的顿号和不同入警途径之间的“或者”。第 11 条删去任一授衔依据都无法通过原句核对。
+
+第 18 条第一句援引第 13 条的批准权限，第二句仅规定警司、警员提前晋升的批准人。两句按引文分别选取记录。核对引文与结构化字段不裁断具体人员能否晋升。第 26 条只检查施行日的起算规则。
+
 ### 跨规范核查与待法学复核边界
 
 1. **历史文本与机构沿革**：《人民警察法》第 6 条（消防监督）、第 18 条（劳动教养管理机关）、第 42/46 条（行政监察机关）与《人民警察警衔条例》第 23 条（劳动改造劳动教养管理部门）在现行修正本中保留了机构改革前称谓（分别衔接 1994 年《监狱法》、2013 年废止劳动教养决定、2018 年《监察法》与消防救援体制改革）。各模型忠实按现行成文文本建模，不静默改写条文。

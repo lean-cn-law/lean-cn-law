@@ -788,7 +788,7 @@ def verified_complete_articles(
     raw = verified_bytes[rel_file]
     if meta is not None and meta.get("is_unnumbered_body"):
         from parsers import parse_unnumbered_decision
-        return parse_unnumbered_decision(source["law"], file_path, rel_file)
+        return parse_unnumbered_decision(source["law"], file_path, rel_file, source_bytes=raw)
     parsed = parse_single_markdown(source["law"], file_path, rel_file, source_bytes=raw)
     return parsed
 

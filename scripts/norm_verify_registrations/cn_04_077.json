@@ -1,0 +1,11 @@
+{
+  "law": "cn_04_077",
+  "edition": "2022-02-28",
+  "models": [
+    "CnLaw.Semantics.Administrative.SoldierRank.System"
+  ],
+  "complete_text": {
+    "manifest": "corpus/national/cn_04_077/source.json",
+    "file": "cn_04_077.md"
+  }
+}

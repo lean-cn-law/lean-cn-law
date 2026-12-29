@@ -1,0 +1,11 @@
+{
+  "law": "cn_06_001",
+  "edition": "1978-05-24",
+  "models": [
+    "CnLaw.Semantics.Social.WorkerRetirement.Separation"
+  ],
+  "complete_text": {
+    "manifest": "corpus/national/cn_06_001/source.json",
+    "file": "cn_06_001.md"
+  }
+}

@@ -16,6 +16,7 @@ from __future__ import annotations
 import pathlib
 import re
 from dataclasses import dataclass, field
+from functools import partial
 from itertools import chain
 from typing import Dict, Iterator, List, Mapping, Optional, Tuple, Union
 
@@ -350,6 +351,12 @@ def _section_heading_lines(
     return excluded
 
 
+def _markdown_lines(path: pathlib.Path, source_bytes: bytes | None) -> List[str]:
+    """When the caller verified a snapshot, parse those exact bytes even if empty."""
+    raw = path.read_text(encoding="utf-8") if source_bytes is None else source_bytes.decode("utf-8")
+    return raw.splitlines()
+
+
 def parse_single_markdown(
     law_id: str,
     path: pathlib.Path,
@@ -359,8 +366,7 @@ def parse_single_markdown(
     enumerated: bool = False,
 ) -> List[Article]:
     """Parse numbered provisions, retaining labels like 一、 on enumerated notices."""
-    raw = path.read_text(encoding="utf-8") if source_bytes is None else source_bytes.decode("utf-8")
-    lines = raw.splitlines()
+    lines = _markdown_lines(path, source_bytes)
     section_headings = _section_heading_lines(law_id, [(path, lines)], require_all=True)
     start_idx = 0
     for i, ln in enumerate(lines):
@@ -467,19 +473,28 @@ def parse_single_markdown(
 
 def parse_unnumbered_reply(
     law_id: str, path: pathlib.Path, rel_source: str, *, multiline: bool = False,
+    source_bytes: bytes | None = None,
 ) -> List[Article]:
     """Keep explicit 一、二、 blocks without fabricating an official article number."""
-    return parse_unnumbered_sections(law_id, path, rel_source, notice=False, multiline=multiline)
+    return parse_unnumbered_sections(
+        law_id, path, rel_source, multiline=multiline, source_bytes=source_bytes,
+    )
 
 
-def parse_unnumbered_notice(law_id: str, path: pathlib.Path, rel_source: str) -> List[Article]:
+def parse_unnumbered_notice(
+    law_id: str, path: pathlib.Path, rel_source: str, *, source_bytes: bytes | None = None,
+) -> List[Article]:
     """Keep numbered sections and their （一） items under an unnumbered notice body."""
-    return parse_unnumbered_sections(law_id, path, rel_source, notice=True, multiline=True)
+    return parse_unnumbered_sections(
+        law_id, path, rel_source, notice=True, multiline=True, source_bytes=source_bytes,
+    )
 
 
-def parse_unnumbered_signed_notice(law_id: str, path: pathlib.Path, rel_source: str) -> List[Article]:
+def parse_unnumbered_signed_notice(
+    law_id: str, path: pathlib.Path, rel_source: str, *, source_bytes: bytes | None = None,
+) -> List[Article]:
     """Index numbered parts of a signed notice without assigning statutory article numbers."""
-    lines = path.read_text(encoding="utf-8").splitlines()
+    lines = _markdown_lines(path, source_bytes)
     markers = [i for i, line in enumerate(lines) if line.strip() == "<!-- INFO END -->"]
     if len(markers) != 1:
         raise ValueError(f"Expected one metadata end marker in {path}")
@@ -507,13 +522,14 @@ def parse_unnumbered_signed_notice(law_id: str, path: pathlib.Path, rel_source: 
 
 def parse_unnumbered_sections(
     law_id: str, path: pathlib.Path, rel_source: str, *, notice: bool = False, multiline: bool = False,
+    source_bytes: bytes | None = None,
 ) -> List[Article]:
     """Keep explicit 一、二、 blocks without fabricating an official article number.
 
     Notices can span multiple prose blocks and optional （一） items per section.
     Trailing issuer(s) + date lines (when both match) are omitted from section text.
     """
-    lines = path.read_text(encoding="utf-8").splitlines()
+    lines = _markdown_lines(path, source_bytes)
     markers = [i for i, line in enumerate(lines) if line.strip() == "<!-- INFO END -->"]
     if len(markers) != 1:
         raise ValueError(f"Expected one metadata end marker in {path}")
@@ -560,9 +576,11 @@ def parse_unnumbered_sections(
     return [article]
 
 
-def parse_unnumbered_decision(law_id: str, path: pathlib.Path, rel_source: str) -> List[Article]:
+def parse_unnumbered_decision(
+    law_id: str, path: pathlib.Path, rel_source: str, *, source_bytes: bytes | None = None,
+) -> List[Article]:
     """Index unnumbered decision prose as one body, not invented 第…条 labels."""
-    lines = path.read_text(encoding="utf-8").splitlines()
+    lines = _markdown_lines(path, source_bytes)
     markers = [i for i, line in enumerate(lines) if line == "<!-- INFO END -->"]
     if len(markers) != 1:
         raise ValueError(f"Expected one metadata end marker in {path}")
@@ -582,7 +600,7 @@ def parse_unnumbered_decision(law_id: str, path: pathlib.Path, rel_source: str) 
 
 UNNUMBERED_PARSERS = {
     "unnumbered_reply": parse_unnumbered_reply,
-    "unnumbered_sections": lambda lid, p, rel: parse_unnumbered_reply(lid, p, rel, multiline=True),
+    "unnumbered_sections": partial(parse_unnumbered_reply, multiline=True),
     "unnumbered_notice": parse_unnumbered_notice,
     "unnumbered_signed_notice": parse_unnumbered_signed_notice,
     "unnumbered_decision": parse_unnumbered_decision,

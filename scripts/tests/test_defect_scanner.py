@@ -1347,7 +1347,42 @@ class DefectScannerLiveRepoAndCLITests(unittest.TestCase):
         self.assertEqual(s["statutes_scanned"], 300)
         self.assertEqual(s["compiled_norms_scanned"], 48546)
         self.assertGreater(s["scanner_findings_total"], 50)
-        self.assertGreater(s["truncation_warnings_total"], 100)
+        # Re-read the compiled inputs outside the timed scan. A clean catalog can
+        # have zero warnings. Every remaining hit must still be reported once
+        # per article, paragraph, field and reason, including in the roll-ups.
+        import national_norm_limits as limits
+
+        catalog = ds._statutes(ROOT)
+        total = affected = 0
+        self.assertCountEqual([st["law_id"] for st in payload["statutes"]], catalog.keys())
+        for st in payload["statutes"]:
+            law = st["law_id"]
+            source = ds.load_statute_scan_input(ROOT, catalog[law])
+            expected = set()
+            for art in source.articles:
+                for paragraph, norm in art.all_norms():
+                    for field, cap in limits.LIMITS.items():
+                        key = (art.article_key, paragraph, field)
+                        value = getattr(norm, field)
+                        if field in ("cond", "exc"):
+                            if any(len(part) == cap for part in value):
+                                expected.add((*key, f"legacy_item_char_cap_{cap}"))
+                            if len(value) == limits.LIST_LIMIT < len(art.child_paths):
+                                expected.add((*key, f"legacy_list_len_cap_{limits.LIST_LIMIT}"))
+                        elif len(value) == cap:
+                            expected.add((*key, f"legacy_char_cap_{cap}"))
+            actual = [
+                (art["article"], warning["paragraph"], warning["field"], warning["kind"])
+                for art in st["articles"] for warning in art["truncation_warnings"]
+            ]
+            self.assertCountEqual(actual, expected, law)
+            article_count = len({key[0] for key in expected})
+            self.assertEqual(st["truncation_warnings_count"], len(expected), law)
+            self.assertEqual(st["truncated_articles_count"], article_count, law)
+            total += len(expected)
+            affected += article_count
+        self.assertEqual(s["truncation_warnings_total"], total)
+        self.assertEqual(s["truncated_articles_total"], affected)
         for st in payload["statutes"]:
             for fn in st["scanner_findings"]:
                 self.assertTrue(fn["quote"], f"Empty quote in {st['law_id']} {fn['id']}")

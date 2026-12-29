@@ -360,6 +360,18 @@ def validate_and_normalize_shard(
     return source_entry, group_entry
 
 
+class _RegisteredDecision(dict):
+    """Keep the original explicit registration when its corpus is read separately.
+
+    The JSON shape is unchanged. A source synthesized from a corpus manifest
+    (fast discovery or inventory) has no such independent registration.
+    """
+
+    def __init__(self, source: dict) -> None:
+        super().__init__(source)
+        self.registered_identity = (source["law"], source["edition"], source["sha256"])
+
+
 def load_registrations(
     registrations_path: Path | None = None,
     *,
@@ -454,6 +466,10 @@ def load_registrations(
             raise ValueError(f"{shard_path.name}: duplicate (law, edition) registration {key!r}")
         seen_law_editions.add(key)
         owner_by_law[source_entry["law"]] = source_entry["owner"]
+        meta = (statutes_by_id or {}).get(source_entry["law"], {})
+        if (meta.get("is_unnumbered_body") and shard_path.stem == source_entry["law"]
+                and "edition" in raw_shard):
+            source_entry = _RegisteredDecision(source_entry)
         sources.append(source_entry)
 
         mod = group_entry["module"]
@@ -564,17 +580,19 @@ def _verify_national_completeness(
         )
 
 
+def _dedicated_manifest_rows(manifest: Path, root: Path) -> list[dict]:
+    corpus_checksums._plain_mode(manifest, manifest.relative_to(root.resolve()).as_posix())
+    payload = json.loads(manifest.read_text(encoding="utf-8"), object_pairs_hook=_unique_json_object)
+    return _extract_dedicated_manifest_rows(payload, manifest)
+
+
 def _load_dedicated_source_articles(
     source: dict,
     text: dict,
     manifest: Path,
     root: Path,
 ) -> list[parsers.Article]:
-    corpus_root = (root / "corpus").resolve()
-    corpus_checksums._plain_mode(manifest, manifest.relative_to(root.resolve()).as_posix())
-    payload = json.loads(manifest.read_text(encoding="utf-8"), object_pairs_hook=_unique_json_object)
-    rows = _extract_dedicated_manifest_rows(payload, manifest)
-
+    rows = _dedicated_manifest_rows(manifest, root)
     if "file" in text:
         matches = [r for r in rows if isinstance(r, dict) and r.get("file") == text["file"]]
         if len(matches) != 1:
@@ -602,6 +620,96 @@ def _load_dedicated_source_articles(
         if rel_file != ".":
             corpus_checksums._relative_path(rel_file, "complete_text.file")
 
+    return _read_dedicated_row(source, row, manifest, rel_file, root)
+
+
+def read_current_decision(
+    meta: dict, manifest: Path, root: Path, *, edition: str | None = None,
+) -> tuple[str, str, list[parsers.Article]]:
+    """Check an unregistered decision against the same body and skeleton pins as a registered one."""
+    law = meta["law_id"]
+    rows = [
+        row for row in _dedicated_manifest_rows(manifest, root)
+        if isinstance(row, dict) and row.get("law_id") == law
+        and row.get("kind") == "consolidated_edition"
+        and (edition is None or row.get("edition") == edition)
+    ]
+    if len(rows) != 1:
+        raise ValueError(f"{law}: expected one decision for edition {edition!r} in {manifest}")
+    row = rows[0]
+    effective = meta["effective_date"]
+    rel_file = row.get("file")
+    corpus_checksums._relative_path(rel_file, "complete_text.file")
+    resolved = _require_iso_date(row.get("edition"), "edition", law)
+    source = {"law": law, "edition": resolved, "sha256": meta["sha256"]}
+    articles = _read_dedicated_row(source, row, manifest, rel_file, root, expected_meta=meta)
+    return resolved, effective, articles
+
+
+def _check_current_decision(source: dict, row: dict, meta: dict | None) -> None:
+    law = source["law"]
+    if meta is None or meta.get("sha256") != source.get("sha256"):
+        raise ValueError(f"{law}: missing or changed decision catalog entry")
+    if not meta.get("is_unnumbered_body") or row.get("format") != "single_md":
+        raise ValueError(f"{law}: expected a single-file national decision")
+    if row.get("parser") != "unnumbered_decision":
+        raise ValueError(f"{law}: missing unnumbered_decision parser")
+    effective = meta["effective_date"]
+    if (
+        source.get("effective", effective) != effective
+        or row.get("effective", row.get("effective_date")) != effective
+        or row.get("effective_date", effective) != effective
+    ):
+        raise ValueError(f"{law}: decision effective date mismatch")
+    if row.get("statute_sha256") != meta["sha256"]:
+        raise ValueError(f"{law}: decision statute_sha256 mismatch")
+
+
+def _check_decision_edition(source: dict, body: bytes, root: Path) -> None:
+    """Attest the edition independently of the manifest and the commencement date."""
+    law = source["law"]
+    if not LAW_ID_RE.fullmatch(law):
+        raise ValueError(f"Invalid decision law for edition lookup: {law!r}")
+    anchors: set[str] = set()
+    # Read only an explicit current registration. Normalizing an omitted
+    # edition can derive it from the very source.json under verification.
+    rel = REGISTRATIONS.relative_to(ROOT).with_suffix("") / f"{law}.json"
+    if (root / rel).exists() or (root / rel).is_symlink():
+        path, _ = corpus_checksums.inspect_corpus_paths(root, {"local_file": rel.as_posix()})
+        shard = json.loads(path.read_bytes(), object_pairs_hook=_unique_json_object)
+        if not isinstance(shard, dict) or shard.get("law") != law:
+            raise ValueError(f"{law}: decision edition registration belongs to another law")
+        if "edition" in shard:
+            anchors.add(_require_iso_date(shard["edition"], "edition", law))
+    elif isinstance(source, _RegisteredDecision):
+        bound_law, edition, digest = source.registered_identity
+        if (bound_law, digest) != (law, source["sha256"]):
+            raise ValueError(f"{law}: decision edition registration identity mismatch")
+        anchors.add(edition)
+
+    # Only the independently hashed body can attest an adoption line.
+    # Some texts repeat their title without the book-title marks. Do not
+    # search later provisions or an appended regulation for a date.
+    lines = (line.strip() for line in body.decode("utf-8").splitlines() if line.strip())
+    title = next(lines, "")
+    preface = next(lines, "") if title.startswith("# ") else title
+    if title.startswith("# ") and preface == title[2:].replace("《", "").replace("》", ""):
+        preface = next(lines, "")
+    adopted = re.fullmatch(
+        r"（([0-9]{4})年([0-9]{1,2})月([0-9]{1,2})日(?:第[^\d（）]+届全国人民代表大会常务委员会第[^\d（）]+次会议)?通过）",
+        preface,
+    )
+    if adopted:
+        anchors.add(date(*map(int, adopted.groups())).isoformat())
+    if anchors != {source["edition"]}:
+        raise ValueError(f"{law}: missing or conflicting independent decision edition")
+
+
+def _read_dedicated_row(
+    source: dict, row: dict, manifest: Path, rel_file: str, root: Path,
+    *, expected_meta: dict | None = None,
+) -> list[parsers.Article]:
+    corpus_root = (root / "corpus").resolve()
     target = (manifest.parent / rel_file).resolve()
     if not target.is_relative_to(corpus_root):
         raise ValueError("Complete source evidence must be in the corpus")
@@ -615,6 +723,19 @@ def _load_dedicated_source_articles(
     fmt = row.get("format", "single_md")
     statutes_by_id = _load_national_statutes(root) or {}
     meta = statutes_by_id.get(source["law"])
+    # The catalog chosen by the caller must remain authoritative even if the
+    # index disappears or the law is replaced between selection and parsing.
+    if expected_meta is not None and meta != expected_meta:
+        raise ValueError(f"{target}: decision catalog changed during source verification")
+    # Current national body snapshots are registered by file. Their catalog
+    # binding must survive selection even when the second read has no entry.
+    law = source["law"]
+    current_decision = expected_meta is not None or (
+        manifest == corpus_root / "national" / law / "source.json"
+        and (rel_file == f"{law}.md" or row.get("parser") == "unnumbered_decision")
+    )
+    if current_decision:
+        _check_current_decision(source, row, meta)
     is_official_override = row.get("official_override", False)
     if not isinstance(is_official_override, bool):
         raise ValueError(f"{target}: official_override must be a JSON boolean")
@@ -652,8 +773,10 @@ def _load_dedicated_source_articles(
             )
             if parser_name != "unnumbered_decision" or not marker or not matches_catalog:
                 raise ValueError(f"{target}: decision body SHA-256 mismatch against pinned catalog")
+            if current_decision:
+                _check_decision_edition(source, body, root)
         if parser_name in parsers.UNNUMBERED_PARSERS:
-            articles = parsers.UNNUMBERED_PARSERS[parser_name](source["law"], target, rel_source)
+            articles = parsers.UNNUMBERED_PARSERS[parser_name](source["law"], target, rel_source, source_bytes=raw)
         else:
             articles = parsers.parse_single_markdown(
                 source["law"],
@@ -795,7 +918,7 @@ def _load_manifest_corpora_articles(
             parser_name = entry.get("parser")
             if parser_name in parsers.UNNUMBERED_PARSERS:
                 part_articles = parsers.UNNUMBERED_PARSERS[parser_name](
-                    cid, resolved_root / rel_path, rel_path
+                    cid, resolved_root / rel_path, rel_path, source_bytes=raw,
                 )
             else:
                 part_articles = parsers.parse_single_markdown(

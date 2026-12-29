@@ -1,6 +1,10 @@
 ## Home Leave Approval Resolution: Eligibility, Leave Duration and Travel Fare Sharing
 
+The module `CnLaw.Semantics.Social.HomeLeave.Entitlement` uses the namespace `CnLaw.Semantics.Social.HomeLeave`.
+
 The [Resolution of the Standing Committee of the Fifth National People's Congress Approving the Provisions of the State Council on Home Leave for Employees](https://flk.npc.gov.cn/detail?id=2c909fdd678bf17901678bf5acd40087) (national catalog `cn_06_002`, adopted 6 March 1981) approved the [*Provisions of the State Council on Home Leave for Employees*](https://www.beijing.gov.cn/zhengce/zfwj/zfwj/szfwj/201905/t20190523_70552.html) (Guofa [1981] No. 36, promulgated and effective 14 March 1981). The resolution body matches the pinned mirror `lexifina/china-law@8cfb75cfc5` (`决定/1981/第五届全国人民代表大会常务委员会关于批准《国务院关于职工探亲待遇的规定》的决议.md`) verbatim (the 12 March 2026 NPC catalog short title omits the term ordinal "Fifth", with zero textual discrepancy in the operative clause); all verbatim quotations of the approved Provisions follow the official full text of Guofa [1981] No. 36 republished on the Beijing Municipal People's Government portal (`https://www.beijing.gov.cn/zhengce/zfwj/zfwj/szfwj/201905/t20190523_70552.html`). See the [Lean module](../../../../CnLaw/Semantics/Social/HomeLeave/Entitlement.lean) and [evidence shard](../../../../data/semantic_coverage/home-leave.json).
+
+In the pinned text, paragraph 1 gives the adoption date. Paragraph 2 records approval by the NPC Standing Committee and promulgation and implementation by the State Council. The source uses `ArticleId.body` for the unnumbered text and paragraph `2` for the operative clause. The checks distinguish the adoption date from the effective date of the approved rules. They also reject a change of approving or implementing authority.
 
 | Provision | Inputs, boundaries and consequences | Main theorems |
 |---|---|---|

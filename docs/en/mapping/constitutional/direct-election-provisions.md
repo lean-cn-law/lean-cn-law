@@ -6,6 +6,10 @@
 
 Module: `CnLaw.Semantics.Constitutional.Election.DirectElectionProvisions` ([source](../../../../CnLaw/Semantics/Constitutional/Election/DirectElectionProvisions.lean)), namespace `CnLaw.Semantics.Constitutional.DirectElection`, [evidence shard](../../../../data/semantic_coverage/direct-election-provisions.json) (first registration for `cn_02_008` `body`).
 
+The verifier treats the provisions as one unnumbered text. It locates the six powers in paragraphs 4–10 and the five groups of voters in paragraphs 14–19, preserving line breaks in each excerpt. Independent checks cover the power to guide township committees in paragraph 11 and the seat range in paragraph 23. The theorem `constituency_seat_counts_iff` proves that the three listed counts agree with the existing test for every seat count.
+
+The 31 checks compare individual records for powers, voting status, voting methods, districts and nomination procedures. The six powers and eight voting categories are tied to the existing lists. The independent quotations omit 14 printed item numbers. All substantive text is mapped, but the verifier still marks the whole text as partial. No numbered article is added to the total.
+
 | Item | Verified Rule and Key Boundary | Lean Proofs |
 |---|---|---|
 | Items 1 & 2 | Seven county and township administrative units establish election committees. County-level committees (4 units) are appointed by the own-level standing committee and guide township-level committees (7 powers); township-level committees (3 units) are appointed by the county-level standing committee (6 core powers). | `appointing_and_guidance_iff`, `committee_power_count_by_level` |

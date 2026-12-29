@@ -8,11 +8,19 @@ Module `CnLaw.Semantics.Constitutional.DiplomaticPrivileges.Immunity`, namespace
 |---|---|---|
 | 20(1) | `diplomatFamilyEligible_iff`, `diplomatFamilyEligible_negated_iff` | A diplomat’s spouse or minor child must live with the diplomat and must not be a Chinese citizen. The permanent residence restriction in paragraph 2 applies to a different group. |
 | 20(2) | `eligible_iff`, `eligible_negated_iff` | This covers administrative and technical staff of the embassy and their spouses and minor children living with them. Each claimant must be neither a Chinese citizen nor a permanent resident in China. |
+| 14(2)(1) | `successionException_iff`, `successionException_negated_iff`, `successionException_undetermined_iff` | Both private capacity and succession proceedings must be established. Either fact being ruled out defeats the first exception. Otherwise, missing evidence leaves it undetermined. |
+| 14(2) | `withSuccession_eq_self_iff`, `listed_withSuccession_iff`, `listed_withSuccession_negated_iff` | The suit stays unchanged when the two facts yield the previous combined finding. Either exception suffices. Excluding both is necessary for a negative result. |
 | 25(3), 14(2) | `prohibited_iff`, `prohibited_negated_iff`, `listed_iff`, `listed_negated_iff` | Private-capacity succession proceedings form a separate exception. The other covers suits concerning professional or commercial activity in China for personal gain outside official duties. |
 | 15(1)–(2), 20(2) | `canInvoke_iff`, `canInvoke_negated_iff` | Only official acts can qualify. Express waiver by the sending government or a directly related counterclaim after initiating proceedings precludes invocation. |
 | 14(3), 15(3) | `executionImmune_iff`, `executionImmune_negated_iff`, `execution_unresolved` | In listed suits the exception requires that execution infringe neither person nor residence. Waiver of jurisdictional immunity does not waive execution immunity. For an eligible person in an unlisted suit, uncertainty about separate express waiver leaves the result open. |
 | 20(2), 14, 15 | `private_unlisted_split` | For an eligible person, an unofficial act outside the listed suits precludes invocation of jurisdictional immunity while immunity from execution continues unless expressly waived separately. |
 | 14(2)–(3), 15(3), 20(2), 25(3) | `private_gain_split` | For an act outside official duties, the evidence of personal gain affects both the listed exception and immunity from execution. |
+
+### How does a private rental dispute differ from a succession case?
+
+Under [Article 14(2)(1)](../../../../corpus/national/cn_02_011/articles/第014条.md), check the capacity in which the person participates and the subject of the proceedings separately. A private rental dispute falls outside succession. In a succession case, ruling out private capacity also defeats the first exception. If that capacity alone is unknown, the first exception remains undetermined. Assess professional or commercial activity under the second exception separately.
+
+Existing callers can still use a combined finding. `Suit.withSuccession` replaces that finding with the result from the two facts and preserves the other inputs. `exceptionFromFactsModel` tests only the two listed exceptions. Jurisdiction and execution still require separate checks of the applicable conditions, including eligibility, official acts, waiver and enforcement measures.
 
 ### What follows when personal gain is uncertain?
 

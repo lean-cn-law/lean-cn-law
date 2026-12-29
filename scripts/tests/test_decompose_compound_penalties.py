@@ -88,13 +88,25 @@ class CompoundPenaltiesTests(unittest.TestCase):
         self.assertEqual(result["context"]["after"], "；构成犯罪的，依法追究刑事责任。")
 
     def test_real_copyright53_stays_wholly_pending_despite_complete_amount(self):
-        self.assertTrue(self.copyright["cond"][0].endswith("未经许可播放、"))
+        condition, = self.copyright["cond"]
+        items = condition.split("；")
+        self.assertEqual(len(items), 8)
+        self.assertEqual(items[4], "未经许可，播放、复制或者通过信息网络向公众传播广播、电视的，本法另有规定的除外")
+        self.assertEqual(items[-1], "制作、出售假冒他人署名的作品的")
+        # The catalog quote still introduces the list without quoting its items.
         self.assertTrue(self.copyright["quote"].endswith("："))
         self.pending(self.copyright, "incomplete_or_referenced_conditions")
         row, = subject.catalog(encoded(self.copyright))
         self.assertEqual(row["record"], self.copyright)
         self.assertEqual(row["record"]["exc"],
                          ["本法另有规定的除外", "法律、行政法规另有规定的除外"])
+
+    def test_truncated_copyright_condition_stays_pending_with_a_closed_quote(self):
+        # Reproduce the former dangling enumeration without the real quote's
+        # trailing colon, so the two reasons for review are tested separately.
+        truncated = synthetic(condition="未经许可播放、")
+        self.assertTrue(truncated["quote"].endswith("。"))
+        self.pending(truncated, "incomplete_or_referenced_conditions")
 
     def test_complete_synthetic_copyright_pattern_has_distinct_base_and_threshold(self):
         result = subject.transform(synthetic())

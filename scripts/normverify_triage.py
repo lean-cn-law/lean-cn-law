@@ -695,7 +695,7 @@ def _verify_and_load_source_row(
     if not expected_digest or hashlib.sha256(raw_bytes).hexdigest() != expected_digest:
         raise ValueError(f"Consolidated source SHA-256 mismatch: {target}")
     if fmt in parsers.UNNUMBERED_PARSERS:
-        parsed = parsers.UNNUMBERED_PARSERS[fmt](law_id, target, rel_posix)
+        parsed = parsers.UNNUMBERED_PARSERS[fmt](law_id, target, rel_posix, source_bytes=raw_bytes)
         chapters: list[dict[str, Any]] = []
     else:
         parsed = parsers.parse_single_markdown(
@@ -904,24 +904,31 @@ def _discover_verified_corpora(
             shard_rel = shard_manifest.relative_to(root).as_posix()
             corpus_checksums._plain_mode(shard_manifest, shard_rel)
             meta = by_law_id[lid]
-            raw_spec = json.loads(shard_manifest.read_text(encoding="utf-8"))
-            rows = _extract_manifest_rows(raw_spec, shard_rel)
-            matching_rows = [
-                r for r in rows
-                if r.get("law_id", r.get("law")) == lid
-                and r.get("kind", "consolidated_edition") == "consolidated_edition"
-                and (not r.get("effective_date") or r.get("effective_date") == meta["effective_date"])
-            ]
-            if len(matching_rows) != 1:
-                continue
-            spec = matching_rows[0]
-            parsed, _, chapters = _verify_and_load_source_row(
-                root,
-                shard_manifest,
-                spec,
-                lid,
-                require_body_sha256=("body_sha256" in spec or spec.get("kind") == "consolidated_edition"),
-            )
+            if meta.get("is_unnumbered_body"):
+                from norm_verify_registrations import read_current_decision
+
+                edition, _, parsed = read_current_decision(meta, shard_manifest, root)
+                chapters = []
+            else:
+                raw_spec = json.loads(shard_manifest.read_text(encoding="utf-8"))
+                rows = _extract_manifest_rows(raw_spec, shard_rel)
+                matching_rows = [
+                    r for r in rows
+                    if r.get("law_id", r.get("law")) == lid
+                    and r.get("kind", "consolidated_edition") == "consolidated_edition"
+                    and (not r.get("effective_date") or r.get("effective_date") == meta["effective_date"])
+                ]
+                if len(matching_rows) != 1:
+                    continue
+                spec = matching_rows[0]
+                edition = spec.get("edition", "")
+                parsed, _, chapters = _verify_and_load_source_row(
+                    root,
+                    shard_manifest,
+                    spec,
+                    lid,
+                    require_body_sha256=("body_sha256" in spec or spec.get("kind") == "consolidated_edition"),
+                )
             art_map = {}
             for art in parsed:
                 if art.reserved:
@@ -943,7 +950,7 @@ def _discover_verified_corpora(
                 "status": "full_consolidated" if is_full_shard else "partial_consolidated",
                 "source_kind": "national_shard",
                 "corpus_ids": [shard_rel],
-                "edition": spec.get("edition", ""),
+                "edition": edition,
                 "articles": art_map,
                 "chapters": chapters,
             }
@@ -992,7 +999,8 @@ def _discover_verified_corpora(
                         # Per-article directories without inline chapter headers stay statute-scoped
                         pass
                 elif fmt in parsers.UNNUMBERED_PARSERS:
-                    parsed = parsers.UNNUMBERED_PARSERS[fmt](entry["id"], root / entry["local_file"], entry["local_file"])
+                    rel = entry["local_file"]
+                    parsed = parsers.UNNUMBERED_PARSERS[fmt](entry["id"], root / rel, rel, source_bytes=verified[rel])
                 else:
                     rel, raw_bytes = next(iter(verified.items()))
                     parsed = parsers.parse_single_markdown(

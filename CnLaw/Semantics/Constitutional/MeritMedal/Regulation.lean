@@ -1,4 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 import CnLaw.Kernel.TemporalValidity
 import CnLaw.Semantics.Shared.ActionVocabulary
@@ -31,7 +32,7 @@ open CnLaw.Semantics.Shared.ActionVocabulary
 /-! ## 一、批准决定权责分工（`cn_02_013` 正文） -/
 
 @[legal_source] def approvalDecisionSource : LawSource.SourceText where
-  provision := ⟨.registered "cn_02_013", "1988-07-01", ArticleId.body, "body"⟩
+  provision := ⟨.registered "cn_02_013", "1988-07-01", ArticleId.body, "2"⟩
   quotation := "第七届全国人民代表大会常务委员会第二次会议决定：批准中央军事委员会《关于授予军队离休干部中国人民解放军功勋荣誉章的规定》，由中央军事委员会公布施行。"
 
 /-- 批准决定正文涉及的两类国家机关主体。 -/
@@ -68,11 +69,69 @@ open CnLaw.Semantics.Shared.ActionVocabulary
     distinctValues := by decide
     complete := by decide }
 
+/-- 括注只确定本文件的通过日。被批准文件的公布和施行时间须另外核对。 -/
+@[legal_model] def adoptionDay : LegalModel (List (Nat × Nat × Nat)) :=
+  (approvalDecisionSource.atPosition ArticleId.body "1" "（1988年7月1日通过）").literalModel
+    "本文件于1988年7月1日通过。" "按年、月、日记录通过时间，不推定被批准文件的施行日。"
+    [(1988, 7, 1)]
+
+@[legal_model] def adoptionDayMapping : LegalModel.EnumerationMapping adoptionDay :=
+  adoptionDay.mapSingle "（1988年7月1日通过）"
+
+@[norm_projection] def adoptionDayProjection : LegalModel.EnumerationProjection adoptionDay :=
+  adoptionDayMapping.statement .other "第七届全国人民代表大会常务委员会"
+    (decode := adoptionDayMapping.decodeExact "通过关于批准中央军事委员会《关于授予军队离休干部中国人民解放军功勋荣誉章的规定》的决定" "（1988年7月1日通过）")
+    (proceduralTiming := some "1988年7月1日")
+    (wrongActors := ["中央军事委员会"])
+    (variants := [(fun s => s.replace "通过" "施行", none)])
+
+/-- 第二段前半句确定批准机关及所批准的文件。 -/
+@[legal_model] def approvalClause : LegalModel (List (DecisionOrgan × ApprovalAction)) :=
+  (approvalDecisionSource.atPosition ArticleId.body "2"
+    "第七届全国人民代表大会常务委员会第二次会议决定：批准中央军事委员会《关于授予军队离休干部中国人民解放军功勋荣誉章的规定》").literalModel
+    "全国人大常委会作出批准决定。" "仅核对前半句的批准行为，不据此判断公布机关。"
+    [(.npcsc, .decideApprove)]
+
+@[legal_model] def approvalClauseMapping : LegalModel.EnumerationMapping approvalClause :=
+  approvalClause.mapSingle "第七届全国人民代表大会常务委员会第二次会议决定：批准中央军事委员会《关于授予军队离休干部中国人民解放军功勋荣誉章的规定》"
+
+@[norm_projection] def approvalClauseProjection : LegalModel.EnumerationProjection approvalClause :=
+  approvalClauseMapping.statement .authority "第七届全国人民代表大会常务委员会"
+    (decode := approvalClauseMapping.decodeExact "批准中央军事委员会《关于授予军队离休干部中国人民解放军功勋荣誉章的规定》"
+      "第七届全国人民代表大会常务委员会第二次会议决定：批准中央军事委员会《关于授予军队离休干部中国人民解放军功勋荣誉章的规定》")
+    (wrongActors := ["中央军事委员会"])
+    (variants := [(fun s => s.replace "批准" "公布", none)])
+
+/-- 第二段后半句指定公布施行机关，所指文件由同段的批准决定限定。 -/
+@[legal_model] def publicationClause : LegalModel (List (DecisionOrgan × ApprovalAction)) :=
+  ⟨{ source := approvalDecisionSource.atPosition ArticleId.body "2" "由中央军事委员会公布施行。"
+     methods := [.literal, .systematic]
+     supporting := [⟨approvalClause.reading.source, .relatedProvision, "前半句指定获批文件。"⟩]
+     conclusion := "由中央军事委员会公布施行获批文件。"
+     scopeNote := "仅核对公布施行机关，不推定实际公布日。" },
+   [(.cmc, .promulgate), (.cmc, .implement)]⟩
+
+@[legal_model] def publicationClauseMapping : LegalModel.EnumerationMapping publicationClause :=
+  publicationClause.mapSingleExplicit "由中央军事委员会公布施行。" [(.cmc, .promulgate), (.cmc, .implement)]
+
+@[norm_projection] def publicationClauseProjection : LegalModel.EnumerationProjection publicationClause :=
+  publicationClauseMapping.statement .effect "中央军事委员会"
+    (decode := publicationClauseMapping.decodeExact "公布施行《关于授予军队离休干部中国人民解放军功勋荣誉章的规定》" "由中央军事委员会公布施行。")
+    (prerequisites := ["经第七届全国人民代表大会常务委员会批准"])
+    (wrongActors := ["第七届全国人民代表大会常务委员会"])
+    (variants := [(fun s => s.replace "公布施行" "批准", none)])
+
+theorem clause_actions_match_decision :
+    approvalClause.expected ++ publicationClause.expected = approvalStepsModel.expected := by
+  rfl
+
 /-- 批准决定行为到跨专题共享动作概念的适配：“决定：批准”保留决定与批准两项成分。 -/
 @[legal_model] def approvalActionAdapter :
     LegalModel (ApprovalAction → List CnLaw.Semantics.Shared.ActionVocabulary.Action) :=
   ⟨{ source := approvalDecisionSource
      methods := [.literal]
+     supporting := [⟨approvalClause.reading.source, .relatedProvision, "前半句说明批准行为。"⟩,
+       ⟨publicationClause.reading.source, .relatedProvision, "后半句说明公布和施行行为。"⟩]
      conclusion := "决定批准对应决定与批准两项动作，公布对应发布，施行对应施行。"
      scopeNote := "仅作本决定语境下的词义适配，不扩展任何机关职权。" },
    fun

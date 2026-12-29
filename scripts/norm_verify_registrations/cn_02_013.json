@@ -1,0 +1,11 @@
+{
+  "law": "cn_02_013",
+  "edition": "1988-07-01",
+  "models": [
+    "CnLaw.Semantics.Constitutional.MeritMedal.Regulation"
+  ],
+  "complete_text": {
+    "manifest": "corpus/national/cn_02_013/source.json",
+    "file": "cn_02_013.md"
+  }
+}

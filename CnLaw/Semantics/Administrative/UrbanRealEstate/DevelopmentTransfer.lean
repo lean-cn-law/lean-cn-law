@@ -553,7 +553,7 @@ example :
     (decode := art38p1IntroMapping.decodeExact
       "不得转让下列房地产"
       "下列房地产，不得转让：")
-    (territorialScope := some "下列房地产：以出让方式取得土地使用权不符合本法第三十九条规定的条件的；司法机关和行政机关依法裁定、决定查封或者以其他形式限制房地产权利的；依法收回土地使用权的；共有房地产未经其他共有人书面同意的；权属有争议的；未依法登记领取权属证书的；法律")
+    (territorialScope := some "下列房地产：以出让方式取得土地使用权的，不符合本法第三十九条规定的条件的；司法机关和行政机关依法裁定、决定查封或者以其他形式限制房地产权利的；依法收回土地使用权的；共有房地产，未经其他共有人书面同意的；权属有争议的；未依法登记领取权属证书的；法律、行政法规规定禁止转让的其他情形")
 
 @[legal_model] def art38p1Item1Model : LegalModel (List DevelopmentTransferNormClause) :=
   (barRule.reading.source.atPosition 38 "1.1"

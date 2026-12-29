@@ -2,6 +2,8 @@
 
 [《全国人民代表大会常务委员会关于批准中央军事委员会〈关于授予军队离休干部中国人民解放军功勋荣誉章的规定〉的决定》](https://www.12371.cn/2021/02/01/ARTI1612170656082700.shtml)（全国目录 `cn_02_013`，1988 年 7 月 1 日第七届全国人大常委会第二次会议通过）批准了中央军事委员会同日获批的《关于授予军队离休干部中国人民解放军功勋荣誉章的规定》（依第十四条自公布之日起施行）。[Regulation.lean](../../../CnLaw/Semantics/Constitutional/MeritMedal/Regulation.lean) 对批准决定的机关分工及被批准规定的第一至十二条实质规则进行形式化建模，见[条文登记](../../../data/semantic_coverage/merit-medal.json)。全国目录骨架 `CnLawNational.S.Constitutional.S013` 仅收录批准决定正文，故 `cn_02_013#body` 仅登记 `approval_organ_separation`。《规定》尚无独立目录锚点，其定理按条列于下表，Lean 中使用 `.pending "cmc_merit_medal_1988"` 标明法源。
 
+在固定版本中，第 1 段记载通过日期，第 2 段载明全国人大常委会批准并由中央军事委员会公布施行。核验以 `ArticleId.body` 标识无条号正文，以段号 `2` 定位批准文字。通过日与被批准文件的施行日分别核对。替换批准机关或公布施行机关均不能通过核验。
+
 **官方全文与仓库固定镜像版本差异说明**：全国人大常委会批准决定正文在官方转载文本（共产党员网，标注来源：中国人大网，URL 见上）与仓库固定镜像（`lexifina/china-law@8cfb75cf`）中逐字一致；仅通过日期题注存在异文——官方文本为半角括号且载明届次 `(1988年7月1日第七届全国人民代表大会常务委员会第二次会议通过)`，镜像为全角括号简写 `（1988年7月1日通过）`。被批准的《规定》十四条全文未收录于固定镜像，本模块全部逐字引自上述官方网页正文。
 
 模块 `CnLaw.Semantics.Constitutional.MeritMedal.Regulation`，命名空间 `CnLaw.Semantics.MeritMedal`。

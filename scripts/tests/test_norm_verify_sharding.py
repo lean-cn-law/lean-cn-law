@@ -1044,6 +1044,251 @@ class NormVerifyShardingTest(unittest.TestCase):
         parsers.strip_trailing_editorial_end_marker([no_punct])
         self.assertEqual(no_punct.full_text, "详见附件（完）")
 
+    def test_unregistered_national_decisions_use_the_pinned_body(self) -> None:
+        import normverify_scaffold as scaffold
+        import normverify_triage as triage
+
+        catalog = scaffold.load_national_catalog()
+        decisions = {law: meta for law, meta in catalog.items() if meta.get("is_unnumbered_body")}
+        self.assertIn("cn_05_001", decisions)  # numbered articles inside an attachment
+        self.assertIn("cn_04_077", decisions)  # adoption and commencement dates differ
+        for law, meta in decisions.items():
+            with (
+                self.subTest(law=law),
+                patch.object(scaffold, "load_registered_snapshots", return_value=[]),
+                patch.object(triage, "_load_registration_sources", return_value=[]),
+            ):
+                scanned = triage._discover_verified_corpora(scaffold.ROOT, [meta], {law: {"body"}})[law]
+                self.assertEqual(scanned["status"], "full_consolidated")
+                self.assertEqual(set(scanned["articles"]), {"body"})
+                resolved = scaffold.resolve_official_articles(law, [0])
+                self.assertTrue(resolved.pinned)
+                self.assertFalse(resolved.registered_complete_text)
+                self.assertEqual(resolved.articles, scanned["articles"])
+                self.assertEqual(len(resolved.articles["body"].paragraphs), meta["paragraph_count"])
+                self.assertEqual(resolved.effective_date, meta["effective_date"])
+                self.assertEqual(resolved.edition, scanned["edition"])
+                if law == "cn_04_077":
+                    self.assertEqual(resolved.edition, "2022-02-28")
+                    self.assertEqual(resolved.effective_date, "2022-03-31")
+
+    def test_unregistered_decision_rejects_relabelled_or_rehashed_text(self) -> None:
+        import normverify_scaffold as scaffold
+        import normverify_triage as triage
+
+        law = "cn_04_077"
+        meta = scaffold.load_national_catalog()[law]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            for rel in (f"corpus/national/{law}/source.json", f"corpus/national/{law}/{law}.md",
+                        "reports/national_300_skeleton_index.json", "CnLawNational/S/Administrative/S077.lean"):
+                (root / rel).parent.mkdir(parents=True, exist_ok=True)
+                (root / rel).write_bytes((scaffold.ROOT / rel).read_bytes())
+            manifest = root / "corpus/national" / law / "source.json"
+            row, = json.loads(manifest.read_bytes())
+            body = manifest.parent / row["file"]
+            original = body.read_bytes()
+
+            def inspect():
+                return scaffold.resolve_official_articles(law, [0], root=root)
+
+            def scan():
+                return triage._discover_verified_corpora(root, [meta], {law: {"body"}})[law]
+
+            self.assertEqual(scan()["articles"], inspect().articles)
+            self.assertEqual(inspect().edition, "2022-02-28")
+            self.assertEqual(inspect().effective_date, "2022-03-31")
+            with self.assertRaises(ValueError):
+                scaffold.resolve_official_articles(law, [0], edition="2022-03-31", root=root)
+            # A syntactically valid date in both the request and the manifest
+            # is not evidence that the decision was adopted on that date.
+            manifest.write_text(json.dumps([{**row, "edition": "2022-03-31"}]), encoding="utf-8")
+            with self.subTest(path="explicit edition"), self.assertRaisesRegex(ValueError, "edition"):
+                scaffold.resolve_official_articles(law, [0], edition="2022-03-31", root=root)
+            for check in (inspect, scan):
+                with self.subTest(path=check.__name__), self.assertRaisesRegex(ValueError, "edition"):
+                    check()
+            duplicate = json.dumps(row).replace('{', '{"parser":"unnumbered_notice",', 1)
+            for problem, raw in (
+                ("duplicate key", duplicate),
+                ("duplicate snapshot", json.dumps([row, row])),
+            ):
+                manifest.write_text(raw, encoding="utf-8")
+                for check in (inspect, scan):
+                    with self.subTest(problem=problem, reader=check.__name__), self.assertRaises(ValueError):
+                        check()
+
+            changed = original.replace("士兵".encode(), "军人".encode())
+            self.assertNotEqual(changed, original)
+            for name, changes, data in (
+                ("parser", {"parser": "unnumbered_notice"}, original),
+                ("effective", {"effective": "2022-02-28"}, original),
+                ("edition", {"edition": "2022-02-31"}, original),
+                ("statute", {"statute_sha256": "0" * 64}, original),
+                ("file", {}, changed),
+                ("catalog", {"body_sha256": hashlib.sha256(changed).hexdigest()}, changed),
+            ):
+                body.write_bytes(data)
+                manifest.write_text(json.dumps([{**row, **changes}]), encoding="utf-8")
+                for check in (inspect, scan):
+                    with self.subTest(field=name, reader=check.__name__), self.assertRaises(ValueError):
+                        check()
+
+            # The caller already selected this edition from the catalog. A second
+            # read must never drop the independent body pin or skeleton checks.
+            body.write_bytes(changed)
+            manifest.write_text(json.dumps([{**row, "body_sha256": hashlib.sha256(changed).hexdigest()}]),
+                                encoding="utf-8")
+            for name, catalog in (
+                ("missing catalog", None),
+                ("missing decision", {}),
+                ("changed digest", {law: {**meta, "sha256": "0" * 64}}),
+                ("reclassified", {law: {**meta, "is_unnumbered_body": False}}),
+            ):
+                with patch("norm_verify_registrations._load_national_statutes", return_value=catalog):
+                    for check in (inspect, scan):
+                        with self.subTest(catalog=name, reader=check.__name__), self.assertRaises(ValueError):
+                            check()
+
+    def test_undated_decision_requires_independent_registration_edition(self) -> None:
+        import norm_verify_registrations as registrations
+        import normverify_fast as fast
+        import normverify_scaffold as scaffold
+        import onboard_national_source as onboarding
+
+        # The direct-election text has no adoption line in the pinned body.
+        law = "cn_02_008"
+        meta = scaffold.load_national_catalog()[law]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            for rel in (f"corpus/national/{law}/source.json", f"corpus/national/{law}/{law}.md",
+                        "reports/national_300_skeleton_index.json", "CnLawNational/S/Constitutional/S008.lean",
+                        "CnLawNational/N/Constitutional/S008.lean"):
+                (root / rel).parent.mkdir(parents=True, exist_ok=True)
+                (root / rel).write_bytes((scaffold.ROOT / rel).read_bytes())
+            manifest = root / "corpus/national" / law / "source.json"
+            shard = root / "scripts/norm_verify_registrations" / f"{law}.json"
+
+            def read():
+                return registrations.read_current_decision(meta, manifest, root)
+
+            with self.subTest(case="no registration"), self.assertRaisesRegex(ValueError, "edition"):
+                read()
+            # A caller holding an independently loaded snapshot can still
+            # check it against an isolated copy of the corpus.
+            snapshot, = (s for s in registrations.load_registrations()["sources"]
+                         if s["law"] == law and s["sha256"] == meta["sha256"])
+            article, = registrations.complete_source_articles(snapshot, root=root)
+            self.assertEqual(len(article.paragraphs), meta["paragraph_count"])
+            shard.parent.mkdir(parents=True)
+            (root / "scripts/norm_verify_registrations.json").write_text('{"sources":[],"groups":[]}', encoding="utf-8")
+            (root / "corpus/manifest.json").write_text('{"corpora":[]}', encoding="utf-8")
+            # Both readers construct a candidate from source.json itself.
+            # Neither a well-formed date nor a copied snapshot is independent evidence.
+            saved = manifest.read_bytes()
+            row, = json.loads(saved)
+            for day in ("1983-03-05", "1983-03-06"):
+                manifest.write_text(json.dumps([{**row, "edition": day}]), encoding="utf-8")
+                _, sources = fast.load_fast_registrations(root=root)
+                candidate, = (s for s in sources.values() if s["law"] == law)
+                self.assertTrue(candidate["_autodiscovered"])
+                self.assertEqual(candidate["edition"], day)
+                with self.subTest(path="fast", day=day), self.assertRaisesRegex(ValueError, "edition"):
+                    fast.verified_complete_articles(candidate, root=root)
+                with self.subTest(path="inventory", day=day), self.assertRaisesRegex(ValueError, "edition"):
+                    onboarding.verify_corpus_national_tree(root)
+                if day != snapshot["edition"]:
+                    with self.subTest(path="copy"), self.assertRaisesRegex(ValueError, "edition"):
+                        registrations.complete_source_articles({**snapshot, "edition": day}, root=root)
+                    altered = deepcopy(snapshot)
+                    altered["edition"] = day
+                    with self.subTest(path="altered"), self.assertRaisesRegex(ValueError, "edition"):
+                        registrations.complete_source_articles(altered, root=root)
+            manifest.write_bytes(saved)
+            original = json.loads((scaffold.ROOT / shard.relative_to(root)).read_bytes())
+            shard.write_text(json.dumps(original), encoding="utf-8")
+            self.assertEqual(read()[0], "1983-03-05")
+            self.assertEqual(fast.verified_complete_articles(snapshot, root=root), [article])
+            self.assertEqual(onboarding.verify_corpus_national_tree(root), 1)
+            for case, candidate in (
+                ("different law", {**original, "law": "cn_04_077"}),
+                ("different edition", {**original, "edition": "1983-03-06"}),
+                ("derived from manifest", {k: v for k, v in original.items() if k != "edition"}),
+            ):
+                shard.write_text(json.dumps(candidate), encoding="utf-8")
+                with self.subTest(case=case), self.assertRaisesRegex(ValueError, "edition"):
+                    read()
+
+    def test_registered_decision_keeps_catalog_binding_after_selection(self) -> None:
+        import norm_verify_registrations as registrations
+        import normverify_scaffold as scaffold
+        import normverify_triage as triage
+
+        law = "cn_04_077"
+        meta = scaffold.load_national_catalog()[law]
+        location = f"corpus/national/{law}"
+        source, _ = registrations.validate_and_normalize_shard(
+            {"law": law, "edition": "2022-02-28",
+             "models": ["CnLaw.Semantics.Administrative.SoldierRank.System"],
+             "complete_text": {"manifest": f"{location}/source.json", "file": f"{law}.md"}},
+            shard_path=Path(f"{law}.json"), statutes_by_id={law: meta}, existing_owner_by_law={},
+        )
+        with (
+            tempfile.TemporaryDirectory() as tmp,
+            patch.object(scaffold, "load_registered_snapshots", return_value=[source]),
+            patch.object(triage, "_load_registration_sources", return_value=[source]),
+        ):
+            root = Path(tmp).resolve()
+            for rel in (f"{location}/source.json", f"{location}/{law}.md",
+                        "reports/national_300_skeleton_index.json", "CnLawNational/S/Administrative/S077.lean"):
+                (root / rel).parent.mkdir(parents=True, exist_ok=True)
+                (root / rel).write_bytes((scaffold.ROOT / rel).read_bytes())
+            manifest = root / location / "source.json"
+            row, = json.loads(manifest.read_bytes())
+            body = manifest.parent / row["file"]
+            original = body.read_bytes()
+
+            def direct():
+                return registrations.complete_source_articles(source, root=root)
+
+            def inspect():
+                return scaffold.resolve_official_articles(law, [0], root=root)
+
+            def scan():
+                return triage._discover_verified_corpora(root, [meta], {law: {"body"}})[law]
+
+            self.assertTrue(inspect().registered_complete_text)
+            self.assertEqual(inspect().articles, {"body": direct()[0]})
+            self.assertEqual(scan()["articles"], inspect().articles)
+            self.assertEqual(source["effective"], "2022-03-31")
+
+            # An explicit date with no matching registration falls through to
+            # the candidate reader, even when the real version is registered.
+            manifest.write_text(json.dumps([{**row, "edition": "2022-03-31"}]), encoding="utf-8")
+            with self.subTest(path="registered fallback"), self.assertRaisesRegex(ValueError, "edition"):
+                scaffold.resolve_official_articles(law, [0], edition="2022-03-31", root=root)
+
+            # The registration has been normalized. A subsequent catalog read
+            # must not silently disable the independent body check.
+            changed = original.replace("士兵".encode(), "军人".encode())
+            self.assertNotEqual(original, changed)
+            rehashed = {**row, "body_sha256": hashlib.sha256(changed).hexdigest()}
+            for name, catalog, entry, data in (
+                ("missing catalog", None, rehashed, changed),
+                ("missing decision", {}, rehashed, changed),
+                ("reclassified", {law: {**meta, "is_unnumbered_body": False}}, rehashed, changed),
+                ("different digest", {law: {**meta, "sha256": "0" * 64}}, rehashed, changed),
+                ("changed effective", {law: {**meta, "effective_date": source["edition"]}}, row, original),
+                ("manifest effective", {law: meta}, {**row, "effective": source["edition"]}, original),
+                ("same catalog", {law: meta}, rehashed, changed),
+            ):
+                body.write_bytes(data)
+                manifest.write_text(json.dumps([entry]), encoding="utf-8")
+                with patch.object(registrations, "_load_national_statutes", return_value=catalog):
+                    for check in (direct, inspect, scan):
+                        with self.subTest(case=name, reader=check.__name__), self.assertRaises(ValueError):
+                            check()
+
     def test_parse_china_law_dir_verified_bytes_fails_closed_on_snapshot_drift(self) -> None:
         """`verified_bytes` must never silently read unpinned files or accept missing/extra keys."""
         import corpus_checksums

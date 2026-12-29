@@ -1,6 +1,10 @@
 ## 职工探亲待遇批准决议与法定资格、假期及路费分担边界
 
+模块 `CnLaw.Semantics.Social.HomeLeave.Entitlement` 使用命名空间 `CnLaw.Semantics.Social.HomeLeave`。
+
 [《第五届全国人民代表大会常务委员会关于批准〈国务院关于职工探亲待遇的规定〉的决议》](https://flk.npc.gov.cn/detail?id=2c909fdd678bf17901678bf5acd40087)（全国目录 `cn_06_002`，1981 年 3 月 6 日通过）批准[《国务院关于职工探亲待遇的规定》](https://www.beijing.gov.cn/zhengce/zfwj/zfwj/szfwj/201905/t20190523_70552.html)（国发〔1981〕36号，1981 年 3 月 14 日国务院公布并自发布之日起施行）。决议正文与固定镜像 `lexifina/china-law@8cfb75cfc5`（`决定/1981/第五届全国人民代表大会常务委员会关于批准《国务院关于职工探亲待遇的规定》的决议.md`）逐字核对一致（全国人大 2026 年 3 月 12 日现行有效法律目录简称省略“第五届”届次，正文无异文）；被批准规定的条文引文逐字以北京市人民政府门户网站转发的国发〔1981〕36号官方全文（`https://www.beijing.gov.cn/zhengce/zfwj/zfwj/szfwj/201905/t20190523_70552.html`）为准。对应 [Lean 模块](../../../CnLaw/Semantics/Social/HomeLeave/Entitlement.lean) 与 [专题证据](../../../data/semantic_coverage/home-leave.json)。
+
+在固定版本中，第 1 段记载通过日期，第 2 段载明全国人大常委会批准并由国务院公布施行。核验以 `ArticleId.body` 标识无条号正文，以段号 `2` 定位批准文字。通过日与被批准文件的施行日分别核对。替换批准机关或公布施行机关均不能通过核验。
 
 | 依据 | 输入、边界与结论 | 代表定理 |
 |---|---|---|
@@ -15,7 +19,7 @@
 
 第 3 条第 2 款将“探亲假期”界定为团聚时间，并规定“另外，根据实际需要给予路程假”。第 4 条仅要求休假期较短时“补足其探亲假的天数”，未明言补足基准是否并计路程假。模型按反隐藏冲突原则将两项待复核候选解释（`art4CandidateReunionOnly` 与 `art4CandidateIncludeTravel`）并列建模且均标为 `unverified`。
 
-`art4_readings_disagree_iff` 证明两口径在“是否需要补足”上产生分歧，当且仅当 `reunionDays ≤ vacationDays < reunionDays + travelDays`。例如探望配偶团聚假 30 天、路程假 4 天、职工原有休假期 30 天时，文义口径补足 0 天，体系口径补足 4 天（`art4_travel_inclusion_disagreement`）。该分歧属待法学与地方细则复核的 `interpretiveGap`，不作立法缺陷定性。
+`art4_readings_disagree_iff` 证明两口径在“是否需要补足”上产生分歧，当且仅当 `reunionDays ≤ vacationDays < reunionDays + travelDays`。例如探望配偶团聚假 30 天、路程假 4 天、职工原有休假期 30 天时，文义口径补足 0 天，体系口径补足 4 天（`art4_travel_inclusion_disagreement`）。该分歧属待法学与地方细则复核的解释空白，不作立法缺陷定性。
 
 ### 关键算例与配套规范边界
 

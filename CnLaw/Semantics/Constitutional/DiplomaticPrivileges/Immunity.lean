@@ -59,6 +59,19 @@ open CnLaw CnLaw.Organization
   provision := ⟨.registered "cn_02_011", "1986-09-05", .ordinary 14, "2.2"⟩
   quotation := "（二）外交代表违反第二十五条第三项规定在中国境内从事公务范围以外的职业或者商业活动的诉讼。"
 
+/-- 第14条第2款第1项的两项事实。私人身份指参与本案的身份，不能从争议标的推定。 -/
+@[legal_model] structure SuccessionFacts where
+  privateCapacity : FactStatus
+  inheritanceSuit : FactStatus
+
+@[legal_model] def successionExceptionModel : LegalModel (SuccessionFacts → FactStatus) :=
+  ⟨{ source := succession
+     methods := [.literal]
+     conclusion := "须以私人身份参与，且诉讼涉及遗产继承。任何一项已排除，即不适用本项。"
+     scopeNote := "只判断第14条第2款第1项。未查明的事实不能单独排除本项。"
+     externalFacts := ["是否以私人身份参与本案。", "本案是否为遗产继承诉讼。"] },
+   fun f => f.privateCapacity.and f.inheritanceSuit⟩
+
 /-- 本案是私人身份继承诉讼，或涉及所指活动。公务性质指涉诉行为。 -/
 @[legal_model] structure Suit where
   privateSuccession : FactStatus
@@ -68,6 +81,10 @@ open CnLaw CnLaw.Organization
   privateGain : FactStatus
   professional : FactStatus
   commercial : FactStatus
+
+/-- 分项核定时替换原来的合并值，保留活动及公务事实。 -/
+@[legal_model] def Suit.withSuccession (s : Suit) (f : SuccessionFacts) : Suit :=
+  { s with privateSuccession := successionExceptionModel.expected f }
 
 @[legal_model] def listed (s : Suit) : FactStatus :=
   s.privateSuccession.or ((s.concernsActivity.and s.official.not).and
@@ -83,6 +100,10 @@ open CnLaw CnLaw.Organization
        ⟨activity, .relatedProvision, "第二项明示公务范围及转致。"⟩,
        ⟨art25item3, .relatedProvision, "转致保留私人利益要件。"⟩]
      externalFacts := ["诉讼标的、继承身份、公务范围与活动事实。"] }, listed⟩
+
+/-- 用分项证据判断第14条第2款的两项例外，保留原合并入口所适用的解释和法源。 -/
+@[legal_model] def exceptionFromFactsModel : LegalModel (Suit → SuccessionFacts → FactStatus) :=
+  ⟨exceptionModel.reading, fun s f => listed (s.withSuccession f)⟩
 
 @[legal_source] def art15p1 : LawSource.SourceText where
   provision := ⟨.registered "cn_02_011", "1986-09-05", .ordinary 15, "1"⟩
@@ -159,6 +180,32 @@ theorem prohibited_iff (c g p b : FactStatus) :
       (c = .established ∧ g = .established) ∧ (p = .established ∨ b = .established) := by
   simp only [prohibited, FactStatus.and_eq_established_iff, FactStatus.or_eq_established_iff]
 
+theorem successionException_iff (f : SuccessionFacts) :
+    successionExceptionModel.expected f = .established ↔
+      f.privateCapacity = .established ∧ f.inheritanceSuit = .established :=
+  FactStatus.and_eq_established_iff _ _
+
+theorem successionException_negated_iff (f : SuccessionFacts) :
+    successionExceptionModel.expected f = .negated ↔
+      f.privateCapacity = .negated ∨ f.inheritanceSuit = .negated :=
+  FactStatus.and_eq_negated_iff _ _
+
+theorem successionException_undetermined_iff (f : SuccessionFacts) :
+    successionExceptionModel.expected f = .undetermined ↔
+      (f.privateCapacity = .undetermined ∧ f.inheritanceSuit ≠ .negated) ∨
+      (f.privateCapacity ≠ .negated ∧ f.inheritanceSuit = .undetermined) :=
+  FactStatus.and_eq_undetermined_iff _ _
+
+/-- 旧合并值与分项核定相符时，原案的管辖及执行模型仍收到完全相同的输入。 -/
+theorem withSuccession_eq_self_iff (s : Suit) (f : SuccessionFacts) :
+    s.withSuccession f = s ↔ s.privateSuccession = f.privateCapacity.and f.inheritanceSuit := by
+  constructor
+  · intro h
+    exact (congrArg Suit.privateSuccession h).symm
+  · intro h
+    change { s with privateSuccession := f.privateCapacity.and f.inheritanceSuit } = s
+    rw [← h]
+
 /-- 私人继承不依赖活动事实，职业或商业活动须满足转引的全部条件。 -/
 theorem listed_iff (s : Suit) :
     listed s = .established ↔ s.privateSuccession = .established ∨
@@ -212,6 +259,34 @@ theorem listed_negated_iff (s : Suit) :
          (s.professional = .negated ∧ s.commercial = .negated)) := by
   simp only [listed, FactStatus.or_eq_negated_iff, FactStatus.and_eq_negated_iff,
     FactStatus.not_eq_negated_iff, prohibited_negated_iff, or_assoc]
+
+/-- 两项诉讼事由仍是择一。继承要件未查明时，活动事由可以独立成立。 -/
+theorem listed_withSuccession_iff (s : Suit) (f : SuccessionFacts) :
+    listed (s.withSuccession f) = .established ↔
+      (f.privateCapacity = .established ∧ f.inheritanceSuit = .established) ∨
+      (s.concernsActivity = .established ∧ s.official = .negated) ∧
+      (s.inChina = .established ∧ s.privateGain = .established) ∧
+      (s.professional = .established ∨ s.commercial = .established) :=
+  (listed_iff _).trans (or_congr (successionException_iff f) Iff.rfl)
+
+theorem listed_withSuccession_negated_iff (s : Suit) (f : SuccessionFacts) :
+    listed (s.withSuccession f) = .negated ↔
+      (f.privateCapacity = .negated ∨ f.inheritanceSuit = .negated) ∧
+      (s.concernsActivity = .negated ∨ s.official = .established ∨
+       s.inChina = .negated ∨ s.privateGain = .negated ∨
+       (s.professional = .negated ∧ s.commercial = .negated)) :=
+  (listed_negated_iff _).trans (and_congr (successionException_negated_iff f) Iff.rfl)
+
+/-- 合成回归。只排除其一、只查明其一，以及独立成立的商业活动事由。 -/
+example :
+    let facts := fun c d => successionExceptionModel.expected ⟨c, d⟩
+    let trade : Suit :=
+      ⟨.undetermined, .established, .negated, .established, .established, .negated, .established⟩
+    facts .negated .established = .negated ∧ facts .established .negated = .negated ∧
+    facts .undetermined .established = .undetermined ∧
+    facts .established .undetermined = .undetermined ∧
+    listed (trade.withSuccession ⟨.undetermined, .established⟩) = .established := by
+  decide +kernel
 
 /-- 派遣国政府明示放弃或主动起诉后有直接相关反诉，均阻却援用。非公务行为本身也足以阻却援用。 -/
 theorem canInvoke_negated_iff (p : Person) (s : Suit) (a : Plea) :
@@ -591,16 +666,17 @@ theorem diplomatFamilyEligible_negated_iff (s l c : FactStatus) :
 
 /-! ## 原文、解码与最终结论的衔接 -/
 
-example (p : Person) (s : Suit) (a : Plea) (m : Measure) :
+example (p : Person) (s : Suit) (a : Plea) (m : Measure) (f : SuccessionFacts) :
     eligibilityModel.expected p = eligible p ∧
     prohibitionModel.expected s.inChina s.privateGain s.professional s.commercial =
       prohibited s.inChina s.privateGain s.professional s.commercial ∧
     exceptionModel.expected s = listed s ∧
+    exceptionFromFactsModel.expected s f = listed (s.withSuccession f) ∧
     pleaModel.expected p s a = canInvoke p s a ∧
     executionModel.expected p s m = executionImmune p s m ∧
     art20p1Binding.expected (p.spouse.or p.minorChild) p.livesWithStaff p.chinese =
       diplomatFamilyEligible (p.spouse.or p.minorChild) p.livesWithStaff p.chinese :=
-  ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
+  ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 -- 逐条核对摘引位置，再把案件模型的主法源同各自的原文范围对齐。
 example :
@@ -617,13 +693,15 @@ example :
       [ref 20 "1", ref 20 "2", ref 20 "2", ref 20 "3", ref 20 "3", ref 20 "3", ref 20 "4"] ∧
     [art25IntroScope.provision, art25Item1Scope.provision, art25Item2Scope.provision,
      art25Item3Scope.provision, art25Item4Scope.provision] = List.replicate 5 (ref 25 "1") ∧
+    successionExceptionModel.provision = ref 14 "2.1" ∧
+    exceptionFromFactsModel.provision = ref 14 "2" ∧
     [eligibilityModel.provision, prohibitionModel.provision, succession.provision,
      activity.provision, exceptionModel.provision, art15p1.provision, pleaModel.provision,
      executionModel.provision, art15p3.provision, art20p1Binding.provision] =
       [art20p2MainScope.provision, ref 25 "1.3", art14p2Item1Scope.provision,
        art14p2Item2Scope.provision, art14p2Scope.provision, art15p1Scope.provision,
        art15p2Scope.provision, art14p3Scope.provision, art15p3Scope.provision, art20p1Scope.provision] :=
-  ⟨rfl, rfl, rfl, rfl, rfl⟩
+  ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 -- 用两个分项各自的映射读取例外字段。交换次序、漏掉一项或重复一项都会失败。
 example :

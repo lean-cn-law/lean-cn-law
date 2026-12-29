@@ -1,0 +1,11 @@
+{
+  "law": "cn_04_002",
+  "edition": "1978-05-24",
+  "models": [
+    "CnLaw.Semantics.Administrative.ResettleCadres.Benefits"
+  ],
+  "complete_text": {
+    "manifest": "corpus/national/cn_04_002/source.json",
+    "file": "cn_04_002.md"
+  }
+}

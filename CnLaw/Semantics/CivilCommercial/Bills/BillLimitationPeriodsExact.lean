@@ -1,6 +1,7 @@
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.StatutoryHolidayCalendar
 import CnLaw.Kernel.TimePeriod
+import CnLaw.Kernel.Organization
 import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Semantics.CivilCommercial.Bills.BillLimitationPeriods
 
@@ -22,7 +23,7 @@ import CnLaw.Semantics.CivilCommercial.Bills.BillLimitationPeriods
    公历对应日或月末日、末日法定休假日顺延），**不**机械套用《民法典》第 188 条普通
    诉讼时效或第 194、195 条中止、中断规则。第 17 条时效中断及其相对效力另见
    《最高人民法院关于审理票据纠纷案件若干问题的规定》（2020 修正）第 19 条，应由
-   外部事实另行核定，不在本期间计算入口内。
+   外部事实另行核定。原精确入口不判断中断。新增入口仅接收对本次当事人核定的结果。
 3. 同法第 18 条规定因超过票据权利时效或者票据记载事项欠缺而丧失票据权利的，持票人
    仍享有民事利益返还请求权。本模块只核第 17 条时效结果向第 18 条请求权触发及金额的
    衔接；第 18 条民事请求权自身的诉讼时效不在此建模。
@@ -32,7 +33,8 @@ import CnLaw.Semantics.CivilCommercial.Bills.BillLimitationPeriods
 最高人民法院《关于审理票据纠纷案件若干问题的规定》（2020 修正）第 12 条明确第 17 条
 第 1 款第（一）、（二）项权利包括付款请求权和追索权；第 15 条将超过票据权利时效列为
 抗辩事由；第 17 条明确对前手追索权不包括对出票人的追索权；第 19 条承认票据权利时效
-中断的相对效力。上述司法解释仅用于范围核对，不替代第 17 条期间计算模型。
+中断的相对效力。中断后仍按原权利类别重算，参照最高人民法院法答网精选答问（第三十五批）
+问题 3 的衔接口径。答问仅为实务参考。第 19 条本身只规定相对效力。
 
 ## 输入、缺失与日历
 
@@ -46,7 +48,8 @@ import CnLaw.Semantics.CivilCommercial.Bills.BillLimitationPeriods
 
 本模块与 `BillDates`（承兑答复、支票提示）、`BillRecourse`（拒绝通知）、
 `StatutoryTimePeriodBridge`（通用跨部门桥）互不修改；精确入口的直接调用方应使用
-`billLimitationExactModel` 与 `billLifecycleExactModel`。
+`billLimitationExactModel` 与 `billLifecycleExactModel`。需区分中断效力时使用
+`billLimitationWithInterruptionModel` 与 `billLifecycleWithInterruptionModel`。
 -/
 
 namespace CnLaw.Semantics.BillLimitationExactPeriod
@@ -165,35 +168,77 @@ def billRestitutionAfterLimitation (status : BillLimitationStatus)
 
 /-! ## 三、第 17 条精确公历模型与第 17—18 条联动模型 -/
 
+/-- 对同一票据、同一类权利的本次双方核定。无中断输入用 `none`。
+    `appliesToPair` 为中断对本次双方的效力。事由或相对效力待核定用 `.undetermined`。
+    `eventDay` 是最近一次有效中断事由发生日，次日才计入期间。 -/
+@[legal_model] structure BillInterruption where
+  appliesToPair : Organization.FactStatus
+  eventDay : Option Ymd
+  deriving DecidableEq, Repr
+
+@[legal_source] def billInterruptionText : SourceText where
+  provision := ⟨.pending "spc-bill-disputes-2020" "最高人民法院关于审理票据纠纷案件若干问题的规定",
+    "2021-01-01", 19, "1"⟩
+  quotation := "票据法第十七条规定的票据权利时效发生中断的，只对发生时效中断事由的当事人有效。"
+
+/-- 只比较已提供的日期。未提供原起算日时，已独立核定的有效中断日仍可用来重算。 -/
+@[legal_auxiliary "比较已提供的公历日期先后，不核定中断的法律效力。"]
+def billRestartOrdered (f : BillLimitationExactFacts) (eventDay : Ymd) : Bool :=
+  (billLimitationExactStartDate? f).all (fun s => decide (s.toOrdinal ≤ eventDay.toOrdinal)) &&
+    f.exerciseDate.all (fun d => decide (eventDay.toOrdinal ≤ d.toOrdinal))
+
+/-- 依司法解释第 19 条区分相对效力。只换计算起点，不覆盖票据上的原始日期。 -/
+@[legal_model] def billLimitationWithInterruptionModel :
+    LegalModel (DaySchedule → BillLimitationExactFacts → Option BillInterruption →
+      TimeOutcome (Option BillLimitationStatus)) :=
+  LegalModel.literal
+    (.inEdition ⟨"cn_03_009", "2004-08-28"⟩ (.ordinary 17) "1"
+      "票据权利在下列期限内不行使而消灭：\n（一）持票人对票据的出票人和承兑人的权利，自票据到期日起二年。见票即付的汇票、本票，自出票日起二年；\n（二）持票人对支票出票人的权利，自出票日起六个月；\n（三）持票人对前手的追索权，自被拒绝承兑或者被拒绝付款之日起六个月；\n（四）持票人对前手的再追索权，自清偿日或者被提起诉讼之日起三个月。")
+    "仅对已核定发生中断的当事人，按原权利类别自事由发生日的次日起重算第 17 条期间。其他当事人沿用原期间，未核定时保留未知。"
+    "不从催收、诉讼等事实自行认定有效中断或恢复已消灭的权利。所给日期须已结合此前期间及历次中断独立核定。尚未起算仅指重算期间。"
+    (fun sched f interruption =>
+      let compute (startDate : Option Ymd) : TimeOutcome (Option BillLimitationStatus) :=
+        if !billExactDatesValid f then
+          .unknown .invalidDate
+        else
+          match startDate, f.exerciseDate with
+          | none, _ => .determined none
+          | _, none => .determined none
+          | some start, some exercise =>
+            if exercise.toOrdinal ≤ start.toOrdinal then
+              .determined (some .notYetStarted)
+            else
+              match billPeriodComputationModel.expected sched start
+                  (billLimitationCalendarSpec f.category) f.holidayPolicy with
+              | .unknown reason => .unknown reason
+              | .determined expiry =>
+                if exercise.toOrdinal ≤ expiry.toOrdinal then
+                  .determined (some .activeWithinPeriod)
+                else
+                  .determined (some .extinguishedByLimitation)
+      match interruption with
+      | none | some ⟨.negated, _⟩ => compute (billLimitationExactStartDate? f)
+      | some ⟨.undetermined, _⟩ | some ⟨.established, none⟩ => .unknown .unverifiedFact
+      | some ⟨.established, some eventDay⟩ =>
+        if !billExactDatesValid f || !eventDay.valid then .unknown .invalidDate
+        else if !billRestartOrdered f eventDay then .unknown .chronologyViolation
+        else compute (some eventDay))
+    (methods := [.literal, .systematic])
+    (supporting := [
+      .authoritative billInterruptionText "中断只对发生事由的当事人有效。",
+      billPeriodComputationModel.asRelatedSupport "沿用原期间规格、起算日不计入及末日顺延规则。"])
+    (externalFacts := ["同一票据和权利类别、本次核对的当事人、原起算事实、行使日期和适用日历",
+      "包括中断及时性在内的效力判断、相对效力范围、最近一次有效中断事由的发生日"])
+
 /-- 第 17 条五类票据权利消灭时效精确模型：按对应起算事实、公历期间、第 107 条期间计算
     规则及末日休假日顺延判定；缺失事实保留 `none`，非法日期/缺历/冲突保持 `unknown`。 -/
 @[legal_model] def billLimitationExactModel :
     LegalModel (DaySchedule → BillLimitationExactFacts →
       TimeOutcome (Option BillLimitationStatus)) :=
-  LegalModel.literal
-    (.inEdition ⟨"cn_03_009", "2004-08-28"⟩ (.ordinary 17) "1"
-      "票据权利在下列期限内不行使而消灭：\n（一）持票人对票据的出票人和承兑人的权利，自票据到期日起二年。见票即付的汇票、本票，自出票日起二年；\n（二）持票人对支票出票人的权利，自出票日起六个月；\n（三）持票人对前手的追索权，自被拒绝承兑或者被拒绝付款之日起六个月；\n（四）持票人对前手的再追索权，自清偿日或者被提起诉讼之日起三个月。")
+  LegalModel.literal billLimitationWithInterruptionModel.reading.source
     "在已核实的权利类别、对应起算事实日期、行使日期及法定休假日历下，按第 107 条与《民法典》第 201—203 条的期间计算规则，以公历二年/六个月/三个月计算届满日并适用末日法定休假日顺延，判定尚未起算、仍在时效内或因超过时效消灭；缺失事实保留 `none`，非法日期或缺历保持 `unknown`。"
     "仅建模第 17 条消灭时效的期间计算，不引入《民法典》第 188 条普通诉讼时效或第 194、195 条中止、中断；票据权利时效中断另见票据纠纷司法解释第 19 条，须由外部事实另行核定。第 18 条民事请求权自身时效不在此模型内。"
-    (fun sched f =>
-      if !billExactDatesValid f then
-        .unknown .invalidDate
-      else
-        match billLimitationExactStartDate? f, f.exerciseDate with
-        | none, _ => .determined none
-        | _, none => .determined none
-        | some start, some exercise =>
-          if exercise.toOrdinal ≤ start.toOrdinal then
-            .determined (some .notYetStarted)
-          else
-            match billPeriodComputationModel.expected sched start
-                (billLimitationCalendarSpec f.category) f.holidayPolicy with
-            | .unknown reason => .unknown reason
-            | .determined expiry =>
-              if exercise.toOrdinal ≤ expiry.toOrdinal then
-                .determined (some .activeWithinPeriod)
-              else
-                .determined (some .extinguishedByLimitation))
+    (fun sched f => billLimitationWithInterruptionModel.expected sched f none)
     (methods := [.literal, .systematic])
     (supporting := [
       ⟨.inEdition ⟨"cn_03_009", "2004-08-28"⟩ (.ordinary 107) "1-2"
@@ -202,19 +247,19 @@ def billRestitutionAfterLimitation (status : BillLimitationStatus)
     (externalFacts := ["票据权利类别、对应起算事实及其日期、行使日期",
       "适用的法定休假日历（含调休工作日）"])
 
-/-- 第 17—18 条联动精确模型：由第 17 条精确时效结果直接衔接第 18 条利益返还请求权，
-    任一期间未知原因原样传播，缺失事实不伪造利益返还请求。 -/
-@[legal_model] def billLifecycleExactModel :
-    LegalModel (DaySchedule → BillLimitationExactFacts → Option Nat → Nat →
-      RestitutionTargetRole → Bool →
+/-- 把对本次当事人的时效判断交给第 18 条，记载事项欠缺仍可独立影响结果。 -/
+@[legal_model] def billLifecycleWithInterruptionModel :
+    LegalModel (DaySchedule → BillLimitationExactFacts → Option BillInterruption →
+      Option Nat → Nat → RestitutionTargetRole → Bool →
       TimeOutcome (Option (BillLimitationStatus × RestitutionOutcome))) :=
   LegalModel.literal
     (.inEdition ⟨"cn_03_009", "2004-08-28"⟩ (.ordinary 18) "1"
       "持票人因超过票据权利时效或者因票据记载事项欠缺而丧失票据权利的，仍享有民事权利，可以请求出票人或者承兑人返还其与未支付的票据金额相当的利益。")
-    "以第 17 条精确公历时效结果判断票据权利是否因超过时效消灭，并衔接第 18 条：因时效届满或记载事项欠缺丧失票据权利且存在未支付金额时，对出票人或承兑人成立与未支付金额相当的利益返还请求权；权利仍在时效内或未丧失时不成立第 18 条请求权。"
-    "只核第 17 条时效结果向第 18 条请求权的衔接；不决定第 18 条民事请求权自身的诉讼时效，也不改变旧模块第 18 条金额规则。"
-    (fun sched f faceAmountFen paidAmountFen targetRole hasDefectiveParticulars =>
-      match billLimitationExactModel.expected sched f with
+    "第 18 条使用本次核对的当事人之间的第 17 条时效结果。未知或缺失时不得据此推定票据权利已经消灭。"
+    "须另行核定持票人确因时效或记载欠缺丧失相应权利。不得从对某一前手时效届满推断全部权利消灭。不计算返还请求权自身的诉讼时效。"
+    (fun sched f interruption faceAmountFen paidAmountFen targetRole hasDefectiveParticulars =>
+      let limitation := billLimitationWithInterruptionModel.expected sched f interruption
+      match limitation with
       | .unknown reason => .unknown reason
       | .determined none => .determined none
       | .determined (some status) =>
@@ -222,6 +267,23 @@ def billRestitutionAfterLimitation (status : BillLimitationStatus)
             targetRole hasDefectiveParticulars with
         | none => .determined none
         | some outcome => .determined (some (status, outcome)))
+    (methods := [.literal, .systematic])
+    (supporting := [
+      billLimitationWithInterruptionModel.asRelatedSupport "按第 17 条原类别确定期间。",
+      .authoritative billInterruptionText "逐对当事人核定中断效力。"])
+    (externalFacts := ["对本次当事人有效的中断事实、双方的权利关系、行使日期与适用日历",
+      "票面金额、已付金额、被请求人身份、因记载欠缺丧失权利的事实"])
+
+/-- 第 17—18 条联动精确模型：由第 17 条精确时效结果直接衔接第 18 条利益返还请求权，
+    任一期间未知原因原样传播，缺失事实不伪造利益返还请求。 -/
+@[legal_model] def billLifecycleExactModel :
+    LegalModel (DaySchedule → BillLimitationExactFacts → Option Nat → Nat →
+      RestitutionTargetRole → Bool →
+      TimeOutcome (Option (BillLimitationStatus × RestitutionOutcome))) :=
+  LegalModel.literal billLifecycleWithInterruptionModel.reading.source
+    "以第 17 条精确公历时效结果判断票据权利是否因超过时效消灭，并衔接第 18 条：因时效届满或记载事项欠缺丧失票据权利且存在未支付金额时，对出票人或承兑人成立与未支付金额相当的利益返还请求权；权利仍在时效内或未丧失时不成立第 18 条请求权。"
+    "只核第 17 条时效结果向第 18 条请求权的衔接；不决定第 18 条民事请求权自身的诉讼时效，也不改变旧模块第 18 条金额规则。"
+    (fun sched f => billLifecycleWithInterruptionModel.expected sched f none)
     (methods := [.literal, .systematic])
     (supporting := [
       ⟨.inEdition ⟨"cn_03_009", "2004-08-28"⟩ (.ordinary 17) "1"
@@ -253,7 +315,7 @@ theorem billLimitationExactModel_adapter (sched : DaySchedule)
                 .determined (some .activeWithinPeriod)
               else
                 .determined (some .extinguishedByLimitation)) := by
-  simp [billLimitationExactModel, LegalModel.literal]
+  rfl
 
 /-- 第 17—18 条联动入口与其定义的一致性。 -/
 theorem billLifecycleExactModel_adapter (sched : DaySchedule)
@@ -269,7 +331,7 @@ theorem billLifecycleExactModel_adapter (sched : DaySchedule)
              targetRole hasDefectiveParticulars with
          | none => .determined none
          | some outcome => .determined (some (status, outcome))) := by
-  simp [billLifecycleExactModel, LegalModel.literal]
+  rfl
 
 /-- 第 17 条非法公历日期证明：任一已提供字段日期无效时返回 `.unknown .invalidDate`。 -/
 theorem billLimitationExactModel_invalid_date
@@ -782,6 +844,107 @@ theorem billLifecycleExactModel_old_approx_early_restitution_witness :
       (status := .activeWithinPeriod) (face := 10000000) h1 (Or.inl rfl) 4000000 .acceptor
   · exact billLifecycleExactModel_extinguished_restitution (sched := fun _ => .workday)
       (face := 10000000) (paid := 4000000) h2 (by omega) (Or.inr rfl)
+
+/-! ## 中断重算、相对效力与第 18 条衔接的全称核对 -/
+
+/-- 所有日期、权利类别与日历下，不输入中断即为原精确入口。 -/
+theorem billLimitationWithInterruptionModel_none (sched : DaySchedule)
+    (f : BillLimitationExactFacts) :
+    billLimitationWithInterruptionModel.expected sched f none =
+      billLimitationExactModel.expected sched f := by rfl
+
+/-- 司法解释第 19 条的相对效力。仅对其他当事人发生的中断不改变本次计算。 -/
+theorem billLimitationWithInterruptionModel_relative (sched : DaySchedule)
+    (day : Option Ymd) (f : BillLimitationExactFacts) :
+    billLimitationWithInterruptionModel.expected sched f (some ⟨.negated, day⟩) =
+      billLimitationExactModel.expected sched f := by rfl
+
+/-- 相对效力尚未核定时，同时阻止时效和返还请求权的确定输出。 -/
+theorem billLimitationWithInterruptionModel_unverified (sched : DaySchedule)
+    (day : Option Ymd) (f : BillLimitationExactFacts) (face : Option Nat) (paid : Nat)
+    (role : RestitutionTargetRole) (defect : Bool) :
+    billLimitationWithInterruptionModel.expected sched f (some ⟨.undetermined, day⟩) =
+      .unknown .unverifiedFact ∧
+    billLifecycleWithInterruptionModel.expected sched f (some ⟨.undetermined, day⟩) face paid role defect =
+      .unknown .unverifiedFact := by exact ⟨rfl, rfl⟩
+
+/-- 效力已核定但没有日期时，不使用原届满日替代重算。 -/
+theorem billLimitationWithInterruptionModel_undated (sched : DaySchedule)
+    (f : BillLimitationExactFacts) :
+    billLimitationWithInterruptionModel.expected sched f (some ⟨.established, none⟩) =
+      .unknown .unverifiedFact := by rfl
+
+/-- 对本次当事人已确认的中断日，仅用作新期间起点。保留缺失行使日、非法日期、
+    先后矛盾以及期间计算的任何未知原因。五类权利共用第 107 条的原公历算法。 -/
+theorem billLimitationWithInterruptionModel_recomputed (sched : DaySchedule)
+    (f : BillLimitationExactFacts) (eventDay : Ymd) :
+    billLimitationWithInterruptionModel.expected sched f (some ⟨.established, some eventDay⟩) =
+      (if !billExactDatesValid f || !eventDay.valid then .unknown .invalidDate
+       else if !billRestartOrdered f eventDay then .unknown .chronologyViolation
+       else match f.exerciseDate with
+         | none => .determined none
+         | some d =>
+           if d.toOrdinal ≤ eventDay.toOrdinal then .determined (some .notYetStarted)
+           else match computePeriodEnd eventDay (billLimitationCalendarSpec f.category)
+                    .excludeStartDay f.holidayPolicy sched with
+             | .unknown reason => .unknown reason
+             | .determined expiry =>
+               if d.toOrdinal ≤ expiry.toOrdinal then .determined (some .activeWithinPeriod)
+               else .determined (some .extinguishedByLimitation)) := by
+  cases h : billExactDatesValid f <;>
+    simp [billLimitationWithInterruptionModel, LegalModel.literal, h,
+      billPeriodComputationModel]
+  cases f.exerciseDate <;> rfl
+
+/-- 在有效的重算期内按第 107 条和末日顺延确定届满日，届满日仍在期内，次日起消灭。 -/
+theorem billLimitationWithInterruptionModel_rollover
+    {sched : DaySchedule} {f : BillLimitationExactFacts} {eventDay d expiry : Ymd}
+    (hvalid : billExactDatesValid f = true) (hday : eventDay.valid = true)
+    (horder : billRestartOrdered f eventDay = true) (hd : f.exerciseDate = some d)
+    (hgt : eventDay.toOrdinal < d.toOrdinal) (hpolicy : f.holidayPolicy = .rolloverToNextWorkday)
+    (hfin : billPeriodComputationModel.expected sched eventDay
+      (billLimitationCalendarSpec f.category) .rolloverToNextWorkday = .determined expiry) :
+    billLimitationWithInterruptionModel.expected sched f (some ⟨.established, some eventDay⟩) =
+      (if d.toOrdinal ≤ expiry.toOrdinal then .determined (some .activeWithinPeriod)
+       else .determined (some .extinguishedByLimitation)) := by
+  rw [billLimitationWithInterruptionModel_recomputed]
+  rw [billPeriodComputationModel_adapter] at hfin
+  simp [hvalid, hday, horder, hd, hpolicy, Nat.not_le.mpr hgt, hfin]
+
+/-- 第 18 条接收对本次当事人计算出的时效。缺失和未知原样传递，金额规则沿用原模型。 -/
+theorem billLifecycleWithInterruptionModel_link (sched : DaySchedule)
+    (f : BillLimitationExactFacts) (interruption : Option BillInterruption)
+    (face : Option Nat) (paid : Nat) (role : RestitutionTargetRole) (defect : Bool) :
+    billLifecycleWithInterruptionModel.expected sched f interruption face paid role defect =
+      (match billLimitationWithInterruptionModel.expected sched f interruption with
+       | .unknown reason => .unknown reason
+       | .determined none => .determined none
+       | .determined (some status) =>
+         match billRestitutionAfterLimitation status face paid role defect with
+         | none => .determined none
+         | some outcome => .determined (some (status, outcome))) := by rfl
+
+/-- 不输入中断或中断只涉及其他当事人时，联动模型与原入口对所有输入一致。 -/
+theorem billLifecycleWithInterruptionModel_unchanged
+    (sched : DaySchedule) (day : Option Ymd) (f : BillLimitationExactFacts) :
+    billLifecycleWithInterruptionModel.expected sched f none =
+      billLifecycleExactModel.expected sched f ∧
+    billLifecycleWithInterruptionModel.expected sched f (some ⟨.negated, day⟩) =
+      billLifecycleExactModel.expected sched f := by exact ⟨rfl, rfl⟩
+
+/-- 同一支票在重算后的跨年顺延日仍有效，次日才超过期间。只涉及他人的中断无此效果。 -/
+example :
+    let sched := ({ billNewYear2025ReplaySchedule with rangeStart := ⟨2024, 12, 30⟩ } : RangeSchedule).classify
+    let f := billExactFactsFor .checkDrawerIssue ⟨2024, 6, 30⟩ ⟨2025, 1, 2⟩
+    let here : Option BillInterruption := some ⟨.established, some ⟨2024, 7, 1⟩⟩
+    billLimitationWithInterruptionModel.expected sched f (some ⟨.negated, some ⟨2024, 7, 1⟩⟩) =
+      .determined (some .extinguishedByLimitation) ∧
+    billLifecycleWithInterruptionModel.expected sched f here (some 1200) 300 .drawer false =
+      .determined (some (.activeWithinPeriod, .billRightStillActive)) ∧
+    billLifecycleWithInterruptionModel.expected sched
+      { f with exerciseDate := some ⟨2025, 1, 3⟩ } here (some 1200) 300 .drawer false =
+      .determined (some (.extinguishedByLimitation, .civilRestitutionClaim 900)) := by
+  decide +kernel
 
 /-- 第 18 条金额守恒复核（引用旧模块）：已付不超过票面时，已付与未付之和等于票面。 -/
 @[legal_auxiliary "第 18 条金额守恒的算术复核引理：直接复用旧模块守恒定理，不新增法律判断。"]

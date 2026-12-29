@@ -1,4 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Interpretation
 import CnLaw.Semantics.Shared.ActionVocabulary
 
@@ -27,7 +28,7 @@ open CnLaw CnLaw.Interpretation
 - 被批准《国务院关于职工探亲待遇的规定》（`sourceArt2` 至 `sourceArt9`）所有条文引文逐字以北京市人民政府门户网站转发的国发〔1981〕36号官方全文为准（`https://www.beijing.gov.cn/zhengce/zfwj/zfwj/szfwj/201905/t20190523_70552.html`）。 -/
 
 @[legal_source] def sourceResolution1981 : LawSource.SourceText where
-  provision := ⟨.registered "cn_06_002", "1981-03-06", ArticleId.body, "body"⟩
+  provision := ⟨.registered "cn_06_002", "1981-03-06", ArticleId.body, "2"⟩
   quotation := "第五届全国人民代表大会常务委员会第十七次会议决定：批准《国务院关于职工探亲待遇的规定》，由国务院公布施行。"
 
 @[legal_source] def sourceArt2 : LawSource.SourceText where
@@ -111,6 +112,35 @@ open CnLaw CnLaw.Interpretation
     distinctTerms := by decide
     distinctValues := by decide
     complete := by decide }
+
+/-- 括注只确定本文件的通过日。被批准文件的公布和施行时间须另外核对。 -/
+@[legal_model] def adoptionDay : LegalModel (List (Nat × Nat × Nat)) :=
+  (sourceResolution1981.atPosition ArticleId.body "1" "（1981年3月6日通过）").literalModel
+    "本文件于1981年3月6日通过。" "按年、月、日记录通过时间，不推定被批准文件的施行日。"
+    [(1981, 3, 6)]
+
+@[legal_model] def adoptionDayMapping : LegalModel.EnumerationMapping adoptionDay :=
+  adoptionDay.mapSingle "（1981年3月6日通过）"
+
+@[norm_projection] def adoptionDayProjection : LegalModel.EnumerationProjection adoptionDay :=
+  adoptionDayMapping.statement .other "第五届全国人民代表大会常务委员会"
+    (decode := adoptionDayMapping.decodeExact "通过决议" "（1981年3月6日通过）")
+    (proceduralTiming := some "1981年3月6日")
+    (wrongActors := ["国务院"])
+    (variants := [(fun s => s.replace "通过" "施行", none)])
+
+/-- 整句同时载明审批机关和公布施行机关，沿用上文的两项动作。 -/
+@[legal_model] def resolutionClauseMapping : LegalModel.EnumerationMapping resolutionActions :=
+  resolutionActions.mapSingleExplicit
+    "第五届全国人民代表大会常务委员会第十七次会议决定：批准《国务院关于职工探亲待遇的规定》，由国务院公布施行。"
+    [.approveRegulation, .promulgateAndImplement]
+
+@[norm_projection] def resolutionProjection : LegalModel.EnumerationProjection resolutionActions :=
+  resolutionClauseMapping.statement .effect "第五届全国人民代表大会常务委员会"
+    (decode := resolutionClauseMapping.decodeWrapped "第五届全国人民代表大会常务委员会第十七次会议决定：" "。")
+    (wrongActors := ["国务院"])
+    (variants := [(fun s => s.replace "由国务院公布施行" "由全国人大常委会公布施行", none),
+                  (fun s => s.replace "批准" "提请审议", none)])
 
 @[legal_model] def art7p1Actions : LegalModel (List NormativeAction) :=
   ⟨{ source := sourceArt7p1

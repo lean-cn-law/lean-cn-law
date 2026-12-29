@@ -8,6 +8,8 @@ The [NPC list of laws in force](https://www.npc.gov.cn/c2/c30834/202603/P0202603
 
 Module `CnLaw.Semantics.Social.WorkerRetirement.Separation`, namespace `CnLaw.Semantics.WorkerRetirement.Separation`. This historical model requires independent findings on worker coverage, completed procedures and monetary inputs. Facts can be established, negated or undetermined. Inputs use integer fen. Monthly allowance calculations retain a denominator of 5.
 
+Paragraph 1 records the adoption date of the resolution. The check for paragraph 2 of the resolution preserves the approving authority, the qualification “in principle” and the title of the workers’ measures. It rejects unconditional approval, approval by the State Council and substitution of the measures for cadres. The separate historical measures supply the eligibility tests and benefit amounts.
+
 | Measures | What changes the result | Theorems |
 | --- | --- | --- |
 | Art. 1(4) and Art. 5 | Total incapacity, hospital certification and confirmation by the labour appraisal committee concern the same worker. Work-related disability then triggers retirement. Withdrawal requires exclusion of this and all other retirement grounds, including separately assessed Art. 3 cases. Failure to retire does not establish ineligibility. | `injury_iff`, `separation_iff`, `injury_excludes_separation`, `unresolved_routes` |

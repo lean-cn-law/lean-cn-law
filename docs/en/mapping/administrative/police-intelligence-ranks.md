@@ -30,6 +30,16 @@ All five modules use tri-state `CnLaw.Organization.FactStatus` (preserving `.und
 | --- | --- | --- |
 | `CnLaw.Semantics.Administrative.PoliceRank.GovernanceAndApproval` | Arts. 1–6, 10–13, 18, 23–26 (15 articles) | Legislative purpose, rank system, three legal attributes, post-band principle, and MPS administration (`art1_purpose_iff`, `art2_system_iff`, `art3_nature_iff`, `art4_post_rank_band_iff`, `art6_mps_authority_iff`); strict asymmetry of rank superiority and post-subordination override (`art5_hierarchy_asymmetric_and_override`); post-band conferral, four grant criteria, and three intake channels (`art10_grant_band_iff`, `art11_grant_criteria_iff`, `art12_intake_grant_iff`); Art. 13 local vs. MPS headquarters/direct-institution approval divergence (`art13_local_vs_mps_hq_divergence`); Art. 18 within-tier early promotion escalation and cross-tier Superintendent-to-Supervisor early-promotion dual-reading divergence (`art18_early_promotion_escalates_local_si_and_yuan`, `art18_cross_tier_early_promotion_disagree`); Art. 23 three-track approval delegation and Para. 4 exclusion of non-police administrative staff (`art23_three_tracks_and_para4_exclusion`); State Council rulemaking delegations and exact 1992/2009 calendar phases (`art24_insignia_rule_iff`, `art25_impl_measure_iff`, `art26_calendar_partition_iff`). |
 
+#### Checking the police ranks provisions
+
+| Module | Point checked | Main theorems |
+|---|---|---|
+| `CnLaw.Semantics.Administrative.PoliceRank.GovernanceAndApproval` | The four criteria in Article 11 and the use of the assigned post in Article 12 | `art11_grant_criteria_iff`, `art12_intake_grant_iff` |
+
+The checks cover twelve articles in the text amended on 27 August 2009, namely Articles 2–6, 10–12, 18 and 24–26. Articles 4 and 25 retain their supporting roles in the combined models and have separate checks under their own article numbers. Articles 3 and 12 check both the lists and the full clauses. The checks preserve the internal punctuation of the title in Article 3 and the alternative routes into police service in Article 12. Removing any one of the four criteria in Article 11 breaks the match.
+
+Article 18 refers to Article 13 for promotion authority. Its second sentence names the official who approves early promotion for the two specified rank groups. Each quotation selects its own record. These checks leave individual eligibility to the substantive model. Article 26 checks only the rule for when the regulations take effect.
+
 ### Cross-Norm Verification & Findings Pending Legal Review
 
 1. **Historical Terminology & Institutional Reforms**: The enacted amended texts retain pre-reform terminology—fire supervision (Art. 6), re-education-through-labor organs (Art. 18 / Ranks Art. 23), and administrative supervision organs (Arts. 42 & 46)—which interface with the 1994 Prison Law, the 2013 NPCSC abolition of RTL, the 2018 Supervision Law, and the 2018 fire-and-rescue reform. Models faithfully encode the enacted text without silently rewriting statutory wording.

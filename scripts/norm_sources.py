@@ -100,13 +100,15 @@ class CorpusIndex:
             path = root / entry["local_file"]
             kind = entry.get("format", "single_md")
             if kind == "per_article_dir":
-                articles = parse_china_law_dir(law, path, rel_root=root)
+                articles = parse_china_law_dir(law, path, rel_root=root, verified_bytes=verified)
             elif kind in ("single_md", "enumerated_md"):
                 articles = parse_single_markdown(law, path, entry["local_file"],
                                                  source_bytes=verified[entry["local_file"]],
                                                  enumerated=kind == "enumerated_md")
             elif kind in UNNUMBERED_PARSERS:
-                articles = UNNUMBERED_PARSERS[kind](law, path, entry["local_file"])
+                articles = UNNUMBERED_PARSERS[kind](
+                    law, path, entry["local_file"], source_bytes=verified[entry["local_file"]],
+                )
             else:
                 raise ValueError(f"Unsupported pinned corpus format: {kind}")
             self.parsed[law] = pinned_article_map(law, articles)
