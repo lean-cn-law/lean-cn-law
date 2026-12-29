@@ -111,6 +111,7 @@ import CnLaw.Kernel.Syntax.Source.Query.Validation
 import CnLaw.Kernel.Syntax.Source.SentenceAddress
 import CnLaw.Kernel.Syntax.Static
 import CnLaw.Kernel.Syntax.Tree.Audit
+import CnLaw.Kernel.Syntax.Tree.Competition
 import CnLaw.Kernel.Syntax.Tree.Coordination
 import CnLaw.Kernel.Syntax.Tree.Core
 import CnLaw.Kernel.Syntax.Tree.Layout

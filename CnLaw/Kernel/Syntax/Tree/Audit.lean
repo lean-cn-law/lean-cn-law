@@ -1,4 +1,4 @@
-import CnLaw.Kernel.Syntax.Tree.Static
+import CnLaw.Kernel.Syntax.Tree.Competition
 
 /-! Exhaustive checks for a supplied article. Point selection never calls
 this module. The roster of interpretations is data, not a legal proof. -/
@@ -19,8 +19,8 @@ def Selected.auditLocal (s : Selected db key) : Except Failure Unit := do
       | .exported name => discard <| c.resolve name
       | .descendant name _ => discard <| c.descendant name
       | .alias .. => discard <| c.bound
-      | .alternatives roster => unless roster.valid do throw .conflict
-      | .parent _ | .inherited _ | .term _ | .temporalConcept _ | .termAtType _
+      | .alternatives _ | .inherited _ => discard <| c.readingAnchor
+      | .parent _ | .term _ | .temporalConcept _ | .termAtType _
       | .quantifiedObjects _ => pure ()
 
 /-- Compare every edition against a separately registered archive.

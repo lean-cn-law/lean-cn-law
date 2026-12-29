@@ -387,6 +387,9 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.evidence_exact
 #print axioms CnLaw.Syntax.Static.rule_active
 #print axioms CnLaw.Syntax.Static.validate_exact
+-- CnLaw.Kernel.Syntax.Tree.Competition
+#print axioms CnLaw.Syntax.Static.designation_requires_effect
+#print axioms CnLaw.Syntax.Static.recordedRole_exact
 -- CnLaw.Kernel.Syntax.Tree.Core
 #print axioms CnLaw.Syntax.SyntaxCandidateOrigin.ne_of_targetPath_ne
 -- CnLaw.Kernel.Syntax.Tree.Reading

@@ -99,29 +99,6 @@ private def link (v : Term) : MacroM Term := do
 private def exportName (owner key : Name) : Name :=
   if key.getRoot == `_root_ then key.replacePrefix `_root_ .anonymous else owner ++ key
 
-/-- Unwrap declarations attached to a phrase. An arbitrary function
-changing the node is never evaluated by this pass. -/
-private partial def declarations (owner node : Name) (f : Fields) (body : Term) : MacroM Fields := do
-  match body with
-  | `($id:ident) =>
-    if id.getId != node then Macro.throwErrorAt id "expected the same source node"
-    return f
-  | `(model $id:ident $[: $ty:term]? := $v:term => $rest:term) =>
-    declarations owner node (← bound f (owner ++ id.getId) ty v) rest
-  | `(export_term $id:ident => $rest:term) =>
-    declarations owner node { f with exports := f.exports.push (exportName owner id.getId) } rest
-  | `(use_term $target:ident as $id:ident => $rest:term) =>
-    let edge ← `(Link.exported $(quote target.getId))
-    declarations owner node { f with references := f.references.push edge, names := f.names.push (owner ++ id.getId) } rest
-  | `(use_term $target:ident => $rest:term) =>
-    let edge ← `(Link.exported $(quote target.getId))
-    declarations owner node { f with references := f.references.push edge } rest
-  | `($method:ident [$target:ident]) =>
-    unless method.getId == node.str "inheritInterpretations" do
-      Macro.throwErrorAt method "unsupported interpretation operation"
-    return { f with references := f.references.push (← `(Link.inherited $(quote target.getId))) }
-  | _ => Macro.throwErrorAt body "expected static declarations at this occurrence"
-
 private def annotations (owner : Name) (f : Fields) (note : Term) : MacroM Fields := do
   let `({ $fields:structInstField,* }) := note | Macro.throwErrorAt note "expected a source annotation"
   let mut result := f
@@ -136,15 +113,16 @@ private def annotations (owner : Name) (f : Fields) (note : Term) : MacroM Field
       if result.distribution.isSome then Macro.throwErrorAt key "duplicate modifier distribution"
       result := { result with distribution := some v }
     | `value => result := { result with references := result.references.push (← link v) }
+    | `inheritInterpretations =>
+      let `($target:ident) := v | Macro.throwErrorAt v "expected the named descendant"
+      let target := if target.getId.isAtomic then owner ++ target.getId else target.getId
+      result := { result with references := result.references.push (← `(Link.inherited $(quote target))) }
     | `interpretations =>
       let entry ← `(Link.alternatives $v)
       result := { result with references := result.references.push entry }
     | `referentReadings => result := { result with readings := some v }
     | `scopeFacets => result := { result with facets := some v }
     | `relationSlot => result := { result with slot := some v }
-    | `formalization =>
-      let `(fun $node:ident => $body:term) := v | Macro.throwErrorAt v "expected local declarations"
-      result ← declarations owner node.getId result body
     | `syntaxRef | `syntaxCandidates | `confirmedApposition | `pairedWith | `controlledSubject | `controlledSubjectFrom | `scope =>
       result := { result with details := result.details.push field }
     | `description | `explanation => pure ()

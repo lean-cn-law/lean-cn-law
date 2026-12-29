@@ -1,30 +1,9 @@
 import CnLaw.Kernel.Syntax.Article
+import CnLaw.Kernel.Syntax.Tree.Competition
 import CnLaw.Semantics.Constitution.EditionRegistry
-import CnLaw.Kernel.Source.EditionBindings
-import CnLaw.Kernel.Source.StructuredProjection
-import CnLaw.Kernel.Temporal.Query
-import CnLaw.Kernel.Normative.Norm
-import CnLaw.Kernel.Syntax.Tree.Projection
-import CnLaw.Kernel.Syntax.Source.Continuity
-import CnLaw.Kernel.Syntax.Query.Effects
-import CnLaw.Kernel.Syntax.Tree.SharedAdjunct
-import CnLaw.Kernel.Syntax.Model.ReviewVocabulary
-
 
 namespace CnLaw.Semantics.Constitution.GeneralPrinciple
-open CnLaw CnLaw.Organization
-open CnLaw.Syntax (ClauseTree NodeProjection)
-open CnLaw.Interpretation (Candidate)
-open CnLaw.Semantics.Shared.LegalIdentityRelations
-
-open CnLaw.LegalModel
-open CnLaw.Objects (ObjectId PropertyAttribution TemporalObjectRelation)
-
-open CnLaw.TemporalValidity (Day ProvisionWindow dateClock)
-
-open CnLaw.LegalModel
-open CnLaw.Organization (FactStatus)
-open CnLaw.Objects (ObjectId)
+open CnLaw CnLaw.Organization CnLaw.LegalModel CnLaw.Objects
 
 /-! ## 第1条：国家性质、根本制度与禁止破坏
 
@@ -33,6 +12,11 @@ open CnLaw.Objects (ObjectId)
 中国共产党领导的特征和不得破坏社会主义制度。末句复用前文的制度解释；
 句法备选和解释分歧均留在各自节点，不从条文本身推出个案事实或处罚。
 -/
+
+private def socialismReadings : Syntax.Static.Readings :=
+  ⟨[`article1SocialismGeneral, `article1SocialismAtDate, `article1SocialismFromFirst],
+    some `article1SocialismFromFirst⟩
+
 
 /- AI：本条的形式化、解释说明和证明由 OpenAI Dot 改写；词节点上的引文仍为法条原文。 -/
 formalized_article article1
@@ -154,125 +138,9 @@ formalized_article article1
   | S fundamentalSystem source 1 "2"  -- AI 层级原文：句子｜社会主义制度是中华人民共和国的根本制度。
     | NOUN export_term socialistSystemTerm  -- AI 层级原文：名词短语｜社会主义制度
       | NOUN "社会主义" =>
-          use_term stateNature.socialismTerm =>
-            model socialismFromFirst :=
-                (⟨stateNature.socialismTerm, `article1SocialismFromFirst, fun _ =>
-                  ObjectClassificationQuery.interpretRefinement
-                    stateNature.reading.retainedWindow
-                    stateNature.ideology (fun _ c => c.criterion)
-                    (fun _ c => c.regimeCriterion stateNature.regime)⟩ :
-                  CnLaw.Syntax.Terminology.Candidate (DatedInterpretation (fun t =>
-                    ObjectClassificationQuery t ObjectId ObjectId ObjectId ObjectId (ContextualClassification ObjectId)))) =>
-            model socialismInterpretations :
-                (CnLaw.Syntax.NodeCompetition.Alternatives (CnLaw.Syntax.Terminology.Candidate
-                  (DatedInterpretation (fun t =>
-                  ObjectClassificationQuery t ObjectId ObjectId ObjectId
-                    ObjectId (ContextualClassification ObjectId))))) :=
-                (CnLaw.Syntax.NodeCompetition.Alternatives.withObservation
-                  { (CnLaw.Syntax.NodeCompetition.Alternatives.ofTerminology
-                  ⟨stateNature.socialismTerm,
-                    `article1SocialismGeneral, fun _ =>
-                      ObjectClassificationQuery.interpretClassification (fun _ c => c.criterion)
-                        stateNature.ideology⟩
-                  ⟨stateNature.socialismTerm,
-                    `article1SocialismAtDate, fun _ =>
-                      ObjectClassificationQuery.interpretDesignation
-                        ({ partyLeadership.reading.editionContext with window := partyLeadership.reading.retainedWindow })
-                        fundamentalSystem.owner ⟨"cn.constitution.inUse"⟩
-                        (fun query actual =>
-                          query.classifiesAt (fun _ c => c.criterion)
-                            stateNature.ideology
-                            actual true ∧
-                          query.classifiesAt (fun _ c => c.criterion)
-                            ⟨"cn.constitution.socialismWithChineseCharacteristics"⟩ actual true)⟩
-                  #[socialismFromFirst]) with nonDefault := [`article1SocialismGeneral, `article1SocialismAtDate] }
-                  (@CnLaw.Syntax.NodeCompetition.Candidate.objectClassification
-                    Bool ObjectId ObjectId ObjectId ObjectId (ContextualClassification ObjectId)
-                    fundamentalSystem.reading article1.retainedWindow))
-                , { firstProposal := "一般读法：以一般社会主义性质为准。"
-                    secondProposal := "2018 年语境读法：将「社会主义」读为中国特色社会主义；用于制度归类时另核行为时点实际实行的制度。"
-                    distinction := "在相同事实和时点下，另一个有据归类为社会主义的制度，一般解释判纳入，限缩解释判不纳入。"
-                    furtherProposals := ["回指第一款受人民民主专政限定的社会主义；同一制度须有两项归类依据。"]
-                    furtherDistinctions := ["一般读法不要求人民民主专政的归类；2018 年语境读法另要求为当时实行并符合中国特色的制度。两者都不能替代第一款的限定。"]
-                    competition := by
-                        let current : ObjectId := ⟨"synthetic-current"⟩
-                        let other : ObjectId := ⟨"synthetic-other"⟩
-                        let meaning := fundamentalSystem.model.reading
-                        let socialist : ObjectId := ⟨"cn.constitution.socialism"⟩
-                        let chinese : ObjectId := ⟨"cn.constitution.socialismWithChineseCharacteristics"⟩
-                        let criteria (answer : Option Bool) (key : ObjectId) (r : ConceptReading) :
-                            ContextualClassification ObjectId r :=
-                          { criterion := ⟨r, fun object =>
-                              if key == socialist then object = current ∨ object = other else object = current⟩
-                            regimeCriterion := fun regime =>
-                              if regime == stateNature.regime then
-                                answer.map (fun result => ⟨stateNature.reading, fun object =>
-                                  if object == other then some result else none⟩)
-                              else none }
-                        let query (answer : Option Bool) (now : Bool) :
-                            ObjectClassificationQuery Bool ObjectId ObjectId ObjectId ObjectId
-                              (ContextualClassification ObjectId) :=
-                          { instant := now, clock := { legalDay := fun t => if t then 20180311 else 20180310 }
-                            object := other
-                            classification :=
-                              ⟨fun _ _ => [meaning], fun _ key r => [criteria answer key r], fun _ _ => true⟩
-                            observed := fun _ _ => True
-                            selectedAt := fun key _ => some ⟨meaning, criteria answer key meaning⟩
-                            facts := [⟨fundamentalSystem.owner, ⟨"cn.constitution.inUse"⟩,
-                              current, ⟨id⟩, .recorded meaning.source⟩] }
-                        let classified (answer : Option Bool) (key object : ObjectId)
-                            (proof : (criteria answer key meaning).criterion.expected object) :
-                            (query answer true).classifiesAt (fun _ selected => selected.criterion)
-                              key object true :=
-                          (query answer true).classifiesAt_of_selected (fun _ selected => selected.criterion)
-                            key object true ⟨meaning, criteria answer key meaning⟩ trivial rfl
-                            (List.Mem.head _) rfl (List.Mem.head _) rfl ⟨fun _ => rfl, fun _ => proof⟩
-
-                        let general (answer : Option Bool) :
-                            (fundamentalSystem.socialismInterpretations.first.interpret
-                              meaning).judgesObjectAt (query answer true) true :=
-                          classified answer socialist other (Or.inr rfl)
-                        let atDate (answer : Option Bool) :
-                            (fundamentalSystem.socialismInterpretations.second.interpret
-                              meaning).judgesObjectAt (query answer true) false :=
-                          ⟨rfl, trivial, current, rfl,
-                            ⟨classified answer socialist current (Or.inl rfl), classified answer chinese current rfl⟩,
-                            by simp [query, current, other]⟩
-                        let fromFirst (answer now : Bool) :
-                            (fundamentalSystem.socialismFromFirst.interpret meaning).judgesObjectAt
-                              (query (some answer) now) answer := by
-                          refine ⟨?_, trivial, ⟨meaning, criteria (some answer) socialist meaning⟩, rfl,
-                            List.Mem.head _, List.Mem.head _, rfl, _, rfl, rfl, true, answer, ?_, ?_, ?_⟩
-                          · cases now <;> rfl
-                          · exact ⟨fun _ => rfl, fun _ => Or.inr rfl⟩
-                          · rfl
-                          · cases answer <;> rfl
-
-                        -- 回指不依赖 2018 年语境；没有制度限定的证据时不判定。
-                        have earlierVersion : (fundamentalSystem.socialismFromFirst.interpret
-                            fundamentalSystem.reading).judgesObjectAt (query (some true) false) true :=
-                          fromFirst true false
-                        have noUnprovedRegime (answer : Bool) :
-                            ¬ (fundamentalSystem.socialismFromFirst.interpret
-                              fundamentalSystem.reading).judgesObjectAt (query none true) answer :=
-                          (query none true).refinement_unresolved_of_missing
-                            stateNature.reading.retainedWindow socialist (fun _ c => c.criterion)
-                            (fun _ c => c.regimeCriterion stateNature.regime)
-                            ⟨meaning, criteria none socialist meaning⟩ rfl rfl answer
-
-                        exact node_competition% socialismInterpretations using
-                          #[CnLaw.Syntax.NodeCompetition.Certificate.opposite
-                              ⟨0, by decide⟩ ⟨1, by decide⟩ (by decide)
-                              (query none true) true true rfl ⟨rfl, rfl⟩ (general none) (atDate none),
-                            CnLaw.Syntax.NodeCompetition.Certificate.opposite
-                              ⟨0, by decide⟩ ⟨2, by decide⟩ (by decide)
-                              (query (some false) true) true true rfl rfl
-                              (general (some false)) (fromFirst false true),
-                            CnLaw.Syntax.NodeCompetition.Certificate.opposite
-                              ⟨1, by decide⟩ ⟨2, by decide⟩ (by decide)
-                              (query (some true) true) true false ⟨rfl, rfl⟩ rfl
-                              (atDate (some true)) (fromFirst true true)] } =>
+          use_term stateNature.socialismTerm as socialismInterpretations =>
               { explanation := "本款未另选时沿用第一款的限定；另有一般读法与 2018 年语境读法。"
+                interpretations := socialismReadings
                 value := .temporalConcept stateNature.ideology
                 scopeFacets := [⟨"含义", "用同一个具体制度核对不同社会主义读法的结果。"⟩] }
       | NOUN "制度" =>
@@ -283,48 +151,15 @@ formalized_article article1
       , { description := "「制度」提供待归类的对象；本短语继承「社会主义」的读法，不另选一次。"
           scope := [
             ("计数与指称", "原文没有指定制度项数；2018 年语境读法还须核对相应时点实际实行的制度。")]
-          formalization := fun node =>
-            node.inheritInterpretations [stateNature.socialismTerm] }
+          inheritInterpretations := socialismInterpretations }
     | VERB  -- AI 层级原文：动词短语｜是中华人民共和国的根本制度
       , { description := "述部把同一个制度对象的归类和它相对于中华人民共和国的根本地位联系起来。" }
       | AUX "是" =>
         model modality : CnLaw.NKind := .definition =>
           { explanation := "针对同一个制度对象和同一个时点，核对所选解释的判断与根本地位记录是否一致。"
-            value :=
-              (.termWithExamples (fun (query : ObjectClassificationQuery Day ObjectId
-                ObjectId ObjectId ObjectId (ContextualClassification ObjectId)) =>
-                (fundamentalSystem.socialismFromFirst.interpret
-                  fundamentalSystem.reading).judgesObjectAt query) [
-                { summary := "沿用第一款限定的社会主义；款首成立时，同一制度具有根本地位。"
-                  statement :=
-                    ∀ (t : Type) (q : ObjectClassificationQuery t ObjectId ObjectId ObjectId
-                      ObjectId (ContextualClassification ObjectId))
-                    (records : Facts t (ObjectId × ObjectId) ObjectId Bool),
-                    q.agreesWithRecordedRoleAt article1.retainedWindow
-                      ((fundamentalSystem.socialismFromFirst.interpret
-                        fundamentalSystem.reading))
-                      fundamentalSystem.owner
-                      fundamentalSystem.role records true →
-                    Facts.uniqueVerifiedValueAt records q.classification.sourceValid
-                      (q.object, fundamentalSystem.owner)
-                      fundamentalSystem.role q.instant = some true
-                  proof := by
-                    intro t q records confirmed
-                    exact confirmed.2.2 },
-                { summary := "2018 年语境读法在新增句未生效时，不给出肯定或否定的归类。"
-                  statement :=
-                    ∀ (t : Type) (q : ObjectClassificationQuery t ObjectId ObjectId ObjectId
-                      ObjectId (ContextualClassification ObjectId)) (inForce : Prop) (qualifies : ObjectId → Prop)
-                      (answer : Bool),
-                    ¬ inForce → ¬ q.judgesDesignationAt inForce
-                      fundamentalSystem.owner ⟨"cn.constitution.inUse"⟩ qualifies answer
-                  proof := by
-                    intro t q inForce qualifies answer notInForce judged
-                    exact notInForce judged.1 }])
             scopeFacets := [⟨"述谓", "两边核对同一个制度对象，不把两个名词短语建成集合。"⟩] }
       | NOUN  -- AI 层级原文：名词短语｜中华人民共和国的根本制度
-        , { description := "右侧所指是中华人民共和国的根本制度，不是一般的制度类别。"
-            model := some ``Facts.uniqueVerifiedValueAt }
+        , { description := "右侧所指是中华人民共和国的根本制度，不是一般的制度类别。" }
         | PROPN .adjunction  -- AI 层级原文：专名短语·修饰｜中华人民共和国的
           | PROPN "中华人民共和国" =>
               use_term stateNature.prcTerm as owner =>
@@ -332,9 +167,6 @@ formalized_article article1
                   scopeFacets := [⟨"主体", "只标识相对于谁判断根本制度。"⟩] }
           | PART "的"
             , { explanation := "以中华人民共和国为参照，判断具体制度是否具有根本地位。"
-                value :=
-                  (.term (⟨fundamentalSystem.owner,
-                    fundamentalSystem.model.expected⟩ : PropertyAttribution ObjectId fundamentalSystem.model.Shape))
                 scopeFacets := [⟨"归属", "「的」只确定参照对象，不在此处判定哪个制度具有根本地位。"⟩] }
         | NOUN export_term fundamentalSystemTerm  -- AI 层级原文：名词短语｜根本制度
           | ADJ "根本" =>
@@ -344,7 +176,6 @@ formalized_article article1
                     scopeFacets := [⟨"限定范围", "本节点不规定哪些制度属于社会主义；该判断由左侧短语给出。"⟩] }
           | NOUN "制度"
             , { explanation := "核对具体制度对象相对于中华人民共和国的根本地位；原文未给项数。"
-                value := (.term fundamentalSystem.model.expected)
                 scopeFacets := [⟨"地位范围", "「制度」本身不说明哪个制度具有根本地位，也不说明制度项数。"⟩] }
           , { description := "「根本制度」是按时点读取的制度地位。"
               scope := [("计数与指称", "原文没有指定项数。右侧核对同一制度对象在该时点的根本地位，不从词形推断数量。")] }
@@ -438,23 +269,174 @@ formalized_article article1
               model action : ObjectId := ⟨"cn.constitution.art1.damage"⟩ =>
                 { explanation := "禁令所指的动作；按时点和法源查询解释，具体事实是否构成破坏须另核。"
                   scopeFacets := [⟨"动作范围", "只指禁令中的破坏动作，个案是否构成破坏另须核对。"⟩] }
-          | NOUN .obj  -- AI 层级原文：名词短语｜社会主义制度
+          | NOUN .obj as systemReading use_term fundamentalSystem.socialistSystemTerm  -- AI 层级原文：名词短语｜社会主义制度
             | NOUN "社会主义" =>
                 use_term stateNature.socialismTerm =>
-                    ClauseTree.word
-                      ⟨spelling, "classificationCriterion",
-                        "复用本款首句的社会主义读法，不在末句另立标准。",
-                        (.temporalConcept stateNature.ideology),
-                          [⟨"概念范围", "未另选时沿用第一款的限定；客体仍须按本款的制度归类核对。"⟩], []⟩
+                    { explanation := "复用本款首句的社会主义读法，不在末句另立标准。"
+                      value := .temporalConcept stateNature.ideology
+                      scopeFacets := [⟨"概念范围", "未另选时沿用第一款的限定；客体仍须按本款的制度归类核对。"⟩] }
             | NOUN "制度" =>
                 model systemHead : ObjectId := ⟨"cn.constitution.art1.systemCategory"⟩ =>
                   { explanation := "是受保护的制度类别；只有款首所选解释核对这一制度是否属于社会主义。" }
-            , { description := "「社会主义制度」直接复用款首术语及其解释；本句只确定它是「破坏」的宾语。"
-                model := some ``prohibitUndermine.systemReading
-                formalization := fun node =>
-                  use_term fundamentalSystem.socialistSystemTerm as systemReading => node }
+            , { description := "「社会主义制度」直接复用款首术语及其解释；本句只确定它是「破坏」的宾语。" }
     | PUNCT "。"
 
+namespace SystemReadings
+open CnLaw.Syntax.Static CnLaw.Syntax.NodeCompetition CnLaw.TemporalValidity
+
+abbrev Query (t : Type) := ObjectClassificationQuery t ObjectId ObjectId ObjectId ObjectId
+  (ContextualClassification ObjectId)
+
+private def socialist : ObjectId := ⟨"cn.constitution.socialism"⟩
+private def chinese : ObjectId := ⟨"cn.constitution.socialismWithChineseCharacteristics"⟩
+private def regime : ObjectId := ⟨"cn.constitution.peoplesDemocraticDictatorship"⟩
+private def owner : ObjectId := ⟨"cn-prc"⟩
+
+/-- 一般读法只要求同一对象符合社会主义的归类依据。 -/
+def generalReading : DatedInterpretation Query :=
+  ObjectClassificationQuery.interpretClassification (fun _ c => c.criterion) socialist
+
+/-- 2018 年语境读法另核当时实际实行的制度及其两项归类。 -/
+def datedReading (context : RequiredEditionContext) : DatedInterpretation Query :=
+  ObjectClassificationQuery.interpretDesignation context owner ⟨"cn.constitution.inUse"⟩
+    (fun query actual =>
+      query.classifiesAt (fun _ c => c.criterion) socialist actual true ∧
+      query.classifiesAt (fun _ c => c.criterion) chinese actual true)
+
+/-- 回指第一款的读法还要求人民民主专政的独立归类依据。 -/
+def qualifiedReading (window : ProvisionWindow) : DatedInterpretation Query :=
+  ObjectClassificationQuery.interpretRefinement window socialist
+    (fun _ c => c.criterion) (fun _ c => c.regimeCriterion regime)
+
+def candidates (window : ProvisionWindow) (context : RequiredEditionContext) (t : Type) :
+    Array (Candidate (Query t) t Bool) :=
+  #[classificationCandidate `article1SocialismGeneral window generalReading,
+    classificationCandidate `article1SocialismAtDate window (datedReading context),
+    classificationCandidate `article1SocialismFromFirst window (qualifiedReading window)]
+
+private def comparisonClock : EditionClock Bool :=
+  { legalDay := fun t => if t then 20180311 else 20180310 }
+
+/-- 在同一组对象及两个示例日期上给出三个有区别的判断。 -/
+def comparisons (meaning nature : ConceptReading) (window : ProvisionWindow)
+    (context : RequiredEditionContext) (active : ∀ now, window.inForceAt comparisonClock now)
+    (dated : context.window.inForceAt comparisonClock true) :
+    Comparisons socialismReadings (Query Bool) Bool Bool := by
+  let current : ObjectId := ⟨"synthetic-current"⟩
+  let other : ObjectId := ⟨"synthetic-other"⟩
+  let criteria (answer : Option Bool) (key : ObjectId) (r : ConceptReading) :
+      ContextualClassification ObjectId r :=
+    { criterion := ⟨r, fun object =>
+        if key == socialist then object = current ∨ object = other else object = current⟩
+      regimeCriterion := fun requested =>
+        if requested == regime then
+          answer.map (fun result => ⟨nature, fun object =>
+            if object == other then some result else none⟩)
+        else none }
+  let query (answer : Option Bool) (now : Bool) :
+      ObjectClassificationQuery Bool ObjectId ObjectId ObjectId ObjectId
+        (ContextualClassification ObjectId) :=
+    { instant := now, clock := comparisonClock
+      object := other
+      classification :=
+        ⟨fun _ _ => [meaning], fun _ key r => [criteria answer key r], fun _ _ => true⟩
+      observed := fun _ _ => True
+      selectedAt := fun key _ => some ⟨meaning, criteria answer key meaning⟩
+      facts := [⟨owner, ⟨"cn.constitution.inUse"⟩,
+        current, ⟨id⟩, .recorded meaning.source⟩] }
+  let classified (answer : Option Bool) (key object : ObjectId)
+      (proof : (criteria answer key meaning).criterion.expected object) :
+      (query answer true).classifiesAt (fun _ selected => selected.criterion)
+        key object true :=
+    (query answer true).classifiesAt_of_selected (fun _ selected => selected.criterion)
+      key object true ⟨meaning, criteria answer key meaning⟩ trivial rfl
+      (List.Mem.head _) rfl (List.Mem.head _) rfl ⟨fun _ => rfl, fun _ => proof⟩
+
+  let general (answer : Option Bool) :
+      (generalReading).judgesObjectAt (query answer true) true :=
+    classified answer socialist other (Or.inr rfl)
+  let atDate (answer : Option Bool) :
+      (datedReading context).judgesObjectAt (query answer true) false :=
+    ⟨dated, trivial, current, rfl,
+      ⟨classified answer socialist current (Or.inl rfl), classified answer chinese current rfl⟩,
+      by simp [query, current, other]⟩
+  let fromFirst (answer now : Bool) :
+      (qualifiedReading window).judgesObjectAt
+        (query (some answer) now) answer := by
+    refine ⟨?_, trivial, ⟨meaning, criteria (some answer) socialist meaning⟩, rfl,
+      List.Mem.head _, List.Mem.head _, rfl, _, rfl, rfl, true, answer, ?_, ?_, ?_⟩
+    · exact active now
+    · exact ⟨fun _ => rfl, fun _ => Or.inr rfl⟩
+    · rfl
+    · cases answer <;> rfl
+
+  -- 回指不依赖 2018 年语境；没有制度限定的证据时不判定。
+  have earlierVersion : (qualifiedReading window).judgesObjectAt (query (some true) false) true :=
+    fromFirst true false
+  have noUnprovedRegime (answer : Bool) :
+      ¬ (qualifiedReading window).judgesObjectAt (query none true) answer :=
+    (query none true).refinement_unresolved_of_missing
+      window socialist (fun _ c => c.criterion)
+      (fun _ c => c.regimeCriterion regime)
+      ⟨meaning, criteria none socialist meaning⟩ rfl rfl answer
+  let certs : Array (Certificate (candidates window context Bool)) :=
+    #[Certificate.opposite
+        ⟨0, by change 0 < 3; decide⟩ ⟨1, by change 1 < 3; decide⟩ (by intro h; cases h)
+        (query none true) true true (active true) ⟨active true, dated⟩ (general none) (atDate none),
+      Certificate.opposite
+        ⟨0, by change 0 < 3; decide⟩ ⟨2, by change 2 < 3; decide⟩ (by intro h; cases h)
+        (query (some false) true) true true (active true) (active true)
+        (general (some false)) (fromFirst false true),
+      Certificate.opposite
+        ⟨1, by change 1 < 3; decide⟩ ⟨2, by change 2 < 3; decide⟩ (by intro h; cases h)
+        (query (some true) true) true false ⟨active true, dated⟩ (active true)
+        (atDate (some true)) (fromFirst true true)]
+  exact ⟨by decide, candidates window context Bool, by simp [candidates, classificationCandidate, socialismReadings], certs, by
+    intro i j lt
+    simp [coverage, certs, Certificate.opposite, min_def, max_def]
+    have hi : i.val < 3 := i.isLt
+    have hj : j.val < 3 := j.isLt
+    change i.val < j.val at lt
+    omega⟩
+
+private def commonWindow : ProvisionWindow :=
+  articlePreparedWindows.retainedWindow (articlePreparedWindows.recordedFrom .enacted1982)
+
+private def featureWindow : RecordedWindow :=
+  RecordedWindow.fromDay (articlePreparedWindows.retainedWindow [.amended2018])
+
+/-- The comparison witnesses use the registered 2018 context. No later
+sentence is looked up while interpreting the earlier text. -/
+def certifyAt2018 (db : Registry Edition) : Except Failure Unit := do
+  let some ref := articlePreparedWindows.referenceFor? .amended2018 | throw .missingEvidence
+  let atDate := CnLaw.Edition.WindowLookup.unique Edition.amended2018 ref
+  let current ← select db (article1.key `fundamentalSystem) atDate
+  let leadership ← select db (article1.key `partyLeadership) atDate
+  let term ← query current `fundamentalSystem.socialismInterpretations
+  let first ← term.cursor.resolve `stateNature.socialismTerm
+  unless first.targetKey == article1.key `stateNature && first.origin.identity == some socialist do
+    throw .wrongSource
+  let regimeHit ← query first.target `stateNature.regime
+  let feature ← query leadership `partyLeadership.featureSubject
+  let reference ← query current `fundamentalSystem.owner
+  let country ← reference.cursor.resolve `stateNature.prcTerm
+  unless regimeHit.cursor.identity == some regime && feature.cursor.identity == some chinese &&
+      country.targetKey == first.targetKey && country.origin.identity == some owner do
+    throw .wrongSource
+  let meaning : ConceptReading :=
+    { source := current.record.site.source, methods := [.systematic],
+      conclusion := "制度归类", scopeNote := "同一对象与时点" }
+  let nature : ConceptReading :=
+    { source := first.target.record.site.source, methods := [.literal],
+      conclusion := "国家性质", scopeNote := "第一款的独立限定" }
+  let context : RequiredEditionContext := ⟨leadership.record.site.source, featureWindow⟩
+  let proof := comparisons meaning nature commonWindow context
+    (by intro now; cases now <;> rfl) (by rfl)
+  let contest ← proof.bind term.cursor
+  let choice ← contest.choose none
+  unless choice.key == `article1SocialismFromFirst do throw .conflict
+
+end SystemReadings
 end CnLaw.Semantics.Constitution.GeneralPrinciple
 
 /- CNLAW-EMBEDDED-TESTS

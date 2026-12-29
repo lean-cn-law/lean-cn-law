@@ -262,7 +262,7 @@ private def checkCompetition : Bool := Id.run do
   if h : hit.cursor.node.row.grammar.references.filterMap
       (fun link => match link with | .alternatives r => some r | _ => none) = [roster] then
     let bundle : Competition hit.cursor Bool Bool Bool :=
-      ⟨roster, h, by decide, choices, by decide +kernel, comparisons, by decide +kernel⟩
+      ⟨roster, h, ⟨by decide, choices, by decide +kernel, comparisons, by decide +kernel⟩⟩
     let .ok a := bundle.choose none | return false
     let .ok b := bundle.choose (some `dated) | return false
     let .error .missingField := bundle.choose (some `unknown) | return false
