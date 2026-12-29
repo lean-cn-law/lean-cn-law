@@ -1,0 +1,14 @@
+[
+  {
+    "law_id": "cn_08_001",
+    "article": "261",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.AbandonmentCrime",
+    "theorem": "CnLaw.Semantics.CriminalAbandonment.art261_abandonment_elements_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "261",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.AbandonmentCrime",
+    "theorem": "CnLaw.Semantics.CriminalAbandonment.art261_fixed_term_bounds_iff"
+  }
+]
