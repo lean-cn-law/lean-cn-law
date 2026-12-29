@@ -1,12 +1,13 @@
 -- @audit-tag norm-syntax
 import CnLawNormVerify.SyntaxStructure
-import CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 
 /-! The exact same source words can form a correct tree, a flat tree, or a
 tree with an incorrect condition scope. These are synthetic examples. -/
 namespace CnLawNormVerify.SyntaxStructureTests
 open CnLaw CnLaw.LawSource CnLaw.Syntax NormSemanticsPilot
-open CnLawNormVerify.SyntaxStructure
+open CnLawNormVerify.SyntaxStructure CnLaw.Syntax.Static
 
 private def sentence : SourceText :=
   ⟨⟨.registered "fixture", "v1", .ordinary 1, "1"⟩, "依法审核、登记。"⟩
@@ -21,23 +22,31 @@ private def sec : Sec :=
 private def audit : Snapshot :=
   { law := "fixture", edition := "v1", items := [⟨⟨sec, "1", some 0⟩, [norm], true⟩] }
 
-private def condition := Tree.phrase .modifier (Tree.word "依") [Tree.word "法"]
-private def targets := Tree.phrase .coordination (Tree.word "审核") [Tree.word "、", Tree.word "登记"]
-private def exact := Tree.phrase .sentence condition [targets, Tree.word "。"]
-private def flat := Tree.phrase .sentence (Tree.word "依")
-  [Tree.word "法", Tree.word "审核", Tree.word "、", Tree.word "登记", Tree.word "。"]
-private def narrow := Tree.phrase .sentence
-  (Tree.phrase .predicate condition [Tree.word "审核"]) [Tree.word "、", Tree.word "登记", Tree.word "。"]
+private def condition : List Shape := [.token "依",.token "法",.branch 2]
+private def targets : List Shape := [.token "审核",.token "、",.token "登记",.branch 3]
+private def exact := condition ++ targets ++ [.token "。",.branch 3]
+private def flat : List Shape :=
+  [.token "依",.token "法",.token "审核",.token "、",.token "登记",.token "。",.branch 6]
+private def narrow := condition ++ [.token "审核",.branch 2,.token "、",.token "登记",.token "。",.branch 4]
 
-private def derived (tree : Tree) : ArticleProjection :=
-  ⟨[⟨`fixture, sentence, tree, [], `oldFixture, false, []⟩]⟩
+private def derived (tree : List Shape) (source := sentence) : List SentenceShape := Id.run do
+  let rows : Program Unit Unit := tree.map fun shape => {shape, grammar := ()}
+  let some prepared := certify rows | return []
+  let ref : Edition.Reference := ⟨"fixture","v1"⟩
+  let id : ProvisionId := ⟨"fixture.line"⟩
+  let site : Site := ⟨id,⟨"fixture","pin",.ordinary 1,[1]⟩,.paragraph "1",source⟩
+  let db : Archive Unit Unit Unit :=
+    { reference := fun _ => some ref, corpus := fun _ _ => some site
+      record := fun _ _ => .ok ⟨site,prepared⟩ }
+  let .ok s := select db id (.unique () ref) | return []
+  return [SentenceShape.ofSelected s]
 
 private def sharedScope : ReviewedAttachment := ⟨.condition, "依法", "审核、登记"⟩
 
-#guard [exact, flat, narrow].all (fun tree => String.join tree.tokens == sentence.quotation)
+#guard [exact, flat, narrow].all (fun tree => (derived tree).length == 1)
 #guard compareConstituents audit sentence (derived exact) .condition == .agrees
 #guard compareConstituents audit sentence (derived flat) .condition == .differs
-private def fused := Tree.phrase .sentence (Tree.word "依法") [targets, Tree.word "。"]
+private def fused := [Shape.token "依法"] ++ targets ++ [.token "。",.branch 3]
 #guard compareConstituents audit sentence (derived fused) .condition == .agrees
 #guard compareReviewedParts audit sentence (derived exact) "依法" ["依", "法"] == .agrees
 #guard compareReviewedParts audit sentence (derived fused) "依法" ["依", "法"] == .differs
@@ -46,9 +55,8 @@ private def fused := Tree.phrase .sentence (Tree.word "依法") [targets, Tree.w
 private def repeatedSentence : SourceText := { sentence with quotation := "法应依法。" }
 private def repeatedAudit : Snapshot :=
   { audit with items := [⟨⟨sec, "1", some 0⟩, [{ norm with quote := repeatedSentence.quotation }], true⟩] }
-private def repeatedProjection : ArticleProjection :=
-  ⟨[⟨`fixture, repeatedSentence, Tree.phrase .sentence (Tree.word "法")
-    [Tree.word "应", condition, Tree.word "。"], [], `oldFixture, false, []⟩]⟩
+private def repeatedProjection :=
+  derived ([Shape.token "法",.token "应"] ++ condition ++ [.token "。",.branch 4]) repeatedSentence
 #guard compareReviewedParts repeatedAudit repeatedSentence repeatedProjection "依法" ["依", "法"] == .agrees
 
 #guard compareAttachment audit sentence (derived exact) sharedScope == .agrees
@@ -58,15 +66,27 @@ private def repeatedProjection : ArticleProjection :=
 #guard compareAttachment audit sentence (derived exact) { sharedScope with target := "未知" } == .unavailable
 #guard compareConstituents audit sentence (derived exact) .exclusion == .unavailable
 
-#guard (compareProjections audit [derived exact]).map (·.condition) == [.agrees]
-#guard (compareProjections audit [derived exact, derived flat]).map (·.condition) == [.unavailable]
+#guard (compareProjections audit (derived exact)).map (·.condition) == [.agrees]
+#guard (compareProjections audit (derived exact ++ derived flat)).map (·.condition) == [.unavailable]
 
--- The real author entry projects all six editions without another authored tree.
-private def article1Rows :=
-  CnLaw.Semantics.Constitution.GeneralPrinciple.article1.reviewProjection.get.sentences
+#guard (derived exact {sentence with quotation := "错位"}).isEmpty
 
-#guard article1Rows.length == 19
-#guard article1Rows.all fun row =>
-  ((row.tree.constituentSpans.head?).map (·.span)) == some (0, row.source.quotation.length)
+open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.GeneralPrinciple
+open CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+
+-- Resolve each sentence in its own registered edition before reading its shape.
+private def article1Rows : Option (List SentenceShape) := do
+  let db ← (registryFor [article1]).toOption
+  let editions ← supportedEditions.mapM fun e => do
+    let ref ← articlePreparedWindows.referenceFor? e
+    let i ← article1.domain.ordinal? e
+    (article1.sentences.filter (·.scope.contains i)).mapM fun sentence => do
+      let s ← (select db (article1.key sentence.owner) (.unique e ref)).toOption
+      return SentenceShape.ofSelected s
+  return editions.flatten
+
+#guard article1Rows.any fun rows => rows.length == 19 && rows.all fun row =>
+  row.spans.head?.any fun root =>
+    root.parent.isNone && root.span == (0, row.site.source.quotation.length)
 
 end CnLawNormVerify.SyntaxStructureTests
