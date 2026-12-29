@@ -59,8 +59,8 @@ jobs:
     # concurrency group of pull_request_target runs for the same PR.
     if: >-
       github.event_name == 'workflow_dispatch' &&
-      github.event.inputs.backfill_merge_gate != 'true' &&
-      github.event.inputs.backfill_duplicates != 'true'
+      inputs.backfill_merge_gate != 'true' &&
+      inputs.backfill_duplicates != 'true'
     runs-on: ubuntu-latest
     permissions: {}
     outputs:
@@ -109,7 +109,7 @@ jobs:
         pr-governance-${{
           github.event.pull_request.number ||
           needs.resolve.outputs.scope ||
-          ((github.event_name == 'schedule' || github.event.inputs.backfill_duplicates == 'true') && 'duplicates-backfill') ||
+          ((github.event_name == 'schedule' || inputs.backfill_duplicates == 'true') && 'duplicates-backfill') ||
           format('dispatch-{0}', github.run_id) }}
       cancel-in-progress: false
     runs-on: ubuntu-latest

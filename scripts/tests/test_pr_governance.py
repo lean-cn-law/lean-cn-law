@@ -2643,7 +2643,7 @@ class PrGovernanceWorkflowSecurityTests(unittest.TestCase):
         jobs = self.text.split("\njobs:\n", 1)[1]
         resolve = jobs.split("\n  govern:\n", 1)[0]
         self.assertIn("github.event_name == 'workflow_dispatch' &&", resolve)
-        self.assertIn("github.event.inputs.backfill_merge_gate != 'true'", resolve)
+        self.assertIn("inputs.backfill_merge_gate != 'true'", resolve)
         raw_script = resolve.split("        run: |\n", 1)[1]
         code = "\n".join(line[10:] for line in raw_script.splitlines())
         self.assertNotIn("github.event", code)
@@ -2729,8 +2729,8 @@ class PrGovernanceWorkflowSecurityTests(unittest.TestCase):
         self.assertIn("default: false", dispatch_block)
         self.assertIn("type: boolean", dispatch_block)
         # Resolve skips on either backfill flag (and on non-dispatch events).
-        self.assertIn("github.event.inputs.backfill_merge_gate != 'true'", resolve)
-        self.assertIn("github.event.inputs.backfill_duplicates != 'true'", resolve)
+        self.assertIn("inputs.backfill_merge_gate != 'true'", resolve)
+        self.assertIn("inputs.backfill_duplicates != 'true'", resolve)
         # Schedule runs only on the upstream repository.
         condition = govern.split("    if: >-", 1)[1].split("    concurrency:", 1)[0]
         self.assertIn("github.event_name != 'schedule' ||", condition)
@@ -2738,11 +2738,42 @@ class PrGovernanceWorkflowSecurityTests(unittest.TestCase):
         # Dedicated concurrency group serializes scheduled & manual duplicates backfills.
         group = govern.split("\n    concurrency:\n", 1)[1].split("\n    runs-on:", 1)[0]
         self.assertIn(
-            "((github.event_name == 'schedule' || github.event.inputs.backfill_duplicates == 'true') && 'duplicates-backfill') ||",
+            "((github.event_name == 'schedule' || inputs.backfill_duplicates == 'true') && 'duplicates-backfill') ||",
             group,
         )
         self.assertNotRegex(group, r"(?m)^[ \t]*queue:")
         self.assertRegex(group, r"(?m)^      cancel-in-progress: false[ \t]*$")
+
+    def test_job_start_expressions_use_cross_event_inputs_context(self):
+        # schedule payloads have no `inputs` key; reading `github.event.inputs.*` in job
+        # `if` or `concurrency` is unsafe at run startup across event types, whereas
+        # the cross-event `inputs` context is defined for every event type.
+        jobs = self.text.split("\njobs:\n", 1)[1]
+        for m in re.finditer(r"(?ms)^  ([a-z_]+):\n(.*?)(?=^  [a-z_]+:\n|\Z)", jobs):
+            job_name, job_body = m.group(1), m.group(2)
+            blocks = []
+            im = re.search(r"(?m)^    if: >-\n((?: {6,}.*\n)+)|^    if: (.+)$", job_body)
+            if im:
+                blocks.append(("if", im.group(1) or im.group(2) or ""))
+            cm = re.search(r"(?m)^    concurrency:\n((?: {6,}.*\n)+)", job_body)
+            if cm:
+                blocks.append(("concurrency", cm.group(1) or ""))
+            for label, expr in blocks:
+                self.assertNotIn(
+                    "github.event.inputs",
+                    expr,
+                    f"job {job_name} {label} must use cross-event `inputs` context, not `github.event.inputs`",
+                )
+            if job_name in ("resolve", "govern"):
+                self.assertTrue(
+                    any(label == "if" and expr.strip() for label, expr in blocks),
+                    f"{job_name} if block must be captured non-empty by the test",
+                )
+            if job_name == "govern":
+                self.assertTrue(
+                    any(label == "concurrency" and "duplicates-backfill" in expr for label, expr in blocks),
+                    "govern concurrency block with duplicates-backfill must be captured non-empty",
+                )
 
     def test_govern_run_script_dispatches_all_events_and_flags(self):
         step = self.text.split(
