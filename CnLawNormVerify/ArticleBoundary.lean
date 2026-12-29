@@ -1,8 +1,4 @@
 import CnLaw.Kernel.Syntax.Compiler.Grammar
-import CnLaw.Kernel.Syntax.Reference.Interpretations
-import CnLaw.Kernel.Syntax.Tree.Projection
-import CnLaw.Kernel.Syntax.Source.Continuity
-import CnLaw.Kernel.Syntax.Tree.SharedAdjunct
 import Lean.Parser.Module
 
 /-! Inspect original commands, before macro expansion. A model emitted by the
