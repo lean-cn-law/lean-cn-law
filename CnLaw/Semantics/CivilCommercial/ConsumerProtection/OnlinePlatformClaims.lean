@@ -211,7 +211,7 @@ example :
 
 @[norm_projection] def art44P1SupplierProjection : LegalModel.EnumerationProjection art44P1SupplierRule :=
   art44P1SupplierMapping.statement .right "消费者"
-    (decode := art44P1SupplierMapping.decode)
+    (decode := art44P1SupplierMapping.decodeExact "向销售者或者服务者要求赔偿" "消费者通过网络交易平台购买商品或者接受服务，其合法权益受到损害的，可以向销售者或者服务者要求赔偿。")
     (prerequisites := ["通过网络交易平台购买商品或者接受服务，合法权益受到损害"])
 
 @[legal_model, legal_non_action] inductive Art44P1PlatformInfoItem where
@@ -228,7 +228,7 @@ example :
 
 @[norm_projection] def art44P1PlatformInfoProjection : LegalModel.EnumerationProjection art44P1PlatformInfoRule :=
   art44P1PlatformInfoMapping.statement .right "消费者"
-    (decode := art44P1PlatformInfoMapping.decode)
+    (decode := art44P1PlatformInfoMapping.decodeExact "向网络交易平台提供者要求赔偿" "网络交易平台提供者不能提供销售者或者服务者的真实名称、地址和有效联系方式的，消费者也可以向网络交易平台提供者要求赔偿；")
     (prerequisites := ["网络交易平台提供者不能提供销售者或者服务者的真实名称、地址和有效联系方式"])
 
 @[legal_model, legal_non_action] inductive Art44P1PromiseItem where
@@ -245,7 +245,7 @@ example :
 
 @[norm_projection] def art44P1PromiseProjection : LegalModel.EnumerationProjection art44P1PromiseRule :=
   art44P1PromiseMapping.statement .duty "网络交易平台提供者"
-    (decode := art44P1PromiseMapping.decode)
+    (decode := art44P1PromiseMapping.decodeExact "履行更有利于消费者的承诺" "网络交易平台提供者作出更有利于消费者的承诺的，应当履行承诺。")
     (prerequisites := ["作出更有利于消费者的承诺"])
 
 @[legal_model, legal_non_action] inductive Art44P1RecourseItem where
@@ -262,7 +262,7 @@ example :
 
 @[norm_projection] def art44P1RecourseProjection : LegalModel.EnumerationProjection art44P1RecourseRule :=
   art44P1RecourseMapping.statement .right "网络交易平台提供者"
-    (decode := art44P1RecourseMapping.decode)
+    (decode := art44P1RecourseMapping.decodeExact "向销售者或者服务者追偿" "网络交易平台提供者赔偿后，有权向销售者或者服务者追偿。")
     (prerequisites := ["赔偿后"])
 
 @[legal_model, legal_non_action] inductive Art44P2JointItem where
@@ -279,7 +279,7 @@ example :
 
 @[norm_projection] def art44P2JointProjection : LegalModel.EnumerationProjection art44P2JointRule :=
   art44P2JointMapping.statement .penalty "网络交易平台提供者"
-    (decode := art44P2JointMapping.decode)
+    (decode := art44P2JointMapping.decodeExact "与销售者或者服务者承担连带责任" "网络交易平台提供者明知或者应知销售者或者服务者利用其平台侵害消费者合法权益，未采取必要措施的，依法与该销售者或者服务者承担连带责任。")
     (prerequisites := ["明知或者应知销售者或者服务者利用其平台侵害消费者合法权益，未采取必要措施"])
 
 end CnLaw.Semantics.ConsumerIntermediaries
