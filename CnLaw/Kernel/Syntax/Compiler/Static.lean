@@ -140,11 +140,12 @@ private partial def payload (owner : Name) (f : Fields) (body : Term) : MacroM F
   | _ => annotations owner f body
 
 private def row (tag : Ident) (marks : Array Ident) (shape : Term) (f : Fields)
-    (group : Option ConditionGrouping := none) : MacroM Term := do
+    (group : Option ConditionGrouping := none) (wrappedClause : Bool := false) : MacroM Term := do
   let pos ← if tag.getId == `S then `(PhraseStructure.Cat.S)
     else `(PhraseStructure.Cat.lex $(mkIdentFrom tag (`UD.UPOS ++ tag.getId)))
   let (exceptionMarks, syntaxMarks) := marks.partition (fun m => [`exception,`independent].contains m.getId)
-  if !exceptionMarks.isEmpty && (tag.getId != `S || exceptionMarks.size != 1) then
+  let wrappedException := wrappedClause && exceptionMarks[0]?.any (·.getId == `exception)
+  if !exceptionMarks.isEmpty && ((tag.getId != `S && !wrappedException) || exceptionMarks.size != 1) then
     Macro.throwErrorAt tag "one scope role requires one actual clause"
   let edge ← match (exceptionMarks[0]? : Option Ident) with
     | none => `(Use.premise)
@@ -367,7 +368,12 @@ private partial def emit (domain : Term) (owner : Name) (raw : TSyntax `articleI
     let rows ← children.foldlM (fun acc child =>
       emit domain owner child acc (below && observedChild tag.getId child)) out
     let op := if below && !grouped then some ConditionGrouping.all else groups[0]?
-    let branch ← row tag marks (← `(Shape.branch $(quote children.size))) f op
+    -- A circumposition can delimit an entire exception. Its scope edge
+    -- belongs on the wrapper so that it blocks the external premise.
+    let wrapped := tag.getId == `ADP && marks.any (·.getId == `adjunction) &&
+      (children.filter (·.raw[1].getId == `S)).size == 1 &&
+      children.all (fun c => [`ADP,`S,`PART,`PUNCT].contains c.raw[1].getId)
+    let branch ← row tag marks (← `(Shape.branch $(quote children.size))) f op wrapped
     return rows.push (← timed domain branch window f)
   | _ => Macro.throwErrorAt line "unsupported static tree node"
 

@@ -834,4 +834,30 @@ private def complementOK (kind : NKind) (governs : Bool) : Bool := (show Option 
 #guard [NKind.duty,.permission,.prohibition,.power,.right].all (complementOK · true)
 #guard [NKind.definition,.purpose,.exemption,.penalty,.effect,.procedure,.other].all (complementOK · false)
 
+formalized_article wrappedException retained_from false where
+  | S defaultRule source 7 "1"
+    | NOUN condition base
+      | NOUN "甲" as base
+    | ADP .adjunction .exception
+      | ADP "除"
+      | S
+        | VERB condition excluded
+          | VERB "乙" as excluded
+      | ADP "外"
+
+private def exceptionScope : Bool := Id.run do
+  let id := wrappedException.key `defaultRule
+  let site := {pinned id false with source := LawSource.SourceText.inEdition (ref false) 7 "1" "甲除乙外"}
+  let .ok db := registry (some ∘ ref) (fun _ _ => some site) (fun _ _ => some site)
+    [wrappedException] | return false
+  let .ok selected := select db id (.unique false (ref false)) | return false
+  let .ok hit := query selected `defaultRule | return false
+  let .ok plan := interpret hit | return false
+  let values : List Organization.FactStatus := [.established,.negated,.undetermined]
+  return plan.inputs == [`defaultRule.base,`defaultRule.excluded] &&
+    values.all fun a => values.all fun b =>
+      plan.evaluate (fun k => if k == `defaultRule.base then a else b) == a.and b.not
+
+#guard exceptionScope
+
 end StaticAscriptionFixture
