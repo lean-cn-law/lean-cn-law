@@ -132,4 +132,101 @@ def Prohibition.evaluate [DecidableEq T] (p : Prohibition s)
     | throw .invalidTree
   return op.evaluate first (second :: rest)
 
+/-- A protected nominal is the grammatical subject of a passive right.
+Its possessive dependent supplies the holder, never an implicit agent.
+A separate input on the nominal requires a particular instance. -/
+structure PassiveRight (s : Selected db key) where
+  private mk ::
+  subject : Cursor s
+  holder : Cursor s
+  jurisdiction : Cursor s
+  interest : Cursor s
+  modal : Cursor s
+  action : Cursor s
+  holderClass : ObjectId
+  country : ObjectId
+  category : ObjectId
+  membership : Lean.Name
+  relation : Option Lean.Name
+  plan : CompiledCondition Facts
+
+def Hit.passiveRight [DecidableEq E] {owner : Lean.Name}
+    (root : Hit s owner) : Except Failure (PassiveRight s) := do
+  let some [subject,predicate,stop] := root.cursor.children | throw .wrongSource
+  unless root.node.row.grammar.category == .S &&
+      subject.node.row.grammar.dependency == some .nsubj &&
+      subject.node.row.grammar.category == .lex .NOUN &&
+      predicate.node.row.grammar.category == .lex .VERB &&
+      predicate.node.row.grammar.dependency.isNone &&
+      stop.node.row.grammar.category == .lex .PUNCT do throw .wrongSource
+  let some [negative,modal,action] := predicate.children | throw .invalidTree
+  unless negative.node.row.grammar.category == .lex .ADV &&
+      negative.operation.toOption == some .negation &&
+      modal.node.row.grammar.category == .lex .AUX &&
+      modal.node.row.grammar.dependency == some .aux && modal.modality == some .right &&
+      action.node.row.grammar.category == .lex .VERB && action.node.row.grammar.dependency.isNone &&
+      [negative,modal,action].all (·.node.children.isEmpty) do throw .wrongSource
+  let some [modifier,nominal] := subject.children | throw .missingField
+  let some [possessor,particle] := modifier.children | throw .missingField
+  let some [country,holder] := possessor.children | throw .missingField
+  unless modifier.node.row.grammar.dependency == some .nmod &&
+      modifier.node.row.grammar.attachment == .adjunction &&
+      nominal.node.row.grammar.attachment == .projection &&
+      nominal.node.row.grammar.dependency.isNone &&
+      particle.node.row.grammar.category == .lex .PART &&
+      country.node.row.grammar.dependency == some .nmod &&
+      (← possessor.nominalHead).id == holder.id do throw .wrongSource
+  let interest ← nominal.nominalHead
+  let some membership := possessor.node.row.input | throw .missingEvidence
+  let relation := interest.node.row.input
+  let .ok plan := interpret root | throw .invalidTree
+  unless (← query s membership).id == holder.id &&
+      plan.inputs == membership :: relation.toList do throw .wrongSource
+  if let some name := relation then
+    unless (← query s name).id == interest.id do throw .wrongSource
+  let holderClass ← holder.objectId
+  let citations := holder.node.row.grammar.references.filterMap fun link =>
+    match link with | .exported term => some term | _ => none
+  match citations with
+  | [] => pure ()
+  | [citation] =>
+    let cited ← holder.resolve citation
+    unless cited.origin.identity == some holderClass do throw .wrongSource
+  | _ => throw .conflict
+  return ⟨subject,holder,country,interest,modal,action,holderClass,← country.objectId,
+    ← interest.objectId,membership,relation,plan⟩
+
+structure ProtectionEvidence (T : Type) where
+  membership : FactKey T
+  relation : Option (FactKey T)
+  infringement : FactKey T
+
+def PassiveRight.demands (p : PassiveRight s) (time : T) (event person : ObjectId)
+    (particular : Option ObjectId := none) : Except Failure (ProtectionEvidence T) := do
+  unless particular.isSome == p.relation.isSome do throw .wrongSource
+  let site := s.record.site
+  return {
+    membership := ⟨site,p.holder.id,time,.membership person p.country p.holderClass⟩
+    relation := particular.map fun item =>
+      ⟨site,p.interest.id,time,.association person p.category item⟩
+    infringement := ⟨site,p.action.id,time,.interference event person p.category particular⟩ }
+
+/-- The existence of a right and the report about its observance are
+independent. Missing evidence of interference cannot certify observance. -/
+structure ProtectionReport where
+  applicable : FactStatus
+  observance : FactStatus
+  deriving DecidableEq, Repr
+
+def PassiveRight.evaluate [DecidableEq T] (p : PassiveRight s) (time : T)
+    (event person : ObjectId) (particular : Option ObjectId) (force : FactStatus)
+    (facts : Observations T) : Except Failure ProtectionReport := do
+  let keys ← p.demands time event person particular
+  let evidence : Facts := fun name =>
+    if name == p.membership then keys.membership.read facts
+    else if p.relation == some name then
+      (keys.relation.map (·.read facts)).getD .undetermined
+    else .undetermined
+  return ⟨force.and (p.plan.evaluate evidence),(keys.infringement.read facts).not⟩
+
 end CnLaw.Syntax.Static
