@@ -1,4 +1,5 @@
 import CnLaw.Kernel.Organization
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Semantics.Shared.ActionVocabulary
 
 /-!
@@ -51,7 +52,7 @@ private theorem negative (a : FactStatus) :
   protectLawfulRights : FactStatus
 
 @[legal_model] def legislativePurpose : LegalModel (GeneralPrinciplesFact → FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-07-01", 1, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-04-26", 1, "1"⟩,
         "为了加强反间谍工作，防范、制止和惩治间谍行为，维护国家安全，保护人民利益，根据宪法，制定本法。"⟩
      methods := [.literal]
      conclusion := "第1条确立加强反间谍工作、防范制止惩治间谍行为及维护国家安全、保护人民利益的立法目的。"
@@ -60,7 +61,7 @@ private theorem negative (a : FactStatus) :
    fun f => FactStatus.all [f.strengthenWork, f.preventStopPunishEspionage, f.safeguardSecurityAndPeople]⟩
 
 @[legal_model] def workPrinciples : LegalModel (GeneralPrinciplesFact → FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-07-01", 2, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-04-26", 2, "1"⟩,
         "反间谍工作坚持党中央集中统一领导，坚持总体国家安全观，坚持公开工作与秘密工作相结合、专门工作与群众路线相结合，坚持积极防御、依法惩治、标本兼治，筑牢国家安全人民防线。"⟩
      methods := [.literal]
      conclusion := "反间谍工作遵循统一领导、总体国家安全观、公开与秘密及专门与群众路线结合、积极防御依法惩治标本兼治原则。"
@@ -69,7 +70,7 @@ private theorem negative (a : FactStatus) :
    fun f => FactStatus.all [f.partyAndOverallSecurityView, f.openSecretSpecializedMass, f.activeDefenseLawfulPunishment]⟩
 
 @[legal_model] def legalityAndRightsGuardrail : LegalModel (GeneralPrinciplesFact → FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-07-01", 3, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-04-26", 3, "1"⟩,
         "反间谍工作应当依法进行，尊重和保障人权，保障个人和组织的合法权益。"⟩
      methods := [.literal]
      conclusion := "依法进行、尊重和保障人权、保障个人和组织合法权益三项约束并列必具。"
@@ -106,7 +107,7 @@ theorem art3_legality_rights_iff (f : GeneralPrinciplesFact) :
   deriving DecidableEq
 
 @[legal_model] def espionageCategories : LegalModel (List EspionageCategory) :=
-  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-07-01", 4, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-04-26", 4, "1"⟩,
         "本法所称间谍行为，是指下列行为：\n（一）间谍组织及其代理人实施或者指使、资助他人实施，或者境内外机构、组织、个人与其相勾结实施的危害中华人民共和国国家安全的活动；\n（二）参加间谍组织或者接受间谍组织及其代理人的任务，或者投靠间谍组织及其代理人；\n（三）间谍组织及其代理人以外的其他境外机构、组织、个人实施或者指使、资助他人实施，或者境内机构、组织、个人与其相勾结实施的窃取、刺探、收买、非法提供国家秘密、情报以及其他关系国家安全和利益的文件、数据、资料、物品，或者策动、引诱、胁迫、收买国家工作人员叛变的活动；\n（四）间谍组织及其代理人实施或者指使、资助他人实施，或者境内外机构、组织、个人与其相勾结实施针对国家机关、涉密单位或者关键信息基础设施等的网络攻击、侵入、干扰、控制、破坏等活动；\n（五）为敌人指示攻击目标；\n（六）进行其他间谍活动。"⟩
      methods := [.literal]
      conclusion := "第4条第1款以六项列举界定间谍行为，第（六）项为开放兜底类别。"
@@ -169,7 +170,7 @@ theorem art3_legality_rights_iff (f : GeneralPrinciplesFact) :
              ((f.byCategory .directEnemyTarget).or (f.byCategory .otherEspionage)))))⟩
 
 @[legal_model] def thirdCountryEspionageApplies : LegalModel (EspionageConductFact → FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-07-01", 4, "2"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-04-26", 4, "2"⟩,
         "间谍组织及其代理人在中华人民共和国领域内，或者利用中华人民共和国的公民、组织或者其他条件，从事针对第三国的间谍活动，危害中华人民共和国国家安全的，适用本法。"⟩
      methods := [.literal]
      conclusion := "针对第三国的间谍活动适用本法，须同时满足主体为间谍组织及其代理人、存在领域内或利用我国公民/组织/其他条件连结点、针对第三国，以及危害中华人民共和国国家安全。"
@@ -216,7 +217,7 @@ theorem third_country_requires_prc_harm (f : EspionageConductFact)
   espionageHarmingPrc : FactStatus
 
 @[legal_model] def coordinationMechanism : LegalModel (GovernanceAndDutyFact → FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-07-01", 5, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-04-26", 5, "1"⟩,
         "国家建立反间谍工作协调机制，统筹协调反间谍工作中的重大事项，研究、解决反间谍工作中的重大问题。"⟩
      methods := [.literal]
      conclusion := "反间谍工作协调机制同时承担统筹协调重大事项与研究解决重大问题两项职能。"
@@ -225,10 +226,10 @@ theorem third_country_requires_prc_harm (f : EspionageConductFact)
    fun f => f.majorMatterCoordinated.and f.majorProblemResolved⟩
 
 @[legal_model] def competentOrganAllocation : LegalModel (GovernanceAndDutyFact → FactStatus × FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-07-01", 6, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-04-26", 6, "1"⟩,
         "国家安全机关是反间谍工作的主管机关。"⟩
      methods := [.literal]
-     supporting := [⟨⟨⟨.registered "cn_08_002", "2023-07-01", 6, "2"⟩,
+     supporting := [⟨⟨⟨.registered "cn_08_002", "2023-04-26", 6, "2"⟩,
         "公安、保密等有关部门和军队有关部门按照职责分工，密切配合，加强协调，依法做好有关工作。"⟩,
         .relatedProvision, "第6条第2款规定公安、保密及军队等有关部门的配合协调职责。"⟩]
      conclusion := "第一项核对国家安全机关主管身份，第二项核对公安、保密、军队等有关部门依职责分工密切配合协调。"
@@ -238,14 +239,14 @@ theorem third_country_requires_prc_harm (f : EspionageConductFact)
 
 @[legal_model] def citizenAndOrgGeneralDuties :
     LegalModel (GovernanceAndDutyFact → FactStatus × FactStatus × FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-07-01", 7, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-04-26", 7, "1"⟩,
         "中华人民共和国公民有维护国家的安全、荣誉和利益的义务，不得有危害国家的安全、荣誉和利益的行为。"⟩
      methods := [.literal]
      supporting := [
-       ⟨⟨⟨.registered "cn_08_002", "2023-07-01", 7, "2"⟩,
+       ⟨⟨⟨.registered "cn_08_002", "2023-04-26", 7, "2"⟩,
          "一切国家机关和武装力量、各政党和各人民团体、企业事业组织和其他社会组织，都有防范、制止间谍行为，维护国家安全的义务。"⟩,
          .relatedProvision, "第7条第2款规定各类组织的防范制止义务。"⟩,
-       ⟨⟨⟨.registered "cn_08_002", "2023-07-01", 7, "3"⟩,
+       ⟨⟨⟨.registered "cn_08_002", "2023-04-26", 7, "3"⟩,
          "国家安全机关在反间谍工作中必须依靠人民的支持，动员、组织人民防范、制止间谍行为。"⟩,
          .relatedProvision, "第7条第3款规定国家安全机关依靠和动员人民的义务。"⟩]
      conclusion := "分别核对公民无危害行为义务、组织防范制止义务及国家安全机关依靠动员人民义务。"
@@ -257,7 +258,7 @@ theorem third_country_requires_prc_harm (f : EspionageConductFact)
       inScope f.stateSecurityCompetent f.reliesOnPeople)⟩
 
 @[legal_model] def supportAndSecrecyDuty : LegalModel (GovernanceAndDutyFact → FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-07-01", 8, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-04-26", 8, "1"⟩,
         "任何公民和组织都应当依法支持、协助反间谍工作，保守所知悉的国家秘密和反间谍工作秘密。"⟩
      methods := [.literal]
      conclusion := "依法支持协助反间谍工作与保守所知悉的国家秘密、反间谍工作秘密两项义务并列要求。"
@@ -266,10 +267,10 @@ theorem third_country_requires_prc_harm (f : EspionageConductFact)
    fun f => f.supportsAndAssists.and f.preservesStateAndWorkSecrets⟩
 
 @[legal_model] def protectionAndCommendation : LegalModel (GovernanceAndDutyFact → FactStatus × FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-07-01", 9, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-04-26", 9, "1"⟩,
         "国家对支持、协助反间谍工作的个人和组织给予保护。"⟩
      methods := [.literal]
-     supporting := [⟨⟨⟨.registered "cn_08_002", "2023-07-01", 9, "2"⟩,
+     supporting := [⟨⟨⟨.registered "cn_08_002", "2023-04-26", 9, "2"⟩,
         "对举报间谍行为或者在反间谍工作中做出重大贡献的个人和组织，按照国家有关规定给予表彰和奖励。"⟩,
         .relatedProvision, "第9条第2款规定举报或重大贡献的表彰奖励。"⟩]
      conclusion := "第一项核对支持协助触发的国家保护资格，第二项核对举报或重大贡献触发的表彰奖励资格。"
@@ -278,7 +279,7 @@ theorem third_country_requires_prc_harm (f : EspionageConductFact)
    fun f => (f.providesSupportOrAssist, f.reportsOrMajorContribution)⟩
 
 @[legal_model] def extraterritorialAccountability : LegalModel (GovernanceAndDutyFact → FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-07-01", 10, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-04-26", 10, "1"⟩,
         "境外机构、组织、个人实施或者指使、资助他人实施的，或者境内机构、组织、个人与境外机构、组织、个人相勾结实施的危害中华人民共和国国家安全的间谍行为，都必须受到法律追究。"⟩
      methods := [.literal]
      conclusion := "境外主体实施/指使/资助或境内外勾结实施危害我国国家安全的间谍行为，均须依法追究法律责任。"
@@ -322,7 +323,7 @@ theorem protection_and_reward_triggers (f : GovernanceAndDutyFact) :
   deriving DecidableEq
 
 @[legal_model] def protectedInfoKinds : LegalModel (List ProtectedInfoKind) :=
-  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-07-01", 11, "2"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-04-26", 11, "2"⟩,
         "国家安全机关及其工作人员依法履行反间谍工作职责获取的个人和组织的信息，只能用于反间谍工作。对属于国家秘密、工作秘密、商业秘密和个人隐私、个人信息的，应当保密。"⟩
      methods := [.literal]
      conclusion := "五类信息均独立受保密义务约束。"
@@ -349,7 +350,7 @@ theorem protection_and_reward_triggers (f : GovernanceAndDutyFact) :
 
 @[legal_model] def staffConductAndInfoLimits :
     LegalModel (StaffDisciplineAndInfoFact → FactStatus × FactStatus × FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-07-01", 11, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-04-26", 11, "1"⟩,
         "国家安全机关及其工作人员在工作中，应当严格依法办事，不得超越职权、滥用职权，不得侵犯个人和组织的合法权益。"⟩
      methods := [.literal]
      supporting := [⟨protectedInfoKinds.reading.source, .relatedProvision,
@@ -398,14 +399,14 @@ theorem art11_conduct_and_info_iff (f : StaffDisciplineAndInfoFact) (k : Protect
 
 @[legal_model] def unitAndTieredPrevention :
     LegalModel (PreventionGovernanceFact → FactStatus × FactStatus × FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-07-01", 12, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-04-26", 12, "1"⟩,
         "国家机关、人民团体、企业事业组织和其他社会组织承担本单位反间谍安全防范工作的主体责任，落实反间谍安全防范措施，对本单位的人员进行维护国家安全的教育，动员、组织本单位的人员防范、制止间谍行为。"⟩
      methods := [.literal]
      supporting := [
-       ⟨⟨⟨.registered "cn_08_002", "2023-07-01", 12, "2"⟩,
+       ⟨⟨⟨.registered "cn_08_002", "2023-04-26", 12, "2"⟩,
          "地方各级人民政府、相关行业主管部门按照职责分工，管理本行政区域、本行业有关反间谍安全防范工作。"⟩,
          .relatedProvision, "地方人民政府与行业主管部门分级管理职责。"⟩,
-       ⟨⟨⟨.registered "cn_08_002", "2023-07-01", 12, "3"⟩,
+       ⟨⟨⟨.registered "cn_08_002", "2023-04-26", 12, "3"⟩,
          "国家安全机关依法协调指导、监督检查反间谍安全防范工作。"⟩,
          .relatedProvision, "国家安全机关协调指导与监督检查职责。"⟩]
      conclusion := "分别核对本单位主体责任三要素、地方政府与行业主管部门管理及国家安全机关协调指导监督检查。"
@@ -417,14 +418,14 @@ theorem art11_conduct_and_info_iff (f : StaffDisciplineAndInfoFact) (k : Protect
 
 @[legal_model] def publicityAndEducation :
     LegalModel (PreventionGovernanceFact → FactStatus × FactStatus × FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-07-01", 13, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-04-26", 13, "1"⟩,
         "各级人民政府和有关部门应当组织开展反间谍安全防范宣传教育，将反间谍安全防范知识纳入教育、培训、普法宣传内容，增强全民反间谍安全防范意识和国家安全素养。"⟩
      methods := [.literal]
      supporting := [
-       ⟨⟨⟨.registered "cn_08_002", "2023-07-01", 13, "2"⟩,
+       ⟨⟨⟨.registered "cn_08_002", "2023-04-26", 13, "2"⟩,
          "新闻、广播、电视、文化、互联网信息服务等单位，应当面向社会有针对性地开展反间谍宣传教育。"⟩,
          .relatedProvision, "新闻传媒与互联网信息服务单位的社会宣传义务。"⟩,
-       ⟨⟨⟨.registered "cn_08_002", "2023-07-01", 13, "3"⟩,
+       ⟨⟨⟨.registered "cn_08_002", "2023-04-26", 13, "3"⟩,
          "国家安全机关应当根据反间谍安全防范形势，指导有关单位开展反间谍宣传教育活动，提高防范意识和能力。"⟩,
          .relatedProvision, "国家安全机关宣传教育指导职责。"⟩]
      conclusion := "三项分别对应各级政府及有关部门、新闻文化互联网单位、国家安全机关的宣传教育职责。"
@@ -450,7 +451,7 @@ theorem art13_publicity_education_iff (f : PreventionGovernanceFact) :
   deriving DecidableEq
 
 @[legal_model] def secretItemActs : LegalModel (List SecretItemAct) :=
-  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-07-01", 14, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-04-26", 14, "1"⟩,
         "任何个人和组织都不得非法获取、持有属于国家秘密的文件、数据、资料、物品。"⟩
      methods := [.literal]
      conclusion := "第14条禁止非法获取与非法持有两类行为。"
@@ -499,7 +500,7 @@ theorem art13_publicity_education_iff (f : PreventionGovernanceFact) :
   deriving DecidableEq
 
 @[legal_model] def spyEquipmentActs : LegalModel (List SpyEquipmentAct) :=
-  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-07-01", 15, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-04-26", 15, "1"⟩,
         "任何个人和组织都不得非法生产、销售、持有、使用间谍活动特殊需要的专用间谍器材。专用间谍器材由国务院国家安全主管部门依照国家有关规定确认。"⟩
      methods := [.literal]
      conclusion := "第15条禁止非法生产、销售、持有、使用专用间谍器材四类行为。"
@@ -558,10 +559,10 @@ theorem art15_spy_equipment_breach_iff (a2 : SpyEquipmentAct) (conf u : FactStat
   reporterKeptConfidential : FactStatus
 
 @[legal_model] def espionageReporting : LegalModel (ReportingFact → FactStatus × FactStatus × FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-07-01", 16, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-04-26", 16, "1"⟩,
         "任何公民和组织发现间谍行为，应当及时向国家安全机关举报；向公安机关等其他国家机关、组织举报的，相关国家机关、组织应当立即移送国家安全机关处理。"⟩
      methods := [.literal]
-     supporting := [⟨⟨⟨.registered "cn_08_002", "2023-07-01", 16, "2"⟩,
+     supporting := [⟨⟨⟨.registered "cn_08_002", "2023-04-26", 16, "2"⟩,
         "国家安全机关应当将受理举报的电话、信箱、网络平台等向社会公开，依法及时处理举报信息，并为举报人保密。"⟩,
         .relatedProvision, "第16条第2款规定国家安全机关公开举报渠道、及时处理与保密义务。"⟩]
      conclusion := "分别核对发现者的及时举报履行、其他受报机关组织的立即移送履行，以及国家安全机关公开渠道、及时处理与为举报人保密三项义务。"
@@ -600,10 +601,10 @@ theorem art16_reporting_iff (f : ReportingFact) :
   keyPartsAndNetworksProtected : FactStatus
 
 @[legal_model] def keyUnitSystemDuty : LegalModel (KeyUnitComplianceFact → FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-07-01", 17, "2"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-04-26", 17, "2"⟩,
         "反间谍安全防范重点单位应当建立反间谍安全防范工作制度，履行反间谍安全防范工作要求，明确内设职能部门和人员承担反间谍安全防范职责。"⟩
      methods := [.literal]
-     supporting := [⟨⟨⟨.registered "cn_08_002", "2023-07-01", 17, "1"⟩,
+     supporting := [⟨⟨⟨.registered "cn_08_002", "2023-04-26", 17, "1"⟩,
         "国家建立反间谍安全防范重点单位管理制度。"⟩,
         .relatedProvision, "第17条第1款确立重点单位管理制度。"⟩]
      conclusion := "重点单位须同时建立工作制度、履行工作要求并明确内设职能部门与责任人员。"
@@ -614,7 +615,7 @@ theorem art16_reporting_iff (f : ReportingFact) :
 
 @[legal_model] def keyUnitPersonnelAndDeclassDuty :
     LegalModel (KeyUnitComplianceFact → FactStatus × FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-07-01", 18, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-04-26", 18, "1"⟩,
         "反间谍安全防范重点单位应当加强对工作人员反间谍安全防范的教育和管理，对离岗离职人员脱密期内履行反间谍安全防范义务的情况进行监督检查。"⟩
      methods := [.literal]
      conclusion := "第一项核对在岗工作人员教育管理，第二项核对存在脱密期内离岗离职人员时的监督检查义务。"
@@ -625,7 +626,7 @@ theorem art16_reporting_iff (f : ReportingFact) :
       inScope (f.isKeyUnit.and f.hasDepartedInDeclassPeriod) f.declassPeriodSupervised)⟩
 
 @[legal_model] def keyUnitPhysicalProtection : LegalModel (KeyUnitComplianceFact → FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-07-01", 19, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-04-26", 19, "1"⟩,
         "反间谍安全防范重点单位应当加强对涉密事项、场所、载体等的日常安全防范管理，采取隔离加固、封闭管理、设置警戒等反间谍物理防范措施。"⟩
      methods := [.literal]
      conclusion := "重点单位须兼顾涉密事项、场所、载体日常管理与物理防范措施。"
@@ -634,7 +635,7 @@ theorem art16_reporting_iff (f : ReportingFact) :
    fun f => inScope f.isKeyUnit (f.dailySecretManagementDone.and f.physicalProtectionDone)⟩
 
 @[legal_model] def keyUnitTechnicalProtection : LegalModel (KeyUnitComplianceFact → FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-07-01", 20, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-04-26", 20, "1"⟩,
         "反间谍安全防范重点单位应当按照反间谍技术防范的要求和标准，采取相应的技术措施和其他必要措施，加强对要害部门部位、网络设施、信息系统的反间谍技术防范。"⟩
      methods := [.literal]
      conclusion := "重点单位须按技术防范要求标准采取技术及必要措施，覆盖要害部门部位、网络设施和信息系统。"
@@ -676,7 +677,7 @@ theorem art20_key_unit_technical_iff (f : KeyUnitComplianceFact) :
   deriving DecidableEq
 
 @[legal_model] def controlZoneAnchors : LegalModel (List ControlZoneAnchor) :=
-  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-07-01", 21, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-04-26", 21, "1"⟩,
         "在重要国家机关、国防军工单位和其他重要涉密单位以及重要军事设施的周边安全控制区域内新建、改建、扩建建设项目的，由国家安全机关实施涉及国家安全事项的建设项目许可。"⟩
      methods := [.literal]
      conclusion := "安全控制区域围绕重要国家机关、国防军工单位、其他重要涉密单位与重要军事设施四类对象划定。"
@@ -734,13 +735,13 @@ theorem art20_key_unit_technical_iff (f : KeyUnitComplianceFact) :
   ⟨{ source := controlZoneAnchors.reading.source
      methods := [.literal]
      supporting := [
-       ⟨⟨⟨.registered "cn_08_002", "2023-07-01", 21, "2"⟩,
+       ⟨⟨⟨.registered "cn_08_002", "2023-04-26", 21, "2"⟩,
          "县级以上地方各级人民政府编制国民经济和社会发展规划、国土空间规划等有关规划，应当充分考虑国家安全因素和划定的安全控制区域，征求国家安全机关的意见。"⟩,
          .relatedProvision, "第21条第2款规划编制征求意见义务。"⟩,
-       ⟨⟨⟨.registered "cn_08_002", "2023-07-01", 21, "3"⟩,
+       ⟨⟨⟨.registered "cn_08_002", "2023-04-26", 21, "3"⟩,
          "安全控制区域的划定应当统筹发展和安全，坚持科学合理、确有必要的原则，由国家安全机关会同发展改革、自然资源、住房城乡建设、保密、国防科技工业等部门以及军队有关部门共同划定，报省、自治区、直辖市人民政府批准并动态调整。"⟩,
          .relatedProvision, "第21条第3款安全控制区域共同划定、省级批准与动态调整。"⟩,
-       ⟨⟨⟨.registered "cn_08_002", "2023-07-01", 21, "4"⟩,
+       ⟨⟨⟨.registered "cn_08_002", "2023-04-26", 21, "4"⟩,
          "涉及国家安全事项的建设项目许可的具体实施办法，由国务院国家安全主管部门会同有关部门制定。"⟩,
          .relatedProvision, "第21条第4款实施办法制定权。"⟩]
      conclusion := "第一项核对安全控制区域内建设项目的国家安全许可合规性；第二项核对县级以上地方政府编制规划的考虑与征求意见义务；第三项核对安全控制区域共同划定、省级政府批准及动态调整的程序要件。"
@@ -757,7 +758,7 @@ theorem art20_key_unit_technical_iff (f : KeyUnitComplianceFact) :
      (projectCompliant, planningCompliant, zoneValid)⟩
 
 @[legal_model] def techPreventionInspection : LegalModel (ControlZoneAndTechCheckFact → FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-07-01", 22, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-04-26", 22, "1"⟩,
         "国家安全机关根据反间谍工作需要，可以会同有关部门制定反间谍技术防范标准，指导有关单位落实反间谍技术防范措施，对存在隐患的单位，经过严格的批准手续，可以进行反间谍技术防范检查和检测。"⟩
      methods := [.literal]
      conclusion := "对单位开展反间谍技术防范检查和检测，须同时满足单位存在隐患与经过严格批准手续两项前提。"
@@ -1051,5 +1052,990 @@ theorem art22_tech_inspection_negated_iff (f : ControlZoneAndTechCheckFact) :
     techPreventionInspection.expected f = .negated ↔
       f.hasHazard = .negated ∨ f.strictApprovalObtained = .negated := by
   simp [techPreventionInspection, FactStatus.and_eq_negated_iff]
+
+/-! ## NormVerify 逐条原文—规则机器对照投影（第1至22条） -/
+
+/-- 第1条第1款逐字原文映射：上游结构化字段遗漏“根据宪法”，仅补齐逐字原文映射而不签发投影。 -/
+@[legal_model, legal_non_action] inductive NvArt1p1LexClause where
+  | mappedText
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt1p1LexScope : LegalModel (List NvArt1p1LexClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 1) "1"
+    "为了加强反间谍工作，防范、制止和惩治间谍行为，维护国家安全，保护人民利益，根据宪法，制定本法。").literalModel
+    "对应第1条第1款原文实质字符映射。"
+    "上游结构化字段遗漏“根据宪法”，仅补齐逐字原文映射而不签发投影。"
+    [.mappedText]
+
+@[legal_model] def nvArt1p1LexMapping : LegalModel.EnumerationMapping nvArt1p1LexScope :=
+  nvArt1p1LexScope.mapSingle "为了加强反间谍工作，防范、制止和惩治间谍行为，维护国家安全，保护人民利益，根据宪法，制定本法。"
+
+/-- 第2条第1款规范对照投影（i_1[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt2p1Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt2p1Scope : LegalModel (List NvArt2p1Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 2) "1"
+    "反间谍工作坚持党中央集中统一领导，坚持总体国家安全观，坚持公开工作与秘密工作相结合、专门工作与群众路线相结合，坚持积极防御、依法惩治、标本兼治，筑牢国家安全人民防线。").literalModel
+    "对应《反间谍法》第2条第1款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt2p1Mapping : LegalModel.EnumerationMapping nvArt2p1Scope :=
+  nvArt2p1Scope.mapSingle "反间谍工作坚持党中央集中统一领导，坚持总体国家安全观，坚持公开工作与秘密工作相结合、专门工作与群众路线相结合，坚持积极防御、依法惩治、标本兼治，筑牢国家安全人民防线。"
+
+@[norm_projection] def nvArt2p1Projection :
+    LegalModel.EnumerationProjection nvArt2p1Scope :=
+  nvArt2p1Mapping.statement .purpose "反间谍工作"
+    (decode := nvArt2p1Mapping.decodeExact
+      "坚持党中央集中统一领导，坚持总体国家安全观，坚持公开工作与秘密工作相结合、专门工作与群众路线相结合，坚持积极防御、依法惩治、标本兼治，筑牢国家安全人民防线"
+      "反间谍工作坚持党中央集中统一领导，坚持总体国家安全观，坚持公开工作与秘密工作相结合、专门工作与群众路线相结合，坚持积极防御、依法惩治、标本兼治，筑牢国家安全人民防线。")
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第3条第1款规范对照投影（i_2[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt3p1Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt3p1Scope : LegalModel (List NvArt3p1Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 3) "1"
+    "反间谍工作应当依法进行，尊重和保障人权，保障个人和组织的合法权益。").literalModel
+    "对应《反间谍法》第3条第1款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt3p1Mapping : LegalModel.EnumerationMapping nvArt3p1Scope :=
+  nvArt3p1Scope.mapSingle "反间谍工作应当依法进行，尊重和保障人权，保障个人和组织的合法权益。"
+
+@[norm_projection] def nvArt3p1Projection :
+    LegalModel.EnumerationProjection nvArt3p1Scope :=
+  nvArt3p1Mapping.statement .duty "反间谍工作"
+    (decode := nvArt3p1Mapping.decodeExact
+      "应当依法进行，尊重和保障人权，保障个人和组织的合法权益"
+      "反间谍工作应当依法进行，尊重和保障人权，保障个人和组织的合法权益。")
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第4条第1款统领句原文映射（上游记录截断且遗漏各项）。 -/
+@[legal_model, legal_non_action] inductive NvArt4p1StemClause where
+  | mappedText
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt4p1StemScope : LegalModel (List NvArt4p1StemClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 4) "1"
+    "本法所称间谍行为，是指下列行为：").literalModel
+    "第4条第1款统领句原文映射（上游记录截断且遗漏各项）。"
+    "仅补齐原文实质字符映射，不伪造上游存在瑕疵或截断记录的投影。"
+    [.mappedText]
+
+@[legal_model] def nvArt4p1StemMapping : LegalModel.EnumerationMapping nvArt4p1StemScope :=
+  nvArt4p1StemScope.mapSingle "本法所称间谍行为，是指下列行为："
+
+/-- 第4条第1款第（一）项原文映射。 -/
+@[legal_model, legal_non_action] inductive NvArt4p1_1Clause where
+  | mappedText
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt4p1_1Scope : LegalModel (List NvArt4p1_1Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 4) "1.1"
+    "（一）间谍组织及其代理人实施或者指使、资助他人实施，或者境内外机构、组织、个人与其相勾结实施的危害中华人民共和国国家安全的活动；").literalModel
+    "第4条第1款第（一）项原文映射。"
+    "仅补齐原文实质字符映射，不伪造上游存在瑕疵或截断记录的投影。"
+    [.mappedText]
+
+@[legal_model] def nvArt4p1_1Mapping : LegalModel.EnumerationMapping nvArt4p1_1Scope :=
+  nvArt4p1_1Scope.mapSingle "（一）间谍组织及其代理人实施或者指使、资助他人实施，或者境内外机构、组织、个人与其相勾结实施的危害中华人民共和国国家安全的活动；"
+
+/-- 第4条第1款第（二）项原文映射。 -/
+@[legal_model, legal_non_action] inductive NvArt4p1_2Clause where
+  | mappedText
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt4p1_2Scope : LegalModel (List NvArt4p1_2Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 4) "1.2"
+    "（二）参加间谍组织或者接受间谍组织及其代理人的任务，或者投靠间谍组织及其代理人；").literalModel
+    "第4条第1款第（二）项原文映射。"
+    "仅补齐原文实质字符映射，不伪造上游存在瑕疵或截断记录的投影。"
+    [.mappedText]
+
+@[legal_model] def nvArt4p1_2Mapping : LegalModel.EnumerationMapping nvArt4p1_2Scope :=
+  nvArt4p1_2Scope.mapSingle "（二）参加间谍组织或者接受间谍组织及其代理人的任务，或者投靠间谍组织及其代理人；"
+
+/-- 第4条第1款第（三）项原文映射。 -/
+@[legal_model, legal_non_action] inductive NvArt4p1_3Clause where
+  | mappedText
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt4p1_3Scope : LegalModel (List NvArt4p1_3Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 4) "1.3"
+    "（三）间谍组织及其代理人以外的其他境外机构、组织、个人实施或者指使、资助他人实施，或者境内机构、组织、个人与其相勾结实施的窃取、刺探、收买、非法提供国家秘密、情报以及其他关系国家安全和利益的文件、数据、资料、物品，或者策动、引诱、胁迫、收买国家工作人员叛变的活动；").literalModel
+    "第4条第1款第（三）项原文映射。"
+    "仅补齐原文实质字符映射，不伪造上游存在瑕疵或截断记录的投影。"
+    [.mappedText]
+
+@[legal_model] def nvArt4p1_3Mapping : LegalModel.EnumerationMapping nvArt4p1_3Scope :=
+  nvArt4p1_3Scope.mapSingle "（三）间谍组织及其代理人以外的其他境外机构、组织、个人实施或者指使、资助他人实施，或者境内机构、组织、个人与其相勾结实施的窃取、刺探、收买、非法提供国家秘密、情报以及其他关系国家安全和利益的文件、数据、资料、物品，或者策动、引诱、胁迫、收买国家工作人员叛变的活动；"
+
+/-- 第4条第1款第（四）项原文映射。 -/
+@[legal_model, legal_non_action] inductive NvArt4p1_4Clause where
+  | mappedText
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt4p1_4Scope : LegalModel (List NvArt4p1_4Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 4) "1.4"
+    "（四）间谍组织及其代理人实施或者指使、资助他人实施，或者境内外机构、组织、个人与其相勾结实施针对国家机关、涉密单位或者关键信息基础设施等的网络攻击、侵入、干扰、控制、破坏等活动；").literalModel
+    "第4条第1款第（四）项原文映射。"
+    "仅补齐原文实质字符映射，不伪造上游存在瑕疵或截断记录的投影。"
+    [.mappedText]
+
+@[legal_model] def nvArt4p1_4Mapping : LegalModel.EnumerationMapping nvArt4p1_4Scope :=
+  nvArt4p1_4Scope.mapSingle "（四）间谍组织及其代理人实施或者指使、资助他人实施，或者境内外机构、组织、个人与其相勾结实施针对国家机关、涉密单位或者关键信息基础设施等的网络攻击、侵入、干扰、控制、破坏等活动；"
+
+/-- 第4条第1款第（五）项原文映射。 -/
+@[legal_model, legal_non_action] inductive NvArt4p1_5Clause where
+  | mappedText
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt4p1_5Scope : LegalModel (List NvArt4p1_5Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 4) "1.5"
+    "（五）为敌人指示攻击目标；").literalModel
+    "第4条第1款第（五）项原文映射。"
+    "仅补齐原文实质字符映射，不伪造上游存在瑕疵或截断记录的投影。"
+    [.mappedText]
+
+@[legal_model] def nvArt4p1_5Mapping : LegalModel.EnumerationMapping nvArt4p1_5Scope :=
+  nvArt4p1_5Scope.mapSingle "（五）为敌人指示攻击目标；"
+
+/-- 第4条第1款第（六）项原文映射。 -/
+@[legal_model, legal_non_action] inductive NvArt4p1_6Clause where
+  | mappedText
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt4p1_6Scope : LegalModel (List NvArt4p1_6Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 4) "1.6"
+    "（六）进行其他间谍活动。").literalModel
+    "第4条第1款第（六）项原文映射。"
+    "仅补齐原文实质字符映射，不伪造上游存在瑕疵或截断记录的投影。"
+    [.mappedText]
+
+@[legal_model] def nvArt4p1_6Mapping : LegalModel.EnumerationMapping nvArt4p1_6Scope :=
+  nvArt4p1_6Scope.mapSingle "（六）进行其他间谍活动。"
+
+/-- 第4条第2款规范对照投影（i_4[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt4p2Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt4p2Scope : LegalModel (List NvArt4p2Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 4) "2"
+    "间谍组织及其代理人在中华人民共和国领域内，或者利用中华人民共和国的公民、组织或者其他条件，从事针对第三国的间谍活动，危害中华人民共和国国家安全的，适用本法。").literalModel
+    "对应《反间谍法》第4条第2款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt4p2Mapping : LegalModel.EnumerationMapping nvArt4p2Scope :=
+  nvArt4p2Scope.mapSingle "间谍组织及其代理人在中华人民共和国领域内，或者利用中华人民共和国的公民、组织或者其他条件，从事针对第三国的间谍活动，危害中华人民共和国国家安全的，适用本法。"
+
+@[norm_projection] def nvArt4p2Projection :
+    LegalModel.EnumerationProjection nvArt4p2Scope :=
+  nvArt4p2Mapping.statement .composition "间谍组织及其代理人"
+    (decode := nvArt4p2Mapping.decodeExact
+      "在中华人民共和国领域内，或者利用中华人民共和国的公民、组织或者其他条件，从事针对第三国的间谍活动，危害中华人民共和国国家安全的，适用本法"
+      "间谍组织及其代理人在中华人民共和国领域内，或者利用中华人民共和国的公民、组织或者其他条件，从事针对第三国的间谍活动，危害中华人民共和国国家安全的，适用本法。")
+    (prerequisites := ["在中华人民共和国领域内，或者利用中华人民共和国的公民、组织或者其他条件", "从事针对第三国的间谍活动", "危害中华人民共和国国家安全"])
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第5条第1款规范对照投影（i_5[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt5p1Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt5p1Scope : LegalModel (List NvArt5p1Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 5) "1"
+    "国家建立反间谍工作协调机制，统筹协调反间谍工作中的重大事项，研究、解决反间谍工作中的重大问题。").literalModel
+    "对应《反间谍法》第5条第1款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt5p1Mapping : LegalModel.EnumerationMapping nvArt5p1Scope :=
+  nvArt5p1Scope.mapSingle "国家建立反间谍工作协调机制，统筹协调反间谍工作中的重大事项，研究、解决反间谍工作中的重大问题。"
+
+@[norm_projection] def nvArt5p1Projection :
+    LegalModel.EnumerationProjection nvArt5p1Scope :=
+  nvArt5p1Mapping.statement .authority "国家"
+    (decode := nvArt5p1Mapping.decodeExact
+      "建立反间谍工作协调机制，统筹协调反间谍工作中的重大事项，研究、解决反间谍工作中的重大问题"
+      "国家建立反间谍工作协调机制，统筹协调反间谍工作中的重大事项，研究、解决反间谍工作中的重大问题。")
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第6条第1款规范对照投影（i_6[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt6p1Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt6p1Scope : LegalModel (List NvArt6p1Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 6) "1"
+    "国家安全机关是反间谍工作的主管机关。").literalModel
+    "对应《反间谍法》第6条第1款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt6p1Mapping : LegalModel.EnumerationMapping nvArt6p1Scope :=
+  nvArt6p1Scope.mapSingle "国家安全机关是反间谍工作的主管机关。"
+
+@[norm_projection] def nvArt6p1Projection :
+    LegalModel.EnumerationProjection nvArt6p1Scope :=
+  nvArt6p1Mapping.statement .composition "国家安全机关"
+    (decode := nvArt6p1Mapping.decodeExact
+      "是反间谍工作的主管机关"
+      "国家安全机关是反间谍工作的主管机关。")
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第6条第2款规范对照投影（i_7[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt6p2Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt6p2Scope : LegalModel (List NvArt6p2Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 6) "2"
+    "公安、保密等有关部门和军队有关部门按照职责分工，密切配合，加强协调，依法做好有关工作。").literalModel
+    "对应《反间谍法》第6条第2款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt6p2Mapping : LegalModel.EnumerationMapping nvArt6p2Scope :=
+  nvArt6p2Scope.mapSingle "公安、保密等有关部门和军队有关部门按照职责分工，密切配合，加强协调，依法做好有关工作。"
+
+@[norm_projection] def nvArt6p2Projection :
+    LegalModel.EnumerationProjection nvArt6p2Scope :=
+  nvArt6p2Mapping.statement .duty "公安、保密等有关部门和军队有关部门"
+    (decode := nvArt6p2Mapping.decodeExact
+      "按照职责分工，密切配合，加强协调，依法做好有关工作"
+      "公安、保密等有关部门和军队有关部门按照职责分工，密切配合，加强协调，依法做好有关工作。")
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第7条第1款规范对照投影（i_8[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt7p1Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt7p1Scope : LegalModel (List NvArt7p1Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 7) "1"
+    "中华人民共和国公民有维护国家的安全、荣誉和利益的义务，不得有危害国家的安全、荣誉和利益的行为。").literalModel
+    "对应《反间谍法》第7条第1款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt7p1Mapping : LegalModel.EnumerationMapping nvArt7p1Scope :=
+  nvArt7p1Scope.mapSingle "中华人民共和国公民有维护国家的安全、荣誉和利益的义务，不得有危害国家的安全、荣誉和利益的行为。"
+
+@[norm_projection] def nvArt7p1Projection :
+    LegalModel.EnumerationProjection nvArt7p1Scope :=
+  nvArt7p1Mapping.statement .duty "中华人民共和国公民"
+    (decode := nvArt7p1Mapping.decodeExact
+      "有维护国家的安全、荣誉和利益的义务，不得有危害国家的安全、荣誉和利益的行为"
+      "中华人民共和国公民有维护国家的安全、荣誉和利益的义务，不得有危害国家的安全、荣誉和利益的行为。")
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第7条第2款规范对照投影（i_9[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt7p2Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt7p2Scope : LegalModel (List NvArt7p2Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 7) "2"
+    "一切国家机关和武装力量、各政党和各人民团体、企业事业组织和其他社会组织，都有防范、制止间谍行为，维护国家安全的义务。").literalModel
+    "对应《反间谍法》第7条第2款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt7p2Mapping : LegalModel.EnumerationMapping nvArt7p2Scope :=
+  nvArt7p2Scope.mapSingle "一切国家机关和武装力量、各政党和各人民团体、企业事业组织和其他社会组织，都有防范、制止间谍行为，维护国家安全的义务。"
+
+@[norm_projection] def nvArt7p2Projection :
+    LegalModel.EnumerationProjection nvArt7p2Scope :=
+  nvArt7p2Mapping.statement .duty "一切国家机关和武装力量、各政党和各人民团体、企业事业组织和其他社会组织"
+    (decode := nvArt7p2Mapping.decodeExact
+      "都有防范、制止间谍行为，维护国家安全的义务"
+      "一切国家机关和武装力量、各政党和各人民团体、企业事业组织和其他社会组织，都有防范、制止间谍行为，维护国家安全的义务。")
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第7条第3款规范对照投影（i_10[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt7p3Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt7p3Scope : LegalModel (List NvArt7p3Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 7) "3"
+    "国家安全机关在反间谍工作中必须依靠人民的支持，动员、组织人民防范、制止间谍行为。").literalModel
+    "对应《反间谍法》第7条第3款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt7p3Mapping : LegalModel.EnumerationMapping nvArt7p3Scope :=
+  nvArt7p3Scope.mapSingle "国家安全机关在反间谍工作中必须依靠人民的支持，动员、组织人民防范、制止间谍行为。"
+
+@[norm_projection] def nvArt7p3Projection :
+    LegalModel.EnumerationProjection nvArt7p3Scope :=
+  nvArt7p3Mapping.statement .duty "国家安全机关"
+    (decode := nvArt7p3Mapping.decodeExact
+      "在反间谍工作中必须依靠人民的支持，动员、组织人民防范、制止间谍行为"
+      "国家安全机关在反间谍工作中必须依靠人民的支持，动员、组织人民防范、制止间谍行为。")
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第8条第1款规范对照投影（i_11[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt8p1Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt8p1Scope : LegalModel (List NvArt8p1Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 8) "1"
+    "任何公民和组织都应当依法支持、协助反间谍工作，保守所知悉的国家秘密和反间谍工作秘密。").literalModel
+    "对应《反间谍法》第8条第1款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt8p1Mapping : LegalModel.EnumerationMapping nvArt8p1Scope :=
+  nvArt8p1Scope.mapSingle "任何公民和组织都应当依法支持、协助反间谍工作，保守所知悉的国家秘密和反间谍工作秘密。"
+
+@[norm_projection] def nvArt8p1Projection :
+    LegalModel.EnumerationProjection nvArt8p1Scope :=
+  nvArt8p1Mapping.statement .duty "任何公民和组织"
+    (decode := nvArt8p1Mapping.decodeExact
+      "都应当依法支持、协助反间谍工作，保守所知悉的国家秘密和反间谍工作秘密"
+      "任何公民和组织都应当依法支持、协助反间谍工作，保守所知悉的国家秘密和反间谍工作秘密。")
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第9条第1款逐字原文映射：上游记录将受保护对象置入施动主体栏位，仅补齐逐字原文映射而不签发投影。 -/
+@[legal_model, legal_non_action] inductive NvArt9p1LexClause where
+  | mappedText
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt9p1LexScope : LegalModel (List NvArt9p1LexClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 9) "1"
+    "国家对支持、协助反间谍工作的个人和组织给予保护。").literalModel
+    "对应第9条第1款原文实质字符映射。"
+    "上游记录将受保护对象置入施动主体栏位，仅补齐逐字原文映射而不签发投影。"
+    [.mappedText]
+
+@[legal_model] def nvArt9p1LexMapping : LegalModel.EnumerationMapping nvArt9p1LexScope :=
+  nvArt9p1LexScope.mapSingle "国家对支持、协助反间谍工作的个人和组织给予保护。"
+
+/-- 第9条第2款逐字原文映射：上游记录将受表彰奖励对象置入施动主体栏位，仅补齐逐字原文映射而不签发投影。 -/
+@[legal_model, legal_non_action] inductive NvArt9p2LexClause where
+  | mappedText
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt9p2LexScope : LegalModel (List NvArt9p2LexClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 9) "2"
+    "对举报间谍行为或者在反间谍工作中做出重大贡献的个人和组织，按照国家有关规定给予表彰和奖励。").literalModel
+    "对应第9条第2款原文实质字符映射。"
+    "上游记录将受表彰奖励对象置入施动主体栏位，仅补齐逐字原文映射而不签发投影。"
+    [.mappedText]
+
+@[legal_model] def nvArt9p2LexMapping : LegalModel.EnumerationMapping nvArt9p2LexScope :=
+  nvArt9p2LexScope.mapSingle "对举报间谍行为或者在反间谍工作中做出重大贡献的个人和组织，按照国家有关规定给予表彰和奖励。"
+
+/-- 第10条第1款逐字原文映射：上游记录将被动追责条款误标为义务模态并缩窄行为表述，仅补齐逐字原文映射而不签发投影。 -/
+@[legal_model, legal_non_action] inductive NvArt10p1LexClause where
+  | mappedText
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt10p1LexScope : LegalModel (List NvArt10p1LexClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 10) "1"
+    "境外机构、组织、个人实施或者指使、资助他人实施的，或者境内机构、组织、个人与境外机构、组织、个人相勾结实施的危害中华人民共和国国家安全的间谍行为，都必须受到法律追究。").literalModel
+    "对应第10条第1款原文实质字符映射。"
+    "上游记录将被动追责条款误标为义务模态并缩窄行为表述，仅补齐逐字原文映射而不签发投影。"
+    [.mappedText]
+
+@[legal_model] def nvArt10p1LexMapping : LegalModel.EnumerationMapping nvArt10p1LexScope :=
+  nvArt10p1LexScope.mapSingle "境外机构、组织、个人实施或者指使、资助他人实施的，或者境内机构、组织、个人与境外机构、组织、个人相勾结实施的危害中华人民共和国国家安全的间谍行为，都必须受到法律追究。"
+
+/-- 第11条第1款规范对照投影（i_15[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt11p1Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt11p1Scope : LegalModel (List NvArt11p1Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 11) "1"
+    "国家安全机关及其工作人员在工作中，应当严格依法办事，不得超越职权、滥用职权，不得侵犯个人和组织的合法权益。").literalModel
+    "对应《反间谍法》第11条第1款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt11p1Mapping : LegalModel.EnumerationMapping nvArt11p1Scope :=
+  nvArt11p1Scope.mapSingle "国家安全机关及其工作人员在工作中，应当严格依法办事，不得超越职权、滥用职权，不得侵犯个人和组织的合法权益。"
+
+@[norm_projection] def nvArt11p1Projection :
+    LegalModel.EnumerationProjection nvArt11p1Scope :=
+  nvArt11p1Mapping.statement .duty "国家安全机关及其工作人员"
+    (decode := nvArt11p1Mapping.decodeExact
+      "在工作中，应当严格依法办事，不得超越职权、滥用职权，不得侵犯个人和组织的合法权益"
+      "国家安全机关及其工作人员在工作中，应当严格依法办事，不得超越职权、滥用职权，不得侵犯个人和组织的合法权益。")
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第11条第2款规范对照投影（i_16[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt11p2Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt11p2Scope : LegalModel (List NvArt11p2Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 11) "2"
+    "国家安全机关及其工作人员依法履行反间谍工作职责获取的个人和组织的信息，只能用于反间谍工作。对属于国家秘密、工作秘密、商业秘密和个人隐私、个人信息的，应当保密。").literalModel
+    "对应《反间谍法》第11条第2款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt11p2Mapping : LegalModel.EnumerationMapping nvArt11p2Scope :=
+  nvArt11p2Scope.mapSingle "国家安全机关及其工作人员依法履行反间谍工作职责获取的个人和组织的信息，只能用于反间谍工作。对属于国家秘密、工作秘密、商业秘密和个人隐私、个人信息的，应当保密。"
+
+@[norm_projection] def nvArt11p2Projection :
+    LegalModel.EnumerationProjection nvArt11p2Scope :=
+  nvArt11p2Mapping.statement .duty "国家安全机关及其工作人员"
+    (decode := nvArt11p2Mapping.decodeExact
+      "依法履行反间谍工作职责获取的个人和组织的信息，只能用于反间谍工作。对属于国家秘密、工作秘密、商业秘密和个人隐私、个人信息的，应当保密"
+      "国家安全机关及其工作人员依法履行反间谍工作职责获取的个人和组织的信息，只能用于反间谍工作。对属于国家秘密、工作秘密、商业秘密和个人隐私、个人信息的，应当保密。")
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第12条第1款规范对照投影（i_17[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt12p1Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt12p1Scope : LegalModel (List NvArt12p1Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 12) "1"
+    "国家机关、人民团体、企业事业组织和其他社会组织承担本单位反间谍安全防范工作的主体责任，落实反间谍安全防范措施，对本单位的人员进行维护国家安全的教育，动员、组织本单位的人员防范、制止间谍行为。").literalModel
+    "对应《反间谍法》第12条第1款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt12p1Mapping : LegalModel.EnumerationMapping nvArt12p1Scope :=
+  nvArt12p1Scope.mapSingle "国家机关、人民团体、企业事业组织和其他社会组织承担本单位反间谍安全防范工作的主体责任，落实反间谍安全防范措施，对本单位的人员进行维护国家安全的教育，动员、组织本单位的人员防范、制止间谍行为。"
+
+@[norm_projection] def nvArt12p1Projection :
+    LegalModel.EnumerationProjection nvArt12p1Scope :=
+  nvArt12p1Mapping.statement .duty "国家机关、人民团体、企业事业组织和其他社会组织"
+    (decode := nvArt12p1Mapping.decodeExact
+      "承担本单位反间谍安全防范工作的主体责任，落实反间谍安全防范措施，对本单位的人员进行维护国家安全的教育，动员、组织本单位的人员防范、制止间谍行为"
+      "国家机关、人民团体、企业事业组织和其他社会组织承担本单位反间谍安全防范工作的主体责任，落实反间谍安全防范措施，对本单位的人员进行维护国家安全的教育，动员、组织本单位的人员防范、制止间谍行为。")
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第12条第2款规范对照投影（i_18[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt12p2Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt12p2Scope : LegalModel (List NvArt12p2Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 12) "2"
+    "地方各级人民政府、相关行业主管部门按照职责分工，管理本行政区域、本行业有关反间谍安全防范工作。").literalModel
+    "对应《反间谍法》第12条第2款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt12p2Mapping : LegalModel.EnumerationMapping nvArt12p2Scope :=
+  nvArt12p2Scope.mapSingle "地方各级人民政府、相关行业主管部门按照职责分工，管理本行政区域、本行业有关反间谍安全防范工作。"
+
+@[norm_projection] def nvArt12p2Projection :
+    LegalModel.EnumerationProjection nvArt12p2Scope :=
+  nvArt12p2Mapping.statement .duty "地方各级人民政府、相关行业主管部门"
+    (decode := nvArt12p2Mapping.decodeExact
+      "按照职责分工，管理本行政区域、本行业有关反间谍安全防范工作"
+      "地方各级人民政府、相关行业主管部门按照职责分工，管理本行政区域、本行业有关反间谍安全防范工作。")
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第12条第3款规范对照投影（i_19[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt12p3Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt12p3Scope : LegalModel (List NvArt12p3Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 12) "3"
+    "国家安全机关依法协调指导、监督检查反间谍安全防范工作。").literalModel
+    "对应《反间谍法》第12条第3款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt12p3Mapping : LegalModel.EnumerationMapping nvArt12p3Scope :=
+  nvArt12p3Scope.mapSingle "国家安全机关依法协调指导、监督检查反间谍安全防范工作。"
+
+@[norm_projection] def nvArt12p3Projection :
+    LegalModel.EnumerationProjection nvArt12p3Scope :=
+  nvArt12p3Mapping.statement .authority "国家安全机关"
+    (decode := nvArt12p3Mapping.decodeExact
+      "依法协调指导、监督检查反间谍安全防范工作"
+      "国家安全机关依法协调指导、监督检查反间谍安全防范工作。")
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第13条第1款规范对照投影（i_20[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt13p1Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt13p1Scope : LegalModel (List NvArt13p1Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 13) "1"
+    "各级人民政府和有关部门应当组织开展反间谍安全防范宣传教育，将反间谍安全防范知识纳入教育、培训、普法宣传内容，增强全民反间谍安全防范意识和国家安全素养。").literalModel
+    "对应《反间谍法》第13条第1款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt13p1Mapping : LegalModel.EnumerationMapping nvArt13p1Scope :=
+  nvArt13p1Scope.mapSingle "各级人民政府和有关部门应当组织开展反间谍安全防范宣传教育，将反间谍安全防范知识纳入教育、培训、普法宣传内容，增强全民反间谍安全防范意识和国家安全素养。"
+
+@[norm_projection] def nvArt13p1Projection :
+    LegalModel.EnumerationProjection nvArt13p1Scope :=
+  nvArt13p1Mapping.statement .duty "各级人民政府和有关部门"
+    (decode := nvArt13p1Mapping.decodeExact
+      "组织开展反间谍安全防范宣传教育，将反间谍安全防范知识纳入教育、培训、普法宣传内容，增强全民反间谍安全防范意识和国家安全素养"
+      "各级人民政府和有关部门应当组织开展反间谍安全防范宣传教育，将反间谍安全防范知识纳入教育、培训、普法宣传内容，增强全民反间谍安全防范意识和国家安全素养。")
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第13条第2款规范对照投影（i_21[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt13p2Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt13p2Scope : LegalModel (List NvArt13p2Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 13) "2"
+    "新闻、广播、电视、文化、互联网信息服务等单位，应当面向社会有针对性地开展反间谍宣传教育。").literalModel
+    "对应《反间谍法》第13条第2款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt13p2Mapping : LegalModel.EnumerationMapping nvArt13p2Scope :=
+  nvArt13p2Scope.mapSingle "新闻、广播、电视、文化、互联网信息服务等单位，应当面向社会有针对性地开展反间谍宣传教育。"
+
+@[norm_projection] def nvArt13p2Projection :
+    LegalModel.EnumerationProjection nvArt13p2Scope :=
+  nvArt13p2Mapping.statement .duty "新闻、广播、电视、文化、互联网信息服务等单位"
+    (decode := nvArt13p2Mapping.decodeExact
+      "面向社会有针对性地开展反间谍宣传教育"
+      "新闻、广播、电视、文化、互联网信息服务等单位，应当面向社会有针对性地开展反间谍宣传教育。")
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第13条第3款规范对照投影（i_22[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt13p3Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt13p3Scope : LegalModel (List NvArt13p3Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 13) "3"
+    "国家安全机关应当根据反间谍安全防范形势，指导有关单位开展反间谍宣传教育活动，提高防范意识和能力。").literalModel
+    "对应《反间谍法》第13条第3款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt13p3Mapping : LegalModel.EnumerationMapping nvArt13p3Scope :=
+  nvArt13p3Scope.mapSingle "国家安全机关应当根据反间谍安全防范形势，指导有关单位开展反间谍宣传教育活动，提高防范意识和能力。"
+
+@[norm_projection] def nvArt13p3Projection :
+    LegalModel.EnumerationProjection nvArt13p3Scope :=
+  nvArt13p3Mapping.statement .duty "国家安全机关"
+    (decode := nvArt13p3Mapping.decodeExact
+      "根据反间谍安全防范形势，指导有关单位开展反间谍宣传教育活动，提高防范意识和能力"
+      "国家安全机关应当根据反间谍安全防范形势，指导有关单位开展反间谍宣传教育活动，提高防范意识和能力。")
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第14条第1款规范对照投影（i_23[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt14p1Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt14p1Scope : LegalModel (List NvArt14p1Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 14) "1"
+    "任何个人和组织都不得非法获取、持有属于国家秘密的文件、数据、资料、物品。").literalModel
+    "对应《反间谍法》第14条第1款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt14p1Mapping : LegalModel.EnumerationMapping nvArt14p1Scope :=
+  nvArt14p1Scope.mapSingle "任何个人和组织都不得非法获取、持有属于国家秘密的文件、数据、资料、物品。"
+
+@[norm_projection] def nvArt14p1Projection :
+    LegalModel.EnumerationProjection nvArt14p1Scope :=
+  nvArt14p1Mapping.statement .prohibition "任何个人和组织"
+    (decode := nvArt14p1Mapping.decodeExact
+      "非法获取、持有属于国家秘密的文件、数据、资料、物品"
+      "任何个人和组织都不得非法获取、持有属于国家秘密的文件、数据、资料、物品。")
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第15条第1款规范对照投影（i_24[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt15p1r0Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt15p1r0Scope : LegalModel (List NvArt15p1r0Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 15) "1"
+    "任何个人和组织都不得非法生产、销售、持有、使用间谍活动特殊需要的专用间谍器材。").literalModel
+    "对应《反间谍法》第15条第1款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt15p1r0Mapping : LegalModel.EnumerationMapping nvArt15p1r0Scope :=
+  nvArt15p1r0Scope.mapSingle "任何个人和组织都不得非法生产、销售、持有、使用间谍活动特殊需要的专用间谍器材。"
+
+@[norm_projection] def nvArt15p1r0Projection :
+    LegalModel.EnumerationProjection nvArt15p1r0Scope :=
+  nvArt15p1r0Mapping.statement .prohibition "任何个人和组织"
+    (decode := nvArt15p1r0Mapping.decodeExact
+      "非法生产、销售、持有、使用间谍活动特殊需要的专用间谍器材"
+      "任何个人和组织都不得非法生产、销售、持有、使用间谍活动特殊需要的专用间谍器材。")
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第15条第1款逐字原文映射：上游结构化字段遗漏“依照国家有关规定”，仅补齐逐字原文映射而不签发投影。 -/
+@[legal_model, legal_non_action] inductive NvArt15p1r1LexClause where
+  | mappedText
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt15p1r1LexScope : LegalModel (List NvArt15p1r1LexClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 15) "1"
+    "专用间谍器材由国务院国家安全主管部门依照国家有关规定确认。").literalModel
+    "对应第15条第1款原文实质字符映射。"
+    "上游结构化字段遗漏“依照国家有关规定”，仅补齐逐字原文映射而不签发投影。"
+    [.mappedText]
+
+@[legal_model] def nvArt15p1r1LexMapping : LegalModel.EnumerationMapping nvArt15p1r1LexScope :=
+  nvArt15p1r1LexScope.mapSingle "专用间谍器材由国务院国家安全主管部门依照国家有关规定确认。"
+
+/-- 第16条第1款规范对照投影（i_25[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt16p1r0Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt16p1r0Scope : LegalModel (List NvArt16p1r0Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 16) "1"
+    "任何公民和组织发现间谍行为，应当及时向国家安全机关举报；").literalModel
+    "对应《反间谍法》第16条第1款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt16p1r0Mapping : LegalModel.EnumerationMapping nvArt16p1r0Scope :=
+  nvArt16p1r0Scope.mapSingle "任何公民和组织发现间谍行为，应当及时向国家安全机关举报；"
+
+@[norm_projection] def nvArt16p1r0Projection :
+    LegalModel.EnumerationProjection nvArt16p1r0Scope :=
+  nvArt16p1r0Mapping.statement .duty "任何公民和组织"
+    (decode := nvArt16p1r0Mapping.decodeExact
+      "及时向国家安全机关举报发现的间谍行为"
+      "任何公民和组织发现间谍行为，应当及时向国家安全机关举报；")
+    (prerequisites := ["发现间谍行为"])
+    (proceduralTiming := some "及时")
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第16条第1款规范对照投影（i_25[1]）。 -/
+@[legal_model, legal_non_action] inductive NvArt16p1r1Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt16p1r1Scope : LegalModel (List NvArt16p1r1Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 16) "1"
+    "向公安机关等其他国家机关、组织举报的，相关国家机关、组织应当立即移送国家安全机关处理。").literalModel
+    "对应《反间谍法》第16条第1款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt16p1r1Mapping : LegalModel.EnumerationMapping nvArt16p1r1Scope :=
+  nvArt16p1r1Scope.mapSingle "向公安机关等其他国家机关、组织举报的，相关国家机关、组织应当立即移送国家安全机关处理。"
+
+@[norm_projection] def nvArt16p1r1Projection :
+    LegalModel.EnumerationProjection nvArt16p1r1Scope :=
+  nvArt16p1r1Mapping.statement .duty "公安机关等其他国家机关、组织"
+    (decode := nvArt16p1r1Mapping.decodeExact
+      "立即移送国家安全机关处理"
+      "向公安机关等其他国家机关、组织举报的，相关国家机关、组织应当立即移送国家安全机关处理。")
+    (prerequisites := ["公民和组织向公安机关等其他国家机关、组织举报间谍行为"])
+    (proceduralTiming := some "立即")
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第16条第2款规范对照投影（i_26[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt16p2Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt16p2Scope : LegalModel (List NvArt16p2Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 16) "2"
+    "国家安全机关应当将受理举报的电话、信箱、网络平台等向社会公开，依法及时处理举报信息，并为举报人保密。").literalModel
+    "对应《反间谍法》第16条第2款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt16p2Mapping : LegalModel.EnumerationMapping nvArt16p2Scope :=
+  nvArt16p2Scope.mapSingle "国家安全机关应当将受理举报的电话、信箱、网络平台等向社会公开，依法及时处理举报信息，并为举报人保密。"
+
+@[norm_projection] def nvArt16p2Projection :
+    LegalModel.EnumerationProjection nvArt16p2Scope :=
+  nvArt16p2Mapping.statement .duty "国家安全机关"
+    (decode := nvArt16p2Mapping.decodeExact
+      "将受理举报的电话、信箱、网络平台等向社会公开，依法及时处理举报信息，并为举报人保密"
+      "国家安全机关应当将受理举报的电话、信箱、网络平台等向社会公开，依法及时处理举报信息，并为举报人保密。")
+    (proceduralTiming := some "及时")
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第17条第1款规范对照投影（i_27[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt17p1Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt17p1Scope : LegalModel (List NvArt17p1Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 17) "1"
+    "国家建立反间谍安全防范重点单位管理制度。").literalModel
+    "对应《反间谍法》第17条第1款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt17p1Mapping : LegalModel.EnumerationMapping nvArt17p1Scope :=
+  nvArt17p1Scope.mapSingle "国家建立反间谍安全防范重点单位管理制度。"
+
+@[norm_projection] def nvArt17p1Projection :
+    LegalModel.EnumerationProjection nvArt17p1Scope :=
+  nvArt17p1Mapping.statement .other "国家"
+    (decode := nvArt17p1Mapping.decodeExact
+      "建立反间谍安全防范重点单位管理制度"
+      "国家建立反间谍安全防范重点单位管理制度。")
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第17条第2款规范对照投影（i_28[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt17p2Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt17p2Scope : LegalModel (List NvArt17p2Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 17) "2"
+    "反间谍安全防范重点单位应当建立反间谍安全防范工作制度，履行反间谍安全防范工作要求，明确内设职能部门和人员承担反间谍安全防范职责。").literalModel
+    "对应《反间谍法》第17条第2款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt17p2Mapping : LegalModel.EnumerationMapping nvArt17p2Scope :=
+  nvArt17p2Scope.mapSingle "反间谍安全防范重点单位应当建立反间谍安全防范工作制度，履行反间谍安全防范工作要求，明确内设职能部门和人员承担反间谍安全防范职责。"
+
+@[norm_projection] def nvArt17p2Projection :
+    LegalModel.EnumerationProjection nvArt17p2Scope :=
+  nvArt17p2Mapping.statement .duty "反间谍安全防范重点单位"
+    (decode := nvArt17p2Mapping.decodeExact
+      "建立反间谍安全防范工作制度，履行反间谍安全防范工作要求，明确内设职能部门和人员承担反间谍安全防范职责"
+      "反间谍安全防范重点单位应当建立反间谍安全防范工作制度，履行反间谍安全防范工作要求，明确内设职能部门和人员承担反间谍安全防范职责。")
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第18条第1款规范对照投影（i_29[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt18p1Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt18p1Scope : LegalModel (List NvArt18p1Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 18) "1"
+    "反间谍安全防范重点单位应当加强对工作人员反间谍安全防范的教育和管理，对离岗离职人员脱密期内履行反间谍安全防范义务的情况进行监督检查。").literalModel
+    "对应《反间谍法》第18条第1款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt18p1Mapping : LegalModel.EnumerationMapping nvArt18p1Scope :=
+  nvArt18p1Scope.mapSingle "反间谍安全防范重点单位应当加强对工作人员反间谍安全防范的教育和管理，对离岗离职人员脱密期内履行反间谍安全防范义务的情况进行监督检查。"
+
+@[norm_projection] def nvArt18p1Projection :
+    LegalModel.EnumerationProjection nvArt18p1Scope :=
+  nvArt18p1Mapping.statement .duty "反间谍安全防范重点单位"
+    (decode := nvArt18p1Mapping.decodeExact
+      "加强对工作人员反间谍安全防范的教育和管理，对离岗离职人员脱密期内履行反间谍安全防范义务的情况进行监督检查"
+      "反间谍安全防范重点单位应当加强对工作人员反间谍安全防范的教育和管理，对离岗离职人员脱密期内履行反间谍安全防范义务的情况进行监督检查。")
+    (proceduralTiming := some "脱密期内")
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第19条第1款规范对照投影（i_30[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt19p1Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt19p1Scope : LegalModel (List NvArt19p1Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 19) "1"
+    "反间谍安全防范重点单位应当加强对涉密事项、场所、载体等的日常安全防范管理，采取隔离加固、封闭管理、设置警戒等反间谍物理防范措施。").literalModel
+    "对应《反间谍法》第19条第1款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt19p1Mapping : LegalModel.EnumerationMapping nvArt19p1Scope :=
+  nvArt19p1Scope.mapSingle "反间谍安全防范重点单位应当加强对涉密事项、场所、载体等的日常安全防范管理，采取隔离加固、封闭管理、设置警戒等反间谍物理防范措施。"
+
+@[norm_projection] def nvArt19p1Projection :
+    LegalModel.EnumerationProjection nvArt19p1Scope :=
+  nvArt19p1Mapping.statement .duty "反间谍安全防范重点单位"
+    (decode := nvArt19p1Mapping.decodeExact
+      "加强对涉密事项、场所、载体等的日常安全防范管理，采取隔离加固、封闭管理、设置警戒等反间谍物理防范措施"
+      "反间谍安全防范重点单位应当加强对涉密事项、场所、载体等的日常安全防范管理，采取隔离加固、封闭管理、设置警戒等反间谍物理防范措施。")
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第20条第1款规范对照投影（i_31[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt20p1Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt20p1Scope : LegalModel (List NvArt20p1Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 20) "1"
+    "反间谍安全防范重点单位应当按照反间谍技术防范的要求和标准，采取相应的技术措施和其他必要措施，加强对要害部门部位、网络设施、信息系统的反间谍技术防范。").literalModel
+    "对应《反间谍法》第20条第1款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt20p1Mapping : LegalModel.EnumerationMapping nvArt20p1Scope :=
+  nvArt20p1Scope.mapSingle "反间谍安全防范重点单位应当按照反间谍技术防范的要求和标准，采取相应的技术措施和其他必要措施，加强对要害部门部位、网络设施、信息系统的反间谍技术防范。"
+
+@[norm_projection] def nvArt20p1Projection :
+    LegalModel.EnumerationProjection nvArt20p1Scope :=
+  nvArt20p1Mapping.statement .duty "反间谍安全防范重点单位"
+    (decode := nvArt20p1Mapping.decodeExact
+      "按照反间谍技术防范的要求和标准，采取相应的技术措施和其他必要措施，加强对要害部门部位、网络设施、信息系统的反间谍技术防范"
+      "反间谍安全防范重点单位应当按照反间谍技术防范的要求和标准，采取相应的技术措施和其他必要措施，加强对要害部门部位、网络设施、信息系统的反间谍技术防范。")
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第21条第1款规范对照投影（i_32[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt21p1Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt21p1Scope : LegalModel (List NvArt21p1Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 21) "1"
+    "在重要国家机关、国防军工单位和其他重要涉密单位以及重要军事设施的周边安全控制区域内新建、改建、扩建建设项目的，由国家安全机关实施涉及国家安全事项的建设项目许可。").literalModel
+    "对应《反间谍法》第21条第1款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt21p1Mapping : LegalModel.EnumerationMapping nvArt21p1Scope :=
+  nvArt21p1Scope.mapSingle "在重要国家机关、国防军工单位和其他重要涉密单位以及重要军事设施的周边安全控制区域内新建、改建、扩建建设项目的，由国家安全机关实施涉及国家安全事项的建设项目许可。"
+
+@[norm_projection] def nvArt21p1Projection :
+    LegalModel.EnumerationProjection nvArt21p1Scope :=
+  nvArt21p1Mapping.statement .authority "国家安全机关"
+    (decode := nvArt21p1Mapping.decodeExact
+      "实施涉及国家安全事项的建设项目许可"
+      "在重要国家机关、国防军工单位和其他重要涉密单位以及重要军事设施的周边安全控制区域内新建、改建、扩建建设项目的，由国家安全机关实施涉及国家安全事项的建设项目许可。")
+    (prerequisites := ["在重要国家机关、国防军工单位和其他重要涉密单位以及重要军事设施的周边安全控制区域内新建、改建、扩建建设项目"])
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第21条第2款规范对照投影（i_33[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt21p2Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt21p2Scope : LegalModel (List NvArt21p2Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 21) "2"
+    "县级以上地方各级人民政府编制国民经济和社会发展规划、国土空间规划等有关规划，应当充分考虑国家安全因素和划定的安全控制区域，征求国家安全机关的意见。").literalModel
+    "对应《反间谍法》第21条第2款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt21p2Mapping : LegalModel.EnumerationMapping nvArt21p2Scope :=
+  nvArt21p2Scope.mapSingle "县级以上地方各级人民政府编制国民经济和社会发展规划、国土空间规划等有关规划，应当充分考虑国家安全因素和划定的安全控制区域，征求国家安全机关的意见。"
+
+@[norm_projection] def nvArt21p2Projection :
+    LegalModel.EnumerationProjection nvArt21p2Scope :=
+  nvArt21p2Mapping.statement .duty "县级以上地方各级人民政府"
+    (decode := nvArt21p2Mapping.decodeExact
+      "编制国民经济和社会发展规划、国土空间规划等有关规划时，充分考虑国家安全因素和划定的安全控制区域，征求国家安全机关的意见"
+      "县级以上地方各级人民政府编制国民经济和社会发展规划、国土空间规划等有关规划，应当充分考虑国家安全因素和划定的安全控制区域，征求国家安全机关的意见。")
+    (prerequisites := ["编制国民经济和社会发展规划、国土空间规划等有关规划"])
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第21条第3款规范对照投影（i_34[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt21p3Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt21p3Scope : LegalModel (List NvArt21p3Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 21) "3"
+    "安全控制区域的划定应当统筹发展和安全，坚持科学合理、确有必要的原则，由国家安全机关会同发展改革、自然资源、住房城乡建设、保密、国防科技工业等部门以及军队有关部门共同划定，报省、自治区、直辖市人民政府批准并动态调整。").literalModel
+    "对应《反间谍法》第21条第3款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt21p3Mapping : LegalModel.EnumerationMapping nvArt21p3Scope :=
+  nvArt21p3Scope.mapSingle "安全控制区域的划定应当统筹发展和安全，坚持科学合理、确有必要的原则，由国家安全机关会同发展改革、自然资源、住房城乡建设、保密、国防科技工业等部门以及军队有关部门共同划定，报省、自治区、直辖市人民政府批准并动态调整。"
+
+@[norm_projection] def nvArt21p3Projection :
+    LegalModel.EnumerationProjection nvArt21p3Scope :=
+  nvArt21p3Mapping.statement .procedure "国家安全机关会同发展改革、自然资源、住房城乡建设、保密、国防科技工业等部门以及军队有关部门"
+    (decode := nvArt21p3Mapping.decodeExact
+      "共同划定安全控制区域，报省、自治区、直辖市人民政府批准并动态调整"
+      "安全控制区域的划定应当统筹发展和安全，坚持科学合理、确有必要的原则，由国家安全机关会同发展改革、自然资源、住房城乡建设、保密、国防科技工业等部门以及军队有关部门共同划定，报省、自治区、直辖市人民政府批准并动态调整。")
+    (prerequisites := ["安全控制区域的划定应当统筹发展和安全，坚持科学合理、确有必要的原则"])
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第21条第4款规范对照投影（i_35[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt21p4Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt21p4Scope : LegalModel (List NvArt21p4Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 21) "4"
+    "涉及国家安全事项的建设项目许可的具体实施办法，由国务院国家安全主管部门会同有关部门制定。").literalModel
+    "对应《反间谍法》第21条第4款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt21p4Mapping : LegalModel.EnumerationMapping nvArt21p4Scope :=
+  nvArt21p4Scope.mapSingle "涉及国家安全事项的建设项目许可的具体实施办法，由国务院国家安全主管部门会同有关部门制定。"
+
+@[norm_projection] def nvArt21p4Projection :
+    LegalModel.EnumerationProjection nvArt21p4Scope :=
+  nvArt21p4Mapping.statement .procedure "国务院国家安全主管部门会同有关部门"
+    (decode := nvArt21p4Mapping.decodeExact
+      "制定涉及国家安全事项的建设项目许可的具体实施办法"
+      "涉及国家安全事项的建设项目许可的具体实施办法，由国务院国家安全主管部门会同有关部门制定。")
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第22条第1款规范对照投影（i_36[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt22p1Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt22p1Scope : LegalModel (List NvArt22p1Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 22) "1"
+    "国家安全机关根据反间谍工作需要，可以会同有关部门制定反间谍技术防范标准，指导有关单位落实反间谍技术防范措施，对存在隐患的单位，经过严格的批准手续，可以进行反间谍技术防范检查和检测。").literalModel
+    "对应《反间谍法》第22条第1款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt22p1Mapping : LegalModel.EnumerationMapping nvArt22p1Scope :=
+  nvArt22p1Scope.mapSingle "国家安全机关根据反间谍工作需要，可以会同有关部门制定反间谍技术防范标准，指导有关单位落实反间谍技术防范措施，对存在隐患的单位，经过严格的批准手续，可以进行反间谍技术防范检查和检测。"
+
+@[norm_projection] def nvArt22p1Projection :
+    LegalModel.EnumerationProjection nvArt22p1Scope :=
+  nvArt22p1Mapping.statement .authority "国家安全机关"
+    (decode := nvArt22p1Mapping.decodeExact
+      "会同有关部门制定反间谍技术防范标准，指导有关单位落实反间谍技术防范措施，对存在隐患的单位，经过严格的批准手续，进行反间谍技术防范检查和检测"
+      "国家安全机关根据反间谍工作需要，可以会同有关部门制定反间谍技术防范标准，指导有关单位落实反间谍技术防范措施，对存在隐患的单位，经过严格的批准手续，可以进行反间谍技术防范检查和检测。")
+    (prerequisites := ["根据反间谍工作需要", "对存在隐患的单位", "经过严格的批准手续"])
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
 
 end CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageScopeAndPrevention

@@ -123,6 +123,11 @@ theorem records_iff (r : Records) :
     r.truthful = .established ∧ r.complete = .established := by
   simp [recordsDuty, FactStatus.all_eq_established_iff]
 
+theorem records_status (r : Records) :
+    recordsDuty.expected r = FactStatus.all
+      [r.consumptionSystem, r.analysisSystem, r.meteredByKind,
+       r.countedByKind, r.truthful, r.complete] := rfl
+
 /-- 年综合能源消费总量为分子除以正分母，单位为吨标准煤。缺证传 none。 -/
 @[legal_model] structure UnitFacts where
   annual : Option (Nat × {d : Nat // 0 < d})

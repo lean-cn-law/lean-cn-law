@@ -164,6 +164,13 @@ theorem missing_count (h : Background → FactStatus) (e p : FactStatus) :
      | .negated, .established => .undetermined
      | _, _ => obtained.and (registered.and (withinScope site))⟩
 
+/-- 中医专长人员须取得资格、按考核内容注册并在相应范围内执业，资格否而注册是时待核。 -/
+theorem practice_status (obtained registered : FactStatus) (scope : Setting → FactStatus) (site : Setting) :
+    practice.expected obtained registered scope site =
+      if obtained = .negated ∧ registered = .established then .undetermined
+      else FactStatus.all [obtained, registered, scope site] := by
+  cases obtained <;> cases registered <;> simp [practice, FactStatus.all, FactStatus.and_established]
+
 theorem practice_iff (q r : FactStatus) (w : Setting → FactStatus) (s : Setting) :
     practice.expected q r w s = .established ↔
       q = .established ∧ r = .established ∧ w s = .established := by
@@ -216,6 +223,14 @@ example : authenticOrigin.expected
    fun medical supplied need inside =>
      if medical = .established then supplied.not.and (need.and inside) else .undetermined⟩
 
+/-- 医疗机构可因本机构医师处方需要在院内炮制使用市场未供应的饮片。 -/
+theorem inHouse_status (medical supplied need inside : FactStatus) :
+    inHouse.expected medical supplied need inside =
+      match medical with
+      | .established => FactStatus.all [supplied.not, need, inside]
+      | _ => .undetermined := by
+  cases medical <;> simp [inHouse, FactStatus.all, FactStatus.and_established]
+
 theorem in_house_iff (m s n i : FactStatus) :
     inHouse.expected m s n i = .established ↔
       m = .established ∧ s = .negated ∧ n = .established ∧ i = .established := by
@@ -230,6 +245,14 @@ theorem in_house_iff (m s n i : FactStatus) :
      scopeNote := "只查本句的义务触发事实，主体不符时未定。"
      externalFacts := ["医疗机构身份、实际炮制。"] },
    fun medical processed => if medical = .established then processed else .undetermined⟩
+
+/-- 医疗机构炮制饮片触发备案义务，机构身份未确认时保留待核。 -/
+theorem filingDuty_status (medical processed : FactStatus) :
+    filingDuty.expected medical processed =
+      match medical with
+      | .established => processed
+      | _ => .undetermined := by
+  cases medical <;> cases processed <;> decide
 
 /-- 仅核实际炮制的医疗机构是否缺备案。无可确认的受理机关时，履行情况单独待核。 -/
 @[legal_model] def filingOmission :
@@ -264,6 +287,14 @@ theorem permission_and_omission (a : FactStatus) :
      externalFacts := ["医疗机构身份、临床用药需要、本机构医师处方。"] },
    fun medical clinical prescription =>
      if medical = .established then clinical.and prescription else .undetermined⟩
+
+/-- 医疗机构再加工饮片须同时有临床需要和本机构医师处方。 -/
+theorem reprocessing_status (medical clinical prescription : FactStatus) :
+    reprocessing.expected medical clinical prescription =
+      match medical with
+      | .established => FactStatus.all [clinical, prescription]
+      | _ => .undetermined := by
+  cases medical <;> cases clinical <;> cases prescription <;> decide
 
 theorem supplied_reprocessing (n i : FactStatus) :
     inHouse.expected .established .established n i = .negated ∧
@@ -359,6 +390,14 @@ theorem distinct_filings (p : Maker → FactStatus) (a : FactStatus) :
      externalFacts := ["省级以上人民政府中医药主管部门身份、本行政区域、重要学术价值。"] },
    fun competent localSubject valuable =>
      if competent = .established then localSubject.and valuable else .undetermined⟩
+
+/-- 省级以上中医药主管部门对本区域内有重要学术价值的对象负遴选义务。 -/
+theorem selection_status (competent localSubject valuable : FactStatus) :
+    selection.expected competent localSubject valuable =
+      match competent with
+      | .established => FactStatus.all [localSubject, valuable]
+      | _ => .undetermined := by
+  cases competent <;> cases localSubject <;> cases valuable <;> decide
 
 theorem selection_iff (c l v : FactStatus) :
     selection.expected c l v = .established ↔

@@ -10,7 +10,7 @@ liability for maritime claims. The article texts used here come from the pinned 
 compared with the [official revised text published by the National People's Congress](http://www.npc.gov.cn/npc/c2/c30834/202510/t20251028_449061.html)
 (2025-10-28); the enactment date and revising session were checked against the Presidential Order.
 
-[Lean model](../../../CnLaw/Semantics/CivilCommercial/Maritime/Limitation.lean), module and namespace
+[Lean model](../../../../CnLaw/Semantics/CivilCommercial/Maritime/Limitation.lean), module and namespace
 `CnLaw.Semantics.Maritime.Limitation`. Only the computable relations listed below are
 tested. Unverified external facts stay unresolved, and a negative finding covers only the route tested.
 

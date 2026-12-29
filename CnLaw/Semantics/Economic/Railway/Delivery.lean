@@ -24,6 +24,13 @@ open FactStatus
      externalFacts := ["抢险救灾用途、其他国家优先规定的适用。"] },
    fun relief designated => relief.or designated⟩
 
+/-- 救灾物资或其他指定物资任一成立即优先，两者均否才排除。 -/
+theorem priority_status (relief designated : FactStatus) :
+    priority.expected relief designated =
+      if relief = .established ∨ designated = .established then .established
+      else if relief = .negated ∧ designated = .negated then .negated else .undetermined := by
+  cases relief <;> cases designated <;> rfl
+
 @[legal_model] def inclusion : LegalModel (FactStatus → FactStatus → FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_05_009", "2015-04-24"⟩ 15 "3"
        "地方铁路运输的物资需要经由国家铁路运输的，其运输计划应当纳入国家铁路的运输计划。"
@@ -32,6 +39,13 @@ open FactStatus
      scopeNote := "只判断本款纳入事由。"
      externalFacts := ["地方铁路运输及必经国家铁路的事实。"] },
    fun localRail viaNational => localRail.and viaNational⟩
+
+/-- 地方铁路物资且须经国家铁路才纳入计划，任一要件排除即否定。 -/
+theorem inclusion_status (localRail viaNational : FactStatus) :
+    inclusion.expected localRail viaNational =
+      if localRail = .established ∧ viaNational = .established then .established
+      else if localRail = .negated ∨ viaNational = .negated then .negated else .undetermined := by
+  cases localRail <;> cases viaNational <;> rfl
 
 /-- 纳入国家计划不依赖物资的优先性，反向也不成立。 -/
 theorem independent_plans (other via : FactStatus) :
@@ -121,6 +135,13 @@ theorem inspection_split (d : FactStatus) :
      let standard := national.or industry
      (needed.and standard, needed.and standard.not)⟩
 
+/-- 两条包装路径都以需要包装为前提，国家与行业标准均无才适用妥善包装。 -/
+theorem packing_status (needed national industry : FactStatus) :
+    packing.expected needed national industry =
+      ((needed.and national).or (needed.and industry),
+       needed.and (national.not.and industry.not)) := by
+  cases needed <;> cases national <;> cases industry <;> rfl
+
 theorem fallback_iff (p n i : FactStatus) :
     (packing.expected p n i).2 = .established ↔
       p = .established ∧ n = .negated ∧ i = .negated := by
@@ -159,6 +180,13 @@ theorem storage_without_arrears (a b l : FactStatus) :
      scopeNote := "不选择具体接收机关。"
      externalFacts := ["危险属性、规定限制运输的属性。"] },
    fun dangerous restricted => dangerous.or restricted⟩
+
+/-- 危险或限运任一成立即须移交，两者均否才排除。 -/
+theorem transfer_status (dangerous restricted : FactStatus) :
+    transfer.expected dangerous restricted =
+      if dangerous = .established ∨ restricted = .established then .established
+      else if dangerous = .negated ∧ restricted = .negated then .negated else .undetermined := by
+  cases dangerous <;> cases restricted <;> rfl
 
 /-- 一段等待期。已满通常期限无须再查缩短，未满时不能自定短期。 -/
 @[legal_model] def waitPeriod :

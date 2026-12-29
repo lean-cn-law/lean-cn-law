@@ -39,13 +39,65 @@ class ReviewEvidenceTests(unittest.TestCase):
             "author": {"login": "sample-author"},
             "reviews": {"pageInfo": {"hasPreviousPage": False}, "nodes": list(reviews)},
             "latestOpinionatedReviews": {"pageInfo": {"hasNextPage": False}, "nodes": []},
-            "commits": {"nodes": [{"commit": {"statusCheckRollup": {
+            "commits": {"nodes": [{"commit": {"oid": HEAD, "statusCheckRollup": {
                 "state": "SUCCESS", "contexts": {"pageInfo": {"hasNextPage": False}, "nodes": [
                     {"name": name, "status": "COMPLETED", "conclusion": "SUCCESS"}
                     for name in ("verify", "verify-national")
                 ]},
             }}}]},
         }
+
+    def test_positive_ci_evidence_requires_exact_current_head(self):
+        for oid in (OLD, None, HEAD[:8]):
+            with self.subTest(oid=oid):
+                node = self.node(self.review())
+                node["commits"]["nodes"][0]["commit"]["oid"] = oid
+                meta = rsi._review_metadata(node)
+                self.assertEqual(meta["checks"], "RECHECK")
+                self.assertEqual(meta["checks_detail"], "UNKNOWN")
+                self.assertEqual(rsi.review_stage(meta), "Check CI")
+        meta = rsi._review_metadata(self.node(self.review()))
+        self.assertEqual(meta["checks"], "SUCCESS")
+        self.assertEqual(rsi.review_stage(meta), "Independent audit converged")
+
+    def test_duplicate_same_name_required_checks_block_converged_review_stage(self):
+        for name in ("verify", "verify-national"):
+            for extra_conclusion in ("SKIPPED", "NEUTRAL", "SUCCESS"):
+                with self.subTest(name=name, extra_conclusion=extra_conclusion):
+                    node = self.node(self.review())
+                    nodes = node["commits"]["nodes"][0]["commit"]["statusCheckRollup"]["contexts"]["nodes"]
+                    nodes.append({"name": name, "status": "COMPLETED", "conclusion": extra_conclusion})
+                    meta = rsi._review_metadata(node)
+                    self.assertEqual(meta["checks"], "RECHECK")
+                    self.assertEqual(meta["checks_detail"], "OTHER")
+                    self.assertEqual(rsi.review_stage(meta), "Check CI")
+
+    def test_stale_action_required_or_missing_checks_not_current_fork_evidence(self):
+        for mode in ("ACTION_REQUIRED", "MISSING"):
+            node = self.node(self.review())
+            node["isCrossRepository"] = True
+            commit = node["commits"]["nodes"][0]["commit"]
+            commit["oid"] = OLD
+            if mode == "ACTION_REQUIRED":
+                commit["statusCheckRollup"]["state"] = "ACTION_REQUIRED"
+                commit["statusCheckRollup"]["contexts"]["nodes"][0]["conclusion"] = "ACTION_REQUIRED"
+            else:
+                commit["statusCheckRollup"] = None
+            meta = rsi._review_metadata(node)
+            self.assertEqual(meta["checks_detail"], "UNKNOWN")
+            self.assertEqual(meta["checks"], "RECHECK")
+            self.assertEqual(rsi.review_stage(meta), "Check CI")
+            commit["oid"] = HEAD
+            current = rsi._review_metadata(node)
+            self.assertEqual(current["checks_detail"], mode)
+            metrics = rsi.compute_rsi_metrics({
+                "repo": "other/repo", "generated_at": "2026-12-24T07:30:00Z",
+                "open_prs": [
+                    {"number": 1, "draft": False, "author": "a", "labels": [], **meta},
+                    {"number": 2, "draft": False, "author": "a", "labels": [], **current},
+                ],
+            })
+            self.assertEqual(metrics.backlog_triage["external_fork_awaiting_ci"], [2])
 
     def test_semantics_and_proof_evidence_before_core(self):
         body = f"""### Independent PR Audit (`{HEAD}`)
@@ -333,7 +385,7 @@ class ReviewEvidenceV2Tests(unittest.TestCase):
             "author": {"login": "sample-author"},
             "reviews": {"pageInfo": {"hasPreviousPage": False}, "nodes": list(reviews)},
             "latestOpinionatedReviews": {"pageInfo": {"hasNextPage": False}, "nodes": []},
-            "commits": {"nodes": [{"commit": {"statusCheckRollup": {
+            "commits": {"nodes": [{"commit": {"oid": HEAD, "statusCheckRollup": {
                 "state": "SUCCESS", "contexts": {"pageInfo": {"hasNextPage": False}, "nodes": [
                     {"name": name, "status": "COMPLETED", "conclusion": "SUCCESS"}
                     for name in ("verify", "verify-national")
@@ -416,6 +468,35 @@ class ReviewEvidenceV2Tests(unittest.TestCase):
             with self.subTest(body=body):
                 self.assertNotEqual(rsi._audit_verdict(body, HEAD), "CONVERGED")
 
+    def test_successor_clearance_requires_explicit_canonical_pass_rationale(self):
+        unverified = AUDIT_V2.replace(
+            "- **Intent**: PASS — 对照需求说明并独立复验正反输入通过。",
+            "- **Intent**: UNVERIFIED — 原 Issue 的关键验收条件待补。",
+        )
+        normal = "- **E**: PASS — 新增逻辑具备 fail-closed 边界和单元测试。"
+        non_clearances = [
+            AUDIT_V2.replace(normal, "- **E**: PASS — 本轮仅检查代码，不能执行补验核销 @a：原条件待原作者复核。"),
+            AUDIT_V2.replace(normal, "- **E**: PASS — 补验核销 @a：暂不予核销，仍待原作者补充材料。"),
+            AUDIT_V2.replace(normal, "- **E**: PASS — 已核测试中字符串 `补验核销 @a：示例` 被保留。"),
+            AUDIT_V2.replace(normal, "- **E**: PASS — `补验核销 @a：示例写法` 仅作字符串检查。"),
+            AUDIT_V2.replace(normal, "- **E**: PASS — 补验核销 @a：`示例写法`"),
+            AUDIT_V2.replace(normal, "- **E**: PASS — 补验<!--hidden-->核销 @a：检查语法示例。"),
+            AUDIT_V2.replace(
+                "**VERDICT: CONVERGED**",
+                "**非阻塞后继增强**\n- 后续讨论补验核销 @a：示例写法。\n\n**VERDICT: CONVERGED**",
+            ),
+            AUDIT_V2.replace(normal, "- **E**: PASS — 补验核销 @a：..."),
+            AUDIT_V2.replace(normal, "- **E**: PASS — 补验核销 @a：。"),
+            AUDIT_V2.replace(normal, "- **E**: PASS — 补验核销 @a：ok"),
+        ]
+        for body in non_clearances:
+            with self.subTest(body=body):
+                node = self.node(self.review(login="a", body=unverified), self.review(login="b", body=body))
+                self.assertFalse(rsi._review_metadata(node, files=["docs/ROADMAP.md"], files_complete=True)["independent_converged_head"])
+        clear = AUDIT_V2.replace(normal, "- **E**: PASS — 补验核销 @a：已独立重跑原缺口测试并通过。")
+        node = self.node(self.review(login="a", body=unverified), self.review(login="b", body=clear))
+        self.assertTrue(rsi._review_metadata(node, files=["docs/ROADMAP.md"], files_complete=True)["independent_converged_head"])
+
     def test_v2_block_and_unverified_precedence_and_objection_persistence(self):
         # Contradictory BLOCK with VERDICT: CONVERGED -> CHANGES_REQUIRED
         contradiction_block = AUDIT_V2.replace(
@@ -450,13 +531,70 @@ class ReviewEvidenceV2Tests(unittest.TestCase):
                 meta = rsi._review_metadata(self.node(*reviews), files=["docs/ROADMAP.md"], files_complete=True)
                 self.assertFalse(meta["independent_converged_head"])
 
-        # Only Reviewer A posting a full converged audit clears A's UNVERIFIED.
+        # Only Reviewer A posting a full converged audit clears A's UNVERIFIED,
+        # OR an independent successor Reviewer B explicitly writing `补验核销 @a：<实证>` in a full V2 CONVERGED audit.
         cleared = rsi._review_metadata(
             self.node(self.review(login="a", body=unverified_item), self.review(login="a", body=AUDIT_V2)),
             files=["docs/ROADMAP.md"],
             files_complete=True,
         )
         self.assertTrue(cleared["independent_converged_head"])
+
+        successor_clear = AUDIT_V2.replace(
+            "- **E**: PASS — 新增逻辑具备 fail-closed 边界和单元测试。",
+            "- **E**: PASS — 补验核销 @a：已独立复核原缺口并在最新提交验证通过。",
+        )
+        self.assertIn("补验核销 @a", successor_clear)
+        cleared_by_b = rsi._review_metadata(
+            self.node(self.review(login="a", body=unverified_item), self.review(login="b", body=successor_clear)),
+            files=["docs/ROADMAP.md"],
+            files_complete=True,
+        )
+        self.assertTrue(cleared_by_b["independent_converged_head"])
+
+        # Explicit BLOCK from Reviewer A CANNOT be cleared by Reviewer B's `补验核销 @a`.
+        cannot_clear_block = rsi._review_metadata(
+            self.node(self.review(login="a", body=contradiction_block), self.review(login="b", body=successor_clear)),
+            files=["docs/ROADMAP.md"],
+            files_complete=True,
+        )
+        self.assertFalse(cannot_clear_block["independent_converged_head"])
+
+        # High-impact PR: successor B's V2 audit MUST include High-Impact to clear A's UNVERIFIED.
+        hi_blocked = rsi._review_metadata(
+            self.node(self.review(login="a", body=unverified_item), self.review(login="b", body=successor_clear)),
+            files=[".agents/skills/lean-cn-law-pr-review/SKILL.md"],
+            files_complete=True,
+        )
+        self.assertFalse(hi_blocked["independent_converged_head"])
+        successor_hi_clear = AUDIT_V2_HIGH_IMPACT.replace(
+            "- **E**: PASS — 边界校验和正反回归全部通过。",
+            "- **E**: PASS — 补验核销 @a：已独立复核全部高影响路径与单测通过。",
+        )
+        self.assertIn("补验核销 @a", successor_hi_clear)
+        hi_cleared = rsi._review_metadata(
+            self.node(self.review(login="a", body=unverified_item), self.review(login="b", body=successor_hi_clear)),
+            files=[".agents/skills/lean-cn-law-pr-review/SKILL.md"],
+            files_complete=True,
+        )
+        self.assertTrue(hi_cleared["independent_converged_head"])
+
+        # Unified Chinese advisory sections (`**非阻塞后继增强**` + `**仓库自进化建议**`) both parse cleanly,
+        # while duplicate same-category evolution sections (`**仓库自进化建议**` + `**Micro-RSI**`) are rejected.
+        both_advisory = AUDIT_V2.replace(
+            "**VERDICT: CONVERGED**",
+            "**非阻塞后继增强**\n- [后继增强] cn_08_001#86 | 接续建模撤销假释 | 新增全称定理\n\n"
+            "**仓库自进化建议**\n- [基建进化] scripts/preflight_pr.py | 补齐预检 | 增补单测\n\n"
+            "**VERDICT: CONVERGED**",
+        )
+        self.assertEqual(rsi._audit_verdict(both_advisory, HEAD), "CONVERGED")
+        dup_evolution = AUDIT_V2.replace(
+            "**VERDICT: CONVERGED**",
+            "**仓库自进化建议**\n- [基建进化] scripts/preflight_pr.py | 补齐预检 | 增补单测\n\n"
+            "**Micro-RSI**\n- 重复的自进化区块不应通过。\n\n"
+            "**VERDICT: CONVERGED**",
+        )
+        self.assertNotEqual(rsi._audit_verdict(dup_evolution, HEAD), "CONVERGED")
 
     def test_v2_outer_high_impact_check_and_incomplete_file_fetch_budget(self):
         # Missing High-Impact on a high-impact path blocks convergence (even if file list is partial).
@@ -1191,6 +1329,55 @@ class ReviewEvidenceV2Tests(unittest.TestCase):
                 with self.subTest(item=item):
                     body = AUDIT_V2_ZH_HIGH_IMPACT.replace(suggestion, item)
                     self.assertEqual(rsi._audit_verdict(body, HEAD), expected)
+
+    def test_pass_fail_enum_pair_in_pass_rationale_is_not_an_objection(self):
+        key = "- **工程与自动化**："
+        old = next(line for line in AUDIT_V2_ZH_HIGH_IMPACT.splitlines() if line.startswith(key))
+
+        def as_node(body):
+            return {
+                "headRefOid": HEAD,
+                "reviews": {"pageInfo": {"hasPreviousPage": False}, "nodes": [{
+                    "author": {"login": "reviewer", "__typename": "User"},
+                    "state": "COMMENTED", "commit": {"oid": HEAD}, "body": body,
+                }]},
+            }
+
+        for rationale in (
+            "输出解析 PASS/FAIL/未知回退等回归均已核对，互斥分支有效。",
+            "边界样例按 (PASS/FAIL) 两类归档后逐项核对。",
+            "覆盖 PASS/FAIL 两类取值并确认原始判定不变。",
+        ):
+            with self.subTest(rationale=rationale):
+                body = AUDIT_V2_ZH_HIGH_IMPACT.replace(old, key + "通过 — " + rationale)
+                self.assertEqual(rsi._audit_details(body, HEAD), ("CONVERGED", "v2", True))
+                self.assertEqual(rsi._audit_verdict(body, HEAD), "CONVERGED")
+                conv, text_conv, proto, hi_ok, _, has_obj = rsi._evaluate_head_reviews(
+                    as_node(body), "author", high_impact_needed=True,
+                )
+                self.assertTrue(conv and text_conv and hi_ok)
+                self.assertFalse(has_obj)
+
+        eng_old = "- **G**: PASS — 保持中文单语内部规范与零重复路由。"
+        eng_body = AUDIT_V2.replace(eng_old, "- **G**: PASS — 校验 PASS/FAIL 两类输出分支均符合契约。")
+        self.assertEqual(rsi._audit_details(eng_body, HEAD)[0], "CONVERGED")
+
+        self.assertIsNone(rsi._bullet_objection("PASS — 覆盖 PASS/FAIL 两类输出"))
+        self.assertIsNone(rsi._bullet_objection("- 建议补充 PASS/FAIL 回归测试"))
+
+        for bad_tail, expected in (
+            ("PASS/FAIL", "CHANGES_REQUIRED"),
+            ("PASS / FAIL", "CHANGES_REQUIRED"),
+            ("通过 — 覆盖 PASS/FAIL 两类输出，复核仍为 FAIL。", "CHANGES_REQUIRED"),
+            ("通过 — 覆盖 PASS/FAIL 两类输出，后续步骤 BLOCK。", "CHANGES_REQUIRED"),
+            ("通过 — 覆盖 PASS/FAIL 两类输出，另有 CHANGES_REQUIRED。", "CHANGES_REQUIRED"),
+            ("通过 — 覆盖 PASS/FAIL 两类输出，另有 UNVERIFIED。", None),
+            ("通过 — 覆盖 PASS/FAIL 两类输出，另有 阻塞。", "CHANGES_REQUIRED"),
+            ("通过，阻塞", "CHANGES_REQUIRED"),
+        ):
+            with self.subTest(bad_tail=bad_tail):
+                body = AUDIT_V2_ZH_HIGH_IMPACT.replace(old, key + bad_tail)
+                self.assertEqual(rsi._audit_details(body, HEAD), (expected, "v2", False))
 
     def test_chinese_status_tokens_and_micro_objections_fail_closed(self):
         hi_line = "- **高影响基建**：通过 — 已核对在途开放 PR 路径重叠与过渡兼容性，确认无阻塞风险。"

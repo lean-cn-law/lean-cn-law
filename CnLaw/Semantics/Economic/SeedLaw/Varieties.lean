@@ -43,6 +43,14 @@ open CnLaw Organization
    | .localTree => provincial
    | _ => national.or provincial⟩
 
+/-- 地方确定的主要林木只认省审，其余主要品种任一级通过即满足审定要求。 -/
+theorem reviewed_status (k : Major) (n p : FactStatus) :
+    reviewed.expected k n p =
+      if k = .localTree then p
+      else if n = .established ∨ p = .established then .established
+      else if n = .negated ∧ p = .negated then .negated else .undetermined := by
+  cases k <;> cases n <;> cases p <;> rfl
+
 theorem national_only (k : Major) :
     reviewed.expected k .established .negated = .established ↔ k ≠ .localTree := by
   cases k <;> decide
@@ -320,6 +328,16 @@ example : localRecord.expected .negated .undetermined .established .negated
        | .established, some p, some q, some r => some (p + q + r)
        | _, _, _, _ => none)⟩
 
+/-- 质量或标注原因任一致损即有请求依据，仅在请求成立且三项金额齐备时给出合计。 -/
+theorem user_claim_status (q i : FactStatus) (price profit other : Option Nat) :
+    userClaim.expected q i price profit other =
+      let claim : FactStatus :=
+        if q = .established ∨ i = .established then .established
+        else if q = .negated ∧ i = .negated then .negated else .undetermined
+      (claim, if claim = .established then
+        (do return (← price) + (← profit) + (← other)) else none) := by
+  cases q <;> cases i <;> cases price <;> cases profit <;> cases other <;> rfl
+
 theorem subtotal_missing (a b : FactStatus) (p q r : Option Nat) :
     (userClaim.expected a b p q r).2 = none ↔
       (a ≠ .established ∧ b ≠ .established) ∨ p = none ∨ q = none ∨ r = none := by
@@ -361,6 +379,15 @@ theorem annotation_loss (a : FactStatus) (p q r : Nat) :
      let prior := if strict then d.loss.and d.gain else d.loss.or d.gain
      ⟨d.loss.not, d.loss.and d.gain.not, prior.and d.fee.not⟩⟩
 
+/-- 损失、获利依序判断，许可费可确定时分别按两项均难定及任一难定两种口径判断。 -/
+theorem methods_status (strict : Bool) (d : Difficulty) :
+    methods.expected strict d =
+      ⟨d.loss.not, d.gain.not.and d.loss,
+       if strict then FactStatus.all [d.loss, d.gain, d.fee.not]
+       else (d.loss.and d.fee.not).or (d.gain.and d.fee.not)⟩ := by
+  obtain ⟨l, g, f⟩ := d
+  cases strict <;> cases l <;> cases g <;> cases f <;> rfl
+
 theorem fee_divergence (l g : FactStatus)
     (h : (l = .established ∧ g = .negated) ∨ (l = .negated ∧ g = .established)) :
     (methods.expected false ⟨l,g,.negated⟩).royalty = .established ∧
@@ -386,6 +413,23 @@ example (strict : Bool) (fee : FactStatus) :
      (eligible, eligible.and (match amount with
        | none => .undetermined
        | some n => .ofBool (decide (n ≤ 500000000))))⟩
+
+/-- 三项均难确定才可酌定，金额缺失时仍保留已能否定的资格判断。 -/
+theorem statutory_status (d : Difficulty) (amount : Option Nat) :
+    statutory.expected d amount =
+      let eligible := FactStatus.all [d.loss, d.gain, d.fee]
+      (eligible, match amount with
+       | none => if eligible = .negated then .negated else .undetermined
+       | some n => if n ≤ 500000000 then eligible else .negated) := by
+  have pending (x : FactStatus) :
+      x.and .undetermined = if x = .negated then .negated else .undetermined := by
+    cases x <;> rfl
+  cases amount with
+  | none => simp [statutory, FactStatus.all, FactStatus.and_established, pending]
+  | some n =>
+    by_cases h : n ≤ 500000000 <;>
+      simp [statutory, FactStatus.all, FactStatus.ofBool, h, FactStatus.and_established,
+        FactStatus.and_negated]
 
 theorem statutory_iff (d : Difficulty) (n : Nat) :
     (statutory.expected d (some n)).2 = .established ↔

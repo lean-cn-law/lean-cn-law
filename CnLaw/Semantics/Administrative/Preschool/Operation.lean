@@ -214,6 +214,13 @@ theorem query_separate (x : Findings) :
      let danger := (hiring.expected .undetermined x).2
      (danger.and (stop.not.or (terminate.not.or report.not)), danger)⟩
 
+/-- 幼儿园发现危险后停工、解约、报告任一欠缺即有遗漏，列入禁业名单的依据只看危险。 -/
+theorem serving_status (x : Findings) (s t r : FactStatus) :
+    serving.expected x s t r =
+      let danger := (hiring.expected .undetermined x).2
+      (danger.and (s.and (t.and r)).not, danger) := by
+  cases s <;> cases t <;> cases r <;> rfl
+
 theorem report_still_required (x : Findings) (h : x.otherDanger = .established) :
     serving.expected x .established .established .negated = (.established, .established) ∧
     serving.expected x .established .established .established = (.negated, .established) := by
@@ -344,6 +351,19 @@ theorem grounds_iff (x : Conduct) :
        let g := grounds.expected x
        ⟨g, g.and gain, g.and serious⟩
      else ⟨.undetermined, .undetermined, .undetermined⟩⟩
+
+/-- 幼儿园身份确定后，三项事由任一成立触发改正和警告，退费后没收与停招吊证分别另查所得和情节。 -/
+theorem effects_status (k : FactStatus) (x : Conduct) (g s : FactStatus) :
+    effects.expected k x g s =
+      let basis := grounds.expected x
+      if k ≠ .established then ⟨.undetermined, .undetermined, .undetermined⟩
+      else match basis with
+        | .established => ⟨.established, g, s⟩
+        | .negated => ⟨.negated, .negated, .negated⟩
+        | .undetermined => ⟨.undetermined, g.and .undetermined, s.and .undetermined⟩ := by
+  simp only [effects]
+  generalize grounds.expected x = basis
+  cases k <;> cases basis <;> cases g <;> cases s <;> rfl
 
 theorem subject_pending (k : FactStatus) (x : Conduct) (g s : FactStatus)
     (h : k ≠ .established) :

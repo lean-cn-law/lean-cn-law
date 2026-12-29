@@ -3,6 +3,7 @@
 import CnLawNormVerify.Adapter
 import CnLaw.Semantics.Economic.AnimalHusbandry.BreedingLicense
 import CnLaw.Semantics.Economic.AnimalHusbandry.ResourcesAndFarms
+import CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl
 import CnLawNational.N.Economic.S037
 import CnLawNational.S.Economic.S037
 
@@ -87,11 +88,21 @@ def NormSemanticsPilot.snapshot_cn_05_037 : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_05_037","2022-10-30",62,0,"2","畜禽批发市场选址，应当符合法律、行政法规和国务院农业农村主管部门规定的动物防疫条件，并距离种畜禽场和大型畜禽养殖场三公里以外。"],"owners":["CnLaw.Semantics.Economic.AnimalHusbandry.ResourcesAndFarms"],"spans":[[0,62]],"unmappedClauses":[]}
 
+-- @norm-verify-text-mapping {"key":["cn_05_037","2022-10-30",65,0,"1","国家实行生猪定点屠宰制度。对生猪以外的其他畜禽可以实行定点屠宰，具体办法由省、自治区、直辖市制定。农村地区个人自宰自食的除外。"],"owners":["CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl"],"spans":[[0,62]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_05_037","2022-10-30",65,0,"2","省、自治区、直辖市人民政府应当按照科学布局、集中屠宰、有利流通、方便群众的原则，结合畜禽养殖、动物疫病防控和畜禽产品消费等实际情况，制定畜禽屠宰行业发展规划并组织实施。"],"owners":["CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl"],"spans":[[0,83]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_05_037","2022-10-30",67,0,"1","畜禽屠宰企业应当具备下列条件：\n（一）有与屠宰规模相适应、水质符合国家规定标准的用水供应条件；\n（二）有符合国家规定的设施设备和运载工具；\n（三）有依法取得健康证明的屠宰技术人员；\n（四）有经考核合格的兽医卫生检验人员；\n（五）依法取得动物防疫条件合格证和其他法律法规规定的证明文件。"],"owners":["CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl"],"spans":[[0,15],[16,46],[48,68],[70,89],[91,109],[111,141]],"unmappedClauses":[]}
+
 -- @norm-verify-text-mapping {"key":["cn_05_037","2022-10-30",82,0,"1","违反本法规定，无种畜禽生产经营许可证或者违反种畜禽生产经营许可证规定生产经营，或者伪造、变造、转让、租借种畜禽生产经营许可证的，由县级以上地方人民政府农业农村主管部门责令停止违法行为，收缴伪造、变造的种畜禽生产经营许可证，没收种畜禽、商品代仔畜、雏禽和违法所得；违法所得在三万元以上的，并处违法所得一倍以上三倍以下罚款；没有违法所得或者违法所得不足三万元的，并处三千元以上三万元以下罚款。"],"owners":["CnLaw.Semantics.Economic.AnimalHusbandry.BreedingLicense"],"spans":[[0,193]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_05_037","2022-10-30",82,0,"1","违反本法规定，无种畜禽生产经营许可证或者违反种畜禽生产经营许可证规定生产经营，或者伪造、变造、转让、租借种畜禽生产经营许可证的，由县级以上地方人民政府农业农村主管部门责令停止违法行为，收缴伪造、变造的种畜禽生产经营许可证，没收种畜禽、商品代仔畜、雏禽和违法所得；违法所得在三万元以上的，并处违法所得一倍以上三倍以下罚款；没有违法所得或者违法所得不足三万元的，并处三千元以上三万元以下罚款。违反种畜禽生产经营许可证的规定生产经营或者转让、租借种畜禽生产经营许可证，情节严重的，并处吊销种畜禽生产经营许可证。"],"owners":["CnLaw.Semantics.Economic.AnimalHusbandry.BreedingLicense"],"spans":[[0,193],[194,251]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_05_037","2022-10-30",85,0,"1","销售种畜禽有本法第三十一条第一项至第四项违法行为之一的，由县级以上地方人民政府农业农村主管部门和市场监督管理部门按照职责分工责令停止销售，没收违法销售的（种）畜禽和违法所得；违法所得在五万元以上的，并处违法所得一倍以上五倍以下罚款；没有违法所得或者违法所得不足五万元的，并处五千元以上五万元以下罚款；情节严重的，并处吊销种畜禽生产经营许可证或者营业执照。"],"owners":["CnLaw.Semantics.Economic.AnimalHusbandry.BreedingLicense"],"spans":[[0,176]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_05_037","2022-10-30",89,0,"1","违反本法规定，未经定点从事畜禽屠宰活动的，依照有关法律法规的规定处理、处罚。"],"owners":["CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl"],"spans":[[0,37]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_05_037","2022-10-30",90,0,"1","县级以上地方人民政府农业农村主管部门发现畜禽屠宰企业不再具备本法规定条件的，应当责令停业整顿，并限期整改；逾期仍未达到本法规定条件的，责令关闭，对实行定点屠宰管理的，由发证机关依法吊销定点屠宰证书。"],"owners":["CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl"],"spans":[[0,98]],"unmappedClauses":[]}
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Economic.AnimalHusbandry.BreedingLicense","key":["cn_05_037","2022-10-30",27,0,"1","种畜禽生产经营许可证应当注明生产经营者名称、场（厂）址、生产经营范围及许可证有效期的起止日期等。","List CnLaw.Semantics.AnimalHusbandry.BreedingLicense.Art27LicenseDetailsRule","enumeration"]}
 
@@ -347,4 +358,44 @@ def NormSemanticsPilot.snapshot_cn_05_037 : CnLawNormVerify.Snapshot :=
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.AnimalHusbandry.ResourcesAndFarms.art17p3Scope
     CnLaw.Semantics.AnimalHusbandry.ResourcesAndFarms.art17p3Projection
+    NormSemanticsPilot.snapshot_cn_05_037)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl","key":["cn_05_037","2022-10-30",67,0,"1","畜禽屠宰企业应当具备下列条件：\n（一）有与屠宰规模相适应、水质符合国家规定标准的用水供应条件；\n（二）有符合国家规定的设施设备和运载工具；\n（三）有依法取得健康证明的屠宰技术人员；\n（四）有经考核合格的兽医卫生检验人员；\n（五）依法取得动物防疫条件合格证和其他法律法规规定的证明文件。","List CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.Clause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.conditionsScope
+    CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.conditionsProjection
+    NormSemanticsPilot.snapshot_cn_05_037)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl","key":["cn_05_037","2022-10-30",90,0,"1","县级以上地方人民政府农业农村主管部门发现畜禽屠宰企业不再具备本法规定条件的，应当责令停业整顿，并限期整改；逾期仍未达到本法规定条件的，责令关闭，对实行定点屠宰管理的，由发证机关依法吊销定点屠宰证书。","List CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.Clause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.enforcementScope
+    CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.enforcementProjection
+    NormSemanticsPilot.snapshot_cn_05_037)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl","key":["cn_05_037","2022-10-30",65,0,"1","国家实行生猪定点屠宰制度。对生猪以外的其他畜禽可以实行定点屠宰，具体办法由省、自治区、直辖市制定。农村地区个人自宰自食的除外。","List CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.Clause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.designationScope
+    CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.designationProjection
+    NormSemanticsPilot.snapshot_cn_05_037)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl","key":["cn_05_037","2022-10-30",65,0,"2","省、自治区、直辖市人民政府应当按照科学布局、集中屠宰、有利流通、方便群众的原则，结合畜禽养殖、动物疫病防控和畜禽产品消费等实际情况，制定畜禽屠宰行业发展规划并组织实施。","List CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.Clause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.planningScope
+    CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.planningProjection
+    NormSemanticsPilot.snapshot_cn_05_037)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl","key":["cn_05_037","2022-10-30",89,0,"1","违反本法规定，未经定点从事畜禽屠宰活动的，依照有关法律法规的规定处理、处罚。","List CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.Clause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.referralScope
+    CnLaw.Semantics.Economic.AnimalHusbandry.SlaughterControl.referralProjection
     NormSemanticsPilot.snapshot_cn_05_037)

@@ -29,12 +29,14 @@ def _iso(dt: datetime) -> str:
 def _make_pr(
     number: int = 1001,
     *,
+    state: str = "OPEN",
     is_draft: bool = True,
     title: str = "feat(civil): formal model update",
     body: str = "Detailed summary.",
     author: str | None = "contributor1",
     author_type: str = "User",
     labels: list[str] | None = None,
+    labels_has_next: bool = False,
     head_oid: str = "a1b2c3d4e5f60718293a4b5c6d7e8f9012345678",
     commit_oid: str | None = None,
     hours_ago: float = 6.0,
@@ -44,6 +46,8 @@ def _make_pr(
     mergeable: str = "MERGEABLE",
     comments: list[dict[str, object]] | None = None,
     comments_has_prev: bool = False,
+    reviews: list[dict[str, object]] | None = None,
+    reviews_has_prev: bool = False,
 ) -> dict[str, object]:
     committed_at = NOW - timedelta(hours=hours_ago)
     created_at = NOW - timedelta(hours=created_hours_ago if created_hours_ago is not None else hours_ago + 1.0)
@@ -51,6 +55,7 @@ def _make_pr(
     rollup = {"state": ci_state} if ci_state is not None else None
     return {
         "number": number,
+        "state": state,
         "title": title,
         "body": body,
         "url": f"https://github.com/{nudge.DEFAULT_REPO}/pull/{number}",
@@ -60,7 +65,10 @@ def _make_pr(
         "headRefOid": head_oid,
         "mergeable": mergeable,
         "author": ({"login": author, "__typename": author_type} if author is not None else None),
-        "labels": {"nodes": [{"name": lbl} for lbl in (labels or [])]},
+        "labels": {
+            "pageInfo": {"hasNextPage": labels_has_next},
+            "nodes": [{"name": lbl} for lbl in (labels or [])],
+        },
         "commits": {
             "nodes": [
                 {
@@ -73,7 +81,10 @@ def _make_pr(
                 }
             ]
         },
-        "reviews": {"pageInfo": {"hasPreviousPage": False}, "nodes": []},
+        "reviews": {
+            "pageInfo": {"hasPreviousPage": reviews_has_prev},
+            "nodes": list(reviews or []),
+        },
         "comments": {
             "pageInfo": {"hasPreviousPage": comments_has_prev},
             "nodes": list(comments or []),
@@ -288,15 +299,40 @@ class TriggerAndDedupTests(unittest.TestCase):
         d_new = nudge.evaluate_draft_pr(just_opened, now=NOW)
         self.assertEqual((d_new.action, d_new.reason), ("skip", "active_draft"))
 
-        # Head SHA mismatch between PR and last commit node fails closed on Trigger A
-        mismatched = _make_pr(
-            hours_ago=5.0,
-            ci_state="SUCCESS",
-            head_oid="11111111" + "a" * 32,
-            commit_oid="22222222" + "b" * 32,
-        )
-        d_mismatch = nudge.evaluate_draft_pr(mismatched, now=NOW)
-        self.assertEqual((d_mismatch.action, d_mismatch.reason), ("skip", "active_draft"))
+    def test_both_triggers_require_current_head_and_clock_evidence(self) -> None:
+        for hours, ci in ((5.0, "SUCCESS"), (6.0, "FAILURE")):
+            for case in ("old_commit", "no_head", "no_oid", "short_oid", "empty_list",
+                         "no_time", "bad_push_time", "no_created"):
+                with self.subTest(hours=hours, case=case):
+                    pr = _make_pr(hours_ago=hours, ci_state=ci)
+                    commit = pr["commits"]["nodes"][0]["commit"]
+                    if case == "old_commit":
+                        commit["oid"] = "b" * 40
+                    elif case == "no_head":
+                        del pr["headRefOid"]
+                    elif case == "no_oid":
+                        del commit["oid"]
+                    elif case == "short_oid":
+                        pr["headRefOid"] = commit["oid"] = "1234abcd"
+                    elif case == "empty_list":
+                        pr["commits"]["nodes"] = []
+                    elif case == "no_time":
+                        del commit["committedDate"]
+                    elif case == "bad_push_time":
+                        commit["pushedDate"] = "not-a-time"
+                    elif case == "no_created":
+                        del pr["createdAt"]
+                    d = nudge.evaluate_draft_pr(pr, now=NOW)
+                    self.assertEqual((d.action, d.reason), ("skip", "missing_commit_metadata"))
+                    self.assertIsNone(d.age_hours)
+                    self.assertIsNone(d.comment_body)
+
+    def test_latest_push_takes_precedence_over_old_commit(self) -> None:
+        pr = _make_pr(hours_ago=24, pushed_hours_ago=1.0)
+        decision = nudge.evaluate_draft_pr(pr, now=NOW)
+        self.assertEqual((decision.reason, decision.age_hours), ("active_draft", 1.0))
+        pr["commits"]["nodes"][0]["commit"]["pushedDate"] = None
+        self.assertEqual(nudge.evaluate_draft_pr(pr, now=NOW).trigger, "ci_green")
 
     def test_trigger_b_stale_silent_threshold_boundaries(self) -> None:
         for ci_state in ("FAILURE", "ERROR", "PENDING", None):
@@ -521,6 +557,41 @@ class ApiPaginationAndApplyTests(unittest.TestCase):
         self.assertEqual(by_num[2].reason, "already_nudged_same_sha")
         self.assertEqual(by_num[3].action, "nudge")
 
+    def test_fetch_open_draft_prs_backfills_truncated_review_history(self) -> None:
+        draft_long = _make_pr(4, is_draft=True, reviews_has_prev=True, reviews=[])
+        rest_reviews = [
+            {
+                "state": "COMMENTED",
+                "body": "LGTM",
+                "submitted_at": _iso(NOW - timedelta(hours=10)),
+                "user": {"login": "peer", "type": "User"},
+            }
+        ]
+        with patch.object(nudge, "_gh_graphql", return_value=self._gql_page([draft_long])) as gql, patch.object(
+            nudge, "_gh_request", return_value=(rest_reviews, {})
+        ) as rest:
+            drafts = nudge.fetch_open_draft_prs(nudge.DEFAULT_REPO, "tok")
+
+        self.assertEqual(gql.call_count, 1)
+        rest.assert_called_once()
+        self.assertIn("/pulls/4/reviews", rest.call_args.args[1])
+        decisions = nudge.plan_draft_nudges(drafts, now=NOW)
+        self.assertEqual(decisions[0].action, "nudge")
+
+        # A failing backfill keeps the truncated reviews connection and skips as incomplete_history.
+        with patch.object(nudge, "_gh_graphql", return_value=self._gql_page([draft_long])), patch.object(
+            nudge, "_gh_request", side_effect=RuntimeError("offline")
+        ) as rest:
+            drafts = nudge.fetch_open_draft_prs(nudge.DEFAULT_REPO, "tok")
+        rest.assert_called_once()
+        decisions = nudge.plan_draft_nudges(drafts, now=NOW)
+        self.assertEqual(decisions[0].action, "skip")
+        self.assertEqual(decisions[0].reason, "incomplete_history")
+
+    @staticmethod
+    def _gql_live_pr(pr: dict[str, object] | None) -> dict[str, object]:
+        return {"repository": {"pullRequest": pr}}
+
     def test_apply_skips_reserved_or_unknown_review_history_across_pr_pages(self) -> None:
         held, partial, missing, eligible = [_make_pr(n, hours_ago=10) for n in range(1, 5)]
         held["reviews"] = {"pageInfo": {"hasPreviousPage": False}, "nodes": [
@@ -528,16 +599,23 @@ class ApiPaginationAndApplyTests(unittest.TestCase):
         ]}
         partial["reviews"] = {"pageInfo": {"hasPreviousPage": True}, "nodes": []}
         del missing["reviews"]
-        pages = [self._gql_page([partial, eligible], "next"), self._gql_page([held, missing])]
+        pages = [
+            self._gql_page([partial, eligible], "next"),
+            self._gql_page([held, missing]),
+            self._gql_live_pr(eligible),
+        ]
         with (
             patch.object(nudge, "_gh_graphql", side_effect=pages) as fetch,
-            patch.object(nudge, "confirm_still_matching_draft", return_value=True),
+            patch.object(nudge, "_gh_request", side_effect=RuntimeError("offline")) as rest,
             patch.object(nudge, "post_pr_comment", return_value="mock") as post,
         ):
             summary, rc = nudge.execute_nudge_run(repo=nudge.DEFAULT_REPO, token="tok", apply=True, now=NOW)
-        query = " ".join(fetch.call_args.args[0].split())
-        self.assertRegex(query, r"reviews\(last: \d+\) \{ pageInfo \{ hasPreviousPage \} "
-                                r"nodes \{ state body author \{ login __typename \}")
+        for call in fetch.call_args_list:
+            query = " ".join(call.args[0].split())
+            self.assertRegex(query, r"reviews\(last: \d+\) \{ pageInfo \{ hasPreviousPage \} "
+                                    r"nodes \{ state body author \{ login __typename \}")
+        self.assertEqual(rest.call_count, 1)
+        self.assertIn("/pulls/2/reviews", rest.call_args.args[1])
         self.assertEqual(rc, 0)
         self.assertEqual(summary["skip_reasons"], {"opt_out": 1, "incomplete_history": 2})
         post.assert_called_once()
@@ -564,15 +642,28 @@ class ApiPaginationAndApplyTests(unittest.TestCase):
             post_mock.assert_not_called()
 
         # In apply mode: #502 is re-checked first (older: 8h > 6h) and turns out Ready -> skipped;
-        # #501 is still Draft with matching SHA -> posted!
+        # #501 is still Draft with matching SHA and live mergeable update -> freshly rendered body posted!
+        live_502 = _make_pr(502, is_draft=False, hours_ago=8.0, ci_state="SUCCESS", head_oid="bbbb2222" + "0" * 32)
+        live_501 = _make_pr(
+            501,
+            is_draft=True,
+            hours_ago=6.0,
+            ci_state="SUCCESS",
+            mergeable="CONFLICTING",
+            head_oid="aaaa1111" + "0" * 32,
+        )
+
         def fake_request(method: str, url: str, token: str, payload=None):
-            if method == "GET" and url.endswith("/pulls/502"):
-                return {"state": "open", "draft": False, "head": {"sha": "bbbb2222" + "0" * 32}}, {}
-            if method == "GET" and url.endswith("/pulls/501"):
-                return {"state": "open", "draft": True, "head": {"sha": "aaaa1111" + "0" * 32}}, {}
+            if method == "POST" and url.endswith("/graphql"):
+                number = payload["variables"]["number"]
+                if number == 502:
+                    return {"data": self._gql_live_pr(live_502)}, {}
+                if number == 501:
+                    return {"data": self._gql_live_pr(live_501)}, {}
             if method == "POST" and url.endswith("/issues/501/comments"):
+                self.assertIn("CONFLICTING", payload["body"])
                 return {"html_url": "https://github.com/lean-cn-law/lean-cn-law/pull/501#issuecomment-1"}, {}
-            raise AssertionError(f"Unexpected call: {method} {url}")
+            raise AssertionError(f"Unexpected call: {method} {url} {payload!r}")
 
         with patch.object(nudge, "fetch_open_draft_prs", return_value=[pr_still_draft, pr_just_readied]), patch.object(
             nudge, "_gh_request", side_effect=fake_request
@@ -583,6 +674,264 @@ class ApiPaginationAndApplyTests(unittest.TestCase):
             self.assertEqual(summary["posted"][0]["number"], 501)
             self.assertEqual(len(summary["skipped_at_apply"]), 1)
             self.assertEqual(summary["skipped_at_apply"][0]["number"], 502)
+            self.assertEqual(summary["skipped_at_apply"][0]["reason"], "state_changed_before_post")
+
+    def test_apply_rechecks_full_head_and_skips_unverified_age(self) -> None:
+        head = "abcd1234" + "0" * 32
+        stale = _make_pr(503, head_oid=head, commit_oid="a" * 40, hours_ago=12)
+        moved = _make_pr(504, head_oid=head, hours_ago=8)
+        live_moved = _make_pr(504, head_oid=head[:8] + "1" * 32, hours_ago=8)
+        with (
+            patch.object(nudge, "fetch_open_draft_prs", return_value=[stale, moved]),
+            patch.object(nudge, "_gh_graphql", return_value=self._gql_live_pr(live_moved)) as fetch,
+            patch.object(nudge, "post_pr_comment") as post,
+        ):
+            summary, rc = nudge.execute_nudge_run(repo=nudge.DEFAULT_REPO, token="tok", apply=True, now=NOW)
+        self.assertEqual(rc, 0)
+        post.assert_not_called()
+        fetch.assert_called_once()
+        self.assertEqual(fetch.call_args.args[1]["number"], 504)
+        self.assertEqual(summary["skip_reasons"], {"missing_commit_metadata": 1})
+        self.assertEqual(summary["skipped_at_apply"][0]["number"], 504)
+        self.assertEqual(summary["skipped_at_apply"][0]["reason"], "state_changed_before_post")
+        self.assertEqual(summary["nudges"][0]["head_sha8"], head[:8])
+        self.assertNotIn(head, json.dumps(summary))
+
+    def test_live_recheck_blocks_same_sha_opt_outs_and_cooldown(self) -> None:
+        head = "eeee5555" + "0" * 32
+        scanned = _make_pr(601, head_oid=head, hours_ago=8.0, ci_state="SUCCESS")
+        cases: list[tuple[str, dict[str, object], str]] = [
+            ("title_wip", _make_pr(601, head_oid=head, hours_ago=8.0, title="WIP: still refactoring"), "opt_out"),
+            ("body_do_not_take_over", _make_pr(601, head_oid=head, hours_ago=8.0, body="还在修改，请勿接管。"), "opt_out"),
+            ("label_keep_draft", _make_pr(601, head_oid=head, hours_ago=8.0, labels=["keep-draft"]), "opt_out"),
+            (
+                "comment_reservation",
+                _make_pr(
+                    601,
+                    head_oid=head,
+                    hours_ago=8.0,
+                    comments=[
+                        {
+                            "body": "保留草稿，等我补充完再送审。",
+                            "createdAt": _iso(NOW - timedelta(minutes=2)),
+                            "author": {"login": "contributor1", "__typename": "User"},
+                        }
+                    ],
+                ),
+                "opt_out",
+            ),
+            (
+                "review_reservation",
+                _make_pr(
+                    601,
+                    head_oid=head,
+                    hours_ago=8.0,
+                    reviews=[
+                        {
+                            "state": "COMMENTED",
+                            "body": "请勿接管，先等待讨论结论。",
+                            "author": {"login": "peer", "__typename": "User"},
+                        }
+                    ],
+                ),
+                "opt_out",
+            ),
+            (
+                "concurrent_same_sha_nudge",
+                _make_pr(
+                    601,
+                    head_oid=head,
+                    hours_ago=8.0,
+                    comments=[_nudge_comment(head[:8], hours_ago=0.1)],
+                ),
+                "already_nudged_same_sha",
+            ),
+            (
+                "recent_prior_nudge_cooldown",
+                _make_pr(
+                    601,
+                    head_oid=head,
+                    hours_ago=8.0,
+                    created_hours_ago=100.0,
+                    comments=[_nudge_comment("11112222", hours_ago=12.0)],
+                ),
+                "renudge_cooldown",
+            ),
+            (
+                "closed_pr",
+                _make_pr(601, state="CLOSED", head_oid=head, hours_ago=8.0),
+                "state_changed_before_post",
+            ),
+            (
+                "ci_flipped_before_stale_threshold",
+                _make_pr(601, head_oid=head, hours_ago=4.5, ci_state="FAILURE"),
+                "active_draft",
+            ),
+        ]
+        for label, live_pr, expected_reason in cases:
+            with self.subTest(case=label):
+                with (
+                    patch.object(nudge, "fetch_open_draft_prs", return_value=[scanned]),
+                    patch.object(nudge, "_gh_graphql", return_value=self._gql_live_pr(live_pr)),
+                    patch.object(nudge, "post_pr_comment") as post,
+                ):
+                    summary, rc = nudge.execute_nudge_run(repo=nudge.DEFAULT_REPO, token="tok", apply=True, now=NOW)
+                self.assertEqual(rc, 0)
+                post.assert_not_called()
+                self.assertEqual(summary["posted_count"], 0)
+                self.assertEqual(len(summary["skipped_at_apply"]), 1)
+                self.assertEqual(summary["skipped_at_apply"][0]["reason"], expected_reason)
+                with patch.object(nudge, "_gh_graphql", return_value=self._gql_live_pr(live_pr)):
+                    self.assertFalse(
+                        nudge.confirm_still_matching_draft(nudge.DEFAULT_REPO, 601, head, "tok", now=NOW)
+                    )
+
+    def test_live_recheck_fails_closed_on_incomplete_or_truncated_history(self) -> None:
+        head = "ffff6666" + "0" * 32
+        scanned = _make_pr(602, head_oid=head, hours_ago=8.0, ci_state="SUCCESS")
+        bad_histories: list[tuple[str, dict[str, object]]] = []
+
+        for field in ("comments", "reviews"):
+            for variant_name, bad_value in (
+                ("truncated", {"pageInfo": {"hasPreviousPage": True}, "nodes": []}),
+                ("missing_page_info", {"nodes": []}),
+                ("null_connection", None),
+                ("null_node", {"pageInfo": {"hasPreviousPage": False}, "nodes": [None]}),
+                (
+                    "missing_body",
+                    {
+                        "pageInfo": {"hasPreviousPage": False},
+                        "nodes": [{"state": "COMMENTED", "body": None, "author": {"login": "alice", "__typename": "User"}}],
+                    },
+                ),
+                ("raw_list_without_pagination", []),
+            ):
+                pr = _make_pr(602, head_oid=head, hours_ago=8.0, ci_state="SUCCESS")
+                pr[field] = bad_value
+                bad_histories.append((f"{field}:{variant_name}", pr))
+
+        for variant_name, bad_labels in (
+            ("truncated", {"pageInfo": {"hasNextPage": True}, "nodes": []}),
+            ("missing_page_info", {"nodes": []}),
+            ("null_labels", None),
+            ("null_label_node", {"pageInfo": {"hasNextPage": False}, "nodes": [None]}),
+        ):
+            pr = _make_pr(602, head_oid=head, hours_ago=8.0, ci_state="SUCCESS")
+            pr["labels"] = bad_labels
+            bad_histories.append((f"labels:{variant_name}", pr))
+
+        for field in ("title", "body"):
+            pr = _make_pr(602, head_oid=head, hours_ago=8.0, ci_state="SUCCESS")
+            pr[field] = None
+            bad_histories.append((f"{field}:null", pr))
+
+        for label, live_pr in bad_histories:
+            with self.subTest(case=label):
+                with (
+                    patch.object(nudge, "fetch_open_draft_prs", return_value=[scanned]),
+                    patch.object(nudge, "_gh_graphql", return_value=self._gql_live_pr(live_pr)),
+                    patch.object(nudge, "_gh_request", side_effect=RuntimeError("offline")) as gh,
+                    patch.object(nudge, "post_pr_comment") as post,
+                ):
+                    summary, rc = nudge.execute_nudge_run(repo=nudge.DEFAULT_REPO, token="tok", apply=True, now=NOW)
+                self.assertEqual(rc, 0)
+                post.assert_not_called()
+                self.assertEqual(summary["posted_count"], 0)
+                self.assertEqual(len(summary["skipped_at_apply"]), 1)
+                self.assertEqual(summary["skipped_at_apply"][0]["reason"], "incomplete_history")
+                if label in ("comments:truncated", "reviews:truncated"):
+                    # Truncated history is backfilled over REST before giving up; the offline stub keeps it fail-closed.
+                    self.assertEqual(gh.call_count, 1)
+                else:
+                    gh.assert_not_called()
+                with (
+                    patch.object(nudge, "_gh_graphql", return_value=self._gql_live_pr(live_pr)),
+                    patch.object(nudge, "_gh_request", side_effect=RuntimeError("offline")),
+                ):
+                    self.assertFalse(
+                        nudge.confirm_still_matching_draft(nudge.DEFAULT_REPO, 602, head, "tok", now=NOW)
+                    )
+
+    def test_live_recheck_backfills_truncated_history_before_deciding(self) -> None:
+        head = "aaaa7777" + "0" * 32
+        scanned = _make_pr(603, head_oid=head, hours_ago=8.0, ci_state="SUCCESS")
+        truncated = _make_pr(603, head_oid=head, hours_ago=8.0, ci_state="SUCCESS")
+        truncated["comments"] = {"pageInfo": {"hasPreviousPage": True}, "nodes": []}
+        truncated["reviews"] = {"pageInfo": {"hasPreviousPage": True}, "nodes": []}
+
+        def rest_ok(method: str, url: str, token: str) -> tuple[object, dict[str, str]]:
+            if "/issues/603/comments" in url:
+                return (
+                    [
+                        {
+                            "body": f"讨论 {i}",
+                            "created_at": _iso(NOW - timedelta(minutes=30)),
+                            "user": {"login": "contributor1", "type": "User"},
+                        }
+                        for i in range(150)
+                    ],
+                    {},
+                )
+            if "/pulls/603/reviews" in url:
+                return (
+                    [
+                        {
+                            "state": "COMMENTED",
+                            "body": "LGTM",
+                            "user": {"login": "peer", "type": "User"},
+                            "submitted_at": _iso(NOW - timedelta(minutes=20)),
+                        }
+                    ],
+                    {},
+                )
+            raise AssertionError(f"unexpected REST call {method} {url}")
+
+        with (
+            patch.object(nudge, "fetch_open_draft_prs", return_value=[scanned]),
+            patch.object(nudge, "_gh_graphql", return_value=self._gql_live_pr(truncated)),
+            patch.object(nudge, "_gh_request", side_effect=rest_ok) as gh,
+            patch.object(nudge, "post_pr_comment") as post,
+        ):
+            summary, rc = nudge.execute_nudge_run(repo=nudge.DEFAULT_REPO, token="tok", apply=True, now=NOW)
+        self.assertEqual(rc, 0)
+        post.assert_called_once()
+        self.assertEqual(summary["posted_count"], 1)
+        self.assertEqual(gh.call_count, 2)
+        called_urls = [call.args[1] for call in gh.call_args_list]
+        self.assertTrue(any("/issues/603/comments" in url for url in called_urls))
+        self.assertTrue(any("/pulls/603/reviews" in url for url in called_urls))
+
+        def rest_with_reservation(method: str, url: str, token: str) -> tuple[object, dict[str, str]]:
+            if "/issues/603/comments" in url:
+                return (
+                    [
+                        {
+                            "body": "保留草稿，等我补充完再送审。",
+                            "created_at": _iso(NOW - timedelta(minutes=2)),
+                            "user": {"login": "contributor1", "type": "User"},
+                        }
+                    ],
+                    {},
+                )
+            if "/pulls/603/reviews" in url:
+                return ([], {})
+            raise AssertionError(f"unexpected REST call {method} {url}")
+
+        with (
+            patch.object(nudge, "_gh_graphql", return_value=self._gql_live_pr(truncated)),
+            patch.object(nudge, "_gh_request", side_effect=rest_with_reservation),
+        ):
+            decision = nudge.confirm_live_draft_nudge(nudge.DEFAULT_REPO, 603, head, "tok", now=NOW)
+        self.assertEqual(decision.action, "skip")
+        self.assertEqual(decision.reason, "opt_out")
+
+        with (
+            patch.object(nudge, "_gh_graphql", return_value=self._gql_live_pr(truncated)),
+            patch.object(nudge, "_gh_request", side_effect=RuntimeError("offline")),
+        ):
+            decision = nudge.confirm_live_draft_nudge(nudge.DEFAULT_REPO, 603, head, "tok", now=NOW)
+        self.assertEqual(decision.action, "skip")
+        self.assertEqual(decision.reason, "incomplete_history")
 
     def test_cli_json_output_and_flag_validation(self) -> None:
         sample = _make_pr(777, hours_ago=5.0, ci_state="SUCCESS")

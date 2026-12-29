@@ -173,6 +173,14 @@ theorem application_boundary (r : Timing) (d : Int) (h : 0 < d) :
      | .established => passed.not
      | .undetermined => .undetermined⟩
 
+/-- 未检且无结果或已检不合格时禁止续用，已检合格才排除此项禁令，其余待核。 -/
+theorem stop_status (inspected passed : FactStatus) :
+    stop.expected inspected passed =
+      if (inspected = .negated ∧ passed = .undetermined) ∨
+          (inspected = .established ∧ passed = .negated) then .established
+      else if inspected = .established ∧ passed = .established then .negated else .undetermined := by
+  cases inspected <;> cases passed <;> decide
+
 theorem stop_iff (i p : FactStatus) :
     stop.expected i p = .established ↔
       (i = .negated ∧ p = .undetermined) ∨ (i = .established ∧ p = .negated) := by
@@ -216,6 +224,14 @@ theorem inspection_not_enough (a : FactStatus) :
      let duty := (modified.or repaired).and needed
      (duty, duty.and done.not)⟩
 
+/-- 改造或修理且依法需要变更时产生登记义务，未办妥才构成此项续用障碍。 -/
+theorem change_status (modified repaired needed done : FactStatus) :
+    change.expected modified repaired needed done =
+      let required := (modified.and needed).or (repaired.and needed)
+      (required, if done = .established then .negated else if done = .negated then required
+        else if required = .negated then .negated else .undetermined) := by
+  cases modified <;> cases repaired <;> cases needed <;> cases done <;> decide
+
 theorem change_barrier_iff (m r n d : FactStatus) :
     (change.expected m r n d).2 = .established ↔
       (m = .established ∨ r = .established) ∧ n = .established ∧ d = .negated := by
@@ -255,6 +271,13 @@ theorem timely_but_blocked (d : Int) (h : 1 ≤ d ∧ d ≤ 30) (repair : FactSt
      conclusion := "严重隐患且无改造、修理价值为一支，其他法定技术报废条件独立成支。"
      scopeNote := "仅判断使用单位的报废义务是否触发，不据此确认消除使用功能或注销已完成。" },
    fun severe noValue other => (severe.and noValue).or other⟩
+
+/-- 严重隐患且无改造修理价值或另有报废条件即须报废，两条路径均排除才否定。 -/
+theorem scrap_status (severe noValue other : FactStatus) :
+    scrap.expected severe noValue other =
+      if other = .established ∨ (severe = .established ∧ noValue = .established) then .established
+      else if other = .negated ∧ (severe = .negated ∨ noValue = .negated) then .negated else .undetermined := by
+  cases severe <;> cases noValue <;> cases other <;> decide
 
 theorem scrap_iff (s v o : FactStatus) :
     scrap.expected s v o = .established ↔
@@ -394,6 +417,22 @@ example : extraordinaryRefs.referent (.extraordinary, .delegate) = some (.organi
        else if (g, a) ∈ majorRoute.expected ++ largerRoute.expected ++ generalRoute.expected then joint
        else .undetermined
      | _, _ => .undetermined⟩
+
+/-- 按事故等级核对调查组织者及授权或会同要求，等级与主体不匹配时保留待核。 -/
+theorem investigation_status (g : Option Grade) (a : Option Organizer) (u j : FactStatus) :
+    investigation.expected g a u j =
+      match g, a with
+      | some .extraordinary, some .council => .established
+      | some .extraordinary, some .delegate => u
+      | some .major, some .national | some .larger, some .provincial
+      | some .general, some .districtCity => j
+      | _, _ => .undetermined := by
+  cases g with
+  | none => rfl
+  | some g =>
+    cases a with
+    | none => cases g <;> rfl
+    | some a => cases g <;> cases a <;> rfl
 
 theorem investigation_iff (g : Option Grade) (a : Option Organizer) (u j : FactStatus) :
     investigation.expected g a u j = .established ↔

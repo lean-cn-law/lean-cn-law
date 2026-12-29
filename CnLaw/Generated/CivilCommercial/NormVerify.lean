@@ -13,6 +13,7 @@ import CnLaw.Semantics.CivilCommercial.Contracts.BrokerReport
 import CnLaw.Semantics.CivilCommercial.Contracts.CoOwnerTerminatePropertyMgmt
 import CnLaw.Semantics.CivilCommercial.Contracts.CommissionDisposal
 import CnLaw.Semantics.CivilCommercial.Contracts.ConstructionDelay
+import CnLaw.Semantics.CivilCommercial.Contracts.ConstructionPricePriorityPeriod
 import CnLaw.Semantics.CivilCommercial.Contracts.CustodyClaims
 import CnLaw.Semantics.CivilCommercial.Contracts.CustodyNotice
 import CnLaw.Semantics.CivilCommercial.Contracts.DevelopmentRisk
@@ -22,16 +23,19 @@ import CnLaw.Semantics.CivilCommercial.Contracts.LeaseHazard
 import CnLaw.Semantics.CivilCommercial.Contracts.LoanExtension
 import CnLaw.Semantics.CivilCommercial.Contracts.LoanProvision
 import CnLaw.Semantics.CivilCommercial.Contracts.MandateLoss
+import CnLaw.Semantics.CivilCommercial.Contracts.PerformanceDepositExactPeriod
 import CnLaw.Semantics.CivilCommercial.Contracts.PropertyFeeCollection
 import CnLaw.Semantics.CivilCommercial.Contracts.SaleTitleDefense
 import CnLaw.Semantics.CivilCommercial.Contracts.SampleSale
 import CnLaw.Semantics.CivilCommercial.Contracts.WarehouseLoss
 import CnLaw.Semantics.CivilCommercial.Contracts.WarehouseUrgency
 import CnLaw.Semantics.CivilCommercial.Contracts.WorkRemedies
+import CnLaw.Semantics.CivilCommercial.Property.NeighboringLandDuties
 import CnLaw.Semantics.CivilCommercial.Succession.HeirShareFactors
 import CnLaw.Semantics.CivilCommercial.Succession.LastLetter
 import CnLaw.Semantics.CivilCommercial.Succession.NonHeirClaim
 import CnLaw.Semantics.CivilCommercial.Succession.RepresentationRelief
+import CnLaw.Semantics.CivilCommercial.Succession.ScribedWillWitnesses
 import CnLaw.Semantics.CivilCommercial.Succession.WillPriority
 import CnLaw.Semantics.CivilCommercial.Tort.SchoolLiabilityDualTrack
 import CnLawNational.N.CivilCommercial.S001
@@ -57,6 +61,54 @@ def NormSemanticsPilot.civilCode : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",36,0,"2","本条规定的有关个人、组织包括：其他依法具有监护资格的人，居民委员会、村民委员会、学校、医疗机构、妇女联合会、残疾人联合会、未成年人保护组织、依法设立的老年人组织、民政部门等。"],"owners":["CnLaw.Semantics.Social.FamilyViolence.Protection"],"spans":[[0,86]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",36,0,"3","前款规定的个人和民政部门以外的组织未及时向人民法院申请撤销监护人资格的，民政部门应当向人民法院申请。"],"owners":["CnLaw.Semantics.Social.FamilyViolence.Protection"],"spans":[[0,49]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",96,0,"1","本节规定的机关法人、农村集体经济组织法人、城镇农村的合作经济组织法人、基层群众性自治组织法人，为特别法人。"],"owners":["CnLaw.Semantics.CivilCommercial.GeneralProvisions.SpecialLegalPersons"],"spans":[[0,9],[10,20],[21,34],[35,46],[47,52]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",97,0,"1","有独立经费的机关和承担行政职能的法定机构从成立之日起，具有机关法人资格，可以从事为履行职能所需要的民事活动。"],"owners":["CnLaw.Semantics.CivilCommercial.GeneralProvisions.SpecialLegalPersons"],"spans":[[0,26],[27,35],[36,53]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",98,0,"1","机关法人被撤销的，法人终止，其民事权利和义务由继任的机关法人享有和承担；没有继任的机关法人的，由作出撤销决定的机关法人享有和承担。"],"owners":["CnLaw.Semantics.CivilCommercial.GeneralProvisions.SpecialLegalPersons"],"spans":[[0,8],[9,13],[14,35],[36,46],[47,64]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",99,0,"1","农村集体经济组织依法取得法人资格。"],"owners":["CnLaw.Semantics.CivilCommercial.GeneralProvisions.SpecialLegalPersons"],"spans":[[0,16]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",99,0,"2","法律、行政法规对农村集体经济组织有规定的，依照其规定。"],"owners":["CnLaw.Semantics.CivilCommercial.GeneralProvisions.SpecialLegalPersons"],"spans":[[0,2],[3,20],[21,26]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",100,0,"1","城镇农村的合作经济组织依法取得法人资格。"],"owners":["CnLaw.Semantics.CivilCommercial.GeneralProvisions.SpecialLegalPersons"],"spans":[[0,19]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",100,0,"2","法律、行政法规对城镇农村的合作经济组织有规定的，依照其规定。"],"owners":["CnLaw.Semantics.CivilCommercial.GeneralProvisions.SpecialLegalPersons"],"spans":[[0,2],[3,23],[24,29]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",101,0,"1","居民委员会、村民委员会具有基层群众性自治组织法人资格，可以从事为履行职能所需要的民事活动。"],"owners":["CnLaw.Semantics.CivilCommercial.GeneralProvisions.SpecialLegalPersons"],"spans":[[0,5],[6,26],[27,44]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",101,0,"2","未设立村集体经济组织的，村民委员会可以依法代行村集体经济组织的职能。"],"owners":["CnLaw.Semantics.CivilCommercial.GeneralProvisions.SpecialLegalPersons"],"spans":[[0,11],[12,33]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",203,0,"1","期间的最后一日是法定休假日的，以法定休假日结束的次日为期间的最后一日。"],"owners":["CnLaw.Semantics.CivilCommercial.Contracts.ConstructionPricePriorityPeriod"],"spans":[[0,14],[15,34]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",203,0,"2","期间的最后一日的截止时间为二十四时；有业务时间的，停止业务活动的时间为截止时间。"],"owners":["CnLaw.Semantics.CivilCommercial.Contracts.ConstructionPricePriorityPeriod"],"spans":[[0,17],[18,39]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",289,0,"1","法律、法规对处理相邻关系有规定的，依照其规定；法律、法规没有规定的，可以按照当地习惯。"],"owners":["CnLaw.Semantics.CivilCommercial.Property.NeighboringLandDuties"],"spans":[[0,22],[23,42]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",290,0,"1","不动产权利人应当为相邻权利人用水、排水提供必要的便利。"],"owners":["CnLaw.Semantics.CivilCommercial.Property.NeighboringLandDuties"],"spans":[[0,26]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",290,0,"2","对自然流水的利用，应当在不动产的相邻权利人之间合理分配。对自然流水的排放，应当尊重自然流向。"],"owners":["CnLaw.Semantics.CivilCommercial.Property.NeighboringLandDuties"],"spans":[[0,27],[28,45]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",291,0,"1","不动产权利人对相邻权利人因通行等必须利用其土地的，应当提供必要的便利。"],"owners":["CnLaw.Semantics.CivilCommercial.Property.NeighboringLandDuties"],"spans":[[0,24],[25,34]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",292,0,"1","不动产权利人因建造、修缮建筑物以及铺设电线、电缆、水管、暖气和燃气管线等必须利用相邻土地、建筑物的，该土地、建筑物的权利人应当提供必要的便利。"],"owners":["CnLaw.Semantics.CivilCommercial.Property.NeighboringLandDuties"],"spans":[[0,49],[50,70]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",293,0,"1","建造建筑物，不得违反国家有关工程建设标准，不得妨碍相邻建筑物的通风、采光和日照。"],"owners":["CnLaw.Semantics.CivilCommercial.Property.NeighboringLandDuties"],"spans":[[0,5],[6,20],[21,39]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",294,0,"1","不动产权利人不得违反国家规定弃置固体废物，排放大气污染物、水污染物、土壤污染物、噪声、光辐射、电磁辐射等有害物质。"],"owners":["CnLaw.Semantics.CivilCommercial.Property.NeighboringLandDuties"],"spans":[[0,20],[21,56]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",295,0,"1","不动产权利人挖掘土地、建造建筑物、铺设管线以及安装设备等，不得危及相邻不动产的安全。"],"owners":["CnLaw.Semantics.CivilCommercial.Property.NeighboringLandDuties"],"spans":[[0,28],[29,41]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",296,0,"1","不动产权利人因用水、排水、通行、铺设管线等利用相邻不动产的，应当尽量避免对相邻的不动产权利人造成损害。"],"owners":["CnLaw.Semantics.CivilCommercial.Property.NeighboringLandDuties"],"spans":[[0,29],[30,50]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",574,0,"1","但是，债权人对债务人负有到期债务的，在债权人未履行债务或者提供担保之前，提存部门根据债务人的要求应当拒绝其领取提存物。"],"owners":["CnLaw.Semantics.CivilCommercial.Contracts.PerformanceDepositExactPeriod"],"spans":[[0,58]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",574,0,"1","债权人可以随时领取提存物。"],"owners":["CnLaw.Semantics.CivilCommercial.Contracts.PerformanceDepositExactPeriod"],"spans":[[0,12]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",574,0,"2","但是，债权人未履行对债务人的到期债务，或者债权人向提存部门书面表示放弃领取提存物权利的，债务人负担提存费用后有权取回提存物。"],"owners":["CnLaw.Semantics.CivilCommercial.Contracts.PerformanceDepositExactPeriod"],"spans":[[0,61]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",574,0,"2","债权人领取提存物的权利，自提存之日起五年内不行使而消灭，提存物扣除提存费用后归国家所有。"],"owners":["CnLaw.Semantics.CivilCommercial.Contracts.PerformanceDepositExactPeriod"],"spans":[[0,43]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",612,0,"1","出卖人就交付的标的物，负有保证第三人对该标的物不享有任何权利的义务，但是法律另有规定的除外。"],"owners":["CnLaw.Semantics.CivilCommercial.Contracts.SaleTitleDefense"],"spans":[[0,10],[11,33],[34,45]],"unmappedClauses":[]}
 
@@ -247,6 +299,8 @@ def NormSemanticsPilot.civilCode : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",1131,0,"1","对继承人以外的依靠被继承人扶养的人，或者继承人以外的对被继承人扶养较多的人，可以分给适当的遗产。"],"owners":["CnLaw.Semantics.CivilCommercial.Succession.NonHeirClaim"],"spans":[[0,17],[18,37],[38,47]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",1134,0,"1","自书遗嘱由遗嘱人亲笔书写，签名，注明年、月、日。"],"owners":["CnLaw.Semantics.CivilCommercial.Succession.LastLetter"],"spans":[[0,12],[13,15],[16,23]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",1135,0,"1","代书遗嘱应当有两个以上见证人在场见证，由其中一人代书，并由遗嘱人、代书人和其他见证人签名，注明年、月、日。"],"owners":["CnLaw.Semantics.CivilCommercial.Succession.ScribedWillWitnesses"],"spans":[[0,18],[19,26],[27,44],[45,52]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",1142,0,"1","遗嘱人可以撤回、变更自己所立的遗嘱。"],"owners":["CnLaw.Semantics.CivilCommercial.Succession.WillPriority"],"spans":[[0,17]],"unmappedClauses":[]}
 
@@ -635,6 +689,22 @@ end
     CnLaw.Semantics.ConstructionDelay.art803Projection
     NormSemanticsPilot.civilCode)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Contracts.ConstructionPricePriorityPeriod","key":["cn_03_001","2020-05-28",203,0,"1","期间的最后一日是法定休假日的，以法定休假日结束的次日为期间的最后一日。","List CnLaw.Semantics.ConstructionPricePriority.PeriodClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.ConstructionPricePriority.holidayClauses
+    CnLaw.Semantics.ConstructionPricePriority.holidayProjection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Contracts.ConstructionPricePriorityPeriod","key":["cn_03_001","2020-05-28",203,0,"2","期间的最后一日的截止时间为二十四时；有业务时间的，停止业务活动的时间为截止时间。","List CnLaw.Semantics.ConstructionPricePriority.PeriodClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.ConstructionPricePriority.clockClauses
+    CnLaw.Semantics.ConstructionPricePriority.clockProjection
+    NormSemanticsPilot.civilCode)
+
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Contracts.CustodyClaims","key":["cn_03_001","2020-05-28",896,0,"1","第三人对保管物主张权利的，除依法对保管物采取保全或者执行措施外，保管人应当履行向寄存人返还保管物的义务。","List CnLaw.Semantics.CustodyClaims.Art896NormClause","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
@@ -809,6 +879,38 @@ end
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.MandateLoss.art929P1PaidClauses
     CnLaw.Semantics.MandateLoss.art929P1PaidProjection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Contracts.PerformanceDepositExactPeriod","key":["cn_03_001","2020-05-28",574,0,"2","债权人领取提存物的权利，自提存之日起五年内不行使而消灭，提存物扣除提存费用后归国家所有。","List CnLaw.Semantics.PerformanceDepositExactPeriod.Article574Clause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.PerformanceDepositExactPeriod.article574P2ExtinctionClauses
+    CnLaw.Semantics.PerformanceDepositExactPeriod.article574P2ExtinctionProjection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Contracts.PerformanceDepositExactPeriod","key":["cn_03_001","2020-05-28",574,0,"1","债权人可以随时领取提存物。","List CnLaw.Semantics.PerformanceDepositExactPeriod.Article574Clause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.PerformanceDepositExactPeriod.article574P1ClaimClauses
+    CnLaw.Semantics.PerformanceDepositExactPeriod.article574P1ClaimProjection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Contracts.PerformanceDepositExactPeriod","key":["cn_03_001","2020-05-28",574,0,"1","但是，债权人对债务人负有到期债务的，在债权人未履行债务或者提供担保之前，提存部门根据债务人的要求应当拒绝其领取提存物。","List CnLaw.Semantics.PerformanceDepositExactPeriod.Article574Clause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.PerformanceDepositExactPeriod.article574P1RefusalClauses
+    CnLaw.Semantics.PerformanceDepositExactPeriod.article574P1RefusalProjection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Contracts.PerformanceDepositExactPeriod","key":["cn_03_001","2020-05-28",574,0,"2","但是，债权人未履行对债务人的到期债务，或者债权人向提存部门书面表示放弃领取提存物权利的，债务人负担提存费用后有权取回提存物。","List CnLaw.Semantics.PerformanceDepositExactPeriod.Article574Clause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.PerformanceDepositExactPeriod.article574P2RetrievalClauses
+    CnLaw.Semantics.PerformanceDepositExactPeriod.article574P2RetrievalProjection
     NormSemanticsPilot.civilCode)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Contracts.PropertyDelegation","key":["cn_03_001","2020-05-28",942,0,"1","物业服务人应当按照约定和物业的使用性质，妥善维修、养护、清洁、绿化和经营管理物业服务区域内的业主共有部分，维护物业服务区域内的基本秩序，采取合理措施保护业主的人身、财产安全。","List CnLaw.Semantics.PropertyDelegation.PropertyServiceClause","enumeration"]}
@@ -1027,6 +1129,78 @@ end
     CnLaw.Semantics.WorkRemedies.art781Projection
     NormSemanticsPilot.civilCode)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Property.NeighboringLandDuties","key":["cn_03_001","2020-05-28",296,0,"1","不动产权利人因用水、排水、通行、铺设管线等利用相邻不动产的，应当尽量避免对相邻的不动产权利人造成损害。","List CnLaw.Semantics.CivilCommercial.NeighboringLandDuties.NeighborClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.CivilCommercial.NeighboringLandDuties.art296Clauses
+    CnLaw.Semantics.CivilCommercial.NeighboringLandDuties.art296Projection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Property.NeighboringLandDuties","key":["cn_03_001","2020-05-28",290,0,"2","对自然流水的利用，应当在不动产的相邻权利人之间合理分配。对自然流水的排放，应当尊重自然流向。","List CnLaw.Semantics.CivilCommercial.NeighboringLandDuties.NeighborClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.CivilCommercial.NeighboringLandDuties.art290FlowClauses
+    CnLaw.Semantics.CivilCommercial.NeighboringLandDuties.art290FlowProjection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Property.NeighboringLandDuties","key":["cn_03_001","2020-05-28",295,0,"1","不动产权利人挖掘土地、建造建筑物、铺设管线以及安装设备等，不得危及相邻不动产的安全。","List CnLaw.Semantics.CivilCommercial.NeighboringLandDuties.NeighborClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.CivilCommercial.NeighboringLandDuties.art295Clauses
+    CnLaw.Semantics.CivilCommercial.NeighboringLandDuties.art295Projection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Property.NeighboringLandDuties","key":["cn_03_001","2020-05-28",291,0,"1","不动产权利人对相邻权利人因通行等必须利用其土地的，应当提供必要的便利。","List CnLaw.Semantics.CivilCommercial.NeighboringLandDuties.NeighborClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.CivilCommercial.NeighboringLandDuties.art291Clauses
+    CnLaw.Semantics.CivilCommercial.NeighboringLandDuties.art291Projection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Property.NeighboringLandDuties","key":["cn_03_001","2020-05-28",292,0,"1","不动产权利人因建造、修缮建筑物以及铺设电线、电缆、水管、暖气和燃气管线等必须利用相邻土地、建筑物的，该土地、建筑物的权利人应当提供必要的便利。","List CnLaw.Semantics.CivilCommercial.NeighboringLandDuties.NeighborClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.CivilCommercial.NeighboringLandDuties.art292Clauses
+    CnLaw.Semantics.CivilCommercial.NeighboringLandDuties.art292Projection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Property.NeighboringLandDuties","key":["cn_03_001","2020-05-28",294,0,"1","不动产权利人不得违反国家规定弃置固体废物，排放大气污染物、水污染物、土壤污染物、噪声、光辐射、电磁辐射等有害物质。","List CnLaw.Semantics.CivilCommercial.NeighboringLandDuties.NeighborClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.CivilCommercial.NeighboringLandDuties.art294Clauses
+    CnLaw.Semantics.CivilCommercial.NeighboringLandDuties.art294Projection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Property.NeighboringLandDuties","key":["cn_03_001","2020-05-28",290,0,"1","不动产权利人应当为相邻权利人用水、排水提供必要的便利。","List CnLaw.Semantics.CivilCommercial.NeighboringLandDuties.NeighborClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.CivilCommercial.NeighboringLandDuties.art290AccessClauses
+    CnLaw.Semantics.CivilCommercial.NeighboringLandDuties.art290AccessProjection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Property.NeighboringLandDuties","key":["cn_03_001","2020-05-28",293,0,"1","建造建筑物，不得违反国家有关工程建设标准，不得妨碍相邻建筑物的通风、采光和日照。","List CnLaw.Semantics.CivilCommercial.NeighboringLandDuties.NeighborClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.CivilCommercial.NeighboringLandDuties.art293Clauses
+    CnLaw.Semantics.CivilCommercial.NeighboringLandDuties.art293Projection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Property.NeighboringLandDuties","key":["cn_03_001","2020-05-28",289,0,"1","法律、法规对处理相邻关系有规定的，依照其规定；法律、法规没有规定的，可以按照当地习惯。","List CnLaw.Semantics.CivilCommercial.NeighboringLandDuties.NeighborClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.CivilCommercial.NeighboringLandDuties.art289Clauses
+    CnLaw.Semantics.CivilCommercial.NeighboringLandDuties.art289Projection
+    NormSemanticsPilot.civilCode)
+
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Succession.HeirShareFactors","key":["cn_03_001","2020-05-28",1130,0,"4","有扶养能力和有扶养条件的继承人，不尽扶养义务的，分配遗产时，应当不分或者少分。","List CnLaw.Semantics.HeirShareFactors.Art1130NormClause","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
@@ -1113,6 +1287,14 @@ end
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Succession.RepresentationRelief.art1129Clauses
     CnLaw.Semantics.Succession.RepresentationRelief.art1129Projection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Succession.ScribedWillWitnesses","key":["cn_03_001","2020-05-28",1135,0,"1","代书遗嘱应当有两个以上见证人在场见证，由其中一人代书，并由遗嘱人、代书人和其他见证人签名，注明年、月、日。","List CnLaw.Semantics.ScribedWillWitnesses.Art1135NormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.ScribedWillWitnesses.art1135Clauses
+    CnLaw.Semantics.ScribedWillWitnesses.art1135Projection
     NormSemanticsPilot.civilCode)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Succession.WillPriority","key":["cn_03_001","2020-05-28",1142,0,"1","遗嘱人可以撤回、变更自己所立的遗嘱。","List CnLaw.Semantics.WillPriority.Art1142NormClause","enumeration"]}

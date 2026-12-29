@@ -21,12 +21,14 @@ def cases(suite):
 
 
 # Each of these suites builds a real ledger or review snapshot in setUpClass.
-# Keep each fixture on one worker. Balance compiled probes separately.
+# Keep each fixture on one worker, placing the heaviest corpus builders on
+# the national shards (1, 3) so the core runner (0, 2) finishes its offline
+# corpus work before Lean checks start. Balance compiled probes separately.
 SHARED_FIXTURES = (
-    "test_review_evidence.EvidenceTests",
     "test_review_bindings.BindingTests",
-    "test_defect_ledger.UnifiedDefectLedgerTests",
+    "test_review_evidence.EvidenceTests",
     "test_review_pages.ReviewTests",
+    "test_defect_ledger.UnifiedDefectLedgerTests",
 )
 
 
@@ -62,7 +64,7 @@ def probe_workers(ids, count):
     # The core runner also executes the repository checks, the PR gates
     # and a larger audit. Give the national runner more of the compiled
     # probes. Other shard counts keep their original uniform distribution.
-    shares = (5, 9, 5, 9) if count == 4 else (1,) * count
+    shares = (4, 10, 4, 10) if count == 4 else (1,) * count
     loads = [0] * count
     for tid in sorted(costs, key=lambda key: (-costs[key], key)):
         worker = min(range(count), key=lambda i: loads[i] / shares[i])
@@ -138,6 +140,23 @@ CORPUS_MODULES = {
     "test_national_z3_summary", "test_national_z3_status",
 }
 
+# Both probes and other get private Lake-ready checkouts. Move these suites
+# as a unit within each shard, including both parts of the fast check.
+# Match exact module names so new projection reports keep their default group.
+PROBE_MODULES = {
+    "test_bonus_tax_comparison",
+    "test_cooperative_exit_projection",
+    "test_criminal_reconciliation_projection",
+    "test_fisheries_licensing_projection",
+    "test_forced_blood_injury_projection",
+    "test_normverify_fast",
+    "test_notarization_effects_projection",
+    "test_occupational_ban_projection",
+    "test_preschool_funding_projection",
+    "test_repo_infra",
+    "test_rural_land_use_projection",
+}
+
 
 def case_group(case):
     name = case.id()
@@ -146,7 +165,7 @@ def case_group(case):
     if cls == PROBE_CLASS:
         return "replays" if method in REPLAY_PROBES else "probes"
     # Builder probes use the same compiled helpers as conformance tests.
-    if module == "test_repo_infra" or cls == "test_legal_model_builders.LegalModelBuildersLeanVerificationTest":
+    if module in PROBE_MODULES or cls == "test_legal_model_builders.LegalModelBuildersLeanVerificationTest":
         return "probes"
     if module == "test_semantic_counterexample_agent":
         return "replays"

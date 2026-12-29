@@ -1,4 +1,5 @@
 import CnLaw.Kernel.Organization
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.TimePeriod
 import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageInvestigationAndSafeguards
@@ -46,7 +47,7 @@ private theorem negative (a : FactStatus) :
 /-! ## 一、第53、54条：刑事追责与个人/单位阶梯罚款模型及断崖/分歧定理 -/
 
 @[legal_model] def criminalEspionageLiability : LegalModel (FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-07-01", 53, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-04-26", 53, "1"⟩,
         "实施间谍行为，构成犯罪的，依法追究刑事责任。"⟩
      methods := [.literal]
      conclusion := "实施间谍行为且构成犯罪的，依法追究刑事责任，不以行政处罚代替。"
@@ -58,7 +59,7 @@ private theorem negative (a : FactStatus) :
 个人分界点为 50,000 元（5,000,000 分），单位分界点为 500,000 元（50,000,000 分）；
 “以上”“以下”均按中国成文法惯例包含本数。 -/
 @[legal_model] def individualFineRangeFen : LegalModel (Nat → Nat × Nat) :=
-  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-07-01", 54, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-04-26", 54, "1"⟩,
         "个人实施间谍行为，尚不构成犯罪的，由国家安全机关予以警告或者处十五日以下行政拘留，单处或者并处五万元以下罚款，违法所得在五万元以上的，单处或者并处违法所得一倍以上五倍以下罚款，并可以由有关部门依法予以处分。"⟩
      methods := [.literal]
      conclusion := "违法所得不足 5 万元时罚款区间为 [0, 5000000] 分；违法所得在 5 万元以上（含 5 万元）时，按违法所得 1 倍至 5 倍计算罚款区间。"
@@ -72,7 +73,7 @@ private theorem negative (a : FactStatus) :
     LegalModel (FactStatus → FactStatus → Nat → Nat → Nat → FactStatus) :=
   ⟨{ source := individualFineRangeFen.reading.source
      methods := [.literal]
-     supporting := [⟨⟨⟨.registered "cn_08_002", "2023-07-01", 54, "2"⟩,
+     supporting := [⟨⟨⟨.registered "cn_08_002", "2023-04-26", 54, "2"⟩,
         "明知他人实施间谍行为，为其提供信息、资金、物资、劳务、技术、场所等支持、协助，或者窝藏、包庇，尚不构成犯罪的，依照前款的规定处罚。"⟩,
         .relatedProvision, "第54条第2款对明知提供支持协助或窝藏包庇者准用第1款处罚幅度。"⟩]
      conclusion := "个人实施间谍行为或第2款明知协助窝藏包庇、尚不构成犯罪时，行政拘留不得超过 15 日，罚款须落在对应档位闭区间内。"
@@ -84,10 +85,10 @@ private theorem negative (a : FactStatus) :
        (.ofBool (decide (detentionDays ≤ 15 ∧ lo ≤ fineFen ∧ fineFen ≤ hi)))⟩
 
 @[legal_model] def unitFineRangeFen : LegalModel (Nat → Nat × Nat) :=
-  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-07-01", 54, "3"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-04-26", 54, "3"⟩,
         "单位有前两款行为的，由国家安全机关予以警告，单处或者并处五十万元以下罚款，违法所得在五十万元以上的，单处或者并处违法所得一倍以上五倍以下罚款，并对直接负责的主管人员和其他直接责任人员，依照第一款的规定处罚。"⟩
      methods := [.literal]
-     supporting := [⟨⟨⟨.registered "cn_08_002", "2023-07-01", 54, "4"⟩,
+     supporting := [⟨⟨⟨.registered "cn_08_002", "2023-04-26", 54, "4"⟩,
         "国家安全机关根据相关单位、人员违法情节和后果，可以建议有关主管部门依法责令停止从事相关业务、提供相关服务或者责令停产停业、吊销有关证照、撤销登记。有关主管部门应当将作出行政处理的情况及时反馈国家安全机关。"⟩,
         .relatedProvision, "第54条第4款规定资质与停产停业行政处理建议及反馈义务。"⟩]
      conclusion := "单位违法所得不足 50 万元时罚款区间为 [0, 50000000] 分；在 50 万元以上（含 50 万元）时按 1 倍至 5 倍计算。"
@@ -191,10 +192,10 @@ theorem art54_individual_bounds_iff (d gain fine : Nat) :
 
 @[legal_model] def espionageLeniencyAndExemption :
     LegalModel (LeniencyAndExemptionFact → FactStatus × FactStatus × FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-07-01", 55, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-04-26", 55, "1"⟩,
         "实施间谍行为，有自首或者立功表现的，可以从轻、减轻或者免除处罚；有重大立功表现的，给予奖励。"⟩
      methods := [.literal]
-     supporting := [⟨⟨⟨.registered "cn_08_002", "2023-07-01", 55, "2"⟩,
+     supporting := [⟨⟨⟨.registered "cn_08_002", "2023-04-26", 55, "2"⟩,
         "在境外受胁迫或者受诱骗参加间谍组织、敌对组织，从事危害中华人民共和国国家安全的活动，及时向中华人民共和国驻外机构如实说明情况，或者入境后直接或者通过所在单位及时向国家安全机关如实说明情况，并有悔改表现的，可以不予追究。"⟩,
         .relatedProvision, "第55条第2款规定境外受胁迫或诱骗并及时如实说明且有悔改表现时的不予追究条件。"⟩]
      conclusion := "分别核对：自首或立功触发可从轻减轻免除处罚、重大立功触发给予奖励、境外受胁迫或诱骗+任一途径及时如实说明+悔改表现共同触发可不予追究。"
@@ -239,7 +240,7 @@ theorem art55_leniency_and_exemption_eq (f : LeniencyAndExemptionFact) :
 
 @[legal_model] def preventionDutyEscalation :
     LegalModel (ComplianceBreachEscalationFact → FactStatus × FactStatus × FactStatus × FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-07-01", 56, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-04-26", 56, "1"⟩,
         "国家机关、人民团体、企业事业组织和其他社会组织未按照本法规定履行反间谍安全防范义务的，国家安全机关可以责令改正；未按照要求改正的，国家安全机关可以约谈相关负责人，必要时可以将约谈情况通报该单位上级主管部门；产生危害后果或者不良影响的，国家安全机关可以予以警告、通报批评；情节严重的，对负有责任的领导人员和直接责任人员，由有关部门依法予以处分。"⟩
      methods := [.literal]
      conclusion := "第56条设置四级递进追责：违约可责令改正；未按要求改正可约谈并必要时通报上级；产生危害后果或不良影响可警告/通报批评；情节严重由有关部门对负责领导与直接责任人员予以处分。"
@@ -253,7 +254,7 @@ theorem art55_leniency_and_exemption_eq (f : LeniencyAndExemptionFact) :
 
 @[legal_model] def art57ConstructionBreach :
     LegalModel (ComplianceBreachEscalationFact → FactStatus × FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-07-01", 57, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-04-26", 57, "1"⟩,
         "违反本法第二十一条规定新建、改建、扩建建设项目的，由国家安全机关责令改正，予以警告；拒不改正或者情节严重的，责令停止建设或者使用、暂扣或者吊销许可证件，或者建议有关主管部门依法予以处理。"⟩
      methods := [.literal]
      conclusion := "违反第21条未经许可新建改建扩建的，基础档责令改正并警告；拒不改正或情节严重触发停建停用、暂扣吊销许可证件或建议处理。"
@@ -265,7 +266,7 @@ theorem art55_leniency_and_exemption_eq (f : LeniencyAndExemptionFact) :
 
 @[legal_model] def art58SupportBreach :
     LegalModel (ComplianceBreachEscalationFact → FactStatus × FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-07-01", 58, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-04-26", 58, "1"⟩,
         "违反本法第四十一条规定的，由国家安全机关责令改正，予以警告或者通报批评；拒不改正或者情节严重的，由有关主管部门依照相关法律法规予以处罚。"⟩
      methods := [.literal]
      conclusion := "违反第41条物流电信互联网协助义务的，国家安全机关责令改正并警告或通报批评；拒不改正或情节严重时转由有关主管部门处罚。"
@@ -277,7 +278,7 @@ theorem art55_leniency_and_exemption_eq (f : LeniencyAndExemptionFact) :
 
 @[legal_model] def art59DataRetrievalRefusal :
     LegalModel (ComplianceBreachEscalationFact → FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-07-01", 59, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-04-26", 59, "1"⟩,
         "违反本法规定，拒不配合数据调取的，由国家安全机关依照《中华人民共和国数据安全法》的有关规定予以处罚。"⟩
      methods := [.literal]
      conclusion := "拒不配合数据调取的，由国家安全机关直接转致《数据安全法》有关规定处罚。"
@@ -333,7 +334,7 @@ theorem art56_to_art58_full_components_eq (f : ComplianceBreachEscalationFact) :
   deriving DecidableEq
 
 @[legal_model] def art60Offenses : LegalModel (List Art60Offense) :=
-  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-07-01", 60, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-04-26", 60, "1"⟩,
         "违反本法规定，有下列行为之一，构成犯罪的，依法追究刑事责任；尚不构成犯罪的，由国家安全机关予以警告或者处十日以下行政拘留，可以并处三万元以下罚款：\n（一）泄露有关反间谍工作的国家秘密；\n（二）明知他人有间谍犯罪行为，在国家安全机关向其调查有关情况、收集有关证据时，拒绝提供；\n（三）故意阻碍国家安全机关依法执行任务；\n（四）隐藏、转移、变卖、损毁国家安全机关依法查封、扣押、冻结的财物；\n（五）明知是间谍行为的涉案财物而窝藏、转移、收购、代为销售或者以其他方法掩饰、隐瞒；\n（六）对依法支持、协助国家安全机关工作的个人和组织进行打击报复。"⟩
      methods := [.literal]
      conclusion := "第60条详列六项违法行为，尚不构成犯罪时可处警告或 10 日以下行政拘留，并可并处 3 万元以下罚款。"
@@ -416,10 +417,10 @@ theorem art52_art60_whistleblower_retaliation_asymmetry :
   deriving DecidableEq
 
 @[legal_model] def art61OffenderKinds : LegalModel (List Art61OffenderKind) :=
-  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-07-01", 14, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-04-26", 14, "1"⟩,
         "任何个人和组织都不得非法获取、持有属于国家秘密的文件、数据、资料、物品。"⟩
      methods := [.literal]
-     supporting := [⟨⟨⟨.registered "cn_08_002", "2023-07-01", 15, "1"⟩,
+     supporting := [⟨⟨⟨.registered "cn_08_002", "2023-04-26", 15, "1"⟩,
         "任何个人和组织都不得非法生产、销售、持有、使用间谍活动特殊需要的专用间谍器材。专用间谍器材由国务院国家安全主管部门依照国家有关规定确认。"⟩,
         .relatedProvision, "第15条同样约束任何个人和组织。"⟩]
      conclusion := "第14、15条义务主体同等包含个人与组织两类。"
@@ -435,7 +436,7 @@ theorem art52_art60_whistleblower_retaliation_asymmetry :
 第61条原文仅规定“予以警告或者处十日以下行政拘留”，未授权任何罚款。 -/
 @[legal_model] def art61SanctionCapabilities :
     LegalModel (Art61OffenderKind → FactStatus → FactStatus → FactStatus × FactStatus × Nat) :=
-  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-07-01", 61, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-04-26", 61, "1"⟩,
         "非法获取、持有属于国家秘密的文件、数据、资料、物品，以及非法生产、销售、持有、使用专用间谍器材，尚不构成犯罪的，由国家安全机关予以警告或者处十日以下行政拘留。"⟩
      methods := [.literal, .systematic]
      supporting := [⟨art61OffenderKinds.reading.source, .relatedProvision, "第14、15条对个人和组织同等设禁。"⟩]
@@ -466,7 +467,7 @@ theorem art14_art15_art61_organization_no_fine_asymmetry :
   deriving DecidableEq
 
 @[legal_model] def art62DisposalBranches : LegalModel (List Art62DisposalBranch) :=
-  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-07-01", 62, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-04-26", 62, "1"⟩,
         "国家安全机关对依照本法查封、扣押、冻结的财物，应当妥善保管，并按照下列情形分别处理：\n（一）涉嫌犯罪的，依照《中华人民共和国刑事诉讼法》等有关法律的规定处理；\n（二）尚不构成犯罪，有违法事实的，对依法应当没收的予以没收，依法应当销毁的予以销毁；\n（三）没有违法事实的，或者与案件无关的，应当解除查封、扣押、冻结，并及时返还相关财物；造成损失的，应当依法予以赔偿。"⟩
      methods := [.literal]
      conclusion := "第62条列明移送刑诉程序、没收/销毁、解除返还三项处置路径。"
@@ -488,7 +489,7 @@ theorem art14_art15_art61_organization_no_fine_asymmetry :
   deriving DecidableEq
 
 @[legal_model] def art63ConfiscationGrounds : LegalModel (List Art63ConfiscationGround) :=
-  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-07-01", 63, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-04-26", 63, "1"⟩,
         "涉案财物符合下列情形之一的，应当依法予以追缴、没收，或者采取措施消除隐患：\n（一）违法所得的财物及其孳息、收益，供实施间谍行为所用的本人财物；\n（二）非法获取、持有的属于国家秘密的文件、数据、资料、物品；\n（三）非法生产、销售、持有、使用的专用间谍器材。"⟩
      methods := [.literal]
      conclusion := "第63条三项界定依法应当追缴、没收或消除隐患的涉案财物范围。"
@@ -543,7 +544,7 @@ theorem art14_art15_art61_organization_no_fine_asymmetry :
    fun g matched => inScope (.ofBool (decide (g ∈ art63ConfiscationGrounds.expected))) matched⟩
 
 @[legal_model] def art64SpyOrgBenefitRecovery : LegalModel (RestrainedPropertyFact → FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-07-01", 64, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-04-26", 64, "1"⟩,
         "行为人及其近亲属或者其他相关人员，因行为人实施间谍行为从间谍组织及其代理人获取的所有利益，由国家安全机关依法采取追缴、没收等措施。"⟩
      methods := [.literal]
      conclusion := "行为人及其近亲属或其他相关人员因行为人实施间谍行为从间谍组织及其代理人获取的所有利益，均由国家安全机关依法追缴没收。"
@@ -552,7 +553,7 @@ theorem art14_art15_art61_organization_no_fine_asymmetry :
    fun f => inScope f.obtainedFromSpyOrgByRelatedParty f.recoveredOrConfiscated⟩
 
 @[legal_model] def art65StateTreasuryDeposit : LegalModel (RestrainedPropertyFact → FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-07-01", 65, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-04-26", 65, "1"⟩,
         "国家安全机关依法收缴的罚款以及没收的财物，一律上缴国库。"⟩
      methods := [.literal]
      conclusion := "国家安全机关依法收缴的罚款与没收的财物一律上缴国库，不得截留坐支。"
@@ -586,10 +587,10 @@ theorem art65_treasury_deposit_iff (f : RestrainedPropertyFact) :
 
 @[legal_model] def foreignDeportationAndExpulsion :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → Ymd → FactStatus × TimeOutcome Ymd) :=
-  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-07-01", 66, "2"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-04-26", 66, "2"⟩,
         "对违反本法的境外人员，国务院国家安全主管部门决定驱逐出境的，自被驱逐出境之日起十年内不准入境，国务院国家安全主管部门的处罚决定为最终决定。"⟩
      methods := [.literal]
-     supporting := [⟨⟨⟨.registered "cn_08_002", "2023-07-01", 66, "1"⟩,
+     supporting := [⟨⟨⟨.registered "cn_08_002", "2023-04-26", 66, "1"⟩,
         "境外人员违反本法的，国务院国家安全主管部门可以决定限期出境，并决定其不准入境的期限。未在规定期限内离境的，可以遣送出境。"⟩,
         .relatedProvision, "第66条第1款规定限期出境与逾期未离境时的遣送出境。"⟩]
      conclusion := "第一项核对第1款未在规定期限内离境时的遣送出境条件；第二项使用精确公历年（PeriodSpec.years 10，含起始日规则或对应日收束）计算第2款自被驱逐出境之日起十年不准入境届满日，拒绝固定日数近似。"
@@ -621,7 +622,7 @@ theorem art66_deportation_expulsion_eq (v c o d : FactStatus) (expulsionDate : Y
 /-- 第67条：作出行政处罚决定前的告知与陈述申辩听证权利保障。 -/
 @[legal_model] def prePenaltyNoticeAndHearing :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-07-01", 67, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-04-26", 67, "1"⟩,
         "国家安全机关作出行政处罚决定之前，应当告知当事人拟作出的行政处罚内容及事实、理由、依据，以及当事人依法享有的陈述、申辩、要求听证等权利，并依照《中华人民共和国行政处罚法》的有关规定实施。"⟩
      methods := [.literal]
      conclusion := "作出行政处罚决定前，须同时告知拟处罚内容与事实理由依据、告知陈述申辩听证等权利，并依照行政处罚法实施。"
@@ -638,7 +639,7 @@ theorem art66_deportation_expulsion_eq (v c o d : FactStatus) (expulsionDate : Y
   deriving DecidableEq
 
 @[legal_model] def art68DecisionKinds : LegalModel (List Art68DecisionKind) :=
-  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-07-01", 68, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-04-26", 68, "1"⟩,
         "当事人对行政处罚决定、行政强制措施决定、行政许可决定不服的，可以自收到决定书之日起六十日内，依法申请复议；对复议决定不服的，可以自收到复议决定书之日起十五日内，依法向人民法院提起诉讼。"⟩
      methods := [.literal]
      conclusion := "第68条涵盖行政处罚决定、行政强制措施决定与行政许可决定三类，实行复议前置（收到决定书起 60 日内复议，收到复议决定书起 15 日内诉讼）。"
@@ -703,7 +704,7 @@ theorem art66_art68_finality_tension_and_reconsideration_first :
 /-- 第69、70、71条：国家安全机关工作人员违法责任、非间谍危害国家安全准用与施行日期。 -/
 @[legal_model] def staffMisconductLiability :
     LegalModel (FactStatus → FactStatus → FactStatus → FactStatus × FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-07-01", 69, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-04-26", 69, "1"⟩,
         "国家安全机关工作人员滥用职权、玩忽职守、徇私舞弊，或者有非法拘禁、刑讯逼供、暴力取证、违反规定泄露国家秘密、工作秘密、商业秘密和个人隐私、个人信息等行为，依法予以处分，构成犯罪的，依法追究刑事责任。"⟩
      methods := [.literal]
      conclusion := "国家安全机关工作人员有本条所列违法失职或侵权泄密行为的，依法予以处分；构成犯罪的，依法追究刑事责任。"
@@ -715,10 +716,10 @@ theorem art66_art68_finality_tension_and_reconsideration_first :
 
 @[legal_model] def mutatisMutandisApplication :
     LegalModel (FactStatus → FactStatus → FactStatus × FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-07-01", 70, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-04-26", 70, "1"⟩,
         "国家安全机关依照法律、行政法规和国家有关规定，履行防范、制止和惩治间谍行为以外的危害国家安全行为的职责，适用本法的有关规定。"⟩
      methods := [.literal]
-     supporting := [⟨⟨⟨.registered "cn_08_002", "2023-07-01", 70, "2"⟩,
+     supporting := [⟨⟨⟨.registered "cn_08_002", "2023-04-26", 70, "2"⟩,
         "公安机关在依法履行职责过程中发现、惩治危害国家安全的行为，适用本法的有关规定。"⟩,
         .relatedProvision, "第70条第2款规定公安机关依法履职中发现惩治危害国家安全行为时适用本法有关规定。"⟩]
      conclusion := "第一项核对国家安全机关履职处理间谍行为以外危害国家安全行为的准用；第二项核对公安机关依法履职发现惩治危害国家安全行为的准用。"
@@ -727,7 +728,7 @@ theorem art66_art68_finality_tension_and_reconsideration_first :
    fun mssNonEspionageDuty policeNatSecDuty => (mssNonEspionageDuty, policeNatSecDuty)⟩
 
 @[legal_model] def effectiveDateInForce : LegalModel (Ymd → FactStatus) :=
-  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-07-01", 71, "1"⟩,
+  ⟨{ source := ⟨⟨.registered "cn_08_002", "2023-04-26", 71, "1"⟩,
         "本法自2023年7月1日起施行。"⟩
      methods := [.literal]
      conclusion := "2023年修订《反间谍法》自 2023-07-01（含当日）起施行；无效公历日期返回未决。"
@@ -922,5 +923,901 @@ theorem art71_effective_date_tristate_iff (d : Ymd) :
   · intro hv
     simp [effectiveDateInForce, hv, FactStatus.ofBool_eq_established_iff,
       FactStatus.ofBool_eq_negated_iff]
+
+/-! ## NormVerify 逐条原文—规则机器对照投影（第53至71条） -/
+
+/-- 第53条第1款规范对照投影（i_80[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt53p1Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt53p1Scope : LegalModel (List NvArt53p1Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 53) "1"
+    "实施间谍行为，构成犯罪的，依法追究刑事责任。").literalModel
+    "对应《反间谍法》第53条第1款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt53p1Mapping : LegalModel.EnumerationMapping nvArt53p1Scope :=
+  nvArt53p1Scope.mapSingle "实施间谍行为，构成犯罪的，依法追究刑事责任。"
+
+@[norm_projection] def nvArt53p1Projection :
+    LegalModel.EnumerationProjection nvArt53p1Scope :=
+  nvArt53p1Mapping.statement .penalty "实施间谍行为构成犯罪的个人或单位"
+    (decode := nvArt53p1Mapping.decodeExact
+      "依法追究刑事责任"
+      "实施间谍行为，构成犯罪的，依法追究刑事责任。")
+    (prerequisites := ["实施间谍行为", "构成犯罪"])
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第54条第1款规范对照投影（i_81[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt54p1Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt54p1Scope : LegalModel (List NvArt54p1Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 54) "1"
+    "个人实施间谍行为，尚不构成犯罪的，由国家安全机关予以警告或者处十五日以下行政拘留，单处或者并处五万元以下罚款，违法所得在五万元以上的，单处或者并处违法所得一倍以上五倍以下罚款，并可以由有关部门依法予以处分。").literalModel
+    "对应《反间谍法》第54条第1款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt54p1Mapping : LegalModel.EnumerationMapping nvArt54p1Scope :=
+  nvArt54p1Scope.mapSingle "个人实施间谍行为，尚不构成犯罪的，由国家安全机关予以警告或者处十五日以下行政拘留，单处或者并处五万元以下罚款，违法所得在五万元以上的，单处或者并处违法所得一倍以上五倍以下罚款，并可以由有关部门依法予以处分。"
+
+@[norm_projection] def nvArt54p1Projection :
+    LegalModel.EnumerationProjection nvArt54p1Scope :=
+  nvArt54p1Mapping.statement .penalty "实施间谍行为尚不构成犯罪的个人"
+    (decode := nvArt54p1Mapping.decodeExact
+      "由国家安全机关予以警告或者处十五日以下行政拘留，单处或者并处五万元以下罚款；违法所得在五万元以上的，单处或者并处违法所得一倍以上五倍以下罚款；并可以由有关部门依法予以处分"
+      "个人实施间谍行为，尚不构成犯罪的，由国家安全机关予以警告或者处十五日以下行政拘留，单处或者并处五万元以下罚款，违法所得在五万元以上的，单处或者并处违法所得一倍以上五倍以下罚款，并可以由有关部门依法予以处分。")
+    (prerequisites := ["实施间谍行为", "尚不构成犯罪"])
+    (quantityConstraint := some "十五日以下行政拘留；五万元以下罚款；违法所得一倍以上五倍以下罚款")
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第54条第2款规范对照投影（i_82[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt54p2Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt54p2Scope : LegalModel (List NvArt54p2Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 54) "2"
+    "明知他人实施间谍行为，为其提供信息、资金、物资、劳务、技术、场所等支持、协助，或者窝藏、包庇，尚不构成犯罪的，依照前款的规定处罚。").literalModel
+    "对应《反间谍法》第54条第2款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt54p2Mapping : LegalModel.EnumerationMapping nvArt54p2Scope :=
+  nvArt54p2Scope.mapSingle "明知他人实施间谍行为，为其提供信息、资金、物资、劳务、技术、场所等支持、协助，或者窝藏、包庇，尚不构成犯罪的，依照前款的规定处罚。"
+
+@[norm_projection] def nvArt54p2Projection :
+    LegalModel.EnumerationProjection nvArt54p2Scope :=
+  nvArt54p2Mapping.statement .penalty "明知他人实施间谍行为而提供支持、协助或者窝藏、包庇的个人"
+    (decode := nvArt54p2Mapping.decodeExact
+      "依照前款的规定处罚"
+      "明知他人实施间谍行为，为其提供信息、资金、物资、劳务、技术、场所等支持、协助，或者窝藏、包庇，尚不构成犯罪的，依照前款的规定处罚。")
+    (prerequisites := ["明知他人实施间谍行为", "提供信息、资金、物资、劳务、技术、场所等支持、协助，或者窝藏、包庇", "尚不构成犯罪"])
+    (quantityConstraint := some "依照前款规定的处罚（警告、十五日以下行政拘留、五万元以下罚款或违法所得一倍以上五倍以下罚款）")
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第54条第3款规范对照投影（i_83[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt54p3Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt54p3Scope : LegalModel (List NvArt54p3Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 54) "3"
+    "单位有前两款行为的，由国家安全机关予以警告，单处或者并处五十万元以下罚款，违法所得在五十万元以上的，单处或者并处违法所得一倍以上五倍以下罚款，并对直接负责的主管人员和其他直接责任人员，依照第一款的规定处罚。").literalModel
+    "对应《反间谍法》第54条第3款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt54p3Mapping : LegalModel.EnumerationMapping nvArt54p3Scope :=
+  nvArt54p3Scope.mapSingle "单位有前两款行为的，由国家安全机关予以警告，单处或者并处五十万元以下罚款，违法所得在五十万元以上的，单处或者并处违法所得一倍以上五倍以下罚款，并对直接负责的主管人员和其他直接责任人员，依照第一款的规定处罚。"
+
+@[norm_projection] def nvArt54p3Projection :
+    LegalModel.EnumerationProjection nvArt54p3Scope :=
+  nvArt54p3Mapping.statement .penalty "有前两款行为的单位"
+    (decode := nvArt54p3Mapping.decodeExact
+      "由国家安全机关予以警告，单处或者并处五十万元以下罚款；违法所得在五十万元以上的，单处或者并处违法所得一倍以上五倍以下罚款；并对直接负责的主管人员和其他直接责任人员，依照第一款的规定处罚"
+      "单位有前两款行为的，由国家安全机关予以警告，单处或者并处五十万元以下罚款，违法所得在五十万元以上的，单处或者并处违法所得一倍以上五倍以下罚款，并对直接负责的主管人员和其他直接责任人员，依照第一款的规定处罚。")
+    (prerequisites := ["单位有前两款行为"])
+    (quantityConstraint := some "五十万元以下罚款；违法所得一倍以上五倍以下罚款；对直接负责的主管人员和其他直接责任人员依照第一款处罚")
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第54条第4款规范对照投影（i_84[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt54p4r0Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt54p4r0Scope : LegalModel (List NvArt54p4r0Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 54) "4"
+    "国家安全机关根据相关单位、人员违法情节和后果，可以建议有关主管部门依法责令停止从事相关业务、提供相关服务或者责令停产停业、吊销有关证照、撤销登记。").literalModel
+    "对应《反间谍法》第54条第4款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt54p4r0Mapping : LegalModel.EnumerationMapping nvArt54p4r0Scope :=
+  nvArt54p4r0Scope.mapSingle "国家安全机关根据相关单位、人员违法情节和后果，可以建议有关主管部门依法责令停止从事相关业务、提供相关服务或者责令停产停业、吊销有关证照、撤销登记。"
+
+@[norm_projection] def nvArt54p4r0Projection :
+    LegalModel.EnumerationProjection nvArt54p4r0Scope :=
+  nvArt54p4r0Mapping.statement .authority "国家安全机关"
+    (decode := nvArt54p4r0Mapping.decodeExact
+      "根据相关单位、人员违法情节和后果，可以建议有关主管部门依法责令停止从事相关业务、提供相关服务或者责令停产停业、吊销有关证照、撤销登记"
+      "国家安全机关根据相关单位、人员违法情节和后果，可以建议有关主管部门依法责令停止从事相关业务、提供相关服务或者责令停产停业、吊销有关证照、撤销登记。")
+    (prerequisites := ["根据相关单位、人员违法情节和后果"])
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第54条第4款规范对照投影（i_84[1]）。 -/
+@[legal_model, legal_non_action] inductive NvArt54p4r1Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt54p4r1Scope : LegalModel (List NvArt54p4r1Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 54) "4"
+    "有关主管部门应当将作出行政处理的情况及时反馈国家安全机关。").literalModel
+    "对应《反间谍法》第54条第4款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt54p4r1Mapping : LegalModel.EnumerationMapping nvArt54p4r1Scope :=
+  nvArt54p4r1Scope.mapSingle "有关主管部门应当将作出行政处理的情况及时反馈国家安全机关。"
+
+@[norm_projection] def nvArt54p4r1Projection :
+    LegalModel.EnumerationProjection nvArt54p4r1Scope :=
+  nvArt54p4r1Mapping.statement .duty "有关主管部门"
+    (decode := nvArt54p4r1Mapping.decodeExact
+      "将作出行政处理的情况及时反馈国家安全机关"
+      "有关主管部门应当将作出行政处理的情况及时反馈国家安全机关。")
+    (prerequisites := ["有关主管部门根据国家安全机关建议作出行政处理"])
+    (proceduralTiming := some "及时")
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第55条第1款逐字原文映射：上游记录擅自限缩主体为个人并遗漏重大立功前提，仅补齐逐字原文映射而不签发投影。 -/
+@[legal_model, legal_non_action] inductive NvArt55p1LexClause where
+  | mappedText
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt55p1LexScope : LegalModel (List NvArt55p1LexClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 55) "1"
+    "实施间谍行为，有自首或者立功表现的，可以从轻、减轻或者免除处罚；有重大立功表现的，给予奖励。").literalModel
+    "对应第55条第1款原文实质字符映射。"
+    "上游记录擅自限缩主体为个人并遗漏重大立功前提，仅补齐逐字原文映射而不签发投影。"
+    [.mappedText]
+
+@[legal_model] def nvArt55p1LexMapping : LegalModel.EnumerationMapping nvArt55p1LexScope :=
+  nvArt55p1LexScope.mapSingle "实施间谍行为，有自首或者立功表现的，可以从轻、减轻或者免除处罚；有重大立功表现的，给予奖励。"
+
+/-- 第55条第2款规范对照投影（i_86[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt55p2Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt55p2Scope : LegalModel (List NvArt55p2Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 55) "2"
+    "在境外受胁迫或者受诱骗参加间谍组织、敌对组织，从事危害中华人民共和国国家安全的活动，及时向中华人民共和国驻外机构如实说明情况，或者入境后直接或者通过所在单位及时向国家安全机关如实说明情况，并有悔改表现的，可以不予追究。").literalModel
+    "对应《反间谍法》第55条第2款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt55p2Mapping : LegalModel.EnumerationMapping nvArt55p2Scope :=
+  nvArt55p2Scope.mapSingle "在境外受胁迫或者受诱骗参加间谍组织、敌对组织，从事危害中华人民共和国国家安全的活动，及时向中华人民共和国驻外机构如实说明情况，或者入境后直接或者通过所在单位及时向国家安全机关如实说明情况，并有悔改表现的，可以不予追究。"
+
+@[norm_projection] def nvArt55p2Projection :
+    LegalModel.EnumerationProjection nvArt55p2Scope :=
+  nvArt55p2Mapping.statement .exemption "在境外受胁迫或者受诱骗参加间谍组织、敌对组织，从事危害中华人民共和国国家安全活动的个人"
+    (decode := nvArt55p2Mapping.decodeExact
+      "可以不予追究"
+      "在境外受胁迫或者受诱骗参加间谍组织、敌对组织，从事危害中华人民共和国国家安全的活动，及时向中华人民共和国驻外机构如实说明情况，或者入境后直接或者通过所在单位及时向国家安全机关如实说明情况，并有悔改表现的，可以不予追究。")
+    (prerequisites := ["在境外受胁迫或者受诱骗参加间谍组织、敌对组织，从事危害中华人民共和国国家安全的活动", "及时向中华人民共和国驻外机构如实说明情况，或者入境后直接或者通过所在单位及时向国家安全机关如实说明情况", "有悔改表现"])
+    (proceduralTiming := some "及时")
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第56条第1款规范对照投影（i_87[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt56p1Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt56p1Scope : LegalModel (List NvArt56p1Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 56) "1"
+    "国家机关、人民团体、企业事业组织和其他社会组织未按照本法规定履行反间谍安全防范义务的，国家安全机关可以责令改正；未按照要求改正的，国家安全机关可以约谈相关负责人，必要时可以将约谈情况通报该单位上级主管部门；产生危害后果或者不良影响的，国家安全机关可以予以警告、通报批评；情节严重的，对负有责任的领导人员和直接责任人员，由有关部门依法予以处分。").literalModel
+    "对应《反间谍法》第56条第1款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt56p1Mapping : LegalModel.EnumerationMapping nvArt56p1Scope :=
+  nvArt56p1Scope.mapSingle "国家机关、人民团体、企业事业组织和其他社会组织未按照本法规定履行反间谍安全防范义务的，国家安全机关可以责令改正；未按照要求改正的，国家安全机关可以约谈相关负责人，必要时可以将约谈情况通报该单位上级主管部门；产生危害后果或者不良影响的，国家安全机关可以予以警告、通报批评；情节严重的，对负有责任的领导人员和直接责任人员，由有关部门依法予以处分。"
+
+@[norm_projection] def nvArt56p1Projection :
+    LegalModel.EnumerationProjection nvArt56p1Scope :=
+  nvArt56p1Mapping.statement .penalty "未按照本法规定履行反间谍安全防范义务的国家机关、人民团体、企业事业组织和其他社会组织"
+    (decode := nvArt56p1Mapping.decodeExact
+      "国家安全机关可以责令改正；未按照要求改正的，可以约谈相关负责人，必要时可以将约谈情况通报该单位上级主管部门；产生危害后果或者不良影响的，可以予以警告、通报批评；情节严重的，对负有责任的领导人员和直接责任人员，由有关部门依法予以处分"
+      "国家机关、人民团体、企业事业组织和其他社会组织未按照本法规定履行反间谍安全防范义务的，国家安全机关可以责令改正；未按照要求改正的，国家安全机关可以约谈相关负责人，必要时可以将约谈情况通报该单位上级主管部门；产生危害后果或者不良影响的，国家安全机关可以予以警告、通报批评；情节严重的，对负有责任的领导人员和直接责任人员，由有关部门依法予以处分。")
+    (prerequisites := ["未按照本法规定履行反间谍安全防范义务"])
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第57条第1款规范对照投影（i_88[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt57p1Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt57p1Scope : LegalModel (List NvArt57p1Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 57) "1"
+    "违反本法第二十一条规定新建、改建、扩建建设项目的，由国家安全机关责令改正，予以警告；拒不改正或者情节严重的，责令停止建设或者使用、暂扣或者吊销许可证件，或者建议有关主管部门依法予以处理。").literalModel
+    "对应《反间谍法》第57条第1款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt57p1Mapping : LegalModel.EnumerationMapping nvArt57p1Scope :=
+  nvArt57p1Scope.mapSingle "违反本法第二十一条规定新建、改建、扩建建设项目的，由国家安全机关责令改正，予以警告；拒不改正或者情节严重的，责令停止建设或者使用、暂扣或者吊销许可证件，或者建议有关主管部门依法予以处理。"
+
+@[norm_projection] def nvArt57p1Projection :
+    LegalModel.EnumerationProjection nvArt57p1Scope :=
+  nvArt57p1Mapping.statement .penalty "违反本法第二十一条规定新建、改建、扩建建设项目的单位或个人"
+    (decode := nvArt57p1Mapping.decodeExact
+      "由国家安全机关责令改正，予以警告；拒不改正或者情节严重的，责令停止建设或者使用、暂扣或者吊销许可证件，或者建议有关主管部门依法予以处理"
+      "违反本法第二十一条规定新建、改建、扩建建设项目的，由国家安全机关责令改正，予以警告；拒不改正或者情节严重的，责令停止建设或者使用、暂扣或者吊销许可证件，或者建议有关主管部门依法予以处理。")
+    (prerequisites := ["违反本法第二十一条规定新建、改建、扩建建设项目"])
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第58条第1款规范对照投影（i_89[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt58p1Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt58p1Scope : LegalModel (List NvArt58p1Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 58) "1"
+    "违反本法第四十一条规定的，由国家安全机关责令改正，予以警告或者通报批评；拒不改正或者情节严重的，由有关主管部门依照相关法律法规予以处罚。").literalModel
+    "对应《反间谍法》第58条第1款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt58p1Mapping : LegalModel.EnumerationMapping nvArt58p1Scope :=
+  nvArt58p1Scope.mapSingle "违反本法第四十一条规定的，由国家安全机关责令改正，予以警告或者通报批评；拒不改正或者情节严重的，由有关主管部门依照相关法律法规予以处罚。"
+
+@[norm_projection] def nvArt58p1Projection :
+    LegalModel.EnumerationProjection nvArt58p1Scope :=
+  nvArt58p1Mapping.statement .penalty "违反本法第四十一条规定的单位或个人"
+    (decode := nvArt58p1Mapping.decodeExact
+      "由国家安全机关责令改正，予以警告或者通报批评；拒不改正或者情节严重的，由有关主管部门依照相关法律法规予以处罚"
+      "违反本法第四十一条规定的，由国家安全机关责令改正，予以警告或者通报批评；拒不改正或者情节严重的，由有关主管部门依照相关法律法规予以处罚。")
+    (prerequisites := ["违反本法第四十一条规定"])
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第59条第1款规范对照投影（i_90[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt59p1Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt59p1Scope : LegalModel (List NvArt59p1Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 59) "1"
+    "违反本法规定，拒不配合数据调取的，由国家安全机关依照《中华人民共和国数据安全法》的有关规定予以处罚。").literalModel
+    "对应《反间谍法》第59条第1款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt59p1Mapping : LegalModel.EnumerationMapping nvArt59p1Scope :=
+  nvArt59p1Scope.mapSingle "违反本法规定，拒不配合数据调取的，由国家安全机关依照《中华人民共和国数据安全法》的有关规定予以处罚。"
+
+@[norm_projection] def nvArt59p1Projection :
+    LegalModel.EnumerationProjection nvArt59p1Scope :=
+  nvArt59p1Mapping.statement .penalty "违反本法规定拒不配合数据调取的单位或个人"
+    (decode := nvArt59p1Mapping.decodeExact
+      "由国家安全机关依照《中华人民共和国数据安全法》的有关规定予以处罚"
+      "违反本法规定，拒不配合数据调取的，由国家安全机关依照《中华人民共和国数据安全法》的有关规定予以处罚。")
+    (prerequisites := ["违反本法规定", "拒不配合数据调取"])
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第60条第1款统领句原文映射（上游引文遗漏全部六项列举）。 -/
+@[legal_model, legal_non_action] inductive NvArt60p1StemClause where
+  | mappedText
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt60p1StemScope : LegalModel (List NvArt60p1StemClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 60) "1"
+    "违反本法规定，有下列行为之一，构成犯罪的，依法追究刑事责任；尚不构成犯罪的，由国家安全机关予以警告或者处十日以下行政拘留，可以并处三万元以下罚款：").literalModel
+    "第60条第1款统领句原文映射（上游引文遗漏全部六项列举）。"
+    "仅补齐原文实质字符映射，不伪造上游存在瑕疵或截断记录的投影。"
+    [.mappedText]
+
+@[legal_model] def nvArt60p1StemMapping : LegalModel.EnumerationMapping nvArt60p1StemScope :=
+  nvArt60p1StemScope.mapSingle "违反本法规定，有下列行为之一，构成犯罪的，依法追究刑事责任；尚不构成犯罪的，由国家安全机关予以警告或者处十日以下行政拘留，可以并处三万元以下罚款："
+
+/-- 第60条第1款第（一）项原文映射。 -/
+@[legal_model, legal_non_action] inductive NvArt60p1_1Clause where
+  | mappedText
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt60p1_1Scope : LegalModel (List NvArt60p1_1Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 60) "1.1"
+    "（一）泄露有关反间谍工作的国家秘密；").literalModel
+    "第60条第1款第（一）项原文映射。"
+    "仅补齐原文实质字符映射，不伪造上游存在瑕疵或截断记录的投影。"
+    [.mappedText]
+
+@[legal_model] def nvArt60p1_1Mapping : LegalModel.EnumerationMapping nvArt60p1_1Scope :=
+  nvArt60p1_1Scope.mapSingle "（一）泄露有关反间谍工作的国家秘密；"
+
+/-- 第60条第1款第（二）项原文映射。 -/
+@[legal_model, legal_non_action] inductive NvArt60p1_2Clause where
+  | mappedText
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt60p1_2Scope : LegalModel (List NvArt60p1_2Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 60) "1.2"
+    "（二）明知他人有间谍犯罪行为，在国家安全机关向其调查有关情况、收集有关证据时，拒绝提供；").literalModel
+    "第60条第1款第（二）项原文映射。"
+    "仅补齐原文实质字符映射，不伪造上游存在瑕疵或截断记录的投影。"
+    [.mappedText]
+
+@[legal_model] def nvArt60p1_2Mapping : LegalModel.EnumerationMapping nvArt60p1_2Scope :=
+  nvArt60p1_2Scope.mapSingle "（二）明知他人有间谍犯罪行为，在国家安全机关向其调查有关情况、收集有关证据时，拒绝提供；"
+
+/-- 第60条第1款第（三）项原文映射。 -/
+@[legal_model, legal_non_action] inductive NvArt60p1_3Clause where
+  | mappedText
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt60p1_3Scope : LegalModel (List NvArt60p1_3Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 60) "1.3"
+    "（三）故意阻碍国家安全机关依法执行任务；").literalModel
+    "第60条第1款第（三）项原文映射。"
+    "仅补齐原文实质字符映射，不伪造上游存在瑕疵或截断记录的投影。"
+    [.mappedText]
+
+@[legal_model] def nvArt60p1_3Mapping : LegalModel.EnumerationMapping nvArt60p1_3Scope :=
+  nvArt60p1_3Scope.mapSingle "（三）故意阻碍国家安全机关依法执行任务；"
+
+/-- 第60条第1款第（四）项原文映射。 -/
+@[legal_model, legal_non_action] inductive NvArt60p1_4Clause where
+  | mappedText
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt60p1_4Scope : LegalModel (List NvArt60p1_4Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 60) "1.4"
+    "（四）隐藏、转移、变卖、损毁国家安全机关依法查封、扣押、冻结的财物；").literalModel
+    "第60条第1款第（四）项原文映射。"
+    "仅补齐原文实质字符映射，不伪造上游存在瑕疵或截断记录的投影。"
+    [.mappedText]
+
+@[legal_model] def nvArt60p1_4Mapping : LegalModel.EnumerationMapping nvArt60p1_4Scope :=
+  nvArt60p1_4Scope.mapSingle "（四）隐藏、转移、变卖、损毁国家安全机关依法查封、扣押、冻结的财物；"
+
+/-- 第60条第1款第（五）项原文映射。 -/
+@[legal_model, legal_non_action] inductive NvArt60p1_5Clause where
+  | mappedText
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt60p1_5Scope : LegalModel (List NvArt60p1_5Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 60) "1.5"
+    "（五）明知是间谍行为的涉案财物而窝藏、转移、收购、代为销售或者以其他方法掩饰、隐瞒；").literalModel
+    "第60条第1款第（五）项原文映射。"
+    "仅补齐原文实质字符映射，不伪造上游存在瑕疵或截断记录的投影。"
+    [.mappedText]
+
+@[legal_model] def nvArt60p1_5Mapping : LegalModel.EnumerationMapping nvArt60p1_5Scope :=
+  nvArt60p1_5Scope.mapSingle "（五）明知是间谍行为的涉案财物而窝藏、转移、收购、代为销售或者以其他方法掩饰、隐瞒；"
+
+/-- 第60条第1款第（六）项原文映射。 -/
+@[legal_model, legal_non_action] inductive NvArt60p1_6Clause where
+  | mappedText
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt60p1_6Scope : LegalModel (List NvArt60p1_6Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 60) "1.6"
+    "（六）对依法支持、协助国家安全机关工作的个人和组织进行打击报复。").literalModel
+    "第60条第1款第（六）项原文映射。"
+    "仅补齐原文实质字符映射，不伪造上游存在瑕疵或截断记录的投影。"
+    [.mappedText]
+
+@[legal_model] def nvArt60p1_6Mapping : LegalModel.EnumerationMapping nvArt60p1_6Scope :=
+  nvArt60p1_6Scope.mapSingle "（六）对依法支持、协助国家安全机关工作的个人和组织进行打击报复。"
+
+/-- 第61条第1款规范对照投影（i_92[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt61p1Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt61p1Scope : LegalModel (List NvArt61p1Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 61) "1"
+    "非法获取、持有属于国家秘密的文件、数据、资料、物品，以及非法生产、销售、持有、使用专用间谍器材，尚不构成犯罪的，由国家安全机关予以警告或者处十日以下行政拘留。").literalModel
+    "对应《反间谍法》第61条第1款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt61p1Mapping : LegalModel.EnumerationMapping nvArt61p1Scope :=
+  nvArt61p1Scope.mapSingle "非法获取、持有属于国家秘密的文件、数据、资料、物品，以及非法生产、销售、持有、使用专用间谍器材，尚不构成犯罪的，由国家安全机关予以警告或者处十日以下行政拘留。"
+
+@[norm_projection] def nvArt61p1Projection :
+    LegalModel.EnumerationProjection nvArt61p1Scope :=
+  nvArt61p1Mapping.statement .penalty "国家安全机关"
+    (decode := nvArt61p1Mapping.decodeExact
+      "对非法获取、持有属于国家秘密的文件、数据、资料、物品，以及非法生产、销售、持有、使用专用间谍器材，尚不构成犯罪的行为人，予以警告或者处十日以下行政拘留"
+      "非法获取、持有属于国家秘密的文件、数据、资料、物品，以及非法生产、销售、持有、使用专用间谍器材，尚不构成犯罪的，由国家安全机关予以警告或者处十日以下行政拘留。")
+    (prerequisites := ["非法获取、持有属于国家秘密的文件、数据、资料、物品", "非法生产、销售、持有、使用专用间谍器材", "尚不构成犯罪"])
+    (quantityConstraint := some "十日以下行政拘留")
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第62条第1款第（三）项末句“造成损失的，应当依法予以赔偿”在整款法源上的原文字符映射。 -/
+@[legal_model, legal_non_action] inductive NvArt62p1CompClause where
+  | mappedText
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt62p1CompScope : LegalModel (List NvArt62p1CompClause) :=
+  art62DisposalBranches.reading.source.literalModel
+    "对应第62条第1款第（三）项造成损失依法予以赔偿分句的原文字符映射。"
+    "补齐既有整款法源中该分句的逐字词义定位，与第1.3项投影并行。"
+    [.mappedText]
+
+@[legal_model] def nvArt62p1CompMapping : LegalModel.EnumerationMapping nvArt62p1CompScope :=
+  nvArt62p1CompScope.mapSingle "造成损失的，应当依法予以赔偿"
+
+/-- 第62条第1款规范对照投影（i_93[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt62p1Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt62p1Scope : LegalModel (List NvArt62p1Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 62) "1"
+    "国家安全机关对依照本法查封、扣押、冻结的财物，应当妥善保管，并按照下列情形分别处理：").literalModel
+    "对应《反间谍法》第62条第1款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt62p1Mapping : LegalModel.EnumerationMapping nvArt62p1Scope :=
+  nvArt62p1Scope.mapSingle "国家安全机关对依照本法查封、扣押、冻结的财物，应当妥善保管，并按照下列情形分别处理："
+
+@[norm_projection] def nvArt62p1Projection :
+    LegalModel.EnumerationProjection nvArt62p1Scope :=
+  nvArt62p1Mapping.statement .duty "国家安全机关"
+    (decode := nvArt62p1Mapping.decodeExact
+      "对依照本法查封、扣押、冻结的财物，应当妥善保管，并按照下列情形分别处理"
+      "国家安全机关对依照本法查封、扣押、冻结的财物，应当妥善保管，并按照下列情形分别处理：")
+    (prerequisites := ["依照本法查封、扣押、冻结财物"])
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第62条第1.1款规范对照投影（i_93[1]）。 -/
+@[legal_model, legal_non_action] inductive NvArt62p1_1Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt62p1_1Scope : LegalModel (List NvArt62p1_1Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 62) "1.1"
+    "（一）涉嫌犯罪的，依照《中华人民共和国刑事诉讼法》等有关法律的规定处理；").literalModel
+    "对应《反间谍法》第62条第1.1款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt62p1_1Mapping : LegalModel.EnumerationMapping nvArt62p1_1Scope :=
+  nvArt62p1_1Scope.mapSingle "（一）涉嫌犯罪的，依照《中华人民共和国刑事诉讼法》等有关法律的规定处理；"
+
+@[norm_projection] def nvArt62p1_1Projection :
+    LegalModel.EnumerationProjection nvArt62p1_1Scope :=
+  nvArt62p1_1Mapping.statement .procedure "国家安全机关"
+    (decode := nvArt62p1_1Mapping.decodeExact
+      "涉嫌犯罪的，依照《中华人民共和国刑事诉讼法》等有关法律的规定处理"
+      "（一）涉嫌犯罪的，依照《中华人民共和国刑事诉讼法》等有关法律的规定处理；")
+    (prerequisites := ["查封、扣押、冻结的财物涉嫌犯罪"])
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第62条第1.2款规范对照投影（i_93[2]）。 -/
+@[legal_model, legal_non_action] inductive NvArt62p1_2Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt62p1_2Scope : LegalModel (List NvArt62p1_2Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 62) "1.2"
+    "（二）尚不构成犯罪，有违法事实的，对依法应当没收的予以没收，依法应当销毁的予以销毁；").literalModel
+    "对应《反间谍法》第62条第1.2款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt62p1_2Mapping : LegalModel.EnumerationMapping nvArt62p1_2Scope :=
+  nvArt62p1_2Scope.mapSingle "（二）尚不构成犯罪，有违法事实的，对依法应当没收的予以没收，依法应当销毁的予以销毁；"
+
+@[norm_projection] def nvArt62p1_2Projection :
+    LegalModel.EnumerationProjection nvArt62p1_2Scope :=
+  nvArt62p1_2Mapping.statement .procedure "国家安全机关"
+    (decode := nvArt62p1_2Mapping.decodeExact
+      "尚不构成犯罪，有违法事实的，对依法应当没收的予以没收，依法应当销毁的予以销毁"
+      "（二）尚不构成犯罪，有违法事实的，对依法应当没收的予以没收，依法应当销毁的予以销毁；")
+    (prerequisites := ["尚不构成犯罪", "有违法事实"])
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第62条第1.3款规范对照投影（i_93[3]）。 -/
+@[legal_model, legal_non_action] inductive NvArt62p1_3Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt62p1_3Scope : LegalModel (List NvArt62p1_3Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 62) "1.3"
+    "（三）没有违法事实的，或者与案件无关的，应当解除查封、扣押、冻结，并及时返还相关财物；造成损失的，应当依法予以赔偿。").literalModel
+    "对应《反间谍法》第62条第1.3款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt62p1_3Mapping : LegalModel.EnumerationMapping nvArt62p1_3Scope :=
+  nvArt62p1_3Scope.mapSingle "（三）没有违法事实的，或者与案件无关的，应当解除查封、扣押、冻结，并及时返还相关财物；造成损失的，应当依法予以赔偿。"
+
+@[norm_projection] def nvArt62p1_3Projection :
+    LegalModel.EnumerationProjection nvArt62p1_3Scope :=
+  nvArt62p1_3Mapping.statement .procedure "国家安全机关"
+    (decode := nvArt62p1_3Mapping.decodeExact
+      "没有违法事实的，或者与案件无关的，应当解除查封、扣押、冻结，并及时返还相关财物；造成损失的，应当依法予以赔偿"
+      "（三）没有违法事实的，或者与案件无关的，应当解除查封、扣押、冻结，并及时返还相关财物；造成损失的，应当依法予以赔偿。")
+    (prerequisites := ["没有违法事实", "或者与案件无关"])
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第63条第1款规范对照投影（i_94[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt63p1Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt63p1Scope : LegalModel (List NvArt63p1Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 63) "1"
+    "涉案财物符合下列情形之一的，应当依法予以追缴、没收，或者采取措施消除隐患：").literalModel
+    "对应《反间谍法》第63条第1款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt63p1Mapping : LegalModel.EnumerationMapping nvArt63p1Scope :=
+  nvArt63p1Scope.mapSingle "涉案财物符合下列情形之一的，应当依法予以追缴、没收，或者采取措施消除隐患："
+
+@[norm_projection] def nvArt63p1Projection :
+    LegalModel.EnumerationProjection nvArt63p1Scope :=
+  nvArt63p1Mapping.statement .penalty "国家安全机关"
+    (decode := nvArt63p1Mapping.decodeExact
+      "对涉案财物符合下列情形之一的，应当依法予以追缴、没收，或者采取措施消除隐患"
+      "涉案财物符合下列情形之一的，应当依法予以追缴、没收，或者采取措施消除隐患：")
+    (prerequisites := ["涉案财物符合下列情形之一"])
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第63条第1.1款规范对照投影（i_94[1]）。 -/
+@[legal_model, legal_non_action] inductive NvArt63p1_1Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt63p1_1Scope : LegalModel (List NvArt63p1_1Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 63) "1.1"
+    "（一）违法所得的财物及其孳息、收益，供实施间谍行为所用的本人财物；").literalModel
+    "对应《反间谍法》第63条第1.1款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt63p1_1Mapping : LegalModel.EnumerationMapping nvArt63p1_1Scope :=
+  nvArt63p1_1Scope.mapSingle "（一）违法所得的财物及其孳息、收益，供实施间谍行为所用的本人财物；"
+
+@[norm_projection] def nvArt63p1_1Projection :
+    LegalModel.EnumerationProjection nvArt63p1_1Scope :=
+  nvArt63p1_1Mapping.statement .penalty "国家安全机关"
+    (decode := nvArt63p1_1Mapping.decodeExact
+      "追缴、没收违法所得的财物及其孳息、收益，供实施间谍行为所用的本人财物"
+      "（一）违法所得的财物及其孳息、收益，供实施间谍行为所用的本人财物；")
+    (prerequisites := ["违法所得的财物及其孳息、收益", "供实施间谍行为所用的本人财物"])
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第63条第1.2款规范对照投影（i_94[2]）。 -/
+@[legal_model, legal_non_action] inductive NvArt63p1_2Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt63p1_2Scope : LegalModel (List NvArt63p1_2Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 63) "1.2"
+    "（二）非法获取、持有的属于国家秘密的文件、数据、资料、物品；").literalModel
+    "对应《反间谍法》第63条第1.2款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt63p1_2Mapping : LegalModel.EnumerationMapping nvArt63p1_2Scope :=
+  nvArt63p1_2Scope.mapSingle "（二）非法获取、持有的属于国家秘密的文件、数据、资料、物品；"
+
+@[norm_projection] def nvArt63p1_2Projection :
+    LegalModel.EnumerationProjection nvArt63p1_2Scope :=
+  nvArt63p1_2Mapping.statement .penalty "国家安全机关"
+    (decode := nvArt63p1_2Mapping.decodeExact
+      "追缴、没收非法获取、持有的属于国家秘密的文件、数据、资料、物品"
+      "（二）非法获取、持有的属于国家秘密的文件、数据、资料、物品；")
+    (prerequisites := ["非法获取、持有的属于国家秘密的文件、数据、资料、物品"])
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第63条第1.3款规范对照投影（i_94[3]）。 -/
+@[legal_model, legal_non_action] inductive NvArt63p1_3Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt63p1_3Scope : LegalModel (List NvArt63p1_3Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 63) "1.3"
+    "（三）非法生产、销售、持有、使用的专用间谍器材。").literalModel
+    "对应《反间谍法》第63条第1.3款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt63p1_3Mapping : LegalModel.EnumerationMapping nvArt63p1_3Scope :=
+  nvArt63p1_3Scope.mapSingle "（三）非法生产、销售、持有、使用的专用间谍器材。"
+
+@[norm_projection] def nvArt63p1_3Projection :
+    LegalModel.EnumerationProjection nvArt63p1_3Scope :=
+  nvArt63p1_3Mapping.statement .penalty "国家安全机关"
+    (decode := nvArt63p1_3Mapping.decodeExact
+      "追缴、没收非法生产、销售、持有、使用的专用间谍器材"
+      "（三）非法生产、销售、持有、使用的专用间谍器材。")
+    (prerequisites := ["非法生产、销售、持有、使用的专用间谍器材"])
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第64条第1款规范对照投影（i_95[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt64p1Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt64p1Scope : LegalModel (List NvArt64p1Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 64) "1"
+    "行为人及其近亲属或者其他相关人员，因行为人实施间谍行为从间谍组织及其代理人获取的所有利益，由国家安全机关依法采取追缴、没收等措施。").literalModel
+    "对应《反间谍法》第64条第1款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt64p1Mapping : LegalModel.EnumerationMapping nvArt64p1Scope :=
+  nvArt64p1Scope.mapSingle "行为人及其近亲属或者其他相关人员，因行为人实施间谍行为从间谍组织及其代理人获取的所有利益，由国家安全机关依法采取追缴、没收等措施。"
+
+@[norm_projection] def nvArt64p1Projection :
+    LegalModel.EnumerationProjection nvArt64p1Scope :=
+  nvArt64p1Mapping.statement .penalty "国家安全机关"
+    (decode := nvArt64p1Mapping.decodeExact
+      "对行为人及其近亲属或者其他相关人员，因行为人实施间谍行为从间谍组织及其代理人获取的所有利益，依法采取追缴、没收等措施"
+      "行为人及其近亲属或者其他相关人员，因行为人实施间谍行为从间谍组织及其代理人获取的所有利益，由国家安全机关依法采取追缴、没收等措施。")
+    (prerequisites := ["行为人实施间谍行为", "从间谍组织及其代理人获取利益"])
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第65条第1款规范对照投影（i_96[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt65p1Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt65p1Scope : LegalModel (List NvArt65p1Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 65) "1"
+    "国家安全机关依法收缴的罚款以及没收的财物，一律上缴国库。").literalModel
+    "对应《反间谍法》第65条第1款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt65p1Mapping : LegalModel.EnumerationMapping nvArt65p1Scope :=
+  nvArt65p1Scope.mapSingle "国家安全机关依法收缴的罚款以及没收的财物，一律上缴国库。"
+
+@[norm_projection] def nvArt65p1Projection :
+    LegalModel.EnumerationProjection nvArt65p1Scope :=
+  nvArt65p1Mapping.statement .duty "国家安全机关"
+    (decode := nvArt65p1Mapping.decodeExact
+      "依法收缴的罚款以及没收的财物，一律上缴国库"
+      "国家安全机关依法收缴的罚款以及没收的财物，一律上缴国库。")
+    (prerequisites := ["依法收缴罚款", "没收财物"])
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第66条第1款规范对照投影（i_97[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt66p1Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt66p1Scope : LegalModel (List NvArt66p1Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 66) "1"
+    "境外人员违反本法的，国务院国家安全主管部门可以决定限期出境，并决定其不准入境的期限。未在规定期限内离境的，可以遣送出境。").literalModel
+    "对应《反间谍法》第66条第1款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt66p1Mapping : LegalModel.EnumerationMapping nvArt66p1Scope :=
+  nvArt66p1Scope.mapSingle "境外人员违反本法的，国务院国家安全主管部门可以决定限期出境，并决定其不准入境的期限。未在规定期限内离境的，可以遣送出境。"
+
+@[norm_projection] def nvArt66p1Projection :
+    LegalModel.EnumerationProjection nvArt66p1Scope :=
+  nvArt66p1Mapping.statement .authority "国务院国家安全主管部门"
+    (decode := nvArt66p1Mapping.decodeExact
+      "对违反本法的境外人员，可以决定限期出境，并决定其不准入境的期限；未在规定期限内离境的，可以遣送出境"
+      "境外人员违反本法的，国务院国家安全主管部门可以决定限期出境，并决定其不准入境的期限。未在规定期限内离境的，可以遣送出境。")
+    (prerequisites := ["境外人员违反本法"])
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第66条第2款规范对照投影（i_98[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt66p2Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt66p2Scope : LegalModel (List NvArt66p2Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 66) "2"
+    "对违反本法的境外人员，国务院国家安全主管部门决定驱逐出境的，自被驱逐出境之日起十年内不准入境，国务院国家安全主管部门的处罚决定为最终决定。").literalModel
+    "对应《反间谍法》第66条第2款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt66p2Mapping : LegalModel.EnumerationMapping nvArt66p2Scope :=
+  nvArt66p2Scope.mapSingle "对违反本法的境外人员，国务院国家安全主管部门决定驱逐出境的，自被驱逐出境之日起十年内不准入境，国务院国家安全主管部门的处罚决定为最终决定。"
+
+@[norm_projection] def nvArt66p2Projection :
+    LegalModel.EnumerationProjection nvArt66p2Scope :=
+  nvArt66p2Mapping.statement .authority "国务院国家安全主管部门"
+    (decode := nvArt66p2Mapping.decodeExact
+      "对违反本法的境外人员决定驱逐出境，自被驱逐出境之日起十年内不准入境，处罚决定为最终决定"
+      "对违反本法的境外人员，国务院国家安全主管部门决定驱逐出境的，自被驱逐出境之日起十年内不准入境，国务院国家安全主管部门的处罚决定为最终决定。")
+    (prerequisites := ["境外人员违反本法"])
+    (proceduralTiming := some "自被驱逐出境之日起十年内")
+    (quantityConstraint := some "十年内不准入境")
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第67条第1款规范对照投影（i_99[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt67p1Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt67p1Scope : LegalModel (List NvArt67p1Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 67) "1"
+    "国家安全机关作出行政处罚决定之前，应当告知当事人拟作出的行政处罚内容及事实、理由、依据，以及当事人依法享有的陈述、申辩、要求听证等权利，并依照《中华人民共和国行政处罚法》的有关规定实施。").literalModel
+    "对应《反间谍法》第67条第1款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt67p1Mapping : LegalModel.EnumerationMapping nvArt67p1Scope :=
+  nvArt67p1Scope.mapSingle "国家安全机关作出行政处罚决定之前，应当告知当事人拟作出的行政处罚内容及事实、理由、依据，以及当事人依法享有的陈述、申辩、要求听证等权利，并依照《中华人民共和国行政处罚法》的有关规定实施。"
+
+@[norm_projection] def nvArt67p1Projection :
+    LegalModel.EnumerationProjection nvArt67p1Scope :=
+  nvArt67p1Mapping.statement .procedure "国家安全机关"
+    (decode := nvArt67p1Mapping.decodeExact
+      "作出行政处罚决定之前，应当告知当事人拟作出的行政处罚内容及事实、理由、依据，以及当事人依法享有的陈述、申辩、要求听证等权利，并依照《中华人民共和国行政处罚法》的有关规定实施"
+      "国家安全机关作出行政处罚决定之前，应当告知当事人拟作出的行政处罚内容及事实、理由、依据，以及当事人依法享有的陈述、申辩、要求听证等权利，并依照《中华人民共和国行政处罚法》的有关规定实施。")
+    (prerequisites := ["作出行政处罚决定之前"])
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第68条第1款规范对照投影（i_100[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt68p1Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt68p1Scope : LegalModel (List NvArt68p1Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 68) "1"
+    "当事人对行政处罚决定、行政强制措施决定、行政许可决定不服的，可以自收到决定书之日起六十日内，依法申请复议；对复议决定不服的，可以自收到复议决定书之日起十五日内，依法向人民法院提起诉讼。").literalModel
+    "对应《反间谍法》第68条第1款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt68p1Mapping : LegalModel.EnumerationMapping nvArt68p1Scope :=
+  nvArt68p1Scope.mapSingle "当事人对行政处罚决定、行政强制措施决定、行政许可决定不服的，可以自收到决定书之日起六十日内，依法申请复议；对复议决定不服的，可以自收到复议决定书之日起十五日内，依法向人民法院提起诉讼。"
+
+@[norm_projection] def nvArt68p1Projection :
+    LegalModel.EnumerationProjection nvArt68p1Scope :=
+  nvArt68p1Mapping.statement .right "当事人"
+    (decode := nvArt68p1Mapping.decodeExact
+      "对行政处罚决定、行政强制措施决定、行政许可决定不服的，可以自收到决定书之日起六十日内依法申请复议；对复议决定不服的，可以自收到复议决定书之日起十五日内依法向人民法院提起诉讼"
+      "当事人对行政处罚决定、行政强制措施决定、行政许可决定不服的，可以自收到决定书之日起六十日内，依法申请复议；对复议决定不服的，可以自收到复议决定书之日起十五日内，依法向人民法院提起诉讼。")
+    (prerequisites := ["对行政处罚决定、行政强制措施决定、行政许可决定不服"])
+    (proceduralTiming := some "自收到决定书之日起六十日内；自收到复议决定书之日起十五日内")
+    (quantityConstraint := some "六十日；十五日")
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第69条第1款规范对照投影（i_101[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt69p1Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt69p1Scope : LegalModel (List NvArt69p1Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 69) "1"
+    "国家安全机关工作人员滥用职权、玩忽职守、徇私舞弊，或者有非法拘禁、刑讯逼供、暴力取证、违反规定泄露国家秘密、工作秘密、商业秘密和个人隐私、个人信息等行为，依法予以处分，构成犯罪的，依法追究刑事责任。").literalModel
+    "对应《反间谍法》第69条第1款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt69p1Mapping : LegalModel.EnumerationMapping nvArt69p1Scope :=
+  nvArt69p1Scope.mapSingle "国家安全机关工作人员滥用职权、玩忽职守、徇私舞弊，或者有非法拘禁、刑讯逼供、暴力取证、违反规定泄露国家秘密、工作秘密、商业秘密和个人隐私、个人信息等行为，依法予以处分，构成犯罪的，依法追究刑事责任。"
+
+@[norm_projection] def nvArt69p1Projection :
+    LegalModel.EnumerationProjection nvArt69p1Scope :=
+  nvArt69p1Mapping.statement .penalty "国家安全机关工作人员"
+    (decode := nvArt69p1Mapping.decodeExact
+      "滥用职权、玩忽职守、徇私舞弊，或者有非法拘禁、刑讯逼供、暴力取证、违反规定泄露国家秘密、工作秘密、商业秘密和个人隐私、个人信息等行为，依法予以处分；构成犯罪的，依法追究刑事责任"
+      "国家安全机关工作人员滥用职权、玩忽职守、徇私舞弊，或者有非法拘禁、刑讯逼供、暴力取证、违反规定泄露国家秘密、工作秘密、商业秘密和个人隐私、个人信息等行为，依法予以处分，构成犯罪的，依法追究刑事责任。")
+    (prerequisites := ["滥用职权、玩忽职守、徇私舞弊", "或者有非法拘禁、刑讯逼供、暴力取证、违反规定泄露国家秘密、工作秘密、商业秘密和个人隐私、个人信息等行为"])
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第70条第1款规范对照投影（i_102[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt70p1Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt70p1Scope : LegalModel (List NvArt70p1Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 70) "1"
+    "国家安全机关依照法律、行政法规和国家有关规定，履行防范、制止和惩治间谍行为以外的危害国家安全行为的职责，适用本法的有关规定。").literalModel
+    "对应《反间谍法》第70条第1款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt70p1Mapping : LegalModel.EnumerationMapping nvArt70p1Scope :=
+  nvArt70p1Scope.mapSingle "国家安全机关依照法律、行政法规和国家有关规定，履行防范、制止和惩治间谍行为以外的危害国家安全行为的职责，适用本法的有关规定。"
+
+@[norm_projection] def nvArt70p1Projection :
+    LegalModel.EnumerationProjection nvArt70p1Scope :=
+  nvArt70p1Mapping.statement .other "国家安全机关"
+    (decode := nvArt70p1Mapping.decodeExact
+      "履行防范、制止和惩治间谍行为以外的危害国家安全行为的职责，适用本法的有关规定"
+      "国家安全机关依照法律、行政法规和国家有关规定，履行防范、制止和惩治间谍行为以外的危害国家安全行为的职责，适用本法的有关规定。")
+    (prerequisites := ["依照法律、行政法规和国家有关规定履行防范、制止和惩治间谍行为以外的危害国家安全行为的职责"])
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第70条第2款规范对照投影（i_103[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt70p2Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt70p2Scope : LegalModel (List NvArt70p2Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 70) "2"
+    "公安机关在依法履行职责过程中发现、惩治危害国家安全的行为，适用本法的有关规定。").literalModel
+    "对应《反间谍法》第70条第2款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt70p2Mapping : LegalModel.EnumerationMapping nvArt70p2Scope :=
+  nvArt70p2Scope.mapSingle "公安机关在依法履行职责过程中发现、惩治危害国家安全的行为，适用本法的有关规定。"
+
+@[norm_projection] def nvArt70p2Projection :
+    LegalModel.EnumerationProjection nvArt70p2Scope :=
+  nvArt70p2Mapping.statement .other "公安机关"
+    (decode := nvArt70p2Mapping.decodeExact
+      "在依法履行职责过程中发现、惩治危害国家安全的行为，适用本法的有关规定"
+      "公安机关在依法履行职责过程中发现、惩治危害国家安全的行为，适用本法的有关规定。")
+    (prerequisites := ["在依法履行职责过程中发现、惩治危害国家安全的行为"])
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
+
+/-- 第71条第1款规范对照投影（i_104[0]）。 -/
+@[legal_model, legal_non_action] inductive NvArt71p1Clause where
+  | clause
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt71p1Scope : LegalModel (List NvArt71p1Clause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_08_002", "2023-04-26"⟩ (.ordinary 71) "1"
+    "本法自2023年7月1日起施行。").literalModel
+    "对应《反间谍法》第71条第1款原文规范对照。"
+    "逐条原文—规则类型化机器核验投影。"
+    [.clause]
+
+@[legal_model] def nvArt71p1Mapping : LegalModel.EnumerationMapping nvArt71p1Scope :=
+  nvArt71p1Scope.mapSingle "本法自2023年7月1日起施行。"
+
+@[norm_projection] def nvArt71p1Projection :
+    LegalModel.EnumerationProjection nvArt71p1Scope :=
+  nvArt71p1Mapping.statement .effect "本法"
+    (decode := nvArt71p1Mapping.decodeExact
+      "自2023年7月1日起施行"
+      "本法自2023年7月1日起施行。")
+    (proceduralTiming := some "2023年7月1日")
+    (variants := [(fun _ => "非本条法定事项", none)])
+    (wrongActors := ["非本条法定主体"])
 
 end CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageLiabilityAndRemedies

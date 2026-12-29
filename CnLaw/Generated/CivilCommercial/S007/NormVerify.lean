@@ -3,6 +3,7 @@
 import CnLaw.Semantics.CivilCommercial.Company.ReductionRepurchase
 import CnLawNormVerify.ReductionRepurchase
 import CnLawNormVerify.Adapter
+import CnLaw.Semantics.CivilCommercial.Company.ResolutionRemediesExactPeriod
 import CnLawNational.N.CivilCommercial.S007
 import CnLawNational.S.CivilCommercial.S007
 
@@ -12,6 +13,14 @@ def NormSemanticsPilot.companyLaw : CnLawNormVerify.Snapshot :=
   { law := "cn_03_007", edition := "2023-12-29", items := CnLawNational.N.CivilCommercial.S007.items }
 #guard CnLawNormVerify.snapshotMatchesSource NormSemanticsPilot.companyLaw CnLawNational.S.CivilCommercial.S007.statute "2024-07-01"
 #guard CnLawNational.S.CivilCommercial.S007.sha256 == "e424c4b58fe9ef2c6a68fb830244f500894b4df3f3842330f162f7f7434fca34"
+
+-- @norm-verify-text-mapping {"key":["cn_03_007","2023-12-29",26,0,"1","公司股东会、董事会的会议召集程序、表决方式违反法律、行政法规或者公司章程，或者决议内容违反公司章程的，股东自决议作出之日起六十日内，可以请求人民法院撤销。但是，股东会、董事会的会议召集程序或者表决方式仅有轻微瑕疵，对决议未产生实质影响的除外。"],"owners":["CnLaw.Semantics.CivilCommercial.Company.GeneralProvisions","CnLaw.Semantics.CivilCommercial.Company.ResolutionRemediesExactPeriod"],"spans":[[0,50],[51,76],[77,120]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_007","2023-12-29",26,0,"1","股东自决议作出之日起六十日内，可以请求人民法院撤销。"],"owners":["CnLaw.Semantics.CivilCommercial.Company.ResolutionRemediesExactPeriod"],"spans":[[0,25]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_007","2023-12-29",26,0,"2","未被通知参加股东会会议的股东自知道或者应当知道股东会决议作出之日起六十日内，可以请求人民法院撤销"],"owners":["CnLaw.Semantics.CivilCommercial.Company.ResolutionRemediesExactPeriod"],"spans":[[0,48]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_007","2023-12-29",26,0,"2","自决议作出之日起一年内没有行使撤销权的，撤销权消灭。"],"owners":["CnLaw.Semantics.CivilCommercial.Company.ResolutionRemediesExactPeriod"],"spans":[[0,25]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_03_007","2023-12-29",116,0,"1","股东出席股东会会议，所持每一股份有一表决权，类别股股东除外。公司持有的本公司股份没有表决权。"],"owners":["CnLaw.Semantics.CivilCommercial.Company.ReductionRepurchase"],"spans":[[0,9],[10,21],[22,29],[30,45]],"unmappedClauses":[]}
 
@@ -236,4 +245,28 @@ def NormSemanticsPilot.companyLaw : CnLawNormVerify.Snapshot :=
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.CompanyLaw.ReductionRepurchase.art116p2Clauses
     CnLaw.Semantics.CompanyLaw.ReductionRepurchase.art116p2Projection
+    NormSemanticsPilot.companyLaw)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Company.ResolutionRemediesExactPeriod","key":["cn_03_007","2023-12-29",26,0,"2","未被通知参加股东会会议的股东自知道或者应当知道股东会决议作出之日起六十日内，可以请求人民法院撤销","List CnLaw.Semantics.CompanyLaw.ResolutionRemedies.ResolutionLimit","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.CompanyLaw.ResolutionRemedies.discoveryRule
+    CnLaw.Semantics.CompanyLaw.ResolutionRemedies.discoveryProjection
+    NormSemanticsPilot.companyLaw)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Company.ResolutionRemediesExactPeriod","key":["cn_03_007","2023-12-29",26,0,"2","自决议作出之日起一年内没有行使撤销权的，撤销权消灭。","List CnLaw.Semantics.CompanyLaw.ResolutionRemedies.ResolutionLimit","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.CompanyLaw.ResolutionRemedies.extinctionRule
+    CnLaw.Semantics.CompanyLaw.ResolutionRemedies.extinctionProjection
+    NormSemanticsPilot.companyLaw)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Company.ResolutionRemediesExactPeriod","key":["cn_03_007","2023-12-29",26,0,"1","股东自决议作出之日起六十日内，可以请求人民法院撤销。","List CnLaw.Semantics.CompanyLaw.ResolutionRemedies.ResolutionLimit","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.CompanyLaw.ResolutionRemedies.ordinaryRule
+    CnLaw.Semantics.CompanyLaw.ResolutionRemedies.ordinaryProjection
     NormSemanticsPilot.companyLaw)

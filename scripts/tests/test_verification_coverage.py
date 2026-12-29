@@ -121,6 +121,24 @@ def _init_mini_repo(root: Path) -> None:
     _git(root, "commit", "-qm", "baseline")
 
 
+
+from contextlib import contextmanager
+
+
+@contextmanager
+def _expected_negative_control(label: str):
+    """Mark intentional failing E2E output in verify logs as a negative control."""
+    print(
+        f"[verify negative control] BEGIN {label}: expected failure output follows; "
+        "this is an intentional gate self-test, not a live verification failure.",
+        flush=True,
+    )
+    try:
+        yield
+    finally:
+        print(f"[verify negative control] END {label}", flush=True)
+
+
 class VerificationCoverageClassificationTests(unittest.TestCase):
     def setUp(self) -> None:
         tmp = tempfile.TemporaryDirectory()
@@ -239,6 +257,24 @@ class VerificationCoverageClassificationTests(unittest.TestCase):
         self.assertIn("CnLawNormVerify/AxiomAudit.lean", plan4.exemptions)
         self.assertIn("Tests/Semantics/CreditorRevocationDeadline.lean", plan4.exemptions)
         self.assertIn("docs/research/interpretation-impact/v1/Audit.lean", plan4.exemptions)
+
+    def test_dirty_checkout_reports_isolation_without_claiming_negative_control(self) -> None:
+        from contextlib import redirect_stdout
+        from io import StringIO
+
+        snap = verify_coverage.git_tree_snapshot("HEAD", self.root)
+        original = (self.root / "CnLaw.lean").read_bytes()
+        (self.root / "CnLaw.lean").write_text("-- dirty\n", encoding="utf-8")
+        output = StringIO()
+        with redirect_stdout(output), verify_coverage.isolated_commit_workspace(snap, self.root) as work:
+            self.assertNotEqual(work, self.root)
+            self.assertEqual((work / "CnLaw.lean").read_bytes(), original)
+        log = output.getvalue()
+        self.assertIn("[isolated fixed-tree]", log)
+        self.assertIn(snap.commit_sha[:10], log)
+        self.assertIn("1 working-tree difference", log)
+        self.assertNotIn("negative-control", log)
+        self.assertNotIn("self-check", log)
 
     def test_classification_reads_fixed_git_blob_not_dirty_worktree(self) -> None:
         advisory = self.root / "CnLaw/Generated/CivilCommercial/NormVerify.lean"
@@ -399,13 +435,30 @@ class VerificationCoverageClassificationTests(unittest.TestCase):
         # the same suites separately with Lake, here we inspect the commands.
         from unittest.mock import patch
 
+        from semantic_mutation_check import direct_imports
+
+        def emulate_lean_index(cmd, **kwargs):
+            # This command-count test mocks Lean. Supply the side file requested
+            # by the real runner, using one import from the contract under test.
+            if cmd[:4] != ["lake", "env", "lean", "-i"]:
+                return
+            source = (Path(kwargs["cwd"]) / cmd[-1]).read_text(encoding="utf-8")
+            name = min(m for m in direct_imports(source) if m.startswith("CnLaw.Semantics."))
+            key = json.dumps({"c": {"m": name, "n": "example"}})
+            index = {
+                "directImports": [[name, False, False, False]],
+                "references": {key: {"usages": [[1, 0, 1, 7, "_example"]]}},
+            }
+            with Path(cmd[4]).open("x", encoding="utf-8") as output:
+                json.dump(index, output)
+
         by_runner = _semantic_runner_contracts(ROOT)
         self.assertTrue(by_runner)
         for runner, contracts in by_runner.items():
             with self.subTest(runner=runner):
                 suite = unittest.TestLoader().discover(str(ROOT / "scripts/tests"), pattern=Path(runner).name)
                 result = unittest.TestResult()
-                with patch.object(subprocess, "run") as run:
+                with patch.object(subprocess, "run", side_effect=emulate_lean_index) as run:
                     suite.run(result)
                 self.assertTrue(result.wasSuccessful(), result.errors + result.failures)
                 self.assertFalse(result.skipped)
@@ -838,8 +891,9 @@ class VerificationCoverageClassificationTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "produced 0 cases"):
             verify_coverage.verify_default_unit_test_discovery(plan, self.root)
         selection = verify_coverage.select_explicit_e2e_tests(plan, changed_paths=paths)
-        with self.assertRaisesRegex(RuntimeError, "Explicit E2E test failed"):
-            verify_coverage.run_explicit_e2e_tests(plan, selection, self.root)
+        with _expected_negative_control("ReviewE2E stale bytecode"):
+            with self.assertRaisesRegex(RuntimeError, "Explicit E2E test failed"):
+                verify_coverage.run_explicit_e2e_tests(plan, selection, self.root)
 
     def test_e2e_dirty_dependency_is_isolated_and_cannot_forge_pass(self) -> None:
         from unittest.mock import patch
@@ -874,8 +928,9 @@ class VerificationCoverageClassificationTests(unittest.TestCase):
         # 2) CLI main() materializes an isolated checkout of committed HEAD, so the broken
         #    committed review_impact.py still runs and fails despite the dirty working tree fix.
         with patch.object(verify_coverage, "ROOT", self.root):
-            with self.assertRaisesRegex(RuntimeError, r"Explicit E2E test failed[\s\S]*review_declarations_e2e\.py"):
-                verify_coverage.main(["--ref", "HEAD", "--base", base_before, "--run-triggered"])
+            with _expected_negative_control("DepCheckE2E isolated fixed tree"):
+                with self.assertRaisesRegex(RuntimeError, r"Explicit E2E test failed[\s\S]*review_declarations_e2e\.py"):
+                    verify_coverage.main(["--ref", "HEAD", "--base", base_before, "--run-triggered"])
 
     def test_explicit_e2e_runner_blocks_skipped_cases_and_dirty_worktree(self) -> None:
         base = _git(self.root, "rev-parse", "HEAD").strip()
@@ -1067,6 +1122,111 @@ class VerificationCoverageClassificationTests(unittest.TestCase):
             ]), 0)
             self.assertEqual(json.loads(evidence.read_text(encoding="utf-8"))["counts"]["default_unit_tests"], 3)
             self.assertEqual(verify_coverage.main([*national, "--verify-evidence", str(evidence)]), 0)
+
+
+class NativeImportParsingTests(unittest.TestCase):
+    def setUp(self) -> None:
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name).resolve() / "work tree"
+        self.library = self.root / ".lake/build/lib/lean/CnLaw_CnLawNormVerify_Inventory.dylib"
+        self.library.parent.mkdir(parents=True)
+        self.library.touch()
+
+    def _parse(self, *, source=False, enabled="1", platform="darwin", ready=True,
+               query=None, native='{"A":["B"]}', interpreted='{"A":["Fallback"]}'):
+        from unittest.mock import patch
+
+        check = check_semantics_conformance
+        calls, drivers = [], []
+        fixture = self.root / "separate input"
+        request = [{"label": "A", "source": "import B\n"}] if source else {"root": fixture.as_posix(), "paths": ["A"]}
+        action = "collectSourceImportsFile" if source else "collectModuleImportsFile"
+
+        def run(cmd, **kwargs):
+            self.assertEqual(kwargs["cwd"], self.root)
+            self.assertFalse(kwargs.get("shell"))
+            if cmd == ["lake", "-q", "query", "+CnLawNormVerify.Inventory:dynlib"]:
+                calls.append("query")
+                result = f"{self.library}\n" if query is None else query
+            else:
+                if cmd == ["lake", "env", "lean", "--stdin"]:
+                    calls.append("lean")
+                    result = interpreted
+                else:
+                    self.assertEqual(cmd, ["lake", "env", "lean", f"--load-dynlib={self.library}", "--stdin"])
+                    calls.append("native")
+                    result = native
+                driver = kwargs["input"]
+                prefix = f"import CnLawNormVerify.Inventory\nopen Lean Elab Command\nrun_cmd CnLawAudit.{action} "
+                self.assertTrue(driver.startswith(prefix))
+                payload = Path(json.loads(driver[len(prefix):]))
+                self.assertEqual(json.loads(payload.read_text(encoding="utf-8")), request)
+                drivers.append(driver)
+            if isinstance(result, Exception):
+                raise result
+            if result is False:  # Even a failed command can leave plausible stdout.
+                stale = f"{self.library}\n" if calls[-1] == "query" else '{"A":["B"]}'
+                return subprocess.CompletedProcess(cmd, 1, stdout=stale)
+            return subprocess.CompletedProcess(cmd, 0, stdout=result)
+
+        with (
+            patch.object(check, "ROOT", self.root),
+            patch.object(sys, "platform", platform),
+            patch.dict(os.environ, CNLAW_NATIVE_INVENTORY="1"),
+            patch.object(check, "_ensure_lean_metadata_tools", return_value=ready),
+            patch.object(check.subprocess, "run", side_effect=run),
+        ):
+            if enabled is None:
+                os.environ.pop("CNLAW_NATIVE_IMPORTS", None)
+            else:
+                os.environ["CNLAW_NATIVE_IMPORTS"] = enabled
+            if source:
+                value = check._lean_parse_source_imports([("A", "import B\n")])
+            else:
+                value = check._lean_parse_imports(fixture, ["A"])
+        self.assertLessEqual(len(set(drivers)), 1)
+        return value, calls
+
+    def test_native_imports_require_opt_in_mac_and_built_metadata(self) -> None:
+        for source in (False, True):
+            self.assertEqual(self._parse(source=source), ({"A": ["B"]}, ["query", "native"]))
+            self.assertEqual(self._parse(source=source, ready=False), (None, []))
+            for platform, enabled in (("darwin", None), ("darwin", "true"), ("linux", "1"), ("win32", "1")):
+                self.assertEqual(self._parse(source=source, platform=platform, enabled=enabled),
+                                 ({"A": ["Fallback"]}, ["lean"]))
+
+    def test_lake_must_return_the_expected_regular_file(self) -> None:
+        elsewhere = self.root / self.library.name
+        elsewhere.touch()
+        for query in (False, OSError(), "", str(elsewhere), self.library.relative_to(self.root).as_posix(),
+                      f"{self.library}\nextra", str(self.library.parent / ".." / "lean" / self.library.name)):
+            with self.subTest(query=query):
+                self.assertEqual(self._parse(query=query), ({"A": ["Fallback"]}, ["query", "lean"]))
+        self.library.unlink()
+        self.assertEqual(self._parse(), ({"A": ["Fallback"]}, ["query", "lean"]))
+        self.library.mkdir()
+        self.assertEqual(self._parse(), ({"A": ["Fallback"]}, ["query", "lean"]))
+
+    @unittest.skipIf(os.name == "nt", "requires POSIX symlinks")
+    def test_redirected_library_directory_is_not_loaded(self) -> None:
+        directory = self.library.parent
+        moved = directory.with_name("moved")
+        directory.rename(moved)
+        directory.symlink_to(moved, target_is_directory=True)
+        value, calls = self._parse()
+        self.assertEqual(value, {"A": ["Fallback"]})
+        self.assertNotIn("native", calls)
+
+    def test_native_failure_replays_the_same_request_in_the_interpreter(self) -> None:
+        for result in (False, OSError(), "bad", "[]", "{}", '{"other":[]}', '{"A":[],"A":["B"]}', '{"A":[],"extra":[]}',
+                       '{"A":"B"}', '{"A":[1]}', '{"A":[""]}', '{"A":null}'):
+            with self.subTest(result=result):
+                self.assertEqual(self._parse(source=True, native=result),
+                                 ({"A": ["Fallback"]}, ["query", "native", "lean"]))
+        self.assertEqual(self._parse(native=False, interpreted="bad"), (None, ["query", "native", "lean"]))
+        self.assertEqual(self._parse(native=False, interpreted='{"A":[1]}'),
+                         ({"A": ["1"]}, ["query", "native", "lean"]))
 
 
 class IncrementalConformanceSelectionTests(unittest.TestCase):
