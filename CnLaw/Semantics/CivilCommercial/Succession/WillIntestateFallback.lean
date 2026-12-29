@@ -107,6 +107,15 @@ def summarize (facts : List BeneficiaryFacts) : List EstatePart → Nat × Nat �
 @[legal_model] def pendingAmount (facts : List BeneficiaryFacts) (parts : List EstatePart) : Nat :=
   (summarize facts parts).2.2
 
+/-- 公开金额输出与内部分区汇总的连接：`fallbackAmount`、`retainedAmount`、
+`pendingAmount` 三个公开函数组合成的三元组恰等于 `summarize` 的结果。
+由此 `summarize_partition` 直接约束对外公开的三个金额输出，任一公开金额函数被
+错误替换都会破坏此等式；仅核验内部汇总不足以覆盖公开输出。 -/
+theorem public_amounts_eq_summarize (facts : List BeneficiaryFacts) (parts : List EstatePart) :
+    (fallbackAmount facts parts, retainedAmount facts parts, pendingAmount facts parts) =
+      summarize facts parts := by
+  rfl
+
 /-- 遗产部分金额合计（分）。 -/
 @[legal_auxiliary "遗产部分金额求和，不另设法律标准"]
 def totalAmount (parts : List EstatePart) : Nat :=
