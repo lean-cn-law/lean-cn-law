@@ -944,8 +944,9 @@ end
 
 section
 open CnLawNormVerify.ArticleAlignment CnLaw.Semantics.Constitution.NaturalResources
+open CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionResources
 private def resourceResults (snapshot : Snapshot) :=
-  (ConstitutionResources.results snapshot).map (·.2)
+  reviewedVerdicts article9 [ownership,duties,ban] snapshot
 #guard resourceResults source == [.agrees, .agrees, .agrees]
 #guard resourceResults { source with edition := "2004-03-14" } == List.replicate 3 .unavailable
 #guard resourceResults { source with items := [] } == List.replicate 3 .unavailable
@@ -954,19 +955,19 @@ private def resourceResults (snapshot : Snapshot) :=
     [.differs, .agrees, .agrees]
 #guard resourceResults { source with items := source.items.map fun item =>
   { item with rules := item.rules.map fun rule =>
-    if rule.quote == ConstitutionResources.ban.quotation then { rule with who := "个人" } else rule } } ==
+    if rule.quote == ban.source.quotation then { rule with who := "个人" } else rule } } ==
     [.agrees, .agrees, .differs]
 
-private def dutiesPayloads (replacement : List CompiledModality) :=
-  let rest := (normverify_modalities : List CompiledModality).filter
-    (·.sentence != (``protectResources.guarantee).getPrefix)
-  (ConstitutionResources.compareArticle source normverify_compiled_articles (replacement ++ rest)).map (·.2)
-private def firstDuty : CompiledModality := ⟨``protectResources.guarantee, .duty⟩
-private def secondDuty : CompiledModality := ⟨``protectResources.protection, .duty⟩
-#guard dutiesPayloads [secondDuty, firstDuty] == [.agrees, .agrees, .agrees]
-#guard [[firstDuty], [secondDuty], [firstDuty, firstDuty], [secondDuty, secondDuty],
-  [firstDuty, secondDuty, firstDuty], [firstDuty, { secondDuty with effect := .right }]].all fun payloads =>
-    dutiesPayloads payloads == [.agrees, .unavailable, .agrees]
+private def dutiesPayloads (replacement : List Lean.Name) (kind : CnLaw.NKind := .duty) :=
+  let changed := { duties.review with effects := `protectResources.reasonableUse :: replacement, kind }
+  reviewedVerdicts article9 [ownership,{ duties with review := changed },ban] source
+private def firstDuty := `protectResources.guarantee
+private def secondDuty := `protectResources.protection
+#guard dutiesPayloads [secondDuty,firstDuty] == [.agrees,.agrees,.agrees]
+#guard [[firstDuty], [secondDuty], [firstDuty,firstDuty], [secondDuty,secondDuty],
+  [firstDuty,secondDuty,firstDuty], [firstDuty,secondDuty,`protectResources.reasonableUse]].all fun payloads =>
+    dutiesPayloads payloads == [.agrees,.unavailable,.agrees]
+#guard dutiesPayloads [firstDuty,secondDuty] .right == [.agrees,.unavailable,.agrees]
 end
 
 end CnLawNormVerify.ConstitutionProjectionTests
