@@ -260,6 +260,29 @@ class RegressionShardTests(unittest.TestCase):
                         self.assertFalse(pack.samefile(target / pack.relative_to(source)))
                     git(target, "fsck", "--connectivity-only", "--no-progress")
 
+    def test_prepared_kernel_cache_hints_match_exact_sources(self):
+        from scripts.verification import run_ci_workers as ci
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder) / "root"
+            seed = Path(folder) / "seed"
+            good = "CnLaw/Kernel/Syntax/Tree/Selected"
+            parser = "CnLawNormVerify/ArticleLayers"
+            stale = "CnLaw/Kernel/Syntax/Tree/Old"
+            unrelated = "CnLaw/Semantics/Unrelated"
+            missing = "CnLaw/Kernel/Syntax/Tree/Missing"
+            for module in (good, parser, stale, unrelated, missing):
+                for base in (root, seed):
+                    if module == missing and base == root:
+                        continue
+                    source = base / (module + ".lean")
+                    source.parent.mkdir(parents=True, exist_ok=True)
+                    source.write_bytes(b"changed" if module == stale and base == root else b"source")
+            self.assertEqual(ci.matching_prepared_sources(root, seed,
+                {good, parser, stale, unrelated, missing, "CnLaw", "CnLaw/Kernel/../Escape"}),
+                {seed / (good + ".lean"), seed / (parser + ".lean")})
+            self.assertIn("CnLawNormVerify.ArticleLayers", ci.PREPARED_TARGETS)
+
     def test_seed_copies_build_inputs_without_enabling_optional_root_tests(self):
         from scripts.verification import run_ci_workers as ci
         with tempfile.TemporaryDirectory() as folder:

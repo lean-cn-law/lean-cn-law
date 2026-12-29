@@ -87,6 +87,13 @@ FAST_TARGETS = (
 )
 
 
+PREPARED_TARGETS = (
+    "CnLawNormVerify.Inventory", "CnLawNormVerify.Conformance",
+    "CnLawNormVerify.Adapter", "CnLawNormVerify.ArticleLayers",
+    "CnLaw.Kernel.DatedReference", "CnLaw.Semantics.Constitution.Editions",
+)
+
+
 def lake_inputs(root, targets):
     """Project import paths used only to choose cached build artifacts."""
     try:
@@ -98,7 +105,7 @@ def lake_inputs(root, targets):
     if not output.strip():
         return set()
     return {name.replace(".", "/") for name in (*targets, *output.splitlines())
-            if name.startswith(("CnLaw.", "CnLawNational."))
+            if name.startswith(("CnLaw.", "CnLawNational.", "CnLawNormVerify."))
             and all(part.isidentifier() for part in name.split("."))}
 
 
@@ -136,6 +143,26 @@ def semantics_test_imports(seed):
     return tuple(sorted(targets))
 
 
+def matching_prepared_sources(root, seed, modules):
+    """Copy hints only for exact stationary source bytes in the prepared kernel closure."""
+    sources = set()
+    for module in modules:
+        parts = module.split("/")
+        if not all(part.isidentifier() for part in parts):
+            continue
+        if not (module.startswith("CnLaw/Kernel/") or
+                module.startswith("CnLawNormVerify/")):
+            continue
+        relative = Path(module + ".lean")
+        original, source = root / relative, seed / relative
+        if (_has_link(root, original) or _has_link(seed, source)
+                or not original.is_file() or not source.is_file()):
+            continue
+        if original.read_bytes() == source.read_bytes():
+            sources.add(source)
+    return sources
+
+
 def seed_lake(root, seed, lane="core"):
     # Match individual source files first. This excludes deleted modules,
     # unrelated generated subtrees and stale cache entries without sources.
@@ -147,6 +174,14 @@ def seed_lake(root, seed, lane="core"):
     extra_targets = FAST_TARGETS if lane == "national" else semantics_test_imports(seed)
     if extra_targets:
         sources.update(seed / (module + ".lean") for module in lake_inputs(seed, extra_targets))
+    # The ArticleLayers parser and its same-commit kernel prerequisites are
+    # needed on multiple shards. Do not infer nested modules from globs, nor
+    # enable optional root tests with aggregate artifacts; Lake still validates
+    # every copied hint in the isolated seed and again in each worker.
+    parser_source = seed / "CnLawNormVerify/ArticleLayers.lean"
+    if parser_source.is_file() and not _has_link(seed, parser_source):
+        sources.update(matching_prepared_sources(
+            root, seed, lake_inputs(seed, PREPARED_TARGETS)))
     for source in sources:
         if _has_link(seed, source) or not source.is_file():
             continue
@@ -210,9 +245,7 @@ def regress(index, groups, seed):
 def prepare_regressions(seed):
     # A missing or outdated cache should compile the common dependencies once,
     # not once per private checkout. Each suite still checks its own targets.
-    subprocess.run(["lake", "build", "CnLawNormVerify.Inventory", "CnLawNormVerify.Conformance",
-                    "CnLawNormVerify.Adapter", "CnLaw.Kernel.DatedReference",
-                    "CnLaw.Semantics.Constitution.Editions"], cwd=seed, check=True)
+    subprocess.run(["lake", "build", *PREPARED_TARGETS], cwd=seed, check=True)
 
 
 def run_regressions(lane, seed, *, offline=False):
