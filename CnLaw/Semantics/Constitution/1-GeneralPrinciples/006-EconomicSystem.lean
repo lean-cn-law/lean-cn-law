@@ -174,7 +174,7 @@ formalized_article article6
     -- AI 层级原文：句子｜国家在社会主义初级阶段，坚持公有制为主体、多种所有制经济共同发展的基本经济制度，坚持按劳分配为主体、多种分配方式并存的分配制度。
     | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "国家是两项制度的共同主体；本款不指定具体机关。" }
-    | VERB model stagePolicies := policies
+    | VERB as stagePolicies
       -- AI 层级原文：动词短语｜在社会主义初级阶段，坚持公有制为主体、多种所有制经济共同发展的基本经济制度，坚持按劳分配为主体、多种分配方式并存的分配制度
       | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜在社会主义初级阶段
         , { description := "初级阶段共同限定两个坚持谓语。", adjunctDistribution := .distributive }
@@ -221,9 +221,8 @@ formalized_article article6
                     | NOUN "经济" =>
                         model multipleOwnership : ObjectId := ⟨"cn.constitution.art6.multipleOwnershipEconomies"⟩ =>
                           { explanation := "不同所有制经济共同发展；原文不列尽类别或固定市场份额。" }
-                  | ADV "共同" .advmod =>
-                      model together : AdjunctDistribution := .collective =>
-                        { explanation := "共同发展联系不同所有制经济，不要求同速。" }
+                  | ADV "共同" .advmod as together,
+                        { explanation := "共同发展联系不同所有制经济，不要求同速。", adjunctDistribution := .collective }
                   | VERB "发展" =>
                       model jointDevelopment : ObjectId := ⟨"cn.constitution.art6.jointDevelopment"⟩ =>
                         { explanation := "与「共同」合用，表示多种所有制经济共同发展，不要求速度相同。" }
@@ -247,7 +246,7 @@ formalized_article article6
             | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜按劳分配为主体、多种分配方式并存的
               | VERB  -- AI 层级原文：动词短语｜按劳分配为主体、多种分配方式并存
                 | S  -- AI 层级原文：从句｜按劳分配为主体
-                  | S .csubj use_term publicOwnershipPrinciples.workBasedDistributionTerm model workBasedDistribution : ObjectId := primaryStageSystems.primaryWorkDistribution  -- AI 层级原文：动词短语｜按劳分配
+                  | S .csubj use_term publicOwnershipPrinciples.workBasedDistributionTerm as workBasedDistribution  -- AI 层级原文：动词短语｜按劳分配
                     | ADP .adjunction .advmod  -- AI 层级原文：介词短语·修饰｜按劳
                       | ADP "按", { explanation := "沿用按劳修饰分配的关系。" }
                       | NOUN "劳" .obl =>
@@ -265,7 +264,8 @@ formalized_article article6
                 | S .conj  -- AI 层级原文：从句｜多种分配方式并存
                   | NOUN .nsubj  -- AI 层级原文：名词短语｜多种分配方式
                     | DET "多种" =>
-                        model diverseMethods := primaryStageSystems.diverseOwnership =>
+                        model diverseMethods : CnLaw.Semantics.ComparisonConditions.QuantityCriterion :=
+                          (.exact ⟨.gt, 1, .count, ⟨"分配方式", "不同方式标识去重计数"⟩⟩) =>
                           { explanation := "输入须已按分配方式归组。只复用去重算法，不能传入所有制类别。" }
                     | NOUN "分配" .nmod =>
                         model distributionDomain : ObjectId := ⟨"cn.constitution.art6.distributionDomain"⟩ =>
@@ -290,367 +290,387 @@ formalized_article article6
 end CnLaw.Semantics.Constitution.EconomicSystem
 
 /- CNLAW-EMBEDDED-TESTS
-import CnLaw.Kernel.Syntax.Query.SourceQueries.Cases
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem»
-import CnLaw.Kernel.Syntax.Tree.SharedAdjunct
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+import CnLaw.Semantics.Constitution.Tests.Sources.Geometry
+import CnLaw.Kernel.Syntax.Tree.Predication
+import CnLaw.Kernel.Syntax.Tree.Facts
+import CnLaw.Kernel.Syntax.Tree.Nominal
 
-open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Semantics.Constitution CnLaw.Objects
-open CnLaw.Semantics.Constitution.EconomicSystem
+namespace CnLaw.ConstitutionArticle6Checks
+open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static
+open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.EthnicRelations CnLaw.Semantics.Constitution.EconomicSystem
+open CnLaw.Semantics.Constitution.Tests.Sources
+private def inputs6 := [article1,article4,article6]
+private def old6 (e : Edition) : Bool := [.enacted1982,.amended1988,.amended1993].contains e
+private def id6 (key : String) : ObjectId := ⟨"cn.constitution.art6." ++ key⟩
+private def states6 : List FactStatus := [.established,.negated,.undetermined]
+private def source6 := (HistoricalCorpus.checkedSites inputs6 article6).getD []
+#guard source6.length == 15
+#guard History.supportedEditions.all fun e => (HistoricalCorpus.checkedSitesAt inputs6 article6 e).any fun ss =>
+  ss.map (·.source.provision.paragraph) == (if old6 e then ["1","2"] else ["1","1","2"]) &&
+  ss[1]?.any (fun p => p.source.quotation.contains (if old6 e then '，' else '、') &&
+    (p.source.quotation.splitOn (if old6 e then "各尽所能，" else "各尽所能、")).length == 2)
 
-private def editions : List Edition :=
-  [.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018]
+-- The recorded edition and paragraph stay independent of the semantic
+-- identity of the retained sentence, even across the 1999 source relocation.
+private def era6 (a b : Edition) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs6).toOption
+  let key := article6.key `publicOwnershipPrinciples
+  let chosen ← (db.atEdition key a).toOption
+  let other ← (db.atEdition key b).toOption
+  guard (chosen.record.site.source.provision.paragraph == (if old6 a then "2" else "1") &&
+    other.record.site.source.provision.paragraph == (if old6 b then "2" else "1"))
+  return (chosen.record.tree.rows == other.record.tree.rows) == (old6 a == old6 b) &&
+    validate chosen other.record.site other.record.tree.rows == (a == b)).getD false
+#guard History.supportedEditions.all fun a => History.supportedEditions.all (era6 a)
 
--- Independent role and order oracle for the public readers across all six printings.
-#guard editions.all fun edition =>
-  ((publicOwnershipPrinciples.retainedSyntax edition).join).any fun tree =>
-    let expected : List (PhraseKind × List Lean.Name) :=
-      [(.nominal, [`retainedIdeology, `owner]),
-       (.predicate, [`abolish]),
-       (.sentence, [`exploiterKind, `exploitationAct, `exploitedKind]),
-       (.nominal, [`exploitation]),
-       (.predicate, [`implement, `eachContributor, `contribution]),
-       (.nominal, [`ability]),
-       (.modifier, [`distributionLabour]),
-       (.predicate, [`distribution]),
-       (.nominal, [`principle])]
-    tree.layout.requiredAnchors == expected.flatMap fun (role, keys) =>
-      keys.map fun key => ⟨key, role⟩
+private def roles6 (e : Edition) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs6).toOption
+  let s ← (db.atEdition (article6.key `publicOwnershipPrinciples) e).toOption
+  let root := (← (query s `publicOwnershipPrinciples).toOption).cursor
+  let [subject,group,_] ← root.children | none
+  let [ideology,owner] ← subject.children | none
+  let [abolish,_,implement] ← group.children | none
+  let [a,arg] ← abolish.children | none
+  let [modifier,head] ← arg.children | none
+  let [clause,_] ← modifier.children | none
+  let [person1,verb,person2] ← clause.children | none
+  let [b,target] ← implement.children | none
+  let [rule,principle] ← target.children | none
+  let [contribution,stop,distribution,_] ← rule.children | none
+  let [each,act,ability] ← contribution.children | none
+  let [basis,distAct] ← distribution.children | none
+  let [_,labour] ← basis.children | none
+  let personRef := CnLaw.Objects.RelationClaims.Category.personRef
+  let derived ← (ideology.resolve `stateNature.socialismTerm).toOption
+  guard (derived.target.edition == e && derived.targetKey == article1.key `stateNature &&
+    owner.identity == some (id6 "socialistPublicOwnership") &&
+    [a,b].mapM Cursor.identity == some (["eliminateExploitationSystem","implementDistributionPrinciples"].map id6) &&
+    head.identity == some (id6 "systemOfExploitation") && principle.identity == some (id6 "contributionAndDistributionPrinciple") &&
+    modifier.node.row.grammar.dependency == some .acl && rule.node.row.grammar.dependency == some .acl &&
+    person1.id != person2.id && person1.node.row.grammar.dependency == some .nsubj && person2.node.row.grammar.dependency == some .obj &&
+    (← person1.binding).referent == some personRef && (← person2.binding).referent == some personRef &&
+    verb.identity == some (id6 "exploitationRelation") &&
+    each.node.row.grammar.dependency == some .advmod && (← each.binding).meaning == some (.quantifier .universal) &&
+    act.identity == some (id6 "contributeAccordingToAbility") && ability.node.row.grammar.dependency == some .obj &&
+    basis.node.row.grammar.dependency == some .advmod && labour.node.row.grammar.dependency == some .obl &&
+    stop.spelling == (if old6 e then "，" else "、") && (← ability.nominalHead.toOption).identity != labour.identity &&
+    distAct.id != act.id)
+  return true).getD false
+#guard History.supportedEditions.all roles6
 
-private def rows := article6.reviewProjection.get.sentences
+private def ownership6 (e : Edition) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs6).toOption
+  let s ← (db.atEdition (article6.key `publicOwnershipFoundation) e).toOption
+  let root := (← (query s `publicOwnershipFoundation).toOption).cursor
+  let [subject,cop,object,_] ← root.children | none
+  let [modifier,basis] ← subject.children | none
+  let [system,_] ← modifier.children | none
+  let [state,qualified] ← system.children | none
+  let [country,_] ← state.children | none
+  let [ideology,domain] ← qualified.children | none
+  let [economic,head] ← domain.children | none
+  let [ownership,_,supplement] ← object.children | none
+  let [means,publicPhrase] ← ownership.children | none
+  let [production,_] ← means.children | none
+  let [_,productionHead] ← production.children | none
+  let [publicIdeology,publicHead] ← publicPhrase.children | none
+  let [explanation,forms] ← supplement.children | none
+  let group ← forms.coordination
+  let [all,collective] := group.members | none
+  let [allOwner,allHead] ← all.children | none
+  let [workerGroup,collectiveHead] ← collective.children | none
+  let [workers,collectiveOwner] ← workerGroup.children | none
+  let [labour,workersHead] ← workers.children | none
+  let ref ← (country.resolve `stateNature.prcTerm).toOption
+  let socialism ← (ideology.resolve `stateNature.socialismTerm).toOption
+  let publicSocialism ← (publicIdeology.resolve `stateNature.socialismTerm).toOption
+  guard (ref.target.edition == e && ref.origin.identity == some ⟨"cn-prc"⟩ && socialism.origin.id == publicSocialism.origin.id &&
+    basis.identity == some (id6 "economicBasis") && economic.identity == some (id6 "economicDomain") &&
+    head.identity == some (id6 "socialistEconomicSystem") && modifier.node.row.grammar.dependency == some .nmod &&
+    cop.modality == some .definition && productionHead.identity == some (id6 "meansOfProduction") &&
+    publicHead.identity == some (id6 "socialistPublicOwnership") && means.node.row.grammar.dependency == some .nmod &&
+    supplement.node.row.grammar.dependency == some .appos && explanation.spelling == "即" &&
+    (← explanation.binding).meaning == some (.appositionReading .specifies) &&
+    allHead.identity == some (id6 "ownershipByAllPeople") && collectiveHead.identity == some (id6 "collectiveOwnershipByWorkers") &&
+    allOwner.identity == some (id6 "allPeopleOwner") && collectiveOwner.identity == some (id6 "collectiveOwner") &&
+    labour.identity == some (id6 "labourQualifier") && workersHead.identity == some (id6 "workingPeople") &&
+    (← all.nominalHead.toOption).id == allHead.id && (← collective.nominalHead.toOption).id == collectiveHead.id &&
+    allOwner.id != collectiveOwner.id && (← all.nominalOwner.toOption) == some (id6 "allPeopleOwner") &&
+    (← collective.nominalOwner.toOption) == some (id6 "collectiveOwner"))
+  return true).getD false
+#guard History.supportedEditions.all ownership6
 
-#guard rows.length == 15
-#guard (publicOwnershipPrinciples.modelAt .enacted1982).any fun model =>
-  model.reading.source.provision.paragraph == "2" &&
-  (model.reading.source.quotation.splitOn "各尽所能，").length == 2
-#guard (publicOwnershipPrinciples.modelAt .amended1999).any fun model =>
-  model.reading.source.provision.paragraph == "1" &&
-  (model.reading.source.quotation.splitOn "各尽所能、").length == 2
-#guard editions.all (fun edition => (publicOwnershipPrinciples.modelAt edition).any fun m =>
-  let old := edition == .enacted1982 || edition == .amended1988 || edition == .amended1993
-  m.reading.source.provision.paragraph == (if old then "2" else "1") &&
-    (m.reading.source.quotation.splitOn (if old then "各尽所能，" else "各尽所能、")).length == 2)
+open CnLaw.Semantics.ComparisonConditions in
+private def stage6 (e : Edition) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs6).toOption
+  let key := article6.key `primaryStageSystems
+  if old6 e then return (db.atEdition key e).toOption.isNone
+  let s ← (db.atEdition key e).toOption
+  let root := (← (query s `primaryStageSystems).toOption).cursor
+  let phase := (← (query s `primaryStageSystems.primaryStage).toOption).cursor
+  let state := (← (query s `primaryStageSystems.state).toOption).cursor
+  let [subject,clause,_] ← root.children | none
+  let [scope,_,policies] ← clause.children | none
+  let [_,phasePhrase] ← scope.children | none
+  let [socialism,qualifier,head] ← phasePhrase.children | none
+  let ref ← (state.resolve `protectionAndRelations.stateActorTerm).toOption
+  guard (ref.target.edition == e && ref.targetKey == article4.key `protectionAndRelations && ref.origin.identity == some ⟨"cn-prc"⟩ &&
+    subject.id == state.id && scope.node.row.grammar.dependency == some .obl && scope.node.row.grammar.distribution == .distributive &&
+    phase.id == head.id && phase.identity == some (id6 "primaryStageOfSocialism") &&
+    socialism.node.row.grammar.dependency == some .nmod && qualifier.node.row.grammar.dependency == some .amod &&
+    qualifier.identity == some (id6 "primaryStageQualifier"))
+  let [economic,_,distribution] ← policies.children | none
+  let [action1,target1] ← economic.children | none
+  let [action2,target2] ← distribution.children | none
+  let first ← action1.predication.toOption
+  let second ← action2.predication.toOption
+  let [t1] ← first.targets.toOption | none
+  let [t2] ← second.targets.toOption | none
+  guard (first.subject.id == state.id && second.subject.id == state.id && first.object.id == target1.id && second.object.id == target2.id &&
+    t1.member.id == target1.id && t2.member.id == target2.id && t1.modifiers.map (·.id) == [scope.id] && t2.modifiers.map (·.id) == [scope.id] &&
+    action1.id != action2.id && [action1,action2].mapM Cursor.identity == some (["retainEconomicSystem","retainDistributionSystem"].map id6))
+  for (t,expected) in [(t1,["basicEconomicSystem","publicOwnershipPriority","jointDevelopment"]),(t2,["distributionSystem","workDistributionPriority","distributionCoexistence"])] do
+    let [rel,nominal] ← t.member.children | none
+    let [parts,_] ← rel.children | none
+    let [priority,_,other] ← parts.children | none
+    let [holder,cop,pred] ← priority.children | none
+    let some os := other.children | none
+    let some last := os.getLast? | none
+    let nominalHead ← nominal.nominalHead.toOption
+    guard (rel.node.row.grammar.dependency == some .acl && cop.node.row.grammar.dependency == some .cop &&
+      [nominalHead,pred,last].mapM Cursor.identity == some (expected.map id6) &&
+      (if t.member.id == target1.id then holder.node.row.grammar.dependency == some .nsubj else holder.node.row.grammar.dependency == some .csubj) &&
+      other.node.row.grammar.dependency == some .conj)
+  guard (states6.all fun force => states6.all fun applicability => [t1,t2].all fun t =>
+    t.evaluate force (fun m a obj => if m.id == scope.id && a.id == t.frame.predicate.id && obj.id == t.member.id then applicability else .undetermined) == force.and applicability)
+  let owned := (← (query s `primaryStageSystems.diverseOwnership).toOption).cursor
+  let methods := (← (query s `primaryStageSystems.diverseMethods).toOption).cursor
+  let some (.quantity own) := (← owned.binding).meaning | none
+  let some (.quantity method) := (← methods.binding).meaning | none
+  guard (owned.id != methods.id && owned.node.row.grammar.category == .lex .DET && methods.node.row.grammar.category == .lex .DET && own.basis != method.basis)
+  let one : List ObjectId := [⟨"a"⟩,⟨"a"⟩]
+  let two : List ObjectId := [⟨"a"⟩,⟨"b"⟩]
+  for q in [own,method] do
+    for (ids,expected) in [([],FactStatus.negated),(one,.negated),(two,.established)] do
+      let sample : QuantitySample := ⟨ids.eraseDups.length,q.unit,q.basis,"case6"⟩
+      guard (q.assessFor "case6" sample none == expected && q.assessFor "other-case" sample none == .undetermined)
+  return method.assessFor "case6" ⟨2,own.unit,own.basis,"case6"⟩ none == .undetermined &&
+    own.assessFor "case6" ⟨2,method.unit,method.basis,"case6"⟩ none == .undetermined
+  ).getD false
+#guard History.supportedEditions.all stage6
+#print axioms BoundTarget.evaluate_established_iff
 
--- Retain the identity of the sentence without accepting the other printing.
-#guard (rows.filter (·.legacyDeclarationKey == `publicOwnershipPrinciples)).length == 6
-#guard editions.all fun requested => editions.all fun supplied =>
-  ((publicOwnershipPrinciples.retainedSyntax supplied).join).any fun tree =>
-    let before := fun e => [Edition.enacted1982, .amended1988, .amended1993].contains e
-    (publicOwnershipPrinciples.retainedSource.evaluate requested tree).isSome ==
-      (before requested == before supplied)
+private def archive6 : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs6).toOption
+  let key := article6.key `publicOwnershipPrinciples
+  let current ← (db.atEdition key .amended2018).toOption
+  let old ← (db.atEdition key .enacted1982).toOption
+  let missing : Registry Edition := {db with corpus := fun _ _ => none}
+  let misplaced : Registry Edition := {db with corpus := fun id ref => if id == key then some old.record.site else db.corpus id ref}
+  let swapped : CnLaw.Syntax.Static.Record Label Bindings := ⟨current.record.site,old.record.tree⟩
+  let alternate (id : ProvisionId) (e : Edition) : Except Failure (CnLaw.Syntax.Static.Record Label Bindings) :=
+    if id == key && e == .amended2018 then .ok swapped else db.record id e
+  let wrongTree : Registry Edition := {db with record := alternate}
+  return (missing.atEdition key .amended2018).toOption.isNone &&
+    (misplaced.atEdition key .amended2018).toOption.isNone && (wrongTree.atEdition key .amended2018).toOption.isNone &&
+    (History.registryFor (article6 :: inputs6)).toOption.isNone && (db.atEdition key .amended1980).toOption.isNone
+  ).getD false
+#guard archive6
 
-private def sentenceIndex : CnLaw.LawSource.PrintedSentenceIndex :=
-  ⟨"cn_01_001", [(.ordinary 6, rows.filterMap fun row =>
-    if row.legacyDeclarationKey == `publicOwnershipPrinciples then
-      some (row.source.quotation, [([row.source.provision.edition], row.source.provision.paragraph)])
-    else none)]⟩
+private def malformed6 (e : Edition) (mode : Nat) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs6).toOption
+  let key := article6.key (if mode == 0 then `publicOwnershipFoundation else `publicOwnershipPrinciples)
+  let s ← (db.atEdition key e).toOption
+  let field ← if mode == 0 then do
+      let obj := (← (query s `publicOwnershipFoundation.ownershipForms).toOption).cursor
+      let [_,_,appositive] ← obj.children | none
+      pure appositive
+    else if mode == 1 then do
+      let labour := (← (query s `publicOwnershipPrinciples.distributionLabour).toOption).cursor
+      labour.parent?
+    else do
+      let action := (← (query s `publicOwnershipPrinciples.contribution).toOption).cursor
+      let inner ← action.parent?
+      inner.parent?
+  let wrong := if mode == 0 then UD.DepRel.nmod else if mode == 1 then .obj else .ccomp
+  let changed := s.record.tree.rows.zipIdx.map fun (row,i) => if i == field.id then
+    {row with grammar.dependency := some wrong} else row
+  let tree ← certify changed
+  return tree.index.text == s.record.tree.index.text && !validate s s.record.site changed
+  ).getD false
+#guard History.supportedEditions.all fun e => (List.range 3).all (malformed6 e)
 
-private def archiveSupport (archive : CnLaw.LawSource.PrintedSentenceIndex) :=
-  RetainedSource.fromPrintedTree CnLaw.Semantics.Constitution.articlePreparedWindows archive (.ordinary 6)
-    publicOwnershipPrinciples.retainedSyntax "核验同句移位" "" (fun _ _ => some ())
-#guard ((archiveSupport sentenceIndex).readingAt .amended1999).isSome
-#guard ((archiveSupport { sentenceIndex with rows := [] }).readingAt .amended1999).isNone
-#guard ((archiveSupport { sentenceIndex with rows := sentenceIndex.rows ++ sentenceIndex.rows }
-  ).readingAt .amended1999).isNone
+private def terms6 (e : Edition) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs6).toOption
+  for (owner,names) in [(`publicOwnershipFoundation,["生产资料","社会主义公有制","全民所有制","劳动群众集体所有制","社会主义经济制度"]),
+      (`publicOwnershipPrinciples,["按劳分配"])] do
+    let s ← (db.atEdition (article6.key owner) e).toOption
+    let idx := s.record.tree.index
+    let g ← Geometry.ofIndex idx
+    let exports := idx.nodes.toList.zipIdx.filterMap fun (node,i) => if node.row.exports.isEmpty then none else (g.positions[i]?).map g.text
+    guard (names.all exports.contains)
+  if old6 e then return true
+  let s ← (db.atEdition (article6.key `primaryStageSystems) e).toOption
+  let idx := s.record.tree.index
+  let g ← Geometry.ofIndex idx
+  let exports := idx.nodes.toList.zipIdx.filterMap fun (node,i) => if node.row.exports.isEmpty then none else (g.positions[i]?).map g.text
+  guard (exports.contains "社会主义初级阶段")
+  let work := (← (query s `primaryStageSystems.workBasedDistribution).toOption).cursor
+  let origin ← (work.resolve `publicOwnershipPrinciples.workBasedDistributionTerm).toOption
+  let actual := (← (query origin.target `publicOwnershipPrinciples.distribution).toOption).cursor
+  guard (origin.targetKey == article6.key `publicOwnershipPrinciples && origin.target.edition == e &&
+    origin.origin.node.start ≤ actual.id && actual.id ≤ origin.origin.id && actual.identity == some (id6 "distributeAccordingToWork"))
+  let field (name : Lean.Name) := (query s (`primaryStageSystems ++ name)).toOption.map (·.cursor)
+  let ed ← field `policyEconomicDomain
+  let bc ← field `basicCharacter
+  let od ← field `ownershipDiversity
+  let dd ← field `policyDistributionDomain
+  let labour ← field `primaryLabourBasis
+  let joint ← field `together
+  let ehead ← field `basicEconomicSystem
+  let dhead ← field `distributionSystem
+  guard (ed.identity == some (id6 "economicDomain") && ed.node.row.grammar.dependency == some .nmod &&
+    bc.identity == some (id6 "basicCharacter") && bc.node.row.grammar.dependency == some .amod && od.identity == some (id6 "ownershipDiversity") &&
+    dd.identity == some (id6 "distributionDomain") && dd.node.row.grammar.dependency == some .nmod &&
+    labour.identity == some (id6 "distributionLabour") && labour.node.row.grammar.dependency == some .obl &&
+    joint.node.row.grammar.distribution == .collective &&
+    (← ed.parent?).id == (← ehead.parent?).id && (← dd.parent?).id == (← dhead.parent?).id &&
+    (← ed.parent?).id != (← dd.parent?).id && (← labour.parent?).node.row.grammar.dependency == some .advmod)
+  return true).getD false
+#guard History.supportedEditions.all terms6
 
--- 单一条目内同版有两个款位时，不能按出现顺序挑选一个。
-#guard (publicOwnershipPrinciples.readingAt .amended1999).any fun reading =>
-  let located := fun (ps : List String) =>
-    archiveSupport ⟨"cn_01_001", [(6, [(reading.source.quotation,
-      ps.map fun p => (["1999-03-15"], p))])]⟩
-  ((located ["1"]).readingAt .amended1999).isSome &&
-    ((located ["1", "2"]).readingAt .amended1999).isNone &&
-    ((located ["2", "1"]).readingAt .amended1999).isNone &&
-    ((located [""]).readingAt .amended1999).isNone
+private def attribution6 (e : Edition) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs6).toOption
+  let s ← (db.atEdition (article6.key `publicOwnershipFoundation) e).toOption
+  let field (name : Lean.Name) := (query s (`publicOwnershipFoundation ++ name)).toOption.map (·.cursor)
+  let outer ← field `basisOf
+  let national ← field `nationalSystem
+  let qualified ← field `economicSystemCharacter
+  let domain ← field `economicDomainCharacter
+  let system ← field `economicSystem
+  let modifier ← field `economicDomain
+  let basis ← field `basisRelation
+  let state ← field `state
+  let ideology ← field `systemDescription
+  let a ← domain.attribution.toOption
+  let b ← qualified.attribution.toOption
+  let c ← national.attribution.toOption
+  let d ← outer.attribution.toOption
+  guard (a.subject.id == system.id && a.subject.identity == some (id6 "socialistEconomicSystem") &&
+    a.properties.mapM Cursor.identity == some [id6 "economicDomain"] &&
+    b.subject.id == domain.id && b.properties.map (·.id) == [ideology.id] &&
+    c.subject.id == qualified.id && c.properties.map (·.id) == [state.id] &&
+    d.subject.id == basis.id && d.properties.map (·.id) == [national.id] &&
+    modifier.attribution.toOption.isNone && state.attribution.toOption.isNone)
+  let [basisOwner,basisHead] ← outer.children | none
+  let [systemOwner,systemHead] ← national.children | none
+  let [nationalInGenitive,_] ← basisOwner.children | none
+  let [countryInGenitive,_] ← systemOwner.children | none
+  let [socialist,domainInQualified] ← qualified.children | none
+  guard (basisHead.id == basis.id && nationalInGenitive.id == national.id && systemHead.id == qualified.id &&
+    countryInGenitive.id == state.id && socialist.id == ideology.id && domainInQualified.id == domain.id &&
+    basisOwner.node.row.grammar.dependency == some .nmod && systemOwner.node.row.grammar.dependency == some .nmod &&
+    socialist.node.row.grammar.dependency == some .nmod && modifier.node.row.grammar.dependency == some .compound &&
+    (← outer.nominalHead.toOption).id == basis.id && (← national.nominalHead.toOption).id == system.id &&
+    (← qualified.nominalHead.toOption).id == system.id)
+  return true).getD false
+#guard History.supportedEditions.all attribution6
 
-#guard (publicOwnershipPrinciples.modelAt .enacted1982).map (·.expected) ==
-  (publicOwnershipPrinciples.modelAt .amended2018).map (·.expected)
+-- The actual shared stage input is the same source for both policies.
+-- Removing or borrowing that source cannot leave a valid independent plan.
+private def stageScope6 (e : Edition) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs6).toOption
+  let key := article6.key `primaryStageSystems
+  if old6 e then return true
+  let s ← (db.atEdition key e).toOption
+  let hit ← (query s `primaryStageSystems.stagePolicies).toOption
+  let plan ← (interpret hit).toOption
+  let input := `primaryStageSystems.primaryStage
+  guard (plan.inputs == [input] && states6.all fun status =>
+    plan.evaluate (fun name => if name == input then status else .undetermined) == status)
+  for mode in [0,1] do
+    let rows := s.record.tree.rows
+    let [(r,i)] := rows.zipIdx.filter (fun (r,_) => r.input == some input) | none
+    let change := {r with input := if mode == 0 then none else some `primaryStageSystems.nonexistent}
+    let altered := rows.take i ++ [change] ++ rows.drop (i+1)
+    let tree ← certify altered
+    guard (tree.index.text == s.record.tree.index.text && !validate s s.record.site altered)
+    let alternate (id : ProvisionId) (edition : Edition) : Except Failure (CnLaw.Syntax.Static.Record Label Bindings) :=
+      if id == key && edition == e then .ok ⟨s.record.site,tree⟩ else db.record id edition
+    let modified : Registry Edition := {db with record := alternate}
+    let chosen ← (modified.atEdition key e).toOption
+    let alteredHit ← (query chosen `primaryStageSystems.stagePolicies).toOption
+    guard ((interpret alteredHit).toOption.isNone)
+  return true).getD false
+#guard History.supportedEditions.all stageScope6
 
-#guard editions.all fun edition =>
-  (publicOwnershipPrinciples.modelAt edition).any fun model =>
-    let ((ideology, owner), (abolish, system, exploitationFrame),
-         (implement, principle, contributionFrame, distributionFrame)) := model.expected
-    ideology == GeneralPrinciple.stateNature.ideology &&
-    owner == publicOwnershipFoundation.publicOwnership &&
-    abolish == publicOwnershipPrinciples.abolish && system == publicOwnershipPrinciples.exploitation &&
-    (exploitationFrame.subjectBinding?).any (fun subject =>
-      subject.value.isNone && subject.referent == some publicOwnershipPrinciples.exploiterKind &&
-      subject.referent == some (.category CnLaw.Objects.RelationClaims.identitySystem CnLaw.Objects.RelationClaims.Category.person)) &&
-    (exploitationFrame.singleBindingAt? .obj).any (fun object =>
-      object.value.isNone && object.referent == some publicOwnershipPrinciples.exploitedKind &&
-      object.referent == some (.category CnLaw.Objects.RelationClaims.identitySystem CnLaw.Objects.RelationClaims.Category.person)) &&
-    exploitationFrame.predicate == some publicOwnershipPrinciples.exploitationAct &&
-    implement == publicOwnershipPrinciples.implement && principle == publicOwnershipPrinciples.principle &&
-    contributionFrame.quantifierAt? .advmod == some .universal &&
-    (contributionFrame.singleBindingAt? .advmod).any (fun scope => scope.value.isNone && scope.referent.isNone) &&
-    contributionFrame.predicate == some publicOwnershipPrinciples.contribution &&
-    contributionFrame.membersAt? .obj == some [publicOwnershipPrinciples.ability] &&
-    distributionFrame.membersAt? .advmod == some [publicOwnershipPrinciples.distributionLabour] &&
-    publicOwnershipPrinciples.ability != publicOwnershipPrinciples.distributionLabour &&
-    distributionFrame.predicate == some publicOwnershipPrinciples.distribution
+private def apposition6 (e : Edition) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs6).toOption
+  let key := article6.key `publicOwnershipFoundation
+  let s ← (db.atEdition key e).toOption
+  let owner := (← (query s `publicOwnershipFoundation.publicOwnership).toOption).cursor
+  let phrase := (← (query s `publicOwnershipFoundation.ownershipForms).toOption).cursor
+  let a ← owner.apposition.toOption
+  let [_,marker,appositive] ← phrase.children | none
+  let [reading,group] ← appositive.children | none
+  let members ← group.coordination
+  let [first,second] := members.members | none
+  let allHead ← first.nominalHead.toOption
+  let workersHead ← second.nominalHead.toOption
+  guard (a.reading == .specifies && a.head.id == owner.id && a.supplement.id == appositive.id &&
+    a.governor.id == phrase.id && owner.id < a.supplement.node.start &&
+    a.host.node.start ≤ owner.id && owner.id ≤ a.host.id && marker.spelling == "，" &&
+    allHead.identity == some (id6 "ownershipByAllPeople") && workersHead.identity == some (id6 "collectiveOwnershipByWorkers") &&
+    (← first.nominalOwner.toOption) == some (id6 "allPeopleOwner") && (← second.nominalOwner.toOption) == some (id6 "collectiveOwner") &&
+    allHead.apposition.toOption.isNone && workersHead.apposition.toOption.isNone)
+  for mode in List.range 3 do
+    let rows := s.record.tree.rows.zipIdx.map fun (r,i) =>
+      if mode == 0 && i == appositive.id then {r with grammar.dependency := some .nmod}
+      else if mode == 1 && i == reading.id then {r with value := none}
+      else if mode == 2 && i == reading.id then {r with grammar.dependency := some .obj}
+      else r
+    let tree ← certify rows
+    guard (tree.index.text == s.record.tree.index.text && !validate s s.record.site rows)
+    let alternate (id : ProvisionId) (edition : Edition) : Except Failure (CnLaw.Syntax.Static.Record Label Bindings) :=
+      if id == key && edition == e then .ok ⟨s.record.site,tree⟩ else db.record id edition
+    let modified : Registry Edition := {db with record := alternate}
+    let chosen ← (modified.atEdition key e).toOption
+    let changed ← (query chosen `publicOwnershipFoundation.publicOwnership).toOption
+    guard (changed.cursor.apposition.toOption.isNone)
+  return true).getD false
+#guard History.supportedEditions.all apposition6
 
-#guard (rows.filter (·.source.quotation.startsWith "社会主义公有制消灭")).all fun row =>
-  row.tree.subtrees.any fun node =>
-    (PhraseStructure.Tree.terminals node).map (·.2) == ["人","剥削","人"] &&
-    node.children.length == 3 &&
-    node.children.map (·.value.cat.dependency) == [some .nsubj, none, some .obj]
+private def attributionMutations6 (e : Edition) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs6).toOption
+  let key := article6.key `publicOwnershipFoundation
+  let s ← (db.atEdition key e).toOption
+  let field (name : Lean.Name) := (query s (`publicOwnershipFoundation ++ name)).toOption.map (·.cursor)
+  let domain ← field `economicDomainCharacter
+  let modifier ← field `economicDomain
+  let subject ← field `economicSystem
+  let outer ← field `basisOf
+  let [qualifier,_] ← outer.children | none
+  for mode in List.range 4 do
+    let rows := s.record.tree.rows.zipIdx.map fun (r,i) =>
+      if mode == 0 && i == modifier.id then {r with grammar.dependency := none}
+      else if mode == 1 && i == subject.id then {r with grammar.dependency := some .obj}
+      else if mode == 2 && i == modifier.id then {r with value := none}
+      else if mode == 3 && i == qualifier.id then {r with grammar.dependency := some .obj}
+      else r
+    let tree ← certify rows
+    guard (tree.index.text == s.record.tree.index.text && !validate s s.record.site rows)
+    let alternate (id : ProvisionId) (edition : Edition) : Except Failure (CnLaw.Syntax.Static.Record Label Bindings) :=
+      if id == key && edition == e then .ok ⟨s.record.site,tree⟩ else db.record id edition
+    let modified : Registry Edition := {db with record := alternate}
+    let chosen ← (modified.atEdition key e).toOption
+    let changed ← (query chosen (if mode == 3 then `publicOwnershipFoundation.basisOf else `publicOwnershipFoundation.economicDomainCharacter)).toOption
+    guard (changed.cursor.attribution.toOption.isNone)
+  return domain.attribution.toOption.isSome).getD false
+#guard History.supportedEditions.all attributionMutations6
 
--- Both relative clauses attach to their actual nominal heads in every
--- edition. Neither role is encoded as an author-supplied model value.
-#guard editions.all fun edition =>
-  ((publicOwnershipPrinciples.retainedSyntax edition).join).any fun tree =>
-    let modifiers := tree.positionedSubtrees.filterMap fun (path, node) =>
-      if node.value.cat.dependency == some .acl then
-        (tree.relativeHeadAt? path).bind fun head =>
-          (tree.subtreeAt head).map fun part => String.join ((PhraseStructure.Tree.terminals part).map (·.2.text))
-      else none
-    modifiers == ["制度", "原则"]
-
-private def stageRows := rows.filter (fun row =>
-  row.source.quotation.startsWith "国家在社会主义初级阶段")
-#guard stageRows.map (·.source.provision.edition) == ["1999-03-15","2004-03-14","2018-03-11"]
-#guard stageRows.all fun row =>
-  row.sharedAdjunctAttachments.length == 2 &&
-  row.sharedAdjunctAttachments.all (·.distribution == .distributive)
-#guard primaryStageSystems.basicEconomicSystem !=
-  primaryStageSystems.distributionSystem
-#guard publicOwnershipFoundation.ownershipByAll !=
-  publicOwnershipFoundation.collectiveOwnership
-
-#guard publicOwnershipFoundation.modality == .definition
-#guard publicOwnershipFoundation.nationalSystem.subject.subject.subject ==
-    publicOwnershipFoundation.economicSystem &&
-  publicOwnershipFoundation.nationalSystem.property == GeneralPrinciple.stateNature.subject &&
-  publicOwnershipFoundation.basisOf.subject == publicOwnershipFoundation.basisRelation &&
-  publicOwnershipFoundation.basisOf.property == publicOwnershipFoundation.nationalSystem &&
-  publicOwnershipFoundation.ownershipForms.head == publicOwnershipFoundation.publicOwnership &&
-  (publicOwnershipFoundation.ownershipForms.modifierAt? .nmod).isNone &&
-  publicOwnershipFoundation.ownershipForms.qualifiers.contains publicOwnershipFoundation.productionMeans
-#guard primaryStageSystems.together == .collective
-#guard stageRows.all fun row => row.tree.subtrees.any fun node =>
-  node.value.cat.dependency == some .advmod &&
-  (PhraseStructure.Tree.terminals node).map (·.2) == ["按", "劳"]
--- The two "为主体" clauses select their own subject and nominal predicate
--- by the actual roles, not a function model on the copula.
-#guard stageRows.all fun row =>
-  let frames := row.tree.subtrees.filter fun node =>
-    node.value.cat.linguistic == some .S &&
-    node.children.any (fun child => child.value.cat.dependency == some .cop)
-  frames.map (fun node => node.children.map (·.value.cat.dependency)) ==
-    [[some .nsubj, some .cop, none], [some .csubj, some .cop, none]]
-#guard [primaryStageSystems.diverseOwnership, primaryStageSystems.diverseMethods].all fun diverse =>
-  !diverse [] && !diverse [⟨"a"⟩, ⟨"a"⟩] && diverse [⟨"a"⟩, ⟨"b"⟩]
-private def queryPolicies (scope : FactStatus) (facts : ObjectId → FactStatus) :=
-  primaryStageSystems.syntax.queryRule primaryStageSystems.model
-    (clause_field primaryStageSystems.model.Shape.stagePolicies) scope facts
-
-#guard (queryPolicies .undetermined (fun (_ : ObjectId) => .established)).toOption.any
-  (·.status == .undetermined)
-#guard publicOwnershipFoundation.foundation.participants true == .inl publicOwnershipFoundation.economicSystem
-#guard publicOwnershipFoundation.foundation.participants false == .inr publicOwnershipFoundation.publicOwnership
-#guard publicOwnershipFoundation.foundation.property ==
-  (publicOwnershipFoundation.basisRelation, publicOwnershipFoundation.productionMeans)
-private def ownershipRows :=
-  rows.filter (·.legacyDeclarationKey == `publicOwnershipFoundation)
-#guard ownershipRows.length == 6 && ownershipRows.all fun row =>
-    row.tree.children.any fun node =>
-      (String.join (Tree.tokens node)).startsWith "生产资料的社会主义公有制" &&
-        node.children.any (fun child => child.value.cat.dependency == some .appos &&
-          String.join (Tree.tokens child) == "即全民所有制和劳动群众集体所有制")
-#guard editions.all fun edition =>
-  (publicOwnershipFoundation.ownershipForms.queryAt edition).any fun query =>
-    (query.evaluate AppositionCase.selected).toOption.any fun results =>
-      results.map (fun result => (result.reading, result.apposition.governor.value, result.apposition.supplement.head)) ==
-        [(some .specifies, publicOwnershipFoundation.publicOwnership, publicOwnershipFoundation.ownershipByAll),
-         (some .specifies, publicOwnershipFoundation.publicOwnership, publicOwnershipFoundation.collectiveOwnership)]
-#guard !(publicOwnershipFoundation.ownershipForms.qualifiers.contains publicOwnershipFoundation.allPeopleOwner)
-#guard !(publicOwnershipFoundation.ownershipForms.qualifiers.contains publicOwnershipFoundation.collectiveOwner)
-#guard
-  let query := publicOwnershipFoundation.ownershipForms.query
-  let changed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := query.tree.fold fun label children =>
-    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
-    if label.cat.dependency == some .appos then node.withDependency .nmod else node
-  changed.components.map (·.text) == query.tree.components.map (·.text) &&
-    ({query with originCertificate := none, tree := changed}.evaluate AppositionCase.selected).toOption.isNone &&
-    (match changed.nominalFramesFor? ``publicOwnershipFoundation.ownershipForms with
-     | some [fresh] => ({query with originCertificate := none, tree := changed, value := fresh}.evaluate AppositionCase.selected).toOption.all
-        (fun (results : List InterpretedApposition) => results.isEmpty)
-     | _ => true)
-#guard ["生产资料", "社会主义公有制", "全民所有制", "劳动群众集体所有制", "社会主义经济制度"].all
-  (fun term => (publicOwnershipFoundation.termEntries.get.filter (·.declaresTerm)).any (·.spelling == term))
-#guard primaryStageSystems.termEntries.get.any fun e =>
-  e.declaresTerm && e.spelling == "社会主义初级阶段" &&
-    e.source.provision.edition == "1999-03-15" &&
-    e.recordedWindows.map (·.1) == ["1999-03-15","2004-03-14","2018-03-11"]
-#guard (publicOwnershipPrinciples.termOccurrencesAt .enacted1982).any
-  (fun e => e.declaresTerm && e.spelling == "按劳分配" && e.source.provision.paragraph == "2")
-#guard (publicOwnershipPrinciples.termOccurrencesAt .amended2018).any
-  (fun e => e.declaresTerm && e.spelling == "按劳分配" && e.source.provision.paragraph == "1")
-#guard primaryStageSystems.workBasedDistribution == publicOwnershipPrinciples.distribution
-#guard (queryPolicies .established (fun stage =>
-  if stage == primaryStageSystems.primaryStage then .established else .undetermined)).toOption.any fun answer =>
-    answer.status == .established &&
-    (answer.candidate.expected.mapM fun (frame : SourcePredicateFrame) => do
-      let subject ← frame.subjectBinding?.bind (·.value)
-      let action ← frame.predicate
-      let arg ← frame.argumentAt? .obj
-      let [member] := arg.nominalStructure | none
-      let target ← member.headBinding
-      let object ← target.value
-      let [edge] := member.attachments.filter (·.role == .acl) | none
-      let group ← primaryStageSystems.syntax.nominalPredicateGroup? target edge.role edge.attachment
-      return (subject, object, action, group.predicates.map fun inner =>
-        (inner.subjectBinding?.bind (·.value), inner.predicate))) ==
-    some [(primaryStageSystems.state, primaryStageSystems.basicEconomicSystem,
-      primaryStageSystems.retainEconomicSystem,
-       [(some primaryStageSystems.publicComponent, some primaryStageSystems.publicOwnershipPriority),
-        (some primaryStageSystems.multipleOwnership, some primaryStageSystems.jointDevelopment)]),
-     (primaryStageSystems.state, primaryStageSystems.distributionSystem,
-      primaryStageSystems.retainDistributionSystem,
-       [(some primaryStageSystems.workBasedDistribution, some primaryStageSystems.workDistributionPriority),
-        (some primaryStageSystems.multipleMethods, some primaryStageSystems.coexistence)])]
-#guard (queryPolicies .established (fun (_ : ObjectId) => .undetermined)).toOption.any (·.status == .undetermined)
-#guard (queryPolicies .established (fun (_ : ObjectId) => .negated)).toOption.any (·.status == .negated)
-#guard (queryPolicies .negated (fun (_ : ObjectId) => .established)).toOption.any (·.status == .negated)
-
--- With the same source, rule, and case evidence, losing the operand on the
--- modifier must fail the query instead of making both policies unconditional.
-#guard
-  let stripped : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := primaryStageSystems.syntax.fold fun label children =>
-    let remove := fun (cat : ClauseCategory CnLaw.LegalModel.ReviewTypeBinding) =>
-      { cat with payloads := cat.payloads.map fun binding =>
-        if (Option.any (fun declaration => cat.ownsConditionDeclaration declaration) binding.declaration) then { binding with identity := none } else binding }
-    match label with
-    | .terminal cat token => RoseTree.node (.terminal (remove cat) token) children
-    | .phrase cat kind => RoseTree.node (.phrase (remove cat) kind) children
-    | .trace name cat => RoseTree.node (.trace name (remove cat)) children
-    | .bind name cat => RoseTree.node (.bind name (remove cat)) children
-  match stripped.queryRule primaryStageSystems.model
-      (clause_field primaryStageSystems.model.Shape.stagePolicies)
-      .established (fun (_ : ObjectId) => FactStatus.established) with
-  | .error (.unresolvedInput _) => true
-  | _ => false
-
-#guard publicOwnershipFoundation.economicSystemCharacter.subject.subject ==
-    publicOwnershipFoundation.economicSystem &&
-  publicOwnershipFoundation.economicSystemCharacter.subject.property == publicOwnershipFoundation.economicDomain &&
-  publicOwnershipFoundation.economicSystemCharacter.property == publicOwnershipFoundation.systemDescription
-#guard publicOwnershipFoundation.productionPurpose.head == publicOwnershipFoundation.productionMeans
-#guard (publicOwnershipFoundation.productionPurpose.modifierAt? .compound).map (·.value) == some publicOwnershipFoundation.productiveUse
-
-private def ownershipBeneficiaryCase (form : ObjectId) : Option (ObjectId × Option (ObjectId × ObjectId)) := do
-  let some results := (publicOwnershipFoundation.ownershipForms.query.evaluate AppositionCase.selected).toOption | none
-  let [entry] := results.filter (fun entry => entry.reading == some .specifies && entry.apposition.supplement.head == form) | none
-  let frame := entry.apposition.supplement
-  let owner ← frame.modifierAt? .nmod
-  let group := frame.qualifications.filter (fun edge => edge.governed.source == owner.source && edge.role == .nmod)
-  match group with
-  | [] => some (owner.value, none)
-  | [edge] => do
-    let [qualification] := frame.qualifications.filter (fun qualifier => qualifier.governed.source == edge.modifier.source && qualifier.role == .amod) | none
-    return (owner.value, some (edge.modifier.value, qualification.modifier.value))
-  | _ => none
-#guard ownershipBeneficiaryCase publicOwnershipFoundation.ownershipByAll ==
-  some (publicOwnershipFoundation.allPeopleOwner, none)
-#guard ownershipBeneficiaryCase publicOwnershipFoundation.collectiveOwnership ==
-  some (publicOwnershipFoundation.collectiveOwner,
-    some (publicOwnershipFoundation.workersAsGroup, publicOwnershipFoundation.workerQualifier))
-#guard ownershipBeneficiaryCase ⟨"unlisted-ownership"⟩ == none
-
-#guard editions.all fun edition =>
-  ((publicOwnershipPrinciples.retainedSyntax edition).join).any fun tree =>
-    (publicOwnershipPrinciples.distributionLabourAtNode tree).join ==
-      some publicOwnershipPrinciples.distributionLabour &&
-    (publicOwnershipPrinciples.retainedIdeologyAtNode tree).join ==
-      some publicOwnershipPrinciples.retainedIdeology
-#guard primaryStageSystems.stagePolicies.effect.all fun frame =>
-  (frame.argumentAt? .obj).any (fun arg => !arg.nominalStructure.isEmpty)
-
--- The selected stage remains the same shared actual condition; its own
--- nominal qualifications are not the policy object or its relative content.
-#guard (primaryStageSystems.syntax.conditionObjectAt? `primaryStage).any fun (path, object) =>
-  object == primaryStageSystems.primaryStage &&
-  (primaryStageSystems.syntax.fieldOccurrence? ``primaryStageSystems.primaryStage).any
-    (fun (fieldPath, _) => fieldPath == path) &&
-  primaryStageSystems.syntax.qualifiedNominalAt `primaryStage ==
-    some (primaryStageSystems.primaryStage,
-      [primaryStageSystems.stageQualifier,primaryStageSystems.primaryStageQualifier])
-
-private def stageSystemCharacter6 (system : ObjectId) : Option (ObjectId × List ObjectId) := do
-  let [selected] := primaryStageSystems.stagePolicies.effect.filter (fun (frame : SourcePredicateFrame) =>
-    frame.membersAt? .obj == some [system]) | none
-  let arg ← selected.argumentAt? .obj
-  let [member] := arg.nominalStructure | none
-  let target ← member.headBinding
-  let nominal ← member.lexicalFrame?
-  let [domain] := nominal.directQualifications.filter (·.role == .nmod) | none
-  let [edge] := member.attachments.filter (·.role == .acl) | none
-  let content ← primaryStageSystems.syntax.nominalPredicateGroup? target edge.role edge.attachment
-  let localQualifiers := (nominal.directQualifications.filter (·.role == .amod)).map (·.modifier.value)
-  let inner := content.predicates.flatMap fun pred =>
-    pred.arguments.flatMap fun arg =>
-      arg.nominalFrames.flatMap fun qualifier =>
-        (qualifier.directQualifications.filter (fun detail => detail.role == .nmod &&
-          detail.modifier.value != domain.modifier.value)).map (·.modifier.value)
-  -- For a clausal subject, the actual predication provides the labour basis,
-  -- not the nominal scope of the neighboring distribution methods.
-  let clausal := content.predicates.flatMap fun pred =>
-    pred.arguments.flatMap fun arg =>
-      if arg.role == .csubj then
-        ((primaryStageSystems.syntax.predicateExtentFrames? arg.source false).getD []).flatMap fun frame =>
-          (frame.membersAt? .advmod).getD []
-      else []
-  return (domain.modifier.value,localQualifiers ++ inner ++ clausal)
-
-#guard stageSystemCharacter6 primaryStageSystems.basicEconomicSystem ==
-  some (publicOwnershipFoundation.economicDomain,
-    [primaryStageSystems.basicCharacter, primaryStageSystems.ownershipDiversity])
-#guard stageSystemCharacter6 primaryStageSystems.distributionSystem ==
-  some (primaryStageSystems.distributionDomain, [publicOwnershipPrinciples.distributionLabour])
-#guard stageSystemCharacter6 ⟨"unknown-system"⟩ == none
-
-private abbrev PrinciplesTree := ClauseTree CnLaw.LegalModel.ReviewTypeBinding
-
-private def changeRelation (attachment : Bool) (tree : PrinciplesTree) : PrinciplesTree :=
-  tree.fold fun label (children : List PrinciplesTree) =>
-    let unchanged : PrinciplesTree := RoseTree.node label children
-    if attachment then
-      if label.cat.dependency == some .acl &&
-          unchanged.subtrees.any (fun n => n.value.cat.anchor.any (·.slot == `contribution)) then
-        unchanged.withDependency .ccomp
-      else unchanged
-    else if label.cat.linguistic == some (.lex .ADP) && !children.isEmpty then
-      unchanged.withDependency .obj
-    else unchanged
-
-private def reuse (change : PrinciplesTree → PrinciplesTree) (which : Edition) :=
-  ArticleSentence.retainedCoverage `publicOwnershipPrinciples (CnLaw.Edition.QueryScope.from CnLaw.Semantics.Constitution.articlePreparedWindows editions)
-    { publicOwnershipPrinciples.retainedSource with
-      selectionAt := fun edition => (publicOwnershipPrinciples.retainedSource.selectionAt edition).map
-        fun (tree, reading) => (if edition == which then tree.map change else tree, reading) }
-
-#guard editions.all (reuse id)
-#guard editions.all fun edition => !(reuse (changeRelation false) edition)
-#guard editions.all fun edition => !(reuse (changeRelation true) edition)
-
--- Review prose is not part of the grammar or of any selected role.
-private def extraExplanation (tree : PrinciplesTree) : PrinciplesTree :=
-  tree.fold fun label (children : List PrinciplesTree) =>
-    match label with
-    | .terminal category token =>
-      RoseTree.node (.terminal category { token with explanation := token.explanation ++ "（复核）" }) children
-    | _ => RoseTree.node label children
-
-#guard editions.all fun edition =>
-  reuse extraExplanation edition &&
-  ((publicOwnershipPrinciples.retainedSyntax edition).join.any fun tree =>
-    let changed := extraExplanation tree
-    tree.components.map (·.explanation) != changed.components.map (·.explanation) &&
-      tree.grammar == changed.grammar &&
-      publicOwnershipPrinciples.retainedSource.evaluate edition changed ==
-        publicOwnershipPrinciples.retainedSource.evaluate edition tree)
--- A reused sentence cannot acquire a source in a gap or from two active addresses.
-#guard (RetainedSource.addressInWindows
-  [([Edition.amended1993], "2"), ([.amended2004], "1")] .amended1999).isNone
-#guard (RetainedSource.addressInWindows
-  [([Edition.amended1999], "2"), ([.amended1999], "1")] .amended1999).isNone
+end CnLaw.ConstitutionArticle6Checks
 CNLAW-END-TESTS -/
