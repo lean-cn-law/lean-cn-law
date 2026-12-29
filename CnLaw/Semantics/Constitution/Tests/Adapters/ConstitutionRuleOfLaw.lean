@@ -9,7 +9,7 @@ namespace CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionRuleOfLaw
 open CnLawNormVerify CnLawNormVerify.ArticleAlignment CnLaw.Syntax.Static
 open CnLaw.Objects CnLaw.Organization GeneralPrinciple EthnicRelations RuleOfLaw
 
-private def inputs := [article1,article4,article5]
+def inputs := [article1,article4,article5]
 private def id5 (name : String) : ObjectId := ⟨"cn.constitution.art5." ++ name⟩
 
 variable {db : Registry Edition} {key : ProvisionId} {s : Selected db key}
@@ -22,7 +22,7 @@ private def universal (s : Selected db key) (owner : Lean.Name) (fields : List L
   for name in fields do
     guard ((← (← word s (owner ++ name)).binding).meaning == some (.quantifier .universal))
 
-private def govern (root : Cursor s) (kind : NKind) : Option Norm := do
+def govern (root : Cursor s) (kind : NKind) : Option Norm := do
   let [state,tasks,_] ← root.children | none
   let [implement,_,build] ← tasks.children | none
   let [first,governing] ← implement.children | none
@@ -48,7 +48,7 @@ private def govern (root : Cursor s) (kind : NKind) : Option Norm := do
     head.identity == some (id5 "socialistRuleOfLawState"))
   simplePredication root kind
 
-private def maintain (root : Cursor s) (kind : NKind) : Option Norm := do
+def maintain (root : Cursor s) (kind : NKind) : Option Norm := do
   let [state,predicate,_] ← root.children | none
   let [act,obj] ← predicate.children | none
   let group ← obj.projectedGroup
@@ -75,7 +75,7 @@ private def distributed (root : Cursor s) (kind : NKind) : Option Norm := do
     kind, who := subject.spelling, what := String.join (rest.map Cursor.spelling),
     quote := root.spelling }
 
-private def superior (root : Cursor s) (kind : NKind) : Option Norm := do
+def superior (root : Cursor s) (kind : NKind) : Option Norm := do
   let owner := `constitutionalSupremacy
   universal s owner [`quantified,`each]
   let [subject,predicate,_] ← root.children | none
@@ -113,7 +113,7 @@ private def sources (law : Cursor s) : Option Unit := do
   guard (link.targetKey == article5.key `constitutionalSupremacy &&
     link.origin.identity == some (id5 "constitution") && laws.identity == some (id5 "complianceLaws"))
 
-private def comply (root : Cursor s) (kind : NKind) : Option Norm := do
+def comply (root : Cursor s) (kind : NKind) : Option Norm := do
   let owner := `complianceDuty
   universal s owner [`publicScope,`partyScope,`associationScope,`unitScope,`quantified]
   let [subject,predicate,_] ← root.children | none
@@ -136,7 +136,7 @@ private def comply (root : Cursor s) (kind : NKind) : Option Norm := do
     modal.modality == some .duty && act.identity == some (id5 "complyWithLaw"))
   distributed root kind
 
-private def pursue (root : Cursor s) (kind : NKind) : Option Norm := do
+def pursue (root : Cursor s) (kind : NKind) : Option Norm := do
   universal s `accountability [`quantified]
   let [subject,comma,predicate,stop] ← root.children | none
   let [_,modifier,conduct] ← subject.children | none
@@ -153,7 +153,7 @@ private def pursue (root : Cursor s) (kind : NKind) : Option Norm := do
       (conduct.sameObject (some ⟨"case"⟩) (some ⟨"other"⟩)).toOption == some .negated)
   return { kind, who := subject.spelling, what := predicate.spelling, quote := root.spelling }
 
-private def noExemption (root : Cursor s) (kind : NKind) : Option Norm := do
+def noExemption (root : Cursor s) (kind : NKind) : Option Norm := do
   let owner := `noPrivilege
   universal s owner [`subjects,`each]
   let [subject,predicate,_] ← root.children | none
