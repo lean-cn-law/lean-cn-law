@@ -110,16 +110,14 @@ formalized_article article9
             | VERB "属于" =>
                 model exceptionRelation : ObjectId := ⟨"cn.constitution.art9.belongsCollectively"⟩ =>
                   { explanation := "例外仍是权属判断，不同于经营或使用。" }
-            | NOUN  -- AI 层级原文：名词短语｜集体所有
+            | NOUN model collectiveOwnerMode := resourceOwnership.collectiveModeHead  -- AI 层级原文：名词短语｜集体所有
               | NOUN "集体" =>
                   model collectiveHolder := publicOwnershipFoundation.collectiveOwner =>
                     { explanation := "限定集体这一归属端，不由类别推定个案所有主体。" }
               | NOUN "所有" =>
                   model collectiveModeHead : ObjectId := ⟨"cn.constitution.art9.legallyCollectiveOwnership"⟩ =>
                     { explanation := "这里只表达法定集体所有，不能以承包或管理代替。" }
-              , { description := "是依法认定的集体所有，不由资源名称或经营方式推定。"
-                  formalization := fun node =>
-                    model collectiveOwnerMode := resourceOwnership.collectiveModeHead => node }
+              , { description := "是依法认定的集体所有，不由资源名称或经营方式推定。" }
           | PART "的" =>
               model byLaw := FactStatus.and =>
                   { explanation := "法律依据与集体所有证据共同限定例外。" }

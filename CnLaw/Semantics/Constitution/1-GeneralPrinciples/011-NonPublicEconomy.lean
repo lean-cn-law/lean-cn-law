@@ -49,15 +49,13 @@ formalized_article article11
           | NOUN "劳动者" =>
               model individualWorkers : ObjectId := ⟨"cn.constitution.art11.individualEconomyWorkers"⟩ =>
                 { explanation := "限定为劳动者的经济活动，不由其身份自动建立许可。" }
-        | NOUN export_term individualEconomyTerm  -- AI 层级原文：名词短语｜个体经济
+        | NOUN export_term individualEconomyTerm model individualEconomy := individualSupplement.individualHead  -- AI 层级原文：名词短语｜个体经济
           | ADJ "个体" =>
               model individualCharacter : ObjectId := ⟨"cn.constitution.art11.individualCharacter"⟩ =>
                 { explanation := "个体性质不同于后来条文中的私营。" }
           | NOUN "经济" =>
               model individualHead : ObjectId := ⟨"cn.constitution.art11.individualEconomy"⟩ =>
                 { explanation := "旧版有条件分类的个体经济，不等同于全部非公有制经济。" }
-          , { formalization := fun node =>
-                model individualEconomy := individualSupplement.individualHead => node }
       , { description := "在法律规定范围内的限制作用于所说的城乡劳动者个体经济。" }
     | PUNCT "，"
     | AUX "是" =>
@@ -171,15 +169,13 @@ formalized_article article11
           | PART "等" =>
               model includingOthers : CnLaw.Interpretation.EnumerationExtent := .nonExhaustive =>
                   { explanation := "列举不封闭，其他类别仍需归属证据。" }
-        | NOUN export_term nonPublicEconomyTerm  -- AI 层级原文：名词短语｜非公有制经济
+        | NOUN export_term nonPublicEconomyTerm model nonPublicEconomy := marketComponent.nonPublicHead  -- AI 层级原文：名词短语｜非公有制经济
           | ADJ "非公有制" =>
               model nonPublicCharacter : ObjectId := ⟨"cn.constitution.art11.nonPublicOwnershipCharacter"⟩ =>
                 { explanation := "是未封闭列举的上位所有制性质，不表示任何不属于公有的对象都是经济活动。" }
           | NOUN "经济" =>
               model nonPublicHead : ObjectId := ⟨"cn.constitution.art11.nonPublicEconomy"⟩ =>
                 { explanation := "整个主语归在非公有制经济下。" }
-          , { formalization := fun node =>
-                model nonPublicEconomy := marketComponent.nonPublicHead => node }
     | PUNCT "，"
     | AUX "是",
             { explanation := "在法定范围内确立组成部分地位，不是对某项经营的许可。" }

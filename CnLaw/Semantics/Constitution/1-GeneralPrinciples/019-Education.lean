@@ -151,7 +151,7 @@ formalized_article article19
     -- AI 层级原文：句子｜国家发展各种教育设施，扫除文盲，对工人、农民、国家工作人员和其他劳动者进行政治、文化、科学、技术、业务的教育，鼓励自学成才。
     | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "四项政策的共同主体，不据此指定个案学校。" }
-    | VERB
+    | VERB model modality : NKind := .duty
       -- AI 层级原文：动词短语｜发展各种教育设施，扫除文盲，对工人、农民、国家工作人员和其他劳动者进行政治、文化、科学、技术、业务的教育，鼓励自学成才
       | VERB  -- AI 层级原文：动词短语｜发展各种教育设施
         | VERB "发展" =>
@@ -252,8 +252,6 @@ formalized_article article19
           | VERB "成才" =>
               model selfStudy : ObjectId := ⟨"cn.constitution.art19.selfDirectedStudy"⟩ =>
                 { explanation := "鼓励自学成才另成一项，不被前一项的教育对象倒挂限制。" }
-      , { formalization := fun node =>
-        model modality : NKind := .duty => node }
     | PUNCT "。"
 
   | S encourageSocialEducation source 19 "4"

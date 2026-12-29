@@ -33,16 +33,14 @@ formalized_article article4
         | NOUN "民族" export_term communityTerm =>
             model community : ObjectId := ⟨"cn.constitution.art4.ethnicCommunities"⟩ =>
               { explanation := "以民族为平等关系的对象，不在本句定义民族身份、成员或识别规则。" }
-    | ADJ  -- AI 层级原文：形容词短语｜一律平等
+    | ADJ model principle : NKind := .purpose  -- AI 层级原文：形容词短语｜一律平等
       | ADV "一律" =>
           model uniformScope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "各民族适用同一平等判断，不因具体民族不同而变更。" }
       | ADJ "平等" =>
           model relation : ObjectId := ⟨"cn.constitution.art4.equalStanding"⟩ =>
             { explanation := "确立不区分民族的平等原则，不据此列举所有具体权利或认定某个人的民族归属。" }
-      , { description := "只表达各民族普遍适用同一平等关系；不推断具体民族身份。"
-          formalization := fun node =>
-            model principle : NKind := .purpose => node }
+      , { description := "只表达各民族普遍适用同一平等关系；不推断具体民族身份。" }
     | PUNCT "。"
 
   | S protectionAndRelations source 4 "1"
@@ -52,7 +50,7 @@ formalized_article article4
     | NOUN "国家" .nsubj export_term stateActorTerm =>
         model state := stateNature.subject =>
           { explanation := "本句以国家为保障、维护和发展的主体，默认指本宪法所称的中华人民共和国。第一条的国家类别不能代替这里的主体，也不据此指定履行机关。" }
-    | VERB as frames  -- AI 层级原文：动词短语｜保障各少数民族的合法的权利和利益，维护和发展各民族的平等、团结、互助关系
+    | VERB as frames model responsibility : NKind := .duty  -- AI 层级原文：动词短语｜保障各少数民族的合法的权利和利益，维护和发展各民族的平等、团结、互助关系
       | VERB  -- AI 层级原文：动词短语｜保障各少数民族的合法的权利和利益
         | VERB "保障" =>
             model protect : ObjectId := ⟨"cn.constitution.art4.protectRightsInterests"⟩ =>
@@ -120,9 +118,7 @@ formalized_article article4
           | NOUN "关系" =>
               model relation : ObjectId := ⟨"cn.constitution.art4.interethnicRelations"⟩ =>
                 { explanation := "平等、团结、互助及当版所列和谐都限定这个中心词。" }
-      , { description := "国家承担保障、维护和发展三项职责，范围随当版并列对象确定，不指定个案救济。"
-          formalization := fun node =>
-            model responsibility : NKind := .duty => node }
+      , { description := "国家承担保障、维护和发展三项职责，范围随当版并列对象确定，不指定个案救济。" }
     | PUNCT "。"
 
   | S ethnicConductBans source 4 "1"
@@ -280,22 +276,20 @@ formalized_article article4
         | VERB "实行" =>
             model implement : ObjectId := ⟨"cn.constitution.art4.implementRegionalAutonomy"⟩ =>
               { explanation := "表示实行区域自治制度，不指认地区本身是某一行为主体。" }
-        | NOUN export_term regionalAutonomyTerm  -- AI 层级原文：名词短语｜区域自治
+        | NOUN export_term regionalAutonomyTerm model autonomy := regionalAutonomy.autonomySystem  -- AI 层级原文：名词短语｜区域自治
           | NOUN "区域" =>
               model autonomyTerritory := regionalAutonomy.place =>
                 { explanation := "限定前文少数民族聚居的地域，而非自治行使主体。" }
           | NOUN "自治" =>
               model autonomySystem : ObjectId := ⟨"cn.constitution.art4.regionalAutonomy"⟩ =>
                 { explanation := "这里的自治是实行的制度，不等于设立的机关或行使的权力。" }
-          , { description := "在符合本款所述条件的地域实行的区域自治制度。"
-              formalization := fun node =>
-                model autonomy := regionalAutonomy.autonomySystem => node }
+          , { description := "在符合本款所述条件的地域实行的区域自治制度。" }
       | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜设立自治机关
         | VERB "设立" =>
             model establish : ObjectId := ⟨"cn.constitution.art4.establishAutonomousOrgans"⟩ =>
               { explanation := "表示组织设置，不由本款推定设立程序或任命权限。" }
-        | NOUN export_term autonomousOrganTerm  -- AI 层级原文：名词短语｜自治机关
+        | NOUN export_term autonomousOrganTerm model organRole := regionalAutonomy.organClass  -- AI 层级原文：名词短语｜自治机关
           | NOUN "自治" =>
               model organPurpose := regionalAutonomy.autonomy =>
                 { explanation := "限定该类机关在区域自治中的性质，不等于授予全部自治权。" }
@@ -303,24 +297,20 @@ formalized_article article4
               model organClass :=
                 autonomousComposition.autonomyOrganRole =>
                 { explanation := "机关类别按第一百一十二条识别，不增设其他机关。" }
-          , { description := "复用第一百一十二条的组织角色，不假设另有第三个独立机关。"
-              formalization := fun node =>
-                model organRole := regionalAutonomy.organClass => node }
+          , { description := "复用第一百一十二条的组织角色，不假设另有第三个独立机关。" }
       | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜行使自治权
         | VERB "行使" =>
             model exercise : ObjectId := ⟨"cn.constitution.art4.exercisePowerOfAutonomy"⟩ =>
               { explanation := "表示行使自治权；具体行使者及权限仍须核对有关规范。" }
-        | NOUN export_term autonomyPowerTerm  -- AI 层级原文：名词短语｜自治权
+        | NOUN export_term autonomyPowerTerm model autonomyPower := regionalAutonomy.competence  -- AI 层级原文：名词短语｜自治权
           | NOUN "自治" =>
               model competenceScope := regionalAutonomy.autonomy =>
                 { explanation := "将权限限定在自治制度语境，不把其他地方职权纳入。" }
           | NOUN "权" =>
               model competence : ObjectId := ⟨"cn.constitution.art4.autonomyPower"⟩ =>
                 { explanation := "中心词指行使的权限，不从此款推定每项具体权限。" }
-          , { description := "自治权是行使的对象；行使主体、方式和具体权限须分别依据有关条文。"
-              formalization := fun node =>
-                model autonomyPower := regionalAutonomy.competence => node }
+          , { description := "自治权是行使的对象；行使主体、方式和具体权限须分别依据有关条文。" }
       , { description := "三个谓语共用聚居地域这个话题。地域是适用范围。承前把自治机关读作行使者是一种体系读法，具体机关须另核同版第一百一十二条和属地事实。" }
     | PUNCT "。"
 
@@ -329,7 +319,7 @@ formalized_article article4
       | DET "各" =>
           model allAreas : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "就每个法定民族自治地方而言。" }
-      | NOUN export_term autonomousAreasTerm  -- AI 层级原文：名词短语｜民族自治地方
+      | NOUN export_term autonomousAreasTerm model classifiedAreas := autonomousAreasInState.lawfulAreas  -- AI 层级原文：名词短语｜民族自治地方
         | NOUN "民族" =>
             use_term ethnicEquality.communityTerm as areaCommunity =>
               { explanation := "民族限定本短语的自治类别，不直接认定某群体或其成员。" }
@@ -340,9 +330,7 @@ formalized_article article4
         | NOUN "地方" =>
             model lawfulAreas := autonomousAreas.units =>
                 { explanation := "中心词指法定民族自治地方类别，不指自治机关或任何聚居地。" }
-        , { description := "复用第三十条第三款的法定类别；不以聚居事实代替设立认定。"
-            formalization := fun node =>
-              model classifiedAreas := autonomousAreasInState.lawfulAreas => node }
+        , { description := "复用第三十条第三款的法定类别；不以聚居事实代替设立认定。" }
     | VERB  -- AI 层级原文：动词短语｜都是中华人民共和国不可分离的部分
       | ADV "都" =>
           model quantifier : CnLaw.LegalModel.ScopeQuantifier := .universal =>
@@ -412,17 +400,14 @@ formalized_article article4
                       { explanation := "逐一回指本句的各民族，不指国家或任一外部群体。" }
                 | PART "的",
                       { explanation := "所属民族随当前自由主体确定。" }
-              | NOUN  -- AI 层级原文：名词短语｜语言文字
+              | NOUN model languageScript : ObjectId := ⟨"cn.constitution.art4.languageScript"⟩  -- AI 层级原文：名词短语｜语言文字
                 | NOUN "语言" =>
                     model languageFacet : ObjectId := ⟨"cn.constitution.art4.language"⟩ =>
                       { explanation := "语言是「语言文字」整体的一个对象，不由字形或方言名称判定归属。" }
                 | NOUN "文字" =>
                     model writingFacet : ObjectId := ⟨"cn.constitution.art4.writing"⟩ =>
                       { explanation := "文字是同一自由的另一对象，不以同时存在对应口语为行使条件。" }
-                , { description := "「语言文字」是使用和发展的共同对象；这里不判断属于哪一个群体。"
-                    formalization := fun node =>
-                      model languageScript : ObjectId :=
-                        ⟨"cn.constitution.art4.languageScript"⟩ => node }
+                , { description := "「语言文字」是使用和发展的共同对象；这里不判断属于哪一个群体。" }
             | PART "的",
                   { explanation := "明确自由的内容，不能把两个行为当作义务。" }
           | NOUN "自由" =>
@@ -455,17 +440,14 @@ formalized_article article4
                       { explanation := "指逐一的本民族；与前一分句的回指一致。" }
                 | PART "的",
                       { explanation := "所属民族随当前自由主体确定。" }
-              | NOUN  -- AI 层级原文：名词短语｜风俗习惯
+              | NOUN model customaryPractice : ObjectId := ⟨"cn.constitution.art4.customaryPractice"⟩  -- AI 层级原文：名词短语｜风俗习惯
                 | NOUN "风俗" =>
                     model customFacet : ObjectId := ⟨"cn.constitution.art4.custom"⟩ =>
                       { explanation := "风俗是共同对象中的一类，保留或改革均不强制。" }
                 | NOUN "习惯" =>
                     model practiceFacet : ObjectId := ⟨"cn.constitution.art4.practice"⟩ =>
                       { explanation := "习惯也是共同对象的一类，不从其存在推定法律效力。" }
-                , { description := "「风俗习惯」是保持与改革的共同对象；这里不判定某一习惯的具体内容。"
-                    formalization := fun node =>
-                      model customaryPractice : ObjectId :=
-                        ⟨"cn.constitution.art4.customaryPractice"⟩ => node }
+                , { description := "「风俗习惯」是保持与改革的共同对象；这里不判定某一习惯的具体内容。" }
             | PART "的",
                   { explanation := "明确自由的内容，不能把两个行为当作义务。" }
           | NOUN "自由" =>

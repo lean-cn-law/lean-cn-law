@@ -51,7 +51,7 @@ formalized_article article3
             ⟨"cn.constitution.art3.stateOrgans"⟩ =>
             { explanation := "「国家机构」是本款组织原则所及的机关类别；不是具体机关名册或个案授权。"
               scopeFacets := [⟨"类别范围", "具体机关身份、层级和职权另依有拘束力的法源及事实核对。"⟩] }
-    | VERB  -- AI 层级原文：动词短语｜实行民主集中制的原则
+    | VERB model normEffect : SimpleNormEffect := ⟨.purpose⟩  -- AI 层级原文：动词短语｜实行民主集中制的原则
       | VERB "实行" =>
           model implementation : ObjectId :=
             ⟨"cn.constitution.art3.implementDemocraticCentralism"⟩ =>
@@ -68,9 +68,7 @@ formalized_article article3
         | NOUN "原则" =>
             model principleHead := democraticCentralism.principle =>
               { explanation := "中心词「原则」承接民主集中制，不另设一项组织制度。" }
-      , { description := "「实行」连接国家机构与民主集中制组织原则，不是个案授权。"
-          formalization := fun node =>
-            model normEffect : SimpleNormEffect := ⟨.purpose⟩ => node }
+      , { description := "「实行」连接国家机构与民主集中制组织原则，不是个案授权。" }
     | PUNCT "。"
 
   | S representativeOrigin source 3 "2"
@@ -205,7 +203,7 @@ formalized_article article3
     | NOUN .nsubj  -- AI 层级原文：名词短语｜中央和地方的国家机构职权的划分
       | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中央和地方的国家机构职权的
         | NOUN  -- AI 层级原文：名词短语｜中央和地方的国家机构职权
-          | NOUN  -- AI 层级原文：名词短语｜中央和地方的国家机构
+          | NOUN model centralLocalOrgans : ObjectId := ⟨"cn.constitution.art3.centralAndLocalStateOrgans"⟩  -- AI 层级原文：名词短语｜中央和地方的国家机构
             | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中央和地方的
               | NOUN  -- AI 层级原文：名词短语｜中央和地方
                 | NOUN "中央" =>
@@ -219,10 +217,7 @@ formalized_article article3
             | NOUN "国家机构" =>
                 use_term democraticCentralism.stateOrganTerm as organsInDivision =>
                   { explanation := "沿用第一款的国家机构类别；上层分别限定中央与地方。" }
-            , { description := "「中央和地方」共同限定「国家机构」，是职权划分所涉的两端，而非两个割裂的句子。"
-                formalization := fun node =>
-                  model centralLocalOrgans : ObjectId :=
-                    ⟨"cn.constitution.art3.centralAndLocalStateOrgans"⟩ => node }
+            , { description := "「中央和地方」共同限定「国家机构」，是职权划分所涉的两端，而非两个割裂的句子。" }
           | NOUN "职权" =>
               model competence : ObjectId := ⟨"cn.constitution.art3.institutionalCompetence"⟩ =>
                 { explanation := "被划分的是这些机关的职权，不是机关身份或行政区域。" }
@@ -235,7 +230,7 @@ formalized_article article3
       , { description := "本句被规范的对象是中央和地方国家机构的职权划分。",
           syntaxRef := some `divisionTopic }
     | PUNCT "，"
-    | VERB as allocationRule  -- AI 层级原文：动词短语｜遵循在中央的统一领导下，充分发挥地方的主动性、积极性的原则
+    | VERB as allocationRule model normEffect : NKind := .purpose  -- AI 层级原文：动词短语｜遵循在中央的统一领导下，充分发挥地方的主动性、积极性的原则
       | VERB "遵循" =>
           model compliance : ObjectId := ⟨"cn.constitution.art3.governedByPrinciple"⟩ =>
             { explanation := "连接职权划分及其遵循的原则，不是具体职权的授予。" }
@@ -302,9 +297,7 @@ formalized_article article3
               ⟨"cn.constitution.art3.centralLocalDivisionPrinciple"⟩ =>
                 { explanation := "中心词「原则」承接整个前置修饰语。"
                   scopeFacets := [⟨"规范性质", "本款规定划分原则，不自行列举任何机关的权限。"⟩] }
-      , { description := "职权划分遵循原文明示的一项复合原则。"
-          formalization := fun node =>
-            model normEffect : NKind := .purpose => node }
+      , { description := "职权划分遵循原文明示的一项复合原则。" }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.GeneralPrinciple

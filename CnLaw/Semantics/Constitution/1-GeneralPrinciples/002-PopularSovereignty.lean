@@ -50,7 +50,7 @@ formalized_article article2
               ⟨"cn.constitution.allPower"⟩ =>
                 { explanation := "「一切权力」是本款归属原则的对象总体，不列举某一项具体职权。"
                   scopeFacets := [⟨"对象范围", "具体机关如何取得并行使职权，须依宪法其他条文及法律另核。"⟩] }
-    | VERB  -- AI 层级原文：动词短语｜属于人民
+    | VERB model modality : CnLaw.NKind := .purpose  -- AI 层级原文：动词短语｜属于人民
       | VERB "属于" =>
           model relation : CnLaw.Objects.ObjectId :=
             ⟨"cn.constitution.art2.belongsToPeople"⟩ =>
@@ -61,9 +61,7 @@ formalized_article article2
             ⟨"cn.constitution.people"⟩ =>
               { explanation := "「人民」是本款权力归属的主体，不是单个公民、组织或某个具体机关。"
                 scopeFacets := [⟨"主体范围", "作为整体政治主体使用；成员、代表和行使程序不在本款展开。"⟩] }
-      , { description := "「属于」连接一切权力与归属主体人民，说明权力来源原则。"
-          formalization := fun node =>
-            model modality : CnLaw.NKind := .purpose => node }
+      , { description := "「属于」连接一切权力与归属主体人民，说明权力来源原则。" }
     | PUNCT "。"
 
   | S powerOrgans source 2 "2"
