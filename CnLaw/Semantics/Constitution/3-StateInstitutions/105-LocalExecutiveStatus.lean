@@ -88,6 +88,7 @@ formalized_article article105
 end CnLaw.Semantics.Constitution.LocalExecutiveStatus
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«105-LocalExecutiveStatus»
 import CnLawNational.N.Constitution.S001.Part002
@@ -97,13 +98,13 @@ open CnLaw.Semantics.Constitution.GeneralPrinciple
 open CnLawNational.N.Constitution.S001
 
 open CnLaw.Semantics.Constitution.LocalInstitutions
-#guard
-  let rows := article105.reviewProjection.get.sentences
-  rows.length == 12 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
+#guard Id.run do
+  let some rows := CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article105] article105 | return false
+  return rows.length == 12 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
     i_226.rules.map (·.kind) == [.definition] && i_227.rules.map (·.kind) == [.other] &&
     rows.all fun r =>
       let rules := if r.source.provision.paragraph == "1" then i_226.rules else i_227.rules
-      String.join (rules.map (·.quote)) == String.join r.tree.tokens
+      String.join (rules.map (·.quote)) == r.source.quotation
 #guard
   let (mode, actor, scope, category) := localExecutive.administrativeStatus
   mode == .definition && actor == .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_government"⟩ &&

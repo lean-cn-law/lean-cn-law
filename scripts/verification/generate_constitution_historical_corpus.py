@@ -163,6 +163,23 @@ def corpus (articles : List (Article Edition Label Bindings)) (id : ProvisionId)
 def registryFor (articles : List (Article Edition Label Bindings)) :=
   registry articlePreparedWindows.referenceFor? (corpus articles) (pin articles) articles
 
+/-- For source-only comparisons with an independent national extraction.
+Each selected sentence must agree with the pinned archive at its actual
+location; the returned text is therefore checked, not read from the tree
+without verifying the source. This is a test helper, not a production history. -/
+def checkedSites (articles : List (Article Edition Label Bindings))
+    (article : Article Edition Label Bindings) : Option (List Site) := do
+  let db ← (registryFor articles).toOption
+  let editions ← supportedEditions.mapM fun e => do
+    let (ref,_,_) ← metadata e
+    let sources ← indexed article e
+    sources.mapM fun independent => do
+      let chosen ← (select db independent.identity (.unique e ref)).toOption
+      guard (chosen.record.site == independent &&
+        chosen.record.tree.index.text == independent.source.quotation)
+      return independent
+  return editions.flatten
+
 end CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 '''
 if skipped:

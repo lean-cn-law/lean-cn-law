@@ -170,6 +170,7 @@ end CnLaw.Semantics.Constitution.LocalCongressTerms
 
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Query.Quantifiers
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«098-LocalCongressTerms»
 import CnLawNational.N.Constitution.S001.Part002
@@ -179,10 +180,10 @@ open CnLaw.Semantics.Constitution.GeneralPrinciple
 open CnLawNational.N.Constitution.S001
 open CnLaw.Semantics.Constitution.LocalInstitutions
 
-#guard
-  let rows := article98.reviewProjection.get.sentences
-  rows.length == 10 && (rows.filter (fun r => r.source.provision.edition == "2018-03-11")).map
-    (fun r => String.join r.tree.tokens) == i_212.rules.map (·.quote)
+#guard Id.run do
+  let some rows := CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article98] article98 | return false
+  return rows.length == 10 && (rows.filter (fun r => r.source.provision.edition == "2018-03-11")).map
+    (fun r => r.source.quotation) == i_212.rules.map (·.quote)
 #guard
   let dates := article98.retainedEditions
   let early := [CnLaw.Semantics.Constitution.Edition.enacted1982, .amended1988]

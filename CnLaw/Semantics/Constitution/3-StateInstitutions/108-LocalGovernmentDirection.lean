@@ -83,6 +83,7 @@ formalized_article article108
 end CnLaw.Semantics.Constitution.LocalGovernmentDirection
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Query.SourceQueries.BranchEvents
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«108-LocalGovernmentDirection»
 import CnLawNational.N.Constitution.S001.Part002
@@ -91,10 +92,10 @@ open CnLaw.Semantics.Constitution.LocalGovernmentDirection
 open CnLaw.Semantics.Constitution.GeneralPrinciple
 open CnLawNational.N.Constitution.S001
 
-#guard
-  let rows := article108.reviewProjection.get.sentences
-  rows.length == 6 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
-    rows.all fun r => String.join r.tree.tokens == String.join (i_232.rules.map (·.quote))
+#guard Id.run do
+  let some rows := CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article108] article108 | return false
+  return rows.length == 6 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
+    rows.all fun r => r.source.quotation == String.join (i_232.rules.map (·.quote))
 private def referenceOf (binding : SourceBinding (Option ObjectId)) : Option ObjectRef :=
   binding.referent.orElse (fun _ => binding.value.map ObjectRef.object)
 

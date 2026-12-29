@@ -50,6 +50,7 @@ formalized_article article96
 end CnLaw.Semantics.Constitution.LocalCongressStatus
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«096-LocalCongressStatus»
 import CnLawNational.N.Constitution.S001.Part002
@@ -58,12 +59,12 @@ open CnLaw.Semantics.Constitution.LocalCongressStatus
 open CnLaw.Semantics.Constitution.GeneralPrinciple
 open CnLawNational.N.Constitution.S001
 
-#guard
-  let rows := article96.reviewProjection.get.sentences
-  rows.length == 12 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
+#guard Id.run do
+  let some rows := CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article96] article96 | return false
+  return rows.length == 12 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
     i_208.rules.map (·.kind) == [.definition] && rows.all fun r =>
       let rules := if r.source.provision.paragraph == "1" then i_208.rules else i_209.rules
-      rules.map (·.quote) == [String.join r.tree.tokens]
+      rules.map (·.quote) == [r.source.quotation]
 private def sourceFrame? (edition : CnLaw.Semantics.Constitution.Edition) (paragraph : String) :
     Option SourcePredicateFrame := do
   let [source] := (article96.nativeSourcesAt edition).filter

@@ -137,6 +137,7 @@ formalized_article article97
 end CnLaw.Semantics.Constitution.LocalDeputyElections
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Query.SourceQueries.BranchEvents
 import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«097-LocalDeputyElections»
@@ -146,12 +147,12 @@ open CnLaw.Semantics.Constitution.LocalDeputyElections
 open CnLaw.Semantics.Constitution.GeneralPrinciple
 open CnLawNational.N.Constitution.S001
 
-#guard
-  let rows := article97.reviewProjection.get.sentences
-  rows.length == 12 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
+#guard Id.run do
+  let some rows := CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article97] article97 | return false
+  return rows.length == 12 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
     i_210.rules.map (·.kind) == [.procedure,.procedure] && rows.all fun r =>
       let rules := if r.source.provision.paragraph == "1" then i_210.rules else i_211.rules
-      String.join (rules.map (·.quote)) == String.join r.tree.tokens
+      String.join (rules.map (·.quote)) == r.source.quotation
 private def source97? (edition : CnLaw.Semantics.Constitution.Edition) : Option NativeSentenceSource := do
   let [source] := (article97.nativeSourcesAt edition).filter
     (·.reading.source.provision.paragraph == "1") | none

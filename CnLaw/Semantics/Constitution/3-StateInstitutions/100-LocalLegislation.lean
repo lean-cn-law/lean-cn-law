@@ -172,6 +172,7 @@ formalized_article article100
 end CnLaw.Semantics.Constitution.LocalLegislation
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«100-LocalLegislation»
 import CnLawNational.N.Constitution.S001.Part002
@@ -180,13 +181,13 @@ open CnLaw.Semantics.Constitution.LocalLegislation
 open CnLaw.Semantics.Constitution.GeneralPrinciple
 open CnLawNational.N.Constitution.S001
 
-#guard
-  let rows := article100.reviewProjection.get.sentences
-  rows.length == 7 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
+#guard Id.run do
+  let some rows := CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article100] article100 | return false
+  return rows.length == 7 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
     i_216.rules.map (·.kind) == [.permission] && i_217.rules.map (·.kind) == [.permission] &&
     rows.all fun r =>
       let rules := if r.source.provision.paragraph == "1" then i_216.rules else i_217.rules
-      String.join (rules.map (·.quote)) == String.join r.tree.tokens
+      String.join (rules.map (·.quote)) == r.source.quotation
 #guard
   let dates := [CnLaw.Semantics.Constitution.Edition.enacted1982, .amended1988, .amended1993,
     .amended1999, .amended2004, .amended2018]
