@@ -24,5 +24,5 @@
 
 - 对照输入映射 `bridgeArt55Facts` 把同一组主体条件、专门培训、相应资格三态事实同时映射给两侧对应槽位，仅用于比较模型行为，不合并两部法律的岗位目录或外部认定口径；`bridge_art55_assess_compliance` 连接组合输出第二分量。
 - `bridge_art55_compliance_special_eq_and` 证明确认特种作业时劳动法合规归约为双要件合取；`bridge_bar_eq_negated_compliance_all_inputs_iff`（组合输出写法 `bridge_assess_eq_composite_all_inputs_iff`）给出安法限制命中等于劳动法合规之否定的全域充要条件（27 种三值组合中 17 种成立）。
-- 确认特种作业身份时：`bridge_special_bar_is_not_compliance_when_special` 证明两指标严格互为否定；`bridge_bar_compliance_two_way_iff`、`bridge_no_bar_iff_both_requirements`、`bridge_bar_established_iff_both_negated` 分别给出「不命中限制与合规等价」「命中限制与不合规等价」及双要件充要对应。
+- 确认特种作业身份时：`bridge_bar_is_not_compliance_when_special` 证明两指标严格互为否定；`bridge_bar_compliance_two_way_iff`、`bridge_no_bar_iff_both_requirements`、`bridge_bar_established_iff_both_negated` 分别给出「不命中限制与合规等价」「命中限制与不合规等价」及双要件充要对应。
 - 人群与口径边界：`bridge_non_special_metric_difference` 证明主体确认不属于特种作业时，劳动法合规指标给成立而本模块限制命中指标保守给待核（模型口径差异，非规范冲突）；`bridge_polarity_misread_witness` 给出把安法限制命中的 `.established` 误读为「合规通过」时的可达反例。
