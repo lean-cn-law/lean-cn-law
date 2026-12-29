@@ -206,19 +206,30 @@ export CnLaw.Semantics.Constitution.History (supportedEditions registryFor pin c
 Each selected sentence must agree with the pinned archive at its actual
 location; the returned text is therefore checked, not read from the tree
 without verifying the source. This is a test helper, not a production history. -/
+private def checkedSitesIn (db : Registry Edition) (article : Article Edition Label Bindings)
+    (e : Edition) (verify : Site → Index Label Bindings → Bool) : Option (List Site) := do
+  let (ref,_,_) ← metadata e
+  let sources ← indexed article e
+  sources.mapM fun independent => do
+    let chosen ← (select db independent.identity (.unique e ref)).toOption
+    guard (chosen.record.site == independent &&
+      chosen.record.tree.index.text == independent.source.quotation &&
+      verify independent chosen.record.tree.index)
+    return independent
+
+/-- Check only the selected edition, without materializing the historical corpus. -/
+def checkedSitesAt (articles : List (Article Edition Label Bindings))
+    (article : Article Edition Label Bindings) (e : Edition)
+    (verify : Site → Index Label Bindings → Bool := fun _ _ => true) : Option (List Site) := do
+  let db ← (registryFor articles).toOption
+  checkedSitesIn db article e verify
+
+/-- Check all supported editions with one registry, reusing the single-edition check. -/
 def checkedSites (articles : List (Article Edition Label Bindings))
     (article : Article Edition Label Bindings)
     (verify : Site → Index Label Bindings → Bool := fun _ _ => true) : Option (List Site) := do
   let db ← (registryFor articles).toOption
-  let editions ← supportedEditions.mapM fun e => do
-    let (ref,_,_) ← metadata e
-    let sources ← indexed article e
-    sources.mapM fun independent => do
-      let chosen ← (select db independent.identity (.unique e ref)).toOption
-      guard (chosen.record.site == independent &&
-        chosen.record.tree.index.text == independent.source.quotation &&
-        verify independent chosen.record.tree.index)
-      return independent
+  let editions ← supportedEditions.mapM fun e => checkedSitesIn db article e verify
   return editions.flatten
 
 /-- Direct child spellings of each occurrence in the selected source index.
