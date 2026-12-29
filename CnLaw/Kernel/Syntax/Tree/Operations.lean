@@ -1,0 +1,123 @@
+import CnLaw.Kernel.Syntax.Tree.Static
+
+/-! Operations consume typed facts supplied at a selected occurrence.
+The source tree never stores an evidence provider. -/
+namespace CnLaw.Syntax.Static
+open CnLaw.Organization CnLaw.Objects
+
+variable {E : Type} {db : Registry E} {key : ProvisionId} {s : Selected db key}
+
+def Cursor.combineFacts (c : Cursor s) (facts : List FactStatus) : Except Failure FactStatus := do
+  match ← c.operation, facts with
+  | .negation, [one] => return one.not
+  | .conjunction, first :: second :: rest =>
+    return ConditionGrouping.all.evaluate first (second :: rest)
+  | .disjunction, first :: second :: rest =>
+    return ConditionGrouping.any.evaluate first (second :: rest)
+  | _, _ => throw .invalidTree
+
+def Cursor.complement (c : Cursor s) (value : Bool) : Except Failure Bool := do
+  let .booleanComplement ← c.operation | throw .wrongSource
+  return !value
+
+/-- Unknown identity is not an established difference. -/
+def Cursor.sameObject (c : Cursor s) (left right : Option ObjectId) : Except Failure FactStatus := do
+  let .sameObject ← c.operation | throw .wrongSource
+  match left, right with
+  | some x, some y => return FactStatus.ofBool (x == y)
+  | _, _ => return .undetermined
+
+/-- A typed diagnostic retains the binding between the statute, its
+provision and the observed scope. -/
+structure ProvisionScope (s : Selected db key) where
+  authority : Cursor s
+  provision : Cursor s
+  scope : Cursor s
+
+private def Cursor.nominalPair (c : Cursor s) : Except Failure (Cursor s × Cursor s) := do
+  let some children := c.children | throw .invalidTree
+  let relevant := children.filter (fun child =>
+    ![PhraseStructure.Cat.lex .PUNCT, .lex .PART].contains child.node.row.grammar.category)
+  let [mod,head] := relevant | throw .wrongSource
+  let g := mod.node.row.grammar
+  if !(g.dependency == some .nmod || (g.dependency.isNone && g.attachment == .adjunction)) ||
+      head.node.row.grammar.dependency.isSome then
+    throw .wrongSource
+  return (mod,head)
+
+/-- Follow only the one nominal complement of an adnominal phrase. -/
+def Cursor.provisionScope (c : Cursor s) : Except Failure (ProvisionScope s) := do
+  let .inProvision ← c.operation | throw .wrongSource
+  let (qualifier,scope) ← c.nominalPair
+  let some parts := qualifier.children | throw .invalidTree
+  let source ← match parts.filter (·.node.row.grammar.category != .lex .PART) with
+    | [child] => pure child
+    | [_,_] => pure qualifier
+    | _ => throw .wrongSource
+  let (authority,provision) ← source.nominalPair
+  return ⟨authority,provision,scope⟩
+
+def ProvisionScope.evaluate (p : ProvisionScope s)
+    (covers : ObjectId → ObjectId → ObjectId → FactStatus) : Except Failure FactStatus := do
+  let some law := p.authority.identity | throw .missingEvidence
+  let some rule := p.provision.identity | throw .missingEvidence
+  let some scope := p.scope.identity | throw .missingEvidence
+  return covers law rule scope
+
+/-- An office and its owner must stay in the same printed item. -/
+structure Office (s : Selected db key) where
+  item : Cursor s
+  owner : Cursor s
+  member : Cursor s
+
+private def Cursor.officeMembers (item phrase : Cursor s) : Except Failure (List (Office s)) := do
+  let some owner := phrase.role .nmod | throw .wrongSource
+  let some children := phrase.children | throw .invalidTree
+  let [body] := children.filter (·.node.row.grammar.dependency.isNone) | throw .wrongSource
+  unless children.length == 2 && owner.id < body.id do throw .wrongSource
+  match body.coordination with
+  | some group =>
+    unless owner.node.row.grammar.distribution == .distributive do throw .missingEvidence
+    return group.members.map fun member => ⟨item, owner, member⟩
+  | none =>
+    if !body.node.children.isEmpty then throw .invalidTree
+    return [⟨item, owner, body⟩]
+
+/-- Enumerate the selected numbered list, not a caller-chosen subset.
+A distributed owner governs only the direct group in the same item. -/
+def Cursor.exactOfficeHolders (c list : Cursor s) : Except Failure (List (Office s)) := do
+  let .exactOfficeHolders ← c.operation | throw .wrongSource
+  let some items := list.children | throw .invalidTree
+  if items.isEmpty || c.id >= list.node.start then throw .wrongSource
+  let mut linked := false
+  for i in [list.id + 1:s.record.tree.index.nodes.size] do
+    let some parent := Cursor.at? s i | throw .invalidTree
+    if parent.node.children.contains list.id then
+      let some siblings := parent.children | throw .invalidTree
+      let some before := (siblings.filter (fun node => node.id < list.node.start &&
+        node.node.row.grammar.category != .lex .PUNCT)).getLast? | throw .wrongSource
+      linked := before.node.start ≤ c.id && c.id ≤ before.id
+      break
+  unless linked do throw .wrongSource
+  let mut result := []
+  let mut seen := []
+  let mut location := none
+  for item in items, n in [1:items.length + 1] do
+    let some (.sentence p t [index]) := item.node.row.grammar.address | throw .wrongSource
+    if index != n || !location.all (· == (p,t)) then throw .wrongSource
+    location := some (p,t)
+    let some children := item.children | throw .invalidTree
+    let [group] := children.filter (·.node.row.grammar.category != .lex .PUNCT) | throw .wrongSource
+    let phrases := match group.coordination with
+      | some g => if g.modifiers.isEmpty then g.members else [group]
+      | none => [group]
+    for phrase in phrases do
+      for office in ← item.officeMembers phrase do
+        let some owner := office.owner.identity | throw .missingEvidence
+        let some member := office.member.identity | throw .missingEvidence
+        if seen.contains (owner,member) then throw .conflict
+        seen := (owner,member) :: seen
+        result := office :: result
+  return result.reverse
+
+end CnLaw.Syntax.Static

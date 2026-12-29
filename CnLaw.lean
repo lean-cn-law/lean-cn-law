@@ -113,6 +113,7 @@ import CnLaw.Kernel.Syntax.Static
 import CnLaw.Kernel.Syntax.Tree.Coordination
 import CnLaw.Kernel.Syntax.Tree.Core
 import CnLaw.Kernel.Syntax.Tree.Layout
+import CnLaw.Kernel.Syntax.Tree.Operations
 import CnLaw.Kernel.Syntax.Tree.Projection
 import CnLaw.Kernel.Syntax.Tree.Reading
 import CnLaw.Kernel.Syntax.Tree.Retained

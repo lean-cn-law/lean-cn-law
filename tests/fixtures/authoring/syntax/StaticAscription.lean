@@ -416,4 +416,50 @@ private def checkDefault (e : Bool) : Bool := Id.run do
 #guard checkDefault false
 #guard checkDefault true
 
+formalized_article instructions retained_from false where
+  | S verify source 7 "1"
+    | NOUN "甲" => model matchKey : SourceOperation := .sameObject => { explanation := "同一对象" }
+    | VERB "乙" => model conjunction : SourceOperation := .conjunction => { explanation := "同时具备" }
+    | NOUN model legal : SourceOperation := .inProvision
+      | NOUN .adjunction
+        | NOUN "丙" .nmod => model law : ObjectId := ⟨"law"⟩ => { explanation := "法源" }
+        | NOUN "丁" => model text : ObjectId := ⟨"provision"⟩ => { explanation := "规定" }
+      | NOUN "戊" => model scope : ObjectId := ⟨"range"⟩ => { explanation := "范围" }
+    | NOUN "己" => model listKind : SourceOperation := .exactOfficeHolders => { explanation := "封闭列举" }
+    | NOUN as seats
+      | NOUN source "1[1].1"
+        | NOUN
+          | NOUN .adjunction .nmod
+            | PROPN "庚" => model owner : ObjectId := ⟨"owner"⟩ => { explanation := "所属" }
+            , { adjunctDistribution := .distributive }
+          | NOUN
+            | NOUN "辛" => model first : ObjectId := ⟨"one"⟩ => { explanation := "职位" }
+            | PUNCT "、"
+            | NOUN "壬" .conj => model next : ObjectId := ⟨"two"⟩ => { explanation := "职位" }
+
+private def checkInstructions : Bool := Id.run do
+  let id := instructions.key `verify
+  let site := {pinned id false with source := LawSource.SourceText.inEdition (ref false) 7 "1" "甲乙丙丁戊己庚辛、壬"}
+  let .ok db := registry (some ∘ ref) (fun _ _ => some site) (fun _ _ => some site) [instructions]
+    | return false
+  let .ok s := select db id (.unique false (ref false)) | return false
+  let .ok who := query s `verify.matchKey | return false
+  let .ok conj := query s `verify.conjunction | return false
+  let .ok controls := query s `verify.legal | return false
+  let .ok scope := controls.cursor.provisionScope | return false
+  let .ok .established := scope.evaluate (fun law clause span =>
+    .ofBool (law == ⟨"law"⟩ && clause == ⟨"provision"⟩ && span == ⟨"range"⟩)) | return false
+  let .ok .undetermined := who.cursor.sameObject none (some ⟨"x"⟩) | return false
+  let .ok .negated := who.cursor.sameObject (some ⟨"x"⟩) (some ⟨"y"⟩) | return false
+  let .ok .negated := conj.cursor.combineFacts [.undetermined,.negated] | return false
+  let .error .invalidTree := conj.cursor.combineFacts [] | return false
+  let .ok kind := query s `verify.listKind | return false
+  let .ok group := query s `verify.seats | return false
+  let .ok [first,second] := kind.cursor.exactOfficeHolders group.cursor | return false
+  let .error .wrongSource := kind.cursor.exactOfficeHolders controls.cursor | return false
+  return first.owner.id == second.owner.id && first.member.identity == some ⟨"one"⟩ &&
+    second.member.identity == some ⟨"two"⟩
+
+#guard checkInstructions
+
 end StaticAscriptionFixture
