@@ -48,39 +48,54 @@ formalized_article article112
 end CnLaw.Semantics.Constitution.StateInstitution
 
 /- CNLAW-EMBEDDED-TESTS
-import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-AdministrativeDivisions»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«112-AutonomousOrganComposition»
 
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
-open CnLaw.Semantics.Constitution.GeneralPrinciple
-open CnLaw.Semantics.Constitution.StateInstitution
+open CnLaw CnLaw.Syntax.Static CnLaw.Objects
 open CnLaw.Semantics.Constitution
+open CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.StateInstitution
+open CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 
--- The actual selected source's two organ categories carry all three
--- independently bound territorial modifiers. Missing source is not an empty list.
-private def actualAutonomousMembers? (edition : Edition) (area : ObjectId) : Option (List ObjectRef) := do
-  let [source] := article112.nativeSourcesAt edition | none
-  guard (source.hasSelectedProvision && source.tree.matchesReading source.reading)
-  let members ← source.tree.nominalMembersFor? ``autonomousComposition.memberGroup
-  members.filterMapM fun member => do
-    let head ← member.headBinding
-    let ref ← head.reference?
-    guard (member.resolution == .complete)
-    let owners ← (member.ownersAtChecked head .nmod).toOption
-    let areas ← owners.mapM (·.value)
-    return if areas.contains area then some ref else none
+private def database := registryFor [article2, article30, article112]
 
 private def expected : List ObjectRef :=
-  [(.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩), (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_government"⟩)]
+  [.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩,
+    .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_government"⟩]
 
-#guard [Edition.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018].all fun edition =>
-  ([divisionOutline.kindAutonomousRegion, divisionOutline.kindAutonomousPrefecture, divisionOutline.kindAutonomousCounty] : List ObjectId).all
-    (fun area => actualAutonomousMembers? edition area == some expected) &&
-  actualAutonomousMembers? edition divisionOutline.kindEthnicTownship == some [] &&
-  actualAutonomousMembers? edition divisionOutline.kindCounty == some [] &&
-  actualAutonomousMembers? edition divisionOutline.kindAutonomousCounty !=
-    some [(.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩)] &&
-  (actualAutonomousMembers? edition divisionOutline.kindAutonomousCounty).any fun members =>
-    !members.contains (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.ethnic_autonomous_area.autonomy_organ"⟩) &&
-    !members.contains (.category divisionOutline.system ⟨"prc.local_people_congress"⟩)
+private def areas : List ObjectId :=
+  [⟨"cn.category.administrative-division.autonomous-region"⟩,
+    ⟨"cn.category.administrative-division.autonomous-prefecture"⟩,
+    ⟨"cn.category.administrative-division.autonomous-county"⟩]
+
+-- Read one selected source and its real distributed attachment. A missing
+-- source, unresolved member or incomplete modifier group is not an empty list.
+private def membersAt (edition : Edition) : Option (List (ObjectRef × List ObjectId)) := do
+  let db ← database.toOption
+  let ref ← articlePreparedWindows.referenceFor? edition
+  let source ← (select db (article112.key `autonomousComposition) (.unique edition ref)).toOption
+  let memberGroup ← (query source `autonomousComposition.memberGroup).toOption
+  let group ← memberGroup.cursor.projectedGroup
+  group.members.mapM fun member => do
+    let binding ← member.binding
+    let referent ← binding.referent.orElse (fun _ => binding.identity.map ObjectRef.object)
+    let [modifier] ← group.modifiersFor member | none
+    let sub ← modifier.projectedGroup
+    let memberAreas ← sub.members.mapM Cursor.identity
+    guard (memberAreas == areas)
+    return (referent, memberAreas)
+
+#guard supportedEditions.all fun edition =>
+  (membersAt edition).any fun rows =>
+    let members (area : ObjectId) := (rows.filter (fun row => row.2.contains area)).map (·.1)
+    areas.all (fun area => members area == expected) &&
+      members ⟨"cn.category.administrative-division.ethnic-township"⟩ == [] &&
+      members ⟨"cn.category.administrative-division.county"⟩ == [] &&
+      members ⟨"cn.category.administrative-division.autonomous-county"⟩ !=
+        [.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩] &&
+      !(members ⟨"cn.category.administrative-division.autonomous-county"⟩).contains
+        (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.ethnic_autonomous_area.autonomy_organ"⟩) &&
+      !(members ⟨"cn.category.administrative-division.autonomous-county"⟩).contains
+        (.category ⟨"cn.classification.administrative-division"⟩ ⟨"prc.local_people_congress"⟩)
 CNLAW-END-TESTS -/
