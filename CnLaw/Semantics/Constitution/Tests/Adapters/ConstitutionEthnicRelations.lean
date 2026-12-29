@@ -1,5 +1,5 @@
-import CnLaw.Kernel.Syntax.Tree.ReflexiveRight
 -- @audit-support
+import CnLaw.Kernel.Syntax.Tree.ReflexiveRight
 import CnLaw.Semantics.Constitution.Tests.Adapters.Reviewed
 import CnLaw.Kernel.Syntax.Tree.Predication
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»

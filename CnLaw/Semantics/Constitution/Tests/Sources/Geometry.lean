@@ -1,3 +1,4 @@
+-- @audit-support
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 
 /-! Test-only positions projected from the certified static source index.

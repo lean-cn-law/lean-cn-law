@@ -588,7 +588,7 @@ class DownstreamDiscoveryTests(unittest.TestCase):
 
     def test_numbered_article_import_is_a_real_dependency(self) -> None:
         self.assertIn(
-            "CnLaw/Semantics/Constitution/2-FundamentalRightsAndDuties/047-CreativeFreedom.lean",
+            "CnLaw/Semantics/Constitution/Tests/Adapters/ConstitutionEthnicRelations.lean",
             smc.discover_direct_importers(
                 "CnLaw/Semantics/Constitution/1-GeneralPrinciples/004-EthnicRelations.lean"
             ),

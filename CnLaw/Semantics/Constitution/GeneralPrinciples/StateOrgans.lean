@@ -5,11 +5,13 @@ import CnLaw.Kernel.Norm
 import CnLaw.Kernel.Normative.RulePair
 import CnLaw.Kernel.Syntax.Tree.Projection
 import CnLaw.Kernel.Syntax.Source.Continuity
+import CnLaw.Kernel.Syntax.Source.Changes
 import CnLaw.Kernel.Syntax.Tree.SharedAdjunct
 import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization
 import CnLaw.Semantics.Shared.ActionVocabulary
 
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»
 
 /-! 宪法总纲：尚未逐条迁移的国家权力与机构条文。 -/
@@ -26,11 +28,23 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
 
 open CnLaw.TemporalValidity (Day ProvisionWindow)
 
+/-- The legacy identity is read from the selected occurrence in the article's
+static program, not from an eagerly generated declaration or a second identity. -/
+private def communistPartyIdentity : Option ObjectId := do
+  let a := CnLaw.Semantics.Constitution.GeneralPrinciple.article1
+  let [s] := a.sentences.filter (·.owner == `partyLeadership) | none
+  let ordinal ← a.domain.ordinal? .amended2018
+  guard (s.scope.contains ordinal)
+  let rows ← (CnLaw.Syntax.Static.realize s.rows ordinal).toOption
+  let [row] := rows.filter (·.names.contains `partyLeadership.party) | none
+  let bindings ← row.value
+  let [bound] := bindings | none
+  bound.identity
+
 /-- 旧调用沿用第一条正式树登记的组织身份。 -/
 @[legal_auxiliary "Compatibility projection of the article's registered identity",
-  deprecated CnLaw.Semantics.Constitution.GeneralPrinciple.partyLeadership.party.organizationId (since := "2026-12-22")]
-abbrev communistPartyId : ObjectId :=
-  CnLaw.Semantics.Constitution.GeneralPrinciple.partyLeadership.party.organizationId
+  deprecated "Use the selected article1 partyLeadership.party occurrence." (since := "2026-12-22")]
+abbrev communistPartyId : ObjectId := communistPartyIdentity.get (by decide)
 
 /-- 序言中的具名组织身份；历史或政治性叙述不形式化为个别强制权限。 -/
 @[legal_model] def politicalConsultativeConferenceId : OrgId := ⟨"cn-cppcc"⟩
