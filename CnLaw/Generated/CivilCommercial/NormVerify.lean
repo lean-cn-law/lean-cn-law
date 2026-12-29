@@ -30,12 +30,15 @@ import CnLaw.Semantics.CivilCommercial.Contracts.SampleSale
 import CnLaw.Semantics.CivilCommercial.Contracts.WarehouseLoss
 import CnLaw.Semantics.CivilCommercial.Contracts.WarehouseUrgency
 import CnLaw.Semantics.CivilCommercial.Contracts.WorkRemedies
+import CnLaw.Semantics.CivilCommercial.PersonalityRights.HumanGeneticResearch
 import CnLaw.Semantics.CivilCommercial.Property.NeighboringLandDuties
+import CnLaw.Semantics.CivilCommercial.Succession.ScribedWillWitnesses
+import CnLaw.Semantics.CivilCommercial.Succession.AudioVideoWillRecording
 import CnLaw.Semantics.CivilCommercial.Succession.HeirShareFactors
 import CnLaw.Semantics.CivilCommercial.Succession.LastLetter
 import CnLaw.Semantics.CivilCommercial.Succession.NonHeirClaim
+import CnLaw.Semantics.CivilCommercial.Succession.OralWillEmergency
 import CnLaw.Semantics.CivilCommercial.Succession.RepresentationRelief
-import CnLaw.Semantics.CivilCommercial.Succession.ScribedWillWitnesses
 import CnLaw.Semantics.CivilCommercial.Succession.WillPriority
 import CnLaw.Semantics.CivilCommercial.Tort.SchoolLiabilityDualTrack
 import CnLawNational.N.CivilCommercial.S001
@@ -278,6 +281,16 @@ def NormSemanticsPilot.civilCode : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",962,0,"2","并应当承担赔偿责任。"],"owners":["CnLaw.Semantics.CivilCommercial.Contracts.BrokerReport"],"spans":[[0,9]],"unmappedClauses":[]}
 
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",1009,0,"1","不得危害人体健康"],"owners":["CnLaw.Semantics.CivilCommercial.PersonalityRights.HumanGeneticResearch"],"spans":[[0,8]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",1009,0,"1","不得损害公共利益"],"owners":["CnLaw.Semantics.CivilCommercial.PersonalityRights.HumanGeneticResearch"],"spans":[[0,8]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",1009,0,"1","不得违背伦理道德"],"owners":["CnLaw.Semantics.CivilCommercial.PersonalityRights.HumanGeneticResearch"],"spans":[[0,8]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",1009,0,"1","从事与人体基因、人体胚胎等有关的医学和科研活动，应当遵守法律、行政法规和国家有关规定"],"owners":["CnLaw.Semantics.CivilCommercial.PersonalityRights.HumanGeneticResearch"],"spans":[[0,42]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",1009,0,"1","从事与人体基因、人体胚胎等有关的医学和科研活动，应当遵守法律、行政法规和国家有关规定，不得危害人体健康，不得违背伦理道德，不得损害公共利益。"],"owners":["CnLaw.Semantics.CivilCommercial.PersonalityRights.HumanGeneticResearch"],"spans":[[0,42],[43,51],[52,60],[61,69]],"unmappedClauses":[]}
+
 -- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",1128,0,"1","被继承人的子女先于被继承人死亡的，由被继承人的子女的直系晚辈血亲代位继承。"],"owners":["CnLaw.Semantics.CivilCommercial.Succession.RepresentationRelief"],"spans":[[0,16],[17,36]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",1128,0,"2","被继承人的兄弟姐妹先于被继承人死亡的，由被继承人的兄弟姐妹的子女代位继承。"],"owners":["CnLaw.Semantics.CivilCommercial.Succession.RepresentationRelief"],"spans":[[0,18],[19,36]],"unmappedClauses":[]}
@@ -301,6 +314,16 @@ def NormSemanticsPilot.civilCode : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",1134,0,"1","自书遗嘱由遗嘱人亲笔书写，签名，注明年、月、日。"],"owners":["CnLaw.Semantics.CivilCommercial.Succession.LastLetter"],"spans":[[0,12],[13,15],[16,23]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",1135,0,"1","代书遗嘱应当有两个以上见证人在场见证，由其中一人代书，并由遗嘱人、代书人和其他见证人签名，注明年、月、日。"],"owners":["CnLaw.Semantics.CivilCommercial.Succession.ScribedWillWitnesses"],"spans":[[0,18],[19,26],[27,44],[45,52]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",1137,0,"1","以录音录像形式立的遗嘱，应当有两个以上见证人在场见证。遗嘱人和见证人应当在录音录像中记录其姓名或者肖像，以及年、月、日。"],"owners":["CnLaw.Semantics.CivilCommercial.Succession.AudioVideoWillRecording"],"spans":[[0,11],[12,26],[27,51],[52,59]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",1138,0,"1","危急情况消除后，遗嘱人能够以书面或者录音录像形式立遗嘱的，所立的口头遗嘱无效。"],"owners":["CnLaw.Semantics.CivilCommercial.Succession.OralWillEmergency"],"spans":[[0,38]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",1138,0,"1","口头遗嘱应当有两个以上见证人在场见证。"],"owners":["CnLaw.Semantics.CivilCommercial.Succession.OralWillEmergency"],"spans":[[0,18]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",1138,0,"1","遗嘱人在危急情况下，可以立口头遗嘱。"],"owners":["CnLaw.Semantics.CivilCommercial.Succession.OralWillEmergency"],"spans":[[0,17]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",1138,0,"1","遗嘱人在危急情况下，可以立口头遗嘱。口头遗嘱应当有两个以上见证人在场见证。危急情况消除后，遗嘱人能够以书面或者录音录像形式立遗嘱的，所立的口头遗嘱无效。"],"owners":["CnLaw.Semantics.CivilCommercial.Succession.OralWillEmergency"],"spans":[[0,17],[18,36],[37,75]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",1142,0,"1","遗嘱人可以撤回、变更自己所立的遗嘱。"],"owners":["CnLaw.Semantics.CivilCommercial.Succession.WillPriority"],"spans":[[0,17]],"unmappedClauses":[]}
 
@@ -1129,6 +1152,38 @@ end
     CnLaw.Semantics.WorkRemedies.art781Projection
     NormSemanticsPilot.civilCode)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.PersonalityRights.HumanGeneticResearch","key":["cn_03_001","2020-05-28",1009,0,"1","不得违背伦理道德","List CnLaw.Semantics.HumanGeneticResearch.Art1009NormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.HumanGeneticResearch.art1009NoViolateEthicsModel
+    CnLaw.Semantics.HumanGeneticResearch.art1009NoViolateEthicsProjection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.PersonalityRights.HumanGeneticResearch","key":["cn_03_001","2020-05-28",1009,0,"1","不得损害公共利益","List CnLaw.Semantics.HumanGeneticResearch.Art1009NormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.HumanGeneticResearch.art1009NoHarmPublicModel
+    CnLaw.Semantics.HumanGeneticResearch.art1009NoHarmPublicProjection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.PersonalityRights.HumanGeneticResearch","key":["cn_03_001","2020-05-28",1009,0,"1","不得危害人体健康","List CnLaw.Semantics.HumanGeneticResearch.Art1009NormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.HumanGeneticResearch.art1009NoHarmModel
+    CnLaw.Semantics.HumanGeneticResearch.art1009NoHarmProjection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.PersonalityRights.HumanGeneticResearch","key":["cn_03_001","2020-05-28",1009,0,"1","从事与人体基因、人体胚胎等有关的医学和科研活动，应当遵守法律、行政法规和国家有关规定","List CnLaw.Semantics.HumanGeneticResearch.Art1009NormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.HumanGeneticResearch.art1009DutyModel
+    CnLaw.Semantics.HumanGeneticResearch.art1009DutyProjection
+    NormSemanticsPilot.civilCode)
+
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Property.NeighboringLandDuties","key":["cn_03_001","2020-05-28",296,0,"1","不动产权利人因用水、排水、通行、铺设管线等利用相邻不动产的，应当尽量避免对相邻的不动产权利人造成损害。","List CnLaw.Semantics.CivilCommercial.NeighboringLandDuties.NeighborClause","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
@@ -1201,6 +1256,22 @@ end
     CnLaw.Semantics.CivilCommercial.NeighboringLandDuties.art289Projection
     NormSemanticsPilot.civilCode)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Succession.ScribedWillWitnesses","key":["cn_03_001","2020-05-28",1135,0,"1","代书遗嘱应当有两个以上见证人在场见证，由其中一人代书，并由遗嘱人、代书人和其他见证人签名，注明年、月、日。","List CnLaw.Semantics.ScribedWillWitnesses.Art1135NormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.ScribedWillWitnesses.art1135Clauses
+    CnLaw.Semantics.ScribedWillWitnesses.art1135Projection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Succession.AudioVideoWillRecording","key":["cn_03_001","2020-05-28",1137,0,"1","以录音录像形式立的遗嘱，应当有两个以上见证人在场见证。遗嘱人和见证人应当在录音录像中记录其姓名或者肖像，以及年、月、日。","List CnLaw.Semantics.AudioVideoWillRecording.Art1137NormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.AudioVideoWillRecording.art1137Clauses
+    CnLaw.Semantics.AudioVideoWillRecording.art1137Projection
+    NormSemanticsPilot.civilCode)
+
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Succession.HeirShareFactors","key":["cn_03_001","2020-05-28",1130,0,"4","有扶养能力和有扶养条件的继承人，不尽扶养义务的，分配遗产时，应当不分或者少分。","List CnLaw.Semantics.HeirShareFactors.Art1130NormClause","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
@@ -1257,6 +1328,30 @@ end
     CnLaw.Semantics.Succession.NonHeirClaim.art1131Projection
     NormSemanticsPilot.civilCode)
 
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Succession.OralWillEmergency","key":["cn_03_001","2020-05-28",1138,0,"1","危急情况消除后，遗嘱人能够以书面或者录音录像形式立遗嘱的，所立的口头遗嘱无效。","List CnLaw.Semantics.OralWillEmergency.Art1138EffectClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.OralWillEmergency.art1138EffectModel
+    CnLaw.Semantics.OralWillEmergency.art1138EffectProjection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Succession.OralWillEmergency","key":["cn_03_001","2020-05-28",1138,0,"1","口头遗嘱应当有两个以上见证人在场见证。","List CnLaw.Semantics.OralWillEmergency.Art1138DutyClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.OralWillEmergency.art1138DutyModel
+    CnLaw.Semantics.OralWillEmergency.art1138DutyProjection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Succession.OralWillEmergency","key":["cn_03_001","2020-05-28",1138,0,"1","遗嘱人在危急情况下，可以立口头遗嘱。","List CnLaw.Semantics.OralWillEmergency.Art1138PermissionClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.OralWillEmergency.art1138PermissionModel
+    CnLaw.Semantics.OralWillEmergency.art1138PermissionProjection
+    NormSemanticsPilot.civilCode)
+
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Succession.RepresentationRelief","key":["cn_03_001","2020-05-28",1128,0,"1","被继承人的子女先于被继承人死亡的，由被继承人的子女的直系晚辈血亲代位继承。","List CnLaw.Semantics.Succession.RepresentationRelief.SuccessionRepClause","enumeration"]}
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)
@@ -1287,14 +1382,6 @@ end
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Succession.RepresentationRelief.art1129Clauses
     CnLaw.Semantics.Succession.RepresentationRelief.art1129Projection
-    NormSemanticsPilot.civilCode)
-
--- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Succession.ScribedWillWitnesses","key":["cn_03_001","2020-05-28",1135,0,"1","代书遗嘱应当有两个以上见证人在场见证，由其中一人代书，并由遗嘱人、代书人和其他见证人签名，注明年、月、日。","List CnLaw.Semantics.ScribedWillWitnesses.Art1135NormClause","enumeration"]}
-
-#guard (fun results : List Bool => !results.isEmpty && results.all id)
-  (CnLawNormVerify.enumerationProjectionRegressions
-    CnLaw.Semantics.ScribedWillWitnesses.art1135Clauses
-    CnLaw.Semantics.ScribedWillWitnesses.art1135Projection
     NormSemanticsPilot.civilCode)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Succession.WillPriority","key":["cn_03_001","2020-05-28",1142,0,"1","遗嘱人可以撤回、变更自己所立的遗嘱。","List CnLaw.Semantics.WillPriority.Art1142NormClause","enumeration"]}
