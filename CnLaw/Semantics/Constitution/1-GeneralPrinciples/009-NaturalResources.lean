@@ -119,11 +119,7 @@ formalized_article article9
                     { explanation := "这里只表达法定集体所有，不能以承包或管理代替。" }
               , { description := "是依法认定的集体所有，不由资源名称或经营方式推定。"
                   formalization := fun node =>
-                    model collectiveOwnerMode := resourceOwnership.collectiveModeHead =>
-                    model collectiveOwnershipCharacter :
-                      (PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
-                      ⟨collectiveOwnerMode, (resourceOwnership.exceptionRelation, resourceOwnership.collectiveHolder)⟩ =>
-                      node }
+                    model collectiveOwnerMode := resourceOwnership.collectiveModeHead => node }
           | PART "的" =>
               model byLaw := FactStatus.and =>
                   { explanation := "法律依据与集体所有证据共同限定例外。" }
@@ -149,42 +145,9 @@ formalized_article article9
           | NOUN "滩涂" .conj =>
               model exceptionTidalFlat := resourceOwnership.tidalFlat =>
                 { explanation := "复用前句的资源类别；这一类只有依法集体所有才除外。" }
-      | VERB "除外" =>
-          model ownership :
-            ((FactStatus × FactStatus × FactStatus) → FactStatus × FactStatus) :=
-            (fun (inScopeResource, listedType, collectiveByLaw) =>
-              let exception := listedType.and collectiveByLaw
-              (inScopeResource.and exception.not, inScopeResource.and exception)) =>
+      | VERB "除外",
             { explanation := "输入是属本句范围的资源、属例外五类、依法确认集体所有；输出依次为默认归属与集体例外。" }
-      , { description := "只用例外组实际绑定的五类；类别和依法确认权属是两个证据。"
-          formalization := fun node =>
-            model ownershipFor :
-              ((ObjectId → FactStatus) → (ObjectId → FactStatus) → FactStatus × FactStatus) :=
-              (let tree := resourceOwnership.syntax
-               let domain := (tree.compileBoundConditions
-                 (evidence := (inferInstance : ConditionEvidence (ObjectId → FactStatus)))
-                 (withinClauseOf := some ``resourceOwnership.resources)).toOption
-               let exceptionScope :=
-                 (tree.compileBoundConditions
-                   (evidence := (inferInstance : ConditionEvidence (ObjectId → FactStatus)))
-                   (withinClauseOf := some ``resourceOwnership.ownership)).toOption
-               fun classify rights =>
-                 match domain, exceptionScope with
-                 | some governing, some exception =>
-                   let common := governing.evaluate classify
-                   let listed := (resourceOwnership.listedResources.map classify).foldl FactStatus.or .negated
-                   let scope := if resourceOwnership.openExamples then common else common.and listed
-                   if resourceOwnership.quantified == .universal then
-                     let status := exception.evaluate fun key =>
-                       if key == resourceOwnership.collectiveModeHead then
-                         rights resourceOwnership.collectiveOwnerMode
-                       else classify key
-                     resourceOwnership.ownership (scope, status, .established)
-                   else (.undetermined, .undetermined)
-                 | _, _ => (.undetermined, .undetermined)) =>
-            model ownershipForLegalBasis :=
-              (Observation.withRequiredBasis ownershipFor resourceOwnership.byLaw
-                resourceOwnership.collectiveLaw resourceOwnership.collectivePrescription) => node }
+      , { description := "只用例外组实际绑定的五类；类别和依法确认权属是两个证据。" }
     | PUNCT "。"
 
   | S protectResources source 9 "2"  -- AI 层级原文：句子｜国家保障自然资源的合理利用，保护珍贵的动物和植物。
@@ -213,13 +176,7 @@ formalized_article article9
                 model useAction : ObjectId := ⟨"cn.constitution.art9.useNaturalResources"⟩ =>
                   { explanation := "与合理性共同构成职责对象，个案行为仍须判断。" }
             , { description := "把合理利用作为职责对象；本句不授权具体利用。" }
-        , { description := "用同一自然资源类别的证据判断保障义务。"
-            formalization := fun node =>
-              model reasonableUseFor : Observation.ScopeEvidence FactStatus :=
-                (fun force check =>
-                  (((protectResources.syntax.queryRule protectResources.model
-                    (clause_field protectResources.model.Shape.reasonableUse) force check).toOption.filter
-                      (fun answer => answer.candidate.expected == .duty)).map (·.status)).getD .undetermined) => node }
+        , { description := "用同一自然资源类别的证据判断保障义务。" }
       | PUNCT "，"
       | VERB .conj as preservationFrame  -- AI 层级原文：动词短语｜保护珍贵的动物和植物
         | VERB "保护" =>
@@ -264,14 +221,11 @@ formalized_article article9
                   model person : ObjectId := ⟨"cn.constitution.art9.persons"⟩ =>
                     { explanation := "个人分支；不以组织条件代替。" }
         | VERB as actions  -- AI 层级原文：动词短语｜用任何手段侵占或者破坏自然资源
-          | ADP .adjunction (prohibitedMeans := prohibitEncroachment.byMeans prohibitEncroachment.meansScope prohibitEncroachment.actions)
+          | ADP .adjunction as prohibitedMeans
             -- AI 层级原文：介词短语·修饰｜用任何手段
             , { description := "「任何手段」共辖侵占和破坏；不增加限于某种手段的条件。",
                 adjunctDistribution := .distributive }
-            | ADP "用" =>
-                model byMeans :
-                  (ObjectId → List ObjectId → PropertyAttribution ObjectId (List ObjectId)) :=
-                  (fun manner actions => ⟨manner, actions⟩) =>
+            | ADP "用",
                   { explanation := "把不限种类的手段同时挂接到侵占、破坏，不另添特定手段要件。" }
             | NOUN  -- AI 层级原文：名词短语｜任何手段
               | DET "任何" =>
@@ -295,22 +249,7 @@ formalized_article article9
             | NOUN "资源" =>
                 model prohibitedResourceHead := resourceOwnership.resources =>
                   { explanation := "复用本条的自然资源类别。" }
-      , { description := "主体与行为各为析取，资源和法源适用性仍须证据；不推出处罚或执行的授权。",
-          formalization := fun node =>
-            model prohibitionFor :=
-              (fun (force : FactStatus) (subject resource : ObjectId → FactStatus)
-                  (action : ObjectId → ObjectId → FactStatus) =>
-                Observation.withOrderedPair prohibitEncroachment.prohibitedMeans.property (fun first second =>
-                  Observation.onUniversal prohibitEncroachment.anyone
-                    (Observation.onUniversal prohibitEncroachment.anyMeans
-                      (Observation.onReading
-                        (prohibitEncroachment.modality == .prohibition &&
-                          prohibitEncroachment.prohibitedMeans.subject == prohibitEncroachment.meansScope)
-                        (prohibitEncroachment.rule.activeStatus
-                          (force, subject prohibitEncroachment.organization, subject prohibitEncroachment.person,
-                            Observation.read (first, prohibitEncroachment.prohibitedResourceHead) action,
-                            Observation.read (second, prohibitEncroachment.prohibitedResourceHead) action,
-                            resource prohibitEncroachment.prohibitedResourceHead)))))) => node }
+      , { description := "主体与行为各为析取，资源和法源适用性仍须证据；不推出处罚或执行的授权。" }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.NaturalResources

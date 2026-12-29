@@ -169,7 +169,7 @@ formalized_article article45
                 model disabledServiceMember : ObjectId := ⟨"cn.constitution.art45.disabledServiceMember"⟩ =>
                   { explanation := "法条原文。此处指相关有残疾的军人，不由本条认定具体资格。" }
             | PART "的" .case, { explanation := "保障对象是该类人员的生活。" }
-          | NOUN "生活" =>
+          | NOUN "生活" .conj =>
               model livelihood : ObjectId := ⟨"cn.constitution.art45.livelihood"⟩ =>
                 { explanation := "生活是保障的对象，不在本句给出定额。" }
       | PUNCT "，"
@@ -191,25 +191,23 @@ formalized_article article45
     | PUNCT "。"
   | S disabilitySupport source 45 "3"
     -- AI 层级原文：句子｜国家和社会帮助安排盲、聋、哑和其他有残疾的公民的劳动、生活和教育。
-    | NOUN  -- AI 层级原文：名词短语｜国家和社会
+    | NOUN .nsubj  -- AI 层级原文：名词短语｜国家和社会
       | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as supporterState =>
           { explanation := "国家作为所列责任或保障来源之一。" }
       | CCONJ "和", { explanation := "两方均承担帮助职责。", value := .term disabilitySupport.assistance }
       | NOUN "社会" .conj =>
           model supporterSociety := protectRetiredLife.society =>
             { explanation := "社会作为另一来源，不预先指定某一社会组织或给付数额。" }
-    | VERB model arrangementRule :=
-        (disabilitySupport.assistance, disabilitySupport.supporterState,
-         disabilitySupport.supporterSociety, disabilitySupport.areas)
+    | VERB
       -- AI 层级原文：动词短语｜帮助安排盲、聋、哑和其他有残疾的公民的劳动、生活和教育
-      | VERB "帮助" =>
+      | VERB "帮助" .aux =>
           model assistance : NKind := .duty =>
             { explanation := "提供安排上的帮助，不替当事人决定职业、学习或居住。" }
       | VERB "安排" =>
           model arrange : ObjectId := ⟨"cn.constitution.art45.arrange"⟩ =>
             { explanation := "三项帮助分别作用于劳动、生活与教育。" }
-      | NOUN  -- AI 层级原文：名词短语｜盲、聋、哑和其他有残疾的公民的劳动、生活和教育
-        | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜盲、聋、哑和其他有残疾的公民的
+      | NOUN .obj  -- AI 层级原文：名词短语｜盲、聋、哑和其他有残疾的公民的劳动、生活和教育
+        | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜盲、聋、哑和其他有残疾的公民的
           | NOUN  -- AI 层级原文：名词短语｜盲、聋、哑和其他有残疾的公民
             | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜盲、聋、哑和其他有残疾的
               | NOUN .any as disabilities condition  -- AI 层级原文：名词短语｜盲、聋、哑和其他有残疾
@@ -241,30 +239,19 @@ formalized_article article45
                     model beneficiary := protectListedOwnership.citizen =>
                       { explanation := "复用公民身份；不把劳动资格等同于国籍。" }
           | PART "的", { explanation := "以下三项共用受助对象。", value := .term disabilitySupport.arrange }
+          , { description := "受助对象共同限定三项安排。", adjunctDistribution := .distributive }
         | NOUN as areas  -- AI 层级原文：名词短语｜劳动、生活和教育
           | NOUN "劳动" =>
               use_term laborRights.laborTerm as labor =>
                 { explanation := "帮助安排劳动，复用第四十二条。" }
           | PUNCT "、"
-          | NOUN "生活" =>
+          | NOUN "生活" .conj =>
               model life : ObjectId := ⟨"cn.constitution.art45.life"⟩ =>
                 { explanation := "帮助安排生活是另一项。" }
           | CCONJ "和", { explanation := "教育与劳动、生活并列。", value := .term disabilitySupport.arrange }
-          | NOUN "教育" =>
+          | NOUN "教育" .conj =>
               model education : ObjectId := ⟨"cn.constitution.art45.education"⟩ =>
                 { explanation := "帮助安排教育与劳动和生活并列。" }
-      , { formalization := fun node =>
-          model arrangementsAt :=
-            (fun (event person : ObjectId) scope citizenship disability helped =>
-              (fun (_, stateActor, society, targets) =>
-                (fun (due : FactStatus) =>
-                  targets.map fun target =>
-                    (target, Observation.independentReports (event, person) due
-                      ((Sum.inl stateActor : Sum ObjectId ObjectId), arrange, target) helped
-                      ((Sum.inr society : Sum ObjectId ObjectId), arrange, target) helped))
-                  (arrangementRule.activeStatus
-                    (scope, (fun key => Observation.inOccurrence (event, person) (has, key) disability),
-                     Observation.read (person, beneficiary) citizenship))) arrangementRule.effect) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.MaterialAssistance

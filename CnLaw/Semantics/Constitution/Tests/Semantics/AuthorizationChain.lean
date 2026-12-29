@@ -66,7 +66,7 @@ private def signAuthorizedAt {Instant Instrument : Type}
     (person : ObjectId) (issuer : ObjectId) (instant : Instant) (instrument : Instrument) :
     FactStatus :=
   (promulgationAuthorityChain sourceInForce issuer decisionFor).assess "CN" sourceInForce instant
-    PresidentialElection.election.electPresident.id instrument (holdingAt instant person PresidentialElection.election.electPresident.id)
+    PresidentialElection.election.electPresident instrument (holdingAt instant person PresidentialElection.election.electPresident)
 
 -- A unique holder for the office in this jurisdiction at the exact instant.
 private abbrev Tenure := TemporalObjectRelation Nat ObjectId (Option ObjectId)

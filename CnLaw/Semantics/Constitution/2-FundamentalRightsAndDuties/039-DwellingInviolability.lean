@@ -47,7 +47,7 @@ formalized_article article39
     | VERB "禁止" =>
         model banModality : NKind := .prohibition =>
           { explanation := "禁止两项非法行为，不据此认定刑事处分或授予搜查权。" }
-    | VERB  -- AI 层级原文：动词短语｜非法搜查或者非法侵入公民的住宅
+    | VERB .xcomp  -- AI 层级原文：动词短语｜非法搜查或者非法侵入公民的住宅
       | VERB as branches  -- AI 层级原文：动词短语｜非法搜查或者非法侵入
         | VERB condition  -- AI 层级原文：动词短语｜非法搜查
           | ADV "非法" .advmod =>
@@ -66,35 +66,18 @@ formalized_article article39
           | VERB "侵入" =>
               model entry : ObjectId := ⟨"cn.constitution.art39.enterDwelling"⟩ =>
                 { explanation := "侵入单独判断，不以同时发生搜查为条件。" }
-      | NOUN  -- AI 层级原文：名词短语｜公民的住宅
-        | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜公民的
+      | NOUN .obj  -- AI 层级原文：名词短语｜公民的住宅
+        | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜公民的
           | NOUN "公民" =>
               use_term protectListedOwnership.citizenTerm =>
-                model targetCitizen := defineCitizenship.recognition =>
+                model targetCitizen := defineCitizenship.citizenClass =>
                   { explanation := "所核身份是住宅关联的公民，不是实施搜查或侵入的人。" }
           | PART "的",
             { explanation := "住宅与该公民的居住关系须另证，不要求所有权。", value := .term prohibitDwellingIntrusions.targetCitizen }
         | NOUN "住宅" =>
             use_term dwellingInviolable.dwellingTerm as targetDwelling =>
               { explanation := "复用第一句受保护的住宅，为两项行为的共同对象。" }
-      , { description := "每次搜查或侵入须核同一住宅及该动作各自的非法证据。",
-          formalization := fun node =>
-            model prohibition :=
-              (scopedRule (prohibitDwellingIntrusions.banModality, prohibitDwellingIntrusions.targetDwelling)
-                fun (citizen, residence, evidence) =>
-                  let predicate := (ClauseTree.compilePredicates prohibitDwellingIntrusions.syntax).toOption.get (by rfl)
-                  FactStatus.and citizen (FactStatus.and residence (predicate.evaluate evidence))) =>
-            model prohibitAt :=
-              (fun (Time : Type) (instant : Time) (event resident dwelling : ObjectId) scope classify nationality
-                  (isDwellingOf : Time → ObjectId → ObjectId → ObjectId → FactStatus)
-                  (acted unlawful : Time → ObjectId → ObjectId → ObjectId → FactStatus) =>
-                prohibition.activeStatus (scope,
-                  Observation.subjectQualificationAt prohibitDwellingIntrusions.targetCitizen id
-                    defineCitizenship.person
-                    (defineCitizenship.nationalityState, defineCitizenship.hasNationality, defineCitizenship.nationality)
-                    instant resident scope classify nationality,
-                  isDwellingOf instant resident dwelling prohibitDwellingIntrusions.targetDwelling,
-                  acted instant event dwelling, unlawful instant event dwelling)) => node }
+      , { description := "每次搜查或侵入须核同一住宅及该动作各自的非法证据。" }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.DwellingInviolability

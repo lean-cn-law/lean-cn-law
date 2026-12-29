@@ -22,11 +22,10 @@ formalized_article article40
   retained_from .enacted1982
   where
   | S protectCommunication source 40 "1"  -- AI 层级原文：句子｜中华人民共和国公民的通信自由和通信秘密受法律的保护。
-    model protection := (protectCommunication.rightModality, protectCommunication.rights.map Prod.snd)
-    | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民的通信自由和通信秘密
-      | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中华人民共和国公民的
+    | NOUN .nsubj  -- AI 层级原文：名词短语｜中华人民共和国公民的通信自由和通信秘密
+      | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜中华人民共和国公民的
         | NOUN condition citizen  -- AI 层级原文：名词短语｜中华人民共和国公民
-          | PROPN "中华人民共和国" => use_term stateNature.prcTerm as country =>
+          | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as country =>
               { explanation := "限定为中华人民共和国公民。" }
           | NOUN "公民" =>
               use_term protectListedOwnership.citizenTerm =>
@@ -57,24 +56,17 @@ formalized_article article40
               { explanation := "保护由法律落实，本句不规定每一种救济。" }
         | PART "的", { explanation := "法律所给的保护。", value := .term protectCommunication.law }
       | VERB "保护" => model rightModality : NKind := .right => { explanation := "确认两项受保护的权利。" }
-      , { formalization := fun node =>
-            model protectionFor : Observation.MemberQualification :=
-              (Observation.qualifiedMember protectCommunication.protection Prod.snd protectCommunication.citizen) =>
-            model protectedAt :=
-              (fun (Time : Type) (instant : Time) (person right : ObjectId) (scope : FactStatus)
-                  (classify : Time → ObjectId → ObjectId → ObjectId → FactStatus) =>
-                protectionFor right scope (classify instant person protectCommunication.country)) => node }
     | PUNCT "。"
 
   | S noCommunicationInterference source 40 "1"
     -- AI 层级原文：句子｜除因国家安全或者追查刑事犯罪的需要，由公安机关或者检察机关依照法律规定的程序对通信进行检查外，任何组织或者个人不得以任何理由侵犯公民的通信自由和通信秘密。
-    | S
+    | S .exception
       -- AI 层级原文：从句｜除因国家安全或者追查刑事犯罪的需要，由公安机关或者检察机关依照法律规定的程序对通信进行检查外
       | ADP "除",
         { explanation := "引出针对本次通信检查的限定例外。", value := .term noCommunicationInterference.inspection }
-      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜因国家安全或者追查刑事犯罪的需要
-        | ADP "因", { explanation := "须出于原文列举的需要。", value := .term noCommunicationInterference.need }
-        | NOUN  -- AI 层级原文：名词短语｜国家安全或者追查刑事犯罪的需要
+      | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜因国家安全或者追查刑事犯罪的需要
+        | ADP "因", { explanation := "须出于原文列举的需要。" }
+        | NOUN .obl condition  -- AI 层级原文：名词短语｜国家安全或者追查刑事犯罪的需要
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国家安全或者追查刑事犯罪的
             | NOUN  -- AI 层级原文：名词短语｜国家安全或者追查刑事犯罪
               | NOUN  -- AI 层级原文：名词短语｜国家安全
@@ -86,40 +78,32 @@ formalized_article article40
                       { explanation := "1982 年即见于本句；第二十八条到 1999 年才沿用该概念。" }
                 , { formalization := fun node =>
                       export_term _root_.CnLaw.Semantics.Constitution.PublicOrder.maintainPublicOrder.nationalSecurityTerm => node }
-              | CCONJ "或者" =>
-                  model eitherNeed := FactStatus.or =>
-                    { explanation := "两类需要择一即可；这一选择不免除机关和程序条件。" }
+              | CCONJ "或者" .any, { explanation := "两类需要择一即可；这一选择不免除机关和程序条件。" }
               | VERB .conj  -- AI 层级原文：动词短语｜追查刑事犯罪
                 | VERB "追查" =>
                     model investigation : ObjectId := ⟨"cn.constitution.art40.criminalInvestigation"⟩ =>
                       { explanation := "作为通信检查的调查需要，不等于个案已有有罪判决。" }
-                | NOUN "刑事犯罪" =>
+                | NOUN "刑事犯罪" .obj =>
                     model criminalMatter : ObjectId := ⟨"cn.constitution.art40.criminalMatter"⟩ =>
                       { explanation := "限定追查属于刑事犯罪事项，不把民事、行政事项直接纳入。" }
-            | PART "的", { explanation := "需要统摄两项事由。", value := .term noCommunicationInterference.need }
-          | NOUN "需要" =>
-              model need :
-                ((ObjectId → Option ObjectId → FactStatus) → ObjectId → Option ObjectId → FactStatus) :=
-                (fun evidence ground object => evidence ground object) =>
-                { explanation := "要求同一检查有这类实际需要；不是事由字样一出现就成立。" }
+            | PART "的", { explanation := "需要统摄两项事由。" }
+          | NOUN "需要", { explanation := "要求同一检查有这类实际需要；不是事由字样一出现就成立。" }
       | PUNCT "，"
-      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜由公安机关或者检察机关
-        | ADP "由", { explanation := "限定检查的实施机关。", value := .term noCommunicationInterference.eitherOrgan }
-        | NOUN as organs  -- AI 层级原文：名词短语｜公安机关或者检察机关
+      | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜由公安机关或者检察机关
+        | ADP "由" => model inspectionActorRole : ArgumentStructure.ThetaRole := .agent => { explanation := "限定检查的实施机关。" }
+        | NOUN .obl  -- AI 层级原文：名词短语｜公安机关或者检察机关
           | PROPN "公安机关" =>
               model police := arrestProtection.publicSecurityOrganization =>
                 { explanation := "复用公安机关类别；个案实施主体须另核。" }
-          | CCONJ "或者" =>
-              model eitherOrgan := FactStatus.or =>
-                { explanation := "同一次检查由公安机关或检察机关实施。" }
-          | PROPN "检察机关" =>
+          | CCONJ "或者" .any, { explanation := "同一次检查由公安机关或检察机关实施。" }
+          | PROPN "检察机关" .conj =>
               model procuratorate := arrestProtection.procuratorateOrganization =>
                 { explanation := "由检察机关实施是另一机关分支，不等于检察机关作过决定即可。" }
-      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜依照法律规定的程序
-        | ADP "依照", { explanation := "检查须遵循该程序。", value := .term noCommunicationInterference.procedure }
-        | NOUN  -- AI 层级原文：名词短语｜法律规定的程序
-          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜法律规定的
-            | NOUN "法律" =>
+      | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜依照法律规定的程序
+        | ADP "依照" => model inspectionBasis : NormativeBasis := .sourceRequired => { explanation := "检查须遵循该程序。" }
+        | NOUN .obl  -- AI 层级原文：名词短语｜法律规定的程序
+          | NOUN .adjunction .acl  -- AI 层级原文：名词短语·修饰｜法律规定的
+            | NOUN "法律" .nsubj =>
                 use_term constitutionalSupremacy.nationalLawTerm as procedureSource =>
                   { explanation := "程序的依据必须是法律规定。" }
             | VERB "规定" =>
@@ -131,9 +115,9 @@ formalized_article article40
               model procedure : ObjectId := ⟨"cn.constitution.art40.legallyPrescribedProcedure"⟩ =>
                 { explanation := "核验本次检查实际遵循的法定程序。" }
       | VERB  -- AI 层级原文：动词短语｜对通信进行检查
-        | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜对通信
-          | ADP "对", { explanation := "检查对象是通信。", value := .term noCommunicationInterference.inspectedObject }
-          | NOUN "通信" =>
+        | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜对通信
+          | ADP "对" => model inspectionObjectRole : ArgumentStructure.ThetaRole := .theme => { explanation := "检查对象是通信。" }
+          | NOUN "通信" .obl =>
               model inspectedObject := protectCommunication.communication =>
                 { explanation := "例外对象只限通信。" }
         | VERB "进行",
@@ -143,29 +127,21 @@ formalized_article article40
               { explanation := "须为本次通信检查，不能借同一机关的其他检查来排除禁止。" }
       | PART "外",
         { explanation := "至此结束检查例外，不扩及其他行为。", value := .term noCommunicationInterference.inspection }
-      , { formalization := fun node =>
-            model inspectionException :=
-              (((fun (actual, evidence, organ, procedure) =>
-                FactStatus.and (Observation.read (noCommunicationInterference.inspection, noCommunicationInterference.inspectedObject) actual)
-                  (FactStatus.and (noCommunicationInterference.eitherNeed (noCommunicationInterference.need evidence noCommunicationInterference.nationalSecurity none)
-                     (noCommunicationInterference.need evidence noCommunicationInterference.investigation (some noCommunicationInterference.criminalMatter)))
-                    (FactStatus.and ((noCommunicationInterference.organs.map organ).foldr noCommunicationInterference.eitherOrgan .negated)
-                      (procedure noCommunicationInterference.procedureSource noCommunicationInterference.prescription noCommunicationInterference.procedure)))) : (ObjectId → ObjectId → FactStatus) × (ObjectId → Option ObjectId → FactStatus) × (ObjectRef → FactStatus) × (ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus)) => node }
     | PUNCT "，"
-    | NOUN  -- AI 层级原文：名词短语｜任何组织或者个人
+    | NOUN .nsubj  -- AI 层级原文：名词短语｜任何组织或者个人
       | DET "任何" =>
           model allActors : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "及于两类主体。" }
-      | NOUN as actors  -- AI 层级原文：名词短语｜组织或者个人
+      | NOUN .any condition  -- AI 层级原文：名词短语｜组织或者个人
         | NOUN "组织" =>
             model organization : ObjectId := ⟨"cn.constitution.art40.organization"⟩ =>
               { explanation := "一般禁止的主体之一，不以属于实施检查的机关为前提。" }
         | CCONJ "或者"
-        | NOUN "个人" =>
+        | NOUN "个人" .conj =>
             model individual : ObjectId := ⟨"cn.constitution.art40.individual"⟩ =>
               { explanation := "一般禁止同样适用于个人。" }
     | VERB  -- AI 层级原文：动词短语｜不得以任何理由侵犯公民的通信自由和通信秘密
-      | AUX "不得" =>
+      | AUX "不得" .aux =>
           model banModality : NKind := .prohibition =>
             { explanation := "排除同一行为适用所列例外后，禁止侵犯任一受保护权利。" }
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜以任何理由
@@ -177,11 +153,9 @@ formalized_article article40
           | NOUN "理由" =>
               model reasons : ObjectId := ⟨"cn.constitution.art40.otherReasons"⟩ =>
                 { explanation := "一般理由不能扩大本句列出的例外。" }
-      | VERB "侵犯" =>
-          model disjunction := FactStatus.or =>
-            { explanation := "侵犯任一项权利即满足本句行为范围。" }
-      | NOUN  -- AI 层级原文：名词短语｜公民的通信自由和通信秘密
-        | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜公民的
+      | VERB "侵犯", { explanation := "侵犯任一项权利即满足本句行为范围。" }
+      | NOUN .obj  -- AI 层级原文：名词短语｜公民的通信自由和通信秘密
+        | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜公民的
           | NOUN "公民" =>
               use_term protectListedOwnership.citizenTerm =>
                 model citizen := protectListedOwnership.citizen =>
@@ -199,26 +173,6 @@ formalized_article article40
                 model secrecyScope := protectCommunication.communication =>
                   { explanation := "同一通信类型的秘密。" }
             | NOUN "秘密" => model secrecy := protectCommunication.secrecy => { explanation := "复用首句的秘密。" }
-      , { formalization := fun node =>
-            model prohibition :=
-              (ruleFor noCommunicationInterference.banModality
-                (fun (scope, citizen, (actorIs : ObjectId → FactStatus), (infringes : ObjectId → ObjectId → FactStatus),
-                    (_ : (ObjectId → ObjectId → FactStatus) × (ObjectId → Option ObjectId → FactStatus) ×
-                      (ObjectRef → FactStatus) × (ObjectId → ObjectId → ObjectId → FactStatus))) =>
-                  Observation.onUniversal noCommunicationInterference.allActors
-                    (Observation.onUniversal noCommunicationInterference.allReasons
-                      (FactStatus.and scope (FactStatus.and citizen ((FactStatus.any (noCommunicationInterference.actors.map actorIs)).and
-                        ((noCommunicationInterference.rights.map (Function.uncurry infringes)).foldr noCommunicationInterference.disjunction .negated))))))
-                (some fun facts => noCommunicationInterference.inspectionException facts.2.2.2.2)) =>
-            model prohibitionAt :=
-              (fun (Time : Type) (instant : Time) (event actor holder message : ObjectId) (scope : FactStatus)
-                  (classify : Time → ObjectId → ObjectId → ObjectId → FactStatus)
-                  (actorIs : Time → ObjectId → ObjectId → FactStatus)
-                  (load : Time → ObjectId → ObjectId → ObjectId → ObjectId → _) =>
-                prohibition.activeStatus (scope,
-                  Observation.inOccurrence (instant, holder)
-                    (protectCommunication.country, noCommunicationInterference.citizen) classify,
-                  actorIs instant actor, load instant event actor holder message)) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.CommunicationsProtection

@@ -136,7 +136,7 @@ formalized_article article41
     | PUNCT "，"
     | VERB  -- AI 层级原文：动词短语｜但是不得捏造或者歪曲事实进行诬告陷害
       | CCONJ "但是", { explanation := "行权不排除本项禁令。", value := .term oversight.abuseBan }
-      | AUX "不得" =>
+      | AUX "不得" .aux =>
           model abuseBan : NKind := .prohibition =>
             { explanation := "禁止独立于有权提出批评或申诉，不能因证据不足自动推出违反。" }
       | VERB  -- AI 层级原文：动词短语｜捏造或者歪曲事实
@@ -144,32 +144,17 @@ formalized_article article41
           | VERB "捏造" =>
               model fabricate : ObjectId := ⟨"cn.constitution.art41.fabricate"⟩ =>
                 { explanation := "捏造事实，与歪曲是两个可独立满足的分支。" }
-          | CCONJ "或者" =>
-              model eitherAlteration := FactStatus.any =>
-                { explanation := "捏造、歪曲任一行为即可满足该分支，仍须核同一事实上的诬告陷害。" }
-          | VERB "歪曲" =>
+          | CCONJ "或者" .any, { explanation := "捏造、歪曲任一行为即可满足该分支，仍须核同一事实上的诬告陷害。" }
+          | VERB "歪曲" .conj =>
               model distort : ObjectId := ⟨"cn.constitution.art41.distort"⟩ =>
                 { explanation := "歪曲事实，不等同于证据不足。" }
-        | NOUN "事实" =>
+        | NOUN "事实" .obj =>
             model factsItem : ObjectId := ⟨"cn.constitution.art41.factsItem"⟩ =>
               { explanation := "捏造或歪曲的对象，须与本次诬告陷害相连。" }
-      | VERB "进行" =>
-          model performsAbuse := FactStatus.and =>
-            { explanation := "同一行为中以捏造或歪曲的事实进行诬告陷害。" }
+      | VERB "进行", { explanation := "同一行为中以捏造或歪曲的事实进行诬告陷害。" }
       | VERB "诬告陷害" =>
           model maliciousAccusation := prohibitedDignityActs.falseAccusation =>
             { explanation := "承接第三十八条行为；本句另外写明使用捏造或歪曲的事实。" }
-      , { formalization := fun node =>
-          -- 底层输入限同一主体、同一事件、同一事实项，不能先逐行为跨项取或。
-          model abuseRule :=
-            (scopedRule oversight.abuseBan
-              (fun (actor, observe) => FactStatus.and actor
-                (oversight.performsAbuse (oversight.eitherAlteration (oversight.alterations.map observe)) (observe oversight.maliciousAccusation)))) =>
-          model abuseAt :=
-            (fun (person event item : ObjectId) (scope : FactStatus)
-                (classify : ObjectId → ObjectId → FactStatus)
-                (evidence : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
-              abuseRule.activeStatus (scope, classify person holder, evidence person event item factsItem)) => node }
     | PUNCT "。"
   | S handlePetitions source 41 "2" model handlingRule := handlePetitions.dutyModality
     -- AI 层级原文：句子｜对于公民的申诉、控告或者检举，有关国家机关必须查清事实，负责处理。
@@ -241,33 +226,33 @@ formalized_article article41
     | PUNCT "。"
   | S seekCompensation source 41 "3"
     -- AI 层级原文：句子｜由于国家机关和国家工作人员侵犯公民权利而受到损失的人，有依照法律规定取得赔偿的权利。
-    | NOUN  -- AI 层级原文：名词短语｜由于国家机关和国家工作人员侵犯公民权利而受到损失的人
-      | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜由于国家机关和国家工作人员侵犯公民权利而受到损失的
-        | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜由于国家机关和国家工作人员侵犯公民权利
+    | NOUN .nsubj  -- AI 层级原文：名词短语｜由于国家机关和国家工作人员侵犯公民权利而受到损失的人
+      | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜由于国家机关和国家工作人员侵犯公民权利而受到损失的
+        | ADP .adjunction .advcl  -- AI 层级原文：介词短语·修饰｜由于国家机关和国家工作人员侵犯公民权利
           | ADP "由于", { explanation := "受损必须可归因于该侵权。", value := .term seekCompensation.infringement }
-          | S  -- AI 层级原文：从句｜国家机关和国家工作人员侵犯公民权利
-            | NOUN as liableActors  -- AI 层级原文：名词短语｜国家机关和国家工作人员
+          | S .xcomp  -- AI 层级原文：从句｜国家机关和国家工作人员侵犯公民权利
+            | NOUN .nsubj as liableActors  -- AI 层级原文：名词短语｜国家机关和国家工作人员
               | NOUN "国家机关" =>
                   model responsibleOrgan := oversight.criticizedOrgan =>
                     { explanation := "国家机关是这一短语所列的主体类别之一。" }
               | CCONJ "和"
-              | NOUN "国家工作人员" =>
+              | NOUN "国家工作人员" .conj =>
                   model responsibleOfficial := oversight.criticizedOfficial =>
                     { explanation := "与国家机关并列，不等同于所有个人。" }
             | VERB "侵犯" =>
                 model infringement : ObjectId := ⟨"cn.constitution.art41.infringement"⟩ =>
                   { explanation := "须核国家机关或国家工作人员侵犯公民权利。" }
-            | NOUN  -- AI 层级原文：名词短语｜公民权利
-              | NOUN "公民" =>
+            | NOUN .obj  -- AI 层级原文：名词短语｜公民权利
+              | NOUN "公民" .nmod =>
                   use_term protectListedOwnership.citizenTerm =>
                     model protectedCitizen := protectListedOwnership.citizen =>
                       { explanation := "沿用公民身份术语。" }
               | NOUN "权利" =>
                   model protectedRight : ObjectId := ⟨"cn.constitution.art41.protectedRight"⟩ =>
                     { explanation := "与受侵害事实对应的公民权利。" }
-        | CCONJ "而", { explanation := "损失与该侵害之间有因果关联。", value := .term seekCompensation.loss }
+        | CCONJ "而", { explanation := "损失与该侵害之间有因果关联。" }
         | AUX "受到", { explanation := "损失由请求人承受。", value := .term seekCompensation.sufferer }
-        | NOUN "损失" =>
+        | NOUN "损失" .obj =>
             model loss : ObjectId := ⟨"cn.constitution.art41.loss"⟩ =>
               { explanation := "所主张损失必须由该侵害造成。" }
         | PART "的", { explanation := "限定请求人。", value := .term seekCompensation.sufferer }
@@ -276,12 +261,12 @@ formalized_article article41
             { explanation := "请求权主体是因此受到损失的人，不另加国籍条件。" }
     | PUNCT "，"
     | VERB  -- AI 层级原文：动词短语｜有依照法律规定取得赔偿的权利
-      | VERB "有" => model compensationModality : NKind := .right => { explanation := "依法律规定取得赔偿的权利。" }
-      | NOUN  -- AI 层级原文：名词短语｜依照法律规定取得赔偿的权利
-        | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜依照法律规定取得赔偿的
-          | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜依照法律规定
-            | ADP "依照", { explanation := "赔偿须依照法律规定。", value := .term seekCompensation.rule }
-            | NOUN  -- AI 层级原文：名词短语｜法律规定
+      | VERB "有" => model compensationAscription : NormativeAscription := .ascribes => { explanation := "依法律规定取得赔偿的权利。" }
+      | NOUN .obj  -- AI 层级原文：名词短语｜依照法律规定取得赔偿的权利
+        | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜依照法律规定取得赔偿的
+          | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜依照法律规定
+            | ADP "依照" => model legalBasis : NormativeBasis := .sourceRequired => { explanation := "赔偿须依照法律规定。" }
+            | NOUN .obl  -- AI 层级原文：名词短语｜法律规定
               | NOUN "法律" =>
                   use_term constitutionalSupremacy.nationalLawTerm as law =>
                     { explanation := "适用法律另核。" }
@@ -291,39 +276,13 @@ formalized_article article41
           | VERB "取得" =>
               model receive : ObjectId := ⟨"cn.constitution.art41.receive"⟩ =>
                 { explanation := "确认可依法取得，不直接计算金额。" }
-          | NOUN "赔偿" export_term compensationTerm =>
+          | NOUN "赔偿" .obj export_term compensationTerm =>
               model compensation : ObjectId := ⟨"cn.constitution.art41.compensation"⟩ =>
                 { explanation := "侵权所致损失的赔偿，不同于第十三条征收征用的补偿。" }
           | PART "的", { explanation := "取得赔偿是权利。", value := .term seekCompensation.entitlement }
         | NOUN "权利" =>
-            model entitlement : ObjectId := ⟨"cn.constitution.art41.entitlement"⟩ =>
+            model entitlement : CnLaw.LegalModel.NamedNormativePosition := { identity := ⟨"cn.constitution.art41.entitlement"⟩, kind := .right } =>
               { explanation := "返还或支付的具体请求另依法律。" }
-      , { formalization := fun node =>
-          model compensationRule :=
-            (scopedRule (seekCompensation.compensationModality, seekCompensation.compensation)
-              (fun (observe, a, b, c, d) => FactStatus.and (FactStatus.any (seekCompensation.liableActors.map observe))
-                (FactStatus.and a (FactStatus.and b (FactStatus.and c d))))) =>
-          model compensationFor :=
-            (fun {Key : Type} (key : Key) scope actor infringement damage caused legalBasis =>
-              Observation.ruleAtCase compensationRule key
-                (scope, actor, infringement, damage, caused, legalBasis)) =>
-          model claimAt :=
-            (fun (event actor injured claimant harm : ObjectId) (scope : FactStatus)
-                (classify : ObjectId → ObjectId → FactStatus)
-                (violated : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
-                (suffered : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
-                (cause : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
-                (basis : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
-              compensationFor event (fun _ => scope) (fun _ => classify actor)
-                (fun e => (classify injured protectedCitizen).and
-                  (violated e actor injured infringement protectedRight))
-                (fun _ => suffered claimant harm sufferer loss)
-                (fun e => cause e actor injured claimant harm)
-                (fun e => basis e claimant harm law rule)) =>
-          model receivedAt :=
-            (fun (event claimant harm : ObjectId)
-                (evidence : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
-              evidence event claimant harm receive compensation) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.CivicSupervision

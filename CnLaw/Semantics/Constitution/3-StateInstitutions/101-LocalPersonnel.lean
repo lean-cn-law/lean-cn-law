@@ -196,26 +196,6 @@ formalized_article article101
               use_term localStanding.localCommitteeTerm as committee =>
                 { explanation := "由该级常委会批准。" }
         | VERB "批准" => model approve := powers.approvePlan => { explanation := "批准须有独立证据。" }
-      , { formalization := fun node =>
-          model procedureAt :=
-            (fun (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day) event act institution position
-                candidate superiorChief committee => do
-              let .category sys cat := procuratorApproval.owner | none
-              let .category superiorSystem superiorKind := procuratorApproval.superior | none
-              if procuratorApproval.triggers.contains act && institution == procuratorApproval.institution &&
-                position == procuratorApproval.position then
-                some (procuratorApproval.required,
-                  facts.answer procuratorApproval.submit [(⟨"role.event"⟩, event), (⟨"role.action"⟩, act),
-                    (⟨"role.candidate"⟩, candidate), (⟨"role.recipient"⟩, superiorChief)],
-                  facts.answer procuratorApproval.request [(⟨"role.event"⟩, event), (⟨"role.action"⟩, act),
-                    (⟨"role.candidate"⟩, candidate), (⟨"role.actor"⟩, superiorChief),
-                    (⟨"role.position"⟩, procuratorApproval.requester),
-                    (⟨"role.superiorSystem"⟩, superiorSystem), (procuratorApproval.higher, superiorKind), (⟨"role.recipient"⟩, committee)],
-                  facts.answer procuratorApproval.approve [(⟨"role.event"⟩, event), (⟨"role.action"⟩, act),
-                    (⟨"role.candidate"⟩, candidate), (⟨"role.actor"⟩, committee),
-                    (⟨"role.organKind"⟩, procuratorApproval.committee),
-                    (⟨"role.ownerSystem"⟩, sys), (procuratorApproval.level, cat)])
-              else none) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.LocalPersonnel

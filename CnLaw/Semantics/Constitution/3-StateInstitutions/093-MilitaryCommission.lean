@@ -85,7 +85,7 @@ formalized_article article93
             model system : ObjectId := ⟨"institution.chair-responsibility"⟩ =>
               { explanation := "本款未列明主席向谁负责。" }
     | PUNCT "。"
-  | S duration source "4" ({ conclusion := "两个实际任期的比较。", scopeNote := "每届任期逐届比较。", value := some comparison })  -- AI 层级原文：句子｜中央军事委员会每届任期同全国人民代表大会每届任期相同。
+  | S duration source "4" ({ conclusion := "两个实际任期的比较。", scopeNote := "每届任期逐届比较。" })  -- AI 层级原文：句子｜中央军事委员会每届任期同全国人民代表大会每届任期相同。
     | NOUN .nsubj  -- AI 层级原文：名词短语｜中央军事委员会每届任期
       | PROPN "中央军事委员会" .nmod => use_term leadership.commissionTerm as commission =>
           { explanation := "实际任期所属机关。" }
@@ -104,7 +104,7 @@ formalized_article article93
                 { explanation := "逐届适用。" }
           | NOUN "任期" => use_term termLength.tenureTerm as legislativeTerm => { explanation := "同第六十条的任期概念。" }
       | ADJ "相同" =>
-          model equality := (NumericComparison.eq : NumericComparison true true) =>
+          model equality : NumericComparison true true := .eq =>
             { explanation := "比较两个实际机关任期，不规定同日起止。" }
     | PUNCT "。"
 

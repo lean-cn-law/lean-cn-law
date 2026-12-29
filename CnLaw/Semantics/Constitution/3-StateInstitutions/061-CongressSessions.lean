@@ -48,10 +48,7 @@ formalized_article article61
       | VERB "召集" export_term conveneTerm =>
           model convene : ObjectId := ⟨"cn.constitution.art61.convene"⟩ =>
             { explanation := "与举行会议分开。" }
-      , { formalization := fun node =>
-          model arrangement :
-            (CnLaw.Objects.ObjectRef × ObjectId × ObjectId × CnLaw.Semantics.ComparisonConditions.Unit × Nat × CnLaw.Objects.ObjectRef × ObjectId) :=
-            (annual.congress, annual.meeting, annual.hold, annual.period, annual.count, annual.committee, annual.convene) => node }
+
     | PUNCT "。"
   | S extraordinary source 61 "1"
     -- AI 层级原文：句子｜如果全国人民代表大会常务委员会认为必要，或者有五分之一以上的全国人民代表大会代表提议，可以临时召集全国人民代表大会会议。
@@ -125,17 +122,7 @@ formalized_article article61
         | NOUN "会议" =>
             use_term annual.meetingTerm as chairedMeeting =>
               { explanation := "全国人大会议，个案按会议标识查证。" }
-      , { formalization := fun node =>
-          model procedure :
-            (CnLaw.Objects.ObjectRef × ObjectId × ObjectId × CnLaw.Objects.ObjectRef × ObjectId × ObjectId × ObjectId) :=
-            (chairing.congress, chairing.hold, chairing.elect, chairing.presidium,
-              chairing.chair, chairing.meeting, chairing.chairedMeeting) =>
-          model mayChairAt :=
-            (fun (event candidate : ObjectId)
-                (inSession : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → FactStatus)
-                (elected : ObjectId → ObjectId → CnLaw.Objects.ObjectRef → ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → FactStatus) =>
-              let (body, hold, elect, group, chair, held, target) := procedure
-              (inSession event body hold held).and (elected event candidate body elect group chair target)) => node }
+
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.CongressSessions

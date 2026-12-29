@@ -79,7 +79,7 @@ formalized_article article65
       | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as committee =>
           { explanation := "名额义务的机关。" }
       | NOUN "组成人员",
-        { explanation := "适当性认定以该届常委会实际组成为范围。", value := .term representation.requirement }
+        { explanation := "适当性认定以该届常委会实际组成为范围。", value := .term representation.standard }
       | ADP "中"
     | PUNCT "，"
     | VERB  -- AI 层级原文：动词短语｜应当有适当名额的少数民族代表
@@ -98,15 +98,8 @@ formalized_article article65
               use_term protectionAndRelations.minorityTerm as minorities =>
                 { explanation := "沿用第四条的群体概念，不引入第五十九条的逐民族量化。" }
           | NOUN "代表",
-            { explanation := "认定的是常委会组成中的少数民族代表名额。", value := .term representation.requirement }
-      , { formalization := fun node =>
-          model requirement :
-              (NKind × CnLaw.Objects.ObjectRef × ObjectId × ObjectId) :=
-            (representation.obligation, representation.committee, representation.minorities, representation.standard) =>
-          model compliantAt :=
-            (fun (term : ObjectId)
-                (assessed : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → FactStatus) =>
-              assessed term requirement.2.1 requirement.2.2.1 requirement.2.2.2) => node }
+            { explanation := "认定的是常委会组成中的少数民族代表名额。", value := .term representation.standard }
+
     | PUNCT "。"
   | S personnel source 65 "3"
     -- AI 层级原文：句子｜全国人民代表大会选举并有权罢免全国人民代表大会常务委员会的组成人员。
@@ -136,36 +129,20 @@ formalized_article article65
   -- 2018 年只在职务所属机关的并列结构内增补「监察机关、」。
   | S incompatibility source 65 "4"
     -- AI 层级原文：句子｜全国人民代表大会常务委员会的组成人员不得担任国家行政机关、审判机关和检察机关的职务。
-      ({ conclusion := "常委会组成人员不得兼任本版列明机关的职务。",
-         scopeNote := "同一人在同一精确时点核对常委会成员与实际任职，不换算为日期。未列类别不等于其他法律准许。",
-         value := incompatibilityAssessment committee membership })
-    | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会常务委员会的组成人员
+      -- 常委会组成人员不得兼任本版列明机关的职务。；同一人在同一精确时点核对常委会成员与实际任职，不换算为日期。未列类别不等于其他法律准许。
+    | NOUN .nsubj  -- AI 层级原文：名词短语｜全国人民代表大会常务委员会的组成人员
       | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜全国人民代表大会常务委员会的
         | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as committee =>
             { explanation := "限定主体是具体成员，不是该机关。" }
         | PART "的"
-      | NOUN "组成人员" =>
-          model membership : ((ObjectId → Int → CnLaw.Objects.ObjectRef → FactStatus) → ObjectId → Int → FactStatus) :=
-            (fun verified person instant => verified person instant incompatibility.committee) =>
-            { explanation := "在查询时点核定同一人是否为本常委会组成人员。" }
-    | VERB model incompatibilityAssessment :=  -- AI 层级原文：动词短语｜不得担任国家行政机关、审判机关和检察机关的职务
-        (fun (committee : ObjectRef)
-            (membership : (ObjectId → Int → ObjectRef → FactStatus) → ObjectId → Int → FactStatus) =>
-            let conflictAt := fun (person : ObjectId) (instant : Int) (category : Option ObjectRef)
-                (member : ObjectId → Int → CnLaw.Objects.ObjectRef → FactStatus)
-                (holds : ObjectId → Int → ObjectId → Option ObjectRef → FactStatus) =>
-              let listed := match category with
-                | none => FactStatus.undetermined
-                | some kind => FactStatus.ofBool (categories.contains kind)
-              (membership member person instant).and ((officeHeld holds person instant category).and listed)
-            if categories.eraseDups.length == categories.length then
-              some (ban, committee, holding, categories, conflictAt)
-            else none)
-      | AUX "不得" => model ban : NKind := .prohibition => { explanation := "本条明示的兼任禁止，不推定处罚。" }
+      | NOUN "组成人员" => use_term CnLaw.Semantics.Constitution.ProposalRights.proposal.committeeMemberTerm as members =>
+          { explanation := "在同一查询时点核定实际成员身份。" }
+    | VERB  -- AI 层级原文：动词短语｜不得担任国家行政机关、审判机关和检察机关的职务
+      | AUX "不得" .aux => model ban : NKind := .prohibition => { explanation := "本条明示的兼任禁止，不推定处罚。" }
       | VERB "担任" =>
           model holding : ObjectId := ⟨"cn.constitution.art65.holdOffice"⟩ =>
             { explanation := "核对实际担任的职务。" }
-      | NOUN  -- AI 层级原文：名词短语｜国家行政机关、审判机关和检察机关的职务
+      | NOUN .obj  -- AI 层级原文：名词短语｜国家行政机关、审判机关和检察机关的职务
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国家行政机关、审判机关和检察机关的
           | NOUN as categories  -- AI 层级原文：名词短语｜国家行政机关、审判机关和检察机关
             | NOUN "国家行政机关" =>
@@ -185,13 +162,7 @@ formalized_article article65
                 model procuratorates := stateOrganAccountability.procuratorate =>
                   { explanation := "职务所属机关类别，不是某一个具名人民检察院。" }
           | PART "的"
-        | NOUN "职务" =>
-            model officeHeld :
-                ((ObjectId → Int → ObjectId → Option ObjectRef → FactStatus) →
-                  ObjectId → Int → Option ObjectRef → FactStatus) :=
-              (fun verified person instant category =>
-                verified person instant incompatibility.holding category) =>
-              { explanation := "核定同一人同一时点实际担任该类机关的职务。" }
+        | NOUN "职务", { explanation := "核定同一人同一时点实际担任所属机关的职务。" }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.StandingCommitteeComposition

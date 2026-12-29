@@ -66,23 +66,7 @@ formalized_article article13
         | NOUN "所有权" =>
             model ownership : ObjectId := ⟨"cn.constitution.art13.historicalOwnership"⟩ =>
               { explanation := "所有权是本句保护的权利，需要单独查明财产与权利人的关系。" }
-      , { description := "旧版保护列举财产及其他合法财产的所有权；四类不必同时成立，归属与合法性仍须查明。",
-          formalization := fun node =>
-            model protectionForAsset :=
-              (fun (inScope : FactStatus) (actor holder asset : ObjectId)
-                  (personClass assetClass : ObjectId → ObjectId → FactStatus)
-                  (claim : ObjectId → ObjectId → ObjectId → FactStatus) =>
-                ((protection.activeStatus
-                    (Observation.partyScope inScope protectListedOwnership.state actor,
-                      Observation.read (holder, protectListedOwnership.citizen) personClass,
-                      assetClass asset protectListedOwnership.lawfulAsset,
-                      assetClass asset protectListedOwnership.income, assetClass asset protectListedOwnership.savings,
-                      assetClass asset protectListedOwnership.house,
-                      Observation.allClasses
-                        [protectListedOwnership.assetDomain, protectListedOwnership.openCategory,
-                          protectListedOwnership.otherLawfulAsset] assetClass asset)).and
-                    (Observation.read (holder, asset, protectListedOwnership.ownership) claim),
-                  protection.effect, protectListedOwnership.ownership)) => node }
+      , { description := "旧版保护列举财产及其他合法财产的所有权；四类不必同时成立，归属与合法性仍须查明。" }
     | PUNCT "。"
 
   | S privatePropertyRight source 13 "1" retained_from .amended2004
@@ -119,118 +103,67 @@ formalized_article article13
         | VERB "侵犯" =>
             model infringement : ObjectId := ⟨"cn.constitution.art13.privatePropertyInfringement"⟩ =>
               { explanation := "原则不等于认定一次行为已经侵犯财产，也不自动推出处罚。" }
-      , { description := "确认保护范围，不先认定某次妨害已构成侵犯或可以处罚。",
-          formalization := fun node =>
-            model inviolabilityRelation : (PropertyAttribution ObjectId ObjectId) :=
-              (privatePropertyRight.patientOf privatePropertyRight.property privatePropertyRight.infringement) =>
-            model permitsInfringement : (ObjectId → ObjectId → Option Bool) :=
-              (fun asset act =>
-                if asset == (inviolabilityRelation).subject && act == (inviolabilityRelation).property
-                then some (privatePropertyRight.negate true) else none) => node }
+      , { description := "确认保护范围，不先认定某次妨害已构成侵犯或可以处罚。" }
     | PUNCT "。"
 
   | S protectInheritance source 13 "2"  -- AI 层级原文：句子｜国家依照法律规定保护公民的私有财产的继承权。
       ({ conclusion := "国家依法保护公民财产相关的权利。旧版此句专指继承权，新版并列私有财产权与继承权。",
-         scopeNote := "旧版私有财产限定继承权，新版它只在财产权一支内。不据本款决定具体继承人或份额。",
-         value := protectedRights.map (fun evaluate => evaluate state) })
-    | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
+         scopeNote := "旧版私有财产限定继承权，新版它只在财产权一支内。不据本款决定具体继承人或份额。" })
+    | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "保护义务的主体，不指定受理个案的机关。" }
-    | VERB model protectedRights :=  -- AI 层级原文：动词短语｜依照法律规定保护公民的私有财产的继承权
-        (match earlier, later with
-         | some ((asset, nature), propertyClaim, (inherited, action)), none
-         | none, some ((asset, nature), propertyClaim, (inherited, action)) =>
-           if nature == privatePropertyRight.privateCharacter && action == protectInheritance.inheritanceAction then
-             some (protection asset propertyClaim inherited citizenScope ruleSource.property belongsTo)
-           else none
-         | _, _ => none)
-      | ADP .adjunction model ruleSource := (accordingTo statute law)  -- AI 层级原文：介词短语·修饰｜依照法律规定
-        | ADP "依照" =>
-            model accordingTo : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
-              PropertyAttribution.mk =>
-                { explanation := "法律规定约束整个保护行为。" }
-        | NOUN  -- AI 层级原文：名词短语｜法律规定
-          | NOUN "法律" =>
+    | VERB as protectionFrame model protectionKind := NKind.duty
+      | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜依照法律规定
+        | ADP "依照" => model accordingTo : NormativeBasis := .sourceRequired =>
+            { explanation := "法律规定约束整个保护行为。" }
+        | NOUN .obl  -- AI 层级原文：名词短语｜法律规定
+          | NOUN "法律" .nmod =>
               model statute : ObjectId := ⟨"cn.constitution.art13.statuteForProtectedClaims"⟩ =>
                   { explanation := "法律是依据的来源，须有适用规定，不只是提到某部法律。" }
           | NOUN "规定" =>
               model law : ObjectId := ⟨"cn.constitution.art13.protectionLegalBasis"⟩ =>
                   { explanation := "两项保护共用法律依据，不能从存在一项权利推出另一项。" }
       | VERB "保护" =>
-          model protection :
-            (ObjectId → Option ObjectId → ObjectId → ObjectId → ObjectId →
-              ((ObjectId → FactStatus) → ObjectId → FactStatus) → ObjectId →
-              ((FactStatus × FactStatus × FactStatus × FactStatus × FactStatus × FactStatus →
-                FactStatus × FactStatus) ×
-                (FactStatus → ObjectId → (ObjectId → FactStatus) → (ObjectId → FactStatus) →
-                  (ObjectId → FactStatus) → FactStatus × FactStatus))) :=
-            (fun asset propertyClaim inherited citizenCategory basis belongsTo state =>
-              let assess := fun (inScope, citizen, privateAsset, legalBasis, propertyAtIssue, inheritanceAtIssue) =>
-                let applies := inScope.and ((citizen.and privateAsset).and legalBasis)
-                (if propertyClaim.isSome then applies.and propertyAtIssue else .negated,
-                  applies.and inheritanceAtIssue)
-              (assess, fun force who classify legal claim =>
-                let privateAsset := classify asset
-                -- In the revised printing only the separate property-right branch
-                -- depends on evidence concerning this private asset.
-                let commonAsset := if propertyClaim.isSome then .established else privateAsset
-                assess (if who == state then force else .negated, belongsTo classify citizenCategory,
-                  commonAsset, legal basis, (propertyClaim.elim .negated claim).and privateAsset, claim inherited))) =>
-              { explanation := "财产权与继承权各自需要证据。新版的私有财产限定财产权，旧版则限定继承权。",
-                value := .term protection }
-      | NOUN  -- AI 层级原文：名词短语｜公民的私有财产的继承权
-        | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜公民的
+          model protectAction : ObjectId := ⟨"cn.constitution.art13.protectCitizensClaims"⟩ =>
+              { explanation := "财产权与继承权各自需要证据。新版的私有财产限定财产权，旧版则限定继承权。" }
+      | NOUN .obj  -- AI 层级原文：名词短语｜公民的私有财产的继承权
+        | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜公民的
           | NOUN "公民" =>
               use_term protectListedOwnership.citizenTerm =>
                 model citizenScope := protectListedOwnership.citizen =>
                     { explanation := "历版共有的公民身份范围。" }
-          | PART "的" =>
-              model belongsTo : ((ObjectId → FactStatus) → ObjectId → FactStatus) :=
-                (fun classify holder => classify holder) =>
-                  { explanation := "权利主体为公民，新版两项共用。" }
-        | NOUN through .amended1999 model earlier :=  -- AI 层级原文：名词短语｜私有财产的继承权
-            (inheritanceOf (historicalAsset, historicalPrivateCharacter) (historicalInheritance, inheritanceAction))
-          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜私有财产的
+          | PART "的" .case, { explanation := "权利主体为公民，新版两项共用。" }
+          , { description := "公民限定当版各项权利。", adjunctDistribution := .distributive }
+        | NOUN through .amended1999  -- AI 层级原文：名词短语｜私有财产的继承权
+          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜私有财产的
             | NOUN  -- AI 层级原文：名词短语｜私有财产
-              | ADJ "私有" =>
+              | ADJ "私有" .amod =>
                   model historicalPrivateCharacter := privatePropertyRight.privateCharacter =>
                     { explanation := "修饰财产，继承权以此类财产为对象。" }
               | NOUN "财产" =>
                   model historicalAsset := privatePropertyRight.property =>
                       { explanation := "这是旧句继承权所关涉的私有财产。" }
-            | PART "的" =>
-                model inheritanceOf :
-                  (ObjectId × ObjectId → ObjectId × ObjectId →
-                    (ObjectId × ObjectId) × Option ObjectId × (ObjectId × ObjectId)) :=
-                  (fun asset right => (asset, none, right)) =>
-                    { explanation := "私有财产是本句继承权的对象。" }
+            | PART "的" .case, { explanation := "私有财产是本句继承权的对象。" }
           | NOUN  -- AI 层级原文：名词短语｜继承权
-            | VERB "继承" =>
+            | VERB "继承" .compound =>
                 model inheritanceAction : ObjectId := ⟨"cn.constitution.art13.inheritanceAction"⟩ =>
                   { explanation := "描述权利所关涉的承继行为，不决定继承人或份额。" }
             | NOUN "权" =>
                 model historicalInheritance : ObjectId := ⟨"cn.constitution.art13.inheritanceRight"⟩ =>
                     { explanation := "旧版只单列此项；它的对象是私有财产。" }
-        | NOUN retained_from .amended2004 model later :=  -- AI 层级原文：名词短语｜私有财产权和继承权
-            (pairedClaims (currentAsset, currentPrivateCharacter) propertyRights
-              (currentInheritance, currentInheritanceAction))
+        | NOUN retained_from .amended2004  -- AI 层级原文：名词短语｜私有财产权和继承权
           | NOUN  -- AI 层级原文：名词短语｜私有财产权
-            | ADJ "私有" =>
+            | ADJ "私有" .amod =>
                 model currentPrivateCharacter := privatePropertyRight.privateCharacter =>
                   { explanation := "新版首支的私有性质不修饰并列的继承权一词。" }
-            | NOUN "财产" =>
+            | NOUN "财产" .compound =>
                 model currentAsset := privatePropertyRight.property =>
                     { explanation := "挂在新版首项财产权，不补写原文未作的修饰。" }
             | NOUN "权" =>
                 model propertyRights : ObjectId := ⟨"cn.constitution.art13.privatePropertyRight"⟩ =>
                     { explanation := "新版独立列为受保护的权利，不充当「继承权」的修饰语。" }
-          | CCONJ "和" =>
-              model pairedClaims :
-                (ObjectId × ObjectId → ObjectId → ObjectId × ObjectId →
-                  (ObjectId × ObjectId) × Option ObjectId × (ObjectId × ObjectId)) :=
-                (fun asset right inherited => (asset, some right, inherited)) =>
-                  { explanation := "私有财产权与继承权并列，前项不充当后项的条件。" }
+          | CCONJ "和", { explanation := "私有财产权与继承权并列，前项不充当后项的条件。" }
           | NOUN .conj  -- AI 层级原文：名词短语｜继承权
-            | VERB "继承" =>
+            | VERB "继承" .compound =>
                 model currentInheritanceAction := protectInheritance.inheritanceAction =>
                   { explanation := "沿用旧版继承的行为含义，句法上已与财产权并列。" }
             | NOUN "权" =>
@@ -317,6 +250,7 @@ formalized_article article13
 end CnLaw.Semantics.Constitution.PrivateProperty
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
 import CnLaw.Kernel.Syntax.Query.SourceQueries.EffectCases
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivateProperty»
 
@@ -349,35 +283,84 @@ private def inviolable := privatePropertyRight.model.expected.protection
 #guard inviolable.effect == .right
 #guard inviolable.activeStatus (.established, .established, .established, .negated) == .negated
 
-#guard (protectInheritance.modelAt .amended1999).any (fun m =>
-  m.expected.1 (.established, .established, .established, .established, .established, .established)
-    == (.negated, .established))
-#guard (protectInheritance.modelAt .amended2004).any (fun m =>
-  m.expected.1 (.established, .established, .established, .established, .established, .negated)
-    == (.established, .negated))
-#guard (protectInheritance.modelAt .amended2018).any (fun m =>
-  m.expected.1 (.established, .established, .established, .established, .undetermined, .established)
-    == (.undetermined, .established))
+-- Test-only adapter: the actual source query checks the party, legal basis,
+-- and independently qualified rights. An absent historical property-right
+-- row is not an unresolved factual observation.
+private def protectionFacts13 (force : FactStatus) (actor : ObjectId)
+    (classify legal claim : ObjectId → FactStatus) : ProvisionQualifiedMemberCase where
+  scope := force
+  party := actor
+  participant := .obj
+  legalBasis statute provision action _ :=
+    if statute == protectInheritance.statute && provision == protectInheritance.law &&
+      action == protectInheritance.protectAction then legal provision else .negated
+  qualification := {
+    candidate := actor
+    member binding _ := binding.value.map claim |>.getD .undetermined
+    modifier head binding _ :=
+      if binding.value == some protectInheritance.citizenScope then classify protectInheritance.citizenScope
+      else if binding.value == some privatePropertyRight.property ||
+          binding.value == some privatePropertyRight.privateCharacter then classify privatePropertyRight.property
+      else if binding.value == some protectInheritance.inheritanceAction then
+        head.value.map claim |>.getD .undetermined
+      else .undetermined
+    predicate _ _ _ := .undetermined }
 
--- 固定同一组已核的适用事实，底层判断保持继承保护。各版实际采用的客体范围由查询另核。
+private def protectionNative13 (edition : Edition) (force : FactStatus) (actor : ObjectId)
+    (classify legal claim : ObjectId → FactStatus) : Option (FactStatus × FactStatus) := do
+  let some query := protectInheritance.protectionFrame.queryAt edition | none
+  let some (kind, rows) := (query.evaluate (protectionFacts13 force actor classify legal claim)).toOption | none
+  guard (kind == .duty)
+  let [inheritance] := rows.filter (fun row => row.member.value == some protectInheritance.historicalInheritance) | none
+  match rows.filter (fun row => row.member.value == some protectInheritance.propertyRights) with
+  | [] => if rows.length == 1 then some (.negated, inheritance.status) else none
+  | [property] => if rows.length == 2 then some (property.status, inheritance.status) else none
+  | _ => none
+
+-- Already-checked common applicability facts, as in the former low-level
+-- theorem. The selected native query separately determines the legal object
+-- scope; the detailed tests below do not move the private-asset requirement
+-- into the common scope after the revision.
+private def protectionScoped13 (edition : Edition)
+    (facts : FactStatus × FactStatus × FactStatus × FactStatus × FactStatus × FactStatus) :=
+  let (scope, citizen, asset, law, property, inheritance) := facts
+  protectionNative13 edition (scope.and asset) protectInheritance.state
+    (fun key => if key == protectInheritance.citizenScope then citizen
+      else if key == privatePropertyRight.property then .established else .negated)
+    (fun key => if key == protectInheritance.law then law else .negated)
+    (fun key => if key == protectInheritance.propertyRights then property
+      else if key == protectInheritance.historicalInheritance then inheritance else .negated)
+
+#guard protectionScoped13 .amended1999
+  (.established, .established, .established, .established, .established, .established) ==
+    some (.negated, .established)
+#guard protectionScoped13 .amended2004
+  (.established, .established, .established, .established, .established, .negated) ==
+    some (.established, .negated)
+#guard protectionScoped13 .amended2018
+  (.established, .established, .established, .established, .undetermined, .established) ==
+    some (.undetermined, .established)
+
+-- 固定同一组已核的适用事实，实际法源查询保持继承保护。
 set_option maxRecDepth 8192 in
 private theorem inherited1999 (facts : FactStatus × FactStatus × FactStatus × FactStatus × FactStatus × FactStatus) :
-    (protectInheritance.modelAt .amended1999).map (fun m => (m.expected.1 facts).2) =
+    (protectionScoped13 .amended1999 facts).map Prod.snd =
       some (facts.1.and ((facts.2.1.and facts.2.2.1).and facts.2.2.2.1) |>.and facts.2.2.2.2.2) := by
   obtain ⟨scope, citizen, asset, law, property, inheritance⟩ := facts
-  rfl
+  -- The equality is over arbitrary inputs, not a finite regression.
+  cases scope <;> cases citizen <;> cases asset <;> cases law <;> cases inheritance <;> rfl
 
 set_option maxRecDepth 8192 in
 private theorem inherited2004 (facts : FactStatus × FactStatus × FactStatus × FactStatus × FactStatus × FactStatus) :
-    (protectInheritance.modelAt .amended2004).map (fun m => (m.expected.1 facts).2) =
+    (protectionScoped13 .amended2004 facts).map Prod.snd =
       some (facts.1.and ((facts.2.1.and facts.2.2.1).and facts.2.2.2.1) |>.and facts.2.2.2.2.2) := by
   obtain ⟨scope, citizen, asset, law, property, inheritance⟩ := facts
-  rfl
+  cases scope <;> cases citizen <;> cases asset <;> cases law <;> cases inheritance <;> rfl
 
 set_option maxRecDepth 8192 in
 example (facts : FactStatus × FactStatus × FactStatus × FactStatus × FactStatus × FactStatus) :
-    (protectInheritance.modelAt .amended1999).map (fun m => (m.expected.1 facts).2) =
-      (protectInheritance.modelAt .amended2004).map (fun m => (m.expected.1 facts).2) :=
+    (protectionScoped13 .amended1999 facts).map Prod.snd =
+      (protectionScoped13 .amended2004 facts).map Prod.snd :=
   (inherited1999 facts).trans (inherited2004 facts).symm
 
 #guard acquirePrivateProperty.property == privatePropertyRight.property
@@ -417,13 +400,12 @@ private def prerequisiteQuery (scope : FactStatus) (facts : FactStatus × FactSt
 #guard protectInheritance.historicalInheritance == protectInheritance.currentInheritance
 
 private def protectionClaims (e : Edition) (property inherited : FactStatus) :=
-  (protectInheritance.modelAt e).map fun m =>
-    m.expected.2 .established protectInheritance.state
-      (fun id => if id == protectListedOwnership.citizen || id == privatePropertyRight.property
-        then .established else .negated)
-      (fun key => if key == protectInheritance.law then .established else .negated)
-      (fun key => if key == protectInheritance.propertyRights then property
-        else if key == protectInheritance.historicalInheritance then inherited else .negated)
+  protectionNative13 e .established protectInheritance.state
+    (fun id => if id == protectListedOwnership.citizen || id == privatePropertyRight.property
+      then .established else .negated)
+    (fun key => if key == protectInheritance.law then .established else .negated)
+    (fun key => if key == protectInheritance.propertyRights then property
+      else if key == protectInheritance.historicalInheritance then inherited else .negated)
 
 #guard protectionClaims .amended1999 .established .established == some (.negated, .established)
 #guard protectionClaims .amended2004 .established .negated == some (.established, .negated)
@@ -657,31 +639,29 @@ private def states13 := [FactStatus.established, .negated, .undetermined]
       (protectInheritance.retainedSource.evaluate v tree).isSome == (revised13 e == revised13 v)
 
 #guard editions13.all fun e =>
-  (protectInheritance.modelAt e).any fun m =>
-    let assess := fun actor citizen asset basis property inherited =>
-      m.expected.2 .established actor
-        (fun key => if key == protectListedOwnership.citizen then citizen
-          else if key == privatePropertyRight.property then asset else .negated)
-        (fun key => if key == protectInheritance.law then basis else .negated)
-        (fun key => if key.key == "cn.constitution.art13.privatePropertyRight" then property
-          else if key.key == "cn.constitution.art13.inheritanceRight" then inherited else .negated)
-    assess ⟨"other"⟩ .established .established .established .established .established == (.negated, .negated) &&
-    states13.all fun citizen => states13.all fun asset => states13.all fun basis =>
-      states13.all fun property => states13.all fun inherited =>
-        let common := citizen.and basis
-        assess CnLaw.Semantics.Constitution.GeneralPrinciple.stateNature.subject citizen asset basis property inherited ==
-          (if revised13 e then common.and (asset.and property) else .negated,
-           if revised13 e then common.and inherited else common.and (asset.and inherited))
+  let assess := fun actor citizen asset basis property inherited =>
+    protectionNative13 e .established actor
+      (fun key => if key == protectListedOwnership.citizen then citizen
+        else if key == privatePropertyRight.property then asset else .negated)
+      (fun key => if key == protectInheritance.law then basis else .negated)
+      (fun key => if key.key == "cn.constitution.art13.privatePropertyRight" then property
+        else if key.key == "cn.constitution.art13.inheritanceRight" then inherited else .negated)
+  assess ⟨"other"⟩ .established .established .established .established .established == some (.negated, .negated) &&
+  states13.all fun citizen => states13.all fun asset => states13.all fun basis =>
+    states13.all fun property => states13.all fun inherited =>
+      let common := citizen.and basis
+      assess CnLaw.Semantics.Constitution.GeneralPrinciple.stateNature.subject citizen asset basis property inherited ==
+        some (if revised13 e then common.and (asset.and property) else .negated,
+          if revised13 e then common.and inherited else common.and (asset.and inherited))
 
 -- The same evidence gives different inheritance results on either side of the 2004 revision.
 #guard [Edition.amended1999, .amended2004].all fun edition =>
-  (protectInheritance.modelAt edition).any fun model =>
-    model.expected.2 .established
-      CnLaw.Semantics.Constitution.GeneralPrinciple.stateNature.subject
-      (fun category => if category == protectListedOwnership.citizen then .established else .negated)
-      (fun provision => if provision == protectInheritance.law then .established else .negated)
-      (fun right => if right.key == "cn.constitution.art13.inheritanceRight" then .established else .negated) ==
-    (.negated, if edition == .amended2004 then .established else .negated)
+  protectionNative13 edition .established
+    CnLaw.Semantics.Constitution.GeneralPrinciple.stateNature.subject
+    (fun category => if category == protectListedOwnership.citizen then .established else .negated)
+    (fun provision => if provision == protectInheritance.law then .established else .negated)
+    (fun right => if right.key == "cn.constitution.art13.inheritanceRight" then .established else .negated) ==
+  some (.negated, if edition == .amended2004 then .established else .negated)
 
 -- Editing the attached role must invalidate evaluation even with identical source text.
 #guard [Edition.amended1999, .amended2004].all fun edition =>

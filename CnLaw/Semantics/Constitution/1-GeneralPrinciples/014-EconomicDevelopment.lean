@@ -138,10 +138,7 @@ formalized_article article14
         , { description := "五个措施的同一隐含主体受本句国家主体控制。", controlledSubject := true }
     | PUNCT "，"
     | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜以不断提高劳动生产率和经济效益
-      | ADP "以" =>
-          model forPurpose :
-            (List ObjectId → Option ObjectId → (List ObjectId × Option ObjectId)) :=
-            (fun aims main => (aims, main)) =>
+      | ADP "以",
             { explanation := "保留「以」引出的目的与主谓语的区别；只有显式竞争读法才可把末项纳入目的。" }
       | VERB  -- AI 层级原文：动词短语｜不断提高劳动生产率和经济效益
         | ADV "不断" =>
@@ -168,12 +165,7 @@ formalized_article article14
                 model economicBenefit : ObjectId := ⟨"cn.constitution.art14.economicBenefit"⟩ =>
                   { explanation := "目的之二；并列不代表一个指标同时证明两个目标。" }
       , { description := "「以」引出前述措施的目的；默认不覆盖最后一个谓语。"
-          syntaxRef := some `productivityPurposes
-          formalization := fun node =>
-            model purposeFacets : (List (ObjectId × ObjectId × ObjectId)) :=
-              [(developProductivity.increaseResults, developProductivity.productivity, developProductivity.workProductivity),
-               (developProductivity.increaseResults, developProductivity.economicBenefit,
-                developProductivity.benefitEconomicDomain)] => node }
+          syntaxRef := some `productivityPurposes }
     | PUNCT "，"
     | VERB  -- AI 层级原文：动词短语｜发展社会生产力
       | VERB "发展" =>
@@ -193,20 +185,7 @@ formalized_article article14
             target := `productivityPurposes
             reason := "末项也可与「不断提高……」并列而共用「以」；默认保留「国家通过……发展社会生产力」这一完整主干。" }]
           formalization := fun node =>
-            model modality : NKind := .purpose =>
-            model continuingAims : (PropertyAttribution ObjectId (List ObjectId)) :=
-              ⟨developProductivity.continuously, developProductivity.aims⟩ =>
-            model purposeAndMain : (List ObjectId × Option ObjectId) :=
-              (developProductivity.forPurpose developProductivity.aims
-                (some developProductivity.productiveForces)) =>
-            model sharedPurpose :
-              (SyntaxModelAlternative developProductivity.purposeAndMain
-                (fun (reading : List ObjectId × Option ObjectId) (_ : Unit) => reading)) :=
-              { key := `sharedProductivityPurpose
-                model := developProductivity.forPurpose (developProductivity.aims ++ [developProductivity.productiveForces]) none
-                evidence := .different () (by decide) } =>
-            model mainPredicate : (ObjectId × ObjectId × ObjectId) :=
-              (developProductivity.developMain, developProductivity.productiveForces, developProductivity.socialScope) => node }
+            model modality : NKind := .purpose => node }
     | PUNCT "。"
 
   | S economize source 14 "2"  -- AI 层级原文：句子｜国家厉行节约，反对浪费。

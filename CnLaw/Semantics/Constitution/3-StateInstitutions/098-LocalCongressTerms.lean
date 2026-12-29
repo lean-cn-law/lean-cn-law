@@ -18,7 +18,7 @@ formalized_article article98
   retained_from .enacted1982
   source 98
   where
-  | S originalFive source "1" ({ conclusion := "法定每届任期", scopeNote := "按实际主体及所列地域资格选取当版任期。", value := some termMeasure }) retained_from .enacted1982 through .amended1988
+  | S originalFive source "1" ({ conclusion := "法定每届任期", scopeNote := "按实际主体及所列地域资格选取当版任期。" }) retained_from .enacted1982 through .amended1988
     -- AI 层级原文：句子｜省、直辖市、设区的市的人民代表大会每届任期五年。
     | NOUN .nsubj  -- AI 层级原文：名词短语｜省、直辖市、设区的市的人民代表大会每届
       | NOUN  -- AI 层级原文：名词短语｜省、直辖市、设区的市的人民代表大会
@@ -51,7 +51,7 @@ formalized_article article98
         | NOUN "年" => model year := termLength.year => { explanation := "按年计。" }
     | PUNCT "。"
 
-  | S originalThree source "1" ({ conclusion := "法定每届任期", scopeNote := "按实际主体及所列地域资格选取当版任期。", value := some termMeasure }) retained_from .enacted1982 through .amended1988
+  | S originalThree source "1" ({ conclusion := "法定每届任期", scopeNote := "按实际主体及所列地域资格选取当版任期。" }) retained_from .enacted1982 through .amended1988
     -- AI 层级原文：句子｜县、不设区的市、市辖区、乡、民族乡、镇的人民代表大会每届任期三年。
     | NOUN .nsubj  -- AI 层级原文：名词短语｜县、不设区的市、市辖区、乡、民族乡、镇的人民代表大会每届
       | NOUN  -- AI 层级原文：名词短语｜县、不设区的市、市辖区、乡、民族乡、镇的人民代表大会
@@ -97,7 +97,7 @@ formalized_article article98
         | NOUN "年" => model year := termLength.year => { explanation := "按年计。" }
     | PUNCT "。"
 
-  | S revisedFive source "1" ({ conclusion := "法定每届任期", scopeNote := "按实际主体及所列地域资格选取当版任期。", value := some termMeasure }) retained_from .amended1993 through .amended1999
+  | S revisedFive source "1" ({ conclusion := "法定每届任期", scopeNote := "按实际主体及所列地域资格选取当版任期。" }) retained_from .amended1993 through .amended1999
     -- AI 层级原文：句子｜省、直辖市、县、市、市辖区的人民代表大会每届任期五年。
     | NOUN .nsubj  -- AI 层级原文：名词短语｜省、直辖市、县、市、市辖区的人民代表大会每届
       | NOUN  -- AI 层级原文：名词短语｜省、直辖市、县、市、市辖区的人民代表大会
@@ -133,7 +133,7 @@ formalized_article article98
         | NOUN "年" => model year := termLength.year => { explanation := "按年计。" }
     | PUNCT "。"
 
-  | S revisedThree source "1" ({ conclusion := "法定每届任期", scopeNote := "按实际主体及所列地域资格选取当版任期。", value := some termMeasure }) retained_from .amended1993 through .amended1999
+  | S revisedThree source "1" ({ conclusion := "法定每届任期", scopeNote := "按实际主体及所列地域资格选取当版任期。" }) retained_from .amended1993 through .amended1999
     -- AI 层级原文：句子｜乡、民族乡、镇的人民代表大会每届任期三年。
     | NOUN .nsubj  -- AI 层级原文：名词短语｜乡、民族乡、镇的人民代表大会每届
       | NOUN  -- AI 层级原文：名词短语｜乡、民族乡、镇的人民代表大会
@@ -161,7 +161,7 @@ formalized_article article98
         | NOUN "年" => model year := termLength.year => { explanation := "按年计。" }
     | PUNCT "。"
 
-  | S uniformTerm source "1" ({ conclusion := "法定每届任期", scopeNote := "按实际主体及所列地域资格选取当版任期。", value := some termMeasure }) retained_from .amended2004  -- AI 层级原文：句子｜地方各级人民代表大会每届任期五年。
+  | S uniformTerm source "1" ({ conclusion := "法定每届任期", scopeNote := "按实际主体及所列地域资格选取当版任期。" }) retained_from .amended2004  -- AI 层级原文：句子｜地方各级人民代表大会每届任期五年。
     | NOUN .nsubj  -- AI 层级原文：名词短语｜地方各级人民代表大会每届
       | NOUN "地方各级人民代表大会" =>
           use_term powerOrgans.localCongressTerm as body =>

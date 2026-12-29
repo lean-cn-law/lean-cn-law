@@ -18,18 +18,10 @@ formalized_article article70
   where
   | S establishment source 70 "1"
     -- AI 层级原文：句子｜全国人民代表大会设立民族委员会、法律委员会、财政经济委员会、教育科学文化卫生委员会、外事委员会、华侨委员会和其他需要设立的专门委员会。
-      ({ conclusion := "按当版设立所列专门委员会；其他委员会须有设立需要。",
-         scopeNote := "按版本选择名单。具体组织及需要均由事实核验。",
-         value := some (issuer, NKind.power, establish, named,
-           fun (actor : CnLaw.Objects.ObjectRef) (committee : ObjectId) (matter : ObjectId)
-               (needed : ObjectId → ObjectId → CnLaw.Objects.ObjectRef → (ObjectId × ObjectId) → FactStatus) =>
-             (FactStatus.ofBool (actor == issuer)).and
-               (if named.contains committee then .established
-                else if joinsOpenClasses && outsideList named committee then Observation.complementFirst qualification (needed committee matter category)
-                else .negated)) })
-    | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as issuer =>
+      -- 按当版设立所列专门委员会；其他委员会须有设立需要。；按版本选择名单。具体组织及需要均由事实核验。
+    | PROPN "全国人民代表大会" .nsubj => use_term powerOrgans.npcTerm as issuer =>
         { explanation := "沿用第二条的全国人民代表大会。" }
-    | VERB
+    | VERB model mode : NKind := .power
       -- AI 层级原文：动词短语｜设立民族委员会、法律委员会、财政经济委员会、教育科学文化卫生委员会、外事委员会、华侨委员会和其他需要设立的专门委员会
       | VERB "设立" =>
           model establish : ObjectId := ⟨"cn.constitution.art70.establish"⟩ =>
@@ -64,9 +56,7 @@ formalized_article article70
           | PROPN "华侨委员会" .conj =>
               model overseasChinese : ObjectId := ⟨"cn-npc-overseas-chinese-committee"⟩ =>
                 { explanation := "本项在所属版本由全国人大设立。" }
-        | CCONJ "和" =>
-            model joinsOpenClasses : Bool := true =>
-              { explanation := "将依需要设立的委员会包括在设立范围内。" }
+        | CCONJ "和", { explanation := "将依需要设立的委员会包括在设立范围内。" }
         | NOUN .conj  -- AI 层级原文：名词短语｜其他需要设立的专门委员会
           | DET "其他" =>
               model outsideList : (List ObjectId → ObjectId → Bool) :=

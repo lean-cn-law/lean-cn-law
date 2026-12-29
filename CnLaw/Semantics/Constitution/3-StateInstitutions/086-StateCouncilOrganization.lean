@@ -163,19 +163,6 @@ formalized_article article86
       | VERB "规定" =>
           model prescribe : ObjectId := ⟨"cn.constitution.art86.prescribe"⟩ =>
             { explanation := "由法律规定国务院组织。" }
-      , { formalization := fun node =>
-          model rule : (ObjectId × ObjectId × ObjectId × ObjectId) :=
-            (organizationReservation.council, organizationReservation.subject,
-              organizationReservation.statute, organizationReservation.prescribe) =>
-          model regulatedAt :=
-            (fun (body : ObjectId) (provision : ObjectId)
-                (format : ObjectId → ObjectId → FactStatus)
-                (governs : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
-              match organizationReservation.rule with
-              | (council, subject, statute, prescribe) =>
-                FactStatus.all [.ofBool (body == council),
-                  format provision statute,
-                  governs provision body subject prescribe]) => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.StateCouncilOrganization

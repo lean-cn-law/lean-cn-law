@@ -80,15 +80,13 @@ formalized_article article31
               model circumstances : ObjectId := ⟨"cn.constitution.art31.specificCircumstances"⟩ =>
                 { explanation := "只限定后句规定区内制度，不与前句必要性混同。" }
       | ADP .adjunction condition legislator  -- AI 层级原文：介词短语·修饰｜由全国人民代表大会
-        | ADP "由" =>
-            model legislatedBy : (CnLaw.Objects.ObjectRef → CnLaw.Objects.ObjectRef → FactStatus) := (fun actor authorized => .ofBool (actor == authorized)) =>
+        | ADP "由" ,
               { explanation := "对照原文明定的全国人大，而不是一切国家机关。" }
         | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm =>
             model legislator := powerOrgans.npc =>
             { explanation := "全国人大是此句明文指定的立法主体；不扩为其他机关。" }
       | ADP .adjunction condition law  -- AI 层级原文：介词短语·修饰｜以法律
-        | ADP "以" =>
-            model inLegislativeForm : (ObjectId → ObjectId → FactStatus) := (fun instrument expected => .ofBool (instrument == expected)) =>
+        | ADP "以" ,
               { explanation := "分别核对立法形式，不以立法机关正确替代法律形式。" }
         | NOUN "法律" =>
             use_term constitutionalSupremacy.nationalLawTerm as law =>
@@ -96,37 +94,7 @@ formalized_article article31
       | VERB "规定" =>
           model prescribe : ObjectId := ⟨"cn.constitution.art31.prescribeRegime"⟩ =>
             { explanation := "本句规定立法途径，既不设立具体特区，也不直接决定已制定的制度。" }
-      , { description := "具体情况、立法主体及法律形式分别核证；不由本条直接确定某特别行政区应实行的具体制度。",
-          formalization := fun node =>
-            model legislativePath :=
-              (fun who region form evidence =>
-                prescribeSpecialRegionSystem.prescription.activeStatus
-                  (Observation.partyScope .established prescribeSpecialRegionSystem.region region,
-                   Observation.read prescribeSpecialRegionSystem.circumstances evidence,
-                   prescribeSpecialRegionSystem.legislatedBy who prescribeSpecialRegionSystem.legislator,
-                   prescribeSpecialRegionSystem.inLegislativeForm form prescribeSpecialRegionSystem.law,
-                   .ofBool (prescribeSpecialRegionSystem.prescription.effect == prescribeSpecialRegionSystem.prescribe))) =>
-            model legislationOn :
-              (CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → ObjectId →
-               (ObjectId → ObjectId → ObjectId → FactStatus) →
-               (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) →
-               FactStatus) :=
-              (fun who region form regionId proposal classify context =>
-                let target := classify regionId region prescribeSpecialRegionSystem.specialCategory
-                let specific := fun circumstances => context regionId proposal circumstances
-                  prescribeSpecialRegionSystem.particular
-                target.and (legislativePath who region form specific)) =>
-        model prescribedOn :
-            (ObjectId → ObjectId →
-              (CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
-          (fun regionId proposal evidence =>
-            evidence prescribeSpecialRegionSystem.legislator prescribeSpecialRegionSystem.prescribe
-              prescribeSpecialRegionSystem.law regionId proposal) =>
-            model actualImplementationOn :
-              (ObjectId → ObjectId → (ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
-              (fun regionId proposal evidence =>
-                evidence regionId proposal prescribeSpecialRegionSystem.regime
-                  prescribeSpecialRegionSystem.implementedRegime) => node }
+      , { description := "具体情况、立法主体及法律形式分别核证；不由本条直接确定某特别行政区应实行的具体制度。" }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.GeneralPrinciple

@@ -66,14 +66,12 @@ formalized_article article2
             model modality : CnLaw.NKind := .purpose => node }
     | PUNCT "。"
 
-  | S powerOrgans source 2 "2" model exercise : (MediatedAction CnLaw.Objects.ObjectRef) :=
-      ⟨powerOrgans.actor, powerOrgans.action, powerOrgans.statePower,
-        [powerOrgans.npc, powerOrgans.localCongress]⟩
+  | S powerOrgans source 2 "2"
     -- AI 层级原文：句子｜人民行使国家权力的机关是全国人民代表大会和地方各级人民代表大会。
-    | NOUN  -- AI 层级原文：名词短语｜人民行使国家权力的机关
+    | NOUN .nsubj as exercise  -- AI 层级原文：名词短语｜人民行使国家权力的机关
       , { description := "「人民行使国家权力的」限定中心词「机关」；「人民」是行使的主语，「国家权力」是行使的对象。" }
       | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜人民行使国家权力的
-        | NOUN "人民" =>
+        | NOUN "人民" .nsubj =>
             use_term popularSovereignty.peopleTerm as actor =>
                 { explanation := "本款「人民」沿用前款同一政治主体身份，不另设人民或公民名单。"
                   scopeFacets := [⟨"主体范围", "与第一款同一人民；本款不由此认定具体个人或组织可直接行使国家权力。"⟩] }
@@ -82,7 +80,7 @@ formalized_article article2
               ⟨"cn.constitution.art2.exerciseStatePower"⟩ =>
                 { explanation := "「行使」在本款指通过机关行使国家权力，与第三款一般管理公共事务的动作分开。"
                   scopeFacets := [⟨"动作范围", "只界定本款所称的权力行使关系，不单独证明具体权限或程序。"⟩] }
-        | NOUN export_term statePowerTerm  -- AI 层级原文：名词短语｜国家权力
+        | NOUN .obj export_term statePowerTerm  -- AI 层级原文：名词短语｜国家权力
           | NOUN "国家" =>
               model powerState := stateNature.subject =>
                 { explanation := "国家限定权力的归属范围，不是本款行使动作的主体。" }
@@ -100,14 +98,15 @@ formalized_article article2
     | VERB "是" =>
         model identification : NKind := .definition =>
           { explanation := "列明两类行使机关，不授予个案权限。" }
-    | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会和地方各级人民代表大会
+    | NOUN .obj as organs  -- AI 层级原文：名词短语｜全国人民代表大会和地方各级人民代表大会
       | PROPN "全国人民代表大会" export_term npcTerm =>
           model npc : CnLaw.Objects.ObjectRef :=
             (.object CnLaw.Semantics.OrganizationAuthority.npcOrgId) =>
             { explanation := "全国人民代表大会是具名中央机关；「全国人民代表大会」沿用既有机关身份。"
               scopeFacets := [⟨"机关身份", "只引用既有机关标识，不在此核查某一届组成或现实记录。"⟩] }
       | CCONJ "和"
-      | NOUN .conj export_term localCongressTerm  -- AI 层级原文：名词短语｜地方各级人民代表大会
+      | NOUN .conj export_term localCongressTerm model localCongress : CnLaw.Objects.ObjectRef :=
+          .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩  -- AI 层级原文：名词短语｜地方各级人民代表大会
         | NOUN .adjunction export_term localLevelsTerm  -- AI 层级原文：名词短语·修饰｜地方各级
           | NOUN "地方" export_term localLevelTerm =>
               model localLevel : CnLaw.Objects.ObjectId := ⟨"cn.constitution.localLevel"⟩ =>
@@ -119,25 +118,12 @@ formalized_article article2
             | NOUN "级" =>
                 model level : ObjectId := ⟨"cn.constitution.art2.organLevel"⟩ =>
                   { explanation := "层级是范围的一部分；不凭该词枚举具体辖级。" }
-          , { description := "以地方为范围，覆盖被修饰的机关实际具有的各个层级；不固定为人大的层级清单。"
-              formalization := fun node =>
-                model localLevels :=
-                  (powerOrgans.localLevel, powerOrgans.levelQuantifier) =>
-                model localLevelAxes :=
-                  (powerOrgans.localLevel, powerOrgans.level, powerOrgans.levelQuantifier) => node }
+          , { description := "以地方为范围，覆盖被修饰的机关实际具有的各个层级；不固定为人大的层级清单。" }
         | NOUN "人民代表大会" =>
             model localCongressHead : ObjectId := ⟨"prc.local_people_congress"⟩ =>
               { explanation := "中心词为人大，地方各级限定类别，不指某一现实机关。" }
-        , { formalization := fun node =>
-              model localCongress : CnLaw.Objects.ObjectRef :=
-                (.category ⟨"cn.classification.state-organ"⟩ powerOrgans.localCongressHead) => node }
-      , { description := "「是」界定机关范围。两类人大同为人民行使国家权力的机关，不据此断定个案发生或合法。"
-          formalization := fun node =>
-            model organs := powerOrgans.exercise.channels =>
-            model identificationOf :=
-              (powerOrgans.identification, powerOrgans.powerState, powerOrgans.exercise.target, organs) =>
-            model exerciseThrough :=
-              powerOrgans.exercise.matchesRoles => node }
+        , { description := "地方各级限定机关类别，不指一个具名机关。" }
+      , { description := "「是」界定机关范围。两类人大同为人民行使国家权力的机关，不据此断定个案发生或合法。" }
     | PUNCT "。"
 
   | S publicManagement source 2 "3"
@@ -228,11 +214,7 @@ formalized_article article2
                   ⟨"cn.constitution.socialAffairs"⟩ =>
                     { explanation := "「社会事务」是本款第三项管理对象类别，与前两项并列且同样受到依法及方式限定。"
                       scopeFacets := [⟨"事项范围", "具体范围和法定管理程序另依法查核，不由本款创设具体权限。"⟩] }
-      , { description := "本款按人民参与管理的权利理解。三项管理均须核实法律依据和具体方式，缺证不否定权利本身，也不授予机关职权。"
-          formalization := fun node =>
-            model meansScope : (PropertyAttribution ObjectId ObjectId) :=
-              ⟨publicManagement.channels, publicManagement.openMeansScope⟩ =>
-            node }
+      , { description := "本款按人民参与管理的权利理解。三项管理均须核实法律依据和具体方式，缺证不否定权利本身，也不授予机关职权。" }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.GeneralPrinciple

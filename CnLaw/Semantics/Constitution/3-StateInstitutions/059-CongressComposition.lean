@@ -29,24 +29,16 @@ formalized_article article59
   retained_from .enacted1982
   where
   | S composition source 59 "1"  -- AI 层级原文：句子｜全国人民代表大会由省、自治区、直辖市和军队选出的代表组成。
-      ({ conclusion := "全国人大由本版列明的各类单位选出的代表组成。",
-         scopeNote := "本款列名不证明具体选举，也不排除其他法源的独立证据。",
-         value := do
-           guard (units.eraseDups.length == units.length)
-           return (congress, units, compose, electedAt congress) })
-    | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
+      -- 全国人大由本版列明的各类单位选出的代表组成。；本款列名不证明具体选举，也不排除其他法源的独立证据。
+    | PROPN "全国人民代表大会" .nsubj => use_term powerOrgans.npcTerm as congress =>
         { explanation := "复用第二条的全国人大。" }
     | VERB  -- AI 层级原文：动词短语｜由省、自治区、直辖市和军队选出的代表组成
-      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜由省、自治区、直辖市和军队选出的代表
+      | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜由省、自治区、直辖市和军队选出的代表
         | ADP "由", { explanation := "引出组成人员。", value := .term composition.compose }
-        | NOUN model electedAt :=  -- AI 层级原文：名词短语｜省、自治区、直辖市和军队选出的代表
-            (fun (body : ObjectRef) (event person : ObjectId) (unit : ObjectRef)
-                (proof : ObjectId → ObjectId → ObjectRef → ObjectId →
-                  ObjectId → ObjectRef → FactStatus) =>
-              (units.contains unit, proof event person unit elect deputy body))
-          | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜省、自治区、直辖市和军队选出的
+        | NOUN .obl  -- AI 层级原文：名词短语｜省、自治区、直辖市和军队选出的代表
+          | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜省、自治区、直辖市和军队选出的
             | VERB  -- AI 层级原文：动词短语｜省、自治区、直辖市和军队选出
-              | NOUN as units  -- AI 层级原文：名词短语｜省、自治区、直辖市和军队
+              | NOUN .nsubj as units  -- AI 层级原文：名词短语｜省、自治区、直辖市和军队
                 | NOUN "省" =>
                     model province : (ObjectRef) := (.category divisionOutline.system divisionOutline.kindProvince) =>
                       { explanation := "列为代表选出单位，不在此分配名额。" }

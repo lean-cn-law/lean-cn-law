@@ -57,17 +57,8 @@ formalized_article article11
               model individualHead : ObjectId := ⟨"cn.constitution.art11.individualEconomy"⟩ =>
                 { explanation := "旧版有条件分类的个体经济，不等同于全部非公有制经济。" }
           , { formalization := fun node =>
-                model individualEconomy := individualSupplement.individualHead =>
-                model individualCharacterization :
-                  (PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId)) :=
-                  ⟨individualEconomy, (individualSupplement.individualCharacter,
-                    individualSupplement.individualWorkers, individualSupplement.workerAreas)⟩ => node }
-      , { description := "在法律规定范围内的限制作用于所说的城乡劳动者个体经济。",
-          formalization := fun node =>
-            model supplement :
-              (FactStatus × FactStatus × FactStatus → FactStatus) :=
-              (fun (inScope, individualWorkersEconomy, withinLaw) =>
-                inScope.and (individualSupplement.restrictIndividual individualWorkersEconomy withinLaw)) => node }
+                model individualEconomy := individualSupplement.individualHead => node }
+      , { description := "在法律规定范围内的限制作用于所说的城乡劳动者个体经济。" }
     | PUNCT "，"
     | AUX "是" =>
         model assertSupplement :
@@ -87,25 +78,12 @@ formalized_article article11
           | NOUN "经济" =>
               model publicEconomyHead := publicOwnershipFoundation.economicDomain =>
                 { explanation := "中心词指公有制经济领域，不是该所有制的具体资产。" }
-        | PART "的" =>
-            model complementContext : (ObjectId → ObjectId → ObjectId → ObjectId × ObjectId × ObjectId) :=
-              (fun ownership economy ideology => (ownership, economy, ideology)) =>
+        | PART "的",
                 { explanation := "把公有制经济作为补充所指向的对象。" }
       | NOUN "补充" =>
           model supplementRelation : ObjectId := ⟨"cn.constitution.art11.supplementRelation"⟩ =>
             { explanation := "这是旧版规定的制度地位，不表示1999年后的组成部分。" }
-      , { formalization := fun node =>
-            model supplementTarget :
-              (PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId × ObjectId)) :=
-              (individualSupplement.assertSupplement individualSupplement.individualEconomy
-                (individualSupplement.supplementRelation,
-                  individualSupplement.complementContext individualSupplement.complementedPublic
-                    individualSupplement.publicEconomyHead individualSupplement.publicIdeology)) =>
-            model supplementWithSource :
-              (FactStatus → (ObjectId → FactStatus) → (ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
-              (fun force isIndividual covered =>
-                individualSupplement.supplement (force, isIndividual individualSupplement.individualEconomy,
-                  individualSupplement.statutorilyWithin covered)) => node }
+
     | PUNCT "。"
 
   | S permitPrivateEconomy source 11 "3" retained_from .amended1988 through .amended1993
@@ -191,8 +169,7 @@ formalized_article article11
                 model listedPrivateHead := permitPrivateEconomy.privateHead =>
                   { explanation := "是列举中的私营经济一支。" }
           | PART "等" =>
-              model includingOthers : (FactStatus → FactStatus → FactStatus → FactStatus) :=
-                (fun individual privateEconomy other => individual.or (privateEconomy.or other)) =>
+              model includingOthers : CnLaw.Interpretation.EnumerationExtent := .nonExhaustive =>
                   { explanation := "列举不封闭，其他类别仍需归属证据。" }
         | NOUN export_term nonPublicEconomyTerm  -- AI 层级原文：名词短语｜非公有制经济
           | ADJ "非公有制" =>
@@ -204,12 +181,7 @@ formalized_article article11
           , { formalization := fun node =>
                 model nonPublicEconomy := marketComponent.nonPublicHead => node }
     | PUNCT "，"
-    | AUX "是" =>
-        model component :
-          (FactStatus × FactStatus × FactStatus × FactStatus × FactStatus → FactStatus) :=
-          (fun (inScope, individual, privateEconomy, otherNonPublic, withinLaw) =>
-            inScope.and (marketComponent.restrictTo
-              (marketComponent.includingOthers individual privateEconomy otherNonPublic) withinLaw)) =>
+    | AUX "是",
             { explanation := "在法定范围内确立组成部分地位，不是对某项经营的许可。" }
     | NOUN  -- AI 层级原文：名词短语｜社会主义市场经济的重要组成部分
       | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜社会主义市场经济的
@@ -240,28 +212,14 @@ formalized_article article11
       | NOUN "部分" =>
           model componentRole : ObjectId := ⟨"cn.constitution.art11.componentRole"⟩ =>
             { explanation := "主语在总体经济体制中的部分地位，不是该体制的全部。" }
-      , { formalization := fun node =>
-            model componentTarget :
-              (PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId)) :=
-              (marketComponent.partOf marketComponent.marketEconomy (marketComponent.importance,
-                marketComponent.composition, marketComponent.componentRole)) =>
-            model componentFromSource :
-              (FactStatus → (ObjectId → ObjectId → FactStatus) →
-                (ObjectId → ObjectId → ObjectId → FactStatus) → FactStatus) :=
-              (fun force qualifies covered =>
-                marketComponent.component (force,
-                  qualifies marketComponent.listedIndividualHead marketComponent.listedIndividualCharacter,
-                  qualifies marketComponent.listedPrivateHead marketComponent.listedPrivateCharacter,
-                  qualifies marketComponent.nonPublicEconomy marketComponent.nonPublicCharacter,
-                  marketComponent.statutoryRange covered)) => node }
+
     | PUNCT "。"
 
   | S protectRights source 11 "1" retained_from .enacted1982 through .amended1993
     -- AI 层级原文：句子｜国家保护个体经济的合法的权利和利益。
       source 11 "2" retained_from .amended1999
       ({ conclusion := "保护当版所列经济的合法权利和利益。",
-         scopeNote := "旧版首款第二句仅列个体；1999 年移到第二款并列私营，2004 年扩至其他非公有制经济；权利和利益历版都分别核证。",
-         value := some protection })
+         scopeNote := "旧版首款第二句仅列个体；1999 年移到第二款并列私营，2004 年扩至其他非公有制经济；权利和利益历版都分别核证。" })
     | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "国家负有保障职责，不直接指定负责处理个案的机关。" }
     | VERB  -- AI 层级原文：保护个体经济的合法的权利和利益
@@ -380,24 +338,11 @@ formalized_article article11
           | NOUN "经济" =>
               model complementedDomain := publicOwnershipFoundation.economicDomain =>
                 { explanation := "以公有制经济为被补充者，而非某一资产。" }
-        | PART "的" =>
-            model supplementObject := individualSupplement.complementContext =>
+        | PART "的",
                 { explanation := "其后的补充地位以社会主义公有制经济为对象。" }
-      | NOUN "补充" =>
-          model supplement :
-            (FactStatus × FactStatus → FactStatus) :=
-            (fun (inScope, privateEconomy) => inScope.and privateEconomy) =>
+      | NOUN "补充",
               { explanation := "旧第三款定性为补充，不与 1999 年的市场经济组成部分混同。" }
-      , { formalization := fun node =>
-            model supplementRelation :
-              (PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId)) :=
-              (privateSupplement.attributeSupplement privateSupplement.subjectEconomy
-                (privateSupplement.supplementObject privateSupplement.complementedDomain
-                  privateSupplement.complementedOwnership privateSupplement.complementedIdeology)) =>
-            model supplementFromSource :
-              (FactStatus → (ObjectId → ObjectId → FactStatus) → FactStatus) :=
-              (fun withinEdition classifies => privateSupplement.supplement
-                (withinEdition, classifies privateSupplement.subjectEconomy privateSupplement.subjectCharacter)) => node }
+
     | PUNCT "。"
 
   | S protectAndAdministerPrivate source 11 "3" retained_from .amended1988 through .amended1993

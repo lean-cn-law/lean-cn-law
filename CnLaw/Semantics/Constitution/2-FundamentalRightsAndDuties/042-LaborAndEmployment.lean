@@ -147,22 +147,20 @@ formalized_article article42
         , { description := "两项待遇共有发展生产的前提，分别观察履行。" }
     | PUNCT "。"
   | S capableLabor source 42 "3"  -- AI 层级原文：句子｜劳动是一切有劳动能力的公民的光荣职责。
-    | NOUN "劳动" => use_term laborRights.laborTerm as coveredLabor => { explanation := "复用第一款的劳动。" }
-    | VERB "是" =>
-        model links := FactStatus.and =>
-          { explanation := "把劳动归为适格公民的职责。" }
-    | NOUN  -- AI 层级原文：名词短语｜一切有劳动能力的公民的光荣职责
-      | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜一切有劳动能力的公民的
+    | NOUN "劳动" .nsubj => use_term laborRights.laborTerm as coveredLabor => { explanation := "复用第一款的劳动。" }
+    | VERB "是" => model capacityAscription : NormativeAscription := .ascribes => { explanation := "把劳动归为适格公民的职责。" }
+    | NOUN .obj  -- AI 层级原文：名词短语｜一切有劳动能力的公民的光荣职责
+      | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜一切有劳动能力的公民的
         | NOUN  -- AI 层级原文：名词短语｜一切有劳动能力的公民
           | DET "一切" =>
               model everyone : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                 { explanation := "统摄本短语所列范围。" }
-          | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜有劳动能力的
+          | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜有劳动能力的
             | VERB "有" =>
                 model capacityPossession : ObjectId := ⟨"cn.constitution.art42.capacityPossession"⟩ =>
                   { explanation := "核实同一个公民的劳动能力。" }
-            | NOUN  -- AI 层级原文：名词短语｜劳动能力
-              | NOUN "劳动" =>
+            | NOUN .obj  -- AI 层级原文：名词短语｜劳动能力
+              | NOUN "劳动" .nmod =>
                   use_term laborRights.laborTerm as capacityLabor =>
                     { explanation := "劳动是能力的具体领域。" }
               | NOUN "能力" =>
@@ -178,24 +176,13 @@ formalized_article article42
           model honorable : ObjectId := ⟨"cn.constitution.art42.honorable"⟩ =>
             { explanation := "职责的价值表达，不推出处罚。" }
       | NOUN "职责" => model capacityModality : NKind := .duty => { explanation := "有劳动能力的公民的职责。" }
-      , { formalization := fun node =>
-          model capacityDuty :=
-            (ruleFor (capableLabor.capacityModality, capableLabor.coveredLabor)
-              (((fun (a, b, observe) => Observation.onUniversal capableLabor.everyone
-                (capableLabor.links a (FactStatus.and b (observe capableLabor.capacity)))) : FactStatus × FactStatus × (ObjectId → FactStatus) → FactStatus))) =>
-          model capacityFor :=
-            (fun (person : ObjectId) (scope : FactStatus) (classify : ObjectId → ObjectId → FactStatus)
-                (ability : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
-              capacityDuty.activeStatus (scope, classify person citizen,
-                ability person capacityPossession capacityLabor)) => node }
     | PUNCT "。"
   | S conductAtWork source 42 "3"
     -- AI 层级原文：句子｜国营企业和城乡集体经济组织的劳动者都应当以国家主人翁的态度对待自己的劳动。
       ({ conclusion := "核当版两类组织劳动者对待本人劳动的态度。",
-         scopeNote := "1993 年国营改国有。组织性质和劳动关系分别取证，不从职责推定履行。",
-         value := conductAssessment earlier later worker employmentOf eitherEmployer collectiveOrganization urbanRural })
-    | NOUN  -- AI 层级原文：名词短语｜国营企业和城乡集体经济组织的劳动者
-      | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国营企业和城乡集体经济组织的
+         scopeNote := "1993 年国营改国有。组织性质和劳动关系分别取证，不从职责推定履行。" })
+    | NOUN .nsubj  -- AI 层级原文：名词短语｜国营企业和城乡集体经济组织的劳动者
+      | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜国营企业和城乡集体经济组织的
         | NOUN  -- AI 层级原文：名词短语｜国营企业和城乡集体经济组织
           | NOUN through .amended1988 as earlier use_term operateAutonomously.stateRunTerm  -- AI 层级原文：名词短语｜国营企业
             | ADJ "国营" .amod =>
@@ -212,9 +199,7 @@ formalized_article article42
             | NOUN "企业" =>
                 model ownedEnterprise := operateAutonomously.ownedEnterprise =>
                   { explanation := "企业同类不代表性质相同。" }
-          | CCONJ "和" =>
-              model eitherEmployer := FactStatus.or =>
-                { explanation := "两类均列入，个别劳动者所属组织符合其中一类即可。" }
+          | CCONJ "和" .any, { explanation := "两类均列入，个别劳动者所属组织符合其中一类即可。" }
           | NOUN .conj  -- AI 层级原文：名词短语｜城乡集体经济组织
             | NOUN "城乡" =>
                 model urbanRural : ObjectId := ⟨"cn.constitution.art42.urbanRural"⟩ =>
@@ -222,68 +207,36 @@ formalized_article article42
             | NOUN "集体经济组织" =>
                 model collectiveOrganization : ObjectId := ⟨"cn.constitution.art42.collectiveOrganization"⟩ =>
                   { explanation := "另一并列机构类别；须核劳动者与该组织的关系。" }
-        | PART "的" =>
-            model employmentOf : (ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId) :=
-              PropertyAttribution.mk =>
-                { explanation := "确定劳动关系归属。" }
+        | PART "的", { explanation := "确定劳动关系归属。" }
       | NOUN "劳动者" =>
           model worker : ObjectId := ⟨"cn.constitution.art42.worker"⟩ =>
             { explanation := "限定为在上述两类组织劳动的人。" }
-    | VERB model conductAssessment :=  -- AI 层级原文：动词短语｜都应当以国家主人翁的态度对待自己的劳动
-        (fun (earlier later : Option CnLaw.Syntax.SourceNominalFrame) (worker : ObjectId)
-            (employmentOf : ObjectId → ObjectId → PropertyAttribution ObjectId ObjectId)
-            (eitherEmployer : FactStatus → FactStatus → FactStatus) (collectiveOrganization urbanRural : ObjectId) =>
-          (RetainedModelContext.exclusive earlier later).map fun enterprise =>
-            Observation.ruleWithReport
-              (ruleFor (workDuty, attitude)
-                (fun (scope, worker, (employer : ObjectId → ObjectId → FactStatus),
-                    (organization : ObjectId → FactStatus)) =>
-                  Observation.onUniversal allWorkers
-                    (FactStatus.and scope (FactStatus.and worker (eitherEmployer
-                      (Observation.read enterprise employer) (organization collectiveOrganization))))))
-              (fun duty (person employer : ObjectId) (scope : FactStatus)
-                  (works : ObjectId → PropertyAttribution ObjectId ObjectId → FactStatus)
-                  (classify : ObjectId → ObjectId → ObjectId → FactStatus)
-                  (observed : ObjectId → PropertyAttribution ObjectId (ObjectId × ObjectId) →
-                      PropertyAttribution ObjectId (PropertyAttribution ObjectId (ObjectId × ObjectId)) → FactStatus) =>
-                (duty.activeStatus (scope, Observation.read (person, employmentOf worker employer) works,
-                  classify employer, fun kind => Observation.read (employer, kind, urbanRural) classify),
-                 Observation.read (person, laborOf ownLabor (person, self),
-                  mannerOf treat (roleOf attitude (country, master))) observed)))
-      | ADV "都" =>
+    | VERB  -- AI 层级原文：动词短语｜都应当以国家主人翁的态度对待自己的劳动
+      | ADV "都" .advmod =>
           model allWorkers : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "职责及于两类组织的劳动者。" }
-      | AUX "应当" => model workDuty : NKind := .duty => { explanation := "保留该职责的规范表达，不另设处罚。" }
+      | AUX "应当" .aux => model workDuty : NKind := .duty => { explanation := "保留该职责的规范表达，不另设处罚。" }
       | ADP .adjunction .advmod  -- AI 层级原文：介词短语·修饰｜以国家主人翁的态度
-        | ADP "以" =>
-            model mannerOf : (ObjectId → (PropertyAttribution ObjectId (ObjectId × ObjectId)) → PropertyAttribution ObjectId (PropertyAttribution ObjectId (ObjectId × ObjectId))) :=
-              PropertyAttribution.mk =>
-                { explanation := "对待劳动所持的态度。" }
-        | NOUN  -- AI 层级原文：名词短语｜国家主人翁的态度
-          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国家主人翁的
+        | ADP "以", { explanation := "对待劳动所持的态度。" }
+        | NOUN .obl  -- AI 层级原文：名词短语｜国家主人翁的态度
+          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜国家主人翁的
             | NOUN "国家" => model country := stateNature.subject => { explanation := "主人翁所指的国家。" }
             | NOUN "主人翁" =>
                 model master : ObjectId := ⟨"cn.constitution.art42.master"⟩ =>
                   { explanation := "态度措辞不同于生产资产所有权。" }
-            | PART "的" =>
-                model roleOf : (ObjectId → (ObjectId × ObjectId) → PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
-                  PropertyAttribution.mk =>
-                    { explanation := "主人翁修饰态度，不认定所有权。" }
+            | PART "的", { explanation := "主人翁修饰态度，不认定所有权。" }
           | NOUN "态度" =>
               model attitude : ObjectId := ⟨"cn.constitution.art42.attitude"⟩ =>
                 { explanation := "本句描述对待劳动的态度。" }
       | VERB "对待" =>
           model treat : ObjectId := ⟨"cn.constitution.art42.treat"⟩ =>
             { explanation := "对待自己的劳动。" }
-      | NOUN  -- AI 层级原文：名词短语｜自己的劳动
-        | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜自己的
-          | PRON "自己" =>
-              model self : ObjectId := ⟨"cn.constitution.art42.self"⟩ =>
+      | NOUN .obj  -- AI 层级原文：名词短语｜自己的劳动
+        | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜自己的
+          | PRON "自己" .nmod =>
+              model self : ReferentConstraint := (.sameFromDependency .nsubj) =>
                 { explanation := "指当前劳动者本人。" }
-          | PART "的" =>
-              model laborOf : (ObjectId → (ObjectId × ObjectId) → PropertyAttribution ObjectId (ObjectId × ObjectId)) :=
-                PropertyAttribution.mk =>
-                  { explanation := "劳动属于同一劳动者。" }
+          | PART "的", { explanation := "劳动属于同一劳动者。" }
         | NOUN "劳动" => use_term laborRights.laborTerm as ownLabor => { explanation := "同一劳动概念。" }
     | PUNCT "。"
   | S promoteAndReward source 42 "3"  -- AI 层级原文：句子｜国家提倡社会主义劳动竞赛，奖励劳动模范和先进工作者。
@@ -317,7 +270,7 @@ formalized_article article42
     | NOUN .nsubj condition  -- AI 层级原文：名词短语｜国家
       | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as stateActor =>
           { explanation := "国家是本句的规范主体，不由此指定具体实施机关。" }
-    | VERB model encouragementRule := (promoteVolunteering.encouragement, promoteVolunteering.voluntaryCharacter)  -- AI 层级原文：动词短语｜提倡公民从事义务劳动
+    | VERB  -- AI 层级原文：动词短语｜提倡公民从事义务劳动
       | VERB "提倡" =>
           model encouragement : NKind := .other =>
             { explanation := "政策倡导，而不是可强制的义务或处分依据。" }

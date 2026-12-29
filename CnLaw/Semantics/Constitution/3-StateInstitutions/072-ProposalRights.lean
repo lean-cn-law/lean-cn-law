@@ -21,16 +21,18 @@ formalized_article article72
   where
   | S proposal source 72 "1"
     -- AI 层级原文：句子｜全国人民代表大会代表和全国人民代表大会常务委员会组成人员，有权依照法律规定的程序分别提出属于全国人民代表大会和全国人民代表大会常务委员会职权范围内的议案。
-    | NOUN as capacities  -- AI 层级原文：名词短语｜全国人民代表大会代表和全国人民代表大会常务委员会组成人员
+    | NOUN .nsubj as capacities  -- AI 层级原文：名词短语｜全国人民代表大会代表和全国人民代表大会常务委员会组成人员
       | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会代表
-        | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as deputyBody =>
+        , { description := "代表对应全国人民代表大会职权。", pairedWith := some `congressAuthority }
+        | PROPN "全国人民代表大会" .nmod => use_term powerOrgans.npcTerm as deputyBody =>
             { explanation := "沿用第二条的全国人民代表大会。" }
         | NOUN "代表" =>
             use_term composition.deputyTerm as deputy =>
               { explanation := "沿用第五十九条的全国人大代表。" }
       | CCONJ "和", { explanation := "并列两种提出者身份。", value := .term proposal.capacities }
       | NOUN .conj  -- AI 层级原文：名词短语｜全国人民代表大会常务委员会组成人员
-        | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as memberBody =>
+        , { description := "常委会组成人员对应常委会职权。", pairedWith := some `standingAuthority }
+        | PROPN "全国人民代表大会常务委员会" .nmod => use_term standing.npcscTerm as memberBody =>
             { explanation := "沿用第五十七条的全国人大常委会。" }
         | NOUN "组成人员" export_term committeeMemberTerm =>
             model member : ObjectId := ⟨"cn.constitution.art72.committeeMember"⟩ =>
@@ -54,10 +56,7 @@ formalized_article article72
           | NOUN "程序" =>
               model procedure : ObjectId := ⟨"cn.constitution.art72.procedure"⟩ =>
                 { explanation := "具体案件在相应机关遵守的法定程序。" }
-      | ADV "分别" =>
-          model respectively :
-            (List (CnLaw.Objects.ObjectRef × ObjectId) → List CnLaw.Objects.ObjectRef → List ((CnLaw.Objects.ObjectRef × ObjectId) × CnLaw.Objects.ObjectRef)) := List.zip =>
-            { explanation := "按原文前后次序将提出身份与相应职权机关对应起来。" }
+      | ADV "分别" .advmod, { explanation := "提出身份对应相应职权机关；并非交叉组合。" }
       | VERB "提出" =>
           model submit : ObjectId := ⟨"cn.constitution.art72.submit"⟩ =>
             { explanation := "提出的对象是属于对应职权范围的议案。" }
@@ -68,11 +67,15 @@ formalized_article article72
                 { explanation := "判断本议案是否在对应机关的职权范围。" }
           | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会和全国人民代表大会常务委员会职权范围
             | NOUN as authorities  -- AI 层级原文：名词短语｜全国人民代表大会和全国人民代表大会常务委员会
-              | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
-                  { explanation := "沿用第二条的全国人民代表大会。" }
+              | NOUN
+                , { description := "与全国人大代表的身份相对应。", syntaxRef := some `congressAuthority }
+                | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
+                    { explanation := "沿用第二条的全国人民代表大会。" }
               | CCONJ "和", { explanation := "并列两个职权机关。", value := .term proposal.authorities }
-              | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as standingCommittee =>
-                  { explanation := "沿用第五十七条的全国人大常委会。" }
+              | NOUN .conj
+                , { description := "与常委会组成人员身份相对应。", syntaxRef := some `standingAuthority }
+                | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as standingCommittee =>
+                    { explanation := "沿用第五十七条的全国人大常委会。" }
             | NOUN "职权" =>
                 model authority : ObjectId := ⟨"cn.constitution.art72.authority"⟩ =>
                   { explanation := "用机关的职权检验议案范围。" }
@@ -82,18 +85,7 @@ formalized_article article72
           | PART "内", { explanation := "属于职权范围的内部。", value := .term proposal.scope }
           | PART "的", { explanation := "前面整支限定议案。", value := .term proposal.belongs }
         | NOUN "议案" => model bill := billWork.bill => { explanation := "与第七十条同为议案。" }
-      , { formalization := fun node =>
-          model routes :=
-            (proposal.respectively proposal.capacities proposal.authorities) =>
-          model maySubmitAt :=
-            (fun (person motion : ObjectId) (capacity : CnLaw.Objects.ObjectRef × ObjectId) (body : CnLaw.Objects.ObjectRef)
-                (holdsRole : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → FactStatus)
-                (within : CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
-                (procedure : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
-              FactStatus.all [.ofBool (routes.contains (capacity, body)),
-                holdsRole person capacity.1 capacity.2,
-                within body motion proposal.bill proposal.authority proposal.scope,
-                procedure person body motion proposal.submit proposal.statute proposal.procedure]) => node }
+
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.ProposalRights

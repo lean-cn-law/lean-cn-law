@@ -67,16 +67,7 @@ formalized_article article66
             | NOUN "常务委员会" => use_term standing.npcscTerm as electedBody =>
                 { explanation := "这一选举的目标是新一届全国人大常委会。" }
         | PART "为止"
-      , { formalization := fun node =>
-          model continuesAt :
-              (ObjectId → ObjectId → ObjectId → ObjectId →
-                (ObjectId → ObjectId → ObjectId → CnLaw.Objects.ObjectRef → ObjectId → CnLaw.Objects.ObjectRef → FactStatus) →
-                FactStatus) :=
-            (fun event outgoing incomingCongress incomingCommittee observed =>
-              if outgoing == incomingCommittee then .undetermined
-              else duration.completion
-                (observed event outgoing incomingCongress duration.successorElector
-                  incomingCommittee duration.electedBody)) => node }
+
     | PUNCT "。"
   | S consecutiveTenure source 66 "2"  -- AI 层级原文：句子｜委员长、副委员长连续任职不得超过两届。
     | NOUN .nsubj  -- AI 层级原文：名词短语｜委员长、副委员长

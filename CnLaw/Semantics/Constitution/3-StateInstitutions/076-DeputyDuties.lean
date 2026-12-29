@@ -98,34 +98,7 @@ formalized_article article76
           | NOUN "实施" =>
               model implementation : ObjectId := ⟨"cn.constitution.art76.implementation"⟩ =>
                 { explanation := "须核对被协助的实施行为。" }
-      , { formalization := fun node =>
-          model duties :
-            (List (ObjectId × List ObjectId × Option ObjectId × Bool)) :=
-              [(publicDuty.observe, publicDuty.provisions, some publicDuty.exemplary, false),
-                (publicDuty.keep, [publicDuty.secret], none, false),
-                (publicDuty.assist, publicDuty.implementationBasis, some publicDuty.implementation, true)] =>
-          model appliesAt :=
-            (fun (person event action : ObjectId)
-                (holds : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → FactStatus)
-                (participated : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
-              match duties.find? (fun rule => rule.1 == action) with
-              | none => FactStatus.negated
-              | some (_, _, _, hasActivity) =>
-                let holder := holds person publicDuty.statusCongress publicDuty.statusDeputy
-                if hasActivity then holder.and
-                  (FactStatus.any (publicDuty.activities.map
-                    (participated person event publicDuty.participation)))
-                else holder) =>
-          model fulfillmentAt :=
-            (fun (person event action : ObjectId)
-                (holds : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → FactStatus)
-                (participated : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
-                (proof : ObjectId → ObjectId → ObjectId → ObjectId → Option ObjectId → FactStatus) =>
-              match duties.find? (fun rule => rule.1 == action) with
-              | none => FactStatus.negated
-              | some (_, targets, quality, _) =>
-                (appliesAt person event action holds participated).and
-                  (FactStatus.all (targets.map fun target => proof person event action target quality))) => node }
+
     | PUNCT "。"
   | S publicContact source 76 "2"
     -- AI 层级原文：句子｜全国人民代表大会代表应当同原选举单位和人民保持密切的联系，听取和反映人民的意见和要求，努力为人民服务。
@@ -194,22 +167,7 @@ formalized_article article76
         | VERB "服务" =>
             model serve : ObjectId := ⟨"cn.constitution.art76.serve"⟩ =>
               { explanation := "应努力为人民服务。" }
-      , { formalization := fun node =>
-          model duties :
-            (List (ObjectId × List ObjectId × Option ObjectId × ObjectId)) :=
-              ([(publicContact.maintain, publicContact.contacts, some publicContact.close, publicContact.contactRelation)] ++
-              (publicContact.responseActions.map fun action =>
-                (action, publicContact.feedback, none, publicContact.sourcePeople)) ++
-              [(publicContact.serve, [publicContact.beneficiaries], some publicContact.effort, publicContact.beneficiaries)]) =>
-          model fulfillmentAt :=
-            (fun (person event action target : ObjectId)
-                (holds : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → FactStatus)
-                (proof : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → Option ObjectId → FactStatus) =>
-              match duties.find? (fun duty => duty.1 == action && duty.2.1.contains target) with
-              | none => FactStatus.negated
-              | some (_, _, quality, context) =>
-                (holds person publicContact.contactCongress publicContact.contactDeputy).and
-                  (proof person event action target context quality)) => node }
+
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.DeputyDuties

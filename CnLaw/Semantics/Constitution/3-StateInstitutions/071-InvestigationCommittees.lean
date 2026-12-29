@@ -85,21 +85,7 @@ formalized_article article71
           | NOUN "决议" =>
               model resolution : ObjectId := ⟨"cn.constitution.art71.resolution"⟩ =>
                 { explanation := "决议与组织调查是不同动作。" }
-      , { formalization := fun node =>
-          model organizeAt :=
-            (fun (actor : CnLaw.Objects.ObjectRef) (issue caseId : ObjectId)
-                (assessed : CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → FactStatus)
-                (specific : ObjectId → ObjectId → ObjectId → FactStatus) =>
-              FactStatus.all [.ofBool (inquiry.authorities.contains actor),
-                assessed actor caseId issue inquiry.organizationNecessity,
-                specific caseId issue inquiry.specific]) =>
-          model resolutionAt :=
-            (fun (actor commission : CnLaw.Objects.ObjectRef) (caseId report resolution : ObjectId)
-                (received : CnLaw.Objects.ObjectRef → CnLaw.Objects.ObjectRef → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → ObjectId → FactStatus)
-                (corresponds : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) =>
-              FactStatus.all [.ofBool (inquiry.authorities.contains actor),
-                received actor commission inquiry.reportOwner caseId report inquiry.report,
-                corresponds caseId report resolution inquiry.correspondence]) => node }
+
     | PUNCT "。"
   | S materials source 71 "2"
     -- AI 层级原文：句子｜调查委员会进行调查的时候，一切有关的国家机关、社会团体和公民都有义务向它提供必要的材料。
@@ -156,18 +142,7 @@ formalized_article article71
         | NOUN "材料" =>
             model material : ObjectId := ⟨"cn.constitution.art71.material"⟩ =>
               { explanation := "具体材料须按本次调查核验。" }
-      , { formalization := fun node =>
-          model owesAt :=
-            (fun (supplier : ObjectId) (commission recipient : CnLaw.Objects.ObjectRef) (caseId material : ObjectId)
-                (category : ObjectId → ObjectId → FactStatus)
-                (active : CnLaw.Objects.ObjectRef → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → FactStatus)
-                (related : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → FactStatus)
-                (necessary : ObjectId → CnLaw.Objects.ObjectRef → ObjectId → ObjectId → FactStatus) =>
-              FactStatus.all [.ofBool (recipient == commission),
-                FactStatus.any (materials.suppliers.map (category supplier)),
-                active commission materials.receiver caseId materials.investigate,
-                related supplier commission caseId materials.relation,
-                necessary material commission caseId materials.materialNecessity]) => node }
+
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.InvestigationCommittees

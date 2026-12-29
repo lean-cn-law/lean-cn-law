@@ -143,11 +143,7 @@ formalized_article article22
               model publicCulture : ObjectId := ⟨"cn.constitution.art22.publicCulture"⟩ =>
                 { explanation := "群众性限制此项活动，不倒挂为前项各文化机构的设立条件。" }
       , { formalization := fun node =>
-            model modality : NKind := .duty =>
-            model narrowerGoals :
-              (SyntaxModelAlternative true (fun (all : Bool) (_ : Unit) => all)) :=
-              { key := `onlyLiterature, model := false, evidence := .different () (by decide) } =>
-            node }
+        model modality : NKind := .duty => node }
     | PUNCT "。"
 
   | S protectHeritage source 22 "2"  -- AI 层级原文：句子｜国家保护名胜古迹、珍贵文物和其他重要历史文化遗产。
