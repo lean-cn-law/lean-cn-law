@@ -49,6 +49,38 @@ def Cursor.nominalOwner (c : Cursor s) : Except Failure (Option ObjectId) := do
         result := some (← (← child.nominalHead).objectId)
   return result
 
+/-- An attribution preserves one local edge, including the selected source
+of each argument. Nested arguments remain selectable in their own right. -/
+structure Attribution (s : Selected db key) where
+  private mk ::
+  subject : Cursor s
+  properties : List (Cursor s)
+
+omit [DecidableEq E] in
+private def argument (node : Cursor s) : Except Failure (Cursor s) := do
+  if node.node.row.grammar.attachment != .adjunction then return node
+  let some children := node.children | throw .invalidTree
+  let [content] := children.filter (·.node.row.grammar.category != .lex .PART) | throw .conflict
+  unless content.node.row.grammar.dependency.isNone do throw .wrongSource
+  return content
+
+def Cursor.attribution (c : Cursor s) : Except Failure (Attribution s) := do
+  let .attribution arity ← c.operation | throw .missingField
+  let some children := c.children | throw .invalidTree
+  let parts := children.filter fun part =>
+    ![.lex .PUNCT,.lex .CCONJ,.lex .PART].contains part.node.row.grammar.category
+  let (heads, qualifiers) := parts.partition (·.node.row.grammar.dependency.isNone)
+  let [subject] := heads | throw .conflict
+  if qualifiers.isEmpty || !arity.all (· == qualifiers.length) then throw .invalidTree
+  unless subject.node.row.grammar.attachment == .projection &&
+      qualifiers.all (fun child => [some UD.DepRel.nmod, some .amod, some .compound, some .acl].contains
+        child.node.row.grammar.dependency) do throw .wrongSource
+  let properties ← qualifiers.mapM argument
+  for part in subject :: properties do
+    if let .ok (.attribution _) := part.operation then continue
+    discard part.objectId
+  return ⟨subject,properties⟩
+
 structure Apposition (s : Selected db key) where
   private mk ::
   head : Cursor s
@@ -70,12 +102,41 @@ private def syntaxEndpoint (source : Selected db key) (name : Lean.Name) :
   return endpoint
 
 omit [DecidableEq E] in
+private def directApposition (head : Cursor s) : Except Failure (Apposition s) := do
+  let mut host := head
+  for _ in [head.id:s.record.tree.index.nodes.size] do
+    let g := host.node.row.grammar
+    unless g.category == .lex .NOUN && g.attachment == .projection &&
+        g.dependency.isNone && g.details.confirmedApposition.isNone do throw .wrongSource
+    let some parent := host.parent? | throw .missingField
+    unless parent.node.row.grammar.category == .lex .NOUN do throw .wrongSource
+    let some children := parent.children | throw .invalidTree
+    let parts := children.filter (·.node.row.grammar.category != .lex .PUNCT)
+    if parts.any (·.node.row.grammar.dependency == some .appos) then
+      let [anchor, supplement] := parts | throw .conflict
+      let label := supplement.node.row.grammar
+      unless anchor.id == host.id && label.dependency == some .appos &&
+          label.category == g.category && host.id < supplement.node.start &&
+          (← host.nominalHead).id == head.id do throw .wrongSource
+      let some [marker, content] := supplement.children | throw .missingEvidence
+      unless marker.node.row.grammar.dependency == some .advmod &&
+          marker.node.row.grammar.category == .lex .ADV &&
+          content.node.row.grammar.category == g.category &&
+          content.node.row.grammar.dependency.isNone do throw .wrongSource
+      let some [binding] := marker.node.row.value | throw .missingEvidence
+      let some (.appositionReading reading) := binding.meaning | throw .missingEvidence
+      return ⟨head,host,supplement,parent,reading⟩
+    host := parent
+  throw .missingField
+
+omit [DecidableEq E] in
 /-- The supplement must be attached to the same governor as the
 designated nominal, directly or through its adposition. A matching
 label elsewhere in the sentence supplies no attachment evidence. -/
 def Cursor.apposition (head : Cursor s) : Except Failure (Apposition s) := do
   let some host := head.parent? | throw .missingField
   let g := host.node.row.grammar
+  if g.details.confirmedApposition.isNone then return ← directApposition head
   let some name := g.details.syntaxRef | throw .missingField
   let some edge := g.details.confirmedApposition | throw .missingEvidence
   unless (← syntaxEndpoint s name).id == host.id && (← host.nominalHead).id == head.id do

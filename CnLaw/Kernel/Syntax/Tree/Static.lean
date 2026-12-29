@@ -354,26 +354,6 @@ def Cursor.operation (c : Cursor source) : Except Failure SourceOperation := do
   let some (.operation op) := (← c.bound).meaning | throw .missingField
   return op
 
-/-- The arguments are checked occurrences within the declared clause.
-No function stored at the source node can select extra operands. -/
-def Cursor.attribution (c subject : Cursor source) (properties : List (Cursor source)) :
-    Except Failure (Objects.PropertyAttribution Objects.ObjectId (List Objects.ObjectId)) := do
-  let .attribution arity ← c.operation | throw .missingField
-  if properties.isEmpty || !arity.all (· == properties.length) then throw .invalidTree
-  let ids := subject.id :: properties.map (·.id)
-  unless ids.Nodup do throw .conflict
-  unless ids.all (fun i => c.node.start ≤ i && i < c.id) do throw .wrongSource
-  let some children := c.children | throw .invalidTree
-  let parts := children.filter fun part =>
-    ![UD.UPOS.PUNCT,.CCONJ,.PART].contains part.node.row.grammar.pos
-  let (heads, qualifiers) := parts.partition (·.node.row.grammar.dependency.isNone)
-  unless heads.map (·.id) == [subject.id] && qualifiers.map (·.id) == properties.map (·.id) &&
-      qualifiers.all (fun child => [some UD.DepRel.nmod, some .amod, some .compound, some .acl].contains
-        child.node.row.grammar.dependency) do throw .wrongSource
-  let some holder := subject.identity | throw .missingEvidence
-  let some values := properties.mapM Cursor.identity | throw .missingEvidence
-  return ⟨holder,values⟩
-
 /-- Each ascribed position retains its occurrence and only those modifiers
 whose distribution is established for this member. -/
 structure Position (s : Selected registry key) where

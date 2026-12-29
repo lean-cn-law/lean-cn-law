@@ -1,4 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
+import CnLaw.Kernel.Syntax.Tree.Nominal
 
 /-! Synthetic same-grammar ascription. The local harness feeds the existing
 sentence parser to the data lowering without registering an author command. -/
@@ -294,10 +295,12 @@ private def checkLocal : Bool := Id.run do
   let .ok child := right.cursor.descendant `predication.indirect | return false
   let .error .wrongSource := wrong.cursor.descendant `predication.bad | return false
   let .error .incompatibleEffects := rule o | return false
-  let .ok result := c.cursor.attribution o.cursor [p.cursor] | return false
-  let .error .wrongSource := c.cursor.attribution p.cursor [o.cursor] | return false
-  let .error .wrongSource := c.cursor.attribution o.cursor [child] | return false
-  return result.subject == ⟨"subject"⟩ && result.property == [⟨"property"⟩]
+  let .ok result := c.cursor.attribution | return false
+  let [property] := result.properties | return false
+  let matchesRoles := fun (holder feature : Cursor s) =>
+    result.subject.id == holder.id && property.id == feature.id
+  return matchesRoles o.cursor p.cursor && !matchesRoles p.cursor o.cursor && !matchesRoles o.cursor child &&
+    result.subject.identity == some ⟨"subject"⟩ && property.identity == some ⟨"property"⟩
 
 #guard checkLocal
 
