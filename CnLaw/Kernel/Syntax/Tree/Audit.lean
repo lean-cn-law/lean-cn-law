@@ -46,6 +46,11 @@ per-clause function or reading the model from a different edition. -/
 def Cursor.typedTarget {s : Selected db key} (c : Cursor s) : Except Failure (Cursor s) := do
   let [name] := c.node.row.grammar.references.filterMap (fun link => match link with
     | .termAtType name => some name | _ => none) | throw .missingField
+  let some root := s.record.tree.index.nodes.back? | throw .invalidTree
+  if root.row.names.head? == some name then
+    let localName ← s.fieldName name
+    if localName != name && s.record.tree.index.named.contains localName then throw .conflict
+    return (← query s name).cursor
   return (← query s (← s.fieldName name)).cursor
 
 /-- A use of another sentence's definition never supplies a source

@@ -3,7 +3,7 @@ import CnLaw.Kernel.Syntax.Reference.Selected
 import CnLaw.Kernel.Syntax.Tree.Attachments
 import CnLaw.Kernel.Syntax.Tree.Powers
 import CnLaw.Semantics.Constitution.History
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.GeneralPrinciples.SystemReadings
 import CnLaw.Semantics.Shared.ActionVocabulary
 
 /-! Source discovery is independent of the printed name of the Lean module.

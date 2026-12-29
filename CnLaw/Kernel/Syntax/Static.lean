@@ -1,6 +1,5 @@
 import Std.Data.TreeSet.Basic
-import CnLaw.Kernel.Normative.Conditions
-import CnLaw.Kernel.Source.LawSource
+import CnLaw.Kernel.Syntax.Source.Program
 import CnLaw.Kernel.Temporal.Edition.Index
 
 /-! Static source trees. The compiler emits postorder rows, never executable
@@ -9,32 +8,6 @@ neither the review language nor the elaborator. -/
 namespace CnLaw.Syntax.Static
 
 open CnLaw.Organization CnLaw.LawSource
-
-/-- A branch consumes the immediately preceding complete subtrees.
-Leaves carry the exact printed material, including punctuation. -/
-inductive Shape where
-  | token (text : String)
-  | branch (arity : Nat)
-  deriving DecidableEq
-
-/-- Scope of the direct edge to the parent. A separate rule never supplies
-a premise to its sibling. An exception blocks only its governing scope. -/
-inductive Use where
-  | premise | exception | independent
-  deriving DecidableEq
-
-structure Row (Grammar Value : Type) where
-  shape : Shape
-  grammar : Grammar
-  names : List Lean.Name := []
-  value : Option Value := none
-  input : Option Lean.Name := none
-  group : Option ConditionGrouping := none
-  use : Use := .premise
-  exports : List Lean.Name := []
-  deriving DecidableEq
-
-abbrev Program (Grammar Value : Type) := List (Row Grammar Value)
 
 /-- Offsets are character offsets in the selected quotation, end exclusive.
 IDs are postorder indices local to one realized shape. -/

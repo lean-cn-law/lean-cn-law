@@ -111,6 +111,7 @@ import CnLaw.Kernel.Syntax.Source.DeclaredGeometry
 import CnLaw.Kernel.Syntax.Source.EditionRegistry
 import CnLaw.Kernel.Syntax.Source.FixedRetained
 import CnLaw.Kernel.Syntax.Source.Lineage
+import CnLaw.Kernel.Syntax.Source.Program
 import CnLaw.Kernel.Syntax.Source.Query
 import CnLaw.Kernel.Syntax.Source.Query.Validation
 import CnLaw.Kernel.Syntax.Source.SentenceAddress
@@ -1444,6 +1445,7 @@ import CnLaw.Semantics.Constitution.EditionRegistry
 import CnLaw.Semantics.Constitution.Editions
 import CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions
 import CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans
+import CnLaw.Semantics.Constitution.GeneralPrinciples.SystemReadings
 import CnLaw.Semantics.Constitution.History
 import CnLaw.Semantics.Constitution.StateInstitutions.CentralMilitaryCommission
 import CnLaw.Semantics.Constitution.StateInstitutions.HistoricalCentralInstitutions

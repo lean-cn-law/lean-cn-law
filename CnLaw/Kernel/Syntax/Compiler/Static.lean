@@ -1,6 +1,6 @@
 import CnLaw.Kernel.Syntax.Compiler.Address
 import CnLaw.Kernel.Syntax.Tree.Data
-import CnLaw.Kernel.Syntax.Source.Changes
+import CnLaw.Kernel.Syntax.Source.Program
 
 /-! One lowering to data, using the existing article grammar. Semantic
 declarations are typechecked at their occurrence. No generated readers. -/

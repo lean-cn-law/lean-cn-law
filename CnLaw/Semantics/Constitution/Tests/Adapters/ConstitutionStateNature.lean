@@ -1,6 +1,6 @@
 -- @audit-support
 import CnLaw.Semantics.Constitution.Tests.Adapters.Reviewed
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.GeneralPrinciples.SystemReadings
 
 /-! Compare the four 2018 records using the compiled sentence, its own
 modality and the typed roles. The independent extraction enters only at

@@ -1,29 +1,8 @@
 import CnLaw.Kernel.Syntax.Static
-import CnLaw.Kernel.Temporal.Edition.Ordinals
 
 /-! A sentence changes only at its own structural cuts. Chronological
 selection remains with Edition.WindowIndex. An ordinal is never a time. -/
 namespace CnLaw.Syntax.Static
-
-/-- Closed ordinals in the shared registered domain. -/
-structure Interval where
-  first : Nat
-  last : Nat
-  deriving DecidableEq
-
-def Interval.contains (w : Interval) (atIndex : Nat) : Bool :=
-  w.first ≤ atIndex && atIndex ≤ w.last
-
-/-- Missing bound names deliberately produce an invalid interval. -/
-def Interval.ofBounds {E : Type} (domain : Edition.EditionOrdinals E)
-    (first last : Option E) : Interval :=
-  ⟨(first.map domain.ordinal).getD 0, (last.map domain.ordinal).getD (domain.size - 1)⟩
-
-structure TimedRow (Grammar Value : Type) where
-  row : Row Grammar Value
-  window : Option Interval := none
-  labels : List (Interval × Grammar) := []
-  requireLabel : Bool := false
 
 variable {G V E : Type}
 
@@ -138,26 +117,6 @@ def register (reference : E → Option Edition.Reference)
       let changes ← entry.plan.get
       let tree ← changes.treeAt edition
       return ⟨site, tree⟩ }
-
-/-- Printed numbering and paragraph paths change independently. -/
-structure Sentence (G V : Type) where
-  owner : Lean.Name
-  numbers : List (Interval × ArticleId)
-  addresses : List (Interval × LawSource.ArticlePosition)
-  scope : Interval
-  inserted : Bool
-  rows : List (TimedRow G V)
-  conclusion : Option String := none
-  scopeNote : Option String := none
-
-structure Article (E G V : Type) where
-  instrument : String
-  name : Lean.Name
-  domain : Edition.EditionOrdinals E
-  scope : Interval
-  sentences : List (Sentence G V)
-  /-- Namespace for declaration lookup only. Never used as legal identity. -/
-  symbols : Lean.Name := .anonymous
 
 /-- Legal keys use the printed source symbol, never the Lean namespace.
 Simple identifiers need no pretty-printer or escaping. Keeping this case

@@ -1,0 +1,75 @@
+import CnLaw.Kernel.Normative.Conditions
+import CnLaw.Kernel.Source.LawSource
+import CnLaw.Kernel.Temporal.Edition.Ordinals
+
+/-! Static declarations shared by the author command and selected-source
+queries. This module does not interpret conditions or build a registry. -/
+namespace CnLaw.Syntax.Static
+
+/-- A branch consumes the immediately preceding complete subtrees.
+Leaves carry the exact printed material, including punctuation. -/
+inductive Shape where
+  | token (text : String)
+  | branch (arity : Nat)
+  deriving DecidableEq
+
+/-- Scope of the direct edge to the parent. A separate rule never supplies
+a premise to its sibling. An exception blocks only its governing scope. -/
+inductive Use where
+  | premise | exception | independent
+  deriving DecidableEq
+
+structure Row (Grammar Value : Type) where
+  shape : Shape
+  grammar : Grammar
+  names : List Lean.Name := []
+  value : Option Value := none
+  input : Option Lean.Name := none
+  group : Option ConditionGrouping := none
+  use : Use := .premise
+  exports : List Lean.Name := []
+  deriving DecidableEq
+
+abbrev Program (Grammar Value : Type) := List (Row Grammar Value)
+
+/-- Closed ordinals in the shared registered domain. -/
+structure Interval where
+  first : Nat
+  last : Nat
+  deriving DecidableEq
+
+def Interval.contains (w : Interval) (atIndex : Nat) : Bool :=
+  w.first ≤ atIndex && atIndex ≤ w.last
+
+/-- Missing bound names deliberately produce an invalid interval. -/
+def Interval.ofBounds {E : Type} (domain : Edition.EditionOrdinals E)
+    (first last : Option E) : Interval :=
+  ⟨(first.map domain.ordinal).getD 0, (last.map domain.ordinal).getD (domain.size - 1)⟩
+
+structure TimedRow (Grammar Value : Type) where
+  row : Row Grammar Value
+  window : Option Interval := none
+  labels : List (Interval × Grammar) := []
+  requireLabel : Bool := false
+
+/-- Printed numbering and paragraph paths change independently. -/
+structure Sentence (G V : Type) where
+  owner : Lean.Name
+  numbers : List (Interval × ArticleId)
+  addresses : List (Interval × LawSource.ArticlePosition)
+  scope : Interval
+  inserted : Bool
+  rows : List (TimedRow G V)
+  conclusion : Option String := none
+  scopeNote : Option String := none
+
+structure Article (E G V : Type) where
+  instrument : String
+  name : Lean.Name
+  domain : Edition.EditionOrdinals E
+  scope : Interval
+  sentences : List (Sentence G V)
+  /-- Namespace for declaration lookup only. Never used as legal identity. -/
+  symbols : Lean.Name := .anonymous
+
+end CnLaw.Syntax.Static
