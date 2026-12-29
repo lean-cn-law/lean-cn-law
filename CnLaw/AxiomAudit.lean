@@ -234,6 +234,9 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Allocation.waterfallTiers_prefix_indep
 #print axioms CnLaw.Allocation.waterfallTiers_strict_priority
 #print axioms CnLaw.Allocation.waterfallTiers_surplus_conserved
+-- CnLaw.Kernel.Normative.Conditions
+#print axioms CnLaw.Syntax.ConditionAssessment.exception_status
+#print axioms CnLaw.Syntax.ConditionAssessment.group_status
 -- CnLaw.Kernel.Normative.Norm
 #print axioms CnLaw.Coverage.complete_of_readComplete
 #print axioms CnLaw.Coverage.exists_read_of_readComplete
