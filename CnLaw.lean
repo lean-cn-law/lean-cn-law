@@ -102,6 +102,7 @@ import CnLaw.Kernel.Syntax.Reference.Interpretations
 import CnLaw.Kernel.Syntax.Reference.PredicativeReference
 import CnLaw.Kernel.Syntax.Reference.Terminology
 import CnLaw.Kernel.Syntax.Source.Article
+import CnLaw.Kernel.Syntax.Source.Branch
 import CnLaw.Kernel.Syntax.Source.Changes
 import CnLaw.Kernel.Syntax.Source.Continuity
 import CnLaw.Kernel.Syntax.Source.DeclaredGeometry
@@ -118,6 +119,7 @@ import CnLaw.Kernel.Syntax.Tree.ClassifiedDuty
 import CnLaw.Kernel.Syntax.Tree.Collective
 import CnLaw.Kernel.Syntax.Tree.Competition
 import CnLaw.Kernel.Syntax.Tree.Completion
+import CnLaw.Kernel.Syntax.Tree.Continuity
 import CnLaw.Kernel.Syntax.Tree.Coordination
 import CnLaw.Kernel.Syntax.Tree.Core
 import CnLaw.Kernel.Syntax.Tree.Data

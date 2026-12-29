@@ -1,3 +1,4 @@
+import CnLaw.Kernel.Syntax.Source.Branch
 import CnLaw.Kernel.Syntax.Source.Query
 import CnLaw.Kernel.Syntax.Tree.Retained
 import CnLaw.Kernel.Syntax.Source.DeclaredGeometry
@@ -161,17 +162,6 @@ def ArticleSentence.interpretiveSourceSpan (sentence : ArticleSentence) (excerpt
   ⟨sentence.reviewTokens, excerpt⟩
 
 abbrev Article (Edition : Type) := Edition → List ArticleSentence
-
-/-- Local endpoints share an event name, never a Lean import of the peer article. -/
-inductive BranchChange where
-  | retained | revised | split | merged | inserted | removed
-  deriving DecidableEq
-
-structure BranchMark where
-  group : Lean.Name
-  change : BranchChange
-  path : List Nat
-  deriving DecidableEq
 
 /-- AI: Public provenance for a typed reference; the semantic value remains in its model. -/
 structure FieldUseSource where

@@ -1,4 +1,4 @@
-import CnLaw.Kernel.Syntax.Source.Lineage
+import CnLaw.Kernel.Syntax.Source.Branch
 import CnLaw.Kernel.Syntax.Source.Article
 import Linglib.Core.Data.RoseTree.ReplaceAt
 
@@ -78,16 +78,6 @@ def ReadingTree.replaceForEdition? (before : ReadingTree) (changed : ChildPath) 
       before.reading.source.provision.edition != nextReading.source.provision.edition do none
   let nextTree ← before.tree.replaceAt? replacement changed
   ReadingTree.bind? nextTree nextReading
-
-structure SubtreeTransition where
-  priorSource : CnLaw.LawSource.SourceText
-  nextSource : CnLaw.LawSource.SourceText
-  priorSpan : Nat × Nat
-  nextSpan : Nat × Nat
-  sameWording : Bool
-  sameShape : Bool
-  pathChanged : Bool
-  contextChanged : Bool
 
 private def comparedFragments? (before after : ReadingTree) (fromPath toPath : ChildPath) :
     Option SubtreeTransition := do
@@ -312,25 +302,10 @@ def LineagePlan.fromTrees? (prior next : LineageSide) : Option LineagePlan := do
         (⟨row.source.provision.article, row.legacyDeclarationKey, mark.path⟩ : LineageNode))
   let left := collect prior next.edition
   let right := collect next prior.edition
-  let mut changes : List (Lineage LineageNode) := (next.rows.filter (·.inserted)).map fun row =>
+  let added : List (Lineage LineageNode) := (next.rows.filter (·.inserted)).map fun row =>
     .inserted ⟨row.source.provision.article, row.legacyDeclarationKey, []⟩
-  for group in ((left ++ right).map Prod.fst).eraseDups do
-    guard (!group.isAnonymous)
-    let endpoints := fun (rows : List (Lean.Name × BranchChange × LineageNode)) =>
-      rows.filterMap fun (g, k, n) => if g == group then some (k,n) else none
-    let a := endpoints left
-    let b := endpoints right
-    let [kind] := ((a ++ b).map Prod.fst).eraseDups | none
-    let event : Lineage LineageNode ← match kind, a.map Prod.snd, b.map Prod.snd with
-      | .retained, [x], [y] => pure (.retained x y)
-      | .revised, [x], [y] => pure (.revised x y)
-      | .inserted, [], [y] => pure (.inserted y)
-      | .removed, [x], [] => pure (.removed x)
-      | .split, [x], y :: z :: rest => pure (.split x y z rest)
-      | .merged, x :: y :: rest, [z] => pure (.merged x y z rest)
-      | _, _, _ => none
-    changes := event :: changes
-  let plan : LineagePlan := ⟨prior, next, changes.reverse⟩
+  let changes ← Lineage.fromMarks? left right added
+  let plan : LineagePlan := ⟨prior, next, changes⟩
   guard plan.complete
   return plan
 
