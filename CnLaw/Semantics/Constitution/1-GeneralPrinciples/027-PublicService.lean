@@ -222,7 +222,6 @@ formalized_article article27
 
   | S constitutionalOath source 27 "3" retained_from .amended2018
     -- AI 层级原文：句子｜国家工作人员就职时应当依照法律规定公开进行宪法宣誓。
-    model oath
     | NOUN .nsubj condition stateWorker use_term widerEducation.stateWorkerTerm  -- AI 层级原文：名词短语｜国家工作人员
       | NOUN .compound  -- AI 层级原文：名词短语·修饰｜国家工作
         | NOUN "国家" .compound =>

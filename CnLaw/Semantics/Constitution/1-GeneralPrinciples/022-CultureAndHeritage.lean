@@ -55,7 +55,7 @@ formalized_article article22
                       { explanation := "面向社会主义的另一服务目标。" }
             | PART "的",
                 { explanation := "两项目标共同限定选定读法中的事业范围。" }
-          | NOUN as serviceScope : (List SourceNominalFrame)
+          | NOUN as serviceScope
             -- AI 层级原文：名词短语｜文学艺术事业、新闻广播电视事业、出版发行事业、图书馆博物馆文化馆和其他文化事业
             | NOUN  -- AI 层级原文：名词短语｜文学艺术事业
               | NOUN .adjunction .compound as literaryFields  -- AI 层级原文：名词短语·修饰｜文学艺术

@@ -65,7 +65,7 @@ formalized_article article36
               model individual : ObjectId := ⟨"cn.constitution.art36.individual"⟩ =>
                 { explanation := "引用前文的个人类别，不移植第一条的备选管辖解释。" }
     | VERB  -- AI 层级原文：动词短语｜不得强制公民信仰宗教或者不信仰宗教，不得歧视信仰宗教的公民和不信仰宗教的公民
-      | VERB model coercionRule  -- AI 层级原文：动词短语｜不得强制公民信仰宗教或者不信仰宗教
+      | VERB as coercionRule  -- AI 层级原文：动词短语｜不得强制公民信仰宗教或者不信仰宗教
         | AUX "不得" .aux => model banCoercion : NKind := .prohibition => { explanation := "禁止强制两种选择。" }
         | VERB "强制" =>
             model coercion : ObjectId := ⟨"cn.constitution.art36.coercion"⟩ =>
@@ -97,7 +97,7 @@ formalized_article article36
                     { explanation := "一项禁止分支：强制公民不信仰宗教。" }
         , { description := "任何一类主体强制公民信仰宗教或不信仰宗教均落入禁止；两向择一，不要求同时发生。" }
       | PUNCT "，"
-      | VERB .conj model discriminationRule  -- AI 层级原文：动词短语｜不得歧视信仰宗教的公民和不信仰宗教的公民
+      | VERB .conj as discriminationRule  -- AI 层级原文：动词短语｜不得歧视信仰宗教的公民和不信仰宗教的公民
         | AUX "不得" .aux => model banDiscrimination : NKind := .prohibition => { explanation := "禁止歧视两类公民。" }
         | VERB "歧视" =>
             model discrimination : ObjectId := ⟨"cn.constitution.art36.discrimination"⟩ =>

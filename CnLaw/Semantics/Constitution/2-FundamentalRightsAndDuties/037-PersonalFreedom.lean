@@ -147,7 +147,7 @@ formalized_article article37
           | ADV "非法" .advmod =>
               model unlawfulOther : ObjectId := ⟨"cn.constitution.art37.unlawfulOther"⟩ =>
                 { explanation := "与剥夺或者限制的行为类别独立。" }
-          | VERB .any model libertyTest  -- AI 层级原文：动词短语｜剥夺或者限制
+          | VERB .any  -- AI 层级原文：动词短语｜剥夺或者限制
             | VERB  -- AI 层级原文：动词短语｜剥夺
               | VERB "剥夺" =>
                   model deprivationAction : ObjectId := ⟨"cn.constitution.art37.deprivation"⟩ =>

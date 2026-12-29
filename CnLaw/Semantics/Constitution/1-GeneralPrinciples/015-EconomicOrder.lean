@@ -162,31 +162,30 @@ formalized_article article15
       source 15 "3" retained_from .amended1993
       ({ conclusion := "禁止任一类主体扰乱社会经济秩序，旧版另列破坏国家经济计划。",
          scopeNote := "新版「依法」约束国家的禁止，不把法条写成针对行为人另加的动作条件。" })
-    | NOUN retained_from .amended1993 model issuer := prohibitingState  -- AI 层级原文：名词短语｜国家
+    | NOUN .nsubj retained_from .amended1993  -- AI 层级原文：名词短语｜国家
       | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as prohibitingState =>
           { explanation := "新版「国家依法禁止」的主体；不是下层的行为人。" }
     | VERB as assessedProhibition  -- AI 层级原文：动词短语｜禁止任何组织或者个人扰乱社会经济秩序，破坏国家经济计划
-      | ADP .adjunction retained_from .amended1993 as legal  -- AI 层级原文：介词短语·修饰｜依法
-        | ADP "依",
-            { explanation := "依国家及其法律依据取证，不要求行为人证明自身获得授权。", value := .term prohibitDisorder.legalBasis }
-        | NOUN "法" =>
+      | ADP .adjunction .obl retained_from .amended1993 as legal  -- AI 层级原文：介词短语·修饰｜依法
+        | ADP "依" => model legalRequirement : NormativeBasis := .sourceRequired =>
+            { explanation := "依国家及其法律依据取证，不要求行为人证明自身获得授权。" }
+        | NOUN "法" .obl =>
             model legalBasis : ObjectId := ⟨"cn.constitution.art15.prohibitionLegalBasis"⟩ =>
               { explanation := "「依法」修饰国家禁止这一规范层的行为。" }
       | VERB "禁止" =>
           model modality : NKind := .prohibition =>
               { explanation := "一项经证成的列明行为足以进入本款禁止判断；不据此认定刑罚或执法机关。" }
-      | S  -- AI 层级原文：从句｜任何组织或者个人扰乱社会经济秩序，破坏国家经济计划
-        | NOUN  -- AI 层级原文：名词短语｜任何组织或者个人
+      | S .ccomp  -- AI 层级原文：从句｜任何组织或者个人扰乱社会经济秩序，破坏国家经济计划
+        | NOUN .nsubj  -- AI 层级原文：名词短语｜任何组织或者个人
           | DET "任何" .det =>
               model quantifier := prohibitUndermine.subjectQuantifier =>
                 { explanation := "对每一行为人分别核对其类别和行为，不能借用他人的行为事实。" }
-          | NOUN  -- AI 层级原文：名词短语｜组织或者个人
+          | NOUN .any  -- AI 层级原文：名词短语｜组织或者个人
             | NOUN "组织" =>
                 use_term prohibitUndermine.organizationTerm =>
                   model organization : ObjectId := ⟨"cn.constitution.art15.organization"⟩ =>
                       { explanation := "与个人择一的行为主体。" }
-            | CCONJ "或者" =>
-                model eitherClass : SourceOperation := .disjunction =>
+            | CCONJ "或者" .any,
                   { explanation := "组织和个人有一类成立即可。另一类未核且本类为否时仍缺证。" }
             | NOUN "个人" .conj =>
                 use_term prohibitUndermine.personTerm =>
@@ -196,7 +195,7 @@ formalized_article article15
           | VERB "扰乱" =>
               model disruption : ObjectId := ⟨"cn.constitution.art15.economicDisruption"⟩ =>
                   { explanation := "各版保留的扰乱社会经济秩序行为。" }
-          | NOUN  -- AI 层级原文：名词短语｜社会经济秩序
+          | NOUN .obj  -- AI 层级原文：名词短语｜社会经济秩序
             | NOUN "社会" =>
                 model orderSocialScope : ObjectId := ⟨"cn.constitution.art15.orderSocialScope"⟩ =>
                   { explanation := "对象为社会范围的经济秩序，非任意会场秩序。" }
@@ -212,7 +211,7 @@ formalized_article article15
           | VERB "破坏" =>
               model planHarm : ObjectId := ⟨"cn.constitution.art15.planDisruption"⟩ =>
                 { explanation := "旧版另一项受禁止行为；逗号不把两项写成缺一不可。" }
-          | NOUN  -- AI 层级原文：名词短语｜国家经济计划
+          | NOUN .obj  -- AI 层级原文：名词短语｜国家经济计划
             | NOUN "国家" =>
                 model planningState := stateNature.subject =>
                   { explanation := "此处修饰计划，是计划所属主体，不是破坏行为的行为人。" }
