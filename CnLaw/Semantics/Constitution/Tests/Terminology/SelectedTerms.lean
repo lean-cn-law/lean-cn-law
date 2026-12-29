@@ -108,4 +108,18 @@ private def checkUse (e : Edition) : Option Bool := do
 
 #guard History.supportedEditions.all fun e => checkUse e == some true
 
+private def checkDiscovery : Option Bool := do
+  let db ← (History.registryFor [article1]).toOption
+  let entries ← (article1.discoverTerms db articlePreparedWindows).toOption
+  let declared := entries.filter (·.term ==
+    declarationId (article1.key `fundamentalSystem) `fundamentalSystem.socialistSystemTerm)
+  let [late] := entries.filter (·.term ==
+    declarationId (article1.key `partyLeadership) `partyLeadership.cpcTerm) | none
+  let [(grouped,_)] := CnLaw.Syntax.Terminology.lookup declared "社会主义制度" | none
+  return declared.length == 6 && late.source.provision.edition == "2018-03-11" &&
+    grouped.recordedWindows.map Prod.fst == declared.map (·.source.provision.edition) &&
+    grouped.recordedWindows.all (·.2.isSome)
+
+#guard checkDiscovery == some true
+
 end CnLaw.Semantics.Constitution.Tests.SelectedTerms

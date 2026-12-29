@@ -86,6 +86,30 @@ def Selected.termUses {registry : Registry E} [DecidableEq E]
                    declaresTerm := false, models := [] } :: entries
   return entries.reverse
 
+/-- Full discovery is explicit. Each occurrence retains its own source
+and token position, while lookup can group printings of the same legal
+identity. A date-like citation is never converted into an effective date. -/
+def Article.discoverTerms {Time : Type} [DecidableEq E] [Hashable E]
+    (a : Article E Label Bindings) (archive : Registry E)
+    (windows : Edition.PreparedWindowLookup E Time) : Except Failure (List Terminology.Entry) := do
+  let mut rows := #[]
+  for (edition,i) in a.domain.editions.zipIdx do
+    unless a.scope.contains i do continue
+    let some ref := windows.referenceFor? edition | throw .missingEvidence
+    unless ref.instrument == a.instrument && archive.reference edition == some ref do
+      throw .wrongSource
+    let recorded := windows.recordedWindows [edition]
+    for sentence in a.sentences do
+      unless sentence.scope.contains i do continue
+      let id := a.key sentence.owner
+      let selected ← archive.atEdition id edition
+      for entry in ← selected.declarations do
+        rows := rows.push { entry with
+          printedProjection := some (Lean.Name.str .anonymous id.key)
+          varyingTree := true
+          recordedWindows := recorded }
+  return rows.toList
+
 /-- Publish offers only for the actual cited term on an occurrence whose
 complete comparison bundle has been bound. Editorial descriptions and
 contexts do not participate in the selection or change the candidates. -/
