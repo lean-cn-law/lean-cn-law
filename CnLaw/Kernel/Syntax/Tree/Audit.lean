@@ -7,6 +7,61 @@ namespace CnLaw.Syntax.Static
 
 variable {E : Type} [DecidableEq E] {db : Registry E} {key : ProvisionId}
 
+/-- A bare field is scoped to this sentence. A qualified field keeps its
+written owner. No reuse of an identically named neighbour is implicit. -/
+private def Selected.fieldName (s : Selected db key) (name : Lean.Name) : Except Failure Lean.Name := do
+  if name.isAnonymous then throw .missingField
+  if !name.getPrefix.isAnonymous then return name
+  let some root := s.record.tree.index.nodes.back? | throw .invalidTree
+  let some owner := root.row.names.head? | throw .missingField
+  return owner ++ name
+
+/-- A temporal concept is supplied by this occurrence or by its explicit
+term citation. Even a second occurrence with the same value is insufficient. -/
+def Cursor.conceptIdentity {s : Selected db key} (c : Cursor s) :
+    Except Failure Objects.ObjectId := do
+  let refs := c.node.row.grammar.references
+  let [written] := refs.filterMap (fun link => match link with
+    | .temporalConcept name => some name | _ => none) | throw .missingField
+  let exports := refs.filterMap fun link => match link with
+    | .exported name => some name | _ => none
+  match exports with
+  | [] =>
+    let hit ← query s (← s.fieldName written)
+    unless hit.id == c.id do throw .wrongSource
+    let some id := hit.cursor.identity | throw .missingEvidence
+    return id
+  | [name] =>
+    let citation ← c.resolve name
+    let hit ← query citation.target (← citation.target.fieldName written)
+    unless hit.id == citation.origin.id do throw .wrongSource
+    let some id := hit.cursor.identity | throw .missingEvidence
+    return id
+  | _ => throw .conflict
+
+/-- Resolve the named model on the selected tree, without applying a
+per-clause function or reading the model from a different edition. -/
+def Cursor.typedTarget {s : Selected db key} (c : Cursor s) : Except Failure (Cursor s) := do
+  let [name] := c.node.row.grammar.references.filterMap (fun link => match link with
+    | .termAtType name => some name | _ => none) | throw .missingField
+  return (← query s (← s.fieldName name)).cursor
+
+/-- A use of another sentence's definition never supplies a source
+position. A local use must select its own active occurrence. -/
+inductive TermTarget (s : Selected db key) where
+  | occurrence (cursor : Cursor s)
+  | definition (binding : SourcePayloadBinding)
+
+def Cursor.termTarget {s : Selected db key} (c : Cursor s) : Except Failure (TermTarget s) := do
+  let [name] := c.node.row.grammar.references.filterMap (fun link => match link with
+    | .term name => some name | _ => none) | throw .missingField
+  let target ← s.fieldName name
+  let some root := s.record.tree.index.nodes.back? | throw .invalidTree
+  let some owner := root.row.names.head? | throw .missingField
+  if owner.isPrefixOf target then return .occurrence (← query s target).cursor
+  let [binding] ← db.model key target | throw .conflict
+  return .definition binding
+
 /-- Check local bindings and same-instrument term citations. External
 citations need their own destination and window via resolveIn. -/
 def Selected.auditLocal (s : Selected db key) : Except Failure Unit := do
@@ -21,8 +76,25 @@ def Selected.auditLocal (s : Selected db key) : Except Failure Unit := do
       | .descendant name _ => discard <| c.descendant name
       | .alias .. => discard <| c.bound
       | .alternatives _ | .inherited _ => discard <| c.readingAnchor
-      | .parent _ | .term _ | .temporalConcept _ | .termAtType _
-      | .quantifiedObjects _ => pure ()
+      | .temporalConcept _ => discard <| c.conceptIdentity
+      | .termAtType _ => discard <| c.typedTarget
+      | .quantifiedObjects name =>
+        let hit ← query s (← s.fieldName name)
+        unless hit.id == i do throw .wrongSource
+        let some binding := hit.cursor.binding | throw .missingEvidence
+        unless (binding.meaning.bind (·.quantifier?)).isSome do throw .missingEvidence
+      | .parent levels =>
+        -- Every non-root row has one parent in a certified postorder tree.
+        unless i + 1 < s.record.tree.index.nodes.size do throw .missingField
+        if levels != 0 then
+          let mut remaining := levels + 1
+          for j in [i+1:s.record.tree.index.nodes.size] do
+            if let some node := s.record.tree.index.nodes[j]? then
+              if node.start <= i then
+                remaining := remaining - 1
+                if remaining == 0 then break
+          unless remaining == 0 do throw .missingField
+      | .term _ => discard <| c.termTarget
 
 /-- Compare every edition against a separately registered archive.
 An inactive sentence must have neither an entry nor a corpus witness.

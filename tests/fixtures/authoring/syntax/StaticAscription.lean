@@ -614,4 +614,51 @@ private def testCase (edit : List (TimedRow Label Bindings) → List (TimedRow L
   else if t.row.names.contains `shared.scope then [{t with row := {t.row with shape := .branch 3}}]
   else [t]) "甲和乙的的") == some none
 
+formalized_article linked retained_from false where
+  | S origin source 8 "1" model frame
+    | NOUN "甲" export_term term =>
+        model first : ObjectId := ⟨"a"⟩ => { value := .temporalConcept first }
+    | NOUN "甲" => model second : ObjectId := ⟨"a"⟩ => { value := .termAtType origin.frame }
+  | S need source 8 "2"
+    | NOUN "甲" => use_term origin.term as copy => { value := .temporalConcept origin.first }
+
+private def auditLinks (rewrite : Link → Link) : Except Failure Unit := do
+  let a := {linked with sentences := linked.sentences.map fun (s : Sentence Label Bindings) =>
+    {s with rows := s.rows.map fun (t : TimedRow Label Bindings) =>
+      let g := t.row.grammar
+      {t with row := {t.row with grammar := {g with references := g.references.map rewrite}}}}}
+  let locate := fun id e =>
+    let first := id == a.key `origin
+    let p := if first then "1" else "2"
+    some (⟨id, ⟨"case","fixture-digest",8,[if first then 1 else 2]⟩,.paragraph p,
+      LawSource.SourceText.inEdition (ref e) 8 p (if first then "甲甲" else "甲")⟩ : Site)
+  let db ← registry (some ∘ ref) (fun id r => locate id (r == ref true)) locate [a]
+  a.auditHistory db
+
+#guard (auditLinks id).toOption.isSome
+#guard (auditLinks fun l => match l with
+  | .termAtType _ => .term `origin.first
+  | _ => l).toOption.isSome
+#guard (auditLinks fun l => match l with
+  | .termAtType _ => .term `origin.missing
+  | _ => l).toOption.isNone
+#guard (auditLinks fun l => match l with
+  | .temporalConcept `origin.first => .term `origin.second
+  | _ => l).toOption.isSome
+#guard (auditLinks fun l => match l with
+  | .temporalConcept `origin.first => .term `other.missing
+  | _ => l).toOption.isNone
+#guard (auditLinks fun l => match l with
+  | .temporalConcept `origin.first => .temporalConcept `origin.second
+  | _ => l).toOption.isNone
+#guard (auditLinks fun l => match l with
+  | .temporalConcept `first => .temporalConcept `second
+  | _ => l).toOption.isNone
+#guard (auditLinks fun l => match l with
+  | .termAtType _ => .termAtType `origin.missing
+  | _ => l).toOption.isNone
+#guard (auditLinks fun l => match l with
+  | .temporalConcept `first => .quantifiedObjects `first
+  | _ => l).toOption.isNone
+
 end StaticAscriptionFixture
