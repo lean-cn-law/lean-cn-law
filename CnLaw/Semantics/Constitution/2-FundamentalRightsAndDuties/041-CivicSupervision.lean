@@ -147,7 +147,7 @@ formalized_article article41
           model maliciousAccusation := prohibitedDignityActs.falseAccusation =>
             { explanation := "承接第三十八条行为；本句另外写明使用捏造或歪曲的事实。" }
     | PUNCT "。"
-  | S handlePetitions source 41 "2" model handlingRule := handlePetitions.dutyModality
+  | S handlePetitions source 41 "2"
     -- AI 层级原文：句子｜对于公民的申诉、控告或者检举，有关国家机关必须查清事实，负责处理。
     | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜对于公民的申诉、控告或者检举
       | ADP "对于", { explanation := "查处义务的触发事项。" }

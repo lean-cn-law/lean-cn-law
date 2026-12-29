@@ -413,9 +413,38 @@ def Cursor.ascriptions (c : Cursor source) : Option (List (Position source)) := 
   let frame ← c.frame
   let verb ← frame.predicate.head
   let .ascription .ascribes ← (← verb.binding).meaning | none
-  let some group := frame.object.projectedGroup | return ← sharedPositions frame verb
-  group.members.mapM fun member => do
-    return ⟨frame.subject, verb, member, ← member.modality, ← group.modifiersFor member, none⟩
+  if let some group := frame.object.projectedGroup then
+    return ← group.members.mapM fun member => do
+      return ⟨frame.subject, verb, member, ← member.modality, ← group.modifiersFor member, none⟩
+  if let some positions := sharedPositions frame verb then return positions
+  -- A single real nominal may carry its own norm without an invented
+  -- position identity. Do not collapse a failed named-position derivation
+  -- to this reading: an explicit named position must be checked as such.
+  guard (frame.subject.node.row.grammar.dependency == some .nsubj &&
+    frame.object.node.row.grammar.category == .lex .NOUN)
+  for id in [frame.object.node.start:frame.object.id+1] do
+    let occurrence ← Cursor.at? source id
+    guard (!(occurrence.node.row.value.any fun values => values.any fun value =>
+      value.meaning.isNone && value.identity.isSome &&
+      value.referent == value.identity.map Objects.ObjectRef.object))
+  let head ← frame.object.head
+  let kind ← head.modality
+  guard (head.node.children.isEmpty && head.node.row.grammar.category == .lex .NOUN &&
+    (kind == .right || kind == .duty))
+  let parts ← frame.object.children
+  if frame.object.id == head.id then
+    guard parts.isEmpty
+    return [⟨frame.subject,verb,head,kind,[],none⟩]
+  let [directHead] := parts.filter (fun child =>
+    !child.adjunct && child.node.row.grammar.dependency.isNone &&
+      child.node.row.grammar.category == .lex .NOUN) | none
+  guard (directHead.id == head.id)
+  let modifiers := parts.filter (·.id != head.id)
+  guard (modifiers.all fun child =>
+    let g := child.node.row.grammar
+    [some UD.DepRel.acl, some .nmod, some .amod, some .compound].contains g.dependency &&
+    (g.adjunction || [some UD.DepRel.amod,some .compound,some .nmod].contains g.dependency))
+  return [⟨frame.subject,verb,head,kind,modifiers,none⟩]
 
 /-- Choose only the declared reading, preserving ordered, exact target
 occurrences. Absence of a requested key never falls back to the default. -/
