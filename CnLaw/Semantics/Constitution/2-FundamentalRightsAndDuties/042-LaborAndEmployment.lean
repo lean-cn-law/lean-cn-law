@@ -323,6 +323,10 @@ formalized_article article42
 end CnLaw.Semantics.Constitution.LaborAndEmployment
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.History
+import CnLaw.Kernel.Syntax.Tree.Predication
+import CnLaw.Kernel.Syntax.Tree.Locations
+import CnLaw.Semantics.Constitution.Tests.Sources.Geometry
 import CnLaw.Kernel.Syntax.Query.SourceQueries.Cases
 import CnLaw.Kernel.Syntax.Query.SourceQueries.EffectCases
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«042-LaborAndEmployment»
@@ -334,7 +338,7 @@ open CnLaw.Semantics.Constitution.LaborAndEmployment
 open CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.StateEnterprise
 
-private def sentences := article42.reviewProjection.get.sentences
+private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article42] article42).getD []
 #guard sentences.length == 42
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (sentences.filter (·.source.provision.paragraph == "3")).length == 24
@@ -449,12 +453,27 @@ private def evidenceStates : List FactStatus := [.established, .negated, .undete
   (fun _ channel => if channel == employmentMeasures.channels then .negated else .established) == .negated)
 #guard improvementTargets42.all fun target =>
   methodStatus target (fun _ _ => .established) == .undetermined
-#guard (sentences.filter (·.source.provision.paragraph == "2")).all fun row =>
-  row.sharedAdjunctAttachments.map (fun edge =>
-    ((row.tree.atPath? edge.source).map (String.join ∘ Tree.tokens),
-      (row.tree.atPath? edge.target).map (String.join ∘ Tree.tokens), edge.distribution)) ==
-    ["创造劳动就业条件", "加强劳动保护", "改善劳动条件"].map fun phrase =>
-      (some "通过各种途径", some phrase, .distributive)
+open CnLaw.Syntax.Static
+open CnLaw.Semantics.Constitution
+
+private def employmentDistribution42 (e : Edition) : Bool := (show Option Bool from do
+  let db ← (History.registryFor [article42]).toOption
+  let s ← (db.atEdition (article42.key `employmentMeasures) e).toOption
+  let acts ← ([`employmentMeasures.create,`employmentMeasures.strengthen,`employmentMeasures.improve] : List Lean.Name).mapM
+    (fun name => (query s name).toOption.map Hit.cursor)
+  let frames ← acts.mapM fun c => c.predication.toOption
+  let targetLabels ← frames.mapM fun form => form.predicate.parent?.map Cursor.spelling
+  let scope ← (← frames.head?).distributed.head?
+  let raiseAction := (← (query s `employmentMeasures.raise).toOption).cursor
+  let raised ← raiseAction.predication.toOption
+  return targetLabels == ["创造劳动就业条件","加强劳动保护","改善劳动条件"] &&
+    scope.spelling == "通过各种途径" &&
+    frames.all (fun frame => frame.modality == some .duty &&
+      frame.distributed.map (·.id) == [scope.id] && frame.subject.id == raised.subject.id) &&
+    !raised.distributed.any (·.id == scope.id)
+  ).getD false
+
+#guard History.supportedEditions.all employmentDistribution42
 #guard baseFrames42.any (fun frames => frames.all (fun frame =>
   frame.membersAt? .obl == some [employmentMeasures.channels] &&
     (frame.scopedModalities.map (·.value)).eraseDups == [.duty] &&
@@ -566,23 +585,25 @@ private def current := (sentences.filter (·.source.provision.edition == "2018-0
 #guard [national1[0]!.quote,national2[0]!.quote,national4[0]!.quote] ==
   [current[0]!,current[1]!,current[6]!]
 
-private def spanText (row : SentenceProjection) (span : Nat × Nat) : String :=
-  ((row.source.quotation.drop span.1).take (span.2 - span.1)).toString
-#guard (sentences.filter (·.source.provision.paragraph == "1")).all fun row =>
-  row.source.quotation.endsWith "。" &&
-  row.tree.constituentSpans.any (fun modifier =>
-    spanText row modifier.span == "劳动的" && modifier.parent.isSome &&
-    row.tree.constituentSpans.any (fun group =>
-      spanText row group.span == "权利和义务" && group.parent == modifier.parent &&
-      ["权利", "义务"].all (fun term => row.tree.constituentSpans.any fun member =>
-        spanText row member.span == term && member.parent == some group.id)))
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article42] article42 (fun site index =>
+  if site.source.provision.paragraph == "1" then (CnLaw.Semantics.Constitution.Tests.Sources.Geometry.ofIndex index).any fun geo =>
+    site.source.quotation.endsWith "。" &&
+    geo.positions.any (fun modifier =>
+      geo.text modifier == "劳动的" && modifier.parent.isSome &&
+      geo.positions.any (fun group =>
+        geo.text group == "权利和义务" && group.parent == modifier.parent &&
+        ["权利", "义务"].all (fun term => geo.positions.any fun member =>
+          geo.text member == term && member.parent == some group.id)))
+  else true)).isSome
 
-#guard (sentences.filter (·.source.provision.paragraph == "2")).all fun row =>
-  row.tree.constituentSpans.any fun foundation =>
-    spanText row foundation.span == "在发展生产的基础上" &&
-    row.tree.constituentSpans.any (fun increase =>
-      spanText row increase.span == "提高劳动报酬和福利待遇" &&
-      increase.parent == foundation.parent)
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article42] article42 (fun site index =>
+  if site.source.provision.paragraph == "2" then (CnLaw.Semantics.Constitution.Tests.Sources.Geometry.ofIndex index).any fun geo =>
+    geo.positions.any fun foundation =>
+      geo.text foundation == "在发展生产的基础上" &&
+      geo.positions.any (fun increase =>
+        geo.text increase == "提高劳动报酬和福利待遇" &&
+        increase.parent == foundation.parent)
+  else true)).isSome
 
 #print axioms conductAtWork.modelAt
 
@@ -739,19 +760,20 @@ private def employment42 (e : Edition) : Bool :=
   check worker42 event42 == .established && check worker42 firm42 == .undetermined &&
     check firm42 event42 == .undetermined
 
-#guard sentences.all fun row =>
-  let groups := row.tree.subtrees.map fun n => n.children.map (String.join ∘ Tree.tokens)
-  let text := row.source.quotation
-  if text.startsWith "国家通过" then
-    groups.contains ["通过各种途径", "，", "创造劳动就业条件，加强劳动保护，改善劳动条件"] &&
-    groups.contains ["并", "在发展生产的基础上", "，", "提高劳动报酬和福利待遇"]
-  else if text.startsWith "劳动是" then groups.contains ["一切有劳动能力的公民的", "光荣", "职责"]
-  else if text.endsWith "自己的劳动。" then
-    let old := ["1982-12-04", "1988-04-12"].contains row.source.provision.edition
-    groups.contains [if old then "国营企业" else "国有企业", "和", "城乡集体经济组织"] &&
-    groups.contains ["自己的", "劳动"]
-  else if text.contains "奖励" then groups.contains ["劳动模范", "和", "先进工作者"]
-  else true
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article42] article42 (fun site index =>
+  (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun groups =>
+    let text := site.source.quotation
+    if text.startsWith "国家通过" then
+      groups.contains ["通过各种途径", "，", "创造劳动就业条件，加强劳动保护，改善劳动条件"] &&
+      groups.contains ["并", "在发展生产的基础上", "，", "提高劳动报酬和福利待遇"]
+    else if text.startsWith "劳动是" then groups.contains ["一切有劳动能力的公民的", "光荣", "职责"]
+    else if text.endsWith "自己的劳动。" then
+      let old := ["1982-12-04", "1988-04-12"].contains site.source.provision.edition
+      groups.contains [if old then "国营企业" else "国有企业", "和", "城乡集体经济组织"] &&
+      groups.contains ["自己的", "劳动"]
+    else if text.contains "奖励" then groups.contains ["劳动模范", "和", "先进工作者"]
+    else true
+)).isSome
 
 #guard article42.retainedEditions.all fun edition =>
   (preEmploymentTraining.trainingFrame.queryAt edition).any fun q =>
