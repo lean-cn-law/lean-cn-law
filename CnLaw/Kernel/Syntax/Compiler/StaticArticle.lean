@@ -4,6 +4,9 @@ import CnLaw.Kernel.Syntax.Compiler.Address
 namespace CnLaw.Syntax.Static.Lower
 open Lean
 
+initialize staticArticleTag : Lean.TagAttribute ←
+  Lean.registerTagAttribute `static_article "Static authored article with registered edition ordinals"
+
 private def period (domain lo : Term) (hi : Option Term) : MacroM Term := do
   match hi with
   | some last => `(Interval.ofBounds $domain (some $lo) (some $last))
@@ -103,6 +106,6 @@ def article (domain : Term) (cmd : Syntax) (ns : Name := .anonymous) : MacroM (T
   let numbers ← root.mapM (numbering domain scope)
   let sentences ← items.mapM (lowerItem domain scope numbers)
   let prepared := mkIdentFrom name (Name.mkSimple "articlePreparedWindows")
-  `(def $name := Article.mk ($prepared).family.instrument $(quote name.getId) $domain $scope [$sentences,*] $(quote ns))
+  `(@[static_article] def $name := Article.mk ($prepared).family.instrument $(quote name.getId) $domain $scope [$sentences,*] $(quote ns))
 
 end CnLaw.Syntax.Static.Lower

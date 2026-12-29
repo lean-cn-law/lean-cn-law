@@ -95,10 +95,14 @@ def changes (domain : Edition.EditionOrdinals E) (plan : List (TimedRow G V))
       cuts := cuts.insert bound (Thunk.mk fun _ => .error .absent)
   return ⟨domain, cuts⟩
 
-def Changes.treeAt (changes : Changes E G V) (edition : E) : Except Failure (Prepared G V) := do
+/-- The cut identifier is local to this sentence plan, never a legal edition. -/
+def Changes.segmentAt (changes : Changes E G V) (edition : E) : Except Failure (Nat × Prepared G V) := do
   let some ordinal := changes.domain.ordinal? edition | throw .missingEvidence
-  let some (_, tree) := changes.cuts.getEntryLE? ordinal | throw .missingEvidence
-  tree.get
+  let some (first, tree) := changes.cuts.getEntryLE? ordinal | throw .missingEvidence
+  return (first, ← tree.get)
+
+def Changes.treeAt (changes : Changes E G V) (edition : E) : Except Failure (Prepared G V) :=
+  (changes.segmentAt edition).map Prod.snd
 
 /-- Structural audit forces every cut. Explicit absence is allowed here;
 audit of the actual claimed coverage separately checks the registered sites. -/

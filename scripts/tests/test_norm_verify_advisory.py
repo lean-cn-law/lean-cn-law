@@ -1116,6 +1116,36 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
         self.assertNotIn("Fixture.Comparator.checkedEvidence Fixture.second", driver)
         self.assertNotIn("Fixture.Comparator.checkedEvidence Fixture.other", driver)
 
+    def test_static_sentence_matches_only_its_own_registered_article_and_site(self):
+        from verification.norm_verify_generation import (
+            attach_reviews, reviewed_sentence, sentence_projection, render_article_coverage,
+            render_required_projections,
+        )
+        row = dict(kind="realized_positions", registration="registered", law="fixture",
+                   edition="v2", article=1, suffix=0, paragraph="1", quotation="甲乙",
+                   module="Fixture.Owner", sentence="Fixture.line", staticKey="fixture/key",
+                   declaration="Fixture.article", mappedText=[{"kind": "ordered"}])
+        review = dict(row, kind="checked_reader", reader="Fixture.line",
+                      staticArticle="Fixture.article", declaration="Fixture.Review.checked")
+        reviewers = {review["declaration"]: ("fixture", "v2")}
+        for field in ("staticArticle", "staticKey", "reader", "edition", "paragraph", "law"):
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                attach_reviews([], [dict(review, **{field:"wrong"})], [row], reviewers=reviewers)
+        self.assertIsNone(reviewed_sentence(row))
+        attach_reviews([], [review], [row], reviewers=reviewers)
+        check = sentence_projection(row, "Fixture.snapshot")
+        source = dict(declaration="Fixture.snapshot", law="fixture", edition="v2", effective="2000-01-01",
+                      sha256="1"*64, items="Fixture.N.items", statute="Fixture.S.statute", fingerprint="Fixture.S.sha256")
+        sources = {"Fixture.snapshot": source}
+        required = render_required_projections([check], sources)
+        self.assertIn("CnLawNormVerify.CheckedSentence.regressions", required)
+        driver, _, count = render_article_coverage([row], {"Fixture":[check]}, sources, {row["module"]})
+        self.assertEqual(count, 1)
+        self.assertIn("CheckedSentence.checkedEvidence Fixture.Review.checked Fixture.snapshot", driver)
+        self.assertIn("CheckedSentence.verdict Fixture.Review.checked Fixture.snapshot", driver)
+        self.assertNotIn("selectPrinted", driver)
+        self.assertNotIn("selectRetained", driver)
+
     def test_coverage_specializes_compiled_retained_reader_without_awarding_a_verdict(self):
         from generation.build_norm_verify import render_article_coverage
         row = dict(kind="realized_positions", registration="registered", law="fixture",

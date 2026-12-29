@@ -1733,6 +1733,9 @@ def review_address(row):
     return tuple(row.get(k) for k in REVIEW_ADDRESS)
 
 
+STATIC_REGRESSION = "CnLawNormVerify.CheckedSentence.regressions"
+
+
 def reviewed_sentence(binding: dict) -> str | None:
     if (binding.get("registration") != "registered"
             or sum(m.get("kind") == "ordered" for m in binding.get("mappedText", [])) != 1):
@@ -1740,6 +1743,13 @@ def reviewed_sentence(binding: dict) -> str | None:
     review = binding.get("checkedReader")
     if not review or review_address(binding) != review_address(review):
         return None
+    if "staticKey" in binding or "staticKey" in review:
+        if (binding.get("kind") != "realized_positions" or not binding.get("staticKey")
+                or review.get("staticKey") != binding["staticKey"]
+                or review.get("staticArticle") != binding.get("declaration")
+                or review.get("reader") != binding.get("sentence")):
+            return None
+        return review["declaration"]
     if binding.get("kind") == "realized_positions" and binding.get("retainedReader"):
         suffix = ".modelAt" if "selectionWindow" in binding else ".modelInEdition"
         if not binding["retainedReader"].endswith(suffix):
@@ -1761,6 +1771,11 @@ def sentence_projection(binding: dict, snapshot: str) -> dict | None:
     if not reviewed:
         return None
     comparator = reviewed.rsplit(".", 1)[0]
+    if binding.get("staticKey"):
+        return {"function": STATIC_REGRESSION,
+                "arguments": [model_argument(binding), {"declaration": snapshot}],
+                "ownerImport": binding["module"], "comparisonImport": comparator,
+                "projectionKey": projection_identity(dict(binding, meaningType=reviewed), "typedSentence")}
     return {"function": comparator + ".regressions",
             "arguments": [model_argument(binding),
                           {"declaration":reviewed}, {"declaration":snapshot}],
@@ -2176,6 +2191,7 @@ def render(registrations: dict, bindings: list[dict] | None = None, *,
 # list of statutes, semantic declarations or presumed legal interpretations.
 def required_projection_functions(adapters):
     return {
+        STATIC_REGRESSION,
         *(adapter + ".regressions" for adapter in adapters),
         "CnLawNormVerify.enumerationProjectionRegressions",
         "CnLawNormVerify.organizationActorRegressions",
@@ -2460,6 +2476,11 @@ def model_argument(binding: dict) -> dict:
     """Specialize only the checked reader paired with this realized sentence."""
     if binding.get("kind") != "realized_positions":
         return {"declaration": lean_name(binding["declaration"])}
+    if binding.get("staticKey"):
+        reviewed = reviewed_sentence(binding)
+        if not reviewed:
+            raise ValueError("Missing or stale static sentence review")
+        return {"declaration": lean_name(reviewed)}
     reader = lean_name(binding["retainedReader"])
     index = binding.get("selectionIndex")
     editions = binding.get("selectionEditions")
@@ -2482,6 +2503,11 @@ def model_argument(binding: dict) -> dict:
     return {"retained_reader": reader, "index": index}
 
 
+def covered_selection(binding: dict) -> bool:
+    return bool(binding.get("directModel") or binding.get("retainedReader") or
+                (binding.get("staticKey") and reviewed_sentence(binding)))
+
+
 def coverage_model(binding: dict) -> str:
     return render_argument(model_argument(binding), OUTPUT)
 
@@ -2497,14 +2523,13 @@ def render_article_coverage(bindings: list[dict], discovered: dict[str, list[dic
 
     # A position alone cannot select a model. Discovered readers supply
     # quotation evidence until a reviewed typed comparator succeeds.
-    models = [b for b in bindings if (b.get("directModel") or
-              (b.get("kind") == "realized_positions" and "retainedReader" in b))
+    models = [b for b in bindings if covered_selection(b)
               and b["registration"] == "registered"]
     selected = set()
     for b in models:
         if b.get("kind") != "realized_positions":
             continue
-        identity = (b["module"], b["retainedReader"], b["edition"])
+        identity = (b["module"], b.get("staticKey") or b["retainedReader"], b["edition"])
         if identity in selected:
             raise ValueError(f"Ambiguous retained model selection: {identity}")
         selected.add(identity)
@@ -2542,16 +2567,29 @@ def render_article_coverage(bindings: list[dict], discovered: dict[str, list[dic
         verified_introductions = []
         diagnoses = []
         reports = set()
+        static_reports = []
+        first = coverage_model(rows[0])
+        article = first + (".source.provision.article" if rows[0].get("staticKey") else ".provision.article")
         for b in rows:
             model = coverage_model(b)
             imports.append(module_import(b["module"]))
-            claims.append(f"(CnLawNormVerify.quotationEvidence ({model}.reading.source) {name})")
+            if b.get("staticKey"):
+                imports.append(module_import(model.rsplit(".", 1)[0]))
+                claims.append(f"(CnLawNormVerify.quotationEvidence {model}.source {name})")
+            else:
+                claims.append(f"(CnLawNormVerify.quotationEvidence ({model}.reading.source) {name})")
             for check in projections.get(model, []):
                 if check["arguments"][-1]["declaration"] != name:
                     continue
                 if check.get("comparisonImport"):
                     comparator = check["comparisonImport"]
                     imports.append(comparator)
+                    if check["function"] == STATIC_REGRESSION:
+                        claim = f"(CnLawNormVerify.CheckedSentence.checkedEvidence {model} {name})"
+                        claims.append(claim)
+                        verified_bindings.append(f'({json.dumps(model)}, !{claim}.isEmpty)')
+                        static_reports.append(model)
+                        continue
                     if adapters.get(comparator) == "binding":
                         reports.add((comparator, lean_name(b["declaration"])))
                     elif adapters.get(comparator) == "projection":
@@ -2577,13 +2615,24 @@ def render_article_coverage(bindings: list[dict], discovered: dict[str, list[dic
                 diagnoses.append((diagnosis, model, prop))
         count += 1
         title = json.dumps(f"COVERAGE [actual records] {key}: ", ensure_ascii=False)
-        expr = f'CnLawNormVerify.articleRecordCoverage {name} ({coverage_model(rows[0])}.provision.article)'
+        expr = f'CnLawNormVerify.articleRecordCoverage {name} ({article})'
         report.extend(["", f"private def reportCase{count} : IO Unit := do", f"  let rows := {expr}",
                        "    (" + " ++\n     ".join(claims) + ")",
-                       '  let mut sentenceComparisons : Array Lean.Json := #[]' if reports else
+                       '  let mut sentenceComparisons : Array Lean.Json := #[]' if reports or static_reports else
                        '  let sentenceComparisons : Array Lean.Json := #[]'])
         if reports:
             imports.append("CnLawNormVerify.ArticleAlignment")
+        for model in static_reports:
+            report.extend([
+                f'    let src := {model}.source',
+                f'    let verdict := CnLawNormVerify.CheckedSentence.verdict {model} {name}',
+                '    let status := match verdict with',
+                '      | .agrees => "agrees"',
+                '      | .differs => "differs"',
+                '      | .unavailable => "unavailable"',
+                '    sentenceComparisons := sentenceComparisons.push (Lean.Json.mkObj [',
+                '      ("edition", Lean.toJson src.provision.edition), ("paragraph", Lean.toJson src.provision.paragraph),',
+                f'      ("sentenceKeys", Lean.toJson [{model}.review.owner.toString]), ("quote", Lean.toJson src.quotation), ("status", Lean.toJson status)])'])
         for comparator, projection in sorted(reports):
             # Keep the verdict and its source together. Never infer an agreement
             # from the presence of an extracted record or parse the display line.
@@ -2598,13 +2647,13 @@ def render_article_coverage(bindings: list[dict], discovered: dict[str, list[dic
                 '    sentenceComparisons := sentenceComparisons.push (Lean.Json.mkObj [',
                 '      ("edition", Lean.toJson src.provision.edition), ("paragraph", Lean.toJson src.provision.paragraph),',
                 '      ("sentenceKeys", Lean.toJson keys), ("quote", Lean.toJson src.quotation), ("status", Lean.toJson status)])'])
-        report.extend([f'  printArticleCoverage {name} ({coverage_model(rows[0])}.provision.article) rows',
+        report.extend([f'  printArticleCoverage {name} ({article}) rows',
                        f'    {title} {json.dumps(json.dumps(list(key), ensure_ascii=False), ensure_ascii=False)}',
                        f'    [{", ".join(verified_bindings)}] [{", ".join(verified_introductions)}] sentenceComparisons'])
         if revision:
             encoded_revision = json.dumps(revision, ensure_ascii=False)
             report.extend([f"  let targets := rows.filterMap (fun row => CnLawNormVerify.RecordCoverageRow.reviewTarget? row {name}",
-                           f"    ({coverage_model(rows[0])}.provision.article) {encoded_revision})",
+                           f"    ({article}) {encoded_revision})",
                            '  unless targets.isEmpty do IO.println ("REVIEW TARGETS " ++ reprStr targets)'])
             for diagnosis, model, prop in diagnoses:
                 reading_id = json.dumps(model, ensure_ascii=False)
@@ -3235,7 +3284,7 @@ def compute_law_fingerprint(
     law_bindings = sorted(
         [
             b for b in bindings
-            if (b.get("directModel") or b.get("retainedReader")) and b.get("registration") == "registered"
+            if covered_selection(b) and b.get("registration") == "registered"
             and (b.get("law"), b.get("edition")) == (law, edition)
         ],
         key=lambda b: (b.get("declaration", ""), b.get("module", "")),
@@ -3309,7 +3358,7 @@ def report_article_coverage(
     def article_key(b):
         return (b["law"], b["edition"], b["article"], b["suffix"])
 
-    models = [b for b in bindings if (b.get("directModel") or b.get("retainedReader")) and b["registration"] == "registered"]
+    models = [b for b in bindings if covered_selection(b) and b["registration"] == "registered"]
     raw_touched = sorted({article_key(b) for b in models if b["module"] in changed}, key=str)
     by_identity: dict[tuple[str, str], list[dict]] = {}
     for source in sources.values():
@@ -3443,7 +3492,7 @@ def report_article_coverage(
             by_model.setdefault(model,[]).append(passed)
         verified = {model for model,passes in by_model.items() if passes and all(passes)}
         verified_mappings = text_mapping_inventory([b for b in bindings if
-            (coverage_model(b) if b.get("retainedReader") else b.get("declaration")) in verified])
+            (coverage_model(b) if covered_selection(b) else b.get("declaration")) in verified])
         introductions = {model for model,passed in row.get("verifiedIntroductions",[]) if passed and model in verified}
         intro_mappings = text_mapping_inventory([b for b in bindings if b.get("declaration") in introductions])
         verdict = full_article_conclusion(units,[r for r in mappings if r["key"][:4] == key],row["records"],
@@ -3458,7 +3507,7 @@ def report_article_coverage(
                        source["effective"] == meta["effective_date"])
         fresh_conclusions.append({"law":key[0],"edition":key[1],"article":key[2],"suffix":key[3],
                             "snapshotSha256":source["sha256"],"currentSnapshot":current,
-                            "owners":sorted({b["module"] for b in bindings if (b.get("directModel") or b.get("retainedReader")) and
+                            "owners":sorted({b["module"] for b in bindings if covered_selection(b) and
                                 [b["law"],b["edition"],b["article"],b["suffix"]] == key}),
                             **({"sentenceComparisons":row["sentenceComparisons"]} if row.get("sentenceComparisons") else {}),
                             **verdict})
@@ -3573,7 +3622,7 @@ def relocated_owners(previous, bindings, affected):
         return tuple(row[k] for k in ("law", "edition", "article", "suffix"))
     confirmed = {key(r) for r in previous if set(r.get("owners", [])) & affected and
                  (r.get("status") == "complete" or r.get("preDeferralStatus") == "complete")}
-    return {b["module"] for b in bindings if (b.get("directModel") or b.get("retainedReader")) and
+    return {b["module"] for b in bindings if covered_selection(b) and
             b["registration"] == "registered" and key(b) in confirmed}
 def load_complete_text_transition_config(
     manifest_path: Path = COMPLETE_TEXT_TRANSITION_MANIFEST,

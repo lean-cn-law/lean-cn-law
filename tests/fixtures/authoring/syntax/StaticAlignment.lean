@@ -41,10 +41,10 @@ private def checks : Bool := Id.run do
   let review : Review Bool :=
     ⟨db,false,reference false,pin false,`claim,[`claim.duty],.duty,simplePredication⟩
   let real := snapshot [sample]
-  let outcomes := CheckedSentence.regressions demo review real
+  let outcomes := CheckedSentence.regressions ⟨demo, review⟩ real
   unless outcomes.length == 12 && outcomes.all id do return false
   let rejected := fun (a : Article Bool Label Bindings) r base =>
-    (CheckedSentence.checkedEvidence a r base).isEmpty
+    (CheckedSentence.checkedEvidence ⟨a, r⟩ base).isEmpty
   let changed := { demo with sentences := demo.sentences.map fun (s : Sentence Label Bindings) =>
     {s with rows := s.rows.map fun (t : TimedRow Label Bindings) =>
       {t with row := {t.row with input := some `extra}}} }

@@ -8,6 +8,21 @@ open CnLaw CnLaw.Syntax.Static CnLawNormVerify.ArticleAlignment
 
 variable {E : Type} [DecidableEq E]
 
+/-- A test module registers a production article and an independent
+review. The discovery driver checks that the first argument is the
+tagged article constant, then verifies both against the same selection. -/
+structure Binding (E : Type) where
+  article : Article E Label Bindings
+  review : Review E
+
+def Binding.source (b : Binding E) := b.review.site.source
+
+def Binding.describe (b : Binding E) : Option (Lean.Name × String × LawSource.SourceText) :=
+  letI := b.article.domain.equal
+  match b.review.check b.article with
+  | .error _ => none
+  | .ok _ => some (b.article.symbols ++ b.review.owner, b.review.site.identity.key, b.source)
+
 private def evidence (source : LawSource.SourceText) (expected : Norm)
     (snapshot : Snapshot) : List RecordEvidence := Id.run do
   unless compareRecord snapshot source expected == .agrees do return []
@@ -15,16 +30,21 @@ private def evidence (source : LawSource.SourceText) (expected : Norm)
   unless row.record == expected do return []
   return [{ row with aspect := .typedSentence }]
 
-def checkedEvidence (article : Article E Label Bindings) (review : Review E)
-    (snapshot : Snapshot) : List RecordEvidence :=
-  match review.check article with
-  | .error _ => []
-  | .ok expected => evidence review.site.source expected snapshot
+def verdict (binding : Binding E) (snapshot : Snapshot) : Result :=
+  match binding.review.check binding.article with
+  | .error _ => .unavailable
+  | .ok expected => compareRecord snapshot binding.source expected
 
-def regressions (article : Article E Label Bindings) (review : Review E)
+def checkedEvidence (binding : Binding E)
+    (snapshot : Snapshot) : List RecordEvidence :=
+  match binding.review.check binding.article with
+  | .error _ => []
+  | .ok expected => evidence binding.source expected snapshot
+
+def regressions (binding : Binding E)
     (snapshot : Snapshot) : List Bool := Id.run do
-  let .ok expected := review.check article | return [false]
-  let source := review.site.source
+  let .ok expected := binding.review.check binding.article | return [false]
+  let source := binding.source
   let check := fun (base : Snapshot) => (evidence source expected base).length == 1
   let edit := fun (change : Norm → Norm) =>
     { snapshot with items := snapshot.items.map fun item =>

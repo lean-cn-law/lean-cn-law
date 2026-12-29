@@ -1,6 +1,8 @@
 import CnLawNormVerify.CheckedAspect
 import CnLawNormVerify.MeaningReferences
 import CnLaw.Kernel.Syntax.Article
+import CnLaw.Kernel.Syntax.Tree.Adposition
+import CnLawNormVerify.CheckedSentence
 import CnLaw.Kernel.Metadata.Declarations
 import Lean.Meta.Eval
 import Lean.Meta.Reduce
@@ -41,6 +43,27 @@ selection. Unsupported expressions and ambiguous history inputs fail closed. -/
 unsafe def discoverCheckedReader (decl : Name) : MetaM Json := do
   let env ← getEnv
   let info ← getConstInfo decl
+  if info.type.isAppOf ``CnLawNormVerify.CheckedSentence.Binding then
+    let some value := info.value? | throwError "Missing binding: {decl}"
+    let body := value.consumeMData
+    unless body.isAppOf ``CnLawNormVerify.CheckedSentence.Binding.mk do
+      throwError "Expected a direct reviewed article binding: {decl}"
+    let some article := body.getAppArgs[1]?.bind Expr.constName? |
+      throwError "Expected a named production article: {decl}"
+    unless CnLaw.Syntax.Static.Lower.staticArticleTag.hasTag env article do
+      throwError "Expected a registered static article: {article}"
+    let some idx := env.getModuleIdxFor? article | throwError "Missing owner: {article}"
+    let expr ← Meta.mkAppM ``CnLawNormVerify.CheckedSentence.Binding.describe #[mkConst decl]
+    let some (owner,key,source) ← Meta.evalExpr (Option (Name × String × SourceText))
+        (← Meta.inferType expr) expr | throwError "Unverified static reader: {decl}"
+    let p := source.provision
+    return Json.mkObj (identityFields p.law ++ [
+      ("kind", toJson "checked_reader"), ("declaration", toJson decl.toString),
+      ("module", toJson env.header.moduleNames[idx.toNat]!.toString),
+      ("article", articleJson p.article), ("suffix", articleSuffixJson p.article),
+      ("paragraph", toJson p.paragraph), ("quotation", toJson source.quotation),
+      ("reader", toJson owner.toString), ("edition", toJson p.edition),
+      ("staticKey", toJson key), ("staticArticle", toJson article.toString)])
   let aspect := info.type.isAppOf ``CnLawNormVerify.CheckedAspect.Aspect
   let some model := (if aspect then info.type.getAppArgs[1]?.bind Expr.constName? else some decl)
     | throwError "Expected a named reviewed model: {decl}"
@@ -59,18 +82,7 @@ unsafe def discoverCheckedReader (decl : Name) : MetaM Json := do
         | throwError "Expected one versioned input: {model}"
       pure (key, key)
     else do
-      if fn.getString! == "modelAtKnown" then
-        let selected := fn.getPrefix.str "modelAt"
-        let some (.defnInfo known) := env.find? fn | throwError "Missing checked reader: {fn}"
-        unless env.contains selected && known.type.getUsedConstants.contains selected &&
-            (known.value.getUsedConstants.contains ``CnLaw.Syntax.RetainedSource.constantModelKnown ||
-             known.value.getUsedConstants.contains ``Option.get) do
-          throwError "Unsupported checked reader: {model}"
-        pure (selected, fn.getPrefix)
-      else
-        unless fn.getString! == "modelInEdition" || fn.getString! == "modelAt" do
-          throwError "Unsupported reader: {model}"
-        pure (fn, fn.getPrefix)
+      throwError "Unsupported checked reader: {model}"
   let some idx := env.getModuleIdxFor? origin | throwError "Missing owner: {origin}"
   let metadataExpr ← Meta.mkAppM ``readingMetadata #[mkConst model]
   let reading ← Meta.evalExpr ReadingMetadata (mkConst ``ReadingMetadata) metadataExpr
@@ -263,318 +275,105 @@ private def withStructuralCoverage (tree : CnLaw.Syntax.Tree)
 private def piecesJson (pieces : Array (String × Bool)) : Json :=
   .arr (pieces.map fun (text, bound) => .arr #[toJson text, toJson bound])
 
-/-- Read the anchor and the payload of the actual generated accessor. A slot
-name by itself is not evidence of a binding. -/
-private unsafe def retainedAnchors (owner : Name) (i : ModuleIdx) (tree : CnLaw.Syntax.Tree) : MetaM (List CnLaw.Syntax.Anchor) := do
-  let env ← getEnv
-  let mut result := []
-  for name in CnLaw.Syntax.formalizedNodePayloadTag.ext.getModuleEntries env i do
-    unless name.getPrefix == owner do continue
-    let ty ← Meta.whnf (← getConstInfo name).type
-    if ty.isConstOf ``String || ty.isConstOf ``Unit then continue
-    let some reader := env.find? (name.appendAfter "AtNode") | continue
-    let some (.lam _ _ body _) := reader.value? | continue
-    let args := body.getAppArgs
-    -- Both readers take the supplied tree, the checked anchor and the
-    -- payload itself. Never count a reader by its generated name alone.
-    let direct := body.isAppOf ``CnLaw.Syntax.ClauseTree.localValueAt ||
-      body.isAppOf ``CnLaw.Syntax.ClauseTree.boundValueAt
-    unless direct && args.size >= 3 &&
-        args.back!.isConstOf name && args[args.size - 3]! == mkBVar 0 do continue
-    let anchor ← Meta.evalExpr CnLaw.Syntax.Anchor (mkConst ``CnLaw.Syntax.Anchor) args[args.size - 2]!
-    let mut selected := anchor
-    if body.isAppOf ``CnLaw.Syntax.ClauseTree.localValueAt then
-      let [parent] := tree.subtrees.filter (fun p =>
-          p.children.any (·.value.cat.slot == some anchor.slot)) | continue
-      selected := anchor.inSelection (parent.children.any (·.value.cat.dependency == some .conj))
-    result := selected :: result
-  return result
+open CnLaw.Syntax.Static in
+private def sourcePieces (tree : Prepared Label Bindings) :
+    Except Failure (Array (String × Bool)) := do
+  let mut stack : List CnLaw.Syntax.Tree := []
+  let mut pieces := #[]
+  for row in tree.rows do
+    let cat : CnLaw.Syntax.ReviewCategory :=
+      { linguistic := some row.grammar.category, dependency := row.grammar.dependency }
+    match row.shape with
+    | .token text =>
+      stack := PhraseStructure.Tree.terminal cat text :: stack
+      let bound := row.value.any fun values => values.any fun value =>
+        value.identity.isSome || value.referent.isSome || value.meaning.isSome
+      pieces := pieces.push (text,bound)
+    | .branch n =>
+      stack := PhraseStructure.Tree.node cat (stack.take n).reverse :: stack.drop n
+  let [root] := stack | throw .invalidTree
+  let markers := (structuralMarkerPieces root).toArray
+  unless markers.map Prod.fst == pieces.map Prod.fst do throw .invalidTree
+  return pieces.zipWith (fun (text,bound) (_,marker) => (text, bound || marker)) markers
 
-/-- Evaluate every checked selection in the reader's own order. A sentence's
-printed position in the article is not its index in this list. -/
-private def selectedSources {α β : Type} {es : List α}
-    (reader : CnLaw.Edition.Selection es → LegalModel β) : List SourceText :=
-  es.attach.map fun e => (reader e).reading.source
+private structure StaticPosition where
+  owner : Name
+  key : String
+  source : SourceText
+  pieces : Array (String × Bool)
 
-private def printedSources {α β : Type} (reader : α → Option (LegalModel β))
-    (editions : List α) : List (Option SourceText) :=
-  editions.map fun e => (reader e).map (·.reading.source)
+/- Printed positions are inventory, not independent witnesses. Coverage
+can force all cuts here without affecting production point selection. -/
+open CnLaw.Syntax.Static in
+private def positionsFor {E : Type} (article : Article E Label Bindings)
+    (family : CnLaw.Edition.Family E) : Except Failure (Array StaticPosition) := do
+  letI := article.domain.equal
+  unless article.instrument == family.instrument &&
+      family.registered.map Prod.fst == article.domain.editions do throw .wrongSource
+  let mut rows := #[]
+  for sentence in article.sentences do
+    let changes ← article.plan sentence
+    let mut cache : Std.TreeMap Nat (Array (String × Bool)) := {}
+    for ((edition, named), i) in family.registered.zipIdx do
+      unless article.scope.contains i && sentence.scope.contains i do continue
+      let [(_,number)] := sentence.numbers.filter (·.1.contains i) | throw .conflict
+      let [(_,address)] := sentence.addresses.filter (·.1.contains i) | throw .conflict
+      let (cut, tree) ← changes.segmentAt edition
+      let pieces ← match cache[cut]? with
+        | some pieces => pure pieces
+        | none => sourcePieces tree
+      cache := cache.insert cut pieces
+      let src := SourceText.inEdition named.reference number address.key tree.index.text
+      rows := rows.push ⟨article.symbols ++ sentence.owner, (article.key sentence.owner).key, src, pieces⟩
+  return rows
 
-private unsafe def checkedOptionalSources (owner reader editions : Name)
-    (sentences : List CnLaw.Syntax.SentenceProjection) : MetaM (List (Option SourceText)) := do
-  let env ← getEnv
-  let call ← if (fixedRetainedReader? env owner).isSome then do
-    let some body := (env.find? reader).bind (·.value?)
-      | throwError "Missing authenticated fixed reader {reader}"
-    let args := body.getAppArgs
-    unless body.isAppOf ``CnLaw.Syntax.RetainedSource.declaredModelAt? && args.size == 8 do
-      throwError "Unexpected authenticated fixed reader arguments {reader}"
-    pure (mkAppN (mkConst ``printedSources) #[args[1]!, args[2]!, mkConst reader, mkConst editions])
-  else Meta.mkAppM ``printedSources #[mkConst reader, mkConst editions]
-  let sources ← Meta.evalExpr (List (Option SourceText))
-    (mkApp (mkConst ``List [0]) (mkApp (mkConst ``Option [0]) (mkConst ``SourceText))) call
-  let present := sources.reduceOption
-  unless present.length == sentences.length && present.all (fun src =>
-      (present.filter (·.provision.edition == src.provision.edition)).length == 1 &&
-      (sentences.filter (·.source == src)).length == 1) do
-    throwError "Missing or ambiguous edition selection for {owner}"
-  return sources
+private abbrev FamilyTable := Std.HashMap Expr (Array Name)
 
-/-- Verify that the generated source itself owns the registered native tree,
-not an arbitrary source callback that merely returns an equivalent value. -/
-private def ownsRetainedSyntax (env : Environment) (source treeName : Name) : Bool :=
-  match (env.find? source).bind (·.value?) with
-  | none => false
-  | some value =>
-    let args := value.getAppArgs
-    let selected := if value.isAppOf ``CnLaw.Syntax.RetainedSource.forGrammar && args.size >= 2 &&
-      args[args.size - 2]!.isConstOf treeName then args.back! else value
-    let fields := selected.getAppArgs
-    selected.isAppOf ``CnLaw.Syntax.RetainedSource.fromDeclaredTree && fields.size >= 2 &&
-      fields[fields.size - 2]!.isConstOf treeName
+/-- Build the domain index once per scan, also for a filtered owner set. -/
+private def indexedFamilies (env : Environment) : MetaM FamilyTable := do
+  let mut index : FamilyTable := {}
+  for j in [:env.header.moduleNames.size] do
+    for family in editionFamilyTag.ext.getModuleEntries env j do
+      let ty := (← getConstInfo family).type
+      unless ty.isAppOf ``CnLaw.Edition.Family do continue
+      let some edition := ty.getAppArgs[0]? | continue
+      index := index.insert edition ((index.getD edition #[]).push family)
+  return index
 
-/-- An explicitly addressed retained sentence reads directly from its selected tree.
-The article edition window can contain editions in which this sentence is absent. -/
-private unsafe def declaredSelections (owner editions : Name) (i : ModuleIdx)
-    (sentences : List CnLaw.Syntax.SentenceProjection) : MetaM (List (Option SourceText)) := do
-  let env ← getEnv
-  let reader := owner.str "modelAt"
-  let source := owner.str "retainedSource"
-  let treeName := owner.str "retainedSyntax"
-  let some value := (env.find? reader).bind (·.value?)
-    | throwError "Missing declared edition reader for {owner}"
-  let args := value.getAppArgs
-  let compact := (fixedRetainedReader? env owner).isSome
-  unless [reader, source, treeName, editions].all (fun name => env.getModuleIdxFor? name == some i) &&
-      value.isAppOf ``CnLaw.Syntax.RetainedSource.declaredModelAt? && !args.isEmpty &&
-      args.back!.isConstOf source && (ownsRetainedSyntax env source treeName || compact) do
-    throwError "Unexpected declared edition reader for {owner}"
-  if compact then
-    unless ← fixedRetainedCoverage? owner do
-      throwError "Missing or inconsistent fixed retained coverage for {owner}"
-  checkedOptionalSources owner reader editions sentences
-
-private unsafe def retainedSelections (owner : Name) (i : ModuleIdx)
-    (sentences : List CnLaw.Syntax.SentenceProjection) : MetaM (List SourceText) := do
-  let env ← getEnv
-  let name := owner.str "modelInEdition"
-  let some (.lam _ _ body _) := (env.find? name).bind (·.value?)
-    | throwError "Missing checked edition reader for {owner}"
-  let args := body.getAppArgs
-  unless env.getModuleIdxFor? name == some i &&
-      body.isAppOf ``CnLaw.Syntax.ArticleSentence.checkedRetainedModelAt && args.size >= 3 &&
-      args[args.size - 3]!.isConstOf (owner.str "retainedSource") &&
-      [(owner.str "retainedSource"), (owner.str "retainedSyntax")].all (fun n => env.getModuleIdxFor? n == some i) &&
-      ownsRetainedSyntax env (owner.str "retainedSource") (owner.str "retainedSyntax") &&
-      args[args.size - 2]! == mkBVar 0 do
-    throwError "Unexpected retained reader for {owner}"
-  let sources ← Meta.evalExpr (List SourceText) (mkApp (mkConst ``List [0]) (mkConst ``SourceText))
-    (← Meta.mkAppM ``selectedSources #[mkConst name])
-  unless sources.length == sentences.length && sources.all (fun src =>
-      (sources.filter (·.provision.edition == src.provision.edition)).length == 1 &&
-      (sentences.filter (·.source == src)).length == 1) do
-    throwError "Missing or ambiguous retained selection for {owner}"
-  return sources
-
-private def reviewComponentsAt {α : Type} (syntaxAt : CnLaw.Syntax.RetainedNode α ReviewTypeBinding)
-    (editions : List α) (index : Nat) : Option (List (SourceComponent ReviewTypeBinding)) := do
-  if h : index < editions.length then
-    let tree ← (syntaxAt (editions.get ⟨index, h⟩)).join
-    return tree.components
-  else
-    none
-
-/-- Certify identity by inspecting the actual adapter's first conditional,
-then evaluating exactly that source-independent condition. No kernel or
-compiler dependency is changed. If its implementation differs, use the
-normal selected adapter path, never guess identity from a name or word. -/
-private unsafe def adapterIdentityForAllSources (owner : Name) (components : Expr) : MetaM Bool :=
-  Meta.withLocalDeclD `source (mkConst ``SourceText) fun source => do
-    let call := mkApp2 (mkConst (owner.str "adaptReview")) components source
-    let some forward ← Meta.unfoldDefinition? call (ignoreTransparency := true) | return false
-    let some actual ← Meta.unfoldDefinition? forward (ignoreTransparency := true) | return false
-    let body ← Meta.zetaReduce actual
-    unless body.isAppOf ``ite do return false
-    let args := body.getAppArgs
-    unless args.size == 5 && args[3]! == components &&
-        !args[1]!.hasFVar && !args[2]!.hasFVar do return false
-    Meta.evalExpr Bool (mkConst ``Bool) (mkApp2 (mkConst ``decide) args[1]! args[2]!)
-
-/-- Quote the independently checked selected source as data. A small exact
-article-key round trip preserves ordinary, inserted and dotted identifiers;
-the source itself must round-trip exactly before any review policy sees it. -/
-private unsafe def checkedSourceExpr (src : SourceText) : MetaM Expr := do
-  let parsed ← Meta.whnf (mkApp (mkConst ``ArticleId.parseKey?) (mkStrLit src.provision.article.key))
-  unless parsed.isAppOf ``Option.some do
-    throwError "Cannot reconstruct the already checked article identity"
-  let article := parsed.getAppArgs.back!
-  let law := match src.provision.law with
-    | .registered id => mkApp (mkConst ``LawIdentity.registered) (mkStrLit id)
-    | .pending key title => mkApp2 (mkConst ``LawIdentity.pending) (mkStrLit key) (mkStrLit title)
-  let provision := mkAppN (mkConst ``Provision.mk)
-    #[law, mkStrLit src.provision.edition, article, mkStrLit src.provision.paragraph]
-  let expr := mkApp2 (mkConst ``SourceText.mk) provision (mkStrLit src.quotation)
-  unless (← Meta.evalExpr SourceText (mkConst ``SourceText) expr) == src do
-    throwError "Selected source round trip is not exact"
-  return expr
-
-private def selectedReviewComponents {Edition Value : Type} {editions : List Edition}
-    (_reader : CnLaw.Edition.Selection editions → LegalModel Value)
-    (syntaxAt : CnLaw.Syntax.RetainedNode Edition ReviewTypeBinding) (index : Nat) :
-    Option (List (SourceComponent ReviewTypeBinding)) :=
-  reviewComponentsAt syntaxAt editions index
-
-/-- Read typed review evidence from the same realized edition as the checked
-model reader. Ordinary written tokens remain unbound. These rows supply positions
-only and never register a semantic comparison. -/
-private def discoveryStep {α : Type} (owner : Name) (step : String) (action : MetaM α) : MetaM α := do
-  try action
-  catch ex => throwError "Discovery {owner} [{step}]: {ex.toMessageData}"
-
-private unsafe def realizedMappings (i : ModuleIdx)
+private unsafe def realizedMappings (index : FamilyTable) (i : ModuleIdx)
     (recordRetained : String → Name → SourceText → MetaM Unit) : MetaM Unit := do
   let env ← getEnv
-  for decl in CnLaw.Syntax.articleProjectionTag.ext.getModuleEntries env i do
-    let article ← Meta.evalExpr CnLaw.Syntax.ArticleProjection
-      (mkConst ``CnLaw.Syntax.ArticleProjection) (← CnLaw.Syntax.projectionValueExpr decl)
-    let mut printed : NameMap (List (Option SourceText)) := {}
-    let mut selections : NameMap (List SourceText) := {}
-    -- Only policy-free compact mappings have edition-independent typed pieces.
-    let mut fixedPieces : NameMap (Array (String × Bool)) := {}
-    let mut policyFree : NameMap Bool := {}
-    for sentence in article.sentences do
-      let owner := decl.getPrefix.getPrefix ++ sentence.legacyDeclarationKey
-      let tree := sentence.tree
-      let src := sentence.source
-      unless String.join tree.tokens == src.quotation do
-        throwError "Inconsistent realized source for {owner}"
-      let mut extra : List (String × Json) := []
-      let pieces ← do
-        -- A fixed tree can have different printed paragraph numbers. Use its
-        -- checked view for the position and the very same syntax for values.
-        let fixed := owner.str "retainedSyntax"
-        let authored := owner.str "syntax"
-        if let some value := (env.find? fixed).bind (·.value?) then
-          if value.isAppOf ``CnLaw.Syntax.RetainedNode.fixedFor && value.getAppArgs.back!.isConstOf authored then
-            let editions := decl.getPrefix.str "retainedEditions"
-            let reader := owner.str "modelAt"
-            let sources ← match printed.find? owner with
-              | some cached => pure cached
-              | none =>
-                let matching := article.sentences.filter
-                  (·.legacyDeclarationKey == sentence.legacyDeclarationKey)
-                discoveryStep owner "selected sources and fixed coverage" (declaredSelections owner editions i matching)
-            printed := printed.insert owner sources
-            let some index := sources.findIdx? (· == some src)
-              | throwError "Missing printed model at {owner}"
-            extra := [("retainedReader", toJson reader.toString),
-              ("selectionWindow", toJson editions.toString), ("selectionIndex", toJson index),
-              ("selectionEditions", toJson (sources.map fun s => s.map (·.provision.edition)))]
-            recordRetained env.header.moduleNames[i]!.toString reader src
-            -- `declaredSelections` already checked every compact source and
-            -- its actual adapter using the executable reader. Reuse that
-            -- validation rather than Meta-reducing its selection and quotation
-            -- guards again for each printing. Keep the original typed fields.
-            let pieces ← if (fixedRetainedReader? env owner).isSome then do
-              let free ← match policyFree.find? owner with
-                | some value => pure value
-                | none => do
-                  let components := Expr.proj ``OrderedSourceMapping 0 (mkConst owner)
-                  discoveryStep owner "adapter identity" (adapterIdentityForAllSources owner components)
-              policyFree := policyFree.insert owner free
-              if free then
-                match fixedPieces.find? owner with
-                | some pieces => pure pieces
-                | none =>
-                  let components := Expr.proj ``OrderedSourceMapping 0 (mkConst owner)
-                  let pieces ← discoveryStep owner "base typed review pieces" (reviewPieces owner components)
-                  fixedPieces := fixedPieces.insert owner pieces
-                  pure pieces
-              else
-                -- A nonidentity adapter must still supply its actual typed
-                -- review at this exact source, not its base-edition fields.
-                let components := Expr.proj ``OrderedSourceMapping 0 (mkConst owner)
-                let selected := mkApp2 (mkConst (owner.str "adaptReview"))
-                  components (← checkedSourceExpr src)
-                discoveryStep owner "selected adapter typed review pieces" (reviewPieces owner selected)
-              else
-                let components ← Meta.mkAppM ``CnLaw.Syntax.ClauseTree.components #[mkConst authored]
-                discoveryStep owner "authored typed review pieces" (reviewPieces authored components)
-            pure (piecesJson (← withStructuralCoverage tree pieces))
-          else
-            let matching := article.sentences.filter
-              (·.legacyDeclarationKey == sentence.legacyDeclarationKey)
-            let optionalReader := owner.str "modelAt"
-            let declared := ((env.find? optionalReader).bind (·.value?)).any
-              (·.isAppOf ``CnLaw.Syntax.RetainedSource.declaredModelAt?)
-            let reader := if declared then optionalReader else owner.str "modelInEdition"
-            let syntaxAt := mkConst fixed
-            let components ← if declared then
-              let editions := decl.getPrefix.str "retainedEditions"
-              let sources ← match printed.find? owner with
-                | some cached => pure cached
-                | none => discoveryStep owner "selected sources and fixed coverage" (declaredSelections owner editions i matching)
-              printed := printed.insert owner sources
-              let some index := sources.findIdx? (· == some src)
-                | throwError "Missing declared model at {owner}"
-              extra := [("retainedReader", toJson reader.toString),
-                ("selectionWindow", toJson editions.toString), ("selectionIndex", toJson index),
-                ("selectionEditions", toJson (sources.map fun s => s.map (·.provision.edition)))]
-              Meta.mkAppM ``reviewComponentsAt #[syntaxAt, mkConst editions, mkNatLit index]
-            else
-              let sources ← match selections.find? owner with
-                | some cached => pure cached
-                | none => retainedSelections owner i matching
-              selections := selections.insert owner sources
-              let some index := sources.findIdx? (· == src)
-                | throwError "Missing retained model at {owner}"
-              extra := [("retainedReader", toJson reader.toString),
-                ("selectionIndex", toJson index),
-                ("selectionEditions", toJson (sources.map (·.provision.edition)))]
-              Meta.mkAppM ``selectedReviewComponents #[mkConst reader, syntaxAt, mkNatLit index]
-            let selected ← Meta.whnf components
-            unless selected.isAppOf ``Option.some do
-              throwError "Missing typed components for the checked source of {owner}"
-            let review ← reviewPieces owner selected.getAppArgs.back!
-            let terminals := (PhraseStructure.Tree.terminals tree).toArray
-            unless review.map Prod.fst == terminals.map Prod.snd do
-              throwError "Typed components differ from the checked source of {owner}"
-            let readers ← retainedAnchors owner i tree
-            recordRetained env.header.moduleNames[i]!.toString reader src
-            let anchors := tree.anchors
-            let cells := terminals.zipWith (fun (cat, text) (_, reviewed) =>
-              let bound := cat.slot.any fun slot =>
-                let matchesSlot := fun a : CnLaw.Syntax.Anchor => a.slot == slot
-                match anchors.filter matchesSlot, readers.filter matchesSlot with
-                | [actual], [expected] => actual == expected
-                | _, _ => false
-              (text, bound || reviewed)) review
-            pure (piecesJson (← withStructuralCoverage tree cells))
-        else
-          -- Legacy versioned mappings already publish their typed legal values
-          -- separately. The checked review projection still supplies exact
-          -- grammatical positions; do not make this a second model/reader.
-          let structural := (structuralMarkerPieces tree).toArray
-          unless structural.any Prod.snd do continue
-          pure (piecesJson structural)
+  for decl in CnLaw.Syntax.Static.Lower.staticArticleTag.ext.getModuleEntries env i do
+    let info ← getConstInfo decl
+    let some edition := info.type.getAppArgs[0]? | throwError "Missing article domain: {decl}"
+    let #[family] := index.getD edition #[] | throwError "Missing or ambiguous edition family for {decl}"
+    let expr ← Meta.mkAppM ``positionsFor #[mkConst decl,mkConst family]
+    let result ← Meta.evalExpr (Except CnLaw.Syntax.Static.Failure (Array StaticPosition))
+      (← Meta.inferType expr) expr
+    let .ok rows := result | throwError "Invalid source inventory for {decl}"
+    for row in rows do
+      let src := row.source
       let p := src.provision
-      IO.println (Json.mkObj (identityFields p.law ++ extra ++ [
-        ("kind", toJson "realized_positions"), ("sentence", toJson owner.toString), ("declaration", toJson decl.toString),
-        ("module", toJson env.header.moduleNames[i]!.toString),
-        ("edition", toJson p.edition), ("article", articleJson p.article),
+      let modName := env.header.moduleNames[i]!.toString
+      recordRetained modName row.owner src
+      IO.println (Json.mkObj (identityFields p.law ++ [
+        ("kind", toJson "realized_positions"), ("sentence", toJson row.owner.toString),
+        ("staticKey", toJson row.key), ("declaration", toJson decl.toString),
+        ("module", toJson modName), ("edition", toJson p.edition), ("article", articleJson p.article),
         ("suffix", articleSuffixJson p.article), ("paragraph", toJson p.paragraph),
         ("quotation", toJson src.quotation), ("mappedText", Json.arr #[Json.mkObj [
-          ("kind", toJson "ordered"), ("terms", Json.arr #[]), ("pieces", toJson pieces)]])])).compress
+          ("kind", toJson "ordered"), ("terms", Json.arr #[]), ("pieces", piecesJson row.pieces)]])])).compress
 
 private unsafe def discoverNormVerifyCore (targetModules? : Option (List String))
     (recordRetained : String → Name → SourceText → MetaM Unit := fun _ _ _ => pure ())
     (includeReviewCandidates : Bool := false) : MetaM Unit := do
   let env ← getEnv
+  let families ← indexedFamilies env
   for i in [:env.header.moduleNames.size] do
     if let some targets := targetModules? then
       unless targets.contains env.header.moduleNames[i]!.toString do
         continue
-    realizedMappings i recordRetained
+    realizedMappings families i recordRetained
     for decl in editionFamilyTag.ext.getModuleEntries env i do
       let names ← Meta.evalExpr (List CnLaw.Edition.NamedReference)
         (mkApp (mkConst ``List [0]) (mkConst ``CnLaw.Edition.NamedReference))
