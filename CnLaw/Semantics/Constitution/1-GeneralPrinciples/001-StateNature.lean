@@ -466,7 +466,7 @@ open CnLaw.Syntax
 open CnLaw.Objects (ObjectId TemporalObjectRelation)
 open CnLaw.TemporalValidity (Day)
 open CnLaw.Semantics.Constitution
-open CnLaw.Syntax.Static CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+open CnLaw.Syntax.Static CnLaw.Semantics.Constitution.History
 open CnLaw.Organization CnLaw.Objects CnLaw.Semantics.Shared.LegalIdentityRelations
 
 private def nature := "中华人民共和国是工人阶级领导的、以工农联盟为基础的人民民主专政的社会主义国家。"
