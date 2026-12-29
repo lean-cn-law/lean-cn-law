@@ -199,6 +199,49 @@ end ModelDependencyProbe
         self.assertIn("LITERAL_AND_OPAQUE_DEPENDENCY_GUARDS_PASS", diagnostics)
         self.assertIn("ModelDependencyProbe.opaqueValue: unresolved judgment dependencies", diagnostics)
 
+    def test_projection_dependency_inventory_discarded_and_opaque_fields(self):
+        source = """
+import CnLawNormVerify.MeaningReferences
+open Lean CnLaw
+namespace ProjectionDependencyProbe
+private def readingOnly : LegalModel Nat :=
+  ⟨{ source := ⟨⟨.registered "fixture", "v1", 1, "1"⟩, "fixture quotation"⟩,
+      methods := [.literal], conclusion := "fixture", scopeNote := "fixture" }, 0⟩
+private def known : LegalModel Nat := ⟨readingOnly.reading, 1⟩
+private def other : LegalModel Nat := ⟨readingOnly.reading, 2⟩
+private def pair : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText × (Nat × Nat) :=
+  (readingOnly.reading, (known.expected, other.expected))
+private def opaquePair : Nat × Nat :=
+  (Option.map id (some (known.expected, other.expected))).get (by decide)
+def selected : LegalModel Nat := ⟨readingOnly.reading, pair.2.1⟩
+def literal : LegalModel Nat := ⟨readingOnly.reading, (other.expected, known.expected).2⟩
+def computed : LegalModel Nat := ⟨readingOnly.reading, opaquePair.1⟩
+def mixed : LegalModel Nat := ⟨readingOnly.reading, opaquePair.1 + known.expected⟩
+#eval show Lean.MetaM Unit from do
+  for name in [``selected, ``literal] do
+    let result ← modelMeaningReferenceInventory (← getConstInfo name)
+    unless result.references.contains ``known && !result.references.contains ``other &&
+        !result.references.contains ``readingOnly && result.unresolved.isEmpty do
+      throwError "direct projection lost actual field or credited a discarded field"
+  let result ← modelMeaningReferenceInventory (← getConstInfo ``computed)
+  unless result.unresolved.any (fun issue => issue.reason == .computedProjection) &&
+      !result.references.contains ``known && !result.references.contains ``other &&
+      !result.references.contains ``opaquePair do
+    throwError "computed tuple manufactured judgment dependencies"
+  let result ← modelMeaningReferenceInventory (← getConstInfo ``mixed)
+  unless result.unresolved.any (fun issue => issue.reason == .computedProjection) &&
+      result.references.contains ``known && !result.references.contains ``other do
+    throwError "unresolved field suppressed independent judgment dependency"
+  IO.println "PROJECTION_DEPENDENCY_GUARDS_PASS"
+end ProjectionDependencyProbe
+"""
+        result = subprocess.run(["lean", "--stdin"], cwd=ROOT, input=source, text=True,
+                                encoding="utf-8", capture_output=True,
+                                env={**os.environ, "LEAN_PATH": self.lean_path})
+        diagnostics = result.stdout + result.stderr
+        self.assertEqual(result.returncode, 0, diagnostics)
+        self.assertIn("PROJECTION_DEPENDENCY_GUARDS_PASS", diagnostics)
+
     def test_discovery_distinguishes_literal_and_opaque_judgment_provenance_at_same_pin(self):
         source = """
 namespace ProvenanceFixture

@@ -18,26 +18,6 @@ private partial def namedExpectedModel? (value : Expr) : Option Name :=
       getLast.bind namedExpectedModel?
     else none
 
-/-- 消去实际可计算的字段投影，但不展开法律计算本身。版本参数从
-(Reading × parameters).2 取得时，不应将被丢弃的 Reading 计为判断依赖。 -/
-private partial def judgmentReferences (value : Expr) : MetaM (Array Name) := do
-  if let some model := namedExpectedModel? value then return #[model]
-  let projected := match value with
-    | .proj .. => true
-    | _ => value.getAppFn.constName?.any fun name =>
-      name == ``Prod.snd || name == ``LegalModel.Versioned.EditionCase.parameters
-  if projected && !value.hasLooseBVars then
-    let reduced ← Meta.whnf value
-    if reduced != value then return ← judgmentReferences reduced
-  match value with
-  | .app f a => return (← judgmentReferences f) ++ (← judgmentReferences a)
-  | .lam _ t b _ | .forallE _ t b _ =>
-    return (← judgmentReferences t) ++ (← judgmentReferences b)
-  | .letE _ t v b _ =>
-    return (← judgmentReferences t) ++ (← judgmentReferences v) ++ (← judgmentReferences b)
-  | .mdata _ e | .proj _ _ e => judgmentReferences e
-  | _ => return value.getUsedConstants
-
 private def lambdaResult : Expr → Expr
   | .lam _ _ body _ => lambdaResult body
   | body => body
@@ -134,6 +114,7 @@ unsafe def fixedRetainedCoverage? (owner : Name) : MetaM Bool := do
 no named dependencies. These reasons describe dependency inventory only. -/
 inductive JudgmentDependencyReason where
   | computedOptionGet
+  | computedProjection
   | unsupportedExpectedShape
   | missingModelBody
   | unavailableVersionedRules
@@ -141,6 +122,7 @@ inductive JudgmentDependencyReason where
 
 def JudgmentDependencyReason.code : JudgmentDependencyReason → String
   | .computedOptionGet => "computedOptionGet"
+  | .computedProjection => "computedProjection"
   | .unsupportedExpectedShape => "unsupportedExpectedShape"
   | .missingModelBody => "missingModelBody"
   | .unavailableVersionedRules => "unavailableVersionedRules"
@@ -163,6 +145,78 @@ private def MeaningReferenceInventory.append (a b : MeaningReferenceInventory) :
     MeaningReferenceInventory :=
   ⟨a.references ++ b.references, b.unresolved.foldl (fun issues issue =>
     if issues.contains issue then issues else issues.push issue) a.unresolved⟩
+
+/-- The projection is authenticated by Lean's constructor metadata, not by
+normalizing its receiver. Extra arguments belong to the projected field. -/
+private def projection? (env : Environment) (value : Expr) :
+    Option (Name × Nat × Expr × Array Expr) := do
+  let args := value.getAppArgs
+  match value.getAppFn with
+  | .proj structureName index receiver => return (structureName, index, receiver, args)
+  | .const name _ =>
+    let info ← env.getProjectionFnInfo? name
+    let .ctorInfo ctor ← env.find? info.ctorName | none
+    let receiver ← args[info.numParams]?
+    return (ctor.induct, info.i, receiver, args.extract (info.numParams + 1) args.size)
+  | _ => none
+
+/-- Select a field only from a syntactically explicit constructor, possibly
+behind a direct named constructor/alias. Never reduce a match, recursor or
+computed tuple just to obtain its judgment dependencies. -/
+private partial def constructorField? (env : Environment) (structureName : Name)
+    (index : Nat) (receiver : Expr) (seen : Array Name := #[]) : Option Expr := do
+  if let some (parent, field, base, args) := projection? env receiver then
+    let selected ← constructorField? env parent field base seen
+    constructorField? env structureName index (mkAppN selected args) seen
+  else
+    match receiver.getAppFn with
+    | .const name _ =>
+      match env.find? name with
+      | some (.ctorInfo ctor) =>
+        guard (ctor.induct == structureName && index < ctor.numFields)
+        receiver.getAppArgs[ctor.numParams + index]?
+      | some (.defnInfo defn) =>
+        guard (!seen.contains name)
+        let body := defn.value.beta receiver.getAppArgs
+        -- Only direct constructors, aliases and transparent field selections
+        -- are considered. A computed application is not a constructor.
+        guard (body.constName?.isSome || (projection? env body).isSome ||
+          (body.getAppFn.constName?.any fun n =>
+            match env.find? n with | some (.ctorInfo _) => true | _ => false) ||
+          (body.getAppFn.constName?.any fun n =>
+            n == ``LegalModel.Versioned.EditionCase.at ||
+            n == ``LegalModel.Versioned.EditionCase.retained ||
+            n == ``LegalModel.Versioned.EditionCase.fromModel))
+        constructorField? env structureName index body (seen.push name)
+      | _ => none
+    | _ => none
+
+/-- Discarded tuple fields (e.g. Versioned inputs' Reading component) are not
+judgment dependencies. An opaque projection is explicitly unresolved, while
+other branches of the same judgment retain their independently found refs. -/
+private partial def judgmentReferences (owner : Name) (value : Expr) :
+    MetaM MeaningReferenceInventory := do
+  if let some model := namedExpectedModel? value then return inspected #[model]
+  let env ← getEnv
+  if let some (structureName, index, receiver, args) := projection? env value then
+    if let some field := constructorField? env structureName index receiver then
+      return ← judgmentReferences owner (mkAppN field args)
+    -- A projection from a local parameter has no named producer to inspect.
+    if receiver.isBVar then
+      let mut result := inspected #[]
+      for arg in args do
+        result := result.append (← judgmentReferences owner arg)
+      return result
+    return unresolvedMeaning owner .computedProjection
+  match value with
+  | .app f a => return (← judgmentReferences owner f).append (← judgmentReferences owner a)
+  | .lam _ t b _ | .forallE _ t b _ =>
+    return (← judgmentReferences owner t).append (← judgmentReferences owner b)
+  | .letE _ t v b _ =>
+    return (← judgmentReferences owner t).append (← judgmentReferences owner v) |>.append
+      (← judgmentReferences owner b)
+  | .mdata _ e => judgmentReferences owner e
+  | _ => return inspected value.getUsedConstants
 
 /-- 取实际 LegalModel 构造的 expected 字段；不抽取 Reading 的依赖。 -/
 private def expectedReferences (owner : Name) (value : Expr) : MetaM MeaningReferenceInventory := do
@@ -195,11 +249,11 @@ private def expectedReferences (owner : Name) (value : Expr) : MetaM MeaningRefe
     let some model := direct.getAppArgs.back? | return ← unresolved
     if model.constName?.isSome then return inspected model.getUsedConstants
     if model.isAppOf ``LegalModel.mk then
-      return inspected (← judgmentReferences model.getAppArgs.back!)
+      return ← judgmentReferences owner model.getAppArgs.back!
     return ← unresolved
   let body ← Meta.whnf value
   if body.isAppOf ``LegalModel.mk then
-    return inspected (← judgmentReferences body.getAppArgs.back!)
+    return ← judgmentReferences owner body.getAppArgs.back!
   return unresolvedMeaning owner .unsupportedExpectedShape
 
 /-- 解释引用另一模型的原文不等于复用其法律判断。
