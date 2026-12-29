@@ -492,6 +492,43 @@ class NormVerifyFastUnitTest(unittest.TestCase):
         self.assertEqual((article["mapped"], article["extracted"], article["material"]), (1, 0, 2))
         self.assertEqual(report["status"], "partial")
 
+    def test_judgment_provenance_report_preserves_same_pin_owner_and_unknown(self):
+        identity = ("cn_01_001", "2018")
+        key = [*identity, 66, 0]
+        owner = "CnLaw.Semantics.Test.Provenance"
+        binding = {"kind": "value", "registration": "registered", "law": identity[0],
+                   "title": "", "edition": identity[1], "article": 66, "suffix": 0,
+                   "paragraph": "1", "module": owner, "quotation": "甲乙。",
+                   "directModel": True, "meaningType": "Nat", "mappedText": []}
+        literal = {**binding, "declaration": "Fixture.literal", "models": ["Fixture.literal"],
+                   "judgmentProvenance": {"inspectionScope": "sameModuleCoveredRefs", "status": "inspected", "unresolved": []}}
+        opaque = {**binding, "declaration": "Fixture.opaque", "models": ["Fixture.opaque"],
+                  "judgmentProvenance": {"inspectionScope": "sameModuleCoveredRefs", "status": "unresolved", "unresolved": [
+                      {"declaration": "Fixture.opaque", "reason": "computedOptionGet"}]}}
+        row = {"key": key, "records": []}
+        legacy = {**binding, "declaration": "Fixture.legacy", "models": ["Fixture.legacy"]}
+        output = "=== FAST_STAGE:DISCOVERY ===\n" + "\n".join(map(json.dumps, [literal, opaque, legacy]))
+        output += "\n=== FAST_STAGE:COVERAGE ===\nARTICLE RECORD RESULT " + json.dumps(row) + "\n"
+        with patch.object(nf.build_norm_verify, "independently_pinned_units",
+                          return_value={"0": "甲乙。", "1": "甲乙。"}):
+            report = nf._parse_combined_driver_output(output, target_mod=owner,
+                sources_by_identity={identity: {"sha256": "0" * 64}},
+                pinned_articles_by_identity={}, national_by_id={})
+        article, = report["articles"]
+        self.assertEqual(article["owners"], [owner])
+        self.assertEqual((article["mapped"], article["extracted"], article["material"]), (0, 0, 2))
+        self.assertEqual(report["status"], "partial")
+        self.assertEqual(report["conformanceErrors"], [])
+        by_decl = {r["declaration"]: r for r in report["judgmentProvenance"]}
+        self.assertEqual(set(by_decl), {"Fixture.literal", "Fixture.opaque"})
+        self.assertEqual(by_decl["Fixture.literal"]["inspectionScope"], "sameModuleCoveredRefs")
+        self.assertEqual(by_decl["Fixture.literal"]["status"], "inspected")
+        self.assertEqual(by_decl["Fixture.opaque"]["status"], "unresolved")
+        self.assertEqual(by_decl["Fixture.opaque"]["unresolved"], opaque["judgmentProvenance"]["unresolved"])
+        self.assertEqual({(r["law"], r["edition"], r["article"], r["paragraph"]) for r in by_decl.values()},
+                         {(*identity, 66, "1")})
+        self.assertIn("Fixture.opaque: computedOptionGet", nf.format_human_report(report))
+
     def test_incomplete_targets_do_not_disappear_from_fast_status(self):
         row = {"key": ["cn_01_001", "2018", 66, 0], "records": []}
         output = "=== FAST_STAGE:COVERAGE ===\nARTICLE RECORD RESULT " + json.dumps(row) + "\n"

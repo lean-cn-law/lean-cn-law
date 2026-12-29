@@ -130,64 +130,108 @@ unsafe def fixedRetainedCoverage? (owner : Name) : MetaM Bool := do
     (args.extract 0 6 ++ #[mkConst scope, mkConst (owner.str "modelAt"), mkConst review])
   Meta.evalExpr Bool (mkConst ``Bool) call
 
+/-- An unresolved computation is not the same as an inspected judgment with
+no named dependencies. These reasons describe dependency inventory only. -/
+inductive JudgmentDependencyReason where
+  | computedOptionGet
+  | unsupportedExpectedShape
+  | missingModelBody
+  | unavailableVersionedRules
+  deriving BEq
+
+def JudgmentDependencyReason.code : JudgmentDependencyReason → String
+  | .computedOptionGet => "computedOptionGet"
+  | .unsupportedExpectedShape => "unsupportedExpectedShape"
+  | .missingModelBody => "missingModelBody"
+  | .unavailableVersionedRules => "unavailableVersionedRules"
+
+structure JudgmentDependencyIssue where
+  declaration : Name
+  reason : JudgmentDependencyReason
+  deriving BEq
+
+structure MeaningReferenceInventory where
+  references : Array Name := #[]
+  unresolved : Array JudgmentDependencyIssue := #[]
+
+private def inspected (refs : Array Name) : MeaningReferenceInventory := ⟨refs, #[]⟩
+
+private def unresolvedMeaning (owner : Name) (reason : JudgmentDependencyReason) :
+    MeaningReferenceInventory := ⟨#[], #[⟨owner, reason⟩]⟩
+
+private def MeaningReferenceInventory.append (a b : MeaningReferenceInventory) :
+    MeaningReferenceInventory :=
+  ⟨a.references ++ b.references, b.unresolved.foldl (fun issues issue =>
+    if issues.contains issue then issues else issues.push issue) a.unresolved⟩
+
 /-- 取实际 LegalModel 构造的 expected 字段；不抽取 Reading 的依赖。 -/
-private def expectedReferences (owner : Name) (value : Expr) : MetaM (Array Name) := do
+private def expectedReferences (owner : Name) (value : Expr) : MetaM MeaningReferenceInventory := do
   if value.isAppOf ``LegalModel.Versioned.caseAt then
     let args := value.getAppArgs
     -- The trailing membership proof may retain the elaborated source data.
     -- Only the actual versioned rule argument is a judgment dependency.
-    return args[args.size - 3]!.getUsedConstants
-  if value.constName?.isSome then return value.getUsedConstants
+    return inspected args[args.size - 3]!.getUsedConstants
+  if value.constName?.isSome then return inspected value.getUsedConstants
   if let some reader := retainedModelReader? (← getEnv) value then
     let env ← getEnv
     if (fixedRetainedReader? env reader.getPrefix).isSome then
       if let some source := (env.find? (reader.getPrefix.str "retainedSource")).bind (·.value?) then
-        return #[reader] ++ source.getAppArgs[source.getAppArgs.size - 2]!.getUsedConstants
-    return #[reader]
+        return inspected (#[reader] ++ source.getAppArgs[source.getAppArgs.size - 2]!.getUsedConstants)
+    return inspected #[reader]
   -- A computed Option.get may execute a whole selected article and source
   -- registry. The proof that the option is present certifies neither its
   -- judgment dependencies nor the reading/model distinction. Only inspect
   -- an explicit Some constructor (possibly a direct named constructor); an
   -- opaque producer is not a source of judgment coverage.
   if value.isAppOf ``Option.get then
-    let unresolved : MetaM (Array Name) := do
+    let unresolved : MetaM MeaningReferenceInventory := do
       logWarning m!"{owner}: unresolved judgment dependencies through computed Option.get"
-      return #[]
+      return unresolvedMeaning owner .computedOptionGet
     let some selected := value.getAppArgs[1]? | return ← unresolved
     let env ← getEnv
     let direct := if selected.isAppOf ``Option.some then selected else
       (selected.constName?.bind fun n => (env.find? n).bind ConstantInfo.value?).getD selected
     unless direct.isAppOf ``Option.some do return ← unresolved
     let some model := direct.getAppArgs.back? | return ← unresolved
-    if model.constName?.isSome then return model.getUsedConstants
+    if model.constName?.isSome then return inspected model.getUsedConstants
     if model.isAppOf ``LegalModel.mk then
-      return ← judgmentReferences model.getAppArgs.back!
+      return inspected (← judgmentReferences model.getAppArgs.back!)
     return ← unresolved
   let body ← Meta.whnf value
   if body.isAppOf ``LegalModel.mk then
-    return ← judgmentReferences body.getAppArgs.back!
-  return #[]
+    return inspected (← judgmentReferences body.getAppArgs.back!)
+  return unresolvedMeaning owner .unsupportedExpectedShape
 
 /-- 解释引用另一模型的原文不等于复用其法律判断。
 直接绑定和每一版本的实际规则均只从 expected 取得判断依赖；
 版本化投影及直接模型别名仍保留实际规则来源。 -/
-def modelMeaningReferences (info : ConstantInfo) : MetaM (Array Name) := do
+def modelMeaningReferenceInventory (info : ConstantInfo) : MetaM MeaningReferenceInventory := do
   let typeRefs := info.type.getUsedConstants
-  let some value := info.value? | return typeRefs
+  let some value := info.value? |
+    if info.type.isAppOf ``LegalModel || info.type.isAppOf ``LegalModel.Versioned then
+      return (inspected typeRefs).append (unresolvedMeaning info.name .missingModelBody)
+    else return inspected typeRefs
   let ty ← Meta.whnf info.type
   if ty.isAppOf ``LegalModel.Versioned then
     let expr := mkConst info.name
     let count ← Meta.whnf (← Meta.mkAppM ``LegalModel.Versioned.ruleCount #[expr])
-    let .lit (.natVal n) := count | return typeRefs
+    let .lit (.natVal n) := count |
+      return (inspected typeRefs).append (unresolvedMeaning info.name .unavailableVersionedRules)
     let mut rules ← Meta.mkAppM ``LegalModel.Versioned.rules #[expr]
-    let mut refs := typeRefs
+    let mut result := inspected typeRefs
     for _ in [:n] do
       let row ← Meta.whnf rules
-      unless row.isAppOf ``List.cons do return refs
+      unless row.isAppOf ``List.cons do
+        return result.append (unresolvedMeaning info.name .unavailableVersionedRules)
       let args := row.getAppArgs
-      refs := refs ++ (← expectedReferences info.name args[1]!)
+      result := result.append (← expectedReferences info.name args[1]!)
       rules := args[2]!
-    return refs
+    return result
   if ty.isAppOf ``LegalModel then
-    return (← expectedReferences info.name value) ++ typeRefs
-  return value.getUsedConstants ++ typeRefs
+    return (← expectedReferences info.name value).append (inspected typeRefs)
+  return inspected (value.getUsedConstants ++ typeRefs)
+
+/-- Existing judgment-reference consumers retain precisely the same inventory
+and warnings; reporting uses the same computation, not a parallel reduction. -/
+def modelMeaningReferences (info : ConstantInfo) : MetaM (Array Name) := do
+  return (← modelMeaningReferenceInventory info).references

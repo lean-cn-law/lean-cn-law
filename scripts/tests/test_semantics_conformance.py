@@ -199,6 +199,38 @@ end ModelDependencyProbe
         self.assertIn("LITERAL_AND_OPAQUE_DEPENDENCY_GUARDS_PASS", diagnostics)
         self.assertIn("ModelDependencyProbe.opaqueValue: unresolved judgment dependencies", diagnostics)
 
+    def test_discovery_distinguishes_literal_and_opaque_judgment_provenance_at_same_pin(self):
+        source = """
+namespace ProvenanceFixture
+private def value : LegalModel Nat :=
+  ⟨{ source := ⟨⟨.registered "fixture", "v1", 1, "1"⟩, "same pinned quotation"⟩,
+     methods := [.literal], conclusion := "fixture", scopeNote := "fixture" }, 1⟩
+private def literalProducer : Option (LegalModel Nat) := some value
+private def opaqueProducer : Option (LegalModel Nat) := Option.map id (some value)
+@[legal_model] def literal : LegalModel Nat := literalProducer.get (by decide)
+@[legal_model] def opaqueValue : LegalModel Nat := opaqueProducer.get (by decide)
+@[legal_model] def aliasToOpaque : LegalModel Nat := opaqueValue
+end ProvenanceFixture
+"""
+        result = self.audit(source, discover=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        rows = {r["declaration"].split(".")[-1]: r for r in
+                (json.loads(line) for line in result.stdout.splitlines() if line.startswith("{"))
+                if r.get("directModel") and r["declaration"].startswith("ProvenanceFixture.")}
+        self.assertEqual(set(rows), {"literal", "opaqueValue", "aliasToOpaque"})
+        pins = {(r["law"], r["edition"], r["article"], r["suffix"], r["paragraph"], r["quotation"])
+                for r in rows.values()}
+        self.assertEqual(pins, {("fixture", "v1", 1, 0, "1", "same pinned quotation")})
+        self.assertEqual(rows["literal"]["judgmentProvenance"], {"inspectionScope": "sameModuleCoveredRefs", "status": "inspected", "unresolved": []})
+        cause = {"inspectionScope": "sameModuleCoveredRefs", "status": "unresolved", "unresolved": [
+            {"declaration": "ProvenanceFixture.opaqueValue", "reason": "computedOptionGet"}]}
+        self.assertEqual(rows["opaqueValue"]["judgmentProvenance"], cause)
+        self.assertEqual(rows["aliasToOpaque"]["judgmentProvenance"], cause)
+        self.assertEqual(rows["literal"]["models"], ["ProvenanceFixture.literal"])
+        self.assertEqual(rows["opaqueValue"]["models"], ["ProvenanceFixture.opaqueValue"])
+        self.assertEqual(rows["aliasToOpaque"]["models"], ["ProvenanceFixture.opaqueValue"])
+        self.assertTrue(all(not r["mappedText"] for r in rows.values()))
+
     def test_normverify_deferral_is_compiled_request_not_approval(self):
         source = """
 namespace DeferralDiscoveryFixture

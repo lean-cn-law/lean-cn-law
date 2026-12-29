@@ -1987,6 +1987,13 @@ def _parse_combined_driver_output(
 
     bindings = [r for r in discovery_records if r.get("kind") in {"scope", "value"}]
     conformance_errors.extend(_check_duplicate_discovered_bindings(bindings))
+    # This inventory describes the inspected judgment-dependency path. It does
+    # not change direct ownership, mapping, independent verification or status.
+    judgment_provenance = [
+        {**{k: b[k] for k in ("module", "declaration", "law", "edition", "article", "suffix", "paragraph")},
+         **b["judgmentProvenance"]}
+        for b in bindings if "judgmentProvenance" in b
+    ]
 
     bindings.extend(r for r in discovery_records if r.get("kind") == "realized_positions")
     mappings = build_norm_verify.text_mapping_inventory(bindings, include_terms=True)
@@ -2105,6 +2112,7 @@ def _parse_combined_driver_output(
         "completeArticleErrors": complete_errors,
         "articles": articles_out,
         "discoveredBindings": len(bindings),
+        "judgmentProvenance": judgment_provenance,
     }
 
 
@@ -2361,6 +2369,13 @@ def format_human_report(report: dict[str, Any]) -> str:
         lines.append(f"\nCoverage/Leaf Evidence Diagnostics ({len(report['evidenceDiagnostics'])}):")
         for diag in report["evidenceDiagnostics"]:
             lines.append(f"  DIAG: {diag['message']}")
+
+    unresolved = [row for row in report.get("judgmentProvenance", []) if row["status"] == "unresolved"]
+    if unresolved:
+        lines.append(f"\nUnresolved judgment dependency inventory ({len(unresolved)} binding(s); not a legal verdict):")
+        for row in unresolved:
+            details = "; ".join(f"{issue['declaration']}: {issue['reason']}" for issue in row["unresolved"])
+            lines.append(f"  REVIEW: {row['declaration']} ({row['law']} {row['edition']}, article {row['article']}, {row['paragraph']}): {details}")
 
     if report["conformanceErrors"]:
         lines.append(f"\nConformance Errors ({len(report['conformanceErrors'])}):")

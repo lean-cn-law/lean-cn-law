@@ -509,7 +509,9 @@ private unsafe def discoverNormVerifyCore (targetModules? : Option (List String)
           ("paragraph", toJson p.paragraph), ("quotation", toJson source.quotation)])
       -- Only the actual normative model body/type supplies legal coverage.
       -- An auxiliary review descriptor may contain arbitrary test inputs.
-      let used ← modelMeaningReferences info
+      let inventory ← modelMeaningReferenceInventory info
+      let used := inventory.references
+      let mut unresolvedProvenance := inventory.unresolved
       let mut modelRefs : Array Name := #[]
       let mut typeRefs : Array Name := #[]
       for ref in used do
@@ -554,12 +556,25 @@ private unsafe def discoverNormVerifyCore (targetModules? : Option (List String)
         let ref := coveredRefs[ci]!
         ci := ci + 1
         if let some d := env.find? ref then
-          for r in ← modelMeaningReferences d do
+          -- A direct owner may be its own fallback; do not inspect it twice.
+          let found ← if ref == decl then pure inventory else modelMeaningReferenceInventory d
+          for issue in found.unresolved do
+            unless unresolvedProvenance.contains issue do
+              unresolvedProvenance := unresolvedProvenance.push issue
+          for r in found.references do
             if modelTag.hasTag env r && !coveredRefs.contains r then
               if let some j := env.getModuleIdxFor? r then
                 if env.header.moduleNames[j]! == env.header.moduleNames[i]! then
                   coveredRefs := coveredRefs.push r
-      let row := Json.mkObj (identityFields p.law ++ [("coveredModels", toJson (coveredRefs.map Name.toString)), ("directModel", toJson direct), ("mappedText", toJson ((mappedText.filter (fun m => m.1 == decl)).map Prod.snd)), ("validityEvent", toJson (validityEventTag.hasTag env decl)), ("meaningType", toJson meaningType), ("reading", toJson readingState), ("normDeferralRequest", toJson (normVerificationDeferralTag.getParam? env decl)), ("models", toJson (modelRefs.map Name.toString)), ("enumerationMappings", toJson ((mappings.filter (fun m => m.1 == decl)).map (fun m => m.2.toString))), ("enumerationProjections", toJson ((projections.filter (fun m => m.1 == decl)).map (fun m => m.2.toString))), ("organizationActorProjections", toJson ((organizationActors.filter (fun m => m.1 == decl)).map (fun m => m.2.toString))), ("modelTypes", toJson (typeRefs.map Name.toString)), ("supporting", toJson supportingJson), ("module", toJson env.header.moduleNames[i]!.toString),
+      -- This is only the existing same-module discovery traversal of
+      -- covered model references, never a legal proof or a claim about every
+      -- transitive imported declaration.
+      let provenance := Json.mkObj [
+        ("inspectionScope", toJson ("sameModuleCoveredRefs" : String)),
+        ("status", toJson (if unresolvedProvenance.isEmpty then "inspected" else "unresolved")),
+        ("unresolved", .arr (unresolvedProvenance.map fun issue => Json.mkObj [
+          ("declaration", toJson issue.declaration.toString), ("reason", toJson issue.reason.code)]))]
+      let row := Json.mkObj (identityFields p.law ++ [("judgmentProvenance", provenance), ("coveredModels", toJson (coveredRefs.map Name.toString)), ("directModel", toJson direct), ("mappedText", toJson ((mappedText.filter (fun m => m.1 == decl)).map Prod.snd)), ("validityEvent", toJson (validityEventTag.hasTag env decl)), ("meaningType", toJson meaningType), ("reading", toJson readingState), ("normDeferralRequest", toJson (normVerificationDeferralTag.getParam? env decl)), ("models", toJson (modelRefs.map Name.toString)), ("enumerationMappings", toJson ((mappings.filter (fun m => m.1 == decl)).map (fun m => m.2.toString))), ("enumerationProjections", toJson ((projections.filter (fun m => m.1 == decl)).map (fun m => m.2.toString))), ("organizationActorProjections", toJson ((organizationActors.filter (fun m => m.1 == decl)).map (fun m => m.2.toString))), ("modelTypes", toJson (typeRefs.map Name.toString)), ("supporting", toJson supportingJson), ("module", toJson env.header.moduleNames[i]!.toString),
         ("declaration", toJson decl.toString), ("kind", toJson (if listModel then "scope" else "value")),
         ("edition", toJson p.edition), ("article", articleJson p.article),
         ("suffix", articleSuffixJson p.article), ("paragraph", toJson p.paragraph), ("quotation", toJson q)])
