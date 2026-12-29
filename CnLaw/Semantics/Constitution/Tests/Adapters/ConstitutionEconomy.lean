@@ -1,4 +1,5 @@
 -- @audit-support
+import CnLaw.Kernel.Syntax.Tree.Predication
 import CnLaw.Semantics.Constitution.Tests.Adapters.Reviewed
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
@@ -21,6 +22,11 @@ private def project {db : Registry Edition} {key} {s : Selected db key}
   for marker in [link,conjunction] do
     let row := marker.node.row
     guard (row.names.isEmpty && row.value.isNone && row.grammar.references.isEmpty)
+  let frame ← act.predication.toOption
+  let [first,second] ← frame.targets.toOption | none
+  guard (frame.subject.id == agent.id && frame.object.id == object.id && frame.modality == some kind &&
+    first.member.id == secure.id && second.member.id == develop.id &&
+    first.modifiers.map (·.id) == [shared.id] && second.modifiers.map (·.id) == [shared.id])
   let actor ← (agent.resolve `protectionAndRelations.stateActorTerm).toOption
   let target ← (economy.resolve `economicRole.stateOwnedEconomyTerm).toOption
   let ownership := (← (query target.target `economicRole.stateOwned).toOption).cursor
@@ -28,7 +34,7 @@ private def project {db : Registry Edition} {key} {s : Selected db key}
     actor.origin.identity == some ⟨"cn-prc"⟩ && target.targetKey == article7.key `economicRole &&
     target.origin.node.start ≤ ownership.id && ownership.id ≤ target.origin.id &&
     ownership.identity == some ⟨"cn.constitution.art7.stateOwnedEconomy"⟩)
-  guard (act.modality == some kind && shared.node.row.grammar.adjunction &&
+  guard (shared.node.row.grammar.dependency == some .nmod && shared.node.row.grammar.adjunction &&
     !pair.node.row.grammar.adjunction && link.spelling == "的" &&
     conjunction.spelling == "和" && develop.node.row.grammar.dependency == some .conj &&
     secure.identity == some ⟨"cn.constitution.art7.consolidation"⟩ &&
