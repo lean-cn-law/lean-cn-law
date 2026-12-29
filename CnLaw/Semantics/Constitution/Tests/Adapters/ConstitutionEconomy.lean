@@ -1,67 +1,43 @@
 -- @audit-support
-import CnLawNormVerify.CheckedSentence
+import CnLaw.Semantics.Constitution.Tests.Adapters.Reviewed
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«007-StateOwnershipEconomy»
 
-/-! The guarantee is one state duty with two coordinated aspects. The
-preceding apposition and leadership statement do not supply a typed
-definition modality, so they remain visible without a verdict. -/
 namespace CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionEconomy
-open CnLawNormVerify
-open CnLaw CnLaw.Syntax CnLaw.Objects
-open CnLaw.Semantics.Constitution.StateOwnershipEconomy
-open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
-open CnLawNormVerify.ArticleAlignment
+open CnLawNormVerify CnLawNormVerify.ArticleAlignment CnLaw.Syntax.Static
+open GeneralPrinciple EthnicRelations StateOwnershipEconomy
 
-def guarantee := protectEconomy.modelInEdition ⟨.amended2018, by decide⟩
+private def project {db : Registry Edition} {key} {s : Selected db key}
+    (root : Cursor s) (kind : NKind) : Option Norm := do
+  let [agent,predicate,_] ← root.children | none
+  let [act,object] ← predicate.children | none
+  let [shared,pair] ← object.children | none
+  let [economy,link] ← shared.children | none
+  let [secure,conjunction,develop] ← pair.children | none
+  for (word,name) in [(agent,`protectEconomy.state),(act,`protectEconomy.guarantee),
+      (secure,`protectEconomy.secure),(develop,`protectEconomy.develop)] do
+    guard ((← (query s name).toOption).id == word.id)
+  for marker in [link,conjunction] do
+    let row := marker.node.row
+    guard (row.names.isEmpty && row.value.isNone && row.grammar.references.isEmpty)
+  let actor ← (agent.resolve `protectionAndRelations.stateActorTerm).toOption
+  let target ← (economy.resolve `economicRole.stateOwnedEconomyTerm).toOption
+  let ownership := (← (query target.target `economicRole.stateOwned).toOption).cursor
+  guard (actor.targetKey == article4.key `protectionAndRelations &&
+    actor.origin.identity == some ⟨"cn-prc"⟩ && target.targetKey == article7.key `economicRole &&
+    target.origin.node.start ≤ ownership.id && ownership.id ≤ target.origin.id &&
+    ownership.identity == some ⟨"cn.constitution.art7.stateOwnedEconomy"⟩)
+  guard (act.modality == some kind && shared.node.row.grammar.attachment == .adjunction &&
+    pair.node.row.grammar.attachment == .projection && link.spelling == "的" &&
+    conjunction.spelling == "和" && develop.node.row.grammar.dependency == some .conj &&
+    secure.identity == some ⟨"cn.constitution.art7.consolidation"⟩ &&
+    develop.identity == some ⟨"cn.constitution.art7.development"⟩)
+  simplePredication root kind
 
-private def project (owner : Lean.Name) (sentence : SentenceProjection) (kind : NKind) : Option Norm := do
-  guard (owner == (``protectEconomy.guarantee).getPrefix && sentence.source == guarantee.reading.source)
-  let [original] := article7.reviewProjection.get.sentences.filter (·.source == sentence.source) | none
-  guard (original.tree.shape == sentence.tree.shape && original.key == sentence.key)
-  let (actor, target, aspects, modality) := guarantee.expected
-  guard (actor == stateNature.subject && target == economicRole.stateOwned &&
-    target == ⟨"cn.constitution.art7.stateOwnedEconomy"⟩ && kind == modality &&
-    aspects == [⟨"cn.constitution.art7.consolidation"⟩, ⟨"cn.constitution.art7.development"⟩])
-  let [agent, predicate, _] := sentence.tree.children | none
-  let [action, object] := predicate.children | none
-  let [shared, pair] := object.children | none
-  let [economy, link] := shared.children | none
-  let [secure, conjunction, develop] := pair.children | none
-  guard (agent.value.cat.slot == some `state && action.value.cat.slot == some `guarantee &&
-    (Tree.anchors economy).map (·.slot) == [`stateOwned, `stateOwnedEconomyHead] &&
-    link.value.cat.slot.isNone && (Tree.anchors link).isEmpty && Tree.tokens link == ["的"] &&
-    secure.value.cat.slot == some `secure &&
-    conjunction.value.cat.slot.isNone && (Tree.anchors conjunction).isEmpty &&
-    Tree.tokens conjunction == ["和"] && develop.value.cat.slot == some `develop &&
-    develop.value.cat.dependency == some .conj)
-  match shared.value, pair.value with
-  | .phrase _ .adjunction, .phrase _ .projection => simplePredication sentence kind
-  | _, _ => none
+def guarantee : CheckedSentence.Binding Edition :=
+  ⟨article7, reviewed2018 [article1,article4,article7] article7 `protectEconomy
+    [`protectEconomy.guarantee] .duty project⟩
 
-def compareArticle (snapshot : Snapshot) (articles : List CompiledArticle) (payloads : List CompiledModality) :=
-  let effects := match payloads.filter (·.sentence == (``protectEconomy.guarantee).getPrefix) with
-    | [row] => if row.declaration == ``protectEconomy.guarantee then [row] else []
-    | _ => []
-  let comparisons := comparePayloads snapshot articles effects project
-  let expected := article7.reviewProjection.get.sentences.filter (·.source.provision.edition == snapshot.edition)
-  expected.map fun sentence =>
-    let answer := match comparisons.filter (·.1 == sentence.source) with
-      | [(_, result)] => result
-      | _ => .unavailable
-    (sentence.source, answer)
-
-def results (snapshot : Snapshot) :=
-  compareArticle snapshot normverify_compiled_articles normverify_modalities
-
-def evidence (source : LawSource.SourceText) (snapshot : Snapshot) :=
-  CheckedSentence.evidence source snapshot (results snapshot)
-
-def checkedEvidence {α : Type} (model reviewed : LegalModel α) (snapshot : Snapshot)
-    (_same : model = reviewed := by rfl) :=
-  evidence model.reading.source snapshot
-
-def regressions {α : Type} (model reviewed : LegalModel α) (snapshot : Snapshot)
-    (_same : model = reviewed := by rfl) :=
-  CheckedSentence.regressions model snapshot evidence
-
+#guard guarantee.describe.isSome
 end CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionEconomy

@@ -1,6 +1,5 @@
 -- @audit-support
-import CnLawNormVerify.CheckedSentence
-import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+import CnLaw.Semantics.Constitution.Tests.Adapters.Reviewed
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 
 /-! Compare the four 2018 records using the compiled sentence, its own
@@ -13,24 +12,9 @@ open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.TemporalValidity
 open CnLaw.Semantics.Constitution.GeneralPrinciple
 open CnLawNormVerify.ArticleAlignment
 
-open CnLaw.Syntax.Static CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+open CnLaw.Syntax.Static
 
-private def db : Registry Edition :=
-  match registryFor [article1] with
-  | .ok database => database
-  | .error issue => { reference := fun _ => none, corpus := fun _ _ => none,
-                      record := fun _ _ => .error issue }
-
-private def reference : CnLaw.Edition.Reference := ⟨"cn_01_001", "2018-03-11"⟩
-
-private def reviewedSite (owner : Lean.Name) : Site :=
-  let key := article1.key owner
-  -- A missing record has no digest or registered address and fails both
-  -- Site.matches and the independent registry check.
-  (pin [article1] key .amended2018).getD ⟨key, ⟨"","",.body,[]⟩,.article,
-    LawSource.SourceText.inEdition reference .body "" ""⟩
-
-variable {key : ProvisionId} {s : Selected db key}
+variable {db : Registry Edition} {key : ProvisionId} {s : Selected db key}
 
 private def node (s : Selected db key) (name : Lean.Name) : Option (Cursor s) := do
   return (← (query s name).toOption).cursor
@@ -134,15 +118,15 @@ private def prohibition (root : Cursor s) (kind : NKind) : Option Norm := do
   embeddedPredication root kind
 
 private def reviewed (owner : Lean.Name) (kind : NKind) : Review Edition :=
-  ⟨db,.amended2018,reference,reviewedSite owner,owner,[owner ++ `modality],kind,
-    fun {selected} root mode => do
+  reviewed2018 [article1] article1 owner [owner ++ `modality] kind
+    fun {_} {_} {selected} root mode => do
       match owner with
       | `stateNature => natureRoles selected
       | `fundamentalSystem => systemRoles selected
       | `partyLeadership => partyRoles root
       | `prohibitUndermine => return ← prohibition root mode
       | _ => none
-      simplePredication root mode⟩
+      simplePredication root mode
 
 def nature : CheckedSentence.Binding Edition := ⟨article1, reviewed `stateNature .definition⟩
 def system : CheckedSentence.Binding Edition := ⟨article1, reviewed `fundamentalSystem .definition⟩
