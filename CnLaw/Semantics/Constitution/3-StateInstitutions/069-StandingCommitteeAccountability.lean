@@ -31,7 +31,7 @@ formalized_article article69
           | VERB "报告" =>
               model report : ObjectId := ⟨"cn.constitution.art69.report"⟩ =>
                 { explanation := "向同一相对机关报告工作。" }
-          | NOUN "工作" .obj => model work := leadership.work => { explanation := "限定报告的内容。" }
+          | NOUN "工作" .obj => model work := CnLaw.Semantics.Constitution.StandingCommitteeLeadership.leadership.work => { explanation := "限定报告的内容。" }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.StandingCommitteeAccountability

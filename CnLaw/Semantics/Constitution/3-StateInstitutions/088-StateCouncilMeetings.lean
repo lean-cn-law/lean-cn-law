@@ -34,7 +34,7 @@ formalized_article article88
   | S assistance source "1"  -- AI 层级原文：句子｜副总理、国务委员协助总理工作。
     | NOUN .nsubj  -- AI 层级原文：名词短语｜副总理、国务委员
       | NOUN "副总理" =>
-          model vice : ObjectId := composition.viceSeat =>
+          model vice : ObjectId := CnLaw.Semantics.Constitution.StateCouncilOrganization.composition.viceSeat =>
             { explanation := "与国务院组成中的对应职务一致。" }
       | PUNCT "、", { explanation := "连接同一谓语支配的职务。" }
       | NOUN "国务委员" .conj =>
@@ -57,7 +57,7 @@ formalized_article article88
             { explanation := "与国务院组成中的对应职务一致。" }
       | PUNCT "、", { explanation := "连接同一谓语支配的职务。" }
       | NOUN "副总理" .conj =>
-          model vice : ObjectId := composition.viceSeat =>
+          model vice : ObjectId := CnLaw.Semantics.Constitution.StateCouncilOrganization.composition.viceSeat =>
             { explanation := "与国务院组成中的对应职务一致。" }
       | PUNCT "、", { explanation := "连接同一谓语支配的职务。" }
       | NOUN "国务委员" .conj =>
@@ -68,7 +68,7 @@ formalized_article article88
           model secretary : ObjectId := composition.secretarySeat =>
             { explanation := "与国务院组成中的对应职务一致。" }
     | VERB model definitionKind : NKind := .definition  -- AI 层级原文：动词短语｜组成国务院常务会议
-      | VERB "组成" => model compose := composition.compose => { explanation := "用于本条常务会议成员范围。" }
+      | VERB "组成" => model compose := CnLaw.Semantics.Constitution.StateCouncilOrganization.composition.compose => { explanation := "用于本条常务会议成员范围。" }
       | NOUN .obj  -- AI 层级原文：名词短语｜国务院常务会议
         | PROPN "国务院" .nmod => use_term identity.cabinetTerm as cabinet => { explanation := "指第八十五条规定的国务院。" }
         | NOUN "常务会议" export_term standingMeetingTerm =>

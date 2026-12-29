@@ -67,11 +67,11 @@ formalized_article article103
             | NOUN "本级" .nmod => model same := executiveHeads.same => { explanation := "限本级人大。" }
             | NOUN "人民代表大会" => model recipient := ordinaryLocal.congress => { explanation := "接受工作报告。" }
         | VERB  -- AI 层级原文：动词短语｜负责并报告工作
-          | VERB "负责" => model answerable := accountability.responsibility => { explanation := "与报告分别核对。" }
+          | VERB "负责" => model answerable := CnLaw.Semantics.Constitution.StandingCommitteeAccountability.accountability.responsibility => { explanation := "与报告分别核对。" }
           | CCONJ "并"
           | VERB .conj
-            | VERB "报告" => model report := accountability.report => { explanation := "报告本委员会工作。" }
-            | NOUN "工作" .obj => model work := accountability.work => { explanation := "报告的内容；工作仍是两项职责的共同事项。" }
+            | VERB "报告" => model report := CnLaw.Semantics.Constitution.StandingCommitteeAccountability.accountability.report => { explanation := "报告本委员会工作。" }
+            | NOUN "工作" .obj => model work := CnLaw.Semantics.Constitution.StandingCommitteeAccountability.accountability.work => { explanation := "报告的内容；工作仍是两项职责的共同事项。" }
     | PUNCT "。"
 
   | S localCommitteeElection source "2"
