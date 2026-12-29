@@ -43,6 +43,10 @@ theorem art9_taxpayer_iff (e p : Bool) :
     (roleAssignment.expected e p).1 = .established ↔ e = true := by
   cases e <;> cases p <;> decide
 
+theorem art9_taxpayer_negated_iff (e p : Bool) :
+    (roleAssignment.expected e p).1 = .negated ↔ e = false := by
+  cases e <;> cases p <;> decide
+
 theorem art9_agent_iff (e p : Bool) :
     (roleAssignment.expected e p).2 = .established ↔ p = true := by
   cases e <;> cases p <;> decide
@@ -548,6 +552,18 @@ theorem art15_deduction_info_iff (a b : Bool) :
     (interagencyDuties.expected a b).2.2 = .established ↔ b = true := by
   cases a <;> cases b <;> decide
 
+theorem art15_identity_assist_negated_iff (a b : Bool) :
+    (interagencyDuties.expected a b).1 = .negated ↔ a = false := by
+  cases a <;> cases b <;> decide
+
+theorem art15_account_assist_negated_iff (a b : Bool) :
+    (interagencyDuties.expected a b).2.1 = .negated ↔ a = false := by
+  cases a <;> cases b <;> decide
+
+theorem art15_deduction_info_negated_iff (a b : Bool) :
+    (interagencyDuties.expected a b).2.2 = .negated ↔ b = false := by
+  cases a <;> cases b <;> decide
+
 /-- 专项附加扣除信息六项法定列举；“等”保留其他法定情形，不在本枚举内封闭。 -/
 @[legal_model, legal_non_action] inductive DeductionInfo where
   | childrenEducation
@@ -676,8 +692,8 @@ attribute [legal_auxiliary "查验事实待核"] RegistryCheckEffect.unknown
        "个人转让不动产的，税务机关应当根据不动产登记等相关信息核验应缴的个人所得税，登记机构办理转移登记时，应当查验与该不动产转让相关的个人所得税的完税凭证。个人转让股权办理变更登记的，市场主体登记机关应当查验与该股权交易相关的个人所得税的完税凭证。"
      methods := [.literal]
      conclusion := "查验状态只区分已查验、未查验与待核；未查验表示查验义务未履行，条文未规定其导致交易无效。"
-     scopeNote := "本条只设查验义务，未规定未查验的民事效力后果；不得把未查验直接推导为交易无效。"
-     externalFacts := ["登记机构或市场主体登记机关是否已查验完税凭证"] },
+     scopeNote := "本条只设查验义务，未规定未查验的民事效力后果；不得把未查验直接推导为交易无效。输入域限于第15条第2款查验义务已触发的登记环节（个人转让不动产办理转移登记、个人转让股权办理变更登记）；企业间转移登记等未触发情形不适用本模型，其义务未发生应读取 transferCheckDuties 的前置分量。"
+     externalFacts := ["前提：该查验义务已由第15条第2款触发（否则不在本模型输入域）", "登记机构或市场主体登记机关是否已查验完税凭证"] },
    fun checked => match checked with
      | .established => .checkCompleted
      | .negated => .checkOutstanding
