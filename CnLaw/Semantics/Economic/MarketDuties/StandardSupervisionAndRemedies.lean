@@ -440,21 +440,25 @@ theorem art34_stateCouncil_department_in_scope :
 @[legal_model] structure Art40Case where
   subject : Agency
   violations : ViolationFacts
-  process : Art34Process
+  numberingProcess : Art34Process
+  filingProcess : Art34Process
+  reviewProcess : Art34Process
   ownStandard : FactStatus
   deriving DecidableEq, Repr
 
-/-- 第40条“又未依照本法第三十四条的规定改正”的纯事实判定核心：第34条程序已启动且未按要求改正。 -/
+/-- 第40条“又未依照本法第三十四条的规定改正”的纯事实判定核心：第34条程序已启动且未按要求改正。
+`correctedAsRequired = .negated` 表示未改正（恰满足改正失败）；`correctedAsRequired = .established`
+表示已按要求改正，才排除后续责任。 -/
 @[legal_auxiliary "第40条改正失败前提的纯事实核心，供不同输出共享，不独立构成法律规则"]
 private def correctionFailureCore (p : Art34Process) : FactStatus :=
   (art34ProcedureCore p).and (FactStatus.not p.correctedAsRequired)
 
-/-- 第40条“又未依照本法第三十四条的规定改正”的前置条件：
+/-- 第40条“未依照本法第三十四条的规定改正”的前置条件：
 须已依第34条要求说明情况并限期改正，且未按要求改正。 -/
 @[legal_model] def correctionFailure : LegalModel (Art34Process → FactStatus) :=
   LegalModel.literal art40p1
     "又未依照本法第三十四条的规定改正的：须已依第34条要求说明情况并限期改正，且未按要求改正。"
-    "要求说明情况、限期改正或是否按要求改正任一未查明，不认定未改正；已按要求改正的排除后续责任；第34条程序尚未启动时本条件不成立。"
+    "要求说明情况、限期改正或是否按要求改正任一未查明，不认定未改正；已按要求改正的排除后续责任；第34条程序尚未启动时本条件不成立。`correctedAsRequired = .negated` 表示未改正，不表示“改正事实被否定即不追责”。"
     correctionFailureCore
     (supporting := [.related art34 "第34条要求说明情况并限期改正的前置程序"])
 
@@ -462,31 +466,33 @@ private def correctionFailureCore (p : Art34Process) : FactStatus :=
 @[legal_model] def revocationOfNumber : LegalModel (Art40Case → FactStatus) :=
   LegalModel.literal art40p1
     "国务院有关行政主管部门、设区的市级以上地方人民政府标准化行政主管部门未依照本法规定对标准进行编号，又未依照本法第三十四条的规定改正的，由国务院标准化行政主管部门撤销相关标准编号。"
-    "以适格主体、未依法编号成立、第34条程序启动且未按要求改正为前提。未备案不触发撤号；第34条改正前置事实不明时不认定撤号责任成立。是否仍有可撤销编号等执行标的另核。"
+    "以适格主体、未依法编号成立、该编号义务对应的第34条程序启动且未按要求改正为前提。未备案不触发撤号；第34条改正前置事实不明时不认定撤号责任成立。是否仍有可撤销编号等执行标的另核。"
     (fun c =>
       let scope := FactStatus.ofBool (regulatedByArt34Or40 c.subject)
-      (scope.and c.violations.numberingBreach).and (correctionFailureCore c.process))
+      (scope.and c.violations.numberingBreach).and (correctionFailureCore c.numberingProcess))
     (externalFacts := ["主体范围", "未依法编号事实", "第34条要求说明与限期改正事实", "是否按要求改正"])
 
 /-- 第40条第一款前段：未依法备案且未依第34条改正的，公告废止未备案标准。 -/
 @[legal_model] def repealUnfiledStandard : LegalModel (Art40Case → FactStatus) :=
   LegalModel.literal art40p1
     "国务院有关行政主管部门、设区的市级以上地方人民政府标准化行政主管部门未依照本法规定对标准进行备案，又未依照本法第三十四条的规定改正的，由国务院标准化行政主管部门公告废止未备案标准。"
-    "以适格主体、未依法备案成立、第34条程序启动且未按要求改正为前提。未编号不触发公告废止；第34条改正前置事实不明时不认定公告废止责任成立。"
+    "以适格主体、未依法备案成立、该备案义务对应的第34条程序启动且未按要求改正为前提。未编号不触发公告废止；第34条改正前置事实不明时不认定公告废止责任成立。"
     (fun c =>
       let scope := FactStatus.ofBool (regulatedByArt34Or40 c.subject)
-      (scope.and c.violations.filingBreach).and (correctionFailureCore c.process))
+      (scope.and c.violations.filingBreach).and (correctionFailureCore c.filingProcess))
     (externalFacts := ["主体范围", "未依法备案事实", "第34条要求说明与限期改正事实", "是否按要求改正"])
 
-/-- 第40条第一款后段：对未编号或者未备案且未依第34条改正的责任人员给予处分。 -/
+/-- 第40条第一款后段：对未编号或者未备案且未依第34条改正的责任人员给予处分。
+逐义务关联改正事实：未编号按编号义务的改正事实、未备案按备案义务的改正事实分别判断。 -/
 @[legal_model] def sanctionForNumberingOrFiling : LegalModel (Art40Case → FactStatus) :=
   LegalModel.literal art40p1
     "对未依照本法规定编号或者备案、又未依照本法第三十四条的规定改正的部门中负有责任的领导人员和直接责任人员依法给予处分。"
-    "以适格主体、未编号或者未备案任一成立、第34条程序启动且未按要求改正为前提；不要求已实际撤销编号或公告废止作为处分前提。"
+    "以适格主体、未编号或者未备案任一成立，且该义务对应的第34条程序启动并按要求改正未成为前提；不要求已实际撤销编号或公告废止。"
     (fun c =>
       let scope := FactStatus.ofBool (regulatedByArt34Or40 c.subject)
-      let violation := c.violations.numberingBreach.or c.violations.filingBreach
-      (scope.and violation).and (correctionFailureCore c.process))
+      let numberingFail := c.violations.numberingBreach.and (correctionFailureCore c.numberingProcess)
+      let filingFail := c.violations.filingBreach.and (correctionFailureCore c.filingProcess)
+      scope.and (numberingFail.or filingFail))
     (externalFacts := ["主体范围", "未编号或者未备案事实", "第34条要求说明与限期改正事实", "是否按要求改正"])
 
 /-- 第40条第二款：对未依法复审其制定的标准且未依第34条改正的责任人员给予处分。
@@ -494,11 +500,11 @@ private def correctionFailureCore (p : Art34Process) : FactStatus :=
 @[legal_model] def sanctionForReview : LegalModel (Art40Case → FactStatus) :=
   LegalModel.literal art40p2
     "国务院有关行政主管部门、设区的市级以上地方人民政府标准化行政主管部门未依照本法规定对其制定的标准进行复审，又未依照本法第三十四条的规定改正的，对负有责任的领导人员和直接责任人员依法给予处分。"
-    "以适格主体、未依法复审且涉案标准属其制定、第34条程序启动且未按要求改正为前提。本款仅规定人员处分，不含撤销编号或者公告废止标准。"
+    "以适格主体、未依法复审且涉案标准属其制定、复审义务对应的第34条程序启动且未按要求改正为前提。本款仅规定人员处分，不含撤销编号或者公告废止标准。"
     (fun c =>
       let scope := FactStatus.ofBool (regulatedByArt34Or40 c.subject)
       let review := c.violations.reviewBreach.and c.ownStandard
-      (scope.and review).and (correctionFailureCore c.process))
+      (scope.and review).and (correctionFailureCore c.reviewProcess))
     (supporting := [.related art34 "第34条要求说明情况并限期改正的前置程序",
       .related art40p1 "第一款编号或者备案路径的责任效果"])
     (externalFacts := ["主体范围", "未依法复审及标准属其制定的事实", "第34条要求说明与限期改正事实", "是否按要求改正"])
@@ -521,17 +527,17 @@ theorem revocationOfNumber_iff (c : Art40Case) :
     (revocationOfNumber.expected c = .established ↔
       regulatedByArt34Or40 c.subject = true ∧
       c.violations.numberingBreach = .established ∧
-      correctionFailure.expected c.process = .established) ∧
+      correctionFailure.expected c.numberingProcess = .established) ∧
     (revocationOfNumber.expected c = .negated ↔
       regulatedByArt34Or40 c.subject = false ∨
       c.violations.numberingBreach = .negated ∨
-      correctionFailure.expected c.process = .negated) := by
+      correctionFailure.expected c.numberingProcess = .negated) := by
   cases c with
-  | mk subject v p own =>
+  | mk subject v pn pf pr own =>
     simp only [revocationOfNumber, LegalModel.literal]
     cases h : regulatedByArt34Or40 subject <;>
       cases v.numberingBreach <;>
-      cases hc : correctionFailureCore p <;>
+      cases hc : correctionFailureCore pn <;>
       simp [FactStatus.ofBool, FactStatus.and, correctionFailure,
         LegalModel.literal, hc]
 
@@ -539,54 +545,56 @@ theorem repealUnfiledStandard_iff (c : Art40Case) :
     (repealUnfiledStandard.expected c = .established ↔
       regulatedByArt34Or40 c.subject = true ∧
       c.violations.filingBreach = .established ∧
-      correctionFailure.expected c.process = .established) ∧
+      correctionFailure.expected c.filingProcess = .established) ∧
     (repealUnfiledStandard.expected c = .negated ↔
       regulatedByArt34Or40 c.subject = false ∨
       c.violations.filingBreach = .negated ∨
-      correctionFailure.expected c.process = .negated) := by
+      correctionFailure.expected c.filingProcess = .negated) := by
   cases c with
-  | mk subject v p own =>
+  | mk subject v pn pf pr own =>
     simp only [repealUnfiledStandard, LegalModel.literal]
     cases h : regulatedByArt34Or40 subject <;>
       cases v.filingBreach <;>
-      cases hc : correctionFailureCore p <;>
+      cases hc : correctionFailureCore pf <;>
       simp [FactStatus.ofBool, FactStatus.and, correctionFailure,
         LegalModel.literal, hc]
 
 theorem sanctionForNumberingOrFiling_iff (c : Art40Case) :
     sanctionForNumberingOrFiling.expected c = .established ↔
       regulatedByArt34Or40 c.subject = true ∧
-      (c.violations.numberingBreach = .established ∨
-        c.violations.filingBreach = .established) ∧
-      correctionFailure.expected c.process = .established := by
+      ((c.violations.numberingBreach = .established ∧
+          correctionFailure.expected c.numberingProcess = .established) ∨
+        (c.violations.filingBreach = .established ∧
+          correctionFailure.expected c.filingProcess = .established)) := by
   cases c with
-  | mk subject v p own =>
+  | mk subject v pn pf pr own =>
     simp only [sanctionForNumberingOrFiling, LegalModel.literal]
     cases h : regulatedByArt34Or40 subject <;>
       cases v.numberingBreach <;> cases v.filingBreach <;>
-      cases hc : correctionFailureCore p <;>
+      cases hn : correctionFailureCore pn <;> cases hf : correctionFailureCore pf <;>
       simp [FactStatus.ofBool, FactStatus.and, FactStatus.or, correctionFailure,
-        LegalModel.literal, hc]
+        LegalModel.literal, hn, hf]
 
 theorem sanctionForNumberingOrFiling_negated_iff (c : Art40Case) :
     sanctionForNumberingOrFiling.expected c = .negated ↔
       regulatedByArt34Or40 c.subject = false ∨
-      (c.violations.numberingBreach = .negated ∧
-        c.violations.filingBreach = .negated) ∨
-      correctionFailure.expected c.process = .negated := by
+      ((c.violations.numberingBreach = .negated ∨
+          correctionFailure.expected c.numberingProcess = .negated) ∧
+        (c.violations.filingBreach = .negated ∨
+          correctionFailure.expected c.filingProcess = .negated)) := by
   cases c with
-  | mk subject v p own =>
+  | mk subject v pn pf pr own =>
     simp only [sanctionForNumberingOrFiling, LegalModel.literal]
     cases h : regulatedByArt34Or40 subject <;>
       cases v.numberingBreach <;> cases v.filingBreach <;>
-      cases hc : correctionFailureCore p <;>
+      cases hn : correctionFailureCore pn <;> cases hf : correctionFailureCore pf <;>
       simp [FactStatus.ofBool, FactStatus.and, FactStatus.or, correctionFailure,
-        LegalModel.literal, hc]
+        LegalModel.literal, hn, hf]
 
-/-- 反例：未编号事实待核、未备案否定且改正失败条件成立时，第一款责任人员处分必须保持待核，不得把待核当作否定。 -/
 theorem sanctionForNumberingOrFiling_unknown_not_negated :
     sanctionForNumberingOrFiling.expected
       ⟨⟨.standardization, .province⟩, ⟨.undetermined, .negated, .negated⟩,
+        ⟨.established, .established, .negated⟩, ⟨.established, .established, .negated⟩,
         ⟨.established, .established, .negated⟩, .negated⟩ = .undetermined := by
   simp [sanctionForNumberingOrFiling, LegalModel.literal, regulatedByArt34Or40,
     correctionFailureCore, art34ProcedureCore, FactStatus.ofBool, FactStatus.and,
@@ -597,27 +605,27 @@ theorem sanctionForReview_iff (c : Art40Case) :
       regulatedByArt34Or40 c.subject = true ∧
       c.violations.reviewBreach = .established ∧
       c.ownStandard = .established ∧
-      correctionFailure.expected c.process = .established) ∧
+      correctionFailure.expected c.reviewProcess = .established) ∧
     (sanctionForReview.expected c = .negated ↔
       regulatedByArt34Or40 c.subject = false ∨
       c.violations.reviewBreach = .negated ∨
       c.ownStandard = .negated ∨
-      correctionFailure.expected c.process = .negated) := by
+      correctionFailure.expected c.reviewProcess = .negated) := by
   cases c with
-  | mk subject v p own =>
+  | mk subject v pn pf pr own =>
     simp only [sanctionForReview, LegalModel.literal]
     cases h : regulatedByArt34Or40 subject <;>
       cases v.reviewBreach <;> cases own <;>
-      cases hc : correctionFailureCore p <;>
+      cases hc : correctionFailureCore pr <;>
       simp [FactStatus.ofBool, FactStatus.and, correctionFailure,
         LegalModel.literal, hc]
 
 /-- 反例：仅未复审且未按要求改正的，只能触发第二款人员处分，不得推出撤销编号或公告废止。 -/
 theorem review_only_no_revocation (own : FactStatus) :
+    let p : Art34Process := ⟨.established, .established, .negated⟩
     let c : Art40Case :=
       ⟨⟨.relevant, .stateCouncil⟩,
-        ⟨.negated, .established, .negated⟩,
-        ⟨.established, .established, .negated⟩, own⟩
+        ⟨.negated, .established, .negated⟩, p, p, p, own⟩
     revocationOfNumber.expected c = .negated ∧
     repealUnfiledStandard.expected c = .negated := by
   intro c
@@ -627,10 +635,12 @@ theorem review_only_no_revocation (own : FactStatus) :
 
 /-- 仅未复审且未按要求改正的，第二款人员处分在标准属其制定时成立。 -/
 theorem review_only_sanction_for_own_standard :
-    sanctionForReview.expected
+    let p : Art34Process := ⟨.established, .established, .negated⟩
+    let c : Art40Case :=
       ⟨⟨.relevant, .stateCouncil⟩,
-        ⟨.negated, .established, .negated⟩,
-        ⟨.established, .established, .negated⟩, .established⟩ = .established := by
+        ⟨.negated, .established, .negated⟩, p, p, p, .established⟩
+    sanctionForReview.expected c = .established := by
+  intro c
   decide
 
 /-- 反例：未编号与未备案的法定后果分别判断，不相互混同。 -/
@@ -638,10 +648,10 @@ theorem unnumbered_unfiled_distinguish :
     let process : Art34Process := ⟨.established, .established, .negated⟩
     let numberingOnly : Art40Case :=
       ⟨⟨.standardization, .districtedCity⟩,
-        ⟨.established, .negated, .negated⟩, process, .negated⟩
+        ⟨.established, .negated, .negated⟩, process, process, process, .negated⟩
     let filingOnly : Art40Case :=
       ⟨⟨.standardization, .districtedCity⟩,
-        ⟨.negated, .negated, .established⟩, process, .negated⟩
+        ⟨.negated, .negated, .established⟩, process, process, process, .negated⟩
     revocationOfNumber.expected numberingOnly = .established ∧
     repealUnfiledStandard.expected numberingOnly = .negated ∧
     repealUnfiledStandard.expected filingOnly = .established ∧
@@ -650,12 +660,29 @@ theorem unnumbered_unfiled_distinguish :
     regulatedByArt34Or40, correctionFailureCore, art34ProcedureCore,
     FactStatus.ofBool, FactStatus.and, FactStatus.not]
 
+/-- 审查 B3 反例：同一案件编号义务已按要求改正、备案义务未改正时，分项规则须排除编号
+路径并保留未备案路径，不得用同一改正事实互相套用。 -/
+theorem partial_correction_distinguishes_paths :
+    let pn : Art34Process := ⟨.established, .established, .established⟩
+    let pf : Art34Process := ⟨.established, .established, .negated⟩
+    let pr : Art34Process := ⟨.established, .established, .negated⟩
+    let c : Art40Case :=
+      ⟨⟨.standardization, .districtedCity⟩,
+        ⟨.established, .negated, .established⟩, pn, pf, pr, .negated⟩
+    revocationOfNumber.expected c = .negated ∧
+    repealUnfiledStandard.expected c = .established ∧
+    sanctionForNumberingOrFiling.expected c = .established ∧
+    sanctionForReview.expected c = .negated := by
+  simp [revocationOfNumber, repealUnfiledStandard, sanctionForNumberingOrFiling,
+    sanctionForReview, LegalModel.literal, regulatedByArt34Or40, correctionFailureCore,
+    art34ProcedureCore, FactStatus.ofBool, FactStatus.and, FactStatus.or, FactStatus.not]
+
 /-- 反例：第34条改正前置程序事实不明时，不得推出第40条后续责任成立。 -/
 theorem unknown_prerequisite_no_liability :
+    let p : Art34Process := ⟨.undetermined, .established, .negated⟩
     let c : Art40Case :=
       ⟨⟨.relevant, .stateCouncil⟩,
-        ⟨.established, .negated, .negated⟩,
-        ⟨.undetermined, .established, .negated⟩, .negated⟩
+        ⟨.established, .negated, .negated⟩, p, p, p, .negated⟩
     revocationOfNumber.expected c = .undetermined ∧
     sanctionForNumberingOrFiling.expected c = .undetermined := by
   simp [revocationOfNumber, sanctionForNumberingOrFiling, LegalModel.literal,
@@ -664,70 +691,102 @@ theorem unknown_prerequisite_no_liability :
 
 /-- 第34条程序尚未启动（要求说明情况或限期改正未成立）时，第40条各项责任均不成立。 -/
 theorem no_liability_without_procedure (c : Art40Case)
-    (h : art34ProcedureInitiated.expected c.process = .negated) :
+    (hn : art34ProcedureInitiated.expected c.numberingProcess = .negated)
+    (hf : art34ProcedureInitiated.expected c.filingProcess = .negated)
+    (hr : art34ProcedureInitiated.expected c.reviewProcess = .negated) :
     revocationOfNumber.expected c ≠ .established ∧
     repealUnfiledStandard.expected c ≠ .established ∧
     sanctionForNumberingOrFiling.expected c ≠ .established ∧
     sanctionForReview.expected c ≠ .established := by
-  have hcf : correctionFailureCore c.process = .negated := by
-    have h' : art34ProcedureCore c.process = .negated := h
+  have hcfn : correctionFailureCore c.numberingProcess = .negated := by
+    have h' : art34ProcedureCore c.numberingProcess = .negated := hn
+    simp [correctionFailureCore, h', FactStatus.negated_and]
+  have hcff : correctionFailureCore c.filingProcess = .negated := by
+    have h' : art34ProcedureCore c.filingProcess = .negated := hf
+    simp [correctionFailureCore, h', FactStatus.negated_and]
+  have hcfr : correctionFailureCore c.reviewProcess = .negated := by
+    have h' : art34ProcedureCore c.reviewProcess = .negated := hr
     simp [correctionFailureCore, h', FactStatus.negated_and]
   refine ⟨?_, ?_, ?_, ?_⟩
-  · simp [revocationOfNumber, LegalModel.literal, hcf, FactStatus.and_negated]
-  · simp [repealUnfiledStandard, LegalModel.literal, hcf, FactStatus.and_negated]
-  · simp [sanctionForNumberingOrFiling, LegalModel.literal, hcf, FactStatus.and_negated]
-  · simp [sanctionForReview, LegalModel.literal, hcf, FactStatus.and_negated]
+  · simp [revocationOfNumber, LegalModel.literal, hcfn, FactStatus.and_negated]
+  · simp [repealUnfiledStandard, LegalModel.literal, hcff, FactStatus.and_negated]
+  · simp [sanctionForNumberingOrFiling, LegalModel.literal, hcfn, hcff,
+      FactStatus.and_negated, FactStatus.or_negated]
+  · simp [sanctionForReview, LegalModel.literal, hcfr, FactStatus.and_negated]
 
-/-- 已经按要求改正的，排除第40条全部后续责任。 -/
+/-- 已经按要求改正的，排除第40条对应义务的后续责任。 -/
 theorem corrected_no_liability (c : Art40Case)
-    (h : c.process.correctedAsRequired = .established) :
+    (hn : c.numberingProcess.correctedAsRequired = .established)
+    (hf : c.filingProcess.correctedAsRequired = .established)
+    (hr : c.reviewProcess.correctedAsRequired = .established) :
     revocationOfNumber.expected c = .negated ∧
     repealUnfiledStandard.expected c = .negated ∧
     sanctionForNumberingOrFiling.expected c = .negated ∧
     sanctionForReview.expected c = .negated := by
-  have hcf : correctionFailureCore c.process = .negated := by
-    simp [correctionFailureCore, art34ProcedureCore, h, FactStatus.not, FactStatus.and_negated]
+  have hcfn : correctionFailureCore c.numberingProcess = .negated := by
+    simp [correctionFailureCore, art34ProcedureCore, hn, FactStatus.not, FactStatus.and_negated]
+  have hcff : correctionFailureCore c.filingProcess = .negated := by
+    simp [correctionFailureCore, art34ProcedureCore, hf, FactStatus.not, FactStatus.and_negated]
+  have hcfr : correctionFailureCore c.reviewProcess = .negated := by
+    simp [correctionFailureCore, art34ProcedureCore, hr, FactStatus.not, FactStatus.and_negated]
   refine ⟨?_, ?_, ?_, ?_⟩
-  · simp [revocationOfNumber, LegalModel.literal, hcf, FactStatus.and_negated]
-  · simp [repealUnfiledStandard, LegalModel.literal, hcf, FactStatus.and_negated]
-  · simp [sanctionForNumberingOrFiling, LegalModel.literal, hcf, FactStatus.and_negated]
-  · simp [sanctionForReview, LegalModel.literal, hcf, FactStatus.and_negated]
+  · simp [revocationOfNumber, LegalModel.literal, hcfn, FactStatus.and_negated]
+  · simp [repealUnfiledStandard, LegalModel.literal, hcff, FactStatus.and_negated]
+  · simp [sanctionForNumberingOrFiling, LegalModel.literal, hcfn, hcff,
+      FactStatus.and_negated, FactStatus.or_negated]
+  · simp [sanctionForReview, LegalModel.literal, hcfr, FactStatus.and_negated]
 
-/-- 第34条程序事实待核时，第40条各项责任均不成立。 -/
+/-- 第34条程序事实待核时，对应第40条责任不成立。 -/
 theorem undetermined_procedure_not_established (c : Art40Case)
-    (h : art34ProcedureInitiated.expected c.process = .undetermined) :
+    (hn : art34ProcedureInitiated.expected c.numberingProcess = .undetermined)
+    (hf : art34ProcedureInitiated.expected c.filingProcess = .undetermined)
+    (hr : art34ProcedureInitiated.expected c.reviewProcess = .undetermined) :
     revocationOfNumber.expected c ≠ .established ∧
     repealUnfiledStandard.expected c ≠ .established ∧
     sanctionForNumberingOrFiling.expected c ≠ .established ∧
     sanctionForReview.expected c ≠ .established := by
-  have hcf : correctionFailure.expected c.process ≠ .established := by
-    intro he
-    have h1 := (correctionFailure_iff c.process).1.mp he
-    rw [h] at h1
-    exact (by decide : FactStatus.undetermined ≠ FactStatus.established) h1.1
+  have hcfn : correctionFailure.expected c.numberingProcess ≠ .established := by
+    intro he; have h1 := (correctionFailure_iff c.numberingProcess).1.mp he
+    rw [hn] at h1; exact (by decide : FactStatus.undetermined ≠ FactStatus.established) h1.1
+  have hcff : correctionFailure.expected c.filingProcess ≠ .established := by
+    intro he; have h1 := (correctionFailure_iff c.filingProcess).1.mp he
+    rw [hf] at h1; exact (by decide : FactStatus.undetermined ≠ FactStatus.established) h1.1
+  have hcfr : correctionFailure.expected c.reviewProcess ≠ .established := by
+    intro he; have h1 := (correctionFailure_iff c.reviewProcess).1.mp he
+    rw [hr] at h1; exact (by decide : FactStatus.undetermined ≠ FactStatus.established) h1.1
   refine ⟨?_, ?_, ?_, ?_⟩
-  · intro he; exact hcf ((revocationOfNumber_iff c).1.mp he).2.2
-  · intro he; exact hcf ((repealUnfiledStandard_iff c).1.mp he).2.2
-  · intro he; exact hcf (((sanctionForNumberingOrFiling_iff c).mp he).2.2)
-  · intro he; exact hcf ((sanctionForReview_iff c).1.mp he).2.2.2
+  · intro he; exact hcfn ((revocationOfNumber_iff c).1.mp he).2.2
+  · intro he; exact hcff ((repealUnfiledStandard_iff c).1.mp he).2.2
+  · intro he; rcases ((sanctionForNumberingOrFiling_iff c).mp he).2 with h | h
+    · exact hcfn h.2
+    · exact hcff h.2
+  · intro he; exact hcfr ((sanctionForReview_iff c).1.mp he).2.2.2
 
-/-- 是否按要求改正待核时，第40条各项责任均不成立。 -/
+/-- 是否按要求改正待核时，对应第40条责任不成立。 -/
 theorem undetermined_correction_not_established (c : Art40Case)
-    (h : c.process.correctedAsRequired = .undetermined) :
+    (hn : c.numberingProcess.correctedAsRequired = .undetermined)
+    (hf : c.filingProcess.correctedAsRequired = .undetermined)
+    (hr : c.reviewProcess.correctedAsRequired = .undetermined) :
     revocationOfNumber.expected c ≠ .established ∧
     repealUnfiledStandard.expected c ≠ .established ∧
     sanctionForNumberingOrFiling.expected c ≠ .established ∧
     sanctionForReview.expected c ≠ .established := by
-  have hcf : correctionFailure.expected c.process ≠ .established := by
-    intro he
-    have h1 := (correctionFailure_iff c.process).1.mp he
-    rw [h] at h1
-    exact (by decide : FactStatus.undetermined ≠ FactStatus.negated) h1.2
+  have hcfn : correctionFailure.expected c.numberingProcess ≠ .established := by
+    intro he; have h1 := (correctionFailure_iff c.numberingProcess).1.mp he
+    rw [hn] at h1; exact (by decide : FactStatus.undetermined ≠ FactStatus.negated) h1.2
+  have hcff : correctionFailure.expected c.filingProcess ≠ .established := by
+    intro he; have h1 := (correctionFailure_iff c.filingProcess).1.mp he
+    rw [hf] at h1; exact (by decide : FactStatus.undetermined ≠ FactStatus.negated) h1.2
+  have hcfr : correctionFailure.expected c.reviewProcess ≠ .established := by
+    intro he; have h1 := (correctionFailure_iff c.reviewProcess).1.mp he
+    rw [hr] at h1; exact (by decide : FactStatus.undetermined ≠ FactStatus.negated) h1.2
   refine ⟨?_, ?_, ?_, ?_⟩
-  · intro he; exact hcf ((revocationOfNumber_iff c).1.mp he).2.2
-  · intro he; exact hcf ((repealUnfiledStandard_iff c).1.mp he).2.2
-  · intro he; exact hcf (((sanctionForNumberingOrFiling_iff c).mp he).2.2)
-  · intro he; exact hcf ((sanctionForReview_iff c).1.mp he).2.2.2
+  · intro he; exact hcfn ((revocationOfNumber_iff c).1.mp he).2.2
+  · intro he; exact hcff ((repealUnfiledStandard_iff c).1.mp he).2.2
+  · intro he; rcases ((sanctionForNumberingOrFiling_iff c).mp he).2 with h | h
+    · exact hcfn h.2
+    · exact hcff h.2
+  · intro he; exact hcfr ((sanctionForReview_iff c).1.mp he).2.2.2
 
 /-- 反例：第40条不适用于乡级或低于设区的市级的地方标准化部门；也不把社会团体、企业
 编号义务混入。 -/
@@ -736,6 +795,8 @@ theorem art40_subject_boundary :
     revocationOfNumber.expected
       ⟨⟨.standardization, .county⟩,
         ⟨.established, .negated, .negated⟩,
+        ⟨.established, .established, .negated⟩,
+        ⟨.established, .established, .negated⟩,
         ⟨.established, .established, .negated⟩, .negated⟩ = .negated ∧
     regulatedByArt34Or40 ⟨.relevant, .stateCouncil⟩ = true ∧
     regulatedByArt34Or40 ⟨.standardization, .province⟩ = true ∧
@@ -743,6 +804,20 @@ theorem art40_subject_boundary :
   simp [revocationOfNumber, LegalModel.literal, regulatedByArt34Or40,
     correctionFailureCore, art34ProcedureCore, FactStatus.ofBool,
     FactStatus.and, FactStatus.not]
+
+/-- 审查 B4 主体边界独立刻画：不依赖被测函数本身定义。 -/
+theorem inArt32Scope_iff_level (a : Agency) :
+    inArt32Scope a = true ↔ a.level ≠ .townshipOrBelow := by
+  cases a with
+  | mk k l => cases k <;> cases l <;> decide
+
+theorem regulatedByArt34Or40_iff_structural (a : Agency) :
+    regulatedByArt34Or40 a = true ↔
+      (a.kind = .relevant ∧ a.level = .stateCouncil) ∨
+      (a.kind = .standardization ∧
+        (a.level = .province ∨ a.level = .districtedCity)) := by
+  cases a with
+  | mk k l => cases k <;> cases l <;> decide
 
 /-! ## 第35条：举报、投诉权利与受理义务 -/
 
