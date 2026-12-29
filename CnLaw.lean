@@ -114,6 +114,7 @@ import CnLaw.Kernel.Syntax.Source.SentenceAddress
 import CnLaw.Kernel.Syntax.Static
 import CnLaw.Kernel.Syntax.Tree.Adposition
 import CnLaw.Kernel.Syntax.Tree.Audit
+import CnLaw.Kernel.Syntax.Tree.ClassifiedDuty
 import CnLaw.Kernel.Syntax.Tree.Collective
 import CnLaw.Kernel.Syntax.Tree.Competition
 import CnLaw.Kernel.Syntax.Tree.Completion

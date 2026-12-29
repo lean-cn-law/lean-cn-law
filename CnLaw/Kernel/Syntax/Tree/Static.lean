@@ -125,8 +125,8 @@ structure Group (s : Selected db key) where
   members : List (Cursor s)
   modifiers : List (Cursor s)
 
-def Cursor.coordination (c : Cursor selected) : Option (Group selected) := do
-  let children ← c.children
+private def Cursor.groupOf (c : Cursor selected) (children : List (Cursor selected)) :
+    Option (Group selected) := do
   let pos := c.node.row.grammar.pos
   let parent := if [UD.UPOS.PROPN, .PRON].contains pos then UD.UPOS.NOUN else pos
   guard ([UD.UPOS.NOUN, .VERB, .ADJ, .ADV, .ADP, .NUM].contains parent)
@@ -134,6 +134,9 @@ def Cursor.coordination (c : Cursor selected) : Option (Group selected) := do
     Label.dependency Label.distribution
     (children.map fun child => (child.label, coordinationCompatible parent child.node.row.grammar.pos))
   return ⟨← layout.members.mapM (children[·]?), ← layout.shared.mapM fun p => children[p.1]?⟩
+
+def Cursor.coordination (c : Cursor selected) : Option (Group selected) := do
+  c.groupOf (← c.children)
 
 /-- Follow only an unambiguous same-category projection. A local object,
 another competing head or unattached punctuation stops this descent. -/
@@ -330,6 +333,14 @@ def Cursor.bound (c : Cursor source) : Except Failure SourcePayloadBinding := do
 
 def Cursor.binding (c : Cursor source) : Option SourcePayloadBinding :=
   c.bound.toOption
+
+/-- A typed universal determiner scopes over the following conjuncts.
+Keep that determiner on the parent and use the ordinary coordination grammar. -/
+def Cursor.universalGroup (c : Cursor source) : Option (Group source) := do
+  let quantifier :: rest ← c.children | none
+  guard (quantifier.node.row.grammar.category == .lex .DET &&
+    (← quantifier.binding).meaning == some (.quantifier .universal))
+  c.groupOf rest
 
 def Cursor.identity (c : Cursor source) : Option Objects.ObjectId := do
   (← c.binding).identity
