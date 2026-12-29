@@ -120,6 +120,7 @@ formalized_article article1
                         ⟨"构词", "整个用语作名词；「专政」可有动作义，但本句不把「民主」定为其方式状语。"⟩] }
             | PART "的",
                   { explanation := "把带有两项限定的人民民主专政接到「社会主义」。"
+                    syntaxRef := some `politicalSystem
                     scopeFacets := [⟨"修饰范围", "直接修饰「社会主义」，不凭此节点单独认定国家的制度。"⟩] }
           | NOUN "社会主义" export_term socialismTerm =>
                   model ideology : ObjectId := ⟨"cn.constitution.socialism"⟩ =>

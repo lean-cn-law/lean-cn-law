@@ -1,5 +1,6 @@
 import CnLaw.Kernel.Syntax.Source.Lineage
 import CnLaw.Kernel.Syntax.Tree.Locations
+import CnLaw.Kernel.Syntax.Tree.Attachments
 import CnLaw.Kernel.Syntax.Tree.Competition
 
 /-! Exhaustive checks for a supplied article. Point selection never calls
@@ -68,9 +69,13 @@ citations need their own destination and window via resolveIn. -/
 def Selected.auditLocal (s : Selected db key) : Except Failure Unit := do
   if s.record.tree.index.nodes.any (·.row.grammar.address.isSome) then
     discard <| s.locations
+  let mut checkedAttachments := false
   for i in [:s.record.tree.index.nodes.size] do
     let some c := Cursor.at? s i | throw .invalidTree
     let label := c.node.row.grammar
+    if !checkedAttachments && !label.details.syntaxCandidates.isEmpty then
+      discard <| s.attachments
+      checkedAttachments := true
     for (name,_) in label.segments do
       let term ← s.term name
       unless term.origin.id == i && !term.segments.isEmpty do throw .wrongSource

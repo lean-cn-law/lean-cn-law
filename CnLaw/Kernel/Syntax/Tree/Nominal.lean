@@ -1,4 +1,5 @@
 import CnLaw.Kernel.Syntax.Tree.Powers
+import CnLaw.Kernel.Syntax.Tree.Attachments
 
 namespace CnLaw.Syntax.Static
 open CnLaw.Objects CnLaw.Organization
@@ -98,18 +99,6 @@ structure Apposition (s : Selected db key) where
   reading : Interpretation.AppositionReading
 
 omit [DecidableEq E] in
-private def syntaxEndpoint (source : Selected db key) (name : Lean.Name) :
-    Except Failure (Cursor source) := do
-  let mut found := none
-  for i in [:source.record.tree.index.nodes.size] do
-    let some node := Cursor.at? source i | throw .invalidTree
-    if node.node.row.grammar.details.syntaxRef == some name then
-      if found.isSome then throw .conflict
-      found := some node
-  let some endpoint := found | throw .missingField
-  return endpoint
-
-omit [DecidableEq E] in
 private def directApposition (head : Cursor s) : Except Failure (Apposition s) := do
   let mut host := head
   for _ in [head.id:s.record.tree.index.nodes.size] do
@@ -147,9 +136,9 @@ def Cursor.apposition (head : Cursor s) : Except Failure (Apposition s) := do
   if g.details.confirmedApposition.isNone then return ← directApposition head
   let some name := g.details.syntaxRef | throw .missingField
   let some edge := g.details.confirmedApposition | throw .missingEvidence
-  unless (← syntaxEndpoint s name).id == host.id && (← host.nominalHead).id == head.id do
+  unless (← s.syntaxEndpoint name).id == host.id && (← host.nominalHead).id == head.id do
     throw .wrongSource
-  let supplement ← syntaxEndpoint s edge.supplement
+  let supplement ← s.syntaxEndpoint edge.supplement
   let label := supplement.node.row.grammar
   unless label.dependency == some .appos && label.category == g.category &&
       host.id < supplement.node.start do throw .wrongSource
