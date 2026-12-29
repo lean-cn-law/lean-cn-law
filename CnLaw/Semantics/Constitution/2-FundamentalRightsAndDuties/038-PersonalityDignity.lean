@@ -15,7 +15,7 @@ open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 formalized_article article38
   retained_from .enacted1982
   where
-  | S dignityInviolable source 38 "1" model protection  -- AI 层级原文：句子｜中华人民共和国公民的人格尊严不受侵犯。
+  | S dignityInviolable source 38 "1"  -- AI 层级原文：句子｜中华人民共和国公民的人格尊严不受侵犯。
     | NOUN .nsubj  -- AI 层级原文：名词短语｜中华人民共和国公民的人格尊严
       | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜中华人民共和国公民的
         | NOUN condition citizenship  -- AI 层级原文：名词短语｜中华人民共和国公民
@@ -34,7 +34,8 @@ formalized_article article38
             model dignity : ObjectId := ⟨"cn.constitution.art38.personalityDignity"⟩ =>
               { explanation := "此处指公民的人格尊严，不把它缩成第二句的三种行为。" }
     | VERB  -- AI 层级原文：动词短语｜不受侵犯
-      | ADV "不", { explanation := "否定侵犯，确认权利。", value := .term dignityInviolable.rightModality }
+      | ADV "不" => model polarity : SourceOperation := .negation =>
+          { explanation := "否定侵犯，确认权利。" }
       | AUX "受" .aux => model rightModality : NKind := .right =>
           { explanation := "受保护的权利确认，不预判个案。" }
       | VERB "侵犯", { explanation := "被否定的侵犯行为。" }
@@ -81,12 +82,13 @@ end CnLaw.Semantics.Constitution.PersonalityDignity
 
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivateProperty»
+import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«033-CitizenshipAndRights»
 import CnLaw.Kernel.Syntax.Tree.Locations
 import CnLaw.Kernel.Syntax.Tree.Impersonal
 import CnLaw.Semantics.Constitution.History
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
-import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
-import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«038-PersonalityDignity»
 import CnLawNational.N.Constitution.S001.Part001
 
@@ -95,18 +97,57 @@ open CnLaw.Semantics.Constitution.PersonalityDignity
 
 -- The citizenship node carries the rule from Article 33. Verify each
 -- input independently, including an unknown nationality on an established person.
-#guard [FactStatus.established, .negated, .undetermined].all fun scope =>
-  [FactStatus.established, .negated, .undetermined].all fun person =>
-    [FactStatus.established, .negated, .undetermined].all fun nationality =>
-      let input := person.and nationality
-      let actual := dignityInviolable.protection.activeStatus (scope, input)
-      actual == scope.and (person.and nationality)
+open CnLaw.Syntax.Static
+open CnLaw.Semantics.Constitution
+
+private def rightDb38 := History.registryFor
+  [GeneralPrinciple.article1,PrivateProperty.article13,CitizenshipAndRights.article33,article38]
+
+private def rightReport38 (e : Edition) (day : Nat) (event who : ObjectId)
+    (scope member infringement : FactStatus) : Option ProtectionReport := do
+  let db ← rightDb38.toOption
+  let s ← (db.atEdition (article38.key `dignityInviolable) e).toOption
+  let hit ← (query s `dignityInviolable).toOption
+  let rule ← hit.passiveRight.toOption
+  let keys ← (rule.demands day event who none).toOption
+  guard keys.relation.isNone
+  (rule.evaluate day event who none scope
+    [(keys.membership,member),(keys.infringement,infringement)]).toOption
+
+private def rightShape38 (e : Edition) : Bool := (show Option Bool from do
+  let db ← rightDb38.toOption
+  let s ← (db.atEdition (article38.key `dignityInviolable) e).toOption
+  let hit ← (query s `dignityInviolable).toOption
+  let rule ← hit.passiveRight.toOption
+  let aspect := (← (query s `dignityInviolable.personality).toOption).cursor
+  let country := (← (query s `dignityInviolable.country).toOption).cursor
+  let dignity := (← (query s `dignityInviolable.dignity).toOption).cursor
+  return rule.modal.modality == some .right && rule.category ==
+    ⟨"cn.constitution.art38.personalityDignity"⟩ &&
+    rule.interest.id == dignity.id && rule.jurisdiction.id == country.id &&
+    aspect.identity == some ⟨"cn.constitution.art38.personality"⟩ &&
+    aspect.node.row.grammar.dependency == some .compound &&
+    aspect.parent?.map (·.id) == dignity.parent?.map (·.id) &&
+    rule.plan.inputs == [rule.membership] && rule.relation.isNone
+  ).getD false
+
+#guard [FactStatus.established,.negated,.undetermined].all fun scope =>
+  [FactStatus.established,.negated,.undetermined].all fun person =>
+    [FactStatus.established,.negated,.undetermined].all fun nationality =>
+      (rightReport38 .amended2018 4 ⟨"event"⟩ ⟨"subject"⟩ scope
+        (person.and nationality) .undetermined).map (·.applicable) ==
+        some (scope.and (person.and nationality))
 
 private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites
   [article38] article38).getD []
 
-example : CnLaw.Semantics.Constitution.PersonalityDignity.dignityInviolable.country =
-    CnLaw.Semantics.Constitution.CitizenshipAndRights.defineCitizenship.citizenshipState := rfl
+#guard (show Option Bool from do
+  let db ← rightDb38.toOption
+  let s ← (db.atEdition (article38.key `dignityInviolable) .amended2018).toOption
+  let r ← (← (query s `dignityInviolable).toOption).passiveRight.toOption
+  let c ← (db.atEdition (CitizenshipAndRights.article33.key `defineCitizenship) .amended2018).toOption
+  let country := (← (query c `defineCitizenship.citizenshipState).toOption).cursor
+  return (country.objectId.toOption) == some r.country).getD false
 
 #guard sentences.length == 12
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
@@ -120,19 +161,22 @@ private def knownCitizen : FactStatus := .established
 private def missingNationality : FactStatus := .undetermined
 private def noNationality : FactStatus := .negated
 
-private def right := dignityInviolable.model.expected.protection
+#guard (rightReport38 .amended2018 4 ⟨"event"⟩ ⟨"subject"⟩
+    .established missingNationality .undetermined) ==
+  some ⟨.undetermined,.undetermined⟩
 
-#guard (dignityInviolable.syntax.queryRule dignityInviolable.model
-  (clause_field dignityInviolable.model.Shape.protection) .established missingNationality).toOption.any fun result =>
-    result.candidate.expected.positions.map (·.modality.value) == [.right] &&
-    result.candidate.expected.governing.subjectBinding?.bind (·.value) == some dignityInviolable.dignity &&
-    result.pending == [`citizenship] && result.status == .undetermined
-
-#guard right.effect.positions.map (·.modality.value) == [.right]
-#guard right.effect.governing.subjectBinding?.bind (·.value) == some dignityInviolable.dignity
-#guard right.activeStatus (.established, knownCitizen) == .established
-#guard right.activeStatus (.established, missingNationality) == .undetermined
-#guard right.activeStatus (.established, noNationality) == .negated
+#guard History.supportedEditions.all rightShape38
+#guard (show Option Bool from do
+  let db ← rightDb38.toOption
+  let s ← (db.atEdition (article38.key `dignityInviolable) .amended2018).toOption
+  let rule ← (← (query s `dignityInviolable).toOption).passiveRight.toOption
+  return rule.interest.identity == some ⟨"cn.constitution.art38.personalityDignity"⟩).getD false
+#guard (rightReport38 .amended2018 4 ⟨"event"⟩ ⟨"subject"⟩
+  .established knownCitizen .undetermined).map (·.applicable) == some .established
+#guard (rightReport38 .amended2018 4 ⟨"event"⟩ ⟨"subject"⟩
+  .established missingNationality .undetermined).map (·.applicable) == some .undetermined
+#guard (rightReport38 .amended2018 4 ⟨"event"⟩ ⟨"subject"⟩
+  .established noNationality .undetermined).map (·.applicable) == some .negated
 
 open CnLaw.Syntax.Static
 open CnLaw.Semantics.Constitution
@@ -184,7 +228,13 @@ private def activeBan38 (scope citizen : FactStatus) (observe : ObjectId → Fac
   activeBan38 .established .negated (evidenceOnly act .established) == .negated)
 #guard activeBan38 .established .established
   (evidenceOnly ⟨"not-an-enumerated-act"⟩ .established) == .negated
-#guard dignityInviolable.termEntries.get.any (fun row => row.declaresTerm && row.spelling == "人格尊严")
+#guard (show Option Bool from do
+  let db ← rightDb38.toOption
+  let s ← (db.atEdition (article38.key `dignityInviolable) .amended2018).toOption
+  let r ← (← (query s `dignityInviolable).toOption).passiveRight.toOption
+  let parent ← r.interest.parent?
+  return parent.spelling == "人格尊严" &&
+    parent.node.row.exports.any (fun name => name.getString! == "personalityDignityTerm")).getD false
 
 
 private def subject : ObjectId := ⟨"subject"⟩
@@ -210,7 +260,8 @@ private def ask (atDay : Nat) (act victim : ObjectId) : FactStatus :=
 private def national := CnLawNational.N.Constitution.S001.i_92.rules
 #guard national.map (·.quote) ==
   ((sentences.filter (·.source.provision.edition == "2018-03-11")).map (·.source.quotation))
-#guard national.map (·.kind) == (right.effect.positions.map (·.modality.value) ++ banKinds38.eraseDups)
+#guard national.map (·.kind) == ([.right] ++ banKinds38.eraseDups) &&
+  History.supportedEditions.all rightShape38
 #guard national.all (fun r => r.cond.isEmpty && r.exc.isEmpty)
 
 private def sharedProhibition38 (e : Edition) : Bool := (show Option Bool from do
@@ -232,7 +283,14 @@ private def sharedProhibition38 (e : Edition) : Bool := (show Option Bool from d
 
 #print axioms CnLaw.Syntax.Static.ProhibitedAct.evaluate
 #print axioms CnLaw.Syntax.Static.validate_exact
-#guard prohibitedDignityActs.termEntries.get.any (fun row => !row.declaresTerm && row.spelling == "公民")
+#guard (show Option Bool from do
+  let db ← (History.registryFor [article38,PrivateProperty.article13]).toOption
+  let s ← (db.atEdition (article38.key `prohibitedDignityActs) .amended2018).toOption
+  let rule ← (← (query s `prohibitedDignityActs).toOption).cursor.prohibition.toOption
+  return rule.acts.all (fun p => p.patient.spelling == "公民" &&
+    p.patient.node.row.grammar.references.any (fun link =>
+      match link with | .exported term => term.getString! == "citizenTerm" | _ => false) &&
+    p.patient.node.row.exports.isEmpty)).getD false
 
 open CnLaw.Semantics.Constitution
 #guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article38] article38
@@ -256,55 +314,35 @@ open CnLaw.Semantics.Constitution
     let field ← (query s `prohibitedDignityActs.allMethods).toOption
     return field.cursor.binding.bind (·.meaning) == some (.quantifier .universal)
   ).getD false
-private def classify38 (person kind : ObjectId) : FactStatus :=
-  if person == subject && kind == CitizenshipAndRights.defineCitizenship.person
-  then .established else .undetermined
+private def member38 (day : Nat) (who : ObjectId) : FactStatus :=
+  if day == 4 && who == subject then .established else .undetermined
 
-private def nationality38 (day : Nat) (person : ObjectId) (country : ObjectId)
-    (relation kind : ObjectId) : FactStatus :=
-  if day == 4 && person == subject && country == GeneralPrinciple.stateNature.subject &&
-    relation == CitizenshipAndRights.defineCitizenship.hasNationality &&
-    kind == CitizenshipAndRights.defineCitizenship.nationality then .established else .undetermined
+#guard rightReport38 .amended2018 4 event subject .established (member38 4 subject) .undetermined ==
+  some ⟨.established,.undetermined⟩
+#guard rightReport38 .amended2018 5 event subject .established (member38 5 subject) .undetermined ==
+  some ⟨.undetermined,.undetermined⟩
+#guard [.established,.negated,.undetermined].all fun status =>
+  rightReport38 .amended2018 4 event subject .established .established status.not ==
+    some ⟨.established,status⟩ && History.supportedEditions.all rightShape38
 
-private def nativeRight38 (day : Nat) (who : ObjectId) (scope : FactStatus)
-    (observe : SourceBinding NKind → SourcePredicateFrame → FactStatus) :=
-  let identity : QualifiedNominalEvidence :=
-    ⟨who, fun _ _ => .undetermined, fun p role country =>
-      if role == dignityInviolable.citizenship then
-        (classify38 p CitizenshipAndRights.defineCitizenship.person).and
-          (nationality38 day p country CitizenshipAndRights.defineCitizenship.hasNationality
-            CitizenshipAndRights.defineCitizenship.nationality)
-      else .undetermined⟩
-  dignityInviolable.protection.query.evaluate (NormativeAscriptionCase.mk scope identity observe)
-
-#guard (nativeRight38 4 subject .established (fun _ _ => .undetermined)).toOption ==
-  some (.established, [(.right, [.undetermined])])
-#guard (nativeRight38 5 subject .established (fun _ _ => .undetermined)).toOption ==
-  some (.undetermined, [(.right, [.undetermined])])
-#guard [.established, .negated, .undetermined].all fun status =>
-  (nativeRight38 4 subject .established (fun _ frame =>
-    ((do
-      let arg ← frame.argumentAt? .nsubj
-      let [member] := arg.nominalStructure | none
-      let interest ← member.headBinding
-      let aspect ← member.ownerAlong? [.compound]
-      if interest.value == some ⟨"cn.constitution.art38.personalityDignity"⟩ &&
-         aspect.value == some ⟨"cn.constitution.art38.personality"⟩
-      then some status else none) : Option FactStatus).getD .undetermined)).toOption ==
-    some (.established, [(.right, [status])])
-
--- Same lexical identities, different grammar: moving the actual protected
--- noun out of the subject must not preserve applicability.
-#guard
-  let changed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := dignityInviolable.syntax.fold fun label children =>
-    let update := fun (c : ClauseCategory CnLaw.LegalModel.ReviewTypeBinding) => if c.dependency == some .nsubj then { c with dependency := some .obj } else c
-    let next := match label with
-      | .terminal c t => .terminal (update c) t
-      | .phrase c k => .phrase (update c) k
-      | .trace n c => .trace n (update c)
-      | .bind n c => .bind n (update c)
-    RoseTree.node next children
-  (changed.normativeFrameFor? ``dignityInviolable.protection) != some right.effect
+-- Same printed words are not sufficient authority for a different subject.
+#guard (show Option Bool from do
+  let db ← rightDb38.toOption
+  let s ← (db.atEdition (article38.key `dignityInviolable) .amended2018).toOption
+  let hit ← (query s `dignityInviolable).toOption
+  let r ← hit.passiveRight.toOption
+  let altered := s.record.tree.rows.zipIdx.map fun (row,i) =>
+    if i == r.subject.id then {row with grammar := {row.grammar with dependency := some .obj}}
+    else row
+  let prepared ← certify altered
+  guard (prepared.index.text == s.record.tree.index.text && !validate s s.record.site altered)
+  let alternate (id : ProvisionId) (edition : Edition) : Except Failure (CnLaw.Syntax.Static.Record Label Bindings) :=
+    if id == s.record.site.identity && edition == .amended2018 then .ok ⟨s.record.site,prepared⟩
+    else db.record id edition
+  let modified : Registry Edition := {db with record := alternate}
+  let selected ← (modified.atEdition s.record.site.identity .amended2018).toOption
+  let bad ← (query selected `dignityInviolable).toOption
+  return bad.passiveRight.toOption.isNone).getD false
 
 private def incidents38 (day : Nat) (id target act : ObjectId) : FactStatus :=
   if day != 4 || id != event || target != subject then .undetermined
