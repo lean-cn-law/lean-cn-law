@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Kernel.Syntax.Tree.Nominal
+import CnLaw.Kernel.Syntax.Tree.Predication
 import CnLaw.Kernel.Syntax.Tree.Audit
 import CnLaw.Kernel.Syntax.Tree.Operations
 import CnLaw.Kernel.Syntax.Tree.Threshold
@@ -797,5 +797,41 @@ private def checkScopes (reverse : Bool) : Bool := Id.run do
 
 #guard checkScopes false
 #guard checkScopes true
+
+-- Same synthetic wording, different explicit readings. Only the directed
+-- complement receives the operator. Its neighbouring clause stays local.
+private def complementRows (reading : NKind) := inspect_static%
+  | S modalScope source 1 "1"
+    | VERB
+      | VERB "甲" => model operatorValue : NKind := reading => { explanation := "合成模态" }
+      | S .ccomp
+        | NOUN "乙" .nsubj as actor
+        | VERB
+          | VERB "丙" as act
+          | NOUN "丁" .obj as target
+    | S .conj
+      | NOUN "戊" .nsubj
+      | VERB
+        | VERB "己" as unrelated
+        | NOUN "庚" .obj
+
+private def complementOK (kind : NKind) (governs : Bool) : Bool := (show Option Bool from do
+  let here := { site false with source := LawSource.SourceText.inEdition (ref false) 1 "1" "甲乙丙丁戊己庚" }
+  let db ← (register (some ∘ ref) (fun _ _ => some here)
+    [⟨key, Thunk.mk fun _ => complementRows kind, fun _ => .ok here⟩]).toOption
+  let s ← (select db key (.unique false (ref false))).toOption
+  let head ← (query s `modalScope.operatorValue).toOption
+  let act ← (query s `modalScope.act).toOption
+  let other ← (query s `modalScope.unrelated).toOption
+  let p ← act.cursor.predication.toOption
+  let q ← other.cursor.predication.toOption
+  return p.subject.id == (← (query s `modalScope.actor).toOption).id &&
+    p.object.id == (← (query s `modalScope.target).toOption).id && q.modal.isNone &&
+    p.modality == (if governs then some kind else none) &&
+    p.modal.map (·.id) == (if governs then some head.id else none)
+  ).getD false
+
+#guard [NKind.duty,.permission,.prohibition,.power,.right].all (complementOK · true)
+#guard [NKind.definition,.purpose,.exemption,.penalty,.effect,.procedure,.other].all (complementOK · false)
 
 end StaticAscriptionFixture
