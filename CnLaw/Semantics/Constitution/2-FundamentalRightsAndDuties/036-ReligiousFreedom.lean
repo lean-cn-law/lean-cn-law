@@ -137,10 +137,10 @@ formalized_article article36
         , { description := "任何一类主体歧视信仰宗教或不信仰宗教的公民均落入禁止；两类对象择一，不要求同时发生。" }
     | PUNCT "。"
 
-  | S protectNormalReligiousActivities source 36 "3" model protection := NKind.duty  -- AI 层级原文：句子｜国家保护正常的宗教活动。
+  | S protectNormalReligiousActivities source 36 "3"  -- AI 层级原文：句子｜国家保护正常的宗教活动。
     | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "保护义务的主体；本句不指定主管机关。" }
-    | VERB  -- AI 层级原文：动词短语｜保护正常的宗教活动
+    | VERB model protection : NKind := .duty  -- AI 层级原文：动词短语｜保护正常的宗教活动
       | VERB "保护" =>
           model protect : ObjectId := ⟨"cn.constitution.art36.protectNormalActivity"⟩ =>
             { explanation := "国家的保护义务，不能由此判定个案许可或处罚。" }
