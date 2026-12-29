@@ -189,6 +189,21 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
           "$HOME/.elan/bin/elan" toolchain install "$(tr -d '\r\n' < lean-toolchain)"
 
+      # Exact pinned third-party artifacts, separate from source checkouts.
+      - name: Restore core package artifact snapshot
+        if: steps.changes.outputs.docs_only != 'true'
+        id: package-cache
+        continue-on-error: true
+        uses: actions/cache/restore@v5
+        with:
+          path: .lake/package-artifact-cache
+          key: lake-package-core-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'scripts/verification/package_artifact_cache.py') }}
+
+      - name: Verify and seed pinned dependency artifacts
+        if: steps.changes.outputs.docs_only != 'true' && steps.package-cache.outputs.cache-hit == 'true'
+        continue-on-error: true
+        run: python3 scripts/verification/package_artifact_cache.py restore
+
       # Department builds use the pinned toolchain and private scratch
       # directories. They never read or write the Lake cache being restored.
       - name: Start isolated department builds while restoring Lake
@@ -510,6 +525,19 @@ jobs:
         continue-on-error: true
         run: python3 scripts/verification/run_registered_audits.py --tag warm-core
 
+      - name: Prepare exact core package artifact snapshot on main
+        if: steps.changes.outputs.docs_only != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.package-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        run: python3 scripts/verification/package_artifact_cache.py save
+
+      - name: Save exact core package artifact snapshot on main
+        if: steps.changes.outputs.docs_only != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.package-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v5
+        with:
+          path: .lake/package-artifact-cache
+          key: ${{ steps.package-cache.outputs.cache-primary-key }}
+
       - name: Save Lake build artifacts on main
         if: steps.changes.outputs.docs_only != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.core-cache.outputs.cache-hit != 'true'
         continue-on-error: true
@@ -625,6 +653,21 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
           "$HOME/.elan/bin/elan" toolchain install "$(tr -d '\r\n' < lean-toolchain)"
 
+      # Exact pinned third-party artifacts, separate from source checkouts.
+      - name: Restore national package artifact snapshot
+        if: steps.changes.outputs.docs_only != 'true'
+        id: package-cache
+        continue-on-error: true
+        uses: actions/cache/restore@v5
+        with:
+          path: .lake/package-artifact-cache
+          key: lake-package-national-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'scripts/verification/package_artifact_cache.py') }}
+
+      - name: Verify and seed pinned dependency artifacts
+        if: steps.changes.outputs.docs_only != 'true' && steps.package-cache.outputs.cache-hit == 'true'
+        continue-on-error: true
+        run: python3 scripts/verification/package_artifact_cache.py restore
+
       # Track the core imports of the independent audit without saving
       # another national archive for unrelated changes to the core library.
       - name: Compute National Lake cache input key
@@ -682,6 +725,19 @@ jobs:
         # A cold build remains valid if optional prewarming fails.
         continue-on-error: true
         run: python3 scripts/verification/run_registered_audits.py --tag warm-national
+
+      - name: Prepare exact national package artifact snapshot on main
+        if: steps.changes.outputs.docs_only != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.package-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        run: python3 scripts/verification/package_artifact_cache.py save --target CnLawNational --target CnLawNormVerify --target CnLawNormVerify.ArticleLayers --target CnLawNormVerify.Conformance --target CnLawNormVerify.Discovery --target CnLawNormVerify.Inventory
+
+      - name: Save exact national package artifact snapshot on main
+        if: steps.changes.outputs.docs_only != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.package-cache.outputs.cache-hit != 'true'
+        continue-on-error: true
+        uses: actions/cache/save@v5
+        with:
+          path: .lake/package-artifact-cache
+          key: ${{ steps.package-cache.outputs.cache-primary-key }}
 
       - name: Save National Lake build artifacts on main
         if: steps.changes.outputs.docs_only != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.national-cache.outputs.cache-hit != 'true'

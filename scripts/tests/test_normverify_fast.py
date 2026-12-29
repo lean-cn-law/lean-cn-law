@@ -1581,6 +1581,15 @@ end CnLaw.Semantics.FastLoopOverlayTestFixture
             dep_closure = _collect_project_transitive_imports(workspace, seed_roots)
             before_root_lake = _snapshot_lake_state(ROOT / ".lake", dep_closure)
             _seed_isolated_lake_cache(ROOT, workspace, dep_closure)
+            # Lake initializes independent locked package source checkouts;
+            # copy only their actual module dependency outputs, never Git
+            # metadata. The real overlay build below still validates them.
+            from verification.package_artifact_cache import copy_package_artifacts, query_modules
+            try:
+                modules = query_modules(workspace, seed_roots)
+                copy_package_artifacts(ROOT, workspace, modules)
+            except (OSError, ValueError, subprocess.CalledProcessError):
+                pass  # A cache miss is not permission to skip the real build.
             self.assertFalse((workspace / ".lake").is_symlink())
 
             # Force a real Lake dependency write inside `workspace/.lake` when seeded from a warm

@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SHARDS = {"core": (0, 2), "national": (1, 3)}
 sys.path.insert(0, str(ROOT / "scripts"))
 from legacy_import_baseline import set_context
+from verification.package_artifact_cache import copy_package_artifacts, query_modules
 
 
 def copy_shallow_pack(root, target, sha):
@@ -182,6 +183,15 @@ def seed_lake(root, seed, lane="core"):
     if parser_source.is_file() and not _has_link(seed, parser_source):
         sources.update(matching_prepared_sources(
             root, seed, lake_inputs(seed, PREPARED_TARGETS)))
+    # Seed private package outputs only after Lake has materialized the
+    # exact locked package sources. The primary worker has not started yet.
+    if (root / ".lake/packages").is_dir() and parser_source.is_file():
+        try:
+            modules = query_modules(seed, (*PREPARED_TARGETS, *extra_targets))
+            copied = copy_package_artifacts(root, seed, modules)
+            print(f"Seeded {copied} verified package artifacts", flush=True)
+        except (OSError, ValueError, subprocess.CalledProcessError) as error:
+            print(f"Package cache hint unavailable: {error}", flush=True)
     for source in sources:
         if _has_link(seed, source) or not source.is_file():
             continue
