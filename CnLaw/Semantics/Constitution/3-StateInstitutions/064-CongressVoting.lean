@@ -130,393 +130,255 @@ formalized_article article64
 end CnLaw.Semantics.Constitution.CongressVoting
 
 /- CNLAW-EMBEDDED-TESTS
-import CnLaw.Kernel.Syntax.Query.Quantifiers
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«064-CongressVoting»
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Kernel.Syntax.Tree.Grant
+import CnLaw.Kernel.Syntax.Tree.Competition
+import CnLaw.Semantics.Constitutional.Organization.Authority
+import CnLaw.Kernel.Syntax.Tree.Powers
+import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLawNational.N.Constitution.S001.Part002
-import CnLaw.Kernel.Syntax.Verification.Effect
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«059-CongressComposition»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«064-CongressVoting»
 
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.LegalModel
+namespace CnLaw.Semantics.Constitution.Tests.VotingContract064
+open CnLaw CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.LegalModel CnLaw.VotingThreshold
 open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.CongressVoting
-open CnLawNational.N.Constitution.S001
-open CnLaw.VotingThreshold
+open CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+private def articles := [CnLaw.Semantics.Constitution.GeneralPrinciple.article1,CnLaw.Semantics.Constitution.GeneralPrinciple.article2,CnLaw.Semantics.Constitution.RuleOfLaw.article5,CnLaw.Semantics.Constitution.CongressStatus.article57,CnLaw.Semantics.Constitution.CongressComposition.article59,CnLaw.Semantics.Constitution.StateInstitution.article62,CnLaw.Semantics.Constitution.CongressVoting.article64]
+private def database := registryFor articles
+private def checkSource : Bool :=
+  (checkedSites [article64] article64 (fun site index =>
+    (childSpellings index).any fun q =>
+      if site.source.provision.paragraph == "1" then
+        q.contains ["全国人民代表大会常务委员会","或者","五分之一以上的全国人民代表大会代表"] &&
+        q.contains ["三分之","二","以上"] && q.contains ["全体","代表"] &&
+        q.contains ["由全国人民代表大会","以全体代表的三分之二以上的多数","通过"] &&
+        q.any fun level => level.contains "并" && level.contains "由全国人民代表大会以全体代表的三分之二以上的多数通过"
+      else q.contains ["法律","和","其他议案"] && q.contains ["全体","代表"] &&
+        q.contains ["由全国人民代表大会","以全体代表的过半数","通过"]
+  )).any fun rows =>
+    rows.length == 12 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
+    (rows.map (·.source.quotation)).eraseDups ==
+      (CnLawNational.N.Constitution.S001.i_136.rules ++ CnLawNational.N.Constitution.S001.i_137.rules).map (·.quote)
+#guard checkSource
 
-private def sentences64 := article64.reviewProjection.get.sentences
-#guard sentences64.length == 12
-#guard (sentences64.map (·.source.provision.edition)).eraseDups.length == 6
-#guard (sentences64.map (·.source.quotation)).eraseDups == (i_136.rules ++ i_137.rules).map (·.quote)
-#guard sentences64.all fun row =>
-  let q := row.tree.subtrees.map fun n => n.children.map (String.join ∘ Tree.tokens)
-  if row.source.provision.paragraph == "1" then
-    q.contains ["全国人民代表大会常务委员会","或者","五分之一以上的全国人民代表大会代表"] &&
-    q.contains ["三分之","二","以上"] && q.contains ["全体","代表"] &&
-    q.contains ["由全国人民代表大会","以全体代表的三分之二以上的多数","通过"] &&
-    q.any fun level => level.contains "并" && level.contains "由全国人民代表大会以全体代表的三分之二以上的多数通过"
-  else
-    q.contains ["法律","和","其他议案"] && q.contains ["全体","代表"] &&
-    q.contains ["由全国人民代表大会","以全体代表的过半数","通过"]
+private def checkThresholds (e : Edition) : Bool := Id.run do
+  let .ok db := database | return false
+  let some ref := articlePreparedWindows.referenceFor? e | return false
+  let .ok first := select db (article64.key `amendment) (.unique e ref) | return false
+  let .ok second := select db (article64.key `ordinaryMotion) (.unique e ref) | return false
+  let .ok propose := query first `amendment.proposalFrame | return false
+  let .ok adopt := query first `amendment.adoptionFrame | return false
+  let .ok ordinary := query second `ordinaryMotion.adoptionFrame | return false
+  let .ok p := propose.cursor.threshold | return false
+  let .ok a := adopt.cursor.vote | return false
+  let .ok o := ordinary.cursor.vote | return false
+  let .ok committee := query first `amendment.committee | return false
+  let .ok congress := query first `amendment.congress | return false
+  let .ok normalCongress := query second `ordinaryMotion.congress | return false
+  let .ok proposer := query first `amendment.proposingDeputy | return false
+  let .ok voter := query first `amendment.voteDeputy | return false
+  let .ok normalVoter := query second `ordinaryMotion.voteDeputy | return false
+  let .ok constitution := query first `amendment.constitution | return false
+  let .ok revision := query first `amendment.revision | return false
+  let .ok committeeRef := committee.cursor.resolve `standing.npcscTerm | return false
+  let .ok congressRef := congress.cursor.resolve `powerOrgans.npcTerm | return false
+  let .ok ordinaryRef := normalCongress.cursor.resolve `powerOrgans.npcTerm | return false
+  let .ok proposingRef := proposer.cursor.resolve `composition.deputyTerm | return false
+  let .ok votingRef := voter.cursor.resolve `composition.deputyTerm | return false
+  let .ok ordinaryVotingRef := normalVoter.cursor.resolve `composition.deputyTerm | return false
+  let .ok constitutionRef := constitution.cursor.resolve `constitutionalSupremacy.constitutionTerm | return false
+  let .ok grant := select db (CnLaw.Semantics.Constitution.StateInstitution.article62.key `powers) (.unique e ref) | return false
+  let .ok items := query grant `powers.items | return false
+  let .ok power := items.cursor.powerItem (.sentence "1" 1 [1]) | return false
+  let .ok amendment := power.action `powers.amendment | return false
+  let .error _ := power.action `powers.oversight | return false
+  let expectedLaw := some ⟨"cn.constitution.art5.constitution"⟩
+  if p.value != ⟨1,5,.ge⟩ || a.threshold.value != ⟨2,3,.ge⟩ || o.threshold.value != strictHalf then return false
+  if a.population != .whole || o.population != .whole then return false
+  let counts : List (Nat × Nat × FactStatus) := [(1,5,.established),(1,6,.negated),(2,10,.established),(1,10,.negated)]
+  let votes : List (Nat × Nat × FactStatus) := [(8,12,.established),(7,12,.negated),(12,12,.established)]
+  let ordinaryVotes : List (Nat × Nat × FactStatus) := [(6,12,.negated),(7,12,.established)]
+  let .ok unknown := p.evaluate none (some 100) | return false
+  let .error _ := p.evaluate (some 0) (some 0) | return false
+  let .error _ := p.evaluate (some 11) (some 10) | return false
+  let .error _ := a.evaluate {total:=12,present:=12,yes:=13} | return false
+  let .error _ := o.evaluate {total:=12,present:=12,yes:=13} | return false
+  let some root := Cursor.at? first (first.record.tree.index.nodes.size-1) | return false
+  let .error .conflict := root.threshold | return false
+  return counts.all (fun (yes,total,value) => (p.evaluate (some yes) (some total)).toOption == some value) &&
+    votes.all (fun (yes,total,value) => (a.evaluate {total:=total,present:=total,yes:=yes}).toOption == some value) &&
+    ordinaryVotes.all (fun (yes,total,value) => (o.evaluate {total:=total,present:=total,yes:=yes}).toOption == some value) &&
+    unknown == .undetermined &&
+    p.operands.length == 4 && a.threshold.operands.length == 4 && o.threshold.operands.length == 1 &&
+    p.phrase.node.stop ≤ a.threshold.phrase.node.first &&
+    committeeRef.origin.binding.any (fun b => b.referent == some (.object ⟨"cn-npcsc"⟩)) &&
+    congressRef.origin.binding.any (fun b => b.referent == some (.object ⟨"cn-npc"⟩)) &&
+    ordinaryRef.targetKey == congressRef.targetKey && ordinaryRef.target.ref == ref &&
+    proposingRef.targetKey == votingRef.targetKey && votingRef.targetKey == ordinaryVotingRef.targetKey &&
+    proposingRef.origin.identity == some ⟨"cn.constitution.art59.deputy"⟩ &&
+    constitutionRef.origin.identity == expectedLaw && constitutionRef.target.ref == ref &&
+    revision.cursor.identity == some ⟨"cn.constitution.art64.revision"⟩ &&
+    revision.id < propose.id && revision.id < adopt.id &&
+    amendment.action.identity == some ⟨"cn.action.amendConstitution"⟩
+#guard supportedEditions.all checkThresholds
 
 private def motion64 : ObjectId := ⟨"matter-a"⟩
 private def another64 : ObjectId := ⟨"matter-b"⟩
-private def legislature64 : CnLaw.Objects.ObjectRef := .object ⟨"cn-npc"⟩
-private def standing64 : CnLaw.Objects.ObjectRef := .object ⟨"cn-npcsc"⟩
-private def committeeProof64 (key : ObjectId) (known : FactStatus)
-    (matter : ObjectId) (actor : CnLaw.Objects.ObjectRef) (action target constitution : ObjectId) :=
-  if matter == key && actor == standing64 && action == ⟨"cn.constitution.art64.proposeAmendment"⟩ &&
-    target == ⟨"cn.constitution.art64.revision"⟩ && constitution == ⟨"cn.constitution.art5.constitution"⟩
-  then known else .undetermined
-private def signatures64 (key : ObjectId) (record : Option (Nat × Nat))
-    (matter : ObjectId) (body : CnLaw.Objects.ObjectRef) (role action target constitution : ObjectId) :=
-  if matter == key && body == legislature64 && role == ⟨"cn.constitution.art59.deputy"⟩ &&
-    action == ⟨"cn.constitution.art64.proposeAmendment"⟩ &&
-    target == ⟨"cn.constitution.art64.revision"⟩ && constitution == ⟨"cn.constitution.art5.constitution"⟩
-  then record else none
-private def tallies64 (key category : ObjectId) (record : Option (Nat × Nat))
-    (matter : ObjectId) (body : CnLaw.Objects.ObjectRef) (action actualCategory role : ObjectId) (denominator : ScopeQuantifier) :=
-  if matter == key && body == legislature64 && action == ⟨"cn.constitution.art64.adoptMotion"⟩ &&
-      actualCategory == category && role == ⟨"cn.constitution.art59.deputy"⟩ && decide (denominator = .universal)
-  then record else none
+private def congress64 : ObjectId := ⟨"cn-npc"⟩
+private def committee64 : ObjectId := ⟨"cn-npcsc"⟩
+private def revision64 : ObjectId := ⟨"cn.constitution.art64.revision"⟩
+private def proposeId : ObjectId := ⟨"cn.constitution.art64.proposeAmendment"⟩
+private def adoptId : ObjectId := ⟨"cn.constitution.art64.adoptMotion"⟩
 
--- Current selected actual frames; the independent evidence oracles above
--- continue checking actual authority, case, action, target and population.
-private def actualFrame64? (edition : Edition) (paragraph : String) (key : Lean.Name) :
-    Option SourcePredicateFrame := do
-  let [source] := (article64.nativeSourcesAt edition).filter
-    (fun source => source.reading.source.provision.paragraph == paragraph) | none
-  source.nativeFrameFor? key
+private def checkCollective (e : Edition) : Bool := Id.run do
+  let .ok db := database | return false
+  let some ref := articlePreparedWindows.referenceFor? e | return false
+  let .ok first := select db (article64.key `amendment) (.unique e ref) | return false
+  let .ok second := select db (article64.key `ordinaryMotion) (.unique e ref) | return false
+  let .ok pHit := query first `amendment.proposalFrame | return false
+  let .ok aHit := query first `amendment.adoptionFrame | return false
+  let .ok oHit := query second `ordinaryMotion.adoptionFrame | return false
+  let .ok p := pHit.cursor.collective | return false
+  let .ok a := aHit.cursor.collective | return false
+  let .ok o := oHit.cursor.collective | return false
+  let some pKey := p.demand motion64 revision64 | return false
+  let some institution := p.institutionalDemand motion64 revision64 | return false
+  let some aKey := a.demand motion64 revision64 | return false
+  let .ok strictP := p.withBoundary `amendment.proposalComparator .gt | return false
+  let .ok strictA := a.withBoundary `amendment.voteComparator .gt | return false
+  let .error _ := p.withBoundary `amendment.voteComparator .gt | return false
+  let .error _ := a.withBoundary `amendment.proposalComparator .gt | return false
+  let ballot := fun (key : DecisionKey) count total =>
+    ({counts := [(key,count,total)]} : DecisionEvidence)
+  let proposal := fun (rule : Collective first) official record =>
+    let evidence : DecisionEvidence :=
+      {institutional := [(institution,official)],
+       counts := record.map (fun (count,total) => [(pKey,count,total)]) |>.getD []}
+    rule.evaluate motion64 none proposeId revision64 evidence
+  let vote := fun (rule : Collective first) actor record =>
+    let evidence : DecisionEvidence := {counts := (record.map fun (x,y) => [(aKey,x,y)]).getD []}
+    rule.evaluate motion64 (some actor) adoptId revision64 evidence
+  let standard := pKey.site == first.record.site && aKey.site == first.record.site &&
+    pKey.occurrence != aKey.occurrence && p.subject.id == a.subject.id &&
+    pKey.actor == congress64 && pKey.member == some ⟨"cn.constitution.art59.deputy"⟩ &&
+    pKey.owner == some ⟨"cn.constitution.art5.constitution"⟩ &&
+    pKey.population.isNone && institution.actor == committee64 && institution.member.isNone &&
+    aKey.actor == congress64 && aKey.member == pKey.member && aKey.population == some .whole &&
+    aKey.target == revision64 && pKey.target == revision64 && aKey.action == adoptId && pKey.action == proposeId
+  let wrongKeys := [
+      {pKey with matter := another64}, {pKey with actor := committee64},
+      {pKey with action := adoptId}, {pKey with target := ⟨"other"⟩},
+      {pKey with owner := none}, {pKey with member := none}, {pKey with population := some .whole},
+      {pKey with occurrence := aKey.occurrence}]
+  let wrongCounts := wrongKeys.all fun key =>
+    p.evaluate motion64 none proposeId revision64 {institutional := [(institution,.negated)], counts := [(key,2,10)]} == .undetermined
+  let wrongInstitutions := [
+      {institution with matter := another64}, {institution with actor := congress64},
+      {institution with action := adoptId}, {institution with owner := none}]
+  let wrongOfficial := wrongInstitutions.all fun key =>
+    p.evaluate motion64 none proposeId revision64 {institutional := [(key,.established)],counts := [(pKey,1,10)]} == .undetermined
+  let cases := [none,some (0,0),some (11,10)].all fun record =>
+    proposal p .negated record == .undetermined && proposal p .established record == .established
+  let ordinary := [ObjectId.mk "cn.constitution.art5.nationalLaw",⟨"cn.constitution.art64.otherBill"⟩].all fun target =>
+    match o.demand motion64 target with
+    | none => false
+    | some key =>
+      key.site == second.record.site && key.population == some .whole &&
+      key.actor == congress64 && key.member == pKey.member &&
+      o.evaluate motion64 (some congress64) adoptId target (ballot key 6 12) == .negated &&
+      o.evaluate motion64 (some congress64) adoptId target (ballot key 7 12) == .established &&
+      o.evaluate motion64 (some congress64) adoptId target (ballot key 13 12) == .undetermined &&
+      o.evaluate motion64 (some congress64) adoptId target {} == .undetermined
+  return standard && wrongCounts && wrongOfficial && cases && ordinary &&
+    proposal p .established none == .established &&
+    proposal p .negated (some (2,10)) == .established &&
+    proposal p .negated (some (1,10)) == .negated &&
+    proposal strictP .negated (some (1,5)) == .negated &&
+    proposal strictP .negated (some (2,3)) == .established &&
+    vote a congress64 (some (7,12)) == .negated &&
+    vote a congress64 (some (8,12)) == .established &&
+    vote a congress64 (some (12,12)) == .established &&
+    vote a congress64 none == .undetermined &&
+    vote a congress64 (some (0,0)) == .undetermined &&
+    vote a congress64 (some (13,12)) == .undetermined &&
+    vote a committee64 (some (12,12)) == .negated &&
+    a.evaluate motion64 (some congress64) adoptId revision64 (ballot {aKey with matter := another64} 8 12) == .undetermined &&
+    vote a congress64 (some (2,3)) == .established &&
+    vote strictA congress64 (some (2,3)) == .negated &&
+    vote strictA congress64 (some (3,4)) == .established &&
+    (o.demand motion64 revision64).isNone
 
-private def proposalFrame64 : SourcePredicateFrame :=
-  (actualFrame64? .amended2018 "1" ``amendment.propose).get (by decide +kernel)
-
-private def adoptionFrame64 : SourcePredicateFrame :=
-  (actualFrame64? .amended2018 "1" ``amendment.adopt).get (by decide +kernel)
-
-private def ordinaryFrame64 : SourcePredicateFrame :=
-  (actualFrame64? .amended2018 "2" ``ordinaryMotion.adopt).get (by decide +kernel)
-
--- A single whole-sentence source selection supplies the actual passive
--- subject to both predicates; neither one names a second author target.
-#guard [Edition.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018].all fun edition =>
-  (actualFrame64? edition "1" ``amendment.propose).any fun proposal =>
-    (actualFrame64? edition "1" ``amendment.adopt).any fun adoption =>
-      proposal.membersAt? .nsubj == some [amendment.revision] &&
-      adoption.membersAt? .nsubj == some [amendment.revision] &&
-      (proposal.argumentAt? .nsubj).map (·.source) == (adoption.argumentAt? .nsubj).map (·.source) &&
-      (proposal.ratioForDomain? .obl none (.object amendment.proposingDeputy)).any
-        (fun criterion => criterion.operand.threshold == {num := 1, den := 5, kind := .ge}) &&
-      (adoption.ratioCriterionFor? .advmod (some .nmod)).any
-        (fun criterion => criterion.operand.threshold == atLeastTwoThirds) &&
-      (actualFrame64? edition "2" ``ordinaryMotion.adopt).any fun ordinary =>
-        (ordinary.ratioCriterionFor? .advmod (some .nmod)).any
-          (fun criterion => criterion.operand.threshold == strictHalf)
-
-private def revisionTarget64? (frame : SourcePredicateFrame) : Option (ObjectId × ObjectId) := do
-  let argument ← frame.argumentAt? .nsubj
-  let [geometry] := argument.nominalStructure | none
-  let head ← geometry.headBinding.bind (·.value)
-  let owner ← (geometry.ownerAlong? [.nmod]).bind (·.value)
-  return (head,owner)
-
-private def proposalThreshold64 : RatioThreshold :=
-  ((proposalFrame64.ratioForDomain? .obl none (.object amendment.proposingDeputy)).get
-    (by decide +kernel)).operand.threshold
-
-private def approvalThreshold64 : RatioThreshold :=
-  ((adoptionFrame64.ratioCriterionFor? .advmod (some .nmod)).get
-    (by decide +kernel)).operand.threshold
-
-private def ordinaryThreshold64 : RatioThreshold :=
-  ((ordinaryFrame64.ratioCriterionFor? .advmod (some .nmod)).get
-    (by decide +kernel)).operand.threshold
-
-private def proposalAt64 (matter : ObjectId)
-    (committee : ObjectId → ObjectRef → ObjectId → ObjectId → ObjectId → FactStatus)
-    (deputies : ObjectId → ObjectRef → ObjectId → ObjectId → ObjectId → ObjectId → Option (Nat × Nat))
-    (frame : SourcePredicateFrame := proposalFrame64) : FactStatus :=
-  match revisionTarget64? frame with
-  | none => .undetermined
-  | some (target,constitution) =>
-    let facts : NativeRatioCountCase := {
-      predicate := some amendment.propose
-      role := .obl
-      domain := .object amendment.proposingDeputy
-      caseKey := matter.key
-      observe := fun selected criterion => do
-        let action ← selected.predicate
-        let member ← criterion.domain.value
-        let arg ← selected.argumentAt? .obl
-        let [geometry] := arg.nominalStructure.filter (fun candidate =>
-          candidate.headBinding == some criterion.domain) | none
-        let body ← geometry.ownerAlong? [.nmod]
-        let body ← body.reference?
-        let (count,total) ← deputies matter body member action target constitution
-        return { caseKey := matter.key, count := count, total := total } }
-    (facts.assessChoice frame (fun selected member => do
-      let actor ← member.headBinding.bind SourceBinding.reference?
-      let act ← selected.predicate
-      return {
-        caseKey := matter.key
-        source := member.headSource
-        status := committee matter actor act target constitution })).getD .undetermined
-
-private def voteCounts64 (frame : SourcePredicateFrame) (matter : ObjectId)
-    (actor : ObjectRef) (category : ObjectId) (population : ObjectId)
-    (tally : ObjectId → ObjectRef → ObjectId → ObjectId → ObjectId → ScopeQuantifier → Option (Nat × Nat)) :
-    FactStatus :=
-  match frame.singleBindingAt? .obl with
-  | none => .undetermined
-  | some actual =>
-    if actual.reference? != some actor then .negated else
-      let facts : NativeRatioCountCase := {
-        predicate := some amendment.adopt
-        role := .advmod
-        domainRole := some .nmod
-        domain := .object population
-        base := some .totalEligible
-        caseKey := matter.key
-        observe := fun selected criterion => do
-          let action ← selected.predicate
-          let role ← criterion.domain.value
-          let (count,total) ← tally matter actor action category role .universal
-          return { caseKey := matter.key, count := count, total := total } }
-      (facts.assess frame).getD .undetermined
-
-private def voteAt64 (matter : ObjectId) (actor : ObjectRef)
-    (tally : ObjectId → ObjectRef → ObjectId → ObjectId → ObjectId → ScopeQuantifier → Option (Nat × Nat))
-    (frame : SourcePredicateFrame := adoptionFrame64) : FactStatus :=
-  match revisionTarget64? frame with
-  | none => .undetermined
-  | some (target,_) => voteCounts64 frame matter actor target amendment.voteDeputy tally
-
-private def ordinaryVoteAt64 (matter : ObjectId) (actor : ObjectRef) (category : ObjectId)
-    (tally : ObjectId → ObjectRef → ObjectId → ObjectId → ObjectId → ScopeQuantifier → Option (Nat × Nat)) :
-    FactStatus :=
-  if (ordinaryFrame64.membersAt? .obj).any (·.contains category) then
-    voteCounts64 ordinaryFrame64 matter actor category ordinaryMotion.voteDeputy tally
-  else .undetermined
-
--- An explicitly chosen hypothetical interpretation changes only the
--- actual comparator occurrence in the derived semantic frame. Source
--- role, population, actor and other clauses remain exactly as selected.
-private def strictBoundary64 (frame : SourcePredicateFrame) (key : Lean.Name) : SourcePredicateFrame :=
-  { frame with arguments := frame.arguments.map fun argument =>
-    { argument with nominalStructure := argument.nominalStructure.map fun member =>
-      { member with attachments := member.attachments.map fun edge =>
-        match edge.facet with
-        | some (.bound binding) =>
-          if binding.declaration == key && binding.meaning == some (.ratioBoundary .ge) then
-            { edge with facet := some (.bound { binding with meaning := some (.ratioBoundary .gt) }) }
-          else edge
-        | _ => edge } } }
-
-#guard [Edition.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018].all fun edition =>
-  (actualFrame64? edition "1" ``amendment.propose).any fun proposal =>
-    (actualFrame64? edition "1" ``amendment.adopt).any fun adoption =>
-      proposalAt64 motion64 (committeeProof64 motion64 .negated)
-        (signatures64 motion64 (some (2,10))) proposal == .established &&
-      proposalAt64 motion64 (committeeProof64 motion64 .negated)
-        (signatures64 motion64 (some (1,10))) proposal == .negated &&
-      proposalAt64 motion64 (committeeProof64 another64 .established)
-        (signatures64 motion64 (some (1,10))) proposal == .undetermined &&
-      voteAt64 motion64 legislature64
-        (tallies64 motion64 ⟨"cn.constitution.art64.revision"⟩ (some (8,12))) adoption == .established &&
-      voteAt64 motion64 legislature64
-        (tallies64 motion64 ⟨"cn.constitution.art64.revision"⟩ (some (7,12))) adoption == .negated &&
-      voteAt64 motion64 standing64
-        (tallies64 motion64 ⟨"cn.constitution.art64.revision"⟩ (some (12,12))) adoption == .negated
-#guard [none, some (0, 0), some (11, 10)].all fun record =>
-  proposalAt64 motion64 (committeeProof64 motion64 .negated) (signatures64 motion64 record) ==
-    .undetermined &&
-  proposalAt64 motion64 (committeeProof64 motion64 .established) (signatures64 motion64 record) ==
-    .established
-
-#guard proposalAt64 motion64 (committeeProof64 motion64 .established) (signatures64 motion64 none) ==
-  .established
-#guard proposalAt64 motion64 (committeeProof64 motion64 .negated) (signatures64 motion64 (some (2,10))) ==
-  .established
-#guard proposalAt64 motion64 (committeeProof64 motion64 .negated) (signatures64 motion64 (some (1,10))) ==
-  .negated
-#guard proposalAt64 motion64 (committeeProof64 another64 .established) (signatures64 motion64 (some (1,10))) ==
-  .undetermined
-#guard proposalAt64 motion64 (committeeProof64 motion64 .negated) (signatures64 another64 (some (2,10))) ==
-  .undetermined
-#guard [(some (7,12),FactStatus.negated),(some (8,12),.established),(some (12,12),.established),
-    (none,.undetermined),(some (0,0),.undetermined),(some (13,12),.undetermined)].all fun (record, expected) =>
-  voteAt64 motion64 legislature64 (tallies64 motion64 ⟨"cn.constitution.art64.revision"⟩ record) ==
-    expected
-#guard voteAt64 motion64 standing64 (tallies64 motion64 ⟨"cn.constitution.art64.revision"⟩ (some (12,12))) ==
-  .negated
-#guard voteAt64 motion64 legislature64 (tallies64 another64 ⟨"cn.constitution.art64.revision"⟩ (some (8,12))) ==
-  .undetermined
-#guard [ObjectId.mk "cn.constitution.art5.nationalLaw",⟨"cn.constitution.art64.otherBill"⟩].all fun category =>
-  [(some (6,12),FactStatus.negated),(some (7,12),.established),(none,.undetermined),
-    (some (13,12),.undetermined)].all fun (record, expected) =>
-  ordinaryVoteAt64 motion64 legislature64 category (tallies64 motion64 category record) == expected
-#guard ordinaryVoteAt64 motion64 legislature64 ⟨"cn.constitution.art64.revision"⟩
-  (tallies64 motion64 ⟨"cn.constitution.art64.revision"⟩ (some (7,12))) == .undetermined
-
--- 这里只证明人数比较。分母的法律身份、同案证据、零基数与超额票数另由上面的查询核验。
-private theorem proposalThreshold64_eq :
-    proposalThreshold64 = (⟨1, 5, .atLeast⟩ : RatioThreshold) := by decide +kernel
-
-private theorem approvalThreshold64_eq :
-    approvalThreshold64 = atLeastTwoThirds := by decide +kernel
-
-private theorem ordinaryThreshold64_eq :
-    ordinaryThreshold64 = strictHalf := by decide +kernel
-
-example (signed total : Nat) :
-    proposalThreshold64.meets signed total = decide (total ≤ 5 * signed) := by
-  rw [proposalThreshold64_eq]
-  change decide (1 * total ≤ 5 * signed) = _
-  rw [Nat.one_mul]
-
-example (yes total : Nat) :
-    approvalThreshold64.meets yes total = decide (2 * total ≤ 3 * yes) := by
-  rw [approvalThreshold64_eq]
-  rfl
-
-example (yes total : Nat) :
-    ordinaryThreshold64.meets yes total = decide (total < 2 * yes) := by
-  rw [ordinaryThreshold64_eq]
-  change decide (1 * total < 2 * yes) = _
-  rw [Nat.one_mul]
+#guard supportedEditions.all checkCollective
 
 
--- Identical counts can satisfy a proposal but fail adoption. A stale source
--- has no applicable rule, distinct from unknown evidence under an active rule.
-private def votingRule := (amendment.retainedBinding .amended2018).get (by decide +kernel)
-private def checkVotes : Terminology.QueryContext amendment.model.Shape
-    (Option (Nat × Nat)) Nat (FactStatus × FactStatus) :=
-  ⟨votingRule.model.reading, fun _ _ _ => true, fun _ _ _ _ => true,
-    fun rule _ tally =>
-      some (proposalAt64 motion64 (committeeProof64 motion64 .negated)
-              (signatures64 motion64 tally) rule.proposalFrame,
-            voteAt64 motion64 legislature64
-              (tallies64 motion64 ⟨"cn.constitution.art64.revision"⟩ tally) rule.adoptionFrame)⟩
-#guard
-  let ask := fun date tally => votingRule.queryUseAt checkVotes article64.sourceWindow
-    TemporalValidity.dateClock date tally
-  ask 20180310 (some (2, 3)) == none &&
-    ask 20180311 (some (2, 3)) == some (.established, .established) &&
-    ask 20180311 (some (1, 5)) == some (.established, .negated) &&
-    ask 20180311 none == some (.undetermined, .undetermined) &&
-    ask 20180311 (some (4, 3)) == some (.undetermined, .undetermined) &&
-    ask 20180311 (some (1, 2)) == some (.established, .negated)
-
--- A hypothetical strict adoption threshold affects only this occurrence.
-private def strictVote : Terminology.Candidate amendment.model.Shape :=
-  ⟨votingRule.inherited.term, `strictVote, fun _ =>
-    { votingRule.model.expected with adoptionFrame := strictBoundary64 votingRule.model.expected.adoptionFrame ``amendment.voteComparator }⟩
-private def strictProposal : Terminology.Candidate amendment.model.Shape :=
-  ⟨votingRule.inherited.term, `strictProposal, fun _ =>
-    { votingRule.model.expected with proposalFrame := strictBoundary64 votingRule.model.expected.proposalFrame ``amendment.proposalComparator }⟩
--- Use separately checked, closed source witnesses. No open candidate
--- proof re-normalizes the full retained source or repeats it inside #guard.
-private abbrev boundVoteContext := { checkVotes with reading := votingRule.model.reading }
-
-private theorem actualAtTwoThirds64 :
-    boundVoteContext.evaluate (votingRule.inherited.bind boundVoteContext.reading).expected
-      20180311 (some (2, 3)) = some (.established, .established) := by decide +kernel
-
-private theorem strictAtTwoThirds64 :
-    boundVoteContext.evaluate (strictVote.bind boundVoteContext.reading).expected
-      20180311 (some (2, 3)) = some (.established, .negated) := by decide +kernel
-
-private theorem actualAtOneFifth64 :
-    boundVoteContext.evaluate (votingRule.inherited.bind boundVoteContext.reading).expected
-      20180311 (some (1, 5)) = some (.established, .negated) := by decide +kernel
-
-private theorem strictAtOneFifth64 :
-    boundVoteContext.evaluate (strictProposal.bind boundVoteContext.reading).expected
-      20180311 (some (1, 5)) = some (.negated, .negated) := by decide +kernel
-
-private theorem strictVoteWitness64 :
-    boundVoteContext.Distinguishes votingRule.inherited strictVote 20180311 (some (2, 3)) := by
-  refine ⟨rfl, by decide +kernel, by decide +kernel, ?_⟩
-  rw [actualAtTwoThirds64, strictAtTwoThirds64]
-  change (FactStatus.established, FactStatus.established) ≠
-    (FactStatus.established, FactStatus.negated)
-  decide
-
-private theorem strictProposalWitness64 :
-    boundVoteContext.Distinguishes votingRule.inherited strictProposal 20180311 (some (1, 5)) := by
-  refine ⟨rfl, by decide +kernel, by decide +kernel, ?_⟩
-  rw [actualAtOneFifth64, strictAtOneFifth64]
-  change (FactStatus.established, FactStatus.negated) ≠
-    (FactStatus.negated, FactStatus.negated)
-  decide
-
-#guard
-  let ask := fun date tally choice => votingRule.queryUseAt checkVotes article64.sourceWindow
-    TemporalValidity.dateClock date tally choice
-  let strict := fun day tally => ask day tally
-    (some ⟨strictVote, 20180311, some (2, 3), strictVoteWitness64⟩)
-  let strictAtProposal := fun tally => ask 20180311 tally
-    (some ⟨strictProposal, 20180311, some (1, 5), strictProposalWitness64⟩)
-  strictAtProposal (some (1, 5)) == some (.negated, .negated) &&
-    strictAtProposal (some (2, 3)) == some (.established, .established) &&
-    strict 20180311 (some (2, 3)) == some (.established, .negated) &&
-    strict 20180311 (some (1, 5)) == some (.established, .negated) &&
-    strict 20180311 (some (3, 4)) == some (.established, .established) &&
-    strict 20180310 (some (2, 3)) == none &&
-    strict 20180311 none == some (.undetermined, .undetermined) &&
-    ask 20180311 (some (2, 3)) none == some (.established, .established)
-
-open CnLaw.Semantics.Constitution.StateInstitution CnLaw.Semantics.Constitution.GeneralPrinciple
-open CnLaw.EffectVerification
-
--- Only the first item supplies this action on this object. Duplicating the
--- grant, adding a condition or selecting oversight must not pass this check.
-#guard powers.amendment == ⟨"cn.action.amendConstitution"⟩
-#guard (powers.modelAt .amended2018).any fun law =>
-  let a := law.expected
-  let find := fun items => { a with items }.simpleGrant? .power powers.amendment amendment.constitution
-  match a.items with
-  | (address, .governed [clause]) :: _ =>
-    find a.items == some "（一）" && (find (a.items ++ a.items)).isNone &&
-    (find [(address, .governed [{ clause with conditions := [clause.target] }])]).isNone &&
-    (find [(address, .governed [{ clause with actions := [powers.oversight] }])]).isNone &&
-    (a.simpleGrant? .power powers.amendment motion64).isNone &&
-    (a.simpleGrant? .right powers.amendment amendment.constitution).isNone
-  | _ => false
-
-private def mandate64 (edition : Edition) (day : Nat) :=
-  (popularSovereignty.retainedBinding edition).bind fun root =>
-  (powers.retainedBinding edition).bind fun grant =>
-  let origin := Authorization.Origin.mk popularSovereignty.state popularSovereignty.holder root.model.reading.source
-  grant.directPowerAt origin article62.sourceWindow TemporalValidity.dateClock day
-    powers.amendment amendment.constitution
-    (fun _ (matter : ObjectId) => FactStatus.ofBool (matter == motion64))
-
-#guard [(Edition.enacted1982,19821204),(.amended1988,19880412),(.amended1993,19930329),
-    (.amended1999,19990315),(.amended2004,20040314),(.amended2018,20180311)].all fun (edition, day) =>
-  (mandate64 edition day).any fun (address, chain) =>
-    address == "（一）" && chain.power.expected.1 == ⟨"cn-npc"⟩ &&
-    (mandate64 edition (day - 1)).isNone
-
-private def applicable64 (source : LawSource.SourceText) (day : Nat) :=
-  FactStatus.ofBool (article2.sourceInForceAt TemporalValidity.dateClock day source ||
-    article62.sourceInForceAt TemporalValidity.dateClock day source)
+private def windows := articlePreparedWindows.windowIndex article64.domain.editions
+private def lookup := windows.selectionAtLegalDay
 private abbrev Act64 := Occurrence Nat Unit ObjectId Nat ObjectId
 private def act64 (key day : Nat) (body action : ObjectId) : Act64 :=
   ⟨key, fun _ => some body, action, (· = day)⟩
+private def evaluateProposal64 (event : Act64) (day : Nat) (matter : ObjectId) : FactStatus := Id.run do
+  let .ok db := database | return .undetermined
+  let some ref := articlePreparedWindows.referenceFor? .amended2018 | return .undetermined
+  let .ok s := select db (article64.key `amendment) (.unique .amended2018 ref) | return .undetermined
+  let .ok frame := query s `amendment.proposalFrame | return .undetermined
+  let .ok rule := frame.cursor.collective | return .undetermined
+  if !s.active (lookup day) then return .undetermined
+  if event.action != proposeId || event.participants () != some committee64 then return .negated
+  let some key := rule.institutionalDemand motion64 revision64 | return .undetermined
+  return rule.evaluate matter (event.participants ()) event.action revision64
+    {institutional := [(key,.established)]}
 
 private def checkAdoption64 (event : Act64) (day : Nat) (matter : ObjectId)
-    (count : Option (Nat × Nat)) (proof : FactStatus) := do
-  let (_, chain) ← mandate64 .amended2018 day
-  votingRule.queryUseAt
-    ⟨votingRule.model.reading, fun _ _ _ => true, fun _ _ _ _ => true, fun rule instant request =>
-      match event.participants () with
-      | none => some FactStatus.undetermined
-      | some actor =>
-        some (authorized chain popularSovereignty.state applicable64 () amendment.adopt
-        (fun e _ _ => if e.id == 2 then proof else .undetermined) event instant request |>.and
-          (voteAt64 request (.object actor)
-            (tallies64 motion64 ⟨"cn.constitution.art64.revision"⟩ count) rule.adoptionFrame))⟩
-    article64.sourceWindow TemporalValidity.dateClock day matter
+    (count : Option (Nat × Nat)) (proof : FactStatus) : Option FactStatus := do
+  let db ← database.toOption
+  let ref ← articlePreparedWindows.referenceFor? .amended2018
+  let s ← (select db (article64.key `amendment) (.unique .amended2018 ref)).toOption
+  let origin ← (select db (CnLaw.Semantics.Constitution.GeneralPrinciple.article2.key `popularSovereignty) (.unique .amended2018 ref)).toOption
+  let power ← (select db (CnLaw.Semantics.Constitution.StateInstitution.article62.key `powers) (.unique .amended2018 ref)).toOption
+  let order ← (query origin `popularSovereignty.state).toOption
+  let holder ← (query origin `popularSovereignty.holder).toOption
+  let items ← (query power `powers.items).toOption
+  let grant ← (items.cursor.simpleGrant ⟨"cn.action.amendConstitution"⟩ ⟨"cn.constitution.art5.constitution"⟩).toOption
+  let chain ← (grant.directPowerAt order.cursor holder.cursor lookup day
+    (fun _ (request : ObjectId) => FactStatus.ofBool (request == motion64))).toOption
+  let orderId ← order.cursor.objectId.toOption
+  let frame ← (query s `amendment.adoptionFrame).toOption
+  let rule ← frame.cursor.collective.toOption
+  let key ← rule.demand motion64 revision64
+  let evidence : DecisionEvidence := {counts := (count.map fun (yes,total) => [(key,yes,total)]).getD []}
+  let applicable := fun (source : LawSource.SourceText) (t : Nat) =>
+    FactStatus.ofBool ((source == origin.record.site.source && origin.active (lookup t)) ||
+      (source == power.record.site.source && power.active (lookup t)))
+  rule.authorizedAt chain orderId lookup applicable ()
+    (fun ev _ _ => if ev.id == 2 then proof else .undetermined) event day matter revision64 evidence
 
+private def checkGrant (e : Edition) (day : Nat) : Bool := Id.run do
+  let .ok db := database | return false
+  let some ref := articlePreparedWindows.referenceFor? e | return false
+  let .ok origin := select db (CnLaw.Semantics.Constitution.GeneralPrinciple.article2.key `popularSovereignty) (.unique e ref) | return false
+  let .ok power := select db (CnLaw.Semantics.Constitution.StateInstitution.article62.key `powers) (.unique e ref) | return false
+  let .ok order := query origin `popularSovereignty.state | return false
+  let .ok holder := query origin `popularSovereignty.holder | return false
+  let .ok list := query power `powers.items | return false
+  let .ok grant := list.cursor.simpleGrant ⟨"cn.action.amendConstitution"⟩ ⟨"cn.constitution.art5.constitution"⟩ | return false
+  let .ok _chain := grant.directPowerAt order.cursor holder.cursor lookup day (fun _ (_ : ObjectId) => .established) | return false
+  let .error _ := grant.directPowerAt order.cursor holder.cursor lookup (day-1) (fun _ (_ : ObjectId) => .established) | return false
+  let .error _ := list.cursor.simpleGrant ⟨"cn.action.amendConstitution"⟩ motion64 | return false
+  return grant.actor == congress64 && grant.action == ⟨"cn.action.amendConstitution"⟩ &&
+    grant.item.item.node.row.grammar.address == some (.sentence "1" 1 [1])
+
+#guard [(Edition.enacted1982,19821204),(.amended1988,19880412),(.amended1993,19930329),
+    (.amended1999,19990315),(.amended2004,20040314),(.amended2018,20180311)].all
+    (fun (edition,day) => checkGrant edition day)
 #guard
-  let vote := act64 2 20180312 ⟨"cn-npc"⟩ amendment.adopt
+  let vote := act64 2 20180312 congress64 adoptId
   let assess := fun event => checkAdoption64 event 20180312 motion64
   let enough := some (8,12)
   assess vote enough .established == some .established &&
@@ -524,28 +386,23 @@ private def checkAdoption64 (event : Act64) (day : Nat) (matter : ObjectId)
     assess vote none .established == some .undetermined &&
     assess vote enough .undetermined == some .undetermined &&
     assess { vote with id := 3 } enough .established == some .undetermined &&
-    assess { vote with participants := fun _ => some ⟨"cn-npcsc"⟩ } enough .established == some .negated &&
-    assess { vote with action := amendment.propose } enough .established == some .negated &&
+    assess { vote with participants := fun _ => some committee64 } enough .established == some .negated &&
+    assess { vote with action := proposeId } enough .established == some .negated &&
     checkAdoption64 vote 20180312 another64 enough .established == some .negated &&
     (checkAdoption64 vote 20180310 motion64 enough .established).isNone
 
 private def propose64 (event : Act64) (day : Nat) (matter : ObjectId) :=
-  if event.action != amendment.propose || event.participants () != some ⟨"cn-npcsc"⟩ then FactStatus.negated
-  else (votingRule.queryUseAt
-    ⟨votingRule.model.reading, fun _ _ _ => true, fun _ _ _ _ => true, fun rule _ request =>
-      some (proposalAt64 request (committeeProof64 motion64 .established) (signatures64 motion64 none) rule.proposalFrame)⟩
-    article64.sourceWindow TemporalValidity.dateClock day matter).getD .undetermined
-
+  evaluateProposal64 event day matter
 private def adopt64 (event : Act64) (day : Nat) (matter : ObjectId) :=
   (checkAdoption64 event day matter (some (8,12)) .established).getD .undetermined
-
-private def first64 := act64 1 20180311 ⟨"cn-npcsc"⟩ amendment.propose
-private def second64 := act64 2 20180312 ⟨"cn-npc"⟩ amendment.adopt
+private def first64 := act64 1 20180311 committee64 proposeId
+private def second64 := act64 2 20180312 congress64 adoptId
 #guard propose64 first64 20180311 motion64 == .established &&
   propose64 first64 20180310 motion64 == .undetermined &&
   propose64 first64 20180311 another64 == .undetermined &&
   adopt64 second64 20180312 motion64 == .established
 
+open CnLaw.EffectVerification
 -- The evidence above checks the step results. These structural implications
 -- hold independently of their computation and of any later commencement rule.
 example : ¬ Performed [propose64, adopt64] motion64 [second64, first64] := by
@@ -601,4 +458,73 @@ example (a b : Act64) (day : Nat) (ha : a.occursAt day) (hb : b.occursAt day) :
     ¬ Occurrence.strictlyBefore a b :=
   fun earlier => Nat.lt_irrefl day (earlier day day ha hb)
 
+
+-- The selected numeric data requires only this provision, not the cross-law registry.
+-- Source and edition selection remain the same production functions.
+private def selectedRatio64 (owner field : Lean.Name) : Option RatioThreshold := do
+  let db ← (CnLaw.Semantics.Constitution.History.registryFor [article64]).toOption
+  let s ← (db.atEdition (article64.key owner) .amended2018).toOption
+  let h ← (query s (owner ++ field)).toOption
+  let v ← h.cursor.threshold.toOption
+  return v.value
+
+#guard selectedRatio64 `amendment `proposalFrame == some (⟨1,5,.ge⟩ : RatioThreshold)
+private theorem proposalThreshold64_eq :
+    selectedRatio64 `amendment `proposalFrame = some (⟨1,5,.ge⟩ : RatioThreshold) := by decide +kernel
+private theorem approvalThreshold64_eq :
+    selectedRatio64 `amendment `adoptionFrame = some atLeastTwoThirds := by decide +kernel
+private theorem ordinaryThreshold64_eq :
+    selectedRatio64 `ordinaryMotion `adoptionFrame = some strictHalf := by decide +kernel
+example : selectedRatio64 `ordinaryMotion `proposalFrame = none := by decide +kernel
+example : (CnLaw.Semantics.Constitution.History.registryFor [article64, article64]).toOption.isNone := by decide +kernel
+example : article64.key `amendment ≠ article64.key `ordinaryMotion := by decide +kernel
+
+example (signed total : Nat) :
+    (selectedRatio64 `amendment `proposalFrame).map (fun t => t.meets signed total) =
+      some (decide (total ≤ 5 * signed)) := by
+  rw [proposalThreshold64_eq]
+  simp [RatioThreshold.meets]
+example (yes total : Nat) :
+    (selectedRatio64 `amendment `adoptionFrame).map (fun t => t.meets yes total) =
+      some (decide (2 * total ≤ 3 * yes)) := by
+  rw [approvalThreshold64_eq]
+  simp [RatioThreshold.meets, atLeastTwoThirds]
+example (yes total : Nat) :
+    (selectedRatio64 `ordinaryMotion `adoptionFrame).map (fun t => t.meets yes total) =
+      some (decide (total < 2 * yes)) := by
+  rw [ordinaryThreshold64_eq]
+  simp [RatioThreshold.meets, strictHalf]
+
+private def pointVotes64 (day : Nat) (count : Option (Nat × Nat))
+    (boundary : Option Lean.Name) : Option (FactStatus × FactStatus) := do
+  let db ← database.toOption
+  let ref ← articlePreparedWindows.referenceFor? .amended2018
+  let chosen ← (select db (article64.key `amendment) (.unique .amended2018 ref)).toOption
+  guard (chosen.active (lookup day))
+  let p ← (query chosen `amendment.proposalFrame).toOption
+  let a ← (query chosen `amendment.adoptionFrame).toOption
+  let p ← p.cursor.collective.toOption
+  let a ← a.cursor.collective.toOption
+  let p ← if boundary == some `amendment.proposalComparator then
+    (p.withBoundary `amendment.proposalComparator .gt).toOption else some p
+  let a ← if boundary == some `amendment.voteComparator then
+    (a.withBoundary `amendment.voteComparator .gt).toOption else some a
+  guard (boundary.isNone || boundary == some `amendment.proposalComparator || boundary == some `amendment.voteComparator)
+  let pKey ← p.demand motion64 revision64
+  let aKey ← a.demand motion64 revision64
+  let e := fun key : DecisionKey => { counts := (count.map (fun (yes,total) => [(key,yes,total)])).getD [] : DecisionEvidence }
+  return (p.evaluate motion64 (some congress64) proposeId revision64 (e pKey),
+    a.evaluate motion64 (some congress64) adoptId revision64 (e aKey))
+
+#guard pointVotes64 20180311 (some (1,5)) (some `amendment.proposalComparator) == some (.negated,.negated) &&
+  pointVotes64 20180311 (some (2,3)) (some `amendment.proposalComparator) == some (.established,.established) &&
+  pointVotes64 20180311 (some (2,3)) (some `amendment.voteComparator) == some (.established,.negated) &&
+  pointVotes64 20180311 (some (1,5)) (some `amendment.voteComparator) == some (.established,.negated) &&
+  pointVotes64 20180311 (some (3,4)) (some `amendment.voteComparator) == some (.established,.established) &&
+  (pointVotes64 20180310 (some (2,3)) (some `amendment.voteComparator)).isNone &&
+  pointVotes64 20180311 none (some `amendment.voteComparator) == some (.undetermined,.undetermined) &&
+  pointVotes64 20180311 (some (2,3)) none == some (.established,.established) &&
+  (pointVotes64 20180311 (some (2,3)) (some `ordinaryMotion.threshold)).isNone
+
+end CnLaw.Semantics.Constitution.Tests.VotingContract064
 CNLAW-END-TESTS -/
