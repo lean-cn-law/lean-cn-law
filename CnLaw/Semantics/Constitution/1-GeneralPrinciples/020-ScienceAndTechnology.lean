@@ -61,8 +61,7 @@ formalized_article article20
                 { explanation := "科学和技术皆限定知识，不等同于成果奖励。" }
       | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜奖励科学研究成果和技术发明创造
-        | VERB "奖励" =>
-            model awardPolicy : NKind := .duty =>
+        | VERB "奖励" as awardPolicy,
                 { explanation := "本句规定国家奖励职责，不直接决定个案授奖或奖项金额。" }
         | NOUN .obj  -- AI 层级原文：名词短语｜科学研究成果和技术发明创造
           , { description := "两类奖励对象并列：科学研究成果、技术发明创造；未确定属于其中一类时保留未知。" }
@@ -96,155 +95,154 @@ end CnLaw.Semantics.Constitution.ScienceAndTechnology
 
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
-import CnLaw.Kernel.Syntax.Query.SourceQueries.EffectCases
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«020-ScienceAndTechnology»
+import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 
-open CnLaw CnLaw.Organization CnLaw.Syntax CnLaw.Semantics.Constitution CnLaw.Objects
-open CnLaw.Semantics.Constitution.ScienceAndTechnology
-
+namespace CheckSelected20
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
+open Tests.InstitutionEvidence ScienceAndTechnology
+private def registry20 := (History.registryFor [GeneralPrinciple.article1,EthnicRelations.article4,ScienceAndTechnology.article20]).toOption
 private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article20] article20).getD []
 #guard sentences.length == 6
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard sentences.all (·.source.provision.paragraph == "1")
 
-private def selected20 (edition : Edition) : Option NativeSentenceSource :=
-  (article20.nativeSourcesAt edition).head?
+private structure Science where
+  actor : ObjectId
+  domains : List (ObjectId × ObjectId × ObjectId × List ObjectId)
+  awards : List (ObjectId × List ObjectId)
+  kind : NKind
 
-private def frameKind20 (frame : SourcePredicateFrame) : Option NKind :=
-  frame.modality?.orElse (fun _ => match frame.scopedModalities with
-    | [kind] => some kind.value | _ => none)
+private def scienceAt (e : Edition) : Option Science := do
+  let db ← registry20
+  let s ← (db.atEdition (article20.key `scienceAndTechnology) e).toOption
+  let a ← (← loc s `scienceAndTechnology.developScience).predication.toOption
+  let b ← (← loc s `scienceAndTechnology.popularizeKnowledge).predication.toOption
+  let c ← (← loc s `scienceAndTechnology.awardPolicy).predication.toOption
+  guard (a.subject.id == b.subject.id && b.subject.id == c.subject.id &&
+    [a,b,c].all (fun p => p.modality == some .duty))
+  let mut rows := []
+  for frame in [a,b] do
+    let [qualifiers,head] ← frame.object.children | none
+    guard (qualifiers.node.row.grammar.dependency == some .nmod)
+    for term in (← qualifiers.coordination).members do
+      let nested ← ((← term.children).filter (·.node.row.grammar.dependency == some .amod)).mapM idAt
+      rows := rows ++ [(← idAt frame.predicate,← idAt term,← idAt head,nested)]
+  let [result,_,invention] ← c.object.children | none
+  guard (c.object.node.row.group == some .any && (← c.targets.toOption).map (·.member.id) == [result.id,invention.id])
+  let [research,achievement] ← result.children | none
+  let [field,activity] ← research.children | none
+  let [tech,creation] ← invention.children | none
+  let [method,work] ← creation.children | none
+  guard (field.node.row.grammar.dependency == some .nmod &&
+    tech.node.row.grammar.dependency == some .nmod && method.node.row.grammar.dependency == some .compound)
+  return ⟨← idAt a.subject,rows,[(← idAt achievement,← [field,activity].mapM idAt),
+    (← idAt work,← [tech,method].mapM idAt)],← c.modality⟩
 
 private def policyRows20 (actor : ObjectId)
     (observe : ObjectId → ObjectId → ObjectId → FactStatus) :
     Option (List (NKind × ObjectId × ObjectId × FactStatus)) := do
-  let some source := selected20 .enacted1982 | none
-  let facts : NativePredicateObservationCase := {
-    party := actor
-    scope := .established
-    context := fun _ _ _ => .established
-    performed := fun _ _ => .established
-    qualification := fun frame target edge => Id.run do
-      let some action := frame.predicate | return .established
-      if edge.governed != target.headBinding then return .established
-      let nested := target.qualifications.filter (fun child => child.governed == edge.modifier)
-      return (observe action edge.modifier.value target.head).and
-        (FactStatus.all (nested.map (fun child => observe action edge.modifier.value child.modifier.value))) }
-  let reports ← (source.predicateObservations facts).toOption
-  let rows ← (reports.filter (·.frame.predicate.isSome)).mapM fun report => do
-    let action ← report.frame.predicate
-    let kind ← frameKind20 report.frame
-    return report.targets.flatMap fun target =>
-      target.target.directQualifications.filterMap fun edge => do
-        let [observed] := target.qualifications.filter (fun status => status.member == edge.modifier.optionalObject) | none
-        return (kind,action,edge.modifier.value,observed.status)
-  return rows.flatten
+
+  let data ← scienceAt .enacted1982
+  guard (actor == data.actor)
+  return data.domains.map fun (action,facet,head,nested) =>
+    (NKind.duty,action,facet,FactStatus.all ((head :: nested).map (observe action facet)))
 
 private def award20 (scope : FactStatus) (actor : ObjectId)
-    (observe : SourceNominalFrame → FactStatus) : Option (FactStatus × NKind) := do
-  let some source := selected20 .enacted1982 | none
-  let frames ← source.predicateFrames?
-  let [frame] := frames.filter (·.head == some ``scienceAndTechnology.awardPolicy) | none
-  let subject ← frame.subjectBinding?
-  let kind ← frameKind20 frame
-  let argument ← frame.argumentAt? .obj
-  let status ← SourceNominalMember.evaluateChoice? argument.nominalStructure fun member => do
-    let target ← member.frame?
-    return observe target
-  return ((FactStatus.ofBool (subject.value == some actor)).and (scope.and status),kind)
+    (observe : ObjectId × List ObjectId → FactStatus) : Option (FactStatus × NKind) := do
+  let data ← scienceAt .enacted1982
+  return (FactStatus.all [scope,FactStatus.ofBool (actor == data.actor),
+    FactStatus.any (data.awards.map observe)],data.kind)
 
-#guard scienceAndTechnology.naturalScience != scienceAndTechnology.socialScience
-#guard scienceAndTechnology.scienceKnowledge != scienceAndTechnology.technicalKnowledge
-#guard scienceAndTechnology.awardPolicy == .duty
-#guard award20 .undetermined scienceAndTechnology.state (fun _ => .established) == some (.undetermined,.duty)
+#guard (⟨"cn.constitution.art20.naturalScience"⟩ : ObjectId) != (⟨"cn.constitution.art20.socialScience"⟩ : ObjectId)
+#guard (⟨"cn.constitution.art20.scienceKnowledge"⟩ : ObjectId) != (⟨"cn.constitution.art20.technicalKnowledge"⟩ : ObjectId)
+#guard (scienceAt .enacted1982).any (·.kind == .duty)
+#guard award20 .undetermined (⟨"cn-prc"⟩ : ObjectId) (fun _ => .established) == some (.undetermined,.duty)
 
-#guard (policyRows20 scienceAndTechnology.state (fun _ _ _ => .established)).map
+#guard (policyRows20 (⟨"cn-prc"⟩ : ObjectId) (fun _ _ _ => .established)).map
   (List.map (fun (kind,action,target,_) => (kind,action,target))) == some
-  [(.duty, scienceAndTechnology.developScience, scienceAndTechnology.naturalScience),
-   (.duty, scienceAndTechnology.developScience, scienceAndTechnology.socialScience),
-   (.duty, scienceAndTechnology.popularizeKnowledge, scienceAndTechnology.scienceKnowledge),
-   (.duty, scienceAndTechnology.popularizeKnowledge, scienceAndTechnology.technicalKnowledge)]
+  [(.duty, (⟨"cn.constitution.art20.developScience"⟩ : ObjectId), (⟨"cn.constitution.art20.naturalScience"⟩ : ObjectId)),
+   (.duty, (⟨"cn.constitution.art20.developScience"⟩ : ObjectId), (⟨"cn.constitution.art20.socialScience"⟩ : ObjectId)),
+   (.duty, (⟨"cn.constitution.art20.popularizeKnowledge"⟩ : ObjectId),
+     (⟨"cn.constitution.art20.scienceKnowledge"⟩ : ObjectId)),
+   (.duty, (⟨"cn.constitution.art20.popularizeKnowledge"⟩ : ObjectId),
+     (⟨"cn.constitution.art20.technicalKnowledge"⟩ : ObjectId))]
 
-private def awardScope (research invention : FactStatus) :=
-  award20 .established scienceAndTechnology.state
-    (fun target => if target.head == scienceAndTechnology.researchResult then research
-      else if target.head == scienceAndTechnology.invention then invention else .negated)
+private def awardScope (researchStatus inventionStatus : FactStatus) :=
+  award20 .established (⟨"cn-prc"⟩ : ObjectId)
+    (fun target => if target.1 == (⟨"cn.constitution.art20.researchResult"⟩ : ObjectId) then researchStatus
+      else if target.1 == (⟨"cn.constitution.art20.invention"⟩ : ObjectId) then inventionStatus else .negated)
 
 #guard awardScope .established .negated == some (.established, .duty)
 #guard awardScope .negated .established == some (.established, .duty)
 #guard awardScope .negated .undetermined == some (.undetermined, .duty)
 #guard awardScope .negated .negated == some (.negated, .duty)
-#guard award20 .established scienceAndTechnology.state
-  (fun target => if target.head == scienceAndTechnology.technicalKnowledge then .established else .negated)
+#guard award20 .established (⟨"cn-prc"⟩ : ObjectId)
+  (fun target => if target.1 == (⟨"cn.constitution.art20.technicalKnowledge"⟩ : ObjectId) then .established else .negated)
   == some (.negated, .duty)
 
 private def awardObject20 (scope : FactStatus) (actor object : ObjectId)
     (category : ObjectId → ObjectId → FactStatus)
     (facet : ObjectId → ObjectId → ObjectId → FactStatus) :=
   award20 scope actor fun target =>
-    (category object target.head).and
-      (FactStatus.all (target.qualifications.map (fun edge => facet object target.head edge.modifier.value)))
+    (category object target.1).and
+      (FactStatus.all (target.2.map (fun edge => facet object target.1 edge)))
 
-#guard ["自然科学", "社会科学", "科学研究成果", "技术发明创造"].all fun spelling =>
-  scienceAndTechnology.termEntries.get.any (fun e => e.declaresTerm && e.spelling == spelling &&
-    e.source.provision.edition == "1982-12-04")
+#guard (do
+  let db ← registry20
+  let s ← (db.atEdition (article20.key `scienceAndTechnology) .enacted1982).toOption
+  let terms ← [`scienceAndTechnology.naturalScienceTerm,`scienceAndTechnology.socialScienceTerm,
+    `scienceAndTechnology.researchResultTerm,`scienceAndTechnology.technicalInventionTerm].mapM fun n =>
+      do return (← (s.term n).toOption).origin.spelling
+  return s.record.site.source.provision.edition == "1982-12-04" &&
+    terms == ["自然科学","社会科学","科学研究成果","技术发明创造"] : Option Bool) == some true
 
-#guard (policyRows20 scienceAndTechnology.state (fun _ _ property =>
-    if property == scienceAndTechnology.knowledge then .undetermined else .established)).map (List.map (·.2.2.2))
+#guard (policyRows20 (⟨"cn-prc"⟩ : ObjectId) (fun _ _ property =>
+    if property == (⟨"cn.constitution.art20.knowledge"⟩ : ObjectId) then .undetermined else .established)).map (List.map (·.2.2.2))
   == some [.established, .established, .undetermined, .undetermined]
 
 private def documentedResult : ObjectId := ⟨"case.research-result"⟩
 private def otherResearch : ObjectId := ⟨"case.unrelated-result"⟩
-private def resultOn (corroborated : ObjectId) (research : FactStatus) :=
-  awardObject20 .established scienceAndTechnology.state documentedResult
-    (fun id category => if id == documentedResult && category == scienceAndTechnology.researchResult
+private def resultOn (corroborated : ObjectId) (researchStatus : FactStatus) :=
+  awardObject20 .established (⟨"cn-prc"⟩ : ObjectId) documentedResult
+    (fun id category => if id == documentedResult && category == (⟨"cn.constitution.art20.researchResult"⟩ : ObjectId)
       then .established else .negated)
     (fun id category facet =>
-      if id != corroborated || category != scienceAndTechnology.researchResult then .negated
-      else if facet == scienceAndTechnology.research then research else .established)
+      if id != corroborated || category != (⟨"cn.constitution.art20.researchResult"⟩ : ObjectId) then .negated
+      else if facet == (⟨"cn.constitution.art20.research"⟩ : ObjectId) then researchStatus else .established)
 
 #guard resultOn documentedResult .established == some (.established, .duty)
 #guard resultOn documentedResult .undetermined == some (.undetermined, .duty)
 #guard resultOn otherResearch .established == some (.negated, .duty)
 
 #guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article20] article20).isSome
-open scienceAndTechnology in
-#guard article20.retainedEditions.all fun edition =>
-  (selected20 edition).any fun source => source.predicateFrames?.any fun frames =>
-    frames.length == 3 && frames.all (fun frame => frameKind20 frame == some .duty &&
-      frame.subjectBinding?.bind (·.value) == some state) &&
-    (frames[0]?).any (fun frame =>
-      (frame.argumentAt? .obj).any fun arg =>
-        arg.nominalFrames.any (fun target => target.head == undertaking &&
-          target.directQualifications.map (·.modifier.value) == [naturalScience,socialScience] &&
-          target.qualifications.any (fun edge => edge.modifier.value == nature) &&
-          target.qualifications.any (fun edge => edge.modifier.value == society))) &&
-    (frames[1]?).any (fun frame =>
-      (frame.argumentAt? .obj).any fun arg =>
-        arg.nominalFrames.any (fun target => target.head == knowledge &&
-          target.directQualifications.map (·.modifier.value) == [scienceKnowledge,technicalKnowledge])) &&
-    (frames[2]?).any (fun frame =>
-      (frame.argumentAt? .obj).any fun arg =>
-        arg.nominalFrames.map (·.head) == [researchResult,invention] &&
-        arg.nominalFrames.all (fun target => target.qualifications.length == 2) &&
-        arg.nominalFrames.any (fun target => target.head == researchResult &&
-          target.qualifications.any (·.modifier.value == science) && target.qualifications.any (·.modifier.value == research)) &&
-        arg.nominalFrames.any (fun target => target.head == invention &&
-          target.qualifications.any (·.modifier.value == technicalCharacter) && target.qualifications.any (·.modifier.value == inventiveCharacter)))
 
-open scienceAndTechnology in
-#guard [(developScience,naturalScience,undertaking),(developScience,socialScience,undertaking),
-  (popularizeKnowledge,scienceKnowledge,knowledge),(popularizeKnowledge,technicalKnowledge,knowledge)].all fun (action,target,head) =>
-  (policyRows20 state fun act obj facet =>
+#guard History.supportedEditions.all fun e => (scienceAt e).any fun d =>
+  d.actor == (⟨"cn-prc"⟩ : ObjectId) && d.kind == .duty &&
+  d.domains == [((⟨"cn.constitution.art20.developScience"⟩ : ObjectId),(⟨"cn.constitution.art20.naturalScience"⟩ : ObjectId),(⟨"cn.constitution.art20.undertaking"⟩ : ObjectId),[(⟨"cn.constitution.art20.nature"⟩ : ObjectId)]),
+    ((⟨"cn.constitution.art20.developScience"⟩ : ObjectId),(⟨"cn.constitution.art20.socialScience"⟩ : ObjectId),(⟨"cn.constitution.art20.undertaking"⟩ : ObjectId),[(⟨"cn.constitution.art20.society"⟩ : ObjectId)]),
+    ((⟨"cn.constitution.art20.popularizeKnowledge"⟩ : ObjectId),(⟨"cn.constitution.art20.scienceKnowledge"⟩ : ObjectId),(⟨"cn.constitution.art20.knowledge"⟩ : ObjectId),[]),
+    ((⟨"cn.constitution.art20.popularizeKnowledge"⟩ : ObjectId),(⟨"cn.constitution.art20.technicalKnowledge"⟩ : ObjectId),(⟨"cn.constitution.art20.knowledge"⟩ : ObjectId),[])] &&
+  d.awards == [((⟨"cn.constitution.art20.researchResult"⟩ : ObjectId),[(⟨"cn.constitution.art20.science"⟩ : ObjectId),(⟨"cn.constitution.art20.research"⟩ : ObjectId)]),((⟨"cn.constitution.art20.invention"⟩ : ObjectId),[(⟨"cn.constitution.art20.technicalCharacter"⟩ : ObjectId),(⟨"cn.constitution.art20.inventiveCharacter"⟩ : ObjectId)])]
+
+#guard [((⟨"cn.constitution.art20.developScience"⟩ : ObjectId),(⟨"cn.constitution.art20.naturalScience"⟩ : ObjectId),(⟨"cn.constitution.art20.undertaking"⟩ : ObjectId)),((⟨"cn.constitution.art20.developScience"⟩ : ObjectId),(⟨"cn.constitution.art20.socialScience"⟩ : ObjectId),(⟨"cn.constitution.art20.undertaking"⟩ : ObjectId)),
+  ((⟨"cn.constitution.art20.popularizeKnowledge"⟩ : ObjectId),(⟨"cn.constitution.art20.scienceKnowledge"⟩ : ObjectId),(⟨"cn.constitution.art20.knowledge"⟩ : ObjectId)),((⟨"cn.constitution.art20.popularizeKnowledge"⟩ : ObjectId),(⟨"cn.constitution.art20.technicalKnowledge"⟩ : ObjectId),(⟨"cn.constitution.art20.knowledge"⟩ : ObjectId))].all fun (action,target,head) =>
+  (policyRows20 (⟨"cn-prc"⟩ : ObjectId) fun act obj facet =>
     if act == action && obj == target && facet == head then .undetermined else .established).map
     (List.filter (·.2.2.2 != .established)) == some [(.duty,action,target,.undetermined)]
-open scienceAndTechnology in
-#guard (policyRows20 state (fun _ target facet =>
-  if (target == naturalScience && facet == society) || (target == socialScience && facet == nature)
+
+#guard (policyRows20 (⟨"cn-prc"⟩ : ObjectId) (fun _ target facet =>
+  if (target == (⟨"cn.constitution.art20.naturalScience"⟩ : ObjectId) &&
+    facet == (⟨"cn.constitution.art20.society"⟩ : ObjectId)) ||
+    (target == (⟨"cn.constitution.art20.socialScience"⟩ : ObjectId) &&
+    facet == (⟨"cn.constitution.art20.nature"⟩ : ObjectId))
     then .negated else .established)).any (fun rows => rows.length == 4 && rows.all (·.2.2.2 == .established))
-open scienceAndTechnology in
-#guard [(science,research,researchResult),(technicalCharacter,inventiveCharacter,invention)].all fun (first,second,target) =>
+
+#guard [((⟨"cn.constitution.art20.science"⟩ : ObjectId),(⟨"cn.constitution.art20.research"⟩ : ObjectId),(⟨"cn.constitution.art20.researchResult"⟩ : ObjectId)),((⟨"cn.constitution.art20.technicalCharacter"⟩ : ObjectId),(⟨"cn.constitution.art20.inventiveCharacter"⟩ : ObjectId),(⟨"cn.constitution.art20.invention"⟩ : ObjectId))].all fun (first,second,target) =>
   [first,second].all fun missing =>
-    let check := fun status => awardObject20 .established state documentedResult
+    let check := fun status => awardObject20 .established (⟨"cn-prc"⟩ : ObjectId) documentedResult
       (fun obj kind => if obj == documentedResult && kind == target then .established else .negated)
       (fun obj kind facet => if obj != documentedResult || kind != target then .negated
                              else if facet == missing then status else .established)
@@ -256,4 +254,5 @@ open scienceAndTechnology in
     parts.contains ["自然科学和社会科学", "事业"] && parts.contains ["科学和技术", "知识"] &&
     parts.contains ["科学研究", "成果"] && parts.contains ["技术", "发明创造"]
 )).isSome
+end CheckSelected20
 CNLAW-END-TESTS -/
