@@ -1,0 +1,10 @@
+[
+  {"law_id": "cn_08_001", "article": "364", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.DisseminatingObsceneItemsCrimes", "theorem": "CnLaw.Semantics.CriminalDisseminatingObsceneItems.art364_1_elements_iff"},
+  {"law_id": "cn_08_001", "article": "364", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.DisseminatingObsceneItemsCrimes", "theorem": "CnLaw.Semantics.CriminalDisseminatingObsceneItems.art364_1_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "364", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.DisseminatingObsceneItemsCrimes", "theorem": "CnLaw.Semantics.CriminalDisseminatingObsceneItems.art364_2_elements_iff"},
+  {"law_id": "cn_08_001", "article": "364", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.DisseminatingObsceneItemsCrimes", "theorem": "CnLaw.Semantics.CriminalDisseminatingObsceneItems.art364_2_penalty_tiers_iff"},
+  {"law_id": "cn_08_001", "article": "364", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.DisseminatingObsceneItemsCrimes", "theorem": "CnLaw.Semantics.CriminalDisseminatingObsceneItems.art364_2_basic_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "364", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.DisseminatingObsceneItemsCrimes", "theorem": "CnLaw.Semantics.CriminalDisseminatingObsceneItems.art364_2_aggravated_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "364", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.DisseminatingObsceneItemsCrimes", "theorem": "CnLaw.Semantics.CriminalDisseminatingObsceneItems.art364_3_production_playback_aggravation_iff"},
+  {"law_id": "cn_08_001", "article": "364", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.DisseminatingObsceneItemsCrimes", "theorem": "CnLaw.Semantics.CriminalDisseminatingObsceneItems.art364_4_minor_aggravation_rule_iff"}
+]
