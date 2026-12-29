@@ -12,6 +12,16 @@ sys.path.insert(0, str(root / "corpus/constitution-history"))
 from archive_addresses import sentence_source_evidence
 from reconstruct import editions
 
+def quotation_expr(text: str) -> str:
+    """Bound kernel UTF-8 conversion work without changing the source text.
+
+    Lean reduces a string literal by repeatedly pushing bytes. Short literal
+    chunks avoid quadratic intermediate terms in closed source proofs.
+    """
+    chunks = [text[i:i + 12] for i in range(0, len(text), 12)]
+    return " ++ ".join(json.dumps(s, ensure_ascii=False) for s in chunks) or '""'
+
+
 # reconstruct.source verifies each replay input against the archive manifest.
 reconstructed = editions()
 manifest = json.loads((root / "corpus/manifest.json").read_text(encoding="utf-8"))["archived_texts"]
@@ -75,7 +85,7 @@ for path in sorted((root / "CnLaw/Semantics/Constitution").rglob("[0-9][0-9][0-9
     groups = []
     for sentences, active_editions in records.items():
         terms = [
-            f'⟨{int(paragraph)},{ordinal},{json.dumps(quotation, ensure_ascii=False)}⟩'
+            f'⟨{int(paragraph)},{ordinal},{quotation_expr(quotation)}⟩'
             for paragraph, ordinal, quotation in sentences
         ]
         groups.append(f'([{",".join("." + e for e in active_editions)}],[{",".join(terms)}])')
