@@ -1,4 +1,6 @@
-import CnLaw.Kernel.Syntax.Tree.Layout
+import CnLaw.Kernel.Source.LexicalIndex
+import CnLaw.Kernel.Interpretation.Authority.CitedSelection
+import Lean.Attributes
 
 namespace CnLaw.Syntax
 

@@ -1,4 +1,5 @@
 import CnLaw.Kernel.Syntax.Reference.Terminology
+import CnLaw.Kernel.Syntax.Tree.Layout
 import CnLaw.Kernel.Syntax.Tree.Adposition
 import CnLaw.Kernel.Syntax.Model.SourcePayload
 
