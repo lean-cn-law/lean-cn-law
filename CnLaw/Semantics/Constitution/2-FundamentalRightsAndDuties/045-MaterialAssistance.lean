@@ -246,6 +246,7 @@ formalized_article article45
 end CnLaw.Semantics.Constitution.MaterialAssistance
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.Geometry
 import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«045-MaterialAssistance»
 import CnLawNational.N.Constitution.S001.Part001
@@ -253,7 +254,7 @@ import CnLawNational.N.Constitution.S001.Part001
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
 open CnLaw.Semantics.Constitution.MaterialAssistance
 
-private def sentences := article45.reviewProjection.get.sentences
+private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article45] article45).getD []
 private def national := CnLawNational.N.Constitution.S001.i_105.rules ++
   CnLawNational.N.Constitution.S001.i_106.rules ++ CnLawNational.N.Constitution.S001.i_107.rules
 private def right := materialAssistance.model.expected.rightToAssistance
@@ -451,31 +452,32 @@ private def supports (scope : FactStatus) (eligible : CnLaw.Objects.ObjectId →
 #guard (sentences.filter (·.source.provision.paragraph == "1")).length == 12
 #guard (sentences.filter (·.source.provision.paragraph == "2")).length == 6
 #guard (sentences.filter (·.source.provision.paragraph == "3")).length == 6
-private def spanText (row : SentenceProjection) (span : Nat × Nat) : String :=
-  ((row.source.quotation.drop span.1).take (span.2 - span.1)).toString
-#guard (sentences.filter (·.source.quotation.startsWith "中华人民共和国公民")).all fun row =>
-  row.tree.constituentSpans.any fun condition =>
-    spanText row condition.span == "在年老、疾病或者丧失劳动能力的情况下" &&
-    row.tree.constituentSpans.any (fun entitlement =>
-      spanText row entitlement.span == "有从国家和社会获得物质帮助的权利" &&
-        entitlement.parent == condition.parent)
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article45] article45 (fun site index =>
+  if site.source.quotation.startsWith "中华人民共和国公民" then (CnLaw.Semantics.Constitution.Tests.Sources.Geometry.ofIndex index).any fun geo =>
+    geo.positions.any fun condition =>
+      geo.text condition == "在年老、疾病或者丧失劳动能力的情况下" &&
+      geo.positions.any (fun entitlement =>
+        geo.text entitlement == "有从国家和社会获得物质帮助的权利" &&
+          entitlement.parent == condition.parent)
+  else true)).isSome
 
 open CnLaw.Semantics.Constitution
 open LaborAndEmployment RetirementAndSupport HealthAndSports
-#guard sentences.all fun row =>
-  let p := row.source.provision
-  let groups := row.tree.subtrees.map fun n => n.children.map (String.join ∘ Tree.tokens)
-  match p.paragraph with
-  | "1" => if row.source.quotation.startsWith "国家发展" then
-      groups.contains ["为公民享受这些权利所需要的", "社会保险、社会救济和医疗卫生事业"] &&
-      groups.contains ["医疗卫生", "事业"]
-    else groups.contains ["年老", "、", "疾病", "或者", "丧失劳动能力"] &&
-      groups.contains ["从国家和社会", "获得", "物质帮助"] &&
-      groups.contains ["从国家和社会获得物质帮助的", "权利"]
-  | "2" => groups.contains ["保障残废军人的生活", "，", "抚恤烈士家属", "，", "优待军人家属"]
-  | "3" => groups.contains ["盲、聋、哑和其他有残疾的公民的", "劳动、生活和教育"] &&
-      groups.contains ["其他", "有", "残疾"]
-  | _ => false
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article45] article45 (fun site index =>
+  (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun groups =>
+    let p := site.source.provision
+    match p.paragraph with
+    | "1" => if site.source.quotation.startsWith "国家发展" then
+        groups.contains ["为公民享受这些权利所需要的", "社会保险、社会救济和医疗卫生事业"] &&
+        groups.contains ["医疗卫生", "事业"]
+      else groups.contains ["年老", "、", "疾病", "或者", "丧失劳动能力"] &&
+        groups.contains ["从国家和社会", "获得", "物质帮助"] &&
+        groups.contains ["从国家和社会获得物质帮助的", "权利"]
+    | "2" => groups.contains ["保障残废军人的生活", "，", "抚恤烈士家属", "，", "优待军人家属"]
+    | "3" => groups.contains ["盲、聋、哑和其他有残疾的公民的", "劳动、生活和教育"] &&
+        groups.contains ["其他", "有", "残疾"]
+    | _ => false
+)).isSome
 #guard developAssistanceSystems.termEntries.get.any fun t =>
   !t.declaresTerm && t.term == promotePublicHealth.healthServicesTerm && t.spelling == "医疗卫生事业"
 #guard [materialAssistance.termEntries.get, disabilitySupport.termEntries.get].all fun terms =>

@@ -108,6 +108,7 @@ formalized_article article44
 end CnLaw.Semantics.Constitution.RetirementAndSupport
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.Geometry
 import CnLaw.Kernel.Syntax.Query.SourceQueries.QualifiedCases
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«044-RetirementAndSupport»
 import CnLawNational.N.Constitution.S001.Part001
@@ -116,7 +117,7 @@ open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
 open CnLaw.Semantics.Constitution.RetirementAndSupport
 
 private def national := CnLawNational.N.Constitution.S001.i_104.rules
-private def sentences := article44.reviewProjection.get.sentences
+private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article44] article44).getD []
 private def implementationStatus44 (scope : FactStatus) (actor : ObjectId → FactStatus)
     (membership : ObjectId → ObjectId → ObjectId → FactStatus)
     (basis : ObjectId → ObjectId → FactStatus) : Option FactStatus := do
@@ -226,13 +227,13 @@ private def evidenceStatuses : List FactStatus := [.established, .negated, .unde
 
 #guard implementRetirement.termEntries.get.any (fun r => r.spelling == "退休制度" && r.declaresTerm)
 
-private def spanText (row : SentenceProjection) (span : Nat × Nat) : String :=
-  ((row.source.quotation.drop span.1).take (span.2 - span.1)).toString
-#guard (sentences.filter (·.source.quotation.startsWith "国家依照")).all fun row =>
-  row.tree.constituentSpans.any fun first =>
-    spanText row first.span == "企业事业组织的职工" &&
-    row.tree.constituentSpans.any (fun second =>
-      spanText row second.span == "国家机关工作人员" && second.parent == first.parent)
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article44] article44 (fun site index =>
+  if site.source.quotation.startsWith "国家依照" then (CnLaw.Semantics.Constitution.Tests.Sources.Geometry.ofIndex index).any fun geo =>
+    geo.positions.any fun first =>
+      geo.text first == "企业事业组织的职工" &&
+      geo.positions.any (fun second =>
+        geo.text second == "国家机关工作人员" && second.parent == first.parent)
+  else true)).isSome
 private def governanceEvidence (fact : FactStatus) (lawKey basisKey : ObjectId) : FactStatus :=
   simpleImplementation44 .established actor
     (membership implementRetirement.officials implementRetirement.stateOrgan)
@@ -241,34 +242,34 @@ private def governanceEvidence (fact : FactStatus) (lawKey basisKey : ObjectId) 
   governanceEvidence evidence implementRetirement.law implementRetirement.legalBasis == evidence)
 #guard governanceEvidence .established implementRetirement.legalBasis implementRetirement.law == .undetermined
 
-private def markerUnder (row : SentenceProjection) (phrase marker : String) : Bool :=
-  row.tree.constituentSpans.any fun parent =>
-    parent.phrase && spanText row parent.span == phrase &&
-    row.tree.constituentSpans.any (fun child =>
-      !child.phrase && spanText row child.span == marker && child.parent == some parent.id)
 
-#guard (sentences.filter (·.source.quotation.startsWith "国家依照")).all fun row =>
-  markerUnder row "依照法律规定" "依照" &&
-  markerUnder row "企业事业组织的" "的" &&
-  markerUnder row "企业事业组织的职工和国家机关工作人员" "和" &&
-  markerUnder row "企业事业组织的职工和国家机关工作人员的" "的"
-#guard (sentences.filter (·.source.quotation.startsWith "退休人员的")).all fun row =>
-  markerUnder row "退休人员的" "的" && markerUnder row "国家和社会" "和" &&
-  markerUnder row "国家和社会的" "的"
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article44] article44 (fun site index =>
+  if site.source.quotation.startsWith "国家依照" then (CnLaw.Semantics.Constitution.Tests.Sources.Geometry.ofIndex index).any fun geo =>
+    geo.markerUnder "依照法律规定" "依照" &&
+    geo.markerUnder "企业事业组织的" "的" &&
+    geo.markerUnder "企业事业组织的职工和国家机关工作人员" "和" &&
+    geo.markerUnder "企业事业组织的职工和国家机关工作人员的" "的"
+  else true)).isSome
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article44] article44 (fun site index =>
+  if site.source.quotation.startsWith "退休人员的" then (CnLaw.Semantics.Constitution.Tests.Sources.Geometry.ofIndex index).any fun geo =>
+    geo.markerUnder "退休人员的" "的" && geo.markerUnder "国家和社会" "和" &&
+    geo.markerUnder "国家和社会的" "的"
+  else true)).isSome
 
 #print axioms implementRetirement.implementationFrame
 
 open CnLaw.Semantics.Constitution
-#guard sentences.all fun row =>
-  let p := row.source.provision
-  let pair := sentences.filter (·.source.provision.edition == p.edition)
-  let groups := row.tree.subtrees.map fun n => n.children.map (String.join ∘ Tree.tokens)
-  pair.length == 2 &&
-    if row.source.quotation.startsWith "国家依照" then
-      groups.contains ["依照", "法律规定"] && groups.contains ["企业", "事业"] &&
-      groups.contains ["企业事业", "组织"] &&
-      groups.contains ["企业事业组织的职工和国家机关工作人员的", "退休制度"]
-    else groups.contains ["退休人员的", "生活"] && groups.contains ["国家", "和", "社会"]
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article44] article44 (fun site index =>
+  (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun groups =>
+    let p := site.source.provision
+    let pair := sentences.filter (·.source.provision.edition == p.edition)
+    pair.length == 2 &&
+      if site.source.quotation.startsWith "国家依照" then
+        groups.contains ["依照", "法律规定"] && groups.contains ["企业", "事业"] &&
+        groups.contains ["企业事业", "组织"] &&
+        groups.contains ["企业事业组织的职工和国家机关工作人员的", "退休制度"]
+      else groups.contains ["退休人员的", "生活"] && groups.contains ["国家", "和", "社会"]
+)).isSome
 #guard implementRetirement.termEntries.get.any fun r =>
   !r.declaresTerm && r.term == RuleOfLaw.constitutionalSupremacy.nationalLawTerm
 

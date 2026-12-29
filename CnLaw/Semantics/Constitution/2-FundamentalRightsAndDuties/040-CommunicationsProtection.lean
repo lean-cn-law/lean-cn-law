@@ -169,6 +169,7 @@ formalized_article article40
 end CnLaw.Semantics.Constitution.CommunicationsProtection
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.Geometry
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«040-CommunicationsProtection»
 import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 import CnLawNational.N.Constitution.S001.Part001
@@ -196,7 +197,7 @@ private structure CommunicationKey (Time : Type) where
   communication : ObjectId
   deriving DecidableEq
 
-private def sentences := article40.reviewProjection.get.sentences
+private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article40] article40).getD []
 private def national := CnLawNational.N.Constitution.S001.i_94.rules
 private def rights := protectCommunication.protection
 private def ban := noCommunicationInterference.model.expected.prohibition
@@ -297,32 +298,33 @@ run_cmd do
       `CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«040-CommunicationsProtection» do
     throwError "wrong module for the retained public term identifier"
 
-private def spanText (row : SentenceProjection) (span : Nat × Nat) : String :=
-  ((row.source.quotation.drop span.1).take (span.2 - span.1)).toString
 
-#guard (sentences.filter (·.source.quotation.startsWith "除")).all fun row =>
-  row.tree.constituentSpans.any fun exception =>
-    (spanText row exception.span).startsWith "除因" &&
-    (spanText row exception.span).endsWith "进行检查外" &&
-    row.tree.constituentSpans.any (fun main =>
-      (spanText row main.span).startsWith "不得以任何理由" && main.parent == exception.parent)
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article40] article40 (fun site index =>
+  if site.source.quotation.startsWith "除" then (CnLaw.Semantics.Constitution.Tests.Sources.Geometry.ofIndex index).any fun geo =>
+    geo.positions.any fun exception =>
+      (geo.text exception).startsWith "除因" &&
+      (geo.text exception).endsWith "进行检查外" &&
+      geo.positions.any (fun main =>
+        (geo.text main).startsWith "不得以任何理由" && main.parent == exception.parent)
+  else true)).isSome
 
 open CnLaw.Semantics.Constitution
 open noCommunicationInterference
-#guard sentences.all fun row =>
-  let same := sentences.filter (·.source.provision.edition == row.source.provision.edition)
-  let groups := row.tree.subtrees.map fun n => n.children.map (String.join ∘ Tree.tokens)
-  row.source.provision.paragraph == "1" && same.map (·.source.quotation) == independentWritten &&
-    groups.contains ["通信自由", "和", "通信秘密"] &&
-    (if row.source.quotation.startsWith "除" then
-      groups.contains ["国家安全或者追查刑事犯罪的", "需要"] &&
-      groups.contains ["国家安全", "或者", "追查刑事犯罪"] &&
-      groups.contains ["追查", "刑事犯罪"] && groups.contains ["公安机关", "或者", "检察机关"] &&
-      groups.contains ["依照", "法律规定的程序"] && groups.contains ["法律规定的", "程序"] && groups.contains ["对通信", "进行", "检查"] &&
-      groups.contains ["任何", "组织或者个人"] && groups.contains ["以", "任何理由"] &&
-      groups.contains ["公民的", "通信自由和通信秘密"]
-    else groups.contains ["中华人民共和国公民的", "通信自由和通信秘密"] &&
-      groups.contains ["受", "法律的", "保护"])
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article40] article40 (fun site index =>
+  (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun groups =>
+    let same := sentences.filter (·.source.provision.edition == site.source.provision.edition)
+    site.source.provision.paragraph == "1" && same.map (·.source.quotation) == independentWritten &&
+      groups.contains ["通信自由", "和", "通信秘密"] &&
+      (if site.source.quotation.startsWith "除" then
+        groups.contains ["国家安全或者追查刑事犯罪的", "需要"] &&
+        groups.contains ["国家安全", "或者", "追查刑事犯罪"] &&
+        groups.contains ["追查", "刑事犯罪"] && groups.contains ["公安机关", "或者", "检察机关"] &&
+        groups.contains ["依照", "法律规定的程序"] && groups.contains ["法律规定的", "程序"] && groups.contains ["对通信", "进行", "检查"] &&
+        groups.contains ["任何", "组织或者个人"] && groups.contains ["以", "任何理由"] &&
+        groups.contains ["公民的", "通信自由和通信秘密"]
+      else groups.contains ["中华人民共和国公民的", "通信自由和通信秘密"] &&
+        groups.contains ["受", "法律的", "保护"])
+)).isSome
 
 private def states40 : List FactStatus := [.established, .negated, .undetermined]
 #guard protectCommunication.rights == noCommunicationInterference.rights
@@ -396,11 +398,19 @@ private def observed40 (k : CommunicationKey Nat) (act : FactStatus) :=
   blocked40 f == status
 
 -- 同文改挂也须被识别，事由、机关和程序直接限定检查例外。
-#guard (sentences.filter (·.source.quotation.startsWith "除")).all fun row =>
-  row.tree.subtrees.any fun node =>
-    node.children.map (String.join ∘ Tree.tokens) ==
-      ["除", "因国家安全或者追查刑事犯罪的需要", "，", "由公安机关或者检察机关",
-        "依照法律规定的程序", "对通信进行检查", "外"] &&
-      (node.children.filter (fun child => match child.value with | .phrase _ .adjunction => true | _ => false)).map (String.join ∘ Tree.tokens) ==
-        ["因国家安全或者追查刑事犯罪的需要", "由公安机关或者检察机关", "依照法律规定的程序"]
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article40] article40 (fun site index =>
+  if site.source.quotation.startsWith "除" then (CnLaw.Semantics.Constitution.Tests.Sources.Geometry.ofIndex index).any fun geo =>
+    index.nodes.toList.any fun node =>
+      (node.children.mapM fun id => do
+        let p ← geo.positions[id]?
+        return geo.text p) == some
+          ["除","因国家安全或者追查刑事犯罪的需要","，","由公安机关或者检察机关",
+            "依照法律规定的程序","对通信进行检查","外"] &&
+      ((node.children.filter (fun id =>
+        (index.nodes[id]?).any (fun child =>
+          child.row.grammar.attachment == .adjunction && !child.children.isEmpty))).mapM fun id => do
+            let p ← geo.positions[id]?
+            return geo.text p) == some
+          ["因国家安全或者追查刑事犯罪的需要","由公安机关或者检察机关","依照法律规定的程序"]
+  else true)).isSome
 CNLAW-END-TESTS -/

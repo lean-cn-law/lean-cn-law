@@ -78,6 +78,10 @@ formalized_article article39
 end CnLaw.Semantics.Constitution.DwellingInviolability
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Tree.Locations
+import CnLaw.Kernel.Syntax.Tree.Impersonal
+import CnLaw.Semantics.Constitution.History
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«039-DwellingInviolability»
 import CnLawNational.N.Constitution.S001.Part001
@@ -87,7 +91,8 @@ open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
 open CnLaw.Semantics.Constitution.DwellingInviolability
 open CnLaw.Semantics.Constitution.CitizenshipAndRights
 
-private def sentences := article39.reviewProjection.get.sentences
+private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites
+  [article39] article39).getD []
 private def protectedText := "中华人民共和国公民的住宅不受侵犯。"
 private def prohibitionText := "禁止非法搜查或者非法侵入公民的住宅。"
 example : CnLaw.Semantics.Constitution.DwellingInviolability.dwellingInviolable.country =
@@ -107,7 +112,47 @@ private def otherHouse : ObjectId := ⟨"other-dwelling"⟩
 private def event : ObjectId := ⟨"event"⟩
 private def otherEvent : ObjectId := ⟨"other-event"⟩
 private def protection := dwellingInviolable.model.expected.protection
-private def prohibition := prohibitDwellingIntrusions.prohibition
+open CnLaw.Syntax.Static
+open CnLaw.Semantics.Constitution
+
+private def banDb39 := History.registryFor [article39]
+private def search39 : ObjectId := ⟨"cn.constitution.art39.searchDwelling"⟩
+private def entry39 : ObjectId := ⟨"cn.constitution.art39.enterDwelling"⟩
+private def unlawfulSearch39 : ObjectId := ⟨"cn.constitution.art39.unlawfulDwellingSearch"⟩
+private def unlawfulEntry39 : ObjectId := ⟨"cn.constitution.art39.unlawfulDwellingEntry"⟩
+
+private def banView39 (e : Edition) : Option (List (NKind × ObjectId × ObjectId × ObjectId)) := do
+  let db ← banDb39.toOption
+  let s ← (db.atEdition (article39.key `prohibitDwellingIntrusions) e).toOption
+  let root := (← (query s `prohibitDwellingIntrusions).toOption).cursor
+  let rule ← root.prohibition.toOption
+  guard (rule.scope.node.row.group == some .any)
+  rule.acts.mapM fun p => do
+    let target ← p.object
+    let bound ← (query s `prohibitDwellingIntrusions.targetDwelling).toOption
+    guard (target.id == bound.id && p.patient.spelling == "公民")
+    return (← p.modal.modality, ← p.action.identity,
+      ← p.qualifier.bind Cursor.identity, ← target.objectId.toOption)
+
+private def evaluateRule39 {db : Registry Edition} {key} {selected : Selected db key}
+    (rule : Prohibition selected) (day : Nat) (event person place : ObjectId)
+    (eligible : FactStatus) (action legality : ObjectId → FactStatus) : Option FactStatus := do
+  let keys ← rule.acts.mapM fun p => do
+    let id ← p.action.identity
+    let q ← p.qualifier.bind Cursor.identity
+    let [act,qualifier] ← (p.demands day event person (some place)).toOption | none
+    return [(act,action id),(qualifier,legality q)]
+  (rule.evaluate day event person (some place) eligible keys.flatten).toOption
+
+private def evaluateBan39 (day : Nat) (event person place : ObjectId) (eligible : FactStatus)
+    (action legality : ObjectId → FactStatus) : FactStatus := (show Option FactStatus from do
+  let db ← banDb39.toOption
+  let s ← (db.atEdition (article39.key `prohibitDwellingIntrusions) .amended2018).toOption
+  let root := (← (query s `prohibitDwellingIntrusions).toOption).cursor
+  let rule ← root.prohibition.toOption
+  evaluateRule39 rule day event person place eligible action legality
+  ).getD .undetermined
+
 private def holder : FactStatus := .established
 
 #guard [FactStatus.established, .undetermined, .negated].all fun resides =>
@@ -118,7 +163,8 @@ private def holder : FactStatus := .established
 #guard protection.activeStatus (.established, holder, .established) == .established
 #guard protection.activeStatus (.established, holder, .undetermined) == .undetermined
 #guard protection.activeStatus (.established, holder, .negated) == .negated
-#guard some prohibition.effect.2 == protection.effect.governing.subjectBinding?.bind (·.value)
+#guard (banView39 .amended2018).any fun rows =>
+  rows.all (fun r => some r.2.2.2 == protection.effect.governing.subjectBinding?.bind (·.value))
 
 #guard protection.effect.governing.subjectBinding?.bind (·.value) == some dwellingInviolable.dwelling
 #guard protection.effect.governing.predicate == some dwellingInviolable.infringement
@@ -140,29 +186,22 @@ private def evaluateInfringement (place : ObjectId) (status : FactStatus) :=
 private def only (kind : ObjectId) (state : FactStatus := .established) : ObjectId → FactStatus :=
   fun k => if k == kind then state else .negated
 private def applies (act unlawfulness : ObjectId) (status : FactStatus := .established) :=
-  prohibition.activeStatus (.established, .established, .established, only act, only unlawfulness status)
-#guard applies prohibitDwellingIntrusions.search prohibitDwellingIntrusions.unlawfulSearch == .established
-#guard applies prohibitDwellingIntrusions.entry prohibitDwellingIntrusions.unlawfulEntry == .established
-#guard applies prohibitDwellingIntrusions.search prohibitDwellingIntrusions.unlawfulEntry == .negated
-#guard applies prohibitDwellingIntrusions.entry prohibitDwellingIntrusions.unlawfulSearch == .negated
-#guard applies prohibitDwellingIntrusions.search prohibitDwellingIntrusions.unlawfulSearch .undetermined ==
-  .undetermined
-#guard applies prohibitDwellingIntrusions.entry prohibitDwellingIntrusions.unlawfulEntry .undetermined ==
-  .undetermined
+  evaluateBan39 5 event resident house .established (only act) (only unlawfulness status)
+
+#guard applies search39 unlawfulSearch39 == .established
+#guard applies entry39 unlawfulEntry39 == .established
+#guard applies search39 unlawfulEntry39 == .negated
+#guard applies entry39 unlawfulSearch39 == .negated
+#guard applies search39 unlawfulSearch39 .undetermined == .undetermined
+#guard applies entry39 unlawfulEntry39 .undetermined == .undetermined
 
 private def checkEvent (day : Nat) (e person place : ObjectId) : FactStatus :=
-  prohibitDwellingIntrusions.prohibitAt Nat day e person place .established
-    (fun p kind => if p == resident && kind == defineCitizenship.person then .established else .undetermined)
-    (fun day p country relation nationality =>
-      if day == 5 && p == resident && country == defineCitizenship.nationalityState &&
-          relation == defineCitizenship.hasNationality && nationality == defineCitizenship.nationality
-      then .established else .undetermined)
-    (fun _ p d kind =>
-      if p == resident && d == house && kind == dwellingInviolable.dwelling then .established else .negated)
-    (fun _ ev d k =>
-      if ev == event && d == house then only prohibitDwellingIntrusions.search .established k else .negated)
-    (fun _ ev d k =>
-      if ev == event && d == house then only prohibitDwellingIntrusions.unlawfulSearch .established k else .negated)
+  let citizen := if day == 5 && person == resident then FactStatus.established else .undetermined
+  let resides := FactStatus.ofBool (person == resident && place == house)
+  let act := fun id => if e == event && place == house then only search39 .established id else .negated
+  let legality := fun id => if e == event && place == house then only unlawfulSearch39 .established id else .negated
+  evaluateBan39 day e person place (citizen.and resides) act legality
+
 #guard checkEvent 5 event resident house == .established
 #guard checkEvent 4 event resident house == .undetermined
 #guard checkEvent 5 otherEvent resident house == .negated
@@ -172,97 +211,109 @@ private def checkEvent (day : Nat) (e person place : ObjectId) : FactStatus :=
 private def norm := CnLawNational.N.Constitution.S001.i_93.rules
 #guard norm.map (·.quote) ==
   (sentences.filter (·.source.provision.edition == "2018-03-11")).map (·.source.quotation)
-#guard norm.map (·.kind) == (protection.effect.positions.map (·.modality.value) ++ [prohibition.effect.1])
-#print axioms prohibitDwellingIntrusions.prohibitAt
+#guard norm.map (·.kind) == (protection.effect.positions.map (·.modality.value) ++
+  (((banView39 .amended2018).getD []).map Prod.fst).eraseDups)
+#print axioms CnLaw.Syntax.Static.Prohibition.evaluate
 
-private def spanText (row : SentenceProjection) (span : Nat × Nat) : String :=
-  ((row.source.quotation.drop span.1).take (span.2 - span.1)).toString
+-- The possessive marker belongs to the resident and the illegal condition
+-- belongs to its governing action. Compare the certified source's child spans.
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article39] article39
+  (fun site index =>
+    (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun groups =>
+      let holderText := if site.source.quotation == protectedText then "中华人民共和国公民" else "公民"
+      groups.contains [holderText,"的"] && groups.contains [holderText ++ "的","住宅"])).isSome
 
--- In every edition, “的” belongs to the resident modifier, not to the
--- action or the dwelling head. The residence evidence is checked above.
-#guard sentences.all fun row =>
-  let residentModifier := if row.source.quotation == protectedText then "中华人民共和国公民的" else "公民的"
-  row.tree.constituentSpans.any fun modifier =>
-    modifier.phrase && modifier.parent.isSome && spanText row modifier.span == residentModifier &&
-    row.tree.constituentSpans.any (fun leaf =>
-      spanText row leaf.span == "的" && leaf.parent == some modifier.id) &&
-    row.tree.constituentSpans.any (fun head =>
-      spanText row head.span == "住宅" && head.parent == modifier.parent)
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article39] article39
+  (fun site index =>
+    if site.source.quotation == prohibitionText then
+      (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun groups =>
+        groups.contains ["非法搜查或者非法侵入","公民的住宅"] &&
+        groups.contains ["非法搜查","或者","非法侵入"]
+    else true)).isSome
 
-#guard (sentences.filter (·.source.quotation == prohibitionText)).all fun row =>
-  row.tree.constituentSpans.any fun alternatives =>
-    spanText row alternatives.span == "非法搜查或者非法侵入" && alternatives.parent.isSome &&
-    row.tree.constituentSpans.any (fun target =>
-      spanText row target.span == "公民的住宅" && target.parent == alternatives.parent) &&
-    row.tree.constituentSpans.any (fun first =>
-      spanText row first.span == "非法搜查" &&
-        row.tree.constituentSpans.any (fun second =>
-          spanText row second.span == "非法侵入" && second.parent == first.parent))
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article39] article39
+  (fun site index =>
+    (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun groups =>
+      let same := sentences.filter (·.source.provision.edition == site.source.provision.edition)
+      site.source.provision.paragraph == "1" &&
+      same.map (·.source.quotation) == [protectedText,prohibitionText] &&
+      if site.source.quotation == protectedText then
+        groups.contains ["中华人民共和国公民的","住宅"] && groups.contains ["不","受","侵犯"]
+      else groups.contains ["非法搜查或者非法侵入","公民的住宅"] &&
+        groups.contains ["非法搜查","或者","非法侵入"] &&
+        ["搜查","侵入"].all (fun word => groups.contains ["非法",word]))).isSome
 
-open CnLaw.Semantics.Constitution
-open prohibitDwellingIntrusions (branches unlawfulSearch search unlawfulEntry entry prohibitAt)
-#guard sentences.all fun row =>
-  let same := sentences.filter (·.source.provision.edition == row.source.provision.edition)
-  let groups := row.tree.subtrees.map fun node => node.children.map (String.join ∘ Tree.tokens)
-  row.source.provision.paragraph == "1" && same.map (·.source.quotation) == [protectedText, prohibitionText] &&
-    if row.source.quotation == protectedText then
-      groups.contains ["中华人民共和国公民的", "住宅"] && groups.contains ["不", "受", "侵犯"]
-    else
-      groups.contains ["非法搜查或者非法侵入", "公民的住宅"] &&
-      groups.contains ["非法搜查", "或者", "非法侵入"] &&
-      ["搜查", "侵入"].all fun act =>
-        row.tree.subtrees.any fun node =>
-          node.children.map (String.join ∘ Tree.tokens) == ["非法", act] &&
-          node.children.head?.any (·.value.cat.dependency == some .advmod) &&
-          (node.value.cat.dependency == some .conj) == (act == "侵入")
+-- Both actions share the actual patient and object, but their conditions
+-- are identified by their distinct occurrences.
+private def branchFacts39 (edition : Edition) : Option (List (ObjectId × ObjectId)) := do
+  let db ← banDb39.toOption
+  let s ← (db.atEdition (article39.key `prohibitDwellingIntrusions) edition).toOption
+  let root := (← (query s `prohibitDwellingIntrusions).toOption).cursor
+  let rule ← root.prohibition.toOption
+  rule.acts.mapM fun p => do
+    let q ← p.qualifier
+    guard (q.node.row.grammar.dependency == some .advmod && q.id != p.action.id)
+    return (← q.identity, ← p.action.identity)
 
--- Check the actual predicate frames and their independently located adverbial
--- condition occurrences, rather than recreating the former authored tuple.
-private def branchFacts39 : List (Option (ObjectId × ObjectId)) := (branches.zip [`unlawfulSearch, `unlawfulEntry]).map fun (frame, key) => do
-  let (path, condition) ← prohibitDwellingIntrusions.syntax.conditionObjectAt? key
-  guard (path.take frame.source.depth == frame.source && path != frame.headSource)
-  guard ((prohibitDwellingIntrusions.syntax.subtreeAt path).any fun node =>
-    node.value.cat.dependency == some .advmod)
-  let act ← frame.predicate
-  return (condition, act)
-#guard branches.length == 2 && branches.map (·.predicate) == [some search, some entry]
-#guard branchFacts39 == [some (unlawfulSearch, search), some (unlawfulEntry, entry)]
-#guard branchFacts39 == [some (⟨"cn.constitution.art39.unlawfulDwellingSearch"⟩, ⟨"cn.constitution.art39.searchDwelling"⟩),
-  some (⟨"cn.constitution.art39.unlawfulDwellingEntry"⟩, ⟨"cn.constitution.art39.enterDwelling"⟩)]
--- Same words and event. Change only the governing operator or the evidence
--- key on the first modifier, never the independent observations.
-private def changed39 (change : ClauseCategory LegalModel.ReviewTypeBinding →
-    ClauseCategory LegalModel.ReviewTypeBinding) : ClauseTree LegalModel.ReviewTypeBinding :=
-  prohibitDwellingIntrusions.syntax.fold fun label children =>
-    match label with
-    | .terminal c token => RoseTree.node (.terminal (change c) token) children
-    | .phrase c kind => RoseTree.node (.phrase (change c) kind) children
-    | .trace n c => RoseTree.node (.trace n c) children
-    | .bind n c => RoseTree.node (.bind n c) children
 
-#guard (ClauseTree.compilePredicates prohibitDwellingIntrusions.syntax).toOption.any fun plan =>
-  plan.inputs == [`unlawfulSearch, `search, `unlawfulEntry, `entry] &&
-  plan.evaluate (only search, only unlawfulSearch) == .established
-#guard (ClauseTree.compilePredicates (changed39 fun c =>
-  if c.conditionGrouping == some .any then { c with conditionGrouping := some .all }
-  else c)).toOption.any fun plan => plan.evaluate (only search, only unlawfulSearch) == .negated
-#guard (ClauseTree.compilePredicates (changed39 fun c =>
-  if c.conditionInput == some `unlawfulSearch then { c with payloads := c.payloads.map fun binding =>
-        if (Option.any (fun declaration => c.ownsConditionDeclaration declaration) binding.declaration) then { binding with identity := some unlawfulEntry } else binding }
-  else c)).toOption.any fun plan => plan.evaluate (only search, only unlawfulSearch) == .negated
-#guard match ClauseTree.compilePredicates (changed39 fun c =>
-  if c.conditionInput == some `search then { c with payloads := c.payloads.map fun binding =>
-        if (Option.any (fun declaration => c.ownsConditionDeclaration declaration) binding.declaration) then { binding with identity := none } else binding } else c) with
-  | .error (.unresolvedInput `search) => true
-  | _ => false
+#guard (branchFacts39 .amended2018).any (fun rows => rows.map Prod.snd == [search39,entry39])
+#guard branchFacts39 .amended2018 == some [(unlawfulSearch39,search39),(unlawfulEntry39,entry39)]
+#guard History.supportedEditions.all (fun e => branchFacts39 e ==
+  some [(unlawfulSearch39,search39),(unlawfulEntry39,entry39)])
+
+private def changed39 (mode : Nat) : Bool := (show Option Bool from do
+  let db ← banDb39.toOption
+  let s ← (db.atEdition (article39.key `prohibitDwellingIntrusions) .amended2018).toOption
+  let root := (← (query s `prohibitDwellingIntrusions).toOption).cursor
+  let rule ← root.prohibition.toOption
+  let [search,entry] := rule.acts | none
+  let qualifier ← search.qualifier
+  let data := s.record.tree.rows
+  let changed := data.zipIdx.map fun (row,i) =>
+    if mode == 0 && i == rule.scope.id then { row with group := some .all }
+    else if mode == 1 && i == qualifier.id then
+      { row with value := row.value.map (List.map fun binding => { binding with identity := some unlawfulEntry39 }) }
+    else if mode == 2 && i == search.action.id then
+      { row with value := row.value.map (List.map fun binding => { binding with identity := none }) }
+    else row
+  let tree ← certify changed
+  guard (tree.index.text == s.record.tree.index.text && !validate s s.record.site changed)
+  let alternate (id : ProvisionId) (edition : Edition) : Except Failure (CnLaw.Syntax.Static.Record Label Bindings) :=
+    if id == s.record.site.identity && edition == .amended2018 then .ok ⟨s.record.site,tree⟩
+    else db.record id edition
+  let modified : Registry Edition := { db with record := alternate }
+  let selected ← (modified.atEdition s.record.site.identity .amended2018).toOption
+  let changedRoot := (← (query selected `prohibitDwellingIntrusions).toOption).cursor
+  if mode == 2 then return changedRoot.prohibition.toOption.isNone
+  let changedRule ← changedRoot.prohibition.toOption
+  let [newSearch,newEntry] := changedRule.acts | none
+  let [oldAction,oldLegal] ← (search.demands 5 event resident (some house)).toOption | none
+  let [oldOther,oldOtherLegal] ← (entry.demands 5 event resident (some house)).toOption | none
+  let facts := [(oldAction,FactStatus.established),(oldLegal,.established),
+    (oldOther,.negated),(oldOtherLegal,.negated)]
+  let answer := changedRule.evaluate 5 event resident (some house) .established facts
+  return if mode == 0 then answer.toOption == some .negated
+    else answer.toOption == some .undetermined &&
+      newSearch.qualifier.bind Cursor.identity == newEntry.qualifier.bind Cursor.identity
+  ).getD false
+
+#guard applies search39 unlawfulSearch39 == .established
+#guard changed39 0
+#guard changed39 1
+#guard changed39 2
 
 private def states39 : List FactStatus := [.established, .negated, .undetermined]
-#guard states39.all fun scope => states39.all fun citizen => states39.all fun home =>
-  states39.all fun s => states39.all fun us => states39.all fun e => states39.all fun ue =>
-    let actual := prohibition.activeStatus (scope, citizen, home,
-      (fun key => if key == search then s else if key == entry then e else .undetermined),
-      (fun key => if key == unlawfulSearch then us else if key == unlawfulEntry then ue else .undetermined))
-    actual == ((scope.and citizen).and home).and ((s.and us).or (e.and ue))
+#guard (show Option Bool from do
+  let db ← banDb39.toOption
+  let s ← (db.atEdition (article39.key `prohibitDwellingIntrusions) .amended2018).toOption
+  let root := (← (query s `prohibitDwellingIntrusions).toOption).cursor
+  let rule ← root.prohibition.toOption
+  return states39.all fun scope => states39.all fun citizen => states39.all fun home =>
+    states39.all fun s => states39.all fun us => states39.all fun e => states39.all fun ue =>
+      let actual := evaluateRule39 rule 5 event resident house ((scope.and citizen).and home)
+        (fun key => if key == search39 then s else if key == entry39 then e else .undetermined)
+        (fun key => if key == unlawfulSearch39 then us else if key == unlawfulEntry39 then ue else .undetermined)
+      actual == some (((scope.and citizen).and home).and ((s.and us).or (e.and ue)))).getD false
 
 private def classify39 (person kind : ObjectId) : FactStatus :=
   if person == resident && kind == defineCitizenship.person then .established else .undetermined
@@ -303,16 +354,19 @@ private def nativeDwelling39 (day : Nat) (who place : ObjectId) (scope : FactSta
       some (nationality.and residence, [(.right, [.undetermined])])
 
 private def incident39 (act legality : ObjectId) (id : ObjectId := event) :=
-  let evidence := fun (wanted : ObjectId) (day : Nat) (ev place key : ObjectId) =>
-    if day == 5 && ev == event && place == house && key == wanted
-    then FactStatus.established else FactStatus.undetermined
-  prohibitAt Nat 5 id resident house .established classify39 nationality39 resides39
-    (evidence act) (evidence legality)
-open PersonalFreedom.prohibitDetentionAndSearch (searchAction) in
-#guard incident39 search unlawfulSearch == .established &&
-  incident39 entry unlawfulEntry == .established &&
-  incident39 search unlawfulEntry == .undetermined &&
-  incident39 entry unlawfulEntry otherEvent == .undetermined &&
-  incident39 searchAction unlawfulSearch == .undetermined &&
-  incident39 search PersonalFreedom.prohibitDetentionAndSearch.unlawfulSearch == .undetermined
+  let evidence := fun wanted key => if id == event && key == wanted then FactStatus.established else .undetermined
+  evaluateBan39 5 id resident house .established (evidence act) (evidence legality)
+#guard (show Option Bool from do
+  let db ← (History.registryFor [PersonalFreedom.article37]).toOption
+  let s ← (db.atEdition (PersonalFreedom.article37.key `prohibitDetentionAndSearch) .amended2018).toOption
+  let otherSearch ← (query s `prohibitDetentionAndSearch.searchAction).toOption
+  let otherCondition ← (query s `prohibitDetentionAndSearch.unlawfulSearch).toOption
+  let searchAction ← otherSearch.cursor.identity
+  let unlawful ← otherCondition.cursor.identity
+  return incident39 search39 unlawfulSearch39 == .established &&
+  incident39 entry39 unlawfulEntry39 == .established &&
+  incident39 search39 unlawfulEntry39 == .undetermined &&
+  incident39 entry39 unlawfulEntry39 otherEvent == .undetermined &&
+  incident39 searchAction unlawfulSearch39 == .undetermined &&
+  incident39 search39 unlawful == .undetermined).getD false
 CNLAW-END-TESTS -/

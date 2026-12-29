@@ -279,6 +279,7 @@ formalized_article article41
 end CnLaw.Semantics.Constitution.CivicSupervision
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.Geometry
 import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«041-CivicSupervision»
 import CnLawNational.N.Constitution.S001.Part001
@@ -299,7 +300,7 @@ private def response := CnLawNational.N.Constitution.S001.i_96.rules
 private def recovery := CnLawNational.N.Constitution.S001.i_97.rules
 private def independentWritten : List String :=
   [String.intercalate "，" (earlier.map (·.quote))] ++ response.map (·.quote) ++ recovery.map (·.quote)
-private def sentences := article41.reviewProjection.get.sentences
+private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article41] article41).getD []
 
 #guard sentences.length == 24
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
@@ -444,41 +445,44 @@ private def splitClaim (actorCase infringementCase damageCase causeCase basisCas
 #guard (sentences.filter (·.source.provision.paragraph == "2")).length == 12
 #guard (sentences.filter (·.source.provision.paragraph == "3")).length == 6
 
-private def spanText (row : SentenceProjection) (span : Nat × Nat) : String :=
-  ((row.source.quotation.drop span.1).take (span.2 - span.1)).toString
 
-#guard (sentences.filter (·.source.provision.paragraph == "1")).all fun row =>
-  row.tree.constituentSpans.any fun critique =>
-    (spanText row critique.span).endsWith "有提出批评和建议的权利" &&
-    row.tree.constituentSpans.any (fun petition =>
-      (spanText row petition.span).endsWith "有向有关国家机关提出申诉、控告或者检举的权利" &&
-      petition.parent == critique.parent) &&
-    row.tree.constituentSpans.any (fun limitation =>
-      (spanText row limitation.span).startsWith "但是不得" && limitation.parent == critique.parent)
-#guard (sentences.filter (·.source.provision.paragraph == "3")).all fun row =>
-  row.tree.constituentSpans.any fun claimant =>
-    (spanText row claimant.span).endsWith "受到损失的人" &&
-    row.tree.constituentSpans.any (fun cause =>
-      (spanText row cause.span).startsWith "由于" && (spanText row cause.span).endsWith "受到损失的")
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article41] article41 (fun site index =>
+  if site.source.provision.paragraph == "1" then (CnLaw.Semantics.Constitution.Tests.Sources.Geometry.ofIndex index).any fun geo =>
+    geo.positions.any fun critique =>
+      (geo.text critique).endsWith "有提出批评和建议的权利" &&
+      geo.positions.any (fun petition =>
+        (geo.text petition).endsWith "有向有关国家机关提出申诉、控告或者检举的权利" &&
+        petition.parent == critique.parent) &&
+      geo.positions.any (fun limitation =>
+        (geo.text limitation).startsWith "但是不得" && limitation.parent == critique.parent)
+  else true)).isSome
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article41] article41 (fun site index =>
+  if site.source.provision.paragraph == "3" then (CnLaw.Semantics.Constitution.Tests.Sources.Geometry.ofIndex index).any fun geo =>
+    geo.positions.any fun claimant =>
+      (geo.text claimant).endsWith "受到损失的人" &&
+      geo.positions.any (fun cause =>
+        (geo.text cause).startsWith "由于" && (geo.text cause).endsWith "受到损失的")
+  else true)).isSome
 
 open CnLaw.Semantics.Constitution
-#guard sentences.all fun row =>
-  let source := row.source.provision
-  let groups := row.tree.subtrees.map fun n => n.children.map (String.join ∘ Tree.tokens)
-  match source.paragraph with
-  | "1" => groups.contains ["任何", "国家机关和国家工作人员"] &&
-      groups.contains ["任何国家机关和国家工作人员", "的"] &&
-      groups.contains ["任何国家机关和国家工作人员的", "违法失职行为"] &&
-      groups.contains ["捏造或者歪曲", "事实"] && groups.contains ["批评", "和", "建议"] &&
-      groups.contains ["申诉", "、", "控告", "或者", "检举"]
-  | "2" => if row.source.quotation.startsWith "对于" then
-      groups.contains ["公民的", "申诉、控告或者检举"] &&
-      groups.contains ["必须", "查清事实，负责处理"] && groups.contains ["查清事实", "，", "负责处理"]
-    else groups.contains ["压制", "和", "打击报复"]
-  | "3" => groups.contains ["由于", "国家机关和国家工作人员侵犯公民权利"] &&
-      groups.contains ["国家机关和国家工作人员", "侵犯", "公民权利"] &&
-      groups.contains ["依照法律规定取得赔偿的", "权利"]
-  | _ => false
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article41] article41 (fun site index =>
+  (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun groups =>
+    let source := site.source.provision
+    match source.paragraph with
+    | "1" => groups.contains ["任何", "国家机关和国家工作人员"] &&
+        groups.contains ["任何国家机关和国家工作人员", "的"] &&
+        groups.contains ["任何国家机关和国家工作人员的", "违法失职行为"] &&
+        groups.contains ["捏造或者歪曲", "事实"] && groups.contains ["批评", "和", "建议"] &&
+        groups.contains ["申诉", "、", "控告", "或者", "检举"]
+    | "2" => if site.source.quotation.startsWith "对于" then
+        groups.contains ["公民的", "申诉、控告或者检举"] &&
+        groups.contains ["必须", "查清事实，负责处理"] && groups.contains ["查清事实", "，", "负责处理"]
+      else groups.contains ["压制", "和", "打击报复"]
+    | "3" => groups.contains ["由于", "国家机关和国家工作人员侵犯公民权利"] &&
+        groups.contains ["国家机关和国家工作人员", "侵犯", "公民权利"] &&
+        groups.contains ["依照法律规定取得赔偿的", "权利"]
+    | _ => false
+)).isSome
 
 private def author41 : ObjectId := ⟨"author"⟩
 private def official41 : ObjectId := ⟨"official"⟩
