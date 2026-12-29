@@ -24,6 +24,7 @@ inductive FactRole where
   | performance (person verb : ObjectId) (actor : Objects.ObjectRef)
   | holding (person verb : ObjectId) (category : Option Objects.ObjectRef)
   | assessment (body group standard : ObjectId)
+  | statutoryBasis (law provision item : ObjectId)
   deriving DecidableEq
 
 structure FactKey (T : Type) where

@@ -251,19 +251,30 @@ structure StatutoryDemand (T : Type) where
   subjectMatter : FactKey T
   restrictions : List (FactKey T)
 
+/-- The same legal source reading is used for a distributed obligation
+and a local nominally ascribed duty; the caller validates its scope. -/
+private structure StatutorySource (s : Selected db key) where
+  occurrence : Cursor s
+  law : ObjectId
+  provision : Option ObjectId
+
+private def Cursor.statutorySource (scope : Cursor s) : Except Failure (StatutorySource s) := do
+  let some (prep,basis) := scope.adposition .obl | throw .wrongSource
+  unless (prep.binding.bind (·.meaning)) == some (.legalBasis .sourceRequired) do throw .wrongSource
+  let basisHead ← (← basis.nominalHead).objectId
+  let (law,provision) ← match ← basis.nominalModifier .nmod with
+    | none => pure (basisHead,none)
+    | some n => do pure (← (← n.nominalHead).objectId,some basisHead)
+  return ⟨basis,law,provision⟩
+
 def BoundTarget.statutoryDemand (t : BoundTarget s) (event : T) (holder item : ObjectId)
     (member : Option ObjectId := none) : Except Failure (StatutoryDemand T) := do
   unless t.frame.modality == some .duty do throw .wrongSource
   let [scope] := t.modifiers.filter (·.node.row.grammar.category == .lex .ADP)
     | throw .missingEvidence
-  let some (prep,basis) := scope.adposition .obl | throw .wrongSource
   unless scope.node.row.grammar.dependency == some .obl &&
-      scope.node.row.grammar.distribution == .distributive &&
-      (prep.binding.bind (·.meaning)) == some (.legalBasis .sourceRequired) do throw .wrongSource
-  let basisHead ← (← basis.nominalHead).objectId
-  let (law,provision) ← match ← basis.nominalModifier .nmod with
-    | none => pure (basisHead,none)
-    | some n => do pure (← (← n.nominalHead).objectId,some basisHead)
+      scope.node.row.grammar.distribution == .distributive do throw .wrongSource
+  let basis ← scope.statutorySource
   let operation ← t.frame.predicate.objectId
   let site := s.record.site
   let mut deps := t.modifiers.filter (·.id != scope.id)
@@ -282,7 +293,7 @@ def BoundTarget.statutoryDemand (t : BoundTarget s) (event : T) (holder item : O
       pure (actor,⟨site,t.frame.subject.id,event,.membership actor category kind⟩ :: restrictions)
     | _, _ => throw .missingEvidence
   return ⟨principal,
-    ⟨site,basis.id,event,.applicability law provision operation holder item⟩,
+    ⟨site,basis.occurrence.id,event,.applicability basis.law basis.provision operation holder item⟩,
     ⟨site,head.id,event,.association holder (← head.objectId) item⟩,required⟩
 
 omit [DecidableEq E] in
@@ -571,5 +582,50 @@ theorem active (p : Procedure s) [DecidableEq T] (event : T) (person : ObjectId)
   exact FactStatus.and_established _
 
 end Procedure
+
+/-- A holder's qualified nominal identifies a class, not the person who
+performed the conduct. The observations are keyed at its actual source. -/
+def AscribedAction.qualifiedHolder (a : AscribedAction s) (event : T) (person : ObjectId) :
+    Except Failure (FactKey T) := do
+  let holder := a.position.holder
+  let some input := holder.node.row.input | throw .missingEvidence
+  let head ← holder.nominalHead
+  unless (← query s input).id == head.id do throw .wrongSource
+  let some category := head.identity | throw .missingEvidence
+  let some owner ← holder.nominalOwner | throw .missingEvidence
+  return ⟨s.record.site,holder.id,event,.membership person owner category⟩
+
+/-- Explicit evidence of a holder performing one actual coordinated object member.
+The member must come from the action, never a sibling or another norm. -/
+def AscribedAction.memberConduct (a : AscribedAction s) (event : T) (person : ObjectId) :
+    Except Failure (List (FactKey T)) := do
+  unless a.subject.isNone do throw .wrongSource
+  let some obj := a.object | throw .missingEvidence
+  let some group := obj.projectedGroup | throw .missingEvidence
+  group.members.mapM fun member => do
+    let target ← (← member.nominalHead).objectId
+    return ⟨s.record.site,member.id,event,.relation person (← a.predicate.objectId) target⟩
+
+/-- An external statutory matter is not a direct syntactic object. Identify
+    the expressly marked legal basis before asking separate questions about
+    applicability and conduct. Neither question certifies the other. -/
+structure AscribedStatutoryConduct (T : Type) where
+  private mk ::
+  authority : FactKey T
+  applicability : FactKey T
+  performance : FactKey T
+
+def AscribedAction.statutoryConduct (a : AscribedAction s) (event : T)
+    (person provision matter : ObjectId) : Except Failure (AscribedStatutoryConduct T) := do
+  unless a.position.kind == .duty && a.subject.isNone && a.object.isNone do throw .wrongSource
+  let [scope] := a.modifiers | throw .missingEvidence
+  let g := scope.node.row.grammar
+  unless g.adjunction && g.category == .lex .ADP && g.dependency == some .advmod do throw .wrongSource
+  let basis ← scope.statutorySource
+  if basis.provision.any (· != provision) then throw .wrongSource
+  let op ← a.predicate.objectId
+  return ⟨⟨s.record.site,basis.occurrence.id,event,.statutoryBasis basis.law provision matter⟩,
+    ⟨s.record.site,basis.occurrence.id,event,.applicability basis.law (some provision) op person matter⟩,
+    ⟨s.record.site,a.predicate.id,event,.qualifiedRelation person op provision matter⟩⟩
 
 end CnLaw.Syntax.Static
