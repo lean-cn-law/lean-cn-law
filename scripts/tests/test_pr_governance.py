@@ -2613,6 +2613,22 @@ class PrGovernanceWorkflowSecurityTests(unittest.TestCase):
         self.assertIn("github.event.pull_request.draft == false", self.text)
         self.assertIn("workflow_dispatch:", self.text)
 
+    def test_trigger_events_stay_within_repo_actions_policy_allowlist(self):
+        # Repository Actions policy `allow-pr-governance-pull-request-target`
+        # targets only this workflow file and allowlists these events. Any new
+        # trigger must be added to that policy first, or its runs are rejected
+        # at startup without creating jobs.
+        allowed = {"pull_request_target", "workflow_dispatch", "schedule"}
+        on_block = self.text.split("\non:\n", 1)[1].split("\npermissions:\n", 1)[0]
+        events = set(re.findall(r"(?m)^  ([a-z_]+):[ \t]*$", on_block))
+        self.assertTrue(events, "failed to parse trigger events from on:")
+        self.assertLessEqual(
+            events,
+            allowed,
+            "new trigger event must be allowlisted in repository Actions policy "
+            "allow-pr-governance-pull-request-target (Settings → Actions → Policies)",
+        )
+
     def test_label_refresh_cannot_displace_pending_full_governance(self):
         # The default queue replaces the one pending run even when the
         # in-progress job is protected. PR events and normalized single-PR

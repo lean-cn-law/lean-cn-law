@@ -17,6 +17,13 @@ name: PR Governance
 #   no event field is interpolated into shell commands.
 # - Least privilege: contents read plus issues / pull-requests / statuses
 #   write; only the built-in GITHUB_TOKEN is used.
+#
+# Trigger allowlist contract (locked by scripts/tests/test_pr_governance.py):
+# - The repository-level Actions policy `allow-pr-governance-pull-request-target`
+#   (Settings → Actions → Policies) targets only this workflow file and
+#   allowlists pull_request_target, workflow_dispatch and schedule.
+# - Any event added to `on:` below must be added to that policy first, or
+#   GitHub rejects every run of the event at startup without creating jobs.
 
 on:
   pull_request_target:

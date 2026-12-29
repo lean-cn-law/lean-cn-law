@@ -206,5 +206,6 @@ python scripts/preview_merge.py branch-a branch-b
 - 用 `python scripts/repo_rsi_digest.py --merge-gate-backfill --dry-run` 预览所有开放非草稿 PR 的状态回填。
 - 手动调度时选中 `backfill_merge_gate` 并保留默认的 `dry_run=true` 也可预览同一批状态。
 - 用 `python scripts/repo_rsi_digest.py --duplicates-backfill --dry-run` 预览所有开放非草稿 PR 的跨 PR 撞题提醒评论回填；`pr-governance.yml` 每 6 小时（`cron: "17 */6 * * *"`）自动执行同一回填，对端 PR 合并或关闭后旧提醒可随之更新或清除。手动调度时选中 `backfill_duplicates` 并保留默认的 `dry_run=true` 也可预览同一批回填。
+- `pr-governance.yml` 的触发事件还受仓库级 Actions 执行保护策略 `allow-pr-governance-pull-request-target` 白名单约束：该策略只作用于这个工作流文件，当前允许 `pull_request_target`、`workflow_dispatch` 与 `schedule`。若在该工作流新增或调整 `on:` 事件而未同步在 Settings → Actions → Policies 更新这条策略，对应事件的运行会在创建任何 job 前被拒绝（`startup_failure`）。
 
 以上预览均不写入 GitHub。规则集将 `merge-gate` 设为必需检查前，维护者仍须人工核对 `do-not-merge` 等阻塞标签。
