@@ -12,9 +12,16 @@ structure Predication (s : Selected db key) where
   subject : Cursor s
   object : Cursor s
   modal : Option (Cursor s)
+  distributed : List (Cursor s)
 
 def Predication.modality (p : Predication s) : Option NKind :=
   p.modal.bind Cursor.modality
+
+/-- Read only an explicit annotation at this occurrence. Projecting a
+head here could leak the first conjunct's modality into its siblings. -/
+private def annotatedModal (c : Cursor s) : Bool :=
+  (c.node.row.value.isSome || c.node.row.grammar.references.any
+    (fun link => match link with | .alias .. => true | _ => false)) && c.modality.isSome
 
 /-- Start at the named verbal leaf. Stop at the first clause. A local
 object overrides an inherited one. An attachment or subordinate event
@@ -25,17 +32,21 @@ def Cursor.predication (verb : Cursor s) : Except Failure (Predication s) := do
   let mut current := verb
   let mut object : Option (Cursor s) := none
   let mut modal : Option (Cursor s) := none
+  let mut scopes := []
   for _ in [verb.id:s.record.tree.index.nodes.size] do
     let g := current.node.row.grammar
     unless g.category == .lex .VERB && g.attachment == .projection &&
         [none,some UD.DepRel.conj].contains g.dependency do throw .wrongSource
+    if annotatedModal current then
+      if modal.isSome then throw .conflict
+      modal := some current
     let some parent := current.parent? | throw .invalidTree
     let some parts := parent.children | throw .invalidTree
     if parent.node.row.grammar.category == .S then
       let [subject] := parts.filter (·.node.row.grammar.dependency == some .nsubj)
         | throw .missingField
       let some target := object | throw .missingField
-      return ⟨verb,subject,target,modal⟩
+      return ⟨verb,subject,target,modal,scopes.reverse⟩
     if parts.any (·.node.row.grammar.dependency == some .nsubj) then throw .wrongSource
     match parts.filter (·.node.row.grammar.dependency == some .obj) with
     | [] => pure ()
@@ -43,10 +54,48 @@ def Cursor.predication (verb : Cursor s) : Except Failure (Predication s) := do
     | _ => throw .conflict
     for part in parts do
       let label := part.node.row.grammar
-      if label.category == .lex .AUX && part.modality.isSome then
+      if label.attachment == .adjunction && label.distribution == .distributive then
+        scopes := part :: scopes
+      if label.category == .lex .AUX && annotatedModal part then
         if modal.isSome then throw .conflict
         modal := some part
     current := parent
   throw .invalidTree
+
+/-- A bound target retains its source occurrence. In particular, two
+objects governed by one verb need not have the same evidence. -/
+structure BoundTarget (s : Selected db key) where
+  private mk ::
+  frame : Predication s
+  member : Cursor s
+  modifiers : List (Cursor s)
+
+/-- Distribute only explicitly marked modifiers. A shared qualification
+belongs to the enclosing group unless the author marked distribution. -/
+def Predication.targets (frame : Predication s) : Except Failure (List (BoundTarget s)) := do
+  if let some group := frame.object.projectedGroup then
+    return ← group.members.mapM fun member => do
+      let some localScopes := group.modifiersFor member | throw .wrongSource
+      return ⟨frame,member,frame.distributed ++ localScopes⟩
+  return [⟨frame,frame.object,frame.distributed⟩]
+
+/-- An observation is about a modifier at a particular action and object.
+It cannot establish another conjunct by sharing only the modifier. -/
+def BoundTarget.evaluate (t : BoundTarget s) (subject : Organization.FactStatus)
+    (observe : Cursor s → Cursor s → Cursor s → Organization.FactStatus) :
+    Organization.FactStatus :=
+  subject.and (Organization.FactStatus.all
+    (t.modifiers.map fun m => observe m t.frame.predicate t.member))
+
+/-- The subject and every distributed observation must be established
+for this very predicate and member. No closed-world assumption is used. -/
+theorem BoundTarget.evaluate_established_iff (t : BoundTarget s)
+    (subject : Organization.FactStatus)
+    (observe : Cursor s → Cursor s → Cursor s → Organization.FactStatus) :
+    t.evaluate subject observe = .established ↔
+      subject = .established ∧
+        ∀ m ∈ t.modifiers, observe m t.frame.predicate t.member = .established := by
+  simp [evaluate, Organization.FactStatus.and_eq_established_iff,
+    Organization.FactStatus.all_eq_established_iff]
 
 end CnLaw.Syntax.Static
