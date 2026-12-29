@@ -318,6 +318,76 @@ class RegressionShardTests(unittest.TestCase):
             (seed / module).write_bytes(b"recompiled")
             self.assertEqual((root / module).read_bytes(), b"cache")
 
+    def test_common_preparation_finishes_before_private_seed_and_primary(self):
+        from scripts.verification import run_ci_workers as ci
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            source = root / "CnLaw/Kernel/Basic.lean"
+            source.parent.mkdir(parents=True)
+            source.write_text("-- fixture\n", encoding="utf-8")
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+            subprocess.run(["git", "add", "."], cwd=root, check=True)
+            subprocess.run(["git", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.com",
+                            "commit", "-qm", "pinned source"], cwd=root, check=True)
+            sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+            artifact = Path(".lake/build/lib/lean/CnLaw/Kernel/Basic.olean")
+            real_checkout, real_run = ci.checkout, subprocess.run
+            events = []
+
+            def prepare(workspace):
+                if workspace == root:
+                    events.append("root-ready")
+                    (root / artifact).parent.mkdir(parents=True, exist_ok=True)
+                    (root / artifact).write_bytes(b"build hint")
+                else:
+                    # Seed's real source checkout and artifact-copy path must
+                    # happen after root preparation. This is only a scheduling
+                    # test, not a replacement for CI's actual Lake validation.
+                    self.assertEqual((workspace / source.relative_to(root)).read_bytes(), source.read_bytes())
+                    self.assertEqual((workspace / artifact).read_bytes(), b"build hint")
+                    events.append("seed-validated")
+                    (workspace / artifact).write_bytes(b"private seed write")
+                    self.assertEqual((root / artifact).read_bytes(), b"build hint")
+
+            def checkout(original, seed, commit):
+                self.assertEqual(events, ["root-ready"])
+                events.append("checkout")
+                real_checkout(original, seed, commit)
+
+            def primary_or_real(args, *other, **kwargs):
+                if args[0] == "bash":
+                    self.assertEqual(events[:2], ["root-ready", "checkout"])
+                    self.assertEqual((root / artifact).read_bytes(), b"build hint")
+                    events.append("primary")
+                    return real_run([sys.executable, "-c", "pass"], cwd=root, check=True)
+                return real_run(args, *other, **kwargs)
+
+            def regress(index, groups, seed):
+                self.assertIn("seed-validated", events)
+                self.assertEqual((seed / artifact).read_bytes(), b"private seed write")
+                events.append(f"worker-{index}")
+
+            with patch.object(ci, "ROOT", root), patch.object(ci, "parallel_gates", return_value=False), \
+                    patch.object(ci, "prepare_regressions", side_effect=RuntimeError("prepare failed")), \
+                    patch.object(ci, "checkout", wraps=checkout) as never_checkout:
+                with self.assertRaisesRegex(RuntimeError, "prepare failed"):
+                    ci.run("core", "true", sha)
+                never_checkout.assert_not_called()
+            self.assertEqual(events, [])
+
+            with patch.object(ci, "ROOT", root), patch.object(ci, "parallel_gates", return_value=False), \
+                    patch.object(ci, "prepare_regressions", side_effect=prepare), \
+                    patch.object(ci, "checkout", side_effect=checkout), \
+                    patch.object(ci, "primary_env", return_value={}), \
+                    patch.object(ci, "worker_groups", return_value=(("other",),)), \
+                    patch.object(ci, "regress", side_effect=regress), \
+                    patch.object(ci.subprocess, "run", side_effect=primary_or_real):
+                ci.run("core", "true", sha)
+            self.assertCountEqual(events, ["root-ready", "checkout", "seed-validated", "primary",
+                                           "worker-0", "worker-2"])
+            self.assertLess(events.index("seed-validated"), events.index("worker-0"))
+
     @unittest.skipUnless(os.name == "posix", "Ubuntu workflow")
     def test_two_jobs_cover_every_shard_and_propagate_failures(self):
         from scripts.verification import run_ci_workers as ci

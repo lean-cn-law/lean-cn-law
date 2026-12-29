@@ -1964,6 +1964,17 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
                     with self.subTest(source=source), self.assertRaisesRegex(ValueError, "invalid corpus"):
                         render_argument({"text": source}, out)
 
+    def test_discovery_failure_context_is_bounded_and_does_not_credit_partial_rows(self):
+        from verification.norm_verify_generation import _discovery_failure_context
+        with tempfile.TemporaryDirectory() as root:
+            path = pathlib.Path(root) / "bindings.jsonl"
+            self.assertEqual(_discovery_failure_context(path), [])
+            rows = [dict(module="Fixture", declaration=f"Fixture.model{i}", kind="value",
+                         quotation="not diagnostic evidence") for i in range(7)]
+            path.write_text("\n".join(map(json.dumps, rows)) + '\n{"partial":', encoding="utf-8")
+            self.assertEqual(_discovery_failure_context(path), [
+                {k: row[k] for k in ("module", "declaration", "kind")} for row in rows[-5:]])
+
     def test_text_mapping_inventory_is_invariant_under_binding_order(self):
         from generation.build_norm_verify import text_mapping_inventory
 

@@ -312,19 +312,25 @@ def run(lane, script, sha, *, offline=False):
             run_regressions(lane, Path(folder), offline=True)
         return
     started = time.monotonic()
+    # On a cold package cache, the old schedule built the common dependency
+    # closure independently in the private seed and in the primary checkout.
+    # Validate it once in the stationary primary tree before taking a copy.
+    # Gate readiness is evaluated on the original cache as before and cannot
+    # overlap this writer. A failed preparation is a real test failure.
+    gate_ready = parallel_gates(lane)
+    prepare_regressions(ROOT)
     with (
         tempfile.TemporaryDirectory(prefix="regression-seed-") as folder,
         tempfile.TemporaryDirectory(prefix="pr-gates-") as gates,
         ThreadPoolExecutor(max_workers=2) as pool,
     ):
-        gate = pool.submit(parallel_gates, lane)
         seed = Path(folder)
         checkout(ROOT, seed, sha)
         # The regression checkouts and build outputs remain private. Finish
         # reading the original cache before either primary check opens it.
         seed_lake(ROOT, seed, lane)
         regressions = pool.submit(run_regressions, lane, seed)
-        env = primary_env(gates, gate.result())
+        env = primary_env(gates, gate_ready)
         # Keep primary checks in the original checkout, including its Lake cache.
         # Pass the script as an argument so child commands cannot consume it.
         subprocess.run(["bash", "-eo", "pipefail", "-c", script], cwd=ROOT, check=True, env=env)

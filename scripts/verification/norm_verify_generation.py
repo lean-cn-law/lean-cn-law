@@ -6,7 +6,7 @@ import hashlib
 import io
 from functools import lru_cache, partial
 from copy import deepcopy
-from collections import Counter
+from collections import Counter, deque
 import json
 import os
 from pathlib import Path, PurePath
@@ -568,6 +568,26 @@ def _referenced_laws_in_closure(modules: set[str] | list[str], sources: dict[str
     return laws
 
 
+def _discovery_failure_context(path: Path) -> list[dict]:
+    """Last completed declaration anchors, never partial evidence or quote text."""
+    anchors: deque[dict] = deque(maxlen=5)
+    if not path.is_file():
+        return []
+    try:
+        with path.open(encoding="utf-8", errors="replace") as stream:
+            for line in stream:
+                try:
+                    row = json.loads(line)
+                except ValueError:
+                    continue
+                if isinstance(row, dict) and isinstance(row.get("declaration"), str):
+                    anchors.append({k: row[k] for k in ("module", "declaration", "kind")
+                                    if isinstance(row.get(k), str)})
+    except OSError:
+        return []
+    return list(anchors)
+
+
 def scan_compiled_bindings(model_modules: tuple[str, ...], readers: tuple[str, ...] = ()) -> str:
     """Build and scan one exact import set, returning the immutable JSONL stream."""
     # Only independent reviewer declarations are pinned. Lean resolves their
@@ -595,7 +615,9 @@ set_option maxHeartbeats 4000000 in
         result = subprocess.run(["lake", "env", "lean", str(driver)], cwd=ROOT, text=True,
                                 capture_output=True, encoding="utf-8")
         if result.returncode:
-            raise ValueError(f"NormVerify discovery failed ({result.returncode}): {result.stdout} {result.stderr}")
+            anchors = _discovery_failure_context(output)
+            context = f"\nLast completed discovery anchors (not accepted evidence): {json.dumps(anchors, ensure_ascii=False)}" if anchors else ""
+            raise ValueError(f"NormVerify discovery failed ({result.returncode}): {result.stdout} {result.stderr}{context}")
         for diagnostics in (result.stdout, result.stderr):
             if diagnostics.strip():
                 print(diagnostics, end="", file=sys.stderr)
