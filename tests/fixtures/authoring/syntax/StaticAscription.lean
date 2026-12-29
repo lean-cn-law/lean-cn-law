@@ -661,4 +661,29 @@ private def auditLinks (rewrite : Link → Link) : Except Failure Unit := do
   | .temporalConcept `first => .quantifiedObjects `first
   | _ => l).toOption.isNone
 
+formalized_article groupedMembers retained_from false where
+  | S choice source 7 "1"
+    | NOUN .any model alternatives
+      | NOUN "甲"
+      | CCONJ "或", { value := .term choice.alternatives }
+      | NOUN "乙" .conj
+
+private def memberFacts : Bool := Id.run do
+  let k := groupedMembers.key `choice
+  let site := {pinned k false with source := LawSource.SourceText.inEdition (ref false) 7 "1" "甲或乙"}
+  let .ok db := registry (some ∘ ref) (fun _ _ => some site) (fun _ _ => some site) [groupedMembers]
+    | return false
+  let .ok s := select db k (.unique false (ref false)) | return false
+  let .ok () := s.auditLocal | return false
+  let .ok hit := query s `choice.alternatives | return false
+  let some [left, conjunction, right] := hit.cursor.children | return false
+  let .ok (.occurrence group) := conjunction.termTarget | return false
+  let .error .missingField := left.evaluateMembers (fun _ => .established) | return false
+  return group.id == hit.id && [left,right,conjunction].all fun part =>
+    let r := group.evaluateMembers (fun m => if m.id == part.id then .established else .negated)
+    r.toOption == some (if part.id == conjunction.id then .negated else .established) &&
+    (group.evaluateMembers (fun _ => .undetermined)).toOption == some .undetermined
+
+#guard memberFacts
+
 end StaticAscriptionFixture

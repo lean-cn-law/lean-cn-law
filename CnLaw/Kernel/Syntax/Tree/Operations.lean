@@ -17,6 +17,16 @@ def Cursor.combineFacts (c : Cursor s) (facts : List FactStatus) : Except Failur
     return ConditionGrouping.any.evaluate first (second :: rest)
   | _, _ => throw .invalidTree
 
+/-- Evaluate the explicit grouping of a coordination against its actual
+members. A punctuation mark, conjunction or shared modifier never supplies
+a fact. The input function is caller evidence, absent from the static tree. -/
+def Cursor.evaluateMembers (c : Cursor s) (fact : Cursor s → FactStatus) :
+    Except Failure FactStatus := do
+  let some op := c.node.row.group | throw .missingField
+  let some parts := c.coordination | throw .invalidTree
+  let first :: second :: rest := parts.members | throw .invalidTree
+  return op.evaluate (fact first) ((second :: rest).map fact)
+
 def Cursor.complement (c : Cursor s) (value : Bool) : Except Failure Bool := do
   let .booleanComplement ← c.operation | throw .wrongSource
   return !value
