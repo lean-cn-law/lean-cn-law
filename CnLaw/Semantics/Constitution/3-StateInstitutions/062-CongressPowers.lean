@@ -536,18 +536,11 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-Administrative
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«031-SpecialAdministrativeRegions»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
-import CnLaw.Kernel.Syntax.Source.SentenceAddress
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»
-import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
-import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.CongressPowerSelection
-import CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionLegislativePowers
-import CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionCongressPersonnel
-import CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionListedPowers
 
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax
-open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.CongressPowers
+open CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.StateInstitution
-open CnLaw.Semantics.OrganizationAuthority
 
 private def editions62 : List Edition :=
   [.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018]
@@ -755,82 +748,66 @@ private def checkVersion (requested supplied : Edition) : Bool := Id.run do
 
 #guard supportedEditions.all fun requested => supportedEditions.all (checkVersion requested)
 
+private def checkMutations : Bool := Id.run do
+  let .ok db := database | return false
+  let some ref := articlePreparedWindows.referenceFor? .amended2018 | return false
+  let .ok selected := select db (article62.key `powers) (.unique .amended2018 ref) | return false
+  let .ok list := query selected `powers.items | return false
+  let .ok sixth := list.cursor.numberedItem (.sentence "1" 1 [6]) | return false
+  let .ok fifth := list.cursor.numberedItem (.sentence "1" 1 [5]) | return false
+  let .ok first := list.cursor.numberedItem (.sentence "1" 1 [1]) | return false
+  let .ok director := query selected `powers.electDirector | return false
+  let .ok office := query selected `powers.supervisionDirectorOffice | return false
+  let .ok president := query selected `powers.presidentNomination | return false
+  let .ok premier := query selected `powers.premierNomination | return false
+  let rows := selected.record.tree.rows
+  let index := selected.record.tree.index
+  let original := selected.record.site
+  let invalid := fun candidate =>
+    candidate != rows &&
+    (prepare candidate).any (fun tree => tree.text == index.text) &&
+    !validate selected original candidate
+  let number :: _first :: separator :: rest := sixth.node.children | return false
+  if rest.isEmpty then return false
+  let split := rows.zipIdx.flatMap fun (row,i) =>
+    if i == separator then
+      [row, { sixth.node.row with shape := .branch 3, names := [], exports := [] }]
+    else if i == sixth.id then [{row with shape := .branch rest.length}]
+    else if i == list.id then [{row with shape := .branch (list.node.children.length+1)}]
+    else [row]
+  let [parent] := index.nodes.toList.zipIdx.filter fun (node,_) =>
+    node.children.contains director.id &&
+      node.children.any (fun child => (index.nodes[child]?).any
+        (fun n => n.start ≤ office.id && office.id ≤ child)) | return false
+  let [action,nominal] := parent.1.children | return false
+  if action != director.id then return false
+  let some noun := index.nodes[nominal]? | return false
+  let .branch arity := noun.row.shape | return false
+  let misbound := rows.zipIdx.map fun (row,i) =>
+    if i == nominal then {row with shape := .branch (arity+1)}
+    else if i == parent.2 then {row with shape := .branch 1}
+    else row
+  let move := fun address => rows.zipIdx.map fun (row,i) =>
+    if i == first.id then {row with grammar := {row.grammar with address := some address}}
+    else row
+  let presidentRow := president.cursor.node.row
+  let premierRow := premier.cursor.node.row
+  let swap := fun (occurrence : Nat) (replacement : Row Label Bindings) =>
+    rows.zipIdx.map fun (row,i) => if i == occurrence then
+      {row with value := replacement.value, grammar := {row.grammar with references := replacement.grammar.references}}
+      else row
+  let spell := String.ofList ((index.text.toList.drop fifth.node.first).take
+    (fifth.node.stop-fifth.node.first))
+  return validate selected original rows && number < separator &&
+    spell.startsWith "（五）根据中华人民共和国主席的提名" && spell.contains '；' &&
+    spell.endsWith "秘书长的人选；" &&
+    invalid split && invalid misbound &&
+    invalid (move (.sentence "1" 1 [2])) && invalid (move (.sentence "2" 1 [1])) &&
+    president.id != premier.id &&
+    (presidentRow.value != premierRow.value || presidentRow.grammar.references != premierRow.grammar.references) &&
+    invalid (swap president.id premierRow) && invalid (swap premier.id presidentRow)
+
+#guard checkMutations
+
 end CnLaw.Semantics.Constitution.Tests.PowerContract062
-
-private def clauseTokens62 (tree : ClauseTree CnLaw.LegalModel.ReviewTypeBinding) : List String :=
-  tree.grammar.filterMap fun row =>
-    match row.1 with
-    | .inl text => some text
-    | .inr _ => none
-
--- 原文字节保持不变，把第六项的选举与提名分句拆成两个同级项。
-#guard ((powers.retainedSyntax .amended2018).join).any fun tree =>
-  let split := tree.fold fun label (members : List (ClauseTree CnLaw.LegalModel.ReviewTypeBinding)) =>
-    let reassigned := members.flatMap fun child =>
-      if (String.join (clauseTokens62 child)).startsWith "（六）选举中央军事委员会主席；" then
-        match child.children with
-        | number :: first :: separator :: rest =>
-          [RoseTree.node child.value [number,first,separator], RoseTree.node child.value rest]
-        | _ => [child]
-      else [child]
-    RoseTree.node label reassigned
-  (clauseTokens62 tree) == (clauseTokens62 split) && ClauseTree.grammar tree != ClauseTree.grammar split &&
-    (powers.retainedSource.evaluate .amended2018 split).isNone
-
--- 保留「选举」的原文叶子，把它移到监察委职位名词内部以改变支配关系。
-#guard ((powers.retainedSyntax .amended2018).join).any fun tree =>
-  let misbound := tree.fold fun label (members : List (ClauseTree CnLaw.LegalModel.ReviewTypeBinding)) =>
-    match members with
-    | [verb, office] =>
-      if String.join (clauseTokens62 verb) == "选举" && String.join (clauseTokens62 office) == "国家监察委员会主任" then
-        RoseTree.node label [RoseTree.node office.value (verb :: office.children)]
-      else RoseTree.node label members
-    | _ => RoseTree.node label members
-  (clauseTokens62 tree) == (clauseTokens62 misbound) && ClauseTree.grammar tree != ClauseTree.grammar misbound &&
-    (powers.retainedSource.evaluate .amended2018 misbound).isNone
-
--- One address resolves one actual item, including its internal semicolon.
-#guard (editionFamily.reference? .amended2018).any fun ref =>
-  (article62.reviewProjection.get.findSource? ref (.ordinary 62) "1[1].5").any fun item =>
-    item.quotation.startsWith "（五）根据中华人民共和国主席的提名" &&
-      item.quotation.contains '；' && item.quotation.endsWith "秘书长的人选；"
-
-private def moveFirstItemAddress (destination : LawSource.ArticlePosition) : ArticleProjection :=
-  ⟨article62.reviewProjection.get.sentences.map fun row =>
-    let changed := row.tree.fold fun label children =>
-      let next := match label with
-        | .phrase category kind =>
-          let review := category.review.map fun note =>
-            if note.sourceAddress == some (none, .sentence "1" 1 [1]) then
-              { note with sourceAddress := some (none, destination) }
-            else note
-          .phrase { category with review } kind
-        | other => other
-      RoseTree.node next children
-    { row with tree := changed }⟩
-
-#guard (moveFirstItemAddress (.sentence "1" 1 [2])).locatedSources?.isNone
-#guard (moveFirstItemAddress (.sentence "2" 1 [1])).locatedSources?.isNone
-
--- 换用同一身份的另一处提名会使当前选择失效。
-#guard (powers.items.queryAt .amended2018).any fun selected =>
-  let actual := ClauseTree.numberedGovernedItems? selected.tree selected.value
-  let first := ``powers.presidentNomination
-  let second := ``powers.premierNomination
-  let count := fun name => selected.value.items.foldl (fun total item =>
-    total + (item.2.values.filter fun node =>
-      node.binding.any (fun payload => payload.declaration == some name)).length) 0
-  let replace := fun (source target : Lean.Name) =>
-    { selected.value with items := selected.value.items.map fun (label, item) =>
-      (label, RoseTree.map (fun node =>
-        if node.binding.any (fun payload => payload.declaration == some source) then
-          { node with binding := node.binding.map fun payload => { payload with declaration := some target } }
-        else node) item) }
-  let wrongLeft := replace first second
-  let wrongRight := replace second first
-  actual.isSome && count first == 1 && count second == 1 &&
-    (wrongLeft.items.map Prod.fst == selected.value.items.map Prod.fst) &&
-    (wrongRight.items.map Prod.fst == selected.value.items.map Prod.fst) &&
-    (ClauseTree.numberedGovernedItems? selected.tree wrongLeft).isNone &&
-    (ClauseTree.numberedGovernedItems? selected.tree wrongRight).isNone
 CNLAW-END-TESTS -/
