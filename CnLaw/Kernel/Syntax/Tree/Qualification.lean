@@ -251,6 +251,7 @@ structure ConductInput (s : Selected db key) where
   occurrence : Cursor s
   meaning : ObjectId
   action : Bool
+  qualifies : Option ObjectId
 
 structure ConductCase (s : Selected db key) where
   private mk ::
@@ -269,7 +270,21 @@ def Hit.conductCase {name : Lean.Name} (hit : Hit s name) : Except Failure (Cond
     unless hit.node.start ≤ c.id && c.id ≤ hit.id do throw .wrongSource
     let some id := c.identity | throw .missingEvidence
     let action := c.node.row.grammar.category == .lex .VERB
-    return (⟨field,c,id,action⟩ : ConductInput s)
+    let qualifies ← if c.node.row.grammar.category == .lex .ADV then do
+        unless c.node.row.grammar.dependency == some .advmod && c.node.children.isEmpty do
+          throw .wrongSource
+        let some branch := c.parent? | throw .invalidTree
+        let some children := branch.children | throw .invalidTree
+        let [verb] := children.filter (·.node.row.grammar.category == .lex .VERB)
+          | throw .conflict
+        let some input := verb.node.row.input | throw .missingEvidence
+        unless branch.node.row.group == some .all && !branch.node.row.grammar.adjunction &&
+            verb.node.row.grammar.dependency.isNone && verb.node.children.isEmpty &&
+            plan.inputs.contains input && (← query s input).id == verb.id do throw .wrongSource
+        let some op := verb.identity | throw .missingEvidence
+        pure (some op)
+      else pure none
+    return (⟨field,c,id,action,qualifies⟩ : ConductInput s)
   for input in inputs do
     unless input.action do continue
     let p ← input.occurrence.predication
@@ -281,7 +296,7 @@ def Hit.conductCase {name : Lean.Name} (hit : Hit s name) : Except Failure (Cond
     common := some p
   let some p := common | throw .missingField
   for input in inputs do
-    if input.action then continue
+    if input.action || input.qualifies.isSome then continue
     let i := input.occurrence.id
     unless (p.subject.node.start ≤ i && i ≤ p.subject.id) ||
         (p.object.node.start ≤ i && i ≤ p.object.id) do throw .wrongSource
@@ -291,8 +306,10 @@ omit [DecidableEq E] in
 def ConductCase.demands (c : ConductCase s) (event : T) (actor item : ObjectId) :
     List (Lean.Name × FactKey T) :=
   c.inputs.map fun input =>
-    let role := if input.action then FactRole.relation actor input.meaning item
-      else FactRole.association actor input.meaning item
+    let role := match input.qualifies with
+      | some op => FactRole.qualifiedRelation actor op input.meaning item
+      | none => if input.action then FactRole.relation actor input.meaning item
+        else FactRole.association actor input.meaning item
     (input.field,⟨s.record.site,input.occurrence.id,event,role⟩)
 
 omit [DecidableEq E] in

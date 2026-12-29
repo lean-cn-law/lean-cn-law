@@ -305,11 +305,17 @@ private def specField (domain : Term) (owner : Name) (f : Fields) (spec : TSynta
 /-- Propagate an explicit observation to eligible heads only. A named
 compound owns its own observation; grouped alternatives keep their own
 source inputs. Never manufacture an input from punctuation or spelling. -/
-private def observedChild (parent : Name) (child : TSyntax `articleIndentedLine) : Bool :=
+private def observedChild (parent : Name) (child : TSyntax `articleIndentedLine)
+    (explicitCondition : Bool) : Bool :=
   let tag := child.raw[1].getId
   -- A predicate can project a complete subordinate clause. The clause's
   -- subject remains a role, while its predicate supplies the observation.
-  if parent == `VERB && tag != `VERB && tag != `S then false
+  -- In an explicitly observed verbal branch only, an immediate adverbial
+  -- leaf qualifies this act. Manner phrases outside the condition are content.
+  if parent == `VERB && tag == `ADV then
+    explicitCondition && !child.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase &&
+      child.raw[3].getArgs.any (fun r => r.isIdent && r.getId == `advmod)
+  else if parent == `VERB && tag != `VERB && tag != `S then false
   else if [`PUNCT,`CCONJ,`SCONJ,`PART,`ADP,`AUX,`DET].contains tag then false
   else if child.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase then
     child.raw[2].getArgs.all (fun mark => [`conj,`projection,`all,`any,`not].contains mark[1].getId)
@@ -366,7 +372,7 @@ private partial def emit (domain : Term) (owner : Name) (raw : TSyntax `articleI
     if observed && !grouped && f.names.size == 1 then f := { f with input := f.names[0]? }
     let below := (observed || grouped) && f.input.isNone
     let rows ← children.foldlM (fun acc child =>
-      emit domain owner child acc (below && observedChild tag.getId child)) out
+      emit domain owner child acc (below && observedChild tag.getId child f.implicitInput)) out
     let op := if below && !grouped then some ConditionGrouping.all else groups[0]?
     -- A circumposition can delimit an entire exception. Its scope edge
     -- belongs on the wrapper so that it blocks the external premise.
