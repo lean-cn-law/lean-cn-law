@@ -136,6 +136,11 @@ private def banNorm (root : Cursor s) (kind : NKind) : Option Norm := do
   let plan ← (interpret (← (query s owner).toOption)).toOption
   let target ← (resource.resolve `resourceOwnership.naturalResourcesTerm).toOption
   guard (target.targetKey == article9.key `resourceOwnership)
+  for act in actionGroup.members do
+    let frame ← act.predication.toOption
+    guard (frame.subject.id == actor.id && frame.object.id == resource.id &&
+      frame.modal.map (·.id) == some prohibition.id && frame.modality == some kind &&
+      frame.distributed.map (·.id) == [means.id])
   for (who,name) in actorGroup.members.zip [`prohibitUndermine.organizationTerm,`prohibitUndermine.personTerm] do
     let source ← (who.resolve name).toOption
     guard (source.targetKey == article1.key `prohibitUndermine)
@@ -154,12 +159,12 @@ def ownership : CheckedSentence.Binding Edition :=
 
 def duties : CheckedSentence.Binding Edition :=
   ⟨article9,reviewed2018 inputs article9 `protectResources
-    [`protectResources.guarantee,`protectResources.reasonableUse,`protectResources.protection]
+    [`protectResources.guarantee,`protectResources.protection]
     .duty dutiesNorm⟩
 
 def ban : CheckedSentence.Binding Edition :=
   ⟨article9,reviewed2018 inputs article9 `prohibitEncroachment
-    [`prohibitEncroachment.modality,`prohibitEncroachment.rule] .prohibition banNorm⟩
+    [`prohibitEncroachment.modality] .prohibition banNorm⟩
 
 #guard ownership.describe.isSome
 #guard duties.describe.isSome

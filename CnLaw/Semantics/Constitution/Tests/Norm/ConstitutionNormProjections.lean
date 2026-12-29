@@ -1123,13 +1123,13 @@ private def resourceResults (snapshot : Snapshot) :=
     [.agrees, .agrees, .differs]
 
 private def dutiesPayloads (replacement : List Lean.Name) (kind : CnLaw.NKind := .duty) :=
-  let changed := { duties.review with effects := `protectResources.reasonableUse :: replacement, kind }
+  let changed := { duties.review with effects := replacement, kind }
   reviewedVerdicts article9 [ownership,{ duties with review := changed },ban] source
 private def firstDuty := `protectResources.guarantee
 private def secondDuty := `protectResources.protection
 #guard dutiesPayloads [secondDuty,firstDuty] == [.agrees,.agrees,.agrees]
 #guard [[firstDuty], [secondDuty], [firstDuty,firstDuty], [secondDuty,secondDuty],
-  [firstDuty,secondDuty,firstDuty], [firstDuty,secondDuty,`protectResources.reasonableUse]].all fun payloads =>
+  [firstDuty,secondDuty,firstDuty], [firstDuty,secondDuty,`protectResources.reasonableness]].all fun payloads =>
     dutiesPayloads payloads == [.agrees,.unavailable,.agrees]
 #guard dutiesPayloads [firstDuty,secondDuty] .right == [.agrees,.unavailable,.agrees]
 end

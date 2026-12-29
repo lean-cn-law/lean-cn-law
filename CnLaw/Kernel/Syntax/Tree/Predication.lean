@@ -23,6 +23,23 @@ private def annotatedModal (c : Cursor s) : Bool :=
   (c.node.row.value.isSome || c.node.row.grammar.references.any
     (fun link => match link with | .alias .. => true | _ => false)) && c.modality.isSome
 
+/-- A fronted prohibition can govern an overt subject and its predicate
+through a direct clausal complement. An adjunct, an unmarked sentence or
+a neighbouring conjunct cannot supply that operator. -/
+private def governingBan (clause : Cursor s) : Option (Cursor s) := do
+  let g := clause.node.row.grammar
+  guard (g.category == .S && g.dependency == some .ccomp && !g.adjunction)
+  let matrix ← clause.parent?
+  let m := matrix.node.row.grammar
+  guard (m.category == .lex .VERB && !m.adjunction &&
+    [none,some UD.DepRel.conj].contains m.dependency)
+  let [head,body] ← matrix.children | none
+  let h := head.node.row.grammar
+  guard (body.id == clause.id && h.category == .lex .VERB && h.dependency.isNone &&
+    !h.adjunction && head.node.children.isEmpty && annotatedModal head &&
+    head.modality == some .prohibition)
+  return head
+
 /-- Start at the named verbal leaf. Stop at the first clause. A local
 object overrides an inherited one. An attachment or subordinate event
 cannot borrow its host's participants. Multiple modal scopes require
@@ -46,6 +63,9 @@ def Cursor.predication (verb : Cursor s) : Except Failure (Predication s) := do
       let [subject] := parts.filter (·.node.row.grammar.dependency == some .nsubj)
         | throw .missingField
       let some target := object | throw .missingField
+      if let some prohibition := governingBan parent then
+        if modal.isSome then throw .conflict
+        modal := some prohibition
       return ⟨verb,subject,target,modal,scopes.reverse⟩
     if parts.any (·.node.row.grammar.dependency == some .nsubj) then throw .wrongSource
     match parts.filter (·.node.row.grammar.dependency == some .obj) with
