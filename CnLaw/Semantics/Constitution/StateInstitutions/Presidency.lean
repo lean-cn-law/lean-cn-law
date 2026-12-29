@@ -2,8 +2,11 @@ import CnLaw.Kernel.Entity.OfficeHolding
 import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Semantics.Constitution.Editions
 import CnLaw.Kernel.Metadata.Declarations
-import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Personnel
-import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm
+import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.OfficeVocabulary
+import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.TermComparison
+import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«058-LegislativePower»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«080-PresidentialDomesticPowers»

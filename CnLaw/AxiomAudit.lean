@@ -22386,8 +22386,9 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.Constitution.LegislativePowers.amendmentProposalForCounts_eq
 -- CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.ListedPowers
 #print axioms CnLaw.Semantics.Constitution.ListedPowers.actionUniverse_complete
--- CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Personnel
+-- CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.OfficeVocabulary
 #print axioms CnLaw.Semantics.Constitution.Personnel.officeUniverse_complete
+-- CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Personnel
 #print axioms CnLaw.Semantics.Constitution.Personnel.selectionForOffice_find
 -- CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.StableDataCertificate
 #print axioms CnLaw.Semantics.Constitution.StateCouncil.stableData_agrees_with_selected_source

@@ -32,4 +32,15 @@ def Office.ofObjectId (key : CnLaw.Objects.ObjectId) : Option Office :=
   | "cn.office.procuratorGeneral" => some .procuratorGeneral
   | _ => none
 
+/-- 有限表示类型的全部构造子，用于穷尽输入而非法定范围假设。 -/
+@[legal_auxiliary "穷尽表示类型供选任与罢免模型计算，不作为任何版本的法定职务名单"]
+def officeUniverse : List Office :=
+  [.president,.vicePresident,.premier,.vicePremier,.stateCouncillor,.minister,
+   .commissionDirector,.auditorGeneral,.secretaryGeneral,.militaryChair,.militaryMember,
+   .supervisionDirector,.courtPresident,.procuratorGeneral]
+
+@[legal_auxiliary "有限类型全集的覆盖证明，不是法律职权判断"]
+theorem officeUniverse_complete (office : Office) : office ∈ officeUniverse := by
+  cases office <;> decide
+
 end CnLaw.Semantics.Constitution.Personnel
