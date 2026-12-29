@@ -155,6 +155,7 @@ formalized_article article49
 end CnLaw.Semantics.Constitution.FamilyProtection
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Kernel.Syntax.Query.SourceQueries.EffectCases
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«049-FamilyProtection»
@@ -163,23 +164,24 @@ import CnLawNational.N.Constitution.S001.Part001
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
 open CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.FamilyProtection
-private def sentences := article49.reviewProjection.get.sentences
+private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article49] article49).getD []
 #guard sentences.length == 24
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 open PopulationPolicy
 open CnLawNational.N.Constitution.S001
 
-#guard sentences.all fun row =>
-  let groups := row.tree.subtrees.map fun n => n.children.map (String.join ∘ Tree.tokens)
-  match row.source.provision.paragraph with
-  | "1" => groups.contains ["婚姻","、","家庭","、","母亲","和","儿童"] &&
-           groups.contains ["受","国家的保护"]
-  | "2" => groups.contains ["夫妻","双方"] && groups.contains ["实行","计划生育"]
-  | "3" => groups.contains ["父母","有抚养教育未成年子女的义务"] &&
-           groups.contains ["成年子女","有赡养扶助父母的义务"] &&
-           groups.contains ["抚养教育","未成年子女"] && groups.contains ["赡养扶助","父母"]
-  | "4" => groups.contains ["破坏","婚姻自由"] && groups.contains ["虐待","老人、妇女和儿童"]
-  | _ => false
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article49] article49 (fun site index =>
+  (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun groups =>
+    match site.source.provision.paragraph with
+    | "1" => groups.contains ["婚姻","、","家庭","、","母亲","和","儿童"] &&
+             groups.contains ["受","国家的保护"]
+    | "2" => groups.contains ["夫妻","双方"] && groups.contains ["实行","计划生育"]
+    | "3" => groups.contains ["父母","有抚养教育未成年子女的义务"] &&
+             groups.contains ["成年子女","有赡养扶助父母的义务"] &&
+             groups.contains ["抚养教育","未成年子女"] && groups.contains ["赡养扶助","父母"]
+    | "4" => groups.contains ["破坏","婚姻自由"] && groups.contains ["虐待","老人、妇女和儿童"]
+    | _ => false
+)).isSome
 
 private def national49 := i_113.rules ++ i_114.rules ++ i_115.rules ++ i_116.rules
 #guard national49.map (·.kind) ==

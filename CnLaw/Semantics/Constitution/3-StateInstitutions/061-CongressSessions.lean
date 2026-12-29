@@ -118,6 +118,7 @@ formalized_article article61
 end CnLaw.Semantics.Constitution.CongressSessions
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Query.Quantifiers
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«061-CongressSessions»
 import CnLawNational.N.Constitution.S001.Part001
@@ -126,7 +127,7 @@ import CnLawNational.N.Constitution.S001.Part002
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
 open CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.CongressSessions
-private def sentences := article61.reviewProjection.get.sentences
+private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article61] article61).getD []
 #guard sentences.length == 18
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 open CnLawNational.N.Constitution.S001
@@ -134,19 +135,20 @@ open CnLaw.VotingThreshold
 open CnLaw.Semantics.Constitution.CongressComposition
 
 #guard (sentences.map (·.source.quotation)).eraseDups == (i_132.rules ++ i_133.rules).map (·.quote)
-#guard sentences.all fun row =>
-  let q := row.tree.subtrees.map fun n => n.children.map (String.join ∘ Tree.tokens)
-  if row.source.quotation.startsWith "如果" then
-    q.contains ["如果","全国人民代表大会常务委员会认为必要","，","或者",
-      "有五分之一以上的全国人民代表大会代表提议"] &&
-    q.contains ["五分之","一","以上"] && q.contains ["五","分之"] &&
-    q.contains ["可以","临时","召集","全国人民代表大会会议"]
-  else if row.source.provision.paragraph == "1" then
-    q.contains ["全国人民代表大会会议","每年举行一次","，","由全国人民代表大会常务委员会召集","。"] &&
-    q.contains ["每年","举行","一次"]
-  else
-    q.contains ["全国人民代表大会举行会议的时候","，","选举主席团主持会议","。"] &&
-    q.contains ["选举","主席团","主持会议"]
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article61] article61 (fun site index =>
+  (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun q =>
+    if site.source.quotation.startsWith "如果" then
+      q.contains ["如果","全国人民代表大会常务委员会认为必要","，","或者",
+        "有五分之一以上的全国人民代表大会代表提议"] &&
+      q.contains ["五分之","一","以上"] && q.contains ["五","分之"] &&
+      q.contains ["可以","临时","召集","全国人民代表大会会议"]
+    else if site.source.provision.paragraph == "1" then
+      q.contains ["全国人民代表大会会议","每年举行一次","，","由全国人民代表大会常务委员会召集","。"] &&
+      q.contains ["每年","举行","一次"]
+    else
+      q.contains ["全国人民代表大会举行会议的时候","，","选举主席团主持会议","。"] &&
+      q.contains ["选举","主席团","主持会议"]
+)).isSome
 #guard annual.model.expected.arrangement ==
   (.object ⟨"cn-npc"⟩,⟨"cn.constitution.art61.meeting"⟩,⟨"cn.constitution.art61.hold"⟩,
     .calendarYear,1,.object ⟨"cn-npcsc"⟩,⟨"cn.constitution.art61.convene"⟩)

@@ -102,6 +102,7 @@ formalized_article article53
 end CnLaw.Semantics.Constitution.CivicDuties
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«053-CivicDuties»
 import CnLawNational.N.Constitution.S001.Part001
@@ -109,7 +110,7 @@ import CnLawNational.N.Constitution.S001.Part001
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
 open CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.CivicDuties
-private def sentences := article53.reviewProjection.get.sentences
+private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article53] article53).getD []
 #guard sentences.length == 6
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 open civicDuties
@@ -119,17 +120,18 @@ open RuleOfLaw
 private def national53 := CnLawNational.N.Constitution.S001.i_120.rules
 #guard national53.map (·.quote) == (sentences.map (·.source.quotation)).eraseDups
 #guard national53.map (·.kind) == [civicDuties.model.expected.duties.effect]
-#guard sentences.all fun row =>
-  let parts := row.tree.subtrees.map fun n => n.children.map (String.join ∘ Tree.tokens)
-  parts.contains ["必须","遵守宪法和法律，保守国家秘密，爱护公共财产，遵守劳动纪律，遵守公共秩序，尊重社会公德"] &&
-  parts.contains ["遵守宪法和法律","，","保守国家秘密","，","爱护公共财产","，",
-    "遵守劳动纪律","，","遵守公共秩序","，","尊重社会公德"] &&
-  parts.contains ["遵守","宪法和法律"] && parts.contains ["宪法","和","法律"] &&
-  parts.contains ["保守","国家秘密"] && parts.contains ["爱护","公共财产"] &&
-  parts.contains ["遵守","劳动纪律"] && parts.contains ["遵守","公共秩序"] &&
-  parts.contains ["尊重","社会公德"] &&
-  [["国家","秘密"], ["公共","财产"], ["劳动","纪律"], ["公共","秩序"], ["社会","公德"]].all
-    (fun words => parts.contains words)
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article53] article53 (fun _ index =>
+  (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun parts =>
+    parts.contains ["必须","遵守宪法和法律，保守国家秘密，爱护公共财产，遵守劳动纪律，遵守公共秩序，尊重社会公德"] &&
+    parts.contains ["遵守宪法和法律","，","保守国家秘密","，","爱护公共财产","，",
+      "遵守劳动纪律","，","遵守公共秩序","，","尊重社会公德"] &&
+    parts.contains ["遵守","宪法和法律"] && parts.contains ["宪法","和","法律"] &&
+    parts.contains ["保守","国家秘密"] && parts.contains ["爱护","公共财产"] &&
+    parts.contains ["遵守","劳动纪律"] && parts.contains ["遵守","公共秩序"] &&
+    parts.contains ["尊重","社会公德"] &&
+    [["国家","秘密"], ["公共","财产"], ["劳动","纪律"], ["公共","秩序"], ["社会","公德"]].all
+      (fun words => parts.contains words)
+)).isSome
 
 private def branches53 : List (ObjectId × Option ObjectId × ObjectId) :=
   [(complianceDuty.compliance, none, constitutionalSupremacy.constitution),

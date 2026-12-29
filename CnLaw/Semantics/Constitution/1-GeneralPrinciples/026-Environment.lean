@@ -113,13 +113,14 @@ formalized_article article26
 end CnLaw.Semantics.Constitution.Environment
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«026-Environment»
 
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Semantics.Constitution CnLaw.Objects
 open CnLaw.Semantics.Constitution.Environment
 
-private def sentences := article26.reviewProjection.get.sentences
+private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article26] article26).getD []
 #guard sentences.length == 12
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (sentences.filter (·.source.provision.paragraph == "2")).length == 6
@@ -306,18 +307,18 @@ private def inquiryOn (entity : ObjectId) (knownNature : FactStatus) :=
   == some [(.duty, protectEnvironment.improve, protectEnvironment.ecologicalEnvironment, .undetermined)]
 #guard (inquiryOn forests.plantedTree .established).any (fun rows => rows.length == 8 && rows.all (·.2.2.2 == .negated))
 
-#guard sentences.all fun row =>
-  let groups := row.tree.subtrees.map fun node =>
-    node.children.map fun child => String.join (Tree.tokens child)
-  String.join (Tree.tokens row.tree) == row.source.quotation &&
-    (if row.source.provision.paragraph == "1" then
-      groups.contains ["保护和改善", "生活环境和生态环境"] &&
-      groups.contains ["防治", "污染和其他公害"] &&
-      groups.contains ["污染", "和", "其他公害"]
-    else
-      groups.contains ["组织和鼓励植树造林", "，", "保护林木"] &&
-      groups.contains ["组织和鼓励", "植树造林"] &&
-      groups.contains ["植树", "造林"] && groups.contains ["保护", "林木"])
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article26] article26 (fun site index =>
+  (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun groups =>
+    index.text == site.source.quotation &&
+      (if site.source.provision.paragraph == "1" then
+        groups.contains ["保护和改善", "生活环境和生态环境"] &&
+        groups.contains ["防治", "污染和其他公害"] &&
+        groups.contains ["污染", "和", "其他公害"]
+      else
+        groups.contains ["组织和鼓励植树造林", "，", "保护林木"] &&
+        groups.contains ["组织和鼓励", "植树造林"] &&
+        groups.contains ["植树", "造林"] && groups.contains ["保护", "林木"])
+)).isSome
 
 open protectEnvironment in
 #guard (sourceRows26 .established ⟨"other"⟩ (fun _ => .established)
