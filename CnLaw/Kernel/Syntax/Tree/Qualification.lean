@@ -1,6 +1,7 @@
 import CnLaw.Kernel.Syntax.Query.Evidence.Member
 import CnLaw.Kernel.Syntax.Tree.Facts
 import CnLaw.Kernel.Syntax.Tree.Predication
+import CnLaw.Kernel.Normative.RulePair
 
 namespace CnLaw.Syntax.Static
 open CnLaw.Organization CnLaw.Objects
@@ -777,6 +778,29 @@ def AscribedAction.assessEligibility {name : Lean.Name} (a : AscribedAction s)
   let report := (bindConditionObservations d.plan d.demands).evaluate facts
   let status := force.and report.status
   return {report with status, pending := if status == .undetermined then report.pending else []}
+
+/-- Return the selected ascribed position only when its actual conditional plan is established. -/
+def AscribedAction.conclusion {name : Lean.Name} (a : AscribedAction s)
+    (root : Hit s name) (event : T) (person : ObjectId) (force : FactStatus)
+    (facts : Observations T) [DecidableEq T] :
+    Except Failure (Except FactStatus (Position s)) := do
+  let d ← a.eligibilityDemands root event person
+  -- Eligibility's existing plan already includes declared exception scope.
+  let rule : CnLaw.RulePair.Rule (Observations T) (Position s) FactStatus :=
+    ⟨d.evaluate force,fun _ => .negated,a.position⟩
+  return rule.conclusion facts
+
+theorem AscribedAction.conclusion_status {name : Lean.Name} (a : AscribedAction s)
+    (root : Hit s name) (event : T) (person : ObjectId) (force : FactStatus)
+    (facts : Observations T) [DecidableEq T] (d : AscribedEligibility T)
+    (h : a.eligibilityDemands root event person = .ok d) :
+    (a.conclusion root event person force facts).map (fun answer => answer.toOption.isSome) =
+      .ok (d.evaluate force facts == .established) := by
+  unfold AscribedAction.conclusion
+  rw [h]
+  cases status : d.evaluate force facts <;>
+    simp [RulePair.Rule.conclusion, RulePair.Rule.activeStatus, status, FactStatus.not, FactStatus.and] <;> rfl
+
 
 /-- Shared holder and any recognized source circumstances, with no invented
 actor or discarded adjunct. -/

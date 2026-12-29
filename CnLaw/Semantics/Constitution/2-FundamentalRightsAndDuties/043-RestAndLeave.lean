@@ -90,77 +90,21 @@ end CnLaw.Semantics.Constitution.RestAndLeave
 
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.Tests.Sources.Geometry
-import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
-import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«043-RestAndLeave»
+import CnLaw.Semantics.Constitution.Tests.Semantics.RestAssistanceEvidence
 import CnLawNational.N.Constitution.S001.Part001
 
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
-open CnLaw.Semantics.Constitution.RestAndLeave
-
-private def national :=
-  CnLawNational.N.Constitution.S001.i_102.rules ++ CnLawNational.N.Constitution.S001.i_103.rules
-private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article43] article43).getD []
+open CnLaw.Semantics.Constitution
+open CnLaw.Semantics.Constitution.Tests.RestAssistanceEvidence
+open RestAndLeave
+private def national := CnLawNational.N.Constitution.S001.i_102.rules ++ CnLawNational.N.Constitution.S001.i_103.rules
+private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites inputs article43).getD []
 #guard sentences.length == 12
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (sentences.map (·.source.quotation)).eraseDups == national.map (·.quote)
 #guard (sentences.filter (·.source.provision.paragraph == "1")).length == 6
 #guard (sentences.filter (·.source.provision.paragraph == "2")).length == 6
-
-private def entitlement := rightToRest.entitlement
-private def facilities := supportRest.developFacilities
-private def regulation := supportRest.regulateTimeAndLeave
-
-#guard national.map (·.kind) == entitlement.effect.positions.map (·.modality.value) ++ facilities.modality?.toList
-#guard facilities.modality? == some .duty && regulation.modality? == some .duty
-#guard entitlement.effect.positions.map (fun position => position.contents.map (·.predicate)) == [[some rightToRest.rest]]
--- The actual grammatical carrier, nominal modality and content have
--- separate source positions. The typed assertion is independent of the
--- mentioned modality; the root model is now generated from these sources.
-#guard (rightToRest.syntax.predicateFrameFor? ``rightToRest.entitlement).any fun frame =>
-  frame.head == some ``rightToRest.ascription && frame.predicate.isNone && frame.modality?.isNone &&
-  (frame.argumentAt? .obj).any (fun argument => argument.bindings.any (fun member =>
-    member.declaration == ``rightToRest.kind && member.meaning == some (.modality .right) &&
-    (rightToRest.syntax.nominalMemberDependents? argument member .acl).any (fun contents =>
-      contents.length == 1 && contents.all (fun path =>
-        (rightToRest.syntax.predicateFrameAt? path).any (fun content =>
-          content.predicate == some rightToRest.rest)))))
-#guard facilities.subjectBinding?.bind (·.value) == some supportRest.state
-#guard regulation.subjectBinding?.bind (·.value) == some supportRest.state
-#guard facilities.qualifiedObject?.map (·.head) == some supportRest.facilities
-#guard (supportRest.syntax.predicateFramesFor? ``supportRest.purposes).any fun rows =>
-  rows.map (·.predicate) == [some rightToRest.rest, some supportRest.recuperation] &&
-  rows.all (fun frame => frame.subjectBinding?.bind (·.value) == some rightToRest.worker)
-#guard rightToRest.worker != supportRest.employee
-#guard (regulation.argumentAt? .obj).any fun arg =>
-  arg.nominalFrames.map (·.head) == [supportRest.workingTime, supportRest.leaveSystem] &&
-  arg.nominalFrames.map (·.qualifiers) == [[supportRest.work, supportRest.employee], [supportRest.leave, supportRest.employee]]
-
-#guard entitlement.activeStatus (.established, .established) == .established
-#guard entitlement.activeStatus (.established, .undetermined) == .undetermined
-#guard entitlement.activeStatus (.established, .negated) == .negated
-
--- One subject supplies both duties, but applicability and observations of
--- the individual source occurrences are separate.
-#guard [FactStatus.established, .negated, .undetermined].all fun status =>
-  let actor := fun id => if id == supportRest.state then status else FactStatus.established
-  let applicability := fun frame : SourcePredicateFrame =>
-    (frame.subjectBinding?.bind (·.value)).map actor |>.getD .undetermined
-  let qualification := supportRest.developFacilities.query.evaluate
-    (⟨fun frame _ => applicability frame, fun _ _ _ => .undetermined⟩ : PredicateQualificationCase)
-  let members := supportRest.regulateTimeAndLeave.query.evaluate
-    (⟨.dependency .obj, fun frame _ => applicability frame, fun _ _ _ => .undetermined⟩ : PredicateParticipationCase)
-  qualification.toOption.any (fun rows => rows.flatMap (fun row => row.2.map (·.applicability)) == [status,status]) &&
-  members.toOption.any (fun rows => rows.flatMap (fun row => row.2.map (·.applicability)) == [status,status])
-#guard (supportRest.syntax.fieldOccurrence? ``supportRest.developFacilities).any fun (i, group) =>
-  (supportRest.syntax.fieldOccurrence? ``supportRest.regulateTimeAndLeave).any fun (j, other) =>
-    i != j && group.value.cat.dependency.isNone && other.value.cat.dependency == some .conj
-
-#guard rightToRest.termEntries.get.any (fun t => t.spelling == "休息" && t.declaresTerm)
-#guard supportRest.termEntries.get.any (fun t => t.spelling == "休息" && !t.declaresTerm)
-#guard supportRest.termEntries.get.any (fun t => t.spelling == "工作时间" && t.declaresTerm)
-#guard supportRest.termEntries.get.any (fun t => t.spelling == "休假制度" && t.declaresTerm)
-
-#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article43] article43 (fun site index =>
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites inputs article43 (fun site index =>
   if site.source.provision.paragraph == "2" then (CnLaw.Semantics.Constitution.Tests.Sources.Geometry.ofIndex index).any fun geo =>
     geo.positions.any fun develop =>
       geo.text develop == "发展劳动者休息和休养的设施" &&
@@ -168,11 +112,11 @@ private def regulation := supportRest.regulateTimeAndLeave
         geo.text regulate == "规定职工的工作时间和休假制度" && regulate.parent == develop.parent)
   else true)).isSome
 
-#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article43] article43 (fun site index =>
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites inputs article43 (fun site index =>
   if site.source.provision.paragraph == "1" then (CnLaw.Semantics.Constitution.Tests.Sources.Geometry.ofIndex index).any fun geo =>
     geo.scopedMarker "休息的" "的" ["权利"] false
   else true)).isSome
-#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article43] article43 (fun site index =>
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites inputs article43 (fun site index =>
   if site.source.provision.paragraph == "2" then (CnLaw.Semantics.Constitution.Tests.Sources.Geometry.ofIndex index).any fun geo =>
     geo.scopedMarker "发展劳动者休息和休养的设施，规定职工的工作时间和休假制度" "，"
       ["发展劳动者休息和休养的设施", "规定职工的工作时间和休假制度"] true &&
@@ -182,62 +126,7 @@ private def regulation := supportRest.regulateTimeAndLeave
     geo.scopedMarker "工作时间和休假制度" "和" ["工作时间", "休假制度"] true
   else true)).isSome
 
-#print axioms supportRest.regulateTimeAndLeave
+#guard History.supportedEditions.all fun e => restNational e == some (national.map (·.kind))
+#print axioms article43
 
-open CnLaw.Semantics.Constitution
-private def person43 : ObjectId := ⟨"worker"⟩
-private def event43 : ObjectId := ⟨"event"⟩
-private def states43 : List FactStatus := [.established, .negated, .undetermined]
-private def actor43 (g : ObjectId) : FactStatus :=
-  if g == GeneralPrinciple.stateNature.subject then .established else .negated
-
-#guard states43.all fun actual =>
-  let query := fun who event => rightToRest.entitlement.query.evaluate (NormativeAscriptionCase.mk .established
-    ⟨who, fun _ _ => .undetermined, fun p k country =>
-      if p == person43 && actor43 country == .established &&
-        k == EconomicDevelopment.developProductivity.workers then .established else .undetermined⟩
-    (fun modality frame => if modality.value == .right && who == person43 && event == event43 && frame.predicate == some rightToRest.rest
-      then actual else .undetermined))
-  query person43 event43 == .ok (.established, [(.right, [actual])]) &&
-    query person43 person43 == .ok (.established, [(.right, [.undetermined])]) &&
-    query event43 event43 == .ok (.undetermined, [(.right, [.undetermined])])
-
--- 同一事件中，两项用途与两项制度的履行证据分别读，不能用其中一项补另一项。
-#guard states43.all fun scope => states43.all fun first => states43.all fun second =>
-  [event43,person43].all fun e =>
-  let firstExpected := if e == event43 then first else .undetermined
-  let secondExpected := if e == event43 then second else .undetermined
-  let sites := supportRest.developFacilities.query.evaluate (⟨fun _ _ => scope,
-    fun frame subject q =>
-      if e != event43 || frame.modality? != some .duty || subject.value != some supportRest.state ||
-          q.role != .acl || q.target.value != some supportRest.facilities ||
-          q.predicate.subjectBinding?.bind (·.value) != some rightToRest.worker then .undetermined
-      else if q.predicate.predicate == some rightToRest.rest then first
-      else if q.predicate.predicate == some supportRest.recuperation then second else .undetermined⟩ : PredicateQualificationCase)
-  let rules := supportRest.regulateTimeAndLeave.query.evaluate (⟨.dependency .obj, fun _ _ => scope,
-    fun frame subject member =>
-      if e != event43 || frame.modality? != some .duty || subject.value != some supportRest.state then .undetermined
-      else match frame.argumentAt? .obj with
-        | none => .undetermined
-        | some arg =>
-          match arg.nominalFrames.filter (fun n => n.headBinding.source == member.source && some n.head == member.value) with
-          | [n] => if n.head == supportRest.workingTime && n.qualifiers == [supportRest.work, supportRest.employee] then first
-                   else if n.head == supportRest.leaveSystem && n.qualifiers == [supportRest.leave, supportRest.employee] then second
-                   else .undetermined
-          | _ => .undetermined⟩ : PredicateParticipationCase)
-  sites.toOption.any (fun rows => rows.flatMap (fun row => row.2.map fun q =>
-    (q.qualification.predicate.predicate, q.applicability, q.participants.map (·.status))) ==
-      [(some rightToRest.rest,scope,[firstExpected]),(some supportRest.recuperation,scope,[secondExpected])]) &&
-  rules.toOption.any (fun rows => rows.flatMap (fun row => row.2.map fun q =>
-    (q.member.value,q.applicability,q.participants.map (·.status))) ==
-      [(some supportRest.workingTime,scope,[firstExpected]),(some supportRest.leaveSystem,scope,[secondExpected])])
--- A same-text wrong attachment is not a valid substitute for the source.
-#guard
-  let original := supportRest.syntax
-  let changed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := original.fold fun label children =>
-    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
-    if label.cat.dependency == some .acl then node.withDependency .obj else node
-  original.components.map (·.text) == changed.components.map (·.text) &&
-    (({ supportRest.developFacilities.query with originCertificate := none, tree := changed }).evaluate
-      (⟨fun _ _ => .established,fun _ _ _ => .established⟩ : PredicateQualificationCase)).toOption.isNone
 CNLAW-END-TESTS -/

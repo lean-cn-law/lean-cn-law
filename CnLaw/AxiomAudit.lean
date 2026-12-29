@@ -416,6 +416,7 @@ DO NOT hand-edit; regenerate with:
 -- CnLaw.Kernel.Syntax.Tree.Predication
 #print axioms CnLaw.Syntax.Static.BoundTarget.evaluate_established_iff
 -- CnLaw.Kernel.Syntax.Tree.Qualification
+#print axioms CnLaw.Syntax.Static.AscribedAction.conclusion_status
 #print axioms CnLaw.Syntax.Static.AscribedStatutoryConduct.fulfilled_iff
 #print axioms CnLaw.Syntax.Static.PositionScope.incident_iff
 #print axioms CnLaw.Syntax.Static.Procedure.active
