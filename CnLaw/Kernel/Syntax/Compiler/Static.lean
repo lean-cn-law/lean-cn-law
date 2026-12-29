@@ -324,7 +324,7 @@ private def observedChild (parent : Name) (child : TSyntax `articleIndentedLine)
     roles.all (fun r => [`conj,`amod,`advmod].contains r.getId)
 
 private partial def emit (domain : Term) (owner : Name) (raw : TSyntax `articleIndentedLine)
-    (out : Array Term) (observe : Bool) : MacroM (Array Term) := do
+    (out : Array Term) (observe : Bool) (namedParent := false) : MacroM (Array Term) := do
   let line : TSyntax `articleIndentedLine := ⟨inferCollectedDependencies raw.raw⟩
   let leaf (tag : Ident) (text : StrLit) (dep : Option Ident) (f : Fields)
       (window : Option (TSyntax `articleNodeWindow) := none) := do
@@ -333,6 +333,8 @@ private partial def emit (domain : Term) (owner : Name) (raw : TSyntax `articleI
     return out.push (← timed domain (← row tag dep.toArray shape f) window)
   match lexicalCoordinator line with
   | `(articleIndentedLine| | $tag:ident $text:str [] $[$w:articleNodeWindow]? $[, $note:term]?) =>
+    if !namedParent && [`NOUN, `PROPN, `VERB, `ADJ, `NUM].contains tag.getId then
+      Macro.throwErrorAt line "a material token cannot inherit a grammar-only relation as its model"
     let f : Fields := {references := #[(← `(Link.parent 0))]}
     let fields ← match note with
       | some n => annotations owner f n
@@ -359,6 +361,13 @@ private partial def emit (domain : Term) (owner : Name) (raw : TSyntax `articleI
   | `(articleIndentedLine| | $tag:ident $text:str $[. $d:ident]? , $note:term) =>
     leaf tag text d (← annotations owner {} note)
   | `(articleIndentedLine| | $tag:ident $text:str $[. $d:ident]? $[export_term $id:ident]? => $body:term) =>
+    if observe then
+      match body with
+      | `(model $_:ident $[: $_:term]? := $_:term => $_:term)
+      | `(use_term $_:ident as $_:ident => $_:term)
+      | `(use_term $_:ident => $_:term)
+      | `({ $_:structInstField,* }) => pure ()
+      | _ => Macro.throwErrorAt body "expected a single typed condition predicate"
     leaf tag text d (← payload owner { exports := id.toArray.map (fun n => exportName owner n.getId) } body)
   | `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $[$window:articleNodeWindow]? $specs:articlePhraseExport* $children:articleIndentedLine* $[, $note:term]?) =>
     let mut f ← specs.foldlM (fun acc spec => specField domain owner acc spec) {}
@@ -372,7 +381,7 @@ private partial def emit (domain : Term) (owner : Name) (raw : TSyntax `articleI
     if observed && !grouped && f.names.size == 1 then f := { f with input := f.names[0]? }
     let below := (observed || grouped) && f.input.isNone
     let rows ← children.foldlM (fun acc child =>
-      emit domain owner child acc (below && observedChild tag.getId child f.implicitInput)) out
+      emit domain owner child acc (below && observedChild tag.getId child f.implicitInput) (!f.names.isEmpty || !f.exports.isEmpty)) out
     let op := if below && !grouped then some ConditionGrouping.all else groups[0]?
     -- A circumposition can delimit an entire exception. Its scope edge
     -- belongs on the wrapper so that it blocks the external premise.
