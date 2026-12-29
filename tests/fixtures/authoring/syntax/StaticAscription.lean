@@ -230,4 +230,45 @@ private def checkInstruments : Bool := Id.run do
 
 #guard checkInstruments
 
+private def roster : Readings := ⟨[`plain,`dated,`qualified],some `qualified⟩
+
+formalized_article competing retained_from false where
+  | S ambiguous source 7 "1"
+    | NOUN "甲" as category, { interpretations := roster }
+
+private def candidate (key : Lean.Name) (test : Bool → Bool → Bool) :
+    NodeCompetition.Candidate Bool Bool Bool :=
+  ⟨key, fun _ _ => True, fun f t answer => answer = test f t,
+    fun _ _ _ _ h g => h.trans g.symm⟩
+
+private def choices := #[candidate `plain (fun _ _ => true),
+  candidate `dated (fun _ t => t), candidate `qualified (fun f _ => f)]
+
+private def comparisons : Array (NodeCompetition.Certificate choices) :=
+  #[NodeCompetition.Certificate.opposite ⟨0, by decide⟩ ⟨1, by decide⟩ (by decide)
+      true false true trivial trivial rfl rfl,
+    NodeCompetition.Certificate.opposite ⟨0, by decide⟩ ⟨2, by decide⟩ (by decide)
+      false true true trivial trivial rfl rfl,
+    NodeCompetition.Certificate.opposite ⟨1, by decide⟩ ⟨2, by decide⟩ (by decide)
+      true false false trivial trivial rfl rfl]
+
+#guard !(NodeCompetition.missingPairs (NodeCompetition.coverage choices comparisons.pop)).isEmpty
+
+private def checkCompetition : Bool := Id.run do
+  let corpus := fun id r => some (pinned id (r == ref true))
+  let .ok db := registry (some ∘ ref) corpus (fun id e => some (pinned id e)) [competing] | return false
+  let .ok s := select db (competing.key `ambiguous) (.unique false (ref false)) | return false
+  let .ok hit := query s `ambiguous.category | return false
+  if h : hit.cursor.node.row.grammar.references.filterMap
+      (fun link => match link with | .alternatives r => some r | _ => none) = [roster] then
+    let bundle : Competition hit.cursor Bool Bool Bool :=
+      ⟨roster, h, by decide, choices, by decide +kernel, comparisons, by decide +kernel⟩
+    let .ok a := bundle.choose none | return false
+    let .ok b := bundle.choose (some `dated) | return false
+    let .error .missingField := bundle.choose (some `unknown) | return false
+    return a.key == `qualified && b.key == `dated
+  return false
+
+#guard checkCompetition
+
 end StaticAscriptionFixture

@@ -96,6 +96,7 @@ import CnLaw.Kernel.Syntax.Query.SourceQueries.Proofs
 import CnLaw.Kernel.Syntax.Query.SourceQueries.QualifiedCases
 import CnLaw.Kernel.Syntax.Query.SourceQueries.RelationFrames
 import CnLaw.Kernel.Syntax.Query.SourceQueries.Relations
+import CnLaw.Kernel.Syntax.Reference.Competition
 import CnLaw.Kernel.Syntax.Reference.Interpretations
 import CnLaw.Kernel.Syntax.Reference.PredicativeReference
 import CnLaw.Kernel.Syntax.Reference.Terminology

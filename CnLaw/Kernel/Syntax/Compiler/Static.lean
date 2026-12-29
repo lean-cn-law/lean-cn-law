@@ -106,6 +106,9 @@ private def annotations (owner : Name) (f : Fields) (note : Term) : MacroM Field
     match key.getId with
     | `adjunctDistribution => result := { result with distribution := some v }
     | `value => result := { result with references := result.references.push (← link v) }
+    | `interpretations =>
+      let entry ← `(Link.alternatives $v)
+      result := { result with references := result.references.push entry }
     | `referentReadings => result := { result with readings := some v }
     | `scopeFacets => result := { result with facets := some v }
     | `relationSlot => result := { result with slot := some v }

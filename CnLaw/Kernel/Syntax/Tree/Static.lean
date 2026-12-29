@@ -1,4 +1,5 @@
 import CnLaw.Kernel.Syntax.Source.Changes
+import CnLaw.Kernel.Syntax.Reference.Competition
 import CnLaw.Kernel.Syntax.Model.SourcePayload
 import CnLaw.Kernel.Syntax.Tree.Reading
 import Linglib.Semantics.ClauseLinking
@@ -9,9 +10,21 @@ namespace CnLaw.Syntax.Static
 
 deriving instance DecidableEq for LegalModel.ReviewScopeFacet
 
+/-- Legal alternatives are identified independently of any evaluator
+or legal argument offered in support of one of them. -/
+structure Readings where
+  keys : List Lean.Name
+  preferred : Option Lean.Name
+  deriving DecidableEq
+
+def Readings.valid (r : Readings) : Bool :=
+  r.keys.length ≥ 2 && r.keys.all (!·.isAnonymous) && r.keys.Nodup &&
+    r.preferred.all (r.keys.contains ·)
+
 /-- The declared use is retained even when several references happen to
 resolve to the same legal identity. -/
 inductive Link where
+  | alternatives (roster : Readings)
   | alias (localKey target : Lean.Name)
   | exported (target : Lean.Name)
   | term (target : Lean.Name)
@@ -337,6 +350,25 @@ theorem Reference.exact {citing : Cursor source} {written : Lean.Name}
     registry.corpus link.targetKey source.ref = some link.target.record.site ∧
     link.target.record.tree.index.nodes[link.origin.id]? = some link.origin.node := by
   exact ⟨link.sameAuthority ▸ link.target.corpus_exact, link.origin.located⟩
+
+/-- A proof package is external to the tree. Every pair has to admit
+a witness with common facts and time but distinct known answers. -/
+structure Competition (c : Cursor source) (F T A : Type) where
+  roster : Readings
+  declared : c.node.row.grammar.references.filterMap
+    (fun link => match link with | .alternatives r => some r | _ => none) = [roster]
+  valid : roster.valid = true
+  candidates : Array (NodeCompetition.Candidate F T A)
+  exactKeys : (candidates.map (·.key)).toList = roster.keys
+  certificates : Array (NodeCompetition.Certificate candidates)
+  complete : ∀ i j : Fin candidates.size, i < j →
+    (i.val,j.val) ∈ (NodeCompetition.coverage candidates certificates).certified.toList
+
+def Competition.choose {c : Cursor source} {F T A : Type} (contest : Competition c F T A)
+    (requested : Option Lean.Name) : Except Failure (NodeCompetition.Candidate F T A) := do
+  let some key := requested.orElse (fun _ => contest.roster.preferred) | throw .conflict
+  let some candidate := contest.candidates.find? (·.key == key) | throw .missingField
+  return candidate
 
 end Legal
 end CnLaw.Syntax.Static

@@ -1,0 +1,59 @@
+import Std.Data.HashSet.Basic
+
+namespace CnLaw.Syntax.NodeCompetition
+
+structure Candidate (Facts Instant Answer : Type) where
+  key : Lean.Name
+  applies : Facts → Instant → Prop
+  known : Facts → Instant → Answer → Prop
+
+  knownUnique : ∀ facts instant a b, known facts instant a → known facts instant b → a = b
+
+/-- AI: At runtime only the pair of candidate indices is needed. The complete witness
+remains a checked proposition, so abstract observations need not be executable. -/
+structure Certificate {Facts Instant Answer : Type}
+    (candidates : Array (Candidate Facts Instant Answer)) where
+  left : Fin candidates.size
+  right : Fin candidates.size
+  distinct : left ≠ right
+  evidence : ∃ facts instant before after,
+    (candidates[left]).applies facts instant ∧ (candidates[right]).applies facts instant ∧
+    (candidates[left]).known facts instant before ∧ (candidates[right]).known facts instant after ∧
+    before ≠ after
+
+/-- Build a comparison when the two known Boolean answers are opposite.
+Both readings still need applicability and a proved answer on the same query. -/
+def Certificate.opposite {candidates : Array (Candidate Facts Instant Bool)}
+    (left right : Fin candidates.size) (distinct : left ≠ right)
+    (facts : Facts) (instant : Instant) (before : Bool)
+    (leftApplies : candidates[left].applies facts instant)
+    (rightApplies : candidates[right].applies facts instant)
+    (leftKnown : candidates[left].known facts instant before)
+    (rightKnown : candidates[right].known facts instant (!before)) :
+    Certificate candidates :=
+  ⟨left, right, distinct, facts, instant, before, !before,
+    leftApplies, rightApplies, leftKnown, rightKnown, by cases before <;> decide⟩
+
+structure Coverage where
+  private mk ::
+  candidates : Array Lean.Name
+  certified : Array (Nat × Nat)
+
+/-- AI: This inventory comes from typed certificates; it does not inspect terminology exports. -/
+def coverage (candidates : Array (Candidate Facts Instant Answer))
+    (certificates : Array (Certificate candidates)) : Coverage :=
+  ⟨candidates.map (·.key), certificates.map fun cert =>
+    (min cert.left.val cert.right.val, max cert.left.val cert.right.val)⟩
+
+/-- AI: Enumerate each unordered pair once, including non-adjacent interpretations. -/
+def missingPairs (record : Coverage) : Array (Lean.Name × Lean.Name) := Id.run do
+  let certified : Std.HashSet (Nat × Nat) := record.certified.foldl (fun s pair => s.insert pair) {}
+  let mut missing := #[]
+  for left in [:record.candidates.size] do
+    for right in [left + 1:record.candidates.size] do
+      unless certified.contains (left, right) do
+        if let (some a, some b) := (record.candidates[left]?, record.candidates[right]?) then
+          missing := missing.push (a, b)
+  return missing
+
+end CnLaw.Syntax.NodeCompetition
