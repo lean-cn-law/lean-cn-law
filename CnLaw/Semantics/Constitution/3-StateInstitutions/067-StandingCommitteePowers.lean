@@ -1108,260 +1108,285 @@ formalized_article article67
 end CnLaw.Semantics.Constitution.StandingCommitteePowers
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Tree.Powers
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«067-StandingCommitteePowers»
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLawNational.N.Constitution.S001.Part002
-import Lean.Data.Json
 
-open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax
-open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.StandingCommitteePowers
-open CnLaw.Semantics.Constitution.CongressStatus (standing)
+namespace CnLaw.Semantics.Constitution.Tests.PowerContract067
+open CnLaw CnLaw.Objects CnLaw.Syntax.Static CnLaw.Semantics.Constitution
+open CnLaw.Semantics.Constitution.StandingCommitteePowers
+open CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 
-private abbrev StandingCommitteeDetails := SourcePayloadBinding
+private def expected (e : Edition) : List (Nat × Lean.Name × ObjectId) :=
+  let shift := if e == .amended2018 then 1 else 0
+  [
+    (1,`powers.interpretConstitutionBinding,⟨"cn.action.interpretConstitution"⟩),
+    (1,`powers.superviseImplementationBinding,⟨"cn.action.superviseConstitutionImplementation"⟩),
+    (2,`powers.enactStatuteBinding,⟨"cn.action.enactStatute"⟩),
+    (2,`powers.amendStatuteBinding,⟨"cn.action.amendStatute"⟩),
+    (3,`powers.supplementEnactedLawPartBinding,⟨"cn.action.supplementEnactedLawPart"⟩),
+    (3,`powers.amendEnactedLawPartBinding,⟨"cn.action.amendEnactedLawPart"⟩),
+    (4,`powers.interpretStatuteBinding,⟨"cn.action.interpretStatute"⟩),
+    (5,`powers.reviewAdjustmentBinding,⟨"cn.action.reviewAdjustment"⟩),
+    (5,`powers.approveAdjustmentBinding,⟨"cn.action.approveAdjustment"⟩),
+    (6,`powers.superviseInstitutionalWorkBinding,⟨"cn.action.superviseInstitutionalWork"⟩),
+    (7,`powers.annulStateCouncilInstrumentBinding,⟨"cn.action.annulStateCouncilInstrument"⟩),
+    (8,`powers.annulLocalInstrumentBinding,⟨"cn.action.annulLocalInstrument"⟩),
+    (9,`powers.chooseCabinetNomineeBinding,⟨"cn.action.chooseCabinetNominee"⟩),
+    (10,`powers.chooseMilitaryNomineeBinding,⟨"cn.action.chooseMilitaryNominee"⟩)] ++
+  (if e == .amended2018 then [(11,`powers.directSupervisionAppointmentBinding,⟨"cn.action.appointAndRemoveSupervisionOfficials"⟩)] else []) ++
+  [
+    (11+shift,`powers.directCourtAppointmentBinding,⟨"cn.action.appointAndRemoveCourtOfficials"⟩),
+    (12+shift,`powers.directProcuratorAppointmentBinding,⟨"cn.action.appointAndRemoveProcuratorialOfficials"⟩),
+    (12+shift,`powers.approveProvincialAppointmentBinding,⟨"cn.action.approveProvincialProcuratorAppointmentOrRemoval"⟩),
+    (13+shift,`powers.decideForeignRepresentativeAppointmentBinding,⟨"cn.action.decideForeignRepresentativeAppointment"⟩),
+    (14+shift,`powers.decideTreatyActionBinding,⟨"cn.action.decideTreatyAction"⟩),
+    (15+shift,`powers.prescribeRankSystemsBinding,⟨"cn.action.prescribeRankSystems"⟩),
+    (16+shift,`powers.prescribeAwardsBinding,⟨"cn.action.prescribeAwards"⟩),
+    (16+shift,`powers.decideAwardsBinding,⟨"cn.action.decideAwards"⟩),
+    (17+shift,`powers.decideSpecialPardonBinding,⟨"cn.action.decideSpecialPardon"⟩),
+    (18+shift,`powers.decideStateOfWarBinding,⟨"cn.action.decideStateOfWar"⟩),
+    (19+shift,`powers.decideMobilizationBinding,⟨"cn.action.decideMobilization"⟩),
+    (20+shift,`powers.decideEmergencyStatusBinding,⟨"cn.action.decideEmergencyStatus"⟩)]
 
-private abbrev Authority := NumberedAuthority NKind ObjectId
-  StandingCommitteeDetails ObjectId
-private abbrev AuthorityItem := GovernedItem ObjectId StandingCommitteeDetails
-  ObjectId
-private abbrev Clause := GovernedClause ObjectId StandingCommitteeDetails
+private def database := registryFor [article67]
 
-private def editions : List Edition :=
-  [.enacted1982, .amended1988, .amended1993, .amended1999, .amended2004, .amended2018]
+private def checkActions (e : Edition) : Bool := Id.run do
+  let .ok db := database | return false
+  let some ref := articlePreparedWindows.referenceFor? e | return false
+  let .ok s := select db (article67.key `powers) (.unique e ref) | return false
+  let .ok list := query s `powers.items | return false
+  let .ok actor := query s `powers.committee | return false
+  let num := if e == .amended2018 then 22 else 21
+  let witnesses := expected e
+  if !(List.range num).all (fun i =>
+      match list.cursor.powerItem (.sentence "1" 1 [i+1]) with
+      | .ok item => item.subject.any (·.id == actor.id) && item.modality.modality == some .power
+      | .error _ => false) then return false
+  let .ok residual := list.cursor.powerItem (.sentence "1" 1 [num]) | return false
+  let .ok basis := query s `powers.delegatedPowerBinding | return false
+  let .ok extent := query s `powers.onlyDelegatedOtherPowersBinding | return false
+  if !(residual.item.node.start ≤ basis.id && basis.id ≤ residual.item.id &&
+    residual.item.node.start ≤ extent.id && extent.id ≤ residual.item.id &&
+    basis.cursor.identity == some ⟨"cn.delegation.grantedByCongress"⟩ &&
+    extent.cursor.binding.any (·.meaning == some (.enumerationExtent .nonExhaustive)) &&
+    (list.cursor.powerItem (.sentence "1" 1 [num+1])).toOption.isNone) then return false
+  return witnesses.all fun (number,name,identity) => Id.run do
+    let .ok item := list.cursor.powerItem (.sentence "1" 1 [number]) | return false
+    let .ok action := item.action name | return false
+    let wrong := (witnesses.filter (fun (other,_,_) => other != number)).all fun (_,other,_) =>
+      (item.action other).toOption.isNone
+    let .ok yes := action.evaluate .established (fun _ => .established) | return false
+    let .ok no := action.evaluate .negated (fun _ => .established) | return false
+    let .ok unknown := action.evaluate .undetermined (fun _ => .established) | return false
+    return action.action.identity == some identity && wrong &&
+      no == .negated &&
+      (if action.prohibitions.isEmpty then yes == .established && unknown == .undetermined
+       else yes == .negated)
 
-private def currentActions : List (List (List ObjectId)) :=
-  [[[⟨"cn.action.interpretConstitution"⟩], [⟨"cn.action.superviseConstitutionImplementation"⟩]],
-    [[⟨"cn.action.enactStatute"⟩, ⟨"cn.action.amendStatute"⟩]],
-    [[⟨"cn.action.supplementEnactedLawPart"⟩, ⟨"cn.action.amendEnactedLawPart"⟩]],
-    [[⟨"cn.action.interpretStatute"⟩]],
-    [[⟨"cn.action.reviewAdjustment"⟩, ⟨"cn.action.approveAdjustment"⟩]],
-    [[⟨"cn.action.superviseInstitutionalWork"⟩]],
-    [[⟨"cn.action.annulStateCouncilInstrument"⟩]],
-    [[⟨"cn.action.annulLocalInstrument"⟩]],
-    [[⟨"cn.action.chooseCabinetNominee"⟩]],
-    [[⟨"cn.action.chooseMilitaryNominee"⟩]],
-    [[⟨"cn.action.appointAndRemoveSupervisionOfficials"⟩]],
-    [[⟨"cn.action.appointAndRemoveCourtOfficials"⟩]],
-    [[⟨"cn.action.appointAndRemoveProcuratorialOfficials"⟩], [⟨"cn.action.approveProvincialProcuratorAppointmentOrRemoval"⟩]],
-    [[⟨"cn.action.decideForeignRepresentativeAppointment"⟩]],
-    [[⟨"cn.action.decideTreatyAction"⟩]],
-    [[⟨"cn.action.prescribeRankSystems"⟩]],
-    [[⟨"cn.action.prescribeAwards"⟩, ⟨"cn.action.decideAwards"⟩]],
-    [[⟨"cn.action.decideSpecialPardon"⟩]],
-    [[⟨"cn.action.decideStateOfWar"⟩]],
-    [[⟨"cn.action.decideMobilization"⟩]],
-    [[⟨"cn.action.decideEmergencyStatus"⟩]],
-    []]
+#guard supportedEditions.all checkActions
 
-private def actions : AuthorityItem → List (List ObjectId)
-  | .governed clauses => clauses.map (·.actions)
-  | .openClause _ _ => []
+private def checkScopes (e : Edition) : Bool := Id.run do
+  let .ok db := database | return false
+  let some ref := articlePreparedWindows.referenceFor? e | return false
+  let .ok s := select db (article67.key `powers) (.unique e ref) | return false
+  let .ok list := query s `powers.items | return false
+  let shift := if e == .amended2018 then 1 else 0
+  let within := fun (roots : List (Cursor s)) (name : Lean.Name) =>
+    match query s name with
+    | .ok hit => roots.any (fun root => root.node.start ≤ hit.id && hit.id ≤ root.id)
+    | .error _ => false
+  let allWithin := fun roots names => names.all (within roots)
+  let .ok legis := list.cursor.powerItem (.sentence "1" 1 [2]) | return false
+  let .ok part := list.cursor.powerItem (.sentence "1" 1 [3]) | return false
+  let .ok adjustment := list.cursor.powerItem (.sentence "1" 1 [5]) | return false
+  let .ok oversight := list.cursor.powerItem (.sentence "1" 1 [6]) | return false
+  let .ok council := list.cursor.powerItem (.sentence "1" 1 [7]) | return false
+  let .ok localItem := list.cursor.powerItem (.sentence "1" 1 [8]) | return false
+  let .ok cabinet := list.cursor.powerItem (.sentence "1" 1 [9]) | return false
+  let .ok military := list.cursor.powerItem (.sentence "1" 1 [10]) | return false
+  let .ok procurator := list.cursor.powerItem (.sentence "1" 1 [12+shift]) | return false
+  let .ok war := list.cursor.powerItem (.sentence "1" 1 [18+shift]) | return false
+  let .ok mobilization := list.cursor.powerItem (.sentence "1" 1 [19+shift]) | return false
+  let .ok emergency := list.cursor.powerItem (.sentence "1" 1 [20+shift]) | return false
+  let .ok enact := legis.action `powers.enactStatuteBinding | return false
+  let .ok amend := legis.action `powers.amendStatuteBinding | return false
+  let .ok supplement := part.action `powers.supplementEnactedLawPartBinding | return false
+  let .ok partAmend := part.action `powers.amendEnactedLawPartBinding | return false
+  let .ok review := adjustment.action `powers.reviewAdjustmentBinding | return false
+  let .ok approve := adjustment.action `powers.approveAdjustmentBinding | return false
+  let .ok supervises := oversight.action `powers.superviseInstitutionalWorkBinding | return false
+  let .ok annulCouncil := council.action `powers.annulStateCouncilInstrumentBinding | return false
+  let .ok annulLocal := localItem.action `powers.annulLocalInstrumentBinding | return false
+  let .ok chooseCabinet := cabinet.action `powers.chooseCabinetNomineeBinding | return false
+  let .ok chooseMilitary := military.action `powers.chooseMilitaryNomineeBinding | return false
+  let .ok direct := procurator.action `powers.directProcuratorAppointmentBinding | return false
+  let .ok provincial := procurator.action `powers.approveProvincialAppointmentBinding | return false
+  let .ok warAct := war.action `powers.decideStateOfWarBinding | return false
+  let .ok mobilizes := mobilization.action `powers.decideMobilizationBinding | return false
+  let .ok emergencyAct := emergency.action `powers.decideEmergencyStatusBinding | return false
+  let legislativeNames := [`powers.outsideReservedLegislationBinding,`powers.mandatedEnactmentBinding]
+  let adjusts := [`powers.economicAndSocialDevelopmentPlanBinding,`powers.stateBudgetBinding,
+    `powers.requiredAdjustmentBinding,`powers.partialExtent2Binding]
+  let institutions := [`powers.premierInstitution,`powers.militaryChairInstitution,
+    `powers.courtInstitution,`powers.procuratorInstitution] ++
+    (if e == .amended2018 then [`powers.directorInstitution] else [])
+  let modern := e == .amended2004 || e == .amended2018
+  let [restriction] := supplement.prohibitions | return false
+  let [restriction2] := partAmend.prohibitions | return false
+  return allWithin enact.arguments legislativeNames && allWithin amend.arguments legislativeNames &&
+    restriction.id == restriction2.id &&
+    within [restriction] `powers.sameBoundLawBinding &&
+    within (supplement.qualifications ++ supplement.conditions) `powers.congressInRecessBinding &&
+    within (partAmend.qualifications ++ partAmend.conditions) `powers.congressInRecessBinding &&
+    (supplement.evaluate .established (fun c => if c.id == restriction.id then .negated else .established)).toOption == some .established &&
+    (supplement.evaluate .established (fun _ => .established)).toOption == some .negated &&
+    (partAmend.evaluate .established (fun c => if c.id == restriction.id then .undetermined else .established)).toOption == some .undetermined &&
+    allWithin review.arguments adjusts && allWithin approve.arguments adjusts &&
+    within (review.conditions ++ review.qualifications) `powers.congressInRecess2Binding &&
+    within (approve.conditions ++ approve.qualifications) `powers.congressInRecess2Binding &&
+    allWithin supervises.arguments (institutions ++ [`powers.institutionalWorkBinding]) &&
+    allWithin annulCouncil.arguments [`powers.premierInstitution2,`powers.conflictingInstrumentBinding,
+      `powers.stateCouncilOrderBinding] &&
+    allWithin annulLocal.arguments [`powers.localStatePowerOrganBinding,
+      `powers.administrativeRegulation2Binding,`powers.localRegulationBinding,`powers.localResolutionBinding] &&
+    within (chooseCabinet.qualifications ++ chooseCabinet.conditions) `powers.premierOffice &&
+    allWithin chooseCabinet.arguments [`powers.ministerOffice,`powers.commissionDirectorOffice,
+      `powers.auditorGeneralOffice,`powers.secretaryGeneralOffice] &&
+    within (chooseMilitary.qualifications ++ chooseMilitary.conditions) `powers.militaryChairOffice &&
+    within chooseMilitary.arguments `powers.otherMilitaryMembersBinding &&
+    within (direct.qualifications ++ direct.conditions) `powers.procuratorSubmitter &&
+    !within (provincial.qualifications ++ provincial.conditions) `powers.procuratorSubmitter &&
+    provincial.conditions.isEmpty && provincial.qualifications.isEmpty &&
+    direct.action.id != provincial.action.id &&
+    within direct.arguments `powers.supremeProcuratorateCommitteeBinding &&
+    within provincial.arguments `powers.provincialProcuratorateBinding &&
+    !within direct.arguments `powers.provincialProcuratorateBinding &&
+    allWithin (warAct.conditions ++ warAct.qualifications)
+      [`powers.congressInRecess5Binding,`powers.alternativeTriggersBinding,`powers.armedAttackBinding,
+       `powers.requiredTreatyPerformanceBinding,`powers.collectivePreventionTreatyBinding] &&
+    within mobilizes.arguments `powers.nationalMobilization2Binding &&
+    allWithin emergencyAct.arguments
+      (if modern then [`powers.entireCountryBindingModern,`powers.individualProvincialRegionsBindingModern,`powers.emergencyStatusBinding]
+       else [`powers.entireCountryBinding,`powers.individualProvincialRegionsBinding,`powers.martialLawBinding]) &&
+    !within emergencyAct.arguments (if modern then `powers.martialLawBinding else `powers.emergencyStatusBinding)
 
-private def clausesAt (model : Authority) (n : Nat) : List Clause :=
-  match model.items[n-1]?.map Prod.snd with
-  | some (.governed clauses) => clauses
-  | _ => []
+#guard supportedEditions.all checkScopes
 
-private def qualifiers (tree : RoseTree (SelectedNode StandingCommitteeDetails)) :
-    List ObjectId :=
-  tree.values.filterMap fun node =>
-    node.binding.bind (·.identity)
-
-private def institutions (tree : RoseTree (SelectedNode StandingCommitteeDetails)) :
-    List ObjectId :=
-  tree.values.filterMap fun node =>
-    node.binding.bind (·.referent) |>.bind fun
-      | .object value => some value
-      | _ => none
-
-private def officeHolders (tree : RoseTree (SelectedNode StandingCommitteeDetails)) :
-    List ObjectId :=
-  tree.values.filterMap fun node =>
-    (node.binding.bind (·.identity)).filter fun value =>
-      ([⟨"cn.office.premier"⟩, ⟨"cn.office.minister"⟩, ⟨"cn.office.commissionDirector"⟩,
-        ⟨"cn.office.auditorGeneral"⟩, ⟨"cn.office.secretaryGeneral"⟩,
-        ⟨"cn.office.militaryChair"⟩, ⟨"cn.office.procuratorGeneral"⟩] : List ObjectId).contains value
-
-private def jurisdictionAgrees (e : Edition) (model : Authority) : Bool :=
-  let latest := e == .amended2018
-  let expected := if latest then currentActions else currentActions.take 10 ++ currentActions.drop 11
-  match standing.committee, model.items.getLast? with
-  | .object actor, some (_, .openClause basis context) =>
-    basis == ⟨"cn.delegation.grantedByCongress"⟩ &&
-    model.actor == actor && model.mode == .power &&
-      model.items.map (fun group => actions group.2) == expected &&
-      (qualifiers context).contains ⟨"cn.qualifier.grantByCongress"⟩
-  | _, _ => false
-
-private def legislationAgrees (model : Authority) : Bool :=
-  match clausesAt model 2, clausesAt model 3, clausesAt model 5 with
-  | [otherLaws], [part], [adjustment] =>
-    (qualifiers otherLaws.target).contains ⟨"cn.qualifier.outsideReservedLegislation"⟩ &&
-      (qualifiers otherLaws.target).contains ⟨"cn.qualifier.mandatedEnactment"⟩ &&
-      part.sourceFrames.any (fun frame => frame.arguments.any (fun argument =>
-        argument.role == .obl && argument.adposition.any (fun (_, binding) =>
-          binding.any (fun actual => actual.meaning == some (.participantRole .theme))))) &&
-      (part.conditions.flatMap qualifiers).contains ⟨"cn.qualifier.congressInRecess"⟩ &&
-      part.sourceFrames.any (fun frame => frame.arguments.any (fun argument =>
-        argument.role == .advmod && argument.bindings.any (fun binding => binding.value == some ⟨"cn.qualifier.partialExtent"⟩))) &&
-      part.sourceFrames.any (fun frame => frame.modality? == some .prohibition) &&
-      (part.restrictions.flatMap qualifiers).contains ⟨"cn.qualifier.sameBoundLaw"⟩ &&
-      (adjustment.conditions.flatMap qualifiers).contains ⟨"cn.qualifier.congressInRecess"⟩ &&
-      (qualifiers adjustment.target).contains ⟨"cn.qualifier.economicAndSocialDevelopmentPlan"⟩ &&
-      (qualifiers adjustment.target).contains ⟨"cn.qualifier.stateBudget"⟩ &&
-      (qualifiers adjustment.target).contains ⟨"cn.qualifier.requiredAdjustment"⟩ &&
-      (qualifiers adjustment.target).contains ⟨"cn.qualifier.partialExtent"⟩
-  | _, _, _ => false
-
-private def supervisionAgrees (e : Edition) (model : Authority) : Bool :=
-  let agencyIds : List ObjectId :=
-    [⟨"cn-state-council"⟩, ⟨"cn-cmc"⟩] ++
-      (if e == .amended2018 then [⟨"cn-nsc"⟩] else []) ++ [⟨"cn-spc"⟩, ⟨"cn-spp"⟩]
-  match clausesAt model 6, clausesAt model 7, clausesAt model 8 with
-  | [oversight], [councilAnnulment], [localAnnulment] =>
-    institutions oversight.target == agencyIds &&
-      (qualifiers oversight.target).contains ⟨"cn.qualifier.institutionalWork"⟩ &&
-      institutions councilAnnulment.target == [⟨"cn-state-council"⟩] &&
-      (qualifiers councilAnnulment.target).contains ⟨"cn.qualifier.conflictingInstrument"⟩ &&
-      (qualifiers councilAnnulment.target).contains ⟨"cn.qualifier.stateCouncilOrder"⟩ &&
-      (qualifiers localAnnulment.target).contains ⟨"cn.qualifier.localStatePowerOrgan"⟩ &&
-      (qualifiers localAnnulment.target).contains ⟨"cn.qualifier.administrativeRegulation"⟩ &&
-      (qualifiers localAnnulment.target).contains ⟨"cn.qualifier.localRegulation"⟩ &&
-      (qualifiers localAnnulment.target).contains ⟨"cn.qualifier.localResolution"⟩
-  | _, _, _ => false
-
-private def personnelAgrees (e : Edition) (model : Authority) : Bool :=
-  let latest := e == .amended2018
-  match clausesAt model 9, clausesAt model 10, clausesAt model (if latest then 13 else 12) with
-  | [cabinet], [military], [direct, approval] =>
-    (cabinet.conditions.flatMap officeHolders) == [⟨"cn.office.premier"⟩] &&
-      officeHolders cabinet.target == [⟨"cn.office.minister"⟩, ⟨"cn.office.commissionDirector"⟩, ⟨"cn.office.auditorGeneral"⟩, ⟨"cn.office.secretaryGeneral"⟩] &&
-      (military.conditions.flatMap officeHolders) == [⟨"cn.office.militaryChair"⟩] &&
-      (qualifiers military.target).contains ⟨"cn.qualifier.otherMilitaryMembers"⟩ &&
-      (direct.conditions.flatMap officeHolders) == [⟨"cn.office.procuratorGeneral"⟩] &&
-      (approval.conditions.flatMap officeHolders).isEmpty &&
-      approval.conditions.isEmpty &&
-      direct.sourceFrames.any (fun frame =>
-        frame.predicate == some ⟨"cn.action.appointAndRemoveProcuratorialOfficials"⟩) &&
-      approval.sourceFrames.any (fun frame =>
-        frame.predicate == some ⟨"cn.action.approveProvincialProcuratorAppointmentOrRemoval"⟩) &&
-      direct.sourceFrames.all (fun directFrame =>
-        approval.sourceFrames.all (fun approvalFrame =>
-          directFrame.source != approvalFrame.source)) &&
-      (qualifiers approval.target).contains ⟨"cn.qualifier.provincialProcuratorate"⟩ &&
-      (qualifiers direct.target).contains ⟨"cn.qualifier.supremeProcuratorateCommittee"⟩ &&
-      !(qualifiers direct.target).contains ⟨"cn.qualifier.provincialProcuratorate"⟩
-  | _, _, _ => false
-
-private def emergencyAgrees (e : Edition) (model : Authority) : Bool :=
-  let latest := e == .amended2018
-  match clausesAt model (if latest then 19 else 18), clausesAt model (if latest then 21 else 20) with
-  | [war], [emergency] =>
-    let restrictions := war.conditions.flatMap qualifiers
-    let territory := qualifiers emergency.target
-    restrictions.contains ⟨"cn.qualifier.congressInRecess"⟩ && restrictions.contains ⟨"cn.qualifier.alternativeTriggers"⟩ &&
-      restrictions.contains ⟨"cn.qualifier.armedAttack"⟩ && restrictions.contains ⟨"cn.qualifier.requiredTreatyPerformance"⟩ &&
-      restrictions.contains ⟨"cn.qualifier.collectivePreventionTreaty"⟩ &&
-      territory.contains ⟨"cn.qualifier.entireCountry"⟩ && territory.contains ⟨"cn.qualifier.individualProvincialRegions"⟩ &&
-      territory.contains ⟨"cn.qualifier.martialLaw"⟩ ==
-        (e != .amended2004 && e != .amended2018) &&
-      territory.contains ⟨"cn.qualifier.emergencyStatus"⟩ ==
-        (e == .amended2004 || e == .amended2018)
-  | _, _ => false
-
-#guard editions.all fun edition =>
-  (powers.modelAt edition).any fun model =>
-    jurisdictionAgrees edition model.expected &&
-      legislationAgrees model.expected && supervisionAgrees edition model.expected &&
-      personnelAgrees edition model.expected && emergencyAgrees edition model.expected
-
--- A numbered address can designate a different legal grant in a different
--- edition. Check the whole-sentence model and the generated item query,
--- refusing a valid-but-wrong open grant or neighboring concrete action.
-private def numberedCaseAgrees
-    (items : List (String × AuthorityItem)) (number : Nat)
-    (action : Option ObjectId) (role : Option UD.DepRel) (detail : ObjectId) : Bool :=
-  match items[number-1]?.map Prod.snd, action, role with
-  | some (.openClause basis context), none, none =>
-    basis == detail &&
-      context.values.any (fun node => node.binding.any (fun payload =>
-        payload.meaning == some (.enumerationExtent .nonExhaustive)))
-  | some (.governed [clause]), some actual, some argumentRole =>
-    clause.actions == [actual] && clause.conditions.isEmpty && clause.restrictions.isEmpty &&
-      (qualifiers clause.target).contains detail &&
-      clause.sourceFrames.any (fun frame => frame.predicate == some actual &&
-        (frame.argumentAt? argumentRole).isSome &&
-        (frame.argumentAt? .nsubj).isNone && (frame.argumentAt? .csubj).isNone)
-  | _, _, _ => false
-
-private def numberedEditionAgrees (edition : Edition)
-    (cases : List (Nat × Option ObjectId × Option UD.DepRel × ObjectId)) : Bool :=
-  let agrees := fun items => cases.all fun (number, action, role, detail) =>
-    numberedCaseAgrees items number action role detail
-  (powers.modelAt edition).any (fun sentence => agrees sentence.expected.items) &&
-    (powers.items.queryAt edition).any (fun query =>
-      (ClauseTree.numberedGovernedItems? query.tree query.value).any agrees)
-
-#guard numberedEditionAgrees .amended1999 [
-  (20, some ⟨"cn.action.decideEmergencyStatus"⟩, some .obj, ⟨"cn.qualifier.martialLaw"⟩)]
-#guard numberedEditionAgrees .amended2004 [
-  (20, some ⟨"cn.action.decideEmergencyStatus"⟩, some .ccomp, ⟨"cn.qualifier.emergencyStatus"⟩),
-  (21, none, none, ⟨"cn.delegation.grantedByCongress"⟩)]
-#guard numberedEditionAgrees .amended2018 [
-  (20, some ⟨"cn.action.decideMobilization"⟩, some .obj, ⟨"cn.qualifier.nationalMobilization"⟩),
-  (21, some ⟨"cn.action.decideEmergencyStatus"⟩, some .ccomp, ⟨"cn.qualifier.emergencyStatus"⟩),
-  (22, none, none, ⟨"cn.delegation.grantedByCongress"⟩)]
-
-private def material (tree : ClauseTree CnLaw.LegalModel.ReviewTypeBinding) : List String :=
-  tree.components.map (·.text)
-
--- 计划是共同中心词，不能成为第三个并列对象。
-#guard editions.all fun edition =>
-  (powers.retainedSyntax edition).join.any fun tree =>
-    tree.subtrees.any fun phrase =>
-      phrase.children.map material == [["国民经济", "和", "社会发展"], ["计划"]] &&
-        phrase.children.any fun group =>
-          group.children.map material == [["国民经济"], ["和"], ["社会发展"]]
-
-private def numberedNodes (tree : ClauseTree CnLaw.LegalModel.ReviewTypeBinding) :
-    List (Nat × String) :=
-  tree.subtrees.filterMap fun node =>
-    match node.value.cat.note.bind (·.sourceAddress) with
-    | some (none, .sentence "1" 1 [n]) => some (n, String.join (material node))
+private def numbered (index : Index Label Bindings) : List (Nat × String) :=
+  index.nodes.toList.filterMap fun node =>
+    match node.row.grammar.address with
+    | some (.sentence "1" 1 [n]) =>
+      some (n, String.ofList ((index.text.toList.drop node.first).take (node.stop-node.first)))
     | _ => none
 
-#guard editions.all fun edition =>
-  (powers.retainedSyntax edition).join.any fun tree =>
-    let n := if edition == .amended2018 then 22 else 21
-    (numberedNodes tree).map Prod.fst == List.range' 1 n
+private def shapeCheck : Bool :=
+  (checkedSites [article67] article67 (fun site index =>
+    let modern := site.source.provision.edition == "2004-03-14" || site.source.provision.edition == "2018-03-11"
+    let latest := site.source.provision.edition == "2018-03-11"
+    let n := if latest then 22 else 21
+    let groups := childSpellings index
+    let hasPlan := groups.any fun members =>
+      members.contains ["国民经济和社会发展","计划"] &&
+      members.contains ["国民经济","和","社会发展"]
+    let hasOldTerritory := index.nodes.toList.zipIdx.any fun (node,i) =>
+      let material := ((index.nodes.toList.drop node.start).take (i-node.start+1)).filterMap fun member =>
+        match member.row.shape with
+        | .token text => some text
+        | _ => none
+      material == ["全国","或者","个别","省","、","自治区","、","直辖市","的"]
+    let items := numbered index
+    hasPlan && (hasOldTerritory == !modern) &&
+      items.map Prod.fst == List.range' 1 n &&
+      (!latest || (CnLawNational.N.Constitution.S001.i_148.loc.valid &&
+        CnLawNational.N.Constitution.S001.i_148.loc.sec.articleId == .ordinary 67 &&
+        CnLawNational.N.Constitution.S001.i_148.rules.all (fun rule => rule.kind == .power && rule.who == "全国人民代表大会常务委员会") &&
+        items.map Prod.snd == CnLawNational.N.Constitution.S001.i_148.rules.map (·.quote)))
+  )).isSome
+#guard shapeCheck
 
-#guard editions.all fun edition =>
-  (powers.retainedSyntax edition).join.any fun tree =>
-    let oldMartialLaw := edition != .amended2004 && edition != .amended2018
-    (tree.subtrees.any fun node => material node ==
-      ["全国", "或者", "个别", "省", "、", "自治区", "、", "直辖市", "的"]) == oldMartialLaw
 
-open CnLawNational.N.Constitution.S001 in
-#guard (powers.retainedSyntax .amended2018).join.any fun tree =>
-  i_148.loc.valid && i_148.loc.sec.articleId == .ordinary 67 &&
-    i_148.rules.all (fun rule => rule.kind == .power && rule.who == "全国人民代表大会常务委员会") &&
-    (numberedNodes tree).map Prod.snd == i_148.rules.map (·.quote)
+private def checkMutation (e : Edition) : Bool := Id.run do
+  let .ok db := database | return false
+  let some ref := articlePreparedWindows.referenceFor? e | return false
+  let .ok s := select db (article67.key `powers) (.unique e ref) | return false
+  let .ok list := query s `powers.items | return false
+  let itemNumber := if e == .amended2018 then 13 else 12
+  let .ok item := list.cursor.numberedItem (.sentence "1" 1 [itemNumber]) | return false
+  let .ok direct := query s `powers.directProcuratorAppointmentBinding | return false
+  let .ok approval := query s `powers.approveProvincialAppointmentBinding | return false
+  let rows := s.record.tree.rows
+  let index := s.record.tree.index
+  let inside := fun (child hit : Nat) =>
+    (index.nodes[child]?).any (fun n => n.start ≤ hit && hit ≤ child)
+  let [parent] := index.nodes.toList.zipIdx.filter fun (node,_) =>
+    node.children.any (fun x => inside x direct.id) &&
+    node.children.any (fun x => inside x approval.id) &&
+    !node.children.any (fun x => inside x direct.id && inside x approval.id)
+    | return false
+  let (_, tail) := parent.1.children.span fun child => !inside child direct.id
+  let directRoot :: comma :: connective :: approvalRoot :: _ := tail | return false
+  if !inside approvalRoot approval.id then return false
+  let some directNode := index.nodes[directRoot]? | return false
+  let some commaNode := index.nodes[comma]? | return false
+  let some connectiveNode := index.nodes[connective]? | return false
+  let .token "，" := commaNode.row.shape | return false
+  let .token "并且" := connectiveNode.row.shape | return false
+  let .branch children := directNode.row.shape | return false
+  let .branch parentChildren := parent.1.row.shape | return false
+  let changed := rows.zipIdx.flatMap fun (row,i) =>
+    if i == directRoot then []
+    else if i == approvalRoot then [row,{directNode.row with shape := .branch (children+3)}]
+    else if i == parent.2 then [{row with shape := .branch (parentChildren-3)}]
+    else [row]
+  return item.node.start ≤ parent.2 && parent.2 ≤ item.id &&
+    directRoot < comma && comma < connective && connective < approvalRoot &&
+    changed != rows && validate s s.record.site rows &&
+    (prepare changed).any (fun tree => tree.text == index.text) &&
+    !validate s s.record.site changed
 
--- Keep the original quote while moving the provincial approval into the direct
--- appointment clause. This mutation must lose the typed model in each edition.
-#guard editions.all fun edition =>
-  (powers.retainedSyntax edition).join.any fun tree =>
-    let changed := tree.fold fun label (children : List (ClauseTree CnLaw.LegalModel.ReviewTypeBinding)) =>
-      let (before, tail) := children.span fun child =>
-        !(String.join (material child)).startsWith "根据最高人民检察院检察长的提请"
-      match tail with
-      | direct :: comma :: connective :: approval :: rest =>
-        if material comma == ["，"] && material connective == ["并且"] &&
-            (String.join (material approval)).startsWith "批准" then
-          RoseTree.node label
-            (before ++ [RoseTree.node direct.value (direct.children ++ [comma, connective, approval])] ++ rest)
-        else RoseTree.node label children
-      | _ => RoseTree.node label children
-    material changed == material tree &&
-      ClauseTree.grammar changed != ClauseTree.grammar tree &&
-      (powers.retainedSource.evaluate edition changed).isNone
+#guard supportedEditions.all checkMutation
 
+
+private def checkRoles (e : Edition) : Bool := Id.run do
+  let .ok db := database | return false
+  let some ref := articlePreparedWindows.referenceFor? e | return false
+  let .ok s := select db (article67.key `powers) (.unique e ref) | return false
+  let .ok list := query s `powers.items | return false
+  let shift := if e == .amended2018 then 1 else 0
+  let modern := e == .amended2004 || e == .amended2018
+  let .ok third := list.cursor.powerItem (.sentence "1" 1 [3]) | return false
+  let .ok supplement := third.action `powers.supplementEnactedLawPartBinding | return false
+  let .ok amend := third.action `powers.amendEnactedLawPartBinding | return false
+  let .ok theme := query s `powers.preposedLegislativeObjectBinding | return false
+  let .ok extent := query s `powers.partialExtentBinding | return false
+  let .ok emergency := list.cursor.powerItem (.sentence "1" 1 [20+shift]) | return false
+  let .ok emergencyAct := emergency.action `powers.decideEmergencyStatusBinding | return false
+  let .ok mobilization := list.cursor.powerItem (.sentence "1" 1 [19+shift]) | return false
+  let .ok mobilizationAct := mobilization.action `powers.decideMobilizationBinding | return false
+  let inside := fun (roots : List (Cursor s)) id =>
+    roots.any fun root => root.node.start ≤ id && id ≤ root.id
+  let role := fun (act : Exercise s) dependency =>
+    act.arguments.any (·.node.row.grammar.dependency == some dependency)
+  let noLocalSubject := fun (act : Exercise s) =>
+    !s.record.tree.index.nodes.toList.zipIdx.any (fun (node,i) =>
+      node.start ≤ act.action.id && act.action.id < i && i ≤ act.power.item.id &&
+      node.children.any (fun child =>
+        (s.record.tree.index.nodes[child]?).any (fun n =>
+          [some UD.DepRel.nsubj,some .csubj].contains n.row.grammar.dependency)))
+  return theme.cursor.binding.any (·.meaning == some (.participantRole .theme)) &&
+    role supplement .obl && role amend .obl &&
+    inside supplement.arguments theme.id && inside amend.arguments theme.id &&
+    inside (supplement.conditions ++ supplement.qualifications) extent.id &&
+    inside (amend.conditions ++ amend.qualifications) extent.id &&
+    role emergencyAct (if modern then .ccomp else .obj) &&
+    role mobilizationAct .obj && noLocalSubject emergencyAct &&
+    noLocalSubject mobilizationAct && emergencyAct.conditions.isEmpty &&
+    emergencyAct.prohibitions.isEmpty && mobilizationAct.conditions.isEmpty &&
+    mobilizationAct.prohibitions.isEmpty
+
+#guard supportedEditions.all checkRoles
+
+end CnLaw.Semantics.Constitution.Tests.PowerContract067
 CNLAW-END-TESTS -/
