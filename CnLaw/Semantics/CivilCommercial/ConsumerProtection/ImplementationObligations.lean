@@ -1143,6 +1143,195 @@ theorem prepay_closure_notice_breach_iff
   simp [prepayClosureNoticeBreach, FactStatus.and_eq_established_iff,
     and_eq_negated_iff, not_eq_established_iff]
 
+/-! ### 第21条与第22条第3款第二句。停业、迁址的公告和提前告知 -/
+
+/-- 一条记录代表经外部归并、可单独评价的一次公告。
+同一次公告在多个场所的材料如何合并、补正后何时具备全部内容，均从外部认定。 -/
+@[legal_model] structure ClosurePublication where
+  daysBefore : Option Nat
+  prominent : FactStatus
+  contact : FactStatus
+
+/-- 仅取原第21条在适用前提下的公告要求。两项成立常量用来隔离该条件，
+不表示已认定经营者身份和停业或迁址决定。实际触发条件在联查中另核。 -/
+@[legal_model] def closureEntry (a : ClosurePublication) : FactStatus :=
+  (closureNoticeBreach.expected .established .established
+    a.daysBefore a.prominent a.contact).not
+
+theorem closure_entry_spec (a : ClosurePublication) :
+    (closureEntry a = .established ↔
+      (∃ d, a.daysBefore = some d ∧ 30 ≤ d) ∧
+      a.prominent = .established ∧ a.contact = .established) ∧
+    (closureEntry a = .negated ↔
+      (∃ d, a.daysBefore = some d ∧ d < 30) ∨
+      a.prominent = .negated ∨ a.contact = .negated) := by
+  rcases a with ⟨days, prominent, contact⟩
+  simp only [closureEntry, closureNoticeBreach, FactStatus.established_and, FactStatus.not_not,
+    FactStatus.all, FactStatus.and_established, FactStatus.and_eq_established_iff,
+    FactStatus.and_eq_negated_iff]
+  cases days with
+  | none => simp
+  | some d =>
+    by_cases h : 30 ≤ d
+    · have hlt : ¬ d < 30 := by omega
+      simp [FactStatus.ofBool, h, hlt]
+    · have hlt : d < 30 := by omega
+      simp [FactStatus.ofBool, h, hlt]
+
+/-- 公告记录是否足以确认第21条要求已经满足。记录尚未查全时，
+不排除还有一份符合要求的公告，也不假定它存在。 -/
+@[legal_model] def closurePublications :
+    LegalModel (FactStatus → List ClosurePublication → FactStatus) :=
+  ⟨{ closureNoticeBreach.reading with
+     conclusion := "同一次公告须同时符合提前量、醒目位置和有效联系方式等信息要求。"
+     scopeNote := "限同一经营者的同一次决定。仅核公告履行事实，不判断义务是否触发。"
+     assumptions := ["按可单独满足公告要求的发布记录核对，不能拼接独立记录的有利字段。"]
+     externalFacts := ["记录是否已查全，各次公告的归并、提前日数、醒目位置及有效联系方式等信息。"] },
+   fun complete entries =>
+     let unlisted := if complete = .established then FactStatus.negated else .undetermined
+     unlisted.or (FactStatus.any (entries.map closureEntry))⟩
+
+theorem closure_publications_spec (complete : FactStatus) (entries : List ClosurePublication) :
+    let found := ∃ a ∈ entries, (∃ d, a.daysBefore = some d ∧ 30 ≤ d) ∧
+      a.prominent = .established ∧ a.contact = .established
+    let ruledOut := complete = .established ∧ ∀ a ∈ entries,
+      (∃ d, a.daysBefore = some d ∧ d < 30) ∨ a.prominent = .negated ∨ a.contact = .negated
+    let result := closurePublications.expected complete entries
+    (result = .established ↔ found) ∧ (result = .negated ↔ ruledOut) ∧
+    (result = .undetermined ↔ ¬ found ∧ ¬ ruledOut) := by
+  intro found ruledOut result
+  have yes : result = .established ↔ found := by
+    have ok (a : ClosurePublication) := (closure_entry_spec a).1
+    have h : (if complete = .established then FactStatus.negated else .undetermined) ≠
+        .established := by cases complete <;> decide
+    simp only [result, closurePublications, FactStatus.or_eq_established_iff, h, false_or]
+    simp [found, FactStatus.any_eq_established_iff, ok]
+  have no : result = .negated ↔ ruledOut := by
+    have failed (a : ClosurePublication) := (closure_entry_spec a).2
+    have h : (if complete = .established then FactStatus.negated else .undetermined) =
+        .negated ↔ complete = .established := by cases complete <;> decide
+    simp only [result, ruledOut, closurePublications, FactStatus.or_eq_negated_iff, h,
+      FactStatus.any_eq_negated_iff, List.forall_mem_map, failed]
+  exact ⟨yes, no, FactStatus.eq_undetermined_iff_of_established_negated yes no⟩
+
+@[legal_model] structure ClosureFindings where
+  publicationMet : FactStatus
+  publicationBreach : FactStatus
+  consumerNoticeBreach : FactStatus
+  combinedBreach : FactStatus
+  deriving Repr, DecidableEq
+
+/-- 第21条公告适用于一般停业、迁址情形。第22条第3款第二句在预付消费范围内
+另查是否提前告知该消费者，不能把公告提前量直接用作告知期限。 -/
+@[legal_model] def closureInquiry :
+    LegalModel (FactStatus → FactStatus → FactStatus → FactStatus → FactStatus →
+      List ClosurePublication → ClosureFindings) :=
+  ⟨{ prepayClosureNoticeBreach.reading with
+     conclusion := "分别核对公告是否达标、违反公告要求、未提前告知及违反两项结合的要求。"
+     scopeNote := "只核同一次决定。第22条适用范围另查，不由停业或迁址推出退款、处罚或责任竞合。"
+     assumptions := closurePublications.reading.assumptions
+     externalFacts := ["经营者身份、停业或迁址决定、第22条预付消费情形是否适用、是否提前告知该消费者。"] ++
+       closurePublications.reading.externalFacts },
+   fun operator decides prepaid notified complete entries =>
+     let met := closurePublications.expected complete entries
+     { publicationMet := met
+       publicationBreach := operator.and (decides.and met.not)
+       consumerNoticeBreach := prepaid.and (operator.and (decides.and notified.not))
+       combinedBreach := prepaid.and (prepayClosureNoticeBreach.expected operator decides notified met) }⟩
+
+/-- 分别列出三项违反的成立、排除和待核条件。公告事实由上一定理逐份核对。 -/
+theorem closure_inquiry_spec (o d p n c : FactStatus) (xs : List ClosurePublication) :
+    let q := closureInquiry.expected o d p n c xs
+    let met := closurePublications.expected c xs
+    let publicGap := o = .established ∧ d = .established ∧ met = .negated
+    let noPublicGap := o = .negated ∨ d = .negated ∨ met = .established
+    let personalGap := p = .established ∧ o = .established ∧ d = .established ∧ n = .negated
+    let noPersonalGap := p = .negated ∨ o = .negated ∨ d = .negated ∨ n = .established
+    let gap := p = .established ∧ o = .established ∧ d = .established ∧
+      (n = .negated ∨ met = .negated)
+    let clear := p = .negated ∨ o = .negated ∨ d = .negated ∨
+      (n = .established ∧ met = .established)
+    q.publicationMet = met ∧
+    (q.publicationBreach = .established ↔ publicGap) ∧
+    (q.publicationBreach = .negated ↔ noPublicGap) ∧
+    (q.publicationBreach = .undetermined ↔ ¬ publicGap ∧ ¬ noPublicGap) ∧
+    (q.consumerNoticeBreach = .established ↔ personalGap) ∧
+    (q.consumerNoticeBreach = .negated ↔ noPersonalGap) ∧
+    (q.consumerNoticeBreach = .undetermined ↔ ¬ personalGap ∧ ¬ noPersonalGap) ∧
+    (q.combinedBreach = .established ↔ gap) ∧
+    (q.combinedBreach = .negated ↔ clear) ∧
+    (q.combinedBreach = .undetermined ↔ ¬ gap ∧ ¬ clear) := by
+  simp only [closureInquiry, prepayClosureNoticeBreach,
+    FactStatus.eq_undetermined_iff_not_established_and_not_negated, Ne,
+    FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+    FactStatus.not_eq_established_iff, FactStatus.not_eq_negated_iff, iff_self, and_self]
+
+/-- 预付消费范围内，提前告知与公告的任一缺口均足以触发合并判断。
+预付消费范围被排除时，一般公告义务仍独立核查。 -/
+theorem closure_breaches_combine (o d p n c : FactStatus) (xs : List ClosurePublication) :
+    let q := closureInquiry.expected o d p n c xs
+    q.combinedBreach = q.consumerNoticeBreach.or (p.and q.publicationBreach) := by
+  have deMorgan (x y : FactStatus) : (x.and y).not = x.not.or y.not := by
+    cases x <;> cases y <;> decide
+  have distrib (x y z : FactStatus) : x.and (y.or z) = (x.and y).or (x.and z) := by
+    cases x <;> cases y <;> cases z <;> decide
+  simp only [closureInquiry, prepayClosureNoticeBreach, deMorgan, distrib]
+
+/-- 已确认违反一般公告义务时，合并违反的三态恰取决于预付消费范围。 -/
+theorem closure_scope_difference (o d p n c : FactStatus) (xs : List ClosurePublication)
+    (h : (closureInquiry.expected o d p n c xs).publicationBreach = .established) :
+    (closureInquiry.expected o d p n c xs).combinedBreach = p := by
+  obtain ⟨ho, hd, hg⟩ := (closure_inquiry_spec o d p n c xs).2.1.mp h
+  simp only [closureInquiry, prepayClosureNoticeBreach, ho, hd, hg]
+  cases p <;> cases n <;> rfl
+
+/-- 完整的单次公告记录还原原有两条规则，对两个触发事实的三态均成立。 -/
+theorem closure_singleton_agrees (o d n : FactStatus) (a : ClosurePublication) :
+    let q := closureInquiry.expected o d .established n .established [a]
+    q.publicationBreach = closureNoticeBreach.expected o d a.daysBefore a.prominent a.contact ∧
+    q.combinedBreach = prepayClosureNoticeBreach.expected o d n (closureEntry a) := by
+  have h : closurePublications.expected .established [a] = closureEntry a := by
+    change FactStatus.negated.or ((closureEntry a).or .negated) = _
+    rw [FactStatus.negated_or, FactStatus.or_negated]
+  constructor
+  · simp only [closureInquiry, h, closureEntry, closureNoticeBreach,
+      FactStatus.established_and, FactStatus.not_not]
+  · simp only [closureInquiry, h, FactStatus.established_and]
+
+/-- 提前31日的公告缺有效联系方式，另一次材料齐全但只提前29日。
+只有第二次也达到30日才满足本模型的公告要求。 -/
+theorem closure_separate_publications (n : FactStatus) :
+    let early : ClosurePublication := ⟨some 31, .established, .negated⟩
+    let later := fun k : Nat => ClosurePublication.mk (some k) .established .established
+    let query := fun k => closureInquiry.expected .established .established .established
+      n .established [early, later k]
+    query 29 = ⟨.negated, .established, n.not, .established⟩ ∧
+    query 30 = ⟨.established, .negated, n.not, n.not⟩ := by
+  cases n <;> decide
+
+theorem closure_unverified_search :
+    let query := fun p n c => closureInquiry.expected .established .established p n c []
+    query .established .established .established =
+      ⟨.negated, .established, .negated, .established⟩ ∧
+    query .established .established .undetermined =
+      ⟨.undetermined, .undetermined, .negated, .undetermined⟩ ∧
+    query .established .negated .negated =
+      ⟨.undetermined, .undetermined, .established, .established⟩ ∧
+    query .negated .negated .established =
+      ⟨.negated, .established, .negated, .negated⟩ := by decide
+
+
+/-- 沿用两条规则的原文和条款定位，第22条第3款第二句的转致仍指向第21条。 -/
+theorem closure_inquiry_sources :
+    closurePublications.reading.source = closureNoticeBreach.reading.source ∧
+    closureInquiry.reading.source = prepayClosureNoticeBreach.reading.source ∧
+    closureInquiry.reading.supporting.map (fun s => s.source) = [closureNoticeBreach.reading.source] ∧
+    closurePublications.reading.source.provision =
+      ⟨.registered "consumer_protection_impl", "2024-03-15", .ordinary 21, "1"⟩ ∧
+    closureInquiry.reading.source.provision =
+      ⟨.registered "consumer_protection_impl", "2024-03-15", .ordinary 22, "3"⟩ := by
+  exact ⟨rfl, rfl, rfl, rfl, rfl⟩
+
 /-- 未消费预付款余额的退款及缺口（分）。第一项为违反条件，第二项为计算缺口。 -/
 @[legal_model] def unusedBalanceRefund :
     LegalModel (FactStatus → FactStatus → Option Nat → Option Nat → FactStatus × Option Nat) :=
