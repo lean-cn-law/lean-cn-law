@@ -411,6 +411,8 @@ DO NOT hand-edit; regenerate with:
 -- CnLaw.Kernel.Syntax.Tree.Quantity
 #print axioms CnLaw.Syntax.Static.MemberBound.with_basis
 -- CnLaw.Kernel.Syntax.Tree.Reading
+#print axioms CnLaw.Syntax.adjunction_roundtrip
+#print axioms CnLaw.Syntax.phraseKind_roundtrip
 #print axioms CnLaw.Syntax.treesAt_sound
 -- CnLaw.Kernel.Syntax.Tree.ReflexiveRight
 #print axioms CnLaw.Syntax.Static.ReflexiveRight.ownFacet

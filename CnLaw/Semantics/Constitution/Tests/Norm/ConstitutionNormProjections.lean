@@ -193,7 +193,7 @@ private def verdicts4 (base : Snapshot) := reviewedVerdicts article4 reviews4 ba
   let [_,organ] ← establish.children | none
   let [_,power] ← use.children | none
   guard (place.id == (← atField `place).id && concentration.id == (← atField `concentration).id &&
-    relative.node.row.grammar.attachment == .adjunction && (exercise.role .nsubj).isNone &&
+    relative.node.row.grammar.adjunction && (exercise.role .nsubj).isNone &&
     organ.id == (← atField `organRole).id && power.id == (← atField `autonomyPower).id &&
     (← organ.binding).referent == some (.category ⟨"cn.classification.state-organ"⟩
       ⟨"prc.ethnic_autonomous_area.autonomy_organ"⟩) &&
@@ -833,7 +833,7 @@ private def decodeMunicipalDivisions (text : String) :
         let qualification ← if parent.node.children.isEmpty then pure none else do
           let [modifier,_] ← parent.children | none
           let [_,adjective,_] ← modifier.children | none
-          guard (modifier.node.row.grammar.attachment == .adjunction)
+          guard (modifier.node.row.grammar.adjunction)
           pure (some (← adjective.identity))
         for child in children do
           result := (category head,qualification,category child) :: result
@@ -922,7 +922,7 @@ private def regionChecks : Option (Bool × Bool) := do
     legal.targetKey == RuleOfLaw.article5.key `constitutionalSupremacy &&
     legal.origin.identity.map (·.key) == some "cn.constitution.art5.nationalLaw" &&
     act.identity.map (·.key) == some "cn.constitution.art31.prescribeRegime" &&
-    circumstance.node.row.grammar.attachment == .adjunction &&
+    circumstance.node.row.grammar.adjunction &&
     procedure.inputs == [`prescribeSpecialRegionSystem.circumstances,
       `prescribeSpecialRegionSystem.legislator,`prescribeSpecialRegionSystem.law] &&
     procedure.inputs.all fun name => states.all fun status =>

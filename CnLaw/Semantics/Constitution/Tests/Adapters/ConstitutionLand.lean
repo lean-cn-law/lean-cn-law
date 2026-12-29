@@ -20,7 +20,7 @@ private def urban {db : Registry Edition} {key : ProvisionId}
   let [state,mode] ← holding.children | none
   let clause ← (query s `urbanLand).toOption
   let plan ← (clause.definitionCase predicate state).toOption
-  guard (clause.id == root.id && location.node.row.grammar.attachment == .adjunction &&
+  guard (clause.id == root.id && location.node.row.grammar.adjunction &&
     relation.identity == some ⟨"cn.constitution.art10.urbanLandHolding"⟩ &&
     mode.identity == some ⟨"cn.constitution.art10.stateLandOwnership"⟩ &&
     plan.value == ⟨"cn-prc"⟩ &&

@@ -51,7 +51,7 @@ private def Cursor.nominalPair (c : Cursor s) : Except Failure (Cursor s × Curs
     ![PhraseStructure.Cat.lex .PUNCT, .lex .PART].contains child.node.row.grammar.category)
   let [mod,head] := relevant | throw .wrongSource
   let g := mod.node.row.grammar
-  if !(g.dependency == some .nmod || (g.dependency.isNone && g.attachment == .adjunction)) ||
+  if !(g.dependency == some .nmod || (g.dependency.isNone && g.adjunction)) ||
       head.node.row.grammar.dependency.isSome then
     throw .wrongSource
   return (mod,head)

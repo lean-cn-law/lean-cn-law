@@ -35,7 +35,7 @@ def Cursor.predication (verb : Cursor s) : Except Failure (Predication s) := do
   let mut scopes := []
   for _ in [verb.id:s.record.tree.index.nodes.size] do
     let g := current.node.row.grammar
-    unless g.category == .lex .VERB && g.attachment == .projection &&
+    unless g.category == .lex .VERB && !g.adjunction &&
         [none,some UD.DepRel.conj].contains g.dependency do throw .wrongSource
     if annotatedModal current then
       if modal.isSome then throw .conflict
@@ -54,7 +54,7 @@ def Cursor.predication (verb : Cursor s) : Except Failure (Predication s) := do
     | _ => throw .conflict
     for part in parts do
       let label := part.node.row.grammar
-      if label.attachment == .adjunction && label.distribution == .distributive then
+      if label.adjunction && label.distribution == .distributive then
         scopes := part :: scopes
       if label.category == .lex .AUX && annotatedModal part then
         if modal.isSome then throw .conflict
@@ -81,11 +81,11 @@ private def argumentConditions (arg : Cursor s) : Except Failure (List (Cursor s
     let some children := node.children | throw .invalidTree
     for part in children do
       let row := part.node.row
-      if row.grammar.attachment == .adjunction && (row.input.isSome || row.group.isSome) then
+      if row.grammar.adjunction && (row.input.isSome || row.group.isSome) then
         result := part :: result
     let [head] := children.filter (fun p =>
       let g := p.node.row.grammar
-      g.dependency.isNone && g.attachment == .projection &&
+      g.dependency.isNone && !g.adjunction &&
         [.lex .NOUN, .lex .PROPN, .lex .PRON, .lex .NUM].contains g.category) | break
     node := head
   return result.reverse

@@ -83,7 +83,7 @@ def PowerItem.action (p : PowerItem s) (name : Lean.Name) : Except Failure (Exer
     let some children := branch.children | throw .invalidTree
     let [next] := children.filter (fun c => c.node.start ≤ h.id && h.id ≤ c.id) | throw .wrongSource
     let grammar := next.node.row.grammar
-    unless grammar.category == .lex .VERB && grammar.attachment == .projection &&
+    unless grammar.category == .lex .VERB && !grammar.adjunction &&
         [none,some UD.DepRel.conj].contains grammar.dependency &&
         next.node.row.use == .premise do throw .wrongSource
     for child in children do
@@ -98,7 +98,7 @@ def PowerItem.action (p : PowerItem s) (name : Lean.Name) : Except Failure (Exer
       else if g.dependency == some .advmod then
         qualifiers := child :: qualifiers
       else if [some UD.DepRel.obj, some .iobj, some .obl, some .ccomp].contains g.dependency ||
-          g.attachment == .adjunction then
+          g.adjunction then
         args := child :: args
     branch := next
   throw .invalidTree

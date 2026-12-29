@@ -1,5 +1,8 @@
 import CnLaw.Kernel.Syntax.Article
 import CnLaw.Kernel.Syntax.Tree.Nominal
+import CnLaw.Kernel.Syntax.Tree.Audit
+import CnLaw.Kernel.Syntax.Tree.Operations
+import CnLaw.Kernel.Syntax.Tree.Threshold
 
 /-! Synthetic same-grammar ascription. The local harness feeds the existing
 sentence parser to the data lowering without registering an author command. -/

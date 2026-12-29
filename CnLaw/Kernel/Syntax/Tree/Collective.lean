@@ -72,7 +72,7 @@ def Cursor.collective (frame : Cursor s) : Except Failure (Collective s) := do
     let some node := Cursor.at? s i | throw .invalidTree
     unless node.node.children.contains current.id do continue
     let g := current.node.row.grammar
-    unless g.attachment == .projection && [none,some UD.DepRel.conj].contains g.dependency do
+    unless !g.adjunction && [none,some UD.DepRel.conj].contains g.dependency do
       throw .wrongSource
     if node.node.row.grammar.category == .S then
       current := node

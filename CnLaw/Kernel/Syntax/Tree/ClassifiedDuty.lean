@@ -61,7 +61,7 @@ def Cursor.subjectClasses [DecidableEq E] (subject : Cursor s) :
     if children.any (·.node.row.grammar.dependency == some .conj) then throw .conflict
     let head ← member.nominalHead
     let category ← head.objectId
-    let modifiers := children.filter (·.node.row.grammar.attachment == .adjunction)
+    let modifiers := children.filter (·.node.row.grammar.adjunction)
     let branches ← match modifiers with
       | [] => pure []
       | [modifier] => do

@@ -25,11 +25,11 @@ private def readRight [DecidableEq E] (holder : SubjectClass s) (branch : Cursor
     (← each.binding).meaning == some (.quantifier .universal) && modal.modality == some .right)
   let [modifier,head] ← object.children | none
   guard (modal.node.row.grammar.category == .lex .VERB && head.node.row.grammar.category == .lex .NOUN)
-  guard (modifier.node.row.grammar.attachment == .adjunction)
+  guard (modifier.node.row.grammar.adjunction)
   let [verbs,possessed,marker] ← modifier.children | none
   let [possessor,target] ← possessed.children | none
   let [owner,particle] ← possessor.children | none
-  guard (possessor.node.row.grammar.attachment == .adjunction &&
+  guard (possessor.node.row.grammar.adjunction &&
     owner.node.row.grammar.category == .lex .PRON &&
     particle.node.row.grammar.category == .lex .PART &&
     marker.node.row.grammar.category == .lex .PART)

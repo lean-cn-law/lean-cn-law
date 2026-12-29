@@ -120,6 +120,7 @@ import CnLaw.Kernel.Syntax.Tree.Competition
 import CnLaw.Kernel.Syntax.Tree.Completion
 import CnLaw.Kernel.Syntax.Tree.Coordination
 import CnLaw.Kernel.Syntax.Tree.Core
+import CnLaw.Kernel.Syntax.Tree.Data
 import CnLaw.Kernel.Syntax.Tree.Facts
 import CnLaw.Kernel.Syntax.Tree.Grant
 import CnLaw.Kernel.Syntax.Tree.Impersonal

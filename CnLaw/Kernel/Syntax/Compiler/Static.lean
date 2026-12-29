@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Compiler.Address
-import CnLaw.Kernel.Syntax.Tree.Static
+import CnLaw.Kernel.Syntax.Tree.Data
 import CnLaw.Kernel.Syntax.Source.Changes
 
 /-! One lowering to data, using the existing article grammar. Semantic
@@ -166,7 +166,7 @@ private def row (tag : Ident) (marks : Array Ident) (shape : Term) (f : Fields)
   let relation ← match (deps[0]? : Option Ident) with
     | some rel => `(some $(mkIdentFrom rel (`UD.DepRel ++ rel.getId)))
     | none => `(none)
-  let attachment ← if kinds[0]?.any (·.getId == `adjunction) then `(.adjunction) else `(.projection)
+  let attachment ← if kinds[0]?.any (·.getId == `adjunction) then `(true) else `(false)
   let distribution ← match f.distribution with
     | some v => pure v
     | none => `(.unresolved)
@@ -292,11 +292,11 @@ private def specField (domain : Term) (owner : Name) (f : Fields) (spec : TSynta
     if kinds.size > 1 || roles.size > 1 then Macro.throwErrorAt tag "ambiguous category override"
     let cat ← if tag.getId == `S then `(PhraseStructure.Cat.S)
       else `(PhraseStructure.Cat.lex $(mkIdentFrom tag (`UD.UPOS ++ tag.getId)))
-    let att ← if kinds[0]?.any (·.getId == `adjunction) then `(.adjunction) else `(.projection)
+    let att ← if kinds[0]?.any (·.getId == `adjunction) then `(true) else `(false)
     let dep ← match (roles[0]? : Option Ident) with
       | none => `(none)
       | some r => `(some $(mkIdentFrom r (`UD.DepRel ++ r.getId)))
-    let update ← `(fun g : Label => {g with category := $cat, dependency := $dep, attachment := $att})
+    let update ← `(fun g : Label => {g with category := $cat, dependency := $dep, adjunction := $att})
     let bounds ← windowTerm domain (some window)
     return { f with overrides := f.overrides.push ((← `(Option.getD $bounds (Interval.mk 1 0))), update) }
   | _ => Macro.throwErrorAt spec "unsupported static phrase attribute"

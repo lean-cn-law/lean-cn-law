@@ -25,7 +25,7 @@ structure Qualification (s : Selected db key) where
 omit [DecidableEq E] in
 private def possessive (noun : Cursor s) : Except Failure (Cursor s) := do
   let some parts := noun.children | throw .invalidTree
-  let [modifier] := parts.filter (·.node.row.grammar.attachment == .adjunction)
+  let [modifier] := parts.filter (·.node.row.grammar.adjunction)
     | throw .missingField
   let some [owner,particle] := modifier.children | throw .wrongSource
   unless particle.node.row.grammar.category == .lex .PART &&
@@ -84,14 +84,14 @@ def Cursor.assessment (duty body group standard : Cursor s) (event : T) :
   unless predicate.node.row.grammar.category == .lex .VERB &&
       clause.node.row.grammar.category == .S do throw .wrongSource
   let some parts := clause.children | throw .invalidTree
-  let [scope] := parts.filter (·.node.row.grammar.attachment == .adjunction)
+  let [scope] := parts.filter (·.node.row.grammar.adjunction)
     | throw .missingField
   let some arguments := predicate.children | throw .invalidTree
   let [target] := arguments.filter (·.node.row.grammar.category == .lex .NOUN)
     | throw .missingField
   let some modifier := standard.parent? | throw .invalidTree
   unless includes scope body && includes target modifier && includes target group &&
-      modifier.node.row.grammar.attachment == .adjunction && !includes modifier group &&
+      modifier.node.row.grammar.adjunction && !includes modifier group &&
       standard.node.row.grammar.category == .lex .ADJ do throw .wrongSource
   return ⟨s.record.site,duty.id,event,.assessment (← body.objectId)
     (← group.objectId) (← standard.objectId)⟩

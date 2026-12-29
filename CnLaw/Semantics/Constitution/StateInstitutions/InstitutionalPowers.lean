@@ -65,7 +65,7 @@ private def procedureCertificate : Option Bool := do
     legal.targetKey == RuleOfLaw.article5.key `constitutionalSupremacy &&
     legal.origin.identity == some ⟨"cn.constitution.art5.nationalLaw"⟩ &&
     act.identity == some ⟨"cn.constitution.art31.prescribeRegime"⟩ &&
-    circumstance.node.row.grammar.attachment == .adjunction)
+    circumstance.node.row.grammar.adjunction)
   let firstPlan ← (interpret establishment).toOption
   let secondPlan ← (interpret prescription).toOption
   let states := [FactStatus.established,.negated,.undetermined]

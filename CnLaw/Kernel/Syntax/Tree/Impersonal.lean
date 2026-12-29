@@ -19,20 +19,13 @@ structure ProhibitedAct (s : Selected db key) where
 
 private def verbalMembers (c : Cursor s) : Option (List (Cursor s)) := do
   let children ← c.children
-  let labels := children.map fun node =>
-    let g := node.node.row.grammar
-    let label : PhraseStructure.Tree.Label Label Unit := match node.node.row.shape with
-      | .token _ => .terminal g ()
-      | .branch _ => .phrase g g.attachment
-    (label, g.category == .lex .VERB)
-  let layout ← CoordinationLayout.fromLabels? (fun g : Label => some g.category)
-    Label.dependency Label.distribution labels
+  let layout ← Cursor.directLayout children (·.node.row.grammar.category == .lex .VERB)
   guard layout.shared.isEmpty
   layout.members.mapM (children[·]?)
 
 private def oblique (phrase : Cursor s) : Option (ArgumentStructure.ThetaRole × Cursor s) := do
   let g := phrase.node.row.grammar
-  guard (g.category == .lex .ADP && g.attachment == .adjunction && g.dependency == some .obl)
+  guard (g.category == .lex .ADP && g.adjunction && g.dependency == some .obl)
   let [adp,noun] ← phrase.children | none
   guard (noun.node.row.grammar.dependency == some .obl)
   let some (.participantRole role) := (← adp.binding).meaning | none
@@ -170,8 +163,8 @@ def Hit.passiveRight [DecidableEq E] {owner : Lean.Name}
   let some [possessor,particle] := modifier.children | throw .missingField
   let some [country,holder] := possessor.children | throw .missingField
   unless modifier.node.row.grammar.dependency == some .nmod &&
-      modifier.node.row.grammar.attachment == .adjunction &&
-      nominal.node.row.grammar.attachment == .projection &&
+      modifier.node.row.grammar.adjunction &&
+      !nominal.node.row.grammar.adjunction &&
       nominal.node.row.grammar.dependency.isNone &&
       particle.node.row.grammar.category == .lex .PART &&
       country.node.row.grammar.dependency == some .nmod &&

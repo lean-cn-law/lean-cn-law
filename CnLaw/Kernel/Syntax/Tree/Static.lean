@@ -1,88 +1,8 @@
 import CnLaw.Kernel.Syntax.Source.Changes
 import CnLaw.Kernel.Syntax.Reference.Competition
-import CnLaw.Kernel.Syntax.Model.SourcePayload
-import CnLaw.Kernel.Syntax.Tree.Reading
-import Linglib.Semantics.ClauseLinking
+import CnLaw.Kernel.Syntax.Tree.Coordination
 
-/-! Direct dependencies, shared modification and argument binding on
-the same checked source index. All paths are local to the selection. -/
 namespace CnLaw.Syntax.Static
-
-deriving instance DecidableEq for LegalModel.ReviewScopeFacet
-
-/-- Legal alternatives are identified independently of any evaluator
-or legal argument offered in support of one of them. -/
-structure Readings where
-  keys : List Lean.Name
-  preferred : Option Lean.Name
-  deriving DecidableEq
-
-def Readings.valid (r : Readings) : Bool :=
-  r.keys.length ≥ 2 && r.keys.all (!·.isAnonymous) && r.keys.Nodup &&
-    r.preferred.all (r.keys.contains ·)
-
-/-- The same identity may be used as a specific referent, or as
-a category within an expressly identified classification system. -/
-inductive AliasView where
-  | unchanged | identity | specific | category (system : Lean.Name)
-  deriving DecidableEq
-
-/-- The declared use is retained even when several references happen to
-resolve to the same legal identity. -/
-inductive Link where
-  | alternatives (roster : Readings)
-  | descendant (localKey target : Lean.Name)
-  | alias (localKey target : Lean.Name) (view : AliasView := .unchanged)
-  | exported (target : Lean.Name)
-  | term (target : Lean.Name)
-  | temporalConcept (target : Lean.Name)
-  | termAtType (target : Lean.Name)
-  | parent (levels : Nat)
-  | inherited (target : Lean.Name)
-  | quantifiedObjects (target : Lean.Name)
-  deriving DecidableEq
-
-/-- An explicit reading is local to the occurrence. The default has
-no key. Parties and categories remain distinct source arguments. -/
-structure ReferentReading where
-  key : Option Lean.Name
-  targets : List Lean.Name
-  reason : String
-  deriving DecidableEq
-
-deriving instance DecidableEq for LocalSyntaxCandidate
-deriving instance DecidableEq for ConfirmedApposition
-
-/-- Optional attachment facts are independent of a review rendering. -/
-structure Attachment where
-  syntaxRef : Option Lean.Name := none
-  syntaxCandidates : List LocalSyntaxCandidate := []
-  confirmedApposition : Option ConfirmedApposition := none
-  pairedWith : Option Lean.Name := none
-  controlledSubject : Bool := false
-  controlledSubjectFrom : Option Lean.Name := none
-  scope : List (String × String) := []
-  deriving DecidableEq
-
-inductive Projection where
-  | property | measure | nominalList
-  deriving DecidableEq
-
-structure Label where
-  category : PhraseStructure.Cat
-  dependency : Option UD.DepRel := none
-  attachment : PhraseStructure.Tree.PhraseKind := .projection
-  distribution : AdjunctDistribution := .unresolved
-  references : List Link := []
-  facets : List LegalModel.ReviewScopeFacet := []
-  slot : Option SourceRelationSlot := none
-  readings : List ReferentReading := []
-  details : Attachment := {}
-  link : Option Clause.Linking := none
-  address : Option LawSource.ArticlePosition := none
-  segments : List (Lean.Name × List String) := []
-  expected : List (Lean.Name × Projection) := []
-  deriving DecidableEq
 
 variable {E Value : Type} {db : Archive E Label Value} {key : ProvisionId}
   {selected : Selected db key} {name : Lean.Name}
@@ -108,11 +28,18 @@ def Cursor.role (c : Cursor selected) (relation : UD.DepRel) : Option (Cursor se
   let [child] := (← c.children).filter (·.node.row.grammar.dependency == some relation) | none
   return child
 
-private def Cursor.label (c : Cursor selected) : PhraseStructure.Tree.Label Label Unit :=
-  let g := c.node.row.grammar
+private def Cursor.terminal (c : Cursor selected) : Option PhraseStructure.Cat :=
   match c.node.row.shape with
-  | .token _ => .terminal g ()
-  | .branch _ => .phrase g g.attachment
+  | .token _ => some c.node.row.grammar.category
+  | .branch _ => none
+
+private def Cursor.adjunct (c : Cursor selected) : Bool :=
+  c.node.row.grammar.adjunction && c.terminal.isNone
+
+def Cursor.directLayout (children : List (Cursor selected)) (eligible : Cursor selected → Bool) :=
+  CoordinationLayout.fromChildren? Cursor.terminal Cursor.adjunct
+    (·.node.row.grammar.dependency) (·.node.row.grammar.distribution)
+    (children.map fun c => (c,eligible c))
 
 private def Label.pos (label : Label) : UD.UPOS :=
   match label.category with
@@ -130,9 +57,8 @@ private def Cursor.groupOf (c : Cursor selected) (children : List (Cursor select
   let pos := c.node.row.grammar.pos
   let parent := if [UD.UPOS.PROPN, .PRON].contains pos then UD.UPOS.NOUN else pos
   guard ([UD.UPOS.NOUN, .VERB, .ADJ, .ADV, .ADP, .NUM].contains parent)
-  let layout ← CoordinationLayout.fromLabels? (fun g : Label => some g.category)
-    Label.dependency Label.distribution
-    (children.map fun child => (child.label, coordinationCompatible parent child.node.row.grammar.pos))
+  let layout ← Cursor.directLayout children fun child =>
+    coordinationCompatible parent child.node.row.grammar.pos
   return ⟨← layout.members.mapM (children[·]?), ← layout.shared.mapM fun p => children[p.1]?⟩
 
 def Cursor.coordination (c : Cursor selected) : Option (Group selected) := do
@@ -159,12 +85,12 @@ def Cursor.projectedGroup (c : Cursor selected) : Option (Group selected) := do
         row.group.isNone && g.references.isEmpty && g.slot.isNone && g.readings.isEmpty &&
         g.expected.isEmpty && g.facets.isEmpty && g.details == ({} : Attachment)
     guard (markers.length ≤ 1)
-    let [head] := parts.filter (fun part => !labelIsAdjunct part.label &&
+    let [head] := parts.filter (fun part => !part.adjunct &&
       !markers.any (·.id == part.id) &&
-      !labelAttachedPunctuation (fun g => some g.category) Label.dependency part.label) | none
+      !(part.terminal == some (.lex .PUNCT) && part.node.row.grammar.dependency == some .punct)) | none
     let g := head.node.row.grammar
     guard (g.dependency.isNone && g.category == current.node.row.grammar.category)
-    shared := shared ++ parts.filter (fun part => labelIsAdjunct part.label)
+    shared := shared ++ parts.filter (fun part => part.adjunct)
     current := head
   none
 
@@ -189,10 +115,9 @@ def Cursor.frame (c : Cursor selected) : Option (Frame selected) := do
     [some UD.DepRel.nsubj, some .csubj].contains child.node.row.grammar.dependency) | none
   let [predicate] := parts.filter (fun child =>
     let g := child.node.row.grammar
-    g.category == .lex .VERB && g.dependency.isNone && !labelIsAdjunct child.label) | none
+    g.category == .lex .VERB && g.dependency.isNone && !child.adjunct) | none
   return ⟨subject, predicate, ← predicate.role .obj⟩
 
-abbrev Bindings := List SourcePayloadBinding
 instance : RuleEffect Bindings where
   extract values :=
     match values.filter (fun binding => match binding.meaning with
@@ -313,7 +238,7 @@ def Cursor.head (c : Cursor source) : Option (Cursor source) := do
     let parts ← current.children
     let [head] := parts.filter (fun part =>
       let g := part.node.row.grammar
-      g.dependency.isNone && g.attachment == .projection &&
+      g.dependency.isNone && !g.adjunction &&
         ![UD.UPOS.PUNCT,.CCONJ,.PART].contains g.pos) | none
     current := head
   none

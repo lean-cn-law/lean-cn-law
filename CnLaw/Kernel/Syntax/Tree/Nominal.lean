@@ -31,7 +31,7 @@ def Cursor.nominalHead (c : Cursor s) : Except Failure (Cursor s) := do
     let some children := node.children | throw .invalidTree
     let [head] := children.filter (fun p =>
       let g := p.node.row.grammar
-      g.dependency.isNone && g.attachment == .projection &&
+      g.dependency.isNone && !g.adjunction &&
         ![.lex .PUNCT,.lex .PART,.lex .CCONJ,.lex .DET].contains g.category) | throw .conflict
     node := head
   throw .invalidTree
@@ -58,7 +58,7 @@ structure Attribution (s : Selected db key) where
 
 omit [DecidableEq E] in
 private def argument (node : Cursor s) : Except Failure (Cursor s) := do
-  if node.node.row.grammar.attachment != .adjunction then return node
+  if !node.node.row.grammar.adjunction then return node
   let some children := node.children | throw .invalidTree
   let [content] := children.filter (·.node.row.grammar.category != .lex .PART) | throw .conflict
   unless content.node.row.grammar.dependency.isNone do throw .wrongSource
@@ -72,7 +72,7 @@ def Cursor.attribution (c : Cursor s) : Except Failure (Attribution s) := do
   let (heads, qualifiers) := parts.partition (·.node.row.grammar.dependency.isNone)
   let [subject] := heads | throw .conflict
   if qualifiers.isEmpty || !arity.all (· == qualifiers.length) then throw .invalidTree
-  unless subject.node.row.grammar.attachment == .projection &&
+  unless !subject.node.row.grammar.adjunction &&
       qualifiers.all (fun child => [some UD.DepRel.nmod, some .amod, some .compound, some .acl].contains
         child.node.row.grammar.dependency) do throw .wrongSource
   let properties ← qualifiers.mapM argument
@@ -106,7 +106,7 @@ private def directApposition (head : Cursor s) : Except Failure (Apposition s) :
   let mut host := head
   for _ in [head.id:s.record.tree.index.nodes.size] do
     let g := host.node.row.grammar
-    unless g.category == .lex .NOUN && g.attachment == .projection &&
+    unless g.category == .lex .NOUN && !g.adjunction &&
         g.dependency.isNone && g.details.confirmedApposition.isNone do throw .wrongSource
     let some parent := host.parent? | throw .missingField
     unless parent.node.row.grammar.category == .lex .NOUN do throw .wrongSource

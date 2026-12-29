@@ -1,10 +1,51 @@
 import CnLaw.Kernel.Syntax.Tree.Coordination
+import Linglib.Syntax.Tree.Basic
 import CnLaw.Kernel.Interpretation.Model
 import CnLaw.Kernel.Normative.Conditions
 
 /-! AI: Source-aligned syntax at a legal instant. No parser, legal model projection, or
 interpretation precedence is defined here. -/
 namespace CnLaw.Syntax
+
+/-- The static bit is precisely Linglib's phrase-kind distinction.
+Only consumers of a full constituency tree need its constructors. -/
+def phraseKindOfAdjunction (attached : Bool) : PhraseStructure.Tree.PhraseKind :=
+  if attached then .adjunction else .projection
+
+theorem phraseKind_roundtrip (kind : PhraseStructure.Tree.PhraseKind) :
+    phraseKindOfAdjunction (kind == .adjunction) = kind := by
+  cases kind <;> rfl
+
+theorem adjunction_roundtrip (attached : Bool) :
+    (phraseKindOfAdjunction attached == .adjunction) = attached := by
+  cases attached <;> rfl
+
+def labelIsAdjunct (label : PhraseStructure.Tree.Label Category Word) : Bool :=
+  match label with
+  | .phrase _ kind => kind == .adjunction
+  | _ => false
+
+def labelAttachedPunctuation (linguistic : Category → Option PhraseStructure.Cat)
+    (dependency : Category → Option UD.DepRel) (label : PhraseStructure.Tree.Label Category Word) : Bool :=
+  match label with
+  | .terminal cat _ => linguistic cat == some (.lex .PUNCT) && dependency cat == some .punct
+  | _ => false
+
+/-- The direct native child labels determine the same ordered member and
+shared-modifier layout for typed and review trees. The caller's eligibility
+policy alone may distinguish lexical classes (for mixed observed conditions,
+all actual condition classes are eligible). No descendant is projected. -/
+def CoordinationLayout.fromLabels? {Category : Type u} {Word : Type v}
+    (linguistic : Category → Option PhraseStructure.Cat)
+    (dependency : Category → Option UD.DepRel)
+    (distribution : Category → AdjunctDistribution)
+    (children : List (PhraseStructure.Tree.Label Category Word × Bool)) :
+    Option CoordinationLayout :=
+  CoordinationLayout.fromChildren? (fun label => match label with
+    | .terminal cat _ => linguistic cat
+    | _ => none) labelIsAdjunct (fun label => dependency label.cat)
+    (fun label => distribution label.cat) children
+
 
 open CnLaw.LawSource CnLaw.LegalModel CnLaw.TemporalValidity
 
@@ -21,26 +62,6 @@ def PhraseKind.reviewLabel : PhraseKind → String × String
   | .modifier => ("修饰结构", "Modifier phrase")
   | .coordination => ("并列结构", "Coordination phrase")
   | .nominal => ("名词短语", "Noun phrase")
-
-/-- A non-default attachment. An empty modifier list refers to the host
-constituent; a modifier with several references joins those source pieces. -/
-structure LocalSyntaxCandidate where
-  key : Option Lean.Name := none
-  modifiers : List (List Lean.Name) := []
-  /-- One current attachment target for each modifier group, in the same order.
-  When modifiers is empty, supply one current target for the host. -/
-  fromTargets : List Lean.Name := []
-  target : Lean.Name
-  reason : String
-  deriving Repr
-
-/-- A confirmed specification of this actual nominal occurrence by
-a syntactically displaced appositive. Unlike LocalSyntaxCandidate this
-is the selected source relation, not a hypothetical attachment. -/
-structure ConfirmedApposition where
-  supplement : Lean.Name
-  reading : CnLaw.Interpretation.AppositionReading
-  deriving Repr
 
 /-- AI: A phrase's own source note and optional typed Lean declaration.
 No child model or reading is inherited by this annotation. -/

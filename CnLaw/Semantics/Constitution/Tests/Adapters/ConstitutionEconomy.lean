@@ -28,8 +28,8 @@ private def project {db : Registry Edition} {key} {s : Selected db key}
     actor.origin.identity == some ⟨"cn-prc"⟩ && target.targetKey == article7.key `economicRole &&
     target.origin.node.start ≤ ownership.id && ownership.id ≤ target.origin.id &&
     ownership.identity == some ⟨"cn.constitution.art7.stateOwnedEconomy"⟩)
-  guard (act.modality == some kind && shared.node.row.grammar.attachment == .adjunction &&
-    pair.node.row.grammar.attachment == .projection && link.spelling == "的" &&
+  guard (act.modality == some kind && shared.node.row.grammar.adjunction &&
+    !pair.node.row.grammar.adjunction && link.spelling == "的" &&
     conjunction.spelling == "和" && develop.node.row.grammar.dependency == some .conj &&
     secure.identity == some ⟨"cn.constitution.art7.consolidation"⟩ &&
     develop.identity == some ⟨"cn.constitution.art7.development"⟩)

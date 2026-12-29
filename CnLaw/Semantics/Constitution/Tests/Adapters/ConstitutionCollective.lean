@@ -28,8 +28,8 @@ private def checkIds (s : Selected db key) (owner : Lean.Name)
 private def qualifiedHead (node : Cursor s) (count : Nat) : Option (Cursor s) := do
   let head :: modifiers := (← node.children).reverse | none
   guard (modifiers.length == count &&
-    modifiers.all (·.node.row.grammar.attachment == .adjunction) &&
-    head.node.row.grammar.attachment == .projection)
+    modifiers.all (·.node.row.grammar.adjunction) &&
+    !head.node.row.grammar.adjunction)
   return head
 
 private def classified (owner : Lean.Name) (root : Cursor s) (kind : NKind) : Option Norm := do

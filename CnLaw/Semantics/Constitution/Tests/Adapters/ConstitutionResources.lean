@@ -127,7 +127,7 @@ private def banNorm (root : Cursor s) (kind : NKind) : Option Norm := do
     (← anyone.binding).meaning == some (.quantifier .universal) &&
     (← anyMeans.binding).meaning == some (.quantifier .universal) &&
     means.node.start ≤ anyMeans.id && anyMeans.id < means.id &&
-    means.node.row.grammar.attachment == .adjunction &&
+    means.node.row.grammar.adjunction &&
     means.node.row.grammar.distribution == .distributive &&
     (← atName s (owner ++ `meansScope)).identity == some (art9 "anyMeansScope") &&
     (← resource.nominalHead.toOption).identity == some (art9 "naturalResources") &&

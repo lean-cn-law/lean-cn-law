@@ -47,7 +47,7 @@ def Cursor.completion (verb : Cursor s) : Except Failure (Completion s) := do
       target.node.row.grammar.category == .lex .NOUN do throw .wrongSource
   let some adjunct := embedded.parent? | throw .invalidTree
   unless adjunct.node.row.grammar.category == .lex .ADP &&
-      adjunct.node.row.grammar.attachment == .adjunction do throw .wrongSource
+      adjunct.node.row.grammar.adjunction do throw .wrongSource
   let some host := adjunct.parent? | throw .invalidTree
   let some pronoun := host.role .nsubj | throw .missingField
   let earlier ← pronoun.antecedent
