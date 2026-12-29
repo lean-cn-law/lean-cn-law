@@ -164,6 +164,7 @@ formalized_article article76
 end CnLaw.Semantics.Constitution.DeputyDuties
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«076-DeputyDuties»
 import CnLawNational.N.Constitution.S001.Part002
 open CnLaw CnLaw.Organization CnLaw.Objects
@@ -171,7 +172,7 @@ open CnLaw.Semantics.Constitution.DeputyDuties
 open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
 open CnLaw.Semantics.Constitution.CongressStatus (standing)
 
-private def rows := article76.reviewProjection.get.sentences
+private def rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article76] article76).getD []
 private def reference := CnLawNational.N.Constitution.S001.i_160.rules ++ CnLawNational.N.Constitution.S001.i_161.rules
 #guard rows.length == 12 && (rows.map (·.source.provision.edition)).eraseDups.length == 6
 #guard ((rows.filter (·.source.provision.edition == "2018-03-11")).map (·.source.quotation)) ==

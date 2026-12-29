@@ -44,6 +44,7 @@ formalized_article article56
 end CnLaw.Semantics.Constitution.TaxDuty
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Query.SourceQueries.EffectCases
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«056-TaxDuty»
 import CnLawNational.N.Constitution.S001.Part001
@@ -51,7 +52,7 @@ import CnLawNational.N.Constitution.S001.Part001
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
 open CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.TaxDuty
-private def sentences := article56.reviewProjection.get.sentences
+private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article56] article56).getD []
 #guard sentences.length == 6
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 open taxation
@@ -60,13 +61,14 @@ private def national56 := CnLawNational.N.Constitution.S001.i_124.rules
 #guard (sentences.map (·.source.quotation)).eraseDups == national56.map (·.quote)
 #guard national56.map (fun r => (r.kind,r.who,r.what)) ==
   (taxation.taxRule.effect.positions.map (fun position => (position.modality.value, "中华人民共和国公民", "依照法律纳税")))
-#guard sentences.all fun row =>
-  let parts := row.tree.subtrees.map fun n => n.children.map (String.join ∘ Tree.tokens)
-  parts.contains ["中华人民共和国公民","有依照法律纳税的义务","。"] &&
-  parts.contains ["中华人民共和国","公民"] &&
-  parts.contains ["有","依照法律纳税的义务"] && parts.contains ["依照法律纳税的","义务"] &&
-  parts.contains ["依照法律纳税","的"] && parts.contains ["依照法律","纳税"] &&
-  parts.contains ["依照","法律"]
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article56] article56 (fun _ index =>
+  (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun parts =>
+    parts.contains ["中华人民共和国公民","有依照法律纳税的义务","。"] &&
+    parts.contains ["中华人民共和国","公民"] &&
+    parts.contains ["有","依照法律纳税的义务"] && parts.contains ["依照法律纳税的","义务"] &&
+    parts.contains ["依照法律纳税","的"] && parts.contains ["依照法律","纳税"] &&
+    parts.contains ["依照","法律"]
+)).isSome
 
 private def payer : ObjectId := ⟨"payer"⟩
 private def levy : ObjectId := ⟨"tax"⟩

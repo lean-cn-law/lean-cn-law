@@ -62,6 +62,7 @@ formalized_article article52
 end CnLaw.Semantics.Constitution.UnityDuties
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«052-UnityDuties»
 import CnLawNational.N.Constitution.S001.Part001
@@ -69,7 +70,7 @@ import CnLawNational.N.Constitution.S001.Part001
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
 open CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.UnityDuties
-private def sentences := article52.reviewProjection.get.sentences
+private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article52] article52).getD []
 #guard sentences.length == 6
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 open maintainUnity
@@ -79,13 +80,14 @@ private def national52 := CnLawNational.N.Constitution.S001.i_119.rules
 #guard national52.map (·.kind) == maintainUnity.maintenance.effect.positions.map (·.modality.value)
 #guard maintenance.effect.positions.any (fun position => position.contents.any (fun content =>
   content.predicate == some maintain && content.membersAt? .obj == some [unity, solidarity]))
-#guard sentences.all fun row =>
-  let parts := row.tree.subtrees.map fun n => n.children.map (String.join ∘ Tree.tokens)
-  parts.contains ["中华人民共和国公民","有维护国家统一和全国各民族团结的义务","。"] &&
-  parts.contains ["维护","国家统一和全国各民族团结"] &&
-  parts.contains ["国家统一","和","全国各民族团结"] &&
-  parts.contains ["国家","统一"] && parts.contains ["全国各民族","团结"] &&
-  parts.contains ["全国","各民族"] && parts.contains ["各","民族"]
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article52] article52 (fun _ index =>
+  (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun parts =>
+    parts.contains ["中华人民共和国公民","有维护国家统一和全国各民族团结的义务","。"] &&
+    parts.contains ["维护","国家统一和全国各民族团结"] &&
+    parts.contains ["国家统一","和","全国各民族团结"] &&
+    parts.contains ["国家","统一"] && parts.contains ["全国各民族","团结"] &&
+    parts.contains ["全国","各民族"] && parts.contains ["各","民族"]
+)).isSome
 
 private def country52 := GeneralPrinciple.stateNature.subject
 private def stateGoal52 : PropertyAttribution ObjectId ObjectId :=
