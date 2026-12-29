@@ -35,8 +35,8 @@ class ArticleBoundary(unittest.TestCase):
         with patch.object(subprocess, "run") as run:
             build_fixture_imports(header, "CnLawNormVerify.Discovery", "CnLaw.Kernel.Syntax.Article")
         run.assert_called_once_with(["lake", "build",
-            "CnLaw.Kernel.Syntax.Article", "CnLaw.Kernel.Syntax.Query.SourceQueries.Cases",
-            "CnLaw.Kernel.Syntax.Source.EditionRegistry", "CnLaw.Kernel.Syntax.Source.SentenceAddress",
+            "CnLaw.Kernel.Syntax.Article", "CnLaw.Kernel.Syntax.Reference.Selected",
+            "CnLaw.Kernel.Syntax.Source.EditionRegistry", "CnLaw.Kernel.Syntax.Tree.Nominal",
             "CnLawNormVerify.Discovery"], cwd=ROOT, check=True)
         with patch.object(subprocess, "run") as run:
             with self.assertRaisesRegex(RuntimeError, "No imports found"):
@@ -102,117 +102,137 @@ class ArticleBoundary(unittest.TestCase):
             self.assertEqual(deprecation_errors("Example.lean", fixture, os.environ), [])
 
     def test_typed_query_alias_cannot_escape_existing_gate(self):
-        binding = {"owner": "article.sentence", "sentence": "sentence",
-                   "model": "queryAlias", "key": ["alias"], "line": 7}
-        before = {"modelInventory": [binding]}
-        self.assertEqual(list(check_article_style.changed_typed_models(before, before)), [])
-        changed = dict(binding, key=["changed"])
-        self.assertEqual(list(check_article_style.changed_typed_models(before,
-            {"modelInventory": [changed]})), [changed])
+        # Exercise the actual static author command; a function hidden behind
+        # a simple alias must not synthesize a semantic payload codec.
+        source = r'''import CnLaw.Kernel.Syntax.Article
+import CnLaw.Kernel.Syntax.Source.EditionRegistry
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects
+abbrev RealTree := Program Label Bindings
+def rawQuery (_ : Nat) (_ : RealTree) : ObjectId := ⟨"fixture.a"⟩
+edition_family for registered "fixture-typed-model" titled "Fixture" where
+  enacted ("2020-01-01", 20200101)
+formalized_article audit retained_from .enacted2020 where
+  | S sentence source 1 "1"
+    | NOUN "A" => model queryAlias := rawQuery => { explanation := "test" }
+'''
         with tempfile.TemporaryDirectory() as folder:
             candidate = Path(folder) / "TypedModel.lean"
-            source = (
-                "import CnLaw.Kernel.Syntax.Article\n"
-                "open CnLaw.Syntax CnLaw.LegalModel\n"
-                "abbrev RealTree := ClauseTree ReviewTypeBinding\n"
-                "def rawQuery (_ : Nat) (_ : RealTree) : Nat := 1\n"
-                "@[formalized_node_payload] def audit.sentence.queryAlias := rawQuery\n"
-                "@[formalized_node_payload] def audit.sentence.plain : Nat := 2\n"
-            )
             candidate.write_text(source, encoding="utf-8")
-            failures = check_article_style.deprecation_errors(
-                "TypedModel.lean", candidate, os.environ,
-                [binding, dict(binding, model="plain")])
+            failures = check_article_style.deprecation_errors("TypedModel.lean", candidate, os.environ)
             self.assertEqual(len(failures), 1, failures)
-            self.assertIn("manual source-tree query at original line 7", failures[0])
-            self.assertIn("audit.sentence.queryAlias", failures[0])
-            candidate.write_text(source, encoding="utf-8")
-            self.assertEqual(check_article_style.deprecation_errors(
-                "TypedModel.lean", candidate, os.environ, []), [])
+            self.assertIn("failed to synthesize instance of type class", failures[0])
+            candidate.write_text(source.replace("model queryAlias := rawQuery",
+                'model plain : ObjectId := ⟨"fixture.a"⟩'), encoding="utf-8")
+            self.assertEqual(check_article_style.deprecation_errors("TypedModel.lean", candidate, os.environ), [])
 
     def test_collection_link_stays_on_its_direct_parent(self):
         fixture = ROOT / "tests/fixtures/authoring/syntax/AuthorMinimalArticle.lean"
-        source = fixture.read_text(encoding="utf8")
-        marker = '      | CCONJ "&"'
-        # Run mutations on the two actual declarations under test. Unrelated
-        # examples also contain "&", including a non-collection use.
-        def declaration(name):
-            start = source.index(f"formalized_article {name} ")
-            return source[start:source.index("formalized_article ", start + 1)]
-
-        group = declaration("collectionExample")
-        # Keep imports, namespace and edition setup, not the #guard_msgs
-        # wrapper preceding the first deliberately invalid article. Slicing
-        # at the first raw keyword would silently turn the positive example
-        # into a wrapped negative case.
-        prelude_end = source.index("\n-- Local evidence groups")
-        source = (source[:prelude_end] + "\n" + group
-                  + declaration("reviewedExample") + "\nend CnLaw.AuthorMinimalArticle\n")
-        self.assertEqual(group.count(marker), 1)
+        original = fixture.read_text(encoding="utf8")
+        def declaration(name, stop):
+            start = original.index(f"formalized_article {name} ")
+            return original[start:original.index(stop, start)]
+        group = declaration("collectionExample", "\nexample : ((grouped.components")
+        reviewed = declaration("reviewedExample", "\n#guard described.components")
+        # The static source has an actual direct conjunction, not an eagerly
+        # generated collection binding. Keep explicit lexical references distinct.
+        header = r'''import CnLaw.Kernel.Syntax.Article
+import CnLaw.Kernel.Syntax.Source.Changes
+import CnLaw.Kernel.Syntax.Source.EditionRegistry
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects
+namespace FixtureCheck
+edition_family for registered "fixture-author-minimal" titled "Minimal fixture" where
+  enacted ("2020-01-01", 20200101)
+'''
+        checks = r'''private def directGroup (a : Article Edition Label Bindings) (word : String) : Bool :=
+  (show Option Bool from do
+    let [s] := a.sentences | none
+    let t ← (a.plan s >>= (·.treeAt .enacted2020)).toOption
+    let ids := (List.range t.index.nodes.size).filter fun id =>
+      (t.index.nodes[id]?).any (fun node => node.row.shape == .token word)
+    let [id] := ids | none
+    let [parent] := t.index.nodes.toList.filter (·.children.contains id) | none
+    let [left,link,right] := parent.children | none
+    let l ← t.index.nodes[left]?
+    let c ← t.index.nodes[link]?
+    let r ← t.index.nodes[right]?
+    return link == id && parent.row.grammar.category == .lex .NOUN &&
+      l.row.shape == .token "A" && c.row.shape == .token word &&
+      c.row.grammar.references.isEmpty && r.row.shape == .token "B" &&
+      r.row.grammar.dependency == some .conj).getD false
+#guard directGroup collectionExample "&"
+#guard directGroup reviewedExample "+"
+#guard (collectionExample.sentences.flatMap (·.rows)).any fun row =>
+  row.row.shape == .token "or" && row.row.grammar.references == [.term `grouped.first]
+end FixtureCheck
+'''
+        source = header + group + "\n" + reviewed + "\n" + checks
         build_fixture_imports(source)
-
-        def change_group(old, new):
-            self.assertEqual(group.count(old), 1)
-            return source.replace(group, group.replace(old, new))
-
+        marker = '      | CCONJ "&"'
         with tempfile.TemporaryDirectory() as folder:
             candidate = Path(folder) / "Link.lean"
-            candidate.write_text(source, encoding="utf8")
-            positive = subprocess.run(["lake", "env", "lean", str(candidate)], cwd=ROOT,
+            def compile_fixture(text):
+                candidate.write_text(text, encoding="utf8")
+                return subprocess.run(["lake", "env", "lean", str(candidate)], cwd=ROOT,
                                       capture_output=True, text=True)
-            self.assertEqual(positive.returncode, 0, positive.stdout + positive.stderr)
-            for header, expected in [("| NOUN as members", 0),
-                                     ("| NOUN as members as other", 1),
-                                     # A grammatical link needs no collection, but it cannot
-                                     # substitute for the explicit typed output tested below.
-                                     ("| NOUN", 0)]:
-                candidate.write_text(change_group("| NOUN as members", header), encoding="utf8")
-                result = subprocess.run([sys.executable, "scripts/verification/article_layer_advisory.py",
-                                         "--bindings", str(candidate)], cwd=ROOT, text=True,
-                                        capture_output=True, check=True)
-                self.assertEqual(result.stdout.count("[CCONJ] &"), expected, result.stdout)
-                if header == "| NOUN":
-                    check = subprocess.run(["lake", "env", "lean", str(candidate)], cwd=ROOT,
-                                           capture_output=True, text=True)
-                    self.assertNotEqual(check.returncode, 0)
-                    self.assertIn("the sentence needs a unique result or a model on the owning phrase", check.stdout)
-            shared = change_group(marker, marker + '\n      | NOUN "head"')
-            candidate.write_text(shared, encoding="utf8")
+            for named in ["| NOUN as members", "| NOUN"]:
+                positive = compile_fixture(source.replace("| NOUN as members", named))
+                self.assertEqual(positive.returncode, 0, positive.stdout + positive.stderr)
+            for invalid in [source.replace(marker, marker + '\n      | NOUN "head"'),
+                            source.replace(marker, '      | NOUN .adjunction\n  ' + marker),
+                            source.replace('      | CCONJ "+", { explanation := "Together." }',
+                                           '      | NOUN .adjunction\n        | CCONJ "+", { explanation := "Together." }')]:
+                self.assertNotEqual(invalid, source)
+                result = compile_fixture(invalid)
+                self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertTrue(any(msg in result.stdout + result.stderr for msg in
+                    ("directGroup", "expected a direct conjunct", "expected one initial member")),
+                    result.stdout + result.stderr)
+            candidate.write_text(source.replace("| NOUN as members", "| NOUN as members as other"), encoding="utf8")
             report = subprocess.run([sys.executable, "scripts/verification/article_layer_advisory.py",
                                      "--bindings", str(candidate)], cwd=ROOT, text=True,
                                     capture_output=True, check=True)
             self.assertIn("[CCONJ] &", report.stdout)
-            nested = change_group(marker, '      | NOUN .adjunction\n  ' + marker)
-            candidate.write_text(nested, encoding="utf8")
-            result = subprocess.run([sys.executable, "scripts/verification/article_layer_advisory.py",
-                                     "--bindings", str(candidate)], cwd=ROOT, text=True,
-                                    capture_output=True, check=True)
-            self.assertIn("[CCONJ] &", result.stdout)
-            result = subprocess.run(["lake", "env", "lean", str(candidate)], cwd=ROOT,
-                                    capture_output=True, text=True)
-            self.assertNotEqual(result.returncode, 0)
-            self.assertIn("expected one initial member", result.stdout)
-            marker = '      | CCONJ "+", { explanation := "Together." }'
-            self.assertEqual(source.count(marker), 1)
-            misplaced = source.replace(marker, '      | NOUN .adjunction\n  ' + marker)
-            candidate.write_text(misplaced, encoding="utf8")
-            result = subprocess.run(["lake", "env", "lean", str(candidate)], cwd=ROOT,
-                                    capture_output=True, text=True)
-            self.assertNotEqual(result.returncode, 0)
-            self.assertIn("expected a direct conjunct", result.stdout)
 
     def test_modifier_does_not_borrow_an_ancestor_attachment(self):
-        source = (ROOT / "tests/fixtures/authoring/syntax/AuthorMinimalArticle.lean").read_text(encoding="utf8")
+        original = (ROOT / "tests/fixtures/authoring/syntax/AuthorMinimalArticle.lean").read_text(encoding="utf8")
         marker = '        | ADP "of"'
-        self.assertEqual(source.count(marker), 1)
-        # Retain the exact source and assertions of the modifier declaration.
-        # Other independent articles are already compiled by the registered
-        # standalone audit; recompiling all of them for each mutation adds no
-        # coverage to this targeted positive/negative control.
-        start = source.index("formalized_article modifierExample ")
-        end = source.index("formalized_article ", start + 1)
-        prelude_end = source.index("\n-- Local evidence groups")
-        source = source[:prelude_end] + "\n" + source[start:end] + "\nend CnLaw.AuthorMinimalArticle\n"
+        start = original.index("formalized_article modifierExample ")
+        end = original.index("\nexample : qualified.model", start)
+        article = original[start:end].replace("    model headValue : ObjectId := qualified.target\n", "")
+        # The selected source index retains the head, its local attachment,
+        # and actual identity at both occurrences; no materialized model field.
+        header = r'''import CnLaw.Kernel.Syntax.Article
+import CnLaw.Kernel.Syntax.Source.Changes
+import CnLaw.Kernel.Syntax.Source.EditionRegistry
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects
+namespace FixtureCheck
+edition_family for registered "fixture-author-minimal" titled "Minimal fixture" where
+  enacted ("2020-01-01", 20200101)
+'''
+        proof = r'''private def localModifier : Bool := (show Option Bool from do
+  let [s] := modifierExample.sentences | none
+  let tree ← (modifierExample.plan s >>= (·.treeAt .enacted2020)).toOption
+  let idx := tree.index
+  let some entity := idx.named.get? `qualified.entity | none
+  let some target := idx.named.get? `qualified.target | none
+  let some a := idx.nodes[entity]? | none
+  let some b := idx.nodes[target]? | none
+  let [modifier] := idx.nodes.toList.filter (·.children.contains entity) | none
+  let [adp,member,particle] := modifier.children | none
+  let ofNode ← idx.nodes[adp]?
+  let xNode ← idx.nodes[particle]?
+  let [host] := idx.nodes.toList.filter (·.children.contains target) | none
+  let [modifierId,headId] := host.children | none
+  let modifierAt ← idx.nodes[modifierId]?
+  return member == entity && headId == target && modifierAt.children == modifier.children &&
+    modifier.row.grammar.adjunction && !b.row.grammar.adjunction &&
+    ofNode.row.shape == .token "of" && xNode.row.shape == .token "x" &&
+    (a.row.value.bind List.head?).bind (·.identity) == some ⟨"fixture.a"⟩ &&
+    (b.row.value.bind List.head?).bind (·.identity) == some ⟨"fixture.b"⟩).getD false
+#guard localModifier
+end FixtureCheck
+'''
+        source = header + article + "\n" + proof
         self.assertEqual(source.count(marker), 1)
         build_fixture_imports(source)
         nested = source.replace(marker, '        | NOUN\n  ' + marker)
@@ -228,9 +248,10 @@ class ArticleBoundary(unittest.TestCase):
                                         capture_output=True, text=True)
                 if count:
                     self.assertNotEqual(result.returncode, 0)
-                    self.assertIn("qualified.components", result.stdout)
+                    self.assertTrue(any(msg in result.stdout + result.stderr for msg in
+                        ("localModifier", "expected one head")), result.stdout + result.stderr)
                 else:
-                    self.assertEqual(result.returncode, 0, result.stdout)
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_legacy_is_exact_and_single_use(self):
         row = dict(path="A.lean", line=12, command="def old := 1")
@@ -552,62 +573,72 @@ run_cmd do
         header = (ROOT / "tests/fixtures/authoring/editions/RetainedWindows.lean").read_text(
             encoding="utf-8").split("namespace IndexShadow", 1)[0]
         build_fixture_imports(header)
-        source = header + r'''
-formalized_article demo retained_from .amended2004 where
-  | S origin source 1 "1" ({ conclusion := "定义", scopeNote := "示例", value := some exampleTerm })
+        # A lexical reference retains its own occurrence and resolves actual
+        # members from the selected source. Never generate a copied list.
+        body = r'''formalized_article demo retained_from .amended2004 where
+  | S origin source 1 "1"
     | NOUN retained_from .amended2004 export_term exampleTerm
-      | NOUN "甲" =>
-          model firstPart : CnLaw.Objects.ObjectId := ⟨"a"⟩ => { explanation := "甲" }
-      | NOUN "乙" =>
-          model secondPart : CnLaw.Objects.ObjectId := ⟨"b"⟩ => { explanation := "乙" }
+      | NOUN "甲" => model firstPart : ObjectId := ⟨"a"⟩ => { explanation := "甲" }
+      | CCONJ "和"
+      | NOUN "乙" .conj => model secondPart : ObjectId := ⟨"b"⟩ => { explanation := "乙" }
     | PUNCT "。"
-  | S reused source 1 "2" ({ conclusion := "复用", scopeNote := "示例", value := some exampleTerm })
-    | NOUN "甲乙" retained_from .amended2004 use_term origin.exampleTerm
+  | S reused source 1 "2"
+    | NOUN "甲和乙" retained_from .amended2004 => use_term origin.exampleTerm as cited => { explanation := "复用" }
     | PUNCT "。"
-#guard [Edition.amended2004, .amended2018].all fun e =>
-  (reused.modelAt e).any (·.expected == [⟨"a"⟩, ⟨"b"⟩])
+private def collectionChecks (e : Edition) : Bool := (show Option Bool from do
+  let db ← fixture demo fun owner edition => do
+    guard (twoEditions.contains edition)
+    if owner == `origin then return (1,"1","甲和乙。")
+    if owner == `reused then return (1,"2","甲和乙。")
+    none
+  let s ← (db.atEdition (demo.key `reused) e).toOption
+  let hit ← (query s `reused.cited).toOption
+  let link ← (hit.cursor.resolve `origin.exampleTerm).toOption
+  let group ← link.origin.projectedGroup
+  let ids ← group.members.mapM (·.identity)
+  -- A lexical reference has its own source occurrence, not copied members.
+  return link.targetKey == demo.key `origin && link.target.edition == e &&
+    link.origin.spelling == "甲和乙" && hit.cursor.spelling == "甲和乙" &&
+    link.origin.node.row.grammar.category == .lex .NOUN &&
+    hit.cursor.node.row.grammar.category == .lex .NOUN &&
+    hit.cursor.node.children.isEmpty && ids == [⟨"a"⟩,⟨"b"⟩]).getD false
+#guard twoEditions.all collectionChecks
 '''
-        for old, new, expected in [
-            ("", "", None),
-            ("2004 use_term", "2018 use_term", "different category or edition window"),
-            ('NOUN "甲乙"', 'VERB "甲乙"', "different category or edition window"),
-            ('"甲乙"', '"甲"', "differs from its exported spelling"),
-            ('"甲乙"', '"甲甲"', "differs from its exported spelling"),
-            ('"甲乙"', '"乙甲"', "differs from its exported spelling"),
-            ("origin.exampleTerm", 'origin.exampleTerm, { model := "替换" }', "only a local description"),
-            ("origin.exampleTerm", 'origin.exampleTerm, { description := "此处的用法" }', None),
-            ("origin.exampleTerm", "origin.missing", "one earlier exported collection"),
-        ]:
-            with self.subTest(change=new):
-                fixture = source.replace(old, new)
-                if "此处的用法" in new:
-                    fixture += r'''
-#guard demo.reviewProjection.get.sentences.any fun row =>
-  row.tree.children.any fun node =>
-    (node.value.cat.review.any (·.description == "此处的用法")) && node.children.length == 2
-'''
-                result = subprocess.run(["lake", "env", "lean", "--stdin"], cwd=ROOT,
-                                        input=fixture, capture_output=True, encoding="utf-8")
-                if expected is None:
-                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-                else:
-                    self.assertNotEqual(result.returncode, 0)
-                    self.assertIn(expected, result.stdout + result.stderr)
-
-
-        # A lexical modifier is paired with the unique head, even when printed first.
-        adjective = source.replace('NOUN "甲"', 'ADJ "甲" .amod').replace(
-            'some exampleTerm', 'exampleTerm').replace('[⟨"a"⟩, ⟨"b"⟩]', '(⟨"b"⟩, ⟨"a"⟩)')
-        for tag, error in [('NOUN', None), ('VERB', "expected one head")]:
-            with self.subTest(head=tag):
-                fixture = adjective.replace('NOUN "乙"', tag + ' "乙"')
-                result = subprocess.run(["lake", "env", "lean", "--stdin"], cwd=ROOT,
-                                        input=fixture, capture_output=True, encoding="utf-8")
-                if error:
-                    self.assertNotEqual(result.returncode, 0)
-                    self.assertIn(error, result.stdout + result.stderr)
-                else:
-                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        variants = [
+            ("Correct", body, True),
+            ("WrongEdition", body.replace('retained_from .amended2004 => use_term', 'retained_from .amended2018 => use_term'), False),
+            ("WrongCategory", body.replace('NOUN "甲和乙"', 'VERB "甲和乙"'), False),
+            ("Shorter", body.replace('NOUN "甲和乙"', 'NOUN "甲"'), False),
+            ("Duplicated", body.replace('NOUN "甲和乙"', 'NOUN "甲甲乙"'), False),
+            ("Swapped", body.replace('NOUN "甲和乙"', 'NOUN "乙和甲"'), False),
+            ("Missing", body.replace('origin.exampleTerm as cited', 'origin.missing as cited'), False),
+            ("Description", body.replace('{ explanation := "复用" }', '{ description := "此处的用法" }'), True),
+        ]
+        # A lexical modifier belongs to its exact nominal head, not a tuple.
+        adjective = body.replace('NOUN "甲" =>', 'ADJ "甲" .amod =>').replace(
+            '      | CCONJ "和"\n', '').replace('NOUN "乙" .conj =>', 'NOUN "乙" =>').replace(
+            '甲和乙', '甲乙').replace(
+            '  let group ← link.origin.projectedGroup\n  let ids ← group.members.mapM (·.identity)',
+            '  let head ← (link.origin.nominalHead).toOption\n'
+            '  let [qualifier] ← (link.origin.nominalDependents (· == .amod)).toOption | none\n'
+            '  guard (head.node.row.grammar.category == .lex .NOUN && head.spelling == "乙" && qualifier.spelling == "甲")\n'
+            '  let ids ← [qualifier, head].mapM (·.identity)')
+        variants.extend([("NominalModifier", adjective, True),
+                         ("WrongHead", adjective.replace('NOUN "乙" =>', 'VERB "乙" =>'), False)])
+        # One shared import/domain; the negative semantic cases explicitly
+        # prove their guards false rather than recompiling every module.
+        combined = header + "\n".join("namespace " + name + "\n" +
+            (code if expected else code.replace("#guard twoEditions.all collectionChecks",
+                                               "#guard !(twoEditions.all collectionChecks)")) +
+            "\nend " + name for name, code, expected in variants) + "\n"
+        result = subprocess.run(["lake", "env", "lean", "--stdin"], cwd=ROOT,
+                                input=combined, capture_output=True, encoding="utf-8")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        override = header + body.replace('{ explanation := "复用" }', '{ model := "替换" }')
+        result = subprocess.run(["lake", "env", "lean", "--stdin"], cwd=ROOT,
+                                input=override, capture_output=True, encoding="utf-8")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("unsupported semantic annotation in static source", result.stdout + result.stderr)
 
     def test_first_conjunct_enters_and_leaves_the_export(self):
         # Use the formal-tree address and the compiled payload reader. A word still
@@ -626,12 +657,27 @@ formalized_article demo retained_from .amended2004 where
             { explanation := "仅旧版参与本组。", value := .term aid }
     | NOUN "互助" retained_from .amended2018
     | ADJ retained_from .amended2018
-      | ADJ "和谐",
-          { explanation := "单独绑定新版原词。", value := .term (⟨"harmony"⟩ : CnLaw.Objects.ObjectId) }
+      | ADJ "和谐" =>
+          model harmony : ObjectId := ⟨"harmony"⟩ =>
+            { explanation := "单独绑定新版原词。", value := .term harmony }
     | NOUN "关系"
     | PUNCT "。"
-#guard (varied.modelAt .amended2004).any (·.expected == [⟨"unity"⟩, ⟨"aid"⟩])
-#guard (varied.modelAt .amended2018).any (·.expected == [⟨"unity"⟩])
+private def reverseChecks : Option Bool := do
+  let db ← fixture archived fun owner e => do
+    guard (twoEditions.contains e)
+    if owner == `anchorClause then return (4,"1","列明事项。")
+    else if owner == `varied then
+      return (4,"1",if e == .amended2018 then "例示平等团结互助和谐关系。" else "例示平等、团结、互助关系。")
+    else none
+  for e in twoEditions do
+    let s ← (db.atEdition (archived.key `varied) e).toOption
+    let q ← (query s `varied.qualities).toOption
+    let members := q.cursor.coordination.map (·.members) <|> q.cursor.children
+    let ids ← (← members).mapM Cursor.identity
+    guard (ids == (if e == .amended2018 then [⟨"unity"⟩] else [⟨"unity"⟩,⟨"aid"⟩]) &&
+      (query s `varied.aid).toOption.isSome == (e == .amended2004))
+  return true
+#guard reverseChecks == some true
 '''
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "WindowExport.lean"

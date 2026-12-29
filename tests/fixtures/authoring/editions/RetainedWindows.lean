@@ -1,15 +1,32 @@
-import CnLaw.Kernel.Syntax.Query.SourceQueries.Cases
-import CnLaw.Kernel.Syntax.Source.SentenceAddress
 import CnLaw.Kernel.Syntax.Article
 import CnLaw.Kernel.Syntax.Source.EditionRegistry
+import CnLaw.Kernel.Syntax.Reference.Selected
+import CnLaw.Kernel.Syntax.Tree.Nominal
 
-open CnLaw CnLaw.Syntax CnLaw.LegalModel
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects
 
 edition_family for registered "fixture-edition-windows" titled "合成版本夹具" where
   enacted ("2000-01-01", 20000101)
   amended ("2003-03-29", 20030329)
   amended ("2004-03-14", 20040314)
   amended ("2018-03-11", 20180311)
+
+private abbrev Input := Article Edition Label Bindings
+
+private def twoEditions : List Edition := [.amended2004, .amended2018]
+
+-- The synthetic corpus is deliberately separate from the author command.
+private def fixture (a : Input) (print : Lean.Name → Edition → Option (ArticleId × String × String)) :
+    Option (Registry Edition) := do
+  let pin := fun (id : ProvisionId) (e : Edition) => do
+    let sentence ← a.sentences.find? fun s => a.key s.owner == id
+    let ref ← editionFamily.reference? e
+    let (number,paragraph,text) ← print sentence.owner e
+    return (⟨id,⟨"fixture","digest",number,[← paragraph.toNat?]⟩,.paragraph paragraph,
+      LawSource.SourceText.inEdition ref number paragraph text⟩ : Site)
+  (registry editionFamily.reference? (fun id ref => do
+    let e ← articleOrdinals.editions.find? fun e => editionFamily.reference? e == some ref
+    pin id e) pin [a]).toOption
 
 namespace IndexShadow
 
@@ -23,10 +40,10 @@ private def varied.articleSentenceIndex : CnLaw.LawSource.PrintedSentenceIndex :
 formalized_article archived retained_from .amended2004 where
   | S anchorClause source 4 "1"
     | NOUN "列明事项" =>
-        model marker : String := "anchor" =>
+        model marker : ObjectId := ⟨"anchor"⟩ =>
           { explanation := "只核对地址。", value := .term marker }
     | PUNCT "。"
-  | S varied source 4 "1" ({ conclusion := "档案定位", scopeNote := "测试", value := some qualities })
+  | S varied source 4 "1" ({ conclusion := "档案定位", scopeNote := "测试" })
     | NOUN "例示平等"
     | PUNCT "、" through .amended2004
     | NOUN "团结"
@@ -42,166 +59,106 @@ formalized_article archived retained_from .amended2004 where
     | PUNCT "。"
 
   | S laterOnly source 4 "2" retained_from .amended2018
-    | NOUN "另列事项" => model laterMarker : String := "later" => { explanation := "另有生效范围。", value := .term laterMarker }
+    | NOUN "另列事项" => model laterMarker : ObjectId := ⟨"later"⟩ => { explanation := "另有生效范围。", value := .term laterMarker }
     | PUNCT "。"
 
--- Default articles share one instrument-level evidence domain. Explicit input
--- is a separate declaration, even when the author chooses the same evidence.
-formalized_article sibling retained_from .amended2004 where
-  | S siblingClause source 9 "1"
-    | NOUN "另一个条文" => model siblingMarker : String := "sibling" => { explanation := "同一法律。", value := .term siblingMarker }
-    | PUNCT "。"
+private def indexChecks : Option Bool := do
+  let db ← fixture archived fun owner e => do
+    guard (twoEditions.contains e)
+    if owner == `anchorClause then return (4,"1","列明事项。")
+    else if owner == `varied then
+      return (4,"1", if e == .amended2018 then "例示平等团结互助和谐关系。" else "例示平等、团结、互助关系。")
+    else if owner == `laterOnly && e == .amended2018 then return (4,"2","另列事项。")
+    else none
+  let key := archived.key `varied
+  for e in twoEditions do
+    let s ← (db.atEdition key e).toOption
+    let q ← (query s `varied.qualities).toOption
+    let members := q.cursor.coordination.map (·.members) <|> q.cursor.children
+    let ids ← (← members).mapM Cursor.identity
+    guard (s.record.site.source.provision.paragraph == "1" &&
+      ids == (if e == .amended2018 then [⟨"aid"⟩,⟨"harmony"⟩] else [⟨"aid"⟩]))
+    if e == .amended2018 then
+      let h ← (query s `varied.harmony).toOption
+      let row := h.node.row
+      let wrong := {row with grammar := {row.grammar with dependency := some .obj}}
+      let changed ← certify (s.record.tree.rows.set h.id wrong)
+      guard (q.cursor.coordination.isSome && changed.index.text == s.record.tree.index.text &&
+        !validate s s.record.site changed.rows)
+    else guard ((query s `varied.harmony).toOption.isNone && q.cursor.coordination.isNone)
+  let index := articlePreparedWindows.windowIndex twoEditions
+  let read := fun e => (db.atEdition key e).toOption.map (·.record.tree.index.text)
+  guard (index.queryAt? read 20040313 == none &&
+    index.queryAt? read 20040314 == some "例示平等、团结、互助关系。" &&
+    index.queryAt? read 20180310 == some "例示平等、团结、互助关系。" &&
+    index.queryAt? read 20180311 == some "例示平等团结互助和谐关系。")
+  return (db.atEdition (archived.key `anchorClause) .amended2004).toOption.isSome &&
+    (db.atEdition (archived.key `laterOnly) .amended2004).toOption.isNone &&
+    (db.atEdition (archived.key `laterOnly) .amended2018).toOption.isSome
 
-formalized_article explicitDomain retained_from .amended2018 in editionFamily with_windows articleEditionDefaults.windows where
-  | S explicitClause source 10 "1"
-    | NOUN "另一范围" => model explicitMarker : String := "explicit" => { explanation := "独立输入。", value := .term explicitMarker }
-    | PUNCT "。"
-
--- Same-scope generated declarations must reference the one article index,
--- not regenerate an equivalent but independently evaluated index.
-open Lean in
-run_cmd do
-  let some law1 := (← getConstInfo ``archived.preparedWindowLookup).value? | throwError "no article domain"
-  let some law2 := (← getConstInfo ``sibling.preparedWindowLookup).value? | throwError "no sibling domain"
-  let some distinct := (← getConstInfo ``explicitDomain.preparedWindowLookup).value? | throwError "no explicit domain"
-  unless law1.isConstOf ``articlePreparedWindows && law2.isConstOf ``articlePreparedWindows &&
-      !distinct.isConstOf ``articlePreparedWindows do
-    throwError "default articles must share instrument evidence without aliasing explicit inputs"
-  let some first := (← getConstInfo ``anchorClause.editionWindowIndex).value? | throwError "no first index"
-  let some second := (← getConstInfo ``varied.editionWindowIndex).value? | throwError "no second index"
-  let some scopedIndex := (← getConstInfo ``laterOnly.editionWindowIndex).value? | throwError "no scoped index"
-  unless first.isConstOf ``archived.editionWindowIndex && second.isConstOf ``archived.editionWindowIndex do
-    throwError "same-scope sentences do not share their article index"
-  let args := scopedIndex.getAppArgs
-  unless scopedIndex.isAppOf ``CnLaw.Edition.PreparedWindowLookup.windowIndex && args.size >= 2 &&
-      args[args.size - 2]!.isConstOf ``archived.preparedWindowLookup do
-    throwError "explicit source scope does not reuse prepared evidence"
-  let some retained := (← getConstInfo ``archived.retainedEditions).value? | throwError "no retained editions"
-  let some window := (← getConstInfo ``archived.retainedWindow).value? | throwError "no retained window"
-  let some domain := (← getConstInfo ``varied.editionOrdinalDomain).value? | throwError "no ordinal domain"
-  for value in [retained, window, domain, scopedIndex] do
-    unless value.getUsedConstants.contains ``archived.preparedWindowLookup do
-      throwError "a generated range or ordinal domain rebuilt evidence rather than referencing the shared domain"
-  let some pointScope := (← getConstInfo ``varied.queryScope).value? | throwError "no query scope"
-  let some pointReader := (← getConstInfo ``varied.queryAt).value? | throwError "no query reader"
-  unless pointScope.getUsedConstants.contains ``varied.editionOrdinalDomain &&
-      pointScope.getUsedConstants.contains ``archived.preparedWindowLookup &&
-      pointReader.getUsedConstants.contains ``varied.queryScope do
-    throwError "actual point reader does not reuse the selected source's indexed membership"
-  let some treeValue := (← getConstInfo ``varied.retainedSyntax).value? | throwError "no retained syntax"
-  unless treeValue.getUsedConstants.contains ``varied.editionOrdinalDomain do
-    throwError "retained nodes do not share the sentence ordinal domain"
-#guard varied.editionOrdinalDomain.ordinals.ordinal? .amended2004 == some 0
-#guard varied.editionOrdinalDomain.ordinals.ordinal? .amended2018 == some 1
-#guard varied.editionOrdinalDomain.ordinals.ordinal? .enacted2000 == none
--- String-backed edition keys must also reduce in trusted kernel proofs.
-example : varied.editionOrdinalDomain.ordinals.ordinal? .amended2018 = some 1 := by decide
-example : varied.editionOrdinalDomain.ordinals.ordinal? .enacted2000 = none := by decide
-example : (archived.preparedWindowLookup.retainedWindow? [.amended2004, .amended2018]).isSome = true := by decide
-example : archived.preparedWindowLookup.recordedFrom .amended2004 = [.amended2004, .amended2018] := by decide
-example : (articlePreparedWindows.windowForReference? ⟨"another-law", "2018-03-11"⟩).isNone = true := by decide
-example : (articlePreparedWindows.windowForReference? ⟨"fixture-edition-windows", "2018-03-11"⟩).isSome = true := by decide
-#guard (siblingClause.queryAtDay 20040314).isSome
-#guard (explicitClause.queryAtDay 20040314).isNone && (explicitClause.queryAtDay 20180311).isSome
-#guard (laterOnly.queryAtDay 20040314).isNone
-#guard (laterOnly.queryAtDay 20180311).isSome
-
-#guard [Edition.amended2004, .amended2018].all fun edition =>
-  (varied.readingAt edition).any (·.source.provision.paragraph == "1")
-
--- The stable identifier survives the change from a single nominal to a
--- coordination. Removing the dependency from the selected tree alone is invalid.
-#guard (varied.modelAt .amended2004).any (·.expected == [⟨"aid"⟩])
-#guard (varied.modelAt .amended2018).any (·.expected == [⟨"aid"⟩, ⟨"harmony"⟩])
-#guard (varied.retainedSyntax .amended2004).join.any fun tree =>
-  tree.layout.requiredAnchors == [⟨`aid, .nominal⟩] &&
-  varied.aidAtNode tree == some (some ⟨"aid"⟩) && varied.harmonyAtNode tree == some none
-#guard (varied.retainedSyntax .amended2018).join.any fun tree =>
-  let changed : ClauseTree ReviewTypeBinding := tree.fold fun label children =>
-    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
-    if label.cat.anchor.any (·.slot == `harmony) then node.withDependency .obj else node
-  tree.layout.requiredAnchors == [⟨`aid, .coordination⟩, ⟨`harmony, .coordination⟩] &&
-  varied.aidAtNode tree == some (some ⟨"aid"⟩) && varied.harmonyAtNode tree == some (some ⟨"harmony"⟩) &&
-  (varied.aidAtNode changed).isNone && (varied.retainedSource.evaluate .amended2018 changed).isNone
-
--- The compiler-generated time query must choose the operative version before
--- selecting the actual native tree: fixed and varying models share the path.
-#guard (varied.queryAtDay 20040313).isNone
-#guard (varied.queryAtDay 20040314).any (fun q => q.value.expected == [⟨"aid"⟩])
-#guard (varied.queryAtDay 20180310).any (fun q => q.value.expected == [⟨"aid"⟩])
-#guard (varied.queryAtDay 20180311).any (fun q => q.value.expected == [⟨"aid"⟩, ⟨"harmony"⟩])
-#guard (anchorClause.queryAtDay 20180311).isSome
-#guard (varied.queryAtDay 20180311).any fun q =>
-  (varied.queryAt .amended2018).any fun same => q.reading.source == same.reading.source
--- Instrument the actual generated reader through the same route used by queryAtDay.
-private def generatedPointCount : IO Unit := do
-  let calls ← IO.mkRef (0 : Nat)
-  let read := fun e => do
-    calls.modify (· + 1)
-    pure ((varied.queryAt e).map (·.value.expected))
-  let chosen ← varied.editionWindowIndex.queryAtM read 20180311
-  unless chosen == (varied.queryAtDay 20180311).map (·.value.expected) &&
-      (← calls.get) == 1 do throw (IO.userError "generated date reader invoked wrong number of times")
-  let absent ← varied.editionWindowIndex.queryAtM read 20040313
-  unless absent.isNone && (← calls.get) == 1 do throw (IO.userError "out of scope date evaluated a reader")
-#eval generatedPointCount
+#guard indexChecks == some true
 end IndexShadow
 
 namespace ReorderedModifiers
 
--- Synthetic readings on two registered test dates only. The text is fictional.
-private def evidenceAt (e : Edition) : Option ConceptReading := do
-  let ref ← editionFamily.reference? e
-  let text := if e == .amended2004 then "平等团结互助和谐关系。" else "平等互助团结和谐关系。"
-  pure { source := LawSource.SourceText.inEdition ref 4 "1" text
-         methods := [.literal], conclusion := "测试换序", scopeNote := "隔离示例" }
-
-private def plan : RetainedInterpretation Edition ReviewTypeBinding (List Terminology.TermId) where
-  conclusion := "比较两版的词序。"
-  scopeNote := "隔离示例"
-  evaluate := fun e tree => do
-    let reading ← evidenceAt e
-    let [noun, _] := tree.children | none
-    let [modifier, _] := noun.children | none
-    let .phrase { linguistic := some (.lex .NOUN), .. } .adjunction := modifier.value | none
-    return (ClauseTree.termEntries reading.source 0 modifier).2.map (·.term)
-
+-- Definitions remain active in a distinct source sentence in both editions.
+-- The changing printings cite those stable identities; an expired definition
+-- cannot silently be resurrected merely because its name is still present.
 formalized_article reordered retained_from .amended2004 where
-  | S qualities source 4 "1" plan
+  | S origins source 4 "2"
+    | ADJ "平等" export_term equal => { explanation := "第一项。" }
+    | NOUN "团结" export_term unity => { explanation := "第二项。" }
+    | NOUN "互助" export_term aid => { explanation := "第三项。" }
+    | ADJ "和谐" export_term harmony => { explanation := "第四项。" }
+    | PUNCT "。"
+  | S qualities source 4 "1"
     | NOUN
       | NOUN .adjunction retained_from .amended2004 through .amended2004
-        | ADJ "平等" export_term equal =>
-            ClauseTree.word { explanation := "仅核对并列成分。", value := .term qualities.equal }
-        | NOUN "团结" .conj export_term unity =>
-            ClauseTree.word { explanation := "仅核对并列成分。", value := .term qualities.unity }
-        | NOUN "互助" .conj export_term aid =>
-            ClauseTree.word { explanation := "仅核对并列成分。", value := .term qualities.aid }
-        | ADJ "和谐" .conj export_term harmony =>
-            ClauseTree.word { explanation := "仅核对并列成分。", value := .term qualities.harmony }
+        | ADJ "平等" => use_term origins.equal => { explanation := "第一项。" }
+        | NOUN "团结" .conj => use_term origins.unity => { explanation := "第二项。" }
+        | NOUN "互助" .conj => use_term origins.aid => { explanation := "第三项。" }
+        | ADJ "和谐" .conj => use_term origins.harmony => { explanation := "第四项。" }
       | NOUN .adjunction retained_from .amended2018
-        | ADJ "平等" => use_term qualities.equal =>
-            ClauseTree.word { explanation := "仅核对并列成分。", value := .term qualities.equal }
-        | NOUN "互助" .conj => use_term qualities.aid =>
-            ClauseTree.word { explanation := "仅核对并列成分。", value := .term qualities.aid }
-        | NOUN "团结" .conj => use_term qualities.unity =>
-            ClauseTree.word { explanation := "仅核对并列成分。", value := .term qualities.unity }
-        | ADJ "和谐" .conj => use_term qualities.harmony =>
-            ClauseTree.word { explanation := "仅核对并列成分。", value := .term qualities.harmony }
+        | ADJ "平等" => use_term origins.equal => { explanation := "第一项。" }
+        | NOUN "互助" .conj => use_term origins.aid => { explanation := "第二项。" }
+        | NOUN "团结" .conj => use_term origins.unity => { explanation := "第三项。" }
+        | ADJ "和谐" .conj => use_term origins.harmony => { explanation := "第四项。" }
       | NOUN "关系"
     | PUNCT "。"
 
--- Compare the declared window, the selected tree and the independent test printing.
-#guard reordered.retainedEditions == [.amended2004, .amended2018] &&
-  (qualities.modelAt .amended2004).map (·.expected) ==
-    some [qualities.equal, qualities.unity, qualities.aid, qualities.harmony] &&
-  (qualities.modelAt .amended2018).map (·.expected) ==
-    some [qualities.equal, qualities.aid, qualities.unity, qualities.harmony] &&
-  (qualities.readingAt .amended2004).map (·.source.quotation) ==
-    (evidenceAt .amended2004).map (·.source.quotation) &&
-  (qualities.readingAt .amended2018).map (·.source.quotation) ==
-    (evidenceAt .amended2018).map (·.source.quotation) &&
-  (qualities.termOccurrencesAt .amended2004).all (·.declaresTerm) &&
-  (qualities.termOccurrencesAt .amended2018).all (!·.declaresTerm)
+private def evidenceAt (e : Edition) : String :=
+  if e == .amended2004 then "平等团结互助和谐关系。" else "平等互助团结和谐关系。"
+
+private def ordered : Option Bool := do
+  let db ← fixture reordered fun owner e => do
+    guard (twoEditions.contains e)
+    if owner == `origins then return (4,"2","平等团结互助和谐。")
+    else if owner == `qualities then return (4,"1",evidenceAt e)
+    else none
+  let source := reordered.key `origins
+  let key := reordered.key `qualities
+  let active := reordered.domain.editions.filter fun e =>
+    (reordered.domain.ordinal? e).any reordered.scope.contains
+  guard (active == twoEditions)
+  for e in twoEditions do
+    let definition ← (db.atEdition source e).toOption
+    let selected ← (db.atEdition key e).toOption
+    let defs ← definition.declarations.toOption
+    let uses ← selected.termUses.toOption
+    let root ← (query selected `qualities).toOption
+    let some [noun,_] := root.cursor.children | none
+    let some [modifier,_] := noun.children | none
+    guard (modifier.node.row.grammar.adjunction)
+    let ids := fun (names : List Lean.Name) => names.map fun name => declarationId source (`origins ++ name)
+    let expected := if e == .amended2004 then [`equal,`unity,`aid,`harmony] else [`equal,`aid,`unity,`harmony]
+    guard (defs.all (·.declaresTerm) && uses.all (!·.declaresTerm) &&
+      defs.map (·.term) == ids [`equal,`unity,`aid,`harmony] &&
+      uses.map (·.term) == ids expected && uses.map (·.firstToken) == [0,1,2,3] &&
+      selected.record.site.source.quotation == evidenceAt e &&
+      selected.record.tree.index.text == evidenceAt e)
+  return true
+
+#guard ordered == some true
 
 end ReorderedModifiers
 
@@ -210,8 +167,7 @@ namespace QualifiedNominalWindows
 open CnLaw.Objects in
 formalized_article qualifiedArticle retained_from .amended2004 where
   | S qualifiedScope source 17 "1"
-      ({ conclusion := "版次所列类别", scopeNote := "通用名词修饰模型",
-         value := some (base.head, extension.map SourceNominalFrame.head) })
+      ({ conclusion := "版次所列类别", scopeNote := "通用名词修饰模型" })
     | NOUN as base
       | ADJ "普通" .amod => model baseQualifier : ObjectId := ⟨"fixture.baseQualifier"⟩ =>
           { explanation := "已有的限定" }
@@ -226,20 +182,31 @@ formalized_article qualifiedArticle retained_from .amended2004 where
             { explanation := "后续版次的对象" }
     | PUNCT "。"
 
-#guard (qualifiedScope.modelAt .amended2004).any (fun m => m.expected == (⟨"fixture.baseHead"⟩, none)) &&
-  (qualifiedScope.modelAt .amended2018).any (fun m => m.expected == (⟨"fixture.baseHead"⟩, some ⟨"fixture.extraHead"⟩))
-#guard (qualifiedScope.extension.queryAt .amended2004).isNone &&
-  (qualifiedScope.extension.queryAt .amended2018).any (fun query =>
-    (query.evaluate SourceNodeCase.selected).toOption.any (fun result =>
-      result.model.expected.head == ⟨"fixture.extraHead"⟩ &&
-      result.model.expected.qualifiers == [⟨"fixture.extraQualifier"⟩]))
-
-#guard (qualifiedScope.retainedSyntax .amended2018).join.any fun original =>
-  let changed : ClauseTree ReviewTypeBinding := original.fold fun label children =>
-    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
-    if label.cat.fields.contains ``qualifiedScope.extraQualifier then node.withDependency .obj else node
-  changed.components.map (·.text) == original.components.map (·.text) &&
-  (qualifiedScope.retainedSource.evaluate .amended2018 changed).isNone
+private def checkNominal : Option Bool := do
+  let db ← fixture qualifiedArticle fun owner e => do
+    guard (owner == `qualifiedScope && twoEditions.contains e)
+    return (17,"1",if e == .amended2018 then "普通人员、特殊人员。" else "普通人员。")
+  let key := qualifiedArticle.key `qualifiedScope
+  for e in twoEditions do
+    let s ← (db.atEdition key e).toOption
+    let base ← (query s `qualifiedScope.base).toOption
+    let head ← base.cursor.nominalHead.toOption
+    guard (head.identity == some ⟨"fixture.baseHead"⟩)
+    if e == .amended2018 then
+      let extra ← (query s `qualifiedScope.extension).toOption
+      let head ← extra.cursor.nominalHead.toOption
+      let qualifiers ← (extra.cursor.nominalDependents (· == .amod)).toOption
+      guard (head.identity == some ⟨"fixture.extraHead"⟩ &&
+        qualifiers.map Cursor.identity == [some ⟨"fixture.extraQualifier"⟩])
+      let qualifier ← (query s `qualifiedScope.extraQualifier).toOption
+      let row := qualifier.node.row
+      let rows := s.record.tree.rows.set qualifier.id
+        {row with grammar := {row.grammar with dependency := some .obj}}
+      let changed ← certify rows
+      guard (changed.index.text == s.record.tree.index.text && !validate s s.record.site rows)
+    else guard ((query s `qualifiedScope.extension).toOption.isNone)
+  return true
+#guard checkNominal == some true
 
 end QualifiedNominalWindows
 
@@ -248,8 +215,7 @@ namespace PredicateWindows
 open CnLaw.Objects in
 formalized_article predicateArticle retained_from .amended2004 where
   | S predicateScope source 18 "1"
-      ({ conclusion := "按版次选择谓词", scopeNote := "实际谓词和开放补足",
-         value := some (later.map SourcePredicateFrame.predicate) })
+      ({ conclusion := "按版次选择谓词", scopeNote := "实际谓词和开放补足" })
     | NOUN "原有事项" => model existing : ObjectId := ⟨"fixture.existing"⟩ =>
         { explanation := "原有对象" }
     | VERB retained_from .amended2018 as later
@@ -259,35 +225,49 @@ formalized_article predicateArticle retained_from .amended2004 where
           { explanation := "开放补足语" }
     | PUNCT "。"
 
-#guard (predicateScope.later.queryAt .amended2004).isNone &&
-  (predicateScope.later.queryAt .amended2018).any fun query =>
-    (query.evaluate SourceNodeCase.selected).toOption.any fun result =>
-      result.model.expected.predicate == some ⟨"fixture.necessary"⟩ &&
-      (result.model.expected.singleBindingAt? .xcomp).bind (·.value) == some ⟨"fixture.action"⟩ &&
-      Observation.predicateFirst result.model.expected
-        (fun pair => if pair == (⟨"fixture.necessary"⟩, ⟨"fixture.action"⟩)
-          then .established else .negated) == .established
-
-#guard (predicateScope.retainedSyntax .amended2018).join.any fun original =>
-  let changed : ClauseTree ReviewTypeBinding := original.fold fun label children =>
-    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
-    if label.cat.fields.contains ``predicateScope.action then node.withDependency .nsubj else node
-  changed.components.map (·.text) == original.components.map (·.text) &&
-  (predicateScope.retainedSource.evaluate .amended2018 changed).isNone
-
+private def checkPredicate : Option Bool := do
+  let db ← fixture predicateArticle fun owner e => do
+    guard (owner == `predicateScope && twoEditions.contains e)
+    return (18,"1",if e == .amended2018 then "原有事项需要办理。" else "原有事项。")
+  let key := predicateArticle.key `predicateScope
+  let early ← (db.atEdition key .amended2004).toOption
+  guard ((query early `predicateScope.later).toOption.isNone)
+  let s ← (db.atEdition key .amended2018).toOption
+  let later ← (query s `predicateScope.later).toOption
+  let some [head,action] := later.cursor.children | none
+  guard (head.identity == some ⟨"fixture.necessary"⟩ &&
+    action.identity == some ⟨"fixture.action"⟩ &&
+    action.node.row.grammar.dependency == some .xcomp &&
+    (later.cursor.role .xcomp).map (·.id) == some action.id)
+  let row := action.node.row
+  let rows := s.record.tree.rows.set action.id
+    {row with grammar := {row.grammar with dependency := some .nsubj}}
+  let changed ← certify rows
+  return changed.index.text == s.record.tree.index.text && !validate s s.record.site rows
+#guard checkPredicate == some true
 end PredicateWindows
-
 
 namespace TypedNominalProjectionWindows
 open CnLaw.Objects in
 formalized_article projectedArticle retained_from .amended2004 where
   | S projectedScope source 919 "1"
-      ({ conclusion := "版次实际属性", scopeNote := "类型化名词投影", value := some base })
+      ({ conclusion := "版次实际属性", scopeNote := "类型化名词投影" })
     | NOUN as base : (PropertyAttribution ObjectId ObjectId)
       | NOUN "国家" .nmod => model owner : ObjectId := ⟨"fixture.projectedOwner"⟩ => { explanation := "实际主体。" }
       | NOUN "统一" => model propertyHead : ObjectId := ⟨"fixture.projectedAttribute"⟩ => { explanation := "实际属性。" }
     | NOUN retained_from .amended2018
       | NOUN "其他"
-#guard [Edition.amended2004, .amended2018].all fun edition =>
-  (projectedScope.modelAt edition).any (fun model => model.expected == ⟨⟨"fixture.projectedOwner"⟩, ⟨"fixture.projectedAttribute"⟩⟩)
+private def checkProjection : Option Bool := do
+  let db ← fixture projectedArticle fun owner e => do
+    guard (owner == `projectedScope && twoEditions.contains e)
+    return (919,"1",if e == .amended2018 then "国家统一其他" else "国家统一")
+  for e in twoEditions do
+    let s ← (db.atEdition (projectedArticle.key `projectedScope) e).toOption
+    let base ← (query s `projectedScope.base).toOption
+    let head ← base.cursor.nominalHead.toOption
+    let owner ← (base.cursor.nominalOwner).toOption
+    guard (head.identity == some ⟨"fixture.projectedAttribute"⟩ &&
+      owner == some ⟨"fixture.projectedOwner"⟩)
+  return true
+#guard checkProjection == some true
 end TypedNominalProjectionWindows
