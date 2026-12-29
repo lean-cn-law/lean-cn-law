@@ -1,3 +1,4 @@
+import CnLaw.Kernel.Syntax.Tree.Locations
 import CnLawNormVerify.Comparison
 import CnLaw.Kernel.Syntax.Tree.Audit
 
@@ -41,16 +42,6 @@ def compareRecord (snapshot : Snapshot) (source : SourceText) (expected : Norm) 
     else if expected == actual then .agrees else .differs
   | _ => .unavailable
 
-/-- Postorder makes the selected subtree contiguous. Visit its tokens only,
-without allocating a character list for the entire sentence per field. -/
-def textOf {s : Selected db key} (c : Cursor s) : String := Id.run do
-  if let .token word := c.node.row.shape then return word
-  let mut pieces := []
-  for i in [c.node.start:c.id] do
-    let some node := s.record.tree.index.nodes[i]? | return ""
-    if let .token word := node.row.shape then pieces := word :: pieces
-  return String.join pieces.reverse
-
 /-- Simple predication only admits one nominal subject, one verbal or
 adjectival predicate and an optional unmarked punctuation token. -/
 def simplePredication {s : Selected db key} (root : Cursor s) (kind : NKind) : Option Norm := do
@@ -70,8 +61,8 @@ def simplePredication {s : Selected db key} (root : Cursor s) (kind : NKind) : O
         c.node.row.grammar.dependency.isNone && !mark.isEmpty)
       pure mark
     | _ => none
-  let who := textOf subject
-  let what := textOf predicate
+  let who := Cursor.spelling subject
+  let what := Cursor.spelling predicate
   let quote := s.record.site.source.quotation
   guard (!who.isEmpty && !what.isEmpty && who ++ what ++ ending == quote)
   return { kind, who, what, quote }
@@ -90,8 +81,8 @@ def embeddedPredication {s : Selected db key} (root : Cursor s) (kind : NKind) :
     !mark.isEmpty && !verb.isEmpty && operator.node.row.grammar.category == .lex .VERB &&
     clause.node.row.grammar.category == .S && subject.node.row.grammar.dependency == some .nsubj &&
     predicate.node.row.grammar.category == .lex .VERB)
-  let who := textOf subject
-  let action := textOf predicate
+  let who := Cursor.spelling subject
+  let action := Cursor.spelling predicate
   let quote := s.record.site.source.quotation
   guard (!who.isEmpty && !action.isEmpty && verb ++ who ++ action ++ mark == quote)
   return { kind, who, what := verb ++ action, quote }

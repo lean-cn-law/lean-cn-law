@@ -128,9 +128,9 @@ private def prohibition (root : Cursor s) (kind : NKind) : Option Norm := do
   guard (system.targetKey == article1.key `fundamentalSystem &&
     (← node system.target `fundamentalSystem.socialismInterpretations).id == anchor.id)
   systemRoles system.target
-  guard (textOf stop == "。" && textOf quantifier == "任何" &&
-    textOf org == "组织" && textOf link == "或者" && textOf person == "个人" &&
-    textOf act == "破坏" && (← object.children).map textOf == ["社会主义","制度"])
+  guard (Cursor.spelling stop == "。" && Cursor.spelling quantifier == "任何" &&
+    Cursor.spelling org == "组织" && Cursor.spelling link == "或者" && Cursor.spelling person == "个人" &&
+    Cursor.spelling act == "破坏" && (← object.children).map Cursor.spelling == ["社会主义","制度"])
   embeddedPredication root kind
 
 private def reviewed (owner : Lean.Name) (kind : NKind) : Review Edition :=

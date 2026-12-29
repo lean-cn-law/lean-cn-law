@@ -42,7 +42,7 @@ private def checks : Bool := Id.run do
   let mut words := []
   for i in [:selected.record.tree.index.nodes.size] do
     let some c := Cursor.at? selected i | return false
-    words := textOf c :: words
+    words := Cursor.spelling c :: words
   unless words.reverse == ["甲", "做", "乙", "做乙", "。", "甲做乙。"] do return false
   let review : Review Bool :=
     ⟨db,false,reference false,pin false,`claim,[`claim.duty],.duty,simplePredication⟩
