@@ -20,22 +20,6 @@ open CnLaw.Semantics.ConsumerProtection.Editions (family)
   provision := .fromFamily family .v2013 44 "1"
   quotation := "消费者通过网络交易平台购买商品或者接受服务，其合法权益受到损害的，可以向销售者或者服务者要求赔偿。网络交易平台提供者不能提供销售者或者服务者的真实名称、地址和有效联系方式的，消费者也可以向网络交易平台提供者要求赔偿；网络交易平台提供者作出更有利于消费者的承诺的，应当履行承诺。网络交易平台提供者赔偿后，有权向销售者或者服务者追偿。"
 
-@[legal_source] def art44P1SupplierSource : LawSource.SourceText where
-  provision := .fromFamily family .v2013 44 "1"
-  quotation := "消费者通过网络交易平台购买商品或者接受服务，其合法权益受到损害的，可以向销售者或者服务者要求赔偿。"
-
-@[legal_source] def art44P1PlatformInfoSource : LawSource.SourceText where
-  provision := .fromFamily family .v2013 44 "1"
-  quotation := "网络交易平台提供者不能提供销售者或者服务者的真实名称、地址和有效联系方式的，消费者也可以向网络交易平台提供者要求赔偿；"
-
-@[legal_source] def art44P1PromiseSource : LawSource.SourceText where
-  provision := .fromFamily family .v2013 44 "1"
-  quotation := "网络交易平台提供者作出更有利于消费者的承诺的，应当履行承诺。"
-
-@[legal_source] def art44P1RecourseSource : LawSource.SourceText where
-  provision := .fromFamily family .v2013 44 "1"
-  quotation := "网络交易平台提供者赔偿后，有权向销售者或者服务者追偿。"
-
 @[legal_source] def art44P2JointSource : LawSource.SourceText where
   provision := .fromFamily family .v2013 44 "2"
   quotation := "网络交易平台提供者明知或者应知销售者或者服务者利用其平台侵害消费者合法权益，未采取必要措施的，依法与该销售者或者服务者承担连带责任。"
@@ -222,7 +206,8 @@ example :
   deriving DecidableEq, Repr
 
 @[legal_model] def art44P1SupplierRule : LegalModel (List Art44P1SupplierItem) :=
-  art44P1SupplierSource.literalModel
+  family.literalModel .v2013 44 "1"
+    "消费者通过网络交易平台购买商品或者接受服务，其合法权益受到损害的，可以向销售者或者服务者要求赔偿。"
     "消费者权益受损时可向销售者或服务者要求赔偿。" "仅作该句词项对照载体。" [.supplierClaim]
 
 @[legal_model] def art44P1SupplierMapping : LegalModel.EnumerationMapping art44P1SupplierRule :=
@@ -238,7 +223,8 @@ example :
   deriving DecidableEq, Repr
 
 @[legal_model] def art44P1PlatformInfoRule : LegalModel (List Art44P1PlatformInfoItem) :=
-  art44P1PlatformInfoSource.literalModel
+  family.literalModel .v2013 44 "1"
+    "网络交易平台提供者不能提供销售者或者服务者的真实名称、地址和有效联系方式的，消费者也可以向网络交易平台提供者要求赔偿；"
     "信息缺失时消费者可向平台要求赔偿。" "仅作该句词项对照载体。" [.platformInfoClaim]
 
 @[legal_model] def art44P1PlatformInfoMapping : LegalModel.EnumerationMapping art44P1PlatformInfoRule :=
@@ -254,7 +240,8 @@ example :
   deriving DecidableEq, Repr
 
 @[legal_model] def art44P1PromiseRule : LegalModel (List Art44P1PromiseItem) :=
-  art44P1PromiseSource.literalModel
+  family.literalModel .v2013 44 "1"
+    "网络交易平台提供者作出更有利于消费者的承诺的，应当履行承诺。"
     "更有利于消费者的承诺应当履行。" "仅作该句词项对照载体。" [.promisePerformance]
 
 @[legal_model] def art44P1PromiseMapping : LegalModel.EnumerationMapping art44P1PromiseRule :=
@@ -270,7 +257,8 @@ example :
   deriving DecidableEq, Repr
 
 @[legal_model] def art44P1RecourseRule : LegalModel (List Art44P1RecourseItem) :=
-  art44P1RecourseSource.literalModel
+  family.literalModel .v2013 44 "1"
+    "网络交易平台提供者赔偿后，有权向销售者或者服务者追偿。"
     "平台赔偿后可向销售者或服务者追偿。" "仅作该句词项对照载体。" [.recourse]
 
 @[legal_model] def art44P1RecourseMapping : LegalModel.EnumerationMapping art44P1RecourseRule :=
