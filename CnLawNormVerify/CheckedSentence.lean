@@ -1,62 +1,38 @@
 import CnLawNormVerify.ArticleAlignment
 import CnLawNormVerify.Adapter
 
-/-! The exact reviewed model and one complete comparison are both necessary.
-All field mutations are performed on the independent snapshot. -/
+/-! Mutate the independent extraction only. The checked legal record
+and its projection are constructed once and reused for every mutation. -/
 namespace CnLawNormVerify.CheckedSentence
-open CnLaw CnLawNormVerify.ArticleAlignment
+open CnLaw CnLaw.Syntax.Static CnLawNormVerify.ArticleAlignment
 
-/-- A sentence with coordinated predicates needs each declared modality exactly
-once. Preserve even unsupported sentences from the selected edition. -/
-def compareModalities (snapshot : Snapshot) (articles : List CompiledArticle)
-    (payloads : List CompiledModality) (projection : Syntax.ArticleProjection) (edition : String)
-    (project : Lean.Name → Syntax.SentenceProjection → NKind → Option Norm)
-    (requirements : List (List Lean.Name × NKind × Bool)) :=
-  let effects := requirements.filterMap fun (names, expectedKind, valid) => do
-    let first :: _ := names | none
-    let rows := payloads.filter (·.sentence == first.getPrefix)
-    guard (valid && rows.length == names.length && names.eraseDups == names &&
-      names.all (fun name => (rows.filter (·.declaration == name)).length == 1) &&
-      rows.all (·.effect == expectedKind))
-    rows.head?
-  let comparisons := comparePayloads snapshot articles effects project
-  let expected := projection.sentences.filter (·.source.provision.edition == edition)
-  expected.map fun sentence =>
-    let answer := match comparisons.filter (·.1 == sentence.source) with
-      | [(_, result)] => result
-      | _ => .unavailable
-    (sentence.source, answer)
+variable {E : Type} [DecidableEq E]
 
-/-- Specialize the checked reader at its discovered list index. The comparison
-also requires definitional equality with the independently selected edition. -/
-def selectRetained {α β : Type} {editions : List α}
-    (reader : CnLaw.Edition.Selection editions → CnLaw.LegalModel β) (index : Nat)
-    (valid : index < editions.attach.length := by decide) :=
-  reader editions.attach[index]
-
-/-- A relocated sentence can be absent before insertion. Require the
-compiled reader to succeed at this exact position in the article window. -/
-def selectPrinted {α β : Type} (reader : α → Option (LegalModel β))
-    (editions : List α) (index : Nat) (valid : index < editions.length := by decide)
-    (existsAt : (reader editions[index]).isSome := by decide +kernel) :=
-  (reader editions[index]).get existsAt
-
-def evidence (source : LawSource.SourceText) (snapshot : Snapshot)
-    (results : List (LawSource.SourceText × Result)) : List RecordEvidence := Id.run do
-  let [(_, .agrees)] := results.filter (·.1 == source) | return []
+private def evidence (source : LawSource.SourceText) (expected : Norm)
+    (snapshot : Snapshot) : List RecordEvidence := Id.run do
+  unless compareRecord snapshot source expected == .agrees do return []
   let [row] := quotationEvidence source snapshot | return []
+  unless row.record == expected do return []
   return [{ row with aspect := .typedSentence }]
 
-def regressions {α : Type} (model : LegalModel α) (snapshot : Snapshot)
-    (verify : LawSource.SourceText → Snapshot → List RecordEvidence) : List Bool :=
-  let check := fun (base : Snapshot) => (verify model.reading.source base).length == 1
+def checkedEvidence (article : Article E Label Bindings) (review : Review E)
+    (snapshot : Snapshot) : List RecordEvidence :=
+  match review.check article with
+  | .error _ => []
+  | .ok expected => evidence review.site.source expected snapshot
+
+def regressions (article : Article E Label Bindings) (review : Review E)
+    (snapshot : Snapshot) : List Bool := Id.run do
+  let .ok expected := review.check article | return [false]
+  let source := review.site.source
+  let check := fun (base : Snapshot) => (evidence source expected base).length == 1
   let edit := fun (change : Norm → Norm) =>
     { snapshot with items := snapshot.items.map fun item =>
-        if item.loc.sec.articleId == model.provision.article && item.loc.path == model.provision.paragraph
+        if item.loc.sec.articleId == source.provision.article && item.loc.path == source.provision.paragraph
         then { item with rules := item.rules.map fun r =>
-          if r.quote == model.quotation then change r else r }
+          if r.quote == source.quotation then change r else r }
         else item }
-  [check snapshot, !check { snapshot with items := [] },
+  return [check snapshot, !check { snapshot with items := [] },
     !check { snapshot with edition := "" },
     !check (edit fun r => { r with quote := r.quote ++ "。" }),
     !check (edit fun r => { r with who := "" }),
