@@ -85,8 +85,8 @@ cannot borrow its host's participants. Multiple modal scopes require
 a separate interpretation and are not silently collapsed. -/
 private def predicatePath {α : Type} (verb : Cursor s)
     (finish : Option (Cursor s) → Option (Cursor s) → Option (Cursor s) → List (Cursor s) →
-      Option (Cursor s × Cursor s) → Except Failure α) :
-    Except Failure α := do
+      Option (Cursor s × Cursor s) → Except Failure α)
+    (boundary : Option (Cursor s) := none) : Except Failure α := do
   unless verb.node.children.isEmpty do throw .wrongSource
   let mut current := verb
   let mut object : Option (Cursor s) := none
@@ -115,14 +115,17 @@ private def predicatePath {α : Type} (verb : Cursor s)
       modal := some current
     let some parent := current.parent? | throw .invalidTree
     let some parts := parent.children | throw .invalidTree
-    if parent.node.row.grammar.category == .S then
-      let [subject] := parts.filter (·.node.row.grammar.dependency == some .nsubj)
-        | throw .missingField
+    let atBoundary := boundary.any (·.id == parent.id)
+    let actors := parts.filter (·.node.row.grammar.dependency == some .nsubj)
+    if parent.node.row.grammar.category == .S && !atBoundary then
+      if boundary.isSome then throw .wrongSource
+      let [subject] := actors | throw .missingField
       if let some governor := governingModal parent then
         if modal.isSome then throw .conflict
         modal := some governor.operator
       return ← finish (some subject) object modal scopes.reverse none
-    if parts.any (·.node.row.grammar.dependency == some .nsubj) then throw .wrongSource
+    if !actors.isEmpty && !(atBoundary && parent.node.row.grammar.category == .S) then
+      throw .wrongSource
     let mut targets := parts.filter (·.node.row.grammar.dependency == some .obj)
     for part in parts do
       let label := part.node.row.grammar
@@ -131,8 +134,13 @@ private def predicatePath {α : Type} (verb : Cursor s)
           if (head.binding.bind (·.meaning)) == some (.participantRole .theme) then
             targets := complement :: targets
             continue
-      if label.adjunction && label.distribution == .distributive then
-        scopes := part :: scopes
+      if label.adjunction then
+        if label.distribution == .distributive then scopes := part :: scopes
+        else if boundary.isSome then
+          -- Local qualifying material is not shared across sibling predicates.
+          if parts.any (fun p => p.node.row.grammar.category == .lex .VERB &&
+              p.node.row.grammar.dependency == some .conj) then throw .conflict
+          scopes := part :: scopes
       -- A verbal auxiliary keeps its lexical POS. Only a local auxiliary
       -- relation licenses it to govern other predicate heads.
       let auxiliary := label.category == .lex .AUX ||
@@ -144,6 +152,13 @@ private def predicatePath {α : Type} (verb : Cursor s)
     | [] => pure ()
     | [target] => if object.isNone then object := some target
     | _ => throw .conflict
+    if atBoundary then
+      if parts.any (·.node.row.grammar.dependency == some .csubj) then throw .wrongSource
+      let subject ← match actors with
+        | [] => pure none
+        | [actor] => pure (some actor)
+        | _ => throw .conflict
+      return ← finish subject object modal scopes.reverse none
     current := parent
   throw .invalidTree
 
@@ -166,6 +181,32 @@ def Cursor.predication (verb : Cursor s) : Except Failure (Predication s) :=
     let some subject := subject | throw .missingEvidence
     let some target := object | throw .missingField
     return ⟨verb,subject,target,modal,scopes⟩
+
+/-- A predicate in the content of an ascribed nominal norm. Holder and
+explicit embedded actor remain distinct; no missing object or actor is invented. -/
+structure AscribedAction (s : Selected db key) where
+  private mk ::
+  position : Position s
+  predicate : Cursor s
+  subject : Option (Cursor s)
+  object : Option (Cursor s)
+  modifiers : List (Cursor s)
+
+/-- The norm's actual relative-clause modifier licenses the boundary, not
+an arbitrary ancestor containing the same lexical action. -/
+def Cursor.ascribedAction (root verb : Cursor s) : Except Failure (AscribedAction s) := do
+  let some positions := root.ascriptions | throw .wrongSource
+  let candidates := positions.flatMap fun position =>
+    position.modifiers.filterMap fun modifier =>
+      if modifier.node.row.grammar.dependency == some .acl && modifier.node.row.grammar.adjunction &&
+          modifier.node.start ≤ verb.id && verb.id ≤ modifier.id then
+        some (position,modifier) else none
+  let [(position,boundary)] := candidates |
+    throw (if candidates.isEmpty then .wrongSource else .conflict)
+  unless position.holder.node.row.grammar.dependency == some .nsubj do throw .wrongSource
+  predicatePath verb (fun subject object modal scopes controller => do
+    unless modal.isNone && controller.isNone do throw .wrongSource
+    return ⟨position,verb,subject,object,scopes⟩) (some boundary)
 
 /-- An explicit clausal object has a predicate of its own. Require that
 exact predicate as part of the request, and never infer an actor for it.
