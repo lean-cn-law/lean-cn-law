@@ -1,5 +1,6 @@
 import CnLaw.Kernel.Entity.MediatedAction
 import CnLaw.Kernel.Syntax.Tree.Predication
+import CnLaw.Kernel.Syntax.Tree.Facts
 import CnLaw.Kernel.Entity.RelationEvidence
 
 namespace CnLaw.Syntax.Static
@@ -281,5 +282,124 @@ def DirectedAction.performance (a : DirectedAction s) (recipient matter : Object
     row.participants ⟨"role.institution"⟩ == a.institution &&
     (row.participants (if a.institution.isSome then ⟨"role.actor"⟩ else ⟨"role.office"⟩)).isNone
   TemporalObjectRelation.uniqueAttributeAtFor rows roles observations.readingApplies a.action observations.instant
+
+
+/-- Resolve the stated participants in their textual order, including
+individual citations inside a coordinated argument. -/
+def Cursor.participantIds [DecidableEq E] (argument : Cursor s) : Except Failure (List ObjectId) := do
+  let members := (argument.projectedGroup.map (·.members)).getD [argument]
+  let ids ← members.mapM fun member => do (← member.nominalHead).objectId
+  unless ids.Nodup do throw .conflict
+  return ids
+
+/-- A finite complement has its own actor. This view covers a simple
+intransitive embedded event, without importing its subject into the matrix. -/
+structure ClausalAction (s : Selected db key) where
+  private mk ::
+  predicate : Cursor s
+  actors : List ObjectId
+  action : ObjectId
+  participant : ObjectId
+  content : ObjectId
+  kind : NKind
+
+def Activity.clausalAction [DecidableEq E] (a : Activity s) : Except Failure (ClausalAction s) := do
+  let some host := a.predicate.parent? | throw .missingField
+  let some [verb,clause] := host.children | throw .wrongSource
+  unless verb.id == a.predicate.id && clause.node.row.grammar.category == .S &&
+      clause.node.row.grammar.dependency == some .ccomp && !clause.node.row.grammar.adjunction &&
+      a.distributed.isEmpty do throw .wrongSource
+  let some [actor,inner] := clause.children | throw .wrongSource
+  unless inner.node.children.isEmpty && (← inner.conditionSubject).id == actor.id do throw .wrongSource
+  let [participant] ← actor.participantIds | throw .conflict
+  let some kind := a.modal.modality | throw .missingEvidence
+  return ⟨verb,← a.subject.participantIds,← verb.objectId,participant,← inner.objectId,kind⟩
+
+def ClausalAction.demand (c : ClausalAction s) (event : T) (office person : ObjectId) : FactKey T :=
+  ⟨s.record.site,c.predicate.id,event,.action office c.action person c.content c.participant⟩
+
+def ClausalAction.assess [DecidableEq T] (c : ClausalAction s) (event : T)
+    (office person participant : ObjectId) (facts : Observations T) : FactStatus :=
+  if c.actors.contains office && c.participant == participant then (c.demand event office person).read facts
+  else .negated
+
+/-- Permission conditioned on a controlled event concerning a grant.
+Both objects must name the same principal. The determiner restricts the
+particular exercise, independently of receipt of the grant. -/
+structure DelegatedAction (s : Selected db key) where
+  private mk ::
+  holder : ObjectId
+  principal : ObjectId
+  receipt : Cursor s
+  prerequisite : ObjectId
+  grant : ObjectId
+  action : Cursor s
+  exercise : ObjectId
+  target : ObjectId
+  extent : ObjectId
+
+def Predication.delegatedAction [DecidableEq E] (p : Predication s) : Except Failure (DelegatedAction s) := do
+  unless p.modality == some .permission do throw .wrongSource
+  let some parent := p.predicate.parent? | throw .missingField
+  let some clause := parent.role .advcl | throw .missingField
+  let g := clause.node.row.grammar
+  unless g.category == .lex .VERB && g.adjunction && g.details.controlledSubject &&
+      g.details.controlledSubjectFrom.isNone && clause.id < p.predicate.id do throw .wrongSource
+  let some [receipt,grant] := clause.children | throw .wrongSource
+  unless receipt.node.row.grammar.category == .lex .VERB && receipt.node.children.isEmpty &&
+      receipt.node.row.grammar.dependency.isNone && grant.node.row.grammar.dependency == some .obj &&
+      (parent.role .obj).map (·.id) == some p.object.id do throw .wrongSource
+  let some issuer ← grant.nominalOwner | throw .missingEvidence
+  unless (← p.object.nominalOwner) == some issuer do throw .wrongSource
+  let some extent ← p.object.nominalModifier .det | throw .missingEvidence
+  let [holder] ← p.subject.participantIds | throw .conflict
+  return ⟨holder,issuer,receipt,← receipt.objectId,← (← grant.nominalHead).objectId,
+    p.predicate,← p.predicate.objectId,← (← p.object.nominalHead).objectId,← extent.objectId⟩
+
+def DelegatedAction.demands (a : DelegatedAction s) (event : T) (person mandate power : ObjectId) :
+    FactKey T × FactKey T :=
+  (⟨s.record.site,a.receipt.id,event,.action a.principal a.prerequisite person mandate a.grant⟩,
+   ⟨s.record.site,a.action.id,event,.action mandate a.exercise power a.target a.extent⟩)
+
+def DelegatedAction.assess [DecidableEq T] (a : DelegatedAction s) (event : T)
+    (holder principal person mandate power : ObjectId) (facts : Observations T) : FactStatus :=
+  if holder != a.holder || principal != a.principal then .negated else
+    let (received,covered) := a.demands event person mandate power
+    (received.read facts).and (covered.read facts)
+
+
+/-- Resolve a unique institutional owner expressed as a possessive
+or as the first component of a compound. -/
+def Cursor.institutionalOwner [DecidableEq E] (c : Cursor s) : Except Failure ObjectId := do
+  let [modifier] ← c.nominalDependents (fun role => role == .nmod || role == .compound)
+    | throw .missingEvidence
+  (← modifier.nominalHead).objectId
+
+/-- The selected actor, action and owned target must agree before an
+event observation can be used. A different meeting is a different fact. -/
+def BoundTarget.performance [DecidableEq E] [DecidableEq T] (t : BoundTarget s)
+    (event : T) (office action person target owner : ObjectId) (rows : Observations T) :
+    Except Failure FactStatus := do
+  let actual ← t.member.institutionalOwner
+  let actors ← t.frame.subject.participantIds
+  unless actors.contains office && (← t.frame.predicate.objectId) == action &&
+      (← (← t.member.nominalHead).objectId) == target && actual == owner do return .negated
+  let key : FactKey T := ⟨s.record.site,t.frame.predicate.id,event,.action office action person target owner⟩
+  return key.read rows
+
+/-- Each descriptive modifier applies to the very same matter. -/
+def Predication.matterScope [DecidableEq E] [DecidableEq T] (p : Predication s)
+    (matter : T) (actor : ObjectRef) (owner : ObjectId) (rows : Observations T) :
+    Except Failure FactStatus := do
+  let some required := (← p.subject.bound).referent | throw .missingEvidence
+  let some body ← p.object.nominalOwner | throw .missingEvidence
+  unless actor == required && body == owner do return .negated
+  let target ← (← p.object.nominalHead).objectId
+  let conditions ← p.object.nominalDependents (· == .amod)
+  if conditions.isEmpty then throw .missingEvidence
+  let results ← conditions.mapM fun m => do
+    let key : FactKey T := ⟨s.record.site,m.id,matter,.assessment body target (← m.objectId)⟩
+    pure (key.read rows)
+  return FactStatus.all results
 
 end CnLaw.Syntax.Static

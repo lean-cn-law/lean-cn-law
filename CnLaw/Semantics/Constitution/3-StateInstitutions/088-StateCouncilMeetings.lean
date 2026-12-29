@@ -26,7 +26,7 @@ formalized_article article88
           | PROPN "国务院" =>
               use_term identity.cabinetTerm as cabinet =>
                 { explanation := "指第八十五条规定的国务院。" }
-          | PART "的", { explanation := "工作属于国务院。" }
+          | PART "的" .case, { explanation := "工作属于国务院。" }
         | NOUN "工作" =>
             model work : ObjectId := ⟨"cn.constitution.art88.work"⟩ =>
               { explanation := "总理领导国务院的工作。" }
@@ -109,16 +109,21 @@ formalized_article article88
 end CnLaw.Semantics.Constitution.StateCouncilMeetings
 
 /- CNLAW-EMBEDDED-TESTS
-import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
-import CnLaw.Kernel.Syntax.Query.Quantifiers
-import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«088-StateCouncilMeetings»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«068-StandingCommitteeLeadership»
+import CnLaw.Semantics.Constitution.Tests.Semantics.ClauseEvidence
+import CnLaw.Kernel.Syntax.Tree.Quantity
 import CnLawNational.N.Constitution.S001.Part002
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
-open CnLaw.Semantics.Constitution.StateCouncilMeetings
-open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
-open CnLaw.Semantics.Constitution.CongressStatus (standing)
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«065-StandingCommitteeComposition»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«068-StandingCommitteeLeadership»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«085-StateCouncilIdentity»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«086-StateCouncilOrganization»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«087-StateCouncilTerm»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«088-StateCouncilMeetings»
+
+namespace CheckOffice88
+open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax.Static
+open CnLaw.Semantics.Constitution StateCouncilMeetings Tests.ClauseEvidence
 
 private def rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article88] article88).getD []
 private def reference := CnLawNational.N.Constitution.S001.i_188.rules ++ CnLawNational.N.Constitution.S001.i_189.rules ++ CnLawNational.N.Constitution.S001.i_190.rules
@@ -126,141 +131,63 @@ private def reference := CnLawNational.N.Constitution.S001.i_188.rules ++ CnLawN
 #guard ((rows.filter (·.source.provision.edition == "2018-03-11")).map (·.source.quotation)) ==
   reference.map (·.quote)
 #guard reference.map (·.kind) == [.power, .duty, .definition, .power]
-private def states : List FactStatus := [.established, .negated, .undetermined]
 
-open CnLaw.Semantics.Constitution
-open CnLaw.Semantics.Constitution.StateCouncilOrganization (composition)
-open CnLaw.Semantics.Constitution.StateCouncilTerm (limit)
-private def council : ObjectId := ⟨"cn-state-council"⟩
-private def dates88 : List CnLaw.Semantics.Constitution.Edition :=
-  [.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018]
+private def check88 : Option Bool := do
+  let db ← (History.registryFor [CongressStatus.article57,StateInstitution.article62,
+    StandingCommitteeComposition.article65,StandingCommitteeLeadership.article68,StateCouncilIdentity.article85,
+    StateCouncilOrganization.article86,StateCouncilTerm.article87,article88]).toOption
+  let cabinet : ObjectId := ⟨"cn-state-council"⟩
+  let premier : ObjectId := ⟨"cn.office.premier"⟩
+  let vice : ObjectId := ⟨"cn.office.vicePremier"⟩
+  let councillor : ObjectId := ⟨"cn.office.stateCouncillor"⟩
+  let officer : ObjectId := ⟨"cn.office.secretaryGeneral"⟩
+  let work : ObjectId := ⟨"cn.constitution.art88.work"⟩
+  let meeting : ObjectId := ⟨"cn.constitution.art88.standingMeeting"⟩
+  let plenary : ObjectId := ⟨"cn.constitution.art88.plenary"⟩
+  for e in History.supportedEditions do
+    let lead ← (db.atEdition (article88.key `leadership) e).toOption
+    let help ← (db.atEdition (article88.key `assistance) e).toOption
+    guard (power lead `leadership.lead premier ⟨"cn.constitution.art88.lead"⟩ cabinet [work] == some true &&
+      assistanceCases help [vice,councillor] ⟨"cn.constitution.art88.assist"⟩ premier work == some true)
+    let meetingSource ← (db.atEdition (article88.key `standingMeeting) e).toOption
+    let p ← (← (query meetingSource `standingMeeting.compose).toOption).cursor.predication.toOption
+    let members ← p.subject.participantIds.toOption
+    let ownerId ← p.object.institutionalOwner.toOption
+    let memberOf := fun org office => org == ownerId && members.contains office
+    guard (members == [premier,vice,councillor,officer] && p.modality == some .definition &&
+      (← p.predicate.objectId.toOption) == ⟨"cn.constitution.art86.compose"⟩ &&
+      (← (← p.object.nominalHead.toOption).objectId.toOption) == meeting &&
+      memberOf cabinet officer && !memberOf committee officer && !memberOf cabinet secretary)
+    let roster ← (db.atEdition (StateCouncilOrganization.article86.key `composition) e).toOption
+    let persons ← (query roster `composition.persons).toOption
+    let group ← (← persons.cursor.apposition.toOption).supplement.projectedGroup
+    let heads ← (group.members.mapM Cursor.nominalHead).toOption
+    let ids ← (heads.mapM Cursor.objectId).toOption
+    let limits ← (db.atEdition (StateCouncilTerm.article87.key `limit) e).toOption
+    let bound ← (← (query limits `limit.limitFrame).toOption).cursor.memberBound.toOption
+    guard (ids.contains officer && (bound.evaluate officer "test.term"
+      ⟨3,.count,⟨officer.key,"consecutive-terms"⟩,"test.term"⟩ []).isNone)
+    let session ← (db.atEdition (article88.key `proceedings) e).toOption
+    for (name,action) in [(`proceedings.convene,(⟨"cn.constitution.art88.convene"⟩ : ObjectId)),
+        (`proceedings.chair,⟨"cn.constitution.art88.chair"⟩)] do
+      let act ← (← (query session name).toOption).cursor.predication.toOption
+      guard (power session name premier action cabinet [meeting,plenary] == some true)
+      let targets ← act.targets.toOption
+      for target in targets do
+        let item ← (← target.member.nominalHead.toOption).objectId.toOption
+        let test := fun who org => (target.performance event who action person item org []).toOption
+        guard (test premier cabinet == some .undetermined && test officer cabinet == some .negated &&
+          test premier committee == some .negated)
+    let earlier ← (db.atEdition (StandingCommitteeLeadership.article68.key `leadership) e).toOption
+    let prior ← (db.atEdition (StandingCommitteeLeadership.article68.key `assistance) e).toOption
+    let support ← (← (query prior `assistance.assist).toOption).cursor.activity.toOption
+    let content ← support.clausalAction.toOption
+    guard (content.actors.contains secretary && !content.actors.contains officer)
+    for action in [`leadership.preside,`leadership.convene] do
+      let f ← (← (query earlier action).toOption).cursor.predication.toOption
+      guard ((← f.subject.participantIds.toOption) == [content.participant] && f.subject.institutionalOwner.toOption == some committee)
+  return true
+#guard check88 == some true
 
-private def sourceFor88? (edition : CnLaw.Semantics.Constitution.Edition) (key : Lean.Name) :
-    Option NativeSentenceSource := do
-  let [source] := (article88.nativeSourcesAt edition).filter
-    (fun source => (source.tree.fieldOccurrence? key).isSome) | none
-  return source
-
-private def frameFor88? (edition : CnLaw.Semantics.Constitution.Edition) (key : Lean.Name) :
-    Option SourcePredicateFrame :=
-  (sourceFor88? edition key).bind (·.nativeFrameFor? key)
-
-private def leadershipGeometry88? (edition : CnLaw.Semantics.Constitution.Edition) :
-    Option (ObjectId × ObjectId × ObjectId × ObjectId) := do
-  let frame ← frameFor88? edition ``leadership.lead
-  guard ((frame.scopedModalities.map (·.value)).eraseDups == [.power])
-  let premier ← frame.subjectBinding?.bind (·.value)
-  let action ← frame.predicate
-  let argument ← frame.argumentAt? .obj
-  let [work] := argument.nominalStructure | none
-  let target ← work.headBinding.bind (·.value)
-  let cabinet ← (work.ownerAlong? [.nmod]).bind (·.value)
-  return (premier,action,cabinet,target)
-
-private def assistanceGeometry88? (edition : CnLaw.Semantics.Constitution.Edition) :
-    Option (List ObjectId × ObjectId × ObjectId × ObjectId) := do
-  let some (source : NativeSentenceSource) := sourceFor88? edition ``assistance.assist | none
-  let frame ← source.nativeFrameFor? ``assistance.assist
-  guard ((frame.scopedModalities.map (·.value)).eraseDups == [.duty])
-  let assistants ← frame.membersAt? .nsubj
-  let action ← frame.predicate
-  let content ← (frame.clauseAt? .ccomp).bind source.tree.predicateFrameAt?
-  let recipient ← content.subjectBinding?.bind (·.value)
-  let work ← content.predicate
-  return (assistants,action,recipient,work)
-
-private def appliesTo88 (actor recipient : ObjectId) : Bool :=
-  (assistanceGeometry88? .amended2018).any (fun (actors,_,target,_) =>
-    actors.contains actor && recipient == target)
-
-private def standingGeometry88? (edition : CnLaw.Semantics.Constitution.Edition) :
-    Option (List ObjectId × ObjectId × ObjectId × ObjectId) := do
-  let frame ← frameFor88? edition ``standingMeeting.compose
-  guard ((frame.scopedModalities.map (·.value)).eraseDups == [.definition])
-  let members ← frame.membersAt? .nsubj
-  let action ← frame.predicate
-  let argument ← frame.argumentAt? .obj
-  let [meeting] := argument.nominalStructure | none
-  let target ← meeting.headBinding.bind (·.value)
-  let cabinet ← (meeting.ownerAlong? [.nmod]).bind (·.value)
-  return (members,action,cabinet,target)
-
-private def memberOf88 (organ office : ObjectId) : Bool :=
-  (standingGeometry88? .amended2018).any (fun (members,_,cabinet,_) =>
-    cabinet == organ && members.contains office)
-
-private def authorization88 (edition : CnLaw.Semantics.Constitution.Edition)
-    (organ office action meeting : ObjectId) : Bool := Id.run do
-  let some source := sourceFor88? edition ``proceedings.convene | return false
-  let some frames := source.predicateFrames? | return false
-  let [frame] := frames.filter (·.predicate == some action) | return false
-  unless (frame.scopedModalities.map (·.value)).eraseDups == [.power] &&
-      frame.membersAt? .nsubj == some [office] do return false
-  let some target := frame.argumentAt? .obj | return false
-  return target.nominalStructure.any (fun member =>
-    member.headBinding.any (·.value == some meeting) &&
-      (member.ownerAlong? [.nmod]).any (·.value == some organ))
-
-#guard dates88.all fun edition =>
-  leadershipGeometry88? edition ==
-    some (⟨"cn.office.premier"⟩, ⟨"cn.constitution.art88.lead"⟩, council, ⟨"cn.constitution.art88.work"⟩)
-#guard dates88.all fun edition =>
-  assistanceGeometry88? edition ==
-    some ([⟨"cn.office.vicePremier"⟩, ⟨"cn.office.stateCouncillor"⟩], assistance.assist,
-      leadership.premier, leadership.work)
-#guard appliesTo88 ⟨"cn.office.vicePremier"⟩ ⟨"cn.office.premier"⟩ &&
-  appliesTo88 ⟨"cn.office.stateCouncillor"⟩ ⟨"cn.office.premier"⟩
-#guard !appliesTo88 ⟨"cn.office.vicePremier"⟩ ⟨"cn.office.stateCouncillor"⟩ &&
-  !appliesTo88 ⟨"cn.office.secretaryGeneral"⟩ ⟨"cn.office.premier"⟩
-#guard dates88.all fun edition =>
-  standingGeometry88? edition ==
-    some ([⟨"cn.office.premier"⟩, ⟨"cn.office.vicePremier"⟩, ⟨"cn.office.stateCouncillor"⟩,
-      ⟨"cn.office.secretaryGeneral"⟩], standingMeeting.compose, council, standingMeeting.meeting)
-
-#guard
-  let secretary : ObjectId := ⟨"cn.office.secretaryGeneral"⟩
-  let basis : CnLaw.Semantics.ComparisonConditions.Basis := ⟨secretary.key,"consecutive-terms"⟩
-  let facts : NumericMemberBoundCase := {
-    participant := .object secretary
-    caseKey := "test.term"
-    sample := ⟨3,.count,basis,"test.term"⟩
-    observeParticipant := fun member => if member.attachments.isEmpty then .established else .undetermined
-    observeBasis := fun _ contexts => match contexts with
-      | [frame] =>
-        if frame.predicate == some limit.holding &&
-            (frame.singleBindingAt? .advmod).any (·.value == some limit.consecutive) then some basis else none
-      | _ => none }
-  memberOf88 council secretary &&
-    (composition.syntax.nominalMembersAtSyntaxRef? `compositionMembers).any (fun members =>
-      members.any (fun member => member.headBinding.any (fun binding => binding.value == some secretary))) &&
-      (limit.limitFrame.query.evaluate facts).toOption.any Option.isNone
-#guard [CnLaw.Semantics.Constitution.Edition.enacted1982,.amended1988,.amended1993,
-  .amended1999,.amended2004,.amended2018].all fun edition => Id.run do
-  let sources := CnLaw.Semantics.Constitution.StandingCommitteeLeadership.article68.nativeSourcesAt edition
-  let [leadershipSource] := sources.filter
-    (fun source => (source.tree.fieldOccurrence? ``CnLaw.Semantics.Constitution.StandingCommitteeLeadership.leadership.preside).isSome)
-    | return false
-  let [assistanceSource] := sources.filter
-    (fun source => (source.tree.fieldOccurrence? ``CnLaw.Semantics.Constitution.StandingCommitteeLeadership.assistance.assist).isSome)
-    | return false
-  let some leadershipFrames := leadershipSource.predicateFrames? | return false
-  let some [assistanceFrame] := assistanceSource.predicateFrames? | return false
-  let some content := (assistanceFrame.clauseAt? .ccomp).bind assistanceSource.tree.predicateFrameAt? | return false
-  let some recipient := content.subjectBinding?.bind (·.value) | return false
-  return !leadershipFrames.isEmpty && leadershipFrames.all (fun frame => Id.run do
-    let some argument := frame.argumentAt? .nsubj | return false
-    let [actor] := argument.nominalStructure | return false
-    return actor.headBinding.bind (·.value) == some recipient &&
-      (actor.ownerAlong? [.compound]).bind SourceBinding.reference? == some standing.committee) &&
-    (assistanceFrame.membersAt? .nsubj).any (·.contains
-      CnLaw.Semantics.Constitution.StandingCommitteeComposition.offices.secretary)
-#guard match standing.committee with
-  | .object employer => !memberOf88 employer ⟨"cn.office.secretaryGeneral"⟩
-  | _ => false
-#guard dates88.all fun edition => ([proceedings.convene, proceedings.chair].all fun act =>
-  [proceedings.standing, proceedings.plenary].all fun meeting =>
-    authorization88 edition council ⟨"cn.office.premier"⟩ act meeting &&
-    !authorization88 edition council ⟨"cn.office.secretaryGeneral"⟩ act meeting &&
-    !authorization88 edition ⟨"cn-npc-standing-committee"⟩ ⟨"cn.office.premier"⟩ act meeting)
-
+end CheckOffice88
 CNLAW-END-TESTS -/

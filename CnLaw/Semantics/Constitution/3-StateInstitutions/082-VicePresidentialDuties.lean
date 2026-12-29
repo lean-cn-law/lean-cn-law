@@ -71,14 +71,15 @@ formalized_article article82
 end CnLaw.Semantics.Constitution.VicePresidentialDuties
 
 /- CNLAW-EMBEDDED-TESTS
-import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
-import CnLaw.Kernel.Syntax.Query.SourceQueries.EffectCases
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«082-VicePresidentialDuties»
+import CnLaw.Semantics.Constitution.Tests.Semantics.ClauseEvidence
 import CnLawNational.N.Constitution.S001.Part002
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
-open CnLaw.Semantics.Constitution.VicePresidentialDuties
-open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
-open CnLaw.Semantics.Constitution.CongressStatus (standing)
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«079-PresidentialElection»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«082-VicePresidentialDuties»
+
+namespace CheckOffice82
+open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax.Static
+open CnLaw.Semantics.Constitution VicePresidentialDuties Tests.ClauseEvidence
 
 private def rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article82] article82).getD []
 private def reference := CnLawNational.N.Constitution.S001.i_169.rules ++ CnLawNational.N.Constitution.S001.i_170.rules
@@ -86,94 +87,42 @@ private def reference := CnLawNational.N.Constitution.S001.i_169.rules ++ CnLawN
 #guard ((rows.filter (·.source.provision.edition == "2018-03-11")).map (·.source.quotation)) ==
   reference.map (·.quote)
 #guard reference.map (·.kind) == [.duty, .permission]
-private def states : List FactStatus := [.established, .negated, .undetermined]
 
-private def sourceFor? (edition : CnLaw.Semantics.Constitution.Edition) (paragraph : String) :
-    Option NativeSentenceSource := do
-  let [source] := (article82.nativeSourcesAt edition).filter
-    (·.reading.source.provision.paragraph == paragraph) | none
-  return source
+private def check82 : Option Bool := do
+  let db ← (History.registryFor [GeneralPrinciple.article1,PresidentialElection.article79,article82]).toOption
+  let vice : ObjectId := ⟨"cn.office.vicePresident"⟩
+  let president : ObjectId := ⟨"cn.office.president"⟩
+  let mandate : ObjectId := ⟨"commission"⟩
+  let delegated : ObjectId := ⟨"power"⟩
+  for e in History.supportedEditions do
+    let help ← (db.atEdition (article82.key `assistance) e).toOption
+    guard (assistanceCases help [vice] ⟨"cn.constitution.art82.assist"⟩ president
+      ⟨"cn.constitution.art82.work"⟩ == some true)
+    let s ← (db.atEdition (article82.key `delegation) e).toOption
+    let p ← (← (query s `delegation.perform).toOption).cursor.predication.toOption
+    let a ← p.delegatedAction.toOption
+    let receipt ← (query s `delegation.receiveMandate).toOption
+    guard (a.holder == vice && a.principal == president && a.receipt.id == receipt.id &&
+      (← p.subject.nominalOwner.toOption) == some ⟨"cn-prc"⟩ &&
+      a.prerequisite == ⟨"cn.constitution.art82.receiveMandate"⟩ &&
+      a.grant == ⟨"cn.constitution.art82.entrust"⟩ && a.exercise == ⟨"cn.constitution.art82.perform"⟩ &&
+      a.extent == ⟨"cn.constitution.art82.partial"⟩ && a.target == ⟨"cn.constitution.art82.power"⟩)
+    let (r,c) := a.demands event person mandate delegated
+    guard (r.occurrence == receipt.id && c.occurrence == p.predicate.id && r.occurrence != c.occurrence)
+    for received in states do
+      for covered in states do
+        let rows := [(r,received),(c,covered)]
+        let test := a.assess event vice president person mandate
+        guard (test delegated rows == received.and covered &&
+          test other rows == received.and .undetermined &&
+          test delegated ((r,received)::rows) == FactStatus.undetermined.and covered &&
+          a.assess event vice vice person mandate delegated rows == .negated &&
+          a.assess event president president person mandate delegated rows == .negated &&
+          a.assess other vice president person mandate delegated rows == .undetermined &&
+          a.assess event vice president person other delegated rows == .undetermined &&
+          a.assess event vice president other mandate delegated rows == FactStatus.undetermined.and covered)
+  return true
+#guard check82 == some true
 
-private def assistanceGeometry? (edition : CnLaw.Semantics.Constitution.Edition) :
-    Option (ObjectId × ObjectId × ObjectId × ObjectId) := do
-  let some source := sourceFor? edition "1" | none
-  let some [frame] := source.predicateFrames? | none
-  guard ((frame.scopedModalities.map (·.value)).eraseDups == [.duty])
-  let vice ← frame.subjectBinding?.bind (·.value)
-  let action ← frame.predicate
-  let path ← frame.clauseAt? .ccomp
-  let content ← source.tree.predicateFrameAt? path
-  let principal ← content.subjectBinding?.bind (·.value)
-  let work ← content.predicate
-  return (vice,principal,action,work)
-
-#guard [CnLaw.Semantics.Constitution.Edition.enacted1982,.amended1988,.amended1993,
-  .amended1999,.amended2004,.amended2018].all fun edition =>
-    assistanceGeometry? edition == some (assistance.vice,assistance.principal,assistance.assist,assistance.work)
-
-private def assistanceAt (holder principal person occasion : ObjectId)
-    (observed : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) : FactStatus :=
-  match assistanceGeometry? .amended2018 with
-  | some (vice,chair,assist,work) =>
-      (FactStatus.ofBool (holder == vice && principal == chair)).and (observed person occasion assist work)
-  | none => .undetermined
-
-private def delegationAt82 (edition : CnLaw.Semantics.Constitution.Edition)
-    (holder principal person event mandate delegatedPower : ObjectId)
-    (entrusted : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
-    (within : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) : FactStatus := Id.run do
-  let some source := sourceFor? edition "2" | return .undetermined
-  let some frame := source.nativeFrameFor? ``delegation.perform | return .undetermined
-  unless frame.modality? == some .permission do return .undetermined
-  let some vice := frame.subjectBinding?.bind (·.value) | return .undetermined
-  let some context := frame.argumentAt? .advcl | return .undetermined
-  let some [receipt] := source.tree.predicateExtentFrames? context.source false | return .undetermined
-  let some receivedSubject := receipt.subjectBinding? | return .undetermined
-  unless receivedSubject.value == some vice && receipt.subjectBinding? == frame.subjectBinding? do
-    return .undetermined
-  let some received := receipt.argumentAt? .obj | return .undetermined
-  let [commission] := received.nominalStructure | return .undetermined
-  let some issuer := (commission.ownerAlong? [.nmod]).bind (·.value) | return .undetermined
-  let some commissionKind := commission.headBinding.bind (·.value) | return .undetermined
-  let some content := frame.argumentAt? .obj | return .undetermined
-  let [power] := content.nominalStructure | return .undetermined
-  let some owner := (power.ownerAlong? [.nmod]).bind (·.value) | return .undetermined
-  let some target := power.headBinding.bind (·.value) | return .undetermined
-  let some extent := (power.ownerAlong? [.det]).bind (·.value) | return .undetermined
-  return FactStatus.all [.ofBool (holder == vice && principal == issuer && principal == owner),
-    entrusted issuer person event mandate commissionKind,
-    within mandate event delegatedPower target extent]
-
-#guard [CnLaw.Semantics.Constitution.Edition.enacted1982,.amended1988,.amended1993,
-  .amended1999,.amended2004,.amended2018].all fun edition =>
-    (sourceFor? edition "2").any fun source =>
-      (source.nativeFrameFor? ``delegation.perform).any fun frame =>
-        frame.modality? == some .permission &&
-        frame.subjectBinding?.bind (·.value) == some delegation.vice &&
-        (frame.argumentAt? .advcl).any (fun arg =>
-          (source.tree.predicateExtentFrames? arg.source false).any fun frames =>
-            frames.any fun receipt =>
-              receipt.predicate == some delegation.receiveMandate && receipt.subjectBinding? == frame.subjectBinding? &&
-              (receipt.argumentAt? .obj).any fun object =>
-                object.nominalStructure.any fun member =>
-                  member.headBinding.bind (·.value) == some delegation.entrust &&
-                  (member.ownerAlong? [.nmod]).bind (·.value) == some delegation.principal)
-
-private def who : ObjectId := ⟨"vice"⟩
-private def caseId : ObjectId := ⟨"case"⟩
-private def commission : ObjectId := ⟨"commission"⟩
-private def power : ObjectId := ⟨"power"⟩
-#guard assistanceAt ⟨"cn.office.vicePresident"⟩ ⟨"cn.office.president"⟩ who caseId (fun _ _ _ _ => .established) == .established
-#guard states.all fun received => states.all fun covered =>
-  let entrusted := fun issuer person event mandate _ =>
-    if (issuer,person,event,mandate) == (⟨"cn.office.president"⟩,who,caseId,commission) then received else .undetermined
-  let within := fun mandate event p _ _ =>
-    if (mandate,event,p) == (commission,caseId,power) then covered else .undetermined
-  delegationAt82 .amended2018 ⟨"cn.office.vicePresident"⟩ ⟨"cn.office.president"⟩ who caseId commission power entrusted within ==
-    received.and covered &&
-  delegationAt82 .amended2018 ⟨"cn.office.vicePresident"⟩ ⟨"cn.office.vicePresident"⟩ who caseId commission power entrusted within ==
-    .negated &&
-  delegationAt82 .amended2018 ⟨"cn.office.vicePresident"⟩ ⟨"cn.office.president"⟩ who caseId commission ⟨"other"⟩ entrusted within ==
-    received.and .undetermined
-
+end CheckOffice82
 CNLAW-END-TESTS -/
