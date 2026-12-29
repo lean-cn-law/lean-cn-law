@@ -202,7 +202,7 @@ def dutyStatusOf : FactStatus → FactStatus → DutyStatus
        "扣缴义务人每月或者每次预扣、代扣的税款，应当在次月十五日内缴入国库，并向税务机关报送扣缴个人所得税申报表。"
      methods := [.literal]
      conclusion := "已预扣、代扣税款后，缴入国库与报送扣缴申报表是两项并列义务，各自独立判断履行状态。"
-     scopeNote := "两项义务均由预扣、代扣事实触发；缴库不代替报送，报送不代替缴库。本款不含汇算清缴退税。"
+     scopeNote := "两项义务均由预扣、代扣事实触发；缴库不代替报送，报送不代替缴库。本款不含汇算清缴退税。模型只读履行事实，不判断当前是否逾期。"
      externalFacts := ["是否已预扣、代扣税款", "是否已缴入国库", "是否已报送扣缴个人所得税申报表"] },
    fun f =>
      (dutyStatusOf f.withholdingOccurred f.remittedToTreasury,
@@ -479,7 +479,7 @@ attribute [legal_auxiliary "审核完成且已按国库管理规定办理退税"
        "纳税人办理汇算清缴退税或者扣缴义务人为纳税人办理汇算清缴退税的，税务机关审核后，按照国库管理的有关规定办理退税。"
      methods := [.literal]
      conclusion := "纳税人与扣缴义务人两类主体均可办理；流程为申请、税务机关审核、按国库管理规定办理退税。"
-     scopeNote := "只核流程阶段与两类主体范围，不另设审核标准、退税额或退税期限。"
+     scopeNote := "只核流程阶段与两类主体范围，不另设审核标准、退税额或退税期限。审核或国库办理未证实完成时停留在相应待办阶段，不据此断定事实上一定未完成。"
      externalFacts := ["是否已提出汇算清缴退税申请", "税务机关审核是否完成", "是否已按国库管理规定办理退税"] },
    fun applicant applied reviewed treasury =>
      let _ := match applicant with | .taxpayer => true | .withholdingAgent => true
@@ -595,7 +595,8 @@ theorem art15_deduction_info_iff (a b : Bool) :
      externalFacts := ["是否个人转让不动产", "税务机关是否已核验", "登记机构是否办理转移登记、是否已查验完税凭证", "是否个人转让股权办理变更登记、市场主体登记机关是否已查验完税凭证"] },
    fun f =>
      (f.individualRealEstateTransfer.and f.taxVerificationDone.not,
-      f.transferRegistrationHandled.and f.certificateChecked.not,
+      (f.individualRealEstateTransfer.and f.transferRegistrationHandled).and
+        f.certificateChecked.not,
       f.individualEquityTransfer.and f.equityCertificateChecked.not)⟩
 
 theorem art15_tax_verification_breach_iff (f : TransferCheckFacts) :
@@ -606,9 +607,21 @@ theorem art15_tax_verification_breach_iff (f : TransferCheckFacts) :
 
 theorem art15_transfer_check_breach_iff (f : TransferCheckFacts) :
     (transferCheckDuties.expected f).2.1 = .established ↔
-      f.transferRegistrationHandled = .established ∧ f.certificateChecked = .negated := by
+      f.individualRealEstateTransfer = .established ∧
+      f.transferRegistrationHandled = .established ∧
+      f.certificateChecked = .negated := by
   simp [transferCheckDuties, FactStatus.and_eq_established_iff,
-    FactStatus.not_eq_established_iff]
+    FactStatus.not_eq_established_iff, and_assoc]
+
+/-- 办理转移登记本身不等于个人转让不动产；非个人转让或事实待核时不误报查验违反。 -/
+theorem art15_transfer_check_requires_individual_transfer :
+    (transferCheckDuties.expected
+      ⟨.negated, .negated, .established, .negated, .negated, .negated⟩).2.1 = .negated ∧
+    (transferCheckDuties.expected
+      ⟨.undetermined, .negated, .established, .negated, .negated, .negated⟩).2.1 = .undetermined ∧
+    (transferCheckDuties.expected
+      ⟨.established, .negated, .established, .negated, .negated, .negated⟩).2.1 = .established := by
+  decide
 
 theorem art15_equity_check_breach_iff (f : TransferCheckFacts) :
     (transferCheckDuties.expected f).2.2 = .established ↔
@@ -623,8 +636,10 @@ theorem art15_tax_verification_negated_iff (f : TransferCheckFacts) :
 
 theorem art15_transfer_check_negated_iff (f : TransferCheckFacts) :
     (transferCheckDuties.expected f).2.1 = .negated ↔
-      f.transferRegistrationHandled = .negated ∨ f.certificateChecked = .established := by
-  simp [transferCheckDuties, FactStatus.and_eq_negated_iff, FactStatus.not_eq_negated_iff]
+      f.individualRealEstateTransfer = .negated ∨
+      f.transferRegistrationHandled = .negated ∨
+      f.certificateChecked = .established := by
+  simp [transferCheckDuties, FactStatus.and_eq_negated_iff, FactStatus.not_eq_negated_iff, or_assoc]
 
 theorem art15_equity_check_negated_iff (f : TransferCheckFacts) :
     (transferCheckDuties.expected f).2.2 = .negated ↔
