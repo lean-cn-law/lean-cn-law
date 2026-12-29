@@ -19,7 +19,7 @@ inductive ReferentConstraint where
   | distinctFromDependency (role : UD.DepRel)
   | sameFromDependency (role : UD.DepRel)
   | sameFromSource (antecedent : Lean.Name)
-  deriving BEq, Repr
+  deriving DecidableEq, BEq, Repr
 
 end Syntax
 end CnLaw

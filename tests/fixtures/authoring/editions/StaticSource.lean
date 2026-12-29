@@ -1,4 +1,4 @@
-import CnLaw.Kernel.Syntax.Static
+import CnLaw.Kernel.Syntax.Source.Changes
 
 /-! Synthetic characters and addresses. No statute is quoted. -/
 namespace StaticSourceFixture
@@ -25,8 +25,9 @@ private def db : Archive Bool Unit Nat where
   reference e := some (if e then later else old)
   corpus id ref := if id == key && (ref == old || ref == later) then some (printed ref) else none
   record id e := do
-    guard (id == key)
-    return ⟨printed (if e then later else old), ← certify (program e)⟩
+    unless id == key do throw .absent
+    let some tree := certify (program e) | throw .invalidTree
+    return ⟨printed (if e then later else old), tree⟩
 
 private def rejected (result : Except Failure α) (why : Failure) : Bool :=
   match result with
@@ -74,5 +75,32 @@ example (facts : Facts) : result facts = some ((facts `b).and (facts `a)) := by
 #print axioms CnLaw.Syntax.Static.evidence_exact
 #print axioms CnLaw.Syntax.Static.evaluate_of_plan
 #print axioms CnLaw.Syntax.Static.rule_of_plan
+
+private def thousand : Bool := Id.run do
+  let domain := Edition.EditionOrdinals.from (List.range 1001)
+  let plan : List (TimedRow Unit Nat) := [
+    ⟨token `a, none, []⟩,
+    ⟨token `b, some ⟨500,1000⟩, []⟩,
+    ⟨{ shape := .branch 2, grammar := (), names := [`root] }, none, []⟩]
+  let .ok table := changes domain plan | return false
+  let .ok t := table.treeAt 499 | return false
+  let .ok u := table.treeAt 500 | return false
+  let .ok v := table.treeAt 1000 | return false
+  let .ok () := table.audit | return false
+  return table.size == 2 && t.index.text == "甲" && u.index.text == "甲甲" &&
+    v.rows == u.rows && t.index.named[`b]?.isNone && u.index.named[`b]? == some 1 &&
+    rejected (table.treeAt 1001) .missingEvidence
+
+#guard thousand
+
+private def isolated : Bool := Id.run do
+  let domain := Edition.EditionOrdinals.from [false, true]
+  let .ok table := changes domain [⟨token `a, none, [(⟨1,1⟩,()),(⟨1,1⟩,())]⟩] | return false
+  let .ok t := table.treeAt false | return false
+  return t.index.text == "甲" && rejected (table.treeAt true) .conflict &&
+    rejected table.audit .conflict &&
+    rejected (changes domain [⟨token `a, some ⟨1,0⟩, []⟩]) .invalidTree
+
+#guard isolated
 
 end StaticSourceFixture

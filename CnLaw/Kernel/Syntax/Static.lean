@@ -44,6 +44,8 @@ structure Index (Grammar Value : Type) where
 
 private structure State (Grammar Value : Type) extends Index Grammar Value where
   stack : List Nat := []
+  offset : Nat := 0
+  pieces : List String := []
 
 variable {Grammar Value : Type}
 
@@ -54,25 +56,25 @@ private def push (s : State Grammar Value) (row : Row Grammar Value) :
   for key in row.names do
     guard (!names.contains key)
     names := names.insert key id
-  let (first, start, text, children, rest) ← match row.shape with
+  let (first, start, stop, pieces, children, rest) ← match row.shape with
     | .token word => do
       guard (!word.isEmpty)
-      pure (s.text.length, id, s.text ++ word, [], s.stack)
+      pure (s.offset, id, s.offset + word.length, word :: s.pieces, [], s.stack)
     | .branch arity => do
       let children := (s.stack.take arity).reverse
       let some child := children.head? | none
       guard (children.length == arity)
       let some node := s.nodes[child]? | none
-      pure (node.first, node.start, s.text, children, s.stack.drop arity)
-  let node := { row, first, start, stop := text.length, children : Occurrence Grammar Value }
-  return { nodes := s.nodes.push node, named := names, text, stack := id :: rest }
+      pure (node.first, node.start, s.offset, s.pieces, children, s.stack.drop arity)
+  let node := { row, first, start, stop, children : Occurrence Grammar Value }
+  return { nodes := s.nodes.push node, named := names, offset := stop, pieces, stack := id :: rest }
 
 /-- Check one structural change once. Missing, duplicate and dangling
 occurrences cannot silently acquire a field binding. -/
 def prepare (rows : Program Grammar Value) : Option (Index Grammar Value) := do
   let s ← rows.foldlM push ({} : State Grammar Value)
   let [_] := s.stack | none
-  return s.toIndex
+  return { s.toIndex with text := String.join s.pieces.reverse }
 
 /-- A prepared structural witness can be shared across many editions.
 No authority or current source address is inferred from the shared text. -/
@@ -113,16 +115,16 @@ structure Record (Grammar Value : Type) where
   site : Site
   tree : Prepared Grammar Value
 
+inductive Failure where
+  | outside | missingEvidence | conflict | absent | wrongSource | invalidTree | missingField
+  deriving DecidableEq, Repr
+
 /-- Only independent records may establish the address and semantic plan.
 A raw imported tree cannot supply its own authority. -/
 structure Archive (EditionId Grammar Value : Type) where
   reference : EditionId → Option Edition.Reference
   corpus : ProvisionId → Edition.Reference → Option Site
-  record : ProvisionId → EditionId → Option (Record Grammar Value)
-
-inductive Failure where
-  | outside | missingEvidence | conflict | absent | wrongSource | invalidTree | missingField
-  deriving DecidableEq, Repr
+  record : ProvisionId → EditionId → Except Failure (Record Grammar Value)
 
 variable {E : Type}
 
@@ -137,7 +139,7 @@ structure Selected (archive : Archive E Grammar Value) (key : ProvisionId) where
   ref : Edition.Reference
   record : Record Grammar Value
   identified : archive.reference edition = some ref
-  registered : archive.record key edition = some record
+  registered : archive.record key edition = .ok record
   verified : verify archive key ref record = true
 
 /-- Consume the existing window decision without consulting any other
@@ -150,8 +152,8 @@ def select (archive : Archive E Grammar Value) (key : ProvisionId) :
   | .unique edition ref =>
     if agreed : archive.reference edition = some ref then
       match h : archive.record key edition with
-      | none => .error .absent
-      | some record =>
+      | .error issue => .error issue
+      | .ok record =>
         if ok : verify archive key ref record = true then .ok ⟨edition, ref, record, agreed, h, ok⟩
         else .error .wrongSource
     else .error .wrongSource

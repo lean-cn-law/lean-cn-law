@@ -40,7 +40,7 @@ structure QuantityFinding where
 inductive QuantityCriterion where
   | exact (bound : Bound)
   | qualitative (unit : Unit) (basis : Basis)
-  deriving BEq
+  deriving DecidableEq, BEq
 
 @[legal_auxiliary "取得数量条件声明的单位，不推断术语含义"]
 def QuantityCriterion.unit : QuantityCriterion → Unit

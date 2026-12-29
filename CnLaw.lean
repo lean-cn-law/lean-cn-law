@@ -72,10 +72,12 @@ import CnLaw.Kernel.Syntax.Compiler.Dependencies
 import CnLaw.Kernel.Syntax.Compiler.Grammar
 import CnLaw.Kernel.Syntax.Compiler.Queries
 import CnLaw.Kernel.Syntax.Compiler.Retained
+import CnLaw.Kernel.Syntax.Compiler.Static
 import CnLaw.Kernel.Syntax.Compiler.TreeLowering
 import CnLaw.Kernel.Syntax.Model.ReviewVocabulary
 import CnLaw.Kernel.Syntax.Model.ScopedMembers
 import CnLaw.Kernel.Syntax.Model.Sentence
+import CnLaw.Kernel.Syntax.Model.SourcePayload
 import CnLaw.Kernel.Syntax.Query.ConditionCompiler
 import CnLaw.Kernel.Syntax.Query.Conditions
 import CnLaw.Kernel.Syntax.Query.Effects
@@ -101,6 +103,7 @@ import CnLaw.Kernel.Syntax.Reference.Interpretations
 import CnLaw.Kernel.Syntax.Reference.PredicativeReference
 import CnLaw.Kernel.Syntax.Reference.Terminology
 import CnLaw.Kernel.Syntax.Source.Article
+import CnLaw.Kernel.Syntax.Source.Changes
 import CnLaw.Kernel.Syntax.Source.Continuity
 import CnLaw.Kernel.Syntax.Source.DeclaredGeometry
 import CnLaw.Kernel.Syntax.Source.EditionRegistry
@@ -109,6 +112,7 @@ import CnLaw.Kernel.Syntax.Source.Query
 import CnLaw.Kernel.Syntax.Source.Query.Validation
 import CnLaw.Kernel.Syntax.Source.SentenceAddress
 import CnLaw.Kernel.Syntax.Static
+import CnLaw.Kernel.Syntax.Tree.Coordination
 import CnLaw.Kernel.Syntax.Tree.Core
 import CnLaw.Kernel.Syntax.Tree.Layout
 import CnLaw.Kernel.Syntax.Tree.Projection
@@ -117,6 +121,7 @@ import CnLaw.Kernel.Syntax.Tree.Retained
 import CnLaw.Kernel.Syntax.Tree.Retained.Proofs
 import CnLaw.Kernel.Syntax.Tree.SharedAdjunct
 import CnLaw.Kernel.Syntax.Tree.SharedAdjunct.Proofs
+import CnLaw.Kernel.Syntax.Tree.Static
 import CnLaw.Kernel.Syntax.Verification.Completeness
 import CnLaw.Kernel.Syntax.Verification.Effect
 import CnLaw.Kernel.Temporal.Clock

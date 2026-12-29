@@ -1,6 +1,4 @@
-import Linglib.Data.UD.DepRel
-import Linglib.Syntax.Tree.Cat
-import Linglib.Syntax.Tree.Basic
+import CnLaw.Kernel.Syntax.Tree.Coordination
 import CnLaw.Kernel.Interpretation.Model
 import CnLaw.Kernel.Normative.Conditions
 
@@ -35,12 +33,6 @@ structure LocalSyntaxCandidate where
   target : Lean.Name
   reason : String
   deriving Repr
-
-/-- Whether a modifier of a whole coordination also applies to each conjunct.
-Unresolved or collective attachment does not justify per-conjunct propagation. -/
-inductive AdjunctDistribution where
-  | distributive | collective | unresolved
-  deriving DecidableEq, Repr
 
 /-- A confirmed specification of this actual nominal occurrence by
 a syntactically displaced appositive. Unlike LocalSyntaxCandidate this

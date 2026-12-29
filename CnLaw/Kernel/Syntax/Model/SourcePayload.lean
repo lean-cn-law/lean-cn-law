@@ -1,0 +1,170 @@
+import CnLaw.Kernel.Syntax.Reference.PredicativeReference
+import CnLaw.Kernel.Normative.Effect
+import CnLaw.Kernel.Quantitative.QuantityCriteria
+import Linglib.Semantics.ArgumentStructure.EntailmentProfile.ThetaRole
+
+import CnLaw.Kernel.Quantitative.VotingThreshold
+import CnLaw.Kernel.Logic.Quantifier
+import CnLaw.Kernel.Interpretation.Model
+
+namespace CnLaw.Syntax
+open CnLaw.LegalModel
+
+/-- A legal relation's identity, participant role or attribute is a
+semantic annotation of its actual source node. These keys are independent
+of linguistic dependencies: a grammatical subject need not be an actor. -/
+inductive SourceRelationSlot where
+  | identity
+  | participant (role : CnLaw.Objects.ObjectId)
+  | attribute (key : CnLaw.Objects.ObjectId)
+  deriving DecidableEq, BEq
+
+/-- A value of a recognized, independent legal semantic type. This is
+not an ObjectId or a grammatical role; the source binding carries the
+actual typed value without relying on a declaration's spelling. -/
+inductive SourceAtomicMeaning where
+  | quantifier (value : ScopeQuantifier)
+  | quantity (value : CnLaw.Semantics.ComparisonConditions.QuantityCriterion)
+  | quantityMagnitude (value : Nat)
+  | indefiniteCardinality (value : CnLaw.Semantics.ComparisonConditions.IndefiniteCardinality)
+  | quantityUnit (value : CnLaw.Semantics.ComparisonConditions.Unit)
+  | relationalEffect (kind : CnLaw.NKind) (distribution : Option ScopeQuantifier)
+  | modality (value : CnLaw.NKind)
+  | ascription (value : CnLaw.NormativeAscription)
+  | legalBasis (value : CnLaw.NormativeBasis)
+  | normativeTrigger (value : CnLaw.NormativeTrigger)
+  -- The lexical predication determines its understood participant role;
+  -- a grammatical subject is not automatically the agent.
+  | participantRole (value : ArgumentStructure.ThetaRole)
+  | enumerationExtent (value : CnLaw.Interpretation.EnumerationExtent)
+  | appositionReading (value : CnLaw.Interpretation.AppositionReading)
+  | predicativeContent (value : CnLaw.PredicativeNominalContent)
+  | referentConstraint (value : ReferentConstraint)
+  | numericComparison (value : CnLaw.NumericComparison true true)
+  | ratioRole (value : CnLaw.VotingThreshold.RatioTokenRole)
+  | ratioFraction (value : CnLaw.VotingThreshold.RatioFraction)
+  | ratioBoundary (value : CnLaw.VotingThreshold.ThresholdKind)
+  | ratioThreshold (value : CnLaw.VotingThreshold.RatioThreshold)
+  | denominatorBase (value : CnLaw.VotingThreshold.DenominatorBase)
+  deriving DecidableEq, BEq
+
+/-- A relational norm can carry its actual quantifier without erasing its
+independent legal interpretation or duplicating a semantic source node. -/
+def SourceAtomicMeaning.quantifier? : SourceAtomicMeaning → Option ScopeQuantifier
+  | .quantifier value => some value
+  | .relationalEffect _ distribution => distribution
+  | _ => none
+
+/-- An actual typed source model can carry a stable legal object identity
+or an independently typed referent, including a category. An unbound name
+or arbitrary object key never manufactures either kind of referent. -/
+structure SourcePayloadBinding where
+  declaration : Option Lean.Name
+  identity : Option CnLaw.Objects.ObjectId
+  referent : Option CnLaw.Objects.ObjectRef
+  meaning : Option SourceAtomicMeaning := none
+  deriving DecidableEq, BEq
+
+namespace ClauseTree
+
+/-- Only an actual typed identity-bearing payload can provide an ObjectId.
+Time-dependent concepts expose their stable identity, without treating
+their currently selected interpretation as the identity. -/
+class SourceObjectIdentity (Payload : Type) where
+  identity : Payload → CnLaw.Objects.ObjectId
+
+instance : SourceObjectIdentity CnLaw.Objects.ObjectId where
+  identity := id
+
+instance : SourceObjectIdentity (TemporalConcept CnLaw.Objects.ObjectId) where
+  identity := TemporalConcept.id
+
+instance : SourceObjectIdentity NamedNormativePosition where
+  identity := NamedNormativePosition.identity
+
+/-- Only a payload of the actual reference type supplies this
+interpretation; there is deliberately no generic ObjectId conversion. -/
+class SourceObjectReference (Payload : Type) where
+  reference : Payload → CnLaw.Objects.ObjectRef
+
+instance : SourceObjectReference CnLaw.Objects.ObjectRef where
+  reference := id
+
+instance : SourceObjectReference NamedNormativePosition where
+  reference position := .object position.identity
+
+/-- Project an independently typed semantic value through the same source
+payload registration as object identity and reference. No lexical default
+or arbitrary coercion supplies a semantic interpretation. -/
+class SourceAtomicValue (Payload : Type) where
+  meaning : Payload → SourceAtomicMeaning
+
+instance : SourceAtomicValue ScopeQuantifier where
+  meaning := .quantifier
+
+instance : SourceAtomicValue CnLaw.Semantics.ComparisonConditions.QuantityCriterion where
+  meaning := .quantity
+
+instance : SourceAtomicValue Nat where
+  meaning := .quantityMagnitude
+
+instance : SourceAtomicValue CnLaw.Semantics.ComparisonConditions.IndefiniteCardinality where
+  meaning := .indefiniteCardinality
+
+instance : SourceAtomicValue CnLaw.Semantics.ComparisonConditions.Unit where
+  meaning := .quantityUnit
+
+instance : SourceAtomicValue RelationalNormEffect where
+  meaning effect := .relationalEffect effect.kind effect.distribution
+
+instance : SourceAtomicValue CnLaw.NKind where
+  meaning := .modality
+
+instance : SourceAtomicValue NamedNormativePosition where
+  meaning position := .modality position.kind
+
+instance : SourceAtomicValue CnLaw.NormativeAscription where
+  meaning := .ascription
+
+instance : SourceAtomicValue CnLaw.NormativeBasis where
+  meaning := .legalBasis
+
+instance : SourceAtomicValue CnLaw.NormativeTrigger where
+  meaning := .normativeTrigger
+
+instance : SourceAtomicValue ArgumentStructure.ThetaRole where
+  meaning := .participantRole
+
+instance : SourceAtomicValue CnLaw.Interpretation.EnumerationExtent where
+  meaning := .enumerationExtent
+
+instance : SourceAtomicValue CnLaw.Interpretation.AppositionReading where
+  meaning := .appositionReading
+
+instance : SourceAtomicValue CnLaw.PredicativeNominalContent where
+  meaning := .predicativeContent
+
+instance : SourceAtomicValue ReferentConstraint where
+  meaning := .referentConstraint
+
+/-- Preserve the actual numerical relation independently of its operands. -/
+instance : SourceAtomicValue (CnLaw.NumericComparison true true) where
+  meaning := .numericComparison
+
+instance : SourceAtomicValue CnLaw.VotingThreshold.RatioTokenRole where
+  meaning := .ratioRole
+
+instance : SourceAtomicValue CnLaw.VotingThreshold.RatioFraction where
+  meaning := .ratioFraction
+
+instance : SourceAtomicValue CnLaw.VotingThreshold.ThresholdKind where
+  meaning := .ratioBoundary
+
+instance : SourceAtomicValue CnLaw.VotingThreshold.RatioThreshold where
+  meaning := .ratioThreshold
+
+instance : SourceAtomicValue CnLaw.VotingThreshold.DenominatorBase where
+  meaning := .denominatorBase
+
+end ClauseTree
+end CnLaw.Syntax
