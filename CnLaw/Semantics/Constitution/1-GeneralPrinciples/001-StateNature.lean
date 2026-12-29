@@ -433,15 +433,28 @@ def certifyAt2018 (db : Registry Edition) : Except Failure Unit := do
   let proof := comparisons meaning nature commonWindow context
     (by intro now; cases now <;> rfl) (by rfl)
   let contest ← proof.bind term.cursor
-  let choice ← contest.choose none
-  unless choice.key == `article1SocialismFromFirst do throw .conflict
+  let ban ← select db (article1.key `prohibitUndermine) atDate
+  let inherited ← query ban `prohibitUndermine.systemReading
+  let cited ← inherited.cursor.resolve `fundamentalSystem.socialistSystemTerm
+  let anchor ← cited.origin.readingAnchor
+  unless cited.targetKey == article1.key `fundamentalSystem && anchor.id == term.id &&
+      cited.target.record.site == current.record.site do throw .wrongSource
+  let inheritedContest ← proof.bind anchor
+  for request in [none, some `article1SocialismGeneral, some `article1SocialismAtDate,
+      some `article1SocialismFromFirst] do
+    let choice ← contest.choose request
+    let reuse ← inheritedContest.choose request
+    unless choice.key == request.getD `article1SocialismFromFirst && reuse.key == choice.key do
+      throw .conflict
+  let .error .missingField := inheritedContest.choose (some `notDeclared) | throw .conflict
 
 end SystemReadings
 end CnLaw.Semantics.Constitution.GeneralPrinciple
 
 /- CNLAW-EMBEDDED-TESTS
-import CnLaw.Kernel.Syntax.Query.SourceQueries.Cases
-import CnLaw.Kernel.Syntax.Query.SourceQueries.Relations
+import CnLaw.Kernel.Entity.RelationEvidence
+import CnLaw.Kernel.Syntax.Tree.Audit
+import CnLaw.Kernel.Syntax.Tree.Operations
 import CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionStateNature
 import CnLawNational.N.Constitution.S001
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
@@ -451,15 +464,14 @@ open CnLaw.Semantics.Constitution.GeneralPrinciple
 open CnLaw.Syntax
 open CnLaw.Objects (ObjectId TemporalObjectRelation)
 open CnLaw.TemporalValidity (Day)
+open CnLaw.Semantics.Constitution
+open CnLaw.Syntax.Static CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+open CnLaw.Organization CnLaw.Objects CnLaw.Semantics.Shared.LegalIdentityRelations
 
 private def nature := "中华人民共和国是工人阶级领导的、以工农联盟为基础的人民民主专政的社会主义国家。"
 private def system := "社会主义制度是中华人民共和国的根本制度。"
 private def feature := "中国共产党领导是中国特色社会主义最本质的特征。"
 private def ban := "禁止任何组织或者个人破坏社会主义制度。"
-
-private def rows := article1.reviewProjection.get.sentences
-
-#guard rows.length == 19
 
 #guard (⟨"property.degree"⟩ : ObjectId).under ⟨"property"⟩
 #guard !(⟨"property.degree"⟩ : ObjectId).under ⟨"prop"⟩
@@ -469,151 +481,127 @@ private def rows := article1.reviewProjection.get.sentences
   (fun key => (⟨key⟩ : ObjectId).key == key)
 #guard !(⟨"property..degree"⟩ : ObjectId).under ⟨"property"⟩
 #guard (⟨"property..degree"⟩ : ObjectId).path?.isNone
-#guard stateNature.subject.key == "cn-prc"
 
--- Direct word values are available to review and to terminology consumers.
-example : stateNature.prcTerm.exportedModel.value = ⟨"cn-prc"⟩ := rfl
-example (Instant : Type) : stateNature.workerClassTerm.exportedModel.value Instant =
-    stateNature.workers Instant := rfl
-example (Instant : Type) : stateNature.workerPeasantAllianceTerm.exportedModel.value Instant =
-    stateNature.alliance Instant := rfl
-example : prohibitUndermine.organizationTerm.exportedModel.value =
-    prohibitUndermine.organizationCategory := rfl
-example : prohibitUndermine.personTerm.exportedModel.value =
-    prohibitUndermine.personCategory := rfl
-example : fundamentalSystem.owner = ⟨"cn-prc"⟩ := rfl
+private def database := CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionStateNature.nature.review.registry
 
-#guard ["中华人民共和国", "人"].all fun text =>
-  stateNature.syntax.components.any fun component =>
-    component.text == text && match component.value with
-    | .term _ => true
-    | _ => false
+private def selected (e : Edition) (owner : Lean.Name) :
+    Option (Selected database (article1.key owner)) := do
+  let ref ← articlePreparedWindows.referenceFor? e
+  (select database (article1.key owner) (.unique e ref)).toOption
 
-#guard fundamentalSystem.syntax.components.any fun component =>
-  component.text == "是" && match component.value with
-  | .termWithExamples _ examples => !examples.isEmpty
-  | _ => false
+variable {key : ProvisionId}
 
-#guard (fundamentalSystem.socialismInterpretations.selected? none).map Terminology.Candidate.key ==
-    some `article1SocialismFromFirst
+private def node (s : Selected database key) (name : Lean.Name) : Option (Cursor s) := do
+  return (← (query s name).toOption).cursor
 
-example : prohibitUndermine.systemReading none =
-    (fundamentalSystem.socialismInterpretations.selected? none).map
-      (fun candidate => candidate.interpret fundamentalSystem.model.reading) := rfl
+private def objectAt (s : Selected database key) (name : Lean.Name) : Option ObjectId :=
+  (node s name).bind (·.identity)
 
-example : prohibitUndermine.systemReading (some `article1SocialismAtDate) =
-    some (fundamentalSystem.socialismInterpretations.second.interpret
-      fundamentalSystem.model.reading) := rfl
+private def meaning (s : Selected database key) : LegalModel.ConceptReading :=
+  { source := s.record.site.source, methods := [.literal], conclusion := "本句", scopeNote := "仅限选中版次" }
 
-#guard (prohibitUndermine.systemReading (some `notDeclared)).isNone
+example (s : Selected database key) {name : Lean.Name} (hit : Hit s name) :
+    database.corpus key s.ref = some (evidence hit).site ∧
+      s.record.tree.index.nodes[(evidence hit).id]? = some hit.node :=
+  evidence_exact hit
 
-example : fundamentalSystem.classificationRef.field.name =
-    ``fundamentalSystem.model.Shape.classification := rfl
+private def children (s : Selected database key) (parent : String) (expected : List String) :=
+  let index := s.record.tree.index
+  let slice := fun (n : Occurrence Label Bindings) =>
+    ((index.text.drop n.first).take (n.stop - n.first)).toString
+  index.nodes.any fun p => !p.children.isEmpty && slice p == parent &&
+    p.children.filterMap (fun i => index.nodes[i]?.map slice) == expected
 
-private def classificationReference := fundamentalSystem.classificationRef
-private def systemRows := rows.filter (·.source.quotation == system)
+private def structureOK (s : Selected database key) :=
+  s.record.tree.index.text == s.record.site.source.quotation &&
+  (let q := s.record.site.source.quotation
+   if q == nature then
+      children s "工农联盟" ["工农", "联盟"] && children s "工农" ["工", "农"] &&
+      children s "工人阶级领导的、以工农联盟为基础的人民民主专政"
+        ["工人阶级领导的、以工农联盟为基础的", "人民民主专政"] &&
+      children s "工人阶级领导的、以工农联盟为基础的" ["工人阶级领导的", "、", "以工农联盟为基础的"]
+   else if q == system then children s "中华人民共和国的根本制度" ["中华人民共和国的", "根本制度"]
+   else if q == feature then children s "最本质的特征" ["最本质的", "特征"]
+   else children s "禁止任何组织或者个人破坏社会主义制度" ["禁止", "任何组织或者个人破坏社会主义制度"] &&
+      children s "任何组织或者个人" ["任何", "组织或者个人"] &&
+      children s "组织或者个人" ["组织", "或者", "个人"])
 
-#guard systemRows.length == 6 && systemRows.all fun row =>
-  (classificationReference.resolve? row.source).any fun use =>
-    use.target == row.source && use.value == fundamentalSystem.classification
+#guard supportedEditions.all fun e =>
+  let owners := [`stateNature,`fundamentalSystem,`partyLeadership,`prohibitUndermine]
+  let sentences := owners.filterMap fun owner => do
+    let s ← selected e owner
+    guard (structureOK s)
+    return s.record.site.source.quotation
+  sentences == [nature, system] ++ (if e == .amended2018 then [feature] else []) ++ [ban]
 
--- The second token follows four characters. Never use its character offset
--- as an authority's token number, or the other occurrence of the same noun.
-#guard classificationReference.firstToken == some 1 &&
-  classificationReference.span == some (4, 6) &&
-  stateNature.ideologyRef.inherited.term == stateNature.socialismTerm
+#guard (supportedEditions.map fun e =>
+  ([`stateNature,`fundamentalSystem,`partyLeadership,`prohibitUndermine].filter fun owner =>
+    (selected e owner).isSome).length).sum == 19
 
-private def querySystem (source : CnLaw.LawSource.SourceText) (day : Nat) :=
-  let question : Terminology.QueryContext (ObjectId × ObjectId) Unit Nat (ObjectId × ObjectId) :=
-    ⟨{ fundamentalSystem.model.reading with source := source },
-      fun _ _ _ => true, fun _ _ _ _ => true, fun value _ _ => some value⟩
-  classificationReference.queryUseAt question CnLaw.TemporalValidity.dateClock day ()
+#guard (supportedEditions.zip (supportedEditions.drop 1)).all fun (a,b) =>
+  article1.checkTransition database a b []
+#guard !article1.checkTransition database .amended2004 .amended2018 [.inserted (.ordinary 1,`partyLeadership)]
+#guard !({article1 with sentences := article1.sentences.map fun s => {s with inserted := false}} : Article Edition Label Bindings).checkTransition
+  database .amended2004 .amended2018 []
+#guard (article1.sentences.filter (·.inserted)).map (·.owner) == [`partyLeadership]
+
+private def windows := articlePreparedWindows.windowIndex article1.domain.editions
 
 #guard [("1982-12-04", 19821204), ("1988-04-12", 19880412), ("1993-03-29", 19930329),
     ("1999-03-15", 19990315), ("2004-03-14", 20040314), ("2018-03-11", 20180311)].all fun (edition, day) =>
-  systemRows.all fun row =>
-    querySystem row.source day ==
-      (if row.source.provision.edition == edition then some fundamentalSystem.classification else none)
+  supportedEditions.all fun e => Id.run do
+    let some s := selected e `fundamentalSystem | return false
+    let .ok current := select database (article1.key `fundamentalSystem)
+      (windows.selectionAtLegalDay day) | return false
+    let .ok c := query current `fundamentalSystem.classification | return false
+    let ix := current.record.tree.index
+    let tokens := ix.nodes.toList.filter fun n => n.children.isEmpty
+    let same := validate current s.record.site s.record.tree.rows
+    return current.ref.key == edition && same == (s.ref.key == edition) &&
+      c.node.first == 4 && c.node.stop == 6 && tokens[1]?.map (·.first) == some 4 &&
+      c.cursor.identity == some ⟨"cn.constitution.socialistSystem"⟩ &&
+      (evidence c).site == current.record.site
 
--- Put the declaration on the other occurrence of the same word.
-private def misplacedClassification : ClauseTree LegalModel.ReviewTypeBinding :=
-  RoseTree.map (fun label => match label with
-  | .terminal category token =>
-    if category.anchor.any (·.slot == `classification) then
-      .terminal { category with fields := [] } token
-    else if token.text == "制度" then
-      .terminal { category with fields := [classificationReference.field.name] } token
-    else label
-  | _ => label) fundamentalSystem.syntax
+#guard supportedEditions.all fun e => Id.run do
+  let some s := selected e `fundamentalSystem | return false
+  let field := `fundamentalSystem.classification
+  let rows := s.record.tree.rows
+  let changed := rows.map fun r =>
+    if r.names.contains field then {r with names := r.names.erase field}
+    else if decide (r.shape = .token "制度") then {r with names := field :: r.names}
+    else r
+  return decide (changed.map (·.shape) = rows.map (·.shape)) &&
+    (changed.filter (·.names.contains field)).length == 1 && !validate s s.record.site changed
 
-#guard
-  let field := classificationReference.field
-  let wrong := misplacedClassification.bindField (some ⟨`classification, .nominal⟩) field
-    fundamentalSystem.model classificationReference.targets
-  ClauseTree.grammar misplacedClassification == ClauseTree.grammar fundamentalSystem.syntax &&
-    (misplacedClassification.values.filter (fun label => label.cat.fields.contains field.name)).length == 1 &&
-    systemRows.all fun row => (wrong.resolve? row.source).isNone
-
--- Six actual projections. The common root keys carry unchanged clauses.
--- The new sentence needs its own mark even though the paragraph survives.
-private def succession (a b : String) (changes : List ClauseLineage) :=
-  ClauseLineage.complete [article1.reviewProjection.get] ⟨"cn_01_001", a⟩ ⟨"cn_01_001", b⟩ changes
-
-#guard [("1982-12-04", "1988-04-12"), ("1988-04-12", "1993-03-29"),
-    ("1993-03-29", "1999-03-15"), ("1999-03-15", "2004-03-14")].all
-  fun (a, b) => succession a b []
-#guard succession "2004-03-14" "2018-03-11" []
-#guard (rows.filter (·.inserted)).map (·.source.quotation) == [feature]
-#guard !succession "2004-03-14" "2018-03-11" [.inserted (1, `partyLeadership)]
-#guard !ClauseLineage.complete [⟨rows.map fun row => { row with inserted := false }⟩]
-  ⟨"cn_01_001", "2004-03-14"⟩ ⟨"cn_01_001", "2018-03-11"⟩ []
-
-#guard ["1982-12-04", "1988-04-12", "1993-03-29", "1999-03-15", "2004-03-14",
-    "2018-03-11"].all fun edition =>
-  let sentences := rows.filter (·.source.provision.edition == edition)
-  sentences.map (·.source.quotation) ==
-    [nature, system] ++ (if edition == "2018-03-11" then [feature] else []) ++ [ban]
-
--- Check immediate parents, including the two different levels of coordination.
-private def children (row : SentenceProjection) (parent : String) (expected : List String) :=
-  let parts := row.tree.constituentSpans
-  let slice := fun (span : Nat × Nat) =>
-    ((row.source.quotation.drop span.1).take (span.2 - span.1)).toString
-  parts.any fun p => p.phrase && slice p.span == parent &&
-    ((parts.filter (·.parent == some p.id)).map fun c => slice c.span) == expected
-
-#guard rows.all fun row =>
-  String.join row.tree.tokens == row.source.quotation &&
-  (let q := row.source.quotation
-   if q == nature then
-      children row "工农联盟" ["工农", "联盟"] && children row "工农" ["工", "农"] &&
-      children row "工人阶级领导的、以工农联盟为基础的人民民主专政"
-        ["工人阶级领导的、以工农联盟为基础的", "人民民主专政"] &&
-      children row "工人阶级领导的、以工农联盟为基础的" ["工人阶级领导的", "、", "以工农联盟为基础的"]
-   else if q == system then children row "中华人民共和国的根本制度" ["中华人民共和国的", "根本制度"]
-   else if q == feature then children row "最本质的特征" ["最本质的", "特征"]
-   else children row "禁止任何组织或者个人破坏社会主义制度" ["禁止", "任何组织或者个人破坏社会主义制度"] &&
-      children row "任何组织或者个人" ["任何", "组织或者个人"] &&
-      children row "组织或者个人" ["组织", "或者", "个人"])
-
--- A correct declaration can still be attached to the wrong word.
-example : ((stateNature.components.filter fun word =>
-    ["阶级", "联盟"].contains word.text).map (·.value)) =
-    [.term stateNature.workerClassHead, .term stateNature.allianceHead] := rfl
-
-example (t : Type) : stateNature.allianceHead =
-    (stateNature.foundationRef.project t).2.id := rfl
-example : stateNature.allianceConstituentLabels = [stateNature.workerStatus, stateNature.peasantStatus] := rfl
-example : stateNature.workerStatus ≠ stateNature.peasantStatus := by decide
-
--- The actual head identifies a category in the shared system. No member
--- criterion or competing interpretation is generated by this lexical relation.
-example : stateNature.workerClassHead = CnLaw.Objects.RelationClaims.Category.socialClassRef := rfl
-example : stateNature.workerPersonKind = CnLaw.Objects.RelationClaims.Category.personRef := rfl
-
-#guard
-  let object := (stateNature.workers Bool).id
-  let reading := (stateNature.model Day).reading
+private def checkNature (s : Selected database key) : Option Unit := do
+  let subject ← node s `stateNature.subject
+  let classHead ← node s `stateNature.workerClassHead
+  let person ← node s `stateNature.workerPersonKind
+  let workerClassHead ← (← classHead.binding).referent
+  let workerPersonKind ← (← person.binding).referent
+  let object ← objectAt s `stateNature.workers
+  let workerStatus ← objectAt s `stateNature.workerStatus
+  let peasantStatus ← objectAt s `stateNature.peasantStatus
+  let alliance ← objectAt s `stateNature.alliance
+  let regime ← objectAt s `stateNature.regime
+  let foundation ← node s `stateNature.foundationRef
+  guard (subject.identity == some ⟨"cn-prc"⟩ && workerStatus != peasantStatus &&
+    workerClassHead == RelationClaims.Category.socialClassRef &&
+    workerPersonKind == RelationClaims.Category.personRef &&
+    (← foundation.role .obl).identity == some alliance &&
+    (← node s `stateNature.allianceHead).identity == some alliance &&
+    (← node s `stateNature.allianceConstituentLabels).children.map (·.map (·.identity)) ==
+      some [some workerStatus, some peasantStatus])
+  for (name,word) in [(`stateNature.subject,"中华人民共和国"),(`stateNature.workerPersonKind,"人"),
+      (`stateNature.workerClassHead,"阶级"),(`stateNature.allianceHead,"联盟")] do
+    let hit ← node s name
+    guard (decide (hit.node.row.shape = .token word) && hit.binding.isSome)
+  for (name,term) in [(`stateNature.subject,`stateNature.prcTerm),
+      (`stateNature.workers,`stateNature.workerClassTerm),
+      (`stateNature.alliance,`stateNature.workerPeasantAllianceTerm),
+      (`stateNature.ideology,`stateNature.socialismTerm)] do
+    guard ((← node s name).node.row.exports.contains term)
+  let reading := meaning s
   let basis := CnLaw.LegalModel.PropertyBasis.recorded reading.source
   let key := CnLaw.Objects.RelationClaims.classificationKey
   let life := CnLaw.Objects.RelationClaims.existenceRecord ⟨"fixture.class-life"⟩ object ⟨id⟩ basis true
@@ -621,157 +609,138 @@ example : stateNature.workerPersonKind = CnLaw.Objects.RelationClaims.Category.p
     CnLaw.Objects.RelationClaims.identitySystem object CnLaw.Objects.RelationClaims.Category.socialClass
     ⟨id⟩ basis true
   let evidence : RelationClaims.EvidenceAt Bool := ⟨true, [⟨key, [reading], []⟩], [life, classClaim], fun _ _ => true⟩
-  evidence.classificationAt object stateNature.workerClassHead == some true &&
-    evidence.classificationAt object stateNature.workerPersonKind == none &&
+  guard (evidence.classificationAt object workerClassHead == some true &&
+    evidence.classificationAt object workerPersonKind == none &&
     evidence.classificationAt object (.category ⟨"fixture.other-system"⟩ CnLaw.Objects.RelationClaims.Category.socialClass) == none &&
     evidence.classificationAt object (.object object) == none &&
     evidence.classificationAt object .unidentified == none &&
-    ({ evidence with records := [life] }).classificationAt object stateNature.workerClassHead == none &&
-    ({ evidence with instant := false }).classificationAt object stateNature.workerClassHead == none &&
-    ({ evidence with definitions := [] }).classificationAt object stateNature.workerClassHead == none
+    ({ evidence with records := [life] }).classificationAt object workerClassHead == none &&
+    ({ evidence with instant := false }).classificationAt object workerClassHead == none &&
+    ({ evidence with definitions := [] }).classificationAt object workerClassHead == none)
 
 -- No relation meaning, or more than one selected meaning, leaves the answer unknown.
-#guard
   let object : ObjectId := ⟨"fixture.worker"⟩
   let kind : ObjectId := ⟨"relation.classification"⟩
   let holder : ObjectId := ⟨"role.subject"⟩
-  let reading := (stateNature.model Day).reading
   let recordId : ObjectId := ⟨"fixture.classification"⟩
   let observed : TemporalObjectRelation Bool ObjectId (Option ObjectId) ObjectId ObjectId Bool LawSource.SourceText :=
     ⟨fun role => if role == holder then some object else none,
       ⟨recordId, [], [⟨recordId, kind, true, ⟨id⟩, .recorded reading.source⟩]⟩⟩
   let evidence : RelationClaims.EvidenceAt Bool := ⟨true, [⟨kind, [reading], []⟩], [observed], fun _ i => i⟩
-  evidence.answer kind [(holder, object)] == some true &&
+  guard (evidence.answer kind [(holder, object)] == some true &&
     ({ evidence with instant := false }).answer kind [(holder, object)] == none &&
     ({ evidence with definitions := [] }).answer kind [(holder, object)] == none &&
     ({ evidence with definitions := [⟨kind, [reading, reading], []⟩] }).answer kind [(holder, object)] == none &&
-    evidence.answer kind [(holder, ⟨"fixture.other"⟩)] == none
+    evidence.answer kind [(holder, ⟨"fixture.other"⟩)] == none)
 
 -- Worker evidence belongs to one person, identity and instant.
-#guard
   let worker : ObjectId := ⟨"fixture.identity.worker"⟩
   let other : ObjectId := ⟨"fixture.identity.other"⟩
   let holder : ObjectId := ⟨"role.holder"⟩
-  let source := (stateNature.model Day).reading.source
+  let source := reading.source
   let id : ObjectId := ⟨"fixture.relation.identity"⟩
   let record (value : Bool) : TemporalObjectRelation Bool ObjectId (Option ObjectId)
       ObjectId ObjectId Bool CnLaw.LawSource.SourceText :=
     ⟨fun role => if role == holder then some worker else none,
-      ⟨id, [], [⟨id, stateNature.workerStatus, value, ⟨fun instant => instant⟩, .recorded source⟩]⟩⟩
+      ⟨id, [], [⟨id, workerStatus, value, ⟨fun instant => instant⟩, .recorded source⟩]⟩⟩
   let answer := TemporalObjectRelation.uniqueAttributeAtFor [record true]
-  answer [(holder, worker)] (fun _ _ => true) stateNature.workerStatus true == some true &&
-    answer [(holder, worker)] (fun _ _ => true) stateNature.workerStatus false == none &&
-    answer [(holder, other)] (fun _ _ => true) stateNature.workerStatus true == none &&
-    answer [(holder, worker)] (fun _ _ => true) stateNature.peasantStatus true == none &&
+  guard (answer [(holder, worker)] (fun _ _ => true) workerStatus true == some true &&
+    answer [(holder, worker)] (fun _ _ => true) workerStatus false == none &&
+    answer [(holder, other)] (fun _ _ => true) workerStatus true == none &&
+    answer [(holder, worker)] (fun _ _ => true) peasantStatus true == none &&
     TemporalObjectRelation.uniqueAttributeAtFor [record true, record false]
-      [(holder, worker)] (fun _ _ => true) stateNature.workerStatus true == none
+      [(holder, worker)] (fun _ _ => true) workerStatus true == none)
+  let kind ← objectAt s `stateNature.foundationRelation
+  let period := articlePreparedWindows.retainedWindow (articlePreparedWindows.recordedFrom .enacted1982)
+  let relation : LegalModel.TemporalRelation Day ObjectId ObjectId ObjectId :=
+    ⟨regime, kind, alliance, ⟨fun d => period.statusAtInstant TemporalValidity.dateClock d == .inForce⟩,
+      .recorded reading.source, true⟩
+  let answer := LegalModel.TemporalRelation.uniqueTruthAt [relation] (fun _ _ => true)
+  guard (answer regime kind alliance 19821203 == none &&
+    answer regime kind alliance 19821204 == some true && answer alliance kind regime 19821204 == none)
 
--- Test the named relations at their actual source windows and endpoints.
-#guard
-  let before := 19821203
-  let after := 19821204
-  let relation := stateNature.foundationRelation Day CnLaw.TemporalValidity.dateClock
-  let answer := CnLaw.LegalModel.TemporalRelation.uniqueTruthAt [relation] (fun _ _ => true)
-  answer stateNature.regime relation.kind (stateNature.alliance Day).id before == none &&
-    answer stateNature.regime relation.kind (stateNature.alliance Day).id after == some true &&
-    answer (stateNature.alliance Day).id relation.kind stateNature.regime after == none
+#guard ((selected .enacted1982 `stateNature).bind checkNature).isSome
 
--- An actual temporal family is queried at the chosen time type; it does
--- not acquire a fabricated fixed result or become present before insertion.
--- A temporal action concept supplies its own stable identity to the
--- actual syntax node without discarding its independently typed model.
-#guard partyLeadership.syntax.subtrees.any fun node =>
-  node.value.cat.objectBinding == some (``partyLeadership.leading, partyLeadership.leading.id)
+private def descend {s : Selected database key} (root : Cursor s) (path : List Nat) : Option (Cursor s) :=
+  path.foldlM (fun c i => do (← c.children)[i]?) root
 
--- The three independent participants and two attributes are real
--- source bindings, not two author-assembled products.
-#guard (partyLeadership.syntax.relationFrameAt? ⟨[]⟩).any fun frame =>
-  frame.relation.identity == partyLeadership.featureId &&
-  frame.relation.source == ⟨[1, 1, 1, 1]⟩ &&
-  frame.participants.length == 3 && frame.attributes.length == 2 &&
-  frame.participants.any (fun b => b.slot == .participant ⟨"role.actor"⟩ &&
-    b.identity == partyLeadership.party && b.source == ⟨[0, 0]⟩) &&
-  frame.participants.any (fun b => b.slot == .participant ⟨"role.action"⟩ &&
-    b.identity == partyLeadership.leading.id && b.source == ⟨[0, 1]⟩) &&
-  frame.attributes.any (fun b => b.slot == .attribute ⟨"property.degree"⟩ &&
-    b.identity == partyLeadership.degree && b.source == ⟨[1, 1, 1, 0, 0]⟩)
-
--- Identical wording cannot preserve a relation whose declared roles
--- now conflict; the actual source does not inherit an old tuple.
-#guard
-  let tree := partyLeadership.syntax
-  let changed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := tree.fold fun label children =>
-    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
-    if label.cat.relationSlot == some (.participant ⟨"role.actor"⟩) then
-      node.withRelationSlot (.participant ⟨"role.action"⟩)
-    else node
-  changed.components.map (·.text) == tree.components.map (·.text) &&
-  (changed.relationFrameAt? ⟨[]⟩).isNone
-
-#guard (partyLeadership.feature.queryAt .enacted1982 Day).isNone
-#guard (partyLeadership.feature.queryAt .amended2018 Day).any fun query =>
-  (query.evaluate SourceNodeCase.selected).toOption.any fun result =>
-    let actual := result.model.expected CnLaw.TemporalValidity.dateClock
-    result.model.reading.source.provision.edition == "2018-03-11" &&
-    actual.history.readings.map (·.source) == [(partyLeadership.model Day).reading.source]
-
-#guard
-  let clock := CnLaw.TemporalValidity.dateClock
-  let roles := [
-    (⟨"role.subject"⟩, partyLeadership.featureSubject),
-    (⟨"role.actor"⟩, partyLeadership.party),
-    (⟨"role.action"⟩, partyLeadership.leading.id)]
-  let feature := partyLeadership.feature Day clock
-  let source := (partyLeadership.model Day).reading.source
-  let fromThisReading := fun reading (_ : Day) => reading.source == source
+private def checkFeature (s : Selected database key) : Option Unit := do
+  let root ← Cursor.at? s (s.record.tree.index.nodes.size - 1)
+  let reading := meaning s
+  let subject ← objectAt s `partyLeadership.featureSubject
+  let party ← objectAt s `partyLeadership.party
+  let leading ← objectAt s `partyLeadership.leading
+  let essence ← objectAt s `partyLeadership.essence
+  let degreeId ← objectAt s `partyLeadership.degree
+  let country : ObjectId := ⟨"cn-prc"⟩
+  let .ok feature := root.relation articlePreparedWindows TemporalValidity.dateClock reading | none
+  guard (feature.history.id == (← objectAt s `partyLeadership.featureId) &&
+    (← descend root [1,1,1,1]).identity == some feature.history.id &&
+    (← descend root [0,0]).identity == some party &&
+    (← descend root [0,1]).identity == some leading &&
+    (← descend root [1,1,1,0,0]).identity == some degreeId)
+  let rows := s.record.tree.rows
+  let slots := rows.filterMap (·.grammar.slot)
+  guard ((slots.filter fun slot => match slot with | .participant _ => true | _ => false).length == 3 &&
+    (slots.filter fun slot => match slot with | .attribute _ => true | _ => false).length == 2)
+  let changed := rows.map fun row =>
+    if decide (row.grammar.slot = some (.participant ⟨"role.actor"⟩)) then
+      {row with grammar := {row.grammar with slot := some (.participant ⟨"role.action"⟩)}}
+    else row
+  guard (decide (changed.map (·.shape) = rows.map (·.shape)) && !validate s s.record.site changed)
+  let some n := selected .amended2018 `stateNature | none
+  guard (objectAt n `stateNature.leading != some leading)
+  let source := reading.source
+  let roles : List (ObjectId × ObjectId) :=
+    [(⟨"role.subject"⟩, subject),(⟨"role.actor"⟩, party),(⟨"role.action"⟩, leading)]
+  let fromThisReading := fun (r : LegalModel.ConceptReading) (_ : Day) => r.source == source
+  let degree := fun participants allowed =>
+    TemporalObjectRelation.uniqueAttributeAtFor [feature] participants allowed ⟨"property.degree"⟩
   let kind := TemporalObjectRelation.uniqueAttributeAtFor [feature] roles fromThisReading
     ⟨"property.feature-kind"⟩
-  let degree := partyLeadership.featureDegree Day clock
-  kind 20180310 == none && kind 20180311 == some partyLeadership.essence &&
+  guard (kind 20180310 == none && kind 20180311 == some essence &&
     feature.history.readings.map (·.source) == [source] &&
     degree roles (fun _ _ => true) 20180310 == none &&
-    degree roles.reverse (fun _ _ => true) 20180311 == some partyLeadership.degree &&
+    degree roles.reverse (fun _ _ => true) 20180311 == some degreeId &&
     degree roles (fun _ _ => false) 20180311 == none &&
-    degree [(⟨"role.actor"⟩, stateNature.subject)]
+    degree [(⟨"role.actor"⟩, country)]
       (fun _ _ => true) 20180311 == none &&
-    degree (roles ++ [(⟨"role.unsupported"⟩, stateNature.subject)])
-      (fun _ _ => true) 20180311 == none
+    degree (roles ++ [(⟨"role.unsupported"⟩, country)])
+      (fun _ _ => true) 20180311 == none)
 
-#guard
+#guard (selected .enacted1982 `partyLeadership).isNone
+#guard ((selected .amended2018 `partyLeadership).bind checkFeature).isSome
+
+private def systemRole : Option Unit := do
+  let s ← selected .amended2018 `fundamentalSystem
+  let role ← objectAt s `fundamentalSystem.role
+  let .ok owner := (← node s `fundamentalSystem.owner).resolve `stateNature.prcTerm | none
+  let country ← owner.origin.identity
+  let source := s.record.site.source
   let object : ObjectId := ⟨"fixture-system"⟩
   let other : ObjectId := ⟨"other-system"⟩
-  let clock := CnLaw.TemporalValidity.dateClock
-  let source := fundamentalSystem.model.reading.source
-  let record : CnLaw.LegalModel.TemporalRelation Day ObjectId ObjectId ObjectId :=
-    ⟨object, fundamentalSystem.role, fundamentalSystem.owner,
-      ⟨fun day => day == 20180311⟩, .recorded source, true⟩
-  let answer := fundamentalSystem.roleAt Day clock [record] (fun _ _ => true)
-  answer object 20180311 == some true && answer other 20180311 == none &&
-    answer object 20180312 == none &&
-    fundamentalSystem.roleAt Day clock [] (fun _ _ => true) object 20180311 == none
-example (t : Type) : (stateNature.foundationRef.project t).1 =
-    (stateNature.leadershipRef.project t).2.2.id := rfl
-example (t : Type) : (stateNature.foundationRef.project t).1 = stateNature.regime := rfl
-example : prohibitUndermine.modality = .prohibition := rfl
-example : prohibitUndermine.subjectQuantifier = .universal := rfl
-example : prohibitUndermine.actorCategories =
-    [.category CnLaw.Objects.RelationClaims.identitySystem CnLaw.Objects.RelationClaims.Category.organization,
-     .category CnLaw.Objects.RelationClaims.identitySystem CnLaw.Objects.RelationClaims.Category.person] := rfl
-example : partyLeadership.leading.id ≠ stateNature.leading.id := by decide
+  let record : LegalModel.TemporalRelation Day ObjectId ObjectId ObjectId :=
+    ⟨object, role, country, ⟨fun day => day == 20180311⟩, .recorded source, true⟩
+  let answer := fun records who =>
+    LegalModel.TemporalRelation.uniqueTruthAt records (fun _ _ => true) who role country
+  guard (country.key == "cn-prc" && answer [record] object 20180311 == some true &&
+    answer [record] other 20180311 == none && answer [record] object 20180312 == none &&
+    answer [] object 20180311 == none)
 
--- The caller may supply an identity scope. These synthetic cases test generic
--- evidence handling; Article 1 adopts no registration or nationality interpretation.
-open CnLaw.Organization CnLaw.Objects CnLaw.Semantics.Shared.LegalIdentityRelations
+#guard systemRole.isSome
 
 private def sampleActor : ObjectId := ⟨"test-actor"⟩
 
 private def identityAnswer (organization restricted : Bool) (recorded : Option Bool)
-    (accepted current : Bool) : Option Bool :=
+    (accepted current : Bool) : Option Bool := do
+  let s ← selected .amended2018 `prohibitUndermine
+  let n ← selected .amended2018 `stateNature
+  let country ← objectAt n `stateNature.subject
   -- Explicitly supplied test scope, not a reading adopted by Article 1.
   let scope : ActorIdentityScope := if !restricted then {}
-    else if organization then { registrationIn := some stateNature.subject }
-    else { nationalityOf := some stateNature.subject }
-  let source := prohibitUndermine.model.reading.source
+    else if organization then { registrationIn := some country }
+    else { nationalityOf := some country }
+  let source := s.record.site.source
   let orgCategory := CnLaw.Objects.RelationClaims.Category.organization
   let personCategory := CnLaw.Objects.RelationClaims.Category.person
   let classification := CnLaw.Objects.RelationClaims.classificationRecord
@@ -779,9 +748,9 @@ private def identityAnswer (organization restricted : Bool) (recorded : Option B
   let basis := CnLaw.LegalModel.PropertyBasis.recorded source
   let history : IdentityHistory Bool LawSource.SourceText :=
     ⟨recorded.toList.map fun answer =>
-        ⟨sampleActor, (), stateNature.subject, ⟨fun _ => true⟩, basis, !answer⟩,
+        ⟨sampleActor, (), country, ⟨fun _ => true⟩, basis, !answer⟩,
      recorded.toList.map fun answer =>
-        ⟨sampleActor, (), stateNature.subject, ⟨fun _ => true⟩, basis, answer⟩,
+        ⟨sampleActor, (), country, ⟨fun _ => true⟩, basis, answer⟩,
      [CnLaw.Objects.RelationClaims.existenceRecord
         ⟨"fixture.article1.actor-life"⟩ sampleActor ⟨fun _ => true⟩ basis true,
       classification ⟨"fixture.article1.is-organization"⟩ sampleActor orgCategory ⟨id⟩ basis true,
@@ -807,12 +776,14 @@ private def identityAnswer (organization restricted : Bool) (recorded : Option B
            else recorded.map (fun value => if organization then value else !value))
 
 
+
 -- The actual Article 1 query takes caller-supplied identity scopes. Known
 -- category evidence suffices for the unqualified reading; a supplied
 -- registration restriction remains unresolved without its own evidence.
 private def callerScopeAnswer (scope : ActorIdentityScope)
-    (wrongEvent beforeEffect missingClassification : Bool) : Option FactStatus :=
-  let source := prohibitUndermine.model.reading.source
+    (wrongEvent beforeEffect missingClassification : Bool) : Option FactStatus := do
+  let s ← selected .amended2018 `prohibitUndermine
+  let source := s.record.site.source
   let basis := CnLaw.LegalModel.PropertyBasis.recorded source
   let history : IdentityHistory Bool LawSource.SourceText :=
     ⟨[], [], if missingClassification then [] else [
@@ -824,15 +795,28 @@ private def callerScopeAnswer (scope : ActorIdentityScope)
       CnLaw.Objects.RelationClaims.classificationRecord ⟨"fixture.person"⟩
         CnLaw.Objects.RelationClaims.identitySystem sampleActor
         CnLaw.Objects.RelationClaims.Category.person ⟨fun _ => true⟩ basis false]⟩
-  let event := (fundamentalSystem.owner,
-    if wrongEvent then ⟨"fixture.other-act"⟩ else prohibitUndermine.action,
-    fundamentalSystem.classification)
-  let facts : DatedActorObservation Bool
-      (ObjectId × ObjectId × (ObjectId × ObjectId)) LawSource.SourceText :=
-    ⟨sampleActor, event, true, { legalDay := fun _ => if beforeEffect then 19821203 else 20180311 },
+  let c ← node s `prohibitUndermine.actorCategories
+  let group ← c.coordination
+  guard (decide (c.node.row.group = some .any))
+  let categories ← group.members.mapM fun member => do (← member.binding).referent
+  guard (categories == [RelationClaims.Category.organizationRef,RelationClaims.Category.personRef])
+  guard ((← node s `prohibitUndermine.organizationCategory).node.row.exports.contains `prohibitUndermine.organizationTerm &&
+    (← node s `prohibitUndermine.personCategory).node.row.exports.contains `prohibitUndermine.personTerm)
+  let action ← objectAt s `prohibitUndermine.action
+  let .ok target := (← node s `prohibitUndermine.systemReading).resolve
+    `fundamentalSystem.socialistSystemTerm | none
+  let .ok owner := (← node target.target `fundamentalSystem.owner).resolve `stateNature.prcTerm | none
+  let country ← owner.origin.identity
+  let classification ← objectAt target.target `fundamentalSystem.classification
+  let event := (country,action,classification)
+  let facts : DatedActorObservation Bool (ObjectId × ObjectId × ObjectId) LawSource.SourceText :=
+    ⟨sampleActor, (country, if wrongEvent then ⟨"fixture.other-act"⟩ else action, classification),
+      true, { legalDay := fun _ => if beforeEffect then 19821203 else 20180311 },
       history, fun _ _ => true⟩
-  prohibitUndermine.actorScope Bool
-    (fun category => if category == prohibitUndermine.organizationCategory then scope else {}) facts
+  let (ref,period) ← articlePreparedWindows.resolve s.edition
+  guard (ref == s.ref)
+  facts.queryCategories period event categories
+    (fun category => if category == RelationClaims.Category.organizationRef then scope else {})
 
 #guard callerScopeAnswer {} false false false == some .established
 #guard callerScopeAnswer { registrationIn := some ⟨"fixture.jurisdiction"⟩ } false false false ==
@@ -841,35 +825,45 @@ private def callerScopeAnswer (scope : ActorIdentityScope)
 #guard (callerScopeAnswer {} true false false).isNone
 #guard (callerScopeAnswer {} false true false).isNone
 
-
 -- Independent 2018 snapshot. Source alignment alone cannot satisfy these checks.
 open CnLawNormVerify CnLawNormVerify.ArticleAlignment CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionStateNature
 private def snapshot : Snapshot :=
   { law := "cn_01_001", edition := "2018-03-11",
     items := CnLawNational.N.Constitution.S001.items }
-private def compiled : List CompiledArticle := normverify_compiled_articles
-private def modalities : List CompiledModality := normverify_modalities
-private def results (base : Snapshot) (values : List CompiledModality) :=
-  (compareArticle base compiled values).map Prod.snd
+private def bindings : List (CheckedSentence.Binding Edition) :=
+  [CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionStateNature.nature,
+   CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionStateNature.system,
+   party, CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionStateNature.ban]
 
-#guard results snapshot modalities == List.replicate 4 .agrees
-#guard results snapshot [] == List.replicate 4 .unavailable
-#guard results snapshot (modalities ++ modalities) == List.replicate 4 .unavailable
-#guard results { snapshot with edition := "2004-03-14" } modalities == List.replicate 3 .unavailable
-#guard results snapshot (modalities.map fun m =>
-  if m.sentence == (``stateNature.modality).getPrefix then { m with effect := .power } else m) ==
-  [.differs, .agrees, .agrees, .agrees]
+private def results (base : Snapshot) (bs : List (CheckedSentence.Binding Edition)) :=
+  bs.map fun b => CheckedSentence.verdict b base
+
+#guard results snapshot bindings == List.replicate 4 .agrees
+#guard bindings.all fun b => (CheckedSentence.regressions b snapshot).all id
+#guard results snapshot (bindings.map fun b => {b with review := {b.review with effects := []}}) ==
+  List.replicate 4 .unavailable
+#guard results snapshot (bindings.map fun b =>
+  {b with review := {b.review with effects := b.review.effects ++ b.review.effects}}) ==
+    List.replicate 4 .unavailable
+#guard results {snapshot with edition := "2004-03-14"} bindings == List.replicate 4 .unavailable
+#guard results snapshot (bindings.map fun b => if b.review.owner == `stateNature then
+  {b with review := {b.review with kind := .power}} else b) ==
+    [.unavailable, .agrees, .agrees, .agrees]
+#guard results {snapshot with items := snapshot.items.map fun i =>
+  {i with rules := i.rules.map fun r => if r.quote == CnLaw.ConstitutionArticle1Checks.nature then
+    {r with kind := .power} else r}} bindings == [.differs, .agrees, .agrees, .agrees]
+
 private def wrongActor : Snapshot :=
   { snapshot with items := snapshot.items.map fun item =>
       if item.loc.sec.articleId == .ordinary 1 then
         { item with rules := item.rules.map fun rule => { rule with who := rule.what } }
       else item }
-#guard results wrongActor modalities == List.replicate 4 .differs
+#guard results wrongActor bindings == List.replicate 4 .differs
 private def doubled : Snapshot :=
   { snapshot with items := snapshot.items.map fun item =>
       if item.loc.sec.articleId == .ordinary 1 then { item with rules := item.rules ++ item.rules }
       else item }
-#guard results doubled modalities == List.replicate 4 .unavailable
+#guard results doubled bindings == List.replicate 4 .unavailable
 
 end CnLaw.ConstitutionArticle1Checks
 CNLAW-END-TESTS -/
