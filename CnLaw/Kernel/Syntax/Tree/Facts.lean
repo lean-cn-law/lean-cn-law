@@ -44,4 +44,9 @@ theorem FactKey.read_single [DecidableEq T] (wanted given : FactKey T) (value : 
     wanted.read [(given,value)] = if given = wanted then value else .undetermined := by
   by_cases same : given = wanted <;> simp [FactKey.read, observed, same]
 
+/-- Bind a verified source condition to its actual observation keys. The
+same three-valued interpreter handles all callers, including absent evidence. -/
+def bindConditionObservations [DecidableEq T] (plan : CompiledCondition Facts)
+    (keys : List (Lean.Name × FactKey T)) : CompiledCondition (Observations T) :=
+  plan.contramap fun facts field => ((keys.lookup field).map (·.read facts)).getD .undetermined
 end CnLaw.Syntax.Static

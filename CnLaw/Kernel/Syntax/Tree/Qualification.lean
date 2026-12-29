@@ -416,8 +416,7 @@ def ConductCase.evaluate [DecidableEq T] (c : ConductCase s) (event : T)
   | none => .undetermined
   | some target =>
     let keys := c.demands event actor target
-    c.condition.evaluate fun field =>
-      ((keys.lookup field).map (·.read facts)).getD .undetermined
+    (bindConditionObservations c.condition keys).evaluate facts
 
 
 /-- A class-qualified ascription binds the qualifier and its category at
@@ -567,8 +566,7 @@ def rule (p : Procedure s) [DecidableEq T] (event : T) (person : ObjectId)
     (scope eligible occurrence : FactStatus) :
     RulePair.Rule (Observations T) (NKind × ObjectId) FactStatus :=
   let keys := p.demands event person
-  let bound := p.plan.contramap fun (facts : Observations T) field =>
-    ((keys.lookup field).map (·.read facts)).getD .undetermined
+  let bound := bindConditionObservations p.plan keys
   bound.toRule (p.kind,p.action) (fun _ => [scope,eligible,occurrence])
 
 omit [DecidableEq E] in
@@ -628,4 +626,45 @@ def AscribedAction.statutoryConduct (a : AscribedAction s) (event : T)
     ⟨s.record.site,basis.occurrence.id,event,.applicability basis.law (some provision) op person matter⟩,
     ⟨s.record.site,a.predicate.id,event,.qualifiedRelation person op provision matter⟩⟩
 
+/-- Read the actual holder-only condition of the selected ascription. Do
+not discard an outer qualification or guess the meaning of another input. -/
+def AscribedAction.holderEligibility {name : Lean.Name} (a : AscribedAction s)
+    (root : Hit s name) (event : T) (person : ObjectId) (force : FactStatus)
+    (facts : Observations T) [DecidableEq T] : Except Failure FactStatus := do
+  let actual ← root.cursor.ascribedAction a.predicate
+  unless actual.position.holder.id == a.position.holder.id &&
+      actual.position.nominal.id == a.position.nominal.id do throw .wrongSource
+  let some parts := root.cursor.children | throw .invalidTree
+  if parts.any (fun part => part.node.row.grammar.adjunction) then throw .missingEvidence
+  let .ok plan := interpret root | throw .wrongSource
+  let some input := a.position.holder.node.row.input | throw .missingEvidence
+  unless plan.inputs == [input] do throw .missingEvidence
+  let key ← a.qualifiedHolder event person
+  return force.and ((bindConditionObservations plan [(input,key)]).evaluate facts)
+
+/-- Keep the independently sourced applicability and performance even
+when the rule does not apply. -/
+structure AscribedStatutoryReport where
+  eligible : FactStatus
+  authority : FactStatus
+  applicability : FactStatus
+  performance : FactStatus
+  fulfilled : FactStatus
+  deriving BEq
+
+def AscribedStatutoryConduct.evaluate [DecidableEq T] (d : AscribedStatutoryConduct T)
+    (eligible : FactStatus) (facts : Observations T) : AscribedStatutoryReport :=
+  let authority := d.authority.read facts
+  let application := d.applicability.read facts
+  let performed := d.performance.read facts
+  let result := Observation.fulfillment eligible (authority.and application) performed
+  ⟨eligible,authority,application,performed,result.2.2⟩
+/-- No positive performance observation can establish an unproved legal
+basis, applicability, or eligibility. -/
+theorem AscribedStatutoryConduct.fulfilled_iff [DecidableEq T] (d : AscribedStatutoryConduct T)
+    (eligible : FactStatus) (facts : Observations T) :
+    (d.evaluate eligible facts).fulfilled = .established ↔
+      eligible = .established ∧ d.authority.read facts = .established ∧
+        d.applicability.read facts = .established ∧ d.performance.read facts = .established := by
+  simp [evaluate, Observation.fulfillment, FactStatus.and_eq_established_iff, and_assoc]
 end CnLaw.Syntax.Static

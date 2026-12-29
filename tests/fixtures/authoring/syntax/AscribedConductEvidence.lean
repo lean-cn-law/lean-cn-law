@@ -57,9 +57,11 @@ private def evidence52 (e : Edition) : Bool := (show Option Bool from do
   let one ← firstHead.objectId.toOption
   let two ← secondHead.objectId.toOption
   guard (first.role == .relation evidencePerson operation one && second.role == .relation evidencePerson operation two)
-  guard (evidenceStates.all fun m => evidenceStates.all fun x => evidenceStates.all fun y =>
-    let facts := [(holder,m),(first,x),(second,y)]
-    holder.read facts == m && first.read facts == x && second.read facts == y)
+  guard (evidenceStates.all fun force => evidenceStates.all fun m =>
+    evidenceStates.all fun x => evidenceStates.all fun y =>
+      let facts := [(holder,m),(first,x),(second,y)]
+      (a.holderEligibility root evidenceEvent evidencePerson force facts).toOption == some (force.and m) &&
+        first.read facts == x && second.read facts == y)
   let wrongFirst := {first with instanceId := evidenceOther}
   let wrongSecond := {second with instanceId := evidenceOther}
   guard (first.read [(wrongFirst,.established),(second,.established)] == .undetermined &&
@@ -84,14 +86,13 @@ private def evidence56 (e : Edition) : Bool := (show Option Bool from do
     d.authority.role == .statutoryBasis lawId evidenceProvision evidenceTax &&
     d.applicability.role == .applicability lawId (some evidenceProvision) op evidencePerson evidenceTax &&
     d.performance.role == .qualifiedRelation evidencePerson op evidenceProvision evidenceTax)
-  let cases := evidenceStates.all fun m => evidenceStates.all fun statute =>
+  let cases := evidenceStates.all fun force => evidenceStates.all fun m => evidenceStates.all fun statute =>
     evidenceStates.all fun applicable => evidenceStates.all fun payment =>
       let facts := [(membership,m),(d.authority,statute),(d.applicability,applicable),(d.performance,payment)]
-      let due := (m.and statute).and applicable
-      ((membership.read facts).and (d.authority.read facts)).and (d.applicability.read facts) == due &&
-        d.performance.read facts == payment &&
-        (((membership.read facts).and (d.authority.read facts)).and (d.applicability.read facts)).and
-          (d.performance.read facts) == due.and payment
+      let eligible := force.and m
+      let due := (eligible.and statute).and applicable
+      (a.holderEligibility root evidenceEvent evidencePerson force facts).toOption == some eligible &&
+        (d.evaluate eligible facts) == ⟨eligible,statute,applicable,payment,due.and payment⟩
   guard cases
   let wrongBasis := {d.authority with role := .statutoryBasis evidenceOther evidenceProvision evidenceTax}
   guard (d.authority.read [(wrongBasis,.established)] == .undetermined &&

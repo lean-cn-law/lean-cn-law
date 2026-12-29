@@ -1,4 +1,5 @@
 import CnLaw.Kernel.Syntax.Query.SourceQueries.Predicates
+import CnLaw.Kernel.Syntax.Query.Evidence.Member
 
 /-! Observation of legal effects and reusable structured action relations. -/
 namespace CnLaw.Syntax
@@ -230,12 +231,6 @@ def Observation.relativeActionsAt
   let due := rule.activeStatus (scope, qualified, related)
   (Observation.eventActions (rule.effect.2.map (·, recipient)) (event, actor) due none performed).map
     fun ((action, _), applies, observed) => (action, applies, observed)
-
-/-- Applicability, procedural evidence, and fulfilled performance retain
-their own results, even when the remaining inputs describe the same occurrence. -/
-def Observation.fulfillment (duty procedure performance : FactStatus) :
-    FactStatus × FactStatus × FactStatus :=
-  (duty, procedure, duty.and (procedure.and performance))
 
 /-- A classification-based duty can be assessed against one observed act
 and its source operands without treating performance as a premise of duty. -/

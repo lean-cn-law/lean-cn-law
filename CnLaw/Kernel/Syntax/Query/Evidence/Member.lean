@@ -17,4 +17,10 @@ abbrev Observation.ruleOnMember [BEq Member] (rule : RulePair.Rule Facts Effect 
     (facts : Member → Facts) : FactStatus :=
   Observation.onMember (members rule.effect) requested (fun member => rule.activeStatus (facts member))
 
+/-- Applicability, procedural evidence, and fulfilled performance retain
+their own results, even when the remaining inputs describe the same occurrence. -/
+def Observation.fulfillment (duty procedure performance : FactStatus) :
+    FactStatus × FactStatus × FactStatus :=
+  (duty, procedure, duty.and (procedure.and performance))
+
 end CnLaw.Syntax
