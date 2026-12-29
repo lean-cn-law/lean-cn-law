@@ -893,19 +893,19 @@ private def article37Norms := (source.items.filter fun row =>
 section
 open CnLawNormVerify.ArticleAlignment CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionEconomy
 open CnLaw.Semantics.Constitution.StateOwnershipEconomy
-private def duty : CompiledModality := ⟨``protectEconomy.guarantee, .duty⟩
-private def compareGuarantee (payloads : List CompiledModality) (snapshot : Snapshot := source) :=
-  (compareArticle snapshot normverify_compiled_articles payloads).map (·.2)
-#guard (results source).map (·.2) == [.unavailable, .agrees]
+private def compareGuarantee (effects : List Lean.Name := [`protectEconomy.guarantee])
+    (kind : CnLaw.NKind := .duty) (base : Snapshot := source) :=
+  reviewedVerdicts article7 [{ guarantee with review := { guarantee.review with effects, kind } }] base
+#guard compareGuarantee [`protectEconomy.guarantee] == [.unavailable, .agrees]
 #guard compareGuarantee [] == [.unavailable, .unavailable]
-#guard compareGuarantee [duty, duty] == [.unavailable, .unavailable]
-#guard compareGuarantee [{ duty with declaration := ``protectEconomy.secure }] == [.unavailable, .unavailable]
-#guard compareGuarantee [{ duty with effect := .power }] == [.unavailable, .unavailable]
-#guard compareGuarantee [duty] { source with edition := "1988-04-12" } == [.unavailable, .unavailable]
-#guard compareGuarantee [duty] { source with items := [] } == [.unavailable, .unavailable]
-#guard compareGuarantee [duty] { source with items := source.items.map fun item =>
-  { item with rules := item.rules.map fun rule => { rule with who := "其他" } } } == [.unavailable, .differs]
-#guard (CheckedSentence.regressions guarantee source evidence).all id
+#guard compareGuarantee [`protectEconomy.guarantee,`protectEconomy.guarantee] == [.unavailable, .unavailable]
+#guard compareGuarantee [`protectEconomy.secure] == [.unavailable, .unavailable]
+#guard compareGuarantee (kind := .power) == [.unavailable, .unavailable]
+#guard compareGuarantee (base := { source with edition := "1988-04-12" }) == [.unavailable, .unavailable]
+#guard compareGuarantee (base := { source with items := [] }) == [.unavailable, .unavailable]
+#guard compareGuarantee (base := { source with items := source.items.map fun item =>
+  { item with rules := item.rules.map fun rule => { rule with who := "其他" } } }) == [.unavailable, .differs]
+#guard (CheckedSentence.regressions guarantee source).all id
 end
 
 section
