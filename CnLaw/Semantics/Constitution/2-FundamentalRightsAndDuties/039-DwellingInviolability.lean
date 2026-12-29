@@ -1,7 +1,5 @@
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivateProperty»
-import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«033-CitizenshipAndRights»
-
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Semantics.Constitution.EditionRegistry
 /-!
 # 宪法第二章：住宅不受侵犯
 
@@ -10,11 +8,8 @@ import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«033-Citiz
 违法证据不替代另一项，也不能移用于另一住宅或事件。
 -/
 namespace CnLaw.Semantics.Constitution.DwellingInviolability
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 
-open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects
-open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
-open CnLaw.Semantics.Constitution.PrivateProperty (protectListedOwnership)
-open CnLaw.Semantics.Constitution.CitizenshipAndRights
 
 formalized_article article39
   retained_from .enacted1982

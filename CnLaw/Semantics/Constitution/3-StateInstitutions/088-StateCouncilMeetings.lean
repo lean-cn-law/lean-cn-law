@@ -1,9 +1,5 @@
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«085-StateCouncilIdentity»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«086-StateCouncilOrganization»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«087-StateCouncilTerm»
-
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Semantics.Constitution.EditionRegistry
 /-!
 # 国务院领导、协助与会议
 
@@ -11,12 +7,7 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«087-StateCouncilTe
 -/
 
 namespace CnLaw.Semantics.Constitution.StateCouncilMeetings
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
-open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
-open CnLaw.Semantics.Constitution.CongressStatus (standing)
-open CnLaw.Semantics.Constitution
-open CnLaw.Semantics.Constitution.StateCouncilIdentity (identity)
-open CnLaw.Semantics.Constitution.StateCouncilOrganization (composition councilResponsibility)
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 
 formalized_article article88
   retained_from .enacted1982

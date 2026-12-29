@@ -1,30 +1,9 @@
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-AdministrativeDivisions»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«095-LocalInstitutions»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«096-LocalCongressStatus»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«060-CongressTerm»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«087-StateCouncilTerm»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«098-LocalCongressTerms»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«101-LocalPersonnel»
-
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Semantics.Constitution.EditionRegistry
 /-! # 地方政府与本级人大每届任期相同 -/
 namespace CnLaw.Semantics.Constitution.LocalExecutiveTerm
-open CnLaw CnLaw.Syntax CnLaw.Objects
-open CnLaw.Semantics.Constitution.GeneralPrinciple
-open CnLaw.Semantics.Constitution.RuleOfLaw
-open CnLaw.Semantics.Constitution.EthnicRelations
-open CnLaw.Semantics.Constitution.StateInstitution
-open CnLaw.Semantics.Constitution.LocalInstitutions
-open CnLaw.Semantics.Constitution.LocalCongressStatus
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 
-open CnLaw.Semantics.Constitution.CongressTerm
-open CnLaw.Semantics.Constitution.LocalCongressTerms
-open CnLaw.Syntax.Terminology (readAt)
-open CnLaw.Semantics.Constitution.LocalPersonnel
-open CnLaw.Semantics.Constitution.StateCouncilTerm
 
 formalized_article article106
   retained_from .enacted1982

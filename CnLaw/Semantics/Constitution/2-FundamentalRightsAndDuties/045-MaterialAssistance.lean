@@ -1,10 +1,5 @@
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivateProperty»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«021-HealthAndSports»
-import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«042-LaborAndEmployment»
-import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«044-RetirementAndSupport»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
-
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Semantics.Constitution.EditionRegistry
 /-!
 # 宪法第二章：物质帮助、优抚和残疾公民的安排
 
@@ -14,14 +9,8 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelation
 法条原字照录；说明采用中性表述。
 -/
 namespace CnLaw.Semantics.Constitution.MaterialAssistance
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
-open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
-open CnLaw.Semantics.Constitution.PrivateProperty (protectListedOwnership)
-open CnLaw.Semantics.Constitution.HealthAndSports
-open CnLaw.Semantics.Constitution.LaborAndEmployment
-open CnLaw.Semantics.Constitution.RetirementAndSupport
-open CnLaw.Semantics.Constitution.EthnicRelations
 
 formalized_article article45
   retained_from .enacted1982

@@ -1,11 +1,5 @@
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivateProperty»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«019-Education»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«020-ScienceAndTechnology»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«022-CultureAndHeritage»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
-
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Semantics.Constitution.EditionRegistry
 /-!
 # 宪法第二章：科学文化自由与对创造性工作的鼓励和帮助
 
@@ -14,19 +8,12 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelation
 须输出；相关领域及有益性、创造性必须对应同一公民的同一工作。
 -/
 namespace CnLaw.Semantics.Constitution.CreativeFreedom
-
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
-open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
-open CnLaw.Semantics.Constitution.GeneralPrinciple
-open CnLaw.Semantics.Constitution.PrivateProperty (protectListedOwnership)
-open CnLaw.Semantics.Constitution.Education
-open CnLaw.Semantics.Constitution.ScienceAndTechnology
-open CnLaw.Semantics.Constitution.CultureAndHeritage
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 
 
 
 
-open CnLaw.Semantics.Constitution.EthnicRelations
+
 
 formalized_article article47
   retained_from .enacted1982

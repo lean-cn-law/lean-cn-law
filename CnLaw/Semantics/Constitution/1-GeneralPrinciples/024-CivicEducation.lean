@@ -1,7 +1,5 @@
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
-
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Semantics.Constitution.EditionRegistry
 /-!
 # 宪法总纲：精神文明建设与公德教育
 
@@ -9,10 +7,8 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelation
 2018 年只在第二款句内增加核心价值观的倡导；不把政策表述转成对个人的禁令或处罚。
 -/
 namespace CnLaw.Semantics.Constitution.CivicEducation
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 
-open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects
-open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature popularSovereignty)
-open CnLaw.Semantics.Constitution.EthnicRelations
 
 formalized_article article24
   retained_from .enacted1982

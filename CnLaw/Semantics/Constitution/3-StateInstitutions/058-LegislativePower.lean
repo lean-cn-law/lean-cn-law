@@ -1,6 +1,5 @@
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
-
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Semantics.Constitution.EditionRegistry
 /-!
 # 国家立法权的行使机关
 
@@ -9,10 +8,8 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus
 -/
 
 namespace CnLaw.Semantics.Constitution.LegislativePower
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
-open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature powerOrgans)
-open CnLaw.Semantics.Constitution.CongressStatus (standing)
 
 formalized_article article58
   retained_from .enacted1982

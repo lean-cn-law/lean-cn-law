@@ -1,10 +1,5 @@
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«059-CongressComposition»
-import CnLaw.Kernel.Quantitative.NumericBounds
-import CnLaw.Kernel.Quantitative.VotingEvidence
-
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Semantics.Constitution.EditionRegistry
 /-!
 # 全国人大会议的召集与主持
 
@@ -13,13 +8,8 @@ import CnLaw.Kernel.Quantitative.VotingEvidence
 -/
 
 namespace CnLaw.Semantics.Constitution.CongressSessions
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel CnLaw.VotingThreshold
 
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
-open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
-open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
-open CnLaw.Semantics.Constitution.CongressStatus (standing)
-open CnLaw.Semantics.Constitution.CongressComposition
-open CnLaw.VotingThreshold
 
 formalized_article article61
   retained_from .enacted1982

@@ -1,8 +1,5 @@
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«059-CongressComposition»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«061-CongressSessions»
-
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Semantics.Constitution.EditionRegistry
 /-!
 # 全国人大代表的逮捕与刑事审判保障
 
@@ -10,11 +7,7 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«061-CongressSessio
 -/
 
 namespace CnLaw.Semantics.Constitution.DeputyProceduralProtection
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
-open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
-open CnLaw.Semantics.Constitution.CongressStatus (standing)
-open CnLaw.Semantics.Constitution.CongressComposition
-open CnLaw.Semantics.Constitution.CongressSessions (chairing annual)
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 
 formalized_article article74
   retained_from .enacted1982

@@ -1,20 +1,8 @@
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-AdministrativeDivisions»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«095-LocalInstitutions»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«096-LocalCongressStatus»
-
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Semantics.Constitution.EditionRegistry
 /-! # 地方人大的职权、层级与民族乡措施 -/
 namespace CnLaw.Semantics.Constitution.LocalCongressPowers
-open CnLaw CnLaw.Syntax CnLaw.Objects
-open CnLaw.Semantics.Constitution.GeneralPrinciple
-open CnLaw.Semantics.Constitution.RuleOfLaw
-open CnLaw.Semantics.Constitution.EthnicRelations
-open CnLaw.Semantics.Constitution.StateInstitution
-open CnLaw.Semantics.Constitution.LocalInstitutions
-open CnLaw.Semantics.Constitution.LocalCongressStatus
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 
 formalized_article article99
   retained_from .enacted1982

@@ -1,9 +1,5 @@
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivateProperty»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«027-PublicService»
-import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«038-PersonalityDignity»
-
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Semantics.Constitution.EditionRegistry
 /-!
 # 宪法第二章：批评建议、申诉控告检举、处理与赔偿
 
@@ -12,13 +8,8 @@ import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«038-Perso
 赔偿依赖侵权、损失和因果关系，不从投诉或机关处理义务直接推出。
 -/
 namespace CnLaw.Semantics.Constitution.CivicSupervision
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 
-open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects
-open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
-open CnLaw.Semantics.Constitution.RuleOfLaw
-open CnLaw.Semantics.Constitution.PrivateProperty (protectListedOwnership)
-open CnLaw.Semantics.Constitution.PersonalityDignity
-open CnLaw.Semantics.Constitution.PublicService
 
 formalized_article article41
   retained_from .enacted1982

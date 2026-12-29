@@ -1,5 +1,6 @@
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
-
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitutional.Organization.Authority
 /-!
 # 全国人民代表大会及其常设机关
 
@@ -8,8 +9,7 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSoverei
 -/
 
 namespace CnLaw.Semantics.Constitution.CongressStatus
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
-open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature powerOrgans)
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 
 formalized_article article57
   retained_from .enacted1982

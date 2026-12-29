@@ -1,7 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Kernel.Syntax.Query.Effects
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
-
+import CnLaw.Semantics.Constitution.EditionRegistry
 /-!
 # 华侨、归侨和侨眷的权利与利益
 
@@ -10,9 +8,8 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 -/
 
 namespace CnLaw.Semantics.Constitution.OverseasChinese
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
-open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
 
 formalized_article article50
   retained_from .enacted1982

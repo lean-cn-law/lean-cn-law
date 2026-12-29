@@ -1,19 +1,14 @@
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«069-StandingCommitteeAccountability»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«093-MilitaryCommission»
-
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitutional.Organization.Authority
 /-!
 # 中央军事委员会主席的负责对象
 
 本条同时列两机关，未按闭会与否分配，也未在“负责”之外写出“报告工作”。
 -/
 namespace CnLaw.Semantics.Constitution.MilitaryAccountability
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 
-open CnLaw CnLaw.Syntax CnLaw.Objects
-open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
-open CnLaw.Semantics.Constitution.CongressStatus (standing)
-open CnLaw.Semantics.Constitution.MilitaryCommission
 
 formalized_article article94
   retained_from .enacted1982

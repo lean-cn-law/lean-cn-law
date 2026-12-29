@@ -1,21 +1,13 @@
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«060-CongressTerm»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»
-
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Semantics.Constitution.EditionRegistry
 /-!
 # 中央军事委员会的领导职权、组成、主席负责制与任期
 
 名单的三行接续第二款。职务不等于具体任职人。领导全国武装力量与第二十九条的归属关系分别核对。
 -/
 namespace CnLaw.Semantics.Constitution.MilitaryCommission
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 
-open CnLaw CnLaw.Objects CnLaw.Syntax CnLaw.Organization
-open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature powerOrgans)
-open CnLaw.Semantics.Constitution.StateInstitution
-open CnLaw.Semantics.Constitution.CongressTerm (termLength)
-open CnLaw.Semantics.Constitution.RuleOfLaw
 
 formalized_article article93
   retained_from .enacted1982

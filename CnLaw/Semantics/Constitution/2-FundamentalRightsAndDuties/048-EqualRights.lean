@@ -1,7 +1,5 @@
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
-import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«042-LaborAndEmployment»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
-
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Semantics.Constitution.EditionRegistry
 /-!
 # 宪法第二章：妇女平等、同工同酬及干部培养选拔
 
@@ -10,10 +8,7 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelation
 平等权利或措施的条件。个案不从相同岗位名称自动判断同工或同酬。
 -/
 namespace CnLaw.Semantics.Constitution.EqualRights
-
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
-open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
-open CnLaw.Semantics.Constitution.LaborAndEmployment
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 
 
 
@@ -22,7 +17,7 @@ open CnLaw.Semantics.Constitution.LaborAndEmployment
 
 
 
-open CnLaw.Semantics.Constitution.EthnicRelations
+
 
 formalized_article article48
   retained_from .enacted1982

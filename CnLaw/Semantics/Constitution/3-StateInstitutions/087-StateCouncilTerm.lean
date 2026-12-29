@@ -1,9 +1,5 @@
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«060-CongressTerm»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«085-StateCouncilIdentity»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«086-StateCouncilOrganization»
-
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Semantics.Constitution.EditionRegistry
 /-!
 # 国务院任期及连续任职上限
 
@@ -11,13 +7,7 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«086-StateCouncilOr
 -/
 
 namespace CnLaw.Semantics.Constitution.StateCouncilTerm
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
-open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
-open CnLaw.Semantics.Constitution.CongressStatus (standing)
-open CnLaw.Semantics.Constitution
-open CnLaw.Semantics.Constitution.CongressTerm (termLength)
-open CnLaw.Semantics.Constitution.StateCouncilIdentity (identity)
-open CnLaw.Semantics.Constitution.StateCouncilOrganization (composition councilResponsibility)
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 
 formalized_article article87
   retained_from .enacted1982

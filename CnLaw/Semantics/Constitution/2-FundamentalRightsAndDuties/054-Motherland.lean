@@ -1,8 +1,5 @@
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivateProperty»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«029-NationalDefense»
-import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«050-OverseasChinese»
-
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Semantics.Constitution.EditionRegistry
 /-!
 # 公民维护祖国安全、荣誉和利益的义务与禁令
 
@@ -12,12 +9,8 @@ import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«050-Overs
 -/
 
 namespace CnLaw.Semantics.Constitution.Motherland
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
-open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
-open CnLaw.Semantics.Constitution.PrivateProperty (protectListedOwnership)
-open CnLaw.Semantics.Constitution.NationalDefense (constitutionalMissions)
-open CnLaw.Semantics.Constitution.OverseasChinese (protectOverseas)
 
 formalized_article article54
   retained_from .enacted1982

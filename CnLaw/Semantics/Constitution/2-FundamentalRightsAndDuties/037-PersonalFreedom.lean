@@ -1,12 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Kernel.Syntax.Query.Effects
-import CnLaw.Kernel.Syntax.Source.Query.Validation
-import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«033-CitizenshipAndRights»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivateProperty»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»
-
-
+import CnLaw.Semantics.Constitution.EditionRegistry
 /-!
 # 宪法第二章：人身自由、逮捕程序与禁止非法拘禁、搜查
 
@@ -19,12 +12,8 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganizat
 个案行为合法或应受处罚。1982 年前不同条号的有关规定不作本条沿革。
 -/
 namespace CnLaw.Semantics.Constitution.PersonalFreedom
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 
-open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects
-open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
-open CnLaw.Semantics.Constitution.GeneralPrinciple
-open CnLaw.Semantics.Constitution.CitizenshipAndRights
-open CnLaw.Semantics.Constitution.PrivateProperty (protectListedOwnership)
 
 formalized_article article37
   retained_from .enacted1982
