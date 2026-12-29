@@ -131,7 +131,7 @@ unsafe def fixedRetainedCoverage? (owner : Name) : MetaM Bool := do
   Meta.evalExpr Bool (mkConst ``Bool) call
 
 /-- 取实际 LegalModel 构造的 expected 字段；不抽取 Reading 的依赖。 -/
-private def expectedReferences (value : Expr) : MetaM (Array Name) := do
+private def expectedReferences (owner : Name) (value : Expr) : MetaM (Array Name) := do
   if value.isAppOf ``LegalModel.Versioned.caseAt then
     let args := value.getAppArgs
     -- The trailing membership proof may retain the elaborated source data.
@@ -144,6 +144,25 @@ private def expectedReferences (value : Expr) : MetaM (Array Name) := do
       if let some source := (env.find? (reader.getPrefix.str "retainedSource")).bind (·.value?) then
         return #[reader] ++ source.getAppArgs[source.getAppArgs.size - 2]!.getUsedConstants
     return #[reader]
+  -- A computed Option.get may execute a whole selected article and source
+  -- registry. The proof that the option is present certifies neither its
+  -- judgment dependencies nor the reading/model distinction. Only inspect
+  -- an explicit Some constructor (possibly a direct named constructor); an
+  -- opaque producer is not a source of judgment coverage.
+  if value.isAppOf ``Option.get then
+    let unresolved : MetaM (Array Name) := do
+      logWarning m!"{owner}: unresolved judgment dependencies through computed Option.get"
+      return #[]
+    let some selected := value.getAppArgs[1]? | return ← unresolved
+    let env ← getEnv
+    let direct := if selected.isAppOf ``Option.some then selected else
+      (selected.constName?.bind fun n => (env.find? n).bind ConstantInfo.value?).getD selected
+    unless direct.isAppOf ``Option.some do return ← unresolved
+    let some model := direct.getAppArgs.back? | return ← unresolved
+    if model.constName?.isSome then return model.getUsedConstants
+    if model.isAppOf ``LegalModel.mk then
+      return ← judgmentReferences model.getAppArgs.back!
+    return ← unresolved
   let body ← Meta.whnf value
   if body.isAppOf ``LegalModel.mk then
     return ← judgmentReferences body.getAppArgs.back!
@@ -166,9 +185,9 @@ def modelMeaningReferences (info : ConstantInfo) : MetaM (Array Name) := do
       let row ← Meta.whnf rules
       unless row.isAppOf ``List.cons do return refs
       let args := row.getAppArgs
-      refs := refs ++ (← expectedReferences args[1]!)
+      refs := refs ++ (← expectedReferences info.name args[1]!)
       rules := args[2]!
     return refs
   if ty.isAppOf ``LegalModel then
-    return (← expectedReferences value) ++ typeRefs
+    return (← expectedReferences info.name value) ++ typeRefs
   return value.getUsedConstants ++ typeRefs

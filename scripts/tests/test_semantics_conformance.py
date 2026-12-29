@@ -164,6 +164,41 @@ def compiled (rules : List Norm) (sources : List SourceText := texts) : Snapshot
         subprocess.run(["lean", "--stdin"], cwd=ROOT, input=source, text=True, encoding="utf-8",
                        env={**os.environ, "LEAN_PATH": self.lean_path}, check=True)
 
+    def test_computed_option_model_does_not_manufacture_judgment_dependencies(self):
+        source = """
+import CnLawNormVerify.MeaningReferences
+open Lean CnLaw
+namespace ModelDependencyProbe
+private def readingOnly : LegalModel Nat :=
+  ⟨{ source := ⟨⟨.registered "fixture", "v1", 1, "1"⟩, "fixture quotation"⟩,
+      methods := [.literal], conclusion := "fixture", scopeNote := "fixture" }, 0⟩
+private def valueDependency : LegalModel Nat :=
+  ⟨readingOnly.reading, 1⟩
+private def literalProducer : Option (LegalModel Nat) := some valueDependency
+private def opaqueProducer : Option (LegalModel Nat) := Option.map id (some valueDependency)
+def literal : LegalModel Nat := literalProducer.get (by decide)
+def opaqueValue : LegalModel Nat := opaqueProducer.get (by decide)
+def explicit : LegalModel Nat := (some ⟨readingOnly.reading, valueDependency.expected⟩).get (by decide)
+#eval show Lean.MetaM Unit from do
+  let lit ← modelMeaningReferences (← getConstInfo ``literal)
+  unless lit.contains ``valueDependency do throwError "direct some lost actual reference"
+  let unknown ← modelMeaningReferences (← getConstInfo ``opaqueValue)
+  if unknown.contains ``valueDependency || unknown.contains ``readingOnly || unknown.contains ``opaqueProducer then
+    throwError "opaque producer manufactured judgment coverage"
+  let direct ← modelMeaningReferences (← getConstInfo ``explicit)
+  unless direct.contains ``valueDependency && !direct.contains ``readingOnly do
+    throwError "explicit constructor confused judgment and reading"
+  IO.println "LITERAL_AND_OPAQUE_DEPENDENCY_GUARDS_PASS"
+end ModelDependencyProbe
+"""
+        result = subprocess.run(["lean", "--stdin"], cwd=ROOT, input=source, text=True,
+                                encoding="utf-8", capture_output=True,
+                                env={**os.environ, "LEAN_PATH": self.lean_path})
+        diagnostics = result.stdout + result.stderr
+        self.assertEqual(result.returncode, 0, diagnostics)
+        self.assertIn("LITERAL_AND_OPAQUE_DEPENDENCY_GUARDS_PASS", diagnostics)
+        self.assertIn("ModelDependencyProbe.opaqueValue: unresolved judgment dependencies", diagnostics)
+
     def test_normverify_deferral_is_compiled_request_not_approval(self):
         source = """
 namespace DeferralDiscoveryFixture
