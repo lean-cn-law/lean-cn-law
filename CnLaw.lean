@@ -100,6 +100,7 @@ import CnLaw.Kernel.Syntax.Query.SourceQueries.Relations
 import CnLaw.Kernel.Syntax.Reference.Competition
 import CnLaw.Kernel.Syntax.Reference.Interpretations
 import CnLaw.Kernel.Syntax.Reference.PredicativeReference
+import CnLaw.Kernel.Syntax.Reference.Selected
 import CnLaw.Kernel.Syntax.Reference.Terminology
 import CnLaw.Kernel.Syntax.Source.Article
 import CnLaw.Kernel.Syntax.Source.Branch

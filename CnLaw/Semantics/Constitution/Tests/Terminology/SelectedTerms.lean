@@ -1,5 +1,7 @@
 -- @audit-tag selected-terms
 import CnLaw.Semantics.Constitution.History
+import CnLaw.Kernel.Syntax.Reference.Selected
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«035-PoliticalFreedoms»
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«047-CreativeFreedom»
@@ -55,5 +57,30 @@ private def verifyParts (e : Edition) : Option Bool := do
   return true
 
 #guard History.supportedEditions.all fun e => verifyParts e == some true
+
+private def verifyCatalogue (e : Edition) : Option Bool := do
+  let db ← (History.registryFor [article1,article2]).toOption
+  let first ← (db.atEdition (article1.key `stateNature) e).toOption
+  let manage ← (db.atEdition (article2.key `publicManagement) e).toOption
+  let entries ← first.declarations.toOption
+  let [alliance] := entries.filter (·.spelling == "工农联盟") | none
+  guard (alliance.firstToken == 9 && alliance.tokenCount == 3 &&
+    alliance.term == declarationId (article1.key `stateNature) `stateNature.workerPeasantAllianceTerm &&
+    alliance.term != declarationId (article2.key `publicManagement) `stateNature.workerPeasantAllianceTerm &&
+    alliance.source == first.record.site.source && alliance.sourceSegments.isEmpty)
+  let [system] := entries.filter (·.spelling == "社会主义") | none
+  let [state] := entries.filter (·.spelling == "国家") | none
+  guard (system.firstToken == 17 && system.tokenCount == 1 &&
+    state.firstToken == 18 && state.tokenCount == 1 &&
+    !entries.any (·.spelling == "社会主义国家"))
+  let discovery ← manage.declarations.toOption
+  let [(culture,[])] := CnLaw.Syntax.Terminology.lookup discovery "文化事业" | none
+  let [modifier,head] := culture.sourceSegments | none
+  return culture.tokenCount == 0 && culture.firstToken == modifier.firstToken &&
+    modifier.text == "文化" && head.text == "事业" &&
+    modifier.firstToken + modifier.tokenCount ≤ head.firstToken &&
+    culture.source == manage.record.site.source
+
+#guard History.supportedEditions.all fun e => verifyCatalogue e == some true
 
 end CnLaw.Semantics.Constitution.Tests.SelectedTerms
