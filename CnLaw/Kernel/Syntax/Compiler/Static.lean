@@ -306,7 +306,9 @@ compound owns its own observation; grouped alternatives keep their own
 source inputs. Never manufacture an input from punctuation or spelling. -/
 private def observedChild (parent : Name) (child : TSyntax `articleIndentedLine) : Bool :=
   let tag := child.raw[1].getId
-  if parent == `VERB && tag != `VERB then false
+  -- A predicate can project a complete subordinate clause. The clause's
+  -- subject remains a role, while its predicate supplies the observation.
+  if parent == `VERB && tag != `VERB && tag != `S then false
   else if [`PUNCT,`CCONJ,`SCONJ,`PART,`ADP,`AUX,`DET].contains tag then false
   else if child.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase then
     child.raw[2].getArgs.all (fun mark => [`conj,`projection,`all,`any,`not].contains mark[1].getId)
@@ -357,7 +359,9 @@ private partial def emit (domain : Term) (owner : Name) (raw : TSyntax `articleI
     let groups := children.filterMap conditionLink?
     if groups.any (fun g => some g != groups[0]?) then Macro.throwErrorAt line "mixed condition links"
     let observed := (observe || f.implicitInput) && f.input.isNone
-    let grouped := !groups.isEmpty || marks.any (fun m => [`all,`any].contains m.getId)
+    -- Bare negation governs the implicit conjunction of all eligible
+    -- children, exactly as explicit `.not .all` does.
+    let grouped := !groups.isEmpty || marks.any (fun m => [`all,`any,`not].contains m.getId)
     if observed && !grouped && f.names.size == 1 then f := { f with input := f.names[0]? }
     let below := (observed || grouped) && f.input.isNone
     let rows ← children.foldlM (fun acc child =>

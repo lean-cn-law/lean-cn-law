@@ -686,4 +686,39 @@ private def memberFacts : Bool := Id.run do
 
 #guard memberFacts
 
+formalized_article nestedScope retained_from false where
+  | S rule source 7 "1"
+    | S .conditional .not
+      | S as routes
+        | S
+          | VERB "甲" as first
+        | CCONJ "或" .any
+        | S .conj
+          | VERB "乙" as second
+      | VERB
+        | ADV "并"
+        | S
+          | NOUN "丙" .nsubj as agent
+          | VERB "丁" as required
+    | VERB "戊" as consequence
+
+/-- A choice plus a common nested requirement. Neither the named agent
+nor the consequence is an input to the governing negation. -/
+private def nestedPremises : Bool := Id.run do
+  let k := nestedScope.key `rule
+  let site := {pinned k false with source := LawSource.SourceText.inEdition (ref false) 7 "1" "甲或乙并丙丁戊"}
+  let .ok db := registry (some ∘ ref) (fun _ _ => some site) (fun _ _ => some site) [nestedScope]
+    | return false
+  let .ok s := select db k (.unique false (ref false)) | return false
+  let .ok hit := query s `rule | return false
+  let .ok plan := interpret hit | return false
+  let keys := [`rule.first,`rule.second,`rule.required]
+  unless plan.inputs == keys do return false
+  let values : List CnLaw.Organization.FactStatus := [.established,.negated,.undetermined]
+  return values.all fun a => values.all fun b => values.all fun required =>
+    let obs := fun name => ((keys.zip [a,b,required]).lookup name).getD .undetermined
+    plan.evaluate obs == ((a.or b).and required).not
+
+#guard nestedPremises
+
 end StaticAscriptionFixture
