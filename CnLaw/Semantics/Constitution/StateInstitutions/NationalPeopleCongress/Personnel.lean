@@ -149,6 +149,13 @@ private def coveredOfficeRoute (routes : List Power)
 @[legal_model] def selectionForOffice : Office → Power :=
   coveredOfficeRoute selectionRoutes selectionHasOffice
 
+/-- A point query is the same route as a lookup in the certified table.
+Use this equation to consume a checked table without reducing its source again. -/
+theorem selectionForOffice_find (office : Office) :
+    selectionItemRoutes.flatten.find? (·.office == office) = some (selectionForOffice office) := by
+  unfold selectionForOffice coveredOfficeRoute selectionRoutes
+  rw [Option.some_get]
+
 @[deprecated selectionForOffice (since := "2026-12-20"), legal_auxiliary "旧查询入口转发到正式条文派生模型"]
 abbrev selection : Office → Power := selectionForOffice
 

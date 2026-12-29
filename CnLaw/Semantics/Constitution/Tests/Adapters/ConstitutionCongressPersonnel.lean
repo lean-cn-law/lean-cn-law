@@ -33,12 +33,19 @@ private def selectionItem9Entries : List (String × List Power) :=
   [("选举最高人民检察院检察长",[⟨npcOrgId,.elect,.procuratorGeneral,none⟩])]
 
 @[legal_auxiliary "保留同一印刷项下全部独立的权能记录"]
-private def selectionItemIndependentRows : List (List Power) :=
+def selectionItemIndependentRows : List (List Power) :=
   [selectionItem4Entries, selectionItem5Entries, selectionItem6Entries, selectionItem7Entries, selectionItem8Entries, selectionItem9Entries].map (·.flatMap Prod.snd)
 
 @[legal_auxiliary "一次核对所有编号项的短语配对与正式句树"]
 private theorem selectionItemRowsMatch : selectionItemIndependentRows = selectionItemRoutes := by
   decide +kernel
+
+/-- 对任何职务，独立短语表中的命中都可直接用于正式查询的证明。 -/
+theorem selectionOfEntry (office : Office) (route : Power)
+    (found : selectionItemIndependentRows.flatten.find? (·.office == office) = some route) :
+    selectionForOffice office = route := by
+  rw [selectionItemRowsMatch, selectionForOffice_find] at found
+  exact Option.some.inj found
 
 @[legal_auxiliary "查询第六十二条 2018 年版的选择路线"]
 private def projectedSelectionRoutes : List Power := selectionItemRoutes.flatten
