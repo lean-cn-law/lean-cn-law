@@ -220,6 +220,10 @@ theorem dutyStatusOf_notTriggered_iff (t d : FactStatus) :
     dutyStatusOf t d = .notTriggered ↔ t = .negated := by
   cases t <;> cases d <;> decide
 
+theorem dutyStatusOf_pending_iff (t d : FactStatus) :
+    dutyStatusOf t d = .pending ↔ t = .undetermined ∨ (t = .established ∧ d = .undetermined) := by
+  cases t <;> cases d <;> decide
+
 theorem art14_remittance_breach_iff (f : RemittanceFacts) :
     (remittanceAndFiling.expected f).1 = .breached ↔
       f.withholdingOccurred = .established ∧ f.remittedToTreasury = .negated := by
@@ -230,10 +234,35 @@ theorem art14_filing_breach_iff (f : RemittanceFacts) :
       f.withholdingOccurred = .established ∧ f.returnSubmitted = .negated := by
   exact dutyStatusOf_breached_iff f.withholdingOccurred f.returnSubmitted
 
+theorem art14_filing_performed_iff (f : RemittanceFacts) :
+    (remittanceAndFiling.expected f).2 = .performed ↔
+      f.withholdingOccurred = .established ∧ f.returnSubmitted = .established := by
+  exact dutyStatusOf_performed_iff f.withholdingOccurred f.returnSubmitted
+
+theorem art14_filing_notTriggered_iff (f : RemittanceFacts) :
+    (remittanceAndFiling.expected f).2 = .notTriggered ↔ f.withholdingOccurred = .negated := by
+  exact dutyStatusOf_notTriggered_iff f.withholdingOccurred f.returnSubmitted
+
+theorem art14_filing_pending_iff (f : RemittanceFacts) :
+    (remittanceAndFiling.expected f).2 = .pending ↔
+      f.withholdingOccurred = .undetermined ∨
+        (f.withholdingOccurred = .established ∧ f.returnSubmitted = .undetermined) := by
+  exact dutyStatusOf_pending_iff f.withholdingOccurred f.returnSubmitted
+
 theorem art14_remittance_performed_iff (f : RemittanceFacts) :
     (remittanceAndFiling.expected f).1 = .performed ↔
       f.withholdingOccurred = .established ∧ f.remittedToTreasury = .established := by
   exact dutyStatusOf_performed_iff f.withholdingOccurred f.remittedToTreasury
+
+theorem art14_remittance_notTriggered_iff (f : RemittanceFacts) :
+    (remittanceAndFiling.expected f).1 = .notTriggered ↔ f.withholdingOccurred = .negated := by
+  exact dutyStatusOf_notTriggered_iff f.withholdingOccurred f.remittedToTreasury
+
+theorem art14_remittance_pending_iff (f : RemittanceFacts) :
+    (remittanceAndFiling.expected f).1 = .pending ↔
+      f.withholdingOccurred = .undetermined ∨
+        (f.withholdingOccurred = .established ∧ f.remittedToTreasury = .undetermined) := by
+  exact dutyStatusOf_pending_iff f.withholdingOccurred f.remittedToTreasury
 
 theorem art14_components_independent :
     (remittanceAndFiling.expected ⟨.established, .established, .negated⟩).1 = .performed ∧
@@ -479,6 +508,15 @@ theorem art14_refund_completed_iff (a : RefundApplicant) (ap rv tr : FactStatus)
       ap = .established ∧ rv = .established ∧ tr = .established := by
   cases a <;> cases ap <;> cases rv <;> cases tr <;> decide
 
+theorem art14_refund_applicationPending_iff (a : RefundApplicant) (ap rv tr : FactStatus) :
+    refundStage.expected a ap rv tr = .applicationPending ↔ ap = .undetermined := by
+  cases a <;> cases ap <;> cases rv <;> cases tr <;> decide
+
+theorem art14_refund_treasuryPending_iff (a : RefundApplicant) (ap rv tr : FactStatus) :
+    refundStage.expected a ap rv tr = .treasuryPending ↔
+      ap = .established ∧ rv = .established ∧ tr ≠ .established := by
+  cases a <;> cases ap <;> cases rv <;> cases tr <;> decide
+
 theorem art14_refund_both_applicants (ap rv tr : FactStatus) :
     refundStage.expected .taxpayer ap rv tr = refundStage.expected .withholdingAgent ap rv tr := by
   cases ap <;> cases rv <;> cases tr <;> rfl
@@ -578,6 +616,21 @@ theorem art15_equity_check_breach_iff (f : TransferCheckFacts) :
   simp [transferCheckDuties, FactStatus.and_eq_established_iff,
     FactStatus.not_eq_established_iff]
 
+theorem art15_tax_verification_negated_iff (f : TransferCheckFacts) :
+    (transferCheckDuties.expected f).1 = .negated ↔
+      f.individualRealEstateTransfer = .negated ∨ f.taxVerificationDone = .established := by
+  simp [transferCheckDuties, FactStatus.and_eq_negated_iff, FactStatus.not_eq_negated_iff]
+
+theorem art15_transfer_check_negated_iff (f : TransferCheckFacts) :
+    (transferCheckDuties.expected f).2.1 = .negated ↔
+      f.transferRegistrationHandled = .negated ∨ f.certificateChecked = .established := by
+  simp [transferCheckDuties, FactStatus.and_eq_negated_iff, FactStatus.not_eq_negated_iff]
+
+theorem art15_equity_check_negated_iff (f : TransferCheckFacts) :
+    (transferCheckDuties.expected f).2.2 = .negated ↔
+      f.individualEquityTransfer = .negated ∨ f.equityCertificateChecked = .established := by
+  simp [transferCheckDuties, FactStatus.and_eq_negated_iff, FactStatus.not_eq_negated_iff]
+
 /-- 未查验时各义务分别独立：税务机关未核验不因登记机构已查验而成立违反，反之亦然。 -/
 theorem art15_check_components_independent :
     (transferCheckDuties.expected ⟨.established, .negated, .established, .established,
@@ -671,6 +724,46 @@ theorem art15_credit_no_lawful_basis_not_triggered (f : CreditFacts)
   subst h
   cases c <;> cases i <;> cases m <;> decide
 
+theorem art15_credit_performed_iff (f : CreditFacts) :
+    (creditHandling.expected f).1 = .performed ↔
+      f.complianceDetermined = .established ∧ f.lawfulBasis = .established ∧
+        f.includedInCreditSystem = .established := by
+  simp [creditHandling, dutyStatusOf_performed_iff, FactStatus.and_eq_established_iff, and_assoc]
+
+theorem art15_credit_notTriggered_iff (f : CreditFacts) :
+    (creditHandling.expected f).1 = .notTriggered ↔
+      f.complianceDetermined = .negated ∨ f.lawfulBasis = .negated := by
+  simp [creditHandling, dutyStatusOf_notTriggered_iff, FactStatus.and_eq_negated_iff]
+
+theorem art15_credit_pending_iff (f : CreditFacts) :
+    (creditHandling.expected f).1 = .pending ↔
+      ((f.complianceDetermined = .undetermined ∧ f.lawfulBasis ≠ .negated) ∨
+       (f.complianceDetermined ≠ .negated ∧ f.lawfulBasis = .undetermined) ∨
+       (f.complianceDetermined = .established ∧ f.lawfulBasis = .established ∧
+         f.includedInCreditSystem = .undetermined)) := by
+  rcases f with ⟨c, l, i, m⟩
+  cases c <;> cases l <;> cases i <;> cases m <;> decide
+
+theorem art15_credit_measure_performed_iff (f : CreditFacts) :
+    (creditHandling.expected f).2 = .performed ↔
+      f.complianceDetermined = .established ∧ f.lawfulBasis = .established ∧
+        f.jointMeasureImplemented = .established := by
+  simp [creditHandling, dutyStatusOf_performed_iff, FactStatus.and_eq_established_iff, and_assoc]
+
+theorem art15_credit_measure_notTriggered_iff (f : CreditFacts) :
+    (creditHandling.expected f).2 = .notTriggered ↔
+      f.complianceDetermined = .negated ∨ f.lawfulBasis = .negated := by
+  simp [creditHandling, dutyStatusOf_notTriggered_iff, FactStatus.and_eq_negated_iff]
+
+theorem art15_credit_measure_pending_iff (f : CreditFacts) :
+    (creditHandling.expected f).2 = .pending ↔
+      ((f.complianceDetermined = .undetermined ∧ f.lawfulBasis ≠ .negated) ∨
+       (f.complianceDetermined ≠ .negated ∧ f.lawfulBasis = .undetermined) ∨
+       (f.complianceDetermined = .established ∧ f.lawfulBasis = .established ∧
+         f.jointMeasureImplemented = .undetermined)) := by
+  rcases f with ⟨c, l, i, m⟩
+  cases c <;> cases l <;> cases i <;> cases m <;> decide
+
 /-- 偷税认定评估类型：明确把「仅凭信息缺失即认定偷税」列为不可达结论。 -/
 @[legal_model, legal_non_action] inductive EvasionAssessment where
   | noBasis
@@ -700,8 +793,9 @@ attribute [legal_auxiliary "独立认定依据待核"] EvasionAssessment.pending
      | .undetermined => .pending
      | .negated =>
        match infoMissing with
-       | .undetermined => .pending
-       | _ => .insufficientEvidence⟩
+       | .negated => .noBasis
+       | .established => .insufficientEvidence
+       | .undetermined => .pending⟩
 
 /-- 核心反例：仅凭信息缺失不得认定偷税。 -/
 theorem art15_missing_info_no_evasion (m g : FactStatus) :
@@ -710,6 +804,20 @@ theorem art15_missing_info_no_evasion (m g : FactStatus) :
 
 theorem art15_evasion_independent_iff (m g : FactStatus) :
     evasionAssessment.expected m g = .independentDetermination ↔ g = .established := by
+  cases m <;> cases g <;> decide
+
+theorem art15_evasion_noBasis_iff (m g : FactStatus) :
+    evasionAssessment.expected m g = .noBasis ↔ m = .negated ∧ g = .negated := by
+  cases m <;> cases g <;> decide
+
+theorem art15_evasion_insufficient_iff (m g : FactStatus) :
+    evasionAssessment.expected m g = .insufficientEvidence ↔
+      m = .established ∧ g = .negated := by
+  cases m <;> cases g <;> decide
+
+theorem art15_evasion_pending_iff (m g : FactStatus) :
+    evasionAssessment.expected m g = .pending ↔
+      g = .undetermined ∨ (m = .undetermined ∧ g = .negated) := by
   cases m <;> cases g <;> decide
 
 theorem art15_evasion_missing_only_insufficient (g : FactStatus) (hg : g = .negated) :
