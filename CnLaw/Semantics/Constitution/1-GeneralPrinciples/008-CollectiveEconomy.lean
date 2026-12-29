@@ -461,6 +461,7 @@ import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.Tests.Sources.Geometry
 import CnLaw.Kernel.Syntax.Tree.Predication
 import CnLaw.Kernel.Syntax.Tree.Qualification
+import CnLaw.Kernel.Syntax.Tree.Quantity
 
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static
 open CnLaw.Semantics.Constitution GeneralPrinciple EthnicRelations EconomicSystem CollectiveEconomy
@@ -685,4 +686,65 @@ private def mutate8 (e : Edition) : Bool := (show Option Bool from do
         !(ts.any (fun t => t.modifiers.any (·.id == scope.id)))))
   return true).getD false
 #guard History.supportedEditions.all mutate8
+
+open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static
+open CnLaw.Semantics.Constitution GeneralPrinciple EthnicRelations EconomicSystem CollectiveEconomy
+open CnLaw.Semantics.Constitution.Tests.Sources
+
+private def sourceInputs8 := [article1,article4,article6,article8]
+private def historicalFeatures8 (e : Edition) : Bool := (show Option Bool from do
+  let db ← (History.registryFor sourceInputs8).toOption
+  let c ← (db.atEdition (article8.key `ruralCooperatives) e).toOption
+  let early := [Edition.enacted1982,.amended1988].contains e
+  let transitional := e == .amended1993
+  for name in [`communeScope,`communes,`cooperatives,`earlyCoordination] do
+    guard ((query c (`ruralCooperatives ++ name)).toOption.isSome == early)
+  for name in [`historicHousehold,`outputLink,`historicContracting,`priority,`responsibility,`historicCoordination] do
+    guard ((query c (`ruralCooperatives ++ name)).toOption.isSome == transitional)
+  let geometry ← Geometry.ofIndex c.record.tree.index
+  let exports := c.record.tree.index.nodes.toList.zipIdx.filterMap fun (node,i) =>
+    if node.row.exports.isEmpty then none else (geometry.positions[i]?).map geometry.text
+  guard (exports.contains "农村人民公社" == early &&
+    exports.contains "农业生产合作社" == early &&
+    exports.contains "家庭联产承包为主的责任制" == transitional)
+  let r ← (db.atEdition (article8.key `boundedRuralRights) e).toOption
+  let rg ← Geometry.ofIndex r.record.tree.index
+  let terms := r.record.tree.index.nodes.toList.zipIdx.filterMap fun (node,i) =>
+    if node.row.exports.isEmpty then none else (rg.positions[i]?).map rg.text
+  guard (["农村集体经济组织","自留地","自留山","家庭副业","自留畜"].all terms.contains)
+  if let .ok s := db.atEdition (article8.key `ruralOperatingSystem) e then
+    let features := (← (query s `ruralOperatingSystem.systemFeatures).toOption).cursor
+    let [foundation,comma,combination] ← features.children | none
+    let [household,copula,basis] ← foundation.children | none
+    let modes := (← (query s `ruralOperatingSystem.operationModes).toOption).cursor
+    let [unified,separate] ← modes.children | none
+    let op := (← (query s `ruralOperatingSystem.implement).toOption).cursor
+    let frame ← op.predication.toOption
+    let [modifier,head] ← frame.object.children | none
+    let number := (← (query s `ruralOperatingSystem.levelCount).toOption).cursor
+    let measure ← (← number.parent?).measure.toOption
+    guard (modifier.node.row.grammar.dependency == some .acl &&
+      modifier.node.start ≤ features.id && features.id ≤ modifier.id &&
+      (← head.nominalHead.toOption).identity == some ⟨"cn.constitution.art8.twoTierOperation"⟩ &&
+      household.node.row.grammar.dependency == some .nsubj && copula.node.row.grammar.dependency == some .cop &&
+      household.identity == some ⟨"cn.constitution.art8.householdContractOperation"⟩ &&
+      basis.identity == some ⟨"cn.constitution.art8.householdOperationBasis"⟩ &&
+      combination.identity == some ⟨"cn.constitution.art8.integratedCollectiveAndSeparateOperation"⟩ &&
+      combination.node.row.grammar.dependency == some .conj &&
+      comma.spelling == "、" && unified.identity == some ⟨"cn.constitution.art8.unifiedOperation"⟩ &&
+      separate.identity == some ⟨"cn.constitution.art8.separateOperation"⟩ &&
+      separate.node.row.grammar.dependency == some .conj &&
+      measure.number.id == number.id && measure.number.id != measure.unit.id &&
+      measure.amount == 2 && measure.scale == .count)
+  let p ← (db.atEdition (article8.key `protectAndSupport) e).toOption
+  let goal := (← (query p `protectAndSupport.developmentCharacter).toOption).cursor
+  let [domain,development] ← goal.children | none
+  let [collective,economic,_] ← domain.children | none
+  return domain.node.row.grammar.dependency == some .nmod &&
+    collective.node.row.grammar.dependency == some .compound &&
+    collective.identity == some ⟨"cn.constitution.art6.collectiveOwnershipByWorkers"⟩ &&
+    economic.identity == some ⟨"cn.constitution.art6.economicDomain"⟩ &&
+    development.identity == some ⟨"cn.constitution.art8.collectiveEconomicDevelopment"⟩
+  ).getD false
+#guard History.supportedEditions.all historicalFeatures8
 CNLAW-END-TESTS -/
