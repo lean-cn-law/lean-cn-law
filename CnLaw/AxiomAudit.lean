@@ -426,6 +426,10 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.treesAt_sound
 -- CnLaw.Kernel.Syntax.Tree.ReflexiveRight
 #print axioms CnLaw.Syntax.Static.ReflexiveRight.ownFacet
+-- CnLaw.Kernel.Syntax.Tree.Relation
+#print axioms CnLaw.Syntax.Static.QualifiedAction.localEvidence
+#print axioms CnLaw.Syntax.Static.QualifiedAction.outside
+#print axioms CnLaw.Syntax.Static.QualifiedAction.pair
 -- CnLaw.Kernel.Syntax.Tree.Retained
 #print axioms CnLaw.Syntax.RetainedNode.select_eq_of_shape_eq
 #print axioms CnLaw.Syntax.RetainedNode.structuralSelections_cover

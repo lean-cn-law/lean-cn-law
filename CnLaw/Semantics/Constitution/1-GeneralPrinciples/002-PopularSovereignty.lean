@@ -51,7 +51,7 @@ formalized_article article2
     -- AI 层级原文：句子｜人民行使国家权力的机关是全国人民代表大会和地方各级人民代表大会。
     | NOUN .nsubj as exercise  -- AI 层级原文：名词短语｜人民行使国家权力的机关
       , { description := "「人民行使国家权力的」限定中心词「机关」；「人民」是行使的主语，「国家权力」是行使的对象。" }
-      | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜人民行使国家权力的
+      | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜人民行使国家权力的
         | NOUN "人民" .nsubj =>
             use_term popularSovereignty.peopleTerm as actor =>
                 { explanation := "本款「人民」沿用前款同一政治主体身份，不另设人民或公民名单。"
@@ -62,7 +62,7 @@ formalized_article article2
                 { explanation := "「行使」在本款指通过机关行使国家权力，与第三款一般管理公共事务的动作分开。"
                   scopeFacets := [⟨"动作范围", "只界定本款所称的权力行使关系，不单独证明具体权限或程序。"⟩] }
         | NOUN .obj export_term statePowerTerm  -- AI 层级原文：名词短语｜国家权力
-          | NOUN "国家" =>
+          | NOUN "国家" .compound =>
               model powerState := stateNature.subject =>
                 { explanation := "国家限定权力的归属范围，不是本款行使动作的主体。" }
           | NOUN "权力" =>
@@ -117,7 +117,7 @@ formalized_article article2
       | ADP .adjunction .obl condition legalBasis  -- AI 层级原文：介词短语·修饰｜依照法律规定
         , { description := "以法律规定为依据。", adjunctDistribution := .distributive }
         | ADP "依照" , { explanation := "引出三个管理分支共同适用的法律依据。具体适用方式须另有解释依据，不由「依照」推定类推或授权。" }
-        | NOUN  -- AI 层级原文：名词短语｜法律规定
+        | NOUN .obl  -- AI 层级原文：名词短语｜法律规定
           | NOUN "法律" .compound =>
               model statute : ObjectId := ⟨"cn.constitution.art2.statute"⟩ =>
                 { explanation := "法律限定具体规定的来源，不把任意文件作为法律。" }
@@ -130,7 +130,7 @@ formalized_article article2
       | ADP .adjunction .obl condition channels  -- AI 层级原文：介词短语·修饰｜通过各种途径和形式
         , { description := "说明管理采用的途径和形式。", adjunctDistribution := .distributive }
         | ADP "通过" , { explanation := "引出管理活动的实际途径和形式，不把原文的开放范围当成已给证据。" }
-        | NOUN  -- AI 层级原文：名词短语｜各种途径和形式
+        | NOUN .obl  -- AI 层级原文：名词短语｜各种途径和形式
           , { description := "「各种」限定并列的「途径和形式」；该短语整体是「通过」的宾语。" }
           | DET "各种" =>
               model openMeansScope : ObjectId := ⟨"cn.constitution.art2.openMeansScope"⟩ =>
@@ -201,16 +201,15 @@ formalized_article article2
 end CnLaw.Semantics.Constitution.GeneralPrinciple
 
 /- CNLAW-EMBEDDED-TESTS
-import CnLaw.Kernel.Syntax.Tree.Predication
+import CnLaw.Kernel.Syntax.Tree.Relation
 import CnLaw.Semantics.Constitution.Tests.Sources.Geometry
+import CnLaw.Semantics.Constitution.History
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
-import CnLaw.Kernel.Syntax.Verification.Completeness
-import CnLaw.Kernel.Syntax.Query.SourceQueries.Contracts
-import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization
-import CnLawNormVerify.ArticleAlignment
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionSovereignty
 import CnLawNational.N.Constitution.S001
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
+
 
 namespace Source2
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Semantics.Constitution GeneralPrinciple Tests.Sources
@@ -337,426 +336,143 @@ private def source2 (e : Edition) : Option Bool := do
 #guard History.supportedEditions.all fun e => source2 e == some true
 end Source2
 
-/-! Verify Article 2's six editions, syntax scopes and the limits of its
-three-valued management conditions without assuming that they grant an office. -/
-namespace CnLaw.ConstitutionArticle2Checks
+namespace Management2
+open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
+open CnLaw.Semantics.Constitution GeneralPrinciple
 
-open CnLaw.Organization CnLaw.Syntax
-open CnLaw.Semantics.Constitution.GeneralPrinciple
+private def article2Tokens : List String :=
+  ["人民", "依照", "法律", "规定", "，", "通过", "各种", "途径", "和", "形式", "，",
+   "管理", "国家", "事务", "，", "管理", "经济", "和", "文化", "事业", "，", "管理", "社会", "事务", "。"]
 
-#guard publicManagement.meansScope.subject == publicManagement.channels
-#guard publicManagement.meansScope.property == publicManagement.openMeansScope
-#guard publicManagement.openMeansScope != publicManagement.legalBasis
-
--- Change the compiled tree, not its source words. In the first mutant only the way
--- qualifier is narrowed; the second puts both qualifiers inside the first predicate.
-private def wrongManagementScope {C : Type _} {W : Type _} (tree : PhraseStructure.Tree C W) (both : Bool) : Option (PhraseStructure.Tree C W) :=
-  match tree with
-  | .node root [actor, .node outer [basis, comma₁, way, comma₂,
-      .node grouping (.node first body :: rest)], stop] =>
-    let narrowed := .node first ((if both then [basis, comma₁] else []) ++ [way, comma₂] ++ body)
-    let leadingNodes := if both then [] else [basis, comma₁]
-    some (.node root [actor, .node outer (leadingNodes ++ [.node grouping (narrowed :: rest)]), stop])
-  | _ => none
-
--- Exercise the production compiler on the same two scope mutations.
-private def conditionReaders : List (Lean.Name × (Unit → FactStatus)) :=
-  [(`legalBasis, fun _ => .established), (`channels, fun _ => .undetermined)]
-
-#guard (publicManagement.syntax.compileInputs conditionReaders).toOption.any fun rule =>
-  rule.inputs == [`legalBasis, `channels] && rule.evaluate () == .undetermined
-#guard [false, true].all fun both =>
-  (wrongManagementScope publicManagement.syntax both).any fun wrong =>
-    (ClauseTree.components wrong).map (·.text) == publicManagement.syntax.components.map (·.text) &&
-      match ClauseTree.compileInputs wrong conditionReaders with
-      | .error .invalidScope => true
-      | _ => false
-#guard match publicManagement.syntax.compileInputs conditionReaders.reverse with
-  | .error .missingOperand => true
-  | _ => false
-#guard match publicManagement.syntax.compileInputs (conditionReaders.take 1) with
-  | .error (.unresolvedInput `channels) => true
-  | _ => false
-
-#guard popularSovereignty.model.expected.quantifier == .universal
-#guard popularSovereignty.model.expected.holder == ⟨"cn.constitution.people"⟩
-#guard powerOrgans.actor == popularSovereignty.model.expected.holder
-#guard publicManagement.model.expected.actor == popularSovereignty.model.expected.holder
-
--- Existing Norm consumers and the syntax entry see the same organ identities.
-example : powerOrgans.identificationOf.2.2.2 = powerOrgans.organs := rfl
-example : powerOrgans.organs =
-    [powerOrgans.npc, powerOrgans.localCongress] := rfl
-
--- The modifier can be reused independently of the institution it modifies.
-#guard powerOrgans.localLevels.1 == powerOrgans.localLevel
-#guard powerOrgans.localLevels.2 == .universal
-
--- A shared head does not collapse its two distinct modifiers.
-#guard publicManagement.economyFacet != publicManagement.cultureFacet
-#guard publicManagement.management.effect.2.2.map Prod.snd ==
-  [(publicManagement.stateAffairs, [publicManagement.stateDomain]),
-   (publicManagement.economyCulture, [publicManagement.economyFacet, publicManagement.cultureFacet]),
-   (publicManagement.socialAffairs, [publicManagement.socialFacet])]
-#guard powerOrgans.localLevelAxes ==
-  (powerOrgans.localLevel, powerOrgans.level, .universal)
-open CnLaw CnLaw.Semantics.OrganizationAuthority CnLaw.Semantics.Constitution.LocalOrgans in
-#guard powerOrgans.identificationOf ==
-  (.definition, stateNature.subject, powerOrgans.statePower,
-    [.object npcOrgId, .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩])
-#guard publicManagement.manageEconomy == publicManagement.model.expected.action
-#guard publicManagement.manageSociety == publicManagement.model.expected.action
-
--- Test oracle: supply concrete statuses to the actual object-addressed rule.
--- These keys are expectations of this test, not author-side query wiring.
-def managementConditions (basis means : FactStatus) :=
-  publicManagement.management.activeStatus (.established, fun key =>
-    if key == publicManagement.legalBasis then basis
-    else if key == publicManagement.channels then means else .undetermined)
-
-def pairedManagementEvidence
-    (statute channels : CnLaw.Objects.ObjectId → CnLaw.Objects.ObjectId → FactStatus) :
-    CnLaw.Objects.ObjectId → CnLaw.Objects.ObjectId → FactStatus :=
-  fun context key => if key == publicManagement.legalBasis then statute context key
-    else if key == publicManagement.channels then channels context key else .undetermined
-
--- This conjunction checks only the two conditions, never the grant of an authority.
-#guard CnLaw.ConstitutionArticle2Checks.managementConditions .established .established == .established
-#guard CnLaw.ConstitutionArticle2Checks.managementConditions .undetermined .established == .undetermined
-#guard CnLaw.ConstitutionArticle2Checks.managementConditions .established .undetermined == .undetermined
-#guard CnLaw.ConstitutionArticle2Checks.managementConditions .negated .established == .negated
-#guard CnLaw.ConstitutionArticle2Checks.managementConditions .established .negated == .negated
-
-end CnLaw.ConstitutionArticle2Checks
+private def article2Text : String :=
+  "人民依照法律规定，通过各种途径和形式，管理国家事务，管理经济和文化事业，管理社会事务。"
 
 
--- Checking attachment alone misses consumers that never read the shared means condition.
-namespace CnLaw.ConstitutionArticle2Checks
-
-open CnLaw.Organization
-open CnLaw.Semantics.Constitution.GeneralPrinciple
-
-open CnLaw.Objects
-
-private def managementRule := publicManagement.model.expected
-
--- Exercise evidence cannot determine the existence or holder of the right.
-#guard managementRule.management.effect.1 == .right
-#guard managementRule.management.effect.2.1 == popularSovereignty.holder
-#guard managementRule.management.effect.2.2.map (·.2.1) ==
-  [managementRule.stateAffairs, managementRule.economyCulture, managementRule.socialAffairs]
-#guard
-  let original := managementRule.management
-  let changed := { original with effect := (original.effect.1, managementRule.action, original.effect.2.2) }
-  let check := fun (rule : type_of% managementRule.management) => CnLaw.Syntax.RelationClaims.inScope rule managementRule.actor
-    managementRule.action managementRule.stateAffairs (fun _ _ => .established)
-  check original == some .established && check changed == none
-
-
--- A change of matter cannot admit a different holder, whatever the evidence.
-example (actor action matter : ObjectId) (facts : ObjectId → ObjectId → FactStatus)
-    (outside : (actor == publicManagement.actor) = false) :
-    publicManagement.management.query.evaluate
-      (⟨actor, action, matter, facts⟩ : CnLaw.Syntax.RelationActionCase ObjectId ObjectId ObjectId) =
-      .ok none := by
-  rw [CnLaw.Syntax.SourceQuery.evaluateRelation_eq _ _ (by decide +kernel)]
-  simp [CnLaw.Syntax.SourceQuery.value, CnLaw.Syntax.RelationClaims.inScope,
-    publicManagement.management.query, publicManagement.management, outside]
-
--- Independent source keys and arbitrary facts detect cross-matter reads,
--- even when a finite sample has equal values for two matters.
-private def localEvidence (matter : ObjectId) (facts : ObjectId → ObjectId → FactStatus) : Prop :=
-  publicManagement.management.query.evaluate
-    (⟨popularSovereignty.holder, publicManagement.action, matter, facts⟩ :
-      CnLaw.Syntax.RelationActionCase ObjectId ObjectId ObjectId) =
-    .ok (some (CnLaw.ConstitutionArticle2Checks.managementConditions (facts matter publicManagement.legalBasis)
-      (facts matter publicManagement.channels)))
-
-example (facts : ObjectId → ObjectId → FactStatus) :
-    localEvidence managementRule.stateAffairs facts ∧
-    localEvidence managementRule.economyCulture facts ∧
-    localEvidence managementRule.socialAffairs facts := by
-  constructor
-  · unfold localEvidence
-    rw [CnLaw.Syntax.SourceQuery.evaluateRelation_eq _ _ (by decide +kernel)]
-    rfl
-  · constructor
-    · unfold localEvidence
-      rw [CnLaw.Syntax.SourceQuery.evaluateRelation_eq _ _ (by decide +kernel)]
-      rfl
-    · unfold localEvidence
-      rw [CnLaw.Syntax.SourceQuery.evaluateRelation_eq _ _ (by decide +kernel)]
-      rfl
-
--- The two readers are independent, including their first arguments.
-example (statute channels : ObjectId → ObjectId → FactStatus) :
-    publicManagement.management.query.evaluate
-      (⟨.established, pairedManagementEvidence statute channels⟩ : CnLaw.Syntax.PairedRuleCase) =
-      .ok (CnLaw.ConstitutionArticle2Checks.managementConditions
-        (statute publicManagement.statute publicManagement.legalBasis)
-        (channels publicManagement.channel publicManagement.channels)) := by
-  rw [CnLaw.Syntax.SourceQuery.evaluatePaired_eq _ _ (by decide +kernel)]
-  rfl
-
-example (evidence : ObjectId → FactStatus) :
-    publicManagement.management.query.evaluate
-      (⟨.established, fun _ => evidence⟩ : CnLaw.Syntax.PairedRuleCase) =
-      .ok (CnLaw.ConstitutionArticle2Checks.managementConditions (evidence publicManagement.legalBasis)
-        (evidence publicManagement.channels)) := by
-  rw [CnLaw.Syntax.SourceQuery.evaluatePaired_eq _ _ (by decide +kernel)]
-  rfl
-
-#guard [`legalBasis, `channels].all
-  (CnLaw.Syntax.SemanticCompleteness.hasUniqueInputLeaf publicManagement.syntax)
-
-private def readsBothManagementConditions (query : FactStatus → FactStatus → FactStatus) : Bool :=
-  [.established, .negated, .undetermined].all fun a =>
-    [.established, .negated, .undetermined].all fun b => query a b == a.and b
-
-#guard readsBothManagementConditions CnLaw.ConstitutionArticle2Checks.managementConditions
-#guard !readsBothManagementConditions (fun law _ => law)
-#guard !readsBothManagementConditions (fun _ means => means)
-
--- The same matter can be managed by different methods. Applicable law
--- and evidence of use must describe the same method, event and participants.
-#guard
-  let m := managementRule
+private def management2 (e : Edition) : Option Bool := do
+  let db ← (History.registryFor [article1,article2]).toOption
+  let u ← (db.atEdition (article2.key `publicManagement) e).toOption
+  let rows := u.record.tree.rows
+  let view ← Tests.Sources.Geometry.ofIndex u.record.tree.index
+  guard (view.tokens == article2Tokens && view.tokens.length == 25 &&
+    u.record.tree.index.text == article2Text && !validate u u.record.site rows.reverse &&
+    !validate u u.record.site rows.dropLast)
+  let some last := rows.getLast? | none
+  let join := {last with shape := .branch 2, names := [], exports := []}
+  guard ((prepare (rows ++ rows ++ [join])).isNone)
+  -- The longer text fixture has no repeated declaration names.
+  let bare := rows.map fun r => {r with names := [], exports := []}
+  let doubled ← prepare (bare ++ bare ++ [join])
+  let both ← Tests.Sources.Geometry.ofIndex doubled
+  guard (both.tokens == article2Tokens ++ article2Tokens && both.tokens.length == 50 &&
+    doubled.text == article2Text ++ article2Text)
+  let law : ObjectId := ⟨"cn.constitution.art2.legalBasis"⟩
+  let means : ObjectId := ⟨"cn.constitution.channelsAndForms"⟩
+  let statute : ObjectId := ⟨"cn.constitution.art2.statute"⟩
+  let channel : ObjectId := ⟨"cn.constitution.art2.channel"⟩
+  let states := [FactStatus.established,.negated,.undetermined]
+  let reading : LegalModel.ConceptReading := {
+    source := u.record.site.source, methods := [.literal], conclusion := "管理", scopeNote := "第三款" }
   let event : ObjectId := ⟨"fixture.event"⟩
   let other : ObjectId := ⟨"fixture.other"⟩
   let method : ObjectId := ⟨"fixture.method"⟩
-  let reading := (publicManagement.modelAtKnown .amended2018).reading
-  let record (e way key : ObjectId) (answer : Bool) :
-      CnLaw.Objects.RelationClaims.DatedClaim Nat CnLaw.LawSource.SourceText :=
-    let id : ObjectId := ⟨"fixture.observation"⟩
-    let roles : List (ObjectId × ObjectId) :=
-      [(⟨"role.method"⟩, way), (⟨"role.actor"⟩, m.actor), (⟨"role.action"⟩, m.action),
-       (⟨"role.matter"⟩, m.socialAffairs), (⟨"role.event"⟩, e)]
-    ⟨(fun role => roles.lookup role),
-      ⟨id, [], [⟨id, key, answer, ⟨fun day => day == 20201201⟩, .recorded reading.source⟩]⟩⟩
-  let query := fun day records =>
-    (publicManagement.management.query.evaluate
-      (⟨⟨day, [⟨publicManagement.legalBasis, [reading], []⟩, ⟨publicManagement.channels, [reading], []⟩], records, fun _ _ => true⟩,
-        ⟨event, m.actor, m.action, m.socialAffairs, [(⟨"role.method"⟩, method)]⟩⟩ :
-        CnLaw.Syntax.DatedRelationActionCase CnLaw.TemporalValidity.Day)).toOption
-  let legal := record event method publicManagement.legalBasis true
-  let used := record event method publicManagement.channels true
-  query 20201201 [legal, used] == some (some .established) &&
-    query 20201201 [record event other publicManagement.legalBasis true, used] == some (some .undetermined) &&
-    query 20201201 [record other method publicManagement.legalBasis true, used] == some (some .undetermined) &&
-    query 20201201 [legal, record event other publicManagement.channels true] == some (some .undetermined) &&
-    query 20201201 [record event method publicManagement.legalBasis false, used] == some (some .negated) &&
-    query 20201202 [legal, used] == some (some .undetermined)
+  let verbs := [`publicManagement.action,`publicManagement.manageEconomy,`publicManagement.manageSociety]
+  for (key,subject) in verbs.zip ["stateAffairs","economyCultureAffairs","socialAffairs"] do
+    let verb := (← (query u key).toOption).cursor
+    let f ← verb.predication.toOption
+    let [t] ← f.targets.toOption | none
+    let a ← t.qualifiedAction.toOption
+    guard (a.requirements.map (·.modifier.id) == t.modifiers.map Cursor.id &&
+      (a.requirements.map (·.modifier.id)).eraseDups.length == 2)
+    guard (f.modality == some .right && a.actor.key == "cn.constitution.people" &&
+      a.action.key == "cn.constitution.art2.managePublicAffairs" &&
+      a.matter.key == "cn.constitution." ++ subject &&
+      a.requirements.map (fun r => (r.context,r.property)) == [(statute,law),(channel,means)])
+    for x in states do
+      for y in states do
+        let read := fun (matter context property : ObjectId) =>
+          if matter != a.matter then FactStatus.negated
+          else if context == statute && property == law then x
+          else if context == channel && property == means then y else .negated
+        guard (a.assess a.actor a.action a.matter read == some (x.and y) &&
+          (a.assess other a.action a.matter read).isNone && (a.assess a.actor other a.matter read).isNone &&
+          (a.assess a.actor a.action other read).isNone)
+    let record (e way key : ObjectId) (answer : Bool) :
+        CnLaw.Objects.RelationClaims.DatedClaim Nat CnLaw.LawSource.SourceText :=
+      let id : ObjectId := ⟨"fixture.observation"⟩
+      let roles : List (ObjectId × ObjectId) :=
+        [(⟨"role.method"⟩, way), (⟨"role.actor"⟩, a.actor), (⟨"role.action"⟩, a.action),
+         (⟨"role.matter"⟩, a.matter), (⟨"role.event"⟩, e)]
+      ⟨(fun role => roles.lookup role),
+        ⟨id, [], [⟨id, key, answer, ⟨fun day => day == 20201201⟩, .recorded reading.source⟩]⟩⟩
+    let request : CnLaw.Syntax.RelationClaims.ActionCase :=
+      ⟨event,a.actor,a.action,a.matter,[(⟨"role.method"⟩,method)]⟩
+    let data : CnLaw.Syntax.RelationClaims.EvidenceAt Nat :=
+      ⟨20201201,[⟨law,[reading],[]⟩,⟨means,[reading],[]⟩],[],fun _ _ => true⟩
+    let check := fun rows => a.assessAt {data with records := rows} request
+    let legal := record event method law true
+    let used := record event method means true
+    guard (check [legal,used] == some .established &&
+      check [record event other law true,used] == some .undetermined &&
+      check [record other method law true,used] == some .undetermined &&
+      check [legal,record event other means true] == some .undetermined &&
+      check [record event method law false,used] == some .negated &&
+      check [legal,record event method law false,used] == some .undetermined &&
+      (a.assessAt data {request with additionalRoles := [(⟨"role.actor"⟩,other)]}).isNone &&
+      a.assessAt {data with instant := 20201202, records := [legal,used]} request == some .undetermined)
+  return true
 
-end CnLaw.ConstitutionArticle2Checks
+#guard History.supportedEditions.all fun e => management2 e == some true
+#print axioms QualifiedAction.outside
+#print axioms QualifiedAction.localEvidence
+#print axioms QualifiedAction.pair
+end Management2
 
-open CnLaw.Semantics.Constitution.GeneralPrinciple in
-#guard stateNature.workerClassHead == CnLaw.Objects.RelationClaims.Category.socialClassRef
-open CnLaw.Semantics.Constitution.GeneralPrinciple in
-#guard (stateNature.alliance Nat).id == stateNature.allianceHead
-open CnLaw.Semantics.Constitution.GeneralPrinciple in
-#guard !(prohibitUndermine.applicableSystemReading ⟨"unrelated-object-kind"⟩ none).isSome
-open CnLaw.Semantics.Constitution.GeneralPrinciple in
-#guard CnLaw.Semantics.OrganizationAuthority.npcOrgId.key == "cn-npc" &&
-  powerOrgans.npc == .object CnLaw.Semantics.OrganizationAuthority.npcOrgId &&
-  powerOrgans.organs.contains (.object CnLaw.Semantics.OrganizationAuthority.npcOrgId)
-open CnLaw.Semantics.Constitution.GeneralPrinciple in
-#guard CnLaw.Semantics.OrganizationAuthority.npcNames.decode "全国人民代表大会" ==
-    some CnLaw.Semantics.OrganizationAuthority.npcOrgId &&
-  powerOrgans.termEntries.get.any (fun entry =>
-    entry.declaresTerm && entry.term == powerOrgans.npcTerm &&
-      entry.spelling == "全国人民代表大会")
-open CnLaw.Semantics.Constitution.GeneralPrinciple in
-#guard !powerOrgans.organs.contains (.object CnLaw.Semantics.OrganizationAuthority.stateCouncilOrgId)
-open CnLaw.Semantics.Constitution.GeneralPrinciple in
-#guard (publicManagement.management.query.evaluate
-    (⟨.established, CnLaw.ConstitutionArticle2Checks.pairedManagementEvidence
-      (fun law rule => if law == publicManagement.statute && rule == publicManagement.legalBasis
-        then .established else .negated)
-      (fun channel forms =>
-        if channel == publicManagement.channel && forms == publicManagement.channels then .undetermined else .negated)⟩ :
-      CnLaw.Syntax.PairedRuleCase)).toOption
-  == some .undetermined
+namespace Channels2
+open CnLaw.Objects.RelationClaims
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.LegalModel
+open CnLaw.Semantics.Constitution GeneralPrinciple CnLaw.Semantics.OrganizationAuthority
 
-open CnLaw.Semantics.Constitution.GeneralPrinciple in
-#guard ([.established, .negated, .undetermined] : List CnLaw.Organization.FactStatus).all (fun legal =>
-  ([.established, .negated, .undetermined] : List CnLaw.Organization.FactStatus).all (fun method =>
-    (publicManagement.management.query.evaluate
-      (⟨.established, CnLaw.ConstitutionArticle2Checks.pairedManagementEvidence
-        (fun law rule =>
-          if law == publicManagement.statute && rule == publicManagement.legalBasis then legal else .negated)
-        (fun channel forms =>
-          if channel == publicManagement.channel && forms == publicManagement.channels then method else .negated)⟩ :
-        CnLaw.Syntax.PairedRuleCase)).toOption
-      == some (legal.and method)))
-
-open CnLaw.Semantics.Constitution.GeneralPrinciple in
-#guard [publicManagement.stateAffairs, publicManagement.economyCulture, publicManagement.socialAffairs].all (fun matter =>
-  ([.established, .negated, .undetermined] : List CnLaw.Organization.FactStatus).all (fun legal =>
-    ([.established, .negated, .undetermined] : List CnLaw.Organization.FactStatus).all (fun method =>
-      (publicManagement.management.query.evaluate
-        (⟨publicManagement.actor, publicManagement.action, matter,
-          fun domain key => if domain != matter then .negated else
-            if key == publicManagement.legalBasis then legal
-            else if key == publicManagement.channels then method else .negated⟩ :
-          CnLaw.Syntax.RelationActionCase _ _ _)).toOption ==
-        some (some (legal.and method)))))
-
-namespace CnLaw.ConstitutionArticle2NormChecks
-
-open CnLaw CnLaw.Syntax CnLaw.LawSource NormSemanticsPilot
-open CnLaw.Semantics.Constitution.GeneralPrinciple
-open CnLaw.Semantics.OrganizationAuthority CnLaw.Semantics.Constitution.LocalOrgans
-open CnLawNormVerify.ArticleAlignment
-
-private def snapshot : Snapshot :=
-  { law := "cn_01_001", edition := "2018-03-11",
-    items := CnLawNational.N.Constitution.S001.items }
-private def compiled : List CompiledArticle := normverify_compiled_articles
-private def effects : List CompiledModality := normverify_modalities
-private def principle := popularSovereignty.modelAtKnown .amended2018
-private def organs := powerOrgans.modelAtKnown .amended2018
-private def management := publicManagement.modelAtKnown .amended2018
-
--- Preserve the extraction's field boundary without reinterpreting the state as
--- the holder. The constitution attributes all power to the people.
-private def project (name : Lean.Name) (s : SentenceProjection) (kind : NKind) : Option Norm := do
-  let [row] := article2.reviewProjection.get.sentences.filter (·.source == s.source) | none
-  guard (s.key == row.key && s.tree.shape == row.tree.shape &&
-    name == (``article2.reviewProjection).getPrefix.getPrefix ++ row.legacyDeclarationKey)
-  if s.source == principle.reading.source then
-    let [subject, relation, stop] := s.tree.children | none
-    let [predicate, object] := relation.children | none
-    guard (Tree.tokens stop == ["。"])
-    let m := principle.expected
-    guard (m.state == stateNature.subject && m.quantifier == .universal &&
-      m.power.key == "cn.constitution.allPower" && m.relation.key == "cn.constitution.art2.belongsToPeople" &&
-      m.holder.key == "cn.constitution.people")
-    let [modifier, power] := subject.children | none
-    let [state, particle] := modifier.children | none
-    guard (Tree.tokens particle == ["的"])
-    return { kind, who := String.join (Tree.tokens state), quote := s.source.quotation
-             what := String.join (Tree.tokens power ++ Tree.tokens predicate ++ Tree.tokens object) }
-  guard (s.source == organs.reading.source)
-  let [subject, predicate, object, stop] := s.tree.children | none
-  guard (Tree.tokens stop == ["。"])
-  let m := organs.expected
-  guard (m.exercise.actor == principle.expected.holder && powerOrgans.action.key == "cn.constitution.art2.exerciseStatePower" &&
-    powerOrgans.statePower.key == "cn.constitution.statePower" && powerOrgans.npc == .object npcOrgId &&
-    powerOrgans.localCongress == .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩ && powerOrgans.levelQuantifier == .universal &&
-    powerOrgans.identificationOf == (kind, stateNature.subject, powerOrgans.statePower, [powerOrgans.npc, powerOrgans.localCongress]))
-  let [_, link, _] := object.children | none
-  guard (Tree.tokens link == ["和"])
-  return { kind, who := String.join (Tree.tokens subject), quote := s.source.quotation
-           what := String.join (Tree.tokens predicate ++ Tree.tokens object) }
-
-private def results (base : Snapshot) (articles : List CompiledArticle) (values : List CompiledModality) :=
-  let rows := comparePayloads base articles values project
-  [principle.reading.source, organs.reading.source, management.reading.source].map fun source =>
-    match rows.filter (·.1 == source) with
-    | [(_, result)] => result
-    | _ => .unavailable
-
--- The second sentence defines the organs. The extractor instead records a power.
--- The third has two modeled inputs and no typed modality granting a right.
-#guard match align snapshot [article2.reviewProjection.get] organs.reading.source with
-  | .aligned [r] => r.kind == .power && powerOrgans.identification == .definition
-  | _ => false
-#guard results snapshot compiled effects == [.agrees, .differs, .unavailable]
-#guard results { snapshot with edition := "2004-03-14" } compiled effects == List.replicate 3 .unavailable
-#guard results { snapshot with items := [] } compiled effects == List.replicate 3 .unavailable
-#guard results snapshot compiled [] == List.replicate 3 .unavailable
-#guard results snapshot [] effects == List.replicate 3 .unavailable
-#guard results snapshot (compiled ++ compiled) effects == List.replicate 3 .unavailable
-#guard results snapshot compiled (effects ++ effects) == List.replicate 3 .unavailable
-#guard results snapshot compiled (effects.map fun e => { e with effect := .prohibition }) ==
-  [.differs, .unavailable, .unavailable]
-
-private def altered (f : Norm → Norm) : Snapshot :=
-  { snapshot with items := snapshot.items.map fun item =>
-    if item.loc.sec.articleId == .ordinary 2 then { item with rules := item.rules.map f } else item }
-
--- A known difference can hide further errors. Use a test-only definition
--- reading, independent of project, then change one field at a time.
-private def definitionControl (change : Norm → Norm → Norm) :=
-  let fixture := altered fun original =>
-    if original.quote == organs.reading.source.quotation then
-      change original { kind := .definition, who := "人民行使国家权力的机关"
-                        what := "是全国人民代表大会和地方各级人民代表大会", quote := original.quote }
-    else original
-  results fixture compiled effects
-
-#guard definitionControl (fun _ r => r) == [.agrees, .agrees, .unavailable]
-#guard definitionControl (fun old r => { r with kind := old.kind }) == [.agrees, .differs, .unavailable]
-#guard definitionControl (fun old r => { r with who := old.who }) == [.agrees, .differs, .unavailable]
-#guard definitionControl (fun old r => { r with what := old.what }) == [.agrees, .differs, .unavailable]
-#guard definitionControl (fun _ r => { r with cond := ["无关条件"] }) == [.agrees, .differs, .unavailable]
-
-#guard results (altered fun r => { r with who := r.what }) compiled effects ==
-  [.differs, .differs, .unavailable]
-#guard results (altered fun r => { r with cond := ["无关条件"] }) compiled effects ==
-  [.differs, .differs, .unavailable]
-#guard (article2.reviewProjection.get.sentences.filter (·.source.provision.edition != snapshot.edition)).all
-  fun s => align snapshot [article2.reviewProjection.get] s.source == .positionUnavailable .unavailableEdition
-
-#guard match align snapshot [article2.reviewProjection.get] management.reading.source with
-  | .aligned [r] => r.kind == .right && management.expected.management.effect.1 == r.kind && r.cond == ["依照法律规定"] &&
-      publicManagement.legalBasis.key == "cn.constitution.art2.legalBasis" &&
-      publicManagement.channels.key == "cn.constitution.channelsAndForms" &&
-      CnLaw.ConstitutionArticle2Checks.managementConditions .established .undetermined == .undetermined
-  | _ => false
-
--- The second record describes the organs as actors of an exercise. The relative clause
--- names the people. Check the shared roles without conflating the modalities.
-private def sharedExerciseFields (r : Norm) : Bool := Id.run do
-  let [s] := article2.reviewProjection.get.sentences.filter (·.source == organs.reading.source) | return false
-  let [subject, _, organsPhrase, _] := s.tree.children | return false
-  let [modifier, _] := subject.children | return false
-  let [_, action, power, _] := modifier.children | return false
-  let m := organs.expected
-  return r.kind == .power && r.who == String.join (Tree.tokens organsPhrase) &&
-    r.what == String.join (Tree.tokens action ++ Tree.tokens power) && r.quote == s.source.quotation &&
-    r.cond.isEmpty && r.exc.isEmpty && r.scope.isEmpty && r.«when».isEmpty && r.amt.isEmpty &&
-    r.refs.isEmpty && m.exercise.channels == [powerOrgans.npc, powerOrgans.localCongress] &&
-    m.exercise.channels.all (m.exercise.matchesRoles principle.expected.holder powerOrgans.action powerOrgans.statePower)
-
-#guard match align snapshot [article2.reviewProjection.get] organs.reading.source with
-  | .aligned [r] => sharedExerciseFields r && !sharedExerciseFields { r with who := r.what } &&
-      !sharedExerciseFields { r with what := r.who } &&
-      !sharedExerciseFields { r with kind := .definition } &&
-      !sharedExerciseFields { r with exc := ["unsupported"] }
-  | _ => false
-
--- Both questions are asked of one edition and reading. A reader cannot
--- silently change the set of organs when switching to the exercise relation.
-open CnLaw.Organization CnLaw.LegalModel
-
-example (ref : CnLaw.Objects.ObjectRef) :
-    (organs.expected.exercise.via? ref).isSome = powerOrgans.identificationOf.2.2.2.contains ref :=
-  organs.expected.exercise.sameScope ref
-
-#guard powerOrgans.supportedEditions.get.length == 6
-#guard powerOrgans.supportedEditions.get.all fun edition =>
-  (powerOrgans.modelAt edition).any fun model =>
-    let route := model.expected.exercise
-    let channels : List CnLaw.Objects.ObjectRef := [.object npcOrgId, .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩]
-    route.channels == channels &&
-    channels.all (fun ref => route.includes ref && (route.via? ref).any fun link =>
-      link.participants true == principle.expected.holder &&
-      link.participants false == ⟨"cn.constitution.statePower"⟩ &&
-      link.property == ⟨"cn.constitution.art2.exerciseStatePower"⟩) &&
-    !route.includes (.object stateCouncilOrgId) &&
-    (route.via? (.object stateCouncilOrgId)).isNone && (route.via? .unidentified).isNone
-
-#guard (powerOrgans.modelAt .amended1980).isNone
-
--- Resolve the actual channels of the source tree against synthetic dated evidence.
-open CnLaw.Objects CnLaw.Objects.RelationClaims in
-#guard
+private def channels2 (e : Edition) : Option Bool := do
+  let db ← (History.registryFor [article1,article2]).toOption
+  let nature ← (db.atEdition (article1.key `stateNature) e).toOption
+  let worker := (← (query nature `stateNature.workerClassHead).toOption).cursor
+  let alliance := (← (query nature `stateNature.alliance).toOption).cursor
+  let head := (← (query nature `stateNature.allianceHead).toOption).cursor
+  guard ((← worker.binding).referent == some CnLaw.Objects.RelationClaims.Category.socialClassRef &&
+    (← alliance.objectId.toOption) == (← head.objectId.toOption))
+  let ban ← (db.atEdition (article1.key `prohibitUndermine) e).toOption
+  let reading := (← (query ban `prohibitUndermine.systemReading).toOption).cursor
+  guard (!(reading.resolve `stateNature.prcTerm).isOk &&
+    (reading.resolve `fundamentalSystem.socialistSystemTerm).isOk)
+  let first ← (db.atEdition (article2.key `popularSovereignty) e).toOption
+  let people ← (← (query first `popularSovereignty.holder).toOption).cursor.objectId.toOption
+  let s ← (db.atEdition (article2.key `powerOrgans) e).toOption
+  let root := (← (query s `powerOrgans).toOption).cursor
+  let route ← root.mediatedDefinition.toOption
+  let categoryId : ObjectId := ⟨"prc.local_people_congress"⟩
+  let localRef := ObjectRef.category ⟨"cn.classification.state-organ"⟩ categoryId
+  let channels := [ObjectRef.object npcOrgId,localRef]
+  let action : ObjectId := ⟨"cn.constitution.art2.exerciseStatePower"⟩
+  let target : ObjectId := ⟨"cn.constitution.statePower"⟩
+  guard (people.key == "cn.constitution.people" && route.actor == people &&
+    route.channels == channels && channels.all (route.matchesRoles people action target) &&
+    !(route.via? (.object stateCouncilOrgId)).isSome && !(route.via? .unidentified).isSome &&
+    !route.matchesRoles ⟨"case.person"⟩ action target (.object npcOrgId) &&
+    !route.matchesRoles people ⟨"cn.constitution.art2.managePublicAffairs"⟩ target (.object npcOrgId) &&
+    !route.matchesRoles people action ⟨"cn.constitution.allPower"⟩ (.object npcOrgId))
+  let npc ← (s.term `powerOrgans.npcTerm).toOption
+  guard (npcNames.decode npc.spelling == some npcOrgId)
+  let model : LegalModel (MediatedAction ObjectRef) :=
+    ⟨{source := s.record.site.source, methods := [.literal], conclusion := "行使机关", scopeNote := "第二款"},route⟩
+  let .requires request := MediatedAction.occurrence model id "vote-1" (.object npcOrgId) | none
+  let .excluded := MediatedAction.occurrence model id "vote-1" (.object stateCouncilOrgId) | none
+  guard (request.event == "vote-1" && request.channel == .object npcOrgId &&
+    request.reading.source == s.record.site.source && request.relation.participants true == people &&
+    request.relation.participants false == target && request.relation.property == action)
   let localBody : ObjectId := ⟨"fixture.local-congress"⟩
   let otherSystem : ObjectId := ⟨"cn.classification.administrative-division"⟩
   let period : PropertyPeriod Nat := ⟨fun day => 1 ≤ day && day < 3⟩
   let basis : PropertyBasis String := .recorded "synthetic channel evidence"
-  let categoryId : ObjectId := ⟨localCongressType.key⟩
   let facts :=
     [existenceRecord ⟨"fixture.local-life"⟩ localBody period basis true,
      existenceRecord ⟨"fixture.national-life"⟩ npcOrgId period basis true,
@@ -767,151 +483,78 @@ open CnLaw.Objects CnLaw.Objects.RelationClaims in
   let resolves (ref : CnLaw.Objects.ObjectRef) (object : ObjectId) (day : Nat) :=
     ref.matchesAt object facts (fun _ _ => false) day
   let classify (system : ObjectId) (range : PropertyPeriod Nat) :=
-    powerOrgans.localCongress.matchesAt localBody
+    localRef.matchesAt localBody
       [existenceRecord ⟨"fixture.local-life"⟩ localBody period basis true,
        classificationRecord ⟨"fixture.local-class"⟩ system localBody categoryId range basis true]
       (fun _ _ => false) 2
-  let route := organs.expected.exercise
-  classify ⟨"cn.classification.state-organ"⟩ period == some true &&
+  return classify ⟨"cn.classification.state-organ"⟩ period == some true &&
     classify otherSystem period == none &&
     classify ⟨"cn.classification.state-organ"⟩ ⟨fun day => day < 2⟩ == none &&
     route.channels.map (fun ref => resolves ref localBody 2) == [some false, some true] &&
     route.channels.map (fun ref => resolves ref npcOrgId 2) == [some true, none] &&
     resolves (.category otherSystem categoryId) localBody 2 == some false &&
-    resolves powerOrgans.localCongress localBody 0 == none &&
-    resolves powerOrgans.localCongress npcOrgId 2 == none
+    resolves localRef localBody 0 == none &&
+    resolves localRef npcOrgId 2 == none
+#guard History.supportedEditions.all fun e => channels2 e == some true
+#print axioms MediatedAction.needsEvidence
+#print axioms MediatedAction.sameScope
+end Channels2
 
--- A caller may supply a changed actor with the source reading and channels unchanged.
-open CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.Tests.Adapters in
-#guard
-  let actual := powerOrgans.model.expected
-  let wrong := { actual with exercise := { actual.exercise with actor := ⟨"example.wrong"⟩ } }
-  !(ConstitutionSovereignty.organs.select actual).isEmpty &&
-  (ConstitutionSovereignty.organs.select wrong).isEmpty &&
-  (ConstitutionSovereignty.exercise.select wrong).isEmpty
+namespace Norm2
+open CnLaw CnLaw.Syntax.Static CnLaw.Semantics.Constitution GeneralPrinciple
+open CnLaw.Semantics.Constitution.Tests.Adapters ConstitutionSovereignty
+open CnLawNormVerify CnLawNormVerify.ArticleAlignment
 
--- Keep the edition and reading fixed. Reject a changed holder, a wrong organ
--- and a relation that silently omits one of the named channels.
-#guard
-  let m := organs.expected
-  let route := m.exercise
-  [{ route with actor := ⟨"case.individual"⟩ },
-   { route with channels := [powerOrgans.npc, .object stateCouncilOrgId] },
-   { route with channels := [powerOrgans.npc] }].all fun wrong =>
-    let invalid := { organs with expected := { m with exercise := wrong } }
-    (CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionSovereignty.organs.select invalid.expected).isEmpty &&
-    (CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionSovereignty.exercise.select invalid.expected).isEmpty
+private def snapshot : Snapshot :=
+  { law := "cn_01_001", edition := "2018-03-11", items := CnLawNational.N.Constitution.S001.items }
 
--- Preserve each endpoint, action, reading, event and channel of the request.
-example {Event Model Channel : Type} [DecidableEq Channel]
-    (model : CnLaw.LegalModel Model) (select : Model → MediatedAction Channel)
-    (event : Event) (channel : Channel)
-    (link : CnLaw.Objects.ObjectRelation Bool CnLaw.Objects.ObjectId CnLaw.Objects.ObjectId)
-    (h : (select model.expected).via? channel = some link) :
-    MediatedAction.occurrence model select event channel =
-      .requires ⟨model.reading, event, channel, link⟩ := by
-  simp [MediatedAction.occurrence, h]
+private def norm2 : Option Bool := do
+  let rows := [holder,organs,matters]
+  let report := reviewedVerdicts article2
+  guard (report rows snapshot == [.agrees,.differs,.agrees])
+  for b in rows do
+    guard ((CheckedSentence.regressions b snapshot).all id)
+  let unavailable := List.replicate 3 Result.unavailable
+  guard (report [] snapshot == unavailable && report (rows ++ rows) snapshot == unavailable &&
+    report rows {snapshot with edition := "2004-03-14"} == unavailable &&
+    report rows {snapshot with items := []} == unavailable)
+  for effects in [fun (_ : List Lean.Name) => [],fun xs => xs ++ xs] do
+    let bad := rows.map fun b => {b with review := {b.review with effects := effects b.review.effects}}
+    guard (report bad snapshot == unavailable)
+  let wrong := {organs with review := {organs.review with kind := .power}}
+  guard (report [holder,wrong,matters] snapshot == [.agrees,.unavailable,.agrees])
+  for e in History.supportedEditions do
+    if e != .amended2018 then
+      let sites ← History.indexed article2 e
+      guard (sites.all fun site => align snapshot site.source == .positionUnavailable .unavailableEdition)
+  let .aligned [original] := align snapshot organs.source | none
+  let .aligned [management] := align snapshot matters.source | none
+  guard (original.kind == .power && organs.review.kind == .definition &&
+    management.kind == .right && management.cond == ["依照法律规定"])
+  let db ← (History.registryFor [article1,article2]).toOption
+  let s ← (db.atEdition organs.review.site.identity .amended2018).toOption
+  let root := (← (query s `powerOrgans).toOption).cursor
+  let [subject,copula,channels,_] ← root.children | none
+  let definition : Norm := {
+    kind := .definition, who := subject.spelling, what := copula.spelling ++ channels.spelling,
+    quote := organs.source.quotation }
+  let edited := fun (n : Norm) => {snapshot with items := snapshot.items.map fun item =>
+    {item with rules := item.rules.map fun r => if r.quote == definition.quote then n else r}}
+  guard (compareRecord (edited definition) organs.source definition == .agrees)
+  for altered in [{definition with kind := original.kind},{definition with who := original.who},
+      {definition with what := original.what},{definition with cond := ["无关条件"]}] do
+    guard (compareRecord (edited altered) organs.source definition == .differs)
+  let [_,sentence,_] := article2.sentences | none
+  let [clause,_] ← subject.children | none
+  let [actor,_,_,_] ← clause.children | none
+  let [national,_,localBody] ← channels.children | none
+  for member in [actor,national,localBody] do
+    let item ← sentence.rows[member.id]?
+    let changed := {item with row := {item.row with value := none, grammar := {item.row.grammar with references := []}}}
+    let alt := {article2 with sentences := article2.sentences.set 1 {sentence with rows := sentence.rows.set member.id changed}}
+    let .error _ := organs.review.check alt | none
+  return true
 
--- The case still needs its own evidence even for a listed organ.
-private def allegedVote (ref : CnLaw.Objects.ObjectRef) :=
-  MediatedAction.occurrence organs (·.exercise) "vote-1" ref
-
-#guard match allegedVote (.object npcOrgId) with
-  | .requires request => request.event == "vote-1" && request.channel == .object npcOrgId &&
-      request.reading.source == organs.reading.source &&
-      request.relation.participants true == principle.expected.holder
-  | _ => false
-#guard match allegedVote (.object stateCouncilOrgId) with
-  | .excluded => true
-  | _ => false
-example : ¬ (allegedVote (.object npcOrgId)).afterEvidence (fun _ => False) :=
-  fun h => h
-
-private def individual : CnLaw.Objects.ObjectId := ⟨"case.individual"⟩
-
-#guard results snapshot compiled (effects.map fun e =>
-    if e.sentence == `CnLaw.Semantics.Constitution.GeneralPrinciple.powerOrgans then
-      { e with effect := .power } else e) == [.agrees, .unavailable, .unavailable]
-
-#guard
-  let m := organs.expected
-  !powerOrgans.exerciseThrough individual powerOrgans.action powerOrgans.statePower powerOrgans.npc &&
-  !powerOrgans.exerciseThrough m.exercise.actor management.expected.action powerOrgans.statePower powerOrgans.npc &&
-  !powerOrgans.exerciseThrough m.exercise.actor powerOrgans.action principle.expected.power powerOrgans.npc &&
-  !powerOrgans.exerciseThrough m.exercise.actor powerOrgans.action powerOrgans.statePower (.object stateCouncilOrgId)
-
--- The third record includes the means in what, not as an independent cond entry.
-private def sharedManagementFields (r : Norm) : Bool := Id.run do
-  let [s] := article2.reviewProjection.get.sentences.filter (·.source == management.reading.source) | return false
-  let [actor, predicate, _] := s.tree.children | return false
-  let [basis, _, means, _, _] := predicate.children | return false
-  return management.expected.actor == principle.expected.holder &&
-    r.who == String.join (Tree.tokens actor) && r.what == String.join (Tree.tokens predicate) &&
-    r.cond == [String.join (Tree.tokens basis)] && !(Tree.tokens means).isEmpty
-
-#guard match align snapshot [article2.reviewProjection.get] management.reading.source with
-  | .aligned [r] => sharedManagementFields r && !sharedManagementFields { r with who := r.what } &&
-      !sharedManagementFields { r with what := r.who } && !sharedManagementFields { r with cond := [] }
-  | _ => false
-
-#guard
-  let m := management.expected
-  let query := fun actor action matter facts =>
-    (publicManagement.management.query.evaluate
-      (⟨actor, action, matter, facts⟩ : RelationActionCase _ _ _)).toOption
-  let full := fun _ _ => CnLaw.Organization.FactStatus.established
-  query individual m.action m.stateAffairs full == some none &&
-  query m.actor powerOrgans.action m.stateAffairs full == some none &&
-  query m.actor m.action powerOrgans.statePower full == some none &&
-  [m.stateAffairs, m.economyCulture, m.socialAffairs].all fun matter =>
-    let check := query m.actor m.action matter
-    check full == some (some .established) &&
-    [publicManagement.channels, publicManagement.legalBasis].all fun missing =>
-      check (fun domain input =>
-        if domain == matter && input == missing then .undetermined else .established) == some (some .undetermined) &&
-      check (fun domain input =>
-        if domain == matter && input == missing then .negated else .established) == some (some .negated)
-
-end CnLaw.ConstitutionArticle2NormChecks
-
-namespace CnLaw.ConstitutionArticle2ExactText
-open CnLaw.Syntax CnLaw.LawSource CnLaw.LegalModel
-
-private def leaf (s : String) : ClauseTree ReviewTypeBinding :=
-  ClauseTree.word ⟨s, "", "", .fromSyntax, [], []⟩
-
-private def article2Tokens : List String :=
-  ["人民", "依照", "法律", "规定", "，", "通过", "各种", "途径", "和", "形式", "，",
-   "管理", "国家", "事务", "，", "管理", "经济", "和", "文化", "事业", "，", "管理", "社会", "事务", "。"]
-
-private def article2Text : String :=
-  "人民依照法律规定，通过各种途径和形式，管理国家事务，管理经济和文化事业，管理社会事务。"
-
-private def model (text : String) : LegalModel Unit :=
-  ⟨{ source := ⟨⟨.registered "fixture-law", "v1", .ordinary 2, "3"⟩, text⟩
-     methods := [.literal], conclusion := "Exact source fixture.", scopeNote := "" }, ()⟩
-
-private def tree (tokens : List String) : ClauseTree ReviewTypeBinding :=
-  ClauseTree.phrase .nominal "" (tokens.map leaf)
-
-private def article2Review : OrderedSourceMapping (model article2Text) ReviewTypeBinding :=
-  (tree article2Tokens).review (fun binding _ => binding) (model article2Text)
-
-private def longReview :
-    OrderedSourceMapping (model (article2Text ++ article2Text)) ReviewTypeBinding :=
-  (tree (article2Tokens ++ article2Tokens)).review
-    (fun binding _ => binding) (model (article2Text ++ article2Text))
-
-#guard article2Review.components.length == 25
-#guard longReview.components.length == 50
-#guard (article2Review.components.map (·.text)) == article2Tokens
-
-example : True := by
-  fail_if_success
-    have := (tree (article2Tokens.take 24)).review (fun binding _ => binding) (model article2Text)
-  fail_if_success
-    have := (tree article2Tokens.reverse).review (fun binding _ => binding) (model article2Text)
-  trivial
-
-end CnLaw.ConstitutionArticle2ExactText
+#guard norm2 == some true
+end Norm2
 CNLAW-END-TESTS -/

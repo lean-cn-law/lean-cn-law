@@ -16,10 +16,7 @@ structure Safeguard where
   check : ObjectId → FactStatus
 
 private def grounded (data : RelationClaims.EvidenceAt T) (id : ObjectId) (site : Site) : Bool :=
-  match (data.definitions.filter (·.id == id)).flatMap
-      (fun d => d.meaningsAt data.readingApplies data.instant) with
-  | [reading] => reading.source == site.source
-  | _ => false
+  (data.reading? id).any (·.source == site.source)
 
 /-- Read a dated link between two selected clauses. The normative relation,
 holder classification and occurrence are independent of the procedural steps.
