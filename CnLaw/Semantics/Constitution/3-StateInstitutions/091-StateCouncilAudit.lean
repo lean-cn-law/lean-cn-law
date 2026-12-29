@@ -154,15 +154,35 @@ formalized_article article91
 end CnLaw.Semantics.Constitution.StateCouncilAudit
 
 /- CNLAW-EMBEDDED-TESTS
-import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
-import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivateProperty»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«079-PresidentialElection»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«085-StateCouncilIdentity»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«086-StateCouncilOrganization»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«091-StateCouncilAudit»
+import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLawNational.N.Constitution.S001.Part002
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
-open CnLaw.Semantics.Constitution.StateCouncilAudit
-open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
-open CnLaw.Semantics.Constitution.CongressStatus (standing)
 
+namespace VerifiedScope91
+open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
+open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests
+open InstitutionEvidence StateCouncilAudit
+private def inputs := [
+  GeneralPrinciple.article1,
+  GeneralPrinciple.article2,
+  EthnicRelations.article4,
+  RuleOfLaw.article5,
+  PrivateProperty.article13,
+  StateInstitution.article62,
+  PresidentialElection.article79,
+  StateCouncilIdentity.article85,
+  StateCouncilOrganization.article86,
+  StateCouncilAudit.article91]
+private def registry := (History.registryFor inputs).toOption
 private def rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article91] article91).getD []
 private def reference := CnLawNational.N.Constitution.S001.i_194.rules ++ CnLawNational.N.Constitution.S001.i_195.rules
 #guard rows.length == 12 && (rows.map (·.source.provision.edition)).eraseDups.length == 6
@@ -174,123 +194,135 @@ private def states : List FactStatus := [.established, .negated, .undetermined]
 open CnLaw.Semantics.Constitution
 private def auditType : CnLaw.Objects.ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.central_audit_organ"⟩)
 private def organ : CnLaw.Objects.ObjectRef := .object ⟨"audit-office"⟩
--- One actual generated frame group supplies the establishment and the two
--- receipts branches; independently typed categories do not turn into
--- fabricated institutional ObjectIds.
-private def scopeFrames91 (frames : List SourcePredicateFrame) (kind : ObjectRef)
-    (subject receipts : ObjectId) : Bool :=
-  ((do
-    let [establishment,oversight] := frames | none
-    let [agency] ← establishment.memberBindingsAt? .obj | none
-    guard (agency.referent == some kind &&
-      establishment.predicate == some audit.establish &&
-      establishment.subjectBinding?.bind (·.value) == some audit.cabinet &&
-      oversight.subjectBinding?.isNone &&
-      oversight.predicate == some audit.conduct &&
-      oversight.membersAt? .obj == some [audit.oversight])
-    return (oversight.arguments.filter (·.role == .obl)).any fun branch =>
-      branch.nominalFrames.any fun frame => frame.head == receipts &&
-        (frame.directQualifications.filter (·.role == .nmod)).any (·.modifier.value == subject)) : Option Bool).getD false
 
-private def scope91 := scopeFrames91 audit.auditFrames
+-- These possessive case markers have their own explicit term link. Check
+-- it against the actual local head before reading the coordinated owners.
+private def markedOwners {db : Registry Edition} {key : ProvisionId} {s : Selected db key}
+    (target : Cursor s) : Option (Group s) := do
+  let [owners,marker] ← (← target.role .nmod).children | none
+  guard (marker.node.row.grammar.dependency == some .case &&
+    marker.node.row.grammar.category == .lex .PART && marker.node.children.isEmpty)
+  let [.term written] := marker.node.row.grammar.references | none
+  guard ((← loc s written).id == (← target.nominalHead.toOption).id)
+  owners.coordination
 
-private def exerciseGeometry91 (tree : ClauseTree CnLaw.LegalModel.ReviewTypeBinding)
-    (frames : List SourcePredicateFrame) :
+private def branches (edition : Edition) : Option (ObjectRef × List (List ObjectId × ObjectId)) := do
+  let db ← registry
+  let s ← (db.atEdition (article91.key `audit) edition).toOption
+  guard (s.record.site.source.provision.paragraph == "1")
+  let [establish,_,oversight] ← (← loc s `audit.auditFrames).children | none
+  let [_,vp] ← establish.children | none
+  let [auditVerb] ← oversight.children | none
+  guard (idAt (← establish.role .nsubj) == some ⟨"cn-state-council"⟩ &&
+    (← (← loc s `audit.establish).parent?).id == vp.id &&
+    (← (← loc s `audit.conduct).parent?).id == auditVerb.id &&
+    (← auditVerb.role .obj).id == (← loc s `audit.oversight).id &&
+    (oversight.role .nsubj).isNone)
+  let agency ← refAt (← vp.role .obj)
+  let scopes := (← auditVerb.children).filter (·.node.row.grammar.dependency == some .obl)
+  guard (scopes.length == 2)
+  let pairs ← scopes.mapM fun clause => do
+    let (_,receipts) ← clause.adposition .obl
+    let group ← markedOwners receipts
+    return (← group.members.mapM idAt,← idAt receipts)
+  return (agency,pairs)
+
+private def covers (e : Edition) (kind : ObjectRef) (subject receipts : ObjectId) :=
+  (branches e).any fun (agency,pairs) =>
+    agency == kind && pairs.any fun (owners,target) => target == receipts && owners.contains subject
+
+private def scope91 := covers .amended2018
+
+private def exerciseGeometry91 (e : Edition) :
     Option (ObjectRef × ObjectId × ObjectId × ObjectId × ObjectId) := do
-  let [exercise, _] := frames | none
-  guard (exercise.predicate == some independence.exercise)
-  let agency ← exercise.subjectBinding?.bind (·.referent)
-  let [content] := (← exercise.argumentAt? .obj).nominalStructure | none
-  let head ← content.headBinding
-  guard (head.meaning == some (.modality .power))
-  let [target] := content.attachments.filterMap (fun edge => do
-    guard (edge.role == .compound && edge.governedSource == content.headSource)
-    let some (.bound binding) := edge.facet | none
-    binding.value) | none
-  let [leadership] := exercise.arguments.filter (·.role == .advcl) | none
-  let some context := tree.subtreeAt leadership.source | none
-  let projection ← ClauseTree.adpositionalProjection? context .xcomp
-  let [leading] ← tree.predicateExtentFrames?
-    (leadership.source * ⟨[projection.complementIndex]⟩) false | none
-  guard (leading.predicate == some independence.lead)
-  let [premier] := (← leading.argumentAt? .nsubj).nominalFrames | none
-  let [cabinet] := premier.directQualifications.filter (·.role == .nmod) | none
-  let (statute, provision) ← exercise.legalProvision?
-  guard (provision == independence.prescribe)
-  let [manner] := exercise.arguments.filter (fun arg => arg.role == .advmod && arg.adposition.isNone) | none
-  let .dependent (some independent) := manner.value | none
-  guard (independent.value == some independence.independent)
-  return (agency,cabinet.modifier.value,premier.head,target,statute)
+  let db ← registry
+  let s ← (db.atEdition (article91.key `independence) e).toOption
+  guard (s.record.site.source.provision.paragraph == "2")
+  let group ← loc s `independence.independenceFrames
+  let [vp,_,_] ← group.children | none
+  let agency ← refAt (← (← loc s `independence).role .nsubj)
+  let authority ← vp.role .obj
+  let head ← authority.nominalHead.toOption
+  guard ((← head.binding).meaning == some (.modality .power) &&
+    (← (← loc s `independence.exercise).parent?).id == vp.id)
+  let (_,leading) ← (← vp.role .advcl).adposition .xcomp
+  guard ((← (← loc s `independence.lead).parent?).id == leading.id)
+  let premier ← leading.role .nsubj
+  let [basis,manner] := (← vp.children).filter (·.node.row.grammar.dependency == some .advmod) | none
+  let (marker,law) ← basis.adposition .obl
+  guard ((← marker.binding).meaning == some (.legalBasis .sourceRequired) &&
+    (← law.nominalHead.toOption).id == (← loc s `independence.prescribe).id &&
+    manner.id == (← loc s `independence.independent).id)
+  return (agency,← idAt (← premier.role .nmod),← idAt premier,
+    ← idAt (← authority.role .compound),← idAt (← law.role .nmod))
 
 private def exerciseAt91 (organ kind : ObjectRef) (authority leadership event : ObjectId)
     (classified : ObjectRef → ObjectId → ObjectRef → FactStatus)
     (evidence : ObjectRef → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) : FactStatus :=
   ((do
     let (agency,cabinet,premier,actualAuthority,statute) ←
-      exerciseGeometry91 independence.syntax independence.independenceFrames
+      exerciseGeometry91 .amended2018
     return FactStatus.all [.ofBool ((kind,authority,leadership) == (agency,actualAuthority,premier)),
       .ofBool (organ != .object cabinet),classified organ cabinet kind,
       evidence organ event authority leadership statute]) : Option FactStatus).getD .undetermined
 
-private def interferenceGeometry91 (frames : List SourcePredicateFrame) : Option (List ObjectId × ObjectId) := do
-  let [_, bar] := frames | none
-  guard (bar.predicate == some independence.affected)
-  let modality ← bar.meaningBindingAt? .advmod (fun meaning => match meaning with
-    | .modality kind => some kind | _ => none)
-  guard (modality.value == .prohibition)
-  let [target] := (← bar.argumentAt? .obj).nominalFrames | none
-  return ((target.directQualifications.filter (·.role == .nmod)).map (·.modifier.value),target.head)
+
+private def interferenceGeometry91 (e : Edition) : Option (List ObjectId × ObjectId) := do
+  let db ← registry
+  let s ← (db.atEdition (article91.key `independence) e).toOption
+  let [_,_,bar] ← (← loc s `independence.independenceFrames).children | none
+  guard ((← (← bar.role .advmod).binding).meaning == some (.modality .prohibition) &&
+    (← (← loc s `independence.affected).parent?).id == bar.id)
+  let target ← bar.role .obj
+  let group ← markedOwners target
+  return (← group.members.mapM idAt,← idAt target)
 
 private def interferenceBar91 (subject behavior : ObjectId) : Bool :=
-  (interferenceGeometry91 independence.independenceFrames).any fun (subjects,actualBehavior) =>
+  (interferenceGeometry91 .amended2018).any fun (subjects,actualBehavior) =>
     subjects.contains subject && actualBehavior == behavior
 
-#guard exerciseGeometry91 independence.syntax independence.independenceFrames ==
-  some (auditType,independence.cabinet,independence.premier,audit.oversight,independence.statute)
-#guard article91.retainedEditions.all fun edition =>
-  (article91.nativeSourcesAt edition).any fun source =>
-    source.reading.source.provision.paragraph == "2" &&
-      (source.tree.predicateFramesFor? ``independence.independenceFrames).any fun frames =>
-        exerciseGeometry91 source.tree frames ==
-          some (auditType,independence.cabinet,independence.premier,audit.oversight,independence.statute) &&
-        interferenceGeometry91 frames ==
-          some ([independence.administrativeOrgan,independence.association,independence.individual],
-            independence.interference)
-#guard article91.retainedEditions.all fun edition =>
-  (article91.nativeSourcesAt edition).any fun source =>
-    source.reading.source.provision.paragraph == "1" &&
-      (source.tree.predicateFramesFor? ``audit.auditFrames).any fun frames =>
-        scopeFrames91 frames auditType audit.departments audit.fiscal &&
-        scopeFrames91 frames auditType audit.localGovernments audit.fiscal &&
-        scopeFrames91 frames auditType audit.fiscalInstitutions audit.financial &&
-        scopeFrames91 frames auditType audit.enterprises audit.financial &&
-        !scopeFrames91 frames auditType audit.departments audit.financial &&
-        !scopeFrames91 frames auditType audit.fiscalInstitutions audit.fiscal &&
-        !scopeFrames91 frames (.object audit.cabinet) audit.departments audit.fiscal
-#guard scope91 auditType audit.departments audit.fiscal &&
-  scope91 auditType audit.localGovernments audit.fiscal &&
-  scope91 auditType audit.fiscalInstitutions audit.financial &&
-  scope91 auditType audit.enterprises audit.financial
-#guard !scope91 auditType audit.departments audit.financial &&
-  !scope91 auditType audit.fiscalInstitutions audit.fiscal
-#guard interferenceBar91 independence.administrativeOrgan independence.interference &&
-  interferenceBar91 independence.association independence.interference &&
-  interferenceBar91 independence.individual independence.interference &&
-  !interferenceBar91 independence.administrativeOrgan independence.lead
+#guard exerciseGeometry91 .amended2018 ==
+  some (auditType,(⟨"cn-state-council"⟩ : ObjectId),(⟨"cn.office.premier"⟩ : ObjectId),(⟨"cn.constitution.art91.oversight"⟩ : ObjectId),(⟨"cn.constitution.art5.nationalLaw"⟩ : ObjectId))
+
+#guard History.supportedEditions.all fun edition =>
+  exerciseGeometry91 edition ==
+    some (auditType,(⟨"cn-state-council"⟩ : ObjectId),(⟨"cn.office.premier"⟩ : ObjectId),(⟨"cn.constitution.art91.oversight"⟩ : ObjectId),(⟨"cn.constitution.art5.nationalLaw"⟩ : ObjectId)) &&
+  interferenceGeometry91 edition ==
+    some ([(⟨"cn.constitution.art91.otherAdministrativeOrgan"⟩ : ObjectId),(⟨"cn.constitution.art91.association"⟩ : ObjectId),(⟨"cn.constitution.art91.individual"⟩ : ObjectId)],
+      (⟨"cn.constitution.art91.interference"⟩ : ObjectId))
+#guard History.supportedEditions.all fun edition =>
+        covers edition auditType (⟨"cn.constitution.art91.departments"⟩ : ObjectId) (⟨"cn.constitution.art91.fiscal"⟩ : ObjectId) &&
+        covers edition auditType (⟨"cn.constitution.art91.localGovernments"⟩ : ObjectId) (⟨"cn.constitution.art91.fiscal"⟩ : ObjectId) &&
+        covers edition auditType (⟨"cn.constitution.art91.fiscalInstitutions"⟩ : ObjectId) (⟨"cn.constitution.art91.financial"⟩ : ObjectId) &&
+        covers edition auditType (⟨"cn.constitution.art91.enterprises"⟩ : ObjectId) (⟨"cn.constitution.art91.financial"⟩ : ObjectId) &&
+        !covers edition auditType (⟨"cn.constitution.art91.departments"⟩ : ObjectId) (⟨"cn.constitution.art91.financial"⟩ : ObjectId) &&
+        !covers edition auditType (⟨"cn.constitution.art91.fiscalInstitutions"⟩ : ObjectId) (⟨"cn.constitution.art91.fiscal"⟩ : ObjectId) &&
+        !covers edition (.object (⟨"cn-state-council"⟩ : ObjectId)) (⟨"cn.constitution.art91.departments"⟩ : ObjectId) (⟨"cn.constitution.art91.fiscal"⟩ : ObjectId)
+#guard scope91 auditType (⟨"cn.constitution.art91.departments"⟩ : ObjectId) (⟨"cn.constitution.art91.fiscal"⟩ : ObjectId) &&
+  scope91 auditType (⟨"cn.constitution.art91.localGovernments"⟩ : ObjectId) (⟨"cn.constitution.art91.fiscal"⟩ : ObjectId) &&
+  scope91 auditType (⟨"cn.constitution.art91.fiscalInstitutions"⟩ : ObjectId) (⟨"cn.constitution.art91.financial"⟩ : ObjectId) &&
+  scope91 auditType (⟨"cn.constitution.art91.enterprises"⟩ : ObjectId) (⟨"cn.constitution.art91.financial"⟩ : ObjectId)
+#guard !scope91 auditType (⟨"cn.constitution.art91.departments"⟩ : ObjectId) (⟨"cn.constitution.art91.financial"⟩ : ObjectId) &&
+  !scope91 auditType (⟨"cn.constitution.art91.fiscalInstitutions"⟩ : ObjectId) (⟨"cn.constitution.art91.fiscal"⟩ : ObjectId)
+#guard interferenceBar91 (⟨"cn.constitution.art91.otherAdministrativeOrgan"⟩ : ObjectId) (⟨"cn.constitution.art91.interference"⟩ : ObjectId) &&
+  interferenceBar91 (⟨"cn.constitution.art91.association"⟩ : ObjectId) (⟨"cn.constitution.art91.interference"⟩ : ObjectId) &&
+  interferenceBar91 (⟨"cn.constitution.art91.individual"⟩ : ObjectId) (⟨"cn.constitution.art91.interference"⟩ : ObjectId) &&
+  !interferenceBar91 (⟨"cn.constitution.art91.otherAdministrativeOrgan"⟩ : ObjectId) (⟨"cn.constitution.art91.lead"⟩ : ObjectId)
 #guard states.all fun state =>
   let event : ObjectId := ⟨"audit-one"⟩
   let proof := fun actor occurrence authority office statute =>
     if (actor,occurrence,authority,office,statute) ==
-      (organ,event,audit.oversight,(⟨"cn.office.premier"⟩ : ObjectId),independence.statute)
+      (organ,event,(⟨"cn.constitution.art91.oversight"⟩ : ObjectId),(⟨"cn.office.premier"⟩ : ObjectId),(⟨"cn.constitution.art5.nationalLaw"⟩ : ObjectId))
     then state else .undetermined
   let classified := fun actor council kind =>
     if (actor,council,kind) == (organ,⟨"cn-state-council"⟩,auditType) then .established else .undetermined
-  exerciseAt91 organ auditType audit.oversight ⟨"cn.office.premier"⟩ event classified proof == state &&
-  exerciseAt91 organ auditType audit.oversight ⟨"cn.office.minister"⟩ event classified proof == .negated &&
-  exerciseAt91 organ auditType audit.oversight ⟨"cn.office.premier"⟩ ⟨"audit-two"⟩ classified proof == .undetermined &&
-  exerciseAt91 (.object ⟨"cn-state-council"⟩) auditType audit.oversight ⟨"cn.office.premier"⟩ event
+  exerciseAt91 organ auditType (⟨"cn.constitution.art91.oversight"⟩ : ObjectId) ⟨"cn.office.premier"⟩ event classified proof == state &&
+  exerciseAt91 organ auditType (⟨"cn.constitution.art91.oversight"⟩ : ObjectId) ⟨"cn.office.minister"⟩ event classified proof == .negated &&
+  exerciseAt91 organ auditType (⟨"cn.constitution.art91.oversight"⟩ : ObjectId) ⟨"cn.office.premier"⟩ ⟨"audit-two"⟩ classified proof == .undetermined &&
+  exerciseAt91 (.object ⟨"cn-state-council"⟩) auditType (⟨"cn.constitution.art91.oversight"⟩ : ObjectId) ⟨"cn.office.premier"⟩ event
     (fun _ _ _ => .established) (fun _ _ _ _ _ => .established) == .negated &&
-  exerciseAt91 organ auditType audit.oversight ⟨"cn.office.premier"⟩ event
+  exerciseAt91 organ auditType (⟨"cn.constitution.art91.oversight"⟩ : ObjectId) ⟨"cn.office.premier"⟩ event
     (fun _ _ _ => .undetermined) (fun _ _ _ _ _ => .established) == .undetermined
 
+end VerifiedScope91
 CNLAW-END-TESTS -/

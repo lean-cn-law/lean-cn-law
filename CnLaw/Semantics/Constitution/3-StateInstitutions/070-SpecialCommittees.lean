@@ -160,18 +160,22 @@ end CnLaw.Semantics.Constitution.SpecialCommittees
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
-import CnLaw.Kernel.Syntax.Tree.Predication
-import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
-import CnLaw.Semantics.Constitution.History
-import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
-import CnLaw.Kernel.Syntax.Query.SourceQueries.Cases
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«070-SpecialCommittees»
+import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLawNational.N.Constitution.S001.Part002
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
-open CnLaw.Semantics.Constitution.SpecialCommittees
-open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
-open CnLaw.Semantics.Constitution.CongressStatus (standing)
 
+namespace VerifiedScope70
+open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
+open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests
+open InstitutionEvidence SpecialCommittees
+private def inputs := [
+  GeneralPrinciple.article1,
+  GeneralPrinciple.article2,
+  CongressStatus.article57,
+  SpecialCommittees.article70]
+private def registry := (History.registryFor inputs).toOption
+private def npc : ObjectRef := .object ⟨"cn-npc"⟩
+private def committee : ObjectRef := .object ⟨"cn-npcsc"⟩
 private def rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites
   [article70] article70).getD []
 private def reference := CnLawNational.N.Constitution.S001.i_152.rules ++ CnLawNational.N.Constitution.S001.i_153.rules
@@ -196,12 +200,7 @@ private def listed : List ObjectId := [
   ⟨"cn-npc-finance-economy-committee"⟩, ⟨"cn-npc-education-science-culture-health-committee"⟩,
   ⟨"cn-npc-foreign-affairs-committee"⟩, ⟨"cn-npc-overseas-chinese-committee"⟩]
 private def additional : ObjectId := ⟨"not-listed"⟩
-open CnLaw.Syntax.Static
-open CnLaw.Semantics.Constitution
-open CnLaw.Semantics.Constitution.GeneralPrinciple (article1 article2)
-open CnLaw.Semantics.Constitution.CongressStatus (article57)
-
-private def database70 := History.registryFor [article1,article2,article57,article70]
+private def database70 := History.registryFor inputs
 
 private def qualificationGeometry70 (edition : Edition) : Bool := (show Option Bool from do
   let db ← database70.toOption
@@ -250,9 +249,35 @@ private def sharedGeometry70 (edition : Edition) : Bool := (show Option Bool fro
   ).getD false
 
 #guard editions.all qualificationGeometry70
-#guard editions.all fun edition => (establishment.modelAt edition).any fun model =>
-  let (issuer, kind, action, named, mayEstablish) := model.expected
-  issuer == powerOrgans.npc && kind == .power && action == ⟨"cn.constitution.art70.establish"⟩ &&
+
+private def establishmentScope (e : Edition) :
+    Option (ObjectRef × ObjectId × List ObjectId × ObjectRef × ObjectId) := do
+  let db ← registry
+  let s ← (db.atEdition (article70.key `establishment) e).toOption
+  let issuer ← refAt (← loc s `establishment.issuer)
+  let modal ← loc s `establishment.mode
+  guard ((← modal.binding).meaning == some (.modality .power))
+  let action ← idAt (← loc s `establishment.establish)
+  let named ← (← loc s `establishment.named).coordination
+  let members ← named.members.mapM idAt
+  let category ← refAt (← loc s `establishment.category)
+  let extent ← loc s `establishment.otherExtent
+  let remaining ← extent.parent?
+  let roster ← remaining.parent?
+  guard ((← extent.binding).meaning == some (.enumerationExtent .nonExhaustive) &&
+    (← remaining.nominalHead.toOption).id == (← loc s `establishment.category).id &&
+    (← (← loc s `establishment.named).parent?).id == roster.id &&
+    (← (← loc s `establishment.establish).parent?).id == modal.id)
+  let condition ← idAt (← loc s `establishment.necessary)
+  guard (qualificationGeometry70 e)
+  return (issuer,action,members,category,condition)
+
+#guard editions.all fun e => (establishmentScope e).any fun (issuer,action,named,kind,condition) =>
+  let mayEstablish := fun (actor : ObjectRef) (candidate matter : ObjectId)
+      (evidence : ObjectId → ObjectId → ObjectRef → ObjectId × ObjectId → FactStatus) =>
+    if actor != issuer then FactStatus.negated else if named.contains candidate then .established
+    else evidence candidate matter kind (action,condition)
+  issuer == npc && action == ⟨"cn.constitution.art70.establish"⟩ &&
     named == listed && states.all fun state =>
       let evidence := fun candidate matter category keys =>
         if candidate == additional && matter == time && category == (.category ⟨"cn.classification.npc-body"⟩ ⟨"prc.npc.special_committee"⟩) &&
@@ -260,27 +285,24 @@ private def sharedGeometry70 (edition : Edition) : Bool := (show Option Bool fro
         then state else .undetermined
       (listed.all fun candidate => mayEstablish issuer candidate time evidence == .established) &&
       mayEstablish issuer additional time evidence == state &&
-      mayEstablish standing.committee additional time evidence == .negated &&
+      mayEstablish committee additional time evidence == .negated &&
       mayEstablish issuer additional ⟨"another-period"⟩ evidence == .undetermined
 private def recessGeometry70 (edition : CnLaw.Semantics.Constitution.Edition) : Option (ObjectRef × ObjectRef × ObjectId × ObjectRef × ObjectId) := do
-  let [source] := (article70.nativeSourcesAt edition).filter
-    (fun source => (source.tree.fieldOccurrence? ``recessLeadership.under).isSome) | none
-  let some [frame] := source.predicateFrames? | none
-  let subject ← frame.argumentAt? .nsubj
-  let [unit] := subject.nominalStructure | none
-  let head ← unit.headBinding
-  let category ← head.reference?
-  let [scope] ← (unit.ownersAtChecked head .det).toOption | none
-  guard (scope.meaning == some (.quantifier .universal))
-  let object ← frame.argumentAt? .obj
-  let [relation] := object.nominalStructure | none
-  let act ← relation.headBinding.bind (·.value)
-  let leader ← (relation.ownerAlong? [.nmod]).bind SourceBinding.reference?
-  let [premise] ← source.tree.temporalNominalPremises? frame | none
-  let [period] := premise.contents | none
-  let session ← period.subjectBinding?.bind SourceBinding.reference?
-  let closed ← period.predicate
-  return (category,leader,act,session,closed)
+
+  let db ← registry
+  let s ← (db.atEdition (article70.key `recessLeadership) edition).toOption
+  let top ← loc s `recessLeadership
+  let p ← (← loc s `recessLeadership.under).predication.toOption
+  guard ((← (← p.subject.role .det).binding).meaning == some (.quantifier .universal))
+  let period ← (← top.role .advmod).role .obl
+  guard ((← (← period.nominalHead.toOption).binding).meaning == some (.predicativeContent .duringEvent))
+  let clause ← period.role .acl
+  let session ← refAt (← clause.role .nsubj)
+  let closed ← loc s `recessLeadership.recess
+  guard ((← closed.parent?).id == clause.id)
+  let leader ← loc s `recessLeadership.leader
+  guard ((← leader.parent?).id == (← p.object.role .nmod).id)
+  return (← refAt p.subject,← refAt leader,← idAt p.object,session,← idAt closed)
 
 private def leadershipAt70 (unit leader : ObjectRef) (period : ObjectId)
     (membership : ObjectRef → ObjectRef → FactStatus)
@@ -293,40 +315,29 @@ private def leadershipAt70 (unit leader : ObjectRef) (period : ObjectId)
 
 private def billGeometry70 (edition : CnLaw.Semantics.Constitution.Edition) :
     Option (List (ObjectId × ObjectRef × List ObjectRef × ObjectId × ObjectId × ObjectId)) := do
-  let [source] := (article70.nativeSourcesAt edition).filter
-    (·.reading.source.provision.paragraph == "2") | none
-  let frames ← source.predicateFrames?
-  frames.mapM fun frame => do
-    guard ((frame.scopedModalities.map (·.value)).eraseDups == [.duty])
-    let action ← frame.predicate
-    let subject ← frame.argumentAt? .nsubj
-    let [unit] := subject.nominalStructure | none
-    let head ← unit.headBinding
-    let category ← head.reference?
-    let [scope] ← (unit.ownersAtChecked head .det).toOption | none
-    guard (scope.meaning == some (.quantifier .universal))
-    let direction ← frame.argumentAt? .advmod
-    let [relation] := direction.nominalStructure | none
-    let director ← relation.headBinding
-    let leadership ← director.value
-    let owners ← (relation.ownersAtChecked director .nmod).toOption
-    let leaders ← owners.mapM SourceBinding.reference?
-    let object ← frame.argumentAt? .obj
-    let [bill] := object.nominalStructure | none
-    let target ← bill.headBinding.bind (·.value)
-    let relevant ← (bill.ownerAlong? [.amod]).bind (·.value)
-    return (action,category,leaders,leadership,target,relevant)
+
+  let db ← registry
+  let s ← (db.atEdition (article70.key `billWork) edition).toOption
+  [`billWork.study,`billWork.consider,`billWork.draft].mapM fun k => do
+    let v ← loc s k
+    let p ← v.predication.toOption
+    guard (p.modality == some .duty && (← (← p.subject.role .det).binding).meaning == some (.quantifier .universal))
+    let [direction] := p.distributed | none
+    let leadership ← direction.role .obl
+    let leaders ← (pieces (← leadership.role .nmod)).mapM refAt
+    return (← idAt v,← refAt p.subject,leaders,← idAt leadership,← idAt p.object,← idAt (← p.object.role .amod))
 
 -- The original shared modifier and each action retain the exact selected source occurrence.
 #guard editions.all sharedGeometry70
 
-private def billOperations70 := [billWork.study,billWork.consider,billWork.draft]
 
+private def billOperations70 := ((billGeometry70 .amended2018).map fun xs => xs.map (·.1)).getD []
+private def special : ObjectRef := .category ⟨"cn.classification.npc-body"⟩ ⟨"prc.npc.special_committee"⟩
 #guard editions.all fun edition =>
-  recessGeometry70 edition == some (recessLeadership.unit,standing.committee,recessLeadership.direct,
-    powerOrgans.npc,recessLeadership.recess) &&
+  recessGeometry70 edition == some (special,committee,(⟨"cn.constitution.art70.leadership"⟩ : ObjectId),
+    npc,(⟨"cn.constitution.art70.recess"⟩ : ObjectId)) &&
   billGeometry70 edition == some (billOperations70.map fun action =>
-    (action,billWork.unit,[powerOrgans.npc,standing.committee],billWork.leadership,billWork.bill,billWork.relevant))
+    (action,special,[npc,committee],(⟨"cn.constitution.art70.leadership"⟩ : ObjectId),(⟨"cn.constitution.art70.bill"⟩ : ObjectId),(⟨"cn.constitution.art70.relatedBill"⟩ : ObjectId)))
 
 private def billAt70 (unit : ObjectRef) (matter action : ObjectId)
     (membership : ObjectRef → ObjectRef → FactStatus)
@@ -341,33 +352,37 @@ private def billAt70 (unit : ObjectRef) (matter action : ObjectId)
     | _ => .negated
   | none => .undetermined
 
-#guard states.all fun npc => states.all fun standingCommittee =>
+#guard states.all fun npcStatus => states.all fun standingCommittee =>
   let membership := fun member category =>
     FactStatus.ofBool (member == unit && category == (.category ⟨"cn.classification.npc-body"⟩ ⟨"prc.npc.special_committee"⟩))
-  let session := fun actor event state =>
+  let session := fun (actor : ObjectRef) (event state : ObjectId) =>
     if event != time || state != ⟨"cn.constitution.art70.recess"⟩ then .undetermined
-    else if actor == powerOrgans.npc then npc
-    else if actor == standing.committee then standingCommittee else .undetermined
-  leadershipAt70 unit standing.committee time membership session == npc &&
-  leadershipAt70 unit powerOrgans.npc time membership session == .negated
+    else if actor == npc then npcStatus
+    else if actor == committee then standingCommittee else .undetermined
+  leadershipAt70 unit committee time membership session == npcStatus &&
+  leadershipAt70 unit npc time membership session == .negated
 #guard billOperations70 == [⟨"cn.constitution.art70.study"⟩, ⟨"cn.constitution.art70.consider"⟩,
   ⟨"cn.constitution.art70.draft"⟩]
 #guard states.all fun scope =>
   let membership := fun _ _ => .established
   let directed := fun member leaders event action =>
-    FactStatus.ofBool (member == unit && leaders == [powerOrgans.npc, standing.committee] &&
+    FactStatus.ofBool (member == unit && leaders == [npc, committee] &&
       event == time && action == ⟨"cn.constitution.art70.leadership"⟩)
   let relevant := fun member event target condition =>
     if member == unit && event == time && target == ⟨"cn.constitution.art70.bill"⟩ &&
         condition == ⟨"cn.constitution.art70.relatedBill"⟩ then scope else .undetermined
   billOperations70.all (fun act => billAt70 unit time act membership directed relevant == scope) &&
   billAt70 unit time ⟨"cn.constitution.art70.establish"⟩ membership directed relevant == .negated
--- The lexical open complement is an actual typed action, not a
--- positional tuple written by the author or a model copied from the issuer.
-#guard editions.all fun edition =>
-  (establishment.qualification.queryAt edition).any fun query =>
-    (query.evaluate SourceNodeCase.selected).toOption.any fun selected =>
-      selected.model.expected.predicate == some establishment.necessary &&
-      (selected.model.expected.singleBindingAt? .xcomp).bind (·.value) == some establishment.requestedAction
 
+#guard editions.all fun e => (show Option Bool from do
+  let db ← registry
+  let s ← (db.atEdition (article70.key `establishment) e).toOption
+  let verb ← loc s `establishment.qualification
+  let [head,complement] ← verb.children | none
+  return head.id == (← loc s `establishment.necessary).id &&
+    complement.id == (← verb.role .xcomp).id &&
+    idAt complement == idAt (← loc s `establishment.establish) &&
+    idAt head == some ⟨"cn.constitution.art70.needToEstablishCommittee"⟩) == some true
+
+end VerifiedScope70
 CNLAW-END-TESTS -/

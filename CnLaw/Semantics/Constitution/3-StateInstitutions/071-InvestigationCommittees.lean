@@ -141,14 +141,32 @@ formalized_article article71
 end CnLaw.Semantics.Constitution.InvestigationCommittees
 
 /- CNLAW-EMBEDDED-TESTS
-import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivateProperty»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«071-InvestigationCommittees»
+import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLawNational.N.Constitution.S001.Part002
-open CnLaw CnLaw.Organization CnLaw.Objects
-open CnLaw.Semantics.Constitution.InvestigationCommittees
-open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
-open CnLaw.Semantics.Constitution.CongressStatus (standing)
+import CnLaw.Semantics.Constitutional.Organization.Authority
 
+namespace VerifiedScope71
+open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
+open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests
+open InstitutionEvidence InvestigationCommittees
+private def inputs := [
+  GeneralPrinciple.article1,
+  GeneralPrinciple.article2,
+  EthnicRelations.article4,
+  RuleOfLaw.article5,
+  PrivateProperty.article13,
+  CongressStatus.article57,
+  InvestigationCommittees.article71]
+private def registry := (History.registryFor inputs).toOption
+private def npc : ObjectRef := .object ⟨"cn-npc"⟩
+private def committee : ObjectRef := .object ⟨"cn-npcsc"⟩
 private def rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article71] article71).getD []
 private def reference := CnLawNational.N.Constitution.S001.i_154.rules ++ CnLawNational.N.Constitution.S001.i_155.rules
 #guard rows.length == 12 && (rows.map (·.source.provision.edition)).eraseDups.length == 6
@@ -165,45 +183,121 @@ private def anotherBoard : CnLaw.Objects.ObjectRef := .object ⟨"another-board"
 private def report : ObjectId := ⟨"report"⟩
 private def resolution : ObjectId := ⟨"resolution"⟩
 private def material : ObjectId := ⟨"record"⟩
-example : powerOrgans.npcTerm.exportedModel.value =
-    CnLaw.Objects.ObjectRef.object CnLaw.Semantics.OrganizationAuthority.npcOrgId := rfl
-example : standing.npcscTerm.exportedModel.value =
-    CnLaw.Objects.ObjectRef.object CnLaw.Semantics.OrganizationAuthority.npcscOrgId := rfl
-#guard inquiry.authorities == [powerOrgans.npc, standing.committee]
-#guard states.all fun necessity =>
-  let assessed := fun body caseId question kind =>
-    if body == powerOrgans.npc && caseId == inquiryId && question == issue &&
-        kind == ⟨"cn.constitution.art71.organizationNecessity"⟩ then necessity else .undetermined
-  let specific := fun _ _ _ => .established
-  inquiry.organizeAt powerOrgans.npc issue inquiryId assessed specific == necessity &&
-  inquiry.organizeAt powerOrgans.npc issue otherId assessed specific == .undetermined &&
-  inquiry.organizeAt board issue inquiryId assessed specific == .negated
-#guard states.all fun reportStatus =>
-  let received := fun actor source kind caseId document property =>
-    if actor == powerOrgans.npc && source == board && kind == (.category ⟨"cn.classification.investigation-body"⟩ ⟨"prc.npc.investigation_committee"⟩) &&
-        caseId == inquiryId && document == report && property == ⟨"cn.constitution.art71.report"⟩
-    then reportStatus else .undetermined
-  let corresponds := fun _ _ _ _ => .established
-  inquiry.resolutionAt powerOrgans.npc board inquiryId report resolution received corresponds == reportStatus &&
-  inquiry.resolutionAt powerOrgans.npc anotherBoard inquiryId report resolution received corresponds == .undetermined &&
-  inquiry.resolutionAt powerOrgans.npc board inquiryId otherId resolution received corresponds == .undetermined
--- 提前生成调查委员会的术语不应将个案判断加入整句结果。
-example : materials.model.expected = (⟨materials.suppliers⟩ : materials.model.Shape) := rfl
-#guard materials.suppliers.length == 3 && materials.suppliers.eraseDups.length == 3
-#guard states.all fun activeStatus =>
-  let category := fun actor kind => FactStatus.ofBool
-    (actor == issue && kind == ⟨"cn.constitution.art5.stateOrgans"⟩)
-  let active := fun source kind caseId operation =>
-    if source == board && kind == (.category ⟨"cn.classification.investigation-body"⟩ ⟨"prc.npc.investigation_committee"⟩) &&
-        caseId == inquiryId && operation == ⟨"cn.constitution.art71.investigate"⟩
-    then activeStatus else .undetermined
-  let related := fun _ _ _ _ => .established
-  let necessary := fun record source caseId condition =>
-    if (record, source, caseId, condition) ==
-        (material, board, inquiryId, ⟨"cn.constitution.art71.materialNecessity"⟩)
-    then .established else .undetermined
-  materials.owesAt issue board board inquiryId material category active related necessary == activeStatus &&
-  materials.owesAt issue board anotherBoard inquiryId material category active related necessary == .negated &&
-  materials.owesAt issue board board otherId material category active related necessary == .undetermined
 
+private def exported (article : Article Edition Label Bindings) (owner key : Lean.Name)
+    (e : Edition) : Option ObjectRef := do
+  let db ← (History.registryFor [article]).toOption
+  let s ← (db.atEdition (article.key owner) e).toOption
+  refAt (← (s.term key).toOption).origin
+
+private def congressAt := exported GeneralPrinciple.article2 `powerOrgans `powerOrgans.npcTerm
+private def standingAt := exported CongressStatus.article57 `standing `standing.npcscTerm
+
+example : (congressAt .amended2018 == some
+    (.object CnLaw.Semantics.OrganizationAuthority.npcOrgId)) = true := by decide +kernel
+example : (standingAt .amended2018 == some
+    (.object CnLaw.Semantics.OrganizationAuthority.npcscOrgId)) = true := by decide +kernel
+
+private def inquiries (e : Edition) :
+    Option (List ObjectRef × ObjectRef × ObjectId × ObjectId × ObjectId × ObjectId) := do
+  let db ← registry
+  let s ← (db.atEdition (article71.key `inquiry) e).toOption
+  let group ← loc s `inquiry.authorities
+  let [first,_,second] ← group.children | none
+  let bodies ← [first,second].mapM refAt
+  guard ((← (← loc s `inquiry.authorization).binding).meaning == some (.modality .power))
+  let commission ← refAt (← loc s `inquiry.commission)
+  guard (refAt (← loc s `inquiry.reportOwner) == some commission)
+  let qualified ← loc s `inquiry.specific
+  guard ((← qualified.parent?).id == (← (← loc s `inquiry.question).parent?).id)
+  let key := fun k => (loc s k).bind idAt
+  return (bodies,commission,← key `inquiry.organizationNecessity,← key `inquiry.specific,
+    ← key `inquiry.report,← key `inquiry.correspondence)
+
+#guard History.supportedEditions.all fun e =>
+  (inquiries e).any (fun x => x.1 == [npc,committee]) && congressAt e == some npc && standingAt e == some committee
+
+#guard History.supportedEditions.all fun e => (inquiries e).any fun (bodies,_,condition,detail,_,_) =>
+  states.all fun necessity =>
+    let assessed := fun body caseId question kind =>
+      if body == npc && caseId == inquiryId && question == issue &&
+          kind == ⟨"cn.constitution.art71.organizationNecessity"⟩ then necessity else .undetermined
+    let specific := fun (_ _ : ObjectId) (k : ObjectId) =>
+      FactStatus.ofBool (k == ⟨"cn.constitution.art71.specific"⟩)
+    let status := fun body caseId => FactStatus.all [FactStatus.ofBool (bodies.contains body),
+      assessed body caseId issue condition,specific caseId issue detail]
+    status npc inquiryId == necessity && status npc otherId == .undetermined &&
+      status board inquiryId == .negated
+
+#guard History.supportedEditions.all fun e => (inquiries e).any fun (bodies,kind,_,_,property,correspondence) =>
+  states.all fun reportStatus =>
+    let received := fun actor source kind caseId document property =>
+      if actor == npc && source == board && kind == (.category ⟨"cn.classification.investigation-body"⟩ ⟨"prc.npc.investigation_committee"⟩) &&
+          caseId == inquiryId && document == report && property == ⟨"cn.constitution.art71.report"⟩
+      then reportStatus else .undetermined
+
+    let corresponds := fun (_ _ _ : ObjectId) (k : ObjectId) =>
+      FactStatus.ofBool (k == ⟨"cn.constitution.art71.correspondence"⟩)
+    let status := fun source record => FactStatus.all [FactStatus.ofBool (bodies.contains npc),
+      received npc source kind inquiryId record property,
+      corresponds inquiryId record resolution correspondence]
+    status board report == reportStatus && status anotherBoard report == .undetermined &&
+      status board otherId == .undetermined
+
+private def suppliers (e : Edition) : Option (List ObjectId) := do
+  let db ← registry
+  let s ← (db.atEdition (article71.key `materials) e).toOption
+  let group ← loc s `materials.suppliers
+  let [a,_,b,_,c] ← group.children | none
+  guard ((← (← loc s `materials.allSuppliers).binding).meaning == some (.quantifier .universal))
+  [a,b,c].mapM idAt
+
+-- The selected roster is independent of an investigation instance.
+private def roster : Option (List Nat) := do
+  let db ← (History.registryFor [article71]).toOption
+  let s ← (db.atEdition (article71.key `materials) .amended2018).toOption
+  let [a,_,b,_,c] ← (← loc s `materials.suppliers).children | none
+  let named ← [`materials.stateOrgan,`materials.socialGroup,`materials.citizen].mapM (loc s)
+  guard ([a.id,b.id,c.id] == named.map (·.id))
+  return named.map (·.id)
+
+example : roster.isSome = true := by decide +kernel
+#guard History.supportedEditions.all fun e => (suppliers e).any fun xs =>
+  xs.length == 3 && xs.eraseDups.length == 3 && xs == [⟨"cn.constitution.art5.stateOrgans"⟩,
+    ⟨"cn.constitution.art5.socialAssociations"⟩,⟨"cn.constitution.citizen"⟩]
+
+#guard History.supportedEditions.all fun e => (show Option Bool from do
+  let db ← registry
+  let s ← (db.atEdition (article71.key `materials) e).toOption
+  let source ← refAt (← loc s `materials.commission)
+  let receiver ← refAt (← loc s `materials.receiver)
+  let types ← suppliers e
+  guard ((← loc s `materials.provide).parent?.map (·.id) == (← loc s `materials.materialDuty).parent?.map (·.id))
+  let op ← idAt (← loc s `materials.investigate)
+  let relation ← idAt (← loc s `materials.relation)
+  let required ← loc s `materials.materialNecessity
+  guard ((← (← loc s `materials.materialDuty).binding).meaning == some (.modality .duty) &&
+    source == receiver && (← required.parent?).id == (← (← loc s `materials.material).parent?).id)
+  let condition ← idAt required
+  return states.all fun activeStatus =>
+    let category := fun actor kind => FactStatus.ofBool
+      (actor == issue && kind == ⟨"cn.constitution.art5.stateOrgans"⟩)
+    let active := fun source kind caseId operation =>
+      if source == board && kind == (.category ⟨"cn.classification.investigation-body"⟩ ⟨"prc.npc.investigation_committee"⟩) &&
+          caseId == inquiryId && operation == ⟨"cn.constitution.art71.investigate"⟩
+      then activeStatus else .undetermined
+    let necessary := fun record source caseId condition =>
+      if (record, source, caseId, condition) ==
+          (material, board, inquiryId, ⟨"cn.constitution.art71.materialNecessity"⟩)
+      then .established else .undetermined
+
+    let related := fun (_ : ObjectId) (_ : ObjectRef) (_ : ObjectId) (k : ObjectId) =>
+      FactStatus.ofBool (k == ⟨"cn.constitution.art71.relation"⟩)
+    let status := fun recipient caseId => FactStatus.all [FactStatus.any (types.map (category issue)),
+      active board receiver caseId op,related issue board caseId relation,
+      FactStatus.ofBool (recipient == board),necessary material board caseId condition]
+    status board inquiryId == activeStatus && status anotherBoard inquiryId == .negated &&
+      status board otherId == .undetermined) == some true
+
+end VerifiedScope71
 CNLAW-END-TESTS -/

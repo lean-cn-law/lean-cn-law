@@ -147,16 +147,32 @@ formalized_article article95
 end CnLaw.Semantics.Constitution.LocalInstitutions
 
 /- CNLAW-EMBEDDED-TESTS
-import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
-import CnLaw.Kernel.Syntax.Query.SourceQueries.BranchEvents
-import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-AdministrativeDivisions»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«078-CongressLegislativeReservation»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«095-LocalInstitutions»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«112-AutonomousOrganComposition»
+import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLawNational.N.Constitution.S001.Part002
-open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.Organization
-open CnLaw.Semantics.Constitution.LocalInstitutions
-open CnLaw.Semantics.Constitution.GeneralPrinciple
-open CnLawNational.N.Constitution.S001
 
+namespace VerifiedScope95
+open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
+open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests
+open InstitutionEvidence LocalInstitutions
+private def inputs := [
+  GeneralPrinciple.article1,
+  GeneralPrinciple.article2,
+  EthnicRelations.article4,
+  RuleOfLaw.article5,
+  GeneralPrinciple.article30,
+  CongressLegislativeReservation.article78,
+  LocalInstitutions.article95,
+  StateInstitution.article112]
+private def registry := (History.registryFor inputs).toOption
+open CnLawNational.N.Constitution.S001
 #guard Id.run do
   let some rows := CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article95] article95 | return false
   let quotes := (i_205.rules ++ i_206.rules ++ i_207.rules).map (·.quote)
@@ -166,135 +182,175 @@ open CnLawNational.N.Constitution.S001
       ["1", "2", "3"].map (fun p => String.join ((same.filter
         fun x => x.source.provision.paragraph == p).map fun x => x.source.quotation)) == quotes
 
-private def frameFor? (edition : CnLaw.Semantics.Constitution.Edition) (key : Lean.Name) :
-    Option SourcePredicateFrame := do
-  let [source] := (article95.nativeSourcesAt edition).filter
-    (fun source => (source.tree.fieldOccurrence? key).isSome) | none
-  source.nativeFrameFor? key
 
-private def requiredAt (edition : CnLaw.Semantics.Constitution.Edition) (key : Lean.Name)
-    (system area : ObjectId) (body : ObjectRef) : Bool :=
-  system == divisionOutline.system &&
-    (frameFor? edition key).any (fun frame =>
-      (frame.membersAt? .nsubj).any (·.contains area) &&
-      (frame.memberBindingsAt? .obj).any (fun members =>
-        members.any (fun binding => binding.reference? == some body)))
+private def congress : ObjectRef := .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩
+private def government : ObjectRef := .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_government"⟩
+private def autonomous : ObjectRef := .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.ethnic_autonomous_area.autonomy_organ"⟩
 
-private def areasAt (edition : CnLaw.Semantics.Constitution.Edition) (key : Lean.Name) : List ObjectId :=
-  ((frameFor? edition key).bind (fun frame => frame.membersAt? .nsubj)).getD []
+private def establishmentAt (e : Edition) (key : Lean.Name) := do
+  let db ← registry
+  let s ← (db.atEdition (article95.key key) e).toOption
+  let root ← loc s key
+  let action ← loc s (key ++ `establish)
+  let vp ← loc s (key ++ `establishment)
+  guard ((← action.parent?).id == vp.id && (← vp.parent?).id == root.id && (vp.role .nsubj).isNone)
+  let subject ← root.role .nsubj
+  let object ← vp.role .obj
+  let areas ← (pieces subject).mapM idAt
+  let bodies ← (pieces object).mapM refAt
+  let division ← (db.atEdition (GeneralPrinciple.article30.key `divisionOutline) e).toOption
+  let system ← idAt (← loc division `divisionOutline.system)
+  return (system,areas,bodies,← idAt action,s.record.site.source)
 
-private def ordinaryAreas := areasAt .amended2018 ``ordinaryLocal.establish
-private def autonomousAreas95 := areasAt .amended2018 ``autonomousLocal.establish
-private def ordinaryBodies : List ObjectRef :=
-  ((frameFor? .amended2018 ``ordinaryLocal.establish).bind (fun frame =>
-    (frame.memberBindingsAt? .obj).bind (List.mapM SourceBinding.reference?))).getD []
+private def requiredAt (e : Edition) (key : Lean.Name) (system area : ObjectId) (body : ObjectRef) :=
+  (establishmentAt e key).any fun (sys,areas,bodies,_,_) =>
+    sys == system && areas.contains area && bodies.contains body
 
-private def ordinaryRequired := requiredAt .amended2018 ``ordinaryLocal.establish
-private def autonomousRequired := requiredAt .amended2018 ``autonomousLocal.establish
+private def ordinaryAreas := ((establishmentAt .amended2018 `ordinaryLocal).map (·.2.1)).getD []
+private def autonomousAreas95 := ((establishmentAt .amended2018 `autonomousLocal).map (·.2.1)).getD []
+private def ordinaryBodies := ((establishmentAt .amended2018 `ordinaryLocal).map (·.2.2.1)).getD []
+private def ordinaryRequired := requiredAt .amended2018 `ordinaryLocal
+private def autonomousRequired := requiredAt .amended2018 `autonomousLocal
 
 private def establishedAt (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day)
     (system area : ObjectId) (body : ObjectRef) (place : ObjectId) : Option Bool := do
   guard (ordinaryRequired system area body)
-  ordinaryLocal.establishment.query.evaluate ({
-    evidence := facts
-    sourceRoles := [⟨⟨"role.areaKind"⟩,[.argumentMember .nsubj (.object area) []],.identity⟩,
-      ⟨⟨"role.organSystem"⟩,[.argumentMember .obj body []],.system⟩,
-      ⟨⟨"role.organKind"⟩,[.argumentMember .obj body []],.kind⟩]
-    observedRoles := [(⟨"role.place"⟩,place)] } : PredicateEventCase CnLaw.TemporalValidity.Day)
 
-private def reservationGeometry? (body : ObjectRef) (matter form : ObjectId) :
-    Option ObjectId := do
-  let frame ← frameFor? .amended2018 ``localOrganization.prescribe
-  let arg ← frame.argumentAt? .nsubj
-  let [member] := arg.nominalStructure | none
-  let head ← member.headBinding
-  guard (head.value == some matter)
-  let owners ← (member.ownersAtChecked head .nmod).toOption
-  guard (owners.any (fun owner => owner.reference? == some body) &&
-    (frame.singleBindingAt? .obl).bind (·.value) == some form)
-  frame.predicate
+  let (_,_,_,action,source) ← establishmentAt .amended2018 `ordinaryLocal
+  guard ((← facts.reading? action).source == source)
+  let .category scheme kind := body | none
+  let roles : List (ObjectId × ObjectId) := [(⟨"role.place"⟩,place),(⟨"role.areaKind"⟩,area),
+    (⟨"role.organSystem"⟩,scheme),(⟨"role.organKind"⟩,kind)]
+  TemporalObjectRelation.uniqueAttributeAtFor facts.records roles facts.readingApplies action facts.instant
 
-private def reserved (body : ObjectRef) (matter form : ObjectId) : Bool :=
-  (reservationGeometry? body matter form).isSome
+private def reserved (body : ObjectRef) (matter form : ObjectId) : Bool := (show Option Bool from do
+  let db ← registry
+  let s ← (db.atEdition (article95.key `localOrganization) .amended2018).toOption
+  let subject ← (← loc s `localOrganization).role .nsubj
+  let owners ← (← subject.role .nmod).projectedGroup
+  let frame ← loc s `localOrganization.reservationFrame
+  let (_,law) ← (← frame.role .obl).adposition .obl
+  guard ((← (← loc s `localOrganization.prescribe).parent?).id == frame.id)
+  return idAt subject == some matter && owners.members.any (fun m => refAt m == some body) &&
+    idAt law == some form).getD false
+
+private def bases (e : Edition) (body : ObjectRef) (form : ObjectId) :
+    Option (List ObjectId × List (ObjectId × Nat × Nat × ObjectId × ObjectId × ObjectId) × ObjectId) := do
+  let db ← registry
+  let s ← (db.atEdition (article95.key `autonomyReservation) e).toOption
+  let action ← loc s `autonomyReservation.prescribe
+  let vp ← action.parent?
+  let [basis,formPhrase,_] ← vp.children | none
+  let [_,formNoun] ← formPhrase.children | none
+  let principle ← loc s `autonomyReservation.principles
+  let basic ← loc s `autonomyReservation.basic
+  guard (formNoun.id == (← loc s `autonomyReservation.statute).id &&
+    (← basic.parent?).id == (← principle.parent?).id &&
+    basis.node.start ≤ principle.id && principle.id < basis.id)
+  guard (refAt (← loc s `autonomyReservation.organ) == some body &&
+    idAt (← loc s `autonomyReservation.statute) == some form &&
+    idAt (← loc s `autonomyReservation.constitution) == some ⟨"cn.constitution.art5.constitution"⟩)
+  let matters ← (pieces (← loc s `autonomyReservation.subjects)).mapM idAt
+  let chapter ← loc s `autonomyReservation.chapter
+  let some (.quantityMagnitude number) := (← chapter.binding).meaning | none
+  let parts ← loc s `autonomyReservation.sections
+  guard ((← parts.parent?).id == (← chapter.parent?).id)
+  let pairs ← (pieces parts).mapM fun (part : Cursor s) => do
+    let some (.quantityMagnitude n) := (← part.binding).meaning | none
+    let constitution ← idAt (← loc s `autonomyReservation.constitution)
+    let specify ← idAt (← loc s `autonomyReservation.specify)
+    return (constitution,number,n,specify,← idAt basic,← idAt principle)
+  return (matters,pairs,← idAt action)
 
 #guard [CnLaw.Semantics.Constitution.Edition.enacted1982,.amended1988,.amended1993,
   .amended1999,.amended2004,.amended2018].all fun edition =>
     ordinaryAreas.all (fun area =>
-      [ordinaryLocal.congress,ordinaryLocal.government].all (fun body =>
-        requiredAt edition ``ordinaryLocal.establish divisionOutline.system area body)) &&
+      [congress,government].all (fun body =>
+        requiredAt edition `ordinaryLocal (⟨"cn.classification.administrative-division"⟩ : ObjectId) area body)) &&
     autonomousAreas95.all (fun area =>
-      requiredAt edition ``autonomousLocal.establish divisionOutline.system area autonomousLocal.organ &&
-      !requiredAt edition ``ordinaryLocal.establish divisionOutline.system area ordinaryLocal.congress)
+      requiredAt edition `autonomousLocal (⟨"cn.classification.administrative-division"⟩ : ObjectId) area autonomous &&
+      !requiredAt edition `ordinaryLocal (⟨"cn.classification.administrative-division"⟩ : ObjectId) area congress)
 
-#guard ordinaryAreas == [divisionOutline.kindProvince, divisionOutline.kindMunicipality,
-  divisionOutline.kindCounty, divisionOutline.kindCity, cityDivision.district,
-  divisionOutline.kindTownship, divisionOutline.kindEthnicTownship, divisionOutline.kindTown]
+#guard ordinaryAreas == [(⟨"cn.category.administrative-division.province"⟩ : ObjectId), (⟨"cn.category.administrative-division.municipality"⟩ : ObjectId),
+  (⟨"cn.category.administrative-division.county"⟩ : ObjectId), (⟨"cn.category.administrative-division.city"⟩ : ObjectId), (⟨"cn.category.administrative-division.municipal-district"⟩ : ObjectId),
+  (⟨"cn.category.administrative-division.township"⟩ : ObjectId), (⟨"cn.category.administrative-division.ethnic-township"⟩ : ObjectId), (⟨"cn.category.administrative-division.town"⟩ : ObjectId)]
 #guard
-  let system := divisionOutline.system
+  let system := (⟨"cn.classification.administrative-division"⟩ : ObjectId)
   let other := autonomousRequired system
   ordinaryAreas.all (fun area =>
-    ordinaryRequired system area powerOrgans.localCongress &&
+    ordinaryRequired system area congress &&
     ordinaryRequired system area (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_government"⟩) &&
-    !other area autonomousLocal.organ) &&
-  !ordinaryRequired system ordinaryLocal.city (.category system ⟨"prc.local_people_congress"⟩) &&
-  !ordinaryRequired ⟨"other.system"⟩ ordinaryLocal.city ordinaryLocal.congress &&
-  autonomousAreas95 == [divisionOutline.kindAutonomousRegion,
-    divisionOutline.kindAutonomousPrefecture, divisionOutline.kindAutonomousCounty] &&
+    !other area autonomous) &&
+  !ordinaryRequired system (⟨"cn.category.administrative-division.city"⟩ : ObjectId) (.category system ⟨"prc.local_people_congress"⟩) &&
+  !ordinaryRequired ⟨"other.system"⟩ (⟨"cn.category.administrative-division.city"⟩ : ObjectId) congress &&
+  autonomousAreas95 == [(⟨"cn.category.administrative-division.autonomous-region"⟩ : ObjectId),
+    (⟨"cn.category.administrative-division.autonomous-prefecture"⟩ : ObjectId), (⟨"cn.category.administrative-division.autonomous-county"⟩ : ObjectId)] &&
   autonomousAreas95.all (fun area => other area (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.ethnic_autonomous_area.autonomy_organ"⟩) &&
     !other area (.category system ⟨"prc.ethnic_autonomous_area.autonomy_organ"⟩) &&
-    !other area powerOrgans.localCongress) && autonomousLocal.establish == ordinaryLocal.establish
-#guard
+    !other area congress) && ((establishmentAt .amended2018 `autonomousLocal).map (·.2.2.2.1)) == some ⟨"cn.action.establishLocalOrgan"⟩
+
+#guard Id.run do
+  let some (_,_,_,_,source) := establishmentAt .amended2018 `ordinaryLocal | return false
   let place : ObjectId := ⟨"fixture.locality"⟩
   let roles : List (ObjectId × ObjectId) := [(⟨"role.place"⟩, place),
-    (⟨"role.areaKind"⟩, divisionOutline.kindCity), (⟨"role.organSystem"⟩, ⟨"cn.classification.state-organ"⟩), (⟨"role.organKind"⟩, ⟨"prc.local_people_congress"⟩)]
-  let reading := ordinaryLocal.model.reading
+    (⟨"role.areaKind"⟩, (⟨"cn.category.administrative-division.city"⟩ : ObjectId)), (⟨"role.organSystem"⟩, ⟨"cn.classification.state-organ"⟩), (⟨"role.organKind"⟩, ⟨"prc.local_people_congress"⟩)]
+  let reading : LegalModel.ConceptReading := { source, methods := [.literal], conclusion := "设立", scopeNote := "限该地区类别" }
   let act : ObjectId := ⟨"cn.action.establishLocalOrgan"⟩
   let row : CnLaw.Objects.RelationClaims.DatedClaim Nat CnLaw.LawSource.SourceText :=
     ⟨fun role => roles.lookup role,
       ⟨place, [], [⟨place, act, true, ⟨fun d => d == 20201201⟩, .recorded reading.source⟩]⟩⟩
   let query := fun day => establishedAt
-    ⟨day, [⟨act, [reading], []⟩], [row], fun _ _ => true⟩ divisionOutline.system
-  query 20201201 ordinaryLocal.city ordinaryLocal.congress place == some true &&
-    query 20201202 ordinaryLocal.city ordinaryLocal.congress place == none &&
-    query 20201201 ordinaryLocal.municipality ordinaryLocal.congress place == none &&
-    query 20201201 ordinaryLocal.city ordinaryLocal.government place == none &&
-    query 20201201 ordinaryLocal.city ordinaryLocal.congress ⟨"fixture.other"⟩ == none
-#guard
-  let form := localOrganization.statute
+    ⟨day, [⟨act, [reading], []⟩], [row], fun _ _ => true⟩ (⟨"cn.classification.administrative-division"⟩ : ObjectId)
+  return query 20201201 (⟨"cn.category.administrative-division.city"⟩ : ObjectId) congress place == some true &&
+    query 20201202 (⟨"cn.category.administrative-division.city"⟩ : ObjectId) congress place == none &&
+    query 20201201 (⟨"cn.category.administrative-division.municipality"⟩ : ObjectId) congress place == none &&
+    query 20201201 (⟨"cn.category.administrative-division.city"⟩ : ObjectId) government place == none &&
+    query 20201201 (⟨"cn.category.administrative-division.city"⟩ : ObjectId) congress ⟨"fixture.other"⟩ == none
+
+#guard History.supportedEditions.all fun e =>
+  let form := (⟨"cn.constitution.art5.nationalLaw"⟩ : ObjectId)
   let query := reserved
-  let org := localOrganization.structureOf
-  let body := autonomousLocal.organ
-  let work := autonomyReservation.work
-  let check := fun subject => autonomyReservation.conforms body subject form ⟨"fixture.provision"⟩
-  ordinaryBodies.all (fun b => query b org form && !query b work form) &&
-    !query ordinaryLocal.congress org autonomyReservation.constitution &&
-    autonomyReservation.bases.map (fun b => (b.2.1, b.2.2.1)) == [(3,5),(3,6)] &&
-    [org,work].all fun subject =>
-      check subject (fun _ _ _ _ _ => .established) == .established &&
-      check subject (fun _ _ _ _ b => if b.2.2.1 == 5 then .established else .undetermined) == .undetermined &&
-      check subject (fun _ _ _ _ b => if b.2.2.1 == 6 then .established else .negated) == .negated
+  let org := (⟨"cn.constitution.art78.organization"⟩ : ObjectId)
+  let body := autonomous
+  let work := (⟨"cn.subject.autonomousOrgan.work"⟩ : ObjectId)
 
--- The shared verb belongs to paragraph 2 even when used in paragraph 3.
-#guard
-  let ref := localOrganization.prescribeRef
-  article95.retainedEditions.all fun e =>
-    (autonomyReservation.modelAt e).any fun m =>
-      let source := m.reading.source
-      source.provision.paragraph == "3" &&
-        (ref.resolve? { source with provision.edition := "missing" }).isNone &&
-        (ref.resolve? source).any fun link =>
-          link.target.provision.paragraph == "2" &&
-          link.target.provision.edition == source.provision.edition &&
-          link.value == autonomyReservation.prescribe && ref.tokenCount == 1
+  (bases e body form).any fun (subjects,sections,prescribe) =>
+    let check := fun subject (evidence : ObjectId → ObjectId → ObjectRef → ObjectId →
+        ObjectId × Nat × Nat × ObjectId × ObjectId × ObjectId → FactStatus) =>
+      if !subjects.contains subject then FactStatus.undetermined else
+        FactStatus.all (sections.map (evidence ⟨"fixture.provision"⟩ prescribe body subject))
+    ordinaryBodies.all (fun b => query b org form && !query b work form) &&
+      !query congress org (⟨"cn.constitution.art5.constitution"⟩ : ObjectId) && sections.map (fun x => (x.2.1,x.2.2.1)) == [(3,5),(3,6)] &&
+      subjects == [org,work] && [org,work].all fun subject =>
+        check subject (fun _ _ _ _ _ => .established) == .established &&
+        check subject (fun _ _ _ _ b => if b.2.2.1 == 5 then .established else .undetermined) == .undetermined &&
+        check subject (fun _ _ _ _ b => if b.2.2.1 == 6 then .established else .negated) == .negated
 
--- The local owning phrase and full selected sentence have the same actual
--- predicate head and object; only the whole sentence includes its subject.
-#guard (frameFor? .amended2018 ``autonomousLocal.establish).any (fun frame =>
-  frame.headSource == autonomousLocal.establishment.headSource &&
-    frame.predicate == autonomousLocal.establishment.predicate &&
-    frame.predicate == some autonomousLocal.establish &&
-    frame.argumentAt? .obj == autonomousLocal.establishment.argumentAt? .obj &&
-    frame.membersAt? .nsubj == some [divisionOutline.kindAutonomousRegion,
-      divisionOutline.kindAutonomousPrefecture, divisionOutline.kindAutonomousCounty] &&
-    frame.memberBindingsAt? .obj == autonomousLocal.establishment.memberBindingsAt? .obj)
+#guard History.supportedEditions.all fun e => (show Option Bool from do
+  let db ← registry
+  let a ← (db.atEdition (article95.key `autonomyReservation) e).toOption
+  let b ← (db.atEdition (article95.key `localOrganization) e).toOption
+  let cited ← loc a `autonomyReservation.prescribe
+  let origin ← loc b `localOrganization.prescribe
+  let [.alias localName name .unchanged] := cited.node.row.grammar.references | none
+  guard (localName == `autonomyReservation.prescribe && name == `localOrganization.prescribe && a.record.site.source.provision.paragraph == "3" &&
+    b.record.site.source.provision.paragraph == "2" && a.ref == b.ref &&
+    (select db (article95.key `localOrganization) (.unique e { a.ref with key := "missing" })).toOption.isNone)
+  return cited.node.children.isEmpty && origin.node.children.isEmpty && idAt cited == idAt origin &&
+    idAt origin == some ⟨"cn.constitution.art78.prescribe"⟩) == some true
+
+#guard History.supportedEditions.all fun e => (show Option Bool from do
+  let db ← registry
+  let s ← (db.atEdition (article95.key `autonomousLocal) e).toOption
+  let v ← loc s `autonomousLocal.establish
+  let vp ← loc s `autonomousLocal.establishment
+  let [.exported n] := v.node.row.grammar.references | none
+  let link ← (v.resolve n).toOption
+  let p ← v.predication.toOption
+  return p.predicate.id == v.id && (← v.parent?).id == vp.id && p.object.id == (← vp.role .obj).id &&
+    (vp.role .nsubj).isNone && (← (pieces p.subject).mapM idAt) == autonomousAreas95 &&
+    link.target.record.site.source.provision.paragraph == "1" && link.target.edition == e &&
+    idAt link.origin == some ⟨"cn.action.establishLocalOrgan"⟩ && refAt p.object == some autonomous) == some true
+
+end VerifiedScope95
 CNLAW-END-TESTS -/

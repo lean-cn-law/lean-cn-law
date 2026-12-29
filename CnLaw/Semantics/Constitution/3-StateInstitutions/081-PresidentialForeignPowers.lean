@@ -132,14 +132,36 @@ formalized_article article81
 end CnLaw.Semantics.Constitution.PresidentialForeignPowers
 
 /- CNLAW-EMBEDDED-TESTS
-import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
-import CnLaw.Semantics.Constitution.StateInstitutions.Presidency.DecisionQueries
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«058-LegislativePower»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«067-StandingCommitteePowers»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«079-PresidentialElection»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«081-PresidentialForeignPowers»
+import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLawNational.N.Constitution.S001.Part002
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.EffectVerification
-open CnLaw.Semantics.Constitution.PresidentialForeignPowers
-open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
-open CnLaw.Semantics.Constitution.CongressStatus (standing)
+import CnLaw.Kernel.Syntax.Tree.Decision
 
+namespace VerifiedScope81
+open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
+open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests
+open InstitutionEvidence PresidentialForeignPowers
+private def inputs := [
+  GeneralPrinciple.article1,
+  GeneralPrinciple.article2,
+  RuleOfLaw.article5,
+  CongressStatus.article57,
+  LegislativePower.article58,
+  StateInstitution.article62,
+  StandingCommitteePowers.article67,
+  PresidentialElection.article79,
+  PresidentialForeignPowers.article81]
+private def registry := (History.registryFor inputs).toOption
+private def npc : ObjectRef := .object ⟨"cn-npc"⟩
+private def committee : ObjectRef := .object ⟨"cn-npcsc"⟩
 private def rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article81] article81).getD []
 private def reference := CnLawNational.N.Constitution.S001.i_168.rules
 #guard rows.length == 6 && (rows.map (·.source.provision.edition)).eraseDups.length == 6
@@ -157,106 +179,143 @@ private def ratify : ObjectId := ⟨"cn.constitution.art81.ratify"⟩
 private def treaty : ObjectId := ⟨"cn.constitution.art81.treaty"⟩
 private def representative : ObjectId := ⟨"cn.constitution.art81.plenipotentiaryKey"⟩
 
+private structure Route {db : Registry Edition} (s : Selected db (article81.key `foreign)) where
+  holder : ObjectId
+  action : ObjectId
+  target : ObjectId
+  qualifications : List ObjectId
+  condition : Option ObjectId
+  detail : Option ObjectId
+  decision : Option (DecisionBranch s)
+
+private def routes {db : Registry Edition} (s : Selected db (article81.key `foreign)) :
+    Option (List (Route s)) := do
+  let grant ← (db.atEdition (StandingCommitteePowers.article67.key `powers) s.edition).toOption
+  let items ← loc grant `powers.items
+  let modern := s.edition == .amended2004 || s.edition == .amended2018
+  let direct ← loc s `foreign.directFrames
+  let governed ← loc s `foreign.decisionFrames
+  guard ((loc s `foreign.conduct).isSome == modern)
+  let operations : List Lean.Name := [`foreign.represent] ++ (if modern then [`foreign.conduct] else []) ++
+    [`foreign.receive,`foreign.dispatch,`foreign.recallAgent,`foreign.ratify,`foreign.abrogate]
+  let mut result : List (Route s) := []
+  for name in operations do
+    let verb ← loc s name
+    let frame ← verb.predication.toOption
+    guard (frame.predicate.id == verb.id && frame.modality == some .power)
+    let action ← idAt verb
+    let holder ← idAt frame.subject
+    let free := direct.node.start ≤ verb.id && verb.id < direct.id
+    let dependent := governed.node.start ≤ verb.id && verb.id < governed.id
+    guard (free != dependent)
+    for t in (← frame.targets.toOption) do
+      let target ← idAt t.member
+      let mut quals : List ObjectId := []
+      let mut condition : Option ObjectId := none
+      for c in t.nominalAttachments do
+        if c.node.row.grammar.dependency == some .acl then
+          let (_,state) ← (← c.role .obl).adposition .obl
+          let concluded ← loc s `foreign.concluded
+          guard ((← concluded.parent?).id == c.id && state.id == (← loc s `foreign.otherState).id &&
+            idAt state == some ⟨"cn.qualifier.foreignCounterparty"⟩ && condition.isNone)
+          condition := some (← idAt concluded)
+        else
+          guard ([some UD.DepRel.amod,some .nmod].contains c.node.row.grammar.dependency)
+          quals := quals ++ [← idAt c]
+      if free then
+        guard (frame.distributed.isEmpty && frame.decisionBasis.toOption.isNone)
+        result := result ++ [⟨holder,action,target,quals,condition,none,none⟩]
+      else
+        let basis ← frame.decisionBasis.toOption
+        guard (basis.issuers == [⟨"cn-npcsc"⟩] && basis.basis == (← idAt (← loc s `foreign.decide)))
+        let posting := target == representative
+        let routeKey := if posting then `powers.decideForeignRepresentativeAppointmentBinding
+          else `powers.decideTreatyActionBinding
+        let qualifier := if posting then `powers.plenipotentiaryRepresentativeAbroadBinding
+          else if target == treaty then `powers.treatyBinding else `powers.importantAgreementBinding
+        let decisionKind := if posting then `powers.underlyingAppointmentAndRemovalBinding
+          else if action == ratify then `powers.approvalOfAgreementBinding else `powers.abrogationOfAgreementBinding
+        let route ← (items.numberedGrant routeKey [qualifier,decisionKind]).toOption
+        let detail ← idAt (← loc grant qualifier)
+        let decision ← (basis.bindTarget t false [route]).toOption
+        result := result ++ [⟨holder,action,target,quals,condition,some detail,some decision⟩]
+  return result
+
 private def exercise81 (edition : Edition) (holder act kind instanceId occasion decision : ObjectId)
     (issuer : ObjectRef) (eligible : ObjectId → ObjectId → ObjectId → FactStatus)
     (adopted : ObjectRef → ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) : FactStatus := Id.run do
-  let [source] := article81.nativeSourcesAt edition | return .undetermined
-  let some frames := source.predicateFrames? | return .undetermined
-  let candidates := frames.filter (fun frame => frame.predicate == some act)
-  let [frame] := candidates | return if candidates.isEmpty then .negated else .undetermined
-  unless frame.membersAt? .nsubj == some [holder] do return .negated
-  let some objects := frame.argumentAt? .obj | return .undetermined
-  let targets := objects.nominalStructure.filter (fun m => m.headBinding.any (·.value == some kind))
-  let [target] := targets | return if targets.isEmpty then .negated else .undetermined
-  let observation : QualifiedNominalSelectionCase := {
-    candidate := kind
-    member := fun head candidate =>
-      (FactStatus.ofBool (head.value == some candidate)).and
-        (if candidate == foreign.treatyKey then eligible instanceId occasion StandingCommitteePowers.powers.treatyBinding
-        else .established)
-    modifier := fun _ bound _ => (bound.value.map (eligible instanceId occasion)).getD .undetermined
-    predicate := fun _ frame _ =>
-      if frame.predicate == some foreign.concluded && frame.membersAt? .obl == some [foreign.otherState]
-      then eligible instanceId occasion foreign.concluded else .undetermined }
-  let some report := (observation.assess source.tree target).toOption | return .undetermined
-  let some direct := source.nativeFramesFor? ``foreign.directFrames | return .undetermined
-  if direct.contains frame then
-    unless (frame.argumentAt? .advmod).isNone do return .undetermined
-    return report.status
-  let some governed := source.nativeFramesFor? ``foreign.decisionFrames | return .undetermined
-  unless governed.contains frame do return .undetermined
-  let some prepared := prepareForeignDecision? edition (some act) | return .undetermined
-  let detail :=
-    if kind == foreign.plenipotentiaryKey then foreign.plenipotentiary
-    else if kind == foreign.treatyKey then StandingCommitteePowers.powers.treatyBinding
-    else foreign.important
-  return prepared.assess holder act none kind instanceId decision occasion issuer
-    (fun route _ _ _ _ _ _ _ _ =>
-      if route.conditions.isEmpty && route.restrictions.isEmpty then report.status else .undetermined)
-    (fun body when action _ _ item record _ => adopted body record when action item detail)
+
+  let some db := registry | return .undetermined
+  let some s := (db.atEdition (article81.key `foreign) edition).toOption | return .undetermined
+  let some rows := routes s | return .undetermined
+  let found := rows.filter (fun r => r.action == act && r.holder == holder && r.target == kind)
+  let [r] := found | return if found.isEmpty then .negated else .undetermined
+  let facts := r.qualifications ++ r.condition.toList ++ (if kind == treaty then r.detail.toList else [])
+  let valid := FactStatus.all (facts.map (eligible instanceId occasion))
+  let some branch := r.decision | return valid
+  let some detail := r.detail | return .undetermined
+  let .object body := issuer | return .negated
+  return branch.assess holder body act kind none instanceId decision occasion
+    (fun req => if req.authority.conditions.isEmpty && req.authority.restrictions.isEmpty then valid else .undetermined)
+    (fun req => adopted (.object req.authority.issuer) req.record req.occasion req.action req.subject detail)
 
 private def openEvidence := fun (_ _ _ : ObjectId) => FactStatus.established
 #guard
   let exercise := exercise81 .amended2018
   let missing := fun _ _ _ _ _ _ => FactStatus.undetermined
-  exercise ⟨"cn.office.president"⟩ foreign.receive foreign.envoy person stage decision
+  exercise ⟨"cn.office.president"⟩ (⟨"cn.constitution.art81.receive"⟩ : ObjectId) (⟨"cn.constitution.art81.envoy"⟩ : ObjectId) person stage decision
     .unidentified openEvidence missing == .established &&
   states.all fun status =>
     let evidence := fun issuer record event act target kind =>
       if (issuer,record,event,act,target,kind) ==
-        (standing.committee,decision,stage,dispatch,person,foreign.plenipotentiary)
+        (committee,decision,stage,dispatch,person,(⟨"cn.qualifier.plenipotentiaryRepresentativeAbroad"⟩ : ObjectId))
       then status else .undetermined
-    exercise ⟨"cn.office.president"⟩ dispatch representative person stage decision standing.committee
+    exercise ⟨"cn.office.president"⟩ dispatch representative person stage decision committee
       openEvidence evidence == status &&
-    exercise ⟨"cn.office.president"⟩ dispatch treaty person stage decision standing.committee
+    exercise ⟨"cn.office.president"⟩ dispatch treaty person stage decision committee
       openEvidence evidence == .negated &&
-    exercise ⟨"cn.office.president"⟩ ratify representative person stage decision standing.committee
+    exercise ⟨"cn.office.president"⟩ ratify representative person stage decision committee
       openEvidence evidence == .negated &&
-    exercise ⟨"cn.office.president"⟩ dispatch representative person stage decision powerOrgans.npc
+    exercise ⟨"cn.office.president"⟩ dispatch representative person stage decision npc
       openEvidence evidence == .negated
 
 private def editions : List Edition := [.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018]
 
-#guard editions.all fun edition => Id.run do
-  let [source] := article81.nativeSourcesAt edition | return false
-  let some direct := source.nativeFramesFor? ``foreign.directFrames | return false
-  let some dependent := source.nativeFramesFor? ``foreign.decisionFrames | return false
-  let modern := edition == .amended2004 || edition == .amended2018
-  let targets := fun (frames : List SourcePredicateFrame) =>
-    frames.flatMap fun frame => (frame.membersAt? .obj).getD [] |>.map (fun target => (frame.predicate,target))
-  return direct.all (fun frame => (frame.argumentAt? .advmod).isNone) &&
-    targets direct == [(some foreign.represent,foreign.representedState)] ++
-      (if modern then [(some foreign.conduct,foreign.affairs)] else []) ++
-      [(some foreign.receive,foreign.envoy)] &&
-    targets dependent == [(some foreign.dispatch,representative),(some foreign.recallAgent,representative),
-      (some foreign.ratify,treaty),(some foreign.ratify,foreign.agreementKey),
-      (some foreign.abrogate,treaty),(some foreign.abrogate,foreign.agreementKey)] &&
-    (source.decisionBranches? (scope := some ``foreign.decisionFrames)).any (fun branches =>
-      branches.all fun branch => branch.issuers? [.nmod] == some [standing.committee] &&
-        branch.basis? == some foreign.decide) &&
-    (source.decisionBranches? (scope := some ``foreign.directFrames)).isNone
 
--- Nationality/foreign posting and full powers are distinct source
--- qualifiers; the relative foreign-conclusion predicate applies to both
--- documents, while importance belongs only to the agreement.
-#guard editions.all fun edition => (prepareForeignDecision? edition).any fun prepared =>
-  prepared.scopes.length == 6 && prepared.issuers == [standing.committee] &&
-  prepared.scopes.all (fun scope => scope.authority.length == 1) &&
-  (prepared.scopes.filter (fun scope => scope.scope.action == foreign.dispatch)).all (fun scope =>
-    (scope.member.ownerAlong? [.amod]).isNone && scope.member.attachments.countP (·.role == .amod) == 2) &&
-  (prepared.scopes.filter (fun scope => scope.scope.action == foreign.ratify)).all (fun scope =>
-    scope.member.attachments.any (·.role == .acl))
+#guard editions.all fun e => (show Option Bool from do
+  let db ← registry
+  let s ← (db.atEdition (article81.key `foreign) e).toOption
+  let rows ← routes s
+  let direct := rows.filter (·.decision.isNone)
+  let delegated := rows.filter (·.decision.isSome)
+  let modern := e == .amended2004 || e == .amended2018
+  return direct.map (fun r => (r.action,r.target)) == [((⟨"cn.constitution.art81.represent"⟩ : ObjectId),⟨"cn-prc"⟩)] ++
+    (if modern then [((⟨"cn.constitution.art81.conduct"⟩ : ObjectId),(⟨"cn.constitution.art81.affairs"⟩ : ObjectId))] else []) ++ [((⟨"cn.constitution.art81.receive"⟩ : ObjectId),(⟨"cn.constitution.art81.envoy"⟩ : ObjectId))] &&
+    delegated.map (fun r => (r.action,r.target)) ==
+      [(dispatch,representative),((⟨"cn.constitution.art81.recallAgent"⟩ : ObjectId),representative),(ratify,treaty),
+        (ratify,(⟨"cn.constitution.art81.agreement"⟩ : ObjectId)),((⟨"cn.constitution.art81.abrogate"⟩ : ObjectId),treaty),((⟨"cn.constitution.art81.abrogate"⟩ : ObjectId),(⟨"cn.constitution.art81.agreement"⟩ : ObjectId))]) == some true
 
+#guard editions.all fun e => (show Option Bool from do
+  let db ← registry
+  let s ← (db.atEdition (article81.key `foreign) e).toOption
+  let governed := (← routes s).filter (·.decision.isSome)
+  return governed.length == 6 && governed.all fun r =>
+    (r.decision.any fun branch => branch.routes.length == 1 && branch.governing.issuers == [⟨"cn-npcsc"⟩]) &&
+    if r.target == representative then
+      r.qualifications == [(⟨"cn.qualifier.stationedAbroad"⟩ : ObjectId),(⟨"cn.qualifier.plenipotentiaryRepresentativeAbroad"⟩ : ObjectId)] && r.condition.isNone
+    else r.condition == some (⟨"cn.qualifier.concludedWithForeignState"⟩ : ObjectId) &&
+      r.qualifications == (if r.target == treaty then [] else [(⟨"cn.qualifier.importantAgreement"⟩ : ObjectId)])) == some true
 #guard
   let exercise := exercise81 .amended2018
   let decided := fun _ _ _ _ _ _ => FactStatus.established
   let evidence := fun _ _ qualifier =>
-    if qualifier == foreign.concluded then .undetermined else .established
-  exercise foreign.president foreign.ratify treaty person stage decision standing.committee evidence decided == .undetermined &&
-  exercise foreign.president foreign.ratify foreign.agreementKey person stage decision standing.committee evidence decided == .undetermined &&
-  exercise foreign.president foreign.dispatch representative person stage decision standing.committee
-    (fun _ _ qualifier => if qualifier == foreign.location then .negated else .established) decided == .negated &&
-  exercise foreign.president foreign.receive foreign.envoy person stage decision .unidentified openEvidence
+    if qualifier == (⟨"cn.qualifier.concludedWithForeignState"⟩ : ObjectId) then .undetermined else .established
+  exercise (⟨"cn.office.president"⟩ : ObjectId) (⟨"cn.constitution.art81.ratify"⟩ : ObjectId) treaty person stage decision committee evidence decided == .undetermined &&
+  exercise (⟨"cn.office.president"⟩ : ObjectId) (⟨"cn.constitution.art81.ratify"⟩ : ObjectId) (⟨"cn.constitution.art81.agreement"⟩ : ObjectId) person stage decision committee evidence decided == .undetermined &&
+  exercise (⟨"cn.office.president"⟩ : ObjectId) (⟨"cn.constitution.art81.dispatch"⟩ : ObjectId) representative person stage decision committee
+    (fun _ _ qualifier => if qualifier == (⟨"cn.qualifier.stationedAbroad"⟩ : ObjectId) then .negated else .established) decided == .negated &&
+  exercise (⟨"cn.office.president"⟩ : ObjectId) (⟨"cn.constitution.art81.receive"⟩ : ObjectId) (⟨"cn.constitution.art81.envoy"⟩ : ObjectId) person stage decision .unidentified openEvidence
     (fun _ _ _ _ _ _ => .negated) == .established
 
+end VerifiedScope81
 CNLAW-END-TESTS -/

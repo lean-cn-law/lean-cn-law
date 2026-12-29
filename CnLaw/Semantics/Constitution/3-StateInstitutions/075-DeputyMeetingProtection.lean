@@ -60,15 +60,28 @@ formalized_article article75
 end CnLaw.Semantics.Constitution.DeputyMeetingProtection
 
 /- CNLAW-EMBEDDED-TESTS
-import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
-import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«059-CongressComposition»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«061-CongressSessions»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«075-DeputyMeetingProtection»
+import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLawNational.N.Constitution.S001.Part002
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
-open CnLaw.Semantics.Constitution.DeputyMeetingProtection
-open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
-open CnLaw.Semantics.Constitution.CongressStatus (standing)
 
+namespace VerifiedScope75
+open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
+open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests
+open InstitutionEvidence DeputyMeetingProtection
+private def inputs := [
+  GeneralPrinciple.article1,
+  GeneralPrinciple.article2,
+  RuleOfLaw.article5,
+  CongressComposition.article59,
+  CongressSessions.article61,
+  DeputyMeetingProtection.article75]
+private def registry := (History.registryFor inputs).toOption
+private def npc : ObjectRef := .object ⟨"cn-npc"⟩
 private def rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article75] article75).getD []
 private def reference := CnLawNational.N.Constitution.S001.i_159.rules
 #guard rows.length == 6 && (rows.map (·.source.provision.edition)).eraseDups.length == 6
@@ -80,37 +93,37 @@ private def states : List FactStatus := [.established, .negated, .undetermined]
 private def person : ObjectId := ⟨"person"⟩
 private def meeting : ObjectId := ⟨"meeting"⟩
 private def event : ObjectId := ⟨"event"⟩
-private def conduct := [proceedings.speak, proceedings.vote]
+private def conduct := [(⟨"cn.constitution.art75.speak"⟩ : ObjectId), (⟨"cn.constitution.art75.vote"⟩ : ObjectId)]
 
 private def meetingGeometry? (edition : CnLaw.Semantics.Constitution.Edition) (action : ObjectId) :
     Option (ObjectRef × ObjectId × ObjectRef × ObjectId) := do
-  let [source] := article75.nativeSourcesAt edition | none
-  let some [frame] := source.predicateFrames? | none
-  guard ((frame.scopedModalities.map (·.value)).eraseDups == [.exemption])
-  let subject ← frame.argumentAt? .nsubj
-  let [member] := subject.nominalStructure.filter (fun part =>
-    part.headBinding.any (fun binding => binding.value == some action)) | none
-  let head ← member.headBinding
-  let modifiers ← (member.ownersAtChecked head .nmod).toOption
-  let [holder] := modifiers.filter (·.value == some proceedings.holderDeputy) | none
-  let [meeting] := modifiers.filter (·.value == some proceedings.meeting) | none
-  let holderId ← holder.value
-  let meetingId ← meeting.value
-  let congress ← (member.ownerAlongFromChecked holder [.nmod]).toOption.join.bind SourceBinding.reference?
-  let meetingBody ← (member.ownerAlongFromChecked meeting [.nmod]).toOption.join.bind SourceBinding.reference?
-  let scopes ← (member.ownersAtChecked meeting .det).toOption
-  let [scope] := scopes | none
-  guard (scope.meaning == some (.quantifier .universal))
-  let object ← frame.argumentAt? .obj
-  let [pursuit] := object.nominalStructure | none
-  guard (pursuit.headBinding.any (fun binding => binding.value == some proceedings.pursue))
-  guard ((pursuit.ownerAlong? [.nmod]).bind (·.value) == some proceedings.legalBasis)
-  return (congress,holderId,meetingBody,meetingId)
+
+  let db ← registry
+  let s ← (db.atEdition (article75.key `proceedings) edition).toOption
+  let top ← loc s `proceedings
+  let g ← (← top.role .nsubj).projectedGroup
+  let [member] := g.members.filter (fun m => idAt m == some action) | none
+  let [role,venue] ← g.modifiersFor member | none
+  guard ([role,venue].all (fun c => c.node.row.grammar.dependency == some .nmod))
+  let holder ← role.role .nmod
+  let atMeeting ← venue.role .obl
+  let body ← atMeeting.role .nmod
+  let scope ← atMeeting.role .det
+  guard ((← scope.binding).meaning == some (.quantifier .universal))
+  let modal ← loc s `proceedings.exemptionKind
+  let target ← modal.role .obj
+  guard ((← target.role .nmod).id == (← loc s `proceedings.legalBasis).id &&
+    (← target.nominalHead.toOption).id == (← loc s `proceedings.pursue).id &&
+    (← role.nominalHead.toOption).id == (← loc s `proceedings.holderDeputy).id &&
+    (← atMeeting.nominalHead.toOption).id == (← loc s `proceedings.meeting).id &&
+    (g.modifiersFor target).isNone)
+  guard ((← modal.binding).meaning == some (.modality .exemption))
+  return (← refAt holder,← idAt role,← refAt body,← idAt atMeeting)
 
 #guard [CnLaw.Semantics.Constitution.Edition.enacted1982,.amended1988,.amended1993,
   .amended1999,.amended2004,.amended2018].all fun edition =>
     conduct.all (fun action => meetingGeometry? edition action ==
-      some (powerOrgans.npc,proceedings.holderDeputy,powerOrgans.npc,proceedings.meeting)) &&
+      some (npc,(⟨"cn.constitution.art59.deputy"⟩ : ObjectId),npc,(⟨"cn.constitution.art61.meeting"⟩ : ObjectId))) &&
     (meetingGeometry? edition ⟨"unlisted-action"⟩).isNone
 
 private def protectionAt (holder meeting event action : ObjectId)
@@ -125,12 +138,13 @@ private def protectionAt (holder meeting event action : ObjectId)
 
 #guard conduct.all fun action =>
   states.all fun atMeeting =>
-    let holds := fun who body _ => FactStatus.ofBool (who == person && body == powerOrgans.npc)
-    let meetingOf := fun session body _ => FactStatus.ofBool (session == meeting && body == powerOrgans.npc)
+    let holds := fun who body _ => FactStatus.ofBool (who == person && body == npc)
+    let meetingOf := fun session body _ => FactStatus.ofBool (session == meeting && body == npc)
     let during := fun who session act kind =>
       if (who, session, act, kind) == (person, meeting, event, action) then atMeeting else .undetermined
     protectionAt person meeting event action holds meetingOf during == atMeeting &&
     protectionAt person ⟨"outside"⟩ event action holds meetingOf during == .negated &&
     protectionAt person meeting ⟨"other-event"⟩ action holds meetingOf during == .undetermined
 
+end VerifiedScope75
 CNLAW-END-TESTS -/
