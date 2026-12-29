@@ -1,9 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«031-SpecialAdministrativeRegions»
+import CnLaw.Semantics.Constitution.EditionRegistry
 import CnLaw.Kernel.Syntax.Model.ScopedMembers
 
 /-!
@@ -16,10 +12,6 @@ import CnLaw.Kernel.Syntax.Model.ScopedMembers
 namespace CnLaw.Semantics.Constitution.StateInstitution
 
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax
-open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans stateNature)
-open CnLaw.Semantics.Constitution.RuleOfLaw
-open CnLaw.Semantics.Constitution.GeneralPrinciple (divisionOutline establishSpecialRegion)
-open CnLaw.Semantics.Constitution.CongressStatus (highest)
 
 formalized_article article62
   retained_from .enacted1982

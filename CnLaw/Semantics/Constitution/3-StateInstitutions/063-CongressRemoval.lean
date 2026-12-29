@@ -1,7 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.EditionRegistry
 
 /-!
 # 全国人民代表大会的罢免职权
@@ -13,7 +11,6 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSoverei
 namespace CnLaw.Semantics.Constitution.StateInstitution
 
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax
-open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans stateNature)
 
 formalized_article article63
   retained_from .enacted1982

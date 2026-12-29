@@ -1,8 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»
+import CnLaw.Semantics.Constitution.EditionRegistry
 import CnLaw.Kernel.Syntax.Model.ScopedMembers
 
 /-!
@@ -15,9 +12,6 @@ import CnLaw.Kernel.Syntax.Model.ScopedMembers
 namespace CnLaw.Semantics.Constitution.StandingCommitteePowers
 
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax
-open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
-open CnLaw.Semantics.Constitution.RuleOfLaw
-open CnLaw.Semantics.Constitution.CongressStatus (standing)
 
 formalized_article article67
   retained_from .enacted1982
