@@ -47,7 +47,7 @@ formalized_article article49
           model spouses : ObjectId := ⟨"cn.constitution.art49.spouses"⟩ =>
             { explanation := "配偶关系须由个案证据确定。" }
       | NUM "双方" .nummod => model both : Nat := 2 => { explanation := "分别核对每一方，不以一方行为替代另一方。" }
-    | VERB model planningRule := spousalPlanning.planningDuty  -- AI 层级原文：动词短语｜有实行计划生育的义务
+    | VERB  -- AI 层级原文：动词短语｜有实行计划生育的义务
       | VERB "有", { explanation := "将义务归于双方。", value := .term spousalPlanning.planningDuty }
       | NOUN .obj  -- AI 层级原文：名词短语｜实行计划生育的义务
         | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜实行计划生育的
@@ -64,7 +64,7 @@ formalized_article article49
       , { description := "夫妻双方分别履行，同一证据不得替代另一方。" }
     | PUNCT "。"
   | S familyCare source 49 "3"  -- AI 层级原文：句子｜父母有抚养教育未成年子女的义务，成年子女有赡养扶助父母的义务。
-    | VERB  -- AI 层级原文：动词短语｜父母有抚养教育未成年子女的义务
+    | VERB as raising  -- AI 层级原文：动词短语｜父母有抚养教育未成年子女的义务
       | NOUN "父母" .nsubj export_term parentTerm =>
           model parent : ObjectId := ⟨"cn.constitution.art49.parent"⟩ =>
             { explanation := "以对应亲子关系确定父母。" }
@@ -81,7 +81,7 @@ formalized_article article49
                 | VERB "教育" .conj =>
                     model educate : ObjectId := ⟨"cn.constitution.art49.educate"⟩ =>
                       { explanation := "教育义务单独核对。" }
-              | NOUN .obj model raiseRule := familyCare.raiseDuty condition  -- AI 层级原文：名词短语｜未成年子女
+              | NOUN .obj condition  -- AI 层级原文：名词短语｜未成年子女
                 | ADJ "未成年" .amod =>
                     model minor : ObjectId := ⟨"cn.constitution.art49.minor"⟩ =>
                       { explanation := "仅限定本分句的子女。" }
@@ -92,8 +92,8 @@ formalized_article article49
           | NOUN "义务" => model raiseDuty : NKind := .duty => { explanation := "本分句的法定义务。" }
       , { description := "未成年是亲子关系中该子女的资格，各自观察抚养和教育。" }
     | PUNCT "，"
-    | VERB .conj  -- AI 层级原文：动词短语｜成年子女有赡养扶助父母的义务
-      | NOUN .nsubj model supportRule := familyCare.supportDuty condition  -- AI 层级原文：名词短语｜成年子女
+    | VERB .conj as supporting  -- AI 层级原文：动词短语｜成年子女有赡养扶助父母的义务
+      | NOUN .nsubj condition  -- AI 层级原文：名词短语｜成年子女
         | ADJ "成年" .amod =>
             model adult : ObjectId := ⟨"cn.constitution.art49.adult"⟩ =>
               { explanation := "仅限定本分句的子女。" }

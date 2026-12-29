@@ -22,7 +22,7 @@ formalized_article article18
       | VERB "允许" =>
           model permissionKind : NKind := .permission =>
             { explanation := "这是许可，不等于已获个案准入批准。" }
-      | S .ccomp model permit := permitInvestment.permissionKind
+      | S .ccomp as permittedConduct
         -- AI 层级原文：从句｜外国的企业和其他经济组织或者个人依照中华人民共和国法律的规定在中国投资，同中国的企业或者其他经济组织进行各种形式的经济合作
         | NOUN .nsubj  -- AI 层级原文：名词短语｜外国的企业和其他经济组织或者个人
           , { description := "本款把外国限定共同用于企业、其他经济组织和个人；分类及其涉外联系须有证据。" }
@@ -40,7 +40,7 @@ formalized_article article18
               | CCONJ "和" ,
                   { explanation := "列举可单独适用的两类组织，不要求兼具两种身份。", value := .term permitInvestment.investorOrganization }
               | NOUN .conj  -- AI 层级原文：名词短语｜其他经济组织
-                | ADJ "其他" =>
+                | ADJ "其他" .det =>
                     model foreignOpenCategory : ObjectId := ⟨"cn.constitution.art18.otherForeignCategory"⟩ =>
                       { explanation := "企业之外的经济组织是独立备选类别。" }
                 | NOUN "经济" .compound =>
@@ -105,7 +105,7 @@ formalized_article article18
                     | CCONJ "或者" ,
                         { explanation := "中方企业与其他经济组织可分别作为相对人。", value := .term permitInvestment.domesticOrganization }
                     | NOUN .conj  -- AI 层级原文：名词短语｜其他经济组织
-                      | ADJ "其他" =>
+                      | ADJ "其他" .det =>
                           model domesticOpenCategory : ObjectId := ⟨"cn.constitution.art18.otherChineseCategory"⟩ =>
                             { explanation := "其他经济组织不是企业的同义反复。" }
                       | NOUN "经济" .compound =>
@@ -114,9 +114,7 @@ formalized_article article18
                       | NOUN "组织" =>
                           model domesticOrganization : ObjectId := ⟨"cn.constitution.art18.domesticOrganization"⟩ =>
                             { explanation := "经济合作的另一类中国方面相对人。" }
-              | VERB "进行" =>
-                  model carryOut : ObjectId := ⟨"cn.constitution.art18.carryOutEconomicCooperation"⟩ =>
-                    { explanation := "进行指向下层的经济合作，不把已发生作为一般许可前提。" }
+              | VERB "进行", { explanation := "进行指向下层的经济合作，不把已发生作为一般许可前提。" }
               | NOUN .obj condition cooperation  -- AI 层级原文：名词短语｜各种形式的经济合作
                 | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜各种形式的
                   | DET "各种" =>
@@ -138,9 +136,8 @@ formalized_article article18
     | PUNCT "。"
 
   | S entitiesComply source 18 "2"
-    model rule := entitiesComply.kind
     -- AI 层级原文：句子｜在中国境内的外国企业和其他外国经济组织以及中外合资经营的企业，都必须遵守中华人民共和国的法律。
-    | NOUN .nsubj .all  -- AI 层级原文：名词短语｜在中国境内的外国企业和其他外国经济组织以及中外合资经营的企业
+    | NOUN .nsubj .all export_term domesticEntities  -- AI 层级原文：名词短语｜在中国境内的外国企业和其他外国经济组织以及中外合资经营的企业
       | ADP .adjunction condition domesticPresence  -- AI 层级原文：介词短语·修饰｜在中国境内的
         , { description := "境内限定共用于三类组织。", adjunctDistribution := .distributive }
         | ADP "在"
@@ -215,7 +212,7 @@ formalized_article article18
     | NOUN .nsubj  -- AI 层级原文：名词短语｜它们的合法的权利和利益
       | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜它们的
         | PRON "它们" =>
-            model entityScope := entitiesComply.rule =>
+            use_term entitiesComply.domesticEntities as entityScope =>
                 { explanation := "回指本款上一句的三类境内组织，不回指首款的外国个人。" }
         | PART "的" ,
               { explanation := "归属于前句主体的权益才在本句范围内。" }

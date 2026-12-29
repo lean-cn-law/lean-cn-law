@@ -16,7 +16,7 @@ formalized_article article31
   | S establishSpecialRegion source 31 "1"  -- AI 层级原文：句子｜国家在必要时得设立特别行政区。
     | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "设立主体的国家层面表述；本句不直接指明具体作出设立决定的机关。" }
-    | VERB as establishmentFrame model establishmentRule := establishSpecialRegion.power model modality := establishSpecialRegion.power  -- AI 层级原文：动词短语｜在必要时得设立特别行政区
+    | VERB as establishmentFrame  -- AI 层级原文：动词短语｜在必要时得设立特别行政区
       | ADP .adjunction .advmod condition requirement  -- AI 层级原文：介词短语·修饰｜在必要时
         | ADP "在", { explanation := "引入设立的必要性条件。", value := .term establishSpecialRegion.requirement }
         | NOUN .obl  -- AI 层级原文：名词短语｜必要时
@@ -59,7 +59,7 @@ formalized_article article31
       | NOUN "制度" =>
           model regime : ObjectId := ⟨"cn.constitution.art31.regionRegime"⟩ =>
             { explanation := "在特别行政区内实行的制度；本句不指定具体制度。" }
-    | VERB model prescription := prescribe  -- AI 层级原文：动词短语｜按照具体情况由全国人民代表大会以法律规定
+    | VERB  -- AI 层级原文：动词短语｜按照具体情况由全国人民代表大会以法律规定
       | ADP .adjunction condition circumstances  -- AI 层级原文：介词短语·修饰｜按照具体情况
         | ADP "按照",
             { explanation := "查询拟定该区制度的具体情况，不把设立必要性当作此项证据。", value := .term prescribeSpecialRegionSystem.circumstances }

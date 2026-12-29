@@ -121,7 +121,7 @@ formalized_article article27
       | DET "一切" .det =>
           model allServiceActors : ScopeQuantifier := .universal =>
             { explanation := "对国家机关和国家工作人员均适用，不是两类身份必须同时成立。" }
-      | NOUN .any model service := serveAndAnswer.obligatory  -- AI 层级原文：名词短语｜国家机关和国家工作人员
+      | NOUN .any as coveredPersons  -- AI 层级原文：名词短语｜国家机关和国家工作人员
         | NOUN condition stateOrgan use_term complianceDuty.stateAuthorityTerm  -- AI 层级原文：名词短语｜国家机关
           | NOUN "国家" .nmod =>
               model organState := complianceDuty.organState =>

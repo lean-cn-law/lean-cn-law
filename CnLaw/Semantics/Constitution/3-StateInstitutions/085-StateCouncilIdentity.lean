@@ -51,7 +51,7 @@ formalized_article article85
                 { explanation := "这里的最高属于行政层级。" }
           | NOUN "国家行政机关" =>
               model administration : CnLaw.Objects.ObjectRef :=
-                (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.state-administrative-organ"⟩) =>
+                (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.state_administrative_organ"⟩) =>
                 { explanation := "行政机关类别，与国务院的具体机关身份分别表示。" }
     | PUNCT "。"
 

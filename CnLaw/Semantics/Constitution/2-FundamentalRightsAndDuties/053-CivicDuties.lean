@@ -24,7 +24,7 @@ formalized_article article53
           use_term protectListedOwnership.citizenTerm =>
             model citizen := protectListedOwnership.citizen =>
               { explanation := "全部并列义务的主体。" }
-    | VERB as clauses model duties := civicDuties.modality
+    | VERB as clauses
       -- AI 层级原文：动词短语｜必须遵守宪法和法律，保守国家秘密，爱护公共财产，遵守劳动纪律，遵守公共秩序，尊重社会公德
       | AUX "必须" .aux => model modality : NKind := .duty => { explanation := "六组行为均为一般法定义务。" }
       | VERB

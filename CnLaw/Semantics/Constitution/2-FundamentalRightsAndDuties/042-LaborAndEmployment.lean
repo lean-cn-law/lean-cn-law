@@ -246,7 +246,7 @@ formalized_article article42
               model competition : ObjectId := ⟨"cn.constitution.art42.competition"⟩ =>
                 { explanation := "所提倡的活动。" }
       | PUNCT "，"
-      | VERB .conj model awards := promoteAndReward.reward  -- AI 层级原文：动词短语｜奖励劳动模范和先进工作者
+      | VERB .conj as rewardClause  -- AI 层级原文：动词短语｜奖励劳动模范和先进工作者
         | VERB "奖励" =>
             model reward : NKind := .other =>
               { explanation := "国家奖励的另一规范，不是参加竞赛即当然得奖。" }

@@ -62,7 +62,7 @@ formalized_article article32
         , { description := "合法同时限定权利和利益；查清一项权利是否合法，不等于核实所有其他权益。" }
     | PUNCT "，"
     | S .conj  -- AI 层级原文：从句｜在中国境内的外国人必须遵守中华人民共和国的法律
-      | NOUN .nsubj model compliance := protectAndComply.mandatory  -- AI 层级原文：名词短语｜在中国境内的外国人
+      | NOUN .nsubj as obligedPersons  -- AI 层级原文：名词短语｜在中国境内的外国人
         | ADP .adjunction .nmod condition complianceTerritory  -- AI 层级原文：介词短语·修饰｜在中国境内的
           | ADP "在", { explanation := "引入守法主体的属地。", value := .term protectAndComply.complianceTerritory }
           | NOUN .obl  -- AI 层级原文：名词短语｜中国境内
@@ -102,7 +102,7 @@ formalized_article article32
     | VERB  -- AI 层级原文：动词短语｜对于因为政治原因要求避难的外国人，可以给予受庇护的权利
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜对于因为政治原因要求避难的外国人
         | ADP "对于", { explanation := "指明可以给予权利的对象。", value := .term asylum.applicant }
-        | NOUN model grant := asylum.discretion  -- AI 层级原文：名词短语｜因为政治原因要求避难的外国人
+        | NOUN as applicants  -- AI 层级原文：名词短语｜因为政治原因要求避难的外国人
           | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜因为政治原因要求避难的
             | ADP .adjunction condition politicalGround  -- AI 层级原文：介词短语·修饰｜因为政治原因
               | ADP "因为", { explanation := "政治原因限定要求避难。", value := .term asylum.politicalGround }

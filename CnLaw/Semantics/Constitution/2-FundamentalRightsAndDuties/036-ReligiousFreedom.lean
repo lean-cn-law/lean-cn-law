@@ -160,7 +160,6 @@ formalized_article article36
 
   | S prohibitReligiousAbuse source 36 "3"
     -- AI 层级原文：句子｜任何人不得利用宗教进行破坏社会秩序、损害公民身体健康、妨碍国家教育制度的活动。
-    model abuseBan := prohibitReligiousAbuse.banAbuse
     | NOUN .nsubj condition person  -- AI 层级原文：名词短语｜任何人
       | DET "任何" =>
           model quantified : CnLaw.LegalModel.ScopeQuantifier := .universal =>
@@ -230,7 +229,6 @@ formalized_article article36
     | PUNCT "。"
 
   | S religiousIndependence source 36 "4"  -- AI 层级原文：句子｜宗教团体和宗教事务不受外国势力的支配。
-    model independence := religiousIndependence.banControl
     | NOUN .nsubj .any  -- AI 层级原文：名词短语｜宗教团体和宗教事务
       | NOUN condition religiousGroup  -- AI 层级原文：名词短语｜宗教团体
         | NOUN "宗教" .nmod => model groupReligion := religiousFreedom.religion => { explanation := "限定第一类受保护对象。" }

@@ -203,7 +203,7 @@ formalized_article article41
       | NOUN "人" =>
           model person : ObjectId := ⟨"cn.constitution.art41.person"⟩ =>
             { explanation := "禁止不只约束承担处理义务的机关。" }
-    | VERB model retaliationRule := prohibitRetaliation.ban  -- AI 层级原文：动词短语｜不得压制和打击报复
+    | VERB  -- AI 层级原文：动词短语｜不得压制和打击报复
       | AUX "不得" .aux => model ban : NKind := .prohibition => { explanation := "独立禁止压制或打击报复。" }
       | VERB .any as acts condition  -- AI 层级原文：动词短语｜压制和打击报复
         | VERB "压制" =>

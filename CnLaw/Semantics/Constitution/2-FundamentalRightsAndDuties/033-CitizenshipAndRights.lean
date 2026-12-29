@@ -120,7 +120,7 @@ formalized_article article33
               model sourcedRight : ObjectId := ⟨"cn.constitution.art33.sourcedRight"⟩ =>
                 { explanation := "权利的依据须分别查证，不将履行义务当作前提。" }
       | PUNCT "，"
-      | VERB .conj model duty := rightsAndDuties.mandatory  -- AI 层级原文：动词短语｜同时必须履行宪法和法律规定的义务
+      | VERB .conj as dutyClause  -- AI 层级原文：动词短语｜同时必须履行宪法和法律规定的义务
         | ADV "同时",
           { explanation := "承接同一公民，不设权利先决条件。", value := .term rightsAndDuties.entitledCitizen }
         | AUX "必须" .aux => model mandatory : NKind := .duty => { explanation := "履行义务具有强制性。" }
