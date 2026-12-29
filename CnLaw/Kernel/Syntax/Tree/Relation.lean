@@ -166,4 +166,120 @@ def Cursor.mediatedDefinition [DecidableEq E] (root : Cursor s) :
   unless channels.eraseDups == channels do throw .conflict
   return ⟨← actor.objectId,← verb.objectId,← (← target.nominalHead).objectId,channels⟩
 
+/-- A time restriction names a separate event and its own actor, not the
+recipient of the regulated conduct. -/
+structure EventScope (s : Selected db key) where
+  private mk ::
+  source : Cursor s
+  actor : ObjectId
+  event : ObjectId
+
+private def eventScope [DecidableEq E] (phrase : Cursor s) : Except Failure (EventScope s) := do
+  unless phrase.node.row.grammar.dependency == some .advmod do throw .wrongSource
+  let some (_,period) := phrase.adposition .obl | throw .wrongSource
+  let head ← period.nominalHead
+  unless head.binding.bind (·.meaning) == some (.predicativeContent .duringEvent) do
+    throw .wrongSource
+  let some clause ← period.nominalModifier .acl | throw .missingField
+  let some [actor,verb] := clause.children | throw .wrongSource
+  unless clause.node.row.grammar.adjunction &&
+      actor.node.row.grammar.dependency == some .nsubj &&
+      verb.node.children.isEmpty && verb.node.row.grammar.category == .lex .VERB &&
+      verb.node.row.grammar.dependency.isNone do throw .wrongSource
+  return ⟨phrase,← (← actor.nominalHead).objectId,← verb.objectId⟩
+
+/-- An identifying subject can be an office qualified by an institution.
+The direct object is separate from the recipients of the act. -/
+structure DirectedAction (s : Selected db key) where
+  private mk ::
+  predicate : Cursor s
+  addressee : Cursor s
+  kind : NKind
+  actor : ObjectId
+  institution : Option ObjectId
+  action : ObjectId
+  recipients : List ObjectId
+  object : Option ObjectId
+  during : Option (EventScope s)
+
+private def directed [DecidableEq E] (verb subject modal : Cursor s) (target : Option (Cursor s))
+    (shared : List (Cursor s)) : Except Failure (DirectedAction s) := do
+  let some kind := modal.modality | throw .missingField
+  unless modal.normativeOperator do throw .wrongSource
+  let some host := verb.parent? | throw .invalidTree
+  let some parts := host.children | throw .invalidTree
+  let localOnly := parts.filter fun part =>
+    let g := part.node.row.grammar
+    g.adjunction && !shared.any (·.id == part.id)
+  -- Only a single local predicate can take an unshared oblique.
+  if !localOnly.isEmpty && parts.any (fun p => p.node.row.grammar.dependency == some .conj) then
+    throw .conflict
+  -- A lost distribution mark on a shared time restriction must not
+  -- turn a conditional prescription into an unconditional one.
+  if host.id != modal.id then
+    let some governed := modal.children | throw .invalidTree
+    for part in governed do
+      if part.node.row.grammar.adjunction && !shared.any (·.id == part.id) then
+        throw .wrongSource
+  let (obliques,others) := (shared ++ localOnly).partition
+    (·.node.row.grammar.dependency == some .obl)
+  let [phrase] := obliques | throw .missingField
+  let some (prep,group) := phrase.adposition .obl | throw .wrongSource
+  unless prep.binding.bind (·.meaning) == some (.participantRole .recipient) do throw .wrongSource
+  let members ← match group.coordination with
+    | some g => pure g.members
+    | none => do
+      unless group.node.children.isEmpty do throw .wrongSource
+      pure [group]
+  let recipients ← members.mapM fun member => do
+    unless member.node.children.isEmpty do throw .wrongSource
+    member.objectId
+  if recipients.isEmpty || recipients.eraseDups != recipients then throw .conflict
+  let during ← match others with
+    | [] => pure none
+    | [time] => some <$> eventScope time
+    | _ => throw .conflict
+  let actor ← subject.nominalHead
+  let owner ← subject.nominalOwner
+  let some children := subject.children | throw .invalidTree
+  unless children.all (fun c => c.id == actor.id || c.node.row.grammar.dependency == some .nmod) do
+    throw .wrongSource
+  let object ← match target with
+    | none => pure none
+    | some t => do
+      unless t.node.children.isEmpty && t.node.row.grammar.dependency == some .obj do throw .wrongSource
+      some <$> t.objectId
+  return ⟨verb,phrase,kind,← actor.objectId,owner,← verb.objectId,recipients,object,during⟩
+
+def Activity.directedAction [DecidableEq E] (a : Activity s) : Except Failure (DirectedAction s) :=
+  directed a.predicate a.subject a.modal none a.distributed
+
+def Predication.directedAction [DecidableEq E] (a : Predication s) : Except Failure (DirectedAction s) := do
+  let some modal := a.modal | throw .missingField
+  directed a.predicate a.subject modal (some a.object) a.distributed
+
+/-- An activity during an event needs independent evidence of that event
+for the same matter. A positive observation is not proof of applicability. -/
+def DirectedAction.applicability (a : DirectedAction s) (actor recipient matter : ObjectId)
+    (occurs : ObjectId → ObjectId → ObjectId → FactStatus) : FactStatus :=
+  if actor != a.actor || !a.recipients.contains recipient then .negated
+  else match a.during with
+    | none => .established
+    | some period => occurs period.actor period.event matter
+
+def DirectedAction.performance (a : DirectedAction s) (recipient matter : ObjectId)
+    (observations : RelationClaims.EvidenceAt T) : Option Bool := do
+  guard (a.recipients.contains recipient)
+  let reading ← observations.reading? a.action
+  guard (reading.source == s.record.site.source)
+  let parties : List (ObjectId × ObjectId) := match a.institution with
+    | none => [(⟨"role.actor"⟩,a.actor)]
+    | some owner => [(⟨"role.institution"⟩,owner),(⟨"role.office"⟩,a.actor)]
+  let roles := parties ++ [(⟨"role.recipient"⟩,recipient),(⟨"role.matter"⟩,matter)]
+  let rows := observations.records.filter fun row =>
+    row.participants ⟨"role.object"⟩ == a.object &&
+    row.participants ⟨"role.institution"⟩ == a.institution &&
+    (row.participants (if a.institution.isSome then ⟨"role.actor"⟩ else ⟨"role.office"⟩)).isNone
+  TemporalObjectRelation.uniqueAttributeAtFor rows roles observations.readingApplies a.action observations.instant
+
 end CnLaw.Syntax.Static
