@@ -565,7 +565,7 @@ private def groupAt4 (index : Index Label Bindings) (g : Geometry.View) (path : 
   return actual == parts && node.children.zipIdx.all fun (id,i) => (index.nodes[id]?).any fun c =>
     (parts[i]? != some "、" || c.children.isEmpty) &&
     (c.row.grammar.dependency == some .conj) == conjuncts.contains i &&
-    (!c.children.isEmpty && c.row.grammar.attachment == .adjunction) == modifiers.contains i
+    (!c.children.isEmpty && c.row.grammar.adjunction) == modifiers.contains i
   ).getD false
 private def layered4case (site : Site) (index : Index Label Bindings) : Bool := (Geometry.ofIndex index).any fun g =>
   let groupAt := groupAt4 index g
@@ -834,7 +834,7 @@ private def actualRegional4case (edition : Edition) : Bool := (show Option Bool 
   let [a,autonomy] ← implement.children | none
   let [b,organ] ← establish.children | none
   let [c,power] ← exercise.children | none
-  guard ((predicates.role .nsubj).isNone && relative.node.row.grammar.attachment == .adjunction &&
+  guard ((predicates.role .nsubj).isNone && relative.node.row.grammar.adjunction &&
     place.identity == some ⟨"cn.constitution.art4.placeOfEthnicConcentration"⟩ &&
     concentration.identity == some ⟨"cn.constitution.art4.livesInConcentration"⟩ &&
     (← minority.objectId.toOption) == ⟨"cn.constitution.art4.ethnicMinorities"⟩ &&

@@ -199,7 +199,7 @@ private def rows65 := checkedSites articles article65 fun site index =>
         else ["国家行政机关","、","审判机关","和","检察机关"]
       q.contains agencies &&
         (List.range index.nodes.size).any fun i => (index.nodes[i]?).any fun node => match node.children with
-          | [m,h] => (index.nodes[m]?).any (fun modifier => modifier.row.grammar.attachment == .adjunction) &&
+          | [m,h] => (index.nodes[m]?).any (fun modifier => modifier.row.grammar.adjunction) &&
               q[i]?.any (· == [String.join agencies ++ "的","职务"]) && h > m
           | _ => false
 
@@ -310,7 +310,7 @@ private def checkProhibition (e : Edition) : Bool := Id.run do
   let some refs := group.members.mapM (fun c => c.binding.bind (·.referent)) | return false
   return p.modality == some .prohibition && cid == committee65 &&
     v.cursor.identity == some ⟨"cn.constitution.art65.holdOffice"⟩ && refs == categories65 e &&
-    qualifier.node.row.grammar.attachment == .adjunction && qualifier.node.start ≤ categories.id && categories.id ≤ qualifier.id &&
+    qualifier.node.row.grammar.adjunction && qualifier.node.start ≤ categories.id && categories.id ≤ qualifier.id &&
     head.node.children.isEmpty && head.id > qualifier.id &&
     p.subject.node.start ≤ actor.id && actor.id ≤ p.subject.id && origin.targetKey == ProposalRights.article72.key `proposal
 
