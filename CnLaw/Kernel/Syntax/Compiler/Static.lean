@@ -48,6 +48,29 @@ structure Fields where
 
 def bound (f : Fields) (key : Name) (ty : Option Term) (value : Term) :
     MacroM Fields := do
+  if let some written := ty then
+    let head ← match written with
+      | `(($id:ident)) | `($id:ident) => pure (some id)
+      | _ => pure none
+    if let some t := head then
+      let resolved ← Macro.resolveGlobalName t.getId
+      let makeAlias (target : Ident) (view : Term) := do
+        let edge ← `(Link.alias $(quote key) $(quote target.getId) $view)
+        return { f with names := f.names.push key, references := f.references.push edge }
+      if resolved == [(`CnLaw.Objects.ObjectId, [])] then
+        if let `($id:ident) := value then
+          if !id.getId.getPrefix.isAnonymous && (← Macro.resolveGlobalName id.getId).isEmpty then
+            return ← makeAlias id (← `(AliasView.identity))
+      if resolved == [(`CnLaw.Objects.ObjectRef, [])] then
+        match value with
+        | `((.object $id:ident)) =>
+          if (← Macro.resolveGlobalName id.getId).isEmpty then
+            return ← makeAlias id (← `(AliasView.specific))
+        | `((.category $system:ident $id:ident)) =>
+          if (← Macro.resolveGlobalName id.getId).isEmpty &&
+              (← Macro.resolveGlobalName system.getId).isEmpty then
+            return ← makeAlias id (← `(AliasView.category $(quote system.getId)))
+        | _ => pure ()
   if ty.isNone && value.raw.isIdent then
     let target := value.raw.getId
     if (← Macro.resolveGlobalName target).isEmpty then

@@ -21,12 +21,18 @@ def Readings.valid (r : Readings) : Bool :=
   r.keys.length ≥ 2 && r.keys.all (!·.isAnonymous) && r.keys.Nodup &&
     r.preferred.all (r.keys.contains ·)
 
+/-- The same identity may be used as a specific referent, or as
+a category within an expressly identified classification system. -/
+inductive AliasView where
+  | unchanged | identity | specific | category (system : Lean.Name)
+  deriving DecidableEq
+
 /-- The declared use is retained even when several references happen to
 resolve to the same legal identity. -/
 inductive Link where
   | alternatives (roster : Readings)
   | descendant (localKey target : Lean.Name)
-  | alias (localKey target : Lean.Name)
+  | alias (localKey target : Lean.Name) (view : AliasView := .unchanged)
   | exported (target : Lean.Name)
   | term (target : Lean.Name)
   | temporalConcept (target : Lean.Name)
@@ -175,13 +181,15 @@ abbrev Registry (E : Type) := Archive E Label Bindings
 
 private inductive Definition where
   | atom (value : SourcePayloadBinding)
-  | alias (target : Lean.Name)
+  | alias (target : Lean.Name) (view : AliasView)
 
 private abbrev Definitions := Std.TreeMap Lean.Name (List (ProvisionId × Definition)) Lean.Name.cmp
 
 private def Definitions.addBinding (table : Definitions) (key : ProvisionId)
-    (name : Lean.Name) (d : Definition) : Definitions :=
-  table.insert name ((key,d) :: table.getD name [])
+    (ns name : Lean.Name) (d : Definition) : Definitions :=
+  let table := table.insert name ((key,d) :: table.getD name [])
+  if ns.isAnonymous then table
+  else table.insert (ns ++ name) ((key,d) :: table.getD (ns ++ name) [])
 
 /-- Build only a declaration index, without realizing any time slice.
 Repeated local names need explicit disambiguation outside their sentence. -/
@@ -193,30 +201,37 @@ private def definitions (articles : List (Article E Label Bindings)) : Definitio
       for r in sentence.rows do
         for binding in r.row.value.getD [] do
           if let some name := binding.declaration then
-            table := table.addBinding key name (.atom binding)
+            table := table.addBinding key a.symbols name (.atom binding)
         for link in r.row.grammar.references do
-          if let .alias name target := link then
-            table := table.addBinding key name (.alias target)
+          if let .alias name target view := link then
+            table := table.addBinding key a.symbols name (.alias target view)
   return table
+
+private def resolveAtom (table : Definitions) (caller : ProvisionId) (name : Lean.Name) :
+    Nat → Except Failure SourcePayloadBinding
+  | 0 => .error .conflict
+  | fuel + 1 => do
+    let options := table.getD name []
+    let nearby := options.filter (·.1 == caller)
+    match (if nearby.isEmpty then options else nearby) with
+    | [] => throw .missingEvidence
+    | [(_, .atom value)] => return value
+    | [(owner, .alias target view)] =>
+      let value ← resolveAtom table owner target fuel
+      if view == .unchanged then return value
+      let some id := value.identity | throw .wrongSource
+      match view with
+      | .unchanged => return value
+      | .identity => return ⟨some name, some id, none, none⟩
+      | .specific => return ⟨some name, none, some (.object id), none⟩
+      | .category system =>
+        let some sys := (← resolveAtom table owner system fuel).identity | throw .wrongSource
+        return ⟨some name, none, some (.category sys id), none⟩
+    | _ => throw .conflict
 
 private def resolveDefinition (table : Definitions) (caller : ProvisionId) (name : Lean.Name) :
     Except Failure Bindings := do
-  let mut owner := caller
-  let mut current := name
-  let mut seen : Std.TreeSet Lean.Name Lean.Name.cmp := {}
-  for _ in [:table.size + 1] do
-    if seen.contains current then throw .conflict
-    seen := seen.insert current
-    let options := table.getD current []
-    let nearby := options.filter (·.1 == owner)
-    match (if nearby.isEmpty then options else nearby) with
-    | [] => throw .missingEvidence
-    | [(_, .atom value)] => return [value]
-    | [(next, .alias target)] =>
-      owner := next
-      current := target
-    | _ => throw .conflict
-  throw .conflict
+  return [← resolveAtom table caller name (table.size + 1)]
 
 def registry (reference : E → Option Edition.Reference)
     (corpus : ProvisionId → Edition.Reference → Option Site)
@@ -261,12 +276,12 @@ def Cursor.head (c : Cursor source) : Option (Cursor source) := do
 def Cursor.bound (c : Cursor source) : Except Failure SourcePayloadBinding := do
   let some h := c.head | throw .missingField
   let aliases := h.node.row.grammar.references.filterMap fun link =>
-    match link with | .alias name target => some (name,target) | _ => none
+    match link with | .alias name _ _ => some name | _ => none
   match h.node.row.value, aliases with
   | some [value], [] => return value
-  | none, [(name,target)] =>
+  | none, [name] =>
     unless h.node.row.names.contains name do throw .wrongSource
-    let [value] ← registry.model key target | throw .conflict
+    let [value] ← registry.model key name | throw .conflict
     return value
   | none, [] => throw .missingField
   | _, _ => throw .conflict
@@ -278,8 +293,9 @@ def Cursor.identity (c : Cursor source) : Option Objects.ObjectId := do
   (← c.binding).identity
 
 def Cursor.modality (c : Cursor source) : Option NKind := do
-  let .modality kind ← (← c.binding).meaning | none
-  return kind
+  match (← c.binding).meaning with
+  | some (.modality kind) | some (.simpleEffect kind) | some (.relationalEffect kind _) => some kind
+  | _ => none
 
 def Cursor.operation (c : Cursor source) : Except Failure SourceOperation := do
   let some (.operation op) := (← c.bound).meaning | throw .missingField

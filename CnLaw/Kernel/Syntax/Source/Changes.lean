@@ -144,6 +144,8 @@ structure Article (E G V : Type) where
   domain : Edition.EditionOrdinals E
   scope : Interval
   sentences : List (Sentence G V)
+  /-- Namespace for declaration lookup only. Never used as legal identity. -/
+  symbols : Lean.Name := .anonymous
 
 def Article.key (a : Article E G V) (owner : Lean.Name) : ProvisionId :=
   let localId := a.name.toString

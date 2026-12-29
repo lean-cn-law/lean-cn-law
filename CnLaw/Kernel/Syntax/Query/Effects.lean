@@ -301,12 +301,6 @@ def coordinatedDuring (window : TemporalValidity.ProvisionWindow) (reading : Leg
   let member := LegalModel.TemporalRelation.during window clock reading head kind
   ⟨head, member members.1, member members.2⟩
 
-/-- The reference role is separate from the direction in which observations
-may be recorded. Symmetry is an interpretation, never a lexical default. -/
-inductive Orientation where
-  | directed | symmetric
-  deriving DecidableEq, BEq
-
 structure RelationalModifier where
   reference : SourcePredicateFrame
   orientation : Orientation

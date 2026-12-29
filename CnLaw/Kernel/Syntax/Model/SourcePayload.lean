@@ -1,3 +1,4 @@
+import Linglib.Semantics.ClauseLinking
 import CnLaw.Kernel.Syntax.Reference.PredicativeReference
 import CnLaw.Kernel.Normative.Effect
 import CnLaw.Kernel.Quantitative.QuantityCriteria
@@ -19,6 +20,14 @@ inductive SourceRelationSlot where
   | attribute (key : CnLaw.Objects.ObjectId)
   deriving DecidableEq, BEq
 
+namespace RelationClaims
+/-- The reference role is separate from the direction in which observations
+may be recorded. Symmetry is an interpretation, never a lexical default. -/
+inductive Orientation where
+  | directed | symmetric
+  deriving DecidableEq, BEq
+end RelationClaims
+
 /-- Declarative operators have no curried arguments or author callbacks.
 The arity, if specified, counts property operands, excluding the subject. -/
 inductive SourceOperation where
@@ -32,6 +41,10 @@ not an ObjectId or a grammatical role; the source binding carries the
 actual typed value without relying on a declaration's spelling. -/
 inductive SourceAtomicMeaning where
   | operation (value : SourceOperation)
+  | simpleEffect (value : CnLaw.NKind)
+  | linking (value : Clause.Linking)
+  | orientation (value : RelationClaims.Orientation)
+  | boolean (value : Bool)
   | quantifier (value : ScopeQuantifier)
   | quantity (value : CnLaw.Semantics.ComparisonConditions.QuantityCriterion)
   | quantityMagnitude (value : Nat)
@@ -107,6 +120,18 @@ payload registration as object identity and reference. No lexical default
 or arbitrary coercion supplies a semantic interpretation. -/
 class SourceAtomicValue (Payload : Type) where
   meaning : Payload → SourceAtomicMeaning
+
+instance : SourceAtomicValue Bool where
+  meaning := .boolean
+
+instance : SourceAtomicValue Clause.Linking where
+  meaning := .linking
+
+instance : SourceAtomicValue RelationClaims.Orientation where
+  meaning := .orientation
+
+instance : SourceAtomicValue SimpleNormEffect where
+  meaning effect := .simpleEffect effect.kind
 
 instance : SourceAtomicValue SourceOperation where
   meaning := .operation

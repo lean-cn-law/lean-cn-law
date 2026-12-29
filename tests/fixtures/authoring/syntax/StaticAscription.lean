@@ -332,4 +332,32 @@ private def checkCrossInstrument : Bool := Id.run do
 
 #guard checkCrossInstrument
 
+formalized_article reuse retained_from false where
+  | S definition source 7 "1"
+    | NOUN "甲" => model system : ObjectId := ⟨"classification"⟩ => { explanation := "体系" }
+    | NOUN "乙" => model kind : ObjectId := ⟨"class"⟩ => { explanation := "类别" }
+  | S uses source 7 "2"
+    | NOUN "甲" => model kind : ObjectId := definition.kind => { explanation := "同一身份" }
+    | NOUN "乙" => model particular : ObjectRef := (.object StaticAscriptionFixture.definition.kind) =>
+        { explanation := "特指" }
+    | NOUN "丙" => model group : (ObjectRef) := (.category definition.system definition.kind) =>
+        { explanation := "分类" }
+    | NOUN "丁" => model invalid : ObjectId := uses.group => { explanation := "拒绝分类充当个体" }
+
+private def checkAliasViews : Bool := Id.run do
+  let id := reuse.key `uses
+  let site := {pinned id false with address := .paragraph "2", source := LawSource.SourceText.inEdition (ref false) 7 "2" "甲乙丙丁"}
+  let .ok db := registry (some ∘ ref) (fun _ _ => some site) (fun _ _ => some site) [reuse] | return false
+  let .ok s := select db id (.unique false (ref false)) | return false
+  let .ok kind := query s `uses.kind | return false
+  let .ok obj := query s `uses.particular | return false
+  let .ok group := query s `uses.group | return false
+  let .ok invalid := query s `uses.invalid | return false
+  let .error .wrongSource := invalid.cursor.bound | return false
+  return kind.cursor.identity == some ⟨"class"⟩ &&
+    (obj.cursor.binding.bind (·.referent)) == some (.object ⟨"class"⟩) &&
+    (group.cursor.binding.bind (·.referent)) == some (.category ⟨"classification"⟩ ⟨"class"⟩)
+
+#guard checkAliasViews
+
 end StaticAscriptionFixture

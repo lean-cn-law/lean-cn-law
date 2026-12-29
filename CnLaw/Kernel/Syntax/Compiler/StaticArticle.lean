@@ -95,7 +95,7 @@ private def lowerItem (domain articleScope : Term) (root : Option Term)
   `(Sentence.mk $(quote owner) $numbers $addresses $scope $(quote inserted) $rows $conclusion $note)
 
 /-- A single static declaration per authored article. -/
-def article (domain : Term) (cmd : Syntax) : MacroM (TSyntax `command) := do
+def article (domain : Term) (cmd : Syntax) (ns : Name := .anonymous) : MacroM (TSyntax `command) := do
   let `(formalized_article $name:ident retained_from $first:term $[through $last:term]?
        $[source $root:articleRootSource]? where $items:articleSentenceSpec*) := cmd |
     Macro.throwErrorAt cmd "expected a registered article domain"
@@ -103,6 +103,6 @@ def article (domain : Term) (cmd : Syntax) : MacroM (TSyntax `command) := do
   let numbers ← root.mapM (numbering domain scope)
   let sentences ← items.mapM (lowerItem domain scope numbers)
   let prepared := mkIdentFrom name (Name.mkSimple "articlePreparedWindows")
-  `(def $name := Article.mk ($prepared).family.instrument $(quote name.getId) $domain $scope [$sentences,*])
+  `(def $name := Article.mk ($prepared).family.instrument $(quote name.getId) $domain $scope [$sentences,*] $(quote ns))
 
 end CnLaw.Syntax.Static.Lower

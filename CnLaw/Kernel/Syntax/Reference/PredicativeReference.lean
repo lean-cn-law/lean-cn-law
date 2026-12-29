@@ -10,6 +10,8 @@ inductive PredicativeNominalContent where
   | duringEvent
   /-- The governing predication precedes this actual event. -/
   | beforeEvent
+  /-- The event sets an endpoint for an ongoing predication. -/
+  | untilEvent
   deriving DecidableEq, Repr, Inhabited
 
 namespace Syntax

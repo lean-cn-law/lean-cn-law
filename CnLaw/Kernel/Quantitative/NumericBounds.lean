@@ -5,7 +5,7 @@ import CnLaw.Kernel.Metadata.Declarations
 namespace CnLaw.Semantics.ComparisonConditions
 
 @[legal_auxiliary "通用计量单位，不决定具体法条采用何种单位"] inductive Unit where
-  | calendarDay | workingDay | calendarMonth | calendarYear | count | yuan
+  | calendarDay | workingDay | calendarMonth | calendarYear | completedYear | count | yuan
   deriving DecidableEq, BEq, Repr
 
 abbrev Comparison := CnLaw.NumericComparison true true

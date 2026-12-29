@@ -8,7 +8,8 @@ The ordinal table belongs to the instrument's edition declaration. -/
 @[command_elab formalizedArticleCmd] private def elabFormalizedArticle : CommandElab :=
   adaptExpander fun stx => do
     let domain := mkIdentFrom stx[1] (Name.mkSimple "articleOrdinals")
-    liftMacroM <| Static.Lower.article ⟨domain.raw⟩ stx
+    let ns ← getCurrNamespace
+    liftMacroM <| Static.Lower.article ⟨domain.raw⟩ stx ns
 
 /-- Check resolved locals, so a global or shadowing binder with the same spelling is legal. -/
 elab "selected_scope% " "[" forbidden:ident,* "] " value:term : term => do
