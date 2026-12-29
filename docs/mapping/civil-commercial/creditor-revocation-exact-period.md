@@ -12,7 +12,7 @@
 | 第 541 条 | 公开入口只有在行为日、知悉日、行使日三者均已提供、均合法且时序一致（行使日不早于行为日与知悉日、知悉日不早于行为日）时，才可能返回 `.determined .timely`；缺少任一日、非法日期或时序倒置均不得静默判及时。 | `creditor_revocation_exact_period_timely_requires_complete_facts` |
 | 第 541 条第 2 句 | 五年绝对期间已确定且行使日未超出、但知悉日缺失（`knownDay = none`）时，保持 `.determined .undetermined`（不静默判 `.timely`）。 | `creditor_revocation_exact_period_missing_known_day_within_five_years_undetermined` |
 | 第 541 条第 2 句 | 五年绝对期间计算缺日历数据（`.unknown r`）且知悉日缺失时，原样传播 `.unknown r`。 | `creditor_revocation_exact_period_missing_known_day_five_year_unknown` |
-| 第 541 条第 2 句 | 行为日、知悉日、行使日均合法且时序一致；五年绝对期间已独立届满（行使日晚于该届满日）时，无论一年相对期间缺历（`.missingHolidayData`）、通知冲突（`.scheduleConflict`）或结果如何，均判 `.determined .extinguished`。 | `creditor_revocation_exact_period_five_year_expired_independent_of_one_year` |
+| 第 541 条第 2 句 | 行为日、知悉日、行使日均合法且时序一致；五年绝对期间已独立届满（行使日晚于该届满日）且一年相对期间计算返回未知（含缺历 `.missingHolidayData`、通知冲突 `.scheduleConflict` 等任意 `r`）时，五年期已独立届满仍判 `.determined .extinguished`。 | `creditor_revocation_exact_period_five_year_expired_independent_of_one_year` |
 | 第 541 条第 2 句 | 行为日合法、知悉日缺失（`knownDay = none`）时，五年绝对期间已独立届满的，仍判 `.determined .extinguished`，不因一年期无法核验而退回未定。 | `creditor_revocation_exact_period_five_year_expired_without_known_day` |
 | 第 541 条 | 行为日 `2020-01-01`、知悉日 `2020-01-02`、行使日 `2025-06-01`：五年届满日 `2025-01-01` 超出所给日历覆盖（缺日历），但一年期 `2021-01-02` 已独立届满，判 `.determined .extinguished`。 | `creditor_revocation_exact_period_one_year_short_circuit_witness` |
 | 第 541 条 | 行为日缺失（`none`）、知悉日 `2020-01-02`、行使日 `2023-06-01`：一年期已届满，判 `.determined .extinguished`。 | `creditor_revocation_exact_period_missing_act_day_witness` |

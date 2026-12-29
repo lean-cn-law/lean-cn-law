@@ -243,8 +243,8 @@ theorem creditor_revocation_exact_period_missing_known_day_five_year_unknown
   simp only [he, ha, Bool.not_true, Bool.false_eq_true, ↓reduceIte, hea, hfive]
 
 /-- 全称独立分支定理（第 541 条第 2 句）：行为日、知悉日、行使日均合法且时序一致时，只要五年
-绝对期间自 `actDay` 起已独立计算届满且行使日晚于该届满日，无论一年相对期间的日历是否覆盖、结果
-如何（含缺历 `.missingHolidayData`、通知冲突 `.scheduleConflict`），均判
+绝对期间自 `actDay` 起已独立计算届满且行使日晚于该届满日，而一年相对期间计算返回未知
+（含缺历 `.missingHolidayData`、通知冲突 `.scheduleConflict` 等任意 `r`），五年期已独立届满仍判
 `.determined .extinguished`，不因一年期数据缺失而降级。 -/
 theorem creditor_revocation_exact_period_five_year_expired_independent_of_one_year
     {cal : StatutoryHolidayCalendar} {a k e fiveEnd : Ymd} {policy : HolidayPolicy}
