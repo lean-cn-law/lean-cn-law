@@ -191,6 +191,21 @@ inductive NoticeEvidence where
      (if response.expected m = s then minerResponseScope.expected else []) ++
      (if works.expected h = s then builderWorksScope.expected else [])⟩
 
+/-- 同一工程按第二款录入修建事实，另核第一款的工程范围。
+依次返回第一款义务、义务漏项、第二款下游工程增费。 -/
+@[legal_model] def jointInquiry : LegalModel
+    (Hydraulic → FactStatus → NoticeEvidence → FactStatus → FactStatus × FactStatus × FactStatus) :=
+  ⟨{ source := builderPrecautionsScope.reading.source
+     methods := [.literal, .systematic]
+     conclusion := "通知保护义务及其漏项另核第一款工程范围，工程建设单位的下游增费按第二款独立判断。"
+     scopeNote := "按同一建设工程修建防洪、分流等水工防护设施的事实联查。铁路、公路只是明列的工程，未列举不能据以排除。"
+     supporting := [⟨builderWorksScope.reading.source, .relatedProvision, "功能受影响所需工程的增费承担"⟩]
+     externalFacts := ["修建事实和第一款工程范围分别核定。", "可能影响、事先通知与注意保护情况。",
+       "对下游已建成设施功能的影响，以及由此新建、改建或扩建的需要。"] },
+   fun h projectScope n care =>
+     let first := { h with building := h.building.and projectScope }
+     (precautions.expected first, omission.expected first n care, works.expected h)⟩
+
 theorem plan_status (m : Mining) : plan.expected m = m.crossing := rfl
 
 theorem prevention_status (m : Mining) :
@@ -297,6 +312,84 @@ theorem expansion_despite_care :
       .negated ∧
     works.expected {h with possibleImpact := .undetermined} = .established ∧
     works.expected {h with causedFunctionalImpact := .undetermined} = .undetermined := by
+  decide
+
+/-- 联查各项的成立、否定和待核条件。已同时履行两项要求即可排除漏项。 -/
+theorem joint_inquiry_conditions (h : Hydraulic) (projectScope : FactStatus)
+    (n : NoticeEvidence) (care : FactStatus) :
+    let result := jointInquiry.expected h projectScope n care
+    let required := (h.building = .established ∧ projectScope = .established) ∧
+      h.possibleImpact = .established
+    let excluded := (h.building = .negated ∨ projectScope = .negated) ∨ h.possibleImpact = .negated
+    let missing := required ∧ (prior.expected n = .negated ∨ care = .negated)
+    let clear := excluded ∨ (prior.expected n = .established ∧ care = .established)
+    let payable := h.building = .established ∧ h.causedFunctionalImpact = .established ∧
+      (h.needsNew = .established ∨ h.needsAlteration = .established ∨ h.needsExpansion = .established)
+    let ruledOut := h.building = .negated ∨ h.causedFunctionalImpact = .negated ∨
+      (h.needsNew = .negated ∧ h.needsAlteration = .negated ∧ h.needsExpansion = .negated)
+    (result.1 = .established ↔ required) ∧ (result.1 = .negated ↔ excluded) ∧
+    (result.1 = .undetermined ↔ ¬ required ∧ ¬ excluded) ∧
+    (result.2.1 = .established ↔ missing) ∧ (result.2.1 = .negated ↔ clear) ∧
+    (result.2.1 = .undetermined ↔ ¬ missing ∧ ¬ clear) ∧
+    (result.2.2 = .established ↔ payable) ∧ (result.2.2 = .negated ↔ ruledOut) ∧
+    (result.2.2 = .undetermined ↔ ¬ payable ∧ ¬ ruledOut) := by
+  have duty := precautions_status { h with building := h.building.and projectScope }
+  have missed := omission_status { h with building := h.building.and projectScope } n care
+  simp only [FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff] at duty missed
+  have worksResult := works_status h
+  exact ⟨duty.1, duty.2, FactStatus.eq_undetermined_iff_of_established_negated duty.1 duty.2,
+    missed.1, missed.2, FactStatus.eq_undetermined_iff_of_established_negated missed.1 missed.2,
+    worksResult.1, worksResult.2,
+    FactStatus.eq_undetermined_iff_of_established_negated worksResult.1 worksResult.2⟩
+
+/-- 联查与按款录入一致。第一款范围确认时沿用原记录即可。
+三态费用清单中是否列入建设单位增费，只取决于第二款。 -/
+theorem joint_inquiry_costs (m : Mining) (h : Hydraulic) (projectScope : FactStatus)
+    (n : NoticeEvidence) (care s : FactStatus) :
+    let first := { h with building := h.building.and projectScope }
+    let result := jointInquiry.expected h projectScope n care
+    result = (precautions.expected first, omission.expected first n care, works.expected h) ∧
+    jointInquiry.expected h .established n care =
+      (precautions.expected h, omission.expected h n care, works.expected h) ∧
+    (.builderWorks ∈ costs.expected m h s ↔ result.2.2 = s) := by
+  refine ⟨rfl, ?_, (cost_assignment m h s).2.2.1⟩
+  simp only [jointInquiry, FactStatus.and_established]
+
+/-- 确未通知但已注意保护，扩建需要已查明。给两款套用同一修建状态时，
+三个结果只能一同变化。联查允许第一款范围待核而第二款增费成立。 -/
+theorem joint_inquiry_scope_cases :
+    let h : Hydraulic := ⟨.established, .established, .established, .negated, .negated, .established⟩
+    (∀ b : FactStatus, let single := { h with building := b }
+      (precautions.expected single, omission.expected single .absent .established,
+        works.expected single) = (b, b, b)) ∧
+    (∀ scope : FactStatus, jointInquiry.expected h scope .absent .established =
+      (scope, scope, .established)) ∧
+    jointInquiry.expected h .undetermined (.offset (-1)) .established =
+      (.undetermined, .negated, .established) ∧
+    jointInquiry.expected { h with causedFunctionalImpact := .negated }
+      .established (.offset 0) .established = (.established, .established, .negated) ∧
+    jointInquiry.expected { h with building := .undetermined }
+      .negated .absent .negated = (.negated, .negated, .undetermined) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro b
+    cases b <;> decide
+  · intro scope
+    cases scope <;> decide
+  · decide
+
+/- 两款联查和费用清单都必须保持法源定位，尤其不能将事先义务与增费互换。 -/
+example :
+    plan.provision = ⟨.registered "cn_05_043", "2010-06-25", 46, "1"⟩ ∧
+    prevention.provision = ⟨.registered "cn_05_043", "2010-06-25", 46, "1"⟩ ∧
+    response.provision = ⟨.registered "cn_05_043", "2010-06-25", 46, "2"⟩ ∧
+    precautions.provision = ⟨.registered "cn_05_043", "2010-06-25", 47, "1"⟩ ∧
+    prior.provision = precautions.provision ∧ omission.provision = precautions.provision ∧
+    works.provision = ⟨.registered "cn_05_043", "2010-06-25", 47, "2"⟩ ∧
+    jointInquiry.provision = precautions.provision ∧
+    jointInquiry.supporting.map (·.provision) = [works.provision] ∧
+    costs.provision = prevention.provision ∧
+    costs.supporting.map (·.provision) =
+      [plan.provision, response.provision, works.provision] := by
   decide
 
 end CnLaw.Semantics.Economic.PipelineProtection.ProtectionCosts
