@@ -346,6 +346,25 @@ def Cursor.operation (c : Cursor source) : Except Failure SourceOperation := do
   let some (.operation op) := (← c.bound).meaning | throw .missingField
   return op
 
+/-- A named content occurrence can be nominal or verbal. Its legal position
+and the conduct itself have different identities. -/
+structure AscribedContent (s : Selected registry key) where
+  occurrence : Cursor s
+  action : Objects.ObjectId
+  identity : Objects.ObjectId
+
+private def ascribedContent (member : Cursor source) : Option (AscribedContent source) := do
+  guard (member.node.children.isEmpty &&
+    [.lex .NOUN,.lex .VERB].contains member.node.row.grammar.category)
+  let some bindings := member.node.row.value | none
+  let [act] := bindings.filter (·.referent.isNone) | none
+  let [right] := bindings.filter (·.referent.isSome) | none
+  let action ← act.identity
+  let identity ← right.identity
+  guard (act.meaning.isNone && right.meaning.isNone &&
+    right.referent == some (.object identity) && action != identity)
+  return ⟨member,action,identity⟩
+
 /-- Each ascribed position retains its occurrence and only those modifiers
 whose distribution is established for this member. -/
 structure Position (s : Selected registry key) where
@@ -354,6 +373,39 @@ structure Position (s : Selected registry key) where
   nominal : Cursor s
   kind : NKind
   modifiers : List (Cursor s)
+  content : Option (AscribedContent s) := none
+
+/-- In a coordinated relative clause, position identities belong to the
+individual activities. The single nominal head supplies their shared kind. -/
+private def sharedPositions (frame : Frame source) (verb : Cursor source) :
+    Option (List (Position source)) := do
+  let [acl,head] ← frame.object.children | none
+  guard (frame.object.node.row.grammar.category == .lex .NOUN &&
+    acl.node.row.grammar.adjunction && acl.node.row.grammar.dependency == some .acl &&
+    acl.node.row.grammar.category == .lex .VERB && head.node.children.isEmpty &&
+    head.node.row.grammar.category == .lex .NOUN && head.node.row.grammar.dependency.isNone)
+  guard (!head.node.row.grammar.adjunction && acl.node.row.input.isNone)
+  let values ← head.node.row.value
+  let [kind] := values.filterMap (fun v => match v.meaning with
+    | some (.modality k) => some k | _ => none) | none
+  guard ((kind == .right || kind == .duty) && (values.filter (·.meaning.isSome)).length == 1)
+  let part :: rest := (← acl.children).reverse | none
+  guard (part.node.row.grammar.category == .lex .PART && part.node.children.isEmpty)
+  for ref in part.node.row.grammar.references do
+    let .term target := ref | none
+    guard (head.node.row.names.contains target)
+  let children := rest.reverse
+  let layout ← Cursor.directLayout children fun child =>
+    [.lex .NOUN,.lex .VERB].contains child.node.row.grammar.category
+  guard layout.shared.isEmpty
+  let mut result : List (Position source) := []
+  let mut seen : Std.TreeSet String := {}
+  for index in layout.members do
+    let content ← ascribedContent (← children[index]?)
+    guard (!seen.contains content.identity.key)
+    seen := seen.insert content.identity.key
+    result := ⟨frame.subject,verb,head,kind,[],some content⟩ :: result
+  return result.reverse
 
 /-- Direct coordinated ascription. It does not decide membership, applicability,
 performance or the content of a collective attachment. -/
@@ -361,9 +413,9 @@ def Cursor.ascriptions (c : Cursor source) : Option (List (Position source)) := 
   let frame ← c.frame
   let verb ← frame.predicate.head
   let .ascription .ascribes ← (← verb.binding).meaning | none
-  let group ← frame.object.projectedGroup
+  let some group := frame.object.projectedGroup | return ← sharedPositions frame verb
   group.members.mapM fun member => do
-    return ⟨frame.subject, verb, member, ← member.modality, ← group.modifiersFor member⟩
+    return ⟨frame.subject, verb, member, ← member.modality, ← group.modifiersFor member, none⟩
 
 /-- Choose only the declared reading, preserving ordered, exact target
 occurrences. Absence of a requested key never falls back to the default. -/

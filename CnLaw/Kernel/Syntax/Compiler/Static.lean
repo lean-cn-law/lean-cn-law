@@ -2,6 +2,14 @@ import CnLaw.Kernel.Syntax.Compiler.Address
 import CnLaw.Kernel.Syntax.Tree.Data
 import CnLaw.Kernel.Syntax.Source.Program
 
+namespace CnLaw.LegalModel
+
+/-- Identity of a position whose kind is supplied by its syntactic governor. -/
+structure PositionId where
+  key : String
+
+end CnLaw.LegalModel
+
 /-! One lowering to data, using the existing article grammar. Semantic
 declarations are typechecked at their occurrence. No generated readers. -/
 namespace CnLaw.Syntax.Static
@@ -19,6 +27,11 @@ instance : Encode Objects.ObjectId where
 
 instance : Encode Objects.ObjectRef where
   encode key value := ⟨some key, none, some value, none⟩
+
+instance : Encode LegalModel.PositionId where
+  encode key position :=
+    let id := Objects.ObjectId.ofString position.key
+    ⟨some key, some id, some (.object id), none⟩
 
 instance : Encode LegalModel.NamedNormativePosition where
   encode key value := ⟨some key, some value.identity, some (.object value.identity), some (.modality value.kind)⟩
@@ -401,11 +414,6 @@ def program (domain : Term) (owner : Name) (fields : Fields)
   let root ← row (mkIdent `S) #[] (← `(Shape.branch $(quote children.size))) { fields with names := #[owner] ++ fields.names }
   let all := rows.push (← timed domain root none)
   `(([$all,*] : List (TimedRow Label Bindings)))
-
-def sentence (domain : Term) (owner : Name) (aliases : Array Name)
-    (children : Array (TSyntax `articleIndentedLine)) : MacroM Term := do
-  let rows ← program domain owner {names := aliases} children
-  `(changes $domain $rows)
 
 end Lower
 end CnLaw.Syntax.Static

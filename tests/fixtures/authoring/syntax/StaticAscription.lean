@@ -17,7 +17,8 @@ local macro "inspect_static% " item:articleSentenceSpec : term => do
   unless s.isOfKind `CnLaw.Syntax.articleSourceAddressInForce do Macro.throwErrorAt s "expected sentence"
   let owner := s[2].getId
   let aliases := if s[7].getArgs.isEmpty then #[] else #[owner ++ s[7][1].getId]
-  Lower.sentence (← `(domain)) owner aliases (s[8].getArgs.map (fun c => ⟨c⟩))
+  let rows ← Lower.program (← `(domain)) owner { names := aliases } (s[8].getArgs.map (fun c => ⟨c⟩))
+  `(changes domain $rows)
 
 private def table := inspect_static%
   | S sample source 1 "1" model grant
@@ -63,6 +64,41 @@ private def check (e : Bool) : Bool := Id.run do
 
 #guard check false
 #guard check true
+
+/-- A nominal and a verbal activity share a single normative head.
+The head can supply a duty just as it supplies a right. -/
+private def contents := inspect_static%
+  | S sample source 1 "1"
+    | NOUN "甲" .nsubj => model owner : ObjectId := ⟨"holder"⟩ => { explanation := "合成语义标记" }
+    | VERB
+      | VERB "有" => model predicate : NormativeAscription := .ascribes => { explanation := "合成语义标记" }
+      | NOUN .obj
+        | VERB .adjunction .acl
+          | NOUN "乙" => model first : ObjectId := ⟨"one"⟩ =>
+              model firstPosition : LegalModel.PositionId := ⟨"one.duty"⟩ => { explanation := "合成语义标记" }
+          | CCONJ "和"
+          | VERB "丙" .conj => model second : ObjectId := ⟨"two"⟩ =>
+              model secondPosition : LegalModel.PositionId := ⟨"two.duty"⟩ => { explanation := "合成语义标记" }
+          | PART "的"
+        | NOUN "职责" => model duty : NKind := .duty => { explanation := "合成语义标记", value := .termAtType sample }
+
+private def checkContents (e : Bool) : Bool := Id.run do
+  let .ok timeline := contents | return false
+  let pin := fun x => { site x with
+    source := LawSource.SourceText.inEdition (ref x) 1 "1" "甲有乙和丙的职责" }
+  let .ok db := register (some ∘ ref) (fun _ r => some (pin (r == ref true)))
+    [⟨key, Thunk.mk fun _ => .ok timeline, Except.ok ∘ pin⟩] | return false
+  let .ok s := select db key (.unique e (ref e)) | return false
+  let .ok root := query s `sample | return false
+  let some [a,b] := root.cursor.ascriptions | return false
+  let some x := a.content | return false
+  let some y := b.content | return false
+  return a.kind == .duty && b.kind == .duty && a.nominal.id == b.nominal.id &&
+    a.nominal.typedTarget.toOption.map Cursor.id == some root.id &&
+    x.occurrence.id != y.occurrence.id && x.identity.key == "one.duty" &&
+    y.identity.key == "two.duty" && x.action.key == "one" && y.action.key == "two"
+
+#guard checkContents false && checkContents true
 
 private def targetKey : ProvisionId := ⟨"target"⟩
 private def printed (identity : ProvisionId) (e : Bool) : Site :=
