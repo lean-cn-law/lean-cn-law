@@ -605,5 +605,39 @@ private def selectedDuty5 (e : Edition) : Bool := (show Option Bool from do
   return true).getD false
 #guard History.supportedEditions.all selectedDuty5
 
+
+private def stateAuthorityScope5 (e : Edition) (mutate : Bool) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs).toOption
+  let s ← (db.atEdition (article5.key `complianceDuty) e).toOption
+  let root := (← (query s `complianceDuty).toOption).cursor
+  let _ ← comply root .duty
+  let [(_, [id])] := s.record.tree.index.terms.toList.filter (fun p => p.1.getString! == "stateAuthorityTerm") | none
+  let origin ← Cursor.at? s id
+  let [country,head] ← origin.children | none
+  let head' ← origin.nominalHead.toOption
+  let verb := (← (query s `complianceDuty.compliance).toOption).cursor
+  let frame ← verb.predication.toOption
+  let duty ← frame.classifiedDuty.toOption
+  let klass ← duty.classes.head?
+  guard (origin.spelling == "国家机关" && country.spelling == "国家" && head.spelling == "机关" && head.id == head'.id &&
+    country.node.row.grammar.dependency == some .compound && country.identity == some ⟨"cn-prc"⟩ && head.identity == some ⟨"cn.constitution.art5.stateOrgans"⟩ &&
+    origin.identity == head.identity && klass.head.id == head.id && klass.category == ⟨"cn.constitution.art5.stateOrgans"⟩)
+  let rows := s.record.tree.rows
+  let changed := rows.zipIdx.map fun (row,i) =>
+    if i == country.id then if mutate then {row with grammar.dependency := some .obj}
+      else {row with value := some [⟨none,some ⟨"other-state"⟩,none,none⟩], grammar.references := row.grammar.references.filter (fun l => match l with | .alias .. | .exported _ => false | _ => true)}
+    else row
+  let tree ← certify changed
+  guard (tree.index.text == s.record.tree.index.text && !validate s s.record.site changed)
+  let alternate (key : ProvisionId) (edition : Edition) : Except Failure (CnLaw.Syntax.Static.Record Label Bindings) :=
+    if key == s.record.site.identity && edition == e then .ok ⟨s.record.site,tree⟩ else db.record key edition
+  let modified : Registry Edition := {db with record := alternate}
+  let selected ← (modified.atEdition s.record.site.identity e).toOption
+  let after := (← (query selected `complianceDuty).toOption).cursor
+  return (comply after .duty).isNone
+  ).getD false
+#guard History.supportedEditions.all (fun e => stateAuthorityScope5 e false)
+#guard History.supportedEditions.all (fun e => stateAuthorityScope5 e true)
+
 end CnLaw.ConstitutionArticle5Checks
 CNLAW-END-TESTS -/
