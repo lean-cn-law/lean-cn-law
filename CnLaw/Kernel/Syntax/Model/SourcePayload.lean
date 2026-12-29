@@ -19,10 +19,19 @@ inductive SourceRelationSlot where
   | attribute (key : CnLaw.Objects.ObjectId)
   deriving DecidableEq, BEq
 
+/-- Declarative operators have no curried arguments or author callbacks.
+The arity, if specified, counts property operands, excluding the subject. -/
+inductive SourceOperation where
+  | conjunction | disjunction | negation | booleanComplement
+  | attribution (arity : Option Nat := none)
+  | inProvision
+  deriving DecidableEq, BEq
+
 /-- A value of a recognized, independent legal semantic type. This is
 not an ObjectId or a grammatical role; the source binding carries the
 actual typed value without relying on a declaration's spelling. -/
 inductive SourceAtomicMeaning where
+  | operation (value : SourceOperation)
   | quantifier (value : ScopeQuantifier)
   | quantity (value : CnLaw.Semantics.ComparisonConditions.QuantityCriterion)
   | quantityMagnitude (value : Nat)
@@ -98,6 +107,9 @@ payload registration as object identity and reference. No lexical default
 or arbitrary coercion supplies a semantic interpretation. -/
 class SourceAtomicValue (Payload : Type) where
   meaning : Payload → SourceAtomicMeaning
+
+instance : SourceAtomicValue SourceOperation where
+  meaning := .operation
 
 instance : SourceAtomicValue ScopeQuantifier where
   meaning := .quantifier

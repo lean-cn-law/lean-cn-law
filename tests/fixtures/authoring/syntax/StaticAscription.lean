@@ -271,4 +271,65 @@ private def checkCompetition : Bool := Id.run do
 
 #guard checkCompetition
 
+formalized_article attributed retained_from false where
+  | S predication source 7 "1"
+    | NOUN model qualification : SourceOperation := (.attribution (some 1))
+      | NOUN "甲" .nmod => model feature : ObjectId := ⟨"property"⟩ => { explanation := "限定" }
+      | NOUN "乙" => model owner : ObjectId := ⟨"subject"⟩ => { explanation := "对象" }
+    | NOUN model indirect := localName
+      | NOUN "丙" as localName
+    | NOUN model bad := localName
+      | NOUN "丁"
+
+private def checkLocal : Bool := Id.run do
+  let key := attributed.key `predication
+  let site := {pinned key false with source := LawSource.SourceText.inEdition (ref false) 7 "1" "甲乙丙丁"}
+  let .ok db := registry (some ∘ ref) (fun _ _ => some site) (fun _ _ => some site) [attributed] | return false
+  let .ok s := select db key (.unique false (ref false)) | return false
+  let .ok c := query s `predication.qualification | return false
+  let .ok p := query s `predication.feature | return false
+  let .ok o := query s `predication.owner | return false
+  let .ok right := query s `predication.indirect | return false
+  let .ok wrong := query s `predication.bad | return false
+  let .ok child := right.cursor.descendant `predication.indirect | return false
+  let .error .wrongSource := wrong.cursor.descendant `predication.bad | return false
+  let .ok result := c.cursor.attribution o.cursor [p.cursor] | return false
+  let .error .wrongSource := c.cursor.attribution p.cursor [o.cursor] | return false
+  let .error .wrongSource := c.cursor.attribution o.cursor [child] | return false
+  return result.subject == ⟨"subject"⟩ && result.property == [⟨"property"⟩]
+
+#guard checkLocal
+
+formalized_article transfer retained_from false where
+  | S grant source 7 "1"
+    | NOUN "甲" => use_term other.word as actor => { explanation := "跨法引用" }
+
+formalized_article destinationData retained_from false where
+  | S grant source 7 "1"
+    | NOUN "甲" export_term word => model actor : ObjectId := ⟨"otherIdentity"⟩ =>
+        { explanation := "独立法源" }
+
+private def checkCrossInstrument : Bool := Id.run do
+  let destination := {destinationData with name := transfer.name, instrument := "other"}
+  let id := transfer.key `grant
+  let target := destination.key `grant
+  if id == target then return false
+  let .ok db := registry (some ∘ ref) (fun k _ => some (pinned k false))
+    (fun k _ => some (pinned k false)) [transfer]
+    (fun k _ n => if k == id && n == `other.word then [(target,`grant.word)] else []) | return false
+  let .ok s := select db id (.unique false (ref false)) | return false
+  let .ok hit := query s `grant.actor | return false
+  let other : Edition.Reference := ⟨"other", "independent"⟩
+  let site := {pinned target false with source := LawSource.SourceText.inEdition other 7 "1" "甲"}
+  let .ok dest := registry (fun _ => some other) (fun _ _ => some site) (fun _ _ => some site)
+    [destination] | return false
+  let .error .absent := hit.cursor.resolve `other.word | return false
+  let .error .wrongSource := hit.cursor.resolveIn `other.word dest (.unique false (ref false)) | return false
+  let .error .conflict := hit.cursor.resolveIn `other.word dest .conflictingVersions | return false
+  let .ok link := hit.cursor.resolveIn `other.word dest (.unique false other) | return false
+  return link.origin.identity == some ⟨"otherIdentity"⟩ && link.target.ref == other &&
+    link.target.record.site.identity == target && (evidence hit).site.identity == id
+
+#guard checkCrossInstrument
+
 end StaticAscriptionFixture

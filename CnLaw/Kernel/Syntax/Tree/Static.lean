@@ -25,6 +25,7 @@ def Readings.valid (r : Readings) : Bool :=
 resolve to the same legal identity. -/
 inductive Link where
   | alternatives (roster : Readings)
+  | descendant (localKey target : Lean.Name)
   | alias (localKey target : Lean.Name)
   | exported (target : Lean.Name)
   | term (target : Lean.Name)
@@ -231,6 +232,17 @@ def registry (reference : E → Option Edition.Reference)
 section Legal
 variable {registry : Registry E} {source : Selected registry key}
 
+/-- Local references are restricted to the named subtree and the
+current edition. A sibling with the same type cannot supply a role. -/
+def Cursor.descendant (c : Cursor source) (name : Lean.Name) : Except Failure (Cursor source) := do
+  let refs := c.node.row.grammar.references.filterMap fun link =>
+    match link with | .descendant k t => if k == name then some t else none | _ => none
+  let [target] := refs | throw (if refs.isEmpty then .missingField else .conflict)
+  unless c.node.row.names.contains name do throw .wrongSource
+  let h ← query source target
+  unless c.node.start ≤ h.id && h.id < c.id do throw .wrongSource
+  return h.cursor
+
 /-- Downward projection follows exactly one head. A conjunct, subordinate
 clause, qualifier or competing unmarked head cannot donate a value. -/
 def Cursor.head (c : Cursor source) : Option (Cursor source) := do
@@ -268,6 +280,30 @@ def Cursor.identity (c : Cursor source) : Option Objects.ObjectId := do
 def Cursor.modality (c : Cursor source) : Option NKind := do
   let .modality kind ← (← c.binding).meaning | none
   return kind
+
+def Cursor.operation (c : Cursor source) : Except Failure SourceOperation := do
+  let some (.operation op) := (← c.bound).meaning | throw .missingField
+  return op
+
+/-- The arguments are checked occurrences within the declared clause.
+No function stored at the source node can select extra operands. -/
+def Cursor.attribution (c subject : Cursor source) (properties : List (Cursor source)) :
+    Except Failure (Objects.PropertyAttribution Objects.ObjectId (List Objects.ObjectId)) := do
+  let .attribution arity ← c.operation | throw .missingField
+  if properties.isEmpty || !arity.all (· == properties.length) then throw .invalidTree
+  let ids := subject.id :: properties.map (·.id)
+  unless ids.Nodup do throw .conflict
+  unless ids.all (fun i => c.node.start ≤ i && i < c.id) do throw .wrongSource
+  let some children := c.children | throw .invalidTree
+  let parts := children.filter fun part =>
+    ![UD.UPOS.PUNCT,.CCONJ,.PART].contains part.node.row.grammar.pos
+  let (heads, qualifiers) := parts.partition (·.node.row.grammar.dependency.isNone)
+  unless heads.map (·.id) == [subject.id] && qualifiers.map (·.id) == properties.map (·.id) &&
+      qualifiers.all (fun child => [some UD.DepRel.nmod, some .amod, some .compound, some .acl].contains
+        child.node.row.grammar.dependency) do throw .wrongSource
+  let some holder := subject.identity | throw .missingEvidence
+  let some values := properties.mapM Cursor.identity | throw .missingEvidence
+  return ⟨holder,values⟩
 
 /-- Each ascribed position retains its occurrence and only those modifiers
 whose distribution is established for this member. -/
@@ -311,32 +347,36 @@ def Cursor.referents (c : Cursor source) (choice : Option Lean.Name) :
 
 /-- One checked citation step. Additional steps keep the preceding
 occurrence, so the caller can inspect both sides of every edge. -/
-structure Reference (citing : Cursor source) (written : Lean.Name) where
+structure Citation {D : Type} (citing : Cursor source) (written : Lean.Name)
+    (destination : Registry D) (choice : Edition.WindowLookup D) where
   targetKey : ProvisionId
   term : Lean.Name
-  target : Selected registry targetKey
+  target : Selected destination targetKey
   origin : Cursor target
   cited : Link.exported written ∈ citing.node.row.grammar.references
   resolved : registry.targets key source.edition written = [(targetKey, term)]
-  sameEdition : target.edition = source.edition
-  sameAuthority : target.ref = source.ref
+  selectedAt : choice = .unique target.edition target.ref
   unique : target.record.tree.index.terms[term]? = some [origin.id]
   declared : term ∈ origin.node.row.exports
 
-def Cursor.resolve [DecidableEq E] (citing : Cursor source) (written : Lean.Name) :
-    Except Failure (Reference citing written) := do
+/-- Cross-instrument callers supply the target instrument's own window
+decision. Edition names and effective times are never transferred. -/
+def Cursor.resolveIn {D : Type} [DecidableEq D] (citing : Cursor source) (written : Lean.Name)
+    (destination : Registry D) (choice : Edition.WindowLookup D) :
+    Except Failure (Citation citing written destination choice) := do
   if cited : Link.exported written ∈ citing.node.row.grammar.references then
     match resolved : registry.targets key source.edition written with
     | [] => throw .missingEvidence
     | [(targetKey, term)] =>
-      let target ← select registry targetKey (.unique source.edition source.ref)
-      if same : target.edition = source.edition ∧ target.ref = source.ref then
+      let target ← select destination targetKey choice
+      if source.ref.instrument == target.ref.instrument && source.ref != target.ref then throw .wrongSource
+      if exactChoice : choice = .unique target.edition target.ref then
         match unique : target.record.tree.index.terms[term]? with
         | some [id] =>
           match h : target.record.tree.index.nodes[id]? with
           | some node =>
             if declared : term ∈ node.row.exports then
-              return ⟨targetKey, term, target, ⟨id,node,h⟩, cited, resolved, same.1, same.2, unique, declared⟩
+              return ⟨targetKey, term, target, ⟨id,node,h⟩, cited, resolved, exactChoice, unique, declared⟩
             else throw .invalidTree
           | none => throw .invalidTree
         | none | some [] => throw .missingField
@@ -345,11 +385,19 @@ def Cursor.resolve [DecidableEq E] (citing : Cursor source) (written : Lean.Name
     | _ => throw .conflict
   else throw .wrongSource
 
+abbrev Reference (citing : Cursor source) (written : Lean.Name) :=
+  Citation citing written registry (.unique source.edition source.ref)
+
+def Cursor.resolve [DecidableEq E] (citing : Cursor source) (written : Lean.Name) :
+    Except Failure (Reference citing written) :=
+  citing.resolveIn written registry (.unique source.edition source.ref)
+
 theorem Reference.exact {citing : Cursor source} {written : Lean.Name}
     (link : Reference citing written) :
     registry.corpus link.targetKey source.ref = some link.target.record.site ∧
     link.target.record.tree.index.nodes[link.origin.id]? = some link.origin.node := by
-  exact ⟨link.sameAuthority ▸ link.target.corpus_exact, link.origin.located⟩
+  have same := (Edition.WindowLookup.unique.inj link.selectedAt).2
+  exact ⟨(congrArg (registry.corpus link.targetKey) same).trans link.target.corpus_exact, link.origin.located⟩
 
 /-- A proof package is external to the tree. Every pair has to admit
 a witness with common facts and time but distinct known answers. -/
