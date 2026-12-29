@@ -235,30 +235,36 @@ abbrev Facts := Lean.Name → FactStatus
 
 /-- Interpret only the selected constituent. Its postorder slice is closed
 under children. A phrase input cannot hide another condition or group. -/
-private def combine (row : Row Grammar Value) (children : List (CompiledCondition Facts)) :
-    Except ConditionError (Option (CompiledCondition Facts)) := do
+private def combine {Result : Type} (atom : Lean.Name → Facts → Result)
+    (group : ConditionGrouping → Result → List Result → Result)
+    (row : Row Grammar Value) (children : List (CompiledCondition Facts Result)) :
+    Except ConditionError (Option (CompiledCondition Facts Result)) := do
   match row.input with
   | some input =>
     if row.group.isSome || !children.isEmpty then throw .nonLeafOperand
-    return some ⟨fun facts => facts input, [input]⟩
+    return some ⟨atom input, [input]⟩
   | none =>
     let operation := match row.group, children with
       | none, _ :: _ :: _ => some ConditionGrouping.all
       | op, _ => op
-    CompiledCondition.ofChildren ConditionGrouping.evaluate operation children
+    CompiledCondition.ofChildren group operation children
 
-private structure Scope where
-  premise : CompiledCondition Facts
-  exceptionPlan : Option (CompiledCondition Facts) := none
+private structure Scope (Result : Type) where
+  premise : CompiledCondition Facts Result
+  exceptionPlan : Option (CompiledCondition Facts Result) := none
 
-private def Scope.active (plan : Scope) : CompiledCondition Facts :=
+private def Scope.active (plan : Scope Result)
+    (withException : Result → Result → Result) : CompiledCondition Facts Result :=
   match plan.exceptionPlan with
   | none => plan.premise
   | some exceptionPlan =>
-    ⟨(plan.premise.toRule () (exceptionPlan := some exceptionPlan)).activeStatus,
+    ⟨fun facts => withException (plan.premise.evaluate facts) (exceptionPlan.evaluate facts),
       plan.premise.inputs ++ exceptionPlan.inputs⟩
 
-private def scopeAt (hit : Hit s name) : Except ConditionError Scope := do
+private def scopeAtUsing {Result : Type} (atom : Lean.Name → Facts → Result)
+    (group : ConditionGrouping → Result → List Result → Result)
+    (withException : Result → Result → Result)
+    (hit : Hit s name) : Except ConditionError (Scope Result) := do
   -- Walk backwards over postorder spans. An independent subtree occupies
   -- one child slot but its own conditions belong to its own query.
   let mut stop := hit.id + 1
@@ -273,7 +279,7 @@ private def scopeAt (hit : Hit s name) : Except ConditionError Scope := do
       excluded := excluded.insert node.start i
       stop := node.start
     else stop := i
-  let mut stack : List (Use × Option Scope) := []
+  let mut stack : List (Use × Option (Scope Result)) := []
   for (i, node) in active do
     if i != hit.id && node.row.use == .independent then
       stack := (.independent, none) :: stack
@@ -283,10 +289,10 @@ private def scopeAt (hit : Hit s name) : Except ConditionError Scope := do
     let mut exceptionPlan := none
     for (role, child) in stack.take n do
       match role, child with
-      | .premise, some plan => parts := plan.active :: parts
+      | .premise, some plan => parts := plan.active withException :: parts
       | .exception, some plan =>
         if exceptionPlan.isSome then throw .ungroupedOperands
-        exceptionPlan := some plan.active
+        exceptionPlan := some (plan.active withException)
       | .exception, none => throw .missingOperand
       | _, _ => pure ()
     if let some input := node.row.input then
@@ -294,19 +300,31 @@ private def scopeAt (hit : Hit s name) : Except ConditionError Scope := do
       if target < node.start || target > i then throw .invalidScope
       if let some (_, hi) := excluded.getEntryLE? target then
         if target <= hi then throw .invalidScope
-    let plan ← combine node.row parts
+    let plan ← combine atom group node.row parts
     if plan.isNone && exceptionPlan.isSome then throw .missingOperand
-    let scope := plan.map fun premise => { premise, exceptionPlan : Scope }
+    let scope := plan.map fun premise => { premise, exceptionPlan : Scope Result }
     stack := (node.row.use, scope) :: stack.drop n
   let [(_, some result)] := stack | throw .missingRoot
   let mut seen : Std.TreeSet Lean.Name Lean.Name.cmp := {}
-  for input in result.active.inputs do
+  for input in (result.active withException).inputs do
     if seen.contains input then throw .duplicateInput
     seen := seen.insert input
   return result
 
+private def scopeAt (hit : Hit s name) : Except ConditionError (Scope FactStatus) :=
+  scopeAtUsing (fun input facts => facts input) ConditionGrouping.evaluate
+    (fun premise exception => premise.and exception.not) hit
+
 def interpret (hit : Hit s name) : Except ConditionError (CompiledCondition Facts) :=
-  (scopeAt hit).map Scope.active
+  (scopeAt hit).map fun plan => plan.active (fun premise exception => premise.and exception.not)
+
+/-- Optional structured assessment uses exactly the same source traversal
+as the status-only rule; no second set of attachment or scope rules. -/
+def interpretAssessment (hit : Hit s name) :
+    Except ConditionError (CompiledCondition Facts ConditionAssessment) :=
+  (scopeAtUsing (fun input facts => ConditionAssessment.atom input (facts input))
+    ConditionAssessment.group ConditionAssessment.withException hit).map
+      fun plan => plan.active ConditionAssessment.withException
 
 /-- This interface retains arbitrary facts. Neither a missing condition nor
 invalid syntax is an adverse factual observation. -/

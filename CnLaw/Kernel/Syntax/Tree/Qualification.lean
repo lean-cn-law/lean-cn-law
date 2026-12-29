@@ -626,21 +626,155 @@ def AscribedAction.statutoryConduct (a : AscribedAction s) (event : T)
     ⟨s.record.site,basis.occurrence.id,event,.applicability basis.law (some provision) op person matter⟩,
     ⟨s.record.site,a.predicate.id,event,.qualifiedRelation person op provision matter⟩⟩
 
-/-- Read the actual holder-only condition of the selected ascription. Do
-not discard an outer qualification or guess the meaning of another input. -/
-def AscribedAction.holderEligibility {name : Lean.Name} (a : AscribedAction s)
-    (root : Hit s name) (event : T) (person : ObjectId) (force : FactStatus)
-    (facts : Observations T) [DecidableEq T] : Except Failure FactStatus := do
+/-- An actual typed state of the supplied person, not a relation of the person
+to itself. A branch with a real object uses the ordinary relation keys. -/
+private def Cursor.directQualifiedObject (obj : Cursor s) :
+    Except Failure (ObjectId × List ObjectId) := do
+  let head ← obj.nominalHead
+  let some parts := obj.children | throw .invalidTree
+  if parts.isEmpty then return (← obj.objectId,[])
+  let modifiers := parts.filter (·.id != head.id)
+  unless head.node.children.isEmpty && parts.any (·.id == head.id) &&
+      modifiers.all (fun m => m.node.children.isEmpty &&
+        [some UD.DepRel.nmod,some .amod,some .compound].contains m.node.row.grammar.dependency)
+    do throw .wrongSource
+  return (← head.objectId, ← modifiers.mapM Cursor.objectId)
+
+/-- Read the actual marked group branch. The compiler already projects an
+explicit grouped observation to the named head; it does not observe objects
+of a verbal branch as independent conditions. -/
+private def Cursor.circumstanceDemand (branch : Cursor s) (event : T)
+    (person : ObjectId) : Except Failure (Lean.Name × FactKey T) := do
+  let mut inputs := []
+  for id in [branch.node.start:branch.id+1] do
+    let some c := Cursor.at? s id | throw .invalidTree
+    if let some input := c.node.row.input then inputs := (input,c) :: inputs
+  let [(input,source)] := inputs | throw .missingEvidence
+  let hit ← query s input
+  let some head := branch.head | throw .missingField
+  unless hit.id == head.id && source.id == head.id && head.node.children.isEmpty do throw .wrongSource
+  let op ← head.objectId
+  let role ← match branch.node.row.grammar.category with
+    | .lex .ADJ | .lex .NOUN =>
+      let some parts := branch.children | throw .invalidTree
+      unless parts.isEmpty || (parts.map (·.id) == [head.id]) do throw .wrongSource
+      pure (FactRole.state person op)
+    | .lex .VERB => do
+      let some obj := branch.role .obj | throw .missingField
+      let some parts := branch.children | throw .invalidTree
+      unless parts.map (·.id) == [head.id,obj.id] do throw .wrongSource
+      let (target,qualifiers) ← obj.directQualifiedObject
+      match qualifiers with
+      | [] => pure (FactRole.relation person op target)
+      | [q] => pure (FactRole.qualifiedRelation person op q target)
+      | _ => throw .conflict
+    | _ => throw .wrongSource
+  return (input,⟨s.record.site,head.id,event,role⟩)
+
+/-- A circumstance adjunct carries its own explicitly grouped condition
+under its nominal complement. A lexical conjunction alone is not enough.
+An unhandled adjunct is not silently discarded. -/
+private def Cursor.circumstanceDemands (scope : Cursor s) (event : T) (person : ObjectId) :
+    Except Failure (List (Lean.Name × FactKey T)) := do
+  let g := scope.node.row.grammar
+  unless g.adjunction && g.category == .lex .ADP && g.dependency == some .advmod do throw .wrongSource
+  let some (_,body) := scope.adposition .obl | throw .wrongSource
+  let some parts := body.children | throw .invalidTree
+  let [modifier] := parts.filter (·.node.row.grammar.adjunction) | throw .missingField
+  let head ← body.nominalHead
+  unless parts.map (·.id) == [modifier.id,head.id] do throw .wrongSource
+  let some nested := modifier.children | throw .invalidTree
+  let [group] := nested.filter (·.node.row.group.isSome) | throw .missingField
+  unless nested.all (fun child => child.id == group.id ||
+      (child.node.row.grammar.category == .lex .PART && child.node.children.isEmpty))
+    do throw .wrongSource
+  let some members := group.children | throw .invalidTree
+  let some layout := Cursor.directLayout members (fun part =>
+    [.lex .ADJ,.lex .NOUN,.lex .VERB].contains part.node.row.grammar.category) | throw .wrongSource
+  unless layout.shared.isEmpty do throw .conflict
+  let selected ← layout.members.mapM fun index => do
+    let some member := members[index]? | throw .invalidTree
+    return member
+  selected.mapM (fun branch => branch.circumstanceDemand event person)
+
+/-- Resolve the actual premise plan and exact observation keys from the same
+selected ascription. Condition evaluation remains the common interpreter. -/
+structure AscribedEligibility (T : Type) (Result : Type := FactStatus) where
+  private mk ::
+  plan : CompiledCondition Facts Result
+  demands : List (Lean.Name × FactKey T)
+
+private def AscribedAction.eligibilityUsing {name : Lean.Name} {Result : Type}
+    (a : AscribedAction s)
+    (compile : Hit s name → Except ConditionError (CompiledCondition Facts Result))
+    (root : Hit s name) (event : T) (person : ObjectId) :
+    Except Failure (AscribedEligibility T Result) := do
   let actual ← root.cursor.ascribedAction a.predicate
   unless actual.position.holder.id == a.position.holder.id &&
       actual.position.nominal.id == a.position.nominal.id do throw .wrongSource
   let some parts := root.cursor.children | throw .invalidTree
-  if parts.any (fun part => part.node.row.grammar.adjunction) then throw .missingEvidence
-  let .ok plan := interpret root | throw .wrongSource
+  let .ok plan := compile root | throw .wrongSource
   let some input := a.position.holder.node.row.input | throw .missingEvidence
-  unless plan.inputs == [input] do throw .missingEvidence
   let key ← a.qualifiedHolder event person
-  return force.and ((bindConditionObservations plan [(input,key)]).evaluate facts)
+  let groups ← (parts.filter (·.node.row.grammar.adjunction)).mapM
+    (fun scope => scope.circumstanceDemands event person)
+  let keys := (input,key) :: groups.flatten
+  unless plan.inputs == keys.map Prod.fst do throw .missingEvidence
+  return ⟨plan,keys⟩
+
+def AscribedAction.eligibilityDemands {name : Lean.Name} (a : AscribedAction s)
+    (root : Hit s name) (event : T) (person : ObjectId) :
+    Except Failure (AscribedEligibility T) :=
+  a.eligibilityUsing interpret root event person
+
+def AscribedEligibility.evaluate [DecidableEq T] (d : AscribedEligibility T)
+    (force : FactStatus) (facts : Observations T) : FactStatus :=
+  force.and ((bindConditionObservations d.plan d.demands).evaluate facts)
+
+/-- The same actual grouped condition supplies the source observations and
+prunes only resolved subgroups. The external rule force is not a source atom. -/
+def AscribedAction.assessEligibility {name : Lean.Name} (a : AscribedAction s)
+    (root : Hit s name) (event : T) (person : ObjectId) (force : FactStatus)
+    (facts : Observations T) [DecidableEq T] : Except Failure ConditionAssessment := do
+  let d ← a.eligibilityUsing interpretAssessment root event person
+  let report := (bindConditionObservations d.plan d.demands).evaluate facts
+  let status := force.and report.status
+  return {report with status, pending := if status == .undetermined then report.pending else []}
+
+/-- Shared holder and any recognized source circumstances, with no invented
+actor or discarded adjunct. -/
+def AscribedAction.holderEligibility {name : Lean.Name} (a : AscribedAction s)
+    (root : Hit s name) (event : T) (person : ObjectId) (force : FactStatus)
+    (facts : Observations T) [DecidableEq T] : Except Failure FactStatus := do
+  let d ← a.eligibilityDemands root event person
+  return d.evaluate force facts
+
+/-- The ascribed holder's intransitive activity is observed independently
+of eligibility; the actual person is supplied by the case. -/
+def AscribedAction.intransitiveConduct (a : AscribedAction s) (event : T)
+    (person : ObjectId) : Except Failure (FactKey T) := do
+  unless a.subject.isNone && a.object.isNone && a.modifiers.isEmpty do throw .wrongSource
+  return ⟨s.record.site,a.predicate.id,event,.performance person (← a.predicate.objectId) (.object person)⟩
+
+/-- A single actual thematic participant group belongs to the ascribed
+predicate; each member keeps its own source occurrence and qualified object. -/
+def AscribedAction.participantConduct (a : AscribedAction s) (event : T)
+    (person : ObjectId) (role : ArgumentStructure.ThetaRole) :
+    Except Failure (List (FactKey T)) := do
+  unless a.subject.isNone do throw .wrongSource
+  let some obj := a.object | throw .missingField
+  let [scope] := a.modifiers | throw .missingEvidence
+  let g := scope.node.row.grammar
+  unless g.adjunction && g.category == .lex .ADP && g.dependency == some .advmod do throw .wrongSource
+  let some (prep,body) := scope.adposition .obl | throw .wrongSource
+  unless prep.binding.bind (·.meaning) == some (.participantRole role) do throw .wrongSource
+  let (target,qualifiers) ← obj.directQualifiedObject
+  let op ← a.predicate.objectId
+  let some group := body.projectedGroup | throw .missingEvidence
+  unless group.modifiers.isEmpty do throw .missingEvidence
+  group.members.mapM fun member => do
+    let participant ← (← member.nominalHead).objectId
+    return ⟨s.record.site,member.id,event,.participation person op role participant target qualifiers⟩
 
 /-- Keep the independently sourced applicability and performance even
 when the rule does not apply. -/

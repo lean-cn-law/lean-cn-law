@@ -25,6 +25,9 @@ inductive FactRole where
   | holding (person verb : ObjectId) (category : Option Objects.ObjectRef)
   | assessment (body group standard : ObjectId)
   | statutoryBasis (law provision item : ObjectId)
+  | state (person condition : ObjectId)
+  | participation (person predicate : ObjectId) (role : ArgumentStructure.ThetaRole)
+      (participant target : ObjectId) (qualifiers : List ObjectId)
   deriving DecidableEq
 
 structure FactKey (T : Type) where
@@ -46,7 +49,7 @@ theorem FactKey.read_single [DecidableEq T] (wanted given : FactKey T) (value : 
 
 /-- Bind a verified source condition to its actual observation keys. The
 same three-valued interpreter handles all callers, including absent evidence. -/
-def bindConditionObservations [DecidableEq T] (plan : CompiledCondition Facts)
-    (keys : List (Lean.Name × FactKey T)) : CompiledCondition (Observations T) :=
+def bindConditionObservations {Result : Type} [DecidableEq T] (plan : CompiledCondition Facts Result)
+    (keys : List (Lean.Name × FactKey T)) : CompiledCondition (Observations T) Result :=
   plan.contramap fun facts field => ((keys.lookup field).map (·.read facts)).getD .undetermined
 end CnLaw.Syntax.Static

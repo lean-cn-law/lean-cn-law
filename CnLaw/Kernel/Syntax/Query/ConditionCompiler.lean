@@ -189,16 +189,7 @@ def ConditionalConclusion.established? (answer : ConditionalConclusion Effect) :
     Option (LegalModel Effect) :=
   if answer.status == .established then some answer.candidate else none
 
-private structure Assessment where
-  status : FactStatus
-  observations : List (Lean.Name × FactStatus)
-  pending : List Lean.Name
-
-def Assessment.group (op : ConditionGrouping) (head : Assessment)
-    (rest : List Assessment) : Assessment :=
-  let status := op.evaluate head.status (rest.map (·.status))
-  ⟨status, head.observations ++ rest.flatMap (·.observations),
-    if status == .undetermined then head.pending ++ rest.flatMap (·.pending) else []⟩
+private abbrev Assessment := ConditionAssessment
 
 /-- A condition observation is bound to a source occurrence and its own
 object. Arguments are the actual grammatical arguments of its enclosing
@@ -493,8 +484,7 @@ def ClauseTree.prepareConditions {Component : Type u} (tree : ClauseTree Compone
   | .error problem => .error problem
   | .ok (path, part, subject) => do
     let owner := subject.bind fun (address, key) => (tree.subtreeAt address).map (key, ·)
-    let plan ← evidence.compile part Assessment.group (subject := owner) (source := tree) fun key value =>
-      ⟨value, [(key, value)], if value == .undetermined then [key] else []⟩
+    let plan ← evidence.compile part ConditionAssessment.group (subject := owner) (source := tree) ConditionAssessment.atom
     return (path, subject, plan)
 
 /-- Compile the actual source pairs of an object-addressed rule. This is

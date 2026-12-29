@@ -33,6 +33,38 @@ def ConditionGrouping.evaluate (group : ConditionGrouping)
   | .all => rest.foldl FactStatus.and first
   | .any => rest.foldl FactStatus.or first
 
+/-- Status and the source observations needed to explain an unresolved
+condition. Resolved subgroups contribute no pending premises. -/
+structure ConditionAssessment where
+  status : FactStatus
+  observations : List (Lean.Name × FactStatus)
+  pending : List Lean.Name
+  deriving BEq
+
+namespace ConditionAssessment
+
+def atom (input : Lean.Name) (status : FactStatus) : ConditionAssessment :=
+  ⟨status, [(input,status)], if status == .undetermined then [input] else []⟩
+
+def group (op : ConditionGrouping) (head : ConditionAssessment)
+    (rest : List ConditionAssessment) : ConditionAssessment :=
+  let status := op.evaluate head.status (rest.map (·.status))
+  ⟨status, head.observations ++ rest.flatMap (·.observations),
+    if status == .undetermined then head.pending ++ rest.flatMap (·.pending) else []⟩
+
+def withException (premise exception : ConditionAssessment) : ConditionAssessment :=
+  group .all premise [group (.not .all) exception []]
+
+/-- An assessment is the same truth algebra with additional observations. -/
+theorem group_status (op : ConditionGrouping) (head : ConditionAssessment)
+    (rest : List ConditionAssessment) :
+    (group op head rest).status = op.evaluate head.status (rest.map (·.status)) := rfl
+
+theorem exception_status (premise exception : ConditionAssessment) :
+    (withException premise exception).status = premise.status.and exception.status.not := rfl
+
+end ConditionAssessment
+
 /-- Combine the resolved children of one source node in source order. -/
 def CompiledCondition.ofChildren {Facts Result Input Op : Type}
     (applyGroup : Op → Result → List Result → Result) (group : Option Op)
@@ -71,8 +103,8 @@ def CompiledCondition.combine (left : CompiledCondition A)
 
 /-- Read a requirement from a larger case without changing its input identities.
 The same case can provide distinct evidence for the main plan and its exception. -/
-def CompiledCondition.contramap (plan : CompiledCondition Facts) (read : Case → Facts) :
-    CompiledCondition Case :=
+def CompiledCondition.contramap {Result Input : Type} (plan : CompiledCondition Facts Result Input) (read : Case → Facts) :
+    CompiledCondition Case Result Input :=
   ⟨plan.evaluate ∘ read, plan.inputs⟩
 
 /-- Both observations must be made in the same context. The caller
