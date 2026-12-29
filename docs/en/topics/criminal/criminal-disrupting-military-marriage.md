@@ -18,7 +18,9 @@ Article 259 of the Criminal Law provides: knowingly cohabiting with or marrying 
 
 ## Examples and boundaries
 
-- Knows + cohabits → elements established; knows + marries → established; does not know → negated; both cohabits and marries negated → negated; cohabits undetermined with marries negated → undetermined.
+- When knowledge of the spouse’s status is established, either cohabitation without marriage or marriage without cohabitation satisfies Article 259(1).
+- The elements fail if knowledge is ruled out or if both cohabitation and marriage are ruled out.
+- The result remains undetermined when knowledge is established, marriage is ruled out and cohabitation is uncertain. It also remains undetermined when both acts are established but knowledge is uncertain.
 - Month bounds: 5 negated, 6 and 36 established, 37 negated.
 - Exploits official authority + coercion + intercourse → referral established; exploits a subordinate relationship + coercion + intercourse → established; both negated → negated; authority undetermined with subordinate relationship negated → undetermined.
 
@@ -34,5 +36,5 @@ Article 259 of the Criminal Law provides: knowingly cohabiting with or marrying 
 - `lake build CnLaw.Semantics.Criminal.GeneralProvisions.DisruptingMilitaryMarriageCrime` passes.
 - `python scripts/check_semantics_conformance.py --base origin/main` reports 0 structural issues for this module.
 - Every model has both `.established` and `.negated` characterizations (`*_negated_iff`); together they exhaust the three values.
-- `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/DisruptingMilitaryMarriageCrime.lean --check-downstream` generated 24 candidates (24 valid, 0 invalid), killed 24/24 and left 0 survivors.
+- `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/DisruptingMilitaryMarriageCrime.lean --check-downstream` selected 24 of 37 candidate mutations locally. All 24 were valid and all were detected.
 - `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.

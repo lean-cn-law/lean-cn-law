@@ -18,7 +18,9 @@
 
 ## 算例与边界
 
-- 明知 + 同居 → 构成要件成立；明知 + 结婚 → 成立；非明知 → 否定；同居与结婚均否定 → 否定；同居未定且结婚否定 → 未定。
+- 明知对方是现役军人的配偶时，只同居未结婚、只结婚未同居，两种情形都满足第1款要件。
+- 明知要件明确不成立，或者同居和结婚均明确不成立时，第1款要件不成立。
+- 已确认明知，结婚被否定、同居仍待核时，结果未定。同居和结婚均已确认、明知仍待核时，结果也未定。
 - 月数边界：5 个月否定、6 与 36 个月成立、37 个月否定。
 - 利用职权 + 胁迫 + 奸淫 → 转致成立；利用从属关系 + 胁迫 + 奸淫 → 成立；二者均否定 → 否定；职权未定且从属关系否定 → 未定。
 
@@ -34,5 +36,5 @@
 - `lake build CnLaw.Semantics.Criminal.GeneralProvisions.DisruptingMilitaryMarriageCrime`：通过。
 - `python scripts/check_semantics_conformance.py --base origin/main`：本模块 0 项架构问题。
 - 每个模型均给出 `.established` 与 `.negated` 双充要刻画（`*_negated_iff`），二者合起来穷尽三值。
-- `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/DisruptingMilitaryMarriageCrime.lean --check-downstream`：生成 24 个候选（24 有效、0 无效），拦截 24/24，存活 0 个。
+- `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/DisruptingMilitaryMarriageCrime.lean --check-downstream`：本地从 37 个候选变异中抽取 24 个，全部有效且全部检出。
 - 公开定理的 `#print axioms` 仅使用 `propext`、`Classical.choice`、`Quot.sound`。
