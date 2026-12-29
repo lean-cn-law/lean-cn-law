@@ -84,6 +84,13 @@ theorem art64_accounting_non_exception_pair :
     accountingRule.expected [.medical, .pension] .established = .established ∧
     accountingRule.expected [.maternity, .unemployment] .established = .established := by decide
 
+/-- 例外范围不得扩张到工伤等非例外险种：医保与工伤、生育与工伤合并均仍违反。 -/
+theorem art64_accounting_work_injury_excluded :
+    accountingRule.expected [.medical, .workInjury] .established = .established ∧
+    accountingRule.expected [.maternity, .workInjury] .established = .established ∧
+    accountingRule.expected [.medical, .maternity, .workInjury] .established = .established := by
+  decide
+
 theorem art64_accounting_three_funds :
     accountingRule.expected [.medical, .maternity, .pension] .established = .established ∧
     accountingRule.expected [.medical, .pension, .unemployment] .established = .established := by
@@ -269,15 +276,18 @@ theorem art66_separate_no_breach_iff (p j e c : FactStatus) :
        .relatedProvision,
        "《预算法》第11条第2款一般规则：按照统筹层次和社会保险项目分别编制，做到收支平衡；社保法第66条对医保与生育保险预算合并编制设特别例外。"⟩]
      methods := [.literal, .systematic]
-     conclusion := "例外成立时，仅「项目不同」维度不判混编，统筹层次维度继续按一般规则核对；其余情形与预算法 insuranceReview 一般规则一致，两法不冲突。"
-     scopeNote := "仅通过适配器组合既有预算法模型，不修改预算法模型，不覆盖其输出，也不宣布两法存在矛盾。例外不成立或待核时输出与 insuranceReview 完全一致。"
+     conclusion := "例外成立时，仅「项目不同」维度不判混编，统筹层次维度继续按一般规则核对；例外不成立时与预算法 insuranceReview 一般规则一致；例外待核时保留待核，跨层次确定混编仍直接判违反。两法不冲突。"
+     scopeNote := "仅通过适配器组合既有预算法模型，不修改预算法模型，不覆盖其输出，也不宣布两法存在矛盾。例外不成立时输出与 insuranceReview 完全一致；例外待核时一般规则初筛不足以确定混编的组合保留待核（跨层次且合编仍确定违反）。"
      externalFacts := ["统筹层次是否不同", "社会保险项目是否不同", "是否不加区分合编预算", "所审预算是否收支平衡", "是否属于医保与生育保险合并编制例外"] },
    fun levelDifferent projectDifferent pooled balanced exceptionApplies =>
      match exceptionApplies with
      | .established =>
        let mixed := levelDifferent.and pooled
        (mixed, mixed.not.and balanced)
-     | _ =>
+     | .undetermined =>
+       let mixed := (levelDifferent.or (projectDifferent.and exceptionApplies.not)).and pooled
+       (mixed, mixed.not.and balanced)
+     | .negated =>
        CnLaw.Semantics.Budget.Compilation.insuranceReview.expected
          levelDifferent projectDifferent pooled balanced⟩
 
@@ -304,6 +314,20 @@ theorem art66_exception_undetermined_status :
     (insuranceBudgetReview.expected .undetermined .established .established .established
       .established).2 = .undetermined := by
   simp [insuranceBudgetReview]
+  decide
+
+/-- 按统筹层次设立预算：层次事实待核时违反状态保持待核，不得塌缩为否定或成立。 -/
+theorem art66_perLevel_unknown_pending (j e c : FactStatus) :
+    (budgetCompilation.expected .undetermined j e c).perLevelViolation = .undetermined := by
+  simp [budgetCompilation, FactStatus.not]
+
+/-- 例外待核的同层次对照与跨层次确定混编：前者保留待核，后者仍直接成立。 -/
+theorem art66_exception_unknown_cases :
+    insuranceBudgetReview.expected .negated .established .established .established .undetermined =
+      (.undetermined, .undetermined) ∧
+    insuranceBudgetReview.expected .established .established .established .established .undetermined =
+      (.established, .negated) := by
+  simp [insuranceBudgetReview, CnLaw.Semantics.Budget.Compilation.insuranceReview]
   decide
 
 /-- 不同统筹层次：例外仅豁免项目维度，统筹层次不同且合编仍判混编。 -/
