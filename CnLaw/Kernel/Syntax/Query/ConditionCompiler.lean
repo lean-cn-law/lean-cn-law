@@ -867,24 +867,6 @@ def RelationClaims.inScope [BEq Actor] [BEq Action] [BEq Matter]
   if actor == subject && members.any (fun entry => entry.1 == action && entry.2.1 == matter)
   then some (rule.activeStatus (.established, facts matter)) else none
 
-/-- Case facts, independently of the source's legal structure. Additional
-roles describe this same event (for example its method or instrument).
-They cannot replace another case's actor, action or matter. -/
-structure RelationClaims.ActionCase where
-  event : ObjectId
-  actor : ObjectId
-  action : ObjectId
-  matter : ObjectId
-  additionalRoles : List (ObjectId × ObjectId) := []
-
-def RelationClaims.ActionCase.roles? (Case : ActionCase) :
-    Option (List (ObjectId × ObjectId)) := do
-  let roles := [(⟨"role.event"⟩, Case.event), (⟨"role.actor"⟩, Case.actor),
-    (⟨"role.action"⟩, Case.action), (⟨"role.matter"⟩, Case.matter)] ++ Case.additionalRoles
-  let keys := roles.map Prod.fst
-  guard (keys.eraseDups.length == keys.length)
-  return roles
-
 /-- Match the source-derived actor and action–object membership first.
 Each condition of the actual rule is then queried against the *same*
 dated case roles. The author does not reassemble a role list per condition. -/

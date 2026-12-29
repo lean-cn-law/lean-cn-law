@@ -9,6 +9,24 @@ namespace RelationClaims
 
 open CnLaw.Objects (ObjectId ObjectRef TemporalObjectRelation)
 
+/-- Case facts, independently of the source's legal structure. Additional
+roles describe this same event (for example its method or instrument).
+They cannot replace another case's actor, action or matter. -/
+structure ActionCase where
+  event : ObjectId
+  actor : ObjectId
+  action : ObjectId
+  matter : ObjectId
+  additionalRoles : List (ObjectId × ObjectId) := []
+
+def ActionCase.roles? (Case : ActionCase) :
+    Option (List (ObjectId × ObjectId)) := do
+  let roles := [(⟨"role.event"⟩, Case.event), (⟨"role.actor"⟩, Case.actor),
+    (⟨"role.action"⟩, Case.action), (⟨"role.matter"⟩, Case.matter)] ++ Case.additionalRoles
+  let keys := roles.map Prod.fst
+  guard (keys.eraseDups.length == keys.length)
+  return roles
+
 /-- A relation vocabulary and independent observations for one query instant. -/
 structure EvidenceAt (Instant : Type) where
   instant : Instant
@@ -18,11 +36,14 @@ structure EvidenceAt (Instant : Type) where
   readingApplies : ConceptReading → Instant → Bool
 
 /-- Do not silently choose between competing applicable readings. -/
-def EvidenceAt.hasUniqueMeaning (evidence : EvidenceAt Instant) (key : ObjectId) : Bool :=
+def EvidenceAt.reading? (evidence : EvidenceAt Instant) (key : ObjectId) : Option ConceptReading :=
   match (evidence.definitions.filter (·.id == key)).flatMap
       (fun definition => definition.meaningsAt evidence.readingApplies evidence.instant) with
-  | [_] => true
-  | _ => false
+  | [reading] => some reading
+  | _ => none
+
+def EvidenceAt.hasUniqueMeaning (evidence : EvidenceAt Instant) (key : ObjectId) : Bool :=
+  (evidence.reading? key).isSome
 
 /-- Resolve the dated relation meaning before consulting its role-bound evidence. -/
 def EvidenceAt.answer (evidence : EvidenceAt Instant) (key : ObjectId)
