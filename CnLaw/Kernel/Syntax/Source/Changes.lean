@@ -106,7 +106,7 @@ is read independently on every edition, even when text is unchanged. -/
 structure Entry (E G V : Type) where
   identity : ProvisionId
   plan : Thunk (Except Failure (Changes E G V))
-  declared : E → Option Site
+  declared : E → Except Failure Site
 
 def register (reference : E → Option Edition.Reference)
     (corpus : ProvisionId → Edition.Reference → Option Site)
@@ -124,7 +124,62 @@ def register (reference : E → Option Edition.Reference)
       let some entry := table[key.key]? | throw .absent
       let changes ← entry.plan.get
       let tree ← changes.treeAt edition
-      let some site := entry.declared edition | throw .missingEvidence
+      let site ← entry.declared edition
       return ⟨site, tree⟩ }
+
+/-- Printed numbering and paragraph paths change independently. -/
+structure Sentence (G V : Type) where
+  owner : Lean.Name
+  numbers : List (Interval × ArticleId)
+  addresses : List (Interval × LawSource.ArticlePosition)
+  scope : Interval
+  inserted : Bool
+  rows : List (TimedRow G V)
+  conclusion : Option String := none
+  scopeNote : Option String := none
+
+structure Article (E G V : Type) where
+  name : Lean.Name
+  domain : Edition.EditionOrdinals E
+  scope : Interval
+  sentences : List (Sentence G V)
+
+def Article.key (a : Article E G V) (owner : Lean.Name) : ProvisionId :=
+  ⟨(a.name ++ owner).toString⟩
+
+private def choose {α : Type} (values : List (Interval × α)) (i : Nat) : Except Failure α :=
+  match values.filter (·.1.contains i) with
+  | [] => .error .absent
+  | [(_, x)] => .ok x
+  | _ => .error .conflict
+
+/-- The independent position witness is keyed by stable sentence and
+edition. Neither the text nor the source digest comes from the tree. -/
+def Article.entries (a : Article E G V) (pin : ProvisionId → E → Option Site) :
+    Except Failure (List (Entry E G V)) := do
+  let valid := fun (w : Interval) => w.first ≤ w.last && w.last < a.domain.size
+  if !valid a.scope || a.sentences.isEmpty then throw .invalidTree
+  let mut entries : List (Entry E G V) := []
+  for s in a.sentences do
+    if !valid s.scope || s.numbers.isEmpty || s.addresses.isEmpty ||
+        !s.numbers.all (valid ·.1) || !s.addresses.all (valid ·.1) then throw .invalidTree
+    let key := a.key s.owner
+    let declared : E → Except Failure Site := fun (e : E) => do
+      let some i := a.domain.ordinal? e | throw Failure.missingEvidence
+      if !(a.scope.contains i && s.scope.contains i) then throw Failure.absent
+      let number ← choose s.numbers i
+      let path ← choose s.addresses i
+      let some site := pin key e | throw Failure.missingEvidence
+      if site.position.article != number || site.address != path then throw Failure.wrongSource
+      pure site
+    entries := ⟨key, Thunk.mk fun _ => changes a.domain s.rows, declared⟩ :: entries
+  return entries.reverse
+
+def registry (reference : E → Option Edition.Reference)
+    (corpus : ProvisionId → Edition.Reference → Option Site)
+    (pin : ProvisionId → E → Option Site) (articles : List (Article E G V))
+    (targets : ProvisionId → E → Lean.Name → List (ProvisionId × Lean.Name) := fun _ _ _ => []) :
+    Except Failure (Archive E G V) := do
+  register reference corpus (← articles.mapM (·.entries pin)).flatten targets
 
 end CnLaw.Syntax.Static

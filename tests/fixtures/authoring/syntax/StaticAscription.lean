@@ -1,4 +1,4 @@
-import CnLaw.Kernel.Syntax.Compiler.Static
+import CnLaw.Kernel.Syntax.Compiler.StaticArticle
 
 /-! Synthetic same-grammar ascription. The local harness feeds the existing
 sentence parser to the data lowering without registering an author command. -/
@@ -40,7 +40,7 @@ private def site (e : Bool) : Site :=
 private def check (e : Bool) : Bool := Id.run do
   let .ok timeline := table | return false
   let .ok db := register (some ∘ ref) (fun _ r => some (site (r == ref true)))
-    [⟨key, Thunk.mk fun _ => .ok timeline, some ∘ site⟩] | return false
+    [⟨key, Thunk.mk fun _ => .ok timeline, Except.ok ∘ site⟩] | return false
   let .ok s := select db key (.unique e (ref e)) | return false
   let .ok hit := query s `sample.grant | return false
   let some positions := hit.cursor.ascriptions | return false
@@ -78,8 +78,8 @@ private def citePlan : List (TimedRow Label Bindings) :=
 
 private def checkLink (e duplicate : Bool) : Bool := Id.run do
   let entries : List (Entry Bool Label Bindings) :=
-    [⟨key, Thunk.mk fun _ => changes domain citePlan, some ∘ printed key⟩,
-     ⟨targetKey, Thunk.mk fun _ => changes domain (termPlan duplicate), some ∘ printed targetKey⟩]
+    [⟨key, Thunk.mk fun _ => changes domain citePlan, Except.ok ∘ printed key⟩,
+     ⟨targetKey, Thunk.mk fun _ => changes domain (termPlan duplicate), Except.ok ∘ printed targetKey⟩]
   let .ok db := register (some ∘ ref) (fun id r => some (printed id (r == ref true))) entries
     (fun id _ name => if id == key && name == `short then [(targetKey,`source.term)] else [])
     | return false
@@ -113,7 +113,7 @@ private def readings := inspect_static%
 private def checkReadings : Bool := Id.run do
   let here := { site false with source := LawSource.SourceText.inEdition (ref false) 1 "1" "甲乙其" }
   let .ok db := register (some ∘ ref) (fun _ _ => some here)
-    [⟨key, Thunk.mk fun _ => readings, fun _ => some here⟩] | return false
+    [⟨key, Thunk.mk fun _ => readings, fun _ => .ok here⟩] | return false
   let .ok s := select db key (.unique false (ref false)) | return false
   let .ok hit := query s `alternatives.pronoun | return false
   let .ok [single] := hit.cursor.referents none | return false
@@ -149,5 +149,45 @@ private def checkEvents : Bool := Id.run do
     h.grammar.dependency.isNone && k.grammar.dependency == some .appos
 
 #guard checkEvents
+
+local macro "inspect_article% " cmd:command : command => do
+  Lower.article (← `(domain)) cmd
+
+inspect_article% formalized_article shifted retained_from false
+  source 7 retained_from false through false
+  source 8 retained_from true where
+  | S same source "1" retained_from false through false
+      source "2" retained_from true
+    | NOUN "甲"
+  | S late source "2" ({ conclusion := "限定", scopeNote := "仅后版" }) inserted_from true
+    | NOUN "甲"
+
+inspect_article% formalized_article marked retained_from false where
+  | S grant source 7 "1" model kind : NKind := .right
+    | NOUN "甲"
+
+private def pinned (id : ProvisionId) (e : Bool) : Site :=
+  let n : ArticleId := if e then 8 else 7
+  let p := if e then "2" else "1"
+  ⟨id, ⟨"case","fixture-digest", n, [if e then 2 else 1, if id == shifted.key `late then 2 else 1]⟩,
+    .paragraph p, LawSource.SourceText.inEdition (ref e) n p "甲"⟩
+
+private def checkArticle : Bool := Id.run do
+  let corpus := fun id r => some (pinned id (r == ref true))
+  let .ok db := registry (some ∘ ref) corpus (fun id e => some (pinned id e)) [shifted,marked] | return false
+  let .ok _ := select db (shifted.key `same) (.unique false (ref false)) | return false
+  let .ok _ := select db (shifted.key `same) (.unique true (ref true)) | return false
+  let .error .absent := select db (shifted.key `late) (.unique false (ref false)) | return false
+  let .ok _ := select db (shifted.key `late) (.unique true (ref true)) | return false
+  let .ok s := select db (marked.key `grant) (.unique false (ref false)) | return false
+  let .ok hit := query s `grant.kind | return false
+  let .error .wrongSource := select db (marked.key `grant) (.unique true (ref true)) | return false
+  let .ok swapped := registry (some ∘ ref) corpus
+    (fun id e => some {pinned id e with position := (pinned (shifted.key `late) e).position}) [shifted]
+    | return false
+  let .error .wrongSource := select swapped (shifted.key `same) (.unique true (ref true)) | return false
+  return hit.cursor.modality == some .right
+
+#guard checkArticle
 
 end StaticAscriptionFixture

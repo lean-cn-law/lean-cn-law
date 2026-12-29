@@ -29,7 +29,7 @@ instance : Encode (LegalModel.TemporalConcept Objects.ObjectId) where
 namespace Lower
 abbrev Term := TSyntax `term
 
-private structure Fields where
+structure Fields where
   names : Array Name := #[]
   exports : Array Name := #[]
   references : Array Term := #[]
@@ -46,7 +46,7 @@ private structure Fields where
   input : Option Name := none
   distribution : Option Term := none
 
-private def bound (f : Fields) (key : Name) (ty : Option Term) (value : Term) :
+def bound (f : Fields) (key : Name) (ty : Option Term) (value : Term) :
     MacroM Fields := do
   let v ← match ty with
     | some t => `(($value : $t))
@@ -350,13 +350,18 @@ private partial def emit (domain : Term) (owner : Name) (raw : TSyntax `articleI
 
 /-- Emit one data plan with sparse local changes. The source owner and its
 root names are supplied after resolving the article address. -/
-def sentence (domain : Term) (owner : Name) (aliases : Array Name)
+def program (domain : Term) (owner : Name) (fields : Fields)
     (children : Array (TSyntax `articleIndentedLine)) : MacroM Term := do
   let rows ← children.foldlM (fun acc child =>
     emit domain owner ⟨normalizeArticleReviewOrder child.raw⟩ acc false) #[]
-  let root ← row (mkIdent `S) #[] (← `(Shape.branch $(quote children.size))) { names := #[owner] ++ aliases }
+  let root ← row (mkIdent `S) #[] (← `(Shape.branch $(quote children.size))) { fields with names := #[owner] ++ fields.names }
   let all := rows.push (← timed domain root none)
-  `(changes $domain ([$all,*] : List (TimedRow Label Bindings)))
+  `(([$all,*] : List (TimedRow Label Bindings)))
+
+def sentence (domain : Term) (owner : Name) (aliases : Array Name)
+    (children : Array (TSyntax `articleIndentedLine)) : MacroM Term := do
+  let rows ← program domain owner {names := aliases} children
+  `(changes $domain $rows)
 
 end Lower
 end CnLaw.Syntax.Static
