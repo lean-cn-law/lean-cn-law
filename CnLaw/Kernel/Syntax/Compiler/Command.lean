@@ -10,4 +10,13 @@ The ordinal table belongs to the instrument's edition declaration. -/
     let domain := mkIdentFrom stx[1] (Name.mkSimple "articleOrdinals")
     liftMacroM <| Static.Lower.article ⟨domain.raw⟩ stx
 
+/-- Check resolved locals, so a global or shadowing binder with the same spelling is legal. -/
+elab "selected_scope% " "[" forbidden:ident,* "] " value:term : term => do
+  let e ← instantiateMVars (← Elab.Term.elabTermAndSynthesize value none)
+  for id in forbidden.getElems do
+    if let some decl := (← getLCtx).findFromUserName? id.getId then
+      if e.containsFVar decl.fvarId then
+        logErrorAt id m!"model cannot read {id} outside this phrase"
+  return e
+
 end CnLaw.Syntax

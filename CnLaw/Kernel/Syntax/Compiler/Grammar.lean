@@ -273,4 +273,67 @@ def collectionLink? (parent child : TSyntax `articleIndentedLine) :
     guard (explicit || simpleCoordination children)
   return (id, pos, text)
 
+/-- The final coordinator joins the two direct neighbours. An earlier
+optional member does not change either endpoint. A dated coordinator
+may also accompany a final member with exactly the same window. -/
+def finalCoordinator (children : Array (TSyntax `articleIndentedLine)) (index : Nat)
+    (window : Option (TSyntax `articleNodeWindow) := none) : Bool := Id.run do
+  unless index > 0 && index + 2 <= children.size &&
+      (children.extract (index + 2) children.size).all (fun c =>
+        c.raw[1].getId == `PUNCT && hasStablePrinting c) &&
+      children[index]!.raw[1].getId == `CCONJ &&
+      (children.filter (·.raw[1].getId == `CCONJ)).size == 1 do return false
+  let right := children[index + 1]!
+  unless directConjunct right do return false
+  let i := if children[index - 1]!.raw[1].getId == `PUNCT then 2 else 1
+  if index < i then return false
+  let left := children[index - i]!
+  unless left.raw[1].getId != `PUNCT && hasStablePrinting left do return false
+  if hasStablePrinting right then return true
+  let some window := window | return false
+  let `(articleIndentedLine| | $_:ident $_:str . $_:ident $w:articleNodeWindow $[=> $_:term]?) := right
+    | return false
+  return w.raw == window.raw
+
+/-- A dated connective in an already checked logical condition group
+belongs to the two actual adjacent operands. A connective may disappear
+with either operand, but cannot remain when neither neighbouring operand
+is selected. It supplies no additional condition or model. -/
+def windowedConditionCoordinator (children : Array (TSyntax `articleIndentedLine))
+    (operands : Array Bool) (index : Nat) (window : TSyntax `articleNodeWindow) : Bool := Id.run do
+  unless index > 0 && index + 1 < children.size &&
+      children[index]!.raw[1].getId == `CCONJ &&
+      !operands[index]! && operands[index - 1]! && operands[index + 1]! do return false
+  let sameWindow (line : TSyntax `articleIndentedLine) : Bool :=
+    match line with
+    | `(articleIndentedLine| | $_:ident $_:str $[. $_:ident]? $w:articleNodeWindow $[=> $_:term]?) =>
+      w.raw == window.raw
+    | `(articleIndentedLine| | $_:ident $[. $_:ident]* $[$w:articleNodeWindow]? $_:articlePhraseExport*
+        $[($_:ident := $_:term)]? $_:articleIndentedLine* $[, $_:term]?) =>
+      w.any (fun selected => selected.raw == window.raw)
+    | _ => false
+  let left := children[index - 1]!
+  let right := children[index + 1]!
+  let leftWindow := sameWindow left
+  let rightWindow := sameWindow right
+  return (leftWindow || rightWindow) &&
+    (leftWindow || hasStablePrinting left) && (rightWindow || hasStablePrinting right)
+
+def coordinationSeparator (line : TSyntax `articleIndentedLine) : Bool :=
+  match line with
+  | `(articleIndentedLine| | $tag:ident $_text:str $[. $_relation:ident]?)
+  | `(articleIndentedLine| | $tag:ident $_text:str $[. $_relation:ident]? $_window:articleNodeWindow
+      $[=> $_review:term]?)
+  | `(articleIndentedLine| | $tag:ident $_text:str $[. $_relation:ident]?
+      $[export_term $_id:ident]? => $_binding:term)
+  | `(articleIndentedLine| | $tag:ident $_text:str $[. $_relation:ident]? , $_annotation:term)
+  | `(articleIndentedLine| | $tag:ident $_text:str [] $[$_window:articleNodeWindow]?
+      $[at_slot $_slot:ident]? $[, $_note:term]?) =>
+    [`PUNCT, `CCONJ].contains tag.getId
+  | _ => false
+
+def directMemberSequence (children : Array (TSyntax `articleIndentedLine)) : Bool :=
+  let members := children.filter (fun child => !coordinationSeparator child)
+  members.size > 1 && !directConjunct members[0]! && (members.extract 1).all directConjunct
+
 end CnLaw.Syntax

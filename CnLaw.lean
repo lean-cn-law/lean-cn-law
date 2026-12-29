@@ -67,15 +67,10 @@ import CnLaw.Kernel.Source.TextPosition
 import CnLaw.Kernel.StatutoryHolidayCalendar
 import CnLaw.Kernel.Syntax.Article
 import CnLaw.Kernel.Syntax.Compiler.Address
-import CnLaw.Kernel.Syntax.Compiler.Bindings
 import CnLaw.Kernel.Syntax.Compiler.Command
-import CnLaw.Kernel.Syntax.Compiler.Dependencies
 import CnLaw.Kernel.Syntax.Compiler.Grammar
-import CnLaw.Kernel.Syntax.Compiler.Queries
-import CnLaw.Kernel.Syntax.Compiler.Retained
 import CnLaw.Kernel.Syntax.Compiler.Static
 import CnLaw.Kernel.Syntax.Compiler.StaticArticle
-import CnLaw.Kernel.Syntax.Compiler.TreeLowering
 import CnLaw.Kernel.Syntax.Model.ReviewVocabulary
 import CnLaw.Kernel.Syntax.Model.ScopedMembers
 import CnLaw.Kernel.Syntax.Model.Sentence
