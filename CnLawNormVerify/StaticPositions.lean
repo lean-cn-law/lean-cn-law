@@ -1,4 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
+import CnLaw.Kernel.Syntax.Source.Changes
 import CnLaw.Kernel.Metadata.Declarations
 
 /-! Traverse each structural segment once per sentence. A printed position

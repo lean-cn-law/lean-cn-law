@@ -150,144 +150,137 @@ private unsafe def reviewPieces (decl : Name) (components : Expr) : MetaM (Array
     xs := node.getAppArgs[2]!
   return pieces
 
+open CnLaw.Syntax.Static
+
 /-- A closed-class grammatical marker can carry actual source mapping
 without inventing an independent legal term. Credit only its explicit
 native dependency on an appropriate immediate constituent, not a bare
 token, an arbitrary annotation, or its spelling. This is coverage of
 the written structure, not independent verification of a legal effect. -/
-private def nominalMarkerHost (cat : CnLaw.Syntax.ReviewCategory) : Bool :=
-  [some (.lex .NOUN), some (.lex .PROPN), some (.lex .PRON), some (.lex .NUM)].contains cat.linguistic
+private def nominalMarkerHost (cat : Label) : Bool :=
+  [.lex .NOUN, .lex .PROPN, .lex .PRON, .lex .NUM].contains cat.category
 
-private def clauseMarkerHost (cat : CnLaw.Syntax.ReviewCategory) : Bool :=
-  [some .S, some (.lex .VERB), some (.lex .ADJ)].contains cat.linguistic
+private def clauseMarkerHost (cat : Label) : Bool :=
+  [.S, .lex .VERB, .lex .ADJ].contains cat.category
 
-private def structuralMarkerPieces (tree : CnLaw.Syntax.Tree) : List (String × Bool) :=
-  let walk := tree.fold fun label children =>
-    let visit := fun (parent : Option (CnLaw.Syntax.ReviewCategory × Bool × Bool × Bool)) =>
-      match label with
-      | .terminal cat text =>
-        let bound := parent.any fun (p, nominalChild, clauseChild, adpositionalMarker) =>
-          adpositionalMarker ||
-          match cat.dependency with
-          | some .case =>
-            [some (.lex .PART), some (.lex .ADP)].contains cat.linguistic &&
-            nominalMarkerHost p && nominalChild &&
-            [some .nmod, some .obl, some .obj, some .iobj, some .nsubj, some .appos].contains p.dependency
-          | some .mark =>
-            [some (.lex .PART), some (.lex .SCONJ)].contains cat.linguistic &&
-            clauseMarkerHost p && clauseChild &&
-            ([some .acl, some .advcl, some .ccomp, some .xcomp, some .csubj].contains p.dependency ||
-              (p.linguistic == some (.lex .ADJ) && p.dependency == some .amod))
-          | _ => false
-        [(text, bound)]
-      | other =>
-        let p := other.cat
-        let nominalChild := children.any fun child => nominalMarkerHost child.1 &&
-          child.1.dependency != some .case && child.1.dependency != some .mark
-        let clauseChild := children.any fun child => clauseMarkerHost child.1 &&
-          child.1.dependency != some .case && child.1.dependency != some .mark
-        -- A direct preposition or case marker is structural evidence only
-        -- in a checked adpositional projection with an actual nominal
-        -- complement and an appropriate native attachment. Use the same
-        -- head/complement resolver as the actual typed source tree.
-        let projection := if [some .nmod, some .obl, some .advmod].contains p.dependency then
-            CnLaw.Syntax.AdpositionalProjection.fromCategories?
-              CnLaw.Syntax.ReviewCategory.linguistic CnLaw.Syntax.ReviewCategory.dependency
-              p (children.map Prod.fst) .obl
-          else none
-        children.zipIdx.flatMap fun (child, index) =>
-          let marker := projection.any fun actual =>
-            index == actual.headIndex ||
-              (child.1.dependency == some .case &&
-                [some (.lex .PART), some (.lex .ADP)].contains child.1.linguistic)
-          child.2 (some (p, nominalChild, clauseChild, marker))
-    (label.cat, visit)
-  (walk.2 none)
+/-- Read immediate attachment directly from the certified selected source
+index. There is no reconstruction of a second, legacy review tree. -/
+private def structuralMarkers (tree : Prepared Label Bindings) :
+    Except Failure (Std.TreeSet Nat) := do
+  let mut covered : Std.TreeSet Nat := {}
+  for parent in tree.index.nodes do
+    let p := parent.row.grammar
+    let children ← parent.children.mapM fun id =>
+      match tree.index.nodes[id]? with
+      | some child => pure child
+      | none => throw .invalidTree
+    let labels := children.map (·.row.grammar)
+    let nominalChild := labels.any fun child => nominalMarkerHost child &&
+      child.dependency != some .case && child.dependency != some .mark
+    let clauseChild := labels.any fun child => clauseMarkerHost child &&
+      child.dependency != some .case && child.dependency != some .mark
+    let projection := if [some .nmod, some .obl, some .advmod].contains p.dependency then
+        CnLaw.Syntax.AdpositionalProjection.fromCategories?
+          (fun c => some c.category) Label.dependency p labels .obl
+      else none
+    for ((id, child), index) in (parent.children.zip children).zipIdx do
+      let .token _ := child.row.shape | continue
+      let cat := child.row.grammar
+      let adpositionalMarker := projection.any fun actual =>
+        index == actual.headIndex ||
+          (cat.dependency == some .case && [.lex .PART, .lex .ADP].contains cat.category)
+      let independentlyMarked := match cat.dependency with
+        | some .case =>
+          [.lex .PART, .lex .ADP].contains cat.category &&
+          nominalMarkerHost p && nominalChild &&
+          [some .nmod, some .obl, some .obj, some .iobj, some .nsubj, some .appos].contains p.dependency
+        | some .mark =>
+          [.lex .PART, .lex .SCONJ].contains cat.category &&
+          clauseMarkerHost p && clauseChild &&
+          ([some .acl, some .advcl, some .ccomp, some .xcomp, some .csubj].contains p.dependency ||
+            (p.category == .lex .ADJ && p.dependency == some .amod))
+        | _ => false
+      if adpositionalMarker || independentlyMarked then
+        covered := covered.insert id
+  return covered
 
-private def testMarker (tag : UD.UPOS) (role : Option UD.DepRel) : CnLaw.Syntax.Tree :=
-  PhraseStructure.Tree.terminal { linguistic := some (.lex tag), dependency := role } "same"
+/-- Inventory only: exact token order comes from the same prepared tree;
+a structural marker never substitutes for independent legal evidence. -/
+private def sourcePieces (tree : Prepared Label Bindings) :
+    Except Failure (Array (String × Bool)) := do
+  let markers ← structuralMarkers tree
+  let mut pieces := #[]
+  for id in [:tree.index.nodes.size] do
+    let some occurrence := tree.index.nodes[id]? | throw .invalidTree
+    let row := occurrence.row
+    let .token text := row.shape | continue
+    let bound := row.value.any fun values => values.any fun value =>
+      value.identity.isSome || value.referent.isSome || value.meaning.isSome
+    pieces := pieces.push (text, bound || markers.contains id)
+  return pieces
+
+private def testMarker (tag : UD.UPOS) (role : Option UD.DepRel) : Program Label Bindings :=
+  [{shape := .token "same", grammar := {category := .lex tag, dependency := role}}]
 
 private def testHost (tag : PhraseStructure.Cat) (role : UD.DepRel)
-    (children : List CnLaw.Syntax.Tree) : CnLaw.Syntax.Tree :=
-  PhraseStructure.Tree.node { linguistic := some tag, dependency := some role } children
+    (children : List (Program Label Bindings)) : Program Label Bindings :=
+  children.flatten ++ [{shape := .branch children.length, grammar := {category := tag, dependency := some role}}]
 
+-- Use the production inventory on certified native source in every fixture.
+private def structuralMarkerPieces (rows : Program Label Bindings) : List (String × Bool) :=
+  ((certify rows).bind fun tree => (sourcePieces tree).toOption).map Array.toList |>.getD []
+
+-- Execute the same checked-index function as discovery. These anonymous checks
+-- are regression fixtures, not exported legal or mathematical theorems.
 -- The same spelling and token category cannot create mapping on their own.
-example : structuralMarkerPieces (testHost (.lex .NOUN) .nmod
-    [testMarker .NOUN none, testMarker .PART (some .case)]) == [("same", false), ("same", true)] := by decide
-example : structuralMarkerPieces (testHost (.lex .NOUN) .nmod
-    [testMarker .NOUN none, testMarker .PART none]) == [("same", false), ("same", false)] := by decide
-example : structuralMarkerPieces (testHost (.lex .NOUN) .nmod
-    [testMarker .VERB none, testMarker .PART (some .case)]) == [("same", false), ("same", false)] := by decide
-example : structuralMarkerPieces (testHost (.lex .VERB) .obj
-    [testMarker .NOUN none, testMarker .PART (some .case)]) == [("same", false), ("same", false)] := by decide
-example : structuralMarkerPieces (testHost .S .advcl
-    [testMarker .SCONJ (some .mark), testMarker .VERB none]) == [("same", true), ("same", false)] := by decide
-example : structuralMarkerPieces (testHost (.lex .ADJ) .amod
-    [testMarker .ADJ none, testMarker .PART (some .mark)]) == [("same", false), ("same", true)] := by decide
-example : structuralMarkerPieces (testMarker .PART (some .case)) == [("same", false)] := by decide
+#guard structuralMarkerPieces (testHost (.lex .NOUN) .nmod
+    [testMarker .NOUN none, testMarker .PART (some .case)]) == [("same", false), ("same", true)]
+#guard structuralMarkerPieces (testHost (.lex .NOUN) .nmod
+    [testMarker .NOUN none, testMarker .PART none]) == [("same", false), ("same", false)]
+#guard structuralMarkerPieces (testHost (.lex .NOUN) .nmod
+    [testMarker .VERB none, testMarker .PART (some .case)]) == [("same", false), ("same", false)]
+#guard structuralMarkerPieces (testHost (.lex .VERB) .obj
+    [testMarker .NOUN none, testMarker .PART (some .case)]) == [("same", false), ("same", false)]
+#guard structuralMarkerPieces (testHost .S .advcl
+    [testMarker .SCONJ (some .mark), testMarker .VERB none]) == [("same", true), ("same", false)]
+#guard structuralMarkerPieces (testHost (.lex .ADJ) .amod
+    [testMarker .ADJ none, testMarker .PART (some .mark)]) == [("same", false), ("same", true)]
+#guard structuralMarkerPieces (testMarker .PART (some .case)) == [("same", false)]
 
 -- The actual adposition and its explicit case marker share a validated
 -- nominal complement. The nominal itself needs its own semantic evidence.
-example : structuralMarkerPieces (testHost (.lex .ADP) .nmod
+#guard structuralMarkerPieces (testHost (.lex .ADP) .nmod
     [testMarker .ADP none, testMarker .NOUN (some .obl), testMarker .PART (some .case)]) ==
-    [("same", true), ("same", false), ("same", true)] := by decide
+    [("same", true), ("same", false), ("same", true)]
 -- No valid projection: competing heads, wrong complement, extra argument,
 -- wrong host role, or a bare preposition all remain uncovered.
-example : structuralMarkerPieces (testHost (.lex .ADP) .nmod
+#guard structuralMarkerPieces (testHost (.lex .ADP) .nmod
     [testMarker .ADP none, testMarker .ADP none, testMarker .NOUN (some .obl),
       testMarker .PART (some .case)]) == [("same", false), ("same", false), ("same", false),
-      ("same", false)] := by decide
-example : structuralMarkerPieces (testHost (.lex .ADP) .nmod
+      ("same", false)]
+#guard structuralMarkerPieces (testHost (.lex .ADP) .nmod
     [testMarker .ADP none, testMarker .NOUN (some .obj), testMarker .PART (some .case)]) ==
-    [("same", false), ("same", false), ("same", false)] := by decide
-example : structuralMarkerPieces (testHost (.lex .ADP) .nmod
+    [("same", false), ("same", false), ("same", false)]
+#guard structuralMarkerPieces (testHost (.lex .ADP) .nmod
     [testMarker .ADP none, testMarker .NOUN (some .obl), testMarker .NOUN (some .nsubj),
       testMarker .PART (some .case)]) == [("same", false), ("same", false), ("same", false),
-      ("same", false)] := by decide
-example : structuralMarkerPieces (testHost (.lex .ADP) .obj
+      ("same", false)]
+#guard structuralMarkerPieces (testHost (.lex .ADP) .obj
     [testMarker .ADP none, testMarker .NOUN (some .obl), testMarker .PART (some .case)]) ==
-    [("same", false), ("same", false), ("same", false)] := by decide
-example : structuralMarkerPieces (testHost (.lex .ADP) .nmod
+    [("same", false), ("same", false), ("same", false)]
+#guard structuralMarkerPieces (testHost (.lex .ADP) .nmod
     [testMarker .ADP none, testMarker .NOUN (some .obl), testMarker .PART none]) ==
-    [("same", true), ("same", false), ("same", false)] := by decide
-example : structuralMarkerPieces (testMarker .ADP none) == [("same", false)] := by decide
-example : structuralMarkerPieces (testHost (.lex .VERB) .acl
+    [("same", true), ("same", false), ("same", false)]
+#guard structuralMarkerPieces (testMarker .ADP none) == [("same", false)]
+#guard structuralMarkerPieces (testHost (.lex .VERB) .acl
     [testMarker .VERB none, testMarker .PART (some .mark)]) ==
-    [("same", false), ("same", true)] := by decide
-example : structuralMarkerPieces (testHost (.lex .VERB) .acl
+    [("same", false), ("same", true)]
+#guard structuralMarkerPieces (testHost (.lex .VERB) .acl
     [testMarker .VERB none, testMarker .PART none]) ==
-    [("same", false), ("same", false)] := by decide
-
-private def withStructuralCoverage (tree : CnLaw.Syntax.Tree)
-    (pieces : Array (String × Bool)) : MetaM (Array (String × Bool)) := do
-  let structural := (structuralMarkerPieces tree).toArray
-  unless structural.map Prod.fst == pieces.map Prod.fst do
-    throwError "Structural source pieces differ from the checked tree"
-  return pieces.zipWith (fun (text, bound) (_, structural) => (text, bound || structural)) structural
+    [("same", false), ("same", false)]
 
 private def piecesJson (pieces : Array (String × Bool)) : Json :=
   .arr (pieces.map fun (text, bound) => .arr #[toJson text, toJson bound])
-
-open CnLaw.Syntax.Static in
-private def sourcePieces (tree : Prepared Label Bindings) :
-    Except Failure (Array (String × Bool)) := do
-  let mut stack : List CnLaw.Syntax.Tree := []
-  let mut pieces := #[]
-  for row in tree.rows do
-    let cat : CnLaw.Syntax.ReviewCategory :=
-      { linguistic := some row.grammar.category, dependency := row.grammar.dependency }
-    match row.shape with
-    | .token text =>
-      stack := PhraseStructure.Tree.terminal cat text :: stack
-      let bound := row.value.any fun values => values.any fun value =>
-        value.identity.isSome || value.referent.isSome || value.meaning.isSome
-      pieces := pieces.push (text,bound)
-    | .branch n =>
-      stack := PhraseStructure.Tree.node cat (stack.take n).reverse :: stack.drop n
-  let [root] := stack | throw .invalidTree
-  let markers := (structuralMarkerPieces root).toArray
-  unless markers.map Prod.fst == pieces.map Prod.fst do throw .invalidTree
-  return pieces.zipWith (fun (text,bound) (_,marker) => (text, bound || marker)) markers
 
 open CnLawNormVerify.StaticPositions
 

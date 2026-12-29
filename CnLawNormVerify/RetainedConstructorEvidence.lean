@@ -1,5 +1,6 @@
 import CnLawNormVerify.StaticPositions
 import CnLaw.Kernel.Syntax.Article
+import CnLaw.Kernel.Syntax.Tree.Powers
 import CnLawNormVerify.Comparison
 import Lean.Meta.Eval
 
