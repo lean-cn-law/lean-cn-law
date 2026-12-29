@@ -116,6 +116,7 @@ formalized_article article73
 end CnLaw.Semantics.Constitution.Interpellation
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«073-Interpellation»
 import CnLawNational.N.Constitution.S001.Part002
@@ -124,7 +125,7 @@ open CnLaw.Semantics.Constitution.Interpellation
 open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
 open CnLaw.Semantics.Constitution.CongressStatus (standing)
 
-private def rows := article73.reviewProjection.get.sentences
+private def rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article73] article73).getD []
 private def reference := CnLawNational.N.Constitution.S001.i_157.rules
 #guard rows.length == 12 && (rows.map (·.source.provision.edition)).eraseDups.length == 6
 #guard ((rows.filter (·.source.provision.edition == "2018-03-11")).map (·.source.quotation)) ==

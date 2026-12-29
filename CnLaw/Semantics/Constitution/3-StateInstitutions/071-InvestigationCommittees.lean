@@ -141,6 +141,7 @@ formalized_article article71
 end CnLaw.Semantics.Constitution.InvestigationCommittees
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«071-InvestigationCommittees»
 import CnLawNational.N.Constitution.S001.Part002
 open CnLaw CnLaw.Organization CnLaw.Objects
@@ -148,7 +149,7 @@ open CnLaw.Semantics.Constitution.InvestigationCommittees
 open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
 open CnLaw.Semantics.Constitution.CongressStatus (standing)
 
-private def rows := article71.reviewProjection.get.sentences
+private def rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article71] article71).getD []
 private def reference := CnLawNational.N.Constitution.S001.i_154.rules ++ CnLawNational.N.Constitution.S001.i_155.rules
 #guard rows.length == 12 && (rows.map (·.source.provision.edition)).eraseDups.length == 6
 #guard ((rows.filter (·.source.provision.edition == "2018-03-11")).map (·.source.quotation)) ==

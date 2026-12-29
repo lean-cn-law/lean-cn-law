@@ -68,6 +68,7 @@ formalized_article article77
 end CnLaw.Semantics.Constitution.DeputySupervisionAndRecall
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«077-DeputySupervisionAndRecall»
 import CnLawNational.N.Constitution.S001.Part002
@@ -76,7 +77,7 @@ open CnLaw.Semantics.Constitution.DeputySupervisionAndRecall
 open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
 open CnLaw.Semantics.Constitution.CongressStatus (standing)
 
-private def rows := article77.reviewProjection.get.sentences
+private def rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article77] article77).getD []
 private def reference := CnLawNational.N.Constitution.S001.i_162.rules
 #guard rows.length == 12 && (rows.map (·.source.provision.edition)).eraseDups.length == 6
 #guard ((rows.filter (·.source.provision.edition == "2018-03-11")).map (·.source.quotation)) ==

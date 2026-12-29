@@ -105,6 +105,7 @@ formalized_article article68
 end CnLaw.Semantics.Constitution.StandingCommitteeLeadership
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«068-StandingCommitteeLeadership»
 import CnLawNational.N.Constitution.S001.Part002
@@ -113,7 +114,7 @@ open CnLaw.Semantics.Constitution.StandingCommitteeLeadership
 open CnLaw.Semantics.Constitution.StandingCommitteeComposition (offices)
 open CnLaw.Semantics.Constitution.CongressStatus (standing)
 
-private def rows := article68.reviewProjection.get.sentences
+private def rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article68] article68).getD []
 private def reference := CnLawNational.N.Constitution.S001.i_149.rules ++ CnLawNational.N.Constitution.S001.i_150.rules
 #guard rows.length == 18 && (rows.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (rows.map (·.source.quotation)).eraseDups == reference.map (·.quote)

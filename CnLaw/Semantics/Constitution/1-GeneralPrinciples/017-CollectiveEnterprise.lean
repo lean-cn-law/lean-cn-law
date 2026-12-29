@@ -212,6 +212,7 @@ formalized_article article17
 end CnLaw.Semantics.Constitution.CollectiveEnterprise
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Query.Quantifiers
 import CnLaw.Kernel.Syntax.Query.SourceQueries.EffectCases
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«017-CollectiveEnterprise»
@@ -219,7 +220,7 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«017-CollectiveEnte
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.LegalModel CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.CollectiveEnterprise
 
-private def sentences := article17.reviewProjection.get.sentences
+private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article17] article17).getD []
 #guard sentences.length == 12
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (sentences.filter (·.source.provision.paragraph == "2")).length == 6
@@ -406,7 +407,7 @@ private def redirectPersonnelTarget (tree : ClauseTree ReviewTypeBinding) :
   (original.components.map (·.text)) == (damaged.components.map (·.text)) &&
   (economicAutonomy.retainedSource.evaluate .enacted1982 damaged).isNone
 
-#guard sentences.all fun row => String.join (Tree.tokens row.tree) == row.source.quotation
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article17] article17).isSome
 #guard ((economicAutonomy.retainedSyntax .enacted1982).join).any fun old =>
   (economicAutonomy.retainedSource.evaluate .amended1993 old).isNone
 #guard ((democraticGovernance.retainedSyntax .amended1993).join).any fun newer =>

@@ -37,6 +37,7 @@ formalized_article article69
 end CnLaw.Semantics.Constitution.StandingCommitteeAccountability
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Query.SourceQueries.BranchEvents
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«069-StandingCommitteeAccountability»
 import CnLawNational.N.Constitution.S001.Part002
@@ -45,7 +46,7 @@ open CnLaw.Semantics.Constitution.StandingCommitteeAccountability
 open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
 open CnLaw.Semantics.Constitution.CongressStatus (standing)
 
-private def rows := article69.reviewProjection.get.sentences
+private def rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article69] article69).getD []
 private def reference := CnLawNational.N.Constitution.S001.i_151.rules
 #guard rows.length == 6 && (rows.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (rows.map (·.source.quotation)).eraseDups == reference.map (·.quote)
