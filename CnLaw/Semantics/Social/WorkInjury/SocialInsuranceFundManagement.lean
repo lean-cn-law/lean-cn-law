@@ -1,4 +1,5 @@
 import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
 import CnLaw.Semantics.Economic.Budget.Compilation
 
@@ -581,10 +582,243 @@ theorem art70_missing_item_negated (published : DisclosureItem → FactStatus)
   exact ⟨published item, ⟨item, by cases item <;> simp [disclosureCatalog], rfl⟩, hm⟩
 
 
+/-! ## NormVerify 逐记录原文字符投影（只作原文对照，不替代上述法律模型） -/
+
+@[legal_model, legal_non_action] inductive SocialInsuranceFundNormClause where
+  | art64p1
+  | art64p2
+  | art64p3
+  | art65p1
+  | art65p2
+  | art66p1
+  | art67p1
+  | art68p1
+  | art69p1
+  | art69p2
+  | art70p1
+  deriving DecidableEq, Repr
+
+@[legal_model] def nvArt64p1Model : LegalModel (List SocialInsuranceFundNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_06_020", "2018-12-29"⟩ (.ordinary 64) "1"
+    "社会保险基金包括基本养老保险基金、基本医疗保险基金、工伤保险基金、失业保险基金和生育保险基金。除基本医疗保险基金与生育保险基金合并建账及核算外，其他各项社会保险基金按照社会保险险种分别建账，分账核算。社会保险基金执行国家统一的会计制度。").literalModel
+    "第64条第1款原文记录：五类社会保险基金及医保与生育保险合并建账核算例外、其他险种分别建账分账核算、执行国家统一的会计制度。"
+    "仅核对第64条第1款原文，规则见 `fundCatalog`、`accountingRule` 与 `unifiedAccountingSystem`。"
+    [.art64p1]
+
+@[legal_model] def nvArt64p1Mapping : LegalModel.EnumerationMapping nvArt64p1Model :=
+  nvArt64p1Model.mapSingleExplicit
+    "社会保险基金包括基本养老保险基金、基本医疗保险基金、工伤保险基金、失业保险基金和生育保险基金。除基本医疗保险基金与生育保险基金合并建账及核算外，其他各项社会保险基金按照社会保险险种分别建账，分账核算。社会保险基金执行国家统一的会计制度"
+    [.art64p1]
+
+@[norm_projection] def nvArt64p1Projection : LegalModel.EnumerationProjection nvArt64p1Model :=
+  nvArt64p1Mapping.statement .composition
+    "社会保险基金"
+    (decode := nvArt64p1Mapping.decodeExact
+      "包括基本养老保险基金、基本医疗保险基金、工伤保险基金、失业保险基金和生育保险基金；除基本医疗保险基金与生育保险基金合并建账及核算外，其他各项社会保险基金按照社会保险险种分别建账，分账核算；执行国家统一的会计制度"
+      "社会保险基金包括基本养老保险基金、基本医疗保险基金、工伤保险基金、失业保险基金和生育保险基金。除基本医疗保险基金与生育保险基金合并建账及核算外，其他各项社会保险基金按照社会保险险种分别建账，分账核算。社会保险基金执行国家统一的会计制度")
+    (exceptions := ["基本医疗保险基金与生育保险基金合并建账及核算"])
+
+@[legal_model] def nvArt64p2Model : LegalModel (List SocialInsuranceFundNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_06_020", "2018-12-29"⟩ (.ordinary 64) "2"
+    "社会保险基金专款专用，任何组织和个人不得侵占或者挪用。").literalModel
+    "第64条第2款原文记录：社会保险基金专款专用，任何组织和个人不得侵占或者挪用。"
+    "仅核对第64条第2款原文，规则见 `specialPurposeUse`。"
+    [.art64p2]
+
+@[legal_model] def nvArt64p2Mapping : LegalModel.EnumerationMapping nvArt64p2Model :=
+  nvArt64p2Model.mapSingleExplicit
+    "社会保险基金专款专用，任何组织和个人不得侵占或者挪用"
+    [.art64p2]
+
+@[norm_projection] def nvArt64p2Projection : LegalModel.EnumerationProjection nvArt64p2Model :=
+  nvArt64p2Mapping.statement .prohibition
+    "任何组织和个人"
+    (decode := nvArt64p2Mapping.decodeExact
+      "不得侵占或者挪用社会保险基金"
+      "社会保险基金专款专用，任何组织和个人不得侵占或者挪用")
+
+@[legal_model] def nvArt64p3Model : LegalModel (List SocialInsuranceFundNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_06_020", "2018-12-29"⟩ (.ordinary 64) "3"
+    "基本养老保险基金逐步实行全国统筹,其他社会保险基金逐步实行省级统筹，具体时间、步骤由国务院规定。").literalModel
+    "第64条第3款原文记录：基本养老保险基金逐步全国统筹，其他基金逐步省级统筹，时间步骤由国务院规定。"
+    "仅核对第64条第3款原文，规则见 `poolingTarget`。"
+    [.art64p3]
+
+@[legal_model] def nvArt64p3Mapping : LegalModel.EnumerationMapping nvArt64p3Model :=
+  nvArt64p3Model.mapSingleExplicit
+    "基本养老保险基金逐步实行全国统筹,其他社会保险基金逐步实行省级统筹，具体时间、步骤由国务院规定"
+    [.art64p3]
+
+@[norm_projection] def nvArt64p3Projection : LegalModel.EnumerationProjection nvArt64p3Model :=
+  nvArt64p3Mapping.statement .other
+    "基本养老保险基金、其他社会保险基金"
+    (decode := nvArt64p3Mapping.decodeExact
+      "基本养老保险基金逐步实行全国统筹，其他社会保险基金逐步实行省级统筹，具体时间、步骤由国务院规定"
+      "基本养老保险基金逐步实行全国统筹,其他社会保险基金逐步实行省级统筹，具体时间、步骤由国务院规定")
+    (proceduralTiming := some "逐步")
+
+@[legal_model] def nvArt65p1Model : LegalModel (List SocialInsuranceFundNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_06_020", "2018-12-29"⟩ (.ordinary 65) "1"
+    "社会保险基金通过预算实现收支平衡。").literalModel
+    "第65条第1款原文记录：社会保险基金通过预算实现收支平衡。"
+    "仅核对第65条第1款原文，规则见 `budgetBalanceRule`。"
+    [.art65p1]
+
+@[legal_model] def nvArt65p1Mapping : LegalModel.EnumerationMapping nvArt65p1Model :=
+  nvArt65p1Model.mapSingleExplicit
+    "社会保险基金通过预算实现收支平衡"
+    [.art65p1]
+
+@[norm_projection] def nvArt65p1Projection : LegalModel.EnumerationProjection nvArt65p1Model :=
+  nvArt65p1Mapping.statement .other
+    "社会保险基金"
+    (decode := nvArt65p1Mapping.decodeExact
+      "通过预算实现收支平衡"
+      "社会保险基金通过预算实现收支平衡")
+
+@[legal_model] def nvArt65p2Model : LegalModel (List SocialInsuranceFundNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_06_020", "2018-12-29"⟩ (.ordinary 65) "2"
+    "县级以上人民政府在社会保险基金出现支付不足时，给予补贴。").literalModel
+    "第65条第2款原文记录：基金出现支付不足时县级以上人民政府给予补贴。"
+    "仅核对第65条第2款原文，规则见 `subsidyDuty`。"
+    [.art65p2]
+
+@[legal_model] def nvArt65p2Mapping : LegalModel.EnumerationMapping nvArt65p2Model :=
+  nvArt65p2Model.mapSingleExplicit
+    "县级以上人民政府在社会保险基金出现支付不足时，给予补贴"
+    [.art65p2]
+
+@[norm_projection] def nvArt65p2Projection : LegalModel.EnumerationProjection nvArt65p2Model :=
+  nvArt65p2Mapping.statement .duty
+    "县级以上人民政府"
+    (decode := nvArt65p2Mapping.decodeExact
+      "给予补贴"
+      "县级以上人民政府在社会保险基金出现支付不足时，给予补贴")
+    (prerequisites := ["社会保险基金出现支付不足"])
+
+@[legal_model] def nvArt66p1Model : LegalModel (List SocialInsuranceFundNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_06_020", "2018-12-29"⟩ (.ordinary 66) "1"
+    "社会保险基金按照统筹层次设立预算。除基本医疗保险基金与生育保险基金预算合并编制外，其他社会保险基金预算按照社会保险项目分别编制。").literalModel
+    "第66条原文记录：按统筹层次设立预算，医保与生育保险预算合并编制为例外，其他基金按社会保险项目分别编制。"
+    "仅核对第66条原文，规则见 `budgetCompilation` 与 `insuranceBudgetReview`。"
+    [.art66p1]
+
+@[legal_model] def nvArt66p1Mapping : LegalModel.EnumerationMapping nvArt66p1Model :=
+  nvArt66p1Model.mapSingleExplicit
+    "社会保险基金按照统筹层次设立预算。除基本医疗保险基金与生育保险基金预算合并编制外，其他社会保险基金预算按照社会保险项目分别编制"
+    [.art66p1]
+
+@[norm_projection] def nvArt66p1Projection : LegalModel.EnumerationProjection nvArt66p1Model :=
+  nvArt66p1Mapping.statement .procedure
+    "社会保险基金"
+    (decode := nvArt66p1Mapping.decodeExact
+      "按照统筹层次设立预算；除基本医疗保险基金与生育保险基金预算合并编制外，其他社会保险基金预算按照社会保险项目分别编制"
+      "社会保险基金按照统筹层次设立预算。除基本医疗保险基金与生育保险基金预算合并编制外，其他社会保险基金预算按照社会保险项目分别编制")
+    (exceptions := ["基本医疗保险基金与生育保险基金预算合并编制"])
+
+@[legal_model] def nvArt67p1Model : LegalModel (List SocialInsuranceFundNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_06_020", "2018-12-29"⟩ (.ordinary 67) "1"
+    "社会保险基金预算、决算草案的编制、审核和批准，依照法律和国务院规定执行。").literalModel
+    "第67条原文记录：基金预算、决算草案的编制、审核和批准依照法律和国务院规定执行。"
+    "仅核对第67条原文，规则见 `budgetDraftProcedure`。"
+    [.art67p1]
+
+@[legal_model] def nvArt67p1Mapping : LegalModel.EnumerationMapping nvArt67p1Model :=
+  nvArt67p1Model.mapSingleExplicit
+    "社会保险基金预算、决算草案的编制、审核和批准，依照法律和国务院规定执行"
+    [.art67p1]
+
+@[norm_projection] def nvArt67p1Projection : LegalModel.EnumerationProjection nvArt67p1Model :=
+  nvArt67p1Mapping.statement .procedure
+    "社会保险基金预算、决算草案的编制、审核和批准"
+    (decode := nvArt67p1Mapping.decodeExact
+      "依照法律和国务院规定执行"
+      "社会保险基金预算、决算草案的编制、审核和批准，依照法律和国务院规定执行")
+
+@[legal_model] def nvArt68p1Model : LegalModel (List SocialInsuranceFundNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_06_020", "2018-12-29"⟩ (.ordinary 68) "1"
+    "社会保险基金存入财政专户，具体管理办法由国务院规定。").literalModel
+    "第68条原文记录：社会保险基金存入财政专户，具体管理办法由国务院规定。"
+    "仅核对第68条原文，规则见 `treasuryAccountDeposit`。"
+    [.art68p1]
+
+@[legal_model] def nvArt68p1Mapping : LegalModel.EnumerationMapping nvArt68p1Model :=
+  nvArt68p1Model.mapSingleExplicit
+    "社会保险基金存入财政专户，具体管理办法由国务院规定"
+    [.art68p1]
+
+@[norm_projection] def nvArt68p1Projection : LegalModel.EnumerationProjection nvArt68p1Model :=
+  nvArt68p1Mapping.statement .other
+    "社会保险基金"
+    (decode := nvArt68p1Mapping.decodeExact
+      "存入财政专户，具体管理办法由国务院规定"
+      "社会保险基金存入财政专户，具体管理办法由国务院规定")
+
+@[legal_model] def nvArt69p1Model : LegalModel (List SocialInsuranceFundNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_06_020", "2018-12-29"⟩ (.ordinary 69) "1"
+    "社会保险基金在保证安全的前提下，按照国务院规定投资运营实现保值增值。").literalModel
+    "第69条第1款原文记录：在保证安全的前提下按照国务院规定投资运营实现保值增值。"
+    "仅核对第69条第1款原文，规则见 `lawfulInvestment`。"
+    [.art69p1]
+
+@[legal_model] def nvArt69p1Mapping : LegalModel.EnumerationMapping nvArt69p1Model :=
+  nvArt69p1Model.mapSingleExplicit
+    "社会保险基金在保证安全的前提下，按照国务院规定投资运营实现保值增值"
+    [.art69p1]
+
+@[norm_projection] def nvArt69p1Projection : LegalModel.EnumerationProjection nvArt69p1Model :=
+  nvArt69p1Mapping.statement .permission
+    "社会保险基金"
+    (decode := nvArt69p1Mapping.decodeExact
+      "按照国务院规定投资运营实现保值增值"
+      "社会保险基金在保证安全的前提下，按照国务院规定投资运营实现保值增值")
+    (prerequisites := ["保证安全"])
+
+@[legal_model] def nvArt69p2Model : LegalModel (List SocialInsuranceFundNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_06_020", "2018-12-29"⟩ (.ordinary 69) "2"
+    "社会保险基金不得违规投资运营，不得用于平衡其他政府预算，不得用于兴建、改建办公场所和支付人员经费、运行费用、管理费用，或者违反法律、行政法规规定挪作其他用途。").literalModel
+    "第69条第2款原文记录：禁止违规投资运营、平衡其他政府预算、兴建改建办公场所及支付人员经费等，并保留违法挪作其他用途兜底。"
+    "仅核对第69条第2款原文，规则见 `prohibitedUse`。"
+    [.art69p2]
+
+@[legal_model] def nvArt69p2Mapping : LegalModel.EnumerationMapping nvArt69p2Model :=
+  nvArt69p2Model.mapSingleExplicit
+    "社会保险基金不得违规投资运营，不得用于平衡其他政府预算，不得用于兴建、改建办公场所和支付人员经费、运行费用、管理费用，或者违反法律、行政法规规定挪作其他用途"
+    [.art69p2]
+
+@[norm_projection] def nvArt69p2Projection : LegalModel.EnumerationProjection nvArt69p2Model :=
+  nvArt69p2Mapping.statement .prohibition
+    "社会保险基金"
+    (decode := nvArt69p2Mapping.decodeExact
+      "不得违规投资运营，不得用于平衡其他政府预算，不得用于兴建、改建办公场所和支付人员经费、运行费用、管理费用，或者违反法律、行政法规规定挪作其他用途"
+      "社会保险基金不得违规投资运营，不得用于平衡其他政府预算，不得用于兴建、改建办公场所和支付人员经费、运行费用、管理费用，或者违反法律、行政法规规定挪作其他用途")
+
+@[legal_model] def nvArt70p1Model : LegalModel (List SocialInsuranceFundNormClause) :=
+  (LawSource.SourceText.inEdition ⟨"cn_06_020", "2018-12-29"⟩ (.ordinary 70) "1"
+    "社会保险经办机构应当定期向社会公布参加社会保险情况以及社会保险基金的收入、支出、结余和收益情况。").literalModel
+    "第70条原文记录：社会保险经办机构定期向社会公布参保情况及基金收入、支出、结余、收益情况。"
+    "仅核对第70条原文，规则见 `disclosureCatalog` 与 `disclosureCompliance`。"
+    [.art70p1]
+
+@[legal_model] def nvArt70p1Mapping : LegalModel.EnumerationMapping nvArt70p1Model :=
+  nvArt70p1Model.mapSingleExplicit
+    "社会保险经办机构应当定期向社会公布参加社会保险情况以及社会保险基金的收入、支出、结余和收益情况"
+    [.art70p1]
+
+@[norm_projection] def nvArt70p1Projection : LegalModel.EnumerationProjection nvArt70p1Model :=
+  nvArt70p1Mapping.statement .duty
+    "社会保险经办机构"
+    (decode := nvArt70p1Mapping.decodeExact
+      "定期向社会公布参加社会保险情况以及社会保险基金的收入、支出、结余和收益情况"
+      "社会保险经办机构应当定期向社会公布参加社会保险情况以及社会保险基金的收入、支出、结余和收益情况")
+    (proceduralTiming := some "定期")
+
+
 -- 锁定各模型的条、款与施行版本，防止条号或款次被误改（同时用于捕获条号变异）。
 example :
     fundCatalog.provision = ⟨.registered "cn_06_020", "2018-12-29", .ordinary 64, "1"⟩ ∧
     accountingRule.provision = ⟨.registered "cn_06_020", "2018-12-29", .ordinary 64, "1"⟩ ∧
+    unifiedAccountingSystem.provision = ⟨.registered "cn_06_020", "2018-12-29", .ordinary 64, "1"⟩ ∧
     specialPurposeUse.provision = ⟨.registered "cn_06_020", "2018-12-29", .ordinary 64, "2"⟩ ∧
     poolingTarget.provision = ⟨.registered "cn_06_020", "2018-12-29", .ordinary 64, "3"⟩ ∧
     budgetBalanceRule.provision = ⟨.registered "cn_06_020", "2018-12-29", .ordinary 65, "1"⟩ ∧
@@ -598,7 +832,18 @@ example :
     prohibitedUse.provision = ⟨.registered "cn_06_020", "2018-12-29", .ordinary 69, "2"⟩ ∧
     prohibitedBudgetFlow.provision = ⟨.registered "cn_06_020", "2018-12-29", .ordinary 69, "2"⟩ ∧
     disclosureCatalog.provision = ⟨.registered "cn_06_020", "2018-12-29", .ordinary 70, "1"⟩ ∧
-    disclosureCompliance.provision = ⟨.registered "cn_06_020", "2018-12-29", .ordinary 70, "1"⟩ := by
+    disclosureCompliance.provision = ⟨.registered "cn_06_020", "2018-12-29", .ordinary 70, "1"⟩ ∧
+    nvArt64p1Model.provision = ⟨.registered "cn_06_020", "2018-12-29", .ordinary 64, "1"⟩ ∧
+    nvArt64p2Model.provision = ⟨.registered "cn_06_020", "2018-12-29", .ordinary 64, "2"⟩ ∧
+    nvArt64p3Model.provision = ⟨.registered "cn_06_020", "2018-12-29", .ordinary 64, "3"⟩ ∧
+    nvArt65p1Model.provision = ⟨.registered "cn_06_020", "2018-12-29", .ordinary 65, "1"⟩ ∧
+    nvArt65p2Model.provision = ⟨.registered "cn_06_020", "2018-12-29", .ordinary 65, "2"⟩ ∧
+    nvArt66p1Model.provision = ⟨.registered "cn_06_020", "2018-12-29", .ordinary 66, "1"⟩ ∧
+    nvArt67p1Model.provision = ⟨.registered "cn_06_020", "2018-12-29", .ordinary 67, "1"⟩ ∧
+    nvArt68p1Model.provision = ⟨.registered "cn_06_020", "2018-12-29", .ordinary 68, "1"⟩ ∧
+    nvArt69p1Model.provision = ⟨.registered "cn_06_020", "2018-12-29", .ordinary 69, "1"⟩ ∧
+    nvArt69p2Model.provision = ⟨.registered "cn_06_020", "2018-12-29", .ordinary 69, "2"⟩ ∧
+    nvArt70p1Model.provision = ⟨.registered "cn_06_020", "2018-12-29", .ordinary 70, "1"⟩ := by
   decide
 
 end CnLaw.Semantics.Social.WorkInjury.SocialInsuranceFundManagement
