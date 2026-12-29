@@ -126,8 +126,10 @@ formalized_article article16
     -- AI 层级原文：句子｜国营企业依照法律规定，通过职工代表大会和其他形式，实行民主管理。
       ({ conclusion := "当版所指企业通过职工代表大会和其他形式依法实行民主管理。",
          scopeNote := "方式开放。这里只核某项方式是否适用，不由一项成立推得企业已全面履行职责。" })
-    | NOUN "国营企业" through .amended1988 use_term operateAutonomously.stateRunTerm
-    | NOUN "国有企业" retained_from .amended1993 use_term operateAutonomously.stateOwnedTerm
+    | NOUN .nsubj through .amended1988 use_term operateAutonomously.stateRunTerm
+      | NOUN "国营企业"
+    | NOUN .nsubj retained_from .amended1993 use_term operateAutonomously.stateOwnedTerm
+      | NOUN "国有企业"
     | VERB as managementAssessment  -- AI 层级原文：动词短语｜依照法律规定，通过职工代表大会和其他形式，实行民主管理
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜依照法律规定
         | ADP "依照",
