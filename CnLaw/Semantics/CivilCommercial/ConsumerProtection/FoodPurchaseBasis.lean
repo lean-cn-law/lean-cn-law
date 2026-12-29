@@ -344,6 +344,7 @@ def bridgeTenfold (e : Evidence) (p : Purchase) (rest : List Purchase)
 theorem tenfoldBridge_expected_eq :
     foodTenfoldBridgeModel.expected = bridgeTenfold := rfl
 
+@[legal_auxiliary "纯计算引理：责任已触发且走价款十倍基准时，填入已核定基数后的增加赔偿为 max (10*基数) 100000"]
 private theorem triggered_price_inc (liability : FoodSafetyTenfold.FoodSafetyCase)
     (hTrig : FoodSafetyTenfold.punitiveTriggered liability = true)
     (hBasis : liability.basis = .tenfoldPrice) (baseFen : Nat) :
@@ -354,6 +355,7 @@ private theorem triggered_price_inc (liability : FoodSafetyTenfold.FoodSafetyCas
     simp_all [FoodSafetyTenfold.increasedCompensationFen, FoodSafetyTenfold.rawPunitiveFen,
       FoodSafetyTenfold.punitiveTriggered, FoodSafetyTenfold.minPunitiveFloorFen]
 
+@[legal_auxiliary "纯计算引理：将已核定的 Option 增加赔偿展开为桥接金额构造子"]
 private theorem optionElim_price_base (liability : FoodSafetyTenfold.FoodSafetyCase)
     (hTrig : FoodSafetyTenfold.punitiveTriggered liability = true) (baseFen : Nat) :
     (FoodSafetyTenfold.increasedCompensationFen
@@ -363,6 +365,7 @@ private theorem optionElim_price_base (liability : FoodSafetyTenfold.FoodSafetyC
   rw [triggered_price_inc { liability with basis := .tenfoldPrice } hTrig rfl baseFen]
   rfl
 
+@[legal_auxiliary "纯算术引理：逐项为零或达到千元门槛时，合计也满足该门槛或为零"]
 private theorem mul_sum_floor_of_pos (u : Nat) (l : List Nat)
     (h : ∀ x ∈ l, x = 0 ∨ 10000 ≤ u * x) :
     l.sum = 0 ∨ 10000 ≤ u * l.sum := by
