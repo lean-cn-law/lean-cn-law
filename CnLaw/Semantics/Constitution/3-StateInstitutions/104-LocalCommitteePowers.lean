@@ -34,8 +34,7 @@ formalized_article article104
   | S standingPowers source "1"
     -- AI 层级原文：句子｜县级以上的地方各级人民代表大会常务委员会讨论、决定本行政区域内各方面工作的重大事项；监督本级人民政府、人民法院和人民检察院的工作；撤销本级人民政府的不适当的决定和命令；撤销下一级人民代表大会的不适当的决议；依照法律规定的权限决定国家机关工作人员的任免；在本级人民代表大会闭会期间，罢免和补选上一级人民代表大会的个别代表。
       ({ conclusion := "县级以上地方人大常委会依各分句的对象和条件行使职权。",
-         scopeNote := "机关层级、事项及行为均须匹配，最后一组另限本级人大闭会期间。",
-         value := some powerFrames })
+         scopeNote := "机关层级、事项及行为均须匹配，最后一组另限本级人大闭会期间。" })
     | NOUN .nsubj  -- AI 层级原文：名词短语｜县级以上的地方各级人民代表大会常务委员会
       | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜县级以上的
         | NOUN "县级" => use_term localStanding.countyRankTerm as threshold => { explanation := "限县级以上。" }

@@ -59,8 +59,7 @@ formalized_article article70
         | CCONJ "和", { explanation := "将依需要设立的委员会包括在设立范围内。" }
         | NOUN .conj  -- AI 层级原文：名词短语｜其他需要设立的专门委员会
           | DET "其他" =>
-              model outsideList : (List ObjectId → ObjectId → Bool) :=
-                (fun listed candidate => !listed.contains candidate) =>
+              model otherExtent : CnLaw.Interpretation.EnumerationExtent := .nonExhaustive =>
                 { explanation := "明列委员会以外的开放范围。" }
           | S .acl  -- AI 层级原文：从句｜需要设立的
             | VERB as qualification  -- AI 层级原文：动词短语｜需要设立
@@ -74,8 +73,7 @@ formalized_article article70
           | NOUN "专门委员会" export_term specialCommitteeTerm =>
               model category : CnLaw.Objects.ObjectRef := (.category ⟨"cn.classification.npc-body"⟩ ⟨"prc.npc.special_committee"⟩) =>
                 { explanation := "开放范围仍限于专门委员会。" }
-      , { description := "在当版的专门委员会名单上行使设立权。"
-          formalization := fun node => model mode : NKind := .power => node }
+      , { description := "在当版的专门委员会名单上行使设立权。" }
     | PUNCT "。"
   | S recessLeadership source 70 "1"
     -- AI 层级原文：句子｜在全国人民代表大会闭会期间，各专门委员会受全国人民代表大会常务委员会的领导。

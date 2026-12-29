@@ -106,8 +106,7 @@ formalized_article article101
   | S localOfficers source "2"
     -- AI 层级原文：句子｜县级以上的地方各级人民代表大会选举并且有权罢免本级人民法院院长和本级人民检察院检察长。
       ({ conclusion := "县级以上地方人大选举并有权罢免本级所列职务。",
-         scopeNote := "职务与本级机关配对，检察长报批程序另见下一句。",
-         value := some officeFrames })
+         scopeNote := "职务与本级机关配对，检察长报批程序另见下一句。" })
     | NOUN .nsubj  -- AI 层级原文：名词短语｜县级以上的地方各级人民代表大会
       | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜县级以上的
         | NOUN "县级" => use_term localStanding.countyRankTerm as threshold => { explanation := "此款起适用县级门槛。" }
