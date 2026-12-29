@@ -164,14 +164,20 @@ formalized_article article76
 end CnLaw.Semantics.Constitution.DeputyDuties
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Tree.Facts
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«076-DeputyDuties»
 import CnLawNational.N.Constitution.S001.Part002
-open CnLaw CnLaw.Organization CnLaw.Objects
-open CnLaw.Semantics.Constitution.DeputyDuties
-open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
-open CnLaw.Semantics.Constitution.CongressStatus (standing)
+import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
+import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«053-CivicDuties»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«059-CongressComposition»
 
+namespace CheckScope76
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
+open Tests.InstitutionEvidence DeputyDuties
+private def registry76 := (History.registryFor [GeneralPrinciple.article2,RuleOfLaw.article5,CivicDuties.article53,CongressComposition.article59,DeputyDuties.article76]).toOption
 private def rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article76] article76).getD []
 private def reference := CnLawNational.N.Constitution.S001.i_160.rules ++ CnLawNational.N.Constitution.S001.i_161.rules
 #guard rows.length == 12 && (rows.map (·.source.provision.edition)).eraseDups.length == 6
@@ -182,25 +188,82 @@ private def states : List FactStatus := [.established, .negated, .undetermined]
 
 private def person : ObjectId := ⟨"person"⟩
 private def event : ObjectId := ⟨"event"⟩
-private def holds := fun (_ : ObjectId) (_ : CnLaw.Objects.ObjectRef) (_ : ObjectId) => FactStatus.established
-#guard publicDuty.duties.map (fun (action, _, _, scope) => (action, scope)) ==
-  [(⟨"cn.constitution.art76.observe"⟩, false), (⟨"cn.constitution.art53.keep"⟩, false),
-    (⟨"cn.constitution.art76.assist"⟩, true)]
-#guard states.all fun known =>
-  let activity := fun _ _ _ _ => known
-  publicDuty.appliesAt person event publicDuty.observe holds activity == .established &&
-  publicDuty.appliesAt person event publicDuty.keep holds activity == .established &&
-  publicDuty.appliesAt person event publicDuty.assist holds activity == known
-#guard publicContact.duties.map (·.1) ==
-  [⟨"cn.constitution.art76.maintain"⟩, ⟨"cn.constitution.art76.hear"⟩,
-    ⟨"cn.constitution.art76.reflect"⟩, ⟨"cn.constitution.art76.serve"⟩]
-#guard states.all fun heard =>
-  let proof := fun who occasion action target source quality =>
-    if (who, occasion, action, target, source, quality) ==
-        (person, event, publicContact.hear, publicContact.views, publicContact.peopleContact, none)
-    then heard else .undetermined
-  publicContact.fulfillmentAt person event publicContact.hear publicContact.views holds proof == heard &&
-  publicContact.fulfillmentAt person event publicContact.reflect publicContact.views holds proof == .undetermined &&
-  publicContact.fulfillmentAt person event publicContact.hear publicContact.requests holds proof == .undetermined
 
+private def duties76 (e : Edition) (known heard : FactStatus) :
+    Option (List (ObjectId × Bool) × List ObjectId × List FactStatus × List FactStatus) := do
+  let db ← registry76
+  let s ← (db.atEdition (article76.key `publicDuty) e).toOption
+  let t ← (db.atEdition (article76.key `publicContact) e).toOption
+  let first ← loc s `publicDuty
+  let second ← loc t `publicContact
+  let [subject,actions,_] ← first.children | none
+  let [holder,contacts,_] ← second.children | none
+  let [congress,deputy] ← subject.children | none
+  let [body,member] ← holder.children | none
+  let role ← idAt deputy
+  let institution ← idAt congress
+  guard (idAt member == some role && idAt body == some institution &&
+    role == ⟨"cn.constitution.art59.deputy"⟩ && institution == ⟨"cn-npc"⟩)
+  let [must,observe,_,keep,_,_,assist] ← actions.children | none
+  let [should,maintain,_,respond,_,serve] ← contacts.children | none
+  guard (must.modality == some .duty && should.modality == some .duty)
+  let [exemplary,law,provisions] ← observe.children | none
+  let [keepVerb,secret] ← keep.children | none
+  let [activity,_,help,implementation] ← assist.children | none
+  let [_,context] ← activity.children | none
+  let [relative,activities,_] ← context.children | none
+  let [self,participate,_] ← relative.children | none
+  guard (idAt exemplary == some ⟨"cn.constitution.art76.exemplary"⟩ &&
+    (← loc s `publicDuty.self).id == self.id &&
+    (← loc s `publicDuty.participation).id == participate.id && (← loc s `publicDuty.provisions).id == provisions.id &&
+    (← loc s `publicDuty.activities).id == activities.id && idAt secret == some ⟨"cn.constitution.art53.secret"⟩ &&
+    idAt implementation == some ⟨"cn.constitution.art76.implementation"⟩)
+  let seat : FactKey ObjectId := ⟨s.record.site,deputy.id,event,.membership person institution role⟩
+  let involved : FactKey ObjectId := ⟨s.record.site,participate.id,event,
+    .relation person (← idAt participate) (← idAt (← loc s `publicDuty.production))⟩
+  let observations := [(seat,FactStatus.established),(involved,known)]
+  let mut duties := []
+  let mut applies := []
+  for (host,verb) in [(observe,law),(keep,keepVerb),(assist,help)] do
+    let inScope := host.node.start ≤ activity.id && activity.id < host.id
+    duties := duties ++ [(← idAt verb,inScope)]
+    let membership := seat.read observations
+    applies := applies ++ [if inScope then membership.and (involved.read observations) else membership]
+  let [_,preserve,_] ← maintain.children | none
+  let [verbs,feedback] ← respond.children | none
+  let [hear,_,reflect] ← verbs.children | none
+  let [possessor,items] ← feedback.children | none
+  let [people,_] ← possessor.children | none
+  let [views,_,requests] ← items.children | none
+  let [_,_,service] ← serve.children | none
+  let owner ← idAt people
+  guard (owner == (← idAt (← loc t `publicContact.peopleContact)) && views.id != requests.id)
+  let request (v o : Cursor t) : Option (FactKey ObjectId) := do
+    return (⟨t.record.site,v.id,event,.action role (← idAt v) person (← idAt o) owner⟩ : FactKey ObjectId)
+  let specific ← request hear views
+  let expected : FactKey ObjectId := ⟨t.record.site,hear.id,event,.action role
+    ⟨"cn.constitution.art76.hear"⟩ person ⟨"cn.constitution.art76.views"⟩ ⟨"cn.constitution.art76.peopleContact"⟩⟩
+  let contactSeat : FactKey ObjectId := ⟨t.record.site,member.id,event,.membership person institution role⟩
+  let proof := [(contactSeat,FactStatus.established),(expected,heard)]
+  let other : ObjectId := ⟨"other"⟩
+  let wrongPerson := { expected with role := .action role (← idAt hear) other (← idAt views) owner }
+  guard (decide (specific = expected) &&
+    specific.read [({expected with instanceId := other},heard)] == .undetermined &&
+    specific.read [(wrongPerson,heard)] == .undetermined &&
+    specific.read (proof ++ [(expected,heard)]) == .undetermined)
+  let results ← [(hear,views),(reflect,views),(hear,requests)].mapM fun (v,o) => do
+    return (contactSeat.read proof).and ((← request v o).read proof)
+  return (duties,← [preserve,hear,reflect,service].mapM idAt,applies,results)
+
+#guard History.supportedEditions.all fun e => (duties76 e .established .established).any fun r =>
+  r.1 == [(⟨"cn.constitution.art76.observe"⟩,false),(⟨"cn.constitution.art53.keep"⟩,false),
+    (⟨"cn.constitution.art76.assist"⟩,true)]
+#guard History.supportedEditions.all fun e => states.all fun known =>
+  (duties76 e known .established).any fun r => r.2.2.1 == [.established,.established,known]
+#guard History.supportedEditions.all fun e => (duties76 e .established .established).any fun r =>
+  r.2.1 == [⟨"cn.constitution.art76.maintain"⟩,⟨"cn.constitution.art76.hear"⟩,
+    ⟨"cn.constitution.art76.reflect"⟩,⟨"cn.constitution.art76.serve"⟩]
+#guard History.supportedEditions.all fun e => states.all fun heard =>
+  (duties76 e .established heard).any fun r => r.2.2.2 == [heard,.undetermined,.undetermined]
+end CheckScope76
 CNLAW-END-TESTS -/

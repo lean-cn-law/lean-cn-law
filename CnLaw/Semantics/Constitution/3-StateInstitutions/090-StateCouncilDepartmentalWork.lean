@@ -176,12 +176,16 @@ end CnLaw.Semantics.Constitution.StateCouncilDepartmentalWork
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«090-StateCouncilDepartmentalWork»
 import CnLawNational.N.Constitution.S001.Part002
-import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
-open CnLaw.Semantics.Constitution.StateCouncilDepartmentalWork
-open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
-open CnLaw.Semantics.Constitution.CongressStatus (standing)
+import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«085-StateCouncilIdentity»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«086-StateCouncilOrganization»
 
+namespace CheckScope90
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
+open Tests.InstitutionEvidence StateCouncilDepartmentalWork
+private def registry90 := (History.registryFor [RuleOfLaw.article5,StateInstitution.article62,StateCouncilIdentity.article85,StateCouncilOrganization.article86,StateCouncilDepartmentalWork.article90]).toOption
 private def rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article90] article90).getD []
 private def reference := CnLawNational.N.Constitution.S001.i_192.rules ++ CnLawNational.N.Constitution.S001.i_193.rules
 #guard rows.length == 12 && (rows.map (·.source.provision.edition)).eraseDups.length == 6
@@ -196,94 +200,86 @@ private def commission : CnLaw.Objects.ObjectRef := (.category ⟨"cn.classifica
 private def body : CnLaw.Objects.ObjectRef := .object ⟨"a-ministry"⟩
 private def first : ObjectId := ⟨"publication-one"⟩
 private def other : ObjectId := ⟨"publication-two"⟩
-private def selected90? (edition : CnLaw.Semantics.Constitution.Edition) (key : Lean.Name) :
-    Option NativeSentenceSource := do
-  let [source] := (article90.nativeSourcesAt edition).filter
-    (fun source => (source.tree.fieldOccurrence? key).isSome) | none
-  if source.hasSelectedProvision && source.tree.matchesReading source.reading then some source else none
 
-private def heads90? (source : NativeSentenceSource) (key : Lean.Name) :
-    Option (List (ObjectRef × ObjectId)) := do
-  let frame ← source.nativeFrameFor? key
-  let subject ← frame.argumentAt? .nsubj
-  subject.nominalStructure.mapM fun member => do
-    let head ← member.headBinding
-    let [owner] := member.attachments.filterMap (fun edge => do
-      guard (edge.governedSource == head.source && edge.role == .nmod)
-      let some (.bound binding) := edge.facet | none
-      let some (.category system category) := binding.reference? | none
-      return ObjectRef.category system category) | none
-    return (owner, ← head.value)
+private structure Meeting where
+  heads : List (ObjectRef × ObjectId)
+  action : ObjectId
+  assignments : List (ObjectId × ObjectId)
 
-private def canLead90 (source : NativeSentenceSource) (key : Lean.Name)
-    (kind : ObjectRef) (office act meeting : ObjectId) : Bool :=
-  ((do
-    let frame ← source.nativeFrameFor? key
-    let heads ← heads90? source key
-    let linked ← source.associatedNominalMembers? key .nsubj .obj
-    return frame.predicate == some act && heads.contains (kind, office) &&
-      linked.any (fun pair => pair.left.value == some office && pair.right.value == some meeting)
-    : Option Bool).getD false)
+private def meeting (e : Edition) (key : Lean.Name) : Option Meeting := do
+  let db ← registry90
+  let s ← (db.atEdition (article90.key `departments) e).toOption
+  let f ← (← loc s key).predication.toOption
+  guard (f.modality == some .duty)
+  let group ← f.subject.projectedGroup
+  let heads ← group.members.mapM fun member => do
+    let [owner] ← group.modifiersFor member | none
+    guard (idAt owner == some ⟨"cn-state-council"⟩)
+    return (← refAt (← qualifier member .nmod),← idAt member)
+  let mut assignments := []
+  if [`departments.convene,`departments.chair].contains key then
+    let groups ← f.object.coordination
+    for alternative in groups.members do
+      for target in pieces alternative do
+        let name ← target.node.row.grammar.details.pairedWith
+        let head ← (s.syntaxEndpoint name).toOption
+        guard (group.members.any fun m => m.id == head.id)
+        assignments := assignments ++ [(← idAt head,← idAt target)]
+    guard (assignments.length == 3 && assignments.eraseDups == assignments)
+  return ⟨heads,← idAt f.predicate,assignments⟩
 
-private def meeting90? : Option NativeSentenceSource := selected90? .amended2018 ``departments.convene
-#guard (meeting90?.bind (fun source => heads90? source ``departments.convene)) ==
+#guard (meeting .amended2018 `departments.convene).map (·.heads) ==
   some [(ministry,⟨"cn.office.minister"⟩),(commission,⟨"cn.office.commissionDirector"⟩)]
-private def allowed90 (key : Lean.Name) (kind : ObjectRef) (office act meeting : ObjectId) : Bool :=
-  meeting90?.any (fun source => canLead90 source key kind office act meeting)
-#guard allowed90 ``departments.convene ministry ⟨"cn.office.minister"⟩ departments.convene departments.ministryMeeting
-#guard (meeting90?.bind (fun source => do
-  let pairs ← source.associatedNominalMembers? ``departments.chair .nsubj .obj
-  (pairs.filter (fun pair => pair.left.value == some departments.director)).mapM (·.right.value))) ==
-  some [departments.commissionMeeting, departments.commissionWorkMeeting]
-#guard allowed90 ``departments.chair commission ⟨"cn.office.commissionDirector"⟩ departments.chair departments.commissionMeeting
-#guard !allowed90 ``departments.chair commission ⟨"cn.office.commissionDirector"⟩ departments.chair departments.ministryMeeting
-#guard allowed90 ``departments.chair commission ⟨"cn.office.commissionDirector"⟩ departments.chair departments.commissionWorkMeeting
-#guard !allowed90 ``departments.convene ministry ⟨"cn.office.minister"⟩ departments.convene departments.commissionMeeting
-#guard !allowed90 ``departments.convene ministry ⟨"cn.office.commissionDirector"⟩ departments.convene departments.ministryMeeting
-#guard [CnLaw.Semantics.Constitution.Edition.enacted1982, .amended1988, .amended1993, .amended1999, .amended2004, .amended2018].all fun edition =>
-  (selected90? edition ``departments.direct).any fun source =>
-    ([``departments.direct, ``departments.convene, ``departments.chair,
-      ``departments.discuss, ``departments.decide].all fun key =>
-      heads90? source key == some [(ministry, departments.minister), (commission, departments.director)]) &&
-    (source.associatedNominalMembers? ``departments.convene .nsubj .obj).any (fun pairs => pairs.length == 3) &&
-    (source.associatedNominalMembers? ``departments.chair .nsubj .obj).any (fun pairs => pairs.length == 3)
-private def publicationGeometry90? (source : NativeSentenceSource) :
-    Option (List ObjectRef × ObjectId × ObjectId × List ObjectId × ObjectId × List ObjectId) := do
-  let frame ← source.nativeFrameFor? ``publication.issue
-  guard (frame.predicate == some publication.issue &&
-    (frame.scopedModalities.map (·.value)).eraseDups == [.power])
-  let publishers ← frame.memberBindingsAt? .nsubj
-  let kinds ← publishers.mapM (·.reference?)
-  let forms ← frame.membersAt? .obj
-  let modifiers := frame.arguments.filter (·.role == .advmod)
-  let [basis] := modifiers.filter (fun arg =>
-    arg.nominalStructure.any (fun member => member.headBinding.any (·.value == some publication.statute))) | none
-  let [scope] := modifiers.filter (fun arg =>
-    arg.nominalStructure.any (fun member => member.headBinding.any (·.value == some publication.scope))) | none
-  guard (basis.source != scope.source && modifiers.length == 2)
-  let [law, regulation, decision, order] := basis.nominalStructure | none
-  let statute ← law.headBinding.bind (·.value)
-  let acts ← [regulation, decision, order].mapM (fun member => member.headBinding.bind (·.value))
-  let owners : List (SourceBinding (Option ObjectId)) ←
-    [regulation, decision, order].mapM (fun member => member.ownerAlong? [.nmod])
-  let [cabinet] := owners.eraseDups | none
-  let cabinetId ← cabinet.value
-  guard ((law.ownerAlong? [.nmod]).isNone)
-  let [scopeMember] := scope.nominalStructure | none
-  let scopeId ← scopeMember.headBinding.bind (·.value)
-  guard ((scopeMember.ownerAlong? [.nmod]).any (·.value == some publication.department))
-  return (kinds,cabinetId,statute,acts,scopeId,forms)
+private def allowed90 (key : Lean.Name) (kind : ObjectRef) (office act target : ObjectId) : Bool :=
+  (meeting .amended2018 key).any fun result =>
+    result.action == act && result.heads.contains (kind,office) && result.assignments.contains (office,target)
+#guard allowed90 `departments.convene ministry ⟨"cn.office.minister"⟩ (⟨"cn.constitution.art90.convene"⟩ : ObjectId) (⟨"cn.constitution.art90.ministryMeeting"⟩ : ObjectId)
 
-private def publication90? : Option NativeSentenceSource := selected90? .amended2018 ``publication.issue
-private def actualPublication90? := publication90?.bind publicationGeometry90?
+#guard (meeting .amended2018 `departments.chair).map (fun f =>
+  (f.assignments.filter (·.1 == ⟨"cn.office.commissionDirector"⟩)).map (·.2)) ==
+  some [⟨"cn.constitution.art90.commissionMeeting"⟩,⟨"cn.constitution.art90.commissionWorkMeeting"⟩]
+#guard allowed90 `departments.chair commission ⟨"cn.office.commissionDirector"⟩ (⟨"cn.constitution.art90.chair"⟩ : ObjectId) (⟨"cn.constitution.art90.commissionMeeting"⟩ : ObjectId)
+#guard !allowed90 `departments.chair commission ⟨"cn.office.commissionDirector"⟩ (⟨"cn.constitution.art90.chair"⟩ : ObjectId) (⟨"cn.constitution.art90.ministryMeeting"⟩ : ObjectId)
+#guard allowed90 `departments.chair commission ⟨"cn.office.commissionDirector"⟩ (⟨"cn.constitution.art90.chair"⟩ : ObjectId) (⟨"cn.constitution.art90.commissionWorkMeeting"⟩ : ObjectId)
+#guard !allowed90 `departments.convene ministry ⟨"cn.office.minister"⟩ (⟨"cn.constitution.art90.convene"⟩ : ObjectId) (⟨"cn.constitution.art90.commissionMeeting"⟩ : ObjectId)
+#guard !allowed90 `departments.convene ministry ⟨"cn.office.commissionDirector"⟩ (⟨"cn.constitution.art90.convene"⟩ : ObjectId) (⟨"cn.constitution.art90.ministryMeeting"⟩ : ObjectId)
+
+#guard History.supportedEditions.all fun e =>
+  [`departments.direct,`departments.convene,`departments.chair,`departments.discuss,`departments.decide].all fun key =>
+    (meeting e key).any fun f =>
+      f.heads == [(ministry,⟨"cn.office.minister"⟩),(commission,⟨"cn.office.commissionDirector"⟩)] &&
+      (![`departments.convene,`departments.chair].contains key || f.assignments.length == 3)
+
+private def publicationGeometry90? (e : Edition) :
+    Option (List ObjectRef × ObjectId × ObjectId × List ObjectId × ObjectId × List ObjectId) := do
+  let db ← registry90
+  let s ← (db.atEdition (article90.key `publication) e).toOption
+  let frame ← (← loc s `publication.issue).predication.toOption
+  guard (frame.modality == some .power && idAt frame.predicate == some ⟨"cn.constitution.art90.issue"⟩)
+  let kinds ← (pieces frame.subject).mapM refAt
+  let forms ← (pieces frame.object).mapM idAt
+  let parts ← (← frame.predicate.parent?).children
+  let [basis,scope] := parts.filter (·.node.row.grammar.dependency == some .advmod) | none
+  guard (basis.id != scope.id)
+  let [law,otherActs] := (← (← basis.role .obl).coordination).members | none
+  let acts ← otherActs.coordination
+  let [owner] := acts.modifiers | none
+  guard ((law.role .nmod).isNone && acts.members.length == 3)
+  for item in acts.members do
+    guard ((← acts.modifiersFor item).map (·.id) == [owner.id])
+  let limit ← scope.role .obl
+  guard (idAt (← qualifier limit .nmod) == some ⟨"cn.constitution.art90.department"⟩)
+  return (kinds,← idAt owner,← idAt law,← acts.members.mapM idAt,← idAt limit,forms)
+
+private def actualPublication90? := publicationGeometry90? .amended2018
 #guard actualPublication90? == some
-  ([ministry,commission], ⟨"cn-state-council"⟩, publication.statute,
-    [publication.regulationBasis, publication.decisionBasis, publication.orderBasis],
-    publication.scope, [publication.order,publication.instruction,publication.departmentalRule]) &&
-  publication.order != publication.orderBasis
+  ([ministry,commission], ⟨"cn-state-council"⟩, (⟨"cn.constitution.art5.nationalLaw"⟩ : ObjectId),
+    [(⟨"cn.constitution.art90.regulationBasis"⟩ : ObjectId), (⟨"cn.constitution.art90.decisionBasis"⟩ : ObjectId), (⟨"cn.constitution.art90.orderBasis"⟩ : ObjectId)],
+    (⟨"cn.constitution.art90.scope"⟩ : ObjectId), [(⟨"cn.constitution.art90.order"⟩ : ObjectId),(⟨"cn.constitution.art90.instruction"⟩ : ObjectId),(⟨"cn.constitution.art90.rule"⟩ : ObjectId)]) &&
+  (⟨"cn.constitution.art90.order"⟩ : ObjectId) != (⟨"cn.constitution.art90.orderBasis"⟩ : ObjectId)
 #guard [CnLaw.Semantics.Constitution.Edition.enacted1982, .amended1988, .amended1993,
     .amended1999, .amended2004, .amended2018].all fun edition =>
-  (selected90? edition ``publication.issue).bind publicationGeometry90? == actualPublication90?
+  publicationGeometry90? edition == actualPublication90?
 
 -- The observations remain independent case evidence. The legal inputs
 -- above are taken exclusively from the selected source frame.
@@ -302,15 +298,15 @@ private def applies90 (publisher kind : ObjectRef) (event form : ObjectId)
   let belongs := fun actor council kind =>
     FactStatus.ofBool ((actor,council,kind) == (body,⟨"cn-state-council"⟩,ministry))
   let within := fun actor event scope form =>
-    if (actor,event,scope,form) == (body,first,publication.scope,publication.instruction) then state else .undetermined
+    if (actor,event,scope,form) == (body,first,(⟨"cn.constitution.art90.scope"⟩ : ObjectId),(⟨"cn.constitution.art90.instruction"⟩ : ObjectId)) then state else .undetermined
   let basedOn := fun actor event statute council forms =>
     if (actor,event,statute,council,forms) ==
-      (body,first,publication.statute,⟨"cn-state-council"⟩,
-        [publication.regulationBasis,publication.decisionBasis,publication.orderBasis])
+      (body,first,(⟨"cn.constitution.art5.nationalLaw"⟩ : ObjectId),⟨"cn-state-council"⟩,
+        [(⟨"cn.constitution.art90.regulationBasis"⟩ : ObjectId),(⟨"cn.constitution.art90.decisionBasis"⟩ : ObjectId),(⟨"cn.constitution.art90.orderBasis"⟩ : ObjectId)])
     then .established else .undetermined
-  applies90 body ministry first publication.instruction belongs within basedOn == state &&
-  applies90 body ministry other publication.instruction belongs within basedOn == .undetermined &&
-  applies90 body commission first publication.instruction belongs within basedOn == .negated &&
-  applies90 body ministry first publication.orderBasis belongs within basedOn == .negated
-
+  applies90 body ministry first (⟨"cn.constitution.art90.instruction"⟩ : ObjectId) belongs within basedOn == state &&
+  applies90 body ministry other (⟨"cn.constitution.art90.instruction"⟩ : ObjectId) belongs within basedOn == .undetermined &&
+  applies90 body commission first (⟨"cn.constitution.art90.instruction"⟩ : ObjectId) belongs within basedOn == .negated &&
+  applies90 body ministry first (⟨"cn.constitution.art90.orderBasis"⟩ : ObjectId) belongs within basedOn == .negated
+end CheckScope90
 CNLAW-END-TESTS -/

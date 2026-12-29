@@ -168,11 +168,12 @@ import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.StateInstitutions.Presidency.DecisionQueries
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«067-StandingCommitteePowers»
 import CnLawNational.N.Constitution.S001.Part002
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.EffectVerification
-open CnLaw.Semantics.Constitution.PresidentialDomesticPowers
-open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
-open CnLaw.Semantics.Constitution.CongressStatus (standing)
+import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«080-PresidentialDomesticPowers»
 
+namespace CheckScope80
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
+open Tests.InstitutionEvidence PresidentialDomesticPowers
 private def rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article80] article80).getD []
 private def reference := CnLawNational.N.Constitution.S001.i_167.rules
 #guard rows.length == 6 && (rows.map (·.source.provision.edition)).eraseDups.length == 6
@@ -181,35 +182,69 @@ private def reference := CnLawNational.N.Constitution.S001.i_167.rules
 #guard reference.map (·.kind) == [.power]
 private def states : List FactStatus := [.established, .negated, .undetermined]
 
-open CnLaw.Semantics.Constitution
-private def editions : List Edition :=
-  [.enacted1982, .amended1988, .amended1993, .amended1999, .amended2004, .amended2018]
-#guard editions.all fun edition => (StandingCommitteePowers.powers.modelAt edition).any fun model =>
-  let operations := model.expected.items.flatMap fun (_, item) => match item with
-    | .governed clauses => clauses.flatMap (·.actions)
-    | .openClause _ _ => []
+open CnLaw.EffectVerification
+private def congress : ObjectId := ⟨"cn-npc"⟩
+private def committee : ObjectId := ⟨"cn-npcsc"⟩
+private def president : ObjectId := ⟨"cn.office.president"⟩
+private def appointment : ObjectId := ⟨"cn.presidency.action.appointOrRemove"⟩
+private def cabinet : ObjectId := ⟨"cn-state-council"⟩
+private def offices : List ObjectId := [⟨"cn.office.premier"⟩,⟨"cn.office.vicePremier"⟩,
+  ⟨"cn.office.stateCouncillor"⟩,⟨"cn.office.minister"⟩,⟨"cn.office.commissionDirector"⟩,
+  ⟨"cn.office.auditorGeneral"⟩,⟨"cn.office.secretaryGeneral"⟩]
+
+private def actions80 (e : Edition) :=
+  [`domestic.promulgation,`domestic.appointment,`domestic.award,`domestic.pardon,
+    if e == .amended2004 || e == .amended2018 then `domestic.emergency else `domestic.martial,
+    `domestic.war,`domestic.mobilize]
+
+private def routes80 {db : Registry Edition} (rs : List (DomesticDecision db)) :=
+  rs.flatMap fun r => r.branches.flatMap (·.routes)
+
+private def rules80 {db : Registry Edition} (rs : List (DomesticDecision db)) :=
+  (DecisionScope.actionTargets (rs.flatMap fun r => r.branches.map (·.scope))).eraseDups
+
+private def withDecisions (e : Edition)
+    (check : {db : Registry Edition} → List (DomesticDecision db) → Bool) : Bool := Id.run do
+  let .ok db := decisionRegistry | return false
+  let .ok decisions := (actions80 e).mapM (domesticDecision db e) | return false
+  return check decisions
+
+private abbrev Observation80 := ObjectId → ObjectId → ObjectId → Option ObjectId →
+  ObjectId → ObjectId → ObjectId → ObjectId → FactStatus
+
+private def assess80 {db : Registry Edition} (ds : List (DomesticDecision db))
+    (holder act : ObjectId) (office : Option ObjectId) (kind target record occasion issuer : ObjectId)
+    (competent decided : Observation80) : FactStatus :=
+  let read := fun (observe : Observation80) (c : DecisionCase db ObjectId ObjectId ObjectId) =>
+    observe c.authority.issuer c.occasion c.action c.office c.target c.subject c.record c.basis
+  FactStatus.any (ds.flatMap fun d => d.branches.map fun branch =>
+    branch.assess holder issuer act kind office target record occasion (read competent) (read decided))
+
+#guard History.supportedEditions.all fun e => withDecisions e fun ds =>
+  let operations := (routes80 ds).filterMap fun route =>
+    if route.issuer == committee then route.grant.objectId.toOption else none
   ([⟨"cn.action.chooseCabinetNominee"⟩, ⟨"cn.action.decideAwards"⟩, ⟨"cn.action.decideSpecialPardon"⟩, ⟨"cn.action.decideStateOfWar"⟩,
     ⟨"cn.action.decideMobilization"⟩, ⟨"cn.action.decideEmergencyStatus"⟩] : List ObjectId).all operations.contains
 private def event : ObjectId := ⟨"event"⟩
 private def document : ObjectId := ⟨"document"⟩
 private def decision : ObjectId := ⟨"decision"⟩
 private def different : ObjectId := ⟨"different"⟩
-#guard editions.all fun edition => (prepareDomesticDecision? edition).any fun reading =>
-  let holder := reading.holder
-  let bodies := reading.issuers
-  let offices := reading.scopes.filterMap SourceBoundDecisionScope.office?
-  let rules := (DecisionScope.actionTargets (reading.scopes.map (·.scope))).eraseDups
-  let modern := edition == .amended2004 || edition == .amended2018
-  holder == ⟨"cn.office.president"⟩ && bodies == [powerOrgans.npc, standing.committee] &&
-    bodies == LegislativePower.legislation.actors &&
-    offices == [⟨"cn.office.premier"⟩, ⟨"cn.office.vicePremier"⟩, ⟨"cn.office.stateCouncillor"⟩, ⟨"cn.office.minister"⟩, ⟨"cn.office.commissionDirector"⟩, ⟨"cn.office.auditorGeneral"⟩,
-      ⟨"cn.office.secretaryGeneral"⟩] &&
+
+#guard History.supportedEditions.all fun e => withDecisions e fun ds => Id.run do
+  let _ :: personnel :: _ := ds | return false
+  let some listed := personnel.branches.mapM (fun b => b.member.nominalHead.toOption.bind (·.objectId.toOption))
+    | return false
+  let rules := rules80 ds
+  let modern := e == .amended2004 || e == .amended2018
+  let first :: _ := ds | return false
+  return listed == offices && (first.branches.flatMap (·.routes)).map (·.issuer) == [congress,committee] &&
+    ds.all (fun d => !d.branches.isEmpty && d.branches.all (fun b =>
+      b.governing.holder == president && b.governing.issuers == [congress,committee])) &&
     rules.map (·.1) == [⟨"cn.presidency.action.promulgate"⟩, ⟨"cn.presidency.action.appointOrRemove"⟩, ⟨"cn.presidency.action.awardHonor"⟩, ⟨"cn.presidency.action.awardHonor"⟩, ⟨"cn.presidency.action.issuePardon"⟩,
       if modern then ⟨"cn.presidency.action.announceEmergency"⟩ else ⟨"cn.presidency.action.publishMartialLaw"⟩,
       ⟨"cn.presidency.action.announceWarState"⟩, ⟨"cn.presidency.action.issueMobilization"⟩]
-#guard (prepareDomesticDecision? .amended2018).any fun reading =>
-  let query := fun holder act office kind target record occasion issuer competent decided =>
-    reading.assess holder act office kind target record occasion issuer (fun _ => competent) decided
+#guard withDecisions .amended2018 fun reading =>
+  let query := assess80 reading
   let statute := (⟨"cn.constitution.art5.nationalLaw"⟩ : ObjectId)
   let pardon := (⟨"cn.constitution.art80.pardonOrder"⟩ : ObjectId)
   let personnel := (⟨"cn-state-council"⟩ : ObjectId)
@@ -217,82 +252,86 @@ private def different : ObjectId := ⟨"different"⟩
   states.all fun competent => states.all fun decided =>
     let scope := fun issuer occasion act office targetKind target record kind =>
       if (issuer,occasion,act,office,targetKind,target,record,kind) ==
-        (standing.committee,event,⟨"cn.presidency.action.promulgate"⟩,none,statute,document,decision,⟨"cn.constitution.art80.decisionKind"⟩)
+        (committee,event,⟨"cn.presidency.action.promulgate"⟩,none,statute,document,decision,⟨"cn.constitution.art80.decisionKind"⟩)
       then competent else .undetermined
     let actual := fun issuer occasion act office targetKind target record kind =>
       if (issuer,occasion,act,office,targetKind,target,record,kind) ==
-        (standing.committee,event,⟨"cn.presidency.action.promulgate"⟩,none,statute,document,decision,⟨"cn.constitution.art80.decisionKind"⟩)
+        (committee,event,⟨"cn.presidency.action.promulgate"⟩,none,statute,document,decision,⟨"cn.constitution.art80.decisionKind"⟩)
       then decided else .undetermined
-    query ⟨"cn.office.president"⟩ ⟨"cn.presidency.action.promulgate"⟩ none statute document decision event standing.committee scope actual ==
+    query ⟨"cn.office.president"⟩ ⟨"cn.presidency.action.promulgate"⟩ none statute document decision event committee scope actual ==
       competent.and decided &&
-    query ⟨"cn.office.president"⟩ ⟨"cn.presidency.action.promulgate"⟩ none statute document different event standing.committee confirmed actual ==
+    query ⟨"cn.office.president"⟩ ⟨"cn.presidency.action.promulgate"⟩ none statute document different event committee confirmed actual ==
       .undetermined &&
-    query ⟨"cn.office.president"⟩ ⟨"cn.presidency.action.promulgate"⟩ none statute document decision event powerOrgans.npc confirmed actual ==
+    query ⟨"cn.office.president"⟩ ⟨"cn.presidency.action.promulgate"⟩ none statute document decision event congress confirmed actual ==
       .undetermined &&
-    query ⟨"cn.office.president"⟩ ⟨"cn.presidency.action.issuePardon"⟩ none pardon document decision event powerOrgans.npc confirmed confirmed ==
+    query ⟨"cn.office.president"⟩ ⟨"cn.presidency.action.issuePardon"⟩ none pardon document decision event congress confirmed confirmed ==
       .negated &&
-    query ⟨"cn.office.president"⟩ ⟨"cn.presidency.action.appointOrRemove"⟩ (some ⟨"cn.office.premier"⟩) personnel document decision event standing.committee
+    query ⟨"cn.office.president"⟩ ⟨"cn.presidency.action.appointOrRemove"⟩ (some ⟨"cn.office.premier"⟩) personnel document decision event committee
       confirmed confirmed == .negated &&
-    query ⟨"cn.office.president"⟩ ⟨"cn.presidency.action.appointOrRemove"⟩ (some ⟨"cn.office.premier"⟩) personnel document decision event powerOrgans.npc
+    query ⟨"cn.office.president"⟩ ⟨"cn.presidency.action.appointOrRemove"⟩ (some ⟨"cn.office.premier"⟩) personnel document decision event congress
       confirmed confirmed == .established &&
-    query ⟨"cn.office.president"⟩ ⟨"cn.presidency.action.appointOrRemove"⟩ (some ⟨"cn.office.militaryChair"⟩) personnel document decision event powerOrgans.npc
+    query ⟨"cn.office.president"⟩ ⟨"cn.presidency.action.appointOrRemove"⟩ (some ⟨"cn.office.militaryChair"⟩) personnel document decision event congress
       confirmed confirmed == .negated
 
-#guard (prepareDomesticDecision? .amended2018).any fun reading =>
-  let rules := (DecisionScope.actionTargets (reading.scopes.map (·.scope))).eraseDups
-  let query := fun holder act office kind target record occasion issuer competent decided =>
-    reading.assess holder act office kind target record occasion issuer (fun _ => competent) decided
+#guard withDecisions .amended2018 fun reading =>
+  let rules := rules80 reading
+  let query := assess80 reading
   let confirmed := fun _ _ _ _ _ _ _ _ => FactStatus.established
   let missing := fun _ _ _ _ _ _ _ _ => FactStatus.undetermined
   (rules.filter (·.1 != ⟨"cn.presidency.action.appointOrRemove"⟩)).all fun (act, kind) =>
-    query ⟨"cn.office.president"⟩ act none kind document decision event standing.committee confirmed confirmed == .established &&
-    query ⟨"cn.office.president"⟩ act none kind document decision event standing.committee missing confirmed == .undetermined &&
-    query ⟨"cn.office.president"⟩ act none kind document decision event standing.committee confirmed missing == .undetermined &&
-    query ⟨"cn.office.president"⟩ act none kind document decision event powerOrgans.npc confirmed confirmed ==
+    query ⟨"cn.office.president"⟩ act none kind document decision event committee confirmed confirmed == .established &&
+    query ⟨"cn.office.president"⟩ act none kind document decision event committee missing confirmed == .undetermined &&
+    query ⟨"cn.office.president"⟩ act none kind document decision event committee confirmed missing == .undetermined &&
+    query ⟨"cn.office.president"⟩ act none kind document decision event congress confirmed confirmed ==
       (if act == ⟨"cn.presidency.action.promulgate"⟩ || act == ⟨"cn.presidency.action.announceWarState"⟩ then .established else .negated)
-#guard (prepareDomesticDecision? .amended1999).any fun reading =>
-  let query := fun holder act office kind target record occasion issuer competent decided =>
-    reading.assess holder act office kind target record occasion issuer (fun _ => competent) decided
+#guard withDecisions .amended1999 fun reading =>
+  let query := assess80 reading
   let confirmed := fun _ _ _ _ _ _ _ _ => FactStatus.established
   query ⟨"cn.office.president"⟩ ⟨"cn.presidency.action.publishMartialLaw"⟩ none ⟨"cn.constitution.art80.martialOrder"⟩
-    document decision event standing.committee confirmed confirmed == .established &&
+    document decision event committee confirmed confirmed == .established &&
   query ⟨"cn.office.president"⟩ ⟨"cn.presidency.action.announceEmergency"⟩ none ⟨"cn.constitution.art80.emergencyStatus"⟩
-    document decision event standing.committee confirmed confirmed == .negated
+    document decision event committee confirmed confirmed == .negated
 
--- The source grants, rather than the old "every office except premier"
--- function, decide the standing organ's exact four listed posts.
-#guard editions.all fun edition => (prepareDomesticDecision? edition (some domestic.appointment)).any fun reading =>
-  let appointed := reading.scopes.filterMap SourceBoundDecisionScope.office?
-  let permitted := (reading.scopes.filter fun scope =>
-    scope.authority.any (·.issuer == standing.committee)).filterMap SourceBoundDecisionScope.office?
-  appointed == [domestic.premierPost,domestic.vicePremierPost,domestic.stateCouncillorPost,
-    domestic.ministerPost,domestic.commissionDirectorPost,domestic.auditorGeneralPost,domestic.secretaryGeneralPost] &&
-  permitted == [domestic.ministerPost,domestic.commissionDirectorPost,domestic.auditorGeneralPost,domestic.secretaryGeneralPost] &&
-  reading.scopes.all fun scope =>
-    let standingRoutes := scope.authority.filter (·.issuer == standing.committee)
-    standingRoutes.all fun route =>
-      !route.conditions.isEmpty &&
-      (route.conditions.flatMap fun tree => tree.values.filterMap (fun node => node.binding.bind (·.identity))).contains
-        ⟨"cn.qualifier.congressInRecess"⟩ &&
-      (route.conditions.flatMap fun tree => tree.values.filterMap (fun node => node.binding.bind (·.identity))).contains
-        ⟨"cn.qualifier.nominationForThisAppointment"⟩
-#guard (prepareDomesticDecision? .amended2018 (some domestic.appointment)).any fun reading =>
-  let confirmed := fun _ _ _ _ _ _ _ _ => FactStatus.established
+private def grantsFor {db : Registry Edition} (r : DecisionGrant db) (name : Lean.Name) : Bool :=
+  match query r.source name with
+  | .error _ => false
+  | .ok hit => r.conditions.any (fun c => c.node.start ≤ hit.id && hit.id ≤ c.id)
+
+#guard History.supportedEditions.all fun e => Id.run do
+  let .ok db := decisionRegistry | return false
+  let .ok ds := domesticDecision db e `domestic.appointment | return false
+  let mut listed := []
+  let mut permitted := []
+  for b in ds.branches do
+    let .ok target := b.member.nominalHead.bind Cursor.objectId | return false
+    listed := listed ++ [target]
+    for r in b.routes do
+      if r.issuer == committee then
+        unless grantsFor r `powers.congressInRecess3Binding &&
+          grantsFor r `powers.nominationForThisAppointmentBinding do return false
+        permitted := permitted ++ [target]
+  return listed == offices && permitted == offices.drop 3
+
+#guard Id.run do
+  let .ok db := decisionRegistry | return false
+  let .ok d := domesticDecision db .amended2018 `domestic.appointment | return false
   let exercise := fun (office : ObjectId) status target =>
-    reading.assess domestic.headOfState domestic.appointment (some office) target document decision event
-      standing.committee (fun route _ _ _ _ _ _ _ _ =>
-        if route.conditions.isEmpty then .negated else status) confirmed
-  [domestic.ministerPost,domestic.commissionDirectorPost,domestic.auditorGeneralPost,domestic.secretaryGeneralPost].all
-    (fun office => states.all fun status => exercise office status domestic.cabinetInstitution == status) &&
-  [domestic.premierPost,domestic.vicePremierPost,domestic.stateCouncillorPost].all
-    (fun office => exercise office .established domestic.cabinetInstitution == .negated) &&
-  exercise domestic.ministerPost .established ⟨"wrong.institution"⟩ == .negated
-#guard editions.all fun edition =>
-  let modern := edition == .amended2004 || edition == .amended2018
-  (prepareDomesticDecision? edition).any fun reading =>
-    reading.scopes.all (fun scope => scope.authority.all (fun route =>
-      route.source.provision.edition == ((article80.nativeSourcesAt edition).head?.map (·.reading.source.provision.edition)).getD "")) &&
-    (reading.scopes.map (·.scope.action)).contains (if modern then domestic.emergency else domestic.martial) &&
-    !(reading.scopes.map (·.scope.action)).contains (if modern then domestic.martial else domestic.emergency)
+    FactStatus.any (d.branches.map fun branch =>
+      branch.assess president committee appointment target (some office) document decision event
+        (fun c => if c.authority.conditions.isEmpty then .negated else status) (fun _ => .established))
+  return (offices.drop 3).all (fun role => states.all fun status => exercise role status cabinet == status) &&
+    (offices.take 3).all (fun role => exercise role .established cabinet == .negated) &&
+    exercise ⟨"cn.office.minister"⟩ .established ⟨"wrong.institution"⟩ == .negated
 
+#guard History.supportedEditions.all fun e => withDecisions e fun ds =>
+  let modern := e == .amended2004 || e == .amended2018
+  let acts := (rules80 ds).map (·.1)
+  let emergency : ObjectId := ⟨"cn.presidency.action.announceEmergency"⟩
+  let martial : ObjectId := ⟨"cn.presidency.action.publishMartialLaw"⟩
+  ds.all (fun d => d.source.edition == e && d.branches.all fun b =>
+    b.routes.all (fun g => g.source.edition == e && g.source.ref == d.source.ref &&
+      g.source.record.site.source.provision.edition == d.source.record.site.source.provision.edition)) &&
+    acts.contains (if modern then emergency else martial) &&
+    !acts.contains (if modern then martial else emergency)
+end CheckScope80
 CNLAW-END-TESTS -/
