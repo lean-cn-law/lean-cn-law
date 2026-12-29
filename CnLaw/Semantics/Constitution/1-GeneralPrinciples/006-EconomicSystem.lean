@@ -217,7 +217,7 @@ formalized_article article6
                   | NOUN .nsubj  -- AI 层级原文：名词短语｜多种所有制经济
                     | DET "多种" =>
                         model diverseOwnership : CnLaw.Semantics.ComparisonConditions.QuantityCriterion :=
-                          .exact ⟨.gt, 1, .count, ⟨"所有制类别", "不同类别标识去重计数"⟩⟩ =>
+                          (.exact ⟨.gt, 1, .count, ⟨"所有制类别", "不同类别标识去重计数"⟩⟩) =>
                           { explanation := "输入须已按所有制类别归组。本处仅对该类标识去重计数，不判定类别归属。" }
                     | NOUN "所有制" .nmod =>
                         model ownershipDiversity : ObjectId := ⟨"cn.constitution.art6.ownershipDiversity"⟩ =>

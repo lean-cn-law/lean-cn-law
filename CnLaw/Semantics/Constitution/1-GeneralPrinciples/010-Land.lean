@@ -223,7 +223,7 @@ formalized_article article10
                 model requisition := acquireLand.earlierRequisition =>
                     { explanation := "沿用此前的征用；2004 年起与征收为两个独立选项。" }
           | ADV "并" =>
-              model compensationWhenExercised : NormativeTrigger := .authorizedExercise .duty =>
+              model compensationWhenExercised : NormativeTrigger := (.authorizedExercise .duty) =>
                 { explanation := "任一方式依法实施后才触发本款补偿判断。" }
           | VERB  -- AI 层级原文：动词短语｜给予补偿
             | VERB "给予" =>
