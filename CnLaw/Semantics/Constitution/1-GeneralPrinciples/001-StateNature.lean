@@ -144,7 +144,7 @@ formalized_article article1
                       scopeFacets := [⟨"概念范围", "在这里说明国家的社会主义性质；其具体含义按时点和法源核对。"⟩,
                         ⟨"计数与指称", "别处可用「这种社会主义」区分主义类型。本处用它说明国家性质，原文没在数主义，也不据此断定有多少项制度。"⟩] }
         | NOUN "国家" export_term stateTerm =>
-            model category : OrgType := ⟨"state"⟩ =>
+            model category : ObjectRef := (.organizationType ⟨"state"⟩) =>
               { explanation := "「国家」是本款归类关系的类别端，不是另一个组织。"
                 scopeFacets :=
                   [⟨"类别范围",
