@@ -145,7 +145,7 @@ formalized_article article14
               { explanation := "用于目的从句，支配生产率和经济效益，不是第一项手段中的提高。" }
         | NOUN .obj as aims  -- AI 层级原文：名词短语｜劳动生产率和经济效益
           | NOUN export_term laborProductivityTerm  -- AI 层级原文：名词短语｜劳动生产率
-            | NOUN "劳动" =>
+            | NOUN "劳动" .compound =>
                 model workProductivity := developProductivity.workOrganized =>
                   { explanation := "限定生产率具体量度劳动。" }
             | NOUN "生产率" =>
@@ -153,7 +153,7 @@ formalized_article article14
                   { explanation := "目的之一，劳动生产率与后项经济效益不等同。" }
           | CCONJ "和", { explanation := "提高同时指向两个指标。" }
           | NOUN .conj export_term economicBenefitTerm  -- AI 层级原文：名词短语｜经济效益
-            | NOUN "经济" =>
+            | NOUN "经济" .compound =>
                 model benefitEconomicDomain := publicOwnershipFoundation.economicDomain =>
                   { explanation := "限定效益的领域，不推定其他效益。" }
             | NOUN "效益" =>
