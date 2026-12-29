@@ -2,7 +2,6 @@ import CnLaw.Kernel.Syntax.Article
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
-import CnLaw.Kernel.Syntax.Model.ScopedMembers
 
 /-!
 # 全国人民代表大会的罢免职权
@@ -33,8 +32,7 @@ formalized_article article63
         | DET "下列",
           { explanation := "指向冒号后的各法定编号项，按本版名单确定范围。", value := .term removals.holders }
         | NOUN "人员" =>
-            model holders : ListedOfficeHolders ObjectId ObjectId :=
-              ListedOfficeHolders.exact =>
+            model holders : SourceOperation := .exactOfficeHolders =>
               { explanation := "所列人员须是相应机关的职务担任者；职务名本身不证明个人任职。" }
       | PUNCT "："
       | NOUN as offices
