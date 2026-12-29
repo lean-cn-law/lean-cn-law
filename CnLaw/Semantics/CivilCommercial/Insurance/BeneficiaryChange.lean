@@ -1,7 +1,8 @@
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.Organization
+import CnLaw.Semantics.CivilCommercial.Insurance.PersonalInsuranceContracts
 
-/-! 法释〔2015〕21号，2020年修正，2021-01-01施行，第十、十一条。 -/
+/-! 法释〔2015〕21号，2020年修正，2021-01-01施行，第十、十一条。联查《保险法》2015年修正本第四十一条。 -/
 namespace CnLaw.Semantics.Insurance.BeneficiaryChange
 open CnLaw CnLaw.Organization
 
@@ -181,5 +182,174 @@ theorem post_accident_claim (f : Facts) (hp : f.actorPolicyholder = .established
     (hs : f.sent = .established) (ht : f.afterAccident = .established)
     (hc : f.paymentClaim = .established) : (combined.expected f).2.2 = .established := by
   exact (combined_established f).2.2.2.mpr ⟨Or.inr hp, hs, ht, hc⟩
+
+open CnLaw.Semantics.CivilCommercial.InsuranceLawDisjoint.PersonalInsuranceContracts
+  (Art41Outcome art41BeneficiaryChange art41_beneficiary_change_full_spec)
+
+/-- 保留两个原模型的输出。最后一项只核对同一次变更的发出、通知与书面收件记录。 -/
+@[legal_model] structure JointOutcome where
+  court : (FactStatus × FactStatus) × (FactStatus × FactStatus)
+  statute : Art41Outcome
+  noticeDiscrepancy : FactStatus
+
+/-- 同一次变更只录一次主体、发出和同意。通知与保险人收到书面通知分别核实。 -/
+@[legal_model] def jointInquiry : LegalModel (Facts → FactStatus → JointOutcome) :=
+  ⟨{ source := combined.reading.source
+     methods := [.literal, .systematic]
+     conclusion := "分别核对司法解释的四项判断、保险法的变更权限和批注或附贴批单义务。"
+     scopeNote := "即使记录不一致也保留分项结果，提示复核，不推定口头通知的效力或保险人已经履行义务。"
+     supporting := combined.reading.supporting ++
+       [.related art41BeneficiaryChange.reading.source "保险法第四十一条第一款的变更主体和书面收件。"] ++
+       art41BeneficiaryChange.reading.supporting
+     assumptions := ["用身份与意思表示发出的合取填写由谁作出本次变更，这只是两模型的事实对应。",
+       "同一变更、同一核对时点下，书面收件与未通知，或已有通知、收件之一却否认发出，均提示复核。"]
+     externalFacts := combined.reading.externalFacts ++ ["保险人是否收到本次变更的书面通知。"] },
+   fun f written =>
+     { court := combined.expected f
+       statute := art41BeneficiaryChange.expected {
+         changedByPolicyholder := f.actorPolicyholder.and f.sent
+         changedByInsured := f.actorInsured.and f.sent
+         insuredConsentedToChange := f.consent
+         writtenNoticeReceivedByInsurer := written }
+       noticeDiscrepancy := (written.and f.notified.not).or ((f.notified.or written).and f.sent.not) }⟩
+
+theorem joint_sources :
+    jointInquiry.reading.source = effective.reading.source ∧
+    jointInquiry.supporting.map (·.provision) =
+      [defense.provision, invalid.provision, postAccident.provision,
+       ⟨.registered "cn_03_010", "2015-04-24", .ordinary 41, "1"⟩,
+       ⟨.registered "cn_03_010", "2015-04-24", .ordinary 41, "2"⟩] := by
+  exact ⟨rfl, rfl⟩
+
+/-- 对任意输入保留分查结果，改变书面收件不影响司法解释四项判断。 -/
+theorem joint_separate_models (f : Facts) (written : FactStatus) :
+    let q := jointInquiry.expected f written
+    q.court = combined.expected f ∧
+    q.statute = art41BeneficiaryChange.expected
+      ⟨f.actorPolicyholder.and f.sent, f.actorInsured.and f.sent, f.consent, written⟩ := by
+  exact ⟨rfl, rfl⟩
+
+/-- 六项判断和记录复核提示逐一由原始事实刻画。待核须同时排除肯定与否定条件。 -/
+theorem joint_conditions (f : Facts) (written : FactStatus) :
+    let q := jointInquiry.expected f written
+    let states (s : FactStatus) (yes no : Prop) :=
+      (s = .established ↔ yes) ∧ (s = .negated ↔ no) ∧ (s = .undetermined ↔ ¬ yes ∧ ¬ no)
+    let actor := f.actorInsured = .established ∨ f.actorPolicyholder = .established
+    let neither := f.actorInsured = .negated ∧ f.actorPolicyholder = .negated
+    let authorized := (f.actorInsured = .established ∧ f.sent = .established) ∨
+      ((f.actorPolicyholder = .established ∧ f.sent = .established) ∧ f.consent = .established)
+    let excluded := (f.actorInsured = .negated ∨ f.sent = .negated) ∧
+      ((f.actorPolicyholder = .negated ∨ f.sent = .negated) ∨ f.consent = .negated)
+    states q.court.1.1
+      (actor ∧ (f.actorPolicyholder = .negated ∨ f.consent = .established) ∧
+        f.sent = .established ∧ f.claimEffective = .established)
+      (neither ∨ (f.actorPolicyholder = .established ∧ f.consent = .negated) ∨
+        f.sent = .negated ∨ f.claimEffective = .negated) ∧
+    states q.court.1.2
+      (actor ∧ f.sent = .established ∧ f.notified = .negated ∧ f.defenseClaim = .established)
+      (neither ∨ f.sent = .negated ∨ f.notified = .established ∨ f.defenseClaim = .negated) ∧
+    states q.court.2.1
+      (f.actorPolicyholder = .established ∧ f.sent = .established ∧ f.consent = .negated)
+      (f.actorPolicyholder = .negated ∨ f.sent = .negated ∨ f.consent = .established) ∧
+    states q.court.2.2
+      (actor ∧ f.sent = .established ∧ f.afterAccident = .established ∧ f.paymentClaim = .established)
+      (neither ∨ f.sent = .negated ∨ f.afterAccident = .negated ∨ f.paymentClaim = .negated) ∧
+    states q.statute.changeSubstantivelyAuthorized authorized excluded ∧
+    states q.statute.insurerEndorsementDutyTriggered
+      (authorized ∧ written = .established) (excluded ∨ written = .negated) ∧
+    states q.noticeDiscrepancy
+      ((written = .established ∧ f.notified = .negated) ∨
+        ((f.notified = .established ∨ written = .established) ∧ f.sent = .negated))
+      ((written = .negated ∨ f.notified = .established) ∧
+        ((f.notified = .negated ∧ written = .negated) ∨ f.sent = .established)) := by
+  have full {s : FactStatus} {yes no : Prop} (e : s = .established ↔ yes)
+      (n : s = .negated ↔ no) :=
+    And.intro e (And.intro n (FactStatus.eq_undetermined_iff_of_established_negated e n))
+  have e := combined_established f
+  have n := combined_negated f
+  have law := art41_beneficiary_change_full_spec
+    ⟨f.actorPolicyholder.and f.sent, f.actorInsured.and f.sent, f.consent, written⟩
+  simp only [FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff] at law
+  refine ⟨full e.1 n.1, full e.2.1 n.2.1, full e.2.2.1 n.2.2.1, full e.2.2.2 n.2.2.2,
+    full law.1 law.2.1, full law.2.2.1 law.2.2.2, ?_⟩
+  simp only [jointInquiry, FactStatus.eq_undetermined_iff_not_established_and_not_negated,
+    Ne, FactStatus.and_eq_established_iff, FactStatus.and_eq_negated_iff,
+    FactStatus.or_eq_established_iff, FactStatus.or_eq_negated_iff,
+    FactStatus.not_eq_established_iff, FactStatus.not_eq_negated_iff, iff_self, true_and]
+
+/-- 被保险人单独变更且双方提出相应主张时，未通知抗辩与自发出时生效的主张可并存。
+对任意通知、书面收件状态，二者各自决定抗辩和批注义务。 -/
+theorem joint_notice_cases (f : Facts) (written : FactStatus)
+    (hi : f.actorInsured = .established) (hp : f.actorPolicyholder = .negated)
+    (hs : f.sent = .established) (hc : f.claimEffective = .established)
+    (hd : f.defenseClaim = .established) :
+    let q := jointInquiry.expected f written
+    q.court.1 = (.established, f.notified.not) ∧ q.statute = ⟨.established, written⟩ ∧
+    q.noticeDiscrepancy = written.and f.notified.not := by
+  simp [jointInquiry, combined, effective, defense, art41BeneficiaryChange, LegalModel.literal,
+    hi, hp, hs, hc, hd, FactStatus.established_and, FactStatus.and_established,
+    FactStatus.established_or, FactStatus.or_negated, FactStatus.not, FactStatus.and_negated]
+
+/-- 两项同时成立恰须未通知与书面收件同时被录为确定事实，必触发记录复核。 -/
+theorem joint_defense_and_duty (f : Facts) (written : FactStatus) :
+    let q := jointInquiry.expected f written
+    let both := q.court.1.2 = .established ∧ q.statute.insurerEndorsementDutyTriggered = .established
+    (both ↔ f.sent = .established ∧ f.defenseClaim = .established ∧
+      (f.actorInsured = .established ∨
+        (f.actorPolicyholder = .established ∧ f.consent = .established)) ∧
+      f.notified = .negated ∧ written = .established) ∧
+    (both → q.noticeDiscrepancy = .established) := by
+  have spec := joint_conditions f written
+  have d := spec.2.1.1
+  have duty := spec.2.2.2.2.2.1.1
+  have check := spec.2.2.2.2.2.2.1
+  constructor
+  · constructor
+    · rintro ⟨a, b⟩
+      obtain ⟨_, hs, hn, hd⟩ := d.mp a
+      obtain ⟨ha, hw⟩ := duty.mp b
+      exact ⟨hs, hd, ha.imp And.left (fun h => ⟨h.1.1, h.2⟩), hn, hw⟩
+    · rintro ⟨hs, hd, ha, hn, hw⟩
+      exact ⟨d.mpr ⟨ha.imp_right And.left, hs, hn, hd⟩,
+        duty.mpr ⟨ha.imp (fun hi => ⟨hi, hs⟩) (fun h => ⟨⟨h.1, hs⟩, h.2⟩), hw⟩⟩
+  · rintro ⟨a, b⟩
+    exact check.mpr (Or.inl ⟨(duty.mp b).2, (d.mp a).2.2.1⟩)
+
+/-- 投保人已发出、已通知且当事人主张生效。同意不明、未经同意和同意分别保留。
+即使兼为被保险人，司法解释模型仍核同意。第十一条只另看事故次序与给付请求。 -/
+theorem joint_policyholder_consent (f : Facts) (written : FactStatus)
+    (hp : f.actorPolicyholder = .established) (hs : f.sent = .established)
+    (hn : f.notified = .established) (hc : f.claimEffective = .established) :
+    let q := jointInquiry.expected f written
+    let authority := f.actorInsured.or f.consent
+    q.court = ((f.consent, .negated), (f.consent.not, f.afterAccident.and f.paymentClaim)) ∧
+    q.statute = ⟨authority, authority.and written⟩ ∧ q.noticeDiscrepancy = .negated := by
+  simp [jointInquiry, combined, effective, defense, invalid, postAccident, art41BeneficiaryChange,
+    LegalModel.literal, hp, hs, hn, hc, FactStatus.or_established, FactStatus.negated_or,
+    FactStatus.and_established, FactStatus.established_and, FactStatus.negated_and,
+    FactStatus.and_negated, FactStatus.not]
+
+/-- 固定发出和生效主张后，精确列出变更权限与生效主张支持的三态结果何时不同。
+两项所问有别。兼具身份的同意如何认定、身份待核时如何补证仍需另查。 -/
+theorem joint_role_difference_iff (f : Facts) (written : FactStatus)
+    (hs : f.sent = .established) (hc : f.claimEffective = .established) :
+    let q := jointInquiry.expected f written
+    q.statute.changeSubstantivelyAuthorized ≠ q.court.1.1 ↔
+      (f.actorInsured = .established ∧ f.actorPolicyholder ≠ .negated ∧ f.consent ≠ .established) ∨
+      (f.actorInsured = .undetermined ∧ f.actorPolicyholder = .established ∧ f.consent = .negated) ∨
+      (f.actorInsured = .negated ∧ f.actorPolicyholder = .undetermined ∧ f.consent = .negated) := by
+  simp only [jointInquiry, combined, effective, art41BeneficiaryChange, LegalModel.literal,
+    hs, hc, FactStatus.and_established]
+  cases f.actorInsured <;> cases f.actorPolicyholder <;> cases f.consent <;> decide
+
+/-- 同一变更明确没有发出时，不能借通知或书面收件回填发出。 -/
+theorem joint_without_dispatch (f : Facts) (written : FactStatus) (hs : f.sent = .negated) :
+    let q := jointInquiry.expected f written
+    q.court = ((.negated, .negated), (.negated, .negated)) ∧
+    q.statute = ⟨.negated, .negated⟩ ∧ q.noticeDiscrepancy = f.notified.or written := by
+  simp only [jointInquiry, combined, effective, defense, invalid, postAccident, art41BeneficiaryChange,
+    LegalModel.literal, hs, FactStatus.negated_and, FactStatus.and_negated, FactStatus.negated_or,
+    FactStatus.and_established, FactStatus.not]
+  cases f.notified <;> cases written <;> decide
 
 end CnLaw.Semantics.Insurance.BeneficiaryChange
