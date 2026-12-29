@@ -33,6 +33,13 @@
     ]
   },
   "standalone": [
+    {"file": "tests/fixtures/authoring/editions/StaticEnumInput.lean", "tag": "static-enumeration-evidence", "replay": false},
+    {"file": "tests/fixtures/authoring/editions/StaticEnumAudit.lean", "tag": "static-enumeration-evidence", "replay": false},
+    {"file": "tests/fixtures/authoring/editions/StaticFragments.lean", "tag": "static-fragments", "replay": false},
+    {"file": "tests/fixtures/authoring/editions/StaticSource.lean", "tag": "static-source", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/FixedRetainedPoint.lean", "tag": "fixed-retained-point", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/StaticAlignment.lean", "tag": "static-alignment", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/StaticAscription.lean", "tag": "static-ascription", "replay": false},
     {"file": "tests/fixtures/authoring/editions/EditionCommencementGaps.lean", "tag": "edition-commencement-gaps", "replay": false},
     {"file": "tests/fixtures/authoring/editions/RetainedWindows.lean", "tag": "retained-windows", "replay": false},
     {"file": "tests/fixtures/authoring/editions/TemporalClockPrecision.lean", "tag": "temporal-clock-precision", "replay": false},

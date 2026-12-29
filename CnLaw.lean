@@ -1510,7 +1510,6 @@ import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.CouncilFuncti
 import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.DepartmentalWork
 import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization
 import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.StableData
-import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.StableDataCertificate
 import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.StableDataSource
 import CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions
 import CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization

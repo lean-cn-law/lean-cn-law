@@ -22630,8 +22630,6 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.Constitution.Personnel.officeUniverse_complete
 -- CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Personnel
 #print axioms CnLaw.Semantics.Constitution.Personnel.selectionForOffice_find
--- CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.StableDataCertificate
-#print axioms CnLaw.Semantics.Constitution.StateCouncil.stableData_agrees_with_selected_source
 -- CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions
 #print axioms CnLaw.Semantics.Constitution.SupervisionCommissions.amendmentDateBoundary
 #print axioms CnLaw.Semantics.Constitution.SupervisionCommissions.courtRenumbering
@@ -22639,6 +22637,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.Constitution.SupervisionCommissions.nationalTerm_iff
 -- CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionCongressPersonnel
 #print axioms CnLaw.Semantics.Constitution.Personnel.selectionOfEntry
+-- CnLaw.Semantics.Constitution.Tests.Sources.StableDataCertificate
+#print axioms CnLaw.Semantics.Constitution.StateCouncil.stableData_agrees_with_selected_source
 
 -- === CnLaw.Semantics.Constitutional ===
 -- CnLaw.Semantics.Constitutional.AntiForeignSanctions.AntiForeignSanctionsComplement

@@ -7,9 +7,11 @@ import argparse
 from collections import deque
 from dataclasses import dataclass
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -111,17 +113,65 @@ def run_audits(audits: list[Audit], *, root: Path = ROOT) -> None:
     if not paths:
         return
     imports = _read_snapshot_headers(root, paths, embedded, native=True)
-    modules = sorted({module for imports_for_file in imports for module in imports_for_file
-                      if (root / source_path_for_module(module)).is_file()})
+    # Standalone inputs can be imported by another registered fixture, but
+    # they are deliberately outside Lake's production library roots.
+    registry = root / "scripts/verification/audit_cases.json"
+    fixture_paths = {
+        module_name_for_path(Path(row["file"])): row["file"]
+        for row in json.loads(registry.read_text(encoding="utf-8")).get("standalone", [])
+    } if registry.is_file() else {}
+    headers = dict(zip(paths, imports, strict=True))
+    modules: set[str] = set()
+    fixture_order: list[str] = []
+    visiting: set[str] = set()
+    visited: set[str] = set()
+
+    def visit(path: str) -> None:
+        if path in visiting:
+            raise ValueError(f"Cyclic standalone audit import: {path}")
+        if path in visited:
+            return
+        visiting.add(path)
+        if path not in headers:
+            headers[path] = _read_snapshot_headers(root, [path], {}, native=True)[0]
+        for module in sorted(headers[path]):
+            source = source_path_for_module(module)
+            if source.parts[0] == "tests":
+                dependency = fixture_paths.get(module)
+                if dependency is None:
+                    raise ValueError(f"Unregistered standalone audit import: {module}")
+                visit(dependency)
+                if dependency not in fixture_order:
+                    fixture_order.append(dependency)
+            elif (root / source).is_file():
+                modules.add(module)
+        visiting.remove(path)
+        visited.add(path)
+
+    for path in paths:
+        visit(path)
     if modules:
-        subprocess.run(["lake", "build", *modules], cwd=root, check=True)
-    for path, audit in zip(paths, audits, strict=True):
-        if path in embedded:
-            subprocess.run(["lake", "env", "lean", "--stdin"], cwd=root, check=True,
-                           input=embedded[path], encoding="utf-8")
-        else:
-            flags = ["--run"] if audit.replay else []
-            subprocess.run(["lake", "env", "lean", *flags, path], cwd=root, check=True)
+        subprocess.run(["lake", "build", *sorted(modules)], cwd=root, check=True)
+
+    # Build only actual imported fixture inputs, in dependency order, in a
+    # disposable ABI. Do not register a production lean_lib for test inputs.
+    with tempfile.TemporaryDirectory(prefix="cnlaw-audit-fixtures-") as scratch:
+        abi = Path(scratch)
+        env = dict(os.environ)
+        prior = env.get("LEAN_PATH")
+        env["LEAN_PATH"] = str(abi) + (os.pathsep + prior if prior else "")
+        for path in fixture_order:
+            output = abi / Path(path).with_suffix(".olean")
+            output.parent.mkdir(parents=True, exist_ok=True)
+            subprocess.run(["lake", "env", "lean", "-o", str(output), path],
+                           cwd=root, check=True, env=env)
+        for path, audit in zip(paths, audits, strict=True):
+            if path in embedded:
+                subprocess.run(["lake", "env", "lean", "--stdin"], cwd=root, check=True,
+                               input=embedded[path], encoding="utf-8", env=env)
+            elif path not in fixture_order or audit.replay:
+                flags = ["--run"] if audit.replay else []
+                subprocess.run(["lake", "env", "lean", *flags, path], cwd=root, check=True, env=env)
 
 
 def external_commands(tag: str, *, root: Path = ROOT) -> list[list[str]]:

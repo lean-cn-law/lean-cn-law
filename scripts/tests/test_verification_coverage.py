@@ -236,6 +236,23 @@ class VerificationCoverageClassificationTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             verify_coverage.assert_all_classified(bad_plan)
 
+    def test_stable_export_requires_exact_fixed_tree_artifact_and_runner(self) -> None:
+        [(producer, artifact)] = verify_coverage.STABLE_DATA_EXPORTS.items()
+        runner = "scripts/verification/verify.py"
+        for rel in (producer, artifact, runner):
+            path = self.root / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("fixture", encoding="utf-8")
+            _git(self.root, "add", rel)
+        _git(self.root, "commit", "-qm", "registered stable export")
+        plan = verify_coverage.classify_tree(verify_coverage.git_tree_snapshot("HEAD", self.root), self.root)
+        self.assertIn(producer, plan.exemptions)
+        self.assertIn("run_stable_data_checks", plan.exemptions[producer]["alternative_check"])
+        _git(self.root, "rm", artifact)
+        _git(self.root, "commit", "-qm", "missing generated artifact")
+        with self.assertRaisesRegex(RuntimeError, "Missing fixed-tree stable data verifier or artifact"):
+            verify_coverage.classify_tree(verify_coverage.git_tree_snapshot("HEAD", self.root), self.root)
+
     def test_classifies_all_buckets_and_rejects_unclassified_files(self) -> None:
         plan, expected_theorems, evidence = self._baseline_plan_and_evidence()
         self.assertEqual(
@@ -308,6 +325,8 @@ class VerificationCoverageClassificationTests(unittest.TestCase):
 
         snap = verify_coverage.git_tree_snapshot("HEAD", self.root)
         original = (self.root / "CnLaw.lean").read_bytes()
+        # The fixed snapshot must not inherit an executor's checkout newline conversion.
+        _git(self.root, "config", "core.autocrlf", "true")
         (self.root / "CnLaw.lean").write_text("-- dirty\n", encoding="utf-8")
         output = StringIO()
         with redirect_stdout(output), verify_coverage.isolated_commit_workspace(snap, self.root) as work:

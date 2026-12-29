@@ -1,3 +1,4 @@
+-- @audit-tag stable-data-certificate
 import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.StableDataSource
 import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.StableData
 
@@ -14,3 +15,5 @@ theorem stableData_agrees_with_selected_source :
   decide +kernel
 
 end CnLaw.Semantics.Constitution.StateCouncil
+
+#print axioms CnLaw.Semantics.Constitution.StateCouncil.stableData_agrees_with_selected_source

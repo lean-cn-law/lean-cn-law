@@ -47,6 +47,8 @@ from verify import (  # noqa: E402
     verify_axiom_output_allowlist,
 )
 
+from verification.norm_verify_scope import STABLE_DATA_EXPORTS
+
 ADVISORY_MARKER = "-- @norm-verify-advisory"
 VALID_MODULE_PART = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 IMPORT_STMT_RE = re.compile(
@@ -514,6 +516,17 @@ def classify_tree(snapshot: TreeSnapshot, root: Path = ROOT) -> CoveragePlan:
                 judgment_replays[rel_path] = blob_sha
             elif rel_path in DRAFT_REPLAY_PATHS:
                 draft_replays[rel_path] = blob_sha
+            elif rel_path in STABLE_DATA_EXPORTS:
+                artifact = STABLE_DATA_EXPORTS[rel_path]
+                runner = "scripts/verification/verify.py"
+                if artifact not in snapshot.blobs or runner not in snapshot.blobs:
+                    raise RuntimeError(f"Missing fixed-tree stable data verifier or artifact: {rel_path}")
+                exemptions[rel_path] = {
+                    "scope": "Registered standalone stable data producer",
+                    "reason": f"Deterministic producer of {artifact}; not a legal theorem module.",
+                    "alternative_check": f"{runner}: run_stable_data_checks (--check exact artifact bytes) + fixed-blob purity scan",
+                    "blob_sha": blob_sha,
+                }
             elif rel_path in DOCUMENTED_EXEMPTIONS:
                 exemptions[rel_path] = {**DOCUMENTED_EXEMPTIONS[rel_path], "blob_sha": blob_sha}
             elif rel_path in registered_standalone:
@@ -739,7 +752,8 @@ def isolated_commit_workspace(
         work_dir = tmp_path / "work"
         work_dir.mkdir()
         subprocess.run(
-            ["git", "archive", "--format=tar", f"--output={tar_path}", snapshot.commit_sha],
+            ["git", "-c", "core.autocrlf=false", "archive", "--format=tar",
+             f"--output={tar_path}", snapshot.commit_sha],
             cwd=root,
             check=True,
         )
