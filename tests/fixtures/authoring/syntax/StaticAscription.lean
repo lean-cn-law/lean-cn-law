@@ -1,4 +1,4 @@
-import CnLaw.Kernel.Syntax.Compiler.StaticArticle
+import CnLaw.Kernel.Syntax.Article
 
 /-! Synthetic same-grammar ascription. The local harness feeds the existing
 sentence parser to the data lowering without registering an author command. -/
@@ -150,10 +150,9 @@ private def checkEvents : Bool := Id.run do
 
 #guard checkEvents
 
-local macro "inspect_article% " cmd:command : command => do
-  Lower.article (← `(domain)) cmd
+private def articleOrdinals := domain
 
-inspect_article% formalized_article shifted retained_from false
+formalized_article shifted retained_from false
   source 7 retained_from false through false
   source 8 retained_from true where
   | S same source "1" retained_from false through false
@@ -162,7 +161,7 @@ inspect_article% formalized_article shifted retained_from false
   | S late source "2" ({ conclusion := "限定", scopeNote := "仅后版" }) inserted_from true
     | NOUN "甲"
 
-inspect_article% formalized_article marked retained_from false where
+formalized_article marked retained_from false where
   | S grant source 7 "1" model kind : NKind := .right
     | NOUN "甲"
 

@@ -1,6 +1,6 @@
 import Lean
 import CnLaw.Kernel.Metadata.Declarations
-import CnLaw.Kernel.Temporal.Edition.Range
+import CnLaw.Kernel.Temporal.Edition.Ordinals
 
 namespace CnLaw.Edition
 open Lean
@@ -107,6 +107,7 @@ macro_rules
     let catalog := mkIdentFrom kind (kind.getId.str "catalog")
     let registered := mkIdentFrom kind (kind.getId.str "registeredKeys")
     let defaults := mkIdentFrom family (Name.mkSimple "articleEditionDefaults")
+    let ordinals := mkIdentFrom family (Name.mkSimple "articleOrdinals")
     let prepared := mkIdentFrom family (Name.mkSimple "articlePreparedWindows")
     for group in groups do
       match group with
@@ -178,6 +179,8 @@ macro_rules
               uniqueValues := by decide }),
         ← `(@[legal_auxiliary "AI: article edition inputs derived from the instrument's catalog"]
           def $defaults : CnLaw.Edition.ArticleDefaults $kind $time := ⟨$family, $windows, []⟩),
+        ← `(@[legal_auxiliary "One shared ordinal domain for static source windows"]
+          def $ordinals := CnLaw.Edition.EditionOrdinals.from (($family).registered.map Prod.fst)),
         ← `(@[legal_auxiliary "Shared window evidence of the registered instrument"]
           def $prepared := CnLaw.Edition.ArticleDefaults.preparedWindows $defaults)])
     return mkNullNode (commands ++ aliases)
