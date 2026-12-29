@@ -196,7 +196,8 @@ Each selected sentence must agree with the pinned archive at its actual
 location; the returned text is therefore checked, not read from the tree
 without verifying the source. This is a test helper, not a production history. -/
 def checkedSites (articles : List (Article Edition Label Bindings))
-    (article : Article Edition Label Bindings) : Option (List Site) := do
+    (article : Article Edition Label Bindings)
+    (verify : Site → Index Label Bindings → Bool := fun _ _ => true) : Option (List Site) := do
   let db ← (registryFor articles).toOption
   let editions ← supportedEditions.mapM fun e => do
     let (ref,_,_) ← metadata e
@@ -204,8 +205,18 @@ def checkedSites (articles : List (Article Edition Label Bindings))
     sources.mapM fun independent => do
       let chosen ← (select db independent.identity (.unique e ref)).toOption
       guard (chosen.record.site == independent &&
-        chosen.record.tree.index.text == independent.source.quotation)
+        chosen.record.tree.index.text == independent.source.quotation &&
+        verify independent chosen.record.tree.index)
       return independent
   return editions.flatten
+
+/-- Direct child spellings of each occurrence in the selected source index.
+Offsets are character offsets, not bytes. Missing child IDs abort the check. -/
+def childSpellings (index : Index Label Bindings) : Option (List (List String)) :=
+  index.nodes.toList.mapM fun node =>
+    node.children.mapM fun child => do
+      let occurrence ← index.nodes[child]?
+      return String.ofList ((index.text.toList.drop occurrence.first).take
+        (occurrence.stop - occurrence.first))
 
 end CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
