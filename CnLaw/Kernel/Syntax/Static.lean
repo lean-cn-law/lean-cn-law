@@ -81,12 +81,23 @@ private def push (s : State Grammar Value) (row : Row Grammar Value) :
   let node := { row, first, start, stop, children : Occurrence Grammar Value }
   return { nodes := s.nodes.push node, named := names, terms, offset := stop, pieces, stack := id :: rest }
 
+/-- Right association keeps kernel reduction linear in the number of bytes
+appended. Compiled code uses the library's growable buffer instead. -/
+private def joinPieces (xs : List String) : String := xs.foldr (· ++ ·) ""
+
+@[csimp] private theorem joinPieces_eq : joinPieces = String.join := by
+  funext xs
+  unfold joinPieces
+  induction xs with
+  | nil => rfl
+  | cons x xs ih => rw [List.foldr_cons, ih, String.join_cons]
+
 /-- Check one structural change once. Missing, duplicate and dangling
 occurrences cannot silently acquire a field binding. -/
 def prepare (rows : Program Grammar Value) : Option (Index Grammar Value) := do
   let s ← rows.foldlM push ({} : State Grammar Value)
   let [_] := s.stack | none
-  return { s.toIndex with text := String.join s.pieces.reverse }
+  return { s.toIndex with text := joinPieces s.pieces.reverse }
 
 /-- A prepared structural witness can be shared across many editions.
 No authority or current source address is inferred from the shared text. -/
