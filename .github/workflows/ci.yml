@@ -195,6 +195,8 @@ jobs:
         id: package-cache
         continue-on-error: true
         uses: actions/cache/restore@v5
+        env:
+          PATH: ${{ steps.decoder.outputs.path }}
         with:
           path: .lake/package-artifact-cache
           key: lake-package-core-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'scripts/verification/package_artifact_cache.py') }}
@@ -659,6 +661,8 @@ jobs:
         id: package-cache
         continue-on-error: true
         uses: actions/cache/restore@v5
+        env:
+          PATH: ${{ steps.decoder.outputs.path }}
         with:
           path: .lake/package-artifact-cache
           key: lake-package-national-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'scripts/verification/package_artifact_cache.py') }}

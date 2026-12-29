@@ -98,14 +98,32 @@ class CacheExtractionTests(unittest.TestCase):
     def test_only_cache_restores_use_the_decoder(self):
         workflow = (ROOT / ".github/workflows/ci.yml").read_text()
         self.assertEqual(workflow.count("bash scripts/verification/cache_restore_path.sh"), 2)
-        steps = workflow.split("      - name:")
-        restores = [step for step in steps if "uses: actions/cache@v5" in step
-                    or "uses: actions/cache/restore@v5" in step]
-        self.assertEqual(len(restores), 6)  # Two toolchains, two Lake restores, two fallbacks.
-        self.assertEqual([step for step in steps if "PATH: ${{ steps.decoder.outputs.path }}" in step],
-                         restores)
-        for step in restores:
-            self.assertIn("if: steps.changes.outputs.docs_only != 'true'", step)
+        for job, lane in (("verify", "core"), ("verify-national", "national")):
+            with self.subTest(job=job):
+                body = workflow.split(f"\n  {job}:\n")[1]
+                body = re.split(r"^  \S", body, maxsplit=1, flags=re.M)[0]
+                steps = body.split("      - name:")
+                restores = [s for s in steps if "uses: actions/cache@v5" in s
+                            or "uses: actions/cache/restore@v5" in s]
+                self.assertEqual(len(restores), 4)
+                self.assertEqual([s for s in steps if "PATH: ${{ steps.decoder.outputs.path }}" in s],
+                                 restores)
+                self.assertEqual(sum("path: ~/.elan" in s for s in restores), 1)
+                self.assertEqual(sum("path: .lake/build" in s for s in restores), 2)
+                package, = (s for s in restores if "path: .lake/package-artifact-cache" in s)
+                self.assertIn("uses: actions/cache/restore@v5", package)
+                self.assertIn("id: package-cache", package)
+                self.assertNotIn("restore-keys:", package)
+                self.assertIn(
+                    f"key: lake-package-{lane}-v1-" + "${{ runner.os }}-${{ runner.arch }}-"
+                    "${{ hashFiles('lean-toolchain', 'lake-manifest.json', "
+                    "'scripts/verification/package_artifact_cache.py') }}", package)
+                verify, = (s for s in steps if "package_artifact_cache.py restore" in s)
+                self.assertIn("if: steps.changes.outputs.docs_only != 'true' && "
+                              "steps.package-cache.outputs.cache-hit == 'true'", verify)
+                self.assertLess(body.index(package), body.index(verify))
+                for step in restores:
+                    self.assertIn("if: steps.changes.outputs.docs_only != 'true'", step)
 
     def test_old_branch_caches_cannot_preempt_the_main_cache(self):
         workflow = (ROOT / ".github/workflows/ci.yml").read_text()
