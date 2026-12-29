@@ -83,14 +83,15 @@ formalized_article article68
               { explanation := "表示委员长会议这一组织类别。" }
       | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜处理全国人民代表大会常务委员会的重要日常工作
+        , { controlledSubjectFrom := some `chairsMeetingTerm }
         | VERB "处理" =>
             model handle : ObjectId := ⟨"cn.constitution.art68.handle"⟩ =>
               { explanation := "后分句以所组成的委员长会议为处理事务的机关。" }
-        | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会常务委员会的重要日常工作
-          | PROPN .adjunction  -- AI 层级原文：专名短语·修饰｜全国人民代表大会常务委员会的
+        | NOUN .obj  -- AI 层级原文：名词短语｜全国人民代表大会常务委员会的重要日常工作
+          | PROPN .adjunction .nmod  -- AI 层级原文：专名短语·修饰｜全国人民代表大会常务委员会的
             | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as workOwner =>
                 { explanation := "沿用第五十七条的全国人大常委会。" }
-            | PART "的", { explanation := "将事务限定为常委会工作。", value := .term chairsMeeting.workOwner }
+            | PART "的" .case, { explanation := "将事务限定为常委会工作。" }
           | NOUN  -- AI 层级原文：名词短语｜重要日常工作
             | ADJ "重要" .amod =>
                 model importance : ObjectId := ⟨"cn.constitution.art68.important"⟩ =>
@@ -105,117 +106,84 @@ formalized_article article68
 end CnLaw.Semantics.Constitution.StandingCommitteeLeadership
 
 /- CNLAW-EMBEDDED-TESTS
-import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
-import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«068-StandingCommitteeLeadership»
+import CnLaw.Semantics.Constitution.Tests.Semantics.ClauseEvidence
 import CnLawNational.N.Constitution.S001.Part002
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
-open CnLaw.Semantics.Constitution.StandingCommitteeLeadership
-open CnLaw.Semantics.Constitution.StandingCommitteeComposition (offices)
-open CnLaw.Semantics.Constitution.CongressStatus (standing)
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«065-StandingCommitteeComposition»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«068-StandingCommitteeLeadership»
+
+namespace CheckOffice68
+open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax.Static
+open CnLaw.Semantics.Constitution StandingCommitteeLeadership Tests.ClauseEvidence
 
 private def rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article68] article68).getD []
 private def reference := CnLawNational.N.Constitution.S001.i_149.rules ++ CnLawNational.N.Constitution.S001.i_150.rules
 #guard rows.length == 18 && (rows.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (rows.map (·.source.quotation)).eraseDups == reference.map (·.quote)
 #guard reference.map (·.kind) == [.power, .duty, .procedure]
-private def mandates68 (edition : CnLaw.Semantics.Constitution.Edition) :
-    Option (List ((ObjectRef × ObjectId) × ObjectId × ObjectRef × ObjectId)) := do
-  let [source] := (article68.nativeSourcesAt edition).filter
-    (fun source => (source.tree.fieldOccurrence? ``leadership.preside).isSome) | none
-  let frames ← source.predicateFrames?
-  frames.mapM fun frame => do
-    guard ((frame.scopedModalities.map (·.value)).eraseDups == [.power])
-    let actorArg ← frame.argumentAt? .nsubj
-    let [actor] := actorArg.nominalStructure | none
-    let chair ← actor.headBinding.bind (·.value)
-    let employer ← (actor.ownerAlong? [.compound]).bind SourceBinding.reference?
-    let action ← frame.predicate
-    let objectArg ← frame.argumentAt? .obj
-    let [object] := objectArg.nominalStructure | none
-    let target ← object.headBinding.bind (·.value)
-    let owner ← ((object.ownerAlong? [.nmod]).orElse (fun _ =>
-      object.ownerAlong? [.compound])).bind SourceBinding.reference?
-    return ((employer,chair),action,owner,target)
 
-#guard [CnLaw.Semantics.Constitution.Edition.enacted1982,.amended1988,.amended1993,
-  .amended1999,.amended2004,.amended2018].all fun edition =>
-  mandates68 edition == some [
-    ((standing.committee,offices.chair),leadership.preside,standing.committee,leadership.work),
-    ((standing.committee,offices.chair),leadership.convene,standing.committee,leadership.meeting)]
+private def check68 : Option Bool := do
+  let db ← (History.registryFor [CongressStatus.article57,StandingCommitteeComposition.article65,article68]).toOption
+  let work : ObjectId := ⟨"cn.constitution.art68.committeeWork"⟩
+  let preside : ObjectId := ⟨"cn.constitution.art68.preside"⟩
+  let convene : ObjectId := ⟨"cn.constitution.art68.convene"⟩
+  let meeting : ObjectId := ⟨"cn.constitution.art68.committeeMeeting"⟩
+  let board : ObjectRef := .category ⟨"cn.classification.npcsc-body"⟩ ⟨"prc.npcsc.chair_meeting"⟩
+  for e in History.supportedEditions do
+    let leader ← (db.atEdition (article68.key `leadership) e).toOption
+    let help ← (db.atEdition (article68.key `assistance) e).toOption
+    guard (power leader `leadership.preside chair preside committee [work] == some true &&
+      power leader `leadership.convene chair convene committee [meeting] == some true &&
+      assistanceCases help [deputy,secretary] ⟨"cn.constitution.art68.assist"⟩ chair work == some true)
+    let h ← (query leader `leadership.preside).toOption
+    let a ← h.cursor.predication.toOption
+    let b ← (← (query leader `leadership.convene).toOption).cursor.predication.toOption
+    guard (a.subject.id == b.subject.id && a.subject.institutionalOwner.toOption == some committee)
+    let [one] ← a.targets.toOption | none
+    let [two] ← b.targets.toOption | none
+    let key : FactKey ObjectId := ⟨leader.record.site,h.id,event,.action chair preside person work committee⟩
+    for value in states do
+      let data := [(key,value)]
+      guard ((← (one.performance event chair preside person work committee data).toOption) == value &&
+        (← (one.performance other chair preside person work committee data).toOption) == .undetermined &&
+        (← (two.performance event chair convene person work committee data).toOption) == .negated)
+    let s ← (db.atEdition (article68.key `chairsMeeting) e).toOption
+    let form ← (← (query s `chairsMeeting.compose).toOption).cursor.predication.toOption
+    let handle ← (← (query s `chairsMeeting.handle).toOption).cursor.predication.toOption
+    guard ((← form.subject.participantIds.toOption) == [chair,deputy,secretary] &&
+      (← form.object.bound.toOption).referent == some board && handle.subject.id == form.object.id &&
+      handle.subject.id != form.subject.id && (← handle.predicate.objectId.toOption) == ⟨"cn.constitution.art68.handle"⟩)
+    let branch ← handle.predicate.parent?
+    let altered := s.record.tree.rows.zipIdx.map fun (row,i) =>
+      if i == branch.id then {row with grammar := {row.grammar with details :=
+        {row.grammar.details with controlledSubjectFrom := some `individualOffices}}}
+      else if i == form.subject.id then {row with grammar := {row.grammar with details :=
+        {row.grammar.details with syntaxRef := some `individualOffices}}}
+      else row
+    let tree ← certify altered
+    guard (tree.index.text == s.record.tree.index.text && !validate s s.record.site altered)
+    let alt (id : ProvisionId) (edition : Edition) : Except Failure (CnLaw.Syntax.Static.Record Label Bindings) :=
+      if id == article68.key `chairsMeeting && edition == e then .ok ⟨s.record.site,tree⟩ else db.record id edition
+    let edited : Registry Edition := {db with record := alt}
+    let selected ← (edited.atEdition (article68.key `chairsMeeting) e).toOption
+    let wrong ← (selected.syntaxEndpoint `individualOffices).toOption
+    guard (wrong.id == form.subject.id)
+    let attempted ← (query selected `chairsMeeting.handle).toOption
+    guard attempted.cursor.predication.toOption.isNone
+    let important ← (query s `chairsMeeting.importance).toOption
+    let routine ← (query s `chairsMeeting.routine).toOption
+    let first : FactKey ObjectId := ⟨s.record.site,important.id,event,
+      .assessment committee work ⟨"cn.constitution.art68.important"⟩⟩
+    let next : FactKey ObjectId := ⟨s.record.site,routine.id,event,
+      .assessment committee work ⟨"cn.constitution.art68.routine"⟩⟩
+    for i in states do
+      for r in states do
+        let rows := [(first,i),(next,r)]
+        guard ((← (handle.matterScope event board committee rows).toOption) == i.and r &&
+          (← (handle.matterScope other board committee rows).toOption) == .undetermined &&
+          (← (handle.matterScope event (.object chair) committee rows).toOption) == .negated)
+  return true
+#guard check68 == some true
 
-private def actionAt68 (actor : ObjectRef × ObjectId) (event action : ObjectId)
-    (owner : ObjectRef) (target : ObjectId)
-    (observed : (ObjectRef × ObjectId) → ObjectId → ObjectId → ObjectRef → ObjectId → FactStatus) :
-    FactStatus :=
-  match mandates68 .amended2018 with
-  | some rows => (FactStatus.ofBool (rows.contains (actor,action,owner,target))).and
-      (observed actor event action owner target)
-  | none => .undetermined
-
-private def assistanceGeometry68 (edition : CnLaw.Semantics.Constitution.Edition) :
-    Option (ObjectRef × List ObjectId × ObjectId × ObjectId × ObjectId) := do
-  let [source] := (article68.nativeSourcesAt edition).filter
-    (fun source => (source.tree.fieldOccurrence? ``assistance.assist).isSome) | none
-  let [frame] ← source.predicateFrames? | none
-  guard ((frame.scopedModalities.map (·.value)).eraseDups == [.duty])
-  let helpers ← frame.membersAt? .nsubj
-  let action ← frame.predicate
-  let content ← (frame.clauseAt? .ccomp).bind source.tree.predicateFrameAt?
-  let recipient ← content.subjectBinding?.bind (·.value)
-  let work ← content.predicate
-  -- The same paragraph establishes the chair's employer; the assistance
-  -- clause itself names the recipient, not a separate employer argument.
-  let [(owner, chair), (owner', chair')] := (← mandates68 edition).map
-    (fun row => (row.1.1, row.1.2)) | none
-  guard (owner == owner' && chair == recipient && chair' == recipient)
-  return (owner, helpers, action, recipient, work)
-
-#guard [CnLaw.Semantics.Constitution.Edition.enacted1982,.amended1988,.amended1993,
-  .amended1999,.amended2004,.amended2018].all fun edition =>
-  assistanceGeometry68 edition == some
-    (standing.committee, [offices.viceChair, offices.secretary], assistance.assist,
-      offices.chair, leadership.work)
-
-private def assistanceAt68 (body : ObjectRef) (helper recipient event : ObjectId)
-    (observed : ObjectRef → ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) :
-    FactStatus :=
-  match assistanceGeometry68 .amended2018 with
-  | some (owner, helpers, action, target, work) =>
-    (FactStatus.ofBool (body == owner && helpers.contains helper && recipient == target)).and
-      (observed body helper recipient event action work)
-  | none => .undetermined
-#guard [CnLaw.Semantics.Constitution.Edition.enacted1982,.amended1988,.amended1993,
-  .amended1999,.amended2004,.amended2018].all fun edition => Id.run do
-  let [source] := (article68.nativeSourcesAt edition).filter
-    (·.reading.source.provision.paragraph == "2") | return false
-  let some frame := source.nativeFrameFor? ``chairsMeeting.compose | return false
-  return frame.predicate == some chairsMeeting.compose &&
-    frame.membersAt? .nsubj == some [offices.chair,offices.viceChair,offices.secretary] &&
-    (frame.singleBindingAt? .obj).bind SourceBinding.reference? == some chairsMeeting.body
--- The subsequent handling is legally attributed to the meeting itself,
--- not inferred as individual authority from the preceding grammatical subject.
-
-private def firstEvent : ObjectId := ⟨"first"⟩
-private def secondEvent : ObjectId := ⟨"second"⟩
-private def states : List FactStatus := [.established, .negated, .undetermined]
-#guard states.all fun state =>
-  let proof := fun _ event _ _ _ => if event == firstEvent then state else .undetermined
-  let chair := (standing.committee, offices.chair)
-  actionAt68 chair firstEvent leadership.preside standing.committee leadership.work proof == state &&
-  actionAt68 chair secondEvent leadership.preside standing.committee leadership.work proof == .undetermined &&
-  actionAt68 chair firstEvent leadership.convene standing.committee leadership.work proof == .negated
-#guard states.all fun state =>
-  let proof := fun _ _ _ event _ _ => if event == firstEvent then state else .undetermined
-  assistanceAt68 standing.committee offices.viceChair offices.chair firstEvent proof == state &&
-  assistanceAt68 standing.committee offices.secretary offices.chair firstEvent proof == state &&
-  assistanceAt68 standing.committee offices.chair offices.chair firstEvent proof == .negated &&
-  assistanceAt68 standing.committee offices.viceChair offices.chair secondEvent proof == .undetermined
-#guard states.all fun importance => states.all fun routine =>
-  let proof := fun _ matter _ property =>
-    if matter != firstEvent then .undetermined
-    else if property == ⟨"cn.constitution.art68.important"⟩ then importance
-    else if property == ⟨"cn.constitution.art68.routine"⟩ then routine else .undetermined
-  chairsMeeting.matterAt chairsMeeting.body standing.committee firstEvent proof == importance.and routine &&
-  chairsMeeting.matterAt chairsMeeting.body standing.committee secondEvent proof == .undetermined
+end CheckOffice68
 CNLAW-END-TESTS -/

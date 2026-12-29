@@ -89,13 +89,14 @@ private def predicatePath {α : Type} (verb : Cursor s)
     (boundary : Option (Cursor s) := none) : Except Failure α := do
   unless verb.node.children.isEmpty do throw .wrongSource
   let mut current := verb
+  let mut controlled : Option (Cursor s) := none
   let mut object : Option (Cursor s) := none
   let mut modal : Option (Cursor s) := none
   let mut scopes := []
   for _ in [verb.id:s.record.tree.index.nodes.size] do
     let g := current.node.row.grammar
     if g.dependency == some .xcomp then
-      unless g.category == .lex .VERB && !g.adjunction && g.details.controlledSubjectFrom.isNone do
+      unless controlled.isNone && g.category == .lex .VERB && !g.adjunction && g.details.controlledSubjectFrom.isNone do
         throw .wrongSource
       let some phrase := current.parent? | throw .invalidTree
       let label := phrase.node.row.grammar
@@ -115,6 +116,17 @@ private def predicatePath {α : Type} (verb : Cursor s)
       modal := some current
     let some parent := current.parent? | throw .invalidTree
     let some parts := parent.children | throw .invalidTree
+    -- A subsequent conjunct may predicate something of the object
+    -- just introduced by its sibling. Require an explicit local link.
+    if let some name := g.details.controlledSubjectFrom then
+      unless boundary.isNone && controlled.isNone && g.dependency == some .conj && !g.details.controlledSubject &&
+          parent.node.row.grammar.category == .lex .VERB do throw .wrongSource
+      let [prior] := parts.filter (fun p => p.id < current.node.start &&
+        p.node.row.grammar.category == .lex .VERB && !p.node.row.grammar.adjunction &&
+        p.node.row.grammar.dependency.isNone) | throw .conflict
+      let some target := prior.role .obj | throw .missingField
+      unless (← s.syntaxEndpoint name true).id == target.id do throw .wrongSource
+      controlled := some target
     let atBoundary := boundary.any (·.id == parent.id)
     let actors := parts.filter (·.node.row.grammar.dependency == some .nsubj)
     if parent.node.row.grammar.category == .S && !atBoundary then
@@ -123,7 +135,7 @@ private def predicatePath {α : Type} (verb : Cursor s)
       if let some governor := governingModal parent then
         if modal.isSome then throw .conflict
         modal := some governor.operator
-      return ← finish (some subject) object modal scopes.reverse none
+      return ← finish (some (controlled.getD subject)) object modal scopes.reverse none
     if !actors.isEmpty && !(atBoundary && parent.node.row.grammar.category == .S) then
       throw .wrongSource
     let mut targets := parts.filter (·.node.row.grammar.dependency == some .obj)
