@@ -121,7 +121,7 @@ formalized_article article4
       | VERB "禁止" =>
           model targetedModality : NKind := .prohibition =>
             { explanation := "本分句禁止对任一民族的歧视或压迫，不要求两者同时发生。" }
-      | NOUN .obj model targetedRule := ethnicConductBans.targetedModality  -- AI 层级原文：名词短语｜对任何民族的歧视和压迫
+      | NOUN .obj as targetedRule  -- AI 层级原文：名词短语｜对任何民族的歧视和压迫
         | ADP .adjunction .nmod condition protectedCommunity  -- AI 层级原文：介词短语·修饰｜对任何民族的
           | ADP "对", { explanation := "民族是受行为指向的一端，不作行为人。" }
           | NOUN .obl  -- AI 层级原文：名词短语｜任何民族
@@ -150,7 +150,7 @@ formalized_article article4
             { explanation := "此处的禁止作用于后一组行为，不重复前一分句的行为和对象。" }
       | NOUN .obj  -- AI 层级原文：名词短语｜破坏民族团结和制造民族分裂的行为
         | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜破坏民族团结和制造民族分裂的
-          | VERB .any model divisionRule := ethnicConductBans.divisionModality
+          | VERB .any as divisionRule
             -- AI 层级原文：动词短语｜破坏民族团结和制造民族分裂
             | VERB condition undermining  -- AI 层级原文：动词短语｜破坏民族团结
               | VERB "破坏" =>
@@ -270,12 +270,12 @@ formalized_article article4
         | VERB "实行" =>
             model implement : ObjectId := ⟨"cn.constitution.art4.implementRegionalAutonomy"⟩ =>
               { explanation := "表示实行区域自治制度，不指认地区本身是某一行为主体。" }
-        | NOUN export_term regionalAutonomyTerm model autonomy := regionalAutonomy.autonomySystem  -- AI 层级原文：名词短语｜区域自治
-          | NOUN "区域" =>
+        | NOUN export_term regionalAutonomyTerm  -- AI 层级原文：名词短语｜区域自治
+          | NOUN "区域" .compound =>
               model autonomyTerritory := regionalAutonomy.place =>
                 { explanation := "限定前文少数民族聚居的地域，而非自治行使主体。" }
           | NOUN "自治" =>
-              model autonomySystem : ObjectId := ⟨"cn.constitution.art4.regionalAutonomy"⟩ =>
+              model autonomy : ObjectId := ⟨"cn.constitution.art4.regionalAutonomy"⟩ =>
                 { explanation := "这里的自治是实行的制度，不等于设立的机关或行使的权力。" }
           , { description := "在符合本款所述条件的地域实行的区域自治制度。" }
       | PUNCT "，"
@@ -283,12 +283,12 @@ formalized_article article4
         | VERB "设立" =>
             model establish : ObjectId := ⟨"cn.constitution.art4.establishAutonomousOrgans"⟩ =>
               { explanation := "表示组织设置，不由本款推定设立程序或任命权限。" }
-        | NOUN export_term autonomousOrganTerm model organRole := regionalAutonomy.organClass  -- AI 层级原文：名词短语｜自治机关
-          | NOUN "自治" =>
+        | NOUN export_term autonomousOrganTerm  -- AI 层级原文：名词短语｜自治机关
+          | NOUN "自治" .compound =>
               model organPurpose := regionalAutonomy.autonomy =>
                 { explanation := "限定该类机关在区域自治中的性质，不等于授予全部自治权。" }
           | NOUN "机关" =>
-              model organClass :=
+              model organRole :=
                 autonomousComposition.autonomyOrganRole =>
                 { explanation := "机关类别按第一百一十二条识别，不增设其他机关。" }
           , { description := "复用第一百一十二条的组织角色，不假设另有第三个独立机关。" }
@@ -297,12 +297,12 @@ formalized_article article4
         | VERB "行使" =>
             model exercise : ObjectId := ⟨"cn.constitution.art4.exercisePowerOfAutonomy"⟩ =>
               { explanation := "表示行使自治权；具体行使者及权限仍须核对有关规范。" }
-        | NOUN export_term autonomyPowerTerm model autonomyPower := regionalAutonomy.competence  -- AI 层级原文：名词短语｜自治权
-          | NOUN "自治" =>
+        | NOUN export_term autonomyPowerTerm  -- AI 层级原文：名词短语｜自治权
+          | NOUN "自治" .compound =>
               model competenceScope := regionalAutonomy.autonomy =>
                 { explanation := "将权限限定在自治制度语境，不把其他地方职权纳入。" }
           | NOUN "权" =>
-              model competence : ObjectId := ⟨"cn.constitution.art4.autonomyPower"⟩ =>
+              model autonomyPower : ObjectId := ⟨"cn.constitution.art4.autonomyPower"⟩ =>
                 { explanation := "中心词指行使的权限，不从此款推定每项具体权限。" }
           , { description := "自治权是行使的对象；行使主体、方式和具体权限须分别依据有关条文。" }
       , { description := "三个谓语共用聚居地域这个话题。地域是适用范围。承前把自治机关读作行使者是一种体系读法，具体机关须另核同版第一百一十二条和属地事实。" }
@@ -453,705 +453,435 @@ formalized_article article4
 end CnLaw.Semantics.Constitution.EthnicRelations
 
 /- CNLAW-EMBEDDED-TESTS
-import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
-import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
-import CnLaw.Kernel.Syntax.Query.SourceQueries.Contracts
-import CnLaw.Kernel.Syntax.Source.SentenceAddress
+import CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionEthnicRelations
+import CnLaw.Semantics.Constitution.Tests.Sources.Geometry
+import CnLaw.Kernel.Syntax.Tree.Facts
+import CnLawNational.N.Constitution.S001
+import CnLaw.Kernel.Syntax.Tree.ReflexiveRight
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousReading
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
-import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization
 
-open CnLaw.Syntax CnLaw.Semantics.Constitution
-open CnLaw.Semantics.Constitution.EthnicRelations
-open CnLaw.Semantics.Constitution.GeneralPrinciple (divisionOutline)
-
-/-! Edition, scope and semantic boundary regressions for Article 4. -/
 namespace CnLaw.ConstitutionArticle4Checks
+open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static
+open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.EthnicRelations
+open CnLaw.Semantics.Constitution.Tests.Adapters CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionEthnicRelations
+open CnLaw.Semantics.Constitution.Tests.Sources
+open CnLawNormVerify CnLawNormVerify.ArticleAlignment
 
-private def retained : List Edition :=
-  [.enacted1982, .amended1988, .amended1993, .amended1999, .amended2004, .amended2018]
+private def id4case (s : String) : ObjectId := ⟨"cn.constitution.art4." ++ s⟩
+private def states4case : List FactStatus := [.established,.negated,.undetermined]
+private def sites4case := (HistoricalCorpus.checkedSites inputs article4).getD []
+#guard sites4case.length == 42
+#guard History.supportedEditions.all fun e =>
+  (HistoricalCorpus.checkedSitesAt inputs article4 e).any fun sites =>
+    sites.map (·.source.provision.paragraph) == ["1","1","1","2","3","3","4"]
 
--- Independent role and order oracle for the public readers across all six printings.
-#guard
-  ["1982-12-04", "1988-04-12", "1993-03-29", "1999-03-15", "2004-03-14", "2018-03-11"].all fun edition =>
-    let citing := { ethnicEquality.model.reading.source with provision.edition := edition }
-    ((ethnicEquality.communityRef.resolve? citing).any fun use =>
-      use.value == ethnicEquality.community && use.target.provision.edition == edition &&
-        use.target.provision.paragraph == "1")
-#guard (ethnicEquality.communityRef.resolve?
-    { ethnicEquality.model.reading.source with provision.edition := "unknown" }).isNone
+private def selected4case (e : Edition) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs).toOption
+  for (name,kind) in [(`ethnicEquality,NKind.purpose),(`protectionAndRelations,.duty),(`minorityDevelopment,.duty),(`autonomousAreasInState,.definition),(`culturalFreedoms,.right)] do
+    let s ← (db.atEdition (article4.key name) e).toOption
+    let root := (← (query s name).toOption).cursor
+    let record ← match name with
+      | `ethnicEquality => principle root kind
+      | `protectionAndRelations => rights root kind
+      | `minorityDevelopment => development root kind
+      | `autonomousAreasInState => territorial root kind
+      | _ => cultural root kind
+    guard (record.quote == s.record.site.source.quotation && record.kind == kind)
+  return true).getD false
+#guard History.supportedEditions.all selected4case
 
-#guard retained.all fun edition =>
-  ((protectionAndRelations.retainedSyntax edition).join).any fun tree =>
-    let expected : List (PhraseKind × List Lean.Name) :=
-      [(.sentence, [`state]),
-       (.predicate, [`protect]),
-       (.modifier, [`minorityScope, `minority, `lawful]),
-       (.coordination, [`rights, `interests, `maintain, `develop]),
-       (.modifier, [`communityScope, `community]),
-       (.coordination, [`equal, `unity, `aid] ++ if edition == .amended2018 then [`harmony] else []),
-       (.nominal, [`relation])]
-    tree.layout.requiredAnchors == expected.flatMap fun (role, keys) =>
-      keys.map fun key => ⟨key, role⟩
+private def actualProtection4 (e : Edition) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs).toOption
+  let s ← (db.atEdition (article4.key `protectionAndRelations) e).toOption
+  let protect := (← (query s `protectionAndRelations.protect).toOption).cursor
+  let p ← protect.predication.toOption
+  let ts ← p.targets.toOption
+  let [a,b] := ts | none
+  let [holder,legal] := a.modifiers | none
+  guard (a.member.identity == some (id4case "protectedRights") && b.member.identity == some (id4case "protectedInterests") &&
+    b.modifiers.map (·.id) == [holder.id,legal.id] && a.member.id != b.member.id)
+  guard (states4case.all fun scope => states4case.all fun eligible => states4case.all fun lawful =>
+    [a,b].all fun t => t.evaluate scope (fun m action member =>
+      if action.id != protect.id || member.id != t.member.id then .undetermined
+      else if m.id == holder.id then eligible else if m.id == legal.id then lawful else .undetermined) ==
+        scope.and (eligible.and lawful))
+  let h := (query s `protectionAndRelations.harmony).toOption
+  guard (h.isSome == (e == .amended2018))
+  let expected := ["equalStanding","ethnicUnity","mutualAssistance"] ++ if e == .amended2018 then ["harmony"] else []
+  for (name,expectedAct) in [(`protectionAndRelations.maintain,"maintainRelations"),(`protectionAndRelations.develop,"developRelations")] do
+    let action := (← (query s name).toOption).cursor
+    let f ← action.predication.toOption
+    let [_,qualities,relation] ← f.object.children | none
+    guard (f.subject.id == p.subject.id && f.modality == some .duty && action.identity == some (id4case expectedAct) &&
+      relation.identity == some (id4case "interethnicRelations") && (← qualities.children).filterMap Cursor.identity == expected.map id4case)
+  return true).getD false
+#guard History.supportedEditions.all actualProtection4
 
-private def sourceSentence (edition : Edition) (ordinal : Nat) :=
-  (editionFamily.reference? edition).bind fun ref =>
-    article4.reviewProjection.get.findSource? ref (.ordinary 4) s!"1[{ordinal + 1}]"
+private def bans4case (e : Edition) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs).toOption
+  let s ← (db.atEdition (article4.key `ethnicConductBans) e).toOption
+  let target ← (query s `ethnicConductBans.targetedRule).toOption
+  let division ← (query s `ethnicConductBans.divisionRule).toOption
+  let group ← target.cursor.projectedGroup
+  let [scope] := group.modifiers | none
+  let [a,b] := group.members | none
+  let protectedGroup :=  (← (query s `ethnicConductBans.protectedCommunity).toOption).cursor
+  let universal := (← (query s `ethnicConductBans.targetScope).toOption).cursor
+  let link ← (protectedGroup.resolve `ethnicEquality.communityTerm).toOption
+  guard (link.target.edition == e && link.targetKey == article4.key `ethnicEquality &&
+    link.origin.identity == some (id4case "ethnicCommunities") && scope.node.row.grammar.dependency == some .nmod &&
+    universal.node.start >= scope.node.start && universal.id < protectedGroup.id && protectedGroup.id < scope.id &&
+    (← universal.binding).meaning == some (.quantifier .universal) && a.identity == some (id4case "discrimination") && b.identity == some (id4case "oppression") &&
+    ((← group.modifiersFor a).map (·.id)) == [scope.id] && ((← group.modifiersFor b).map (·.id)) == [scope.id])
+  let tPlan ← (interpret target).toOption
+  let dPlan ← (interpret division).toOption
+  guard (tPlan.inputs == [`ethnicConductBans.protectedCommunity,`ethnicConductBans.discrimination,`ethnicConductBans.oppression] &&
+    dPlan.inputs == [`ethnicConductBans.undermining,`ethnicConductBans.causing])
+  let divisionGroup ← division.cursor.coordination
+  let [first,second] := divisionGroup.members | none
+  let [firstAction,firstObject] ← first.children | none
+  let [secondAction,secondObject] ← second.children | none
+  guard (firstAction.identity == some (id4case "undermineEthnicUnity") && secondAction.identity == some (id4case "causeEthnicDivision") &&
+    firstObject.node.row.grammar.dependency == some .obj && secondObject.node.row.grammar.dependency == some .obj &&
+    firstObject.identity == some (id4case "ethnicUnity") && secondObject.identity == some (id4case "ethnicDivision"))
+  return states4case.all fun force => states4case.all fun eligible => states4case.all fun first => states4case.all fun second =>
+    let tFacts : Facts := fun field => if field == `ethnicConductBans.protectedCommunity then eligible
+      else if field == `ethnicConductBans.discrimination then first
+      else if field == `ethnicConductBans.oppression then second else .undetermined
+    let dFacts : Facts := fun field => if field == `ethnicConductBans.undermining then first
+      else if field == `ethnicConductBans.causing then second else .undetermined
+    force.and (tPlan.evaluate tFacts) == force.and (eligible.and (first.or second)) &&
+    force.and (dPlan.evaluate dFacts) == force.and (first.or second)
+  ).getD false
+#guard History.supportedEditions.all bans4case
 
--- A local index exercises compatibility lookup; independent printings are checked externally.
-private def articleSentenceIndex : CnLaw.LawSource.PrintedSentenceIndex :=
-  ⟨"cn_01_001", [(.ordinary 4, retained.filterMap fun e =>
-    (sourceSentence e 1).map fun source =>
-      (source.quotation, [([source.provision.edition], source.provision.paragraph)]))]⟩
-
-private def fromArchive (archive : CnLaw.LawSource.PrintedSentenceIndex) :=
-  RetainedSource.fromPrintedTree CnLaw.Semantics.Constitution.articlePreparedWindows archive (.ordinary 4)
-    protectionAndRelations.retainedSyntax "" "" protectionAndRelations.retainedSource.evaluate
-
-#guard retained.all fun e =>
-  ((fromArchive articleSentenceIndex).readingAt e).map (·.source) == sourceSentence e 1
-#guard ((fromArchive { articleSentenceIndex with rows := [] }).readingAt .amended2018).isNone
-#guard ((fromArchive { articleSentenceIndex with rows := articleSentenceIndex.rows ++
-  articleSentenceIndex.rows }).readingAt .amended2018).isNone
-#guard (sourceSentence .amended2018 1).any fun current =>
-  let misplaced := { articleSentenceIndex with
-    rows := [(.ordinary 4, [(current.quotation, [(["2004-03-14"], "1")])])] }
-  [Edition.amended2004, .amended2018].all fun e => ((fromArchive misplaced).readingAt e).isNone
-
-#guard (sourceSentence .amended2018 3).isNone
-#guard (sourceSentence .amended1980 1).isNone
-
-#guard ethnicEquality.principle == .purpose
-#guard protectionAndRelations.responsibility == .duty
-#guard minorityDevelopment.responsibility == .duty
-
-private def relationQualities (e : Edition) : Option (List CnLaw.Objects.ObjectId) := do
-  let model ← protectionAndRelations.modelAt e
-  let [_, maintain, develop] := model.expected | none
-  let read := fun frame : SourcePredicateFrame => do
-    let arg ← frame.argumentAt? .obj
-    let [relation] := arg.nominalFrames | none
-    return (relation.directQualifications.filter (·.role == .amod)).map (·.modifier.value)
-  let qualities ← read maintain
-  guard (read develop == some qualities)
-  return qualities
-
-#guard retained.all fun era =>
-  relationQualities era == some ([protectionAndRelations.equal, protectionAndRelations.unity,
-    protectionAndRelations.aid] ++
-    (if era == .amended2018 then [protectionAndRelations.harmony] else []))
-
-#guard retained.all fun e => (protectionAndRelations.modelAt e).any fun model =>
-  let frames := model.expected
-  match frames with
-  | [protect, maintain, develop] =>
-    frames.all (fun frame => frame.membersAt? .nsubj == some [GeneralPrinciple.stateNature.subject]) &&
-    GeneralPrinciple.stateNature.subject == ethnicEquality.state &&
-    frames.map (·.predicate) == [some protectionAndRelations.protect, some protectionAndRelations.maintain, some protectionAndRelations.develop] &&
-    (protect.argumentAt? .obj).any (fun arg =>
-      arg.nominalFrames.map (·.head) == [protectionAndRelations.rights, protectionAndRelations.interests] &&
-      arg.nominalFrames.all (fun nominal =>
-        (nominal.modifierAt? .nmod).any (fun owner => owner.value == protectionAndRelations.minority &&
-          nominal.quantifierAt? owner.source == some .universal) &&
-        (nominal.modifierAt? .amod).map (·.value) == some protectionAndRelations.lawful &&
-        nominal.directQualifications.all (fun edge => edge.governed.source == nominal.headBinding.source))) &&
-    [maintain, develop].all (fun frame =>
-      (frame.argumentAt? .obj).any (fun arg =>
-        match arg.nominalFrames with
-        | [relation] => relation.head == protectionAndRelations.relation &&
-          (relation.modifierAt? .nmod).any (fun owner => owner.value == ethnicEquality.community &&
-            relation.quantifierAt? owner.source == some .universal)
-        | _ => false))
-  | _ => false
-
--- The reader must resolve even when this edition has no harmony slot.
-#guard retained.all fun edition =>
-  match (protectionAndRelations.retainedSyntax edition).join.bind protectionAndRelations.harmonyAtNode with
-  | some (some quality) => edition == .amended2018 && quality == protectionAndRelations.harmony
-  | some none => edition != .amended2018
-  | none => false
-
--- Keep the original word and anchor. Changing only its actual parent
--- must invalidate even the standalone reader, before sentence evaluation.
-private abbrev ProtectionTree := ClauseTree CnLaw.LegalModel.ReviewTypeBinding
-
-private def reattachLawful (tree : ProtectionTree) : ProtectionTree :=
-  tree.fold fun label (children : List ProtectionTree) =>
-    match label with
-    | .phrase cat .adjunction =>
-      if children.any (fun n => n.value.cat.anchor.any (·.slot == `lawful)) then
-        RoseTree.node (.phrase cat .projection) children
-      else RoseTree.node label children
-    | _ => RoseTree.node label children
-
-#guard retained.all fun e =>
-  ((protectionAndRelations.retainedSyntax e).join).any fun tree =>
-    let moved := reattachLawful tree
-    let doubled : ProtectionTree := RoseTree.node tree.value (tree.children ++ tree.children)
-    (protectionAndRelations.lawfulAtNode tree).join == some protectionAndRelations.lawful &&
-    (moved.components.map (·.text)) == (tree.components.map (·.text)) &&
-    (protectionAndRelations.lawfulAtNode moved).isNone &&
-    (protectionAndRelations.lawfulAtNode doubled).isNone
-
--- A versioned collection may omit a word only in its own edition.
-#guard [(.amended2004, .amended2018), (.amended2018, .amended2004)].all
-  fun (requested, supplied) =>
-    ((protectionAndRelations.retainedSyntax (supplied : Edition)).join).any fun tree =>
-      (protectionAndRelations.retainedSource.evaluate (requested : Edition) tree).isNone
-
--- The corpus excerpt must be exactly the one selected by the retained tree.
-#guard (ArticleSentence.atRetainedTreeWith? `wrong editionFamily
-  protectionAndRelations.retainedSyntax
-  (fun edition => (protectionAndRelations.readingAt edition).map fun r =>
-    { r with source := (sourceSentence edition 0).getD r.source })
-  protectionAndRelations.retainedSource.evaluate .amended2018).isNone
-
-private def prohibitions := ethnicConductBans.model.expected
-
--- Read the realized local groups independently of the projected rule.
-open CnLaw.Organization in
-private def localGroups := ethnicConductBans.syntax.subtrees.filterMap fun part => do
-  let op ← part.value.cat.conditionGrouping
-  let c ← (ClauseTree.compileCondition (Facts := Unit) part
-    (fun _ => some (fun _ => .undetermined))).toOption
-  return (op, c.inputs)
-
-#guard localGroups == [(.all, [`protectedCommunity, `discrimination, `oppression]),
-  (.any, [`discrimination, `oppression]),
-  (.any, [`undermining, `causing])]
-
-open CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
-
-open ethnicConductBans in
-private def targetedNative (scope : FactStatus) (facts : ObjectId → FactStatus) : Option FactStatus :=
-  (targetedRule.query.evaluate (RuleCase.mk scope
-    (⟨fun actual => facts actual.binding.value⟩ : SourceConditionEvidence))).toOption.map (·.status)
-
--- The generated rule uses the shared source-aware input projection:
--- one separately observed target, followed by actual group members.
-open ethnicConductBans in
-example (scope target : FactStatus) (facts : ObjectId → FactStatus) :
-    targetedRule.activeStatus (scope,target,facts) =
-      scope.and (target.and ((facts discrimination).or (facts oppression))) := by
-  change (scope.and (target.and ((facts discrimination).or (facts oppression)))).and FactStatus.negated.not = _
-  cases (scope.and (target.and ((facts discrimination).or (facts oppression)))) <;> rfl
-
-open ethnicConductBans in
-#guard [FactStatus.established,.negated,.undetermined].all fun scope =>
-  [FactStatus.established,.negated,.undetermined].all fun target =>
-  [FactStatus.established,.negated,.undetermined].all fun first =>
-  [FactStatus.established,.negated,.undetermined].all fun second =>
-    let observation := fun key : ObjectId =>
-      if key == protectedCommunity then target
-      else if key == discrimination then first
-      else if key == oppression then second else .undetermined
-    targetedNative scope observation == some (targetedRule.activeStatus (scope,target,observation))
-
--- Repeated object keys cannot be conflated by an object-addressed tail;
--- a missing actual source occurrence is also rejected by the same input.
-open ethnicConductBans in
-#guard (ethnicConductBans.syntax.nominalFramesFor? ``targetedRule).any fun frames =>
-  frames.map (·.head) == [discrimination,oppression] &&
-  frames.all (fun f =>
-    (f.modifierAt? .nmod).any (fun target =>
-      target.value == protectedCommunity && f.quantifierAt? target.source == some .universal)) &&
-  ((frames.filterMap (fun f => (f.modifierAt? .nmod).map (·.source))).eraseDups.length == 1)
-
-open ethnicConductBans in
-#guard (ethnicConductBans.syntax.conditionSource? `protectedCommunity).any fun condition =>
-  condition.role == .nmod && condition.binding.value == protectedCommunity &&
-  condition.governed.map (·.value) == [discrimination,oppression] &&
-  (condition.governed.map (·.source)).eraseDups.length == 2
-
-open ethnicConductBans in
-#guard
-  let source := targetedRule.query.tree
-  let valid : List (Lean.Name × FactStatus) :=
-    [(`protectedCommunity,.established),(`discrimination,.undetermined),(`oppression,.negated)]
-  ((ObservedConditionInput.fromObservations source valid :
-    Option (FactStatus × (ObjectId → FactStatus))).isSome) &&
-  ((ObservedConditionInput.fromObservations source
-    [(`protectedCommunity,.established),(`discrimination,.established),(`discrimination,.negated)] :
-      Option (FactStatus × (ObjectId → FactStatus))).isNone) &&
-  ((ObservedConditionInput.fromObservations source
-    [(`protectedCommunity,.established),(`noSuchSource,.established)] :
-      Option (FactStatus × (ObjectId → FactStatus))).isNone)
-#guard prohibitions.divisionRule.activeStatus
-  (.established, .established, .negated) == .established
-#guard prohibitions.divisionRule.activeStatus
-  (.established, .negated, .established) == .established
-#guard prohibitions.divisionRule.activeStatus
-  (.established, .undetermined, .negated) == .undetermined
-#guard prohibitions.divisionRule.activeStatus
-  (.established, .negated, .negated) == .negated
-#guard match prohibitions.divisionRule.conclusion (.established, .negated, .established) with
-  | .ok .prohibition => true
-  | _ => false
-
-#guard minorityDevelopment.state == ethnicEquality.state
-#guard minorityDevelopment.groups == protectionAndRelations.minority
--- Native source geometry checks common qualification and scoped groups,
--- rather than an author-assembled boolean-indexed relation.
-private def assistanceGeometry4 : Bool := Id.run do
-  let some frame := minorityDevelopment.syntax.localPredicateFrame? | return false
-  let some grounds := frame.argumentAt? .advmod | return false
-  let some target := frame.argumentAt? .obj | return false
-  let [area] := target.nominalFrames | return false
-  let basis := grounds.nominalFrames
-  let sameOwner := basis.all fun nominal =>
-    (nominal.modifierAt? .nmod).any fun owner =>
-      owner.value == protectionAndRelations.minority &&
-        (nominal.quantifierAt? owner.source).any (· == .universal)
-  return frame.subjectBinding?.bind (·.value) == some minorityDevelopment.state &&
-    frame.predicate == some minorityDevelopment.assist &&
-    frame.scopedModalities.map (·.value) == [.duty] &&
-    basis.map (·.head) == [minorityDevelopment.features,minorityDevelopment.needs] &&
-    sameOwner && area.head == minorityDevelopment.beneficiaries &&
-    area.qualifiers == [protectionAndRelations.minority] &&
-    (area.quantifierAt? area.headBinding.source).any (· == .universal)
-
-#guard assistanceGeometry4
-#guard minorityDevelopment.economic != minorityDevelopment.cultural
-
-private def rows := article4.reviewProjection.get.sentences
-#guard rows.length == 42
-#guard retained.all fun edition =>
-  let actual := rows.filter fun row =>
-    (editionFamily.reference? edition).any fun e => row.source.provision.edition == e.key
-  actual.map (·.source.provision.paragraph) == ["1", "1", "1", "2", "3", "3", "4"] &&
-  actual.all (fun row => String.join row.tree.tokens == row.source.quotation)
-
--- Check direct siblings and dependency edges together. Matching a span alone
--- would accept a lost conjunct or a modifier attached to just the last item.
-private def groupAt (t : Tree) (path : ChildPath) (parts : List String)
-    (conjuncts : List Nat := []) (modifiers : List Nat := []) : Bool :=
-  (t.atPath? path).any fun group =>
-    group.children.map (String.join ∘ Tree.tokens) == parts &&
-    group.children.zipIdx.all fun (child, i) =>
-      (parts[i]? != some "、" || child.children.isEmpty) &&
-      ((child.value.cat.dependency == some .conj) == conjuncts.contains i) &&
-      ((match child.value with | .phrase _ .adjunction => true | _ => false) == modifiers.contains i)
-
-private def layered (row : SentenceProjection) : Bool :=
-  let t := row.tree
-  match row.legacyDeclarationKey with
-  | `ethnicEquality =>
-    groupAt t [0] ["中华人民共和国", "各民族"] &&
-    groupAt t [0,1] ["各", "民族"] && groupAt t [1] ["一律", "平等"]
-  | `protectionAndRelations =>
-    let current := row.source.provision.edition == "2018-03-11"
+private def groupAt4 (index : Index Label Bindings) (g : Geometry.View) (path : List Nat) (parts : List String)
+    (conjuncts modifiers : List Nat) : Bool := (show Option Bool from do
+  let root ← index.nodes.back?
+  let node ← path.foldlM (fun current child => (current.children[child]?).bind (index.nodes[·]?)) root
+  let actual ← node.children.mapM fun id => do return g.text (← g.positions[id]?)
+  return actual == parts && node.children.zipIdx.all fun (id,i) => (index.nodes[id]?).any fun c =>
+    (parts[i]? != some "、" || c.children.isEmpty) &&
+    (c.row.grammar.dependency == some .conj) == conjuncts.contains i &&
+    (!c.children.isEmpty && c.row.grammar.attachment == .adjunction) == modifiers.contains i
+  ).getD false
+private def layered4case (site : Site) (index : Index Label Bindings) : Bool := (Geometry.ofIndex index).any fun g =>
+  let groupAt := groupAt4 index g
+  let q := site.source.quotation
+  if q.startsWith "中华人民共和国各民族" then
+    groupAt [0] ["中华人民共和国","各民族"] [] [] && groupAt [0,1] ["各","民族"] [] [] && groupAt [1] ["一律","平等"] [] []
+  else if q.startsWith "国家保障" then
+    let current := site.source.provision.edition == "2018-03-11"
     let qualities := if current then "平等团结互助和谐" else "平等、团结、互助"
-    groupAt t [1] ["保障各少数民族的合法的权利和利益", "，", "维护和发展各民族的" ++ qualities ++ "关系"] [2] &&
-    groupAt t [1,0,1] ["各少数民族的", "合法的", "权利和利益"] [] [0,1] &&
-    groupAt t [1,0,1,2] ["权利", "和", "利益"] [2] &&
-    groupAt t [1,2,0] ["维护", "和", "发展"] [2] &&
-    groupAt t [1,2,1] ["各民族的", qualities, "关系"] [] [0,1] &&
-    if current then groupAt t [1,2,1,1] ["平等", "团结", "互助", "和谐"] [1,2,3]
-    else groupAt t [1,2,1,1] ["平等", "、", "团结", "、", "互助"] [2,4]
-  | `ethnicConductBans =>
-    groupAt t [] ["禁止对任何民族的歧视和压迫", "，", "禁止破坏民族团结和制造民族分裂的行为", "。"] [2] &&
-    groupAt t [0,1] ["对任何民族的", "歧视和压迫"] [] [0] &&
-    groupAt t [0,1,1] ["歧视", "和", "压迫"] [2] &&
-    groupAt t [2,1] ["破坏民族团结和制造民族分裂的", "行为"] [] [0] &&
-    groupAt t [2,1,0,0] ["破坏民族团结", "和", "制造民族分裂"] [2]
-  | `minorityDevelopment =>
-    groupAt t [] ["国家", "根据各少数民族的特点和需要", "，", "帮助各少数民族地区加速经济和文化的发展", "。"] [] [1] &&
-    groupAt t [1,1] ["各少数民族的", "特点和需要"] [] [0] &&
-    groupAt t [1,1,1] ["特点", "和", "需要"] [2] &&
-    groupAt t [3,2,1,0,0] ["经济", "和", "文化"] [2]
-  | `regionalAutonomy =>
-    groupAt t [0] ["各少数民族聚居的", "地方"] [] [0] &&
-    groupAt t [1] ["实行区域自治", "，", "设立自治机关", "，", "行使自治权"] [2,4]
-  | `autonomousAreasInState =>
-    groupAt t [0] ["各", "民族自治地方"] &&
-    groupAt t [1] ["都", "是", "中华人民共和国不可分离的部分"] &&
-    groupAt t [1,2] ["中华人民共和国", "不可分离的", "部分"] [] [1] &&
-    groupAt t [1,2,1,0] ["不", "可分离"] && groupAt t [1,2,1,0,1] ["可", "分离"]
-  | `culturalFreedoms =>
-    groupAt t [1] ["都有使用和发展自己的语言文字的自由", "，", "都有保持或者改革自己的风俗习惯的自由"] [2] &&
-    groupAt t [1,0,2,0,0] ["使用", "和", "发展"] [2] &&
-    groupAt t [1,2,2,0,0] ["保持", "或者", "改革"] [2] &&
-    groupAt t [1,0,2,0,1] ["自己的", "语言文字"] [] [0] &&
-    groupAt t [1,2,2,0,1] ["自己的", "风俗习惯"] [] [0] &&
-    groupAt t [1,0,2,0,1,1] ["语言", "文字"] &&
-    groupAt t [1,2,2,0,1,1] ["风俗", "习惯"]
-  | _ => false
+    groupAt [1] ["保障各少数民族的合法的权利和利益","，","维护和发展各民族的" ++ qualities ++ "关系"] [2] [] &&
+    groupAt [1,0,1] ["各少数民族的","合法的","权利和利益"] [] [0,1] &&
+    groupAt [1,0,1,2] ["权利","和","利益"] [2] [] && groupAt [1,2,0] ["维护","和","发展"] [2] [] &&
+    groupAt [1,2,1] ["各民族的",qualities,"关系"] [] [0,1] &&
+    (if current then groupAt [1,2,1,1] ["平等","团结","互助","和谐"] [1,2,3] []
+     else groupAt [1,2,1,1] ["平等","、","团结","、","互助"] [2,4] [])
+  else if q.startsWith "禁止" then
+    groupAt [] ["禁止对任何民族的歧视和压迫","，","禁止破坏民族团结和制造民族分裂的行为","。"] [2] [] &&
+    groupAt [0,1] ["对任何民族的","歧视和压迫"] [] [0] &&
+    groupAt [0,1,1] ["歧视","和","压迫"] [2] [] &&
+    groupAt [2,1] ["破坏民族团结和制造民族分裂的","行为"] [] [0] &&
+    groupAt [2,1,0,0] ["破坏民族团结","和","制造民族分裂"] [2] []
+  else if q.startsWith "国家根据" then
+    groupAt [] ["国家","根据各少数民族的特点和需要","，","帮助各少数民族地区加速经济和文化的发展","。"] [] [1] &&
+    groupAt [1,1] ["各少数民族的","特点和需要"] [] [0] && groupAt [1,1,1] ["特点","和","需要"] [2] [] &&
+    groupAt [3,2,1,0,0] ["经济","和","文化"] [2] []
+  else if q.startsWith "各少数民族聚居" then
+    groupAt [0] ["各少数民族聚居的","地方"] [] [0] &&
+    groupAt [1] ["实行区域自治","，","设立自治机关","，","行使自治权"] [2,4] []
+  else if q.startsWith "各民族自治地方" then
+    groupAt [0] ["各","民族自治地方"] [] [] && groupAt [1] ["都","是","中华人民共和国不可分离的部分"] [] [] &&
+    groupAt [1,2] ["中华人民共和国","不可分离的","部分"] [] [1] && groupAt [1,2,1,0] ["不","可分离"] [] [] &&
+    groupAt [1,2,1,0,1] ["可","分离"] [] []
+  else if q.startsWith "各民族都有" then
+    groupAt [1] ["都有使用和发展自己的语言文字的自由","，","都有保持或者改革自己的风俗习惯的自由"] [2] [] &&
+    groupAt [1,0,2,0,0] ["使用","和","发展"] [2] [] && groupAt [1,2,2,0,0] ["保持","或者","改革"] [2] [] &&
+    groupAt [1,0,2,0,1] ["自己的","语言文字"] [] [0] && groupAt [1,2,2,0,1] ["自己的","风俗习惯"] [] [0] &&
+    groupAt [1,0,2,0,1,1] ["语言","文字"] [] [] && groupAt [1,2,2,0,1,1] ["风俗","习惯"] [] []
+  else false
+#guard (HistoricalCorpus.checkedSites inputs article4 layered4case).isSome
 
-#eval show IO Unit from do
-  let bad := (rows.filter fun row => !(layered row)).map fun row =>
-    (row.source.provision.edition, row.legacyDeclarationKey)
-  unless bad.isEmpty do throw (IO.userError s!"Article 4 syntax failed {repr bad}")
+private def terms4case (e : Edition) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs).toOption
+  for (owner,required,excluded) in [(`ethnicEquality,["民族"],[]),(`protectionAndRelations,["少数民族","国家"],[]),
+      (`ethnicConductBans,["民族团结","民族分裂"],["分裂"]),(`regionalAutonomy,["区域自治","自治机关","自治权"],["自治"]),
+      (`autonomousAreasInState,["民族自治地方"],[])] do
+    let s ← (db.atEdition (article4.key owner) e).toOption
+    let idx := s.record.tree.index
+    let g ← Geometry.ofIndex idx
+    let terms := idx.nodes.toList.zipIdx.filterMap fun (node,i) =>
+      if node.row.exports.isEmpty then none else (g.positions[i]?).map g.text
+    guard (required.all terms.contains && excluded.all fun word => !terms.contains word)
+  let t ← (db.atEdition (article4.key `minorityDevelopment) e).toOption
+  let state := (← (query t `minorityDevelopment.state).toOption).cursor
+  let reference ← (state.resolve `protectionAndRelations.stateActorTerm).toOption
+  guard (reference.targetKey == article4.key `protectionAndRelations && reference.target.edition == e &&
+    reference.origin.spelling == "国家" && reference.origin.identity == some ⟨"cn-prc"⟩ && reference.term.getString! == "stateActorTerm")
+  let grounds := (← (query t `minorityDevelopment.groups).toOption).cursor
+  let beneficiaries := (← (query t `minorityDevelopment.beneficiaryGroups).toOption).cursor
+  guard (grounds.id < beneficiaries.id && grounds.spelling == "少数民族" && beneficiaries.spelling == "少数民族")
+  for field in [grounds,beneficiaries] do
+    let source ← (field.resolve `protectionAndRelations.minorityTerm).toOption
+    guard (source.targetKey == article4.key `protectionAndRelations && source.target.edition == e && source.origin.identity == some (id4case "ethnicMinorities"))
+  return true).getD false
+#guard History.supportedEditions.all terms4case
 
-private def childrenHave (row : SentenceProjection) (whole : String) (parts : List String) : Bool :=
-  row.tree.subtrees.any fun node => String.join ((PhraseStructure.Tree.terminals node).map (·.2)) == whole &&
-    parts.all (fun part => node.children.any fun child => String.join ((PhraseStructure.Tree.terminals child).map (·.2)) == part)
+-- The unrelated branch cannot donate an input or observation to the
+-- selected prohibition; the legal action and its actual object are separate.
+private def keyedBans4case (e : Edition) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs).toOption
+  let s ← (db.atEdition (article4.key `ethnicConductBans) e).toOption
+  let a ← (query s `ethnicConductBans.targetedRule).toOption
+  let b ← (query s `ethnicConductBans.divisionRule).toOption
+  let planA ← (interpret a).toOption
+  let planB ← (interpret b).toOption
+  let group ← b.cursor.coordination
+  let [first,last] := group.members | none
+  let [_,firstObject] ← first.children | none
+  let [_,lastObject] ← last.children | none
+  let firstId ← firstObject.identity
+  let lastId ← lastObject.identity
+  let event : ObjectId := ⟨"case.incident"⟩
+  let actor : ObjectId := ⟨"case.actor"⟩
+  let causing := (← (query s `ethnicConductBans.causing).toOption).cursor
+  let discrimination := (← (query s `ethnicConductBans.discrimination).toOption).cursor
+  let causingId ← causing.identity
+  let discriminationId ← discrimination.identity
+  let cause : FactKey Nat := ⟨s.record.site,causing.id,1,.incident event actor none causingId (some lastId)⟩
+  let wrongObject : FactKey Nat := {cause with role := .incident event actor none causingId (some firstId)}
+  let wrongAction : FactKey Nat := {cause with occurrence := discrimination.id,role := .incident event actor none discriminationId (some lastId)}
+  let readB (evidence : Observations Nat) := planB.evaluate fun name =>
+    if name == `ethnicConductBans.causing then cause.read evidence else .negated
+  guard (readB [(cause,.established)] == .established &&
+    readB [(wrongObject,.established)] == .undetermined && readB [(wrongAction,.established)] == .undetermined &&
+    readB [(cause,.negated)] == .negated && readB [(cause,.established),(cause,.established)] == .undetermined)
+  let fromOtherPlan := planA.evaluate fun name =>
+    if name == `ethnicConductBans.protectedCommunity || name == `ethnicConductBans.causing then .established else .negated
+  return fromOtherPlan == .negated).getD false
+#guard History.supportedEditions.all keyedBans4case
 
-#guard (rows.filter (fun row => row.source.provision.paragraph == "2")).all fun row =>
-  childrenHave row row.source.quotation ["根据各少数民族的特点和需要", "帮助各少数民族地区加速经济和文化的发展"] &&
-  childrenHave row "加速经济和文化的发展" ["加速", "经济和文化的发展"] &&
-  childrenHave row "经济和文化的发展" ["经济和文化的", "发展"]
+private def sourceEdit4case (e : Edition) (mode : Nat) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs).toOption
+  let name := if mode == 0 then `protectionAndRelations else if mode == 1 then `minorityDevelopment else `ethnicConductBans
+  let s ← (db.atEdition (article4.key name) e).toOption
+  let _root := (← (query s name).toOption).cursor
+  let field : Cursor s ← if mode == 0 then do
+      let protect := (← (query s `protectionAndRelations.protect).toOption).cursor
+      let pred ← protect.predication.toOption
+      let targets ← pred.targets.toOption
+      let first ← targets.head?
+      let [_,legal] := first.modifiers | none
+      pure legal
+    else if mode == 1 then do
+      let act := (← (query s `minorityDevelopment.assist).toOption).cursor
+      let f ← act.predication.toOption
+      pure f.object
+    else if mode == 2 then do
+      let h := (← (query s `ethnicConductBans.divisionRule).toOption).cursor
+      let group ← h.coordination
+      let [_,second] := group.members | none
+      let arg ← second.role .obj
+      pure arg
+    else do
+      let h := (← (query s `ethnicConductBans.targetedRule).toOption).cursor
+      let group ← h.projectedGroup
+      let [scope] := group.modifiers | none
+      pure scope
+  let wrongRole := if mode == 0 then UD.DepRel.obj else if mode == 1 then .obl else if mode == 2 then .iobj else .amod
+  let changed := s.record.tree.rows.zipIdx.map fun (row,i) =>
+    if i == field.id then { row with grammar.dependency := some wrongRole } else row
+  let tree ← certify changed
+  guard (tree.index.text == s.record.tree.index.text && !validate s s.record.site changed)
+  let alternate (id : ProvisionId) (edition : Edition) : Except Failure (CnLaw.Syntax.Static.Record Label Bindings) :=
+    if id == s.record.site.identity && edition == e then .ok ⟨s.record.site,tree⟩ else db.record id edition
+  let changedDb : Registry Edition := {db with record := alternate}
+  let chosen ← (changedDb.atEdition s.record.site.identity e).toOption
+  let after := (← (query chosen name).toOption).cursor
+  if mode == 0 then return (rights after .duty).isNone
+  if mode == 1 then return (development after .duty).isNone
+  if mode == 2 then
+    let h := (← (query chosen `ethnicConductBans.divisionRule).toOption).cursor
+    let group ← h.coordination
+    let [_,second] := group.members | none
+    return (second.role .obj).isNone
+  let h := (← (query chosen `ethnicConductBans.targetedRule).toOption).cursor
+  return !(h.projectedGroup.any fun group => group.modifiers.any (fun m => m.node.row.grammar.dependency == some .nmod))
+  ).getD false
+#guard History.supportedEditions.all fun e => (List.range 4).all (sourceEdit4case e)
 
-#guard (rows.filter (fun row => row.source.provision.paragraph == "4")).all fun row =>
-  childrenHave row "都有使用和发展自己的语言文字的自由" ["都", "有", "使用和发展自己的语言文字的自由"] &&
-  childrenHave row "都有保持或者改革自己的风俗习惯的自由" ["都", "有", "保持或者改革自己的风俗习惯的自由"] &&
-  childrenHave row "自己的语言文字" ["自己的", "语言文字"] &&
-  childrenHave row "自己的风俗习惯" ["自己的", "风俗习惯"]
+private def archive4case : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs).toOption
+  let key := article4.key `protectionAndRelations
+  let current ← (db.atEdition key .amended2018).toOption
+  let old ← (db.atEdition key .amended2004).toOption
+  let other ← (db.atEdition (article4.key `ethnicEquality) .amended2018).toOption
+  let noCorpus : Registry Edition := {db with corpus := fun _ _ => none}
+  let misplaced : Registry Edition := {db with corpus := fun _ _ => some other.record.site}
+  let wrongEra : Registry Edition := {db with record := fun id e =>
+    if id == key && e == .amended2018 then .ok old.record else db.record id e}
+  let swapped : CnLaw.Syntax.Static.Record Label Bindings := ⟨current.record.site,old.record.tree⟩
+  let alternate (id : ProvisionId) (e : Edition) : Except Failure (CnLaw.Syntax.Static.Record Label Bindings) :=
+    if id == key && e == .amended2018 then .ok swapped else db.record id e
+  let wrongTree : Registry Edition := {db with record := alternate}
+  guard ((noCorpus.atEdition key .amended2018).toOption.isNone &&
+    (misplaced.atEdition key .amended2018).toOption.isNone &&
+    (wrongEra.atEdition key .amended2018).toOption.isNone &&
+    (wrongTree.atEdition key .amended2018).toOption.isNone &&
+    (db.atEdition key .amended1980).toOption.isNone &&
+    (History.registryFor (article4 :: inputs)).toOption.isNone)
+  return !validate current old.record.site old.record.tree.rows &&
+    !validate old current.record.site current.record.tree.rows &&
+    !validate current current.record.site (current.record.tree.rows ++ current.record.tree.rows)).getD false
+#guard archive4case
 
-open CnLaw.Semantics.Constitution.LocalOrgans (Unit autonomousOrganRole localCongressType localGovernmentType)
-open CnLaw.Organization CnLaw.Objects
-private def autonomy := regionalAutonomy.model.expected
+-- The equality principle concerns actual members of the indicated class;
+-- a different group's or event's observation is not membership evidence.
+private def equality4case (e : Edition) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs).toOption
+  let s ← (db.atEdition (article4.key `ethnicEquality) e).toOption
+  let root := (← (query s `ethnicEquality).toOption).cursor
+  let [subject,predicate,_] ← root.children | none
+  let [country,body] ← subject.children | none
+  let [uniform,relation] ← predicate.children | none
+  let rule ← root.universalProperty
+  let c := rule.subject
+  let (qualifier,domain) ← c.qualifier
+  let ref ← (country.resolve `stateNature.prcTerm).toOption
+  guard (ref.target.edition == e && ref.origin.identity == some ⟨"cn-prc"⟩ && domain == ⟨"cn-prc"⟩ && qualifier.id == country.id &&
+    c.head.id >= body.node.start && c.head.id < body.id && c.category == id4case "ethnicCommunities" && rule.relation == id4case "equalStanding" &&
+    c.branches.isEmpty && relation.identity == some (id4case "equalStanding") &&
+    (← uniform.binding).meaning == some (.quantifier .universal))
+  let a : ObjectId := ⟨"case.groupA"⟩
+  let b : ObjectId := ⟨"case.groupB"⟩
+  let demand := c.demand (1 : Nat) a
+  let other := c.demand (1 : Nat) b
+  let wrong : FactKey Nat := {demand with role := .membership a ⟨"other-country"⟩ c.category}
+  guard (c.status 1 a [] == .undetermined && states4case.all fun status =>
+    c.status 1 a [(demand,status)] == status && c.status 1 b [(demand,status)] == .undetermined &&
+    c.status 2 a [(demand,status)] == .undetermined && c.status 1 a [(other,status)] == .undetermined &&
+    c.status 1 a [(wrong,status)] == .undetermined && c.status 1 a [(demand,status),(demand,status)] == .undetermined &&
+    (if status == .established then (rule.apply 1 a [(demand,status)]).any (fun r => r.subject == a && r.property == rule.relation)
+     else (rule.apply 1 a [(demand,status)]).isNone))
+  return (principle root .purpose).isSome).getD false
+#guard History.supportedEditions.all equality4case
+#print axioms UniversalProperty.applies_iff
 
-private theorem equalStandingRequiresMembership
-    (membership : ObjectId → ObjectId → FactStatus) (group : ObjectId) :
-    ethnicEquality.equalStandingFor membership group =
-      match membership group ethnicEquality.community with
-      | .established => some ⟨group, ethnicEquality.relation⟩
-      | .negated | .undetermined => none := by
-  unfold ethnicEquality.equalStandingFor
-  cases membership group ethnicEquality.community <;> rfl
+open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static
+open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.EthnicRelations
+open CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionEthnicRelations
 
-#guard (ethnicEquality.equalStandingFor
-  (fun _ category => if category == ethnicEquality.community then .established else .undetermined)
-  ⟨"test.groupA"⟩).any (fun relation =>
-    relation.subject == ⟨"test.groupA"⟩ && relation.property == ethnicEquality.relation)
-#guard (ethnicEquality.equalStandingFor (fun _ _ => .undetermined) ⟨"test.groupA"⟩).isNone
-#guard (autonomousAreasInState.partOfState).any (fun relation =>
-  relation.participants true == .inl autonomousAreasInState.classifiedAreas &&
-  relation.participants false == .inr autonomousAreasInState.state &&
-  relation.property == (autonomousAreasInState.relation, autonomousAreasInState.separation, false))
-#guard autonomousAreasInState.state == ethnicEquality.state
-#guard autonomousAreasInState.classifiedAreas ==
-  [divisionOutline.kindAutonomousRegion, divisionOutline.kindAutonomousPrefecture, divisionOutline.kindAutonomousCounty]
-#guard !(autonomousAreasInState.classifiedAreas.contains divisionOutline.kindEthnicTownship)
-private def legacyClass4 (kind : OrgType) : ObjectRef :=
-  .category ⟨"cn.classification.state-organ"⟩ ⟨kind.key⟩
-#guard regionalAutonomy.organRole == legacyClass4 autonomousOrganRole.expected
-#guard regionalAutonomy.establish != regionalAutonomy.autonomyPower
-#guard retained.all fun edition =>
-  (editionFamily.reference? edition).any fun ref =>
-    let selected := regionalAutonomy.modelAt edition
-    selected.any fun model =>
-      model.provision.edition == ref.key &&
-      let m := model.expected
-      regionalAutonomy.settlement.participants true == protectionAndRelations.minority &&
-      regionalAutonomy.settlement.participants false == regionalAutonomy.place && regionalAutonomy.settlement.property == regionalAutonomy.concentration &&
-      m.exerciseByRole.any fun role =>
-        role.participants true == .inl (legacyClass4 autonomousOrganRole.expected) &&
-        role.participants false == .inr regionalAutonomy.autonomyPower && role.property == regionalAutonomy.exercise &&
-        regionalAutonomy.exercise != regionalAutonomy.establish && regionalAutonomy.autonomy != regionalAutonomy.autonomyPower
+private def caseKey4 (s : String) : ObjectId := ⟨"cn.constitution.art4." ++ s⟩
+private def ownRights4case (e : Edition) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs).toOption
+  let s ← (db.atEdition (article4.key `culturalFreedoms) e).toOption
+  let root := (← (query s `culturalFreedoms).toOption).cursor
+  let [language,custom] ← root.reflexiveRights | none
+  guard (language.holder.category == caseKey4 "ethnicCommunities" && custom.holder.head.id == language.holder.head.id &&
+    language.owner.id != custom.owner.id && language.modal.id != custom.modal.id &&
+    language.right == caseKey4 "languageScriptFreedom" && custom.right == caseKey4 "customsFreedom" &&
+    language.target == caseKey4 "languageScript" && custom.target == caseKey4 "customaryPractice" &&
+    language.facets == ["language","writing"].map caseKey4 &&
+    custom.facets == ["custom","practice"].map caseKey4 &&
+    language.actions == ["useLanguageScript","developLanguageScript"].map caseKey4 &&
+    custom.actions == ["retainCustoms","reformCustoms"].map caseKey4 &&
+    language.linking == .unorderedAddition && custom.linking == .disjunction)
+  let event : Nat := 1
+  let person : ObjectId := ⟨"test.groupA"⟩
+  let other : ObjectId := ⟨"test.groupB"⟩
+  let demand := language.holder.demand event person
+  guard (custom.holder.demand event person == demand)
+  return [FactStatus.established,.negated,.undetermined].all fun status =>
+    let facts := [(demand,status)]
+    [language,custom].all (fun right =>
+      (right.target :: right.facets).all (fun facet =>
+        right.actionsFor event person person facet facts == (match status with | .established => some right.actions | .negated => some [] | .undetermined => none) &&
+        (right.actionsFor event person other facet facts).isNone &&
+        (right.actionsFor event other other facet facts).isNone &&
+        (right.actionsFor 2 person person facet facts).isNone) &&
+      (right.actionsFor event person person ⟨"foreign-facet"⟩ facts).isNone &&
+      (right.actionsFor event person person right.target [(demand,status),(demand,status)]).isNone) &&
+    (language.actionsFor event person person custom.target facts).isNone &&
+    (custom.actionsFor event person person language.target facts).isNone
+  ).getD false
+#guard History.supportedEditions.all ownRights4case
+#print axioms ReflexiveRight.ownFacet
 
--- The selected Article 112 classification is available from the actual
--- source in every unchanged retained edition. This is not itself an
--- assertion that a specific institution possesses an autonomy power.
-open CnLaw.Semantics.Constitution.StateInstitution in
--- The actual selected source's two organ categories carry all three
--- independently bound territorial modifiers. Missing source is not an empty list.
-private def actualAutonomousMembers? (edition : Edition) (area : ObjectId) : Option (List ObjectRef) := do
-  let [source] := article112.nativeSourcesAt edition | none
-  guard (source.hasSelectedProvision && source.tree.matchesReading source.reading)
-  let members ← source.tree.nominalMembersFor? ``autonomousComposition.memberGroup
-  members.filterMapM fun member => do
-    let head ← member.headBinding
-    let ref ← head.reference?
-    guard (member.resolution == .complete)
-    let owners ← (member.ownersAtChecked head .nmod).toOption
-    let areas ← owners.mapM (·.value)
-    return if areas.contains area then some ref else none
+open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static
+open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.EthnicRelations
+open CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.StateInstitution
+open CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionEthnicRelations
 
+private def area4keys : List ObjectId := [⟨"cn.category.administrative-division.autonomous-region"⟩,
+  ⟨"cn.category.administrative-division.autonomous-prefecture"⟩,⟨"cn.category.administrative-division.autonomous-county"⟩]
+private def roles4refs : List ObjectRef := [.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩,
+  .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_government"⟩]
+private def group4role : ObjectRef := .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.ethnic_autonomous_area.autonomy_organ"⟩
 
-#guard retained.all fun edition =>
-  [divisionOutline.kindAutonomousRegion,divisionOutline.kindAutonomousPrefecture,
-    divisionOutline.kindAutonomousCounty].all fun area =>
-      actualAutonomousMembers? edition area == some [legacyClass4 localCongressType,legacyClass4 localGovernmentType]
-
-open CnLaw.Semantics.Constitution.LocalOrgans (autonomousOrganTypesBinding) in
-open CnLaw.Semantics.Constitution.StateInstitution in
-private def candidateTypes4 (edition : Edition) (area : ObjectId) : Option (List ObjectRef) := do
-  let role ← regionalAutonomy.exerciseByRole
-  let reading ← autonomousComposition.retainedSource.readingAt edition
-  -- The independently documented systematic role reading is pinned to
-  -- its actual Article 112 source. Do not infer its authority from a
-  -- retained quotation or hardcode an edition name in the author.
-  guard (reading.source.provision == autonomousOrganTypesBinding.reading.source.provision &&
-    role.participants true == .inl autonomousComposition.autonomyOrganRole)
-  actualAutonomousMembers? edition area
-
--- Earlier native classifications exist but this particular independent
--- systematic role interpretation has not been supplied for those editions.
-#guard retained.dropLast.all fun e =>
-  (candidateTypes4 e divisionOutline.kindAutonomousCounty).isNone
-#guard autonomousAreasInState.classifiedAreas.all fun area =>
-  candidateTypes4 .amended2018 area == some [legacyClass4 localCongressType, legacyClass4 localGovernmentType]
-#guard candidateTypes4 .amended2018 divisionOutline.kindEthnicTownship == some []
-
-open CnLaw.Semantics.Constitution.StateInstitution in
-private def exerciseRequest4 (edition : Edition) (area : ObjectId) (category : ObjectRef)
-    (institution event : ObjectId) :
-    Option (CnLaw.LegalModel.ScopeCondition
-      (CnLaw.LegalModel.ConceptReading × ObjectId × ObjectRef × ObjectId ×
-        ObjectRelation Bool ObjectId ObjectId)) := do
-  let kinds ← candidateTypes4 edition area
-  let role ← regionalAutonomy.exerciseByRole
-  let reading ← autonomousComposition.retainedSource.readingAt edition
-  let .inr power := role.participants false | none
-  return if kinds.contains category then
-    .requires (reading,area,category,event,
-      ⟨fun actor => if actor then institution else power,role.property⟩)
-  else .excluded
-
-private def institution : ObjectId := ⟨"fixture.institution"⟩
--- The actual relative condition supplies one predicate and its own
--- qualified object, not the other member's action or target.
-open ethnicConductBans in
-private def divisionNative (scope : FactStatus) (facts : ObjectId → ObjectId → FactStatus) : Option FactStatus :=
-  (divisionRule.query.evaluate (RuleCase.mk scope (⟨fun actual =>
-    match actual.content with
-    | .predicate frame =>
-      match frame.predicate, frame.argumentAt? .obj with
-      | some action, some argument =>
-        match argument.nominalFrames with
-        | [target] =>
-          match target.modifierAt? .nmod with
-          | some owner => (FactStatus.ofBool (owner.value == ethnicEquality.community)).and
-              (facts action target.head)
-          | none => .undetermined
-        | _ => .undetermined
-      | _, _ => .undetermined
-    | _ => .undetermined⟩ : SourceConditionEvidence))).toOption.map (·.status)
-
-open ethnicConductBans in
-example (scope first second : FactStatus) :
-    divisionRule.activeStatus (scope,first,second) = scope.and (first.or second) := by
-  change (scope.and (first.or second)).and FactStatus.negated.not = _
-  cases (scope.and (first.or second)) <;> rfl
-
-open ethnicConductBans in
-#guard [FactStatus.established, .negated, .undetermined].all fun scope =>
-  [FactStatus.established, .negated, .undetermined].all fun first =>
-  [FactStatus.established, .negated, .undetermined].all fun second =>
-    divisionNative scope (fun action object =>
-      if action == undermining && object == unityHead then first
-      else if action == causing && object == divisionHead then second
-      else .undetermined) == some (divisionRule.activeStatus (scope,first,second))
-
-open ethnicConductBans in
-#guard
-  [(`undermining,undermining,unityHead),(`causing,causing,divisionHead)].all fun (key, action, object) =>
-    (ethnicConductBans.syntax.conditionSource? key).any fun condition =>
-      condition.binding.value == action && condition.role == .acl &&
-      condition.governed.map (·.value) == [conduct] &&
-      match condition.content with
-      | .predicate f => f.predicate == some action && f.membersAt? .obj == some [object]
-      | _ => false
-
--- Preserve ordinary uncertainty for a corrupted relative argument.
-open ethnicConductBans in
-#guard
-  let q := divisionRule.query
-  let altered : ClauseTree ReviewTypeBinding := q.tree.fold fun label children =>
-    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
-    if label.cat.fields.contains ``divisionHead then node.withDependency .iobj else node
-  let facts : SourceConditionEvidence := ⟨fun condition =>
-    match condition.content with
-    | .predicate f => if f.predicate == some causing && f.membersAt? .obj == some [divisionHead] then
-        .established else .negated
-    | _ => .undetermined⟩
-  let result : Except ConditionError (ConditionalConclusion NKind) :=
-    ({ q with originCertificate := none, tree := altered }).evaluate (RuleCase.mk .established facts)
-  result.toOption.all (fun answer => answer.status != FactStatus.established)
-
-open CnLaw.Semantics.Constitution.LocalOrgans (autonomousOrganTypesBinding) in
-open CnLaw.Semantics.Constitution.StateInstitution in
-private def classificationOfLegacyArea : LocalOrgans.Unit → ObjectId
-  | .autonomousRegion => divisionOutline.kindAutonomousRegion
-  | .autonomousPrefecture => divisionOutline.kindAutonomousPrefecture
-  | .autonomousCounty => divisionOutline.kindAutonomousCounty
-  | _ => ⟨"fixture.other-area-category"⟩
-
-open CnLaw.Semantics.Constitution.LocalOrgans (autonomousOrganTypesBinding) in
-private theorem candidateTypesLegacy4 (area : LocalOrgans.Unit) :
-    candidateTypes4 .amended2018 (classificationOfLegacyArea area) =
-      some ((autonomousOrganTypesBinding.expected area).map legacyClass4) := by
-  cases area <;> decide +kernel
-
-open CnLaw.Semantics.Constitution.LocalOrgans (autonomousOrganTypesBinding) in
-open CnLaw.Semantics.Constitution.StateInstitution in
-example (area : LocalOrgans.Unit) (category : ObjectRef) (institution : ObjectId) (event : ObjectId) :
-    exerciseRequest4 .amended2018 (classificationOfLegacyArea area) category institution event =
-      if ((autonomousOrganTypesBinding.expected area).map legacyClass4).contains category then
-        (autonomousComposition.retainedSource.readingAt .amended2018).map (fun reading =>
-          .requires (reading, classificationOfLegacyArea area, category, event,
-          ⟨fun actor => if actor then institution else regionalAutonomy.autonomyPower,
-            regionalAutonomy.exercise⟩))
-      else some .excluded := by
-  unfold exerciseRequest4
-  rw [candidateTypesLegacy4 area]
-  have role : regionalAutonomy.exerciseByRole =
-      some ⟨fun actor => if actor then .inl regionalAutonomy.organRole
-        else .inr regionalAutonomy.autonomyPower, regionalAutonomy.exercise⟩ := by rfl
-  have available : (autonomousComposition.retainedSource.readingAt .amended2018).isSome = true := by
-    decide +kernel
-  cases reading : autonomousComposition.retainedSource.readingAt .amended2018 with
-  | none => simp [reading] at available
-  | some selected =>
-    simp [role]
-    split <;> simp_all
-
-private def request := exerciseRequest4 .amended2018 divisionOutline.kindAutonomousCounty
-private def event : ObjectId := ⟨"fixture.event"⟩
-#guard (request (legacyClass4 localGovernmentType) institution event).any fun result =>
-  match result with
-  | .requires (reading, area, kind, occurrence, link) =>
-    reading.source.provision.article == 112 && area == divisionOutline.kindAutonomousCounty &&
-    kind == legacyClass4 localGovernmentType && occurrence == event &&
-    link.participants true == institution && link.participants false == regionalAutonomy.autonomyPower &&
-    link.property == regionalAutonomy.exercise
-  | _ => false
-#guard (request (legacyClass4 autonomousOrganRole.expected) institution event).any fun result =>
-  match result with | .excluded => true | _ => false
-#guard (request (.category divisionOutline.system ⟨localGovernmentType.key⟩) institution event).any fun result =>
-  match result with | .excluded => true | _ => false
-#guard CnLaw.Organization.categoryStatusAt institution ([] : List (OrganizationCategoryRecord Nat))
-  (fun _ _ => true) localGovernmentType 1 == .undetermined
-example (org : ObjectId) (e : ObjectId) :
-    ∀ result ∈ request (legacyClass4 localGovernmentType) org e,
-      ¬ result.afterEvidence (fun _ => False) := by
-  intro result h
-  change some (.requires _) = some result at h
-  cases h
-  exact id
--- The territorial argument is a locus, not the organizational authority.
-#guard regionalAutonomy.autonomyAtPlace.map (fun rel =>
-  (rel.participants true, rel.participants false, rel.property)) ==
-  [(.inl regionalAutonomy.place, .inr (.inl regionalAutonomy.autonomy), regionalAutonomy.implement),
-   (.inl regionalAutonomy.place, .inr (.inr regionalAutonomy.organRole), regionalAutonomy.establish),
-   (.inl regionalAutonomy.place, .inr (.inl regionalAutonomy.autonomyPower), regionalAutonomy.exercise)]
-
-#guard assistanceGeometry4
-#guard
-  let tree := minorityDevelopment.syntax
-  (tree.localPredicateFrame?).any fun main =>
-    (main.clauseAt? .xcomp).any fun address =>
-      (tree.predicateFrameAt? address).any fun goal =>
-        goal.predicate == some minorityDevelopment.speedUp &&
-        goal.subjectBinding?.isNone &&
-        (goal.qualifiedObject?).any fun development =>
-          development.head == minorityDevelopment.development &&
-          development.qualifiers == [minorityDevelopment.economic,minorityDevelopment.cultural]
-
-#guard
-  let tree := minorityDevelopment.syntax
-  let changed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := tree.fold fun label children =>
-    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
-    if label.cat.fields.contains ``minorityDevelopment.beneficiaries then node.withDependency .obl else node
-  tree.components.map (·.text) == changed.components.map (·.text) &&
-    (changed.localPredicateFrame?).all (fun frame =>
-      frame.membersAt? .obj != some [minorityDevelopment.beneficiaries])
-
-
-#guard targetedNative .established (fun key =>
-  if key == ethnicConductBans.protectedCommunity || key == ethnicConductBans.discrimination
-  then .established else .negated) == some .established
-#guard targetedNative .established (fun key =>
-  if key == ethnicConductBans.protectedCommunity then .established
-  else if key == ethnicConductBans.discrimination then .undetermined else .negated) == some .undetermined
-#guard targetedNative .established (fun key =>
-  if key == ethnicConductBans.protectedCommunity || key == ethnicConductBans.causing
-  then .established else .negated) == some .negated
-#guard divisionNative .established (fun key object =>
-  if key == ethnicConductBans.causing && object == ethnicConductBans.divisionHead
-  then .established else .negated) == some .established
-#guard divisionNative .established (fun key object =>
-  if key == ethnicConductBans.causing && object == ethnicConductBans.unityHead
-  then .established else .negated) == some .negated
-#guard divisionNative .established (fun key _ =>
-  if key == ethnicConductBans.discrimination then .established else .negated) == some .negated
-
-#guard culturalFreedoms.languageOwner == culturalFreedoms.holders && culturalFreedoms.customsOwner == culturalFreedoms.holders
-#guard culturalFreedoms.languageFreedom != culturalFreedoms.customsFreedom
-#guard culturalFreedoms.useLanguage != culturalFreedoms.developLanguage
-#guard culturalFreedoms.retainCustoms != culturalFreedoms.reformCustoms
-
-private def terms (entries : List CnLaw.Syntax.Terminology.Entry) :=
-  (entries.filter (·.declaresTerm)).map (·.spelling)
-
-#guard (terms ethnicEquality.termEntries.get).contains "民族"
-#guard (terms (protectionAndRelations.termOccurrencesAt .enacted1982)).contains "少数民族"
--- Same spelling, different semantic roles. The actor defaults to the
--- state itself, without registering a new organization or an executing body.
-#guard protectionAndRelations.stateActorTerm != GeneralPrinciple.stateNature.stateTerm &&
-  protectionAndRelations.stateActorTerm != GeneralPrinciple.stateNature.prcTerm
-#guard retained.all fun era =>
-  let definitions := (protectionAndRelations.termOccurrencesAt era).filter
-    (·.term == protectionAndRelations.stateActorTerm)
-  match definitions with
-  | [one] => one.declaresTerm && one.spelling == "国家" && one.organizationKey.isNone &&
-    (editionFamily.reference? era).any fun ref =>
-      minorityDevelopment.termEntries.get.any fun e =>
-        !e.declaresTerm && e.term == one.term && e.spelling == one.spelling &&
-        (e.fixedSources.getD []).any fun src => src.provision.edition == ref.key
-  | _ => false
-example : minorityDevelopment.state = GeneralPrinciple.stateNature.subject := rfl
-
--- The first occurrence qualifies the grounds, the second qualifies the areas.
-#guard retained.all fun era =>
-  (editionFamily.reference? era).any fun ref =>
-    (minorityDevelopment.termEntries.get.filter fun e =>
-      !e.declaresTerm && e.term == protectionAndRelations.minorityTerm &&
-      e.spelling == "少数民族" && (e.fixedSources.getD []).any fun src =>
-        src.provision.edition == ref.key && src.provision.paragraph == "2").map (·.firstToken) == [3, 11]
-
-#guard (terms ethnicConductBans.termEntries.get).contains "民族团结"
-#guard (terms ethnicConductBans.termEntries.get).contains "民族分裂"
-#guard !(terms ethnicConductBans.termEntries.get).contains "分裂"
-#guard ["区域自治", "自治机关", "自治权"].all (terms regionalAutonomy.termEntries.get).contains
-#guard !(terms regionalAutonomy.termEntries.get).contains "自治"
-#guard (terms autonomousAreasInState.termEntries.get).contains "民族自治地方"
-
--- Same subject category, but separate holders and their own objects.
-private def freedomEndpoints (holder : CnLaw.Objects.ObjectId) :=
-  (culturalFreedoms.freedomsFor
-      (fun h category => if h == holder && category == culturalFreedoms.holders then .established else .undetermined) holder).map (·.map fun r =>
-    (r.participants true, r.participants false, r.property))
-
-#guard freedomEndpoints ⟨"test.groupA"⟩ == some [
-  (.inl ⟨"test.groupA"⟩, .inr (⟨"test.groupA"⟩, culturalFreedoms.languageScript),
-    (culturalFreedoms.languageFreedom, [culturalFreedoms.useLanguage, culturalFreedoms.developLanguage])),
-  (.inl ⟨"test.groupA"⟩, .inr (⟨"test.groupA"⟩, culturalFreedoms.customaryPractice),
-    (culturalFreedoms.customsFreedom, [culturalFreedoms.retainCustoms, culturalFreedoms.reformCustoms]))]
-#guard (freedomEndpoints ⟨"test.groupB"⟩).any (·.all fun (_, target, _) =>
-  target.getRight?.any (·.1 == ⟨"test.groupB"⟩))
-#guard (culturalFreedoms.freedomsFor (fun _ _ => .undetermined) ⟨"test.groupA"⟩).isNone
-#guard (culturalFreedoms.freedomsFor (fun _ _ => .negated) ⟨"test.groupA"⟩).any List.isEmpty
-
--- Resolve membership for the holder, never for a facet of the protected object.
-open culturalFreedoms in
-example (membership : ObjectId → ObjectId → FactStatus) (holder : ObjectId) :
-    [languageFacet, writingFacet, customFacet, practiceFacet].map
-      (freedomForConstituent membership holder) =
-    match membership holder holders with
-    | .established =>
-      let language := some [culturalFreedoms.useLanguage, culturalFreedoms.developLanguage]
-      let customs := some [culturalFreedoms.retainCustoms, culturalFreedoms.reformCustoms]
-      [language, language, customs, customs]
-    | .negated => List.replicate 4 (some [])
-    | .undetermined => List.replicate 4 none := by
-  simp only [List.map_cons, List.map_nil, freedomForConstituent, freedomsFor]
-  cases membership holder holders <;> rfl
-
-#guard culturalFreedoms.freedomForConstituent (fun _ _ => .established)
-  ⟨"test.groupC"⟩ ⟨"foreign-facet"⟩ == none
+private def actualRegional4case (edition : Edition) : Bool := (show Option Bool from do
+  let db ← (History.registryFor (article2 :: inputs)).toOption
+  let s ← (db.atEdition (article4.key `regionalAutonomy) edition).toOption
+  let root := (← (query s `regionalAutonomy).toOption).cursor
+  let [topic,predicates,_] ← root.children | none
+  let [relative,place] ← topic.children | none
+  let [groups,concentration,_] ← relative.children | none
+  let [_,minority] ← groups.children | none
+  let [implement,_,establish,_,exercise] ← predicates.children | none
+  let [a,autonomy] ← implement.children | none
+  let [b,organ] ← establish.children | none
+  let [c,power] ← exercise.children | none
+  guard ((predicates.role .nsubj).isNone && relative.node.row.grammar.attachment == .adjunction &&
+    place.identity == some ⟨"cn.constitution.art4.placeOfEthnicConcentration"⟩ &&
+    concentration.identity == some ⟨"cn.constitution.art4.livesInConcentration"⟩ &&
+    (← minority.objectId.toOption) == ⟨"cn.constitution.art4.ethnicMinorities"⟩ &&
+    (← (← organ.nominalHead.toOption).binding).referent == some group4role &&
+    [a,b,c].mapM Cursor.identity == some ( ["implementRegionalAutonomy","establishAutonomousOrgans","exercisePowerOfAutonomy"].map fun k => ⟨"cn.constitution.art4." ++ k⟩) &&
+    (← autonomy.nominalHead.toOption).identity == some ⟨"cn.constitution.art4.regionalAutonomy"⟩ &&
+    (← power.nominalHead.toOption).identity == some ⟨"cn.constitution.art4.autonomyPower"⟩)
+  let t ← (db.atEdition (article112.key `autonomousComposition) edition).toOption
+  let organRole := (← (query t `autonomousComposition.autonomyOrganRole).toOption).cursor
+  guard ((← organRole.binding).referent == some group4role)
+  let hit ← (query t `autonomousComposition.memberGroup).toOption
+  let group ← hit.cursor.projectedGroup
+  let rows ← group.members.mapM fun member => do
+    let ref ← (← member.binding).referent
+    let [modifier] ← group.modifiersFor member | none
+    let sub ← modifier.projectedGroup
+    let area ← sub.members.mapM Cursor.identity
+    return (member,ref,area)
+  guard (rows.map (·.2.1) == roles4refs && rows.all (fun row => row.2.2 == area4keys))
+  let [_,_,county] := area4keys | none
+  let [congress,government] := roles4refs | none
+  let authorized := t.record.site.source.provision == LocalOrgans.autonomousOrganTypesReading.source.provision
+  -- The distinct interpretation pin certifies this class relation only at its
+  -- real source edition; historical structure remains readable but supplies no
+  -- authority to make the same inference at a different effective time.
+  guard (authorized == (edition == .amended2018))
+  let institution : ObjectId := ⟨"fixture.institution"⟩
+  let event : ObjectId := ⟨"fixture.event"⟩
+  let request (area : ObjectId) (kind : ObjectRef) : Option (List (FactKey ObjectId)) := do
+    guard authorized
+    rows.filterMapM fun (member,ref,areas) => do
+      if ref != kind || !areas.contains area then return none
+      let .category _ category := ref | none
+      return some ⟨t.record.site,member.id,event,.membership institution area category⟩
+  if !authorized then return (request county government).isNone
+  for area in area4keys do
+    for role in roles4refs do
+      let [demand] ← request area role | none
+      guard ((demand.read [] : FactStatus) == .undetermined && demand.read [(demand,.established)] == .established &&
+        demand.read [({demand with instanceId := ⟨"other-event"⟩},.established)] == .undetermined &&
+        demand.read [(demand,.established),(demand,.established)] == .undetermined)
+  return request ⟨"cn.category.administrative-division.ethnic-township"⟩ congress == some [] &&
+    request ⟨"cn.category.administrative-division.county"⟩ congress == some [] &&
+    request county group4role == some [] &&
+    request county (.category ⟨"cn.classification.administrative-division"⟩ ⟨"prc.local_people_government"⟩) == some []
+  ).getD false
+#guard History.supportedEditions.all actualRegional4case
 
 end CnLaw.ConstitutionArticle4Checks
-
-open CnLaw.Syntax CnLaw.Organization in
-#guard (ethnicConductBans.syntax.fieldOccurrence? ``ethnicConductBans.targetedRule).any fun (_, part) =>
-  part.value.cat.conditionGrouping == some .all &&
-  (ClauseTree.compileTuple part `protectedCommunity [`discrimination, `oppression]).toOption.any fun plan =>
-    let states := [FactStatus.established, .negated, .undetermined]
-    states.all fun group => states.all fun a => states.all fun b =>
-      let expected := group.and (a.or b)
-      plan.evaluate (group, a, b) == expected &&
-        ethnicConductBans.targetedRule.activeStatus (.established, group, fun key =>
-          if key == ethnicConductBans.discrimination then a
-          else if key == ethnicConductBans.oppression then b else .undetermined) == expected
 CNLAW-END-TESTS -/
