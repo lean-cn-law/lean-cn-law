@@ -1,3 +1,5 @@
+import CnLaw.Kernel.Syntax.Tree.Facts
+import CnLaw.Kernel.Syntax.Tree.Nominal
 import CnLaw.Kernel.Syntax.Tree.Threshold
 
 /-! Evidence for collective decisions. Read the governing predicate once,
@@ -5,25 +7,6 @@ retain exact occurrences, and keep an observation separate from the rule. -/
 namespace CnLaw.Syntax.Static
 open CnLaw.Objects CnLaw.Organization CnLaw.VotingThreshold
 variable {E : Type} [DecidableEq E] {db : Registry E} {key : ProvisionId} {s : Selected db key}
-
-/-- Follow an explicit term in this edition, or read the direct typed value.
-A category cannot masquerade as an individual or an organization. -/
-def Cursor.objectId (c : Cursor s) : Except Failure ObjectId := do
-  let terms := c.node.row.grammar.references.filterMap fun link =>
-    match link with | .exported term => some term | _ => none
-  let value ← match terms with
-    | [] => c.bound
-    | [term] =>
-      unless c.node.row.value.isNone do throw .conflict
-      let source ← c.resolve term
-      source.origin.bound
-    | _ => throw .conflict
-  match value.identity, value.referent with
-  | some id, none | none, some (.object id) => return id
-  | some id, some (.object other) =>
-    if id == other then return id
-    throw .conflict
-  | _, _ => throw .missingEvidence
 
 /-- A count may establish one alternative to an institutional act, or
 measure an entire voting population. Each carries its own selected site. -/
@@ -43,31 +26,6 @@ structure Collective (s : Selected db key) where
   member : ObjectId
   threshold : Threshold s
   route : CountRoute
-
-private def Cursor.nominalHead (c : Cursor s) : Except Failure (Cursor s) := do
-  let mut node := c
-  for _ in [:c.id - c.node.start + 1] do
-    if node.node.children.isEmpty then return node
-    let some children := node.children | throw .invalidTree
-    let [head] := children.filter (fun p =>
-      let g := p.node.row.grammar
-      g.dependency.isNone && g.attachment == .projection &&
-        ![.lex .PUNCT,.lex .PART,.lex .CCONJ,.lex .DET].contains g.category) | throw .conflict
-    node := head
-  throw .invalidTree
-
-private def Cursor.nominalOwner (c : Cursor s) : Except Failure (Option ObjectId) := do
-  let h ← c.nominalHead
-  let mut result := none
-  for i in [h.id+1:c.id+1] do
-    let some host := Cursor.at? s i | throw .invalidTree
-    unless host.node.start ≤ h.id do continue
-    let some children := host.children | throw .invalidTree
-    for child in children do
-      if child.node.row.grammar.dependency == some .nmod then
-        if result.isSome then throw .conflict
-        result := some (← (← child.nominalHead).objectId)
-  return result
 
 private def Cursor.argument (c : Cursor s) (d : UD.DepRel) : Except Failure (Cursor s) := do
   let some arg := c.role d | throw .missingField
@@ -139,11 +97,6 @@ structure DecisionKey where
 structure DecisionEvidence where
   institutional : List (DecisionKey × FactStatus) := []
   counts : List (DecisionKey × Nat × Nat) := []
-
-private def observed {α : Type} (rows : List (DecisionKey × α)) (wanted : DecisionKey) :
-    Option α := do
-  let [(_,value)] := rows.filter (fun row => decide (row.1 = wanted)) | none
-  return value
 
 def Collective.demand (rule : Collective s) (matter target : ObjectId) : Option DecisionKey := do
   guard (rule.categories.contains target)

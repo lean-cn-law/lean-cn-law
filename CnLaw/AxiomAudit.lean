@@ -395,6 +395,10 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.recordedRole_exact
 -- CnLaw.Kernel.Syntax.Tree.Core
 #print axioms CnLaw.Syntax.SyntaxCandidateOrigin.ne_of_targetPath_ne
+-- CnLaw.Kernel.Syntax.Tree.Facts
+#print axioms CnLaw.Syntax.Static.FactKey.read_single
+-- CnLaw.Kernel.Syntax.Tree.Qualification
+#print axioms CnLaw.Syntax.Static.Qualification.excluded
 -- CnLaw.Kernel.Syntax.Tree.Reading
 #print axioms CnLaw.Syntax.treesAt_sound
 -- CnLaw.Kernel.Syntax.Tree.Retained

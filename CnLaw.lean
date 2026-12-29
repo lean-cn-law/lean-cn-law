@@ -118,12 +118,16 @@ import CnLaw.Kernel.Syntax.Tree.Collective
 import CnLaw.Kernel.Syntax.Tree.Competition
 import CnLaw.Kernel.Syntax.Tree.Coordination
 import CnLaw.Kernel.Syntax.Tree.Core
+import CnLaw.Kernel.Syntax.Tree.Facts
 import CnLaw.Kernel.Syntax.Tree.Grant
 import CnLaw.Kernel.Syntax.Tree.Layout
 import CnLaw.Kernel.Syntax.Tree.Locations
+import CnLaw.Kernel.Syntax.Tree.Nominal
 import CnLaw.Kernel.Syntax.Tree.Operations
 import CnLaw.Kernel.Syntax.Tree.Powers
+import CnLaw.Kernel.Syntax.Tree.Predication
 import CnLaw.Kernel.Syntax.Tree.Projection
+import CnLaw.Kernel.Syntax.Tree.Qualification
 import CnLaw.Kernel.Syntax.Tree.Reading
 import CnLaw.Kernel.Syntax.Tree.Retained
 import CnLaw.Kernel.Syntax.Tree.Retained.Proofs

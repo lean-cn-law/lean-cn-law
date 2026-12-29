@@ -1,0 +1,38 @@
+import CnLaw.Kernel.Syntax.Tree.Static
+
+/-! Evidence is external to the statute. A key names an actual source
+occurrence and the event or instant at which the observation was made. -/
+namespace CnLaw.Syntax.Static
+open CnLaw.Objects CnLaw.Organization
+
+/-- Missing or competing observations never certify a value. -/
+def observed {K α : Type} [DecidableEq K] (rows : List (K × α)) (wanted : K) :
+    Option α := do
+  let [(_,value)] := rows.filter (fun row => decide (row.1 = wanted)) | none
+  return value
+
+inductive FactRole where
+  | action (actor verb person target owner : ObjectId)
+  | membership (person body role : ObjectId)
+  | holding (person verb : ObjectId) (category : Option Objects.ObjectRef)
+  | assessment (body group standard : ObjectId)
+  deriving DecidableEq
+
+structure FactKey (T : Type) where
+  site : Site
+  occurrence : Nat
+  instanceId : T
+  role : FactRole
+  deriving DecidableEq
+
+abbrev Observations (T : Type) := List (FactKey T × FactStatus)
+
+def FactKey.read [DecidableEq T] (key : FactKey T) (facts : Observations T) : FactStatus :=
+  (observed facts key).getD .undetermined
+
+/-- A single observation can only answer the same keyed question. -/
+theorem FactKey.read_single [DecidableEq T] (wanted given : FactKey T) (value : FactStatus) :
+    wanted.read [(given,value)] = if given = wanted then value else .undetermined := by
+  by_cases same : given = wanted <;> simp [FactKey.read, observed, same]
+
+end CnLaw.Syntax.Static

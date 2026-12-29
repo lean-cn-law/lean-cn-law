@@ -6,7 +6,7 @@ namespace CnLaw.Syntax.Static
 open CnLaw.Organization
 variable {E : Type} {db : Registry E} {key : ProvisionId} {s : Selected db key}
 
-private def Cursor.parent? (c : Cursor s) : Option (Cursor s) := do
+def Cursor.parent? (c : Cursor s) : Option (Cursor s) := do
   for i in [c.id+1:s.record.tree.index.nodes.size] do
     let node ← Cursor.at? s i
     if node.node.children.contains c.id then return node
