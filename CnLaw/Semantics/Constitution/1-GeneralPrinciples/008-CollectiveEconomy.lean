@@ -192,7 +192,7 @@ formalized_article article8
     | PUNCT "，"
     | AUX "是",
             { explanation := "将合作经济归入本句的所有制类别。" }
-    | NOUN  -- AI 层级原文：名词短语｜社会主义劳动群众集体所有制经济
+    | NOUN model classification : NKind := .definition  -- AI 层级原文：名词短语｜社会主义劳动群众集体所有制经济
       | NOUN "社会主义" =>
           model socialistCharacter := stateNature.ideology =>
               { explanation := "限定所分类到的所有制经济，不推断单项产权。" }
@@ -209,9 +209,7 @@ formalized_article article8
       | NOUN "经济" =>
           model economicCategoryHead := publicOwnershipFoundation.economicDomain =>
               { explanation := "所分类的是经济，不能把属性当作主体资格。" }
-      , { description := "界定农村合作经济的所有制类别，不认定个案财产归属。"
-          formalization := fun node =>
-            model classification : NKind := .definition => node }
+      , { description := "界定农村合作经济的所有制类别，不认定个案财产归属。" }
     | PUNCT "。"
 
   | S boundedRuralRights source 8 "1"
@@ -362,7 +360,7 @@ formalized_article article8
             model form : ObjectId := ⟨"cn.constitution.art8.urbanCooperativeEconomy"⟩ =>
               { explanation := "分类的是这些行业中的合作经济形式，不是相关行业的全部经营体。" }
     | PUNCT "，"
-    | VERB  -- AI 层级原文：动词短语｜都是社会主义劳动群众集体所有制经济
+    | VERB model classification : NKind := .definition  -- AI 层级原文：动词短语｜都是社会主义劳动群众集体所有制经济
       | ADV "都" =>
           model quantified : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "在本款条件范围内对各种合作形式逐一分类；「等」并不封闭行业。" }
@@ -385,16 +383,14 @@ formalized_article article8
         | NOUN "经济" =>
             model urbanClassHead := publicOwnershipFoundation.economicDomain =>
               { explanation := "分类结果是经济领域的所有制类别。" }
-      , { description := "未列名行业不能仅凭不在清单中而排除；仍须核实是城镇合作经济。"
-          formalization := fun node =>
-            model classification : NKind := .definition => node }
+      , { description := "未列名行业不能仅凭不在清单中而排除；仍须核实是城镇合作经济。" }
     | PUNCT "。"
 
   | S protectAndSupport source 8 "3"
     -- AI 层级原文：句子｜国家保护城乡集体经济组织的合法的权利和利益，鼓励、指导和帮助集体经济的发展。
     | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "保护以及促进集体经济发展的共同主体，未指定个案机关。" }
-    | VERB  -- AI 层级原文：动词短语｜保护城乡集体经济组织的合法的权利和利益，鼓励、指导和帮助集体经济的发展
+    | VERB model responsibility : NKind := .duty  -- AI 层级原文：动词短语｜保护城乡集体经济组织的合法的权利和利益，鼓励、指导和帮助集体经济的发展
       | VERB  -- AI 层级原文：动词短语｜保护城乡集体经济组织的合法的权利和利益
         | VERB "保护" =>
             model protect : ObjectId := ⟨"cn.constitution.art8.protectCollectiveOrganizations"⟩ =>
@@ -461,9 +457,7 @@ formalized_article article8
                 { explanation := "发展是鼓励、指导和帮助三个谓语的共同对象。" }
           , { description := "后三项谓语共享集体经济发展这个对象，而不是前一分句的权利和利益。" }
         , { description := "鼓励、指导、帮助都指向集体经济的发展，不是保护组织权利利益的同一谓语。" }
-      , { description := "国家承担保护和促进职责，两个分支共享主体，保护范围不延伸到发展行为。"
-          formalization := fun node =>
-            model responsibility : NKind := .duty => node }
+      , { description := "国家承担保护和促进职责，两个分支共享主体，保护范围不延伸到发展行为。" }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.CollectiveEconomy

@@ -20,7 +20,7 @@ formalized_article article23
     -- AI 层级原文：句子｜国家培养为社会主义服务的各种专业人才，扩大知识分子的队伍，创造条件，充分发挥他们在社会主义现代化建设中的作用。
     | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "培养、扩大队伍及创造条件均为国家层面的职责。" }
-    | VERB
+    | VERB model modality : NKind := .duty
       -- AI 层级原文：动词短语｜培养为社会主义服务的各种专业人才，扩大知识分子的队伍，创造条件，充分发挥他们在社会主义现代化建设中的作用
       | VERB as trainingFrame  -- AI 层级原文：动词短语｜培养为社会主义服务的各种专业人才
         | VERB "培养" =>
@@ -108,8 +108,6 @@ formalized_article article23
             | NOUN "作用" =>
                 model role : ObjectId := ⟨"cn.constitution.art23.modernizationRole"⟩ =>
                   { explanation := "发挥作用发生在社会主义现代化建设中的制度性目标。" }
-      , { formalization := fun node =>
-        model modality : NKind := .duty => node }
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.ProfessionalTalent

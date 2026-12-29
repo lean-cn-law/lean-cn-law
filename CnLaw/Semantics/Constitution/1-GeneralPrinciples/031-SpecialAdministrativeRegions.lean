@@ -23,7 +23,7 @@ formalized_article article31
   | S establishSpecialRegion source 31 "1"  -- AI 层级原文：句子｜国家在必要时得设立特别行政区。
     | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "设立主体的国家层面表述；本句不直接指明具体作出设立决定的机关。" }
-    | VERB as establishmentFrame model establishmentRule := establishSpecialRegion.power  -- AI 层级原文：动词短语｜在必要时得设立特别行政区
+    | VERB as establishmentFrame model establishmentRule := establishSpecialRegion.power model modality := establishSpecialRegion.power  -- AI 层级原文：动词短语｜在必要时得设立特别行政区
       | ADP .adjunction .advmod condition requirement  -- AI 层级原文：介词短语·修饰｜在必要时
         | ADP "在", { explanation := "引入设立的必要性条件。", value := .term establishSpecialRegion.requirement }
         | NOUN .obl  -- AI 层级原文：名词短语｜必要时
@@ -42,8 +42,6 @@ formalized_article article31
         | NOUN "行政区" =>
             model region : ObjectId := ⟨"cn.category.administrative-division.special-administrative-region"⟩ =>
               { explanation := "特别行政区类别，不是某个具体地区的设立决定。" }
-      , { formalization := fun node =>
-            model modality := establishSpecialRegion.power => node }
     | PUNCT "。"
 
   | S prescribeSpecialRegionSystem source 31 "1"

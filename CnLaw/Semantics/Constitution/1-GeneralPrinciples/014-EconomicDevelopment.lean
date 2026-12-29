@@ -167,7 +167,7 @@ formalized_article article14
       , { description := "「以」引出前述措施的目的；默认不覆盖最后一个谓语。"
           syntaxRef := some `productivityPurposes }
     | PUNCT "，"
-    | VERB  -- AI 层级原文：动词短语｜发展社会生产力
+    | VERB model modality : NKind := .purpose  -- AI 层级原文：动词短语｜发展社会生产力
       | VERB "发展" =>
           model developMain : ObjectId := ⟨"cn.constitution.art14.developProductiveForces"⟩ =>
             { explanation := "默认主谓语；不同于目的从句中的提高。" }
@@ -183,14 +183,12 @@ formalized_article article14
             key := some `sharedProductivityPurpose
             fromTargets := [`productivityMainSubject]
             target := `productivityPurposes
-            reason := "末项也可与「不断提高……」并列而共用「以」；默认保留「国家通过……发展社会生产力」这一完整主干。" }]
-          formalization := fun node =>
-            model modality : NKind := .purpose => node }
+            reason := "末项也可与「不断提高……」并列而共用「以」；默认保留「国家通过……发展社会生产力」这一完整主干。" }] }
     | PUNCT "。"
 
   | S economize source 14 "2"  -- AI 层级原文：句子｜国家厉行节约，反对浪费。
     | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state => { explanation := "政策主体，不是个案处罚机关。" }
-    | VERB as nativePolicyActions  -- AI 层级原文：动词短语｜厉行节约，反对浪费
+    | VERB as nativePolicyActions model modality : NKind := .purpose  -- AI 层级原文：动词短语｜厉行节约，反对浪费
       | VERB  -- AI 层级原文：动词短语｜厉行节约
         | VERB "厉行" =>
             model practiceThrift : ObjectId := ⟨"cn.constitution.art14.practiceThrift"⟩ =>
@@ -206,8 +204,6 @@ formalized_article article14
         | NOUN "浪费" .obj =>
             model waste : ObjectId := ⟨"cn.constitution.art14.waste"⟩ =>
               { explanation := "与节约相配合，不从反对推得任何机关享有处罚权。" }
-      , { formalization := fun node =>
-            model modality : NKind := .purpose => node }
     | PUNCT "。"
 
   | S improveLiving source 14 "3"

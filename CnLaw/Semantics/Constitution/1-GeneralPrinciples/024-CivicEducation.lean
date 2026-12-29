@@ -113,7 +113,7 @@ formalized_article article24
                     { explanation := "与守则分别核对，不等同于法律。" }
         , { description := "城乡群众只限定本组途径；制定执行实际主体受国家主体控制。", controlledSubject := true }
     | PUNCT "，"
-    | VERB  -- AI 层级原文：动词短语｜加强社会主义精神文明的建设
+    | VERB model modality : NKind := .duty  -- AI 层级原文：动词短语｜加强社会主义精神文明的建设
       | VERB "加强" =>
           model strengthen : ObjectId := ⟨"cn.constitution.art24.strengthenCivilization"⟩ =>
             { explanation := "两组手段均指向加强建设。" }
@@ -133,8 +133,6 @@ formalized_article article24
         | NOUN "建设" =>
             model construction : ObjectId := ⟨"cn.constitution.art24.civilizationConstruction"⟩ =>
               { explanation := "是加强的宾语，也是前两组活动的共同制度目标。" }
-      , { formalization := fun node =>
-            model modality : NKind := .duty => node }
     | PUNCT "。"
 
   | S civicAdvocacy source 24 "2"

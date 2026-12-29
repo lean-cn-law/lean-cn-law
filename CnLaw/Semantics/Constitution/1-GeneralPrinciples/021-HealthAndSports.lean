@@ -25,7 +25,7 @@ formalized_article article21
     -- AI 层级原文：句子｜国家发展医疗卫生事业，发展现代医药和我国传统医药，鼓励和支持农村集体经济组织、国家企业事业组织和街道组织举办各种医疗卫生设施，开展群众性的卫生活动，保护人民健康。
     | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "各项医疗卫生职责和支持政策共用主体；不指定个案执行机关。" }
-    | VERB
+    | VERB model modality : NKind := .duty
       -- AI 层级原文：动词短语｜发展医疗卫生事业，发展现代医药和我国传统医药，鼓励和支持农村集体经济组织、国家企业事业组织和街道组织举办各种医疗卫生设施，开展群众性的卫生活动，保护人民健康
       | VERB  -- AI 层级原文：动词短语｜发展医疗卫生事业
         | VERB "发展" =>
@@ -164,9 +164,7 @@ formalized_article article21
           | NOUN "健康" =>
               model publicHealth : ObjectId := ⟨"cn.constitution.art21.publicHealth"⟩ =>
                 { explanation := "保护对象是人民健康；不能由此直接判定个案措施已经实现该目的。" }
-      , { description := "「开展」和「保护」仍由国家承接；第二款用同样的排比列举国家职责。"
-          formalization := fun node =>
-            model modality : NKind := .duty => node }
+      , { description := "「开展」和「保护」仍由国家承接；第二款用同样的排比列举国家职责。" }
     | PUNCT "。"
 
   | S promoteSports source 21 "2"  -- AI 层级原文：句子｜国家发展体育事业，开展群众性的体育活动，增强人民体质。

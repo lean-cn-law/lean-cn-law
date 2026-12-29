@@ -19,7 +19,7 @@ formalized_article article12
   retained_from .enacted1982
   where
   | S inviolability source 12 "1"  -- AI 层级原文：句子｜社会主义的公共财产神圣不可侵犯。
-    | NOUN export_term socialistPublicPropertyTerm  -- AI 层级原文：名词短语｜社会主义的公共财产
+    | NOUN export_term socialistPublicPropertyTerm model property : ObjectId := ⟨"cn.constitution.art12.socialistPublicProperty"⟩  -- AI 层级原文：名词短语｜社会主义的公共财产
       | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜社会主义的
         | NOUN "社会主义" =>
             use_term stateNature.socialismTerm as publicIdeology =>
@@ -33,11 +33,8 @@ formalized_article article12
         | NOUN "财产" =>
             model propertyDomain : ObjectId := ⟨"cn.constitution.art12.propertyDomain"⟩ =>
               { explanation := "中心词为财产，公有制或组织身份本身不是这里的客体。" }
-      , { description := "原文所称社会主义的公共财产；不由字面认定具体权属。"
-          formalization := fun node =>
-            model property : ObjectId :=
-              ⟨"cn.constitution.art12.socialistPublicProperty"⟩ => node }
-    | ADJ  -- AI 层级原文：形容词短语｜神圣不可侵犯
+      , { description := "原文所称社会主义的公共财产；不由字面认定具体权属。" }
+    | ADJ model principle : NKind := .purpose  -- AI 层级原文：形容词短语｜神圣不可侵犯
       | ADJ "神圣" =>
           model solemnCharacter : ObjectId := ⟨"cn.constitution.art12.solemnCharacter"⟩ =>
             { explanation := "表明原则的郑重性质，不直接规定限制或处罚的等级。" }
@@ -50,9 +47,7 @@ formalized_article article12
           | VERB "侵犯" =>
               model infringement : ObjectId := ⟨"cn.constitution.art12.infringement"⟩ =>
                 { explanation := "首款的概括性行为，不限于下款具体列举的侵占、破坏。" }
-      , { description := "本句陈述不可侵犯原则；具体行为、主体和客体由下款禁令另行判断。",
-          formalization := fun node =>
-            model principle : NKind := .purpose => node }
+      , { description := "本句陈述不可侵犯原则；具体行为、主体和客体由下款禁令另行判断。" }
     | PUNCT "。"
 
   | S protectProperty source 12 "2"  -- AI 层级原文：句子｜国家保护社会主义的公共财产。

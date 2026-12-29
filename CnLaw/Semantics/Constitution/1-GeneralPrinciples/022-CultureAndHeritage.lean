@@ -21,7 +21,7 @@ formalized_article article22
     -- AI 层级原文：句子｜国家发展为人民服务、为社会主义服务的文学艺术事业、新闻广播电视事业、出版发行事业、图书馆博物馆文化馆和其他文化事业，开展群众性的文化活动。
     | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "发展事业、开展活动的共同国家主体，不直接指定执行机关。" }
-    | VERB as actions
+    | VERB as actions model modality : NKind := .duty
       -- AI 层级原文：动词短语｜发展为人民服务、为社会主义服务的文学艺术事业、新闻广播电视事业、出版发行事业、图书馆博物馆文化馆和其他文化事业，开展群众性的文化活动
       | VERB
         -- AI 层级原文：动词短语｜发展为人民服务、为社会主义服务的文学艺术事业、新闻广播电视事业、出版发行事业、图书馆博物馆文化馆和其他文化事业
@@ -142,8 +142,6 @@ formalized_article article22
           | NOUN "活动" =>
               model publicCulture : ObjectId := ⟨"cn.constitution.art22.publicCulture"⟩ =>
                 { explanation := "群众性限制此项活动，不倒挂为前项各文化机构的设立条件。" }
-      , { formalization := fun node =>
-        model modality : NKind := .duty => node }
     | PUNCT "。"
 
   | S protectHeritage source 22 "2"  -- AI 层级原文：句子｜国家保护名胜古迹、珍贵文物和其他重要历史文化遗产。

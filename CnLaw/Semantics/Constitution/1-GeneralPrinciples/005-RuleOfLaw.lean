@@ -20,7 +20,7 @@ formalized_article article5
     -- AI 层级原文：句子｜中华人民共和国实行依法治国，建设社会主义法治国家。
     | PROPN "中华人民共和国" .nsubj => use_term stateNature.prcTerm as state =>
         { explanation := "复用第一条的同一国家；两项谓语均归属于该主体。" }
-    | VERB as stateTasks  -- AI 层级原文：动词短语｜实行依法治国，建设社会主义法治国家
+    | VERB as stateTasks model principle : NKind := .purpose  -- AI 层级原文：动词短语｜实行依法治国，建设社会主义法治国家
       | VERB  -- AI 层级原文：动词短语｜实行依法治国
         | VERB "实行" =>
             model implementation : ObjectId := ⟨"cn.constitution.art5.implementRuleOfLaw"⟩ =>
@@ -56,9 +56,7 @@ formalized_article article5
                 model stateAim : ObjectId := ⟨"cn.constitution.art5.socialistRuleOfLawState"⟩ =>
                   { explanation := "国家形态是建设目标，不是现成登记的另一国家。" }
           , { description := "整个短语是建设目标，不是另登记一个现实国家。" }
-      , { description := "两个谓语共享同一国家主体，但分别指向治理原则与建设目标。"
-          formalization := fun node =>
-            model principle : NKind := .purpose => node }
+      , { description := "两个谓语共享同一国家主体，但分别指向治理原则与建设目标。" }
     | PUNCT "。"
 
   | S legalUnity source 5 "1" retained_from .enacted1982 through .amended1993
@@ -152,16 +150,14 @@ formalized_article article5
         | DET "一切" =>
             model publicScope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
               { explanation := "覆盖并列的国家机关和武装力量。" }
-        | NOUN export_term stateAuthorityTerm  -- AI 层级原文：名词短语｜国家机关
+        | NOUN export_term stateAuthorityTerm model stateOrgans := complianceDuty.stateOrganHead  -- AI 层级原文：名词短语｜国家机关
           | NOUN "国家" =>
               model organState := stateNature.subject =>
                 { explanation := "限定所说国家机关所属国家，不从国家身份倒推出机关。" }
           | NOUN "机关" =>
               model stateOrganHead : ObjectId := ⟨"cn.constitution.art5.stateOrgans"⟩ =>
                 { explanation := "中心词指该类机关；是否属于这类仍须核证。" }
-          , { description := "「国家机关」是列举中的一类主体，不等同于某一具名机关。"
-              formalization := fun node =>
-                model stateOrgans := complianceDuty.stateOrganHead => node }
+          , { description := "「国家机关」是列举中的一类主体，不等同于某一具名机关。" }
         | CCONJ "和",
                 { explanation := "国家机关、武装力量共享一切的范围。" }
         | NOUN "武装力量" .conj export_term armedForcesTerm =>
@@ -189,7 +185,7 @@ formalized_article article5
         | DET "各" =>
             model unitScope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
               { explanation := "企业组织、事业组织共享这个范围。" }
-        | NOUN  -- AI 层级原文：名词短语｜企业事业组织
+        | NOUN model units := complianceDuty.unitsHead  -- AI 层级原文：名词短语｜企业事业组织
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜企业事业
             | NOUN "企业" =>
                 model enterpriseKind : ObjectId := ⟨"cn.constitution.art5.enterpriseOrganization"⟩ =>
@@ -200,9 +196,7 @@ formalized_article article5
           | NOUN "组织" =>
               model unitsHead : ObjectId := ⟨"cn.constitution.art5.enterpriseAndInstitutionOrganizations"⟩ =>
                 { explanation := "是企业与事业共用的中心词，不把所有组织都纳入。" }
-          , { description := "「企业事业」共享「组织」，保留原文分组；不推断分类已经穷尽。"
-              formalization := fun node =>
-                model units := complianceDuty.unitsHead => node }
+          , { description := "「企业事业」共享「组织」，保留原文分组；不推断分类已经穷尽。" }
     | VERB  -- AI 层级原文：动词短语｜都必须遵守宪法和法律
       | ADV "都" =>
           model quantified : CnLaw.LegalModel.ScopeQuantifier := .universal =>
@@ -256,15 +250,13 @@ formalized_article article5
       | AUX "必须" =>
           model modality : NKind := .duty =>
             { explanation := "规定追究要求，不推定个案责任已经成立。" }
-      | VERB  -- AI 层级原文：动词短语｜予以追究
+      | VERB model accountabilityAction := accountability.pursuit  -- AI 层级原文：动词短语｜予以追究
         | VERB "予以",
                 { explanation := "把已证违规触发的要求落实到「追究」这个动作，不推定已经追究。" }
         | VERB "追究" =>
             model pursuit : ObjectId := ⟨"cn.constitution.art5.pursueAccountability"⟩ =>
               { explanation := "追究是规范所要求的动作，责任性质、程序和执行主体须另核。" }
-        , { description := "确立追究要求；本句不指定何种责任、处罚、程序或执行机关。"
-            formalization := fun node =>
-              model accountabilityAction := accountability.pursuit => node }
+        , { description := "确立追究要求；本句不指定何种责任、处罚、程序或执行机关。" }
       , { description := "在法源适用且同一行为的违规事实确立时触发追究义务。" }
     | PUNCT "。"
 

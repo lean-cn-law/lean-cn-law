@@ -30,7 +30,7 @@ formalized_article article10
         | NOUN "土地" export_term landTerm =>
             model land : ObjectId := ⟨"cn.constitution.art10.land"⟩ =>
               { explanation := "土地为所有权的客体；不是所有权本身，也不是使用权。" }
-    | VERB as ownership  -- AI 层级原文：动词短语｜属于国家所有
+    | VERB as ownership model normEffect : NKind := .definition  -- AI 层级原文：动词短语｜属于国家所有
       | VERB "属于" =>
           model holdingRelation : ObjectId := ⟨"cn.constitution.art10.urbanLandHolding"⟩ =>
             { explanation := "表达城市土地的一般归属，不把土地使用权当作所有权。" }
@@ -41,8 +41,6 @@ formalized_article article10
         | NOUN "所有" =>
             model holdingMode : ObjectId := ⟨"cn.constitution.art10.stateLandOwnership"⟩ =>
               { explanation := "中心词是所有权，而非管理或利用。" }
-      , { formalization := fun node =>
-            model normEffect : NKind := .definition => node }
     | PUNCT "。"
 
   | S collectiveLand source 10 "2"
@@ -90,16 +88,14 @@ formalized_article article10
             | VERB "属于" =>
                 model exceptionOwnership := urbanLand.holdingRelation =>
                   { explanation := "明确例外指所有权，不是土地用途改变。" }
-            | NOUN  -- AI 层级原文：名词短语｜国家所有
+            | NOUN model stateOwnershipException := collectiveLand.stateOwnershipHead  -- AI 层级原文：名词短语｜国家所有
               | NOUN "国家" =>
                   model exceptionOwner := urbanLand.state =>
                     { explanation := "同一国家是法定例外可能的权属主体，不从区位推断。" }
               | NOUN "所有" =>
                   model stateOwnershipHead : ObjectId := ⟨"cn.constitution.art10.stateOwnershipByLaw"⟩ =>
                     { explanation := "该国家所有须在本例外明确有法律规定。" }
-              , { description := "依法国家所有是例外，不从土地名称直接认定权属。"
-                  formalization := fun node =>
-                    model stateOwnershipException := collectiveLand.stateOwnershipHead => node }
+              , { description := "依法国家所有是例外，不从土地名称直接认定权属。" }
           | PART "的" =>
               model establishException := FactStatus.and =>
                 { explanation := "例外需法律依据和相应国家所有权证据。" }
@@ -110,16 +106,14 @@ formalized_article article10
         | VERB "属于" =>
             model ruralCollectiveRelation : ObjectId := ⟨"cn.constitution.art10.collectiveLandHolding"⟩ =>
               { explanation := "表示集体所有的默认归属，不覆盖已证的国家例外。" }
-        | NOUN  -- AI 层级原文：名词短语｜集体所有
+        | NOUN model collectiveOwner := collectiveLand.collectiveOwnerHead  -- AI 层级原文：名词短语｜集体所有
           | NOUN "集体" =>
               model ruralCollectiveHolder : ObjectId := ⟨"cn.constitution.art10.collectiveHolder"⟩ =>
                 { explanation := "表示所有者类别，个案是哪一集体另行核实。" }
           | NOUN "所有" =>
               model collectiveOwnerHead : ObjectId := ⟨"cn.constitution.art10.collectiveLandOwner"⟩ =>
                 { explanation := "权利类型为所有权，不同于使用权。" }
-          , { description := "集体是所有者类别，不据此认定一个具体集体。"
-              formalization := fun node =>
-                model collectiveOwner := collectiveLand.collectiveOwnerHead => node }
+          , { description := "集体是所有者类别，不据此认定一个具体集体。" }
         , { description := "依法国家所有是农村与城市郊区两类的例外；不知道是否有此例外时，不推定集体所有。" }
     | PUNCT "；"
     | S  -- AI 层级原文：从句｜宅基地和自留地、自留山，也属于集体所有
@@ -145,16 +139,14 @@ formalized_article article10
         | VERB "属于" =>
             model reservedCollectiveRelation := collectiveLand.ruralCollectiveRelation =>
               { explanation := "依据后分句，另列土地也属于集体所有。" }
-        | NOUN  -- AI 层级原文：名词短语｜集体所有
+        | NOUN model listedOwner := collectiveLand.reservedOwnershipMode  -- AI 层级原文：名词短语｜集体所有
           | NOUN "集体" =>
               model reservedCollectiveHolder := collectiveLand.ruralCollectiveHolder =>
                 { explanation := "沿用前句所有者类别，不指定一个实际集体。" }
           | NOUN "所有" =>
               model reservedOwnershipMode := collectiveLand.collectiveOwner =>
                 { explanation := "沿用集体土地所有权，不把使用、承包视作所有。" }
-          , { description := "沿用前一分句的所有者类别，不搬来前一分句的除外条件。"
-              formalization := fun node =>
-                model listedOwner := collectiveLand.reservedOwnershipMode => node }
+          , { description := "沿用前一分句的所有者类别，不搬来前一分句的除外条件。" }
         , { description := "分号后明确列出的三类；不把前一分句的除外状语自动带到这三个词上。" }
     | PUNCT "。"
 

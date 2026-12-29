@@ -131,8 +131,7 @@ formalized_article article17
             | NOUN "管理" =>
                 model management : ObjectId := ⟨"cn.constitution.art17.democraticManagement"⟩ =>
                   { explanation := "制度性管理不代替具体人事和经营管理决定。" }
-          , { description := "实行民主管理的职责按其实际法源范围。",
-              formalization := fun node => model democracy : NKind := .duty => node }
+          , { description := "实行民主管理的职责按其实际法源范围。" }
       | PUNCT "，"
       | S .conj
         | VERB

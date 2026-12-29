@@ -33,15 +33,13 @@ formalized_article article29
         | NOUN "力量" =>
             model forces := complianceDuty.armedForces =>
               { explanation := "本款所指武装力量整体，不能由类别名称推出具体机关或指挥关系。" }
-    | VERB as belonging  -- AI 层级原文：动词短语｜属于人民
+    | VERB as belonging model modality : NKind := .purpose  -- AI 层级原文：动词短语｜属于人民
       | VERB "属于" =>
           model institutionalBelonging : ObjectId := ⟨"cn.constitution.art29.constitutionalBelonging"⟩ =>
             { explanation := "连接整体与人民；不是个体物权、指挥权限或行动许可。" }
       | NOUN "人民" .obj =>
           use_term popularSovereignty.peopleTerm as holder =>
             { explanation := "以人民为整体确认制度归属，不是个人对特定资产的私有权。" }
-      , { formalization := fun node =>
-        model modality : NKind := .purpose => node }
     | PUNCT "。"
 
   | S constitutionalMissions source 29 "1"
@@ -56,7 +54,7 @@ formalized_article article29
           model mandate : ObjectId := ⟨"cn.constitution.art29.institutionalMission"⟩ =>
             { explanation := "列举任务，不是某一机构命令的授权书。" }
     | AUX "是", { explanation := "引出六项并列任务。", value := .term constitutionalMissions.mandate }
-    | VERB as missions  -- AI 层级原文：动词短语｜巩固国防，抵抗侵略，保卫祖国，保卫人民的和平劳动，参加国家建设事业，努力为人民服务
+    | VERB as missions model modality : NKind := .purpose  -- AI 层级原文：动词短语｜巩固国防，抵抗侵略，保卫祖国，保卫人民的和平劳动，参加国家建设事业，努力为人民服务
       | VERB  -- AI 层级原文：动词短语｜巩固国防
         | VERB "巩固" =>
             model consolidation : ObjectId := ⟨"cn.constitution.art29.constitutionalConsolidation"⟩ =>
@@ -123,8 +121,6 @@ formalized_article article29
         | VERB "服务" =>
             model publicService : ObjectId := ⟨"cn.constitution.art29.publicService"⟩ =>
               { explanation := "另列为人民服务；「努力」只限定这一项。" }
-      , { formalization := fun node =>
-        model modality : NKind := .purpose => node }
     | PUNCT "。"
 
   | S buildDefenseInstitutions source 29 "2"
