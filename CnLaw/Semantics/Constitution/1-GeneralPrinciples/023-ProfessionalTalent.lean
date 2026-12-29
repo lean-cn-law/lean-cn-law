@@ -82,9 +82,11 @@ formalized_article article23
                 { explanation := "发挥作用是创造条件所支持的目标，不证明作用已经实现。" }
           | NOUN .obj  -- AI 层级原文：名词短语｜他们在社会主义现代化建设中的作用
             | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜他们在社会主义现代化建设中的
-              | PRON "他们" =>
-                  model referent := developTalent.intellectuals =>
-                    { explanation := "默认就近回指知识分子；宽读另纳入前项人才，不能因此把两个类别等同。" }
+              | PRON "他们" as referent,
+                  { explanation := "默认就近回指知识分子；宽读另纳入前项人才，不能因此把两个类别等同。"
+                    referentReadings := [
+                      ⟨none, [`developTalent.intellectuals], "默认就近回指知识分子"⟩,
+                      ⟨some `professionalsAndIntellectuals, [`developTalent.professionals, `developTalent.intellectuals], "宽读同时涵盖前项专业人才"⟩] }
               | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在社会主义现代化建设中
                 | ADP "在",
                     { explanation := "与中共同引出发挥作用的场域。", value := .term developTalent.modernization }
@@ -100,11 +102,7 @@ formalized_article article23
                         { explanation := "作用发生的社会主义现代化建设语境。" }
                 | ADP "中", { explanation := "与在共同限定作用的场域。", value := .term developTalent.modernization }
               | PART "的", { explanation := "限定所发挥的是谁的作用。", value := .term developTalent.referent }
-              , { description := "「他们」默认承接知识分子的队伍；宽读同时涵盖前项专业人才。"
-                  formalization := fun node =>
-                    model broadReading : Lean.Name := `professionalsAndIntellectuals =>
-                    model broadReferents : List ObjectId :=
-                      [developTalent.professionals, developTalent.intellectuals] => node }
+              , { description := "「他们」默认承接知识分子的队伍；宽读同时涵盖前项专业人才。" }
             | NOUN "作用" =>
                 model role : ObjectId := ⟨"cn.constitution.art23.modernizationRole"⟩ =>
                   { explanation := "发挥作用发生在社会主义现代化建设中的制度性目标。" }

@@ -42,7 +42,7 @@ formalized_article article15
         | VERB "实行" =>
             model implement : ObjectId := ⟨"cn.constitution.art15.implementEconomicSystem"⟩ =>
               { explanation := "是国家实行制度，而非允许某一主体自行选择制度。" }
-        | NOUN .obj through .amended1988 as oldSystem
+        | NOUN .obj through .amended1988 as oldSystem export_term plannedEconomyTerm
           -- AI 层级原文：名词短语｜计划经济
           | NOUN "计划" .compound =>
               model planned : ObjectId := ⟨"cn.constitution.art15.plannedEconomy"⟩ =>
@@ -50,8 +50,7 @@ formalized_article article15
           | NOUN "经济" =>
               model plannedDomain := publicOwnershipFoundation.economicDomain =>
                 { explanation := "计划经济属于经济体制。" }
-          , { formalization := fun node => export_term plannedEconomyTerm => node }
-        | NOUN .obj retained_from .amended1993 as newSystem
+        | NOUN .obj retained_from .amended1993 as newSystem export_term _root_.CnLaw.Semantics.Constitution.NonPublicEconomy.marketComponent.marketEconomyTerm
           -- AI 层级原文：名词短语｜社会主义市场经济
           | NOUN "社会主义" .nmod =>
               model marketIdeology := stateNature.ideology =>
@@ -62,7 +61,6 @@ formalized_article article15
           | NOUN "经济" =>
               model marketDomain := publicOwnershipFoundation.economicDomain =>
                 { explanation := "是实行的经济体制。" }
-          , { formalization := fun node => export_term _root_.CnLaw.Semantics.Constitution.NonPublicEconomy.marketComponent.marketEconomyTerm => node }
     | PUNCT "。"
 
   | S coordinateWithPlanning source 15 "1" retained_from .enacted1982 through .amended1988
