@@ -753,4 +753,43 @@ private def datedAlias (e : Bool) : Bool := Id.run do
 #guard datedAlias false
 #guard datedAlias true
 
+/- The same printed word and short declaration in two sources must not
+make qualified resolution depend on registration order. -/
+namespace First
+formalized_article firstSource retained_from false where
+  | S common source 7 "1"
+    | NOUN "甲" => model actor : ObjectId := ⟨"a"⟩ => { explanation := "第一义" }
+end First
+
+namespace Second
+formalized_article secondSource retained_from false where
+  | S common source 7 "1"
+    | NOUN "甲" => model actor : ObjectId := ⟨"b"⟩ => { explanation := "第二义" }
+  | S sibling source 7 "1"
+    | NOUN "甲" => model actor := common.actor => { explanation := "同一命名空间" }
+end Second
+
+formalized_article disambiguate retained_from false where
+  | S precise source 7 "1"
+    | NOUN "甲" => model actor := First.common.actor => { explanation := "指定第一义" }
+  | S unclear source 7 "1"
+    | NOUN "甲" => model actor := common.actor => { explanation := "两个来源" }
+
+private def checkScopes (reverse : Bool) : Bool := Id.run do
+  let articles := [First.firstSource,Second.secondSource,disambiguate]
+  let .ok db := registry (some ∘ ref) (fun id r => some (pinned id (r == ref true)))
+      (fun id e => some (pinned id e)) (if reverse then articles.reverse else articles)
+    | return false
+  let .ok a := select db (disambiguate.key `precise) (.unique false (ref false)) | return false
+  let .ok b := select db (Second.secondSource.key `sibling) (.unique false (ref false)) | return false
+  let .ok u := select db (disambiguate.key `unclear) (.unique false (ref false)) | return false
+  let .ok x := query a `precise.actor | return false
+  let .ok y := query b `sibling.actor | return false
+  let .ok z := query u `unclear.actor | return false
+  let .error .conflict := z.cursor.bound | return false
+  return x.cursor.identity == some ⟨"a"⟩ && y.cursor.identity == some ⟨"b"⟩
+
+#guard checkScopes false
+#guard checkScopes true
+
 end StaticAscriptionFixture
