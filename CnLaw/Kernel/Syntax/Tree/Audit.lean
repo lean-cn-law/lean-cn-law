@@ -1,3 +1,4 @@
+import CnLaw.Kernel.Syntax.Source.Lineage
 import CnLaw.Kernel.Syntax.Tree.Competition
 
 /-! Exhaustive checks for a supplied article. Point selection never calls
@@ -45,5 +46,40 @@ def Article.auditHistory (a : Article E Label Bindings) (archive : Registry E) :
       else
         if (archive.corpus id ref).isSome then throw .wrongSource
         let .error .absent := archive.record id edition | throw .wrongSource
+
+private structure Endpoint where
+  address : ArticleId × Lean.Name
+  inserted : Bool
+  program : Program Label Bindings
+
+private def Article.endpoints (a : Article E Label Bindings) (archive : Registry E)
+    (edition : E) : Except Failure (List Endpoint) := do
+  let some i := a.domain.ordinal? edition | throw .missingEvidence
+  let some ref := archive.reference edition | throw .missingEvidence
+  unless ref.instrument == a.instrument do throw .wrongSource
+  let entries ← a.entries fun key e => (archive.reference e).bind (archive.corpus key)
+  let mut points := []
+  for (sentence, entry) in a.sentences.zip entries do
+    if a.scope.contains i && sentence.scope.contains i then
+      let selected ← select archive entry.identity (.unique edition ref)
+      let site ← entry.declared edition
+      let tree ← (← entry.plan.get).treeAt edition
+      unless validate selected site tree.rows do throw .wrongSource
+      points := ⟨(site.position.article,sentence.owner), sentence.inserted && sentence.scope.first == i,
+        tree.rows⟩ :: points
+    else if (archive.corpus entry.identity ref).isSome then throw .wrongSource
+  return points
+
+/-- An omitted transition requires the same article, sentence, tokens,
+dependencies and semantic bindings. Revisions require explicit events. -/
+def Article.checkTransition (a : Article E Label Bindings) (archive : Registry E)
+    (prior next : E) (events : List (Lineage (ArticleId × Lean.Name))) : Bool := Id.run do
+  if archive.reference prior == archive.reference next then return false
+  let .ok old := a.endpoints archive prior | return false
+  let .ok current := a.endpoints archive next | return false
+  let added := (current.filter (·.inserted)).map (·.address)
+  return Lineage.complete (old.map (·.address)) (current.map (·.address)) added events fun x y =>
+    old.any fun left => left.address == x && current.any fun right =>
+      right.address == y && decide (left.program = right.program)
 
 end CnLaw.Syntax.Static

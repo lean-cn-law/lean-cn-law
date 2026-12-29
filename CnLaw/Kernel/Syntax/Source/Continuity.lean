@@ -1,3 +1,4 @@
+import CnLaw.Kernel.Syntax.Source.Lineage
 import CnLaw.Kernel.Syntax.Source.Article
 import Linglib.Core.Data.RoseTree.ReplaceAt
 
@@ -209,23 +210,6 @@ def ReadingTree.reconstructWithin [LE Instant] [DecidableLE Instant]
 resolved against the actual tree, never against a caller-supplied quotation. -/
 abbrev ClauseAddress := CnLaw.ArticleId × Lean.Name
 
-/-- One event links groups, not the Cartesian product of all their members.
-A split or merger records provenance only. It does not transfer interpretations. -/
-inductive Lineage (α : Type) where
-  | retained (prior next : α)
-  | revised (prior next : α)
-  | inserted (next : α)
-  | removed (prior : α)
-  | split (prior : α) (first second : α) (others : List α := [])
-  | merged (first second : α) (next : α) (others : List α := [])
-
-def Lineage.ends : Lineage α → List α × List α
-  | .retained a b | .revised a b => ([a], [b])
-  | .inserted b => ([], [b])
-  | .removed a => ([a], [])
-  | .split a b c ds => ([a], b :: c :: ds)
-  | .merged a b c ds => (a :: b :: ds, [c])
-
 abbrev ClauseLineage := Lineage ClauseAddress
 
 private def clauseAddress (row : SentenceProjection) : ClauseAddress :=
@@ -248,25 +232,11 @@ def ClauseLineage.complete (projections : List ArticleProjection)
   if old.any (fun row => row.branches.any (·.1 == next)) ||
       new.any (fun row => row.branches.any (·.1 == prior)) then return false
   let added := (new.filter (·.inserted)).map clauseAddress
-  if added.any fun address => old.any fun row => clauseAddress row == address then return false
-  let events := events ++ added.map Lineage.inserted
-  let left := events.flatMap (·.ends.1)
-  let right := events.flatMap (·.ends.2)
-  let oldKeys := old.map clauseAddress
-  let newKeys := new.map clauseAddress
-  if [oldKeys, newKeys, left, right].any (fun xs => xs.eraseDups.length != xs.length) ||
-      !left.all oldKeys.contains || !right.all newKeys.contains then return false
   let unchanged := fun (a b : ClauseAddress) =>
     old.any fun x => clauseAddress x == a && new.any fun y =>
       clauseAddress y == b && x.source.quotation == y.source.quotation &&
       x.tree.shape == y.tree.shape
-  for event in events do
-    if let .retained a b := event then
-      if !unchanged a b then return false
-  let implicitOld := oldKeys.filter (!left.contains ·)
-  let implicitNew := newKeys.filter (!right.contains ·)
-  return implicitOld.length == implicitNew.length &&
-    implicitOld.all fun k => implicitNew.contains k && unchanged k k
+  return Lineage.complete (old.map clauseAddress) (new.map clauseAddress) added events unchanged
 
 /-- A named sentence and a zero-based child path. [] selects the whole clause. -/
 structure LineageNode where
