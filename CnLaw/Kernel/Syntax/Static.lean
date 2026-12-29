@@ -1,0 +1,299 @@
+import Std.Data.TreeSet.Basic
+import CnLaw.Kernel.Normative.Conditions
+import CnLaw.Kernel.Source.LawSource
+import CnLaw.Kernel.Temporal.Edition.Index
+
+/-! Static source trees. The compiler emits postorder rows, never executable
+readers. Grammar and payload are parameters so the evidence layer imports
+neither the review language nor the elaborator. -/
+namespace CnLaw.Syntax.Static
+
+open CnLaw.Organization CnLaw.LawSource
+
+/-- A branch consumes the immediately preceding complete subtrees.
+Leaves carry the exact printed material, including punctuation. -/
+inductive Shape where
+  | token (text : String)
+  | branch (arity : Nat)
+  deriving DecidableEq
+
+structure Row (Grammar Value : Type) where
+  shape : Shape
+  grammar : Grammar
+  names : List Lean.Name := []
+  value : Option Value := none
+  input : Option Lean.Name := none
+  group : Option ConditionGrouping := none
+  deriving DecidableEq
+
+abbrev Program (Grammar Value : Type) := List (Row Grammar Value)
+
+/-- Offsets are character offsets in the selected quotation, end exclusive.
+IDs are postorder indices local to one realized shape. -/
+structure Occurrence (Grammar Value : Type) where
+  row : Row Grammar Value
+  first : Nat
+  stop : Nat
+  start : Nat
+  children : List Nat
+
+structure Index (Grammar Value : Type) where
+  nodes : Array (Occurrence Grammar Value) := #[]
+  named : Std.TreeMap Lean.Name Nat Lean.Name.cmp := {}
+  text : String := ""
+
+private structure State (Grammar Value : Type) extends Index Grammar Value where
+  stack : List Nat := []
+
+variable {Grammar Value : Type}
+
+private def push (s : State Grammar Value) (row : Row Grammar Value) :
+    Option (State Grammar Value) := do
+  let id := s.nodes.size
+  let mut names := s.named
+  for key in row.names do
+    guard (!names.contains key)
+    names := names.insert key id
+  let (first, start, text, children, rest) ← match row.shape with
+    | .token word => do
+      guard (!word.isEmpty)
+      pure (s.text.length, id, s.text ++ word, [], s.stack)
+    | .branch arity => do
+      let children := (s.stack.take arity).reverse
+      let some child := children.head? | none
+      guard (children.length == arity)
+      let some node := s.nodes[child]? | none
+      pure (node.first, node.start, s.text, children, s.stack.drop arity)
+  let node := { row, first, start, stop := text.length, children : Occurrence Grammar Value }
+  return { nodes := s.nodes.push node, named := names, text, stack := id :: rest }
+
+/-- Check one structural change once. Missing, duplicate and dangling
+occurrences cannot silently acquire a field binding. -/
+def prepare (rows : Program Grammar Value) : Option (Index Grammar Value) := do
+  let s ← rows.foldlM push ({} : State Grammar Value)
+  let [_] := s.stack | none
+  return s.toIndex
+
+/-- A prepared structural witness can be shared across many editions.
+No authority or current source address is inferred from the shared text. -/
+structure Prepared (Grammar Value : Type) where
+  rows : Program Grammar Value
+  index : Index Grammar Value
+  checked : prepare rows = some index
+
+def certify (rows : Program Grammar Value) : Option (Prepared Grammar Value) :=
+  match h : prepare rows with
+  | none => none
+  | some index => some ⟨rows, index, h⟩
+
+/-- The independent corpus lookup is keyed by logical identity AND edition.
+It supplies the actual printed provision, even when numbering changed. -/
+structure Site where
+  identity : ProvisionId
+  position : TextPosition
+  address : ArticlePosition
+  source : SourceText
+  deriving DecidableEq
+
+def Site.matches (site : Site) (key : ProvisionId) (ref : Edition.Reference) : Bool :=
+  site.identity == key && site.position.article == site.source.provision.article &&
+  !site.position.corpusId.isEmpty && !site.position.sha256.isEmpty &&
+  site.position.path.all (· > 0) &&
+  site.source.provision.law == .registered ref.instrument &&
+  site.source.provision.edition == ref.key &&
+  site.address.key == site.source.provision.paragraph &&
+  match site.address with
+  | .article => true
+  | .paragraph p => !p.isEmpty && !p.toList.any (fun c => c == '.' || c == '[' || c == ']')
+  | .sentence p n path =>
+    !p.isEmpty && !p.toList.any (fun c => c == '.' || c == '[' || c == ']') &&
+    n > 0 && path.all (· > 0)
+
+structure Record (Grammar Value : Type) where
+  site : Site
+  tree : Prepared Grammar Value
+
+/-- Only independent records may establish the address and semantic plan.
+A raw imported tree cannot supply its own authority. -/
+structure Archive (EditionId Grammar Value : Type) where
+  reference : EditionId → Option Edition.Reference
+  corpus : ProvisionId → Edition.Reference → Option Site
+  record : ProvisionId → EditionId → Option (Record Grammar Value)
+
+inductive Failure where
+  | outside | missingEvidence | conflict | absent | wrongSource | invalidTree | missingField
+  deriving DecidableEq, Repr
+
+variable {E : Type}
+
+def verify (archive : Archive E Grammar Value) (key : ProvisionId)
+    (ref : Edition.Reference) (record : Record Grammar Value) : Bool :=
+  record.site.matches key ref &&
+  archive.corpus key ref == some record.site &&
+  record.tree.index.text == record.site.source.quotation
+
+structure Selected (archive : Archive E Grammar Value) (key : ProvisionId) where
+  edition : E
+  ref : Edition.Reference
+  record : Record Grammar Value
+  identified : archive.reference edition = some ref
+  registered : archive.record key edition = some record
+  verified : verify archive key ref record = true
+
+/-- Consume the existing window decision without consulting any other
+edition. Only the unique case invokes a source reader. -/
+def select (archive : Archive E Grammar Value) (key : ProvisionId) :
+    Edition.WindowLookup E → Except Failure (Selected archive key)
+  | .outsideRecordedPeriods => .error .outside
+  | .incompleteEvidence => .error .missingEvidence
+  | .conflictingVersions => .error .conflict
+  | .unique edition ref =>
+    if agreed : archive.reference edition = some ref then
+      match h : archive.record key edition with
+      | none => .error .absent
+      | some record =>
+        if ok : verify archive key ref record = true then .ok ⟨edition, ref, record, agreed, h, ok⟩
+        else .error .wrongSource
+    else .error .wrongSource
+
+variable {archive : Archive E Grammar Value} {key : ProvisionId}
+
+theorem Selected.corpus_exact (s : Selected archive key) :
+    archive.corpus key s.ref = some s.record.site := by
+  have h := s.verified
+  simp only [verify, Bool.and_eq_true, beq_iff_eq] at h
+  exact h.1.2
+
+/-- Arbitrary external data must match the full selected program, including
+all annotation identities, scope edges and positions. No digest shortcut. -/
+def validate [DecidableEq Grammar] [DecidableEq Value] (s : Selected archive key)
+    (site : Site) (rows : Program Grammar Value) : Bool :=
+  decide (site = s.record.site ∧ rows = s.record.tree.rows)
+
+theorem validate_exact [DecidableEq Grammar] [DecidableEq Value] (s : Selected archive key)
+    (site : Site) (rows : Program Grammar Value) :
+    validate s site rows = true ↔ site = s.record.site ∧ rows = s.record.tree.rows := by
+  simp [validate]
+
+/-- Queries are indexed by the precise selection. A pointer cannot be
+replayed against an unrelated tree, even one with the same words. -/
+structure Hit (s : Selected archive key) (name : Lean.Name) where
+  id : Nat
+  node : Occurrence Grammar Value
+  bound : s.record.tree.index.named[name]? = some id
+  located : s.record.tree.index.nodes[id]? = some node
+
+def query (s : Selected archive key) (name : Lean.Name) : Except Failure (Hit s name) :=
+  match h : s.record.tree.index.named[name]? with
+  | none => .error .missingField
+  | some id =>
+    match found : s.record.tree.index.nodes[id]? with
+    | none => .error .invalidTree
+    | some node => .ok ⟨id, node, h, found⟩
+
+structure Evidence where
+  site : Site
+  name : Lean.Name
+  id : Nat
+  first : Nat
+  stop : Nat
+  deriving DecidableEq
+
+variable {s : Selected archive key} {name : Lean.Name}
+
+def evidence (hit : Hit s name) : Evidence :=
+  ⟨s.record.site, name, hit.id, hit.node.first, hit.node.stop⟩
+
+theorem evidence_exact (hit : Hit s name) :
+    archive.corpus key s.ref = some (evidence hit).site ∧
+    s.record.tree.index.nodes[(evidence hit).id]? = some hit.node :=
+  ⟨s.corpus_exact, hit.located⟩
+
+/-- Point selection delegates all precision and conflict rules to the
+existing index. No history traversal or eager source-term projection. -/
+def selectAt {Time : Type} [DecidableEq E] [LT Time]
+    [DecidableRel ((· < ·) : Time → Time → Prop)] [clock : TemporalValidity.BoundaryClock Time]
+    (db : Archive E Grammar Value) (identity : ProvisionId)
+    (windows : Edition.WindowIndex E Time) (point : TemporalValidity.LegalBoundary clock.basis) :=
+  select db identity (windows.selectionAtObservation point)
+
+/-- Explicit bulk path for an independently supplied list of claimed versions.
+Do not use this to authorize a point query. -/
+def audit (db : Archive E Grammar Value) (identity : ProvisionId)
+    (claims : List (Edition.WindowLookup E)) : Except Failure Unit := do
+  if claims.isEmpty then throw .missingEvidence
+  for claim in claims do
+    let _ ← select db identity claim
+  return ()
+
+abbrev Facts := Lean.Name → FactStatus
+
+/-- Interpret only the selected constituent. Its postorder slice is closed
+under children. A phrase input cannot hide another condition or group. -/
+private def combine (row : Row Grammar Value) (children : List (CompiledCondition Facts)) :
+    Except ConditionError (Option (CompiledCondition Facts)) := do
+  match row.input with
+  | some input =>
+    if row.group.isSome || !children.isEmpty then throw .nonLeafOperand
+    return some ⟨fun facts => facts input, [input]⟩
+  | none => CompiledCondition.ofChildren ConditionGrouping.evaluate row.group children
+
+def interpret (hit : Hit s name) : Except ConditionError (CompiledCondition Facts) := do
+  let mut stack : List (Option (CompiledCondition Facts)) := []
+  for i in List.range' hit.node.start (hit.id + 1 - hit.node.start) do
+    let some node := s.record.tree.index.nodes[i]? | throw .invalidScope
+    let n := node.children.length
+    let parts := ((stack.take n).reverse).filterMap id
+    let plan ← combine node.row parts
+    stack := plan :: stack.drop n
+  let [some result] := stack | throw .missingRoot
+  let mut seen : Std.TreeSet Lean.Name Lean.Name.cmp := {}
+  for input in result.inputs do
+    if seen.contains input then throw .duplicateInput
+    seen := seen.insert input
+  return result
+
+/-- This interface retains arbitrary facts. Neither a missing condition nor
+invalid syntax is an adverse factual observation. -/
+def evaluate (hit : Hit s name) (facts : Facts) : Except ConditionError FactStatus :=
+  (interpret hit).map fun plan => plan.evaluate facts
+
+theorem evaluate_of_plan (hit : Hit s name) (plan : CompiledCondition Facts)
+    (h : interpret hit = .ok plan) (facts : Facts) :
+    evaluate hit facts = .ok (plan.evaluate facts) := by
+  rw [evaluate, h]
+  rfl
+
+/-- Only the selected node supplies the effect. The rule and the trigger
+share the same selection and admit arbitrary fact assignments. -/
+def rule (hit : Hit s name) : Except ConditionError (RulePair.Rule Facts Value FactStatus) := do
+  let some effect := hit.node.row.value | throw .incompatibleEffects
+  return (← interpret hit).toRule effect
+
+theorem rule_of_plan (hit : Hit s name) (plan : CompiledCondition Facts) (effect : Value)
+    (h : interpret hit = .ok plan) (he : hit.node.row.value = some effect) :
+    rule hit = .ok (plan.toRule effect) := by
+  simp [rule, he, h]
+  rfl
+
+/-- A reusable, typed field operation. The compiler supplies a name,
+not a sentence-specific evaluator or a projection out of a tuple. -/
+inductive Field (Grammar Value : Type) : Type → Type where
+  | source : Field Grammar Value Evidence
+  | grammar : Field Grammar Value Grammar
+  | value : Field Grammar Value (Option Value)
+  | condition : Field Grammar Value (Except ConditionError (CompiledCondition Facts))
+  | norm : Field Grammar Value (Except ConditionError (RulePair.Rule Facts Value FactStatus))
+
+def project (hit : Hit s name) : {α : Type} → Field Grammar Value α → α
+  | _, .source => evidence hit
+  | _, .grammar => hit.node.row.grammar
+  | _, .value => hit.node.row.value
+  | _, .condition => interpret hit
+  | _, .norm => rule hit
+
+def read {α : Type} (selected : Selected archive key) (fieldName : Lean.Name)
+    (field : Field Grammar Value α) : Except Failure α :=
+  (query selected fieldName).map fun hit => project hit field
+
+end CnLaw.Syntax.Static

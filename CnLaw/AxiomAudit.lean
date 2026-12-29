@@ -381,6 +381,12 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.SourceQuery.originWitness_iff
 #print axioms CnLaw.Syntax.SourceQuery.selectSyntaxModel_eq_tree
 #print axioms CnLaw.Syntax.SourceQuery.validatedOrigins_exact
+-- CnLaw.Kernel.Syntax.Static
+#print axioms CnLaw.Syntax.Static.Selected.corpus_exact
+#print axioms CnLaw.Syntax.Static.evaluate_of_plan
+#print axioms CnLaw.Syntax.Static.evidence_exact
+#print axioms CnLaw.Syntax.Static.rule_of_plan
+#print axioms CnLaw.Syntax.Static.validate_exact
 -- CnLaw.Kernel.Syntax.Tree.Core
 #print axioms CnLaw.Syntax.SyntaxCandidateOrigin.ne_of_targetPath_ne
 -- CnLaw.Kernel.Syntax.Tree.Reading
