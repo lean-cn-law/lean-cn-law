@@ -61,9 +61,19 @@ end CnLaw.Semantics.Constitution.StateCouncilIdentity
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»
 import CnLaw.Semantics.Constitution.History
 import CnLaw.Semantics.Constitution.Tests.Sources.Geometry
-import CnLaw.Kernel.Syntax.Query.SourceQueries.Cases
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«085-StateCouncilIdentity»
 import CnLawNational.N.Constitution.S001.Part002
+import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»
+
+namespace CheckOrg85
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
+open Tests.InstitutionEvidence StateCouncilIdentity
+
+private def registry85 := (History.registryFor [GeneralPrinciple.article1,GeneralPrinciple.article2,GeneralPrinciple.article3,CongressStatus.article57,StateInstitution.article62,StateCouncilIdentity.article85]).toOption
 namespace SelectedScope85
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Semantics.Constitution
 open StateCouncilIdentity GeneralPrinciple
@@ -83,13 +93,6 @@ private def categories (epoch : Edition) : Option Bool := do
   return true
 #guard History.supportedEditions.all fun e => categories e == some true
 end SelectedScope85
-
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.LegalModel
-open CnLaw.Semantics.Constitution
-open CnLaw.Semantics.Constitution.StateCouncilIdentity
-open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
-open CnLaw.Semantics.Constitution.CongressStatus (standing)
-
 private def rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article85] article85).getD []
 private def reference := CnLawNational.N.Constitution.S001.i_175.rules
 #guard rows.length == 6 && (rows.map (·.source.provision.edition)).eraseDups.length == 6
@@ -103,56 +106,39 @@ private def reference := CnLawNational.N.Constitution.S001.i_175.rules
       geo.positions.any (fun child => child.parent == some node.id &&
         (index.nodes[child.id]?).any (fun occurrence => occurrence.row.grammar.dependency == some .appos) &&
         geo.text child == "即中央人民政府"))).isSome
-private def realStatus (frames : List SourcePredicateFrame) : Bool :=
-  match frames with
-  | [execution, administration] =>
-    execution.subjectBinding?.bind (·.value) == some identity.cabinet &&
-    administration.subjectBinding?.bind (·.value) == some identity.cabinet &&
-    execution.subjectBinding?.map (·.source) == administration.subjectBinding?.map (·.source) &&
-    execution.predicate == some identity.executive &&
-    (execution.nominalHead.any fun head =>
-      head.resolution == .complete &&
-      head.attachments.any (fun edge =>
-        edge.role == .nmod &&
-        (match edge.facet with
-         | some (.bound binding) => binding.referent == some powerOrgans.npc
-         | _ => false))) &&
-    administration.headBinding.bind (·.referent) == some identity.administration &&
-    (administration.nominalHead.any fun head =>
-      head.resolution == .complete &&
-      head.attachments.any (fun edge =>
-        edge.role == .amod &&
-        (match edge.facet with
-         | some (.bound binding) => binding.value == some identity.administrativeRank
-         | _ => false)))
-  | _ => false
-private def sameObjectApposition (tree : ClauseTree ReviewTypeBinding)
-    (frames : List SourcePredicateFrame) : Bool :=
-  match frames with
-  | first :: _ =>
-    (first.argumentAt? .nsubj).any fun subject =>
-      subject.nominalStructure.any fun member =>
-        member.attachments.any fun edge =>
-          edge.role == .appos && edge.governedSource == member.headSource &&
-            (match edge.facet with
-             | some (.bound aliasBinding) =>
-                 aliasBinding.value == some identity.cabinet && aliasBinding.source != member.headSource
-             | _ => false) &&
-            (edge.appositionScope.bind (tree.subtreeAt ·)).any fun node =>
-              node.children.any fun child =>
-                (ClauseTree.nominalAppositionMarker? child).any fun marker =>
-                  marker.meaning == some (.appositionReading .identifies)
-  | [] => false
-#guard realStatus identity.status && sameObjectApposition identity.syntax identity.status
-#guard [Edition.enacted1982, .amended1988, .amended1993, .amended1999, .amended2004, .amended2018].all fun e =>
-  (identity.status.queryAt e).any fun q =>
-    (q.evaluate SourceNodeCase.selected).toOption.any fun result =>
-      realStatus result.model.expected && sameObjectApposition q.tree result.model.expected
-#guard
-  let altered : ClauseTree ReviewTypeBinding := identity.syntax.fold fun label children =>
-    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
-    if label.cat.dependency == some .conj then node.withDependency .ccomp else node
-  altered.components.map (·.text) == identity.syntax.components.map (·.text) &&
-  (altered.predicateFramesFor? ``identity.status).isNone
 
+private def check85 {db : Registry Edition} {k : ProvisionId} (s : Selected db k) : Option Bool := do
+  let root ← loc s `identity
+  let subj ← root.role .nsubj
+  let aliasNode ← subj.role .appos
+  let marker ← aliasNode.role .advmod
+  let cabinet ← loc s `identity.cabinet
+  let other ← loc s `identity.centralGovernment
+  guard ((← marker.binding).meaning == some (.appositionReading .identifies) &&
+    (← aliasNode.nominalHead.toOption).id == other.id && other.id != cabinet.id &&
+    (← idAt cabinet) == (← idAt other) && idAt cabinet == some ⟨"cn-state-council"⟩)
+  let status ← loc s `identity.status
+  let [first,_,second] ← status.children | none
+  guard ((← status.role .conj).id == second.id && (← status.parent?).id == root.id &&
+    (first.role .nsubj).isNone)
+  let [_,execute] ← first.children | none
+  let [_,admin] ← second.children | none
+  return (second.role .nsubj).isNone && (first.role .cop).isSome && (second.role .cop).isSome &&
+    idAt execute == some ⟨"cn.constitution.art85.executive"⟩ &&
+    idAt (← qualifier execute .nmod) == some ⟨"cn-npc"⟩ &&
+    idAt (← qualifier admin .amod) == some ⟨"cn.constitution.art85.administrativeRank"⟩ &&
+    refAt admin == some (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.state_administrative_organ"⟩)
+
+private def test85 (e : Edition) (alter := false) : Option Bool := do
+  let db ← registry85
+  let s ← (db.atEdition (article85.key `identity) e).toOption
+  if alter then
+    return ← changedLabel (← (← loc s `identity.status).role .conj)
+      (fun g => {g with dependency := some .ccomp}) check85
+  check85 s
+
+#guard test85 .amended2018 == some true
+#guard History.supportedEditions.all fun e => test85 e == some true
+#guard History.supportedEditions.all fun e => test85 e true == some true
+end CheckOrg85
 CNLAW-END-TESTS -/

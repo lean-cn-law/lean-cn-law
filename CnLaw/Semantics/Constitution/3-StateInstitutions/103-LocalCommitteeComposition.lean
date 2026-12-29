@@ -152,16 +152,27 @@ formalized_article article103
 end CnLaw.Semantics.Constitution.LocalCommitteeComposition
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«063-CongressRemoval»
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
-import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
-import CnLaw.Kernel.Syntax.Query.SourceQueries.Measures
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«103-LocalCommitteeComposition»
 import CnLawNational.N.Constitution.S001.Part002
-open CnLaw CnLaw.Syntax CnLaw.Objects
-open CnLaw.Semantics.Constitution.LocalCommitteeComposition
-open CnLaw.Semantics.Constitution.GeneralPrinciple
-open CnLawNational.N.Constitution.S001
+import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«065-StandingCommitteeComposition»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«068-StandingCommitteeLeadership»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«069-StandingCommitteeAccountability»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«072-ProposalRights»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«095-LocalInstitutions»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«096-LocalCongressStatus»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«101-LocalPersonnel»
 
+namespace CheckOrg103
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
+open Tests.InstitutionEvidence LocalCommitteeComposition
+open CnLawNational.N.Constitution.S001
+private def registry103 := (History.registryFor [StateInstitution.article62,StateInstitution.article63,GeneralPrinciple.article2,GeneralPrinciple.article3,StandingCommitteeComposition.article65,StandingCommitteeLeadership.article68,StandingCommitteeAccountability.article69,ProposalRights.article72,LocalInstitutions.article95,LocalCongressStatus.article96,LocalPersonnel.article101,LocalCommitteeComposition.article103]).toOption
 #guard Id.run do
   let some rows := CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article103] article103 | return false
   return rows.length == 18 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
@@ -169,63 +180,44 @@ open CnLawNational.N.Constitution.S001
     i_224.rules.map (·.kind) == [.prohibition] &&
     [i_222,i_223,i_224].all fun item => rows.any fun r =>
       String.join (item.rules.map (·.quote)) == r.source.quotation
-private def seatGeometry103? (edition : CnLaw.Semantics.Constitution.Edition) :
-    Option (List SourceNominalMember) := do
-  let [source] := (article103.nativeSourcesAt edition).filter
-    (·.reading.source.provision.paragraph == "1") | none
-  let frame ← source.nativeFrameFor? ``localSeats.compose
-  let subject ← frame.argumentAt? .nsubj
-  let [committee] := subject.nominalStructure | none
-  guard (committee.headBinding.any (·.value == some localSeats.committee) &&
-    (committee.ownerAlong? [.nmod]).bind SourceBinding.reference? == some localSeats.congress &&
-    (committee.ownerAlong? [.nmod,.nmod]).bind (·.value) == some localSeats.threshold &&
-    (committee.ownerAlong? [.nmod,.nmod,.nmod]).bind (·.value) == some localSeats.inclusive &&
-    frame.predicate == some localSeats.compose && (frame.argumentAt? .obj).isNone)
-  let argument ← frame.argumentAt? .obl
-  return argument.nominalStructure
 
-private def indefinite103 (member : SourceNominalMember) : Bool :=
-  (member.indefiniteMeasures?).any fun measures =>
-    match measures with
-    | [measure] => measure.amount.value == .unspecified && measure.unit.value == .count &&
-        measure.amount.source != measure.unit.source && member.exactMeasures?.isNone
-    | _ => false
-#guard [CnLaw.Semantics.Constitution.Edition.enacted1982,.amended1988,.amended1993,.amended1999,
-    .amended2004,.amended2018].all fun edition =>
-  (seatGeometry103? edition).any fun members =>
-    match members with
-    | [chair,vice,ordinary] =>
-      members.map (fun m => m.headBinding.bind (·.value)) ==
-        [some localSeats.chair,some localSeats.vice,some localSeats.ordinary] &&
-      chair.exactMeasures? == some [] && chair.indefiniteMeasures? == some [] &&
-      indefinite103 vice && indefinite103 ordinary && vice.headSource != ordinary.headSource
-    | _ => false
+private def seats103 (e : Edition) : Option Bool := do
+  let db ← registry103
+  let s ← (db.atEdition (article103.key `localSeats) e).toOption
+  let compose ← loc s `localSeats.compose
+  let subject ← compose.conditionSubject.toOption
+  let owner ← qualifier subject .nmod
+  let rank ← qualifier owner .nmod
+  let host ← compose.parent?
+  let (_,group) ← (← host.role .obl).adposition .obl
+  let [chair,vice,ordinary] := pieces group | none
+  return idAt subject == some ⟨"cn.organ.localCongress.standingCommittee"⟩ &&
+    refAt owner == some (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩ : ObjectRef) && idAt rank == some ⟨"cn.rank.local.county"⟩ &&
+    idAt (← qualifier rank .nmod) == some ⟨"relation.rank.atLeast"⟩ &&
+    idAt compose == some ⟨"cn.constitution.art65.compose"⟩ && (host.role .obj).isNone &&
+    (pieces group).mapM idAt == some [⟨"cn.office.localCommittee.chair"⟩,
+      ⟨"cn.office.localCommittee.viceChair"⟩,⟨"cn.office.localCommittee.member"⟩] &&
+    (chair.role .nummod).isNone && several vice && several ordinary && vice.id != ordinary.id
+
+#guard History.supportedEditions.all fun e => seats103 e == some true
 private def duties103? (edition : CnLaw.Semantics.Constitution.Edition) :
     Option (ObjectId × ObjectRef × ObjectId × ObjectId × List ObjectId) := do
-  let [source] := (article103.nativeSourcesAt edition).filter
-    (·.reading.source.provision.paragraph == "1") | none
-  let responsibility ← source.nativeFrameFor? ``localSeats.answerable
-  let report ← source.nativeFrameFor? ``localSeats.report
-  guard (responsibility.headSource != report.headSource &&
-    (responsibility.scopedModalities.map (·.value)).eraseDups == [.duty] &&
-    (report.scopedModalities.map (·.value)).eraseDups == [.duty])
-  let subject ← responsibility.argumentAt? .nsubj
-  let recipient ← responsibility.argumentAt? .obl
-  let object ← report.argumentAt? .obj
-  guard (report.argumentAt? .nsubj == some subject &&
-    report.argumentAt? .obl == some recipient && (responsibility.argumentAt? .obj).isNone)
-  let [actor] := subject.bindings | none
-  let [nominal] := recipient.nominalStructure | none
-  let [work] := object.bindings | none
-  let receiver ← nominal.headBinding.bind SourceBinding.reference?
-  let same ← (nominal.ownerAlong? [.nmod]).bind (·.value)
-  return (← actor.value,receiver,same,← work.value,[← responsibility.predicate,← report.predicate])
-#guard [CnLaw.Semantics.Constitution.Edition.enacted1982,.amended1988,.amended1993,.amended1999,
-    .amended2004,.amended2018].all fun edition =>
-  duties103? edition == some (localSeats.committee,localSeats.recipient,localSeats.same,localSeats.work,
-    [⟨"cn.constitution.art69.responsibility"⟩, ⟨"cn.constitution.art69.report"⟩])
-#guard localSeats.vice != localSeats.ordinary &&
-  localCommitteeElection.remove == ⟨"cn.action.remove"⟩ && localCommitteeElection.elect == ⟨"cn.action.elect"⟩
+
+  let db ← registry103
+  let s ← (db.atEdition (article103.key `localSeats) edition).toOption
+  let a ← (← loc s `localSeats.answerable).activity.toOption
+  let p ← (← loc s `localSeats.report).predication.toOption
+  let [shared] := a.distributed | none
+  let (_,recipient) ← shared.adposition .obl
+  guard (a.predicate.id != p.predicate.id && a.modal.modality == some .duty &&
+    p.modality == some .duty && a.subject.id == p.subject.id &&
+    p.distributed.map (·.id) == [shared.id] && ((← a.predicate.parent?).role .obj).isNone)
+  return (← idAt a.subject,← refAt recipient,← idAt (← qualifier recipient .nmod),
+    ← idAt p.object,[← idAt a.predicate,← idAt p.predicate])
+#guard History.supportedEditions.all fun e =>
+  duties103? e == some (⟨"cn.organ.localCongress.standingCommittee"⟩,(.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩ : ObjectRef),⟨"cn.relation.sameLevel"⟩,
+    ⟨"cn.constitution.art68.committeeWork"⟩,[⟨"cn.constitution.art69.responsibility"⟩,⟨"cn.constitution.art69.report"⟩])
+#guard seats103 .amended2018 == some true
 private def performance103 (edition : CnLaw.Semantics.Constitution.Edition)
     (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day)
     (committee congress matter action : ObjectId) : Option Bool := do
@@ -237,61 +229,47 @@ private def performance103 (edition : CnLaw.Semantics.Constitution.Edition)
     (⟨"role.matter"⟩,matter),(⟨"role.subject"⟩,work)]
 #guard
   let facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day := ⟨20201201, [], [], fun _ _ => true⟩
-  performance103 .amended2018 facts ⟨"committee"⟩ ⟨"congress"⟩ ⟨"matter"⟩ localSeats.report == none &&
-  performance103 .amended2018 facts ⟨"committee"⟩ ⟨"congress"⟩ ⟨"matter"⟩ localSeats.compose == none
+  performance103 .amended2018 facts ⟨"committee"⟩ ⟨"congress"⟩ ⟨"matter"⟩ ⟨"cn.constitution.art69.report"⟩ == none &&
+  performance103 .amended2018 facts ⟨"committee"⟩ ⟨"congress"⟩ ⟨"matter"⟩ ⟨"cn.constitution.art65.compose"⟩ == none
 
 private def electionGeometry103 (edition : CnLaw.Semantics.Constitution.Edition) :
     Option (ObjectRef × ObjectId × ObjectId × ObjectId × NKind × ObjectId × ObjectId × ObjectRef × ObjectId × ObjectId) := do
-  let [source] := (article103.nativeSourcesAt edition).filter
-    (·.reading.source.provision.paragraph == "2") | none
-  let election ← source.nativeFrameFor? ``localCommitteeElection.elect
-  let removal ← source.nativeFrameFor? ``localCommitteeElection.remove
-  guard (election.headSource != removal.headSource && election.modality?.isNone)
-  let subject ← election.argumentAt? .nsubj
-  let removalSubject ← removal.argumentAt? .nsubj
-  let argument ← election.argumentAt? .obj
-  let removalArgument ← removal.argumentAt? .obj
-  guard (subject == removalSubject && argument == removalArgument)
-  let [actor] := subject.nominalStructure | none
-  let [target] := argument.nominalStructure | none
-  let body ← actor.headBinding.bind SourceBinding.reference?
-  let rank ← (actor.ownerAlong? [.nmod]).bind (·.value)
-  let inclusive ← (actor.ownerAlong? [.nmod,.nmod]).bind (·.value)
-  let committee ← (target.ownerAlong? [.nmod]).bind (·.value)
-  let owner ← (target.ownerAlong? [.nmod,.nmod]).bind SourceBinding.reference?
-  let same ← (target.ownerAlong? [.nmod,.nmod,.nmod]).bind (·.value)
-  let member ← target.headBinding.bind (·.value)
-  return (body,inclusive,rank,← election.predicate,← removal.modality?,← removal.predicate,same,owner,committee,member)
 
-#guard [CnLaw.Semantics.Constitution.Edition.enacted1982,.amended1988,.amended1993,.amended1999,
-    .amended2004,.amended2018].all fun edition =>
-  electionGeometry103 edition == some
-    (powerOrgans.localCongress,localCommitteeElection.inclusive,localCommitteeElection.threshold,
-      localCommitteeElection.elect,.power,localCommitteeElection.remove,localCommitteeElection.same,
-      localCommitteeElection.owner,localCommitteeElection.committee,localCommitteeElection.members)
+  let db ← registry103
+  let s ← (db.atEdition (article103.key `localCommitteeElection) edition).toOption
+  let election ← (← loc s `localCommitteeElection.elect).predication.toOption
+  let removal ← (← loc s `localCommitteeElection.remove).predication.toOption
+  guard (election.predicate.id != removal.predicate.id && election.modality.isNone &&
+    election.subject.id == removal.subject.id && election.object.id == removal.object.id)
+  let rank ← qualifier election.subject .nmod
+  let committee ← qualifier election.object .nmod
+  let owner ← qualifier committee .nmod
+  return (← refAt election.subject,← idAt (← qualifier rank .nmod),← idAt rank,
+    ← idAt election.predicate,← removal.modality,← idAt removal.predicate,← idAt (← qualifier owner .nmod),
+    ← refAt owner,← idAt committee,← idAt election.object)
 
+#guard History.supportedEditions.all fun e =>
+  electionGeometry103 e == some ((.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩ : ObjectRef),⟨"relation.rank.atLeast"⟩,⟨"cn.rank.local.county"⟩,
+    ⟨"cn.action.elect"⟩,.power,⟨"cn.action.remove"⟩,⟨"cn.relation.sameLevel"⟩,(.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩ : ObjectRef),
+    ⟨"cn.organ.localCongress.standingCommittee"⟩,⟨"cn.constitution.art72.committeeMember"⟩)
 private def incompatibilityGeometry103 (edition : CnLaw.Semantics.Constitution.Edition) :
     Option (ObjectRef × ObjectId × ObjectId × ObjectId × ObjectId × NKind × List ObjectRef × ObjectId × ObjectId) := do
-  let [source] := (article103.nativeSourcesAt edition).filter
-    (·.reading.source.provision.paragraph == "3") | none
-  let some [frame] := source.predicateFrames? | none
-  let modality ← frame.modality?
-  let subject ← frame.argumentAt? .nsubj
-  let [member] := subject.nominalStructure | none
-  let members ← member.headBinding.bind (·.value)
-  let committee ← (member.ownerAlong? [.nmod]).bind (·.value)
-  let congress ← (member.ownerAlong? [.nmod,.nmod]).bind SourceBinding.reference?
-  let rank ← (member.ownerAlong? [.nmod,.nmod,.nmod]).bind (·.value)
-  let inclusive ← (member.ownerAlong? [.nmod,.nmod,.nmod,.nmod]).bind (·.value)
-  let act ← frame.predicate
-  let object ← frame.argumentAt? .obj
-  let [position] := object.nominalStructure | none
-  let head ← position.headBinding
-  let office ← head.value
-  let owners ← (position.ownersAtChecked head .nmod).toOption
-  let categories ← owners.mapM SourceBinding.reference?
-  return (congress,inclusive,rank,committee,members,modality,categories,act,office)
 
+  let db ← registry103
+  let s ← (db.atEdition (article103.key `localIncompatibility) edition).toOption
+  let f ← (← loc s `localIncompatibility.holding).predication.toOption
+  let body ← qualifier f.subject .nmod
+  let owner ← qualifier body .nmod
+  let rank ← qualifier owner .nmod
+  let [listed,particle] ← (← qualifier f.object .nmod).children | none
+  guard (particle.node.row.grammar.category == .lex .PART)
+  let categories ← (← listed.coordination).members.mapM refAt
+  return (← refAt owner,← idAt (← qualifier rank .nmod),← idAt rank,← idAt body,
+    ← idAt f.subject,← f.modality,categories,← idAt f.predicate,← idAt f.object)
+
+private def at103 : Option LegalModel.ConceptReading := do
+  let db ← registry103
+  return stated (← (db.atEdition (article103.key `localIncompatibility) .amended2018).toOption)
 private def conflict103 (edition : CnLaw.Semantics.Constitution.Edition)
     (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day)
     (person body : ObjectId) (kind : ObjectRef) (employer : ObjectId) :
@@ -308,7 +286,7 @@ private def conflict103 (edition : CnLaw.Semantics.Constitution.Edition)
   let dates := [CnLaw.Semantics.Constitution.Edition.enacted1982, .amended1988, .amended1993,
     .amended1999, .amended2004, .amended2018]
   dates.all fun e => (incompatibilityGeometry103 e).any fun (actor,inclusive,rank,committee,_,mode,categories,holding,office) =>
-    let oversight := stateOrganAccountability.supervisionCommission
+    let oversight := (ObjectRef.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.supervision_organ"⟩)
     let scope := ["prc.state_administrative_organ"] ++ (if e == .amended2018 then ["prc.supervision_organ"] else []) ++
       ["prc.people_court","prc.people_procuratorate"]
     let missing := conflict103 e ⟨20201201, [], [], fun _ _ => true⟩ ⟨"person"⟩ ⟨"body"⟩ oversight ⟨"employer"⟩
@@ -319,7 +297,7 @@ private def conflict103 (edition : CnLaw.Semantics.Constitution.Edition)
       holding == ⟨"cn.action.holdOffice"⟩ && office == ⟨"cn.role.office"⟩ &&
       missing == (if e == .amended2018 then some (none,none) else none)
 #guard
-  (localIncompatibility.retainedSource.readingAt .amended2018).any fun reading =>
+  at103.any fun reading =>
     let query := conflict103 .amended2018
     let p : ObjectId := ⟨"test.member"⟩
     let committee : ObjectId := ⟨"test.body"⟩
@@ -336,11 +314,12 @@ private def conflict103 (edition : CnLaw.Semantics.Constitution.Edition)
         (⟨"role.employer"⟩, employer), (⟨"role.position"⟩, ⟨"cn.role.office"⟩)]]
     let checkAt := fun system day => query ⟨day, [⟨member, [reading], []⟩, ⟨hold, [reading], []⟩], records system, fun _ _ => true⟩
     let check := checkAt ⟨"cn.classification.state-organ"⟩ 20201201
-    checkAt ⟨"other.system"⟩ 20201201 p committee stateOrganAccountability.court employer == some (some true, none) &&
-    checkAt ⟨"cn.classification.state-organ"⟩ 20201202 p committee stateOrganAccountability.court employer == some (none, none) &&
+    checkAt ⟨"other.system"⟩ 20201201 p committee (ObjectRef.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.people_court"⟩) employer == some (some true, none) &&
+    checkAt ⟨"cn.classification.state-organ"⟩ 20201202 p committee (ObjectRef.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.people_court"⟩) employer == some (none, none) &&
     check p committee (.category ⟨"other.system"⟩ ⟨"prc.people_court"⟩) employer == none &&
-  check p committee stateOrganAccountability.court employer == some (some true,some true) &&
-      check p employer stateOrganAccountability.court employer == some (none,some true) &&
-      check p committee stateOrganAccountability.procuratorate employer == some (some true,none) &&
-      check employer committee stateOrganAccountability.court employer == some (none,none)
+  check p committee (ObjectRef.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.people_court"⟩) employer == some (some true,some true) &&
+      check p employer (ObjectRef.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.people_court"⟩) employer == some (none,some true) &&
+      check p committee (ObjectRef.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.people_procuratorate"⟩) employer == some (some true,none) &&
+      check employer committee (ObjectRef.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.people_court"⟩) employer == some (none,none)
+end CheckOrg103
 CNLAW-END-TESTS -/

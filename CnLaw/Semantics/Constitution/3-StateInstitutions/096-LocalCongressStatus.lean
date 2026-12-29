@@ -51,51 +51,40 @@ end CnLaw.Semantics.Constitution.LocalCongressStatus
 
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
-import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«096-LocalCongressStatus»
 import CnLawNational.N.Constitution.S001.Part002
-open CnLaw CnLaw.Syntax CnLaw.Objects
-open CnLaw.Semantics.Constitution.LocalCongressStatus
-open CnLaw.Semantics.Constitution.GeneralPrinciple
-open CnLawNational.N.Constitution.S001
+import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«095-LocalInstitutions»
 
+namespace CheckOrg96
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
+open Tests.InstitutionEvidence LocalCongressStatus
+open CnLawNational.N.Constitution.S001
+private def registry96 := (History.registryFor [GeneralPrinciple.article2,LocalInstitutions.article95,LocalCongressStatus.article96]).toOption
 #guard Id.run do
   let some rows := CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article96] article96 | return false
   return rows.length == 12 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
     i_208.rules.map (·.kind) == [.definition] && rows.all fun r =>
       let rules := if r.source.provision.paragraph == "1" then i_208.rules else i_209.rules
       rules.map (·.quote) == [r.source.quotation]
-private def sourceFrame? (edition : CnLaw.Semantics.Constitution.Edition) (paragraph : String) :
-    Option SourcePredicateFrame := do
-  let [source] := (article96.nativeSourcesAt edition).filter
-    (·.reading.source.provision.paragraph == paragraph) | none
-  let some [frame] := source.predicateFrames? | none
-  return frame
-
 private def statusGeometry? (edition : CnLaw.Semantics.Constitution.Edition) :
     Option (NKind × ObjectRef × ObjectId × ObjectId × ObjectId) := do
-  let frame ← sourceFrame? edition "1"
-  let modality ← frame.modality?
-  let body ← frame.subjectBinding?.bind SourceBinding.reference?
-  let nominal ← frame.nominalHead
-  let kind ← nominal.headBinding.bind (·.value)
-  let level ← (nominal.ownerAlong? [.nmod]).bind (·.value)
-  let power ← (nominal.ownerAlong? [.compound]).bind (·.value)
-  return (modality,body,level,power,kind)
 
+  let db ← registry96
+  let s ← (db.atEdition (article96.key `localStatus) edition).toOption
+  let root ← loc s `localStatus
+  let head ← loc s `localStatus.statusFrame
+  return (← (← root.role .cop).modality,← refAt (← root.role .nsubj),
+    ← idAt (← qualifier head .nmod),← idAt (← qualifier head .compound),← idAt head)
 private def standingGeometry? (edition : CnLaw.Semantics.Constitution.Edition) :
     Option (ObjectRef × ObjectId × ObjectId × ObjectId × ObjectId) := do
-  let frame ← sourceFrame? edition "2"
-  let subject ← frame.subjectBinding?
-  let body ← subject.reference?
-  let arg ← frame.argumentAt? .nsubj
-  let [member] := arg.nominalStructure | none
-  let threshold ← (member.ownerAlong? [.nmod]).bind (·.value)
-  let inclusive ← (member.ownerAlong? [.nmod,.nmod]).bind (·.value)
-  let action ← frame.predicate
-  let [committee] ← frame.membersAt? .obj | none
-  return (body,inclusive,threshold,action,committee)
 
+  let db ← registry96
+  let s ← (db.atEdition (article96.key `localStanding) edition).toOption
+  let f ← (← loc s `localStanding.establish).predication.toOption
+  let rank ← qualifier f.subject .nmod
+  return (← refAt f.subject,← idAt (← qualifier rank .nmod),← idAt rank,← idAt f.predicate,← idAt f.object)
 #guard [CnLaw.Semantics.Constitution.Edition.enacted1982,.amended1988,.amended1993,
   .amended1999,.amended2004,.amended2018].all fun edition =>
     statusGeometry? edition == some (.definition, .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩,
@@ -128,28 +117,33 @@ private def establishmentAt (facts : RelationClaims.EvidenceAt CnLaw.TemporalVal
   guard (appliesAt facts institution == some true)
   facts.answer action [(⟨"role.institution"⟩,institution),(⟨"role.committee"⟩,committee),
     (⟨"role.organKind"⟩,kind)]
-#guard
+
+#guard Id.run do
+  let some db := registry96 | return false
+  let .ok s := db.atEdition (article96.key `localStanding) .amended2018 | return false
+  let some (_,inclusive,threshold,establish,committeeKind) := standingGeometry? .amended2018 | return false
+  let some (_,_,level,power,kind) := statusGeometry? .amended2018 | return false
   let owner : ObjectId := ⟨"fixture.local.congress"⟩
   let other : ObjectId := ⟨"fixture.other"⟩
   let committee : ObjectId := ⟨"fixture.local.committee"⟩
-  let reading := localStanding.model.reading
+  let reading := stated s
   let observe (roles : List (ObjectId × ObjectId)) (relation : ObjectId) (value : Bool) :
       CnLaw.Objects.RelationClaims.DatedClaim Nat CnLaw.LawSource.SourceText :=
     ⟨fun role => roles.lookup role,
       ⟨owner, [], [⟨owner, relation, value, ⟨fun d => d == 20201201⟩, .recorded reading.source⟩]⟩⟩
   let system : ObjectId := ⟨"cn.classification.state-organ"⟩
   let rank := fun who kind => observe [(⟨"role.institution"⟩, who), (⟨"role.organSystem"⟩, system), (⟨"role.organKind"⟩, kind),
-    (⟨"role.threshold"⟩, localStanding.threshold)] localStanding.inclusive
+    (⟨"role.threshold"⟩, threshold)] inclusive
   let done := observe [(⟨"role.institution"⟩, owner), (⟨"role.committee"⟩, committee),
-    (⟨"role.organKind"⟩, localStanding.committee)] localStanding.establish true
+    (⟨"role.organKind"⟩, committeeKind)] establish true
   let life := CnLaw.Objects.RelationClaims.existenceRecord ⟨"fixture.life"⟩ owner
     ⟨fun (_ : Nat) => true⟩ (.recorded reading.source) true
   let membership := fun sys untilDay => CnLaw.Objects.RelationClaims.classificationRecord
     ⟨"fixture.class"⟩ sys owner ⟨"prc.local_people_congress"⟩
     ⟨fun (d : Nat) => d < untilDay⟩ (.recorded reading.source) true
-  let evidence := fun rows => (⟨20201201, [⟨localStanding.inclusive, [reading], []⟩,
+  let evidence := fun rows => (⟨20201201, [⟨inclusive, [reading], []⟩,
     ⟨CnLaw.Objects.RelationClaims.classificationKey, [reading], []⟩,
-    ⟨localStatus.kind, [reading], []⟩, ⟨localStanding.establish, [reading], []⟩], rows, fun _ _ => true⟩ :
+    ⟨kind, [reading], []⟩, ⟨establish, [reading], []⟩], rows, fun _ _ => true⟩ :
       RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day)
   let facts := fun rows => evidence (life :: membership system 20201202 :: rows)
   let ok := rank owner ⟨"prc.local_people_congress"⟩ true
@@ -158,8 +152,8 @@ private def establishmentAt (facts : RelationClaims.EvidenceAt CnLaw.TemporalVal
   let place : ObjectId := ⟨"fixture.place"⟩
   let status := observe [(⟨"role.institution"⟩, owner), (⟨"role.place"⟩, place),
     (⟨"role.organSystem"⟩, system), (⟨"role.organKind"⟩, ⟨"prc.local_people_congress"⟩),
-    (⟨"role.level"⟩, localStatus.level), (⟨"role.power"⟩, localStatus.power)] localStatus.kind true
-  instanceAt (facts [status]) owner place == some true &&
+    (⟨"role.level"⟩, level), (⟨"role.power"⟩, power)] kind true
+  return instanceAt (facts [status]) owner place == some true &&
     instanceAt (facts [status]) other place == none &&
     instanceAt (evidence [life,status]) owner place == none &&
     withProof [life, membership system 20201202] == some true &&
@@ -172,4 +166,5 @@ private def establishmentAt (facts : RelationClaims.EvidenceAt CnLaw.TemporalVal
     check [rank owner ⟨"prc.local_people_government"⟩ true,done] == none &&
     check [rank other ⟨"prc.local_people_congress"⟩ true,done] == none &&
     establishmentAt (facts [ok,done]) owner other == none
+end CheckOrg96
 CNLAW-END-TESTS -/

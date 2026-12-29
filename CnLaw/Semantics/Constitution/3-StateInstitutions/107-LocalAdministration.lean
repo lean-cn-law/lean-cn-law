@@ -242,115 +242,114 @@ end CnLaw.Semantics.Constitution.LocalAdministration
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«107-LocalAdministration»
 import CnLawNational.N.Constitution.S001.Part002
-open CnLaw CnLaw.Syntax CnLaw.Objects
-open CnLaw.Semantics.Constitution.LocalAdministration
-open CnLaw.Semantics.Constitution.GeneralPrinciple
-open CnLawNational.N.Constitution.S001
+import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«025-PopulationPolicy»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-AdministrativeDivisions»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«089-StateCouncilPowers»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«095-LocalInstitutions»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«096-LocalCongressStatus»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«099-LocalCongressPowers»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«101-LocalPersonnel»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«112-AutonomousOrganComposition»
 
-open CnLaw.Semantics.Constitution.LocalInstitutions
+namespace CheckOrg107
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
+open Tests.InstitutionEvidence LocalAdministration
+open CnLawNational.N.Constitution.S001
+private def registry107 := (History.registryFor [GeneralPrinciple.article2,GeneralPrinciple.article3,PopulationPolicy.article25,GeneralPrinciple.article30,StateCouncilPowers.article89,LocalInstitutions.article95,LocalCongressStatus.article96,LocalCongressPowers.article99,LocalPersonnel.article101,StateInstitution.article112,LocalAdministration.article107]).toOption
 #guard Id.run do
   let some rows := CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article107] article107 | return false
   return rows.length == 18 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
     [i_229,i_230,i_231].all fun item => rows.any fun r =>
       r.source.quotation == String.join (item.rules.map (·.quote))
-private def boundValues (member : SourceNominalMember) : List ObjectId :=
-  member.attachments.filterMap fun edge => match edge.facet with
-    | some (.bound binding) => binding.value
-    | _ => none
 
-#guard
-  let dates := [CnLaw.Semantics.Constitution.Edition.enacted1982, .amended1988, .amended1993,
-    .amended1999, .amended2004, .amended2018]
-  dates.all fun e => Id.run do
-    let some m := countyAdministration.modelAt e | return false
-    let some tree := (countyAdministration.retainedSyntax e).join | return false
-    let [management, publication, appoint, train, assess, discipline] := m.expected | return false
-    let frames := m.expected
-    let actor : ObjectRef := .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_government"⟩
-    let territory : ObjectId := ⟨"cn.scope.ownAdministrativeArea"⟩
-    let some objects := management.argumentAt? .obj | return false
-    let [activities, construction, matters] := objects.nominalStructure | return false
-    let some work := matters.frame? | return false
-    let some (extent, enumerated) := tree.enumerationFor? work | return false
-    let expectedActs : List ObjectId := [⟨"cn.action.manage"⟩,⟨"cn.action.issue"⟩,
-      ⟨"cn.action.appointRemove"⟩,⟨"cn.action.train"⟩,⟨"cn.action.assess"⟩,⟨"cn.action.rewardDiscipline"⟩]
-    let scopeOkay := frames.all fun f =>
-      f.subjectBinding?.bind (·.referent) == some actor &&
-        (f.argumentAt? .nsubj).any (fun a => a.nominalStructure.any (fun n =>
-          (boundValues n).contains ⟨"cn.rank.local.county"⟩ &&
-          (boundValues n).contains ⟨"relation.rank.atLeast"⟩)) &&
-        f.membersAt? .obl == some [⟨"cn.scope.competence"⟩] &&
-        (f.argumentAt? .obl).any (fun a => a.nominalStructure.any (fun n =>
-          (boundValues n).contains ⟨"cn.qualifier.statutory"⟩))
-    return m.reading.source.provision.article == .ordinary 107 && scopeOkay &&
-      frames.map (·.predicate) == expectedActs.map some &&
-      (boundValues activities).length == 7 &&
-      (boundValues activities).contains territory && (boundValues construction).contains territory &&
-      (boundValues matters).contains territory &&
-      extent.value == .nonExhaustive &&
-      enumerated.length == (if e == .amended2018 then 6 else 7) &&
-      (enumerated.any (·.value == ⟨"cn.qualifier.historicalAdministrativeSupervision"⟩)) == (e != .amended2018) &&
-      enumerated.any (·.value == ⟨"cn.constitution.art25.familyPlanning"⟩) &&
-      publication.membersAt? .obj == some [⟨"cn.qualifier.decision"⟩,⟨"cn.qualifier.order"⟩] &&
-      [appoint, train, assess, discipline].all (fun f => f.membersAt? .obj == some [⟨"cn.role.administrativeStaff"⟩])
+private def county107 (e : Edition) : Option Bool := do
+  let db ← registry107
+  let s ← (db.atEdition (article107.key `countyAdministration) e).toOption
+  let frames ← [`manage,`issue,`appoint,`train,`assess,`discipline].mapM fun name => do
+    (← loc s (`countyAdministration ++ name)).predication.toOption
+  let [management,publication,appoint,train,assess,discipline] := frames | none
+  let [shared] := management.distributed | none
+  let (_,authority) ← shared.adposition .obl
+  guard (idAt authority == some ⟨"cn.scope.competence"⟩ &&
+    idAt (← qualifier authority .amod) == some ⟨"cn.qualifier.statutory"⟩)
+  let rank ← (management.subject.nominalDependents (· == .nmod)).toOption
+  guard (rank.mapM idAt == some [⟨"cn.rank.local.county"⟩,⟨"relation.rank.atLeast"⟩] &&
+    refAt management.subject == some (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_government"⟩ : ObjectRef))
+  for f in frames do
+    guard (f.subject.id == management.subject.id && f.distributed.map (·.id) == [shared.id] &&
+      f.modality == some .power)
+  let group ← management.object.projectedGroup
+  let [sectors,matters] := group.members | none
+  let [activities,construction] := (← sectors.coordination).members | none
+  guard (activities.id != construction.id && activities.id < sectors.id && construction.id < sectors.id)
+  for item in group.members do
+    let [area] ← group.modifiersFor item | none
+    guard (idAt area == some ⟨"cn.scope.ownAdministrativeArea"⟩)
+  let fields ← qualifier activities .nmod
+  let listed ← qualifier matters .nmod
+  let extent ← matters.role .det
+  let enumerated ← (pieces listed).mapM idAt
+  let actual ← frames.mapM fun f => idAt f.predicate
+  guard ((← extent.binding).meaning == some (.enumerationExtent .nonExhaustive))
+  return s.record.site.source.provision.article == .ordinary 107 &&
+    actual == [⟨"cn.action.manage"⟩,⟨"cn.action.issue"⟩,⟨"cn.action.appointRemove"⟩,
+      ⟨"cn.action.train"⟩,⟨"cn.action.assess"⟩,⟨"cn.action.rewardDiscipline"⟩] &&
+    (← (pieces fields).mapM idAt).length == 6 &&
+    enumerated.length == (if e == .amended2018 then 6 else 7) &&
+    enumerated.contains ⟨"cn.qualifier.historicalAdministrativeSupervision"⟩ == (e != .amended2018) &&
+    enumerated.contains ⟨"cn.constitution.art25.familyPlanning"⟩ &&
+    (pieces publication.object).mapM idAt == some [⟨"cn.qualifier.decision"⟩,⟨"cn.qualifier.order"⟩] &&
+    [appoint,train,assess,discipline].all (fun f =>
+      (pieces f.object).mapM idAt == some [⟨"cn.role.administrativeStaff"⟩])
+#guard History.supportedEditions.all fun e => county107 e == some true
 
-private def directQualifierRefs (member : SourceNominalMember) (role : UD.DepRel) :
-    List ObjectRef :=
-  member.attachments.filterMap fun edge => do
-    guard (edge.governedSource == member.headSource && edge.role == role)
-    let .bound binding ← edge.facet | none
-    binding.referent.orElse (fun _ => binding.value.map ObjectRef.object)
+private def areaKinds {db : Registry Edition} {k : ProvisionId} {s : Selected db k}
+    (c : Cursor s) : Option (List ObjectId) := do
+  let q ← qualifier c .nmod
+  let [group,particle] ← q.children | none
+  guard (particle.node.row.grammar.category == .lex .PART)
+  (pieces group).mapM idAt
 
-private def hasSourceOwner (member : SourceNominalMember) (owner : ObjectRef) (level : ObjectId) : Bool :=
-  member.attachments.any fun edge =>
-    edge.governedSource == member.headSource && edge.role == .nmod &&
-      (match edge.facet with
-       | some (.bound binding) =>
-         binding.referent.orElse (fun _ => binding.value.map ObjectRef.object) == some owner &&
-           member.attachments.any (fun relation =>
-             relation.governedSource == binding.source && relation.role == .nmod &&
-               (match relation.facet with | some (.bound v) => v.value == some level | _ => false))
-       | _ => false)
-
-#guard
-  let dates := [CnLaw.Semantics.Constitution.Edition.enacted1982, .amended1988, .amended1993,
-    .amended1999, .amended2004, .amended2018]
-  dates.all fun e => Id.run do
-    let some implementation := townshipDuties.implementationFrame.queryAt e | return false
-    let some managing := townshipDuties.managingFrame.queryAt e | return false
-    let some division := townshipDivision.divisionFrame.queryAt e | return false
-    let town := divisionOutline.kindTown
-    let province := divisionOutline.kindProvince
-    let superior : ObjectId := ⟨"cn.relation.superiorLevel"⟩
-    let peer : ObjectId := ⟨"cn.relation.sameLevel"⟩
-    let order : ObjectId := ⟨"cn.qualifier.order"⟩
-    let resolution : ObjectId := ⟨"cn.subject.localResolution"⟩
-    let congress := ordinaryLocal.congress
-    let agency : ObjectRef := .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.state_administrative_organ"⟩
-    let government : ObjectRef := .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_government"⟩
-    let execute := fun issuer level document =>
-      implementation.value.subjectBinding?.bind (·.referent) == some government &&
-      (implementation.value.argumentAt? .nsubj).any (fun arg => arg.nominalStructure.any
-        (fun member => (directQualifierRefs member .nmod).contains (.object town))) &&
-      (implementation.value.argumentAt? .obj).any (fun arg => arg.nominalStructure.any
-        (fun member => member.headBinding.bind (·.value) == some document &&
-          hasSourceOwner member issuer level))
-    let authorize := fun actor place subject =>
-      division.value.subjectBinding?.bind (·.referent) == some government &&
-      (division.value.argumentAt? .nsubj).any (fun arg => arg.nominalStructure.any
-        (fun member => (directQualifierRefs member .nmod).contains (.object actor))) &&
-      (division.value.argumentAt? .obj).any (fun arg => arg.nominalStructure.any
-        (fun member => member.headBinding.bind (·.value) == some subject &&
-          (directQualifierRefs member .nmod).contains (.object place)))
-    return implementation.value.predicate == some ⟨"cn.action.implement"⟩ &&
-      managing.value.predicate == some ⟨"cn.action.manage"⟩ &&
-      managing.value.subjectBinding?.bind (·.referent) == some government &&
-      managing.value.membersAt? .obj == some [⟨"cn.subject.administrativeWork"⟩] &&
-      (managing.value.argumentAt? .obj).any (fun arg => arg.nominalStructure.any
-        (fun member => (boundValues member).contains ⟨"cn.scope.ownAdministrativeArea"⟩)) &&
-      execute congress peer resolution && execute agency superior order &&
-      !execute congress peer order && !execute agency superior resolution &&
-      !execute agency peer order &&
-      authorize province town ⟨"cn.qualifier.establishment"⟩ &&
-      !authorize town province ⟨"cn.qualifier.establishment"⟩
+private def local107 (e : Edition) : Option Bool := do
+  let db ← registry107
+  let duties ← (db.atEdition (article107.key `townshipDuties) e).toOption
+  let area ← (db.atEdition (article107.key `townshipDivision) e).toOption
+  let impl ← (← loc duties `townshipDuties.implement).predication.toOption
+  let manage ← (← loc duties `townshipDuties.manage).predication.toOption
+  let divide ← (← loc area `townshipDivision.determine).predication.toOption
+  let town : ObjectId := ⟨"cn.category.administrative-division.town"⟩
+  let province : ObjectId := ⟨"cn.category.administrative-division.province"⟩
+  let superior : ObjectId := ⟨"cn.relation.superiorLevel"⟩
+  let peer : ObjectId := ⟨"cn.relation.sameLevel"⟩
+  let order : ObjectId := ⟨"cn.qualifier.order"⟩
+  let resolution : ObjectId := ⟨"cn.subject.localResolution"⟩
+  let congress := (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩ : ObjectRef)
+  let agency : ObjectRef := .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.state_administrative_organ"⟩
+  guard (refAt impl.subject == some (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_government"⟩ : ObjectRef) && manage.subject.id == impl.subject.id &&
+    refAt divide.subject == some (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_government"⟩ : ObjectRef))
+  let towns ← areaKinds impl.subject
+  let authorities ← areaKinds divide.subject
+  let places ← areaKinds divide.object
+  let docs ← (pieces impl.object).mapM fun c => do
+    let owner ← qualifier c .nmod
+    let [_,document] ← c.children | none
+    return (← refAt owner,← idAt (← qualifier owner .nmod),← (pieces document).mapM idAt)
+  let execute := fun issuer level document =>
+    towns.contains town && docs.any fun (body,role,items) =>
+      body == issuer && role == level && items.contains document
+  let topics ← (pieces divide.object).mapM idAt
+  let authorize := fun actor place subject =>
+    authorities.contains actor && places.contains place && topics.contains subject
+  return idAt impl.predicate == some ⟨"cn.action.implement"⟩ &&
+    idAt manage.predicate == some ⟨"cn.action.manage"⟩ &&
+    idAt manage.object == some ⟨"cn.subject.administrativeWork"⟩ &&
+    idAt (← qualifier manage.object .nmod) == some ⟨"cn.scope.ownAdministrativeArea"⟩ &&
+    execute congress peer resolution && execute agency superior order &&
+    !execute congress peer order && !execute agency superior resolution && !execute agency peer order &&
+    authorize province town ⟨"cn.qualifier.establishment"⟩ && !authorize town province ⟨"cn.qualifier.establishment"⟩
+#guard History.supportedEditions.all fun e => local107 e == some true
+end CheckOrg107
 CNLAW-END-TESTS -/

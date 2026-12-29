@@ -159,18 +159,17 @@ end CnLaw.Semantics.Constitution.StateCouncilOrganization
 
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
-import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.StableDataCertificate
-import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
-import CnLaw.Kernel.Syntax.Query.SourceQueries.Measures
-import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«086-StateCouncilOrganization»
 import CnLawNational.N.Constitution.S001.Part002
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
-open CnLaw.Semantics.Constitution.StateCouncilOrganization
-open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
-open CnLaw.Semantics.Constitution.CongressStatus (standing)
+import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«085-StateCouncilIdentity»
 
-open CnLaw.Semantics.Constitution
+namespace CheckOrg86
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
+open Tests.InstitutionEvidence StateCouncilOrganization
+
+private def registry86 := (History.registryFor [StateInstitution.article62,StateCouncilIdentity.article85,StateCouncilOrganization.article86]).toOption
 private def rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article86] article86).getD []
 private def compositionLines := CnLawNational.N.Constitution.S001.i_176.rules ++ CnLawNational.N.Constitution.S001.i_177.rules ++ CnLawNational.N.Constitution.S001.i_178.rules ++ CnLawNational.N.Constitution.S001.i_179.rules ++ CnLawNational.N.Constitution.S001.i_180.rules ++ CnLawNational.N.Constitution.S001.i_181.rules ++ CnLawNational.N.Constitution.S001.i_182.rules ++ CnLawNational.N.Constitution.S001.i_183.rules
 private def responsibility := CnLawNational.N.Constitution.S001.i_184.rules
@@ -185,131 +184,85 @@ private def expectedOffices : List ObjectId :=
     ⟨"cn.office.minister"⟩, ⟨"cn.office.commissionDirector"⟩,
     ⟨"cn.office.auditorGeneral"⟩, ⟨"cn.office.secretaryGeneral"⟩]
 
-private def actualMembers? (source : NativeSentenceSource) : Option (List SourceNominalMember) := do
-  guard (source.hasSelectedProvision && source.tree.matchesReading source.reading)
-  source.tree.nominalMembersAtSyntaxRef? `compositionMembers
-
-private def hasIndefiniteMeasure (member : SourceNominalMember) : Bool :=
-  (member.indefiniteMeasures?).any fun rows =>
-    match rows with
-    | [row] => row.amount.value == .unspecified && row.unit.value == .count &&
-        row.amount.source != row.unit.source
-    | _ => false
-
-private def hasOwner (member : SourceNominalMember) (owner : ObjectRef) : Bool :=
-  member.attachments.any fun edge =>
-    edge.governedSource == member.headSource && edge.role == .nmod &&
-      match edge.facet with
-      | some (.bound binding) => binding.referent == some owner
-      | _ => false
-
-#guard
-  let editions := [CnLaw.Semantics.Constitution.Edition.enacted1982, .amended1988, .amended1993,
-    .amended1999, .amended2004, .amended2018]
-  editions.all fun edition => Id.run do
-    let [source] := (article86.nativeSourcesAt edition).filter
-      (·.reading.source.provision.paragraph == "1") | return false
-    let some members := actualMembers? source | return false
-    let some frame := source.nativeFrameFor? ``composition.compose | return false
-    let some oblique := frame.argumentAt? .obl | return false
-    let [actual] := oblique.nominalStructure | return false
-    let some [named] := source.tree.nominalMembersAtSyntaxRef? `compositionPersonnel | return false
-    let appositions := actual.attachments.filter (·.role == .appos)
-    let specified := appositions.filterMap fun edge => do
-      let some (.bound binding) := edge.facet | none
-      binding.value
-    let offices := members.filterMap fun member => member.headBinding.bind (·.value)
-    unless actual == named && specified == offices &&
-      frame.membersAt? .obl == some [composition.persons] &&
-      (frame.argumentAt? .obj).isNone &&
-      appositions.all (fun edge => edge.governedSource == actual.headSource &&
-        edge.appositionScope.isSome) do return false
-    let [premier, vice, councillor, minister, director, auditor, secretary] := members | return false
-    let ministry : ObjectRef := .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.sc_ministry"⟩
-    let commission : ObjectRef := .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.sc_commission"⟩
-    return offices == expectedOffices &&
-      !offices.contains ⟨"cn.office.president"⟩ &&
-      members.all (·.resolution == .complete) &&
-      (members.map (·.headSource)).eraseDups.length == 7 &&
-      (members.filterMap (·.headBinding)).all (fun binding => binding.value.isSome) &&
-      [vice, councillor].all hasIndefiniteMeasure &&
-      [premier, minister, director, auditor, secretary].all (fun member =>
-        member.indefiniteMeasures? == some []) &&
-      hasOwner minister ministry && !hasOwner minister commission &&
-      hasOwner director commission && !hasOwner director ministry
--- The source-bound actual oblique and named nominal now share the same explicit postposed specification.
--- The selected "each" determiner belongs to the owner category, not to
--- the individual incumbent office or to a different conjunct.
-#guard [Edition.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018].all fun edition =>
-  (article86.nativeSourcesAt edition).any fun source =>
-    (actualMembers? source).any fun members =>
-      [composition.ministerSeat,composition.directorSeat].all fun office =>
-        members.any fun member =>
-          member.headBinding.any (·.value == some office) &&
-          member.attachments.any fun owner =>
-            owner.governedSource == member.headSource && owner.role == .nmod &&
-              match owner.facet with
-              | some (.bound binding) =>
-                member.attachments.any fun edge =>
-                  edge.governedSource == binding.source && edge.role == .det &&
-                    match edge.facet with
-                    | some (.bound quantifier) => quantifier.meaning.bind SourceAtomicMeaning.quantifier? == some .universal
-                    | _ => false
-              | _ => false
-
 private def council : ObjectRef := .object ⟨"cn-state-council"⟩
 private def department : ObjectRef := .object ⟨"cabinet-department"⟩
 private def ministry : ObjectRef := .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.sc_ministry"⟩
 private def commission : ObjectRef := .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.sc_commission"⟩
-private def sourceFor? (edition : Edition) (key : Lean.Name) : Option NativeSentenceSource := do
-  let [source] := (article86.nativeSourcesAt edition).filter
-    (fun selected => (selected.tree.fieldOccurrence? key).isSome) | none
-  return source
 
-private def pairsFor? (edition : Edition) (key : Lean.Name) : Option (List SourceNominalAssociation) := do
-  let some (source : NativeSentenceSource) := sourceFor? edition key | none
-  source.pairedNominalMembers? key .nsubj .obj .nmod
+private def universal86 {db : Registry Edition} {k : ProvisionId} {s : Selected db k}
+    (c : Cursor s) : Option Bool := do
+  let det ← qualifier c .det
+  return (← det.binding).meaning == some (.quantifier .universal)
 
-private def selects (pairs : List SourceNominalAssociation) (body : ObjectRef) (office : ObjectId) : Bool :=
-  pairs.any (fun pair => pair.left.reference? == some body && pair.right.value == some office)
+private def offices86 (e : Edition) (ownerOnly := false) : Option Bool := do
+  let db ← registry86
+  let s ← (db.atEdition (article86.key `composition) e).toOption
+  let p ← loc s `composition.persons
+  let a ← p.apposition.toOption
+  let host ← (s.syntaxEndpoint `compositionPersonnel).toOption
+  let group ← (s.syntaxEndpoint `compositionMembers).toOption
+  guard (a.reading == .specifies && a.host.id == host.id && a.supplement.id == group.id &&
+    a.head.id == p.id && idAt p == some ⟨"cn.constitution.art86.persons"⟩ &&
+    (← (← loc s `composition.compose).parent?).id == a.governor.id)
+  let [premier,vice,councillor,minister,director,auditor,secretary] := pieces group | none
+  let m ← qualifier minister .nmod
+  let d ← qualifier director .nmod
+  guard (refAt m == some ministry && refAt m != some commission &&
+    refAt d == some commission && refAt d != some ministry)
+  if ownerOnly then return (← universal86 m) && (← universal86 d)
+  let offices ← (pieces group).mapM idAt
+  let hostVerb := a.governor
+  return offices == expectedOffices && !offices.contains ⟨"cn.office.president"⟩ &&
+    (hostVerb.role .obj).isNone && ((pieces group).map (·.id)).eraseDups.length == 7 &&
+    several vice && several councillor && [premier,minister,director,auditor,secretary].all
+      fun c => (c.indefiniteMeasure.toOption).any Option.isNone
 
-private def departmentResponsibilityAt (pairs : List SourceNominalAssociation)
+#guard History.supportedEditions.all fun e => offices86 e == some true
+#guard History.supportedEditions.all fun e => offices86 e true == some true
+
+private def pairsFor? (e : Edition) (owner : Lean.Name) (determiners := false) :
+    Option (List (ObjectRef × ObjectId)) := do
+  let db ← registry86
+  let s ← (db.atEdition (article86.key owner) e).toOption
+  let frame ← (← loc s (owner ++ `practice)).predication.toOption
+  let roles ← qualifier frame.object .nmod
+  let pairs ← if owner == `councilResponsibility then pure [(frame.subject,roles)]
+    else (frame.subject.pairedMembers roles).toOption
+  pairs.mapM fun (body,seat) => do
+    guard (body.id != seat.id)
+    if determiners then guard (← universal86 body)
+    return (← refAt body,← idAt seat)
+
+private def selects (pairs : List (ObjectRef × ObjectId)) (body : ObjectRef) (office : ObjectId) : Bool :=
+  pairs.contains (body,office)
+
+private def departmentResponsibilityAt (pairs : List (ObjectRef × ObjectId))
     (body kind : ObjectRef) (office : ObjectId)
     (memberOf : ObjectRef → ObjectId → ObjectRef → FactStatus) : FactStatus :=
   FactStatus.all [.ofBool (body != council && selects pairs kind office),
-    memberOf body composition.cabinet kind]
+    memberOf body ⟨"cn-state-council"⟩ kind]
 
 #guard [Edition.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018].all fun edition =>
-  (pairsFor? edition ``councilResponsibility.practice).any (fun pairs =>
-    pairs.length == 1 && selects pairs council composition.premierSeat &&
-    !selects pairs council composition.ministerSeat) &&
-  (pairsFor? edition ``departmentResponsibility.practice).any (fun pairs =>
-    pairs.length == 2 && selects pairs ministry composition.ministerSeat &&
-    selects pairs commission composition.directorSeat &&
-    !selects pairs ministry composition.directorSeat &&
-    !selects pairs commission composition.ministerSeat &&
-    pairs.all (fun pair => pair.left.source != pair.right.source))
+  (pairsFor? edition `councilResponsibility).any (fun pairs =>
+    pairs.length == 1 && selects pairs council ⟨"cn.office.premier"⟩ &&
+    !selects pairs council ⟨"cn.office.minister"⟩) &&
+  (pairsFor? edition `departmentResponsibility).any (fun pairs =>
+    pairs.length == 2 && selects pairs ministry ⟨"cn.office.minister"⟩ &&
+    selects pairs commission ⟨"cn.office.commissionDirector"⟩ &&
+    !selects pairs ministry ⟨"cn.office.commissionDirector"⟩ &&
+    !selects pairs commission ⟨"cn.office.minister"⟩ &&
+    pairs.eraseDups.length == 2)
 
-#guard (pairsFor? .amended2018 ``departmentResponsibility.practice).any fun pairs =>
+#guard (pairsFor? .amended2018 `departmentResponsibility).any fun pairs =>
   ([.established,.negated,.undetermined] : List FactStatus).all fun belongs =>
     let memberOf := fun body owner kind =>
       if (body,owner,kind) == (department,⟨"cn-state-council"⟩,ministry) then belongs else .undetermined
-    departmentResponsibilityAt pairs department ministry composition.ministerSeat memberOf == belongs &&
-    departmentResponsibilityAt pairs department ministry composition.directorSeat memberOf == .negated &&
-    departmentResponsibilityAt pairs council ministry composition.ministerSeat memberOf == .negated
+    departmentResponsibilityAt pairs department ministry ⟨"cn.office.minister"⟩ memberOf == belongs &&
+    departmentResponsibilityAt pairs department ministry ⟨"cn.office.commissionDirector"⟩ memberOf == .negated &&
+    departmentResponsibilityAt pairs council ministry ⟨"cn.office.minister"⟩ memberOf == .negated
 
--- Each department category has its actual universal determiner, independent
--- of the relation that associates it with its correct office.
-#guard [Edition.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018].all fun edition =>
-  (sourceFor? edition ``departmentResponsibility.practice).any fun source =>
-    (source.nativeFrameFor? ``departmentResponsibility.practice).any fun frame =>
-      (frame.argumentAt? .nsubj).any fun arg =>
-        arg.nominalStructure.length == 2 &&
-        arg.nominalStructure.all (fun member =>
-          (member.attachments.filter (fun edge =>
-            edge.governedSource == member.headSource && edge.role == .det)).any fun edge =>
-              match edge.facet with
-              | some (.bound binding) => binding.meaning.bind SourceAtomicMeaning.quantifier? == some .universal
-              | _ => false)
 
+#guard History.supportedEditions.all fun e =>
+  (pairsFor? e `departmentResponsibility true).any fun pairs => pairs.length == 2
+end CheckOrg86
 CNLAW-END-TESTS -/

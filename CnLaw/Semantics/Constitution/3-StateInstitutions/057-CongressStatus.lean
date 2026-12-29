@@ -57,20 +57,31 @@ end CnLaw.Semantics.Constitution.CongressStatus
 
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
-import CnLaw.Kernel.Syntax.Query.SourceQueries.Cases
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
 import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
 import CnLawNational.N.Constitution.S001.Part001
-open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.Organization CnLaw.LegalModel CnLaw.Semantics.Constitution CnLaw.Semantics.OrganizationAuthority
-open CnLaw.Semantics.Constitution.CongressStatus
-#guard npcscOrgId.key == "cn-npcsc"
-#guard standing.committee == .object npcscOrgId
-#guard npcscNames.decode "全国人民代表大会常务委员会" == some npcscOrgId &&
-  standing.termEntries.get.any (fun entry =>
-    entry.declaresTerm && entry.term == standing.npcscTerm &&
-      entry.spelling == "全国人民代表大会常务委员会")
-example : standing.npcscTerm.exportedModel.value = standing.committee := rfl
+import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 
+namespace CheckOrg57
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
+open Tests.InstitutionEvidence CongressStatus
+
+private def registry57 := (History.registryFor [GeneralPrinciple.article1,GeneralPrinciple.article2,CongressStatus.article57]).toOption
+open CnLaw.Semantics.OrganizationAuthority
+private def exported57 (e : Edition) : Option ObjectRef := do
+  let db ← (History.registryFor [article57]).toOption
+  let s ← (db.atEdition (article57.key `standing) e).toOption
+  let c ← loc s `standing.committee
+  guard (c.node.row.exports.contains `standing.npcscTerm)
+  refAt c
+
+#guard ObjectId.key npcscOrgId == "cn-npcsc"
+#guard exported57 .amended2018 == some (.object npcscOrgId)
+#guard npcscNames.decode "全国人民代表大会常务委员会" == some npcscOrgId &&
+  History.supportedEditions.all fun e => exported57 e == some (.object npcscOrgId)
+example : exported57 .amended2018 = some (.object npcscOrgId) := by decide +kernel
 private def rows57 := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites
     [article57] article57).getD []
 #guard rows57.length == 12
@@ -80,50 +91,49 @@ private def rows57 := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorp
   let same := rows57.filter (·.source.provision.edition == src.edition)
   src.paragraph == "1" && same.length == 2
 -- The two native predications and the pronoun resolve in each selected edition.
-private def highestFrameValid (f : SourcePredicateFrame) : Bool :=
-  f.subjectBinding?.bind (·.referent) == some highest.congress &&
-  f.predicate == some highest.category &&
-  f.modality? == some .definition &&
-  f.nominalHead.any (fun head =>
-    [highest.rank, highest.power].all (fun value => head.attachments.any (fun edge =>
-      edge.governedSource == head.headSource &&
-      match edge.facet with | some (.bound b) => b.value == some value | _ => false)))
 
-private def standingFrameValid (f : SourcePredicateFrame) : Bool :=
-  f.headBinding.bind (·.referent) == some standing.committee &&
-  f.modality? == some .definition &&
-  (f.argumentAt? .nsubj).any (fun arg => arg.nominalStructure.any (fun head =>
-    head.headBinding.bind (·.value) == some standing.organ &&
-    head.attachments.any (fun edge => edge.role == .amod &&
-      match edge.facet with | some (.bound b) => b.value == some standing.permanent | _ => false) &&
-    head.attachments.any (fun edge => edge.role == .nmod &&
-      match edge.facet with | some (.bound b) => b.referent == some standing.principal | _ => false)))
+private def standing57 {db : Registry Edition} {k : ProvisionId} (s : Selected db k) : Option Bool := do
+  let root ← loc s `standing
+  let body ← root.role .nsubj
+  let owner ← qualifier body .nmod
+  let pronoun ← loc s `standing.principal
+  let committee ← loc s `standing.committee
+  guard ((← owner.nominalHead.toOption).id == pronoun.id &&
+    (pronoun.node.row.grammar.references.any fun link =>
+      match link with | .alias _ name _ => name == `highest.congress | _ => false))
+  return (← root.role .cop).modality == some .definition &&
+    idAt body == some ⟨"cn.constitution.art57.organ"⟩ &&
+    idAt (← qualifier body .amod) == some ⟨"cn.constitution.art57.standing"⟩ &&
+    refAt pronoun == some (.object npcOrgId) && refAt committee == some (.object npcscOrgId) &&
+    refAt committee != refAt pronoun
 
-#guard highestFrameValid highest.frame && standingFrameValid standing.frame
-#guard [Edition.enacted1982, .amended1988, .amended1993, .amended1999, .amended2004, .amended2018].all fun edition =>
-  (highest.frame.queryAt edition).any (fun q =>
-    (q.evaluate SourceNodeCase.selected).toOption.any fun r => highestFrameValid r.model.expected) &&
-  (standing.frame.queryAt edition).any (fun q =>
-    (q.evaluate SourceNodeCase.selected).toOption.any fun r => standingFrameValid r.model.expected) &&
-  (standing.principal.queryAt edition).any fun pronoun =>
-    (highest.congress.queryAt edition).any fun antecedent =>
-      pronoun.value == antecedent.value && pronoun.referencesExactly antecedent &&
-      (standing.committee.queryAt edition).any fun other =>
-        !pronoun.referencesExactly other &&
-        !(pronoun.withReference other).referencesExactly antecedent
-#guard
-  let tree := standing.syntax
-  let changed : ClauseTree ReviewTypeBinding := tree.fold fun label children =>
-    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
-    if label.cat.dependency == some .nmod then node.withDependency .obj else node
-  changed.components.map (·.text) == tree.components.map (·.text) &&
-    !(changed.predicateFrameFor? ``standing.frame).any standingFrameValid
+private def status57 (e : Edition) (alter := false) : Option Bool := do
+  let db ← registry57
+  let h ← (db.atEdition (article57.key `highest) e).toOption
+  let s ← (db.atEdition (article57.key `standing) e).toOption
+  let root ← loc h `highest
+  let [org,cop,title,_] ← root.children | none
+  guard ((← root.role .nsubj).id == org.id && cop.modality == some .definition &&
+    idAt (← qualifier org .nmod) == some ⟨"cn-prc"⟩ && refAt org == some (.object npcOrgId) &&
+    idAt title == some ⟨"cn.constitution.statePowerOrgan"⟩ &&
+    idAt (← qualifier title .amod) == some ⟨"cn.constitution.art57.highest"⟩ &&
+    idAt (← qualifier title .nmod) == some ⟨"cn.constitution.statePower"⟩)
+  guard (standing57 s == some true)
+  if alter then
+    let subject ← (← loc s `standing).role .nsubj
+    guard (← changedLabel (← qualifier subject .nmod) (fun g => {g with dependency := some .obj}) standing57)
+    let pronoun ← loc s `standing.principal
+    return ← changedLabel pronoun (fun g => {g with references := g.references.map fun link =>
+      match link with
+      | .alias name _ view => .alias name `standing.committee view
+      | other => other}) standing57
+  return true
+
+#guard status57 .amended2018 == some true
+#guard History.supportedEditions.all fun e => status57 e == some true
+#guard History.supportedEditions.all fun e => status57 e true == some true
 #guard CnLawNational.N.Constitution.S001.i_125.rules.all fun r =>
-  match highest.frame.subjectBinding?.bind (·.referent), standing.frame.headBinding.bind (·.referent),
-      standing.principal with
-  | some (.object h), some (.object s), .object p =>
-    statePowerRelationProjection.decode r.what == some [.highest h,.standingOf s p]
-  | _,_,_ => false
+  statePowerRelationProjection.decode r.what == some [.highest npcOrgId,.standingOf npcscOrgId npcOrgId]
 #guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites
     [article57] article57 (fun site index =>
   (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun parts =>
@@ -136,9 +146,8 @@ private def standingFrameValid (f : SourcePredicateFrame) : Bool :=
       parts.contains ["常设","机关"]
 )).isSome
 
-#guard highest.country == GeneralPrinciple.stateNature.subject
-#guard highest.congress == .object npcOrgId && standing.principal == .object npcOrgId &&
-  standing.committee == .object npcscOrgId && standing.principal != standing.committee
+#guard rows57.all fun row => row.source.provision.article == .ordinary 57
+#guard npcOrgId != npcscOrgId && exported57 .enacted1982 == some (.object npcscOrgId)
 #guard statePowerRelations.expected == [.highest npcOrgId,.standingOf npcscOrgId npcOrgId]
 #guard statePowerRelationProjection.decode "是最高国家权力机关；它的常设机关是全国人民代表大会" == none
 example : highestOrganOfStatePower npcOrgId := rfl
@@ -146,4 +155,5 @@ example : isStandingOrganOf npcscOrgId npcOrgId := ⟨rfl,rfl⟩
 example : ¬ isStandingOrganOf npcOrgId npcscOrgId := by
   unfold isStandingOrganOf highestOrganOfStatePower
   decide
+end CheckOrg57
 CNLAW-END-TESTS -/
