@@ -59,7 +59,7 @@ def Cursor.termTarget {s : Selected db key} (c : Cursor s) : Except Failure (Ter
   let some root := s.record.tree.index.nodes.back? | throw .invalidTree
   let some owner := root.row.names.head? | throw .missingField
   if owner.isPrefixOf target then return .occurrence (← query s target).cursor
-  let [binding] ← db.model key target | throw .conflict
+  let [binding] ← db.model key s.edition target | throw .conflict
   return .definition binding
 
 /-- Check local bindings and same-instrument term citations. External
@@ -74,7 +74,9 @@ def Selected.auditLocal (s : Selected db key) : Except Failure Unit := do
       match link with
       | .exported name => discard <| c.resolve name
       | .descendant name _ => discard <| c.descendant name
-      | .alias .. => discard <| c.bound
+      | .alias name .. =>
+        unless c.node.row.names.contains name do throw .wrongSource
+        let [_] ← db.model key s.edition name | throw .conflict
       | .alternatives _ | .inherited _ => discard <| c.readingAnchor
       | .temporalConcept _ => discard <| c.conceptIdentity
       | .termAtType _ => discard <| c.typedTarget

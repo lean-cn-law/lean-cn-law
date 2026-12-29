@@ -721,4 +721,36 @@ private def nestedPremises : Bool := Id.run do
 
 #guard nestedPremises
 
+formalized_article movingTerm retained_from false where
+  | S origin source 7 "1"
+    | NOUN through false
+      | NOUN "甲" export_term term => model early : ObjectId := ⟨"old"⟩ => { explanation := "前一版" }
+    | NOUN retained_from true
+      | NOUN "甲" export_term term => model late : ObjectId := ⟨"new"⟩ => { explanation := "后一版" }
+  | S user source 7 "2"
+    | NOUN "甲" => use_term origin.term as input => { explanation := "同文不同义" }
+    | NOUN "乙" => model copy := user.input => { explanation := "本句借用" }
+
+private def datedAlias (e : Bool) : Bool := Id.run do
+  let k := movingTerm.key `user
+  let locate := fun id edition =>
+    let user := id == k
+    let p := if user then "2" else "1"
+    some (⟨id,⟨"case","fixture-digest",7,[if user then 2 else 1]⟩,.paragraph p,
+      LawSource.SourceText.inEdition (ref edition) 7 p (if user then "甲乙" else "甲")⟩ : Site)
+  let corpus := fun id r => locate id (r == ref true)
+  let .ok db := registry (some ∘ ref) corpus locate [movingTerm] | return false
+  let .ok () := movingTerm.auditHistory db | return false
+  let .ok s := select db k (.unique e (ref e)) | return false
+  let .ok hit := query s `user.copy | return false
+  let .ok gap := registry (some ∘ ref) (fun id r =>
+    if id == k then corpus id r else none) locate [movingTerm] | return false
+  let .ok bad := select gap k (.unique e (ref e)) | return false
+  let .ok copy := query bad `user.copy | return false
+  return hit.cursor.identity == some ⟨if e then "new" else "old"⟩ &&
+    copy.cursor.identity.isNone
+
+#guard datedAlias false
+#guard datedAlias true
+
 end StaticAscriptionFixture

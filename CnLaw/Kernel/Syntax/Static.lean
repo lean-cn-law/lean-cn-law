@@ -143,7 +143,7 @@ structure Archive (EditionId Grammar Value : Type) where
 
   /-- A shared definition is not a citation. Resolving a model grants
   no claim that the place where it was defined is currently in force. -/
-  model : ProvisionId → Lean.Name → Except Failure Value := fun _ _ => .error .missingEvidence
+  model : ProvisionId → EditionId → Lean.Name → Except Failure Value := fun _ _ _ => .error .missingEvidence
 
 variable {E : Type}
 

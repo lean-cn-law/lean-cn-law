@@ -202,6 +202,7 @@ abbrev Registry (E : Type) := Archive E Label Bindings
 
 private inductive Definition where
   | atom (value : SourcePayloadBinding)
+  | citation (localName target : Lean.Name)
   | alias (target : Lean.Name) (view : AliasView)
 
 private abbrev Definitions := Std.TreeMap Lean.Name (List (ProvisionId × Definition)) Lean.Name.cmp
@@ -211,6 +212,19 @@ private def Definitions.addBinding (table : Definitions) (key : ProvisionId)
   let table := table.insert name ((key,d) :: table.getD name [])
   if ns.isAnonymous then table
   else table.insert (ns ++ name) ((key,d) :: table.getD (ns ++ name) [])
+
+private abbrev Scopes := Std.TreeMap String Lean.Name
+
+/-- Apply ordinary enclosing namespace lookup to declarations only.
+A registered legal identity always comes from the chosen entry. -/
+private def lookupScopedName (scopes : Scopes) (caller : ProvisionId) (name : Lean.Name)
+    (existsAt : Lean.Name → Bool) : Lean.Name := Id.run do
+  let mut ns := scopes.getD caller.key .anonymous
+  for _ in ns.components do
+    let qualified := ns ++ name
+    if existsAt qualified then return qualified
+    ns := ns.getPrefix
+  return name
 
 private structure Export (E : Type) where
   key : ProvisionId
@@ -227,12 +241,14 @@ private def Interval.intersect (w v : Interval) : Interval :=
 in this traversal, so every export receives the intersection of its own
 and its ancestors' windows. No edition trees are forced. -/
 private def declarations (articles : List (Article E Label Bindings)) :
-    Except Failure (Definitions × Exports E) := do
+    Except Failure (Definitions × Exports E × Scopes) := do
   let mut table : Definitions := {}
   let mut exports : Exports E := {}
+  let mut scopes : Scopes := {}
   for a in articles do
     for sentence in a.sentences do
       let key := a.key sentence.owner
+      scopes := scopes.insert key.key (a.symbols ++ sentence.owner)
       let mut pending := [(a.scope.intersect sentence.scope, 1)]
       for r in sentence.rows.reverse do
         let (parent,count) :: rest := pending | throw .invalidTree
@@ -253,58 +269,22 @@ private def declarations (articles : List (Article E Label Bindings)) :
         for link in r.row.grammar.references do
           if let .alias name target view := link then
             table := table.addBinding key a.symbols name (.alias target view)
+        -- An explicitly named use may be shared. Resolve its citation
+        -- only if that field is requested, using the querying edition.
+        if let [term] := r.row.grammar.references.filterMap (fun link =>
+            match link with | .exported name => some name | _ => none) then
+          for name in r.row.names do
+            if !((r.row.value.getD []).any (·.declaration == some name)) &&
+                !(r.row.grammar.references.any fun l => match l with
+                  | .alias localKey .. => localKey == name | _ => false) then
+              table := table.addBinding key a.symbols name (.citation name term)
       if !pending.isEmpty then throw .invalidTree
-  return (table,exports)
+  return (table,exports,scopes)
 
 private def destinations (exports : Exports E) (edition : E) (name : Lean.Name) :
     List (ProvisionId × Lean.Name) :=
   ((exports.getD name []).filterMap fun e =>
     if (e.domain.ordinal? edition).any e.scope.contains then some (e.key,e.name) else none).eraseDups
-
-private def resolveAtom (table : Definitions) (caller : ProvisionId) (name : Lean.Name)
-    (visited : Std.TreeSet Lean.Name Lean.Name.cmp) : Nat → Except Failure SourcePayloadBinding
-  | 0 => .error .conflict
-  | fuel + 1 => do
-    if visited.contains name then throw .conflict
-    let visited := visited.insert name
-    let options := table.getD name []
-    let nearby := options.filter (·.1 == caller)
-    match (if nearby.isEmpty then options else nearby) with
-    | [] => throw .missingEvidence
-    | [(_, .atom value)] => return value
-    | [(owner, .alias target view)] =>
-      let value ← resolveAtom table owner target visited fuel
-      if view == .unchanged then return value
-      let some id := value.identity | throw .wrongSource
-      match view with
-      | .unchanged => return value
-      | .identity => return ⟨some name, some id, none, none⟩
-      | .specific => return ⟨some name, none, some (.object id), none⟩
-      | .category system =>
-        let some sys := (← resolveAtom table owner system visited fuel).identity | throw .wrongSource
-        return ⟨some name, none, some (.category sys id), none⟩
-    | _ => throw .conflict
-
-private def resolveDefinition (table : Definitions) (caller : ProvisionId) (name : Lean.Name) :
-    Except Failure Bindings := do
-  return [← resolveAtom table caller name {} (table.size + 1)]
-
-def registry (reference : E → Option Edition.Reference)
-    (corpus : ProvisionId → Edition.Reference → Option Site)
-    (pin : ProvisionId → E → Option Site) (articles : List (Article E Label Bindings))
-    (targets : ProvisionId → E → Lean.Name → List (ProvisionId × Lean.Name) := fun _ _ _ => []) :
-    Except Failure (Registry E) := do
-  let first :: _ := articles | throw .missingEvidence
-  unless articles.all (·.instrument == first.instrument) do throw .wrongSource
-  let (table,exports) ← declarations articles
-  let resolve := fun key edition name =>
-    let localTargets := destinations exports edition name
-    let explicit := targets key edition name
-    if explicit.isEmpty then localTargets
-    else if localTargets.isEmpty || explicit == localTargets then explicit
-    else localTargets ++ explicit
-  let db ← register reference corpus (← articles.mapM (·.entries pin)).flatten resolve
-  return {db with model := resolveDefinition table}
 
 section Legal
 variable {registry : Registry E} {source : Selected registry key}
@@ -343,7 +323,7 @@ def Cursor.bound (c : Cursor source) : Except Failure SourcePayloadBinding := do
   | some [value], [] => return value
   | none, [name] =>
     unless h.node.row.names.contains name do throw .wrongSource
-    let [value] ← registry.model key name | throw .conflict
+    let [value] ← registry.model key source.edition name | throw .conflict
     return value
   | none, [] => throw .missingField
   | _, _ => throw .conflict
@@ -478,4 +458,67 @@ theorem Reference.exact {citing : Cursor source} {written : Lean.Name}
   exact ⟨(congrArg (registry.corpus link.targetKey) same).trans link.target.corpus_exact, link.origin.located⟩
 
 end Legal
+
+private def resolveAtom [DecidableEq E] (db : Registry E) (e : E) (scopes : Scopes) (table : Definitions) (caller : ProvisionId) (name : Lean.Name)
+    (visited : Std.TreeSet Lean.Name Lean.Name.cmp) : Nat → Except Failure SourcePayloadBinding
+  | 0 => .error .conflict
+  | fuel + 1 => do
+    let name := lookupScopedName scopes caller name table.contains
+    if visited.contains name then throw .conflict
+    let visited := visited.insert name
+    let options := table.getD name []
+    let nearby := options.filter (·.1 == caller)
+    match (if nearby.isEmpty then options else nearby) with
+    | [] => throw .missingEvidence
+    | [(_, .atom value)] => return value
+    | [(owner, .citation localName term)] =>
+      let some ref := db.reference e | throw .missingEvidence
+      let origin ← select db owner (.unique e ref)
+      let hit ← query origin localName
+      let citation ← hit.cursor.resolve term
+      let some head := citation.origin.head | throw .missingField
+      let aliases := head.node.row.grammar.references.filterMap fun link =>
+        match link with | .alias n .. => some n | _ => none
+      match head.node.row.value, aliases with
+      | some [value], [] => return value
+      | none, [target] =>
+        unless head.node.row.names.contains target do throw .wrongSource
+        resolveAtom db e scopes table citation.targetKey target visited fuel
+      | none, [] => throw .missingEvidence
+      | _, _ => throw .conflict
+    | [(owner, .alias target view)] =>
+      let value ← resolveAtom db e scopes table owner target visited fuel
+      if view == .unchanged then return value
+      let some id := value.identity | throw .wrongSource
+      match view with
+      | .unchanged => return value
+      | .identity => return ⟨some name, some id, none, none⟩
+      | .specific => return ⟨some name, none, some (.object id), none⟩
+      | .category system =>
+        let some sys := (← resolveAtom db e scopes table owner system visited fuel).identity | throw .wrongSource
+        return ⟨some name, none, some (.category sys id), none⟩
+    | _ => throw .conflict
+
+private def resolveDefinition [DecidableEq E] (db : Registry E) (scopes : Scopes) (table : Definitions)
+    (caller : ProvisionId) (e : E) (name : Lean.Name) :
+    Except Failure Bindings := do
+  return [← resolveAtom db e scopes table caller name {} (table.size + 1)]
+
+def registry (reference : E → Option Edition.Reference)
+    (corpus : ProvisionId → Edition.Reference → Option Site)
+    (pin : ProvisionId → E → Option Site) (articles : List (Article E Label Bindings))
+    (targets : ProvisionId → E → Lean.Name → List (ProvisionId × Lean.Name) := fun _ _ _ => []) :
+    Except Failure (Registry E) := do
+  let first :: _ := articles | throw .missingEvidence
+  unless articles.all (·.instrument == first.instrument) do throw .wrongSource
+  let (table,exports,scopes) ← declarations articles
+  let resolve := fun key edition name =>
+    let localTargets := destinations exports edition (lookupScopedName scopes key name exports.contains)
+    let explicit := targets key edition name
+    if explicit.isEmpty then localTargets
+    else if localTargets.isEmpty || explicit == localTargets then explicit
+    else localTargets ++ explicit
+  let db ← register reference corpus (← articles.mapM (·.entries pin)).flatten resolve
+  return {db with model := @resolveDefinition E first.domain.equal db scopes table}
+
 end CnLaw.Syntax.Static

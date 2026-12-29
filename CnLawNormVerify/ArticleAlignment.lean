@@ -97,7 +97,7 @@ def modalities (s : Selected db key) : Option (List (Lean.Name × NKind)) := do
     let mut entries := node.row.value.getD []
     for link in node.row.grammar.references do
       if let .alias localKey _ _ := link then
-        let .ok [value] := db.model key localKey | none
+        let .ok [value] := db.model key s.edition localKey | none
         entries := {value with declaration := some localKey} :: entries
     for entry in entries do
       match entry.meaning with
