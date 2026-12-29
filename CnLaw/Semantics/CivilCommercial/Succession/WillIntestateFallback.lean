@@ -130,7 +130,7 @@ theorem fallback_disposition_eq (facts : List BeneficiaryFacts)
       some (FactStatus.or (FactStatus.or f.renounced f.disqualified) f.predeceasedOrTerminated) := by
   simp [fallbackStatus?, h, hk]
 
-/-- 指定受益人的部分回退当且仅当三项事由中至少一项确认成立（前两项覆盖第（一）—（三）项）。 -/
+/-- 指定受益人的部分回退当且仅当三项事由中至少一项确认成立（三项事由分别对应第（一）—（三）项）。 -/
 theorem fallback_disposition_established_iff (facts : List BeneficiaryFacts)
     (f : BeneficiaryFacts) (id : Nat) (kind : RoleInSuccession) (amt : Nat)
     (h : factsFor facts id = [f]) (hk : f.kind = kind) :
@@ -188,9 +188,12 @@ theorem fallback_disposition_none_of_kind_mismatch (facts : List BeneficiaryFact
 
 /-! ## 范围守恒、互斥与待核 -/
 
-/-- 遗产分区恒等式：回退金额 + 按遗嘱处理金额 + 待核金额 = 遗产总额。
+/-- 所列遗产部分的分区恒等式：回退金额 + 按遗嘱处理金额 + 待核金额 =
+所列部分的金额合计（`totalAmount parts`）。
 
-“有关部分”不扩张为全部遗产：只有被判定为第 1154 条情形的部分计入回退金额。 -/
+当 `parts` 互斥且穷尽全部遗产时，该金额合计即遗产总额；模型本身不核验 `parts`
+是否互斥或穷尽。“有关部分”不扩张为全部遗产：只有被判定为第 1154 条情形的
+所列部分计入回退金额。 -/
 theorem summarize_partition (facts : List BeneficiaryFacts) (parts : List EstatePart) :
     (summarize facts parts).1 + (summarize facts parts).2.1 +
         (summarize facts parts).2.2 = totalAmount parts := by
@@ -222,14 +225,14 @@ theorem summarize_partition (facts : List BeneficiaryFacts) (parts : List Estate
       | some st =>
           cases st <;> dsimp only <;> omega
 
-/-- 回退金额不超过遗产总额。 -/
+/-- 回退金额不超过所列部分的金额合计。 -/
 theorem fallbackAmount_le_total (facts : List BeneficiaryFacts) (parts : List EstatePart) :
     fallbackAmount facts parts ≤ totalAmount parts := by
   have := summarize_partition facts parts
   unfold fallbackAmount at *
   omega
 
-/-- 全部有效处分且事实均确认不成立、没有无效与未处分部分时，回退金额为零。 -/
+/-- 所有所列部分均判定为确认不回退（`some .negated`）时，回退金额为零。 -/
 theorem fallbackAmount_zero_of_all_negated (facts : List BeneficiaryFacts)
     (parts : List EstatePart)
     (h : ∀ p ∈ parts, fallbackStatus? facts p = some .negated) :
@@ -297,7 +300,7 @@ theorem fully_disposed_valid_no_fallback :
       pendingAmount [f1, f2] parts = 0 := by
   decide
 
-/-- 部分未处分：600 元有效处分部分仍按遗嘱，100 元未处分部分回退法定继承。 -/
+/-- 部分未处分：900 元有效处分部分仍按遗嘱，100 元未处分部分回退法定继承。 -/
 theorem partly_undisposed_scope :
     let f : BeneficiaryFacts := ⟨1, .heir, .negated, .negated, .negated⟩
     let parts : List EstatePart :=
@@ -344,8 +347,10 @@ theorem individual_grounds_sufficient :
         (.disposition 1 .legatee 100) = some .established := by
   decide
 
-/-- 数份有效遗嘱内容冲突且无法确定唯一后者并非第 1154 条列举情形：
-在其余三项事由均确认否定、且不属于无效或未处分部分时，指定受益人的部分不回退法定继承。 -/
+/-- 在指定受益人已确定且三项事由均确认否定的前提下，指定受益人的部分不回退法定继承。
+数份有效遗嘱内容冲突且无法确定唯一后者并非第 1154 条列举情形；但本定理的输入只有
+三项事由状态，并不包含“冲突遗嘱”字段，也不判定冲突遗嘱本身的效力或受益人归属，
+该冲突是否属于第 1154 条列举情形及受益人归属留作外部法律判断。 -/
 theorem conflicting_wills_not_listed_fallback :
     let f : BeneficiaryFacts := ⟨1, .heir, .negated, .negated, .negated⟩
     fallbackStatus? [f] (.disposition 1 .heir 80000) = some .negated ∧
@@ -371,7 +376,7 @@ open CnLaw.LawSource
     (⟨⟨.registered "cn_03_001", "2020-05-28", .ordinary 1154, "1"⟩,
       "有下列情形之一的，遗产中的有关部分按照法定继承办理："⟩)
     "第1154条列举五项情形时，遗产中的有关部分按照法定继承办理；其余部分仍按遗嘱或遗赠处理。"
-    "五项事由是封闭清单：多份有效遗嘱冲突未决不属于列举情形。事实状态由外部认定，身份记录缺失或冲突时返回 none；仅判断哪些有关部分回退法定继承，不计算法定继承份额。"
+    "五项事由是封闭清单：多份有效遗嘱冲突未决不属于列举情形；该冲突本身的效力与受益人归属属外部法律判断，模型仅在受益人已确定且三项事由均确认否定时不回退。分区守恒以所列 parts 互斥且穷尽全部遗产为输入前提，否则三分量仅等于所列 parts 的金额合计。事实状态由外部认定，身份记录缺失或冲突时返回 none；仅判断哪些有关部分回退法定继承，不计算法定继承份额。"
     (fallbackStatus?, fallbackAmount, retainedAmount, pendingAmount)
     (methods := [.literal, .systematic])
     (supporting := [{ source := civil1154Full, role := .relatedProvision, scopeNote := "第1154条完整五项列举文本，作为逐项投影词项来源。" }])
