@@ -177,6 +177,14 @@ def Cursor.frame (c : Cursor selected) : Option (Frame selected) := do
   return ⟨subject, predicate, ← predicate.role .obj⟩
 
 abbrev Bindings := List SourcePayloadBinding
+instance : RuleEffect Bindings where
+  extract values :=
+    match values.filter (fun binding => match binding.meaning with
+      | some (.modality _) | some (.simpleEffect _) | some (.relationalEffect ..) => true
+      | _ => false) with
+    | [effect] => some [effect]
+    | _ => none
+
 abbrev Registry (E : Type) := Archive E Label Bindings
 
 private inductive Definition where
@@ -207,17 +215,19 @@ private def definitions (articles : List (Article E Label Bindings)) : Definitio
             table := table.addBinding key a.symbols name (.alias target view)
   return table
 
-private def resolveAtom (table : Definitions) (caller : ProvisionId) (name : Lean.Name) :
-    Nat → Except Failure SourcePayloadBinding
+private def resolveAtom (table : Definitions) (caller : ProvisionId) (name : Lean.Name)
+    (visited : Std.TreeSet Lean.Name Lean.Name.cmp) : Nat → Except Failure SourcePayloadBinding
   | 0 => .error .conflict
   | fuel + 1 => do
+    if visited.contains name then throw .conflict
+    let visited := visited.insert name
     let options := table.getD name []
     let nearby := options.filter (·.1 == caller)
     match (if nearby.isEmpty then options else nearby) with
     | [] => throw .missingEvidence
     | [(_, .atom value)] => return value
     | [(owner, .alias target view)] =>
-      let value ← resolveAtom table owner target fuel
+      let value ← resolveAtom table owner target visited fuel
       if view == .unchanged then return value
       let some id := value.identity | throw .wrongSource
       match view with
@@ -225,13 +235,13 @@ private def resolveAtom (table : Definitions) (caller : ProvisionId) (name : Lea
       | .identity => return ⟨some name, some id, none, none⟩
       | .specific => return ⟨some name, none, some (.object id), none⟩
       | .category system =>
-        let some sys := (← resolveAtom table owner system fuel).identity | throw .wrongSource
+        let some sys := (← resolveAtom table owner system visited fuel).identity | throw .wrongSource
         return ⟨some name, none, some (.category sys id), none⟩
     | _ => throw .conflict
 
 private def resolveDefinition (table : Definitions) (caller : ProvisionId) (name : Lean.Name) :
     Except Failure Bindings := do
-  return [← resolveAtom table caller name (table.size + 1)]
+  return [← resolveAtom table caller name {} (table.size + 1)]
 
 def registry (reference : E → Option Edition.Reference)
     (corpus : ProvisionId → Edition.Reference → Option Site)

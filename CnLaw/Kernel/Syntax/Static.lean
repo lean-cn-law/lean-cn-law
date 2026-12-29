@@ -313,15 +313,19 @@ theorem evaluate_of_plan (hit : Hit s name) (plan : CompiledCondition Facts)
   rw [evaluate, h]
   rfl
 
+/-- A generic payload is not automatically an eligible rule effect. -/
+class RuleEffect (V : Type) where
+  extract : V → Option V
+
 /-- Only the selected node supplies the effect. The rule and the trigger
 share the same selection and admit arbitrary fact assignments. -/
-def rule (hit : Hit s name) : Except ConditionError (RulePair.Rule Facts Value FactStatus) := do
-  let some effect := hit.node.row.value | throw .incompatibleEffects
+def rule [RuleEffect Value] (hit : Hit s name) : Except ConditionError (RulePair.Rule Facts Value FactStatus) := do
+  let some effect := hit.node.row.value.bind RuleEffect.extract | throw .incompatibleEffects
   let plan ← scopeAt hit
   return plan.premise.toRule effect (exceptionPlan := plan.exceptionPlan)
 
-theorem rule_active (hit : Hit s name) (effect : Value) (facts : Facts)
-    (he : hit.node.row.value = some effect) :
+theorem rule_active [RuleEffect Value] (hit : Hit s name) (effect : Value) (facts : Facts)
+    (he : hit.node.row.value.bind RuleEffect.extract = some effect) :
     (rule hit).map (fun r => r.activeStatus facts) = evaluate hit facts := by
   unfold rule evaluate interpret
   rw [he]
@@ -344,14 +348,14 @@ inductive Field (Grammar Value : Type) : Type → Type where
   | grammar : Field Grammar Value Grammar
   | value : Field Grammar Value (Option Value)
   | condition : Field Grammar Value (Except ConditionError (CompiledCondition Facts))
-  | norm : Field Grammar Value (Except ConditionError (RulePair.Rule Facts Value FactStatus))
+  | norm [RuleEffect Value] : Field Grammar Value (Except ConditionError (RulePair.Rule Facts Value FactStatus))
 
 def project (hit : Hit s name) : {α : Type} → Field Grammar Value α → α
   | _, .source => evidence hit
   | _, .grammar => hit.node.row.grammar
   | _, .value => hit.node.row.value
   | _, .condition => interpret hit
-  | _, .norm => rule hit
+  | _, @Field.norm _ _ inst => letI := inst; rule hit
 
 def read {α : Type} (selected : Selected archive key) (fieldName : Lean.Name)
     (field : Field Grammar Value α) : Except Failure α :=

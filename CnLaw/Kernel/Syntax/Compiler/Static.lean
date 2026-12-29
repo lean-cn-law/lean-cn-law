@@ -73,7 +73,7 @@ def bound (f : Fields) (key : Name) (ty : Option Term) (value : Term) :
         | _ => pure ()
   if ty.isNone && value.raw.isIdent then
     let target := value.raw.getId
-    if (← Macro.resolveGlobalName target).isEmpty then
+    unless (← Macro.resolveGlobalName target).any (·.2.isEmpty) do
       let edge ← if target.getPrefix.isAnonymous then
         `(Link.descendant $(quote key) $(quote (key.getPrefix ++ target)))
       else `(Link.alias $(quote key) $(quote target))

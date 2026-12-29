@@ -293,6 +293,7 @@ private def checkLocal : Bool := Id.run do
   let .ok wrong := query s `predication.bad | return false
   let .ok child := right.cursor.descendant `predication.indirect | return false
   let .error .wrongSource := wrong.cursor.descendant `predication.bad | return false
+  let .error .incompatibleEffects := rule o | return false
   let .ok result := c.cursor.attribution o.cursor [p.cursor] | return false
   let .error .wrongSource := c.cursor.attribution p.cursor [o.cursor] | return false
   let .error .wrongSource := c.cursor.attribution o.cursor [child] | return false
@@ -359,5 +360,25 @@ private def checkAliasViews : Bool := Id.run do
     (group.cursor.binding.bind (·.referent)) == some (.category ⟨"classification"⟩ ⟨"class"⟩)
 
 #guard checkAliasViews
+
+formalized_article future retained_from true where
+  | S numbered source 8 "2"
+    | NOUN source "2[1].1" retained_from true through true
+        source "2[1].2" retained_from false through false
+      | NOUN "甲"
+
+private def checkLife : Bool := Id.run do
+  let [sentence] := future.sentences | return false
+  let .ok cuts := future.plan sentence | return false
+  let .error .absent := cuts.treeAt false | return false
+  let .ok _ := cuts.treeAt true | return false
+  let .ok _ := cuts.audit | return false
+  let [word,phrase,root] := sentence.rows | return false
+  let missing := {phrase with labels := []}
+  let .ok bad := future.plan {sentence with rows := [word,missing,root]} | return false
+  let .error .missingEvidence := bad.audit | return false
+  return true
+
+#guard checkLife
 
 end StaticAscriptionFixture

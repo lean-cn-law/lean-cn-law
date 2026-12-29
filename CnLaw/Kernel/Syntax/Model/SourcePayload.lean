@@ -33,7 +33,7 @@ The arity, if specified, counts property operands, excluding the subject. -/
 inductive SourceOperation where
   | conjunction | disjunction | negation | booleanComplement
   | attribution (arity : Option Nat := none)
-  | inProvision
+  | inProvision | sameObject | exactOfficeHolders
   deriving DecidableEq, BEq
 
 /-- A value of a recognized, independent legal semantic type. This is

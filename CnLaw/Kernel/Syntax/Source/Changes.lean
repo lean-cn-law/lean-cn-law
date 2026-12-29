@@ -72,11 +72,16 @@ private def prepareAt (plan : List (TimedRow G V)) (ordinal : Nat) :
   let some tree := certify (← realize plan ordinal) | throw .invalidTree
   return tree
 
-def changes (domain : Edition.EditionOrdinals E) (plan : List (TimedRow G V)) :
+def changes (domain : Edition.EditionOrdinals E) (plan : List (TimedRow G V))
+    (scope : Option Interval := none) :
     Except Failure (Changes E G V) := do
   if domain.size == 0 then throw .missingEvidence
   if plan.isEmpty then throw .invalidTree
   let mut bounds : Std.TreeSet Nat := ({} : Std.TreeSet Nat).insert 0
+  if let some window := scope then
+    if window.last >= domain.size || window.first > window.last then throw .invalidTree
+    bounds := bounds.insert window.first
+    if window.last + 1 < domain.size then bounds := bounds.insert (window.last + 1)
   for entry in plan do
     for w in entry.window.toList ++ entry.labels.map Prod.fst do
       if w.last >= domain.size || w.first > w.last then throw .invalidTree
@@ -84,7 +89,10 @@ def changes (domain : Edition.EditionOrdinals E) (plan : List (TimedRow G V)) :
       if w.last + 1 < domain.size then bounds := bounds.insert (w.last + 1)
   let mut cuts := ({} : Std.TreeMap Nat (Thunk (Except Failure (Prepared G V))))
   for bound in bounds.toList do
-    cuts := cuts.insert bound (Thunk.mk fun _ => prepareAt plan bound)
+    if scope.all (·.contains bound) then
+      cuts := cuts.insert bound (Thunk.mk fun _ => prepareAt plan bound)
+    else
+      cuts := cuts.insert bound (Thunk.mk fun _ => .error .absent)
   return ⟨domain, cuts⟩
 
 def Changes.treeAt (changes : Changes E G V) (edition : E) : Except Failure (Prepared G V) := do
@@ -157,6 +165,12 @@ private def choose {α : Type} (values : List (Interval × α)) (i : Nat) : Exce
   | [(_, x)] => .ok x
   | _ => .error .conflict
 
+/-- Audit the tree only within its declared life. Earlier editions of
+the same instrument need not assign item numbers to a future sentence. -/
+def Article.plan (a : Article E G V) (s : Sentence G V) : Except Failure (Changes E G V) := do
+  if a.scope.last >= a.domain.size || s.scope.last >= a.domain.size then throw .invalidTree
+  changes a.domain s.rows (some ⟨max a.scope.first s.scope.first, min a.scope.last s.scope.last⟩)
+
 /-- The independent position witness is keyed by stable sentence and
 edition. Neither the text nor the source digest comes from the tree. -/
 def Article.entries (a : Article E G V) (pin : ProvisionId → E → Option Site) :
@@ -178,7 +192,7 @@ def Article.entries (a : Article E G V) (pin : ProvisionId → E → Option Site
       if site.source.provision.law != .registered a.instrument then throw Failure.wrongSource
       if site.position.article != number || site.address != path then throw Failure.wrongSource
       pure site
-    entries := ⟨key, Thunk.mk fun _ => changes a.domain s.rows, declared⟩ :: entries
+    entries := ⟨key, Thunk.mk fun _ => a.plan s, declared⟩ :: entries
   return entries.reverse
 
 end CnLaw.Syntax.Static

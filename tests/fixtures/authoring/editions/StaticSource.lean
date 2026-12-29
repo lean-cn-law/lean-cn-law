@@ -5,6 +5,8 @@ namespace StaticSourceFixture
 
 open CnLaw CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static
 
+local instance : RuleEffect Nat where extract := some
+
 private def key : ProvisionId := ⟨"persistent"⟩
 private def old : Edition.Reference := ⟨"instrument", "initial"⟩
 private def later : Edition.Reference := ⟨"instrument", "later"⟩
