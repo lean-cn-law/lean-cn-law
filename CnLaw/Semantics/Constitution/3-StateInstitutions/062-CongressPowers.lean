@@ -1,6 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
 import CnLaw.Semantics.Constitution.EditionRegistry
-import CnLaw.Kernel.Syntax.Model.ScopedMembers
 
 /-!
 # 全国人民代表大会的明列职权及其他职权

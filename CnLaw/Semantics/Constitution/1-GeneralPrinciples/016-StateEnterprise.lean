@@ -1,6 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
 import CnLaw.Semantics.Constitution.EditionRegistry
-import CnLaw.Kernel.Syntax.Query.Effects
 
 /-!
 # 宪法总纲：国有企业经营自主与民主管理
