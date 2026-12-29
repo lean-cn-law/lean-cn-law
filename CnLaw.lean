@@ -10,6 +10,7 @@ import CnLaw.Kernel.Entity.Objects
 import CnLaw.Kernel.Entity.OfficeHolding
 import CnLaw.Kernel.Entity.Organization
 import CnLaw.Kernel.Entity.OrganizationIdentity
+import CnLaw.Kernel.Entity.RelationEvidence
 import CnLaw.Kernel.Fault
 import CnLaw.Kernel.Index
 import CnLaw.Kernel.Interpretation
