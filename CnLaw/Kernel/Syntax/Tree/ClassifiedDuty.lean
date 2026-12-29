@@ -10,6 +10,7 @@ structure SubjectClass (s : Selected db key) where
   private mk ::
   head : Cursor s
   category : ObjectId
+  qualifier : Option (Cursor s × ObjectId)
   branches : List (Cursor s × ObjectId)
 
 structure ClassifiedDuty (s : Selected db key) where
@@ -33,10 +34,22 @@ def Cursor.subjectClasses [DecidableEq E] (subject : Cursor s) :
   for _ in [:subject.id - subject.node.start + 1] do
     let (node,inherited) :: tail := stack | break
     stack := tail
-    let some parts := node.children | throw .invalidTree
+    let some outer := node.children | throw .invalidTree
+    let (qualifier,parts) ← match outer with
+      | [prefixNode,body] => do
+        if prefixNode.node.row.grammar.category == .lex .PROPN &&
+            body.node.row.grammar.category == .lex .NOUN &&
+            (body.children.bind List.head?).any universal then
+          unless [none,some UD.DepRel.nmod,some .compound].contains prefixNode.node.row.grammar.dependency &&
+              body.node.row.grammar.dependency.isNone && prefixNode.node.children.isEmpty do
+            throw .wrongSource
+          let some inner := body.children | throw .invalidTree
+          pure (some (prefixNode,← prefixNode.objectId),inner)
+        else pure (none,outer)
+      | _ => pure (none,outer)
     let hasQuantifier := parts.head?.any universal
     if let some group := node.coordination <|> node.universalGroup then
-      unless group.modifiers.isEmpty do throw .wrongSource
+      unless qualifier.isNone && group.modifiers.isEmpty do throw .wrongSource
       stack := group.members.map (·,inherited || hasQuantifier) ++ stack
       continue
     unless hasQuantifier || inherited do throw .missingEvidence
@@ -59,7 +72,7 @@ def Cursor.subjectClasses [DecidableEq E] (subject : Cursor s) :
           return (h, ← h.objectId)
       | _ => throw .conflict
     unless (category :: branches.map Prod.snd).Nodup do throw .conflict
-    result := (⟨head,category,branches⟩ : SubjectClass s) :: result
+    result := (⟨head,category,qualifier,branches⟩ : SubjectClass s) :: result
   unless stack.isEmpty && !result.isEmpty && (result.map (·.category)).Nodup do throw .conflict
   return result.reverse
 
@@ -77,13 +90,16 @@ def Predication.classifiedDuty [DecidableEq E] (frame : Predication s) :
   unless !objects.isEmpty && objects.Nodup do throw .conflict
   return ⟨frame,← frame.predicate.objectId,classes,targets,objects⟩
 
+private def SubjectClass.body (c : SubjectClass s) : ObjectId :=
+  (c.qualifier.map Prod.snd).getD c.category
+
 def SubjectClass.demand (c : SubjectClass s) (event : T) (actor : ObjectId) : FactKey T :=
-  ⟨s.record.site,c.head.id,event,.membership actor c.category c.category⟩
+  ⟨s.record.site,c.head.id,event,.membership actor c.body c.category⟩
 
 def SubjectClass.branch? (c : SubjectClass s) (event : T) (actor branch : ObjectId) :
     Option (FactKey T) := do
   let [(node,_)] := c.branches.filter (·.2 == branch) | none
-  return ⟨s.record.site,node.id,event,.membership actor c.category branch⟩
+  return ⟨s.record.site,node.id,event,.membership actor c.body branch⟩
 
 /-- Aggregate observations for the same person and event. An explicit
 negative for the whole class conflicts with a positive specialization. -/
@@ -91,7 +107,7 @@ def SubjectClass.status [DecidableEq T] (c : SubjectClass s) (event : T)
     (actor : ObjectId) (facts : Observations T) : FactStatus := Id.run do
   let key := c.demand event actor
   let branch := FactStatus.any (c.branches.map fun (node,id) =>
-    (FactKey.mk s.record.site node.id event (.membership actor c.category id)).read facts)
+    (FactKey.mk s.record.site node.id event (.membership actor c.body id)).read facts)
   if !facts.any (·.1 == key) then
     return if c.branches.isEmpty then .undetermined else branch
   match key.read facts, branch with
@@ -114,5 +130,39 @@ theorem ClassifiedDuty.established_iff [DecidableEq T] (rule : ClassifiedDuty s)
     rule.status event actor force facts = .established ↔ force = .established ∧
       ∃ c ∈ rule.classes, c.status event actor facts = .established := by
   simp [status, FactStatus.and_eq_established_iff, FactStatus.any_eq_established_iff]
+
+/-- A class-wide adjectival assertion. The applicable domain, relation
+and quantification each come from a distinct source occurrence. -/
+structure UniversalProperty (s : Selected db key) where
+  private mk ::
+  subject : SubjectClass s
+  property : Cursor s
+  relation : ObjectId
+
+def Cursor.universalProperty [DecidableEq E] (root : Cursor s) :
+    Option (UniversalProperty s) := do
+  let [subject,description,stop] ← root.children | none
+  guard (subject.node.row.grammar.category == .lex .NOUN &&
+    [none,some UD.DepRel.nsubj].contains subject.node.row.grammar.dependency &&
+    description.node.row.grammar.category == .lex .ADJ &&
+    description.node.row.grammar.dependency.isNone &&
+    stop.node.row.grammar.category == .lex .PUNCT)
+  let [subjectClass] ← subject.subjectClasses.toOption | none
+  let [each,property] ← description.children | none
+  guard (each.node.row.grammar.category == .lex .ADV &&
+    (← each.binding).meaning == some (.quantifier .universal) &&
+    property.node.row.grammar.category == .lex .ADJ &&
+    property.node.row.grammar.dependency.isNone)
+  return ⟨subjectClass,property,← property.identity⟩
+
+def UniversalProperty.apply [DecidableEq T] (rule : UniversalProperty s) (event : T)
+    (person : ObjectId) (facts : Observations T) : Option (PropertyAttribution ObjectId ObjectId) :=
+  if rule.subject.status event person facts == .established then some ⟨person,rule.relation⟩ else none
+
+theorem UniversalProperty.applies_iff [DecidableEq T] (rule : UniversalProperty s) (event : T)
+    (person : ObjectId) (facts : Observations T) :
+    rule.apply event person facts = some ⟨person,rule.relation⟩ ↔
+      rule.subject.status event person facts = .established := by
+  simp [UniversalProperty.apply]
 
 end CnLaw.Syntax.Static

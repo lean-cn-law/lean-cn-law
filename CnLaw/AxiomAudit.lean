@@ -389,6 +389,7 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.validate_exact
 -- CnLaw.Kernel.Syntax.Tree.ClassifiedDuty
 #print axioms CnLaw.Syntax.Static.ClassifiedDuty.established_iff
+#print axioms CnLaw.Syntax.Static.UniversalProperty.applies_iff
 -- CnLaw.Kernel.Syntax.Tree.Collective
 #print axioms CnLaw.Syntax.Static.Collective.ballot_known
 #print axioms CnLaw.Syntax.Static.Collective.wrong_action
