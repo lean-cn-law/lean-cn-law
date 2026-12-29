@@ -160,7 +160,15 @@ private def verdicts4 (base : Snapshot) := reviewedVerdicts article4 reviews4 ba
   let protectedGroup := (← (query s `ethnicConductBans.protectedCommunity).toOption).cursor
   let link ← (protectedGroup.resolve `ethnicEquality.communityTerm).toOption
   let universal := (← (query s `ethnicConductBans.targetScope).toOption).cursor
-  guard (target.modality == some .prohibition && scope.node.row.grammar.dependency == some .nmod &&
+  let targeting := (← (query s `ethnicConductBans.targetedModality).toOption).cursor
+  let division := (← (query s `ethnicConductBans.divisionModality).toOption).cursor
+  let acts := (← (query s `ethnicConductBans.divisionRule).toOption).cursor
+  let first ← targeting.parent?
+  let second ← division.parent?
+  guard (targeting.modality == some .prohibition && division.modality == some .prohibition &&
+    first.id < second.node.start && (← target.parent?).id == first.id &&
+    second.node.start ≤ acts.node.start && acts.id < second.id &&
+    scope.node.row.grammar.dependency == some .nmod &&
     scope.node.start ≤ universal.id && universal.id < protectedGroup.id && protectedGroup.id < scope.id &&
     (← universal.binding).meaning == some (.quantifier .universal) &&
     link.origin.identity.map (·.key) == some "cn.constitution.art4.ethnicCommunities" &&

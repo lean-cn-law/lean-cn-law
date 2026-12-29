@@ -1447,6 +1447,7 @@ import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousEcon
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousLegislation
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousPowers
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousPublicAdministration
+import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousReading
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousRepresentation
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputiesAndPowers
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.DeputySupervision

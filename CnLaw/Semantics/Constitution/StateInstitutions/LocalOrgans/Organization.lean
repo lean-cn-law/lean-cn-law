@@ -1,3 +1,4 @@
+import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousReading
 import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Establishment
 import CnLaw.Kernel.Entity.OrganizationIdentity
@@ -446,13 +447,7 @@ example : grassrootsCommitteeScope localGovernmentType none = .undetermined := b
   if ethnicAutonomousAreas.contains unit then [localCongressType,localGovernmentType] else []
 
 @[legal_model] def autonomousOrganTypesBinding : LegalModel (Unit → List OrgType) :=
-  ⟨{ source := constitutionFamily.source .amended2018 112 "1" "民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。"
-     methods := [.literal,.systematic]
-     conclusion := "自治区、自治州、自治县的自治机关就是其中人民代表大会和人民政府。"
-     scopeNote := "组成类别相同不等于具体自治权相同；各地的具体法律及权限依第115条等另核。"
-     supporting := [⟨ethnicAutonomousAreasBinding.reading.source,.relatedProvision,"第30条确认民族自治地方范围。 "⟩,
-      ⟨localCongressClass.reading.source,.relatedProvision,"统一人大类别。 "⟩,
-      ⟨localGovernmentClass.reading.source,.relatedProvision,"统一政府类别。 "⟩] }, autonomousOrganTypes⟩
+  ⟨autonomousOrganTypesReading, autonomousOrganTypes⟩
 
 /-- “自治机关”是本条赋予相应人大、政府的法定组织角色类别，
 不是当地另行设立的第三个机关。具体角色成员由上面的函数生成。 -/
