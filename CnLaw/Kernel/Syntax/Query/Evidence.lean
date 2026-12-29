@@ -1,3 +1,4 @@
+import CnLaw.Kernel.Syntax.Query.Evidence.Member
 import CnLaw.Kernel.Syntax.Query.ConditionCompiler
 import Std.Data.HashMap.Lemmas
 
@@ -892,12 +893,6 @@ instance : ConditionEvidence ScopedPredicateEvidence (ObjectId → FactStatus) w
   reader source _ key := source.scopedPredicateReader key
   input source _ observations _ := source.objectObservationInput observations
 
-/-- Read evidence for a member of the selected source binding. The caller
-supplies the meaning of absence, since some source lists leave cases open. -/
-def Observation.onMember [BEq Member] (members : List Member) (requested : Member)
-    (read : Member → FactStatus) (outside : FactStatus := .negated) : FactStatus :=
-  if members.contains requested then read requested else outside
-
 /-- Evidence belongs to its recorded witness. The case may supply a
 domain-specific identity relation; a different or missing witness cannot
 decide the requested fact. -/
@@ -916,14 +911,6 @@ abbrev Observation.OutcomeQuery (Context Evidence Effect : Type) :=
 /-- Keep applicability visible even when no effect has been established. -/
 def Observation.conclusion (status : FactStatus) (effect : Effect) : FactStatus × Option Effect :=
   (status, Observation.whenEstablished status effect)
-
-/-- The selected rule supplies both its scope members and applicability.
-A request outside a closed scope cannot be established by case evidence.
-Keep the rule application transparent to the authoring dependency check. -/
-abbrev Observation.ruleOnMember [BEq Member] (rule : RulePair.Rule Facts Effect FactStatus)
-    (members : Effect → List Member) (requested : Member)
-    (facts : Member → Facts) : FactStatus :=
-  Observation.onMember (members rule.effect) requested (fun member => rule.activeStatus (facts member))
 
 /-- A closed right or duty may cover a source-derived member and ask for
 one separately observed qualification. -/
@@ -1369,7 +1356,7 @@ private theorem insertUniqueNominalExport_lookup
     Std.HashMap.getElem?_insert, Std.HashMap.contains_eq_isSome_getElem?]
   by_cases h : entry.1 == key
   · have names := eq_of_beq h
-    simp [h, names]
+    simp [names]
   · simp [h]
 
 /-- The actual indexed fold agrees with the one-key accumulator. This is

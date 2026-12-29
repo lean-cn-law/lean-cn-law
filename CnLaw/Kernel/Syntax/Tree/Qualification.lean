@@ -1,3 +1,4 @@
+import CnLaw.Kernel.Syntax.Query.Evidence.Member
 import CnLaw.Kernel.Syntax.Tree.Facts
 import CnLaw.Kernel.Syntax.Tree.Predication
 
@@ -406,5 +407,89 @@ def ConductCase.evaluate [DecidableEq T] (c : ConductCase s) (event : T)
     let keys := c.demands event actor target
     c.condition.evaluate fun field =>
       ((keys.lookup field).map (·.read facts)).getD .undetermined
+
+
+/-- A class-qualified ascription binds the qualifier and its category at
+one occurrence. The right or duty is distinct from the covered activity. -/
+structure PositionScope (s : Selected db key) where
+  private mk ::
+  holder : Cursor s
+  authority : ObjectId
+  category : ObjectId
+  head : ObjectId
+  kind : NKind
+  contents : List (AscribedContent s)
+  input : Lean.Name
+  plan : CompiledCondition Facts
+
+def Hit.positionScope {name : Lean.Name} (root : Hit s name) :
+    Except Failure (PositionScope s) := do
+  let some positions := root.cursor.ascriptions | throw .wrongSource
+  let first :: _ := positions | throw .missingField
+  let some contents := positions.mapM (·.content) | throw .missingField
+  unless positions.all (fun p => p.nominal.id == first.nominal.id && p.kind == first.kind)
+    do throw .conflict
+  unless (contents.map (·.action)).eraseDups.length == contents.length &&
+    (contents.map (·.identity)).eraseDups.length == contents.length &&
+    contents.all (fun c => !(contents.any (·.identity == c.action))) do throw .conflict
+  let some [authority,category] := first.holder.children | throw .wrongSource
+  unless authority.node.row.grammar.dependency == some .nmod &&
+    (← first.holder.nominalHead).id == category.id do throw .wrongSource
+  let some input := first.holder.node.row.input | throw .missingEvidence
+  let .ok plan := interpret root | throw .wrongSource
+  unless plan.inputs == [input] && (← query s input).id == category.id do throw .wrongSource
+  let some values := first.nominal.node.row.value | throw .missingField
+  let [head] := values.filterMap (·.identity) | throw .conflict
+  return ⟨first.holder,← authority.objectId,← category.objectId,head,first.kind,contents,input,plan⟩
+
+structure PositionReport where
+  kind : NKind
+  identity : ObjectId
+  eligible : FactStatus
+  incident : FactStatus
+
+namespace PositionScope
+
+omit [DecidableEq E] in
+def rule (p : PositionScope s) (force : FactStatus) : RulePair.Rule Facts (List ObjectId) FactStatus :=
+  p.plan.toRule (p.contents.map (·.identity)) (fun _ => [force])
+
+omit [DecidableEq E] in
+def membership (p : PositionScope s) (event : T) (person : ObjectId) : FactKey T :=
+  ⟨s.record.site,p.holder.id,event,.membership person p.authority p.category⟩
+
+omit [DecidableEq E] in
+def demand (p : PositionScope s) (event : T) (person action : ObjectId) : Option (ObjectId × FactKey T) := do
+  let [c] := p.contents.filter (·.action == action) | none
+  return (c.identity,⟨s.record.site,c.occurrence.id,event,
+    .qualifiedRelation person action p.head c.identity⟩)
+
+omit [DecidableEq E] in
+/-- Eligibility does not certify a specific incident. Missing, conflicting
+and misaddressed observations remain unknown. -/
+def assess (p : PositionScope s) [DecidableEq T] (event : T) (person action : ObjectId)
+    (force : FactStatus) (observations : Observations T) :
+    Option PositionReport := do
+  let (identity,incident) ← p.demand event person action
+  let eligible := Observation.ruleOnMember (p.rule force) id identity fun _ k =>
+    if k == p.input then (p.membership event person).read observations else .undetermined
+  return ⟨p.kind,identity,eligible,eligible.and (incident.read observations)⟩
+
+omit [DecidableEq E] in
+/-- An established incident needs both applicability and the specific
+observation keyed by the selected action, person and event. -/
+theorem incident_iff (p : PositionScope s) [DecidableEq T] (event : T)
+    (person action right : ObjectId) (force : FactStatus) (facts : Observations T)
+    (key : FactKey T) (report : PositionReport)
+    (selected : p.demand event person action = some (right,key))
+    (found : p.assess event person action force facts = some report) :
+    report.incident = .established ↔
+      report.eligible = .established ∧ key.read facts = .established := by
+  simp [assess, selected] at found
+  subst report
+  exact FactStatus.and_eq_established_iff _ _
+
+end PositionScope
+
 
 end CnLaw.Syntax.Static

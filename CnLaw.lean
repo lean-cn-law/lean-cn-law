@@ -81,6 +81,7 @@ import CnLaw.Kernel.Syntax.Query.Conditions
 import CnLaw.Kernel.Syntax.Query.Effects
 import CnLaw.Kernel.Syntax.Query.Effects.Proofs
 import CnLaw.Kernel.Syntax.Query.Evidence
+import CnLaw.Kernel.Syntax.Query.Evidence.Member
 import CnLaw.Kernel.Syntax.Query.Evidence.Proofs
 import CnLaw.Kernel.Syntax.Query.Quantifiers
 import CnLaw.Kernel.Syntax.Query.SourceQueries

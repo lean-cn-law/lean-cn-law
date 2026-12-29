@@ -413,6 +413,7 @@ DO NOT hand-edit; regenerate with:
 -- CnLaw.Kernel.Syntax.Tree.Predication
 #print axioms CnLaw.Syntax.Static.BoundTarget.evaluate_established_iff
 -- CnLaw.Kernel.Syntax.Tree.Qualification
+#print axioms CnLaw.Syntax.Static.PositionScope.incident_iff
 #print axioms CnLaw.Syntax.Static.Qualification.excluded
 #print axioms CnLaw.Syntax.Static.ScopedDemand.established_iff
 #print axioms CnLaw.Syntax.Static.StatutoryDemand.established_iff

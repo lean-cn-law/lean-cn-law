@@ -38,32 +38,32 @@ formalized_article article35
         | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜言论、出版、集会、结社、游行、示威的
           | NOUN "言论" export_term speechTerm =>
               model speech : ObjectId := ⟨"cn.constitution.art35.speech"⟩ =>
-                model speechRight : CnLaw.LegalModel.NamedNormativePosition := { identity := ⟨"cn.constitution.art35.freedomOfSpeech"⟩, kind := .right } =>
+                model speechRight : PositionId := ⟨"cn.constitution.art35.freedomOfSpeech"⟩ =>
                 { explanation := "表达意见的内容或活动，不等于其法律保障。" }
           | PUNCT "、"
           | VERB "出版" .conj export_term publicationTerm =>
               model publication : ObjectId := ⟨"cn.constitution.art35.publication"⟩ =>
-                model publicationRight : CnLaw.LegalModel.NamedNormativePosition := { identity := ⟨"cn.constitution.art35.freedomOfPublication"⟩, kind := .right } =>
+                model publicationRight : PositionId := ⟨"cn.constitution.art35.freedomOfPublication"⟩ =>
                 { explanation := "出版活动，不等于出版自由本身。" }
           | PUNCT "、"
           | VERB "集会" .conj export_term assemblyTerm =>
               model assembly : ObjectId := ⟨"cn.constitution.art35.assembly"⟩ =>
-                model assemblyRight : CnLaw.LegalModel.NamedNormativePosition := { identity := ⟨"cn.constitution.art35.freedomOfAssembly"⟩, kind := .right } =>
+                model assemblyRight : PositionId := ⟨"cn.constitution.art35.freedomOfAssembly"⟩ =>
                 { explanation := "集会活动，不由此认定特定集会已经举行或获准。" }
           | PUNCT "、"
           | VERB "结社" .conj export_term associationTerm =>
               model association : ObjectId := ⟨"cn.constitution.art35.association"⟩ =>
-                model associationRight : CnLaw.LegalModel.NamedNormativePosition := { identity := ⟨"cn.constitution.art35.freedomOfAssociation"⟩, kind := .right } =>
+                model associationRight : PositionId := ⟨"cn.constitution.art35.freedomOfAssociation"⟩ =>
                 { explanation := "结社活动，不由此认定特定组织已经登记或成立。" }
           | PUNCT "、"
           | VERB "游行" .conj export_term processionTerm =>
               model procession : ObjectId := ⟨"cn.constitution.art35.procession"⟩ =>
-                model processionRight : CnLaw.LegalModel.NamedNormativePosition := { identity := ⟨"cn.constitution.art35.freedomOfProcession"⟩, kind := .right } =>
+                model processionRight : PositionId := ⟨"cn.constitution.art35.freedomOfProcession"⟩ =>
                 { explanation := "游行活动，与集会、示威分别识别。" }
           | PUNCT "、"
           | VERB "示威" .conj export_term demonstrationTerm =>
               model demonstration : ObjectId := ⟨"cn.constitution.art35.demonstration"⟩ =>
-                model demonstrationRight : CnLaw.LegalModel.NamedNormativePosition := { identity := ⟨"cn.constitution.art35.freedomOfDemonstration"⟩, kind := .right } =>
+                model demonstrationRight : PositionId := ⟨"cn.constitution.art35.freedomOfDemonstration"⟩ =>
                 { explanation := "示威活动，与集会、游行分别识别。" }
           | PART "的", { explanation := "六项并列活动一起限定自由。", value := .term politicalFreedoms.freedomHead }
         | NOUN "自由" =>
@@ -75,118 +75,99 @@ formalized_article article35
     | PUNCT "。"
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.History
+import CnLaw.Kernel.Syntax.Tree.Qualification
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivateProperty»
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«035-PoliticalFreedoms»
 
-open CnLaw CnLaw.Organization CnLaw.Syntax
-open CnLaw.Semantics.Constitution.PoliticalFreedoms
-
-private def sentences := article35.reviewProjection.get.sentences
-#guard sentences.length == 6
-#guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
-#guard sentences.all (fun row =>
-  row.source.quotation == "中华人民共和国公民有言论、出版、集会、结社、游行、示威的自由。")
-
-private def freedomRule := politicalFreedoms.entitlement
-#guard freedomRule.activeStatus (.established, .established) == .established
-#guard freedomRule.activeStatus (.established, .negated) == .negated
-#guard freedomRule.activeStatus (.negated, .established) == .negated
-#guard freedomRule.activeStatus (.established, .undetermined) == .undetermined
-#guard freedomRule.activeStatus (.undetermined, .established) == .undetermined
-
-#guard freedomRule.effect.map (·.key) == [
-  "cn.constitution.art35.freedomOfSpeech", "cn.constitution.art35.freedomOfPublication",
-  "cn.constitution.art35.freedomOfAssembly", "cn.constitution.art35.freedomOfAssociation",
-  "cn.constitution.art35.freedomOfProcession", "cn.constitution.art35.freedomOfDemonstration"]
-
-private def spanText (row : SentenceProjection) (bounds : Nat × Nat) : String :=
-  ((row.source.quotation.drop bounds.1).take (bounds.2 - bounds.1)).toString
-
-#guard sentences.all fun row =>
-  row.tree.constituentSpans.any fun modifier =>
-    spanText row modifier.span == "言论、出版、集会、结社、游行、示威的" &&
-    modifier.parent.isSome && row.tree.constituentSpans.any (fun head =>
-      spanText row head.span == "自由" && head.parent == modifier.parent)
-
-private def query := politicalFreedoms.model.expected.freedomFor
-#guard freedomRule.effect.all (fun freedom =>
-  query freedom .established (fun key =>
-    if key == politicalFreedoms.citizen then .established else .negated) == .established)
-#guard freedomRule.effect.all (fun freedom =>
-  query freedom .established (fun key =>
-    if key == politicalFreedoms.citizen then .undetermined else .established) == .undetermined)
-#guard query ⟨"unlisted-freedom"⟩ .established (fun _ => .established) == .negated
--- A caller-supplied rule may select a different effect at the same source.
--- Qualification must still follow the requested member of that actual rule.
-#guard freedomRule.effect.all fun right =>
-  let without := { freedomRule with effect := freedomRule.effect.filter (· != right) }
-  let only := { freedomRule with effect := [right] }
-  Observation.ruleOnMember without id right (fun _ => (.established, .established)) == .negated &&
-    Observation.ruleOnMember only id right (fun _ => (.established, .undetermined)) == .undetermined
-
-private def scopeEditions35 : List CnLaw.Semantics.Constitution.Edition :=
-  [.enacted1982, .amended1988, .amended1993, .amended1999, .amended2004, .amended2018]
-
-#guard scopeEditions35.all fun edition =>
-  (article35 edition).any fun sentence =>
-    sentence.model.quotation == politicalFreedoms.model.quotation &&
-    freedomRule.effect.all (fun item => query item .established (fun _ => .undetermined) == .undetermined) &&
-    query ⟨"unlisted-freedom"⟩ .established (fun _ => .established) == .negated
-
-#guard politicalFreedoms.termEntries.get.any (fun row => !row.declaresTerm && row.spelling == "公民")
-
-private def associations := politicalFreedoms.model.expected.freedomsByActivity
-#guard (politicalFreedoms.syntax.fieldOccurrence? ``politicalFreedoms.freedomsByActivity).any fun (_, owner) =>
-  String.join (owner.components.map (·.text)) == "有言论、出版、集会、结社、游行、示威的自由"
-#guard (clause_field politicalFreedoms.model.Shape.freedomsByActivity).select
-    { politicalFreedoms.model.expected with freedomsByActivity := [] } == []
-#guard associations.length == 6
-#guard associations.all (fun (freedom, activity) => freedom != activity)
-#guard associations.all (fun (_, activity) =>
-  query activity .established (fun _ => .established) == .negated)
-#guard ["言论", "出版", "集会", "结社", "游行", "示威"].all (fun word =>
-  politicalFreedoms.termEntries.get.any (fun row => row.declaresTerm && row.spelling == word))
-
-private def wordNames := ["言论", "出版", "集会", "结社", "游行", "示威"]
-#guard wordNames.all (fun word =>
-  politicalFreedoms.termEntries.get.any (fun row => row.declaresTerm &&
-    row.spelling == word ++ "自由" && row.sourceSegments.map (·.text) == [word, "自由"]))
-#guard (politicalFreedoms.termEntries.get.filter (fun row => row.declaresTerm &&
-  row.spelling == "言论自由")).all (fun row => row.sourceSegments.map (·.firstToken) == [3, 15])
-
-open CnLaw.Objects CnLaw.Semantics.Constitution
-#guard associations.map (·.2.key) == [
-  "cn.constitution.art35.speech", "cn.constitution.art35.publication",
-  "cn.constitution.art35.assembly", "cn.constitution.art35.association",
-  "cn.constitution.art35.procession", "cn.constitution.art35.demonstration"]
-#guard sentences.all fun row =>
-  let groups := row.tree.subtrees.map fun n => n.children.map (String.join ∘ Tree.tokens)
-  groups.contains ["中华人民共和国公民", "有言论、出版、集会、结社、游行、示威的自由", "。"] &&
-  groups.contains ["言论", "、", "出版", "、", "集会", "、", "结社", "、", "游行", "、", "示威", "的"]
-#guard wordNames.zipIdx.all fun (word, idx) =>
-  let terms := politicalFreedoms.termEntries.get.filter (·.declaresTerm)
-  terms.any (fun e => e.spelling == word && e.firstToken == 3 + 2 * idx && e.tokenCount == 1) &&
-  terms.any (fun e => e.spelling == word ++ "自由" &&
-    e.sourceSegments.map (·.firstToken) == [3 + 2 * idx, 15])
-
-private def holder35 : ObjectId := ⟨"case.speaker"⟩
-private def citizen35 (holder : ObjectId) (nation : ObjectId) (kind : ObjectId) : FactStatus :=
-  if holder == holder35 && nation == GeneralPrinciple.stateNature.subject &&
-     kind == PrivateProperty.protectListedOwnership.citizen then .established else .undetermined
-
-#guard associations.all fun (right, activity) =>
-  politicalFreedoms.freedomOf holder35 activity .established citizen35 == some (.right, right, .established) &&
-  politicalFreedoms.freedomOf ⟨"other"⟩ activity .established citizen35 == some (.right, right, .undetermined) &&
-  politicalFreedoms.freedomOf holder35 right .established citizen35 == none
-
--- 只有同一人、同一活动、同一场合、相应自由的个案证据才能作答。
-private def speechCase (act event : ObjectId) (status : FactStatus) :=
-  politicalFreedoms.protectionInCase holder35 act event .established citizen35
-    fun who occasion activity head right =>
-      if who == holder35 && occasion == ⟨"case.address"⟩ && activity == politicalFreedoms.speech &&
-        head == ⟨"cn.constitution.art35.politicalFreedoms"⟩ &&
-        right == ⟨"cn.constitution.art35.freedomOfSpeech"⟩ then status else .undetermined
-#guard [.established, .negated, .undetermined].all fun status =>
-  speechCase politicalFreedoms.speech ⟨"case.address"⟩ status == status
-#guard speechCase politicalFreedoms.publication ⟨"case.address"⟩ .established == .undetermined
-#guard speechCase politicalFreedoms.speech ⟨"other"⟩ .established == .undetermined
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Semantics.Constitution PoliticalFreedoms
+open CnLaw.Objects CnLaw.Organization GeneralPrinciple PrivateProperty
+private def inspectPositions (e : Edition) : Option Bool := do
+  let db ← (History.registryFor [article1,article13,article35]).toOption
+  let key := article35.key `politicalFreedoms
+  let s ← (db.atEdition key e).toOption
+  let root := (← (query s `politicalFreedoms).toOption).cursor
+  let expected := ["Speech","Publication","Assembly","Association","Procession","Demonstration"]
+  let positions ← root.ascriptions
+  let contents ← positions.mapM (·.content)
+  let shared := (← (query s `politicalFreedoms.generalFreedom).toOption).cursor
+  let subject ← root.role .nsubj
+  guard (positions.length == expected.length && positions.all (fun p =>
+    p.nominal.id == shared.id && p.holder.id == subject.id && p.kind == .right))
+  guard (contents.map (·.occurrence.spelling) == ["言论","出版","集会","结社","游行","示威"])
+  for (c,name) in contents.zip expected do
+    guard (c.action.key == "cn.constitution.art35." ++ name.decapitalize &&
+      c.identity.key == "cn.constitution.art35.freedomOf" ++ name)
+  let p ← (← (query s `politicalFreedoms).toOption).positionScope.toOption
+  guard (p.authority.key == "cn-prc" && p.category.key == "cn.constitution.citizen" &&
+    p.head.key == "cn.constitution.art35.politicalFreedoms" && p.kind == .right)
+  let person : ObjectId := ⟨"case.speaker"⟩
+  let member := p.membership 1 person
+  let rule := p.rule .established
+  guard (rule.effect == contents.map (·.identity) &&
+    Observation.ruleOnMember rule id ⟨"unlisted"⟩ (fun _ _ => .established) == .negated)
+  let states : List FactStatus := [.established,.negated,.undetermined]
+  for force in states do
+    for status in states do
+      guard ((p.rule force).activeStatus (fun _ => status) == force.and status)
+  let token := fun (c : Cursor s) =>
+    (s.record.tree.index.nodes.toList.take c.id).countP (·.children.isEmpty)
+  for ((c,name),i) in (contents.zip expected).zipIdx do
+    let leaf ← (s.term (`politicalFreedoms ++ Lean.Name.mkSimple (name.decapitalize ++ "Term"))).toOption
+    let term ← (s.term (`politicalFreedoms ++ Lean.Name.mkSimple (name.decapitalize ++ "FreedomTerm"))).toOption
+    guard (leaf.origin.id == c.occurrence.id && leaf.spelling == c.occurrence.spelling &&
+      term.spelling == leaf.spelling ++ "自由" && term.segments.map Cursor.id == [leaf.origin.id,shared.id] &&
+      term.segments.map token == [3 + 2*i,15])
+    let without := {rule with effect := rule.effect.filter (· != c.identity)}
+    let only := {rule with effect := [c.identity]}
+    guard (Observation.ruleOnMember without id c.identity (fun _ _ => .established) == .negated &&
+      Observation.ruleOnMember only id c.identity (fun _ _ => .undetermined) == .undetermined &&
+      (p.demand 1 person c.identity).isNone)
+    let (right,fact) ← p.demand 1 person c.action
+    guard (right == c.identity && fact.occurrence == c.occurrence.id &&
+      fact.role == .qualifiedRelation person c.action p.head right)
+    for status in states do
+      let facts := [(member,FactStatus.established),(fact,status)]
+      let report ← p.assess 1 person c.action .established facts
+      guard (report.identity == right && report.kind == .right && report.eligible == .established &&
+        report.incident == status)
+      let other ← p.assess 1 ⟨"other"⟩ c.action .established facts
+      guard (other.eligible == .undetermined)
+    for wrong in [{fact with instanceId := 2},{fact with occurrence := shared.id},
+        {fact with role := .qualifiedRelation person c.action p.head c.action},
+        {fact with role := .qualifiedRelation person right p.head right}] do
+      let report ← p.assess 1 person c.action .established [(member,.established),(wrong,.established)]
+      guard (report.eligible == .established && report.incident == .undetermined)
+    let conflict ← p.assess 1 person c.action .established
+      [(member,.established),(fact,.established),(fact,.negated)]
+    guard (conflict.incident == .undetermined)
+  let [sentence] := article35.sentences | none
+  let [first,second,_,_,_,_] := contents | none
+  let frame ← root.frame
+  let acl ← frame.object.role .acl
+  guard ((← root.children).map Cursor.spelling ==
+    ["中华人民共和国公民","有言论、出版、集会、结社、游行、示威的自由","。"] &&
+    (← frame.object.children).map Cursor.id == [acl.id,shared.id] &&
+    (← acl.children).map Cursor.spelling == ["言论","、","出版","、","集会","、","结社","、","游行","、","示威","的"])
+  let [_,p] ← first.occurrence.node.row.value | none
+  let [a,_] ← second.occurrence.node.row.value | none
+  let mutations : List (Nat × Row Label Bindings) :=
+    [(shared.id,{shared.node.row with value := none}),
+     (second.occurrence.id,{second.occurrence.node.row with value := some [a,p]}),
+     (second.occurrence.id,{second.occurrence.node.row with value := some [a]}),
+     (acl.id,{acl.node.row with grammar := {acl.node.row.grammar with dependency := some .obj}}),
+     (second.occurrence.id,{second.occurrence.node.row with grammar :=
+       {second.occurrence.node.row.grammar with dependency := some .obj}})]
+  for (i,row) in mutations do
+    let old ← sentence.rows[i]?
+    let bad := {article35 with sentences := [{sentence with rows := sentence.rows.set i {old with row}}]}
+    let alt ← (History.registryFor [article1,article13,bad]).toOption
+    let other ← (alt.atEdition key e).toOption
+    let hit ← (query other `politicalFreedoms).toOption
+    guard (other.record.site == s.record.site && !validate s other.record.site other.record.tree.rows &&
+      hit.cursor.ascriptions.isNone)
+  return true
+#guard History.supportedEditions.eraseDups.length == 6
+#guard History.supportedEditions.all fun e => inspectPositions e == some true
 CNLAW-END-TESTS -/
