@@ -275,9 +275,25 @@ private def Scope.active (plan : Scope) : CompiledCondition Facts :=
       plan.premise.inputs ++ exceptionPlan.inputs⟩
 
 private def scopeAt (hit : Hit s name) : Except ConditionError Scope := do
-  let mut stack : List (Use × Option Scope) := []
-  for i in List.range' hit.node.start (hit.id + 1 - hit.node.start) do
+  -- Walk backwards over postorder spans. An independent subtree occupies
+  -- one child slot but its own conditions belong to its own query.
+  let mut stop := hit.id + 1
+  let mut active := []
+  let mut excluded : Std.TreeMap Nat Nat := {}
+  for _ in List.range (stop - hit.node.start) do
+    if stop <= hit.node.start then break
+    let i := stop - 1
     let some node := s.record.tree.index.nodes[i]? | throw .invalidScope
+    active := (i, node) :: active
+    if i != hit.id && node.row.use == .independent then
+      excluded := excluded.insert node.start i
+      stop := node.start
+    else stop := i
+  let mut stack : List (Use × Option Scope) := []
+  for (i, node) in active do
+    if i != hit.id && node.row.use == .independent then
+      stack := (.independent, none) :: stack
+      continue
     let n := node.children.length
     let mut parts := []
     let mut exceptionPlan := none
@@ -292,6 +308,8 @@ private def scopeAt (hit : Hit s name) : Except ConditionError Scope := do
     if let some input := node.row.input then
       let some target := s.record.tree.index.named[input]? | throw (.unresolvedInput input)
       if target < node.start || target > i then throw .invalidScope
+      if let some (_, hi) := excluded.getEntryLE? target then
+        if target <= hi then throw .invalidScope
     let plan ← combine node.row parts
     if plan.isNone && exceptionPlan.isSome then throw .missingOperand
     let scope := plan.map fun premise => { premise, exceptionPlan : Scope }

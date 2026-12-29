@@ -139,6 +139,23 @@ private def rejectsOutsideInput : Bool :=
 
 #guard rejectsOutsideInput
 
+private def independentError := complex.set 5
+  {token `separate with use := .independent, input := some `outside}
+
+example (facts : Facts) : atPlan independentError `governing facts = atPlan complex `governing facts := by
+  rfl
+
+#guard match atPlan independentError `separate (fun _ => .established) with
+  | some (.error (.unresolvedInput `outside)) => true
+  | _ => false
+
+private def crossScope := complex.set 6
+  {shape := .branch 4, grammar := (), names := [`governing], input := some `separate}
+
+#guard match atPlan crossScope `governing (fun _ => .established) with
+  | some (.error .invalidScope) => true
+  | _ => false
+
 private def suppressedChild : Bool := Id.run do
   let plan : List (TimedRow Unit Nat) := [
     { row := token `a, requireLabel := true },
