@@ -6,7 +6,7 @@
 
 | 条文 | 判断与边界 | 证明 |
 | --- | --- | --- |
-| 第64条第1款 | 五类社会保险基金：基本养老、基本医疗、工伤、失业、生育保险基金。仅基本医疗保险基金与生育保险基金可以合并建账及核算；合并范围含其他险种（含三险以上混合）或非例外配对的，构成未分别建账、分账核算的违反；未合并不违反。建账核算与第66条预算编制使用相互独立的事实变量。 | `art64_five_funds`、`art64_accounting_exception`、`art64_accounting_non_exception_pair`、`art64_accounting_three_funds`、`art64_accounting_unknown_exception`、`art64_accounting_not_combined`、`art64_art66_independent_facts`、`fundCatalogTerms` |
+| 第64条第1款 | 五类社会保险基金：基本养老、基本医疗、工伤、失业、生育保险基金。仅基本医疗保险基金与生育保险基金可以合并建账及核算；合并范围含其他险种（含三险以上混合）或非例外配对的，构成未分别建账、分账核算的违反；未合并不违反。社会保险基金执行国家统一的会计制度，未执行即违反，不自行拟定会计制度内容。建账核算与第66条预算编制使用相互独立的事实变量。 | `art64_five_funds`、`art64_accounting_exception`、`art64_accounting_non_exception_pair`、`art64_accounting_three_funds`、`art64_accounting_unknown_exception`、`art64_accounting_not_combined`、`art64_unified_accounting_breach_iff`、`art64_unified_accounting_compliant_iff`、`art64_unified_accounting_unknown`、`art64_art66_independent_facts`、`fundCatalogTerms` |
 | 第64条第2款 | 社会保险基金专款专用，任何组织和个人不得侵占或者挪用；未专款专用、侵占或者挪用任一成立即违反。 | `art64_special_use_violation_iff`、`art64_special_use_clean_iff` |
 | 第64条第3款 | 基本养老保险基金逐步实行全国统筹，其他社会保险基金逐步实行省级统筹；具体时间、步骤由国务院规定，不判断是否已经达到，也不自设时间表。 | `art64_pooling_pension`、`art64_pooling_others` |
 | 第65条第1款 | 社会保险基金通过预算实现收支平衡；未通过预算实现收支平衡即违反。 | `art65_budget_balance_breach_iff` |

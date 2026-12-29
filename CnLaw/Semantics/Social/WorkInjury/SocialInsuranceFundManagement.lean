@@ -46,7 +46,7 @@ open CnLaw CnLaw.Organization
 
 @[legal_model] def fundCatalog : LegalModel (List FundKind) :=
   ⟨{ source := .inEdition ⟨"cn_06_020", "2018-12-29"⟩ 64 "1"
-       "社会保险基金包括基本养老保险基金、基本医疗保险基金、工伤保险基金、失业保险基金和生育保险基金。除基本医疗保险基金与生育保险基金合并建账及核算外，其他各项社会保险基金按照社会保险险种分别建账，分账核算。社会保险基金执行国家统一的会计制度。"
+       "社会保险基金包括基本养老保险基金、基本医疗保险基金、工伤保险基金、失业保险基金和生育保险基金。"
      methods := [.literal]
      conclusion := "五类社会保险基金：基本养老保险、基本医疗保险、工伤保险、失业保险、生育保险。"
      scopeNote := "只列五类社会保险基金；全国社会保障基金依第71条单设，不属于本条范围。"
@@ -65,7 +65,7 @@ theorem art64_five_funds :
 @[legal_model] def accountingRule :
     LegalModel (List FundKind → FactStatus → FactStatus) :=
   ⟨{ source := .inEdition ⟨"cn_06_020", "2018-12-29"⟩ 64 "1"
-       "社会保险基金包括基本养老保险基金、基本医疗保险基金、工伤保险基金、失业保险基金和生育保险基金。除基本医疗保险基金与生育保险基金合并建账及核算外，其他各项社会保险基金按照社会保险险种分别建账，分账核算。社会保险基金执行国家统一的会计制度。"
+       "除基本医疗保险基金与生育保险基金合并建账及核算外，其他各项社会保险基金按照社会保险险种分别建账，分账核算。"
      methods := [.literal]
      conclusion := "只有基本医疗保险基金与生育保险基金可以合并建账及核算；合并范围含其他险种或未落入例外的，认定未按险种分别建账、分账核算的违反。未合并建账核算时不构成违反。"
      scopeNote := "仅核建账、核算是否违反分别建账分账核算；与第66条预算编制使用独立事实，不共用一个布尔值。"
@@ -94,6 +94,28 @@ theorem art64_accounting_unknown_exception :
 theorem art64_accounting_not_combined (funds : List FundKind) :
     accountingRule.expected funds .negated = .negated := by
   simp [accountingRule, FactStatus.negated_and]
+
+/-- 第64条第1款第三句：社会保险基金执行国家统一的会计制度。 -/
+@[legal_model] def unifiedAccountingSystem : LegalModel (FactStatus → FactStatus) :=
+  ⟨{ source := .inEdition ⟨"cn_06_020", "2018-12-29"⟩ 64 "1"
+       "社会保险基金执行国家统一的会计制度。"
+     methods := [.literal]
+     conclusion := "社会保险基金须执行国家统一的会计制度；未执行即构成违反，已执行则不构成违反。"
+     scopeNote := "只核是否执行国家统一的会计制度，不自行拟定会计制度的具体内容，也不与建账核算规则（accountingRule）混为同一事实。"
+     externalFacts := ["是否执行国家统一的会计制度"] },
+   fun unified => unified.not⟩
+
+theorem art64_unified_accounting_breach_iff (u : FactStatus) :
+    unifiedAccountingSystem.expected u = .established ↔ u = .negated := by
+  simp [unifiedAccountingSystem, FactStatus.not_eq_established_iff]
+
+theorem art64_unified_accounting_compliant_iff (u : FactStatus) :
+    unifiedAccountingSystem.expected u = .negated ↔ u = .established := by
+  simp [unifiedAccountingSystem, FactStatus.not_eq_negated_iff]
+
+theorem art64_unified_accounting_unknown (u : FactStatus) (h : u = .undetermined) :
+    unifiedAccountingSystem.expected u = .undetermined := by
+  subst h; rfl
 
 /-- 第64条第2款：社会保险基金专款专用，任何组织和个人不得侵占或者挪用。 -/
 @[legal_model] def specialPurposeUse :
