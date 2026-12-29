@@ -188,4 +188,24 @@ def Collective.withBoundary (rule : Collective s) (field : Lean.Name) (kind : Th
   if valid : value.valid then return {rule with threshold := {rule.threshold with value,valid}}
   throw .invalidTree
 
+omit [DecidableEq E] in
+/-- For any selected ballot and valid observation, evaluation uses
+precisely the comparison on that occurrence and that population. -/
+theorem Collective.ballot_known (rule : Collective s) (matter target : ObjectId)
+    (population : Population) (key : DecisionKey)
+    (ballot : rule.route = .ballot population)
+    (requested : rule.demand matter target = some key)
+    (count total : Nat) (pos : 0 < total) (within : count ≤ total) :
+    rule.evaluate matter (some rule.body) rule.action target { counts := [(key,count,total)] } =
+      FactStatus.ofBool (rule.threshold.value.meets count total) := by
+  simp [Collective.evaluate, requested, observed, ballot,
+    Threshold.evaluate_known _ count total (Nat.ne_of_gt pos) within]
+  rfl
+
+omit [DecidableEq E] in
+theorem Collective.wrong_action (rule : Collective s) (matter target action : ObjectId)
+    (actor : Option ObjectId) (facts : DecisionEvidence) (wrong : action ≠ rule.action) :
+    rule.evaluate matter actor action target facts = .negated := by
+  simp [Collective.evaluate, wrong]
+
 end CnLaw.Syntax.Static

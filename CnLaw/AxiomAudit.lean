@@ -387,6 +387,9 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.evidence_exact
 #print axioms CnLaw.Syntax.Static.rule_active
 #print axioms CnLaw.Syntax.Static.validate_exact
+-- CnLaw.Kernel.Syntax.Tree.Collective
+#print axioms CnLaw.Syntax.Static.Collective.ballot_known
+#print axioms CnLaw.Syntax.Static.Collective.wrong_action
 -- CnLaw.Kernel.Syntax.Tree.Competition
 #print axioms CnLaw.Syntax.Static.designation_requires_effect
 #print axioms CnLaw.Syntax.Static.recordedRole_exact

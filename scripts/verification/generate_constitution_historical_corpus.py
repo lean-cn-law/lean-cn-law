@@ -63,6 +63,8 @@ for path in sorted((root / "CnLaw/Semantics/Constitution").rglob("[0-9][0-9][0-9
             if not sentences:
                 raise ValueError("no complete sentence rows")
             records[sentences].append(fixed[row["edition"]])
+            if any(str(int(p)) != str(p) or int(p) < 1 for p, _, _ in sentences):
+                raise ValueError("expected positive canonical paragraph labels")
             totals["sourceRows"] += len(sentences)
         actual = [edition for group in records.values() for edition in group]
         if sorted(actual) != sorted(fixed.values()):
@@ -73,7 +75,7 @@ for path in sorted((root / "CnLaw/Semantics/Constitution").rglob("[0-9][0-9][0-9
     groups = []
     for sentences, active_editions in records.items():
         terms = [
-            f'⟨"{paragraph}",{ordinal},{json.dumps(quotation, ensure_ascii=False)}⟩'
+            f'⟨{int(paragraph)},{ordinal},{json.dumps(quotation, ensure_ascii=False)}⟩'
             for paragraph, ordinal, quotation in sentences
         ]
         groups.append(f'([{",".join("." + e for e in active_editions)}],[{",".join(terms)}])')
@@ -93,7 +95,7 @@ namespace CnLaw.Semantics.Constitution.History
 open CnLaw CnLaw.Syntax.Static
 
 structure CorpusRow where
-  paragraph : String
+  paragraph : Nat
   sentence : Nat
   quotation : String
 
@@ -138,8 +140,8 @@ def indexed (article : Article Edition Label Bindings) (e : Edition) :
       | .paragraph _ => some localOrdinal
       | .sentence _ position _ => some position
       | .article => if sourceRows.length == 1 then some 1 else none
-    let [row] := sourceRows.filter (fun row => row.paragraph == label && row.sentence == ordinal) | none
-    let para ← label.toNat?
+    let [row] := sourceRows.filter (fun row => toString row.paragraph == label && row.sentence == ordinal) | none
+    let para := row.paragraph
     let id := article.key sentence.owner
     let site : Site := ⟨id,⟨snapshot,digest,number,[para,ordinal]⟩,address,
       LawSource.SourceText.inEdition ref number address.key row.quotation⟩
