@@ -159,9 +159,27 @@ structure Article (E G V : Type) where
   /-- Namespace for declaration lookup only. Never used as legal identity. -/
   symbols : Lean.Name := .anonymous
 
+/-- Legal keys use the printed source symbol, never the Lean namespace.
+Simple identifiers need no pretty-printer or escaping. Keeping this case
+transparent also lets the kernel check closed source witnesses. -/
+private def sourceSymbol (n : Lean.Name) : String :=
+  match n with
+  | .str .anonymous s =>
+    let cs := s.toList
+    if cs.head?.any (·.isAlpha) && cs.all (fun c => c.isAlphanum || c == '_')
+    then s else n.toString
+  | _ => n.toString
+
 def Article.key (a : Article E G V) (owner : Lean.Name) : ProvisionId :=
-  let localId := a.name.toString
-  ⟨s!"{a.instrument.length}:{a.instrument}{localId.length}:{localId}{owner}"⟩
+  let localId := sourceSymbol a.name
+  ⟨s!"{a.instrument.length}:{a.instrument}{localId.length}:{localId}{sourceSymbol owner}"⟩
+
+/-- Select a named historical edition without making an assertion of
+effect at a time. The archive must still identify and verify its source. -/
+def Archive.atEdition (db : Archive E G V) (key : ProvisionId) (edition : E) :
+    Except Failure (Selected db key) := do
+  let some ref := db.reference edition | throw .missingEvidence
+  select db key (.unique edition ref)
 
 private def choose {α : Type} (values : List (Interval × α)) (i : Nat) : Except Failure α :=
   match values.filter (·.1.contains i) with
@@ -180,7 +198,8 @@ edition. Neither the text nor the source digest comes from the tree. -/
 def Article.entries (a : Article E G V) (pin : ProvisionId → E → Option Site) :
     Except Failure (List (Entry E G V)) := do
   let valid := fun (w : Interval) => w.first ≤ w.last && w.last < a.domain.size
-  if a.instrument.trimAscii.isEmpty || a.name.isAnonymous then throw .wrongSource
+  -- Same predicate as trimAscii, without constructing a dependent slice.
+  if a.instrument.toList.all Char.isWhitespace || a.name.isAnonymous then throw .wrongSource
   if !valid a.scope || a.sentences.isEmpty then throw .invalidTree
   let mut entries : List (Entry E G V) := []
   for s in a.sentences do
