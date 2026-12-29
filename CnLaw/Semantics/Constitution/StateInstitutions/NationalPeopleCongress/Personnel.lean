@@ -1,7 +1,11 @@
+import CnLaw.Kernel.Syntax.Tree.Nominal
+import CnLaw.Kernel.Syntax.Tree.Operations
+import CnLaw.Semantics.Constitution.History
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«063-CongressRemoval»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»
 import CnLaw.Semantics.Constitution.Editions
-import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.Metadata.Declarations
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.PowerVocabulary
 
 /-!
@@ -19,25 +23,35 @@ import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Pow
 namespace CnLaw.Semantics.Constitution.CongressRemoval
 open CnLaw.Semantics.Constitution
 
-private def latestRemoval :=
-  (StateInstitution.removals.modelAt .amended2018).get (by decide +kernel)
+open CnLaw.Syntax.Static CnLaw.Objects GeneralPrinciple StateInstitution
 
-private def convertedRemoval : Option (Personnel.Action × List (List Personnel.Power)) :=
-  let model := latestRemoval
-  let (identity, _, action, groups) := model.expected
-  let converted : Option (Personnel.Action × List (List Personnel.Power)) := do
-    let act ← Personnel.Action.ofObjectId action
-    let members ← groups.mapM fun group => group.mapM fun (_, office) => do
-      return (⟨identity, act, ← Personnel.Office.ofObjectId office, none⟩ : Personnel.Power)
-    return (act, members)
-  converted
+private def convertedRemoval : Option (CnLaw.LegalModel
+    (ObjectId × CnLaw.NKind × Personnel.Action × List (List Personnel.Power))) := do
+  let db ← (History.registryFor [article1, article2, article62, article63]).toOption
+  let s ← (db.atEdition (article63.key `removals) .amended2018).toOption
+  let actor ← (← (query s `removals.congress).toOption).cursor.objectId.toOption
+  let mode ← (← (query s `removals.authorityMode).toOption).cursor.modality
+  let action ← Personnel.Action.ofObjectId (← (← (query s `removals.removeAction).toOption).cursor.identity)
+  guard (mode == .power && action == .remove)
+  let operation := (← (query s `removals.holders).toOption).cursor
+  let list := (← (query s `removals.offices).toOption).cursor
+  let members ← (operation.exactOfficeHolders list).toOption
+  let items ← list.children
+  let rows ← items.mapM fun item => do
+    let group := members.filter (·.item.id == item.id)
+    guard (!group.isEmpty)
+    group.mapM fun member => do
+      let office ← Personnel.Office.ofObjectId (← member.member.identity)
+      guard (member.owner.identity == some (Personnel.officeBody office))
+      return (⟨actor,action,office,none⟩ : Personnel.Power)
+  return ⟨{ source := s.record.site.source, methods := [.literal]
+            conclusion := "按原文各项读取罢免机关与职务。"
+            scopeNote := "列明罢免权限，不推定已罢免。" }, (actor,mode,action,rows)⟩
 
 @[legal_model]
 def current : CnLaw.LegalModel
-    (CnLaw.Organization.OrgId × CnLaw.NKind × Personnel.Action × List (List Personnel.Power)) :=
-  let model := latestRemoval
-  let result := convertedRemoval.get (by decide +kernel)
-  ⟨model.reading, (model.expected.1, model.expected.2.1, result.1, result.2)⟩
+    (ObjectId × CnLaw.NKind × Personnel.Action × List (List Personnel.Power)) :=
+  convertedRemoval.get (by decide +kernel)
 
 end CnLaw.Semantics.Constitution.CongressRemoval
 
@@ -60,39 +74,63 @@ theorem officeUniverse_complete (office : Office) : office ∈ officeUniverse :=
 
 open CnLaw.Syntax CnLaw.Objects
 
-/-- Legacy office vocabulary is a projection of each compiled clause.
-The nomination stays with its own clause, not the entire numbered item. -/
-@[legal_auxiliary "Project the selected office and nomination identities from the native model"]
-def selectionItemRoutesFor
-    (authority : NumberedAuthority NKind ObjectId SourcePayloadBinding ObjectId) : List (List Power) :=
-  authority.governedRows.filterMap fun (_, clauses) =>
-    let routes := clauses.flatMap fun clause =>
-      let nominees := clause.conditionIdentities.filterMap Nominator.ofObjectId
-      clause.actions.flatMap fun action =>
-        match Action.ofObjectId action with
-        | some .elect =>
-          if nominees.isEmpty then
-            (clause.targetIdentities.filterMap Office.ofObjectId).map
-              (fun office => ⟨authority.actor, .elect, office, none⟩)
-          else []
-        | some .decideNominee =>
-          match nominees with
-          | [nominator] =>
-            (clause.targetIdentities.filterMap Office.ofObjectId).map
-              (fun office => ⟨authority.actor, .decideNominee, office, some nominator⟩)
-          | _ => []
-        | _ => []
-    if routes.isEmpty then none else some routes
+open CnLaw.Syntax.Static GeneralPrinciple StateInstitution
+
+private def roles {db : Registry Edition} {key} {s : Selected db key} {α : Type}
+    (roots : List (Cursor s)) (decode : ObjectId → Option α) : Option (List α) := do
+  let mut result := []
+  for root in roots do
+    for i in [root.node.start:root.id+1] do
+      let word ← Cursor.at? s i
+      unless word.node.children.isEmpty do continue
+      if let some role := word.identity.bind decode then result := role :: result
+  return result.reverse
+
+private def selectionForItem {db : Registry Edition} {key} {s : Selected db key}
+    (list child : Cursor s) (actor : ObjectId) : Option (List Power) := do
+  let mut routes := []
+  let rows := (s.record.tree.rows.drop child.node.start).take (child.id - child.node.start)
+  for row in rows do
+    unless row.grammar.category == .lex .VERB do continue
+    let .token _ := row.shape | continue
+    let identity := match row.value with
+      | some [value] => value.identity
+      | none => row.names.head?.bind fun n => (query s n).toOption.bind (·.cursor.identity)
+      | _ => none
+    let some action := identity.bind Action.ofObjectId | continue
+    let [name] := row.names | none
+    let address ← child.node.row.grammar.address
+    let item ← (list.powerItem address).toOption
+    let clause ← (item.action name).toOption
+    let nominees ← roles (clause.conditions ++ clause.qualifications) Nominator.ofObjectId
+    let nominee ← match action, nominees with
+      | .elect, [] => some none
+      | .decideNominee, [n] => some (some n)
+      | _, _ => none
+    let offices ← roles clause.arguments Office.ofObjectId
+    guard (!offices.isEmpty)
+    for office in offices do routes := (⟨actor,action,office,nominee⟩ : Power) :: routes
+  return routes.reverse
+
+@[legal_auxiliary "Read only the selected nomination and election clauses in their printed order"]
+def selectionItemRoutesFor (e : Edition) : Option (List (List Power)) := do
+  let db ← (History.registryFor [article1,article2,article62]).toOption
+  let s ← (db.atEdition (article62.key `powers) e).toOption
+  let list := (← (query s `powers.items).toOption).cursor
+  let actor ← (← (query s `powers.congress).toOption).cursor.objectId.toOption
+  let mut rows := []
+  for child in ← list.children do
+    let powers ← selectionForItem list child actor
+    if !powers.isEmpty then rows := powers :: rows
+  return rows.reverse
 
 @[legal_auxiliary "从正式条文树读取按印刷项分组的权能"]
 def selectionItemRoutes : List (List Power) :=
-  selectionItemRoutesFor (StateInstitution.powers.modelInEdition ⟨.amended2018, by decide⟩).expected
+  (selectionItemRoutesFor .amended2018).getD []
 
 @[legal_auxiliary "查询第六十二条 2018 年版的选择路线"]
 private def selectionRoutes : List Power := selectionItemRoutes.flatten
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 900000 in
 @[legal_auxiliary "以正式句树证明既有全域查询覆盖 2018 年职务"]
 private theorem selectionHasOffice :
     officeUniverse.all (fun office => (selectionRoutes.find? (·.office == office)).isSome) = true := by
@@ -121,10 +159,10 @@ abbrev selection : Office → Power := selectionForOffice
 
 
 private def selectionReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText :=
-    { source := (constitutionFamily.source .amended2018 62 "1.4" "（四）选举中华人民共和国主席、副主席；"), methods := [.literal]
+    { source := (editionFamily.source .amended2018 62 "1.4" "（四）选举中华人民共和国主席、副主席；"), methods := [.literal]
       conclusion := "全国人大按所列职务分别选举或根据特定提名人决定人选。"
       scopeNote := "提名须针对该次人选；决定人选不等同于任命生效。"
-      supporting := [⟨(constitutionFamily.source .amended2018 62 "1.5" "（五）根据中华人民共和国主席的提名，决定国务院总理的人选；根据国务院总理的提名，决定国务院副总理、国务委员、各部部长、各委员会主任、审计长、秘书长的人选；"),.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨(constitutionFamily.source .amended2018 62 "1.6" "（六）选举中央军事委员会主席；根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；"),.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨(constitutionFamily.source .amended2018 62 "1.7" "（七）选举国家监察委员会主任；"),.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨(constitutionFamily.source .amended2018 62 "1.8" "（八）选举最高人民法院院长；"),.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨(constitutionFamily.source .amended2018 62 "1.9" "（九）选举最高人民检察院检察长；"),.relatedProvision,"同一判断所涉独立条文。"⟩] }
+      supporting := [⟨(editionFamily.source .amended2018 62 "1.5" "（五）根据中华人民共和国主席的提名，决定国务院总理的人选；根据国务院总理的提名，决定国务院副总理、国务委员、各部部长、各委员会主任、审计长、秘书长的人选；"),.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨(editionFamily.source .amended2018 62 "1.6" "（六）选举中央军事委员会主席；根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选；"),.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨(editionFamily.source .amended2018 62 "1.7" "（七）选举国家监察委员会主任；"),.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨(editionFamily.source .amended2018 62 "1.8" "（八）选举最高人民法院院长；"),.relatedProvision,"同一判断所涉独立条文。"⟩, ⟨(editionFamily.source .amended2018 62 "1.9" "（九）选举最高人民检察院检察长；"),.relatedProvision,"同一判断所涉独立条文。"⟩] }
 
 @[legal_model] def selectionRouteModelBinding :=
   CnLaw.LegalModel.mk selectionReading (selectionForOffice, Power.nominationEvidence)
@@ -135,8 +173,6 @@ private def selectionReading : CnLaw.Interpretation.Reading CnLaw.LawSource.Sour
 def removalItemRoutes : List (List Power) :=
   CongressRemoval.current.expected.2.2.2
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 900000 in
 @[legal_auxiliary "由正式树核验 2018 年兼容查询覆盖全部职位值"]
 private theorem removalHasOffice :
     officeUniverse.all (fun office => (removalItemRoutes.flatten.find? (·.office == office)).isSome) = true := by

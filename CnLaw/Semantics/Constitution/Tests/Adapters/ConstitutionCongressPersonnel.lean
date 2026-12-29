@@ -36,8 +36,6 @@ private def selectionItem9Entries : List (String × List Power) :=
 private def selectionItemIndependentRows : List (List Power) :=
   [selectionItem4Entries, selectionItem5Entries, selectionItem6Entries, selectionItem7Entries, selectionItem8Entries, selectionItem9Entries].map (·.flatMap Prod.snd)
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 900000 in
 @[legal_auxiliary "一次核对所有编号项的短语配对与正式句树"]
 private theorem selectionItemRowsMatch : selectionItemIndependentRows = selectionItemRoutes := by
   decide +kernel
@@ -56,8 +54,6 @@ private def selectionEntries : List (String × List Power) :=
       ("选举最高人民法院院长",[⟨npcOrgId,.elect,.courtPresident,none⟩]),
       ("选举最高人民检察院检察长",[⟨npcOrgId,.elect,.procuratorGeneral,none⟩])]
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 900000 in
 @[legal_auxiliary "以一次内核核验确认独立选举与提名记录完整等于条文树"]
 private theorem selectionEntriesMatch :
     selectionEntries.flatMap Prod.snd = selectionItemIndependentRows.flatten := by decide
@@ -237,10 +233,8 @@ private def removalEntryGroups : List (List (String × List Power)) :=
 private def independentlyReviewedRemovals : List (List Power) :=
   removalEntryGroups.map (·.flatMap Prod.snd)
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 900000 in
 private theorem removalRowsMatch : independentlyReviewedRemovals = removalItemRoutes := by
-  rfl
+  decide +kernel
 
 /-- 第63条总句的罢免行为与各项对象共同作为解释依据，不把提名路线移入罢免。 -/
 @[legal_model] def removalPowers : CnLaw.LegalModel (List Power) :=
