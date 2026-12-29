@@ -140,6 +140,7 @@ def Cursor.relativeRelation (clause : Cursor s) (role : UD.DepRel) :
       parts.all (fun c => c.id == verb.id || c.id == arg.id ||
         c.node.row.grammar.category == .lex .PART) do throw .wrongSource
   return (verb,← arg.nominalHead)
+
 omit [DecidableEq E] in
 private def relative (noun : Cursor s) (role : UD.DepRel) :
     Except Failure (Cursor s × Cursor s) := do
@@ -165,6 +166,32 @@ def BoundTarget.scopedDemand (t : BoundTarget s) (event : T) : Except Failure (S
   return ⟨⟨site,joins.id,event,.relation actor (← joins.objectId) (← org.objectId)⟩,
     ⟨site,prescribes.id,event,.relation (← law.objectId) (← prescribes.objectId) limit⟩,
     ⟨site,t.member.id,event,.withinScope limit (← t.frame.predicate.objectId) member⟩⟩
+
+/-- An activity in a statutory range needs a qualifying subject, an
+applicable prescription, and coverage of this particular activity.
+None of these attest that the activity has already occurred. -/
+def Activity.scopedDemand (a : Activity s) (event : T) (actor : ObjectId) :
+    Except Failure (ScopedDemand T) := do
+  unless a.modal.modality == some .permission && a.predicate.node.row.input.isNone &&
+      a.subject.node.row.input.isSome do throw .wrongSource
+  let [scope] := a.distributed | throw .missingField
+  let g := scope.node.row.grammar
+  unless g.category == .lex .ADP && g.dependency == some .obl &&
+      scope.node.row.input.isSome do throw .wrongSource
+  let some parts := scope.children | throw .invalidTree
+  let [range] := parts.filter (·.node.row.grammar.category != .lex .ADP) | throw .conflict
+  unless range.node.row.grammar.category == .lex .NOUN &&
+      range.node.row.grammar.dependency == some .obl &&
+      range.operation.toOption == some .inProvision do throw .wrongSource
+  let some modifier ← range.nominalModifier .nmod | throw .missingField
+  let prescription ← modifier.nominalHead
+  let some law ← modifier.nominalModifier .nmod | throw .missingField
+  let category ← (← a.subject.nominalHead).objectId
+  let limit ← (← range.nominalHead).objectId
+  let site := s.record.site
+  return ⟨⟨site,a.subject.id,event,.membership actor category category⟩,
+    ⟨site,prescription.id,event,.relation (← law.objectId) (← prescription.objectId) limit⟩,
+    ⟨site,a.predicate.id,event,.withinScope limit (← a.predicate.objectId) actor⟩⟩
 
 omit [DecidableEq E] in
 /-- A nominal restriction denotes its head, not every example in its open

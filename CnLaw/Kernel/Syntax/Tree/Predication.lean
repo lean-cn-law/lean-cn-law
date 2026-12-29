@@ -46,7 +46,9 @@ private def governingModal (clause : Cursor s) : Option (Cursor s) := do
 object overrides an inherited one. An attachment or subordinate event
 cannot borrow its host's participants. Multiple modal scopes require
 a separate interpretation and are not silently collapsed. -/
-def Cursor.predication (verb : Cursor s) : Except Failure (Predication s) := do
+private def predicatePath {α : Type} (verb : Cursor s)
+    (finish : Cursor s → Option (Cursor s) → Option (Cursor s) → List (Cursor s) → Except Failure α) :
+    Except Failure α := do
   unless verb.node.children.isEmpty do throw .wrongSource
   let mut current := verb
   let mut object : Option (Cursor s) := none
@@ -64,11 +66,10 @@ def Cursor.predication (verb : Cursor s) : Except Failure (Predication s) := do
     if parent.node.row.grammar.category == .S then
       let [subject] := parts.filter (·.node.row.grammar.dependency == some .nsubj)
         | throw .missingField
-      let some target := object | throw .missingField
       if let some governor := governingModal parent then
         if modal.isSome then throw .conflict
         modal := some governor
-      return ⟨verb,subject,target,modal,scopes.reverse⟩
+      return ← finish subject object modal scopes.reverse
     if parts.any (·.node.row.grammar.dependency == some .nsubj) then throw .wrongSource
     match parts.filter (·.node.row.grammar.dependency == some .obj) with
     | [] => pure ()
@@ -87,6 +88,26 @@ def Cursor.predication (verb : Cursor s) : Except Failure (Predication s) := do
         modal := some part
     current := parent
   throw .invalidTree
+
+def Cursor.predication (verb : Cursor s) : Except Failure (Predication s) :=
+  predicatePath verb fun subject object modal scopes => do
+    let some target := object | throw .missingField
+    return ⟨verb,subject,target,modal,scopes⟩
+
+/-- A governed activity without a direct object. Its subject belongs to
+the embedded clause, not to the authority governing that clause. -/
+structure Activity (s : Selected db key) where
+  private mk ::
+  predicate : Cursor s
+  subject : Cursor s
+  modal : Cursor s
+  distributed : List (Cursor s)
+
+def Cursor.activity (verb : Cursor s) : Except Failure (Activity s) :=
+  predicatePath verb fun subject object modal scopes => do
+    if object.isSome then throw .wrongSource
+    let some operator := modal | throw .missingField
+    return ⟨verb,subject,operator,scopes⟩
 
 /-- A bound target retains its source occurrence. In particular, two
 objects governed by one verb need not have the same evidence. -/
