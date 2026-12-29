@@ -147,6 +147,7 @@ import CnLaw.Kernel.Syntax.Tree.ReflexiveRight
 import CnLaw.Kernel.Syntax.Tree.Relation
 import CnLaw.Kernel.Syntax.Tree.Retained
 import CnLaw.Kernel.Syntax.Tree.Retained.Proofs
+import CnLaw.Kernel.Syntax.Tree.Safeguard
 import CnLaw.Kernel.Syntax.Tree.SharedAdjunct
 import CnLaw.Kernel.Syntax.Tree.SharedAdjunct.Proofs
 import CnLaw.Kernel.Syntax.Tree.Static

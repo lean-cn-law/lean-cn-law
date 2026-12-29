@@ -124,10 +124,120 @@ def Prohibition.evaluate [DecidableEq T] (p : Prohibition s)
     | throw .invalidTree
   return op.evaluate first (second :: rest)
 
-/-- A protected nominal is the grammatical subject of a passive right.
+/-- One observed condition and its patient. A concrete person is used when
+the action does not have a nominal object. -/
+structure IncidentInput (s : Selected db key) where
+  private mk ::
+  name : Lean.Name
+  occurrence : Cursor s
+  identity : ObjectId
+  target : Option ObjectId
+  owner : Option ObjectId
+  instrument : Option (Cursor s)
+
+structure IncidentScope (s : Selected db key) where
+  private mk ::
+  modal : Cursor s
+  inputs : List (IncidentInput s)
+  plan : CompiledCondition Facts
+  narrow : Option (Lean.Name × Lean.Name)
+
+private def encloses (a b : Cursor s) : Bool :=
+  a.node.start ≤ b.id && b.id ≤ a.id
+
+private def incidentInput [DecidableEq E] (root : Cursor s) (name : Lean.Name) :
+    Except Failure (IncidentInput s) := do
+  let word := (← query s name).cursor
+  unless encloses root word do throw .wrongSource
+  let mut node := word
+  let mut patient := none
+  for _ in [:root.id - word.id + 1] do
+    if let some (.instrument,noun) := oblique node then
+      let some qualifier ← noun.nominalModifier .amod | throw .missingEvidence
+      let head ← noun.nominalHead
+      unless head.id == word.id || node.id == word.id do throw .wrongSource
+      return ⟨name,head,← head.objectId,some (← qualifier.objectId),none,some node⟩
+    if node.node.row.grammar.category == .lex .VERB then
+      let some parts := node.children | throw .invalidTree
+      if parts.any (·.node.row.grammar.dependency == some .nsubj) then throw .wrongSource
+      match parts.filter (·.node.row.grammar.dependency == some .obj) with
+      | [] => pure ()
+      | [obj] =>
+        if patient.isSome then throw .conflict
+        patient := some obj
+      | _ => throw .conflict
+    if node.id == root.id then break
+    let some parent := node.parent? | throw .invalidTree
+    node := parent
+  let g := word.node.row.grammar
+  unless word.node.children.isEmpty &&
+    ((g.category == .lex .ADV && g.dependency == some .advmod) ||
+      (g.category == .lex .VERB && g.dependency.isNone)) do throw .wrongSource
+  let some obj := patient | return ⟨name,word,← word.objectId,none,none,none⟩
+  let some owner ← obj.nominalOwner | throw .missingEvidence
+  return ⟨name,word,← word.objectId,some (← (← obj.nominalHead).objectId),some owner,none⟩
+
+/-- A declared alternative can move an instrumental modifier from a
+coordination onto a single direct member. A missing choice is an error. -/
+private def narrowing (root : Cursor s) (inputs : List (IncidentInput s)) (choice : Lean.Name) :
+    Except Failure (Lean.Name × Lean.Name) := do
+  let some alt := (← s.attachments).find? (·.key == choice) | throw .absent
+  let [[modifier]] := alt.groups | throw .conflict
+  let [coord] := alt.prior | throw .conflict
+  let some members := verbalMembers coord | throw .wrongSource
+  unless encloses root alt.host && coord.node.row.group == some .any &&
+      alt.host.node.children.contains modifier.id && alt.host.node.children.contains coord.id &&
+      members.any (·.id == alt.target.id) do throw .wrongSource
+  let [instrument] := inputs.filter (fun i => i.instrument.any (·.id == modifier.id)) | throw .conflict
+  let [action] := inputs.filter (fun i => encloses alt.target i.occurrence) | throw .conflict
+  unless action.occurrence.node.row.grammar.category == .lex .VERB do throw .wrongSource
+  return (instrument.name,action.name)
+
+def Hit.incidentScope [DecidableEq E] {name : Lean.Name} (hit : Hit s name)
+    (choice : Option Lean.Name := none) : Except Failure (IncidentScope s) := do
+  let root := hit.cursor
+  let some parent := root.parent? | throw .wrongSource
+  let some [modal,body] := parent.children | throw .wrongSource
+  unless body.id == root.id && modal.modality == some .prohibition &&
+      [parent,modal,root].all (·.node.row.grammar.category == .lex .VERB) &&
+      modal.node.children.isEmpty && modal.node.row.grammar.dependency.isNone &&
+      root.node.row.grammar.dependency.isNone do throw .wrongSource
+  let .ok plan := interpret hit | throw .invalidTree
+  let inputs ← plan.inputs.mapM (incidentInput root)
+  unless inputs.any (·.occurrence.node.row.grammar.category == .lex .VERB) do throw .missingEvidence
+  let narrow ← choice.mapM (narrowing root inputs)
+  return ⟨modal,inputs,plan,narrow⟩
+
+/-- The original condition plan retains its operators. Only the targeted
+action inherits the moved premise. Holder membership applies locally. -/
+def IncidentScope.evaluate (p : IncidentScope s) (force : FactStatus)
+    (eligible : ObjectId → FactStatus) (facts : Facts) : FactStatus :=
+  force.and (p.plan.evaluate fun name =>
+    let observed : FactStatus := match p.narrow with
+      | some (modifier,action) =>
+        if name == modifier then .established
+        else if name == action then (facts modifier).and (facts name) else facts name
+      | none => facts name
+    match (p.inputs.find? (·.name == name)).bind (·.owner) with
+    | some owner => (eligible owner).and observed
+    | none => observed)
+
+def IncidentScope.demands (p : IncidentScope s) (time : T) (event person : ObjectId) :
+    List (Lean.Name × FactKey T) :=
+  p.inputs.map fun i => (i.name,⟨s.record.site,i.occurrence.id,time,
+    .incident event person (some (i.target.getD person)) i.identity none⟩)
+
+def IncidentScope.assess [DecidableEq T] (p : IncidentScope s) (time : T)
+    (event person : ObjectId) (force : FactStatus) (eligible : ObjectId → FactStatus)
+    (evidence : Observations T) : FactStatus :=
+  let demands := p.demands time event person
+  p.evaluate force eligible fun name =>
+    ((demands.lookup name).map (·.read evidence)).getD .undetermined
+
+/-- A protected nominal is the grammatical subject of a passive position.
 Its possessive dependent supplies the holder, never an implicit agent.
 A separate input on the nominal requires a particular instance. -/
-structure PassiveRight (s : Selected db key) where
+structure PassivePosition (s : Selected db key) where
   private mk ::
   subject : Cursor s
   holder : Cursor s
@@ -142,8 +252,9 @@ structure PassiveRight (s : Selected db key) where
   relation : Option Lean.Name
   plan : CompiledCondition Facts
 
-def Hit.passiveRight [DecidableEq E] {owner : Lean.Name}
-    (root : Hit s owner) : Except Failure (PassiveRight s) := do
+def Hit.passivePosition [DecidableEq E] {owner : Lean.Name}
+    (root : Hit s owner) (kind : NKind) : Except Failure (PassivePosition s) := do
+  unless kind == .right || kind == .power do throw .wrongSource
   let some [subject,predicate,stop] := root.cursor.children | throw .wrongSource
   unless root.node.row.grammar.category == .S &&
       subject.node.row.grammar.dependency == some .nsubj &&
@@ -155,7 +266,7 @@ def Hit.passiveRight [DecidableEq E] {owner : Lean.Name}
   unless negative.node.row.grammar.category == .lex .ADV &&
       negative.operation.toOption == some .negation &&
       modal.node.row.grammar.category == .lex .AUX &&
-      modal.node.row.grammar.dependency == some .aux && modal.modality == some .right &&
+      modal.node.row.grammar.dependency == some .aux && modal.modality == some kind &&
       action.node.row.grammar.category == .lex .VERB && action.node.row.grammar.dependency.isNone &&
       [negative,modal,action].all (·.node.children.isEmpty) do throw .wrongSource
   let some [modifier,nominal] := subject.children | throw .missingField
@@ -188,12 +299,16 @@ def Hit.passiveRight [DecidableEq E] {owner : Lean.Name}
   return ⟨subject,holder,country,interest,modal,action,holderClass,← country.objectId,
     ← interest.objectId,membership,relation,plan⟩
 
+def Hit.passiveRight [DecidableEq E] {owner : Lean.Name}
+    (root : Hit s owner) : Except Failure (PassivePosition s) :=
+  root.passivePosition .right
+
 structure ProtectionEvidence (T : Type) where
   membership : FactKey T
   relation : Option (FactKey T)
   infringement : FactKey T
 
-def PassiveRight.demands (p : PassiveRight s) (time : T) (event person : ObjectId)
+def PassivePosition.demands (p : PassivePosition s) (time : T) (event person : ObjectId)
     (particular : Option ObjectId := none) : Except Failure (ProtectionEvidence T) := do
   unless particular.isSome == p.relation.isSome do throw .wrongSource
   let site := s.record.site
@@ -210,7 +325,7 @@ structure ProtectionReport where
   observance : FactStatus
   deriving DecidableEq, Repr
 
-def PassiveRight.evaluate [DecidableEq T] (p : PassiveRight s) (time : T)
+def PassivePosition.evaluate [DecidableEq T] (p : PassivePosition s) (time : T)
     (event person : ObjectId) (particular : Option ObjectId) (force : FactStatus)
     (facts : Observations T) : Except Failure ProtectionReport := do
   let keys ← p.demands time event person particular
