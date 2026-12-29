@@ -11201,6 +11201,24 @@ Time-period input: the one-year period in Article 61(3) is decided by `limitatio
 
 ---
 
+Module `CnLaw.Semantics.CivilCommercial.Succession.AudioVideoWillRecording`, namespace `CnLaw.Semantics.AudioVideoWillRecording`.
+
+[Civil Code Article 1137](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_60fb3863b7364b759123a42d1df568ca.html) took effect on 1 January 2021. The module unfolds the witnesses present, their qualification and the persons actually recorded in the audio-video into a per-person check, reusing `Witness` from [PrintedWillWitnesses.lean](../../CnLaw/Semantics/CivilCommercial/Succession/PrintedWillWitnesses.lean) and `isQualifiedWitness` and `WillDate` from [WillFormalityRequirements.lean](../../CnLaw/Semantics/CivilCommercial/Succession/WillFormalityRequirements.lean), and compares it with the old boolean `WillForm.audioVideo` model.
+
+| Check | Model | Theorems |
+|---|---|---|
+| Recording entries merge by identity: name or likeness established records the person; both negated or no entry means not recorded; duplicate entries merge into one identity | `RecordingEntry`, `recordedStatusOf`, `recordedStatus` | `recordedStatusOf_single_established_iff`, `recordedStatusOf_single_negated_iff` |
+| Duplicate identities on the roster, the testator on the witness roster, or undetermined recording facts for the testator or a qualified witness present return `none` for clarification | `rosterConsistent`, `check` | `check_none_iff`, `duplicate_witness_identity_conflict`, `testator_in_roster_gives_none`, `undetermined_record_evidence_gives_none` |
+| Passing requires a clean roster, at least two qualified witnesses present, a complete date, and the testator and every qualified witness present recorded by name or likeness | `check` | `check_eq_some_true_iff`, `pass_requires_two_qualified_and_clean_roster`, `pass_requires_testator_recorded`, `pass_requires_qualified_witness_recorded`, `pass_requires_complete_ymd` |
+| A recorded absent person counts toward neither the witness number nor replaces a witness present; repeated recordings of one witness do not add a witness; unqualified witnesses are not counted | `qualifiedIds`, `check` | `absent_recorded_person_not_counted`, `missing_present_witness_cannot_be_replaced`, `repeated_recording_entries_do_not_add_witness`, `repeated_recording_entries_same_verdict`, `unqualified_present_witness_not_counted` |
+| Testator and witnesses are recorded separately: recording only one side fails; name and likeness substitute for each other; missing both or missing date fails | `check` | `testator_and_witness_recorded_separately`, `name_likeness_substitution`, `missing_name_likeness_or_date_rejected`, `baseline_passes` |
+| Projection to the old `WillForm.audioVideo` interface: passing the new check implies passing the old one; on the common domain of a clean roster and settled facts the two are equivalent; duplicate identity records return `none` in the new check while the old interface passes; the old single boolean cannot express pending evidence | `toLegacy` | `check_pass_implies_legacy_valid`, `legacy_valid_iff_check`, `duplicate_identity_same_old_verdict`, `duplicate_witness_identity_conflict`, `legacy_boolean_cannot_express_pending` |
+| Projection of the four formal requirements of Article 1137: audio-video form, two or more witnesses present, recording name or likeness, recording year-month-day | `art1137Clauses`, `art1137Mapping`, `art1137Projection` | `audioVideoWillBinding`, `@[norm_projection] art1137Projection` |
+
+The module does not assess the authenticity or integrity of the recording, editing traces or the truth of the recorded date, nor the ultimate validity of the will. Witness qualification and interest follow Article 1140 and Article 24 of Succession Interpretation (I) and are externally established.
+
+---
+
 ## Ownership of audiovisual works and separate exercise of rights
 
 Module `CnLaw.Semantics.CivilCommercial.IntellectualProperty.AudiovisualCopyright`. Namespace `CnLaw.Semantics.AudiovisualCopyright`.
@@ -20282,6 +20300,24 @@ The proven result is normative overlap, not a finding of legislative defect.
 
 ---
 
+Module `CnLaw.Semantics.CivilCommercial.PersonalityRights.HumanGeneticResearch`, namespace `CnLaw.Semantics.HumanGeneticResearch`.
+
+[Civil Code Article 1009](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_60fb3863b7364b759123a42d1df568ca.html) took effect on 1 January 2021. It requires medical and scientific research activities involving human genes or human embryos to comply with laws, administrative regulations and relevant state provisions and prohibits harm to human health, violation of ethics and morality, and harm to public interests. This module unfolds these four requirements into a three-valued check and does not replace ethics review, administrative supervision or tort liability.
+
+| Check | Model | Theorems |
+|---|---|---|
+| Scope: an activity that is not medical or scientific research involving human genes or human embryos falls outside this article | `ActivityFacts`, `check` | `out_of_scope_passes` |
+| Confirmed non-compliance with the compliance duty, or any confirmed breach of the three prohibitions, fails (other undetermined facts do not change this) | `prohibitionBreached`, `check` | `noncompliance_fails`, `prohibition_breach_fails`, `multiple_violations_still_single_fail` |
+| Confirmed compliance and all three prohibitions confirmed not breached passes | `check` | `compliant_passes`, `prohibitionBreached_negated_iff` |
+| In scope with no confirmed breach but an undetermined compliance duty or prohibition returns `none` for clarification | `check` | `check_none_iff`, `check_eq_some_false_iff`, `check_eq_some_true_iff` |
+| Strong Kleene OR of the three prohibitions: any established breach establishes the composite | `prohibitionBreached` | `prohibitionBreached_established_iff` |
+| Boundary cases: compliant, harm to health/ethics/public interest, non-compliance, undetermined facts, out of scope | `boundary_examples` | `boundary_examples`, `multiple_violations_still_single_fail` |
+| Projection of the four structured records of Article 1009: compliance duty, no harm to human health, no violation of ethics and morality, no harm to public interests | `art1009DutyModel`, `art1009NoHarmModel`, `art1009NoViolateEthicsModel`, `art1009NoHarmPublicModel` and full-text `art1009FullTextModel` | `art1009DutyProjection`, `art1009NoHarmProjection`, `art1009NoViolateEthicsProjection`, `art1009NoHarmPublicProjection` |
+
+Compliance and the three prohibitions are externally established facts; the module only checks the compliance structure within the article's scope and does not determine specific regulatory rules, ethics review procedure, administrative liability or civil liability.
+
+---
+
 Module `CnLaw.Semantics.CivilCommercial.Property.ImmovableGoodFaith`, namespace `CnLaw.Semantics.Property.ImmovableGoodFaith`. The model addresses the transferee's good faith and the true owner's burden when alleging bad faith. It does not decide ownership acquisition.
 
 The direct source is the [Supreme People's Court Interpretation (I) on the Property Part of the Civil Code](https://www.court.gov.cn/zixun/xiangqing/282101.html), Judicial Interpretation No. 24 of 2020, adopted December 25 and published December 29, 2020, effective January 1, 2021: article 14 paragraphs 1–2, article 15 paragraphs 1–2 and article 17 paragraphs 1 and 3. The model uses the original edition; later amendments and temporal application require case-specific verification. The registered source identity `civil_code_property_interp1` identifies this judicial interpretation and edition, not national-law article coverage or completed NormVerify. Other conditions under Civil Code article 311, such as reasonable price and registration, are not modeled here.
@@ -22474,6 +22510,24 @@ Match the claim to the seller for goods and to the provider for services. Whethe
 `promotionDefense` addresses rejection of the specific exemption defense, matching prize or gift to the free-provision defense, and exchange goods to the exchange defense. Harm from the goods and the claim must be separately established. Other defenses and ultimate liability remain open. The facts refer to the same consumer, operator, promotion and goods; their correspondence requires external assessment. `promiseRemedy` requires harm from a platform seller's sale or service, that seller's promise to the consumer, a standard higher than the relevant statutory standard, and a claim for performance. Attribution and comparison are independently assessed; unknown is not false, and another person's promise is not imputed to the seller. Amount, validity and comparability require separate review; other grounds remain open.
 
 `promotionAndPromise` returns the two results in that order using independent inputs. `promotionAndPromise_established` and `promotionAndPromise_negated` characterize each result's established and negated conditions, and `promotionAndPromise_pending` characterizes undetermined results by exhaustion. `promotion_examples` and `promise_examples` check matching and unknown causation, attribution and comparison; `promotion_sources`, `promotion_source_exact_text` and `promotion_source_mismatches` fix the sources. The model is conditional on its inputs, not a judicial determination or a claim of complete NormVerify coverage.
+
+---
+
+Module `CnLaw.Semantics.CivilCommercial.Succession.OralWillEmergency`, namespace `CnLaw.Semantics.OralWillEmergency`.
+
+[Civil Code Article 1138](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_60fb3863b7364b759123a42d1df568ca.html) took effect on 1 January 2021. The module separates the initial formal conditions of an oral will (a genuine emergency and two or more qualified witnesses present) from subsequent invalidation (after the emergency ends, being able to make a will in written or audio-video form), using the three-valued `FactStatus` throughout and comparing it with the old boolean `WillForm.oral` model.
+
+| Check | Model | Theorems |
+|---|---|---|
+| Three-valued verdict: `none` for roster conflicts or undetermined facts; `some true` when initial conditions hold and either the emergency is ongoing or, after it ends, both capabilities are negated; `some false` for initial formal failure or subsequent invalidation | `check`, `capabilityStatus`, `initialRequirementsMet`, `invalidatedAfterEmergencyEnded` | `check_none_iff`, `check_eq_some_true_iff`, `check_eq_some_false_iff` |
+| Initial formal defects vs subsequent invalidation: no emergency or fewer than two qualified witnesses always fails; initial conditions satisfied with ongoing emergency passes; initial conditions satisfied but emergency ended with capability fails by the subsequent rule | `check`, `initialRequirementsMet` | `initial_no_emergency_invalid`, `initial_insufficient_witnesses_invalid`, `ongoing_emergency_remains_valid`, `subsequent_invalidation`, `initial_failure_vs_subsequent_invalidation` |
+| Logical relation of the two ways to remake a will: either written or audio-video capability established invalidates; both negated remains valid; one undetermined is pending | `capabilityStatus` | `capability_established_iff`, `capability_negated_iff`, `written_capability_invalidates`, `audio_video_capability_invalidates`, `both_capabilities_negated_remains_valid`, `one_capability_undetermined_gives_none`, `capability_boundaries_concrete` |
+| Undetermined facts yield no definite conclusion: unknown emergency, unknown elimination or unknown capability returns `none`, never `some true`, and the “or” wording is not forced into requiring both forms | `check` | `emergency_end_undetermined_gives_none`, `emergency_existence_undetermined_gives_none`, `both_capabilities_undetermined_pending`, `undetermined_facts_never_some_true` |
+| Order of capability recovery and emergency elimination: the order does not change the event requirement once both have occurred; it is not met before either event; both capability-first and elimination-first timelines are covered | `conditionsMetAt` | `both_event_orders_met_at_later_day`, `before_emergency_end_not_met`, `before_capability_recovery_not_met`, `capability_recovery_order_examples` |
+| Projection to the old `WillForm.oral` interface: passing the new check implies passing the old one; they are equivalent on a consistent roster with settled facts; the old interface treats an unknown elimination as ongoing, counts duplicate identities twice, merges the two capabilities into one boolean and conflates unknown emergency with no emergency | `toLegacy` | `check_pass_implies_legacy_valid`, `legacy_valid_iff_check_when_settled`, `legacy_boolean_cannot_express_pending`, `duplicate_witness_identity_same_old_verdict`, `legacy_merges_written_and_audio_video_capability`, `legacy_conflates_unknown_emergency_with_no_emergency` |
+| Projection of the three national records of Article 1138: permission (oral will in emergency), duty (two or more witnesses present), effect (invalid after the emergency ends when a written or audio-video will can be made) | `art1138PermissionModel`, `art1138DutyModel`, `art1138EffectModel` with mappings and projections | `art1138PermissionProjection`, `art1138DutyProjection`, `art1138EffectProjection` |
+
+The phrase "able to make a will in written or audio-video form" is modelled as the disjunction (strong Kleene OR) of written capability and audio-video capability; when both are undetermined the check returns `none` rather than forcing a conclusion. The time-order analysis assumes capability persists once recovered; whether it persists is an external fact. Witness qualification and interest follow Article 1140 and Article 24 of Succession Interpretation (I); ultimate validity of the will is outside this module.
 
 ---
 

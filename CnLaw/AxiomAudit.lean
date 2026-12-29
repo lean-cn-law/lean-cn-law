@@ -19144,6 +19144,18 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.CivilCommercial.PersonalityRights.FacialRecognitionRules.art8_negated_liability_zero_damages
 #print axioms CnLaw.Semantics.CivilCommercial.PersonalityRights.FacialRecognitionRules.art8_undetermined_not_silently_zero
 #print axioms CnLaw.Semantics.CivilCommercial.PersonalityRights.FacialRecognitionRules.art9_injunction_iff
+-- CnLaw.Semantics.CivilCommercial.PersonalityRights.HumanGeneticResearch
+#print axioms CnLaw.Semantics.HumanGeneticResearch.boundary_examples
+#print axioms CnLaw.Semantics.HumanGeneticResearch.check_eq_some_false_iff
+#print axioms CnLaw.Semantics.HumanGeneticResearch.check_eq_some_true_iff
+#print axioms CnLaw.Semantics.HumanGeneticResearch.check_none_iff
+#print axioms CnLaw.Semantics.HumanGeneticResearch.compliant_passes
+#print axioms CnLaw.Semantics.HumanGeneticResearch.multiple_violations_still_single_fail
+#print axioms CnLaw.Semantics.HumanGeneticResearch.noncompliance_fails
+#print axioms CnLaw.Semantics.HumanGeneticResearch.out_of_scope_passes
+#print axioms CnLaw.Semantics.HumanGeneticResearch.prohibitionBreached_established_iff
+#print axioms CnLaw.Semantics.HumanGeneticResearch.prohibitionBreached_negated_iff
+#print axioms CnLaw.Semantics.HumanGeneticResearch.prohibition_breach_fails
 -- CnLaw.Semantics.CivilCommercial.PersonalityRights.PortraitLicence
 #print axioms CnLaw.Semantics.PortraitLicence.compensation_iff
 #print axioms CnLaw.Semantics.PortraitLicence.distinct_analogies
@@ -20858,6 +20870,35 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.SoleProprietorship.RegistrationPenalties.misuse_source
 #print axioms CnLaw.Semantics.SoleProprietorship.RegistrationPenalties.misuse_unused_crime
 #print axioms CnLaw.Semantics.SoleProprietorship.RegistrationPenalties.supplied_conditions
+-- CnLaw.Semantics.CivilCommercial.Succession.AudioVideoWillRecording
+#print axioms CnLaw.Semantics.AudioVideoWillRecording.absent_recorded_person_not_counted
+#print axioms CnLaw.Semantics.AudioVideoWillRecording.baseline_passes
+#print axioms CnLaw.Semantics.AudioVideoWillRecording.check_eq
+#print axioms CnLaw.Semantics.AudioVideoWillRecording.check_eq_some_true_iff
+#print axioms CnLaw.Semantics.AudioVideoWillRecording.check_none_iff
+#print axioms CnLaw.Semantics.AudioVideoWillRecording.check_pass_implies_legacy_valid
+#print axioms CnLaw.Semantics.AudioVideoWillRecording.duplicate_identity_same_old_verdict
+#print axioms CnLaw.Semantics.AudioVideoWillRecording.duplicate_witness_identity_conflict
+#print axioms CnLaw.Semantics.AudioVideoWillRecording.legacy_boolean_cannot_express_pending
+#print axioms CnLaw.Semantics.AudioVideoWillRecording.legacy_valid_iff_check
+#print axioms CnLaw.Semantics.AudioVideoWillRecording.length_qualifiedIds
+#print axioms CnLaw.Semantics.AudioVideoWillRecording.missing_name_likeness_or_date_rejected
+#print axioms CnLaw.Semantics.AudioVideoWillRecording.missing_present_witness_cannot_be_replaced
+#print axioms CnLaw.Semantics.AudioVideoWillRecording.name_likeness_substitution
+#print axioms CnLaw.Semantics.AudioVideoWillRecording.pass_requires_complete_ymd
+#print axioms CnLaw.Semantics.AudioVideoWillRecording.pass_requires_qualified_witness_recorded
+#print axioms CnLaw.Semantics.AudioVideoWillRecording.pass_requires_testator_recorded
+#print axioms CnLaw.Semantics.AudioVideoWillRecording.pass_requires_two_qualified_and_clean_roster
+#print axioms CnLaw.Semantics.AudioVideoWillRecording.recordedStatusOf_nil
+#print axioms CnLaw.Semantics.AudioVideoWillRecording.recordedStatusOf_single
+#print axioms CnLaw.Semantics.AudioVideoWillRecording.recordedStatusOf_single_established_iff
+#print axioms CnLaw.Semantics.AudioVideoWillRecording.recordedStatusOf_single_negated_iff
+#print axioms CnLaw.Semantics.AudioVideoWillRecording.repeated_recording_entries_do_not_add_witness
+#print axioms CnLaw.Semantics.AudioVideoWillRecording.repeated_recording_entries_same_verdict
+#print axioms CnLaw.Semantics.AudioVideoWillRecording.testator_and_witness_recorded_separately
+#print axioms CnLaw.Semantics.AudioVideoWillRecording.testator_in_roster_gives_none
+#print axioms CnLaw.Semantics.AudioVideoWillRecording.undetermined_record_evidence_gives_none
+#print axioms CnLaw.Semantics.AudioVideoWillRecording.unqualified_present_witness_not_counted
 -- CnLaw.Semantics.CivilCommercial.Succession.Basic
 #print axioms CnLaw.Semantics.Succession.Frac.add_assoc_eqv
 #print axioms CnLaw.Semantics.Succession.Frac.add_eqv_add
@@ -21172,6 +21213,38 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.Succession.NonHeirClaim.standing_not_triggered_iff
 #print axioms CnLaw.Semantics.Succession.NonHeirClaim.standing_pending_iff
 #print axioms CnLaw.Semantics.Succession.NonHeirClaim.standing_right_iff
+-- CnLaw.Semantics.CivilCommercial.Succession.OralWillEmergency
+#print axioms CnLaw.Semantics.OralWillEmergency.audio_video_capability_invalidates
+#print axioms CnLaw.Semantics.OralWillEmergency.before_capability_recovery_not_met
+#print axioms CnLaw.Semantics.OralWillEmergency.before_emergency_end_not_met
+#print axioms CnLaw.Semantics.OralWillEmergency.both_capabilities_negated_remains_valid
+#print axioms CnLaw.Semantics.OralWillEmergency.both_capabilities_undetermined_pending
+#print axioms CnLaw.Semantics.OralWillEmergency.both_event_orders_met_at_later_day
+#print axioms CnLaw.Semantics.OralWillEmergency.capability_boundaries_concrete
+#print axioms CnLaw.Semantics.OralWillEmergency.capability_established_iff
+#print axioms CnLaw.Semantics.OralWillEmergency.capability_negated_iff
+#print axioms CnLaw.Semantics.OralWillEmergency.capability_recovery_order_examples
+#print axioms CnLaw.Semantics.OralWillEmergency.check_eq
+#print axioms CnLaw.Semantics.OralWillEmergency.check_eq_some_false_iff
+#print axioms CnLaw.Semantics.OralWillEmergency.check_eq_some_true_iff
+#print axioms CnLaw.Semantics.OralWillEmergency.check_none_iff
+#print axioms CnLaw.Semantics.OralWillEmergency.check_pass_implies_legacy_valid
+#print axioms CnLaw.Semantics.OralWillEmergency.duplicate_witness_identity_same_old_verdict
+#print axioms CnLaw.Semantics.OralWillEmergency.emergency_end_undetermined_gives_none
+#print axioms CnLaw.Semantics.OralWillEmergency.emergency_existence_undetermined_gives_none
+#print axioms CnLaw.Semantics.OralWillEmergency.initial_failure_vs_subsequent_invalidation
+#print axioms CnLaw.Semantics.OralWillEmergency.initial_insufficient_witnesses_invalid
+#print axioms CnLaw.Semantics.OralWillEmergency.initial_no_emergency_invalid
+#print axioms CnLaw.Semantics.OralWillEmergency.legacy_boolean_cannot_express_pending
+#print axioms CnLaw.Semantics.OralWillEmergency.legacy_conflates_unknown_emergency_with_no_emergency
+#print axioms CnLaw.Semantics.OralWillEmergency.legacy_merges_written_and_audio_video_capability
+#print axioms CnLaw.Semantics.OralWillEmergency.legacy_valid_iff_check_when_settled
+#print axioms CnLaw.Semantics.OralWillEmergency.length_qualifiedIds
+#print axioms CnLaw.Semantics.OralWillEmergency.one_capability_undetermined_gives_none
+#print axioms CnLaw.Semantics.OralWillEmergency.ongoing_emergency_remains_valid
+#print axioms CnLaw.Semantics.OralWillEmergency.subsequent_invalidation
+#print axioms CnLaw.Semantics.OralWillEmergency.undetermined_facts_never_some_true
+#print axioms CnLaw.Semantics.OralWillEmergency.written_capability_invalidates
 -- CnLaw.Semantics.CivilCommercial.Succession.PrintedWillWitnesses
 #print axioms CnLaw.Semantics.PrintedWillWitnesses.check_iff
 #print axioms CnLaw.Semantics.PrintedWillWitnesses.check_none_iff

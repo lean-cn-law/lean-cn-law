@@ -1121,6 +1121,7 @@ import CnLaw.Semantics.CivilCommercial.PartnershipEnterpriseLaw.LimitedPartnersh
 import CnLaw.Semantics.CivilCommercial.PartnershipEnterpriseLaw.PropertyAndAffairs
 import CnLaw.Semantics.CivilCommercial.PersonalityRights.DeceasedPersonality
 import CnLaw.Semantics.CivilCommercial.PersonalityRights.FacialRecognitionRules
+import CnLaw.Semantics.CivilCommercial.PersonalityRights.HumanGeneticResearch
 import CnLaw.Semantics.CivilCommercial.PersonalityRights.PortraitLicence
 import CnLaw.Semantics.CivilCommercial.PersonalityRights.ReputationNewsDefense
 import CnLaw.Semantics.CivilCommercial.PrivateFunds.DelegationAndConflicts
@@ -1215,6 +1216,7 @@ import CnLaw.Semantics.CivilCommercial.SoleProprietorship.Liquidation
 import CnLaw.Semantics.CivilCommercial.SoleProprietorship.ManagerAuthority
 import CnLaw.Semantics.CivilCommercial.SoleProprietorship.Operations
 import CnLaw.Semantics.CivilCommercial.SoleProprietorship.RegistrationPenalties
+import CnLaw.Semantics.CivilCommercial.Succession.AudioVideoWillRecording
 import CnLaw.Semantics.CivilCommercial.Succession.Basic
 import CnLaw.Semantics.CivilCommercial.Succession.BequestSupportAgreement
 import CnLaw.Semantics.CivilCommercial.Succession.Disqualification
@@ -1230,6 +1232,7 @@ import CnLaw.Semantics.CivilCommercial.Succession.HeirShareFactors
 import CnLaw.Semantics.CivilCommercial.Succession.LastLetter
 import CnLaw.Semantics.CivilCommercial.Succession.LegacyAcceptance
 import CnLaw.Semantics.CivilCommercial.Succession.NonHeirClaim
+import CnLaw.Semantics.CivilCommercial.Succession.OralWillEmergency
 import CnLaw.Semantics.CivilCommercial.Succession.PrintedWillWitnesses
 import CnLaw.Semantics.CivilCommercial.Succession.RepresentationRelief
 import CnLaw.Semantics.CivilCommercial.Succession.ReservedShareHeirs

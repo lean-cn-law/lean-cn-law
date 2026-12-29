@@ -11241,6 +11241,24 @@ lake env lean CnLaw/Semantics/Constitutional/PublicOffice/SanctionPromotion.lean
 
 ---
 
+模块 `CnLaw.Semantics.CivilCommercial.Succession.AudioVideoWillRecording`，命名空间 `CnLaw.Semantics.AudioVideoWillRecording`。
+
+[《民法典》第 1137 条](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_60fb3863b7364b759123a42d1df568ca.html)自 2021 年 1 月 1 日施行。本模块把录音录像遗嘱的在场见证人身份、资格与录音录像中实际记录的人员身份展开为逐人核验，复用 [PrintedWillWitnesses.lean](../CnLaw/Semantics/CivilCommercial/Succession/PrintedWillWitnesses.lean) 的 `Witness`、[WillFormalityRequirements.lean](../CnLaw/Semantics/CivilCommercial/Succession/WillFormalityRequirements.lean) 的 `isQualifiedWitness` 与 `WillDate`，并对照旧 `WillForm.audioVideo` 布尔模型。
+
+| 核验内容 | 模型 | 定理 |
+|---|---|---|
+| 录音录像记录条目按身份合并：姓名或者肖像任一成立即该人员被记录；均否定或无记录条目为未记录；重复条目并入同一身份 | `RecordingEntry`、`recordedStatusOf`、`recordedStatus` | `recordedStatusOf_single_established_iff`、`recordedStatusOf_single_negated_iff` |
+| 名单身份重复、遗嘱人混入见证人名单，或遗嘱人/在场合格见证人的记录事实未定时返回 `none`，须先核清 | `rosterConsistent`、`check` | `check_none_iff`、`duplicate_witness_identity_conflict`、`testator_in_roster_gives_none`、`undetermined_record_evidence_gives_none` |
+| 通过核验：名单一致、两名以上在场合格见证人、年月日齐全，且遗嘱人与每名在场合格见证人均以姓名或者肖像被记录 | `check` | `check_eq_some_true_iff`、`pass_requires_two_qualified_and_clean_roster`、`pass_requires_testator_recorded`、`pass_requires_qualified_witness_recorded`、`pass_requires_complete_ymd` |
+| 未在场者被记录不计入见证人数、不替代在场合格见证人；同一见证人重复记录不增加人数；不合格见证人不计入人数 | `qualifiedIds`、`check` | `absent_recorded_person_not_counted`、`missing_present_witness_cannot_be_replaced`、`repeated_recording_entries_do_not_add_witness`、`repeated_recording_entries_same_verdict`、`unqualified_present_witness_not_counted` |
+| 遗嘱人与见证人分别记录：仅一方被记录均不通过；姓名与肖像可互相替代；姓名、肖像均缺或年月日缺失不通过 | `check` | `testator_and_witness_recorded_separately`、`name_likeness_substitution`、`missing_name_likeness_or_date_rejected`、`baseline_passes` |
+| 向旧 `WillForm.audioVideo` 接口投影：新核验通过必通过旧接口；名单无冲突且事实已确定的共同定义域内双向等价；重复身份记录使新核验为 `none` 而旧接口仍判通过；旧接口单一布尔值不能表达待核状态 | `toLegacy` | `check_pass_implies_legacy_valid`、`legacy_valid_iff_check`、`duplicate_identity_same_old_verdict`、`duplicate_witness_identity_conflict`、`legacy_boolean_cannot_express_pending` |
+| 全国库第 1137 条四项形式要件投影：录音录像形式、两个以上见证人在场见证、记录姓名或者肖像、记录年月日 | `art1137Clauses`、`art1137Mapping`、`art1137Projection` | `audioVideoWillBinding`、`@[norm_projection] art1137Projection` |
+
+本模块不判断录音录像真实性、完整性、剪辑痕迹及年月日真实性，也不判断遗嘱最终效力。见证资格及利害关系沿用第 1140 条与继承编解释（一）第 24 条，由外部核定。
+
+---
+
 ## 视听作品整体归属与单独行权
 
 模块 `CnLaw.Semantics.CivilCommercial.IntellectualProperty.AudiovisualCopyright`，命名空间 `CnLaw.Semantics.AudiovisualCopyright`。
@@ -19593,6 +19611,24 @@ https://www.court.gov.cn/zixun/xiangqing/419382.html
 
 ---
 
+模块 `CnLaw.Semantics.CivilCommercial.PersonalityRights.HumanGeneticResearch`，命名空间 `CnLaw.Semantics.HumanGeneticResearch`。
+
+[《民法典》第 1009 条](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_60fb3863b7364b759123a42d1df568ca.html)自 2021 年 1 月 1 日施行。该条要求从事与人体基因、人体胚胎等有关的医学和科研活动遵守法律、行政法规和国家有关规定，并不得危害人体健康、不得违背伦理道德、不得损害公共利益。本模块将四项规范要求展开为三态核验，不替代伦理审查、行政监管或侵权责任判断。
+
+| 核验内容 | 模型 | 定理 |
+|---|---|---|
+| 适用范围：不属于与人体基因、人体胚胎等有关的医学和科研活动的，本条不适用 | `ActivityFacts`、`check` | `out_of_scope_passes` |
+| 遵守义务确认未履行，或三项禁止中任一项确认被违反，核验不通过（其他事实未定不影响） | `prohibitionBreached`、`check` | `noncompliance_fails`、`prohibition_breach_fails`、`multiple_violations_still_single_fail` |
+| 遵守义务确认履行且三项禁止均确认未违反，核验通过 | `check` | `compliant_passes`、`prohibitionBreached_negated_iff` |
+| 属于适用范围、无确认违反但遵守义务或禁止项存在未定事实时返回 `none` 待核 | `check` | `check_none_iff`、`check_eq_some_false_iff`、`check_eq_some_true_iff` |
+| 三项禁止的强 Kleene 析取展开：任一项确认成立即整体成立 | `prohibitionBreached` | `prohibitionBreached_established_iff` |
+| 边界回归：合规、违反健康/伦理/公共利益、未履行遵守义务、事实未定、不属适用范围 | `boundary_examples` | `boundary_examples`、`multiple_violations_still_single_fail` |
+| 第 1009 条四项结构化记录投影：遵守义务、不得危害人体健康、不得违背伦理道德、不得损害公共利益 | `art1009DutyModel`、`art1009NoHarmModel`、`art1009NoViolateEthicsModel`、`art1009NoHarmPublicModel` 及全条 `art1009FullTextModel` | `art1009DutyProjection`、`art1009NoHarmProjection`、`art1009NoViolateEthicsProjection`、`art1009NoHarmPublicProjection` |
+
+“遵守法律、行政法规和国家有关规定”及三项禁止的事实均由外部认定；本模块只核验被条规定范围内的合规结构，不判定具体监管规范、伦理审查程序、行政责任或民事责任。
+
+---
+
 模块 `CnLaw.Semantics.CivilCommercial.Property.ImmovableGoodFaith`，命名空间 `CnLaw.Semantics.Property.ImmovableGoodFaith`。模型只讨论不动产无权处分下的受让人善意与真实权利人提出非善意主张时的举证证明责任，不判定是否取得所有权。
 
 [最高人民法院关于适用《中华人民共和国民法典》物权编的解释（一）](https://www.court.gov.cn/zixun/xiangqing/282101.html)（法释〔2020〕24号，2020年12月25日通过、12月29日公布、2021年1月1日起施行）的第14条第1、2款、第15条第1、2款与第17条第1、3款，是本专题的直接法源。采用公布初版，后续修订及跨时适用仍须结合具体案件核验。法源标识 `civil_code_property_interp1` 指司法解释的已登记语料和版本，并不表示全国法逐条语义或 NormVerify 已完成；民法典第311条合理价格和登记等其他要件在此没有建模。
@@ -21604,6 +21640,24 @@ https://github.com/orgs/lean-cn-law/projects/1/views/1?pane=issue&itemId=3396830
 `promotionDefense` 的结果是该特定免责抗辩不予支持；奖品或赠品与免费抗辩、换购商品与换购抗辩须各自匹配，商品致损和赔偿请求分别核实。其余抗辩和最终赔偿责任不由模型决定。事实指向同一消费者、经营者、促销和商品；对应关系须由外部认定，不能把其他商品的事实拼入。`promiseRemedy` 要求平台内经营者销售或服务致损、其向消费者承诺、承诺标准高于相关法定标准及依承诺赔偿请求。比较和承诺归属独立待核；未证明高于不等于低于，亦不以主播或平台的独立承诺推定商家承诺。金额、承诺有效性及可比标准另审；其他请求依据不被排除。
 
 `promotionAndPromise` 按上述顺序返回两项结果，输入互相独立；`promotionAndPromise_established` 和 `promotionAndPromise_negated` 给出每项全部成立与否定要件，`promotionAndPromise_pending` 和三态穷尽性刻画待核。`promotion_examples` 与 `promise_examples` 检验对应关系、未知因果及未知承诺、比较；`promotion_sources`、`promotion_source_exact_text`、`promotion_source_mismatches` 固定法源。模型仅演绎所列事实，具体司法判断须独立复核，不声称司法解释已完成 NormVerify 整条核验。
+
+---
+
+模块 `CnLaw.Semantics.CivilCommercial.Succession.OralWillEmergency`，命名空间 `CnLaw.Semantics.OralWillEmergency`。
+
+[《民法典》第 1138 条](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_60fb3863b7364b759123a42d1df568ca.html)自 2021 年 1 月 1 日施行。本模块把口头遗嘱的初始形式条件（危急情况真实存在、两个以上在场合格见证人）与后续失效条件（危急情况消除后能够以书面或者录音录像形式重新立遗嘱）分开表达，全部采用 `FactStatus` 三态，并对照旧 `WillForm.oral` 布尔模型。
+
+| 核验内容 | 模型 | 定理 |
+|---|---|---|
+| 三值核验刻画：`none` 为名单冲突或关键事实未定；`some true` 为初始条件满足且危急未消除或消除后两种能力均不存在；`some false` 为初始条件不满足或后续失效 | `check`、`capabilityStatus`、`initialRequirementsMet`、`invalidatedAfterEmergencyEnded` | `check_none_iff`、`check_eq_some_true_iff`、`check_eq_some_false_iff` |
+| 初始形式瑕疵与后续失效分开：非危急情况或见证人不足恒不通过；初始满足且危急未消除则通过；初始满足而消除并具能力依后续规则不通过 | `check`、`initialRequirementsMet` | `initial_no_emergency_invalid`、`initial_insufficient_witnesses_invalid`、`ongoing_emergency_remains_valid`、`subsequent_invalidation`、`initial_failure_vs_subsequent_invalidation` |
+| 两种重新立遗嘱能力的逻辑关系：书面与录音录像能力任一确认存在即失效；均确认不存在则有效；一项未定则待核 | `capabilityStatus` | `capability_established_iff`、`capability_negated_iff`、`written_capability_invalidates`、`audio_video_capability_invalidates`、`both_capabilities_negated_remains_valid`、`one_capability_undetermined_gives_none`、`capability_boundaries_concrete` |
+| 事实未核定不强行下结论：危急存在、危急消除或能力未定时返回 `none`，不进入 `some true`，也不擅自把“或者”固定为必须两种能力兼备 | `check` | `emergency_end_undetermined_gives_none`、`emergency_existence_undetermined_gives_none`、`both_capabilities_undetermined_pending`、`undetermined_facts_never_some_true` |
+| 能力恢复与危急消除的先后：两事件在时间轴上的发生先后不改变两者均已发生时点的失效事件要件；任一事件发生前不满足；具体覆盖能力先恢复与危急先消除两种顺序 | `conditionsMetAt` | `both_event_orders_met_at_later_day`、`before_emergency_end_not_met`、`before_capability_recovery_not_met`、`capability_recovery_order_examples` |
+| 与旧 `WillForm.oral` 接口投影：新核验通过必通过旧接口；名单一致且事实均确定时双向等价；旧接口把危急未定当作未消除仍判有效、把身份冲突按重复条目计人数、把两种能力合并为单一布尔值、把危急未定与非危急混淆 | `toLegacy` | `check_pass_implies_legacy_valid`、`legacy_valid_iff_check_when_settled`、`legacy_boolean_cannot_express_pending`、`duplicate_witness_identity_same_old_verdict`、`legacy_merges_written_and_audio_video_capability`、`legacy_conflates_unknown_emergency_with_no_emergency` |
+| 全国库第 1138 条三项记录投影：许可（危急情况可立口头遗嘱）、义务（两个以上见证人在场）、效果（危急消除且能书面/录音录像重新立遗嘱时无效） | `art1138PermissionModel`、`art1138DutyModel`、`art1138EffectModel` 及对应映射与投影 | `art1138PermissionProjection`、`art1138DutyProjection`、`art1138EffectProjection` |
+
+“能够以书面或者录音录像形式立遗嘱”在本模型中按文义取书面能力与录音录像能力的择一（强 Kleene 析取）；若两项能力均未核定则返回 `none`，不强行给出确定结论。时间先后规则以能力恢复后持续存在为前提，能力是否持续存在属外部事实认定。见证资格及利害关系沿用第 1140 条与继承编解释（一）第 24 条，遗嘱最终效力不在此判定。
 
 ---
 
