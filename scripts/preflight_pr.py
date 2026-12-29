@@ -73,6 +73,13 @@ _NORMVERIFY_REPORT_DIAG_RE = re.compile(
     r"\bunregistered edition\b|\bfamily[- ]required\b|\bmapped=0\b|\bmapped=(\d+)\s*[,/ ]\s*material=(\d+)\b",
     re.I,
 )
+# The generator exits with this line. Earlier matches can be unrelated log output.
+# Accept only the aggregate or a bounded department/statute path and one optional final LF.
+_NORMVERIFY_MODULE_ERROR_RE = re.compile(
+    r"^((?:Stale NormVerify module|Unregistered generated NormVerify module): "
+    r"CnLaw/Generated/(?:[A-Za-z][A-Za-z0-9_]{0,63}/){0,2}NormVerify\.lean)\n?\Z",
+    re.MULTILINE,
+)
 _BATCH_MAX_STATUTES_WARN = 4
 _BATCH_MAX_COVERAGE_ROWS_WARN = 60
 
@@ -930,30 +937,30 @@ def run_preflight(
 
     if committed_nv_inputs:
         nv_rc = 0
+        failed_steps: list[str] = []
         nv_diag_items: list[str] = []
         for flags in (
             ["--check", "--base", base_sha],
             ["--required-base", base_sha],
             ["--require-complete-base", base_sha],
+            ["--report", "--coverage-base", base_sha],
         ):
-            step_rc, _ = _run_subprocess([py, "scripts/build_norm_verify.py", *flags], root)
+            step_rc, output = _run_subprocess([py, "scripts/build_norm_verify.py", *flags], root)
             nv_rc = nv_rc or step_rc
-        rep_rc, rep_out = _run_subprocess(
-            [py, "scripts/build_norm_verify.py", "--report", "--coverage-base", base_sha],
-            root,
-        )
-        nv_diag_items = parse_norm_verify_report_diagnostics(rep_out)
-        nv_rc = nv_rc or rep_rc or (1 if nv_diag_items else 0)
-        results.append(
-            CheckResult(
-                "norm_verify",
-                "PASS" if nv_rc == 0 else "FAIL",
-                "NormVerify read-only & report diagnostic parity checks passed"
-                if nv_rc == 0
-                else f"Failed (exit {nv_rc}, {len(nv_diag_items)} report diagnostic(s))",
-                nv_diag_items[:12],
-            )
-        )
+            if flags[0] == "--report":
+                nv_diag_items = parse_norm_verify_report_diagnostics(output)
+            if step_rc:
+                failure = f"{flags[0]} (exit {step_rc})"
+                if flags[0] == "--check" and (match := _NORMVERIFY_MODULE_ERROR_RE.search(output)):
+                    failure += f" {match[1]}"
+                failed_steps.append(failure)
+        nv_rc = nv_rc or (1 if nv_diag_items else 0)
+        detail = "NormVerify read-only & report diagnostic parity checks passed"
+        if nv_rc:
+            detail = f"Failed (exit {nv_rc}, {len(nv_diag_items)} report diagnostic(s))"
+            if failed_steps:
+                detail += " " + ", ".join(failed_steps)
+        results.append(CheckResult("norm_verify", "FAIL" if nv_rc else "PASS", detail, nv_diag_items[:12]))
     else:
         results.append(CheckResult("norm_verify", "SKIP", "No committed NormVerify input changes"))
 
