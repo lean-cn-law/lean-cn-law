@@ -196,10 +196,10 @@ formalized_article article15
               model disruption : ObjectId := ⟨"cn.constitution.art15.economicDisruption"⟩ =>
                   { explanation := "各版保留的扰乱社会经济秩序行为。" }
           | NOUN .obj  -- AI 层级原文：名词短语｜社会经济秩序
-            | NOUN "社会" =>
+            | NOUN "社会" .compound =>
                 model orderSocialScope : ObjectId := ⟨"cn.constitution.art15.orderSocialScope"⟩ =>
                   { explanation := "对象为社会范围的经济秩序，非任意会场秩序。" }
-            | NOUN "经济" =>
+            | NOUN "经济" .compound =>
                 model orderEconomicDomain := publicOwnershipFoundation.economicDomain =>
                   { explanation := "限制秩序的具体领域。" }
             | NOUN "秩序" =>
@@ -212,10 +212,10 @@ formalized_article article15
               model planHarm : ObjectId := ⟨"cn.constitution.art15.planDisruption"⟩ =>
                 { explanation := "旧版另一项受禁止行为；逗号不把两项写成缺一不可。" }
           | NOUN .obj  -- AI 层级原文：名词短语｜国家经济计划
-            | NOUN "国家" =>
+            | NOUN "国家" .nmod =>
                 model planningState := stateNature.subject =>
                   { explanation := "此处修饰计划，是计划所属主体，不是破坏行为的行为人。" }
-            | NOUN "经济" =>
+            | NOUN "经济" .compound =>
                 model planEconomicDomain := publicOwnershipFoundation.economicDomain =>
                   { explanation := "旧版另列的对象是经济领域的计划。" }
             | NOUN "计划" =>
