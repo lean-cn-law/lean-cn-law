@@ -7,7 +7,7 @@ import CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionEthnicRelations
 import CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionRuleOfLaw
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLawNormVerify.Adapter
-import CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans
+import CnLaw.Kernel.Metadata.Declarations
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem»
@@ -42,7 +42,6 @@ import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«034-Elect
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«037-PersonalFreedom»
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«035-PoliticalFreedoms»
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«036-ReligiousFreedom»
-import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
 import CnLawNational.N.Constitution.S001
 import CnLawNational.S.Constitution.S001
 
@@ -53,31 +52,54 @@ namespace CnLawNormVerify.ConstitutionProjectionTests
 open CnLaw.Semantics.Constitution.Tests.Adapters
 
 open CnLaw.LegalModel
-open CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.StateInstitutions
-open CnLaw.Semantics.OrganizationAuthority
 
 private def source : Snapshot :=
   { law := "cn_01_001", edition := "2018-03-11", items := CnLawNational.N.Constitution.S001.items }
 
-private def passes {α : Type} [DecidableEq α] (model : CnLaw.LegalModel (List α))
-    (projection : EnumerationProjection model) : Bool :=
-  let results := enumerationProjectionRegressions model projection source
-  !results.isEmpty && results.all id
+open CnLaw.Syntax.Static
+open CnLaw.Semantics.Constitution
+open CnLaw.Semantics.Constitution.GeneralPrinciple
 
 #guard snapshotMatchesSource source CnLawNational.S.Constitution.S001.statute "2018-03-11"
 
-open ConstitutionOrganization in
-#guard passes _ (classes.compare classes.mapping)
-open ConstitutionOrganization in
-#guard passes _ (duties.compare duties.mapping)
+section
+open CnLawNormVerify.ArticleAlignment CnLaw.Objects
+open CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionOrganization
 
--- The three Article 3 relations are not interchangeable even on this one source.
-open ConstitutionOrganization in
-#guard
-  let projection := duties.compare duties.mapping
-  !passes ⟨accountability.reading, duties.select accountability.expected⟩ { projection with
-    decode := fun text => (projection.decode text).map
-      (List.map (fun _ => stateOrganAccountability.accountability)) }
+#guard reviewedVerdicts article3 [centralism,representatives,accountability,division] source ==
+  [.agrees,.agrees,.agrees,.agrees]
+#guard (CheckedSentence.regressions accountability source).all id
+
+private def checkAccountability (repeatDuty : Bool) : Option Bool := do
+  let db ← (History.registryFor ConstitutionOrganization.inputs).toOption
+  let s ← (db.atEdition (article3.key `stateOrganAccountability) .amended2018).toOption
+  let root := (← (query s `stateOrganAccountability).toOption).cursor
+  let [subject,predicate,_] ← root.children | none
+  let organs ← (← subject.coordination).members.mapM fun c => do (← c.binding).referent
+  let verbs ← (← predicate.children).filterMapM fun c => do
+    if c.node.row.grammar.category != .lex .VERB then return none
+    return some (← (← c.children).getLast?.bind Cursor.identity)
+  let .aligned [record] := align source s.record.site.source | none
+  let names := [("国家行政机关","prc.state_administrative_organ"),("监察机关","prc.supervision_organ"),
+    ("审判机关","prc.people_court"),("检察机关","prc.people_procuratorate")]
+  let decode := fun (text : String) => (text.splitOn "、").mapM fun label => do
+    return ObjectRef.category ⟨"cn.classification.state-organ"⟩ ⟨← names.lookup label⟩
+  let statement := "都由人民代表大会产生，对它负责，受它监督"
+  let parts := fun (text : String) => do
+    guard (text == statement)
+    let ids := if repeatDuty then List.replicate 3 "accountableToCongress"
+      else ["formedByCongress","accountableToCongress","supervisedByCongress"]
+    return ids.map fun id => ObjectId.ofString ("cn.constitution.art3." ++ id)
+  let actors := fun values => compareEnumeratedRecord record .procedure "" [] [] decode values (.subject statement)
+  let duties := fun values => compareEnumeratedRecord record .procedure
+    "国家行政机关、监察机关、审判机关、检察机关" [] [] parts values
+  return actors organs == some true && duties verbs == some true &&
+    organs.all (fun org => actors (organs.erase org) == some false) &&
+    verbs.all (fun verb => duties (verbs.erase verb) == some false)
+
+#guard checkAccountability false == some true
+#guard checkAccountability true == some false
+end
 
 -- Article 4: the seven exact independent records have the expected text-level
 -- effects. The extracted "who" of the prohibition is its protected target,
@@ -237,10 +259,16 @@ private def article5Records := article5National.flatMap fun row =>
 #guard article5Records.map (·.2.kind) ==
   [.purpose, .duty, .prohibition, .duty, .penalty, .prohibition]
 
-#guard match CnLaw.Semantics.Constitution.RuleOfLaw.accountability.model.expected.rule.conclusion
-    (.established, .negated, .established) with
-  | .ok .duty => true
-  | _ => false
+#guard (show Option Bool from do
+  let db ← (History.registryFor [RuleOfLaw.article5]).toOption
+  let s ← (db.atEdition (RuleOfLaw.article5.key `accountability) .amended2018).toOption
+  let plan ← (interpret (← (query s `accountability).toOption)).toOption
+  let effect := (← (query s `accountability.modality).toOption).cursor
+  let some .duty := effect.modality | none
+  let rule := plan.toRule CnLaw.NKind.duty
+  let .ok .duty := rule.conclusion (fun key =>
+    if key == `accountability.laws then .established else .negated) | none
+  return true).getD false
 
 section
 open CnLawNormVerify.ArticleAlignment CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionRuleOfLaw
@@ -497,7 +525,11 @@ private def article19Records := (source.items.filter fun row =>
 #guard article19Records.map (·.2.cond) == [[], [], [], ["依照法律规定"], []]
 -- Extraction calls the encouragement a permission. The typed model preserves
 -- the state's support and the legal-basis condition without granting a license.
-#guard CnLaw.Semantics.Constitution.Education.encourageSocialEducation.support.effect == .purpose
+#guard (show Option Bool from do
+  let db ← (History.registryFor [Education.article19]).toOption
+  let s ← (db.atEdition (Education.article19.key `encourageSocialEducation) .amended2018).toOption
+  let support := (← (query s `encourageSocialEducation.support).toOption).cursor
+  return support.node.row.grammar.dependency == some .ccomp && support.modality == some .purpose).getD false
 
 open CnLaw.Semantics.Constitution.ScienceAndTechnology in
 private def article20Texts :=
@@ -692,23 +724,44 @@ private def decodeNumberedDivisions (text : String) :
   return numbered.flatMap Prod.snd
 
 @[legal_auxiliary "从第30条首款三个正式节点提取项号及上下级类别"]
-private def numberedDivisions (system : ObjectId) : List (Nat × Option ObjectRef × ObjectRef) :=
+private def divisionSource := History.registryFor [GeneralPrinciple.article1,article30]
+
+private def divisionSystem : Option ObjectId := do
+  let db ← divisionSource.toOption
+  let s ← (db.atEdition (article30.key `divisionOutline) .amended2018).toOption
+  (← (query s `divisionOutline.system).toOption).cursor.identity
+
+private def numberedDivisions (system : ObjectId) :
+    Option (List (Nat × Option ObjectRef × ObjectRef)) := do
+  let db ← divisionSource.toOption
+  let s ← (db.atEdition (article30.key `divisionOutline) .amended2018).toOption
+  let root := (← (query s `divisionOutline).toOption).cursor
+  let [_,one,two,three] ← root.children | none
   let category := ObjectRef.category system
-  let (nationalNumber, _, _, national) := divisionOutline.nationalPartition
-  let (provinceNumber, _, provinces, provinceChildren) := divisionOutline.provincialPartition
-  let (countyNumber, _, counties, countyChildren) := divisionOutline.countyPartition
-  let edges := fun number parents children =>
-    parents.flatMap fun parent => children.map fun child =>
-      (number, some (category parent), category child)
-  national.map (fun child => (nationalNumber, none, category child)) ++
-    edges provinceNumber provinces provinceChildren ++ edges countyNumber counties countyChildren
+  let mut result := []
+  for item in [one,two,three] do
+    let [left,num,right,subject,predicate,_] ← item.children | none
+    let some (.quantityMagnitude i) := (← num.binding).meaning | none
+    guard (left.spelling == "（" && right.spelling == "）" &&
+      subject.node.row.grammar.dependency == some .nsubj)
+    let groups ← (← predicate.role .obj).coordination
+    let children ← groups.members.mapM Cursor.identity
+    let parents : List (Option ObjectRef) ← if let some group := subject.coordination then do
+        pure ((← group.members.mapM Cursor.identity).map (some ∘ category))
+      else do
+        guard (subject.identity == some ⟨"cn-prc"⟩)
+        pure [none]
+    for parent in parents do
+      for child in children do
+        result := (i,parent,category child) :: result
+  return result.reverse
 
 #guard Id.run do
   let [("1", first), _, _] := article30Records | return false
   let compare := fun (record : CnLaw.Norm) system =>
     compareEnumeratedRecord record .definition "中华人民共和国" [] []
-      decodeNumberedDivisions (numberedDivisions system)
-  let system := divisionOutline.system
+      decodeNumberedDivisions ((numberedDivisions system).getD [])
+  let some system := divisionSystem | return false
   let edit := fun change => { first with what := change first.what }
   return compare first system == some true &&
     compare first ⟨"fixture.other-system"⟩ == some false &&
@@ -735,24 +788,50 @@ private def decodeMunicipalDivisions (text : String) :
 
 #guard Id.run do
   let [_, ("2", second), _] := article30Records | return false
-  let category := ObjectRef.category divisionOutline.system
-  let cityEdges := cityDivision.parentScope.flatMap fun (parent, qualification) =>
-    cityDivision.municipalRule.2.map fun child => (category parent, qualification, category child)
-  let prefectureEdges := prefectureDivision.prefectureRule.2.2.map fun child =>
-    (category prefectureDivision.prefectureRule.2.1, none, category child)
+  let some system := divisionSystem | return false
+  let category := ObjectRef.category system
+  let some edges := (show Option (List (ObjectRef × Option ObjectId × ObjectRef)) from do
+    let db ← divisionSource.toOption
+    let mut result := []
+    for owner in [`cityDivision,`prefectureDivision] do
+      let s ← (db.atEdition (article30.key owner) .amended2018).toOption
+      let root := (← (query s owner).toOption).cursor
+      let [subject,predicate,_] ← root.children | none
+      guard (subject.node.row.grammar.dependency == some .nsubj)
+      let parents := subject.coordination.map (·.members) |>.getD [subject]
+      let units ← (← predicate.role .obj).coordination
+      let children ← units.members.mapM Cursor.identity
+      for parent in parents do
+        let head ← (← parent.nominalHead.toOption).identity
+        let qualification ← if parent.node.children.isEmpty then pure none else do
+          let [modifier,_] ← parent.children | none
+          let [_,adjective,_] ← modifier.children | none
+          guard (modifier.node.row.grammar.attachment == .adjunction)
+          pure (some (← adjective.identity))
+        for child in children do
+          result := (category head,qualification,category child) :: result
+    return result.reverse) | return false
   let compare := fun (r : CnLaw.Norm) =>
     compareEnumeratedRecord r .definition "直辖市和较大的市、自治州" [] []
-      decodeMunicipalDivisions (cityEdges ++ prefectureEdges)
+      decodeMunicipalDivisions edges
   return compare second == some true &&
     compare { second with what := second.what.replace "较大的市" "市" } == none &&
     compare { second with what := second.what.replace "分为区、县" "分为区、自治县" } == some false
 
 #guard Id.run do
   let [_, _, ("3", third)] := article30Records | return false
-  let category := ObjectRef.category divisionOutline.system
-  let actual := autonomousAreas.units.filterMap fun child =>
-    (autonomousAreas.classificationFor child).map fun relation =>
-      (category child, category relation.subject)
+  let some system := divisionSystem | return false
+  let category := ObjectRef.category system
+  let some (units,place,township) := (show Option (List ObjectId × ObjectId × ObjectId) from do
+    let db ← divisionSource.toOption
+    let s ← (db.atEdition (article30.key `autonomousAreas) .amended2018).toOption
+    let outline ← (db.atEdition (article30.key `divisionOutline) .amended2018).toOption
+    let group ← (← (query s `autonomousAreas.units).toOption).cursor.coordination
+    let members ← group.members.mapM Cursor.identity
+    let parent ← (← (query s `autonomousAreas.place).toOption).cursor.identity
+    let other ← (← (query outline `divisionOutline.kindEthnicTownship).toOption).cursor.identity
+    return (members,parent,other)) | return false
+  let actual := units.map fun child => (category child,category place)
   let independentParent := ObjectRef.category ⟨"cn.classification.administrative-division"⟩
     ⟨"cn.constitution.art30.ethnicAutonomousLocality"⟩
   let decode := fun text => do
@@ -762,7 +841,7 @@ private def decodeMunicipalDivisions (text : String) :
   return compareEnumeratedRecord third .definition "自治区、自治州、自治县" [] [] decode actual == some true &&
     compareEnumeratedRecord { third with who := "自治区、自治州、民族乡" }
       .definition "自治区、自治州、自治县" [] [] decode actual == some false &&
-    (autonomousAreas.classificationFor divisionOutline.kindEthnicTownship).isNone
+    !units.contains township
 
 end Article30
 
@@ -777,10 +856,54 @@ private def article31Records := (source.items.filter fun row =>
 #guard article31Records.map (·.quote) == [article31Text]
 #guard article31Records.map (·.kind) == [.power]
 #guard article31Records.map (·.cond) == [["必要时"]]
-open CnLaw.Semantics.Constitution in
-#guard passes specialRegionEstablishmentRule specialRegionEstablishmentProjection
-open CnLaw.Semantics.Constitution in
-#guard passes specialRegionProcedure specialRegionProcedureProjection
+private def regionChecks : Option (Bool × Bool) := do
+  let [record] := article31Records | none
+  let db ← (History.registryFor [article1,article2,EthnicRelations.article4,
+    RuleOfLaw.article5,article31]).toOption
+  let first ← (db.atEdition (article31.key `establishSpecialRegion) .amended2018).toOption
+  let second ← (db.atEdition (article31.key `prescribeSpecialRegionSystem) .amended2018).toOption
+  let establish ← (query first `establishSpecialRegion).toOption
+  let prescribe ← (query second `prescribeSpecialRegionSystem).toOption
+  let [state,predicate,_] ← establish.cursor.children | none
+  let [_,modal,action,target] ← predicate.children | none
+  let [_,process,_] ← prescribe.cursor.children | none
+  let [circumstance,actor,instrument,act] ← process.children | none
+  let [_,legislator] ← actor.children | none
+  let [_,law] ← instrument.children | none
+  let citation ← (legislator.resolve `powerOrgans.npcTerm).toOption
+  let legal ← (law.resolve `constitutionalSupremacy.nationalLawTerm).toOption
+  let condition ← (interpret establish).toOption
+  let procedure ← (interpret prescribe).toOption
+  let states := [CnLaw.Organization.FactStatus.established,.negated,.undetermined]
+  let expected := first.record.site.source.quotation ++ second.record.site.source.quotation
+  let same := fun (r : CnLaw.Norm) =>
+    r.quote == expected && r.kind == .power && r.who == state.spelling &&
+    r.cond == ["必要时"] && r.when == "必要时" && r.scope.isEmpty &&
+    r.refs.isEmpty && r.amt.isEmpty && r.exc.isEmpty &&
+    r.what == predicate.spelling ++ "。" ++ (second.record.site.source.quotation.dropEnd 1).toString
+  guard (same record && !same { record with who := "" } && !same { record with what := "" } &&
+    !same { record with when := "" } && !same { record with cond := [] } &&
+    !same { record with quote := expected ++ "。" } && !same { record with kind := .duty })
+  let creation := (← state.objectId.toOption).key == "cn-prc" && modal.modality == some .power &&
+    action.identity.map (·.key) == some "cn.constitution.art31.establishRegion" &&
+    (← target.nominalHead.toOption).identity.map (·.key) ==
+      some "cn.category.administrative-division.special-administrative-region" &&
+    condition.inputs == [`establishSpecialRegion.requirement] &&
+    states.all fun status => condition.evaluate (fun _ => status) == status
+  let enactment := citation.targetKey == article2.key `powerOrgans &&
+    (← citation.origin.binding).referent == some (.object ⟨"cn-npc"⟩) &&
+    legal.targetKey == RuleOfLaw.article5.key `constitutionalSupremacy &&
+    legal.origin.identity.map (·.key) == some "cn.constitution.art5.nationalLaw" &&
+    act.identity.map (·.key) == some "cn.constitution.art31.prescribeRegime" &&
+    circumstance.node.row.grammar.attachment == .adjunction &&
+    procedure.inputs == [`prescribeSpecialRegionSystem.circumstances,
+      `prescribeSpecialRegionSystem.legislator,`prescribeSpecialRegionSystem.law] &&
+    procedure.inputs.all fun name => states.all fun status =>
+      procedure.evaluate (fun input => if input == name then status else .established) == status
+  return (creation,enactment)
+
+#guard regionChecks.map Prod.fst == some true
+#guard regionChecks.map Prod.snd == some true
 
 open CnLaw.Semantics.Constitution.ForeignPersons in
 private def article32Texts :=

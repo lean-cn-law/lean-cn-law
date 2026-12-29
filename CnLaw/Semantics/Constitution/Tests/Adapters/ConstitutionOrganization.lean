@@ -1,6 +1,8 @@
 -- @audit-support
-import CnLawNormVerify.CheckedAspect
-import CnLawNormVerify.ArticleAlignment
+import CnLaw.Semantics.Constitution.Tests.Adapters.Reviewed
+import CnLaw.Kernel.Syntax.Tree.Nominal
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»
 
 /-! Article 3. Check the typed edges against their lexical roles before
@@ -9,7 +11,7 @@ namespace CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionOrganization
 
 open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.Organization CnLaw.LegalModel
 open CnLaw.Semantics.Constitution.GeneralPrinciple
-open CnLawNormVerify.ArticleAlignment
+open CnLawNormVerify CnLawNormVerify.ArticleAlignment CnLaw.Syntax.Static
 
 private def id3 (key : String) : ObjectId := ⟨"cn.constitution.art3." ++ key⟩
 
@@ -24,246 +26,157 @@ private def peopleProcuratorateType : ObjectRef := (.category ⟨"cn.classificat
 private def representativeActors : List ObjectRef :=
   [.object npcOrgId, .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩]
 
-private def representatives (frames : List SourcePredicateFrame) : Bool :=
-  frames.map (·.predicate) ==
-    [some (id3 "formedByDemocraticElection"), some (id3 "accountableToPeople"), some (id3 "supervisedByPeople")] &&
-  frames.map (fun frame => frame.membersAt? .obl) ==
-    [some [id3 "democraticElection"], some [popularSovereignty.holder], some [popularSovereignty.holder]] &&
-  representativeOrigin.representativeLevelScope == powerOrgans.localLevels &&
-  representativeOrigin.representativeLevelQuantifier == .universal &&
-  frames.all (fun frame =>
-    (frame.memberBindingsAt? .nsubj).any (fun members => members.map (·.referent) == representativeActors.map some) &&
-    frame.quantifierAt? .advmod == some .universal &&
-    (frame.argumentAt? .nsubj).any (fun argument => argument.nominalStructure.any fun member =>
-      member.attachments.any (fun edge => edge.role == .nmod)))
+variable {db : Registry Edition} {key : ProvisionId} {s : Selected db key}
 
--- Verify the independent actor list, typed quantifier, predicate and
--- endpoint together on every actual frame. No author-side expansion.
-private def accountabilityFrames (frames : List SourcePredicateFrame) (actors : List ObjectRef) : Bool :=
-  frames.map (·.predicate) ==
-    [some (id3 "formedByCongress"), some (id3 "accountableToCongress"), some (id3 "supervisedByCongress")] &&
-  frames.all (fun frame =>
-    (frame.memberBindingsAt? .nsubj).any (fun members => members.map (·.referent) == actors.map some) &&
-    frame.membersAt? .obl == some [id3 "peopleCongress"] &&
-    frame.quantifierAt? .advmod == some .universal)
+def inputs := [article1,article2,article3]
 
-private def accountable (sentence : SentenceProjection) (subject : Tree) : Bool := Id.run do
-  let [(edition, _)] := CnLaw.Semantics.Constitution.editionFamily.registered.filter
-    (·.2.reference.key == sentence.source.provision.edition) | return false
-  let some model := stateOrganAccountability.modelAt edition | return false
-  let actors := if edition == .amended2018 then
-      [stateAdministrativeType, supervisionType, peopleCourtType, peopleProcuratorateType]
-    else [stateAdministrativeType, peopleCourtType, peopleProcuratorateType]
-  return model.reading.source == sentence.source &&
-    (subject.tokens.contains "监察机关" == (edition == .amended2018)) &&
-    accountabilityFrames model.expected actors
-
-/- Leadership constrains the exercise of local initiative and enthusiasm.
-The division itself is governed by a principle, not an individual permission. -/
-open centralLocalDivision in
-private def divisionRoles (fields : centralLocalDivision.model.Shape) : Bool :=
-  fields.allocationRule.predicate == some (id3 "governedByPrinciple") &&
-  fields.allocationRule.membersAt? .nsubj == some [id3 "divisionOfFunctionsAndPowers"] &&
-  fields.allocationRule.membersAt? .obj == some [id3 "centralLocalDivisionPrinciple"] &&
-  centralLocalOrgans == id3 "centralAndLocalStateOrgans" &&
-  competence == id3 "institutionalCompetence" && organsInDivision == democraticCentralism.organs &&
-  fields.leadership.head == id3 "centralUnifiedLeadership" &&
-  (fields.leadership.modifierAt? .nmod).any (fun binding => binding.value == centralTier) &&
-  centralTier == id3 "centralTier" && localTier == powerOrgans.localLevel &&
-  centralTier != localTier &&
-  fields.leadershipScope.predicate == some (id3 "givePlayToLocalInitiative") &&
-  (fields.leadershipScope.singleBindingAt? .obl).any (fun binding =>
-    binding.value == some fields.leadership.head) &&
-  (fields.leadershipScope.argumentAt? .obl).any (fun binding =>
-    binding.adposition.isSome && binding.nominalFrames == [fields.leadership]) &&
-  (fields.leadershipScope.singleBindingAt? .advmod).any
-    (fun binding => binding.value == some (id3 "fullExercise")) &&
-  fields.leadershipScope.membersAt? .obj == some [id3 "localInitiative", id3 "localEnthusiasm"] &&
-  fields.localQualities.map (·.head) == [id3 "localInitiative", id3 "localEnthusiasm"] &&
-  fields.localQualities.all (fun frame =>
-    (frame.modifierAt? .nmod).any (fun binding => binding.value == localTier)) &&
-  fields.allocationRule == allocationRule && fields.leadershipScope == leadershipScope &&
-  fields.leadership == leadership && fields.localQualities == localQualities
+private def principal (root : Cursor s) (kind : NKind) : Option Norm := do
+  let [subject,predicate,_] ← root.children | none
+  let [scope,body] ← subject.children | none
+  let [country,_] ← scope.children | none
+  let [act,goal] ← predicate.children | none
+  let [specific,head] ← goal.children | none
+  let [democracy,_] ← specific.children | none
+  guard ((← country.objectId.toOption) == ⟨"cn-prc"⟩ &&
+    body.identity == some (id3 "stateOrgans") &&
+    act.identity == some (id3 "implementDemocraticCentralism") &&
+    democracy.identity == some ⟨"cn.constitution.democraticCentralism"⟩ &&
+    head.identity == democracy.identity)
+  simplePredication root kind
 
 inductive Fields where
   | syntax
   | extraction
+  deriving BEq
 
-/-- Keep the syntactic split available for diagnosis. The independent
-extractor omits the distributive marker in §2 only. In §4 it puts the
-competence division in the action and omits the topic comma. Neither
-convention permits dropping the corresponding relation from the model. -/
-def project (fields : Fields) (name : Lean.Name) (sentence : SentenceProjection)
-    (effect : RelationalNormEffect) : Option Norm := do
-  let source := sentence.source
-  let [original] := article3.reviewProjection.get.sentences.filter (·.source == source) | none
-  guard (name == (``article3.reviewProjection).getPrefix.getPrefix ++ original.legacyDeclarationKey)
-  guard (sentence.key == original.key && sentence.tree.tokens == original.tree.tokens)
-  let kind := effect.kind
-  let quote := source.quotation
-  if name == `CnLaw.Semantics.Constitution.GeneralPrinciple.centralLocalDivision then
-    guard (effect.distribution.isNone && divisionRoles centralLocalDivision.model.expected)
-    let [topic, comma, predicate, stop] := sentence.tree.children | none
-    guard (Tree.tokens comma == ["，"] && Tree.tokens stop == ["。"])
-    let [modifier, division] := topic.children | none
-    let [power, particle] := modifier.children | none
-    let [organs, competence] := power.children | none
-    let what := String.join (Tree.tokens predicate)
-    match fields with
-    | .syntax => return { kind, quote, who := String.join (Tree.tokens topic), what }
-    | .extraction =>
-      return { kind, quote, who := String.join (Tree.tokens organs),
-               what := String.join (Tree.tokens competence ++ Tree.tokens particle ++ Tree.tokens division) ++ what }
-  guard (effect.distribution == some .universal)
-  let [subject, predicate, stop] := sentence.tree.children | none
-  let [allMarker, formation, comma, responsible, comma', supervised] := predicate.children | none
-  guard (Tree.tokens stop == ["。"] && Tree.tokens allMarker == ["都"] &&
-    Tree.tokens comma == ["，"] && Tree.tokens comma' == ["，"])
-  let who := String.join (Tree.tokens subject)
-  if name == `CnLaw.Semantics.Constitution.GeneralPrinciple.representativeOrigin then
-    let [(edition, _)] := CnLaw.Semantics.Constitution.editionFamily.registered.filter
-      (·.2.reference.key == source.provision.edition) | none
-    let rule ← representativeOrigin.modelAt edition
-    guard (rule.reading.source == source && representatives rule.expected)
-    if let .extraction := fields then
-      return { kind, quote, who,
-               what := String.join ([formation, comma, responsible, comma', supervised].flatMap Tree.tokens) }
+private def participants (subject : Cursor s) (representative : Bool) : Option Unit := do
+  let actors ← subject.coordination
+  guard (subject.node.row.grammar.dependency == some .nsubj)
+  if representative then
+    let [national,localBody] := actors.members | none
+    let [modifier,localCongress] ← localBody.children | none
+    let [level,levels] ← modifier.children | none
+    let [quantifier,scope] ← levels.children | none
+    let refs ← [national,localCongress].mapM fun c => do return (← c.binding).referent
+    guard (refs == representativeActors.map some &&
+      modifier.node.row.grammar.dependency == some .nmod &&
+      (← level.objectId.toOption) == ⟨"cn.constitution.localLevel"⟩ &&
+      (← quantifier.binding).meaning == some (.quantifier .universal) &&
+      scope.identity == some ⟨"cn.constitution.art2.organLevel"⟩)
   else
-    guard (name == `CnLaw.Semantics.Constitution.GeneralPrinciple.stateOrganAccountability &&
-      accountable sentence subject)
-  return { kind, quote, who, what := String.join (Tree.tokens predicate) }
+    let actual ← actors.members.mapM fun c => do (← c.binding).referent
+    let expected := if s.edition == .amended2018 then
+        [stateAdministrativeType,supervisionType,peopleCourtType,peopleProcuratorateType]
+      else [stateAdministrativeType,peopleCourtType,peopleProcuratorateType]
+    guard (actual == expected)
 
-/-- The first paragraph's simple shape also has an actual typed relation.
-Check both endpoints and its predicate before comparing the surface fields. -/
-def projectPrinciple (name : Lean.Name) (row : SentenceProjection) (effect : SimpleNormEffect) : Option Norm := do
-  let [original] := article3.reviewProjection.get.sentences.filter (·.source == row.source) | none
-  guard (name == `CnLaw.Semantics.Constitution.GeneralPrinciple.democraticCentralism &&
-    row.source.provision.paragraph == "1" && row.key == original.key &&
-    row.tree.tokens == original.tree.tokens && democraticCentralism.subject == stateNature.subject &&
-    democraticCentralism.principleHead == democraticCentralism.principle)
-  let link := democraticCentralism.principleRelation
-  guard (link.participants true == .inl (id3 "stateOrgans") &&
-    link.participants false == .inr (⟨"cn.constitution.democraticCentralism"⟩ : ObjectId) &&
-    link.property == id3 "implementDemocraticCentralism")
-  simplePredication row effect.kind
+def procedure (representative : Bool) (fields : Fields)
+    (root : Cursor s) (kind : NKind) : Option Norm := do
+  let [subject,predicate,stop] ← root.children | none
+  let expected := if representative then `representativeOrigin else `stateOrganAccountability
+  guard (key == article3.key expected && root.id == (← (query s expected).toOption).id &&
+    kind == .procedure && predicate.modality == some kind)
+  participants subject representative
+  let [marker,formation,comma,responsible,comma',supervised] ← predicate.children | none
+  let [each] ← marker.children | none
+  guard (stop.spelling == "。" && comma.spelling == "，" && comma'.spelling == "，" &&
+    marker.node.row.grammar.dependency == some .advmod &&
+    marker.node.row.grammar.distribution == .distributive &&
+    (← each.binding).meaning == some (.quantifier .universal) &&
+    [responsible,supervised].all (·.node.row.grammar.dependency == some .conj))
+  let [basis,formed] ← formation.children | none
+  let [authority,duty] ← responsible.children | none
+  let [aux,overseer,supervision] ← supervised.children | none
+  let origin ← basis.role .obl
+  let principal ← authority.role .obl
+  let actions := if representative then
+      ["formedByDemocraticElection","accountableToPeople","supervisedByPeople"]
+    else ["formedByCongress","accountableToCongress","supervisedByCongress"]
+  let recipients := if representative then
+      [id3 "democraticElection",⟨"cn.constitution.people"⟩,⟨"cn.constitution.people"⟩]
+    else List.replicate 3 (id3 "peopleCongress")
+  guard ([formed,duty,supervision].mapM Cursor.identity == some (actions.map id3) &&
+    [basis,authority,overseer].all (·.node.row.grammar.dependency == some .obl) &&
+    aux.node.row.grammar.dependency == some .aux &&
+    (← [origin,principal,overseer].mapM (·.objectId.toOption)) == recipients)
+  let what := if representative && fields == .extraction then
+      String.join ([formation,comma,responsible,comma',supervised].map Cursor.spelling)
+    else predicate.spelling
+  return { kind, who := subject.spelling, what, quote := root.spelling }
 
-/-- The independent S001 extraction is for the 2018 edition only. Historical
-model projections are available via project, without a historical verdict.
-Resolve both effect types together so conflicting declarations cannot pass. -/
-def compareArticle (snapshot : NormSemanticsPilot.Snapshot) (articles : List CompiledArticle)
-    (simple : List CompiledEffect) (relations : List CompiledRelation)
-    (fields : Fields := .extraction) : List (LawSource.SourceText × Result) :=
-  let bindings : List (CompiledPayload (SimpleNormEffect ⊕ RelationalNormEffect)) :=
-    (simple.map fun r => ⟨r.declaration, .inl r.effect⟩) ++
-    (relations.map fun r => ⟨r.declaration, .inr r.effect⟩)
-  let rows := comparePayloads snapshot articles bindings fun name row effect => do
-    guard (snapshot.edition == "2018-03-11" && snapshot.law == "cn_01_001")
-    match effect with
-    | .inl e => projectPrinciple name row e
-    | .inr e => project fields name row e
-  rows.filter fun (source, _) => source.provision.article == .ordinary 3
+def allocation (fields : Fields) (root : Cursor s) (kind : NKind) : Option Norm := do
+  let [topic,comma,predicate,stop] ← root.children | none
+  guard (key == article3.key `centralLocalDivision &&
+    root.id == (← (query s `centralLocalDivision).toOption).id &&
+    predicate.modality == some kind && kind == .purpose)
+  let [modifier,division] ← topic.children | none
+  let [power,particle] ← modifier.children | none
+  let [organs,competence] ← power.children | none
+  let [tiers,body] ← organs.children | none
+  let [levels,_] ← tiers.children | none
+  let [central,_,localLevel] ← levels.children | none
+  let [govern,principle] ← predicate.children | none
+  let [restriction,head] ← principle.children | none
+  let [scope,_] ← restriction.children | none
+  let [ground,_,exercise] ← scope.children | none
+  let [_,leadership,fixed] ← ground.children | none
+  let [possessive,lead] ← leadership.children | none
+  let [tier,_] ← possessive.children | none
+  let [extent,act,qualities] ← exercise.children | none
+  let sides ← qualities.projectedGroup
+  let locality ← localLevel.objectId.toOption
+  guard (comma.spelling == "，" && stop.spelling == "。" &&
+    topic.node.row.grammar.dependency == some .nsubj &&
+    principle.node.row.grammar.dependency == some .obj &&
+    restriction.node.row.grammar.dependency == some .acl &&
+    ground.node.row.grammar.dependency == some .obl &&
+    ground.node.row.grammar.category == .lex .ADP &&
+    leadership.node.row.grammar.dependency == some .obl &&
+    fixed.node.row.grammar.dependency == some .fixed &&
+    possessive.node.row.grammar.dependency == some .nmod &&
+    extent.node.row.grammar.dependency == some .advmod &&
+    qualities.node.row.grammar.dependency == some .obj &&
+    (← body.objectId.toOption) == id3 "stateOrgans" &&
+    locality == ⟨"cn.constitution.localLevel"⟩ && tier.identity == central.identity &&
+    [division,govern,head,organs,competence,central,lead,extent,act].mapM Cursor.identity ==
+      some (["divisionOfFunctionsAndPowers","governedByPrinciple","centralLocalDivisionPrinciple",
+        "centralAndLocalStateOrgans","institutionalCompetence","centralTier","centralUnifiedLeadership",
+        "fullExercise","givePlayToLocalInitiative"].map id3) &&
+    sides.members.mapM Cursor.identity == some [id3 "localInitiative",id3 "localEnthusiasm"])
+  for member in sides.members do
+    let [spec] ← sides.modifiersFor member | none
+    let [area,_] ← spec.children | none
+    guard (spec.node.row.grammar.dependency == some .nmod && area.identity == some locality)
+  if fields == .syntax then
+    return { kind, who := topic.spelling, what := predicate.spelling, quote := root.spelling }
+  return {
+    kind, who := organs.spelling, quote := root.spelling,
+    what := competence.spelling ++ particle.spelling ++ division.spelling ++ predicate.spelling }
 
-open CnLawNormVerify CnLawNormVerify.CheckedAspect
-export CnLawNormVerify.CheckedAspect (describe)
+def centralism : CheckedSentence.Binding Edition :=
+  ⟨article3,reviewed2018 inputs article3 `democraticCentralism [`democraticCentralism.normEffect]
+    .purpose principal⟩
+def representatives : CheckedSentence.Binding Edition :=
+  ⟨article3,reviewed2018 inputs article3 `representativeOrigin [`representativeOrigin.relationMode]
+    .procedure (procedure true .extraction)⟩
+def accountability : CheckedSentence.Binding Edition :=
+  ⟨article3,reviewed2018 inputs article3 `stateOrganAccountability [`stateOrganAccountability.relationMode]
+    .procedure (procedure false .extraction)⟩
+def division : CheckedSentence.Binding Edition :=
+  ⟨article3,reviewed2018 inputs article3 `centralLocalDivision [`centralLocalDivision.normEffect]
+    .purpose (allocation .extraction)⟩
 
-/-- The enumeration checks preserve their separate coverage contributions.
-A field match alone cannot supply evidence for a missing or conflicting relation. -/
-private def agrees (source : LawSource.SourceText) (snapshot : NormSemanticsPilot.Snapshot) : Bool :=
-  let rows := compareArticle snapshot normverify_compiled_articles normverify_simple_effects
-    normverify_relational_effects
-  (rows.filter (·.1 == source)).map Prod.snd == [.agrees]
+#guard centralism.describe.isSome
+#guard representatives.describe.isSome
+#guard accountability.describe.isSome
+#guard division.describe.isSome
 
-def checkedEvidence {α β : Type} [DecidableEq β] (model : LegalModel α)
-    (aspect : Aspect model β) (snapshot : NormSemanticsPilot.Snapshot) : List CnLawNormVerify.RecordEvidence :=
-  if agrees model.reading.source snapshot then CnLawNormVerify.CheckedAspect.checkedEvidence model aspect snapshot else []
-
-def regressions {α β : Type} [DecidableEq β] (model : LegalModel α)
-    (aspect : Aspect model β) (snapshot : NormSemanticsPilot.Snapshot) : List Bool :=
-  agrees model.reading.source snapshot :: CnLawNormVerify.CheckedAspect.regressions model aspect snapshot
-
-private def first := democraticCentralism.modelAtKnown .amended2018
-private def second := representativeOrigin.modelInEdition ⟨.amended2018, by decide⟩
-private def fourth := centralLocalDivision.modelAtKnown .amended2018
-
-/-- Specialize the retained reader without rebuilding its source or its edges. -/
-@[legal_model] def accountability := stateOrganAccountability.modelInEdition ⟨.amended2018, by decide⟩
-
-def centralism : Aspect first ObjectId where
-  select fields :=
-    let link := democraticCentralism.principleRelation
-    if democraticCentralism.normEffect.kind == .purpose &&
-        fields.subject == stateNature.subject && democraticCentralism.principleHead == fields.principle &&
-        link.participants true == .inl fields.organs &&
-        link.participants false == .inr fields.principle &&
-        link.property == fields.implementation && fields.implementation == id3 "implementDemocraticCentralism" &&
-        fields.organs == id3 "stateOrgans" then [fields.principle] else []
-  mapping :=
-    { entries := [(String.join (democraticCentralism.components.dropLast.map (·.text)),
-        [⟨"cn.constitution.democraticCentralism"⟩])]
-      termsPresent := by simp; decide }
-  compare mapping :=
-    { relation := .purpose,actor := "中华人民共和国的国家机构",prerequisites := []
-      decode := fun text => mapping.decode ("中华人民共和国的国家机构" ++ text) }
-
-def actors : Aspect second ObjectRef where
-  select frames := if representatives frames then
-    ((frames.head?.bind (·.memberBindingsAt? .nsubj)).getD []).filterMap (·.referent) else []
-  mapping :=
-    { entries := [("全国人民代表大会", [.object npcOrgId]),
-        ("地方各级人民代表大会", [.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩])] }
-  compare mapping :=
-    { relation := .procedure,focus := .subject "由民主选举产生，对人民负责，受人民监督",prerequisites := []
-      decode := decodeCoveredClauses "和" mapping.decode }
-
-def modes : Aspect second ObjectId where
-  select frames := if representatives frames then frames.filterMap (·.predicate) else []
-  mapping :=
-    { entries := [(String.join (((representativeOrigin.retainedSyntax .amended2018).join.map
-        (fun tree => tree.components.dropLast.map (·.text))).getD []),
-        [id3 "formedByDemocraticElection", id3 "accountableToPeople", id3 "supervisedByPeople"])] }
-  compare mapping :=
-    { relation := .procedure,actor := "全国人民代表大会和地方各级人民代表大会",prerequisites := [],auditModelOmissions := true
-      decode := fun text => mapping.decode ("全国人民代表大会和地方各级人民代表大会都" ++ text) }
-
-private def currentFrames (frames : List SourcePredicateFrame) : Bool :=
-  accountabilityFrames frames [stateAdministrativeType, supervisionType, peopleCourtType, peopleProcuratorateType]
-
-set_option maxRecDepth 2048 in
-def classes : Aspect accountability ObjectRef where
-  select frames := if currentFrames frames then
-    ((frames.head?.bind (·.memberBindingsAt? .nsubj)).getD []).filterMap (·.referent) else []
-  mapping :=
-    { entries := [("国家行政机关", [stateAdministrativeType]), ("监察机关", [supervisionType]),
-        ("审判机关", [peopleCourtType]), ("检察机关", [peopleProcuratorateType])] }
-  compare mapping :=
-    { relation := .procedure,focus := .subject "都由人民代表大会产生，对它负责，受它监督"
-      prerequisites := [],decode := decodeCoveredClauses "、" mapping.decode,auditModelOmissions := true }
-
-set_option maxRecDepth 2048 in
-def duties : Aspect accountability ObjectId where
-  select frames := if currentFrames frames then frames.filterMap (·.predicate) else []
-  mapping :=
-    { entries := [("都由人民代表大会产生，对它负责，受它监督",
-        [id3 "formedByCongress", id3 "accountableToCongress", id3 "supervisedByCongress"])]
-      complete := List.Perm.refl _ }
-  compare mapping :=
-    { relation := .procedure,actor := "国家行政机关、监察机关、审判机关、检察机关",prerequisites := []
-      decode := mapping.decode,auditModelOmissions := true }
-
-def division : Aspect fourth ObjectId where
-  select fields :=
-    if divisionRoles fields && centralLocalDivision.normEffect.kind == .purpose then
-      fields.leadership.head :: fields.localQualities.map (·.head)
-    else []
-  mapping :=
-    { entries := [(String.join (centralLocalDivision.components.dropLast.map (·.text)),
-        [id3 "centralUnifiedLeadership", id3 "localInitiative", id3 "localEnthusiasm"])]
-      termsPresent := by simp; decide
-      complete := List.Perm.refl _ }
-  compare mapping :=
-    { relation := .purpose,actor := "中央和地方的国家机构",prerequisites := []
-      decode := fun text => do
-        let clause ← text.dropPrefix? "职权的划分"
-        mapping.decode ("中央和地方的国家机构职权的划分，" ++ clause.toString) }
+#guard History.supportedEditions.all fun e => (show Option Bool from do
+  let db ← (History.registryFor inputs).toOption
+  for (owner,isRepresentative) in [(`stateOrganAccountability,false),(`representativeOrigin,true)] do
+    let s ← (db.atEdition (article3.key owner) e).toOption
+    let row := (← (query s owner).toOption).cursor
+    let _ ← procedure isRepresentative .syntax row .procedure
+  return true).getD false
 
 end CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionOrganization
