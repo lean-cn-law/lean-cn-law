@@ -214,9 +214,89 @@ formalized_article article37
 end CnLaw.Semantics.Constitution.PersonalFreedom
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.Geometry
+import CnLaw.Kernel.Syntax.Tree.Attachments
+import CnLaw.Kernel.Syntax.Tree.Nominal
 import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«037-PersonalFreedom»
 import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
+
+namespace Source37
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Semantics.Constitution PersonalFreedom Tests.Sources
+private def editions :=
+  ["1982-12-04", "1988-04-12", "1993-03-29", "1999-03-15", "2004-03-14", "2018-03-11"]
+
+private def firstQuotation := "中华人民共和国公民的人身自由不受侵犯。"
+private def secondQuotation :=
+  "任何公民，非经人民检察院批准或者决定或者人民法院决定，并由公安机关执行，不受逮捕。"
+private def thirdQuotation :=
+  "禁止非法拘禁和以其他方法非法剥夺或者限制公民的人身自由，禁止非法搜查公民的身体。"
+
+private def source37 (e : Edition) : Option Bool := do
+  let db ← (History.registryFor [article37]).toOption
+  let sites ← History.indexed article37 e
+  guard (sites.map (fun site => (site.source.provision.paragraph,site.source.quotation)) ==
+    [("1", firstQuotation), ("2", secondQuotation), ("3", thirdQuotation)])
+  let mut views := []
+  for site in sites do
+    let s ← (db.atEdition site.identity e).toOption
+    let v ← Geometry.ofIndex s.record.tree.index
+    guard (s.record.site == site && String.join v.tokens == site.source.quotation)
+    views := views ++ [v]
+    if site.source.provision.paragraph == "1" then
+      let hit ← (query s `personalFreedomInviolable.infringement).toOption
+      guard (v.tokens[7]? == some "侵犯" && hit.cursor.spelling == "侵犯" &&
+        (← hit.cursor.objectId.toOption).key == "action.infringe.personal-freedom")
+    if site.source.provision.paragraph == "2" then
+      let root := (← (query s `arrestProtection).toOption).cursor
+      let [_,_,verb,_] ← root.children | none
+      let [clause,comma,main] ← verb.children | none
+      guard (clause.node.row.grammar.link == some .conditional &&
+        clause.node.row.group == some (.not .all) &&
+        [clause,comma,main].map Cursor.spelling ==
+          ["非经人民检察院批准或者决定或者人民法院决定，并由公安机关执行", "，", "不受逮捕"])
+      let [negation,via,route,_,execution] ← clause.children | none
+      let [prosecutor,join,court] ← route.children | none
+      let [procuratorate,choices] ← prosecutor.children | none
+      let [approval,either,decision] ← choices.children | none
+      let [tribunal,judgment] ← court.children | none
+      let [_,_,executor] ← execution.children | none
+      let [police,perform] ← executor.children | none
+      guard (negation.spelling == "非" && via.spelling == "经" &&
+        route.id == (← (query s `arrestProtection.authorizationRoutes).toOption).id &&
+        choices.id == (← (query s `arrestProtection.procuratorateRoutes).toOption).id &&
+        [join,either].all (fun i => i.spelling == "或者") &&
+        [procuratorate,tribunal,police].all (fun n => n.node.row.grammar.dependency == some .nsubj))
+      for (actor,act,subject,key) in
+          [(procuratorate,approval,"人民检察院",`arrestProtection.procuratorateApproval),
+           (procuratorate,decision,"人民检察院",`arrestProtection.procuratorateDecision),
+           (tribunal,judgment,"人民法院",`arrestProtection.courtDecision),
+           (police,perform,"公安机关",`arrestProtection.publicSecurityExecution)] do
+        guard (actor.spelling == subject && act.id == (← (query s key).toOption).id)
+    if site.source.provision.paragraph == "3" then
+      let [reading] ← s.attachments.toOption | none
+      guard (reading.key == `onlyDeprivation &&
+        reading.groups.map (·.map Cursor.spelling) == [["以其他方法"]] &&
+        reading.prior.map Cursor.spelling == ["剥夺或者限制"] && reading.target.spelling == "剥夺")
+  let [a,b,c] := views | none
+  return a.hasSpan "中华人民共和国公民" && a.hasSpan "人身自由" &&
+    a.siblings "中华人民共和国公民的" "人身自由" &&
+    a.siblings "中华人民共和国公民的人身自由" "不受侵犯" && a.siblings "人身" "自由" &&
+    b.hasSpan "人民检察院批准或者决定" && b.hasSpan "人民法院决定" &&
+    b.hasSpan "并由公安机关执行" && b.siblings "人民检察院批准或者决定" "人民法院决定" &&
+    b.tokens.take 5 == ["任何","公民","，","非","经"] &&
+    b.siblings "非" "经" && b.siblings "经" "人民检察院批准或者决定或者人民法院决定" &&
+    b.siblings "非" "并由公安机关执行" &&
+    b.siblings "人民检察院批准或者决定或者人民法院决定" "并由公安机关执行" &&
+    b.siblings "任何公民" "非经人民检察院批准或者决定或者人民法院决定，并由公安机关执行，不受逮捕" &&
+    b.siblings "批准" "决定" &&
+    c.siblings "禁止非法拘禁和以其他方法非法剥夺或者限制公民的人身自由" "禁止非法搜查公民的身体" &&
+    c.siblings "非法拘禁" "以其他方法非法剥夺或者限制公民的人身自由" &&
+    c.siblings "剥夺" "限制"
+
+#guard (History.supportedEditions.filterMap fun e => (History.metadata e).map (·.1.key)) == editions
+#guard History.supportedEditions.all fun e => source37 e == some true
+end Source37
 
 open CnLaw CnLaw.Organization CnLaw.Syntax CnLaw.Objects
 open CnLaw.Semantics.Constitution.PersonalFreedom
@@ -263,99 +343,6 @@ example : CnLaw.Semantics.Constitution.PersonalFreedom.personalFreedomInviolable
 
 #guard prohibitDetentionAndSearch.syntax.matchesSyntaxAttachment `onlyDeprivation
   [["以其他方法"]] ["剥夺或者限制"] "剥夺"
-
-private def sentences := article37.reviewProjection.get.sentences
-
-private def editions :=
-  ["1982-12-04", "1988-04-12", "1993-03-29", "1999-03-15", "2004-03-14", "2018-03-11"]
-
-private def firstQuotation := "中华人民共和国公民的人身自由不受侵犯。"
-private def secondQuotation :=
-  "任何公民，非经人民检察院批准或者决定或者人民法院决定，并由公安机关执行，不受逮捕。"
-private def thirdQuotation :=
-  "禁止非法拘禁和以其他方法非法剥夺或者限制公民的人身自由，禁止非法搜查公民的身体。"
-
-#guard sentences.length == 18
-#guard (sentences.map (·.source.provision.edition)).eraseDups == editions
-#guard editions.all fun edition =>
-  (sentences.filter (·.source.provision.edition == edition)).map
-      (fun row => (row.source.provision.paragraph, row.source.quotation)) ==
-    [("1", firstQuotation), ("2", secondQuotation), ("3", thirdQuotation)]
-#guard sentences.all fun row =>
-  String.join row.tree.tokens == row.source.quotation
-
-private def spanText (row : SentenceProjection) (bounds : Nat × Nat) : String :=
-  ((row.source.quotation.drop bounds.1).take (bounds.2 - bounds.1)).toString
-
-private def hasSpan (row : SentenceProjection) (text : String) : Bool :=
-  row.tree.constituentSpans.any fun part => spanText row part.span == text
-
-private def siblings (row : SentenceProjection) (a b : String) : Bool :=
-  (row.tree.constituentSpans.filter (fun part => spanText row part.span == a)).any fun left =>
-    left.parent.isSome &&
-      (row.tree.constituentSpans.filter (fun part => spanText row part.span == b)).any fun right =>
-        left.parent == right.parent
-
-private def firstRows := sentences.filter (·.source.quotation == firstQuotation)
-
--- 「中华人民共和国公民的人身自由」是主语；「不受侵犯」是谓语。
-#guard firstRows.all fun row =>
-  hasSpan row "中华人民共和国公民" &&
-  hasSpan row "人身自由" &&
-  siblings row "中华人民共和国公民的" "人身自由" &&
-  siblings row "中华人民共和国公民的人身自由" "不受侵犯" &&
-  siblings row "人身" "自由"
-
--- Check the actual typed lexical values, not just the realized tokens.
-example : (personalFreedomInviolable.syntax.components[7]?).map (·.value) =
-    some (.term personalFreedomInviolable.infringement) := by rfl
-example : (arrestProtection.syntax.components[3]?).map (·.value) =
-    some (.term CnLaw.Organization.FactStatus.not) := by rfl
-#guard (arrestProtection.syntax.components[4]?).map (·.text) == some "经"
-#guard arrestProtection.syntax.predicateFramesFor? ``arrestProtection.authorizationRoutes ==
-    some arrestProtection.authorizationRoutes
-
-private def secondRows := sentences.filter (·.source.quotation == secondQuotation)
-
--- 三条授权路径是人民检察院批准、人民检察院决定、人民法院决定；
--- 公安机关执行与授权路径同在「非经」条件层；「不受逮捕」是主句。
-#guard secondRows.all fun row =>
-  hasSpan row "人民检察院批准或者决定" &&
-  hasSpan row "人民法院决定" &&
-  hasSpan row "非经人民检察院批准或者决定或者人民法院决定，并由公安机关执行" &&
-  hasSpan row "并由公安机关执行" &&
-  siblings row "人民检察院批准或者决定" "人民法院决定" &&
-  (row.tree.tokens.take 5 == ["任何", "公民", "，", "非", "经"]) &&
-  siblings row "非" "经" &&
-  siblings row "经" "人民检察院批准或者决定或者人民法院决定" &&
-  siblings row "非" "并由公安机关执行" &&
-  siblings row "人民检察院批准或者决定或者人民法院决定" "并由公安机关执行" &&
-  siblings row "任何公民"
-    "非经人民检察院批准或者决定或者人民法院决定，并由公安机关执行，不受逮捕" &&
-  siblings row "批准" "决定"
-
--- This clause has one checked tree retained unchanged in all six editions.
-#guard arrestProtection.syntax.subtrees.any fun part =>
-  match part.value.cat.link with
-  | some (.conditional, some 0, some 2) =>
-    part.children.map (fun child => String.join ((ClauseTree.components child).map (·.text))) ==
-      ["非经人民检察院批准或者决定或者人民法院决定，并由公安机关执行", "，", "不受逮捕"]
-  | _ => false
-
--- 第三款两个禁止分句并列；第一分句内部「非法拘禁」与「以其他方法非法剥夺或者限制」
--- 并列；「剥夺」与「限制」并列；「其他方法」的窄域读法作为句法候选保留。
-private def thirdRows := sentences.filter (·.source.quotation == thirdQuotation)
-
-#guard thirdRows.all fun row =>
-  hasSpan row "禁止非法拘禁和以其他方法非法剥夺或者限制公民的人身自由" &&
-  hasSpan row "禁止非法搜查公民的身体" &&
-  siblings row "禁止非法拘禁和以其他方法非法剥夺或者限制公民的人身自由"
-    "禁止非法搜查公民的身体" &&
-  siblings row "非法拘禁" "以其他方法非法剥夺或者限制公民的人身自由" &&
-  siblings row "剥夺" "限制" &&
-  row.tree.subtrees.any fun part =>
-    part.value.cat.review.any fun review =>
-      review.scope.any fun entry => entry.1 == "句法候选（非默认）"
 
 private def firstSentence := personalFreedomInviolable.model.expected
 private def nativeEffect37 (frame : SourceNormativeFrame) : Option (NKind × ObjectId) := do

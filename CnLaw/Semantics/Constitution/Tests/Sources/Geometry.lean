@@ -49,6 +49,17 @@ def View.scopedMarker (geometry : View) (phrase marker : String)
     siblings.all (fun name => geometry.positions.any (fun child =>
       child.parent == expectedParent && geometry.text child == name))
 
+def View.hasSpan (v : View) (word : String) : Bool :=
+  v.positions.any fun p => v.text p == word
+
+def View.siblings (v : View) (a b : String) : Bool :=
+  v.positions.any fun left =>
+    left.parent.isSome && v.text left == a && v.positions.any fun right =>
+      left.id != right.id && left.parent == right.parent && v.text right == b
+
+def View.tokens (v : View) : List String :=
+  (v.positions.filter (!·.phrase)).map v.text
+
 -- Character offsets must not be mistaken for UTF-8 byte offsets.
 #guard (View.text ⟨[],"甲𠮷乙".toList.toArray⟩ ⟨0,none,1,2,false⟩) == "𠮷"
 #guard (ofIndex ({} : Index Label Bindings)).isNone

@@ -201,6 +201,9 @@ formalized_article article2
 end CnLaw.Semantics.Constitution.GeneralPrinciple
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Tree.Predication
+import CnLaw.Semantics.Constitution.Tests.Sources.Geometry
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Kernel.Syntax.Verification.Completeness
 import CnLaw.Kernel.Syntax.Query.SourceQueries.Contracts
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization
@@ -209,13 +212,8 @@ import CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionSovereignty
 import CnLawNational.N.Constitution.S001
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 
-/-! Verify Article 2's six editions, syntax scopes and the limits of its
-three-valued management conditions without assuming that they grant an office. -/
-namespace CnLaw.ConstitutionArticle2Checks
-
-open CnLaw.Organization CnLaw.Syntax
-open CnLaw.Semantics.Constitution.GeneralPrinciple
-
+namespace Source2
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Semantics.Constitution GeneralPrinciple Tests.Sources
 private def quotations : List String :=
   ["中华人民共和国的一切权力属于人民。",
    "人民行使国家权力的机关是全国人民代表大会和地方各级人民代表大会。",
@@ -223,131 +221,132 @@ private def quotations : List String :=
 
 private def editions :=
   ["1982-12-04", "1988-04-12", "1993-03-29", "1999-03-15", "2004-03-14", "2018-03-11"]
+private def source2 (e : Edition) : Option Bool := do
+  let db ← (History.registryFor [article1,article2]).toOption
+  let sites ← History.indexed article2 e
+  guard (sites.map (·.source.quotation) == quotations)
+  guard (sites.map (·.source.provision.paragraph) == ["1","2","3"])
+  let [first,second,third] := sites | none
+  for site in sites do
+    let s ← (db.atEdition site.identity e).toOption
+    let v ← Geometry.ofIndex s.record.tree.index
+    guard (s.record.site == site && String.join v.tokens == site.source.quotation)
+  let s ← (db.atEdition first.identity e).toOption
+  let root := (← (query s `popularSovereignty).toOption).cursor
+  let [actor,_,_] ← root.children | none
+  let [national,allPower] ← actor.children | none
+  guard (national.node.row.grammar.adjunction && national.spelling == "中华人民共和国的" &&
+    (← allPower.children).map Cursor.spelling == ["一切","权力"] &&
+    (← national.children).getLast?.map Cursor.spelling == some "的")
+  let t ← (db.atEdition second.identity e).toOption
+  for independent in [first,second] do
+    let selected ← (db.atEdition independent.identity e).toOption
+    guard (selected.record.tree.rows.all (·.grammar.distribution != .distributive))
+  let root := (← (query t `powerOrgans).toOption).cursor
+  let [subject,_,organs,_] ← root.children | none
+  let [modifier,head] ← subject.children | none
+  let [npc,conjunction,localBody] ← organs.children | none
+  let [level,congress] ← localBody.children | none
+  let [locality,levels] ← level.children | none
+  guard (modifier.node.row.grammar.adjunction && modifier.spelling == "人民行使国家权力的" &&
+    (← modifier.children).getLast?.map Cursor.spelling == some "的" && head.spelling == "机关" &&
+    [npc,conjunction,localBody].map Cursor.spelling == ["全国人民代表大会","和","地方各级人民代表大会"] &&
+    localBody.node.row.grammar.dependency == some .conj && level.node.row.grammar.adjunction &&
+    [locality,congress].map Cursor.spelling == ["地方","人民代表大会"] &&
+    (← levels.children).map Cursor.spelling == ["各","级"])
+  let v ← Geometry.ofIndex t.record.tree.index
+  guard (v.siblings "机关" "人民行使国家权力的" &&
+    ["地方","各","级","人民代表大会"].all v.tokens.contains && !v.tokens.contains "地方各级人民代表大会")
+  for (name,node) in [(`powerOrgans.npcTerm,npc),(`powerOrgans.localCongressTerm,localBody),
+      (`powerOrgans.localLevelsTerm,level),(`powerOrgans.localLevelTerm,locality)] do
+    let term ← (t.term name).toOption
+    guard (term.origin.id == node.id && term.spelling == node.spelling)
+  let u ← (db.atEdition third.identity e).toOption
+  let scope := (← (query u `publicManagement.management).toOption).cursor
+  let [basis,c1,channels,c2,actions] ← scope.children | none
+  let [law,_] ← basis.children | none
+  let [via,means] ← channels.children | none
+  let [quantifier,forms] ← means.children | none
+  let [way,join,form] ← forms.children | none
+  guard ([law,via,quantifier,way,join,form].map Cursor.spelling == ["依照","通过","各种","途径","和","形式"] &&
+    form.node.row.grammar.dependency == some .conj &&
+    [c1,c2].all (fun c => c.node.row.grammar.dependency == some .punct))
+  let [one,comma,two,comma',three] ← actions.children | none
+  guard ([one,two,three].map Cursor.spelling == ["管理国家事务","管理经济和文化事业","管理社会事务"] &&
+    [comma,comma'].all (fun c => c.spelling == "，" && c.node.row.grammar.dependency.isNone))
+  let [_,object] ← two.children | none
+  let [domain,shared] ← object.children | none
+  let [economy,andWord,culture] ← domain.children | none
+  guard (domain.node.row.grammar.adjunction && culture.node.row.grammar.dependency == some .conj &&
+    [economy,andWord,culture,shared].map Cursor.spelling == ["经济","和","文化","事业"])
+  guard (domain.id == (← (query u `publicManagement.domains).toOption).id &&
+    economy.id == (← (query u `publicManagement.economyFacet).toOption).id &&
+    culture.id == (← (query u `publicManagement.cultureFacet).toOption).id &&
+    economy.identity != culture.identity && [basis,channels].map Cursor.spelling ==
+      ["依照法律规定","通过各种途径和形式"])
+  let terms := [`publicManagement.economyAffairs,`publicManagement.culturalAffairs]
+  guard (u.record.tree.rows.flatMap (·.exports) == terms)
+  for (name,leaf) in terms.zip [economy,culture] do
+    let term ← (u.term name).toOption
+    guard (term.spelling == leaf.spelling ++ "事业" && term.segments.map Cursor.id == [leaf.id,shared.id])
+  for branch in [one,two,three] do
+    let [verb,patient] ← branch.children | none
+    let frame ← verb.predication.toOption
+    let [target] ← frame.targets.toOption | none
+    guard (target.member.id == patient.id && target.modifiers.map Cursor.id == [basis.id,channels.id] &&
+      target.modifiers.all (fun x => x.node.row.grammar.distribution == .distributive))
+  let [_,_,sentence] := article2.sentences | none
+  let keys := [`publicManagement.legalBasis,`publicManagement.channels]
+  let plan ← (interpret (← (query u `publicManagement.management).toOption)).toOption
+  guard (plan.inputs == keys && plan.inputs != keys.reverse && plan.inputs != keys.take 1 &&
+    plan.evaluate (fun k => if k == keys.head! then .established else .undetermined) == .undetermined)
+  for both in [false,true] do
+    let moved := if both then 4 else 2
+    let middle ← sentence.rows[scope.id]?
+    let initial ← sentence.rows[one.id]?
+    let rows := (sentence.rows.set scope.id {middle with row := {middle.row with shape := .branch (5-moved)}}).set
+      one.id {initial with row := {initial.row with shape := .branch (2+moved)}}
+    let bad := {article2 with sentences := article2.sentences.set 2 {sentence with rows}}
+    let alt ← (History.registryFor [article1,bad]).toOption
+    let wrong ← (alt.atEdition third.identity e).toOption
+    guard (wrong.record.site == third && wrong.record.tree.index.text == u.record.tree.index.text &&
+      !validate u third wrong.record.tree.rows)
+    let verbs := (← (query wrong `publicManagement.actions).toOption).cursor
+    let branches := (← verbs.children).filter (·.node.row.grammar.category == .lex .VERB)
+    guard (branches.length == 3)
+    let mut sharedEdges := 0
+    for (branch,i) in branches.zipIdx do
+      let [verb] := (← branch.children).filter (·.node.row.grammar.category == .lex .VERB) | none
+      let frame ← verb.predication.toOption
+      let [target] ← frame.targets.toOption | none
+      let shared := target.modifiers.filter (fun m => m.parent?.map Cursor.id == some scope.id)
+      sharedEdges := sharedEdges + shared.length
+      guard (shared.map Cursor.id == (if both then [] else [basis.id]))
+      guard (target.modifiers.length == (if i == 0 then 2 else shared.length))
+      let status := target.evaluate .established fun item _ _ =>
+        if item.id == channels.id then .negated else .established
+      guard (status == (if i == 0 then .negated else .established))
+    guard (sharedEdges == if both then 0 else 3)
+  let r ← (db.atEdition (article1.key `prohibitUndermine) e).toOption
+  let ban ← Geometry.ofIndex r.record.tree.index
+  return ban.siblings "任何组织或者个人" "破坏社会主义制度" &&
+    ban.siblings "禁止" "任何组织或者个人破坏社会主义制度" &&
+    !ban.siblings "禁止" "任何组织或者个人" && String.join ban.tokens == "禁止任何组织或者个人破坏社会主义制度。"
 
-private def rows := article2.reviewProjection.get.sentences
+#guard (History.supportedEditions.filterMap fun e => (History.metadata e).map (·.1.key)) == editions
+#guard History.supportedEditions.all fun e => source2 e == some true
+end Source2
 
-#guard rows.length == 18
-#guard editions.all fun edition =>
-  ((rows.filter (·.source.provision.edition == edition)).map (·.source.quotation)) == quotations
-#guard rows.all fun row => String.join row.tree.tokens == row.source.quotation
+/-! Verify Article 2's six editions, syntax scopes and the limits of its
+three-valued management conditions without assuming that they grant an office. -/
+namespace CnLaw.ConstitutionArticle2Checks
 
--- Each sentence is the exact rule in the selected edition.
-#guard [(popularSovereignty.modelAtKnown .amended2018).reading.source,
-    (powerOrgans.modelAtKnown .amended2018).reading.source,
-    (publicManagement.modelAtKnown .amended2018).reading.source] ==
-  (rows.filter (·.source.provision.edition == "2018-03-11")).map (·.source)
-
-private def spansOf (row : SentenceProjection) (text : String) :=
-  row.tree.constituentSpans.filter fun part =>
-    ((row.source.quotation.drop part.span.1).take (part.span.2 - part.span.1)).toString == text
-
-private def siblings (row : SentenceProjection) (a b : String) : Bool :=
-  (spansOf row a).any fun left => left.parent.isSome &&
-    (spansOf row b).any (fun right => right.phrase && left.parent == right.parent)
-
-private def exactParts (row : SentenceProjection) : Bool :=
-  (spansOf row "地方各级人民代表大会").any (·.phrase) &&
-  ["地方", "各", "级", "人民代表大会"].all (row.tree.tokens.contains ·) &&
-  !(row.tree.tokens.contains "地方各级人民代表大会")
-
-#guard (rows.filter (·.source.quotation == quotations[1]!)).all exactParts
-#guard (rows.filter (·.source.quotation == quotations[1]!)).all fun row =>
-  siblings row "机关" "人民行使国家权力的"
-
-
--- Test the modifier and coordination roles, including the level at which
--- each attaches. A lost adjunct label leaves both spelling and spans intact.
-private def modifierOf (tree : Tree) (path : ChildPath) (text : String) : Bool :=
-  (tree.atPath? path).any fun child =>
-    String.join child.tokens == text && match child.value with
-    | .phrase _ .adjunction => true
-    | _ => false
-
-private def coordinated (tree : Tree) (path : ChildPath) (parts : List String)
-    (joined : Nat) : Bool :=
-  (tree.atPath? path).any fun group =>
-    group.children.map (String.join ∘ Tree.tokens) == parts &&
-    (group.children[joined]?).any fun child => child.value.cat.dependency == some .conj
-
-#guard rows.all fun row =>
-  let t := row.tree
-  match row.source.provision.paragraph with
-  | "1" => modifierOf t [0, 0] "中华人民共和国的" &&
-      (t.atPath? [0, 1]).any (fun part => part.tokens == ["一切", "权力"])
-  | "2" => modifierOf t [0, 0] "人民行使国家权力的" &&
-      coordinated t [2] ["全国人民代表大会", "和", "地方各级人民代表大会"] 2 &&
-      modifierOf t [2, 2, 0] "地方各级" &&
-      (t.atPath? [2, 2, 0, 1]).any (fun part => part.tokens == ["各", "级"])
-  | "3" => coordinated t [1, 2, 1, 1] ["途径", "和", "形式"] 2 &&
-      coordinated t [1, 4, 2, 1, 0] ["经济", "和", "文化"] 2 &&
-      modifierOf t [1, 4, 2, 1, 0] "经济和文化" &&
-      (t.atPath? [1, 4, 2, 1, 1]).any (fun head => head.tokens == ["事业"]) &&
-      (t.atPath? [1, 2, 1, 0]).any (fun det => det.tokens == ["各种"])
-  | _ => false
-
-private def managementGroup := "管理国家事务，管理经济和文化事业，管理社会事务"
-
--- The selected leaves expose their direct grammatical owner, not a legal model
--- or the text of an unrelated sibling. The two outer commas remain unmarked.
-private def inheritedSyntaxMarkers (tree : ClauseTree CnLaw.LegalModel.ReviewTypeBinding) :
-    List (String × String) :=
-  tree.components.flatMap fun leaf =>
-    (leaf.scopeFacets.filter (·.1 == "所属句法层级")).map (fun facet => (leaf.text, facet.2))
-
-#guard inheritedSyntaxMarkers popularSovereignty.syntax == [("的", "中华人民共和国的")]
-#guard inheritedSyntaxMarkers powerOrgans.syntax ==
-  [("的", "人民行使国家权力的"), ("和", "全国人民代表大会和地方各级人民代表大会")]
-#guard inheritedSyntaxMarkers publicManagement.syntax ==
-  [("依照", "依照法律规定"), ("通过", "通过各种途径和形式"), ("和", "途径和形式"), ("，", managementGroup), ("，", managementGroup)]
-
-example : publicManagement.domains =
-    [publicManagement.economyFacet, publicManagement.cultureFacet] := rfl
-
-example : ((publicManagement.components.filter (·.text == "和")).map (·.value)) =
-    [.term UD.DepRel.conj, .term publicManagement.domains] := rfl
-
-
-private def managementScopeMatches (row : SentenceProjection) : Bool :=
-  siblings row "依照法律规定" managementGroup &&
-  siblings row "通过各种途径和形式" managementGroup &&
-  !siblings row "依照法律规定" "管理国家事务" &&
-  !siblings row "通过各种途径和形式" "管理国家事务"
-
-#guard (rows.filter (·.source.quotation == quotations[2]!)).all managementScopeMatches
+open CnLaw.Organization CnLaw.Syntax
+open CnLaw.Semantics.Constitution.GeneralPrinciple
 
 #guard publicManagement.meansScope.subject == publicManagement.channels
 #guard publicManagement.meansScope.property == publicManagement.openMeansScope
 #guard publicManagement.openMeansScope != publicManagement.legalBasis
-
-
--- The selected edition yields six links, keyed by predicate occurrence, not
--- by the shared lexeme or the common action ID. The middle predicate stays one.
-private def managementPredicates :=
-  ["管理国家事务", "管理经济和文化事业", "管理社会事务"]
-
-private def attachmentText (tree : Tree) (path : List Nat) : Option String :=
-  (tree.atPath? path).map (String.join ∘ Tree.tokens)
-
-#guard (rows.filter (·.source.quotation == quotations[2]!)).all fun row =>
-  row.sharedAdjunctAttachments.map (fun edge =>
-    (attachmentText row.tree edge.source, attachmentText row.tree edge.target, edge.distribution)) ==
-  ["依照法律规定", "通过各种途径和形式"].flatMap fun modifier =>
-    managementPredicates.map fun predicate => (some modifier, some predicate, .distributive)
-
-#guard (rows.filter (·.source.quotation != quotations[2]!)).all
-  (·.sharedAdjunctAttachments.isEmpty)
-
--- A separate complement of 禁止 groups the actor with 破坏, not with 禁止.
-private def prohibitionRows :=
-  article1.reviewProjection.get.sentences.filter
-    (·.source.quotation == "禁止任何组织或者个人破坏社会主义制度。")
-
-#guard prohibitionRows.length == 6
-#guard prohibitionRows.all fun row =>
-  String.join row.tree.tokens == row.source.quotation &&
-  siblings row "任何组织或者个人" "破坏社会主义制度" &&
-  siblings row "禁止" "任何组织或者个人破坏社会主义制度" &&
-  !siblings row "禁止" "任何组织或者个人"
 
 -- Change the compiled tree, not its source words. In the first mutant only the way
 -- qualifier is narrowed; the second puts both qualifiers inside the first predicate.
@@ -359,13 +358,6 @@ private def wrongManagementScope {C : Type _} {W : Type _} (tree : PhraseStructu
     let leadingNodes := if both then [] else [basis, comma₁]
     some (.node root [actor, .node outer (leadingNodes ++ [.node grouping (narrowed :: rest)]), stop])
   | _ => none
-
-#guard (rows.filter (·.source.quotation == quotations[2]!)).all fun row =>
-  [false, true].all fun both =>
-    (wrongManagementScope row.tree both).any fun wrong =>
-      String.join wrong.tokens == row.source.quotation &&
-      !managementScopeMatches { row with tree := wrong } &&
-      wrong.sharedAdjunctAttachments.length == (if both then 0 else 3)
 
 -- Exercise the production compiler on the same two scope mutations.
 private def conditionReaders : List (Lean.Name × (Unit → FactStatus)) :=
@@ -399,18 +391,7 @@ example : powerOrgans.organs =
 -- The modifier can be reused independently of the institution it modifies.
 #guard powerOrgans.localLevels.1 == powerOrgans.localLevel
 #guard powerOrgans.localLevels.2 == .universal
-private def powerOrganExports := (powerOrgans.termEntries.get.filter (·.declaresTerm)).map (·.spelling)
-#guard (powerOrganExports.filter (fun s => s == "地方" || s == "地方各级")).length == 2
-#guard ["全国人民代表大会", "地方各级人民代表大会", "地方各级", "地方"].all powerOrganExports.contains
 
--- Export exactly the two terms. Both reuse the same head token from the original.
-private def declaredTerms := publicManagement.termEntries.get.filter (·.declaresTerm)
-#guard declaredTerms.map (·.term) ==
-  [publicManagement.economyAffairs, publicManagement.culturalAffairs]
-#guard declaredTerms.map (·.spelling) == ["经济事业", "文化事业"]
-#guard declaredTerms.map (fun row => row.sourceSegments.map (·.text)) ==
-  [["经济", "事业"], ["文化", "事业"]]
-#guard declaredTerms.all (fun row => row.tokenCount == 0)
 -- A shared head does not collapse its two distinct modifiers.
 #guard publicManagement.economyFacet != publicManagement.cultureFacet
 #guard publicManagement.management.effect.2.2.map Prod.snd ==
