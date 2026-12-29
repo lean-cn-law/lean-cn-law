@@ -173,6 +173,7 @@ formalized_article article90
 end CnLaw.Semantics.Constitution.StateCouncilDepartmentalWork
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«090-StateCouncilDepartmentalWork»
 import CnLawNational.N.Constitution.S001.Part002
 import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
@@ -181,7 +182,7 @@ open CnLaw.Semantics.Constitution.StateCouncilDepartmentalWork
 open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
 open CnLaw.Semantics.Constitution.CongressStatus (standing)
 
-private def rows := article90.reviewProjection.get.sentences
+private def rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article90] article90).getD []
 private def reference := CnLawNational.N.Constitution.S001.i_192.rules ++ CnLawNational.N.Constitution.S001.i_193.rules
 #guard rows.length == 12 && (rows.map (·.source.provision.edition)).eraseDups.length == 6
 #guard ((rows.filter (·.source.provision.edition == "2018-03-11")).map (·.source.quotation)) ==

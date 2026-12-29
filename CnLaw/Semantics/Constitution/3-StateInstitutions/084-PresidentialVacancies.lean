@@ -129,6 +129,7 @@ formalized_article article84
 end CnLaw.Semantics.Constitution.PresidentialVacancies
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Query.SourceQueries.EffectCases
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«084-PresidentialVacancies»
 import CnLawNational.N.Constitution.S001.Part002
@@ -137,7 +138,7 @@ open CnLaw.Semantics.Constitution.PresidentialVacancies
 open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
 open CnLaw.Semantics.Constitution.CongressStatus (standing)
 
-private def rows := article84.reviewProjection.get.sentences
+private def rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article84] article84).getD []
 private def reference := CnLawNational.N.Constitution.S001.i_172.rules ++ CnLawNational.N.Constitution.S001.i_173.rules ++ CnLawNational.N.Constitution.S001.i_174.rules
 #guard rows.length == 18 && (rows.map (·.source.provision.edition)).eraseDups.length == 6
 #guard ((rows.filter (·.source.provision.edition == "2018-03-11")).map (·.source.quotation)) ==

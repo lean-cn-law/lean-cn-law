@@ -181,13 +181,14 @@ formalized_article article16
 end CnLaw.Semantics.Constitution.StateEnterprise
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«016-StateEnterprise»
 
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.LegalModel CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.StateEnterprise
 
-private def sentences := article16.reviewProjection.get.sentences
+private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article16] article16).getD []
 #guard sentences.length == 12
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (sentences.filter (·.source.provision.paragraph == "2")).length == 6
@@ -341,7 +342,7 @@ private def removeBound (slot : Lean.Name) (tree : ClauseTree ReviewTypeBinding)
   (real.components.map (·.text)) == (bad.components.map (·.text)) &&
   (operateAutonomously.retainedSource.evaluate .amended1988 bad).isNone
 
-#guard sentences.all fun row => String.join (Tree.tokens row.tree) == row.source.quotation
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article16] article16).isSome
 #guard ((operateAutonomously.retainedSyntax .amended1988).join).any fun old =>
   (operateAutonomously.retainedSource.evaluate .amended1993 old).isNone
 #guard ((democraticManagement.retainedSyntax .amended1993).join).any fun newer =>

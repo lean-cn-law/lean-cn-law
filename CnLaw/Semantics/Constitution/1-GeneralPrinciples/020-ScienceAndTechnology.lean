@@ -95,13 +95,14 @@ formalized_article article20
 end CnLaw.Semantics.Constitution.ScienceAndTechnology
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Query.SourceQueries.EffectCases
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«020-ScienceAndTechnology»
 
 open CnLaw CnLaw.Organization CnLaw.Syntax CnLaw.Semantics.Constitution CnLaw.Objects
 open CnLaw.Semantics.Constitution.ScienceAndTechnology
 
-private def sentences := article20.reviewProjection.get.sentences
+private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article20] article20).getD []
 #guard sentences.length == 6
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard sentences.all (·.source.provision.paragraph == "1")
@@ -205,7 +206,7 @@ private def resultOn (corroborated : ObjectId) (research : FactStatus) :=
 #guard resultOn documentedResult .undetermined == some (.undetermined, .duty)
 #guard resultOn otherResearch .established == some (.negated, .duty)
 
-#guard sentences.all fun row => String.join (Tree.tokens row.tree) == row.source.quotation
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article20] article20).isSome
 open scienceAndTechnology in
 #guard article20.retainedEditions.all fun edition =>
   (selected20 edition).any fun source => source.predicateFrames?.any fun frames =>
@@ -250,14 +251,9 @@ open scienceAndTechnology in
     [.established,.undetermined,.negated].all fun status => check status == some (status,.duty)
 #guard award20 .established ⟨"other"⟩ (fun _ => .established) == some (.negated,.duty)
 
-private def attached (tree : Tree) (text : String) (parts : List String) : Bool :=
-  tree.subtrees.any fun phrase =>
-    String.join (Tree.tokens phrase) == text &&
-    phrase.children.map (fun child => String.join (Tree.tokens child)) == parts
-
-#guard sentences.all fun row =>
-  attached row.tree "自然科学和社会科学事业" ["自然科学和社会科学", "事业"] &&
-  attached row.tree "科学和技术知识" ["科学和技术", "知识"] &&
-  attached row.tree "科学研究成果" ["科学研究", "成果"] &&
-  attached row.tree "技术发明创造" ["技术", "发明创造"]
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article20] article20 (fun _ index =>
+  (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun parts =>
+    parts.contains ["自然科学和社会科学", "事业"] && parts.contains ["科学和技术", "知识"] &&
+    parts.contains ["科学研究", "成果"] && parts.contains ["技术", "发明创造"]
+)).isSome
 CNLAW-END-TESTS -/

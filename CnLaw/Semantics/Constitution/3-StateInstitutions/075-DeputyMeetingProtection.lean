@@ -60,6 +60,7 @@ formalized_article article75
 end CnLaw.Semantics.Constitution.DeputyMeetingProtection
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«075-DeputyMeetingProtection»
 import CnLawNational.N.Constitution.S001.Part002
@@ -68,7 +69,7 @@ open CnLaw.Semantics.Constitution.DeputyMeetingProtection
 open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
 open CnLaw.Semantics.Constitution.CongressStatus (standing)
 
-private def rows := article75.reviewProjection.get.sentences
+private def rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article75] article75).getD []
 private def reference := CnLawNational.N.Constitution.S001.i_159.rules
 #guard rows.length == 6 && (rows.map (·.source.provision.edition)).eraseDups.length == 6
 #guard ((rows.filter (·.source.provision.edition == "2018-03-11")).map (·.source.quotation)) ==

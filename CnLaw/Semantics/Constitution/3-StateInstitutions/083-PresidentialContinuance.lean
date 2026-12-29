@@ -60,6 +60,7 @@ formalized_article article83
 end CnLaw.Semantics.Constitution.PresidentialContinuance
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Query.SourceQueries.EffectCases
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«083-PresidentialContinuance»
 import CnLawNational.N.Constitution.S001.Part002
@@ -68,7 +69,7 @@ open CnLaw.Semantics.Constitution.PresidentialContinuance
 open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
 open CnLaw.Semantics.Constitution.CongressStatus (standing)
 
-private def rows := article83.reviewProjection.get.sentences
+private def rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article83] article83).getD []
 private def reference := CnLawNational.N.Constitution.S001.i_171.rules
 #guard rows.length == 6 && (rows.map (·.source.provision.edition)).eraseDups.length == 6
 #guard ((rows.filter (·.source.provision.edition == "2018-03-11")).map (·.source.quotation)) ==
