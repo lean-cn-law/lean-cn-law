@@ -101,7 +101,7 @@ formalized_article article21
                 | NOUN "组织" =>
                     model stateInstitution := encourageSocialEducation.stateInstitution =>
                       { explanation := "第二类组织承接第十九条的范围。" }
-            | CCONJ "和", { explanation := "三类举办主体任选其一，非要求共同举办。", value := .term promotePublicHealth.providerAlternative.combinePair }
+            | CCONJ "和", { explanation := "三类举办主体任选其一，非要求共同举办。", value := .term promotePublicHealth.providerAlternative }
             | NOUN .conj condition streetOrganization export_term streetOrganizationsTerm  -- AI 层级原文：名词短语｜街道组织
               | NOUN "街道" =>
                   model streetScope : ObjectId := ⟨"cn.constitution.art21.streetScope"⟩ =>
@@ -114,8 +114,8 @@ formalized_article article21
                 model hostingHealthFacility : ObjectId := ⟨"cn.constitution.art21.hostingHealthFacility"⟩ =>
                   { explanation := "所鼓励的行为是举办各种医疗卫生设施。" }
             | NOUN  -- AI 层级原文：名词短语｜各种医疗卫生设施
-              | DET "各种",
-                  { explanation := "按适用设施种类逐项考察，不限单一种类。", value := .term CnLaw.LegalModel.ScopeQuantifier.universal }
+              | DET "各种" => model facilityKinds : CnLaw.LegalModel.ScopeQuantifier := .universal =>
+                  { explanation := "按适用设施种类逐项考察，不限单一种类。" }
               | NOUN  -- AI 层级原文：名词短语｜医疗卫生
                 | NOUN "医疗" =>
                     model facilityCare := promotePublicHealth.serviceCare =>

@@ -39,14 +39,14 @@ formalized_article article66
     | VERB  -- AI 层级原文：动词短语｜它行使职权到下届全国人民代表大会选出新的常务委员会为止
       | PRON "它" .nsubj => model outgoingCommittee := duration.committee =>
           { explanation := "回指本届常委会，不回指后文新一届常委会。" }
-      | VERB "行使", { explanation := "本届常委会继续履职，截止条件另核。", value := .term duration.continuesAt }
-      | NOUN "职权", { explanation := "延续的是现有职权范围。", value := .term duration.continuesAt }
+      | VERB "行使", { explanation := "本届常委会继续履职，截止条件另核。" }
+      | NOUN "职权", { explanation := "延续的是现有职权范围。" }
       | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜到下届全国人民代表大会选出新的常务委员会为止
         | ADP "到"
         | VERB  -- AI 层级原文：动词短语｜下届全国人民代表大会选出新的常务委员会
           | NOUN  -- AI 层级原文：名词短语｜下届全国人民代表大会
             | ADJ "下届",
-              { explanation := "选举机关是下届全国人大，须核对应届次。", value := .term duration.continuesAt }
+              { explanation := "选举机关是下届全国人大，须核对应届次。" }
             | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as successorElector =>
                 { explanation := "选出新常委会的机关。" }
           | VERB "选出" =>
@@ -55,7 +55,7 @@ formalized_article article66
           | NOUN  -- AI 层级原文：名词短语｜新的常务委员会
             | ADJ .adjunction  -- AI 层级原文：形容词短语·修饰｜新的
               | ADJ "新",
-                { explanation := "新、旧常委会属同一制度机关的不同届次。", value := .term duration.continuesAt }
+                { explanation := "新、旧常委会属同一制度机关的不同届次。" }
               | PART "的"
             | NOUN "常务委员会" => use_term standing.npcscTerm as electedBody =>
                 { explanation := "这一选举的目标是新一届全国人大常委会。" }

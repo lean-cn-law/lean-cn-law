@@ -63,7 +63,7 @@ formalized_article article37
         , { description := "「非」否定授权与执行的组合，任一环节明确欠缺即不满足程序要求。",
             scope := [("共同条件", "不论采用哪一种批准或决定路径，均须由公安机关执行。")] }
         | ADV "非" .advmod,
-          { explanation := "否定本从句的程序条件整体，缺证时保留未知。", value := .term FactStatus.not }
+          { explanation := "否定本从句的程序条件整体，缺证时保留未知。" }
         | ADP "经", { explanation := "引出法定批准或决定的途径。" }
         | S as authorizationRoutes  -- AI 层级原文：从句｜人民检察院批准或者决定或者人民法院决定
           , { description := "「或者」连接两类机关的三条择一授权路径。" }

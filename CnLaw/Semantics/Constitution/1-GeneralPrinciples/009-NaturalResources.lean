@@ -207,7 +207,7 @@ formalized_article article9
                 use_term prohibitUndermine.organizationTerm =>
                   model organization : ObjectId := ⟨"cn.constitution.art9.organizations"⟩ =>
                     { explanation := "组织分支；不把前条某一限缩解释自动搬来。" }
-            | CCONJ "或者", { explanation := "组织与个人任一分支均可满足主体条件。", value := .term prohibitEncroachment.eitherActor.combinePair }
+            | CCONJ "或者", { explanation := "组织与个人任一分支均可满足主体条件。", value := .term prohibitEncroachment.eitherActor }
             | NOUN "个人" .conj =>
                 use_term prohibitUndermine.personTerm =>
                   model person : ObjectId := ⟨"cn.constitution.art9.persons"⟩ =>
@@ -230,7 +230,7 @@ formalized_article article9
             | VERB "侵占" =>
                 model encroach : ObjectId := ⟨"cn.constitution.art9.encroachResources"⟩ =>
                   { explanation := "侵占是一个独立分支；不从该词推出个案定性。" }
-            | CCONJ "或者", { explanation := "侵占或破坏任一行为均落入禁止范围。", value := .term prohibitEncroachment.eitherAction.combinePair }
+            | CCONJ "或者", { explanation := "侵占或破坏任一行为均落入禁止范围。", value := .term prohibitEncroachment.eitherAction }
             | VERB "破坏" .conj =>
                 model damage : ObjectId := ⟨"cn.constitution.art9.damageResources"⟩ =>
                   { explanation := "破坏是另一分支；不要求侵占同时发生。" }

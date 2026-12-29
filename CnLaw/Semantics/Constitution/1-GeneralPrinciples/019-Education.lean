@@ -281,7 +281,7 @@ formalized_article article19
               | NOUN "组织" =>
                   model stateInstitution : ObjectId := ⟨"cn.constitution.art19.stateInstitution"⟩ =>
                     { explanation := "国家企业事业组织是第二类办学主体。" }
-          | CCONJ "和", { explanation := "举办者按类别分别认定，符合其中一类即可。", value := .term encourageSocialEducation.providerAlternative.combinePair }
+          | CCONJ "和", { explanation := "举办者按类别分别认定，符合其中一类即可。", value := .term encourageSocialEducation.providerAlternative }
           | NOUN .conj condition otherSocial  -- AI 层级原文：名词短语｜其他社会力量
             | ADJ "其他" =>
                 model otherCategory : ObjectId := ⟨"cn.constitution.art19.otherSocialEducationProviders"⟩ =>
