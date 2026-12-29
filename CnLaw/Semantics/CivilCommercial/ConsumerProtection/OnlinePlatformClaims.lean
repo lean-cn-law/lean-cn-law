@@ -20,6 +20,26 @@ open CnLaw.Semantics.ConsumerProtection.Editions (family)
   provision := .fromFamily family .v2013 44 "1"
   quotation := "消费者通过网络交易平台购买商品或者接受服务，其合法权益受到损害的，可以向销售者或者服务者要求赔偿。网络交易平台提供者不能提供销售者或者服务者的真实名称、地址和有效联系方式的，消费者也可以向网络交易平台提供者要求赔偿；网络交易平台提供者作出更有利于消费者的承诺的，应当履行承诺。网络交易平台提供者赔偿后，有权向销售者或者服务者追偿。"
 
+@[legal_source] def art44P1SupplierSource : LawSource.SourceText where
+  provision := .fromFamily family .v2013 44 "1"
+  quotation := "消费者通过网络交易平台购买商品或者接受服务，其合法权益受到损害的，可以向销售者或者服务者要求赔偿。"
+
+@[legal_source] def art44P1PlatformInfoSource : LawSource.SourceText where
+  provision := .fromFamily family .v2013 44 "1"
+  quotation := "网络交易平台提供者不能提供销售者或者服务者的真实名称、地址和有效联系方式的，消费者也可以向网络交易平台提供者要求赔偿；"
+
+@[legal_source] def art44P1PromiseSource : LawSource.SourceText where
+  provision := .fromFamily family .v2013 44 "1"
+  quotation := "网络交易平台提供者作出更有利于消费者的承诺的，应当履行承诺。"
+
+@[legal_source] def art44P1RecourseSource : LawSource.SourceText where
+  provision := .fromFamily family .v2013 44 "1"
+  quotation := "网络交易平台提供者赔偿后，有权向销售者或者服务者追偿。"
+
+@[legal_source] def art44P2JointSource : LawSource.SourceText where
+  provision := .fromFamily family .v2013 44 "2"
+  quotation := "网络交易平台提供者明知或者应知销售者或者服务者利用其平台侵害消费者合法权益，未采取必要措施的，依法与该销售者或者服务者承担连带责任。"
+
 /-- 一笔网络交易的权益损害、三项信息提供情况、更有利承诺内容与平台已赔偿事实。
 `canProvide*` 以 established 表示已能提供，negated 表示已经认定不能提供，undetermined 表示尚未查明。
 `promiseCoversThisCompensation` 表示更有利承诺的内容明确覆盖本次赔偿责任且相应条件已满足；
@@ -54,7 +74,7 @@ open CnLaw.Semantics.ConsumerProtection.Editions (family)
      scopeNote := "仅核验本款信息缺失、承诺履行与追偿路径；承诺履行不等于赔偿请求，追偿以信息缺失赔偿路径或覆盖本次赔偿的承诺为依据；不与第2款明知或应知的过错连带互相推定，不判断资质审核、惩罚性赔偿及金额。"
      assumptions := ["三项信息提供情况、承诺存在与内容、赔偿性质按同一笔交易分别核实，不预设互斥。"]
      supporting := [
-       ⟨art44p2, .relatedProvision, "同条第2款为明知或应知的过错连带路径，与本款信息缺失路径分列，互不推定。"⟩]
+       ⟨art44P2JointSource, .relatedProvision, "同条第2款为明知或应知的过错连带路径，与本款信息缺失路径分列，互不推定。"⟩]
      externalFacts := ["消费者经网络交易平台购买商品或接受服务后权益受损、平台对销售者或服务者真实名称/地址/有效联系方式的提供情况、更有利承诺的存在及其内容是否明确覆盖本次赔偿、平台系依据本款对本笔损害作出赔偿。"] },
    fun t =>
      let missing := t.canProvideName.not.or (t.canProvideAddress.not.or t.canProvideContact.not)
@@ -202,8 +222,7 @@ example :
   deriving DecidableEq, Repr
 
 @[legal_model] def art44P1SupplierRule : LegalModel (List Art44P1SupplierItem) :=
-  (LawSource.SourceText.inEdition ⟨"cn_03_006", "2013-10-25"⟩ 44 "1"
-    "消费者通过网络交易平台购买商品或者接受服务，其合法权益受到损害的，可以向销售者或者服务者要求赔偿。").literalModel
+  art44P1SupplierSource.literalModel
     "消费者权益受损时可向销售者或服务者要求赔偿。" "仅作该句词项对照载体。" [.supplierClaim]
 
 @[legal_model] def art44P1SupplierMapping : LegalModel.EnumerationMapping art44P1SupplierRule :=
@@ -219,8 +238,7 @@ example :
   deriving DecidableEq, Repr
 
 @[legal_model] def art44P1PlatformInfoRule : LegalModel (List Art44P1PlatformInfoItem) :=
-  (LawSource.SourceText.inEdition ⟨"cn_03_006", "2013-10-25"⟩ 44 "1"
-    "网络交易平台提供者不能提供销售者或者服务者的真实名称、地址和有效联系方式的，消费者也可以向网络交易平台提供者要求赔偿；").literalModel
+  art44P1PlatformInfoSource.literalModel
     "信息缺失时消费者可向平台要求赔偿。" "仅作该句词项对照载体。" [.platformInfoClaim]
 
 @[legal_model] def art44P1PlatformInfoMapping : LegalModel.EnumerationMapping art44P1PlatformInfoRule :=
@@ -236,8 +254,7 @@ example :
   deriving DecidableEq, Repr
 
 @[legal_model] def art44P1PromiseRule : LegalModel (List Art44P1PromiseItem) :=
-  (LawSource.SourceText.inEdition ⟨"cn_03_006", "2013-10-25"⟩ 44 "1"
-    "网络交易平台提供者作出更有利于消费者的承诺的，应当履行承诺。").literalModel
+  art44P1PromiseSource.literalModel
     "更有利于消费者的承诺应当履行。" "仅作该句词项对照载体。" [.promisePerformance]
 
 @[legal_model] def art44P1PromiseMapping : LegalModel.EnumerationMapping art44P1PromiseRule :=
@@ -253,8 +270,7 @@ example :
   deriving DecidableEq, Repr
 
 @[legal_model] def art44P1RecourseRule : LegalModel (List Art44P1RecourseItem) :=
-  (LawSource.SourceText.inEdition ⟨"cn_03_006", "2013-10-25"⟩ 44 "1"
-    "网络交易平台提供者赔偿后，有权向销售者或者服务者追偿。").literalModel
+  art44P1RecourseSource.literalModel
     "平台赔偿后可向销售者或服务者追偿。" "仅作该句词项对照载体。" [.recourse]
 
 @[legal_model] def art44P1RecourseMapping : LegalModel.EnumerationMapping art44P1RecourseRule :=
@@ -270,8 +286,7 @@ example :
   deriving DecidableEq, Repr
 
 @[legal_model] def art44P2JointRule : LegalModel (List Art44P2JointItem) :=
-  (LawSource.SourceText.inEdition ⟨"cn_03_006", "2013-10-25"⟩ 44 "2"
-    "网络交易平台提供者明知或者应知销售者或者服务者利用其平台侵害消费者合法权益，未采取必要措施的，依法与该销售者或者服务者承担连带责任。").literalModel
+  art44P2JointSource.literalModel
     "平台明知或应知且未采取必要措施时承担连带责任。" "仅作该句词项对照载体。" [.jointLiability]
 
 @[legal_model] def art44P2JointMapping : LegalModel.EnumerationMapping art44P2JointRule :=
