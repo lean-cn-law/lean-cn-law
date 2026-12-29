@@ -580,4 +580,38 @@ private def checkHistory : Bool := Id.run do
 
 #guard checkHistory
 
+formalized_article casesInProjection retained_from false where
+  | S shared source 7 "1"
+    | NOUN .adjunction .nmod as scope
+      | NOUN
+        | NOUN "甲"
+        | CCONJ "和"
+        | NOUN "乙" .conj
+      | PART "的" .case
+
+private def testCase (edit : List (TimedRow Label Bindings) → List (TimedRow Label Bindings))
+    (quote : String) : Option (Option Nat) := do
+  let sentences := casesInProjection.sentences.map fun s => {s with rows := edit s.rows}
+  let article := {casesInProjection with sentences}
+  let key := article.key `shared
+  let site := {pinned key false with source := LawSource.SourceText.inEdition (ref false) 7 "1" quote}
+  let .ok db := registry (some ∘ ref) (fun _ _ => some site) (fun _ _ => some site) [article] | none
+  let .ok s := select db key (.unique false (ref false)) | none
+  let .ok hit := query s `shared.scope | none
+  return hit.cursor.projectedGroup.map (·.members.length)
+
+#guard testCase id "甲和乙的" == some (some 2)
+#guard (testCase (fun rows => rows.map fun t =>
+  if t.row.grammar.dependency == some .case then
+    {t with row := {t.row with grammar := {t.row.grammar with dependency := some .obj}}}
+  else t) "甲和乙的") == some none
+#guard (testCase (fun rows => rows.map fun t =>
+  if t.row.grammar.dependency == some .case then
+    {t with row := {t.row with names := [`shared.extra]}}
+  else t) "甲和乙的") == some none
+#guard (testCase (fun rows => rows.flatMap fun t =>
+  if t.row.grammar.dependency == some .case then [t,t]
+  else if t.row.names.contains `shared.scope then [{t with row := {t.row with shape := .branch 3}}]
+  else [t]) "甲和乙的的") == some none
+
 end StaticAscriptionFixture

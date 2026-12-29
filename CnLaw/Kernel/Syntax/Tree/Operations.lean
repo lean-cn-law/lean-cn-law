@@ -1,4 +1,5 @@
 import CnLaw.Kernel.Syntax.Tree.Static
+import CnLaw.Kernel.Temporal.Edition.Prepared
 
 /-! Operations consume typed facts supplied at a selected occurrence.
 The source tree never stores an evidence provider. -/
@@ -119,5 +120,40 @@ def Cursor.exactOfficeHolders (c list : Cursor s) : Except Failure (List (Office
         seen := (owner,member) :: seen
         result := office :: result
   return result.reverse
+
+/-- Project the roles actually marked in this subtree. A second relation
+identity or two values for the same role cannot be resolved by list order.
+The observation period retains the precision of the edition evidence. -/
+def Cursor.relation {Time Instant : Type} [DecidableEq E] [Hashable E]
+    (root : Cursor s) (windows : Edition.PreparedWindowLookup E Time)
+    (clock : TemporalValidity.EditionClock Instant) (reading : LegalModel.ConceptReading) :
+    Except Failure (TemporalObjectRelation Instant ObjectId (Option ObjectId)
+      ObjectId ObjectId ObjectId LawSource.SourceText) := do
+  unless reading.source == s.record.site.source do throw .wrongSource
+  let some (ref, interval) := windows.resolve s.edition | throw .missingEvidence
+  unless ref == s.ref do throw .wrongSource
+  let some period := windows.clock.recordedWindow? interval | throw .missingEvidence
+  let mut id := none
+  let mut roles : List (ObjectId × ObjectId) := []
+  let mut attributes : List (ObjectId × ObjectId) := []
+  for i in [root.node.start:root.id+1] do
+    let some c := Cursor.at? s i | throw .invalidTree
+    let some slot := c.node.row.grammar.slot | continue
+    let some value := c.identity | throw .missingEvidence
+    match slot with
+    | .identity =>
+      if id.isSome then throw .conflict
+      id := some value
+    | .participant role =>
+      if (roles.lookup role).isSome then throw .conflict
+      roles := (role,value) :: roles
+    | .attribute name =>
+      if (attributes.lookup name).isSome then throw .conflict
+      attributes := (name,value) :: attributes
+  let some identity := id | throw .missingField
+  let active : LegalModel.PropertyPeriod Instant :=
+    ⟨fun instant => period.statusAt? clock instant == some .inForce⟩
+  return ⟨fun role => roles.lookup role, ⟨identity,[reading],attributes.reverse.map fun (name,value) =>
+    ⟨identity,name,value,active,.interpreted reading⟩⟩⟩
 
 end CnLaw.Syntax.Static

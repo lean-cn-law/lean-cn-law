@@ -144,7 +144,20 @@ def Cursor.projectedGroup (c : Cursor selected) : Option (Group selected) := do
     if let some group := current.coordination then
       return { group with modifiers := shared ++ group.modifiers }
     let parts ← current.children
+    -- A nominal case particle is a dependent of its host. Only one
+    -- unbound, explicitly marked terminal may accompany the projected head.
+    let nominal := [UD.UPOS.NOUN, .PROPN, .PRON, .NUM].contains current.node.row.grammar.pos
+    let markers := parts.filter fun part =>
+      let row := part.node.row
+      let g := row.grammar
+      nominal && g.dependency == some .case && [UD.UPOS.PART,.ADP].contains g.pos &&
+        (match row.shape with | .token _ => true | _ => false) &&
+        row.value.isNone && row.names.isEmpty && row.exports.isEmpty && row.input.isNone &&
+        row.group.isNone && g.references.isEmpty && g.slot.isNone && g.readings.isEmpty &&
+        g.expected.isEmpty && g.facets.isEmpty && g.details == ({} : Attachment)
+    guard (markers.length ≤ 1)
     let [head] := parts.filter (fun part => !labelIsAdjunct part.label &&
+      !markers.any (·.id == part.id) &&
       !labelAttachedPunctuation (fun g => some g.category) Label.dependency part.label) | none
     let g := head.node.row.grammar
     guard (g.dependency.isNone && g.category == current.node.row.grammar.category)
