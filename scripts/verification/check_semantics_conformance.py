@@ -442,6 +442,75 @@ def _ensure_lean_metadata_tools() -> bool:
     return True
 
 
+def _native_import_library() -> Path | None:
+    """Set CNLAW_NATIVE_IMPORTS=1 in a trusted macOS checkout to compile the import parser."""
+    if sys.platform != "darwin" or os.environ.get("CNLAW_NATIVE_IMPORTS") != "1":
+        return None
+    library = ROOT / ".lake/build/lib/lean/CnLaw_CnLawNormVerify_Inventory.dylib"
+    if library.resolve() != library:
+        return None
+    # Ask Lake to check freshness on every invocation. Only the fixed local
+    # artifact is eligible, even when the input sources come from another tree.
+    query = subprocess.run(
+        ["lake", "-q", "query", "+CnLawNormVerify.Inventory:dynlib"],
+        cwd=ROOT, capture_output=True, text=True, encoding="utf-8", check=False,
+    )
+    if query.returncode or query.stdout not in (str(library), f"{library}\n"):
+        return None
+    if not library.is_file() or library.resolve(strict=True) != library:
+        return None
+    return library
+
+
+def _run_import_driver(driver: str, labels: list[str]) -> dict[str, list[str]] | None:
+    """Retry the identical Lean request in the interpreter on any unusable native result."""
+    def run(*options: str):
+        return subprocess.run(
+            ["lake", "env", "lean", *options, "--stdin"],
+            cwd=ROOT,
+            input=driver,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
+        )
+
+    def checked_imports(pairs):
+        table = dict(pairs)
+        if not (len(pairs) == len(table) == len(labels) and table.keys() == set(labels)):
+            raise ValueError("missing, extra or duplicate import labels")
+        for imports in table.values():
+            if not isinstance(imports, list) or not all(isinstance(name, str) and name.strip() for name in imports):
+                raise ValueError("invalid import list")
+        return table
+
+    try:
+        library = _native_import_library()
+        if library is not None:
+            native = run(f"--load-dynlib={library}")
+            if native.returncode == 0 and isinstance(native.stdout, str):
+                parsed = json.loads(native.stdout, object_pairs_hook=checked_imports)
+                if isinstance(parsed, dict):
+                    return parsed
+    except (OSError, subprocess.SubprocessError, ValueError, RuntimeError):
+        pass
+
+    proc = run()
+    if proc.returncode != 0:
+        return None
+    try:
+        parsed = json.loads(proc.stdout)
+    except json.JSONDecodeError:
+        return None
+    if not isinstance(parsed, dict):
+        return None
+    return {
+        k: [str(item) for item in v]
+        for k, v in parsed.items()
+        if isinstance(v, list)
+    }
+
+
 def _lean_parse_imports(root: Path, rel_paths: list[str]) -> dict[str, list[str]] | None:
     """Parse Lean module import headers via Lean's own `Lean.Elab.parseImports`."""
     if not rel_paths or not _ensure_lean_metadata_tools():
@@ -458,28 +527,7 @@ def _lean_parse_imports(root: Path, rel_paths: list[str]) -> dict[str, list[str]
             "open Lean Elab Command\n"
             f"run_cmd CnLawAudit.collectModuleImportsFile {json.dumps(payload_path.as_posix())}\n"
         )
-        proc = subprocess.run(
-            ["lake", "env", "lean", "--stdin"],
-            cwd=ROOT,
-            input=driver,
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            check=False,
-        )
-    if proc.returncode != 0:
-        return None
-    try:
-        parsed = json.loads(proc.stdout)
-    except json.JSONDecodeError:
-        return None
-    if not isinstance(parsed, dict):
-        return None
-    return {
-        k: [str(item) for item in v]
-        for k, v in parsed.items()
-        if isinstance(v, list)
-    }
+        return _run_import_driver(driver, rel_paths)
 
 
 def _lean_parse_source_imports(entries: list[tuple[str, str]]) -> dict[str, list[str]] | None:
@@ -498,28 +546,7 @@ def _lean_parse_source_imports(entries: list[tuple[str, str]]) -> dict[str, list
             "open Lean Elab Command\n"
             f"run_cmd CnLawAudit.collectSourceImportsFile {json.dumps(payload_path.as_posix())}\n"
         )
-        proc = subprocess.run(
-            ["lake", "env", "lean", "--stdin"],
-            cwd=ROOT,
-            input=driver,
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            check=False,
-        )
-    if proc.returncode != 0:
-        return None
-    try:
-        parsed = json.loads(proc.stdout)
-    except json.JSONDecodeError:
-        return None
-    if not isinstance(parsed, dict):
-        return None
-    return {
-        k: [str(item) for item in v]
-        for k, v in parsed.items()
-        if isinstance(v, list)
-    }
+        return _run_import_driver(driver, [label for label, _ in entries])
 
 
 def _lean_parse_source_attributes(entries: list[tuple[str, str]]) -> dict[str, list[str] | None] | None:

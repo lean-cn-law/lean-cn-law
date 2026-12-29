@@ -205,7 +205,6 @@ The review queue in `python scripts/repo_rsi_digest.py --hours 168` distinguishe
 - Use `python scripts/repo_rsi_digest.py --governance-item NUMBER --dry-run` to preview actions for one PR.
 - Use `python scripts/repo_rsi_digest.py --merge-gate-backfill --dry-run` to preview status updates for all open non-draft PRs.
 - For the same preview in a manual run, select `backfill_merge_gate` and keep the default `dry_run=true`.
-- Run `python scripts/repo_rsi_digest.py --duplicates-backfill --dry-run` to preview changes to duplicate-work warnings on all open non-draft PRs.
-- In **Actions → PR Governance → Run workflow**, select `backfill_duplicates` and keep `dry_run=true` to preview the same changes. This option ignores `pr_number`. The scheduled run refreshes these comments every six hours, including after a related PR closes or merges.
+- Use `python scripts/repo_rsi_digest.py --duplicates-backfill --dry-run` to preview the duplicate-work warning comment backfill for all open non-draft PRs; `pr-governance.yml` runs the same backfill every 6 hours (`cron: "17 */6 * * *"`) so warnings update or clear once a peer PR merges or closes. For the same preview, open **Actions → PR Governance → Run workflow**, select `backfill_duplicates`, and keep the default `dry_run=true`. This option ignores `pr_number`.
 
 These previews leave GitHub unchanged. Until the ruleset requires `merge-gate`, maintainers must still check blocking labels such as `do-not-merge` manually.

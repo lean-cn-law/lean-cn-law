@@ -264,11 +264,7 @@ _AUTHOR_SCHEDULE_RE = re.compile(
     r"|do[\s-]+not[\s-]+take[\s-]*over)(?![A-Za-z0-9])",
     re.IGNORECASE,
 )
-TRANSITION_WINDOW_FILES: tuple[tuple[str, str], ...] = (
-    ("normverify_transition", "scripts/verification/normverify_transition.json"),
-    ("complete_text_transition", "scripts/verification/complete_text_transition.json"),
-    ("anti_bypass_transition", "scripts/verification/anti_bypass_transition.json"),
-)
+TRANSITION_WINDOW_FILES: tuple[tuple[str, str], ...] = ()
 
 # Constitutional / governance paths that require owner attention
 CONSTITUTIONAL_PATHS: frozenset[str] = frozenset(

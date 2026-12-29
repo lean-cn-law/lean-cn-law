@@ -4,6 +4,8 @@ import CnLaw.Kernel.Interpretation
 import CnLaw.Kernel.Organization
 import CnLaw.Kernel.TimePeriod
 import CnLaw.Semantics.CivilCommercial.Insurance.Common
+import CnLaw.Semantics.CivilCommercial.Insurance.Subrogation
+import CnLaw.Semantics.CivilCommercial.Insurance.LiabilityInsurance
 
 /-!
 # 《中华人民共和国保险法》第二章第三节财产保险合同（第48、51、53至55、58至66条）
@@ -800,4 +802,362 @@ theorem art66_liability_defense_costs_full_spec (f : Art66Facts) :
   simp [art66LiabilityDefenseCosts, LegalModel.literal, fsAnd3_est, fsAnd3_neg,
     fs_not_eq_established_iff, fs_not_eq_negated_iff]
 
+/-! ## 跨模型一致性验证：与 `Subrogation.lean`（第60–62条金额模型）及
+`LiabilityInsurance.lean`（第65条、司法解释（四）第15条路径）的对应关系
+
+本段不新增法律规则、不修改既有模型：把两套既有模型在共同定义域上的对应关系、
+边界见证与未知事实传播以定理锁死。金额模型 `Payment` 仅在保险赔付时计算同一确定
+损失；三态事实模型采用强 Kleene 逻辑。任务书 A/B/C/D 的逐项对照见
+`docs/mapping/civil-commercial/insurance-law-disjoint.md` 的「跨模型一致性」一节。 -/
+
+section CrossModelAgreement
+
+open CnLaw.Semantics.InsuranceSubrogation
+
+/-! ### 任务A：第60条 代位求偿金额与事实模型 -/
+
+/-- 金额模型 Payment 到第60条三态事实模型的投影（第三者致损既定）：
+    已实赔 ⇔ 实赔额>0；已从第三者获赔 ⇔ 先赔额>0；有未获赔余损 ⇔ 先赔+实赔<损失。 -/
+@[legal_auxiliary "跨模型投影辅助函数：Payment 到第60条三态事实，不构成独立法律判断"]
+def art60FactsOfPayment (p : Payment) : Art60Facts :=
+  { thirdPartyDamagedSubjectCausingAccident := .established
+    insurerPaidIndemnity := FactStatus.ofBool (0 < p.paid)
+    insuredAlreadyRecoveredFromThirdParty := FactStatus.ofBool (0 < p.prior)
+    uncompensatedLossRemains := FactStatus.ofBool (p.prior + p.paid < p.loss) }
+
+@[legal_auxiliary "金额模型算术辅助引理：未获赔额为正 ⇔ 先赔+实赔<损失"]
+theorem ordinary_insured_pos_iff (p : Payment) :
+    0 < (claims p .ordinary).insured ↔ p.prior + p.paid < p.loss := by
+  have h := p.prior_le_loss
+  simp only [claims, barred]
+  omega
+
+/-- 任务A：第60条金额模型（claims）与三态事实模型（art60PropertySubrogation）逐项对应。 -/
+theorem art60_payment_status_agreement (p : Payment) :
+    let o := art60PropertySubrogation.expected (art60FactsOfPayment p)
+    (o.insurerSubrogationAcquired = .established ↔ 0 < p.paid) ∧
+    (o.insurerMayDeductThirdPartyRecovery = .established ↔ 0 < p.prior) ∧
+    (o.insuredRetainsClaimForRemainder = .established ↔ 0 < (claims p .ordinary).insured) := by
+  have hpos := ordinary_insured_pos_iff p
+  simp [art60PropertySubrogation, LegalModel.literal, art60FactsOfPayment,
+    FactStatus.ofBool_eq_established_iff, FactStatus.established_and, hpos]
+
+/-- 任务A：抽象取得代位权（实赔>0）与“存在可追偿金额”的区别——
+第60条第2款先赔已覆盖全部损失时，保险人虽已实赔并取得代位权，可追偿额仍为零。 -/
+theorem art60_acquisition_without_positive :
+    let p : Payment := ⟨100, 100, 10, by decide⟩
+    (art60PropertySubrogation.expected (art60FactsOfPayment p)).insurerSubrogationAcquired = .established ∧
+      (claims p .ordinary).insurer = 0 := by decide
+
+/-- 任务A：一旦仍有未获赔余损，取得代位权与可追偿额为正等价。 -/
+theorem art60_acquired_positive_iff (p : Payment)
+    (h : (art60PropertySubrogation.expected (art60FactsOfPayment p)).insurerSubrogationAcquired = .established) :
+    0 < (claims p .ordinary).insurer ↔ p.prior < p.loss := by
+  rw [positive_iff]
+  have hp : 0 < p.paid := by
+    simpa [art60PropertySubrogation, LegalModel.literal, art60FactsOfPayment,
+      FactStatus.ofBool_eq_established_iff, FactStatus.established_and] using h
+  constructor
+  · rintro ⟨_, hlt, _⟩
+    exact hlt
+  · intro hlt
+    exact ⟨hp, hlt, rfl⟩
+
+@[legal_auxiliary "金额模型算术辅助引理：代位额受实赔与剩余损失双重限制"]
+theorem art60_recoverable_double_bound (p : Payment) :
+    (claims p .ordinary).insurer ≤ p.paid ∧
+    (claims p .ordinary).insurer ≤ p.loss - p.prior := by
+  simp only [claims, barred]
+  exact ⟨Nat.min_le_left _ _, Nat.min_le_right _ _⟩
+
+@[legal_auxiliary "金额模型算术辅助引理：实赔达到或超过剩余损失时的封顶边界"]
+theorem art60_overpayment_boundary (p : Payment) (h : p.loss - p.prior ≤ p.paid) :
+    (claims p .ordinary).insurer = p.loss - p.prior ∧ (claims p .ordinary).insured = 0 := by
+  have hp := p.prior_le_loss
+  simp only [claims, barred]
+  constructor
+  · exact Nat.min_eq_right h
+  · exact Nat.sub_eq_zero_of_le h
+
+@[legal_auxiliary "金额模型算术辅助引理：差一分钱未赔足时代位额与余损的精确值"]
+theorem art60_one_fen_short (p : Payment) (h : p.paid + 1 = p.loss - p.prior) :
+    (claims p .ordinary).insurer = p.paid ∧ (claims p .ordinary).insured = 1 := by
+  have hp := p.prior_le_loss
+  simp only [claims, barred]
+  constructor
+  · exact Nat.min_eq_left (by omega)
+  · omega
+
+@[legal_auxiliary "金额模型算术辅助引理：尚未赔付（paid=0）时代位额为零"]
+theorem art60_unpaid (p : Payment) (h : p.paid = 0) :
+    (claims p .ordinary).insurer = 0 ∧ (claims p .ordinary).insured = p.loss - p.prior := by
+  simp [claims, barred, h]
+
+@[legal_auxiliary "金额模型算术辅助引理：第三者先赔已覆盖全部损失时代位额与余损均为零"]
+theorem art60_prior_covers_all (p : Payment) (h : p.prior = p.loss) :
+    (claims p .ordinary).insurer = 0 ∧ (claims p .ordinary).insured = 0 := by
+  simp [claims, barred, h]
+
+/-! ### 任务B：第61条 赔付前后放弃求偿权 -/
+
+/-- 金额模型 Payment 与选定三态事实投影到第61条事实模型。 -/
+@[legal_auxiliary "跨模型投影辅助函数：Payment 与事实状态到第61条三态事实，不构成独立法律判断"]
+def art61FactsOfPayment (p : Payment) (accident waived fault : FactStatus) (consent : Bool) : Art61Facts :=
+  { accidentOccurred := accident
+    insurerAlreadyPaid := FactStatus.ofBool (0 < p.paid)
+    insuredWaivedThirdPartyClaim := waived
+    insurerConsentedToWaiver := FactStatus.ofBool consent
+    insuredFaultPreventedSubrogation := fault }
+
+/-- 任务B：第61条第2款“赔付后未经同意放弃无效”在两套模型间一致
+    （共同前提：事故已发生且确有放弃行为）。 -/
+theorem art61_waiver_void_agreement (p : Payment) (consent : Bool) :
+    let f := art61FactsOfPayment p .established .established .negated consent
+    ((art61SubrogationWaiverAndImpairment.expected f).postPayoutWaiverInvalid = .established ↔
+        waiverVoidUnder61_2 p consent = true) ∧
+    ((art61SubrogationWaiverAndImpairment.expected f).postPayoutWaiverInvalid = .negated ↔
+        waiverVoidUnder61_2 p consent = false) := by
+  by_cases hp : 0 < p.paid <;> cases consent <;>
+    simp [art61SubrogationWaiverAndImpairment, LegalModel.literal, art61FactsOfPayment,
+      waiverVoidUnder61_2, hp, fsAnd3_est, fsAnd3_neg, FactStatus.ofBool, FactStatus.not]
+
+/-- 任务B：帮助函数隐藏前提见证——确有赔付且未同意时，若“是否放弃”待核，
+    帮助函数返回 true 而完整模型保持待核；若无放弃事实，完整模型为否定。 -/
+theorem art61_waiver_helper_hidden_premise :
+    let p : Payment := ⟨100, 0, 10, by decide⟩
+    waiverVoidUnder61_2 p false = true ∧
+    (art61SubrogationWaiverAndImpairment.expected
+      (art61FactsOfPayment p .established .undetermined .negated false)).postPayoutWaiverInvalid = .undetermined ∧
+    (art61SubrogationWaiverAndImpairment.expected
+      (art61FactsOfPayment p .established .negated .negated false)).postPayoutWaiverInvalid = .negated := by
+  decide
+
+/-! ### 任务C：第62条 家庭成员及组成人员例外 -/
+
+/-- 金额模型的 Party 投影到第62条三态事实模型。普通第三者：不属家庭成员/组成人员。 -/
+@[legal_auxiliary "跨模型投影辅助函数：Party 到第62条三态事实，不构成独立法律判断"]
+def art62FactsOfParty : Party → Art62Facts
+  | .ordinary => ⟨.negated, .negated⟩
+  | .family i => ⟨.established, FactStatus.ofBool i⟩
+  | .member i => ⟨.established, FactStatus.ofBool i⟩
+
+theorem art62_barred_iff_party (t : Party) :
+    barred t = true ↔
+      (art62FamilyOrStaffSubrogationBar.expected (art62FactsOfParty t)).subrogationBarredAgainstTarget
+        = .established := by
+  cases t with
+  | ordinary => decide
+  | family i => cases i <;> decide
+  | member i => cases i <;> decide
+
+theorem art62_barred_negated_iff_not_barred (t : Party) :
+    barred t = false ↔
+      (art62FamilyOrStaffSubrogationBar.expected (art62FactsOfParty t)).subrogationBarredAgainstTarget
+        = .negated := by
+  cases t with
+  | ordinary => decide
+  | family i => cases i <;> decide
+  | member i => cases i <;> decide
+
+theorem art62_permitted_iff (t : Party) :
+    (art62FamilyOrStaffSubrogationBar.expected (art62FactsOfParty t)).subrogationPermittedDespiteRelationship
+        = .established ↔
+      barred t = false ∧ t ≠ .ordinary := by
+  cases t with
+  | ordinary => decide
+  | family i => cases i <;> decide
+  | member i => cases i <;> decide
+
+/-- 第60条一般条件 + 第62条特殊限制合取：代位额为正 ⇔ 已实赔、仍有余额且不在第62条禁止之内。 -/
+theorem art62_claims_positive_iff (p : Payment) (t : Party) :
+    0 < (claims p t).insurer ↔
+      0 < p.paid ∧ p.prior < p.loss ∧
+        (art62FamilyOrStaffSubrogationBar.expected (art62FactsOfParty t)).subrogationBarredAgainstTarget
+          = .negated := by
+  rw [positive_iff, art62_barred_negated_iff_not_barred]
+
+/-- 第62条身份限制不作用于被保险人就未获赔部分对第三者的剩余请求权。 -/
+@[legal_auxiliary "第62条身份限制不作用于被保险人剩余请求权（金额模型推论）"]
+theorem art62_insured_remainder_unaffected (p : Payment) (t : Party) :
+    (claims p t).insured = (claims p .ordinary).insured := by
+  cases t <;> rfl
+
+/-- 第62条三态完整刻画补全：待核分支（原 full_spec 只给成立与否定）。 -/
+theorem art62_undetermined_iff (f : Art62Facts) :
+    (art62FamilyOrStaffSubrogationBar.expected f).subrogationBarredAgainstTarget = .undetermined ↔
+      (f.targetIsFamilyMemberOrStaffOfInsured = .established ∧
+          f.causedArt60AccidentIntentionally = .undetermined) ∨
+      (f.targetIsFamilyMemberOrStaffOfInsured = .undetermined ∧
+          f.causedArt60AccidentIntentionally ≠ .established) := by
+  rcases f with ⟨a, b⟩
+  cases a <;> cases b <;> decide
+
+theorem art62_permitted_undetermined_iff (f : Art62Facts) :
+    (art62FamilyOrStaffSubrogationBar.expected f).subrogationPermittedDespiteRelationship = .undetermined ↔
+      (f.targetIsFamilyMemberOrStaffOfInsured = .established ∧
+          f.causedArt60AccidentIntentionally = .undetermined) ∨
+      (f.targetIsFamilyMemberOrStaffOfInsured = .undetermined ∧
+          f.causedArt60AccidentIntentionally ≠ .negated) := by
+  rcases f with ⟨a, b⟩
+  cases a <;> cases b <;> decide
+
+/-! ### 任务D：第65条 责任保险直接赔付及给付禁止 -/
+
+/-- 把 LiabilityInsurance.Facts 投影到第65条三态事实模型（限定在模型自身适用范围）。
+    模型头假设：单一第三者受损、赔偿责任已确定、普通责任保险。
+    LiabilityInsurance 不建模“依法或依约许可直付”“第三者先行催告”，两字段置待核、不比较。
+    被保险人是否已向第三者赔偿 ⇔ paidByInsured>0（在 inScope 内恒为否定）。 -/
+@[legal_auxiliary "跨模型投影辅助函数：LiabilityInsurance.Facts 到第65条三态事实，不构成独立法律判断"]
+def art65FactsOnScope (f : CnLaw.Semantics.LiabilityInsurance.Facts) : Art65Facts :=
+  { isLiabilityInsuranceThirdPartyDamage := .established
+    statutoryOrContractualDirectPayPermitted := .undetermined
+    insuredLiabilityToThirdPartyDetermined := .established
+    insuredRequestedDirectPayToThirdParty := FactStatus.ofBool f.requestedDirectPayment
+    insuredFailedToRequestInsurer := FactStatus.ofBool (!f.requestedDirectPayment)
+    thirdPartyFirstDemandedInsuredToRequest := .undetermined
+    insuredAlreadyCompensatedThirdParty := FactStatus.ofBool (0 < f.paidByInsured) }
+
+@[legal_auxiliary "三值逻辑辅助引理：任一三值状态与待核合取均不成立"]
+theorem factStatus_and_undetermined_ne_established (a : FactStatus) :
+    a.and .undetermined ≠ .established := by
+  cases a <;> decide
+
+/-- 任务D：被保险人请求直接赔付 → 保险人应直接向第三者赔付（两模型一致）。 -/
+theorem art65_request_duty_agreement (f : CnLaw.Semantics.LiabilityInsurance.Facts)
+    (hf : CnLaw.Semantics.LiabilityInsurance.inScope f) (b : Bool) :
+    (art65LiabilityInsuranceDirectPay.expected (art65FactsOnScope f)).insurerMustPayThirdPartyOnInsuredRequest
+        = .established ↔
+      CnLaw.Semantics.LiabilityInsurance.assess f b = some (.mustPayThirdParty (min f.liability f.limit)) := by
+  rw [CnLaw.Semantics.LiabilityInsurance.duty_iff]
+  simp [art65LiabilityInsuranceDirectPay, LegalModel.literal, art65FactsOnScope, fsAnd3_est,
+    FactStatus.ofBool_eq_established_iff, FactStatus.established_and, hf]
+
+/-- 任务D：第65条第2款客观读法候选与解释（四）第15条“可以认定怠于请求”路径的精确对应
+    （在 LiabilityInsurance 适用范围内，二者仅差第15条另需的不履行与合格起诉两项程序事实）。 -/
+theorem art65_delay_path_agreement (f : CnLaw.Semantics.LiabilityInsurance.Facts)
+    (hf : CnLaw.Semantics.LiabilityInsurance.inScope f) :
+    CnLaw.Semantics.LiabilityInsurance.mayFindDelay f = true ↔
+      (art65DirectClaimDualEval.expected (art65FactsOnScope f)).objectiveNonRequestTrigger = .established ∧
+        f.nonperformance = true ∧
+        (f.suit = .insurer ∨ f.suit = .insurerAndInsured) := by
+  rw [CnLaw.Semantics.LiabilityInsurance.mayFindDelay_iff]
+  cases f.suit <;>
+    simp [art65DirectClaimDualEval, LegalModel.literal, art65FactsOnScope, fsAnd3_est,
+      FactStatus.ofBool_eq_established_iff, hf, and_comm]
+
+/-- 任务D：第15条路径成立必然蕴含客观读法候选成立（单向蕴含）。 -/
+theorem art65_delay_implies_objective_candidate (f : CnLaw.Semantics.LiabilityInsurance.Facts)
+    (h : CnLaw.Semantics.LiabilityInsurance.mayFindDelay f = true) :
+    (art65DirectClaimDualEval.expected (art65FactsOnScope f)).objectiveNonRequestTrigger = .established := by
+  have hf : CnLaw.Semantics.LiabilityInsurance.inScope f :=
+    ((CnLaw.Semantics.LiabilityInsurance.mayFindDelay_iff f).mp h).1
+  exact ((art65_delay_path_agreement f hf).mp h).1
+
+/-- 任务D：在 `requestedDirectPayment = false`、`nonperformance = false`、`suit = .insurer` 的事实下，
+仅凭上述事实不能经《保险法解释（四）》第15条所建路径认定“怠于请求”（`mayFindDelay = false`）。
+
+本定理不表示 `assess` 排除其他依据：即便把认定开关传 `true`，`assess` 仍返回 `some .unresolved`
+（保留其他依据）；仅把 `nonperformance` 改为 `true` 后，认定开关 `false`/`true` 才分别得到
+`some .unresolved` 与 `some (.thirdPartyMayClaim 100)`（见 `art65_objective_witness_keeps_other_bases`）。 -/
+theorem art65_objective_without_art15_witness :
+    let f : CnLaw.Semantics.LiabilityInsurance.Facts := ⟨100, 100, 0, false, false, .insurer⟩
+    (art65DirectClaimDualEval.expected (art65FactsOnScope f)).objectiveNonRequestTrigger = .established ∧
+      CnLaw.Semantics.LiabilityInsurance.mayFindDelay f = false := by decide
+
+/-- 任务D 对照：`mayFindDelay = false` 不妨碍 `assess` 保留其他依据——即使认定开关为 `true`，
+`assess` 仍返回 `some .unresolved`；把 `nonperformance` 改为 `true` 后，认定开关 `false`/`true`
+分别得到 `some .unresolved` 与 `some (.thirdPartyMayClaim 100)`。 -/
+@[legal_auxiliary "LiabilityInsurance.assess 路径对照辅助定理：mayFindDelay=false 时 assess 仍保留其他依据"]
+theorem art65_objective_witness_keeps_other_bases :
+    let f : CnLaw.Semantics.LiabilityInsurance.Facts := ⟨100, 100, 0, false, false, .insurer⟩
+    CnLaw.Semantics.LiabilityInsurance.assess f true = some .unresolved ∧
+      CnLaw.Semantics.LiabilityInsurance.assess { f with nonperformance := true } false = some .unresolved ∧
+      CnLaw.Semantics.LiabilityInsurance.assess { f with nonperformance := true } true =
+        some (.thirdPartyMayClaim 100) := by decide
+
+/-- 任务D：第65条第3款“未赔第三者不得向被保险人赔付”与 barredToInsured 一致。 -/
+theorem art65_unpaid_bar_agreement (f : CnLaw.Semantics.LiabilityInsurance.Facts)
+    (hf : CnLaw.Semantics.LiabilityInsurance.inScope f) (n : Nat) :
+    (art65LiabilityInsuranceDirectPay.expected (art65FactsOnScope f)).insurerBarredFromPayingUncompensatingInsured
+        = .established ∧
+      (CnLaw.Semantics.LiabilityInsurance.barredToInsured f n = true ↔ 0 < n) := by
+  obtain ⟨hl, hc, hp⟩ := hf
+  constructor
+  · simp [art65LiabilityInsuranceDirectPay, LegalModel.literal, art65FactsOnScope, hp,
+      FactStatus.ofBool, FactStatus.not, FactStatus.established_and]
+  · exact CnLaw.Semantics.LiabilityInsurance.unpaid_bar f hp n
+
+/-- 任务D：`LiabilityInsurance` 不建模“第三者先行催告”，`art65FactsOnScope` 把该输入事实置为
+`.undetermined`；在共同适用域内 `priorThirdPartyDemandTrigger` 恒不为 `.established`。
+
+须区分三件事：① 解释候选 `art65PriorDemandDelayCandidate` 自身保持 `.unverified`；
+② 输入事实 `thirdPartyFirstDemandedInsuredToRequest` 待核（`.undetermined`）；
+③ 触发值不恒为 `.undetermined`：被保险人未请求时（`requestedDirectPayment = false`）为
+`.undetermined`，已请求时因“未请求”要件为否、合取得 `.negated`（见
+`art65_prior_demand_trigger_when_requested` 与 `art65_prior_demand_trigger_when_not_requested`）。
+本定理只断言“不为 `.established`”。 -/
+theorem art65_prior_demand_candidate_never_established (f : CnLaw.Semantics.LiabilityInsurance.Facts) :
+    (art65DirectClaimDualEval.expected (art65FactsOnScope f)).priorThirdPartyDemandTrigger
+        ≠ .established := by
+  simp [art65DirectClaimDualEval, LegalModel.literal, art65FactsOnScope, fsAnd3,
+    factStatus_and_undetermined_ne_established]
+
+/-- 任务D 对照：被保险人已请求直接赔付（`requestedDirectPayment = true`）时，“未请求”要件为否；
+即使催告事实待核，`priorThirdPartyDemandTrigger` 与 `objectiveNonRequestTrigger` 均为 `.negated`，
+不是 `.undetermined`。 -/
+theorem art65_prior_demand_trigger_when_requested :
+    let f : CnLaw.Semantics.LiabilityInsurance.Facts := ⟨100, 100, 0, true, false, .insurer⟩
+    (art65DirectClaimDualEval.expected (art65FactsOnScope f)).priorThirdPartyDemandTrigger = .negated ∧
+      (art65DirectClaimDualEval.expected (art65FactsOnScope f)).objectiveNonRequestTrigger = .negated := by
+  decide
+
+/-- 任务D 对照：被保险人未请求直接赔付时，催告事实待核使 `priorThirdPartyDemandTrigger`
+为 `.undetermined`（而 `objectiveNonRequestTrigger` 已为 `.established`）。 -/
+theorem art65_prior_demand_trigger_when_not_requested :
+    let f : CnLaw.Semantics.LiabilityInsurance.Facts := ⟨100, 100, 0, false, false, .insurer⟩
+    (art65DirectClaimDualEval.expected (art65FactsOnScope f)).priorThirdPartyDemandTrigger = .undetermined ∧
+      (art65DirectClaimDualEval.expected (art65FactsOnScope f)).objectiveNonRequestTrigger = .established := by
+  decide
+
+/-- 任务D：部分赔偿与范围外均送回另行核查（assess 返回 none ⇔ 不在 inScope）。 -/
+@[legal_auxiliary "LiabilityInsurance 模型适用范围辅助引理：assess 返回 none ⇔ 不在 inScope"]
+theorem art65_assess_none_iff_not_inScope (f : CnLaw.Semantics.LiabilityInsurance.Facts) (b : Bool) :
+    CnLaw.Semantics.LiabilityInsurance.assess f b = none ↔
+      ¬ CnLaw.Semantics.LiabilityInsurance.inScope f := by
+  rw [CnLaw.Semantics.LiabilityInsurance.outside_iff]
+  unfold CnLaw.Semantics.LiabilityInsurance.inScope
+  omega
+
+/-- 第65条第2款两项解释候选保持 `.unverified`，不得被擅自转为现行规则（解释争议保留）。 -/
+theorem art65_dual_candidates_unverified :
+    art65ObjectiveDelayCandidate.status = .unverified ∧
+      art65PriorDemandDelayCandidate.status = .unverified ∧
+      art65ObjectiveDelayCandidate.isCurrent = false ∧
+      art65PriorDemandDelayCandidate.isCurrent = false := by
+  refine ⟨rfl, rfl, ?_, ?_⟩
+  · simp [CnLaw.Interpretation.Candidate.isCurrent, art65ObjectiveDelayCandidate,
+      CnLaw.Interpretation.CandidateStatus.inCurrentRuleSet]
+  · simp [CnLaw.Interpretation.Candidate.isCurrent, art65PriorDemandDelayCandidate,
+      CnLaw.Interpretation.CandidateStatus.inCurrentRuleSet]
+
+/-- 第65条第2款两项解释候选的适用域一致：责任险第三者损害且赔偿责任确定。 -/
+theorem art65_dual_candidates_applies_iff (f : Art65Facts) :
+    (art65ObjectiveDelayCandidate.applies f ↔
+        f.isLiabilityInsuranceThirdPartyDamage = .established ∧
+          f.insuredLiabilityToThirdPartyDetermined = .established) ∧
+      (art65PriorDemandDelayCandidate.applies f ↔
+        f.isLiabilityInsuranceThirdPartyDamage = .established ∧
+          f.insuredLiabilityToThirdPartyDetermined = .established) := by
+  exact ⟨Iff.rfl, Iff.rfl⟩
+
+@[legal_auxiliary "LiabilityInsurance 模型适用范围辅助引理：部分赔偿送回另行核查"]
+theorem art65_partial_compensation_out_of_scope (f : CnLaw.Semantics.LiabilityInsurance.Facts)
+    (h : 0 < f.paidByInsured) (b : Bool) :
+    CnLaw.Semantics.LiabilityInsurance.assess f b = none := by
+  rw [CnLaw.Semantics.LiabilityInsurance.outside_iff]
+  omega
+
+end CrossModelAgreement
+
 end CnLaw.Semantics.CivilCommercial.InsuranceLawDisjoint.PropertyInsuranceContracts
+

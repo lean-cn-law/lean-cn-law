@@ -848,88 +848,59 @@ class NormVerifyShardingTest(unittest.TestCase):
         self.assertIn("scripts/norm_verify_registrations", nv.NORMVERIFY_FINGERPRINT_PATHS)
         self.assertNotIn("scripts", nv.NORMVERIFY_FINGERPRINT_PATHS)
 
-    def test_newly_activated_complete_text_transition_protects_22_in_flight_prs_and_fails_closed(self) -> None:
+    def test_retired_complete_text_manifest_and_synthetic_scope_rules(self) -> None:
         from datetime import date
 
-        # Single source of truth: complete_text_transition.json owns expires_on, grandfathered_prs, and negative controls.
         self.assertFalse(hasattr(nv, "COMPLETE_TEXT_TRANSITION_EXPIRES"))
         self.assertFalse(hasattr(nv, "COMPLETE_TEXT_TRANSITION_PRS"))
         self.assertFalse(hasattr(nv, "COMPLETE_TEXT_TRANSITION_EXCLUDED_CONTROLS"))
 
-        expected_ready = {
-            2663, 2646, 2577, 2571, 2490, 2354, 2331, 2240,
-            2239, 2237, 2198, 2196, 2145, 2142, 1694,
-        }
-        expected_draft = {2671, 2616, 2575, 2573, 2561, 2372, 2254}
-        manifest = nv.COMPLETE_TEXT_TRANSITION_MANIFEST
-        raw_manifest = json.loads(manifest.read_text(encoding="utf-8"))
-        for required_key in (
-            "purpose",
-            "snapshot_at",
-            "expires_on",
-            "excluded_negative_controls",
-            "grandfathered_prs",
-            "semantics_paths",
-        ):
-            self.assertIn(required_key, raw_manifest)
-        self.assertTrue(isinstance(raw_manifest["purpose"], str) and raw_manifest["purpose"].strip())
-
-        cfg = nv.load_complete_text_transition_config()
-        assert cfg is not None
-        self.assertEqual(cfg["expires_on"], "2026-12-28")
-        self.assertEqual(cfg["excluded_negative_controls"], frozenset({1856, 2074, 2348}))
-        self.assertEqual(cfg["grandfathered_prs"], expected_ready | expected_draft)
-        self.assertFalse(cfg["grandfathered_prs"] & cfg["excluded_negative_controls"])
+        self.assertFalse(nv.COMPLETE_TEXT_TRANSITION_MANIFEST.exists())
+        self.assertIsNone(nv.load_complete_text_transition_config())
+        sem = {"CnLaw/Semantics/Administrative/AdministrativePenalty/OnSiteCollection.lean"}
+        self.assertEqual(
+            nv.newly_activated_complete_text_transition(2663, sem, today=date(2026, 12, 28)),
+            (False, None),
+        )
         self.assertNotIn("cn_01_001", nv.COMPLETE_TEXT_TRANSITION_LAWS)
         self.assertEqual(len(nv.COMPLETE_TEXT_TRANSITION_LAWS), 13)
 
-        frozen = raw_manifest["semantics_paths"]
-        self.assertEqual(set(frozen), {str(n) for n in cfg["grandfathered_prs"]})
-        sem = {"CnLaw/Semantics/Administrative/AdministrativePenalty/OnSiteCollection.lean"}
-        self.assertEqual(set(frozen["2663"]), sem)
-        for pr_num in sorted(cfg["grandfathered_prs"]):
-            paths = set(frozen[str(pr_num)]) | {"scripts/tests/test_demo.py"}
-            self.assertEqual(
-                nv.newly_activated_complete_text_transition(pr_num, paths, today=date(2026, 12, 28)),
-                (True, "2026-12-28"),
-            )
-
-        # Auto-expires the day after 2026-12-28
-        self.assertEqual(
-            nv.newly_activated_complete_text_transition(2663, sem, today=date(2026, 12, 29)),
-            (False, None),
-        )
-
-        # Single-source-of-truth proof: editing expires_on in manifest directly governs the transition cutoff
+        # Synthetic manifests keep exercising loader validation, path bounds, and auto-expiry
+        # without depending on any checked-in transition manifest.
+        raw_manifest = {
+            "purpose": "synthetic test window",
+            "snapshot_at": "2026-12-20T00:00:00Z",
+            "expires_on": "2026-12-28",
+            "excluded_negative_controls": [1856, 2074, 2348],
+            "grandfathered_prs": [2663],
+            "semantics_paths": {"2663": sorted(sem)},
+        }
         with tempfile.TemporaryDirectory() as tmp:
             tmp_dir = Path(tmp)
             custom_manifest = tmp_dir / "custom_transition.json"
-            custom_payload = {**raw_manifest, "expires_on": "2026-12-24"}
-            custom_manifest.write_text(json.dumps(custom_payload, ensure_ascii=False), encoding="utf-8")
+            custom_manifest.write_text(json.dumps(raw_manifest, ensure_ascii=False), encoding="utf-8")
             self.assertEqual(
                 nv.newly_activated_complete_text_transition(
-                    2663, sem, today=date(2026, 12, 24), manifest_path=custom_manifest
+                    2663, sem | {"scripts/tests/test_demo.py"}, today=date(2026, 12, 28), manifest_path=custom_manifest
                 ),
-                (True, "2026-12-24"),
+                (True, "2026-12-28"),
             )
             self.assertEqual(
                 nv.newly_activated_complete_text_transition(
-                    2663, sem, today=date(2026, 12, 25), manifest_path=custom_manifest
+                    2663, sem, today=date(2026, 12, 29), manifest_path=custom_manifest
                 ),
                 (False, None),
             )
-            # Missing manifest restores full strictness (False, None)
             self.assertEqual(
                 nv.newly_activated_complete_text_transition(
                     2663, sem, today=date(2026, 12, 20), manifest_path=tmp_dir / "absent.json"
                 ),
                 (False, None),
             )
-            # Malformed manifest fields fail closed with ValueError
             for bad_patch in (
                 {"expires_on": None},
-                {"grandfathered_prs": [2663]},  # mismatches semantics_paths keys
-                {"grandfathered_prs": [*raw_manifest["grandfathered_prs"], 1856]},  # overlaps negative control
+                {"grandfathered_prs": []},
+                {"grandfathered_prs": [2663, 1856]},
             ):
                 bad_file = tmp_dir / "bad_transition.json"
                 bad_file.write_text(json.dumps({**raw_manifest, **bad_patch}, ensure_ascii=False), encoding="utf-8")
@@ -938,25 +909,26 @@ class NormVerifyShardingTest(unittest.TestCase):
                         2663, sem, today=date(2026, 12, 20), manifest_path=bad_file
                     )
 
-        # Negative controls, unlisted PRs, non-Semantics PRs, and guarded-infra self-edits fail closed
-        for pr_num, paths in (
-            (None, sem),
-            (1856, sem),
-            (2074, sem),
-            (2348, sem),
-            (9999, sem),
-            (2663, {"README.md"}),
-            (2663, sem | {"CnLaw/Semantics/Unrelated.lean"}),
-            (2663, sem | {"scripts/parsers.py"}),
-            (2663, sem | {"scripts/verification/complete_text_transition.json"}),
-            (2663, sem | {"scripts/generation/build_norm_verify.py"}),
-            (2663, sem | {"CnLaw/Kernel/LegalModel.lean"}),
-            (2663, sem | {".github/workflows/ci.yml"}),
-        ):
-            self.assertEqual(
-                nv.newly_activated_complete_text_transition(pr_num, paths, today=date(2026, 12, 20)),
-                (False, None),
-            )
+            for pr_num, paths in (
+                (None, sem),
+                (1856, sem),
+                (2074, sem),
+                (2348, sem),
+                (9999, sem),
+                (2663, {"README.md"}),
+                (2663, sem | {"CnLaw/Semantics/Unrelated.lean"}),
+                (2663, sem | {"scripts/parsers.py"}),
+                (2663, sem | {"scripts/verification/complete_text_transition.json"}),
+                (2663, sem | {"scripts/generation/build_norm_verify.py"}),
+                (2663, sem | {"CnLaw/Kernel/LegalModel.lean"}),
+                (2663, sem | {".github/workflows/ci.yml"}),
+            ):
+                self.assertEqual(
+                    nv.newly_activated_complete_text_transition(
+                        pr_num, paths, today=date(2026, 12, 20), manifest_path=custom_manifest
+                    ),
+                    (False, None),
+                )
 
     def test_six_previously_unbound_sources_carry_complete_text_and_resolve_units(self) -> None:
         root = Path(__file__).resolve().parents[2]

@@ -20,6 +20,9 @@ import CnLaw.Semantics.CivilCommercial.Contracts.SaleFruits
 import CnLaw.Semantics.CivilCommercial.Contracts.WarehouseDamageNotice
 import CnLaw.Semantics.CivilCommercial.Contracts.WarehousePickup
 import CnLaw.Semantics.CivilCommercial.Contracts.WorkRetention
+import CnLaw.Semantics.CivilCommercial.Insurance.LiabilityInsurance
+import CnLaw.Semantics.CivilCommercial.Insurance.PropertyInsuranceContracts
+import CnLaw.Semantics.CivilCommercial.Insurance.Subrogation
 import CnLaw.Semantics.CivilCommercial.IntellectualProperty.CopyrightAccess
 import CnLaw.Semantics.CivilCommercial.IntellectualProperty.CopyrightOwnership
 import CnLaw.Semantics.CivilCommercial.IntellectualProperty.PatentLicenseDisputes
@@ -635,3 +638,174 @@ example (accepted : PlainDate) (extensionDays : Nat) (discovered : Int) (filed :
     simp [allocate, eligible, Int.not_lt.mpr ordered, lastDay, h]
 
 end CnLaw.Semantics.ConsumerDefect
+
+/-! 保险法第60–62、65条跨模型边界回归：金额模型 `claims` 与三态事实模型
+`art60/61/62/65*`、责任保险 `assess` 的公开输出核对。覆盖零金额、一分钱差额、
+恰好赔足、第三者先赔后保险赔付、超额赔付封顶以及未知事实传播。 -/
+
+namespace CnLaw.Semantics.InsuranceCrossModelBoundaries
+
+open CnLaw.Semantics.InsuranceSubrogation
+open CnLaw.Semantics.CivilCommercial.InsuranceLawDisjoint.PropertyInsuranceContracts
+open CnLaw.Semantics.LiabilityInsurance
+
+-- 第60条：零金额与尚未赔付
+example : claims ⟨0, 0, 0, by decide⟩ .ordinary = ⟨0, 0⟩ := by decide
+example : claims ⟨1000000, 0, 0, by decide⟩ .ordinary = ⟨0, 1000000⟩ := by decide
+
+-- 第60条：部分赔付与全部赔付
+example : claims ⟨1000000, 0, 600000, by decide⟩ .ordinary = ⟨600000, 400000⟩ := by decide
+example : claims ⟨1000000, 0, 1000000, by decide⟩ .ordinary = ⟨1000000, 0⟩ := by decide
+
+-- 第60条：第三者先赔一部分、保险人再赔
+example : claims ⟨1000000, 300000, 500000, by decide⟩ .ordinary = ⟨500000, 200000⟩ := by decide
+
+-- 第60条：第三者先赔覆盖全部损失
+example : claims ⟨1000000, 1000000, 0, by decide⟩ .ordinary = ⟨0, 0⟩ := by decide
+
+-- 第60条：一分钱差额（差一分未赔足 vs 恰好赔足）
+example :
+    claims ⟨1000000, 0, 999999, by decide⟩ .ordinary = ⟨999999, 1⟩ ∧
+    claims ⟨1000000, 0, 1000000, by decide⟩ .ordinary = ⟨1000000, 0⟩ := by decide
+
+-- 第60条：实赔超过剩余损失（余额 600000、实赔 900000 → 代位以余额封顶）
+example : claims ⟨1000000, 400000, 900000, by decide⟩ .ordinary = ⟨600000, 0⟩ := by decide
+
+-- 第60条：抽象取得代位权 ≠ 存在正的可追偿额
+example :
+    let p : Payment := ⟨1000000, 1000000, 100000, by decide⟩
+    (art60PropertySubrogation.expected (art60FactsOfPayment p)).insurerSubrogationAcquired = .established ∧
+      (claims p .ordinary).insurer = 0 := by decide
+
+-- 第60条：三态事实模型的逐项输出
+example :
+    art60PropertySubrogation.expected (art60FactsOfPayment ⟨1000000, 0, 600000, by decide⟩) =
+      ⟨.established, .negated, .established⟩ := by decide
+
+-- 第61条：第61条第2款（赔付后未经同意放弃无效；已同意或未赔付为假）
+example :
+    waiverVoidUnder61_2 ⟨1000000, 0, 600000, by decide⟩ false = true ∧
+    waiverVoidUnder61_2 ⟨1000000, 0, 600000, by decide⟩ true = false ∧
+    waiverVoidUnder61_2 ⟨1000000, 0, 0, by decide⟩ false = false := by decide
+
+-- 第61条：完整模型与帮助函数在共同前提（事故已发生、确有放弃）下一致
+example :
+    let f := art61FactsOfPayment ⟨1000000, 0, 600000, by decide⟩ .established .established .negated false
+    (art61SubrogationWaiverAndImpairment.expected f).postPayoutWaiverInvalid = .established := by decide
+example :
+    let f := art61FactsOfPayment ⟨1000000, 0, 600000, by decide⟩ .established .established .negated true
+    (art61SubrogationWaiverAndImpairment.expected f).postPayoutWaiverInvalid = .negated := by decide
+
+-- 第61条：赔付前放弃 → 保险人免责
+example :
+    (art61SubrogationWaiverAndImpairment.expected
+      (art61FactsOfPayment ⟨1000000, 0, 0, by decide⟩ .established .established .negated false)).insurerExemptByPrePayoutWaiver
+      = .established := by decide
+
+-- 第61条：故意或重大过失妨碍代位 → 可扣减或要求返还
+example :
+    (art61SubrogationWaiverAndImpairment.expected
+      (art61FactsOfPayment ⟨1000000, 0, 600000, by decide⟩ .established .negated .established false)).insurerMayDeductOrReclaim
+      = .established := by decide
+
+-- 第61条：帮助函数隐藏前提——放弃事实待核时帮助函数仍为 true，完整模型待核
+example :
+    let p : Payment := ⟨1000000, 0, 600000, by decide⟩
+    waiverVoidUnder61_2 p false = true ∧
+      (art61SubrogationWaiverAndImpairment.expected
+        (art61FactsOfPayment p .established .undetermined .negated false)).postPayoutWaiverInvalid = .undetermined := by decide
+
+-- 第62条：普通第三者、家庭成员、组成人员与故意条件
+example :
+    barred .ordinary = false ∧
+    barred (.family false) = true ∧
+    barred (.family true) = false ∧
+    barred (.member false) = true ∧
+    barred (.member true) = false := by decide
+
+-- 第62条：禁止范围内的代位额为零，本人余损不受身份限制
+example :
+    claims ⟨1000000, 0, 600000, by decide⟩ (.family false) = ⟨0, 400000⟩ ∧
+    claims ⟨1000000, 0, 600000, by decide⟩ (.member false) = ⟨0, 400000⟩ ∧
+    claims ⟨1000000, 0, 600000, by decide⟩ (.family true) = ⟨600000, 400000⟩ := by decide
+
+-- 第62条：第62条三态事实模型与 Party 投影一致
+example :
+    (art62FamilyOrStaffSubrogationBar.expected (art62FactsOfParty (.family false))).subrogationBarredAgainstTarget
+        = .established ∧
+      (art62FamilyOrStaffSubrogationBar.expected (art62FactsOfParty (.family true))).subrogationPermittedDespiteRelationship
+        = .established := by decide
+
+-- 第62条：未知事实保持待核，不塌缩为否定
+example :
+    (art62FamilyOrStaffSubrogationBar.expected ⟨.undetermined, .negated⟩).subrogationBarredAgainstTarget
+        = .undetermined ∧
+      (art62FamilyOrStaffSubrogationBar.expected ⟨.established, .undetermined⟩).subrogationBarredAgainstTarget
+        = .undetermined := by decide
+
+-- 第65条：范围内、未请求、不履行且起诉保险人 → 可认定怠于请求（裁量开关区分）
+example :
+    assess ⟨8000000, 5000000, 0, false, true, .insurer⟩ true = some (.thirdPartyMayClaim 5000000) ∧
+    assess ⟨8000000, 5000000, 0, false, true, .insurer⟩ false = some .unresolved := by decide
+
+-- 第65条：被保险人请求直付 → 应直接向第三者赔付
+example :
+    assess ⟨8000000, 5000000, 0, true, false, .insurer⟩ false = some (.mustPayThirdParty 5000000) := by decide
+
+-- 第65条：部分赔偿 → 范围外（none）
+example : assess ⟨8000000, 5000000, 1, false, true, .insurer⟩ true = none := by decide
+
+-- 第65条：一分钱之差（责任=限额+1 只能直索限额；责任≤限额可全额直索）
+example :
+    assess ⟨5000001, 5000000, 0, false, true, .insurer⟩ true = some (.thirdPartyMayClaim 5000000) ∧
+    assess ⟨5000000, 5000000, 0, false, true, .insurer⟩ true = some (.thirdPartyMayClaim 5000000) := by decide
+
+-- 第65条：未赔第三者时向被保险人给付的独立禁止
+example :
+    barredToInsured ⟨8000000, 5000000, 0, false, false, .otherOrNone⟩ 1 = true ∧
+    barredToInsured ⟨8000000, 5000000, 0, false, false, .otherOrNone⟩ 0 = false := by decide
+
+-- 第65条：未请求时，客观候选已成立而先行催告候选的触发值为待核（催告事实未建模；候选解释本身为 .unverified）
+example :
+    let f : Facts := ⟨8000000, 5000000, 0, false, true, .insurer⟩
+    (art65DirectClaimDualEval.expected (art65FactsOnScope f)).objectiveNonRequestTrigger = .established ∧
+      (art65DirectClaimDualEval.expected (art65FactsOnScope f)).priorThirdPartyDemandTrigger = .undetermined := by decide
+
+-- 第65条：已请求直付时“未请求”要件为否，催告事实虽待核，先行催告候选与客观候选的触发值均为 .negated（对照上例）
+example :
+    let f : Facts := ⟨8000000, 5000000, 0, true, false, .insurer⟩
+    (art65DirectClaimDualEval.expected (art65FactsOnScope f)).priorThirdPartyDemandTrigger = .negated ∧
+      (art65DirectClaimDualEval.expected (art65FactsOnScope f)).objectiveNonRequestTrigger = .negated := by decide
+
+-- 第65条：仅凭客观未请求、无第15条的不履行/起诉，不能经该路径认定（mayFindDelay=false）；
+-- assess 不因此排除其他依据（认定开关 true 仍为 unresolved；补不履行后 false/true 分别为 unresolved / thirdPartyMayClaim）
+example :
+    let f : Facts := ⟨8000000, 5000000, 0, false, false, .insurer⟩
+    mayFindDelay f = false ∧
+      assess f true = some .unresolved ∧
+      assess { f with nonperformance := true } false = some .unresolved ∧
+      assess { f with nonperformance := true } true = some (.thirdPartyMayClaim 5000000) := by decide
+
+-- 第65条：责任为 0 或限额为 0 → 范围外
+example :
+    assess ⟨0, 5000000, 0, false, true, .insurer⟩ true = none ∧
+    assess ⟨8000000, 0, 0, false, true, .insurer⟩ true = none := by decide
+
+-- 第65条：两项解释候选保持 unverified、不得擅自消除解释争议
+example :
+    art65ObjectiveDelayCandidate.status = .unverified ∧
+      art65PriorDemandDelayCandidate.status = .unverified ∧
+      art65ObjectiveDelayCandidate.isCurrent = false ∧
+      art65PriorDemandDelayCandidate.isCurrent = false := by decide
+
+-- 第65条：两项解释候选的适用域固定为“责任险第三者损害且赔偿责任确定”
+example (f : Art65Facts) :
+    (art65ObjectiveDelayCandidate.applies f ↔
+        f.isLiabilityInsuranceThirdPartyDamage = .established ∧
+          f.insuredLiabilityToThirdPartyDetermined = .established) := Iff.rfl
+
+-- 第65条：被保险人已向第三者赔偿后，第65条第3款禁止不再适用
+example :
+    barredToInsured ⟨8000000, 5000000, 100, false, false, .otherOrNone⟩ 1 = false := by decide
+
+end CnLaw.Semantics.InsuranceCrossModelBoundaries
