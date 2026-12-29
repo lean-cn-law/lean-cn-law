@@ -70,14 +70,14 @@ private def classified (owner : Lean.Name) (root : Cursor s) (kind : NKind) : Op
       let category ← atName s `urbanCooperatives.category
       let features ← [`urban,`industryDomain,`urbanWays,`urbanCooperation].mapM
         (fun name => atName s (owner ++ name))
-      let evaluate := fun evidence => (pred.assessClassification form category features evidence).toOption
+      let evaluate := fun evidence => (pred.assessClassification form category evidence).toOption
       guard (evaluate (fun _ target => if target.id == form.id then .established else .negated) ==
         some (.established, some (art6 "collectiveOwnershipByWorkers")))
       for missing in features do
         for value in [FactStatus.undetermined,.negated] do
           guard (evaluate (fun feature _ => if feature.id == missing.id then value else .established) ==
             some (value, none))
-      guard ((pred.assessClassification form category [category] (fun _ _ => .established)).toOption.isNone)
+      guard ((pred.assessClassification category form (fun _ _ => .established)).toOption.isNone)
       let [q,copula,_] ← pred.children | none
       guard (q.spelling == "都" && copula.spelling == "是")
       pure pred.spelling
@@ -93,7 +93,8 @@ private def organization (root : Cursor s) (region : String) : Option Unit := do
 
 private def bounded (root : Cursor s) (kind : NKind) : Option Norm := do
   let [subject,comma,predicate,stop] ← root.children | none
-  let [_,activities] ← predicate.children | none
+  let [modal,activities] ← predicate.children | none
+  guard (modal.id == (← atName s `boundedRuralRights.modality).id)
   let [scope,_] ← activities.children | none
   let owner := `boundedRuralRights
   checkIds s owner [(`participates,art8 "participatesInRuralCollective"),
@@ -109,8 +110,23 @@ private def bounded (root : Cursor s) (kind : NKind) : Option Norm := do
     let action ← atName s (owner ++ verb)
     let frame ← action.predication.toOption
     let targets ← frame.targets.toOption
-    guard (frame.subject.id == subject.id && targets.length == expected.length)
+    guard (frame.subject.id == subject.id && targets.length == expected.length &&
+      (frame.modal.map (·.id)) == some modal.id && frame.modality == some kind)
     for t in targets, id in expected do
+      let demand ← (t.scopedDemand (1 : Nat)).toOption
+      let keys := [demand.participation,demand.prescription,demand.application]
+      let yes := keys.map fun k => (k,FactStatus.established)
+      guard (demand.evaluate yes == .established)
+      for k in keys do
+        let rest := yes.filter (·.1 != k)
+        guard (demand.evaluate rest == .undetermined &&
+          demand.evaluate ((k,.negated) :: rest) == .negated &&
+          demand.evaluate ((k,.established) :: yes) == .undetermined &&
+          demand.evaluate (({k with instanceId := 2},.established) :: rest) == .undetermined)
+      for other in targets do
+        if t.member.id != other.member.id then
+          let peer ← (other.scopedDemand (1 : Nat)).toOption
+          guard (peer.evaluate yes == .undetermined)
       let member ← t.member.nominalHead.toOption
       guard (member.identity == some (art8 id) && t.modifiers.map (·.id) == [scope.id])
       for value in [FactStatus.established,.undetermined,.negated] do
@@ -178,7 +194,7 @@ def urban : CheckedSentence.Binding Edition :=
     .definition (classified `urbanCooperatives)⟩
 def rights : CheckedSentence.Binding Edition :=
   ⟨article8,reviewed2018 inputs article8 `boundedRuralRights
-    [`boundedRuralRights.rule,`boundedRuralRights.modality] .right bounded⟩
+    [`boundedRuralRights.modality] .right bounded⟩
 def protection : CheckedSentence.Binding Edition :=
   ⟨article8,reviewed2018 inputs article8 `protectAndSupport [`protectAndSupport.responsibility] .duty protect⟩
 

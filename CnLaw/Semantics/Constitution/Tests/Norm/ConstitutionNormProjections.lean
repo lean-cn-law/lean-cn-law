@@ -1098,7 +1098,7 @@ private def differentRight : List Result := [.unavailable, .agrees, .differs, .a
 #guard editRight (fun rule => { rule with kind := .power }) == differentRight
 
 private def withRight (effects : List Lean.Name) (kind : CnLaw.NKind := .right) :=
-  let changed := { rights.review with effects := `boundedRuralRights.rule :: effects, kind }
+  let changed := { rights.review with effects, kind }
   reviewedVerdicts article8 [rural,{ rights with review := changed },urban,protection] source
 #guard withRight [] == missingRight
 #guard withRight (List.replicate 2 `boundedRuralRights.modality) == missingRight
