@@ -245,6 +245,7 @@ import CnLaw.Generated.Ecology.S022.NormVerify
 import CnLaw.Generated.Ecology.S023.NormVerify
 import CnLaw.Generated.Ecology.S026.NormVerify
 import CnLaw.Generated.Criminal.S001.NormVerify
+import CnLaw.Generated.Criminal.S002.NormVerify
 import CnLaw.Generated.Criminal.S003.NormVerify
 import CnLaw.Generated.Criminal.S004.NormVerify
 import CnLaw.Generated.Procedural.S001.NormVerify

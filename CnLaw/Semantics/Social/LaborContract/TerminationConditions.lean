@@ -18,6 +18,11 @@ private def reaches (limit : Nat) : Option Nat → FactStatus
   | none => .undetermined
   | some n => if limit ≤ n then .established else .negated
 
+@[legal_auxiliary "对可缺失的自然数作严格上界比较"]
+private def within (limit : Nat) : Option Nat → FactStatus
+  | none => .undetermined
+  | some n => if n < limit then .established else .negated
+
 /-- 同一次通知分别检验一般途径和试用期途径。 -/
 @[legal_model] def resignation :
     LegalModel (FactStatus → FactStatus → FactStatus → Option Nat → FactStatus) :=
@@ -201,6 +206,156 @@ example :
     (protectedExit.expected
       (concurrentWork.expected .negated .negated .negated .negated)
       .negated .negated .established .negated).1 = .negated := by rfl
+
+/-- 第42条第5项：在本单位连续工作满十五年，且距法定退休年龄不足五年。 -/
+@[legal_model] def seniorEmployeeBar :
+    LegalModel (Option Nat → Option Nat → FactStatus) :=
+  ⟨{ source := laborContractFamily.source .amended2012 42 "1.5"
+       "（五）在本单位连续工作满十五年，且距法定退休年龄不足五年的；"
+     methods := [.literal]
+     conclusion := "在本单位连续工作满十五年与距法定退休年龄不足五年须同时成立。"
+     scopeNote := "只判本项保护事实；连续工作月数与距法定退休年龄月数由外部依法核计，不内置法定退休年龄或提前退休工种。第42条其余保护情形仍合并为单独的外部事实。"
+     supporting := [
+       ⟨laborContractFamily.source .amended2012 42 "1"
+         "劳动者有下列情形之一的，用人单位不得依照本法第四十条、第四十一条的规定解除劳动合同", .relatedProvision, "本项保护所属的免解除条款。"⟩]
+     externalFacts := ["在本单位连续工作的月数（满十五年即不少于180个月）、距法定退休年龄的月数（不足五年即少于60个月）。"] },
+   fun months toRetirement => (reaches 180 months).and (within 60 toRetirement)⟩
+
+/-- 两项门槛均为月数比较：满十五年为不少于180个月，不足五年为少于60个月。 -/
+theorem dismissal_senior_scope (m r : Option Nat) :
+    (seniorEmployeeBar.expected m r = .established ↔
+      (∃ a, m = some a ∧ 180 ≤ a) ∧ (∃ b, r = some b ∧ b < 60)) ∧
+    (seniorEmployeeBar.expected m r = .negated ↔
+      (∃ a, m = some a ∧ a < 180) ∨ (∃ b, r = some b ∧ 60 ≤ b)) := by
+  have hRe : ∀ x : Option Nat, reaches 180 x = .established ↔ ∃ a, x = some a ∧ 180 ≤ a := by
+    intro x; cases x with
+    | none => simp [reaches]
+    | some a => by_cases h : 180 ≤ a <;> simp [reaches, h]
+  have hRn : ∀ x : Option Nat, reaches 180 x = .negated ↔ ∃ a, x = some a ∧ a < 180 := by
+    intro x; cases x with
+    | none => simp [reaches]
+    | some a =>
+      by_cases h : 180 ≤ a
+      · have hn : ¬ a < 180 := by omega
+        simp [reaches, h, hn]
+      · have hn : a < 180 := by omega
+        simp [reaches, h, hn]
+  have hWe : ∀ x : Option Nat, within 60 x = .established ↔ ∃ a, x = some a ∧ a < 60 := by
+    intro x; cases x with
+    | none => simp [within]
+    | some a => by_cases h : a < 60 <;> simp [within, h]
+  have hWn : ∀ x : Option Nat, within 60 x = .negated ↔ ∃ a, x = some a ∧ 60 ≤ a := by
+    intro x; cases x with
+    | none => simp [within]
+    | some a =>
+      by_cases h : a < 60
+      · have hn : ¬ 60 ≤ a := by omega
+        simp [within, h, hn]
+      · have hn : 60 ≤ a := by omega
+        simp [within, h, hn]
+  constructor
+  · simp only [seniorEmployeeBar, FactStatus.and_eq_established_iff]
+    constructor
+    · rintro ⟨h1, h2⟩
+      exact ⟨(hRe m).1 h1, (hWe r).1 h2⟩
+    · rintro ⟨h1, h2⟩
+      exact ⟨(hRe m).2 h1, (hWe r).2 h2⟩
+  · simp only [seniorEmployeeBar, FactStatus.and_eq_negated_iff]
+    constructor
+    · intro h
+      rcases h with h | h
+      · exact Or.inl ((hRn m).1 h)
+      · exact Or.inr ((hWn r).1 h)
+    · intro h
+      rcases h with h | h
+      · exact Or.inl ((hRn m).2 h)
+      · exact Or.inr ((hWn r).2 h)
+
+/-- 连续工龄门槛：179、180、181 个月依次为不成立、成立、成立。 -/
+theorem dismissal_senior_tenure_bands :
+    [some 179, some 180, some 181].map (fun m =>
+      seniorEmployeeBar.expected m (some 24)) =
+    [.negated, .established, .established] := by decide
+
+/-- 距退休门槛：59、60、61 个月依次为成立、不成立、不成立。 -/
+theorem dismissal_senior_retirement_bands :
+    [some 59, some 60, some 61].map (fun r =>
+      seniorEmployeeBar.expected (some 200) r) =
+    [.established, .negated, .negated] := by decide
+
+/-- 连续工龄未明且距退休已确定满五年：直接否定；距退休不足五年：仍待核。 -/
+theorem dismissal_senior_unknown_tenure (b : Nat) :
+    seniorEmployeeBar.expected none (some b) =
+      if b < 60 then .undetermined else .negated := by
+  by_cases h : b < 60
+  · simp [seniorEmployeeBar, reaches, within, h, FactStatus.and_established]
+  · simp [seniorEmployeeBar, reaches, within, h, FactStatus.and_negated]
+
+/-- 距退休月数未明且连续工龄已定：工龄不足十五年直接否定，满十五年仍待核。 -/
+theorem dismissal_senior_unknown_retirement (a : Nat) :
+    seniorEmployeeBar.expected (some a) none =
+      if 180 ≤ a then .undetermined else .negated := by
+  by_cases h : 180 ≤ a
+  · simp [seniorEmployeeBar, reaches, within, h, FactStatus.established_and]
+  · simp [seniorEmployeeBar, reaches, within, h, FactStatus.negated_and]
+
+/-- 两项均未查明时保持待核，不静默当作不落入保护。 -/
+theorem dismissal_senior_unknown_both :
+    seniorEmployeeBar.expected none none = .undetermined := by decide
+
+/-- 落入第42条第5项保护时，即使另有第42条其他保护情形并入 `other`，第40条第2项路径仍被阻断。 -/
+theorem dismissal_senior_blocks_capability_path (d u p m other : FactStatus) :
+    (protectedExit.expected d u p m
+      ((seniorEmployeeBar.expected (some 200) (some 24)).or other)).2 = .negated := by
+  have hs : seniorEmployeeBar.expected (some 200) (some 24) = .established := by decide
+  rw [hs]
+  cases u <;> cases p <;> cases m <;> rfl
+
+/-- 边界反例：满十五年但距退休恰五年整，不落入本项保护（本项不增加阻断）；本项结果与 `other` 合并后，
+    其余第42条保护情形原样保留：第40条第2项路径为 `(不能胜任∧手续)∧(医疗期∨other).not`。 -/
+theorem dismissal_senior_out_of_scope_keeps_route
+    (unable procedure medical other : FactStatus) :
+    capabilityAfterProtection unable procedure medical
+      ((seniorEmployeeBar.expected (some 180) (some 60)).or other) =
+    (unable.and procedure).and (medical.or other).not := by
+  have hs : seniorEmployeeBar.expected (some 180) (some 60) = .negated := by decide
+  rw [hs, FactStatus.negated_or]
+  cases unable <;> cases procedure <;> cases medical <;> cases other <;> rfl
+
+/-- 医疗期已排除且本项不落入保护时，其余保护 `other` 仍独立阻断：仅当 `other` 亦被排除，
+    第40条第2项路径才等于事由与手续的合取。 -/
+theorem dismissal_senior_boundary_keeps_other_protection (unable procedure other : FactStatus) :
+    capabilityAfterProtection unable procedure .negated
+      ((seniorEmployeeBar.expected (some 180) (some 60)).or other) =
+    (unable.and procedure).and other.not := by
+  have hs : seniorEmployeeBar.expected (some 180) (some 60) = .negated := by decide
+  rw [hs, FactStatus.negated_or]
+  cases unable <;> cases procedure <;> cases other <;> rfl
+
+/-- 第42条第5项保护（与其他保护 `other` 合并）不改变第39条第4项事由的独立判断。 -/
+theorem dismissal_senior_preserves_concurrent_work (d other : FactStatus) :
+    (protectedExit.expected d .established .established .negated
+      ((seniorEmployeeBar.expected (some 200) (some 24)).or other)).1 = d := by rfl
+
+/-- 第42条第5项保护成立时（含 `other` 合并），第二分量阻断而第39条第4项事由仍保留原判断。 -/
+theorem dismissal_senior_contrast (d other : FactStatus) :
+    (protectedExit.expected d .established .established .negated
+        ((seniorEmployeeBar.expected (some 200) (some 24)).or other)).1 = d ∧
+    (protectedExit.expected d .established .established .negated
+        ((seniorEmployeeBar.expected (some 200) (some 24)).or other)).2 = .negated := by
+  exact ⟨by rfl, dismissal_senior_blocks_capability_path d .established .established .negated other⟩
+
+/-- 已经落入保护后，工龄更长或距退休更近不会脱离保护。 -/
+theorem dismissal_senior_monotone (a b a' b' : Nat)
+    (h : seniorEmployeeBar.expected (some a) (some b) = .established)
+    (ha : a ≤ a') (hb : b' ≤ b) :
+    seniorEmployeeBar.expected (some a') (some b') = .established := by
+  have h1 := (dismissal_senior_scope (some a) (some b)).1.mp h
+  rcases h1 with ⟨⟨x, hx, hx180⟩, ⟨y, hy, hy60⟩⟩
+  simp only [Option.some.injEq] at hx hy
+  subst hx; subst hy
+  rw [(dismissal_senior_scope (some a') (some b')).1]
+  exact ⟨⟨a', rfl, by omega⟩, ⟨b', rfl, by omega⟩⟩
 
 /-- 已建工会的用人单位。分别判断通知义务、事先通知缺失、工会纠正请求权。 -/
 @[legal_model] def unionReview :

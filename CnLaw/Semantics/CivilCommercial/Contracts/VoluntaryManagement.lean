@@ -10,7 +10,7 @@ import CnLaw.Kernel.Organization
 固定全文见 `corpus/civil_code_contracts.md`。
 
 **已建模条款与阅读导航**：
-- 第 979 条：必要费用偿还与损失适当补偿两项请求权的主前提、第 2 款意思排除及违法/悖俗但书；
+- 第 979 条：必要费用偿还（须支出必要费用）与损失适当补偿（须因管理受损）两项独立请求权的共同管理前提、各自事实要件及第 2 款意思排除与但书；
 - 第 980 条：不属于第 979 条情形但受益人享有管理利益时，受益人在所获利益范围内承担前条第 1 款
   义务的触发条件与精确金额上限（单位：分）；
 - 第 981 条：采取有利于受益人方法的义务触发与禁止无正当理由中断之规则触发；
@@ -23,7 +23,7 @@ import CnLaw.Kernel.Organization
 
 **模型边界**：只评估外部已认定的事实输入，不代替法官认定「必要费用」「适当补偿」「真实意思」
 「公序良俗」的具体内容，不计算最终裁判支持额，不判断诉讼时效与举证责任分配。「可以请求」
-在本模块表示请求权产生（权利发生），而非必然获得全额支持。
+在本模块表示在对应事实要件成立时请求权发生（权利发生），而非必然获得全额支持。
 -/
 
 namespace CnLaw.Semantics.VoluntaryManagement
@@ -31,11 +31,12 @@ namespace CnLaw.Semantics.VoluntaryManagement
 open CnLaw.LawSource CnLaw.Interpretation CnLaw.LegalModel
 open CnLaw.Organization (FactStatus)
 
-/-! ## 第 979 条：两项请求权与第 2 款排除及但书 -/
+/-! ## 第 979 条：两项独立请求权、共同管理前提与意思排除但书 -/
 
 /-- 第 979 条事实输入：`noDuty` 为无法定或约定义务，`avoidLossMgmt` 为避免他人利益受损失而管理他人事务，
 `conformsToWill` 为管理事务符合受益人真实意思，`willIllegalOrImmoral` 为受益人真实意思违法或违背公序良俗，
-`incursLoss` 为管理人因管理事务受到损失。 -/
+`incursLoss` 为管理人因管理事务受到损失，`incursNecessaryExpense` 为管理人因管理事务支出必要费用。
+必要费用的具体金额与补偿数额不在本函数内核价，由外部核定。 -/
 @[legal_model]
 structure Art979Facts where
   noDuty : FactStatus
@@ -43,6 +44,7 @@ structure Art979Facts where
   conformsToWill : FactStatus
   willIllegalOrImmoral : FactStatus
   incursLoss : FactStatus
+  incursNecessaryExpense : FactStatus
   deriving Repr, DecidableEq
 
 /-- 第 979 条第 2 款排除事由：管理事务不符合受益人真实意思，且真实意思不违反法律或公序良俗（但书不成立）。 -/
@@ -50,24 +52,27 @@ structure Art979Facts where
 def art979RightBarred (f : Art979Facts) : FactStatus :=
   f.conformsToWill.not.and f.willIllegalOrImmoral.not
 
-/-- 第 979 条第 1 款两项请求权（第 1 分量为必要费用偿还请求权，第 2 分量为损失适当补偿请求权）。
-主前提为无义务且为避免他人损失而管理；第 2 款排除事由未成立时主请求权产生；
-损失补偿另需「因管理事务受到损失」。 -/
+/-- 第 979 条第 1 款共同适用条件：无义务、为避免他人利益受损失而管理，且未被第 2 款排除。 -/
+@[legal_model]
+def art979CommonPremise (f : Art979Facts) : FactStatus :=
+  (f.noDuty.and f.avoidLossMgmt).and (art979RightBarred f).not
+
+/-- 第 979 条第 1 款两项独立请求权（第 1 分量为必要费用偿还请求权，另需因管理支出必要费用；
+第 2 分量为损失适当补偿请求权，另需因管理受损）。两项共享共同前提，各自事实要件独立，互不蕴含。 -/
 @[legal_model]
 def art979ClaimRights (f : Art979Facts) : FactStatus × FactStatus :=
-  let base := f.noDuty.and f.avoidLossMgmt
-  let unbarred := (art979RightBarred f).not
-  (base.and unbarred, (base.and unbarred).and f.incursLoss)
+  let base := art979CommonPremise f
+  (base.and f.incursNecessaryExpense, base.and f.incursLoss)
 
 @[legal_model] def art979Model : LegalModel (Art979Facts → FactStatus × FactStatus) :=
   ⟨{ source := SourceText.inEdition ⟨"cn_03_001", "2020-05-28"⟩ (.ordinary 979) "1"
        "管理人没有法定的或者约定的义务，为避免他人利益受损失而管理他人事务的，可以请求受益人偿还因管理事务而支出的必要费用；管理人因管理事务受到损失的，可以请求受益人给予适当补偿。"
      methods := [.literal, .systematic]
-     conclusion := "无义务且为避免他人利益受损失而管理他人事务时，未发生第2款排除即可请求必要费用；另因管理受损失时可请求适当补偿。"
-     scopeNote := "第1款两项请求权是否产生；金额必要性与补偿数额由外部核定，第2款排除依但书判断。"
+     conclusion := "共同前提（无义务且为避免损失而管理、未被第2款排除）成立时，因管理支出必要费用可请求偿还必要费用，因管理受损可请求适当补偿；两项事实独立。"
+     scopeNote := "只判断两项请求权发生而非金额核定；必要费用偿还以支出必要费用为要件，损失补偿以因管理受损为独立要件，不以支出费用为前提。"
      supporting := [⟨SourceText.inEdition ⟨"cn_03_001", "2020-05-28"⟩ (.ordinary 979) "2"
        "管理事务不符合受益人真实意思的，管理人不享有前款规定的权利；但是，受益人的真实意思违反法律或者违背公序良俗的除外。", .relatedProvision, "第2款规定不符合真实意思时的排除及违法、公序良俗但书。"⟩]
-     externalFacts := ["义务来源、管理目的与行为、受益人真实意思、意思合法性及损失由外部依法认定。"] },
+     externalFacts := ["义务来源、管理目的与行为、受益人真实意思、意思合法性、必要费用支出事实及损失事实由外部依法认定；金额由外部核定。"] },
    art979ClaimRights⟩
 
 @[legal_model] def art979BarredModel : LegalModel (Art979Facts → FactStatus) :=
@@ -82,50 +87,88 @@ def art979ClaimRights (f : Art979Facts) : FactStatus × FactStatus :=
 theorem art979_expense_established_iff (f : Art979Facts) :
     (art979ClaimRights f).1 = .established ↔
       (f.noDuty = .established ∧ f.avoidLossMgmt = .established ∧
-        (f.conformsToWill = .established ∨ f.willIllegalOrImmoral = .established)) := by
-  rcases f with ⟨a, b, c, d, e⟩
-  cases a <;> cases b <;> cases c <;> cases d <;> cases e <;> decide
+        (f.conformsToWill = .established ∨ f.willIllegalOrImmoral = .established) ∧
+        f.incursNecessaryExpense = .established) := by
+  rcases f with ⟨a, b, c, d, e, g⟩
+  cases a <;> cases b <;> cases c <;> cases d <;> cases e <;> cases g <;> decide
 
 theorem art979_expense_negated_iff (f : Art979Facts) :
     (art979ClaimRights f).1 = .negated ↔
       (f.noDuty = .negated ∨ f.avoidLossMgmt = .negated ∨
-        (f.conformsToWill = .negated ∧ f.willIllegalOrImmoral = .negated)) := by
-  rcases f with ⟨a, b, c, d, e⟩
-  cases a <;> cases b <;> cases c <;> cases d <;> cases e <;> decide
+        (f.conformsToWill = .negated ∧ f.willIllegalOrImmoral = .negated) ∨
+        f.incursNecessaryExpense = .negated) := by
+  rcases f with ⟨a, b, c, d, e, g⟩
+  cases a <;> cases b <;> cases c <;> cases d <;> cases e <;> cases g <;> decide
 
 theorem art979_compensation_established_iff (f : Art979Facts) :
     (art979ClaimRights f).2 = .established ↔
-      (art979ClaimRights f).1 = .established ∧ f.incursLoss = .established := by
-  rcases f with ⟨a, b, c, d, e⟩
-  cases a <;> cases b <;> cases c <;> cases d <;> cases e <;> decide
+      (f.noDuty = .established ∧ f.avoidLossMgmt = .established ∧
+        (f.conformsToWill = .established ∨ f.willIllegalOrImmoral = .established) ∧
+        f.incursLoss = .established) := by
+  rcases f with ⟨a, b, c, d, e, g⟩
+  cases a <;> cases b <;> cases c <;> cases d <;> cases e <;> cases g <;> decide
+
+theorem art979_compensation_negated_iff (f : Art979Facts) :
+    (art979ClaimRights f).2 = .negated ↔
+      (f.noDuty = .negated ∨ f.avoidLossMgmt = .negated ∨
+        (f.conformsToWill = .negated ∧ f.willIllegalOrImmoral = .negated) ∨
+        f.incursLoss = .negated) := by
+  rcases f with ⟨a, b, c, d, e, g⟩
+  cases a <;> cases b <;> cases c <;> cases d <;> cases e <;> cases g <;> decide
 
 /-- 但书成立（真实意思违法或违背公序良俗）时，即使是否符合真实意思尚待核，第 2 款排除事由也不成立。 -/
 theorem art979_proviso_dominates_pending_will (f : Art979Facts)
     (h : f.willIllegalOrImmoral = .established) :
     art979RightBarred f = .negated := by
-  rcases f with ⟨a, b, c, d, e⟩
+  rcases f with ⟨a, b, c, d, e, g⟩
   cases c <;> cases d <;> simp_all [art979RightBarred, FactStatus.not, FactStatus.and]
 
 /-- 不符合真实意思且无违法、公序良俗但书时，第 1 款两项请求权均被排除。 -/
-theorem art979_barred_excludes_both (a b e : FactStatus) :
-    art979ClaimRights ⟨a, b, .negated, .negated, e⟩ = (.negated, .negated) := by
-  cases a <;> cases b <;> cases e <;> rfl
+theorem art979_barred_excludes_both (a b e x : FactStatus) :
+    art979ClaimRights ⟨a, b, .negated, .negated, e, x⟩ = (.negated, .negated) := by
+  cases a <;> cases b <;> cases e <;> cases x <;> rfl
 
-example : art979ClaimRights ⟨.established, .established, .established, .negated, .established⟩ =
+/-- 有损失但无必要费用支出时，只产生损失补偿请求权而不产生必要费用偿还请求权。 -/
+theorem art979_loss_without_expense_only_compensation :
+    art979ClaimRights ⟨.established, .established, .established, .negated, .established, .negated⟩ =
+      (.negated, .established) := by decide
+
+/-- 支出待核但损失明确成立时，费用偿还请求保持待核而损失补偿请求独立成立。 -/
+theorem art979_expense_pending_loss_established :
+    art979ClaimRights ⟨.established, .established, .established, .negated, .established, .undetermined⟩ =
+      (.undetermined, .established) := by decide
+
+/-- 仅有必要费用支出而无损失时，只产生费用偿还请求权。 -/
+theorem art979_expense_without_loss_only_repayment :
+    art979ClaimRights ⟨.established, .established, .established, .negated, .negated, .established⟩ =
+      (.established, .negated) := by decide
+
+/-- 两项请求权独立不互推：补偿成立而偿还否定、偿还成立而补偿否定两组方向见证均成立。 -/
+theorem art979_claims_not_implied_by_each_other :
+    (art979ClaimRights ⟨.established, .established, .established, .negated, .established, .negated⟩).2 = .established ∧
+      (art979ClaimRights ⟨.established, .established, .established, .negated, .established, .negated⟩).1 = .negated ∧
+      (art979ClaimRights ⟨.established, .established, .established, .negated, .negated, .established⟩).1 = .established ∧
+      (art979ClaimRights ⟨.established, .established, .established, .negated, .negated, .established⟩).2 = .negated := by
+  decide
+
+example : art979ClaimRights ⟨.established, .established, .established, .negated, .established, .established⟩ =
     (.established, .established) := by decide
 
-example : art979ClaimRights ⟨.established, .established, .negated, .negated, .established⟩ =
+example : art979ClaimRights ⟨.established, .established, .negated, .negated, .established, .established⟩ =
     (.negated, .negated) := by decide
 
 theorem art979_claims_established_iff (f : Art979Facts) :
     ((art979ClaimRights f).1 = .established ↔
       (f.noDuty = .established ∧ f.avoidLossMgmt = .established ∧
-        (f.conformsToWill = .established ∨ f.willIllegalOrImmoral = .established))) ∧
+        (f.conformsToWill = .established ∨ f.willIllegalOrImmoral = .established) ∧
+        f.incursNecessaryExpense = .established)) ∧
     ((art979ClaimRights f).2 = .established ↔
-      (art979ClaimRights f).1 = .established ∧ f.incursLoss = .established) :=
+      (f.noDuty = .established ∧ f.avoidLossMgmt = .established ∧
+        (f.conformsToWill = .established ∨ f.willIllegalOrImmoral = .established) ∧
+        f.incursLoss = .established)) :=
   ⟨art979_expense_established_iff f, art979_compensation_established_iff f⟩
 
-example : art979ClaimRights ⟨.established, .established, .undetermined, .established, .established⟩ =
+example : art979ClaimRights ⟨.established, .established, .undetermined, .established, .established, .established⟩ =
     (.established, .established) := by decide
 
 /-! ## 第 980 条：利益范围内的责任上限（精确到分） -/
@@ -208,6 +251,18 @@ example : art980Assess ⟨.established, .established, some 3000, some 5000⟩ = 
 example : art980Assess ⟨.established, .undetermined, some 5000, some 3000⟩ = (.undetermined, none) := by decide
 example : art980Assess ⟨.established, .established, none, some 3000⟩ = (.established, none) := by decide
 
+theorem art980_trigger_negated_iff (f : Art980Facts) :
+    art980DutyTrigger f = .negated ↔
+      (f.outsideArt979 = .negated ∨ f.enjoysBenefit = .negated) := by
+  rcases f with ⟨a, b, x, y⟩
+  cases a <;> cases b <;> simp [art980DutyTrigger, FactStatus.and]
+
+theorem art980_trigger_eq_and (f : Art980Facts) :
+    art980DutyTrigger f = f.outsideArt979.and f.enjoysBenefit := rfl
+
+theorem art980_outside_pending_keeps_trigger_and_cap_pending (b l : Nat) :
+    art980Assess ⟨.undetermined, .established, some b, some l⟩ = (.undetermined, none) := by rfl
+
 /-! ## 第 981 条：适当方法义务与不得无故中断规则 -/
 
 /-- 第 981 条事实输入：管理他人事务、中断管理对受益人不利。 -/
@@ -260,6 +315,9 @@ theorem art981_duties_separable (m : FactStatus) (h : m = .established) :
     art981Rules ⟨m, .negated⟩ = (.established, .negated) := by
   subst h
   rfl
+
+theorem art981_first_eq_input (f : Art981Facts) :
+    (art981Rules f).1 = f.managesAffairs := by rfl
 
 /-! ## 第 982 条：及时通知义务与等待指示义务 -/
 
@@ -367,6 +425,12 @@ theorem art983_rules_established_iff (f : Art983Facts) :
 theorem art983_time_scope_not_shared :
     art983Duties ⟨.negated, .established⟩ = (.negated, .established) := by
   rfl
+
+theorem art983_report_eq_input (f : Art983Facts) :
+    (art983Duties f).1 = f.managementEnded := by rfl
+
+theorem art983_transfer_eq_input (f : Art983Facts) :
+    (art983Duties f).2 = f.acquiredProperty := by rfl
 
 /-! ## 第 984 条：事后追认与适用委托合同规定 -/
 

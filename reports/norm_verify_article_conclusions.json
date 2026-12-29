@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": "69e8d04323aedf807d8e22d4fa51fe3a32bc05f3",
-  "inputFingerprint": "50cc1a6f7a3e6fda1399c267f0cdc74f4dac0f3d1d4a20294d2d399190870a77",
+  "revision": "239bd31babf73be2fb50436559f2899ef066ebb4",
+  "inputFingerprint": "5a35b33a2ebab4e03af7b0de91ec29e8c136711fb560ee2ef1eb5ee72240a12b",
   "selection": "discovered",
   "articles": [
     {
@@ -60157,6 +60157,32 @@
     {
       "law": "cn_03_001",
       "edition": "2020-05-28",
+      "article": 1009,
+      "suffix": 0,
+      "snapshotSha256": "326230a203be22abd8c7f14235a117b80018bbdb9f97288c69f5c0345b9cdbe5",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.CivilCommercial.PersonalityRights.HumanGeneticResearch"
+      ],
+      "status": "complete",
+      "material": 63,
+      "mapped": 63,
+      "extracted": 63,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_03_001",
+      "edition": "2020-05-28",
       "article": 101,
       "suffix": 0,
       "snapshotSha256": "326230a203be22abd8c7f14235a117b80018bbdb9f97288c69f5c0345b9cdbe5",
@@ -60401,6 +60427,58 @@
     {
       "law": "cn_03_001",
       "edition": "2020-05-28",
+      "article": 1137,
+      "suffix": 0,
+      "snapshotSha256": "326230a203be22abd8c7f14235a117b80018bbdb9f97288c69f5c0345b9cdbe5",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.CivilCommercial.Succession.AudioVideoWillRecording"
+      ],
+      "status": "complete",
+      "material": 54,
+      "mapped": 54,
+      "extracted": 54,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_03_001",
+      "edition": "2020-05-28",
+      "article": 1138,
+      "suffix": 0,
+      "snapshotSha256": "326230a203be22abd8c7f14235a117b80018bbdb9f97288c69f5c0345b9cdbe5",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.CivilCommercial.Succession.OralWillEmergency"
+      ],
+      "status": "complete",
+      "material": 70,
+      "mapped": 70,
+      "extracted": 70,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_03_001",
+      "edition": "2020-05-28",
       "article": 1142,
       "suffix": 0,
       "snapshotSha256": "326230a203be22abd8c7f14235a117b80018bbdb9f97288c69f5c0345b9cdbe5",
@@ -60420,6 +60498,73 @@
       "unresolvedMappingRanges": [],
       "definiteOmissions": [],
       "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_03_001",
+      "edition": "2020-05-28",
+      "article": 1154,
+      "suffix": 0,
+      "snapshotSha256": "326230a203be22abd8c7f14235a117b80018bbdb9f97288c69f5c0345b9cdbe5",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.CivilCommercial.Succession.WillIntestateFallback"
+      ],
+      "status": "partial",
+      "material": 106,
+      "mapped": 106,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 8,
+          "text": "有下列情形之一的"
+        },
+        {
+          "start": 9,
+          "end": 25,
+          "text": "遗产中的有关部分按照法定继承办理"
+        },
+        {
+          "start": 30,
+          "end": 50,
+          "text": "遗嘱继承人放弃继承或者受遗赠人放弃受遗赠"
+        },
+        {
+          "start": 55,
+          "end": 77,
+          "text": "遗嘱继承人丧失继承权或者受遗赠人丧失受遗赠权"
+        },
+        {
+          "start": 82,
+          "end": 87,
+          "text": "遗嘱继承人"
+        },
+        {
+          "start": 88,
+          "end": 103,
+          "text": "受遗赠人先于遗嘱人死亡或者终止"
+        },
+        {
+          "start": 108,
+          "end": 120,
+          "text": "遗嘱无效部分所涉及的遗产"
+        },
+        {
+          "start": 125,
+          "end": 133,
+          "text": "遗嘱未处分的遗产"
+        }
+      ],
       "normExtractionReview": [],
       "mappedTermsPresentButUnchecked": 0,
       "uncheckedRecords": []
@@ -199897,6 +200042,3097 @@
       "uncheckedRecords": []
     },
     {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 1,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageScopeAndPrevention"
+      ],
+      "status": "partial",
+      "material": 40,
+      "mapped": 40,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 9,
+          "text": "为了加强反间谍工作"
+        },
+        {
+          "start": 10,
+          "end": 12,
+          "text": "防范"
+        },
+        {
+          "start": 13,
+          "end": 22,
+          "text": "制止和惩治间谍行为"
+        },
+        {
+          "start": 23,
+          "end": 29,
+          "text": "维护国家安全"
+        },
+        {
+          "start": 30,
+          "end": 36,
+          "text": "保护人民利益"
+        },
+        {
+          "start": 37,
+          "end": 41,
+          "text": "根据宪法"
+        },
+        {
+          "start": 42,
+          "end": 46,
+          "text": "制定本法"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "为了加强反间谍工作，防范、制止和惩治间谍行为，维护国家安全，保护人民利益，根据宪法，制定本法。",
+          "start": 0,
+          "end": 46,
+          "quote": "为了加强反间谍工作，防范、制止和惩治间谍行为，维护国家安全，保护人民利益，根据宪法，制定本法。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [],
+            "exc": [],
+            "kind": "CnLaw.NKind.purpose",
+            "refs": [],
+            "scope": "",
+            "what": "制定本法以加强反间谍工作，防范、制止和惩治间谍行为，维护国家安全，保护人民利益",
+            "when": "",
+            "who": "国家"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "为了加强反间谍工作，防范、制止和惩治间谍行为，维护国家安全，保护人民利益，根据宪法，制定本法。"
+        }
+      ]
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 10,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageScopeAndPrevention"
+      ],
+      "status": "partial",
+      "material": 73,
+      "mapped": 73,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 4,
+          "text": "境外机构"
+        },
+        {
+          "start": 5,
+          "end": 7,
+          "text": "组织"
+        },
+        {
+          "start": 8,
+          "end": 16,
+          "text": "个人实施或者指使"
+        },
+        {
+          "start": 17,
+          "end": 24,
+          "text": "资助他人实施的"
+        },
+        {
+          "start": 25,
+          "end": 31,
+          "text": "或者境内机构"
+        },
+        {
+          "start": 32,
+          "end": 34,
+          "text": "组织"
+        },
+        {
+          "start": 35,
+          "end": 42,
+          "text": "个人与境外机构"
+        },
+        {
+          "start": 43,
+          "end": 45,
+          "text": "组织"
+        },
+        {
+          "start": 46,
+          "end": 72,
+          "text": "个人相勾结实施的危害中华人民共和国国家安全的间谍行为"
+        },
+        {
+          "start": 73,
+          "end": 82,
+          "text": "都必须受到法律追究"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "境外机构、组织、个人实施或者指使、资助他人实施的，或者境内机构、组织、个人与境外机构、组织、个人相勾结实施的危害中华人民共和国国家安全的间谍行为，都必须受到法律追究。",
+          "start": 0,
+          "end": 82,
+          "quote": "境外机构、组织、个人实施或者指使、资助他人实施的，或者境内机构、组织、个人与境外机构、组织、个人相勾结实施的危害中华人民共和国国家安全的间谍行为，都必须受到法律追究。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [
+              "实施或者指使、资助他人实施的，或者境内机构、组织、个人与境外机构、组织、个人相勾结实施的危害中华人民共和国国家安全的间谍行为"
+            ],
+            "exc": [],
+            "kind": "CnLaw.NKind.duty",
+            "refs": [],
+            "scope": "",
+            "what": "实施危害中华人民共和国国家安全的间谍行为，都必须受到法律追究",
+            "when": "",
+            "who": "境外机构、组织、个人，境内机构、组织、个人"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "境外机构、组织、个人实施或者指使、资助他人实施的，或者境内机构、组织、个人与境外机构、组织、个人相勾结实施的危害中华人民共和国国家安全的间谍行为，都必须受到法律追究。"
+        }
+      ]
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 11,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageScopeAndPrevention"
+      ],
+      "status": "complete",
+      "material": 120,
+      "mapped": 120,
+      "extracted": 120,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 12,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageScopeAndPrevention"
+      ],
+      "status": "complete",
+      "material": 155,
+      "mapped": 155,
+      "extracted": 155,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 13,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageScopeAndPrevention"
+      ],
+      "status": "complete",
+      "material": 153,
+      "mapped": 153,
+      "extracted": 153,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 14,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageLiabilityAndRemedies",
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageScopeAndPrevention"
+      ],
+      "status": "complete",
+      "material": 31,
+      "mapped": 31,
+      "extracted": 31,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 15,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageScopeAndPrevention"
+      ],
+      "status": "partial",
+      "material": 63,
+      "mapped": 63,
+      "extracted": 35,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 39,
+          "end": 67,
+          "text": "专用间谍器材由国务院国家安全主管部门依照国家有关规定确认"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "专用间谍器材由国务院国家安全主管部门依照国家有关规定确认。",
+          "start": 39,
+          "end": 67,
+          "quote": "专用间谍器材由国务院国家安全主管部门依照国家有关规定确认。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [],
+            "exc": [],
+            "kind": "CnLaw.NKind.power",
+            "refs": [],
+            "scope": "",
+            "what": "确认专用间谍器材",
+            "when": "",
+            "who": "国务院国家安全主管部门"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "专用间谍器材由国务院国家安全主管部门依照国家有关规定确认。"
+        }
+      ]
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 16,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageScopeAndPrevention"
+      ],
+      "status": "complete",
+      "material": 110,
+      "mapped": 110,
+      "extracted": 110,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 17,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageScopeAndPrevention"
+      ],
+      "status": "complete",
+      "material": 80,
+      "mapped": 80,
+      "extracted": 80,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 18,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageScopeAndPrevention"
+      ],
+      "status": "complete",
+      "material": 64,
+      "mapped": 64,
+      "extracted": 64,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 19,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageScopeAndPrevention"
+      ],
+      "status": "complete",
+      "material": 58,
+      "mapped": 58,
+      "extracted": 58,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 2,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageScopeAndPrevention"
+      ],
+      "status": "complete",
+      "material": 75,
+      "mapped": 75,
+      "extracted": 75,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 20,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageScopeAndPrevention"
+      ],
+      "status": "complete",
+      "material": 69,
+      "mapped": 69,
+      "extracted": 69,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 21,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageScopeAndPrevention"
+      ],
+      "status": "complete",
+      "material": 282,
+      "mapped": 282,
+      "extracted": 282,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 22,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageScopeAndPrevention"
+      ],
+      "status": "complete",
+      "material": 84,
+      "mapped": 84,
+      "extracted": 84,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 23,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageInvestigationAndSafeguards"
+      ],
+      "status": "complete",
+      "material": 29,
+      "mapped": 29,
+      "extracted": 29,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 24,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageInvestigationAndSafeguards"
+      ],
+      "status": "complete",
+      "material": 89,
+      "mapped": 89,
+      "extracted": 89,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 25,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.Counterespionage.Measures"
+      ],
+      "status": "partial",
+      "material": 190,
+      "mapped": 190,
+      "extracted": 136,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 148,
+          "end": 157,
+          "text": "对依照前款规定查封"
+        },
+        {
+          "start": 158,
+          "end": 165,
+          "text": "扣押的电子设备"
+        },
+        {
+          "start": 166,
+          "end": 173,
+          "text": "设施及有关程序"
+        },
+        {
+          "start": 174,
+          "end": 176,
+          "text": "工具"
+        },
+        {
+          "start": 177,
+          "end": 190,
+          "text": "在危害国家安全的情形消除后"
+        },
+        {
+          "start": 191,
+          "end": 205,
+          "text": "国家安全机关应当及时解除查封"
+        },
+        {
+          "start": 206,
+          "end": 208,
+          "text": "扣押"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "2",
+          "sourceTerm": "对依照前款规定查封、扣押的电子设备、设施及有关程序、工具，在危害国家安全的情形消除后，国家安全机关应当及时解除查封、扣押。",
+          "start": 148,
+          "end": 208,
+          "quote": "对依照前款规定查封、扣押的电子设备、设施及有关程序、工具，在危害国家安全的情形消除后，国家安全机关应当及时解除查封、扣押。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [
+              "危害国家安全的情形消除后"
+            ],
+            "exc": [],
+            "kind": "CnLaw.NKind.duty",
+            "refs": [],
+            "scope": "",
+            "what": "及时解除查封、扣押",
+            "when": "危害国家安全的情形消除后",
+            "who": "国家安全机关"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "2",
+          "quote": "对依照前款规定查封、扣押的电子设备、设施及有关程序、工具，在危害国家安全的情形消除后，国家安全机关应当及时解除查封、扣押。"
+        }
+      ]
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 26,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.Counterespionage.Measures"
+      ],
+      "status": "complete",
+      "material": 104,
+      "mapped": 104,
+      "extracted": 104,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 27,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.Counterespionage.Measures"
+      ],
+      "status": "partial",
+      "material": 324,
+      "mapped": 324,
+      "extracted": 305,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 177,
+          "end": 196,
+          "text": "国家安全机关对被传唤人应当及时询问查证"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "3",
+          "sourceTerm": "国家安全机关对被传唤人应当及时询问查证。",
+          "start": 177,
+          "end": 196,
+          "quote": "国家安全机关对被传唤人应当及时询问查证。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [],
+            "exc": [],
+            "kind": "CnLaw.NKind.duty",
+            "refs": [],
+            "scope": "",
+            "what": "及时询问查证",
+            "when": "",
+            "who": "国家安全机关"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "3",
+          "quote": "国家安全机关对被传唤人应当及时询问查证。"
+        }
+      ]
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 28,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageInvestigationAndSafeguards"
+      ],
+      "status": "complete",
+      "material": 71,
+      "mapped": 71,
+      "extracted": 71,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 29,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageInvestigationAndSafeguards"
+      ],
+      "status": "complete",
+      "material": 50,
+      "mapped": 50,
+      "extracted": 50,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 3,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageScopeAndPrevention"
+      ],
+      "status": "complete",
+      "material": 30,
+      "mapped": 30,
+      "extracted": 30,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 30,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.Counterespionage.Measures"
+      ],
+      "status": "complete",
+      "material": 87,
+      "mapped": 87,
+      "extracted": 87,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 31,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.Counterespionage.Measures"
+      ],
+      "status": "complete",
+      "material": 128,
+      "mapped": 128,
+      "extracted": 128,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 32,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageInvestigationAndSafeguards"
+      ],
+      "status": "partial",
+      "material": 44,
+      "mapped": 44,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 20,
+          "text": "在国家安全机关调查了解有关间谍行为的情况"
+        },
+        {
+          "start": 21,
+          "end": 28,
+          "text": "收集有关证据时"
+        },
+        {
+          "start": 29,
+          "end": 42,
+          "text": "有关个人和组织应当如实提供"
+        },
+        {
+          "start": 43,
+          "end": 47,
+          "text": "不得拒绝"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "在国家安全机关调查了解有关间谍行为的情况、收集有关证据时，有关个人和组织应当如实提供，不得拒绝。",
+          "start": 0,
+          "end": 47,
+          "quote": "在国家安全机关调查了解有关间谍行为的情况、收集有关证据时，有关个人和组织应当如实提供，不得拒绝。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [
+              "国家安全机关调查了解有关间谍行为的情况、收集有关证据"
+            ],
+            "exc": [],
+            "kind": "CnLaw.NKind.duty",
+            "refs": [],
+            "scope": "",
+            "what": "如实提供有关间谍行为的情况和证据",
+            "when": "",
+            "who": "有关个人和组织"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "在国家安全机关调查了解有关间谍行为的情况、收集有关证据时，有关个人和组织应当如实提供，不得拒绝。"
+        }
+      ]
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 33,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.Counterespionage.Measures"
+      ],
+      "status": "complete",
+      "material": 102,
+      "mapped": 102,
+      "extracted": 102,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 34,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageInvestigationAndSafeguards"
+      ],
+      "status": "complete",
+      "material": 54,
+      "mapped": 54,
+      "extracted": 54,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 35,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.Counterespionage.Measures"
+      ],
+      "status": "complete",
+      "material": 80,
+      "mapped": 80,
+      "extracted": 80,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 36,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageInvestigationAndSafeguards"
+      ],
+      "status": "partial",
+      "material": 251,
+      "mapped": 251,
+      "extracted": 111,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 30,
+          "text": "国家安全机关发现涉及间谍行为的网络信息内容或者网络攻击等风险"
+        },
+        {
+          "start": 31,
+          "end": 56,
+          "text": "应当依照《中华人民共和国网络安全法》规定的职责分工"
+        },
+        {
+          "start": 57,
+          "end": 65,
+          "text": "及时通报有关部门"
+        },
+        {
+          "start": 66,
+          "end": 83,
+          "text": "由其依法处置或者责令电信业务经营者"
+        },
+        {
+          "start": 84,
+          "end": 100,
+          "text": "互联网服务提供者及时采取修复漏洞"
+        },
+        {
+          "start": 101,
+          "end": 107,
+          "text": "加固网络防护"
+        },
+        {
+          "start": 108,
+          "end": 112,
+          "text": "停止传输"
+        },
+        {
+          "start": 113,
+          "end": 120,
+          "text": "消除程序和内容"
+        },
+        {
+          "start": 121,
+          "end": 127,
+          "text": "暂停相关服务"
+        },
+        {
+          "start": 128,
+          "end": 134,
+          "text": "下架相关应用"
+        },
+        {
+          "start": 135,
+          "end": 144,
+          "text": "关闭相关网站等措施"
+        },
+        {
+          "start": 145,
+          "end": 151,
+          "text": "保存相关记录"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "国家安全机关发现涉及间谍行为的网络信息内容或者网络攻击等风险，应当依照《中华人民共和国网络安全法》规定的职责分工，及时通报有关部门，由其依法处置或者责令电信业务经营者、互联网服务提供者及时采取修复漏洞、加固网络防护、停止传输、消除程序和内容、暂停相关服务、下架相关应用、关闭相关网站等措施，保存相关记录。",
+          "start": 0,
+          "end": 151,
+          "quote": "国家安全机关发现涉及间谍行为的网络信息内容或者网络攻击等风险，应当依照《中华人民共和国网络安全法》规定的职责分工，及时通报有关部门，由其依法处置或者责令电信业务经营者、互联网服务提供者及时采取修复漏洞、加固网络防护、停止传输、消除程序和内容、暂停相关服务、下架相关应用、关闭相关网站等措施，保存相关记录。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [
+              "发现涉及间谍行为的网络信息内容或者网络攻击等风险"
+            ],
+            "exc": [],
+            "kind": "CnLaw.NKind.duty",
+            "refs": [],
+            "scope": "",
+            "what": "及时通报有关部门，由其依法处置或者责令电信业务经营者、互联网服务提供者及时采取修复漏洞、加固网络防护、停止传输、消除程序和内容、暂停相关服务、下架相关应用、关闭相关网站等措施，保存相关记录",
+            "when": "",
+            "who": "国家安全机关"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 7,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "国家安全机关发现涉及间谍行为的网络信息内容或者网络攻击等风险，应当依照《中华人民共和国网络安全法》规定的职责分工，及时通报有关部门，由其依法处置或者责令电信业务经营者、互联网服务提供者及时采取修复漏洞、加固网络防护、停止传输、消除程序和内容、暂停相关服务、下架相关应用、关闭相关网站等措施，保存相关记录。"
+        }
+      ]
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 37,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageInvestigationAndSafeguards"
+      ],
+      "status": "complete",
+      "material": 48,
+      "mapped": 48,
+      "extracted": 48,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 38,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageInvestigationAndSafeguards"
+      ],
+      "status": "partial",
+      "material": 87,
+      "mapped": 87,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 7,
+          "text": "对违反本法规定"
+        },
+        {
+          "start": 8,
+          "end": 12,
+          "text": "涉嫌犯罪"
+        },
+        {
+          "start": 13,
+          "end": 50,
+          "text": "需要对有关事项是否属于国家秘密或者情报进行鉴定以及需要对危害后果进行评估的"
+        },
+        {
+          "start": 51,
+          "end": 61,
+          "text": "由国家保密部门或者省"
+        },
+        {
+          "start": 62,
+          "end": 65,
+          "text": "自治区"
+        },
+        {
+          "start": 66,
+          "end": 92,
+          "text": "直辖市保密部门按照程序在一定期限内进行鉴定和组织评估"
+        }
+      ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "由国家保密部门或者省、自治区、直辖市保密部门按照程序在一定期限内进行鉴定和组织评估。"
+        }
+      ]
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 39,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageInvestigationAndSafeguards"
+      ],
+      "status": "complete",
+      "material": 45,
+      "mapped": 45,
+      "extracted": 45,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 4,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageScopeAndPrevention"
+      ],
+      "status": "partial",
+      "material": 381,
+      "mapped": 381,
+      "extracted": 72,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 8,
+          "text": "本法所称间谍行为"
+        },
+        {
+          "start": 9,
+          "end": 15,
+          "text": "是指下列行为"
+        },
+        {
+          "start": 20,
+          "end": 35,
+          "text": "间谍组织及其代理人实施或者指使"
+        },
+        {
+          "start": 36,
+          "end": 42,
+          "text": "资助他人实施"
+        },
+        {
+          "start": 43,
+          "end": 50,
+          "text": "或者境内外机构"
+        },
+        {
+          "start": 51,
+          "end": 53,
+          "text": "组织"
+        },
+        {
+          "start": 54,
+          "end": 80,
+          "text": "个人与其相勾结实施的危害中华人民共和国国家安全的活动"
+        },
+        {
+          "start": 85,
+          "end": 107,
+          "text": "参加间谍组织或者接受间谍组织及其代理人的任务"
+        },
+        {
+          "start": 108,
+          "end": 121,
+          "text": "或者投靠间谍组织及其代理人"
+        },
+        {
+          "start": 126,
+          "end": 144,
+          "text": "间谍组织及其代理人以外的其他境外机构"
+        },
+        {
+          "start": 145,
+          "end": 147,
+          "text": "组织"
+        },
+        {
+          "start": 148,
+          "end": 156,
+          "text": "个人实施或者指使"
+        },
+        {
+          "start": 157,
+          "end": 163,
+          "text": "资助他人实施"
+        },
+        {
+          "start": 164,
+          "end": 170,
+          "text": "或者境内机构"
+        },
+        {
+          "start": 171,
+          "end": 173,
+          "text": "组织"
+        },
+        {
+          "start": 174,
+          "end": 186,
+          "text": "个人与其相勾结实施的窃取"
+        },
+        {
+          "start": 187,
+          "end": 189,
+          "text": "刺探"
+        },
+        {
+          "start": 190,
+          "end": 192,
+          "text": "收买"
+        },
+        {
+          "start": 193,
+          "end": 201,
+          "text": "非法提供国家秘密"
+        },
+        {
+          "start": 202,
+          "end": 220,
+          "text": "情报以及其他关系国家安全和利益的文件"
+        },
+        {
+          "start": 221,
+          "end": 223,
+          "text": "数据"
+        },
+        {
+          "start": 224,
+          "end": 226,
+          "text": "资料"
+        },
+        {
+          "start": 227,
+          "end": 229,
+          "text": "物品"
+        },
+        {
+          "start": 230,
+          "end": 234,
+          "text": "或者策动"
+        },
+        {
+          "start": 235,
+          "end": 237,
+          "text": "引诱"
+        },
+        {
+          "start": 238,
+          "end": 240,
+          "text": "胁迫"
+        },
+        {
+          "start": 241,
+          "end": 254,
+          "text": "收买国家工作人员叛变的活动"
+        },
+        {
+          "start": 259,
+          "end": 274,
+          "text": "间谍组织及其代理人实施或者指使"
+        },
+        {
+          "start": 275,
+          "end": 281,
+          "text": "资助他人实施"
+        },
+        {
+          "start": 282,
+          "end": 289,
+          "text": "或者境内外机构"
+        },
+        {
+          "start": 290,
+          "end": 292,
+          "text": "组织"
+        },
+        {
+          "start": 293,
+          "end": 308,
+          "text": "个人与其相勾结实施针对国家机关"
+        },
+        {
+          "start": 309,
+          "end": 329,
+          "text": "涉密单位或者关键信息基础设施等的网络攻击"
+        },
+        {
+          "start": 330,
+          "end": 332,
+          "text": "侵入"
+        },
+        {
+          "start": 333,
+          "end": 335,
+          "text": "干扰"
+        },
+        {
+          "start": 336,
+          "end": 338,
+          "text": "控制"
+        },
+        {
+          "start": 339,
+          "end": 344,
+          "text": "破坏等活动"
+        },
+        {
+          "start": 349,
+          "end": 358,
+          "text": "为敌人指示攻击目标"
+        },
+        {
+          "start": 363,
+          "end": 371,
+          "text": "进行其他间谍活动"
+        }
+      ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 1,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "本法所称间谍行为，是指下列行为："
+        }
+      ]
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 40,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageInvestigationAndSafeguards"
+      ],
+      "status": "complete",
+      "material": 21,
+      "mapped": 21,
+      "extracted": 21,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 41,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageInvestigationAndSafeguards"
+      ],
+      "status": "partial",
+      "material": 53,
+      "mapped": 53,
+      "extracted": 39,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 14,
+          "text": "国家安全机关依法调查间谍行为"
+        }
+      ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 42,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageInvestigationAndSafeguards"
+      ],
+      "status": "complete",
+      "material": 47,
+      "mapped": 47,
+      "extracted": 47,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 43,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageInvestigationAndSafeguards"
+      ],
+      "status": "partial",
+      "material": 72,
+      "mapped": 72,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 17,
+          "text": "国家安全机关工作人员依法执行任务时"
+        },
+        {
+          "start": 18,
+          "end": 28,
+          "text": "依照规定出示工作证件"
+        },
+        {
+          "start": 29,
+          "end": 37,
+          "text": "可以进入有关场所"
+        },
+        {
+          "start": 38,
+          "end": 40,
+          "text": "单位"
+        },
+        {
+          "start": 41,
+          "end": 49,
+          "text": "根据国家有关规定"
+        },
+        {
+          "start": 50,
+          "end": 54,
+          "text": "经过批准"
+        },
+        {
+          "start": 55,
+          "end": 61,
+          "text": "出示工作证件"
+        },
+        {
+          "start": 62,
+          "end": 75,
+          "text": "可以进入限制进入的有关地区"
+        },
+        {
+          "start": 76,
+          "end": 78,
+          "text": "场所"
+        },
+        {
+          "start": 79,
+          "end": 81,
+          "text": "单位"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "国家安全机关工作人员依法执行任务时，依照规定出示工作证件，可以进入有关场所、单位；根据国家有关规定，经过批准，出示工作证件，可以进入限制进入的有关地区、场所、单位。",
+          "start": 0,
+          "end": 81,
+          "quote": "国家安全机关工作人员依法执行任务时，依照规定出示工作证件，可以进入有关场所、单位；根据国家有关规定，经过批准，出示工作证件，可以进入限制进入的有关地区、场所、单位。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [
+              "依法执行任务时",
+              "依照规定出示工作证件",
+              "根据国家有关规定，经过批准，出示工作证件"
+            ],
+            "exc": [],
+            "kind": "CnLaw.NKind.power",
+            "refs": [],
+            "scope": "",
+            "what": "进入有关场所、单位；进入限制进入的有关地区、场所、单位",
+            "when": "",
+            "who": "国家安全机关工作人员"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "国家安全机关工作人员依法执行任务时，依照规定出示工作证件，可以进入有关场所、单位；根据国家有关规定，经过批准，出示工作证件，可以进入限制进入的有关地区、场所、单位。"
+        }
+      ]
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 44,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageInvestigationAndSafeguards"
+      ],
+      "status": "partial",
+      "material": 132,
+      "mapped": 132,
+      "extracted": 39,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 14,
+          "text": "国家安全机关因反间谍工作需要"
+        },
+        {
+          "start": 15,
+          "end": 23,
+          "text": "根据国家有关规定"
+        },
+        {
+          "start": 24,
+          "end": 40,
+          "text": "可以优先使用或者依法征用国家机关"
+        },
+        {
+          "start": 41,
+          "end": 45,
+          "text": "人民团体"
+        },
+        {
+          "start": 46,
+          "end": 68,
+          "text": "企业事业组织和其他社会组织以及个人的交通工具"
+        },
+        {
+          "start": 69,
+          "end": 73,
+          "text": "通信工具"
+        },
+        {
+          "start": 74,
+          "end": 81,
+          "text": "场地和建筑物等"
+        },
+        {
+          "start": 82,
+          "end": 100,
+          "text": "必要时可以设置相关工作场所和设施设备"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "国家安全机关因反间谍工作需要，根据国家有关规定，可以优先使用或者依法征用国家机关、人民团体、企业事业组织和其他社会组织以及个人的交通工具、通信工具、场地和建筑物等，必要时可以设置相关工作场所和设施设备，",
+          "start": 0,
+          "end": 100,
+          "quote": "国家安全机关因反间谍工作需要，根据国家有关规定，可以优先使用或者依法征用国家机关、人民团体、企业事业组织和其他社会组织以及个人的交通工具、通信工具、场地和建筑物等，必要时可以设置相关工作场所和设施设备",
+          "structuredFields": {
+            "amt": "",
+            "cond": [
+              "因反间谍工作需要",
+              "根据国家有关规定"
+            ],
+            "exc": [],
+            "kind": "CnLaw.NKind.power",
+            "refs": [],
+            "scope": "",
+            "what": "优先使用或者依法征用交通工具、通信工具、场地和建筑物等，必要时设置相关工作场所和设施设备",
+            "when": "",
+            "who": "国家安全机关"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "国家安全机关因反间谍工作需要，根据国家有关规定，可以优先使用或者依法征用国家机关、人民团体、企业事业组织和其他社会组织以及个人的交通工具、通信工具、场地和建筑物等，必要时可以设置相关工作场所和设施设备"
+        }
+      ]
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 45,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageInvestigationAndSafeguards"
+      ],
+      "status": "complete",
+      "material": 74,
+      "mapped": 74,
+      "extracted": 74,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 46,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageInvestigationAndSafeguards"
+      ],
+      "status": "partial",
+      "material": 178,
+      "mapped": 178,
+      "extracted": 95,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 15,
+          "text": "国家安全机关工作人员因执行任务"
+        },
+        {
+          "start": 16,
+          "end": 32,
+          "text": "或者个人因协助执行反间谍工作任务"
+        },
+        {
+          "start": 33,
+          "end": 51,
+          "text": "本人或者其近亲属的人身安全受到威胁时"
+        },
+        {
+          "start": 157,
+          "end": 165,
+          "text": "个人和组织因支持"
+        },
+        {
+          "start": 166,
+          "end": 180,
+          "text": "协助反间谍工作导致财产损失的"
+        },
+        {
+          "start": 181,
+          "end": 193,
+          "text": "根据国家有关规定给予补偿"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "3",
+          "sourceTerm": "个人和组织因支持、协助反间谍工作导致财产损失的，根据国家有关规定给予补偿。",
+          "start": 157,
+          "end": 193,
+          "quote": "个人和组织因支持、协助反间谍工作导致财产损失的，根据国家有关规定给予补偿。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [
+              "因支持、协助反间谍工作导致财产损失"
+            ],
+            "exc": [],
+            "kind": "CnLaw.NKind.right",
+            "refs": [],
+            "scope": "",
+            "what": "根据国家有关规定给予补偿",
+            "when": "",
+            "who": "个人和组织"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "3",
+          "quote": "个人和组织因支持、协助反间谍工作导致财产损失的，根据国家有关规定给予补偿。"
+        }
+      ]
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 47,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageInvestigationAndSafeguards"
+      ],
+      "status": "complete",
+      "material": 93,
+      "mapped": 93,
+      "extracted": 93,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 48,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageInvestigationAndSafeguards"
+      ],
+      "status": "partial",
+      "material": 50,
+      "mapped": 50,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 13,
+          "text": "对因开展反间谍工作或者支持"
+        },
+        {
+          "start": 14,
+          "end": 29,
+          "text": "协助反间谍工作导致伤残或者牺牲"
+        },
+        {
+          "start": 30,
+          "end": 35,
+          "text": "死亡的人员"
+        },
+        {
+          "start": 36,
+          "end": 53,
+          "text": "根据国家有关规定给予相应的抚恤优待"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "对因开展反间谍工作或者支持、协助反间谍工作导致伤残或者牺牲、死亡的人员，根据国家有关规定给予相应的抚恤优待。",
+          "start": 0,
+          "end": 53,
+          "quote": "对因开展反间谍工作或者支持、协助反间谍工作导致伤残或者牺牲、死亡的人员，根据国家有关规定给予相应的抚恤优待。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [
+              "因开展反间谍工作或者支持、协助反间谍工作导致伤残或者牺牲、死亡"
+            ],
+            "exc": [],
+            "kind": "CnLaw.NKind.right",
+            "refs": [],
+            "scope": "",
+            "what": "根据国家有关规定给予相应的抚恤优待",
+            "when": "",
+            "who": "因开展反间谍工作或者支持、协助反间谍工作导致伤残或者牺牲、死亡的人员"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "对因开展反间谍工作或者支持、协助反间谍工作导致伤残或者牺牲、死亡的人员，根据国家有关规定给予相应的抚恤优待。"
+        }
+      ]
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 49,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageInvestigationAndSafeguards"
+      ],
+      "status": "complete",
+      "material": 27,
+      "mapped": 27,
+      "extracted": 27,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 5,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageScopeAndPrevention"
+      ],
+      "status": "complete",
+      "material": 43,
+      "mapped": 43,
+      "extracted": 43,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 50,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageInvestigationAndSafeguards"
+      ],
+      "status": "partial",
+      "material": 91,
+      "mapped": 91,
+      "extracted": 37,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 40,
+          "end": 61,
+          "text": "对国家安全机关工作人员应当有计划地进行政治"
+        },
+        {
+          "start": 62,
+          "end": 69,
+          "text": "理论和业务培训"
+        },
+        {
+          "start": 70,
+          "end": 82,
+          "text": "培训应当坚持理论联系实际"
+        },
+        {
+          "start": 83,
+          "end": 87,
+          "text": "按需施教"
+        },
+        {
+          "start": 88,
+          "end": 92,
+          "text": "讲求实效"
+        },
+        {
+          "start": 93,
+          "end": 99,
+          "text": "提高专业能力"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "2",
+          "sourceTerm": "对国家安全机关工作人员应当有计划地进行政治、理论和业务培训。培训应当坚持理论联系实际、按需施教、讲求实效，提高专业能力。",
+          "start": 40,
+          "end": 99,
+          "quote": "对国家安全机关工作人员应当有计划地进行政治、理论和业务培训。培训应当坚持理论联系实际、按需施教、讲求实效，提高专业能力。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [],
+            "exc": [],
+            "kind": "CnLaw.NKind.duty",
+            "refs": [],
+            "scope": "",
+            "what": "对工作人员有计划地进行政治、理论和业务培训，培训坚持理论联系实际、按需施教、讲求实效，提高专业能力",
+            "when": "有计划地",
+            "who": "国家安全机关"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "2",
+          "quote": "对国家安全机关工作人员应当有计划地进行政治、理论和业务培训。培训应当坚持理论联系实际、按需施教、讲求实效，提高专业能力。"
+        }
+      ]
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 51,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageInvestigationAndSafeguards"
+      ],
+      "status": "complete",
+      "material": 65,
+      "mapped": 65,
+      "extracted": 65,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 52,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageInvestigationAndSafeguards"
+      ],
+      "status": "complete",
+      "material": 167,
+      "mapped": 167,
+      "extracted": 167,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 53,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageLiabilityAndRemedies"
+      ],
+      "status": "complete",
+      "material": 19,
+      "mapped": 19,
+      "extracted": 19,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 54,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageLiabilityAndRemedies"
+      ],
+      "status": "complete",
+      "material": 340,
+      "mapped": 340,
+      "extracted": 340,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 55,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageLiabilityAndRemedies"
+      ],
+      "status": "partial",
+      "material": 142,
+      "mapped": 142,
+      "extracted": 102,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 6,
+          "text": "实施间谍行为"
+        },
+        {
+          "start": 7,
+          "end": 17,
+          "text": "有自首或者立功表现的"
+        },
+        {
+          "start": 18,
+          "end": 22,
+          "text": "可以从轻"
+        },
+        {
+          "start": 23,
+          "end": 31,
+          "text": "减轻或者免除处罚"
+        },
+        {
+          "start": 32,
+          "end": 40,
+          "text": "有重大立功表现的"
+        },
+        {
+          "start": 41,
+          "end": 45,
+          "text": "给予奖励"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "实施间谍行为，有自首或者立功表现的，可以从轻、减轻或者免除处罚；有重大立功表现的，给予奖励。",
+          "start": 0,
+          "end": 45,
+          "quote": "实施间谍行为，有自首或者立功表现的，可以从轻、减轻或者免除处罚；有重大立功表现的，给予奖励。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [
+              "实施间谍行为",
+              "有自首或者立功表现"
+            ],
+            "exc": [],
+            "kind": "CnLaw.NKind.exemption",
+            "refs": [],
+            "scope": "",
+            "what": "可以从轻、减轻或者免除处罚；有重大立功表现的，给予奖励",
+            "when": "",
+            "who": "实施间谍行为有自首或者立功表现的个人"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "实施间谍行为，有自首或者立功表现的，可以从轻、减轻或者免除处罚；有重大立功表现的，给予奖励。"
+        }
+      ]
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 56,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageLiabilityAndRemedies"
+      ],
+      "status": "complete",
+      "material": 158,
+      "mapped": 158,
+      "extracted": 158,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 57,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageLiabilityAndRemedies"
+      ],
+      "status": "complete",
+      "material": 84,
+      "mapped": 84,
+      "extracted": 84,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 58,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageLiabilityAndRemedies"
+      ],
+      "status": "complete",
+      "material": 63,
+      "mapped": 63,
+      "extracted": 63,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 59,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageLiabilityAndRemedies"
+      ],
+      "status": "complete",
+      "material": 47,
+      "mapped": 47,
+      "extracted": 47,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 6,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageScopeAndPrevention"
+      ],
+      "status": "complete",
+      "material": 55,
+      "mapped": 55,
+      "extracted": 55,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 60,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageLiabilityAndRemedies"
+      ],
+      "status": "partial",
+      "material": 219,
+      "mapped": 219,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 6,
+          "text": "违反本法规定"
+        },
+        {
+          "start": 7,
+          "end": 14,
+          "text": "有下列行为之一"
+        },
+        {
+          "start": 15,
+          "end": 20,
+          "text": "构成犯罪的"
+        },
+        {
+          "start": 21,
+          "end": 29,
+          "text": "依法追究刑事责任"
+        },
+        {
+          "start": 30,
+          "end": 37,
+          "text": "尚不构成犯罪的"
+        },
+        {
+          "start": 38,
+          "end": 60,
+          "text": "由国家安全机关予以警告或者处十日以下行政拘留"
+        },
+        {
+          "start": 61,
+          "end": 72,
+          "text": "可以并处三万元以下罚款"
+        },
+        {
+          "start": 77,
+          "end": 91,
+          "text": "泄露有关反间谍工作的国家秘密"
+        },
+        {
+          "start": 96,
+          "end": 107,
+          "text": "明知他人有间谍犯罪行为"
+        },
+        {
+          "start": 108,
+          "end": 123,
+          "text": "在国家安全机关向其调查有关情况"
+        },
+        {
+          "start": 124,
+          "end": 131,
+          "text": "收集有关证据时"
+        },
+        {
+          "start": 132,
+          "end": 136,
+          "text": "拒绝提供"
+        },
+        {
+          "start": 141,
+          "end": 157,
+          "text": "故意阻碍国家安全机关依法执行任务"
+        },
+        {
+          "start": 162,
+          "end": 164,
+          "text": "隐藏"
+        },
+        {
+          "start": 165,
+          "end": 167,
+          "text": "转移"
+        },
+        {
+          "start": 168,
+          "end": 170,
+          "text": "变卖"
+        },
+        {
+          "start": 171,
+          "end": 183,
+          "text": "损毁国家安全机关依法查封"
+        },
+        {
+          "start": 184,
+          "end": 186,
+          "text": "扣押"
+        },
+        {
+          "start": 187,
+          "end": 192,
+          "text": "冻结的财物"
+        },
+        {
+          "start": 197,
+          "end": 212,
+          "text": "明知是间谍行为的涉案财物而窝藏"
+        },
+        {
+          "start": 213,
+          "end": 215,
+          "text": "转移"
+        },
+        {
+          "start": 216,
+          "end": 218,
+          "text": "收购"
+        },
+        {
+          "start": 219,
+          "end": 232,
+          "text": "代为销售或者以其他方法掩饰"
+        },
+        {
+          "start": 233,
+          "end": 235,
+          "text": "隐瞒"
+        },
+        {
+          "start": 240,
+          "end": 245,
+          "text": "对依法支持"
+        },
+        {
+          "start": 246,
+          "end": 268,
+          "text": "协助国家安全机关工作的个人和组织进行打击报复"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "1",
+          "sourceTerm": "违反本法规定，有下列行为之一，构成犯罪的，依法追究刑事责任；尚不构成犯罪的，由国家安全机关予以警告或者处十日以下行政拘留，可以并处三万元以下罚款：",
+          "start": 0,
+          "end": 72,
+          "quote": "违反本法规定，有下列行为之一，构成犯罪的，依法追究刑事责任；尚不构成犯罪的，由国家安全机关予以警告或者处十日以下行政拘留，可以并处三万元以下罚款：",
+          "structuredFields": {
+            "amt": "",
+            "cond": [
+              "违反本法规定",
+              "有列举行为之一",
+              "构成犯罪"
+            ],
+            "exc": [],
+            "kind": "CnLaw.NKind.penalty",
+            "refs": [],
+            "scope": "",
+            "what": "依法追究刑事责任",
+            "when": "",
+            "who": "违反本法规定，有列举行为之一构成犯罪的个人或单位"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "违反本法规定，有下列行为之一，构成犯罪的，依法追究刑事责任；尚不构成犯罪的，由国家安全机关予以警告或者处十日以下行政拘留，可以并处三万元以下罚款："
+        },
+        {
+          "path": "1",
+          "quote": "尚不构成犯罪的，由国家安全机关予以警告或者处十日以下行政拘留，可以并处三万元以下罚款："
+        }
+      ]
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 61,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageLiabilityAndRemedies"
+      ],
+      "status": "complete",
+      "material": 68,
+      "mapped": 68,
+      "extracted": 68,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 62,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageLiabilityAndRemedies"
+      ],
+      "status": "complete",
+      "material": 150,
+      "mapped": 150,
+      "extracted": 150,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 63,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageLiabilityAndRemedies"
+      ],
+      "status": "complete",
+      "material": 99,
+      "mapped": 99,
+      "extracted": 99,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 64,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageLiabilityAndRemedies"
+      ],
+      "status": "complete",
+      "material": 61,
+      "mapped": 61,
+      "extracted": 61,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 65,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageLiabilityAndRemedies"
+      ],
+      "status": "complete",
+      "material": 26,
+      "mapped": 26,
+      "extracted": 26,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 66,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageLiabilityAndRemedies"
+      ],
+      "status": "complete",
+      "material": 120,
+      "mapped": 120,
+      "extracted": 120,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 67,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageLiabilityAndRemedies"
+      ],
+      "status": "complete",
+      "material": 85,
+      "mapped": 85,
+      "extracted": 85,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 68,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageLiabilityAndRemedies"
+      ],
+      "status": "complete",
+      "material": 84,
+      "mapped": 84,
+      "extracted": 84,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 69,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageLiabilityAndRemedies"
+      ],
+      "status": "complete",
+      "material": 86,
+      "mapped": 86,
+      "extracted": 86,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 7,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageScopeAndPrevention"
+      ],
+      "status": "complete",
+      "material": 131,
+      "mapped": 131,
+      "extracted": 131,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 70,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageLiabilityAndRemedies"
+      ],
+      "status": "complete",
+      "material": 93,
+      "mapped": 93,
+      "extracted": 93,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 71,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageLiabilityAndRemedies"
+      ],
+      "status": "complete",
+      "material": 15,
+      "mapped": 15,
+      "extracted": 15,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 8,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageScopeAndPrevention"
+      ],
+      "status": "complete",
+      "material": 39,
+      "mapped": 39,
+      "extracted": 39,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_08_002",
+      "edition": "2023-04-26",
+      "article": 9,
+      "suffix": 0,
+      "snapshotSha256": "c7a3b4318b4baa74dccc5c89494f9a70317a6c2e25640cf335b461857ac9a26f",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.CounterEspionageScopeAndPrevention"
+      ],
+      "status": "partial",
+      "material": 65,
+      "mapped": 65,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 5,
+          "text": "国家对支持"
+        },
+        {
+          "start": 6,
+          "end": 23,
+          "text": "协助反间谍工作的个人和组织给予保护"
+        },
+        {
+          "start": 25,
+          "end": 53,
+          "text": "对举报间谍行为或者在反间谍工作中做出重大贡献的个人和组织"
+        },
+        {
+          "start": 54,
+          "end": 69,
+          "text": "按照国家有关规定给予表彰和奖励"
+        }
+      ],
+      "normExtractionReview": [
+        {
+          "path": "2",
+          "sourceTerm": "对举报间谍行为或者在反间谍工作中做出重大贡献的个人和组织，按照国家有关规定给予表彰和奖励。",
+          "start": 25,
+          "end": 69,
+          "quote": "对举报间谍行为或者在反间谍工作中做出重大贡献的个人和组织，按照国家有关规定给予表彰和奖励。",
+          "structuredFields": {
+            "amt": "",
+            "cond": [
+              "举报间谍行为或者在反间谍工作中做出重大贡献"
+            ],
+            "exc": [],
+            "kind": "CnLaw.NKind.right",
+            "refs": [],
+            "scope": "",
+            "what": "按照国家有关规定给予表彰和奖励",
+            "when": "",
+            "who": "举报间谍行为或者在反间谍工作中做出重大贡献的个人和组织"
+          },
+          "category": "normExtractionOmissionCandidate",
+          "status": "requiresIndependentReview"
+        }
+      ],
+      "mappedTermsPresentButUnchecked": 1,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "国家对支持、协助反间谍工作的个人和组织给予保护。"
+        },
+        {
+          "path": "2",
+          "quote": "对举报间谍行为或者在反间谍工作中做出重大贡献的个人和组织，按照国家有关规定给予表彰和奖励。"
+        }
+      ]
+    },
+    {
       "law": "cn_08_003",
       "edition": "2021-12-24",
       "article": 50,
@@ -224930,9 +228166,9 @@
     }
   ],
   "summary": {
-    "covered": 2725,
+    "covered": 2781,
     "total": 23249,
-    "observedConclusions": 4180
+    "observedConclusions": 4255
   },
   "lawFingerprints": {
     "cn_01_001@2018-03-11": "40e24286517dccb1612ac4b007daad961f0b408bd2d5263acde438ca52e9a8a9",
@@ -224987,7 +228223,7 @@
     "cn_02_054@2025-09-12": "7746ff2aace2bc04257ad464d43c98ea16a142febdf7290e05c53b0da9008e93",
     "cn_02_055@2026-03-12": "a8f533c11b4bc19674a9108c19dbae99e308bc2c181605aae1f988d0c1228859",
     "cn_02_056@2026-03-12": "4fc47da1d5b091e555fcb8931a5f6f01259d7fff2d6bb57327b948f8c77d2d23",
-    "cn_03_001@2020-05-28": "12fba895a242baf4ae6d10a20b9a79f72363219e5199e72acb67d165384cb949",
+    "cn_03_001@2020-05-28": "604a86013cef7d4e072f92a5d4c15010e4ba85d83f2ac15922d39e6fdd4b52cb",
     "cn_03_003@2020-10-17": "565ebd0d90e21e080c8f3e3759c62f45bab15bdda2ec7b7f9207f9e6cc5c4489",
     "cn_03_004@2020-11-11": "4da8e30fa1875caa74b60f9d609ce2a5e786b0c10d170224ae73ebf35e1f61d5",
     "cn_03_006@2013-10-25": "d22adae3d8596aec68a395246d23b22161ce2abd711ba115b9fd2a64bc336ff0",
@@ -225181,7 +228417,8 @@
     "cn_07_023@2023-04-26": "1d0200e3bc9b6cf7f53e309a8354f9a84d54eae3be817b1a9c1781f6f6867e59",
     "cn_07_026@2025-09-12": "820bfa13e6f9bded72132541dbb9f6e8f685fd525f0dd2cd304ac1a39812833b",
     "cn_08_001@2023-12-29": "f18fb9710bc02ec5f9704780b900045f1b902ba7c0f71298ff9cf94170e3a08e",
-    "cn_08_003@2021-12-24": "23198921112b504ec9fecd02a0f510692023b9417b22b015bb0391c401d7a545",
+    "cn_08_002@2023-04-26": "ff82d8c3a57b0ef8a11e810184f3491980977fc7bbf3dfc50464b04ccf8c5a54",
+    "cn_08_003@2021-12-24": "36e213167e8ae2de3cd51a1ef62b2fefd7b86ae907adf4eeacb947fe87a7722a",
     "cn_08_004@2022-09-02": "635e7baf62fa53bdc6039cd0ff4506b201666a9412a08bbf62314c9228272691",
     "cn_09_001@2018-10-26": "cbad08c5343e0be9426fa8f943744d8026040ba5083d6405f5489eae1999d842",
     "cn_09_002@2017-06-27": "ea93254d3892cd4e4a015280dafce6e2a439387fbc803767f330c84489a10453",

@@ -1242,6 +1242,7 @@ import CnLaw.Semantics.CivilCommercial.Succession.TestamentaryObligations
 import CnLaw.Semantics.CivilCommercial.Succession.Transmission
 import CnLaw.Semantics.CivilCommercial.Succession.WillDisposition
 import CnLaw.Semantics.CivilCommercial.Succession.WillFormalityRequirements
+import CnLaw.Semantics.CivilCommercial.Succession.WillIntestateFallback
 import CnLaw.Semantics.CivilCommercial.Succession.WillPriority
 import CnLaw.Semantics.CivilCommercial.Tort.AnimalLiabilityLadder
 import CnLaw.Semantics.CivilCommercial.Tort.AnimalSpecialLiability
@@ -1598,6 +1599,7 @@ import CnLaw.Semantics.Criminal.CounterEspionageAndOrganizedCrime.ProtectionMeas
 import CnLaw.Semantics.Criminal.Counterespionage.Measures
 import CnLaw.Semantics.Criminal.ForcedBloodInjury
 import CnLaw.Semantics.Criminal.GeneralProvisions.AbuseOfDetaineesCrime
+import CnLaw.Semantics.Criminal.GeneralProvisions.AbuseOfFamilyMembersCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.AccompliceLiability
 import CnLaw.Semantics.Criminal.GeneralProvisions.AircraftViolenceSafetyCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.Applicability

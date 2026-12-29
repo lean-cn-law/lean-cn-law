@@ -14,13 +14,13 @@
 
 1. 事实条件采用强克莱尼三态（成立、否定、待核）：明确否定优先于待核；待核不会被自动当作否定。
 2. 第 980 条金额一律以整数「分」计量，承担上限取义务基数与所获利益的较小者；任一金额缺失或触发未成立时保持未知，不以零冒充已核定数额。
-3. 「可以请求」表示请求权产生而非法院必然全额支持；「义务触发」表示法定义务开始适用，不等于义务已经履行或已经违反。
+3. 「可以请求」表示请求权在对应事实要件成立时产生而非法院必然全额支持：必要费用偿还请求权另需因管理支出必要费用（`incursNecessaryExpense`），损失适当补偿请求权另需因管理受损（`incursLoss`），两项事实要件独立、互不蕴含，具体金额仍由外部核定；「义务触发」表示法定义务开始适用，不等于义务已经履行或已经违反。
 
 ## 三、逐条规则与边界说明
 
 | 条文 | 模型函数 | 规则条件与后果 | 已核边界与未纳入事项 |
 | --- | --- | --- | --- |
-| 第 979 条第 1、2 款 | `art979ClaimRights`、`art979RightBarred` | 无法定或约定义务（`noDuty`）且为避免他人利益受损失而管理他人事务（`avoidLossMgmt`）为主前提；第 1 分量必要费用偿还请求权在主前提成立且未被第 2 款排除时成立；第 2 分量损失补偿请求权另需因管理事务受到损失（`incursLoss`）。第 2 款在不符合受益人真实意思且真实意思不违法、不违背公序良俗时排除权利；但书成立（`willIllegalOrImmoral` 成立）时即使意思是否符合待核也不排除 | 请求权成立充要式见 `art979_expense_established_iff`、`art979_expense_negated_iff`、`art979_compensation_established_iff`；但书优先见 `art979_proviso_dominates_pending_will`。必要费用与适当补偿数额、真实意思认定留外部核定 |
+| 第 979 条第 1、2 款 | `art979ClaimRights`、`art979CommonPremise`、`art979RightBarred` | 共同适用条件 `art979CommonPremise` 为无义务（`noDuty`）且为避免他人利益受损失而管理（`avoidLossMgmt`）且未被第 2 款排除（第 2 款在不符合真实意思且不违法、不悖公序良俗时排除，但书成立时不排除）。第 1 分量必要费用偿还请求权在共同前提成立且因管理支出必要费用（`incursNecessaryExpense`）时成立；第 2 分量损失适当补偿请求权在共同前提成立且因管理受损（`incursLoss`）时成立。两项事实要件独立、互不蕴含 | 四项成立与否定充要式：`art979_expense_established_iff`、`art979_expense_negated_iff`、`art979_compensation_established_iff`、`art979_compensation_negated_iff`；但书优先见 `art979_proviso_dominates_pending_will`。边界见证：有损失无支出时仅补偿成立（`art979_loss_without_expense_only_compensation`）、支出待核但损失明确时偿还待核而补偿成立（`art979_expense_pending_loss_established`）、独立不互推（`art979_claims_not_implied_by_each_other`）。必要费用与补偿数额、真实意思由外部核定 |
 | 第 980 条 | `art980Assess`、`art980DutyTrigger`、`art980AmountCapFen` | 管理事务不属于第 979 条情形（`outsideArt979`）且受益人享有管理利益（`enjoysBenefit`）时，受益人承担第 979 条第 1 款义务；承担金额上限为义务基数与获益的较小者（`min`），未触发或金额缺失时为 `none` | 上限充要与上下限定理见 `art980_amount_cap_iff`、`art980_amount_within_bounds`；获益为零时上限为零（`art980_zero_benefit_zero_cap`）。承担何种具体义务（费用或补偿）与差额结算程序外部确定 |
 | 第 981 条 | `art981Rules` | 第 1 分量采取有利于受益人方法之义务以管理他人事务为触发；第 2 分量不得无故中断之规则以管理他人事务且中断对受益人不利为触发 | 两分量独立充要与分离见证见 `art981_rules_established_iff`、`art981_duties_separable`。「有正当理由」是否成立属外部抗辩，未并入禁令触发条件；本模型判触发而非违约认定 |
 | 第 982 条 | `art982Duties` | 第 1 分量及时通知义务以管理他人事务且能够通知受益人为触发；第 2 分量等待指示义务以管理他人事务且事务不需要紧急处理为触发 | 两分量独立充要与非互拷见证见 `art982_rules_established_iff`、`art982_two_duties_not_copied`。「及时」是履行时间要求（由核验投影时间字段核对原文），不作触发前提；第 2 句主语承前为管理人已在假设声明 |
@@ -33,7 +33,7 @@
 
 | 条文 | 登记定理 | 证明内容 |
 | --- | --- | --- |
-| 979 | `art979_claims_established_iff` | 必要费用与损失补偿两项请求权成立的充要条件合取式（覆盖全部主前提、意思排除与但书分支） |
+| 979 | `art979_claims_established_iff` | 必要费用偿还与损失补偿两项请求权各自成立的充要条件合取（分别含支出必要费用与因管理受损的独立事实要件，共同前提含无义务、避免损失管理与未排除） |
 | 980 | `art980_amount_cap_iff` | 第 980 条承担金额等于给定分值的充要条件（触发成立且存在使最小值相等的基数与获益） |
 | 981 | `art981_rules_established_iff` | 适当方法义务与不得无故中断规则各自成立的充要条件 |
 | 982 | `art982_rules_established_iff` | 及时通知与等待指示两项义务各自成立的充要条件 |
