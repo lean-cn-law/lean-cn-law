@@ -76,6 +76,7 @@ formalized_article article74
 end CnLaw.Semantics.Constitution.DeputyProceduralProtection
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«074-DeputyProceduralProtection»
 import CnLawNational.N.Constitution.S001.Part002
 open CnLaw CnLaw.Organization CnLaw.Objects
@@ -83,7 +84,7 @@ open CnLaw.Semantics.Constitution.DeputyProceduralProtection
 open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
 open CnLaw.Semantics.Constitution.CongressStatus (standing)
 
-private def rows := article74.reviewProjection.get.sentences
+private def rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article74] article74).getD []
 private def reference := CnLawNational.N.Constitution.S001.i_158.rules
 #guard rows.length == 6 && (rows.map (·.source.provision.edition)).eraseDups.length == 6
 #guard ((rows.filter (·.source.provision.edition == "2018-03-11")).map (·.source.quotation)) ==

@@ -105,6 +105,7 @@ end CnLaw.Semantics.Constitution.ExerciseLimits
 
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Query.SourceQueries.QualifiedCases
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«051-ExerciseLimits»
 import CnLawNational.N.Constitution.S001.Part001
@@ -112,7 +113,7 @@ import CnLawNational.N.Constitution.S001.Part001
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
 open CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.ExerciseLimits
-private def sentences := article51.reviewProjection.get.sentences
+private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article51] article51).getD []
 #guard sentences.length == 6
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 open exerciseLimits
@@ -124,16 +125,17 @@ private def national51 := CnLawNational.N.Constitution.S001.i_118.rules
   norm.temporalPremises.all (fun p => p.source.declaration == ``exerciseLimits.eventTime &&
     p.contents.map (·.predicate) == [some exercise]))
 
-#guard sentences.all fun row =>
-  let parts := row.tree.subtrees.map fun n => n.children.map (String.join ∘ Tree.tokens)
-  parts.contains ["中华人民共和国公民","在行使自由和权利的时候","，",
-    "不得损害国家的、社会的、集体的利益和其他公民的合法的自由和权利","。"] &&
-  parts.contains ["行使","自由和权利"] &&
-  parts.contains ["国家的","、","社会的","、","集体的"] &&
-  parts.contains ["国家的、社会的、集体的","利益"] &&
-  parts.contains ["国家的、社会的、集体的利益","和","其他公民的合法的自由和权利"] &&
-  parts.contains ["其他公民的","合法的自由和权利"] &&
-  parts.contains ["合法的","自由和权利"] && parts.count ["自由","和","权利"] == 2
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article51] article51 (fun _ index =>
+  (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun parts =>
+    parts.contains ["中华人民共和国公民","在行使自由和权利的时候","，",
+      "不得损害国家的、社会的、集体的利益和其他公民的合法的自由和权利","。"] &&
+    parts.contains ["行使","自由和权利"] &&
+    parts.contains ["国家的","、","社会的","、","集体的"] &&
+    parts.contains ["国家的、社会的、集体的","利益"] &&
+    parts.contains ["国家的、社会的、集体的利益","和","其他公民的合法的自由和权利"] &&
+    parts.contains ["其他公民的","合法的自由和权利"] &&
+    parts.contains ["合法的","自由和权利"] && parts.count ["自由","和","权利"] == 2
+)).isSome
 
 private def event51 : ObjectId := ⟨"event"⟩
 private def actor51 : ObjectId := ⟨"actor"⟩

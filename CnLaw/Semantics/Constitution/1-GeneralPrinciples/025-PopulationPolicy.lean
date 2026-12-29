@@ -72,6 +72,7 @@ formalized_article article25
 end CnLaw.Semantics.Constitution.PopulationPolicy
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Query.SourceQueries.Relations
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«025-PopulationPolicy»
 
@@ -79,7 +80,7 @@ open CnLaw CnLaw.Organization CnLaw.Syntax CnLaw.LegalModel CnLaw.Semantics.Cons
 open CnLaw.Semantics.Constitution.PopulationPolicy
 open populationPolicy
 
-private def sentences := article25.reviewProjection.get.sentences
+private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article25] article25).getD []
 #guard sentences.length == 6
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard sentences.all (·.source.provision.paragraph == "1")

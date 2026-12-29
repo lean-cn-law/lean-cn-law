@@ -84,6 +84,7 @@ formalized_article article72
 end CnLaw.Semantics.Constitution.ProposalRights
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«072-ProposalRights»
 import CnLawNational.N.Constitution.S001.Part002
 open CnLaw CnLaw.Organization CnLaw.Objects
@@ -91,7 +92,7 @@ open CnLaw.Semantics.Constitution.ProposalRights
 open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
 open CnLaw.Semantics.Constitution.CongressStatus (standing)
 
-private def rows := article72.reviewProjection.get.sentences
+private def rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article72] article72).getD []
 private def reference := CnLawNational.N.Constitution.S001.i_156.rules
 #guard rows.length == 6 && (rows.map (·.source.provision.edition)).eraseDups.length == 6
 #guard ((rows.filter (·.source.provision.edition == "2018-03-11")).map (·.source.quotation)) ==

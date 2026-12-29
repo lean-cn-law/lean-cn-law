@@ -94,6 +94,7 @@ formalized_article article54
 end CnLaw.Semantics.Constitution.Motherland
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«054-Motherland»
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«040-CommunicationsProtection»
@@ -102,7 +103,7 @@ import CnLawNational.N.Constitution.S001.Part001
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
 open CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.Motherland
-private def sentences := article54.reviewProjection.get.sentences
+private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article54] article54).getD []
 #guard sentences.length == 6
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 open safeguardHomeland
@@ -115,15 +116,16 @@ private def national54 := CnLawNational.N.Constitution.S001.i_121.rules
   [NKind.duty,NKind.prohibition] &&
   (safeguardHomeland.syntax.normativeFrameFor? ``safeguardHomeland.positive).any (fun f => f.positions.map (·.modality.value) == [.duty]) &&
   (safeguardHomeland.syntax.normativeFrameFor? ``safeguardHomeland.negative).any (fun f => f.positions.map (·.modality.value) == [.prohibition])
-#guard sentences.all fun row =>
-  let parts := row.tree.subtrees.map fun n => n.children.map (String.join ∘ Tree.tokens)
-  parts.contains ["中华人民共和国公民","有维护祖国的安全、荣誉和利益的义务，不得有危害祖国的安全、荣誉和利益的行为","。"] &&
-  parts.contains ["有维护祖国的安全、荣誉和利益的义务","，","不得有危害祖国的安全、荣誉和利益的行为"] &&
-  parts.contains ["不得","有","危害祖国的安全、荣誉和利益的行为"] &&
-  parts.contains ["维护","祖国的安全、荣誉和利益"] &&
-  parts.contains ["危害","祖国的安全、荣誉和利益"] &&
-  parts.count ["祖国的","安全、荣誉和利益"] == 2 && parts.count ["祖国","的"] == 2 &&
-  parts.count ["安全","、","荣誉","和","利益"] == 2
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article54] article54 (fun _ index =>
+  (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun parts =>
+    parts.contains ["中华人民共和国公民","有维护祖国的安全、荣誉和利益的义务，不得有危害祖国的安全、荣誉和利益的行为","。"] &&
+    parts.contains ["有维护祖国的安全、荣誉和利益的义务","，","不得有危害祖国的安全、荣誉和利益的行为"] &&
+    parts.contains ["不得","有","危害祖国的安全、荣誉和利益的行为"] &&
+    parts.contains ["维护","祖国的安全、荣誉和利益"] &&
+    parts.contains ["危害","祖国的安全、荣誉和利益"] &&
+    parts.count ["祖国的","安全、荣誉和利益"] == 2 && parts.count ["祖国","的"] == 2 &&
+    parts.count ["安全","、","荣誉","和","利益"] == 2
+)).isSome
 
 private def event54 : ObjectId := ⟨"event"⟩
 private def person54 : ObjectId := ⟨"person"⟩

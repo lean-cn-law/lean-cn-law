@@ -79,6 +79,7 @@ formalized_article article50
 end CnLaw.Semantics.Constitution.OverseasChinese
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Query.SourceQueries.QualifiedCases
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«050-OverseasChinese»
 import CnLawNational.N.Constitution.S001.Part001
@@ -86,7 +87,7 @@ import CnLawNational.N.Constitution.S001.Part001
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
 open CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.OverseasChinese
-private def sentences := article50.reviewProjection.get.sentences
+private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article50] article50).getD []
 #guard sentences.length == 6
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 open protectOverseas
@@ -101,15 +102,16 @@ private def national50 := CnLawNational.N.Constitution.S001.i_117.rules
     frame.membersAt? .obj == some [protectOverseas.right,protectOverseas.interest]
 #guard (protectOverseas.branches.map (·.source)).eraseDups.length == 2
 #guard protectOverseas.syntax.predicateFramesFor? ``protectOverseas.branches == some protectOverseas.branches
-#guard sentences.all fun row =>
-  let parts := row.tree.subtrees.map fun n => n.children.map (String.join ∘ Tree.tokens)
-  parts.contains ["保护","华侨的正当的权利和利益"] &&
-    parts.contains ["华侨的","正当的权利和利益"] &&
-    parts.contains ["正当的","权利和利益"] &&
-    parts.contains ["保护","归侨和侨眷的合法的权利和利益"] &&
-    parts.contains ["归侨和侨眷的","合法的权利和利益"] &&
-    parts.contains ["归侨","和","侨眷"] && parts.contains ["合法的","权利和利益"] &&
-    parts.count ["权利","和","利益"] == 2
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article50] article50 (fun _ index =>
+  (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun parts =>
+    parts.contains ["保护","华侨的正当的权利和利益"] &&
+      parts.contains ["华侨的","正当的权利和利益"] &&
+      parts.contains ["正当的","权利和利益"] &&
+      parts.contains ["保护","归侨和侨眷的合法的权利和利益"] &&
+      parts.contains ["归侨和侨眷的","合法的权利和利益"] &&
+      parts.contains ["归侨","和","侨眷"] && parts.contains ["合法的","权利和利益"] &&
+      parts.count ["权利","和","利益"] == 2
+)).isSome
 
 private def event50 : ObjectId := ⟨"event"⟩
 private def person50 : ObjectId := ⟨"claimant"⟩
