@@ -106,7 +106,7 @@ formalized_article article2
               scopeFacets := [⟨"机关身份", "只引用既有机关标识，不在此核查某一届组成或现实记录。"⟩] }
       | CCONJ "和"
       | NOUN .conj export_term localCongressTerm model localCongress : CnLaw.Objects.ObjectRef :=
-          .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩  -- AI 层级原文：名词短语｜地方各级人民代表大会
+          (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩)  -- AI 层级原文：名词短语｜地方各级人民代表大会
         | NOUN .adjunction export_term localLevelsTerm  -- AI 层级原文：名词短语·修饰｜地方各级
           | NOUN "地方" export_term localLevelTerm =>
               model localLevel : CnLaw.Objects.ObjectId := ⟨"cn.constitution.localLevel"⟩ =>

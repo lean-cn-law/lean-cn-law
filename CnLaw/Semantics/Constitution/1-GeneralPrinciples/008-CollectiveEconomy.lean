@@ -152,7 +152,7 @@ formalized_article article8
               List.concat =>
                 { explanation := "连接家庭联产承包责任制与其后的合作经济。" }
       | NOUN  -- AI 层级原文：名词短语｜其他生产、供销、信用、消费等各种形式的合作经济
-        | DET "其他" through .amended1988,
+        | DET "其他" through .amended1988 =>
                 { explanation := "在早期条文中指此前两项以外的合作经济形式。" }
         | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜生产、供销、信用、消费等各种形式的
           | NOUN  -- AI 层级原文：名词短语｜生产、供销、信用、消费等各种形式
