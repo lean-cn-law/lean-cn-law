@@ -1,6 +1,6 @@
 """Emit a Lean --run driver for one cross-article, all-edition registry audit.
 
-Run after compiling the numbered modules and HistoricalCorpus. Write stdout
+Run after compiling the numbered modules and Constitution.History. Write stdout
 to a temporary .lean file and use the project's normal Lean environment.
 No source commands are parsed, copied or re-elaborated by this driver.
 """
@@ -9,18 +9,18 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
-from lean_module_path import module_name_for_path
+from lean_module_path import module_name_for_path, valid_module_name
 
 
 def render(modules: list[str]) -> str:
-    if not modules or len(set(modules)) != len(modules):
+    if not modules or len(set(modules)) != len(modules) or not all(map(valid_module_name, modules)):
         raise ValueError("expected distinct numbered article modules")
     imports = "".join(f"import {m}\n" for m in modules)
     names = ",\n    ".join("`" + m for m in modules)
-    return imports + """import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+    return imports + """import CnLaw.Semantics.Constitution.History
 
 open CnLaw CnLaw.Syntax.Static CnLaw.Semantics.Constitution
-open CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+open CnLaw.Semantics.Constitution.History
 
 elab "historyArticles%" : term => do
   let env ← Lean.getEnv
@@ -38,6 +38,11 @@ elab "historyArticles%" : term => do
 
 def main : IO Unit := do
   let articles : List (Article Edition Label Bindings) := historyArticles%
+  unless supportedEditions.all (articleOrdinals.editions.contains ·) do
+    throw (IO.userError "archive references unregistered editions")
+  for article in articles do
+    if article.sentences.isEmpty || article.domain.editions != articleOrdinals.editions then
+      throw (IO.userError s!"{article.name}: empty article or incomplete edition domain")
   let .ok db := registryFor articles | throw (IO.userError "invalid joint registry")
   let mut failed := 0
   for article in articles do
@@ -49,9 +54,13 @@ def main : IO Unit := do
 """
 
 
-if __name__ == "__main__":
+def render_repository() -> str:
     base = ROOT / "CnLaw/Semantics/Constitution"
     paths = sorted(base.rglob("[0-9][0-9][0-9]-*.lean"))
     if len({p.name[:3] for p in paths}) != len(paths):
         raise ValueError("duplicate authored article number")
-    sys.stdout.buffer.write(render([module_name_for_path(p.relative_to(ROOT)) for p in paths]).encode())
+    return render([module_name_for_path(p.relative_to(ROOT)) for p in paths])
+
+
+if __name__ == "__main__":
+    sys.stdout.buffer.write(render_repository().encode())

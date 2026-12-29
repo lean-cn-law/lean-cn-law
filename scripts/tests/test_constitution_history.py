@@ -18,6 +18,34 @@ def archive_rows():
 
 
 class ConstitutionHistoryTests(unittest.TestCase):
+    def test_history_driver_imports_numbered_modules_once(self):
+        import tempfile
+        from unittest.mock import patch
+
+        sys.path.insert(0, str(HISTORY.parents[1] / "scripts"))
+        from verification import constitution_history_audit as driver
+
+        with tempfile.TemporaryDirectory() as directory, patch.object(driver, "ROOT", Path(directory)):
+            base = driver.ROOT / "CnLaw/Semantics/Constitution"
+            base.mkdir(parents=True)
+            with self.assertRaises(ValueError):
+                driver.render_repository()
+            (base / "002-Second.lean").touch()
+            (base / "001-First.lean").touch()
+            (base / "Helper.lean").touch()
+            imports = [s for s in driver.render_repository().splitlines() if s.startswith("import ")]
+            self.assertEqual(imports, [
+                "import CnLaw.Semantics.Constitution.«001-First»",
+                "import CnLaw.Semantics.Constitution.«002-Second»",
+                "import CnLaw.Semantics.Constitution.History",
+            ])
+            (base / "001-Duplicate.lean").touch()
+            with self.assertRaisesRegex(ValueError, "duplicate authored article number"):
+                driver.render_repository()
+        for invalid in [["X", "X"], ["X\nimport Y"]]:
+            with self.assertRaises(ValueError):
+                driver.render(invalid)
+
     def test_pinned_texts(self):
         records = archive_rows()
         self.assertCountEqual((Path(row["local_file"]).name for row in records),

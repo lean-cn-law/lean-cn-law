@@ -363,6 +363,19 @@ def judgment_replays() -> list[pathlib.Path]:
     return sorted((p for p in candidates if p.is_file()), key=lambda p: p.name)
 
 
+def verify_constitution_history() -> None:
+    from verification.constitution_history_audit import render_repository
+
+    run_cmd([sys.executable, "scripts/verification/generate_constitution_historical_corpus.py"])
+    # The driver imports the real, separately compiled article modules.
+    # Use a repository-relative path also accessible to the WSL toolchain.
+    with tempfile.TemporaryDirectory(dir=ROOT / ".lake", prefix="history-") as tmp:
+        driver = pathlib.Path(tmp) / "History.lean"
+        driver.write_bytes(render_repository().encode("utf-8"))
+        relative = driver.relative_to(ROOT).as_posix()
+        run_cmd(lean_cmd(f"lake env lean --run {shlex.quote(relative)}"))
+
+
 def run_judgment_replays(replays: list[pathlib.Path]) -> None:
     for path in replays:
         relative = path.relative_to(ROOT).as_posix()
@@ -787,6 +800,7 @@ def main(argv: list[str] | None = None) -> int:
     check_no_sorry_or_custom_axiom(standalone)
     modules = project_lean_modules()
     build_project_modules(modules)
+    verify_constitution_history()
     run_stable_data_checks()
     run_cmd(lean_cmd("lake build CnLawNormVerify.SyntaxStructure"))
     run_embedded_articles(article.relative_to(ROOT / SEMANTICS_TEST_ROOT).as_posix()
