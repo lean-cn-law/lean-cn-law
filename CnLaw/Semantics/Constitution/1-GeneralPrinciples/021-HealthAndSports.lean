@@ -24,11 +24,11 @@ formalized_article article21
             model developServices : ObjectId := ⟨"cn.constitution.art21.developServices"⟩ =>
               { explanation := "发展医疗卫生事业。" }
         | NOUN .obj export_term healthServicesTerm  -- AI 层级原文：名词短语｜医疗卫生事业
-          | NOUN  -- AI 层级原文：名词短语｜医疗卫生
+          | NOUN .compound  -- AI 层级原文：名词短语｜医疗卫生
             | NOUN "医疗" =>
                 model serviceCare : ObjectId := ⟨"cn.constitution.art21.medicalCare"⟩ =>
                   { explanation := "医疗是事业的一个服务方面。" }
-            | NOUN "卫生" =>
+            | NOUN "卫生" .conj =>
                 model serviceHygiene : ObjectId := ⟨"cn.constitution.art21.healthServicesAspect"⟩ =>
                   { explanation := "卫生是事业的另一个方面，不直接认定个案治疗。" }
           | NOUN "事业" =>
@@ -41,7 +41,7 @@ formalized_article article21
               { explanation := "现代医药、我国传统医药是两个发展对象。" }
         | NOUN .obj  -- AI 层级原文：名词短语｜现代医药和我国传统医药
           | NOUN export_term modernMedicineTerm  -- AI 层级原文：名词短语｜现代医药
-            | ADJ "现代" =>
+            | ADJ "现代" .amod =>
                 model modern : ObjectId := ⟨"cn.constitution.art21.modernMedicineAspect"⟩ =>
                   { explanation := "限定第一项所指医药，不能把现代性质代给另一项。" }
             | NOUN "医药" =>
@@ -50,10 +50,10 @@ formalized_article article21
           | CCONJ "和",
               { explanation := "两项均属发展对象，我国仅限后项。" }
           | NOUN .conj export_term domesticTraditionalMedicineTerm  -- AI 层级原文：名词短语｜我国传统医药
-            | PRON "我国" =>
+            | PRON "我国" .nmod =>
                 model domesticTradition := stateNature.subject =>
                   { explanation := "只修饰本国传统医药，不修饰现代医药。" }
-            | ADJ "传统" =>
+            | ADJ "传统" .amod =>
                 model traditional : ObjectId := ⟨"cn.constitution.art21.traditionalMedicineAspect"⟩ =>
                   { explanation := "限定第二项医药的传统性质。" }
             | NOUN "医药" =>
@@ -133,12 +133,12 @@ formalized_article article21
             model runHealthActivities : ObjectId := ⟨"cn.constitution.art21.runHealthActivities"⟩ =>
               { explanation := "国家开展群众性的卫生活动，独立于上一分句。" }
         | NOUN .obj  -- AI 层级原文：名词短语｜群众性的卫生活动
-          | ADJ .adjunction  -- AI 层级原文：形容词短语·修饰｜群众性的
+          | ADJ .adjunction .amod  -- AI 层级原文：形容词短语·修饰｜群众性的
             | ADJ "群众性" =>
                 model massParticipation : ObjectId := ⟨"cn.constitution.art21.massParticipation"⟩ =>
                   { explanation := "只限定卫生活动，不前移到举办设施或药品发展。" }
             | PART "的", { explanation := "群众性限定卫生活动。", value := .term promotePublicHealth.massParticipation }
-          | NOUN "卫生" =>
+          | NOUN "卫生" .nmod =>
               model activityHygiene := promotePublicHealth.serviceHygiene =>
                 { explanation := "国家开展活动的卫生领域。" }
           | NOUN "活动" =>
@@ -150,7 +150,7 @@ formalized_article article21
             model protectHealth : ObjectId := ⟨"cn.constitution.art21.protectHealth"⟩ =>
               { explanation := "保护人民健康，不是给付或个案效果。" }
         | NOUN .obj  -- AI 层级原文：名词短语｜人民健康
-          | NOUN "人民" =>
+          | NOUN "人民" .nmod =>
               use_term popularSovereignty.peopleTerm as people =>
                 { explanation := "人民是健康的主体，国家是履行职责的主体。" }
           | NOUN "健康" =>

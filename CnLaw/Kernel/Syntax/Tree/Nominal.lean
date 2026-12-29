@@ -40,32 +40,48 @@ def Cursor.objectId (c : Cursor s) : Except Failure ObjectId := do
   | _, _ => throw .missingEvidence
 
 omit [DecidableEq E] in
-def Cursor.nominalHead (c : Cursor s) : Except Failure (Cursor s) := do
+private def Cursor.nominalSpine {α : Type} (c : Cursor s) (initial : α)
+    (step : α → List (Cursor s) → α) (single : Bool := false) :
+    Except Failure (Cursor s × α) := do
   let mut node := c
+  let mut acc := initial
   for _ in [:c.id - c.node.start + 1] do
-    if node.node.children.isEmpty then return node
+    if node.node.children.isEmpty then return (node,acc)
     let some children := node.children | throw .invalidTree
+    if single && children.any (·.node.row.grammar.dependency == some .conj) then
+      throw .conflict
     let [head] := children.filter (fun p =>
       let g := p.node.row.grammar
       g.dependency.isNone && !g.adjunction &&
         ![.lex .PUNCT,.lex .PART,.lex .CCONJ,.lex .DET].contains g.category) | throw .conflict
+    acc := step acc children
     node := head
   throw .invalidTree
 
-/- Only a modifier on the head's projection can qualify this nominal.
-Keep its cursor so later evidence can be bound to the actual occurrence. -/
 omit [DecidableEq E] in
+def Cursor.nominalHead (c : Cursor s) : Except Failure (Cursor s) := do
+  return (← c.nominalSpine () (fun a _ => a)).1
+
+omit [DecidableEq E] in
+/-- Read the actual dependents from the same nominal spine as its head.
+Keep the inner-to-outer ordering without enumerating irrelevant descendants. -/
 def Cursor.nominalDependents (c : Cursor s) (keep : UD.DepRel → Bool) :
     Except Failure (List (Cursor s)) := do
-  let h ← c.nominalHead
-  let mut result := []
-  for i in [h.id+1:c.id+1] do
-    let some host := Cursor.at? s i | throw .invalidTree
-    unless host.node.start ≤ h.id do continue
-    let some children := host.children | throw .invalidTree
-    for child in children do
-      if child.node.row.grammar.dependency.any keep then result := child :: result
-  return result.reverse
+  let (_,levels) ← c.nominalSpine ([] : List (List (Cursor s))) fun acc children =>
+    children.filter (fun child => child.node.row.grammar.dependency.any keep) :: acc
+  return levels.flatten
+
+omit [DecidableEq E] in
+/-- The single head and its actual nominal attachments. The attachment
+order is outer-to-inner, preserving the original predicate target reader.
+Do not descend into a modifier until it is selected as its own constituent. -/
+def Cursor.nominalStructure (c : Cursor s) : Except Failure (Cursor s × List (Cursor s)) := do
+  let (head,levels) ← c.nominalSpine ([] : List (List (Cursor s))) (fun acc children =>
+    children.filter (fun part =>
+      let grammar := part.node.row.grammar
+      grammar.adjunction || grammar.dependency.any (fun d =>
+        [UD.DepRel.nmod,.amod,.compound,.acl].contains d)) :: acc) true
+  return (head,levels.reverse.flatten)
 
 omit [DecidableEq E] in
 def Cursor.nominalModifier (c : Cursor s) (role : UD.DepRel) :

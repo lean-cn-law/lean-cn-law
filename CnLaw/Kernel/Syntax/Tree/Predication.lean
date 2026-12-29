@@ -79,20 +79,61 @@ structure OpenComplement (s : Selected db key) where
   subject : Option (Cursor s)
   object : Cursor s
 
+/-- A syntax candidate may narrow a genuinely shared verbal adjunct.
+The original source and all participating occurrence identities stay fixed.
+Other attachment alternatives need their own checked structural reader;
+merely naming a candidate cannot select an unrelated predicate scope. -/
+private def Selected.predicateAttachment (source : Selected db key)
+    (request : Option Lean.Name) : Except Failure (Option (AttachmentChoice source)) := do
+  let some name := request | return none
+  let [choice] := (← source.attachments).filter (·.key == name) | throw .missingField
+  let [[host]] := choice.groups | throw .wrongSource
+  let [prior] := choice.prior | throw .wrongSource
+  let h := host.node.row.grammar
+  unless host.id == choice.host.id && h.adjunction && h.distribution == .distributive &&
+      h.category == .lex .ADP && [some UD.DepRel.obl,some .advmod].contains h.dependency &&
+      !host.node.children.isEmpty do throw .wrongSource
+  -- An oblique theme is the predicate's object, not a choice of shared scope.
+  if h.dependency == some .obl then
+    let some (head,_) := host.adposition .obl | throw .wrongSource
+    if head.binding.bind (·.meaning) == some (.participantRole .theme) then throw .wrongSource
+  let some parent := host.parent? | throw .invalidTree
+  let some parts := parent.children | throw .invalidTree
+  unless parent.node.row.grammar.category == .lex .VERB &&
+      prior.node.row.grammar.category == .lex .VERB &&
+      prior.node.row.grammar.dependency.isNone && !prior.node.row.grammar.adjunction &&
+      host.id < prior.node.start && parts.any (·.id == prior.id) do throw .wrongSource
+  let [actual] := parts.filter (fun part => part.node.row.grammar.category == .lex .VERB &&
+    !part.node.row.grammar.adjunction && part.node.row.grammar.dependency.isNone) | throw .wrongSource
+  unless actual.id == prior.id do throw .wrongSource
+  let some group := prior.coordination | throw .wrongSource
+  unless group.members.any (·.id == choice.target.id) &&
+      choice.target.node.row.grammar.category == .lex .VERB do throw .wrongSource
+  return some choice
+
+private structure PredicatePathResult (s : Selected db key) where
+  subject : Option (Cursor s)
+  object : Option (Cursor s)
+  modal : Option (Cursor s)
+  distributed : List (Cursor s)
+  controller : Option (Cursor s × Cursor s)
+  obliques : List (Cursor s)
+
 /-- Start at the named verbal leaf. Stop at the first clause. A local
 object overrides an inherited one. An attachment or subordinate event
 cannot borrow its host's participants. Multiple modal scopes require
 a separate interpretation and are not silently collapsed. -/
-private def predicatePath {α : Type} (verb : Cursor s)
-    (finish : Option (Cursor s) → Option (Cursor s) → Option (Cursor s) → List (Cursor s) →
-      Option (Cursor s × Cursor s) → Except Failure α)
-    (boundary : Option (Cursor s) := none) : Except Failure α := do
+private def predicatePath (verb : Cursor s)
+    (boundary : Option (Cursor s) := none) (retainObliques : Bool := false)
+    (attachment : Option (AttachmentChoice s) := none) (allowSubjectless : Bool := false) :
+    Except Failure (PredicatePathResult s) := do
   unless verb.node.children.isEmpty do throw .wrongSource
   let mut current := verb
   let mut controlled : Option (Cursor s) := none
   let mut object : Option (Cursor s) := none
   let mut modal : Option (Cursor s) := none
   let mut scopes := []
+  let mut obliques := []
   for _ in [verb.id:s.record.tree.index.nodes.size] do
     let g := current.node.row.grammar
     if g.dependency == some .xcomp then
@@ -108,7 +149,7 @@ private def predicatePath {α : Type} (verb : Cursor s)
           let some actor := clause.role .nsubj | throw .missingEvidence
           pure (some actor)
         else pure none
-      return ← finish subject object modal scopes.reverse (some (prep,body))
+      return ⟨subject,object,modal,scopes.reverse,some (prep,body),obliques.reverse⟩
     unless g.category == .lex .VERB && !g.adjunction &&
         [none,some UD.DepRel.conj].contains g.dependency do throw .wrongSource
     if annotatedModal current then
@@ -131,11 +172,14 @@ private def predicatePath {α : Type} (verb : Cursor s)
     let actors := parts.filter (·.node.row.grammar.dependency == some .nsubj)
     if parent.node.row.grammar.category == .S && !atBoundary then
       if boundary.isSome then throw .wrongSource
-      let [subject] := actors | throw .missingField
+      let subject ← match actors with
+        | [actor] => pure (some actor)
+        | [] => if allowSubjectless then pure none else throw .missingField
+        | _ => throw .missingField
       if let some governor := governingModal parent then
         if modal.isSome then throw .conflict
         modal := some governor.operator
-      return ← finish (some (controlled.getD subject)) object modal scopes.reverse none
+      return ⟨(if controlled.isSome then controlled else subject),object,modal,scopes.reverse,none,obliques.reverse⟩
     if !actors.isEmpty && !(atBoundary && parent.node.row.grammar.category == .S) then
       throw .wrongSource
     let mut targets := parts.filter (·.node.row.grammar.dependency == some .obj)
@@ -146,6 +190,19 @@ private def predicatePath {α : Type} (verb : Cursor s)
           if (head.binding.bind (·.meaning)) == some (.participantRole .theme) then
             targets := complement :: targets
             continue
+      if attachment.any (fun choice => choice.host.id == part.id &&
+          !(choice.target.node.start ≤ verb.id && verb.id ≤ choice.target.id)) then continue
+      if retainObliques && label.dependency == some .obl then
+        let shared := parts.any (fun p => p.node.row.grammar.category == .lex .VERB &&
+          p.node.row.grammar.dependency == some .conj)
+        unless !shared || label.distribution == .distributive do throw .conflict
+        if label.adjunction then
+          unless label.category == .lex .ADP && (part.adposition .obl).isSome do throw .wrongSource
+        else
+          unless [.lex .NOUN,.lex .PROPN,.lex .PRON,.lex .NUM].contains label.category do
+            throw .wrongSource
+        obliques := part :: obliques
+        if !label.adjunction then continue
       if label.adjunction then
         if label.distribution == .distributive then scopes := part :: scopes
         else if boundary.isSome then
@@ -170,29 +227,57 @@ private def predicatePath {α : Type} (verb : Cursor s)
         | [] => pure none
         | [actor] => pure (some actor)
         | _ => throw .conflict
-      return ← finish subject object modal scopes.reverse none
+      return ⟨subject,object,modal,scopes.reverse,none,obliques.reverse⟩
     current := parent
   throw .invalidTree
 
 /-- Resolve a condition predicate's own explicit actor. A higher clause
 cannot supply a missing actor or pass through another normative operator. -/
-def Cursor.conditionSubject (verb : Cursor s) : Except Failure (Cursor s) :=
-  predicatePath verb fun subject _ modal _ controller => do
-    unless modal.isNone && controller.isNone do throw .wrongSource
-    let some actor := subject | throw .missingEvidence
-    return actor
+def Cursor.conditionSubject (verb : Cursor s) : Except Failure (Cursor s) := do
+  let p ← predicatePath verb
+  unless p.modal.isNone && p.controller.isNone do throw .wrongSource
+  let some actor := p.subject | throw .missingEvidence
+  return actor
 
-def Cursor.openComplement (verb : Cursor s) : Except Failure (OpenComplement s) :=
-  predicatePath verb fun subject object _ _ parent => do
-    let some (prep,body) := parent | throw .wrongSource
-    let some target := object | throw .missingField
-    return ⟨verb,prep,body,subject,target⟩
+def Cursor.openComplement (verb : Cursor s) : Except Failure (OpenComplement s) := do
+  let p ← predicatePath verb
+  let some (prep,body) := p.controller | throw .wrongSource
+  let some target := p.object | throw .missingField
+  return ⟨verb,prep,body,p.subject,target⟩
+
+/-- Lexical predicate geometry preserves absent participants and the exact
+selected oblique occurrences. It does not invent a legal subject. -/
+structure PredicateContent (s : Selected db key) where
+  private mk ::
+  predicate : Cursor s
+  subject : Option (Cursor s)
+  object : Option (Cursor s)
+  modal : Option (Cursor s)
+  distributed : List (Cursor s)
+  obliques : List (Cursor s)
+
+/-- A requested alternative must be supported by this selected source.
+Missing or unsupported keys do not fall back to the default. -/
+def Cursor.predicateContentFor (verb : Cursor s) (choice : Option Lean.Name) :
+    Except Failure (PredicateContent s) := do
+  let scope ← s.predicateAttachment choice
+  let p ← predicatePath verb none true scope true
+  unless p.controller.isNone do throw .wrongSource
+  return ⟨verb,p.subject,p.object,p.modal,p.distributed,p.obliques⟩
+
+def Cursor.predicationFor (verb : Cursor s) (choice : Option Lean.Name) :
+    Except Failure (Predication s) := do
+  let scope ← s.predicateAttachment choice
+  let p ← predicatePath verb none false scope
+  let some subject := p.subject | throw .missingEvidence
+  let some target := p.object | throw .missingField
+  return ⟨verb,subject,target,p.modal,p.distributed⟩
 
 def Cursor.predication (verb : Cursor s) : Except Failure (Predication s) :=
-  predicatePath verb fun subject object modal scopes _ => do
-    let some subject := subject | throw .missingEvidence
-    let some target := object | throw .missingField
-    return ⟨verb,subject,target,modal,scopes⟩
+  verb.predicationFor none
+
+@[simp] theorem Cursor.predicationFor_default (verb : Cursor s) :
+    verb.predicationFor none = verb.predication := rfl
 
 /-- Compile the independent predicate's actual shared subject and local
 condition scopes. The lexical verb and modal must belong to this direct
@@ -243,17 +328,17 @@ def Cursor.ascribedAction (root verb : Cursor s) : Except Failure (AscribedActio
   let [(position,boundary)] := candidates |
     throw (if candidates.isEmpty then .wrongSource else .conflict)
   unless position.holder.node.row.grammar.dependency == some .nsubj do throw .wrongSource
-  predicatePath verb (fun subject object modal scopes controller => do
-    unless modal.isNone && controller.isNone do throw .wrongSource
-    return ⟨position,verb,subject,object,scopes⟩) (some boundary)
+  let p ← predicatePath verb (some boundary)
+  unless p.modal.isNone && p.controller.isNone do throw .wrongSource
+  return ⟨position,verb,p.subject,p.object,p.distributed⟩
 
 /-- An explicit clausal object has a predicate of its own. Require that
 exact predicate as part of the request, and never infer an actor for it.
 This view exposes its content only when it is the sole complement. -/
-def Cursor.reportedContent (verb inner : Cursor s) : Except Failure (Predication s) :=
-  predicatePath verb fun subject object modal scopes _ => do
-    let some subject := subject | throw .missingEvidence
-    if object.isSome then throw .conflict
+def Cursor.reportedContent (verb inner : Cursor s) : Except Failure (Predication s)  := do
+    let p ← predicatePath verb
+    let some subject := p.subject | throw .missingEvidence
+    if p.object.isSome then throw .conflict
     let some parent := verb.parent? | throw .wrongSource
     let some clause := parent.role .ccomp | throw .missingField
     let some head := clause.head | throw .missingEvidence
@@ -261,7 +346,7 @@ def Cursor.reportedContent (verb inner : Cursor s) : Except Failure (Predication
         head.node.row.grammar.category == .lex .VERB && head.node.children.isEmpty do
       throw .wrongSource
     let some target := clause.role .obj | throw .missingField
-    return ⟨verb,subject,target,modal,scopes⟩
+    return ⟨verb,subject,target,p.modal,p.distributed⟩
 
 /-- A governed activity without a direct object. Its subject belongs to
 the embedded clause, not to the authority governing that clause. -/
@@ -272,12 +357,12 @@ structure Activity (s : Selected db key) where
   modal : Cursor s
   distributed : List (Cursor s)
 
-def Cursor.activity (verb : Cursor s) : Except Failure (Activity s) :=
-  predicatePath verb fun subject object modal scopes _ => do
-    let some subject := subject | throw .missingEvidence
-    if object.isSome then throw .wrongSource
-    let some operator := modal | throw .missingField
-    return ⟨verb,subject,operator,scopes⟩
+def Cursor.activity (verb : Cursor s) : Except Failure (Activity s)  := do
+    let p ← predicatePath verb
+    let some subject := p.subject | throw .missingEvidence
+    if p.object.isSome then throw .wrongSource
+    let some operator := p.modal | throw .missingField
+    return ⟨verb,subject,operator,p.distributed⟩
 
 /-- A bound target retains its source occurrence. In particular, two
 objects governed by one verb need not have the same evidence. -/
@@ -285,30 +370,10 @@ structure BoundTarget (s : Selected db key) where
   private mk ::
   frame : Predication s
   member : Cursor s
+  head : Cursor s
   modifiers : List (Cursor s)
   nominalAttachments : List (Cursor s)
   hasCollectiveNominalAttachment : Bool
-
-/-- Within a single argument a local condition requires no distribution
-marker. Follow the nominal spine only, stopping at nested coordination
-or an ambiguous head. Do not descend into possessor or relative clauses. -/
-private def argumentAttachments (arg : Cursor s) : Except Failure (List (Cursor s)) := do
-  let mut node := arg
-  let mut result := []
-  for _ in [:arg.id - arg.node.start + 1] do
-    if node.node.children.isEmpty || node.coordination.isSome then break
-    let some children := node.children | throw .invalidTree
-    for part in children do
-      let row := part.node.row
-      if row.grammar.adjunction || row.grammar.dependency.any (fun d =>
-          [UD.DepRel.nmod,.amod,.compound,.acl].contains d) then
-        result := part :: result
-    let [head] := children.filter (fun p =>
-      let g := p.node.row.grammar
-      g.dependency.isNone && !g.adjunction &&
-        [.lex .NOUN, .lex .PROPN, .lex .PRON, .lex .NUM].contains g.category) | break
-    node := head
-  return result.reverse
 
 private def localConditions (attachments : List (Cursor s)) : List (Cursor s) :=
   attachments.filter fun part =>
@@ -321,11 +386,11 @@ def Predication.targets (frame : Predication s) : Except Failure (List (BoundTar
   if let some group := frame.object.projectedGroup then
     return ← group.members.mapM fun member => do
       let some shared := group.modifiersFor member | throw .wrongSource
-      let attached ← argumentAttachments member
-      return ⟨frame,member,frame.distributed ++ shared ++ localConditions attached, shared ++ attached,
+      let (head,attached) ← member.nominalStructure
+      return ⟨frame,member,head,frame.distributed ++ shared ++ localConditions attached, shared ++ attached,
         group.modifiers.any (fun modifier => modifier.node.row.grammar.distribution != .distributive)⟩
-  let attached ← argumentAttachments frame.object
-  return [⟨frame,frame.object,frame.distributed ++ localConditions attached,attached,false⟩]
+  let (head,attached) ← frame.object.nominalStructure
+  return [⟨frame,frame.object,head,frame.distributed ++ localConditions attached,attached,false⟩]
 
 /-- A coordinated subject is not its first member. This projection
 retains real occurrences, without assigning thematic agency. -/
@@ -344,11 +409,12 @@ structure EmbeddedPredication (s : Selected db key) where
   subject : Option (Cursor s)
   object : Option (Cursor s)
   modifiers : List (Cursor s)
+  obliques : List (Cursor s)
 
-private def embeddedAt (clause verb : Cursor s) : Except Failure (EmbeddedPredication s) :=
-  predicatePath verb (fun subject object modal modifiers controller => do
-    unless modal.isNone && controller.isNone do throw .wrongSource
-    return ⟨clause,verb,subject,object,modifiers⟩) (some clause)
+private def embeddedAt (clause verb : Cursor s) : Except Failure (EmbeddedPredication s)  := do
+    let p ← predicatePath verb (some clause) true
+    unless p.modal.isNone && p.controller.isNone do throw .wrongSource
+    return ⟨clause,verb,p.subject,p.object,p.distributed,p.obliques⟩
 
 /-- Enumerate the actual verbal projection, not arbitrary descendants.
 Independent embedded clauses are kept out of the host predicate list. -/
@@ -374,7 +440,7 @@ def Cursor.relativePredications (clause : Cursor s) : Except Failure (List (Embe
   -- An explicitly verbal lexical relative is itself the selected predicate.
   -- A missing expressed participant is not the host's participant.
   if g.dependency == some .acl && g.category == .lex .VERB && clause.node.children.isEmpty then
-    return [⟨clause,clause,none,none,[]⟩]
+    return [⟨clause,clause,none,none,[],[]⟩]
   unless g.adjunction && g.dependency == some .acl &&
       [PhraseStructure.Cat.S,.lex .VERB].contains g.category do throw .wrongSource
   (← embeddedMembers clause).mapM (embeddedAt clause)

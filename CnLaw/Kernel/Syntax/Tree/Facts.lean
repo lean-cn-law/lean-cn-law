@@ -30,6 +30,14 @@ inductive ParticipationRole where
   | thematic (role : ArgumentStructure.ThetaRole)
   deriving DecidableEq
 
+/-- A selected oblique retains its attachment and optional overt adposition;
+its nominal members remain distinct occurrences. -/
+structure SourceObliqueOccurrence where
+  occurrence : Nat
+  adposition : Option Nat
+  members : List SourceObjectOccurrence
+  deriving DecidableEq
+
 /-- The source clause's own predicate/arguments, not the host's arguments.
 A relative clause can lack an expressed object or subject. -/
 structure SourceClauseOccurrence where
@@ -37,6 +45,7 @@ structure SourceClauseOccurrence where
   predicate : SourcePredicateOccurrence
   subject : Option SourceObjectOccurrence
   object : Option SourceObjectOccurrence
+  obliques : List SourceObliqueOccurrence := []
   deriving DecidableEq
 
 /-- A qualified host object has its own embedded source predicate. The
@@ -44,6 +53,16 @@ purpose's source clause is separate from the relative clause. -/
 structure SourceRelativeQualification where
   actual : SourceClauseOccurrence
   clausalModifiers : List SourceClauseOccurrence
+  deriving DecidableEq
+
+/-- One exact grammatical qualification edge. A shared modifier has its
+own source attachment and a distinct governor for each distributed reading.
+Nested qualifiers refer to their actual local governor, not the outer noun. -/
+structure SourceQualificationOccurrence where
+  governor : Nat
+  attachment : Nat
+  relation : UD.DepRel
+  member : SourceObjectOccurrence
   deriving DecidableEq
 
 /-- A source-bound observation. The source subject can be a legal class;
@@ -54,10 +73,28 @@ structure ParticipationEvidence where
   role : ParticipationRole
   participant : SourceObjectOccurrence
   target : SourceObjectOccurrence
-  qualifiers : List SourceObjectOccurrence
+  nominalQualifications : List SourceQualificationOccurrence
   beneficiary : Option ObjectId
   relative : List SourceRelativeQualification := []
   manner : List SourceObjectOccurrence := []
+  deriving DecidableEq
+
+/-- A projection for inspecting members; the evidence stores only the
+actual edges, not a second independently modifiable list. -/
+def ParticipationEvidence.qualifiers (p : ParticipationEvidence) : List SourceObjectOccurrence :=
+  p.nominalQualifications.map (·.member)
+
+/-- A participation qualification names actual occurrences of the overall
+predicate, subject, participant and target, as well as the exact qualifier
+edge. Other uses of qualifiedRelation are not participation observations. -/
+structure ParticipationQualification where
+  predicate : SourcePredicateOccurrence
+  subject : SourceObjectOccurrence
+  participant : SourceObjectOccurrence
+  role : ParticipationRole
+  target : SourceObjectOccurrence
+  beneficiary : Option ObjectId
+  edge : SourceQualificationOccurrence
   deriving DecidableEq
 
 inductive FactRole where
@@ -76,6 +113,7 @@ inductive FactRole where
   | statutoryBasis (law provision item : ObjectId)
   | state (person condition : ObjectId)
   | participation (evidence : ParticipationEvidence)
+  | participationQualification (evidence : ParticipationQualification)
   deriving DecidableEq
 
 structure FactKey (T : Type) where
@@ -108,11 +146,13 @@ def FactKey.participationReport [DecidableEq T] (key : FactKey T)
 semantic identities retain distinct source occurrences. -/
 def FactKey.participationQualificationDemands (key : FactKey T) : Option (List (FactKey T)) := do
   let .participation p := key.role | none
-  let qualifications := p.qualifiers ++ p.manner
-  if qualifications.isEmpty then return []
-  let verb ← p.predicate.identity
-  return qualifications.map fun q =>
-    ⟨key.site,q.occurrence,key.instanceId,.qualifiedRelation p.subject.identity verb q.identity p.target.identity⟩
+  let qualifications := p.nominalQualifications ++ p.manner.map (fun member =>
+    { governor := p.predicate.occurrence, attachment := member.occurrence,
+      relation := .advmod, member })
+  return qualifications.map fun edge =>
+    ⟨key.site,edge.member.occurrence,key.instanceId,.participationQualification {
+      predicate := p.predicate, subject := p.subject, participant := p.participant,
+      role := p.role, target := p.target, beneficiary := p.beneficiary, edge }⟩
 
 /-- Qualification affects the reported performance, not the antecedent
 scope. A wrong subject cannot acquire applicability through observations. -/
