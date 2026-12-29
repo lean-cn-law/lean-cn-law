@@ -1,4 +1,4 @@
-import CnLaw.Kernel.Syntax.Compiler.Grammar
+import CnLaw.Kernel.Syntax.Compiler.Address
 import CnLaw.Kernel.Syntax.Tree.Static
 import CnLaw.Kernel.Syntax.Source.Changes
 
@@ -229,8 +229,8 @@ private def positions (domain : Term) (f : Fields) (addr : TSyntax `articleSourc
     MacroM Fields := do
   if f.address.isSome then Macro.throwErrorAt addr "duplicate source address"
   let checked (txt : StrLit) := do
-    if (LawSource.ArticlePosition.parse? txt.getString).isNone then Macro.throwErrorAt txt "invalid source address"
-    `(LawSource.ArticlePosition.parse? $txt)
+    let position ← positionTerm txt
+    `(some $position)
   if let `(articleSourceParagraph| $txt:str) := addr then
     return { f with address := some (← checked txt) }
   unless addr.raw.isOfKind `CnLaw.Syntax.articleSourceParagraphWindows do
