@@ -137,6 +137,7 @@ formalized_article article59
 end CnLaw.Semantics.Constitution.CongressComposition
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
 import CnLaw.Kernel.Syntax.Query.Quantifiers
 import CnLaw.Kernel.Syntax.Query.SourceQueries.Cases
@@ -149,7 +150,8 @@ open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.LegalModel
 open CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.CongressComposition
 open CnLaw.Semantics.Constitution.GeneralPrinciple (divisionOutline establishSpecialRegion)
-private def sentences := article59.reviewProjection.get.sentences
+private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites
+    [article59] article59).getD []
 #guard sentences.length == 24
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 open CnLaw.Semantics.OrganizationAuthority
@@ -167,19 +169,25 @@ private def units59 (e : Edition) : List (ObjectRef) :=
     [.object ⟨"cn.constitution.art59.armedForces"⟩]
 private def national59 := i_127.rules ++ i_128.rules ++ i_129.rules
 #guard editions59.all fun e =>
-  (editionFamily.reference? e).any fun ref =>
-    let rows := sentences.filter (·.source.provision.edition == ref.key)
-    let names := if added59 e then "省、自治区、直辖市、特别行政区和军队" else "省、自治区、直辖市和军队"
-    let parts := rows.flatMap fun row => row.tree.subtrees.map fun n => n.children.map (String.join ∘ Tree.tokens)
+  (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt
+    [article59] article59 e
+    (fun site index =>
+      (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun parts =>
+        let names := if added59 e then "省、自治区、直辖市、特别行政区和军队" else "省、自治区、直辖市和军队"
+        match site.source.provision.paragraph with
+        | "1" => if site.source.quotation.startsWith "全国人民代表大会由" then
+            parts.contains [names,"选出"] && parts.contains [names ++ "选出的","代表"]
+          else
+            site.source.quotation.startsWith "各少数民族" &&
+            parts.contains ["各少数民族","都应当有适当名额的代表","。"] &&
+            parts.contains ["适当名额的","代表"] && parts.contains ["适当","名额"]
+        | "2" => parts.contains ["全国人民代表大会代表的选举","由全国人民代表大会常务委员会主持","。"]
+        | "3" => parts.contains ["全国人民代表大会","代表名额和代表产生办法"] &&
+            parts.contains ["代表名额","和","代表产生办法"] && parts.contains ["由法律","规定"]
+        | _ => false)).any fun rows =>
     rows.map (·.source.provision.paragraph) == ["1","1","2","3"] &&
     (if added59 e then rows.map (·.source.quotation) == national59.map (·.quote)
-      else (rows.drop 1).map (·.source.quotation) == (national59.drop 1).map (·.quote)) &&
-    parts.contains [names,"选出"] && parts.contains [names ++ "选出的","代表"] &&
-    parts.contains ["各少数民族","都应当有适当名额的代表","。"] &&
-    parts.contains ["适当名额的","代表"] && parts.contains ["适当","名额"] &&
-    parts.contains ["全国人民代表大会代表的选举","由全国人民代表大会常务委员会主持","。"] &&
-    parts.contains ["全国人民代表大会","代表名额和代表产生办法"] &&
-    parts.contains ["代表名额","和","代表产生办法"] && parts.contains ["由法律","规定"]
+      else (rows.drop 1).map (·.source.quotation) == (national59.drop 1).map (·.quote))
 #guard editions59.all fun e => (composition.modelAt e).any fun model =>
   let (body,units,act,_) := model.expected
   body == .object npcOrgId && units == units59 e && act == ⟨"cn.constitution.art59.compose"⟩
