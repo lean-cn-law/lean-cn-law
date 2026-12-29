@@ -1,5 +1,7 @@
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.OfficeVocabulary
 import CnLaw.Kernel.Organization
+import CnLaw.Kernel.Syntax.Tree.Nominal
+import CnLaw.Semantics.Constitution.History
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.Syntax.Model.ScopedMembers
 import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
@@ -197,12 +199,20 @@ inductive RemovalOperand where
   | position (office : Office)
 
 open CnLaw.Semantics.OrganizationAuthority CnLaw.Syntax
-open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
+open CnLaw.Semantics.Constitution.GeneralPrinciple (article1)
+
+/-- The country is the selected subject of the founding sentence.
+The office vocabulary alone cannot assign it an identity. -/
+private def countrySubject : Option CnLaw.Objects.ObjectId := do
+  let db ← (History.registryFor [article1]).toOption
+  let s ← (db.atEdition (article1.key `stateNature) .amended2018).toOption
+  let h ← (Static.query s `stateNature.subject).toOption
+  h.cursor.objectId.toOption
 
 @[legal_auxiliary "用具名机关身份检验职务所属，不决定罢免行为是否发生"]
 def officeBody (office : Office) : CnLaw.Objects.ObjectId :=
   match office with
-  | .president | .vicePresident => stateNature.subject
+  | .president | .vicePresident => countrySubject.get (by decide +kernel)
   | .premier | .vicePremier | .stateCouncillor | .minister | .commissionDirector
   | .auditorGeneral | .secretaryGeneral => stateCouncilOrgId
   | .militaryChair | .militaryMember => centralMilitaryCommissionOrgId
@@ -212,7 +222,7 @@ def officeBody (office : Office) : CnLaw.Objects.ObjectId :=
 
 @[legal_auxiliary "核对职务短语中的机关名称和已登记的稳定身份"]
 private def namedRemovalBody (word : String) : Option CnLaw.Objects.ObjectId :=
-  if word == "中华人民共和国" then some stateNature.subject
+  if word == "中华人民共和国" then countrySubject
   else stateCouncilNames.decode (α := CnLaw.Objects.ObjectId) word <|>
     centralMilitaryCommissionNames.decode (α := CnLaw.Objects.ObjectId) word <|>
     nationalSupervisionCommissionNames.decode (α := CnLaw.Objects.ObjectId) word <|>
