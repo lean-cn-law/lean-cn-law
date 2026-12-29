@@ -1841,7 +1841,8 @@ def _run_isolated_lean_compile(
             olean_root = td_path / "olean"
             olean_out = olean_root / olean_rel
             if downstream_rels and module_rel:
-                _populate_olean_symlink_overlay(
+                populate_overlay = partial(
+                    _populate_olean_symlink_overlay,
                     root / ".lake" / "build" / "lib" / "lean",
                     olean_root,
                     olean_rel,
@@ -1870,6 +1871,7 @@ def _run_isolated_lean_compile(
             if proc.returncode != 0 or not downstream_rels or not module_rel:
                 return proc.returncode, proc.stdout, None, "", []
 
+            populate_overlay()
             checked: list[str] = []
             for ds_rel in downstream_rels:
                 checked.append(ds_rel)

@@ -961,6 +961,101 @@ class DownstreamExecutionTests(unittest.TestCase):
         self.assertEqual((result["status"], result["kill_stage"]), ("KILLED", "downstream"))
         self.assertEqual(result["killed_by_declarations"], ["baselineDefense_certified"])
 
+    @unittest.skipIf(smc.os.name == "nt", "POSIX temporary library; WSL has its own compilation path")
+    def test_no_mirror_when_local_compile_ends_the_check(self) -> None:
+        ok = subprocess.CompletedProcess([], 0, "ok")
+        failed = subprocess.CompletedProcess([], 1, "local rejection")
+        for plan, response, expected in (
+            ([], ok, (0, "ok")),
+            (self.plan, failed, (1, "local rejection")),
+            (self.plan, subprocess.TimeoutExpired("lean", 90), (124, "timeout")),
+        ):
+            temp = tempfile.TemporaryDirectory(dir=self.root)
+            with (
+                self.subTest(expected=expected),
+                patch.object(tempfile, "TemporaryDirectory", return_value=temp),
+                patch.object(smc.subprocess, "run", side_effect=[response]) as run,
+                patch.object(smc, "_populate_olean_symlink_overlay") as mirror,
+            ):
+                result = smc._run_isolated_lean_compile(
+                    SAMPLE_LEAN, root=self.root, module_rel=self.module, downstream_rels=plan,
+                )
+                self.assertEqual(result, (*expected, None, "", []))
+                run.assert_called_once()
+                mirror.assert_not_called()
+                self.assertFalse(Path(temp.name).exists())
+
+    @unittest.skipIf(smc.os.name == "nt", "POSIX temporary library; WSL has its own compilation path")
+    def test_mirror_preserves_local_output_and_serves_all_downstream_attempts(self) -> None:
+        import shlex
+
+        lib = self.root / ".lake/build/lib/lean"
+        rel = Path(self.module).with_suffix(".olean")
+        stock = lib / rel
+        stock.parent.mkdir(parents=True)
+        sibling = stock.with_name("Other.olean")
+        private = stock.with_suffix(".olean.private")
+        for file in (stock, sibling, private):
+            file.write_bytes(b"original")
+        ok = subprocess.CompletedProcess([], 0, "ok")
+        failed = subprocess.CompletedProcess([], 1, "downstream rejection")
+
+        for first, expected in (
+            (failed, (self.plan[0], "downstream rejection", self.plan[:1])),
+            (ok, (None, "", self.plan)),
+        ):
+            temp = tempfile.TemporaryDirectory(dir=self.root)
+            overlay = Path(temp.name) / "olean"
+            output = overlay / rel
+
+            def compile_step(command, **kwargs):
+                args = shlex.split(command[-1])
+                if run.call_count == 1:
+                    # Only the importers need the mirror. Lean writes its own output first.
+                    mirror.assert_not_called()
+                    self.assertEqual(Path(args[args.index("-o") + 1]), output)
+                    with output.open("xb") as f:
+                        f.write(b"mutant")
+                    return ok
+                mirror.assert_called_once()
+                self.assertIn(str(overlay), args)
+                self.assertEqual(args[-1], self.plan[run.call_count - 2])
+                self.assertTrue((output.parent / sibling.name).samefile(sibling))
+                self.assertFalse((output.parent / private.name).exists())
+                self.assertFalse(output.samefile(stock))
+                self.assertEqual(output.read_bytes(), b"mutant")
+                return first if run.call_count == 2 else ok
+
+            with (
+                self.subTest(first=first.returncode),
+                patch.object(tempfile, "TemporaryDirectory", return_value=temp),
+                patch.object(smc.subprocess, "run", side_effect=compile_step) as run,
+                patch.object(smc, "_populate_olean_symlink_overlay", wraps=smc._populate_olean_symlink_overlay) as mirror,
+            ):
+                result = smc._run_isolated_lean_compile(
+                    SAMPLE_LEAN, root=self.root, module_rel=self.module, downstream_rels=self.plan,
+                )
+                self.assertEqual(result, (0, "ok", *expected))
+                self.assertEqual(run.call_count, 1 + len(expected[2]))
+                self.assertFalse(Path(temp.name).exists())
+                for file in (stock, sibling, private):
+                    self.assertEqual(file.read_bytes(), b"original")
+
+    @unittest.skipIf(smc.os.name == "nt", "POSIX temporary library; WSL has its own compilation path")
+    def test_mirror_error_stops_before_downstream_and_cleans_up(self) -> None:
+        temp = tempfile.TemporaryDirectory(dir=self.root)
+        with (
+            patch.object(tempfile, "TemporaryDirectory", return_value=temp),
+            patch.object(smc.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, "")) as run,
+            patch.object(smc, "_populate_olean_symlink_overlay", side_effect=OSError("mirror failed")),
+            self.assertRaisesRegex(OSError, "mirror failed"),
+        ):
+            smc._run_isolated_lean_compile(
+                SAMPLE_LEAN, root=self.root, module_rel=self.module, downstream_rels=self.plan,
+            )
+        run.assert_called_once()
+        self.assertFalse(Path(temp.name).exists())
+
     @unittest.skipIf(smc.os.name == "nt", "POSIX subprocess/overlay harness; WSL needs separate integration")
     def test_isolated_compile_records_attempts_and_stops_at_failure(self) -> None:
         ok = subprocess.CompletedProcess([], 0, "")
