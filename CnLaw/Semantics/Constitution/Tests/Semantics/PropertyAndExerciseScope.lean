@@ -15,12 +15,75 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivatePropert
 
 /-! Shared tests for exact land and property source scopes, relative duties,
     and authorization/exercise/compensation. Author modules do not import this test support. -/
-namespace CnLaw.Semantics.Constitution.Tests.Semantics.PropertyAndExerciseScope
+namespace CnLaw.Semantics.Constitution.Tests.PropertyAndExerciseScope
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static
 open CnLaw.Semantics.Constitution GeneralPrinciple EthnicRelations EconomicSystem CollectiveEconomy Land PrivateProperty
 open CnLaw.Semantics.Constitution.Tests.Sources
 private def inputLaws := [article1,article4,article6,article8,article10,PublicProperty.article12,article13]
 private def truth : List FactStatus := [.established,.negated,.undetermined]
+
+def qualifiedTransfer10 (e : Edition) : Option Bool := do
+  let db ← (History.registryFor [article10]).toOption
+  let s ← (db.atEdition (article10.key `prohibitLandTransfer) e).toOption
+  let q ← (query s `prohibitLandTransfer).toOption
+  let c ← q.conductCase.toOption
+  let actor : ObjectId := ⟨"actor"⟩
+  let parcel : ObjectId := ⟨"land"⟩
+  let keys := c.demands 1 actor parcel
+  let act ← keys.lookup `prohibitLandTransfer.transfer
+  let bad ← keys.lookup `prohibitLandTransfer.unlawful
+  let .relation who verb obj := act.role | none
+  guard (actor == who && parcel == obj &&
+    bad.role == .qualifiedRelation actor verb ⟨"cn.constitution.art10.unlawfulTransfer"⟩ parcel &&
+    bad.occurrence != act.occurrence)
+  let base := keys.filterMap fun (n,k) => if k == bad || k == act then none
+    else some (k,if n == `prohibitLandTransfer.person then FactStatus.established else .negated)
+  let status := fun a b => c.evaluate 1 actor (some parcel) ((act,a)::(bad,b)::base)
+  guard (truth.all fun a => truth.all fun b => status a b == a.and b)
+  for field in [`prohibitLandTransfer.encroach,`prohibitLandTransfer.sell] ++
+      (if e == .enacted1982 then [`prohibitLandTransfer.rental] else []) do
+    let another ← keys.lookup field
+    let other := base.map fun (k,v) => (k, if k == another then FactStatus.established else v)
+    guard (c.evaluate 1 actor (some parcel) ((bad,.negated)::other) == .established)
+  let wrong := [{bad with instanceId := 2},
+    {bad with role := .qualifiedRelation parcel verb ⟨"cn.constitution.art10.unlawfulTransfer"⟩ parcel},
+    {bad with role := .qualifiedRelation actor verb ⟨"cn.constitution.art10.unlawfulTransfer"⟩ actor},
+    {bad with role := .qualifiedRelation actor actor ⟨"cn.constitution.art10.unlawfulTransfer"⟩ parcel}]
+  return wrong.all fun k => c.evaluate 1 actor (some parcel)
+    ((k,.established)::(act,.established)::base) == .undetermined
+
+def protected13 (e : Edition) : Option Bool := do
+  let db ← (History.registryFor inputLaws).toOption
+  let s ← (db.atEdition (article13.key `protectInheritance) e).toOption
+  let h ← (query s `protectInheritance.protectAction).toOption
+  let p ← h.cursor.predication.toOption
+  let ts ← p.targets.toOption
+  let modern := [Edition.amended2004,.amended2018].contains e
+  let actor : ObjectId := ⟨"cn-prc"⟩
+  let holder : ObjectId := ⟨"holder"⟩
+  let item : ObjectId := ⟨"item"⟩
+  guard (ts.length == if modern then 2 else 1)
+  for t in ts do
+    let d ← (t.statutoryDemand 1 holder item).toOption
+    let .association _ target _ := d.subjectMatter.role | none
+    let property := target == ⟨"cn.constitution.art13.privatePropertyRight"⟩
+    guard (d.principal == actor && d.authority.role == .applicability
+      ⟨"cn.constitution.art13.statuteForProtectedClaims"⟩ (some ⟨"cn.constitution.art13.protectionLegalBasis"⟩)
+      ⟨"cn.constitution.art13.protectCitizensClaims"⟩ holder item)
+    let [citizen] := d.restrictions.filter (·.role == .association holder ⟨"cn.constitution.citizen"⟩ item) | none
+    let assets := d.restrictions.filter (·.role == .association holder
+      ⟨"cn.constitution.art13.privatePropertyOfCitizens"⟩ item)
+    guard (d.restrictions.length == assets.length + 1 && assets.length == if !modern || property then 1 else 0)
+    guard (truth.all fun c => truth.all fun a => truth.all fun b => truth.all fun r =>
+      let facts := [(citizen,c),(d.authority,b),(d.subjectMatter,r)] ++ assets.map (·,a)
+      d.evaluate actor facts == (c.and b).and (if !modern || property then a.and r else r))
+    let good := ((d.subjectMatter :: d.restrictions).map (·,FactStatus.established))
+    guard (d.evaluate holder ((d.authority,.established)::good) == .negated)
+    for (event,who,obj) in [(2,holder,item),(1,actor,item),(1,holder,actor)] do
+      let wrong ← (t.statutoryDemand event who obj).toOption
+      guard (d.evaluate actor ((wrong.authority,.established)::good) == .undetermined)
+  return true
+
 def landOwnership10 (e : Edition) : Bool := (show Option Bool from do
   let db ← (History.registryFor inputLaws).toOption
   let city ← (db.atEdition (article10.key `urbanLand) e).toOption
@@ -275,4 +338,4 @@ def exercise10and13 (e : Edition) (land : Bool) : Bool := (show Option Bool from
         let other ← (p.demands {observedCase with mode := alternate}).toOption
         guard ((d.evaluate ((other.performed,.established)::good)).exercised == .undetermined)
   return true).getD false
-end CnLaw.Semantics.Constitution.Tests.Semantics.PropertyAndExerciseScope
+end CnLaw.Semantics.Constitution.Tests.PropertyAndExerciseScope

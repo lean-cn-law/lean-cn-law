@@ -249,7 +249,7 @@ formalized_article article10
               model rental : ObjectId := ⟨"cn.constitution.art10.rental"⟩ =>
                   { explanation := "旧版在禁止动作中另列出租；新版不在此单列。" }
         | CCONJ "或者" .any, { explanation := "任一被禁止行为均可满足行为条件，末项另须非法。" }
-        | VERB .conj as otherMeans  -- AI 层级原文：动词短语｜以其他形式非法转让
+        | VERB .conj condition  -- AI 层级原文：动词短语｜以其他形式非法转让
           | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜以其他形式
             | ADP "以",
                   { explanation := "其他形式只限定转让。" }
@@ -355,10 +355,11 @@ end CnLaw.Semantics.Constitution.Land
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.Tests.Semantics.PropertyAndExerciseScope
 open CnLaw.Semantics.Constitution
-open CnLaw.Semantics.Constitution.Tests.Semantics.PropertyAndExerciseScope
+open CnLaw.Semantics.Constitution.Tests.PropertyAndExerciseScope
 open CnLaw.Semantics.Constitution.Land CnLaw.Semantics.Constitution.Tests.Sources
 #guard History.supportedEditions.all landOwnership10
 #guard History.supportedEditions.all landUse10
+#guard History.supportedEditions.all fun e => qualifiedTransfer10 e == some true
 #guard History.supportedEditions.all permits
 #guard History.supportedEditions.all fun e => exercise10and13 e true
 #guard (HistoricalCorpus.checkedSites sources10and13 article10).any (·.length == 35)
