@@ -167,29 +167,57 @@ def BoundTarget.scopedDemand (t : BoundTarget s) (event : T) : Except Failure (S
     ⟨site,prescribes.id,event,.relation (← law.objectId) (← prescribes.objectId) limit⟩,
     ⟨site,t.member.id,event,.withinScope limit (← t.frame.predicate.objectId) member⟩⟩
 
+/-- A category is not a particular actor. An explicitly conditioned
+qualifier narrows the class, including through an edition-bound term. -/
+private def declaredClass (n : Cursor s) : Except Failure (ObjectId × ObjectId) := do
+  let some input := n.node.row.input | throw .missingEvidence
+  let category ← (← n.nominalHead).objectId
+  let hit ← query s input
+  if hit.id == (← n.nominalHead).id then return (category,category)
+  if let some modifier ← n.nominalModifier .amod then
+    unless modifier.node.start ≤ hit.id && hit.id ≤ modifier.id do throw .wrongSource
+    return (category,← hit.cursor.objectId)
+  throw .wrongSource
+
+private def Cursor.subjectClassIds (n : Cursor s) :
+    Except Failure (Option (ObjectId × ObjectId)) := do
+  let uses := n.node.row.grammar.references.filterMap fun link =>
+    match link with | .exported name => some name | _ => none
+  match uses with
+  | [] => if n.node.row.input.isSome then return some (← declaredClass n) else return none
+  | [name] =>
+    let origin := (← n.resolve name).origin
+    if origin.node.row.input.isSome then return some (← declaredClass origin)
+    return none
+  | _ => throw .conflict
+
+def Cursor.membershipKey (n : Cursor s) (event : T) (actor : ObjectId) :
+    Except Failure (FactKey T) := do
+  let some (category,kind) ← n.subjectClassIds | throw .missingEvidence
+  return ⟨s.record.site,n.id,event,.membership actor category kind⟩
+
 /-- An activity in a statutory range needs a qualifying subject, an
 applicable prescription, and coverage of this particular activity.
 None of these attest that the activity has already occurred. -/
 def Activity.scopedDemand (a : Activity s) (event : T) (actor : ObjectId) :
     Except Failure (ScopedDemand T) := do
-  unless a.modal.modality == some .permission && a.predicate.node.row.input.isNone &&
+  unless [some NKind.permission,some .right].contains a.modal.modality && a.predicate.node.row.input.isNone &&
       a.subject.node.row.input.isSome do throw .wrongSource
   let [scope] := a.distributed | throw .missingField
   let g := scope.node.row.grammar
-  unless g.category == .lex .ADP && g.dependency == some .obl &&
-      scope.node.row.input.isSome do throw .wrongSource
-  let some parts := scope.children | throw .invalidTree
-  let [range] := parts.filter (·.node.row.grammar.category != .lex .ADP) | throw .conflict
+  unless g.category == .lex .ADP && g.dependency == some .obl do throw .wrongSource
+  let some (_,range) := scope.adposition .obl | throw .wrongSource
+  unless scope.node.row.input.isSome != range.node.row.input.isSome do throw .wrongSource
   unless range.node.row.grammar.category == .lex .NOUN &&
       range.node.row.grammar.dependency == some .obl &&
       range.operation.toOption == some .inProvision do throw .wrongSource
   let some modifier ← range.nominalModifier .nmod | throw .missingField
   let prescription ← modifier.nominalHead
   let some law ← modifier.nominalModifier .nmod | throw .missingField
-  let category ← (← a.subject.nominalHead).objectId
+  let membership ← a.subject.membershipKey event actor
   let limit ← (← range.nominalHead).objectId
   let site := s.record.site
-  return ⟨⟨site,a.subject.id,event,.membership actor category category⟩,
+  return ⟨membership,
     ⟨site,prescription.id,event,.relation (← law.objectId) (← prescription.objectId) limit⟩,
     ⟨site,a.predicate.id,event,.withinScope limit (← a.predicate.objectId) actor⟩⟩
 
@@ -222,8 +250,8 @@ structure StatutoryDemand (T : Type) where
   subjectMatter : FactKey T
   restrictions : List (FactKey T)
 
-def BoundTarget.statutoryDemand (t : BoundTarget s) (event : T) (holder item : ObjectId) :
-    Except Failure (StatutoryDemand T) := do
+def BoundTarget.statutoryDemand (t : BoundTarget s) (event : T) (holder item : ObjectId)
+    (member : Option ObjectId := none) : Except Failure (StatutoryDemand T) := do
   unless t.frame.modality == some .duty do throw .wrongSource
   let [scope] := t.modifiers.filter (·.node.row.grammar.category == .lex .ADP)
     | throw .missingEvidence
@@ -246,9 +274,15 @@ def BoundTarget.statutoryDemand (t : BoundTarget s) (event : T) (holder item : O
     let some id := head.identity | throw .missingEvidence
     return (⟨site,head.id,event,.association holder id item⟩ : FactKey T)
   let head ← t.member.nominalHead
-  return ⟨← t.frame.subject.objectId,
+  let (principal,required) ← match ← t.frame.subject.subjectClassIds, member with
+    | none, none => do pure (← t.frame.subject.objectId,restrictions)
+    | some (category,kind), some actor =>
+      if actor == category || actor == kind || actor != holder then throw .wrongSource
+      pure (actor,⟨site,t.frame.subject.id,event,.membership actor category kind⟩ :: restrictions)
+    | _, _ => throw .missingEvidence
+  return ⟨principal,
     ⟨site,basis.id,event,.applicability law provision operation holder item⟩,
-    ⟨site,head.id,event,.association holder (← head.objectId) item⟩,restrictions⟩
+    ⟨site,head.id,event,.association holder (← head.objectId) item⟩,required⟩
 
 omit [DecidableEq E] in
 def StatutoryDemand.evaluate [DecidableEq T] (d : StatutoryDemand T)
