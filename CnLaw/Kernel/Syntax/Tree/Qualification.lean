@@ -209,4 +209,66 @@ def Cursor.assessClassification (definition subject category : Cursor s)
   let status := FactStatus.all (scope.reverse.map fun feature => observe feature subject)
   return (status, if status == .established then some value else none)
 
+/-- One condition input at its actual occurrence. A class observation and
+a transitive action require different evidence even if their IDs agree. -/
+structure ConductInput (s : Selected db key) where
+  private mk ::
+  field : Lean.Name
+  occurrence : Cursor s
+  meaning : ObjectId
+  action : Bool
+
+structure ConductCase (s : Selected db key) where
+  private mk ::
+  condition : CompiledCondition Facts
+  inputs : List (ConductInput s)
+
+omit [DecidableEq E] in
+/-- Reuse the native condition plan. All action branches must agree on
+the participants and the exact modal occurrence. A different independent
+clause or an unrelated observation cannot enter the same case. -/
+def Hit.conductCase {name : Lean.Name} (hit : Hit s name) : Except Failure (ConductCase s) := do
+  let .ok plan := interpret hit | throw .invalidTree
+  let mut common : Option (Predication s) := none
+  let inputs ← plan.inputs.mapM fun field => do
+    let c := (← query s field).cursor
+    unless hit.node.start ≤ c.id && c.id ≤ hit.id do throw .wrongSource
+    let some id := c.identity | throw .missingEvidence
+    let action := c.node.row.grammar.category == .lex .VERB
+    return (⟨field,c,id,action⟩ : ConductInput s)
+  for input in inputs do
+    unless input.action do continue
+    let p ← input.occurrence.predication
+    let some modal := p.modal | throw .missingEvidence
+    unless hit.node.start ≤ modal.id && modal.id ≤ hit.id do throw .wrongSource
+    if let some first := common then
+      unless first.subject.id == p.subject.id && first.object.id == p.object.id &&
+          first.modal.map (·.id) == some modal.id do throw .conflict
+    common := some p
+  let some p := common | throw .missingField
+  for input in inputs do
+    if input.action then continue
+    let i := input.occurrence.id
+    unless (p.subject.node.start ≤ i && i ≤ p.subject.id) ||
+        (p.object.node.start ≤ i && i ≤ p.object.id) do throw .wrongSource
+  return ⟨plan,inputs⟩
+
+omit [DecidableEq E] in
+def ConductCase.demands (c : ConductCase s) (event : T) (actor item : ObjectId) :
+    List (Lean.Name × FactKey T) :=
+  c.inputs.map fun input =>
+    let role := if input.action then FactRole.relation actor input.meaning item
+      else FactRole.association actor input.meaning item
+    (input.field,⟨s.record.site,input.occurrence.id,event,role⟩)
+
+omit [DecidableEq E] in
+def ConductCase.evaluate [DecidableEq T] (c : ConductCase s) (event : T)
+    (actor : ObjectId) (item : Option ObjectId) (facts : Observations T) : FactStatus :=
+  match item with
+  | none => .undetermined
+  | some target =>
+    let keys := c.demands event actor target
+    c.condition.evaluate fun field =>
+      ((keys.lookup field).map (·.read facts)).getD .undetermined
+
 end CnLaw.Syntax.Static
