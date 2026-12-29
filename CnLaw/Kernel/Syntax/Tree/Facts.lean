@@ -21,6 +21,7 @@ inductive FactRole where
   | membership (person body role : ObjectId)
   | association (person category item : ObjectId)
   | interference (event person category : ObjectId) (particular : Option ObjectId)
+  | performance (person verb : ObjectId) (actor : Objects.ObjectRef)
   | holding (person verb : ObjectId) (category : Option Objects.ObjectRef)
   | assessment (body group standard : ObjectId)
   deriving DecidableEq

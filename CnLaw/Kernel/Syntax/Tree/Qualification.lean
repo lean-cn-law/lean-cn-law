@@ -492,4 +492,84 @@ theorem incident_iff (p : PositionScope s) [DecidableEq T] (event : T)
 end PositionScope
 
 
+/-- An observation of a procedural step is attributed to the actor of
+its own clause and concerns the same person and event as the main act. -/
+structure ProcedureStep (s : Selected db key) where
+  private mk ::
+  input : Lean.Name
+  predicate : Cursor s
+  action : ObjectId
+  actor : ObjectRef
+
+structure Procedure (s : Selected db key) where
+  private mk ::
+  subject : Cursor s
+  focus : Cursor s
+  kind : NKind
+  action : ObjectId
+  steps : List (ProcedureStep s)
+  plan : CompiledCondition Facts
+
+/-- A marked conditional precedes a single normative predicate. Read
+only the plan's actual observations, preserving grouping and negation. -/
+def Hit.procedure {name : Lean.Name} (root : Hit s name) : Except Failure (Procedure s) := do
+  unless root.node.row.grammar.category == .S do throw .wrongSource
+  let some subject := root.cursor.role .nsubj | throw .missingEvidence
+  let some parts := root.cursor.children | throw .invalidTree
+  let [body] := parts.filter (fun p => p.node.row.grammar.category == .lex .VERB &&
+    p.node.row.grammar.dependency.isNone && !p.node.row.grammar.adjunction) | throw .wrongSource
+  let some branches := body.children | throw .invalidTree
+  let [condition,focus] := branches.filter (·.node.row.grammar.category != .lex .PUNCT)
+    | throw .wrongSource
+  unless condition.node.row.grammar.link == some .conditional &&
+    condition.node.row.grammar.category == .S && focus.node.row.grammar.category == .lex .VERB &&
+    !focus.node.row.grammar.adjunction && focus.node.row.grammar.dependency.isNone do throw .wrongSource
+  let some kind := focus.modality | throw .missingField
+  unless focus.normativeOperator do throw .wrongSource
+  let some words := focus.children | throw .invalidTree
+  let [act] := words.filter (·.node.row.grammar.category == .lex .VERB) | throw .conflict
+  unless act.node.children.isEmpty && act.node.row.grammar.dependency.isNone do throw .wrongSource
+  let .ok plan := interpret root | throw .wrongSource
+  if plan.inputs.isEmpty then throw .missingEvidence
+  let steps ← plan.inputs.mapM fun input => do
+    let predicate := (← query s input).cursor
+    unless includes condition predicate do throw .wrongSource
+    let actor ← predicate.conditionSubject
+    unless includes condition actor do throw .wrongSource
+    let binding ← actor.bound
+    let who ← match binding.referent with
+      | some .unidentified => throw .missingEvidence
+      | some ref => pure ref
+      | none => pure (.object (← actor.objectId))
+    return ProcedureStep.mk input predicate (← predicate.objectId) who
+  return ⟨subject,act,kind,← act.objectId,steps,plan⟩
+
+namespace Procedure
+
+omit [DecidableEq E] in
+def demands (p : Procedure s) (event : T) (person : ObjectId) : List (Lean.Name × FactKey T) :=
+  p.steps.map fun step => (step.input,⟨s.record.site,step.predicate.id,event,
+    .performance person step.action step.actor⟩)
+
+omit [DecidableEq E] in
+def rule (p : Procedure s) [DecidableEq T] (event : T) (person : ObjectId)
+    (scope eligible occurrence : FactStatus) :
+    RulePair.Rule (Observations T) (NKind × ObjectId) FactStatus :=
+  let keys := p.demands event person
+  let bound := p.plan.contramap fun (facts : Observations T) field =>
+    ((keys.lookup field).map (·.read facts)).getD .undetermined
+  bound.toRule (p.kind,p.action) (fun _ => [scope,eligible,occurrence])
+
+omit [DecidableEq E] in
+/-- The occurrence is an independent premise, even when all procedural
+steps are known. No completed procedure by itself supplies a permission. -/
+theorem active (p : Procedure s) [DecidableEq T] (event : T) (person : ObjectId)
+    (scope eligible occurrence : FactStatus) (facts : Observations T) :
+    (p.rule event person scope eligible occurrence).activeStatus facts =
+      scope.and (eligible.and (occurrence.and (p.plan.evaluate fun field =>
+        (((p.demands event person).lookup field).map (·.read facts)).getD .undetermined))) := by
+  exact FactStatus.and_established _
+
+end Procedure
+
 end CnLaw.Syntax.Static

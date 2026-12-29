@@ -23,6 +23,13 @@ private def annotatedModal (c : Cursor s) : Bool :=
   (c.node.row.value.isSome || c.node.row.grammar.references.any
     (fun link => match link with | .alias .. => true | _ => false)) && c.modality.isSome
 
+/-- Only an explicitly marked operator can govern an independent clause. -/
+def Cursor.normativeOperator (c : Cursor s) : Bool :=
+  annotatedModal c &&
+    c.modality.any (fun kind => match kind with
+      | .prohibition | .duty | .right | .permission | .power => true
+      | .exemption | .definition | .penalty | .effect | .procedure | .purpose | .other => false)
+
 /-- A normative operator and the parties on its own side of the clause
 boundary. A statutory adjunct belongs to the issuing authority alone. -/
 structure GoverningModal (s : Selected db key) where
@@ -50,10 +57,7 @@ private def governingModal (clause : Cursor s) : Option (GoverningModal s) := do
     | _ => none
   let h := head.node.row.grammar
   guard (body.id == clause.id && h.category == .lex .VERB && h.dependency.isNone &&
-    !h.adjunction && head.node.children.isEmpty && annotatedModal head &&
-    head.modality.any (fun kind => match kind with
-      | .prohibition | .duty | .right | .permission | .power => true
-      | .exemption | .definition | .penalty | .effect | .procedure | .purpose | .other => false))
+    !h.adjunction && head.node.children.isEmpty && head.normativeOperator)
   let host ← matrix.parent?
   let actors := (← host.children).filter (·.node.row.grammar.dependency == some .nsubj)
   guard (host.node.row.grammar.category == .S && actors.length ≤ 1)
@@ -142,6 +146,14 @@ private def predicatePath {α : Type} (verb : Cursor s)
     | _ => throw .conflict
     current := parent
   throw .invalidTree
+
+/-- Resolve a condition predicate's own explicit actor. A higher clause
+cannot supply a missing actor or pass through another normative operator. -/
+def Cursor.conditionSubject (verb : Cursor s) : Except Failure (Cursor s) :=
+  predicatePath verb fun subject _ modal _ controller => do
+    unless modal.isNone && controller.isNone do throw .wrongSource
+    let some actor := subject | throw .missingEvidence
+    return actor
 
 def Cursor.openComplement (verb : Cursor s) : Except Failure (OpenComplement s) :=
   predicatePath verb fun subject object _ _ parent => do
