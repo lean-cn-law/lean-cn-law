@@ -20,7 +20,10 @@ import CnLaw.Semantics.CivilCommercial.Family.CustodySupportModification
   承诺逐笔计算欠付余额；未成年 / 不能独立生活的成年子女为请求主体，子女成年且能独立生活后，
   余额不消灭，请求主体转为直接抚养方。
 - **新增请求层**：`CustodySupportModification.evalSupportModification`（解释（一）第 58 条）
-  核验子女请求增加抚养费的法定情形；新增差额是面向未来的增量，与既往到期欠款是不同层次。
+  核验子女请求增加抚养费的法定情形；该结论仅为第 58 条单项条件测算，是否产生本案新增给付仍须先
+  看请求基础分量（`request = .noException` 时不得把 `mod = .supported` 当作新增给付结论）。
+  新增差额与既往到期欠款是不同层次；本专题采用面向未来的测算口径，第 58 条与既有数值定理
+  本身不锁定起算时间。
 
 计量口径：金额一律为整数“分”（1 元 = 100 分）；收入基数、拟定数额、原定 / 请求数额、
 欠款到期额与实付额均以 `Option Nat` 或既有账户字段承载，未查明时保持待核定，不静默归零。
@@ -47,7 +50,8 @@ structure CohesionCase where
   custodyChangeRequestedForInability : Bool
   /-- 第 49 条比例核验要素。 -/
   ratio : ChildSupportCase
-  /-- 既有承诺及既往欠款账户（`none` 表示不存在有效承诺）。 -/
+  /-- 既有承诺及既往欠款账户（`none` 仅表示不存在有效承诺；只有到期额与实付额均已查明才能
+  构造 `Account`，金额未知时不得以 `none` 或 0 代替，本桥接不调用欠款分支而保留待核）。 -/
   account : Option Account
   /-- 第 58 条增加抚养费请求要素。 -/
   mod : SupportModCase
@@ -63,7 +67,7 @@ structure CohesionVerdict where
   ratio : SupportRatioVerdict
   /-- 既往欠款余额及请求主体。 -/
   arrears : Option (Claimant × Nat)
-  /-- 第 58 条增额请求结论。 -/
+  /-- 第 58 条增额请求的单项条件测算结论（不是本案新增给付结论；是否产生新请求须先看 `request`）。 -/
   mod : SupportModVerdict
   deriving DecidableEq
 
@@ -75,7 +79,7 @@ def cohesionModel : LegalModel (CohesionCase → CohesionVerdict) :=
        ⟨⟨.registered "civil_code_family_interp2", "2024-11-25", .ordinary 17, "1"⟩,
          "离婚后，不直接抚养子女一方未按照离婚协议约定或者以其他方式作出的承诺给付抚养费，未成年子女或者不能独立生活的成年子女请求其支付欠付的抚养费的，人民法院应予支持。"⟩
      methods := [.literal, .systematic]
-     conclusion := "同一离婚后案件上，请求基础、比例裁量、既往欠款余额与增加抚养费请求分别核定；既往欠款独立于新增增额，成年且能独立生活后余额不消灭、请求主体转为直接抚养方。"
+     conclusion := "同一离婚后案件上，请求基础、比例裁量、既往欠款余额与第58条单项条件测算分别核定；`mod` 不是本案新增给付结论，须先看 `request`；既往欠款独立于新增增额，成年且能独立生活后余额不消灭、请求主体转为直接抚养方。"
      scopeNote := "仅衔接既有三个语义模型的结论边界，不重复各模型的三态事实认定、比例裁量与个案酌定；未查明的收入、数额保留待核定，不静默归零。"
      supporting := [
        ⟨⟨⟨.registered "civil_code_family_interp2", "2024-11-25", .ordinary 17, "2"⟩,
@@ -91,7 +95,7 @@ def cohesionModel : LegalModel (CohesionCase → CohesionVerdict) :=
            "具有下列情形之一，子女要求有负担能力的父或者母增加抚养费的，人民法院应予支持："⟩,
          .relatedProvision, "第 58 条新增增额是面向未来的正向增量，与既往欠款层次不同。"⟩
      ]
-     assumptions := ["比例区间与增额情形均为裁量或法定要件，本模型只衔接边界，不替代个案酌定。"]
+     assumptions := ["比例区间与增额情形均为裁量或法定要件，本模型只衔接边界，不替代个案酌定。", "`account = none` 仅表示无有效承诺；到期额或实付额未知时不得以 `none` 或 0 代入 `Account`，应保留待核而不调用欠款分支。", "第58条数值结论采用面向未来的测算口径，条文与既有数值定理本身不确定起算时间。"]
      externalFacts := ["子女身份、离婚后情势变化、收入与拟定数额、既有承诺及到期实付、患病上学或其他正当理由均待个案查明。"] },
     fun c =>
       ⟨childRequest c.child c.changes,
@@ -141,7 +145,8 @@ theorem supported_increase_implies_positive_delta (c : CohesionCase)
   ⟨rfl, (art58_supported_implies_ability_and_increase c.mod h).2⟩
 
 /-- 既往欠款余额（到期额减实付额）与新增抚养费差额（请求额减原定额）是不同层次的数量：
-    前者独立于增加请求成立与否，后者仅在第 58 条获支持时为正。 -/
+    前者独立于增加请求成立与否；获第 58 条支持则请求额高于原定额（反向不成立，无负担能力时
+    差额为正仍不获支持）；第 58 条数值定理不确定起算时间，本专题采面向未来测算口径。 -/
 theorem arrears_and_increase_are_distinct (c : CohesionCase) (a : Account) (who : Claimant) (n : Nat)
     (harr : arrears c.child (some a) = some (who, n))
     (hmod : evalSupportModification c.mod = .supported) :
@@ -255,15 +260,16 @@ theorem further_payment_reduces_balance (c : CohesionCase) (a : Account) (who : 
 /-! ## 六、整合算例 -/
 
 /-- 场景一（未成年子女 · 第 16 条但书成立 · 一般比例内 · 既往部分履行 · 第 58 条获支持）：
-    请求基础进入金额评估，一般比例核验通过；既有承诺欠款 200,000 分由子女请求；
-    增加请求的正向增量与既往余额分别核定。 -/
+    请求基础进入金额评估，一般比例核验通过；另一笔已到期承诺（`.otherPromise`）欠款 200,000 分
+    由子女请求；第 58 条单项测算的正向增量与既往余额分别核定。这里的 `.otherPromise` 与
+    `mod` 的 `200000/250000` 是独立期间或另一笔承诺的测试值，不与第 16 条原免付约定同期并存。 -/
 theorem cohesion_minor_integrated_concrete :
     let case : CohesionCase :=
       { child := .minor
         changes := ⟨true, true, false, false⟩
         custodyChangeRequestedForInability := false
         ratio := ⟨.fixedMonthly, 1, some 1000000, some 250000, false⟩
-        account := some ⟨.divorceAgreement, 300000, 100000⟩
+        account := some ⟨.otherPromise, 300000, 100000⟩
         mod := ⟨some true, some 200000, some 250000, some 300000, false, none, false⟩ }
     (cohesionModel.expected case).request = .assessAmount ∧
     (cohesionModel.expected case).ratio = .withinGeneralRatio ∧
@@ -271,18 +277,23 @@ theorem cohesion_minor_integrated_concrete :
     (cohesionModel.expected case).arrears = some (.child, 200000) := by
   decide
 
-/-- 场景二（已成年且能独立生活 · 既往欠款存续）：新请求不被支持，同一笔既往余额
-    200,000 分由直接抚养方请求，余额不变。 -/
+/-- 场景二（已成年且能独立生活 · 既往欠款存续）：第 16 条新请求不被支持（`request = .noException`），
+    一般比例核验通过，另一笔已到期承诺（`.otherPromise`）的既往余额 200,000 分由直接抚养方请求、
+    余额不变；`mod = .supported` 仅为第 58 条单项条件测算，本案不存在新增请求基础，故不得据此
+    认定对成年独立子女产生新的给付义务。`account` 与 `mod` 的 `200000/250000` 是独立期间或
+    另一笔承诺的测试值，不与第 16 条原免付约定同期并存。 -/
 theorem cohesion_independent_adult_integrated_concrete :
     let case : CohesionCase :=
       { child := .independentAdult
         changes := ⟨true, true, false, false⟩
         custodyChangeRequestedForInability := false
         ratio := ⟨.fixedMonthly, 1, some 1000000, some 250000, false⟩
-        account := some ⟨.divorceAgreement, 300000, 100000⟩
+        account := some ⟨.otherPromise, 300000, 100000⟩
         mod := ⟨some true, some 200000, some 250000, some 300000, false, none, false⟩ }
     (cohesionModel.expected case).request = .noException ∧
-    (cohesionModel.expected case).arrears = some (.directCarer, 200000) := by
+    (cohesionModel.expected case).ratio = .withinGeneralRatio ∧
+    (cohesionModel.expected case).arrears = some (.directCarer, 200000) ∧
+    (cohesionModel.expected case).mod = .supported := by
   decide
 
 end CnLaw.Semantics.ChildSupportCohesion

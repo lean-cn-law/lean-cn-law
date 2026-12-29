@@ -7,13 +7,13 @@
 | 法条联动 | 三层边界与衔接结论 | 核心定理 |
 |---|---|---|
 | 解释二第十六条 ↔ 民法典第一千零六十七、一千零八十五条 | 已成年且能独立生活的子女不再产生新的法定抚养费请求；第 16 条但书路径不支持新请求 | `independent_adult_no_new_claim` |
-| 解释一第四十九条 | 收入基数或拟定数额尚未查明时返回待核定；待核定结论既不等于无子女义务，也不锁定一般比例内、一般比例外或特殊情况调整档位，未知事实不得被静默当作已支付或零额度 | `missing_data_does_not_fix_amount` |
-| 解释二第十七条（既往欠款层） | 既往欠款以存在有效承诺为前提，不依赖第 58 条增加请求是否成立；无承诺不产生欠款余额，既有承诺存在到期欠款时余额独立存在 | `supported_increase_does_not_create_arrears`、`arrears_do_not_require_an_increase` |
-| 解释一第五十八条（新增请求层） ↔ 解释二第十七条 | 第 58 条获支持的增加请求恒为面向未来的正向增量（请求额严格高于原定额）；既往欠款余额为到期额减实付额，二者是不同层次的数量，新增差额不冲抵既往欠款、既往余额也不构成增加请求的前提 | `supported_increase_implies_positive_delta`、`arrears_and_increase_are_distinct` |
-| 解释一第四十九条第三、四款 | 存在特殊情况且两项数额查明时允许适当提高或降低比例；一般比例区间只是裁量参考，不是无条件刚性义务 | `special_circumstance_permits_adjustment`、`rigid_general_ratio_rule_fails` |
+| 解释一第四十九条 | 子女数大于零且收入基数或拟定数额尚未查明时返回待核定；待核定结论既不等于无子女义务，也不锁定一般比例内、一般比例外或特殊情况调整档位，未知事实不得被静默当作已支付或零额度 | `missing_data_does_not_fix_amount` |
+| 解释二第十七条（既往欠款层） | 既往欠款以存在有效承诺为前提，不依赖第 58 条增加请求是否成立；`account = none` 仅表示无有效承诺，只有到期额与实付额均已查明才可构造 `Account` 并调用欠款分支，金额未知时保留待核、不得以 `none` 或 0 代替；无承诺不产生欠款余额，既有承诺存在到期欠款时余额独立存在 | `supported_increase_does_not_create_arrears`、`arrears_do_not_require_an_increase` |
+| 解释一第五十八条（新增请求层） ↔ 解释二第十七条 | 获第 58 条支持则请求额严格高于原定额（反向不成立：无负担能力时差额为正仍不获支持）；该数值结论采用面向未来测算口径，条文与既有数值定理本身不确定起算时间；既往欠款余额为到期额减实付额，二者层次不同，新增差额不冲抵既往欠款、既往余额也不构成增加请求的前提 | `supported_increase_implies_positive_delta`、`arrears_and_increase_are_distinct` |
+| 解释一第四十九条第三、四款 | 子女数大于零、存在特殊情况且两项数额查明时允许适当提高或降低比例；一般比例区间只是裁量参考，不是无条件刚性义务 | `special_circumstance_permits_adjustment`、`rigid_general_ratio_rule_fails` |
 | 解释二第十七条第一、二款 | 未成年或不能独立生活的成年子女侧的既往欠款余额，在子女成年且能独立生活后余额不变、请求主体转为直接抚养方；既有到期债务不随成年或身份变化消灭；请求主体随子女身份三态确定 | `arrears_survive_adulthood`、`arrears_claimant_is_child_when_minor_or_dependent` |
 | 解释二第十七条（余额守恒与续付） | 余额为正且实付额与余额之和等于到期额；实付达到或超过到期额即无余额；追加实付小于余额时等额减少，达到或超过余额后不再有欠款余额 | `arrears_balance_conserved`、`no_overpayment_iff`、`further_payment_reduces_balance` |
-| 跨层整合算例 | 未成年子女场景：请求基础进入金额评估、一般比例核验通过、既往部分履行欠款由子女请求、增加请求正向增量与既往余额分别核定；成年独立子女场景：新请求不被支持，同一笔既往余额由直接抚养方请求且余额不变 | `cohesion_minor_integrated_concrete`、`cohesion_independent_adult_integrated_concrete` |
+| 跨层整合算例 | 未成年子女场景：请求基础进入金额评估、一般比例核验通过、另一笔已到期承诺（`.otherPromise`）部分履行欠款由子女请求、第 58 条单项测算与既往余额分别核定；成年独立子女场景四分量齐备：`request = .noException`、`ratio = .withinGeneralRatio`、`arrears = some (.directCarer, 200000)`、`mod = .supported`（仅第 58 条单项条件测算，本案无新增请求基础，不得当作新增给付结论）；两场景的账户与原定额均系独立期间或另一笔承诺测试值，不与第 16 条原免付约定同期并存 | `cohesion_minor_integrated_concrete`、`cohesion_independent_adult_integrated_concrete` |
 
 **典型算例与规范定性说明**：
 
