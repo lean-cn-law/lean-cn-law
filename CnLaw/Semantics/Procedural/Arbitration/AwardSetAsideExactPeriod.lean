@@ -2,14 +2,14 @@ import CnLaw.Kernel.StatutoryHolidayCalendar
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Shared.GregorianPeriodBounds
 import CnLaw.Semantics.Procedural.Arbitration.AwardSetAside
+import CnLaw.Semantics.Procedural.Arbitration.ForeignReview
 
 /-!
 # CnLaw.Semantics.Procedural.Arbitration.AwardSetAsideExactPeriod
 
 Topic-level exact Gregorian + `StatutoryHolidayCalendar` adapter for Arbitration Law (2025)
 Arts. 72–73 and legacy Art. 59 (`AwardSetAside.lean`, tracking `#2260`).
-Imports only `CnLaw.Kernel.*`, `CnLaw.Semantics.Shared.GregorianPeriodBounds`, and
-`CnLaw.Semantics.Procedural.Arbitration.AwardSetAside` (zero CivilCommercial dependencies).
+Extends the raw deadline in `Arbitration.ForeignReview` with a separate holiday adjustment.
 -/
 
 namespace CnLaw.Semantics.ExactPeriodRetrospectiveBridge
@@ -191,6 +191,16 @@ theorem art72_exact_window_fields
       } := by
   unfold setAsideWindowExactModel setAsideWindowExactInput
   simp [optionYmdValid, hr, ha, hraw, hadj]
+
+/-- The raw deadline for Art. 72 agrees with ForeignReview for all receipts,
+including invalid dates. The calendar only matters at the later adjustment step. -/
+theorem art72_raw_end_agrees_with_foreign_review (cal : StatutoryHolidayCalendar) (r : Ymd) :
+    computeRawPeriodEnd r (.months 3) .excludeStartDay cal.classify =
+      match Arbitration.ForeignReview.applicationEnd.expected (some r) with
+      | some d => .determined d
+      | none => .unknown .invalidDate := by
+  cases h : r.valid <;>
+    simp [computeRawPeriodEnd, Arbitration.ForeignReview.applicationEnd, Ymd.addMonthsClamped?, h]
 
 /-- Universal field-binding specification for Arbitration Law (2025) Art. 73: for valid dates,
 `adjudicationPeriodExactModel` binds `adjudicationDays` to the exact 2-calendar-month raw span

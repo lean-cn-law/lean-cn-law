@@ -71,6 +71,18 @@ reasonable-period check under Civil Code Art. 621(2)–(3) (aligned with `#2381`
         | .determined twoYearEnd =>
           .determined (if noticeDay.le twoYearEnd then evalReasonable else .deemedConforming)
 
+/-- Validate all supplied dates before applying any substantive exception or calendar policy. -/
+theorem sale_inspection_invalid_date_fails_closed
+    (cal : StatutoryHolidayCalendar) (deliveryDay noticeDay : Ymd)
+    (qualityGuaranteeEnd : Option Ymd) (sellerKnewOrShouldKnow : Bool)
+    (policy : HolidayPolicy) (discoveryDay : Option Ymd) (reasonableNoticeDays : Option Nat)
+    (h : deliveryDay.valid = false ∨ noticeDay.valid = false ∨
+         optionYmdValid qualityGuaranteeEnd = false ∨ optionYmdValid discoveryDay = false) :
+    evaluateSaleInspectionOuterLimitExact cal deliveryDay noticeDay qualityGuaranteeEnd
+      sellerKnewOrShouldKnow policy discoveryDay reasonableNoticeDays = .unknown .invalidDate := by
+  unfold evaluateSaleInspectionOuterLimitExact
+  rcases h with h | h | h | h <;> simp [h]
+
 /-- Independent-branch priority (Art. 621(2)): when dates are valid, the seller is not in bad
 faith, notice is not before delivery or discovery, and the externally determined reasonable
 period has already expired (`disc + r < notice`), `.determined .deemedConforming` holds

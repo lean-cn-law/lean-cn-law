@@ -106,5 +106,47 @@
     "article": "190",
     "module": "CnLaw.Semantics.CivilCommercial.GeneralProvisions.PrescriptionSpecialStartExactPeriod",
     "theorem": "CnLaw.Semantics.ExactPeriodRetrospectiveBridge.art190_191_exact_three_year_boundary"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "72",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.AwardSetAsideExactPeriod",
+    "theorem": "CnLaw.Semantics.ExactPeriodRetrospectiveBridge.art72_exact_three_month_boundary"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "72",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.AwardSetAsideExactPeriod",
+    "theorem": "CnLaw.Semantics.ExactPeriodRetrospectiveBridge.art72_raw_end_agrees_with_foreign_review"
+  },
+  {
+    "law_id": "cn_09_004",
+    "article": "72",
+    "module": "CnLaw.Semantics.Procedural.Arbitration.AwardSetAsideExactPeriod",
+    "theorem": "CnLaw.Semantics.ExactPeriodRetrospectiveBridge.art72_exact_window_fields"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "621",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.SaleInspectionPeriodExactPeriod",
+    "theorem": "CnLaw.Semantics.ExactPeriodRetrospectiveBridge.sale_inspection_invalid_date_fails_closed"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "621",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.SaleInspectionPeriodExactPeriod",
+    "theorem": "CnLaw.Semantics.ExactPeriodRetrospectiveBridge.sale_inspection_reasonable_expired_independent_of_two_year_calendar"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "152",
+    "module": "CnLaw.Semantics.CivilCommercial.GeneralProvisions.DuressRevocableWindowExactPeriod",
+    "theorem": "CnLaw.Semantics.ExactPeriodRetrospectiveBridge.duress_one_year_expired_independent_of_five_year_calendar"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "152",
+    "module": "CnLaw.Semantics.CivilCommercial.GeneralProvisions.DuressRevocableWindowExactPeriod",
+    "theorem": "CnLaw.Semantics.ExactPeriodRetrospectiveBridge.duress_five_year_expired_independent_of_one_year_calendar"
   }
 ]
