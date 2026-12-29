@@ -180,8 +180,7 @@ private def checks : Option Bool := do
       let site ← pin id e
       let index := s.record.tree.index
       guard (s.record.site == site && index.text == oldClause)
-      let [i] ← index.terms.get? (owner ++ term) | none
-      let t ← Cursor.at? s i
+      let t ← (s.term (owner ++ term)).toOption
       let value ← (query s (owner ++ `value)).toOption
       guard (t.spelling == "社会主义法制" && value.cursor.identity == some ⟨"unchanged-type-value"⟩)
       let location ← s.locations.toOption

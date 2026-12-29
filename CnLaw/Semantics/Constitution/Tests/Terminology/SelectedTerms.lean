@@ -1,0 +1,59 @@
+-- @audit-tag selected-terms
+import CnLaw.Semantics.Constitution.History
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«035-PoliticalFreedoms»
+import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«047-CreativeFreedom»
+
+namespace CnLaw.Semantics.Constitution.Tests.SelectedTerms
+open CnLaw.Syntax.Static GeneralPrinciple PoliticalFreedoms CreativeFreedom
+
+private def verifyParts (e : Edition) : Option Bool := do
+  let db ← (History.registryFor [article2,article35,article47]).toOption
+  let manage ← (db.atEdition (article2.key `publicManagement) e).toOption
+  let freedom ← (db.atEdition (article35.key `politicalFreedoms) e).toOption
+  let support ← (db.atEdition (article47.key `encourageCreativeWork) e).toOption
+  let economic ← (manage.term `publicManagement.economyAffairs).toOption
+  let cultural ← (manage.term `publicManagement.culturalAffairs).toOption
+  let [a,b] := economic.segments | none
+  let [c,d] := cultural.segments | none
+  guard (a.id != c.id && b.id == d.id && a.node.stop ≤ c.node.first &&
+    economic.spelling == "经济事业" && cultural.spelling == "文化事业")
+  let mut head := none
+  for (name,word) in [(`speechFreedomTerm,"言论"),(`publicationFreedomTerm,"出版"),
+      (`assemblyFreedomTerm,"集会"),(`associationFreedomTerm,"结社"),
+      (`processionFreedomTerm,"游行"),(`demonstrationFreedomTerm,"示威")] do
+    let t ← (freedom.term (`politicalFreedoms ++ name)).toOption
+    let [activity,right] := t.segments | none
+    guard (t.spelling == word ++ "自由" && activity.node.stop ≤ right.node.first &&
+      head.all (· == right.id))
+    head := some right.id
+  let mut uses := 0
+  for i in [:support.record.tree.index.nodes.size] do
+    let node ← Cursor.at? support i
+    if node.node.row.grammar.references.contains (.exported `publicManagement.culturalAffairs) then
+      let cite ← (node.resolve `publicManagement.culturalAffairs).toOption
+      guard (cite.target.record.site == manage.record.site && cite.origin.id == cultural.origin.id &&
+        cite.segments.map (·.id) == [c.id,d.id] &&
+        cite.term == `publicManagement.culturalAffairs && node.spelling == cultural.spelling)
+      uses := uses + 1
+  guard (uses == 1)
+  for selectors in [["事业","文化"],["文化","文化"],["和","事业"],["文化","错误"],["文化"]] do
+    let rows := manage.record.tree.rows.zipIdx.map fun (row,i) =>
+      if i == cultural.origin.id then
+        {row with grammar.segments := [(`publicManagement.culturalAffairs,selectors)]}
+      else row
+    let tree ← certify rows
+    let id := article2.key `publicManagement
+    let replace (k : ProvisionId) (edition : Edition) : Except Failure (Record Label Bindings) :=
+      if k == id && edition == e then .ok ⟨manage.record.site,tree⟩ else db.record k edition
+    let amended : Registry Edition := {db with record := replace}
+    let changed ← (amended.atEdition id e).toOption
+    guard (changed.record.tree.index.text == manage.record.tree.index.text &&
+      !validate manage changed.record.site rows &&
+      (changed.term `publicManagement.culturalAffairs).toOption.isNone &&
+      changed.auditLocal.toOption.isNone)
+  return true
+
+#guard History.supportedEditions.all fun e => verifyParts e == some true
+
+end CnLaw.Semantics.Constitution.Tests.SelectedTerms

@@ -8,16 +8,6 @@ open CnLaw.LawSource
 
 variable {E V : Type} {db : Archive E Label V} {key : ProvisionId} {s : Selected db key}
 
-/-- Postorder makes the selected subtree contiguous. Visit its tokens only,
-without allocating a character list for the entire sentence per field. -/
-def Cursor.spelling (c : Cursor s) : String := Id.run do
-  if let .token word := c.node.row.shape then return word
-  let mut pieces := []
-  for i in [c.node.start:c.id] do
-    let some node := s.record.tree.index.nodes[i]? | return ""
-    if let .token word := node.row.shape then pieces := word :: pieces
-  return String.join pieces.reverse
-
 /-- A location index cannot be applied to another selection. -/
 structure Locations (selected : Selected db key) where
   private mk ::

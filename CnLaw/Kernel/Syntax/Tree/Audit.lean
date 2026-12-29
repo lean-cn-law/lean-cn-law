@@ -71,6 +71,9 @@ def Selected.auditLocal (s : Selected db key) : Except Failure Unit := do
   for i in [:s.record.tree.index.nodes.size] do
     let some c := Cursor.at? s i | throw .invalidTree
     let label := c.node.row.grammar
+    for (name,_) in label.segments do
+      let term ← s.term name
+      unless term.origin.id == i && !term.segments.isEmpty do throw .wrongSource
     for reading in label.readings do
       let _ ← c.referents reading.key
     for link in label.references do

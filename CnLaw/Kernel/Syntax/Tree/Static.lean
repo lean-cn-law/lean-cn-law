@@ -214,6 +214,73 @@ private def destinations (exports : Exports E) (edition : E) (name : Lean.Name) 
   ((exports.getD name []).filterMap fun e =>
     if (e.domain.ordinal? edition).any e.scope.contains then some (e.key,e.name) else none).eraseDups
 
+/-- Postorder makes the selected subtree contiguous. Visit its tokens only,
+without allocating a character list for the entire sentence per field. -/
+def Cursor.spelling (c : Cursor selected) : String := Id.run do
+  if let .token word := c.node.row.shape then return word
+  let mut pieces := []
+  for i in [c.node.start:c.id] do
+    let some node := selected.record.tree.index.nodes[i]? | return ""
+    if let .token word := node.row.shape then pieces := word :: pieces
+  return String.join pieces.reverse
+
+/-- Discontinuous names are discovery expressions, never contiguous
+quotations. A selector names a whole child or one direct conjunct of
+a shared-head modifier. No text search through unrelated descendants. -/
+private def Cursor.segmentParts (c : Cursor selected) (name : Lean.Name) :
+    Except Failure (List (Cursor selected)) := do
+  let specs := c.node.row.grammar.segments.filter (·.1 == name)
+  if specs.isEmpty then return []
+  let [(_,selectors)] := specs | throw .conflict
+  unless selectors.length ≥ 2 do throw .wrongSource
+  let some parts := c.children | throw .invalidTree
+  let mut choices := []
+  for part in parts do
+    choices := part :: choices
+    if !part.adjunct then continue
+    let some members := part.children | throw .invalidTree
+    let words := members.filter fun m =>
+      m.terminal != some (.lex .PART) && m.terminal != some (.lex .SCONJ)
+    if let some layout := Cursor.directLayout words (fun _ => true) then
+      if layout.shared.isEmpty then
+        for i in layout.members do
+          let some member := words[i]? | throw .invalidTree
+          choices := member :: choices
+  let mut result := []
+  let mut stop := c.node.first
+  for text in selectors do
+    let [member] := choices.filter (·.spelling == text) | throw .wrongSource
+    if [some (.lex .PUNCT), some (.lex .CCONJ), some (.lex .SCONJ)].contains member.terminal then
+      throw .wrongSource
+    unless stop ≤ member.node.first && !text.isEmpty do throw .wrongSource
+    result := member :: result
+    stop := member.node.stop
+  return result.reverse
+
+structure TermOccurrence (s : Selected db key) (name : Lean.Name) where
+  private mk ::
+  origin : Cursor s
+  segments : List (Cursor s)
+  unique : s.record.tree.index.terms[name]? = some [origin.id]
+  declared : name ∈ origin.node.row.exports
+
+def TermOccurrence.spelling {name : Lean.Name} (t : TermOccurrence selected name) : String :=
+  if t.segments.isEmpty then t.origin.spelling else String.join (t.segments.map Cursor.spelling)
+
+def Selected.term (s : Selected db key) (name : Lean.Name) :
+    Except Failure (TermOccurrence s name) := do
+  match unique : s.record.tree.index.terms[name]? with
+  | some [id] =>
+    match h : s.record.tree.index.nodes[id]? with
+    | some node =>
+      if declared : name ∈ node.row.exports then
+        let c : Cursor s := ⟨id,node,h⟩
+        return ⟨c,← c.segmentParts name,unique,declared⟩
+      else throw .invalidTree
+    | none => throw .invalidTree
+  | none | some [] => throw .missingField
+  | _ => throw .conflict
+
 section Legal
 variable {registry : Registry E} {source : Selected registry key}
 
@@ -327,6 +394,7 @@ structure Citation {D : Type} (citing : Cursor source) (written : Lean.Name)
   term : Lean.Name
   target : Selected destination targetKey
   origin : Cursor target
+  segments : List (Cursor target)
   cited : Link.exported written ∈ citing.node.row.grammar.references
   resolved : registry.targets key source.edition written = [(targetKey, term)]
   selectedAt : choice = .unique target.edition target.ref
@@ -345,16 +413,9 @@ def Cursor.resolveIn {D : Type} [DecidableEq D] (citing : Cursor source) (writte
       let target ← select destination targetKey choice
       if source.ref.instrument == target.ref.instrument && source.ref != target.ref then throw .wrongSource
       if exactChoice : choice = .unique target.edition target.ref then
-        match unique : target.record.tree.index.terms[term]? with
-        | some [id] =>
-          match h : target.record.tree.index.nodes[id]? with
-          | some node =>
-            if declared : term ∈ node.row.exports then
-              return ⟨targetKey, term, target, ⟨id,node,h⟩, cited, resolved, exactChoice, unique, declared⟩
-            else throw .invalidTree
-          | none => throw .invalidTree
-        | none | some [] => throw .missingField
-        | _ => throw .conflict
+        let origin ← target.term term
+        return ⟨targetKey, term, target, origin.origin, origin.segments, cited, resolved, exactChoice,
+          origin.unique, origin.declared⟩
       else throw .wrongSource
     | _ => throw .conflict
   else throw .wrongSource
