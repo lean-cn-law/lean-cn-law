@@ -39,6 +39,7 @@ import CnLaw.Semantics.CivilCommercial.Succession.LastLetter
 import CnLaw.Semantics.CivilCommercial.Succession.NonHeirClaim
 import CnLaw.Semantics.CivilCommercial.Succession.OralWillEmergency
 import CnLaw.Semantics.CivilCommercial.Succession.RepresentationRelief
+import CnLaw.Semantics.CivilCommercial.Succession.WillIntestateFallback
 import CnLaw.Semantics.CivilCommercial.Succession.WillPriority
 import CnLaw.Semantics.CivilCommercial.Tort.SchoolLiabilityDualTrack
 import CnLawNational.N.CivilCommercial.S001
@@ -330,6 +331,8 @@ def NormSemanticsPilot.civilCode : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",1142,0,"2","立遗嘱后，遗嘱人实施与遗嘱内容相反的民事法律行为的，视为对遗嘱相关内容的撤回。"],"owners":["CnLaw.Semantics.CivilCommercial.Succession.WillPriority"],"spans":[[0,4],[5,25],[26,38]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",1142,0,"3","立有数份遗嘱，内容相抵触的，以最后的遗嘱为准。"],"owners":["CnLaw.Semantics.CivilCommercial.Succession.WillPriority"],"spans":[[0,13],[14,22]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",1154,0,"1","有下列情形之一的，遗产中的有关部分按照法定继承办理：\n（一）遗嘱继承人放弃继承或者受遗赠人放弃受遗赠；\n（二）遗嘱继承人丧失继承权或者受遗赠人丧失受遗赠权；\n（三）遗嘱继承人、受遗赠人先于遗嘱人死亡或者终止；\n（四）遗嘱无效部分所涉及的遗产；\n（五）遗嘱未处分的遗产。"],"owners":["CnLaw.Semantics.CivilCommercial.Succession.WillIntestateFallback"],"spans":[[0,50],[52,77],[79,103],[105,120],[122,133]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",1199,0,"1","无民事行为能力人在幼儿园、学校或者其他教育机构学习、生活期间受到人身损害的，幼儿园、学校或者其他教育机构应当承担侵权责任；但是，能够证明尽到教育、管理职责的，不承担侵权责任。"],"owners":["CnLaw.Semantics.CivilCommercial.Tort.SchoolLiabilityDualTrack"],"spans":[[0,37],[38,60],[61,63],[64,78],[79,86]],"unmappedClauses":[]}
 
@@ -1382,6 +1385,14 @@ end
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Succession.RepresentationRelief.art1129Clauses
     CnLaw.Semantics.Succession.RepresentationRelief.art1129Projection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Succession.WillIntestateFallback","key":["cn_03_001","2020-05-28",1154,0,"1","有下列情形之一的，遗产中的有关部分按照法定继承办理：","List CnLaw.Semantics.WillIntestateFallback.Art1154NormClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.WillIntestateFallback.art1154Clauses
+    CnLaw.Semantics.WillIntestateFallback.art1154Projection
     NormSemanticsPilot.civilCode)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Succession.WillPriority","key":["cn_03_001","2020-05-28",1142,0,"1","遗嘱人可以撤回、变更自己所立的遗嘱。","List CnLaw.Semantics.WillPriority.Art1142NormClause","enumeration"]}
