@@ -16,7 +16,9 @@ local macro "inspect_static% " item:articleSentenceSpec : term => do
 
 private def table := inspect_static%
   | S sample source 1 "1" model grant
-    | NOUN "甲" .nsubj => model member : ObjectId := ⟨"person"⟩ => { explanation := "合成语义标记" }
+    | NOUN "甲" .nsubj => model member : ObjectId := ⟨"person"⟩ =>
+        { explanation := "合成语义标记", scopeFacets := [⟨"参与范围", "仅本次事件"⟩],
+          relationSlot := .participant ⟨"holder"⟩ }
     | VERB
       | VERB "有" => model assignment : NormativeAscription := .ascribes => { explanation := "合成语义标记" }
       | NOUN .obj
@@ -25,7 +27,7 @@ private def table := inspect_static%
           , { adjunctDistribution := .distributive }
         | NOUN
           | NOUN "丙" => model first : NKind := .right => { explanation := "合成语义标记" }
-          | CCONJ "和"
+          | CCONJ "和", { value := .termAtType sample.assignment }
           | NOUN "丁" .conj => model second : NKind := .duty => { explanation := "合成语义标记" }
     | PUNCT "。" retained_from true
 
@@ -37,12 +39,18 @@ private def site (e : Bool) : Site :=
 
 private def check (e : Bool) : Bool := Id.run do
   let .ok timeline := table | return false
-  let db := timeline.archive key (some ∘ ref) (fun _ r => some (site (r == ref true))) (some ∘ site)
+  let .ok db := register (some ∘ ref) (fun _ r => some (site (r == ref true)))
+    [⟨key, Thunk.mk fun _ => .ok timeline, some ∘ site⟩] | return false
   let .ok s := select db key (.unique e (ref e)) | return false
   let .ok hit := query s `sample.grant | return false
   let some positions := hit.cursor.ascriptions | return false
   let .ok word := query s `sample.conduct | return false
-  return positions.map (·.kind) == [.right,.duty] &&
+  let [one, _] := positions | return false
+  let holder := one.holder.node.row.grammar
+  return holder.facets == [⟨"参与范围", "仅本次事件"⟩] &&
+    holder.slot == some (.participant ⟨"holder"⟩) &&
+    s.record.tree.index.nodes.any (fun node => node.row.grammar.references == [.termAtType `sample.assignment]) &&
+    positions.map (·.kind) == [.right,.duty] &&
     positions.all (fun p => p.holder.identity == some ⟨"person"⟩ &&
       p.modifiers.map (·.identity) == [some ⟨"conduct"⟩]) &&
     (evidence word).first == 2 && (evidence word).site == site e &&
@@ -50,5 +58,72 @@ private def check (e : Bool) : Bool := Id.run do
 
 #guard check false
 #guard check true
+
+private def targetKey : ProvisionId := ⟨"target"⟩
+private def printed (identity : ProvisionId) (e : Bool) : Site :=
+  let number : ArticleId := if identity == targetKey then 2 else 1
+  ⟨identity, ⟨"case", "fixture-digest", number, [1]⟩, .paragraph "1",
+    LawSource.SourceText.inEdition (ref e) number "1" "甲甲"⟩
+
+private def termPlan (duplicate : Bool) : List (TimedRow Label Bindings) :=
+  let word : Row Label Bindings := {shape := .token "甲", grammar := {category := .lex .NOUN}}
+  let term := { word with exports := [`source.term] }
+  let root : Row Label Bindings := {shape := .branch 3, grammar := {category := .S}}
+  [⟨word, some ⟨1,1⟩, []⟩, ⟨term, none, []⟩,
+    ⟨if duplicate then term else word, some ⟨0,0⟩, []⟩, ⟨root, none, []⟩]
+
+private def citePlan : List (TimedRow Label Bindings) :=
+  [⟨{ shape := .token "甲甲", grammar := {category := .lex .NOUN, references := [.exported `short]},
+      names := [`citing] }, none, []⟩]
+
+private def checkLink (e duplicate : Bool) : Bool := Id.run do
+  let entries : List (Entry Bool Label Bindings) :=
+    [⟨key, Thunk.mk fun _ => changes domain citePlan, some ∘ printed key⟩,
+     ⟨targetKey, Thunk.mk fun _ => changes domain (termPlan duplicate), some ∘ printed targetKey⟩]
+  let .ok db := register (some ∘ ref) (fun id r => some (printed id (r == ref true))) entries
+    (fun id _ name => if id == key && name == `short then [(targetKey,`source.term)] else [])
+    | return false
+  let .ok s := select db key (.unique e (ref e)) | return false
+  let .ok hit := query s `citing | return false
+  let .error .wrongSource := hit.cursor.resolve `notDeclared | return false
+  match hit.cursor.resolve `short with
+  | .error .conflict => return duplicate && !e
+  | .error _ => return false
+  | .ok link =>
+    return (!duplicate || e) && link.origin.node.first == (if e then 1 else 0) &&
+      link.target.record.site == printed targetKey e && (evidence hit).site == printed key e
+
+#guard checkLink false false
+#guard checkLink true false
+#guard checkLink false true
+#guard checkLink true true
+#print axioms CnLaw.Syntax.Static.Reference.exact
+
+private def readings := inspect_static%
+  | S alternatives source 1 "1"
+    | NOUN "甲" => model first : ObjectId := ⟨"first"⟩ => { explanation := "前项" }
+    | NOUN "乙" => model second : ObjectId := ⟨"second"⟩ => { explanation := "后项" }
+    | PRON "其" as pronoun,
+        { referentReadings := [
+            ⟨none, [`alternatives.second], "就近回指"⟩,
+            ⟨some `wide, [`alternatives.first, `alternatives.second], "合并指称"⟩,
+            ⟨some `duplicate, [`alternatives.first, `alternatives.first], "重复目标"⟩,
+            ⟨some `self, [`alternatives.pronoun], "循环目标"⟩] }
+
+private def checkReadings : Bool := Id.run do
+  let here := { site false with source := LawSource.SourceText.inEdition (ref false) 1 "1" "甲乙其" }
+  let .ok db := register (some ∘ ref) (fun _ _ => some here)
+    [⟨key, Thunk.mk fun _ => readings, fun _ => some here⟩] | return false
+  let .ok s := select db key (.unique false (ref false)) | return false
+  let .ok hit := query s `alternatives.pronoun | return false
+  let .ok [single] := hit.cursor.referents none | return false
+  let .ok [a,b] := hit.cursor.referents (some `wide) | return false
+  let .error .missingField := hit.cursor.referents (some `unlisted) | return false
+  let .error .conflict := hit.cursor.referents (some `duplicate) | return false
+  let .error .wrongSource := hit.cursor.referents (some `self) | return false
+  return a.identity == some ⟨"first"⟩ && b.identity == some ⟨"second"⟩ &&
+    single.id == b.id && a.id != b.id
+
+#guard checkReadings
 
 end StaticAscriptionFixture

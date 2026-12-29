@@ -6,13 +6,34 @@ import CnLaw.Kernel.Syntax.Tree.Coordination
 the same checked source index. All paths are local to the selection. -/
 namespace CnLaw.Syntax.Static
 
+deriving instance DecidableEq for LegalModel.ReviewScopeFacet
+
+/-- The declared use is retained even when several references happen to
+resolve to the same legal identity. -/
+inductive Link where
+  | exported (target : Lean.Name)
+  | term (target : Lean.Name)
+  | temporalConcept (target : Lean.Name)
+  | termAtType (target : Lean.Name)
+  deriving DecidableEq
+
+/-- An explicit reading is local to the occurrence. The default has
+no key. Parties and categories remain distinct source arguments. -/
+structure ReferentReading where
+  key : Option Lean.Name
+  targets : List Lean.Name
+  reason : String
+  deriving DecidableEq
+
 structure Label where
   category : PhraseStructure.Cat
   dependency : Option UD.DepRel := none
   attachment : PhraseStructure.Tree.PhraseKind := .projection
   distribution : AdjunctDistribution := .unresolved
-  exports : List Lean.Name := []
-  references : List Lean.Name := []
+  references : List Link := []
+  facets : List LegalModel.ReviewScopeFacet := []
+  slot : Option SourceRelationSlot := none
+  readings : List ReferentReading := []
   deriving DecidableEq
 
 variable {E Value : Type} {db : Archive E Label Value} {key : ProvisionId}
@@ -156,6 +177,69 @@ def Cursor.ascriptions (c : Cursor source) : Option (List (Position source)) := 
   let group ← frame.object.projectedGroup
   group.members.mapM fun member => do
     return ⟨frame.subject, verb, member, ← member.modality, ← group.modifiersFor member⟩
+
+/-- Choose only the declared reading, preserving ordered, exact target
+occurrences. Absence of a requested key never falls back to the default. -/
+def Cursor.referents (c : Cursor source) (choice : Option Lean.Name) :
+    Except Failure (List (Cursor source)) := do
+  let candidates := c.node.row.grammar.readings.filter (·.key == choice)
+  let [reading] := candidates | throw (if candidates.isEmpty then .missingField else .conflict)
+  if reading.targets.isEmpty || reading.reason.trimAscii.isEmpty then throw .missingEvidence
+  let mut seen : Std.TreeSet Nat := {}
+  let mut result := []
+  for target in reading.targets do
+    let hit ← query source target
+    if hit.id == c.id || hit.id < c.id && hit.id >= c.node.start ||
+        hit.node.start <= c.id && c.id <= hit.id then throw .wrongSource
+    if seen.contains hit.id then throw .conflict
+    let cursor := hit.cursor
+    let some binding := cursor.binding | throw .missingEvidence
+    unless binding.identity.isSome || binding.referent.isSome do throw .missingEvidence
+    seen := seen.insert hit.id
+    result := cursor :: result
+  return result.reverse
+
+/-- One checked citation step. Additional steps keep the preceding
+occurrence, so the caller can inspect both sides of every edge. -/
+structure Reference (citing : Cursor source) (written : Lean.Name) where
+  targetKey : ProvisionId
+  term : Lean.Name
+  target : Selected registry targetKey
+  origin : Cursor target
+  cited : Link.exported written ∈ citing.node.row.grammar.references
+  resolved : registry.targets key source.edition written = [(targetKey, term)]
+  sameEdition : target.edition = source.edition
+  sameAuthority : target.ref = source.ref
+  unique : target.record.tree.index.terms[term]? = some [origin.id]
+  declared : term ∈ origin.node.row.exports
+
+def Cursor.resolve [DecidableEq E] (citing : Cursor source) (written : Lean.Name) :
+    Except Failure (Reference citing written) := do
+  if cited : Link.exported written ∈ citing.node.row.grammar.references then
+    match resolved : registry.targets key source.edition written with
+    | [] => throw .missingEvidence
+    | [(targetKey, term)] =>
+      let target ← select registry targetKey (.unique source.edition source.ref)
+      if same : target.edition = source.edition ∧ target.ref = source.ref then
+        match unique : target.record.tree.index.terms[term]? with
+        | some [id] =>
+          match h : target.record.tree.index.nodes[id]? with
+          | some node =>
+            if declared : term ∈ node.row.exports then
+              return ⟨targetKey, term, target, ⟨id,node,h⟩, cited, resolved, same.1, same.2, unique, declared⟩
+            else throw .invalidTree
+          | none => throw .invalidTree
+        | none | some [] => throw .missingField
+        | _ => throw .conflict
+      else throw .wrongSource
+    | _ => throw .conflict
+  else throw .wrongSource
+
+theorem Reference.exact {citing : Cursor source} {written : Lean.Name}
+    (link : Reference citing written) :
+    registry.corpus link.targetKey source.ref = some link.target.record.site ∧
+    link.target.record.tree.index.nodes[link.origin.id]? = some link.origin.node := by
+  exact ⟨link.sameAuthority ▸ link.target.corpus_exact, link.origin.located⟩
 
 end Legal
 end CnLaw.Syntax.Static

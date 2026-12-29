@@ -40,7 +40,7 @@ syntax (name := articleCollectedTerm) "|" ident str (articleNodeWindow)? " use_t
   (colGt "," term:max)? : articleIndentedLine
 syntax (name := articleWrittenLeaf) "|" ident str ("." ident)? : articleIndentedLine
 syntax (name := articleNamedLeaf) "|" ident str ("." ident)? (articleNodeWindow)?
-  &"as " ident : articleIndentedLine
+  &"as " ident (colGt "," term:max)? : articleIndentedLine
 
 syntax (name := articleWrittenReviewedLeaf) "|" ident str ("." ident)?
   (&" export_term " ident)? " => " term : articleIndentedLine

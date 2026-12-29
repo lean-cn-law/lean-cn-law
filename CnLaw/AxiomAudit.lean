@@ -385,7 +385,7 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.Selected.corpus_exact
 #print axioms CnLaw.Syntax.Static.evaluate_of_plan
 #print axioms CnLaw.Syntax.Static.evidence_exact
-#print axioms CnLaw.Syntax.Static.rule_of_plan
+#print axioms CnLaw.Syntax.Static.rule_active
 #print axioms CnLaw.Syntax.Static.validate_exact
 -- CnLaw.Kernel.Syntax.Tree.Core
 #print axioms CnLaw.Syntax.SyntaxCandidateOrigin.ne_of_targetPath_ne
@@ -403,6 +403,8 @@ DO NOT hand-edit; regenerate with:
 -- CnLaw.Kernel.Syntax.Tree.SharedAdjunct.Proofs
 #print axioms CnLaw.Syntax.ClauseTree.coordinatedClauseSubject_none_of_localSubject
 #print axioms CnLaw.Syntax.ClauseTree.coordinatedClauseSubject_none_of_nonClause
+-- CnLaw.Kernel.Syntax.Tree.Static
+#print axioms CnLaw.Syntax.Static.Reference.exact
 -- CnLaw.Kernel.Temporal.Clock.Proofs
 #print axioms CnLaw.TemporalValidity.BoundaryClock.coincident_legal_iff
 #print axioms CnLaw.TemporalValidity.LegalBoundary.before_iff

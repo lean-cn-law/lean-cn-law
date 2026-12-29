@@ -74,7 +74,7 @@ example (facts : Facts) : result facts = some ((facts `b).and (facts `a)) := by
 #print axioms CnLaw.Syntax.Static.validate_exact
 #print axioms CnLaw.Syntax.Static.evidence_exact
 #print axioms CnLaw.Syntax.Static.evaluate_of_plan
-#print axioms CnLaw.Syntax.Static.rule_of_plan
+#print axioms CnLaw.Syntax.Static.rule_active
 
 private def thousand : Bool := Id.run do
   let domain := Edition.EditionOrdinals.from (List.range 1001)
@@ -102,5 +102,39 @@ private def isolated : Bool := Id.run do
     rejected (changes domain [⟨token `a, some ⟨1,0⟩, []⟩]) .invalidTree
 
 #guard isolated
+
+/-- The independent effect is a sibling, not an implicit fourth premise. -/
+private def complex : Program Unit Nat :=
+  [token `p, token `q, {shape := .branch 2, grammar := (), group := some .any},
+   token `r, {token `block with use := .exception},
+   {token `separate with use := .independent, value := some 11},
+   {shape := .branch 4, grammar := (), group := some .all, names := [`governing], value := some 7}]
+
+private def atPlan (rows : Program Unit Nat) (field : Lean.Name) (facts : Facts) :
+    Option (Except ConditionError FactStatus) := do
+  let site := { printed old with source := LawSource.SourceText.inEdition old 1 "1" "甲甲甲甲甲" }
+  let archive : Archive Bool Unit Nat := {
+    reference := fun _ => some old
+    corpus := fun _ _ => some site
+    record := fun _ _ => do
+      let some tree := certify rows | throw .invalidTree
+      return ⟨site, tree⟩ }
+  let .ok s := select archive key (.unique false old) | none
+  let .ok hit := query s field | none
+  return evaluate hit facts
+
+example (facts : Facts) : atPlan complex `governing facts =
+    some (.ok ((((facts `p).or (facts `q)).and (facts `r)).and (facts `block).not)) := by
+  rfl
+
+example (facts : Facts) : atPlan complex `separate facts = some (.ok (facts `separate)) := by
+  rfl
+
+private def rejectsOutsideInput : Bool :=
+  match atPlan (complex.set 0 { token `p with input := some `q }) `governing (fun _ => .established) with
+  | some (.error .invalidScope) => true
+  | _ => false
+
+#guard rejectsOutsideInput
 
 end StaticSourceFixture

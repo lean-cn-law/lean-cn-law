@@ -8,6 +8,8 @@ inductive PredicativeNominalContent where
   | conduct
   /-- The actual event constrains the time of the governing predication. -/
   | duringEvent
+  /-- The governing predication precedes this actual event. -/
+  | beforeEvent
   deriving DecidableEq, Repr, Inhabited
 
 namespace Syntax

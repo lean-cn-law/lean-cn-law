@@ -17,6 +17,12 @@ inductive Shape where
   | branch (arity : Nat)
   deriving DecidableEq
 
+/-- Scope of the direct edge to the parent. A separate rule never supplies
+a premise to its sibling. An exception blocks only its governing scope. -/
+inductive Use where
+  | premise | exception | independent
+  deriving DecidableEq
+
 structure Row (Grammar Value : Type) where
   shape : Shape
   grammar : Grammar
@@ -24,6 +30,8 @@ structure Row (Grammar Value : Type) where
   value : Option Value := none
   input : Option Lean.Name := none
   group : Option ConditionGrouping := none
+  use : Use := .premise
+  exports : List Lean.Name := []
   deriving DecidableEq
 
 abbrev Program (Grammar Value : Type) := List (Row Grammar Value)
@@ -40,6 +48,7 @@ structure Occurrence (Grammar Value : Type) where
 structure Index (Grammar Value : Type) where
   nodes : Array (Occurrence Grammar Value) := #[]
   named : Std.TreeMap Lean.Name Nat Lean.Name.cmp := {}
+  terms : Std.TreeMap Lean.Name (List Nat) Lean.Name.cmp := {}
   text : String := ""
 
 private structure State (Grammar Value : Type) extends Index Grammar Value where
@@ -56,6 +65,9 @@ private def push (s : State Grammar Value) (row : Row Grammar Value) :
   for key in row.names do
     guard (!names.contains key)
     names := names.insert key id
+  let mut terms := s.terms
+  for key in row.exports do
+    terms := terms.insert key (id :: terms.getD key [])
   let (first, start, stop, pieces, children, rest) ← match row.shape with
     | .token word => do
       guard (!word.isEmpty)
@@ -67,7 +79,7 @@ private def push (s : State Grammar Value) (row : Row Grammar Value) :
       let some node := s.nodes[child]? | none
       pure (node.first, node.start, s.offset, s.pieces, children, s.stack.drop arity)
   let node := { row, first, start, stop, children : Occurrence Grammar Value }
-  return { nodes := s.nodes.push node, named := names, offset := stop, pieces, stack := id :: rest }
+  return { nodes := s.nodes.push node, named := names, terms, offset := stop, pieces, stack := id :: rest }
 
 /-- Check one structural change once. Missing, duplicate and dangling
 occurrences cannot silently acquire a field binding. -/
@@ -125,6 +137,9 @@ structure Archive (EditionId Grammar Value : Type) where
   reference : EditionId → Option Edition.Reference
   corpus : ProvisionId → Edition.Reference → Option Site
   record : ProvisionId → EditionId → Except Failure (Record Grammar Value)
+  /-- The defining provision and canonical term key are independent of
+  where a possibly shortened reference was printed. -/
+  targets : ProvisionId → EditionId → Lean.Name → List (ProvisionId × Lean.Name) := fun _ _ _ => []
 
 variable {E : Type}
 
@@ -240,20 +255,48 @@ private def combine (row : Row Grammar Value) (children : List (CompiledConditio
     return some ⟨fun facts => facts input, [input]⟩
   | none => CompiledCondition.ofChildren ConditionGrouping.evaluate row.group children
 
-def interpret (hit : Hit s name) : Except ConditionError (CompiledCondition Facts) := do
-  let mut stack : List (Option (CompiledCondition Facts)) := []
+private structure Scope where
+  premise : CompiledCondition Facts
+  exceptionPlan : Option (CompiledCondition Facts) := none
+
+private def Scope.active (plan : Scope) : CompiledCondition Facts :=
+  match plan.exceptionPlan with
+  | none => plan.premise
+  | some exceptionPlan =>
+    ⟨(plan.premise.toRule () (exceptionPlan := some exceptionPlan)).activeStatus,
+      plan.premise.inputs ++ exceptionPlan.inputs⟩
+
+private def scopeAt (hit : Hit s name) : Except ConditionError Scope := do
+  let mut stack : List (Use × Option Scope) := []
   for i in List.range' hit.node.start (hit.id + 1 - hit.node.start) do
     let some node := s.record.tree.index.nodes[i]? | throw .invalidScope
     let n := node.children.length
-    let parts := ((stack.take n).reverse).filterMap id
+    let mut parts := []
+    let mut exceptionPlan := none
+    for (role, child) in stack.take n do
+      match role, child with
+      | .premise, some plan => parts := plan.active :: parts
+      | .exception, some plan =>
+        if exceptionPlan.isSome then throw .ungroupedOperands
+        exceptionPlan := some plan.active
+      | .exception, none => throw .missingOperand
+      | _, _ => pure ()
+    if let some input := node.row.input then
+      let some target := s.record.tree.index.named[input]? | throw (.unresolvedInput input)
+      if target < node.start || target > i then throw .invalidScope
     let plan ← combine node.row parts
-    stack := plan :: stack.drop n
-  let [some result] := stack | throw .missingRoot
+    if plan.isNone && exceptionPlan.isSome then throw .missingOperand
+    let scope := plan.map fun premise => { premise, exceptionPlan : Scope }
+    stack := (node.row.use, scope) :: stack.drop n
+  let [(_, some result)] := stack | throw .missingRoot
   let mut seen : Std.TreeSet Lean.Name Lean.Name.cmp := {}
-  for input in result.inputs do
+  for input in result.active.inputs do
     if seen.contains input then throw .duplicateInput
     seen := seen.insert input
   return result
+
+def interpret (hit : Hit s name) : Except ConditionError (CompiledCondition Facts) :=
+  (scopeAt hit).map Scope.active
 
 /-- This interface retains arbitrary facts. Neither a missing condition nor
 invalid syntax is an adverse factual observation. -/
@@ -270,13 +313,25 @@ theorem evaluate_of_plan (hit : Hit s name) (plan : CompiledCondition Facts)
 share the same selection and admit arbitrary fact assignments. -/
 def rule (hit : Hit s name) : Except ConditionError (RulePair.Rule Facts Value FactStatus) := do
   let some effect := hit.node.row.value | throw .incompatibleEffects
-  return (← interpret hit).toRule effect
+  let plan ← scopeAt hit
+  return plan.premise.toRule effect (exceptionPlan := plan.exceptionPlan)
 
-theorem rule_of_plan (hit : Hit s name) (plan : CompiledCondition Facts) (effect : Value)
-    (h : interpret hit = .ok plan) (he : hit.node.row.value = some effect) :
-    rule hit = .ok (plan.toRule effect) := by
-  simp [rule, he, h]
-  rfl
+theorem rule_active (hit : Hit s name) (effect : Value) (facts : Facts)
+    (he : hit.node.row.value = some effect) :
+    (rule hit).map (fun r => r.activeStatus facts) = evaluate hit facts := by
+  unfold rule evaluate interpret
+  rw [he]
+  cases scopeAt hit with
+  | error => rfl
+  | ok plan =>
+    cases plan with
+    | mk premise exceptionPlan =>
+      cases exceptionPlan with
+      | some => rfl
+      | none =>
+        change (Except.ok ((premise.evaluate facts).and FactStatus.negated.not) :
+          Except ConditionError FactStatus) = .ok (premise.evaluate facts)
+        cases premise.evaluate facts <;> rfl
 
 /-- A reusable, typed field operation. The compiler supplies a name,
 not a sentence-specific evaluator or a projection out of a tuple. -/

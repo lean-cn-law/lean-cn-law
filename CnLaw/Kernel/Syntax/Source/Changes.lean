@@ -98,19 +98,31 @@ def Changes.audit (changes : Changes E G V) : Except Failure Unit := do
     | .ok _ | .error .absent => pure ()
     | .error e => throw e
 
-/-- A declared source site is independent of both the semantic plan and
-the archive's authoritative corpus lookup. A moved address is always read
-for this edition, never inherited from a representative text. -/
-def Changes.archive (changes : Changes E G V) (identity : ProvisionId)
-    (reference : E → Option Edition.Reference)
+/-- The key table is built once. Looking up a sentence forces only its
+own change index and the active structural segment. The attached position
+is read independently on every edition, even when text is unchanged. -/
+structure Entry (E G V : Type) where
+  identity : ProvisionId
+  plan : Thunk (Except Failure (Changes E G V))
+  declared : E → Option Site
+
+def register (reference : E → Option Edition.Reference)
     (corpus : ProvisionId → Edition.Reference → Option Site)
-    (declared : E → Option Site) : Archive E G V where
-  reference
-  corpus
-  record key edition := do
-    if key != identity then throw .absent
-    let tree ← changes.treeAt edition
-    let some site := declared edition | throw .missingEvidence
-    return ⟨site, tree⟩
+    (entries : List (Entry E G V))
+    (targets : ProvisionId → E → Lean.Name → List (ProvisionId × Lean.Name) := fun _ _ _ => []) :
+    Except Failure (Archive E G V) := do
+  let mut table : Std.TreeMap String (Entry E G V) := {}
+  for entry in entries do
+    if entry.identity.key.isEmpty then throw .wrongSource
+    if table.contains entry.identity.key then throw .conflict
+    table := table.insert entry.identity.key entry
+  return {
+    reference, corpus, targets
+    record := fun key edition => do
+      let some entry := table[key.key]? | throw .absent
+      let changes ← entry.plan.get
+      let tree ← changes.treeAt edition
+      let some site := entry.declared edition | throw .missingEvidence
+      return ⟨site, tree⟩ }
 
 end CnLaw.Syntax.Static

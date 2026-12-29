@@ -32,7 +32,10 @@ abbrev Term := TSyntax `term
 private structure Fields where
   names : Array Name := #[]
   exports : Array Name := #[]
-  references : Array Name := #[]
+  references : Array Term := #[]
+  facets : Option Term := none
+  slot : Option Term := none
+  readings : Option Term := none
   values : Array Term := #[]
   input : Option Name := none
   distribution : Option Term := none
@@ -44,18 +47,30 @@ private def bound (f : Fields) (key : Name) (ty : Option Term) (value : Term) :
     | none => pure value
   return { f with names := f.names.push key, values := f.values.push (← `(Encode.encode $(quote key) $v)) }
 
+private def link (v : Term) : MacroM Term := do
+  match v with
+  | `(.term $id:ident) => `(Link.term $(quote id.getId))
+  | `(.temporalConcept $id:ident) => `(Link.temporalConcept $(quote id.getId))
+  | `(.termAtType $id:ident) => `(Link.termAtType $(quote id.getId))
+  | _ => Macro.throwErrorAt v "expected a typed source link"
+
 private def annotations (f : Fields) (note : Term) : MacroM Fields := do
   let `({ $fields:structInstField,* }) := note | Macro.throwErrorAt note "expected a source annotation"
   let mut result := f
+  let mut seen : NameSet := {}
   for field in fields.getElems do
-    if let `(Lean.Parser.Term.structInstField| adjunctDistribution := $v:term) := field then
-      result := { result with distribution := some v }
-    else if let `(Lean.Parser.Term.structInstField| value := .term $target:ident) := field then
-      result := { result with references := result.references.push target.getId }
-    else if let `(Lean.Parser.Term.structInstField| $key:ident := $_:term) := field then
-      unless [`description,`explanation,`scopeFacets].contains key.getId do
-        Macro.throwErrorAt field "unsupported semantic annotation in static source"
-    else Macro.throwErrorAt field "expected a named source annotation"
+    let `(Lean.Parser.Term.structInstField| $key:ident := $v:term) := field |
+      Macro.throwErrorAt field "expected a named source annotation"
+    if seen.contains key.getId then Macro.throwErrorAt key "duplicate source annotation"
+    seen := seen.insert key.getId
+    match key.getId with
+    | `adjunctDistribution => result := { result with distribution := some v }
+    | `value => result := { result with references := result.references.push (← link v) }
+    | `referentReadings => result := { result with readings := some v }
+    | `scopeFacets => result := { result with facets := some v }
+    | `relationSlot => result := { result with slot := some v }
+    | `description | `explanation => pure ()
+    | _ => Macro.throwErrorAt key "unsupported semantic annotation in static source"
   return result
 
 private partial def payload (owner : Name) (f : Fields) (body : Term) : MacroM Fields := do
@@ -63,16 +78,20 @@ private partial def payload (owner : Name) (f : Fields) (body : Term) : MacroM F
   | `(model $id:ident $[: $ty:term]? := $value:term => $rest:term) =>
     payload owner (← bound f (owner ++ id.getId) ty value) rest
   | `(use_term $target:ident as $id:ident => $rest:term) =>
-    payload owner { f with names := f.names.push (owner ++ id.getId), references := f.references.push target.getId } rest
+    payload owner { f with names := f.names.push (owner ++ id.getId), references := f.references.push (← `(Link.exported $(quote target.getId))) } rest
   | `(use_term $target:ident => $rest:term) =>
-    payload owner { f with references := f.references.push target.getId } rest
+    payload owner { f with references := f.references.push (← `(Link.exported $(quote target.getId))) } rest
   | _ => annotations f body
 
 private def row (tag : Ident) (marks : Array Ident) (shape : Term) (f : Fields)
     (group : Option ConditionGrouping := none) : MacroM Term := do
   let pos ← if tag.getId == `S then `(PhraseStructure.Cat.S)
     else `(PhraseStructure.Cat.lex $(mkIdentFrom tag (`UD.UPOS ++ tag.getId)))
-  let (kinds, deps) := marks.partition fun m => [`projection,`adjunction].contains m.getId
+  let (exceptionMarks, syntaxMarks) := marks.partition (·.getId == `exception)
+  if !exceptionMarks.isEmpty && (tag.getId != `S || exceptionMarks.size != 1) then
+    Macro.throwErrorAt tag "exception requires one actual clause"
+  let edge ← if exceptionMarks.isEmpty then `(Use.premise) else `(Use.exception)
+  let (kinds, deps) := syntaxMarks.partition fun m => [`projection,`adjunction].contains m.getId
   if kinds.size > 1 || deps.size > 1 then Macro.throwErrorAt tag "ambiguous dependency or attachment"
   let relation ← match (deps[0]? : Option Ident) with
     | some rel => `(some $(mkIdentFrom rel (`UD.DepRel ++ rel.getId)))
@@ -88,9 +107,19 @@ private def row (tag : Ident) (marks : Array Ident) (shape : Term) (f : Fields)
     | some .any => `(some .any)
     | some (.not _) => Macro.throwErrorAt tag "negation must bind an explicit condition group"
     | none => `(none)
+  let facets ← match f.facets with
+    | some v => pure v
+    | none => `([])
+  let slot ← match f.slot with
+    | some v => `(some $v)
+    | none => `(none)
+  let readings ← match f.readings with
+    | some v => pure v
+    | none => `([])
+  let links := f.references
   `(Row.mk $shape (Label.mk $pos $relation $attachment $distribution
-      $(quote f.exports.toList) $(quote f.references.toList))
-      $(quote f.names.toList) $values $(quote f.input) $operation)
+      [$links,*] $facets $slot $readings)
+      $(quote f.names.toList) $values $(quote f.input) $operation $edge $(quote f.exports.toList))
 
 private def timed (domain data : Term) (window : Option (TSyntax `articleNodeWindow)) :
     MacroM Term := do
@@ -116,8 +145,12 @@ private partial def emit (domain : Term) (owner : Name) (raw : TSyntax `articleI
     return out.push (← timed domain (← row tag dep.toArray shape f) window)
   match lexicalCoordinator line with
   | `(articleIndentedLine| | $tag:ident $text:str $[. $d:ident]?) => leaf tag text d {}
-  | `(articleIndentedLine| | $tag:ident $text:str $[. $d:ident]? $[$window:articleNodeWindow]? as $id:ident) =>
-    leaf tag text d { names := #[owner ++ id.getId] } window
+  | `(articleIndentedLine| | $tag:ident $text:str $[. $d:ident]? $[$window:articleNodeWindow]? as $id:ident $[, $note:term]?) =>
+    let f : Fields := { names := #[owner ++ id.getId] }
+    let fields ← match note with
+      | some n => annotations f n
+      | none => pure f
+    leaf tag text d fields window
   | `(articleIndentedLine| | $tag:ident $text:str $[. $d:ident]? $window:articleNodeWindow $[=> $body:term]?) =>
     let fields ← match body with
       | some note => payload owner {} note
