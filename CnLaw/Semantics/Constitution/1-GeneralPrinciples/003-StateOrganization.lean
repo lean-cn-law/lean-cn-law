@@ -250,7 +250,7 @@ formalized_article article3
                   model localExercise : ObjectId :=
                     ⟨"cn.constitution.art3.givePlayToLocalInitiative"⟩ =>
                       { explanation := "发挥地方主动性、积极性，不在此设立具体权力。" }
-              | NOUN .obj as localQualities : (List SourceNominalFrame)  -- AI 层级原文：名词短语｜地方的主动性、积极性
+              | NOUN .obj as localQualities  -- AI 层级原文：名词短语｜地方的主动性、积极性
                 | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜地方的
                   | NOUN "地方" =>
                       model localActor := centralLocalDivision.localTier =>
@@ -285,709 +285,297 @@ formalized_article article3
 end CnLaw.Semantics.Constitution.GeneralPrinciple
 
 /- CNLAW-EMBEDDED-TESTS
-import CnLaw.Kernel.Syntax.Query.SourceQueries.Contracts
+import CnLaw.Semantics.Constitution.Tests.Sources.Geometry
 import CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionOrganization
 import CnLawNational.N.Constitution.S001
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»
-import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
-import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization
 
-/-! Verify Article 3's six registered editions, the 2018 addition of the
-supervision commission, the shared-subject syntax and the typed values used by
-the syntax tree. This checks the entry and its generated projections, not the
-validity of the constitutional text or any concrete exercise of power. -/
 namespace CnLaw.ConstitutionArticle3Checks
-
-open CnLaw.Organization CnLaw.Syntax
-open CnLaw.Semantics.Constitution.GeneralPrinciple
-open CnLaw.Semantics.OrganizationAuthority
-open CnLaw.Semantics.Constitution.LocalOrgans
-
-private def firstQuotation := "中华人民共和国的国家机构实行民主集中制的原则。"
-private def secondQuotation :=
-  "全国人民代表大会和地方各级人民代表大会都由民主选举产生，对人民负责，受人民监督。"
-private def oldThirdQuotation :=
-  "国家行政机关、审判机关、检察机关都由人民代表大会产生，对它负责，受它监督。"
-private def currentThirdQuotation :=
-  "国家行政机关、监察机关、审判机关、检察机关都由人民代表大会产生，对它负责，受它监督。"
-private def fourthQuotation :=
-  "中央和地方的国家机构职权的划分，遵循在中央的统一领导下，充分发挥地方的主动性、积极性的原则。"
-
-private def editions :=
-  ["1982-12-04", "1988-04-12", "1993-03-29", "1999-03-15", "2004-03-14", "2018-03-11"]
-
-private def rows := article3.reviewProjection.get.sentences
-
-private def quotationsFor (edition : String) : List String :=
-  [firstQuotation, secondQuotation,
-    if edition == "2018-03-11" then currentThirdQuotation else oldThirdQuotation,
-    fourthQuotation]
-
-#guard rows.length == 24
-#guard editions.all fun edition =>
-  ((rows.filter (·.source.provision.edition == edition)).map (·.source.quotation)) ==
-    quotationsFor edition
-#guard rows.all fun row => String.join row.tree.tokens == row.source.quotation
-#guard (rows.map fun row => row.source.provision.paragraph) ==
-  (editions.flatMap fun _ => ["1", "2", "3", "4"])
-#guard (rows.filter (·.source.provision.paragraph == "3")).all fun row =>
-  row.source.quotation ==
-    (if row.source.provision.edition == "2018-03-11" then currentThirdQuotation else oldThirdQuotation)
-#guard (rows.filter (·.source.quotation == currentThirdQuotation)).all fun row =>
-  row.source.provision.edition == "2018-03-11" && row.tree.tokens.contains "监察机关"
-#guard (rows.filter (·.source.quotation == oldThirdQuotation)).all fun row =>
-  row.source.provision.edition != "2018-03-11" && !(row.tree.tokens.contains "监察机关")
-
-private def spansOf (row : SentenceProjection) (text : String) :=
-  row.tree.constituentSpans.filter fun part =>
-    ((row.source.quotation.drop part.span.1).take (part.span.2 - part.span.1)).toString == text
-
-private def siblings (row : SentenceProjection) (a b : String) : Bool :=
-  (spansOf row a).any fun left => left.parent.isSome &&
-    (spansOf row b).any (fun right => left.parent == right.parent)
-
-private def secondRows := rows.filter (·.source.quotation == secondQuotation)
-
-#guard (secondRows.filter (·.source.provision.edition == "2018-03-11")).map (·.source) ==
-  [(representativeOrigin.modelInEdition ⟨.amended2018, by decide⟩).reading.source]
-
--- The two organ names share the same subject and the three consequence phrases
--- are coordinated predications, not three separate subjects.
-#guard secondRows.all fun row =>
-  siblings row "全国人民代表大会" "地方各级人民代表大会" &&
-  siblings row "由民主选举产生" "对人民负责" &&
-  siblings row "由民主选举产生" "受人民监督" &&
-  siblings row "对人民负责" "受人民监督" &&
-  !siblings row "对人民负责" "产生"
-
-private def markerCount (row : SentenceProjection) (group marker : String) (count : Nat) : Bool :=
-  (spansOf row group).any fun whole =>
-    whole.phrase && ((spansOf row marker).filter (fun leaf =>
-      !leaf.phrase && leaf.parent == some whole.id)).length == count
-
-#guard secondRows.all fun row =>
-  markerCount row "都由民主选举产生，对人民负责，受人民监督" "，" 2
-#guard (rows.filter (·.source.provision.paragraph == "3")).all fun row =>
-  markerCount row "都由人民代表大会产生，对它负责，受它监督" "，" 2
-
--- A punctuation mark must not turn the 2018 insertion into one noun with
--- a trailing separator. Check direct siblings, their order and their roles.
-private def coordinationAt (t : Tree) (path : ChildPath) (parts : List String)
-    (conjuncts : List Nat) : Bool :=
-  (t.atPath? path).any fun group =>
-    group.children.map (String.join ∘ Tree.tokens) == parts &&
-    group.children.zipIdx.all fun (child, i) =>
-      (child.value.cat.dependency == some .conj) == conjuncts.contains i
-
-#guard rows.all fun row =>
-  let t := row.tree
-  match row.source.provision.paragraph with
-  | "2" =>
-    coordinationAt t [0] ["全国人民代表大会", "和", "地方各级人民代表大会"] [2] &&
-    coordinationAt t [1] ["都", "由民主选举产生", "，", "对人民负责", "，", "受人民监督"] [3, 5]
-  | "3" =>
-    coordinationAt t [1] ["都", "由人民代表大会产生", "，", "对它负责", "，", "受它监督"] [3, 5] &&
-    if row.source.provision.edition == "2018-03-11" then
-      coordinationAt t [0] ["国家行政机关", "、", "监察机关", "、", "审判机关", "、", "检察机关"] [2, 4, 6]
-    else coordinationAt t [0] ["国家行政机关", "、", "审判机关", "、", "检察机关"] [2, 4]
-  | "4" =>
-    coordinationAt t [0, 0, 0, 0, 0, 0] ["中央", "和", "地方"] [2] &&
-    coordinationAt t [2, 1, 0, 0, 2, 2, 1] ["主动性", "、", "积极性"] [2]
-  | _ => true
-
-private def fourthRows := rows.filter (·.source.quotation == fourthQuotation)
-
--- The leadership phrase attaches to the exercise, not directly to the
--- principle noun or to each object. The broader allocation reading is visible
--- only as a syntax candidate and supplies no separate authority.
-#guard fourthRows.length == 6
-#guard fourthRows.all fun row =>
-  markerCount row "在中央的统一领导下" "在" 1 &&
-  markerCount row "在中央的统一领导下" "下" 1 &&
-  markerCount row "主动性、积极性" "、" 1 &&
-  siblings row "在中央的统一领导下" "充分发挥地方的主动性、积极性" &&
-  !siblings row "在中央的统一领导下" "原则" &&
-  siblings row "在中央的统一领导下，充分发挥地方的主动性、积极性的" "原则" &&
-  siblings row "地方的" "主动性、积极性" &&
-  !siblings row "地方的主动性、积极性" "在中央的统一领导下" &&
-  row.tree.subtrees.any fun part =>
-    part.value.cat.review.any fun review =>
-      review.scope.any fun entry => entry.1 == "句法候选（非默认）"
-
-#guard centralLocalDivision.leadershipScope.predicate == some centralLocalDivision.localExercise &&
-  centralLocalDivision.leadershipScope.predicate != some centralLocalDivision.division &&
-  (centralLocalDivision.leadershipScope.singleBindingAt? .obl).any
-    (fun binding => binding.value == some centralLocalDivision.centralLeadership) &&
-  (centralLocalDivision.leadershipScope.argumentAt? .obl).any (fun binding =>
-    binding.adposition.isSome && binding.nominalFrames == [centralLocalDivision.leadership])
-#guard
-  let tree := centralLocalDivision.syntax
-  let altered : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := tree.fold fun label children =>
-    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
-    if label.cat.dependency == some .fixed then ClauseTree.annotate (fun category => { category with dependency := none }) node else node
-  tree.components.map (·.text) == altered.components.map (·.text) &&
-    (altered.predicateFrameFor? ``centralLocalDivision.leadershipScope).isNone
-
-#guard democraticCentralism.model.expected.subject == stateNature.subject
-#guard democraticCentralism.model.expected.organs ==
-  (⟨"cn.constitution.art3.stateOrgans"⟩ : CnLaw.Objects.ObjectId)
-#guard democraticCentralism.model.expected.implementation ==
-  (⟨"cn.constitution.art3.implementDemocraticCentralism"⟩ : CnLaw.Objects.ObjectId)
-#guard democraticCentralism.model.expected.principle ==
-  (⟨"cn.constitution.democraticCentralism"⟩ : CnLaw.Objects.ObjectId)
-
-private def firstRows := rows.filter (·.source.quotation == firstQuotation)
-#guard firstRows.all fun row =>
-  siblings row "中华人民共和国的国家机构" "实行民主集中制的原则" &&
-  siblings row "中华人民共和国的" "国家机构" &&
-  siblings row "民主集中制的" "原则"
-
-#guard democraticCentralism.principleRelation.participants true == .inl democraticCentralism.organs
-#guard democraticCentralism.principleRelation.participants false == .inr democraticCentralism.principle
-#guard democraticCentralism.principleRelation.property == democraticCentralism.implementation
-
-private def expectedRepresentatives : List CnLaw.Objects.ObjectRef :=
-  [.object npcOrgId, .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩]
-
-#guard expectedRepresentatives == powerOrgans.organs
-#guard representativeOrigin.quantifier.kind == .procedure &&
-  representativeOrigin.quantifier.distribution == some .universal
-#guard representativeOrigin.people == popularSovereignty.holder
-#guard representativeOrigin.election ==
-  (⟨"cn.constitution.art3.democraticElection"⟩ : CnLaw.Objects.ObjectId)
-#guard representativeOrigin.accountability ==
-  (⟨"cn.constitution.art3.accountableToPeople"⟩ : CnLaw.Objects.ObjectId)
-#guard representativeOrigin.supervision ==
-  (⟨"cn.constitution.art3.supervisedByPeople"⟩ : CnLaw.Objects.ObjectId)
-
-#guard representativeOrigin.supervisingPeople == representativeOrigin.people
-
--- Reuse only the requested printing and the actual subject of 都.
-private def organScopeAccepts (change : ClauseTree CnLaw.LegalModel.ReviewTypeBinding →
-    ClauseTree CnLaw.LegalModel.ReviewTypeBinding) (requested supplied : CnLaw.Semantics.Constitution.Edition) :=
-  ((stateOrganAccountability.retainedSyntax supplied).join.bind fun tree =>
-    stateOrganAccountability.retainedSource.evaluate requested (change tree)).isSome
-
-#guard organScopeAccepts id .enacted1982 .amended2004
-#guard !organScopeAccepts id .amended2004 .amended2018
-#guard !organScopeAccepts id .amended2018 .amended2004
-
--- Keep the printing intact while moving the commission binding under Congress
--- or copying it onto the court. Neither is an alternate source quotation.
-private def wrongOrganScope (duplicate : Bool)
-    (tree : ClauseTree CnLaw.LegalModel.ReviewTypeBinding) : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := Id.run do
-  let [subject, predicate, stop] := tree.children | return tree
-  let a :: sep :: commission :: punct :: court :: tail := subject.children | return tree
-  let marker :: formation :: more := predicate.children | return tree
-  let adposition :: rest := formation.children | return tree
-  let byWord :: congress :: adpRest := adposition.children | return tree
-  let .terminal category commissionWord := commission.value | return tree
-  let .terminal _ word := court.value | return tree
-  if duplicate then
-    let repeated : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node (.terminal category word) court.children
-    return RoseTree.node tree.value [RoseTree.node subject.value (a :: sep :: commission :: punct :: repeated :: tail),
-      predicate, stop]
-  else
-    let unbound := ClauseTree.writtenToken .NOUN commissionWord.text
-    let misplaced : ClauseTree CnLaw.LegalModel.ReviewTypeBinding :=
-      RoseTree.node (.terminal category { commissionWord with text := "" }) []
-    let moved : ClauseTree CnLaw.LegalModel.ReviewTypeBinding :=
-      RoseTree.node (.phrase { linguistic := some (.lex .NOUN) } .projection) [congress, misplaced]
-    let shifted := RoseTree.node formation.value (RoseTree.node adposition.value (byWord :: moved :: adpRest) :: rest)
-    return RoseTree.node tree.value [
-      RoseTree.node subject.value (a :: sep :: unbound :: punct :: court :: tail),
-      RoseTree.node predicate.value (marker :: shifted :: more), stop]
-
-#guard (stateOrganAccountability.retainedSyntax .amended2018).join.any fun tree =>
-  [false, true].all fun duplicate =>
-    String.join ((wrongOrganScope duplicate tree).components.map (·.text)) ==
-      String.join (tree.components.map (·.text))
-#guard !organScopeAccepts (wrongOrganScope false) .amended2018 .amended2018
-#guard !organScopeAccepts (wrongOrganScope true) .amended2018 .amended2018
-
-private def organEditions : List CnLaw.Semantics.Constitution.Edition :=
-  [.enacted1982, .amended1988, .amended1993, .amended1999, .amended2004, .amended2018]
-
-private abbrev OrganTree := ClauseTree CnLaw.LegalModel.ReviewTypeBinding
-
--- Borrow only the 2018 commission category. The original court token,
--- surface text, number of subject words and dependency all stay intact.
-private def borrowedCommission (tree : OrganTree) : OrganTree := Id.run do
-  let some latest := (stateOrganAccountability.retainedSyntax .amended2018).join | return tree
-  let some member := latest.children.head?.bind (·.children[2]?) | return tree
-  let .terminal category _ := member.value | return tree
-  return tree.fold fun label children =>
-    match label with
-    | .terminal _ word =>
-      if word.text == "审判机关" then RoseTree.node (.terminal category word) children
-      else RoseTree.node label children
-    | _ => RoseTree.node label children
-
-#guard organEditions.all fun e =>
-  (stateOrganAccountability.retainedSyntax e).join.any fun tree =>
-    let changed := borrowedCommission tree
-    (changed.components.map (·.text)) == (tree.components.map (·.text)) &&
-    ClauseTree.grammar changed != ClauseTree.grammar tree &&
-    !organScopeAccepts borrowedCommission e e
-
-private def commissionAsObject (tree : OrganTree) : OrganTree :=
-  tree.fold fun label children =>
-    let changed := match label with
-      | .terminal category word =>
-        if word.text == "监察机关" then .terminal { category with dependency := some .obj } word
-        else label
-      | _ => label
-    RoseTree.node changed children
-
-#guard (stateOrganAccountability.retainedSyntax .amended2018).join.any fun tree =>
-  let changed := commissionAsObject tree
-  changed.components.map (·.text) == tree.components.map (·.text) &&
-    ClauseTree.grammar changed != ClauseTree.grammar tree &&
-    !organScopeAccepts commissionAsObject .amended2018 .amended2018
-
-#guard organEditions.all fun requested => organEditions.all fun supplied =>
-  organScopeAccepts id requested supplied ==
-    ((requested == .amended2018) == (supplied == .amended2018))
-
-private def coversOrgans (change : OrganTree → OrganTree)
-    (requested : CnLaw.Semantics.Constitution.Edition) :=
-  ArticleSentence.retainedCoverage `stateOrganAccountability
-    (CnLaw.Edition.QueryScope.from CnLaw.Semantics.Constitution.articlePreparedWindows [requested]) { stateOrganAccountability.retainedSource with
-      selectionAt := fun e => (stateOrganAccountability.retainedSource.selectionAt e).map
-        fun (tree, reading) => (tree.map change, reading) }
-
-#guard organEditions.all fun e => coversOrgans id e && !coversOrgans borrowedCommission e
-
-private def supervisionClass3 : CnLaw.Objects.ObjectRef :=
-  .category ⟨"cn.classification.state-organ"⟩ ⟨supervisionType.key⟩
-private def stateAdministrativeClass3 : CnLaw.Objects.ObjectRef :=
-  .category ⟨"cn.classification.state-organ"⟩ ⟨stateAdministrativeType.key⟩
-private def peopleCourtClass3 : CnLaw.Objects.ObjectRef :=
-  .category ⟨"cn.classification.state-organ"⟩ ⟨peopleCourtType.key⟩
-private def peopleProcuratorateClass3 : CnLaw.Objects.ObjectRef :=
-  .category ⟨"cn.classification.state-organ"⟩ ⟨peopleProcuratorateType.key⟩
-
--- Each distinct predicate retains the complete source category group, not
--- a Cartesian expansion or a separately authored role function.
-private def expectedOrganClasses (edition : CnLaw.Semantics.Constitution.Edition) :=
-  if edition == .amended2018 then
-    [stateAdministrativeClass3, supervisionClass3, peopleCourtClass3, peopleProcuratorateClass3]
-  else [stateAdministrativeClass3, peopleCourtClass3, peopleProcuratorateClass3]
-
-private def actualAccountability (edition : CnLaw.Semantics.Constitution.Edition)
-    (frames : List SourcePredicateFrame) : Bool :=
-  frames.map (fun f => f.predicate.map (·.key)) ==
-    [some "cn.constitution.art3.formedByCongress", some "cn.constitution.art3.accountableToCongress",
-     some "cn.constitution.art3.supervisedByCongress"] &&
-  frames.all (fun f =>
-    (f.memberBindingsAt? .nsubj).any (fun members =>
-      members.map (·.referent) == (expectedOrganClasses edition).map some) &&
-    f.membersAt? .obl == some [⟨"cn.constitution.art3.peopleCongress"⟩] &&
-    (f.quantifierBindingAt? .advmod).any (fun q => q.value == .universal &&
-      q.declaration == ``stateOrganAccountability.allOrgans && q.source == ⟨[1,0,0]⟩))
-
-#guard organEditions.all fun e =>
-  (stateOrganAccountability.modelAt e).any fun model => actualAccountability e model.expected
-#guard (stateOrganAccountability.modelAt .amended1980).isNone
-#guard ((stateOrganAccountability.retainedSyntax .enacted1982).join.bind
-  stateOrganAccountability.supervisionCommissionAtNode) == some none
-#guard ((stateOrganAccountability.retainedSyntax .amended2018).join.bind
-  stateOrganAccountability.supervisionCommissionAtNode) == some (some supervisionClass3)
-
--- Both pronouns explicitly point to the exact selected antecedent.
-#guard organEditions.all fun e =>
-  (stateOrganAccountability.congressCategory.queryAt e).any fun congress =>
-    (stateOrganAccountability.pronounResponsible.queryAt e).any fun responsible =>
-      (stateOrganAccountability.pronounSupervised.queryAt e).any fun supervised =>
-        responsible.referencesExactly congress && supervised.referencesExactly congress
-
--- Same spelling does not justify moving the shared scope to a different
--- grammatical role. The invalid tree is not the selected source model.
-#guard (stateOrganAccountability.retainedSyntax .amended2018).join.any fun tree =>
-  let changed := tree.fold fun label children =>
-    let node : OrganTree := RoseTree.node label children
-    if label.cat.fields.contains ``stateOrganAccountability.allOrgans then node.withDependency .obj else node
-  changed.components.map (·.text) == tree.components.map (·.text) &&
-    !(stateOrganAccountability.retainedSource.evaluate .amended2018 changed).any
-      (actualAccountability .amended2018)
-
--- Relocation to one predicate preserves the actual typed lexical
--- quantifier and every printed token, but destroys the shared scope.
-private def narrowOrganScope (tree : OrganTree) : Option OrganTree := do
-  let [subject, group, stop] := tree.children | none
-  let marker :: first :: rest := group.children | none
-  let shifted := RoseTree.node first.value (marker :: first.children)
-  return RoseTree.node tree.value [subject, RoseTree.node group.value (shifted :: rest), stop]
-
-#guard organEditions.all fun e =>
-  (stateOrganAccountability.retainedSyntax e).join.any fun tree =>
-    (narrowOrganScope tree).any fun changed =>
-      changed.components.map (·.text) == tree.components.map (·.text) &&
-      ClauseTree.grammar changed != ClauseTree.grammar tree &&
-      !(stateOrganAccountability.retainedSource.evaluate e changed).any (actualAccountability e) &&
-      !(changed.predicateFramesFor? `CnLaw.Semantics.Constitution.GeneralPrinciple.stateOrganAccountability.relations).any
-        (actualAccountability e)
-
-#guard fourthRows.all fun row => siblings row "中央和地方的" "国家机构"
-#guard centralLocalDivision.leadingTier == centralLocalDivision.centralTier
-#guard centralLocalDivision.localActor == centralLocalDivision.localTier
-#guard article3.reviewProjection.get.sentences.filter (fun row => row.source.quotation == secondQuotation)
-    |>.all (fun row =>
-      siblings row "地方各级" "人民代表大会" && siblings row "各" "级")
-#guard expectedRepresentatives ==
-  [representativeOrigin.npcOrgans, representativeOrigin.representativeLocalCongress]
-#guard representativeOrigin.representativeLocalLevel == powerOrgans.localLevel
-#guard representativeOrigin.representativeLevelScope.1 == powerOrgans.localLevels.1
-#guard representativeOrigin.representativeLevelScope.2 == powerOrgans.localLevels.2
-#guard centralLocalDivision.localTier == powerOrgans.localLevel
-#guard centralLocalDivision.organsInDivision == democraticCentralism.organs
-#guard centralLocalDivision.leadershipScope.predicate == some centralLocalDivision.localExercise
-#guard (centralLocalDivision.leadershipScope.singleBindingAt? .advmod).any
-  (fun binding => binding.value == some centralLocalDivision.extent)
-#guard centralLocalDivision.leadershipScope.membersAt? .obj ==
-  some [centralLocalDivision.localInitiative, centralLocalDivision.localEnthusiasm]
-#guard centralLocalDivision.leadership.head == centralLocalDivision.centralLeadership &&
-  (centralLocalDivision.leadership.modifierAt? .nmod).any
-    (fun binding => binding.value == centralLocalDivision.centralTier)
-#guard centralLocalDivision.localQualities.map (·.head) ==
-  [centralLocalDivision.localInitiative, centralLocalDivision.localEnthusiasm] &&
-  centralLocalDivision.localQualities.all (fun frame =>
-    (frame.modifierAt? .nmod).any (fun binding => binding.value == centralLocalDivision.localTier))
-#guard
-  let tree := centralLocalDivision.syntax
-  let altered : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := tree.fold fun label children =>
-    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
-    if label.cat.fields.contains ``centralLocalDivision.localQualities then node.withDependency .iobj else node
-  tree.components.map (·.text) == altered.components.map (·.text) &&
-    !(altered.predicateFrameFor? ``centralLocalDivision.leadershipScope).any
-      (fun frame => frame.membersAt? .obj == some [centralLocalDivision.localInitiative, centralLocalDivision.localEnthusiasm])
-#guard
-  let tree := centralLocalDivision.syntax
-  let altered : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := tree.fold fun label children =>
-    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
-    if label.cat.dependency == some .nmod && children.any
-      (fun child => child.value.cat.fields.contains ``centralLocalDivision.localActor)
-      then node.withDependency .amod else node
-  tree.components.map (·.text) == altered.components.map (·.text) &&
-    !(altered.nominalFramesFor? ``centralLocalDivision.localQualities).any
-      (fun frames => frames.all (fun frame =>
-        (frame.modifierAt? .nmod).any (fun binding => binding.value == centralLocalDivision.localTier)))
-#guard centralLocalDivision.allocationRule.predicate == some centralLocalDivision.compliance
-#guard centralLocalDivision.allocationRule.membersAt? .nsubj == some [centralLocalDivision.division]
-#guard centralLocalDivision.allocationRule.membersAt? .obj == some [centralLocalDivision.divisionPrinciple]
-
-#guard centralLocalDivision.centralLocalOrgans ==
-  (⟨"cn.constitution.art3.centralAndLocalStateOrgans"⟩ : CnLaw.Objects.ObjectId)
-#guard
-  let m := centralLocalDivision.model.expected
-  m.allocationRule.predicate == some ⟨"cn.constitution.art3.governedByPrinciple"⟩ &&
-    m.allocationRule.membersAt? .nsubj == some [⟨"cn.constitution.art3.divisionOfFunctionsAndPowers"⟩] &&
-    m.allocationRule.membersAt? .obj == some [⟨"cn.constitution.art3.centralLocalDivisionPrinciple"⟩] &&
-    m.leadership.head == ⟨"cn.constitution.art3.centralUnifiedLeadership"⟩ &&
-    m.localQualities.map (·.head) ==
-      [⟨"cn.constitution.art3.localInitiative"⟩, ⟨"cn.constitution.art3.localEnthusiasm"⟩]
-
--- The expected identifiers are independent of the slots being checked.
-private def accountabilityRolesStable (edition : CnLaw.Semantics.Constitution.Edition) : Bool :=
-  (stateOrganAccountability.modelAt edition).any fun row =>
-    actualAccountability edition row.expected
-
-#guard [CnLaw.Semantics.Constitution.Edition.enacted1982, .amended1988, .amended1993, .amended1999,
-  .amended2004, .amended2018].all accountabilityRolesStable
-
--- The retained source has three independent local endpoints, a shared
--- subject group and one actual distributive quantifier.
-private def actualRepresentatives (frames : List SourcePredicateFrame) : Bool :=
-  frames.map (·.predicate) == [some representativeOrigin.elected,
-    some representativeOrigin.accountability, some representativeOrigin.supervision] &&
-  frames.map (fun f => f.membersAt? .obl) ==
-    [some [representativeOrigin.election], some [popularSovereignty.holder],
-     some [popularSovereignty.holder]] &&
-  frames.all (fun f =>
-    (f.memberBindingsAt? .nsubj).any (fun members => members.map (·.referent) == expectedRepresentatives.map some) &&
-    f.quantifierAt? .advmod == some .universal &&
-    (f.argumentAt? .nsubj).any (fun arg => arg.nominalStructure.any (fun member =>
-      member.attachments.any (fun edge => edge.role == .nmod))))
-
-#guard organEditions.all fun e => (representativeOrigin.modelAt e).any
-  (fun m => actualRepresentatives m.expected)
-
--- The current article 3(3) relationship roles cannot collapse into the
--- second paragraph's distinct relations to the people.
-#guard (stateOrganAccountability.modelAt .amended2018).any (fun row =>
-  row.expected.all (fun rel =>
-    rel.predicate != some representativeOrigin.accountability &&
-    rel.predicate != some representativeOrigin.supervision))
-
-private def declared (entries : List CnLaw.Syntax.Terminology.Entry) :=
-  entries.filter (·.declaresTerm)
-
-#guard (declared democraticCentralism.termEntries.get).map (·.spelling) ==
-  ["国家机构", "民主集中制"]
-#guard organEditions.all fun e =>
-  (declared (representativeOrigin.termOccurrencesAt e)).map (·.spelling) == ["民主选举"]
--- Contextual facets keep their typed models without widening the public vocabulary.
-#guard (declared centralLocalDivision.termEntries.get).isEmpty
-#guard centralLocalDivision.localInitiative != centralLocalDivision.localEnthusiasm
-
-
--- The two head leaves use Article 2's contextual meanings. The surrounding
--- phrase must consume these typed leaves, not pass on a grammar-only label.
-
-
-end CnLaw.ConstitutionArticle3Checks
-
-namespace CnLaw.ConstitutionArticle3NormChecks
-
-open CnLaw CnLaw.Syntax CnLaw.LawSource NormSemanticsPilot
-open CnLawNormVerify.ArticleAlignment
-
-private def snapshot : Snapshot :=
-  { law := "cn_01_001", edition := "2018-03-11",
-    items := CnLawNational.N.Constitution.S001.items }
-private def discovered : List ArticleProjection := article_review_projections
-private def articleThree := (discover snapshot discovered).filter
-  (fun row => row.1.provision.article == .ordinary 3)
-
-#guard articleThree.map (fun row => row.1.provision.paragraph) == ["1", "2", "3", "4"]
-#guard articleThree.map (fun row => match row.2 with
-  | .aligned [r] => some r.kind
-  | _ => none) == [some .purpose, some .procedure, some .procedure, some .purpose]
-
-open CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionOrganization CnLaw.Objects
-
-private def compatible {α : Type} {model : LegalModel α}
-    (aspect : CnLawNormVerify.CheckedAspect.Aspect model ObjectId) (values : List ObjectId) : Bool :=
-  let projection := aspect.compare aspect.mapping
-  match articleThree.filter (fun row => row.1 == model.reading.source) with
-  | [(_, .aligned [record])] =>
-    record.kind == .purpose && record.who == projection.actor &&
-    projection.decode record.what == some values && aspect.select model.expected == values &&
-    (projection.decode (record.what ++ "。")).isNone
-  | _ => false
-
-#guard compatible centralism [⟨"cn.constitution.democraticCentralism"⟩]
-#guard compatible division [⟨"cn.constitution.art3.centralUnifiedLeadership"⟩,
-  ⟨"cn.constitution.art3.localInitiative"⟩, ⟨"cn.constitution.art3.localEnthusiasm"⟩]
-
-private def wrongQuotes : Snapshot :=
-  { snapshot with items := snapshot.items.map fun item =>
+open CnLaw CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
+open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.GeneralPrinciple
+open CnLaw.Semantics.Constitution.Tests.Adapters CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionOrganization
+open CnLaw.Semantics.Constitution.Tests.Sources
+open CnLawNormVerify CnLawNormVerify.ArticleAlignment
+
+private def firstQuote3 := "中华人民共和国的国家机构实行民主集中制的原则。"
+private def secondQuote3 := "全国人民代表大会和地方各级人民代表大会都由民主选举产生，对人民负责，受人民监督。"
+private def oldQuote3 := "国家行政机关、审判机关、检察机关都由人民代表大会产生，对它负责，受它监督。"
+private def newQuote3 := "国家行政机关、监察机关、审判机关、检察机关都由人民代表大会产生，对它负责，受它监督。"
+private def lastQuote3 := "中央和地方的国家机构职权的划分，遵循在中央的统一领导下，充分发挥地方的主动性、积极性的原则。"
+private def sites3 := (HistoricalCorpus.checkedSites inputs article3).getD []
+#guard sites3.length == 24
+#guard sites3.map (·.source.provision.paragraph) == (List.replicate 6 ["1","2","3","4"]).flatten
+#guard History.supportedEditions.all fun e =>
+  (HistoricalCorpus.checkedSitesAt inputs article3 e).any fun sites =>
+    sites.map (·.source.quotation) == [firstQuote3,secondQuote3,if e == .amended2018 then newQuote3 else oldQuote3,lastQuote3]
+
+private def siblings3 (g : Geometry.View) (a b : String) : Bool :=
+  g.positions.any fun left => g.text left == a && left.parent.isSome &&
+    g.positions.any fun right => g.text right == b && left.parent == right.parent
+private def markerCount3 (g : Geometry.View) (phrase marker : String) (count : Nat) : Bool :=
+  g.positions.any fun parent => parent.phrase && g.text parent == phrase &&
+    (g.positions.filter fun leaf => !leaf.phrase && leaf.parent == some parent.id && g.text leaf == marker).length == count
+private def coordination3 (index : Index Label Bindings) (g : Geometry.View) (parts : List String) (conjuncts : List Nat) : Bool :=
+  index.nodes.toList.any fun node =>
+    (node.children.mapM fun id => do
+      let p ← g.positions[id]?
+      return g.text p) == some parts &&
+    (node.children.zipIdx).all fun (id,i) => (index.nodes[id]?).any fun child =>
+      (child.row.grammar.dependency == some .conj) == conjuncts.contains i
+#guard (HistoricalCorpus.checkedSites inputs article3 (fun site index => (Geometry.ofIndex index).any fun g =>
+  match site.source.provision.paragraph with
+  | "1" => siblings3 g "中华人民共和国的国家机构" "实行民主集中制的原则" &&
+      siblings3 g "中华人民共和国的" "国家机构" && siblings3 g "民主集中制的" "原则"
+  | "2" => siblings3 g "全国人民代表大会" "地方各级人民代表大会" &&
+      siblings3 g "由民主选举产生" "对人民负责" && siblings3 g "由民主选举产生" "受人民监督" &&
+      siblings3 g "对人民负责" "受人民监督" && !siblings3 g "对人民负责" "产生" &&
+      siblings3 g "地方各级" "人民代表大会" && siblings3 g "各" "级" &&
+      markerCount3 g "都由民主选举产生，对人民负责，受人民监督" "，" 2 &&
+      coordination3 index g ["全国人民代表大会","和","地方各级人民代表大会"] [2] &&
+      coordination3 index g ["都","由民主选举产生","，","对人民负责","，","受人民监督"] [3,5]
+  | "3" => markerCount3 g "都由人民代表大会产生，对它负责，受它监督" "，" 2 &&
+      coordination3 index g ["都","由人民代表大会产生","，","对它负责","，","受它监督"] [3,5] &&
+      (if site.source.provision.edition == "2018-03-11" then
+        coordination3 index g ["国家行政机关","、","监察机关","、","审判机关","、","检察机关"] [2,4,6]
+        else coordination3 index g ["国家行政机关","、","审判机关","、","检察机关"] [2,4])
+  | "4" => markerCount3 g "在中央的统一领导下" "在" 1 && markerCount3 g "在中央的统一领导下" "下" 1 &&
+      markerCount3 g "主动性、积极性" "、" 1 &&
+      siblings3 g "在中央的统一领导下" "充分发挥地方的主动性、积极性" &&
+      !siblings3 g "在中央的统一领导下" "原则" &&
+      siblings3 g "在中央的统一领导下，充分发挥地方的主动性、积极性的" "原则" &&
+      siblings3 g "地方的" "主动性、积极性" && !siblings3 g "地方的主动性、积极性" "在中央的统一领导下" &&
+      siblings3 g "中央和地方的" "国家机构" &&
+      coordination3 index g ["中央","和","地方"] [2] && coordination3 index g ["主动性","、","积极性"] [2]
+  | _ => false)).isSome
+
+private def checkProcedure3 (e : Edition) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs).toOption
+  let s ← (db.atEdition (article3.key `stateOrganAccountability) e).toOption
+  let root := (← (query s `stateOrganAccountability).toOption).cursor
+  let _ ← procedure false .syntax root .procedure
+  let [subject,predicate,_] ← root.children | none
+  let group ← subject.coordination
+  let [marker,_,_,_,_,_] ← predicate.children | none
+  let [all] ← marker.children | none
+  let commission := (query s `stateOrganAccountability.supervisionCommission).toOption
+  let congress := (← (query s `stateOrganAccountability.congressCategory).toOption).cursor
+  let a := (← (query s `stateOrganAccountability.pronounResponsible).toOption).cursor
+  let b := (← (query s `stateOrganAccountability.pronounSupervised).toOption).cursor
+  guard (a.id != b.id && a.id != congress.id && b.id != congress.id &&
+    a.identity == congress.identity && b.identity == congress.identity &&
+    a.node.row.grammar.references.any (fun link => match link with | .alias _ target _ => target == `stateOrganAccountability.congressCategory | _ => false) &&
+    b.node.row.grammar.references.any (fun link => match link with | .alias _ target _ => target == `stateOrganAccountability.congressCategory | _ => false))
+  let s' ← (db.atEdition (article3.key `representativeOrigin) e).toOption
+  let root' := (← (query s' `representativeOrigin).toOption).cursor
+  let _ ← procedure true .syntax root' .procedure
+  return all.spelling == "都" && group.members.length == (if e == .amended2018 then 4 else 3) &&
+    commission.isSome == (e == .amended2018)).getD false
+#guard History.supportedEditions.all checkProcedure3
+
+private def sameEditionPrint3 (requested supplied : Edition) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs).toOption
+  let s ← (db.atEdition (article3.key `stateOrganAccountability) requested).toOption
+  let t ← (db.atEdition (article3.key `stateOrganAccountability) supplied).toOption
+  return validate s s.record.site t.record.tree.rows == ((requested == .amended2018) == (supplied == .amended2018))).getD false
+#guard History.supportedEditions.all fun e => History.supportedEditions.all (sameEditionPrint3 e)
+#guard ((History.registryFor inputs).toOption.map fun db => (db.atEdition (article3.key `stateOrganAccountability) .amended1980).toOption.isNone).getD false
+
+private def termExports3 (e : Edition) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs).toOption
+  for (key,words) in [(`democraticCentralism,["国家机构","民主集中制"]),(`representativeOrigin,["民主选举"]),(`centralLocalDivision,[])] do
+    let s ← (db.atEdition (article3.key key) e).toOption
+    let g ← Geometry.ofIndex s.record.tree.index
+    let terms := s.record.tree.index.nodes.toList.zipIdx.filterMap fun (node,i) =>
+      if node.row.exports.isEmpty then none else (g.positions[i]?).map g.text
+    guard (terms == words)
+  return true).getD false
+#guard History.supportedEditions.all termExports3
+
+private def snapshot3 : Snapshot := {law := "cn_01_001", edition := "2018-03-11", items := CnLawNational.N.Constitution.S001.items}
+private def bindings3 := [centralism,representatives,accountability,division]
+#guard reviewedVerdicts article3 bindings3 snapshot3 == List.replicate 4 .agrees
+#guard reviewedVerdicts article3 [] snapshot3 == List.replicate 4 .unavailable
+#guard reviewedVerdicts article3 (bindings3 ++ bindings3) snapshot3 == List.replicate 4 .unavailable
+#guard reviewedVerdicts article3 bindings3 {snapshot3 with edition := "2004-03-14"} == List.replicate 4 .unavailable
+#guard bindings3.all fun b => (CheckedSentence.regressions b snapshot3).all id &&
+  !(CheckedSentence.checkedEvidence b snapshot3).isEmpty
+#guard ["1","2","3","4"].all fun paragraph => (List.range 3).all fun edit =>
+  let base := {snapshot3 with items := snapshot3.items.map fun item =>
+      if item.loc.sec.articleId == .ordinary 3 && item.loc.path == paragraph then
+        {item with rules := match edit with
+         | 0 => item.rules.map fun r => {r with exc := ["unsupported"]}
+         | 1 => []
+         | _ => item.rules ++ item.rules}
+      else item}
+  bindings3.all fun b => (!(CheckedSentence.checkedEvidence b base).isEmpty) == (b.source.provision.paragraph != paragraph)
+
+private def changedProcedure3 (e : Edition) (representative : Bool) (mutation : Nat) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs).toOption
+  let owner := if representative then `representativeOrigin else `stateOrganAccountability
+  let s ← (db.atEdition (article3.key owner) e).toOption
+  let root := (← (query s owner).toOption).cursor
+  let _ ← procedure representative .syntax root .procedure
+  let [subject,predicate,_] ← root.children | none
+  let actors ← subject.coordination
+  let first ← actors.members.head?
+  let last ← actors.members.getLast?
+  let [marker,formation,_,responsible,_,supervised] ← predicate.children | none
+  let [authority,_] ← responsible.children | none
+  let [_ ,endpoint] ← authority.children | none
+  let lastBinding ← (if representative then last.children.bind List.getLast? >>= Cursor.binding else last.binding)
+  let newest ← (db.atEdition (article3.key `stateOrganAccountability) .amended2018).toOption
+  let commission := (← (query newest `stateOrganAccountability.supervisionCommission).toOption).cursor
+  let [currentCourtName,currentCommissionName] := [`stateOrganAccountability.court,`stateOrganAccountability.supervisionCommission] | none
+  let court := (query s currentCourtName).toOption.map (·.cursor)
+  let localCommission := (query s currentCommissionName).toOption.map (·.cursor)
+  let rows := s.record.tree.rows
+  let changed := rows.zipIdx.map fun (row,i) =>
+    if mutation == 0 && i == marker.id then { row with grammar.dependency := some .obj }
+    else if mutation == 1 && i == predicate.id then
+      {row with shape := match row.shape with | .branch arity => .branch (arity - 1) | other => other}
+    else if mutation == 1 && i == formation.id then
+      {row with shape := match row.shape with | .branch arity => .branch (arity + 1) | other => other}
+    else if mutation == 2 && i == endpoint.id then
+      { row with value := some [⟨none, some ⟨"example.wrong"⟩, none, none⟩], grammar.references := row.grammar.references.filter (fun r => match r with | .alias .. | .exported _ => false | _ => true) }
+    else if mutation == 3 && i == supervised.id then {row with grammar.dependency := some .obj}
+    else if mutation == 4 && i == first.id then {row with value := some [lastBinding], grammar.references := row.grammar.references.filter (fun r => match r with | .alias .. | .exported _ => false | _ => true) }
+    else if mutation == 5 && court.any (fun c => c.id == i) then {row with value := commission.node.row.value}
+    else if mutation == 6 && localCommission.any (fun c => c.id == i) then {row with grammar.dependency := some .obj}
+    else if mutation == 7 && localCommission.any (fun c => c.id == i) then {row with value := none}
+    else if mutation == 8 && i == subject.id then {row with grammar.dependency := some .obj}
+    else row
+  let tree ← certify changed
+  guard (tree.index.text == s.record.tree.index.text && !validate s s.record.site changed)
+  let alternate (id : ProvisionId) (edition : Edition) : Except Failure (CnLaw.Syntax.Static.Record Label Bindings) :=
+    if id == s.record.site.identity && edition == e then .ok ⟨s.record.site,tree⟩ else db.record id edition
+  let modified : Registry Edition := { db with record := alternate }
+  let selected ← (modified.atEdition s.record.site.identity e).toOption
+  let changedRoot := (← (query selected owner).toOption).cursor
+  return (procedure representative .syntax changedRoot .procedure).isNone &&
+    (procedure representative .extraction changedRoot .procedure).isNone
+  ).getD false
+#guard History.supportedEditions.all fun e => [0,1,2,3,4,8].all (changedProcedure3 e true) &&
+  [0,1,2,3,4,5,8].all (changedProcedure3 e false)
+#guard [6,7].all (changedProcedure3 .amended2018 false)
+
+-- The two extraction conventions differ from the literal constituent split,
+-- while the same source and typed relations are independently validated.
+private def literalNorm3 : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs).toOption
+  for (owner,representative,expected) in [(`representativeOrigin,true,Result.differs),(`stateOrganAccountability,false,.agrees)] do
+    let s ← (db.atEdition (article3.key owner) .amended2018).toOption
+    let root := (← (query s owner).toOption).cursor
+    let literal ← procedure representative .syntax root .procedure
+    let projected ← procedure representative .extraction root .procedure
+    guard (compareRecord snapshot3 s.record.site.source literal == expected &&
+      compareRecord snapshot3 s.record.site.source projected == .agrees)
+  let s ← (db.atEdition (article3.key `centralLocalDivision) .amended2018).toOption
+  let root := (← (query s `centralLocalDivision).toOption).cursor
+  let literal ← allocation .syntax root .purpose
+  let projected ← allocation .extraction root .purpose
+  return compareRecord snapshot3 s.record.site.source literal == .differs &&
+    compareRecord snapshot3 s.record.site.source projected == .agrees).getD false
+#guard literalNorm3
+private def change3 (edit : Norm → Norm) : Snapshot :=
+  {snapshot3 with items := snapshot3.items.map fun item =>
+    if item.loc.sec.articleId == .ordinary 3 then {item with rules := item.rules.map edit} else item}
+#guard [change3 (fun r => {r with who := r.what}),change3 (fun r => {r with what := r.who}),
+  change3 (fun r => {r with cond := ["unsupported"]}),change3 (fun r => {r with kind := .power})].all fun wrong =>
+  reviewedVerdicts article3 bindings3 wrong == List.replicate 4 .differs
+#guard reviewedVerdicts article3 bindings3 {snapshot3 with items := []} == List.replicate 4 .unavailable
+#guard bindings3.all fun b =>
+  align (change3 fun r => {r with quote := r.quote ++ " "}) b.source == .missingExactQuote &&
+  (match align {snapshot3 with edition := "1999-03-15"} b.source with
+   | .positionUnavailable .unavailableEdition => true | _ => false)
+private def addedNorm3 : Snapshot :=
+  { snapshot3 with items := snapshot3.items.map fun item =>
       if item.loc.sec.articleId == .ordinary 3 then
-        { item with rules := item.rules.map (fun rule => { rule with quote := rule.quote ++ " " }) }
+        { item with rules := item.rules.flatMap fun r => [r, { r with kind := .other }] }
       else item }
+#guard reviewedVerdicts article3 bindings3 addedNorm3 == List.replicate 4 .unavailable
+#guard bindings3.all fun b => match align addedNorm3 b.source with
+  | .aligned [_,other] => other.kind == .other | _ => false
 
-#guard articleThree.all fun row =>
-  align wrongQuotes discovered row.1 == .missingExactQuote &&
-  align { snapshot with edition := "1999-03-15" } discovered row.1 ==
-    .positionUnavailable .unavailableEdition &&
-  align snapshot (discovered ++ discovered) row.1 == .duplicateSentence
+private def authenticLinks3 (e : Edition) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs).toOption
+  let s ← (db.atEdition (article3.key `democraticCentralism) e).toOption
+  let c := (← (query s `democraticCentralism.subject).toOption).cursor
+  let [r] := c.node.row.grammar.references.filterMap (fun link => match link with | .exported name => some name | _ => none) | none
+  let cite ← (c.resolve r).toOption
+  guard (cite.targetKey == article1.key `stateNature && cite.target.edition == e &&
+    cite.origin.spelling == "中华人民共和国" && cite.origin.identity == some ⟨"cn-prc"⟩)
+  let s' ← (db.atEdition (article3.key `representativeOrigin) e).toOption
+  let localLevel :=  (← (query s' `representativeOrigin.representativeLocalLevel).toOption).cursor
+  let [t]  := localLevel.node.row.grammar.references.filterMap (fun link => match link with | .exported name => some name | _ => none) | none
+  let level ← (localLevel.resolve t).toOption
+  guard (level.targetKey == article2.key `powerOrgans && level.target.edition == e &&
+    level.origin.spelling == "地方" && level.origin.identity == some ⟨"cn.constitution.localLevel"⟩)
+  let firstPeople := (← (query s' `representativeOrigin.people).toOption).cursor
+  let secondPeople := (← (query s' `representativeOrigin.supervisingPeople).toOption).cursor
+  for who in [firstPeople,secondPeople] do
+    let [t] := who.node.row.grammar.references.filterMap (fun link => match link with | .exported name => some name | _ => none) | none
+    let people ← (who.resolve t).toOption
+    guard (people.targetKey == article2.key `popularSovereignty && people.target.edition == e && people.origin.spelling == "人民" &&
+      people.origin.identity == some ⟨"cn.constitution.people"⟩)
+  let s'' ← (db.atEdition (article3.key `centralLocalDivision) e).toOption
+  let root := (← (query s'' `centralLocalDivision).toOption).cursor
+  let [topic,_,predicate,_] ← root.children | none
+  let [_,principle] ← predicate.children | none
+  let [restriction,_] ← principle.children | none
+  let [scope,_] ← restriction.children | none
+  let [ground,_,exercise] ← scope.children | none
+  let [candidate] := ground.node.row.grammar.details.syntaxCandidates | none
+  guard (candidate.key == some `divisionBackground && candidate.fromTargets == [`localExercisePhrase] &&
+    candidate.target == `divisionTopic && !candidate.reason.isEmpty &&
+    exercise.node.row.grammar.details.syntaxRef == some `localExercisePhrase && topic.node.row.grammar.details.syntaxRef == some `divisionTopic)
+  return true).getD false
+#guard History.supportedEditions.all authenticLinks3
 
--- The extractor may emit two different records on one quote; neither is
--- silently preferred and neither is counted as agreement by alignment.
-private def addedReading : Snapshot :=
-  { snapshot with items := snapshot.items.map fun item =>
-      if item.loc.sec.articleId == .ordinary 3 then
-        { item with rules := item.rules.flatMap (fun rule => [rule, { rule with kind := .other }]) }
-      else item }
-
-#guard articleThree.all fun row =>
-  match align addedReading discovered row.1 with
-  | .aligned [_, other] => other.kind == .other
-  | _ => false
-
-private def wrongIndependentRoles : Snapshot :=
-  { snapshot with items := snapshot.items.map fun item =>
-      if item.loc.sec.articleId == .ordinary 3 && item.loc.path == "1" then
-        { item with rules := item.rules.map (fun rule => { rule with who := rule.what, what := rule.who }) }
-      else item }
-
-private def compiled : List CompiledArticle := normverify_compiled_articles
-private def effects : List CompiledEffect := normverify_simple_effects
-private def results (base : Snapshot) (models : List CompiledEffect) :=
-  (compareDiscovered base compiled models).filterMap fun (source, result) =>
-    if source.provision.article == .ordinary 3 then some result else none
-
-#guard results snapshot effects == [.agrees, .unavailable, .unavailable, .unavailable]
-#guard results snapshot [] == List.replicate 4 .unavailable
-#guard results snapshot (effects ++ effects) == List.replicate 4 .unavailable
-#guard results snapshot (effects.map fun e => { e with effect := ⟨.power⟩ }) ==
-  [.differs, .unavailable, .unavailable, .unavailable]
-#guard results wrongIndependentRoles effects ==
-  [.differs, .unavailable, .unavailable, .unavailable]
-#guard results addedReading effects == List.replicate 4 .unavailable
-
+open CnLaw CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
+open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.GeneralPrinciple
 open CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionOrganization
 
-private def relations : List CompiledRelation := normverify_relational_effects
+private def allocationContract3 (e : Edition) (mutation : Nat) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs).toOption
+  let s ← (db.atEdition (article3.key `centralLocalDivision) e).toOption
+  let root := (← (query s `centralLocalDivision).toOption).cursor
+  let _ ← allocation .syntax root .purpose
+  let _ ← allocation .extraction root .purpose
+  let [topic,_,predicate,_] ← root.children | none
+  let [govern,principle] ← predicate.children | none
+  let [restriction,_] ← principle.children | none
+  let [scope,_] ← restriction.children | none
+  let [ground,_,exercise] ← scope.children | none
+  let [_,leadership,_] ← ground.children | none
+  let [leadModifier,_] ← leadership.children | none
+  let [_,act,qualities] ← exercise.children | none
+  let group ← qualities.projectedGroup
+  let [first,last] := group.members | none
+  let [localModifier] ← group.modifiersFor first | none
+  let rows := s.record.tree.rows
+  let changed := rows.zipIdx.map fun (row,i) =>
+    if (mutation == 0 && i == govern.id) || (mutation == 3 && i == act.id) ||
+       (mutation == 6 && i == last.id) then
+      { row with value := row.value.map (List.map fun b => { b with identity := none }) }
+    else if mutation == 1 && i == topic.id then { row with grammar.dependency := some .obj }
+    else if mutation == 2 && i == principle.id then { row with grammar.dependency := some .nsubj }
+    else if mutation == 4 && i == ground.id then { row with grammar.dependency := some .advmod }
+    else if mutation == 5 && (i == first.id || i == last.id) then
+      { row with value := row.value.map (List.map fun b => { b with identity :=
+          if i == first.id then last.identity else first.identity }) }
+    else if mutation == 7 && i == leadModifier.id then { row with grammar.dependency := some .amod }
+    else if mutation == 8 && i == qualities.id then { row with grammar.dependency := some .iobj }
+    else if mutation == 9 && i == localModifier.id then { row with grammar.dependency := some .amod }
+    else row
+  let tree ← certify changed
+  guard (tree.index.text == s.record.tree.index.text && !validate s s.record.site changed)
+  let alternate (id : ProvisionId) (edition : Edition) : Except Failure (CnLaw.Syntax.Static.Record Label Bindings) :=
+    if id == s.record.site.identity && edition == e then .ok ⟨s.record.site,tree⟩ else db.record id edition
+  let modified : Registry Edition := { db with record := alternate }
+  let selected ← (modified.atEdition s.record.site.identity e).toOption
+  let changedRoot := (← (query selected `centralLocalDivision).toOption).cursor
+  return (allocation .syntax changedRoot .purpose).isNone && (allocation .extraction changedRoot .purpose).isNone
+  ).getD false
+#guard History.supportedEditions.all fun e => (List.range 10).all (allocationContract3 e)
 
-private def compareRelations (base : Snapshot) (models : List CompiledRelation)
-    (fields : Fields := .extraction) :=
-  (compareArticle base compiled effects models fields).filterMap fun (source, result) =>
-    if source.provision.article == .ordinary 3 && source.provision.paragraph != "1" then
-      some result else none
-
-#guard (compareArticle snapshot compiled effects relations).map Prod.snd == List.replicate 4 .agrees
-#guard (compareArticle { snapshot with edition := "2004-03-14" } compiled effects relations).map
-  Prod.snd == List.replicate 4 .unavailable
-#guard (compareArticle snapshot (compiled ++ compiled) effects relations).map Prod.snd ==
-  List.replicate 4 .unavailable
-#guard (compareArticle snapshot compiled effects
-  (⟨`CnLaw.Semantics.Constitution.GeneralPrinciple.democraticCentralism.syntheticRelation, ⟨.purpose, none⟩⟩ ::
-    relations)).map Prod.snd == [.unavailable, .agrees, .agrees, .agrees]
-
--- Matching subject and predicate strings cannot establish the three relations.
-private def simpleThird : CompiledEffect :=
-  ⟨`CnLaw.Semantics.Constitution.GeneralPrinciple.stateOrganAccountability.syntheticEffect, ⟨.procedure⟩⟩
-
-#guard results snapshot (simpleThird :: effects) ==
-  [.agrees, .unavailable, .agrees, .unavailable]
-#guard [relations, relations.filter (·.sentence != simpleThird.sentence)].all fun candidates =>
-  (compareArticle snapshot compiled (simpleThird :: effects) candidates).map Prod.snd ==
-    [.agrees, .agrees, .unavailable, .agrees]
-
--- The literal subject/predicate split differs in paragraphs 2 and 4.
--- Retain that observation alongside the explicit extractor field convention.
-#guard compareRelations snapshot relations .syntax == [.differs, .agrees, .differs]
-#guard compareRelations snapshot relations == List.replicate 3 .agrees
-#guard compareRelations snapshot [] == List.replicate 3 .unavailable
-#guard compareRelations snapshot (relations ++ relations) == List.replicate 3 .unavailable
-#guard compareRelations addedReading relations == List.replicate 3 .unavailable
-#guard compareRelations { snapshot with items := [] } relations == List.replicate 3 .unavailable
-#guard compareRelations snapshot (relations.map fun row =>
-  { row with effect := { row.effect with kind := .power } }) == List.replicate 3 .differs
-#guard compareRelations snapshot (relations.map fun row =>
-  { row with effect := { row.effect with distribution := some .existential } }) ==
-    List.replicate 3 .unavailable
-
-private def changeFields (edit : Norm → Norm) : Snapshot :=
-  { snapshot with items := snapshot.items.map fun item =>
-    if item.loc.sec.articleId == .ordinary 3 then { item with rules := item.rules.map edit }
-    else item }
-
-#guard compareRelations (changeFields fun r => { r with who := r.what }) relations ==
-  List.replicate 3 .differs
-#guard compareRelations (changeFields fun r => { r with what := r.who }) relations ==
-  List.replicate 3 .differs
-#guard compareRelations (changeFields fun r => { r with cond := ["unsupported"] }) relations ==
-  List.replicate 3 .differs
-#guard compareRelations (changeFields fun r => { r with kind := .power }) relations ==
-  List.replicate 3 .differs
-
-#guard !(checkedEvidence accountability classes snapshot).isEmpty
-#guard (checkedEvidence accountability classes (changeFields fun r => { r with exc := ["unsupported"] })).isEmpty
-
--- Mutate one actual subject group while all predicates and sibling
--- frames retain their values; the independent verifier must reject it.
-open CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionOrganization in
-#guard
-  let actual := (representativeOrigin.modelInEdition ⟨.amended2018, by decide⟩).expected
-  let subjects := actual.head?.bind (·.memberBindingsAt? .nsubj) |>.getD []
-  actors.select actual == ConstitutionArticle3Checks.expectedRepresentatives && subjects.length == 2 &&
-    [subjects.reverse, subjects.take 1, subjects ++ subjects].all fun changed =>
-      let wrong := actual.map fun f =>
-        if f.predicate == some representativeOrigin.accountability then
-          { f with arguments := f.arguments.map fun a =>
-            if a.role == .nsubj then { a with value := .nominal changed } else a }
-        else f
-      (actors.select wrong).isEmpty && (modes.select wrong).isEmpty
-
--- Change only the actual local endpoint identity while preserving every
--- predicate and subject list.
-open CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionOrganization in
-#guard
-  let actual := (representativeOrigin.modelInEdition ⟨.amended2018, by decide⟩).expected
-  let wrong := actual.map fun f =>
-    if f.predicate == some representativeOrigin.accountability then
-      { f with arguments := f.arguments.map fun a =>
-        if a.role == .obl then
-          match a.value with
-          | .nominal members => { a with value := .nominal (members.map fun m =>
-              {m with value := some ⟨"example.wrong"⟩ }) }
-          | _ => a
-        else a }
-    else f
-  !(modes.select actual).isEmpty && (modes.select wrong).isEmpty &&
-    (actors.select wrong).isEmpty
-
--- Only vary one role in the supplied record. Keep all source nodes intact.
-open CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.Tests.Adapters in
-#guard
-  let m := centralLocalDivision.model.expected
-  let check := ConstitutionOrganization.division.select
-  let swappedSubject := m.allocationRule.arguments.map
-    (fun arg => if arg.role == .nsubj then { arg with role := .obj } else arg)
-  let swappedObject := m.allocationRule.arguments.map
-    (fun arg => if arg.role == .obj then { arg with role := .nsubj } else arg)
-  let missingBackground := m.leadershipScope.arguments.filter (fun arg => arg.role != .obl)
-  check m == (m.leadership.head :: m.localQualities.map (·.head)) &&
-    [{ m with allocationRule := { m.allocationRule with headBinding := none } },
-     { m with allocationRule := { m.allocationRule with arguments := swappedSubject } },
-     { m with allocationRule := { m.allocationRule with arguments := swappedObject } },
-     { m with leadershipScope := { m.leadershipScope with headBinding := none } },
-     { m with leadershipScope := { m.leadershipScope with arguments := missingBackground } },
-     { m with localQualities := m.localQualities.reverse },
-     { m with localQualities := m.localQualities.drop 1 },
-     { m with leadership := { m.leadership with attachments := [] } }].all
-      (fun wrong => (check wrong).isEmpty)
-
--- A single malformed frame must not pass merely because the combined
--- actor and action sets are unchanged across its siblings.
-open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
-  CnLaw.Semantics.Constitution.GeneralPrinciple in
-#guard
-  let frames := accountability.expected
-  let changed := frames.map fun frame =>
-    if frame.predicate == some stateOrganAccountability.supervision then
-      { frame with arguments := frame.arguments.filter (·.role != .nsubj) }
-    else frame
-  (changed.map (·.predicate)) == (frames.map (·.predicate)) &&
-  (classes.select changed).isEmpty && (duties.select changed).isEmpty
-
-private def evidenceState {α β : Type} [DecidableEq β] {model : LegalModel α}
-    (aspect : CnLawNormVerify.CheckedAspect.Aspect model β) (base : Snapshot) :=
-  (!(checkedEvidence model aspect base).isEmpty, (regressions model aspect base).head?)
-
--- A single bad paragraph must not supply evidence or suppress a sibling.
-#eval show IO Unit from do
-  for paragraph in ["1", "2", "3", "4"] do
-    for edit in [0, 1, 2] do
-      let base := { snapshot with items := snapshot.items.map fun item =>
-        if item.loc.sec.articleId == .ordinary 3 && item.loc.path == paragraph then
-          { item with rules := match edit with
-            | 0 => item.rules.map fun rule => { rule with exc := ["unsupported"] }
-            | 1 => []
-            | _ => item.rules ++ item.rules }
-        else item }
-      let actual := [evidenceState centralism base, evidenceState actors base, evidenceState modes base,
-        evidenceState classes base, evidenceState duties base, evidenceState division base]
-      let expected := ["1", "2", "2", "3", "3", "4"].map fun p => (p != paragraph, some (p != paragraph))
-      unless actual == expected do
-        throw (IO.userError s!"Article 3 paragraph {paragraph}, mutation {edit}: {repr actual}")
-
--- Earlier editions have a model, but no independent historical snapshot here.
--- Never treat the current edition's records as proof for a previous version.
-private def organizationRows := Semantics.Constitution.GeneralPrinciple.article3.reviewProjection.get.sentences
-private def checksRow (row : SentenceProjection) : Bool :=
-  let name := (``CnLaw.Semantics.Constitution.GeneralPrinciple.article3.reviewProjection).getPrefix.getPrefix ++ row.legacyDeclarationKey
-  let wrong := { row with key := `wrongEvidence }
-  let checked := match effects.filter (·.sentence == name), relations.filter (·.sentence == name) with
-    | [binding], [] =>
-      binding.effect.kind == .purpose &&
-      (projectPrinciple name row binding.effect).isSome &&
-      (projectPrinciple name wrong binding.effect).isNone
-    | [], [binding] =>
-      (project .extraction name row binding.effect).isSome &&
-      (project .extraction name wrong binding.effect).isNone
-    | _, _ => false
-  checked && (row.source.provision.edition == snapshot.edition ||
-    align snapshot discovered row.source == .positionUnavailable .unavailableEdition)
-
-private def rejectedRows := (organizationRows.filter fun row => !(checksRow row)).map fun row =>
-  (row.source.provision.edition, row.source.provision.paragraph)
-
-#eval show IO Unit from do
-  unless rejectedRows.isEmpty do
-    throw (IO.userError s!"Article 3 projection failed (edition, paragraph) {repr rejectedRows}")
-
-end CnLaw.ConstitutionArticle3NormChecks
+end CnLaw.ConstitutionArticle3Checks
 CNLAW-END-TESTS -/
