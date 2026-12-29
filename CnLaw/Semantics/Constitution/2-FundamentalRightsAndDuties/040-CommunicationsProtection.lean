@@ -69,15 +69,13 @@ formalized_article article40
         | NOUN .obl condition  -- AI 层级原文：名词短语｜国家安全或者追查刑事犯罪的需要
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国家安全或者追查刑事犯罪的
             | NOUN  -- AI 层级原文：名词短语｜国家安全或者追查刑事犯罪
-              | NOUN  -- AI 层级原文：名词短语｜国家安全
+              | NOUN export_term _root_.CnLaw.Semantics.Constitution.PublicOrder.maintainPublicOrder.nationalSecurityTerm  -- AI 层级原文：名词短语｜国家安全
                 | NOUN "国家" =>
                     model securityCountry := stateNature.subject =>
                       { explanation := "国家是安全的归属方，不是检查的实际实施机关。" }
                 | NOUN "安全" =>
                     model nationalSecurity : ObjectId := ⟨"cn.constitution.art28.nationalSecurity"⟩ =>
                       { explanation := "1982 年即见于本句；第二十八条到 1999 年才沿用该概念。" }
-                , { formalization := fun node =>
-                      export_term _root_.CnLaw.Semantics.Constitution.PublicOrder.maintainPublicOrder.nationalSecurityTerm => node }
               | CCONJ "或者" .any, { explanation := "两类需要择一即可；这一选择不免除机关和程序条件。" }
               | VERB .conj  -- AI 层级原文：动词短语｜追查刑事犯罪
                 | VERB "追查" =>

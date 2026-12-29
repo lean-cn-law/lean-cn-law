@@ -181,7 +181,7 @@ formalized_article article11
             { explanation := "在法定范围内确立组成部分地位，不是对某项经营的许可。" }
     | NOUN  -- AI 层级原文：名词短语｜社会主义市场经济的重要组成部分
       | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜社会主义市场经济的
-        | NOUN  -- AI 层级原文：名词短语｜社会主义市场经济
+        | NOUN use_term marketComponent.marketEconomyTerm model marketEconomy := marketComponent.marketEconomyHead  -- AI 层级原文：名词短语｜社会主义市场经济
           | NOUN "社会主义" =>
               model marketSocialistQualifier := stateNature.ideology =>
                 { explanation := "修饰市场经济，不能以此取代市场机制的含义。" }
@@ -191,14 +191,7 @@ formalized_article article11
           | NOUN "经济" =>
               model marketEconomyHead := establishSystem.market =>
                 { explanation := "这是组成关系指向的经济体制，不是组成部分。" }
-          , { formalization := fun node =>
-                use_term marketComponent.marketEconomyTerm =>
-                  model marketEconomy := marketComponent.marketEconomyHead => node }
-        | PART "的" =>
-            model partOf :
-              (ObjectId → (ObjectId × ObjectId × ObjectId) → PropertyAttribution ObjectId (ObjectId × ObjectId × ObjectId)) :=
-              PropertyAttribution.mk =>
-                { explanation := "以社会主义市场经济为组成关系的整体。" }
+        | PART "的", { explanation := "以社会主义市场经济为组成关系的整体。", value := .term marketComponent.marketEconomyHead }
       | ADJ "重要" .amod =>
           model importance : ObjectId := ⟨"cn.constitution.art11.importantComponent"⟩ =>
             { explanation := "重要评价修饰组成部分；不据此决定具体政策或审批。" }
