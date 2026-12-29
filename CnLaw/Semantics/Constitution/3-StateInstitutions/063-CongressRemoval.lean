@@ -155,94 +155,128 @@ end CnLaw.Semantics.Constitution.StateInstitution
 
 
 /- CNLAW-EMBEDDED-TESTS
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«063-CongressRemoval»
-import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
-import CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionCongressPersonnel
+import CnLaw.Kernel.Syntax.Tree.Operations
+import CnLaw.Kernel.Syntax.Tree.Powers
+import CnLaw.Semantics.Constitutional.Organization.Authority
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLawNational.N.Constitution.S001.Part002
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«063-CongressRemoval»
 
-open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax
-open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.CongressRemoval
-open CnLaw.Semantics.Constitution.StateInstitution
-open CnLaw.Semantics.OrganizationAuthority
+namespace CnLaw.Semantics.Constitution.Tests.RemovalContract063
+open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax.Static CnLaw.Semantics.Constitution
+open CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.StateInstitution
+open CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+private def articles := [article1,article2,article62,article63]
+private def database := registryFor articles
+private def expected (e : Edition) : List (String × String) :=
+  [("cn-prc","cn.office.president"),("cn-prc","cn.office.vicePresident"),
+  ("cn-state-council","cn.office.premier"),("cn-state-council","cn.office.vicePremier"),
+  ("cn-state-council","cn.office.stateCouncillor"),("cn-state-council","cn.office.minister"),
+  ("cn-state-council","cn.office.commissionDirector"),("cn-state-council","cn.office.auditorGeneral"),
+  ("cn-state-council","cn.office.secretaryGeneral"),("cn-cmc","cn.office.militaryChair"),
+  ("cn-cmc","cn.office.militaryMember")] ++
+  (if e == .amended2018 then [("cn-nsc","cn.office.supervisionDirector")] else []) ++
+  [("cn-spc","cn.office.courtPresident"),("cn-spp","cn.office.procuratorGeneral")]
+private def checkRoster (e : Edition) : Bool := Id.run do
+  let .ok db := database | return false
+  let some ref := articlePreparedWindows.referenceFor? e | return false
+  let .ok s := select db (article63.key `removals) (.unique e ref) | return false
+  let .ok kind := query s `removals.holders | return false
+  let .ok offices := query s `removals.offices | return false
+  let .ok authority := query s `removals.congress | return false
+  let .ok modality := query s `removals.authorityMode | return false
+  let .ok remove := query s `removals.removeAction | return false
+  let .ok link := authority.cursor.resolve `powerOrgans.npcTerm | return false
+  let .ok roster := kind.cursor.exactOfficeHolders offices.cursor | return false
+  let expectedIds := (expected e).map (fun (owner,member) => ((⟨owner⟩ : ObjectId),(⟨member⟩ : ObjectId)))
+  let actual := roster.mapM (fun office => do
+    let owner ← office.owner.identity
+    let member ← office.member.identity
+    return (owner,member))
+  let groups := if e == .amended2018 then [2,7,2,1,1,1] else [2,7,2,1,1]
+  let counts := groups.zipIdx |>.map fun (_,i) =>
+    (roster.filter fun entry => entry.item.node.row.grammar.address == some (.sentence "1" 1 [i+1])).length
+  let .ok grant := select db (article62.key `powers) (.unique e ref) | return false
+  let .ok grants := query grant `powers.items | return false
+  let election := if e == .amended2018 then
+    (grants.cursor.powerItem (.sentence "1" 1 [7])).toOption.any fun item =>
+      (item.action `powers.electDirector).toOption.any fun act =>
+        act.action.identity == some ⟨"cn.action.elect"⟩ &&
+        act.arguments.any (fun root =>
+          (query grant `powers.supervisionDirectorOffice).toOption.any fun target =>
+            root.node.start ≤ target.id && target.id ≤ root.id &&
+            target.cursor.identity == some ⟨"cn.office.supervisionDirector"⟩)
+    else (query grant `powers.electDirector).toOption.isNone
+  return modality.cursor.modality == some .power &&
+    remove.cursor.identity == some ⟨"cn.action.remove"⟩ &&
+    link.targetKey == article2.key `powerOrgans && link.target.ref == ref &&
+    link.target.record.site.source.provision.article == .ordinary 2 &&
+    link.origin.binding.any (fun b => b.referent == some (.object ⟨"cn-npc"⟩)) &&
+    actual == some expectedIds && roster.length == expectedIds.length &&
+    counts == groups && election &&
+    (kind.cursor.exactOfficeHolders authority.cursor).toOption.isNone
 
-private def editions63 : List Edition :=
-  [.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018]
-private def rows63 := article63.reviewProjection.get.sentences
-#guard rows63.length == 6
-#guard editions63.all fun edition =>
-  (editionFamily.reference? edition).any fun ref =>
-    let rows := rows63.filter (·.source.provision.edition == ref.key)
-    rows.length == 1 && rows.all fun row =>
-      let groups := row.tree.subtrees.map (fun n => n.children.map (String.join ∘ Tree.tokens))
-      row.source.provision.paragraph == "1" &&
-        groups.contains ["中央军事委员会主席","和","中央军事委员会其他组成人员"]
+#guard supportedEditions.all checkRoster
 
+private def checkVersion (requested supplied : Edition) : Bool := Id.run do
+  let .ok db := database | return false
+  let some rr := articlePreparedWindows.referenceFor? requested | return false
+  let some sr := articlePreparedWindows.referenceFor? supplied | return false
+  let id := article63.key `removals
+  let .ok a := select db id (.unique requested rr) | return false
+  let .ok b := select db id (.unique supplied sr) | return false
+  return (validate a a.record.site b.record.tree.rows ==
+      ((requested == .amended2018) == (supplied == .amended2018))) &&
+    (select db id (.unique requested sr)).toOption.isSome == (requested == supplied)
+#guard supportedEditions.all fun r => supportedEditions.all (checkVersion r)
 
-private def ownership63 : List (ObjectId × List Personnel.Office) :=
-  [(CnLaw.Semantics.Constitution.GeneralPrinciple.stateNature.subject,[.president,.vicePresident]),
-   (stateCouncilOrgId,[.premier,.vicePremier,.stateCouncillor,.minister,.commissionDirector,.auditorGeneral,.secretaryGeneral]),
-   (centralMilitaryCommissionOrgId,[.militaryChair,.militaryMember]),
-   (nationalSupervisionCommissionOrgId,[.supervisionDirector]),
-   (supremeCourtOrgId,[.courtPresident]),
-   (supremeProcuratorateOrgId,[.procuratorGeneral])]
-
-private def expectedRemoval63 :=
-  ownership63.map fun (_, offices) => offices.map fun office => (⟨npcOrgId,.remove,office,none⟩ : Personnel.Power)
-
-#guard [Personnel.removalItem1.expected,Personnel.removalItem2.expected,Personnel.removalItem3.expected,
-    Personnel.removalItem4.expected,Personnel.removalItem5.expected,Personnel.removalItem6.expected] ==
-  expectedRemoval63
-#guard editions63.all fun edition => (removals.modelAt edition).any fun model =>
-  let (actor, mode, action, groups) := model.expected
-  let ownership := ownership63.map fun (owner, offices) => offices.map (owner, ·)
-  let expected := if edition == .amended2018 then ownership
-    else ownership.take 3 ++ ownership.drop 4
-  actor == npcOrgId && mode == .power && action == ⟨"cn.action.remove"⟩ &&
-    (groups.mapM fun group => group.mapM fun (owner, office) =>
-      (Personnel.Office.ofObjectId office).map (owner, ·)) == some expected &&
-    ((groups.flatten.any (·.2 == ⟨"cn.office.supervisionDirector"⟩)) == (edition == .amended2018))
-#guard (Personnel.removal .supervisionDirector).action == .remove &&
-  (Personnel.selection .supervisionDirector).action == .elect
-#guard editions63.all fun requested => editions63.all fun supplied =>
-  ((removals.retainedSyntax supplied).join).any fun tree =>
-    (removals.retainedSource.evaluate requested tree).isSome ==
-      ((requested == .amended2018) == (supplied == .amended2018))
+private def checkShapes : Bool :=
+  (checkedSites [article63] article63 (fun site index =>
+    site.source.provision.paragraph == "1" &&
+    (childSpellings index).any fun groups =>
+      groups.contains ["中央军事委员会主席","和","中央军事委员会其他组成人员"]
+  )).any (fun rows => rows.length == 6)
+#guard checkShapes
 #guard CnLawNational.N.Constitution.S001.i_135.rules.length == 7 &&
   CnLawNational.N.Constitution.S001.i_135.rules.all fun record =>
     record.kind == .power && record.who == "全国人民代表大会"
-private def clauseTokens63 (tree : ClauseTree CnLaw.LegalModel.ReviewTypeBinding) : List String :=
-  tree.grammar.filterMap fun row =>
-    match row.1 with
-    | .inl text => some text
-    | .inr _ => none
 
--- 同一原文的「罢免」被误作「有权」的下属修饰，保留词次而改变支配层级。
-#guard ((removals.retainedSyntax .amended2018).join).any fun tree =>
-  let misbound := tree.fold fun label (members : List (ClauseTree CnLaw.LegalModel.ReviewTypeBinding)) =>
-    match members with
-    | modal :: verb :: rest =>
-      if String.join (clauseTokens63 modal) == "有权" && String.join (clauseTokens63 verb) == "罢免" then
-        RoseTree.node label (RoseTree.node modal.value (modal.children ++ [verb]) :: rest)
-      else RoseTree.node label members
-    | _ => RoseTree.node label members
-  (clauseTokens63 tree) == (clauseTokens63 misbound) && ClauseTree.grammar tree != ClauseTree.grammar misbound &&
-    (removals.retainedSource.evaluate .amended2018 misbound).isNone
-
-#guard (removals.holders.select
-  [[(supremeCourtOrgId, ⟨"cn.office.courtPresident"⟩)], [(supremeCourtOrgId, ⟨"cn.office.courtPresident"⟩)]]).isNone
-
--- The noun remains in the printing while its grammatical parent changes.
-#guard editions63.all fun edition =>
-  (removals.retainedSyntax edition).join.any fun tree =>
-    let moved := tree.fold fun label (children : List (ClauseTree CnLaw.LegalModel.ReviewTypeBinding)) =>
-      match children with
-      | [determiner, head] =>
-        if clauseTokens63 determiner == ["下列"] && clauseTokens63 head == ["人员"] then
-          RoseTree.node label [RoseTree.node determiner.value [head]]
-        else RoseTree.node label children
-      | _ => RoseTree.node label children
-    clauseTokens63 moved == clauseTokens63 tree &&
-      ClauseTree.grammar moved != ClauseTree.grammar tree &&
-      (removals.retainedSource.evaluate edition moved).isNone
-
-CNLAW-END-TESTS -/
+private def checkMutations (e : Edition) : Bool := Id.run do
+  let .ok db := database | return false
+  let some ref := articlePreparedWindows.referenceFor? e | return false
+  let .ok s := select db (article63.key `removals) (.unique e ref) | return false
+  let .ok modal := query s `removals.authorityMode | return false
+  let .ok action := query s `removals.removeAction | return false
+  let .ok kind := query s `removals.holders | return false
+  let .ok offices := query s `removals.offices | return false
+  let .ok roster := kind.cursor.exactOfficeHolders offices.cursor | return false
+  let rows := s.record.tree.rows
+  let index := s.record.tree.index
+  let wrap := fun (first second : Nat) => Id.run do
+    let [parent] := index.nodes.toList.zipIdx.filter (fun (node,_) =>
+      node.children.contains first && node.children.contains second) | []
+    let some firstRow := rows[first]? | []
+    let .branch arity := parent.1.row.shape | []
+    return rows.zipIdx.flatMap (fun (row,i) =>
+      if i == second then [row,{firstRow with shape := .branch 2, names := [], value := none, input := none, exports := [], grammar := {firstRow.grammar with references := []}}]
+      else if i == parent.2 then [{row with shape := .branch (arity-1)}]
+      else [row])
+  let [det] := index.nodes.toList.zipIdx.filter (fun (node,_) => node.row.shape == .token "下列") | return false
+  let wrongModal := wrap modal.id action.id
+  let wrongHead := wrap det.2 kind.id
+  let [court,procurator] := roster.drop (roster.length-2) | return false
+  let duplicate := rows.zipIdx.map fun (row,i) =>
+    if i == procurator.owner.id then {row with value := court.owner.node.row.value, grammar := {row.grammar with references := court.owner.node.row.grammar.references}}
+    else if i == procurator.member.id then {row with value := court.member.node.row.value}
+    else row
+  let invalid := fun candidate => candidate != rows &&
+    (prepare candidate).any (fun tree => tree.text == index.text) &&
+    !validate s s.record.site candidate
+  return validate s s.record.site rows && invalid wrongModal &&
+    invalid wrongHead && invalid duplicate
+#guard supportedEditions.all checkMutations
+end CnLaw.Semantics.Constitution.Tests.RemovalContract063
+-/
