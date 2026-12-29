@@ -1257,7 +1257,20 @@ class NormVerifyFastLeanIntegrationTest(unittest.TestCase):
         self.assertEqual(report["status"], "partial")
         [article] = report["articles"]
         self.assertEqual((article["article"], article["edition"]), (4, "2018-03-11"))
-        self.assertEqual((article["mapped"], article["material"]), (204, 204))
+        # Exact source is retained, including historical selection. Explicit
+        # aliases and exported references need an independently pinned registry
+        # before the inventory may credit them; explanation-only tokens are
+        # not evidence. Validated coordination markers are structural only.
+        self.assertEqual((article["mapped"], article["extracted"], article["material"]), (136, 0, 204))
+        self.assertEqual([(r["start"], r["end"], r["text"]) for r in report["unmappedSourceSpans"]],
+                         [(0, 7, "中华人民共和国"), (15, 17, "国家"), (40, 42, "民族"),
+                          (43, 45, "平等"), (59, 61, "民族"), (72, 76, "民族团结"),
+                          (79, 81, "民族"), (88, 90, "国家"), (93, 97, "少数民族"),
+                          (107, 111, "少数民族"), (126, 130, "少数民族"), (132, 133, "的"),
+                          (137, 139, "区域"), (144, 148, "自治机关"), (151, 153, "自治"),
+                          (156, 162, "民族自治地方"), (164, 171, "中华人民共和国"),
+                          (175, 176, "的"), (181, 183, "民族"), (190, 193, "自己的"),
+                          (197, 198, "的"), (209, 212, "自己的"), (216, 217, "的")])
         self.assertIn("rows=7;", article["recordSummary"])
         self.assertIn("no-evidence=0;", article["recordSummary"])
         self.assertTrue(report["uncheckedRecords"])
@@ -1273,7 +1286,8 @@ class NormVerifyFastLeanIntegrationTest(unittest.TestCase):
         # forcing the retained syntax tree during dependency discovery.
         self.assertEqual(report["status"], "failed", msg=json.dumps(report, ensure_ascii=False))
         self.assertTrue(report["conformanceErrors"])
-        self.assertTrue(any("deprecated" in err for err in report["conformanceErrors"]))
+        self.assertTrue(any("deprecated" in err for err in report["conformanceErrors"]),
+                        msg=json.dumps(report, ensure_ascii=False))
         self.assertTrue(all("deprecated" in err or "lacks a source-bound legal_organization owner" in err
                             for err in report["conformanceErrors"]), report["conformanceErrors"])
         self.assertEqual(sorted((p["checksPassed"], p["checksTotal"])
@@ -1308,13 +1322,19 @@ class NormVerifyFastLeanIntegrationTest(unittest.TestCase):
         # The two native sentences are discovered, while their independent
         # record/projection coverage must not be credited prematurely.
         self.assertEqual(report["status"], "partial")
-        # The actual comparison's ADP attaches to its bound nominal target;
-        # credit that exact structural source position, not independent legal extraction.
-        self.assertEqual((article["mapped"], article["extracted"], article["material"]), (72, 0, 76))
+        # The comparison ADP has actual validated structural geometry. The
+        # unresolved references, including the outgoing-committee pronoun, and
+        # explanation-only tokens remain explicitly uncovered until independently
+        # pinned registry resolution; this is not a verdict about legal meaning.
+        self.assertEqual((article["mapped"], article["extracted"], article["material"]), (15, 0, 76))
         self.assertEqual([r["path"] for r in report["uncheckedRecords"]], ["1", "2"])
-        self.assertEqual([r["sourceTerm"] for r in report["normExtractionReview"]], ["它"])
+        self.assertEqual(report["normExtractionReview"], [])
         self.assertEqual([(r["start"], r["end"], r["text"]) for r in report["unmappedSourceSpans"]],
-                         [(38, 39, "到"), (52, 53, "的"), (58, 60, "为止")])
+                         [(0, 17, "全国人民代表大会常务委员会每届任期"),
+                          (18, 30, "全国人民代表大会每届任期"),
+                          (33, 49, "它行使职权到下届全国人民代表大会"),
+                          (51, 60, "新的常务委员会为止"),
+                          (62, 65, "委员长"), (66, 70, "副委员长")])
 
     def assert_checked_legacy_import_review(self, report, module, dependency):
         """An eligible incumbent emits the exact immutable base/blob, not silence.

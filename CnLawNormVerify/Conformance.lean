@@ -2,6 +2,7 @@ import CnLaw.Kernel.Metadata.Declarations
 import CnLawNormVerify.Comparison
 import CnLawNormVerify.MeaningReferences
 import CnLawNormVerify.RetainedConstructorEvidence
+import CnLaw.Kernel.Syntax.Compiler.StaticArticle
 import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Generated.EditionHistory
 import Lean.DeprecatedModule
@@ -1863,6 +1864,7 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
               errors := errors.push s!"{n}: {issue}"
       let model := modelTag.hasTag env n
       let source := sourceTag.hasTag env n
+      let staticArticle := CnLaw.Syntax.Static.Lower.staticArticleTag.hasTag env n
       let auxiliary := (auxiliaryTag.getParam? env n).isSome || editionSelectionTag.hasTag env n
       let projection := projectionTag.hasTag env n
       let editionFamily := editionFamilyTag.hasTag env n
@@ -1890,6 +1892,18 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
             errors := errors.push message
       -- Check direct typed sources independently of old classification debt.
       let directType ← Meta.whnf c.type
+      if staticArticle then
+        let args := directType.getAppArgs
+        let valid ← if directType.isAppOf ``CnLaw.Syntax.Static.Article && args.size == 3 &&
+            (c.value?.any fun body => body.consumeMData.isAppOf ``CnLaw.Syntax.Static.Article.mk) then do
+          let grammar ← Meta.isDefEq args[1]! (mkConst ``CnLaw.Syntax.Static.Label)
+          let bindings ← Meta.isDefEq args[2]! (mkConst ``CnLaw.Syntax.Static.Bindings)
+          pure (grammar && bindings)
+        else pure false
+        unless valid && !(model || source || auxiliary || projection || versionMetadata) do
+          let message := s!"{n}: static_article requires a direct typed article and no competing declaration classification"
+          strictErrors := strictErrors.push message
+          errors := errors.push message
       if c.value?.any (·.isAppOf `CnLaw.Syntax.RetainedSource.fromFixedModel) then
         unless (fixedRetainedReader? env n.getPrefix).isSome do
           let message := s!"{n}: fixed retained source lacks its authenticated model and review reader"
@@ -2150,6 +2164,8 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
         let users := (sourceUsers.getD n #[]).filter (fun u => moduleOf env u == m)
         if users.size == 1 then
           IO.println s!"REVIEW {n}: one compiled local source consumer; inline at first binding unless review evidence requires a separate declaration"
+      else if staticArticle then
+        pure () -- selected-source discovery checks the typed article against its registered edition family
       else if versionMetadata then
         pure () -- family registration and its identity type are classified directly
       else if projection then

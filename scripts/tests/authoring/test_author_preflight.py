@@ -104,20 +104,30 @@ class AuthorPreflightChecks(unittest.TestCase):
     def test_terminology_preflight_builds_real_regression_dependencies(self):
         paths = ["CnLaw/Semantics/ExampleLaw/First.lean",
                  "CnLaw/Semantics/ExampleLaw/Second.lean"]
-        regression = preflight.registered_audits("terminology")[0].file.relative_to(preflight.ROOT).as_posix()
+        regressions = [audit.file.relative_to(preflight.ROOT).as_posix()
+                       for audit in preflight.registered_audits("terminology")]
+        catalogue = "CnLaw/Semantics/Constitution/Tests/Terminology/TerminologyCatalogue.lean"
+        self.assertIn(catalogue, regressions)
+        regression_sources = [(preflight.ROOT / path).read_text(encoding="utf-8") for path in regressions]
         with patch.object(preflight, "baseline_sha", return_value="base"), \
                 patch.object(preflight, "changed_files", return_value=set()), \
                 patch.object(preflight.subprocess, "check_output",
                              return_value="\n".join(str(preflight.ROOT / p) for p in paths)) as deps, \
                 patch.object(preflight, "run") as run, patch.object(preflight, "terminology"):
             self.assertEqual(preflight.main(["--terminology"]), 0)
-            self.assertIn("import CnLaw.Kernel.Interpretation.ParentTransport",
-                          deps.call_args.kwargs["input"])
+            # Each actual registered regression supplies its complete source to Lean's
+            # dependency discovery. The selected-source query is the live canonical
+            # terminology regression, not the retired ParentTransport interface.
+            self.assertEqual([call.kwargs["input"] for call in deps.call_args_list], regression_sources)
+            self.assertIn("import CnLaw.Kernel.Syntax.Reference.Selected",
+                          regression_sources[regressions.index(catalogue)])
+            for call in deps.call_args_list:
+                self.assertEqual(call.args[0], ["lake", "env", "lean", "--src-deps", "--stdin"])
             self.assertEqual(run.call_args_list[0].args, ("lake", "build",
                 "CnLaw.Semantics.ExampleLaw.First",
                 "CnLaw.Semantics.ExampleLaw.Second"))
-            self.assertEqual(run.call_args_list[1].args,
-                             ("lake", "env", "lean", regression))
+            self.assertEqual([call.args for call in run.call_args_list[1:]],
+                             [("lake", "env", "lean", path) for path in regressions])
 
     def test_embedded_imports_are_built_once_including_test_only_dependencies(self):
         chapter = "CnLaw/Semantics/ExampleLaw/1-Intro/"

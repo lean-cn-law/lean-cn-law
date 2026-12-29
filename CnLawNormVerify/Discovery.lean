@@ -2,6 +2,7 @@ import CnLawNormVerify.StaticPositions
 import CnLawNormVerify.MeaningReferences
 import CnLaw.Kernel.Syntax.Article
 import CnLaw.Kernel.Syntax.Tree.Adposition
+import CnLaw.Kernel.Syntax.Tree.Coordination
 import CnLawNormVerify.CheckedSentence
 import CnLaw.Kernel.Metadata.Declarations
 import Lean.Meta.Eval
@@ -183,6 +184,35 @@ private def structuralMarkers (tree : Prepared Label Bindings) :
         CnLaw.Syntax.AdpositionalProjection.fromCategories?
           (fun c => some c.category) Label.dependency p labels .obl
       else none
+    let pos := fun (label : Label) => match label.category with
+      | .S => UD.UPOS.VERB
+      | .lex pos => pos
+    let projectedParent := pos p
+    let coordinatedParent := if [UD.UPOS.PROPN, .PRON].contains projectedParent then
+        UD.UPOS.NOUN else projectedParent
+    let terminal := fun (child : Occurrence Label Bindings) => match child.row.shape with
+      | .token _ => some child.row.grammar.category
+      | .branch _ => none
+    let layout := if [UD.UPOS.NOUN, .VERB, .ADJ, .ADV, .ADP, .NUM].contains coordinatedParent then
+        CnLaw.Syntax.CoordinationLayout.fromChildren? terminal
+          (fun child => child.row.grammar.adjunction && (terminal child).isNone)
+          (·.row.grammar.dependency) (·.row.grammar.distribution)
+          (children.map fun child => (child, CnLaw.Syntax.coordinationCompatible
+            coordinatedParent (pos child.row.grammar)))
+      else none
+    let separators := match layout with
+      | none => []
+      | some group =>
+        let indexed : Array (Occurrence Label Bindings) := children.toArray
+        (group.members.zip group.members.tail).filterMap fun (left, right) =>
+          -- Adjacent intervals are disjoint; inspect each actual separator once.
+          let connectors : List (Occurrence Label Bindings × Nat) :=
+            ((indexed.extract (left + 1) right).toList.zipIdx).filter fun entry =>
+              terminal entry.1 == some (PhraseStructure.Cat.lex UD.UPOS.CCONJ)
+          match connectors with
+          | [(part, j)] =>
+            if [none, some UD.DepRel.cc].contains part.row.grammar.dependency then some (left + 1 + j) else none
+          | _ => none
     for ((id, child), index) in (parent.children.zip children).zipIdx do
       let .token _ := child.row.shape | continue
       let cat := child.row.grammar
@@ -200,7 +230,7 @@ private def structuralMarkers (tree : Prepared Label Bindings) :
           ([some .acl, some .advcl, some .ccomp, some .xcomp, some .csubj].contains p.dependency ||
             (p.category == .lex .ADJ && p.dependency == some .amod))
         | _ => false
-      if adpositionalMarker || independentlyMarked then
+      if adpositionalMarker || independentlyMarked || separators.contains index then
         covered := covered.insert id
   return covered
 
@@ -214,6 +244,10 @@ private def sourcePieces (tree : Prepared Label Bindings) :
     let some occurrence := tree.index.nodes[id]? | throw .invalidTree
     let row := occurrence.row
     let .token text := row.shape | continue
+    -- Declared references are not automatically mapped by their spelling or
+    -- annotation. Resolving aliases and exported terms needs the genuine
+    -- selected registry with independent corpus pins. This inventory only
+    -- has the authored tree, so those references remain unchecked here.
     let bound := row.value.any fun values => values.any fun value =>
       value.identity.isSome || value.referent.isSome || value.meaning.isSome
     pieces := pieces.push (text, bound || markers.contains id)
@@ -246,6 +280,20 @@ private def structuralMarkerPieces (rows : Program Label Bindings) : List (Strin
 #guard structuralMarkerPieces (testHost (.lex .ADJ) .amod
     [testMarker .ADJ none, testMarker .PART (some .mark)]) == [("same", false), ("same", true)]
 #guard structuralMarkerPieces (testMarker .PART (some .case)) == [("same", false)]
+#guard structuralMarkerPieces (testHost (.lex .NOUN) .obj
+    [testMarker .NOUN none, testMarker .CCONJ none, testMarker .NOUN (some .conj)]) ==
+    [("same", false), ("same", true), ("same", false)]
+#guard structuralMarkerPieces (testHost (.lex .NOUN) .obj
+    [testMarker .NOUN none, testMarker .CCONJ none, testMarker .NOUN (some .obj)]) ==
+    [("same", false), ("same", false), ("same", false)]
+#guard structuralMarkerPieces (testHost (.lex .NOUN) .obj
+    [testMarker .NOUN none, testMarker .CCONJ none, testMarker .CCONJ none,
+     testMarker .NOUN (some .conj)]) ==
+    [("same", false), ("same", false), ("same", false), ("same", false)]
+#guard structuralMarkerPieces (testHost (.lex .NOUN) .obj
+    [testMarker .NOUN none, testMarker .CCONJ (some .obj), testMarker .NOUN (some .conj)]) ==
+    [("same", false), ("same", false), ("same", false)]
+#guard structuralMarkerPieces (testMarker .CCONJ none) == [("same", false)]
 
 -- The actual adposition and its explicit case marker share a validated
 -- nominal complement. The nominal itself needs its own semantic evidence.
