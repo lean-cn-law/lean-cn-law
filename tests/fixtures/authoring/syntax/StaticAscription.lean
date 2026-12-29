@@ -462,4 +462,63 @@ private def checkInstructions : Bool := Id.run do
 
 #guard checkInstructions
 
+formalized_article tests retained_from false where
+  | S motion source 7 "1"
+    | NOUN .nmod
+      | DET "甲" .det => model base : CnLaw.LegalModel.ScopeQuantifier := .universal => { explanation := "基数" }
+    | NOUN
+      | NOUN .nmod
+        | NUM "乙" => model denominator : Nat := 3 => { explanation := "分母" }
+        | PART "丙" .case => model division : VotingThreshold.RatioTokenRole := .division => { explanation := "分数" }
+      | NUM "丁" => model numerator : Nat := 2 => { explanation := "分子" }
+      | ADV "戊" .advmod => model boundary : VotingThreshold.ThresholdKind := .ge => { explanation := "含本数" }
+  | S authority source 7 "2"
+    | PROPN "甲" .nsubj as issuer
+    | VERB
+      | NOUN
+        | NOUN "乙" => model power : NKind := .power => { explanation := "赋权" }
+      | VERB as items
+        | VERB source "2[1].1"
+          | VERB .contrast
+            | ADP .adjunction .advmod
+              | ADP "丙"
+            | VERB "丁" as action
+          | VERB
+            | AUX "戊" .aux => model limit : NKind := .prohibition => { explanation := "限制" }
+            | VERB "己" as restricted
+
+private def checkQueries : Bool := Id.run do
+  let locate := fun id =>
+    let first := id == tests.key `motion
+    let p := if first then "1" else "2"
+    let q := if first then "甲乙丙丁戊" else "甲乙丙丁戊己"
+    let site : Site := ⟨id, ⟨"case","fixture-digest",7,[if first then 1 else 2]⟩, .paragraph p,
+      LawSource.SourceText.inEdition (ref false) 7 p q⟩
+    some site
+  let .ok db := registry (some ∘ ref) (fun id _ => locate id) (fun id _ => locate id) [tests] | return false
+  let .ok first := select db (tests.key `motion) (.unique false (ref false)) | return false
+  let .ok m := query first `motion | return false
+  let .ok vote := m.cursor.vote | return false
+  let .ok .negated := vote.evaluate {total := 120, present := 90, yes := 79} | return false
+  let .ok .established := vote.evaluate {total := 120, present := 90, yes := 80} | return false
+  let .error .invalidTree := vote.evaluate {total := 120, present := 90, yes := 91} | return false
+  let .ok second := select db (tests.key `authority) (.unique false (ref false)) | return false
+  let .ok list := query second `authority.items | return false
+  let .ok item := list.cursor.powerItem (.sentence "2" 1 [1]) | return false
+  let .error .wrongSource := list.cursor.powerItem (.sentence "1" 1 [1]) | return false
+  let .ok x := item.action `authority.action | return false
+  let .error .wrongSource := item.action `authority.restricted | return false
+  let [qualifier] := x.qualifications | return false
+  let [limit] := x.prohibitions | return false
+  let .ok .negated := x.evaluate .established (fun _ => .established) | return false
+  let .ok .undetermined := x.evaluate .established (fun c =>
+    if c.id == limit.id then .negated else if c.id == qualifier.id then .undetermined else .established)
+    | return false
+  let .ok .established := x.evaluate .established (fun c =>
+    if c.id == limit.id then .negated else .established) | return false
+  return true
+
+#guard checkQueries
+#print axioms CnLaw.Syntax.Static.Threshold.evaluate_known
+
 end StaticAscriptionFixture

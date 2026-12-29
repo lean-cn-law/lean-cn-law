@@ -114,6 +114,7 @@ import CnLaw.Kernel.Syntax.Tree.Coordination
 import CnLaw.Kernel.Syntax.Tree.Core
 import CnLaw.Kernel.Syntax.Tree.Layout
 import CnLaw.Kernel.Syntax.Tree.Operations
+import CnLaw.Kernel.Syntax.Tree.Powers
 import CnLaw.Kernel.Syntax.Tree.Projection
 import CnLaw.Kernel.Syntax.Tree.Reading
 import CnLaw.Kernel.Syntax.Tree.Retained
@@ -121,6 +122,7 @@ import CnLaw.Kernel.Syntax.Tree.Retained.Proofs
 import CnLaw.Kernel.Syntax.Tree.SharedAdjunct
 import CnLaw.Kernel.Syntax.Tree.SharedAdjunct.Proofs
 import CnLaw.Kernel.Syntax.Tree.Static
+import CnLaw.Kernel.Syntax.Tree.Threshold
 import CnLaw.Kernel.Syntax.Verification.Completeness
 import CnLaw.Kernel.Syntax.Verification.Effect
 import CnLaw.Kernel.Temporal.Clock

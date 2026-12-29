@@ -405,6 +405,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.ClauseTree.coordinatedClauseSubject_none_of_nonClause
 -- CnLaw.Kernel.Syntax.Tree.Static
 #print axioms CnLaw.Syntax.Static.Reference.exact
+-- CnLaw.Kernel.Syntax.Tree.Threshold
+#print axioms CnLaw.Syntax.Static.Threshold.evaluate_known
 -- CnLaw.Kernel.Temporal.Clock.Proofs
 #print axioms CnLaw.TemporalValidity.BoundaryClock.coincident_legal_iff
 #print axioms CnLaw.TemporalValidity.LegalBoundary.before_iff
