@@ -203,6 +203,23 @@ theorem creditor_revocation_exact_period_missing_act_day_one_year_unknown_propag
   unfold evaluateCreditorRevocationExactPeriod
   simp only [he, hk, Bool.not_true, Bool.false_eq_true, ↓reduceIte, hek, hone]
 
+/-- 全称必要条件定理（fail-closed 否定方向）：公开入口只有在行为日、知悉日、行使日三者均已提供、
+均合法且时序一致（行使日不早于行为日与知悉日、知悉日不早于行为日）时，才可能返回
+`.determined .timely`。因此缺少任一日、非法日期或时序倒置均不得静默判及时；前提非空真由本模块
+`..._one_year_deadline_witness` 的 `.determined .timely` 输出见证具体实例化。 -/
+theorem creditor_revocation_exact_period_timely_requires_complete_facts
+    {cal : StatutoryHolidayCalendar} {inp : CreditorRevocationExactInput}
+    (h : evaluateCreditorRevocationExactPeriod cal inp = .determined .timely) :
+    ∃ a k e : Ymd, inp.actDay = some a ∧ inp.knownDay = some k ∧ inp.exerciseDay = some e ∧
+      a.valid = true ∧ k.valid = true ∧ e.valid = true ∧
+      e.lt a = false ∧ k.lt a = false ∧ e.lt k = false := by
+  unfold evaluateCreditorRevocationExactPeriod at h
+  repeat (split at h <;> simp_all)
+  all_goals
+    split at h
+    · split at h <;> simp_all
+    · simp_all
+
 /-- 全称失效关闭定理：五年绝对期间已确定且行使日未超出时，若知悉日缺失（`knownDay = none`），
 一年相对期间无法核验，仍保持 `.determined .undetermined`，不静默判 `.timely`。 -/
 theorem creditor_revocation_exact_period_missing_known_day_within_five_years_undetermined
