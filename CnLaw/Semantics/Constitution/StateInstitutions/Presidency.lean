@@ -1,10 +1,14 @@
 import CnLaw.Kernel.Entity.OfficeHolding
 import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Semantics.Constitution.Editions
-import CnLaw.Kernel.LegalModel.Attributes
+import CnLaw.Kernel.Metadata.Declarations
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Personnel
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.StandingCommitteeTerm
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«058-LegislativePower»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«080-PresidentialDomesticPowers»
+import CnLaw.Semantics.Constitution.History
+import CnLaw.Kernel.Syntax.Tree.Nominal
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«079-PresidentialElection»
 
 /-!
@@ -246,24 +250,46 @@ example : CnLaw.LegalModel.supportedEditions CnLaw.Semantics.Constitution.consti
   | announceEmergency | announceWarState | issueMobilization
   deriving DecidableEq, Repr
 
+open CnLaw.Syntax.Static GeneralPrinciple CongressStatus LegislativePower PresidentialElection PresidentialDomesticPowers in
+@[legal_auxiliary "核验第80条主席职务和决定机关，按所选版次解析第79、2、57、58条身份。"]
+private def domesticRoles (e : CnLaw.Semantics.Constitution.Edition) : Option (Personnel.Office × OrgId × OrgId) := do
+  let db ← (History.registryFor [article1,article2,article57,article58,article79,article80]).toOption
+  let s ← (db.atEdition (article80.key `domestic) e).toOption
+  let role ← (← (query s `domestic.headOfState).toOption).cursor.objectId.toOption
+  let congress ← (← (query s `domestic.congressDecisionBody).toOption).cursor.objectId.toOption
+  let committee ← (← (query s `domestic.committeeDecisionBody).toOption).cursor.objectId.toOption
+  let legislation ← (db.atEdition (article58.key `legislation) e).toOption
+  let actors ← (← (query legislation `legislation.actors).toOption).cursor.coordination
+  guard ((← actors.members.mapM fun c => c.objectId.toOption) == [congress,committee])
+  return (← Personnel.Office.ofObjectId role, ⟨congress.key⟩, ⟨committee.key⟩)
+
+private theorem currentDomesticRoles :
+    domesticRoles .amended2018 = some (.president, npcOrgId, npcscOrgId) := by
+  decide +kernel
+
 /-- 证据须针对该行为及其对象，并证明有权机关作出了适用的决定。第80条列出决定机关，具体事项上的权限须另查依据。
 applicableDecision 是针对实际决定机关、行为和对象的适用证据。机关虽在明列范围内，仍不能凭机关名称代替实际决定。 -/
 @[legal_model, deprecated "Use PresidentialDomesticPowers.prepareDomesticDecision? with event-specific evidence." (since := "2026-12-21")]
 def exercise (office : Personnel.Office) (act : Act) (issuer : OrgId)
     (applicableDecision : OrgId → Act → FactStatus) : FactStatus :=
-  match act with
-  | .promulgate =>
-    (FactStatus.ofBool ((Personnel.Office.ofObjectId PresidentialElection.election.electPresident == some office) &&
-      LegislativePower.legislation.actors.contains (.organization issuer))).and
-      (applicableDecision issuer act)
-  | _ =>
-    let listed := match act with
-      | .appointOrRemove o => [Personnel.Office.premier,.vicePremier,.stateCouncillor,
-          .minister,.commissionDirector,.auditorGeneral,.secretaryGeneral].contains o
-      | _ => true
-    (FactStatus.ofBool (office == .president && listed && (issuer == npcOrgId || issuer == npcscOrgId))).and
+  let listed := match act with
+    | .appointOrRemove o => [Personnel.Office.premier,.vicePremier,.stateCouncillor,
+        .minister,.commissionDirector,.auditorGeneral,.secretaryGeneral].contains o
+    | _ => true
+  (FactStatus.ofBool (office == .president && listed && (issuer == npcOrgId || issuer == npcscOrgId))).and
       (applicableDecision issuer act)
 
+
+private theorem promulgationFromSelection (office : Personnel.Office) (issuer : OrgId)
+    (evidence : OrgId → Act → FactStatus) :
+    exercise office .promulgate issuer evidence =
+      match domesticRoles .amended2018 with
+      | some (headOfState, congress, committee) =>
+        (FactStatus.ofBool (office == headOfState && (issuer == congress || issuer == committee))).and
+          (evidence issuer .promulgate)
+      | none => .undetermined := by
+  rw [currentDomesticRoles]
+  simp [exercise]
 
 @[legal_model] def presidentialActionsModelBinding : CnLaw.LegalModel (Personnel.Office → Act → OrgId → (OrgId → Act → FactStatus) → FactStatus) :=
   ⟨{ source := (constitutionFamily.source .amended2018 (.ordinary 80) "1" "中华人民共和国主席根据全国人民代表大会的决定和全国人民代表大会常务委员会的决定，公布法律，任免国务院总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长，授予国家的勋章和荣誉称号，发布特赦令，宣布进入紧急状态，宣布战争状态，发布动员令。"), methods := [.literal]
