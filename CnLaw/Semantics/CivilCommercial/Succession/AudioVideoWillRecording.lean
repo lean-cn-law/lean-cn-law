@@ -141,7 +141,7 @@ theorem recordedStatusOf_single_established_iff (e : RecordingEntry) (id : Nat)
     (hid : e.personId = id) :
     recordedStatusOf [e] id = .established ↔
       e.nameRecorded = .established ∨ e.likenessRecorded = .established := by
-  simp only [recordedStatusOf_single, hid, if_pos]
+  simp only [recordedStatusOf_single, hid, ite_eq_left]
   cases e.nameRecorded <;> cases e.likenessRecorded <;> simp [FactStatus.or]
 
 /-- 姓名、肖像均缺时该人员未被记录。 -/
@@ -150,7 +150,7 @@ theorem recordedStatusOf_single_negated_iff (e : RecordingEntry) (id : Nat)
     (hid : e.personId = id) :
     recordedStatusOf [e] id = .negated ↔
       e.nameRecorded = .negated ∧ e.likenessRecorded = .negated := by
-  simp only [recordedStatusOf_single, hid, if_pos]
+  simp only [recordedStatusOf_single, hid, ite_eq_left]
   cases e.nameRecorded <;> cases e.likenessRecorded <;> simp [FactStatus.or]
 
 /-! ## 第 1137 条核验的全称刻画 -/
@@ -162,11 +162,11 @@ theorem check_none_iff (d : Document) :
           (requiredIds d).any (fun id => decide (recordedStatus d id = .undetermined)) = true) := by
   rw [check_eq]
   by_cases h : (presentIds d).Nodup ∧ d.testator ∉ presentIds d
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     by_cases hu : (requiredIds d).any (fun id => decide (recordedStatus d id = .undetermined)) = true
     · simp [h, hu]
     · simp [h, hu]
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     simp [h]
 
 theorem check_eq_some_true_iff (d : Document) :
@@ -177,14 +177,11 @@ theorem check_eq_some_true_iff (d : Document) :
       (requiredIds d).any (fun id => decide (recordedStatus d id = .undetermined)) = false := by
   rw [check_eq]
   by_cases h : (presentIds d).Nodup ∧ d.testator ∉ presentIds d
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     by_cases hu : (requiredIds d).any (fun id => decide (recordedStatus d id = .undetermined)) = true
     · simp [h, hu]
-    · have hfalse : (requiredIds d).any
-          (fun id => decide (recordedStatus d id = .undetermined)) = false := by
-        cases hb : (requiredIds d).any (fun id => decide (recordedStatus d id = .undetermined)) <;> simp_all
-      simp [h, hu, hfalse, and_assoc]
-  · rw [if_neg h]
+    · simp [h, hu, and_assoc]
+  · rw [ite_eq_right h]
     simp only [reduceCtorEq, false_iff]
     exact fun hr => h ⟨hr.1, hr.2.1⟩
 
@@ -437,6 +434,163 @@ theorem legacy_boolean_cannot_express_pending :
       isFormallyValidWill (toLegacy d) = false := by
   decide
 
+/-! ## 材料尚未查完时的逐人核对
+
+`reviewed` 只列已经查遍本次录音录像中姓名、肖像两类线索的人员编号。
+查遍只说明检索范围完整，画面中的人是谁仍可能待核。 -/
+
+/-- 有一项记录已确认即可。未查遍时，现有条目全否定或根本没有条目都只能待核。 -/
+@[legal_model] def reviewedStatus (d : Document) (reviewed : List Nat) (id : Nat) : FactStatus :=
+  if id ∈ reviewed then recordedStatus d id else (recordedStatus d id).or .undetermined
+
+/-- 按遗嘱人、在场合格见证人的顺序列出仍须核实的身份。名单冲突时须先更正名单。 -/
+@[legal_model] def pendingPeople (d : Document) (reviewed : List Nat) : List Nat :=
+  (requiredIds d).filter fun id => decide (reviewedStatus d reviewed id = .undetermined)
+
+/-- 沿用原入口的待核优先顺序，不把查遍名单当作见证人名单。 -/
+@[legal_model] def checkWithReview (d : Document) (reviewed : List Nat) : Option Bool :=
+  if pendingPeople d reviewed = [] then check d else none
+
+/-- 身份已获确认不要求另行查遍。确认缺录需要查遍且姓名、肖像均无记录。
+已查遍但仍无法认定的条目不会因此变成否定。 -/
+theorem reviewed_status_iff (d : Document) (reviewed : List Nat) (id : Nat) :
+    (reviewedStatus d reviewed id = .established ↔ recordedStatus d id = .established) ∧
+    (reviewedStatus d reviewed id = .negated ↔ recordedStatus d id = .negated ∧ id ∈ reviewed) ∧
+    (reviewedStatus d reviewed id = .undetermined ↔ recordedStatus d id = .undetermined ∨
+      (recordedStatus d id = .negated ∧ id ∉ reviewed)) := by
+  by_cases h : id ∈ reviewed <;> cases hs : recordedStatus d id <;>
+    simp [reviewedStatus, h, hs, FactStatus.or]
+
+/-- 逐项刻画待核名单，包含遗嘱人，保留在场合格见证人的原顺序。 -/
+theorem pending_people_exact (d : Document) (reviewed : List Nat) :
+    pendingPeople d reviewed =
+      (d.testator :: qualifiedIds d).filter (fun id =>
+        decide (recordedStatus d id = .undetermined ∨
+          (recordedStatus d id = .negated ∧ id ∉ reviewed))) := by
+  unfold pendingPeople requiredIds
+  apply List.filter_congr
+  intro id _
+  apply Bool.eq_iff_iff.mpr
+  simp only [decide_eq_true_eq, (reviewed_status_iff d reviewed id).2.2]
+
+theorem pending_person_iff (d : Document) (reviewed : List Nat) (id : Nat) :
+    id ∈ pendingPeople d reviewed ↔ id ∈ requiredIds d ∧
+      (recordedStatus d id = .undetermined ∨ (recordedStatus d id = .negated ∧ id ∉ reviewed)) := by
+  simp only [pending_people_exact, requiredIds, List.mem_filter, decide_eq_true_eq]
+
+/-- 对任意材料同时刻画待核、通过和不通过。名单冲突或逐人事实待核时不作布尔判断。 -/
+theorem check_with_review_result (d : Document) (reviewed : List Nat) :
+    checkWithReview d reviewed =
+      if ((presentIds d).Nodup ∧ d.testator ∉ presentIds d) ∧ pendingPeople d reviewed = [] then
+        some (decide (2 ≤ (qualifiedIds d).length) && hasCompleteYMD d.date &&
+          (requiredIds d).all (fun id => decide (recordedStatus d id = .established)))
+      else none := by
+  by_cases hp : pendingPeople d reviewed = []
+  · have known : (requiredIds d).any (fun id => decide (recordedStatus d id = .undetermined)) = false := by
+      apply List.any_eq_false.mpr
+      intro id hi hu
+      have hm := (pending_person_iff d reviewed id).mpr ⟨hi, Or.inl (of_decide_eq_true hu)⟩
+      simp [hp] at hm
+    rw [checkWithReview, ite_eq_left hp, check_eq, known]
+    simp [hp]
+  · simp [checkWithReview, hp]
+
+/-- 已有姓名或肖像等肯定证据足以通过时，不要求再把任何人填入查遍名单。 -/
+theorem review_pass_iff (d : Document) (reviewed : List Nat) :
+    checkWithReview d reviewed = some true ↔ check d = some true := by
+  by_cases hp : pendingPeople d reviewed = []
+  · simp [checkWithReview, hp]
+  · have blocked : check d ≠ some true := by
+      intro h
+      obtain ⟨_, _, _, _, hall, _⟩ := (check_eq_some_true_iff d).mp h
+      obtain ⟨id, hm⟩ := List.exists_mem_of_ne_nil _ hp
+      obtain ⟨hi, hu⟩ := (pending_person_iff d reviewed id).mp hm
+      have yes : recordedStatus d id = .established :=
+        of_decide_eq_true (List.all_eq_true.mp hall id hi)
+      simp [yes] at hu
+    simp [checkWithReview, hp, blocked]
+
+/-- 对所有须核对的人均查遍后，三种结果与原入口逐一相同，包括有疑问仍待核的情形。 -/
+theorem review_complete_eq_check (d : Document) (reviewed : List Nat)
+    (allReviewed : ∀ id ∈ requiredIds d, id ∈ reviewed) :
+    checkWithReview d reviewed = check d := by
+  by_cases hp : pendingPeople d reviewed = []
+  · simp [checkWithReview, hp]
+  · obtain ⟨id, hm⟩ := List.exists_mem_of_ne_nil _ hp
+    obtain ⟨hi, hu⟩ := (pending_person_iff d reviewed id).mp hm
+    have unknown := hu.resolve_right (fun h => h.2 (allReviewed id hi))
+    have found : (requiredIds d).any (fun i => decide (recordedStatus d i = .undetermined)) = true :=
+      List.any_eq_true.mpr ⟨id, hi, decide_eq_true unknown⟩
+    rw [checkWithReview, ite_eq_right hp, check_eq]
+    simp [found]
+
+/-- 查遍名单中的第三人、重复登记和顺序不影响待核名单及最终核验。 -/
+theorem review_depends_only_on_required_people (d : Document) (a b : List Nat)
+    (same : ∀ id ∈ requiredIds d, id ∈ a ↔ id ∈ b) :
+    pendingPeople d a = pendingPeople d b ∧ checkWithReview d a = checkWithReview d b := by
+  have eq : pendingPeople d a = pendingPeople d b := by
+    unfold pendingPeople
+    apply List.filter_congr
+    intro id hi
+    by_cases h : id ∈ a
+    · simp [reviewedStatus, h, (same id hi).mp h]
+    · have hn : id ∉ b := fun hb => h ((same id hi).mpr hb)
+      simp [reviewedStatus, h, hn]
+  exact ⟨eq, by simp only [checkWithReview, eq]⟩
+
+/-- 新增一条无关人员的记录，既不能代替所需的记录，也不能让本已清楚的事实变成待核。 -/
+theorem other_record_does_not_change_review (d : Document) (reviewed : List Nat)
+    (e : RecordingEntry) (outside : e.personId ∉ requiredIds d) :
+    let more := { d with recording := d.recording ++ [e] }
+    pendingPeople more reviewed = pendingPeople d reviewed ∧
+      checkWithReview more reviewed = checkWithReview d reviewed := by
+  intro more
+  have same (id : Nat) (hi : id ∈ requiredIds d) : recordedStatus more id = recordedStatus d id := by
+    have ne : e.personId ≠ id := fun he => outside (he.symm ▸ hi)
+    simp [more, recordedStatus, recordedStatusOf, ne]
+  have pendingEq : pendingPeople more reviewed = pendingPeople d reviewed := by
+    unfold pendingPeople
+    apply List.filter_congr
+    intro id hi
+    have eq : reviewedStatus more reviewed id = reviewedStatus d reviewed id := by
+      unfold reviewedStatus
+      rw [same id hi]
+    exact congrArg (fun x : FactStatus => decide (x = .undetermined)) eq
+  have allEq : (requiredIds more).all (fun id => decide (recordedStatus more id = .established)) =
+      (requiredIds d).all (fun id => decide (recordedStatus d id = .established)) := by
+    apply Bool.eq_iff_iff.mpr
+    simp only [List.all_eq_true, decide_eq_true_eq]
+    exact forall_congr' fun id => forall_congr' fun hi => by rw [same id hi]
+  refine ⟨pendingEq, ?_⟩
+  rw [check_with_review_result, check_with_review_result, pendingEq, allEq]
+  rfl
+
+/-- 遗嘱人与第一位见证人已确认，第二位没有条目。只改变对第二人的查证范围即可区分待核和确未录到。
+补入待辨认的条目后，查遍仍待核。另有肖像已确认时，无须等姓名查清。 -/
+theorem missing_witness_review_cases :
+    let w1 : Witness := { id := 1, base := ⟨false, false, false⟩ }
+    let w2 : Witness := { id := 2, base := ⟨false, false, false⟩ }
+    let d : Document := ⟨0, [w1, w2], [⟨0, .established, .negated⟩, ⟨1, .negated, .established⟩],
+      ⟨some 2026, some 4, some 8⟩⟩
+    let unclear := { d with recording := d.recording ++ [⟨2, .undetermined, .negated⟩] }
+    let seen := { unclear with recording := unclear.recording ++ [⟨2, .negated, .established⟩] }
+    (qualifiedIds d).length = 2 ∧ check d = some false ∧
+      pendingPeople d [0, 1, 3] = [2] ∧ checkWithReview d [0, 1, 3] = none ∧
+      pendingPeople d [2] = [] ∧ checkWithReview d [2] = some false ∧
+      pendingPeople unclear [0, 1, 2] = [2] ∧ checkWithReview unclear [0, 1, 2] = none ∧
+      pendingPeople seen [] = [] ∧ checkWithReview seen [] = some true := by decide
+
+/-- 全部在场者均已录到，仍要核对遗嘱人。继承人不计入合格人数，重复身份仍待核。 -/
+theorem review_preserves_roster_and_qualification :
+    let w : Witness := { id := 1, base := ⟨false, false, false⟩ }
+    let heir : Witness := { id := 2, base := ⟨false, true, false⟩ }
+    let d : Document := ⟨0, [w, heir], [⟨1, .established, .negated⟩, ⟨2, .negated, .established⟩],
+      ⟨some 2026, some 4, some 8⟩⟩
+    let seen := { d with recording := d.recording ++ [⟨0, .established, .negated⟩] }
+    (qualifiedIds d).length = 1 ∧ pendingPeople d [] = [0] ∧ checkWithReview d [] = none ∧
+      checkWithReview seen [] = some false ∧ checkWithReview { seen with present := [w, w] } [] = none := by
+  decide
+
 /-! ## 法源绑定与第 1137 条 NormVerify 投影 -/
 
 section LegalBinding
@@ -453,9 +607,21 @@ open CnLaw.LawSource
   LegalModel.literal civil1137
     "第1137条要求以录音录像形式立遗嘱时两个以上见证人在场见证，遗嘱人和见证人在录音录像中记录其姓名或者肖像，以及年、月、日。"
     "在场见证人身份、见证资格与利害关系由外部核定并复用第1140条与继承编解释（一）第24条；录音录像记录按身份编号逐人核验姓名或者肖像替代关系。名单身份重复、遗嘱人混入名单或记录事实未定时返回 none 待核清；未在场者、重复记录及不合格见证人不计入人数，也不替代在场合格见证人的记录。录音录像真实性、年月日真实性及遗嘱最终效力不在此判定。"
-    (check, toLegacy, recordedStatus)
+    (Prod.mk check (Prod.mk toLegacy recordedStatus))
     (methods := [.literal, .systematic])
     (externalFacts := ["遗嘱人、在场者、录音录像中出现人员及签名/出场身份归属；录音录像的真实性、完整性及剪辑鉴定；见证人的行为能力、继承人或者受遗赠人身份及利害关系；录音录像中记录的年月日真实性。"])
+
+/-- 查证范围用于解释证据不足，不增加法定的录制步骤或审核手续。 -/
+@[legal_model] def recordingReviewBinding :
+    LegalModel ((Document → List Nat → Nat → FactStatus) ×
+      (Document → List Nat → List Nat) × (Document → List Nat → Option Bool)) :=
+  LegalModel.literal civil1137
+    "逐人核对姓名或肖像。未查遍且尚未发现记录时保留待核，避免把材料遗漏当作确定缺录。"
+    "沿用在场资格、人数、身份一致性和日期核验。仅区分人员记录的证据状态，不判定遗嘱最终效力。"
+    (Prod.mk reviewedStatus (Prod.mk pendingPeople checkWithReview))
+    (methods := [.literal, .systematic])
+    (assumptions := ["查遍名单按人列明姓名与肖像线索已全部检查的范围，不能替代在场见证名单或解决身份辨认争议。"])
+    (externalFacts := ["逐人查证的范围、各条记录的身份归属及原有在场、资格和日期事实。"])
 
 /-- 《民法典》第 1137 条录音录像遗嘱形式要件的规范要素。 -/
 @[legal_model, legal_non_action]
@@ -487,6 +653,45 @@ inductive Art1137NormClause where
       guard (text == "以录音录像形式立的遗嘱，应当有两个以上见证人在场见证。遗嘱人和见证人应当在录音录像中记录其姓名或者肖像，以及年、月、日")
       some [.audioVideoForm, .twoWitnessesPresent,
         .testatorAndWitnessesRecordNameOrLikeness, .recordYMD])
+
+/-- 原入口、逐人查证入口和规范要素共用第 1137 条同一版别及完整引文。 -/
+theorem art1137_source_exact :
+    civil1137.provision = ⟨.registered "cn_03_001", "2020-05-28", .ordinary 1137, "1"⟩ ∧
+    civil1137.quotation =
+      "以录音录像形式立的遗嘱，应当有两个以上见证人在场见证。遗嘱人和见证人应当在录音录像中记录其姓名或者肖像，以及年、月、日" ++ "。" ∧
+    audioVideoWillBinding.reading.source = civil1137 ∧
+    recordingReviewBinding.reading.source = civil1137 ∧
+    art1137Clauses.reading.source = civil1137 := by
+  decide +kernel
+
+/-- 两个入口分别绑定完整的函数组。等式对函数本身成立，不限于样例输入。 -/
+theorem recording_bindings_exact :
+    audioVideoWillBinding.expected = (check, toLegacy, recordedStatus) ∧
+    recordingReviewBinding.expected = (reviewedStatus, pendingPeople, checkWithReview) := by
+  exact ⟨rfl, rfl⟩
+
+/-- 规范记录核对义务主体、人数用语及每个词组所对应的要件，避免漏项或错配。 -/
+theorem art1137_projection_exact :
+    art1137Projection.relation = .duty ∧ art1137Projection.actor = "遗嘱人、见证人" ∧
+    art1137Projection.quantityConstraint = some "两个以上见证人" ∧
+    art1137Mapping.entries = [
+      ("以录音录像形式立的遗嘱", [.audioVideoForm]),
+      ("应当有两个以上见证人在场见证", [.twoWitnessesPresent]),
+      ("遗嘱人和见证人应当在录音录像中记录其姓名或者肖像", [.testatorAndWitnessesRecordNameOrLikeness]),
+      ("以及年、月、日", [.recordYMD])] ∧
+    art1137Clauses.expected = [.audioVideoForm, .twoWitnessesPresent,
+      .testatorAndWitnessesRecordNameOrLikeness, .recordYMD] := by
+  exact ⟨rfl, rfl, rfl, rfl, rfl⟩
+
+/-- 全国库义务记录只省去末尾句号。任意文本补回句号后须与该款原文相同，才解码为四项要件。 -/
+theorem art1137_decode_exact (text : String) :
+    art1137Projection.decode text =
+      if text ++ "。" = civil1137.quotation then some art1137Clauses.expected else none := by
+  simp only [art1137_source_exact.2.1, String.append_left_inj]
+  by_cases h : text = "以录音录像形式立的遗嘱，应当有两个以上见证人在场见证。遗嘱人和见证人应当在录音录像中记录其姓名或者肖像，以及年、月、日"
+  · subst text
+    decide +kernel
+  · simp [art1137Projection, EnumerationMapping.statement, EnumerationProjection.statement, guard, h]
 
 end LegalBinding
 

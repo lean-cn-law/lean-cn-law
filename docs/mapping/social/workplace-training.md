@@ -17,3 +17,12 @@
 | 28(1)、29(1)、30(1) | 同属从业人员的特种作业人员，一般培训合格、专门安全作业培训、相应资格任一明确欠缺即受限。无明确欠缺但有未核事实则未定。即使单位完成新设备培训，仍不能替代相应资格。 | `combined_training_bar`、`combined_training_unresolved`、`equipment_training_no_substitute` |
 
 仅核表内分句。身份、业务匹配、何为新工艺等变化、培训完成和资格取得均须外部核实。未评价主管部门考核、档案建立、技术防护或处罚。
+
+## 附：跨法对照——《安全生产法》第 30 条上岗限制与《劳动法》第 55 条义务合规
+
+本模块 `specialBar` 输出的是「是否命中第 30 条上岗限制」指标（`.established` 表示限制命中），而劳动法第 55 条既有模型 `art55QualificationDutyCompliance` 输出的是「义务是否合规」（`.established` 表示合规）。两者极性相反，本模块 `CrossStatuteBridge` 段在不改动任何既有定义的前提下补一组纯对照定理：
+
+- 对照输入映射 `bridgeArt55Facts` 把同一组主体条件、专门培训、相应资格三态事实同时映射给两侧对应槽位，仅用于比较模型行为，不合并两部法律的岗位目录或外部认定口径；`bridge_art55_assess_compliance` 连接组合输出第二分量。
+- `bridge_art55_compliance_special_eq_and` 证明确认特种作业时劳动法合规归约为双要件合取；`bridge_bar_eq_negated_compliance_all_inputs_iff`（组合输出写法 `bridge_assess_eq_composite_all_inputs_iff`）给出安法限制命中等于劳动法合规之否定的全域充要条件（27 种三值组合中 17 种成立）。
+- 确认特种作业身份时：`bridge_bar_is_not_compliance_when_special` 证明两指标严格互为否定；`bridge_bar_compliance_two_way_iff`、`bridge_no_bar_iff_both_requirements`、`bridge_bar_established_iff_both_negated` 分别给出「不命中限制与合规等价」「命中限制与不合规等价」及双要件充要对应。
+- 人群与口径边界：`bridge_non_special_metric_difference` 证明主体确认不属于特种作业时，劳动法合规指标给成立而本模块限制命中指标保守给待核（模型口径差异，非规范冲突）；`bridge_polarity_misread_witness` 给出把安法限制命中的 `.established` 误读为「合规通过」时的可达反例。

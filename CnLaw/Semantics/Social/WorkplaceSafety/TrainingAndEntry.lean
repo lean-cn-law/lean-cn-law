@@ -1,5 +1,6 @@
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.Organization
+import CnLaw.Semantics.Social.Labor.SafetyAndHygiene
 
 /-!
 # 《中华人民共和国安全生产法》安全培训与上岗条件
@@ -236,5 +237,95 @@ example :
     [((21,"1.3"), [(21,"1")]), ((25,"1.2"), [(25,"1")]), ((27,"1"), []),
      ((28,"1"), []), ((29,"1"), []), ((29,"1"), []), ((30,"1"), []),
      ((30,"1"), [(28,"1")])] := rfl
+
+
+section CrossStatuteBridge
+
+open CnLaw.Semantics.SafetyAndHygiene
+
+/-! ## 跨法对照：《安全生产法》第 30 条上岗限制指标与《劳动法》第 55 条义务合规模型
+
+`specialBar`（安法第 30 条第 1 款）输出的是「是否命中上岗限制」指标（确认特种作业人员且培训或资格
+未满足时返回 `.established` 表示命中限制），而劳动法侧 `art55QualificationDutyCompliance` 输出的是
+「第 55 条义务是否合规」（非特种作业人群给 `.established` 表示不违反本条义务）。两者极性相反、
+人群输入槽位名称不同，不能直接互换或把安法的成立误读为「合格」。本节在显式对照输入映射下用全称
+定理给出精确极性对应与分歧域；不修改两侧任何既有定义。 -/
+
+/-- 劳动法第 55 条对照输入构造：三个字段依次由主体条件 `s`、专门培训 `t`、相应资格 `q` 给出。 -/
+@[legal_auxiliary "构造安法第30条上岗限制与劳动法第55条义务合规比较的劳动法侧输入"]
+def bridgeArt55Facts (s t q : FactStatus) : Art55Facts :=
+  { specialOperationWork := s
+    specialTrainingCompleted := t
+    qualificationObtained := q }
+
+/-- 组合输出第 2 分量与第 55 条义务合规函数恒等（对任意输入）。 -/
+theorem bridge_art55_assess_compliance (f : Art55Facts) :
+    (art55Assess f).2 = art55QualificationDutyCompliance f := by
+  rfl
+
+/-- 确认从事特种作业时（主体输入对齐为 `.established`），劳动法侧义务合规归约为培训与资格双要件合取。 -/
+theorem bridge_art55_compliance_special_eq_and (t q : FactStatus) :
+    art55QualificationDutyCompliance (bridgeArt55Facts .established t q) = t.and q := by
+  cases t <;> cases q <;> decide
+
+/-- 跨法全域极性对应充要：在主体输入对齐为 `s` 时，安法「命中限制」等于劳动法「合规之否定」
+当且仅当 `s` 确认成立，或 `s` 待核且培训、资格未双双确认满足（全部 27 种三值输入恰有 17 种满足）。 -/
+theorem bridge_bar_eq_negated_compliance_all_inputs_iff (s t q : FactStatus) :
+    specialBar.expected s t q =
+        (art55QualificationDutyCompliance (bridgeArt55Facts s t q)).not ↔
+      (s = .established ∨
+        (s = .undetermined ∧ (t ≠ .established ∨ q ≠ .established))) := by
+  cases s <;> cases t <;> cases q <;> decide
+
+/-- 组合输出分量上的同一全域极性对应充要。 -/
+theorem bridge_assess_eq_composite_all_inputs_iff (s t q : FactStatus) :
+    specialBar.expected s t q =
+        (art55Assess (bridgeArt55Facts s t q)).2.not ↔
+      (s = .established ∨
+        (s = .undetermined ∧ (t ≠ .established ∨ q ≠ .established))) :=
+  bridge_bar_eq_negated_compliance_all_inputs_iff s t q
+
+/-- 确认属于特种作业时，安法限制指标与劳动法合规严格互为否定（全 9 种培训/资格组合成立）。 -/
+theorem bridge_bar_is_not_compliance_when_special (t q : FactStatus) :
+    specialBar.expected .established t q =
+      (art55QualificationDutyCompliance (bridgeArt55Facts .established t q)).not := by
+  cases t <;> cases q <;> decide
+
+/-- 确认特种作业身份下的双向等价：安法不命中限制当且仅当劳动法第 55 条合规；
+安法命中限制当且仅当劳动法第 55 条不合规。 -/
+theorem bridge_bar_compliance_two_way_iff (t q : FactStatus) :
+    (specialBar.expected .established t q = .negated ↔
+      art55QualificationDutyCompliance (bridgeArt55Facts .established t q) = .established) ∧
+    (specialBar.expected .established t q = .established ↔
+      art55QualificationDutyCompliance (bridgeArt55Facts .established t q) = .negated) := by
+  cases t <;> cases q <;> decide
+
+/-- 确认特种作业身份下，安法不命中上岗限制当且仅当劳动法侧培训与资格双要件满足（双要件逐一相接）。 -/
+theorem bridge_no_bar_iff_both_requirements (t q : FactStatus) :
+    specialBar.expected .established t q = .negated ↔
+      art55BothRequirementsMet (bridgeArt55Facts .established t q) = .established := by
+  cases t <;> cases q <;> decide
+
+/-- 安法命中限制当且仅当劳动法侧双要件不满足（否定端直接对接）。 -/
+theorem bridge_bar_established_iff_both_negated (t q : FactStatus) :
+    specialBar.expected .established t q = .established ↔
+      art55BothRequirementsMet (bridgeArt55Facts .established t q) = .negated := by
+  cases t <;> cases q <;> decide
+
+/-- 非特种作业身份（对齐输入否定）下的指标差异：劳动法侧第 55 条义务合规给成立，而安法限制命中
+指标模型因只核特种作业限制而保守返回待核（全部 9 种培训/资格组合成立；属模型口径差异非规范冲突）。 -/
+theorem bridge_non_special_metric_difference (t q : FactStatus) :
+    art55QualificationDutyCompliance (bridgeArt55Facts .negated t q) = .established ∧
+      specialBar.expected .negated t q = .undetermined := by
+  cases t <;> cases q <;> decide
+
+/-- 极性误读可达反例：培训与资格均明确否定的特种作业人员，安法输出 `.established`（命中限制）而
+劳动法合规输出 `.negated`（不合规）；若把安法 `.established` 直接当作「合规通过」即得相反结论。 -/
+theorem bridge_polarity_misread_witness :
+    specialBar.expected .established .negated .negated = .established ∧
+      (art55Assess (bridgeArt55Facts .established .negated .negated)).2 = .negated := by
+  decide
+
+end CrossStatuteBridge
 
 end CnLaw.Semantics.WorkplaceSafety.TrainingAndEntry

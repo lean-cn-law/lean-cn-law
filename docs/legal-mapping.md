@@ -11243,17 +11243,44 @@ lake env lean CnLaw/Semantics/Constitutional/PublicOffice/SanctionPromotion.lean
 
 模块 `CnLaw.Semantics.CivilCommercial.Succession.AudioVideoWillRecording`，命名空间 `CnLaw.Semantics.AudioVideoWillRecording`。
 
-[《民法典》第 1137 条](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_60fb3863b7364b759123a42d1df568ca.html)自 2021 年 1 月 1 日施行。本模块把录音录像遗嘱的在场见证人身份、资格与录音录像中实际记录的人员身份展开为逐人核验，复用 [PrintedWillWitnesses.lean](../CnLaw/Semantics/CivilCommercial/Succession/PrintedWillWitnesses.lean) 的 `Witness`、[WillFormalityRequirements.lean](../CnLaw/Semantics/CivilCommercial/Succession/WillFormalityRequirements.lean) 的 `isQualifiedWitness` 与 `WillDate`，并对照旧 `WillForm.audioVideo` 布尔模型。
+[《民法典》第 1137 条](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_60fb3863b7364b759123a42d1df568ca.html)自 2021 年 1 月 1 日施行。本模块把录音录像遗嘱的在场见证人身份、资格与录音录像中实际记录的人员身份展开为逐人核验，复用 [PrintedWillWitnesses.lean](../CnLaw/Semantics/CivilCommercial/Succession/PrintedWillWitnesses.lean) 的 `Witness`、[WillFormalityRequirements.lean](../CnLaw/Semantics/CivilCommercial/Succession/WillFormalityRequirements.lean) 的 `isQualifiedWitness` 与 `WillDate`，并对照旧 `WillForm.audioVideo` 布尔模型。 [继承编解释（一）第 24 条](https://www.court.gov.cn/zixun/xiangqing/282091.html)列明的利害关系仍按原规则核查。
+
+## 还没查到某人的记录，能否认定没有录到？
+
+假设遗嘱人和两名合格见证人均在场，身份无冲突，年月日齐全。已确认录入遗嘱人的姓名和第一名见证人的肖像。第二名见证人的情况如下。
+
+| 第二名见证人的姓名和肖像 | 对该人是否已查遍 | 该人的记录 | 整份材料的形式核验 |
+| --- | --- | --- | --- |
+| 暂无条目，或已查片段均未录到 | 否 | 待核 | 待核 |
+| 全部材料都没有录到 | 是 | 确认缺录 | 不通过 |
+| 肖像没有录到，姓名仍听不清 | 是 | 待核 | 待核 |
+| 已确认肖像，姓名仍听不清 | 否 | 已记录 | 通过 |
+
+`checkWithReview` 的第二个参数按人列出已经查遍本次材料中姓名和肖像两类线索的编号。这里的查遍是标明证据核查范围的录入约定。第 1137 条没有要求另外制作一份名单。查遍不保证辨认清楚，已确认姓名或肖像也无须等另一项查完。原入口 `check` 仍按无条目视为缺录的口径工作。
+
+`pendingPeople` 按遗嘱人、在场合格见证人的次序列出有待核实的人员，不从录音录像中增加见证人。若在场名单有冲突，先核清名单。只要所需人员中还有记录待核，沿用原来的处理次序，整体暂不作通过或不通过的判断，即使人数已不足或日期已知缺项。资格及人数的计算始终不变，日期仍按已经核定的年、月、日是否齐全处理。
+
+| 核对内容 | 模型 | 定理 |
+| --- | --- | --- |
+| 逐人区分已记录、确认缺录和尚待查证，查遍仍有疑问时保留待核 | `reviewedStatus` | `reviewed_status_iff` |
+| 待核人员及其排列顺序，按原在场名单核对 | `pendingPeople` | `pending_people_exact`、`pending_person_iff` |
+| 整体三种结果、通过条件不变，以及全部查遍时与原入口相同 | `checkWithReview` | `check_with_review_result`、`review_pass_iff`、`review_complete_eq_check` |
+| 改变无关人员的查证情况或追加其记录，不改变待核名单及核验结果 | `pendingPeople`、`checkWithReview` | `review_depends_only_on_required_people`、`other_record_does_not_change_review` |
+| 同一人尚未核查与确认未录到的对照，另核遗嘱人缺项、继承人和重复身份 | `checkWithReview` | `missing_witness_review_cases`、`review_preserves_roster_and_qualification` |
+
+## 原有核验与法源投影
 
 | 核验内容 | 模型 | 定理 |
 |---|---|---|
+| 原有核验的具体条件、合格人数，及空名单与单条记录的处理 | `check`、`recordedStatusOf` | `check_eq`、`length_qualifiedIds`、`recordedStatusOf_nil`、`recordedStatusOf_single` |
 | 录音录像记录条目按身份合并：姓名或者肖像任一成立即该人员被记录；均否定或无记录条目为未记录；重复条目并入同一身份 | `RecordingEntry`、`recordedStatusOf`、`recordedStatus` | `recordedStatusOf_single_established_iff`、`recordedStatusOf_single_negated_iff` |
 | 名单身份重复、遗嘱人混入见证人名单，或遗嘱人/在场合格见证人的记录事实未定时返回 `none`，须先核清 | `rosterConsistent`、`check` | `check_none_iff`、`duplicate_witness_identity_conflict`、`testator_in_roster_gives_none`、`undetermined_record_evidence_gives_none` |
-| 通过核验：名单一致、两名以上在场合格见证人、年月日齐全，且遗嘱人与每名在场合格见证人均以姓名或者肖像被记录 | `check` | `check_eq_some_true_iff`、`pass_requires_two_qualified_and_clean_roster`、`pass_requires_testator_recorded`、`pass_requires_qualified_witness_recorded`、`pass_requires_complete_ymd` |
+| 核验通过，当且仅当名单无冲突，至少两名见证人在场且具备资格，录音录像中记有年、月、日，并记录了遗嘱人和每名在场合格见证人的姓名或者肖像。 | `check` | `check_eq_some_true_iff`、`pass_requires_two_qualified_and_clean_roster`、`pass_requires_testator_recorded`、`pass_requires_qualified_witness_recorded`、`pass_requires_complete_ymd` |
 | 未在场者被记录不计入见证人数、不替代在场合格见证人；同一见证人重复记录不增加人数；不合格见证人不计入人数 | `qualifiedIds`、`check` | `absent_recorded_person_not_counted`、`missing_present_witness_cannot_be_replaced`、`repeated_recording_entries_do_not_add_witness`、`repeated_recording_entries_same_verdict`、`unqualified_present_witness_not_counted` |
 | 遗嘱人与见证人分别记录：仅一方被记录均不通过；姓名与肖像可互相替代；姓名、肖像均缺或年月日缺失不通过 | `check` | `testator_and_witness_recorded_separately`、`name_likeness_substitution`、`missing_name_likeness_or_date_rejected`、`baseline_passes` |
 | 向旧 `WillForm.audioVideo` 接口投影：新核验通过必通过旧接口；名单无冲突且事实已确定的共同定义域内双向等价；重复身份记录使新核验为 `none` 而旧接口仍判通过；旧接口单一布尔值不能表达待核状态 | `toLegacy` | `check_pass_implies_legacy_valid`、`legacy_valid_iff_check`、`duplicate_identity_same_old_verdict`、`duplicate_witness_identity_conflict`、`legacy_boolean_cannot_express_pending` |
-| 全国库第 1137 条四项形式要件投影：录音录像形式、两个以上见证人在场见证、记录姓名或者肖像、记录年月日 | `art1137Clauses`、`art1137Mapping`、`art1137Projection` | `audioVideoWillBinding`、`@[norm_projection] art1137Projection` |
+| 原规则和查证入口对应第 1137 条同一版本、条款、引文和各自的函数组 | `audioVideoWillBinding`、`recordingReviewBinding` | `art1137_source_exact`、`recording_bindings_exact` |
+| 核对义务主体、人数和四项用语。全国库的义务语句补上末尾句号后须与条文完全一致才能解码 | `art1137Clauses`、`art1137Mapping`、`art1137Projection` | `art1137_projection_exact`、`art1137_decode_exact` |
 
 本模块不判断录音录像真实性、完整性、剪辑痕迹及年月日真实性，也不判断遗嘱最终效力。见证资格及利害关系沿用第 1140 条与继承编解释（一）第 24 条，由外部核定。
 
@@ -15887,8 +15914,11 @@ Lean 模块：
 | 第13–14条：身份标识、租赁与出租者管理、平台争议处理、直播广告义务 | 实体和远程经营者须真实标明身份；租赁他人柜台或场地须标明真实名称标记；出租者须查验管理；平台须建立争议处理机制并在诉讼中提供必要信息；直播营销广告义务依广告法履行。 | `premisesIdentityBreach`、`distantIdentityBreach`、`rentalIdentityBreach`、`lessorManagementBreach`、`platformDisputeBreach`、`liveAdDutyBreach` | `premises_identity_breach_iff`、`distant_identity_breach_iff`、`distant_identity_self_only`、`rental_identity_breach_iff`、`lessor_management_breach_iff`、`platform_system_breach_iff`、`platform_disclosure_breach_iff`、`platform_no_dispute_no_disclosure_duty`、`live_ad_duty_breach_iff` |
 | 第15–17条：老年人诱导、未成年人网游、格式条款 | 禁止以虚假宣传等方式诱导老年人购买不适用商品服务；网游服务须落实未成年人防沉迷规则并核验身份；格式条款不得含排除或限制消费者权利、减轻或免除经营者责任、加重消费者责任等不公平不合理内容。 | `elderInducementBreach`、`minorGameBreach`、`formatClauseBreach` | `elder_inducement_iff`、`elder_inducement_unsuitable_required`、`minor_game_rules_breach_iff`、`minor_game_management_breach_iff`、`format_clause_breach_iff`、`format_clause_reasonable_excludes_breach` |
 | 第18条：三包期限与退货退款价格 | 约定期限不得低于国家规定；期限自交付或服务完结起算，需另行安装的从安装完成起算；更换后重新计算，未更换时沿用原法定起算点；任意期限、其他日期任意及缺日时由 `warranty_replacement_within_exact` 固定按更换日或所选原起点的完整精确式，`warranty_no_replacement_installed_seven_days` 固定七日期限下安装完成日与交付日的区分；修理时间不计入有效期；退款按凭证价格，经营者证明实际支付价不同的按实际支付价。 | `warrantyFloor`、`warrantyStartWithin`、`warrantyReplacementWithin`、`warrantyRepairExcludedWithin`、`refundPrice` | `warranty_floor_iff`、`warranty_floor_edges`、`warranty_install_start_iff`、`warranty_delivery_start_iff`、`warranty_replacement_restarts`、`warranty_no_replacement_installed_uses_install`、`warranty_replacement_within_exact`、`warranty_no_replacement_installed_seven_days`、`warranty_repair_exclusion_iff`、`warranty_repair_inconsistent`、`refund_price_proved_different`、`refund_price_default_invoice`、`refund_price_missing` |
-| 第19–21条：无理由退货、押金与停业迁址公告 | 无理由退货须显著标注例外范围、不得默认同意、不得未经确认拒绝；拆封查验等不影响商品完好；押金须明示退还方式期限和条件，按约退还；停业迁址须提前30日公告并通知消费者。 | `returnScopeBreach`、`returnMarkingBreach`、`openedGoodsReturnBreach`、`depositAgreementBreach`、`depositRefundBreach`、`closureNoticeBreach` | `return_scope_breach_iff`、`return_marking_breach_iff`、`return_default_option_breach_iff`、`return_refusal_breach_iff`、`confirmed_exception_lawful_refusal`、`opened_goods_return_breach_iff`、`deposit_agreement_breach_iff`、`deposit_refund_breach_iff`、`closure_notice_iff`、`closure_notice_edges` |
-| 第22、24条：预付式消费、停收与余额退款、商业信息与电话营销 | 预付合同须明确商品服务内容、价款、退款方式等；按约提供不得降低质量；原未按约提供时，消费者要求继续履行或退款的，按对应分支判断是否违反，并由 `prepayment_remedy_breach_negated_iff` 与 `prepayment_remedy_breach_undetermined_iff` 固定两救济支共同的否定充要及完整三态，原违约待核时不提前判否定；重大经营风险下须停止收取预付款；关停须提前告知并退还余额；商业信息应显著标明并显著提示，电话营销须经同意并提供取消选项，不得在消费者明确拒绝后继续。 | `prepaymentContractBreach`、`prepaymentPerformanceBreach`、`prepaymentRemedyBreach`、`stopCollectionBreach`、`prepayClosureNoticeBreach`、`unusedBalanceRefund`、`commercialContactBreach`、`cancellationBreach` | `prepayment_contract_breach_iff`、`prepayment_performance_breach_iff`、`prepayment_remedy_breach_iff`、`prepayment_remedy_breach_negated_iff`、`prepayment_remedy_breach_undetermined_iff`、`prepayment_only_remedy_missing`、`stop_collection_breach_iff`、`prepay_closure_notice_breach_iff`、`unused_refund_gap_iff`、`unused_refund_gap_amount`、`unused_refund_edges`、`commercial_contact_breach_iff`、`cancellation_breach_iff`、`cancellation_method_required_even_without_request` |
+| 第19–20条无理由退货与押金 | 无理由退货须显著标注例外范围、不得默认同意、不得未经确认拒绝；拆封查验等不影响商品完好；押金须明示退还方式期限和条件，按约退还。 | `returnScopeBreach`、`returnMarkingBreach`、`openedGoodsReturnBreach`、`depositAgreementBreach`、`depositRefundBreach` | `return_scope_breach_iff`、`return_marking_breach_iff`、`return_default_option_breach_iff`、`return_refusal_breach_iff`、`confirmed_exception_lawful_refusal`、`opened_goods_return_breach_iff`、`deposit_agreement_breach_iff`、`deposit_refund_breach_iff` |
+| 第21条公告 | 经营者决定停业或迁址，须提前30日在醒目位置公告有效联系方式等信息。 | `closureNoticeBreach` | `closure_notice_iff`、`closure_notice_edges`、`closure_notice_missing_days` |
+| 第22条第1、2款预付款合同、履约和救济 | 书面合同约定商品或服务内容、价款或费用、退款方式和违约责任等。收款后须按约提供，不得降低质量或任意加价。原未按约提供时，依消费者要求核对履行或退款。两项救济共用否定条件，不能仅因原违约待核就排除违反。 | `prepaymentContractBreach`、`prepaymentPerformanceBreach`、`prepaymentRemedyBreach` | `prepayment_contract_breach_iff`、`prepayment_performance_breach_iff`、`prepayment_remedy_breach_iff`、`prepayment_remedy_breach_negated_iff`、`prepayment_remedy_breach_undetermined_iff`、`prepayment_only_remedy_missing` |
+| 第22条第3款停收、告知和余额 | 重大经营风险可能影响正常履约时须停止收取预付款。决定停业或迁址须提前告知消费者并按第21条公告。消费者可依国家有关规定或合同约定要求继续履行或退还未消费的预付款余额。 | `stopCollectionBreach`、`prepayClosureNoticeBreach`、`unusedBalanceRefund` | `stop_collection_breach_iff`、`prepay_closure_notice_breach_iff`、`unused_refund_gap_iff`、`unused_refund_gap_amount`、`unused_refund_edges`、`unused_refund_missing` |
+| 第24条商业信息与电话营销 | 发送商业性信息或拨打商业性电话均须经消费者同意。同意接收后须提供明确、便捷的取消方式，消费者取消后须立即停止。 | `commercialContactBreach`、`cancellationBreach` | `commercial_contact_breach_iff`、`cancellation_breach_iff`、`cancellation_method_required_even_without_request` |
 | 第44–45条：经营者投诉处理机制与调解组织及时处理义务 | 第44条第1款经营者须建立便捷高效投诉处理机制并及时解决消费争议，第2款鼓励引导性制度不设为强制义务；第45条消费者协会或依法成立的其他调解组织对调解请求须及时处理。 | `complaintMechanismBreach`、`mediationOrganizationTimelyBreach` | `complaint_mechanism_breach_iff`、`complaint_mechanism_edges`、`mediation_organization_timely_breach_iff`、`mediation_organization_edges` |
 | 第46条第1–2款：投诉要件、7个工作日处理告知期限与不予受理告知 | 投诉要件为真实身份信息、明确被投诉人、具体投诉请求和事实依据四项；行政部门须自收到投诉起7个工作日内处理并告知消费者；决定不予受理须告知理由和其他解决争议途径。 | `complaintAdmissible`、`complaintProcessingTimely`、`rejectionNoticeBreach` | `complaint_admissible_iff`、`complaint_admissible_missing_basis`、`complaint_admissible_edges`、`complaint_processing_timely_iff`、`complaint_processing_missing_days`、`complaint_processing_edges`、`rejection_notice_breach_iff`、`rejection_notice_edges` |
 | 第46条第3–4款：60日调解期限、鉴定检测时间扣除、终止调解与双同意委托 | 双方同意调解的须在受理之日起60日内调解完毕，鉴定检测时间不计入60日；调解不成须终止调解；委托消费者协会等调解组织须经消费者和经营者同意。 | `mediationDeadlineWithin`、`mediationFailureTerminationBreach`、`delegationWithoutConsentBreach` | `mediation_completed_within_iff`、`mediation_overdue_not_compliant`、`mediation_deadline_edges`、`mediation_deadline_missing`、`mediation_failure_termination_breach_iff`、`mediation_termination_edges`、`delegation_without_consent_breach_iff`、`delegation_without_consent_edges` |
@@ -15900,6 +15930,23 @@ Lean 模块：
 范围说明：本专题只核条例第7至22、24、44至47、49至51条的经营者保护义务、投诉调解期限、惩罚性赔偿请求权前提与行政罚款算术幅度；不评价第48条民事责任、第50条第3款向消费者权益保护法第56条的转致、第52条行政处分与刑事责任，也不展开《行政处罚法》《治安管理处罚法》等被转致法律的具体规则。第50条罚款上限以整“分”表示，条文“1倍以上5倍以下”“1倍以上10倍以下”“30万元以下”“50万元以下”均按含本数闭区间处理；有违法所得但金额为零视为输入矛盾并保持未定。第46条7个工作日按法定工作日口径由外部事实核定，不展开节假日与调休日历。
 
 已证边界提示：第50条第1款和第2款在“没有违法所得”时分别设置30万元、50万元行政处罚罚款上限，但一旦存在正数违法所得，罚款上限立即转为违法所得的5倍或10倍；模型以 `tier1_no_proceeds_cap_cliff` 与 `tier2_no_proceeds_cap_cliff` 严格证出违法所得1分时无法适用无违法所得上限的算术断崖（候选立法技术瑕疵，待法学复核，不修改全局 `SEMANTIC_FAULTS`）。
+
+### 第21条与第22条第3款的停业、迁址公告和告知
+
+[条例第21条及第22条第3款第二句](https://www.mee.gov.cn/zcwj/gwywj/202403/t20240320_1068830.shtml)对同一经营者的同一次决定分别提出要求。第21条的30日针对公告。第22条另要求提前告知消费者，未另定告知的提前日数。是否已提前告知该消费者须单独查明，不能仅凭已公告推定，也不限定告知形式。预付消费范围根据第22条上下文另核。第三款第一句的经营风险并非第二句的前提，第三句规定的继续履行和退款另行判断。
+
+一条记录代表可以独立评价的一次公告。哪些场所和渠道应覆盖、同一次发布的材料如何归并、补正后哪一天才具备全部信息，均由外部核实。下表只在归并完成后使用。逐次核对是取证约定，条文没有规定多次发布能否互补。不能确定时保留待核。
+
+| 法定条款与规范主题 | 规范边界与建模要点 | Lean 4 建模符号 | 核心证明与边界定理 |
+|---|---|---|---|
+| 第21条单次公告 | 提前至少30日、位置醒目、有效联系方式等信息齐备，三项同时满足才达标。任一项明确不符即不达标，其余待核。 | `ClosurePublication`、`closureEntry` | `closure_entry_spec` |
+| 第21条公告记录 | 找到一次达标的公告即可确认履行。记录已查全且每次均有明确缺项，才确认未履行。其余待核。空表也要区分是否查全。 | `closurePublications` | `closure_publications_spec`、`closure_unverified_search` |
+| 第21条独立记录 | 记录已查全。首次公告提前31日但缺有效联系方式。第二次公告位置醒目且内容齐全，提前29日仍不达标，改为提前30日即达标。 | `closureInquiry` | `closure_separate_publications` |
+| 第21条与第22条第3款各项违反 | 经营者决定停业或迁址时，未履行公告义务即违反第21条。预付消费范围内另查未提前告知，两项中任一确定缺失即可确认违反第22条第3款第二句。适用前提明确不具备或相应要求均已履行时排除该项违反，其余待核。 | `ClosureFindings`、`closureInquiry` | `closure_inquiry_spec`、`closure_breaches_combine` |
+| 第22条第3款适用范围 | 已确认违反第21条时，预付消费范围成立、否定或待核，第二句的违反也分别成立、否定或待核。 | `closureInquiry` | `closure_scope_difference` |
+| 两条原规则的衔接 | 预付消费范围已确认，查全后仅有一条公告记录，联查还原原规则的两项违反判断。第二句引用的公告条款仍为第21条。 | `closureNoticeBreach`、`prepayClosureNoticeBreach`、`closureInquiry` | `closure_singleton_agrees`、`closure_inquiry_sources` |
+
+`publicationMet` 只核公告材料。其余三项分别核对一般公告违反、未提前告知消费者和违反第22条第3款第二句。该联查不据此推定退款、处罚或数项责任并存。
 
 ---
 
@@ -16538,11 +16585,49 @@ Lean 模块：
 
 [最高人民法院关于适用《中华人民共和国民法典》有关担保制度的解释](https://www.court.gov.cn/zixun/xiangqing/282721.html)（法释〔2020〕28号，2020年12月25日通过，2021年1月1日起施行）第十九条第一款规定原担保合同无效后，已承担赔偿的担保人按约在实际赔偿范围内请求反担保人承担担保责任；第二款分别规定反担保合同无效时依第十七条处理、仅以原担保合同无效为由主张反担保无效不予支持。第十七条第一、二款的具体规则以模块绑定的原文为准。此处 `civil_code_security_interp` 是仓内司法解释语料键，不是全国法登记或 NormVerify 整条覆盖声明。
 
-`rule` 依次返回约定担保责任请求、无效反担保的第十七条转介、特定理由不予支持。`established_spec`、`negated_spec` 与 `pending_spec` 分别刻画三项输出的成立、否定、待核；`within_some` 和 `outside_some` 核验金额边界。否定只表示该项模型事由不成立，不等于最终败诉或合同有效；金额未知时不自动作否。`counterInvalid` 是三态事实，第一、二项共用其相反状态，未核不当作有效。金额单位为分；同一笔赔偿的实际承担、请求金额、约定及事实由外部认定。
+`rule` 依次判断按约请求担保责任、无效反担保转介第十七条、仅以原担保无效为由的主张不予支持。前两项对同一事实 `counterInvalid` 取相反条件，反担保效力待核时不推定有效。否定只排除该项事由，不能据此判定败诉或合同有效。同一笔赔偿的实际承担、请求金额和约定须另行查明，金额以分计。
 
-**复核重点**：第一项额外以反担保合同有效作为前提，是模型对第十九条两款关系的理解，不是第一款原文明示条件；不得据此声称已确定全部解释。无效反担保仅标记第十七条处理路径，尚未将反担保关系中独立认定的过错、不能清偿部分连接到既有五分支上限。模型不认定反担保有效性、其他无效理由、抗辩、具体赔偿额或个案结论，也未穷尽后续版本及特别规定。具体刑民交叉案件应另核[法释〔2026〕19号](https://www.court.gov.cn/fabu/xiangqing/512441.html)第二十一、二十四条的适用。跨时效力、司法解释专用投影链、独立法学复核和全仓流水线留待主会话处理。
+第一项额外以反担保合同有效作为前提。这是模型对第十九条两款关系的理解，第一款未明示此条件。第二项沿用反担保合同无效即转介的读法，不先要求第一款的原担保无效、已赔偿或按约请求等事实成立。第二款是否还受第一款情形限制，仍须法学评议。第三项仅处理当事人提出的特定理由，不据此认定反担保有效。
 
-`source_identity` 固定主法源的语料键、版次、条号和款号；`supporting_source_identities` 按顺序固定第十九条第二款、第十七条第一款和第二款的同一组身份字段。`request_pending_inputs` 面向任意输入，以各事实条件直接刻画第一项待核；`missing_amount_pending` 对任意金额证明已付或请求金额缺失且其他指定条件成立时第一项待核。这些证明约束模型及法源标识，不替代逐字语料比对或法学审查。
+| 条款与边界 | 核对内容 | 证明 |
+| --- | --- | --- |
+| 第十九条两款 | 分别核对三项判断的成立条件。每项判断若既未成立也未被否定，结果为待核。 | `established_spec`、`pending_spec` |
+| 第一款的金额范围 | 其他要件齐备时，请求额等于已赔额仍在范围内，超过才排除该项请求。 | `within_some`、`outside_some` |
+| 第一款的必要条件未满足 | 任一必要条件被否定，即使金额缺失或其他事实不明，按约请求的结果仍为否定。该定理也列明第二款两项判断各自的否定条件。 | `negated_spec` |
+| 第一款的一般待核条件 | 按约请求的结果为待核，当且仅当没有必要条件被否定，且至少一项尚未查明。 | `request_pending_inputs` |
+| 第一款的金额缺失 | 其他要件均满足时，若已赔额、请求额中至少一项缺失，按约请求的结果为待核。 | `missing_amount_pending` |
+| 第十九条与第十七条的法源 | 固定第十九条第一款的语料键、版次、条号和款号，依次核对第十九条第二款、第十七条第一款和第二款的同组标识。 | `source_identity`、`supporting_source_identities` |
+
+法源标识的证明不能替代原文比对和法学审查。
+
+## 反担保合同无效后，如何确定赔偿上限？
+
+`counterInquiry` 保留第十九条三项判断，另列第十七条的适用分支和反担保人的赔偿上限。先查反担保是否无效。若明确排除无效，转介被否定。若效力待核，转介仍待核。两种情况都不计算上限，也都不填零元。
+
+转介成立后，`counterBasis` 只处理经确认由第三人提供反担保的情形。须另外查明反担保究竟保障哪项债权，谁是该关系中的债权人、债务人和反担保人，主合同效力如何，谁有过错，债务人有多少不能清偿。下表的主合同和各方均指这层关系。原担保合同无效，不能直接推出这一层的主合同无效。原担保中的一方有过错或者不能清偿，也不能替代这一层的事实认定。
+
+假设原担保人已赔偿 90 元，按约请求 60 元。反担保所保关系中另查明不能清偿 70.01 元。即使第一款的约定责任请求不成立，第二款仍可转介。下表仅计算第十七条的上限，不把上限当作裁判金额。
+
+| 反担保所涉主合同 | 该关系中的过错 | 计算依据 | 上限 |
+| --- | --- | --- | --- |
+| 有效 | 债权人和反担保人均有过错 | 不能清偿部分的二分之一 | 35.00 元 |
+| 有效 | 仅反担保人有过错 | 全部不能清偿部分 | 70.01 元 |
+| 有效 | 仅债权人有过错 | 不承担赔偿责任 | 0 元 |
+| 无效且导致反担保无效 | 反担保人无过错 | 不承担赔偿责任 | 0 元 |
+| 无效且导致反担保无效 | 反担保人有过错 | 不能清偿部分的三分之一 | 23.33 元 |
+
+主合同有效时，须能区分表中前三种过错组合。双方均无过错或任一方过错待核时，模型不补造分支。主合同无效时，须查实它导致反担保合同无效，仅有主合同无效还不够。因果关系已查明后，后两行只看反担保人的过错，债权人过错待核不会阻止计算。若同时录入主合同有效且其无效导致反担保无效，须先复核记录。主合同有效且因果关系栏待核时，照前三行判断。未选分支只表明本次无法依这五种情形计算，不表示免责。
+
+沿用第十七条模型 `capFen` 的整分计算。二分之一、三分之一有不足一分的尾数时，取不超过上限的最大整分金额。例如不能清偿 2 分时，三分之一上限按整分计为零，仍可从分支看出其区别于不承担赔偿责任。两个不承担赔偿责任的分支即使金额未知也能确定上限为零。其余三项缺金额时保留已选分支，上限待核。此处不规定尾差如何结算。
+
+| 证明 | 核对范围 |
+| --- | --- |
+| `counter_referral_text`、`counter_sources`、`counter_referral` | 两处共用的第十九条第二款原文、转介依据、原三项结果以及转介否定或待核时不计算上限。 |
+| `counter_branch_conditions` | 五种分支和未选分支的充要条件。 |
+| `counter_ceiling_conditions`、`counter_known_amount` | 上限取值、缺值、对既有算法的调用及不得超过不能清偿部分。 |
+| `counter_independent`、`counter_examples` | 固定反担保的效力与独立事实后，原担保已赔额、请求额等不改变分支和上限。另查零额、尾差及待核情形。 |
+
+合同效力、个案时际适用、其他抗辩及最终责任另行认定。涉及刑民交叉时另核[法释〔2026〕19号](https://www.court.gov.cn/fabu/xiangqing/512441.html)第二十一、二十四条，不能用本表代替特别规定。
 
 ---
 
@@ -52373,7 +52458,7 @@ protectedExit 的第二分量与第46条第3项补偿模型 capabilityPay 共用
 
 ## 四、专题登记与定理绑定
 
-以下 6 个定理登记于 `data/semantic_coverage/labor-safety-hygiene-chapter.json`，与上节逐条规则对应：
+`data/semantic_coverage/labor-safety-hygiene-chapter.json` 登记下表的 12 个定理。前六项核对各条的成立条件，后三行分别列出否定和待核的充要条件。
 
 | 条文 | 登记定理 | 证明内容 |
 | --- | --- | --- |
@@ -52383,8 +52468,43 @@ protectedExit 的第二分量与第46条第3项补偿模型 capabilityPay 共用
 | 55 | `art55_both_iff` | 培训与资格双要件满足状态及第 55 条义务合规状态各自成立的充要条件 |
 | 56 | `art56_two_rights_established_iff` | 遵守规程义务合规、拒绝执行权发生与批评检举控告权发生各自成立的充要条件 |
 | 57 | `art57_layers_established_iff` | 国家制度建立、个案职责触发、法定作为齐备与个案处理合规四层各自成立的充要条件 |
+| 56 | `art56_rule_compliance_negated_iff`、`art56_rule_compliance_undetermined_iff` | 确认处于劳动过程中且确认未遵守规程，才判不合规。是否处于劳动过程中待核且尚未确认遵守规程，或已确认处于劳动过程中但是否遵守待核，合规均待核。 |
+| 56 | `art56_criticize_negated_iff`、`art56_criticize_undetermined_iff` | 确认不存在危害生命安全和身体健康的行为，本款批评、检举和控告的事由才被排除。危害行为待核，权利也待核。 |
+| 57 | `art57_handling_compliance_negated_iff`、`art57_handling_compliance_undetermined_iff` | 个案职责已触发且至少一项法定作为明确欠缺，才判不合规。职责是否触发待核且尚未确认履行齐备，或职责已触发、各项均未被否定但仍有待核项，合规均待核。 |
 
 补充否定充要定理 `art52_compliant_negated_iff`、`art53_three_simult_compliance_negated_iff`、`art54_general_compliance_negated_iff`、`art55_compliance_negated_iff`、`art56_refuse_negated_iff`、`art57_acts_done_negated_iff` 与条号钉定定理 `art52Model_article_pinned` 至 `art57Model_article_pinned` 共同锁定否定分支与条文位置；全部证明使用纯内核逻辑与 `decide` 计算，无额外公理。
+
+### 违反规程会影响劳动者的两项权利吗？未报告就一定不合规吗？
+
+第 56 条分别核对劳动者是否遵守规程、能否拒绝执行指令，以及能否提出批评、检举和控告。即使已确认劳动者违反规程，仍须分别核对指令和危害行为。这里的权利否定只排除本款列明的事由。
+
+第 57 条把国家建立制度与具体主体处理个案分开。对县级以上各级人民政府劳动行政部门、有关部门和用人单位，按所核个案分别输入统计、报告和依法处理的履行事实。即使已确认未报告，也须核实劳动过程中发生的伤亡事故或劳动者的职业病状况。两类情形都排除，个案义务未触发，模型判合规。两类均未确认且仍有一类待核，合规待核。确认任一类，未报告即使其他事项待核也足以判不合规。
+
+| 核对事项 | 证明范围 | 定理 |
+| --- | --- | --- |
+| 第 56 条第 1 款与第 2 款后半句 | 确认不在劳动过程中或确认遵守规程，合规成立。危害行为成立，批评、检举和控告权成立。 | `art56_rule_compliance_established_iff`、`art56_criticize_established_iff` |
+| 第 56 条两项权利 | 任意改变劳动过程、遵守规程两项事实，权利结果均不变。已确认违反规程时，固定指令出自用人单位管理人员并排除强令冒险作业，分别改变违章指挥和危害行为，两项权利在模型中可取任意一对状态。 | `art56_rights_independent_of_rule_facts`、`art56_breach_rights_combinations` |
+| 第 57 条职责触发 | 伤亡事故或职业病状况任一成立即触发，两者均否定才排除，其他情形待核。 | `art57_case_trigger_established_iff`、`art57_case_trigger_negated_iff`、`art57_case_trigger_undetermined_iff` |
+| 第 57 条法定作为 | 统计、报告、依法处理全部成立才算齐备。任一项否定即不齐备。没有否定项而仍有待核项时，是否齐备待核。 | `art57_acts_done_established_iff`、`art57_acts_done_negated_iff`、`art57_acts_done_undetermined_iff` |
+| 第 57 条个案合规 | 两类情形均排除或法定作为全部齐备，合规成立。改变国家制度状态不影响个案。未报告时，合规随触发事实变化。 | `art57_handling_compliance_established_iff`、`art57_system_change_preserves_case`、`art57_missing_report_outcomes` |
+
+### 九条抽取记录分别来自哪里？
+
+第 52 至 57 条的九条记录按 `cn_06_010`、`2018-12-29`、条号、款号和原句逐条核对。每条还分别核对关系类型、主体、前提、程序时间和词项。解码器只接受全国库该记录的规范语句，返回所列词项。其他文本均返回 `none`。这项检查要求文本完全相同，不判断改写前后意思是否相近。
+
+| 出处 | 记录与业务判断的关系 | 定理 |
+| --- | --- | --- |
+| 第 52 条 | 用人单位的义务记录以 3 个词项标识整句，分别是制度建设、执行规程标准和安全教育。实际判断还核对事故预防与职业危害减少，共 5 项职责。 | `art52_duty_record_exact` |
+| 第 52 条履行情况 | 原例中规程标准未执行，安全教育待核，其余职责已履行，故整体不合规且明确未履行一项。保持这两项事实，任意改变其余职责，计数等于一加其余职责中明确未履行的项数。 | `art52_one_negation_dominates_pending`、`art52_standards_negated_education_pending` |
+| 第 53 条第 1 款 | 设施须符合国家规定的标准。记录主体沿用全国库的“用人单位”。 | `art53_standard_record_exact` |
+| 第 53 条第 2 款 | 新建、改建、扩建工程的“三同时”要求。记录主体沿用“建设单位”，不据此缩小条文适用范围。 | `art53_three_simult_record_exact` |
+| 第 54 条 | 一般防护和职业危害岗位体检共用一条记录，“定期”对应体检。 | `art54_protection_check_record_exact` |
+| 第 55 条 | 从事特种作业的劳动者须经过专门培训并取得资格。 | `art55_training_qual_record_exact` |
+| 第 56 条第 1 款 | 遵守安全操作规程以处于劳动过程中为前提。 | `art56_observe_record_exact` |
+| 第 56 条第 2 款 | 拒绝执行和批评、检举、控告共用一条权利记录。业务模型分别判断两项权利。 | `art56_rights_record_exact` |
+| 第 57 条第 1 句 | 国家建立制度，记录类型为程序。 | `art57_system_record_exact` |
+| 第 57 条第 2 句 | 县级以上各级人民政府劳动行政部门、有关部门和用人单位承担个案职责，记录类型为义务。原句保留“依法”。 | `art57_case_record_exact` |
+| 第 52 至 57 条 | 第 53、56 条各以第 1 款为支持法源、第 2 款为主法源。第 57 条两句共用同一款号，按原序拼接为模型引文。各条法律模型均调用对应条文的组合判断。 | `chapter_model_sources_exact`、`chapter_model_functions_exact` |
 
 ## 五、核验状态与诚实边界
 
@@ -54546,6 +54666,15 @@ python3 -B scripts/normverify_scaffold.py diagnose --law-id cn_06_017 --articles
 | 28(1)、29(1)、30(1) | 同属从业人员的特种作业人员，一般培训合格、专门安全作业培训、相应资格任一明确欠缺即受限。无明确欠缺但有未核事实则未定。即使单位完成新设备培训，仍不能替代相应资格。 | `combined_training_bar`、`combined_training_unresolved`、`equipment_training_no_substitute` |
 
 仅核表内分句。身份、业务匹配、何为新工艺等变化、培训完成和资格取得均须外部核实。未评价主管部门考核、档案建立、技术防护或处罚。
+
+## 附：跨法对照——《安全生产法》第 30 条上岗限制与《劳动法》第 55 条义务合规
+
+本模块 `specialBar` 输出的是「是否命中第 30 条上岗限制」指标（`.established` 表示限制命中），而劳动法第 55 条既有模型 `art55QualificationDutyCompliance` 输出的是「义务是否合规」（`.established` 表示合规）。两者极性相反，本模块 `CrossStatuteBridge` 段在不改动任何既有定义的前提下补一组纯对照定理：
+
+- 对照输入映射 `bridgeArt55Facts` 把同一组主体条件、专门培训、相应资格三态事实同时映射给两侧对应槽位，仅用于比较模型行为，不合并两部法律的岗位目录或外部认定口径；`bridge_art55_assess_compliance` 连接组合输出第二分量。
+- `bridge_art55_compliance_special_eq_and` 证明确认特种作业时劳动法合规归约为双要件合取；`bridge_bar_eq_negated_compliance_all_inputs_iff`（组合输出写法 `bridge_assess_eq_composite_all_inputs_iff`）给出安法限制命中等于劳动法合规之否定的全域充要条件（27 种三值组合中 17 种成立）。
+- 确认特种作业身份时：`bridge_bar_is_not_compliance_when_special` 证明两指标严格互为否定；`bridge_bar_compliance_two_way_iff`、`bridge_no_bar_iff_both_requirements`、`bridge_bar_established_iff_both_negated` 分别给出「不命中限制与合规等价」「命中限制与不合规等价」及双要件充要对应。
+- 人群与口径边界：`bridge_non_special_metric_difference` 证明主体确认不属于特种作业时，劳动法合规指标给成立而本模块限制命中指标保守给待核（模型口径差异，非规范冲突）；`bridge_polarity_misread_witness` 给出把安法限制命中的 `.established` 误读为「合规通过」时的可达反例。
 
 ---
 
@@ -58326,6 +58455,38 @@ lake env lean CnLaw/Semantics/Criminal/AntiTelecomFraud/AccountOpening.lean
 
 ---
 
+## 《刑法》第二百九十四条：组织、领导、参加黑社会性质组织罪等
+
+[《中华人民共和国刑法》](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html)（2023-12-29 修正，2024-03-01 施行，`cn_08_001`）第二百九十四条第一款：组织、领导黑社会性质的组织的，处七年以上有期徒刑，并处没收财产；积极参加的，处三年以上七年以下有期徒刑，可以并处罚金或者没收财产；其他参加的，处三年以下有期徒刑、拘役、管制或者剥夺政治权利，可以并处罚金。第二款：境外的黑社会组织的人员到中华人民共和国境内发展组织成员的，处三年以上十年以下有期徒刑。第三款：国家机关工作人员包庇黑社会性质的组织，或者纵容黑社会性质的组织进行违法犯罪活动的，处五年以下有期徒刑；情节严重的，处五年以上有期徒刑。第四款：犯前三款罪又有其他犯罪行为的，依照数罪并罚的规定处罚。第五款：黑社会性质的组织应当同时具备以下特征：（一）形成较稳定的犯罪组织，人数较多，有明确的组织者、领导者，骨干成员基本固定；（二）有组织地通过违法犯罪活动或者其他手段获取经济利益，具有一定的经济实力，以支持该组织的活动；（三）以暴力、威胁或者其他手段，有组织地多次进行违法犯罪活动，为非作恶，欺压、残害群众；（四）通过实施违法犯罪活动，或者利用国家工作人员的包庇或者纵容，称霸一方，在一定区域或者行业内，形成非法控制或者重大影响，严重破坏经济、社会生活秩序。第四十五条有期徒刑期限、第九十九条“以上、以下、以内，包括本数”为有期徒刑月数核验的辅助法源。
+
+模块 `CnLaw.Semantics.Criminal.GeneralProvisions.MafiaOrganizationCrimes` · 命名空间 `CnLaw.Semantics.CriminalMafiaOrganization`。与同章其他条文不重复。
+
+| 条款 | 前提、结果与边界 | 证明 |
+| --- | --- | --- |
+| 第二百九十四条第1款（构成要件） | 对象为黑社会性质的组织 ∧（组织、领导 ∨ 积极参加 ∨ 其他参加）→ 构成要件成立。 | `art294_1_elements_iff`, `art294_1_elements_negated_iff`, `art294_1_elements_edges` |
+| 第二百九十四条第1款（三档法定刑） | 对象为黑社会性质的组织 ∧ 组织、领导 → 七年以上有期徒刑，并处没收财产；对象为该组织 ∧ 非组织、领导者而积极参加 → 三年以上七年以下有期徒刑；对象为该组织 ∧ 非组织、领导者、非积极参加者的其他参加 → 三年以下有期徒刑、拘役、管制或者剥夺政治权利；三档互斥。 | `art294_1_penalty_tiers_iff`, `art294_1_penalty_tiers_negated_iff`, `art294_1_penalty_tiers_exclusive`, `art294_1_penalty_tiers_edges` |
+| 组织、领导档有期徒刑幅度 | 84–180 个月（第99条“以上”包括本数、第45条十五年上限）。 | `art294_1_organize_lead_fixed_term_bounds_iff`, `art294_1_organize_lead_fixed_term_bounds_negated_iff`, `art294_1_organize_lead_fixed_term_bounds_edges` |
+| 积极参加档有期徒刑幅度 | 36–84 个月（第99条“以上”“以下”包括本数）。 | `art294_1_active_participant_fixed_term_bounds_iff`, `art294_1_active_participant_fixed_term_bounds_negated_iff`, `art294_1_active_participant_fixed_term_bounds_edges` |
+| 其他参加档有期徒刑幅度 | 6–36 个月（第45条六个月下限、第99条“以下”包括本数）；拘役、管制、剥夺政治权利不在本模型。 | `art294_1_other_participant_fixed_term_bounds_iff`, `art294_1_other_participant_fixed_term_bounds_negated_iff`, `art294_1_other_participant_fixed_term_bounds_edges` |
+| 第二百九十四条第2款（入境发展黑社会组织罪构成要件） | 境外的黑社会组织的人员 ∧ 到中华人民共和国境内发展组织成员 → 构成要件成立。 | `art294_2_incoming_development_elements_iff`, `art294_2_incoming_development_elements_negated_iff`, `art294_2_incoming_development_elements_edges` |
+| 第2款有期徒刑幅度 | 36–120 个月（第99条“以上”“以下”包括本数）。 | `art294_2_incoming_development_fixed_term_bounds_iff`, `art294_2_incoming_development_fixed_term_bounds_negated_iff`, `art294_2_incoming_development_fixed_term_bounds_edges` |
+| 第二百九十四条第3款（包庇、纵容黑社会性质组织罪构成要件） | 国家机关工作人员 ∧（包庇黑社会性质的组织 ∨ 纵容黑社会性质的组织进行违法犯罪活动）→ 构成要件成立。 | `art294_3_shielding_elements_iff`, `art294_3_shielding_elements_negated_iff`, `art294_3_shielding_elements_edges` |
+| 第3款（两档法定刑） | 构成要件成立且情节不严重 → 五年以下有期徒刑；构成要件成立且情节严重 → 五年以上有期徒刑；两档互斥。 | `art294_3_penalty_tiers_iff`, `art294_3_penalty_tiers_negated_iff`, `art294_3_penalty_tiers_exclusive`, `art294_3_penalty_tiers_edges` |
+| 第3款基本档有期徒刑幅度 | 6–60 个月（第45条六个月下限、第99条“以下”包括本数）。 | `art294_3_basic_fixed_term_bounds_iff`, `art294_3_basic_fixed_term_bounds_negated_iff`, `art294_3_basic_fixed_term_bounds_edges` |
+| 第3款加重档有期徒刑幅度 | 60–180 个月（第99条“以上”包括本数、第45条十五年上限）。 | `art294_3_aggravated_fixed_term_bounds_iff`, `art294_3_aggravated_fixed_term_bounds_negated_iff`, `art294_3_aggravated_fixed_term_bounds_edges` |
+| 第二百九十四条第4款（数罪并罚规则） | 犯前三款罪 ∧ 又有其他犯罪行为 → 依照数罪并罚的规定处罚。 | `art294_4_combined_punishment_rule_iff`, `art294_4_combined_punishment_rule_negated_iff`, `art294_4_combined_punishment_rule_edges` |
+| 第二百九十四条第5款（黑社会性质组织的四项特征） | 同时具备第（一）至（四）项特征（每项下法定要素并列合取）→ 属于黑社会性质的组织。 | `art294_5_organization_features_iff`, `art294_5_organization_features_negated_iff`, `art294_5_organization_features_edges` |
+
+**未纳入本模块。** “组织、领导”“积极参加”“其他参加”“黑社会性质的组织”第（一）至（四）项特征的认定，“境外”“发展组织成员”“国家机关工作人员”“包庇”“纵容”“违法犯罪活动”“情节严重”“其他犯罪行为”的认定，“没收财产”“罚金”“拘役、管制、剥夺政治权利”的适用，自首立功、数罪并罚的具体刑期计算与宣告刑裁量，均由外部规范或事实核定。第1款三档角色按“组织、领导 → 积极参加 → 其他参加”的顺序排他划分（“其他参加的”按文义排除组织、领导者与积极参加者）。
+
+**适用说明。** 第1款构成要件、三档法定刑与三档有期徒刑幅度分别核验；第2款分离构成要件与有期徒刑幅度；第3款分离构成要件、两档法定刑与两档有期徒刑幅度；第4款以“犯前三款罪 ∧ 又有其他犯罪行为”为数罪并罚规则的适用条件；第5款以四项特征共14项法定要素的合取认定黑社会性质的组织（第（一）至（四）项内的“或者”选择关系保留原文语义，不另行收窄）。所有模型均给出 `.established` 与 `.negated` 双充要刻画（#3066），二者合起来穷尽三值。以上不作为立法缺陷定性。
+
+**验证。** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.MafiaOrganizationCrimes`；`python scripts/check_semantics_conformance.py --base origin/main`（本模块 0 项架构问题）；`python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/MafiaOrganizationCrimes.lean --check-downstream`（生成 24 个候选：24 有效、0 无效；拦截 24/24，存活 0 个）。公开定理 `#print axioms` 仅依赖 `propext`、`Classical.choice`、`Quot.sound`。
+
+**法源引文核验。** 本模块全部引文逐字核对自 `corpus/national/cn_08_001/articles/第294条.md`、`第045条.md`、`第099条.md`；全国覆盖登记见 [`data/semantic_coverage/criminal-mafia-organization-crimes.json`](../data/semantic_coverage/criminal-mafia-organization-crimes.json)。
+
+---
+
 ## 《刑法》第三百三十五条：医疗事故罪
 
 [《中华人民共和国刑法》](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html)（2023-12-29 修正，2024-03-01 施行，`cn_08_001`）第三百三十五条：医务人员由于严重不负责任，造成就诊人死亡或者严重损害就诊人身体健康的，处三年以下有期徒刑或者拘役。第四十五条有期徒刑期限、第九十九条“以上、以下、以内，包括本数”为有期徒刑月数核验的辅助法源。
@@ -58400,6 +58561,30 @@ lake env lean CnLaw/Semantics/Criminal/AntiTelecomFraud/AccountOpening.lean
 
 ---
 
+## 《刑法》第三百零八条之一：泄露不应公开的案件信息罪等
+
+[《中华人民共和国刑法》](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html)（2023-12-29 修正，2024-03-01 施行，`cn_08_001`）第三百零八条之一第一款：司法工作人员、辩护人、诉讼代理人或者其他诉讼参与人，泄露依法不公开审理的案件中不应当公开的信息，造成信息公开传播或者其他严重后果的，处三年以下有期徒刑、拘役或者管制，并处或者单处罚金。第二款：有前款行为，泄露国家秘密的，依照本法第三百九十八条的规定定罪处罚。第三款：公开披露、报道第一款规定的案件信息，情节严重的，依照第一款的规定处罚。第四款：单位犯前款罪的，对单位判处罚金，并对其直接负责的主管人员和其他直接责任人员，依照第一款的规定处罚。第四十五条有期徒刑期限、第九十九条“以上、以下、以内，包括本数”为有期徒刑月数核验的辅助法源。
+
+模块 `CnLaw.Semantics.Criminal.GeneralProvisions.NonPublicCaseInformationLeakCrime` · 命名空间 `CnLaw.Semantics.CriminalNonPublicCaseInfoLeak`。与同章其他条文不重复。
+
+| 条款 | 前提、结果与边界 | 证明 |
+| --- | --- | --- |
+| 第三百零八条之一第1款（构成要件） | （司法工作人员 ∨ 辩护人 ∨ 诉讼代理人 ∨ 其他诉讼参与人）∧ 泄露依法不公开审理的案件中不应当公开的信息 ∧（造成信息公开传播 ∨ 造成其他严重后果）→ 构成要件成立。 | `art308_1_elements_iff`, `art308_1_elements_negated_iff`, `art308_1_elements_edges` |
+| 第1款有期徒刑幅度 | 三年以下为 6 至 36 个月（第45条六个月下限、第99条“以下”包括本数）；拘役、管制与罚金不在本模型。 | `art308_1_basic_fixed_term_bounds_iff`, `art308_1_basic_fixed_term_bounds_negated_iff`, `art308_1_basic_fixed_term_bounds_edges` |
+| 第三百零八条之一第2款（泄露国家秘密转致规则） | 有第1款行为 ∧ 泄露国家秘密 → 依照本法第三百九十八条的规定定罪处罚。 | `art308_2_state_secret_cross_reference_iff`, `art308_2_state_secret_cross_reference_negated_iff`, `art308_2_state_secret_cross_reference_edges` |
+| 第三百零八条之一第3款（公开披露、报道案件信息罪构成要件） | 公开披露、报道第1款规定的案件信息 ∧ 情节严重 → 构成要件成立，依照第1款的规定处罚。 | `art308_3_public_disclosure_elements_iff`, `art308_3_public_disclosure_elements_negated_iff`, `art308_3_public_disclosure_elements_edges` |
+| 第三百零八条之一第4款（单位犯罪规则） | 行为主体为单位 ∧ 单位犯前款罪（第3款之罪）→ 对单位判处罚金，并对其直接负责的主管人员和其他直接责任人员，依照第1款的规定处罚。 | `art308_4_unit_crime_rule_iff`, `art308_4_unit_crime_rule_negated_iff`, `art308_4_unit_crime_rule_edges` |
+
+**未纳入本模块。** “依法不公开审理的案件中不应当公开的信息”的认定，“司法工作人员”“辩护人”“诉讼代理人”“其他诉讼参与人”的范围，“信息公开传播或者其他严重后果”“国家秘密”“情节严重”“单位”“直接负责的主管人员和其他直接责任人员”的认定，拘役、管制与罚金，第三百九十八条的犯罪构成与刑罚，自首立功、数罪并罚与宣告刑裁量，均由外部规范或事实核定。
+
+**适用说明。** 第1款构成要件为三类条件合取，主体四类为选择关系、后果两类为选择关系；第1款有期徒刑月数依第45条与第99条核定（6–36）；第2款以“有前款行为 ∧ 泄露国家秘密”为转致第398条定罪处罚的适用条件（不展开第398条犯罪构成）；第3款以“公开披露、报道第1款规定的案件信息 ∧ 情节严重”为构成要件；第4款以“单位 ∧ 犯前款罪”为单位犯罪规则的触发条件。所有模型均给出 `.established` 与 `.negated` 双充要刻画（#3066），二者合起来穷尽三值。以上不作为立法缺陷定性。
+
+**验证。** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.NonPublicCaseInformationLeakCrime`；`python scripts/check_semantics_conformance.py --base origin/main`（本模块 0 项架构问题）；`python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/NonPublicCaseInformationLeakCrime.lean --check-downstream`（生成 24 个候选：24 有效、0 无效；拦截 24/24，存活 0 个）。公开定理 `#print axioms` 仅依赖 `propext`、`Classical.choice`、`Quot.sound`。
+
+**法源引文核验。** 本模块全部引文逐字核对自 `corpus/national/cn_08_001/articles/第308条之一.md`、`第045条.md`、`第099条.md`；全国覆盖登记见 [`data/semantic_coverage/criminal-nonpublic-case-information-leak.json`](../data/semantic_coverage/criminal-nonpublic-case-information-leak.json)。
+
+---
+
 ## 《刑法》第三百零七条：妨害作证罪；帮助毁灭、伪造证据罪
 
 [《中华人民共和国刑法》](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html)（2023-12-29 修正，2024-03-01 施行，`cn_08_001`）第三百零七条：以暴力、威胁、贿买等方法阻止证人作证或者指使他人作伪证的，处三年以下有期徒刑或者拘役；情节严重的，处三年以上七年以下有期徒刑。帮助当事人毁灭、伪造证据，情节严重的，处三年以下有期徒刑或者拘役。司法工作人员犯前两款罪的，从重处罚。第四十五条有期徒刑期限、第九十九条“以上、以下、以内，包括本数”为有期徒刑月数核验的辅助法源。
@@ -58423,6 +58608,31 @@ lake env lean CnLaw/Semantics/Criminal/AntiTelecomFraud/AccountOpening.lean
 **验证。** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.ObstructingTestimonyCrime`；`python scripts/check_semantics_conformance.py --base origin/main`（本模块 0 项架构问题）；`python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/ObstructingTestimonyCrime.lean --check-downstream`（生成 24 个候选：24 有效、0 无效；拦截 24/24，存活 0 个）。公开定理 `#print axioms` 仅依赖 `propext`、`Classical.choice`、`Quot.sound`。
 
 **法源引文核验。** 本模块全部引文逐字核对自 `corpus/national/cn_08_001/articles/第307条.md`、`第045条.md`、`第099条.md`；全国覆盖登记见 [`data/semantic_coverage/criminal-obstructing-testimony.json`](../data/semantic_coverage/criminal-obstructing-testimony.json)。
+
+---
+
+## 《刑法》第三百一十八条：组织他人偷越国（边）境罪
+
+[《中华人民共和国刑法》](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html)（2023-12-29 修正，2024-03-01 施行，`cn_08_001`）第三百一十八条：组织他人偷越国（边）境的，处二年以上七年以下有期徒刑，并处罚金；有下列情形之一的，处七年以上有期徒刑或者无期徒刑，并处罚金或者没收财产：（一）组织他人偷越国（边）境集团的首要分子；（二）多次组织他人偷越国（边）境或者组织他人偷越国（边）境人数众多的；（三）造成被组织人重伤、死亡的；（四）剥夺或者限制被组织人人身自由的；（五）以暴力、威胁方法抗拒检查的；（六）违法所得数额巨大的；（七）有其他特别严重情节的。犯前款罪，对被组织人有杀害、伤害、强奸、拐卖等犯罪行为，或者对检查人员有杀害、伤害等犯罪行为的，依照数罪并罚的规定处罚。第四十五条有期徒刑期限、第九十九条“以上、以下、以内，包括本数”为有期徒刑月数核验的辅助法源。
+
+模块 `CnLaw.Semantics.Criminal.GeneralProvisions.OrganizeIllegalBorderCrossingCrime` · 命名空间 `CnLaw.Semantics.CriminalOrganizeIllegalBorderCrossing`。与同章其他条文不重复。
+
+| 条款 | 前提、结果与边界 | 证明 |
+| --- | --- | --- |
+| 第三百一十八条第1款（构成要件） | 组织他人 ∧ 被组织者偷越国（边）境 → 构成要件成立。 | `art318_1_elements_iff`, `art318_1_elements_negated_iff`, `art318_1_elements_edges` |
+| 第三百一十八条第1款（七项加重情形） | 第（一）至（七）项之一成立 → 七项加重情形成立；第（二）项为“多次组织 ∨ 人数众多”；第（七）项为兜底条款。 | `art318_1_aggravating_circumstances_iff`, `art318_1_aggravating_circumstances_negated_iff`, `art318_1_aggravating_circumstances_edges` |
+| 第三百一十八条第1款（两档法定刑） | 构成要件成立且不具有加重情形 → 二年以上七年以下有期徒刑，并处罚金；构成要件成立且具有加重情形 → 七年以上有期徒刑或者无期徒刑，并处罚金或者没收财产；两档互斥。 | `art318_1_penalty_tiers_iff`, `art318_1_penalty_tiers_negated_iff`, `art318_1_penalty_tiers_exclusive`, `art318_1_penalty_tiers_edges` |
+| 基本档有期徒刑幅度 | 二年以上七年以下为 24 至 84 个月（第99条“以上”“以下”包括本数）。 | `art318_1_basic_fixed_term_bounds_iff`, `art318_1_basic_fixed_term_bounds_negated_iff`, `art318_1_basic_fixed_term_bounds_edges` |
+| 加重档有期徒刑幅度 | 七年以上有期徒刑为 84 至 180 个月（第99条“以上”包括本数、第45条有期徒刑十五年上限）；“或者无期徒刑”不在本模型。 | `art318_1_aggravated_fixed_term_bounds_iff`, `art318_1_aggravated_fixed_term_bounds_negated_iff`, `art318_1_aggravated_fixed_term_bounds_edges` |
+| 第三百一十八条第2款（数罪并罚规则） | 犯前款罪 ∧（对被组织人有杀害、伤害、强奸、拐卖等犯罪行为 ∨ 对检查人员有杀害、伤害等犯罪行为）→ 依照数罪并罚的规定处罚。 | `art318_2_combined_punishment_rule_iff`, `art318_2_combined_punishment_rule_negated_iff`, `art318_2_combined_punishment_rule_edges` |
+
+**未纳入本模块。** “偷越国（边）境”的认定、“集团的首要分子”“多次”“人数众多”“重伤、死亡”“剥夺或者限制人身自由”“暴力、威胁方法”“违法所得数额巨大”“其他特别严重情节”“杀害、伤害、强奸、拐卖等犯罪行为”的认定，罚金与没收财产、无期徒刑的适用，自首立功、数罪并罚的具体刑期计算与宣告刑裁量，均由外部规范或事实核定。
+
+**适用说明。** 第1款构成要件按“组织他人 ∧ 被组织者偷越国（边）境”核验；七项加重情形为选择关系，其中第（二）项“多次组织或者人数众多”也是选择关系，第（七）项“其他特别严重情节”为兜底条款，本模型不将其收窄；两档法定刑互斥；有期徒刑月数依第45条与第99条核定（24–84 / 84–180）。所有模型均给出 `.established` 与 `.negated` 双充要刻画（#3066），二者合起来穷尽三值。以上不作为立法缺陷定性。
+
+**验证。** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.OrganizeIllegalBorderCrossingCrime`；`python scripts/check_semantics_conformance.py --base origin/main`（本模块 0 项架构问题）；`python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/OrganizeIllegalBorderCrossingCrime.lean --check-downstream`（生成 24 个候选：24 有效、0 无效；拦截 24/24，存活 0 个）。公开定理 `#print axioms` 仅依赖 `propext`、`Classical.choice`、`Quot.sound`。
+
+**法源引文核验。** 本模块全部引文逐字核对自 `corpus/national/cn_08_001/articles/第318条.md`、`第045条.md`、`第099条.md`；全国覆盖登记见 [`data/semantic_coverage/criminal-organize-illegal-border-crossing.json`](../data/semantic_coverage/criminal-organize-illegal-border-crossing.json)。
 
 ---
 

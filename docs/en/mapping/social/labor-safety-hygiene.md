@@ -29,7 +29,7 @@ This topic models all six articles of Chapter 6 (Articles 52 to 57) under three 
 
 ## 4. Registered Coverage and Theorem Bindings
 
-The following six theorems are registered in `data/semantic_coverage/labor-safety-hygiene-chapter.json`:
+The table lists the 12 theorems registered in `data/semantic_coverage/labor-safety-hygiene-chapter.json`. The first six cover establishment. The last three rows give separate necessary and sufficient conditions for negated and undetermined results.
 
 | Article | Registered theorem | Proved content |
 | --- | --- | --- |
@@ -39,8 +39,43 @@ The following six theorems are registered in `data/semantic_coverage/labor-safet
 | 55 | `art55_both_iff` | Separate equivalences for the training-and-qualification double requirement and Article 55 duty compliance |
 | 56 | `art56_two_rights_established_iff` | Separate equivalences for safety-rule compliance, the right to refuse execution and the right to criticize, report and accuse |
 | 57 | `art57_layers_established_iff` | Separate equivalences for state institution establishment, case-duty trigger, statutory acts completion and case-handling compliance |
+| 56 | `art56_rule_compliance_negated_iff`, `art56_rule_compliance_undetermined_iff` | Noncompliance requires both a confirmed labor process and confirmed failure to follow the rules. Compliance is pending when the labor process is uncertain and observance is unconfirmed, or the labor process is confirmed and observance is uncertain. |
+| 56 | `art56_criticize_negated_iff`, `art56_criticize_undetermined_iff` | The grounds for criticism, reporting and accusation under this paragraph are excluded only when the act endangering life and health is ruled out. If that act is uncertain, the right is pending. |
+| 57 | `art57_handling_compliance_negated_iff`, `art57_handling_compliance_undetermined_iff` | Noncompliance requires a confirmed duty and at least one confirmed omission. Compliance is pending when the trigger is uncertain and full performance is unconfirmed, or when the duty has arisen and some acts remain uncertain with none negated. |
 
 Complementary negation theorems such as `art52_compliant_negated_iff`, `art53_three_simult_compliance_negated_iff`, `art54_general_compliance_negated_iff`, `art55_compliance_negated_iff`, `art56_refuse_negated_iff`, `art57_acts_done_negated_iff` and article-pinning theorems `art52Model_article_pinned` through `art57Model_article_pinned` lock down negative branches and article positions; all proofs use pure kernel logic and `decide` computation with no extra axioms.
+
+### Does a safety breach affect the worker’s rights? Does failure to report always breach a duty?
+
+Article 56 assesses observance of the safety rules, the right to refuse an instruction and the right to criticize, report and accuse separately. Even after a worker’s breach is confirmed, the instruction and the dangerous act still require separate findings. A negated right rules out only the grounds specified in this paragraph.
+
+Article 57 distinguishes the state’s duty to establish a system from the duties of labor authorities of people’s governments at or above the county level, relevant departments and employers in a particular case. Statistics, reporting and lawful handling are assessed for the duty-bearer in question. Even a confirmed failure to report requires checking for a casualty accident in the labor process or an occupational disease affecting the worker. If both are ruled out, no case duty arises and the model returns compliance. If neither is confirmed and at least one is pending, compliance remains pending. Once either is confirmed, the missing report establishes noncompliance even if other acts are pending.
+
+| Issue | Scope of proof | Theorems |
+| --- | --- | --- |
+| Article 56(1) and the latter part of Article 56(2) | Compliance is established outside the labor process or upon confirmed observance. A confirmed dangerous act establishes the right to criticize, report and accuse. | `art56_rule_compliance_established_iff`, `art56_criticize_established_iff` |
+| Rights under Article 56 | Varying the labor process and observance leaves both rights unchanged. Even with a confirmed breach, a manager’s instruction and no forced risky work, varying illegal command and danger independently produces every pair of statuses in the model. | `art56_rights_independent_of_rule_facts`, `art56_breach_rights_combinations` |
+| Duty trigger under Article 57 | Either a confirmed casualty accident or a confirmed occupational disease triggers the duty. Both must be ruled out to exclude the duty. All other cases are pending. | `art57_case_trigger_established_iff`, `art57_case_trigger_negated_iff`, `art57_case_trigger_undetermined_iff` |
+| Statutory acts under Article 57 | Statistics, reporting and lawful handling must all be established for full performance. Any negation defeats completion. With no negation and at least one pending act, completion is pending. | `art57_acts_done_established_iff`, `art57_acts_done_negated_iff`, `art57_acts_done_undetermined_iff` |
+| Case compliance under Article 57 | Ruling out both triggers or confirming all acts establishes compliance. Changes to the state system status leave the case unchanged. With a missing report, compliance varies with the trigger. | `art57_handling_compliance_established_iff`, `art57_system_change_preserves_case`, `art57_missing_report_outcomes` |
+
+### Which provisions support the nine extracted records?
+
+For each record in Articles 52 to 57 the proofs check the law identifier `cn_06_010`, edition `2018-12-29`, article, paragraph and original quotation. They also check the relation, actor, prerequisites, procedural timing and terms. Each decoder returns the specified terms only for the exact statement extracted in the national corpus. Every other input returns `none`. The check concerns exact wording and does not assess whether a paraphrase has the same meaning.
+
+| Source | How the record relates to the assessment | Theorems |
+| --- | --- | --- |
+| Article 52 | The 3 items in the employer’s duty record identify the entire sentence and refer to institutions, implementation of standards and safety education. The assessment covers 5 duties in all, including accident prevention and hazard reduction. | `art52_duty_record_exact` |
+| Performance under Article 52 | In the original example, the employer failed to implement the standards, safety education is pending, and the remaining duties were fulfilled. Compliance is negated and one omission is counted. Keeping the first two findings fixed, the count is one plus the confirmed omissions among the remaining duties. | `art52_one_negation_dominates_pending`, `art52_standards_negated_education_pending` |
+| Article 53(1) | Facilities must meet national standards. The actor label follows the national corpus entry for the employer. | `art53_standard_record_exact` |
+| Article 53(2) | Simultaneous design, construction and commissioning apply to new, reconstructed and expanded projects. The extracted actor label “construction unit” does not narrow the statutory scope. | `art53_three_simult_record_exact` |
+| Article 54 | General protection and health checks for workers exposed to occupational hazards share a record. “Periodically” qualifies the health checks. | `art54_protection_check_record_exact` |
+| Article 55 | Workers engaged in special operations must undergo specialized training and obtain the qualification. | `art55_training_qual_record_exact` |
+| Article 56(1) | The duty to follow safety rules applies during the labor process. | `art56_observe_record_exact` |
+| Article 56(2) | Refusal and the right to criticize, report and accuse share one record. The assessment treats each right separately. | `art56_rights_record_exact` |
+| Article 57, sentence 1 | Establishing the state system is classified as a procedure. | `art57_system_record_exact` |
+| Article 57, sentence 2 | The record classifies case handling by labor authorities of people’s governments at or above the county level, relevant departments and employers as a duty. The original sentence retains “in accordance with law”. | `art57_case_record_exact` |
+| Articles 52 to 57 | In Articles 53 and 56, paragraph 1 is supporting authority and paragraph 2 is the principal source. Both sentences of Article 57 have the same paragraph reference and together reproduce the model quotation in order. Each legal model uses the assessment for its article. | `chapter_model_sources_exact`, `chapter_model_functions_exact` |
 
 ## 5. Verification Status and Honest Boundaries
 

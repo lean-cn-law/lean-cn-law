@@ -114,6 +114,13 @@ theorem art52_one_negation_dominates_pending :
     art52Assess ⟨.established, .negated, .undetermined, .established, .established⟩ =
       (.negated, 1) := by decide
 
+/-- 规程标准未执行、安全教育待核时，明确未履行数只计入规程标准及其他已否定项。 -/
+theorem art52_standards_negated_education_pending (build prevent reduce : FactStatus) :
+    art52Model.expected ⟨build, .negated, .undetermined, prevent, reduce⟩ =
+      (.negated, 1 + (if build = .negated then 1 else 0) +
+        (if prevent = .negated then 1 else 0) + (if reduce = .negated then 1 else 0)) := by
+  cases build <;> cases prevent <;> cases reduce <;> decide
+
 theorem art52_all_met_iff (f : Art52Facts) :
     ((art52Assess f).1 = .established ↔
       (f.institutionDutyMet = .established ∧ f.standardDutyMet = .established ∧
@@ -425,6 +432,26 @@ theorem art56_rule_compliance_established_iff (f : Art56Facts) :
   rcases f with ⟨a, b, c, d, e, g⟩
   cases a <;> cases b <;> cases c <;> cases d <;> cases e <;> cases g <;> decide
 
+/-- 适用事实待核且履行未获确认，或者已经适用而履行待核。两种情形互斥。 -/
+@[legal_auxiliary "三态逻辑中条件未定或履行未定的真值表，具体适用和履行事实由各条模型给出。"] private theorem duty_pending_iff (trigger performed : FactStatus) :
+    trigger.not.or performed = .undetermined ↔
+      (trigger = .undetermined ∧ performed ≠ .established) ∨
+      (trigger = .established ∧ performed = .undetermined) := by
+  cases trigger <;> cases performed <;> decide
+
+/-- 仅在确认处于劳动过程中且确认未遵守安全操作规程时，本款合规才被否定。 -/
+theorem art56_rule_compliance_negated_iff (f : Art56Facts) :
+    (art56Assess f).ruleCompliance = .negated ↔
+      f.inLaborProcess = .established ∧ f.followsSafetyRules = .negated := by
+  simp only [art56Assess, art56RuleCompliance, FactStatus.or_eq_negated_iff,
+    FactStatus.not_eq_negated_iff]
+
+theorem art56_rule_compliance_undetermined_iff (f : Art56Facts) :
+    (art56Assess f).ruleCompliance = .undetermined ↔
+      (f.inLaborProcess = .undetermined ∧ f.followsSafetyRules ≠ .established) ∨
+      (f.inLaborProcess = .established ∧ f.followsSafetyRules = .undetermined) :=
+  duty_pending_iff f.inLaborProcess f.followsSafetyRules
+
 theorem art56_refuse_established_iff (f : Art56Facts) :
     (art56Assess f).refuseExecutionRight = .established ↔
       (f.byEmployerManager = .established ∧
@@ -444,6 +471,29 @@ theorem art56_criticize_established_iff (f : Art56Facts) :
       f.lifeHealthEndangeringAct = .established := by
   rcases f with ⟨a, b, c, d, e, g⟩
   cases a <;> cases b <;> cases c <;> cases d <;> cases e <;> cases g <;> decide
+
+/-- 第 2 款后半句只看危害行为。此处否定仅指本款所列事由已排除。 -/
+theorem art56_criticize_negated_iff (f : Art56Facts) :
+    (art56Assess f).criticizeReportAccuseRight = .negated ↔
+      f.lifeHealthEndangeringAct = .negated := Iff.rfl
+
+theorem art56_criticize_undetermined_iff (f : Art56Facts) :
+    (art56Assess f).criticizeReportAccuseRight = .undetermined ↔
+      f.lifeHealthEndangeringAct = .undetermined := Iff.rfl
+
+/-- 改变第 1 款两项事实，对第 2 款两项权利的成立、否定和待核均无影响。 -/
+theorem art56_rights_independent_of_rule_facts (f : Art56Facts) (process follows : FactStatus) :
+    let revised := art56Assess { f with inLaborProcess := process, followsSafetyRules := follows }
+    revised.refuseExecutionRight = (art56Assess f).refuseExecutionRight ∧
+    revised.criticizeReportAccuseRight = (art56Assess f).criticizeReportAccuseRight :=
+  ⟨rfl, rfl⟩
+
+/-- 即使已确认违反规程，两权利在模型中仍可取任意一对状态。
+固定管理人员身份成立且排除强令冒险作业，分别改变违章指挥和危害行为两项事实。 -/
+theorem art56_breach_rights_combinations (command danger : FactStatus) :
+    art56Assess ⟨.established, .negated, .established, command, .negated, danger⟩ =
+      ⟨.negated, command, danger⟩ := by
+  cases command <;> rfl
 
 theorem art56_forced_risky_alone_gives_refuse (p q e : FactStatus) :
     (art56Assess ⟨p, q, .established, .negated, .established, e⟩).refuseExecutionRight =
@@ -528,6 +578,18 @@ theorem art57_case_trigger_established_iff (f : Art57Facts) :
   rcases f with ⟨a, b, c, d, e, g⟩
   cases a <;> cases b <;> cases c <;> cases d <;> cases e <;> cases g <;> decide
 
+theorem art57_case_trigger_negated_iff (f : Art57Facts) :
+    (art57Assess f).caseDutyTriggered = .negated ↔
+      f.accidentOccurred = .negated ∧ f.diseaseOccurred = .negated := by
+  simp only [art57Assess, art57CaseDutyTriggered, FactStatus.or_eq_negated_iff]
+
+theorem art57_case_trigger_undetermined_iff (f : Art57Facts) :
+    (art57Assess f).caseDutyTriggered = .undetermined ↔
+      f.accidentOccurred ≠ .established ∧ f.diseaseOccurred ≠ .established ∧
+        (f.accidentOccurred = .undetermined ∨ f.diseaseOccurred = .undetermined) := by
+  simp only [art57Assess, art57CaseDutyTriggered]
+  cases f.accidentOccurred <;> cases f.diseaseOccurred <;> decide
+
 theorem art57_acts_done_established_iff (f : Art57Facts) :
     (art57Assess f).statutoryActsDone = .established ↔
       (f.statisticsDone = .established ∧ f.reportedDone = .established ∧
@@ -542,6 +604,14 @@ theorem art57_acts_done_negated_iff (f : Art57Facts) :
   rcases f with ⟨a, b, c, d, e, g⟩
   cases a <;> cases b <;> cases c <;> cases d <;> cases e <;> cases g <;> decide
 
+theorem art57_acts_done_undetermined_iff (f : Art57Facts) :
+    (art57Assess f).statutoryActsDone = .undetermined ↔
+      f.statisticsDone ≠ .negated ∧ f.reportedDone ≠ .negated ∧ f.handledLawfully ≠ .negated ∧
+        (f.statisticsDone = .undetermined ∨ f.reportedDone = .undetermined ∨
+          f.handledLawfully = .undetermined) := by
+  simp only [art57Assess, art57StatutoryActsDone]
+  cases f.statisticsDone <;> cases f.reportedDone <;> cases f.handledLawfully <;> decide
+
 theorem art57_handling_compliance_established_iff (f : Art57Facts) :
     (art57Assess f).handlingCompliance = .established ↔
       ((f.accidentOccurred = .negated ∧ f.diseaseOccurred = .negated) ∨
@@ -549,6 +619,49 @@ theorem art57_handling_compliance_established_iff (f : Art57Facts) :
           f.handledLawfully = .established)) := by
   rcases f with ⟨a, b, c, d, e, g⟩
   cases a <;> cases b <;> cases c <;> cases d <;> cases e <;> cases g <;> decide
+
+/-- 至少一类情形已确认，且统计、报告、依法处理至少一项明确欠缺。 -/
+theorem art57_handling_compliance_negated_iff (f : Art57Facts) :
+    (art57Assess f).handlingCompliance = .negated ↔
+      (f.accidentOccurred = .established ∨ f.diseaseOccurred = .established) ∧
+      (f.statisticsDone = .negated ∨ f.reportedDone = .negated ∨
+        f.handledLawfully = .negated) := by
+  simp only [art57Assess, art57HandlingCompliance, art57CaseDutyTriggered, art57StatutoryActsDone,
+    FactStatus.or_eq_negated_iff, FactStatus.not_eq_negated_iff,
+    FactStatus.or_eq_established_iff, FactStatus.and_eq_negated_iff]
+
+/-- 直接列出两类待核输入。尚未确认触发时，即使已知未报告也不能判定违反个案义务。 -/
+theorem art57_handling_compliance_undetermined_iff (f : Art57Facts) :
+    (art57Assess f).handlingCompliance = .undetermined ↔
+      ((f.accidentOccurred ≠ .established ∧ f.diseaseOccurred ≠ .established ∧
+          (f.accidentOccurred = .undetermined ∨ f.diseaseOccurred = .undetermined)) ∧
+        ¬ (f.statisticsDone = .established ∧ f.reportedDone = .established ∧
+          f.handledLawfully = .established)) ∨
+      ((f.accidentOccurred = .established ∨ f.diseaseOccurred = .established) ∧
+        (f.statisticsDone ≠ .negated ∧ f.reportedDone ≠ .negated ∧ f.handledLawfully ≠ .negated ∧
+          (f.statisticsDone = .undetermined ∨ f.reportedDone = .undetermined ∨
+            f.handledLawfully = .undetermined))) := by
+  change (art57Assess f).caseDutyTriggered.not.or (art57Assess f).statutoryActsDone =
+    .undetermined ↔ _
+  simp only [duty_pending_iff, Ne, art57_case_trigger_undetermined_iff,
+    art57_acts_done_established_iff, art57_case_trigger_established_iff,
+    art57_acts_done_undetermined_iff]
+
+/-- 只改变国家制度建立状态，个案触发、履行及合规三项均保持原值。 -/
+theorem art57_system_change_preserves_case (f : Art57Facts) (state : FactStatus) :
+    art57Assess { f with systemEstablished := state } =
+      ⟨state, (art57Assess f).caseDutyTriggered, (art57Assess f).statutoryActsDone,
+        (art57Assess f).handlingCompliance⟩ := by
+  rfl
+
+/-- 确认未报告后，法定作为必不齐备，合规取决于个案义务是否触发。
+两类情形均排除、触发待核、确认触发时，合规依次为成立、待核、否定。 -/
+theorem art57_missing_report_outcomes (f : Art57Facts) :
+    art57Assess { f with reportedDone := .negated } =
+      ⟨f.systemEstablished, f.accidentOccurred.or f.diseaseOccurred, .negated,
+        (f.accidentOccurred.or f.diseaseOccurred).not⟩ := by
+  simp only [art57Assess, art57HandlingCompliance, art57CaseDutyTriggered, art57StatutoryActsDone,
+    FactStatus.negated_and, FactStatus.and_negated, FactStatus.or_negated]
 
 theorem art57_disease_alone_triggers_duty :
     art57CaseDutyTriggered ⟨.established, .negated, .established, .negated, .negated, .negated⟩ =
@@ -837,6 +950,191 @@ inductive ClauseArt57CaseHandling where
     wrongActors := ["劳动者"]
     auditModelOmissions := true }
 
+/-! ## 第六章九条抽取记录的出处与解码结果
+
+抽取文本不总是逐字等同于法条。逐条核对固定原文、抽取的主体和条件，以及规范语句能解出的词项。
+第 57 条的两句共用同一条款位置，分别核对原句后再与业务模型的完整引文对照。
+-/
+
+@[legal_auxiliary "对任意枚举映射证明精确文本比对的通用性质，各条的主体、条件和引文另在对应定理核对。"] private theorem chapter_decode_exact {α : Type} {model : LegalModel (List α)}
+    (mapping : EnumerationMapping model) (original statement text : String)
+    (hs : statement.isEmpty = false) (ho : original.isEmpty = false)
+    (hm : mapping.decode original = some model.expected) :
+    mapping.decodeExact statement original text =
+      if text = statement then some model.expected else none := by
+  by_cases h : text = statement
+  · subst text
+    simp [EnumerationMapping.decodeExact, guard, hs, ho, hm]
+  · simp [EnumerationMapping.decodeExact, guard, h]
+
+theorem art52_duty_record_exact (text : String) :
+    art52DutyClauses.reading.source =
+      SourceText.inEdition ⟨"cn_06_010", "2018-12-29"⟩ (.ordinary 52) "1"
+        "用人单位必须建立、健全劳动安全卫生制度，严格执行国家劳动安全卫生规程和标准，对劳动者进行劳动安全卫生教育，防止劳动过程中的事故，减少职业危害。" ∧
+    art52DutyProjection.relation = .duty ∧
+    art52DutyProjection.actor = "用人单位" ∧
+    art52DutyProjection.prerequisites = [] ∧
+    art52DutyProjection.proceduralTiming = none ∧
+    art52DutyClauses.expected = [.systemBuild, .standardsExecute, .safetyEducate] ∧
+    art52DutyProjection.decode text =
+      if text = "建立、健全劳动安全卫生制度，严格执行国家劳动安全卫生规程和标准，对劳动者进行劳动安全卫生教育，防止劳动过程中的事故，减少职业危害"
+      then some art52DutyClauses.expected else none := by
+  refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, ?_⟩
+  apply chapter_decode_exact art52DutyMapping art52DutyClauses.reading.source.quotation <;>
+    decide +kernel
+
+theorem art53_standard_record_exact (text : String) :
+    art53StandardClauses.reading.source =
+      SourceText.inEdition ⟨"cn_06_010", "2018-12-29"⟩ (.ordinary 53) "1"
+        "劳动安全卫生设施必须符合国家规定的标准。" ∧
+    art53StandardProjection.relation = .duty ∧
+    art53StandardProjection.actor = "用人单位" ∧
+    art53StandardProjection.prerequisites = [] ∧
+    art53StandardProjection.proceduralTiming = none ∧
+    art53StandardClauses.expected = [.facilityDutyScope, .facilityNationalStandard] ∧
+    art53StandardProjection.decode text =
+      if text = "劳动安全卫生设施符合国家规定的标准"
+      then some art53StandardClauses.expected else none := by
+  refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, ?_⟩
+  apply chapter_decode_exact art53StandardMapping art53StandardClauses.reading.source.quotation <;>
+    decide +kernel
+
+theorem art53_three_simult_record_exact (text : String) :
+    art53ThreeSimultClauses.reading.source =
+      SourceText.inEdition ⟨"cn_06_010", "2018-12-29"⟩ (.ordinary 53) "2"
+        "新建、改建、扩建工程的劳动安全卫生设施必须与主体工程同时设计、同时施工、同时投入生产和使用。" ∧
+    art53ThreeSimultProjection.relation = .duty ∧
+    art53ThreeSimultProjection.actor = "建设单位" ∧
+    art53ThreeSimultProjection.prerequisites = ["新建、改建、扩建工程"] ∧
+    art53ThreeSimultProjection.proceduralTiming = none ∧
+    art53ThreeSimultClauses.expected = [.newExpansionScope, .simultDesignBuildUse] ∧
+    art53ThreeSimultProjection.decode text =
+      if text = "劳动安全卫生设施与主体工程同时设计、同时施工、同时投入生产和使用"
+      then some art53ThreeSimultClauses.expected else none := by
+  refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, ?_⟩
+  apply chapter_decode_exact art53ThreeSimultMapping art53ThreeSimultClauses.reading.source.quotation <;>
+    decide +kernel
+
+theorem art54_protection_check_record_exact (text : String) :
+    art54ProtectionCheckClauses.reading.source =
+      SourceText.inEdition ⟨"cn_06_010", "2018-12-29"⟩ (.ordinary 54) "1"
+        "用人单位必须为劳动者提供符合国家规定的劳动安全卫生条件和必要的劳动防护用品，对从事有职业危害作业的劳动者应当定期进行健康检查。" ∧
+    art54ProtectionCheckProjection.relation = .duty ∧
+    art54ProtectionCheckProjection.actor = "用人单位" ∧
+    art54ProtectionCheckProjection.prerequisites = [] ∧
+    art54ProtectionCheckProjection.proceduralTiming = some "定期" ∧
+    art54ProtectionCheckClauses.expected = [.safetyConditionGear, .periodicHealthCheck] ∧
+    art54ProtectionCheckProjection.decode text =
+      if text = "提供符合国家规定的劳动安全卫生条件和必要的劳动防护用品，对从事有职业危害作业的劳动者定期进行健康检查"
+      then some art54ProtectionCheckClauses.expected else none := by
+  refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, ?_⟩
+  apply chapter_decode_exact art54ProtectionCheckMapping art54ProtectionCheckClauses.reading.source.quotation <;>
+    decide +kernel
+
+theorem art55_training_qual_record_exact (text : String) :
+    art55TrainingQualClauses.reading.source =
+      SourceText.inEdition ⟨"cn_06_010", "2018-12-29"⟩ (.ordinary 55) "1"
+        "从事特种作业的劳动者必须经过专门培训并取得特种作业资格。" ∧
+    art55TrainingQualProjection.relation = .duty ∧
+    art55TrainingQualProjection.actor = "从事特种作业的劳动者" ∧
+    art55TrainingQualProjection.prerequisites = ["从事特种作业"] ∧
+    art55TrainingQualProjection.proceduralTiming = none ∧
+    art55TrainingQualClauses.expected = [.specialOperationScope, .trainingAndQualification] ∧
+    art55TrainingQualProjection.decode text =
+      if text = "经过专门培训并取得特种作业资格"
+      then some art55TrainingQualClauses.expected else none := by
+  refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, ?_⟩
+  apply chapter_decode_exact art55TrainingQualMapping art55TrainingQualClauses.reading.source.quotation <;>
+    decide +kernel
+
+theorem art56_observe_record_exact (text : String) :
+    art56ObserveRulesClauses.reading.source =
+      SourceText.inEdition ⟨"cn_06_010", "2018-12-29"⟩ (.ordinary 56) "1"
+        "劳动者在劳动过程中必须严格遵守安全操作规程。" ∧
+    art56ObserveRulesProjection.relation = .duty ∧
+    art56ObserveRulesProjection.actor = "劳动者" ∧
+    art56ObserveRulesProjection.prerequisites = ["在劳动过程中"] ∧
+    art56ObserveRulesProjection.proceduralTiming = none ∧
+    art56ObserveRulesClauses.expected = [.laborProcessScope, .strictlyObserveRules] ∧
+    art56ObserveRulesProjection.decode text =
+      if text = "严格遵守安全操作规程"
+      then some art56ObserveRulesClauses.expected else none := by
+  refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, ?_⟩
+  apply chapter_decode_exact art56ObserveRulesMapping art56ObserveRulesClauses.reading.source.quotation <;>
+    decide +kernel
+
+theorem art56_rights_record_exact (text : String) :
+    art56RefuseCriticizeClauses.reading.source =
+      SourceText.inEdition ⟨"cn_06_010", "2018-12-29"⟩ (.ordinary 56) "2"
+        "劳动者对用人单位管理人员违章指挥、强令冒险作业，有权拒绝执行；对危害生命安全和身体健康的行为，有权提出批评、检举和控告。" ∧
+    art56RefuseCriticizeProjection.relation = .right ∧
+    art56RefuseCriticizeProjection.actor = "劳动者" ∧
+    art56RefuseCriticizeProjection.prerequisites = ["用人单位管理人员违章指挥、强令冒险作业；危害生命安全和身体健康的行为"] ∧
+    art56RefuseCriticizeProjection.proceduralTiming = none ∧
+    art56RefuseCriticizeClauses.expected = [.refuseIllegalCommand, .criticizeEndangeringAct] ∧
+    art56RefuseCriticizeProjection.decode text =
+      if text = "对用人单位管理人员违章指挥、强令冒险作业拒绝执行；对危害生命安全和身体健康的行为提出批评、检举和控告"
+      then some art56RefuseCriticizeClauses.expected else none := by
+  refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, ?_⟩
+  apply chapter_decode_exact art56RefuseCriticizeMapping art56RefuseCriticizeClauses.reading.source.quotation <;>
+    decide +kernel
+
+theorem art57_system_record_exact (text : String) :
+    art57StateSystemClauses.reading.source =
+      SourceText.inEdition ⟨"cn_06_010", "2018-12-29"⟩ (.ordinary 57) "1"
+        "国家建立伤亡事故和职业病统计报告和处理制度。" ∧
+    art57StateSystemProjection.relation = .procedure ∧
+    art57StateSystemProjection.actor = "国家" ∧
+    art57StateSystemProjection.prerequisites = [] ∧
+    art57StateSystemProjection.proceduralTiming = none ∧
+    art57StateSystemClauses.expected = [.stateInstitutionBuild] ∧
+    art57StateSystemProjection.decode text =
+      if text = "建立伤亡事故和职业病统计报告和处理制度"
+      then some art57StateSystemClauses.expected else none := by
+  refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, ?_⟩
+  apply chapter_decode_exact art57StateSystemMapping art57StateSystemClauses.reading.source.quotation <;>
+    decide +kernel
+
+theorem art57_case_record_exact (text : String) :
+    art57CaseHandlingClauses.reading.source =
+      SourceText.inEdition ⟨"cn_06_010", "2018-12-29"⟩ (.ordinary 57) "1"
+        "县级以上各级人民政府劳动行政部门、有关部门和用人单位应当依法对劳动者在劳动过程中发生的伤亡事故和劳动者的职业病状况，进行统计、报告和处理。" ∧
+    art57CaseHandlingProjection.relation = .duty ∧
+    art57CaseHandlingProjection.actor = "县级以上各级人民政府劳动行政部门、有关部门和用人单位" ∧
+    art57CaseHandlingProjection.prerequisites = ["劳动者在劳动过程中发生伤亡事故或职业病"] ∧
+    art57CaseHandlingProjection.proceduralTiming = none ∧
+    art57CaseHandlingClauses.expected = [.accidentDiseaseScope, .statReportHandleDuty] ∧
+    art57CaseHandlingProjection.decode text =
+      if text = "对劳动者在劳动过程中发生的伤亡事故和劳动者的职业病状况进行统计、报告和处理"
+      then some art57CaseHandlingClauses.expected else none := by
+  refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, ?_⟩
+  apply chapter_decode_exact art57CaseHandlingMapping art57CaseHandlingClauses.reading.source.quotation <;>
+    decide +kernel
+
+/-- 第 53、56 条的第 1 款分别作为支持法源，第 2 款作为主法源。
+第 57 条按原顺序合并两句，不将第二句误作第 2 款。 -/
+theorem chapter_model_sources_exact :
+    art52Model.reading.source = art52DutyClauses.reading.source ∧
+    art53Model.reading.supporting.map (·.source) = [art53StandardClauses.reading.source] ∧
+    art53Model.reading.source = art53ThreeSimultClauses.reading.source ∧
+    art54Model.reading.source = art54ProtectionCheckClauses.reading.source ∧
+    art55Model.reading.source = art55TrainingQualClauses.reading.source ∧
+    art56Model.reading.supporting.map (·.source) = [art56ObserveRulesClauses.reading.source] ∧
+    art56Model.reading.source = art56RefuseCriticizeClauses.reading.source ∧
+    art57Model.reading.source.provision = art57StateSystemClauses.reading.source.provision ∧
+    art57Model.reading.source.provision = art57CaseHandlingClauses.reading.source.provision ∧
+    art57Model.reading.source.quotation =
+      art57StateSystemClauses.reading.source.quotation ++
+        art57CaseHandlingClauses.reading.source.quotation := by
+  refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, ?_⟩
+  decide +kernel
+
+/-- 各条的法律模型沿用相应组合判断入口。 -/
+theorem chapter_model_functions_exact :
+    art52Model.expected = art52Assess ∧ art53Model.expected = art53Assess ∧
+    art54Model.expected = art54Assess ∧ art55Model.expected = art55Assess ∧
+    art56Model.expected = art56Assess ∧ art57Model.expected = art57Assess :=
+  ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 section CrossLawBridge
 

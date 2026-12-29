@@ -29,7 +29,7 @@
 
 ## 四、专题登记与定理绑定
 
-以下 6 个定理登记于 `data/semantic_coverage/labor-safety-hygiene-chapter.json`，与上节逐条规则对应：
+`data/semantic_coverage/labor-safety-hygiene-chapter.json` 登记下表的 12 个定理。前六项核对各条的成立条件，后三行分别列出否定和待核的充要条件。
 
 | 条文 | 登记定理 | 证明内容 |
 | --- | --- | --- |
@@ -39,8 +39,43 @@
 | 55 | `art55_both_iff` | 培训与资格双要件满足状态及第 55 条义务合规状态各自成立的充要条件 |
 | 56 | `art56_two_rights_established_iff` | 遵守规程义务合规、拒绝执行权发生与批评检举控告权发生各自成立的充要条件 |
 | 57 | `art57_layers_established_iff` | 国家制度建立、个案职责触发、法定作为齐备与个案处理合规四层各自成立的充要条件 |
+| 56 | `art56_rule_compliance_negated_iff`、`art56_rule_compliance_undetermined_iff` | 确认处于劳动过程中且确认未遵守规程，才判不合规。是否处于劳动过程中待核且尚未确认遵守规程，或已确认处于劳动过程中但是否遵守待核，合规均待核。 |
+| 56 | `art56_criticize_negated_iff`、`art56_criticize_undetermined_iff` | 确认不存在危害生命安全和身体健康的行为，本款批评、检举和控告的事由才被排除。危害行为待核，权利也待核。 |
+| 57 | `art57_handling_compliance_negated_iff`、`art57_handling_compliance_undetermined_iff` | 个案职责已触发且至少一项法定作为明确欠缺，才判不合规。职责是否触发待核且尚未确认履行齐备，或职责已触发、各项均未被否定但仍有待核项，合规均待核。 |
 
 补充否定充要定理 `art52_compliant_negated_iff`、`art53_three_simult_compliance_negated_iff`、`art54_general_compliance_negated_iff`、`art55_compliance_negated_iff`、`art56_refuse_negated_iff`、`art57_acts_done_negated_iff` 与条号钉定定理 `art52Model_article_pinned` 至 `art57Model_article_pinned` 共同锁定否定分支与条文位置；全部证明使用纯内核逻辑与 `decide` 计算，无额外公理。
+
+### 违反规程会影响劳动者的两项权利吗？未报告就一定不合规吗？
+
+第 56 条分别核对劳动者是否遵守规程、能否拒绝执行指令，以及能否提出批评、检举和控告。即使已确认劳动者违反规程，仍须分别核对指令和危害行为。这里的权利否定只排除本款列明的事由。
+
+第 57 条把国家建立制度与具体主体处理个案分开。对县级以上各级人民政府劳动行政部门、有关部门和用人单位，按所核个案分别输入统计、报告和依法处理的履行事实。即使已确认未报告，也须核实劳动过程中发生的伤亡事故或劳动者的职业病状况。两类情形都排除，个案义务未触发，模型判合规。两类均未确认且仍有一类待核，合规待核。确认任一类，未报告即使其他事项待核也足以判不合规。
+
+| 核对事项 | 证明范围 | 定理 |
+| --- | --- | --- |
+| 第 56 条第 1 款与第 2 款后半句 | 确认不在劳动过程中或确认遵守规程，合规成立。危害行为成立，批评、检举和控告权成立。 | `art56_rule_compliance_established_iff`、`art56_criticize_established_iff` |
+| 第 56 条两项权利 | 任意改变劳动过程、遵守规程两项事实，权利结果均不变。已确认违反规程时，固定指令出自用人单位管理人员并排除强令冒险作业，分别改变违章指挥和危害行为，两项权利在模型中可取任意一对状态。 | `art56_rights_independent_of_rule_facts`、`art56_breach_rights_combinations` |
+| 第 57 条职责触发 | 伤亡事故或职业病状况任一成立即触发，两者均否定才排除，其他情形待核。 | `art57_case_trigger_established_iff`、`art57_case_trigger_negated_iff`、`art57_case_trigger_undetermined_iff` |
+| 第 57 条法定作为 | 统计、报告、依法处理全部成立才算齐备。任一项否定即不齐备。没有否定项而仍有待核项时，是否齐备待核。 | `art57_acts_done_established_iff`、`art57_acts_done_negated_iff`、`art57_acts_done_undetermined_iff` |
+| 第 57 条个案合规 | 两类情形均排除或法定作为全部齐备，合规成立。改变国家制度状态不影响个案。未报告时，合规随触发事实变化。 | `art57_handling_compliance_established_iff`、`art57_system_change_preserves_case`、`art57_missing_report_outcomes` |
+
+### 九条抽取记录分别来自哪里？
+
+第 52 至 57 条的九条记录按 `cn_06_010`、`2018-12-29`、条号、款号和原句逐条核对。每条还分别核对关系类型、主体、前提、程序时间和词项。解码器只接受全国库该记录的规范语句，返回所列词项。其他文本均返回 `none`。这项检查要求文本完全相同，不判断改写前后意思是否相近。
+
+| 出处 | 记录与业务判断的关系 | 定理 |
+| --- | --- | --- |
+| 第 52 条 | 用人单位的义务记录以 3 个词项标识整句，分别是制度建设、执行规程标准和安全教育。实际判断还核对事故预防与职业危害减少，共 5 项职责。 | `art52_duty_record_exact` |
+| 第 52 条履行情况 | 原例中规程标准未执行，安全教育待核，其余职责已履行，故整体不合规且明确未履行一项。保持这两项事实，任意改变其余职责，计数等于一加其余职责中明确未履行的项数。 | `art52_one_negation_dominates_pending`、`art52_standards_negated_education_pending` |
+| 第 53 条第 1 款 | 设施须符合国家规定的标准。记录主体沿用全国库的“用人单位”。 | `art53_standard_record_exact` |
+| 第 53 条第 2 款 | 新建、改建、扩建工程的“三同时”要求。记录主体沿用“建设单位”，不据此缩小条文适用范围。 | `art53_three_simult_record_exact` |
+| 第 54 条 | 一般防护和职业危害岗位体检共用一条记录，“定期”对应体检。 | `art54_protection_check_record_exact` |
+| 第 55 条 | 从事特种作业的劳动者须经过专门培训并取得资格。 | `art55_training_qual_record_exact` |
+| 第 56 条第 1 款 | 遵守安全操作规程以处于劳动过程中为前提。 | `art56_observe_record_exact` |
+| 第 56 条第 2 款 | 拒绝执行和批评、检举、控告共用一条权利记录。业务模型分别判断两项权利。 | `art56_rights_record_exact` |
+| 第 57 条第 1 句 | 国家建立制度，记录类型为程序。 | `art57_system_record_exact` |
+| 第 57 条第 2 句 | 县级以上各级人民政府劳动行政部门、有关部门和用人单位承担个案职责，记录类型为义务。原句保留“依法”。 | `art57_case_record_exact` |
+| 第 52 至 57 条 | 第 53、56 条各以第 1 款为支持法源、第 2 款为主法源。第 57 条两句共用同一款号，按原序拼接为模型引文。各条法律模型均调用对应条文的组合判断。 | `chapter_model_sources_exact`、`chapter_model_functions_exact` |
 
 ## 五、核验状态与诚实边界
 
