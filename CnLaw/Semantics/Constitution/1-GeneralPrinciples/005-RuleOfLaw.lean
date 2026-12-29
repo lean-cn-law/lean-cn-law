@@ -1,6 +1,5 @@
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
-
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Semantics.Constitution.EditionRegistry
 /-!
 # 宪法总纲：法治、宪法遵守与责任
 
@@ -8,10 +7,8 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelation
 程序和处分分别判断；不从原则、禁止或追究要求直接推出处罚权限。
 -/
 namespace CnLaw.Semantics.Constitution.RuleOfLaw
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 
-open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects
-open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature prohibitUndermine)
-open CnLaw.Semantics.Constitution.EthnicRelations
 
 formalized_article article5
   retained_from .enacted1982

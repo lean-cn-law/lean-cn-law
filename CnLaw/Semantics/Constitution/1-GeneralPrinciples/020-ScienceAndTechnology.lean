@@ -1,6 +1,5 @@
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
-
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Semantics.Constitution.EditionRegistry
 /-!
 # 宪法总纲：科学技术发展、普及与奖励
 
@@ -8,10 +7,8 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelation
 本条列出奖励对象类别，并不设立某一奖项、直接确认个人获奖资格或指定颁奖机关。
 -/
 namespace CnLaw.Semantics.Constitution.ScienceAndTechnology
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 
-open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects
-open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
-open CnLaw.Semantics.Constitution.EthnicRelations
 
 formalized_article article20
   retained_from .enacted1982

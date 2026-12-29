@@ -1,8 +1,5 @@
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«015-EconomicOrder»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
-
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Semantics.Constitution.EditionRegistry
 /-!
 # 宪法总纲：个体、私营和其他非公有制经济
 
@@ -10,12 +7,8 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelation
 经济地位、允许存在发展、保护合法权益、促进发展和监督管理分别建模。
 -/
 namespace CnLaw.Semantics.Constitution.NonPublicEconomy
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 
-open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.LegalModel CnLaw.Objects
-open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature)
-open CnLaw.Semantics.Constitution.EconomicSystem (publicOwnershipFoundation)
-open CnLaw.Semantics.Constitution.EconomicOrder
-open CnLaw.Semantics.Constitution.EthnicRelations
 
 formalized_article article11
   retained_from .enacted1982

@@ -1,8 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Kernel.Syntax.Tree.SharedAdjunct
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem»
-
+import CnLaw.Semantics.Constitution.EditionRegistry
 /-!
 # 宪法总纲：外国投资、经济合作与权益保护
 
@@ -10,10 +7,8 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem
 不把投资许可当作准入批准，也不把首款的外国个人自动带入第二款的组织范围。
 -/
 namespace CnLaw.Semantics.Constitution.ForeignInvestment
-
 open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
-open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature prohibitUndermine)
-open CnLaw.Semantics.Constitution.EconomicSystem (publicOwnershipFoundation)
+
 
 formalized_article article18
   retained_from .enacted1982

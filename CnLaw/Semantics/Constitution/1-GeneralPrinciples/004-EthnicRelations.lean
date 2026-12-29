@@ -1,9 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Kernel.Syntax.Query.Effects
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
-import CnLaw.Semantics.Constitution.«3-StateInstitutions».«112-AutonomousOrganComposition»
-
+import CnLaw.Semantics.Constitution.EditionRegistry
 /-!
 # 宪法总纲：民族平等、自治与民族自由
 
@@ -13,10 +9,8 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«112-AutonomousOrga
 -/
 
 namespace CnLaw.Semantics.Constitution.EthnicRelations
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 
-open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects
-open CnLaw.Semantics.Constitution.GeneralPrinciple
-open CnLaw.Semantics.Constitution.StateInstitution
 
 formalized_article article4
   retained_from .enacted1982

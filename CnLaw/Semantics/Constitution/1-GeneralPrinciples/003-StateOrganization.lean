@@ -1,27 +1,9 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Kernel.Source.EditionBindings
-import CnLaw.Kernel.Source.StructuredProjection
-import CnLaw.Kernel.Temporal.Query
-import CnLaw.Kernel.Normative.Norm
-import CnLaw.Kernel.Normative.Projection
-import CnLaw.Kernel.Syntax.Tree.Projection
-import CnLaw.Kernel.Syntax.Source.Continuity
-import CnLaw.Kernel.Syntax.Tree.SharedAdjunct
-import CnLaw.Kernel.Syntax.Model.ReviewVocabulary
-
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
-
-
+import CnLaw.Semantics.Constitution.EditionRegistry
 namespace CnLaw.Semantics.Constitution.GeneralPrinciple
-open CnLaw CnLaw.Organization
-open CnLaw.Syntax (ClauseTree NodeProjection SourceNominalFrame)
-open CnLaw.Interpretation (Candidate)
-open CnLaw.Semantics.Shared.LegalIdentityRelations
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 
-open CnLaw.LegalModel
-open CnLaw.Objects (ObjectId ObjectRef PropertyAttribution PropertyCoordination)
 
-open CnLaw.TemporalValidity (Day ProvisionWindow)
 
 /-! ## 第3条：民主集中制、代表机关与中央地方的职权划分
 

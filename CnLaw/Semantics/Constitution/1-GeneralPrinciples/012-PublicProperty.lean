@@ -1,8 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
-
-import CnLaw.Kernel.Syntax.Tree.SharedAdjunct
+import CnLaw.Semantics.Constitution.EditionRegistry
 /-!
 # 宪法总纲：公共财产保护
 
@@ -10,10 +7,8 @@ import CnLaw.Kernel.Syntax.Tree.SharedAdjunct
 末句按国家或集体财产核对客体，不由财产名称推定个案权属，也不由禁令推出处罚。
 -/
 namespace CnLaw.Semantics.Constitution.PublicProperty
-
 open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
-open CnLaw.Semantics.Constitution.GeneralPrinciple (stateNature prohibitUndermine)
-open CnLaw.Semantics.Constitution.EthnicRelations
+
 
 formalized_article article12
   retained_from .enacted1982
