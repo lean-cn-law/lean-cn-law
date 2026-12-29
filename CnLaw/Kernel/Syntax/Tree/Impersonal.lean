@@ -26,8 +26,7 @@ private def verbalMembers (c : Cursor s) : Option (List (Cursor s)) := do
 private def oblique (phrase : Cursor s) : Option (ArgumentStructure.ThetaRole × Cursor s) := do
   let g := phrase.node.row.grammar
   guard (g.category == .lex .ADP && g.adjunction && g.dependency == some .obl)
-  let [adp,noun] ← phrase.children | none
-  guard (noun.node.row.grammar.dependency == some .obl)
+  let (adp,noun) ← phrase.adposition .obl
   let some (.participantRole role) := (← adp.binding).meaning | none
   return (role,noun)
 

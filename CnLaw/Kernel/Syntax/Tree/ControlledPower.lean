@@ -65,10 +65,9 @@ private def oblique (c : Cursor s) : Except Failure (Cursor s × Cursor s) := do
   let g := c.node.row.grammar
   unless g.dependency == some .obl && g.category == .lex .ADP && g.adjunction do
     throw .wrongSource
-  let some [prep,noun] := c.children | throw .wrongSource
-  unless prep.isWord .ADP && prep.node.row.grammar.dependency.isNone &&
-    noun.node.row.grammar.dependency == some .obl &&
-    noun.node.row.grammar.category == .lex .NOUN do throw .wrongSource
+  let some (prep,noun) := c.adposition .obl | throw .wrongSource
+  unless noun.node.row.grammar.category == .lex .NOUN && c.node.children.length == 2 do
+    throw .wrongSource
   return (prep,noun)
 
 /-- The grammatical subject is explicitly marked as the theme. Neither

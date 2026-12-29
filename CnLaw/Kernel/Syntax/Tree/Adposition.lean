@@ -1,4 +1,5 @@
-import CnLaw.Kernel.Syntax.Tree.Reading
+import Linglib.Syntax.Tree.Cat
+import Linglib.Data.UD.DepRel
 
 namespace CnLaw.Syntax
 

@@ -1,9 +1,24 @@
+import CnLaw.Kernel.Syntax.Tree.Adposition
 import CnLaw.Kernel.Syntax.Tree.Powers
 import CnLaw.Kernel.Syntax.Tree.Attachments
 
 namespace CnLaw.Syntax.Static
 open CnLaw.Objects CnLaw.Organization
 variable {E : Type} [DecidableEq E] {db : Registry E} {key : ProvisionId} {s : Selected db key}
+
+omit [DecidableEq E] in
+/-- The projection is shared with the syntax inspector. Only a direct
+adposition and its own immediate complement can supply a participant. -/
+def Cursor.adposition (phrase : Cursor s) (role : UD.DepRel) :
+    Option (Cursor s × Cursor s) := do
+  let children ← phrase.children
+  let positions ← AdpositionalProjection.fromCategories? (fun c => some c.node.row.grammar.category)
+    (·.node.row.grammar.dependency) phrase children role
+  let head ← children[positions.headIndex]?
+  let complement ← children[positions.complementIndex]?
+  guard (head.node.children.isEmpty && !head.node.row.grammar.adjunction &&
+    !complement.node.row.grammar.adjunction)
+  return (head,complement)
 
 /-- Follow an explicit term in this edition, or read the direct typed value.
 A category cannot masquerade as an individual or an organization. -/

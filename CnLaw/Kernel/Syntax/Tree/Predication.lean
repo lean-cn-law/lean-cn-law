@@ -71,12 +71,14 @@ private def predicatePath {α : Type} (verb : Cursor s)
         modal := some governor
       return ← finish subject object modal scopes.reverse
     if parts.any (·.node.row.grammar.dependency == some .nsubj) then throw .wrongSource
-    match parts.filter (·.node.row.grammar.dependency == some .obj) with
-    | [] => pure ()
-    | [target] => if object.isNone then object := some target
-    | _ => throw .conflict
+    let mut targets := parts.filter (·.node.row.grammar.dependency == some .obj)
     for part in parts do
       let label := part.node.row.grammar
+      if label.category == .lex .ADP && label.adjunction && label.dependency == some .obl then
+        if let some (head,complement) := part.adposition .obl then
+          if (head.binding.bind (·.meaning)) == some (.participantRole .theme) then
+            targets := complement :: targets
+            continue
       if label.adjunction && label.distribution == .distributive then
         scopes := part :: scopes
       -- A verbal auxiliary keeps its lexical POS. Only a local auxiliary
@@ -86,6 +88,10 @@ private def predicatePath {α : Type} (verb : Cursor s)
       if auxiliary && !label.adjunction && annotatedModal part then
         if modal.isSome then throw .conflict
         modal := some part
+    match targets with
+    | [] => pure ()
+    | [target] => if object.isNone then object := some target
+    | _ => throw .conflict
     current := parent
   throw .invalidTree
 
