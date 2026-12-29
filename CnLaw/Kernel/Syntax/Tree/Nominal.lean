@@ -201,4 +201,21 @@ def Cursor.indefiniteMeasure (member : Cursor s) :
   let some (.quantityUnit u) := (← unit.bound).meaning | throw .missingEvidence
   return some ⟨number,unit,n,u⟩
 
+omit [DecidableEq E] in
+/-- Recover an explicit bijection between two local coordinations.
+The order of either group has no bearing on the correspondence. -/
+def Cursor.pairedMembers (subjects qualifiers : Cursor s) :
+    Except Failure (List (Cursor s × Cursor s)) := do
+  let some lhs := subjects.projectedGroup | throw .missingField
+  let some rhs := qualifiers.projectedGroup | throw .missingField
+  unless lhs.members.length == rhs.members.length do throw .wrongSource
+  let pairs ← rhs.members.mapM fun member => do
+    let some ref := member.node.row.grammar.details.pairedWith | throw .missingEvidence
+    let owner ← s.syntaxEndpoint ref
+    unless lhs.members.any (·.id == owner.id) do throw .wrongSource
+    return (owner,member)
+  let ids := pairs.map (·.1.id)
+  unless ids.eraseDups.length == ids.length do throw .conflict
+  return pairs
+
 end CnLaw.Syntax.Static

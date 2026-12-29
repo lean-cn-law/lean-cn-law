@@ -1,6 +1,9 @@
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«086-StateCouncilOrganization»
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.OfficeVocabulary
-import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
+import CnLaw.Kernel.Syntax.Tree.Predication
+import CnLaw.Semantics.Constitution.History
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«085-StateCouncilIdentity»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»
 
 /-! The stable compatibility payload is derived only from the actual
 native source selected at the requested edition. The old time-free API is
@@ -22,46 +25,45 @@ structure Output where
   departmentOrigin : CnLaw.LawSource.SourceText
   deriving DecidableEq
 
-private def sourceFor? (edition : CnLaw.Semantics.Constitution.Edition) (key : Lean.Name) :
-    Option NativeSentenceSource := do
-  let [source] := (article86.nativeSourcesAt edition).filter
-    (fun source => (source.tree.fieldOccurrence? key).isSome) | none
-  if source.hasSelectedProvision && source.tree.matchesReading source.reading &&
-      source.reading.source.provision.registeredKey?.isSome then some source else none
+open CnLaw.Syntax.Static CnLaw.Semantics.Constitution StateCouncilIdentity StateInstitution
 
-def atEdition? (edition : CnLaw.Semantics.Constitution.Edition) : Option Output := do
-  let some (compositionSource : NativeSentenceSource) := sourceFor? edition ``composition.compose | none
-  let compositionFrame ← compositionSource.nativeFrameFor? ``composition.compose
-  let oblique ← compositionFrame.argumentAt? .obl
-  let [actual] := oblique.nominalStructure | none
-  let head ← actual.headBinding
-  guard (head.value == some composition.persons && (compositionFrame.argumentAt? .obj).isNone)
-  let edges := actual.attachments.filter (fun edge => edge.role == .appos &&
-    edge.governedSource == head.source)
-  let offices ← edges.mapM fun edge => do
-    guard edge.appositionScope.isSome
-    let some (.bound binding) := edge.facet | none
-    Office.ofObjectId (← binding.value)
+def atEdition? (edition : Edition) : Option Output := do
+  let db ← (History.registryFor [article62,article85,article86]).toOption
+  let composition ← (db.atEdition (article86.key `composition) edition).toOption
+  let head := (← (query composition `composition.persons).toOption).cursor
+  let app ← head.apposition.toOption
+  let action := (← (query composition `composition.compose).toOption).cursor
+  let parts ← app.governor.children
+  guard (action.parent?.map (·.id) == some app.governor.id && app.reading == .specifies &&
+    app.host.node.row.grammar.dependency == some .obl &&
+    !parts.any (·.node.row.grammar.dependency == some .obj))
+  let group ← app.supplement.coordination
+  let offices ← group.members.mapM fun m => do
+    Office.ofObjectId (← (← m.nominalHead.toOption).objectId.toOption)
   guard (!offices.isEmpty && decide offices.Nodup)
-  let some (councilSource : NativeSentenceSource) := sourceFor? edition ``councilResponsibility.practice | none
-  let [council] ← councilSource.pairedNominalMembers? ``councilResponsibility.practice .nsubj .obj .nmod | none
-  guard (council.left.reference? == some (.object composition.cabinet))
-  let councilHead ← Office.ofObjectId (← council.right.value)
-  let some (departmentSource : NativeSentenceSource) := sourceFor? edition ``departmentResponsibility.practice | none
-  let departments ← departmentSource.pairedNominalMembers? ``departmentResponsibility.practice .nsubj .obj .nmod
-  let [ministry] := departments.filter (fun pair => pair.left.reference? == some departmentResponsibility.ministry) | none
-  let [commission] := departments.filter (fun pair => pair.left.reference? == some departmentResponsibility.commission) | none
-  guard (departments.length == 2)
-  let ministryHead ← Office.ofObjectId (← ministry.right.value)
-  let commissionHead ← Office.ofObjectId (← commission.right.value)
+  let council ← (db.atEdition (article86.key `councilResponsibility) edition).toOption
+  let frame ← (← (query council `councilResponsibility.practice).toOption).cursor.predication.toOption
+  let cabinet := (← (query composition `composition.cabinet).toOption).cursor
+  guard ((← frame.subject.objectId.toOption) == (← cabinet.objectId.toOption))
+  let some boss ← (frame.object.nominalModifier .nmod).toOption | none
+  let councilHead ← Office.ofObjectId (← boss.objectId.toOption)
+  let dept ← (db.atEdition (article86.key `departmentResponsibility) edition).toOption
+  let p ← (← (query dept `departmentResponsibility.practice).toOption).cursor.predication.toOption
+  let some roles ← (p.object.nominalModifier .nmod).toOption | none
+  let pairs ← (p.subject.pairedMembers roles).toOption
+  guard (pairs.length == 2)
+  let lookup : Lean.Name → Lean.Name → Option Office := fun name owner => do
+    let noun := (← (query dept name).toOption).cursor
+    let declared := (← (query composition owner).toOption).cursor
+    let some (.category system kind) := (← declared.bound.toOption).referent | none
+    guard ((← noun.bound.toOption).referent == some (.category system kind))
+    let [(_,office)] := pairs.filter (fun (n,_) => n.nominalHead.toOption.map (·.id) == some noun.id) | none
+    Office.ofObjectId (← (← office.nominalHead.toOption).objectId.toOption)
+  let ministryHead ← lookup `departmentResponsibility.ministry `composition.ministryOwner
+  let commissionHead ← lookup `departmentResponsibility.commission `composition.commissionOwner
   guard (offices.contains councilHead && offices.contains ministryHead && offices.contains commissionHead)
-  return { offices := offices
-           councilHead := councilHead
-           ministryHead := ministryHead
-           commissionHead := commissionHead
-           compositionOrigin := compositionSource.reading.source
-           councilOrigin := councilSource.reading.source
-           departmentOrigin := departmentSource.reading.source }
+  return ⟨offices,councilHead,ministryHead,commissionHead,composition.record.site.source,
+    council.record.site.source,dept.record.site.source⟩
 
 def selected? : Option Output := atEdition? .amended2018
 
