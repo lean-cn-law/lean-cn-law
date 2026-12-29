@@ -386,7 +386,7 @@ formalized_article article8
         | VERB "保护" =>
             model protect : ObjectId := ⟨"cn.constitution.art8.protectCollectiveOrganizations"⟩ =>
               { explanation := "保护对象是这些组织的合法权利和合法利益。" }
-        | NOUN model protection := protectAndSupport.protect  -- AI 层级原文：名词短语｜城乡集体经济组织的合法的权利和利益
+        | NOUN .obj  -- AI 层级原文：名词短语｜城乡集体经济组织的合法的权利和利益
           | NOUN .adjunction condition organizations  -- AI 层级原文：名词短语·修饰｜城乡集体经济组织的
             , { description := "组织归属分别限定权利和利益。", adjunctDistribution := .distributive }
             | NOUN model organizations : ObjectId := ⟨"cn.constitution.art8.urbanAndRuralCollectiveOrganizations"⟩
@@ -454,6 +454,11 @@ formalized_article article8
 end CnLaw.Semantics.Constitution.CollectiveEconomy
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Tree.Predication
+import CnLaw.Semantics.Constitution.History
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem»
 import CnLaw.Kernel.Syntax.Query.Quantifiers
 import CnLaw.Kernel.Syntax.Query.SourceQueries.Relations
 import CnLaw.Kernel.Syntax.Query.SourceQueries.Cases
@@ -598,38 +603,66 @@ open ruralOperatingSystem in
 #guard urbanCooperatives.ownershipFor true (fun _ => .undetermined) == (.undetermined, none)
 #guard urbanCooperatives.ownershipFor false (fun _ => .negated) == (.negated, none)
 
-private def protectionEvidence (scope goods : CnLaw.Objects.ObjectId) : CnLaw.Organization.FactStatus :=
-  if scope == protectAndSupport.organizations then .established
-  else if scope == protectAndSupport.lawful && goods == protectAndSupport.rights then .established
-  else .undetermined
+open CnLaw.Syntax.Static
+open CnLaw.Semantics.Constitution
+open CnLaw.Semantics.Constitution.GeneralPrinciple (article1)
+open CnLaw.Semantics.Constitution.EthnicRelations (article4)
+open CnLaw.Semantics.Constitution.EconomicSystem (article6)
 
-#guard (protectAndSupport.protection.query.evaluate (⟨.established, protectionEvidence⟩ : QualifiedMemberCase)).toOption ==
-    some [(protectAndSupport.protect, protectAndSupport.rights, .established),
-      (protectAndSupport.protect, protectAndSupport.interests, .undetermined)]
+private def protectionDb8 := History.registryFor [article1,article4,article6,article8]
 
--- A source-only change moves the lawful adjunct into the first member.
--- Surface text, all existing identifiers and case evidence are unchanged;
--- the shared-per-member query must not keep applying the former scope.
-private def movedLawful : ClauseTree LegalModel.ReviewTypeBinding :=
-  protectAndSupport.syntax.fold fun label children =>
-    if label.cat.fields.contains ``protectAndSupport.protection then
-      match children with
-      | [organization, lawful, group] =>
-        match group.children with
-        | first :: rest =>
-          let wrapped : ClauseTree LegalModel.ReviewTypeBinding :=
-            RoseTree.node (.phrase { linguistic := some (.lex .NOUN), kind := some .nominal } .projection)
-              [lawful, first]
-          RoseTree.node label [organization, RoseTree.node group.value (wrapped :: rest)]
-        | _ => RoseTree.node label children
-      | _ => RoseTree.node label children
-    else RoseTree.node label children
+private def protectionId8 (suffix : String) : ObjectId := ⟨"cn.constitution.art8." ++ suffix⟩
 
-#guard movedLawful.components.map (·.text) == protectAndSupport.syntax.components.map (·.text) &&
-  (match ({ protectAndSupport.protection.query with originCertificate := none, tree := movedLawful }).evaluate
-      (⟨.established, protectionEvidence⟩ : QualifiedMemberCase) with
-   | .error .invalidScope => true
-   | _ => false)
+private def protectionRead8 (edition : Edition) : Bool := (show Option Bool from do
+  let db ← protectionDb8.toOption
+  let s ← (db.atEdition (article8.key `protectAndSupport) edition).toOption
+  let action := (← (query s `protectAndSupport.protect).toOption).cursor
+  let frame ← action.predication.toOption
+  let targets ← frame.targets.toOption
+  let organization := (← (query s `protectAndSupport.organizations).toOption).cursor
+  let lawful := (← (query s `protectAndSupport.lawful).toOption).cursor
+  guard (action.identity == some (protectionId8 "protectCollectiveOrganizations") &&
+    frame.modality == some .duty)
+  return targets.map (·.member.identity) ==
+      [some (protectionId8 "protectedRights"),some (protectionId8 "protectedInterests")] &&
+    targets.all (fun t => t.modifiers.map (·.id) ==
+      (frame.object.projectedGroup.map (·.modifiers.map (·.id))).getD []) &&
+    (targets.map fun t => t.evaluate .established (fun scope act goods =>
+      if act.id != action.id then .undetermined else
+      if scope.node.start ≤ organization.id && organization.id ≤ scope.id then .established
+      else if scope.node.start ≤ lawful.id && lawful.id ≤ scope.id &&
+        goods.identity == some (protectionId8 "protectedRights") then .established
+      else .undetermined)) == [.established,.undetermined]
+  ).getD false
+
+#guard [Edition.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018].all
+  protectionRead8
+
+-- Move the lawful modifier into the first nominal member while conserving the
+-- exact printed text and every original field. The selected authority rejects
+-- importing this different structural annotation as its own certified tree.
+private def movedLawful8 : Bool := (show Option Bool from do
+  let db ← protectionDb8.toOption
+  let s ← (db.atEdition (article8.key `protectAndSupport) .amended2018).toOption
+  let action := (← (query s `protectAndSupport.protect).toOption).cursor
+  let frame ← action.predication.toOption
+  let [organization,lawful,group] ← frame.object.children | none
+  let first :: rest ← group.children | none
+  guard (!rest.isEmpty && lawful.id + 1 == first.node.start)
+  let data := s.record.tree.rows
+  let wrapped : Row Label Bindings := { shape := .branch 2, grammar := { category := .lex .NOUN } }
+  let altered := data.zipIdx.flatMap fun (row,k) =>
+    if k == first.id then [row,wrapped]
+    else if k == frame.object.id then [{row with shape := .branch 2}]
+    else [row]
+  let prepared ← certify altered
+  guard (organization.id < lawful.id && prepared.index.text == s.record.tree.index.text &&
+    prepared.index.named.toList.map Prod.fst == s.record.tree.index.named.toList.map Prod.fst)
+  return validate s s.record.site data && !validate s s.record.site altered
+  ).getD false
+
+#guard movedLawful8
+
 #guard (protectAndSupport.query.evaluate SourceStructureCase.predicateFrames).toOption ==
     some [⟨protectAndSupport.state, protectAndSupport.encourage, protectAndSupport.development⟩,
       ⟨protectAndSupport.state, protectAndSupport.guide, protectAndSupport.development⟩,
