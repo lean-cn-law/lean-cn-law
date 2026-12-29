@@ -114,8 +114,8 @@ formalized_article article2
             { explanation := "本款「人民」沿用第一款同一政治主体身份。"
               scopeFacets := [⟨"主体范围", "与第一款同一人民；本款不把它缩减为任何单一机关或个人。"⟩] }
     | VERB model management := NKind.right  -- AI 层级原文：动词短语｜依照法律规定，通过各种途径和形式，管理国家事务，管理经济和文化事业，管理社会事务
-      | ADP .adjunction condition legalBasis  -- AI 层级原文：介词短语·修饰｜依照法律规定
-        , { description := "以法律规定为依据。" }
+      | ADP .adjunction .obl condition legalBasis  -- AI 层级原文：介词短语·修饰｜依照法律规定
+        , { description := "以法律规定为依据。", adjunctDistribution := .distributive }
         | ADP "依照" , { explanation := "引出三个管理分支共同适用的法律依据。具体适用方式须另有解释依据，不由「依照」推定类推或授权。" }
         | NOUN  -- AI 层级原文：名词短语｜法律规定
           | NOUN "法律" .compound =>
@@ -127,8 +127,8 @@ formalized_article article2
                   { explanation := "此处按名词性「规定」理解。「法律规定了什么」也可能省略宾语，具体依据与程序须另查适用法律。"
                     scopeFacets := [⟨"适用条件", "人民管理事务须依照法律规定，不能由本句直接推出无法律依据的授权或权利。"⟩] }
       | PUNCT "，" .punct
-      | ADP .adjunction condition channels  -- AI 层级原文：介词短语·修饰｜通过各种途径和形式
-        , { description := "说明管理采用的途径和形式。" }
+      | ADP .adjunction .obl condition channels  -- AI 层级原文：介词短语·修饰｜通过各种途径和形式
+        , { description := "说明管理采用的途径和形式。", adjunctDistribution := .distributive }
         | ADP "通过" , { explanation := "引出管理活动的实际途径和形式，不把原文的开放范围当成已给证据。" }
         | NOUN  -- AI 层级原文：名词短语｜各种途径和形式
           , { description := "「各种」限定并列的「途径和形式」；该短语整体是「通过」的宾语。" }
@@ -153,7 +153,7 @@ formalized_article article2
                 ⟨"cn.constitution.art2.managePublicAffairs"⟩ =>
                   { explanation := "「管理」在本款是一般公共事务参与和管理，不等同于第二款通过国家权力机关行使国家权力。"
                     scopeFacets := [⟨"动作范围", "本词本身不授予具体职权。"⟩] }
-          | NOUN  -- AI 层级原文：名词短语｜国家事务
+          | NOUN .obj  -- AI 层级原文：名词短语｜国家事务
             , { description := "「国家」限定「事务」；本短语是第一次「管理」的宾语。" }
             | NOUN "国家" .compound =>
                 model stateDomain := stateNature.subject =>
@@ -166,7 +166,7 @@ formalized_article article2
         | PUNCT "，"
         | VERB .conj  -- AI 层级原文：动词短语｜管理经济和文化事业
           | VERB "管理" => model manageEconomy := publicManagement.action => { explanation := "" }
-          | NOUN export_term economyAffairs ["经济", "事业"] export_term culturalAffairs ["文化", "事业"]
+          | NOUN .obj export_term economyAffairs ["经济", "事业"] export_term culturalAffairs ["文化", "事业"]
             -- AI 层级原文：名词短语｜经济和文化事业
             , { description := "「经济」和「文化」并列，不互相替代，共用「事业」这一词叶。" }
             | NOUN .adjunction as domains  -- AI 层级原文：名词短语·修饰｜经济和文化
@@ -185,7 +185,7 @@ formalized_article article2
         | PUNCT "，"
         | VERB .conj  -- AI 层级原文：动词短语｜管理社会事务
           | VERB "管理" => model manageSociety := publicManagement.action => { explanation := "" }
-          | NOUN  -- AI 层级原文：名词短语｜社会事务
+          | NOUN .obj  -- AI 层级原文：名词短语｜社会事务
             , { description := "「社会事务」是本款第三项管理对象，与「国家事务」「经济和文化事业」并列。" }
             | NOUN "社会" .compound =>
                 model socialFacet : ObjectId := ⟨"cn.constitution.art2.socialAffairsFacet"⟩ =>

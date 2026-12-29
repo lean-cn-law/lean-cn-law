@@ -1,13 +1,15 @@
 -- @audit-tag semantic-completeness
 import CnLaw.Kernel.Syntax.Verification.Completeness
-import CnLaw.Kernel.Syntax.Query.SourceQueries.Contracts
-import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«037-PersonalFreedom»
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Kernel.Syntax.Tree.Predication
 import CnLaw.Kernel.Syntax.Source.EditionRegistry
+import CnLaw.Semantics.Constitution.History
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«037-PersonalFreedom»
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization
+namespace CompletenessRejections
 
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
 open CnLaw.Syntax.SemanticCompleteness
-open CnLaw.Semantics.Constitution.PersonalFreedom
 
 edition_family for registered "fixture-completeness-errors" titled "合成拒绝语法夹具" where
   enacted ("2020-01-01", 20200101)
@@ -22,15 +24,6 @@ formalized_article rejectedStandalone1 retained_from .enacted2020 where
         | NOUN "单位" []
         | VERB "决定" .conj
 
-/-! Audited inputs: Article 2(3) shared conditions and Article 37(3) actions.
-Unlisted provisions do not yet have semantic-completeness certification. -/
-#guard [`detentionAction, `deprivationAction, `restrictionAction, `searchAction].all
-  (hasUniqueInputLeaf prohibitDetentionAndSearch.syntax)
-
--- A POS-only token has no source input anchor.
-#guard !hasUniqueInputLeaf (ClauseTree.writtenToken .VERB "拘禁")
-  `detentionAction
-
 /-- error: expected a single typed condition predicate -/
 #guard_msgs in
 formalized_article rejectedStandalone2 retained_from .enacted2020 where
@@ -39,137 +32,124 @@ formalized_article rejectedStandalone2 retained_from .enacted2020 where
       | VERB "决定" => ClauseTree.writtenToken .VERB "决定"
       | VERB "执行" .conj => model action : ObjectId := ⟨"test.execution"⟩ => {}
 
--- Both decisions have the same spelling, but each evidence key belongs to its own path.
-private def decisionInputs (tree : ClauseTree LegalModel.ReviewTypeBinding) : Bool :=
-  match tree.subtrees.filter (fun node =>
-      node.value.terminal?.any (·.2.text == "决定")) with
-  | [procuratorate, court] =>
-    procuratorate.value.cat.conditionInput == some `procuratorateDecision &&
-      court.value.cat.conditionInput == some `courtDecision
-  | _ => false
 
-#guard decisionInputs arrestProtection.syntax
+end CompletenessRejections
 
-private def swapDecisionInputs (tree : ClauseTree LegalModel.ReviewTypeBinding) :
-    ClauseTree LegalModel.ReviewTypeBinding :=
-  tree.fold fun label children =>
-    let changed := match label with
-      | .terminal category word =>
-        let input := category.conditionInput
-        let replacement :=
-          if input == some `courtDecision then some `procuratorateDecision
-          else if input == some `procuratorateDecision then some `courtDecision
-          else input
-        .terminal { category with conditionInput := replacement } word
-      | _ => label
-    RoseTree.node changed children
+open CnLaw.Semantics.Constitution GeneralPrinciple PersonalFreedom
+open CnLaw.Syntax.SemanticCompleteness
 
-#guard
-  let changed := swapDecisionInputs arrestProtection.syntax
-  changed.components.map (·.text) == arrestProtection.syntax.components.map (·.text) &&
-    hasUniqueInputLeaf changed `procuratorateDecision &&
-    hasUniqueInputLeaf changed `courtDecision &&
-    !decisionInputs changed
+private def articles := [article1, article2, article37]
 
-private def conductOutput (evidence : ObjectId → FactStatus) :
-    Option (FactStatus × FactStatus) :=
-  let context := [prohibitDetentionAndSearch.otherMeans, prohibitDetentionAndSearch.unlawfulDetention,
-    prohibitDetentionAndSearch.unlawfulOther, prohibitDetentionAndSearch.unlawfulSearch]
-  (prohibitDetentionAndSearch.article37ConductStatusForEvidence .established .established
-    (fun key => if context.contains key then .established else evidence key) none).toOption
+private def foundation (e : Edition) : Option Bool := do
+  let db ← (History.registryFor articles).toOption
+  let s ← (db.atEdition (article1.key `stateNature) e).toOption
+  let parent := (← (query s `stateNature.foundationRef).toOption).cursor
+  let [intro,alliance,link,base,part] ← parent.children | none
+  guard ([intro,alliance,link,base,part].map Cursor.spelling == ["以","工农联盟","为","基础","的"])
+  guard ((directToken parent 0 .ADP "以").map Cursor.id == some intro.id &&
+    (directToken parent 0 .ADP "为").isNone &&
+    (directToken parent 2 .VERB "以").isNone &&
+    (directToken parent 2 .VERB "为").map Cursor.id == some link.id &&
+    (directToken parent 2 .VERB "的").isNone &&
+    (directToken parent 5 .VERB "为").isNone)
+  let .branch n := alliance.node.row.shape | none
+  let rows := s.record.tree.rows
+  let changed := (rows.set alliance.id { alliance.node.row with shape := .branch (n+1) }).set
+    parent.id { parent.node.row with shape := .branch 4 }
+  let moved ← certify changed
+  let newParent ← moved.index.nodes[parent.id]?
+  let old ← (db.atEdition (article1.key `stateNature) .enacted1982).toOption
+  return moved.index.text == s.record.tree.index.text &&
+    !newParent.children.contains intro.id &&
+    !validate s s.record.site changed && !validate s s.record.site [] &&
+    (e == .enacted1982 || !validate s old.record.site old.record.tree.rows)
 
-private def libertyProbe (action : ObjectId) :
-    EvidenceProbe ObjectId (Option (FactStatus × FactStatus)) :=
-  ⟨action, some (.established, .negated), some (.negated, .negated),
-    some (.undetermined, .negated)⟩
+#guard History.supportedEditions.all fun e => foundation e == some true
 
-private def conductProbes :=
-  [prohibitDetentionAndSearch.detentionAction, prohibitDetentionAndSearch.deprivationAction, prohibitDetentionAndSearch.restrictionAction].map libertyProbe ++
-  [⟨prohibitDetentionAndSearch.searchAction, some (.negated, .established), some (.negated, .negated),
-    some (.negated, .undetermined)⟩]
+private def decisionInputs (e : Edition) : Option Bool := do
+  let db ← (History.registryFor articles).toOption
+  let s ← (db.atEdition (article37.key `arrestProtection) e).toOption
+  let root ← (query s `arrestProtection).toOption
+  let a ← inputLeaf root `arrestProtection.procuratorateDecision
+  let b ← inputLeaf root `arrestProtection.courtDecision
+  guard (a.id < b.id && a.spelling == "决定" && b.spelling == a.spelling)
+  let swapped := (s.record.tree.rows.set a.id { a.node.row with input := b.node.row.input }).set
+    b.id { b.node.row with input := a.node.row.input }
+  let wrong ← certify swapped
+  let keys := swapped.filterMap (·.input)
+  return wrong.index.text == s.record.tree.index.text &&
+    keys.count `arrestProtection.procuratorateDecision == 1 &&
+    keys.count `arrestProtection.courtDecision == 1 &&
+    (wrong.index.nodes[a.id]?.bind (·.row.input)) == some `arrestProtection.courtDecision &&
+    !validate s s.record.site swapped
 
-#guard ignoredInputs conductOutput (fun _ => .negated) conductProbes == []
-#guard ignoredInputs (fun evidence =>
-    conductOutput (fun id => if id == prohibitDetentionAndSearch.searchAction then .negated else evidence id))
-    (fun _ => .negated) conductProbes == [prohibitDetentionAndSearch.searchAction]
+#guard History.supportedEditions.all fun e => decisionInputs e == some true
 
-section InheritedProjection
-open CnLaw.Semantics.Constitution.GeneralPrinciple
+private def conduct (e : Edition) : Option Bool := do
+  let db ← (History.registryFor articles).toOption
+  let s ← (db.atEdition (article37.key `prohibitDetentionAndSearch) e).toOption
+  let liberty ← (query s `prohibitDetentionAndSearch.libertyScopeTest).toOption
+  let search ← (query s `prohibitDetentionAndSearch.searchScope).toOption
+  let acts := [`prohibitDetentionAndSearch.detentionAction,
+    `prohibitDetentionAndSearch.deprivationAction, `prohibitDetentionAndSearch.restrictionAction]
+  let body := `prohibitDetentionAndSearch.searchAction
+  let leaves ← acts.mapM (inputLeaf liberty)
+  let last ← inputLeaf search body
+  guard (leaves.map Cursor.spelling == ["拘禁","剥夺","限制"] && last.spelling == "搜查" &&
+    (inputLeaf liberty body).isNone && (inputLeaf search `prohibitDetentionAndSearch.detentionAction).isNone)
+  let first ← (interpret liberty).toOption
+  let second ← (interpret search).toOption
+  guard (first.inputs == [`prohibitDetentionAndSearch.unlawfulDetention,acts[0]!,
+    `prohibitDetentionAndSearch.otherMeans,`prohibitDetentionAndSearch.unlawfulOther,acts[1]!,acts[2]!] &&
+    second.inputs == [`prohibitDetentionAndSearch.unlawfulSearch,body])
+  let baseline : Facts := fun key =>
+    if (body :: acts).contains key then .negated else .established
+  let output := fun facts => (first.evaluate facts, second.evaluate facts)
+  let probes : List (EvidenceProbe Lean.Name (FactStatus × FactStatus)) :=
+    (acts.map fun key => ⟨key,(.established,.negated),(.negated,.negated),(.undetermined,.negated)⟩) ++
+    [⟨body,(.negated,.established),(.negated,.negated),(.negated,.undetermined)⟩]
+  return ignoredInputs output baseline probes == [] &&
+    ignoredInputs (fun f => output (fun k => if k == body then .negated else f k))
+      baseline probes == [body]
 
-private def foundationParts := ["以", "工农联盟", "为", "基础", "的"]
+#guard History.supportedEditions.all fun e => conduct e == some true
 
-private def directWords (tree : Tree) : List String :=
-  tree.children.map (String.join ∘ Tree.tokens)
+private def management (e : Edition) : Option Bool := do
+  let db ← (History.registryFor articles).toOption
+  let s ← (db.atEdition (article2.key `publicManagement) e).toOption
+  let clause ← (query s `publicManagement).toOption
+  let scope ← (query s `publicManagement.management).toOption
+  let acts ← (query s `publicManagement.actions).toOption
+  let [basis,_,channels,_,coordination] ← scope.cursor.children | none
+  let keys := [`publicManagement.legalBasis,`publicManagement.channels]
+  let leaves ← keys.mapM (inputLeaf clause)
+  let parts := [basis,channels]
+  guard (coordination.id == acts.id && scope.cursor.modality == some .right &&
+    (parts.zip leaves).all fun (part,leaf) =>
+      part.node.row.grammar.adjunction && part.node.start ≤ leaf.id && leaf.id < part.id)
+  let plan ← (interpret scope).toOption
+  guard (plan.inputs == keys)
+  let branches := (← coordination.children).filter (·.node.row.grammar.category == .lex .VERB)
+  let expected := [`publicManagement.stateAffairs,`publicManagement.economyCulture,
+    `publicManagement.socialAffairs]
+  guard (branches.length == expected.length)
+  let probes : List (EvidenceProbe Lean.Name FactStatus) :=
+    keys.map fun key => ⟨key,.established,.negated,.undetermined⟩
+  for (branch,matter) in branches.zip expected do
+    let [action,domain] ← branch.children | none
+    let field ← (query s matter).toOption
+    guard (action.spelling == "管理" && domain.node.start ≤ field.id && field.id ≤ domain.id)
+    let frame ← action.predication.toOption
+    let [target] ← frame.targets.toOption | none
+    guard (target.member.id == domain.id && target.modifiers.map Cursor.id == parts.map Cursor.id)
+    let run := fun (facts : Facts) => target.evaluate .established fun modifier verb object =>
+      if verb.id == action.id && object.id == domain.id then
+        (modifier.node.row.input.map facts).getD .undetermined
+      else .undetermined
+    guard (ignoredInputs run (fun _ => .established) probes == [])
+    let ignored := `publicManagement.legalBasis
+    guard (ignoredInputs (fun f => run (fun k => if k == ignored then .established else f k))
+      (fun _ => .established) probes == [ignored])
+  return true
 
-private def ownsFoundationMarkers (tree : Tree) : Bool :=
-  match tree.subtrees.filter (fun node => directWords node == foundationParts) with
-  | [parent] =>
-    parent.children[0]?.any (·.value.cat.slot == some `foundationIntro) &&
-      parent.children[2]?.any (·.value.cat.slot == some `foundationLink)
-  | _ => false
-
-private def moveFoundationIntroduction (tree : Tree) : Tree :=
-  tree.fold fun label children =>
-    match children with
-    | [intro, alliance, link, base, marker] =>
-      if children.map (String.join ∘ Tree.tokens) == foundationParts then
-        RoseTree.node label
-          [RoseTree.node alliance.value (intro :: alliance.children), link, base, marker]
-      else RoseTree.node label children
-    | _ => RoseTree.node label children
-
-private def foundationResolves (edition : CnLaw.Semantics.Constitution.Edition) : Bool :=
-  (article1 edition).head?.any fun row =>
-    let original := row.tree.tree
-    let moved := moveFoundationIntroduction original
-    ownsFoundationMarkers original &&
-    Tree.tokens moved == Tree.tokens original &&
-    !ownsFoundationMarkers moved &&
-    (resolvedProjection row Unit `foundationIntro "以").isSome &&
-    (resolvedProjection row Unit `foundationIntro "为").isNone &&
-    (resolvedProjection row Unit `foundationLink "以").isNone &&
-    (resolvedProjection row Unit `foundationLink "为").isSome &&
-    (resolvedProjection row Unit `foundationLink "的").isNone &&
-    (resolvedProjection row Unit `missing "为").isNone
-
-#guard foundationResolves .enacted1982
-#guard foundationResolves .amended2018
-
-#guard match (article1 .enacted1982).head?, (article1 .amended2018).head? with
-  | some old, some new =>
-    (resolvedProjection { new with generatedSyntaxModels := fun _ => [] } Unit
-      `foundationLink "为").isNone &&
-    (resolvedProjection { new with generatedSyntaxModels := old.generatedSyntaxModels } Unit
-      `foundationLink "为").isNone
-  | _, _ => false
-
-end InheritedProjection
-
-section Article2
-open CnLaw.Semantics.Constitution.GeneralPrinciple
-
-private def management := publicManagement.model.expected
-#guard [`legalBasis, `channels].all (hasUniqueInputLeaf publicManagement.syntax)
-
--- Same checker; the source supplies the key and the legal observation.
-private def managementProbes :
-    List (EvidenceProbe ObjectId (Option FactStatus)) :=
-  [publicManagement.legalBasis, publicManagement.channels].map fun input =>
-    ⟨input, some .established, some .negated, some .undetermined⟩
-
-private def queryManagement (matter : ObjectId) (evidence : ObjectId → FactStatus) :=
-  (publicManagement.management.query.evaluate
-    (⟨management.actor, management.action, matter,
-      fun domain key => if domain == matter then evidence key else .undetermined⟩ :
-      RelationActionCase _ _ _)).toOption.join
-
-#guard [management.stateAffairs, management.economyCulture, management.socialAffairs].all fun matter =>
-  ignoredInputs (queryManagement matter)
-    (fun _ => .established) managementProbes == []
-
-#guard ignoredInputs (fun evidence =>
-    queryManagement management.stateAffairs
-      (fun id => if id == publicManagement.legalBasis then .established else evidence id))
-    (fun _ => .established) managementProbes == [publicManagement.legalBasis]
-
-end Article2
+#guard History.supportedEditions.all fun e => management e == some true

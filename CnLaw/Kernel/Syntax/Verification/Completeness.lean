@@ -1,24 +1,30 @@
-import CnLaw.Kernel.Syntax.Source.Article
-import CnLaw.Kernel.Syntax.Source.Query.Validation
+import CnLaw.Kernel.Syntax.Tree.Static
 
 /-! Structural binding and query participation are independent obligations.
 These checks apply to explicitly audited inputs, not to every word with a POS tag. -/
 namespace CnLaw.Syntax.SemanticCompleteness
-open CnLaw.LegalModel CnLaw.Organization
+open CnLaw.Organization Static
 
-/-- Resolve an inherited model from the elaborated, edition-selected sentence.
-The request must locate a unique source slot and an actual generated model for
-that occurrence. A displayed label or a repeated spelling is not evidence. -/
-def resolvedProjection (sentence : ArticleSentence) (instant : Type) (slot : Lean.Name)
-    (expectedWord : String) : Option GeneratedNodeModel := do
-  let occurrences := (PhraseStructure.Tree.terminals sentence.tree.tree).zipIdx.filter
-    (fun ((category, _), _) => category.slot == some slot)
-  let [((_, word), position)] := occurrences | none
-  unless word == expectedWord do none
-  let [(_, generated)] := (sentence.generatedSyntaxModels instant).filter
-      (fun (i, _) => i == position) | none
-  unless generated.model.reading.source.provision == sentence.tree.reading.source.provision do none
-  return generated
+variable {E : Type} {db : Registry E} {key : ProvisionId} {s : Selected db key}
+
+/-- Check an inherited token at its direct syntactic owner. The selected
+source and occurrence are retained even for unnamed grammar words. -/
+def directToken (parent : Cursor s) (position : Nat) (pos : UD.UPOS)
+    (word : String) : Option (Cursor s) := do
+  let id ← parent.node.children[position]?
+  let token ← Cursor.at? s id
+  guard (token.node.row.grammar.category == .lex pos && token.node.row.shape == .token word)
+  return token
+
+/-- A condition may be declared on the leaf or on a phrase selecting that
+leaf. Require one active observation pointing at the exact named occurrence. -/
+def inputLeaf {name : Lean.Name} (root : Hit s name) (key : Lean.Name) :
+    Option (Cursor s) := do
+  let leaf ← (query s key).toOption
+  guard (leaf.node.children.isEmpty && root.node.start ≤ leaf.id && leaf.id ≤ root.id)
+  let plan ← (interpret root).toOption
+  guard (plan.inputs.count key == 1)
+  return leaf.cursor
 
 /-- The query branch and intended results for a single material input. The
 checker supplies all three evidence states; a constant expectation is not a

@@ -122,8 +122,8 @@ formalized_article article37
       | VERB "禁止" =>
           model detentionModality : NKind := .prohibition =>
             { explanation := "本分句的规范类型为禁止，不推出具体处罚。" }
-      | VERB  -- AI 层级原文：动词短语｜非法拘禁和以其他方法非法剥夺或者限制公民的人身自由
-        | VERB model detentionTest condition  -- AI 层级原文：动词短语｜非法拘禁
+      | VERB .any as libertyScopeTest  -- AI 层级原文：动词短语｜非法拘禁和以其他方法非法剥夺或者限制公民的人身自由
+        | VERB condition  -- AI 层级原文：动词短语｜非法拘禁
           | ADV "非法" .advmod =>
               model unlawfulDetention : ObjectId := ⟨"cn.constitution.art37.unlawfulDetention"⟩ =>
                 { explanation := "与拘禁证据独立；缺证不判为合法。" }
@@ -132,8 +132,8 @@ formalized_article article37
                 { explanation := "拘禁行为；是否非法另由证据核定。" }
         | CCONJ "和",
           { explanation := "连接两类独立禁止的行为。", value := .term prohibitDetentionAndSearch.detentionModality }
-        | VERB .conj  -- AI 层级原文：动词短语｜以其他方法非法剥夺或者限制公民的人身自由
-          | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜以其他方法
+        | VERB .conj condition  -- AI 层级原文：动词短语｜以其他方法非法剥夺或者限制公民的人身自由
+          | ADP .adjunction .obl condition otherMeans  -- AI 层级原文：介词短语·修饰｜以其他方法
             | ADP "以" => model methodRole : ArgumentStructure.ThetaRole := .instrument => { explanation := "引入方式限定。" }
             | NOUN .obl  -- AI 层级原文：名词短语｜其他方法
               | ADJ "其他" =>
@@ -189,7 +189,7 @@ formalized_article article37
       | VERB "禁止" =>
           model searchModality : NKind := .prohibition =>
             { explanation := "本分句的规范类型为禁止，不推出具体处罚。" }
-      | VERB model searchTest condition  -- AI 层级原文：动词短语｜非法搜查公民的身体
+      | VERB .all as searchScope condition  -- AI 层级原文：动词短语｜非法搜查公民的身体
         | ADV "非法" .advmod =>
             model unlawfulSearch : ObjectId := ⟨"cn.constitution.art37.unlawfulSearch"⟩ =>
               { explanation := "只限定身体搜查，不与拘禁的合法性混用。" }
