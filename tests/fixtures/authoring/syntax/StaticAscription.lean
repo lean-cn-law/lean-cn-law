@@ -521,4 +521,37 @@ private def checkQueries : Bool := Id.run do
 #guard checkQueries
 #print axioms CnLaw.Syntax.Static.Threshold.evaluate_known
 
+formalized_article exports retained_from false where
+  | S origin source 7 "1"
+    | NOUN through false
+      | NOUN export_term term
+        | NOUN "甲"
+    | NOUN retained_from true
+      | NOUN export_term term
+        | NOUN "甲"
+  | S need source 7 "2"
+    | NOUN "甲" => use_term origin.term as copy => { explanation := "相同文字" }
+
+private def checkExport (edition : Bool) : Bool := Id.run do
+  let k := exports.key `origin
+  let useKey := exports.key `need
+  let locate := fun id =>
+    let p := if id == k then "1" else "2"
+    some (⟨id, ⟨"case","fixture-digest",7,[if id == k then 1 else 2]⟩, .paragraph p,
+      LawSource.SourceText.inEdition (ref edition) 7 p "甲"⟩ : Site)
+  let .ok db := registry (some ∘ ref) (fun id _ => locate id) (fun id _ => locate id) [exports]
+    | return false
+  let .ok s := select db useKey (.unique edition (ref edition)) | return false
+  let .ok hit := query s `need.copy | return false
+  let .ok link := hit.cursor.resolve `origin.term | return false
+  let .ok conflict := registry (some ∘ ref) (fun id _ => locate id) (fun id _ => locate id) [exports]
+    (fun _ _ _ => [(useKey,`origin.term)]) | return false
+  let .ok other := select conflict useKey (.unique edition (ref edition)) | return false
+  let .ok wrong := query other `need.copy | return false
+  let .error .conflict := wrong.cursor.resolve `origin.term | return false
+  return link.targetKey == k && link.origin.node.row.exports == [`origin.term]
+
+#guard checkExport false
+#guard checkExport true
+
 end StaticAscriptionFixture

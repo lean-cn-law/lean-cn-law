@@ -199,21 +199,54 @@ private def Definitions.addBinding (table : Definitions) (key : ProvisionId)
   if ns.isAnonymous then table
   else table.insert (ns ++ name) ((key,d) :: table.getD (ns ++ name) [])
 
-/-- Build only a declaration index, without realizing any time slice.
-Repeated local names need explicit disambiguation outside their sentence. -/
-private def definitions (articles : List (Article E Label Bindings)) : Definitions := Id.run do
+private structure Export (E : Type) where
+  key : ProvisionId
+  name : Lean.Name
+  domain : Edition.EditionOrdinals E
+  scope : Interval
+
+private abbrev Exports (E : Type) := Std.TreeMap Lean.Name (List (Export E)) Lean.Name.cmp
+
+private def Interval.intersect (w v : Interval) : Interval :=
+  ⟨max w.first v.first, min w.last v.last⟩
+
+/-- Visit static rows once, right to left. A parent precedes its children
+in this traversal, so every export receives the intersection of its own
+and its ancestors' windows. No edition trees are forced. -/
+private def declarations (articles : List (Article E Label Bindings)) :
+    Except Failure (Definitions × Exports E) := do
   let mut table : Definitions := {}
+  let mut exports : Exports E := {}
   for a in articles do
     for sentence in a.sentences do
       let key := a.key sentence.owner
-      for r in sentence.rows do
+      let mut pending := [(a.scope.intersect sentence.scope, 1)]
+      for r in sentence.rows.reverse do
+        let (parent,count) :: rest := pending | throw .invalidTree
+        pending := if count == 1 then rest else (parent,count-1) :: rest
+        let active := r.window.map parent.intersect |>.getD parent
+        if let .branch n := r.row.shape then
+          if n == 0 then throw .invalidTree
+          pending := (active,n) :: pending
+        for name in r.row.exports do
+          let entry : Export E := ⟨key,name,a.domain,active⟩
+          exports := exports.insert name (entry :: exports.getD name [])
+          if !a.symbols.isAnonymous && !a.symbols.isPrefixOf name then
+            let qualified := a.symbols ++ name
+            exports := exports.insert qualified (entry :: exports.getD qualified [])
         for binding in r.row.value.getD [] do
           if let some name := binding.declaration then
             table := table.addBinding key a.symbols name (.atom binding)
         for link in r.row.grammar.references do
           if let .alias name target view := link then
             table := table.addBinding key a.symbols name (.alias target view)
-  return table
+      if !pending.isEmpty then throw .invalidTree
+  return (table,exports)
+
+private def destinations (exports : Exports E) (edition : E) (name : Lean.Name) :
+    List (ProvisionId × Lean.Name) :=
+  ((exports.getD name []).filterMap fun e =>
+    if (e.domain.ordinal? edition).any e.scope.contains then some (e.key,e.name) else none).eraseDups
 
 private def resolveAtom (table : Definitions) (caller : ProvisionId) (name : Lean.Name)
     (visited : Std.TreeSet Lean.Name Lean.Name.cmp) : Nat → Except Failure SourcePayloadBinding
@@ -250,8 +283,14 @@ def registry (reference : E → Option Edition.Reference)
     Except Failure (Registry E) := do
   let first :: _ := articles | throw .missingEvidence
   unless articles.all (·.instrument == first.instrument) do throw .wrongSource
-  let db ← register reference corpus (← articles.mapM (·.entries pin)).flatten targets
-  let table := definitions articles
+  let (table,exports) ← declarations articles
+  let resolve := fun key edition name =>
+    let localTargets := destinations exports edition name
+    let explicit := targets key edition name
+    if explicit.isEmpty then localTargets
+    else if localTargets.isEmpty || explicit == localTargets then explicit
+    else localTargets ++ explicit
+  let db ← register reference corpus (← articles.mapM (·.entries pin)).flatten resolve
   return {db with model := resolveDefinition table}
 
 section Legal

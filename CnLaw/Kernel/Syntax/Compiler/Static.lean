@@ -165,10 +165,12 @@ private def row (tag : Ident) (marks : Array Ident) (shape : Term) (f : Fields)
     (group : Option ConditionGrouping := none) : MacroM Term := do
   let pos ← if tag.getId == `S then `(PhraseStructure.Cat.S)
     else `(PhraseStructure.Cat.lex $(mkIdentFrom tag (`UD.UPOS ++ tag.getId)))
-  let (exceptionMarks, syntaxMarks) := marks.partition (·.getId == `exception)
+  let (exceptionMarks, syntaxMarks) := marks.partition (fun m => [`exception,`independent].contains m.getId)
   if !exceptionMarks.isEmpty && (tag.getId != `S || exceptionMarks.size != 1) then
-    Macro.throwErrorAt tag "exception requires one actual clause"
-  let edge ← if exceptionMarks.isEmpty then `(Use.premise) else `(Use.exception)
+    Macro.throwErrorAt tag "one scope role requires one actual clause"
+  let edge ← match (exceptionMarks[0]? : Option Ident) with
+    | none => `(Use.premise)
+    | some m => if m.getId == `exception then `(Use.exception) else `(Use.independent)
   let (links, roleMarks) := syntaxMarks.partition fun m => [`conditional,`purpose,`contrast].contains m.getId
   if links.size > 1 then Macro.throwErrorAt tag "multiple governing relations"
   let linking ← match (links[0]? : Option Ident) with
@@ -370,7 +372,7 @@ private partial def emit (domain : Term) (owner : Name) (raw : TSyntax `articleI
   | `(articleIndentedLine| | $tag:ident $text:str $[. $d:ident]? , $note:term) =>
     leaf tag text d (← annotations owner {} note)
   | `(articleIndentedLine| | $tag:ident $text:str $[. $d:ident]? $[export_term $id:ident]? => $body:term) =>
-    leaf tag text d (← payload owner { exports := id.toArray.map (fun n => owner ++ n.getId) } body)
+    leaf tag text d (← payload owner { exports := id.toArray.map (fun n => exportName owner n.getId) } body)
   | `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $[$window:articleNodeWindow]? $specs:articlePhraseExport* $children:articleIndentedLine* $[, $note:term]?) =>
     let mut f ← specs.foldlM (fun acc spec => specField domain owner acc spec) {}
     if let some n := note then f ← annotations owner f n
