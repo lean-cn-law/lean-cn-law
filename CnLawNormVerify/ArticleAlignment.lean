@@ -41,8 +41,15 @@ def compareRecord (snapshot : Snapshot) (source : SourceText) (expected : Norm) 
     else if expected == actual then .agrees else .differs
   | _ => .unavailable
 
-def textOf {s : Selected db key} (c : Cursor s) : String :=
-  String.ofList ((s.record.tree.index.text.toList.drop c.node.first).take (c.node.stop - c.node.first))
+/-- Postorder makes the selected subtree contiguous. Visit its tokens only,
+without allocating a character list for the entire sentence per field. -/
+def textOf {s : Selected db key} (c : Cursor s) : String := Id.run do
+  if let .token word := c.node.row.shape then return word
+  let mut pieces := []
+  for i in [c.node.start:c.id] do
+    let some node := s.record.tree.index.nodes[i]? | return ""
+    if let .token word := node.row.shape then pieces := word :: pieces
+  return String.join pieces.reverse
 
 /-- Simple predication only admits one nominal subject, one verbal or
 adjectival predicate and an optional unmarked punctuation token. -/

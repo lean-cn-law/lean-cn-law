@@ -38,6 +38,12 @@ private def checks : Bool := Id.run do
   let .ok db := registry (some ∘ reference)
     (fun id ref => if id == key then some (pin (ref == reference true)) else none)
     (fun id e => if id == key then some (pin e) else none) [demo] | return false
+  let .ok selected := select db key (.unique false (reference false)) | return false
+  let mut words := []
+  for i in [:selected.record.tree.index.nodes.size] do
+    let some c := Cursor.at? selected i | return false
+    words := textOf c :: words
+  unless words.reverse == ["甲", "做", "乙", "做乙", "。", "甲做乙。"] do return false
   let review : Review Bool :=
     ⟨db,false,reference false,pin false,`claim,[`claim.duty],.duty,simplePredication⟩
   let real := snapshot [sample]
