@@ -19,6 +19,6 @@
 
 **适用说明。** 第324条三款分别对应故意损毁文物罪（两档法定刑，互斥）、故意损毁名胜古迹罪（要求情节严重）与过失损毁文物罪（要求造成严重后果）；有期徒刑月数依第45条与第99条核定（6–36 / 36–120 / 6–60）。所有模型均给出 `.established` 与 `.negated` 双充要刻画（#3066），二者合起来穷尽三值。以上不作为立法缺陷定性。
 
-**验证。** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.DamagingCulturalRelicsCrime`；`python scripts/check_semantics_conformance.py --base origin/main`（本模块 0 项架构问题）；`python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/DamagingCulturalRelicsCrime.lean --check-downstream`（生成 24 个候选：24 有效、0 无效；拦截 24/24，存活 0 个）。公开定理 `#print axioms` 仅依赖 `propext`、`Classical.choice`、`Quot.sound`。
+**验证。** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.DamagingCulturalRelicsCrime`；`python scripts/check_semantics_conformance.py --base origin/main`（本模块 0 项架构问题）；`python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/DamagingCulturalRelicsCrime.lean --check-downstream`（本地从 83 个候选变异中抽取 24 个，全部有效且全部检出）。公开定理 `#print axioms` 仅依赖 `propext`、`Classical.choice`、`Quot.sound`。
 
 **法源引文核验。** 本模块全部引文逐字核对自 `corpus/national/cn_08_001/articles/第324条.md`、`第045条.md`、`第099条.md`；全国覆盖登记见 [`data/semantic_coverage/criminal-damaging-cultural-relics.json`](../../../data/semantic_coverage/criminal-damaging-cultural-relics.json)。

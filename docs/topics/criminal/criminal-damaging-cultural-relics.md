@@ -34,5 +34,5 @@
 - `lake build CnLaw.Semantics.Criminal.GeneralProvisions.DamagingCulturalRelicsCrime`：通过。
 - `python scripts/check_semantics_conformance.py --base origin/main`：本模块 0 项架构问题。
 - 每个模型均给出 `.established` 与 `.negated` 双充要刻画（`*_negated_iff`），二者合起来穷尽三值。
-- `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/DamagingCulturalRelicsCrime.lean --check-downstream`：生成 24 个候选（24 有效、0 无效），拦截 24/24，存活 0 个。
+- `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/DamagingCulturalRelicsCrime.lean --check-downstream`：本地从 83 个候选变异中抽取 24 个，全部有效且全部检出。
 - 公开定理的 `#print axioms` 仅使用 `propext`、`Classical.choice`、`Quot.sound`。

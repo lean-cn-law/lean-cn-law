@@ -34,5 +34,5 @@ Article 324 of the Criminal Law provides: intentionally damaging a precious cult
 - `lake build CnLaw.Semantics.Criminal.GeneralProvisions.DamagingCulturalRelicsCrime` passes.
 - `python scripts/check_semantics_conformance.py --base origin/main` reports 0 structural issues for this module.
 - Every model has both `.established` and `.negated` characterizations (`*_negated_iff`); together they exhaust the three values.
-- `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/DamagingCulturalRelicsCrime.lean --check-downstream` generated 24 candidates (24 valid, 0 invalid), killed 24/24 and left 0 survivors.
+- `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/DamagingCulturalRelicsCrime.lean --check-downstream` selected 24 of 83 candidate mutations locally. All 24 were valid and all were detected.
 - `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
