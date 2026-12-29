@@ -22,7 +22,8 @@ formalized_article article14
           syntaxRef := some `productivityMainSubject }
     | ADP .adjunction .advcl
       -- AI 层级原文：介词短语·修饰｜通过提高劳动者的积极性和技术水平，推广先进的科学技术，完善经济管理体制和企业经营管理制度，实行各种形式的社会主义责任制，改进劳动组织
-      | ADP "通过", { explanation := "措施与其实际限定证据共同核对，不以政策目标代替措施。" }
+      | ADP "通过" => model instrumentRole : ArgumentStructure.ThetaRole := .instrument =>
+          { explanation := "措施与其实际限定证据共同核对，不以政策目标代替措施。" }
       | VERB .xcomp as measures
         -- AI 层级原文：动词短语｜提高劳动者的积极性和技术水平，推广先进的科学技术，完善经济管理体制和企业经营管理制度，实行各种形式的社会主义责任制，改进劳动组织
         | VERB  -- AI 层级原文：动词短语｜提高劳动者的积极性和技术水平
@@ -131,10 +132,10 @@ formalized_article article14
                   { explanation := "这里指劳动的组织安排，不代表一个具体法人。" }
         , { description := "五个措施的同一隐含主体受本句国家主体控制。", controlledSubject := true }
     | PUNCT "，"
-    | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜以不断提高劳动生产率和经济效益
-      | ADP "以",
+    | ADP .adjunction .advcl  -- AI 层级原文：介词短语·修饰｜以不断提高劳动生产率和经济效益
+      | ADP "以" => model goalRole : ArgumentStructure.ThetaRole := .goal =>
             { explanation := "保留「以」引出的目的与主谓语的区别；只有显式竞争读法才可把末项纳入目的。" }
-      | VERB  -- AI 层级原文：动词短语｜不断提高劳动生产率和经济效益
+      | VERB .xcomp  -- AI 层级原文：动词短语｜不断提高劳动生产率和经济效益
         | ADV "不断" =>
             model continuously : ObjectId :=
               ⟨"cn.constitution.art14.continuously"⟩ =>
@@ -142,8 +143,8 @@ formalized_article article14
         | VERB "提高" =>
             model increaseResults : ObjectId := ⟨"cn.constitution.art14.increaseProductivityResults"⟩ =>
               { explanation := "用于目的从句，支配生产率和经济效益，不是第一项手段中的提高。" }
-        | NOUN as aims  -- AI 层级原文：名词短语｜劳动生产率和经济效益
-          | NOUN export_term laborProductivityTerm model rateAim : ObjectId := developProductivity.productivity  -- AI 层级原文：名词短语｜劳动生产率
+        | NOUN .obj as aims  -- AI 层级原文：名词短语｜劳动生产率和经济效益
+          | NOUN export_term laborProductivityTerm  -- AI 层级原文：名词短语｜劳动生产率
             | NOUN "劳动" =>
                 model workProductivity := developProductivity.workOrganized =>
                   { explanation := "限定生产率具体量度劳动。" }
@@ -151,7 +152,7 @@ formalized_article article14
                 model productivity : ObjectId := ⟨"cn.constitution.art14.productivity"⟩ =>
                   { explanation := "目的之一，劳动生产率与后项经济效益不等同。" }
           | CCONJ "和", { explanation := "提高同时指向两个指标。" }
-          | NOUN .conj export_term economicBenefitTerm model benefitAim : ObjectId := developProductivity.economicBenefit  -- AI 层级原文：名词短语｜经济效益
+          | NOUN .conj export_term economicBenefitTerm  -- AI 层级原文：名词短语｜经济效益
             | NOUN "经济" =>
                 model benefitEconomicDomain := publicOwnershipFoundation.economicDomain =>
                   { explanation := "限定效益的领域，不推定其他效益。" }
@@ -165,7 +166,7 @@ formalized_article article14
       | VERB "发展" =>
           model developMain : ObjectId := ⟨"cn.constitution.art14.developProductiveForces"⟩ =>
             { explanation := "默认主谓语；不同于目的从句中的提高。" }
-      | NOUN export_term productiveForcesTerm  -- AI 层级原文：名词短语｜社会生产力
+      | NOUN .obj export_term productiveForcesTerm  -- AI 层级原文：名词短语｜社会生产力
         | NOUN "社会" =>
             model socialScope : ObjectId := ⟨"cn.constitution.art14.socialProductionScope"⟩ =>
               { explanation := "限定生产力的层面，不把个人产量直接当成社会生产力。" }
@@ -203,7 +204,7 @@ formalized_article article14
   | S improveLiving source 14 "3"
     -- AI 层级原文：句子｜国家合理安排积累和消费，兼顾国家、集体和个人的利益，在发展生产的基础上，逐步改善人民的物质生活和文化生活。
     | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state => { explanation := "三个政策分支的共同主体。" }
-    | VERB
+    | VERB model policyGoal : NKind := .purpose
       -- AI 层级原文：动词短语｜合理安排积累和消费，兼顾国家、集体和个人的利益，在发展生产的基础上，逐步改善人民的物质生活和文化生活
       | VERB as arrangement  -- AI 层级原文：动词短语｜合理安排积累和消费
         | ADV "合理" .advmod =>
@@ -247,7 +248,8 @@ formalized_article article14
         , { description := "三类利益都纳入兼顾，不得仅凭并列顺序推出优先级。" }
       | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜在发展生产的基础上，逐步改善人民的物质生活和文化生活
-        | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜在发展生产的基础上
+        | ADP .adjunction .obl condition productionBasis  -- AI 层级原文：介词短语·修饰｜在发展生产的基础上
+          , { adjunctDistribution := .distributive }
           | ADP "在", { explanation := "与上共同标出只限定改善生活的生产基础。" }
           | NOUN .obl  -- AI 层级原文：名词短语｜发展生产的基础
             | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜发展生产的
@@ -307,11 +309,10 @@ formalized_article article14
         | VERB "健全" .conj =>
             model improveSystem : ObjectId := ⟨"cn.constitution.art14.completeSocialSecurity"⟩ =>
               { explanation := "健全针对同一制度，建立了不等于健全。" }
-      | NOUN model adequacy  -- AI 层级原文：名词短语｜同经济发展水平相适应的社会保障制度
-        | VERB .adjunction as standard  -- AI 层级原文：动词短语·修饰｜同经济发展水平相适应的
-          | ADP .adjunction as reference  -- AI 层级原文：介词短语·修饰｜同经济发展水平
-            | ADP "同" =>
-                model compareLevel : ObjectId := ⟨"role.reference"⟩ =>
+      | NOUN .obj  -- AI 层级原文：名词短语｜同经济发展水平相适应的社会保障制度
+        | VERB .adjunction .acl as standard  -- AI 层级原文：动词短语·修饰｜同经济发展水平相适应的
+          | ADP .adjunction .obl as reference  -- AI 层级原文：介词短语·修饰｜同经济发展水平
+            | ADP "同",
                   { explanation := "以经济发展水平为社会保障制度的适配参照，不以适配事实决定建制义务。" }
             | NOUN .obl  -- AI 层级原文：名词短语｜经济发展水平
               | NOUN "经济" .compound =>

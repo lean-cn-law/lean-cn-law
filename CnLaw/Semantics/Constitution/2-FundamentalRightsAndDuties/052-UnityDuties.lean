@@ -15,7 +15,6 @@ formalized_article article52
   retained_from .enacted1982
   where
   | S maintainUnity source 52 "1"  -- AI 层级原文：句子｜中华人民共和国公民有维护国家统一和全国各民族团结的义务。
-    model maintenance
     | NOUN .nsubj condition citizen  -- AI 层级原文：名词短语｜中华人民共和国公民
       | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as country =>
           { explanation := "限定义务主体的国籍。" }
@@ -32,7 +31,7 @@ formalized_article article52
                 model maintain : ObjectId := ⟨"cn.constitution.art52.maintain"⟩ =>
                   { explanation := "同时支配国家统一和全国各民族团结。" }
             | NOUN .obj  -- AI 层级原文：名词短语｜国家统一和全国各民族团结
-              | NOUN export_term nationalUnityTerm as nationalUnity : (PropertyAttribution ObjectId ObjectId)  -- AI 层级原文：名词短语｜国家统一
+              | NOUN export_term nationalUnityTerm as nationalUnity  -- AI 层级原文：名词短语｜国家统一
                 | NOUN "国家" .nmod =>
                     model state := stateNature.subject =>
                       { explanation := "统一所指的国家，沿用第一条的国家主体。" }

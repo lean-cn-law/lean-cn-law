@@ -15,8 +15,7 @@ formalized_article article17
   where
   | S economicAutonomy source 17 "1"
     -- AI 层级原文：句子｜集体经济组织在接受国家计划指导和遵守有关法律的前提下，有独立进行经济活动的自主权。
-    model autonomyRight
-    | NOUN .nsubj condition organization export_term collectiveOrganizationTerm  -- AI 层级原文：名词短语｜集体经济组织
+    | NOUN .nsubj condition collectiveCharacter export_term collectiveOrganizationTerm  -- AI 层级原文：名词短语｜集体经济组织
       | ADJ "集体" .amod =>
           model collectiveCharacter : ObjectId := ⟨"cn.constitution.art17.collectiveCharacter"⟩ =>
             { explanation := "限定组织的集体性质，不要求是第八条的农村组织。" }
@@ -108,8 +107,9 @@ formalized_article article17
         | VERB model democracy : NKind := .duty  -- AI 层级原文：动词短语｜依照法律规定实行民主管理
           | ADP .adjunction .obl through .amended1988
             -- AI 层级原文：介词短语·修饰｜依照法律规定
-            | ADP "依照",
-                { explanation := "旧版直接限定实行民主管理。", value := .term democraticGovernance.oldLaw }
+            , { adjunctDistribution := .distributive }
+            | ADP "依照" => model oldBasisMarker : NormativeBasis := .sourceRequired =>
+                { explanation := "旧版直接限定实行民主管理。" }
             | NOUN .obl  -- AI 层级原文：名词短语｜法律规定
               | NOUN "法律" .nmod =>
                   model oldStatute : ObjectId := ⟨"cn.constitution.art17.managementStatute"⟩ =>
@@ -132,6 +132,7 @@ formalized_article article17
       | S .conj
         | VERB
           | ADP .adjunction .obl through .amended1988  -- AI 层级原文：介词短语·修饰｜由它的全体劳动者
+            , { adjunctDistribution := .distributive }
             | ADP "由" => model actorRole : ArgumentStructure.ThetaRole := .agent =>
                 { explanation := "旧版明确后续行为由该组织的全体劳动者实施。" }
             | NOUN .obl  -- AI 层级原文：名词短语｜它的全体劳动者
@@ -150,13 +151,14 @@ formalized_article article17
           | ADP .adjunction .obl retained_from .amended1993
             -- AI 层级原文：介词短语·修饰｜依照法律规定
             , { description := "新版「依照法律规定」的可比较修饰范围。"
+                adjunctDistribution := .distributive
                 syntaxCandidates := [{
                   key := some `personnelOnly
                   fromTargets := [`collectiveOperations]
                   target := `personnelOperations
                   reason := "近接「选举和罢免」允许较窄读法；默认把两个并列谓语都放入同一修饰范围。" }] }
-            | ADP "依照",
-                { explanation := "新版限定后续人事行为，是否及于重大问题按句法读法选择。", value := .term democraticGovernance.newLaw }
+            | ADP "依照" => model decisionBasisMarker : NormativeBasis := .sourceRequired =>
+                { explanation := "新版限定后续人事行为，是否及于重大问题按句法读法选择。" }
             | NOUN .obl  -- AI 层级原文：名词短语｜法律规定
               | NOUN "法律" .nmod =>
                   model newStatute : ObjectId := ⟨"cn.constitution.art17.decisionStatute"⟩ =>

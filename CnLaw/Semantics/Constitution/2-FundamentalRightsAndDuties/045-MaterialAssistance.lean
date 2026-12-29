@@ -17,7 +17,6 @@ formalized_article article45
   where
   | S materialAssistance source 45 "1"
     -- AI 层级原文：句子｜中华人民共和国公民在年老、疾病或者丧失劳动能力的情况下，有从国家和社会获得物质帮助的权利。
-    model rightToAssistance
     | NOUN .nsubj condition citizen  -- AI 层级原文：名词短语｜中华人民共和国公民
       | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as country =>
           { explanation := "按我国公民身份取证。" }
@@ -39,7 +38,7 @@ formalized_article article45
               | NOUN "疾病" =>
                   model illness : ObjectId := ⟨"cn.constitution.art45.illness"⟩ =>
                   { explanation := "疾病是一项独立情形，不要求同时年老。" }
-            | CCONJ "或者", { explanation := "三项择一，不要求共同成立。", value := .term materialAssistance.rightToAssistance }
+            | CCONJ "或者", { explanation := "三项择一，不要求共同成立。" }
             | VERB .conj  -- AI 层级原文：动词短语｜丧失劳动能力
               | VERB "丧失" =>
                   model lost : ObjectId := ⟨"cn.constitution.art45.lost"⟩ =>

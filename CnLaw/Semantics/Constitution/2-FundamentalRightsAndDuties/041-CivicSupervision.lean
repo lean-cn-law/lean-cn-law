@@ -23,7 +23,7 @@ formalized_article article41
           use_term protectListedOwnership.citizenTerm =>
             model holder := protectListedOwnership.citizen =>
               { explanation := "沿用公民身份术语。" }
-    | VERB model criticismRule  -- AI 层级原文：动词短语｜对于任何国家机关和国家工作人员，有提出批评和建议的权利
+    | VERB as criticismRule  -- AI 层级原文：动词短语｜对于任何国家机关和国家工作人员，有提出批评和建议的权利
       | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜对于任何国家机关和国家工作人员
         | ADP "对于", { explanation := "批评和建议的对象。", value := .term oversight.targets }
         | NOUN .obl  -- AI 层级原文：名词短语｜任何国家机关和国家工作人员
@@ -59,7 +59,7 @@ formalized_article article41
               { identity := ⟨"cn.constitution.art41.criticismEntitlement"⟩, kind := .right } =>
               { explanation := "批评或建议的权利。" }
     | PUNCT "；"
-    | VERB model filingRule
+    | VERB as filingRule
       -- AI 层级原文：动词短语｜对于任何国家机关和国家工作人员的违法失职行为，有向有关国家机关提出申诉、控告或者检举的权利
       | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜对于任何国家机关和国家工作人员的违法失职行为
         | ADP "对于", { explanation := "申诉等针对所述行为。", value := .term oversight.conduct }

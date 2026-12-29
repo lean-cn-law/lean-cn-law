@@ -16,7 +16,6 @@ formalized_article article56
   retained_from .enacted1982
   where
   | S taxation source 56 "1"  -- AI 层级原文：句子｜中华人民共和国公民有依照法律纳税的义务。
-    model taxRule
     | NOUN .nsubj condition citizen  -- AI 层级原文：名词短语｜中华人民共和国公民
       | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as country =>
           { explanation := "限定公民身份。" }

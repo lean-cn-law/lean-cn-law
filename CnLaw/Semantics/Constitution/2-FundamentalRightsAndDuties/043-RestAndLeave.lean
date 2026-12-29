@@ -15,7 +15,6 @@ formalized_article article43
   retained_from .enacted1982
   where
   | S rightToRest source 43 "1"  -- AI 层级原文：句子｜中华人民共和国劳动者有休息的权利。
-    model entitlement
     | NOUN .nsubj condition worker  -- AI 层级原文：名词短语｜中华人民共和国劳动者
       | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as country =>
           { explanation := "劳动者所属范围，不附加国籍或职工身份条件。" }

@@ -70,7 +70,7 @@ formalized_article article21
               model supportFacilities : ObjectId := ⟨"cn.constitution.art21.supportFacilities"⟩ =>
                 { explanation := "与鼓励共用举办设施的从句。" }
         | S .ccomp model support := NKind.purpose  -- AI 层级原文：从句｜农村集体经济组织、国家企业事业组织和街道组织举办各种医疗卫生设施
-          | NOUN .any model providerAlternative  -- AI 层级原文：名词短语｜农村集体经济组织、国家企业事业组织和街道组织
+          | NOUN .any  -- AI 层级原文：名词短语｜农村集体经济组织、国家企业事业组织和街道组织
             | NOUN condition ruralOrganization use_term boundedRuralRights.ruralCollectiveOrganizationTerm  -- AI 层级原文：名词短语｜农村集体经济组织
               | ADJ "农村" =>
                   model ruralScope := ruralOperatingSystem.ruralScope =>
@@ -101,7 +101,7 @@ formalized_article article21
                 | NOUN "组织" =>
                     model stateInstitution := encourageSocialEducation.stateInstitution =>
                       { explanation := "第二类组织承接第十九条的范围。" }
-            | CCONJ "和", { explanation := "三类举办主体任选其一，非要求共同举办。", value := .term promotePublicHealth.providerAlternative }
+            | CCONJ "和", { explanation := "三类举办主体任选其一，非要求共同举办。" }
             | NOUN .conj condition streetOrganization export_term streetOrganizationsTerm  -- AI 层级原文：名词短语｜街道组织
               | NOUN "街道" =>
                   model streetScope : ObjectId := ⟨"cn.constitution.art21.streetScope"⟩ =>

@@ -253,7 +253,7 @@ formalized_article article19
           model encourage : ObjectId := ⟨"cn.constitution.art19.encourageLegalEducation"⟩ =>
             { explanation := "鼓励是政策规范效果，不能当作准入许可。" }
       | S .ccomp model support := NKind.purpose  -- AI 层级原文：从句｜集体经济组织、国家企业事业组织和其他社会力量依照法律规定举办各种教育事业
-        | NOUN .any model providerAlternative  -- AI 层级原文：名词短语｜集体经济组织、国家企业事业组织和其他社会力量
+        | NOUN .any  -- AI 层级原文：名词短语｜集体经济组织、国家企业事业组织和其他社会力量
           | NOUN condition collectiveOrganization use_term economicAutonomy.collectiveOrganizationTerm  -- AI 层级原文：名词短语｜集体经济组织
             | ADJ "集体" =>
                 model collectiveCharacter := economicAutonomy.collectiveCharacter =>
@@ -281,7 +281,7 @@ formalized_article article19
               | NOUN "组织" =>
                   model stateInstitution : ObjectId := ⟨"cn.constitution.art19.stateInstitution"⟩ =>
                     { explanation := "国家企业事业组织是第二类办学主体。" }
-          | CCONJ "和", { explanation := "举办者按类别分别认定，符合其中一类即可。", value := .term encourageSocialEducation.providerAlternative }
+          | CCONJ "和", { explanation := "举办者按类别分别认定，符合其中一类即可。" }
           | NOUN .conj condition otherSocial  -- AI 层级原文：名词短语｜其他社会力量
             | ADJ "其他" =>
                 model otherCategory : ObjectId := ⟨"cn.constitution.art19.otherSocialEducationProviders"⟩ =>
