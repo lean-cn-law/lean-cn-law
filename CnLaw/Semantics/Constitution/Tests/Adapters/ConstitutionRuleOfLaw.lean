@@ -94,6 +94,7 @@ def superior (root : Cursor s) (kind : NKind) : Option Norm := do
     second.node.row.grammar.dependency == some .amod &&
     second.identity == some (id5 "localScope") &&
     oblique.node.row.grammar.dependency == some .obl &&
+    (← verb.head).id == action.id && action.node.row.grammar.dependency.isNone &&
     constitution.identity == some (id5 "constitution") &&
     modal.modality == some .prohibition && action.identity == some (id5 "constitutionalConflict"))
   let heads ← group.members.mapM (·.nominalHead.toOption)
@@ -189,7 +190,7 @@ def unity : CheckedSentence.Binding Edition :=
 
 def supremacy : CheckedSentence.Binding Edition :=
   ⟨article5,reviewed2018 inputs article5 `constitutionalSupremacy
-    [`constitutionalSupremacy.modality,`constitutionalSupremacy.rule] .prohibition superior⟩
+    [`constitutionalSupremacy.modality] .prohibition superior⟩
 
 def compliance : CheckedSentence.Binding Edition :=
   ⟨article5,reviewed2018 inputs article5 `complianceDuty
@@ -197,12 +198,12 @@ def compliance : CheckedSentence.Binding Edition :=
 
 def pursuit : CheckedSentence.Binding Edition :=
   ⟨article5,reviewed2018 inputs article5 `accountability
-    [`accountability.modality,`accountability.rule] .duty pursue
+    [`accountability.modality] .duty pursue
     (.discrepancy .penalty "违反宪法和法律的行为")⟩
 
 def privilege : CheckedSentence.Binding Edition :=
   ⟨article5,reviewed2018 inputs article5 `noPrivilege
-    [`noPrivilege.modality,`noPrivilege.rule] .prohibition noExemption⟩
+    [`noPrivilege.modality] .prohibition noExemption⟩
 
 #guard governance.describe.isSome
 #guard unity.describe.isSome
