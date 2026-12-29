@@ -1,477 +1,193 @@
 -- @audit-tag terminology
-import CnLaw.Kernel.Interpretation.ParentTransport
-import CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans
+import CnLaw.Kernel.Syntax.Reference.Selected
+import CnLaw.Kernel.Syntax.Tree.Attachments
+import CnLaw.Kernel.Syntax.Tree.Powers
+import CnLaw.Semantics.Constitution.History
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Shared.ActionVocabulary
 
-/-! AI: Source-node discovery and occurrence-bound interpretation models. -/
+/-! Source discovery is independent of the printed name of the Lean module.
+SelectedTerms checks token offsets, segmented names and reuse. SelectedAttachments
+checks the two alternative parses. InterpretationEvidence checks external proposals
+and difference witnesses. Here the actual first article binds them to its sources. -/
 namespace CnLaw.TerminologyCatalogueChecks
-open CnLaw.Syntax
-open CnLaw.LegalModel
+open CnLaw.Syntax CnLaw.Syntax.Static CnLaw.LegalModel CnLaw.Objects
+open CnLaw.Semantics.Constitution GeneralPrinciple CnLaw.TemporalValidity
 
-#guard ((Terminology.lookup terminology_index "工农联盟").map fun (term, options) =>
-  (term.tokenCount, options.length)) == [(3, 0)]
-
-#guard ["工人阶级", "工农联盟", "组织", "个人"].all fun text =>
-  match Terminology.lookup terminology_index text with
-  | [(_, offers)] => offers.isEmpty
-  | _ => false
-
-#guard ((Terminology.lookup terminology_index "社会主义").map fun (term, options) =>
-  (term.tokenCount, options.length)) == [(1, 3)]
-
--- AI: The first-para reference is the sole unmarked reading at this node.
-open CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.StateInstitutions in
-#guard (fundamentalSystem.socialismInterpretations.selected? none).any
-  (fun choice => choice.key == `article1SocialismFromFirst)
-
-open CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.StateInstitutions in
-#guard (fundamentalSystem.socialismInterpretations.selected? (some `article1SocialismGeneral)).any
-  (fun choice => choice.key == `article1SocialismGeneral)
-
-#guard ((NodeCompetition.Alternatives.named ("甲", 1) ("乙", 2)).selected? none).isNone
-
-open CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.StateInstitutions in
-#guard fundamentalSystem.socialismInterpretationsCompetition.problems.isEmpty
-open CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.StateInstitutions in
-#guard
-  let sources := fundamentalSystem.socialismInterpretationsCompetition.sources
-  sources.size == 3 && sources.all (·.fragment.isSome)
-
-
-open CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.StateInstitutions in
-#guard ((article1 .enacted1982).any fun row =>
-  row.tree.tree.subtrees.any fun node =>
-    String.join (Tree.tokens node) == "社会主义" &&
-    (node.value.cat.review.bind (·.model)) == some fundamentalSystem.socialismInterpretationsCompetition.node &&
-    (node.value.cat.review.map (·.description)) == some "本句对「社会主义」的竞争解释。")
-
-open CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.StateInstitutions in
-#guard (fundamentalSystem.socialismInterpretationsCompetition.sources.filter fun proof =>
-  proof.right == `article1SocialismFromFirst).map (·.left) ==
-  #[`article1SocialismGeneral, `article1SocialismAtDate]
-
-
-open CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.StateInstitutions in
-#guard (fundamentalSystem.syntax.components.find?
-    (fun row => row.text == "社会主义")).any
-  (fun row => row.category == "classificationCriterion")
-
--- AI: The authored first clause must retain a resolved review at each leaf.
-open CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.StateInstitutions
-#guard ((Terminology.lookup terminology_index "社会主义").flatMap fun (_, offers) =>
-  offers.map (·.1.declaration)).contains `article1SocialismFromFirst
-
-#guard ((Terminology.lookup terminology_index "社会主义制度").map fun (entry, offers) =>
-  (entry.term, entry.interpretationSources, offers.length)) ==
-    [(fundamentalSystem.socialistSystemTerm, [stateNature.socialismTerm], 0)]
-
-#guard ((Terminology.lookup terminology_index "社会主义").flatMap fun (_, offers) =>
-  offers.map (·.1.proposal)).all (fun proposal => !proposal.startsWith "非默认：")
-
--- The editor's actual terminology lookup must carry the exact required
--- sentence, not merely its edition, paragraph or date window.
-private def datedSocialismOffers :=
-  (Terminology.lookup terminology_index "社会主义").flatMap fun (_, offers) =>
-    offers.filterMap fun (o, _) =>
-      if o.declaration == `article1SocialismAtDate then some o else none
-#guard datedSocialismOffers.length == 1
-#guard datedSocialismOffers.all fun o => o.requiredContext.any fun context =>
-  decide (context.source = (partyLeadership.model Unit).reading.source) &&
-  !context.activeOn 20180310 && context.activeOn 20180311 &&
-  let other := CnLaw.Semantics.Constitution.editionFamily.source .amended2018 1 "2" "禁止任何组织或者个人破坏社会主义制度。"
-  let swapped := { context with source := other }
-  decide (context.source.provision = swapped.source.provision) &&
-  swapped.activeOn 20180311 && !swapped.admittedIn context.source [context.source]
-
--- The prohibition's object refers to the existing term and model owner,
--- without declaring new interpretations at the citing node.
-#guard prohibitUndermine.termEntries.get.any (fun entry =>
-  entry.term == fundamentalSystem.socialistSystemTerm &&
-  !entry.declaresTerm && entry.models.isEmpty &&
-  entry.interpretationSources.isEmpty)
-
-#guard (fundamentalSystem.socialismInterpretations.selected? none).any
-  (fun candidate => candidate.key == `article1SocialismFromFirst)
-
-example : prohibitUndermine.systemReading none =
-    (fundamentalSystem.socialismInterpretations.selected? none).map
-      (fun candidate => candidate.interpret fundamentalSystem.model.reading) := rfl
-
-example : prohibitUndermine.systemReading (some `article1SocialismGeneral) =
-    some (fundamentalSystem.socialismInterpretations.first.interpret
-      fundamentalSystem.model.reading) := rfl
-
-example : prohibitUndermine.systemReading (some `article1SocialismAtDate) =
-    some (fundamentalSystem.socialismInterpretations.second.interpret
-      fundamentalSystem.model.reading) := rfl
-
-#guard (prohibitUndermine.systemReading (some `notDeclared)).isNone
-
--- This file is an independent consumer of the Article 1 exports.
-private def organizationReference (term : Terminology.TermId) (text : String) : ClauseTree Unit :=
-  use_term term => .word { text, category := "", explanation := "", value := () }
-
-private def referencesOrganization (term : Terminology.TermId) (spelling : String) : Bool :=
-  (organizationReference term spelling |>.termEntries source.source 0).2.any fun row =>
-    row.term == term && !row.declaresTerm
-
-#guard referencesOrganization stateNature.prcTerm "中华人民共和国"
-#guard referencesOrganization partyLeadership.cpcTerm "中国共产党"
-
-#guard ((Terminology.lookup terminology_index "中华人民共和国").map (·.1.term)).eraseDups ==
-  [stateNature.prcTerm]
-#guard ((Terminology.lookup terminology_index "中国共产党").map (·.1.term)).eraseDups ==
-  [partyLeadership.cpcTerm]
-
--- The term still has one declaration, tied to the actual organization key.
-#guard (((Terminology.lookup terminology_index "中华人民共和国").head?.map
-    fun (entry, _) => entry.organizationKey).join) == some "cn-prc"
-#guard (((Terminology.lookup terminology_index "中国共产党").head?.map
-    fun (entry, _) => entry.organizationKey).join) == some "cn-cpc"
-
--- The source-bound adapter is compiled from the same source and OrgId owner.
-example : partyLeadership.party = partyLeadership.party.organizationId := rfl
-#guard partyLeadership.party.organizationNames.sourceTermsPresent
-#guard stateNature.subject.organizationNames.sourceTermsPresent
-
--- The state category is a source-bound OrgType, never an organization key.
-example : stateNature.category.id =
-    stateNature.category.organizationTypeId := rfl
-#guard stateNature.category.organizationNames.sourceTermsPresent
-#guard (Terminology.lookup terminology_index "国家").all
-    (fun (entry, _) => entry.organizationKey.isNone)
-
-example : fundamentalSystem.owner =
-    stateNature.subject := rfl
-
--- Review identifiers come from the source and sentence position, not a Lean name.
-private def renamedArticle := fun edition =>
-  (article1 edition).map fun sentence => { sentence with key := `renamedForTest }
-
-private def actualSyntax := article1.reviewProjection.get.sentences
-private def renamedSyntax := (Article.projectForReview renamedArticle
-  CnLaw.Semantics.Constitution.editionFamily).sentences
-
-#guard actualSyntax.length == 19
-#guard (actualSyntax.map (·.key)) == (renamedSyntax.map (·.key))
-#guard (actualSyntax.map (·.legacyDeclarationKey)) != (renamedSyntax.map (·.legacyDeclarationKey))
-#guard (actualSyntax.map (·.key)).eraseDups.length == actualSyntax.length
-#guard article1.readingProjection.get.all fun candidate =>
-  actualSyntax.any fun row => row.key == candidate.key && row.source == candidate.source
-
-example {Instant : Type} (clock : CnLaw.TemporalValidity.EditionClock Instant) :
-    (partyLeadership.feature Instant clock).participants
-      (⟨"role.actor"⟩) =
-        some partyLeadership.party := rfl
-
-example : stateNature.subject = ⟨"cn-prc"⟩ := rfl
-example : partyLeadership.party = ⟨"cn-cpc"⟩ := rfl
-
-open Lean Elab Command in
-run_cmd do
-  let env ← getEnv
-  for name in [``CnLaw.Semantics.Constitution.GeneralPrinciple.stateNature.subject,
-      ``CnLaw.Semantics.Constitution.GeneralPrinciple.partyLeadership.party] do
-    if Lean.Linter.isDeprecated env name then
-      throwError "canonical tree identity is deprecated: {name}"
-
-private abbrev firstClauseWords := stateNature.components
-#guard firstClauseWords.length == 20
-#guard firstClauseWords.all fun word => !word.explanation.trimAscii.isEmpty
--- AI: The compositional predicate remains in the tree, not a separate exported term.
-#guard !(stateNature.termEntries.get.any fun entry => entry.spelling == "社会主义国家")
-#guard stateNature.termEntries.get.any fun entry =>
-  entry.term == stateNature.socialismTerm && entry.firstToken == 17 && entry.tokenCount == 1
-#guard stateNature.termEntries.get.any fun entry =>
-  entry.term == stateNature.stateTerm && entry.firstToken == 18 && entry.tokenCount == 1
-
--- Each lexical head has a local binding. The separator inherits its typed
--- coordination from the adjacent conjunct without receiving a lexical model.
-#guard !firstClauseWords.any (fun word => match word.value with
-  | .fromSyntax => true
-  | _ => false)
-example : ((firstClauseWords.filter (·.text == "、")).map (·.value)) =
-    [.term UD.DepRel.conj] := rfl
-#guard ((firstClauseWords.filter fun word => ["阶级", "联盟"].contains word.text).filterMap
-  fun word => match word.value with
-  | .term _ => some word.text
-  | _ => none) == ["阶级", "联盟"]
-example : stateNature.workerClassHead = CnLaw.Objects.RelationClaims.Category.socialClassRef := rfl
-example : stateNature.allianceHead = (stateNature.alliance Unit).id := rfl
-example : (stateNature.alliance Unit).id.key =
-    "cn.constitution.workerPeasantAlliance" := rfl
-#guard (Terminology.lookup terminology_index "工农联盟").any fun (entry, _) =>
-  entry.term == stateNature.workerPeasantAllianceTerm &&
-  entry.firstToken == 9 && entry.tokenCount == 3
--- A fixed layout supplies actual printed locations, including later editions.
-#guard stateNature.termEntries.get.any fun entry =>
-  entry.term == stateNature.workerPeasantAllianceTerm && entry.fixedSources.any fun sources =>
-    sources.length == 6 && sources.map (·.provision.edition) == entry.recordedWindows.map Prod.fst &&
-    sources.all fun source => source.quotation == entry.source.quotation &&
-      source.provision == { entry.source.provision with edition := source.provision.edition }
-example : (stateNature.workers Unit).id.key =
-    "cn.constitution.workerClass" := rfl
-example : (stateNature.workers Int).id =
-    (stateNature.workers Unit).id := rfl
-
--- AI: The actual lexical head carries its classification system and category.
-example : stateNature.workerPersonKind = CnLaw.Objects.RelationClaims.Category.personRef := rfl
-#guard (firstClauseWords.filter fun w => w.text == "的").length == 3
-#guard ((firstClauseWords.filter fun w => w.text == "的").map (·.explanation)).eraseDups.length == 3
-#guard (firstClauseWords.find? fun w => w.text == "。").any
-  (fun w => w.explanation == "标点位于本句末尾。")
-
--- AI: The non-default attachments resolve to existing constituents and the actual separator.
-private def firstClauseSyntaxCandidates : List (String × String) :=
-  match (article1 .enacted1982).head? with
-  | none => []
-  | some row => row.tree.tree.subtrees.flatMap fun node =>
-    node.value.cat.review.toList.flatMap fun note =>
-      note.scope.filterMap fun (label, text) =>
-        if label == "句法候选（非默认）" then some (String.join (CnLaw.Syntax.Tree.tokens node), text) else none
-
-#guard firstClauseSyntaxCandidates ==
-  [("工人阶级领导的、以工农联盟为基础的人民民主专政的",
-    "「工人阶级领导的、以工农联盟为基础的人民民主专政的」也可直接修饰「国家」。本款采用与「的」相邻的「社会主义」为修饰对象。此候选不参与法律推理。"),
-   ("工人阶级领导的、以工农联盟为基础的",
-    "「工人阶级领导的」「以工农联盟为基础的」「人民民主专政的」并列修饰「国家」。" ++
-    "第1、2项之间有「、」，第二、三项之间没有同样的分隔，故前两项成组更自然。" ++
-    "这不是排除候选的规则；候选尚不参与法律推理。")]
-
-#guard ((article1 .enacted1982).head?.toList.flatMap fun row =>
-  row.tree.tree.subtrees.map fun t => String.join (CnLaw.Syntax.Tree.tokens t)).contains
-  "工人阶级领导的、以工农联盟为基础的人民民主专政的社会主义"
-
--- AI: Resolve the three instances of 的 by their actual token positions, not
--- by a character offset or a guessed attachment to the sentence subject.
-
--- Article 1's public entry no longer loads the old political vocabulary.
 open Lean Elab Command in
 run_cmd do
   if (← getEnv).header.moduleNames.contains `CnLaw.Semantics.Shared.PoliticalConcepts then
     throwError "Article 1 imports the legacy political vocabulary"
-
-#guard (Terminology.lookup terminology_index "社会主义").any fun (entry, _) =>
-  entry.term == stateNature.socialismTerm && entry.spelling == "社会主义" &&
-    entry.lexicalDefinition.isNone
-
--- The Article 1 action stays local to its actual source even when the shared
--- compatibility vocabulary is available to the other imported tests.
-#guard (Terminology.lookup terminology_index "破坏").any fun (entry, _) =>
-  entry.term == prohibitUndermine.damageTerm && entry.spelling == "破坏"
+  if Lean.Linter.isDeprecated (← getEnv) ``GeneralPrinciple.article1 then
+    throwError "the canonical declaration is deprecated"
 
 #guard CnLaw.Semantics.Shared.ActionVocabulary.leadingWords [("lead", ["lead"])] "lead this unit" ==
   some (["lead"], " this unit")
 
-open CnLaw.Objects (ObjectId)
+private def sources := History.registryFor [article1]
+private def common := articlePreparedWindows.retainedWindow
+  (articlePreparedWindows.recordedFrom .enacted1982)
+private def featureWindow := RecordedWindow.fromDay
+  (articlePreparedWindows.retainedWindow [.amended2018])
 
-private def firstClauseProjection (edition : CnLaw.Semantics.Constitution.Edition) (slot : Lean.Name) :
-    Option (String × GeneratedNodeModel) :=
-  match (article1 edition).head? with
-  | none => none
-  | some row =>
-    match (PhraseStructure.Tree.terminals row.tree.tree).zipIdx.find?
-      (fun entry => entry.1.1.slot == some slot) with
-    | none => none
-    | some ((_, word), pos) =>
-      ((row.generatedSyntaxModels Unit).find? (fun entry => entry.1 == pos)).map
-        (fun (_, model) => (word, model))
+private def checkSyntax (e : Edition) : Option Bool := do
+  let db ← sources.toOption
+  let first ← (db.atEdition (article1.key `stateNature) e).toOption
+  let word := fun name => (query first (`stateNature ++ name)).toOption.map Hit.cursor
+  let workers ← word `workers
+  let alliance ← word `alliance
+  let regime ← word `regime
+  let lead ← word `leading
+  let leadPhrase ← word `leadershipRef
+  let foundation ← word `foundationRef
+  guard (workers.identity == some ⟨"cn.constitution.workerClass"⟩ &&
+    alliance.identity == some ⟨"cn.constitution.workerPeasantAlliance"⟩ &&
+    (← word `allianceHead).identity == alliance.identity &&
+    regime.identity == some ⟨"cn.constitution.peoplesDemocraticDictatorship"⟩ &&
+    (← (← word `workerClassHead).binding).referent == some RelationClaims.Category.socialClassRef &&
+    (← (← word `workerPersonKind).binding).referent == some RelationClaims.Category.personRef)
+  let [subject,verb,particle] ← leadPhrase.children | none
+  let [intro,object,link,relation,ending] ← foundation.children | none
+  guard (subject.id == workers.id && subject.node.row.grammar.dependency == some .nsubj &&
+    verb.id == lead.id && particle.spelling == "的" &&
+    object.id == alliance.id && object.node.row.grammar.dependency == some .obl &&
+    intro.spelling == "以" && link.spelling == "为" && ending.spelling == "的" &&
+    relation.id == (← word `foundationRelation).id &&
+    foundation.node.row.grammar.dependency == some .conj)
+  let group ← foundation.parent?
+  let [left,separator,right] ← group.children | none
+  guard (left.id == leadPhrase.id && right.id == foundation.id && separator.spelling == "、" &&
+    separator.node.row.value.isNone && group.node.row.grammar.dependency == some .acl)
+  let container ← group.parent?
+  let [modifier,head] ← container.children | none
+  guard (modifier.id == group.id && head.id == regime.id && head.identity != lead.identity)
+  -- Both markers belong to the same relative clause. Neither can be
+  -- reassigned to the neighbouring action by a same-typed substitution.
+  for mark in [intro,link] do
+    guard ((← mark.parent?).id == foundation.id && mark.id != particle.id &&
+      (← (← (← mark.parent?).parent?).parent?).id == container.id)
+  let third ← (first.syntaxEndpoint `politicalSystem).toOption
+  let tokens := first.record.tree.index.nodes.filterMap fun n => match n.row.shape with
+    | .token text => some (text,n.first,n.stop,n.row.grammar.facets)
+    | _ => none
+  let markers := tokens.filter (·.1 == "的")
+  guard (tokens.size == 20 && tokens.back?.map (·.1) == some "。" &&
+    markers.map (·.2.1) == #[particle.node.first,ending.node.first,third.node.first] &&
+    (markers.map (·.2.2.2)).toList.eraseDups.length == 3)
+  let choices ← first.attachments.toOption
+  let [direct] := choices.filter (·.key == `directStateQualifier) | none
+  guard (direct.host.spelling == "工人阶级领导的、以工农联盟为基础的人民民主专政的" &&
+    direct.target.spelling == "国家" && direct.prior.map Cursor.spelling == ["社会主义"])
+  return first.record.site.source.provision.edition == first.ref.key
 
-private def firstClauseValueType (slot : Lean.Name) : Option Type :=
-  (firstClauseProjection .enacted1982 slot).map (·.2.Value)
+#guard History.supportedEditions.all fun e => checkSyntax e == some true
 
-private def inheritedMarkerAgrees {Value : Type} (edition : CnLaw.Semantics.Constitution.Edition)
-    (slot : Lean.Name) (word : String) (expected : Value) : Prop :=
-  match firstClauseProjection edition slot with
-  | some (text, model) =>
-    text = word ∧ HEq model.model.expected expected ∧
-      model.model.reading.source.provision.edition = edition.value
-  | none => False
+private def checkCatalogue : Option Bool := do
+  let db ← sources.toOption
+  let mut addresses := []
+  let mut origins := []
+  for e in History.supportedEditions do
+    let first ← (db.atEdition (article1.key `stateNature) e).toOption
+    let system ← (db.atEdition (article1.key `fundamentalSystem) e).toOption
+    let ban ← (db.atEdition (article1.key `prohibitUndermine) e).toOption
+    for s in [first.record.site,system.record.site,ban.record.site] do
+      addresses := s :: addresses
+    origins := first.record.site.source :: origins
+    let firstTerms ← first.declarations.toOption
+    let systemTerms ← system.declarations.toOption
+    let [systemEntry] := systemTerms.filter (·.term ==
+      declarationId (article1.key `fundamentalSystem) `fundamentalSystem.socialistSystemTerm) | none
+    guard (systemEntry.interpretationSources ==
+      [declarationId (article1.key `stateNature) `stateNature.socialismTerm])
+    let banTerms ← ban.declarations.toOption
+    let terms := firstTerms ++ systemTerms ++ banTerms
+    for text in ["工人阶级","工农联盟","组织","个人","人民民主专政","社会主义制度","社会主义","破坏","中华人民共和国"] do
+      let [(entry,[])] := Terminology.lookup terms text | none
+      guard (entry.lexicalDefinition.isNone && entry.officialInterpretation.isNone)
+    let [country] := (← system.termUses.toOption).filter (·.spelling == "中华人民共和国") | none
+    guard (country.term == declarationId (article1.key `stateNature) `stateNature.prcTerm &&
+      !country.declaresTerm && country.source == system.record.site.source &&
+      (← (first.term `stateNature.prcTerm).toOption).origin.identity == some ⟨"cn-prc"⟩ &&
+      (← (query system `fundamentalSystem.classification).toOption).cursor.identity ==
+        some ⟨"cn.constitution.socialistSystem"⟩)
+    let status ← (first.term `stateNature.stateTerm).toOption
+    guard ((← status.origin.binding).referent == some (.organizationType ⟨"state"⟩))
+    let party := (db.atEdition (article1.key `partyLeadership) e).toOption
+    if e != .amended2018 then
+      guard (party.isNone)
+    else
+      let p ← party
+      addresses := p.record.site :: addresses
+      let cpc ← (p.term `partyLeadership.cpcTerm).toOption
+      guard (cpc.origin.spelling == "中国共产党" && cpc.origin.identity == some ⟨"cn-cpc"⟩)
+      let entries := terms ++ (← p.declarations.toOption)
+      let leads := Terminology.lookup entries "领导"
+      guard ((leads.map (·.1.term)).eraseDups.length == 2)
+      let worker ← (first.term `stateNature.workerLeadershipTerm).toOption
+      let political ← (p.term `partyLeadership.partyLeadershipTerm).toOption
+      guard (worker.origin.identity != political.origin.identity)
+      let context : RequiredEditionContext := ⟨p.record.site.source,featureWindow⟩
+      let wrong := {context with source.quotation := ban.record.site.source.quotation}
+      guard (!context.activeOn 20180310 && context.activeOn 20180311 &&
+        context.admittedIn system.record.site.source [context.source] &&
+        wrong.activeOn 20180311 && !wrong.admittedIn system.record.site.source [context.source])
+      let current ← (query system `fundamentalSystem.socialismInterpretations).toOption
+      let meaning : ConceptReading :=
+        { source := system.record.site.source, methods := [.systematic]
+          conclusion := "制度归类", scopeNote := "同一对象与时点" }
+      let nature : ConceptReading :=
+        { source := first.record.site.source, methods := [.literal]
+          conclusion := "国家性质", scopeNote := "第一款的独立限定" }
+      let proof := SystemReadings.comparisons meaning nature common context
+        (by intro instant; cases instant <;> rfl) (by rfl)
+      let contest ← (proof.bind current.cursor).toOption
+      let descriptions := [
+        (`article1SocialismGeneral,"一般归类",SystemReadings.generalReading.requiredContext),
+        (`article1SocialismAtDate,"指定日期的制度归类",(SystemReadings.datedReading context).requiredContext),
+        (`article1SocialismFromFirst,"第一款限定",(SystemReadings.qualifiedReading common).requiredContext)]
+      let use ← (contest.termEntry descriptions).toOption
+      guard ((contest.termEntry descriptions.reverse).toOption.isNone && !use.declaresTerm &&
+        use.source == system.record.site.source && proof.certificates.size == 3)
+      let [(_,proposals)] := Terminology.lookup (use :: entries) "社会主义" | none
+      guard (proposals.length == 3 && proposals.all fun (offer,origin) =>
+        origin.source == system.record.site.source && offer.comparedWith.length == 2 &&
+        offer.proofNode == some `fundamentalSystem.socialismInterpretations &&
+        !offer.proposal.startsWith "非默认：")
+      let [dated] := proposals.filterMap (·.1.requiredContext) | none
+      guard (dated.source == context.source && dated.activeOn 20180311 && !dated.activeOn 20180310)
+      let derived ← (ban.termUses).toOption
+      let [useSystem] := derived.filter (·.spelling == "社会主义制度") | none
+      guard (useSystem.models.isEmpty && !useSystem.declaresTerm)
+      let renamed := {article1 with symbols := `RenamedAuthor}
+      guard (renamed.symbols != article1.symbols && [`stateNature,`fundamentalSystem,
+        `partyLeadership,`prohibitUndermine].all (fun owner => renamed.key owner == article1.key owner))
+      let .ok () := SystemReadings.certifyAt2018 db | none
+  let head :: tail := origins | none
+  return addresses.length == 19 && addresses.eraseDups.length == 19 && origins.length == 6 &&
+    (origins.map (·.provision.edition)).eraseDups.length == 6 &&
+    tail.all fun text => text.quotation == head.quotation &&
+      text.provision == { head.provision with edition := text.provision.edition }
 
-example : inheritedMarkerAgrees .enacted1982 `leadership "的"
-    (stateNature.leadershipRef.project Unit) := ⟨rfl, HEq.rfl, rfl⟩
+#guard checkCatalogue == some true
 
-example : inheritedMarkerAgrees .amended2018 `leadership "的"
-    (stateNature.leadershipRef.project Unit) := ⟨rfl, HEq.rfl, rfl⟩
-
--- Both markers inherit the same concrete object in every printing.
-private def foundationPair (edition : CnLaw.Semantics.Constitution.Edition) : Prop :=
-  inheritedMarkerAgrees edition `foundationIntro "以" (stateNature.foundationRef.project Unit) ∧
-  inheritedMarkerAgrees edition `foundationLink "为" (stateNature.foundationRef.project Unit)
-
-example : foundationPair .enacted1982 :=
-  ⟨⟨rfl, HEq.rfl, rfl⟩, ⟨rfl, HEq.rfl, rfl⟩⟩
-example : foundationPair .amended1988 :=
-  ⟨⟨rfl, HEq.rfl, rfl⟩, ⟨rfl, HEq.rfl, rfl⟩⟩
-example : foundationPair .amended1993 :=
-  ⟨⟨rfl, HEq.rfl, rfl⟩, ⟨rfl, HEq.rfl, rfl⟩⟩
-example : foundationPair .amended1999 :=
-  ⟨⟨rfl, HEq.rfl, rfl⟩, ⟨rfl, HEq.rfl, rfl⟩⟩
-example : foundationPair .amended2004 :=
-  ⟨⟨rfl, HEq.rfl, rfl⟩, ⟨rfl, HEq.rfl, rfl⟩⟩
-example : foundationPair .amended2018 :=
-  ⟨⟨rfl, HEq.rfl, rfl⟩, ⟨rfl, HEq.rfl, rfl⟩⟩
-
--- Same type, word, edition and alliance. Only the first object changes.
-private def wrongFoundation := (stateNature.leading.id, (stateNature.foundationRef.project Unit).2)
-
-private theorem differentFoundation :
-    ¬ HEq (stateNature.foundationRef.project Unit) wrongFoundation := by
-  intro h
-  have wrong : stateNature.regime.id = stateNature.leading.id := congrArg Prod.fst (eq_of_heq h)
-  exact (by decide : stateNature.regime.id ≠ stateNature.leading.id) wrong
-
-example : ¬ inheritedMarkerAgrees .enacted1982 `foundationIntro "以" wrongFoundation :=
-  fun h => differentFoundation h.2.1
-example : ¬ inheritedMarkerAgrees .enacted1982 `foundationLink "为" wrongFoundation :=
-  fun h => differentFoundation h.2.1
-example : ¬ inheritedMarkerAgrees .amended2018 `foundationIntro "以" wrongFoundation :=
-  fun h => differentFoundation h.2.1
-example : ¬ inheritedMarkerAgrees .amended2018 `foundationLink "为" wrongFoundation :=
-  fun h => differentFoundation h.2.1
-
--- The punctuation belongs to the direct native coordination, not to a
--- two-member model. Both underlying modifier projections remain checked above.
-private def nativeCoordinationAgrees (edition : CnLaw.Semantics.Constitution.Edition) : Bool :=
-  match (article1 edition).head? with
-  | none => false
-  | some row => row.tree.tree.subtrees.any fun
-      | .node _ [left, marker, right] =>
-        String.join (CnLaw.Syntax.Tree.tokens left) == "工人阶级领导的" &&
-        CnLaw.Syntax.Tree.tokens marker == ["、"] &&
-        String.join (CnLaw.Syntax.Tree.tokens right) == "以工农联盟为基础的" &&
-        right.value.cat.dependency == some .conj &&
-        marker.value.cat.linguistic == some (.lex .PUNCT) &&
-        marker.value.cat.slot.isNone
-      | _ => false
-
-#guard [.enacted1982, .amended1988, .amended1993, .amended1999, .amended2004,
-  .amended2018].all nativeCoordinationAgrees
-#guard (firstClauseProjection .enacted1982 `coordination).isNone
-#guard (firstClauseProjection .amended2018 `coordination).isNone
-
--- The same source tree supplies overt arguments and the nominal head.
--- The missing role inside a relative clause remains unfilled.
-private def overtArguments (tree : ClauseTree ReviewTypeBinding) (path : GornAddress) :=
-  (tree.argumentsAt? path).map fun args => args.filterMap fun (role, address) =>
-    (tree.subtreeAt address).map fun node => (role, String.join ((ClauseTree.components node).map (·.text)))
-
-private def stateRelative (text : String) := Id.run do
-  let tree := stateNature.syntax
-  let [(address, _)] := tree.positionedSubtrees.filter (fun (_, t) =>
-    t.value.cat.linguistic == some .S && String.join ((ClauseTree.components t).map (·.text)) == text)
-    | return none
-  let some head := tree.relativeHeadAt? address | return none
-  let some target := tree.subtreeAt head | return none
-  return some (overtArguments tree address, String.join ((ClauseTree.components target).map (·.text)))
-
-#guard stateRelative "工人阶级领导的" == some (some [(.nsubj, "工人阶级")], "人民民主专政")
-#guard stateRelative "以工农联盟为基础的" == some (some [(.obl, "工农联盟")], "人民民主专政")
-
-#guard stateNature.syntax.checkedSyntaxCandidates.toOption.any fun candidates =>
-  let keys := candidates.filterMap (·.key)
-  keys.length == 2 && keys.contains `directStateQualifier && keys.contains `threeQualifiersOfState
-#guard match stateNature.syntax.selectSyntaxModel (some `directStateQualifier) 10
-    (observe := fun (n : Nat) (_ : Unit) => n) [] with
-  | .error .noRuleForCandidate => true
-  | _ => false
-
-example : firstClauseValueType `leadership = some
-    (TemporalConcept CnLaw.Objects.ObjectId × TemporalConcept CnLaw.Objects.ObjectId × TemporalConcept CnLaw.Objects.ObjectId) := rfl
-
-example : firstClauseValueType `foundation = some
-    (CnLaw.Objects.ObjectId × TemporalConcept CnLaw.Objects.ObjectId) := rfl
-
--- Article 1 owns these semantic identities at the exported term nodes; no
--- shared closed list chooses a regime or a classification for another law.
-example : stateNature.regime.id =
-    ⟨"cn.constitution.peoplesDemocraticDictatorship"⟩ := rfl
-
-example : fundamentalSystem.classification.1 =
-    ⟨"cn.constitution.socialistSystem"⟩ := rfl
-
-example : fundamentalSystem.classification.2 =
-    stateNature.ideology := rfl
-
-#guard ((Terminology.lookup terminology_index "人民民主专政").map fun (entry, _) => entry.term).eraseDups ==
-  [stateNature.peoplesDemocraticDictatorshipTerm]
-
-#guard ((Terminology.lookup terminology_index "社会主义制度").map fun (entry, _) => entry.term).eraseDups ==
-  [fundamentalSystem.socialistSystemTerm]
-
--- AI: The named node references still project the original typed relationships.
-example (t : Type) : stateNature.leadershipRef.project t =
-    ((stateNature.model t).expected.workers,
-      (stateNature.model t).expected.leading,
-      (stateNature.model t).expected.regime) := rfl
-
-example (t : Type) : stateNature.foundationRef.project t =
-    Prod.mk (stateNature.model t).expected.regime.id
-      (stateNature.model t).expected.alliance := rfl
-
--- Identical source spelling does not establish an inter-provision reference.
-example : (stateNature.model CnLaw.TemporalValidity.Day).expected.leading.id ≠
-    partyLeadership.leading.id := by decide
-
-example {Instant : Type} (clock : CnLaw.TemporalValidity.EditionClock Instant) :
-    (partyLeadership.feature Instant clock).participants
-      (⟨"role.action"⟩) = some partyLeadership.leading.id := rfl
-
--- The fact instant is not itself a calendar day; only the source window uses one.
-#guard
-  let clock : CnLaw.TemporalValidity.EditionClock Bool :=
-    { legalDay := fun after => if after then 20180311 else 20180310 }
-  let degree := partyLeadership.featureDegree Bool clock
-    [(⟨"role.actor"⟩, partyLeadership.party)] (fun _ _ => true)
-  (degree false).isNone && degree true == some partyLeadership.degree
-
-#guard ((Terminology.lookup terminology_index "领导").map fun (entry, _) => entry.term).eraseDups.length == 2
-
--- AI: The paired markers share the same value but retain separate source slots.
-example : firstClauseValueType `foundationIntro = firstClauseValueType `foundation := rfl
-example : firstClauseValueType `foundationLink = firstClauseValueType `foundation := rfl
-
-example : firstClauseValueType `politicalSystem = some
-    (CnLaw.Objects.PropertyAttribution ObjectId CnLaw.Objects.ObjectId) := rfl
-
--- AI: The real candidate judgments decide one object independently.
-open CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.StateInstitutions in
-example (q : ObjectClassificationQuery Int ObjectId ObjectId CnLaw.Organization.OrgId
-    ObjectId (ContextualClassification ObjectId))
-    (general : ((fundamentalSystem.socialismInterpretations.first.interpret
-      fundamentalSystem.model.reading)).judgesObjectAt q true)
-    (limited : ((fundamentalSystem.socialismInterpretations.second.interpret
-      fundamentalSystem.model.reading)).judgesObjectAt q false) :
-    ((fundamentalSystem.socialismInterpretations.first.interpret
-      fundamentalSystem.model.reading)).judgesObjectAt q true ∧
-      ¬ ((fundamentalSystem.socialismInterpretations.second.interpret
-      fundamentalSystem.model.reading)).judgesObjectAt q true :=
+example (q : SystemReadings.Query Int) (context : RequiredEditionContext)
+    (general : SystemReadings.generalReading.judgesObjectAt q true)
+    (limited : (SystemReadings.datedReading context).judgesObjectAt q false) :
+    SystemReadings.generalReading.judgesObjectAt q true ∧
+      ¬ (SystemReadings.datedReading context).judgesObjectAt q true :=
   ⟨general, fun positive => Bool.noConfusion
-    ((fundamentalSystem.socialismInterpretations.second.interpret
-      fundamentalSystem.model.reading).judgesObjectAt_unique q limited positive)⟩
+    ((SystemReadings.datedReading context).judgesObjectAt_unique q limited positive)⟩
 
--- Article 1 publishes ordinary actor categories, not separate jurisdiction
--- or nationality readings. Caller interpretations are tested independently.
-open CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.StateInstitutions in
-#guard prohibitUndermine.actorCategories ==
-  [prohibitUndermine.organizationCategory, prohibitUndermine.personCategory]
-
-end CnLaw.TerminologyCatalogueChecks
-
-
--- A pre-2018 query cannot yield either verdict from the 2018 interpretation,
--- even if the supplied case otherwise has ample observation and source evidence.
-open CnLaw.LegalModel CnLaw.Organization CnLaw.Objects
-  CnLaw.Semantics.Constitution.GeneralPrinciple in
-example (q : ObjectClassificationQuery Unit ObjectId ObjectId OrgId ObjectId
-    (ContextualClassification ObjectId)) (answer : Bool) :
-    Not ((fundamentalSystem.socialismInterpretations.second.interpret
-      fundamentalSystem.model.reading).judgesObjectAt
-        { q with clock := { legalDay := fun _ => 20040314 } } answer) := by
+example (q : SystemReadings.Query Unit) (source : LawSource.SourceText) (answer : Bool) :
+    ¬ (SystemReadings.datedReading ⟨source,featureWindow⟩).judgesObjectAt
+        { q with clock := { legalDay := fun _ => 20040314 } } answer := by
   intro applicable
   have inForce := applicable.1
   have atUnit : q.instant = () := Subsingleton.elim _ _
   rw [atUnit] at inForce
   dsimp only at inForce
-  unfold CnLaw.TemporalValidity.RecordedWindow.inForceAt at inForce
+  unfold RecordedWindow.inForceAt at inForce
   revert inForce
   decide
+
+end CnLaw.TerminologyCatalogueChecks

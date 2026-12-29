@@ -29,9 +29,23 @@ private def segment (offsets : Array Nat) (c : Cursor s) :
   unless first < last do throw .invalidTree
   return ⟨first, last - first, c.spelling⟩
 
+/-- A declaration may inherit a competition from one named descendant.
+Only a direct checked citation can identify its external source. -/
+def Cursor.inheritedTerm {registry : Registry E} [DecidableEq E]
+    {selected : Selected registry key} (node : Cursor selected) :
+    Except Failure Terminology.TermId := do
+  let anchor ← node.readingAnchor
+  if anchor.id == node.id then throw .wrongSource
+  let [written] := anchor.node.row.grammar.references.filterMap
+    (fun link => match link with | .exported name => some name | _ => none)
+    | throw .missingField
+  let citation ← anchor.resolve written
+  return declarationId citation.targetKey citation.term
+
 /-- Return only the defining spans. Independent interpretation certificates
 and their offers are never inferred from the spelling or a shared head. -/
-def Selected.declarations (selected : Selected db key) :
+def Selected.declarations {registry : Registry E} [DecidableEq E]
+    (selected : Selected registry key) :
     Except Failure (List Terminology.Entry) := do
   let offsets := tokenOffsets selected
   let mut entries : List Terminology.Entry := []
@@ -43,10 +57,14 @@ def Selected.declarations (selected : Selected db key) :
       let span ← match parts with
         | [] => segment offsets t.origin
         | first :: _ => pure ⟨first.firstToken, 0, String.join (parts.map (·.text))⟩
+      let inherited ← if t.origin.node.row.grammar.references.any (fun
+          | .inherited _ => true | _ => false) then do
+        pure [← t.origin.inheritedTerm]
+      else pure []
       entries := { term := declarationId key name, spelling := span.text
                    source := selected.record.site.source, firstToken := span.firstToken
                    tokenCount := span.tokenCount, declaresTerm := true, models := []
-                   sourceSegments := parts } :: entries
+                   sourceSegments := parts, interpretationSources := inherited } :: entries
   return entries.reverse
 
 /-- A reference is located on the citing sentence, even when it spells
@@ -68,17 +86,28 @@ def Selected.termUses {registry : Registry E} [DecidableEq E]
                    declaresTerm := false, models := [] } :: entries
   return entries.reverse
 
-/-- A declaration may inherit a competition from one named descendant.
-Only a direct checked citation can identify its external source. -/
-def Cursor.inheritedTerm {registry : Registry E} [DecidableEq E]
-    {selected : Selected registry key} (node : Cursor selected) :
-    Except Failure Terminology.TermId := do
-  let anchor ← node.readingAnchor
-  if anchor.id == node.id then throw .wrongSource
-  let [written] := anchor.node.row.grammar.references.filterMap
+/-- Publish offers only for the actual cited term on an occurrence whose
+complete comparison bundle has been bound. Editorial descriptions and
+contexts do not participate in the selection or change the candidates. -/
+def Competition.termEntry {registry : Registry E} [DecidableEq E]
+    {selected : Selected registry key} {c : Cursor selected} {F T A : Type}
+    (contest : Competition c F T A)
+    (descriptions : List (Lean.Name × String × Option LegalModel.RequiredEditionContext)) :
+    Except Failure Terminology.Entry := do
+  unless descriptions.map Prod.fst == contest.roster.keys do throw .conflict
+  let [written] := c.node.row.grammar.references.filterMap
     (fun link => match link with | .exported name => some name | _ => none)
     | throw .missingField
-  let citation ← anchor.resolve written
-  return declarationId citation.targetKey citation.term
+  let cited ← c.resolve written
+  let span ← segment (tokenOffsets selected) c
+  let [node] := c.node.row.names | throw .conflict
+  let models := descriptions.map fun (name,text,context) =>
+    ({ declaration := name, proposal := text, requiredContext := context
+       proofNode := some node
+       comparedWith := contest.roster.keys.filter (· != name) } : Terminology.Offer)
+  return { term := declarationId cited.targetKey cited.term
+           spelling := span.text, source := selected.record.site.source
+           firstToken := span.firstToken, tokenCount := span.tokenCount
+           declaresTerm := false, models }
 
 end CnLaw.Syntax.Static
