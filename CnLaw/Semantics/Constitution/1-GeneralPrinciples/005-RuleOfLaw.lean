@@ -92,7 +92,6 @@ formalized_article article5
   | S constitutionalSupremacy source 5 "2" retained_from .enacted1982 through .amended1993
     -- AI 层级原文：句子｜一切法律、行政法规和地方性法规都不得同宪法相抵触。
       source 5 "3" retained_from .amended1999
-    model rule := constitutionalSupremacy.modality
     | NOUN .nsubj  -- AI 层级原文：名词短语｜一切法律、行政法规和地方性法规
       | DET "一切" .det =>
           model quantified : CnLaw.LegalModel.ScopeQuantifier := .universal =>
@@ -142,17 +141,17 @@ formalized_article article5
   | S complianceDuty source 5 "3" retained_from .enacted1982 through .amended1993
     -- AI 层级原文：句子｜一切国家机关和武装力量、各政党和各社会团体、各企业事业组织都必须遵守宪法和法律。
       source 5 "4" retained_from .amended1999
-    | NOUN  -- AI 层级原文：名词短语｜一切国家机关和武装力量、各政党和各社会团体、各企业事业组织
+    | NOUN .nsubj  -- AI 层级原文：名词短语｜一切国家机关和武装力量、各政党和各社会团体、各企业事业组织
       | NOUN  -- AI 层级原文：名词短语｜一切国家机关和武装力量
         | DET "一切" =>
             model publicScope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
               { explanation := "覆盖并列的国家机关和武装力量。" }
-        | NOUN export_term stateAuthorityTerm model stateOrgans := complianceDuty.stateOrganHead  -- AI 层级原文：名词短语｜国家机关
-          | NOUN "国家" =>
+        | NOUN export_term stateAuthorityTerm  -- AI 层级原文：名词短语｜国家机关
+          | NOUN "国家" .compound =>
               model organState := stateNature.subject =>
                 { explanation := "限定所说国家机关所属国家，不从国家身份倒推出机关。" }
           | NOUN "机关" =>
-              model stateOrganHead : ObjectId := ⟨"cn.constitution.art5.stateOrgans"⟩ =>
+              model stateOrgans : ObjectId := ⟨"cn.constitution.art5.stateOrgans"⟩ =>
                 { explanation := "中心词指该类机关；是否属于这类仍须核证。" }
           , { description := "「国家机关」是列举中的一类主体，不等同于某一具名机关。" }
         | CCONJ "和",
@@ -182,7 +181,7 @@ formalized_article article5
         | DET "各" =>
             model unitScope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
               { explanation := "企业组织、事业组织共享这个范围。" }
-        | NOUN model units := complianceDuty.unitsHead  -- AI 层级原文：名词短语｜企业事业组织
+        | NOUN  -- AI 层级原文：名词短语｜企业事业组织
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜企业事业
             | NOUN "企业" =>
                 model enterpriseKind : ObjectId := ⟨"cn.constitution.art5.enterpriseOrganization"⟩ =>
@@ -191,7 +190,7 @@ formalized_article article5
                 model institutionKind : ObjectId := ⟨"cn.constitution.art5.institutionOrganization"⟩ =>
                   { explanation := "事业分支同样修饰组织，不要求同时是企业。" }
           | NOUN "组织" =>
-              model unitsHead : ObjectId := ⟨"cn.constitution.art5.enterpriseAndInstitutionOrganizations"⟩ =>
+              model units : ObjectId := ⟨"cn.constitution.art5.enterpriseAndInstitutionOrganizations"⟩ =>
                 { explanation := "是企业与事业共用的中心词，不把所有组织都纳入。" }
           , { description := "「企业事业」共享「组织」，保留原文分组；不推断分类已经穷尽。" }
     | VERB  -- AI 层级原文：动词短语｜都必须遵守宪法和法律
@@ -204,7 +203,7 @@ formalized_article article5
       | VERB "遵守" =>
           model compliance : ObjectId := ⟨"cn.constitution.art5.complyWithLaw"⟩ =>
             { explanation := "对象为后接的宪法和法律。" }
-      | NOUN as sources  -- AI 层级原文：名词短语｜宪法和法律
+      | NOUN .obj as sources  -- AI 层级原文：名词短语｜宪法和法律
         | NOUN "宪法" =>
             use_term constitutionalSupremacy.constitutionTerm as constitution =>
               { explanation := "复用前句的宪法术语；这里是遵守义务的对象之一。" }
@@ -226,7 +225,7 @@ formalized_article article5
         | VERB "违反" =>
             model violation : ObjectId := ⟨"cn.constitution.art5.violatesApplicableLaw"⟩ =>
               { explanation := "是否违反需对同一行为和适用的具体法源另行核查。" }
-        | NOUN .any model rule := accountability.modality  -- AI 层级原文：名词短语｜宪法和法律
+        | NOUN .any  -- AI 层级原文：名词短语｜宪法和法律
           | NOUN "宪法" =>
               use_term constitutionalSupremacy.constitutionTerm as constitution =>
                 { explanation := "违反所涉法源之一。" }
@@ -245,7 +244,7 @@ formalized_article article5
       | AUX "必须" =>
           model modality : NKind := .duty =>
             { explanation := "规定追究要求，不推定个案责任已经成立。" }
-      | VERB model accountabilityAction := accountability.pursuit  -- AI 层级原文：动词短语｜予以追究
+      | VERB  -- AI 层级原文：动词短语｜予以追究
         | VERB "予以",
                 { explanation := "把已证违规触发的要求落实到「追究」这个动作，不推定已经追究。" }
         | VERB "追究" =>
@@ -258,17 +257,16 @@ formalized_article article5
   | S noPrivilege source 5 "4" retained_from .enacted1982 through .amended1993
     -- AI 层级原文：句子｜任何组织或者个人都不得有超越宪法和法律的特权。
       source 5 "5" retained_from .amended1999
-    model rule := noPrivilege.modality
     | NOUN .nsubj  -- AI 层级原文：名词短语｜任何组织或者个人
       | DET "任何" =>
           model subjects : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "组织和个人均不预先排除，具体主体类型另核。" }
-      | NOUN .any model eligible  -- AI 层级原文：名词短语｜组织或者个人
+      | NOUN .any  -- AI 层级原文：名词短语｜组织或者个人
         | NOUN "组织" =>
             use_term prohibitUndermine.organizationTerm =>
               model organization : ObjectId := ⟨"cn.constitution.art5.organizations"⟩ =>
                 { explanation := "复用主体类别的术语标识，不从第一条自动采用某个限缩解释。" }
-        | CCONJ "或者", { explanation := "组织或个人任一类别成立即可。", value := .term noPrivilege.eligible }
+        | CCONJ "或者", { explanation := "组织或个人任一类别成立即可。" }
         | NOUN "个人" .conj =>
             use_term prohibitUndermine.personTerm =>
               model person : ObjectId := ⟨"cn.constitution.art5.persons"⟩ =>
@@ -306,415 +304,306 @@ formalized_article article5
 end CnLaw.Semantics.Constitution.RuleOfLaw
 
 /- CNLAW-EMBEDDED-TESTS
-import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
-import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
-import CnLaw.Kernel.Syntax.Query.SourceQueries.Cases
-import CnLaw.Kernel.Syntax.Query.SourceQueries.Relations
+import CnLaw.Kernel.Syntax.Tree.Facts
+import CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionRuleOfLaw
+import CnLaw.Semantics.Constitution.Tests.Sources.Geometry
+import CnLawNational.N.Constitution.S001
+import CnLaw.Kernel.Syntax.Tree.ClassifiedDuty
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
 
 namespace CnLaw.ConstitutionArticle5Checks
-open CnLaw CnLaw.LegalModel CnLaw.Syntax CnLaw.Semantics.Constitution CnLaw.Objects
-open CnLaw.Semantics.Constitution.RuleOfLaw
+open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static
+open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.RuleOfLaw
+open CnLaw.Semantics.Constitution.Tests.Adapters CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionRuleOfLaw
+open CnLaw.Semantics.Constitution.Tests.Sources
+open CnLawNormVerify CnLawNormVerify.ArticleAlignment
 
-#guard
-  [("1982-12-04", "3"), ("1988-04-12", "3"),
-   ("1993-03-29", "3"), ("1999-03-15", "4"),
-   ("2004-03-14", "4"), ("2018-03-11", "4")].all fun (edition, paragraph) =>
-    let citing := { complianceDuty.model.reading.source with provision.edition := edition }
-    (complianceDuty.lawsRef.resolve? citing).any fun use =>
-      use.value == complianceDuty.laws && use.target.provision.edition == edition &&
-        use.target.provision.paragraph == paragraph
-#guard (complianceDuty.lawsRef.resolve?
-    { complianceDuty.model.reading.source with provision.edition := "unregistered" }).isNone
+private def key5 (s : String) : ObjectId := ⟨"cn.constitution.art5." ++ s⟩
+private def states5 : List FactStatus := [.established,.negated,.undetermined]
+private def addresses5 := (HistoricalCorpus.checkedSites inputs article5).getD []
+#guard addresses5.length == 33
+#guard History.supportedEditions.all fun e =>
+  (HistoricalCorpus.checkedSitesAt inputs article5 e).any fun selected =>
+    selected.map (·.source.provision.paragraph) ==
+      if [.enacted1982,.amended1988,.amended1993].contains e then ["1","2","3","3","4"] else ["1","2","3","4","4","5"]
 
-#guard (ruleOfLawState.modelAt .amended1993).isNone
-#guard (ruleOfLawState.modelAt .amended1999).any (·.reading.source.provision.paragraph == "1")
-#guard (legalUnity.modelAt .enacted1982).any (·.reading.source.provision.paragraph == "1")
-#guard (legalUnity.modelAt .amended2018).any (·.reading.source.provision.paragraph == "2")
-private def maintenanceFrameValid (frame : SourcePredicateFrame) : Bool :=
-  frame.modality? == some .duty && frame.head == some ``legalUnity.modality &&
-  frame.membersAt? .nsubj == some [legalUnity.state] &&
-  (frame.argumentAt? .obj).any fun argument =>
-    argument.nominalFrames.map (·.head) == [legalUnity.unity, legalUnity.dignity] &&
-    argument.nominalFrames.all fun member =>
-      member.qualifications.any fun q => q.role == .nmod && q.modifier.value == legalUnity.institutionalSystem
+private def selected5 (e : Edition) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs).toOption
+  for (owner,kind) in [(`legalUnity,NKind.duty),(`constitutionalSupremacy,.prohibition),(`complianceDuty,.duty),(`accountability,.duty),(`noPrivilege,.prohibition)] do
+    let s ← (db.atEdition (article5.key owner) e).toOption
+    let root := (← (query s owner).toOption).cursor
+    let recorded ← match owner with
+      | `legalUnity => maintain root kind
+      | `constitutionalSupremacy => superior root kind
+      | `complianceDuty => comply root kind
+      | `accountability => pursue root kind
+      | _ => noExemption root kind
+    guard (recorded.quote == s.record.site.source.quotation && recorded.kind == kind)
+  let latest := (db.atEdition (article5.key `ruleOfLawState) e).toOption
+  if [.enacted1982,.amended1988,.amended1993].contains e then return latest.isNone
+  let s ← latest
+  let root := (← (query s `ruleOfLawState).toOption).cursor
+  let record ← govern root .purpose
+  return record.quote == s.record.site.source.quotation && s.record.site.source.provision.paragraph == "1"
+  ).getD false
+#guard History.supportedEditions.all selected5
 
-#guard [Edition.enacted1982, .amended2018].all fun edition =>
-  (legalUnity.modelAt edition).any (fun m => maintenanceFrameValid m.expected)
+private def termEvidence5 (e : Edition) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs).toOption
+  let s ← (db.atEdition (article5.key `constitutionalSupremacy) e).toOption
+  for (term,word,expected) in [("administrativeRegulationTerm","行政法规","administrativeRegulation"),("localRegulationTerm","地方性法规","localRegulation")] do
+    let declared := s.record.tree.index.terms.toList.filter (fun p => p.1.getString! == term)
+    let [(_, [id])] := declared | none
+    let origin ← Cursor.at? s id
+    guard (origin.spelling == word && origin.identity == some (key5 expected))
+  for owner in [`complianceDuty,`accountability,`noPrivilege] do
+    let t ← (db.atEdition (article5.key owner) e).toOption
+    let constitution := (← (query t (owner ++ `constitution)).toOption).cursor
+    let [ref] := constitution.node.row.grammar.references.filterMap (fun l => match l with | .exported name => some name | _ => none) | none
+    let c ← (constitution.resolve ref).toOption
+    let laws := (← (query t (owner ++ `laws)).toOption).cursor
+    guard (c.targetKey == article5.key `constitutionalSupremacy && c.target.edition == e &&
+      c.origin.identity == some (key5 "constitution") && c.origin.spelling == "宪法" &&
+      laws.identity == some (key5 "complianceLaws") && laws.identity != some (key5 "nationalLaw"))
+  return true).getD false
+#guard History.supportedEditions.all termEvidence5
 
-private def checkedAddresses5 := CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article5] article5
-private def exactAddresses (edition : String) : Option (List String) :=
-  checkedAddresses5.map fun rows =>
-    (rows.filter (·.source.provision.edition == edition)).map (·.source.provision.paragraph)
+private def supremacyCases5 (e : Edition) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs).toOption
+  let s ← (db.atEdition (article5.key `constitutionalSupremacy) e).toOption
+  let h ← (query s `constitutionalSupremacy).toOption
+  let _ ← superior h.cursor .prohibition
+  let plan ← (interpret h).toOption
+  let [subject,predicate,_] ← h.cursor.children | none
+  let [_,instruments] ← subject.children | none
+  let group ← instruments.coordination
+  let [national,admin,regional] := group.members | none
+  let [adminScope,adminHead] ← admin.children | none
+  let [localScope,regionalHead] ← regional.children | none
+  let [_,_,verb] ← predicate.children | none
+  let [oblique,_,action] ← verb.children | none
+  let [_,constitution] ← oblique.children | none
+  guard (adminScope.identity == some (key5 "administrativeScope") && localScope.identity == some (key5 "localScope") &&
+    constitution.identity == some (key5 "constitution") && action.identity == some (key5 "constitutionalConflict"))
+  let factFor (laws : List FactStatus) (clash : FactStatus) (field : Lean.Name) : FactStatus :=
+    if field == `constitutionalSupremacy.conflict then clash
+    else match (query s field).toOption.map (·.id) with
+      | some id => if id == national.id then laws[0]?.getD .undetermined
+        else if id == adminHead.id then laws[1]?.getD .undetermined
+        else if id == regionalHead.id then laws[2]?.getD .undetermined else .undetermined
+      | none => .undetermined
+  return states5.all fun force => states5.all fun law => states5.all fun adminValue => states5.all fun localValue => states5.all fun conflict =>
+    force.and (plan.evaluate (factFor [law,adminValue,localValue] conflict)) ==
+      force.and (((law.or adminValue).or localValue).and conflict)
+  ).getD false
+#guard History.supportedEditions.all supremacyCases5
 
-#guard exactAddresses "1982-12-04" == some ["1", "2", "3", "3", "4"]
-#guard exactAddresses "1993-03-29" == some ["1", "2", "3", "3", "4"]
-#guard exactAddresses "1999-03-15" == some ["1", "2", "3", "4", "4", "5"]
-#guard exactAddresses "2018-03-11" == some ["1", "2", "3", "4", "4", "5"]
-#guard (checkedAddresses5.map List.length) == some 33
--- checkedSites certifies exact selected tree text for every archived source.
-#guard checkedAddresses5.isSome
+private def privilegeCases5 (e : Edition) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs).toOption
+  let s ← (db.atEdition (article5.key `noPrivilege) e).toOption
+  let h ← (query s `noPrivilege).toOption
+  let _ ← noExemption h.cursor .prohibition
+  let plan ← (interpret h).toOption
+  let [subject,predicate,_] ← h.cursor.children | none
+  let [_,actors] ← subject.children | none
+  let group ← actors.coordination
+  let [organization,person] := group.members | none
+  let [_,modal,possess,obj] ← predicate.children | none
+  let [qualifier,privileged] ← obj.children | none
+  let [exceeds,law,_] ← qualifier.children | none
+  let ls ← law.coordination
+  let ids ← ls.members.mapM (·.objectId.toOption)
+  guard (ids == [key5 "constitution",key5 "complianceLaws"] && modal.modality == some .prohibition &&
+    possess.identity == some (key5 "holdsPrivilege") && exceeds.identity == some (key5 "exceedsConstitutionAndLaws") &&
+    privileged.identity == some (key5 "extraLegalPrivilege"))
+  return states5.all fun force => states5.all fun org => states5.all fun p => states5.all fun conduct =>
+    let facts : Facts := fun field => if field == `noPrivilege.privilege then conduct else
+      match (query s field).toOption.map (·.id) with
+      | some id => if id == organization.id then org else if id == person.id then p else .undetermined
+      | none => .undetermined
+    force.and (plan.evaluate facts) == force.and ((org.or p).and conduct)
+  ).getD false
+#guard History.supportedEditions.all privilegeCases5
 
+private def accountabilityCases5 (e : Edition) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs).toOption
+  let s ← (db.atEdition (article5.key `accountability) e).toOption
+  let root := (← (query s `accountability).toOption).cursor
+  let _ ← pursue root .duty
+  let [subject,_,predicate,_] ← root.children | none
+  let [_,modifier,conduct] ← subject.children | none
+  let [violate,law,_] ← modifier.children | none
+  let [modal,verb] ← predicate.children | none
+  let [_,act] ← verb.children | none
+  let group ← law.coordination
+  let [first,second] := group.members | none
+  guard ((← first.objectId.toOption) == key5 "constitution" && (← second.objectId.toOption) == key5 "complianceLaws" &&
+    violate.identity == some (key5 "violatesApplicableLaw") && act.identity == some (key5 "pursueAccountability") && modal.modality == some .duty)
+  let event : ObjectId := ⟨"example.conduct"⟩
+  let other : ObjectId := ⟨"example.other"⟩
+  let compute (force a b : FactStatus) (same : Option ObjectId) : Option FactStatus := do
+    let x ← (conduct.sameObject (some event) same).toOption
+    let matched ← (law.evaluateMembers fun c =>
+      if c.id == first.id then a else if c.id == second.id then
+        if x == .established then b else .undetermined else .undetermined).toOption
+    return force.and matched
+  return states5.all fun force => states5.all fun a => states5.all fun b =>
+    compute force a b (some event) == some (force.and (a.or b)) &&
+    compute force a b (some other) == some (force.and (a.or .undetermined)) &&
+    compute force a b none == some (force.and (a.or .undetermined))
+  ).getD false
+#guard History.supportedEditions.all accountabilityCases5
 
-#guard constitutionalSupremacy.model.expected.rule.activeStatus
-  (.established, (fun _ => .established), .established) == .established
-#guard constitutionalSupremacy.model.expected.rule.activeStatus
-  (.established, (fun _ => .undetermined), .established) == .undetermined
-#guard constitutionalSupremacy.model.expected.rule.activeStatus
-  (.established, (fun _ => .established), .negated) == .negated
-example : complianceDuty.stateAuthorityTerm.exportedModel.value =
-    complianceDuty.stateOrganClassFor := rfl
-#guard complianceDuty.stateOrganClassFor complianceDuty.organState == some complianceDuty.stateOrgans
-#guard complianceDuty.stateOrganClassFor ⟨"unrelated-state"⟩ == none
-#guard [complianceDuty.enterpriseKind, complianceDuty.institutionKind].all (fun kind =>
-  (complianceDuty.complianceForUnit .established kind .established).any (fun duties => duties.length == 2))
-#guard (complianceDuty.complianceForUnit .established complianceDuty.enterpriseKind .undetermined).isNone
-#guard (complianceDuty.complianceForUnit .established ⟨"unlisted-organization"⟩ .established).isNone
+-- A fact from another event, candidate instrument, source occurrence or
+-- constitutional boundary cannot answer a question about the selected one.
+private def conflictEvidence5 (e : Edition) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs).toOption
+  let s ← (db.atEdition (article5.key `constitutionalSupremacy) e).toOption
+  let h ← (query s `constitutionalSupremacy).toOption
+  let _ ← superior h.cursor .prohibition
+  let action := (← (query s `constitutionalSupremacy.conflict).toOption).cursor
+  let boundary := (← (query s `constitutionalSupremacy.constitution).toOption).cursor
+  let verb ← action.objectId.toOption
+  let legalSource ← boundary.objectId.toOption
+  let plan ← (interpret h).toOption
+  let requested : FactKey Nat := ⟨s.record.site,action.id,1,.incident ⟨"event"⟩ ⟨"regulation"⟩ none verb (some legalSource)⟩
+  let read (rows : Observations Nat) := plan.evaluate fun field =>
+    if field == `constitutionalSupremacy.conflict then requested.read rows
+    else if field == `constitutionalSupremacy.localRegulation then .established else .negated
+  let otherLaw : FactKey Nat := {requested with role := .incident ⟨"event"⟩ ⟨"regulation"⟩ none verb (some (key5 "nationalLaw"))}
+  let otherVerb : FactKey Nat := {requested with role := .incident ⟨"event"⟩ ⟨"regulation"⟩ none (key5 "complyWithLaw") (some legalSource)}
+  let otherEvent : FactKey Nat := {requested with role := .incident ⟨"other"⟩ ⟨"regulation"⟩ none verb (some legalSource)}
+  let otherInstrument : FactKey Nat := {requested with role := .incident ⟨"event"⟩ ⟨"other"⟩ none verb (some legalSource)}
+  return states5.all fun status => read [(requested,status)] == status &&
+    [otherLaw,otherVerb,otherEvent,otherInstrument,{requested with instanceId := 2},{requested with occurrence := boundary.id}].all
+      (fun wrong => read [(wrong,status)] == .undetermined) &&
+    read [(requested,status),(requested,status)] == .undetermined
+  ).getD false
+#guard History.supportedEditions.all conflictEvidence5
 
-#guard accountability.violationSources accountability.constitution accountability.laws ==
-  (accountability.constitution, accountability.laws)
-#guard (noPrivilege.syntax.conditionObjectAt? `privilege).any fun (path, object) =>
-  (noPrivilege.syntax.qualifiedPredicateAt? path object).any fun frame =>
-    frame.object == noPrivilege.privilege &&
-    frame.qualifiers.any (fun qualifier =>
-      qualifier.predicate == some noPrivilege.exceeds &&
-      qualifier.membersAt? .obj == some [noPrivilege.constitution, noPrivilege.laws])
-#guard accountability.model.expected.rule.activeStatus
-  (.established, .established, .negated) == .established
-#guard accountability.model.expected.rule.activeStatus
-  (.established, .negated, .established) == .established
-#guard match accountability.model.expected.rule.conclusion (.established, .negated, .established) with
-  | .ok .duty => true
-  | _ => false
-#guard noPrivilege.model.expected.rule.activeStatus
-  (.established, .negated, .established, .established) == .established
-#guard noPrivilege.model.expected.rule.activeStatus
-  (.established, .established, .negated, .undetermined) == .undetermined
-#guard noPrivilege.model.expected.rule.activeStatus
-  (.established, .negated, .negated, .established) == .negated
-#guard complianceDuty.constitution == constitutionalSupremacy.constitution
-#guard complianceDuty.laws != constitutionalSupremacy.nationalLaw
+private def snapshot5 : Snapshot := {law := "cn_01_001",edition := "2018-03-11",items := CnLawNational.N.Constitution.S001.items}
+private def reviewed5 := [governance,unity,supremacy,compliance,pursuit,privilege]
+-- The independent extractor calls the pursuit requirement a penalty.
+-- It is a discrepancy, not a typed penalty model or evidence of individual liability.
+#guard reviewedVerdicts article5 reviewed5 snapshot5 == [.agrees,.agrees,.agrees,.agrees,.differs,.agrees]
+#guard [governance,unity,supremacy,compliance,privilege].all fun b =>
+  (CheckedSentence.regressions b snapshot5).all id && !(CheckedSentence.checkedEvidence b snapshot5).isEmpty
+#guard (CheckedSentence.checkedEvidence pursuit snapshot5).isEmpty
 
-#guard ruleOfLawState.stateTasks.map (·.predicate) ==
-    [some ruleOfLawState.implementation, some ruleOfLawState.building] &&
-  ruleOfLawState.stateTasks.all (fun frame => frame.membersAt? .nsubj == some [ruleOfLawState.state]) &&
-  (ruleOfLawState.stateTasks[0]?).any (fun frame => frame.clauseAt? .xcomp == some ruleOfLawState.governing.source) &&
-  (ruleOfLawState.stateTasks[1]?).any (fun frame => frame.membersAt? .obj == some [ruleOfLawState.stateAim])
-#guard ruleOfLawState.governing.predicate == some ruleOfLawState.governs &&
-  (ruleOfLawState.governing.singleBindingAt? .obl).bind (·.value) == some ruleOfLawState.basis &&
-  ruleOfLawState.governing.membersAt? .obj == some [ruleOfLawState.state]
-#guard ruleOfLawState.target.head == ruleOfLawState.stateAim &&
-  ruleOfLawState.target.qualifiers.length == 2 &&
-  ruleOfLawState.target.qualifiers.contains ruleOfLawState.socialist &&
-  ruleOfLawState.target.qualifiers.contains ruleOfLawState.aimKind &&
-  ruleOfLawState.target.directQualifications.all (·.role == .compound)
--- Select actual nominal qualification, not a manually enumerated type map.
-private def regulationForQualifier (qualifier : ObjectId) : Option ObjectId := do
-  let frames ← constitutionalSupremacy.syntax.nominalFramesFor? ``constitutionalSupremacy.instruments
-  let [frame] := frames.filter (fun frame =>
-    frame.directQualifications.any (fun edge => edge.modifier.value == qualifier)) | none
-  return frame.head
+private def changedSupremacy5 (e : Edition) (mode : Nat) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs).toOption
+  let s ← (db.atEdition (article5.key `constitutionalSupremacy) e).toOption
+  let before := (← (query s `constitutionalSupremacy).toOption).cursor
+  let _ ← superior before .prohibition
+  let [subject,predicate,_] ← before.children | none
+  let [_,instruments] ← subject.children | none
+  let group ← instruments.coordination
+  let [_,admin,localRule] := group.members | none
+  let [adminScope,_] ← admin.children | none
+  let [localScope,_] ← localRule.children | none
+  let [_,_,verb] ← predicate.children | none
+  let [oblique,_,action] ← verb.children | none
+  let [_,constitution] ← oblique.children | none
+  let rows := s.record.tree.rows
+  let changed := rows.zipIdx.map fun (row,i) =>
+    if mode == 0 && i == localScope.id then {row with grammar.dependency := some .obj}
+    else if mode == 1 && i == action.id then {row with grammar.dependency := some .obj}
+    else if mode == 2 && i == constitution.id then
+      {row with value := row.value.map (List.map fun b => {b with identity := some (key5 "nationalLaw")})}
+    else if mode == 3 && i == adminScope.id then {row with grammar.dependency := some .amod}
+    else if mode == 4 && i == instruments.id then {row with group := some .all}
+    else row
+  let tree ← certify changed
+  guard (tree.index.text == s.record.tree.index.text && !validate s s.record.site changed)
+  let alternate (id : ProvisionId) (edition : Edition) : Except Failure (CnLaw.Syntax.Static.Record Label Bindings) :=
+    if id == s.record.site.identity && edition == e then .ok ⟨s.record.site,tree⟩ else db.record id edition
+  let modified : Registry Edition := {db with record := alternate}
+  let selected ← (modified.atEdition s.record.site.identity e).toOption
+  let after := (← (query selected `constitutionalSupremacy).toOption).cursor
+  return (superior after .prohibition).isNone
+  ).getD false
+#guard History.supportedEditions.all fun e => (List.range 5).all (changedSupremacy5 e)
 
--- Independent observations are requested from the actual source frame.
-private def actualConflictStatus (force : Organization.FactStatus)
-    (classified : ObjectId → Organization.FactStatus)
-    (conflicts : ObjectId → ObjectId → Organization.FactStatus)
-    (edition : Edition := .amended2018) : Option Organization.FactStatus := do
-  let some query := constitutionalSupremacy.rule.queryAt edition | none
-  let facts : SourceConditionEvidence := ⟨fun condition =>
-    match condition.role, condition.content with
-    | .root, .predicate frame =>
-      match frame.membersAt? .obl, frame.predicate with
-      | some [boundary], some action => conflicts boundary action
-      | _, _ => .undetermined
-    | .nsubj, _ => classified condition.binding.value
-    | _, _ => .undetermined⟩
-  (query.evaluate (RuleCase.mk force facts)).toOption.map (·.status)
+private def changedPrivilege5 (e : Edition) (mode : Nat) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs).toOption
+  let s ← (db.atEdition (article5.key `noPrivilege) e).toOption
+  let before := (← (query s `noPrivilege).toOption).cursor
+  let _ ← noExemption before .prohibition
+  let [subject,predicate,_] ← before.children | none
+  let [_,actors] ← subject.children | none
+  let [_,_,possess,obj] ← predicate.children | none
+  let [qualifier,privileged] ← obj.children | none
+  let [_,law,_] ← qualifier.children | none
+  let group ← law.coordination
+  let [_,laws] := group.members | none
+  let rows := s.record.tree.rows
+  let changed := rows.zipIdx.map fun (row,i) =>
+    if mode == 0 && i == qualifier.id then {row with grammar.dependency := some .advmod}
+    else if mode == 1 && i == laws.id then
+      { row with value := some [⟨none, some (key5 "nationalLaw"), none, none⟩], grammar.references := row.grammar.references.filter (fun l => match l with | .alias .. | .exported _ => false | _ => true) }
+    else if mode == 2 && i == actors.id then {row with group := some .all}
+    else if mode == 3 && i == privileged.id then {row with value := none}
+    else if mode == 4 && i == possess.id then {row with value := none}
+    else row
+  let tree ← certify changed
+  guard (tree.index.text == s.record.tree.index.text && !validate s s.record.site changed)
+  let alternate (id : ProvisionId) (edition : Edition) : Except Failure (CnLaw.Syntax.Static.Record Label Bindings) :=
+    if id == s.record.site.identity && edition == e then .ok ⟨s.record.site,tree⟩ else db.record id edition
+  let modified : Registry Edition := {db with record := alternate}
+  let chosen ← (modified.atEdition s.record.site.identity e).toOption
+  let after := (← (query chosen `noPrivilege).toOption).cursor
+  return (noExemption after .prohibition).isNone
+  ).getD false
+#guard History.supportedEditions.all fun e => (List.range 5).all (changedPrivilege5 e)
 
-private def conflictForRegulatoryQualifier (force : Organization.FactStatus) (qualifier : ObjectId)
-    (classified : ObjectId → Organization.FactStatus) (conflicts : ObjectId → ObjectId → Organization.FactStatus) :=
-  (regulationForQualifier qualifier).bind fun kind =>
-    actualConflictStatus force
-      (fun candidate => if candidate == kind then classified kind else .negated) conflicts
+open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static
+open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.RuleOfLaw
+open CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionRuleOfLaw
 
-#guard conflictForRegulatoryQualifier .established
-  constitutionalSupremacy.localScope (fun key =>
-    if key == constitutionalSupremacy.administrativeRegulation then .established else .negated)
-  (fun _ _ => .established) == some .negated
-#guard conflictForRegulatoryQualifier .established
-  constitutionalSupremacy.administrativeScope (fun _ => .established) (fun _ _ => .undetermined) ==
-    some .undetermined
-#guard regulationForQualifier ⟨"unsupported-regulation-qualifier"⟩ == none
-#guard ([.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018] : List Edition).all fun edition =>
-  (constitutionalSupremacy.rule.queryAt edition).any fun query =>
-    query.hasSelectedProvision &&
-    (query.tree.nominalFramesFor? ``constitutionalSupremacy.instruments).any fun frames =>
-      (frames.map (·.head)) == [constitutionalSupremacy.nationalLaw,
-        constitutionalSupremacy.administrativeRegulation,constitutionalSupremacy.localRegulation] &&
-      (frames[1]?).any (fun frame => (frame.modifierAt? .compound).any (·.value == constitutionalSupremacy.administrativeScope)) &&
-      (frames[2]?).any (fun frame => (frame.modifierAt? .amod).any (·.value == constitutionalSupremacy.localScope))
-#guard
-  let tree : ClauseTree ReviewTypeBinding := constitutionalSupremacy.syntax
-  let changed : ClauseTree ReviewTypeBinding := tree.fold fun label children =>
-    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
-    if label.cat.fields.contains ``constitutionalSupremacy.localScope then node.withDependency .obj else node
-  changed.components.map (·.text) == tree.components.map (·.text) &&
-    !(changed.nominalFramesFor? ``constitutionalSupremacy.instruments).any fun frames =>
-      frames.any fun frame => frame.head == constitutionalSupremacy.localRegulation &&
-        (frame.modifierAt? .amod).any (·.value == constitutionalSupremacy.localScope)
-#guard legalUnity.modality == .duty &&
-  (legalUnity.modelAt .amended2018).any (fun m => maintenanceFrameValid m.expected)
-#guard ((ruleOfLawState.termEntries.get.filter (·.declaresTerm)).flatMap
-  (fun entry => (entry.fixedSources.getD [entry.source]).map (·.provision.edition))).eraseDups ==
-    ["1999-03-15", "2004-03-14", "2018-03-11"]
-#guard (constitutionalSupremacy.termEntries.get.filter (·.declaresTerm)).any
-  (fun r => r.spelling == "地方性法规" && r.source.provision.paragraph == "3")
+private def key5Duty (s : String) : ObjectId := ⟨"cn.constitution.art5." ++ s⟩
+private def states5Duty : List FactStatus := [.established,.negated,.undetermined]
+private def selectedDuty5 (e : Edition) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs).toOption
+  let s ← (db.atEdition (article5.key `complianceDuty) e).toOption
+  let r := (← (query s `complianceDuty).toOption).cursor
+  let _ ← comply r .duty
+  let verb := (← (query s `complianceDuty.compliance).toOption).cursor
+  let frame ← verb.predication.toOption
+  let duty ← frame.classifiedDuty.toOption
+  let [organs,forces,parties,associations,units] := duty.classes | none
+  guard (duty.action == key5Duty "complyWithLaw" && duty.frame.modality == some .duty &&
+    duty.objects == [key5Duty "constitution",key5Duty "complianceLaws"] &&
+    duty.classes.map (·.category) == ["stateOrgans","armedForces","politicalParties","socialAssociations","enterpriseAndInstitutionOrganizations"].map key5Duty &&
+    units.branches.map Prod.snd == ["enterpriseOrganization","institutionOrganization"].map key5Duty &&
+    [organs,forces,parties,associations].all fun c => c.branches.isEmpty)
+  let event : ObjectId := ⟨"event5"⟩
+  let actor : ObjectId := ⟨"actor5"⟩
+  let other : ObjectId := ⟨"other5"⟩
+  let factsFor (values : List FactStatus) : Observations ObjectId :=
+    (duty.classes.zip values).map fun (c,v) => (c.demand event actor,v)
+  let report (scope result : FactStatus) := match scope.and result with
+    | .established => some duty.objects
+    | .negated => some []
+    | .undetermined => none
+  guard (states5Duty.all fun force => states5Duty.all fun a => states5Duty.all fun b => states5Duty.all fun c => states5Duty.all fun d => states5Duty.all fun f =>
+    let values := [a,b,c,d,f]
+    duty.report event actor force (factsFor values) == report force (FactStatus.any values))
+  let negOther : Observations ObjectId := ([organs,forces,parties,associations].map fun c => (c.demand event actor,.negated))
+  let enterprise ← units.branch? event actor (key5Duty "enterpriseOrganization")
+  let institution ← units.branch? event actor (key5Duty "institutionOrganization")
+  guard (enterprise != institution && (units.branch? event actor ⟨"unknownType"⟩).isNone)
+  guard (states5Duty.all fun force => states5Duty.all fun a => states5Duty.all fun b =>
+    duty.report event actor force (negOther ++ [(enterprise,a),(institution,b)]) == report force (a.or b))
+  guard (duty.report event actor .established (negOther ++ [(enterprise,.established)]) == some duty.objects &&
+    (duty.report event actor .established (negOther ++ [(enterprise,.negated)])).isNone &&
+    (duty.report event actor .established (negOther ++ [(enterprise,.established),(units.demand event actor,.negated)])).isNone &&
+    (duty.report event actor .established (negOther ++ [(enterprise,.established),(enterprise,.established)])).isNone)
+  guard (duty.report event actor .established (factsFor [.established,.negated,.negated,.negated,.negated]) == some duty.objects &&
+    (duty.report event other .established (factsFor [.established,.negated,.negated,.negated,.negated])).isNone &&
+    (duty.report other actor .established (factsFor [.established,.negated,.negated,.negated,.negated])).isNone &&
+    (duty.report event actor .established []).isNone)
+  return true).getD false
+#guard History.supportedEditions.all selectedDuty5
 
-#guard [constitutionalSupremacy.nationalLaw, constitutionalSupremacy.administrativeRegulation,
-  constitutionalSupremacy.localRegulation].all fun kind =>
-    actualConflictStatus .established
-      (fun id => if id == kind then .established else .negated)
-      (fun instrument relation =>
-        if instrument == constitutionalSupremacy.constitution &&
-           relation == constitutionalSupremacy.conflict then .established else .undetermined)
-      == some .established
-#guard actualConflictStatus .established
-  (fun id => if id == constitutionalSupremacy.localRegulation then .established else .negated)
-  (fun _ _ => .undetermined) == some .undetermined
-#guard actualConflictStatus .established
-  (fun _ => .negated) (fun _ _ => .established) == some .negated
-
-#guard [complianceDuty.stateOrgans, complianceDuty.armedForces, complianceDuty.parties,
-  complianceDuty.associations, complianceDuty.units].all fun category =>
-    (complianceDuty.complianceFor .established
-      (fun key => if key == category then .established else .negated)).any
-        (fun duties => duties.map (·.subject) == [complianceDuty.constitution, complianceDuty.laws] &&
-          duties.all (fun d => d.property == (complianceDuty.compliance, .duty)))
-#guard (complianceDuty.complianceFor .established
-  (fun key => if key == complianceDuty.associations then .undetermined else .negated)).isNone
-#guard (complianceDuty.complianceFor .established (fun _ => .negated)).any List.isEmpty
-
-#guard [accountability.constitution, accountability.laws].all fun source =>
-  accountability.accountabilityStatus .established (fun law relation =>
-    if law == source && relation == accountability.violation then .established else .negated)
-      == .established
-#guard accountability.accountabilityStatus .established
-  (fun law _ => if law == accountability.constitution then .undetermined else .negated) == .undetermined
-#guard accountability.accountabilityOutcome .established
-  (fun law _ => if law == accountability.laws then .established else .negated) ==
-    (.established, some (.duty, accountability.accountabilityAction))
-#guard accountability.accountabilityOutcome .established (fun _ _ => .undetermined) ==
-    (.undetermined, none)
--- The selected interpretation supplies the identity relation used for the witness.
-#guard accountability.qualifiesConduct
-  (fun requested found => requested.key == "this-conduct" && found.key == "alternate-record")
-  ⟨"this-conduct"⟩ (⟨"alternate-record"⟩, .established) == .established
-#guard accountability.qualifiesConduct (fun _ _ => false)
-  ⟨"this-conduct"⟩ (⟨"this-conduct"⟩, .established) == .undetermined
-
-#guard accountability.accountabilityOutcomeFor .established ⟨"this-conduct"⟩ (fun law _ =>
-  if law == accountability.laws then some (⟨"this-conduct"⟩, .established)
-  else some (⟨"this-conduct"⟩, .negated)) ==
-  (.established, some (.duty, accountability.accountabilityAction))
-#guard accountability.accountabilityOutcomeFor .established ⟨"this-conduct"⟩ (fun law _ =>
-  if law == accountability.laws then some (⟨"different-conduct"⟩, .established)
-  else some (⟨"this-conduct"⟩, .negated)) == (.undetermined, none)
-
-
-private def privilegeStatus (scope : Organization.FactStatus)
-    (classify : ObjectId → Organization.FactStatus)
-    (observe : ObjectId → ObjectId → ObjectId → List ObjectId → Organization.FactStatus) :=
-  (noPrivilege.rule.query.evaluate (⟨scope, {
-    classify
-    observe := fun frame =>
-      match frame.qualifiers with
-      | [qualifier] =>
-        match frame.governing.predicate, qualifier.predicate, qualifier.membersAt? .obj with
-        | some action, some relation, some boundaries => observe action frame.object relation boundaries
-        | _, _, _ => .undetermined
-      | _ => .undetermined
-  }⟩ : RuleCase QualifiedPredicateEvidence)).toOption.map (·.status)
-
-#guard [noPrivilege.organization, noPrivilege.person].all fun actor =>
-  privilegeStatus .established
-    (fun category => if category == actor then .established else .negated)
-    (fun holding object exceeds sources =>
-      if holding == noPrivilege.possession && object == noPrivilege.privilege &&
-         exceeds == noPrivilege.exceeds && sources == [noPrivilege.constitution, noPrivilege.laws]
-      then .established else .undetermined) == some .established
-#guard privilegeStatus .established
-  (fun category => if category == noPrivilege.person then .established else .negated)
-  (fun _ _ _ _ => .undetermined) == some .undetermined
-#guard privilegeStatus .established
-  (fun _ => .negated) (fun _ _ _ _ => .established) == some .negated
-
--- A modifier moved to the wrong grammatical attachment is not evidence
--- for the selected constrained object, even with a conclusive provider.
-#guard
-  let query := noPrivilege.rule.query
-  let changed : ClauseTree ReviewTypeBinding := query.tree.fold fun label children =>
-    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
-    if label.cat.dependency == some .acl then node.withDependency .advmod else node
-  changed.components.map (·.text) == query.tree.components.map (·.text) &&
-  (({query with originCertificate := none, tree := changed}).evaluate
-    (⟨.established, { classify := fun _ => .established, observe := fun _ => .established }⟩ :
-      RuleCase QualifiedPredicateEvidence)).toOption.isNone
-
-#guard
-  let states := [Organization.FactStatus.established, .negated, .undetermined]
-  states.all fun organization => states.all fun person => states.all fun conduct =>
-    privilegeStatus .established
-      (fun category => if category == noPrivilege.organization then organization else person)
-      (fun _ _ _ _ => conduct) == some ((organization.or person).and conduct)
-
-
-#guard exactAddresses "1988-04-12" == ["1", "2", "3", "3", "4"]
-#guard exactAddresses "2004-03-14" == ["1", "2", "3", "4", "4", "5"]
-#guard [Edition.enacted1982, .amended1988, .amended1993].all fun e =>
-  (ruleOfLawState.modelAt e).isNone
-#guard [Edition.amended1999, .amended2004, .amended2018].all fun e =>
-  (ruleOfLawState.modelAt e).any (·.reading.source.provision.paragraph == "1")
-
-private def key (s : String) : ObjectId := ⟨"cn.constitution.art5." ++ s⟩
-
-#guard ruleOfLawState.governing.predicate == some (key "governUnderLaw") &&
-  ruleOfLawState.governing.membersAt? .obj == some [⟨"cn-prc"⟩]
-#guard (legalUnity.systemCharacter.queryAt .amended2018).any fun query =>
-  (query.evaluate SourceNodeCase.selected).toOption.any fun selected =>
-    selected.model.expected.head == key "socialistLegalSystem" &&
-    selected.model.expected.qualifiers == [GeneralPrinciple.stateNature.ideology]
-#guard (legalUnity.modelAt .amended2018).any (fun m => maintenanceFrameValid m.expected)
-
-private def subjectDuties (witness : ObjectId) (category : String) (status : Organization.FactStatus) :=
-  complianceDuty.complianceForSubject .established ⟨"actor"⟩ fun id =>
-    if id == key category then some (witness, status) else some (⟨"actor"⟩, .negated)
-
-#guard ["stateOrgans", "armedForces", "politicalParties", "socialAssociations",
-  "enterpriseAndInstitutionOrganizations"].all fun category =>
-    (subjectDuties ⟨"actor"⟩ category .established).any (fun duties =>
-      duties.map (fun r => (r.subject, r.property)) ==
-        [key "constitution", key "complianceLaws"].map fun law =>
-          (law, key "complyWithLaw", NKind.duty)) &&
-    (subjectDuties ⟨"other"⟩ category .established).isNone &&
-    (subjectDuties ⟨"actor"⟩ category .negated).any List.isEmpty &&
-    (subjectDuties ⟨"actor"⟩ category .undetermined).isNone
-#guard (complianceDuty.complianceForSubject .established ⟨"actor"⟩ (fun _ => none)).isNone
-#guard actualConflictStatus .established (fun _ => .established)
-  (fun instrument _ => if instrument == key "nationalLaw" then .established else .negated) == some .negated
-#guard privilegeStatus .established (fun _ => .established)
-  (fun _ _ _ sources => if sources == [key "constitution", key "nationalLaw"] then .established
-    else .undetermined) == some .undetermined
-
-private def statuses : List Organization.FactStatus := [.established, .negated, .undetermined]
-
--- Hold the underlying facts fixed and vary only the applicability of this article.
-#guard statuses.all fun force =>
-  let conflict := actualConflictStatus force
-    (fun k => if k == constitutionalSupremacy.localRegulation then .established else .negated)
-    (fun _ _ => .established)
-  let (status, consequence) := accountability.accountabilityOutcomeFor force ⟨"this-conduct"⟩
-    (fun law _ => some (⟨"this-conduct"⟩,
-      if law == accountability.constitution then .established else .negated))
-  let privilege := privilegeStatus force
-    (fun k => if k == noPrivilege.organization then .established else .negated)
-    (fun _ _ _ _ => .established)
-  conflict == some force && status == force && privilege == some force &&
-    consequence == (if force == .established then some (.duty, accountability.accountabilityAction) else none)
-
--- All 3⁶ combinations of applicability and five independent membership facts.
-#guard statuses.all fun force => statuses.all fun organs => statuses.all fun military =>
-  statuses.all fun parties => statuses.all fun associations => statuses.all fun units =>
-    let facts := [("stateOrgans", organs), ("armedForces", military), ("politicalParties", parties),
-      ("socialAssociations", associations), ("enterpriseAndInstitutionOrganizations", units)]
-    let actual := complianceDuty.complianceForSubject force ⟨"actor"⟩ fun category =>
-      (facts.find? fun row => key row.1 == category).map fun row => (⟨"actor"⟩, row.2)
-    if force == .negated || facts.all (·.2 == .negated) then actual.any List.isEmpty
-    else if force == .established && facts.any (·.2 == .established) then
-      actual.any fun duties => duties.map (fun r => (r.subject, r.property)) ==
-        [key "constitution", key "complianceLaws"].map fun law =>
-          (law, key "complyWithLaw", NKind.duty)
-    else actual.isNone
-
--- A rejected enterprise route says nothing about the institution route.
--- The other four categories are explicitly negative in this example.
-#guard [complianceDuty.enterpriseKind, complianceDuty.institutionKind].all fun branch =>
-  statuses.all fun force => statuses.all fun proof =>
-    let actual := complianceDuty.complianceForUnit force branch proof
-    if force == .negated || proof == .negated then actual.any List.isEmpty
-    else if force == .established && proof == .established then
-      actual.any fun duties => duties.map (·.subject) == [key "constitution", key "complianceLaws"]
-    else actual.isNone
-
-#guard (statuses.map fun institution =>
-  (complianceDuty.complianceForSubject .established ⟨"actor"⟩ fun category =>
-    some (⟨"actor"⟩, if category == key "enterpriseAndInstitutionOrganizations"
-      then Organization.FactStatus.negated.or institution else .negated)).map List.length) ==
-  [some 2, some 0, none]
-
-
--- Independently read the condition operands in source order.
-open CnLaw.Organization in
-#guard (accountability.syntax.fieldOccurrence? ``accountability.rule).any fun (_, part) =>
-  part.value.cat.conditionGrouping == some .any &&
-  (ClauseTree.compilePredicates part).toOption.any fun plan =>
-    plan.inputs == [`constitution, `laws] &&
-    let states := [FactStatus.established, .negated, .undetermined]
-    states.all fun x => states.all fun y =>
-      let read := fun k => if k == accountability.constitution then x else if k == accountability.laws then y else .undetermined
-      plan.evaluate (read, fun _ => .undetermined) ==
-        accountability.rule.activeStatus (.established, x, y)
-
-open CnLaw.Syntax CnLaw.Organization in
-#guard (noPrivilege.syntax.fieldOccurrence? ``noPrivilege.rule).any fun (_, part) =>
-  part.value.cat.conditionGrouping == some .all &&
-  (ClauseTree.compileTuple part `organization [`person, `privilege]).toOption.any fun plan =>
-    let states := [FactStatus.established, .negated, .undetermined]
-    states.all fun a => states.all fun b => states.all fun c =>
-      let expected := (a.or b).and c
-      plan.evaluate (a, b, c) == expected &&
-        noPrivilege.rule.activeStatus (.established, a, b, c) == expected
-
--- Each matching type is sufficient. Contradiction remains a separate fact.
-open constitutionalSupremacy in
-#guard instruments == [nationalLaw, administrativeRegulation, localRegulation]
-open constitutionalSupremacy in
-#guard statuses.all fun force => statuses.all fun law => statuses.all fun admin =>
-  statuses.all fun localRule => statuses.all fun clash =>
-    let classify := fun key =>
-      if key == nationalLaw then law else if key == administrativeRegulation then admin
-      else if key == localRegulation then localRule else .undetermined
-    let expected := force.and (((law.or admin).or localRule).and clash)
-    constitutionalSupremacy.rule.activeStatus (force, classify, clash) == expected &&
-      actualConflictStatus force classify (fun _ _ => clash) == some expected
-
-
--- Exact source editions and argument attachment, including a malformed
--- same-text boundary which must never acquire the former conflict status.
-#guard ([.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018] : List Edition).all fun edition =>
-  [Organization.FactStatus.established,.negated,.undetermined].all fun clash =>
-    actualConflictStatus .established (fun _ => .established)
-      (fun boundary action => if boundary == constitutionalSupremacy.constitution &&
-        action == constitutionalSupremacy.conflict then clash else .undetermined) edition == some clash
-#guard
-  let query := constitutionalSupremacy.rule.query
-  let wrong : ClauseTree ReviewTypeBinding := query.tree.fold fun label children =>
-    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
-    if label.cat.fields.contains ``constitutionalSupremacy.conflict then node.withDependency .obj else node
-  let facts : SourceConditionEvidence := ⟨fun _ => .established⟩
-  wrong.components.map (·.text) == query.tree.components.map (·.text) &&
-    ({query with tree := wrong, originCertificate := none}.evaluate (RuleCase.mk .established facts)).toOption.isNone
-
--- Whole source terms preserve their spelling, but their reusable value is
--- the actual qualified nominal head, not its syntactic modifier.
-example : constitutionalSupremacy.administrativeRegulationTerm.exportedModel.value =
-    constitutionalSupremacy.administrativeRegulation := rfl
-example : constitutionalSupremacy.localRegulationTerm.exportedModel.value =
-    constitutionalSupremacy.localRegulation := rfl
-#guard constitutionalSupremacy.termEntries.get.any (fun entry =>
-  entry.declaresTerm && entry.term == constitutionalSupremacy.administrativeRegulationTerm &&
-    entry.spelling == "行政法规")
-#guard constitutionalSupremacy.termEntries.get.any (fun entry =>
-  entry.declaresTerm && entry.term == constitutionalSupremacy.localRegulationTerm &&
-    entry.spelling == "地方性法规")
 end CnLaw.ConstitutionArticle5Checks
 CNLAW-END-TESTS -/
