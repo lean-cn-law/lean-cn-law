@@ -807,6 +807,7 @@ formalized_article article89
 end CnLaw.Semantics.Constitution.StateCouncilPowers
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«089-StateCouncilPowers»
 import CnLawNational.N.Constitution.S001.Part002
 open CnLaw CnLaw.Organization CnLaw.Objects
@@ -918,25 +919,26 @@ open CnLaw.Objects.RelationClaims in
       | _ => false
 
 -- 连词和助词只有挂在实际并列或修饰层级才继承该层关系。
-#guard article89.reviewProjection.get.sentences.all fun row =>
-  let phrases := row.tree.subtrees.map fun phrase => phrase.children.map (String.join ∘ Tree.tokens)
-  phrases.contains ["各部和各委员会的", "任务和职责"] &&
-    phrases.contains ["华侨的", "正当的", "权利和利益"] &&
-    phrases.contains ["归侨和侨眷的", "合法的", "权利和利益"] &&
-    phrases.contains ["建置", "和", "区域划分"] &&
-    phrases.contains ["宪法", "和", "法律"] &&
-    phrases.contains ["根据", "宪法和法律"] &&
-    phrases.contains ["教育、科学、文化、卫生、体育和计划生育", "工作"] &&
-    phrases.contains ["教育", "、", "科学", "、", "文化", "、", "卫生", "、", "体育", "和", "计划生育"] &&
-    phrases.contains ["中央和省、自治区、直辖市的", "国家行政机关", "的"] &&
-    let oldWork := row.source.provision.edition != "2018-03-11"
-    let oldMartialLaw := row.source.provision.edition != "2004-03-14" && oldWork
-    let fields := ["民政", "、", "公安", "、", "司法行政"] ++ (if oldWork then ["和", "监察"] else [])
-    phrases.contains fields && phrases.contains [String.join fields, "等"] &&
-    phrases.contains [String.join fields ++ "等", "工作"] &&
-    phrases.contains ["省、自治区、直辖市的", "范围内", "部分地区", "的"] == oldMartialLaw
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article89] article89 (fun site index =>
+  (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun phrases =>
+    phrases.contains ["各部和各委员会的", "任务和职责"] &&
+      phrases.contains ["华侨的", "正当的", "权利和利益"] &&
+      phrases.contains ["归侨和侨眷的", "合法的", "权利和利益"] &&
+      phrases.contains ["建置", "和", "区域划分"] &&
+      phrases.contains ["宪法", "和", "法律"] &&
+      phrases.contains ["根据", "宪法和法律"] &&
+      phrases.contains ["教育、科学、文化、卫生、体育和计划生育", "工作"] &&
+      phrases.contains ["教育", "、", "科学", "、", "文化", "、", "卫生", "、", "体育", "和", "计划生育"] &&
+      phrases.contains ["中央和省、自治区、直辖市的", "国家行政机关", "的"] &&
+      let oldWork := site.source.provision.edition != "2018-03-11"
+      let oldMartialLaw := site.source.provision.edition != "2004-03-14" && oldWork
+      let fields := ["民政", "、", "公安", "、", "司法行政"] ++ (if oldWork then ["和", "监察"] else [])
+      phrases.contains fields && phrases.contains [String.join fields, "等"] &&
+      phrases.contains [String.join fields ++ "等", "工作"] &&
+      phrases.contains ["省、自治区、直辖市的", "范围内", "部分地区", "的"] == oldMartialLaw
+)).isSome
 private def reference := CnLawNational.N.Constitution.S001.i_191.rules
-#guard (article89.reviewProjection.get.sentences.filter (·.source.provision.edition == "2018-03-11")).map
-   (·.source.quotation) == ["国务院行使下列职权：" ++ String.join (reference.map (·.quote))]
-
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article89] article89).any fun rows =>
+  (rows.filter (·.source.provision.edition == "2018-03-11")).map
+    (·.source.quotation) == ["国务院行使下列职权：" ++ String.join (reference.map (·.quote))]
 CNLAW-END-TESTS -/

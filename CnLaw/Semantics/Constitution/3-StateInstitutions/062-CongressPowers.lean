@@ -529,6 +529,7 @@ formalized_article article62
 end CnLaw.Semantics.Constitution.StateInstitution
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Source.SentenceAddress
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»
 import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
@@ -544,29 +545,29 @@ open CnLaw.Semantics.OrganizationAuthority
 
 private def editions62 : List Edition :=
   [.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018]
-private def returns62 := article62.reviewProjection.get.sentences
-#guard returns62.length == 6
-#guard editions62.all fun edition =>
-  (editionFamily.reference? edition).any fun ref =>
-    let rows := returns62.filter (·.source.provision.edition == ref.key)
-    rows.length == 1 && rows.all fun row =>
-      let groups := row.tree.subtrees.map fun n => n.children.map (String.join ∘ Tree.tokens)
-      row.source.provision.paragraph == "1" &&
-      groups.contains ["（五）","根据中华人民共和国主席的提名，决定国务院总理的人选","；",
-        "根据国务院总理的提名，决定国务院副总理、国务委员、各部部长、各委员会主任、审计长、秘书长的人选","；"] &&
-      groups.contains ["（六）","选举中央军事委员会主席","；",
-        "根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选","；"] &&
-      groups.contains ["根据中华人民共和国主席的提名","，","决定","国务院总理的人选"] &&
-      groups.contains ["根据国务院总理的提名","，","决定",
-        "国务院副总理、国务委员、各部部长、各委员会主任、审计长、秘书长的人选"] &&
-      groups.contains ["省", "、", "自治区", "和", "直辖市"] &&
-      groups.contains ["省、自治区和直辖市", "的"] &&
-      groups.contains ["省、自治区和直辖市的", "建置"] &&
-      groups.contains ["选举","中央军事委员会主席"] &&
-      groups.contains ["改变或者撤销","全国人民代表大会常务委员会不适当的决定"] &&
-      groups.contains ["全国人民代表大会常务委员会","不适当的决定"] &&
-      groups.contains ["设立","及","其制度"] &&
-      (groups.contains ["选举","国家监察委员会主任"] == (edition == .amended2018))
+private def returns62 := CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article62] article62
+#guard (returns62.map List.length) == some 6
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article62] article62 (fun site index =>
+  (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun groups =>
+  site.source.provision.paragraph == "1" &&
+  groups.contains ["（五）","根据中华人民共和国主席的提名，决定国务院总理的人选","；",
+    "根据国务院总理的提名，决定国务院副总理、国务委员、各部部长、各委员会主任、审计长、秘书长的人选","；"] &&
+  groups.contains ["（六）","选举中央军事委员会主席","；",
+    "根据中央军事委员会主席的提名，决定中央军事委员会其他组成人员的人选","；"] &&
+  groups.contains ["根据中华人民共和国主席的提名","，","决定","国务院总理的人选"] &&
+  groups.contains ["根据国务院总理的提名","，","决定",
+    "国务院副总理、国务委员、各部部长、各委员会主任、审计长、秘书长的人选"] &&
+  groups.contains ["省", "、", "自治区", "和", "直辖市"] &&
+  groups.contains ["省、自治区和直辖市", "的"] &&
+  groups.contains ["省、自治区和直辖市的", "建置"] &&
+  groups.contains ["选举","中央军事委员会主席"] &&
+  groups.contains ["改变或者撤销","全国人民代表大会常务委员会不适当的决定"] &&
+  groups.contains ["全国人民代表大会常务委员会","不适当的决定"] &&
+  groups.contains ["设立","及","其制度"] &&
+  (groups.contains ["选举","国家监察委员会主任"] == (site.source.provision.edition == "2018-03-11"))
+)).isSome && editions62.all fun edition =>
+  (articlePreparedWindows.referenceFor? edition).any fun ref =>
+    (returns62.map (fun rows => (rows.filter (·.source.provision.edition == ref.key)).length)) == some 1
 
 private def powers62In (edition : Edition) :=
   (powers.modelAt edition).map (·.expected)
