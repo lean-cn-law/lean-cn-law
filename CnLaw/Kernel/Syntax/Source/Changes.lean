@@ -122,9 +122,9 @@ def register (reference : E → Option Edition.Reference)
     reference, corpus, targets
     record := fun key edition => do
       let some entry := table[key.key]? | throw .absent
+      let site ← entry.declared edition
       let changes ← entry.plan.get
       let tree ← changes.treeAt edition
-      let site ← entry.declared edition
       return ⟨site, tree⟩ }
 
 /-- Printed numbering and paragraph paths change independently. -/
@@ -139,13 +139,15 @@ structure Sentence (G V : Type) where
   scopeNote : Option String := none
 
 structure Article (E G V : Type) where
+  instrument : String
   name : Lean.Name
   domain : Edition.EditionOrdinals E
   scope : Interval
   sentences : List (Sentence G V)
 
 def Article.key (a : Article E G V) (owner : Lean.Name) : ProvisionId :=
-  ⟨(a.name ++ owner).toString⟩
+  let localId := a.name.toString
+  ⟨s!"{a.instrument.length}:{a.instrument}{localId.length}:{localId}{owner}"⟩
 
 private def choose {α : Type} (values : List (Interval × α)) (i : Nat) : Except Failure α :=
   match values.filter (·.1.contains i) with
@@ -158,6 +160,7 @@ edition. Neither the text nor the source digest comes from the tree. -/
 def Article.entries (a : Article E G V) (pin : ProvisionId → E → Option Site) :
     Except Failure (List (Entry E G V)) := do
   let valid := fun (w : Interval) => w.first ≤ w.last && w.last < a.domain.size
+  if a.instrument.trimAscii.isEmpty || a.name.isAnonymous then throw .wrongSource
   if !valid a.scope || a.sentences.isEmpty then throw .invalidTree
   let mut entries : List (Entry E G V) := []
   for s in a.sentences do
@@ -170,6 +173,7 @@ def Article.entries (a : Article E G V) (pin : ProvisionId → E → Option Site
       let number ← choose s.numbers i
       let path ← choose s.addresses i
       let some site := pin key e | throw Failure.missingEvidence
+      if site.source.provision.law != .registered a.instrument then throw Failure.wrongSource
       if site.position.article != number || site.address != path then throw Failure.wrongSource
       pure site
     entries := ⟨key, Thunk.mk fun _ => changes a.domain s.rows, declared⟩ :: entries

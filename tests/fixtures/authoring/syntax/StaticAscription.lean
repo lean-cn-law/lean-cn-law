@@ -151,6 +151,11 @@ private def checkEvents : Bool := Id.run do
 #guard checkEvents
 
 private def articleOrdinals := domain
+private structure Family where
+  instrument : String
+private structure PreparedInput where
+  family : Family
+private def articlePreparedWindows : PreparedInput := ⟨⟨"fixture"⟩⟩
 
 formalized_article shifted retained_from false
   source 7 retained_from false through false
@@ -211,5 +216,18 @@ private def checkSharedModel : Bool := Id.run do
   return hit.cursor.identity == some ⟨"stable"⟩ && (evidence hit).site.identity == sharing.key `later
 
 #guard checkSharedModel
+
+private def checkInstruments : Bool := Id.run do
+  let foreign := {marked with instrument := "other"}
+  let id := foreign.key `grant
+  if id == marked.key `grant then return false
+  let corpus := fun k r => some (pinned k (r == ref true))
+  let pin := fun k e => some (pinned k e)
+  let .error .wrongSource := registry (some ∘ ref) corpus pin [marked,foreign] | return false
+  let .ok db := registry (some ∘ ref) corpus pin [foreign] | return false
+  let .error .wrongSource := select db id (.unique false (ref false)) | return false
+  return true
+
+#guard checkInstruments
 
 end StaticAscriptionFixture

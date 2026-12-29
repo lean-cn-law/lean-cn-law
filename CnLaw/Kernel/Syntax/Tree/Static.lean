@@ -209,6 +209,8 @@ def registry (reference : E → Option Edition.Reference)
     (pin : ProvisionId → E → Option Site) (articles : List (Article E Label Bindings))
     (targets : ProvisionId → E → Lean.Name → List (ProvisionId × Lean.Name) := fun _ _ _ => []) :
     Except Failure (Registry E) := do
+  let first :: _ := articles | throw .missingEvidence
+  unless articles.all (·.instrument == first.instrument) do throw .wrongSource
   let db ← register reference corpus (← articles.mapM (·.entries pin)).flatten targets
   let table := definitions articles
   return {db with model := resolveDefinition table}

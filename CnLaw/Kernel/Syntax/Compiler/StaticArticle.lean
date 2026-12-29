@@ -102,6 +102,7 @@ def article (domain : Term) (cmd : Syntax) : MacroM (TSyntax `command) := do
   let scope ← period domain first last
   let numbers ← root.mapM (numbering domain scope)
   let sentences ← items.mapM (lowerItem domain scope numbers)
-  `(def $name := Article.mk $(quote name.getId) $domain $scope [$sentences,*])
+  let prepared := mkIdentFrom name (Name.mkSimple "articlePreparedWindows")
+  `(def $name := Article.mk ($prepared).family.instrument $(quote name.getId) $domain $scope [$sentences,*])
 
 end CnLaw.Syntax.Static.Lower
