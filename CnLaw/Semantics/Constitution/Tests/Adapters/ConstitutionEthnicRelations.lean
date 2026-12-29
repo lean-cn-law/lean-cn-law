@@ -28,7 +28,7 @@ private def objectAt (c : Cursor s) (term : Lean.Name) (id : ObjectId) : Option 
   let link ← (c.resolve term).toOption
   guard (link.origin.identity == some id)
 
-private def principle (root : Cursor s) (kind : NKind) : Option Norm := do
+def principle (root : Cursor s) (kind : NKind) : Option Norm := do
   let owner := `ethnicEquality
   universally s owner [`quantifier,`uniformScope]
   objectAt (← word s (owner ++ `state)) `stateNature.prcTerm ⟨"cn-prc"⟩
@@ -38,7 +38,7 @@ private def principle (root : Cursor s) (kind : NKind) : Option Norm := do
     relation.identity == some (id4 "equalStanding"))
   simplePredication root kind
 
-private def rights (root : Cursor s) (kind : NKind) : Option Norm := do
+def rights (root : Cursor s) (kind : NKind) : Option Norm := do
   let owner := `protectionAndRelations
   universally s owner [`minorityScope,`communityScope]
   let protect ← (← word s (owner ++ `protect)).predication.toOption
@@ -63,10 +63,11 @@ private def rights (root : Cursor s) (kind : NKind) : Option Norm := do
       relations.identity == some (id4 "interethnicRelations") &&
       possessor.node.row.grammar.dependency == some .nmod &&
       qualities.node.row.grammar.dependency == some .amod &&
-      terms == ["equalStanding","ethnicUnity","mutualAssistance","harmony"].map id4)
+      terms == (["equalStanding","ethnicUnity","mutualAssistance"] ++
+        if s.edition == .amended2018 then ["harmony"] else []).map id4)
   simplePredication root kind
 
-private def development (root : Cursor s) (kind : NKind) : Option Norm := do
+def development (root : Cursor s) (kind : NKind) : Option Norm := do
   let owner := `minorityDevelopment
   let [state,basis,comma,help,stop] ← root.children | none
   objectAt state `protectionAndRelations.stateActorTerm ⟨"cn-prc"⟩
@@ -98,7 +99,7 @@ private def development (root : Cursor s) (kind : NKind) : Option Norm := do
     kind, who := state.spelling, what := basis.spelling ++ comma.spelling ++ help.spelling,
     quote := root.spelling }
 
-private def territorial (root : Cursor s) (kind : NKind) : Option Norm := do
+def territorial (root : Cursor s) (kind : NKind) : Option Norm := do
   let owner := `autonomousAreasInState
   universally s owner [`allAreas,`quantifier]
   objectAt (← word s (owner ++ `state)) `stateNature.prcTerm ⟨"cn-prc"⟩
@@ -116,7 +117,7 @@ private def territorial (root : Cursor s) (kind : NKind) : Option Norm := do
     guard ((← word s (owner ++ name)).identity == some (id4 id))
   simplePredication root kind
 
-private def cultural (root : Cursor s) (kind : NKind) : Option Norm := do
+def cultural (root : Cursor s) (kind : NKind) : Option Norm := do
   let owner := `culturalFreedoms
   universally s owner [`holderScope,`languageEach,`customsEach]
   let holders ← word s (owner ++ `holders)

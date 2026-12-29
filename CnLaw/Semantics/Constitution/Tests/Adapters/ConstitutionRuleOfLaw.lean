@@ -128,7 +128,8 @@ def comply (root : Cursor s) (kind : NKind) : Option Norm := do
   let [constituents,unit] ← units.children | none
   let [_,modal,act,law] ← predicate.children | none
   sources law
-  guard (country.identity == some ⟨"cn-prc"⟩ &&
+  guard (country.node.row.grammar.dependency == some .compound &&
+    (← organs.nominalHead.toOption).id == head.id && country.identity == some ⟨"cn-prc"⟩ &&
     [head,forces,party,association,unit].mapM Cursor.identity == some
       (["stateOrgans","armedForces","politicalParties","socialAssociations",
         "enterpriseAndInstitutionOrganizations"].map id5) &&
