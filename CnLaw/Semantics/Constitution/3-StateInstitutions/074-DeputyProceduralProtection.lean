@@ -28,7 +28,7 @@ formalized_article article74
     | PUNCT "，"
     | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜非经全国人民代表大会会议主席团许可
       | ADP "非经" =>
-          model withoutPermission := FactStatus.not =>
+          model withoutPermission : SourceOperation := .negation =>
             { explanation := "无适格许可时本条保障成立，许可缺证保持待定。" }
       | VERB  -- AI 层级原文：动词短语｜全国人民代表大会会议主席团许可
         | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会会议主席团
