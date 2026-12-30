@@ -8,12 +8,10 @@ import CnLaw.Kernel.Organization
 对于年老、年幼、患病或者其他没有独立生活能力的人，负有扶养义务而拒绝扶养，情节恶劣的，
 处五年以下有期徒刑、拘役或者管制。
 
-本模块按「构成要件 → 有期徒刑幅度」核验第261条：
-构成要件为“（年老 ∨ 年幼 ∨ 患病 ∨ 其他没有独立生活能力） ∧ 负有扶养义务 ∧ 拒绝扶养 ∧ 情节恶劣”；
-有期徒刑幅度依第45条与第99条核定（五年以下 = 6 至 60 个月），拘役、管制不在本模型。
-
-本模块不认定立法缺陷。“年老”“年幼”“患病”“其他没有独立生活能力”“扶养义务”
-“拒绝扶养”“情节恶劣”的认定、自首立功、数罪并罚与宣告刑裁量，均由外部事实或有权解释核定。
+本模块将“没有独立生活能力”作为年老、年幼、患病及其他情形共同的对象条件。
+这是依据“其他”所作的解释选择。仅查明年龄或病情不能代替对独立生活能力的判断。
+模型只核条文明列的客观条件，不判断扶养能力、遗弃故意、刑事责任年龄和责任能力。
+有期徒刑按第45条、第99条核对通常法定幅度，不推算具体宣告刑。
 -/
 
 namespace CnLaw.Semantics.CriminalAbandonment
@@ -29,8 +27,10 @@ open CnLaw CnLaw.Organization
   isYoung : FactStatus
   /-- 对象是患病的人。 -/
   isIll : FactStatus
-  /-- 对象是其他没有独立生活能力的人。 -/
-  hasNoIndependentLivingAbility : FactStatus
+  /-- 列举之外的其他情形。作为兜底，不要求另行确定具体病因或诊断。 -/
+  otherCircumstance : FactStatus
+  /-- 无论属于哪种情形，均需单独判断对象是否没有独立生活能力。 -/
+  lacksIndependentLivingAbility : FactStatus
   /-- 行为人负有扶养义务。 -/
   hasSupportObligation : FactStatus
   /-- 行为人拒绝扶养。 -/
@@ -44,17 +44,21 @@ open CnLaw CnLaw.Organization
   ⟨{ source := .inEdition ⟨"cn_08_001", "2024-03-01"⟩ 261 "1"
        "对于年老、年幼、患病或者其他没有独立生活能力的人，负有扶养义务而拒绝扶养，情节恶劣的，处五年以下有期徒刑、拘役或者管制。"
      methods := [.literal]
-     conclusion := "对于年老、年幼、患病或者其他没有独立生活能力的人，负有扶养义务而拒绝扶养，情节恶劣的，第261条遗弃罪的构成要件成立；对象条件、扶养义务、拒绝扶养、情节恶劣有一不成立的不成立。"
-     scopeNote := "只核第261条的构成要件：（年老 ∨ 年幼 ∨ 患病 ∨ 其他没有独立生活能力） ∧ 负有扶养义务 ∧ 拒绝扶养 ∧ 情节恶劣；“年老”“年幼”“患病”“其他没有独立生活能力”“扶养义务”“拒绝扶养”“情节恶劣”的认定由外部事实或有权解释核定。"
-     externalFacts := ["对象是否年老，是否年幼，是否患病，是否属于其他没有独立生活能力的人，行为人是否负有扶养义务，是否拒绝扶养，是否情节恶劣。"] },
+     conclusion := "年老、年幼、患病或其他情形下，对象没有独立生活能力，行为人负有扶养义务而拒绝扶养且情节恶劣时，本模型所核的客观条件成立。"
+     scopeNote := "只核第261条明列的客观条件。年龄、病情不能单独决定对象是否没有独立生活能力。扶养能力、遗弃故意、刑事责任年龄和责任能力另行判断。"
+     assumptions := ["将条文中的“其他”理解为回指同类情形，四类均须没有独立生活能力。其他情形为兜底，不要求证明特定致因。"]
+     externalFacts := ["对象是否年老、年幼、患病或属于其他情形，是否没有独立生活能力。",
+                       "行为人是否负有扶养义务，是否拒绝扶养，情节是否恶劣。"] },
    fun f =>
-     (((((f.isElderly.or f.isYoung).or f.isIll).or f.hasNoIndependentLivingAbility).and
-       f.hasSupportObligation).and f.refusesSupport).and f.seriousCircumstances⟩
+     (((f.isElderly.or f.isYoung).or f.isIll).or f.otherCircumstance).and
+       (f.lacksIndependentLivingAbility.and
+         (f.hasSupportObligation.and (f.refusesSupport.and f.seriousCircumstances)))⟩
 
 theorem art261_abandonment_elements_iff (f : AbandonmentFacts) :
     art261AbandonmentElements.expected f = .established ↔
       (f.isElderly = .established ∨ f.isYoung = .established ∨
-        f.isIll = .established ∨ f.hasNoIndependentLivingAbility = .established) ∧
+        f.isIll = .established ∨ f.otherCircumstance = .established) ∧
+      f.lacksIndependentLivingAbility = .established ∧
       f.hasSupportObligation = .established ∧
       f.refusesSupport = .established ∧
       f.seriousCircumstances = .established := by
@@ -65,7 +69,8 @@ theorem art261_abandonment_elements_iff (f : AbandonmentFacts) :
 theorem art261_abandonment_elements_negated_iff (f : AbandonmentFacts) :
     art261AbandonmentElements.expected f = .negated ↔
       (f.isElderly = .negated ∧ f.isYoung = .negated ∧
-        f.isIll = .negated ∧ f.hasNoIndependentLivingAbility = .negated) ∨
+        f.isIll = .negated ∧ f.otherCircumstance = .negated) ∨
+      f.lacksIndependentLivingAbility = .negated ∨
       f.hasSupportObligation = .negated ∨
       f.refusesSupport = .negated ∨
       f.seriousCircumstances = .negated := by
@@ -73,23 +78,53 @@ theorem art261_abandonment_elements_negated_iff (f : AbandonmentFacts) :
   simp only [FactStatus.and_eq_negated_iff, FactStatus.or_eq_negated_iff]
   grind
 
+/-- 即便年龄或患病事实已查明，具备独立生活能力也足以排除本模型的对象条件。 -/
+theorem art261_independent_living_negates (f : AbandonmentFacts)
+    (h : f.lacksIndependentLivingAbility = .negated) :
+    art261AbandonmentElements.expected f = .negated := by
+  exact (art261_abandonment_elements_negated_iff f).2 (Or.inr (Or.inl h))
+
 theorem art261_abandonment_elements_edges :
-    art261AbandonmentElements.expected ⟨.established, .negated, .negated, .negated, .established, .established, .established⟩ = .established ∧
-    art261AbandonmentElements.expected ⟨.negated, .established, .negated, .negated, .established, .established, .established⟩ = .established ∧
-    art261AbandonmentElements.expected ⟨.negated, .negated, .established, .negated, .established, .established, .established⟩ = .established ∧
-    art261AbandonmentElements.expected ⟨.negated, .negated, .negated, .established, .established, .established, .established⟩ = .established ∧
-    art261AbandonmentElements.expected ⟨.negated, .negated, .negated, .negated, .established, .established, .established⟩ = .negated ∧
-    art261AbandonmentElements.expected ⟨.established, .negated, .negated, .negated, .negated, .established, .established⟩ = .negated ∧
-    art261AbandonmentElements.expected ⟨.established, .negated, .negated, .negated, .established, .negated, .established⟩ = .negated ∧
-    art261AbandonmentElements.expected ⟨.established, .negated, .negated, .negated, .established, .established, .negated⟩ = .negated ∧
-    art261AbandonmentElements.expected ⟨.established, .negated, .negated, .negated, .undetermined, .established, .established⟩ = .undetermined ∧
-    art261AbandonmentElements.expected ⟨.undetermined, .negated, .negated, .negated, .established, .established, .established⟩ = .undetermined := by
+    art261AbandonmentElements.expected
+        ⟨.established, .negated, .negated, .negated, .established, .established, .established, .established⟩ = .established ∧
+    art261AbandonmentElements.expected
+        ⟨.negated, .established, .negated, .negated, .established, .established, .established, .established⟩ = .established ∧
+    art261AbandonmentElements.expected
+        ⟨.negated, .negated, .established, .negated, .established, .established, .established, .established⟩ = .established ∧
+    art261AbandonmentElements.expected
+        ⟨.negated, .negated, .negated, .established, .established, .established, .established, .established⟩ = .established ∧
+    art261AbandonmentElements.expected
+        ⟨.negated, .negated, .negated, .negated, .established, .established, .established, .established⟩ = .negated ∧
+    art261AbandonmentElements.expected
+        ⟨.established, .negated, .negated, .negated, .negated, .established, .established, .established⟩ = .negated ∧
+    art261AbandonmentElements.expected
+        ⟨.negated, .negated, .established, .negated, .negated, .established, .established, .established⟩ = .negated ∧
+    art261AbandonmentElements.expected
+        ⟨.established, .negated, .negated, .negated, .undetermined, .established, .established, .established⟩ = .undetermined ∧
+    art261AbandonmentElements.expected
+        ⟨.negated, .negated, .established, .negated, .undetermined, .established, .established, .established⟩ = .undetermined ∧
+    art261AbandonmentElements.expected
+        ⟨.negated, .established, .negated, .negated, .negated, .established, .established, .established⟩ = .negated ∧
+    art261AbandonmentElements.expected
+        ⟨.negated, .negated, .negated, .established, .negated, .established, .established, .established⟩ = .negated ∧
+    art261AbandonmentElements.expected
+        ⟨.established, .negated, .negated, .negated, .established, .negated, .established, .established⟩ = .negated ∧
+    art261AbandonmentElements.expected
+        ⟨.established, .negated, .negated, .negated, .established, .established, .negated, .established⟩ = .negated ∧
+    art261AbandonmentElements.expected
+        ⟨.established, .negated, .negated, .negated, .established, .established, .established, .negated⟩ = .negated ∧
+    art261AbandonmentElements.expected
+        ⟨.established, .negated, .negated, .negated, .established, .undetermined, .established, .established⟩ = .undetermined ∧
+    art261AbandonmentElements.expected
+        ⟨.undetermined, .negated, .negated, .negated, .established, .established, .established, .established⟩ = .undetermined ∧
+    art261AbandonmentElements.expected
+        ⟨.established, .negated, .negated, .negated, .undetermined, .established, .negated, .established⟩ = .negated := by
   decide
 
 /-! ## 二、第261条有期徒刑幅度：五年以下 = 6–60 个月（第45条、第99条） -/
 
 @[legal_model] structure AbandonmentFixedTermFacts where
-  /-- 拟宣告的有期徒刑月数（1 年 = 12 个月）。 -/
+  /-- 待核对的有期徒刑月数（1 年 = 12 个月）。 -/
   sentencedMonths : Nat
   deriving DecidableEq, Repr
 
@@ -107,10 +142,10 @@ theorem art261_abandonment_elements_edges :
          .relatedProvision,
          "第99条明定“以下”包括本数，故五年以下以60个月为上界且包括60个月。"⟩]
      methods := [.literal, .systematic]
-     conclusion := "第261条“五年以下有期徒刑”的宣告刑月数须在 6 至 60 个月之间（含本数）；拘役、管制不在本模型。"
-     scopeNote := "只核第261条有期徒刑的闭区间（第45条六个月下限、第99条以下包括本数）；拘役、管制等主刑不在本模型。"
+     conclusion := "第261条有期徒刑通常法定幅度为 6 至 60 个月，含本数。"
+     scopeNote := "只核第261条的通常法定幅度。不核拘役、管制、第45条但书、第63条减轻处罚、第69条数罪并罚等调整或具体宣告刑。"
      assumptions := ["一年按12个月折算，有期徒刑以整月表示。"]
-     externalFacts := ["法院拟宣告的有期徒刑月数。"] },
+     externalFacts := ["待核对的有期徒刑月数。"] },
    fun f => FactStatus.ofBool (decide (6 ≤ f.sentencedMonths ∧ f.sentencedMonths ≤ 60))⟩
 
 theorem art261_fixed_term_bounds_iff (f : AbandonmentFixedTermFacts) :

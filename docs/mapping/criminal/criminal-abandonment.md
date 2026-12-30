@@ -6,13 +6,13 @@
 
 | 条款 | 前提、结果与边界 | 证明 |
 | --- | --- | --- |
-| 第二百六十一条（构成要件） | （年老 ∨ 年幼 ∨ 患病 ∨ 其他没有独立生活能力）∧ 负有扶养义务 ∧ 拒绝扶养 ∧ 情节恶劣 → 构成要件成立。 | `art261_abandonment_elements_iff`, `art261_abandonment_elements_negated_iff`, `art261_abandonment_elements_edges` |
-| 第261条有期徒刑幅度 | 五年以下为 6 至 60 个月（第45条六个月下限、第99条“以下”包括本数）；拘役、管制不在本模型。 | `art261_fixed_term_bounds_iff`, `art261_fixed_term_bounds_negated_iff`, `art261_fixed_term_bounds_edges` |
+| 第二百六十一条（客观条件） | （年老 ∨ 年幼 ∨ 患病 ∨ 其他情形）∧ 没有独立生活能力 ∧ 负有扶养义务 ∧ 拒绝扶养 ∧ 情节恶劣 → 所核客观条件成立。 | `art261_abandonment_elements_iff`, `art261_abandonment_elements_negated_iff`, `art261_independent_living_negates`, `art261_abandonment_elements_edges` |
+| 第261条有期徒刑幅度 | 按第45条的六个月下限与第99条的本数规则，通常法定有期徒刑幅度为 6–60 个月，含两端。 | `art261_fixed_term_bounds_iff`, `art261_fixed_term_bounds_negated_iff`, `art261_fixed_term_bounds_edges` |
 
-**未纳入本模块。** “年老”“年幼”“患病”“其他没有独立生活能力”“扶养义务”“拒绝扶养”“情节恶劣”的认定，扶养义务的民事与亲属法依据，自首立功、数罪并罚与宣告刑裁量，均由外部规范或事实核定。
+**未纳入**　模型只核给定的客观条件。对象的独立生活能力、扶养义务的依据、是否拒绝扶养和情节是否恶劣均须查明。行为人的扶养能力、遗弃的故意、刑事责任年龄与责任能力须另行判断。不核拘役、管制、第45条但书所涉第50条和第69条、第63条减轻处罚等调整，也不推算具体宣告刑。
 
-**适用说明。** 第261条构成要件为“（年老 ∨ 年幼 ∨ 患病 ∨ 其他没有独立生活能力） ∧ 负有扶养义务 ∧ 拒绝扶养 ∧ 情节恶劣”；有期徒刑月数依第45条与第99条核定（6–60）。所有模型均给出 `.established` 与 `.negated` 双充要刻画（#3066），二者合起来穷尽三值。以上不作为立法缺陷定性。
+**解释选择**　本模型将“其他”理解为回指同类情形，因此“没有独立生活能力”约束全部四类对象。若只限定最后一类，年老或患病本身就能满足对象条件。这是两种读法的实质差别，解释选择仍可复核。“其他情形”用来兜底，无须另证特定病因。
 
-**验证。** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.AbandonmentCrime`；`python scripts/check_semantics_conformance.py --base origin/main`（本模块 0 项架构问题）；`python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/AbandonmentCrime.lean --check-downstream`（生成 24 个候选：24 有效、0 无效；拦截 24/24，存活 0 个）。公开定理 `#print axioms` 仅依赖 `propext`、`Classical.choice`、`Quot.sound`。
+**证明范围**　两模型均证明成立与否定的充要条件，其余情形为未定。月数输入为自然数，月数判断只有成立、否定两种结果。`art261_independent_living_negates` 证明对象能独立生活时，所核客观条件必为否定。模型不对个案罪责作出判断。
 
 **法源引文核验。** 本模块全部引文逐字核对自 `corpus/national/cn_08_001/articles/第261条.md`、`第045条.md`、`第099条.md`；全国覆盖登记见 [`data/semantic_coverage/criminal-abandonment.json`](../../../data/semantic_coverage/criminal-abandonment.json)。
