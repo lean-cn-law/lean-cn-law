@@ -1,0 +1,122 @@
+[
+  {
+    "law_id": "cn_06_026",
+    "article": "38",
+    "module": "CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport",
+    "theorem": "CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport.policy_mix_iff"
+  },
+  {
+    "law_id": "cn_06_026",
+    "article": "38",
+    "module": "CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport",
+    "theorem": "CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport.policy_mix_excluded"
+  },
+  {
+    "law_id": "cn_06_026",
+    "article": "39",
+    "module": "CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport",
+    "theorem": "CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport.government_gap_iff"
+  },
+  {
+    "law_id": "cn_06_026",
+    "article": "39",
+    "module": "CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport",
+    "theorem": "CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport.government_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_026",
+    "article": "39",
+    "module": "CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport",
+    "theorem": "CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport.department_gap_iff"
+  },
+  {
+    "law_id": "cn_06_026",
+    "article": "39",
+    "module": "CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport",
+    "theorem": "CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport.department_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_026",
+    "article": "39",
+    "module": "CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport",
+    "theorem": "CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport.other_form_without_fair"
+  },
+  {
+    "law_id": "cn_06_026",
+    "article": "39",
+    "module": "CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport",
+    "theorem": "CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport.levels_not_interchangeable"
+  },
+  {
+    "law_id": "cn_06_026",
+    "article": "40",
+    "module": "CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport",
+    "theorem": "CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport.policy_priority_iff"
+  },
+  {
+    "law_id": "cn_06_026",
+    "article": "40",
+    "module": "CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport",
+    "theorem": "CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport.policy_priority_excluded"
+  },
+  {
+    "law_id": "cn_06_026",
+    "article": "40",
+    "module": "CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport",
+    "theorem": "CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport.supplemental_rating_still_needs_intent"
+  },
+  {
+    "law_id": "cn_06_026",
+    "article": "41",
+    "module": "CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport",
+    "theorem": "CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport.free_gap_iff"
+  },
+  {
+    "law_id": "cn_06_026",
+    "article": "41",
+    "module": "CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport",
+    "theorem": "CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport.free_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_026",
+    "article": "41",
+    "module": "CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport",
+    "theorem": "CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport.encouraged_offer_iff"
+  },
+  {
+    "law_id": "cn_06_026",
+    "article": "41",
+    "module": "CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport",
+    "theorem": "CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport.encouraged_offer_excluded"
+  },
+  {
+    "law_id": "cn_06_026",
+    "article": "41",
+    "module": "CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport",
+    "theorem": "CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport.discount_is_not_free"
+  },
+  {
+    "law_id": "cn_06_026",
+    "article": "41",
+    "module": "CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport",
+    "theorem": "CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport.insurance_route_iff"
+  },
+  {
+    "law_id": "cn_06_026",
+    "article": "41",
+    "module": "CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport",
+    "theorem": "CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport.insurance_route_excluded"
+  },
+  {
+    "law_id": "cn_06_026",
+    "article": "41",
+    "module": "CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport",
+    "theorem": "CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport.registration_alone_insufficient"
+  },
+  {
+    "law_id": "cn_06_026",
+    "article": "38",
+    "module": "CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport",
+    "theorem": "CnLaw.Semantics.Social.VeteransProtection.EmploymentSupport.employment_measure_sources"
+  }
+]
