@@ -27,6 +27,12 @@ from sync_registry import is_semantics_test
 ADVISORY_MARKER = "-- @norm-verify-advisory"
 AUDIT_FILE_NAME = "AxiomAudit.lean"
 NORM_VERIFY_SCOPE = "norm-verify"
+# Both are opt-in audited Lean libraries, never dependencies of core authors.
+AUDITED_LAYER_ROOTS = ("CnLawNormVerify", "CnLawTools")
+
+
+def is_layer_module(name: str) -> bool:
+    return any(name == root or name.startswith(root + ".") for root in AUDITED_LAYER_ROOTS)
 # Test and advisory executables, not sources of certified legal declarations.
 # Match known files only so an unrelated Lean object still fails the inventory.
 ADVISORY_PROGRAMS = {"scripts/verification/PrintArticleLayers.lean"}
@@ -81,13 +87,13 @@ SCOPES: dict[str, Scope] = {
         Scope(
             name=NORM_VERIFY_SCOPE,
             coverage=(
-                "CnLawNormVerify.lean, CnLawNormVerify/**, "
+                "CnLawNormVerify.lean, CnLawNormVerify/**, CnLawTools/**, "
                 "plus every module marked with " + ADVISORY_MARKER
             ),
             manifest="CnLawNormVerify/AxiomAudit.lean",
             obligation="scripts/verification/verify_norm_verify_audit.py",
             reason=(
-                "Independent verification layer and its cross-layer advisory bridges. "
+                "Independent verification and opt-in static compilation tools, plus cross-layer advisory bridges. "
                 "Advisory bridges stay here so the core library never imports this layer."
             ),
             alternative_check="Full-kernel build of each enumerated module, then per-theorem #print axioms allowlist.",
@@ -448,7 +454,8 @@ def _classify_one(rel: str, advisory: bool) -> str | None:
             ("CnLawNational",): "national-manifest",
             ("CnLawNormVerify",): "norm-verify-manifest",
         }.get(parts[:-1])
-    if advisory or rel == "CnLawNormVerify.lean" or rel.startswith("CnLawNormVerify/"):
+    if advisory or any(rel == root + ".lean" or rel.startswith(root + "/")
+                       for root in AUDITED_LAYER_ROOTS):
         return NORM_VERIFY_SCOPE
     if is_semantics_test(ROOT / rel, ROOT):
         return "lean-tests"

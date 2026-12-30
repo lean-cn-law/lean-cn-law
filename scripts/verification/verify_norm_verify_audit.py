@@ -48,6 +48,8 @@ from verify import (  # noqa: E402
 from sync_registry import scan_public_theorems_in_source  # noqa: E402
 from verification.norm_verify_scope import (  # noqa: E402
     NORM_VERIFY_SCOPE,
+    AUDITED_LAYER_ROOTS,
+    is_layer_module,
     Classification,
     classify,
     coverage_group,
@@ -148,7 +150,7 @@ def dirty_lean_sources(root: pathlib.Path) -> list[str]:
     # check to library roots so ignored build and reference directories stay local.
     ignored = subprocess.run(
         ["git", "ls-files", "--others", "--ignored", "--exclude-standard", "-z", "--",
-         "CnLaw", "CnLawNational", "CnLawNormVerify"],
+         "CnLaw", "CnLawNational", *AUDITED_LAYER_ROOTS],
         cwd=root, check=True, capture_output=True, encoding="utf-8",
     ).stdout
     hits.extend(f"ignored {path}" for path in ignored.split("\0") if path.endswith(".lean"))
@@ -164,19 +166,29 @@ def require_clean_lean_tree(root: pathlib.Path) -> None:
         )
 
 
+def forbidden_layer_import(dep: str, layer: set[str], advisory: bool) -> bool:
+    """Generated advisory bridges may import verification, never compiler tools."""
+    if dep == "CnLawTools" or dep.startswith("CnLawTools."):
+        return True
+    return not advisory and (dep in layer or is_layer_module(dep))
+
+
 def require_dependency_direction(result: Classification, root: pathlib.Path = ROOT) -> None:
     """Use Git only to narrow the search. Lean parses pinned headers, never their bodies."""
     proc = subprocess.run(
-        ["git", "grep", "-l", "-z", "-F", "-e", "NormVerify", result.revision, "--", "*.lean"],
+        ["git", "grep", "-l", "-z", "-F", "-e", "NormVerify", "-e", "CnLawTools",
+         result.revision, "--", "*.lean"],
         cwd=root, capture_output=True, encoding="utf-8",
     )
     if proc.returncode not in (0, 1):
         raise RuntimeError(f"git grep for NormVerify failed: {proc.stderr.strip()}")
     hits = set(proc.stdout.split("\0"))
-    paths = [
-        obj.rel for obj in result.objects
-        if obj.scope in {"core", "national"} and f"{result.revision}:{obj.rel}" in hits
+    sources_to_check = [
+        obj for obj in result.objects
+        if (obj.scope in {"core", "national"} or obj.advisory)
+        and f"{result.revision}:{obj.rel}" in hits
     ]
+    paths = [obj.rel for obj in sources_to_check]
     offenders = []
     if paths:
         sources = [pinned_source(root, result.revision, path) for path in paths]
@@ -194,20 +206,21 @@ def require_dependency_direction(result: Classification, root: pathlib.Path = RO
         if not isinstance(imports, list) or len(imports) != len(paths):
             raise RuntimeError("Lean did not return one import list per pinned source.")
         layer = set(result.modules(NORM_VERIFY_SCOPE))
-        for path, deps in zip(paths, imports, strict=True):
+        for obj, deps in zip(sources_to_check, imports, strict=True):
+            path = obj.rel
             if deps is None:
                 offenders.append(f"{path} (invalid import header)")
                 continue
             if not isinstance(deps, list) or not all(isinstance(dep, str) for dep in deps):
                 raise RuntimeError(f"Invalid import list for {path}")
-            if any(dep in layer or dep == "CnLawNormVerify" or dep.startswith("CnLawNormVerify.") for dep in deps):
+            if any(forbidden_layer_import(dep, layer, obj.advisory) for dep in deps):
                 offenders.append(path)
     if offenders:
         raise RuntimeError(
-            "Invalid Lean header or reversed audit dependency direction in core or national modules:\n  "
+            "Invalid Lean header or reversed audit dependency direction in core, national or advisory modules:\n  "
             + "\n  ".join(sorted(offenders))
         )
-    print(f"Dependency direction holds: no core or national module imports CnLawNormVerify.")
+    print(f"Dependency direction holds: no core or national module imports CnLawNormVerify or CnLawTools; advisory bridges cannot import tools.")
 
 
 ROOT_MAIN_DEF = re.compile(r"\b(?:def|abbrev|opaque)\s+main\b")

@@ -4004,6 +4004,7 @@ def build_temporary(registrations: dict, targets: list[str]) -> None:
     """Build current checks with Lake without updating the archived sources."""
     from verification.check_semantics_conformance import module_build_batches
     from verification.verify_norm_verify_audit import check_purity
+    from verification.norm_verify_scope import is_layer_module
     from sync_registry import scan_public_theorems_in_source
 
     root = ROOT
@@ -4013,8 +4014,8 @@ def build_temporary(registrations: dict, targets: list[str]) -> None:
         work = Path(directory)
         outputs = render(registrations, source_root=work)
         modules = {module_name_for_path(p.relative_to(root)): p for p in outputs}
-        if not targets or any(t not in modules and t != "CnLawNormVerify" and
-                              not (t.startswith("CnLawNormVerify.") and valid_module_name(t))
+        if not targets or any(t not in modules and
+                              not (is_layer_module(t) and valid_module_name(t))
                               for t in targets):
             raise ValueError("Unknown NormVerify build target")
         temporary = []

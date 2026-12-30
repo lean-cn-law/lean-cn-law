@@ -127,6 +127,23 @@ class ScopeClassificationTests(unittest.TestCase, FakeTreeMixin):
             "scripts/generation/StableDataExport.lean", False))
         self.assertIsNone(scope._classify_one("scripts/generation/OtherExporter.lean", False))
 
+    def test_opt_in_tools_are_audited_not_exempt(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_tree(tmp, {
+                "CnLawTools/StaticBatch.lean": "namespace Tool\ntheorem checked : True := trivial\nend Tool\n",
+                "CnLawTools/Constitution.lean": "import CnLawTools.StaticBatch\n",
+            })
+            result = scope.classify(root)
+            scope.require_fully_classified(result)
+            tools = [obj for obj in result.in_scope(scope.NORM_VERIFY_SCOPE)
+                     if obj.rel.startswith("CnLawTools/")]
+            self.assertEqual({"CnLawTools.StaticBatch", "CnLawTools.Constitution"}, {obj.module for obj in tools})
+            self.assertTrue(all(scope.coverage_group(obj) == "kernel-inventory" for obj in tools))
+            self.assertIn("Tool.checked", generator.audited_names(generator.render(root)))
+            self.assertTrue(scope.is_layer_module("CnLawTools.Constitution"))
+            self.assertFalse(scope.is_layer_module("CnLawToolsExtras.Constitution"))
+            self.assertIsNone(scope._classify_one("CnLawToolsExtras/Constitution.lean", False))
+
     def test_stable_data_producer_and_artifact_share_the_pinned_tree(self) -> None:
         [(producer, artifact)] = scope.STABLE_DATA_EXPORTS.items()
         files = {producer: "def main : IO UInt32 := pure 0\n",
@@ -158,7 +175,8 @@ class ScopeClassificationTests(unittest.TestCase, FakeTreeMixin):
             rel
             for rel in tracked
             if rel != manifest
-            and (rel == "CnLawNormVerify.lean" or rel.startswith("CnLawNormVerify/"))
+            and any(rel == name + ".lean" or rel.startswith(name + "/")
+                    for name in scope.AUDITED_LAYER_ROOTS)
         }
         bridges = {
             rel
@@ -389,6 +407,25 @@ class ScopeClassificationTests(unittest.TestCase, FakeTreeMixin):
 
 
 class DependencyDirectionTests(unittest.TestCase, FakeTreeMixin):
+    def test_advisory_exception_never_authorizes_tool_import(self) -> None:
+        layer = {"CnLawNormVerify.Adapter", "CnLawTools.StaticBatch"}
+        for advisory in (False, True):
+            for dep in ("CnLawTools", "CnLawTools.StaticBatch", "CnLawTools.Unknown"):
+                self.assertTrue(gate.forbidden_layer_import(dep, layer, advisory), (dep, advisory))
+        self.assertFalse(gate.forbidden_layer_import("CnLawNormVerify.Adapter", layer, True))
+        self.assertTrue(gate.forbidden_layer_import("CnLawNormVerify.Adapter", layer, False))
+        self.assertFalse(gate.forbidden_layer_import("CnLawToolsExtras", layer, True))
+
+    def test_real_advisory_header_importing_tools_fails(self) -> None:
+        bridge = "CnLaw/Generated/Probe/NormVerify.lean"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_tree(tmp, {
+                bridge: f"{scope.ADVISORY_MARKER}\nimport CnLawTools.StaticBatch\n",
+                "CnLawTools/StaticBatch.lean": "def checked := 1\n",
+            })
+            with self.assertRaisesRegex(RuntimeError, bridge):
+                gate.require_dependency_direction(scope.classify(root), root)
+
     def test_core_module_importing_verification_layer_fails(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = self.make_tree(tmp, {"CnLaw/Leak.lean": "import CnLawNormVerify.Adapter\n"})
@@ -406,6 +443,8 @@ class DependencyDirectionTests(unittest.TestCase, FakeTreeMixin):
             "CnLaw/LeakLine.lean": "import -- explanation\n CnLawNormVerify.Adapter\n",
             "CnLawNational/LeakMeta.lean": "module\npublic meta import CnLawNormVerify.C\n",
             "CnLaw/LeakBridge.lean": "import CnLaw.Generated.Branch.NormVerify\n",
+            "CnLaw/LeakTool.lean": "import «CnLawTools».StaticBatch\n",
+            "CnLawNational/LeakTool.lean": "import CnLawTools.Constitution\n",
         }
         with tempfile.TemporaryDirectory() as tmp:
             root = self.make_tree(tmp, {
@@ -453,7 +492,9 @@ class DirtyTreeTests(unittest.TestCase, FakeTreeMixin):
             root = self.make_tree(tmp, {".gitignore": "Shadow.lean\n.lake/\n"})
             write(root, "CnLawNormVerify/Shadow.lean", "def shadow := 1\n")
             write(root, ".lake/Shadow.lean", "-- unrelated cache\n")
-            self.assertEqual(["ignored CnLawNormVerify/Shadow.lean"], gate.dirty_lean_sources(root))
+            write(root, "CnLawTools/Shadow.lean", "def shadow := 1\n")
+            self.assertEqual(["ignored CnLawNormVerify/Shadow.lean", "ignored CnLawTools/Shadow.lean"],
+                             gate.dirty_lean_sources(root))
 
     def test_uncommitted_lean_source_blocks_certification(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

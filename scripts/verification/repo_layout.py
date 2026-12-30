@@ -28,6 +28,7 @@ LAKE_LIB_DIRS: frozenset[str] = frozenset({
     "CnLaw",
     "CnLawNational",
     "CnLawNormVerify",
+    "CnLawTools",
 })
 
 # Canonical top-level directories (all non-Lake directories must be lowercase).

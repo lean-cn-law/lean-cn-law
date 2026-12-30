@@ -11,7 +11,7 @@
 ```text
 corpus/ (不可变官方原文 + SHA-256) ──▶ scripts/ (解析、生成、核验与报告工具)
 data/   (人工维护结构化输入与登记) ──┘      │
-                                           ├──▶ CnLaw/ · CnLawNational/ · CnLawNormVerify/ (Lake Lean 4 库)
+                                           ├──▶ CnLaw/ · CnLawNational/ · CnLawNormVerify/ · CnLawTools/ (Lake Lean 4 库)
                                            │         └──▶ tests/ (非库 Lean 回归测试与测试样本)
                                            ├──▶ results/ (纯机器 JSON / JSONL / CSV + SCHEMA.md)
                                            └──▶ docs/reports/ (机器生成审计报告与复核档案)
@@ -23,13 +23,14 @@ docs/ (人类文档：指南、映射、专题、研究、复核、运维、工�
 
 ## 二、顶层目录唯一正交契约
 
-根目录执行零例外命名铁律：**仅 [`lakefile.toml`](lakefile.toml) 声明的 3 个 Lake Lean 库（`CnLaw/`、`CnLawNational/`、`CnLawNormVerify/`）使用 PascalCase，其余全部非库顶层目录一律全小写**。
+根目录执行零例外命名铁律：**仅 [`lakefile.toml`](lakefile.toml) 声明的 4 个顶层 Lake Lean 库目录（`CnLaw/`、`CnLawNational/`、`CnLawNormVerify/`、`CnLawTools/`）使用 PascalCase，其余全部非库顶层目录一律全小写**。
 
 | 顶层目录 | 命名规则 | 唯一职责 | 允许文件形态 | 写入边界 |
 |---|---|---|---|---|
 | `CnLaw/` | PascalCase（Lake 库） | 核心形式化内核（`Kernel/`）、自动生成骨架（`Generated/`）、深度语义（`Semantics/`）、发现（`Findings/`）、示例（`Examples/`）与公理审计清单 | `.lean` | 手写（`Generated/`、`CnLaw.lean` 与 `AxiomAudit.lean` 严禁手改） |
 | `CnLawNational/` | PascalCase（Lake 库） | 全国 300 部法律骨架（`S/`）与规范中间表示（`N/`）独立库 | `.lean` | 脚本生成（严禁手改） |
 | `CnLawNormVerify/` | PascalCase（Lake 库） | 独立原文—规则核验层与编译后只读元编程工具 | `.lean` | 手写 + 门禁审计清单生成 |
+| `CnLawTools/` | PascalCase（Lake 库） | 可选静态批量编译与数据验证工具，不进入核心或作者依赖；纳入独立核验层公理审计 | `.lean` | 手写 + 同一核验门禁 |
 | `corpus/` | lowercase | 公有领域官方规范性文本原件与 `manifest.json` | 官方原文 + 清单 | 仅由 `scripts/fetch_corpus.py` 锁定更新 |
 | `data/` | lowercase | 人工或半自动维护的结构化输入事实与语义覆盖登记分片 | `.json` / `.csv` | 按专题分片提交；不存放自动生成快照 |
 | `results/` | lowercase | 脚本生成的纯机器结构化数据与索引（对齐 `lexifina/lean-us-law`） | 仅 `.json` / `.jsonl` / `.csv` + 顶层 `SCHEMA.md` | 仅由脚本生成；禁手改、禁入 `.md` 报告与 `.lean` |
@@ -75,11 +76,11 @@ docs/ (人类文档：指南、映射、专题、研究、复核、运维、工�
 ## 四、不可违反的架构不变量（Invariants）
 
 1. **全仓零大小写折叠冲突**：`git ls-tree` 中任意两条路径（含全部中间目录前缀）转小写后必须唯一，杜绝 macOS / Windows 大小写不敏感文件系统上的静默碰撞。
-2. **顶层目录白名单与大小写铁律**：新增顶层目录或顶层文件须同步更新本文件与 `scripts/verification/repo_layout.py`；仅 3 个 Lake 库可用 PascalCase，其余顶层目录全小写。
+2. **顶层目录白名单与大小写铁律**：新增顶层目录或顶层文件须同步更新本文件与 `scripts/verification/repo_layout.py`；仅 4 个顶层 Lake 库目录可用 PascalCase，其余顶层目录全小写。
 3. **`.github/` 平台命名空间纯净**：只存放 GitHub 平台原生识别的配置文件、模板与工作流；运维手册归 `docs/runbooks/`，从而正确走 `docs_only` 快速 CI 与常规审阅路由。
 4. **`scripts/` 无散落文档与无新增 `.lean`**：除 `scripts/README.md` 外，说明文档一律归 `docs/tooling/`、`docs/runbooks/` 或 `docs/review/`。
 5. **生产数据与测试样本严格隔离**：正式构建、生成与发布脚本严禁读取 `scripts/tests/` 或 `tests/` 下的测试样本（避免发布与同步工作流因忽略测试目录而静默漏触发）；正式输入清单归 `data/`。
-6. **跨层单向导入边界**：`CnLaw/` 与 `CnLawNational/` 严禁 `import CnLawNormVerify`（仅带 `-- @norm-verify-advisory` 标记的 `CnLaw/Generated/**/NormVerify.lean` 桥接模块除外），由 [`scripts/verification/verify_norm_verify_audit.py`](scripts/verification/verify_norm_verify_audit.py) 强制校验。
+6. **跨层单向导入边界**：`CnLaw/` 与 `CnLawNational/` 严禁导入 `CnLawNormVerify` 或 `CnLawTools`（仅带 `-- @norm-verify-advisory` 标记的 `CnLaw/Generated/**/NormVerify.lean` 桥接模块可导入独立核验层；工具层无例外），由 [`scripts/verification/verify_norm_verify_audit.py`](scripts/verification/verify_norm_verify_audit.py) 强制校验。
 7. **单一数据源与生成物隔离**：`results/` 只存纯机器结构化数据与 `SCHEMA.md`；`reports/` 已冻结禁止新增文件；自动生成热点与 `v0.1`/`v0.2.0` 历史归档严禁手改（清单见 [`docs/developer-guide.md`](docs/developer-guide.md)）。
 
 ---
