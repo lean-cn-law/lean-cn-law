@@ -24,6 +24,13 @@ structure SourceObjectOccurrence (Identity : Type := ObjectId) where
   identity : Identity
   deriving DecidableEq
 
+def SourceObjectOccurrence.asReference (p : SourceObjectOccurrence) : SourceObjectOccurrence ObjectRef :=
+  ⟨p.occurrence,.object p.identity⟩
+
+def SourceObjectOccurrence.objectOnly (p : SourceObjectOccurrence ObjectRef) : Option SourceObjectOccurrence := do
+  let .object id := p.identity | none
+  return ⟨p.occurrence,id⟩
+
 /-- Syntactic subject attachment does not imply thematic agency. -/
 inductive ParticipationRole where
   | grammaticalSubject
@@ -72,9 +79,9 @@ structure SourceQualificationOccurrence (Identity : Type := ObjectId) where
 a concrete case beneficiary does not change the source subject's identity. -/
 structure ParticipationEvidence where
   predicate : SourcePredicateOccurrence
-  subject : SourceObjectOccurrence
+  subject : SourceObjectOccurrence ObjectRef
   role : ParticipationRole
-  participant : SourceObjectOccurrence
+  participant : SourceObjectOccurrence ObjectRef
   target : SourceObjectOccurrence
   nominalQualifications : List SourceQualificationOccurrence
   beneficiary : Option ObjectId
@@ -99,8 +106,8 @@ predicate, subject, participant and target, as well as the exact qualifier
 edge. Other uses of qualifiedRelation are not participation observations. -/
 structure ParticipationQualification where
   predicate : SourcePredicateOccurrence
-  subject : SourceObjectOccurrence
-  participant : SourceObjectOccurrence
+  subject : SourceObjectOccurrence ObjectRef
+  participant : SourceObjectOccurrence ObjectRef
   role : ParticipationRole
   target : SourceObjectOccurrence
   beneficiary : Option ObjectId
@@ -353,7 +360,10 @@ def FactKey.qualifiedParticipationReport [DecidableEq T] (key : FactKey T)
     (scope : FactStatus) (actor : ObjectId) (facts : Observations T) : Option ParticipationReport := do
   let .participation p := key.role | none
   let qualifiers ← key.participationQualificationDemands
-  let report ← key.participationReport (scope.and (.ofBool (actor == p.subject.identity))) facts
+  let applicability := match p.subject.identity with
+    | .object expected => FactStatus.ofBool (actor == expected)
+    | _ => .undetermined
+  let report ← key.participationReport (scope.and applicability) facts
   return {report with observed := report.observed.and (FactStatus.all (qualifiers.map (·.read facts)))}
 
 /-- A single observation can only answer the same keyed question. -/

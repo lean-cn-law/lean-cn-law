@@ -399,7 +399,7 @@ private def pathwayEvidence24 (e : Edition) (actor : ObjectId) (scope context : 
     let .participation governing := d.governing.role | none
     let act ← method.predicate.identity
     let hostAct ← governing.predicate.identity
-    guard (method.subject.identity == actor && governing.subject.identity == actor &&
+    guard (method.subject.identity == .object actor && governing.subject.identity == .object actor &&
       geometry.method == method.predicate && geometry.governor == governing.predicate)
     let facets ← d.method.participationQualificationDemands
     let hostFacets ← d.governing.participationQualificationDemands

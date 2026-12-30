@@ -377,7 +377,7 @@ private def selectedRows (article : Article Edition Label Bindings) (e : Edition
     let keys ← (frame.participationDemands (0 : Nat)).toOption
     keys.mapM fun k => do
       let .participation p := k.role | none
-      guard (p.subject.identity == state && p.predicate.occurrence == hit.id && k.site == s.record.site)
+      guard (p.subject.identity == .object state && p.predicate.occurrence == hit.id && k.site == s.record.site)
       return (kind,← p.predicate.identity,p.target.identity,p.qualifiers.map (·.identity))
   return rows.flatten
 private def observedRows (article : Article Edition Label Bindings) (e : Edition) (owner : Lean.Name)
@@ -397,7 +397,7 @@ private def observedRows (article : Article Edition Label Bindings) (e : Edition
         let .participationQualification value := q.role | none
         return (q,facet verb p.target.identity value.edge.member.identity)
       let report ← k.qualifiedParticipationReport scope actor ((k,performed verb p.target.identity) :: details)
-      return if onlyActor && actor != p.subject.identity then none else some (verb,p.target.identity,report.applicability.and report.observed)
+      return if onlyActor && .object actor != p.subject.identity then none else some (verb,p.target.identity,report.applicability.and report.observed)
     return rows.filterMap id
   return groups.flatten
 private def modeAt (article : Article Edition Label Bindings) (owner field : Lean.Name) (kind : NKind) : Bool :=
@@ -490,7 +490,7 @@ private def promotion19 (e : Edition) (actor : ObjectId) (observe : ObjectId →
   let actualRegion ← (query s `promotePutonghua.countrywide).toOption
   let actualInner ← (query s `promotePutonghua.commonUsage).toOption
   let actualTarget ← (query s `promotePutonghua.putonghua).toOption
-  guard (p.subject.identity == actor && p.target.occurrence == actualTarget.id && p.target.identity == id19 "putonghua" &&
+  guard (p.subject.identity == .object actor && p.target.occurrence == actualTarget.id && p.target.identity == id19 "putonghua" &&
     q.actual.predicate.occurrence == actualInner.id && inner == id19 "commonUsage" && location.occurrence == actualRegion.id &&
     location.identity == id19 "countrywide" && region.adposition.isNone && kind == .duty)
   let term ← (s.term `promotePutonghua.putonghuaTerm).toOption
@@ -558,7 +558,7 @@ private def wider19 (actor : ObjectId) (scope : FactStatus) (who : ObjectId → 
     let v ← get name
     let frame ← v.predication.toOption
     guard (frame.modality == some .duty && frame.subject.id == r.frame.subject.id && frame.distributed.isEmpty)
-    return (← v.objectId.toOption,scope.and (.ofBool (actor == p.subject.identity)))
+    return (← v.objectId.toOption,scope.and (.ofBool (.object actor == p.subject.identity)))
   let encourage ← get `widerEducation.encourageLearning
   let content ← (encourage.predicateContentFor none).toOption
   let [embedded] ← encourage.clausalComplement.toOption | none
@@ -568,7 +568,7 @@ private def wider19 (actor : ObjectId) (scope : FactStatus) (who : ObjectId → 
   guard (content.modal.bind Cursor.modality == some .duty && content.subject.any (·.id == r.frame.subject.id) && content.object.isNone &&
     embedded.subject.isNone && embedded.object.isNone && ownVerb == id19 "selfDirectedStudy" && manner.identity == some (id19 "selfDirectedMeans"))
   let all ← demand.qualificationReports scope actor (eligibility ++ evidence)
-  return (ordinary ++ [(← encourage.objectId.toOption,scope.and (.ofBool (actor == p.subject.identity)))],all)
+  return (ordinary ++ [(← encourage.objectId.toOption,scope.and (.ofBool (.object actor == p.subject.identity)))],all)
 private def educationFor (eligible : ObjectId) (status : FactStatus) := wider19 state .established (fun id => if id == eligible then status else .negated) (fun _ _ _ => .established)
 #guard (educationFor (id19 "stateStaff") .established).any fun (_,r) => r.all (·.2 == .established)
 #guard (educationFor (id19 "otherWorkers") .undetermined).any fun (_,r) => r.all (·.2 == .undetermined)

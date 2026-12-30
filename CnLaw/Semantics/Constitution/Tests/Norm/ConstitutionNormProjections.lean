@@ -190,12 +190,15 @@ private def verdicts4 (base : Snapshot) := reviewedVerdicts article4 reviews4 ba
   let [relative,place] ← topic.children | none
   let [_,concentration,_] ← relative.children | none
   let [_,_,establish,_,use] ← exercise.children | none
-  let [_,organ] ← establish.children | none
-  let [_,power] ← use.children | none
-  guard (place.id == (← atField `place).id && concentration.id == (← atField `concentration).id &&
+  let [_,organPhrase] ← establish.children | none
+  let [_,powerPhrase] ← use.children | none
+  let organ ← organPhrase.nominalHead.toOption
+  let power ← powerPhrase.nominalHead.toOption
+  guard (organPhrase.spelling == "自治机关" && powerPhrase.spelling == "自治权" &&
+    place.id == (← atField `place).id && concentration.id == (← atField `concentration).id &&
     relative.node.row.grammar.adjunction && (exercise.role .nsubj).isNone &&
     organ.id == (← atField `organRole).id && power.id == (← atField `autonomyPower).id &&
-    (← organ.binding).referent == some (.category ⟨"cn.classification.state-organ"⟩
+    organ.objectReference.toOption == some (.category ⟨"cn.classification.state-organ"⟩
       ⟨"prc.ethnic_autonomous_area.autonomy_organ"⟩) &&
     power.identity.map (·.key) == some "cn.constitution.art4.autonomyPower")
   return r == ({
@@ -918,7 +921,7 @@ private def regionChecks : Option (Bool × Bool) := do
     condition.inputs == [`establishSpecialRegion.requirement] &&
     states.all fun status => condition.evaluate (fun _ => status) == status
   let enactment := citation.targetKey == article2.key `powerOrgans &&
-    (← citation.origin.binding).referent == some (.object ⟨"cn-npc"⟩) &&
+    citation.origin.objectReference.toOption == some (.object ⟨"cn-npc"⟩) &&
     legal.targetKey == RuleOfLaw.article5.key `constitutionalSupremacy &&
     legal.origin.identity.map (·.key) == some "cn.constitution.art5.nationalLaw" &&
     act.identity.map (·.key) == some "cn.constitution.art31.prescribeRegime" &&

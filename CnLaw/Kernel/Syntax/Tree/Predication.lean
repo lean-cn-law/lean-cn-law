@@ -750,8 +750,22 @@ termination_by structural fuel
 Independent subordinate clauses never donate their predicates. -/
 private def embeddedMembers (clause : Cursor s) : Except Failure (List (Cursor s)) := do
   let some parts := clause.children | throw .invalidTree
-  let [host] := parts.filter Cursor.governingPredicateProjection | throw .missingField
-  host.governingLeaves (host.id-host.node.start+1)
+  let hosts := parts.filter Cursor.governingPredicateProjection
+  let real := parts.filter fun part =>
+    part.node.row.grammar.dependency != some .nsubj &&
+    !(part.node.row.grammar.dependency == some .mark &&
+      part.node.children.isEmpty && !part.node.row.grammar.adjunction &&
+      [.lex .PART,.lex .SCONJ].contains part.node.row.grammar.category &&
+      part.node.row.value.isNone)
+  let selected ← match hosts with
+    | [host] => pure [host]
+    | _ => do
+      let some layout := Cursor.directLayout real Cursor.governingPredicateProjection | throw .wrongSource
+      unless layout.shared.isEmpty do throw .wrongSource
+      layout.members.mapM fun i => do
+        let some member := real[i]? | throw .invalidTree
+        return member
+  return (← selected.mapM fun host => host.governingLeaves (host.id-host.node.start+1)).flatten
 
 /-- A genuinely nominalized verbal projection has no independently declared
 grammatical actor. Its inner lexical action is not the surrounding nominal or
@@ -778,16 +792,6 @@ def Cursor.markedVerbalModifier (clause : Cursor s) :
   unless marker.node.children.isEmpty && !marker.node.row.grammar.adjunction &&
       [.lex .PART,.lex .SCONJ].contains marker.node.row.grammar.category &&
       marker.node.row.value.isNone do throw .wrongSource
-  let some parts := clause.children | throw .invalidTree
-  let real := parts.filter (·.id != marker.id)
-  let hosts := real.filter Cursor.governingPredicateProjection
-  if hosts.length > 1 then
-    let some layout := Cursor.directLayout real Cursor.governingPredicateProjection | throw .wrongSource
-    unless layout.shared.isEmpty do throw .wrongSource
-    let members ← layout.members.mapM fun i =>
-      match real[i]? with | some c => pure c | none => throw .invalidTree
-    let leaves ← members.mapM (fun p => p.governingLeaves (p.id-p.node.start+1))
-    return ← leaves.flatten.mapM (embeddedAt clause)
   (← embeddedMembers clause).mapM (embeddedAt clause)
 
 /-- Select the actual immediate clausal argument of the specified matrix

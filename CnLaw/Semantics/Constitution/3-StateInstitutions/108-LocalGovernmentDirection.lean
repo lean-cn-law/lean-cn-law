@@ -44,7 +44,7 @@ formalized_article article108
                 | NOUN "人民政府" =>
                     use_term ordinaryLocal.governmentTerm as subordinate =>
                       { explanation := "不是同级政府。" }
-            | PART "的", { explanation := "工作归属两类机关。", value := .term governmentDirection.lead }
+            | PART "的" .case, { explanation := "工作归属两类机关。" }
           | NOUN "工作" =>
               model work : ObjectId := ⟨"cn.subject.agencyWork"⟩ =>
                 { explanation := "不以领导关系证明已有决定。" }
@@ -73,7 +73,7 @@ formalized_article article108
                       { explanation := "不能换成本级。" }
                 | NOUN "人民政府" => use_term ordinaryLocal.governmentTerm as government =>
                     { explanation := "下级政府决定。" }
-            | PART "的", { explanation := "限定决定的来源。", value := .term governmentDirection.decision }
+            | PART "的" .case, { explanation := "限定决定的来源。" }
           | ADJ "不适当的" .amod => model defect := countyOversight.defect => { explanation := "不是仅审查抵触。" }
           | NOUN "决定" =>
               model decision := StateCouncilPowers.powers.decisionBinding10 =>
@@ -83,103 +83,103 @@ formalized_article article108
 end CnLaw.Semantics.Constitution.LocalGovernmentDirection
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Tree.QualifiedOwner
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
-import CnLaw.Kernel.Syntax.Query.SourceQueries.BranchEvents
+import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«089-StateCouncilPowers»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«095-LocalInstitutions»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«096-LocalCongressStatus»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«099-LocalCongressPowers»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«108-LocalGovernmentDirection»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«112-AutonomousOrganComposition»
 import CnLawNational.N.Constitution.S001.Part002
-open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.Organization
-open CnLaw.Semantics.Constitution.LocalGovernmentDirection
-open CnLaw.Semantics.Constitution.GeneralPrinciple
-open CnLawNational.N.Constitution.S001
+namespace CheckSelected108
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
+open LocalGovernmentDirection Tests.InstitutionEvidence CnLawNational.N.Constitution.S001
+private def registry108 := (History.registryFor [GeneralPrinciple.article1,GeneralPrinciple.article2,StateInstitution.article62,StateCouncilPowers.article89,
+  LocalInstitutions.article95,LocalCongressStatus.article96,LocalCongressPowers.article99,article108,StateInstitution.article112]).toOption
+private def government108 : ObjectRef := .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_government"⟩
+private def department108 : ObjectRef := .category ⟨"cn.classification.state-organ"⟩ ⟨"cn.organ.governmentDepartment"⟩
+private def links108 : List (ObjectRef × ObjectId) :=
+  [(department108,⟨"cn.relation.attachedTo"⟩),(government108,⟨"cn.relation.subordinateLevel"⟩)]
+private def remedies108 : List Lean.Name := [`governmentDirection.change,`governmentDirection.revoke]
+private def ids108 : List ObjectId := [⟨"cn.action.change"⟩,⟨"cn.action.revoke"⟩]
+private def lead108 : ObjectId := ⟨"cn.action.lead"⟩
+private def form108 : ObjectId := ⟨"cn.qualifier.decision"⟩
 
 #guard Id.run do
-  let some rows := CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article108] article108 | return false
+  let some rows := Tests.Sources.HistoricalCorpus.checkedSites [article108] article108 | return false
   return rows.length == 6 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
     rows.all fun r => r.source.quotation == String.join (i_232.rules.map (·.quote))
-private def referenceOf (binding : SourceBinding (Option ObjectId)) : Option ObjectRef :=
-  binding.referent.orElse (fun _ => binding.value.map ObjectRef.object)
 
-#guard
-  let system : ObjectId := ⟨"cn.classification.state-organ"⟩
-  let expected : List (ObjectRef × ObjectId) :=
-    [(.category system ⟨"cn.organ.governmentDepartment"⟩,⟨"cn.relation.attachedTo"⟩),
-     (.category system ⟨"prc.local_people_government"⟩,⟨"cn.relation.subordinateLevel"⟩)]
-  let actor : ObjectRef := .category system ⟨"prc.local_people_government"⟩
-  let rolesValid := fun frame : SourcePredicateFrame =>
-    frame.subjectBinding?.bind referenceOf == some actor &&
-      (frame.argumentAt? .obj).any (fun arg =>
-        match arg.nominalStructure with
-        | [geometry] => geometry.headBinding.any (fun head =>
-          (governmentDirection.syntax.qualifiedAlternatives? arg head .nmod).any (fun members =>
-            members.length == expected.length &&
-              (members.zip expected).all (fun (member, owner, link) =>
-                member.headBinding.bind referenceOf == some owner &&
-                  member.attachments.any (fun edge =>
-                    (match edge.facet with | some (.bound binding) => binding.value == some link | _ => false)))))
-        | _ => false)
-  governmentDirection.direction.predicate == some ⟨"cn.action.lead"⟩ &&
-    rolesValid governmentDirection.direction &&
-    governmentDirection.remedyFrames.map (·.predicate) ==
-      [some ⟨"cn.action.change"⟩,some ⟨"cn.action.revoke"⟩] &&
-    governmentDirection.remedyFrames.all (fun f =>
-      rolesValid f && f.modality? == some .power &&
-      f.membersAt? .obj == some [⟨"cn.qualifier.decision"⟩]) &&
-    governmentDirection.model.reading.source.provision.article == .ordinary 108
+private def checkGeometry108 (e : Edition) : Option Bool := do
+  let db ← registry108
+  let s ← (db.atEdition (article108.key `governmentDirection) e).toOption
+  let lead ← loc s `governmentDirection.lead
+  let heading ← lead.qualifiedOwnerAction.toOption
+  let plans ← remedies108.mapM fun name => do let verb ← loc s name; verb.qualifiedOwnerAction.toOption
+  let rank ← loc s `governmentDirection.rank
+  let inclusive ← loc s `governmentDirection.inclusive
+  let check := fun p : QualifiedOwnerAction s =>
+    p.actor.identity == government108 &&
+    p.rank.occurrence == rank.id && p.rankRelation.occurrence == inclusive.id &&
+    p.owners.map (fun o => (o.issuer.identity,o.relation.identity)) == links108 &&
+    p.owners.map (·.role) == [.acl,.nmod]
+  guard (check heading && heading.predicate.objectId.toOption == some lead108 && heading.modality.isNone &&
+    plans.all (fun p => check p && p.modality == some .power && p.object.identity == .object form108 &&
+      p.qualification.any (·.identity == ⟨"cn.qualifier.inappropriate"⟩)) &&
+    plans.map (fun p => p.predicate.objectId.toOption) == ids108.map some)
+  return s.record.site.source.provision.article == .ordinary 108
 
-#guard
+#guard History.supportedEditions.all fun e => checkGeometry108 e == some true
+
+-- Same printed source, actual bound postposition now appears on a wrong
+-- modifier edge. No selected qualified owner action may inherit that scope.
+#guard History.supportedEditions.all fun e => (show Option Bool from do
+  let db ← registry108
+  let s ← (db.atEdition (article108.key `governmentDirection) e).toOption
+  let inclusive ← loc s `governmentDirection.inclusive
+  changedLabel inclusive (fun grammar => {grammar with dependency := some .amod}) fun altered => do
+    let action ← loc altered `governmentDirection.change
+    return action.qualifiedOwnerAction.toOption.isSome).getD false
+
+#guard Id.run do
+  let some db := registry108 | return false
+  let .ok s := db.atEdition (article108.key `governmentDirection) .amended2018 | return false
+  let some plans := remedies108.mapM (fun name => do let verb ← loc s name; verb.qualifiedOwnerAction.toOption) | return false
   let actor : ObjectId := ⟨"test.government"⟩
   let unit : ObjectId := ⟨"test.department"⟩
   let doc : ObjectId := ⟨"test.doc"⟩
-  let form : ObjectId := ⟨"cn.qualifier.decision"⟩
   let defect : ObjectId := ⟨"cn.qualifier.inappropriate"⟩
   let link : ObjectId := ⟨"cn.relation.attachedTo"⟩
-  let department : ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"cn.organ.governmentDepartment"⟩)
-  let reading := governmentDirection.model.reading
+  let reading := stated s
   let record := fun key (roles : List (ObjectId × ObjectId)) =>
     (⟨fun role => roles.lookup role, ⟨doc, [], [⟨doc, key, true, ⟨fun d => d == 20201201⟩,
-      .recorded reading.source⟩]⟩⟩ : RelationClaims.DatedClaim Nat CnLaw.LawSource.SourceText)
-  let rows := [record defect [(⟨"role.decision"⟩, doc), (⟨"role.objectKind"⟩, form), (⟨"role.issuer"⟩, unit)],
-    record link [(⟨"role.superior"⟩, actor), (⟨"role.issuer"⟩, unit), (⟨"role.issuerSystem"⟩, ⟨"cn.classification.state-organ"⟩), (⟨"role.kind"⟩, ⟨"cn.organ.governmentDepartment"⟩)]]
+      .recorded reading.source⟩]⟩⟩ : RelationClaims.DatedClaim Nat LawSource.SourceText)
+  let rows := [record defect [(⟨"role.decision"⟩,doc),(⟨"role.objectKind"⟩,form108),(⟨"role.issuer"⟩,unit)],
+    record link [(⟨"role.superior"⟩,actor),(⟨"role.issuer"⟩,unit),(⟨"role.issuerSystem"⟩,⟨"cn.classification.state-organ"⟩),(⟨"role.kind"⟩,⟨"cn.organ.governmentDepartment"⟩)]]
   let evidence : RelationClaims.EvidenceAt Nat := ⟨20201201,[⟨defect,[reading],[]⟩,⟨link,[reading],[]⟩],rows,fun _ _ => true⟩
+  let roles : OwnerEvidenceRoles := {
+    actor := ⟨"role.body"⟩, actorSystem := ⟨"role.organSystem"⟩, actorKind := ⟨"role.organKind"⟩,
+    rank := ⟨"role.rank"⟩, superior := ⟨"role.superior"⟩, issuer := ⟨"role.issuer"⟩,
+    issuerSystem := ⟨"role.issuerSystem"⟩, issuerKind := ⟨"role.kind"⟩,
+    document := ⟨"role.decision"⟩, objectKind := ⟨"role.objectKind"⟩ }
   let test (kind : ObjectRef) (document instrument act : ObjectId) :
       Option (NKind × Option Bool × Option Bool × Option Bool) := do
-    let query := governmentDirection.remedyFrames.query
-    let selection : QualifiedPredicateBranchCase :=
-      { argumentRole := .obj, qualificationRole := .nmod,
-        qualification :=
-          { candidate := unit,
-            member := fun binding _ => FactStatus.ofBool (referenceOf binding == some kind),
-            modifier := fun _ binding _ => FactStatus.ofBool (binding.value == some link),
-            predicate := fun _ frame _ => FactStatus.ofBool (frame.predicate == some link) } }
-    let actual ← selection.select query (some act)
-    let modality ← actual.frame.modality?
-    guard (actual.frame.membersAt? .obj == some [instrument])
-    let rank := query.evaluate ({
-      evidence := evidence
-      sourceRoles := [
-        ⟨⟨"role.organSystem"⟩,[.subject],.system⟩,
-        ⟨⟨"role.organKind"⟩,[.subject],.kind⟩,
-        ⟨⟨"role.rank"⟩,[.argument .nsubj [.nmod]],.identity⟩]
-      observedRoles := [(⟨"role.body"⟩,actor)]
-      predicate := some act
-      premise := some (.argument .nsubj [.nmod,.nmod]) } : PredicateEventCase Nat)
-    let relation := query.evaluate ({
-      selection := selection, evidence := evidence
-      sourceRoles := [
-        ⟨⟨"role.issuerSystem"⟩,[.qualifiedMember],.system⟩,
-        ⟨⟨"role.kind"⟩,[.qualifiedMember],.kind⟩]
-      observedRoles := [(⟨"role.superior"⟩,actor),(⟨"role.issuer"⟩,unit)]
-      predicate := some act
-      premise := some (.qualifiedMemberOwner [.acl]) } : QualifiedBranchEventCase Nat)
-    let unsuitable := query.evaluate ({
-      evidence := evidence
-      sourceRoles := [⟨⟨"role.objectKind"⟩,[.argument .obj],.identity⟩]
-      observedRoles := [(⟨"role.decision"⟩,document),(⟨"role.issuer"⟩,unit)]
-      predicate := some act
-      premise := some (.argument .obj [.amod]) } : PredicateEventCase Nat)
-    return (modality,rank,relation,unsuitable)
-  test department doc form ⟨"cn.action.change"⟩ == some (.power, none, some true, some true) &&
-    test department actor form ⟨"cn.action.revoke"⟩ == some (.power, none, some true, none) &&
-    test department doc ⟨"cn.qualifier.order"⟩ ⟨"cn.action.revoke"⟩ == none &&
-    test (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_government"⟩) doc form ⟨"cn.action.revoke"⟩ == none
+    let [plan] := plans.filter (fun p => p.predicate.objectId.toOption == some act) | none
+    let mode ← plan.modality
+    let report ← plan.observe ⟨actor,unit,kind,document,instrument,link,roles⟩ evidence
+    -- Independent relation and defect records do not establish rank or
+    -- either actor's category, so they cannot independently grant power.
+    guard (report.applicable == .undetermined)
+    return (mode,report.rank,report.relation,report.qualification)
+  return test department108 doc form108 ⟨"cn.action.change"⟩ == some (.power,none,some true,some true) &&
+    test department108 actor form108 ⟨"cn.action.revoke"⟩ == some (.power,none,some true,none) &&
+    test department108 doc ⟨"cn.qualifier.order"⟩ ⟨"cn.action.revoke"⟩ == none &&
+    test government108 doc form108 ⟨"cn.action.revoke"⟩ == none
+
+end CheckSelected108
 CNLAW-END-TESTS -/

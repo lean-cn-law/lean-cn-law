@@ -98,9 +98,12 @@ private def checks (e : Edition) : Bool := (show Option Bool from do
   for status in [FactStatus.established,.undetermined,.negated] do
     let obs := [(k1,.established),(k2,.established),(k3,.established),(q1,.established),(r1,status),
       (q2,.established),(r2,.established),(q3,.established),(r3,.established)]
-    let a ← k1.qualifiedParticipationReport .established p1.subject.identity obs
-    let b ← k2.qualifiedParticipationReport .established p2.subject.identity obs
-    let c ← k3.qualifiedParticipationReport .established p3.subject.identity obs
+    let actor1 ← p1.subject.objectOnly
+    let a ← k1.qualifiedParticipationReport .established actor1.identity obs
+    let actor2 ← p2.subject.objectOnly
+    let b ← k2.qualifiedParticipationReport .established actor2.identity obs
+    let actor3 ← p3.subject.objectOnly
+    let c ← k3.qualifiedParticipationReport .established actor3.identity obs
     guard (a.observed == status && b.observed == .established && c.observed == .established)
   let wrong := {k1 with role := .participation {p1 with nominalQualifications := [x1,{y1 with governor := a.id}]}}
   guard (k1.read [(wrong,.established)] == .undetermined)

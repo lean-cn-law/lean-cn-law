@@ -574,10 +574,10 @@ private def check : Bool := (show Option Bool from do
     | .participation p => some (p.subject.identity,p.predicate.identity,p.target.identity)
     | _ => none
   guard ((a ++ b).map payload ==
-    [some (oid "agency",some (oid "maintain"),oid "parks"),
-     some (oid "community",some (oid "maintain"),oid "parks"),
-     some (oid "agency",some (oid "repair"),oid "roads"),
-     some (oid "community",some (oid "repair"),oid "roads")])
+    [some (.object (oid "agency"),some (oid "maintain"),oid "parks"),
+     some (.object (oid "community"),some (oid "maintain"),oid "parks"),
+     some (.object (oid "agency"),some (oid "repair"),oid "roads"),
+     some (.object (oid "community"),some (oid "repair"),oid "roads")])
   let facts := [(p1,.established),(r2,.negated)]
   let reports ← ([p1,p2,r1,r2].zip [.negated,.negated,.established,.established]).mapM
     (fun (k,scope) => k.participationReport scope facts)
@@ -637,8 +637,8 @@ private def check : Bool := (show Option Bool from do
   guard ((positions.map (·.1)).eraseDups.length == 1 &&
     (positions.map (·.2.1)).eraseDups.length == 2 &&
     positions.map (fun p => (p.2.2.1,p.2.2.2)) ==
-      [(some (oid "rest"),oid "agency"),(some (oid "rest"),oid "community"),
-       (some (oid "recover"),oid "agency"),(some (oid "recover"),oid "community")])
+      [(some (oid "rest"),.object (oid "agency")),(some (oid "rest"),.object (oid "community")),
+       (some (oid "recover"),.object (oid "agency")),(some (oid "recover"),.object (oid "community"))])
   let facts := [(first,.established),(fourth,.negated)]
   let reports ← (keys.zip [.negated,.negated,.established,.established]).mapM
     (fun (k,scope) => k.participationReport scope facts)
@@ -1045,7 +1045,7 @@ private def check (e : Edition) : Bool := (show Option Bool from do
       let .instrumentalControl context := row.context.role | none
       guard (host.target.occurrence == target && means.predicate.occurrence == method &&
         means.target.occurrence == files.id && host.subject == means.subject &&
-        means.subject.identity == actor && context.subject == means.subject &&
+        means.subject.identity == .object actor && context.subject.asReference == means.subject &&
         context.governor == host.predicate && context.method == means.predicate)
       let facts := [(row.context,FactStatus.established),
         (row.method,if method == reviewing.id then .established else .negated),

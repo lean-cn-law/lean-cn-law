@@ -84,9 +84,9 @@ private def actual45 (e : Edition) : Bool := (show Option Bool from do
   -- no .det child or typed referent constraint; preserve that exact absence.
   let expected : ParticipationEvidence := {
     predicate := ⟨verb.id,some ⟨"cn.constitution.art45.receive"⟩⟩
-    subject := ⟨subject.id,⟨"cn.constitution.citizen"⟩⟩
+    subject := ⟨subject.id,.object ⟨"cn.constitution.citizen"⟩⟩
     role := .thematic .source
-    participant := ⟨stateNode.id,⟨"cn-prc"⟩⟩
+    participant := ⟨stateNode.id,.object ⟨"cn-prc"⟩⟩
     target := ⟨target.id,⟨"cn.constitution.art45.assistance"⟩⟩
     nominalQualifications := [⟨target.id,qualifier.id,.nmod,⟨qualifier.id,⟨"cn.constitution.art45.material"⟩⟩,none⟩]
     beneficiary := some person }
@@ -99,7 +99,7 @@ private def actual45 (e : Edition) : Bool := (show Option Bool from do
     state.occurrence == stateNode.id && society.occurrence == societyNode.id &&
     state.role == .participation expected &&
     society.role == .participation {expected with
-      participant := ⟨societyNode.id,⟨"cn.constitution.art44.society"⟩⟩} &&
+      participant := ⟨societyNode.id,.object ⟨"cn.constitution.art44.society"⟩⟩} &&
     (a.participantConduct event person .goal).toOption.isNone)
   guard (states.all fun c => states.all fun x => states.all fun y => states.all fun z =>
     let facts := [(m,c),(age,x),(sick,y),(lost,z),(state,.established),(society,.negated)]
@@ -263,7 +263,7 @@ private def actualRelative43 (e : Edition) : Bool := (show Option Bool from do
       [some ⟨scope,first⟩,some ⟨scope,second⟩,some ⟨scope,first⟩,some ⟨scope,second⟩] &&
     ([d1Other,d2Other,r1Other,r2Other].map (fun k => k.participationReport scope facts)) ==
       List.replicate 4 (some ⟨scope,.undetermined⟩))
-  let wrongActor := {d1 with role := .participation {dr with subject := {dr.subject with identity := other}}}
+  let wrongActor := {d1 with role := .participation {dr with subject := {dr.subject with identity := .object other}}}
   let wrongTarget := {d1 with role := .participation {dr with target := {dr.target with identity := other}}}
   let wrongRelative := {d1 with role := .participation {dr with relative := [cq]}}
   let wrongQual := {r1 with role := .participation {rw with nominalQualifications := rl.nominalQualifications}}
@@ -317,7 +317,7 @@ private def actualRelative45 (e : Edition) : Bool := (show Option Bool from do
     ((certify wrongCategory).isNone || !validate s s.record.site wrongCategory))
   let facts := [(i,FactStatus.established),(r,.negated)]
   let wrong := {i with role := .participation {ie with target := re.target}}
-  let wrongActor := {i with role := .participation {ie with subject := {ie.subject with identity := other}}}
+  let wrongActor := {i with role := .participation {ie with subject := {ie.subject with identity := .object other}}}
   return [i.read facts,r.read facts,m.read facts] == [.established,.negated,.undetermined] &&
     [iOther.read facts,rOther.read facts,mOther.read facts] == List.replicate 3 .undetermined &&
     i.read [(wrong,.established),(wrongActor,.established)] == .undetermined
@@ -678,12 +678,12 @@ private def actualActorApplicability45 (e : Edition) : Bool := (show Option Bool
   guard (keys.length == 3 && evidence.all (fun p => p.subject.occurrence == state.id))
   -- Independent supplied case-scope facts are about the actual subject,
   -- not inferred from observing a development activity.
-  let report := fun actor : ObjectId → FactStatus =>
+  let report := fun actor : ObjectRef → FactStatus =>
     (keys.zip evidence).map fun (k,p) =>
       (k.participationReport (actor p.subject.identity) []).map (·.applicability)
-  return report (fun who => if who == ⟨"cn.constitution.art44.society"⟩ then .established else .undetermined) ==
+  return report (fun who => if who == .object ⟨"cn.constitution.art44.society"⟩ then .established else .undetermined) ==
     List.replicate 3 (some .undetermined) &&
-    report (fun who => .ofBool (who == stateId)) == List.replicate 3 (some .established) &&
+    report (fun who => .ofBool (who == .object stateId)) == List.replicate 3 (some .established) &&
     report (fun _ => .established) == List.replicate 3 (some .established) &&
     report (fun _ => .undetermined) == List.replicate 3 (some .undetermined)
   ).getD false

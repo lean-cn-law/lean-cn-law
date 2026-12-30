@@ -264,7 +264,7 @@ private def rightsDemand33 {T : Type} (edition : Edition) (event : T) : Option (
     let keys ← (p.participationDemands event).toOption
     let [key] := keys | none
     let .participation actual := key.role | none
-    guard (actual.subject.identity == state && actual.target.identity == humanRight && actual.predicate.occurrence == h.id)
+    guard (actual.subject.identity == .object state && actual.target.identity == humanRight && actual.predicate.occurrence == h.id)
     return key
   return rows
 #guard [Edition.enacted1982,.amended1988,.amended1993,.amended1999].all (fun e => (rightsDemand33 e (⟨"event"⟩ : ObjectId)).isNone)
@@ -275,7 +275,7 @@ private def rightsRows33 (party : ObjectId) (scope : FactStatus)
   keys.mapM fun key => do
     let .participation actual := key.role | none
     let act ← actual.predicate.identity
-    let report ← key.participationReport (scope.and (.ofBool (party == actual.subject.identity))) [(key,observe actual)]
+    let report ← key.participationReport (scope.and (.ofBool (.object party == actual.subject.identity))) [(key,observe actual)]
     return (act,report.applicability.and report.observed)
 
 -- An existential applies only to selecting which actual duty is asked
@@ -447,7 +447,7 @@ private def humanFacts (second : FactStatus) := (show Option (List (ObjectId × 
   let keys ← rightsDemand33 .amended2018 recorded
   let facts ← keys.mapM fun k => do
     let .participation actual := k.role | none
-    guard (actual.subject.identity == state && actual.target.identity == humanRight)
+    guard (actual.subject.identity == .object state && actual.target.identity == humanRight)
     return (k,if actual.predicate.identity == some (id33 "respectHumanRights") then .established else second)
   let wrong ← rightsDemand33 .amended2018 {recorded with holder := recognizedPerson}
   let wrongClaim ← rightsDemand33 .amended2018 {recorded with claim := ⟨"other.claim"⟩}

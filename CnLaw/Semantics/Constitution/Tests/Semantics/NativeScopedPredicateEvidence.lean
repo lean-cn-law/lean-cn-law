@@ -184,7 +184,7 @@ private def checks19 (e : Edition) : Bool := (show Option Bool from do
   let .participation p1 := k1.role | none
   let .participation p2 := k2.role | none
   guard (p1.target.occurrence == education.id && p2.target.occurrence == literacy.id &&
-    p1.subject.identity == state && p2.subject.identity == state &&
+    p1.subject.identity == .object state && p2.subject.identity == .object state &&
     p1.nominalQualifications.map (fun edge => (edge.governor,edge.member.occurrence)) == [(education.id,socialist.id),(education.id,educationDomain.id)] &&
     p2.nominalQualifications.map (fun edge => (edge.governor,edge.member.occurrence)) == [(literacy.id,people.id),(people.id,country.id),(literacy.id,science.id),(literacy.id,culture.id)])
   let q1 ← k1.participationQualificationDemands

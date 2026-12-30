@@ -679,9 +679,15 @@ private def nominalQualificationEdgesUsing {α : Type}
     if relation == .nmod && [.S,.lex .VERB].contains c.node.row.grammar.category then
       throw .wrongSource
     let nominal ← if c.node.row.grammar.category == .lex .ADP then do
-      unless c.node.row.grammar.adjunction && relation == .nmod do throw .wrongSource
-      let some (_,body) := c.adposition .obl | throw .wrongSource
-      pure body
+      unless relation == .nmod do throw .wrongSource
+      if c.node.children.isEmpty then
+        -- A bound lexical postposition may itself be the source relation.
+        -- Its own typed object/reference still has to pass the shared reader.
+        if c.node.row.grammar.adjunction then throw .wrongSource else pure c
+      else
+        unless c.node.row.grammar.adjunction do throw .wrongSource
+        let some (_,body) := c.adposition .obl | throw .wrongSource
+        pure body
     else pure c
     let members ← nominal.nominalSelections
     let rows ← members.mapM fun member => do
@@ -1272,7 +1278,7 @@ private def nominalThemes (frame : Predication s) :
   return none
 
 private def BoundTarget.participationUsing {Frame : Type} [TargetFrame s Frame] (target : BoundTarget s Frame)
-    (op : SourcePredicateOccurrence) (actors : List SourceObjectOccurrence) (event : T)
+    (op : SourcePredicateOccurrence) (actors : List (SourceObjectOccurrence ObjectRef)) (event : T)
     (beneficiary : Option ObjectId) (manners : List SourceObjectOccurrence)
     (condition : Option (OwnedNominalCondition s) := none)
     (preparedThemes : Option (List (SourceObjectOccurrence × List SourceQualificationOccurrence)) := none) : Except Failure (List (FactKey T)) := do
@@ -1306,9 +1312,10 @@ private def BoundTarget.participationUsing {Frame : Type} [TargetFrame s Frame] 
         actor.nominalGroupQualifications
     return groups.flatMap fun clause => themes.map fun (theme,themeQualifiers) =>
       ⟨s.record.site,theme.occurrence,event,.participation {
-        predicate := op, subject := theme, role := .thematic .agent,
-        participant := actor, target := theme, nominalQualifications := qualifications ++ themeQualifiers,
+        predicate := op, subject := theme.asReference, role := .thematic .agent,
+        participant := actor.asReference, target := theme, nominalQualifications := qualifications ++ themeQualifiers,
         beneficiary, relative := clause, manner := manners, nominalAction := some patient }⟩
+  unless actors.all (·.identity != .unidentified) do throw .missingEvidence
   return groups.flatMap fun clause => actors.map fun actor => ⟨s.record.site,target.member.id,event,.participation {
     predicate := op, subject := actor, role := .grammaticalSubject,
     participant := actor, target := patient, nominalQualifications := qualifications, beneficiary, relative := clause, manner := manners }⟩
@@ -1383,7 +1390,7 @@ def BoundTarget.participationDemands (target : BoundTarget s) (event : T)
   let op ← target.frame.predicate.predicateOccurrence
   let themes ← nominalThemes target.frame
   let actors ← if themes.isSome then pure [] else
-    (← target.frame.subjectMembers).mapM fun c => do (← c.nominalHead).objectOccurrence
+    (← target.frame.subjectMembers).mapM fun c => do (← c.nominalHead).referenceOccurrence
   let manners ← target.frame.mannerOccurrences
   target.participationUsing op actors event beneficiary manners none themes
 
@@ -1417,7 +1424,7 @@ def Predication.participationDemands (frame : Predication s) (event : T)
   let op ← frame.predicate.predicateOccurrence
   let themes ← nominalThemes frame
   let actors ← if themes.isSome then pure [] else
-    (← frame.subjectMembers).mapM fun c => do (← c.nominalHead).objectOccurrence
+    (← frame.subjectMembers).mapM fun c => do (← c.nominalHead).referenceOccurrence
   let manners ← frame.mannerOccurrences
   unless frame.distributed.isEmpty do throw .missingEvidence
   return (← (← frame.targets).mapM (fun target => target.participationUsing op actors event beneficiary manners none themes)).flatten
@@ -1443,13 +1450,33 @@ def Cursor.wholeClausalArgument (verb : Cursor s) (role : UD.DepRel) :
   unless frames.all (fun f => f.clause.id == first.clause.id) do throw .conflict
   first.clause.explicitClausalIdentity
 
+/-- The same nominal group projection retains a classified actor as a
+category, without turning its classification identity into an individual.
+Nominal qualification keys still require verified concrete nominal edges. -/
+private def Cursor.participatingActors (actor : Cursor s) :
+    Except Failure (List (SourceObjectOccurrence ObjectRef × List SourceQualificationOccurrence)) := do
+  let groups ← actor.nominalGroupReferenceQualifications
+  groups.mapM fun member => do
+    unless member.head.identity != .unidentified && member.qualifiers.relative.isEmpty &&
+      member.qualifiers.nominal.all (fun edge => edge.referring.isNone) do throw .missingEvidence
+    let edges ← member.qualifiers.nominal.mapM fun edge => do
+      let some actual := edge.member.objectOnly | throw .missingEvidence
+      let occurrence : SourceQualificationOccurrence :=
+        { governor := edge.governor
+          attachment := edge.attachment
+          relation := edge.relation
+          member := actual
+          referring := edge.referring }
+      return occurrence
+    return (member.head,edges)
+
 private def PredicateContent.wholeClausalParticipation (frame : PredicateContent s)
     (role : UD.DepRel) (event : T) (beneficiary : Option ObjectId) :
     Except Failure (List (FactKey T)) := do
   unless frame.object.isNone && frame.distributed.isEmpty && frame.obliques.isEmpty do throw .wrongSource
   let actual ← frame.predicate.wholeClausalArgument role
   let some actor := frame.subject | throw .missingEvidence
-  let actors ← actor.nominalGroupQualifications
+  let actors ← actor.participatingActors
   let op ← frame.predicate.predicateOccurrence
   return actors.map fun (subject,qualifications) => ⟨s.record.site,actual.occurrence,event,.participation {
     predicate := op, subject, participant := subject, role := .grammaticalSubject,
@@ -1472,7 +1499,7 @@ def PredicateContent.participationDemands (frame : PredicateContent s) (event : 
   | _ => throw .conflict
   unless frame.distributed.isEmpty && frame.obliques.isEmpty && frame.modal.isSome do throw .missingEvidence
   let some actor := frame.subject | throw .missingEvidence
-  let actors ← actor.nominalGroupQualifications
+  let actors ← actor.participatingActors
   let op ← frame.predicate.predicateOccurrence
   let clauses ← frame.predicate.clausalComplement
   unless !clauses.isEmpty do throw .missingField
@@ -1525,7 +1552,7 @@ def Predication.instrumentalPathways (frame : Predication s) (event : T) (actor 
   let governor ← frame.predicate.predicateOccurrence
   let governing ← frame.participationDemands event
   let governing := governing.filter fun k => match k.role with
-    | .participation evidence => evidence.subject == subject
+    | .participation evidence => evidence.subject == subject.asReference
     | _ => false
   let mut paths := []
   for method in methods do
@@ -1551,7 +1578,7 @@ def Predication.instrumentalPathways (frame : Predication s) (event : T) (actor 
       unless c.node.children.isEmpty && c.node.row.grammar.category == .lex .ADV do throw .wrongSource
       c.objectOccurrence
     for target in targets do
-      let performance ← target.participationUsing predicate [subject] event none manners
+      let performance ← target.participationUsing predicate [subject.asReference] event none manners
       paths := paths ++ performance.map (context,·)
   return governing.flatMap fun host => paths.map fun (context,method) => ⟨context,method,host⟩
 
@@ -1602,8 +1629,9 @@ def Predication.prepareQualifiedProvisionMembers (frame : Predication s) (event 
     let keys ← target.participationDemands event
     for key in keys do
       let .participation evidence := key.role | throw .wrongSource
+      let some actor := evidence.subject.objectOnly | throw .missingEvidence
       let source : SourcePredicationEvidence := {
-        subject := some evidence.subject, predicate := evidence.predicate,
+        subject := some actor, predicate := evidence.predicate,
         target := evidence.target, qualifications := evidence.nominalQualifications }
       let basis ← scope.adjunctObservationKey source event
       members := members ++ [⟨key,basis⟩]
@@ -1692,7 +1720,10 @@ def RecipientDemand.qualificationReports [DecidableEq T] (d : RecipientDemand T)
     let keys ← key.participationQualificationDemands
     keys.mapM fun k => do
       let .participationQualification q := k.role | none
-      return (q.edge.member.identity,scope.and ((FactStatus.ofBool (p.subject.identity == actor)).and
+      let applicable := match p.subject.identity with
+        | .object expected => FactStatus.ofBool (expected == actor)
+        | _ => .undetermined
+      return (q.edge.member.identity,scope.and (applicable.and
         (eligible.and (k.read facts))))
   return groups.flatten
 
@@ -1731,7 +1762,7 @@ query; each target and provider still has its own actual performance key. -/
 def Predication.beneficiaryDemands (frame : Predication s) (event : T) (person : ObjectId) :
     Except Failure (List (BeneficiaryParticipation T)) := do
   let op ← frame.predicate.predicateOccurrence
-  let actors ← (← frame.subjectMembers).mapM fun c => do (← c.nominalHead).objectOccurrence
+  let actors ← (← frame.subjectMembers).mapM fun c => do (← c.nominalHead).referenceOccurrence
   let manners ← frame.mannerOccurrences
   unless frame.distributed.isEmpty do throw .missingEvidence
   let mut scopes : List (Nat × (BeneficiaryScope T × Option (OwnedNominalCondition s))) := []
@@ -1904,11 +1935,12 @@ def AscribedAction.participantConduct (a : AscribedAction s) (event : T)
   let qualifications ← attachments.mapM fun attachment =>
     nominalQualificationEdges (attachment.id - attachment.node.start + 1) head.id attachment
   let predicate ← a.predicate.predicateOccurrence
-  let subject ← (← a.position.holder.nominalHead).objectOccurrence
+  let subject ← (← a.position.holder.nominalHead).referenceOccurrence
   let some group := body.projectedGroup | throw .missingEvidence
   unless group.modifiers.isEmpty do throw .missingEvidence
   group.members.mapM fun member => do
-    let participant ← (← member.nominalHead).objectOccurrence
+    let participant ← (← member.nominalHead).referenceOccurrence
+    unless subject.identity != .unidentified && participant.identity != .unidentified do throw .missingEvidence
     return ⟨s.record.site,member.id,event,.participation {
       predicate, subject, role := .thematic role, participant, target, nominalQualifications := qualifications.flatten, beneficiary := some person }⟩
 

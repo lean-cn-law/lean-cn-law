@@ -242,7 +242,7 @@ private def selectedRows (article : Article Edition Label Bindings) (e : Edition
     let keys ← (frame.participationDemands (0 : Nat)).toOption
     keys.mapM fun k => do
       let .participation p := k.role | none
-      guard (p.subject.identity == state && p.predicate.occurrence == hit.id && k.site == s.record.site)
+      guard (p.subject.identity == .object state && p.predicate.occurrence == hit.id && k.site == s.record.site)
       return (kind,← p.predicate.identity,p.target.identity,p.qualifiers.map (·.identity))
   return rows.flatten
 private def observedRows (article : Article Edition Label Bindings) (e : Edition) (owner : Lean.Name)
@@ -262,7 +262,7 @@ private def observedRows (article : Article Edition Label Bindings) (e : Edition
         let .participationQualification value := q.role | none
         return (q,facet verb p.target.identity value.edge.member.identity)
       let report ← k.qualifiedParticipationReport scope actor ((k,performed verb p.target.identity) :: details)
-      return if onlyActor && actor != p.subject.identity then none else some (verb,p.target.identity,report.applicability.and report.observed)
+      return if onlyActor && .object actor != p.subject.identity then none else some (verb,p.target.identity,report.applicability.and report.observed)
     return rows.filterMap id
   return groups.flatten
 private def modeAt (article : Article Edition Label Bindings) (owner field : Lean.Name) (kind : NKind) : Bool :=
@@ -356,7 +356,7 @@ private def sportsScope21 (actor : ObjectId) (evidence : ObjectId → ObjectId �
   let kind ← frame.modality
   let [key] ← (frame.participationDemands (0 : Nat)).toOption | none
   let .participation p := key.role | none
-  guard (p.subject.identity == actor && kind == .duty)
+  guard (p.subject.identity == .object actor && kind == .duty)
   let qs ← key.participationQualificationDemands
   let [amod] := qs.filter (fun q => match q.role with | .participationQualification v => v.edge.relation == .amod | _ => false) | none
   let .participationQualification v := amod.role | none

@@ -153,8 +153,8 @@ private def education46 (epoch : Edition) (event who : ObjectId)
   let patient : SourceObjectOccurrence := ⟨target.id,← idAt target⟩
   let observed := fun (n : Nat) (e p : ObjectId) =>
     (⟨s.record.site,n,e,.participation {
-      predicate := ⟨recipient.id,recipient.identity⟩, subject := holder, role := .thematic .recipient,
-      participant := holder, target := patient, qualifiers := [], beneficiary := some p }⟩ : FactKey ObjectId)
+      predicate := ⟨recipient.id,recipient.identity⟩, subject := holder.asReference, role := .thematic .recipient,
+      participant := holder.asReference, target := patient, nominalQualifications := [], beneficiary := some p }⟩ : FactKey ObjectId)
   let facts := [(observed r.nominal.id event46 student,access),(observed d.nominal.id event46 student,compliance)]
   return (eligible,positions.map fun pos => (pos.kind,[(observed pos.nominal.id event who).read facts]))
 
