@@ -526,6 +526,45 @@ end FixtureCheck
             self.assertEqual(len(list(check_article_style.new_manual_models(document, moved))), 3)
 
 
+    def test_native_closed_data_keeps_inventory_without_manual_assembly_advisory(self):
+        with tempfile.TemporaryDirectory() as folder:
+            directory = Path(folder)
+            article = directory / "Example.lean"
+            article.write_text(
+                'import CnLaw.Kernel.Syntax.Article\n'
+                'open CnLaw CnLaw.Objects CnLaw.LegalModel\n'
+                'formalized_article auditExample retained_from .first where\n'
+                '  | S auditSentence source 1 "1"\n'
+                '    | NOUN "system" => model system : ObjectId := ⟨"classification.actual"⟩\n'
+                '    | NOUN "category" => model declaredCategory : ObjectRef := (.category system ⟨"category.actual"⟩)\n'
+                '    | NOUN "category" => model literalCategory : CnLaw.Objects.ObjectRef := (.category ⟨"classification.actual"⟩ ⟨"category.literal"⟩)\n'
+                '    | NOUN "right" => model rightPosition : CnLaw.LegalModel.NamedNormativePosition := { identity := ⟨"right.actual"⟩, kind := .right }\n'
+                '    | NOUN "selector" => model selectedCategory : ObjectRef := (.category system declaredCategory)\n'
+                '    | NOUN "computed" => model computedCategory : ObjectRef := (.category system ⟨"category." ++ "computed"⟩)\n'
+                '    | NOUN "wrong type" => model wrongTypeCategory : Nat := (.category system ⟨"category.actual"⟩)\n'
+                '    | NOUN "conditional" => model conditionalModel := (if true then declaredCategory else literalCategory)\n',
+                encoding="utf-8",
+            )
+            manifest = directory / "manifest.txt"
+            manifest.write_text(str(article), encoding="utf-8")
+            parsed = run_article_layer_parser(manifest, os.environ, include_style=True)
+            self.assertEqual(parsed.returncode, 0, parsed.stderr)
+            document = json.loads(parsed.stdout)[str(article)]
+            self.assertFalse(document["parseError"])
+            rows = {r["model"]: r for r in document["modelInventory"]}
+            self.assertEqual(rows["declaredCategory"]["nativeData"], "sourceBoundDeclaration")
+            for name in ("literalCategory", "rightPosition"):
+                self.assertEqual(rows[name]["nativeData"], "closedLiteral")
+            for name in ("declaredCategory", "literalCategory", "rightPosition"):
+                self.assertFalse(rows[name]["candidate"])
+                self.assertFalse(rows[name]["gateCandidate"])
+            self.assertTrue(rows["declaredCategory"]["application"])
+            self.assertTrue(rows["rightPosition"]["record"])
+            self.assertEqual({r["model"] for r in document["modelAdvisories"]},
+                             {"selectedCategory", "computedCategory", "wrongTypeCategory", "conditionalModel"})
+            self.assertTrue(rows["conditionalModel"]["gateCandidate"])
+            self.assertNotIn("nativeData", rows["computedCategory"])
+
     def test_inventory_covers_explicit_composition_and_distinguishes_tree_operations(self):
         with tempfile.TemporaryDirectory() as folder:
             directory = Path(folder)

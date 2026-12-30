@@ -373,6 +373,7 @@ private def modelTraceCode : ModelTraceKind → String
   | .identityAlias => "identityAlias"
   | .specificAlias => "specificAlias"
   | .categoryAlias _ => "categoryAlias"
+  | .categoryDeclaration => "categoryDeclaration"
   | .categorySystem => "categorySystem"
   | .citation => "citation"
 

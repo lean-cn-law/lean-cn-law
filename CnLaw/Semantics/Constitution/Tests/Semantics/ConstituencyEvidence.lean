@@ -21,7 +21,7 @@ def branch (clauses : Cursor s) (area : ObjectId) (districts : Option Bool) :
     guard (particle.node.row.grammar.category == .lex .PART)
     for item in (← group.coordination).members do
       let head ← item.nominalHead.toOption
-      let kind ← (← head.binding).identity
+      let kind ← categoryAt administrativeDivisionSystem head
       if kind != area then continue
       let relatives ← item.children
       let restrictions := relatives.filter (·.node.row.grammar.dependency == some .acl)
@@ -31,7 +31,7 @@ def branch (clauses : Cursor s) (area : ObjectId) (districts : Option Bool) :
           (fun x => x.node.row.grammar.category == .lex .VERB) | none
         guard (relative.node.row.grammar.adjunction &&
           idAt action == some ⟨"cn.constitution.art30.citySubdivision"⟩ &&
-          idAt (← relative.role .obj) == some ⟨"cn.category.administrative-division.municipal-district"⟩)
+          categoryAt administrativeDivisionSystem (← relative.role .obj) == some ⟨"cn.category.administrative-division.municipal-district"⟩)
         let status := (relative.node.row.group.getD .all).evaluate
           (districts.elim .undetermined FactStatus.ofBool) []
         if status != .established then continue

@@ -14,6 +14,8 @@ DO NOT hand-edit; regenerate with:
 -- CnLaw.Kernel.Entity.MediatedAction
 #print axioms CnLaw.LegalModel.MediatedAction.needsEvidence
 #print axioms CnLaw.LegalModel.MediatedAction.sameScope
+-- CnLaw.Kernel.Entity.ObjectId
+#print axioms CnLaw.Objects.ObjectRef.categoryKeyFor_exact
 -- CnLaw.Kernel.Entity.OfficeHolding
 #print axioms CnLaw.OfficeHolding.at_beginning
 #print axioms CnLaw.OfficeHolding.conflicting_holders_are_undetermined

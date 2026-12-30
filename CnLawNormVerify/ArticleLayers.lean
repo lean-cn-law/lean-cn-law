@@ -1,4 +1,5 @@
 import CnLaw.Kernel.Syntax.Compiler.Grammar
+import CnLaw.Kernel.Syntax.Compiler.Closed
 import CnLaw.Kernel.Syntax.Reference.Interpretations
 import CnLaw.Kernel.Syntax.Source.EditionRegistry
 open Lean Elab Command CnLaw.Syntax
@@ -293,10 +294,31 @@ private def sourceValues (sentence : Syntax) : Array Syntax := Id.run do
       if name.getId == `value then results := results.push node
   return results
 
+/-- The inventory uses the same closed-data decoder as author lowering.
+For a style shape probe, an identifier in a reference argument is a symbolic
+occurrence, never a certified legal source. Only the registry can establish
+its existence, type, authority and selected edition. Existing alias selectors
+and arbitrary applications are still reviewed as possible manual assembly. -/
+private def nativeDataKind (env : Environment) (opened : List Name)
+    (name : Name) (rawType value : Syntax) : Option String := do
+  let ty := if rawType.getNumArgs == 2 && rawType[0].isAtom &&
+      rawType[0].getAtomVal == ":" then rawType[1] else rawType
+  let types := fun n =>
+    let candidates := (n :: opened.map (· ++ n)).eraseDups
+    candidates.filter fun full => (env.find? full).isSome
+  let ctx : CnLaw.Syntax.Static.Closed.Context :=
+    { types, symbols := fun _ _ => [.occurrence] }
+  match CnLaw.Syntax.Static.Closed.field ctx name (if ty.isMissing then none else some ty)
+      (some value) with
+  | .ok (.atom _) => some "closedLiteral"
+  | .ok (.distribution _) => some "closedLiteral"
+  | .ok (.link (.alias _ _ (.categoryDeclaration _))) => some "sourceBoundDeclaration"
+  | _ => none
+
 /-- Inventory every explicit source model before authoring macros erase its
 source range. A candidate identifies computation or a possible manual
 dependency assembly, not a proof that the legal meaning is derivable. -/
-private def modelInventory (f : FileMap) (command : Syntax) : Array Json := Id.run do
+private def modelInventory (env : Environment) (opened : List Name) (f : FileMap) (command : Syntax) : Array Json := Id.run do
   let mut results := #[]
   for sentence in command.topDown do
     unless isSentence sentence.getKind do continue
@@ -330,7 +352,7 @@ private def modelInventory (f : FileMap) (command : Syntax) : Array Json := Id.r
         (match (⟨node⟩ : TSyntax `articlePhraseExport) with
         | `(articlePhraseExport| model $_:ident := $operation:term) => operation.raw.isIdent
         | _ => false)
-      let candidate := !derivedConstructor &&
+      let manualCandidate := !derivedConstructor &&
         (features.localBindings || features.caseAnalysis || features.lambda ||
           features.collection || features.record || features.application || wiring || arrows >= 3)
       -- Only the established complexity policy and explicit conditional or
@@ -339,8 +361,14 @@ private def modelInventory (f : FileMap) (command : Syntax) : Array Json := Id.r
       -- choices invalid merely because they use Lean terms.
       let gate := !derivedConstructor && (features.localBindings || features.caseAnalysis ||
         arrows >= 3 || (wiring && (features.collection || features.lambda || refs.length > 1)))
+      -- Only direct closed data can lose a review advisory. Never relax the
+      -- existing strict gate or hide the original syntactic feature flags.
+      let nativeData := if manualCandidate && !gate && !features.localBindings &&
+          !features.caseAnalysis && !features.lambda && !features.collection then
+        nativeDataKind env opened name ty value else none
+      let candidate := manualCandidate && nativeData.isNone
       let line := (f.toPosition (node.getPos?.getD ⟨0⟩)).line
-      results := results.push (Json.mkObj [
+      results := results.push (Json.mkObj <| [
         ("line", toJson line), ("owner", toJson owner.toString), ("model", toJson name.toString),
         ("sentence", toJson sentence[2].getId.toString),
         ("localBindings", toJson features.localBindings), ("caseAnalysis", toJson features.caseAnalysis),
@@ -349,7 +377,8 @@ private def modelInventory (f : FileMap) (command : Syntax) : Array Json := Id.r
         ("application", toJson features.application), ("sourceReferences", toJson refs),
         ("derivedConstructor", toJson derivedConstructor), ("candidate", toJson candidate),
         ("gateCandidate", toJson gate),
-        ("key", Json.arr #[toJson node.getKind.toString, modelSyntaxKey ty, modelSyntaxKey value])])
+        ("key", Json.arr #[toJson node.getKind.toString, modelSyntaxKey ty, modelSyntaxKey value])] ++
+        (nativeData.map (fun kind => [("nativeData", toJson kind)])).getD [])
   return results
 
 private def articleLayers (env : Environment) (path : String) (includeStyle : Bool) : IO Json := do
@@ -376,7 +405,17 @@ private def articleLayers (env : Environment) (path : String) (includeStyle : Bo
   let mut style := []
   let mut inventory : Array Json := #[]
   let mut syntaxUsage : Array Json := #[]
+  let mut opened : List Name := []
+  let mut namespaceOpens : List (List Name) := []
   for command in commands do
+    if command.isOfKind `Lean.Parser.Command.namespace || command.isOfKind `Lean.Parser.Command.section then
+      namespaceOpens := opened :: namespaceOpens
+    else if command.isOfKind `Lean.Parser.Command.end then
+      if let previous :: rest := namespaceOpens then
+        opened := previous
+        namespaceOpens := rest
+    else if command.isOfKind `Lean.Parser.Command.open && command[1].isOfKind `Lean.Parser.Command.openSimple then
+      opened := opened ++ (command[1][0].getArgs.toList.filterMap fun n => if n.isIdent then some n.getId else none)
     if includeStyle then
       -- Count actual parsed source forms, not keyword text in comments or
       -- strings, and not the compiler's synthesized syntax.
@@ -395,7 +434,7 @@ private def articleLayers (env : Environment) (path : String) (includeStyle : Bo
       let command := normalizeArticleReviewOrder command
       let lines := layers context.fileMap command
       if includeStyle then
-        inventory := inventory ++ modelInventory context.fileMap command
+        inventory := inventory ++ modelInventory env opened context.fileMap command
         style := (authoredRulePlans context.fileMap command).reverse ++ style
         style := (manualSentenceValues context.fileMap command).reverse ++ style
         style := (literalWordWrappers context.fileMap command).reverse ++ style

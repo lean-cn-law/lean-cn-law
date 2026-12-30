@@ -298,7 +298,7 @@ private def areaKinds {db : Registry Edition} {k : ProvisionId} {s : Selected db
   let q ← qualifier c .nmod
   let [group,particle] ← q.children | none
   guard (particle.node.row.grammar.category == .lex .PART)
-  (pieces group).mapM idAt
+  (pieces group).mapM (categoryAt administrativeDivisionSystem)
 
 private def local107 (e : Edition) : Option Bool := do
   let db ← registry107

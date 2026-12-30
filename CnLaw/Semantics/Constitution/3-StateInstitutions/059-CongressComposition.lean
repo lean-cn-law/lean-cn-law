@@ -25,22 +25,22 @@ formalized_article article59
             | VERB
               | NOUN .nsubj as units
                 | NOUN "省" =>
-                    model province : (ObjectRef) := (.category divisionOutline.system divisionOutline.kindProvince) =>
+                    model province := divisionOutline.kindProvince =>
                       { explanation := "列为代表选出单位，不在此分配名额。" }
                 | PUNCT "、"
                 | NOUN "自治区" .conj =>
                     use_term divisionOutline.autonomousRegionTerm =>
-                      model autonomousRegion : (ObjectRef) := (.category divisionOutline.system divisionOutline.kindAutonomousRegion) =>
+                      model autonomousRegion := divisionOutline.kindAutonomousRegion =>
                         { explanation := "列为代表选出单位，不在此分配名额。" }
                 | PUNCT "、"
                 | NOUN "直辖市" .conj =>
                     use_term divisionOutline.municipalityTerm =>
-                      model municipality : (ObjectRef) := (.category divisionOutline.system divisionOutline.kindMunicipality) =>
+                      model municipality := divisionOutline.kindMunicipality =>
                         { explanation := "列为代表选出单位，不在此分配名额。" }
                 | PUNCT "、" retained_from .amended2004
                 | NOUN "特别行政区" .conj retained_from .amended2004 =>
                     use_term establishSpecialRegion.specialRegionTerm =>
-                      model region : (ObjectRef) := (.category divisionOutline.system establishSpecialRegion.region) =>
+                      model region := establishSpecialRegion.region =>
                         { explanation := "列为代表选出单位，不在此分配名额。" }
                 | CCONJ "和",
                   { explanation := "军队与之前各单位同为选出代表的主体。", value := .term composition.elect }

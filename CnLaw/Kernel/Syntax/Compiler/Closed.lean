@@ -189,6 +189,9 @@ private def objectValue (ctx : Context) (k : Name) (arg : Lean.Syntax) :
   | `((.object $a:ident)) =>
     let .occurrence ← single (ctx.symbols k a.getId) | throw "expected a source identity"
     return .link (.alias k a.getId .specific)
+  | `((.category $a:ident ⟨$b:str⟩)) =>
+    let .occurrence ← single (ctx.symbols k a.getId) | throw "expected a classification system"
+    return .link (.alias k a.getId (.categoryDeclaration (obj b.getString)))
   | `((.category $a:ident $b:ident)) =>
     let .occurrence ← single (ctx.symbols k a.getId) | throw "expected a classification system"
     let .occurrence ← single (ctx.symbols k b.getId) | throw "expected a category occurrence"

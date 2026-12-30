@@ -33,7 +33,7 @@ formalized_article article31
             model specialCategory : ObjectId := ⟨"cn.constitution.art31.specialCharacter"⟩ =>
               { explanation := "特区的类别性质，不适用一般行政分类的当然推定。" }
         | NOUN "行政区" =>
-            model region : ObjectId := ⟨"cn.category.administrative-division.special-administrative-region"⟩ =>
+            model region : ObjectRef := (.category divisionOutline.system ⟨"cn.category.administrative-division.special-administrative-region"⟩) =>
               { explanation := "特别行政区类别，不是某个具体地区的设立决定。" }
     | PUNCT "。"
 
@@ -95,6 +95,7 @@ import CnLaw.Semantics.Constitution.History
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-AdministrativeDivisions»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«031-SpecialAdministrativeRegions»
 import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
 import CnLaw.Kernel.Syntax.Tree.Qualification
@@ -109,7 +110,7 @@ open GeneralPrinciple
 private def states : List FactStatus := [.established,.negated,.undetermined]
 
 private def check31 (epoch : Edition) : Option Bool := do
-  let db ← (History.registryFor [article31]).toOption
+  let db ← (History.registryFor [article30,article31]).toOption
   let s ← (db.atEdition (article31.key `establishSpecialRegion) epoch).toOption
   let region ← (query s `establishSpecialRegion.establishmentFrame).toOption
   let endpoint ← (query s `establishSpecialRegion.power).toOption
@@ -128,7 +129,9 @@ private def check31 (epoch : Edition) : Option Bool := do
   let target ← region.cursor.role .obj
   guard (subject.id < region.node.start && region.node.start ≤ act.id && act.id < region.id)
   guard (target.node.start ≤ specialModifier.id && specialModifier.id < category.id && category.id < target.id)
-  guard (category.cursor.identity == some ⟨"cn.category.administrative-division.special-administrative-region"⟩)
+  guard (category.cursor.identity == some ⟨"cn.category.administrative-division.special-administrative-region"⟩ &&
+    category.cursor.objectReference.toOption == some (.category ⟨"cn.classification.administrative-division"⟩
+      ⟨"cn.category.administrative-division.special-administrative-region"⟩) && category.cursor.objectId.toOption.isNone)
   guard (plan.evaluate (fun key => if key == `prescribeSpecialRegionSystem.circumstances
     then .established else .undetermined) == .undetermined)
   let s ← (db.atEdition (article31.key `prescribeSpecialRegionSystem) epoch).toOption
@@ -160,7 +163,14 @@ open CnLaw.Semantics.Constitution.GeneralPrinciple
 open CnLaw.Semantics.Constitution.EthnicRelations CnLaw.Semantics.Constitution.RuleOfLaw
 open CnLaw.Semantics.Constitution.LocalOrgans CnLaw.Semantics.Constitution.Tests
 open CnLaw.Semantics.OrganizationAuthority (npcOrgId)
-private def articles31 := [article1,article2,article4,article5,article31]
+private def articles31 := [article1,article2,article4,article5,article30,article31]
+private def registry31 := (History.registryFor articles31).toOption
+private def classification31 (db : Registry Edition) (e : Edition) : Option ObjectId := do
+  let selected ← (db.atEdition (article30.key `divisionOutline) e).toOption
+  let system ← (query selected `divisionOutline.system).toOption
+  let id ← system.cursor.objectId.toOption
+  guard (id.key == "cn.classification.administrative-division")
+  return id
 private def sites31 := (HistoricalCorpus.checkedSites articles31 article31).getD []
 #guard sites31.length == 12
 #guard (sites31.map (·.source.provision.edition)).eraseDups.length == 6
@@ -176,21 +186,25 @@ private def sites31 := (HistoricalCorpus.checkedSites articles31 article31).getD
 )).isSome
 
 private def field31 (e : Edition) (owner name : Lean.Name) : Option ObjectId := do
-  let db ← (History.registryFor articles31).toOption
+  let db ← registry31
   let s ← (db.atEdition (article31.key owner) e).toOption
   let q ← (query s name).toOption
-  q.cursor.identity.orElse (fun _ => q.cursor.objectId.toOption)
+  let ref ← q.cursor.objectReference.toOption
+  match ref with
+  | .object id => some id
+  | .category .. => ref.categoryKeyFor? (← classification31 db e)
+  | .unidentified => none
 private def present31 (e : Edition) (owner name : Lean.Name) : Bool := (show Option Bool from do
-  let db ← (History.registryFor articles31).toOption
+  let db ← registry31
   let s ← (db.atEdition (article31.key owner) e).toOption
   return (query s name).toOption.isSome).getD false
 private def term31 (e : Edition) (owner name : Lean.Name) : Option (String × String) := do
-  let db ← (History.registryFor articles31).toOption
+  let db ← registry31
   let s ← (db.atEdition (article31.key owner) e).toOption
   let term ← (s.term name).toOption
   return (term.spelling,s.record.site.source.provision.edition)
 private def damaged31 (e : Edition) (owner name : Lean.Name) : Bool := (show Option Bool from do
-  let db ← (History.registryFor articles31).toOption
+  let db ← registry31
   let s ← (db.atEdition (article31.key owner) e).toOption
   let q ← (query s name).toOption
   let rows := s.record.tree.rows.zipIdx.map fun (r,i) =>
@@ -203,7 +217,7 @@ private def damaged31 (e : Edition) (owner name : Lean.Name) : Bool := (show Opt
   field31 .amended2018 `establishSpecialRegion `establishSpecialRegion.region
 #guard term31 .enacted1982 `establishSpecialRegion `establishSpecialRegion.specialRegionTerm == some ("特别行政区","1982-12-04")
 #guard History.supportedEditions.all fun e => (show Option Bool from do
-  let db ← (History.registryFor articles31).toOption
+  let db ← registry31
   let s ← (db.atEdition (article31.key `establishSpecialRegion) e).toOption
   let root ← (query s `establishSpecialRegion.establishmentFrame).toOption
   let verb := (← (query s `establishSpecialRegion.establish).toOption).cursor
@@ -212,6 +226,7 @@ private def damaged31 (e : Edition) (owner name : Lean.Name) : Bool := (show Opt
   let [member] ← frame.targets.toOption | none
   return frame.modality == some .power && plan.inputs == [`establishSpecialRegion.requirement] &&
     member.head.identity == field31 e `establishSpecialRegion `establishSpecialRegion.region &&
+    (member.head.categoryKeyFor (← classification31 db e)).toOption == field31 e `establishSpecialRegion `establishSpecialRegion.region &&
     member.nominalAttachments.any (fun c => c.identity == field31 e `establishSpecialRegion `establishSpecialRegion.specialCategory)).getD false
 
 private def id31 (s : String) : ObjectId := ⟨"cn.constitution.art31." ++ s⟩
@@ -233,14 +248,15 @@ private def related31 (sources : List LawSource.SourceText) :=
 -- Test case observations are bound to the actual selected clause/action/category.
 -- The common condition compiler, not a new article evaluator, owns scope.
 private def establishment31 (e : Edition) (actor category : ObjectId) (ev : ObjectId → FactStatus) : Option FactStatus := do
-  let db ← (History.registryFor articles31).toOption
+  let db ← registry31
   let s ← (db.atEdition (article31.key `establishSpecialRegion) e).toOption
   let root ← (query s `establishSpecialRegion.establishmentFrame).toOption
   let verb := (← (query s `establishSpecialRegion.establish).toOption).cursor
   let frame ← verb.predication.toOption
   let [member] ← frame.targets.toOption | none
   let subject ← frame.subject.objectId.toOption
-  let target ← member.head.objectId.toOption
+  let system ← classification31 db e
+  let target ← (member.head.categoryKeyFor system).toOption
   let (plan,inputs) ← root.conditionInputs.toOption
   let [input] := inputs | none
   let requirement ← input.binding.objectId.toOption
@@ -254,7 +270,7 @@ private def establishment31 (e : Edition) (actor category : ObjectId) (ev : Obje
 #guard statuses31.all fun status => establishment31 .amended2018 state31 category31 (fun key => if key == id31 "necessityToEstablish" then status else .undetermined) == some status
 
 private def regime31 (e : Edition) (actor region law : ObjectId) (ev : ObjectId → FactStatus) : Option FactStatus := do
-  let db ← (History.registryFor articles31).toOption
+  let db ← registry31
   let s ← (db.atEdition (article31.key `prescribeSpecialRegionSystem) e).toOption
   let root ← (query s `prescribeSpecialRegionSystem).toOption
   let regionField := (← (query s `prescribeSpecialRegionSystem.region).toOption).cursor
@@ -264,7 +280,8 @@ private def regime31 (e : Edition) (actor region law : ObjectId) (ev : ObjectId 
   let [circumstances,legislator,form] := inputs | none
   guard (legislator.binding.id == legislature.id && form.binding.id == lawField.id &&
     plan.inputs == [`prescribeSpecialRegionSystem.circumstances,`prescribeSpecialRegionSystem.legislator,`prescribeSpecialRegionSystem.law])
-  let actualRegion ← regionField.objectId.toOption
+  let system ← classification31 db e
+  let actualRegion ← (regionField.categoryKeyFor system).toOption
   let actualLaw ← lawField.objectId.toOption
   let actualActor ← legislature.identity.orElse (fun _ => legislature.objectId.toOption)
   let actualCirc ← circumstances.binding.objectId.toOption
@@ -282,7 +299,7 @@ private def law31 := field31 .amended2018 `prescribeSpecialRegionSystem `prescri
     statuses31.all fun written => let law := fun k => if k == `prescribeSpecialRegionSystem.law then written else .established
       plan.evaluate law == written && statuses31.all fun doneSo => (plan.evaluate law).and doneSo == written.and doneSo
 #guard (show Option Bool from do
-  let db ← (History.registryFor articles31).toOption
+  let db ← registry31
   let s ← (db.atEdition (article31.key `prescribeSpecialRegionSystem) .amended2018).toOption
   let region := (← (query s `prescribeSpecialRegionSystem.region).toOption).cursor
   let parent ← region.parent?
@@ -294,17 +311,22 @@ private def anotherRegion31 : ObjectId := ⟨"case.other-region"⟩
 private def draftRegime31 : ObjectId := ⟨"case.proposed-regime"⟩
 private def establishmentOn31Native (actor category proposed : ObjectId)
     (qualify necessary : ObjectId → ObjectId → ObjectId → FactStatus) : Option FactStatus := do
-  let db ← (History.registryFor articles31).toOption
+  let db ← registry31
   let s ← (db.atEdition (article31.key `establishSpecialRegion) .amended2018).toOption
   let action := (← (query s `establishSpecialRegion.establish).toOption).cursor
   let p ← action.predication.toOption
   let [target] ← p.targets.toOption | none
-  let (head,edges) ← target.member.qualifiedConditionObject.toOption
-  let [feature] := edges | none
+  let [qualified] ← target.member.nominalGroupReferenceQualifications.toOption | none
+  let head := qualified.head
+  let [feature] := qualified.qualifiers.nominal | none
+  guard (qualified.qualifiers.relative.isEmpty && feature.referring.isNone)
   guard (feature.governor == head.occurrence && feature.relation == .amod)
   let verb ← action.objectId.toOption
   let prerequisite := establishment31 .amended2018 actor category (necessary proposed verb)
-  return (qualify proposed head.identity feature.member.identity).and (← prerequisite)
+  let system ← classification31 db .amended2018
+  let categoryId ← head.identity.categoryKeyFor? system
+  let .object featureId := feature.member.identity | none
+  return (qualify proposed categoryId featureId).and (← prerequisite)
 #guard establishmentOn31Native state31 category31 proposedRegion31
   (fun id category qualifier => if id == proposedRegion31 && category == category31 && qualifier == id31 "specialCharacter" then .established else .negated)
   (fun id _ _ => if id == anotherRegion31 then .established else .undetermined) == some .undetermined
@@ -328,7 +350,7 @@ structure ProposalCase31 where
   form : Option ObjectId
   deriving DecidableEq
 private def execution31 (operation : Lean.Name) (wanted supplied : ProposalCase31) (status : FactStatus) : Option FactStatus := do
-  let db ← (History.registryFor articles31).toOption
+  let db ← registry31
   let owner := if operation == `establishSpecialRegion.establish then `establishSpecialRegion else `prescribeSpecialRegionSystem
   let s ← (db.atEdition (article31.key owner) .amended2018).toOption
   let op := (← (query s operation).toOption).cursor
@@ -362,13 +384,15 @@ private def prescriptionFact31 (region : ObjectId) (status : FactStatus) :=
 -- Old #19: the full predication, exact actor and exactly one applicable
 -- object qualifier at every edition. Old #36: canonical Article 5 law.
 #guard History.supportedEditions.all fun e => (show Option Bool from do
-  let db ← (History.registryFor articles31).toOption
+  let db ← registry31
   let s ← (db.atEdition (article31.key `establishSpecialRegion) e).toOption
   let verb := (← (query s `establishSpecialRegion.establish).toOption).cursor
   let p ← verb.predication.toOption
   let [target] ← p.targets.toOption | none
-  let (head,edges) ← target.member.qualifiedConditionObject.toOption
-  let [feature] := edges | none
+  let [qualified] ← target.member.nominalGroupReferenceQualifications.toOption | none
+  let head := qualified.head
+  let [feature] := qualified.qualifiers.nominal | none
+  guard (qualified.qualifiers.relative.isEmpty && feature.referring.isNone)
   let expected ← (query s `establishSpecialRegion.specialCategory).toOption
   let stateSource ← (db.atEdition (article1.key `stateNature) e).toOption
   let state ← (query stateSource `stateNature.subject).toOption
@@ -378,7 +402,7 @@ private def prescriptionFact31 (region : ObjectId) (status : FactStatus) :=
   let canonicalLaw ← (query lawSource `constitutionalSupremacy.nationalLaw).toOption
   return p.predicate.id == verb.id && p.predicate.identity == some (id31 "establishRegion") &&
     p.subject.objectId.toOption == state.cursor.objectId.toOption && p.subject.objectId.toOption == some state31 &&
-    p.modality == some .power && head.identity == category31 && feature.governor == head.occurrence &&
-    feature.relation == .amod && feature.member.occurrence == expected.id && feature.member.identity == id31 "specialCharacter" &&
+    p.modality == some .power && head.identity == .category (← classification31 db e) category31 && feature.governor == head.occurrence &&
+    feature.relation == .amod && feature.member.occurrence == expected.id && feature.member.identity == .object (id31 "specialCharacter") &&
     law.cursor.objectId.toOption == canonicalLaw.cursor.objectId.toOption).getD false
 CNLAW-END-TESTS -/

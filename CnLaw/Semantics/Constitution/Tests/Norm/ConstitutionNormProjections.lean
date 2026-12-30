@@ -767,7 +767,10 @@ private def numberedDivisions (system : ObjectId) :
   let s ← (db.atEdition (article30.key `divisionOutline) .amended2018).toOption
   let root := (← (query s `divisionOutline).toOption).cursor
   let [_,one,two,three] ← root.children | none
-  let category := ObjectRef.category system
+  let readCategory (node : Cursor s) : Option ObjectRef := do
+    let ref ← node.objectReference.toOption
+    guard (ref.categoryKeyFor? system |>.isSome)
+    return ref
   let mut result := []
   for item in [one,two,three] do
     let [left,num,right,subject,predicate,_] ← item.children | none
@@ -775,15 +778,15 @@ private def numberedDivisions (system : ObjectId) :
     guard (left.spelling == "（" && right.spelling == "）" &&
       subject.node.row.grammar.dependency == some .nsubj)
     let groups ← (← predicate.role .obj).coordination
-    let children ← groups.members.mapM Cursor.identity
+    let children ← groups.members.mapM readCategory
     let parents : List (Option ObjectRef) ← if let some group := subject.coordination then do
-        pure ((← group.members.mapM Cursor.identity).map (some ∘ category))
+        pure ((← group.members.mapM readCategory).map some)
       else do
         guard (subject.identity == some ⟨"cn-prc"⟩)
         pure [none]
     for parent in parents do
       for child in children do
-        result := (i,parent,category child) :: result
+        result := (i,parent,child) :: result
   return result.reverse
 
 #guard Id.run do
@@ -819,7 +822,6 @@ private def decodeMunicipalDivisions (text : String) :
 #guard Id.run do
   let [_, ("2", second), _] := article30Records | return false
   let some system := divisionSystem | return false
-  let category := ObjectRef.category system
   let some edges := (show Option (List (ObjectRef × Option ObjectId × ObjectRef)) from do
     let db ← divisionSource.toOption
     let mut result := []
@@ -830,16 +832,20 @@ private def decodeMunicipalDivisions (text : String) :
       guard (subject.node.row.grammar.dependency == some .nsubj)
       let parents := subject.coordination.map (·.members) |>.getD [subject]
       let units ← (← predicate.role .obj).coordination
-      let children ← units.members.mapM Cursor.identity
+      let children ← units.members.mapM fun node => do
+        let ref ← node.objectReference.toOption
+        guard (ref.categoryKeyFor? system |>.isSome)
+        return ref
       for parent in parents do
-        let head ← (← parent.nominalHead.toOption).identity
+        let head ← (← parent.nominalHead.toOption).objectReference.toOption
+        guard (head.categoryKeyFor? system |>.isSome)
         let qualification ← if parent.node.children.isEmpty then pure none else do
           let [modifier,_] ← parent.children | none
           let [_,adjective,_] ← modifier.children | none
           guard (modifier.node.row.grammar.adjunction)
           pure (some (← adjective.identity))
         for child in children do
-          result := (category head,qualification,category child) :: result
+          result := (head,qualification,child) :: result
     return result.reverse) | return false
   let compare := fun (r : CnLaw.Norm) =>
     compareEnumeratedRecord r .definition "直辖市和较大的市、自治州" [] []
@@ -851,17 +857,17 @@ private def decodeMunicipalDivisions (text : String) :
 #guard Id.run do
   let [_, _, ("3", third)] := article30Records | return false
   let some system := divisionSystem | return false
-  let category := ObjectRef.category system
-  let some (units,place,township) := (show Option (List ObjectId × ObjectId × ObjectId) from do
+  let some (units,place,township) := (show Option (List ObjectRef × ObjectRef × ObjectRef) from do
     let db ← divisionSource.toOption
     let s ← (db.atEdition (article30.key `autonomousAreas) .amended2018).toOption
     let outline ← (db.atEdition (article30.key `divisionOutline) .amended2018).toOption
     let group ← (← (query s `autonomousAreas.units).toOption).cursor.coordination
-    let members ← group.members.mapM Cursor.identity
-    let parent ← (← (query s `autonomousAreas.place).toOption).cursor.identity
-    let other ← (← (query outline `divisionOutline.kindEthnicTownship).toOption).cursor.identity
+    let members ← group.members.mapM (fun node => node.objectReference.toOption)
+    let parent ← (← (query s `autonomousAreas.place).toOption).cursor.objectReference.toOption
+    let other ← (← (query outline `divisionOutline.kindEthnicTownship).toOption).cursor.objectReference.toOption
+    guard ((parent :: other :: members).all fun ref => (ref.categoryKeyFor? system).isSome)
     return (members,parent,other)) | return false
-  let actual := units.map fun child => (category child,category place)
+  let actual := units.map fun child => (child,place)
   let independentParent := ObjectRef.category ⟨"cn.classification.administrative-division"⟩
     ⟨"cn.constitution.art30.ethnicAutonomousLocality"⟩
   let decode := fun text => do
@@ -889,7 +895,7 @@ private def article31Records := (source.items.filter fun row =>
 private def regionChecks : Option (Bool × Bool) := do
   let [record] := article31Records | none
   let db ← (History.registryFor [article1,article2,EthnicRelations.article4,
-    RuleOfLaw.article5,article31]).toOption
+    RuleOfLaw.article5,article30,article31]).toOption
   let first ← (db.atEdition (article31.key `establishSpecialRegion) .amended2018).toOption
   let second ← (db.atEdition (article31.key `prescribeSpecialRegionSystem) .amended2018).toOption
   let establish ← (query first `establishSpecialRegion).toOption

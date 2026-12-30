@@ -1,6 +1,6 @@
 import CnLaw.Kernel.Syntax.Article
 import CnLawNormVerify.ReviewSyntaxFacts
-import CnLaw.Kernel.Syntax.Tree.Static
+import CnLaw.Kernel.Syntax.Tree.Nominal
 import CnLaw.Kernel.Syntax.Source.EditionRegistry
 
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.LegalModel CnLaw.Objects
@@ -31,6 +31,25 @@ formalized_article retiredFixture retained_from .enactedinitial where
     | NOUN "office" => model sharedOffice := old.former
     | PUNCT "."
 
+-- A category declaration binds its stable key in the referenced system.
+-- Neither a particular object's existence nor membership is given by this.
+formalized_article categoryFixture retained_from .enactedinitial where
+  | S systems source 9 "1"
+    | NOUN "system" => model primary : ObjectId := ⟨"fixture.system.primary"⟩
+    | NOUN "other" => model alternate : ObjectId := ⟨"fixture.system.other"⟩
+    | PUNCT "."
+  | S declaration source 9 "2" retained_from .enactedinitial through .amendedmiddle
+    | NOUN "type" export_term categoryTerm =>
+        model kind : ObjectRef := (.category systems.primary ⟨"fixture.category.type"⟩)
+    | PUNCT "."
+  | S useCategory source 9 "3"
+    | NOUN "type" => model sharedKind := declaration.kind
+    | NOUN "type" => model selector : ObjectRef := (.category systems.primary declaration.kind)
+    | NOUN "type" => model wrongSystem : ObjectRef := (.category systems.alternate declaration.kind)
+    | NOUN "type" => model wrongSpecific : ObjectRef := (.object declaration.kind)
+    | NOUN "type" => model neutral : ObjectId := declaration.kind
+    | PUNCT "."
+
 private def editions := [Edition.enactedinitial,.amendedmiddle,.amendedcurrent]
 private def shared : ObjectId := ⟨"shared"⟩
 
@@ -41,6 +60,9 @@ private def pin (key : ProvisionId) (e : Edition) : Option Site := do
     else if key == exampleLaw.key `later && e != .enactedinitial then some (7,"1",1,"later.")
     else if key == retiredFixture.key `old && e != .amendedcurrent then some (8,"1",1,"office.")
     else if key == retiredFixture.key `useOld then some (8,"2",2,"office.")
+    else if key == categoryFixture.key `systems then some (9,"1",1,"systemother.")
+    else if key == categoryFixture.key `declaration && e != .amendedcurrent then some (9,"2",2,"type.")
+    else if key == categoryFixture.key `useCategory then some (9,"3",3,"typetypetypetypetype.")
     else none
   let (article,p,n,text) ← located
   return ⟨key,⟨"fixture","alias-availability-digest",article,[n]⟩,.paragraph p,
@@ -48,7 +70,7 @@ private def pin (key : ProvisionId) (e : Edition) : Option Site := do
 
 private def database := (registry editionFamily.reference? (fun key ref => do
   let e ← editions.find? (fun e => editionFamily.reference? e == some ref)
-  pin key e) pin [exampleLaw,retiredFixture]).toOption
+  pin key e) pin [exampleLaw,retiredFixture,categoryFixture]).toOption
 
 -- A shared static model definition is not a source citation. The earlier
 -- local alias remains typed even when its later printed origin is absent.
@@ -136,3 +158,59 @@ private def database := (registry editionFamily.reference? (fun key ref => do
   let [_,atom] := rows.toList | none
   return (atom.getObjValAs? String "owner").toOption == some (retiredFixture.key `old).key &&
     (atom.getObjVal? "selectedEvidence").toOption == some Lean.Json.null).getD false
+
+
+private def primarySystem : ObjectId := ⟨"fixture.system.primary"⟩
+private def otherSystem : ObjectId := ⟨"fixture.system.other"⟩
+private def categoryIdentity : ObjectId := ⟨"fixture.category.type"⟩
+private def expectedCategory : ObjectRef := .category primarySystem categoryIdentity
+
+#guard editions.all fun e => (show Option Bool from do
+  let db ← database
+  let s ← (db.atEdition (categoryFixture.key `useCategory) e).toOption
+  let shared ← (query s `useCategory.sharedKind).toOption
+  let selector ← (query s `useCategory.selector).toOption
+  let neutral ← (query s `useCategory.neutral).toOption
+  let wrong ← (query s `useCategory.wrongSystem).toOption
+  let specific ← (query s `useCategory.wrongSpecific).toOption
+  guard (shared.cursor.objectReference == .ok expectedCategory &&
+    selector.cursor.objectReference == .ok expectedCategory && neutral.cursor.objectReference == .ok expectedCategory)
+  guard (shared.cursor.categoryKeyFor primarySystem == .ok categoryIdentity &&
+    neutral.cursor.categoryKeyFor primarySystem == .ok categoryIdentity &&
+    shared.cursor.categoryKeyFor otherSystem == .error .wrongSource &&
+    shared.cursor.objectId.toOption.isNone && selector.cursor.objectId.toOption.isNone && neutral.cursor.objectId.toOption.isNone)
+  guard (wrong.cursor.objectReference.toOption.isNone && specific.cursor.objectReference.toOption.isNone)
+  let [value] ← shared.cursor.semanticPayloadsWithOrigin.toOption | none
+  let [plain] ← shared.cursor.semanticPayloads.toOption | none
+  guard (value.value == plain && plain.identity == some categoryIdentity && plain.referent == some expectedCategory)
+  let [aliasStep,decl,system] := value.steps | none
+  guard (aliasStep.owner == categoryFixture.key `useCategory && aliasStep.targetOwner == some (categoryFixture.key `declaration) &&
+    decl.owner == categoryFixture.key `declaration && decl.kind == .categoryDeclaration && decl.targetOwner == some (categoryFixture.key `systems) &&
+    system.owner == categoryFixture.key `systems && system.kind == .atom)
+  if e == .amendedcurrent then
+    guard (decl.evidence.isNone && (db.atEdition (categoryFixture.key `declaration) e).toOption.isNone)
+  else
+    let source ← (db.atEdition (categoryFixture.key `declaration) e).toOption
+    let hit ← (query source `declaration.kind).toOption
+    guard (decl.evidence == some (evidence hit))
+  let holder : ObjectId := ⟨"fixture.person"⟩
+  let life := Objects.RelationClaims.existenceRecord ⟨"fixture.life"⟩ holder (⟨fun (_ : Bool) => true⟩ : LegalModel.PropertyPeriod Bool) (.recorded s.record.site.source) true
+  let period : LegalModel.PropertyPeriod Bool := ⟨fun x => x⟩
+  let membership := fun sys kind answer => Objects.RelationClaims.classificationRecord ⟨"fixture.membership"⟩ sys holder kind period (.recorded s.record.site.source) answer
+  let accept := fun (_ : Interpretation.Reading LawSource.SourceText) (_ : Bool) => true
+  return expectedCategory.matchesAt holder [life] accept true == none &&
+    expectedCategory.matchesAt holder [life,membership primarySystem categoryIdentity true] accept true == some true &&
+    expectedCategory.matchesAt holder [life,membership primarySystem categoryIdentity true] accept false == none &&
+    expectedCategory.matchesAt holder [life,membership otherSystem categoryIdentity true] accept true == none &&
+    expectedCategory.matchesAt holder [life,membership primarySystem ⟨"fixture.wrong"⟩ true] accept true == none &&
+    expectedCategory.matchesAt holder [life,membership primarySystem categoryIdentity false] accept true == some false &&
+    expectedCategory.matchesAt holder [membership primarySystem categoryIdentity true] accept true == none).getD false
+
+-- A dual payload cannot use one key as if it were a different category.
+#guard (reconcileReferencePayload
+  ⟨none,some categoryIdentity,some (.category primarySystem ⟨"fixture.wrong"⟩),none⟩
+  ⟨none,none,some expectedCategory,none⟩).toOption.isNone
+
+-- The exact category key projector never manufactures an object identity.
+example (system key : ObjectId) : (ObjectRef.category system key).categoryKeyFor? system = some key := by
+  simp [ObjectRef.categoryKeyFor?]

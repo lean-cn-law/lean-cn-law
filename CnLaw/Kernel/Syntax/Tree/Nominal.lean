@@ -31,6 +31,9 @@ private def payloadReference (value : SourcePayloadBinding) : Except Failure Obj
     if id == other then return .object id
     throw .conflict
   | none, some (.category system kind) => return .category system kind
+  | some id, some (.category system kind) =>
+    if id == kind then return .category system kind
+    throw .conflict
   | _, _ => throw .missingEvidence
 
 /-- An explicitly authored category may reuse a cited *plain identity key*
@@ -81,6 +84,14 @@ identities remain ambiguous. -/
 def Cursor.actionIdentity (c : Cursor s) : Except Failure ObjectId := do
   let .object id ← c.objectReferenceUsing (fun value => value.meaning.isNone) | throw .wrongSource
   return id
+/-- Category keys are used in class-to-class relationships. They do not
+supply a concrete object or establish membership. The requested system is
+part of this read, not a default reconstructed from the key spelling. -/
+def Cursor.categoryKeyFor (c : Cursor s) (system : ObjectId) : Except Failure ObjectId := do
+  let ref ← c.objectReference
+  let some key := ref.categoryKeyFor? system | throw .wrongSource
+  return key
+
 def Cursor.objectId (c : Cursor s) : Except Failure ObjectId := do
   let .object id ← c.objectReference | throw .missingEvidence
   return id

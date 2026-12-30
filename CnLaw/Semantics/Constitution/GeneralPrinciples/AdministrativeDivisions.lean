@@ -270,6 +270,7 @@ private def verifiesDivisions (e : Edition) : Option Bool := do
     | .township => "township" | .ethnicTownship => "ethnic-township" | .town => "town"
     | .municipalDistrict => "municipal-district"
     | .specialAdministrativeRegion | .region | .peopleCommune => ""
+  let mut classificationSystem : Option ObjectId := none
   for (owner,groups) in ([
       (`divisionOutline,[(`divisionOutline.nationalUnits,.obj,firstLevelUnits),
         (`divisionOutline.provincialParents,.nsubj,provinceScope),
@@ -285,16 +286,21 @@ private def verifiesDivisions (e : Edition) : Option Bool := do
     let root := (← (query s owner).toOption).cursor
     if owner == `divisionOutline then
       guard ((← root.children).map Cursor.spelling == printedDivisionParts && printedDivisionParts.length == 4)
+      let systemHit ← (query s `divisionOutline.system).toOption
+      let system ← systemHit.cursor.objectId.toOption
+      guard (system.key == "cn.classification.administrative-division")
+      classificationSystem := some system
+    let system ← classificationSystem
     if owner == `prefectureDivision then
       let parent ← root.role .nsubj
-      guard ((← parent.objectId.toOption).key == identity .autonomousPrefecture)
+      guard ((← (parent.categoryKeyFor system).toOption).key == identity .autonomousPrefecture)
     for (name,role,expected) in groups do
       let group := (← (query s name).toOption).cursor
       guard (group.node.row.grammar.dependency == some role)
       let members := (← group.coordination).members
       let ids ← members.mapM fun m => do
         let h ← m.nominalHead.toOption
-        return (← h.objectId.toOption).key
+        return (← (h.categoryKeyFor system).toOption).key
       guard (ids == expected.map identity)
       if name == `cityDivision.parentScope then
         let [municipality,city] := members | none

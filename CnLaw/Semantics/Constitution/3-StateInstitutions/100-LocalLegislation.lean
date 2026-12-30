@@ -212,9 +212,9 @@ private def qualification100 {db : Registry Edition} {k : ProvisionId}
   let actualObject ← loc source `cityLegislation.districts
   let category ← loc source `cityLegislation.city
   guard (head.id == category.id && verb.id == actualVerb.id && patient.id == actualObject.id)
-  let categoryId ← head.objectId.toOption
+  let categoryId ← categoryAt administrativeDivisionSystem head
   let action ← verb.objectId.toOption
-  let obj ← patient.objectId.toOption
+  let obj ← categoryAt administrativeDivisionSystem patient
   let wanted : FactKey ObjectId := ⟨source.record.site,verb.id,area,.relation area action obj⟩
   let evidence := district.map (fun b => [(wanted,FactStatus.ofBool b)]) |>.getD []
   return (FactStatus.ofBool (area == categoryId)).and (wanted.read evidence)
@@ -252,7 +252,7 @@ private def provinceRowsFrom100 (registry : Option (Registry Edition)) (e : Edit
   let s ← (db.atEdition (article100.key `provinceLegislation) e).toOption
   let areas ← loc s `provinceLegislation.areas
   let group ← areas.coordination
-  let allowed ← group.members.mapM (·.objectId.toOption)
+  let allowed ← group.members.mapM (categoryAt administrativeDivisionSystem)
   let congress ← loc s `provinceLegislation.congress
   let committee ← loc s `provinceLegislation.committee
   let body ← localCongressAt100 congress
@@ -288,7 +288,7 @@ private def cityProcedure100 {db : Registry Edition} {k : ProvisionId} (s : Sele
   let board ← committee.objectId.toOption
   let areas ← loc s `cityLegislation.receivingAreas
   let group ← areas.coordination
-  let parents ← group.members.mapM (·.objectId.toOption)
+  let parents ← group.members.mapM (categoryAt administrativeDivisionSystem)
   guard (parents.contains parent && [Sum.inl body,Sum.inr board].contains actor)
   let modality ← loc s `cityLegislation.discretion
   guard (modality.modality == some .permission)
@@ -353,7 +353,7 @@ private def conflictGeometry100 {db : Registry Edition} {k : ProvisionId}
         let tuple ← loc s `cityLegislation.superiors
         let classes ← tuple.coordination
         guard (member.node.start ≤ scope.id && scope.id ≤ member.id && member.node.start ≤ tuple.node.start && tuple.id ≤ member.id)
-        let categoryIds ← classes.members.mapM (·.objectId.toOption)
+        let categoryIds ← classes.members.mapM (categoryAt administrativeDivisionSystem)
         regional := some (← localStandard.objectId.toOption,← scope.objectId.toOption,categoryIds)
         continue
     broad := broad ++ [← member.objectId.toOption]
@@ -440,7 +440,7 @@ example (area : ObjectId) (actor : ObjectRef ⊕ ObjectId) :
   let data ← conflictGeometry100 s `cityLegislation
   let root ← loc s `cityLegislation
   return root.id == s.record.tree.index.nodes.size - 1 && head.id == c.id && data.2.2.isSome &&
-    head.objectId.toOption == some city100).getD false
+    categoryAt administrativeDivisionSystem head == some city100).getD false
 
 -- Preserve the complete old province procedure, not only its filing suffix.
 private def provinceOperations100 : Option (NKind × ObjectId × ObjectId × ObjectId × ObjectId × ObjectId) := do

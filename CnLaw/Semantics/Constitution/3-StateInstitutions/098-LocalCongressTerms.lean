@@ -14,12 +14,12 @@ formalized_article article98
         | NOUN .adjunction .nmod
           | NOUN
             | NOUN "省" =>
-                model province : ObjectId := ordinaryLocal.province =>
+                model province := ordinaryLocal.province =>
                   { explanation := "本项按省类别适用，未另加设区条件。" }
             | PUNCT "、"
             | NOUN "直辖市" .conj =>
                 use_term divisionOutline.municipalityTerm =>
-                  model municipality : ObjectId := ordinaryLocal.municipality =>
+                  model municipality := ordinaryLocal.municipality =>
                     { explanation := "本项按直辖市类别适用，未另加设区条件。" }
             | PUNCT "、"
             | NOUN .conj
@@ -28,7 +28,7 @@ formalized_article article98
                 | NOUN "区" .obj => model districts := cityDivision.district => { explanation := "市所设的区，不是自治区域。" }
                 | PART "的", { explanation := "只修饰本项的市。" }
               | NOUN "市" =>
-                  model city : ObjectId := divisionOutline.kindCity =>
+                  model city := divisionOutline.kindCity =>
                     { explanation := "保留设区条件，不从市名推断级别。" }
           | PART "的", { explanation := "限定本句所列的人大。" }
         | NOUN "人民代表大会" => model body := ordinaryLocal.congress => { explanation := "由本句所列地方范围限定。" }
@@ -46,7 +46,7 @@ formalized_article article98
         | NOUN .adjunction .nmod
           | NOUN
             | NOUN "县" =>
-                model county : ObjectId := ordinaryLocal.county =>
+                model county := ordinaryLocal.county =>
                   { explanation := "本项按县类别适用，未另加设区条件。" }
             | PUNCT "、"
             | NOUN .conj
@@ -56,24 +56,24 @@ formalized_article article98
                 | NOUN "区" .obj => model districts := cityDivision.district => { explanation := "市所设的区，不是自治区域。" }
                 | PART "的", { explanation := "只修饰本项的市。" }
               | NOUN "市" =>
-                  model city : ObjectId := divisionOutline.kindCity =>
+                  model city := divisionOutline.kindCity =>
                     { explanation := "保留设区条件，不从市名推断级别。" }
             | PUNCT "、"
             | NOUN "市辖区" .conj =>
-                model district : ObjectId := ordinaryLocal.district =>
+                model district := ordinaryLocal.district =>
                   { explanation := "本项按市辖区类别适用，未另加设区条件。" }
             | PUNCT "、"
             | NOUN "乡" .conj =>
-                model township : ObjectId := ordinaryLocal.township =>
+                model township := ordinaryLocal.township =>
                   { explanation := "本项按乡类别适用，未另加设区条件。" }
             | PUNCT "、"
             | NOUN "民族乡" .conj =>
                 use_term divisionOutline.ethnicTownshipTerm =>
-                  model ethnicTownship : ObjectId := ordinaryLocal.ethnicTownship =>
+                  model ethnicTownship := ordinaryLocal.ethnicTownship =>
                     { explanation := "本项按民族乡类别适用，未另加设区条件。" }
             | PUNCT "、"
             | NOUN "镇" .conj =>
-                model town : ObjectId := ordinaryLocal.town =>
+                model town := ordinaryLocal.town =>
                   { explanation := "本项按镇类别适用，未另加设区条件。" }
           | PART "的", { explanation := "限定本句所列的人大。" }
         | NOUN "人民代表大会" => model body := ordinaryLocal.congress => { explanation := "由本句所列地方范围限定。" }
@@ -91,24 +91,24 @@ formalized_article article98
         | NOUN .adjunction .nmod
           | NOUN
             | NOUN "省" =>
-                model province : ObjectId := ordinaryLocal.province =>
+                model province := ordinaryLocal.province =>
                   { explanation := "本项按省类别适用，未另加设区条件。" }
             | PUNCT "、"
             | NOUN "直辖市" .conj =>
                 use_term divisionOutline.municipalityTerm =>
-                  model municipality : ObjectId := ordinaryLocal.municipality =>
+                  model municipality := ordinaryLocal.municipality =>
                     { explanation := "本项按直辖市类别适用，未另加设区条件。" }
             | PUNCT "、"
             | NOUN "县" .conj =>
-                model county : ObjectId := ordinaryLocal.county =>
+                model county := ordinaryLocal.county =>
                   { explanation := "本项按县类别适用，未另加设区条件。" }
             | PUNCT "、"
             | NOUN "市" .conj =>
-                model city : ObjectId := ordinaryLocal.city =>
+                model city := ordinaryLocal.city =>
                   { explanation := "本项按市类别适用，未另加设区条件。" }
             | PUNCT "、"
             | NOUN "市辖区" .conj =>
-                model district : ObjectId := ordinaryLocal.district =>
+                model district := ordinaryLocal.district =>
                   { explanation := "本项按市辖区类别适用，未另加设区条件。" }
           | PART "的", { explanation := "限定本句所列的人大。" }
         | NOUN "人民代表大会" => model body := ordinaryLocal.congress => { explanation := "由本句所列地方范围限定。" }
@@ -126,16 +126,16 @@ formalized_article article98
         | NOUN .adjunction .nmod
           | NOUN
             | NOUN "乡" =>
-                model township : ObjectId := ordinaryLocal.township =>
+                model township := ordinaryLocal.township =>
                   { explanation := "本项按乡类别适用，未另加设区条件。" }
             | PUNCT "、"
             | NOUN "民族乡" .conj =>
                 use_term divisionOutline.ethnicTownshipTerm =>
-                  model ethnicTownship : ObjectId := ordinaryLocal.ethnicTownship =>
+                  model ethnicTownship := ordinaryLocal.ethnicTownship =>
                     { explanation := "本项按民族乡类别适用，未另加设区条件。" }
             | PUNCT "、"
             | NOUN "镇" .conj =>
-                model town : ObjectId := ordinaryLocal.town =>
+                model town := ordinaryLocal.town =>
                   { explanation := "本项按镇类别适用，未另加设区条件。" }
           | PART "的", { explanation := "限定本句所列的人大。" }
         | NOUN "人民代表大会" => model body := ordinaryLocal.congress => { explanation := "由本句所列地方范围限定。" }
@@ -250,13 +250,13 @@ private def assess (e : Edition) (root : Lean.Name) (kind : ObjectId)
   guard (marker.node.row.grammar.category == .lex .PART)
   let members ← (pieces listed).mapM fun member => do
     let head ← member.nominalHead.toOption
-    let value ← (← head.binding).identity
+    let value ← categoryAt administrativeDivisionSystem head
     let matched := FactStatus.ofBool (value == kind)
     let some clause := member.role .acl | return matched
     let verb ← loc s (root ++ `partition)
     guard (verb.id >= clause.node.start && verb.id < clause.id &&
       idAt verb == some ⟨"cn.constitution.art30.citySubdivision"⟩ &&
-      idAt (← clause.role .obj) == some (⟨"cn.category.administrative-division.municipal-district"⟩ : ObjectId))
+      categoryAt administrativeDivisionSystem (← clause.role .obj) == some (⟨"cn.category.administrative-division.municipal-district"⟩ : ObjectId))
     let mode := clause.node.row.group.getD .all
     return matched.and (mode.evaluate districts [])
   return (eligible.and (FactStatus.any members),m.amount)

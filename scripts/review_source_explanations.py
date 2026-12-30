@@ -144,9 +144,9 @@ def typed_value_text(value, language, depth=0, verbatim=False):
 
 
 TRACE_LABELS={
-    "zh": {"definitionOrigin":"共享定义的来源（非生效判断）：{targets}。", "atom":"定义", "unchangedAlias":"沿用", "identityAlias":"身份视图", "specificAlias":"具体对象视图", "categoryAlias":"类别视图", "categorySystem":"分类体系来源", "citation":"法源引用", "unselected":"逻辑声明；当前版次的实际定义位置未证实", "selected":"已选法源"},
-    "en": {"definitionOrigin":"Source of shared definition (not an applicability judgment): {targets}.", "atom":"definition", "unchangedAlias":"unchanged alias", "identityAlias":"identity view", "specificAlias":"specific object view", "categoryAlias":"category view", "categorySystem":"classification system origin", "citation":"source citation", "unselected":"logical declaration; active definition occurrence not established", "selected":"selected source"},
-    "fr": {"definitionOrigin":"Origine de la définition partagée (pas un jugement d'applicabilité) : {targets}.", "atom":"définition", "unchangedAlias":"alias inchangé", "identityAlias":"vue d'identité", "specificAlias":"vue d'objet précis", "categoryAlias":"vue de catégorie", "categorySystem":"origine du système de classification", "citation":"citation de source", "unselected":"déclaration logique ; occurrence en vigueur non établie", "selected":"source sélectionnée"},
+    "zh": {"definitionOrigin":"共享定义的来源（非生效判断）：{targets}。", "atom":"定义", "unchangedAlias":"沿用", "identityAlias":"身份视图", "specificAlias":"具体对象视图", "categoryAlias":"类别视图", "categoryDeclaration":"类别声明", "categorySystem":"分类体系来源", "citation":"法源引用", "unselected":"逻辑声明；当前版次的实际定义位置未证实", "selected":"已选法源"},
+    "en": {"definitionOrigin":"Source of shared definition (not an applicability judgment): {targets}.", "atom":"definition", "unchangedAlias":"unchanged alias", "identityAlias":"identity view", "specificAlias":"specific object view", "categoryAlias":"category view", "categoryDeclaration":"category declaration", "categorySystem":"classification system origin", "citation":"source citation", "unselected":"logical declaration; active definition occurrence not established", "selected":"selected source"},
+    "fr": {"definitionOrigin":"Origine de la définition partagée (pas un jugement d'applicabilité) : {targets}.", "atom":"définition", "unchangedAlias":"alias inchangé", "identityAlias":"vue d'identité", "specificAlias":"vue d'objet précis", "categoryAlias":"vue de catégorie", "categoryDeclaration":"déclaration de catégorie", "categorySystem":"origine du système de classification", "citation":"citation de source", "unselected":"déclaration logique ; occurrence en vigueur non établie", "selected":"source sélectionnée"},
 }
 for language, labels in TRACE_LABELS.items(): LABELS[language].update(labels)
 
@@ -175,12 +175,12 @@ def definition_trace_text(trace, source, language):
             if kind=="citation":return None
             values.append(f'{labels[kind]} {step["owner"]} / {step["name"]} ({labels["unselected"]})')
         else:
-            if kind not in ("atom","citation") or not isinstance(selected,dict):return None
+            if kind not in ("atom","citation","categoryDeclaration") or not isinstance(selected,dict):return None
             if set(selected)!={"sourceKey","identity","quotation","name","nodeId","first","stop","position"}:return None
             if not all(isinstance(selected[k],str) and selected[k] for k in ("sourceKey","identity","quotation","name")):return None
             key=selected["sourceKey"].split(":",3)
             if len(key)!=4 or key[:2]!=[source.get("law"),source.get("edition")]:return None
-            if selected["identity"]!=(step["owner"] if kind=="atom" else step["targetOwner"]):return None
+            if selected["identity"]!=(step["owner"] if kind in ("atom","categoryDeclaration") else step["targetOwner"]):return None
             if source_pin(dict(articleKey=key[2],identity=selected["identity"],position=selected["position"])) is None:return None
             if not all(type(selected[k]) is int for k in ("nodeId","first","stop")) or selected["nodeId"]<0 or not 0<=selected["first"]<selected["stop"]<=len(selected["quotation"]):return None
             quote=selected["quotation"][selected["first"]:selected["stop"]]
@@ -198,8 +198,9 @@ def declared_binding_text(binding, language):
     if kind=="object" and set(ref)=={"kind","key"} and isinstance(ref["key"],str) and ref["key"]:
         if identity is not None and identity!=ref["key"]: return None
         return f'{label["objectRef"]}: {ref["key"]}'
-    if kind=="category" and identity is None and set(ref)=={"kind","system","key"} and all(isinstance(ref[k],str) and ref[k] for k in ("system","key")):
-        return f'{label["categoryRef"]}: {ref["system"]} / {ref["key"]}'
+    if kind=="category" and (identity is None or identity==ref.get("key")) and set(ref)=={"kind","system","key"} and all(isinstance(ref[k],str) and ref[k] for k in ("system","key")):
+        prefix = label["categoryRef"] if identity is None else {"zh":"类别标识及体系（不确认个案成员）", "en":"Category key and system (not a finding of membership)", "fr":"Clé de catégorie et système (sans constat d’appartenance)"}[language]
+        return f'{prefix}: {ref["system"]} / {ref["key"]}'
     if kind=="unidentified" and identity is None and set(ref)=={"kind"}: return label["unspecifiedRef"]
     return None
 

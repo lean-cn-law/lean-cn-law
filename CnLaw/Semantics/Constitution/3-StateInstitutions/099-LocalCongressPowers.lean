@@ -311,7 +311,7 @@ private def namedGroup {db : Registry Edition} {k : ProvisionId} (s : Selected d
     idAt (← loc a `townshipMeasures.features) == some ⟨"cn.subject.ethnicCharacteristics"⟩ &&
     authority.identity == some ⟨"cn.scope.competence"⟩ && statutory.identity == some ⟨"cn.qualifier.statutory"⟩ &&
     (refAt (← loc a `townshipMeasures.community)).isSome)
-  let area ← idAt (← loc a `townshipMeasures.area)
+  let area ← categoryAt administrativeDivisionSystem (← loc a `townshipMeasures.area)
   let scope (act matter : ObjectId) := if acts.contains act && documents.contains matter then
       some (report,execution) else none
   return (scope ⟨"cn.action.approve"⟩ ⟨"cn.subject.localBudget"⟩).isSome &&

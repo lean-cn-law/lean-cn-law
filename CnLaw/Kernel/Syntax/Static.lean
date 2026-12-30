@@ -137,7 +137,7 @@ stable identity even when its defining source is no longer effective. Only
 an actual selected, independently pinned occurrence supplies `evidence`. -/
 inductive ModelTraceKind where
   | atom | unchangedAlias | identityAlias | specificAlias
-  | categoryAlias (system : Lean.Name) | categorySystem | citation
+  | categoryAlias (system : Lean.Name) | categoryDeclaration | categorySystem | citation
   deriving DecidableEq
 
 structure ModelTraceStep where

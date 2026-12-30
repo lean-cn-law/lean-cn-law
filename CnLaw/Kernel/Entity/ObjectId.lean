@@ -67,4 +67,21 @@ inductive ObjectRef where
   | unidentified
   deriving DecidableEq, Repr, Inhabited
 
+/-- A category key is a neutral relation endpoint in its expressly named
+system, not the identity of a concrete member of that category. -/
+def ObjectRef.categoryKeyFor? (reference : ObjectRef) (system : ObjectId) : Option ObjectId :=
+  match reference with
+  | .category actual key => if actual = system then some key else none
+  | _ => none
+
+theorem ObjectRef.categoryKeyFor_exact (reference : ObjectRef) (system key : ObjectId) :
+    reference.categoryKeyFor? system = some key ↔ reference = .category system key := by
+  cases reference with
+  | object id => simp [ObjectRef.categoryKeyFor?]
+  | unidentified => simp [ObjectRef.categoryKeyFor?]
+  | category actual candidate =>
+    by_cases h : actual = system
+    · subst actual; simp [ObjectRef.categoryKeyFor?]
+    · simp [ObjectRef.categoryKeyFor?, h]
+
 end CnLaw.Objects

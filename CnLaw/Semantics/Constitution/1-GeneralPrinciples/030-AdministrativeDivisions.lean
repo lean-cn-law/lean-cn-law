@@ -52,15 +52,15 @@ formalized_article article30
               { explanation := "明列全国直接划分的行政区类型。" }
         | NOUN .obj as nationalUnits
           | NOUN "省" =>
-              model kindProvince : ObjectId := ⟨"cn.category.administrative-division.province"⟩ =>
+              model kindProvince : ObjectRef := (.category divisionOutline.system ⟨"cn.category.administrative-division.province"⟩) =>
                 { explanation := "原文所在层级的行政区划类别，不是具体地域隶属证明。" }
           | PUNCT "、"
           | NOUN "自治区" .conj export_term autonomousRegionTerm =>
-              model kindAutonomousRegion : ObjectId := ⟨"cn.category.administrative-division.autonomous-region"⟩ =>
+              model kindAutonomousRegion : ObjectRef := (.category divisionOutline.system ⟨"cn.category.administrative-division.autonomous-region"⟩) =>
                 { explanation := "原文所在层级的行政区划类别，不是具体地域隶属证明。" }
           | PUNCT "、"
           | NOUN "直辖市" .conj export_term municipalityTerm =>
-              model kindMunicipality : ObjectId := ⟨"cn.category.administrative-division.municipality"⟩ =>
+              model kindMunicipality : ObjectRef := (.category divisionOutline.system ⟨"cn.category.administrative-division.municipality"⟩) =>
                 { explanation := "原文所在层级的行政区划类别，不是具体地域隶属证明。" }
           , { description := "这里登记全国直接划分的普通行政区划类型；特别行政区由第31条另行规定。" }
       | PUNCT "；"
@@ -82,19 +82,19 @@ formalized_article article30
               { explanation := "明列省、自治区的行政区类型关系。" }
         | NOUN .obj as provincialUnits
           | NOUN "自治州" export_term autonomousPrefectureTerm =>
-              model kindAutonomousPrefecture : ObjectId := ⟨"cn.category.administrative-division.autonomous-prefecture"⟩ =>
+              model kindAutonomousPrefecture : ObjectRef := (.category divisionOutline.system ⟨"cn.category.administrative-division.autonomous-prefecture"⟩) =>
                 { explanation := "原文所在层级的行政区划类别，不是具体地域隶属证明。" }
           | PUNCT "、"
           | NOUN "县" .conj =>
-              model kindCounty : ObjectId := ⟨"cn.category.administrative-division.county"⟩ =>
+              model kindCounty : ObjectRef := (.category divisionOutline.system ⟨"cn.category.administrative-division.county"⟩) =>
                 { explanation := "原文所在层级的行政区划类别，不是具体地域隶属证明。" }
           | PUNCT "、"
           | NOUN "自治县" .conj export_term autonomousCountyTerm =>
-              model kindAutonomousCounty : ObjectId := ⟨"cn.category.administrative-division.autonomous-county"⟩ =>
+              model kindAutonomousCounty : ObjectRef := (.category divisionOutline.system ⟨"cn.category.administrative-division.autonomous-county"⟩) =>
                 { explanation := "原文所在层级的行政区划类别，不是具体地域隶属证明。" }
           | PUNCT "、"
           | NOUN "市" .conj =>
-              model kindCity : ObjectId := ⟨"cn.category.administrative-division.city"⟩ =>
+              model kindCity : ObjectRef := (.category divisionOutline.system ⟨"cn.category.administrative-division.city"⟩) =>
                 { explanation := "省或自治区划分出的市，未指定行政级别。" }
           , { description := "省和自治区分别可以划分为这四种类别，不证明某个具体市的上下级关系。" }
       | PUNCT "；"
@@ -116,15 +116,15 @@ formalized_article article30
               { explanation := "明列县和自治县的划分关系。" }
         | NOUN .obj as countyUnits
           | NOUN "乡" =>
-              model kindTownship : ObjectId := ⟨"cn.category.administrative-division.township"⟩ =>
+              model kindTownship : ObjectRef := (.category divisionOutline.system ⟨"cn.category.administrative-division.township"⟩) =>
                 { explanation := "原文所在层级的行政区划类别，不是具体地域隶属证明。" }
           | PUNCT "、"
           | NOUN "民族乡" .conj export_term ethnicTownshipTerm =>
-              model kindEthnicTownship : ObjectId := ⟨"cn.category.administrative-division.ethnic-township"⟩ =>
+              model kindEthnicTownship : ObjectRef := (.category divisionOutline.system ⟨"cn.category.administrative-division.ethnic-township"⟩) =>
                 { explanation := "原文所在层级的行政区划类别，不是具体地域隶属证明。" }
           | PUNCT "、"
           | NOUN "镇" .conj =>
-              model kindTown : ObjectId := ⟨"cn.category.administrative-division.town"⟩ =>
+              model kindTown : ObjectRef := (.category divisionOutline.system ⟨"cn.category.administrative-division.town"⟩) =>
                 { explanation := "原文所在层级的行政区划类别，不是具体地域隶属证明。" }
       | PUNCT "。"
 
@@ -151,7 +151,7 @@ formalized_article article30
             { explanation := "表达类型关系而非批准真实地区划分。" }
       | NOUN .obj as units
         | NOUN "区" =>
-            model district : ObjectId := ⟨"cn.category.administrative-division.municipal-district"⟩ =>
+            model district : ObjectRef := (.category divisionOutline.system ⟨"cn.category.administrative-division.municipal-district"⟩) =>
               { explanation := "按本款语境解释为市辖区。" }
         | PUNCT "、"
         | NOUN "县" .conj =>
@@ -203,7 +203,7 @@ formalized_article article30
             model autonomy : ObjectId := ⟨"cn.constitution.art30.ethnicAutonomy"⟩ =>
               { explanation := "本款表达自治地方分类，不规定某项具体自治权。" }
         | NOUN "地方" =>
-            model place : ObjectId := ⟨"cn.constitution.art30.ethnicAutonomousLocality"⟩ =>
+            model place : ObjectRef := (.category divisionOutline.system ⟨"cn.constitution.art30.ethnicAutonomousLocality"⟩) =>
               { explanation := "地方类别，不直接枚举个案或决定机关权力。" }
     | PUNCT "。"
 
@@ -224,13 +224,23 @@ open LocalOrgans
 private def identifier (owner name : Lean.Name) (e : Edition) : Option ObjectId := do
   let db ← registry30
   let s ← (db.atEdition (article30.key owner) e).toOption
-  idAt (← loc s (owner ++ name))
+  let h ← loc s (owner ++ name)
+  let ref ← refAt h
+  match ref with
+  | .object id => some id
+  | .category .. => do
+    let outline ← (db.atEdition (article30.key `divisionOutline) e).toOption
+    let system ← idAt (← loc outline `divisionOutline.system)
+    ref.categoryKeyFor? system
+  | .unidentified => none
 
 private def members30 (owner name : Lean.Name) (e : Edition) : Option (List ObjectId) := do
   let db ← registry30
   let s ← (db.atEdition (article30.key owner) e).toOption
   let group ← (← loc s (owner ++ name)).coordination
-  group.members.mapM idAt
+  let outline ← (db.atEdition (article30.key `divisionOutline) e).toOption
+  let system ← idAt (← loc outline `divisionOutline.system)
+  group.members.mapM (categoryAt system)
 
 private def part30 (n : Nat) (fieldName action : Lean.Name) (e : Edition) : Option Bool := do
   let db ← registry30
@@ -250,8 +260,10 @@ private def city30 (e : Edition) : Option (List (ObjectId × Option ObjectId) ×
   let [municipality,city] := (← f.subject.coordination).members | none
   let q ← loc s `cityDivision.qualifiedCity
   guard (municipality.id < city.node.start && city.node.start ≤ q.id && q.id < city.id)
-  return ([(← idAt municipality,none),(← idAt city,some (← idAt q))],← idAt f.predicate,
-    ← (← f.object.coordination).members.mapM idAt)
+  let outline ← (db.atEdition (article30.key `divisionOutline) e).toOption
+  let system ← idAt (← loc outline `divisionOutline.system)
+  return ([(← categoryAt system municipality,none),(← categoryAt system city,some (← idAt q))],← idAt f.predicate,
+    ← (← f.object.coordination).members.mapM (categoryAt system))
 
 private def jurisdictionFor (parent kind child category : ObjectId)
     (eligible : ObjectId → ObjectId → FactStatus)

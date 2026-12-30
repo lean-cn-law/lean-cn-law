@@ -27,8 +27,14 @@ def atomAt (c : Cursor s) : Option SourcePayloadBinding := do
   | _ => none
 
 def refAt (c : Cursor s) : Option ObjectRef := do
-  let b ← atomAt c
-  b.referent <|> b.identity.map ObjectRef.object
+  (← c.nominalHead.toOption).objectReference.toOption
+
+-- This is the explicit system used by the administrative-division examples,
+-- not a general or default classification system in the kernel.
+def administrativeDivisionSystem : ObjectId := ⟨"cn.classification.administrative-division"⟩
+
+def categoryAt (system : ObjectId) (c : Cursor s) : Option ObjectId := do
+  (← c.nominalHead.toOption).categoryKeyFor system |>.toOption
 
 def idAt (c : Cursor s) : Option ObjectId := do
   let .object id ← refAt c | none

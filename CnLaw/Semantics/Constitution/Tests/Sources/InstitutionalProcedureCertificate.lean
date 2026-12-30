@@ -6,13 +6,14 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-AdministrativeDivisions»
 
 namespace CnLaw.Semantics.Constitution.LocalOrgans
 open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects
 open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Syntax.Static
 open CnLaw.Semantics.OrganizationAuthority (npcOrgId npcscOrgId)
 
-private def regionInputs := [article1,article2,EthnicRelations.article4,RuleOfLaw.article5,article31]
+private def regionInputs := [article1,article2,EthnicRelations.article4,RuleOfLaw.article5,article30,article31]
 
 -- Both hits are tied to the same actual registry and their provision keys.
 -- This is test data, with no second interpreter or synthetic law records.

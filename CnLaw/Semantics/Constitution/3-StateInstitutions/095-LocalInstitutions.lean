@@ -190,10 +190,10 @@ private def establishmentAt (e : Edition) (key : Lean.Name) := do
   guard ((← action.parent?).id == vp.id && (← vp.parent?).id == root.id && (vp.role .nsubj).isNone)
   let subject ← root.role .nsubj
   let object ← vp.role .obj
-  let areas ← (pieces subject).mapM idAt
   let bodies ← (pieces object).mapM refAt
   let division ← (db.atEdition (GeneralPrinciple.article30.key `divisionOutline) e).toOption
   let system ← idAt (← loc division `divisionOutline.system)
+  let areas ← (pieces subject).mapM (categoryAt system)
   return (system,areas,bodies,← idAt action,s.record.site.source)
 
 private def requiredAt (e : Edition) (key : Lean.Name) (system area : ObjectId) (body : ObjectRef) :=
@@ -341,8 +341,11 @@ private def bases (e : Edition) (body : ObjectRef) (form : ObjectId) :
   let [.exported n] := v.node.row.grammar.references | none
   let link ← (v.resolve n).toOption
   let p ← v.predication.toOption
+  let division ← (db.atEdition (GeneralPrinciple.article30.key `divisionOutline) e).toOption
+  let system ← idAt (← loc division `divisionOutline.system)
+  let areas ← (pieces p.subject).mapM (categoryAt system)
   return p.predicate.id == v.id && (← v.parent?).id == vp.id && p.object.id == (← vp.role .obj).id &&
-    (vp.role .nsubj).isNone && (← (pieces p.subject).mapM idAt) == autonomousAreas95 &&
+    (vp.role .nsubj).isNone && areas == autonomousAreas95 && (pieces p.subject).all (fun member => (idAt member).isNone) &&
     link.target.record.site.source.provision.paragraph == "1" && link.target.edition == e &&
     idAt link.origin == some ⟨"cn.action.establishLocalOrgan"⟩ && refAt p.object == some autonomous) == some true
 

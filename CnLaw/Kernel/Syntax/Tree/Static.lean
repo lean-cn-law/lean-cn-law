@@ -172,7 +172,7 @@ abbrev Registry (E : Type) := Archive E Label Bindings
 private inductive Definition where
   | atom (value : SourcePayloadBinding)
   | citation (localName target : Lean.Name)
-  | alias (target : Lean.Name) (view : AliasView)
+  | alias (localKey target : Lean.Name) (view : AliasView)
 
 private abbrev Definitions := Std.TreeMap Lean.Name (List (ProvisionId × Definition)) Lean.Name.cmp
 
@@ -270,7 +270,7 @@ private def declarationEvents (r : TimedRow Label Bindings) : List DeclarationEv
     (r.row.value.getD []).filterMap (fun binding =>
       binding.declaration.map fun name => .binding name (.atom binding)) ++
     r.row.grammar.references.filterMap (fun link =>
-      match link with | .alias name target view => some (.binding name (.alias target view)) | _ => none) ++
+      match link with | .alias name target view => some (.binding name (.alias name target view)) | _ => none) ++
     (match r.row.grammar.references.filterMap (fun link =>
         match link with | .exported name => some name | _ => none) with
       | [term] => r.row.names.filterMap fun name =>
@@ -1125,20 +1125,29 @@ private structure AtomResolution where
 /-- This is optional source evidence for a *declaration*, not a new active
 legal citation. Only the same independently selected version and exact
 local declared atom can supply the actual source position. -/
-private def atomEvidence [DecidableEq E] (db : Registry E) (e : E)
-    (owner : ProvisionId) (value : SourcePayloadBinding) : Option Evidence := do
-  let name ← value.declaration
+private def localModelEvidence [DecidableEq E] (db : Registry E) (e : E)
+    (owner : ProvisionId) (name : Lean.Name) (valid : SourcePayloadBinding → Bool)
+    (link : Option Link := none) : Option Evidence := do
   let ref ← db.reference e
   let selected ← (select db owner (.unique e ref)).toOption
   let hit ← (query selected name).toOption
-  guard ((hit.node.row.value.getD []).contains value)
+  let validSource : Bool := match link with
+    | none => (hit.node.row.value.getD []).any valid
+    | some expected => hit.node.row.grammar.references.contains expected && hit.node.row.names.contains name
+  guard validSource
   return evidence hit
+
+private def atomEvidence [DecidableEq E] (db : Registry E) (e : E)
+    (owner : ProvisionId) (value : SourcePayloadBinding) : Option Evidence := do
+  let name ← value.declaration
+  localModelEvidence db e owner name (· == value)
 
 private def traceKind : AliasView → ModelTraceKind
   | .unchanged => .unchangedAlias
   | .identity => .identityAlias
   | .specific => .specificAlias
   | .category system => .categoryAlias system
+  | .categoryDeclaration _ => .categoryDeclaration
 
 /-- One semantic resolution and one optional deferred origin trace. The
 ordinary path projects `value` without forcing a trace or materializing a
@@ -1173,21 +1182,51 @@ private def resolveAtomCore [DecidableEq E] (db : Registry E) (e : E)
         return ⟨next.value,Thunk.mk fun _ => stem.get ++ next.origin.get⟩
       | none, [] => throw .missingEvidence
       | _, _ => throw .conflict
-    | [(owner, .alias target view)] =>
+    | [(owner, .alias localKey target view)] =>
       let result ← resolveAtomCore db e scopes table owner target visited fuel
       let value := result.value
       let steps := Thunk.mk fun _ =>
         let rest := result.origin.get
-        ⟨owner,name,traceKind view,some target,rest.head?.map (·.owner),none⟩ :: rest
+        let source := match view with
+          | .categoryDeclaration _ => localModelEvidence db e owner localKey (fun _ => false)
+              (some (.alias localKey target view))
+          | _ => none
+        ⟨owner,name,traceKind view,some target,rest.head?.map (·.owner),source⟩ :: rest
       if view == .unchanged then return ⟨value,steps⟩
-      let some id := value.identity | throw .wrongSource
       match view with
       | .unchanged => return ⟨value,steps⟩
-      | .identity => return ⟨⟨some name,some id,none,none⟩,steps⟩
-      | .specific => return ⟨⟨some name,none,some (.object id),none⟩,steps⟩
+      | .categoryDeclaration kind =>
+        -- The actual referenced system is an identity, not a category selector.
+        let some sys := value.identity | throw .wrongSource
+        if let some (.category _ declared) := value.referent then
+          unless sys == declared do throw .conflict
+        return ⟨⟨some name,some kind,some (.category sys kind),none⟩,steps⟩
+      | .identity =>
+        match value.referent with
+        | some (.category system kind) =>
+          unless value.identity.all (· == kind) do throw .conflict
+          return ⟨⟨some name,some kind,some (.category system kind),none⟩,steps⟩
+        | _ =>
+          let some id := value.identity | throw .wrongSource
+          return ⟨⟨some name,some id,none,none⟩,steps⟩
+      | .specific =>
+        if let some (.category ..) := value.referent then throw .wrongSource
+        let some id := value.identity | throw .wrongSource
+        return ⟨⟨some name,none,some (.object id),none⟩,steps⟩
       | .category system =>
         let source ← resolveAtomCore db e scopes table owner system visited fuel
         let some sys := source.value.identity | throw .wrongSource
+        if let some (.category _ declared) := source.value.referent then
+          unless sys == declared do throw .conflict
+        let id ← match value.referent with
+          | some (.category actual kind) =>
+            unless actual == sys && value.identity.all (· == kind) do throw .wrongSource
+            pure kind
+          | none =>
+            unless value.meaning.isNone do throw .wrongSource
+            let some id := value.identity | throw .wrongSource
+            pure id
+          | _ => throw .wrongSource
         let steps := Thunk.mk fun _ =>
           let tail := source.origin.get
           steps.get ++ [⟨owner,name,.categorySystem,some system,tail.head?.map (·.owner),none⟩] ++ tail
@@ -1214,11 +1253,11 @@ private theorem resolveAtom_fromDirect {E : Type} [DecidableEq E]
 
 private theorem resolveAtom_fromUnchangedAlias {E : Type} [DecidableEq E]
     (db : Registry E) (e : E) (scopes : Scopes) (table : Definitions)
-    (caller owner : ProvisionId) (name resolvedName target : Lean.Name)
+    (caller owner : ProvisionId) (name resolvedName localKey target : Lean.Name)
     (visited : Std.TreeSet Lean.Name Lean.Name.cmp) (fuel : Nat) (value : SourcePayloadBinding)
     (scopeExact : lookupScopedName scopes caller name table.contains = resolvedName)
     (fresh : ¬ visited.contains resolvedName)
-    (found : effectiveDefinitions table caller resolvedName = [(owner,.alias target .unchanged)])
+    (found : effectiveDefinitions table caller resolvedName = [(owner,.alias localKey target .unchanged)])
     (next : resolveAtom db e scopes table owner target (visited.insert resolvedName) fuel = .ok value) :
     resolveAtom db e scopes table caller name visited (fuel+1) = .ok value := by
   unfold resolveAtom at next ⊢

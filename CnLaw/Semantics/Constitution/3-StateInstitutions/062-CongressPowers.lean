@@ -398,8 +398,7 @@ formalized_article article62
                 , { description := "特别行政区分别限定设立与制度。", adjunctDistribution := .distributive }
                 | NOUN "特别行政区" =>
                     use_term establishSpecialRegion.specialRegionTerm =>
-                      model specialRegionKind : ObjectRef :=
-                        (.category divisionOutline.system establishSpecialRegion.region) =>
+                      model specialRegionKind := establishSpecialRegion.region =>
                         { explanation := "沿用第三十一条的特别行政区类别，共同限定设立与制度。" }
                 | PART "的"
               | NOUN

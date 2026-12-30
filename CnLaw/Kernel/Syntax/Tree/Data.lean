@@ -87,6 +87,9 @@ def Readings.valid (r : Readings) : Bool :=
 a category within an expressly identified classification system. -/
 inductive AliasView where
   | unchanged | identity | specific | category (system : Lean.Name)
+  /-- A category's own literal key is declared in the source-referenced
+  system (`Link.alias.target`). This is not a membership judgment. -/
+  | categoryDeclaration (key : CnLaw.Objects.ObjectId)
   deriving DecidableEq
 
 /-- The declared use is retained even when several references happen to
