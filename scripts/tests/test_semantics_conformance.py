@@ -170,6 +170,72 @@ end StaticProjectionProbe
         self.assertNotIn("StaticProjectionProbe.canonical" + reason, result.stdout)
         for label in ("partiallyApplied", "forwarded", "computed", "computedFields", "computedDomain", "customNumeral", "competing"):
             self.assertIn("StaticProjectionProbe." + label + reason, result.stdout)
+    def test_static_reading_declarations_require_unique_source_and_registered_context(self):
+        result = self.audit("""import CnLaw.Kernel.Syntax.Article
+import CnLaw.Kernel.Syntax.Source.EditionRegistry
+namespace ReadingProjectionProbe
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Syntax.Static.Artifact CnLaw.Objects
+edition_family for registered "fixture_reading_projection" titled "Fixture" where
+  enacted ("2020-01-01", 20200101)
+
+def uniqueReadings : Readings :=
+  { alternatives := [⟨`one, .classification ⟨`unique.term, ⟨"fixture.first"⟩⟩⟩,
+      ⟨`two, .classification ⟨`unique.term, ⟨"fixture.second"⟩⟩⟩]
+    preferred := none
+    window := CnLaw.TemporalValidity.RecordedWindow.fromDay
+      (articlePreparedWindows.retainedWindow [.enacted2020]) }
+
+def unusedReadings : Readings :=
+  { alternatives := [⟨`unusedOne, .classification ⟨`unique.term, ⟨"fixture.first"⟩⟩⟩,
+      ⟨`unusedTwo, .classification ⟨`unique.term, ⟨"fixture.second"⟩⟩⟩]
+    preferred := none
+    window := CnLaw.TemporalValidity.RecordedWindow.fromDay
+      (articlePreparedWindows.retainedWindow [.enacted2020]) }
+
+def duplicateOne : Readings :=
+  { alternatives := [⟨`duplicateFirst, .classification ⟨`duplicate.term, ⟨"fixture.first"⟩⟩⟩,
+      ⟨`duplicateSecond, .classification ⟨`duplicate.term, ⟨"fixture.second"⟩⟩⟩]
+    preferred := none
+    window := CnLaw.TemporalValidity.RecordedWindow.fromDay
+      (articlePreparedWindows.retainedWindow [.enacted2020]) }
+
+def duplicateTwo : Readings := duplicateOne
+
+def badContextReadings : Readings :=
+  { alternatives := [⟨`badFirst, .classification ⟨`badContext.term, ⟨"fixture.first"⟩⟩⟩,
+      ⟨`badSecond, .classification ⟨`badContext.term, ⟨"fixture.second"⟩⟩⟩]
+    preferred := none
+    window := CnLaw.TemporalValidity.RecordedWindow.fromDay
+      (articlePreparedWindows.retainedWindow [.enacted2020])
+    context := some
+      { term := `badContext.term, edition := ⟨"fixture_reading_projection", "2099-01-01"⟩
+        window := CnLaw.TemporalValidity.RecordedWindow.fromDay
+          (articlePreparedWindows.retainedWindow [.enacted2020]) } }
+
+formalized_article readingOwner retained_from .enacted2020 where
+  | S unique source 1 "1"
+    | NOUN "first" export_term term => model concept : ObjectId := ⟨"fixture.first"⟩ =>
+        { interpretations := uniqueReadings }
+
+formalized_article duplicateOwner retained_from .enacted2020 where
+  | S duplicate source 2 "1"
+    | NOUN "first" export_term term => model concept : ObjectId := ⟨"fixture.first"⟩ =>
+        { interpretations := duplicateOne }
+
+formalized_article invalidContextOwner retained_from .enacted2020 where
+  | S badContext source 3 "1"
+    | NOUN "first" export_term term => model concept : ObjectId := ⟨"fixture.first"⟩ =>
+        { interpretations := badContextReadings }
+end ReadingProjectionProbe
+""", registered_catalog='[("fixture_reading_projection", "Fixture")]')
+        self.assertNotEqual(result.returncode, 0, msg=result.stdout + result.stderr)
+        reason = ": closed interpretation declaration must be uniquely bound to an actual static alternatives occurrence"
+        self.assertNotIn("ReadingProjectionProbe.uniqueReadings" + reason, result.stdout)
+        for name in ("unusedReadings", "duplicateOne", "duplicateTwo"):
+            self.assertIn("ReadingProjectionProbe." + name + reason, result.stdout)
+        self.assertIn("ReadingProjectionProbe.invalidContextOwner: static article contains an unregistered or ambiguous edition reference", result.stdout)
+        self.assertNotIn("ReadingProjectionProbe.readingOwner: static article contains an unregistered or ambiguous edition reference", result.stdout)
+
     def test_item_fallback_uses_registered_addresses_and_text(self):
         source = """import CnLawNormVerify.Comparison
 open CnLaw CnLaw.LawSource NormSemanticsPilot

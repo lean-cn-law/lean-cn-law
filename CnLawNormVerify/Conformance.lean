@@ -74,6 +74,36 @@ private def canonicalStaticArticleBody (env : Environment) (body : Expr) : Bool 
     data.isAppOfArity ``CnLaw.Syntax.Static.Artifact.ArticleData.mk 5 &&
       args[2]!.consumeMData.isConst && literalStaticData env data
 
+/-- A named closed interpretation program is authored data, not an independent
+legal model. Admit only a valid program produced by the existing trusted
+compiler reifier and actually embedded at an alternatives link in this same
+module's canonical article data. Two names for the same local roster are not
+two independently justified interpretations. -/
+private def attachedStaticReadings (env : Environment) (entries : Array (Name × ConstantInfo)) :
+    MetaM (Std.HashSet Name) := do
+  let mut rosters : Array (Name × Expr) := #[]
+  for (n,c) in entries do
+    if c.type.isConstOf ``CnLaw.Syntax.Static.Readings then
+      if let .defnInfo _ := c then
+        try
+          let roster ← CnLaw.Syntax.Static.Lower.importedReadings n
+          rosters := rosters.push (n,toExpr roster)
+        catch _ => pure ()
+  if rosters.isEmpty then return {}
+  let bodies := entries.filterMap fun (n,c) => do
+    guard (CnLaw.Syntax.Static.Lower.staticArticleTag.hasTag env n)
+    let body ← c.value?
+    guard (canonicalStaticArticleBody env body)
+    return body.consumeMData.getAppArgs[1]!
+  let mut attached : Std.HashSet Name := {}
+  for (n,roster) in rosters do
+    if (rosters.filter (fun p => p.2 == roster)).size != 1 then continue
+    if bodies.any (fun data => (data.find? fun e =>
+        e.isAppOfArity ``CnLaw.Syntax.Static.Link.alternatives 1 &&
+          e.appArg!.consumeMData == roster).isSome) then
+      attached := attached.insert n
+  return attached
+
 private def validAnchor (p : Provision) (quote : String) : Bool :=
   (match p.law with
     | .registered id => !id.trimAscii.isEmpty
@@ -747,6 +777,24 @@ private structure FamilyOwner where
   instrument : String
   keys : List String
   titlesPresent : Bool
+
+/-- The only literal edition references in closed article data are the
+compiler's reified interpretation contexts. Verify each against one actual
+registered family and exact edition key. A printed identity cannot recreate
+a family or authorize an unregistered historical context. -/
+private def staticArticleReferencesKnown (families : Array FamilyOwner) (body : Expr) : Bool :=
+  let data := body.consumeMData.getAppArgs[1]!
+  (data.findExt? fun e =>
+    if e.isAppOfArity ``CnLaw.Edition.Reference.mk 2 then
+      let args := e.getAppArgs
+      match args[0]!.consumeMData, args[1]!.consumeMData with
+      | .lit (.strVal law), .lit (.strVal edition) =>
+        match (families.filter (·.instrument == law)).toList with
+        | [family] => if family.keys.contains edition then .done else .found
+        | _ => .found
+      | _, _ => .found
+    else if e.isAppOf ``Provision.mk then .found
+    else .visit).isNone
 
 /-- Inspect an actual function input type, not a year string or supporting quote.
 A singleton explicit selection is single-version; only closed, identified scope
@@ -1804,7 +1852,9 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
     let fmap := src.toFileMap
     let legacyOrgIdConsumer := existingOrgIdConsumers.contains m &&
       !(src.contains "formalized_article")
-    for (n, c) in byModule.getD m #[] do
+    let localEntries := byModule.getD m #[]
+    let attachedReadings ← attachedStaticReadings env localEntries
+    for (n, c) in localEntries do
       unless (match c with | .defnInfo _ | .inductInfo _ | .opaqueInfo _ | .thmInfo _ => true | _ => false) do continue
       if env.isProjectionFn n then continue
       let some r ← findDeclarationRangesCore? n | continue
@@ -1939,7 +1989,10 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
       let owningModule := families.any (fun f => f.moduleName == m)
       let isDirectMetadata := c.type.isConstOf ``CnLaw.Edition.Reference ||
         c.type.isConstOf ``CnLaw.Edition.Version
-      unless editionFamily do
+      let canonical := staticArticle && (c.value?.any (canonicalStaticArticleBody env))
+      -- A compiler-projected static reference is independently validated below;
+      -- the raw author's literal identity check remains unchanged elsewhere.
+      unless editionFamily || canonical do
         let literals ← match c.value? with
           | some body => literalSourceIdentities body
           | none => pure []
@@ -1954,13 +2007,23 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
       if staticArticle then
         let args := directType.getAppArgs
         let valid ← if directType.isAppOf ``CnLaw.Syntax.Static.Article && args.size == 3 &&
-            (c.value?.any (canonicalStaticArticleBody env)) then do
+            canonical then do
           let grammar ← Meta.isDefEq args[1]! (mkConst ``CnLaw.Syntax.Static.Label)
           let bindings ← Meta.isDefEq args[2]! (mkConst ``CnLaw.Syntax.Static.Bindings)
           pure (grammar && bindings)
         else pure false
         unless valid && !(model || source || auxiliary || projection || versionMetadata) do
           let message := s!"{n}: static_article requires a direct typed article and no competing declaration classification"
+          strictErrors := strictErrors.push message
+          errors := errors.push message
+        if canonical && !(c.value?.any (staticArticleReferencesKnown families)) then
+          let message := s!"{n}: static article contains an unregistered or ambiguous edition reference"
+          strictErrors := strictErrors.push message
+          errors := errors.push message
+      let readingSpec := attachedReadings.contains n
+      if c.type.isConstOf ``CnLaw.Syntax.Static.Readings then
+        unless readingSpec && !(model || source || staticArticle || auxiliary || projection || versionMetadata) do
+          let message := s!"{n}: closed interpretation declaration must be uniquely bound to an actual static alternatives occurrence"
           strictErrors := strictErrors.push message
           errors := errors.push message
       if c.value?.any (·.isAppOf `CnLaw.Syntax.RetainedSource.fromFixedModel) then
@@ -2225,6 +2288,8 @@ unsafe def auditSemantics (modules : List String) (sourceRoot : String := ".") (
           IO.println s!"REVIEW {n}: one compiled local source consumer; inline at first binding unless review evidence requires a separate declaration"
       else if staticArticle then
         pure () -- selected-source discovery checks the typed article against its registered edition family
+      else if readingSpec then
+        pure () -- checked program, exactly embedded at a static source occurrence
       else if versionMetadata then
         pure () -- family registration and its identity type are classified directly
       else if projection then
