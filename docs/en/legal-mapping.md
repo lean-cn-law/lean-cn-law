@@ -56485,6 +56485,29 @@ Article 2 of the Measures separately governs recognition and notarized proof of 
 
 ---
 
+## Facilitating lawful activities of overseas NGOs
+
+Read Chapter IV of the [law governing activities of overseas NGOs in China](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_9b8ae77c383e4756b8e221995d85d375.html) with the [commencement of the amendment](https://ngo.mps.gov.cn/ngo/portal/view.do?p_articleId=270012). Scope, guidance work, policy entitlements and eligibility to handle formalities are positive tests. Service failures and prohibited charges are separate outcomes.
+
+Module and theorem prefix `CnLaw.Semantics.Social.OverseasNGO.Facilitation`.
+
+| Provision | Legal test | Theorems |
+| --- | --- | --- |
+| Art. 33 | The state safeguards and supports lawful activities of overseas NGOs in China. | `support_scope_iff`, `support_scope_excluded` |
+| Art. 33 | Relevant government departments at all levels must provide necessary facilities and services for those activities. | `service_gap_iff`, `service_gap_excluded` |
+| Art. 34 | The public security department of the State Council and provincial public security authorities work with relevant departments to draw up a catalogue of fields and projects, publish the list of professional supervisory units and provide guidance. | `guidance_work_iff`, `guidance_work_excluded` |
+| Art. 35(1) | Relevant government departments at or above county level must provide policy consultation and guidance on activities in accordance with law. | `advice_gap_iff`, `advice_gap_excluded` |
+| Art. 33 and Art. 35(1) | Necessary facilities and services involve all levels. Policy consultation and activity guidance have a county-level threshold. | `service_levels_differ` |
+| Art. 35(2) | Registration authorities must make the procedures for representative office applications and temporary activity filings available to overseas NGOs on a unified website. | `publication_gap_iff`, `publication_gap_excluded` |
+| Art. 34 and Art. 35(2) | Even with complete directories, temporary activity filing procedures may remain unpublished. | `directory_does_not_replace_procedures` |
+| Art. 36 | Representative offices benefit from tax preferences and other policies subject to applicable conditions. | `policy_right_iff`, `policy_right_excluded` |
+| Art. 37 | No fee may be collected for the annual inspection of an overseas NGO representative office. | `fee_breach_iff`, `fee_breach_excluded` |
+| Arts. 36 and 37 | Ineligibility for a tax preference leaves the ban on annual inspection fees intact. | `no_tax_condition_for_fee_ban` |
+| Art. 38 | Overseas personnel serving as chief representatives or representatives may lawfully handle employment and other work formalities with the registration certificate, proof of representative status and other relevant documents. | `work_access_iff`, `work_access_excluded`, `overseas_status_for_both_roles` |
+| Arts. 33 to 38 | Pin the edition, articles and paragraphs of eight excerpts. | `facilitation_sources` |
+
+---
+
 ## What else must be checked when funds pass through a Chinese partner’s account?
 
 Module `CnLaw.Semantics.Social.OverseasNGO.ProjectFunds`, namespace `CnLaw.Semantics.Social.OverseasNGO.ProjectFunds`.
@@ -61619,6 +61642,29 @@ Module `CnLaw.Semantics.Criminal.GeneralProvisions.ElectionDisruptionCrime` · n
 **Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.ElectionDisruptionCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/ElectionDisruptionCrime.lean --check-downstream` (24 candidates: 22 valid, 2 invalid; killed 22/22, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
 
 **Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第256条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-election-disruption.json`](../../data/semantic_coverage/criminal-election-disruption.json).
+
+---
+
+## Criminal Law Art. 320: providing forged or altered entry-exit documents, selling entry-exit documents
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 320: providing others with forged or altered passports, visas or other entry-exit documents, or selling passports, visas or other entry-exit documents: up to five years and a fine; if the circumstances are serious: five years or more and a fine. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.EntryExitDocumentOffenses` · namespace `CnLaw.Semantics.CriminalEntryExitDocumentOffenses`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 320 (elements) | Provides others with forged or altered passports, visas or other entry-exit documents ∨ sells passports, visas or other entry-exit documents → elements established; not established only when neither act is established. | `art320_elements_iff`, `art320_elements_negated_iff`, `art320_elements_edges` |
+| Article 320 (two penalty tiers) | Elements established ∧ not serious circumstances → basic tier (up to five years and a fine); elements established ∧ serious circumstances → aggravated tier (five years or more and a fine); the tiers are exclusive. | `art320_penalty_tiers_iff`, `art320_penalty_tiers_negated_iff`, `art320_penalty_tiers_exclusive`, `art320_penalty_tiers_edges` |
+| Article 320 basic fixed-term bounds | Up to five years is 6 to 60 months (Article 45 six-month floor; Article 99 inclusive); fine not modeled here. | `art320_basic_fixed_term_bounds_iff`, `art320_basic_fixed_term_bounds_negated_iff`, `art320_basic_fixed_term_bounds_edges` |
+| Article 320 aggravated fixed-term bounds | Five years or more, capped at fifteen years by Article 45, is 60 to 180 months (Article 99 inclusive); fine not modeled here. | `art320_aggravated_fixed_term_bounds_iff`, `art320_aggravated_fixed_term_bounds_negated_iff`, `art320_aggravated_fixed_term_bounds_edges` |
+
+**Outside this module.** The assessment of “forged or altered”, “entry-exit documents”, “providing others”, “selling” and “serious circumstances”, and the amount of fines; surrender, meritorious service, combined punishment and sentencing discretion — all determined by external norms or facts.
+
+**Scope note.** The elements of Article 320 are two alternative acts; the penalty has a basic and an aggravated tier (mutually exclusive), with no criminal detention or public surveillance; fixed-term months follow Articles 45 and 99 (6–60, 60–180). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.EntryExitDocumentOffenses`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/EntryExitDocumentOffenses.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第320条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-entry-exit-document-offenses.json`](../../data/semantic_coverage/criminal-entry-exit-document-offenses.json).
 
 ---
 

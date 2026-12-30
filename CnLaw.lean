@@ -94,6 +94,7 @@ import CnLaw.Generated.Economic.BeneficialOwnershipMeasures
 import CnLaw.Generated.Economic.CacCrossBorderFlows2024
 import CnLaw.Generated.Economic.GovernmentProcurementBiddingMeasures
 import CnLaw.Generated.Economic.GovernmentProcurementExpertMeasures
+import CnLaw.Generated.Economic.GovernmentProcurementQueryComplaintMeasures
 import CnLaw.Generated.Economic.GovernmentProcurementRegulation
 import CnLaw.Generated.Economic.IitTransitionNotice
 import CnLaw.Generated.Economic.IncomeTaxImpl
@@ -1697,6 +1698,7 @@ import CnLaw.Semantics.Criminal.GeneralProvisions.DisruptingPrisonOrderCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.EavesdroppingEquipmentCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.ElectionDisruptionCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.EmbezzlementAndDestruction
+import CnLaw.Semantics.Criminal.GeneralProvisions.EntryExitDocumentOffenses
 import CnLaw.Semantics.Criminal.GeneralProvisions.EnvironmentalAndResourceCrimes
 import CnLaw.Semantics.Criminal.GeneralProvisions.EscapeAndSeizureCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.EthnicHatredIncitementCrime
@@ -2965,6 +2967,7 @@ import CnLaw.Semantics.Social.OccupationalDisease.Diagnosis
 import CnLaw.Semantics.Social.OccupationalDisease.DiagnosisEvidence
 import CnLaw.Semantics.Social.OccupationalDisease.PreventionDiagnosis
 import CnLaw.Semantics.Social.OccupationalDisease.ProcedurePeriods
+import CnLaw.Semantics.Social.OverseasNGO.Facilitation
 import CnLaw.Semantics.Social.OverseasNGO.ProjectFunds
 import CnLaw.Semantics.Social.Pension.AccountAbroad
 import CnLaw.Semantics.Social.Pension.AnnuityAccountFee

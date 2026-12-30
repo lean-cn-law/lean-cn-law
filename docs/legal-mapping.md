@@ -54445,6 +54445,29 @@ python scripts/check_semantics_conformance.py --base origin/main
 
 ---
 
+## 境外非政府组织依法活动的便利措施
+
+按[境外非政府组织境内活动管理法](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_9b8ae77c383e4756b8e221995d85d375.html)第四章和[修正施行依据](https://ngo.mps.gov.cn/ngo/portal/view.do?p_articleId=270012)核对。支持范围、指引工作、政策权利和办理资格为正向判断，缺口与收费违反禁令另列。
+
+模块和定理前缀为 `CnLaw.Semantics.Social.OverseasNGO.Facilitation`。
+
+| 条文 | 法律判断 | 定理 |
+| --- | --- | --- |
+| 第33条 | 国家保障和支持境外非政府组织在中国境内依法开展的活动。 | `support_scope_iff`、`support_scope_excluded` |
+| 第33条 | 各级人民政府有关部门应当就上述活动提供必要的便利和服务。 | `service_gap_iff`、`service_gap_excluded` |
+| 第34条 | 国务院公安部门和省级人民政府公安机关会同有关部门制定活动领域和项目目录，公布业务主管单位名录，为开展活动提供指引。 | `guidance_work_iff`、`guidance_work_excluded` |
+| 第35条第1款 | 县级以上人民政府有关部门应依法提供政策咨询、活动指导服务。 | `advice_gap_iff`、`advice_gap_excluded` |
+| 第33条、第35条第1款 | 必要便利和服务适用于各级有关部门，政策咨询和活动指导有县级以上的限制。 | `service_levels_differ` |
+| 第35条第2款 | 登记管理机关应通过统一网站公布设立代表机构的申请程序和临时活动备案程序，供境外非政府组织查询。 | `publication_gap_iff`、`publication_gap_excluded` |
+| 第34条、第35条第2款 | 目录和名录齐全，临时活动备案程序仍可能未公布。 | `directory_does_not_replace_procedures` |
+| 第36条 | 代表机构依法享受税收优惠等政策。逐项核实政策条件。 | `policy_right_iff`、`policy_right_excluded` |
+| 第37条 | 对境外非政府组织代表机构进行年度检查不得收费。 | `fee_breach_iff`、`fee_breach_excluded` |
+| 第36、37条 | 不满足某项税收优惠条件，仍适用年检不得收费的规定。 | `no_tax_condition_for_fee_ban` |
+| 第38条 | 代表机构首席代表和代表中的境外人员，可以凭登记证书、代表证明文件等依法办理就业等工作手续。 | `work_access_iff`、`work_access_excluded`、`overseas_status_for_both_roles` |
+| 第33至38条 | 八处引文对应的版别、条号和款次。 | `facilitation_sources` |
+
+---
+
 ## 项目款走了合作单位账户，还要核对什么？
 
 模块 `CnLaw.Semantics.Social.OverseasNGO.ProjectFunds`，命名空间 `CnLaw.Semantics.Social.OverseasNGO.ProjectFunds`。
@@ -59596,6 +59619,29 @@ lake env lean CnLaw/Semantics/Criminal/AntiTelecomFraud/AccountOpening.lean
 **验证。** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.ElectionDisruptionCrime`；`python scripts/check_semantics_conformance.py --base origin/main`（本模块 0 项架构问题）；`python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/ElectionDisruptionCrime.lean --check-downstream`（生成 24 个候选：22 有效、2 无效；拦截 22/22，存活 0 个）。公开定理 `#print axioms` 仅依赖 `propext`、`Classical.choice`、`Quot.sound`。
 
 **法源引文核验。** 本模块全部引文逐字核对自 `corpus/national/cn_08_001/articles/第256条.md`、`第045条.md`、`第099条.md`；全国覆盖登记见 [`data/semantic_coverage/criminal-election-disruption.json`](../data/semantic_coverage/criminal-election-disruption.json)。
+
+---
+
+## 《刑法》第三百二十条：提供伪造、变造的出入境证件罪、出售出入境证件罪
+
+[《中华人民共和国刑法》](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html)（2023-12-29 修正，2024-03-01 施行，`cn_08_001`）第三百二十条：为他人提供伪造、变造的护照、签证等出入境证件，或者出售护照、签证等出入境证件的，处五年以下有期徒刑，并处罚金；情节严重的，处五年以上有期徒刑，并处罚金。第四十五条有期徒刑期限、第九十九条“以上、以下、以内，包括本数”为有期徒刑月数核验的辅助法源。
+
+模块 `CnLaw.Semantics.Criminal.GeneralProvisions.EntryExitDocumentOffenses` · 命名空间 `CnLaw.Semantics.CriminalEntryExitDocumentOffenses`。与同章其他条文不重复。
+
+| 条款 | 前提、结果与边界 | 证明 |
+| --- | --- | --- |
+| 第320条（构成要件） | 为他人提供伪造、变造的护照、签证等出入境证件 ∨ 出售护照、签证等出入境证件 → 构成要件成立；两种行为均不成立的方不成立。 | `art320_elements_iff`, `art320_elements_negated_iff`, `art320_elements_edges` |
+| 第320条（两档法定刑） | 构成要件成立 ∧ 不属情节严重 → 基本档（五年以下有期徒刑，并处罚金）；构成要件成立 ∧ 情节严重 → 情节严重档（五年以上有期徒刑，并处罚金）；两档互斥。 | `art320_penalty_tiers_iff`, `art320_penalty_tiers_negated_iff`, `art320_penalty_tiers_exclusive`, `art320_penalty_tiers_edges` |
+| 第320条基本档有期徒刑幅度 | 五年以下为 6 至 60 个月（第45条六个月下限、第99条“以下”包括本数）；罚金不在本模型。 | `art320_basic_fixed_term_bounds_iff`, `art320_basic_fixed_term_bounds_negated_iff`, `art320_basic_fixed_term_bounds_edges` |
+| 第320条情节严重档有期徒刑幅度 | 五年以上有期徒刑依第45条上限十五年为 60 至 180 个月（第99条“以上”包括本数）；罚金不在本模型。 | `art320_aggravated_fixed_term_bounds_iff`, `art320_aggravated_fixed_term_bounds_negated_iff`, `art320_aggravated_fixed_term_bounds_edges` |
+
+**未纳入本模块。** “伪造、变造”“出入境证件”“为他人提供”“出售”“情节严重”的认定与罚金数额，自首立功、数罪并罚与宣告刑裁量，均由外部规范或事实核定。
+
+**适用说明。** 第320条构成要件为二行为择一；法定刑分基本档与情节严重档（两档互斥），本条无拘役、管制；有期徒刑月数依第45条与第99条核定（6–60、60–180）。所有模型均给出 `.established` 与 `.negated` 双充要刻画（#3066），二者合起来穷尽三值。以上不作为立法缺陷定性。
+
+**验证。** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.EntryExitDocumentOffenses`；`python scripts/check_semantics_conformance.py --base origin/main`（本模块 0 项架构问题）；`python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/EntryExitDocumentOffenses.lean --check-downstream`（生成 24 个候选：24 有效、0 无效；拦截 24/24，存活 0 个）。公开定理 `#print axioms` 仅依赖 `propext`、`Classical.choice`、`Quot.sound`。
+
+**法源引文核验。** 本模块全部引文逐字核对自 `corpus/national/cn_08_001/articles/第320条.md`、`第045条.md`、`第099条.md`；全国覆盖登记见 [`data/semantic_coverage/criminal-entry-exit-document-offenses.json`](../data/semantic_coverage/criminal-entry-exit-document-offenses.json)。
 
 ---
 

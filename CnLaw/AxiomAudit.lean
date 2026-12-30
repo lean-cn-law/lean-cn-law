@@ -614,6 +614,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Generated.government_procurement_bidding_measures_numbering_ok
 #print axioms CnLaw.Generated.government_procurement_expert_measures_increasing_ok
 #print axioms CnLaw.Generated.government_procurement_expert_measures_numbering_ok
+#print axioms CnLaw.Generated.government_procurement_query_complaint_measures_increasing_ok
+#print axioms CnLaw.Generated.government_procurement_query_complaint_measures_numbering_ok
 #print axioms CnLaw.Generated.government_procurement_regulation_increasing_ok
 #print axioms CnLaw.Generated.government_procurement_regulation_numbering_ok
 #print axioms CnLaw.Generated.gradual_retirement_decision_increasing_ok
@@ -28737,6 +28739,20 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.Criminal.GeneralProvisions.EmbezzlementAndDestruction.art275_vs_art276_serious_circumstances_tier_shift
 #print axioms CnLaw.Semantics.Criminal.GeneralProvisions.EmbezzlementAndDestruction.art276Sentencing_iff
 #print axioms CnLaw.Semantics.Criminal.GeneralProvisions.EmbezzlementAndDestruction.threeSevenMonthBounds_edges
+-- CnLaw.Semantics.Criminal.GeneralProvisions.EntryExitDocumentOffenses
+#print axioms CnLaw.Semantics.CriminalEntryExitDocumentOffenses.art320_aggravated_fixed_term_bounds_edges
+#print axioms CnLaw.Semantics.CriminalEntryExitDocumentOffenses.art320_aggravated_fixed_term_bounds_iff
+#print axioms CnLaw.Semantics.CriminalEntryExitDocumentOffenses.art320_aggravated_fixed_term_bounds_negated_iff
+#print axioms CnLaw.Semantics.CriminalEntryExitDocumentOffenses.art320_basic_fixed_term_bounds_edges
+#print axioms CnLaw.Semantics.CriminalEntryExitDocumentOffenses.art320_basic_fixed_term_bounds_iff
+#print axioms CnLaw.Semantics.CriminalEntryExitDocumentOffenses.art320_basic_fixed_term_bounds_negated_iff
+#print axioms CnLaw.Semantics.CriminalEntryExitDocumentOffenses.art320_elements_edges
+#print axioms CnLaw.Semantics.CriminalEntryExitDocumentOffenses.art320_elements_iff
+#print axioms CnLaw.Semantics.CriminalEntryExitDocumentOffenses.art320_elements_negated_iff
+#print axioms CnLaw.Semantics.CriminalEntryExitDocumentOffenses.art320_penalty_tiers_edges
+#print axioms CnLaw.Semantics.CriminalEntryExitDocumentOffenses.art320_penalty_tiers_exclusive
+#print axioms CnLaw.Semantics.CriminalEntryExitDocumentOffenses.art320_penalty_tiers_iff
+#print axioms CnLaw.Semantics.CriminalEntryExitDocumentOffenses.art320_penalty_tiers_negated_iff
 -- CnLaw.Semantics.Criminal.GeneralProvisions.EnvironmentalAndResourceCrimes
 #print axioms CnLaw.Semantics.Criminal.GeneralProvisions.EnvironmentalAndResourceCrimes.art338_drinkingWater12Hours_threeLevel_adminHierarchy_jump
 #print axioms CnLaw.Semantics.Criminal.GeneralProvisions.EnvironmentalAndResourceCrimes.art338_farmland_and_casualty_tier2_to_tier3_asymmetry
@@ -52689,6 +52705,28 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.OccupationalDiseaseProcedure.windows_disjoint_at_service
 #print axioms CnLaw.Semantics.OccupationalDiseaseProcedure.worker_window_closed_iff
 #print axioms CnLaw.Semantics.OccupationalDiseaseProcedure.worker_window_open_iff
+-- CnLaw.Semantics.Social.OverseasNGO.Facilitation
+#print axioms CnLaw.Semantics.Social.OverseasNGO.Facilitation.advice_gap_excluded
+#print axioms CnLaw.Semantics.Social.OverseasNGO.Facilitation.advice_gap_iff
+#print axioms CnLaw.Semantics.Social.OverseasNGO.Facilitation.directory_does_not_replace_procedures
+#print axioms CnLaw.Semantics.Social.OverseasNGO.Facilitation.facilitation_sources
+#print axioms CnLaw.Semantics.Social.OverseasNGO.Facilitation.fee_breach_excluded
+#print axioms CnLaw.Semantics.Social.OverseasNGO.Facilitation.fee_breach_iff
+#print axioms CnLaw.Semantics.Social.OverseasNGO.Facilitation.guidance_work_excluded
+#print axioms CnLaw.Semantics.Social.OverseasNGO.Facilitation.guidance_work_iff
+#print axioms CnLaw.Semantics.Social.OverseasNGO.Facilitation.no_tax_condition_for_fee_ban
+#print axioms CnLaw.Semantics.Social.OverseasNGO.Facilitation.overseas_status_for_both_roles
+#print axioms CnLaw.Semantics.Social.OverseasNGO.Facilitation.policy_right_excluded
+#print axioms CnLaw.Semantics.Social.OverseasNGO.Facilitation.policy_right_iff
+#print axioms CnLaw.Semantics.Social.OverseasNGO.Facilitation.publication_gap_excluded
+#print axioms CnLaw.Semantics.Social.OverseasNGO.Facilitation.publication_gap_iff
+#print axioms CnLaw.Semantics.Social.OverseasNGO.Facilitation.service_gap_excluded
+#print axioms CnLaw.Semantics.Social.OverseasNGO.Facilitation.service_gap_iff
+#print axioms CnLaw.Semantics.Social.OverseasNGO.Facilitation.service_levels_differ
+#print axioms CnLaw.Semantics.Social.OverseasNGO.Facilitation.support_scope_excluded
+#print axioms CnLaw.Semantics.Social.OverseasNGO.Facilitation.support_scope_iff
+#print axioms CnLaw.Semantics.Social.OverseasNGO.Facilitation.work_access_excluded
+#print axioms CnLaw.Semantics.Social.OverseasNGO.Facilitation.work_access_iff
 -- CnLaw.Semantics.Social.OverseasNGO.ProjectFunds
 #print axioms CnLaw.Semantics.Social.OverseasNGO.ProjectFunds.accounting_requirements
 #print axioms CnLaw.Semantics.Social.OverseasNGO.ProjectFunds.approval_boundary

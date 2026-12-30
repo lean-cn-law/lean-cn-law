@@ -143,6 +143,7 @@ def corpusDigest? : String → Option String
   | "foreign_related_civil_law" => some "854748b8a6d93e48c6bf88e4207cb7adeda061be8d1cffb351dc4e204979fda9"
   | "government_procurement_bidding_measures" => some "d9109db6aad654e473b5756ee7d12904d5e4826b08a3a036e0504d320eef1543"
   | "government_procurement_expert_measures" => some "daf90877881fa6820b7b24ba809234007990dc44b53a0f88106bc2fb7d709e5a"
+  | "government_procurement_query_complaint_measures" => some "4eb604a017fa8309fe58e7d0bb151f1b5efb4e6ed05825cf8a184b16c8cd83f8"
   | "government_procurement_regulation" => some "54a88edc94c7d719752ca966726ccdcb8edd23b23ee9e8e7ec5d84a07471801b"
   | "investor_suitability_measures" => some "b42796b1360ae69d4370339082ce57a89bede07e2a1f3789092b23513632dfd5"
   | "medical_insurance_law" => some "0149c715029b5c02fb43cd891384a17a7031856356857e20537960f6dc71e165"
