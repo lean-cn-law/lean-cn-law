@@ -1,0 +1,12 @@
+[
+  {"law_id": "cn_08_001", "article": "280", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.StateOfficeDocumentSealForgeryCrime", "theorem": "CnLaw.Semantics.CriminalStateOfficeDocumentSealForgery.art280_para1_elements_iff"},
+  {"law_id": "cn_08_001", "article": "280", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.StateOfficeDocumentSealForgeryCrime", "theorem": "CnLaw.Semantics.CriminalStateOfficeDocumentSealForgery.art280_para1_penalty_tiers_iff"},
+  {"law_id": "cn_08_001", "article": "280", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.StateOfficeDocumentSealForgeryCrime", "theorem": "CnLaw.Semantics.CriminalStateOfficeDocumentSealForgery.art280_para1_basic_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "280", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.StateOfficeDocumentSealForgeryCrime", "theorem": "CnLaw.Semantics.CriminalStateOfficeDocumentSealForgery.art280_para1_aggravated_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "280", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.StateOfficeDocumentSealForgeryCrime", "theorem": "CnLaw.Semantics.CriminalStateOfficeDocumentSealForgery.art280_para2_elements_iff"},
+  {"law_id": "cn_08_001", "article": "280", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.StateOfficeDocumentSealForgeryCrime", "theorem": "CnLaw.Semantics.CriminalStateOfficeDocumentSealForgery.art280_para2_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "280", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.StateOfficeDocumentSealForgeryCrime", "theorem": "CnLaw.Semantics.CriminalStateOfficeDocumentSealForgery.art280_para3_elements_iff"},
+  {"law_id": "cn_08_001", "article": "280", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.StateOfficeDocumentSealForgeryCrime", "theorem": "CnLaw.Semantics.CriminalStateOfficeDocumentSealForgery.art280_para3_penalty_tiers_iff"},
+  {"law_id": "cn_08_001", "article": "280", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.StateOfficeDocumentSealForgeryCrime", "theorem": "CnLaw.Semantics.CriminalStateOfficeDocumentSealForgery.art280_para3_basic_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "280", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.StateOfficeDocumentSealForgeryCrime", "theorem": "CnLaw.Semantics.CriminalStateOfficeDocumentSealForgery.art280_para3_aggravated_fixed_term_bounds_iff"}
+]
