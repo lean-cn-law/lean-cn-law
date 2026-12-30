@@ -59,7 +59,25 @@ _COMPOSITION_LISTS = {
 
 def _composition_paragraphs(paragraphs, edition, article):
     """Unnumbered office lines continue their colon-led statutory paragraph."""
-    introduction, start, office_count, trailing_count = _COMPOSITION_LISTS[article]
+    spec = _COMPOSITION_LISTS.get(article)
+    if spec is None:
+        # A colon-led office list is a paragraph continuation. Use the actual
+        # heading and punctuation of this printed edition, not its article
+        # number: an inserted section may reuse an earlier printed number.
+        starts = [i for i, text in enumerate(paragraphs)
+                  if text.endswith("由下列人员组成：")]
+        if len(starts) != 1:
+            raise ValueError(f"article {article} malformed composition list in {edition}")
+        start = starts[0]
+        introduction = paragraphs[start]
+        stop = next((i for i in range(start + 1, len(paragraphs))
+                     if paragraphs[i].endswith("。")), None)
+        if stop is None or stop <= start + 1:
+            raise ValueError(f"article {article} malformed composition list in {edition}")
+        office_count = stop - start
+        trailing_count = len(paragraphs) - stop - 1
+    else:
+        introduction, start, office_count, trailing_count = spec
     office_end = start + 1 + office_count
     offices = paragraphs[start + 1:office_end]
     trailing = paragraphs[office_end:]
@@ -76,13 +94,20 @@ def _composition_paragraphs(paragraphs, edition, article):
 def addressable_editions(article):
     rows = article_evidence(article)["editions"]
     for row in rows:
-        paragraphs = row["paragraphs"] or []
+        # A genuinely absent printed article has no source rows. Preserve the
+        # absence marker; never normalize it into an authored quotation.
+        if row["paragraphs"] is None:
+            continue
+        paragraphs = row["paragraphs"]
+        if not paragraphs:
+            raise ValueError(f"article {article} empty printed source in {row['edition']}")
         if article in _NUMBERED_LISTS:
             head, printed = _numbered_segments(paragraphs, row["edition"], article)
             row["printed_items"] = printed
             row["paragraphs"] = [head + "".join(printed)]
             continue
-        if article in _COMPOSITION_LISTS:
+        if article in _COMPOSITION_LISTS or any(
+                text.endswith("由下列人员组成：") for text in paragraphs):
             row["paragraphs"] = _composition_paragraphs(paragraphs, row["edition"], article)
             continue
         items = [text for text in paragraphs if _ITEM_HEADING.match(text.lstrip())]
@@ -112,7 +137,8 @@ def sentence_source_evidence(article):
             groups.append({"paragraph": "1", "sentence": 1, "items": items})
         yield {
             "edition": row["edition"],
+            "present": row["paragraphs"] is not None,
             "paragraphs": [{"address": str(number), "sentences": plain_sentences(text)}
-                           for number, text in enumerate(row["paragraphs"], 1)],
+                           for number, text in enumerate(row["paragraphs"] or [], 1)],
             "numbered_groups": groups,
         }

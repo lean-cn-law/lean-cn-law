@@ -10,7 +10,7 @@ from pathlib import Path
 root = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(root / "corpus/constitution-history"))
 from archive_addresses import sentence_source_evidence
-from reconstruct import editions
+from reconstruct import editions, numbered_articles, source
 
 def quotation_expr(text: str) -> str:
     """Bound kernel UTF-8 conversion work without changing the source text.
@@ -22,9 +22,8 @@ def quotation_expr(text: str) -> str:
     return " ++ ".join(json.dumps(s, ensure_ascii=False) for s in chunks) or '""'
 
 
-# reconstruct.source verifies each replay input against the archive manifest.
-reconstructed = editions()
-manifest = json.loads((root / "corpus/manifest.json").read_text(encoding="utf-8"))["archived_texts"]
+# Source presence is derived independently from verified physical headings,
+# never from an author's current filename or an inferred renumbering map.
 fixed = {
     "1982-12-04": "enacted1982",
     "1988-04-12": "amended1988",
@@ -33,65 +32,90 @@ fixed = {
     "2004-03-14": "amended2004",
     "2018-03-11": "amended2018",
 }
-meta = []
-for day, edition in fixed.items():
-    year = day[:4]
-    archived = next(
-        (row for row in manifest
-         if row["edition"] == day and row.get("local_file", "").endswith(f"edition-{year}.txt")),
-        None,
-    )
-    if archived:
-        digest = hashlib.sha256((root / archived["local_file"]).read_bytes()).hexdigest()
-        if digest != archived["sha256"]:
-            raise ValueError(f"Archive digest mismatch: {day}")
-        snapshot = f"edition-{year}"
-    else:
-        digest = hashlib.sha256(reconstructed[int(year)].encode()).hexdigest()
-        snapshot = f"reconstructed-{year}"
-    meta.append(f'  | .{edition} => some (⟨"cn_01_001","{day}"⟩,"{snapshot}","{digest}")')
 
-lines = []
-totals = collections.Counter()
-skipped = []
-seen = set()
-for path in sorted((root / "CnLaw/Semantics/Constitution").rglob("[0-9][0-9][0-9]-*.lean")):
-    number = int(path.name[:3])
-    if number in seen:
-        raise ValueError(f"Duplicate authored article number: {number}")
-    seen.add(number)
-    try:
+def archive_presence(reconstructed):
+    result = collections.defaultdict(set)
+    for day in fixed:
+        year = int(day[:4])
+        text = reconstructed[year] if year in reconstructed else source("edition", year)
+        for number in numbered_articles(text):
+            result[number].add(day)
+    return dict(result)
+
+
+def collect_rows(presence, reader=sentence_source_evidence):
+    """Strict archive rows for each printed address and its actual editions."""
+    lines = []
+    totals = collections.Counter()
+    for number, expected in sorted(presence.items()):
         records = collections.defaultdict(list)
-        for row in sentence_source_evidence(number):
-            if row["edition"] not in fixed:
+        seen_editions = set()
+        actual_presence = set()
+        for row in reader(number):
+            day = row["edition"]
+            if day not in fixed:
                 continue
+            if day in seen_editions:
+                raise ValueError(f"Duplicate archive edition for printed article {number}: {day}")
+            seen_editions.add(day)
+            present = row["present"]
+            if type(present) is not bool or present != (day in expected):
+                raise ValueError(f"Archive presence mismatch for printed article {number}: {day}")
+            if not present:
+                if row["paragraphs"] or row.get("numbered_groups"):
+                    raise ValueError(f"Absent printed article has source rows: {number} {day}")
+                continue
+            actual_presence.add(day)
+            paragraphs = row["paragraphs"]
+            if not paragraphs or any(not paragraph["sentences"] for paragraph in paragraphs):
+                raise ValueError(f"Incomplete sentence rows for printed article {number}: {day}")
+            labels = [paragraph["address"] for paragraph in paragraphs]
+            if labels != [str(i) for i in range(1, len(paragraphs) + 1)]:
+                raise ValueError(f"Invalid paragraph addresses for printed article {number}: {day}")
             sentences = tuple(
                 (paragraph["address"], i + 1, quotation)
-                for paragraph in row["paragraphs"]
+                for paragraph in paragraphs
                 for i, quotation in enumerate(paragraph["sentences"])
             )
-            if not sentences:
-                raise ValueError("no complete sentence rows")
-            records[sentences].append(fixed[row["edition"]])
-            if any(str(int(p)) != str(p) or int(p) < 1 for p, _, _ in sentences):
-                raise ValueError("expected positive canonical paragraph labels")
+            if any(not quotation for _, _, quotation in sentences):
+                raise ValueError(f"Empty quotation for printed article {number}: {day}")
+            records[sentences].append(fixed[day])
             totals["sourceRows"] += len(sentences)
-        actual = [edition for group in records.values() for edition in group]
-        if sorted(actual) != sorted(fixed.values()):
-            raise ValueError("incomplete or duplicated editions")
-    except (ValueError, KeyError) as error:
-        skipped.append([number, str(error)])
-        continue
-    groups = []
-    for sentences, active_editions in records.items():
-        terms = [
-            f'⟨{int(paragraph)},{ordinal},{quotation_expr(quotation)}⟩'
-            for paragraph, ordinal, quotation in sentences
-        ]
-        groups.append(f'([{",".join("." + e for e in active_editions)}],[{",".join(terms)}])')
-        totals["distinctRows"] += len(sentences)
-    lines.append(f'  | {number} => [{",".join(groups)}]')
-    totals["articles"] += 1
+        if seen_editions != set(fixed) or actual_presence != expected:
+            raise ValueError(f"Incomplete archive presence for printed article {number}")
+        groups = []
+        for sentences, active_editions in records.items():
+            terms = [
+                f'⟨{int(paragraph)},{ordinal},{quotation_expr(quotation)}⟩'
+                for paragraph, ordinal, quotation in sentences
+            ]
+            groups.append(f'([{",".join("." + e for e in active_editions)}],[{",".join(terms)}])')
+            totals["distinctRows"] += len(sentences)
+        lines.append(f'  | {number} => [{",".join(groups)}]')
+        totals["articles"] += 1
+    return lines, totals
+
+
+def archive_metadata(reconstructed):
+    manifest = json.loads((root / "corpus/manifest.json").read_text(encoding="utf-8"))["archived_texts"]
+    meta = []
+    for day, edition in fixed.items():
+        year = day[:4]
+        archived = next(
+            (row for row in manifest
+             if row["edition"] == day and row.get("local_file", "").endswith(f"edition-{year}.txt")),
+            None,
+        )
+        if archived:
+            digest = hashlib.sha256((root / archived["local_file"]).read_bytes()).hexdigest()
+            if digest != archived["sha256"]:
+                raise ValueError(f"Archive digest mismatch: {day}")
+            snapshot = f"edition-{year}"
+        else:
+            digest = hashlib.sha256(reconstructed[int(year)].encode()).hexdigest()
+            snapshot = f"reconstructed-{year}"
+        meta.append(f'  | .{edition} => some (⟨"cn_01_001","{day}"⟩,"{snapshot}","{digest}")')
+    return meta
 
 head='''-- Generated by scripts/verification/generate_constitution_historical_corpus.py.
 import CnLaw.Kernel.Syntax.Tree.Audit
@@ -129,7 +153,8 @@ def indexed (article : Article Edition Label Bindings) (e : Edition) :
     Option (List Site) := do
   let (ref,snapshot,digest) ← metadata e
   let i ← article.domain.ordinal? e
-  let active := article.sentences.filter fun s => article.scope.contains i && s.scope.contains i
+  if !article.scope.contains i then return []
+  let active := article.sentences.filter fun s => s.scope.contains i
   let first ← active.head?
   let [(_,number)] := first.numbers.filter (fun w => w.1.contains i) | none
   let .ordinary n := number | none
@@ -330,17 +355,27 @@ def childSpellings (index : Index Label Bindings) : Option (List (List String)) 
 
 end CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 '''
-if skipped:
-    raise ValueError(f"Incomplete archive coverage: {skipped}")
-parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("--write", action="store_true", help="regenerate the archive and test helpers")
-args = parser.parse_args()
-fixture = root / "CnLaw/Semantics/Constitution/Tests/Sources/HistoricalCorpus.lean"
-generated = (head + "\n".join(meta) + common + "\n".join(lines) + body).encode("utf-8")
-archive = root / "CnLaw/Semantics/Constitution/History.lean"
-for path, data in [(archive, generated), (fixture, test_body.encode("utf-8"))]:
-    if args.write:
-        path.write_bytes(data)
-    elif not path.exists() or path.read_bytes() != data:
-        raise SystemExit(f"{path.name} is out of date; regenerate with --write")
-print(dict(totals), "bytes",len(generated),"SHA256",hashlib.sha256(generated).hexdigest())
+def render():
+    reconstructed = editions()
+    meta = archive_metadata(reconstructed)
+    lines, totals = collect_rows(archive_presence(reconstructed))
+    return (head + "\n".join(meta) + common + "\n".join(lines) + body).encode("utf-8"), totals
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--write", action="store_true", help="regenerate the archive and test helpers")
+    args = parser.parse_args(argv)
+    fixture = root / "CnLaw/Semantics/Constitution/Tests/Sources/HistoricalCorpus.lean"
+    generated, totals = render()
+    archive = root / "CnLaw/Semantics/Constitution/History.lean"
+    for path, data in [(archive, generated), (fixture, test_body.encode("utf-8"))]:
+        if args.write:
+            path.write_bytes(data)
+        elif not path.exists() or path.read_bytes() != data:
+            raise SystemExit(f"{path.name} is out of date; regenerate with --write")
+    print(dict(totals), "bytes",len(generated),"SHA256",hashlib.sha256(generated).hexdigest())
+
+
+if __name__ == "__main__":
+    main()

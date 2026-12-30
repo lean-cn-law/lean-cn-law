@@ -18,6 +18,102 @@ def archive_rows():
 
 
 class ConstitutionHistoryTests(unittest.TestCase):
+    def test_independent_archive_printed_presence_and_renumbering(self):
+        sys.path.insert(0, str(HISTORY.parents[1] / "scripts"))
+        from verification import generate_constitution_historical_corpus as generator
+        from archive_addresses import sentence_source_evidence
+        from reconstruct import editions
+        presence = generator.archive_presence(editions())
+        self.assertEqual(set(presence), set(range(1, 144)))
+        self.assertEqual([sum(day in days for days in presence.values()) for day in generator.fixed],
+                         [138, 138, 138, 138, 138, 143])
+        for number in range(139, 144):
+            rows = list(sentence_source_evidence(number))
+            self.assertEqual([row["present"] for row in rows], [False] * 5 + [True])
+            self.assertTrue(all(not row["paragraphs"] for row in rows[:5]))
+            self.assertTrue(rows[-1]["paragraphs"])
+        # Text identity across the real moved article, not a current-number
+        # assumption. The old printed address remains an independent source.
+        early = list(sentence_source_evidence(138))
+        late = list(sentence_source_evidence(143))
+        self.assertEqual(early[0]["paragraphs"], late[-1]["paragraphs"])
+        self.assertNotEqual(early[-1]["paragraphs"], late[-1]["paragraphs"])
+        self.assertEqual(late[-1]["paragraphs"], [
+            {"address": "1", "sentences": ["中华人民共和国首都是北京。"]}])
+
+    def test_archive_composition_continuation_uses_actual_edition_heading(self):
+        sys.path.insert(0, str(HISTORY))
+        from archive_addresses import _composition_paragraphs, sentence_source_evidence
+        from reconstruct import article_evidence
+        raw = article_evidence(124)["editions"]
+        current = list(sentence_source_evidence(124))[-1]
+        self.assertEqual(current["paragraphs"], [
+            {"address": "1", "sentences": [raw[-1]["paragraphs"][0]]},
+            {"address": "2", "sentences": ["".join(raw[-1]["paragraphs"][1:5])]},
+            {"address": "3", "sentences": [
+                "监察委员会主任每届任期同本级人民代表大会每届任期相同。",
+                "国家监察委员会主任连续任职不得超过两届。"]},
+            {"address": "4", "sentences": ["监察委员会的组织和职权由法律规定。"]}])
+        self.assertEqual(current["paragraphs"][1]["sentences"],
+                         ["监察委员会由下列人员组成：主任，副主任若干人，委员若干人。"])
+        self.assertEqual(list(sentence_source_evidence(124))[0]["paragraphs"],
+                         list(sentence_source_evidence(129))[-1]["paragraphs"])
+        malformed = list(raw[-1]["paragraphs"])
+        malformed[2] = malformed[2].removesuffix("，") + "；"
+        with self.assertRaisesRegex(ValueError, "malformed composition list"):
+            _composition_paragraphs(malformed, "2018-03-11", 124)
+
+    def test_archive_generator_fails_closed_on_missing_or_forged_presence(self):
+        import copy
+        sys.path.insert(0, str(HISTORY.parents[1] / "scripts"))
+        from verification import generate_constitution_historical_corpus as generator
+        from archive_addresses import sentence_source_evidence
+        from reconstruct import editions
+        expected = {143: generator.archive_presence(editions())[143]}
+        valid = list(sentence_source_evidence(143))
+        lines, totals = generator.collect_rows(expected, lambda _: valid)
+        self.assertEqual(totals["sourceRows"], 1)
+        self.assertIn(".amended2018", lines[0])
+        self.assertNotIn(".enacted1982", lines[0])
+        for mutate in (
+            lambda rows: rows[0].update(present=True),
+            lambda rows: rows[-1].update(present=False, paragraphs=[]),
+            lambda rows: rows[0].update(paragraphs=copy.deepcopy(rows[-1]["paragraphs"])),
+            lambda rows: rows[-1]["paragraphs"][0].update(sentences=[]),
+            lambda rows: rows.pop(0),
+            lambda rows: rows.append(copy.deepcopy(rows[-1])),
+        ):
+            rows = copy.deepcopy(valid)
+            mutate(rows)
+            with self.assertRaises(ValueError):
+                generator.collect_rows(expected, lambda _: rows)
+
+    def test_authored_addresses_cannot_claim_absent_or_wrong_archive_source(self):
+        import copy
+        sys.path.insert(0, str(HISTORY.parents[1] / "scripts"))
+        from verification.check_sentence_sources import verify_positions
+        from archive_addresses import sentence_source_evidence
+        def authored_rows(number):
+            return [dict(article=str(number), edition=row["edition"], paragraph=p["address"],
+                         ordinal=i, quotation=q)
+                    for row in sentence_source_evidence(number) for p in row["paragraphs"]
+                    for i, q in enumerate(p["sentences"], 1)]
+        actual = authored_rows(143)
+        self.assertEqual(verify_positions(actual, {"143"}, sentence_source_evidence), (1, 1))
+        forged = copy.deepcopy(actual)
+        forged.append(dict(actual[0], edition="1982-12-04"))
+        with self.assertRaisesRegex(ValueError, "Unexpected formal sentence parents"):
+            verify_positions(forged, {"143"}, sentence_source_evidence)
+        with self.assertRaisesRegex(ValueError, "Source mismatch"):
+            verify_positions([], {"143"}, sentence_source_evidence)
+        moved = authored_rows(129)
+        verify_positions(moved, {"129"}, sentence_source_evidence)
+        wrong = copy.deepcopy(moved)
+        current = next(row for row in wrong if row["edition"] == "2018-03-11")
+        current["quotation"] = moved[0]["quotation"]
+        with self.assertRaisesRegex(ValueError, "Source mismatch"):
+            verify_positions(wrong, {"129"}, sentence_source_evidence)
+
     def test_history_driver_imports_numbered_modules_once(self):
         import tempfile
         from unittest.mock import patch
