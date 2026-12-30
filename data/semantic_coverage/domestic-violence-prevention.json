@@ -1,0 +1,146 @@
+[
+  {
+    "law_id": "cn_06_023",
+    "article": "8",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.Prevention",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.Prevention.organizing_gap_iff"
+  },
+  {
+    "law_id": "cn_06_023",
+    "article": "8",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.Prevention",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.Prevention.organizing_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_023",
+    "article": "8",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.Prevention",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.Prevention.assistance_gap_iff"
+  },
+  {
+    "law_id": "cn_06_023",
+    "article": "8",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.Prevention",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.Prevention.assistance_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_023",
+    "article": "8",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.Prevention",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.Prevention.organized_but_assistance_open"
+  },
+  {
+    "law_id": "cn_06_023",
+    "article": "8",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.Prevention",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.Prevention.local_sources"
+  },
+  {
+    "law_id": "cn_06_023",
+    "article": "9",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.Prevention",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.Prevention.support_scope_iff"
+  },
+  {
+    "law_id": "cn_06_023",
+    "article": "9",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.Prevention",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.Prevention.support_scope_excluded"
+  },
+  {
+    "law_id": "cn_06_023",
+    "article": "9",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.Prevention",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.Prevention.both_lists_remain_open"
+  },
+  {
+    "law_id": "cn_06_023",
+    "article": "9",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.Prevention",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.Prevention.service_source"
+  },
+  {
+    "law_id": "cn_06_023",
+    "article": "10",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.Prevention",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.Prevention.mediation_gap_iff"
+  },
+  {
+    "law_id": "cn_06_023",
+    "article": "10",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.Prevention",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.Prevention.mediation_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_023",
+    "article": "10",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.Prevention",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.Prevention.refusal_and_missing_consent"
+  },
+  {
+    "law_id": "cn_06_023",
+    "article": "10",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.Prevention",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.Prevention.mediation_source"
+  },
+  {
+    "law_id": "cn_06_023",
+    "article": "11",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.Prevention",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.Prevention.employer_gap_iff"
+  },
+  {
+    "law_id": "cn_06_023",
+    "article": "11",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.Prevention",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.Prevention.employer_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_023",
+    "article": "11",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.Prevention",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.Prevention.criticism_alone_and_discovery"
+  },
+  {
+    "law_id": "cn_06_023",
+    "article": "11",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.Prevention",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.Prevention.employer_source"
+  },
+  {
+    "law_id": "cn_06_023",
+    "article": "12",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.Prevention",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.Prevention.care_gap_iff"
+  },
+  {
+    "law_id": "cn_06_023",
+    "article": "12",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.Prevention",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.Prevention.care_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_023",
+    "article": "12",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.Prevention",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.Prevention.ban_iff"
+  },
+  {
+    "law_id": "cn_06_023",
+    "article": "12",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.Prevention",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.Prevention.ban_excluded"
+  },
+  {
+    "law_id": "cn_06_023",
+    "article": "12",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.Prevention",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.Prevention.care_does_not_decide_violence"
+  },
+  {
+    "law_id": "cn_06_023",
+    "article": "12",
+    "module": "CnLaw.Semantics.Social.DomesticViolence.Prevention",
+    "theorem": "CnLaw.Semantics.Social.DomesticViolence.Prevention.guardian_sources"
+  }
+]
