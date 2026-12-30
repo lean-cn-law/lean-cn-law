@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_04_053",
+    "article": "51",
+    "module": "CnLaw.Semantics.Administrative.ArmedPolice.ArmedPolice",
+    "theorem": "CnLaw.Semantics.ArmedPolice.art51_in_force_iff"
+  }
+]
