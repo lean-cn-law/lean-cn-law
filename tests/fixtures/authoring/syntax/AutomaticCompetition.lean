@@ -114,6 +114,54 @@ private def automaticMissing (w : RecordedWindow) (r : Bool) (samples : List (Ca
 #guard automaticMissing overlapping true [(pTrueQFalse,3)] == #[(`broad,`narrow)]
 #guard automaticMissing disjoint false [(pTrueQFalse,3),(pTrueQFalse,10)] == #[(`broad,`narrow)]
 
+
+-- The same executable decisions can produce a *partial* row of independently
+-- proved answers. No pair or comparison index is authored in a row.
+private def provedCase (w : RecordedWindow) (r : Bool) (facts : Case) (day : Day) :
+    CertifiedCase (roster w r) :=
+  ⟨facts,day,(List.finRange (roster w r).size).filterMap fun i =>
+    letI := candidateApplies w r i facts day
+    if ha : (roster w r)[i].applies facts day then
+      letI := candidateKnown w r i facts day true
+      if hk : (roster w r)[i].known facts day true then
+        some ⟨i,true,ha,hk⟩
+      else
+        letI := candidateKnown w r i facts day false
+        if hk : (roster w r)[i].known facts day false then
+          some ⟨i,false,ha,hk⟩
+        else none
+    else none⟩
+
+private def proofRows (w : RecordedWindow) (r : Bool) (samples : List (Case × Day)) :=
+  searchCertifiedCases (candidates := roster w r)
+    (samples.map fun (facts,day) => provedCase w r facts day)
+
+private def proofComplete (w : RecordedWindow) (r : Bool) (samples : List (Case × Day)) :=
+  coverageComplete (roster w r) (proofRows w r samples)
+
+-- Reuse exact same time, admissibility and three-valued condition test cases.
+#guard proofComplete overlapping false [(pTrueQFalse,3)]
+#guard proofComplete overlapping false [(pTrueQFalse,9)]
+#guard !(proofComplete overlapping false [(pTrueQFalse,1),(pTrueQFalse,10)])
+#guard !(proofComplete disjoint false [(pTrueQFalse,1),(pTrueQFalse,10)])
+#guard !(proofComplete overlapping false [(pTrueQUnknown,3),(pFalseQUnknown,3),(pTrueQTrue,3)])
+#guard !(proofComplete overlapping false [(notAdmitted,3)])
+#guard !(proofComplete overlapping true [(pTrueQFalse,3),(pTrueQTrue,3)])
+#guard proofComplete overlapping false [(pTrueQUnknown,3),(pTrueQFalse,0),(pTrueQFalse,3)]
+-- Two copies of the same valid case must not produce duplicate certificates.
+#guard (coverage (roster overlapping false)
+  (proofRows overlapping false [(pTrueQFalse,3),(pTrueQFalse,3)])).certified == #[(0,1)]
+example : ∀ i j : Fin (roster overlapping false).size, i < j →
+    (i.val,j.val) ∈ (coverage (roster overlapping false)
+      (proofRows overlapping false [(pTrueQFalse,3)])).certified.toList :=
+  coverageComplete_sound _ _ (by decide +kernel)
+
+-- The small projected check must imply exactly the existing typed coverage.
+example : ∀ i j : Fin (roster overlapping false).size, i < j →
+    (i.val,j.val) ∈ (coverage (roster overlapping false)
+      (proofRows overlapping false [(pTrueQFalse,3)])).certified.toList :=
+  searchCertifiedCases_complete _ _ rfl (by decide +kernel)
+
 example (f : Case) : KnownOpposite (broad.evaluate f) (narrow.evaluate f) ↔
     f.p = .established ∧ f.q = .negated := compiled_refinement_opposite_iff broad limitation f
 example (p q : FactStatus) (h : p = .established → q ≠ .negated) :

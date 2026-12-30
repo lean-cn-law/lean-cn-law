@@ -119,59 +119,35 @@ def comparisons {db : Registry Edition} {key : ProvisionId} {selected : Selected
       window socialist (fun _ c => c.criterion)
       (fun _ c => c.regimeCriterion regime)
       ⟨meaning, criteria none socialist meaning⟩ rfl rfl answer
-  let certs : Array (Certificate (candidates source Bool)) :=
-    #[Certificate.opposite
-        ⟨0, by change 0 < 3; decide⟩ ⟨1, by change 1 < 3; decide⟩ (by intro h; cases h)
-        (query none true) true true (active true) ⟨active true, dated⟩ (general none) (atDate none),
-      Certificate.opposite
-        ⟨0, by change 0 < 3; decide⟩ ⟨2, by change 2 < 3; decide⟩ (by intro h; cases h)
-        (query (some false) true) true true (active true) (active true)
-        (general (some false)) (fromFirst false),
-      Certificate.opposite
-        ⟨1, by change 1 < 3; decide⟩ ⟨2, by change 2 < 3; decide⟩ (by intro h; cases h)
-        (query (some true) true) true false ⟨active true, dated⟩ (active true)
-        (atDate (some true)) (fromFirst true)]
+  -- Each row records only independently proved answers for the same
+  -- query and instant; the generic kernel enumerates and certifies pairs.
+  -- The unknown-regime row deliberately provides no refinement judgment.
   have exactKeys := socialismReadings.candidates_keys_of_context source Bool (by decide)
-  have declaredCount : socialismReadings.keys.length = 3 := by decide
-  have exactCount : (socialismReadings.candidates (some source) Bool).size = 3 :=
-    (socialismReadings.candidates_size_of_keys (some source) Bool exactKeys).trans declaredCount
-  exact ⟨by decide, exactKeys, certs, by
-    intro i j lt
-    -- Transport only the natural-number bound, not the dependent Fin type.
-    have hi : i.val < 3 := Eq.mp (congrArg (fun n : Nat => i.val < n) exactCount) i.isLt
-    have hj : j.val < 3 := Eq.mp (congrArg (fun n : Nat => j.val < n) exactCount) j.isLt
-    change i.val < j.val at lt
-    have pairs : (i.val = 0 ∧ j.val = 1) ∨ (i.val = 0 ∧ j.val = 2) ∨
-        (i.val = 1 ∧ j.val = 2) := by omega
-    -- Coverage is the existing generic Array.map of the actual certificates.
-    -- The standard map size theorem preserves its precise length independently
-    -- of the normalization of any certificate's evidence payload.
-    have certifiedSize := coverage_certified_size
-      (socialismReadings.candidates (some source) Bool) certs
-    have certCount : certs.size = 3 := rfl
-    have certifiedCount := certifiedSize.trans certCount
-    -- Pick the actual index in the certified normalized-pair array.
-    apply Array.mem_toList_iff.mpr
-    apply Array.mem_iff_getElem.mpr
-    rcases pairs with ⟨i0,j1⟩ | ⟨i0,j2⟩ | ⟨i1,j2⟩
-    · have bound : 0 < (coverage (socialismReadings.candidates (some source) Bool) certs).certified.size := by
-        rw [certifiedCount]; decide
-      refine ⟨0, bound, ?_⟩
-      rw [coverage_certified_getElem _ _ bound]
-      change (0,1) = (i.val,j.val)
-      rw [i0,j1]
-    · have bound : 1 < (coverage (socialismReadings.candidates (some source) Bool) certs).certified.size := by
-        rw [certifiedCount]; decide
-      refine ⟨1, bound, ?_⟩
-      rw [coverage_certified_getElem _ _ bound]
-      change (0,2) = (i.val,j.val)
-      rw [i0,j2]
-    · have bound : 2 < (coverage (socialismReadings.candidates (some source) Bool) certs).certified.size := by
-        rw [certifiedCount]; decide
-      refine ⟨2, bound, ?_⟩
-      rw [coverage_certified_getElem _ _ bound]
-      change (1,2) = (i.val,j.val)
-      rw [i1,j2]⟩
+  let generalIndex := candidateIndexOfKeys (candidates source Bool) socialismReadings.keys exactKeys
+    `article1SocialismGeneral (by decide)
+  let dateIndex := candidateIndexOfKeys (candidates source Bool) socialismReadings.keys exactKeys
+    `article1SocialismAtDate (by decide)
+  let firstIndex := candidateIndexOfKeys (candidates source Bool) socialismReadings.keys exactKeys
+    `article1SocialismFromFirst (by decide)
+  let samples : List (CertifiedCase (candidates source Bool)) :=
+    [⟨query none true,true,
+      [⟨generalIndex,true,active true,general none⟩,
+       ⟨dateIndex,false,⟨active true,dated⟩,atDate none⟩]⟩,
+     ⟨query (some false) true,true,
+      [⟨generalIndex,true,active true,general (some false)⟩,
+       ⟨firstIndex,false,active true,fromFirst false⟩]⟩,
+     ⟨query (some true) true,true,
+      [⟨dateIndex,false,⟨active true,dated⟩,atDate (some true)⟩,
+       ⟨firstIndex,true,active true,fromFirst true⟩]⟩]
+  -- Reduce the projection at its exact local candidate type before transporting
+  -- the result to the canonical roster. This erases case facts and proof payloads.
+  have complete : projectedCaseCoverage socialismReadings.keys.length
+      (samples.map (CertifiedCase.indexAnswers (candidates := candidates source Bool))) = true := by
+    dsimp only [samples, List.map, CertifiedCase.indexAnswers,
+      generalIndex, dateIndex, firstIndex, candidateIndexOfKeys]
+    decide
+  exact Comparisons.fromProjectedCases (origin := origin) (roster := socialismReadings) (context := some source)
+    (by decide) exactKeys samples complete
 
 
 def checkedComparisons {db : Registry Edition} {key : ProvisionId} {selected : Selected db key}

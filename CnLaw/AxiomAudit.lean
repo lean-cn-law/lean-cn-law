@@ -366,6 +366,7 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.SourcePredicateFrame.subjectBinding_none_of_plural
 #print axioms CnLaw.Syntax.SourcePredicateFrame.subjectBindings_of_unique
 -- CnLaw.Kernel.Syntax.Reference.Competition
+#print axioms CnLaw.Syntax.NodeCompetition.coverageComplete_sound
 #print axioms CnLaw.Syntax.NodeCompetition.coverage_certified_getElem
 #print axioms CnLaw.Syntax.NodeCompetition.coverage_certified_size
 -- CnLaw.Kernel.Syntax.Reference.CompetitionConditions
@@ -385,9 +386,11 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.NodeCompetition.ratio_same_cutpoint_no_competition
 -- CnLaw.Kernel.Syntax.Reference.CompetitionSearch
 #print axioms CnLaw.Syntax.NodeCompetition.OppositeAt.not_of_disjoint
+#print axioms CnLaw.Syntax.NodeCompetition.candidateIndexOfKeys_eq
 #print axioms CnLaw.Syntax.NodeCompetition.certificateAt?_isSome
 #print axioms CnLaw.Syntax.NodeCompetition.findCertificate?_isSome
 #print axioms CnLaw.Syntax.NodeCompetition.no_opposition_of_complete_applicable_samples
+#print axioms CnLaw.Syntax.NodeCompetition.searchCertifiedCases_complete
 -- CnLaw.Kernel.Syntax.Source.Article
 #print axioms CnLaw.Syntax.RetainedSource.addressInWindows_compiled
 #print axioms CnLaw.Syntax.RetainedSource.constantModelKnown_eq_selected

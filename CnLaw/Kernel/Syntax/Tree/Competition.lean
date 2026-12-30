@@ -156,6 +156,35 @@ def Comparisons.fromSearch {origin : Cursor s} {roster : Readings}
   ⟨valid,exactKeys,NodeCompetition.searchCertificates
     (candidates := roster.candidates context T) samples decision,complete⟩
 
+
+/-- The same source-bound comparison bundle, built from partial proved cases
+rather than caller-enumerated pairs. The computed coverage must be complete;
+no failed search or missing known answer establishes a legal conclusion. -/
+def Comparisons.fromCertifiedCases {origin : Cursor s} {roster : Readings}
+    {context : Option LawSource.SourceText}
+    (valid : roster.valid = true)
+    (exactKeys : ((roster.candidates context T).map (·.key)).toList = roster.keys)
+    (cases : List (NodeCompetition.CertifiedCase (roster.candidates context T)))
+    (complete : NodeCompetition.coverageComplete (roster.candidates context T)
+      (NodeCompetition.searchCertifiedCases cases) = true) :
+    Comparisons origin roster context T :=
+  ⟨valid,exactKeys,NodeCompetition.searchCertifiedCases cases,
+    NodeCompetition.coverageComplete_sound _ _ complete⟩
+
+/-- The same constructor with a source-independent coverage proof over the
+exact ordered roster and the actual proved cases. -/
+def Comparisons.fromProjectedCases {origin : Cursor s} {roster : Readings}
+    {context : Option LawSource.SourceText}
+    (valid : roster.valid = true)
+    (exactKeys : ((roster.candidates context T).map (·.key)).toList = roster.keys)
+    (cases : List (NodeCompetition.CertifiedCase (roster.candidates context T)))
+    (complete : NodeCompetition.projectedCaseCoverage roster.keys.length
+      (cases.map NodeCompetition.CertifiedCase.indexAnswers) = true) :
+    Comparisons origin roster context T :=
+  ⟨valid,exactKeys,NodeCompetition.searchCertifiedCases cases,
+    NodeCompetition.searchCertifiedCases_complete cases _
+      (roster.candidates_size_of_keys context T exactKeys) complete⟩
+
 structure Competition (c : Cursor s) (t : Type) where
   private mk ::
   roster : Readings
