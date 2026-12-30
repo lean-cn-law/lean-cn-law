@@ -146,7 +146,7 @@ theorem art223_para2_elements_edges :
        "依照前款的规定处罚"
      methods := [.literal, .systematic]
      conclusion := "第223条第1款构成要件成立或第2款构成要件成立（三值强 Kleene 析取）的，依第1款的规定处罚（处三年以下有期徒刑或者拘役，并处或者单处罚金）；两款均不成立的不适用。"
-     scopeNote := "只核第223条两款情形的处罚适用判定（第1款 ∧ 第2款的三值析取）；罚金数额、拘役与宣告刑裁量不在本模型。"
+     scopeNote := "只核第223条两款情形的处罚适用判定（第1款 ∨ 第2款的三值析取）；罚金数额、拘役与宣告刑裁量不在本模型。"
      externalFacts := ["第223条第1款构成要件是否成立，第223条第2款构成要件是否成立。"] },
    fun f => f.para1Established.or f.para2Established⟩
 

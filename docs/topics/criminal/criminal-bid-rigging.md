@@ -9,6 +9,7 @@
 - [《中华人民共和国刑法》](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html)（2023-12-29 修正，2024-03-01 施行，`cn_08_001`）第二百二十三条；辅助法源为第四十五条（有期徒刑期限）与第九十九条（以上、以下、以内包括本数）。
 - 与同节其他条文不重复。
 - 未纳入：“投标人”“相互串通投标报价”“损害招标人或者其他投标人利益”“情节严重”“与招标人串通投标”“损害国家、集体、公民的合法利益”的认定，拘役、罚金数额的裁量、自首立功、数罪并罚与宣告刑裁量。
+- 第231条规定的单位犯罪及其对直接负责的主管人员和其他直接责任人员的处罚不在本专题范围内。
 
 ## 模型核到的边界
 
@@ -38,6 +39,6 @@
 - `lake build CnLaw.Semantics.Criminal.GeneralProvisions.BidRiggingCrime`：通过。
 - `python scripts/check_semantics_conformance.py --base origin/main`：本模块 0 项架构问题。
 - 每个模型均给出 `.established` 与 `.negated` 双充要刻画（`*_negated_iff`），二者合起来穷尽三值。
-- `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/BidRiggingCrime.lean --check-downstream --fail-on-survived`：生成 24 个候选（24 有效、0 无效），拦截 24/24（100%），存活 0 个。
+- [提交 `4b5bde48` 的 CI 变异测试](https://github.com/lean-cn-law/lean-cn-law/actions/runs/52705893038/job/163116114456)生成 43 个候选，抽测 6 个，全部被证明拦截。
 - 公开定理的 `#print axioms` 仅使用 `propext`、`Classical.choice`、`Quot.sound`。
 - 全部引文逐字核对自 `corpus/national/cn_08_001/articles/第223条.md`、`第045条.md`、`第099条.md`；全国覆盖登记见 [`data/semantic_coverage/criminal-bid-rigging.json`](../../../data/semantic_coverage/criminal-bid-rigging.json)。

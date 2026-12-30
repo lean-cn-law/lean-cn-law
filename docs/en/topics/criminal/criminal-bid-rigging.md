@@ -9,6 +9,7 @@ Article 223 of the Criminal Law provides: where bidders collude with each other 
 - [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 223; supporting sources are Article 45 (term of fixed-term imprisonment) and Article 99 (above, below and within include the number itself).
 - Distinct from the other articles of the same section; no duplication.
 - Not covered: the assessment of “bidder”, “colludes with each other on bid quotations”, “harms the interests of the tenderer or other bidders”, “circumstances serious”, “colludes with the tenderer in bidding” and “harms the lawful interests of the State, the collective or citizens”; criminal detention; the discretion over fine amounts; surrender, meritorious service, combined punishment for several crimes and sentencing discretion.
+- This topic excludes offenses committed by units under Article 231 and the penalties it prescribes for directly responsible managers and other directly responsible personnel.
 
 ## Boundaries proved by the model
 
@@ -38,6 +39,6 @@ Article 223 of the Criminal Law provides: where bidders collude with each other 
 - `lake build CnLaw.Semantics.Criminal.GeneralProvisions.BidRiggingCrime`: passed.
 - `python scripts/check_semantics_conformance.py --base origin/main`: 0 structural issues for this module.
 - Every model carries both `.established` and `.negated` characterizations (`*_negated_iff`), which together exhaust the three values.
-- `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/BidRiggingCrime.lean --check-downstream --fail-on-survived`: 24 candidates generated (24 valid, 0 invalid), killed 24/24 (100%), 0 survivors.
+- [CI mutation testing on commit `4b5bde48`](https://github.com/lean-cn-law/lean-cn-law/actions/runs/52705893038/job/163116114456) generated 43 candidates and sampled 6. The proofs caught all 6.
 - `#print axioms` on the public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
 - All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第223条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-bid-rigging.json`](../../../../data/semantic_coverage/criminal-bid-rigging.json).
