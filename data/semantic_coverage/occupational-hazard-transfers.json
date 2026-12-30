@@ -1,0 +1,122 @@
+[
+  {
+    "law_id": "cn_06_015",
+    "article": "30",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.dealing_breach_iff"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "30",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.dealing_breach_excluded"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "30",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.import_without_use"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "30",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.dealing_source"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "31",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.transfer_breach_iff"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "31",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.transfer_breach_excluded"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "31",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.acceptance_breach_iff"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "31",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.acceptance_breach_excluded"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "31",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.separate_acts"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "31",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.shared_protection_boundary"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "31",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.transfer_and_open_acceptance"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "31",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.assignment_sources"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "32",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.specific_hazard_iff"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "32",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.specific_hazard_excluded"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "32",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.knowledge_gap_iff"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "32",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.knowledge_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "32",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.consequence_liability_iff"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "32",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.consequence_liability_excluded"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "32",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.knowledge_and_concealment"
+  },
+  {
+    "law_id": "cn_06_015",
+    "article": "32",
+    "module": "CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers",
+    "theorem": "CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.adoption_sources"
+  }
+]

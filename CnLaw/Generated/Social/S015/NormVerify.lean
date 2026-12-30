@@ -4,6 +4,7 @@ import CnLawNormVerify.Adapter
 import CnLaw.Semantics.Social.OccupationalDisease.PreventionDiagnosis
 import CnLaw.Semantics.Social.OccupationalDisease.Diagnosis
 import CnLaw.Semantics.Social.OccupationalDisease.ProcedurePeriods
+import CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers
 import CnLawNational.N.Social.S015
 import CnLawNational.S.Social.S015
 
@@ -47,6 +48,16 @@ def NormSemanticsPilot.snapshot_cn_06_015 : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_06_015","2018-12-29",26,0,"4","发现工作场所职业病危害因素不符合国家职业卫生标准和卫生要求时，用人单位应当立即采取相应治理措施，仍然达不到国家职业卫生标准和卫生要求的，必须停止存在职业病危害因素的作业；职业病危害因素经治理后，符合国家职业卫生标准和卫生要求的，方可重新作业。"],"owners":["CnLaw.Semantics.Social.OccupationalDisease.PreventionDiagnosis"],"spans":[[0,47],[48,84],[85,121]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_06_015","2018-12-29",26,0,"4","职业病危害因素经治理后，符合国家职业卫生标准和卫生要求的，方可重新作业。"],"owners":["CnLaw.Semantics.Social.OccupationalDisease.PreventionDiagnosis"],"spans":[[0,36]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_015","2018-12-29",30,0,"1","任何单位和个人不得生产、经营、进口和使用国家明令禁止使用的可能产生职业病危害的设备或者材料。"],"owners":["CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers"],"spans":[[0,45]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_015","2018-12-29",31,0,"1","不具备职业病防护条件的单位和个人不得接受产生职业病危害的作业。"],"owners":["CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers"],"spans":[[0,30]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_015","2018-12-29",31,0,"1","任何单位和个人不得将产生职业病危害的作业转移给不具备职业病防护条件的单位和个人。"],"owners":["CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers"],"spans":[[0,39]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_015","2018-12-29",32,0,"1","对有职业病危害的技术、工艺、设备、材料隐瞒其危害而采用的，对所造成的职业病危害后果承担责任。"],"owners":["CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers"],"spans":[[0,45]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_015","2018-12-29",32,0,"1","用人单位对采用的技术、工艺、设备、材料，应当知悉其产生的职业病危害"],"owners":["CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers"],"spans":[[0,33]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_06_015","2018-12-29",33,0,"1","不得隐瞒或者欺骗。"],"owners":["CnLaw.Semantics.Social.OccupationalDisease.PreventionDiagnosis"],"spans":[[0,9]],"unmappedClauses":[]}
 
@@ -788,4 +799,44 @@ def NormSemanticsPilot.snapshot_cn_06_015 : CnLawNormVerify.Snapshot :=
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.OccupationalDiseaseProcedure.art49p2BurdenNorm
     CnLaw.Semantics.OccupationalDiseaseProcedure.art49p2BurdenNormProjection
+    NormSemanticsPilot.snapshot_cn_06_015)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers","key":["cn_06_015","2018-12-29",31,0,"1","任何单位和个人不得将产生职业病危害的作业转移给不具备职业病防护条件的单位和个人。","List CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.HazardRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.outboundClause
+    CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.outboundProjection
+    NormSemanticsPilot.snapshot_cn_06_015)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers","key":["cn_06_015","2018-12-29",32,0,"1","对有职业病危害的技术、工艺、设备、材料隐瞒其危害而采用的，对所造成的职业病危害后果承担责任。","List CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.HazardRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.consequenceClause
+    CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.consequenceProjection
+    NormSemanticsPilot.snapshot_cn_06_015)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers","key":["cn_06_015","2018-12-29",30,0,"1","任何单位和个人不得生产、经营、进口和使用国家明令禁止使用的可能产生职业病危害的设备或者材料。","List CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.HazardRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.prohibitedClause
+    CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.prohibitedProjection
+    NormSemanticsPilot.snapshot_cn_06_015)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers","key":["cn_06_015","2018-12-29",32,0,"1","用人单位对采用的技术、工艺、设备、材料，应当知悉其产生的职业病危害","List CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.HazardRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.awarenessClause
+    CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.awarenessProjection
+    NormSemanticsPilot.snapshot_cn_06_015)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers","key":["cn_06_015","2018-12-29",31,0,"1","不具备职业病防护条件的单位和个人不得接受产生职业病危害的作业。","List CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.HazardRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.inboundClause
+    CnLaw.Semantics.Social.OccupationalDisease.ProhibitedInputsAndTransfers.inboundProjection
     NormSemanticsPilot.snapshot_cn_06_015)
