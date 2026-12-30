@@ -133,6 +133,17 @@ private def Cursor.governingPredicateProjection (c : Cursor s) : Bool :=
   [.lex .VERB,.lex .ADJ].contains g.category && !g.adjunction &&
     [none,some UD.DepRel.conj].contains g.dependency
 
+/-- A modified adjective projection may express an actual predicate with
+its own oblique or object, unlike a lexical attributive adjective. A
+malformed prospective complement still selects the checked path and
+must not fall through as a nominal qualifier. -/
+def Cursor.predicativeAdjectiveModifier (c : Cursor s) : Bool :=
+  let g := c.node.row.grammar
+  g.category == .lex .ADJ && g.adjunction && g.dependency == some .amod &&
+    (c.children.getD []).any fun child =>
+      let h := child.node.row.grammar
+      h.category == .lex .ADP || [some UD.DepRel.obj,some .obl].contains h.dependency
+
 /-- A lexical ADJ can be the actual predicate of a verbal projection with
 its own object, or the unique adjective head of a real sentential
 predicate projection. An adjectival qualifier or unattached adjective
@@ -148,6 +159,11 @@ def Cursor.predicativeLeaf (c : Cursor s) : Bool := Id.run do
   if head == .lex .VERB then
     unless (parent.role .obj).isSome do return false
   else if head == .lex .ADJ then
+    if parent.predicativeAdjectiveModifier then
+      let heads := parts.filter fun p => p.node.children.isEmpty &&
+        p.node.row.grammar.category == .lex .ADJ &&
+        p.node.row.grammar.dependency.isNone && !p.node.row.grammar.adjunction
+      return heads.map (·.id) == [c.id]
     unless parent.governingPredicateProjection do return false
     -- Only transparent/actual adjective projections can reach an S.
     -- A nominal owner or a modifier-bearing adjectival attachment is not
@@ -178,6 +194,7 @@ private structure PredicatePathResult (s : Selected db key) where
   distributed : List (Cursor s)
   controller : Option (Cursor s × Cursor s)
   obliques : List (Cursor s)
+  roleNodes : List (Cursor s)
 
 /-- Start at the named verbal leaf. Stop at the first clause. A local
 object overrides an inherited one. An attachment or subordinate event
@@ -194,6 +211,7 @@ private def predicatePath (verb : Cursor s)
   let mut modal : Option (Cursor s) := none
   let mut scopes := []
   let mut obliques := []
+  let mut roleNodes := []
   for _ in [verb.id:s.record.tree.index.nodes.size] do
     let g := current.node.row.grammar
     if g.dependency == some .xcomp then
@@ -209,7 +227,7 @@ private def predicatePath (verb : Cursor s)
           let some actor := clause.role .nsubj | throw .missingEvidence
           pure (some actor)
         else pure none
-      return ⟨subject,object,modal,scopes.reverse,some (prep,body),obliques.reverse⟩
+      return ⟨subject,object,modal,scopes.reverse,some (prep,body),obliques.reverse,roleNodes.reverse⟩
     unless current.governingPredicateProjection &&
         (g.category == .lex .VERB || verb.node.row.grammar.category == .lex .ADJ) do throw .wrongSource
     if current.annotatedModal then
@@ -271,6 +289,13 @@ private def predicatePath (verb : Cursor s)
             continue
       if attachment.any (fun choice => choice.host.id == part.id &&
           !(choice.target.node.start ≤ verb.id && verb.id ≤ choice.target.id)) then continue
+      -- Retain only actual local or explicitly distributed role nodes.
+      -- Same-role untyped material may coexist, but equal typed values at
+      -- distinct nodes must remain distinct occurrences.
+      if label.dependency.any (fun role => [UD.DepRel.advmod,.amod,.obl].contains role) then
+        let shared := governingHosts.length > 1
+        if !shared || (label.adjunction && label.distribution == .distributive) then
+          roleNodes := part :: roleNodes
       if retainObliques && label.dependency == some .obl then
         let shared := parts.any (fun p => p.governingPredicateProjection &&
           p.node.row.grammar.dependency == some .conj)
@@ -312,14 +337,14 @@ private def predicatePath (verb : Cursor s)
       if let some governor := governingModal parent then
         if modal.isSome then throw .conflict
         modal := some governor.operator
-      return ⟨(if controlled.isSome then controlled else subject),object,modal,scopes.reverse,none,obliques.reverse⟩
+      return ⟨(if controlled.isSome then controlled else subject),object,modal,scopes.reverse,none,obliques.reverse,roleNodes.reverse⟩
     if atBoundary then
       if parts.any (·.node.row.grammar.dependency == some .csubj) then throw .wrongSource
       let subject ← match actors with
         | [] => pure none
         | [actor] => pure (some actor)
         | _ => throw .conflict
-      return ⟨subject,object,modal,scopes.reverse,none,obliques.reverse⟩
+      return ⟨subject,object,modal,scopes.reverse,none,obliques.reverse,roleNodes.reverse⟩
     current := parent
   throw .invalidTree
 
@@ -347,6 +372,7 @@ structure PredicateContent (s : Selected db key) where
   modal : Option (Cursor s)
   distributed : List (Cursor s)
   obliques : List (Cursor s)
+  roleNodes : List (Cursor s)
 
 /-- A requested alternative must be supported by this selected source.
 Missing or unsupported keys do not fall back to the default. -/
@@ -355,7 +381,31 @@ def Cursor.predicateContentFor (verb : Cursor s) (choice : Option Lean.Name) :
   let scope ← s.predicateAttachment choice
   let p ← predicatePath verb none true scope true
   unless p.controller.isNone do throw .wrongSource
-  return ⟨verb,p.subject,p.object,p.modal,p.distributed,p.obliques⟩
+  return ⟨verb,p.subject,p.object,p.modal,p.distributed,p.obliques,p.roleNodes⟩
+
+/-- Typed role endpoint(s) from the same selected predicate path. A phrasal
+role may carry its own payload or an immediate lexical payload of its category;
+do not search nested clauses or another predicate for a matching value. -/
+def PredicateContent.roleMeanings (frame : PredicateContent s) (role : UD.DepRel)
+    (accept : SourceAtomicMeaning → Bool) : List (Cursor s × SourcePayloadBinding) :=
+  (frame.roleNodes.filter (·.node.row.grammar.dependency == some role)).flatMap fun node =>
+    let sources := node :: ((node.children.getD []).filter fun child =>
+      child.node.children.isEmpty &&
+      child.node.row.grammar.category == node.node.row.grammar.category &&
+      child.node.row.grammar.dependency.isNone)
+    sources.flatMap fun source =>
+      ((source.node.row.value.getD []).filter fun binding =>
+        binding.meaning.any accept).map (fun binding => (source,binding))
+
+/-- Unrelated meanings do not mask a requested role; duplicate actual matching
+occurrences are ambiguous even if their value is identical. -/
+def PredicateContent.uniqueRoleMeaning (frame : PredicateContent s) (role : UD.DepRel)
+    (accept : SourceAtomicMeaning → Bool) :
+    Except Failure (Option (Cursor s × SourcePayloadBinding)) :=
+  match frame.roleMeanings role accept with
+  | [] => .ok none
+  | [value] => .ok (some value)
+  | _ => .error .conflict
 
 /-- A named owning predicate phrase identifies one actual lexical predicate.
 The resolved source still supplies external arguments. Do not choose the
@@ -917,6 +967,19 @@ def Cursor.relativePredications (clause : Cursor s) : Except Failure (List (Embe
   -- A missing expressed participant is not the host's participant.
   if g.dependency == some .acl && g.category == .lex .VERB && clause.node.children.isEmpty then
     return [⟨clause,clause,none,none,[],[]⟩]
+  if clause.predicativeAdjectiveModifier then
+    let some parts := clause.children | throw .invalidTree
+    let [head] := parts.filter Cursor.governingPredicateProjection | throw .conflict
+    unless head.predicativeLeaf do throw .wrongSource
+    unless parts.all (fun part => part.id == head.id ||
+        (part.node.row.grammar.dependency == some .obl &&
+          (if part.node.row.grammar.adjunction then (part.adposition .obl).isSome
+           else [.lex .NOUN,.lex .PROPN,.lex .PRON,.lex .NUM].contains part.node.row.grammar.category)) ||
+        part.node.row.grammar.dependency == some .obj ||
+        part.node.row.grammar.dependency == some .advmod) do throw .wrongSource
+    let [frame] ← (← embeddedMembers clause).mapM (embeddedAt clause) | throw .conflict
+    unless frame.subject.isNone && (frame.object.isSome || !frame.obliques.isEmpty) do throw .missingEvidence
+    return [frame]
   unless g.adjunction && g.dependency == some .acl &&
       [PhraseStructure.Cat.S,.lex .VERB].contains g.category do throw .wrongSource
   (← embeddedMembers clause).mapM (embeddedAt clause)

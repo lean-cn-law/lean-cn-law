@@ -645,7 +645,8 @@ private def PreparedNominalRelative.membershipEdges (p : PreparedNominalRelative
       frame.obliques.isEmpty do throw .wrongSource
   let action ← frame.predicate.objectOccurrence
   let manner ← frame.predicate.lexicalMannerEdges
-  return ⟨p.governor.occurrence,p.attachment.id,.acl,action,none⟩ :: manner
+  let some role := p.attachment.node.row.grammar.dependency | throw .wrongSource
+  return ⟨p.governor.occurrence,p.attachment.id,role,action,none⟩ :: manner
 
 structure PreparedNominalQualifications (s : Selected db key) (Identity : Type) where
   nominal : List (SourceQualificationOccurrence Identity)
@@ -667,7 +668,7 @@ private def nominalQualificationEdgesUsing {α : Type}
   | 0 => throw .invalidTree
   | n+1 =>
     let some relation := c.node.row.grammar.dependency | throw .wrongSource
-    if relation == .acl then
+    if relation == .acl || c.predicativeAdjectiveModifier then
       let some owner := Cursor.at? s governor | throw .invalidTree
       let actual ← read owner
       let frames ← c.relativePredications

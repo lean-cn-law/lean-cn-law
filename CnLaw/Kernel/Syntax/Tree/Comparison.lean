@@ -1,4 +1,4 @@
-import CnLaw.Kernel.Syntax.Tree.Qualification
+import CnLaw.Kernel.Syntax.Tree.Enumeration
 
 /-! A conditional comparison has actual subject occurrences, an observed
 comparison premise, and a separately observed result. Both comparisons
@@ -107,18 +107,6 @@ structure ScopedNominalComparison (s : Selected db key) where
   fields : List SourceObjectOccurrence
   extent : CnLaw.Interpretation.EnumerationExtent
 
-/-- Follow only the single actual nominal modifier chain until an
-explicit coordination supplies members. Do not search arbitrary leaves. -/
-private def Cursor.enumeratedModifier (root : Cursor s) : Except Failure (List (Cursor s)) := do
-  let mut current := root
-  for _ in [:root.id-root.node.start+1] do
-    if let some group := current.projectedGroup then
-      unless group.modifiers.isEmpty do throw .missingEvidence
-      return group.members
-    let some next ← current.nominalModifier .nmod | throw .missingField
-    current := next
-  throw .invalidTree
-
 def Predication.scopedNominalComparison [DecidableEq E] (frame : Predication s) :
     Except Failure (ScopedNominalComparison s) := do
   unless frame.modality == some .right do throw .wrongSource
@@ -134,17 +122,12 @@ def Predication.scopedNominalComparison [DecidableEq E] (frame : Predication s) 
   let some host := frame.subject.parent? | throw .wrongSource
   let some scope := host.role .advmod | throw .missingField
   let some (_,range) := scope.adposition .obl | throw .wrongSource
-  let rangeHead ← (← range.nominalHead).objectOccurrence
+  let listed ← range.enumeration
   let determinations ← range.nominalDependents (· == .det)
   let [quantifier] := determinations.filterMap (fun c => c.binding.bind (·.meaning) |>.bind fun v => match v with
     | .quantifier k => some k | _ => none) | throw .missingField
-  let [extent] := determinations.filterMap (fun c => c.binding.bind (·.meaning) |>.bind fun v => match v with
-    | .enumerationExtent k => some k | _ => none) | throw .missingField
   unless quantifier == .universal do throw .wrongSource
-  let members ← range.enumeratedModifier
-  let fields ← members.mapM fun m => do (← m.nominalHead).objectOccurrence
-  unless !fields.isEmpty && (fields.map (·.identity)).Nodup do throw .conflict
-  return ⟨frame,holder,holderQualifications,head,relation,reference,rangeHead,fields,extent⟩
+  return ⟨frame,holder,holderQualifications,head,relation,reference,listed.scope,listed.members,listed.extent⟩
 
 structure ScopedComparisonDemand (T : Type) where
   private mk ::
@@ -155,11 +138,12 @@ structure ScopedComparisonDemand (T : Type) where
 
 def ScopedNominalComparison.demands (c : ScopedNominalComparison s) (event : T)
     (person domain : ObjectId) : ScopedComparisonDemand T :=
-  let listed := c.fields.any (·.identity == domain)
-  let inclusion := if listed || c.extent == .exhaustive then none else
+  let disposition := enumerationDisposition c.extent c.fields domain
+  let inclusion := if disposition == .observe then
     some (⟨s.record.site,c.range.occurrence,event,.association person c.range.identity domain⟩ : FactKey T)
+    else none
   ⟨⟨s.record.site,c.holder.occurrence,event,.qualifiedMembership person c.holder c.holderQualifications⟩,
-    inclusion,!listed && c.extent == .exhaustive,
+    inclusion,disposition == .excluded,
     ⟨s.record.site,c.relation.occurrence,event,.qualifiedRelation person c.relation.identity c.reference.identity domain⟩⟩
 
 def ScopedComparisonDemand.assess [DecidableEq T] (c : ScopedComparisonDemand T)

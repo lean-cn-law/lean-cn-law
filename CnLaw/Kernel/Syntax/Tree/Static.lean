@@ -200,49 +200,423 @@ private abbrev Exports (E : Type) := Std.TreeMap Lean.Name (List (Export E)) Lea
 private def Interval.intersect (w v : Interval) : Interval :=
   ⟨max w.first v.first, min w.last v.last⟩
 
-/-- Visit static rows once, right to left. A parent precedes its children
-in this traversal, so every export receives the intersection of its own
-and its ancestors' windows. No edition trees are forced. -/
+private abbrev PendingDeclarations := List (Interval × Nat)
+private abbrev DeclarationTables (E : Type) := Definitions × Exports E × Scopes
+
+/-- One original declaration-geometry step. The map payload has no bearing
+on whether a parent/child window is valid. -/
+private def declarationGeometry (pending : PendingDeclarations) (r : TimedRow Label Bindings) :
+    Except Failure (PendingDeclarations × Interval) := do
+  let (parent,count) :: rest := pending | throw .invalidTree
+  let pending := if count == 1 then rest else (parent,count-1) :: rest
+  let active := r.window.map parent.intersect |>.getD parent
+  if let .branch n := r.row.shape then
+    if n == 0 then throw .invalidTree
+    return ((active,n) :: pending,active)
+  return (pending,active)
+
+/-- The same pending-tree traversal is used for the actual table builder and
+its proof projections. Geometry is checked before each payload update. -/
+private def declarationWalk {S : Type} (visit : S → TimedRow Label Bindings → Interval → S)
+    (pending : PendingDeclarations) (state : S) (rows : List (TimedRow Label Bindings)) :
+    Except Failure (PendingDeclarations × S) :=
+  forIn rows (pending,state) fun row (todo,current) => do
+    let (next,active) ← declarationGeometry todo row
+    return .yield (next,visit current row active)
+
+private theorem declarationWalk_cons {S : Type}
+    (visit : S → TimedRow Label Bindings → Interval → S)
+    (pending : PendingDeclarations) (state : S)
+    (row : TimedRow Label Bindings) (rows : List (TimedRow Label Bindings)) :
+    declarationWalk visit pending state (row :: rows) =
+      (declarationGeometry pending row >>= fun (next,active) =>
+        declarationWalk visit next (visit state row active) rows) := by
+  simp only [declarationWalk, List.forIn_cons]
+  cases declarationGeometry pending row; rfl; rfl
+
+/-- A local projection commutes with this actual checked traversal. It is
+therefore possible to prove one declaration-name lookup without reducing
+unrelated map entries or introducing a second syntax parser. -/
+private theorem declarationWalk_project {S T : Type}
+    (visit : S → TimedRow Label Bindings → Interval → S)
+    (visitProjected : T → TimedRow Label Bindings → Interval → T) (projection : S → T)
+    (commutes : ∀ state row active, projection (visit state row active) =
+      visitProjected (projection state) row active)
+    (pending : PendingDeclarations) (state : S) (rows : List (TimedRow Label Bindings)) :
+    (declarationWalk visit pending state rows).map (fun (todo,current) => (todo,projection current)) =
+      declarationWalk visitProjected pending (projection state) rows := by
+  induction rows generalizing pending state with
+  | nil => rfl
+  | cons row rest ih =>
+    simp only [declarationWalk_cons]
+    cases h : declarationGeometry pending row with
+    | error issue => rfl
+    | ok pair =>
+      obtain ⟨next,active⟩ := pair
+      simp only [bind, Except.bind]
+      rw [ih, commutes]
+
+private inductive DeclarationEvent where
+  | export (name : Lean.Name)
+  | binding (name : Lean.Name) (value : Definition)
+
+/-- Events are facts of one actual row, in the same old update order. The
+production fold consumes them too; this is not a second legal parser. -/
+private def declarationEvents (r : TimedRow Label Bindings) : List DeclarationEvent :=
+  r.row.exports.map DeclarationEvent.export ++
+    (r.row.value.getD []).filterMap (fun binding =>
+      binding.declaration.map fun name => .binding name (.atom binding)) ++
+    r.row.grammar.references.filterMap (fun link =>
+      match link with | .alias name target view => some (.binding name (.alias target view)) | _ => none) ++
+    (match r.row.grammar.references.filterMap (fun link =>
+        match link with | .exported name => some name | _ => none) with
+      | [term] => r.row.names.filterMap fun name =>
+        if !((r.row.value.getD []).any (·.declaration == some name)) &&
+            !(r.row.grammar.references.any fun l => match l with
+              | .alias localKey .. => localKey == name | _ => false) then
+          some (.binding name (.citation name term))
+        else none
+      | _ => [])
+
+private def declarationAdd (a : Article E Label Bindings) (key : ProvisionId) (active : Interval)
+    (tables : DeclarationTables E) (event : DeclarationEvent) : DeclarationTables E :=
+  match event with
+  | .binding name value => (tables.1.addBinding key a.symbols name value,tables.2)
+  | .export name =>
+    let entry : Export E := ⟨key,name,a.domain,active⟩
+    let exports := tables.2.1.insert name (entry :: tables.2.1.getD name [])
+    let exports := if !a.symbols.isAnonymous && !a.symbols.isPrefixOf name then
+        let qualified := a.symbols ++ name
+        exports.insert qualified (entry :: exports.getD qualified [])
+      else exports
+    (tables.1,exports,tables.2.2)
+
+private def declarationVisit (a : Article E Label Bindings) (key : ProvisionId)
+    (tables : DeclarationTables E) (r : TimedRow Label Bindings) (active : Interval) :
+    DeclarationTables E :=
+  (declarationEvents r).foldl (declarationAdd a key active) tables
+
+private theorem foldl_projection {S T A : Type} (step : S → A → S) (stepP : T → A → T)
+    (projection : S → T) (commutes : ∀ s x, projection (step s x) = stepP (projection s) x)
+    (initial : S) (rows : List A) :
+    projection (rows.foldl step initial) = rows.foldl stepP (projection initial) := by
+  induction rows generalizing initial with
+  | nil => rfl
+  | cons first rest ih =>
+    simp only [List.foldl_cons, ih, commutes]
+
+-- For a queried name, only inserts whose comparator declares the same key can
+-- affect its old value. This is the exact TreeMap lookup specification.
+private def prependAt {A : Type} (written needle : Lean.Name) (new : A) (old : List A) :=
+  if Lean.Name.cmp written needle = .eq then new :: old else old
+
+-- The actual Name.cmp is a transparent prefix-first lexicographic
+-- comparator. Supply its missing elementary laws locally; no alternative
+-- comparator, mathematical library, or unchecked assumption is introduced.
+private theorem nameCmp_eq_iff : ∀ {a b : Lean.Name}, Lean.Name.cmp a b = .eq ↔ a = b
+  | .anonymous, b => by cases b <;> simp [Lean.Name.cmp]
+  | a, .anonymous => by cases a <;> simp [Lean.Name.cmp]
+  | .num .., .str .. => by simp [Lean.Name.cmp]
+  | .str .., .num .. => by simp [Lean.Name.cmp]
+  | .num p i, .num q j => by
+    simp only [Lean.Name.cmp]
+    split <;> simp_all [nameCmp_eq_iff]
+  | .str p i, .str q j => by
+    simp only [Lean.Name.cmp]
+    split <;> simp_all [nameCmp_eq_iff]
+
+private theorem nameCmp_swap : ∀ a b : Lean.Name, Lean.Name.cmp a b = (Lean.Name.cmp b a).swap
+  | .anonymous, b => by cases b <;> rfl
+  | a, .anonymous => by cases a <;> rfl
+  | .num .., .str .. => rfl
+  | .str .., .num .. => rfl
+  | .num p i, .num q j => by
+    simp only [Lean.Name.cmp]
+    rw [nameCmp_swap p q]
+    cases Lean.Name.cmp q p
+    · rfl
+    · exact Std.OrientedOrd.eq_swap
+    · rfl
+  | .str p i, .str q j => by
+    simp only [Lean.Name.cmp]
+    rw [nameCmp_swap p q]
+    cases Lean.Name.cmp q p
+    · rfl
+    · exact Std.OrientedOrd.eq_swap
+    · rfl
+
+private def nameLex {A : Type} [Ord A] (p q : Lean.Name) (x y : A) : Ordering :=
+  match Lean.Name.cmp p q with
+  | .eq => compare x y
+  | other => other
+
+private theorem nameLex_le_trans {A : Type} [Ord A] [Std.TransOrd A]
+    (p q r : Lean.Name) (x y z : A)
+    (prefixTrans : (Lean.Name.cmp p q).isLE → (Lean.Name.cmp q r).isLE → (Lean.Name.cmp p r).isLE)
+    (left : (nameLex p q x y).isLE) (right : (nameLex q r y z).isLE) :
+    (nameLex p r x z).isLE := by
+  cases pq : Lean.Name.cmp p q with
+  | eq =>
+    have same := nameCmp_eq_iff.mp pq
+    subst q
+    have self : Lean.Name.cmp p p = .eq := nameCmp_eq_iff.mpr rfl
+    cases pr : Lean.Name.cmp p r with
+    | eq =>
+      simp [nameLex, self, pr] at left right ⊢
+      exact Std.TransOrd.isLE_trans left right
+    | lt => simp [nameLex, pr]
+    | gt => simp [nameLex, pr] at right
+  | lt =>
+    cases qr : Lean.Name.cmp q r with
+    | eq =>
+      have same := nameCmp_eq_iff.mp qr
+      subst r
+      simp [nameLex, pq]
+    | lt =>
+      have le : (Lean.Name.cmp p r).isLE := prefixTrans (by simp [pq]) (by simp [qr])
+      have ne : Lean.Name.cmp p r ≠ .eq := by
+        intro equal
+        have same := nameCmp_eq_iff.mp equal
+        subst r
+        rw [nameCmp_swap p q, qr] at pq
+        contradiction
+      cases pr : Lean.Name.cmp p r <;> simp_all [nameLex]
+    | gt => simp [nameLex, qr] at right
+  | gt => simp [nameLex, pq] at left
+
+private theorem nameCmp_le_trans : ∀ a b c : Lean.Name,
+    (Lean.Name.cmp a b).isLE → (Lean.Name.cmp b c).isLE → (Lean.Name.cmp a c).isLE
+  | .anonymous, b, c => by cases b <;> cases c <;> simp [Lean.Name.cmp]
+  | .num .., .anonymous, c => by cases c <;> simp [Lean.Name.cmp]
+  | .str .., .anonymous, c => by cases c <;> simp [Lean.Name.cmp]
+  | .num .., .num .., .anonymous => by simp [Lean.Name.cmp]
+  | .num .., .str .., .anonymous => by simp [Lean.Name.cmp]
+  | .str .., .num .., .anonymous => by simp [Lean.Name.cmp]
+  | .str .., .str .., .anonymous => by simp [Lean.Name.cmp]
+  | .num .., .num .., .str .. => by simp [Lean.Name.cmp]
+  | .num .., .str .., .num .. => by simp [Lean.Name.cmp]
+  | .num .., .str .., .str .. => by simp [Lean.Name.cmp]
+  | .str .., .num .., .num .. => by simp [Lean.Name.cmp]
+  | .str .., .num .., .str .. => by simp [Lean.Name.cmp]
+  | .str .., .str .., .num .. => by simp [Lean.Name.cmp]
+  | .num p i, .num q j, .num r k =>
+    nameLex_le_trans p q r i j k (nameCmp_le_trans p q r)
+  | .str p i, .str q j, .str r k =>
+    nameLex_le_trans p q r i j k (nameCmp_le_trans p q r)
+
+local instance : Std.LawfulEqCmp Lean.Name.cmp where
+  eq_of_compare := nameCmp_eq_iff.mp
+  compare_self := nameCmp_eq_iff.mpr rfl
+
+local instance : Std.TransCmp Lean.Name.cmp where
+  eq_swap := nameCmp_swap _ _
+  isLE_trans := nameCmp_le_trans _ _ _
+
+private theorem prependAt_insert {A : Type}
+    (table : Std.TreeMap Lean.Name (List A) Lean.Name.cmp)
+    (written needle : Lean.Name) (new : A) :
+    (table.insert written (new :: table.getD written [])).getD needle [] =
+      prependAt written needle new (table.getD needle []) := by
+  rw [Std.TreeMap.getD_insert]
+  by_cases same : Lean.Name.cmp written needle = .eq
+  · have equal : written = needle := Std.LawfulEqCmp.eq_of_compare same
+    subst written
+    simp [prependAt, same]
+  · simp [prependAt, same]
+
+private theorem Definitions.addBinding_projection (table : Definitions)
+    (key : ProvisionId) (ns name needle : Lean.Name) (d : Definition) :
+    (table.addBinding key ns name d).getD needle [] =
+      let direct := prependAt name needle (key,d) (table.getD needle [])
+      if ns.isAnonymous then direct else prependAt (ns ++ name) needle (key,d) direct := by
+  unfold Definitions.addBinding
+  split
+  · rw [prependAt_insert]
+  · rw [prependAt_insert, prependAt_insert]
+
+private abbrev DeclarationProjection (E : Type) :=
+  List (ProvisionId × Definition) × List (Export E) × Lean.Name
+
+private def declarationProject (needle : Lean.Name) (caller : ProvisionId)
+    (tables : DeclarationTables E) : DeclarationProjection E :=
+  (tables.1.getD needle [],tables.2.1.getD needle [],tables.2.2.getD caller.key .anonymous)
+
+private def declarationAddProjected (needle : Lean.Name) (a : Article E Label Bindings)
+    (key : ProvisionId) (active : Interval) (value : DeclarationProjection E)
+    (event : DeclarationEvent) : DeclarationProjection E :=
+  match event with
+  | .binding name binding =>
+    let direct := prependAt name needle (key,binding) value.1
+    let defs := if a.symbols.isAnonymous then direct else prependAt (a.symbols ++ name) needle (key,binding) direct
+    (defs,value.2)
+  | .export name =>
+    let entry : Export E := ⟨key,name,a.domain,active⟩
+    let direct := prependAt name needle entry value.2.1
+    let exports := if !a.symbols.isAnonymous && !a.symbols.isPrefixOf name then
+      prependAt (a.symbols ++ name) needle entry direct else direct
+    (value.1,exports,value.2.2)
+
+private theorem declarationAdd_projection (needle : Lean.Name) (caller : ProvisionId)
+    (a : Article E Label Bindings) (key : ProvisionId) (active : Interval)
+    (tables : DeclarationTables E) (event : DeclarationEvent) :
+    declarationProject needle caller (declarationAdd a key active tables event) =
+      declarationAddProjected needle a key active (declarationProject needle caller tables) event := by
+  cases event with
+  | binding name value =>
+    simp [declarationProject, declarationAdd, declarationAddProjected, Definitions.addBinding_projection]
+  | «export» name =>
+    simp only [declarationProject, declarationAdd, declarationAddProjected]
+    split
+    · rename_i qualified
+      rw [prependAt_insert, prependAt_insert]
+    · rename_i unqualified
+      rw [prependAt_insert]
+
+private def declarationVisitProjected (needle : Lean.Name) (a : Article E Label Bindings)
+    (key : ProvisionId) (value : DeclarationProjection E) (r : TimedRow Label Bindings) (active : Interval) :
+    DeclarationProjection E :=
+  (declarationEvents r).foldl (declarationAddProjected needle a key active) value
+
+private theorem declarationVisit_projection (needle : Lean.Name) (caller : ProvisionId)
+    (a : Article E Label Bindings) (key : ProvisionId)
+    (tables : DeclarationTables E) (r : TimedRow Label Bindings) (active : Interval) :
+    declarationProject needle caller (declarationVisit a key tables r active) =
+      declarationVisitProjected needle a key (declarationProject needle caller tables) r active :=
+  foldl_projection (declarationAdd a key active) (declarationAddProjected needle a key active)
+    (declarationProject needle caller) (declarationAdd_projection needle caller a key active)
+    tables (declarationEvents r)
+
+private def declarationSentence {S : Type}
+    (start : S → Article E Label Bindings → Sentence Label Bindings → S)
+    (visit : Article E Label Bindings → ProvisionId → S → TimedRow Label Bindings → Interval → S)
+    (state : S) (a : Article E Label Bindings) (sentence : Sentence Label Bindings) :
+    Except Failure S := do
+  let (pending,updated) ← declarationWalk (visit a (a.key sentence.owner))
+    [(a.scope.intersect sentence.scope,1)] (start state a sentence) sentence.rows.reverse
+  if !pending.isEmpty then throw .invalidTree
+  return updated
+
+private theorem declarationSentence_project {S T : Type}
+    (start : S → Article E Label Bindings → Sentence Label Bindings → S)
+    (visit : Article E Label Bindings → ProvisionId → S → TimedRow Label Bindings → Interval → S)
+    (startP : T → Article E Label Bindings → Sentence Label Bindings → T)
+    (visitP : Article E Label Bindings → ProvisionId → T → TimedRow Label Bindings → Interval → T)
+    (projection : S → T)
+    (startEq : ∀ state a sentence, projection (start state a sentence) = startP (projection state) a sentence)
+    (visitEq : ∀ a key state row active, projection (visit a key state row active) =
+      visitP a key (projection state) row active)
+    (state : S) (a : Article E Label Bindings) (sentence : Sentence Label Bindings) :
+    (declarationSentence start visit state a sentence).map projection =
+      declarationSentence startP visitP (projection state) a sentence := by
+  have projected := declarationWalk_project (visit a (a.key sentence.owner))
+    (visitP a (a.key sentence.owner)) projection (visitEq a (a.key sentence.owner))
+    [(a.scope.intersect sentence.scope,1)] (start state a sentence) sentence.rows.reverse
+  rw [startEq] at projected
+  simp only [declarationSentence]
+  rw [← projected]
+  cases declarationWalk (visit a (a.key sentence.owner))
+    [(a.scope.intersect sentence.scope,1)] (start state a sentence) sentence.rows.reverse with
+  | error issue => rfl
+  | ok pair =>
+    obtain ⟨pending,updated⟩ := pair
+    by_cases empty : pending.isEmpty
+    · simp [bind, Except.bind, Except.map, empty]; rfl
+    · simp [bind, Except.bind, Except.map, empty]; rfl
+
+private theorem declarationFold_project {S T A : Type}
+    (step : S → A → Except Failure S) (stepP : T → A → Except Failure T)
+    (projection : S → T)
+    (commutes : ∀ state a, (step state a).map projection = stepP (projection state) a)
+    (state : S) (rows : List A) :
+    (rows.foldlM step state).map projection = rows.foldlM stepP (projection state) := by
+  induction rows generalizing state with
+  | nil => rfl
+  | cons row rest ih =>
+    simp only [List.foldlM_cons]
+    rw [← commutes]
+    cases step state row with
+    | error issue => rfl
+    | ok next =>
+      simp only [bind, Except.bind, Except.map]
+      exact ih next
+
+private def declarationTraverse {S : Type}
+    (start : S → Article E Label Bindings → Sentence Label Bindings → S)
+    (visit : Article E Label Bindings → ProvisionId → S → TimedRow Label Bindings → Interval → S)
+    (state : S) (articles : List (Article E Label Bindings)) : Except Failure S :=
+  articles.foldlM (fun current a =>
+    a.sentences.foldlM (fun current sentence => declarationSentence start visit current a sentence) current) state
+
+private theorem declarationTraverse_project {S T : Type}
+    (start : S → Article E Label Bindings → Sentence Label Bindings → S)
+    (visit : Article E Label Bindings → ProvisionId → S → TimedRow Label Bindings → Interval → S)
+    (startP : T → Article E Label Bindings → Sentence Label Bindings → T)
+    (visitP : Article E Label Bindings → ProvisionId → T → TimedRow Label Bindings → Interval → T)
+    (projection : S → T)
+    (startEq : ∀ state a sentence, projection (start state a sentence) = startP (projection state) a sentence)
+    (visitEq : ∀ a key state row active, projection (visit a key state row active) =
+      visitP a key (projection state) row active)
+    (state : S) (articles : List (Article E Label Bindings)) :
+    (declarationTraverse start visit state articles).map projection =
+      declarationTraverse startP visitP (projection state) articles := by
+  unfold declarationTraverse
+  apply declarationFold_project
+  intro current a
+  apply declarationFold_project
+  intro current sentence
+  exact declarationSentence_project start visit startP visitP projection startEq visitEq current a sentence
+
+private def declarationStart (tables : DeclarationTables E) (a : Article E Label Bindings)
+    (sentence : Sentence Label Bindings) : DeclarationTables E :=
+  (tables.1,tables.2.1,tables.2.2.insert (a.key sentence.owner).key (a.symbols ++ sentence.owner))
+
+private def declarationStartProjected (caller : ProvisionId) (value : DeclarationProjection E)
+    (a : Article E Label Bindings) (sentence : Sentence Label Bindings) : DeclarationProjection E :=
+  (value.1,value.2.1,
+    if compare (a.key sentence.owner).key caller.key = .eq then a.symbols ++ sentence.owner else value.2.2)
+
+private theorem declarationStart_projection (needle : Lean.Name) (caller : ProvisionId)
+    (tables : DeclarationTables E) (a : Article E Label Bindings) (sentence : Sentence Label Bindings) :
+    declarationProject needle caller (declarationStart tables a sentence) =
+      declarationStartProjected caller (declarationProject needle caller tables) a sentence := by
+  simp [declarationProject, declarationStart, declarationStartProjected, Std.TreeMap.getD_insert]
+
+/-- Same original traversal, actual map inserts. -/
 private def declarations (articles : List (Article E Label Bindings)) :
-    Except Failure (Definitions × Exports E × Scopes) := do
-  let mut table : Definitions := {}
-  let mut exports : Exports E := {}
-  let mut scopes : Scopes := {}
-  for a in articles do
-    for sentence in a.sentences do
-      let key := a.key sentence.owner
-      scopes := scopes.insert key.key (a.symbols ++ sentence.owner)
-      let mut pending := [(a.scope.intersect sentence.scope, 1)]
-      for r in sentence.rows.reverse do
-        let (parent,count) :: rest := pending | throw .invalidTree
-        pending := if count == 1 then rest else (parent,count-1) :: rest
-        let active := r.window.map parent.intersect |>.getD parent
-        if let .branch n := r.row.shape then
-          if n == 0 then throw .invalidTree
-          pending := (active,n) :: pending
-        for name in r.row.exports do
-          let entry : Export E := ⟨key,name,a.domain,active⟩
-          exports := exports.insert name (entry :: exports.getD name [])
-          if !a.symbols.isAnonymous && !a.symbols.isPrefixOf name then
-            let qualified := a.symbols ++ name
-            exports := exports.insert qualified (entry :: exports.getD qualified [])
-        for binding in r.row.value.getD [] do
-          if let some name := binding.declaration then
-            table := table.addBinding key a.symbols name (.atom binding)
-        for link in r.row.grammar.references do
-          if let .alias name target view := link then
-            table := table.addBinding key a.symbols name (.alias target view)
-        -- An explicitly named use may be shared. Resolve its citation
-        -- only if that field is requested, using the querying edition.
-        if let [term] := r.row.grammar.references.filterMap (fun link =>
-            match link with | .exported name => some name | _ => none) then
-          for name in r.row.names do
-            if !((r.row.value.getD []).any (·.declaration == some name)) &&
-                !(r.row.grammar.references.any fun l => match l with
-                  | .alias localKey .. => localKey == name | _ => false) then
-              table := table.addBinding key a.symbols name (.citation name term)
-      if !pending.isEmpty then throw .invalidTree
-  return (table,exports,scopes)
+    Except Failure (DeclarationTables E) :=
+  declarationTraverse declarationStart declarationVisit ({},{},{}) articles
+
+/-- A closed source-geometry success test traverses the same checked tree rows
+but never evaluates unrelated declaration bindings, export indexes or aliases.
+It is used only by proofs of registration completeness. -/
+def declarationGeometryValid (articles : List (Article E Label Bindings)) : Bool :=
+  (declarationTraverse (fun _ _ _ => ()) (fun _ _ _ _ _ => ()) () articles).isOk
+
+-- Actual name-specific proof projection. The complete runtime maps are not
+-- normalized; only matching definition/export facts and the caller scope
+-- survive in the proof expression.
+private theorem declarations_projection (articles : List (Article E Label Bindings))
+    (needle : Lean.Name) (caller : ProvisionId) :
+    (declarations articles).map (declarationProject needle caller) =
+      declarationTraverse (declarationStartProjected caller) (declarationVisitProjected needle)
+        (declarationProject needle caller (({}, {}, {}) : DeclarationTables E)) articles :=
+  declarationTraverse_project declarationStart declarationVisit
+    (declarationStartProjected caller) (declarationVisitProjected needle) (declarationProject needle caller)
+    (declarationStart_projection needle caller) (declarationVisit_projection needle caller)
+    ({},{},{}) articles
+
+private theorem declarations_complete (articles : List (Article E Label Bindings))
+    (valid : declarationGeometryValid articles = true) :
+    ∃ tables, declarations articles = .ok tables := by
+  have projected := declarationTraverse_project declarationStart declarationVisit
+    (fun _ _ _ => ()) (fun _ _ _ _ _ => ()) (fun _ => ()) (fun _ _ _ => rfl)
+    (fun _ _ _ _ _ => rfl) ({},{},{}) articles
+  change (declarations articles).map (fun _ => ()) = _ at projected
+  unfold declarationGeometryValid at valid
+  rw [← projected] at valid
+  cases h : declarations articles with
+  | error issue => simp [h, Except.map, Except.isOk, Except.toBool] at valid
+  | ok tables => exact ⟨tables,rfl⟩
 
 private def destinations (exports : Exports E) (edition : E) (name : Lean.Name) :
     List (ProvisionId × Lean.Name) :=
@@ -663,7 +1037,7 @@ theorem Cursor.resolveIn_fromOccurrence {D : Type} [DecidableEq D]
     subst actualName
     simp only [bind, Except.bind, selected]
     rw [ite_eq_right compatible, dite_eq_left exactChoice]
-    simp [found, bind, Except.bind]; rfl
+    simp [found]; rfl
   · simp_all
 
 abbrev Reference (citing : Cursor source) (written : Lean.Name) :=
@@ -827,5 +1201,29 @@ private theorem registry_fromDeclaredComponents {E : Type}
   refine ⟨{base with model := @resolveDefinition E first.domain.equal base scopes table}, ?_,
     ref,pinned,resolved,records⟩
   simp [registry, instrument, declared, sourceEntries, bind, Except.bind, built]; rfl
+
+/-- Register the actual source rows after proving only their structural
+declaration success and the actual local entry roster. The registry's concrete
+maps remain the runtime authority. -/
+theorem registry_record_complete {E : Type}
+    (reference : E → Option Edition.Reference)
+    (corpus : ProvisionId → Edition.Reference → Option Site)
+    (pin : ProvisionId → E → Option Site) (first : Article E Label Bindings)
+    (rest : List (Article E Label Bindings))
+    (targets : ProvisionId → E → Lean.Name → List (ProvisionId × Lean.Name))
+    (entries : List (List (Entry E Label Bindings)))
+    (instrument : (first :: rest).all (·.instrument == first.instrument) = true)
+    (geometry : declarationGeometryValid (first :: rest) = true)
+    (sourceEntries : (first :: rest).mapM (·.entries pin) = .ok entries)
+    (unique : (entries.flatten.map (·.identity.key)).Nodup)
+    (nonempty : ∀ entry ∈ entries.flatten, ¬ entry.identity.key.isEmpty) :
+    ∃ db, registry reference corpus pin (first :: rest) targets = .ok db ∧
+      db.reference = reference ∧ db.corpus = corpus ∧
+      (∀ entry ∈ entries.flatten, ∀ edition,
+        db.record entry.identity edition = entry.read edition) := by
+  obtain ⟨⟨table,exports,scopes⟩, declared⟩ := declarations_complete (first :: rest) geometry
+  obtain ⟨db,built,ref,pinned,_,records⟩ := registry_fromDeclaredComponents reference corpus pin
+    first rest targets table exports scopes entries instrument declared sourceEntries unique nonempty
+  exact ⟨db,built,ref,pinned,records⟩
 
 end CnLaw.Syntax.Static
