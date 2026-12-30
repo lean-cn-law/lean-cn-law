@@ -136,9 +136,8 @@ def Cursor.collective (frame : Cursor s) : Except Failure (Collective s) := do
       predicate.node.children.isEmpty do throw .wrongSource
   let action ← predicate.objectId
   let mut current := frame
-  for i in [frame.id+1:s.record.tree.index.nodes.size] do
-    let some node := Cursor.at? s i | throw .invalidTree
-    unless node.node.children.contains current.id do continue
+  for _ in [frame.id+1:s.record.tree.index.nodes.size] do
+    let some node := current.parent? | break
     let g := current.node.row.grammar
     unless !g.adjunction && [none,some UD.DepRel.conj].contains g.dependency do
       throw .wrongSource

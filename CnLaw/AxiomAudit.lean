@@ -412,6 +412,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.ClauseTree.components_text_eq_yield
 #print axioms CnLaw.Syntax.ClauseTree.sourceSummary_valid
 #print axioms CnLaw.Syntax.ClauseTree.sourceSummary_yield
+-- CnLaw.Kernel.Syntax.Source.ParentColumn
+#print axioms CnLaw.Syntax.Static.ParentColumn.build_exact
 -- CnLaw.Kernel.Syntax.Source.Query
 #print axioms CnLaw.Syntax.SourceQuery.forNode_resolved
 #print axioms CnLaw.Syntax.SourceQuery.forNode_value

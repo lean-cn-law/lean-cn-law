@@ -120,6 +120,7 @@ import CnLaw.Kernel.Syntax.Source.DeclaredGeometry
 import CnLaw.Kernel.Syntax.Source.EditionRegistry
 import CnLaw.Kernel.Syntax.Source.FixedRetained
 import CnLaw.Kernel.Syntax.Source.Lineage
+import CnLaw.Kernel.Syntax.Source.ParentColumn
 import CnLaw.Kernel.Syntax.Source.Program
 import CnLaw.Kernel.Syntax.Source.Query
 import CnLaw.Kernel.Syntax.Source.Query.Validation

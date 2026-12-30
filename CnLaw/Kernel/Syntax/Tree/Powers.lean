@@ -6,12 +6,6 @@ namespace CnLaw.Syntax.Static
 open CnLaw.Organization
 variable {E : Type} {db : Registry E} {key : ProvisionId} {s : Selected db key}
 
-def Cursor.parent? (c : Cursor s) : Option (Cursor s) := do
-  for i in [c.id+1:s.record.tree.index.nodes.size] do
-    let node ← Cursor.at? s i
-    if node.node.children.contains c.id then return node
-  none
-
 def Cursor.numberedItem (list : Cursor s) (address : LawSource.ArticlePosition) :
     Except Failure (Cursor s) := do
   let .sentence paragraph _ path := address | throw .wrongSource

@@ -1,5 +1,6 @@
 import Std.Data.TreeSet.Basic
 import CnLaw.Kernel.Syntax.Source.Program
+import CnLaw.Kernel.Syntax.Source.ParentColumn
 import CnLaw.Kernel.Temporal.Edition.Index
 
 /-! Static source trees. The compiler emits postorder rows, never executable
@@ -20,6 +21,8 @@ structure Occurrence (Grammar Value : Type) where
 
 structure Index (Grammar Value : Type) where
   nodes : Array (Occurrence Grammar Value) := #[]
+  /-- One reverse edge per node; the final root uses the array size sentinel. -/
+  parents : Array Nat := #[]
   named : Std.TreeMap Lean.Name Nat Lean.Name.cmp := {}
   terms : Std.TreeMap Lean.Name (List Nat) Lean.Name.cmp := {}
   text : String := ""
@@ -70,7 +73,8 @@ occurrences cannot silently acquire a field binding. -/
 def prepare (rows : Program Grammar Value) : Option (Index Grammar Value) := do
   let s ← rows.foldlM push ({} : State Grammar Value)
   let [_] := s.stack | none
-  return { s.toIndex with text := joinPieces s.pieces.reverse }
+  let parents ← ParentColumn.build s.nodes (·.children)
+  return { s.toIndex with parents, text := joinPieces s.pieces.reverse }
 
 /-- A prepared structural witness can be shared across many editions.
 No authority or current source address is inferred from the shared text. -/

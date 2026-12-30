@@ -21,6 +21,12 @@ def Cursor.at? (s : Selected db key) (id : Nat) : Option (Cursor s) :=
   | none => none
   | some node => some ⟨id,node,h⟩
 
+/-- The parent column is built once with the checked selected source tree.
+The final root and an out-of-range id have no parent. -/
+def Cursor.parent? (c : Cursor selected) : Option (Cursor selected) := do
+  let parent ← ParentColumn.at? selected.record.tree.index.parents c.id
+  Cursor.at? selected parent
+
 def Cursor.children (c : Cursor selected) : Option (List (Cursor selected)) :=
   c.node.children.mapM (Cursor.at? selected)
 

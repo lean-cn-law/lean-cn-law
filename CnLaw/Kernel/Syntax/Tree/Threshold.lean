@@ -162,9 +162,9 @@ def Cursor.ratioCriterion (c : Cursor s) : Except Failure (RatioCriterion s) := 
     return ⟨threshold,base,p.map Prod.snd,p.map Prod.fst,head⟩
   -- Follow only actual enclosing nominal constituents, never an
   -- alternative branch or another event's population.
-  for i in [current.id + 1:c.id + 1] do
-    let some parent := Cursor.at? s i | throw .invalidTree
-    unless parent.node.children.contains current.id do continue
+  for _ in [current.id + 1:c.id + 1] do
+    let some parent := current.parent? | break
+    if parent.id > c.id then break
     let rootRatio := parent.id == c.id && parent.node.row.grammar.category == .S
     unless (rootRatio || [.lex .NOUN,.lex .NUM,.lex .PROPN,.lex .PRON].contains
         parent.node.row.grammar.category) &&

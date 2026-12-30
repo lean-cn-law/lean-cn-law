@@ -100,16 +100,11 @@ def Cursor.exactOfficeHolders (c list : Cursor s) : Except Failure (List (Office
   let .exactOfficeHolders ← c.operation | throw .wrongSource
   let some items := list.children | throw .invalidTree
   if items.isEmpty || c.id >= list.node.start then throw .wrongSource
-  let mut linked := false
-  for i in [list.id + 1:s.record.tree.index.nodes.size] do
-    let some parent := Cursor.at? s i | throw .invalidTree
-    if parent.node.children.contains list.id then
-      let some siblings := parent.children | throw .invalidTree
-      let some before := (siblings.filter (fun node => node.id < list.node.start &&
-        node.node.row.grammar.category != .lex .PUNCT)).getLast? | throw .wrongSource
-      linked := before.node.start ≤ c.id && c.id ≤ before.id
-      break
-  unless linked do throw .wrongSource
+  let some parent := list.parent? | throw .wrongSource
+  let some siblings := parent.children | throw .invalidTree
+  let some before := (siblings.filter (fun node => node.id < list.node.start &&
+    node.node.row.grammar.category != .lex .PUNCT)).getLast? | throw .wrongSource
+  unless before.node.start ≤ c.id && c.id ≤ before.id do throw .wrongSource
   let mut result := []
   let mut seen := []
   let mut location := none
