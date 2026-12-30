@@ -11,7 +11,7 @@ def build (args : List String) : IO Unit := do
   let files ← IO.FS.lines manifest
   if files.isEmpty then throw <| IO.userError "no static targets"
   unless mode == "--ab" || mode == "--group" do throw <| IO.userError "unknown mode"
-  if mode == "--ab" && files.length != 3 then throw <| IO.userError "exactly three smoke targets required"
+  if mode == "--ab" && files.size != 3 then throw <| IO.userError "exactly three smoke targets required"
   let (elan, some lean, some lake) ← findInstall?
     | throw <| IO.userError "installation unavailable"
   let prior ← (Lake.Env.compute lake lean elan).toIO IO.userError
@@ -43,6 +43,10 @@ def build (args : List String) : IO Unit := do
           (← IO.FS.realPath mod.pkg.buildDir) == expectedBuild &&
           mod.pkg.enableArtifactCache? != some true do
         throw <| IO.userError "not a root-package smoke target"
+      for parent in [mod.leanLibDir, mod.irDir] do
+        if ← parent.pathExists then
+          unless (← IO.FS.realPath parent) == parent.normalize do
+            throw <| IO.userError "noncanonical module output parent"
     for mod in mods do
       mod.clearOutputArtifacts
       mod.clearOutputHashes
