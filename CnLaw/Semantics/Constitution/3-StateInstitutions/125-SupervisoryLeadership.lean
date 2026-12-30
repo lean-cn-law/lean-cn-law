@@ -43,3 +43,21 @@ formalized_article article125
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.SupervisoryLeadership
+
+/- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«125-SupervisoryLeadership»
+
+namespace CheckArticle125Source
+open CnLaw CnLaw.Syntax.Static CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.SupervisoryLeadership
+open CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+
+-- Independently pinned text and sites in every edition, with one registry.
+#guard (checkedSites [article125] article125).any (fun rows =>
+  rows.length == 2 && rows.all (fun row =>
+    row.source.provision.article == .ordinary 125 &&
+    row.source.provision.edition == "2018-03-11")) &&
+  [Edition.enacted1982, .amended1988, .amended1993, .amended1999, .amended2004].all
+    (fun e => (indexed article125 e).any List.isEmpty)
+end CheckArticle125Source
+CNLAW-END-TESTS -/

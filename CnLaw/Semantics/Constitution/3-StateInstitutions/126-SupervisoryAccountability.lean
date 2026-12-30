@@ -43,3 +43,21 @@ formalized_article article126
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.SupervisoryAccountability
+
+/- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«126-SupervisoryAccountability»
+
+namespace CheckArticle126Source
+open CnLaw CnLaw.Syntax.Static CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.SupervisoryAccountability
+open CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+
+-- Independently pinned text and sites in every edition, with one registry.
+#guard (checkedSites [article126] article126).any (fun rows =>
+  rows.length == 2 && rows.all (fun row =>
+    row.source.provision.article == .ordinary 126 &&
+    row.source.provision.edition == "2018-03-11")) &&
+  [Edition.enacted1982, .amended1988, .amended1993, .amended1999, .amended2004].all
+    (fun e => (indexed article126 e).any List.isEmpty)
+end CheckArticle126Source
+CNLAW-END-TESTS -/

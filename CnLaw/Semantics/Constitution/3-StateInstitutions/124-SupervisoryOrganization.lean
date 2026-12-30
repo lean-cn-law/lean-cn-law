@@ -100,3 +100,21 @@ formalized_article article124
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.SupervisoryOrganization
+
+/- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«124-SupervisoryOrganization»
+
+namespace CheckArticle124Source
+open CnLaw CnLaw.Syntax.Static CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.SupervisoryOrganization
+open CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+
+-- Independently pinned text and sites in every edition, with one registry.
+#guard (checkedSites [article124] article124).any (fun rows =>
+  rows.length == 5 && rows.all (fun row =>
+    row.source.provision.article == .ordinary 124 &&
+    row.source.provision.edition == "2018-03-11")) &&
+  [Edition.enacted1982, .amended1988, .amended1993, .amended1999, .amended2004].all
+    (fun e => (indexed article124 e).any List.isEmpty)
+end CheckArticle124Source
+CNLAW-END-TESTS -/
