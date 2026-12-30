@@ -1,0 +1,92 @@
+[
+  {
+    "law_id": "cn_06_028",
+    "article": "38",
+    "module": "CnLaw.Semantics.Social.FamilyEducation.CommunityGuidance",
+    "theorem": "CnLaw.Semantics.Social.FamilyEducation.CommunityGuidance.committee_scope_iff"
+  },
+  {
+    "law_id": "cn_06_028",
+    "article": "9",
+    "module": "CnLaw.Semantics.Social.FamilyEducation.CommunityGuidance",
+    "theorem": "CnLaw.Semantics.Social.FamilyEducation.CommunityGuidance.support_scope_iff"
+  },
+  {
+    "law_id": "cn_06_028",
+    "article": "9",
+    "module": "CnLaw.Semantics.Social.FamilyEducation.CommunityGuidance",
+    "theorem": "CnLaw.Semantics.Social.FamilyEducation.CommunityGuidance.support_scope_excluded"
+  },
+  {
+    "law_id": "cn_06_028",
+    "article": "9",
+    "module": "CnLaw.Semantics.Social.FamilyEducation.CommunityGuidance",
+    "theorem": "CnLaw.Semantics.Social.FamilyEducation.CommunityGuidance.committees_included"
+  },
+  {
+    "law_id": "cn_06_028",
+    "article": "9",
+    "module": "CnLaw.Semantics.Social.FamilyEducation.CommunityGuidance",
+    "theorem": "CnLaw.Semantics.Social.FamilyEducation.CommunityGuidance.union_and_unlisted"
+  },
+  {
+    "law_id": "cn_06_028",
+    "article": "9",
+    "module": "CnLaw.Semantics.Social.FamilyEducation.CommunityGuidance",
+    "theorem": "CnLaw.Semantics.Social.FamilyEducation.CommunityGuidance.support_gap_iff"
+  },
+  {
+    "law_id": "cn_06_028",
+    "article": "38",
+    "module": "CnLaw.Semantics.Social.FamilyEducation.CommunityGuidance",
+    "theorem": "CnLaw.Semantics.Social.FamilyEducation.CommunityGuidance.site_record_iff"
+  },
+  {
+    "law_id": "cn_06_028",
+    "article": "38",
+    "module": "CnLaw.Semantics.Social.FamilyEducation.CommunityGuidance",
+    "theorem": "CnLaw.Semantics.Social.FamilyEducation.CommunityGuidance.other_site"
+  },
+  {
+    "law_id": "cn_06_028",
+    "article": "38",
+    "module": "CnLaw.Semantics.Social.FamilyEducation.CommunityGuidance",
+    "theorem": "CnLaw.Semantics.Social.FamilyEducation.CommunityGuidance.no_site_inference"
+  },
+  {
+    "law_id": "cn_06_028",
+    "article": "38",
+    "module": "CnLaw.Semantics.Social.FamilyEducation.CommunityGuidance",
+    "theorem": "CnLaw.Semantics.Social.FamilyEducation.CommunityGuidance.outreach_iff"
+  },
+  {
+    "law_id": "cn_06_028",
+    "article": "38",
+    "module": "CnLaw.Semantics.Social.FamilyEducation.CommunityGuidance",
+    "theorem": "CnLaw.Semantics.Social.FamilyEducation.CommunityGuidance.outreach_excluded"
+  },
+  {
+    "law_id": "cn_06_028",
+    "article": "38",
+    "module": "CnLaw.Semantics.Social.FamilyEducation.CommunityGuidance",
+    "theorem": "CnLaw.Semantics.Social.FamilyEducation.CommunityGuidance.guidance_iff"
+  },
+  {
+    "law_id": "cn_06_028",
+    "article": "38",
+    "module": "CnLaw.Semantics.Social.FamilyEducation.CommunityGuidance",
+    "theorem": "CnLaw.Semantics.Social.FamilyEducation.CommunityGuidance.guidance_excluded"
+  },
+  {
+    "law_id": "cn_06_028",
+    "article": "38",
+    "module": "CnLaw.Semantics.Social.FamilyEducation.CommunityGuidance",
+    "theorem": "CnLaw.Semantics.Social.FamilyEducation.CommunityGuidance.separate_events"
+  },
+  {
+    "law_id": "cn_06_028",
+    "article": "9",
+    "module": "CnLaw.Semantics.Social.FamilyEducation.CommunityGuidance",
+    "theorem": "CnLaw.Semantics.Social.FamilyEducation.CommunityGuidance.community_sources"
+  }
+]
