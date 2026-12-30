@@ -763,20 +763,41 @@ def Cursor.head (c : Cursor source) : Option (Cursor source) := do
 /-- Resolve only the actual declaration payloads on the selected lexical
 head. Different semantic payload kinds can coexist, but duplicate or
 unresolved aliases never become absence. -/
-def Cursor.semanticPayloads (c : Cursor source) : Except Failure (List SourcePayloadBinding) := do
+private def Cursor.payloadsUsing {α : Type} (c : Cursor source)
+    (directValue : SourcePayloadBinding → α) (resolvedValue : α → SourcePayloadBinding)
+    (aliasValue : Lean.Name → Except Failure α) : Except Failure (List α) := do
   let some h := c.head | throw .missingField
   let aliases := h.node.row.grammar.references.filterMap fun link =>
     match link with | .alias name _ _ => some name | _ => none
   unless aliases.Nodup do throw .conflict
-  let direct := h.node.row.value.getD []
-  let resolved : List SourcePayloadBinding ← aliases.mapM fun name => do
+  let direct := (h.node.row.value.getD []).map directValue
+  let resolved : List α ← aliases.mapM fun name => do
     unless h.node.row.names.contains name do throw .wrongSource
-    let [value] ← registry.model key source.edition name | throw .conflict
-    return value
+    aliasValue name
   let values := direct ++ resolved
-  let declarations : List Lean.Name := values.filterMap (·.declaration)
+  let declarations : List Lean.Name := values.filterMap (fun value => (resolvedValue value).declaration)
   unless declarations.Nodup do throw .conflict
   return values
+
+/-- Ordinary queries keep their existing resolver and payload type. -/
+def Cursor.semanticPayloads (c : Cursor source) : Except Failure (List SourcePayloadBinding) :=
+  c.payloadsUsing (fun value => value) (fun value => value) (fun name => do
+    let [value] ← registry.model key source.edition name | throw .conflict
+    pure value)
+
+/-- A review query requests provenance through the same actual selected head
+and alias lookup. A raw archive without trace metadata does not claim one. -/
+def Cursor.semanticPayloadsWithOrigin (c : Cursor source) :
+    Except Failure (List (ModelResolution SourcePayloadBinding)) :=
+  c.payloadsUsing (fun value => ⟨value,[]⟩) (·.value) (fun name => do
+    match registry.modelWithOrigin with
+    | none =>
+      let [value] ← registry.model key source.edition name | throw .conflict
+      pure ⟨value,[]⟩
+    | some resolver =>
+      let result ← resolver key source.edition name
+      let [value] := result.value | throw .conflict
+      pure ⟨value,result.steps⟩)
 
 def Cursor.bound (c : Cursor source) : Except Failure SourcePayloadBinding := do
   let values ← c.semanticPayloads
@@ -1097,8 +1118,34 @@ private def effectiveDefinitions (table : Definitions) (caller : ProvisionId)
   let nearby := options.filter (·.1 == caller)
   if nearby.isEmpty then options else nearby
 
-private def resolveAtom [DecidableEq E] (db : Registry E) (e : E) (scopes : Scopes) (table : Definitions) (caller : ProvisionId) (name : Lean.Name)
-    (visited : Std.TreeSet Lean.Name Lean.Name.cmp) : Nat → Except Failure SourcePayloadBinding
+private structure AtomResolution where
+  value : SourcePayloadBinding
+  origin : Thunk (List ModelTraceStep)
+
+/-- This is optional source evidence for a *declaration*, not a new active
+legal citation. Only the same independently selected version and exact
+local declared atom can supply the actual source position. -/
+private def atomEvidence [DecidableEq E] (db : Registry E) (e : E)
+    (owner : ProvisionId) (value : SourcePayloadBinding) : Option Evidence := do
+  let name ← value.declaration
+  let ref ← db.reference e
+  let selected ← (select db owner (.unique e ref)).toOption
+  let hit ← (query selected name).toOption
+  guard ((hit.node.row.value.getD []).contains value)
+  return evidence hit
+
+private def traceKind : AliasView → ModelTraceKind
+  | .unchanged => .unchangedAlias
+  | .identity => .identityAlias
+  | .specific => .specificAlias
+  | .category system => .categoryAlias system
+
+/-- One semantic resolution and one optional deferred origin trace. The
+ordinary path projects `value` without forcing a trace or materializing a
+source just for provenance. -/
+private def resolveAtomCore [DecidableEq E] (db : Registry E) (e : E)
+    (scopes : Scopes) (table : Definitions) (caller : ProvisionId) (name : Lean.Name)
+    (visited : Std.TreeSet Lean.Name Lean.Name.cmp) : Nat → Except Failure AtomResolution
   | 0 => .error .conflict
   | fuel + 1 => do
     let name := lookupScopedName scopes caller name table.contains
@@ -1106,7 +1153,8 @@ private def resolveAtom [DecidableEq E] (db : Registry E) (e : E) (scopes : Scop
     let visited := visited.insert name
     match effectiveDefinitions table caller name with
     | [] => throw .missingEvidence
-    | [(_, .atom value)] => return value
+    | [(owner, .atom value)] =>
+      return ⟨value,Thunk.mk fun _ => [⟨owner,name,.atom,none,none,atomEvidence db e owner value⟩]⟩
     | [(owner, .citation localName term)] =>
       let some ref := db.reference e | throw .missingEvidence
       let origin ← select db owner (.unique e ref)
@@ -1115,25 +1163,41 @@ private def resolveAtom [DecidableEq E] (db : Registry E) (e : E) (scopes : Scop
       let some head := citation.origin.head | throw .missingField
       let aliases := head.node.row.grammar.references.filterMap fun link =>
         match link with | .alias n .. => some n | _ => none
+      let stem : Thunk (List ModelTraceStep) := Thunk.mk fun _ =>
+        [⟨owner,name,.citation,some term,some citation.targetKey,some ⟨citation.target.record.site,citation.term,citation.origin.id,citation.origin.node.first,citation.origin.node.stop⟩⟩]
       match head.node.row.value, aliases with
-      | some [value], [] => return value
+      | some [value], [] => return ⟨value,stem⟩
       | none, [target] =>
         unless head.node.row.names.contains target do throw .wrongSource
-        resolveAtom db e scopes table citation.targetKey target visited fuel
+        let next ← resolveAtomCore db e scopes table citation.targetKey target visited fuel
+        return ⟨next.value,Thunk.mk fun _ => stem.get ++ next.origin.get⟩
       | none, [] => throw .missingEvidence
       | _, _ => throw .conflict
     | [(owner, .alias target view)] =>
-      let value ← resolveAtom db e scopes table owner target visited fuel
-      if view == .unchanged then return value
+      let result ← resolveAtomCore db e scopes table owner target visited fuel
+      let value := result.value
+      let steps := Thunk.mk fun _ =>
+        let rest := result.origin.get
+        ⟨owner,name,traceKind view,some target,rest.head?.map (·.owner),none⟩ :: rest
+      if view == .unchanged then return ⟨value,steps⟩
       let some id := value.identity | throw .wrongSource
       match view with
-      | .unchanged => return value
-      | .identity => return ⟨some name, some id, none, none⟩
-      | .specific => return ⟨some name, none, some (.object id), none⟩
+      | .unchanged => return ⟨value,steps⟩
+      | .identity => return ⟨⟨some name,some id,none,none⟩,steps⟩
+      | .specific => return ⟨⟨some name,none,some (.object id),none⟩,steps⟩
       | .category system =>
-        let some sys := (← resolveAtom db e scopes table owner system visited fuel).identity | throw .wrongSource
-        return ⟨some name, none, some (.category sys id), none⟩
+        let source ← resolveAtomCore db e scopes table owner system visited fuel
+        let some sys := source.value.identity | throw .wrongSource
+        let steps := Thunk.mk fun _ =>
+          let tail := source.origin.get
+          steps.get ++ [⟨owner,name,.categorySystem,some system,tail.head?.map (·.owner),none⟩] ++ tail
+        return ⟨⟨some name,none,some (.category sys id),none⟩,steps⟩
     | _ => throw .conflict
+
+private def resolveAtom [DecidableEq E] (db : Registry E) (e : E) (scopes : Scopes) (table : Definitions)
+    (caller : ProvisionId) (name : Lean.Name) (visited : Std.TreeSet Lean.Name Lean.Name.cmp) (fuel : Nat) :
+    Except Failure SourcePayloadBinding :=
+  (resolveAtomCore db e scopes table caller name visited fuel).map (·.value)
 
 -- These are local proof steps of the existing interpreter, not a second
 -- evaluator. They do not prove that the declaration table was populated:
@@ -1146,7 +1210,7 @@ private theorem resolveAtom_fromDirect {E : Type} [DecidableEq E]
     (fresh : ¬ visited.contains resolvedName)
     (found : effectiveDefinitions table caller resolvedName = [(owner,.atom value)]) :
     resolveAtom db e scopes table caller name visited (fuel+1) = .ok value := by
-  simp [resolveAtom, scopeExact, fresh, found]; rfl
+  simp [resolveAtom, resolveAtomCore, scopeExact, fresh, found, Except.map]; rfl
 
 private theorem resolveAtom_fromUnchangedAlias {E : Type} [DecidableEq E]
     (db : Registry E) (e : E) (scopes : Scopes) (table : Definitions)
@@ -1157,7 +1221,12 @@ private theorem resolveAtom_fromUnchangedAlias {E : Type} [DecidableEq E]
     (found : effectiveDefinitions table caller resolvedName = [(owner,.alias target .unchanged)])
     (next : resolveAtom db e scopes table owner target (visited.insert resolvedName) fuel = .ok value) :
     resolveAtom db e scopes table caller name visited (fuel+1) = .ok value := by
-  simp [resolveAtom, scopeExact, fresh, found, next, bind, Except.bind]; rfl
+  unfold resolveAtom at next ⊢
+  simp [resolveAtomCore,scopeExact,fresh,found]
+  generalize step : resolveAtomCore db e scopes table owner target (visited.insert resolvedName) fuel = result at next ⊢
+  cases result with
+  | error issue => simp [Except.map] at next
+  | ok result => simp [Except.map] at next ⊢; exact next
 
 private theorem resolveAtom_fromDirectCitation {E : Type} [DecidableEq E]
     (db : Registry E) (e : E) (scopes : Scopes) (table : Definitions)
@@ -1178,13 +1247,28 @@ private theorem resolveAtom_fromDirectCitation {E : Type} [DecidableEq E]
     (noAliases : (head.node.row.grammar.references.filterMap fun link =>
         match link with | .alias n .. => some n | _ => none) = []) :
     resolveAtom db e scopes table caller name visited (fuel+1) = .ok value := by
-  simp [resolveAtom, scopeExact, fresh, found, referenced, selected,
-    located, resolved, lexical, binding, noAliases, bind, Except.bind]; rfl
+  simp [resolveAtom, resolveAtomCore, scopeExact, fresh, found, referenced, selected,
+    located, resolved, lexical, binding, noAliases, bind, Except.bind, Except.map]; rfl
 
 private def resolveDefinition [DecidableEq E] (db : Registry E) (scopes : Scopes) (table : Definitions)
     (caller : ProvisionId) (e : E) (name : Lean.Name) :
     Except Failure Bindings := do
   return [← resolveAtom db e scopes table caller name {} (table.size + 1)]
+
+private def resolveDefinitionWithOrigin [DecidableEq E] (db : Registry E) (scopes : Scopes) (table : Definitions)
+    (caller : ProvisionId) (e : E) (name : Lean.Name) : Except Failure (ModelResolution Bindings) := do
+  let result ← resolveAtomCore db e scopes table caller name {} (table.size + 1)
+  return ⟨[result.value],result.origin.get⟩
+
+/-- The exact registry callback projects the existing ordinary model value. -/
+private theorem resolveDefinitionWithOrigin_projects [DecidableEq E] (db : Registry E)
+    (scopes : Scopes) (table : Definitions) (caller : ProvisionId) (e : E) (name : Lean.Name) :
+    (resolveDefinitionWithOrigin db scopes table caller e name).map (·.value) =
+      resolveDefinition db scopes table caller e name := by
+  unfold resolveDefinitionWithOrigin resolveDefinition resolveAtom
+  cases resolved : resolveAtomCore db e scopes table caller name {} (table.size + 1) with
+  | error issue => rfl
+  | ok result => rfl
 
 private def registryTargets (exports : Exports E) (scopes : Scopes)
     (targets : ProvisionId → E → Lean.Name → List (ProvisionId × Lean.Name))
@@ -1208,7 +1292,44 @@ def registry (reference : E → Option Edition.Reference)
   let db ← register reference corpus (← articles.mapM (·.entries pin)).flatten resolve
   return { db with
     model := @resolveDefinition E first.domain.equal db scopes table
+    modelWithOrigin := some (@resolveDefinitionWithOrigin E first.domain.equal db scopes table)
     sourceOwners := addressOwnerLookup articles }
+
+/-- Actual registry construction pairs the optional provenance reader with
+its ordinary value reader; raw caller-supplied archives do not acquire this
+property from an arbitrary pair of callbacks. -/
+theorem registry_modelWithOrigin_projection (reference : E → Option Edition.Reference)
+    (corpus : ProvisionId → Edition.Reference → Option Site)
+    (pin : ProvisionId → E → Option Site) (articles : List (Article E Label Bindings))
+    (targets : ProvisionId → E → Lean.Name → List (ProvisionId × Lean.Name))
+    (db : Registry E) (built : registry reference corpus pin articles targets = .ok db) :
+    ∃ reader, db.modelWithOrigin = some reader ∧
+      ∀ owner e name, (reader owner e name).map (·.value) = db.model owner e name := by
+  cases articles with
+  | nil => simp [registry] at built
+  | cons first rest =>
+    by_cases instrument : (first :: rest).all (·.instrument == first.instrument) = true
+    · cases declared : declarations (first :: rest) with
+      | error issue => simp [registry,instrument,declared,bind,Except.bind] at built
+      | ok tables =>
+        rcases tables with ⟨table,exports,scopes⟩
+        cases entries : (first :: rest).mapM (·.entries pin) with
+        | error issue => simp [registry,instrument,declared,entries,bind,Except.bind] at built
+        | ok rows =>
+          cases source : register reference corpus rows.flatten (registryTargets exports scopes targets) with
+          | error issue => simp [registry,instrument,declared,entries,source,bind,Except.bind] at built
+          | ok base =>
+            simp [registry,instrument,declared,entries,source,bind,Except.bind] at built
+            change Except.ok { base with
+              model := @resolveDefinition E first.domain.equal base scopes table
+              modelWithOrigin := some (@resolveDefinitionWithOrigin E first.domain.equal base scopes table)
+              sourceOwners := addressOwnerLookup (first :: rest) } = Except.ok db at built
+            have exactDb := Except.ok.inj built
+            subst db
+            refine ⟨_,rfl,?_⟩
+            intro owner e name
+            exact @resolveDefinitionWithOrigin_projects E first.domain.equal base scopes table owner e name
+    · simp [registry,instrument,bind,Except.bind] at built
 
 -- Generic actual registry construction, using register_lookup and preserving
 -- the declaration and term target state of the production interpreter.
@@ -1235,6 +1356,7 @@ private theorem registry_fromDeclaredComponents {E : Type}
       unique nonempty
   refine ⟨{ base with
     model := @resolveDefinition E first.domain.equal base scopes table
+    modelWithOrigin := some (@resolveDefinitionWithOrigin E first.domain.equal base scopes table)
     sourceOwners := addressOwnerLookup (first :: rest) }, ?_,
     ref,pinned,resolved,records⟩
   simp [registry, instrument, declared, sourceEntries, bind, Except.bind, built]; rfl

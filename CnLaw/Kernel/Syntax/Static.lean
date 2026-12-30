@@ -124,6 +124,35 @@ inductive Failure where
   | outside | missingEvidence | conflict | absent | wrongSource | invalidTree | missingField
   deriving DecidableEq, Repr
 
+structure Evidence where
+  site : Site
+  name : Lean.Name
+  id : Nat
+  first : Nat
+  stop : Nat
+  deriving DecidableEq
+
+/-- A shared declaration is not a legal citation. An alias can preserve a
+stable identity even when its defining source is no longer effective. Only
+an actual selected, independently pinned occurrence supplies `evidence`. -/
+inductive ModelTraceKind where
+  | atom | unchangedAlias | identityAlias | specificAlias
+  | categoryAlias (system : Lean.Name) | categorySystem | citation
+  deriving DecidableEq
+
+structure ModelTraceStep where
+  owner : ProvisionId
+  name : Lean.Name
+  kind : ModelTraceKind
+  target : Option Lean.Name := none
+  targetOwner : Option ProvisionId := none
+  evidence : Option Evidence := none
+  deriving DecidableEq
+
+structure ModelResolution (Value : Type) where
+  value : Value
+  steps : List ModelTraceStep
+
 /-- Only independent records may establish the address and semantic plan.
 A raw imported tree cannot supply its own authority. -/
 structure Archive (EditionId Grammar Value : Type) where
@@ -137,6 +166,9 @@ structure Archive (EditionId Grammar Value : Type) where
   /-- A shared definition is not a citation. Resolving a model grants
   no claim that the place where it was defined is currently in force. -/
   model : ProvisionId → EditionId → Lean.Name → Except Failure Value := fun _ _ _ => .error .missingEvidence
+  /-- Optional provenance for the same model resolution. Raw archives may
+  provide neither source provenance nor a model; absence is not a false claim. -/
+  modelWithOrigin : Option (ProvisionId → EditionId → Lean.Name → Except Failure (ModelResolution Value)) := none
   /-- The reverse printed-address index preserves all active declarations.
   Failure of its schedule remains explicit. Raw archives without independent
   address evidence admit no source judgment. -/
@@ -268,14 +300,6 @@ def query (s : Selected archive key) (name : Lean.Name) : Except Failure (Hit s 
     match found : s.record.tree.index.nodes[id]? with
     | none => .error .invalidTree
     | some node => .ok ⟨id, node, h, found⟩
-
-structure Evidence where
-  site : Site
-  name : Lean.Name
-  id : Nat
-  first : Nat
-  stop : Nat
-  deriving DecidableEq
 
 variable {s : Selected archive key} {name : Lean.Name}
 

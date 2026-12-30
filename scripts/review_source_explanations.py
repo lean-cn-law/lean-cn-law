@@ -142,6 +142,51 @@ def typed_value_text(value, language, depth=0, verbatim=False):
     raise ValueError("invalid typed display value")
 
 
+TRACE_LABELS={
+    "zh": {"definitionOrigin":"共享定义的来源（非生效判断）：{targets}。", "atom":"定义", "unchangedAlias":"沿用", "identityAlias":"身份视图", "specificAlias":"具体对象视图", "categoryAlias":"类别视图", "categorySystem":"分类体系来源", "citation":"法源引用", "unselected":"逻辑声明；当前版次的实际定义位置未证实", "selected":"已选法源"},
+    "en": {"definitionOrigin":"Source of shared definition (not an applicability judgment): {targets}.", "atom":"definition", "unchangedAlias":"unchanged alias", "identityAlias":"identity view", "specificAlias":"specific object view", "categoryAlias":"category view", "categorySystem":"classification system origin", "citation":"source citation", "unselected":"logical declaration; active definition occurrence not established", "selected":"selected source"},
+    "fr": {"definitionOrigin":"Origine de la définition partagée (pas un jugement d'applicabilité) : {targets}.", "atom":"définition", "unchangedAlias":"alias inchangé", "identityAlias":"vue d'identité", "specificAlias":"vue d'objet précis", "categoryAlias":"vue de catégorie", "categorySystem":"origine du système de classification", "citation":"citation de source", "unselected":"déclaration logique ; occurrence en vigueur non établie", "selected":"source sélectionnée"},
+}
+for language, labels in TRACE_LABELS.items(): LABELS[language].update(labels)
+
+
+def definition_trace_text(trace, source, language):
+    """Render declared origin separately from a verified active occurrence.
+    A missing occurrence never borrows the citing edition, article or words."""
+    if not isinstance(trace,list) or not trace:return None
+    labels=TRACE_LABELS[language];values=[]
+    kinds=set(labels)-{"definitionOrigin","unselected","selected"}
+    for offset,step in enumerate(trace):
+        if not isinstance(step,dict) or set(step)!={"owner","name","kind","target","targetOwner","system","selectedEvidence"}:return None
+        kind=step["kind"]
+        if not isinstance(kind,str) or kind not in kinds or not all(isinstance(step[k],str) and step[k] for k in ("owner","name")):return None
+        if kind=="atom":
+            if step["target"] is not None or step["targetOwner"] is not None or step["system"] is not None:return None
+        else:
+            if not all(isinstance(step[k],str) and step[k] for k in ("target","targetOwner")):return None
+            if kind!="citation":
+                if offset+1>=len(trace) or not isinstance(trace[offset+1],dict) or trace[offset+1].get("owner")!=step["targetOwner"]:return None
+            if kind=="categoryAlias":
+                if not isinstance(step["system"],str) or not step["system"]:return None
+            elif step["system"] is not None:return None
+        selected=step["selectedEvidence"]
+        if selected is None:
+            if kind=="citation":return None
+            values.append(f'{labels[kind]} {step["owner"]} / {step["name"]} ({labels["unselected"]})')
+        else:
+            if kind not in ("atom","citation") or not isinstance(selected,dict):return None
+            if set(selected)!={"sourceKey","identity","quotation","name","nodeId","first","stop","position"}:return None
+            if not all(isinstance(selected[k],str) and selected[k] for k in ("sourceKey","identity","quotation","name")):return None
+            key=selected["sourceKey"].split(":",3)
+            if len(key)!=4 or key[:2]!=[source.get("law"),source.get("edition")]:return None
+            if selected["identity"]!=(step["owner"] if kind=="atom" else step["targetOwner"]):return None
+            if source_pin(dict(articleKey=key[2],identity=selected["identity"],position=selected["position"])) is None:return None
+            if not all(type(selected[k]) is int for k in ("nodeId","first","stop")) or selected["nodeId"]<0 or not 0<=selected["first"]<selected["stop"]<=len(selected["quotation"]):return None
+            quote=selected["quotation"][selected["first"]:selected["stop"]]
+            values.append(f'{labels[kind]} {step["name"]} ({labels["selected"]}: {selected["sourceKey"]}, {quote})')
+    return " → ".join(values)
+
+
 def declared_binding_text(binding, language):
     if not isinstance(binding,dict) or set(binding)!={"identity","reference"}: return None
     identity, ref = binding["identity"], binding["reference"]
@@ -355,6 +400,9 @@ def grammar_review_rows(row,bundle,language):
         elif kind == "declaredMeaning":
             if targets or declared_meaning_text(fact.get("meaning"),mode,language) is None: continue
             key = kind
+        elif kind == "definitionOrigin":
+            if targets or definition_trace_text(fact.get("definitionTrace"),source,language) is None:continue
+            key=kind
         elif kind == "relativePredicate":
             if len(targets)!=1 or "text" not in node_index[tuple(path)] or tuple(path)[:len(targets[0])]!=tuple(targets[0]):continue
             key=kind
@@ -406,6 +454,8 @@ def grammar_review_rows(row,bundle,language):
             values = [declared_binding_text(fact["binding"],language)]
         elif key == "declaredMeaning":
             values = [declared_meaning_text(fact["meaning"],mode,language)]
+        elif key == "definitionOrigin":
+            values = [definition_trace_text(fact["definitionTrace"],source,language)]
         elif key == "sharedArgument":
             values = [source_text(actual[0])+" → "+" / ".join(source_text(n) for n in actual[1:])]
         elif key == "conditionInput":
@@ -423,7 +473,7 @@ def grammar_review_rows(row,bundle,language):
         else:
             values = [source_text(n) for n in actual]
         grouped[tuple(path),key].extend(values)
-        if key in ("declaredBinding","declaredMeaning","termReuse","sharedArgument","relativePredicate","directedAction","directedActor","directedRecipient","duringScope","duringActor","duringEvent"):
+        if key in ("definitionOrigin","declaredBinding","declaredMeaning","termReuse","sharedArgument","relativePredicate","directedAction","directedActor","directedRecipient","duringScope","duringActor","duringEvent"):
             details[tuple(path),key].append(fact)
     result=[]
     for (path,key),targets in grouped.items():

@@ -500,6 +500,7 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.Reference.exact
 #print axioms CnLaw.Syntax.Static.Selected.term_fromContiguousOccurrence
 #print axioms CnLaw.Syntax.Static.Selected.term_fromOccurrence
+#print axioms CnLaw.Syntax.Static.registry_modelWithOrigin_projection
 #print axioms CnLaw.Syntax.Static.registry_record_complete
 -- CnLaw.Kernel.Syntax.Tree.Threshold
 #print axioms CnLaw.Syntax.Static.Threshold.evaluate_known

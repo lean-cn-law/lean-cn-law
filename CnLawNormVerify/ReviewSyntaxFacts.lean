@@ -106,6 +106,7 @@ private inductive FactKind where
   | termReuse (term : Name) (site : Site) (origin : Segment) (parts : List Segment)
   | declaredBinding (identity : Option CnLaw.Objects.ObjectId) (reference : Option CnLaw.Objects.ObjectRef)
   | declaredMeaning (value : SourceAtomicMeaning)
+  | definitionOrigin (steps : List ModelTraceStep)
   | relativePredicate
   | directedAction
   | sharedArgument
@@ -171,6 +172,7 @@ private def FactKind.code : FactKind → String × Option String
   | .termReuse .. => ("termReuse",none)
   | .declaredBinding .. => ("declaredBinding",none)
   | .declaredMeaning value => ("declaredMeaning",some (meaningCode value))
+  | .definitionOrigin _ => ("definitionOrigin",none)
   | .relativePredicate => ("relativePredicate",none)
   | .directedAction => ("directedAction",none)
   | .sharedArgument => ("sharedArgument",some "object")
@@ -258,8 +260,11 @@ private def facts [DecidableEq E] (s : Selected db key) : List Fact := Id.run do
     -- Do not project a child's payload onto every ancestor, or borrow a citing
     -- target's payload as a new local declaration.
     if row.value.isSome || g.references.any (fun link => match link with | .alias .. => true | _ => false) then
-      if let .ok values := c.semanticPayloads then
-        for value in values do
+      if let .ok values := c.semanticPayloadsWithOrigin then
+        for resolved in values do
+          let value := resolved.value
+          unless resolved.steps.isEmpty do
+            out := {node := i,kind := .definitionOrigin resolved.steps} :: out
           if value.identity.isSome || value.referent.isSome then
             out := {node := i,kind := .declaredBinding value.identity value.referent} :: out
           if let some meaning := value.meaning then
@@ -362,6 +367,27 @@ private def referenceJson : CnLaw.Objects.ObjectRef → Json
   | .category system kind => Json.mkObj [("kind",toJson "category"),("system",toJson system.key),("key",toJson kind.key)]
   | .unidentified => Json.mkObj [("kind",toJson "unidentified")]
 
+private def modelTraceCode : ModelTraceKind → String
+  | .atom => "atom"
+  | .unchangedAlias => "unchangedAlias"
+  | .identityAlias => "identityAlias"
+  | .specificAlias => "specificAlias"
+  | .categoryAlias _ => "categoryAlias"
+  | .categorySystem => "categorySystem"
+  | .citation => "citation"
+
+private def originEvidenceJson (e : Evidence) : Except Failure Json := do
+  let site := e.site
+  let some key := site.source.provision.registeredKey? | throw .wrongSource
+  return Json.mkObj [("sourceKey",toJson key),("identity",toJson site.identity.key),("quotation",toJson site.source.quotation),("name",toJson e.name.toString),("nodeId",toJson e.id),("first",toJson e.first),("stop",toJson e.stop),("position",Json.mkObj [("corpusId",toJson site.position.corpusId),("sha256",toJson site.position.sha256),("articleKey",toJson site.position.article.key),("path",toJson site.position.path)])]
+
+private def modelTraceJson (step : ModelTraceStep) : Except Failure Json := do
+  let evidence ← match step.evidence with
+    | none => pure Json.null
+    | some actual => originEvidenceJson actual
+  let system := match step.kind with | .categoryAlias system => some system.toString | _ => none
+  return Json.mkObj [("owner",toJson step.owner.key),("name",toJson step.name.toString),("kind",toJson (modelTraceCode step.kind)),("target",toJson (step.target.map Name.toString)),("targetOwner",toJson (step.targetOwner.map (·.key))),("system",toJson system),("selectedEvidence",evidence)]
+
 private def factJson (positions : Array (Option (List Nat))) (f : Fact) : Except Failure Json := do
   let some path := positions[f.node]?.join | throw .invalidTree
   let some targets := f.targets.mapM (fun n => positions[n]?.join) | throw .invalidTree
@@ -379,6 +405,9 @@ private def factJson (positions : Array (Option (List Nat))) (f : Fact) : Except
           ("path",toJson site.position.path)])])]
     | .declaredBinding identity reference => pure [("binding",Json.mkObj [("identity",toJson (identity.map (·.key))),("reference",(reference.map referenceJson).getD .null)])]
     | .declaredMeaning value => pure [("meaning",toJson value)]
+    | .definitionOrigin steps => do
+      let rows ← steps.mapM modelTraceJson
+      pure [("definitionTrace",toJson rows)]
     | _ => pure []
   return Json.mkObj ([("kind",toJson kind),("mode",toJson mode),("nodeId",toJson f.node),
     ("path",toJson path),("targetIds",toJson f.targets),("targets",toJson targets)] ++ extra)
