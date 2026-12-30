@@ -31,6 +31,15 @@ def SourceObjectOccurrence.objectOnly (p : SourceObjectOccurrence ObjectRef) : O
   let .object id := p.identity | none
   return ⟨p.occurrence,id⟩
 
+/-- One selected temporal premise and the actual member whose occurrence
+supplies its case observation. The lexical predicate can repeat in a second
+premise without identifying the same event. -/
+structure TemporalContextOccurrence where
+  period : Nat
+  predicate : SourcePredicateOccurrence
+  member : SourceObjectOccurrence
+  deriving DecidableEq
+
 /-- Syntactic subject attachment does not imply thematic agency. -/
 inductive ParticipationRole where
   | grammaticalSubject
@@ -278,8 +287,8 @@ inductive FactRole where
   | qualifiedRelation (subject predicate qualifier target : ObjectId)
   | withinScope (scope action member : ObjectId)
   | action (actor verb person target owner : ObjectId)
-  | contextualAction (actor verb : ObjectId) (context : SourcePredicateOccurrence)
-      (contextTarget : SourceObjectOccurrence) (target owner : ObjectId)
+  | contextualAction (actor verb : ObjectId) (contexts : List TemporalContextOccurrence)
+      (target owner : ObjectId)
   | incident (event person : ObjectId) (place : Option ObjectId) (action : ObjectId) (qualification : Option ObjectId)
   | membership (person body role : ObjectId)
   | association (person category item : ObjectId)

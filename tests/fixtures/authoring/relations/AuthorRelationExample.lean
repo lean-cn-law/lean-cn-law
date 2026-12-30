@@ -1,152 +1,72 @@
-import CnLaw.Kernel.Syntax.Query.SourceQueries.Cases
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Kernel.Syntax.Model.ScopedMembers
-import CnLaw.Kernel.Syntax.Tree.Projection
+import CnLaw.Kernel.Syntax.Tree.Predication
 import CnLaw.Kernel.Syntax.Source.EditionRegistry
 import CnLaw.Kernel.Entity.Organization
+import CnLaw.Kernel.Entity.RelationEvidence
 import CnLaw.Kernel.Temporal.Query
 import CnLaw.Kernel.Entity.ActorIdentityEvidence
 
 /-! Executable example for the author guide. The rule and sources are synthetic. -/
 namespace CnLaw.AuthorRelationExample
 
-open CnLaw.Organization CnLaw.LegalModel CnLaw.Objects CnLaw.TemporalValidity
+open CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Organization CnLaw.LegalModel CnLaw.Objects CnLaw.TemporalValidity
 
 edition_family for registered "fixture-author-relation" titled "作者建模示例" where
   enacted ("2020-01-01", 20200101)
 
 formalized_article exampleArticle retained_from .enacted2020 where
   | S acceptApplication source 1 "1"
-    model scope : ((Instant : Type) → EditionClock Instant →
-        TemporalRelation Instant ObjectId ObjectId ObjectId) :=
-      (fun _ clock => ⟨acceptApplication.office, acceptApplication.process, acceptApplication.application,
-        ⟨fun instant => exampleArticle.retainedWindow.statusAtInstant
-          clock instant == .inForce⟩, .interpreted acceptApplication.reading, true⟩)
-    | VERB
-      | S
-        | NOUN "凭证"
-        | ADJ "齐备"
-        | CCONJ "且"
+    | S .adjunction .advcl .all as prerequisites
+      | S condition ready
+        | NOUN "凭证" .nsubj
+        | ADJ "齐备" as ready
+      | CCONJ "且"
+      | ADP .adjunction .obl as valid condition valid
         | ADP "在"
-        | NOUN "有效期"
-        | NOUN "内"
-      | PUNCT "，"
-      | S
-        | NOUN "机关" =>
-            model office : ObjectId := ⟨"example.office"⟩ =>
-              { explanation := "", value := .term office }
-        | VERB "受理" =>
-            model process : ObjectId := ⟨"example.process"⟩ =>
-              { explanation := "", value := .term process }
-        | NOUN "申请" =>
-            model application : ObjectId := ⟨"example.application"⟩ =>
-              { explanation := "", value := .term application }
-        , { description := "绑定受理的主体、行为和对象，不认定实际已发生。" }
-      , { description := "把齐备和在有效期内都作为受理条件。"
-          formalization := fun node =>
-            model conditions : FactStatus → FactStatus → FactStatus :=
-              FactStatus.and => node }
+        | NOUN .obl
+          | NOUN "有效期"
+          | PART "内" .case
+    | PUNCT "，"
+    | NOUN "机关" .nsubj =>
+        model office : ObjectId := ⟨"example.office"⟩ =>
+          { explanation := "", value := .term office }
+    | VERB
+      | VERB "受理" =>
+          model process : ObjectId := ⟨"example.process"⟩ =>
+            { explanation := "", value := .term process }
+      | NOUN "申请" .obj =>
+          model application : ObjectId := ⟨"example.application"⟩ =>
+            { explanation := "", value := .term application }
     | PUNCT "。"
-
-#guard (acceptApplication.model Bool).quotation == "凭证齐备且在有效期内，机关受理申请。"
-#guard acceptApplication.conditions .established .established == .established
-#guard acceptApplication.conditions .negated .established == .negated
-#guard acceptApplication.conditions .established .negated == .negated
-#guard acceptApplication.conditions .established .undetermined == .undetermined
-#guard acceptApplication.conditions .undetermined .established == .undetermined
-
--- Bind the three coordinates in one query. The clock is provided by the caller.
-private def query (who action what : ObjectId) (inside : Bool) : Option Bool :=
-  let scope := acceptApplication.scope Bool { legalDay := fun t => if t then 20200101 else 20191231 }
-  TemporalRelation.uniqueTruthAt [scope] (fun _ _ => true) who action what inside
-
-#guard query acceptApplication.office acceptApplication.process acceptApplication.application true == some true
-#guard query ⟨"other.office"⟩ acceptApplication.process acceptApplication.application true == none
-#guard query acceptApplication.office ⟨"other.action"⟩ acceptApplication.application true == none
-#guard query acceptApplication.office acceptApplication.process ⟨"other.object"⟩ true == none
-#guard query acceptApplication.office acceptApplication.process acceptApplication.application false == none
-
-/-- Check the actual query, not just the condition function or the annotation.
-None means the coordinates or legal window do not match this rule. -/
-private def acceptance (who : ObjectId) (inside : Bool)
-    (ready valid : FactStatus) : Option FactStatus := do
-  let applies ← query who ⟨"example.process"⟩ ⟨"example.application"⟩ inside
-  if applies then some (acceptApplication.conditions ready valid) else none
-
--- The expected results are written from the sentence, not from the model.
-#guard acceptance ⟨"example.office"⟩ true .established .established == some .established
-#guard acceptance ⟨"example.office"⟩ true .negated .established == some .negated
-#guard acceptance ⟨"example.office"⟩ true .established .negated == some .negated
-#guard acceptance ⟨"example.office"⟩ true .undetermined .established == some .undetermined
-#guard acceptance ⟨"example.office"⟩ true .established .undetermined == some .undetermined
-#guard acceptance ⟨"other.office"⟩ true .established .established == none
-#guard acceptance ⟨"example.office"⟩ false .established .established == none
-
--- The source coordinates define the sibling items. The first item keeps the
--- archive's label, while the second begins directly with a meaningful word.
-open CnLaw.Syntax
-
-private instance : NumberedSentence Unit SourcePayloadBinding (List (String × List SourcePayloadBinding)) where
-  conclusion := "Synthetic numbered source"
-  scopeNote := "Exact source coordinates, optional printed labels"
-  evaluate _ _ source := some (source.items.map fun (label, node) =>
-    (label, node.values.filterMap (·.binding)))
 
 formalized_article numberedArticle retained_from .enacted2020 source 2 where
   | S numbered source "1"
     | VERB as entries
-      | VERB source 2 "1[1].1"
+      | VERB source "1[1].1"
         | PUNCT "a)"
         | VERB "accept" =>
             model first : ObjectId := ⟨"example.accept"⟩ => { explanation := "Synthetic action." }
-      | VERB source 2 "1[1].2"
+      | VERB source "1[1].2"
         | VERB "reject" =>
             model second : ObjectId := ⟨"example.reject"⟩ => { explanation := "Synthetic action." }
 
-#guard ((numbered.modelAt .enacted2020).map (fun model =>
-  model.expected.map (fun (label, payloads) => (label, payloads.map (·.identity))))) ==
-    some [("a)", [some ⟨"example.accept"⟩]), ("", [some ⟨"example.reject"⟩])]
-
--- The untyped named group has heterogeneous independent source meanings.
--- No author role sum or guessed coercion chooses between these payloads.
 formalized_article heterogeneousNumberedArticle retained_from .enacted2020 source 3 where
   | S mixedNumbered source "1"
     | VERB as entries
-      | VERB source 3 "1[1].1"
+      | VERB source "1[1].1"
         | VERB "act" =>
             model firstAct : ObjectId := ⟨"example.accept"⟩ => { explanation := "" }
         | NOUN "target" =>
             model targetRef : ObjectRef := (.category ⟨"example.classification"⟩ ⟨"example.category"⟩) => { explanation := "" }
-      | NOUN source 3 "1[1].2"
+      | NOUN source "1[1].2"
         | DET "other" =>
             model openness : CnLaw.Interpretation.EnumerationExtent := .nonExhaustive => { explanation := "" }
         | NOUN "items" =>
             model remaining : ObjectId := ⟨"example.remaining"⟩ => { explanation := "" }
 
-#guard (mixedNumbered.modelAt .enacted2020).any fun model =>
-  match model.expected with
-  | [(_, [act, target]), (_, [extent, remainder])] =>
-    act.identity == some ⟨"example.accept"⟩ &&
-    target.referent == some (.category ⟨"example.classification"⟩ ⟨"example.category"⟩) &&
-    extent.meaning == some (.enumerationExtent .nonExhaustive) &&
-    remainder.identity == some ⟨"example.remaining"⟩
-  | _ => false
-
--- The generated phrase query uses exactly the same heterogeneous source data
--- as the enclosing sentence, without a separate homogeneous selection.
-#guard (mixedNumbered.entries.queryAt .enacted2020).any fun query =>
-  (query.evaluate SourceNodeCase.selected).toOption.any fun selected =>
-    let payloads := selected.model.expected.items.map fun (label, item) =>
-      (label, item.values.filterMap (·.binding))
-    selected.model.expected.origin.isSome &&
-      (mixedNumbered.modelAt .enacted2020).any (fun sentence => sentence.expected == payloads)
-
--- The governing verb, target and an expressly open remainder are determined
--- by the actual source tree. Identical verbs in different clauses retain
--- different target occurrences, not a hand-written role union.
 formalized_article nativeAuthorityArticle retained_from .enacted2020 source 4 where
   | S nativeAuthority source "1"
-    | PROPN "council" =>
+    | PROPN "council" .nsubj =>
         model council : ObjectRef := (.object ⟨"example.council"⟩) => { explanation := "" }
     | VERB
       | VERB "exercise" =>
@@ -154,7 +74,7 @@ formalized_article nativeAuthorityArticle retained_from .enacted2020 source 4 wh
       | NOUN "powers" => model modality : CnLaw.NKind := .power => { explanation := "" }
       | PUNCT ":"
       | VERB as items
-        | VERB source 4 "1[1].1"
+        | VERB source "1[1].1"
           | PUNCT "a)"
           | VERB
             | VERB .contrast
@@ -183,72 +103,268 @@ formalized_article nativeAuthorityArticle retained_from .enacted2020 source 4 wh
               | ADP "concerning" => model themeRole : ArgumentStructure.ThetaRole := .theme => { explanation := "" }
               | NOUN "law" .obl => model themeLaw : ObjectId := ⟨"example.law"⟩ => { explanation := "" }
             | VERB "amend" => model amendLaw : ObjectId := ⟨"example.amend"⟩ => { explanation := "" }
-        | VERB source 4 "1[1].2"
+        | VERB source "1[1].2"
           | PUNCT "b)"
           | NOUN
             | DET "other" .det =>
                 model enumeration : CnLaw.Interpretation.EnumerationExtent := .nonExhaustive => { explanation := "" }
             | NOUN "powers" => model remainder : ObjectId := ⟨"example.remainder"⟩ => { explanation := "" }
 
-#guard (nativeAuthority.modelAt .enacted2020).any fun model =>
-  match model.expected.items with
-  | [("a)", .governed [first, second, third]), ("b)", .openClause basis _)] =>
-    first.actions == [⟨"example.approve"⟩] && second.actions == first.actions &&
-    (first.target.values.filterMap (fun n => n.binding.bind (·.identity))) ==
-      [⟨"example.first"⟩, ⟨"example.additional"⟩] &&
-    (second.target.values.filterMap (fun n => n.binding.bind (·.identity))) == [⟨"example.second"⟩] &&
-    third.actions == [⟨"example.amend"⟩] &&
-    (third.target.values.filterMap (fun n => n.binding.bind (·.identity))) == [⟨"example.law"⟩] &&
-    third.sourceFrames.any (fun f => f.arguments.any (fun a => a.role == .obl)) &&
-    first.restrictions.length == 1 && second.restrictions.isEmpty && third.restrictions.isEmpty &&
-    first.sourceFrames.any (fun f => f.modality? == some .prohibition &&
-      f.predicate == some ⟨"example.violate"⟩) &&
+private def office : ObjectId := ⟨"example.office"⟩
+private def process : ObjectId := ⟨"example.process"⟩
+private def application : ObjectId := ⟨"example.application"⟩
+
+private def pin (key : ProvisionId) (e : Edition) : Option Site := do
+  let ref ← editionFamily.reference? e
+  let (number,text) ← if key == exampleArticle.key `acceptApplication then
+      some (1,"凭证齐备且在有效期内，机关受理申请。")
+    else if key == numberedArticle.key `numbered then some (2,"a)acceptreject")
+    else if key == heterogeneousNumberedArticle.key `mixedNumbered then some (3,"acttargetotheritems")
+    else if key == nativeAuthorityArticle.key `nativeAuthority then
+      some (4,"councilexercisepowers:a)performapprovefirstandadditional,butmust notviolateprincipleandsecondapproveandconcerninglawamendb)otherpowers")
+    else none
+  return ⟨key,⟨"fixture","author-relation-example",number,[1]⟩,.paragraph "1",
+    LawSource.SourceText.inEdition ref number "1" text⟩
+
+private def database := (registry editionFamily.reference? (fun key ref => do
+  let actual ← editionFamily.reference? .enacted2020
+  guard (actual == ref)
+  pin key .enacted2020) pin [exampleArticle,numberedArticle,heterogeneousNumberedArticle,nativeAuthorityArticle]).toOption
+
+private def selectedAcceptance (db : Registry Edition) (inside : Bool) :=
+  select db (exampleArticle.key `acceptApplication)
+    ((articlePreparedWindows.windowIndex articleOrdinals.editions).selectionAtLegalDay
+      (if inside then 20200101 else 20191231))
+
+private def field {db : Registry Edition} {key : ProvisionId} (s : Selected db key)
+    (name : Lean.Name) : Option (Cursor s) := (Static.query s name).toOption.map Hit.cursor
+
+private def selectedQuotation : Option String := do
+  let db ← database
+  let s ← (selectedAcceptance db true).toOption
+  return s.record.site.source.quotation
+
+#guard selectedQuotation == some "凭证齐备且在有效期内，机关受理申请。"
+
+private def conditions (ready valid : FactStatus) : Option FactStatus := do
+  let db ← database
+  let s ← (selectedAcceptance db true).toOption
+  let root ← (Static.query s `acceptApplication.prerequisites).toOption
+  let plan ← (interpretAssessment root).toOption
+  guard (plan.inputs == [`acceptApplication.ready,`acceptApplication.valid])
+  return (plan.evaluate (fun name => if name == `acceptApplication.ready then ready
+    else if name == `acceptApplication.valid then valid else .undetermined)).status
+
+#guard conditions .established .established == some .established
+#guard conditions .negated .established == some .negated
+#guard conditions .established .negated == some .negated
+#guard conditions .established .undetermined == some .undetermined
+#guard conditions .undetermined .established == some .undetermined
+
+-- Actual selected law, not an invented occurrence. The independent caller
+-- date chooses the recorded legal window before reading its relation.
+private def query (who action what : ObjectId) (inside : Bool) : Option Bool := do
+  let db ← database
+  let s ← (selectedAcceptance db inside).toOption
+  let verb ← field s `acceptApplication.process
+  let p ← (verb.predicateContentFor none).toOption
+  let actor ← p.subject
+  let target ← p.object
+  let a ← actor.nominalHead.toOption
+  let t ← target.nominalHead.toOption
+  guard (a.objectId.toOption == some who && verb.objectId.toOption == some action &&
+    t.objectId.toOption == some what)
+  return true
+
+#guard query office process application true == some true
+#guard query ⟨"other.office"⟩ process application true == none
+#guard query office ⟨"other.action"⟩ application true == none
+#guard query office process ⟨"other.object"⟩ true == none
+#guard query office process application false == none
+
+private def acceptance (who : ObjectId) (inside : Bool)
+    (ready valid : FactStatus) : Option FactStatus := do
+  guard ((query who process application inside) == some true)
+  conditions ready valid
+
+#guard acceptance ⟨"example.office"⟩ true .established .established == some .established
+#guard acceptance ⟨"example.office"⟩ true .negated .established == some .negated
+#guard acceptance ⟨"example.office"⟩ true .established .negated == some .negated
+#guard acceptance ⟨"example.office"⟩ true .undetermined .established == some .undetermined
+#guard acceptance ⟨"example.office"⟩ true .established .undetermined == some .undetermined
+#guard acceptance ⟨"other.office"⟩ true .established .established == none
+#guard acceptance ⟨"example.office"⟩ false .established .established == none
+
+-- The raw payload inventory is inspected from actual selected row IDs,
+-- never a second generated heterogeneous model or author instance.
+private def actualPayloads {db : Registry Edition} {key : ProvisionId} {s : Selected db key}
+    (item : Cursor s) : Option (List SourcePayloadBinding) := do
+  let mut result := []
+  for id in [item.node.start:item.id+1] do
+    let some node := Cursor.at? s id | none
+    if node.node.row.value.isSome || node.node.row.grammar.references.any (fun link =>
+        match link with | .alias .. => true | _ => false) then
+      let values ← node.semanticPayloads.toOption
+      guard (values.all (fun value => value.declaration.all (node.node.row.names.contains ·)))
+      result := result ++ values
+  return result
+
+private def printedLabel {db : Registry Edition} {key : ProvisionId} {s : Selected db key}
+    (item : Cursor s) : Option String := do
+  let first ← item.children.bind List.head?
+  return if first.node.children.isEmpty && first.node.row.grammar.category == .lex .PUNCT
+    then first.spelling else ""
+
+private def itemRows {db : Registry Edition} {key : ProvisionId} {s : Selected db key}
+    (list : Cursor s) : Option (List (String × List SourcePayloadBinding)) := do
+  let items ← list.children
+  guard (items.length == 2)
+  [1,2].mapM fun n => do
+    let item ← (list.numberedItem (.sentence "1" 1 [n])).toOption
+    return (← printedLabel item,← actualPayloads item)
+
+#guard (show Option Bool from do
+  let db ← database
+  let s ← (db.atEdition (numberedArticle.key `numbered) .enacted2020).toOption
+  let list ← field s `numbered.entries
+  let rows ← itemRows list
+  return rows.map (fun (label,values) => (label,values.map (·.identity))) ==
+    [("a)",[some ⟨"example.accept"⟩]),("",[some ⟨"example.reject"⟩])]).getD false
+
+#guard (show Option Bool from do
+  let db ← database
+  let s ← (db.atEdition (heterogeneousNumberedArticle.key `mixedNumbered) .enacted2020).toOption
+  let list ← field s `mixedNumbered.entries
+  let rows ← itemRows list
+  return match rows with
+  | [(_, [act,target]),(_, [extent,remainder])] =>
+    act.identity == some ⟨"example.accept"⟩ &&
+    target.referent == some (.category ⟨"example.classification"⟩ ⟨"example.category"⟩) &&
+    extent.meaning == some (.enumerationExtent .nonExhaustive) &&
+    remainder.identity == some ⟨"example.remaining"⟩
+  | _ => false).getD false
+
+#guard (show Option Bool from do
+  let db ← database
+  let s ← (db.atEdition (heterogeneousNumberedArticle.key `mixedNumbered) .enacted2020).toOption
+  let root ← field s `mixedNumbered
+  let list ← field s `mixedNumbered.entries
+  let [actual] ← root.children | none
+  let rows ← itemRows list
+  let raw ← actualPayloads actual
+  return actual.id == list.id && list.node.start >= root.node.start &&
+    rows.flatMap Prod.snd == raw && validate s s.record.site s.record.tree.rows).getD false
+
+private def nativeTargets {db : Registry Edition} {key : ProvisionId} {s : Selected db key}
+    (exercise : Exercise s) : Option (List ObjectId) := do
+  let [target] := exercise.arguments | none
+  let body ← if target.node.row.grammar.dependency == some .obj then some target
+    else if target.node.row.grammar.dependency == some .obl then do
+      let (marker,actual) ← target.adposition .obl
+      guard (marker.binding.any (·.meaning == some (.participantRole .theme)))
+      pure actual
+    else none
+  let members ← body.nominalSelections.toOption
+  members.mapM fun row => do
+    guard (!row.collective)
+    row.head.objectId.toOption
+
+private def authorityGeometry {db : Registry Edition} {key : ProvisionId}
+    (s : Selected db key) : Option Bool := do
+  let list ← field s `nativeAuthority.items
+  let firstItem ← (list.powerItem (.sentence "1" 1 [1])).toOption
+  let secondItem ← (list.powerItem (.sentence "1" 1 [2])).toOption
+  let first ← (firstItem.action `nativeAuthority.approveFirst).toOption
+  let second ← (firstItem.action `nativeAuthority.approveSecond).toOption
+  let third ← (firstItem.action `nativeAuthority.amendLaw).toOption
+  let firstTargets ← nativeTargets first
+  let secondTargets ← nativeTargets second
+  let thirdTargets ← nativeTargets third
+  let [restriction] := first.prohibitions | none
+  let violate ← field s `nativeAuthority.violate
+  let ban ← field s `nativeAuthority.restrictApproval
+  let [restrictionModal] := (restriction.children.getD []).filter (·.modality == some .prohibition) | none
+  let basis ← field s `nativeAuthority.remainder
+  let extent ← field s `nativeAuthority.enumeration
+  let actualPayloads ← actualPayloads firstItem.item
+  let firstLabel ← printedLabel firstItem.item
+  let secondLabel ← printedLabel secondItem.item
+  return firstLabel == "a)" && secondLabel == "b)" &&
+    first.action.objectId.toOption == some ⟨"example.approve"⟩ &&
+    second.action.objectId.toOption == first.action.objectId.toOption &&
+    first.action.id != second.action.id && third.action.objectId.toOption == some ⟨"example.amend"⟩ &&
+    firstTargets == [⟨"example.first"⟩,⟨"example.additional"⟩] &&
+    secondTargets == [⟨"example.second"⟩] && thirdTargets == [⟨"example.law"⟩] &&
+    third.arguments.any (·.node.row.grammar.dependency == some .obl) &&
+    second.prohibitions.isEmpty && third.prohibitions.isEmpty &&
+    restriction.node.start ≤ violate.id && violate.id ≤ restriction.id &&
+    violate.objectId.toOption == some ⟨"example.violate"⟩ && restrictionModal.id == ban.id &&
     first.conditions.isEmpty &&
-    basis == ⟨"example.remainder"⟩
-  | _ => false
+    actualPayloads.any (fun b => b.identity == some ⟨"example.additional"⟩ &&
+      b.declaration == some `nativeAuthority.additionalTarget) &&
+    secondItem.item.node.start ≤ basis.id && basis.id ≤ secondItem.item.id &&
+    secondItem.item.node.start ≤ extent.id && extent.id ≤ secondItem.item.id &&
+    extent.node.row.grammar.dependency == some .det &&
+    extent.binding.any (·.meaning == some (.enumerationExtent .nonExhaustive)) &&
+    basis.objectId.toOption == some ⟨"example.remainder"⟩
 
--- Keep the selected payloads unchanged while mutating only one actual
--- dependency. A misplaced target or determiner must not be accepted.
-#guard (nativeAuthority.items.queryAt .enacted2020).any fun query =>
-  let mutate := fun (slot : Lean.Name) (role : UD.DepRel) =>
-    RoseTree.map (fun label => match label with
-      | .terminal category word =>
-        .terminal (if category.anchor.any (fun anchor => anchor.slot == slot) then
-          { category with dependency := some role } else category) word
-      | other => other) query.tree
-  (ClauseTree.numberedGovernedItems? query.tree query.value).isSome &&
-  (ClauseTree.numberedGovernedItems? (mutate `targetSecond .obl) query.value).isNone &&
-  (ClauseTree.numberedGovernedItems? (mutate `enumeration .amod) query.value).isNone &&
-  (ClauseTree.numberedGovernedItems? (mutate `themeLaw .obj) query.value).isNone
+#guard (show Option Bool from do
+  let db ← database
+  let s ← (db.atEdition (nativeAuthorityArticle.key `nativeAuthority) .enacted2020).toOption
+  return authorityGeometry s == some true).getD false
 
--- The typed prohibition is not enough to manufacture its scope: the
--- contrast linking endpoints must remain the actual distinct clauses.
-#guard (nativeAuthority.items.queryAt .enacted2020).any fun query =>
-  let change := fun (f : Option Nat → Option Nat → Option (Clause.Linking × Option Nat × Option Nat)) =>
-    RoseTree.map (fun label => match label with
-      | .phrase cat kind =>
-        let link := match cat.link with
-          | some (.contrast, support, focus) => f support focus
-          | other => other
-        .phrase { cat with link } kind
-      | other => other) query.tree
-  (ClauseTree.numberedGovernedItems? (change (fun _ _ => none)) query.value).isNone &&
-  (ClauseTree.numberedGovernedItems? (change (fun support _ => some (.contrast, support, support))) query.value).isNone
+private def alteredAuthority {db : Registry Edition} {key : ProvisionId} (s : Selected db key)
+    (rows : Program Label Bindings) : Option Bool := do
+  guard (authorityGeometry s == some true)
+  let tree ← certify rows
+  guard (tree.index.text == s.record.tree.index.text && !validate s s.record.site rows)
+  let replacement : CnLaw.Syntax.Static.Record Label Bindings := ⟨s.record.site,tree⟩
+  let altered := {db with record := fun id e =>
+    if id == key && e == s.edition then .ok replacement else db.record id e}
+  let fresh ← (altered.atEdition key s.edition).toOption
+  return authorityGeometry fresh != some true
 
--- Even if a target still has another bound member, the native frame
--- requires every actual member and the exact typed occurrence.
-#guard (nativeAuthority.items.queryAt .enacted2020).any fun query =>
-  let change := fun (alter : SourcePayloadBinding → Option SourcePayloadBinding) =>
-    { query.value with items := query.value.items.map fun (label, item) =>
-      (label, RoseTree.map (fun node =>
-        if node.binding.any (fun payload => payload.identity == some ⟨"example.additional"⟩) then
-          { node with binding := node.binding.bind alter } else node) item) }
-  (ClauseTree.numberedGovernedItems? query.tree (change (fun _ => none))).isNone &&
-  (ClauseTree.numberedGovernedItems? query.tree
-    (change (fun payload => some { payload with declaration := some `incorrectOccurrence }))).isNone
+#guard (show Option Bool from do
+  let db ← database
+  let s ← (db.atEdition (nativeAuthorityArticle.key `nativeAuthority) .enacted2020).toOption
+  let mutate := fun (field : Lean.Name) (role : UD.DepRel) => s.record.tree.rows.map fun row =>
+    if row.names.contains field then {row with grammar := {row.grammar with dependency := some role}}
+    else row
+  return [(`nativeAuthority.targetSecond,UD.DepRel.obl),(`nativeAuthority.enumeration,.amod),
+    (`nativeAuthority.themeLaw,.obj)].all (fun (name,role) =>
+      alteredAuthority s (mutate name role) == some true)).getD false
+
+-- A contrast is a real pair of distinct clause projections. In static
+-- rows there is no independent generated endpoint tuple to forge: move
+-- the marker to the prohibition's own (wrong) projection instead.
+#guard (show Option Bool from do
+  let db ← database
+  let s ← (db.atEdition (nativeAuthorityArticle.key `nativeAuthority) .enacted2020).toOption
+  let ban ← field s `nativeAuthority.restrictApproval
+  let parent ← ban.parent?
+  let noLink := s.record.tree.rows.map fun row =>
+    if row.grammar.link == some .contrast then {row with grammar := {row.grammar with link := none}}
+    else row
+  let self := match noLink[parent.id]? with
+    | some row => noLink.set parent.id {row with grammar := {row.grammar with link := some .contrast}}
+    | none => noLink
+  return alteredAuthority s noLink == some true && alteredAuthority s self == some true).getD false
+
+-- A selected source payload cannot be replaced by a detached stale model.
+-- In the new data-only architecture, the stale payload is an attempted
+-- alteration of the exact certified row, and is rejected before reading.
+#guard (show Option Bool from do
+  let db ← database
+  let s ← (db.atEdition (nativeAuthorityArticle.key `nativeAuthority) .enacted2020).toOption
+  let remove := s.record.tree.rows.map fun row =>
+    if row.names.contains `nativeAuthority.additionalTarget then {row with value := none} else row
+  let rename := s.record.tree.rows.map fun row =>
+    if row.names.contains `nativeAuthority.additionalTarget then
+      {row with value := row.value.map (List.map fun v => {v with declaration := some `incorrectOccurrence})}
+    else row
+  return alteredAuthority s remove == some true && alteredAuthority s rename == some true).getD false
 
 end CnLaw.AuthorRelationExample
-
 
 namespace CnLaw.AuthorRelationExample.Lifecycle
 open CnLaw.Objects CnLaw.Objects.RelationClaims CnLaw.LegalModel
@@ -392,11 +508,16 @@ end CnLaw.AuthorRelationExample.ActorCategories
 -- The query uses the category reference's own system and distinguishes false
 -- from unknown. These are synthetic observations, not statutory definitions.
 namespace CnLaw.AuthorRelationExample.TypedClassification
-open CnLaw.Objects CnLaw.TemporalValidity CnLaw.LegalModel
+open CnLaw.Objects CnLaw.TemporalValidity CnLaw.LegalModel CnLaw.Syntax.Static
 
-#guard
-  let subject := acceptApplication.office
-  let reading := acceptApplication.reading
+#guard (show Option Bool from do
+  let db ← database
+  let selected ← (selectedAcceptance db true).toOption
+  let actual ← field selected `acceptApplication.office
+  let subject ← actual.objectId.toOption
+  let reading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText :=
+    {source := selected.record.site.source,methods := [.literal],
+      conclusion := "Synthetic acceptance.",scopeNote := "Selected source."}
   let basis := PropertyBasis.recorded reading.source
   let key := RelationClaims.classificationKey
   let system : ObjectId := ⟨"fixture.classification.primary"⟩
@@ -407,12 +528,12 @@ open CnLaw.Objects CnLaw.TemporalValidity CnLaw.LegalModel
   let negative := RelationClaims.classificationRecord ⟨"fixture.negative"⟩ other subject category ⟨id⟩ basis false
   let evidence : CnLaw.Syntax.RelationClaims.EvidenceAt Bool :=
     ⟨true, [⟨key, [reading], []⟩], [life, positive, negative], fun _ _ => true⟩
-  evidence.classificationAt subject (.category system category) == some true &&
+  return evidence.classificationAt subject (.category system category) == some true &&
     evidence.classificationAt subject (.category other category) == some false &&
     evidence.classificationAt subject (.category ⟨"fixture.unknown-system"⟩ category) == none &&
     evidence.classificationAt subject (.object subject) == none &&
     evidence.classificationAt subject .unidentified == none &&
     ({ evidence with instant := false }).classificationAt subject (.category system category) == none &&
-    ({ evidence with definitions := [⟨key, [reading, reading], []⟩] }).classificationAt subject (.category system category) == none
+    ({ evidence with definitions := [⟨key, [reading, reading], []⟩] }).classificationAt subject (.category system category) == none).getD false
 
 end CnLaw.AuthorRelationExample.TypedClassification

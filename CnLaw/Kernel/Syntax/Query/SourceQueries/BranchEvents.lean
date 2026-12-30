@@ -1,5 +1,6 @@
 import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
 import CnLaw.Kernel.Syntax.Tree.Projection
+import CnLaw.Kernel.Syntax.Tree.Predication
 
 /-! Typed evidence queries for a selected qualified predicate branch.
 A case schema describes the existing named evidence roles, not a source
@@ -94,13 +95,11 @@ private def QualifiedPredicateBranchReport.bindingFor (report : QualifiedPredica
     geometry.ownerAlongFromChecked actual roles
   | _ => report.frame.bindingFor selector
 
-private def BranchEvidenceRole.resolveWith? (role : BranchEvidenceRole)
-    (bindingFor : BranchSourceSelector →
-      Except ConditionError (Option (SourceBinding (Option ObjectId)))) : Option (Option (ObjectId × ObjectId)) := do
+private def BranchEvidenceRole.resolveReferenceWith? (role : BranchEvidenceRole)
+    (bindingFor : BranchSourceSelector → Except ConditionError (Option ObjectRef)) : Option (Option (ObjectId × ObjectId)) := do
   guard (!role.alternatives.isEmpty && role.alternatives.eraseDups.length == role.alternatives.length)
   let resolved ← (role.alternatives.mapM bindingFor).toOption
-  let [binding] := resolved.filterMap id | none
-  let reference ← binding.reference?
+  let [reference] := resolved.filterMap id | none
   match role.part, reference with
   | .identity, .object id => return some (role.key, id)
   | .kind, .object id => return some (role.key, id)
@@ -109,6 +108,19 @@ private def BranchEvidenceRole.resolveWith? (role : BranchEvidenceRole)
   | .systemWhenCategory, .category system _ => return some (role.key, system)
   | .systemWhenCategory, .object _ => return none
   | _, _ => none
+
+private def bindingReference
+    (binding : Option (SourceBinding (Option ObjectId))) :
+    Except ConditionError (Option ObjectRef) := do
+  let some binding := binding | return none
+  let some reference := binding.reference? | throw .invalidScope
+  return some reference
+
+private def BranchEvidenceRole.resolveWith? (role : BranchEvidenceRole)
+    (bindingFor : BranchSourceSelector →
+      Except ConditionError (Option (SourceBinding (Option ObjectId)))) :
+    Option (Option (ObjectId × ObjectId)) :=
+  role.resolveReferenceWith? (fun selector => do bindingReference (← bindingFor selector))
 
 def BranchEvidenceRole.resolve? (role : BranchEvidenceRole)
     (report : QualifiedPredicateBranchReport) : Option (Option (ObjectId × ObjectId)) :=
@@ -135,18 +147,31 @@ private structure ResolvedEvent where
   roles : List (ObjectId × ObjectId)
   deriving BEq, Hashable
 
+private def resolveReferenceEvent (sourceRoles : List BranchEvidenceRole)
+    (observedRoles : List (ObjectId × ObjectId)) (action : Option ObjectId)
+    (bindingFor : BranchSourceSelector → Except ConditionError (Option ObjectRef))
+    (premise : Option BranchSourceSelector := none) : Option ResolvedEvent := do
+  let action ← match premise with
+    | none => action
+    | some selector => do
+      let some (.object id) ← (bindingFor selector).toOption | none
+      pure id
+  let roles ← sourceRoles.mapM (·.resolveReferenceWith? bindingFor)
+  let keys := sourceRoles.map (·.key) ++ observedRoles.map Prod.fst
+  guard (keys.eraseDups.length == keys.length)
+  return ⟨action, observedRoles ++ roles.filterMap id⟩
+
 private def resolveEvent (sourceRoles : List BranchEvidenceRole)
     (observedRoles : List (ObjectId × ObjectId)) (frame : SourcePredicateFrame)
     (bindingFor : BranchSourceSelector →
       Except ConditionError (Option (SourceBinding (Option ObjectId))))
     (premise : Option BranchSourceSelector := none) : Option ResolvedEvent := do
+  -- Preserve the old evidence reader's explicitly bound action identity.
   let action ← match premise with
     | none => frame.predicate
     | some selector => (bindingFor selector).toOption.join.bind (·.value)
-  let roles ← sourceRoles.mapM (·.resolveWith? bindingFor)
-  let keys := sourceRoles.map (·.key) ++ observedRoles.map Prod.fst
-  guard (keys.eraseDups.length == keys.length)
-  return ⟨action, observedRoles ++ roles.filterMap id⟩
+  resolveReferenceEvent sourceRoles observedRoles (some action)
+    (fun selector => do bindingReference (← bindingFor selector))
 
 private def ResolvedEvent.answer (event : ResolvedEvent)
     (evidence : RelationClaims.EvidenceAt Instant) : Option Bool :=
@@ -176,6 +201,29 @@ private def participantRole : BranchSourceSelector → Bool
   | .argument role _ | .argumentMember role _ _ => [.nsubj,.csubj,.obj,.iobj,.obl].contains role
   | _ => false
 
+private def arbitrateResolvedEvents {Origin : Type} [BEq Origin]
+    (evidence : RelationClaims.EvidenceAt Instant) (originsIn : List Origin)
+    (resolved : List (Option ResolvedEvent)) : List FactStatus := Id.run do
+  -- Repeated projections of the very same source branch are not competing
+  -- occurrences. Distinct branch or target paths with the same resolved
+  -- evidence roles, however, cannot identify the event uniquely.
+  let mut origins : Std.HashMap ResolvedEvent (Option Origin) := {}
+  for (branch, selected) in originsIn.zip resolved do
+    if let some event := selected then
+      match origins[event]? with
+      | none => origins := origins.insert event (some branch)
+      | some (some previous) =>
+        if previous != branch then origins := origins.insert event none
+      | some none => pure ()
+  let mut answers : Std.HashMap ResolvedEvent FactStatus := {}
+  for selected in resolved do
+    if let some event := selected then
+      if !answers.contains event then
+        let answer := if (origins[event]?).join.isNone then .undetermined else
+          (event.answer evidence).map FactStatus.ofBool |>.getD .undetermined
+        answers := answers.insert event answer
+  return resolved.map fun selected => selected.bind (fun event => answers[event]?) |>.getD .undetermined
+
 /-- Factual adapter for the actual related branches supplied together by
 `SourceQuery.predicateObservations`. This is not a source-query entry point:
 its input frames have already been selected by that reader. Resolve all
@@ -198,25 +246,7 @@ def PredicateEventCase.observeRelated (facts : PredicateEventCase Instant)
     guard (if branch.target.isSome then hasRole (· == .qualifiedMember)
       else hasRole (fun role => match role with | .branch actual => participantRole actual | _ => false))
     resolveEvent facts.sourceRoles facts.observedRoles governing (branch.bindingFor governing) facts.premise
-  -- Repeated projections of the very same source branch are not competing
-  -- occurrences. Distinct branch or target paths with the same resolved
-  -- evidence roles, however, cannot identify the event uniquely.
-  let mut origins : Std.HashMap ResolvedEvent (Option SourceRelatedPredicateBranch) := {}
-  for (branch, selected) in branches.zip resolved do
-    if let some event := selected then
-      match origins[event]? with
-      | none => origins := origins.insert event (some branch)
-      | some (some previous) =>
-        if previous != branch then origins := origins.insert event none
-      | some none => pure ()
-  let mut answers : Std.HashMap ResolvedEvent FactStatus := {}
-  for selected in resolved do
-    if let some event := selected then
-      if !answers.contains event then
-        let answer := if (origins[event]?).join.isNone then .undetermined else
-          (event.answer facts.evidence).map FactStatus.ofBool |>.getD .undetermined
-        answers := answers.insert event answer
-  return resolved.map fun selected => selected.bind (fun event => answers[event]?) |>.getD .undetermined
+  return arbitrateResolvedEvents facts.evidence branches resolved
 
 def PredicateEventCase.evaluate (facts : PredicateEventCase Instant)
     (query : SourceQuery Component SourcePredicateFrame) : Option Bool := do
@@ -238,6 +268,176 @@ def PredicateEventCase.evaluateGroup (facts : PredicateEventCase Instant)
 instance : SourceQueryEvaluation (List SourcePredicateFrame) (PredicateEventCase Instant) (Option Bool) where
   localOccurrence := true
   evaluate query facts := facts.evaluateGroup query
+
+
+namespace Static
+
+variable {E : Type} [DecidableEq E] {db : Registry E} {key : ProvisionId} {s : Selected db key}
+
+private def eventUnwrap (result : Except Failure α) : Except ConditionError α :=
+  match result with
+  | .ok value => .ok value
+  | .error _ => .error .invalidScope
+
+private def eventArgumentBody (c : Cursor s) (role : UD.DepRel) :
+    Except Failure (Cursor s) := do
+  if role == .obl && c.node.row.grammar.category == .lex .ADP then
+    let some (_,body) := c.adposition .obl | throw .wrongSource
+    return body
+  return c
+
+private def eventMemberReference (c : Cursor s) (owners : List UD.DepRel) :
+    Except Failure ObjectRef := do
+  let mut member := c
+  for role in owners do
+    let some owner ← member.nominalModifier role | throw .missingField
+    member := owner
+  (← member.nominalHead).objectReference
+
+private def eventArgument (arguments : List (Cursor s)) (role : UD.DepRel)
+    (candidate : Option ObjectRef) (owners : List UD.DepRel) :
+    Except ConditionError (Option ObjectRef) := eventUnwrap do
+  match arguments with
+  | [] => return none
+  | [argument] =>
+    let body ← eventArgumentBody argument role
+    let members ← body.nominalSelections
+    let matching ← match candidate with
+      | none => pure members
+      | some expected => members.filterM fun member => do
+        return (← member.head.objectReference) == expected
+    let [member] := matching | throw .conflict
+    unless !member.collective do throw .missingEvidence
+    return some (← eventMemberReference member.member owners)
+  | _ => throw .conflict
+
+private def selectEventReference (predicate : Cursor s) (subject object : Option (Cursor s))
+    (obliques : List (Cursor s)) (selector : BranchSourceSelector) :
+    Except ConditionError (Option ObjectRef) := do
+  let arguments := fun role =>
+    if role == UD.DepRel.nsubj then some subject.toList else
+    if role == .obj then some object.toList else
+    if role == .obl then some obliques else none
+  match selector with
+  | .predicate => return some (.object (← eventUnwrap predicate.actionIdentity))
+  | .subject => eventArgument subject.toList .nsubj none []
+  | .argument role owners =>
+    let some actual := arguments role | throw .invalidScope
+    eventArgument actual role none owners
+  | .argumentMember role candidate owners =>
+    let some actual := arguments role | throw .invalidScope
+    eventArgument actual role (some candidate) owners
+  | _ => throw .invalidScope
+
+private def PredicateContent.eventReference (p : PredicateContent s) :
+    BranchSourceSelector → Except ConditionError (Option ObjectRef) :=
+  selectEventReference p.predicate p.subject p.object p.obliques
+
+private def EmbeddedPredication.eventReference (p : EmbeddedPredication s) :
+    BranchSourceSelector → Except ConditionError (Option ObjectRef) :=
+  selectEventReference p.predicate p.subject p.object p.obliques
+
+/-- Observe an actual ordinary event, not an inferred normative effect.
+The selected cursor controls the origin; category arguments remain references. -/
+def PredicateContent.eventAnswer (p : PredicateContent s) (facts : PredicateEventCase Instant) :
+    Option Bool := do
+  let action ← p.predicate.actionIdentity.toOption
+  guard (facts.predicate.all (· == action))
+  let resolved ← resolveReferenceEvent facts.sourceRoles facts.observedRoles (some action)
+    p.eventReference facts.premise
+  resolved.answer facts.evidence
+
+/-- Actual related event geometry. No legal modality is required, and an
+unexpressed matrix target or embedded subject remains absent. -/
+structure RelatedEvent (s : Selected db key) where
+  private mk ::
+  governing : PredicateContent s
+  branch : EmbeddedPredication s
+  member : Option (Cursor s)
+  role : UD.DepRel
+
+/-- The one lexical predicate reader and the existing embedded and nominal
+qualification readers supply all related event origins. -/
+def PredicateContent.relatedEvents (p : PredicateContent s) (role : UD.DepRel) :
+    Except Failure (List (RelatedEvent s)) := do
+  if role == .ccomp then
+    return (← p.predicate.clausalComplement).map (fun branch => ⟨p,branch,none,.ccomp⟩)
+  unless role == .obj do throw .wrongSource
+  let some object := p.object | throw .missingField
+  let members ← object.nominalSelections
+  let rows ← members.mapM fun member => do
+    unless !member.collective do throw .missingEvidence
+    let relative := (member.shared ++ member.dependents).filter
+      (·.node.row.grammar.dependency == some .acl)
+    let clauses ← relative.mapM Cursor.relativePredications
+    return clauses.flatten.map (fun branch => (⟨p,branch,some member.head,.obj⟩ : RelatedEvent s))
+  return rows.flatten
+
+private def RelatedEvent.reference (r : RelatedEvent s) (selector : BranchSourceSelector) :
+    Except ConditionError (Option ObjectRef) := do
+  match selector with
+  | .governing actual => r.governing.eventReference actual
+  | .branch actual => r.branch.eventReference actual
+  | .qualifiedMember =>
+    match r.member with
+    | none => throw .invalidScope
+    | some member => return some (← eventUnwrap member.objectReference)
+  | _ => throw .invalidScope
+
+/-- A case observation of two distinct actual origins may not identify one
+event merely because they have equal actor or branch identities. Shared
+projections of the same origin remain one event. -/
+private def RelatedEvent.origin (r : RelatedEvent s) :=
+  (r.governing.predicate.id,r.branch.clause.id,r.branch.predicate.id,r.member.map (·.id))
+
+private def RelatedEvent.sameGeometry (a b : RelatedEvent s) : Bool :=
+  a.origin == b.origin && a.role == b.role &&
+  a.governing.subject.map (·.id) == b.governing.subject.map (·.id) &&
+  a.governing.object.map (·.id) == b.governing.object.map (·.id) &&
+  a.governing.modal.map (·.id) == b.governing.modal.map (·.id) &&
+  a.governing.obliques.map (·.id) == b.governing.obliques.map (·.id) &&
+  a.governing.distributed.map (·.id) == b.governing.distributed.map (·.id) &&
+  a.branch.subject.map (·.id) == b.branch.subject.map (·.id) &&
+  a.branch.object.map (·.id) == b.branch.object.map (·.id) &&
+  a.branch.modifiers.map (·.id) == b.branch.modifiers.map (·.id) &&
+  a.branch.obliques.map (·.id) == b.branch.obliques.map (·.id)
+
+def PredicateContent.observeRelatedEvents (p : PredicateContent s)
+    (facts : PredicateEventCase Instant) (eventRole : ObjectId) (role : UD.DepRel) :
+    Except Failure (List (RelatedEvent s × FactStatus)) := do
+  let branches ← p.relatedEvents role
+  let hasRole (test : BranchSourceSelector → Bool) := facts.sourceRoles.any fun role =>
+    match role.alternatives with
+    | [actual] => test actual
+    | _ => false
+  let action := p.predicate.actionIdentity.toOption
+  let guarded := (facts.observedRoles.filter (·.1 == eventRole)).length == 1 &&
+    facts.predicate.all (fun id => action == some id) &&
+    hasRole (· == .branch .predicate) &&
+    hasRole (fun role => match role with | .governing actual => participantRole actual | _ => false)
+  let resolved := branches.map fun branch => do
+    guard (guarded && p.predicate.id == branch.governing.predicate.id)
+    guard (if branch.member.isSome then hasRole (· == .qualifiedMember)
+      else hasRole (fun role => match role with
+        | .branch actual => participantRole actual | _ => false))
+    resolveReferenceEvent facts.sourceRoles facts.observedRoles action branch.reference facts.premise
+  let answers := arbitrateResolvedEvents facts.evidence (branches.map RelatedEvent.origin) resolved
+  return branches.zip answers
+
+/-- Project a previously requested genuine branch from the entire selected
+related-event population. Repeating one origin cannot hide a different
+competing origin that has the same event roles. -/
+def PredicateContent.observeRelatedProjections (p : PredicateContent s)
+    (facts : PredicateEventCase Instant) (eventRole : ObjectId) (role : UD.DepRel)
+    (requested : List (RelatedEvent s)) : Except Failure (List FactStatus) := do
+  let all ← p.observeRelatedEvents facts eventRole role
+  requested.mapM fun branch => do
+    unless branch.role == role do throw .wrongSource
+    let [(_,answer)] := all.filter fun (actual,_) => actual.sameGeometry branch |
+      throw .wrongSource
+    return answer
+
+end Static
 
 structure QualifiedBranchEventCase (Instant : Type) where
   selection : QualifiedPredicateBranchCase

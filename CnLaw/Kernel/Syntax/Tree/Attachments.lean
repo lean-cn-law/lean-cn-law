@@ -15,20 +15,38 @@ structure AttachmentChoice (s : Selected db key) where
   target : Cursor s
   reason : String
 
-def Selected.syntaxEndpoint (source : Selected db key) (name : Lean.Name)
-    (allowTerms := false) : Except Failure (Cursor source) := do
-  let mut found := none
+/-- A request can resolve several local syntax endpoints and their incoming
+claims without rescanning the selected sentence for each link. -/
+structure SyntaxLinks (source : Selected db key) where
+  private mk ::
+  endpoints : Std.TreeMap Lean.Name (List Nat) Lean.Name.cmp
+  appositionClaims : List (Nat × ConfirmedApposition)
+
+def Selected.syntaxLinks (source : Selected db key) (allowTerms := false) :
+    Except Failure (SyntaxLinks source) := do
+  let mut endpoints : Std.TreeMap Lean.Name (List Nat) Lean.Name.cmp := {}
+  let mut claims := []
   for i in [:source.record.tree.index.nodes.size] do
     let some node := Cursor.at? source i | throw .invalidTree
-    let matchesTerm := allowTerms && node.node.row.exports.any fun term =>
-      match term with
-      | .str _ suffix => Lean.Name.mkSimple suffix == name
-      | _ => false
-    if matchesTerm || node.node.row.grammar.details.syntaxRef == some name then
-      if found.isSome then throw .conflict
-      found := some node
-  let some endpoint := found | throw .missingField
-  return endpoint
+    let details := node.node.row.grammar.details
+    let terms := if allowTerms then node.node.row.exports.filterMap (fun term =>
+      match term with | .str _ suffix => some (Lean.Name.mkSimple suffix) | _ => none) else []
+    for name in (details.syntaxRef.toList ++ terms).eraseDups do
+      endpoints := endpoints.insert name (i :: endpoints.getD name [])
+    if let some edge := details.confirmedApposition then claims := (i,edge) :: claims
+  return ⟨endpoints,claims.reverse⟩
+
+def SyntaxLinks.endpoint (links : SyntaxLinks s) (name : Lean.Name) : Except Failure (Cursor s) := do
+  match links.endpoints.getD name [] with
+  | [] => throw .missingField
+  | [id] =>
+    let some node := Cursor.at? s id | throw .invalidTree
+    return node
+  | _ => throw .conflict
+
+def Selected.syntaxEndpoint (source : Selected db key) (name : Lean.Name)
+    (allowTerms := false) : Except Failure (Cursor source) := do
+  (← source.syntaxLinks allowTerms).endpoint name
 
 private def overlaps (a b : Cursor s) : Bool :=
   a.node.first < b.node.stop && b.node.first < a.node.stop

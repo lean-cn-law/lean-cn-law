@@ -278,59 +278,105 @@ structure Apposition (s : Selected db key) where
   governor : Cursor s
   reading : Interpretation.AppositionReading
 
+/-- Structural apposition and a resolved independent interpretation are
+not the same fact. Without an interpretation, the actual members remain
+visible but acquire neither identity nor specification. -/
+structure AppositionGeometry (s : Selected db key) where
+  private mk ::
+  head : Cursor s
+  host : Cursor s
+  supplement : Cursor s
+  governor : Cursor s
+  content : Cursor s
+  reading : Option Interpretation.AppositionReading
+
+private def apposNominal (c : Cursor s) : Bool :=
+  [.lex .NOUN,.lex .PROPN,.lex .PRON].contains c.node.row.grammar.category
+
 omit [DecidableEq E] in
-private def directApposition (head : Cursor s) : Except Failure (Apposition s) := do
+private def appositionMaterial (supplement : Cursor s) :
+    Except Failure (Cursor s × Option Interpretation.AppositionReading) := do
+  let some children := supplement.children | throw .invalidTree
+  let markers := children.filter (fun c => c.node.row.grammar.dependency == some .advmod)
+  if markers.isEmpty then return (supplement,none)
+  let [marker] := markers | throw .conflict
+  let [content] := children.filter (fun c => c.id != marker.id) | throw .wrongSource
+  unless marker.node.row.grammar.category == .lex .ADV && marker.node.children.isEmpty &&
+      apposNominal content && content.node.row.grammar.dependency.isNone do throw .wrongSource
+  let reading ← match marker.node.row.value with
+    | none => pure none
+    | some [binding] => match binding.meaning with
+      | none => pure none
+      | some (.appositionReading reading) => pure (some reading)
+      | _ => throw .wrongSource
+    | _ => throw .conflict
+  return (content,reading)
+
+omit [DecidableEq E] in
+private def directApposition (head : Cursor s) : Except Failure (AppositionGeometry s) := do
   let mut host := head
   for _ in [head.id:s.record.tree.index.nodes.size] do
     let g := host.node.row.grammar
-    unless g.category == .lex .NOUN && !g.adjunction &&
+    unless apposNominal host && !g.adjunction &&
         g.dependency.isNone && g.details.confirmedApposition.isNone do throw .wrongSource
     let some parent := host.parent? | throw .missingField
-    unless parent.node.row.grammar.category == .lex .NOUN do throw .wrongSource
+    unless apposNominal parent do throw .wrongSource
     let some children := parent.children | throw .invalidTree
     let parts := children.filter (·.node.row.grammar.category != .lex .PUNCT)
     if parts.any (·.node.row.grammar.dependency == some .appos) then
-      let [anchor, supplement] := parts | throw .conflict
+      let [anchor,supplement] := parts | throw .conflict
       let label := supplement.node.row.grammar
       unless anchor.id == host.id && label.dependency == some .appos &&
-          label.category == g.category && host.id < supplement.node.start &&
+          apposNominal supplement && host.id < supplement.node.start &&
+          label.details.confirmedApposition.isNone &&
           (← host.nominalHead).id == head.id do throw .wrongSource
-      let some [marker, content] := supplement.children | throw .missingEvidence
-      unless marker.node.row.grammar.dependency == some .advmod &&
-          marker.node.row.grammar.category == .lex .ADV &&
-          content.node.row.grammar.category == g.category &&
-          content.node.row.grammar.dependency.isNone do throw .wrongSource
-      let some [binding] := marker.node.row.value | throw .missingEvidence
-      let some (.appositionReading reading) := binding.meaning | throw .missingEvidence
-      return ⟨head,host,supplement,parent,reading⟩
+      let (content,reading) ← appositionMaterial supplement
+      return ⟨head,host,supplement,parent,content,reading⟩
     host := parent
   throw .missingField
 
 omit [DecidableEq E] in
-/-- The supplement must be attached to the same governor as the
-designated nominal, directly or through its adposition. A matching
-label elsewhere in the sentence supplies no attachment evidence. -/
-def Cursor.apposition (head : Cursor s) : Except Failure (Apposition s) := do
+/-- The supplement belongs to the actual governor, and an explicitly
+confirmed target must have a unique claimant on this selected source.
+A local lexical reading cannot contradict its confirmed interpretation. -/
+def Cursor.appositionGeometry (head : Cursor s) : Except Failure (AppositionGeometry s) := do
   let some host := head.parent? | throw .missingField
   let g := host.node.row.grammar
   if g.details.confirmedApposition.isNone then return ← directApposition head
   let some name := g.details.syntaxRef | throw .missingField
   let some edge := g.details.confirmedApposition | throw .missingEvidence
-  unless (← s.syntaxEndpoint name).id == host.id && (← host.nominalHead).id == head.id do
-    throw .wrongSource
-  let supplement ← s.syntaxEndpoint edge.supplement
+  let links ← s.syntaxLinks
+  unless (← links.endpoint name).id == host.id && apposNominal host &&
+      (← host.nominalHead).id == head.id do throw .wrongSource
+  let supplement ← links.endpoint edge.supplement
+  let claimants := links.appositionClaims.filter (fun (_,claim) => claim.supplement == edge.supplement)
+  unless claimants.map Prod.fst == [host.id] do throw .conflict
   let label := supplement.node.row.grammar
-  unless label.dependency == some .appos && label.category == g.category &&
-      host.id < supplement.node.start do throw .wrongSource
+  unless label.dependency == some .appos && apposNominal supplement &&
+      label.details.confirmedApposition.isNone && host.id < supplement.node.start do throw .wrongSource
   let some parent := host.parent? | throw .invalidTree
   let governor ← if parent.node.row.grammar.category == .lex .ADP then do
-      unless g.dependency == some .obl && (parent.role .obl).map (·.id) == some host.id do
-        throw .wrongSource
+      let some (_,complement) := parent.adposition .obl | throw .wrongSource
+      unless complement.id == host.id do throw .wrongSource
       let some outer := parent.parent? | throw .invalidTree
       pure outer
     else pure parent
   unless governor.node.children.contains supplement.id do throw .wrongSource
-  return ⟨head,host,supplement,governor,edge.reading⟩
+  let (content,reading) ← appositionMaterial supplement
+  unless reading.all (· == edge.reading) do throw .conflict
+  return ⟨head,host,supplement,governor,content,some edge.reading⟩
+
+omit [DecidableEq E] in
+def AppositionGeometry.members (a : AppositionGeometry s) : Except Failure (List (NominalSelection s)) :=
+  a.content.nominalSelections
+
+omit [DecidableEq E] in
+/-- The interpreted view requires independent meaning, not merely a
+grammatically valid apposition. It uses the same checked source geometry. -/
+def Cursor.apposition (head : Cursor s) : Except Failure (Apposition s) := do
+  let a ← head.appositionGeometry
+  let some reading := a.reading | throw .missingEvidence
+  return ⟨a.head,a.host,a.supplement,a.governor,reading⟩
 
 open CnLaw.Quantitative
 
@@ -361,18 +407,33 @@ def Cursor.indefiniteMeasure (member : Cursor s) :
   return some ⟨number,unit,n,u⟩
 
 omit [DecidableEq E] in
-/-- Recover an explicit bijection between two local coordinations.
-The order of either group has no bearing on the correspondence. -/
-def Cursor.pairedMembers (subjects qualifiers : Cursor s) :
+/-- Recover the explicit correspondence from each actual right member to a
+local left endpoint. Every left member is covered, and no lexical child or
+nested unrelated occurrence may contribute a second relation. -/
+def Cursor.associatedMembers (subjects qualifiers : Cursor s) :
     Except Failure (List (Cursor s × Cursor s)) := do
   let some lhs := subjects.projectedGroup | throw .missingField
   let some rhs := qualifiers.projectedGroup | throw .missingField
-  unless lhs.members.length == rhs.members.length do throw .wrongSource
+  let links ← s.syntaxLinks
+  for i in [qualifiers.node.start:qualifiers.id+1] do
+    let some node := Cursor.at? s i | throw .invalidTree
+    if node.node.row.grammar.details.pairedWith.isSome &&
+        !(rhs.members.any (·.id == i)) then throw .wrongSource
   let pairs ← rhs.members.mapM fun member => do
     let some ref := member.node.row.grammar.details.pairedWith | throw .missingEvidence
-    let owner ← s.syntaxEndpoint ref
+    let owner ← links.endpoint ref
     unless lhs.members.any (·.id == owner.id) do throw .wrongSource
     return (owner,member)
+  unless lhs.members.all (fun member => pairs.any (fun pair => pair.1.id == member.id))
+    do throw .missingEvidence
+  return pairs
+
+omit [DecidableEq E] in
+/-- The bijective reading is the explicitly associated relation with
+unique left endpoints, not a positional zip. -/
+def Cursor.pairedMembers (subjects qualifiers : Cursor s) :
+    Except Failure (List (Cursor s × Cursor s)) := do
+  let pairs ← subjects.associatedMembers qualifiers
   let ids := pairs.map (·.1.id)
   unless ids.eraseDups.length == ids.length do throw .conflict
   return pairs

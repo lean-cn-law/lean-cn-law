@@ -160,9 +160,10 @@ private def checkGeometry51 (e : Edition) : Option Bool := do
   let period ← loc s `exerciseLimits.eventTime
   let act ← loc s `exerciseLimits.exercise
   let ban ← loc s `exerciseLimits.ban
+  let [context] := rule.contexts | none
   guard (rule.frame.modal.map (·.id) == some ban.id && ban.modality == some .prohibition &&
-    rule.sourceScope.period.id == period.id && rule.sourceScope.content.predicate.id == act.id &&
-    act.identity == some exercise && rule.contextMembers.map (·.identity) == types51)
+    context.scope.period.id == period.id && context.scope.content.predicate.id == act.id &&
+    act.identity == some exercise && context.members.map (·.identity) == types51)
   let publicCases := rule.targets.filter (·.object.identity == .object interest)
   let personalCases := rule.targets.filter (·.object.identity != .object interest)
   guard (publicCases.map (·.owner.member.identity) == owners51.map ObjectRef.object &&
@@ -193,7 +194,7 @@ private def checkGeometry51 (e : Edition) : Option Bool := do
   let citizenRef := citizenLink.origin
   let interestRef ← loc originalInterest `protectOverseas.interest
   let lawfulRef ← loc originalInterest `protectOverseas.lawful
-  return rule.actorClass.identity == citizen && rule.jurisdiction.identity == state &&
+  return rule.actorClass.identity == citizen && rule.jurisdiction.map (·.identity) == some state &&
     idAt stateNode == some state && idAt societyNode == some society && idAt citizenRef == some citizen &&
     idAt interestRef == some interest && idAt lawfulRef == some lawful &&
     owners51.eraseDups.length == 3 && freedom != entitlement
@@ -218,15 +219,19 @@ private def nativeLimitUsing {db : Registry Edition} {k : ProvisionId} {s : Sele
     | .membership person org category => identity key.instanceId person org category
     | .relation actor step item => action key.instanceId actor step item
     | .association owner criterion target => valid key.instanceId owner criterion target
-    | .contextualAction actor step _ context target owner =>
-      damage key.instanceId actor context.identity step owner target
+    | .contextualAction actor step contexts target owner =>
+      match contexts with
+      | [context] => damage key.instanceId actor context.member.identity step owner target
+      | _ => .undetermined
     | _ => .undetermined
-  let demands := rule.demands event actor kind other
+  let [actual] := rule.contexts | return (.undetermined,[],[])
+  let demands := rule.demands event actor [⟨actual.scope.period.id,kind⟩] other
   let keys := match demands with
     | .error _ => []
     | .ok plan =>
-      [plan.holder,plan.context] ++ plan.reports.flatMap fun (r : ProtectedObservation ObjectId) =>
-        r.membership.toList ++ r.qualifiers ++ [r.damage]
+      [plan.holder] ++ plan.contexts.filterMap (fun (context : TemporalScopeDemand ObjectId) =>
+        context.observation) ++ plan.reports.flatMap fun (r : ProtectedObservation ObjectId) =>
+        r.membership.toList ++ r.qualifiers ++ r.damage.toList
   let facts := keys.eraseDups.map fun k => (k,factsFor k)
   let (due,reports) := match demands with
     | .ok prepared => prepared.evaluate scope facts

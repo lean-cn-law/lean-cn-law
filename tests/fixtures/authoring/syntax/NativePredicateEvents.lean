@@ -1,9 +1,9 @@
 import CnLaw.Kernel.Syntax.Article
 import CnLaw.Kernel.Syntax.Source.EditionRegistry
-import CnLaw.Kernel.Syntax.Query.SourceQueries.EffectCases
+import CnLaw.Kernel.Syntax.Query.SourceQueries.BranchEvents
 
 namespace NativePredicateEvents
-open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.Organization CnLaw.LegalModel
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.LegalModel
 edition_family for registered "predicate-events" titled "Actual source event roles" where
   enacted ("initial",20260101)
 formalized_article fixture retained_from .enactedinitial where
@@ -32,45 +32,6 @@ formalized_article fixture retained_from .enactedinitial where
           | CCONJ "and"
           | NOUN "committee" .conj => model second := distinct.committee => { explanation := "Same category, independent occurrence." }
 
-private def matter : ObjectId := ⟨"fixture.event"⟩
-private def evidence (reading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText)
-    (day : Nat) (actor : ObjectId) (answer : Bool) : RelationClaims.EvidenceAt Nat :=
-  let roles : List (ObjectId × ObjectId) := [(⟨"role.owner"⟩,distinct.owner),
-    (⟨"role.actor"⟩,actor),(⟨"role.system"⟩,⟨"fixture.bodies"⟩),
-    (⟨"role.kind"⟩,⟨"fixture.committee"⟩),(⟨"role.event"⟩,matter)]
-  let row : RelationClaims.DatedClaim Nat CnLaw.LawSource.SourceText :=
-    ⟨fun k => roles.lookup k,⟨matter,[],[⟨matter,distinct.report,answer,⟨fun t => t == 20260101⟩,.recorded reading.source⟩]⟩⟩
-  ⟨day,[⟨distinct.report,[reading],[]⟩],[row],fun _ _ => true⟩
-
-private def facts (reading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText)
-    (day : Nat) (actor : ObjectId) (candidate : ObjectRef)
-    (paths : List UD.DepRel := [.nmod]) (answer : Bool := true) : PredicateEventCase Nat where
-  evidence := evidence reading day actor answer
-  sourceRoles := [
-    ⟨⟨"role.owner"⟩,[.argument .nsubj paths],.identity⟩,
-    ⟨⟨"role.actor"⟩,[.subject],.identity⟩,
-    ⟨⟨"role.system"⟩,[.argumentMember .obl candidate],.system⟩,
-    ⟨⟨"role.kind"⟩,[.argumentMember .obl candidate],.kind⟩]
-  observedRoles := [(⟨"role.event"⟩,matter)]
-
-#guard
-  let r := distinct.model.reading
-  distinct.event.query.evaluate (facts r 20260101 distinct.chair distinct.committee) == some true &&
-    distinct.event.query.evaluate (facts r 20260101 distinct.chair distinct.committee [.nmod] false) == some false &&
-    distinct.event.query.evaluate (facts r 20260102 distinct.chair distinct.committee) == none &&
-    distinct.event.query.evaluate (facts r 20260101 ⟨"wrong.actor"⟩ distinct.committee) == none &&
-    distinct.event.query.evaluate (facts r 20260101 distinct.chair distinct.committee [.compound]) == none &&
-    distinct.event.query.evaluate (facts r 20260101 distinct.chair distinct.congress) == none &&
-    distinct.event.query.evaluate (facts r 20260101 distinct.chair (.category ⟨"wrong.system"⟩ ⟨"fixture.committee"⟩)) == none
-
-#guard
-  let r := duplicate.model.reading
-  (duplicate.event.memberBindingsAt? .obl).any (fun members =>
-    members.length == 2 && (members.map (·.source)).eraseDups.length == 2) &&
-    duplicate.event.query.evaluate (facts r 20260101 duplicate.chair duplicate.first) == none
-
--- Actual complementary and restrictive predicate branches share the dated
--- named-role event query, not positional evidence from another occurrence.
 formalized_article relatedFixture retained_from .enactedinitial where
   | S forced source 2 "1"
     | NOUN "authority " .nsubj => model authority : ObjectId := ⟨"fixture.related.authority"⟩ => { explanation := "Actual governing participant." }
@@ -118,6 +79,89 @@ formalized_article relatedFixture retained_from .enactedinitial where
             | VERB "accepts " => model second := forced.accept => { explanation := "Same action identity, different source." }
             | NOUN "practice" .obj => model otherObject := forced.object => { explanation := "Same object, different occurrence." }
 
+private def pin (key : ProvisionId) (e : Edition) : Option Site := do
+  let ref ← editionFamily.reference? e
+  let (number,paragraph,text) ←
+    if key == fixture.key `distinct then some (1,"1","bodychairreportstocommitteeandcongress")
+    else if key == fixture.key `duplicate then some (1,"2","bodychairreportstocommitteeandcommittee")
+    else if key == relatedFixture.key `forced then some (2,"1","authority forces citizen accepts practice or rejects practice")
+    else if key == relatedFixture.key `discriminatory then some (2,"2","authority targets accepting practice citizen or rejecting practice citizen")
+    else if key == relatedFixture.key `repeated then some (2,"3","authority forces citizen accepts practice or accepts practice")
+    else none
+  let ordinal ← paragraph.toNat?
+  return ⟨key,⟨"fixture","predicate-events",number,[ordinal]⟩,.paragraph paragraph,
+    LawSource.SourceText.inEdition ref number paragraph text⟩
+
+private def database := (registry editionFamily.reference? (fun key ref => do
+  let actual ← editionFamily.reference? .enactedinitial
+  guard (actual == ref)
+  pin key .enactedinitial) pin [fixture,relatedFixture]).toOption
+
+private def reading {db : Registry Edition} {key : ProvisionId}
+    (s : Selected db key) : Interpretation.Reading LawSource.SourceText :=
+  {source := s.record.site.source, methods := [.literal],
+    conclusion := "Actual source event.", scopeNote := "Only selected source."}
+
+private def body : ObjectId := ⟨"fixture.body"⟩
+private def chair : ObjectId := ⟨"fixture.chair"⟩
+private def report : ObjectId := ⟨"fixture.report"⟩
+private def committee : ObjectRef := .category ⟨"fixture.bodies"⟩ ⟨"fixture.committee"⟩
+private def congress : ObjectRef := .category ⟨"fixture.bodies"⟩ ⟨"fixture.congress"⟩
+private def authority : ObjectId := ⟨"fixture.related.authority"⟩
+private def citizen : ObjectId := ⟨"fixture.related.citizen"⟩
+private def force : ObjectId := ⟨"fixture.related.force"⟩
+private def accept : ObjectId := ⟨"fixture.related.accept"⟩
+private def reject : ObjectId := ⟨"fixture.related.reject"⟩
+private def target : ObjectId := ⟨"fixture.related.target"⟩
+
+private def matter : ObjectId := ⟨"fixture.event"⟩
+private def evidence (reading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText)
+    (day : Nat) (actor : ObjectId) (answer : Bool) : RelationClaims.EvidenceAt Nat :=
+  let roles : List (ObjectId × ObjectId) := [(⟨"role.owner"⟩,body),
+    (⟨"role.actor"⟩,actor),(⟨"role.system"⟩,⟨"fixture.bodies"⟩),
+    (⟨"role.kind"⟩,⟨"fixture.committee"⟩),(⟨"role.event"⟩,matter)]
+  let row : RelationClaims.DatedClaim Nat CnLaw.LawSource.SourceText :=
+    ⟨fun k => roles.lookup k,⟨matter,[],[⟨matter,report,answer,⟨fun t => t == 20260101⟩,.recorded reading.source⟩]⟩⟩
+  ⟨day,[⟨report,[reading],[]⟩],[row],fun _ _ => true⟩
+
+private def facts (reading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText)
+    (day : Nat) (actor : ObjectId) (candidate : ObjectRef)
+    (paths : List UD.DepRel := [.nmod]) (answer : Bool := true) : PredicateEventCase Nat where
+  evidence := evidence reading day actor answer
+  sourceRoles := [
+    ⟨⟨"role.owner"⟩,[.argument .nsubj paths],.identity⟩,
+    ⟨⟨"role.actor"⟩,[.subject],.identity⟩,
+    ⟨⟨"role.system"⟩,[.argumentMember .obl candidate],.system⟩,
+    ⟨⟨"role.kind"⟩,[.argumentMember .obl candidate],.kind⟩]
+  observedRoles := [(⟨"role.event"⟩,matter)]
+
+#guard (show Option Bool from do
+  let db ← database
+  let s ← (db.atEdition (fixture.key `distinct) .enactedinitial).toOption
+  let field ← (query s `distinct.report).toOption
+  let frame ← (field.cursor.predicateContentFor none).toOption
+  let r := reading s
+  return frame.eventAnswer (facts r 20260101 chair committee) == some true &&
+    frame.eventAnswer (facts r 20260101 chair committee [.nmod] false) == some false &&
+    frame.eventAnswer (facts r 20260102 chair committee) == none &&
+    frame.eventAnswer (facts r 20260101 ⟨"wrong.actor"⟩ committee) == none &&
+    frame.eventAnswer (facts r 20260101 chair committee [.compound]) == none &&
+    frame.eventAnswer (facts r 20260101 chair congress) == none &&
+    frame.eventAnswer (facts r 20260101 chair (.category ⟨"wrong.system"⟩ ⟨"fixture.committee"⟩)) == none).getD false
+
+#guard (show Option Bool from do
+  let db ← database
+  let s ← (db.atEdition (fixture.key `duplicate) .enactedinitial).toOption
+  let field ← (query s `duplicate.report).toOption
+  let frame ← (field.cursor.predicateContentFor none).toOption
+  let [oblique] := frame.obliques | none
+  let (_,actual) ← oblique.adposition .obl
+  let members ← actual.nominalSelections.toOption
+  let refs ← members.mapM (fun m => m.head.objectReference.toOption)
+  return members.length == 2 && refs == [committee,committee] &&
+    (members.map (·.head.id)).eraseDups.length == 2 &&
+    frame.eventAnswer (facts (reading s) 20260101 chair committee) == none).getD false
+
 private def relatedEventRole : ObjectId := ⟨"role.related.event"⟩
 private def relatedActorRole : ObjectId := ⟨"role.related.actor"⟩
 private def relatedTargetRole : ObjectId := ⟨"role.related.target"⟩
@@ -131,68 +175,73 @@ private def relatedEvidence (reading : CnLaw.Interpretation.Reading CnLaw.LawSou
       (relatedBranchRole, branch), (relatedEventRole, event)]
     (⟨fun k => roles.lookup k, ⟨matter,[],[⟨matter,action,answer,⟨fun t => t == 20260101⟩,.recorded reading.source⟩]⟩⟩ :
       RelationClaims.DatedClaim Nat CnLaw.LawSource.SourceText)
-  ⟨20260101,[⟨action,[reading],[]⟩],[row forced.accept true,row forced.reject false],fun _ _ => true⟩
+  ⟨20260101,[⟨action,[reading],[]⟩],[row accept true,row reject false],fun _ _ => true⟩
 
-private def relatedCase (reading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText)
-    (action actor target event : ObjectId) (nominal : Bool) : NativePredicateObservationCase :=
-  let evidence : PredicateEventCase Nat := {
-    evidence := relatedEvidence reading action actor target event
-    sourceRoles := [⟨relatedActorRole,[.governing .subject],.identity⟩,
-      ⟨relatedTargetRole,[if nominal then .qualifiedMember else .branch .subject],.identity⟩,
-      ⟨relatedBranchRole,[.branch .predicate],.identity⟩]
-    observedRoles := [(relatedEventRole,matter)]
-    predicate := some action }
-  ({ party := forced.authority, scope := .established,
-     context := fun _ _ _ => .established, performed := fun _ _ => .undetermined,
-     qualification := fun _ _ _ => .undetermined,
-     selector := fun _ => .dependency (if nominal then .obj else .ccomp) } : NativePredicateObservationCase).withRelatedEvents
-       evidence relatedEventRole
+private def relatedCase (reading : Interpretation.Reading LawSource.SourceText)
+    (action actor target event : ObjectId) (nominal : Bool) : PredicateEventCase Nat where
+  evidence := relatedEvidence reading action actor target event
+  sourceRoles := [⟨relatedActorRole,[.governing .subject],.identity⟩,
+    ⟨relatedTargetRole,[if nominal then .qualifiedMember else .branch .subject],.identity⟩,
+    ⟨relatedBranchRole,[.branch .predicate],.identity⟩]
+  observedRoles := [(relatedEventRole,matter)]
+  predicate := some action
 
-private def relatedReports (source : NativeSentenceSource) (facts : NativePredicateObservationCase) :
-    Option (List SourcePredicateBranchReport) := do
-  let rows ← (source.predicateObservations facts).toOption
-  return rows.flatMap fun row => row.complements ++ row.targets.flatMap (·.predications)
+#guard database.any fun db =>
+  [`forced,`discriminatory,`repeated].all fun n =>
+    (db.atEdition (relatedFixture.key n) .enactedinitial).isOk
 
-#guard (relatedFixture.nativeSourcesAt .enactedinitial).length == 3
-#guard (relatedFixture.nativeSourcesAt .enactedinitial).head?.any fun source =>
-  let observe := fun actor target event => relatedReports source
-    (relatedCase source.reading forced.force actor target event false)
-  (observe forced.authority forced.citizen matter).any (fun report =>
-    report.map (·.observation) == [.established,.negated] &&
-    (report.map (·.source.predicate.headSource)).eraseDups.length == 2 &&
-    report.all (fun row => row.source.predicate.subjectBinding?.any (·.value == some forced.citizen))) &&
-  [observe wrongRelated forced.citizen matter,
-   observe forced.authority wrongRelated matter,
-   observe forced.authority forced.citizen wrongRelated].all (fun report =>
-    report.any (fun rows => rows.map (·.observation) == [.undetermined,.undetermined]))
-#guard (relatedFixture.nativeSourcesAt .enactedinitial)[1]?.any fun source =>
-  (relatedReports source (relatedCase source.reading discriminatory.target
-    forced.authority forced.citizen matter true)).any fun rows =>
-      rows.map (·.observation) == [.established,.negated] &&
-      (rows.filterMap (fun row => row.source.target.map (·.headBinding.source))).eraseDups.length == 2
+#guard (show Option Bool from do
+  let db ← database
+  let s ← (db.atEdition (relatedFixture.key `forced) .enactedinitial).toOption
+  let hit ← (query s `forced.force).toOption
+  let p ← (hit.cursor.predicateContentFor none).toOption
+  let observe := fun actor target event => (p.observeRelatedEvents
+    (relatedCase (reading s) force actor target event false) relatedEventRole .ccomp).toOption
+  let rows ← observe authority citizen matter
+  let branches := rows.map Prod.fst
+  return rows.map Prod.snd == [.established,.negated] &&
+    (branches.map (·.branch.predicate.id)).eraseDups.length == 2 &&
+    branches.all (fun row => row.branch.subject.any (fun c =>
+      c.nominalHead.toOption.any (fun h => h.objectId.toOption == some citizen))) &&
+    [observe wrongRelated citizen matter,observe authority wrongRelated matter,
+     observe authority citizen wrongRelated].all (fun rows =>
+      rows.any (fun rs => rs.map Prod.snd == [.undetermined,.undetermined]))).getD false
 
--- Equal event roles at different actual source paths cannot identify one
--- branch. Neither occurrence may reuse the other one's evidence record.
-#guard (relatedFixture.nativeSourcesAt .enactedinitial)[2]?.any fun source =>
-  (relatedReports source (relatedCase source.reading repeated.force
-    forced.authority forced.citizen matter false)).any fun rows =>
-      rows.map (·.observation) == [.undetermined,.undetermined] &&
-      (rows.map (·.source.predicate.headSource)).eraseDups.length == 2
+#guard (show Option Bool from do
+  let db ← database
+  let s ← (db.atEdition (relatedFixture.key `discriminatory) .enactedinitial).toOption
+  let hit ← (query s `discriminatory.target).toOption
+  let p ← (hit.cursor.predicateContentFor none).toOption
+  let rows ← (p.observeRelatedEvents
+    (relatedCase (reading s) target authority citizen matter true) relatedEventRole .obj).toOption
+  return rows.map Prod.snd == [.established,.negated] &&
+    (rows.filterMap (fun (r,_) => r.member.map (·.id))).eraseDups.length == 2).getD false
 
--- A shared projection of the same actual branch is still one event.
--- This is distinct from the two physically separate occurrences above.
-#guard (relatedFixture.nativeSourcesAt .enactedinitial).head?.any fun source => Id.run do
-  let some frames := source.predicateFrames? | return false
-  let [governing] := frames | return false
-  let some argument := governing.argumentAt? .ccomp | return false
-  let some frames := source.tree.argumentPredicateFrames? argument | return false
-  let some first := frames.head? | return false
-  let branch : SourceRelatedPredicateBranch := ⟨argument.source,.ccomp,none,none,first⟩
-  let event : PredicateEventCase Nat := {
-    evidence := relatedEvidence source.reading forced.force forced.authority forced.citizen matter
-    sourceRoles := [⟨relatedActorRole,[.governing .subject],.identity⟩,
-      ⟨relatedTargetRole,[.branch .subject],.identity⟩,⟨relatedBranchRole,[.branch .predicate],.identity⟩]
-    observedRoles := [(relatedEventRole,matter)] }
-  return event.observeRelated relatedEventRole governing [branch,branch] == [.established,.established]
+#guard (show Option Bool from do
+  let db ← database
+  let s ← (db.atEdition (relatedFixture.key `repeated) .enactedinitial).toOption
+  let hit ← (query s `repeated.force).toOption
+  let p ← (hit.cursor.predicateContentFor none).toOption
+  let facts := relatedCase (reading s) force authority citizen matter false
+  let rows ← (p.observeRelatedEvents facts relatedEventRole .ccomp).toOption
+  let first ← rows.head?
+  -- A caller cannot hide an actual competing occurrence by submitting
+  -- only one branch twice.
+  let duplicate ← (p.observeRelatedProjections facts relatedEventRole .ccomp
+    [first.1,first.1]).toOption
+  return rows.map Prod.snd == [.undetermined,.undetermined] &&
+    (rows.map (fun (r,_) => r.branch.predicate.id)).eraseDups.length == 2 &&
+    duplicate == [.undetermined,.undetermined]).getD false
+
+#guard (show Option Bool from do
+  let db ← database
+  let s ← (db.atEdition (relatedFixture.key `forced) .enactedinitial).toOption
+  let hit ← (query s `forced.force).toOption
+  let p ← (hit.cursor.predicateContentFor none).toOption
+  let branches ← (p.relatedEvents .ccomp).toOption
+  let first ← branches.head?
+  let facts := relatedCase (reading s) force authority citizen matter false
+  return (p.observeRelatedProjections facts relatedEventRole .ccomp [first,first]).toOption ==
+    some [.established,.established]).getD false
 
 end NativePredicateEvents

@@ -814,6 +814,108 @@ private def embeddedMembers (clause : Cursor s) : Except Failure (List (Cursor s
         return member
   return (← selected.mapM fun host => host.governingLeaves (host.id-host.node.start+1)).flatten
 
+
+/-- A positive source reference joins actual nominal occurrences. Equal
+object identities do not equate different source members. -/
+structure PositiveReferent (s : Selected db key) where
+  private mk ::
+  reference : Cursor s
+  antecedent : Cursor s
+  nominal : List (NominalSelection s)
+  members : List (Cursor s × CnLaw.Objects.ObjectRef)
+
+private def Cursor.enclosingFiniteClause (c : Cursor s) : Except Failure (Cursor s) := do
+  let mut current := c
+  for _ in [c.id:s.record.tree.index.nodes.size] do
+    if current.node.row.grammar.category == .S then return current
+    let some parent := current.parent? | throw .wrongSource
+    current := parent
+  throw .invalidTree
+
+private def Cursor.withinReferentScope (antecedent reference : Cursor s) :
+    Except Failure Bool := do
+  let owner ← antecedent.enclosingFiniteClause
+  let mut host ← reference.enclosingFiniteClause
+  unless owner.node.start ≤ host.node.start && host.id ≤ owner.id do return false
+  for _ in [host.id:owner.id+1] do
+    if host.id == owner.id then return true
+    if host.node.row.grammar.category == .S &&
+        ![some UD.DepRel.acl,some .advcl,some .ccomp,some .xcomp,some .csubj].contains
+          host.node.row.grammar.dependency then return false
+    let some parent := host.parent? | throw .invalidTree
+    host := parent
+  return false
+
+private def Cursor.sameDependencyAntecedent [DecidableEq E] (reference : Cursor s)
+    (role : UD.DepRel) : Except Failure (Cursor s) := do
+  let clause ← reference.enclosingFiniteClause
+  let frames ← (← embeddedMembers clause).mapM (fun leaf => leaf.predicateContentFor none)
+  let refers := fun (argument : Cursor s) => argument.node.start ≤ reference.id && reference.id ≤ argument.id
+  let actual := frames.filter (fun p =>
+    (p.subject.toList ++ p.object.toList ++ p.obliques).any refers)
+  unless !actual.isEmpty do throw .missingField
+  let targets ← actual.mapM fun p => do
+    match role with
+    | .nsubj => match p.subject with
+      | some node => pure node
+      | none => throw .missingField
+    | .obj => match p.object with
+      | some node => pure node
+      | none => throw .missingField
+    | .obl => do
+      let [one] := p.obliques | throw .conflict
+      if one.node.row.grammar.category == .lex .ADP then
+        let some (_,body) := one.adposition .obl | throw .wrongSource
+        pure body
+      else pure one
+    | _ => throw .wrongSource
+  let [target] := (targets.map (·.id)).eraseDups | throw .conflict
+  let some result := Cursor.at? s target | throw .invalidTree
+  unless (← result.enclosingFiniteClause).id == clause.id do throw .wrongSource
+  return result
+
+/-- Exact source or actual grammatical argument, using the same selected
+endpoint and nominal readers as attachments and predicate observations.
+A later occurrence, an unrelated clause, an ambiguous endpoint, and a
+pronoun with a competing identity do not supply a positive antecedent. -/
+def Cursor.positiveReferent [DecidableEq E] (reference : Cursor s) :
+    Except Failure (PositiveReferent s) := do
+  unless reference.node.children.isEmpty &&
+      reference.node.row.grammar.category == .lex .PRON do throw .wrongSource
+  let values ← reference.semanticPayloads
+  unless values.all (fun v => v.identity.isNone && v.referent.isNone) do throw .wrongSource
+  let constraint ← reference.semanticMeaning fun meaning => match meaning with
+    | .referentConstraint value => some value
+    | _ => none
+  let antecedent ← match constraint with
+    | .sameFromDependency role => reference.sameDependencyAntecedent role
+    | .sameFromSource target => s.syntaxEndpoint target
+    | .distinctFromDependency _ => throw .wrongSource
+  unless antecedent.id < reference.node.start &&
+      antecedent.node.stop ≤ reference.node.first &&
+      [.lex .NOUN,.lex .PROPN,.lex .PRON,.lex .NUM].contains
+        antecedent.node.row.grammar.category &&
+      (← antecedent.withinReferentScope reference) do throw .wrongSource
+  let nominal ← antecedent.nominalSelections
+  unless !nominal.isEmpty do throw .missingEvidence
+  let members ← nominal.mapM fun member => do
+    let reference ← member.head.objectReference
+    if reference == .unidentified then throw .missingEvidence
+    let values ← member.head.semanticPayloads
+    unless values.all (fun v => match v.meaning with
+      | some (.referentConstraint _) => false
+      | _ => true) do throw .wrongSource
+    return (member.head,reference)
+  unless (members.map (·.1.id)).Nodup do throw .conflict
+  return ⟨reference,antecedent,nominal,members⟩
+
+/-- Keep each observation's source occurrence independent; same semantic
+identity is not one observation and no group quantifier is inferred. -/
+def PositiveReferent.observe (r : PositiveReferent s)
+    (evidence : Cursor s → CnLaw.Objects.ObjectRef → FactStatus) :
+    List (Cursor s × FactStatus) :=
+  r.members.map fun (member,value) => (member,evidence member value)
+
 /-- A genuinely nominalized verbal projection has no independently declared
 grammatical actor. Its inner lexical action is not the surrounding nominal or
 matrix action. Reuse the same embedded reader as relative and other clauses. -/
