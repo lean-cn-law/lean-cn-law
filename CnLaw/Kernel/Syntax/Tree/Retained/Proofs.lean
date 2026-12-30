@@ -22,6 +22,8 @@ theorem ClauseTree.localIndexedValueAt_rejectsRole
       [(actual, some role, base, coordinated, some selection)] anchor value = none := by
   simp only [ClauseTree.localIndexedValueAt, List.filter_cons, sameSlot, beq_self_eq_true,
     List.filter_nil, ite_true]
-  simp [wrongRole]
+  simp [wrongRole] <;> (intro _ _ witness impossible
+                      change (none : Option PUnit) = some witness at impossible
+                      cases impossible)
 
 end CnLaw.Syntax
