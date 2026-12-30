@@ -1,0 +1,128 @@
+[
+  {
+    "law_id": "cn_06_022",
+    "article": "23",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover",
+    "theorem": "CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover.valid_notice_iff"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "23",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover",
+    "theorem": "CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover.valid_notice_excluded"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "23",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover",
+    "theorem": "CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover.notice_recipient_and_form"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "23",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover",
+    "theorem": "CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover.notice_source"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "24",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover",
+    "theorem": "CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover.window_iff"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "24",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover",
+    "theorem": "CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover.window_excluded"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "24",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover",
+    "theorem": "CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover.proper_transfer_iff"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "24",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover",
+    "theorem": "CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover.proper_transfer_excluded"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "24",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover",
+    "theorem": "CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover.filing_gap_iff"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "24",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover",
+    "theorem": "CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover.filing_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "24",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover",
+    "theorem": "CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover.transfer_dates_and_filing"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "24",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover",
+    "theorem": "CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover.handover_sources"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "25",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover",
+    "theorem": "CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover.needs_inspection_iff"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "25",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover",
+    "theorem": "CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover.needs_inspection_excluded"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "25",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover",
+    "theorem": "CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover.repair_and_manufacture"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "25",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover",
+    "theorem": "CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover.inspection_gap_iff"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "25",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover",
+    "theorem": "CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover.inspection_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "25",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover",
+    "theorem": "CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover.prohibited_step_iff"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "25",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover",
+    "theorem": "CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover.prohibited_step_excluded"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "25",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover",
+    "theorem": "CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover.procedure_and_result"
+  },
+  {
+    "law_id": "cn_06_022",
+    "article": "25",
+    "module": "CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover",
+    "theorem": "CnLaw.Semantics.Social.SpecialEquipment.ConstructionAndHandover.inspection_sources"
+  }
+]
