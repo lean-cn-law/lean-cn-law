@@ -1,12 +1,16 @@
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.Organization
+import CnLaw.Semantics.Criminal.GeneralProvisions.NationalSecurityDefenseAndMilitaryDuty
 
 /-!
 # 《中华人民共和国刑法》第三百八十一条：战时拒绝军事征收、征用罪
 
-现行《中华人民共和国刑法》（`cn_08_001`，2023-12-29 修正，2024-03-01 施行）分则第六章第三百八十一条：
+现行《中华人民共和国刑法》（`cn_08_001`，2023-12-29 修正，2024-03-01 施行）分则第七章（危害国防利益罪）第三百八十一条：
 
 战时拒绝军事征收、征用，情节严重的，处三年以下有期徒刑或者拘役。
+
+既有 `NationalSecurityDefenseAndMilitaryDuty.art381RefuseRequisitionModel` 输出含拘役的量刑带。
+本模块用 `art381_elements_iff_existing_band` 核对两种输入方式下的成立条件，另行核验有期徒刑上下限。
 
 本模块按「构成要件 → 有期徒刑幅度」核验第381条：
 构成要件为“（战时拒绝军事征收 ∨ 战时拒绝军事征用） ∧ 情节严重”；
@@ -18,7 +22,7 @@ import CnLaw.Kernel.Organization
 
 namespace CnLaw.Semantics.CriminalWartimeExpropriationRefusal
 
-open CnLaw CnLaw.Organization
+open CnLaw CnLaw.Organization CnLaw.Semantics.Criminal.GeneralProvisions
 
 /-! ## 一、第381条：战时拒绝军事征收、征用罪的构成要件 -/
 
@@ -68,6 +72,19 @@ theorem art381_elements_edges :
     art381Elements.expected ⟨.undetermined, .established, .established⟩ = .established ∧
     art381Elements.expected ⟨.established, .negated, .undetermined⟩ = .undetermined := by
   decide
+
+/-- 对同一组事实，既有模型把两种拒绝合为一项、另核战时，本模型将战时分别与两种拒绝合取。
+本定理只对照构成要件成立与既有模型给出含拘役的量刑带。既有模型的 `none` 不区分否定和未定。 -/
+theorem art381_elements_iff_existing_band
+    (wartime expropriationRefused requisitionRefused serious : FactStatus) :
+    art381Elements.expected
+        ⟨wartime.and expropriationRefused, wartime.and requisitionRefused, serious⟩ =
+        .established ↔
+      NationalSecurityDefenseAndMilitaryDuty.art381RefuseRequisitionModel.expected
+        ⟨wartime, expropriationRefused.or requisitionRefused, serious⟩ =
+        some ⟨0, 36, true, false, false, false, false, .none⟩ := by
+  cases wartime <;> cases expropriationRefused <;> cases requisitionRefused <;>
+    cases serious <;> decide
 
 /-! ## 二、第381条有期徒刑幅度：三年以下 = 6–36 个月（第45条、第99条） -/
 
