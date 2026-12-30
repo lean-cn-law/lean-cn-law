@@ -1,0 +1,86 @@
+[
+  {
+    "law_id": "cn_04_024",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.Education.ExamManagement",
+    "theorem": "CnLaw.Semantics.Administrative.Education.ExamManagement.lapse_scope"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.Education.ExamManagement",
+    "theorem": "CnLaw.Semantics.Administrative.Education.ExamManagement.causal_evidence"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.Education.ExamManagement",
+    "theorem": "CnLaw.Semantics.Administrative.Education.ExamManagement.evidence_bounds"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.Education.ExamManagement",
+    "theorem": "CnLaw.Semantics.Administrative.Education.ExamManagement.missing_cause"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.Education.ExamManagement",
+    "theorem": "CnLaw.Semantics.Administrative.Education.ExamManagement.accountable_person"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.Education.ExamManagement",
+    "theorem": "CnLaw.Semantics.Administrative.Education.ExamManagement.supervisor_title"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.Education.ExamManagement",
+    "theorem": "CnLaw.Semantics.Administrative.Education.ExamManagement.other_staff"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.Education.ExamManagement",
+    "theorem": "CnLaw.Semantics.Administrative.Education.ExamManagement.disciplinary_grounds"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.Education.ExamManagement",
+    "theorem": "CnLaw.Semantics.Administrative.Education.ExamManagement.crime_independent"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.Education.ExamManagement",
+    "theorem": "CnLaw.Semantics.Administrative.Education.ExamManagement.same_examination"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.Education.ExamManagement",
+    "theorem": "CnLaw.Semantics.Administrative.Education.ExamManagement.proxy_separation"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.Education.ExamManagement",
+    "theorem": "CnLaw.Semantics.Administrative.Education.ExamManagement.cheating_without_lapse"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.Education.ExamManagement",
+    "theorem": "CnLaw.Semantics.Administrative.Education.ExamManagement.distinct_seriousness"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "81",
+    "module": "CnLaw.Semantics.Administrative.Education.ExamManagement",
+    "theorem": "CnLaw.Semantics.Administrative.Education.ExamManagement.management_sources"
+  }
+]
