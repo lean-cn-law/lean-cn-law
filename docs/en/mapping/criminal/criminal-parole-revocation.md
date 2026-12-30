@@ -1,0 +1,19 @@
+## Criminal Law Art. 86: revocation of parole
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 86: paragraph 1 — if an offender on parole commits a new crime during the parole period, parole shall be revoked and combined punishment imposed under Article 71. Paragraph 2 — if, during the parole period, another crime committed before the judgment by the offender on parole is found undisclosed, parole shall be revoked and combined punishment imposed under Article 70. Paragraph 3 — if an offender on parole, during the parole period, violates laws, administrative regulations or the parole supervision rules of the relevant State Council department, without constituting a new crime, parole shall be revoked in accordance with statutory procedure and the offender returned to prison to serve the unserved sentence.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.ParoleRevocationCrime` · namespace `CnLaw.Semantics.CriminalParoleRevocation`. Distinct from the existing general-part modules; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 86 paras. 1–2 (grounds) | Commits a new crime during the parole period ∨ another crime before judgment is found undisclosed → grounds for revoking parole established. | `art86_new_crime_grounds_iff`, `art86_new_crime_grounds_negated_iff`, `art86_new_crime_grounds_edges` |
+| Article 86 para. 3 (grounds) | Violates parole supervision rules ∧ does not constitute a new crime → grounds for revoking parole in accordance with statutory procedure established. | `art86_violation_grounds_iff`, `art86_violation_grounds_negated_iff`, `art86_violation_grounds_edges` |
+| Article 86 consequences | Grounds established ∧ revoked for new crime or undisclosed prior crime → combined punishment under Article 71 or 70; grounds established ∧ revoked on other grounds → returned to prison to serve the unserved sentence; the tiers are exclusive. | `art86_consequence_tiers_iff`, `art86_consequence_tiers_negated_iff`, `art86_consequence_tiers_exclusive`, `art86_consequence_tiers_edges` |
+
+**Outside this module.** The assessment of “during the parole period”, “commits a new crime”, “another crime before judgment is found undisclosed”, “violates parole supervision rules” and “does not constitute a new crime”; the specific rules of Articles 70 and 71 combined punishment, Article 85 treatment at the expiry of parole, and sentence calculation — all determined by external norms or facts.
+
+**Scope note.** Paragraphs 1–2 grounds are “new crime ∨ undisclosed prior crime” (combined punishment under Article 71 or 70 respectively); paragraph 3 grounds are “violates parole supervision rules ∧ does not constitute a new crime”; the consequences have two exclusive tiers (combined punishment and serving the unserved sentence). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.ParoleRevocationCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/ParoleRevocationCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第086条.md`; national coverage entries are in [`data/semantic_coverage/criminal-parole-revocation.json`](../../../../data/semantic_coverage/criminal-parole-revocation.json).
