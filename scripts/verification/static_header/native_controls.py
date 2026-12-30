@@ -24,7 +24,7 @@ def main():
         # eligibility: exact native static syntax, independent typed registry.
         write('IndependentRegistry','''import CnLaw.Kernel.Syntax.Source.EditionRegistry
 namespace IndependentHeaderLaw
-open CnLaw CnLaw.Syntax
+open CnLaw
 edition_family for registered "fixture-header-independent" titled "Independent header fixture" where
   enacted ("2020-01-01", 20200101)
 end IndependentHeaderLaw
