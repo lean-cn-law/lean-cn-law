@@ -9,7 +9,8 @@ import CnLaw.Kernel.Organization
 聚众扰乱车站、码头、民用航空站、商场、公园、影剧院、展览会、运动场或者其他公共场所秩序，聚众堵塞交通或者破坏交通秩序，抗拒、阻碍国家治安管理工作人员依法执行职务，情节严重的，对首要分子，处五年以下有期徒刑、拘役或者管制。
 
 本模块按「构成要件 → 处罚对象（首要分子）→ 有期徒刑幅度」核验第291条：
-构成要件为“聚众扰乱公共场所秩序 ∧ 聚众堵塞交通或者破坏交通秩序 ∧ 抗拒、阻碍国家治安管理工作人员依法执行职务 ∧ 情节严重”；
+本模型将两类聚众行为读为至少具备其一，按下式核验构成要件：
+“（聚众扰乱公共场所秩序 ∨ 聚众堵塞交通或者破坏交通秩序） ∧ 抗拒、阻碍国家治安管理工作人员依法执行职务 ∧ 情节严重”；
 本条仅对首要分子处罚；有期徒刑幅度依第45条与第99条核定（五年以下 = 6 至 60 个月）。
 拘役、管制不在本模型。
 
@@ -29,7 +30,7 @@ open CnLaw CnLaw.Organization
   /-- 聚众堵塞交通或者破坏交通秩序。 -/
   assemblesCrowdToBlockTrafficOrDisruptTrafficOrder : FactStatus
   /-- 抗拒、阻碍国家治安管理工作人员依法执行职务。 -/
-  resistsOrObstructsStateSecurityOfficerInLawfulDuty : FactStatus
+  resistsOrObstructsPublicOrderOfficerInLawfulDuty : FactStatus
   /-- 情节严重。 -/
   seriousCircumstances : FactStatus
   deriving DecidableEq, Repr
@@ -39,44 +40,51 @@ open CnLaw CnLaw.Organization
   ⟨{ source := .inEdition ⟨"cn_08_001", "2024-03-01"⟩ 291 "1"
        "聚众扰乱车站、码头、民用航空站、商场、公园、影剧院、展览会、运动场或者其他公共场所秩序，聚众堵塞交通或者破坏交通秩序，抗拒、阻碍国家治安管理工作人员依法执行职务，情节严重的，对首要分子，处五年以下有期徒刑、拘役或者管制。"
      methods := [.literal]
-     conclusion := "聚众扰乱公共场所秩序 ∧ 聚众堵塞交通或者破坏交通秩序 ∧ 抗拒、阻碍国家治安管理工作人员依法执行职务 ∧ 情节严重的，第291条聚众扰乱公共场所秩序、交通秩序罪的构成要件成立；四要件之一不成立的不成立。"
-     scopeNote := "只核第291条的构成要件：“公共场所秩序”“堵塞交通或者破坏交通秩序”“国家治安管理工作人员”“依法执行职务”“情节严重”的认定由外部事实或有权解释核定。"
+     conclusion := "（聚众扰乱公共场所秩序 ∨ 聚众堵塞交通或者破坏交通秩序） ∧ 抗拒、阻碍国家治安管理工作人员依法执行职务 ∧ 情节严重的，第291条聚众扰乱公共场所秩序、交通秩序罪的构成要件成立；两类聚众行为均被否定，或抗拒、阻碍依法执行职务与情节严重中任一项被否定的，构成要件不成立。"
+     scopeNote := "本模型将两类聚众行为读作择一，允许并存。两类行为均须另外满足抗拒、阻碍依法执行职务及情节严重两个条件。“公共场所秩序”“堵塞交通或者破坏交通秩序”“国家治安管理工作人员”“依法执行职务”“情节严重”的认定由外部事实或有权解释核定。"
      externalFacts := ["是否聚众扰乱公共场所秩序，是否聚众堵塞交通或者破坏交通秩序，是否抗拒、阻碍国家治安管理工作人员依法执行职务，是否情节严重。"] },
    fun f =>
-     ((f.assemblesCrowdToDisturbPublicPlaceOrder.and
+     ((f.assemblesCrowdToDisturbPublicPlaceOrder.or
        f.assemblesCrowdToBlockTrafficOrDisruptTrafficOrder).and
-       f.resistsOrObstructsStateSecurityOfficerInLawfulDuty).and
+       f.resistsOrObstructsPublicOrderOfficerInLawfulDuty).and
        f.seriousCircumstances⟩
 
 theorem art291_elements_iff (f : PublicPlaceTrafficDisorderFacts) :
     art291Elements.expected f = .established ↔
-      (f.assemblesCrowdToDisturbPublicPlaceOrder = .established ∧
-        f.assemblesCrowdToBlockTrafficOrDisruptTrafficOrder = .established ∧
-          f.resistsOrObstructsStateSecurityOfficerInLawfulDuty = .established ∧
-            f.seriousCircumstances = .established) := by
+      ((f.assemblesCrowdToDisturbPublicPlaceOrder = .established ∨
+        f.assemblesCrowdToBlockTrafficOrDisruptTrafficOrder = .established) ∧
+        f.resistsOrObstructsPublicOrderOfficerInLawfulDuty = .established) ∧
+        f.seriousCircumstances = .established := by
   unfold art291Elements
-  simp only [FactStatus.and_eq_established_iff]
-  grind
+  simp only [FactStatus.and_eq_established_iff, FactStatus.or_eq_established_iff]
 
 theorem art291_elements_negated_iff (f : PublicPlaceTrafficDisorderFacts) :
     art291Elements.expected f = .negated ↔
-      (f.assemblesCrowdToDisturbPublicPlaceOrder = .negated ∨
-        f.assemblesCrowdToBlockTrafficOrDisruptTrafficOrder = .negated ∨
-          f.resistsOrObstructsStateSecurityOfficerInLawfulDuty = .negated ∨
-            f.seriousCircumstances = .negated) := by
+      ((f.assemblesCrowdToDisturbPublicPlaceOrder = .negated ∧
+        f.assemblesCrowdToBlockTrafficOrDisruptTrafficOrder = .negated) ∨
+        f.resistsOrObstructsPublicOrderOfficerInLawfulDuty = .negated) ∨
+        f.seriousCircumstances = .negated := by
   unfold art291Elements
-  simp only [FactStatus.and_eq_negated_iff]
-  grind
+  simp only [FactStatus.and_eq_negated_iff, FactStatus.or_eq_negated_iff]
 
 theorem art291_elements_edges :
     art291Elements.expected ⟨.established, .established, .established, .established⟩ =
         .established ∧
-    art291Elements.expected ⟨.negated, .established, .established, .established⟩ = .negated ∧
-    art291Elements.expected ⟨.established, .negated, .established, .established⟩ = .negated ∧
+    art291Elements.expected ⟨.established, .negated, .established, .established⟩ = .established ∧
+    art291Elements.expected ⟨.negated, .established, .established, .established⟩ = .established ∧
+    art291Elements.expected ⟨.negated, .negated, .established, .established⟩ = .negated ∧
+    art291Elements.expected ⟨.undetermined, .established, .established, .established⟩ =
+        .established ∧
+    art291Elements.expected ⟨.negated, .undetermined, .established, .established⟩ =
+        .undetermined ∧
+    art291Elements.expected ⟨.undetermined, .undetermined, .established, .established⟩ =
+        .undetermined ∧
     art291Elements.expected ⟨.established, .established, .negated, .established⟩ = .negated ∧
     art291Elements.expected ⟨.established, .established, .established, .negated⟩ = .negated ∧
-    art291Elements.expected ⟨.undetermined, .established, .established, .established⟩ =
+    art291Elements.expected ⟨.negated, .undetermined, .established, .negated⟩ = .negated ∧
+    art291Elements.expected ⟨.established, .negated, .undetermined, .established⟩ =
         .undetermined ∧
+    art291Elements.expected ⟨.negated, .negated, .established, .undetermined⟩ = .negated ∧
     art291Elements.expected ⟨.established, .established, .undetermined, .undetermined⟩ =
         .undetermined := by
   decide
