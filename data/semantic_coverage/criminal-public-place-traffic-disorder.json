@@ -1,0 +1,5 @@
+[
+  {"law_id": "cn_08_001", "article": "291", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.PublicPlaceTrafficDisorderCrime", "theorem": "CnLaw.Semantics.CriminalPublicPlaceTrafficDisorder.art291_elements_iff"},
+  {"law_id": "cn_08_001", "article": "291", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.PublicPlaceTrafficDisorderCrime", "theorem": "CnLaw.Semantics.CriminalPublicPlaceTrafficDisorder.art291_principal_only_iff"},
+  {"law_id": "cn_08_001", "article": "291", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.PublicPlaceTrafficDisorderCrime", "theorem": "CnLaw.Semantics.CriminalPublicPlaceTrafficDisorder.art291_fixed_term_bounds_iff"}
+]
