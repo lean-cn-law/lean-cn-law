@@ -13,8 +13,7 @@ formalized_article article95
       | NOUN "省" => model province := divisionOutline.kindProvince => { explanation := "沿用第三十条的省类别。" }
       | PUNCT "、"
       | NOUN "直辖市" .conj =>
-          use_term divisionOutline.municipalityTerm as municipality =>
-            { explanation := "沿用第三十条的直辖市类别。" }
+          use_term divisionOutline.municipalityTerm as municipality
       | PUNCT "、"
       | NOUN "县" .conj => model county := divisionOutline.kindCounty => { explanation := "沿用第三十条的县类别。" }
       | PUNCT "、"
@@ -76,16 +75,13 @@ formalized_article article95
   | S autonomousLocal source "3"
     | NOUN .nsubj
       | NOUN "自治区" =>
-          use_term divisionOutline.autonomousRegionTerm as autonomousRegion =>
-            { explanation := "沿用第三十条的自治区类别。" }
+          use_term divisionOutline.autonomousRegionTerm as autonomousRegion
       | PUNCT "、"
       | NOUN "自治州" .conj =>
-          use_term divisionOutline.autonomousPrefectureTerm as autonomousPrefecture =>
-            { explanation := "沿用第三十条的自治州类别。" }
+          use_term divisionOutline.autonomousPrefectureTerm as autonomousPrefecture
       | PUNCT "、"
       | NOUN "自治县" .conj =>
-          use_term divisionOutline.autonomousCountyTerm as autonomousCounty =>
-            { explanation := "沿用第三十条的自治县类别。" }
+          use_term divisionOutline.autonomousCountyTerm as autonomousCounty
     | VERB as establishment
       | VERB "设立" =>
           use_term ordinaryLocal.establishLocalTerm as establish =>

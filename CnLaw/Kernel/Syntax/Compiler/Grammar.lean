@@ -11,18 +11,18 @@ syntax (name := articleExportTerm) "export_term " ident (&" models " term:max)? 
 syntax (name := articleExportTermParts) "export_term " ident "[" str,+ "]" " => " term : term
 syntax (name := articleRegisterTermModels)
   "register_term_models " term:max &" models " term:max " => " term : term
-syntax "use_term " term:max " => " term : term
+syntax "use_term " term:max (" => " term)? : term
 declare_syntax_cat articleSentenceSpec
 declare_syntax_cat generatedModelOutput
 syntax (name := articleUseModel) "use_term " ident " as " (generatedModelOutput)? ident
-  (&" only " "[" term:max,+ "]" (&" default " term:max)?)? " => " term : term
+  (&" only " "[" term:max,+ "]" (&" default " term:max)?)? (" => " term)? : term
 
 -- The containing tree marks lexical bindings during lowering.
 def articleModelIntro := Lean.Parser.nonReservedSymbol "model" (includeIdent := true)
 
 syntax (name := articleNodeModel)
   atomic(articleModelIntro (generatedModelOutput)? ident (":" term)? " := ") term:max
-  (" at_slot " term:max)? ("," term:max)? " => " term : term
+  (" at_slot " term:max)? ("," term:max)? (" => " term)? : term
 
 syntax "owned_organization_word% " str " in " term : term
 

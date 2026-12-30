@@ -19,8 +19,7 @@ formalized_article article58
       | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
           { explanation := "全国人大，不扩至地方各级人大。" }
       | CCONJ "和", { explanation := "两个并列主语共用行使国家立法权这一谓语。" }
-      | PROPN "全国人民代表大会常务委员会" .conj => use_term standing.npcscTerm as committee =>
-          { explanation := "沿用第五十七条的常设机关身份。" }
+      | PROPN "全国人民代表大会常务委员会" .conj => use_term standing.npcscTerm as committee
     | VERB model powerKind : NKind := .power
       | VERB "行使" =>
           model exercise : ObjectId := ⟨"cn.constitution.art58.exerciseLegislativePower"⟩ =>

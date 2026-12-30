@@ -17,11 +17,9 @@ formalized_article article78
       | NOUN .adjunction .nmod
         , { description := "两机关的共同所属分别作用于组织与工作程序。", adjunctDistribution := .distributive }
         | NOUN as bodies
-          | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
-              { explanation := "沿用第二条的全国人民代表大会。" }
+          | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress
           | CCONJ "和", { explanation := "两个并列机关共用法律保留。" }
-          | PROPN "全国人民代表大会常务委员会" .conj => use_term standing.npcscTerm as standingCommittee =>
-              { explanation := "沿用第五十七条的全国人大常委会。" }
+          | PROPN "全国人民代表大会常务委员会" .conj => use_term standing.npcscTerm as standingCommittee
         | PART "的" .case, { explanation := "确定组织和工作程序所归属的机关。" }
       | NOUN as subjects
         | NOUN "组织" =>
@@ -37,8 +35,7 @@ formalized_article article78
       | ADP .adjunction .obl
         | ADP "由", { explanation := "指明作出规定的规范形式。" }
         | NOUN "法律" .obl =>
-            use_term constitutionalSupremacy.nationalLawTerm as statute =>
-              { explanation := "沿用第五条的法律类别。" }
+            use_term constitutionalSupremacy.nationalLawTerm as statute
       | VERB "规定" =>
           model prescribe : ObjectId := ⟨"cn.constitution.art78.prescribe"⟩ =>
             { explanation := "组织和工作程序的法律保留。" }

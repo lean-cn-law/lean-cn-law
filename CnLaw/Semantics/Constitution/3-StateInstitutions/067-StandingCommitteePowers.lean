@@ -275,25 +275,20 @@ formalized_article article67
               | NOUN .adjunction .nmod
                 | NOUN
                   | PROPN "国务院" =>
-                      model premierInstitution : CnLaw.Objects.ObjectId := CnLaw.Semantics.Constitution.StateInstitution.powers.premierInstitution =>
-                        { explanation := "此处明指国务院这一机关。" }
+                      model premierInstitution : CnLaw.Objects.ObjectId := CnLaw.Semantics.Constitution.StateInstitution.powers.premierInstitution
                   | PUNCT "、"
                   | PROPN "中央军事委员会" .conj =>
-                      model militaryChairInstitution : CnLaw.Objects.ObjectId := CnLaw.Semantics.Constitution.StateInstitution.powers.militaryChairInstitution =>
-                        { explanation := "此处明指中央军事委员会这一机关。" }
+                      model militaryChairInstitution : CnLaw.Objects.ObjectId := CnLaw.Semantics.Constitution.StateInstitution.powers.militaryChairInstitution
                   | PUNCT "、"
                   | PROPN "国家监察委员会" .conj retained_from .amended2018 =>
-                      model directorInstitution : CnLaw.Objects.ObjectId := CnLaw.Semantics.Constitution.StateInstitution.powers.directorInstitution =>
-                        { explanation := "此处明指国家监察委员会这一机关。" }
+                      model directorInstitution : CnLaw.Objects.ObjectId := CnLaw.Semantics.Constitution.StateInstitution.powers.directorInstitution
                   | PUNCT "、" retained_from .amended2018
                   | PROPN "最高人民法院" .conj =>
-                      model courtInstitution : CnLaw.Objects.ObjectId := CnLaw.Semantics.Constitution.StateInstitution.powers.courtInstitution =>
-                        { explanation := "此处明指最高人民法院这一机关。" }
+                      model courtInstitution : CnLaw.Objects.ObjectId := CnLaw.Semantics.Constitution.StateInstitution.powers.courtInstitution
                   | CCONJ "和"
                     , { explanation := "继续列举职务监督所涉及的机关。" }
                   | PROPN "最高人民检察院" .conj =>
-                      model procuratorInstitution : CnLaw.Objects.ObjectId := CnLaw.Semantics.Constitution.StateInstitution.powers.procuratorInstitution =>
-                        { explanation := "此处明指最高人民检察院这一机关。" }
+                      model procuratorInstitution : CnLaw.Objects.ObjectId := CnLaw.Semantics.Constitution.StateInstitution.powers.procuratorInstitution
                 | PART "的"
                   , { explanation := "所列机关共同限定工作。" }
               | NOUN "工作" =>
@@ -311,8 +306,7 @@ formalized_article article67
                 , { description := "制定机关限定待撤销的每种文件。", adjunctDistribution := .distributive }
                 | VERB
                   | PROPN "国务院" .nsubj =>
-                      model premierInstitution2 := powers.premierInstitution =>
-                        { explanation := "此处明指国务院这一机关。" }
+                      model premierInstitution2 := powers.premierInstitution
                   | VERB "制定" =>
                       model enactingBody3Binding : ObjectId := ⟨"cn.qualifier.enactingBody"⟩ =>
                         { explanation := "本分支所修饰的是既有规范的制定行为。" }
@@ -364,16 +358,13 @@ formalized_article article67
                   | NOUN .nsubj
                     | NOUN .adjunction .nmod
                       | NOUN "省" =>
-                          model provinceBinding : ObjectId := ⟨"cn.qualifier.province"⟩ =>
-                            { explanation := "地区范围之一为省。" }
+                          model provinceBinding : ObjectId := ⟨"cn.qualifier.province"⟩
                       | PUNCT "、"
                       | NOUN "自治区" .conj =>
-                          model autonomousRegionBinding : ObjectId := ⟨"cn.qualifier.autonomousRegion"⟩ =>
-                            { explanation := "地区范围之一为自治区。" }
+                          model autonomousRegionBinding : ObjectId := ⟨"cn.qualifier.autonomousRegion"⟩
                       | PUNCT "、"
                       | NOUN "直辖市" .conj =>
-                          model directMunicipalityBinding : ObjectId := ⟨"cn.qualifier.directMunicipality"⟩ =>
-                            { explanation := "地区范围之一为直辖市。" }
+                          model directMunicipalityBinding : ObjectId := ⟨"cn.qualifier.directMunicipality"⟩
                     | NOUN "国家权力机关" =>
                         model localStatePowerOrganBinding : ObjectId := ⟨"cn.qualifier.localStatePowerOrgan"⟩ =>
                           { explanation := "限于省级明列地区的国家权力机关。" }
@@ -438,8 +429,7 @@ formalized_article article67
                 | NOUN .adjunction .nmod
                   | NOUN
                     | PROPN "国务院" =>
-                        model premierInstitution3 := powers.premierInstitution =>
-                          { explanation := "此处明指国务院这一机关。" }
+                        model premierInstitution3 := powers.premierInstitution
                     | NOUN "总理" =>
                         model premierOffice : ObjectId := ⟨"cn.office.premier"⟩ =>
                           { explanation := "提名人是国务院总理。" }
@@ -497,8 +487,7 @@ formalized_article article67
                 | NOUN .adjunction .nmod
                   | NOUN
                     | PROPN "中央军事委员会" =>
-                        model militaryChairInstitution2 := powers.militaryChairInstitution =>
-                          { explanation := "此处明指中央军事委员会这一机关。" }
+                        model militaryChairInstitution2 := powers.militaryChairInstitution
                     | NOUN "主席" =>
                         model militaryChairOffice : ObjectId := ⟨"cn.office.militaryChair"⟩ =>
                           { explanation := "提名人是中央军事委员会主席。" }
@@ -514,8 +503,7 @@ formalized_article article67
             | NOUN .obj
               | NOUN .adjunction .nmod
                 | PROPN "中央军事委员会" =>
-                    model militaryChairInstitution3 := powers.militaryChairInstitution =>
-                      { explanation := "此处明指中央军事委员会这一机关。" }
+                    model militaryChairInstitution3 := powers.militaryChairInstitution
                 | DET "其他" =>
                     model otherMilitaryMembersBinding : ObjectId := ⟨"cn.qualifier.otherMilitaryMembers"⟩ =>
                       { explanation := "排除中央军事委员会主席。" }
@@ -539,8 +527,7 @@ formalized_article article67
                 | NOUN .adjunction .nmod
                   | NOUN
                     | PROPN "国家监察委员会" .nmod =>
-                        model directorInstitution2 := powers.directorInstitution =>
-                          { explanation := "此处明指国家监察委员会这一机关。" }
+                        model directorInstitution2 := powers.directorInstitution
                     | NOUN "主任" =>
                         model supervisionSubmitter : ObjectId := ⟨"cn.office.supervisionDirector"⟩ =>
                           { explanation := "提请主体是国家监察委员会主任。" }
@@ -557,8 +544,7 @@ formalized_article article67
               | NOUN .adjunction .nmod
                 , { description := "该机关分别限定副主任与委员。", adjunctDistribution := .distributive }
                 | PROPN "国家监察委员会" =>
-                    model directorInstitution3 := powers.directorInstitution =>
-                      { explanation := "此处明指国家监察委员会这一机关。" }
+                    model directorInstitution3 := powers.directorInstitution
               | NOUN
                 | NOUN "副主任" =>
                     model supervisionDeputyDirectorBinding : ObjectId := ⟨"cn.qualifier.supervisionDeputyDirector"⟩ =>
@@ -580,8 +566,7 @@ formalized_article article67
                 | NOUN .adjunction .nmod
                   | NOUN
                     | PROPN "最高人民法院" .nmod =>
-                        model courtInstitution2 := powers.courtInstitution =>
-                          { explanation := "此处明指最高人民法院这一机关。" }
+                        model courtInstitution2 := powers.courtInstitution
                     | NOUN "院长" =>
                         model courtSubmitter : ObjectId := ⟨"cn.office.courtPresident"⟩ =>
                           { explanation := "提请主体是最高人民法院院长。" }
@@ -597,8 +582,7 @@ formalized_article article67
             | NOUN .obj
               | NOUN
                 | PROPN "最高人民法院" .nmod =>
-                    model courtInstitution3 := powers.courtInstitution =>
-                      { explanation := "此处明指最高人民法院这一机关。" }
+                    model courtInstitution3 := powers.courtInstitution
                 | NOUN "副院长" =>
                     model supremeCourtDeputyPresidentBinding : ObjectId := ⟨"cn.qualifier.supremeCourtDeputyPresident"⟩ =>
                       { explanation := "最高人民法院副院长。" }
@@ -636,8 +620,7 @@ formalized_article article67
                 | NOUN .adjunction .nmod
                   | NOUN
                     | PROPN "最高人民检察院" .nmod =>
-                        model procuratorInstitution2 := powers.procuratorInstitution =>
-                          { explanation := "此处明指最高人民检察院这一机关。" }
+                        model procuratorInstitution2 := powers.procuratorInstitution
                     | NOUN "检察长" =>
                         model procuratorSubmitter : ObjectId := ⟨"cn.office.procuratorGeneral"⟩ =>
                           { explanation := "第一分句明示最高人民检察院检察长，不是检察院或省级检察长。" }
@@ -653,8 +636,7 @@ formalized_article article67
             | NOUN .obj
               | NOUN
                 | PROPN "最高人民检察院" .nmod =>
-                    model procuratorInstitution3 := powers.procuratorInstitution =>
-                      { explanation := "此处明指最高人民检察院这一机关。" }
+                    model procuratorInstitution3 := powers.procuratorInstitution
                 | NOUN "副检察长" =>
                     model procuratorDeputy : ObjectId := ⟨"cn.constitution.art67.procuratorDeputy"⟩ =>
                       { explanation := "最高人民检察院副检察长。" }
@@ -692,16 +674,13 @@ formalized_article article67
                   | NOUN .adjunction .nmod
                     | NOUN .adjunction .nmod
                       | NOUN "省" =>
-                          model province2Binding : ObjectId := ⟨"cn.qualifier.province"⟩ =>
-                            { explanation := "地区范围之一为省。" }
+                          model province2Binding : ObjectId := ⟨"cn.qualifier.province"⟩
                       | PUNCT "、"
                       | NOUN "自治区" .conj =>
-                          model autonomousRegion2Binding : ObjectId := ⟨"cn.qualifier.autonomousRegion"⟩ =>
-                            { explanation := "地区范围之一为自治区。" }
+                          model autonomousRegion2Binding : ObjectId := ⟨"cn.qualifier.autonomousRegion"⟩
                       | PUNCT "、"
                       | NOUN "直辖市" .conj =>
-                          model directMunicipality2Binding : ObjectId := ⟨"cn.qualifier.directMunicipality"⟩ =>
-                            { explanation := "地区范围之一为直辖市。" }
+                          model directMunicipality2Binding : ObjectId := ⟨"cn.qualifier.directMunicipality"⟩
                       | PART "的"
                         , { explanation := "三个省级地区共同限定其人民检察院。" }
                     | NOUN "人民检察院" =>
@@ -1002,16 +981,13 @@ formalized_article article67
                         model individualProvincialRegionsBinding : ObjectId := ⟨"cn.qualifier.individualProvincialRegions"⟩ =>
                           { explanation := "在省、自治区、直辖市三类中仅限个别。" }
                   | NOUN "省" =>
-                      model province3Binding : ObjectId := ⟨"cn.qualifier.province"⟩ =>
-                        { explanation := "地区范围之一为省。" }
+                      model province3Binding : ObjectId := ⟨"cn.qualifier.province"⟩
                   | PUNCT "、"
                   | NOUN "自治区" .conj =>
-                      model autonomousRegion3Binding : ObjectId := ⟨"cn.qualifier.autonomousRegion"⟩ =>
-                        { explanation := "地区范围之一为自治区。" }
+                      model autonomousRegion3Binding : ObjectId := ⟨"cn.qualifier.autonomousRegion"⟩
                   | PUNCT "、"
                   | NOUN "直辖市" .conj =>
-                      model directMunicipality3Binding : ObjectId := ⟨"cn.qualifier.directMunicipality"⟩ =>
-                        { explanation := "地区范围之一为直辖市。" }
+                      model directMunicipality3Binding : ObjectId := ⟨"cn.qualifier.directMunicipality"⟩
                 | PART "的", { explanation := "地区范围限定旧版的戒严。" }
               | NOUN "戒严" =>
                   model martialLawBinding : ObjectId := ⟨"cn.qualifier.martialLaw"⟩ =>
@@ -1031,16 +1007,13 @@ formalized_article article67
                         model individualProvincialRegionsBindingModern : ObjectId := ⟨"cn.qualifier.individualProvincialRegions"⟩ =>
                           { explanation := "在省、自治区、直辖市三类中仅限个别。" }
                   | NOUN "省" =>
-                      model province3BindingModern : ObjectId := ⟨"cn.qualifier.province"⟩ =>
-                        { explanation := "地区范围之一为省。" }
+                      model province3BindingModern : ObjectId := ⟨"cn.qualifier.province"⟩
                   | PUNCT "、"
                   | NOUN "自治区" .conj =>
-                      model autonomousRegion3BindingModern : ObjectId := ⟨"cn.qualifier.autonomousRegion"⟩ =>
-                        { explanation := "地区范围之一为自治区。" }
+                      model autonomousRegion3BindingModern : ObjectId := ⟨"cn.qualifier.autonomousRegion"⟩
                   | PUNCT "、"
                   | NOUN "直辖市" .conj =>
-                      model directMunicipality3BindingModern : ObjectId := ⟨"cn.qualifier.directMunicipality"⟩ =>
-                        { explanation := "地区范围之一为直辖市。" }
+                      model directMunicipality3BindingModern : ObjectId := ⟨"cn.qualifier.directMunicipality"⟩
               | VERB
                 | VERB "进入" =>
                     model entryIntoEmergencyBinding : ObjectId := ⟨"cn.qualifier.entryIntoEmergency"⟩ =>

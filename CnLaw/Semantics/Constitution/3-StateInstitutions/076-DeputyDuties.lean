@@ -14,11 +14,9 @@ formalized_article article76
   where
   | S publicDuty source 76 "1"
     | NOUN
-      | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as statusCongress =>
-          { explanation := "沿用第二条的全国人民代表大会。" }
+      | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as statusCongress
       | NOUN "代表" =>
-          use_term composition.deputyTerm as statusDeputy =>
-            { explanation := "沿用第五十九条的全国人大代表。" }
+          use_term composition.deputyTerm as statusDeputy
     | VERB
       | ADV "必须" => model dutyKind : NKind := .duty => { explanation := "引出法定义务。" }
       | VERB
@@ -30,8 +28,7 @@ formalized_article article76
               { explanation := "宪法和法律都是遵守的对象。" }
         | NOUN as provisions
           | NOUN "宪法" =>
-              use_term constitutionalSupremacy.constitutionTerm as constitution =>
-                { explanation := "沿用第五条的宪法。" }
+              use_term constitutionalSupremacy.constitutionTerm as constitution
           | CCONJ "和", { explanation := "共同限定遵守动作。", value := .term publicDuty.provisions }
           | NOUN "法律" =>
               use_term constitutionalSupremacy.nationalLawTerm as statute =>
@@ -41,8 +38,7 @@ formalized_article article76
         | VERB "保守" => model keep := civicDuties.keep => { explanation := "沿用第五十三条保守国家秘密的行为。" }
         | NOUN "国家秘密" =>
             use_term civicDuties.stateSecretTerm =>
-              model secret := civicDuties.secret =>
-                { explanation := "沿用第五十三条的国家秘密。" }
+              model secret := civicDuties.secret
       | PUNCT "，"
       | CCONJ "并且", { explanation := "另起协助实施义务。", value := .term publicDuty.assist }
       | VERB .conj
@@ -77,8 +73,7 @@ formalized_article article76
         | NOUN
           | NOUN .adjunction as implementationBasis
             | NOUN "宪法" =>
-                use_term constitutionalSupremacy.constitutionTerm as applicableConstitution =>
-                  { explanation := "沿用第五条的宪法。" }
+                use_term constitutionalSupremacy.constitutionTerm as applicableConstitution
             | CCONJ "和", { explanation := "两类实施依据并列。", value := .term publicDuty.implementationBasis }
             | NOUN "法律" .conj =>
                 use_term constitutionalSupremacy.nationalLawTerm as applicableLaw =>
@@ -91,11 +86,9 @@ formalized_article article76
     | PUNCT "。"
   | S publicContact source 76 "2"
     | NOUN
-      | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as contactCongress =>
-          { explanation := "沿用第二条的全国人民代表大会。" }
+      | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as contactCongress
       | NOUN "代表" =>
-          use_term composition.deputyTerm as contactDeputy =>
-            { explanation := "沿用第五十九条的全国人大代表。" }
+          use_term composition.deputyTerm as contactDeputy
     | VERB
       | ADV "应当" => model dutyKind : NKind := .duty => { explanation := "规定代表联系、听取、反映与服务义务。" }
       | VERB

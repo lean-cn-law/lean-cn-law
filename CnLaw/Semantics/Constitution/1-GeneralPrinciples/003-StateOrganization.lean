@@ -66,8 +66,7 @@ formalized_article article3
       | NOUN .conj use_term powerOrgans.localCongressTerm
         | NOUN .adjunction .nmod use_term powerOrgans.localLevelsTerm
           | NOUN "地方" =>
-              use_term powerOrgans.localLevelTerm as representativeLocalLevel =>
-                { explanation := "复用第二条的地方层级。" }
+              use_term powerOrgans.localLevelTerm as representativeLocalLevel
           | NOUN
             | DET "各" .det =>
                 model representativeLevelQuantifier :=

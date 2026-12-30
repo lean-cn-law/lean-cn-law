@@ -14,8 +14,7 @@ formalized_article article82
   where
   | S assistance source 82 "1"
     | NOUN .nsubj
-      | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as viceState =>
-          { explanation := "限定中华人民共和国。" }
+      | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as viceState
       | NOUN "副主席" =>
           model vice := election.electVicePresident =>
             { explanation := "沿用第七十九条的国家职务。" }
@@ -34,8 +33,7 @@ formalized_article article82
     | PUNCT "。"
   | S delegation source 82 "2"
     | NOUN .nsubj
-      | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as viceState =>
-          { explanation := "限定中华人民共和国。" }
+      | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as viceState
       | NOUN "副主席" => model vice := election.electVicePresident =>
           { explanation := "沿用第七十九条的国家职务。" }
     | VERB as delegationFrame

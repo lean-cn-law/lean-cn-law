@@ -35,43 +35,34 @@ formalized_article article89
             | ADP "根据", { explanation := "引出并列制定依据。" }
             | NOUN .obl
               | NOUN "宪法" =>
-                  use_term constitutionalSupremacy.constitutionTerm as constitution2 =>
-                    { explanation := "引用同一法律概念。" }
+                  use_term constitutionalSupremacy.constitutionTerm as constitution2
               | CCONJ "和", { explanation := "宪法和法律都是依据。" }
               | NOUN "法律" .conj =>
-                  use_term constitutionalSupremacy.nationalLawTerm as statute4 =>
-                    { explanation := "引用同一法律概念。" }
+                  use_term constitutionalSupremacy.nationalLawTerm as statute4
           | PUNCT "，" .punct
           | VERB
             | VERB "规定" =>
-                model prescribeBinding5 : ObjectId := ⟨"cn.action.prescribe"⟩ =>
-                  { explanation := "本分句的行为为规定。" }
+                model prescribeBinding5 : ObjectId := ⟨"cn.action.prescribe"⟩
             | NOUN .obj
               | NOUN "行政措施" =>
-                  model administrativeMeasureBinding6 : ObjectId := ⟨"cn.qualifier.administrativeMeasure"⟩ =>
-                    { explanation := "此处限定本分句的行政措施。" }
+                  model administrativeMeasureBinding6 : ObjectId := ⟨"cn.qualifier.administrativeMeasure"⟩
           | PUNCT "，"
           | VERB .conj
             | VERB "制定" =>
-                model enactBinding7 : ObjectId := ⟨"cn.action.enact"⟩ =>
-                  { explanation := "本分句的行为为制定。" }
+                model enactBinding7 : ObjectId := ⟨"cn.action.enact"⟩
             | NOUN .obj
               | NOUN "行政法规" =>
-                  model administrativeRegulationBinding8 : ObjectId := ⟨"cn.qualifier.administrativeRegulation"⟩ =>
-                    { explanation := "此处限定本分句的行政法规。" }
+                  model administrativeRegulationBinding8 : ObjectId := ⟨"cn.qualifier.administrativeRegulation"⟩
           | PUNCT "，"
           | VERB .conj
             | VERB "发布" =>
-                model issueBinding9 : ObjectId := ⟨"cn.action.issue"⟩ =>
-                  { explanation := "本分句的行为为发布。" }
+                model issueBinding9 : ObjectId := ⟨"cn.action.issue"⟩
             | NOUN .obj
               | NOUN "决定" =>
-                  model decisionBinding10 : ObjectId := ⟨"cn.qualifier.decision"⟩ =>
-                    { explanation := "此处限定本分句的决定。" }
+                  model decisionBinding10 : ObjectId := ⟨"cn.qualifier.decision"⟩
               | CCONJ "和", { explanation := "两种同级文书。" }
               | NOUN "命令" .conj =>
-                  model orderBinding12 : ObjectId := ⟨"cn.qualifier.order"⟩ =>
-                    { explanation := "此处限定本分句的命令。" }
+                  model orderBinding12 : ObjectId := ⟨"cn.qualifier.order"⟩
           | PUNCT "；"
         | VERB source "1[1].2"
           | PUNCT "（二）"
@@ -79,125 +70,99 @@ formalized_article article89
             | ADP .adjunction .obl
               | ADP "向", { explanation := "引出可接收议案的两个机关。" }
               | NOUN .obl
-                | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as npc14 =>
-                    { explanation := "引用同一法律概念。" }
+                | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as npc14
                 | CCONJ "或者", { explanation := "两机关分别可以为议案相对方。" }
-                | PROPN "全国人民代表大会常务委员会" .conj => use_term standing.npcscTerm as npcsc16 =>
-                    { explanation := "引用同一法律概念。" }
+                | PROPN "全国人民代表大会常务委员会" .conj => use_term standing.npcscTerm as npcsc16
             | VERB "提出" =>
-                model submitBinding17 : ObjectId := ⟨"cn.action.submit"⟩ =>
-                  { explanation := "本分句的行为为提出。" }
+                model submitBinding17 : ObjectId := ⟨"cn.action.submit"⟩
             | NOUN .obj
               | NOUN "议案" =>
-                  model billBinding18 : ObjectId := ⟨"cn.qualifier.bill"⟩ =>
-                    { explanation := "此处限定本分句的议案。" }
+                  model billBinding18 : ObjectId := ⟨"cn.qualifier.bill"⟩
           | PUNCT "；"
         | VERB source "1[1].3"
           | PUNCT "（三）"
           | VERB
             | VERB "规定" =>
-                model prescribeBinding19 : ObjectId := ⟨"cn.action.prescribe"⟩ =>
-                  { explanation := "本分句的行为为规定。" }
+                model prescribeBinding19 : ObjectId := ⟨"cn.action.prescribe"⟩
             | NOUN .obj
               | NOUN .adjunction .nmod
                 , { description := "任务和职责各自受所属机关限定。", adjunctDistribution := .distributive }
                 | NOUN
                   | NOUN "各部" =>
-                      use_term departmentResponsibility.ministryTerm as ministry20 =>
-                        { explanation := "引用同一法律概念。" }
+                      use_term departmentResponsibility.ministryTerm as ministry20
                   | CCONJ "和", { explanation := "两类部委共同受本分句限定。" }
                   | NOUN "各委员会" .conj =>
-                      use_term departmentResponsibility.commissionTerm as commission22 =>
-                        { explanation := "引用同一法律概念。" }
-                | PART "的", { explanation := "scope" }
+                      use_term departmentResponsibility.commissionTerm as commission22
+                | PART "的"
               | NOUN
                 | NOUN "任务" =>
-                    model taskBinding24 : ObjectId := ⟨"cn.qualifier.task"⟩ =>
-                      { explanation := "此处限定本分句的任务。" }
+                    model taskBinding24 : ObjectId := ⟨"cn.qualifier.task"⟩
                 | CCONJ "和", { explanation := "任务和职责都由前置部委限定。" }
                 | NOUN "职责" .conj =>
-                    model dutyBinding26 : ObjectId := ⟨"cn.qualifier.duty"⟩ =>
-                      { explanation := "此处限定本分句的职责。" }
+                    model dutyBinding26 : ObjectId := ⟨"cn.qualifier.duty"⟩
           | PUNCT "，"
           | VERB .conj
             | VERB
               | ADV "统一" =>
-                  model unifiedBinding27 : ObjectId := ⟨"cn.qualifier.unified"⟩ =>
-                    { explanation := "此处限定本分句的统一。" }
+                  model unifiedBinding27 : ObjectId := ⟨"cn.qualifier.unified"⟩
               | VERB "领导" =>
-                  model leadBinding28 : ObjectId := ⟨"cn.action.lead"⟩ =>
-                    { explanation := "本分句的行为为领导。" }
+                  model leadBinding28 : ObjectId := ⟨"cn.action.lead"⟩
             | NOUN .obj
               | NOUN .adjunction .nmod
                 | NOUN
                   | NOUN "各部" =>
-                      use_term departmentResponsibility.ministryTerm as ministry29 =>
-                        { explanation := "引用同一法律概念。" }
+                      use_term departmentResponsibility.ministryTerm as ministry29
                   | CCONJ "和", { explanation := "两类部委共同受本分句限定。" }
                   | NOUN "各委员会" .conj =>
-                      use_term departmentResponsibility.commissionTerm as commission31 =>
-                        { explanation := "引用同一法律概念。" }
-                | PART "的", { explanation := "scope" }
+                      use_term departmentResponsibility.commissionTerm as commission31
+                | PART "的"
               | NOUN "工作" =>
-                  model workBinding33 : ObjectId := ⟨"cn.qualifier.work"⟩ =>
-                    { explanation := "此处限定本分句的工作。" }
+                  model workBinding33 : ObjectId := ⟨"cn.qualifier.work"⟩
           | PUNCT "，"
           | CCONJ "并且", { explanation := "后句另指部委范围以外的全国性行政工作。" }
           | VERB .conj
             | VERB "领导" =>
-                model leadBinding35 : ObjectId := ⟨"cn.action.lead"⟩ =>
-                  { explanation := "本分句的行为为领导。" }
+                model leadBinding35 : ObjectId := ⟨"cn.action.lead"⟩
             | NOUN .obj
               | VERB .adjunction .acl
                 | VERB "不属于" =>
-                    model notWithinBinding36 : ObjectId := ⟨"cn.qualifier.notWithin"⟩ =>
-                      { explanation := "此处限定本分句的不属于。" }
+                    model notWithinBinding36 : ObjectId := ⟨"cn.qualifier.notWithin"⟩
                 | NOUN
                   | NOUN "各部" =>
-                      use_term departmentResponsibility.ministryTerm as ministry37 =>
-                        { explanation := "引用同一法律概念。" }
+                      use_term departmentResponsibility.ministryTerm as ministry37
                   | CCONJ "和", { explanation := "两类部委共同受本分句限定。" }
                   | NOUN "各委员会" .conj =>
-                      use_term departmentResponsibility.commissionTerm as commission39 =>
-                        { explanation := "引用同一法律概念。" }
+                      use_term departmentResponsibility.commissionTerm as commission39
                 | PART "的", { explanation := "排除已属于各部委的工作。" }
               | ADJ .adjunction .amod
                 | ADJ "全国性" =>
-                    model nationalScopeBinding41 : ObjectId := ⟨"cn.qualifier.nationalScope"⟩ =>
-                      { explanation := "此处限定本分句的全国性。" }
+                    model nationalScopeBinding41 : ObjectId := ⟨"cn.qualifier.nationalScope"⟩
                 | PART "的", { explanation := "限于全国性的工作。" }
               | NOUN "行政工作" =>
-                  model administrativeWorkBinding43 : ObjectId := ⟨"cn.qualifier.administrativeWork"⟩ =>
-                    { explanation := "此处限定本分句的行政工作。" }
+                  model administrativeWorkBinding43 : ObjectId := ⟨"cn.qualifier.administrativeWork"⟩
           | PUNCT "；"
         | VERB source "1[1].4"
           | PUNCT "（四）"
           | VERB
             | VERB
               | ADV "统一" =>
-                  model unifiedBinding44 : ObjectId := ⟨"cn.qualifier.unified"⟩ =>
-                    { explanation := "此处限定本分句的统一。" }
+                  model unifiedBinding44 : ObjectId := ⟨"cn.qualifier.unified"⟩
               | VERB "领导" =>
-                  model leadBinding45 : ObjectId := ⟨"cn.action.lead"⟩ =>
-                    { explanation := "本分句的行为为领导。" }
+                  model leadBinding45 : ObjectId := ⟨"cn.action.lead"⟩
             | NOUN .obj
               | NOUN .adjunction .nmod
                 | NOUN
                   | DET "全国地方各级" =>
-                      model allLocalLevelsBinding46 : ObjectId := ⟨"cn.qualifier.allLocalLevels"⟩ =>
-                        { explanation := "此处限定本分句的全国地方各级。" }
+                      model allLocalLevelsBinding46 : ObjectId := ⟨"cn.qualifier.allLocalLevels"⟩
                   | NOUN "国家行政机关" =>
-                      model localAdministrativeOrganBinding47 : ObjectId := ⟨"cn.qualifier.localAdministrativeOrgan"⟩ =>
-                        { explanation := "此处限定本分句的国家行政机关。" }
-                | PART "的", { explanation := "scope" }
+                      model localAdministrativeOrganBinding47 : ObjectId := ⟨"cn.qualifier.localAdministrativeOrgan"⟩
+                | PART "的"
               | NOUN "工作" =>
-                  model workBinding49 : ObjectId := ⟨"cn.qualifier.work"⟩ =>
-                    { explanation := "此处限定本分句的工作。" }
+                  model workBinding49 : ObjectId := ⟨"cn.qualifier.work"⟩
           | PUNCT "，"
           | VERB .conj
             | VERB "规定" =>
-                model prescribeBinding50 : ObjectId := ⟨"cn.action.prescribe"⟩ =>
-                  { explanation := "本分句的行为为规定。" }
+                model prescribeBinding50 : ObjectId := ⟨"cn.action.prescribe"⟩
             | NOUN .obj
               | NOUN .adjunction .nmod
                 | NOUN
@@ -205,451 +170,359 @@ formalized_article article89
                     | NOUN .adjunction .nmod
                       | NOUN
                         | NOUN "中央" =>
-                            model centralBinding51 : ObjectId := ⟨"cn.qualifier.central"⟩ =>
-                              { explanation := "此处限定本分句的中央。" }
+                            model centralBinding51 : ObjectId := ⟨"cn.qualifier.central"⟩
                         | CCONJ "和", { explanation := "中央与后列地方层级构成划分两侧。" }
                         | NOUN .conj
                           | NOUN "省" =>
-                              model provinceBinding53 : ObjectId := ⟨"cn.qualifier.province"⟩ =>
-                                { explanation := "此处限定本分句的省。" }
+                              model provinceBinding53 : ObjectId := ⟨"cn.qualifier.province"⟩
                           | PUNCT "、"
                           | NOUN "自治区" .conj =>
-                              model autonomousRegionBinding54 : ObjectId := ⟨"cn.qualifier.autonomousRegion"⟩ =>
-                                { explanation := "此处限定本分句的自治区。" }
+                              model autonomousRegionBinding54 : ObjectId := ⟨"cn.qualifier.autonomousRegion"⟩
                           | PUNCT "、"
                           | NOUN "直辖市" .conj =>
-                              model municipalityBinding55 : ObjectId := ⟨"cn.qualifier.municipality"⟩ =>
-                                { explanation := "此处限定本分句的直辖市。" }
-                      | PART "的", { explanation := "scope" }
+                              model municipalityBinding55 : ObjectId := ⟨"cn.qualifier.municipality"⟩
+                      | PART "的"
                     | NOUN "国家行政机关" =>
-                        model stateAdministrativeOrganBinding57 : ObjectId := ⟨"cn.qualifier.stateAdministrativeOrgan"⟩ =>
-                          { explanation := "此处限定本分句的国家行政机关。" }
+                        model stateAdministrativeOrganBinding57 : ObjectId := ⟨"cn.qualifier.stateAdministrativeOrgan"⟩
                     | PART "的", { explanation := "职权归属这些国家行政机关。" }
                   | NOUN "职权" =>
-                      model competenceBinding59 : ObjectId := ⟨"cn.qualifier.competence"⟩ =>
-                        { explanation := "此处限定本分句的职权。" }
-                | PART "的", { explanation := "scope" }
+                      model competenceBinding59 : ObjectId := ⟨"cn.qualifier.competence"⟩
+                | PART "的"
               | ADJ "具体" .amod =>
-                  model specificBinding61 : ObjectId := ⟨"cn.qualifier.specific"⟩ =>
-                    { explanation := "此处限定本分句的具体。" }
+                  model specificBinding61 : ObjectId := ⟨"cn.qualifier.specific"⟩
               | NOUN "划分" =>
-                  model allocationBinding62 : ObjectId := ⟨"cn.qualifier.allocation"⟩ =>
-                    { explanation := "此处限定本分句的划分。" }
+                  model allocationBinding62 : ObjectId := ⟨"cn.qualifier.allocation"⟩
           | PUNCT "；"
         | VERB source "1[1].5"
           | PUNCT "（五）"
           | VERB
             | VERB
               | VERB "编制" =>
-                  model prepareBinding63 : ObjectId := ⟨"cn.action.prepare"⟩ =>
-                    { explanation := "本分句的行为为编制。" }
-              | CCONJ "和", { explanation := "两种行动共用后置对象。" }
+                  model prepareBinding63 : ObjectId := ⟨"cn.action.prepare"⟩
+              | CCONJ "和"
               | VERB "执行" .conj =>
-                  model implementBinding65 : ObjectId := ⟨"cn.action.implement"⟩ =>
-                    { explanation := "本分句的行为为执行。" }
+                  model implementBinding65 : ObjectId := ⟨"cn.action.implement"⟩
             | NOUN .obj
               | NOUN
                 | NOUN .adjunction .nmod
                   | NOUN "国民经济" =>
-                      model nationalEconomyBinding66 : ObjectId := ⟨"cn.qualifier.nationalEconomy"⟩ =>
-                        { explanation := "此处限定本分句的国民经济。" }
+                      model nationalEconomyBinding66 : ObjectId := ⟨"cn.qualifier.nationalEconomy"⟩
                   | CCONJ "和", { explanation := "共同修饰发展计划。" }
                   | NOUN "社会" .conj =>
-                      model societyBinding68 : ObjectId := ⟨"cn.qualifier.society"⟩ =>
-                        { explanation := "此处限定本分句的社会。" }
+                      model societyBinding68 : ObjectId := ⟨"cn.qualifier.society"⟩
                 | NOUN "发展计划" =>
-                    model developmentPlanBinding69 : ObjectId := ⟨"cn.qualifier.developmentPlan"⟩ =>
-                      { explanation := "此处限定本分句的发展计划。" }
+                    model developmentPlanBinding69 : ObjectId := ⟨"cn.qualifier.developmentPlan"⟩
               | CCONJ "和", { explanation := "计划与国家预算同为编制和执行的对象。" }
               | NOUN "国家预算" .conj =>
-                  model stateBudgetBinding71 : ObjectId := ⟨"cn.qualifier.stateBudget"⟩ =>
-                    { explanation := "此处限定本分句的国家预算。" }
+                  model stateBudgetBinding71 : ObjectId := ⟨"cn.qualifier.stateBudget"⟩
           | PUNCT "；"
         | VERB source "1[1].6"
           | PUNCT "（六）"
           | VERB
             | VERB
               | VERB "领导" =>
-                  model leadBinding72 : ObjectId := ⟨"cn.action.lead"⟩ =>
-                    { explanation := "本分句的行为为领导。" }
-              | CCONJ "和", { explanation := "两种行动共用后置对象。" }
+                  model leadBinding72 : ObjectId := ⟨"cn.action.lead"⟩
+              | CCONJ "和"
               | VERB "管理" .conj =>
-                  model manageBinding74 : ObjectId := ⟨"cn.action.manage"⟩ =>
-                    { explanation := "本分句的行为为管理。" }
+                  model manageBinding74 : ObjectId := ⟨"cn.action.manage"⟩
             | NOUN .obj
               | NOUN "经济工作" =>
-                  model economicWorkBinding75 : ObjectId := ⟨"cn.qualifier.economicWork"⟩ =>
-                    { explanation := "此处限定本分句的经济工作。" }
+                  model economicWorkBinding75 : ObjectId := ⟨"cn.qualifier.economicWork"⟩
               | CCONJ "和", { explanation := "连接经济工作和建设领域。" }
               | NOUN .conj
                 | NOUN "城乡建设" =>
-                    model urbanRuralDevelopmentBinding77 : ObjectId := ⟨"cn.qualifier.urbanRuralDevelopment"⟩ =>
-                      { explanation := "此处限定本分句的城乡建设。" }
+                    model urbanRuralDevelopmentBinding77 : ObjectId := ⟨"cn.qualifier.urbanRuralDevelopment"⟩
                 | PUNCT "、" retained_from .amended2018
                 | NOUN "生态文明建设" .conj retained_from .amended2018 =>
-                    model ecologicalCivilizationBinding78 : ObjectId := ⟨"cn.qualifier.ecologicalCivilization"⟩ =>
-                      { explanation := "此处限定本分句的生态文明建设。" }
+                    model ecologicalCivilizationBinding78 : ObjectId := ⟨"cn.qualifier.ecologicalCivilization"⟩
           | PUNCT "；"
         | VERB source "1[1].7"
           | PUNCT "（七）"
           | VERB
             | VERB
               | VERB "领导" =>
-                  model leadBinding79 : ObjectId := ⟨"cn.action.lead"⟩ =>
-                    { explanation := "本分句的行为为领导。" }
-              | CCONJ "和", { explanation := "两种行动共用后置对象。" }
+                  model leadBinding79 : ObjectId := ⟨"cn.action.lead"⟩
+              | CCONJ "和"
               | VERB "管理" .conj =>
-                  model manageBinding81 : ObjectId := ⟨"cn.action.manage"⟩ =>
-                    { explanation := "本分句的行为为管理。" }
+                  model manageBinding81 : ObjectId := ⟨"cn.action.manage"⟩
             | NOUN .obj
               | NOUN .adjunction .nmod
                 | NOUN "教育" =>
-                    model educationBinding82 : ObjectId := ⟨"cn.qualifier.education"⟩ =>
-                      { explanation := "此处限定本分句的教育。" }
+                    model educationBinding82 : ObjectId := ⟨"cn.qualifier.education"⟩
                 | PUNCT "、"
                 | NOUN "科学" .conj =>
-                    model scienceBinding83 : ObjectId := ⟨"cn.qualifier.science"⟩ =>
-                      { explanation := "此处限定本分句的科学。" }
+                    model scienceBinding83 : ObjectId := ⟨"cn.qualifier.science"⟩
                 | PUNCT "、"
                 | NOUN "文化" .conj =>
-                    model cultureBinding84 : ObjectId := ⟨"cn.qualifier.culture"⟩ =>
-                      { explanation := "此处限定本分句的文化。" }
+                    model cultureBinding84 : ObjectId := ⟨"cn.qualifier.culture"⟩
                 | PUNCT "、"
                 | NOUN "卫生" .conj =>
-                    model healthBinding85 : ObjectId := ⟨"cn.qualifier.health"⟩ =>
-                      { explanation := "此处限定本分句的卫生。" }
+                    model healthBinding85 : ObjectId := ⟨"cn.qualifier.health"⟩
                 | PUNCT "、"
                 | NOUN "体育" .conj =>
-                    model sportsBinding86 : ObjectId := ⟨"cn.qualifier.sports"⟩ =>
-                      { explanation := "此处限定本分句的体育。" }
+                    model sportsBinding86 : ObjectId := ⟨"cn.qualifier.sports"⟩
                 | CCONJ "和", { explanation := "六个领域共同限定工作。" }
                 | NOUN "计划生育" .conj =>
-                    model familyPlanningBinding88 : ObjectId := ⟨"cn.qualifier.familyPlanning"⟩ =>
-                      { explanation := "此处限定本分句的计划生育。" }
+                    model familyPlanningBinding88 : ObjectId := ⟨"cn.qualifier.familyPlanning"⟩
               | NOUN "工作" =>
-                  model workBinding89 : ObjectId := ⟨"cn.qualifier.work"⟩ =>
-                    { explanation := "此处限定本分句的工作。" }
+                  model workBinding89 : ObjectId := ⟨"cn.qualifier.work"⟩
           | PUNCT "；"
         | VERB source "1[1].8"
           | PUNCT "（八）"
           | VERB
             | VERB
               | VERB "领导" =>
-                  model leadBinding90 : ObjectId := ⟨"cn.action.lead"⟩ =>
-                    { explanation := "本分句的行为为领导。" }
-              | CCONJ "和", { explanation := "两种行动共用后置对象。" }
+                  model leadBinding90 : ObjectId := ⟨"cn.action.lead"⟩
+              | CCONJ "和"
               | VERB "管理" .conj =>
-                  model manageBinding92 : ObjectId := ⟨"cn.action.manage"⟩ =>
-                    { explanation := "本分句的行为为管理。" }
+                  model manageBinding92 : ObjectId := ⟨"cn.action.manage"⟩
             | NOUN .obj
               | NOUN .adjunction .nmod
                 | NOUN
                   | NOUN "民政" =>
-                      model civilAffairsBinding93 : ObjectId := ⟨"cn.qualifier.civilAffairs"⟩ =>
-                        { explanation := "此处限定本分句的民政。" }
+                      model civilAffairsBinding93 : ObjectId := ⟨"cn.qualifier.civilAffairs"⟩
                   | PUNCT "、"
                   | NOUN "公安" .conj =>
-                      model publicSecurityBinding94 : ObjectId := ⟨"cn.qualifier.publicSecurity"⟩ =>
-                        { explanation := "此处限定本分句的公安。" }
+                      model publicSecurityBinding94 : ObjectId := ⟨"cn.qualifier.publicSecurity"⟩
                   | PUNCT "、"
                   | NOUN "司法行政" .conj =>
-                      model judicialAdministrationBinding95 : ObjectId := ⟨"cn.qualifier.judicialAdministration"⟩ =>
-                        { explanation := "此处限定本分句的司法行政。" }
+                      model judicialAdministrationBinding95 : ObjectId := ⟨"cn.qualifier.judicialAdministration"⟩
                   | CCONJ "和" through .amended2004 => { explanation := "连接旧版工作范围的并列末项「监察」。" }
                   | NOUN "监察" .conj through .amended2004 =>
-                      model historicalAdministrativeSupervisionBinding97 : ObjectId := ⟨"cn.qualifier.historicalAdministrativeSupervision"⟩ =>
-                        { explanation := "此处限定本分句的监察。" }
+                      model historicalAdministrativeSupervisionBinding97 : ObjectId := ⟨"cn.qualifier.historicalAdministrativeSupervision"⟩
                 | PART "等" =>
-                    model nonExhaustiveBinding98 : ObjectId := ⟨"cn.qualifier.nonExhaustive"⟩ =>
-                      { explanation := "此处限定本分句的等。" }
+                    model nonExhaustiveBinding98 : ObjectId := ⟨"cn.qualifier.nonExhaustive"⟩
               | NOUN "工作" =>
-                  model workBinding99 : ObjectId := ⟨"cn.qualifier.work"⟩ =>
-                    { explanation := "此处限定本分句的工作。" }
+                  model workBinding99 : ObjectId := ⟨"cn.qualifier.work"⟩
           | PUNCT "；"
         | VERB source "1[1].9"
           | PUNCT "（九）"
           | VERB
             | VERB "管理" =>
-                model manageBinding100 : ObjectId := ⟨"cn.action.manage"⟩ =>
-                  { explanation := "本分句的行为为管理。" }
+                model manageBinding100 : ObjectId := ⟨"cn.action.manage"⟩
             | NOUN .obj
               | NOUN "对外事务" =>
-                  model foreignAffairsBinding101 : ObjectId := ⟨"cn.qualifier.foreignAffairs"⟩ =>
-                    { explanation := "此处限定本分句的对外事务。" }
+                  model foreignAffairsBinding101 : ObjectId := ⟨"cn.qualifier.foreignAffairs"⟩
           | PUNCT "，"
           | VERB .conj
             | ADP .adjunction .obl
               | ADP "同", { explanation := "条约和协定的相对方。" }
               | NOUN "外国" .obl =>
-                  model foreignStateBinding103 : ObjectId := ⟨"cn.qualifier.foreignState"⟩ =>
-                    { explanation := "此处限定本分句的外国。" }
+                  model foreignStateBinding103 : ObjectId := ⟨"cn.qualifier.foreignState"⟩
             | VERB "缔结" =>
-                model concludeBinding104 : ObjectId := ⟨"cn.action.conclude"⟩ =>
-                  { explanation := "本分句的行为为缔结。" }
+                model concludeBinding104 : ObjectId := ⟨"cn.action.conclude"⟩
             | NOUN .obj
               | NOUN "条约" =>
-                  model treatyBinding105 : ObjectId := ⟨"cn.qualifier.treaty"⟩ =>
-                    { explanation := "此处限定本分句的条约。" }
+                  model treatyBinding105 : ObjectId := ⟨"cn.qualifier.treaty"⟩
               | CCONJ "和", { explanation := "两种可缔结的文书。" }
               | NOUN "协定" .conj =>
-                  model agreementBinding107 : ObjectId := ⟨"cn.qualifier.agreement"⟩ =>
-                    { explanation := "此处限定本分句的协定。" }
+                  model agreementBinding107 : ObjectId := ⟨"cn.qualifier.agreement"⟩
           | PUNCT "；"
         | VERB source "1[1].10"
           | PUNCT "（十）"
           | VERB
             | VERB
               | VERB "领导" =>
-                  model leadBinding108 : ObjectId := ⟨"cn.action.lead"⟩ =>
-                    { explanation := "本分句的行为为领导。" }
-              | CCONJ "和", { explanation := "两种行动共用后置对象。" }
+                  model leadBinding108 : ObjectId := ⟨"cn.action.lead"⟩
+              | CCONJ "和"
               | VERB "管理" .conj =>
-                  model manageBinding110 : ObjectId := ⟨"cn.action.manage"⟩ =>
-                    { explanation := "本分句的行为为管理。" }
+                  model manageBinding110 : ObjectId := ⟨"cn.action.manage"⟩
             | NOUN .obj
               | NOUN "国防建设事业" =>
-                  model defenseDevelopmentBinding111 : ObjectId := ⟨"cn.qualifier.defenseDevelopment"⟩ =>
-                    { explanation := "此处限定本分句的国防建设事业。" }
+                  model defenseDevelopmentBinding111 : ObjectId := ⟨"cn.qualifier.defenseDevelopment"⟩
           | PUNCT "；"
         | VERB source "1[1].11"
           | PUNCT "（十一）"
           | VERB
             | VERB
               | VERB "领导" =>
-                  model leadBinding112 : ObjectId := ⟨"cn.action.lead"⟩ =>
-                    { explanation := "本分句的行为为领导。" }
-              | CCONJ "和", { explanation := "两种行动共用后置对象。" }
+                  model leadBinding112 : ObjectId := ⟨"cn.action.lead"⟩
+              | CCONJ "和"
               | VERB "管理" .conj =>
-                  model manageBinding114 : ObjectId := ⟨"cn.action.manage"⟩ =>
-                    { explanation := "本分句的行为为管理。" }
+                  model manageBinding114 : ObjectId := ⟨"cn.action.manage"⟩
             | NOUN .obj
               | NOUN "民族事务" =>
-                  model ethnicAffairsBinding115 : ObjectId := ⟨"cn.qualifier.ethnicAffairs"⟩ =>
-                    { explanation := "此处限定本分句的民族事务。" }
+                  model ethnicAffairsBinding115 : ObjectId := ⟨"cn.qualifier.ethnicAffairs"⟩
           | PUNCT "，"
           | VERB .conj
             | VERB "保障" =>
-                model safeguardBinding116 : ObjectId := ⟨"cn.action.safeguard"⟩ =>
-                  { explanation := "本分句的行为为保障。" }
+                model safeguardBinding116 : ObjectId := ⟨"cn.action.safeguard"⟩
             | NOUN .obj
               | NOUN
                 | NOUN .adjunction .nmod
                   | NOUN "少数民族" =>
-                      model ethnicMinoritiesBinding117 : ObjectId := ⟨"cn.qualifier.ethnicMinorities"⟩ =>
-                        { explanation := "此处限定本分句的少数民族。" }
-                  | PART "的", { explanation := "scope" }
+                      model ethnicMinoritiesBinding117 : ObjectId := ⟨"cn.qualifier.ethnicMinorities"⟩
+                  | PART "的"
                 | NOUN "平等权利" =>
-                    model equalRightsBinding119 : ObjectId := ⟨"cn.qualifier.equalRights"⟩ =>
-                      { explanation := "此处限定本分句的平等权利。" }
+                    model equalRightsBinding119 : ObjectId := ⟨"cn.qualifier.equalRights"⟩
               | CCONJ "和", { explanation := "连接具有不同权利主体的两类权利。" }
               | NOUN .conj
                 | NOUN .adjunction .nmod
                   | NOUN "民族自治地方" =>
-                      model ethnicAutonomousAreasBinding121 : ObjectId := ⟨"cn.qualifier.ethnicAutonomousAreas"⟩ =>
-                        { explanation := "此处限定本分句的民族自治地方。" }
-                  | PART "的", { explanation := "scope" }
+                      model ethnicAutonomousAreasBinding121 : ObjectId := ⟨"cn.qualifier.ethnicAutonomousAreas"⟩
+                  | PART "的"
                 | NOUN "自治权利" =>
-                    model autonomyRightsBinding123 : ObjectId := ⟨"cn.qualifier.autonomyRights"⟩ =>
-                      { explanation := "此处限定本分句的自治权利。" }
+                    model autonomyRightsBinding123 : ObjectId := ⟨"cn.qualifier.autonomyRights"⟩
           | PUNCT "；"
         | VERB source "1[1].12"
           | PUNCT "（十二）"
           | VERB
             | VERB "保护" =>
-                model protectBinding124 : ObjectId := ⟨"cn.action.protect"⟩ =>
-                  { explanation := "本分句的行为为保护。" }
+                model protectBinding124 : ObjectId := ⟨"cn.action.protect"⟩
             | NOUN .obj
               | NOUN .adjunction .nmod
                 , { description := "权利和利益均属于华侨。", adjunctDistribution := .distributive }
                 | NOUN "华侨" =>
-                    model overseasChineseBinding125 : ObjectId := ⟨"cn.qualifier.overseasChinese"⟩ =>
-                      { explanation := "此处限定本分句的华侨。" }
-                | PART "的", { explanation := "scope" }
+                    model overseasChineseBinding125 : ObjectId := ⟨"cn.qualifier.overseasChinese"⟩
+                | PART "的"
               | ADJ .adjunction .amod
                 , { description := "正当同时限定权利和利益。", adjunctDistribution := .distributive }
                 | ADJ "正当" =>
-                    model properBinding127 : ObjectId := ⟨"cn.qualifier.proper"⟩ =>
-                      { explanation := "此处限定本分句的正当。" }
+                    model properBinding127 : ObjectId := ⟨"cn.qualifier.proper"⟩
                 | PART "的", { explanation := "共同限定华侨的权利和利益。" }
               | NOUN
                 | NOUN "权利" =>
-                    model rightBinding129 : ObjectId := ⟨"cn.qualifier.right"⟩ =>
-                      { explanation := "此处限定本分句的权利。" }
+                    model rightBinding129 : ObjectId := ⟨"cn.qualifier.right"⟩
                 | CCONJ "和", { explanation := "保护同时及于权利和利益。" }
                 | NOUN "利益" .conj =>
-                    model interestBinding131 : ObjectId := ⟨"cn.qualifier.interest"⟩ =>
-                      { explanation := "此处限定本分句的利益。" }
+                    model interestBinding131 : ObjectId := ⟨"cn.qualifier.interest"⟩
           | PUNCT "，"
           | VERB .conj
             | VERB "保护" =>
-                model protectBinding132 : ObjectId := ⟨"cn.action.protect"⟩ =>
-                  { explanation := "本分句的行为为保护。" }
+                model protectBinding132 : ObjectId := ⟨"cn.action.protect"⟩
             | NOUN .obj
               | NOUN .adjunction .nmod
                 , { description := "权利和利益均受实际主体限定。", adjunctDistribution := .distributive }
                 | NOUN
                   | NOUN "归侨" =>
-                      model returnedOverseasChineseBinding133 : ObjectId := ⟨"cn.qualifier.returnedOverseasChinese"⟩ =>
-                        { explanation := "此处限定本分句的归侨。" }
+                      model returnedOverseasChineseBinding133 : ObjectId := ⟨"cn.qualifier.returnedOverseasChinese"⟩
                   | CCONJ "和", { explanation := "归侨和侨眷的权利利益同受保护。" }
                   | NOUN "侨眷" .conj =>
-                      model relativesOfOverseasChineseBinding135 : ObjectId := ⟨"cn.qualifier.relativesOfOverseasChinese"⟩ =>
-                        { explanation := "此处限定本分句的侨眷。" }
-                | PART "的", { explanation := "scope" }
+                      model relativesOfOverseasChineseBinding135 : ObjectId := ⟨"cn.qualifier.relativesOfOverseasChinese"⟩
+                | PART "的"
               | ADJ .adjunction .amod
                 , { description := "合法同时限定权利和利益。", adjunctDistribution := .distributive }
                 | ADJ "合法" =>
-                    model lawfulBinding137 : ObjectId := ⟨"cn.qualifier.lawful"⟩ =>
-                      { explanation := "此处限定本分句的合法。" }
+                    model lawfulBinding137 : ObjectId := ⟨"cn.qualifier.lawful"⟩
                 | PART "的", { explanation := "合法限定后面的权利和利益。" }
               | NOUN
                 | NOUN "权利" =>
-                    model rightBinding139 : ObjectId := ⟨"cn.qualifier.right"⟩ =>
-                      { explanation := "此处限定本分句的权利。" }
+                    model rightBinding139 : ObjectId := ⟨"cn.qualifier.right"⟩
                 | CCONJ "和", { explanation := "连接两个保护对象。" }
                 | NOUN "利益" .conj =>
-                    model interestBinding141 : ObjectId := ⟨"cn.qualifier.interest"⟩ =>
-                      { explanation := "此处限定本分句的利益。" }
+                    model interestBinding141 : ObjectId := ⟨"cn.qualifier.interest"⟩
           | PUNCT "；"
         | VERB source "1[1].13"
           | PUNCT "（十三）"
           | VERB
             | VERB
               | VERB "改变" =>
-                  model alterBinding142 : ObjectId := ⟨"cn.action.alter"⟩ =>
-                    { explanation := "本分句的行为为改变。" }
+                  model alterBinding142 : ObjectId := ⟨"cn.action.alter"⟩
               | CCONJ "或者", { explanation := "改变与撤销是不同处置方式。" }
               | VERB "撤销" .conj =>
-                  model revokeBinding144 : ObjectId := ⟨"cn.action.revoke"⟩ =>
-                    { explanation := "本分句的行为为撤销。" }
+                  model revokeBinding144 : ObjectId := ⟨"cn.action.revoke"⟩
             | NOUN .obj
               | VERB .adjunction .acl
                 , { description := "发布机关限定并列的每一种文书。", adjunctDistribution := .distributive }
                 | NOUN .nsubj
                   | NOUN "各部" =>
-                      use_term departmentResponsibility.ministryTerm as ministry145 =>
-                        { explanation := "引用同一法律概念。" }
+                      use_term departmentResponsibility.ministryTerm as ministry145
                   | PUNCT "、"
                   | NOUN "各委员会" .conj =>
-                      use_term departmentResponsibility.commissionTerm as commission146 =>
-                        { explanation := "引用同一法律概念。" }
+                      use_term departmentResponsibility.commissionTerm as commission146
                 | VERB "发布" =>
-                    model publicationBinding147 : ObjectId := ⟨"cn.qualifier.publication"⟩ =>
-                      { explanation := "此处限定本分句的发布。" }
+                    model publicationBinding147 : ObjectId := ⟨"cn.qualifier.publication"⟩
                 | PART "的", { explanation := "文书须由该组部委发布。" }
               | ADJ .adjunction .amod
                 , { description := "各文种分别受不适当限定。", adjunctDistribution := .distributive }
                 | ADJ "不适当" =>
-                    model inappropriateBinding149 : ObjectId := ⟨"cn.qualifier.inappropriate"⟩ =>
-                      { explanation := "此处限定本分句的不适当。" }
+                    model inappropriateBinding149 : ObjectId := ⟨"cn.qualifier.inappropriate"⟩
                 | PART "的", { explanation := "不适当限定文书。" }
               | NOUN
                 | NOUN "命令" =>
-                    model orderBinding151 : ObjectId := ⟨"cn.qualifier.order"⟩ =>
-                      { explanation := "此处限定本分句的命令。" }
+                    model orderBinding151 : ObjectId := ⟨"cn.qualifier.order"⟩
                 | PUNCT "、"
                 | NOUN "指示" .conj =>
-                    model instructionBinding152 : ObjectId := ⟨"cn.qualifier.instruction"⟩ =>
-                      { explanation := "此处限定本分句的指示。" }
+                    model instructionBinding152 : ObjectId := ⟨"cn.qualifier.instruction"⟩
                 | CCONJ "和", { explanation := "列举同源三类文书。" }
                 | NOUN "规章" .conj =>
-                    model ruleBinding154 : ObjectId := ⟨"cn.qualifier.rule"⟩ =>
-                      { explanation := "此处限定本分句的规章。" }
+                    model ruleBinding154 : ObjectId := ⟨"cn.qualifier.rule"⟩
           | PUNCT "；"
         | VERB source "1[1].14"
           | PUNCT "（十四）"
           | VERB
             | VERB
               | VERB "改变" =>
-                  model alterBinding155 : ObjectId := ⟨"cn.action.alter"⟩ =>
-                    { explanation := "本分句的行为为改变。" }
+                  model alterBinding155 : ObjectId := ⟨"cn.action.alter"⟩
               | CCONJ "或者", { explanation := "改变与撤销是不同处置方式。" }
               | VERB "撤销" .conj =>
-                  model revokeBinding157 : ObjectId := ⟨"cn.action.revoke"⟩ =>
-                    { explanation := "本分句的行为为撤销。" }
+                  model revokeBinding157 : ObjectId := ⟨"cn.action.revoke"⟩
             | NOUN .obj
               | NOUN .adjunction .nmod
                 , { description := "地方各级国家行政机关限定决定和命令。", adjunctDistribution := .distributive }
                 | NOUN
                   | DET "地方各级" .det =>
-                      model localLevelsBinding158 : ObjectId := ⟨"cn.qualifier.localLevels"⟩ =>
-                        { explanation := "此处限定本分句的地方各级。" }
+                      model localLevelsBinding158 : ObjectId := ⟨"cn.qualifier.localLevels"⟩
                   | NOUN "国家行政机关" =>
-                      model localAdministrativeOrganBinding159 : ObjectId := ⟨"cn.qualifier.localAdministrativeOrgan"⟩ =>
-                        { explanation := "此处限定本分句的国家行政机关。" }
-                | PART "的", { explanation := "scope" }
+                      model localAdministrativeOrganBinding159 : ObjectId := ⟨"cn.qualifier.localAdministrativeOrgan"⟩
+                | PART "的"
               | ADJ .adjunction .amod
                 , { description := "各文种分别受不适当限定。", adjunctDistribution := .distributive }
                 | ADJ "不适当" =>
-                    model inappropriateBinding161 : ObjectId := ⟨"cn.qualifier.inappropriate"⟩ =>
-                      { explanation := "此处限定本分句的不适当。" }
+                    model inappropriateBinding161 : ObjectId := ⟨"cn.qualifier.inappropriate"⟩
                 | PART "的", { explanation := "不适当限定文书。" }
               | NOUN
                 | NOUN "决定" =>
-                    model decisionBinding163 : ObjectId := ⟨"cn.qualifier.decision"⟩ =>
-                      { explanation := "此处限定本分句的决定。" }
+                    model decisionBinding163 : ObjectId := ⟨"cn.qualifier.decision"⟩
                 | CCONJ "和", { explanation := "地方行政机关分支只列决定和命令。" }
                 | NOUN "命令" .conj =>
-                    model orderBinding165 : ObjectId := ⟨"cn.qualifier.order"⟩ =>
-                      { explanation := "此处限定本分句的命令。" }
+                    model orderBinding165 : ObjectId := ⟨"cn.qualifier.order"⟩
           | PUNCT "；"
         | VERB source "1[1].15"
           | PUNCT "（十五）"
           | VERB
             | VERB "批准" =>
-                model approveBinding166 : ObjectId := ⟨"cn.action.approve"⟩ =>
-                  { explanation := "本分句的行为为批准。" }
+                model approveBinding166 : ObjectId := ⟨"cn.action.approve"⟩
             | NOUN .obj
               | NOUN .adjunction .nmod
                 | NOUN
                   | NOUN "省" =>
-                      model provinceBinding167 : ObjectId := ⟨"cn.qualifier.province"⟩ =>
-                        { explanation := "此处限定本分句的省。" }
+                      model provinceBinding167 : ObjectId := ⟨"cn.qualifier.province"⟩
                   | PUNCT "、"
                   | NOUN "自治区" .conj =>
-                      model autonomousRegionBinding168 : ObjectId := ⟨"cn.qualifier.autonomousRegion"⟩ =>
-                        { explanation := "此处限定本分句的自治区。" }
+                      model autonomousRegionBinding168 : ObjectId := ⟨"cn.qualifier.autonomousRegion"⟩
                   | PUNCT "、"
                   | NOUN "直辖市" .conj =>
-                      model municipalityBinding169 : ObjectId := ⟨"cn.qualifier.municipality"⟩ =>
-                        { explanation := "此处限定本分句的直辖市。" }
-                | PART "的", { explanation := "scope" }
+                      model municipalityBinding169 : ObjectId := ⟨"cn.qualifier.municipality"⟩
+                | PART "的"
               | NOUN "区域划分" =>
-                  model territorialDivisionBinding171 : ObjectId := ⟨"cn.qualifier.territorialDivision"⟩ =>
-                    { explanation := "此处限定本分句的区域划分。" }
+                  model territorialDivisionBinding171 : ObjectId := ⟨"cn.qualifier.territorialDivision"⟩
           | PUNCT "，"
           | VERB .conj
             | VERB "批准" =>
-                model approveBinding172 : ObjectId := ⟨"cn.action.approve"⟩ =>
-                  { explanation := "本分句的行为为批准。" }
+                model approveBinding172 : ObjectId := ⟨"cn.action.approve"⟩
             | NOUN .obj
               | NOUN .adjunction .nmod
                 , { description := "建置和区域划分均受行政区范围限定。", adjunctDistribution := .distributive }
                 | NOUN
                   | NOUN "自治州" =>
-                      model autonomousPrefectureBinding173 : ObjectId := ⟨"cn.qualifier.autonomousPrefecture"⟩ =>
-                        { explanation := "此处限定本分句的自治州。" }
+                      model autonomousPrefectureBinding173 : ObjectId := ⟨"cn.qualifier.autonomousPrefecture"⟩
                   | PUNCT "、"
                   | NOUN "县" .conj =>
-                      model countyBinding174 : ObjectId := ⟨"cn.qualifier.county"⟩ =>
-                        { explanation := "此处限定本分句的县。" }
+                      model countyBinding174 : ObjectId := ⟨"cn.qualifier.county"⟩
                   | PUNCT "、"
                   | NOUN "自治县" .conj =>
-                      model autonomousCountyBinding175 : ObjectId := ⟨"cn.qualifier.autonomousCounty"⟩ =>
-                        { explanation := "此处限定本分句的自治县。" }
+                      model autonomousCountyBinding175 : ObjectId := ⟨"cn.qualifier.autonomousCounty"⟩
                   | PUNCT "、"
                   | NOUN "市" .conj =>
-                      model cityBinding176 : ObjectId := ⟨"cn.qualifier.city"⟩ =>
-                        { explanation := "此处限定本分句的市。" }
-                | PART "的", { explanation := "scope" }
+                      model cityBinding176 : ObjectId := ⟨"cn.qualifier.city"⟩
+                | PART "的"
               | NOUN
                 | NOUN "建置" =>
-                    model establishmentBinding178 : ObjectId := ⟨"cn.qualifier.establishment"⟩ =>
-                      { explanation := "此处限定本分句的建置。" }
+                    model establishmentBinding178 : ObjectId := ⟨"cn.qualifier.establishment"⟩
                 | CCONJ "和", { explanation := "批准事项为建置和区域划分。" }
                 | NOUN "区域划分" .conj =>
-                    model territorialDivisionBinding180 : ObjectId := ⟨"cn.qualifier.territorialDivision"⟩ =>
-                      { explanation := "此处限定本分句的区域划分。" }
+                    model territorialDivisionBinding180 : ObjectId := ⟨"cn.qualifier.territorialDivision"⟩
           | PUNCT "；"
         | VERB source "1[1].16"
           | PUNCT "（十六）"
@@ -657,133 +530,103 @@ formalized_article article89
             | ADP .adjunction .advmod retained_from .amended2004
               | ADP "依照", { explanation := "引出本分句的法定依据。" }
               | NOUN "法律" =>
-                  use_term constitutionalSupremacy.nationalLawTerm as statute182 =>
-                    { explanation := "引用同一法律概念。" }
+                  use_term constitutionalSupremacy.nationalLawTerm as statute182
               | VERB "规定" =>
-                  model statutoryRuleBinding183 : ObjectId := ⟨"cn.qualifier.statutoryRule"⟩ =>
-                    { explanation := "此处限定本分句的规定。" }
+                  model statutoryRuleBinding183 : ObjectId := ⟨"cn.qualifier.statutoryRule"⟩
             | VERB "决定" =>
-                model decideBinding184 : ObjectId := ⟨"cn.action.decide"⟩ =>
-                  { explanation := "本分句的行为为决定。" }
+                model decideBinding184 : ObjectId := ⟨"cn.action.decide"⟩
             | NOUN .obj through .amended1999
               | NOUN .adjunction .nmod
                 | NOUN .adjunction .nmod
                   | NOUN
                     | NOUN "省" =>
-                        model provinceBinding185 : ObjectId := ⟨"cn.qualifier.province"⟩ =>
-                          { explanation := "此处限定本分句的省。" }
+                        model provinceBinding185 : ObjectId := ⟨"cn.qualifier.province"⟩
                     | PUNCT "、"
                     | NOUN "自治区" .conj =>
-                        model autonomousRegionBinding186 : ObjectId := ⟨"cn.qualifier.autonomousRegion"⟩ =>
-                          { explanation := "此处限定本分句的自治区。" }
+                        model autonomousRegionBinding186 : ObjectId := ⟨"cn.qualifier.autonomousRegion"⟩
                     | PUNCT "、"
                     | NOUN "直辖市" .conj =>
-                        model municipalityBinding187 : ObjectId := ⟨"cn.qualifier.municipality"⟩ =>
-                          { explanation := "此处限定本分句的直辖市。" }
-                  | PART "的", { explanation := "scope" }
+                        model municipalityBinding187 : ObjectId := ⟨"cn.qualifier.municipality"⟩
+                  | PART "的"
                 | ADP "范围内" =>
-                    model withinBinding189 : ObjectId := ⟨"cn.qualifier.within"⟩ =>
-                      { explanation := "此处限定本分句的范围内。" }
+                    model withinBinding189 : ObjectId := ⟨"cn.qualifier.within"⟩
                 | NOUN "部分地区" =>
-                    model partialTerritoryBinding190 : ObjectId := ⟨"cn.qualifier.partialTerritory"⟩ =>
-                      { explanation := "此处限定本分句的部分地区。" }
+                    model partialTerritoryBinding190 : ObjectId := ⟨"cn.qualifier.partialTerritory"⟩
                 | PART "的" through .amended1999 => { explanation := "旧版由此把部分地区连到所决定的戒严。" }
               | NOUN "戒严" through .amended1999 =>
-                  model martialLawBinding192 : ObjectId := ⟨"cn.qualifier.martialLaw"⟩ =>
-                    { explanation := "此处限定本分句的戒严。" }
+                  model martialLawBinding192 : ObjectId := ⟨"cn.qualifier.martialLaw"⟩
             | S .ccomp retained_from .amended2004
               | NOUN .nsubj
                 | NOUN .adjunction .nmod
                   | NOUN
                     | NOUN "省" =>
-                        model provinceBinding185After2004 : ObjectId := ⟨"cn.qualifier.province"⟩ =>
-                          { explanation := "此处限定本分句的省。" }
+                        model provinceBinding185After2004 : ObjectId := ⟨"cn.qualifier.province"⟩
                     | PUNCT "、"
                     | NOUN "自治区" .conj =>
-                        model autonomousRegionBinding186After2004 : ObjectId := ⟨"cn.qualifier.autonomousRegion"⟩ =>
-                          { explanation := "此处限定本分句的自治区。" }
+                        model autonomousRegionBinding186After2004 : ObjectId := ⟨"cn.qualifier.autonomousRegion"⟩
                     | PUNCT "、"
                     | NOUN "直辖市" .conj =>
-                        model municipalityBinding187After2004 : ObjectId := ⟨"cn.qualifier.municipality"⟩ =>
-                          { explanation := "此处限定本分句的直辖市。" }
-                  | PART "的", { explanation := "scope" }
+                        model municipalityBinding187After2004 : ObjectId := ⟨"cn.qualifier.municipality"⟩
+                  | PART "的"
                 | ADP "范围内" =>
-                    model withinBinding189After2004 : ObjectId := ⟨"cn.qualifier.within"⟩ =>
-                      { explanation := "此处限定本分句的范围内。" }
+                    model withinBinding189After2004 : ObjectId := ⟨"cn.qualifier.within"⟩
                 | NOUN "部分地区" =>
-                    model partialTerritoryBinding190After2004 : ObjectId := ⟨"cn.qualifier.partialTerritory"⟩ =>
-                      { explanation := "此处限定本分句的部分地区。" }
+                    model partialTerritoryBinding190After2004 : ObjectId := ⟨"cn.qualifier.partialTerritory"⟩
               | VERB
                 | VERB "进入" =>
-                  model entryBinding193 : ObjectId := ⟨"cn.qualifier.entry"⟩ =>
-                    { explanation := "此处限定本分句的进入。" }
+                  model entryBinding193 : ObjectId := ⟨"cn.qualifier.entry"⟩
                 | NOUN "紧急状态" .obj =>
-                  model emergencyStatusBinding194 : ObjectId := ⟨"cn.qualifier.emergencyStatus"⟩ =>
-                    { explanation := "此处限定本分句的紧急状态。" }
+                  model emergencyStatusBinding194 : ObjectId := ⟨"cn.qualifier.emergencyStatus"⟩
           | PUNCT "；"
         | VERB source "1[1].17"
           | PUNCT "（十七）"
           | VERB
             | VERB "审定" =>
-                model examineAndDetermineBinding195 : ObjectId := ⟨"cn.action.examineAndDetermine"⟩ =>
-                  { explanation := "本分句的行为为审定。" }
+                model examineAndDetermineBinding195 : ObjectId := ⟨"cn.action.examineAndDetermine"⟩
             | NOUN .obj
               | NOUN .adjunction .nmod
                 | NOUN "行政机构" =>
-                    model administrativeBodyBinding196 : ObjectId := ⟨"cn.qualifier.administrativeBody"⟩ =>
-                      { explanation := "此处限定本分句的行政机构。" }
-                | PART "的", { explanation := "scope" }
+                    model administrativeBodyBinding196 : ObjectId := ⟨"cn.qualifier.administrativeBody"⟩
+                | PART "的"
               | NOUN "编制" =>
-                  model staffingBinding198 : ObjectId := ⟨"cn.qualifier.staffing"⟩ =>
-                    { explanation := "此处限定本分句的编制。" }
+                  model staffingBinding198 : ObjectId := ⟨"cn.qualifier.staffing"⟩
           | PUNCT "，"
           | VERB .conj
             | ADP .adjunction .advmod
               | ADP "依照", { explanation := "引出本分句的法定依据。" }
               | NOUN "法律" =>
-                  use_term constitutionalSupremacy.nationalLawTerm as statute200 =>
-                    { explanation := "引用同一法律概念。" }
+                  use_term constitutionalSupremacy.nationalLawTerm as statute200
               | VERB "规定" =>
-                  model statutoryRuleBinding201 : ObjectId := ⟨"cn.qualifier.statutoryRule"⟩ =>
-                    { explanation := "此处限定本分句的规定。" }
+                  model statutoryRuleBinding201 : ObjectId := ⟨"cn.qualifier.statutoryRule"⟩
             | VERB
               | VERB "任免" =>
-                  model appointRemoveBinding202 : ObjectId := ⟨"cn.action.appointRemove"⟩ =>
-                    { explanation := "本分句的行为为任免。" }
+                  model appointRemoveBinding202 : ObjectId := ⟨"cn.action.appointRemove"⟩
               | PUNCT "、"
               | VERB "培训" .conj =>
-                  model trainBinding203 : ObjectId := ⟨"cn.action.train"⟩ =>
-                    { explanation := "本分句的行为为培训。" }
+                  model trainBinding203 : ObjectId := ⟨"cn.action.train"⟩
               | PUNCT "、"
               | VERB "考核" .conj =>
-                  model assessBinding204 : ObjectId := ⟨"cn.action.assess"⟩ =>
-                    { explanation := "本分句的行为为考核。" }
+                  model assessBinding204 : ObjectId := ⟨"cn.action.assess"⟩
               | CCONJ "和", { explanation := "所列行为同受法律限定。" }
               | VERB "奖惩" .conj =>
-                  model rewardDisciplineBinding206 : ObjectId := ⟨"cn.action.rewardDiscipline"⟩ =>
-                    { explanation := "本分句的行为为奖惩。" }
+                  model rewardDisciplineBinding206 : ObjectId := ⟨"cn.action.rewardDiscipline"⟩
             | NOUN .obj
               | NOUN "行政人员" =>
-                  model administrativePersonnelBinding207 : ObjectId := ⟨"cn.qualifier.administrativePersonnel"⟩ =>
-                    { explanation := "此处限定本分句的行政人员。" }
+                  model administrativePersonnelBinding207 : ObjectId := ⟨"cn.qualifier.administrativePersonnel"⟩
           | PUNCT "；"
         | VERB source "1[1].18"
           | PUNCT "（十八）"
           | NOUN
             | VERB .adjunction .acl
               | NOUN .nsubj
-                | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as npc208 =>
-                    { explanation := "引用同一法律概念。" }
+                | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as npc208
                 | CCONJ "和", { explanation := "两个机关并列为授权来源。" }
-                | PROPN "全国人民代表大会常务委员会" .conj => use_term standing.npcscTerm as npcsc210 =>
-                    { explanation := "引用同一法律概念。" }
+                | PROPN "全国人民代表大会常务委员会" .conj => use_term standing.npcscTerm as npcsc210
               | VERB "授予" =>
-                  model delegateBinding211 : ObjectId := ⟨"cn.qualifier.delegate"⟩ =>
-                    { explanation := "此处限定本分句的授予。" }
+                  model delegateBinding211 : ObjectId := ⟨"cn.qualifier.delegate"⟩
               | PART "的", { explanation := "确有授权是其他职权的依据。" }
             | DET "其他" .det =>
-                model otherBinding213 : CnLaw.Interpretation.EnumerationExtent := .nonExhaustive =>
-                  { explanation := "此处限定本分句的其他。" }
+                model otherBinding213 : CnLaw.Interpretation.EnumerationExtent := .nonExhaustive
             | NOUN "职权" =>
                 model delegatedBasis214 : ObjectId := ⟨"cn.delegation.legislativeGrant"⟩ =>
                   { explanation := "引用同一法律概念。" }

@@ -44,8 +44,7 @@ formalized_article article45
                     { explanation := "本项核劳动能力丧失，而非仅处于失业。" }
               | NOUN .obj
                 | NOUN "劳动" .nmod =>
-                    use_term laborRights.laborTerm as labor =>
-                      { explanation := "沿用第四十二条劳动概念。" }
+                    use_term laborRights.laborTerm as labor
                 | NOUN "能力" => model ability := capableLabor.capacity => { explanation := "沿用第四十二条劳动能力。" }
           | PART "的", { explanation := "三种情形择一。", value := .term materialAssistance.conditions }
         | NOUN "情况" =>

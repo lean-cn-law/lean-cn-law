@@ -16,8 +16,7 @@ formalized_article article61
   where
   | S annual source 61 "1"
     | NOUN
-      | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
-          { explanation := "本条所称全国人民代表大会。" }
+      | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress
       | NOUN "会议" export_term meetingTerm =>
           model meeting : ObjectId := ⟨"cn.constitution.art61.meeting"⟩ =>
             { explanation := "全国人大会议，个案按会议标识查证。" }
@@ -64,8 +63,7 @@ formalized_article article61
                 | ADV "以上" .advmod => model inclusive : ThresholdKind := .ge => { explanation := "包含恰好五分之一。" }
               | PART "的", { explanation := "比例限定提议代表。" }
             | NOUN
-              | PROPN "全国人民代表大会" .nmod => use_term powerOrgans.npcTerm as congress =>
-                  { explanation := "本条所称全国人民代表大会。" }
+              | PROPN "全国人民代表大会" .nmod => use_term powerOrgans.npcTerm as congress
               | NOUN "代表" => use_term composition.deputyTerm as deputy => { explanation := "全国人大代表。" }
           | VERB "提议" =>
               model proposal : ObjectId := ⟨"cn.constitution.art61.proposal"⟩ =>
@@ -87,8 +85,7 @@ formalized_article article61
     | NOUN .adjunction
       | VERB .adjunction
         | VERB
-          | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
-              { explanation := "本条所称全国人民代表大会。" }
+          | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress
           | VERB "举行" => model hold := annual.hold => { explanation := "本次会议正在举行。" }
           | NOUN "会议" =>
               use_term annual.meetingTerm as meeting =>

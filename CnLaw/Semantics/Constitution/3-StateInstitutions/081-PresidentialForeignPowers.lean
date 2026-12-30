@@ -15,8 +15,7 @@ formalized_article article81
   | S foreign source 81 "1"
       -- 分号前是独立职权，分号后须常委会的适用决定。；按当版所列行动、对象及其关系取证。
     | NOUN .nsubj
-      | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as presidentState =>
-          { explanation := "限定中华人民共和国。" }
+      | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as presidentState
       | NOUN "主席" =>
           model president := election.electPresident =>
             { explanation := "沿用第七十九条的国家职务。" }
@@ -26,8 +25,7 @@ formalized_article article81
           | VERB "代表" =>
               model represent : ObjectId := ⟨"cn.constitution.art81.represent"⟩ =>
                 { explanation := "代表国家。" }
-          | PROPN "中华人民共和国" .obj => use_term stateNature.prcTerm as representedState =>
-              { explanation := "限定中华人民共和国。" }
+          | PROPN "中华人民共和国" .obj => use_term stateNature.prcTerm as representedState
         | PUNCT "，"
         | VERB .conj retained_from .amended2004
           | VERB "进行" =>
@@ -55,8 +53,7 @@ formalized_article article81
           | ADP "根据", { explanation := "统领分号后两组行为。" }
           | NOUN .obl
             | PROPN .adjunction .nmod
-              | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as standingDecider =>
-                  { explanation := "沿用第五十七条的全国人大常委会。" }
+              | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as standingDecider
               | PART "的" .case, { explanation := "决定属于常委会。" }
             | NOUN "决定" =>
                 model decide : ObjectId := ⟨"cn.constitution.art81.decide"⟩ =>

@@ -28,8 +28,7 @@ formalized_article article80
         | NOUN .obl
           | NOUN
             | PROPN .adjunction .nmod
-              | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congressDecisionBody =>
-                  { explanation := "沿用第二条的全国人民代表大会。" }
+              | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congressDecisionBody
               | PART "的" .case, { explanation := "规定该决定所属全国人大。" }
             | NOUN "决定" =>
                 model decisionKind : ObjectId := ⟨"cn.constitution.art80.decisionKind"⟩ =>
@@ -38,8 +37,7 @@ formalized_article article80
               { explanation := "两机关按各自职权作出决定。" }
           | NOUN .conj
             | PROPN .adjunction .nmod
-              | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as committeeDecisionBody =>
-                  { explanation := "沿用第五十七条的全国人大常委会。" }
+              | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as committeeDecisionBody
               | PART "的" .case, { explanation := "规定该决定属于全国人大常委会。" }
             | NOUN "决定" => model committeeDecisionKind := domestic.decisionKind =>
                 { explanation := "复指作为依据的决定。" }
@@ -50,8 +48,7 @@ formalized_article article80
               model promulgation : ObjectId := ⟨"cn.presidency.action.promulgate"⟩ =>
                 { explanation := "公布法律与决定法律内容为不同动作。" }
           | NOUN "法律" .obj =>
-              use_term constitutionalSupremacy.nationalLawTerm as legalDocument =>
-                { explanation := "沿用第五条的法律类别。" }
+              use_term constitutionalSupremacy.nationalLawTerm as legalDocument
         | PUNCT "，"
         | VERB .conj
           | VERB "任免" =>

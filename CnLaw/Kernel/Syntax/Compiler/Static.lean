@@ -378,12 +378,21 @@ private def annotations (domain : Domain) (owner : Name) (f : Fields) (note : Te
 
 private partial def payload (domain : Domain) (owner : Name) (f : Fields) (body : Term) : Result Fields := do
   match body with
-  | `(model $id:ident $[: $ty:term]? := $value:term => $rest:term) =>
-    payload domain owner (← bound domain f (owner ++ id.getId) ty value) rest
-  | `(use_term $target:ident as $id:ident => $rest:term) =>
-    payload domain owner { f with names := f.names.push (owner ++ id.getId), references := f.references.push (.exported target.getId) } rest
-  | `(use_term $target:ident => $rest:term) =>
-    payload domain owner { f with references := f.references.push (.exported target.getId) } rest
+  | `(model $id:ident $[: $ty:term]? := $value:term $[=> $rest:term]?) =>
+    let fields ← bound domain f (owner ++ id.getId) ty value
+    match rest with
+    | some note => payload domain owner fields note
+    | none => pure fields
+  | `(use_term $target:ident as $id:ident $[=> $rest:term]?) =>
+    let fields := { f with names := f.names.push (owner ++ id.getId), references := f.references.push (.exported target.getId) }
+    match rest with
+    | some note => payload domain owner fields note
+    | none => pure fields
+  | `(use_term $target:ident $[=> $rest:term]?) =>
+    let fields := { f with references := f.references.push (.exported target.getId) }
+    match rest with
+    | some note => payload domain owner fields note
+    | none => pure fields
   | _ => annotations domain owner f body
 
 private def row (tag : Ident) (marks : Array Ident) (shape : Shape) (f : Fields)
@@ -589,9 +598,9 @@ private partial def emit (domain : Domain) (owner : Name) (raw : TSyntax `articl
   | `(articleIndentedLine| | $tag:ident $text:str $[. $d:ident]? $[export_term $id:ident]? => $body:term) =>
     if observe then
       match body with
-      | `(model $_:ident $[: $_:term]? := $_:term => $_:term)
-      | `(use_term $_:ident as $_:ident => $_:term)
-      | `(use_term $_:ident => $_:term)
+      | `(model $_:ident $[: $_:term]? := $_:term $[=> $_:term]?)
+      | `(use_term $_:ident as $_:ident $[=> $_:term]?)
+      | `(use_term $_:ident $[=> $_:term]?)
       | `({ $_:structInstField,* }) => pure ()
       | _ => bad body "expected a single typed condition predicate"
     leaf tag text d (← payload domain owner { exports := id.toArray.map (fun n => exportName owner n.getId) } body)

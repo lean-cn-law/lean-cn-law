@@ -16,8 +16,7 @@ formalized_article article84
     | NOUN .adjunction .advmod
       | VERB .adjunction .acl
         | NOUN .nsubj
-          | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as vacantOfficeState =>
-              { explanation := "限定中华人民共和国。" }
+          | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as vacantOfficeState
           | NOUN "主席" => model vacantOffice := election.electPresident =>
               { explanation := "沿用第七十九条的国家职务。" }
         | VERB "缺位" => model vacancy : ObjectId := ⟨"cn.constitution.art84.vacancy"⟩ =>
@@ -46,8 +45,7 @@ formalized_article article84
     | NOUN .adjunction .advmod
       | VERB .adjunction .acl
         | NOUN .nsubj
-          | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as vacantOfficeState =>
-              { explanation := "限定中华人民共和国。" }
+          | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as vacantOfficeState
           | NOUN "副主席" => model vacantOffice := election.electVicePresident =>
               { explanation := "沿用第七十九条的国家职务。" }
         | VERB "缺位" => model vacancy := succession.vacancy =>
@@ -59,8 +57,7 @@ formalized_article article84
     | VERB as electionFrame
       | ADP .adjunction .obl
         | ADP "由", { explanation := "引出实际行为承担者。" }
-        | PROPN "全国人民代表大会" .obl => use_term powerOrgans.npcTerm as elector =>
-            { explanation := "沿用第二条的全国人民代表大会。" }
+        | PROPN "全国人民代表大会" .obl => use_term powerOrgans.npcTerm as elector
       | VERB "补选" => model byElection : ObjectId := ⟨"cn.constitution.art84.byElection"⟩ =>
           { explanation := "本款为副主席缺位的补选。" }
     | PUNCT "。"
@@ -72,8 +69,7 @@ formalized_article article84
         | NOUN .nsubj
           | PROPN .adjunction .nmod
             , { description := "国家分别限定两个职位。", adjunctDistribution := .distributive }
-            | PROPN "中华人民共和国" => use_term stateNature.prcTerm as vacantOfficesState =>
-                { explanation := "限定中华人民共和国。" }
+            | PROPN "中华人民共和国" => use_term stateNature.prcTerm as vacantOfficesState
           | NOUN
             | NOUN "主席" => model vacantOfficesPresident := election.electPresident =>
                 { explanation := "沿用第七十九条的国家职务。" }
@@ -92,8 +88,7 @@ formalized_article article84
       | VERB
         | ADP .adjunction .obl
           | ADP "由", { explanation := "引出实际行为承担者。" }
-          | PROPN "全国人民代表大会" .obl => use_term powerOrgans.npcTerm as elector =>
-              { explanation := "沿用第二条的全国人民代表大会。" }
+          | PROPN "全国人民代表大会" .obl => use_term powerOrgans.npcTerm as elector
         | VERB "补选" => model byElection := electVice.byElection =>
             { explanation := "本款补选两职。" }
       | PUNCT "；"
@@ -108,10 +103,8 @@ formalized_article article84
         | ADP .adjunction .obl
           | ADP "由", { explanation := "引出实际行为承担者。" }
           | NOUN .obl
-            | PROPN "全国人民代表大会常务委员会" .nmod => use_term standing.npcscTerm as committee =>
-                { explanation := "沿用第五十七条的全国人大常委会。" }
-            | NOUN "委员长" => use_term offices.chairTerm as chair =>
-                { explanation := "沿用第六十五条的委员长职务。" }
+            | PROPN "全国人民代表大会常务委员会" .nmod => use_term standing.npcscTerm as committee
+            | NOUN "委员长" => use_term offices.chairTerm as chair
         | ADV "暂时" .advmod => model temporary : ObjectId := ⟨"cn.constitution.art84.temporary"⟩ =>
             { explanation := "只规定过渡代理。" }
         | VERB "代理" => model act : ObjectId := ⟨"cn.constitution.art84.act"⟩ =>

@@ -41,7 +41,7 @@ formalized_article article30
       | PUNCT "："
     | S
       | PUNCT "（"
-      | NUM "一" => model firstPart : Nat := 1 => { explanation := "印刷的条内序号。" }
+      | NUM "一" => model firstPart : Nat := 1
       | PUNCT "）"
       | NOUN "全国" .nsubj =>
           model wholeCountry := stateNature.subject =>
@@ -66,7 +66,7 @@ formalized_article article30
       | PUNCT "；"
     | S
       | PUNCT "（"
-      | NUM "二" => model secondPart : Nat := 2 => { explanation := "印刷的条内序号。" }
+      | NUM "二" => model secondPart : Nat := 2
       | PUNCT "）"
       | NOUN .nsubj as provincialParents
         | NOUN "省" =>
@@ -100,7 +100,7 @@ formalized_article article30
       | PUNCT "；"
     | S
       | PUNCT "（"
-      | NUM "三" => model thirdPart : Nat := 3 => { explanation := "印刷的条内序号。" }
+      | NUM "三" => model thirdPart : Nat := 3
       | PUNCT "）"
       | NOUN .nsubj as countyParents
         | NOUN "县" =>
@@ -188,12 +188,10 @@ formalized_article article30
             { explanation := "本段民族自治地方之一。" }
       | PUNCT "、"
       | NOUN "自治州" .conj =>
-          model prefectureKind := divisionOutline.kindAutonomousPrefecture =>
-            { explanation := "本段单列自治州。" }
+          model prefectureKind := divisionOutline.kindAutonomousPrefecture
       | PUNCT "、"
       | NOUN "自治县" .conj =>
-          model countyKind := divisionOutline.kindAutonomousCounty =>
-            { explanation := "本段单列自治县。" }
+          model countyKind := divisionOutline.kindAutonomousCounty
     | VERB
       | ADV "都", { explanation := "三类分别属于民族自治地方。", value := .term autonomousAreas.units }
       | AUX "是", { explanation := "表达归类，不是直接上下级划分。", value := .term autonomousAreas.place }

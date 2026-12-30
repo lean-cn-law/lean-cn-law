@@ -14,18 +14,15 @@ formalized_article article77
   where
   | S supervision source 77 "1"
     | NOUN .nsubj
-      | PROPN "全国人民代表大会" .nmod => use_term powerOrgans.npcTerm as statusCongress =>
-          { explanation := "沿用第二条的全国人民代表大会。" }
+      | PROPN "全国人民代表大会" .nmod => use_term powerOrgans.npcTerm as statusCongress
       | NOUN "代表" =>
-          use_term composition.deputyTerm as statusDeputy =>
-            { explanation := "沿用第五十九条的全国人大代表。" }
+          use_term composition.deputyTerm as statusDeputy
     | VERB model supervisionDuty : NKind := .duty
       | VERB "受", { explanation := "确立代表与原选举单位的监督关系。" }
       | NOUN .obj
         | NOUN .adjunction .nmod
           | NOUN "原选举单位" =>
-              use_term publicContact.electingUnitTerm as originalUnit =>
-                { explanation := "复用代表联系的原选举单位。" }
+              use_term publicContact.electingUnitTerm as originalUnit
           | PART "的" .case, { explanation := "监督来自该代表的原选举单位。" }
         | VERB "监督" =>
             model inspect : ObjectId := ⟨"cn.constitution.art77.inspect"⟩ =>
@@ -42,8 +39,7 @@ formalized_article article77
         | NOUN .obl
           | VERB .adjunction .acl
             | NOUN "法律" .nsubj =>
-                use_term constitutionalSupremacy.nationalLawTerm as statute =>
-                  { explanation := "沿用第五条的法律类别。" }
+                use_term constitutionalSupremacy.nationalLawTerm as statute
             | VERB "规定" =>
                 model prescribe : ObjectId := ⟨"cn.constitution.art77.prescribe"⟩ =>
                   { explanation := "罢免程序由法律规定。" }

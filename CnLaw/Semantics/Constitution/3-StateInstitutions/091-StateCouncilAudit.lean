@@ -15,7 +15,7 @@ formalized_article article91
   | S audit source 91 "1"
     | S as auditFrames
       | S
-        | PROPN "国务院" .nsubj => use_term identity.cabinetTerm as cabinet => { explanation := "指第八十五条规定的国务院。" }
+        | PROPN "国务院" .nsubj => use_term identity.cabinetTerm as cabinet
         | VERB
           | VERB "设立" =>
               model establish : ObjectId := ⟨"cn.constitution.art91.establish"⟩ =>
@@ -33,15 +33,13 @@ formalized_article article91
                 | NOUN
                   | NOUN
                     | PROPN "国务院" .nmod =>
-                        use_term identity.cabinetTerm as departmentOwner =>
-                          { explanation := "指第八十五条规定的国务院。" }
+                        use_term identity.cabinetTerm as departmentOwner
                     | NOUN "各部门" =>
                         model departments : ObjectId := ⟨"cn.constitution.art91.departments"⟩ =>
                           { explanation := "国务院各部门。" }
                   | CCONJ "和", { explanation := "并列两类财政收支主体。", value := .term audit.fiscal }
                   | NOUN "地方各级政府" .conj =>
-                      model localGovernments : ObjectId := ⟨"cn.constitution.art91.localGovernments"⟩ =>
-                        { explanation := "地方各级政府。" }
+                      model localGovernments : ObjectId := ⟨"cn.constitution.art91.localGovernments"⟩
                 | PART "的" .case, { explanation := "限定两个主体的财政收支。", value := .term audit.fiscal }
               | NOUN "财政收支" =>
                   model fiscal : ObjectId := ⟨"cn.constitution.art91.fiscal"⟩ =>
@@ -86,8 +84,7 @@ formalized_article article91
           | S .xcomp
             | NOUN .nsubj
               | PROPN "国务院" .nmod =>
-                  use_term identity.cabinetTerm as cabinet =>
-                    { explanation := "指第八十五条规定的国务院。" }
+                  use_term identity.cabinetTerm as cabinet
               | NOUN "总理" =>
                   model premier := councilResponsibility.head =>
                     { explanation := "领导主体为国务院总理。" }

@@ -18,8 +18,7 @@ formalized_article article39
     | NOUN .nsubj condition
       | NOUN .adjunction .nmod
         | NOUN condition citizenship
-          | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as country =>
-              { explanation := "沿用第三十三条所指的国籍国家。" }
+          | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as country
           | NOUN "公民" =>
               use_term protectListedOwnership.citizenTerm =>
                 model citizenship := protectListedOwnership.citizen =>

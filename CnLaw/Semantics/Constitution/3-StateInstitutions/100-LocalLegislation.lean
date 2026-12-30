@@ -16,8 +16,7 @@ formalized_article article100
           | NOUN "省" => model province := divisionOutline.kindProvince => { explanation := "沿用第三十条的省类别。" }
           | PUNCT "、"
           | NOUN "直辖市" .conj =>
-              use_term divisionOutline.municipalityTerm as municipality =>
-                { explanation := "沿用第三十条的直辖市类别。" }
+              use_term divisionOutline.municipalityTerm as municipality
         | PART "的", { explanation := "限定人大，也限定其常委会的所属。", value := .term provinceLegislation.congress }
       | NOUN
         | NOUN "人民代表大会" => use_term powerOrgans.localCongressTerm as congress => { explanation := "制定机关之一。" }

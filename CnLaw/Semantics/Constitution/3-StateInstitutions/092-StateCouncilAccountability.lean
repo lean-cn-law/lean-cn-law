@@ -13,14 +13,13 @@ formalized_article article92
   retained_from .enacted1982
   where
   | S accountability source 92 "1"
-    | PROPN "国务院" .nsubj => use_term identity.cabinetTerm as cabinet => { explanation := "指第八十五条规定的国务院。" }
+    | PROPN "国务院" .nsubj => use_term identity.cabinetTerm as cabinet
     | VERB
       | VERB model regularDuty : NKind := .duty
         | ADP .adjunction .obl
           , { description := "负责与报告共用这一实际受领机关。", adjunctDistribution := .distributive }
           | ADP "对" => model receives : ArgumentStructure.ThetaRole := .recipient => { explanation := "负责与报告均面向这个机关。" }
-          | PROPN "全国人民代表大会" .obl => use_term powerOrgans.npcTerm as recipient =>
-              { explanation := "沿用第二条的全国人民代表大会。" }
+          | PROPN "全国人民代表大会" .obl => use_term powerOrgans.npcTerm as recipient
         | VERB
           | VERB "负责" =>
               model responsibility := CnLaw.Semantics.Constitution.StandingCommitteeAccountability.accountability.responsibility =>
@@ -41,8 +40,7 @@ formalized_article article92
           | ADP "在", { explanation := "仅本分句有时间条件。" }
           | NOUN .obl
             | VERB .adjunction .acl
-              | PROPN "全国人民代表大会" .nsubj => use_term powerOrgans.npcTerm as recessOf =>
-                  { explanation := "沿用第二条的全国人民代表大会。" }
+              | PROPN "全国人民代表大会" .nsubj => use_term powerOrgans.npcTerm as recessOf
               | VERB "闭会" =>
                   model recess : ObjectId := ⟨"cn.constitution.art92.recess"⟩ =>
                     { explanation := "形成本分句的全国人大闭会条件。" }
@@ -54,8 +52,7 @@ formalized_article article92
           | ADP .adjunction .obl
             , { description := "负责与报告共用这一实际受领机关。", adjunctDistribution := .distributive }
             | ADP "对" => model receivesDuring : ArgumentStructure.ThetaRole := .recipient => { explanation := "负责与报告均面向这个机关。" }
-            | PROPN "全国人民代表大会常务委员会" .obl => use_term standing.npcscTerm as recipient2 =>
-                { explanation := "沿用第五十七条的全国人大常委会。" }
+            | PROPN "全国人民代表大会常务委员会" .obl => use_term standing.npcscTerm as recipient2
           | VERB
             | VERB "负责" =>
                 model responsibility2 := CnLaw.Semantics.Constitution.StandingCommitteeAccountability.accountability.responsibility =>

@@ -14,11 +14,9 @@ formalized_article article71
   where
   | S inquiry source 71 "1"
     | NOUN as authorities
-      | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
-          { explanation := "沿用第二条的全国人民代表大会。" }
+      | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress
       | CCONJ "和", { explanation := "明列两个机关。", value := .term inquiry.authorities }
-      | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as standingCommittee =>
-          { explanation := "沿用第五十七条的全国人大常委会。" }
+      | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as standingCommittee
     | VERB
       | NOUN .adjunction
         | VERB .adjunction
@@ -103,12 +101,10 @@ formalized_article article71
       | NOUN as suppliers
         | NOUN "国家机关" =>
             use_term complianceDuty.stateAuthorityTerm =>
-              model stateOrgan := complianceDuty.stateOrgans =>
-                { explanation := "复用第五条的国家机关类别。" }
+              model stateOrgan := complianceDuty.stateOrgans
         | PUNCT "、", { explanation := "并列国家机关和社会团体。", value := .term materials.suppliers }
         | NOUN "社会团体" =>
-            use_term complianceDuty.socialAssociationsTerm as socialGroup =>
-              { explanation := "复用第五条的社会团体类别。" }
+            use_term complianceDuty.socialAssociationsTerm as socialGroup
         | CCONJ "和", { explanation := "接入公民这一并列类别。", value := .term materials.suppliers }
         | NOUN "公民" =>
             use_term protectListedOwnership.citizenTerm =>

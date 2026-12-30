@@ -16,7 +16,7 @@ formalized_article article90
     | NOUN .nsubj
       | NOUN .adjunction .nmod
         , { description := "国务院分别限定所列部门负责人的所属。", adjunctDistribution := .distributive }
-        | PROPN "国务院" => use_term identity.cabinetTerm as cabinet => { explanation := "指第八十五条规定的国务院。" }
+        | PROPN "国务院" => use_term identity.cabinetTerm as cabinet
       | NOUN
         | NOUN
           , { description := "负责本部的部长。", syntaxRef := some `ministryHead }
@@ -121,8 +121,7 @@ formalized_article article90
             | NOUN .adjunction .nmod
               , { description := "国务院分别限定后三类文书。", adjunctDistribution := .distributive }
               | PROPN "国务院" =>
-                  use_term identity.cabinetTerm as cabinet =>
-                    { explanation := "指第八十五条规定的国务院。" }
+                  use_term identity.cabinetTerm as cabinet
               | PART "的", { explanation := "后三类文书由国务院制定或发布。" }
             | NOUN "行政法规" =>
                 model regulationBasis : ObjectId := ⟨"cn.constitution.art90.regulationBasis"⟩ =>

@@ -16,8 +16,7 @@ formalized_article article83
     | NOUN .nsubj
       | PROPN .adjunction .nmod
         , { description := "国家分别限定两个职位。", adjunctDistribution := .distributive }
-        | PROPN "中华人民共和国" => use_term stateNature.prcTerm as incumbentsState =>
-            { explanation := "限定中华人民共和国。" }
+        | PROPN "中华人民共和国" => use_term stateNature.prcTerm as incumbentsState
       | NOUN
         | NOUN "主席" => model incumbentsPresident := election.electPresident =>
             { explanation := "沿用第七十九条的国家职务。" }
@@ -40,8 +39,7 @@ formalized_article article83
               | NOUN .nsubj
                 | DET "下届" .det => model nextTerm : ObjectId := ⟨"cn.constitution.art83.nextTerm"⟩ =>
                     { explanation := "须为下届全国人大。" }
-                | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as elector =>
-                    { explanation := "沿用第二条的全国人民代表大会。" }
+                | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as elector
               | VERB "选出" => model elected := election.electAction =>
                   { explanation := "选出实际就职的同一位继任者。" }
             | PART "的" .mark

@@ -20,8 +20,7 @@ formalized_article article41
           { explanation := "限定行使监督权的公民身份。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
-            model holder := protectListedOwnership.citizen =>
-              { explanation := "沿用公民身份术语。" }
+            model holder := protectListedOwnership.citizen
     | VERB as criticismRule
       | ADP .adjunction .obl
         | ADP "对于", { explanation := "批评和建议的对象。", value := .term oversight.targets }
@@ -152,8 +151,7 @@ formalized_article article41
         | NOUN .adjunction .nmod condition applicant
           | NOUN "公民" =>
               use_term protectListedOwnership.citizenTerm =>
-                model applicant := protectListedOwnership.citizen =>
-                  { explanation := "沿用公民身份术语。" }
+                model applicant := protectListedOwnership.citizen
           | PART "的" .case, { explanation := "公民是提出者。" }
           , { description := "三种提交事项共同归属于同一公民。", adjunctDistribution := .distributive }
         | NOUN .any as petitions condition
@@ -232,8 +230,7 @@ formalized_article article41
             | NOUN .obj
               | NOUN "公民" .nmod =>
                   use_term protectListedOwnership.citizenTerm =>
-                    model protectedCitizen := protectListedOwnership.citizen =>
-                      { explanation := "沿用公民身份术语。" }
+                    model protectedCitizen := protectListedOwnership.citizen
               | NOUN "权利" =>
                   model protectedRight : ObjectId := ⟨"cn.constitution.art41.protectedRight"⟩ =>
                     { explanation := "与受侵害事实对应的公民权利。" }

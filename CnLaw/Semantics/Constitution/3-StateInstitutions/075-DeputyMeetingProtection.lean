@@ -16,18 +16,15 @@ formalized_article article75
     | NOUN .nsubj
       | NOUN .adjunction .nmod
         , { description := "代表身份共同限定两类会议行为。", adjunctDistribution := .distributive }
-        | PROPN "全国人民代表大会" .nmod => use_term powerOrgans.npcTerm as holderCongress =>
-            { explanation := "沿用第二条的全国人民代表大会。" }
+        | PROPN "全国人民代表大会" .nmod => use_term powerOrgans.npcTerm as holderCongress
         | NOUN "代表" =>
-            use_term composition.deputyTerm as holderDeputy =>
-              { explanation := "沿用第五十九条的全国人大代表。" }
+            use_term composition.deputyTerm as holderDeputy
       | NOUN
         | ADP .adjunction .nmod
           , { description := "同一会议范围共同限定两类行为。", adjunctDistribution := .distributive }
           | ADP "在", { explanation := "限定后面两类受保障行为的地点和场合。" }
           | NOUN .obl
-            | PROPN "全国人民代表大会" .nmod => use_term powerOrgans.npcTerm as meetingBody =>
-                { explanation := "沿用第二条的全国人民代表大会。" }
+            | PROPN "全国人民代表大会" .nmod => use_term powerOrgans.npcTerm as meetingBody
             | DET "各种" .det =>
                 model allMeetings : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                   { explanation := "覆盖全国人大的各类会议。" }
@@ -48,8 +45,7 @@ formalized_article article75
       | VERB "受", { explanation := "法律追究由该项保障排除。" }
       | NOUN .obj
         | NOUN "法律" .nmod =>
-            use_term constitutionalSupremacy.nationalLawTerm as legalBasis =>
-              { explanation := "沿用第五条的法律类别。" }
+            use_term constitutionalSupremacy.nationalLawTerm as legalBasis
         | VERB "追究" =>
             model pursue : ObjectId := ⟨"cn.constitution.art75.pursue"⟩ =>
               { explanation := "指向对本次会议行为的法律追究。" }

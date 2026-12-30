@@ -14,8 +14,7 @@ formalized_article article85
   where
   | S identity source 85 "1"
     | NOUN .nsubj
-      | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as country =>
-          { explanation := "限定中华人民共和国。" }
+      | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as country
       | PROPN "国务院" export_term cabinetTerm =>
           model cabinet := CnLaw.Semantics.Constitution.StateInstitution.powers.premierInstitution =>
             { explanation := "沿用第六十二条的国务院机关身份。" }

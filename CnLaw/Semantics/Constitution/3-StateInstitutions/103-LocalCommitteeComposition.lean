@@ -135,11 +135,10 @@ formalized_article article103
                 model oversight := stateOrganAccountability.supervisionCommission =>
                   { explanation := "自二〇一八年列入。" }
             | PUNCT "、" retained_from .amended2018
-            | NOUN "审判机关" .conj => model court := stateOrganAccountability.court => { explanation := "审判机关。" }
+            | NOUN "审判机关" .conj => model court := stateOrganAccountability.court
             | CCONJ "和", { explanation := "所列机关同受任职禁令约束。" }
             | NOUN "检察机关" .conj =>
-                model prosecution := stateOrganAccountability.procuratorate =>
-                  { explanation := "检察机关。" }
+                model prosecution := stateOrganAccountability.procuratorate
           | PART "的"
         | NOUN "职务" =>
             model office : ObjectId := ⟨"cn.role.office"⟩ =>

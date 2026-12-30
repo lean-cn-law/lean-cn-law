@@ -24,8 +24,7 @@ formalized_article article88
       | NOUN .obj
         | NOUN .adjunction .nmod
           | PROPN "国务院" =>
-              use_term identity.cabinetTerm as cabinet =>
-                { explanation := "指第八十五条规定的国务院。" }
+              use_term identity.cabinetTerm as cabinet
           | PART "的" .case, { explanation := "工作属于国务院。" }
         | NOUN "工作" =>
             model work : ObjectId := ⟨"cn.constitution.art88.work"⟩ =>
@@ -70,7 +69,7 @@ formalized_article article88
     | VERB model definitionKind : NKind := .definition
       | VERB "组成" => model compose := CnLaw.Semantics.Constitution.StateCouncilOrganization.composition.compose => { explanation := "用于本条常务会议成员范围。" }
       | NOUN .obj
-        | PROPN "国务院" .nmod => use_term identity.cabinetTerm as cabinet => { explanation := "指第八十五条规定的国务院。" }
+        | PROPN "国务院" .nmod => use_term identity.cabinetTerm as cabinet
         | NOUN "常务会议" export_term standingMeetingTerm =>
             model meeting : ObjectId := ⟨"cn.constitution.art88.standingMeeting"⟩ =>
               { explanation := "国务院常务会议类别。" }
@@ -91,16 +90,14 @@ formalized_article article88
       | NOUN .obj
         | NOUN
           | PROPN "国务院" .nmod =>
-              use_term identity.cabinetTerm as standingCouncil =>
-                { explanation := "指第八十五条规定的国务院。" }
+              use_term identity.cabinetTerm as standingCouncil
           | NOUN "常务会议" =>
               use_term standingMeeting.standingMeetingTerm as standing =>
                 { explanation := "指本条常务会议。" }
         | CCONJ "和", { explanation := "两类会议都是召集及主持的对象。" }
         | NOUN .conj
           | PROPN "国务院" .nmod =>
-              use_term identity.cabinetTerm as plenaryCouncil =>
-                { explanation := "指第八十五条规定的国务院。" }
+              use_term identity.cabinetTerm as plenaryCouncil
           | NOUN "全体会议" =>
               model plenary : ObjectId := ⟨"cn.constitution.art88.plenary"⟩ =>
                 { explanation := "国务院全体会议。" }

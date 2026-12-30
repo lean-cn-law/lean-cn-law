@@ -15,9 +15,8 @@ formalized_article article68
   where
   | S leadership source 68 "1"
     | NOUN .nsubj
-      | PROPN "全国人民代表大会常务委员会" .compound => use_term standing.npcscTerm as employer =>
-          { explanation := "沿用第五十七条的全国人大常委会。" }
-      | NOUN "委员长" => use_term offices.chairTerm as chair => { explanation := "沿用第六十五条的常委会职务。" }
+      | PROPN "全国人民代表大会常务委员会" .compound => use_term standing.npcscTerm as employer
+      | NOUN "委员长" => use_term offices.chairTerm as chair
     | VERB model powerKind : NKind := .power
       | VERB
         | VERB "主持" =>
@@ -25,8 +24,7 @@ formalized_article article68
               { explanation := "职务行为的对象是常委会工作。" }
         | NOUN .obj
           | PROPN .adjunction .nmod
-            | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as workOwner =>
-                { explanation := "沿用第五十七条的全国人大常委会。" }
+            | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as workOwner
             | PART "的" .case, { explanation := "把工作归于全国人大常委会。" }
           | NOUN "工作" =>
               model work : ObjectId := ⟨"cn.constitution.art68.committeeWork"⟩ =>
@@ -37,8 +35,7 @@ formalized_article article68
             model convene : ObjectId := ⟨"cn.constitution.art68.convene"⟩ =>
               { explanation := "与主持并列，共用委员长主语。" }
         | NOUN .obj
-          | PROPN "全国人民代表大会常务委员会" .compound => use_term standing.npcscTerm as meetingOwner =>
-              { explanation := "沿用第五十七条的全国人大常委会。" }
+          | PROPN "全国人民代表大会常务委员会" .compound => use_term standing.npcscTerm as meetingOwner
           | NOUN "会议" =>
               model meeting : ObjectId := ⟨"cn.constitution.art68.committeeMeeting"⟩ =>
                 { explanation := "召集的对象是常委会会议。" }
@@ -46,30 +43,27 @@ formalized_article article68
     | PUNCT "。"
   | S assistance source 68 "1"
     | NOUN .nsubj
-      | NOUN "副委员长" => use_term offices.viceChairTerm as vice => { explanation := "沿用第六十五条的常委会职务。" }
+      | NOUN "副委员长" => use_term offices.viceChairTerm as vice
       | PUNCT "、", { explanation := "两类协助职务的并列分隔。" }
       | NOUN "秘书长" .conj =>
-          use_term offices.secretaryTerm as secretary =>
-            { explanation := "沿用第六十五条的常委会职务。" }
+          use_term offices.secretaryTerm as secretary
     | VERB model dutyKind : NKind := .duty
       | VERB "协助" =>
           model assist : ObjectId := ⟨"cn.constitution.art68.assist"⟩ =>
             { explanation := "协助委员长履职，区别于主持或者召集。" }
       | S .ccomp
-        | NOUN "委员长" .nsubj => use_term offices.chairTerm as recipient => { explanation := "沿用第六十五条的常委会职务。" }
+        | NOUN "委员长" .nsubj => use_term offices.chairTerm as recipient
         | VERB "工作" => model work := leadership.work => { explanation := "限定协助委员长工作的内容。" }
     | PUNCT "。"
   | S chairsMeeting source 68 "2"
     | NOUN .nsubj
-      | NOUN "委员长" => use_term offices.chairTerm as chair => { explanation := "沿用第六十五条的常委会职务。" }
+      | NOUN "委员长" => use_term offices.chairTerm as chair
       | PUNCT "、", { explanation := "组成职务的并列分隔。" }
       | NOUN "副委员长" .conj =>
-          use_term offices.viceChairTerm as vice =>
-            { explanation := "沿用第六十五条的常委会职务。" }
+          use_term offices.viceChairTerm as vice
       | PUNCT "、", { explanation := "组成职务的并列分隔。" }
       | NOUN "秘书长" .conj =>
-          use_term offices.secretaryTerm as secretary =>
-            { explanation := "沿用第六十五条的常委会职务。" }
+          use_term offices.secretaryTerm as secretary
     | VERB
       | VERB
         | VERB "组成" =>
@@ -86,8 +80,7 @@ formalized_article article68
               { explanation := "后分句以所组成的委员长会议为处理事务的机关。" }
         | NOUN .obj
           | PROPN .adjunction .nmod
-            | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as workOwner =>
-                { explanation := "沿用第五十七条的全国人大常委会。" }
+            | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as workOwner
             | PART "的" .case, { explanation := "将事务限定为常委会工作。" }
           | NOUN
             | ADJ "重要" .amod =>

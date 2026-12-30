@@ -16,16 +16,13 @@ formalized_article article72
     | NOUN .nsubj as capacities
       | NOUN
         , { description := "代表对应全国人民代表大会职权。", pairedWith := some `congressAuthority }
-        | PROPN "全国人民代表大会" .nmod => use_term powerOrgans.npcTerm as deputyBody =>
-            { explanation := "沿用第二条的全国人民代表大会。" }
+        | PROPN "全国人民代表大会" .nmod => use_term powerOrgans.npcTerm as deputyBody
         | NOUN "代表" =>
-            use_term composition.deputyTerm as deputy =>
-              { explanation := "沿用第五十九条的全国人大代表。" }
+            use_term composition.deputyTerm as deputy
       | CCONJ "和", { explanation := "并列两种提出者身份。", value := .term proposal.capacities }
       | NOUN .conj
         , { description := "常委会组成人员对应常委会职权。", pairedWith := some `standingAuthority }
-        | PROPN "全国人民代表大会常务委员会" .nmod => use_term standing.npcscTerm as memberBody =>
-            { explanation := "沿用第五十七条的全国人大常委会。" }
+        | PROPN "全国人民代表大会常务委员会" .nmod => use_term standing.npcscTerm as memberBody
         | NOUN "组成人员" export_term committeeMemberTerm =>
             model member : ObjectId := ⟨"cn.constitution.art72.committeeMember"⟩ =>
               { explanation := "包括常委会各组成职务，不仅指普通委员。" }
@@ -60,13 +57,11 @@ formalized_article article72
             | NOUN as authorities
               | NOUN
                 , { description := "与全国人大代表的身份相对应。", syntaxRef := some `congressAuthority }
-                | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
-                    { explanation := "沿用第二条的全国人民代表大会。" }
+                | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress
               | CCONJ "和", { explanation := "并列两个职权机关。", value := .term proposal.authorities }
               | NOUN .conj
                 , { description := "与常委会组成人员身份相对应。", syntaxRef := some `standingAuthority }
-                | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as standingCommittee =>
-                    { explanation := "沿用第五十七条的全国人大常委会。" }
+                | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as standingCommittee
             | NOUN "职权" =>
                 model authority : ObjectId := ⟨"cn.constitution.art72.authority"⟩ =>
                   { explanation := "用机关的职权检验议案范围。" }

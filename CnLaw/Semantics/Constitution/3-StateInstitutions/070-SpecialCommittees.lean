@@ -15,8 +15,7 @@ formalized_article article70
   where
   | S establishment source 70 "1"
       -- 按当版设立所列专门委员会；其他委员会须有设立需要。；按版本选择名单。具体组织及需要均由事实核验。
-    | PROPN "全国人民代表大会" .nsubj => use_term powerOrgans.npcTerm as issuer =>
-        { explanation := "沿用第二条的全国人民代表大会。" }
+    | PROPN "全国人民代表大会" .nsubj => use_term powerOrgans.npcTerm as issuer
     | VERB model mode : NKind := .power
       | VERB "设立" =>
           model establish : ObjectId := ⟨"cn.constitution.art70.establish"⟩ =>
@@ -73,8 +72,7 @@ formalized_article article70
       | ADP "在", { explanation := "引出全国人大闭会时间范围。" }
       | NOUN .obl
         | VERB .adjunction .acl
-          | PROPN "全国人民代表大会" .nsubj => use_term powerOrgans.npcTerm as sessionOf =>
-              { explanation := "沿用第二条的全国人民代表大会。" }
+          | PROPN "全国人民代表大会" .nsubj => use_term powerOrgans.npcTerm as sessionOf
           | VERB "闭会" =>
               model recess : ObjectId := ⟨"cn.constitution.art70.recess"⟩ =>
                 { explanation := "条件取决于全国人大闭会。" }
@@ -93,8 +91,7 @@ formalized_article article70
             { explanation := "引出专门委员会所受的领导关系。" }
       | NOUN .obj
         | PROPN .adjunction .nmod
-          | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as leader =>
-              { explanation := "沿用第五十七条的全国人大常委会。" }
+          | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as leader
           | PART "的" .case, { explanation := "限定领导机关为全国人大常委会。" }
         | NOUN "领导" =>
             model direct : ObjectId := ⟨"cn.constitution.art70.leadership"⟩ =>
@@ -115,11 +112,9 @@ formalized_article article70
         | ADP "在", { explanation := "引出三个议案动作共同适用的领导关系。" }
         | NOUN .obl
           | NOUN .nmod
-            | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congressLeader =>
-                { explanation := "沿用第二条的全国人民代表大会。" }
+            | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congressLeader
             | CCONJ "和", { explanation := "两机关同属本款领导关系。" }
-            | PROPN "全国人民代表大会常务委员会" .conj => use_term standing.npcscTerm as standingLeader =>
-                { explanation := "沿用第五十七条的全国人大常委会。" }
+            | PROPN "全国人民代表大会常务委员会" .conj => use_term standing.npcscTerm as standingLeader
           | NOUN "领导" =>
               model leadership := recessLeadership.direct =>
                 { explanation := "本款同时列全国人大和常委会。" }

@@ -26,8 +26,7 @@ formalized_article article79
       | ADP .adjunction .obl
         | ADP "由" => model electorRole : ArgumentStructure.ThetaRole := .agent =>
             { explanation := "引出实际行为承担者。" }
-        | PROPN "全国人民代表大会" .obl => use_term powerOrgans.npcTerm as elector =>
-            { explanation := "沿用第二条的全国人民代表大会。" }
+        | PROPN "全国人民代表大会" .obl => use_term powerOrgans.npcTerm as elector
       | VERB "选举" =>
           model electAction : ObjectId := ⟨"cn.action.elect"⟩ =>
             { explanation := "在职务层面确立选举机关。" }
@@ -40,11 +39,9 @@ formalized_article article79
             model possess : ObjectId := ⟨"cn.constitution.rightPossession"⟩ =>
               { explanation := "须已享有两项权利。" }
         | NOUN .obj .all
-          | NOUN "选举权" => use_term votingAndCandidacy.votingRightTerm as voter =>
-              { explanation := "沿用第三十四条选举权。" }
+          | NOUN "选举权" => use_term votingAndCandidacy.votingRightTerm as voter
           | CCONJ "和"
-          | NOUN "被选举权" .conj => use_term votingAndCandidacy.candidacyRightTerm as candidate =>
-              { explanation := "沿用第三十四条被选举权。" }
+          | NOUN "被选举权" .conj => use_term votingAndCandidacy.candidacyRightTerm as candidate
         | PART "的" .mark, { explanation := "两项权利限定候选公民。" }
       | VERB .adjunction .acl
         | VERB "年满" =>
@@ -59,8 +56,7 @@ formalized_article article79
         | PART "的" .mark, { explanation := "年龄限定候选公民。" }
       | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as citizenCountry =>
           { explanation := "中华人民共和国国籍。" }
-      | NOUN "公民" => use_term protectListedOwnership.citizenTerm as citizen =>
-          { explanation := "复用第五条后的公民术语。" }
+      | NOUN "公民" => use_term protectListedOwnership.citizenTerm as citizen
     | VERB as eligibilityFrame
       | AUX "可以" .aux => model permissionKind : NKind := .permission =>
           { explanation := "规定可被选的资格。" }
@@ -98,14 +94,12 @@ formalized_article article79
                   { explanation := "国家副主席职务。" }
           | DET "每届" .det => model eachTerm : CnLaw.LegalModel.ScopeQuantifier := .universal =>
               { explanation := "逐届适用。" }
-          | NOUN "任期" => use_term termLength.tenureTerm as termDuration =>
-              { explanation := "复用第六十条任期术语。" }
+          | NOUN "任期" => use_term termLength.tenureTerm as termDuration
         | VERB
           | ADP .adjunction .obl
             | ADP "同", { explanation := "引出比较对象。" }
             | NOUN .obl
-              | PROPN "全国人民代表大会" .nmod => use_term powerOrgans.npcTerm as referenceBody =>
-                  { explanation := "沿用第二条的全国人民代表大会。" }
+              | PROPN "全国人民代表大会" .nmod => use_term powerOrgans.npcTerm as referenceBody
               | DET "每届" .det => model eachCongressTerm : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                   { explanation := "逐届比较全国人大任期。" }
               | NOUN "任期" => use_term termLength.tenureTerm as congressTerm =>

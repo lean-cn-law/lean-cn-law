@@ -16,24 +16,20 @@ formalized_article article73
     | NOUN as routes
       | NOUN
         | NOUN
-          | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as deputyBody =>
-              { explanation := "沿用第二条的全国人民代表大会。" }
+          | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as deputyBody
           | NOUN "代表" =>
-              use_term composition.deputyTerm as deputy =>
-                { explanation := "沿用第五十九条的全国人大代表。" }
+              use_term composition.deputyTerm as deputy
         | ADP .adjunction
           | ADP "在", { explanation := "引出全国人大代表所对应的会期。", value := .term interpellation.deputySession }
           | NOUN
             | VERB .adjunction
-              | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as deputySession =>
-                  { explanation := "沿用第二条的全国人民代表大会。" }
+              | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as deputySession
               | VERB "开会" => model deputySitting := annual.hold => { explanation := "事实是全国人大开会。" }
             | NOUN "期间", { explanation := "期限限于该会议期间。", value := .term interpellation.deputySitting }
       | PUNCT "，"
       | NOUN .conj
         | NOUN
-          | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as memberBody =>
-              { explanation := "沿用第五十七条的全国人大常委会。" }
+          | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as memberBody
           | NOUN "组成人员" =>
               use_term proposal.committeeMemberTerm as member =>
                 { explanation := "承接第七十二条的常委会组成人员。" }

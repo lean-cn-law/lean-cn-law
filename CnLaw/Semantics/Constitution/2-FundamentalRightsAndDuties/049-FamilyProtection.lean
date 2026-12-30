@@ -57,8 +57,7 @@ formalized_article article49
                   { explanation := "夫妻实行，与国家推行是不同的行为。" }
             | NOUN "计划生育" .obj =>
                 use_term populationPolicy.familyPlanningTerm =>
-                  model policy := populationPolicy.policy =>
-                    { explanation := "沿用第二十五条的政策对象。" }
+                  model policy := populationPolicy.policy
           | PART "的", { explanation := "限定义务内容。", value := .term spousalPlanning.practice }
         | NOUN "义务" => model planningDuty : NKind := .duty => { explanation := "未规定具体生育数量或处罚。" }
       , { description := "夫妻双方分别履行，同一证据不得替代另一方。" }
@@ -147,7 +146,7 @@ formalized_article article49
                 model elderly : ObjectId := ⟨"cn.constitution.art49.elderly"⟩ =>
                   { explanation := "老人独立列举，不预设年龄界线。" }
             | PUNCT "、"
-            | NOUN "妇女" .conj => use_term equalLifeRights.womenTerm as women => { explanation := "沿用第四十八条妇女。" }
+            | NOUN "妇女" .conj => use_term equalLifeRights.womenTerm as women
             | CCONJ "和", { explanation := "连接最后两项。" }
             | NOUN "儿童" .conj => use_term protectFamily.childrenTerm as children => { explanation := "与首款儿童同义。" }
     | PUNCT "。"

@@ -13,7 +13,7 @@ formalized_article article86
   retained_from .enacted1982
   where
   | S composition source 86 "1"
-    | PROPN "国务院" .nsubj => use_term identity.cabinetTerm as cabinet => { explanation := "指第八十五条的国务院机关。" }
+    | PROPN "国务院" .nsubj => use_term identity.cabinetTerm as cabinet
     | VERB
       | ADP .adjunction .obl
         | ADP "由", { explanation := "引出下列组成职务。" }
@@ -31,13 +31,11 @@ formalized_article article86
       | NOUN .appos
         , { description := "冒号后列举前面的人员；不可误读为组成动作的直接宾语。", syntaxRef := some `compositionMembers }
         | NOUN "总理" =>
-            model premierSeat : ObjectId := ⟨"cn.office.premier"⟩ =>
-              { explanation := "此处列出国务院组成职务。" }
+            model premierSeat : ObjectId := ⟨"cn.office.premier"⟩
         | PUNCT "，"
         | NOUN .conj
           | NOUN "副总理" =>
-              model viceSeat : ObjectId := ⟨"cn.office.vicePremier"⟩ =>
-                { explanation := "此处列出国务院组成职务。" }
+              model viceSeat : ObjectId := ⟨"cn.office.vicePremier"⟩
           | NOUN .nummod
             | NUM "若干" .nummod =>
                 model viceCardinality : CnLaw.Quantitative.IndefiniteCardinality := .unspecified =>
@@ -48,8 +46,7 @@ formalized_article article86
         | PUNCT "，"
         | NOUN .conj
           | NOUN "国务委员" =>
-              model councillorSeat : ObjectId := ⟨"cn.office.stateCouncillor"⟩ =>
-                { explanation := "此处列出国务院组成职务。" }
+              model councillorSeat : ObjectId := ⟨"cn.office.stateCouncillor"⟩
           | NOUN .nummod
             | NUM "若干" .nummod =>
                 model councillorCardinality : CnLaw.Quantitative.IndefiniteCardinality := .unspecified =>
@@ -66,8 +63,7 @@ formalized_article article86
                 model ministryOwner : CnLaw.Objects.ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.sc_ministry"⟩) =>
                   { explanation := "此职务所归属的实际机关类别。" }
           | NOUN "部长" =>
-              model ministerSeat : ObjectId := ⟨"cn.office.minister"⟩ =>
-                { explanation := "此处列出国务院组成职务。" }
+              model ministerSeat : ObjectId := ⟨"cn.office.minister"⟩
         | PUNCT "，"
         | NOUN .conj
           | NOUN .nmod
@@ -77,19 +73,16 @@ formalized_article article86
                 model commissionOwner : CnLaw.Objects.ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.sc_commission"⟩) =>
                   { explanation := "此职务所归属的实际机关类别。" }
           | NOUN "主任" =>
-              model directorSeat : ObjectId := ⟨"cn.office.commissionDirector"⟩ =>
-                { explanation := "此处列出国务院组成职务。" }
+              model directorSeat : ObjectId := ⟨"cn.office.commissionDirector"⟩
         | PUNCT "，"
         | NOUN "审计长" .conj =>
-            model auditorSeat : ObjectId := ⟨"cn.office.auditorGeneral"⟩ =>
-              { explanation := "此处列出国务院组成职务。" }
+            model auditorSeat : ObjectId := ⟨"cn.office.auditorGeneral"⟩
         | PUNCT "，"
         | NOUN "秘书长" .conj =>
-            model secretarySeat : ObjectId := ⟨"cn.office.secretaryGeneral"⟩ =>
-              { explanation := "此处列出国务院组成职务。" }
+            model secretarySeat : ObjectId := ⟨"cn.office.secretaryGeneral"⟩
     | PUNCT "。"
   | S councilResponsibility source 86 "2"
-    | PROPN "国务院" .nsubj => use_term identity.cabinetTerm as council => { explanation := "指第八十五条的国务院机关。" }
+    | PROPN "国务院" .nsubj => use_term identity.cabinetTerm as council
     | VERB
       | VERB "实行" =>
           model practice : ObjectId := ⟨"cn.constitution.art86.practice"⟩ =>
@@ -136,7 +129,7 @@ formalized_article article86
   | S organizationReservation source 86 "3"
     | NOUN
       | NOUN .adjunction
-        | PROPN "国务院" => use_term identity.cabinetTerm as council => { explanation := "指第八十五条的国务院机关。" }
+        | PROPN "国务院" => use_term identity.cabinetTerm as council
         | PART "的", { explanation := "保留事项属于国务院组织。", value := .term organizationReservation.council }
       | NOUN "组织" =>
           model subject : ObjectId := ⟨"cn.constitution.art86.subject"⟩ =>

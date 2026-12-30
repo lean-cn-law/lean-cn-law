@@ -66,7 +66,7 @@ formalized_article article42
                 model create : ObjectId := ⟨"cn.constitution.art42.create"⟩ =>
                   { explanation := "国家创造就业条件，不预先判定某人已获工作。" }
             | NOUN .obj
-              | NOUN "劳动" .nmod => use_term laborRights.laborTerm => { explanation := "复用本条劳动概念。" }
+              | NOUN "劳动" .nmod => use_term laborRights.laborTerm
               | NOUN "就业" .nmod export_term employmentTerm =>
                   model employment : ObjectId := ⟨"cn.constitution.art42.employment"⟩ =>
                     { explanation := "与就业相关的制度环境，不同于单笔雇佣。" }
@@ -123,7 +123,7 @@ formalized_article article42
                 { explanation := "两个待遇对象共享提高这一措施。" }
           | NOUN .obj
             | NOUN
-              | NOUN "劳动" .nmod => use_term laborRights.laborTerm as rewardedLabor => { explanation := "复用第一款劳动。" }
+              | NOUN "劳动" .nmod => use_term laborRights.laborTerm as rewardedLabor
               | NOUN "报酬" =>
                   model remuneration : ObjectId := ⟨"cn.constitution.art42.remuneration"⟩ =>
                     { explanation := "劳动报酬，独立于福利待遇。" }
@@ -138,7 +138,7 @@ formalized_article article42
         , { description := "两项待遇共有发展生产的前提，分别观察履行。" }
     | PUNCT "。"
   | S capableLabor source 42 "3"
-    | NOUN "劳动" .nsubj => use_term laborRights.laborTerm as coveredLabor => { explanation := "复用第一款的劳动。" }
+    | NOUN "劳动" .nsubj => use_term laborRights.laborTerm as coveredLabor
     | VERB "是" => model capacityAscription : NormativeAscription := .ascribes => { explanation := "把劳动归为适格公民的职责。" }
     | NOUN .obj
       | NOUN .adjunction .nmod

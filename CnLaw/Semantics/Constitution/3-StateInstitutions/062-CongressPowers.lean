@@ -108,12 +108,10 @@ formalized_article article62
                     { explanation := "限定主席与副主席职务所在的国家。" }
               | NOUN
                 | NOUN "主席" =>
-                    model presidentBinding : ObjectId := ⟨"cn.office.president"⟩ =>
-                      { explanation := "该项指明的职位。" }
+                    model presidentBinding : ObjectId := ⟨"cn.office.president"⟩
                 | PUNCT "、"
                 | NOUN "副主席" .conj =>
-                    model vicePresidentBinding : ObjectId := ⟨"cn.office.vicePresident"⟩ =>
-                      { explanation := "该项指明的职位。" }
+                    model vicePresidentBinding : ObjectId := ⟨"cn.office.vicePresident"⟩
           | PUNCT "；"
         | VERB source "1[1].5"
           | PUNCT "（五）"
@@ -140,8 +138,7 @@ formalized_article article62
                       { explanation := "国务院限定总理职务的所属。" }
                 | NOUN
                   | NOUN "总理" =>
-                      model premierBinding : ObjectId := ⟨"cn.office.premier"⟩ =>
-                        { explanation := "该项指明的职位。" }
+                      model premierBinding : ObjectId := ⟨"cn.office.premier"⟩
                 | PART "的"
               | NOUN "人选" export_term candidateTerm =>
                   model premierCandidate : ObjectId := ⟨"cn.constitution.art62.candidateForOffice"⟩ =>
@@ -172,28 +169,22 @@ formalized_article article62
                         { explanation := "国务院限定本分句各并列职务的所属。" }
                 | NOUN
                   | NOUN "副总理" =>
-                      model vicePremierBinding : ObjectId := ⟨"cn.office.vicePremier"⟩ =>
-                        { explanation := "该项指明的职位。" }
+                      model vicePremierBinding : ObjectId := ⟨"cn.office.vicePremier"⟩
                   | PUNCT "、"
                   | NOUN "国务委员" .conj =>
-                      model stateCouncillorBinding : ObjectId := ⟨"cn.office.stateCouncillor"⟩ =>
-                        { explanation := "该项指明的职位。" }
+                      model stateCouncillorBinding : ObjectId := ⟨"cn.office.stateCouncillor"⟩
                   | PUNCT "、"
                   | NOUN "各部部长" .conj =>
-                      model ministerBinding : ObjectId := ⟨"cn.office.minister"⟩ =>
-                        { explanation := "该项指明的职位。" }
+                      model ministerBinding : ObjectId := ⟨"cn.office.minister"⟩
                   | PUNCT "、"
                   | NOUN "各委员会主任" .conj =>
-                      model commissionDirectorBinding : ObjectId := ⟨"cn.office.commissionDirector"⟩ =>
-                        { explanation := "该项指明的职位。" }
+                      model commissionDirectorBinding : ObjectId := ⟨"cn.office.commissionDirector"⟩
                   | PUNCT "、"
                   | NOUN "审计长" .conj =>
-                      model auditorGeneralBinding : ObjectId := ⟨"cn.office.auditorGeneral"⟩ =>
-                        { explanation := "该项指明的职位。" }
+                      model auditorGeneralBinding : ObjectId := ⟨"cn.office.auditorGeneral"⟩
                   | PUNCT "、"
                   | NOUN "秘书长" .conj =>
-                      model secretaryGeneralBinding : ObjectId := ⟨"cn.office.secretaryGeneral"⟩ =>
-                        { explanation := "该项指明的职位。" }
+                      model secretaryGeneralBinding : ObjectId := ⟨"cn.office.secretaryGeneral"⟩
                 | PART "的"
               | NOUN "人选" =>
                   use_term powers.candidateTerm as cabinetCandidate =>
@@ -210,8 +201,7 @@ formalized_article article62
                   model militaryChairInstitution : ObjectId := ⟨"cn-cmc"⟩ =>
                     { explanation := "限定本项选举的主席职务。" }
               | NOUN "主席" =>
-                  model militaryChairBinding : ObjectId := ⟨"cn.office.militaryChair"⟩ =>
-                    { explanation := "该项指明的职位。" }
+                  model militaryChairBinding : ObjectId := ⟨"cn.office.militaryChair"⟩
           | PUNCT "；"
           | VERB .conj
             | ADP .adjunction .advmod
@@ -236,8 +226,7 @@ formalized_article article62
                       { explanation := "限定依提名决定的其他组成人员。" }
                 | NOUN
                   | NOUN "其他组成人员" =>
-                      model militaryMemberBinding : ObjectId := ⟨"cn.office.militaryMember"⟩ =>
-                        { explanation := "该项指明的职位。" }
+                      model militaryMemberBinding : ObjectId := ⟨"cn.office.militaryMember"⟩
                 | PART "的"
               | NOUN "人选" =>
                   use_term powers.candidateTerm as militaryCandidate =>
@@ -254,8 +243,7 @@ formalized_article article62
                   model directorInstitution : ObjectId := ⟨"cn-nsc"⟩ =>
                     { explanation := "识别本项明列职务的机关所属。" }
               | NOUN "主任" =>
-                  model supervisionDirectorOffice : ObjectId := ⟨"cn.office.supervisionDirector"⟩ =>
-                    { explanation := "该项指明的职位。" }
+                  model supervisionDirectorOffice : ObjectId := ⟨"cn.office.supervisionDirector"⟩
           | PUNCT "；"
         | VERB source "1[1].7" retained_from .enacted1982 through .amended2004
             source "1[1].8" retained_from .amended2018
@@ -270,8 +258,7 @@ formalized_article article62
                   model courtInstitution : ObjectId := ⟨"cn-spc"⟩ =>
                     { explanation := "识别本项明列职务的机关所属。" }
               | NOUN "院长" =>
-                  model courtPresidentOffice : ObjectId := ⟨"cn.office.courtPresident"⟩ =>
-                    { explanation := "该项指明的职位。" }
+                  model courtPresidentOffice : ObjectId := ⟨"cn.office.courtPresident"⟩
           | PUNCT "；"
         | VERB source "1[1].8" retained_from .enacted1982 through .amended2004
             source "1[1].9" retained_from .amended2018
@@ -286,8 +273,7 @@ formalized_article article62
                   model procuratorInstitution : ObjectId := ⟨"cn-spp"⟩ =>
                     { explanation := "识别本项明列职务的机关所属。" }
               | NOUN "检察长" =>
-                  model procuratorGeneralOffice : ObjectId := ⟨"cn.office.procuratorGeneral"⟩ =>
-                    { explanation := "该项指明的职位。" }
+                  model procuratorGeneralOffice : ObjectId := ⟨"cn.office.procuratorGeneral"⟩
           | PUNCT "；"
         | VERB source "1[1].9" retained_from .enacted1982 through .amended2004
             source "1[1].10" retained_from .amended2018
@@ -296,12 +282,10 @@ formalized_article article62
           | VERB
             | VERB
               | VERB "审查" =>
-                  model examinePlan : ObjectId := ⟨"cn.action.examine"⟩ =>
-                    { explanation := "本项明列的动作。" }
+                  model examinePlan : ObjectId := ⟨"cn.action.examine"⟩
               | CCONJ "和"
               | VERB "批准" .conj =>
-                  model approvePlan : ObjectId := ⟨"cn.action.approve"⟩ =>
-                    { explanation := "本项明列的动作。" }
+                  model approvePlan : ObjectId := ⟨"cn.action.approve"⟩
             | NOUN .obj
               | NOUN
                 | NOUN .adjunction .nmod
@@ -313,8 +297,7 @@ formalized_article article62
                       model socialDevelopment : ObjectId := ⟨"cn.constitution.art62.socialDevelopment"⟩ =>
                         { explanation := "与国民经济共同限定同一个发展计划。" }
                 | NOUN "计划" =>
-                    model plan : ObjectId := ⟨"cn.subject.developmentPlan"⟩ =>
-                      { explanation := "该并列组的具体事项。" }
+                    model plan : ObjectId := ⟨"cn.subject.developmentPlan"⟩
               | CCONJ "和"
               | NOUN .conj
                 | NOUN .adjunction .nmod
@@ -327,8 +310,7 @@ formalized_article article62
                           { explanation := "报告所载的是计划执行情况，报告与计划分别列举。" }
                   | PART "的"
                 | NOUN "报告" =>
-                    model planReport : ObjectId := ⟨"cn.subject.planExecutionReport"⟩ =>
-                      { explanation := "该并列组的具体事项。" }
+                    model planReport : ObjectId := ⟨"cn.subject.planExecutionReport"⟩
           | PUNCT "；"
         | VERB source "1[1].10" retained_from .enacted1982 through .amended2004
             source "1[1].11" retained_from .amended2018
@@ -337,12 +319,10 @@ formalized_article article62
           | VERB
             | VERB
               | VERB "审查" =>
-                  model examineBudget : ObjectId := ⟨"cn.action.examine"⟩ =>
-                    { explanation := "本项明列的动作。" }
+                  model examineBudget : ObjectId := ⟨"cn.action.examine"⟩
               | CCONJ "和"
               | VERB "批准" .conj =>
-                  model approveBudget : ObjectId := ⟨"cn.action.approve"⟩ =>
-                    { explanation := "本项明列的动作。" }
+                  model approveBudget : ObjectId := ⟨"cn.action.approve"⟩
             | NOUN .obj
               | NOUN .adjunction .nmod
                 , { description := "国家限定预算及其执行情况报告。", adjunctDistribution := .distributive }
@@ -353,8 +333,7 @@ formalized_article article62
                 | PART "的"
               | NOUN
                 | NOUN "预算" =>
-                    model stateBudgetBinding : ObjectId := ⟨"cn.subject.stateBudget"⟩ =>
-                      { explanation := "该并列组的具体事项。" }
+                    model stateBudgetBinding : ObjectId := ⟨"cn.subject.stateBudget"⟩
                 | CCONJ "和"
                 | NOUN .conj
                   | NOUN .adjunction .nmod
@@ -367,8 +346,7 @@ formalized_article article62
                             { explanation := "报告所载的是预算执行情况，报告与预算分别列举。" }
                     | PART "的"
                   | NOUN "报告" =>
-                      model budgetReport : ObjectId := ⟨"cn.subject.budgetExecutionReport"⟩ =>
-                        { explanation := "该并列组的具体事项。" }
+                      model budgetReport : ObjectId := ⟨"cn.subject.budgetExecutionReport"⟩
           | PUNCT "；"
         | VERB source "1[1].11" retained_from .enacted1982 through .amended2004
             source "1[1].12" retained_from .amended2018
@@ -377,12 +355,10 @@ formalized_article article62
           | VERB
             | VERB
               | VERB "改变" =>
-                  model changeBinding : ObjectId := ⟨"cn.action.change"⟩ =>
-                    { explanation := "本项明列的动作。" }
+                  model changeBinding : ObjectId := ⟨"cn.action.change"⟩
               | CCONJ "或者"
               | VERB "撤销" .conj =>
-                  model revokeBinding : ObjectId := ⟨"cn.action.revoke"⟩ =>
-                    { explanation := "本项明列的动作。" }
+                  model revokeBinding : ObjectId := ⟨"cn.action.revoke"⟩
             | NOUN .obj
               | NOUN .adjunction .nmod
                 | PROPN "全国人民代表大会常务委员会" => use_term CongressStatus.standing.npcscTerm as committee =>
@@ -394,8 +370,7 @@ formalized_article article62
                         { explanation := "只按本次受核决定的不适当证据判断，缺证仍为待定。" }
                   | PART "的"
                 | NOUN "决定" =>
-                    model decision : ObjectId := ⟨"cn.subject.standingCommitteeDecision"⟩ =>
-                      { explanation := "该并列组的具体事项。" }
+                    model decision : ObjectId := ⟨"cn.subject.standingCommitteeDecision"⟩
           | PUNCT "；"
         | VERB source "1[1].12" retained_from .enacted1982 through .amended2004
             source "1[1].13" retained_from .amended2018
@@ -403,22 +378,18 @@ formalized_article article62
           | PUNCT "（十三）" retained_from .amended2018
           | VERB
             | VERB "批准" =>
-                model approveDivision : ObjectId := ⟨"cn.action.approve"⟩ =>
-                  { explanation := "本项明列的动作。" }
+                model approveDivision : ObjectId := ⟨"cn.action.approve"⟩
             | NOUN .obj
               | NOUN .adjunction .nmod
                 | NOUN
                   | NOUN "省" =>
-                      model province : ObjectId := ⟨"cn.subject.provinceEstablishment"⟩ =>
-                        { explanation := "该并列组的具体事项。" }
+                      model province : ObjectId := ⟨"cn.subject.provinceEstablishment"⟩
                   | PUNCT "、"
                   | NOUN "自治区" .conj =>
-                      model autonomousRegion : ObjectId := ⟨"cn.subject.autonomousRegionEstablishment"⟩ =>
-                        { explanation := "该并列组的具体事项。" }
+                      model autonomousRegion : ObjectId := ⟨"cn.subject.autonomousRegionEstablishment"⟩
                   | CCONJ "和"
                   | NOUN "直辖市" .conj =>
-                      model municipality : ObjectId := ⟨"cn.subject.municipalityEstablishment"⟩ =>
-                        { explanation := "该并列组的具体事项。" }
+                      model municipality : ObjectId := ⟨"cn.subject.municipalityEstablishment"⟩
                 | PART "的" .case
               | NOUN "建置" =>
                   model divisionEstablishment : ObjectId := ⟨"cn.constitution.art62.divisionEstablishment"⟩ =>
@@ -430,8 +401,7 @@ formalized_article article62
           | PUNCT "（十四）" retained_from .amended2018
           | VERB
             | VERB "决定" =>
-                model decideRegion : ObjectId := ⟨"cn.action.decide"⟩ =>
-                  { explanation := "本项明列的动作。" }
+                model decideRegion : ObjectId := ⟨"cn.action.decide"⟩
             | NOUN .obj
               | NOUN .adjunction .nmod
                 , { description := "特别行政区分别限定设立与制度。", adjunctDistribution := .distributive }
@@ -443,15 +413,13 @@ formalized_article article62
                 | PART "的"
               | NOUN
                 | NOUN "设立" =>
-                    model establishRegion : ObjectId := ⟨"cn.subject.sarEstablishment"⟩ =>
-                      { explanation := "该并列组的具体事项。" }
+                    model establishRegion : ObjectId := ⟨"cn.subject.sarEstablishment"⟩
                 | CCONJ "及"
                 | NOUN .conj
                   | PRON "其" .nmod => model systemOwner := powers.specialRegionKind =>
                       { explanation := "回指本项的特别行政区，与设立共用所指。" }
                   | NOUN "制度" =>
-                      model regionSystem : ObjectId := ⟨"cn.subject.sarSystem"⟩ =>
-                        { explanation := "该并列组的具体事项。" }
+                      model regionSystem : ObjectId := ⟨"cn.subject.sarSystem"⟩
           | PUNCT "；"
         | VERB source "1[1].14" retained_from .enacted1982 through .amended2004
             source "1[1].15" retained_from .amended2018
@@ -459,8 +427,7 @@ formalized_article article62
           | PUNCT "（十五）" retained_from .amended2018
           | VERB
             | VERB "决定" =>
-                model decideWar : ObjectId := ⟨"cn.action.decide"⟩ =>
-                  { explanation := "本项明列的动作。" }
+                model decideWar : ObjectId := ⟨"cn.action.decide"⟩
             | NOUN .obj
               | NOUN .adjunction .nmod
                 | NOUN
@@ -473,8 +440,7 @@ formalized_article article62
                         { explanation := "与战争并列，共同限定本项的决定事项。" }
                 | PART "的"
               | NOUN "问题" =>
-                  model warAndPeaceBinding : ObjectId := ⟨"cn.subject.warAndPeace"⟩ =>
-                    { explanation := "该并列组的具体事项。" }
+                  model warAndPeaceBinding : ObjectId := ⟨"cn.subject.warAndPeace"⟩
           | PUNCT "；"
         | VERB source "1[1].15" retained_from .enacted1982 through .amended2004
             source "1[1].16" retained_from .amended2018

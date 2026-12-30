@@ -16,8 +16,7 @@ formalized_article article59
   where
   | S composition source 59 "1"
       -- 全国人大由本版列明的各类单位选出的代表组成。；本款列名不证明具体选举，也不排除其他法源的独立证据。
-    | PROPN "全国人民代表大会" .nsubj => use_term powerOrgans.npcTerm as congress =>
-        { explanation := "复用第二条的全国人大。" }
+    | PROPN "全国人民代表大会" .nsubj => use_term powerOrgans.npcTerm as congress
     | VERB
       | ADP .adjunction .obl
         | ADP "由", { explanation := "引出组成人员。", value := .term composition.compose }
@@ -91,8 +90,7 @@ formalized_article article59
     | NOUN .nsubj
       | NOUN .adjunction .nmod
         | NOUN
-          | PROPN "全国人民代表大会" .nmod => use_term powerOrgans.npcTerm as congress =>
-              { explanation := "复用第二条的全国人大。" }
+          | PROPN "全国人民代表大会" .nmod => use_term powerOrgans.npcTerm as congress
           | NOUN "代表" => use_term composition.deputyTerm as deputy => { explanation := "本条所称全国人大代表。" }
         | PART "的" .case, { explanation := "全国人大代表限定选举。" }
       | NOUN "选举" export_term electionTerm =>
@@ -112,8 +110,7 @@ formalized_article article59
     | NOUN .nsubj
       | NOUN .adjunction .nmod
         , { description := "", adjunctDistribution := .distributive }
-        | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
-            { explanation := "复用第二条的全国人大。" }
+        | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress
       | NOUN
         | NOUN "代表名额" =>
             model numbers : ObjectId := ⟨"cn.election.deputyQuota"⟩ =>
@@ -126,8 +123,7 @@ formalized_article article59
       | ADP .adjunction .obl
         | ADP "由", { explanation := "法律保留同时适用于两项。" }
         | NOUN "法律" .obl =>
-            use_term constitutionalSupremacy.nationalLawTerm as law =>
-              { explanation := "沿用第五条法律概念。" }
+            use_term constitutionalSupremacy.nationalLawTerm as law
       | VERB "规定" =>
           model prescribe : ObjectId := ⟨"cn.constitution.art59.prescribe"⟩ =>
             { explanation := "不据本条推断实际名额和办法。" }

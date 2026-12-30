@@ -88,6 +88,70 @@ local elab "inspect_rows% " item:articleSentenceSpec : term => do
 local macro "inspect_static% " item:articleSentenceSpec : term =>
   `(changes domain (inspect_rows% $item:articleSentenceSpec))
 
+/- A display-only tail is optional. Compare the complete static grammar,
+payload, names, citation links, exact window and label fields, not merely
+the quotation or an observed Boolean. True scope annotations remain. -/
+private def tailWith := inspect_rows%
+  | S tail source 1 "1"
+    | NOUN "甲" .nsubj => model subject : ObjectId := ⟨"subject"⟩ =>
+        { explanation := "Display only." }
+    | VERB
+      | VERB "有" => model predicate : NormativeAscription := .ascribes =>
+          { explanation := "Display only." }
+      | NOUN "乙" retained_from true => use_term source.name as target =>
+          { explanation := "Display only." }
+      | NOUN "丙" .obj => model first : ObjectId := ⟨"first"⟩ =>
+          model second : LegalModel.PositionId := ⟨"position"⟩ =>
+            { scopeFacets := [⟨"Context","Retained independently."⟩] }
+    | NOUN "丁" => use_term source.other => { explanation := "Display only." }
+
+private def tailWithout := inspect_rows%
+  | S tail source 1 "1"
+    | NOUN "甲" .nsubj => model subject : ObjectId := ⟨"subject"⟩
+    | VERB
+      | VERB "有" => model predicate : NormativeAscription := .ascribes
+      | NOUN "乙" retained_from true => use_term source.name as target
+      | NOUN "丙" .obj => model first : ObjectId := ⟨"first"⟩ =>
+          model second : LegalModel.PositionId := ⟨"position"⟩ =>
+            { scopeFacets := [⟨"Context","Retained independently."⟩] }
+    | NOUN "丁" => use_term source.other
+
+private def completeRows (rows : List Direct.Cell) :=
+  rows.map fun r => (r.row,r.window,r.labels,r.requireLabel)
+
+#guard completeRows tailWith == completeRows tailWithout
+#guard tailWithout.any (fun r => r.row.grammar.facets == [⟨"Context","Retained independently."⟩])
+#guard tailWithout.any (fun r => r.window == some ⟨1,1⟩)
+#guard tailWithout.any (fun r => r.row.grammar.references == [.exported `source.name] &&
+  r.row.names == [`tail.target])
+
+-- The native closed compiler still rejects a nonliteral payload or unknown
+-- actual annotation, even though the final display record is no longer required.
+local elab "invalid_review_tail% " item:articleSentenceSpec : term => do
+  let s := item.raw
+  let owner := s[2].getId
+  let (symbols,readings,_) ← Lower.moduleContext s
+  let ord ← Lean.Elab.Term.elabTerm (← `(domain)) none
+  let (size,ordinal) ← Lower.finiteDomain ord
+  let d : Direct.Domain := ⟨"fixture",size,ordinal,symbols,readings,{}⟩
+  return toExpr (!(Direct.program d owner {} (s[8].getArgs.map fun c => ⟨c⟩)).isOk)
+
+#guard invalid_review_tail%
+  | S tail source 1 "1"
+    | NOUN "甲" => model arbitrary : ObjectId := (by exact ⟨"x"⟩)
+
+#guard invalid_review_tail%
+  | S tail source 1 "1"
+    | NOUN "甲" => model subject : ObjectId := ⟨"subject"⟩ =>
+        { unknownReviewField := true }
+
+run_cmd do
+  let env ← Lean.getEnv
+  for invalid in ["| NOUN \"x\" => model missing : ObjectId :=",
+                  "| NOUN \"x\" => use_term source.name as"] do
+    if (Lean.Parser.runParserCategory env `articleIndentedLine invalid).isOk then
+      throwError "malformed optional tail accepted"
+
 private def table := inspect_static%
   | S sample source 1 "1" model grant
     | NOUN "甲" .nsubj => model member : ObjectId := ⟨"person"⟩ =>

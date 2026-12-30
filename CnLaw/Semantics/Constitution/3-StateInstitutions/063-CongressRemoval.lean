@@ -42,12 +42,10 @@ formalized_article article63
                       { explanation := "主席和副主席所指国家。" }
             | NOUN
               | NOUN "主席" =>
-                  model presidentOffice : ObjectId := ⟨"cn.office.president"⟩ =>
-                    { explanation := "罢免权所列职位。" }
+                  model presidentOffice : ObjectId := ⟨"cn.office.president"⟩
               | PUNCT "、"
               | NOUN "副主席" .conj =>
-                  model vicePresidentOffice : ObjectId := ⟨"cn.office.vicePresident"⟩ =>
-                    { explanation := "罢免权所列职位。" }
+                  model vicePresidentOffice : ObjectId := ⟨"cn.office.vicePresident"⟩
           | PUNCT "；"
         | NOUN source "1[1].2"
           | PUNCT "（二）"
@@ -59,32 +57,25 @@ formalized_article article63
                     { explanation := "本项职务所属国务院。" }
             | NOUN
               | NOUN "总理" =>
-                  model premierOffice : ObjectId := ⟨"cn.office.premier"⟩ =>
-                    { explanation := "罢免权所列职位。" }
+                  model premierOffice : ObjectId := ⟨"cn.office.premier"⟩
               | PUNCT "、"
               | NOUN "副总理" .conj =>
-                  model vicePremierOffice : ObjectId := ⟨"cn.office.vicePremier"⟩ =>
-                    { explanation := "罢免权所列职位。" }
+                  model vicePremierOffice : ObjectId := ⟨"cn.office.vicePremier"⟩
               | PUNCT "、"
               | NOUN "国务委员" .conj =>
-                  model stateCouncillorOffice : ObjectId := ⟨"cn.office.stateCouncillor"⟩ =>
-                    { explanation := "罢免权所列职位。" }
+                  model stateCouncillorOffice : ObjectId := ⟨"cn.office.stateCouncillor"⟩
               | PUNCT "、"
               | NOUN "各部部长" .conj =>
-                  model ministerOffice : ObjectId := ⟨"cn.office.minister"⟩ =>
-                    { explanation := "罢免权所列职位。" }
+                  model ministerOffice : ObjectId := ⟨"cn.office.minister"⟩
               | PUNCT "、"
               | NOUN "各委员会主任" .conj =>
-                  model commissionDirectorOffice : ObjectId := ⟨"cn.office.commissionDirector"⟩ =>
-                    { explanation := "罢免权所列职位。" }
+                  model commissionDirectorOffice : ObjectId := ⟨"cn.office.commissionDirector"⟩
               | PUNCT "、"
               | NOUN "审计长" .conj =>
-                  model auditorGeneralOffice : ObjectId := ⟨"cn.office.auditorGeneral"⟩ =>
-                    { explanation := "罢免权所列职位。" }
+                  model auditorGeneralOffice : ObjectId := ⟨"cn.office.auditorGeneral"⟩
               | PUNCT "、"
               | NOUN "秘书长" .conj =>
-                  model secretaryGeneralOffice : ObjectId := ⟨"cn.office.secretaryGeneral"⟩ =>
-                    { explanation := "罢免权所列职位。" }
+                  model secretaryGeneralOffice : ObjectId := ⟨"cn.office.secretaryGeneral"⟩
           | PUNCT "；"
         | NOUN source "1[1].3"
           | PUNCT "（三）"
@@ -95,8 +86,7 @@ formalized_article article63
                     model militaryChairBody : ObjectId := powers.militaryChairInstitution =>
                       { explanation := "军委主席所属机关。" }
               | NOUN "主席" =>
-                  model militaryChairOffice : ObjectId := ⟨"cn.office.militaryChair"⟩ =>
-                    { explanation := "罢免权所列职位。" }
+                  model militaryChairOffice : ObjectId := ⟨"cn.office.militaryChair"⟩
             | CCONJ "和"
             | NOUN .conj
               | NOUN .adjunction .nmod
@@ -104,8 +94,7 @@ formalized_article article63
                     model militaryMembersBody : ObjectId := powers.militaryChairInstitution =>
                       { explanation := "其他组成人员所属机关。" }
               | NOUN "其他组成人员" =>
-                  model militaryMemberOffice : ObjectId := ⟨"cn.office.militaryMember"⟩ =>
-                    { explanation := "罢免权所列职位。" }
+                  model militaryMemberOffice : ObjectId := ⟨"cn.office.militaryMember"⟩
           | PUNCT "；"
         | NOUN retained_from .amended2018 source "1[1].4"
           | PUNCT "（四）"
@@ -115,8 +104,7 @@ formalized_article article63
                   model supervisionBody : ObjectId := powers.directorInstitution =>
                     { explanation := "监察委主任所属机关。" }
             | NOUN "主任" =>
-                model supervisionDirectorOffice : ObjectId := ⟨"cn.office.supervisionDirector"⟩ =>
-                  { explanation := "罢免权所列职位。" }
+                model supervisionDirectorOffice : ObjectId := ⟨"cn.office.supervisionDirector"⟩
           | PUNCT "；"
         | NOUN source "1[1].4" retained_from .enacted1982 through .amended2004
             source "1[1].5" retained_from .amended2018
@@ -128,8 +116,7 @@ formalized_article article63
                   model courtBody : ObjectId := powers.courtInstitution =>
                     { explanation := "法院院长所属机关。" }
             | NOUN "院长" =>
-                model courtPresidentOffice : ObjectId := ⟨"cn.office.courtPresident"⟩ =>
-                  { explanation := "罢免权所列职位。" }
+                model courtPresidentOffice : ObjectId := ⟨"cn.office.courtPresident"⟩
           | PUNCT "；"
         | NOUN source "1[1].5" retained_from .enacted1982 through .amended2004
             source "1[1].6" retained_from .amended2018
@@ -141,8 +128,7 @@ formalized_article article63
                   model procuratorateBody : ObjectId := powers.procuratorInstitution =>
                     { explanation := "检察长所属机关。" }
             | NOUN "检察长" =>
-                model procuratorGeneralOffice : ObjectId := ⟨"cn.office.procuratorGeneral"⟩ =>
-                  { explanation := "罢免权所列职位。" }
+                model procuratorGeneralOffice : ObjectId := ⟨"cn.office.procuratorGeneral"⟩
           | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.StateInstitution

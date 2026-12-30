@@ -16,8 +16,7 @@ formalized_article article29
   | S armedForcesBelong source 29 "1"
     | NOUN .nsubj
       | NOUN .adjunction
-        | PROPN "中华人民共和国" => use_term stateNature.prcTerm as state =>
-            { explanation := "复用第一条的国家组织身份。" }
+        | PROPN "中华人民共和国" => use_term stateNature.prcTerm as state
         | PART "的", { explanation := "限定武装力量的国家归属。", value := .term armedForcesBelong.state }
       | NOUN use_term complianceDuty.armedForcesTerm
         | ADJ "武装" =>

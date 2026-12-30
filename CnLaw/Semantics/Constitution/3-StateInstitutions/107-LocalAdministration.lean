@@ -118,20 +118,16 @@ formalized_article article107
       | VERB .conj
         | VERB
           | VERB "任免" =>
-              model appoint := StateCouncilPowers.powers.appointRemoveBinding202 =>
-                { explanation := "任免。" }
+              model appoint := StateCouncilPowers.powers.appointRemoveBinding202
           | PUNCT "、"
           | VERB "培训" .conj =>
-              model train := StateCouncilPowers.powers.trainBinding203 =>
-                { explanation := "培训。" }
+              model train := StateCouncilPowers.powers.trainBinding203
           | PUNCT "、"
           | VERB "考核" .conj =>
-              model assess := StateCouncilPowers.powers.assessBinding204 =>
-                { explanation := "考核。" }
+              model assess := StateCouncilPowers.powers.assessBinding204
           | CCONJ "和"
           | VERB "奖惩" .conj =>
-              model discipline := StateCouncilPowers.powers.rewardDisciplineBinding206 =>
-                { explanation := "奖惩。" }
+              model discipline := StateCouncilPowers.powers.rewardDisciplineBinding206
         | NOUN "行政工作人员" .obj =>
             model employees : ObjectId := ⟨"cn.role.administrativeStaff"⟩ =>
               { explanation := "四项行为的共同对象。" }
@@ -200,8 +196,7 @@ formalized_article article107
           | NOUN "省" => model province := divisionOutline.kindProvince => { explanation := "沿用第三十条的省类别。" }
           | PUNCT "、"
           | NOUN "直辖市" .conj =>
-              use_term divisionOutline.municipalityTerm as municipality =>
-                { explanation := "沿用第三十条的直辖市类别。" }
+              use_term divisionOutline.municipalityTerm as municipality
         | PART "的", { explanation := "决定机关所属。", value := .term townshipDivision.government }
       | NOUN "人民政府" =>
           use_term ordinaryLocal.governmentTerm as government =>
@@ -226,8 +221,7 @@ formalized_article article107
                 { explanation := "乡镇建置。" }
           | CCONJ "和"
           | NOUN "区域划分" .conj =>
-              model divide := StateCouncilPowers.powers.territorialDivisionBinding180 =>
-                { explanation := "区域划分。" }
+              model divide := StateCouncilPowers.powers.territorialDivisionBinding180
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.LocalAdministration

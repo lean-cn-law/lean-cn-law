@@ -94,17 +94,16 @@ formalized_article article93
       | DET "每届" .det =>
           model everyCommissionTerm := termLength.eachTerm =>
             { explanation := "逐届适用。" }
-      | NOUN "任期" => use_term termLength.tenureTerm as commissionTerm => { explanation := "同第六十条的任期概念。" }
+      | NOUN "任期" => use_term termLength.tenureTerm as commissionTerm
     | VERB as comparison
       | ADP .adjunction .obl
         | ADP "同", { explanation := "引出任期比较对象。" }
         | NOUN .obl
-          | PROPN "全国人民代表大会" .nmod => use_term powerOrgans.npcTerm as legislature =>
-              { explanation := "沿用第二条的全国人民代表大会。" }
+          | PROPN "全国人民代表大会" .nmod => use_term powerOrgans.npcTerm as legislature
           | DET "每届" .det =>
               model everyLegislativeTerm := termLength.eachTerm =>
                 { explanation := "逐届适用。" }
-          | NOUN "任期" => use_term termLength.tenureTerm as legislativeTerm => { explanation := "同第六十条的任期概念。" }
+          | NOUN "任期" => use_term termLength.tenureTerm as legislativeTerm
       | ADJ "相同" =>
           model equality : NumericComparison true true := .eq =>
             { explanation := "比较两个实际机关任期，不规定同日起止。" }
