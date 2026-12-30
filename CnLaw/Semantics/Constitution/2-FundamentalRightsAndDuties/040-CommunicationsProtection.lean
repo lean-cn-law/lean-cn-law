@@ -302,9 +302,9 @@ private def termUseRights40 : Bool := (show Option Bool from do
     nationalLaw.cursor.objectId.toOption == some law &&
     citation.targetKey == RuleOfLaw.article5.key `constitutionalSupremacy &&
     citation.target.record.site == canonical.record.site).getD false
--- The relative prescription is a subordinate sentence with an expressed
--- law subject and an unexpressed object gap. The same printed text as a
--- verbal phrase cannot authorize borrowing an unrelated subject.
+-- An explicit finite lexical relative and a subordinate sentence can bind
+-- the same expressed legal subject. Neither a changed source tree nor a
+-- wrong-role law occurrence can certify the original legal prescription.
 #guard History.supportedEditions.all fun e => (show Option Bool from do
   let db ← (History.registryFor inputs40).toOption
   let s ← (db.atEdition (article40.key `noCommunicationInterference) e).toOption
@@ -316,16 +316,35 @@ private def termUseRights40 : Bool := (show Option Bool from do
   let [p] ← clause.relativePredications.toOption | none
   guard (p.predicate.id == prescribing.id && p.subject.any (fun a => a.id == source.id && a.objectId.toOption == some law) &&
     p.object.isNone && p.modifiers.isEmpty && p.obliques.isEmpty)
-  let changed := s.record.tree.rows.zipIdx.map fun (row,i) => if i == clause.id then
-    {row with grammar.category := .lex .VERB} else row
-  let tree ← certify changed
-  let override (id : ProvisionId) (epoch : Edition) : Except Failure (CnLaw.Syntax.Static.Record Label Bindings) :=
-    if id == article40.key `noCommunicationInterference && epoch == e then .ok ⟨s.record.site,tree⟩ else db.record id epoch
-  let modified : Registry Edition := {db with record := override}
-  let selected ← (modified.atEdition (article40.key `noCommunicationInterference) e).toOption
-  let bad ← Cursor.at? selected clause.id
-  return tree.index.text == s.record.tree.index.text && !validate s s.record.site changed &&
-    bad.relativePredications.toOption.isNone).getD false
+  for wrongRole in [false,true] do
+    let changed := s.record.tree.rows.zipIdx.map fun (row,i) =>
+      if i == clause.id then {row with grammar.category := .lex .VERB}
+      else if wrongRole && i == source.id then {row with grammar.dependency := some .obj}
+      else row
+    let tree ← certify changed
+    guard (tree.index.text == s.record.tree.index.text && !validate s s.record.site changed)
+    let override (id : ProvisionId) (epoch : Edition) : Except Failure (CnLaw.Syntax.Static.Record Label Bindings) :=
+      if id == article40.key `noCommunicationInterference && epoch == e then .ok ⟨s.record.site,tree⟩ else db.record id epoch
+    let modified : Registry Edition := {db with record := override}
+    let selected ← (modified.atEdition (article40.key `noCommunicationInterference) e).toOption
+    let relative ← Cursor.at? selected clause.id
+    let [actual] ← relative.relativePredications.toOption | none
+    guard (actual.predicate.id == prescribing.id && actual.modifiers.isEmpty && actual.obliques.isEmpty)
+    let operation ← (query selected `noCommunicationInterference.inspection).toOption
+    let conduct ← (operation.cursor.predicateContentFor none).toOption
+    let procedureNode ← (query selected `noCommunicationInterference.procedure).toOption
+    let basis ← conduct.obliques.find? (fun scope => scope.node.start ≤ procedureNode.id && procedureNode.id ≤ scope.id)
+    if wrongRole then
+      guard (actual.subject.isNone && actual.object.any (fun a => a.id == source.id && a.objectId.toOption == some law))
+      guard ((conduct.procedureDemand basis ()).toOption.isNone)
+    else
+      guard (actual.subject.any (fun a => a.id == source.id && a.objectId.toOption == some law) && actual.object.isNone)
+      let demand ← (conduct.procedureDemand basis ()).toOption
+      let .procedureCompliance evidence := demand.role | none
+      guard (evidence.procedure.occurrence == procedureNode.id &&
+        evidence.prescription.subject.any (fun a => a.occurrence == source.id && a.identity == law) &&
+        evidence.prescription.predicate.identity == some prescription)
+  return true).getD false
 
 private structure CommunicationDemands40 where
   scope : ConditionScope FactStatus
