@@ -1,0 +1,7 @@
+[
+  {"law_id": "cn_08_001", "article": "202", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.RefusingTaxPaymentCrime", "theorem": "CnLaw.Semantics.CriminalRefusingTaxPayment.art202_elements_iff"},
+  {"law_id": "cn_08_001", "article": "202", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.RefusingTaxPaymentCrime", "theorem": "CnLaw.Semantics.CriminalRefusingTaxPayment.art202_penalty_tiers_iff"},
+  {"law_id": "cn_08_001", "article": "202", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.RefusingTaxPaymentCrime", "theorem": "CnLaw.Semantics.CriminalRefusingTaxPayment.art202_basic_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "202", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.RefusingTaxPaymentCrime", "theorem": "CnLaw.Semantics.CriminalRefusingTaxPayment.art202_serious_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "202", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.RefusingTaxPaymentCrime", "theorem": "CnLaw.Semantics.CriminalRefusingTaxPayment.art202_fine_range_iff"}
+]
