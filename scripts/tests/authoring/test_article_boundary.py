@@ -436,6 +436,50 @@ end FixtureCheck
             self.assertEqual(stage_error.count("redundant ClauseTree.word wrapper"), 2, stage_error)
             self.assertIn("keep the edition range and inherit the relation with []", stage_error)
 
+    def test_explicit_case_marker_uses_only_actual_qualifying_phrase(self):
+        # Exact parser and strict gate. A typed structural case word is not
+        # a free semantic payload, and cannot license bare content or a
+        # second/detached/mis-role occurrence. The source spelling is unchanged.
+        prefix = ('import CnLaw.Kernel.Syntax.Article\n'
+                  'formalized_article grammarCase retained_from .enacted1982 where\n'
+                  '  | S sample source 1 "1"\n'
+                  '    | NOUN\n')
+        legal = ('      | NOUN .adjunction .nmod\n'
+                 '        | NOUN "head"\n'
+                 '        | PART "marker" .case\n'
+                 '      | NOUN "target"\n')
+        variants = {
+            "valid": (legal, []),
+            "wrongRole": (legal.replace('"marker" .case', '"marker" .obj'), ["marker"]),
+            "ordinary": (legal.replace('.adjunction .nmod', '.nmod'), ["marker"]),
+            "duplicate": (legal.replace('        | PART "marker" .case\n',
+                '        | PART "marker" .case\n        | PART "other" .case\n'), ["marker", "other"]),
+            "foreign": (legal.replace('        | PART "marker" .case\n',
+                '      | PART "marker" .case\n'), ["marker"]),
+            "noHead": (legal.replace('        | NOUN "head"\n', ''), ["marker"]),
+        }
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            fields = {}
+            for label, (text, expected) in variants.items():
+                file = root / f"{label}.lean"
+                file.write_text(prefix + text, encoding="utf8", newline="\n")
+                fields[str(file)] = expected
+            manifest = root / "files.txt"
+            manifest.write_text("\n".join(fields), encoding="utf8")
+            parsed = run_article_layer_parser(manifest, os.environ, include_style=True)
+            self.assertEqual(parsed.returncode, 0, parsed.stdout + parsed.stderr)
+            docs = json.loads(parsed.stdout)
+            for file, expected in fields.items():
+                document = docs[file]
+                self.assertFalse(document["parseError"], document)
+                issues = check_article_style.findings(document)
+                spelling = [row["text"] for row in issues if row["kind"] == "spelling-only"]
+                self.assertIn("target", spelling)
+                if Path(file).stem != "noHead":
+                    self.assertIn("head", spelling)
+                self.assertEqual([word for word in spelling if word in {"marker", "other"}], expected)
+
     def test_model_advisories_are_separate_from_style_failures(self):
         with tempfile.TemporaryDirectory() as folder:
             directory = Path(folder)
