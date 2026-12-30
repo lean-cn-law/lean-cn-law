@@ -1,0 +1,98 @@
+[
+  {
+    "law_id": "cn_04_029",
+    "article": "46",
+    "module": "CnLaw.Semantics.Administrative.VocationalEducation.ProfessionalCourseTeachers",
+    "theorem": "CnLaw.Semantics.Administrative.VocationalEducation.ProfessionalCourseTeachers.systems_required"
+  },
+  {
+    "law_id": "cn_04_029",
+    "article": "46",
+    "module": "CnLaw.Semantics.Administrative.VocationalEducation.ProfessionalCourseTeachers",
+    "theorem": "CnLaw.Semantics.Administrative.VocationalEducation.ProfessionalCourseTeachers.preparation_iff"
+  },
+  {
+    "law_id": "cn_04_029",
+    "article": "46",
+    "module": "CnLaw.Semantics.Administrative.VocationalEducation.ProfessionalCourseTeachers",
+    "theorem": "CnLaw.Semantics.Administrative.VocationalEducation.ProfessionalCourseTeachers.teaching_gap_iff"
+  },
+  {
+    "law_id": "cn_04_029",
+    "article": "46",
+    "module": "CnLaw.Semantics.Administrative.VocationalEducation.ProfessionalCourseTeachers",
+    "theorem": "CnLaw.Semantics.Administrative.VocationalEducation.ProfessionalCourseTeachers.practice_instructor"
+  },
+  {
+    "law_id": "cn_04_029",
+    "article": "46",
+    "module": "CnLaw.Semantics.Administrative.VocationalEducation.ProfessionalCourseTeachers",
+    "theorem": "CnLaw.Semantics.Administrative.VocationalEducation.ProfessionalCourseTeachers.trained_candidate_iff"
+  },
+  {
+    "law_id": "cn_04_029",
+    "article": "46",
+    "module": "CnLaw.Semantics.Administrative.VocationalEducation.ProfessionalCourseTeachers",
+    "theorem": "CnLaw.Semantics.Administrative.VocationalEducation.ProfessionalCourseTeachers.course_route_iff"
+  },
+  {
+    "law_id": "cn_04_029",
+    "article": "46",
+    "module": "CnLaw.Semantics.Administrative.VocationalEducation.ProfessionalCourseTeachers",
+    "theorem": "CnLaw.Semantics.Administrative.VocationalEducation.ProfessionalCourseTeachers.part_time_still_requires_preparation"
+  },
+  {
+    "law_id": "cn_04_029",
+    "article": "46",
+    "module": "CnLaw.Semantics.Administrative.VocationalEducation.ProfessionalCourseTeachers",
+    "theorem": "CnLaw.Semantics.Administrative.VocationalEducation.ProfessionalCourseTeachers.title_route_iff"
+  },
+  {
+    "law_id": "cn_04_029",
+    "article": "46",
+    "module": "CnLaw.Semantics.Administrative.VocationalEducation.ProfessionalCourseTeachers",
+    "theorem": "CnLaw.Semantics.Administrative.VocationalEducation.ProfessionalCourseTeachers.distinct_credentials"
+  },
+  {
+    "law_id": "cn_04_029",
+    "article": "46",
+    "module": "CnLaw.Semantics.Administrative.VocationalEducation.ProfessionalCourseTeachers",
+    "theorem": "CnLaw.Semantics.Administrative.VocationalEducation.ProfessionalCourseTeachers.discretion_iff"
+  },
+  {
+    "law_id": "cn_04_029",
+    "article": "46",
+    "module": "CnLaw.Semantics.Administrative.VocationalEducation.ProfessionalCourseTeachers",
+    "theorem": "CnLaw.Semantics.Administrative.VocationalEducation.ProfessionalCourseTeachers.no_automatic_qualification"
+  },
+  {
+    "law_id": "cn_04_029",
+    "article": "47",
+    "module": "CnLaw.Semantics.Administrative.VocationalEducation.ProfessionalCourseTeachers",
+    "theorem": "CnLaw.Semantics.Administrative.VocationalEducation.ProfessionalCourseTeachers.encouraged_iff"
+  },
+  {
+    "law_id": "cn_04_029",
+    "article": "47",
+    "module": "CnLaw.Semantics.Administrative.VocationalEducation.ProfessionalCourseTeachers",
+    "theorem": "CnLaw.Semantics.Administrative.VocationalEducation.ProfessionalCourseTeachers.encouragement_excluded"
+  },
+  {
+    "law_id": "cn_04_029",
+    "article": "47",
+    "module": "CnLaw.Semantics.Administrative.VocationalEducation.ProfessionalCourseTeachers",
+    "theorem": "CnLaw.Semantics.Administrative.VocationalEducation.ProfessionalCourseTeachers.open_examples"
+  },
+  {
+    "law_id": "cn_04_029",
+    "article": "47",
+    "module": "CnLaw.Semantics.Administrative.VocationalEducation.ProfessionalCourseTeachers",
+    "theorem": "CnLaw.Semantics.Administrative.VocationalEducation.ProfessionalCourseTeachers.studio_not_teaching"
+  },
+  {
+    "law_id": "cn_04_029",
+    "article": "46",
+    "module": "CnLaw.Semantics.Administrative.VocationalEducation.ProfessionalCourseTeachers",
+    "theorem": "CnLaw.Semantics.Administrative.VocationalEducation.ProfessionalCourseTeachers.vocational_sources"
+  }
+]

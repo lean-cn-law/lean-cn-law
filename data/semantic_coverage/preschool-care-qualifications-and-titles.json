@@ -1,0 +1,98 @@
+[
+  {
+    "law_id": "cn_04_080",
+    "article": "39",
+    "module": "CnLaw.Semantics.Administrative.Preschool.CareQualificationsAndTitles",
+    "theorem": "CnLaw.Semantics.Administrative.Preschool.CareQualificationsAndTitles.childcare_gap_iff"
+  },
+  {
+    "law_id": "cn_04_080",
+    "article": "39",
+    "module": "CnLaw.Semantics.Administrative.Preschool.CareQualificationsAndTitles",
+    "theorem": "CnLaw.Semantics.Administrative.Preschool.CareQualificationsAndTitles.listed_post_iff"
+  },
+  {
+    "law_id": "cn_04_080",
+    "article": "39",
+    "module": "CnLaw.Semantics.Administrative.Preschool.CareQualificationsAndTitles",
+    "theorem": "CnLaw.Semantics.Administrative.Preschool.CareQualificationsAndTitles.clinical_subset"
+  },
+  {
+    "law_id": "cn_04_080",
+    "article": "39",
+    "module": "CnLaw.Semantics.Administrative.Preschool.CareQualificationsAndTitles",
+    "theorem": "CnLaw.Semantics.Administrative.Preschool.CareQualificationsAndTitles.license_gap_iff"
+  },
+  {
+    "law_id": "cn_04_080",
+    "article": "39",
+    "module": "CnLaw.Semantics.Administrative.Preschool.CareQualificationsAndTitles",
+    "theorem": "CnLaw.Semantics.Administrative.Preschool.CareQualificationsAndTitles.license_gap_excluded"
+  },
+  {
+    "law_id": "cn_04_080",
+    "article": "39",
+    "module": "CnLaw.Semantics.Administrative.Preschool.CareQualificationsAndTitles",
+    "theorem": "CnLaw.Semantics.Administrative.Preschool.CareQualificationsAndTitles.cannot_swap_licenses"
+  },
+  {
+    "law_id": "cn_04_080",
+    "article": "39",
+    "module": "CnLaw.Semantics.Administrative.Preschool.CareQualificationsAndTitles",
+    "theorem": "CnLaw.Semantics.Administrative.Preschool.CareQualificationsAndTitles.aide_gap_iff"
+  },
+  {
+    "law_id": "cn_04_080",
+    "article": "39",
+    "module": "CnLaw.Semantics.Administrative.Preschool.CareQualificationsAndTitles",
+    "theorem": "CnLaw.Semantics.Administrative.Preschool.CareQualificationsAndTitles.different_training"
+  },
+  {
+    "law_id": "cn_04_080",
+    "article": "39",
+    "module": "CnLaw.Semantics.Administrative.Preschool.CareQualificationsAndTitles",
+    "theorem": "CnLaw.Semantics.Administrative.Preschool.CareQualificationsAndTitles.referral_gap_iff"
+  },
+  {
+    "law_id": "cn_04_080",
+    "article": "40",
+    "module": "CnLaw.Semantics.Administrative.Preschool.CareQualificationsAndTitles",
+    "theorem": "CnLaw.Semantics.Administrative.Preschool.CareQualificationsAndTitles.teacher_grade_iff"
+  },
+  {
+    "law_id": "cn_04_080",
+    "article": "40",
+    "module": "CnLaw.Semantics.Administrative.Preschool.CareQualificationsAndTitles",
+    "theorem": "CnLaw.Semantics.Administrative.Preschool.CareQualificationsAndTitles.standard_gap_iff"
+  },
+  {
+    "law_id": "cn_04_080",
+    "article": "40",
+    "module": "CnLaw.Semantics.Administrative.Preschool.CareQualificationsAndTitles",
+    "theorem": "CnLaw.Semantics.Administrative.Preschool.CareQualificationsAndTitles.clinical_scope_iff"
+  },
+  {
+    "law_id": "cn_04_080",
+    "article": "40",
+    "module": "CnLaw.Semantics.Administrative.Preschool.CareQualificationsAndTitles",
+    "theorem": "CnLaw.Semantics.Administrative.Preschool.CareQualificationsAndTitles.aide_outside_clinical"
+  },
+  {
+    "law_id": "cn_04_080",
+    "article": "40",
+    "module": "CnLaw.Semantics.Administrative.Preschool.CareQualificationsAndTitles",
+    "theorem": "CnLaw.Semantics.Administrative.Preschool.CareQualificationsAndTitles.review_gap_iff"
+  },
+  {
+    "law_id": "cn_04_080",
+    "article": "40",
+    "module": "CnLaw.Semantics.Administrative.Preschool.CareQualificationsAndTitles",
+    "theorem": "CnLaw.Semantics.Administrative.Preschool.CareQualificationsAndTitles.review_not_licensure"
+  },
+  {
+    "law_id": "cn_04_080",
+    "article": "39",
+    "module": "CnLaw.Semantics.Administrative.Preschool.CareQualificationsAndTitles",
+    "theorem": "CnLaw.Semantics.Administrative.Preschool.CareQualificationsAndTitles.care_sources"
+  }
+]

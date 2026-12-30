@@ -5,6 +5,7 @@ import CnLaw.Semantics.Social.EmploymentPromotion.EqualRecruitment
 import CnLaw.Semantics.Social.EmploymentPromotion.AgencyLiability
 import CnLaw.Semantics.Social.EmploymentPromotion.Services
 import CnLaw.Semantics.Social.EmploymentPromotion.AgencySanctions
+import CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices
 import CnLawNational.N.Social.S019
 import CnLawNational.S.Social.S019
 
@@ -42,6 +43,22 @@ def NormSemanticsPilot.snapshot_cn_06_019 : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_06_019","2015-04-24",35,0,"2","公共就业服务机构应当不断提高服务的质量和效率"],"owners":["CnLaw.Semantics.Social.EmploymentPromotion.Services"],"spans":[[0,22]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_06_019","2015-04-24",35,0,"3","公共就业服务经费纳入同级财政预算。"],"owners":["CnLaw.Semantics.Social.EmploymentPromotion.Services"],"spans":[[0,16]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_019","2015-04-24",36,0,"1","县级以上地方人民政府对职业中介机构提供公益性就业服务的，按照规定给予补贴。"],"owners":["CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices"],"spans":[[0,36]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_019","2015-04-24",36,0,"2","国家鼓励社会各界为公益性就业服务提供捐赠、资助。"],"owners":["CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices"],"spans":[[0,23]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_019","2015-04-24",37,0,"1","地方各级人民政府和有关部门不得举办或者与他人联合举办经营性的职业中介机构。"],"owners":["CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices"],"spans":[[0,36]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_019","2015-04-24",37,0,"2","地方各级人民政府和有关部门、公共就业服务机构举办的招聘会，不得向劳动者收取费用。"],"owners":["CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices"],"spans":[[0,39]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_019","2015-04-24",38,0,"1","县级以上人民政府和有关部门加强对职业中介机构的管理，鼓励其提高服务质量，发挥其在促进就业中的作用。"],"owners":["CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices"],"spans":[[0,48]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_019","2015-04-24",39,0,"1","从事职业中介活动，应当遵循合法、诚实信用、公平、公开的原则。"],"owners":["CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices"],"spans":[[0,29]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_019","2015-04-24",39,0,"2","用人单位通过职业中介机构招用人员，应当如实向职业中介机构提供岗位需求信息。"],"owners":["CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices"],"spans":[[0,36]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_019","2015-04-24",39,0,"3","禁止任何组织或者个人利用职业中介活动侵害劳动者的合法权益。"],"owners":["CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices"],"spans":[[0,28]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_06_019","2015-04-24",40,0,"1","设立职业中介机构应当具备下列条件："],"owners":["CnLaw.Semantics.Social.EmploymentPromotion.Services"],"spans":[[0,16]],"unmappedClauses":[]}
 
@@ -365,6 +382,70 @@ def NormSemanticsPilot.snapshot_cn_06_019 : CnLawNormVerify.Snapshot :=
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.EmploymentPromotion.AgencySanctions.art65Clauses
     CnLaw.Semantics.EmploymentPromotion.AgencySanctions.art65Projection
+    NormSemanticsPilot.snapshot_cn_06_019)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices","key":["cn_06_019","2015-04-24",39,0,"1","从事职业中介活动，应当遵循合法、诚实信用、公平、公开的原则。","List CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices.AgencyRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices.principlesClause
+    CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices.principlesProjection
+    NormSemanticsPilot.snapshot_cn_06_019)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices","key":["cn_06_019","2015-04-24",37,0,"2","地方各级人民政府和有关部门、公共就业服务机构举办的招聘会，不得向劳动者收取费用。","List CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices.AgencyRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices.fairClause
+    CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices.fairProjection
+    NormSemanticsPilot.snapshot_cn_06_019)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices","key":["cn_06_019","2015-04-24",36,0,"1","县级以上地方人民政府对职业中介机构提供公益性就业服务的，按照规定给予补贴。","List CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices.AgencyRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices.subsidyClause
+    CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices.subsidyProjection
+    NormSemanticsPilot.snapshot_cn_06_019)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices","key":["cn_06_019","2015-04-24",36,0,"2","国家鼓励社会各界为公益性就业服务提供捐赠、资助。","List CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices.AgencyRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices.donationClause
+    CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices.donationProjection
+    NormSemanticsPilot.snapshot_cn_06_019)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices","key":["cn_06_019","2015-04-24",37,0,"1","地方各级人民政府和有关部门不得举办或者与他人联合举办经营性的职业中介机构。","List CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices.AgencyRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices.foundingClause
+    CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices.foundingProjection
+    NormSemanticsPilot.snapshot_cn_06_019)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices","key":["cn_06_019","2015-04-24",39,0,"3","禁止任何组织或者个人利用职业中介活动侵害劳动者的合法权益。","List CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices.AgencyRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices.harmClause
+    CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices.harmProjection
+    NormSemanticsPilot.snapshot_cn_06_019)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices","key":["cn_06_019","2015-04-24",39,0,"2","用人单位通过职业中介机构招用人员，应当如实向职业中介机构提供岗位需求信息。","List CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices.AgencyRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices.vacancyClause
+    CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices.vacancyProjection
+    NormSemanticsPilot.snapshot_cn_06_019)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices","key":["cn_06_019","2015-04-24",38,0,"1","县级以上人民政府和有关部门加强对职业中介机构的管理，鼓励其提高服务质量，发挥其在促进就业中的作用。","List CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices.AgencyRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices.oversightClause
+    CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices.oversightProjection
     NormSemanticsPilot.snapshot_cn_06_019)
 
 #guard (fun results : List Bool => !results.isEmpty && results.all id)

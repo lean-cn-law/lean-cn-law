@@ -1,0 +1,5 @@
+[
+  {"law_id": "cn_08_001", "article": "325", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.SellingGiftingCulturalRelicsAbroadCrime", "theorem": "CnLaw.Semantics.CriminalSellingGiftingCulturalRelicsAbroad.art325_elements_iff"},
+  {"law_id": "cn_08_001", "article": "325", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.SellingGiftingCulturalRelicsAbroadCrime", "theorem": "CnLaw.Semantics.CriminalSellingGiftingCulturalRelicsAbroad.art325_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "325", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.SellingGiftingCulturalRelicsAbroadCrime", "theorem": "CnLaw.Semantics.CriminalSellingGiftingCulturalRelicsAbroad.art325_unit_crime_iff"}
+]

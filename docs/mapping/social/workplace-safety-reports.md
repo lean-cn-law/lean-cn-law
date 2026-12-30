@@ -21,3 +21,14 @@
 **第 69 条待法学复核。** 联合检查中无需分别检查，却发现应交未参检部门处理的问题。把“发现”引出的条件独立理解，移送和留档义务成立。把分号后的分别检查前提延伸到移送，该项不触发。[江城区应急管理局的学习材料](https://www.jiangcheng.gov.cn/yjjcyjgl/gkmlpt/content/0/618/post_618596.html)把移送放在分别检查下讲解，未明确排除联合检查。模型保留两项结果，不认定存在立法缺陷，也不推定禁止移送。
 
 仅核表列环节。一般检查记录内容、整改签字与督促、公益诉讼、具体管辖、及时性标准、有功认定和奖励办法均不在证明范围。第 70 条的强制措施见[既有专题](workplace-safety-duties.md)。
+### 第 74 条报告/举报权利事由与第 76 条奖励条件的跨条模型对照
+
+模块末尾 `ReportRightAndRewardBridge` 段对照 `publicGround`（第 74 条第 1 款一般报告/举报权利事由，`.established` 表示隐患或违法事由至少一项成立，原模型结论明确「不要求隐患重大」）与 `rewardGround`（第 76 条第 1 款奖励条件，`(majorReport.or violationTip).and merit` 结构，额外要求有功槽 `b`）。第 74 条模型 `scopeNote` 明确「仅查权利事由，不认定举报属实、已受理或享有奖励」，本组定理把这一边界提升为全称可证命题。
+
+10 条纯定理直接引用两个既有模型的 `expected`（零新增导入、零辅助函数、不改既有模型/定义/投影、不动覆盖分片或生成文件），覆盖全部 27 组三值输入（公式先经 Python 按强克莱尼语义枚举断言，再由 Lean `decide` 证成）：
+
+- 展开与三态充要：`bridge_pg_reduce`、`bridge_rg_reduce`、`bridge_pg_established_and_negated_iff`、`bridge_rg_established_and_negated_iff`、`bridge_rg_undetermined_iff`。
+- 跨模型结构与单调关系：`bridge_rg_eq_pg_and_b`（奖励输出 = 权利事由输出与 `b` 的合取）、`bridge_rg_established_implies_pg_established`（奖励成立蕴含权利事由成立）。
+- 防误读与待核边界：`bridge_pg_established_rg_negated_iff`（权利事由成立而奖励否定 iff `b = .negated`）、`bridge_pg_established_rg_undetermined_iff`（权利事由成立而奖励待核 iff `b = .undetermined`）、`bridge_pg_undetermined_rg_not_established`（权利事由待核时奖励绝不判成立）。下游不能把「有权报告或举报」直接等同于「满足奖励条件」。
+
+口径披露：共享变量 `x`、`y` 只数学对齐两模型的第 1、2 参数槽，**不主张第 74 条「事故隐患」与第 76 条「重大事故隐患」外延相同**（后者窄于前者，`publicGround` 原模型 `conclusion` 也明确不要求重大），亦不主张「存在违法行为」与「举报违法行为的事实槽」法律事实自动同一；`b` 仅进入 `rewardGround` 作 `merit` 有功条件槽，第 74 条模型完全不读取 `b`。两模型版别键均为 `2021-09-01`。

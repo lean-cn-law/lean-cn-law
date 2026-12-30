@@ -35,3 +35,17 @@
 - **函数体与三态双充要**：`bridge_general_bar_reduce` 给出 `generalBar` 显式展开；`bridge_stop_established_and_negated_iff` 给出 `stop` 成立（未检无结果或已检不合格）与否定（已检且合格）的双充要；`bridge_general_bar_undetermined_iff` 与 `bridge_stop_undetermined_iff` 分别给出两模型输出 `.undetermined` 的全称充要条件，清楚展示两模型产生待核的输入集合不同。
 - **同值输入代入的全域关系（9 组中 8 组一致、唯一分歧格）**：把同一对三值输入 `(x, p)` 同时传给两模型时，`bridge_aligned_first_arg_eq_iff` 证明两者相等当且仅当 `x ≠ .negated` 或 `p ≠ .undetermined`；`bridge_aligned_established_first_arg_eq`（首参均 `.established` 时恒等）与 `bridge_aligned_pending_first_arg_eq`（首参均 `.undetermined` 时恒同给待核）覆盖非分歧支；`bridge_negated_first_arg_ne_iff` 证明首参均 `.negated` 时恰在 `p = .undetermined` 时不等，`bridge_sole_divergence_witness` 给出该唯一格的闭式见证（`generalBar` 得待核、`stop` 得禁令命中且两者严格不等）。
 - **级联误用警示**：`bridge_reverse_misfeed_output_as_gate` 证明若把 `stop` 对「未检且结果待核」输出的 `.established`（此处含义是「禁用命中」）不加转换地当作 `generalBar` 的主体门控参数传入，会意外满足 `generalBar` 的 `u = .established` 门控（被误当作「从业人员身份确认成立」），使结果变成 `p.not`。下游组合调用两模型时必须显式写明各参数来自哪个事实字段，不能把输出的布尔/三态命中标志直接串到另一模型的主体门控或检验事实槽上。
+
+### 适用主体域对照：第 21 条培训计划职责与第 27 条知识能力要求（10 条纯定理）
+
+模块末尾 `TrainingPlanCompetenceScopeBridge` 段对照 `trainingPlan`（第 21 条第 1 款第 3 项，主体门控 `chief` 确认时取制定与实施两槽合取）与 `safetyCompetence`（第 27 条第 1 款，原模型结论为「任一身份成立即核两方面是否均相应」，即被核验个人身份属于主要负责人 `c` 或安全生产管理人员 `m` 即进入适用域，再取知识、能力两槽合取）。两个门控不通过时模型都返回 `.undetermined`（不作该主体的个案判断），但两个条款的适用主体域不同：前者仅限主要负责人，后者覆盖主要负责人或安全生产管理人员。
+
+核心防误读结论：在相同后两输入槽对照下，第 21 条模型判成立与判否定都分别蕴含第 27 条模型判成立与判否定；反向不成立——当主要负责人门控未确认（`c ≠ .established`）而安管人员身份确认（`m = .established`）时，第 27 条模型仍可判成立或判否定，而第 21 条模型因不在主体适用域保守返回 `.undetermined`。因此「某人作为安管人员核验符合第 27 条」不能推导出「该人履行了第 21 条主要负责人专属培训计划职责」，反之第 21 条判否定也不代表第 27 条之外的适用域关系。
+
+10 条纯定理覆盖全部 `3^4 = 81` 组三值输入（公式先经 Python 按强克莱尼语义全域断言，再由 Lean `cases ... <;> decide` 证成；零新增导入、零辅助函数、不改既有模型或投影）：
+
+- 展开与双充要：`bridge_tp_reduce`、`bridge_sc_reduce`、`bridge_tp_established_and_negated_iff`、`bridge_sc_established_and_negated_iff`。
+- 同向蕴含：`bridge_tp_established_implies_sc_established`、`bridge_tp_negated_implies_sc_negated`。
+- 精确分歧与相等充要：`bridge_sc_established_tp_undetermined_iff`、`bridge_sc_negated_tp_undetermined_iff`、`bridge_tp_sc_outputs_equal_iff`、`bridge_tp_sc_both_established_iff`。
+
+口径披露：共享参数 `c` 是两个模型同一维度的主要负责人身份槽；`m` 仅进入第 27 条模型作安全生产管理人员身份门控槽；`x`、`y` 仅数学对齐两模型的第 2、3 参数槽（分别为制定/实施与知识/能力），不主张两类履职事实相同。两模型版别键均为 `2021-09-01`，`safetyCompetence` 的门控解释遵循原模型 `conclusion`（个体身份归属适用对象），不改写第 27 条原文「主要负责人和安全生产管理人员」的并列法条表述。

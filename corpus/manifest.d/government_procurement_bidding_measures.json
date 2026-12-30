@@ -1,0 +1,20 @@
+{
+  "id": "government_procurement_bidding_measures",
+  "department": "Economic",
+  "local_file": "corpus/government_procurement_bidding_measures.md",
+  "lawrefbook_path": "",
+  "china_law_path": "",
+  "source_url": "https://www.mof.gov.cn/gp/xxgkml/tfs/201707/t20170718_2652766.htm",
+  "title_zh": "政府采购货物和服务招标投标管理办法",
+  "title_en": "Measures for the Administration of Tendering and Bidding of Goods and Services for Government Procurement",
+  "norm_level": "departmentalRule",
+  "enacted_date": "2017-07-11",
+  "amended_date": "2017-07-11",
+  "effective_date": "2017-10-01",
+  "expected_start_article": 1,
+  "parent_law_id": null,
+  "sha256": "d9109db6aad654e473b5756ee7d12904d5e4826b08a3a036e0504d320eef1543",
+  "bytes": 40539,
+  "lines": 568,
+  "document_number": "财政部令第87号"
+}

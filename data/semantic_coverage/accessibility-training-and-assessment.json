@@ -1,0 +1,86 @@
+[
+  {
+    "law_id": "cn_06_029",
+    "article": "55",
+    "module": "CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment",
+    "theorem": "CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment.mechanism_iff"
+  },
+  {
+    "law_id": "cn_06_029",
+    "article": "55",
+    "module": "CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment",
+    "theorem": "CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment.education_support_iff"
+  },
+  {
+    "law_id": "cn_06_029",
+    "article": "55",
+    "module": "CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment",
+    "theorem": "CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment.education_support_excluded"
+  },
+  {
+    "law_id": "cn_06_029",
+    "article": "55",
+    "module": "CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment",
+    "theorem": "CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment.mechanism_and_encouragement"
+  },
+  {
+    "law_id": "cn_06_029",
+    "article": "55",
+    "module": "CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment",
+    "theorem": "CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment.curriculum_gap_iff"
+  },
+  {
+    "law_id": "cn_06_029",
+    "article": "55",
+    "module": "CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment",
+    "theorem": "CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment.curriculum_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_029",
+    "article": "55",
+    "module": "CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment",
+    "theorem": "CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment.discipline_list_is_open"
+  },
+  {
+    "law_id": "cn_06_029",
+    "article": "55",
+    "module": "CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment",
+    "theorem": "CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment.exam_gap_iff"
+  },
+  {
+    "law_id": "cn_06_029",
+    "article": "55",
+    "module": "CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment",
+    "theorem": "CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment.exam_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_029",
+    "article": "55",
+    "module": "CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment",
+    "theorem": "CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment.curriculum_and_exam_can_diverge"
+  },
+  {
+    "law_id": "cn_06_029",
+    "article": "56",
+    "module": "CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment",
+    "theorem": "CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment.encouraged_training_iff"
+  },
+  {
+    "law_id": "cn_06_029",
+    "article": "56",
+    "module": "CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment",
+    "theorem": "CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment.encouraged_training_excluded"
+  },
+  {
+    "law_id": "cn_06_029",
+    "article": "56",
+    "module": "CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment",
+    "theorem": "CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment.training_does_not_settle_exam"
+  },
+  {
+    "law_id": "cn_06_029",
+    "article": "55",
+    "module": "CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment",
+    "theorem": "CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment.training_sources"
+  }
+]

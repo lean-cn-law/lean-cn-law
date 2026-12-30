@@ -1,0 +1,86 @@
+[
+  {
+    "law_id": "cn_04_008",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.CompulsoryEducation.PlanningAndConstruction",
+    "theorem": "CnLaw.Semantics.Administrative.CompulsoryEducation.PlanningAndConstruction.planning_gap_iff"
+  },
+  {
+    "law_id": "cn_04_008",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.CompulsoryEducation.PlanningAndConstruction",
+    "theorem": "CnLaw.Semantics.Administrative.CompulsoryEducation.PlanningAndConstruction.planning_gap_excluded"
+  },
+  {
+    "law_id": "cn_04_008",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.CompulsoryEducation.PlanningAndConstruction",
+    "theorem": "CnLaw.Semantics.Administrative.CompulsoryEducation.PlanningAndConstruction.plan_file_boundaries"
+  },
+  {
+    "law_id": "cn_04_008",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.CompulsoryEducation.PlanningAndConstruction",
+    "theorem": "CnLaw.Semantics.Administrative.CompulsoryEducation.PlanningAndConstruction.concurrent_gap_iff"
+  },
+  {
+    "law_id": "cn_04_008",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.CompulsoryEducation.PlanningAndConstruction",
+    "theorem": "CnLaw.Semantics.Administrative.CompulsoryEducation.PlanningAndConstruction.plan_does_not_prove_concurrency"
+  },
+  {
+    "law_id": "cn_04_008",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.CompulsoryEducation.PlanningAndConstruction",
+    "theorem": "CnLaw.Semantics.Administrative.CompulsoryEducation.PlanningAndConstruction.construction_gap_iff"
+  },
+  {
+    "law_id": "cn_04_008",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.CompulsoryEducation.PlanningAndConstruction",
+    "theorem": "CnLaw.Semantics.Administrative.CompulsoryEducation.PlanningAndConstruction.construction_gap_excluded"
+  },
+  {
+    "law_id": "cn_04_008",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.CompulsoryEducation.PlanningAndConstruction",
+    "theorem": "CnLaw.Semantics.Administrative.CompulsoryEducation.PlanningAndConstruction.safety_and_location"
+  },
+  {
+    "law_id": "cn_04_008",
+    "article": "16",
+    "module": "CnLaw.Semantics.Administrative.CompulsoryEducation.PlanningAndConstruction",
+    "theorem": "CnLaw.Semantics.Administrative.CompulsoryEducation.PlanningAndConstruction.in_step_but_unsuitable"
+  },
+  {
+    "law_id": "cn_04_008",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.CompulsoryEducation.PlanningAndConstruction",
+    "theorem": "CnLaw.Semantics.Administrative.CompulsoryEducation.PlanningAndConstruction.boarding_gap_iff"
+  },
+  {
+    "law_id": "cn_04_008",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.CompulsoryEducation.PlanningAndConstruction",
+    "theorem": "CnLaw.Semantics.Administrative.CompulsoryEducation.PlanningAndConstruction.distinct_needs"
+  },
+  {
+    "law_id": "cn_04_008",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.CompulsoryEducation.PlanningAndConstruction",
+    "theorem": "CnLaw.Semantics.Administrative.CompulsoryEducation.PlanningAndConstruction.access_gap_iff"
+  },
+  {
+    "law_id": "cn_04_008",
+    "article": "17",
+    "module": "CnLaw.Semantics.Administrative.CompulsoryEducation.PlanningAndConstruction",
+    "theorem": "CnLaw.Semantics.Administrative.CompulsoryEducation.PlanningAndConstruction.boarding_not_access"
+  },
+  {
+    "law_id": "cn_04_008",
+    "article": "15",
+    "module": "CnLaw.Semantics.Administrative.CompulsoryEducation.PlanningAndConstruction",
+    "theorem": "CnLaw.Semantics.Administrative.CompulsoryEducation.PlanningAndConstruction.school_works_sources"
+  }
+]

@@ -77,6 +77,7 @@ import CnLaw.Kernel.Syntax.Compiler.Input
 import CnLaw.Kernel.Syntax.Compiler.Projection
 import CnLaw.Kernel.Syntax.Compiler.Static
 import CnLaw.Kernel.Syntax.Compiler.StaticArticle
+import CnLaw.Kernel.Syntax.Compiler.StaticRoster
 import CnLaw.Kernel.Syntax.Model.ReviewVocabulary
 import CnLaw.Kernel.Syntax.Model.ScopedMembers
 import CnLaw.Kernel.Syntax.Model.Sentence
@@ -116,6 +117,7 @@ import CnLaw.Kernel.Syntax.Source.Article
 import CnLaw.Kernel.Syntax.Source.Branch
 import CnLaw.Kernel.Syntax.Source.Changes
 import CnLaw.Kernel.Syntax.Source.Continuity
+import CnLaw.Kernel.Syntax.Source.Corpus
 import CnLaw.Kernel.Syntax.Source.DeclaredGeometry
 import CnLaw.Kernel.Syntax.Source.EditionRegistry
 import CnLaw.Kernel.Syntax.Source.FixedRetained
@@ -138,7 +140,9 @@ import CnLaw.Kernel.Syntax.Tree.Completion
 import CnLaw.Kernel.Syntax.Tree.Continuity
 import CnLaw.Kernel.Syntax.Tree.ControlledPower
 import CnLaw.Kernel.Syntax.Tree.Coordination
+import CnLaw.Kernel.Syntax.Tree.Coordination.Basic
 import CnLaw.Kernel.Syntax.Tree.Core
+import CnLaw.Kernel.Syntax.Tree.Corpus
 import CnLaw.Kernel.Syntax.Tree.Data
 import CnLaw.Kernel.Syntax.Tree.Decision
 import CnLaw.Kernel.Syntax.Tree.Enumeration
@@ -250,6 +254,7 @@ import CnLaw.Generated.CivilCommercial.TrafficAccidentInterp1
 import CnLaw.Generated.CivilCommercial.TrafficAccidentInterp2
 import CnLaw.Generated.Constitutional.LegislationLaw
 import CnLaw.Generated.Constitutional.LegislationLaw2015
+import CnLaw.Generated.Corpus.Constitution
 import CnLaw.Generated.CorpusDigests
 import CnLaw.Generated.Criminal.CriminalLawGeneral
 import CnLaw.Generated.CrossLevelCascadeAudit
@@ -259,6 +264,12 @@ import CnLaw.Generated.Ecology.EcologicalTortInterp
 import CnLaw.Generated.Economic.AuctionLaw
 import CnLaw.Generated.Economic.BeneficialOwnershipMeasures
 import CnLaw.Generated.Economic.CacCrossBorderFlows2024
+import CnLaw.Generated.Economic.GovernmentProcurementAgencyMeasures
+import CnLaw.Generated.Economic.GovernmentProcurementBiddingMeasures
+import CnLaw.Generated.Economic.GovernmentProcurementExpertMeasures
+import CnLaw.Generated.Economic.GovernmentProcurementInfoReleaseMeasures
+import CnLaw.Generated.Economic.GovernmentProcurementQueryComplaintMeasures
+import CnLaw.Generated.Economic.GovernmentProcurementRegulation
 import CnLaw.Generated.Economic.IitTransitionNotice
 import CnLaw.Generated.Economic.IncomeTaxImpl
 import CnLaw.Generated.Economic.IncomeTaxLaw
@@ -396,6 +407,7 @@ import CnLaw.Semantics.Administrative.CoastGuard.MaritimePowers
 import CnLaw.Semantics.Administrative.CoastGuard.Pursuit
 import CnLaw.Semantics.Administrative.CoastGuard.Weapons
 import CnLaw.Semantics.Administrative.CompulsoryEducation.Attendance
+import CnLaw.Semantics.Administrative.CompulsoryEducation.PlanningAndConstruction
 import CnLaw.Semantics.Administrative.CompulsoryEducation.SchoolAccess
 import CnLaw.Semantics.Administrative.CompulsoryEducation.SchoolManagement
 import CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct
@@ -435,6 +447,7 @@ import CnLaw.Semantics.Administrative.DefenseTransport.ReservesAndLiability
 import CnLaw.Semantics.Administrative.Degree.Authorization
 import CnLaw.Semantics.Administrative.Degree.AuthorizationEvidence
 import CnLaw.Semantics.Administrative.Degree.GrantingProcedure
+import CnLaw.Semantics.Administrative.Degree.ReportingAndArchives
 import CnLaw.Semantics.Administrative.Degree.ReviewRoutes
 import CnLaw.Semantics.Administrative.Degree.Supervision
 import CnLaw.Semantics.Administrative.DiplomaticPersonnel.RankAuthority
@@ -481,6 +494,7 @@ import CnLaw.Semantics.Administrative.Education.SchoolAdmissions
 import CnLaw.Semantics.Administrative.Education.SchoolPowers
 import CnLaw.Semantics.Administrative.Education.SchoolResources
 import CnLaw.Semantics.Administrative.Education.SchoolStatus
+import CnLaw.Semantics.Administrative.Education.SpecialSchoolsAndCommencement
 import CnLaw.Semantics.Administrative.Education.StaffAppointments
 import CnLaw.Semantics.Administrative.Education.StudentDutiesAndHealth
 import CnLaw.Semantics.Administrative.Education.WorkAndPractice
@@ -561,6 +575,7 @@ import CnLaw.Semantics.Administrative.HainanFtp.SanwuVessels
 import CnLaw.Semantics.Administrative.HainanFtp.SecondLineCustomsCredit
 import CnLaw.Semantics.Administrative.HainanFtp.TourismRegulation
 import CnLaw.Semantics.Administrative.HainanFtp.YachtIndustryPromotion
+import CnLaw.Semantics.Administrative.HigherEducation.AdmissionsAndTeaching
 import CnLaw.Semantics.Administrative.HigherEducation.Establishment
 import CnLaw.Semantics.Administrative.HigherEducation.FoundingConditions
 import CnLaw.Semantics.Administrative.HigherEducation.Governance
@@ -674,6 +689,7 @@ import CnLaw.Semantics.Administrative.PopulationFamilyPlanning.Sanctions
 import CnLaw.Semantics.Administrative.PopulationPlanningServices.FamilyMeasures
 import CnLaw.Semantics.Administrative.PopulationPlanningServices.FamilySupport
 import CnLaw.Semantics.Administrative.Preschool.AdmissionSupport
+import CnLaw.Semantics.Administrative.Preschool.CareQualificationsAndTitles
 import CnLaw.Semantics.Administrative.Preschool.CareSafety
 import CnLaw.Semantics.Administrative.Preschool.ChildServices
 import CnLaw.Semantics.Administrative.Preschool.EqualAccess
@@ -697,7 +713,10 @@ import CnLaw.Semantics.Administrative.PrivateEducation.Operation
 import CnLaw.Semantics.Administrative.PrivateEducation.Parity
 import CnLaw.Semantics.Administrative.PrivateEducation.SchoolClosure
 import CnLaw.Semantics.Administrative.PrivateEducation.Setup
+import CnLaw.Semantics.Administrative.PrivateEducation.StudentRightsAndComplaints
+import CnLaw.Semantics.Administrative.PrivateEducation.TeacherAndStaffSafeguards
 import CnLaw.Semantics.Administrative.PublicCulture.Benefits
+import CnLaw.Semantics.Administrative.PublicCulture.CommunityAndStudentActivities
 import CnLaw.Semantics.Administrative.PublicCulture.FacilityAccess
 import CnLaw.Semantics.Administrative.PublicCulture.FacilityOperations
 import CnLaw.Semantics.Administrative.PublicCulture.FundingOversight
@@ -717,6 +736,7 @@ import CnLaw.Semantics.Administrative.PublicInstitutionPersonnel.SingleDisciplin
 import CnLaw.Semantics.Administrative.PublicLibrary.ActivityLiability
 import CnLaw.Semantics.Administrative.PublicLibrary.EstablishmentAndOperations
 import CnLaw.Semantics.Administrative.PublicLibrary.ReaderRights
+import CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices
 import CnLaw.Semantics.Administrative.PublicSecurityPenalty.DecisionProcedure
 import CnLaw.Semantics.Administrative.PublicSecurityPenalty.FineCollectionDetentionSuspension
 import CnLaw.Semantics.Administrative.PublicSecurityPenalty.PersonalPropertyRights
@@ -755,6 +775,7 @@ import CnLaw.Semantics.Administrative.RoadTraffic.VehicleMeasures
 import CnLaw.Semantics.Administrative.RoadTraffic.VehicleRegistration
 import CnLaw.Semantics.Administrative.SciTechProgress.IntegrityEthics
 import CnLaw.Semantics.Administrative.SciTechProgress.ProjectIP
+import CnLaw.Semantics.Administrative.SciTechProgress.ResearchAndEducation
 import CnLaw.Semantics.Administrative.SciTechProgress.ResearchRelief
 import CnLaw.Semantics.Administrative.SciTechProgress.ResearchResources
 import CnLaw.Semantics.Administrative.ServicememberStatus.ServicememberStatus
@@ -766,6 +787,8 @@ import CnLaw.Semantics.Administrative.SoldierRank.System
 import CnLaw.Semantics.Administrative.Sports.Events
 import CnLaw.Semantics.Administrative.Sports.Facilities
 import CnLaw.Semantics.Administrative.Sports.Participation
+import CnLaw.Semantics.Administrative.Sports.SchoolSafety
+import CnLaw.Semantics.Administrative.Sports.StudentAssessmentAndHealth
 import CnLaw.Semantics.Administrative.StateSecrets.Control
 import CnLaw.Semantics.Administrative.StateSecrets.Correction
 import CnLaw.Semantics.Administrative.StateSecrets.Personnel
@@ -797,8 +820,10 @@ import CnLaw.Semantics.Administrative.VaccineAdministration.StorageFines
 import CnLaw.Semantics.Administrative.VaccineAdministration.Vaccination
 import CnLaw.Semantics.Administrative.VehicleRegistration.WheelchairRegistration
 import CnLaw.Semantics.Administrative.VocationalEducation.Funding
+import CnLaw.Semantics.Administrative.VocationalEducation.ProfessionalCourseTeachers
 import CnLaw.Semantics.Administrative.VocationalEducation.SchoolEnterprise
 import CnLaw.Semantics.Administrative.VocationalEducation.StudentAccess
+import CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing
 import CnLaw.Semantics.Administrative.VocationalEducation.TrainingPathways
 import CnLaw.Semantics.CivilCommercial.Auction.BidAndResale
 import CnLaw.Semantics.CivilCommercial.Auction.Enforcement
@@ -1568,6 +1593,19 @@ import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.StableData
 import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.StableDataSource
 import CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions
 import CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization
+import CnLaw.Semantics.Constitution.«0-Preamble».«001-HistoricalOrigins»
+import CnLaw.Semantics.Constitution.«0-Preamble».«002-ModernTransformation»
+import CnLaw.Semantics.Constitution.«0-Preamble».«003-TwentiethCentury»
+import CnLaw.Semantics.Constitution.«0-Preamble».«004-XinhaiRevolution»
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
+import CnLaw.Semantics.Constitution.«0-Preamble».«006-SocialistTransformation»
+import CnLaw.Semantics.Constitution.«0-Preamble».«007-FundamentalTasks»
+import CnLaw.Semantics.Constitution.«0-Preamble».«008-DefenseOfPoliticalSystem»
+import CnLaw.Semantics.Constitution.«0-Preamble».«009-NationalReunification»
+import CnLaw.Semantics.Constitution.«0-Preamble».«010-UnitedFront»
+import CnLaw.Semantics.Constitution.«0-Preamble».«011-EthnicRelations»
+import CnLaw.Semantics.Constitution.«0-Preamble».«012-InternationalRelations»
+import CnLaw.Semantics.Constitution.«0-Preamble».«013-ConstitutionalStatusAndDuty»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»
@@ -1952,6 +1990,8 @@ import CnLaw.Semantics.Criminal.GeneralProvisions.CaptiveWildlife
 import CnLaw.Semantics.Criminal.GeneralProvisions.ChildAbductionCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.ChildLaborDangerousWorkCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.CommunicationFreedomCrime
+import CnLaw.Semantics.Criminal.GeneralProvisions.CompanySecuritiesApprovalAbuseCrime
+import CnLaw.Semantics.Criminal.GeneralProvisions.ContractNegligenceFraudCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.CorporateFiduciary
 import CnLaw.Semantics.Criminal.GeneralProvisions.CounterfeitGoods
 import CnLaw.Semantics.Criminal.GeneralProvisions.CounterfeitingCurrencyCrime
@@ -1961,13 +2001,16 @@ import CnLaw.Semantics.Criminal.GeneralProvisions.CultAndSuperstitionCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.CybercrimeAndNetworkAid
 import CnLaw.Semantics.Criminal.GeneralProvisions.DamagingCulturalRelicsCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.DefenderEvidenceCrime
+import CnLaw.Semantics.Criminal.GeneralProvisions.DestroyingBorderMarkersCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.DestroyingTransportAndEquipmentCrimes
 import CnLaw.Semantics.Criminal.GeneralProvisions.DiggingCulturalRelicsCrimes
 import CnLaw.Semantics.Criminal.GeneralProvisions.DisposingSealedPropertyCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.DisruptingMilitaryMarriageCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.DisruptingPrisonOrderCrime
+import CnLaw.Semantics.Criminal.GeneralProvisions.EavesdroppingEquipmentCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.ElectionDisruptionCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.EmbezzlementAndDestruction
+import CnLaw.Semantics.Criminal.GeneralProvisions.EntryExitDocumentOffenses
 import CnLaw.Semantics.Criminal.GeneralProvisions.EnvironmentalAndResourceCrimes
 import CnLaw.Semantics.Criminal.GeneralProvisions.EscapeAndSeizureCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.EthnicHatredIncitementCrime
@@ -1980,10 +2023,14 @@ import CnLaw.Semantics.Criminal.GeneralProvisions.FinancialInstrumentsCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.FoodAndDrugSafetyCrimes
 import CnLaw.Semantics.Criminal.GeneralProvisions.ForcedLaborCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.ForcedTransactionCrime
+import CnLaw.Semantics.Criminal.GeneralProvisions.ForeignExchangeEvasionCrime
+import CnLaw.Semantics.Criminal.GeneralProvisions.ForestryFellingPermitAbuseCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.ForgedTreasurySecuritiesFraudCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.ForgingAlteringSecuritiesCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.FraudAndExtortion
+import CnLaw.Semantics.Criminal.GeneralProvisions.FraudulentExitDocumentsCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.FrontierHealthQuarantineCrime
+import CnLaw.Semantics.Criminal.GeneralProvisions.GatheringToDisturbOrderCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.GraftAndPublicFunds
 import CnLaw.Semantics.Criminal.GeneralProvisions.GroupPromiscuityCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.GunAndDangerousItemsPublicSafety
@@ -1991,6 +2038,7 @@ import CnLaw.Semantics.Criminal.GeneralProvisions.HighInterestRelendingCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.HijackingTransportCrimes
 import CnLaw.Semantics.Criminal.GeneralProvisions.HoldingUsingCounterfeitCurrencyCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.IdentityDocumentAndImpersonationCrimes
+import CnLaw.Semantics.Criminal.GeneralProvisions.IllegalBillAcceptancePaymentGuaranteeCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.IllegalBorderCrossingCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.IllegalDebtCollectionCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.IllegalLoanGrantingCrime
@@ -2003,6 +2051,7 @@ import CnLaw.Semantics.Criminal.GeneralProvisions.InfectiousDiseaseControlCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.InfectiousDiseaseStrainSpreadCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.InsultAndDefamationCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.InsultingNationalSymbolsCrime
+import CnLaw.Semantics.Criminal.GeneralProvisions.JudicialCommutationMalpracticeCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.LetterOfCreditFraudCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.ListedCompanyFiduciaryDutyCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.MafiaOrganizationCrimes
@@ -2021,6 +2070,7 @@ import CnLaw.Semantics.Criminal.GeneralProvisions.OrganizingProstitutionCrimes
 import CnLaw.Semantics.Criminal.GeneralProvisions.PerjuryCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.PersonalInfoAndBodilyConversion
 import CnLaw.Semantics.Criminal.GeneralProvisions.PersonalRightsAndSelfDefense
+import CnLaw.Semantics.Criminal.GeneralProvisions.PoliceEquipmentProductionSaleCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.PostalDelayCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.PostalMailOffenceCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.PreparingTerroristActivitiesCrime
@@ -2039,14 +2089,18 @@ import CnLaw.Semantics.Criminal.GeneralProvisions.RetaliatoryFramingCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.RobberyAndSnatching
 import CnLaw.Semantics.Criminal.GeneralProvisions.SecuritiesAndForeignExchangeCrimes
 import CnLaw.Semantics.Criminal.GeneralProvisions.SellingBuyingTransportingCurrencyCrime
+import CnLaw.Semantics.Criminal.GeneralProvisions.SellingGiftingCulturalRelicsAbroadCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.SentencingBridgesAndSpecialStatutes
 import CnLaw.Semantics.Criminal.GeneralProvisions.SmugglingOffences
 import CnLaw.Semantics.Criminal.GeneralProvisions.SolicitingProstitutionCrimes
 import CnLaw.Semantics.Criminal.GeneralProvisions.SpatialJurisdiction
 import CnLaw.Semantics.Criminal.GeneralProvisions.SpyAndEavesdroppingEquipmentCrimes
+import CnLaw.Semantics.Criminal.GeneralProvisions.StateOfficeDocumentSealForgeryCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.StateSecretAcquisitionAndHoldingCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.SurrenderAndMerit
+import CnLaw.Semantics.Criminal.GeneralProvisions.TaxInvoiceRebateMalpracticeCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.TaxInvoices
+import CnLaw.Semantics.Criminal.GeneralProvisions.TaxUnderlevyMalpracticeCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.TerrorismAdvocacyAndPossessionCrimes
 import CnLaw.Semantics.Criminal.GeneralProvisions.TerroristOrganizationCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.Theft
@@ -2056,7 +2110,10 @@ import CnLaw.Semantics.Criminal.GeneralProvisions.UnauthorizedFinancialInstituti
 import CnLaw.Semantics.Criminal.GeneralProvisions.UnauthorizedSecuritiesIssuanceCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.UnitBriberyAndAssetCrimes
 import CnLaw.Semantics.Criminal.GeneralProvisions.UnitCrime
+import CnLaw.Semantics.Criminal.GeneralProvisions.UnitCrimesSection363To365
 import CnLaw.Semantics.Criminal.GeneralProvisions.UnlawfulGunManufactureAndSaleCrime
+import CnLaw.Semantics.Criminal.GeneralProvisions.VenerealDiseaseProstitutionCrime
+import CnLaw.Semantics.Criminal.GeneralProvisions.ViolentInterferenceMarriageCrime
 import CnLaw.Semantics.Criminal.Sentencing.CommutationParole
 import CnLaw.Semantics.Criminal.Sentencing.CriminalConfiscation
 import CnLaw.Semantics.Criminal.Sentencing.CriminalFine
@@ -3003,6 +3060,7 @@ import CnLaw.Semantics.Social.AccessibilityOversight.DigitalAccess
 import CnLaw.Semantics.Social.AccessibilityOversight.DigitalAccessEvidence
 import CnLaw.Semantics.Social.AccessibilityOversight.TelecomService
 import CnLaw.Semantics.Social.AccessibleServices.ServiceAndExam
+import CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment
 import CnLaw.Semantics.Social.AccidentOversight.RescueAndAccountability
 import CnLaw.Semantics.Social.CareAndAccess.Care
 import CnLaw.Semantics.Social.CareAndAccess.Donations
@@ -3024,6 +3082,7 @@ import CnLaw.Semantics.Social.CharityLaw.SupervisionAndEnforcement
 import CnLaw.Semantics.Social.CharityLaw.TrustsAndProperty
 import CnLaw.Semantics.Social.CollectiveAgreements.FormationAndEffect
 import CnLaw.Semantics.Social.DisabilityEducation.AdmissionAndRelief
+import CnLaw.Semantics.Social.DisabilityEducation.SpecialEducationSupport
 import CnLaw.Semantics.Social.DisabilityRehabSecurity.RightsRelief
 import CnLaw.Semantics.Social.DisabilityRehabSecurity.SupportAndAccess
 import CnLaw.Semantics.Social.DisabilitySafeguards.Participation
@@ -3050,6 +3109,7 @@ import CnLaw.Semantics.Social.Employment.Training
 import CnLaw.Semantics.Social.Employment.TrainingSubsidy
 import CnLaw.Semantics.Social.EmploymentPromotion.AgencyLiability
 import CnLaw.Semantics.Social.EmploymentPromotion.AgencySanctions
+import CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices
 import CnLaw.Semantics.Social.EmploymentPromotion.EqualRecruitment
 import CnLaw.Semantics.Social.EmploymentPromotion.FairAccess
 import CnLaw.Semantics.Social.EmploymentPromotion.NormVerifySupplement
@@ -3080,9 +3140,11 @@ import CnLaw.Semantics.Social.HousingProvidentFund.Opening
 import CnLaw.Semantics.Social.HousingProvidentFund.Recovery
 import CnLaw.Semantics.Social.HousingProvidentFund.Relief
 import CnLaw.Semantics.Social.HousingProvidentFund.Withdrawal
+import CnLaw.Semantics.Social.JuvenileEducation.BullyingPreventionAndSocialWork
 import CnLaw.Semantics.Social.JuvenileEducation.EarlyIntervention
 import CnLaw.Semantics.Social.JuvenileEducation.MissingMinor
 import CnLaw.Semantics.Social.JuvenileEducation.Placement
+import CnLaw.Semantics.Social.JuvenileEducation.SchoolFamilyPrevention
 import CnLaw.Semantics.Social.JuvenileReentry.Protection
 import CnLaw.Semantics.Social.JuvenileReentry.ProtectionEvidence
 import CnLaw.Semantics.Social.Labor.LaborDisputeInterpCore
@@ -3169,6 +3231,7 @@ import CnLaw.Semantics.Social.MaternalInfantHealth.Appraisal
 import CnLaw.Semantics.Social.MaternalInfantHealth.CareServices
 import CnLaw.Semantics.Social.MaternalInfantHealth.MedicalAdvice
 import CnLaw.Semantics.Social.MaternalInfantHealth.Practice
+import CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities
 import CnLaw.Semantics.Social.MaternityInsurance.Benefits
 import CnLaw.Semantics.Social.MaternityInsurance.Deadline
 import CnLaw.Semantics.Social.MaternityInsurance.GuangdongBenefits
@@ -3193,6 +3256,7 @@ import CnLaw.Semantics.Social.MedicalInsurance.ProxyPurchase
 import CnLaw.Semantics.Social.MedicalInsurance.ShanghaiCarePayment
 import CnLaw.Semantics.Social.MedicalInsurance.ShanghaiLongTermCare
 import CnLaw.Semantics.Social.MedicalInsurance.Transfer
+import CnLaw.Semantics.Social.MilitaryInsurance.Administration
 import CnLaw.Semantics.Social.MilitaryInsurance.Benefits
 import CnLaw.Semantics.Social.MilitaryInsurance.Medical
 import CnLaw.Semantics.Social.MilitaryInsurance.Recovery
@@ -3215,6 +3279,7 @@ import CnLaw.Semantics.Social.OccupationalDisease.Diagnosis
 import CnLaw.Semantics.Social.OccupationalDisease.DiagnosisEvidence
 import CnLaw.Semantics.Social.OccupationalDisease.PreventionDiagnosis
 import CnLaw.Semantics.Social.OccupationalDisease.ProcedurePeriods
+import CnLaw.Semantics.Social.OverseasNGO.Facilitation
 import CnLaw.Semantics.Social.OverseasNGO.ProjectFunds
 import CnLaw.Semantics.Social.Pension.AccountAbroad
 import CnLaw.Semantics.Social.Pension.AnnuityAccountFee
@@ -3273,6 +3338,7 @@ import CnLaw.Semantics.Social.PublicWelfareDonation.GeneralAndManagement
 import CnLaw.Semantics.Social.PublicWelfareDonation.IncentivesAndLiability
 import CnLaw.Semantics.Social.PublicWelfareDonation.ProjectDisclosure
 import CnLaw.Semantics.Social.RedCross.DonationOversight
+import CnLaw.Semantics.Social.RedCross.PropertyAndFundraising
 import CnLaw.Semantics.Social.RedCrossSociety.Formation
 import CnLaw.Semantics.Social.RedCrossSociety.Rescue
 import CnLaw.Semantics.Social.ReturnedOverseasChinese.RemediesAndEnactment
@@ -3284,6 +3350,7 @@ import CnLaw.Semantics.Social.Science.BenefitRecovery
 import CnLaw.Semantics.Social.Science.Support
 import CnLaw.Semantics.Social.SciencePopularization.Duties
 import CnLaw.Semantics.Social.SciencePopularization.Liability
+import CnLaw.Semantics.Social.SciencePopularization.RuralAndUrbanOutreach
 import CnLaw.Semantics.Social.SocialAssistance.MinimumLiving
 import CnLaw.Semantics.Social.SocialAssistance.SocialAssistanceBasicSecurity
 import CnLaw.Semantics.Social.SocialAssistance.SocialAssistanceProcedure
@@ -3361,6 +3428,7 @@ import CnLaw.Semantics.Social.WagePayment.ShenzhenWitnessPay
 import CnLaw.Semantics.Social.WomenAccountability.CorrectionAndLiability
 import CnLaw.Semantics.Social.WomenAtWork.EqualityAndExpiry
 import CnLaw.Semantics.Social.WomenEducationEmployment.AccessAndContracts
+import CnLaw.Semantics.Social.WomenEducationEmployment.LiteracyAndCulturalRights
 import CnLaw.Semantics.Social.WomenFamilyRights.PropertyAndChildren
 import CnLaw.Semantics.Social.WomenParticipation.PlanningAndConsultation
 import CnLaw.Semantics.Social.WomenPersonalRights.InjuryAndComplaints

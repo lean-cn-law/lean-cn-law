@@ -1,0 +1,5 @@
+[
+  {"law_id": "cn_08_001", "article": "366", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.UnitCrimesSection363To365", "theorem": "CnLaw.Semantics.CriminalUnitCrimesSection363To365.art366_unit_crime_363_iff"},
+  {"law_id": "cn_08_001", "article": "366", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.UnitCrimesSection363To365", "theorem": "CnLaw.Semantics.CriminalUnitCrimesSection363To365.art366_unit_crime_364_iff"},
+  {"law_id": "cn_08_001", "article": "366", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.UnitCrimesSection363To365", "theorem": "CnLaw.Semantics.CriminalUnitCrimesSection363To365.art366_unit_crime_365_iff"}
+]

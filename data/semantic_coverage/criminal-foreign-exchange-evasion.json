@@ -1,0 +1,7 @@
+[
+  {"law_id": "cn_08_001", "article": "190", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ForeignExchangeEvasionCrime", "theorem": "CnLaw.Semantics.CriminalForeignExchangeEvasion.art190_elements_iff"},
+  {"law_id": "cn_08_001", "article": "190", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ForeignExchangeEvasionCrime", "theorem": "CnLaw.Semantics.CriminalForeignExchangeEvasion.art190_penalty_tiers_iff"},
+  {"law_id": "cn_08_001", "article": "190", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ForeignExchangeEvasionCrime", "theorem": "CnLaw.Semantics.CriminalForeignExchangeEvasion.art190_basic_responsible_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "190", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ForeignExchangeEvasionCrime", "theorem": "CnLaw.Semantics.CriminalForeignExchangeEvasion.art190_aggravated_responsible_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "190", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ForeignExchangeEvasionCrime", "theorem": "CnLaw.Semantics.CriminalForeignExchangeEvasion.art190_unit_fine_range_iff"}
+]

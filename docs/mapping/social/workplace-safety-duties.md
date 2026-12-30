@@ -19,6 +19,20 @@
 
 第 55 条第 2 款的紧急撤离性质独立取证。第 1 款措施情况不明时，不据此否定保护。第 65 条命令义务不证明第 70 条决定已作出，事故现实危险也不自动满足紧急例外。不判断其他强制措施、解除措施或处罚。第 24 条机构与人员配备沿用既有 [人数与行业判断](../../../CnLaw/Semantics/Social/CareAndAccess/Work.lean#L118)，不重复登记。
 
+### 第 46 条第 1 款内部报告义务与第 2 款外部报告许可的模型对照（10 条纯定理）
+
+模块末尾 `InternalReportEscalationBridge` 段对照同一第 46 条相邻两款的两模型：`internalReport`（第 1 款，`scope` 即 `manager` 主体门控确认时取「发现槽 `a` 与不能处理 `b.not`」合取，`.established` 表示内部报告义务触发）与 `escalation`（第 2 款，门控确认时取「触发槽 `a`、已依前款报告 `r`、负责人未及时处理 `t.not`」合取，`.established` 表示向主管监管部门报告的许可命中）。
+
+核心防误读点：第 1 款判 `.established` 只说明「内部报告义务已触发」，不等于「已经实际报告」；第 2 款的 `r`（依前款报告）是独立程序事实槽，`internalReport` 不读取 `r`，两者结论不能互相推定。并且第 1 款「能否处理」槽 `b`（管理人员能否自行处理）与第 2 款「负责人及时处理」槽 `t` 属于不同主体的事实维度，也不可混同。
+
+10 条纯定理直接引用两模型既有 `expected`（不改既有模型、定义或投影，零新增导入、覆盖分片或生成文件），覆盖全部 `3^5 = 243` 组五槽三值输入（先经 Python 按强克莱尼语义全域断言，再由 Lean `decide` 证成）：
+
+- 展开与三态充要：`bridge_ir_reduce`、`bridge_es_reduce`、`bridge_ir_established_and_negated_iff`、`bridge_es_established_and_negated_iff`、`bridge_ir_undetermined_iff`。
+- 并存与互证边界：`bridge_ir_es_both_established_iff`（同时成立的五槽充要）、`bridge_ir_established_es_not_established_iff`（第 1 款成立但第 2 款未判成立的充要）、`bridge_ir_established_es_negated_iff`（第 1 款成立与第 2 款否定并存的充要：`r` 否定或 `t` 成立）、`bridge_es_established_ir_not_established_iff`（第 2 款成立但第 1 款未成立 iff `b ≠ .negated`）、`bridge_ir_negated_es_established_iff`（第 1 款否定与第 2 款成立并存的五槽充要）。
+
+口径披露：共享参数 `m` 是两模型同一维度的管理人员主体门控；共享变量 `a` 仅数学对齐 `internalReport` 的「发现安全问题」槽与 `escalation` 的「发现重大事故隐患」槽，**不主张「安全问题」与「重大事故隐患」外延相同**（后者窄于前者，实际映射需由外部事实确认）；`b`、`r`、`t` 各自独立进入对应模型。版别键均为 `2021-09-01`。
+
+
 ### 迟报后，实际接报的人还需要及时处理吗？
 
 模块 `CnLaw.Semantics.Social.WorkplaceSafety.HazardResponseDuties`，命名空间 `CnLaw.Semantics.Social.WorkplaceSafety.HazardResponseDuties`。第 55、59 条沿用上文的从业人员规则。原文对照以修正日 `2021-06-10` 定位固定文本，原规则以施行日 `2021-09-01` 标记该次修正。个案另核第 2 条适用范围及第 61 条派遣用工关系。

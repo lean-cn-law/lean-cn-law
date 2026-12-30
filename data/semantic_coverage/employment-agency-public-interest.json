@@ -1,0 +1,134 @@
+[
+  {
+    "law_id": "cn_06_019",
+    "article": "36",
+    "module": "CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices",
+    "theorem": "CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices.subsidy_duty_iff"
+  },
+  {
+    "law_id": "cn_06_019",
+    "article": "36",
+    "module": "CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices",
+    "theorem": "CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices.subsidy_duty_excluded"
+  },
+  {
+    "law_id": "cn_06_019",
+    "article": "36",
+    "module": "CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices",
+    "theorem": "CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices.encouraged_support_iff"
+  },
+  {
+    "law_id": "cn_06_019",
+    "article": "36",
+    "module": "CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices",
+    "theorem": "CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices.encouraged_support_excluded"
+  },
+  {
+    "law_id": "cn_06_019",
+    "article": "36",
+    "module": "CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices",
+    "theorem": "CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices.aid_without_agency"
+  },
+  {
+    "law_id": "cn_06_019",
+    "article": "37",
+    "module": "CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices",
+    "theorem": "CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices.founding_breach_iff"
+  },
+  {
+    "law_id": "cn_06_019",
+    "article": "37",
+    "module": "CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices",
+    "theorem": "CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices.founding_breach_excluded"
+  },
+  {
+    "law_id": "cn_06_019",
+    "article": "37",
+    "module": "CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices",
+    "theorem": "CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices.subsidy_no_exception_for_joint_founder"
+  },
+  {
+    "law_id": "cn_06_019",
+    "article": "37",
+    "module": "CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices",
+    "theorem": "CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices.fair_fee_breach_iff"
+  },
+  {
+    "law_id": "cn_06_019",
+    "article": "37",
+    "module": "CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices",
+    "theorem": "CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices.fair_fee_breach_excluded"
+  },
+  {
+    "law_id": "cn_06_019",
+    "article": "37",
+    "module": "CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices",
+    "theorem": "CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices.different_organizers"
+  },
+  {
+    "law_id": "cn_06_019",
+    "article": "38",
+    "module": "CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices",
+    "theorem": "CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices.oversight_gap_iff"
+  },
+  {
+    "law_id": "cn_06_019",
+    "article": "38",
+    "module": "CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices",
+    "theorem": "CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices.oversight_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_019",
+    "article": "38",
+    "module": "CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices",
+    "theorem": "CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices.below_county_still_bound_by_ban"
+  },
+  {
+    "law_id": "cn_06_019",
+    "article": "39",
+    "module": "CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices",
+    "theorem": "CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices.principle_gap_iff"
+  },
+  {
+    "law_id": "cn_06_019",
+    "article": "39",
+    "module": "CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices",
+    "theorem": "CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices.principle_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_019",
+    "article": "39",
+    "module": "CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices",
+    "theorem": "CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices.vacancy_gap_iff"
+  },
+  {
+    "law_id": "cn_06_019",
+    "article": "39",
+    "module": "CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices",
+    "theorem": "CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices.vacancy_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_019",
+    "article": "39",
+    "module": "CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices",
+    "theorem": "CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices.rights_breach_iff"
+  },
+  {
+    "law_id": "cn_06_019",
+    "article": "39",
+    "module": "CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices",
+    "theorem": "CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices.rights_breach_excluded"
+  },
+  {
+    "law_id": "cn_06_019",
+    "article": "39",
+    "module": "CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices",
+    "theorem": "CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices.disclosure_and_harm_differ"
+  },
+  {
+    "law_id": "cn_06_019",
+    "article": "36",
+    "module": "CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices",
+    "theorem": "CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices.agency_service_sources"
+  }
+]

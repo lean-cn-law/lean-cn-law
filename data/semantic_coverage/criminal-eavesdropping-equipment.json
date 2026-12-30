@@ -1,0 +1,4 @@
+[
+  {"law_id": "cn_08_001", "article": "284", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.EavesdroppingEquipmentCrime", "theorem": "CnLaw.Semantics.CriminalEavesdroppingEquipment.art284_eavesdropping_equipment_elements_iff"},
+  {"law_id": "cn_08_001", "article": "284", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.EavesdroppingEquipmentCrime", "theorem": "CnLaw.Semantics.CriminalEavesdroppingEquipment.art284_fixed_term_bounds_iff"}
+]

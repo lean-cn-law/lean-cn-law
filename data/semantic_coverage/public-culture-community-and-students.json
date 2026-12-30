@@ -1,0 +1,86 @@
+[
+  {
+    "law_id": "cn_04_064",
+    "article": "37",
+    "module": "CnLaw.Semantics.Administrative.PublicCulture.CommunityAndStudentActivities",
+    "theorem": "CnLaw.Semantics.Administrative.PublicCulture.CommunityAndStudentActivities.encouragement_iff"
+  },
+  {
+    "law_id": "cn_04_064",
+    "article": "37",
+    "module": "CnLaw.Semantics.Administrative.PublicCulture.CommunityAndStudentActivities",
+    "theorem": "CnLaw.Semantics.Administrative.PublicCulture.CommunityAndStudentActivities.assistance_gap_iff"
+  },
+  {
+    "law_id": "cn_04_064",
+    "article": "37",
+    "module": "CnLaw.Semantics.Administrative.PublicCulture.CommunityAndStudentActivities",
+    "theorem": "CnLaw.Semantics.Administrative.PublicCulture.CommunityAndStudentActivities.assistance_gap_excluded"
+  },
+  {
+    "law_id": "cn_04_064",
+    "article": "37",
+    "module": "CnLaw.Semantics.Administrative.PublicCulture.CommunityAndStudentActivities",
+    "theorem": "CnLaw.Semantics.Administrative.PublicCulture.CommunityAndStudentActivities.encouragement_and_local_help"
+  },
+  {
+    "law_id": "cn_04_064",
+    "article": "37",
+    "module": "CnLaw.Semantics.Administrative.PublicCulture.CommunityAndStudentActivities",
+    "theorem": "CnLaw.Semantics.Administrative.PublicCulture.CommunityAndStudentActivities.event_gap_iff"
+  },
+  {
+    "law_id": "cn_04_064",
+    "article": "37",
+    "module": "CnLaw.Semantics.Administrative.PublicCulture.CommunityAndStudentActivities",
+    "theorem": "CnLaw.Semantics.Administrative.PublicCulture.CommunityAndStudentActivities.cooperation_gap_iff"
+  },
+  {
+    "law_id": "cn_04_064",
+    "article": "37",
+    "module": "CnLaw.Semantics.Administrative.PublicCulture.CommunityAndStudentActivities",
+    "theorem": "CnLaw.Semantics.Administrative.PublicCulture.CommunityAndStudentActivities.committee_work_can_diverge"
+  },
+  {
+    "law_id": "cn_04_064",
+    "article": "37",
+    "module": "CnLaw.Semantics.Administrative.PublicCulture.CommunityAndStudentActivities",
+    "theorem": "CnLaw.Semantics.Administrative.PublicCulture.CommunityAndStudentActivities.staff_gap_iff"
+  },
+  {
+    "law_id": "cn_04_064",
+    "article": "37",
+    "module": "CnLaw.Semantics.Administrative.PublicCulture.CommunityAndStudentActivities",
+    "theorem": "CnLaw.Semantics.Administrative.PublicCulture.CommunityAndStudentActivities.staff_gap_excluded"
+  },
+  {
+    "law_id": "cn_04_064",
+    "article": "37",
+    "module": "CnLaw.Semantics.Administrative.PublicCulture.CommunityAndStudentActivities",
+    "theorem": "CnLaw.Semantics.Administrative.PublicCulture.CommunityAndStudentActivities.staff_purpose_matters"
+  },
+  {
+    "law_id": "cn_04_064",
+    "article": "38",
+    "module": "CnLaw.Semantics.Administrative.PublicCulture.CommunityAndStudentActivities",
+    "theorem": "CnLaw.Semantics.Administrative.PublicCulture.CommunityAndStudentActivities.student_gap_iff"
+  },
+  {
+    "law_id": "cn_04_064",
+    "article": "38",
+    "module": "CnLaw.Semantics.Administrative.PublicCulture.CommunityAndStudentActivities",
+    "theorem": "CnLaw.Semantics.Administrative.PublicCulture.CommunityAndStudentActivities.student_gap_excluded"
+  },
+  {
+    "law_id": "cn_04_064",
+    "article": "38",
+    "module": "CnLaw.Semantics.Administrative.PublicCulture.CommunityAndStudentActivities",
+    "theorem": "CnLaw.Semantics.Administrative.PublicCulture.CommunityAndStudentActivities.community_without_school_support"
+  },
+  {
+    "law_id": "cn_04_064",
+    "article": "37",
+    "module": "CnLaw.Semantics.Administrative.PublicCulture.CommunityAndStudentActivities",
+    "theorem": "CnLaw.Semantics.Administrative.PublicCulture.CommunityAndStudentActivities.culture_participation_sources"
+  }
+]

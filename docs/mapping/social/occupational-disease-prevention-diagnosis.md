@@ -1,5 +1,7 @@
 ## 职业病防治责任、诊断鉴定与患者保障（`CnLaw/Semantics/Social/OccupationalDisease/PreventionDiagnosis.lean`）
 
+模块 `CnLaw.Semantics.Social.OccupationalDisease.PreventionDiagnosis`，命名空间 `CnLaw.Semantics.OccupationalDisease`。
+
 [形式化模型](../../../CnLaw/Semantics/Social/OccupationalDisease/PreventionDiagnosis.lean)
 
 本专题依据《中华人民共和国职业病防治法》（2018 年 12 月 29 日修正施行，`cn_06_015`）第 5 条、第 6 条、第 17 条、第 26 条、第 33 条、第 37 条、第 43 条、第 44 条、第 46 条、第 48 条、第 52 条、第 55 条、第 56 条、第 58 条、第 59 条、第 60 条、第 61 条、第 74 条、第 77 条、第 80 条、第 81 条，把预防责任、危害告知、急性事故应急、诊断与鉴定程序、患者保障和罚则边界分开建。模块共 1541 行、167 条公开定理，含 58 个 `@[legal_model]`、43 个 `@[legal_source]`、5 条通用辅助定义或引理和 1 条条号核对辅助定理。所有事实输入使用 `FactStatus`，期间与金额使用 `Option Nat`；未核实输入按强 Kleene 逻辑传播为 `.undetermined`，不再把未核实事实压成布尔值。金额以人民币分为整数单位，罚款倍数与比例直接按整数计算。没有在本模块展开的条文、目录标准和技术判断仍留在本专题范围之外。
@@ -38,3 +40,11 @@
 - **第 80 条的 5000 元分界。** 全称定理覆盖任意整数违法所得和罚款金额：违法所得 5000 元（500000 分）及以上时，`expected (some gain) (some fine) = .established ↔ 2 * gain ≤ fine ∧ fine ≤ 5 * gain`；违法所得低于 5000 元（499999 分及以下）时，`expected (some gain) (some fine) = .established ↔ 500000 ≤ fine ∧ fine ≤ 2000000`；没有违法所得（0 分）也走固定区间。任一金额未核实（`none`）时返回 `.undetermined`。模型不判断“情节严重”，也不处理刑事责任和处分程序。
 - **第 74 条、第 77 条和第 81 条的金额端点。** 全称定理对任意 `fineCents : Nat` 证明闭区间边界：第 74 条一般未报告上限为 1 万元（100 万分，`1000000` 分），0 元也在“可以并处”的裁量范围内；弄虚作假为 2 万元至 5 万元（`2000000` 至 `5000000` 分）；第 77 条为 10 万元至 50 万元（`10000000` 至 `50000000` 分）；第 81 条为 3000 元至 5 万元（`300000` 至 `5000000` 分）。金额未核实时返回 `.undetermined`。
 - **未展开的事项。** 职业病分类和目录、职业病诊断标准、职业健康检查技术规范、危害程度与“严重损害”“情节严重”“适当”等评价、劳动能力鉴定、工伤保险待遇支付细则、行政复议与诉讼程序、刑事责任追究程序均未在本模块固化；本模块覆盖 21 条，不代替整部《职业病防治法》的全部规范。模块另以 `all_source_article_positions_match` 核对 43 个法源锚点的条号位置。
+
+### 同条第 37 条第 2 款内部对照：行为落实判据与费用承担判据的独立性
+
+本模块 `acuteWorkerCareDuty`（行为落实判据，`.established` 表示适用对象与组织救治、健康检查、医学观察四槽同时成立）与 `acuteCareCostBearer`（费用承担判据，`.established` 表示适用对象与费用由用人单位承担两槽成立）同源于第 37 条第 2 款（`art37p2`），但两个模型的输入维度不同：前者不读取费用承担输入 `b`，后者不读取三项措施输入 `(t, chk, obs)`。模块末尾 `AcuteCareCostRelationBridge` 段新增 10 条纯定理（不修改任何既有模型、定义或投影，不新增导入或生成文件），给出 243 组五槽三值输入下的全域对照：
+
+- 两者函数体展开、各自成立与否定双充要及费用模型待核充要分别由 `bridge_care_reduce`、`bridge_cost_reduce`、`bridge_care_established_and_negated_iff`、`bridge_cost_established_and_negated_iff`、`bridge_cost_undetermined_iff` 锁死。
+- 同时判成立的五槽充要见 `bridge_care_established_and_cost_borne_iff`；两模型同时判否定的充要见 `bridge_both_negated_iff`。
+- **防误读核心**：「行为落实判据成立」既不蕴含也不排斥「费用由用人单位承担」——`bridge_care_established_cost_negated_coexist_iff` 证明落实判据成立可以与费用明确未由单位承担并存（充要条件为共同对象与三措施全成立且费用槽为否定），`bridge_cost_established_care_negated_coexist_iff` 与 `bridge_cost_established_care_undetermined_iff` 证明反向的费用承担成立也可以与措施未落实（判否定或待核）并存。下游不得用其中一个模型的成立替代另一项法定义务的履行认定。

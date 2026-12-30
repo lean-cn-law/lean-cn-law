@@ -253,4 +253,63 @@ example :
       [((68,"1"), []), ((69,"1"), []), ((69,"1"), []), ((73,"1"), []), ((73,"2"), []),
        ((74,"1"), []), ((75,"1"), []), ((75,"1"), [(74,"1")]), ((76,"1"), [])] := by rfl
 
+section ReportRightAndRewardBridge
+
+/-- 第 74 条一般报告/举报权利事由模型函数体展开：隐患或违法两槽的强克莱尼析取。 -/
+theorem bridge_pg_reduce (x : FactStatus) (y : FactStatus) :
+    publicGround.expected x y = x.or y := by
+  cases x <;> cases y <;> decide
+
+/-- 第 76 条奖励条件模型函数体展开：事项两槽析取结果再与有功槽 `b` 强克莱尼合取。 -/
+theorem bridge_rg_reduce (x : FactStatus) (y : FactStatus) (b : FactStatus) :
+    rewardGround.expected x y b = (x.or y).and b := by
+  cases x <;> cases y <;> cases b <;> decide
+
+/-- 第 74 条权利事由模型成立与否定双充要：任一槽成立即成立；两槽均否定才否定；其余待核。 -/
+theorem bridge_pg_established_and_negated_iff (x : FactStatus) (y : FactStatus) :
+    (publicGround.expected x y = .established ↔ (x = .established ∨ y = .established)) ∧
+    (publicGround.expected x y = .negated ↔ (x = .negated ∧ y = .negated)) := by
+  cases x <;> cases y <;> decide
+
+/-- 第 76 条奖励模型成立与否定双充要：事项析取与有功槽同时成立才成立；事项两槽均否定或有功槽明确否定即判否定。 -/
+theorem bridge_rg_established_and_negated_iff (x : FactStatus) (y : FactStatus) (b : FactStatus) :
+    (rewardGround.expected x y b = .established ↔ ((x = .established ∨ y = .established) ∧ b = .established)) ∧
+    (rewardGround.expected x y b = .negated ↔ ((x = .negated ∧ y = .negated) ∨ b = .negated)) := by
+  cases x <;> cases y <;> cases b <;> decide
+
+/-- 方向蕴含：奖励条件判成立蕴含权利事由基础判成立（事项析取前提不可少）。 -/
+theorem bridge_rg_established_implies_pg_established (x : FactStatus) (y : FactStatus) (b : FactStatus) :
+    rewardGround.expected x y b = .established → publicGround.expected x y = .established := by
+  cases x <;> cases y <;> cases b <;> decide
+
+/-- 跨模型结构等式：奖励模型输出等于权利事由模型输出与有功槽 `b` 的强克莱尼合取。 -/
+theorem bridge_rg_eq_pg_and_b (x : FactStatus) (y : FactStatus) (b : FactStatus) :
+    rewardGround.expected x y b = (publicGround.expected x y).and b := by
+  cases x <;> cases y <;> cases b <;> decide
+
+/-- 核心防误读充要一：第 74 条判有权利事由而第 76 条判不满足奖励，当且仅当事项基础成立但有功槽 `b` 明确否定——`b` 不在第 74 条模型中。 -/
+theorem bridge_pg_established_rg_negated_iff (x : FactStatus) (y : FactStatus) (b : FactStatus) :
+    (publicGround.expected x y = .established ∧ rewardGround.expected x y b = .negated) ↔
+      ((x = .established ∨ y = .established) ∧ b = .negated) := by
+  cases x <;> cases y <;> cases b <;> decide
+
+/-- 核心防误读充要二：权利事由成立而奖励判待核，当且仅当事项基础成立且有功槽 `b` 待核（因事项基础为成立时奖励模型归约为 `b`）。 -/
+theorem bridge_pg_established_rg_undetermined_iff (x : FactStatus) (y : FactStatus) (b : FactStatus) :
+    (publicGround.expected x y = .established ∧ rewardGround.expected x y b = .undetermined) ↔
+      ((x = .established ∨ y = .established) ∧ b = .undetermined) := by
+  cases x <;> cases y <;> cases b <;> decide
+
+/-- 事项基础待核时奖励模型绝不判成立：强克莱尼析取结果待核与任何槽再合取都不会产生成立。 -/
+theorem bridge_pg_undetermined_rg_not_established (x : FactStatus) (y : FactStatus) (b : FactStatus) :
+    publicGround.expected x y = .undetermined → rewardGround.expected x y b ≠ .established := by
+  cases x <;> cases y <;> cases b <;> decide
+
+/-- 第 76 条奖励模型待核的全称精确充要：事项析取与有功槽均无明确否定、但未同时成立。 -/
+theorem bridge_rg_undetermined_iff (x : FactStatus) (y : FactStatus) (b : FactStatus) :
+    rewardGround.expected x y b = .undetermined ↔
+      ((x.or y = .undetermined ∧ b ≠ .negated) ∨ (b = .undetermined ∧ x.or y ≠ .negated)) := by
+  cases x <;> cases y <;> cases b <;> decide
+
+end ReportRightAndRewardBridge
+
 end CnLaw.Semantics.WorkplaceSafety.InspectionReports

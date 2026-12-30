@@ -1,0 +1,7 @@
+[
+  {"law_id": "cn_08_001", "article": "189", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.IllegalBillAcceptancePaymentGuaranteeCrime", "theorem": "CnLaw.Semantics.CriminalIllegalBillAcceptancePaymentGuarantee.art189_elements_iff"},
+  {"law_id": "cn_08_001", "article": "189", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.IllegalBillAcceptancePaymentGuaranteeCrime", "theorem": "CnLaw.Semantics.CriminalIllegalBillAcceptancePaymentGuarantee.art189_penalty_tiers_iff"},
+  {"law_id": "cn_08_001", "article": "189", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.IllegalBillAcceptancePaymentGuaranteeCrime", "theorem": "CnLaw.Semantics.CriminalIllegalBillAcceptancePaymentGuarantee.art189_basic_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "189", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.IllegalBillAcceptancePaymentGuaranteeCrime", "theorem": "CnLaw.Semantics.CriminalIllegalBillAcceptancePaymentGuarantee.art189_aggravated_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "189", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.IllegalBillAcceptancePaymentGuaranteeCrime", "theorem": "CnLaw.Semantics.CriminalIllegalBillAcceptancePaymentGuarantee.art189_unit_crime_iff"}
+]

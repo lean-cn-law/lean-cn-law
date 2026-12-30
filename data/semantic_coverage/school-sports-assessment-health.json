@@ -1,0 +1,86 @@
+[
+  {
+    "law_id": "cn_04_025",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.Sports.StudentAssessmentAndHealth",
+    "theorem": "CnLaw.Semantics.Administrative.Sports.StudentAssessmentAndHealth.exam_gap_iff"
+  },
+  {
+    "law_id": "cn_04_025",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.Sports.StudentAssessmentAndHealth",
+    "theorem": "CnLaw.Semantics.Administrative.Sports.StudentAssessmentAndHealth.exam_gap_excluded"
+  },
+  {
+    "law_id": "cn_04_025",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.Sports.StudentAssessmentAndHealth",
+    "theorem": "CnLaw.Semantics.Administrative.Sports.StudentAssessmentAndHealth.both_stages_and_mechanism"
+  },
+  {
+    "law_id": "cn_04_025",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.Sports.StudentAssessmentAndHealth",
+    "theorem": "CnLaw.Semantics.Administrative.Sports.StudentAssessmentAndHealth.consideration_gap_iff"
+  },
+  {
+    "law_id": "cn_04_025",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.Sports.StudentAssessmentAndHealth",
+    "theorem": "CnLaw.Semantics.Administrative.Sports.StudentAssessmentAndHealth.consideration_gap_excluded"
+  },
+  {
+    "law_id": "cn_04_025",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.Sports.StudentAssessmentAndHealth",
+    "theorem": "CnLaw.Semantics.Administrative.Sports.StudentAssessmentAndHealth.other_conditions_and_unknowns"
+  },
+  {
+    "law_id": "cn_04_025",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.Sports.StudentAssessmentAndHealth",
+    "theorem": "CnLaw.Semantics.Administrative.Sports.StudentAssessmentAndHealth.general_plan_does_not_settle_individual_assessment"
+  },
+  {
+    "law_id": "cn_04_025",
+    "article": "30",
+    "module": "CnLaw.Semantics.Administrative.Sports.StudentAssessmentAndHealth",
+    "theorem": "CnLaw.Semantics.Administrative.Sports.StudentAssessmentAndHealth.checkup_gap_iff"
+  },
+  {
+    "law_id": "cn_04_025",
+    "article": "30",
+    "module": "CnLaw.Semantics.Administrative.Sports.StudentAssessmentAndHealth",
+    "theorem": "CnLaw.Semantics.Administrative.Sports.StudentAssessmentAndHealth.checkup_gap_excluded"
+  },
+  {
+    "law_id": "cn_04_025",
+    "article": "30",
+    "module": "CnLaw.Semantics.Administrative.Sports.StudentAssessmentAndHealth",
+    "theorem": "CnLaw.Semantics.Administrative.Sports.StudentAssessmentAndHealth.oversight_gap_iff"
+  },
+  {
+    "law_id": "cn_04_025",
+    "article": "30",
+    "module": "CnLaw.Semantics.Administrative.Sports.StudentAssessmentAndHealth",
+    "theorem": "CnLaw.Semantics.Administrative.Sports.StudentAssessmentAndHealth.oversight_gap_excluded"
+  },
+  {
+    "law_id": "cn_04_025",
+    "article": "30",
+    "module": "CnLaw.Semantics.Administrative.Sports.StudentAssessmentAndHealth",
+    "theorem": "CnLaw.Semantics.Administrative.Sports.StudentAssessmentAndHealth.monitoring_and_evaluation_differ"
+  },
+  {
+    "law_id": "cn_04_025",
+    "article": "30",
+    "module": "CnLaw.Semantics.Administrative.Sports.StudentAssessmentAndHealth",
+    "theorem": "CnLaw.Semantics.Administrative.Sports.StudentAssessmentAndHealth.school_and_department_can_diverge"
+  },
+  {
+    "law_id": "cn_04_025",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.Sports.StudentAssessmentAndHealth",
+    "theorem": "CnLaw.Semantics.Administrative.Sports.StudentAssessmentAndHealth.assessment_sources"
+  }
+]

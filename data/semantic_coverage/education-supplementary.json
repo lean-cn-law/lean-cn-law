@@ -1,0 +1,74 @@
+[
+  {
+    "law_id": "cn_04_024",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.Education.SpecialSchoolsAndCommencement",
+    "theorem": "CnLaw.Semantics.Administrative.Education.SpecialSchoolsAndCommencement.military_test"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.Education.SpecialSchoolsAndCommencement",
+    "theorem": "CnLaw.Semantics.Administrative.Education.SpecialSchoolsAndCommencement.authority_alone_insufficient"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.Education.SpecialSchoolsAndCommencement",
+    "theorem": "CnLaw.Semantics.Administrative.Education.SpecialSchoolsAndCommencement.religious_test"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.Education.SpecialSchoolsAndCommencement",
+    "theorem": "CnLaw.Semantics.Administrative.Education.SpecialSchoolsAndCommencement.separate_rule_matters"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "85",
+    "module": "CnLaw.Semantics.Administrative.Education.SpecialSchoolsAndCommencement",
+    "theorem": "CnLaw.Semantics.Administrative.Education.SpecialSchoolsAndCommencement.measures_scope"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "85",
+    "module": "CnLaw.Semantics.Administrative.Education.SpecialSchoolsAndCommencement",
+    "theorem": "CnLaw.Semantics.Administrative.Education.SpecialSchoolsAndCommencement.measures_mismatch"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "85",
+    "module": "CnLaw.Semantics.Administrative.Education.SpecialSchoolsAndCommencement",
+    "theorem": "CnLaw.Semantics.Administrative.Education.SpecialSchoolsAndCommencement.activity_and_territory"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "86",
+    "module": "CnLaw.Semantics.Administrative.Education.SpecialSchoolsAndCommencement",
+    "theorem": "CnLaw.Semantics.Administrative.Education.SpecialSchoolsAndCommencement.valid_date"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "86",
+    "module": "CnLaw.Semantics.Administrative.Education.SpecialSchoolsAndCommencement",
+    "theorem": "CnLaw.Semantics.Administrative.Education.SpecialSchoolsAndCommencement.valid_date_before"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "86",
+    "module": "CnLaw.Semantics.Administrative.Education.SpecialSchoolsAndCommencement",
+    "theorem": "CnLaw.Semantics.Administrative.Education.SpecialSchoolsAndCommencement.date_missing_or_invalid"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "86",
+    "module": "CnLaw.Semantics.Administrative.Education.SpecialSchoolsAndCommencement",
+    "theorem": "CnLaw.Semantics.Administrative.Education.SpecialSchoolsAndCommencement.two_starts"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "84",
+    "module": "CnLaw.Semantics.Administrative.Education.SpecialSchoolsAndCommencement",
+    "theorem": "CnLaw.Semantics.Administrative.Education.SpecialSchoolsAndCommencement.provision_order"
+  }
+]

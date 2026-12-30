@@ -2137,6 +2137,107 @@
       "parenthesis_issues": 0
     },
     {
+      "id": "government_procurement_agency_measures",
+      "title_zh": "政府采购代理机构管理暂行办法",
+      "norm_level": "normativeDocument",
+      "china_law_path": "",
+      "articles": 27,
+      "paragraphs": 35,
+      "items": 20,
+      "open_texture_articles": 7,
+      "open_texture_breakdown": {
+        "reasonableScope": 4,
+        "discretionaryMay": 5
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "government_procurement_bidding_measures",
+      "title_zh": "政府采购货物和服务招标投标管理办法",
+      "norm_level": "departmentalRule",
+      "china_law_path": "",
+      "articles": 88,
+      "paragraphs": 154,
+      "items": 120,
+      "open_texture_articles": 32,
+      "open_texture_breakdown": {
+        "publicOrderGoodMorals": 1,
+        "discretionaryMay": 15,
+        "reasonableScope": 15,
+        "fairnessOrGoodFaith": 4,
+        "indeterminateStandard": 2,
+        "severityThreshold": 3
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "government_procurement_expert_measures",
+      "title_zh": "政府采购评审专家管理办法",
+      "norm_level": "normativeDocument",
+      "china_law_path": "",
+      "articles": 36,
+      "paragraphs": 36,
+      "items": 25,
+      "open_texture_articles": 11,
+      "open_texture_breakdown": {
+        "discretionaryMay": 5,
+        "reasonableScope": 5,
+        "publicOrderGoodMorals": 1,
+        "indeterminateStandard": 2,
+        "fairnessOrGoodFaith": 1
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "government_procurement_info_release_measures",
+      "title_zh": "政府采购信息发布管理办法",
+      "norm_level": "departmentalRule",
+      "china_law_path": "",
+      "articles": 21,
+      "paragraphs": 27,
+      "items": 0,
+      "open_texture_articles": 4,
+      "open_texture_breakdown": {
+        "discretionaryMay": 2,
+        "reasonableScope": 2
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "government_procurement_query_complaint_measures",
+      "title_zh": "政府采购质疑和投诉办法",
+      "norm_level": "departmentalRule",
+      "china_law_path": "",
+      "articles": 45,
+      "paragraphs": 67,
+      "items": 51,
+      "open_texture_articles": 16,
+      "open_texture_breakdown": {
+        "fairnessOrGoodFaith": 2,
+        "discretionaryMay": 10,
+        "reasonableScope": 4,
+        "severityThreshold": 1
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "government_procurement_regulation",
+      "title_zh": "中华人民共和国政府采购法实施条例",
+      "norm_level": "adminRegulation",
+      "china_law_path": "",
+      "articles": 79,
+      "paragraphs": 127,
+      "items": 65,
+      "open_texture_articles": 20,
+      "open_texture_breakdown": {
+        "discretionaryMay": 12,
+        "fairnessOrGoodFaith": 1,
+        "reasonableScope": 9,
+        "publicOrderGoodMorals": 1
+      },
+      "parenthesis_issues": 0
+    },
+    {
       "id": "investor_suitability_measures",
       "title_zh": "证券期货投资者适当性管理办法",
       "norm_level": "departmentalRule",
@@ -2259,18 +2360,18 @@
     }
   ],
   "totals": {
-    "corpora_count": 145,
-    "articles": 5698,
+    "corpora_count": 151,
+    "articles": 5994,
     "unnumbered_sections": 10,
-    "paragraphs": 8596,
-    "items": 3049,
-    "open_texture_articles": 1971,
+    "paragraphs": 9042,
+    "items": 3330,
+    "open_texture_articles": 2061,
     "open_texture_unnumbered_sections": 4,
-    "resolved_refs": 1428,
-    "in_scope_resolved_refs": 1428,
+    "resolved_refs": 1463,
+    "in_scope_resolved_refs": 1463,
     "located_historical_refs": 1,
     "external_refs": 1,
-    "unresolved_refs": 0,
+    "unresolved_refs": 1,
     "parenthesis_issues": 0,
     "numbering_issues": 0
   },

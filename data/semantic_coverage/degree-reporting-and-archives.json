@@ -1,0 +1,92 @@
+[
+  {
+    "law_id": "cn_04_079",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.Degree.ReportingAndArchives",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.ReportingAndArchives.award_gap_iff"
+  },
+  {
+    "law_id": "cn_04_079",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.Degree.ReportingAndArchives",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.ReportingAndArchives.award_gap_excluded"
+  },
+  {
+    "law_id": "cn_04_079",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.Degree.ReportingAndArchives",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.ReportingAndArchives.award_evidence"
+  },
+  {
+    "law_id": "cn_04_079",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.Degree.ReportingAndArchives",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.ReportingAndArchives.filing_gap_iff"
+  },
+  {
+    "law_id": "cn_04_079",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.Degree.ReportingAndArchives",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.ReportingAndArchives.two_reporting_steps"
+  },
+  {
+    "law_id": "cn_04_079",
+    "article": "30",
+    "module": "CnLaw.Semantics.Administrative.Degree.ReportingAndArchives",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.ReportingAndArchives.archive_gap_iff"
+  },
+  {
+    "law_id": "cn_04_079",
+    "article": "30",
+    "module": "CnLaw.Semantics.Administrative.Degree.ReportingAndArchives",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.ReportingAndArchives.archive_gap_excluded"
+  },
+  {
+    "law_id": "cn_04_079",
+    "article": "30",
+    "module": "CnLaw.Semantics.Administrative.Degree.ReportingAndArchives",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.ReportingAndArchives.practice_record_only"
+  },
+  {
+    "law_id": "cn_04_079",
+    "article": "30",
+    "module": "CnLaw.Semantics.Administrative.Degree.ReportingAndArchives",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.ReportingAndArchives.deposit_gap_iff"
+  },
+  {
+    "law_id": "cn_04_079",
+    "article": "30",
+    "module": "CnLaw.Semantics.Administrative.Degree.ReportingAndArchives",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.ReportingAndArchives.deposit_gap_excluded"
+  },
+  {
+    "law_id": "cn_04_079",
+    "article": "30",
+    "module": "CnLaw.Semantics.Administrative.Degree.ReportingAndArchives",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.ReportingAndArchives.custody_and_deposit"
+  },
+  {
+    "law_id": "cn_04_079",
+    "article": "30",
+    "module": "CnLaw.Semantics.Administrative.Degree.ReportingAndArchives",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.ReportingAndArchives.secrecy_gap_iff"
+  },
+  {
+    "law_id": "cn_04_079",
+    "article": "30",
+    "module": "CnLaw.Semantics.Administrative.Degree.ReportingAndArchives",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.ReportingAndArchives.secrecy_gap_excluded"
+  },
+  {
+    "law_id": "cn_04_079",
+    "article": "30",
+    "module": "CnLaw.Semantics.Administrative.Degree.ReportingAndArchives",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.ReportingAndArchives.process_alone_classified"
+  },
+  {
+    "law_id": "cn_04_079",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.Degree.ReportingAndArchives",
+    "theorem": "CnLaw.Semantics.Administrative.Degree.ReportingAndArchives.degree_record_sources"
+  }
+]

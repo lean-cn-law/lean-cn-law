@@ -376,4 +376,99 @@ example :
     [(46, "1"), (46, "2"), (55, "1"), (55, "2"), (59, "1"), (61, "1"),
      (65, "1.3"), (65, "1.3"), (70, "1"), (70, "2"), (70, "2")] := by rfl
 
+
+section InternalReportEscalationBridge
+
+/-! ## 同条相邻两款对照：第 46 条第 1 款内部报告义务与第 46 条第 2 款外部报告许可
+
+`internalReport` 建模第 46 条第 1 款（`cn_06_016`，版别键 `2021-09-01`），门控 `m`（管理人员主体）确认成立时
+取「发现槽 `a` 与不能处理（`b.not`）」的强克莱尼合取，`.established` 表示**内部报告义务触发**；
+`escalation` 建模第 46 条第 2 款，门控 `m` 确认成立时取「触发槽 `a`、`已依前款报告` 槽 `r` 与负责人未及时处理（`t.not`）」
+的合取，`.established` 表示**向主管监管部门报告的许可条件命中**。
+
+关键边界（与原模型 `scopeNote` / docstring 一致）：第 1 款判 `.established` 是义务触发，不等于已经实际报告；
+`escalation` 的第 3 参 `reported` 作为独立程序事实槽显式输入，不从 `internalReport` 的结论推知。
+此外第 1 款的「安全问题」与第 2 款的「重大事故隐患」外延不同，定理中共享槽 `a` 只作参数槽数学对照，不主张两者外延相等。
+本节零新增导入、零辅助函数、不改任何既有定义或模型，只新增 10 条纯定理，覆盖全部 `m, a, b, r, t` 共 `3^5 = 243` 组输入。
+-/
+
+/-- 第 1 款内部报告义务模型函数体展开。 -/
+theorem bridge_ir_reduce (m a b : FactStatus) :
+    internalReport.expected m a b =
+      (if m = .established then a.and b.not else .undetermined) := by
+  cases m <;> cases a <;> cases b <;> decide
+
+
+/-- 第 2 款外部报告许可模型函数体展开。 -/
+theorem bridge_es_reduce (m a r t : FactStatus) :
+    escalation.expected m a r t =
+      (if m = .established then (a.and r).and t.not else .undetermined) := by
+  cases m <;> cases a <;> cases r <;> cases t <;> decide
+
+
+/-- 第 1 款模型成立与否定双充要：门控确认是共同前提；`a` 成立且 `b` 否定才判成立，`a` 否定或 `b` 成立即判否定。 -/
+theorem bridge_ir_established_and_negated_iff (m a b : FactStatus) :
+    (internalReport.expected m a b = .established ↔
+      (m = .established ∧ a = .established ∧ b = .negated)) ∧
+    (internalReport.expected m a b = .negated ↔
+      (m = .established ∧ (a = .negated ∨ b = .established))) := by
+  cases m <;> cases a <;> cases b <;> decide
+
+
+/-- 第 2 款模型成立与否定双充要：门控确认且 `a`、`r` 成立且 `t` 否定时判成立；门控确认且任一条件被排除即判否定。 -/
+theorem bridge_es_established_and_negated_iff (m a r t : FactStatus) :
+    (escalation.expected m a r t = .established ↔
+      (m = .established ∧ a = .established ∧ r = .established ∧ t = .negated)) ∧
+    (escalation.expected m a r t = .negated ↔
+      (m = .established ∧ (a = .negated ∨ r = .negated ∨ t = .established))) := by
+  cases m <;> cases a <;> cases r <;> cases t <;> decide
+
+
+/-- 第 1 款模型待核的全称精确充要：门控未确认；或门控确认但合取两因子无明确否定且未全部成立。 -/
+theorem bridge_ir_undetermined_iff (m a b : FactStatus) :
+    internalReport.expected m a b = .undetermined ↔
+      (m ≠ .established ∨
+        (m = .established ∧ ((a = .undetermined ∧ b ≠ .established) ∨ (b = .undetermined ∧ a ≠ .negated)))) := by
+  cases m <;> cases a <;> cases b <;> decide
+
+
+/-- 两模型同时判成立的五槽充要：门控确认、共享触发槽成立、第 1 款处理槽否定且第 2 款已报告槽成立、负责人及时处理槽否定。 -/
+theorem bridge_ir_es_both_established_iff (m a b r t : FactStatus) :
+    (internalReport.expected m a b = .established ∧ escalation.expected m a r t = .established) ↔
+      (m = .established ∧ a = .established ∧ b = .negated ∧ r = .established ∧ t = .negated) := by
+  cases m <;> cases a <;> cases b <;> cases r <;> cases t <;> decide
+
+
+/-- 核心防误读（方向一）：第 1 款内部报告义务判成立而第 2 款许可未判成立，充要条件为第 1 款成立且
+第 2 款的两项附加程序事实（已依前款报告、负责人不及时处理）未同时成立——说明内部义务触发不能替代 `reported` 程序事实。 -/
+theorem bridge_ir_established_es_not_established_iff (m a b r t : FactStatus) :
+    (internalReport.expected m a b = .established ∧ escalation.expected m a r t ≠ .established) ↔
+      (m = .established ∧ a = .established ∧ b = .negated ∧ ¬ (r = .established ∧ t = .negated)) := by
+  cases m <;> cases a <;> cases b <;> cases r <;> cases t <;> decide
+
+
+/-- 分歧并存精确充要：第 1 款义务判成立而第 2 款判否定，当且仅当第 1 款成立且（未依前款报告 `r` 否定或负责人已及时处理 `t` 成立）。 -/
+theorem bridge_ir_established_es_negated_iff (m a b r t : FactStatus) :
+    (internalReport.expected m a b = .established ∧ escalation.expected m a r t = .negated) ↔
+      (m = .established ∧ a = .established ∧ b = .negated ∧ (r = .negated ∨ t = .established)) := by
+  cases m <;> cases a <;> cases b <;> cases r <;> cases t <;> decide
+
+
+/-- 核心防误读（方向二）：第 2 款许可判成立而第 1 款义务未判成立，当且仅当第 2 款四条件全满足而第 1 款「能否处理」槽 `b` 非否定——
+说明「负责人不及时处理」与「管理人员能否自行处理」是不同主体的事实维度，不能互相替代。 -/
+theorem bridge_es_established_ir_not_established_iff (m a b r t : FactStatus) :
+    (escalation.expected m a r t = .established ∧ internalReport.expected m a b ≠ .established) ↔
+      (m = .established ∧ a = .established ∧ r = .established ∧ t = .negated ∧ b ≠ .negated) := by
+  cases m <;> cases a <;> cases b <;> cases r <;> cases t <;> decide
+
+
+/-- 第 1 款判否定与第 2 款判成立并存的精确充要：门控与共享槽及程序槽成立、`t` 否定，而 `b`（第 1 款能否处理槽）明确成立。 -/
+theorem bridge_ir_negated_es_established_iff (m a b r t : FactStatus) :
+    (internalReport.expected m a b = .negated ∧ escalation.expected m a r t = .established) ↔
+      (m = .established ∧ a = .established ∧ b = .established ∧ r = .established ∧ t = .negated) := by
+  cases m <;> cases a <;> cases b <;> cases r <;> cases t <;> decide
+
+
+end InternalReportEscalationBridge
+
 end CnLaw.Semantics.WorkplaceSafety.HazardResponse

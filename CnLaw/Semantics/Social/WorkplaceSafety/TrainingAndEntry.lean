@@ -413,4 +413,79 @@ theorem bridge_reverse_misfeed_output_as_gate (p : FactStatus) :
 
 end CrossModelSafetyBarBridge
 
+section TrainingPlanCompetenceScopeBridge
+
+/-! ## 适用主体域差异对照：第 21 条培训计划职责与第 27 条知识能力要求
+
+`trainingPlan`（第 21 条第 1 款第 3 项，`cn_06_016` 版别键 `2021-09-01`）仅核主要负责人 `c` 的培训计划履职，
+主体门控 `c ≠ .established` 时不进入本款个案核验而返回 `.undetermined`；`safetyCompetence`（第 27 条第 1 款）
+核验被核验个人是否属于「主要负责人或安全生产管理人员」适用对象（原模型 `conclusion`：「任一身份成立即核两方面是否均相应」，
+指个体身份归属适用对象而非单位只满足一类人），`c.or m` 为 `.established` 时取后两槽合取，否则返回 `.undetermined`。
+
+本段仅新增纯定理（零新增 import、零辅助函数、不改任何既有模型或定义、不动投影/生成叶/覆盖分片），
+共享变量 `x`、`y` 只作两模型后两参数槽的数学对照（不主张培训计划制定实施与知识能力匹配为同一法律事实），
+`c`（主要负责人身份）与 `m`（安管人员身份）独立量化，覆盖全部 `3^4 = 81` 组三值输入。
+-/
+
+/-- 第 21 条培训计划履职模型函数体展开：主要负责人主体门控确认时取制定与实施两槽合取，否则保守待核。 -/
+theorem bridge_tp_reduce (c : FactStatus) (x : FactStatus) (y : FactStatus) :
+    trainingPlan.expected c x y =
+      (if c = .established then x.and y else .undetermined) := by
+  cases c <;> cases x <;> cases y <;> decide
+
+/-- 第 27 条知识能力模型函数体展开：被核验个人身份属于主要负责人或安全生产管理人员适用域时取知识、能力两槽合取，否则保守待核。 -/
+theorem bridge_sc_reduce (c : FactStatus) (m : FactStatus) (x : FactStatus) (y : FactStatus) :
+    safetyCompetence.expected c m x y =
+      (if c.or m = .established then x.and y else .undetermined) := by
+  cases c <;> cases m <;> cases x <;> cases y <;> decide
+
+/-- 第 21 条模型成立与否定双充要：仅门控确认后才可能给成立或否定；门控未确认时恒为待核。 -/
+theorem bridge_tp_established_and_negated_iff (c : FactStatus) (x : FactStatus) (y : FactStatus) :
+    (trainingPlan.expected c x y = .established ↔ (c = .established ∧ x = .established ∧ y = .established)) ∧
+    (trainingPlan.expected c x y = .negated ↔ (c = .established ∧ (x = .negated ∨ y = .negated))) := by
+  cases c <;> cases x <;> cases y <;> decide
+
+/-- 第 27 条模型成立与否定双充要：被核验人 `c` 或 `m` 任一身份确认成立即进入适用域，随后由两行为槽合取结果决定成立或否定。 -/
+theorem bridge_sc_established_and_negated_iff (c : FactStatus) (m : FactStatus) (x : FactStatus) (y : FactStatus) :
+    (safetyCompetence.expected c m x y = .established ↔ ((c = .established ∨ m = .established) ∧ x = .established ∧ y = .established)) ∧
+    (safetyCompetence.expected c m x y = .negated ↔ ((c = .established ∨ m = .established) ∧ (x = .negated ∨ y = .negated))) := by
+  cases c <;> cases m <;> cases x <;> cases y <;> decide
+
+/-- 同后两槽对照下，第 21 条模型判成立蕴含第 27 条模型判成立（前者适用主体域严格包含于后者）。 -/
+theorem bridge_tp_established_implies_sc_established (c : FactStatus) (m : FactStatus) (x : FactStatus) (y : FactStatus) :
+    trainingPlan.expected c x y = .established → safetyCompetence.expected c m x y = .established := by
+  cases c <;> cases m <;> cases x <;> cases y <;> decide
+
+/-- 同后两槽对照下，第 21 条模型判否定也蕴含第 27 条模型判否定（方向一致：第 21 条成立与否定两端均蕴含第 27 条）。 -/
+theorem bridge_tp_negated_implies_sc_negated (c : FactStatus) (m : FactStatus) (x : FactStatus) (y : FactStatus) :
+    trainingPlan.expected c x y = .negated → safetyCompetence.expected c m x y = .negated := by
+  cases c <;> cases m <;> cases x <;> cases y <;> decide
+
+/-- 分歧形态一（精确充要）：第 27 条判成立而第 21 条判待核，当且仅当被核验人非主要负责人确认但安管人员身份确认、且两共享槽均成立——不可凭安管人员身份判定第 21 条主要负责人专属职责。 -/
+theorem bridge_sc_established_tp_undetermined_iff (c : FactStatus) (m : FactStatus) (x : FactStatus) (y : FactStatus) :
+    (safetyCompetence.expected c m x y = .established ∧ trainingPlan.expected c x y = .undetermined) ↔
+      (c ≠ .established ∧ m = .established ∧ x = .established ∧ y = .established) := by
+  cases c <;> cases m <;> cases x <;> cases y <;> decide
+
+/-- 分歧形态二（精确充要）：第 27 条判否定而第 21 条判待核，当且仅当被核验人 `c` 非确认但 `m` 确认、且两共享槽至少一项否定。 -/
+theorem bridge_sc_negated_tp_undetermined_iff (c : FactStatus) (m : FactStatus) (x : FactStatus) (y : FactStatus) :
+    (safetyCompetence.expected c m x y = .negated ∧ trainingPlan.expected c x y = .undetermined) ↔
+      (c ≠ .established ∧ m = .established ∧ (x = .negated ∨ y = .negated)) := by
+  cases c <;> cases m <;> cases x <;> cases y <;> decide
+
+/-- 两模型输出全域相等的精确充要：主要负责人门控确认时两模型同取合取，两门控均未通过时同给待核；仅第 27 条门控通过而第 21 条门控未通过时，相等当且仅当后两槽合取本身为待核。 -/
+theorem bridge_tp_sc_outputs_equal_iff (c : FactStatus) (m : FactStatus) (x : FactStatus) (y : FactStatus) :
+    (trainingPlan.expected c x y = safetyCompetence.expected c m x y) ↔
+      (c = .established ∨ c.or m ≠ .established ∨ x.and y = .undetermined) := by
+  cases c <;> cases m <;> cases x <;> cases y <;> decide
+
+/-- 两模型同时判成立的精确充要：等价于第 21 条模型判成立（与 `m` 无关）。 -/
+theorem bridge_tp_sc_both_established_iff (c : FactStatus) (m : FactStatus) (x : FactStatus) (y : FactStatus) :
+    (trainingPlan.expected c x y = .established ∧ safetyCompetence.expected c m x y = .established) ↔
+      (c = .established ∧ x = .established ∧ y = .established) := by
+  cases c <;> cases m <;> cases x <;> cases y <;> decide
+
+end TrainingPlanCompetenceScopeBridge
+
+
 end CnLaw.Semantics.WorkplaceSafety.TrainingAndEntry

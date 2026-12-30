@@ -19,6 +19,20 @@ Module `CnLaw.Semantics.Social.WorkplaceSafety.HazardResponse`, namespace `CnLaw
 
 Emergency evacuation under Article 55 paragraph 2 is established separately. Missing evidence about paragraph 1 measures alone cannot defeat protection. A duty to issue orders under Article 65 does not prove an Article 70 order was issued. Real accident risk alone does not establish urgency. Other enforcement measures, lifting measures and penalties are outside scope. Article 24 staffing remains covered by the existing [sector and workforce test](../../../../CnLaw/Semantics/Social/CareAndAccess/Work.lean#L118) without a new registration.
 
+### Comparison Within Art. 46: Paragraph 1 Internal-Reporting Duty vs. Paragraph 2 External-Reporting Permission (10 Pure Theorems)
+
+The `InternalReportEscalationBridge` section appended to the module compares `internalReport` (Art. 46(1): when the subject gate `manager` holds, it takes the conjunction of the discovery slot `a` and inability to handle `b.not`, with `.established` meaning the internal reporting duty is triggered) and `escalation` (Art. 46(2): under the same gate, the conjunction of `a`, prior-report slot `r`, and untimely-handling slot `t.not`, with `.established` meaning the permission conditions to report to the competent regulator are met).
+
+Key misreading guard: `.established` in paragraph 1 states only that the internal reporting duty is triggered, not that a report has actually been made. Slot `r` ("already reported per the preceding paragraph") in paragraph 2 is an independent procedural fact input that `internalReport` never reads. Likewise, paragraph 1's "can handle" slot `b` (whether the manager can handle the issue) and paragraph 2's "timely handling" slot `t` (whether the responsible person handles it timely) belong to different actors and cannot be conflated.
+
+Ten pure theorems call the two existing `expected` functions directly (no change to existing models, definitions or projections, and no new imports, coverage shards or generated files), covering all `3^5 = 243` five-slot three-valued inputs (first exhaustively checked in Python and then proved by `decide` in Lean):
+
+- Reductions and three-state characterizations: `bridge_ir_reduce`, `bridge_es_reduce`, `bridge_ir_established_and_negated_iff`, `bridge_es_established_and_negated_iff`, `bridge_ir_undetermined_iff`.
+- Coexistence and independence boundaries: `bridge_ir_es_both_established_iff`, `bridge_ir_established_es_not_established_iff`, `bridge_ir_established_es_negated_iff`, `bridge_es_established_ir_not_established_iff`, `bridge_ir_negated_es_established_iff`.
+
+Scope disclosure: shared parameter `m` is the same-dimensional manager subject gate for both models. Shared variable `a` only aligns the "discovered safety problem" slot of `internalReport` with the "discovered major accident hazard" slot of `escalation` mathematically and **does not assert that safety problems and major accident hazards have the same extension** (the latter is narrower); `b`, `r` and `t` enter their respective models independently. Both keep edition key `2021-09-01`.
+
+
 ### Does a late report still require a prompt response?
 
 Module `CnLaw.Semantics.Social.WorkplaceSafety.HazardResponseDuties`, namespace `CnLaw.Semantics.Social.WorkplaceSafety.HazardResponseDuties`. Articles 55 and 59 use the worker rules above. Text comparisons use the amendment date `2021-06-10` to identify the pinned text. The existing rules label that amendment by its effective date `2021-09-01`. Check Article 2 applicability and any dispatch relationship under Article 61 separately.

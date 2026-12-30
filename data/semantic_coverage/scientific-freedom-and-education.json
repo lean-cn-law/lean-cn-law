@@ -1,0 +1,86 @@
+[
+  {
+    "law_id": "cn_04_019",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.SciTechProgress.ResearchAndEducation",
+    "theorem": "CnLaw.Semantics.Administrative.SciTechProgress.ResearchAndEducation.freedom_measures_iff"
+  },
+  {
+    "law_id": "cn_04_019",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.SciTechProgress.ResearchAndEducation",
+    "theorem": "CnLaw.Semantics.Administrative.SciTechProgress.ResearchAndEducation.freedom_measures_excluded"
+  },
+  {
+    "law_id": "cn_04_019",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.SciTechProgress.ResearchAndEducation",
+    "theorem": "CnLaw.Semantics.Administrative.SciTechProgress.ResearchAndEducation.research_right_iff"
+  },
+  {
+    "law_id": "cn_04_019",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.SciTechProgress.ResearchAndEducation",
+    "theorem": "CnLaw.Semantics.Administrative.SciTechProgress.ResearchAndEducation.research_right_excluded"
+  },
+  {
+    "law_id": "cn_04_019",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.SciTechProgress.ResearchAndEducation",
+    "theorem": "CnLaw.Semantics.Administrative.SciTechProgress.ResearchAndEducation.citizen_and_research_matter"
+  },
+  {
+    "law_id": "cn_04_019",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.SciTechProgress.ResearchAndEducation",
+    "theorem": "CnLaw.Semantics.Administrative.SciTechProgress.ResearchAndEducation.right_and_protection_are_distinct"
+  },
+  {
+    "law_id": "cn_04_019",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.SciTechProgress.ResearchAndEducation",
+    "theorem": "CnLaw.Semantics.Administrative.SciTechProgress.ResearchAndEducation.education_gap_iff"
+  },
+  {
+    "law_id": "cn_04_019",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.SciTechProgress.ResearchAndEducation",
+    "theorem": "CnLaw.Semantics.Administrative.SciTechProgress.ResearchAndEducation.education_gap_excluded"
+  },
+  {
+    "law_id": "cn_04_019",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.SciTechProgress.ResearchAndEducation",
+    "theorem": "CnLaw.Semantics.Administrative.SciTechProgress.ResearchAndEducation.spirit_and_ability_are_distinct"
+  },
+  {
+    "law_id": "cn_04_019",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.SciTechProgress.ResearchAndEducation",
+    "theorem": "CnLaw.Semantics.Administrative.SciTechProgress.ResearchAndEducation.topic_choice_and_critical_thinking"
+  },
+  {
+    "law_id": "cn_04_019",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.SciTechProgress.ResearchAndEducation",
+    "theorem": "CnLaw.Semantics.Administrative.SciTechProgress.ResearchAndEducation.university_measures_iff"
+  },
+  {
+    "law_id": "cn_04_019",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.SciTechProgress.ResearchAndEducation",
+    "theorem": "CnLaw.Semantics.Administrative.SciTechProgress.ResearchAndEducation.university_measures_excluded"
+  },
+  {
+    "law_id": "cn_04_019",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.SciTechProgress.ResearchAndEducation",
+    "theorem": "CnLaw.Semantics.Administrative.SciTechProgress.ResearchAndEducation.service_and_responsibility_are_distinct"
+  },
+  {
+    "law_id": "cn_04_019",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.SciTechProgress.ResearchAndEducation",
+    "theorem": "CnLaw.Semantics.Administrative.SciTechProgress.ResearchAndEducation.science_education_sources"
+  }
+]
