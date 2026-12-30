@@ -37,7 +37,7 @@ private def endNamespace (active : Name) (stx : Lean.Syntax) : Except String Nam
     throw s!"end {header.getId} does not match namespace {active}"
   return remaining
 
-private partial def parseFile (env : Environment) (plan : FilePlan)
+private partial def parseFile (env : Environment) (plan : Option FilePlan)
     (input : Parser.InputContext) (ps : Parser.ModuleParserState) (msgs : MessageLog)
     (active : Name := .anonymous) (opens : List Name := [])
     (found : Option Lean.Syntax := none) : Except String Lean.Syntax := do
@@ -54,19 +54,24 @@ private partial def parseFile (env : Environment) (plan : FilePlan)
   if cmd.isOfKind `Lean.Parser.Command.moduleDoc then
     return ← parseFile env plan input next ms active opens found
   if cmd.isOfKind `Lean.Parser.Command.namespace then
-    if !active.isAnonymous || !cmd[1].isIdent || cmd[1].getId != plan.expectedNS then throw "unexpected namespace"
-    return ← parseFile env plan input next ms plan.expectedNS opens found
-  unless active == plan.expectedNS do throw "outside author scope"
+    unless active.isAnonymous && cmd[1].isIdent do throw "unexpected namespace"
+    let scope := cmd[1].getId
+    if scope.isAnonymous || !(plan.all fun p => p.expectedNS == scope) then
+      throw "unexpected namespace"
+    return ← parseFile env plan input next ms scope opens found
+  unless !active.isAnonymous && (plan.all fun p => p.expectedNS == active) do
+    throw "outside author scope"
   if cmd.isOfKind `Lean.Parser.Command.open then
     unless cmd[1].isOfKind `Lean.Parser.Command.openSimple do throw "non-simple open"
     let mut seen := opens
     for n in cmd[1][0].getArgs do
-      unless n.isIdent && plan.opens.contains n.getId do throw "unexpected open"
+      unless n.isIdent && (plan.all fun p => p.opens.contains n.getId) do throw "unexpected open"
       seen := seen ++ [n.getId]
     return ← parseFile env plan input next ms active seen found
-  unless cmd.isOfKind `CnLaw.Syntax.formalizedArticleCmd && opens == plan.opens do
+  unless cmd.isOfKind `CnLaw.Syntax.formalizedArticleCmd && (plan.all fun p => p.opens == opens) do
     throw s!"unsupported command or open scope: {cmd.getKind}"
-  unless cmd[1].isIdent && cmd[1].getId == plan.expectedName do throw "unexpected article"
+  unless cmd[1].isIdent && (plan.all fun p => p.expectedName == cmd[1].getId) do
+    throw "unexpected article"
   parseFile env plan input next ms active opens (some cmd)
 
 def readCommand (env : Environment) (plan : FilePlan) (s : String) : IO Lean.Syntax := do
@@ -75,9 +80,23 @@ def readCommand (env : Environment) (plan : FilePlan) (s : String) : IO Lean.Syn
   unless !msgs.hasErrors && !(Lean.Elab.HeaderSyntax.isModule header) &&
       Lean.Elab.HeaderSyntax.imports header == plan.imports do
     throw <| IO.userError "wrong imports"
-  match parseFile env plan input ps msgs with
+  match parseFile env (some plan) input ps msgs with
   | .ok a => return a
   | .error e => throw <| IO.userError s!"{plan.path}: {e}"
+
+/-- Automatic eligibility for the official header-cache optimization only.
+The caller still runs full formal Lean compilation, source and proof audits.
+A missing/unsupported command always takes the ordinary compiler path. -/
+def discoverCommand (env : Environment) (imports : Array Import) (path s : String) :
+    IO (Option Nat) := do
+  let input := Parser.mkInputContext s path
+  let (header,ps,msgs) ← Parser.parseHeader input
+  if msgs.hasErrors || Lean.Elab.HeaderSyntax.isModule header ||
+      Lean.Elab.HeaderSyntax.imports header != imports then return none
+  unless imports.any (fun dep => dep.module == `CnLaw.Kernel.Syntax.Article) do return none
+  match parseFile env none input ps msgs with
+  | .ok _ => return some ps.pos.byteIdx
+  | .error _ => return none
 
 /-- Structural closure only. Authority, active edition, identity and ambiguity
 must still be checked by the selected registry or the full history audit. -/

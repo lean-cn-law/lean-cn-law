@@ -14,6 +14,12 @@ on:
     branches: [main]
     types: [opened, synchronize, reopened, ready_for_review, converted_to_draft, closed]
   workflow_dispatch:
+    inputs:
+      static_header_ab_sha:
+        description: "Reviewed exact commit SHA for disposable official static header A/B (optional)"
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: read
@@ -256,6 +262,25 @@ jobs:
 
       # Full verification runs the topic and site checks against the
       # committed tree, after regeneration has proved it is in sync.
+      - name: Official static header A/B on reviewed disposable dispatch
+        id: static_header_ab
+        continue-on-error: true
+        if: github.event_name == 'workflow_dispatch' && inputs.static_header_ab_sha != ''
+        env:
+          APPROVED_STATIC_HEADER_SHA: ${{ inputs.static_header_ab_sha }}
+        run: |
+          test "$GITHUB_REPOSITORY" = "lean-cn-law/lean-cn-law"
+          test "$APPROVED_STATIC_HEADER_SHA" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --exit-code HEAD -- "*.lean" lean-toolchain lake-manifest.json lakefile.toml
+          tools="$(mktemp -d "$RUNNER_TEMP/static-header-tools.XXXXXXXX")"
+          cp scripts/verification/static_header/{compiler,job,controls,native_controls}.py "$tools/"
+          python3 -B "$tools/controls.py"
+          seal="$(python3 -B "$tools/job.py")"
+          CNLAW_DISPOSABLE_TRUSTED_JOB=1 python3 -B "$tools/job.py" --ab "$seal"
+          # Ordinary required verification below still runs in this checkout
+          # using Lake's own standard output and dependency traces.
+
       - name: Core proofs, PR gates and regression shards 0 and 2
         if: steps.changes.outputs.docs_only != 'true'
         env:
@@ -547,6 +572,15 @@ jobs:
         with:
           path: .lake/build
           key: ${{ steps.core-cache.outputs.cache-primary-key }}
+
+      # A failed experimental comparison never changes an ordinary proof
+      # result or becomes a green required run. Check after original gates.
+      - name: Require reviewed static header A/B result
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.static_header_ab_sha != ''
+        env:
+          TRIAL_OUTCOME: ${{ steps.static_header_ab.outcome }}
+        run: test "$TRIAL_OUTCOME" = success
+
 
   verify-national:
     name: ${{ github.event_name == 'pull_request' && (github.event.pull_request.draft == true || github.event.action == 'closed') && 'inactive-verify-national' || 'verify-national' }}
