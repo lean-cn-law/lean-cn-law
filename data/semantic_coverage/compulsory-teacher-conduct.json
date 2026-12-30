@@ -1,0 +1,92 @@
+[
+  {
+    "law_id": "cn_04_008",
+    "article": "28",
+    "module": "CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct",
+    "theorem": "CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct.right_conditions"
+  },
+  {
+    "law_id": "cn_04_008",
+    "article": "28",
+    "module": "CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct",
+    "theorem": "CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct.duty_gap_iff"
+  },
+  {
+    "law_id": "cn_04_008",
+    "article": "28",
+    "module": "CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct",
+    "theorem": "CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct.no_offset"
+  },
+  {
+    "law_id": "cn_04_008",
+    "article": "28",
+    "module": "CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct",
+    "theorem": "CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct.professional_gap_iff"
+  },
+  {
+    "law_id": "cn_04_008",
+    "article": "28",
+    "module": "CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct",
+    "theorem": "CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct.respect_gap_iff"
+  },
+  {
+    "law_id": "cn_04_008",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct",
+    "theorem": "CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct.teaching_gap_iff"
+  },
+  {
+    "law_id": "cn_04_008",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct",
+    "theorem": "CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct.teaching_exclusion_iff"
+  },
+  {
+    "law_id": "cn_04_008",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct",
+    "theorem": "CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct.equal_alone_insufficient"
+  },
+  {
+    "law_id": "cn_04_008",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct",
+    "theorem": "CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct.abuse_alternatives"
+  },
+  {
+    "law_id": "cn_04_008",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct",
+    "theorem": "CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct.protection_gap_iff"
+  },
+  {
+    "law_id": "cn_04_008",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct",
+    "theorem": "CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct.protection_exclusion_iff"
+  },
+  {
+    "law_id": "cn_04_008",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct",
+    "theorem": "CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct.evidence_boundaries"
+  },
+  {
+    "law_id": "cn_04_008",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct",
+    "theorem": "CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct.independent_protection"
+  },
+  {
+    "law_id": "cn_04_008",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct",
+    "theorem": "CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct.authority_no_defence"
+  },
+  {
+    "law_id": "cn_04_008",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct",
+    "theorem": "CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct.conduct_sources"
+  }
+]
