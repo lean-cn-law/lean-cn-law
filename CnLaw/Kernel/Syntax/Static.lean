@@ -161,6 +161,26 @@ def select (archive : Archive E Grammar Value) (key : ProvisionId) :
         else .error .wrongSource
     else .error .wrongSource
 
+/-- The existing selected-source reader succeeds on the exact registered
+record and independent verification. In particular, do not normalize the
+entire archive to prove this dependent selection match. -/
+theorem select_unique_fromRecord (archive : Archive E Grammar Value) (key : ProvisionId)
+    (edition : E) (ref : Edition.Reference) (record : Record Grammar Value)
+    (identified : archive.reference edition = some ref)
+    (registered : archive.record key edition = .ok record)
+    (verified : verify archive key ref record = true) :
+    select archive key (.unique edition ref) =
+      .ok (⟨edition,ref,record,identified,registered,verified⟩ : Selected archive key) := by
+  simp only [select, dite_eq_left identified]
+  split
+  · rename_i issue wrong
+    have impossible := wrong.symm.trans registered
+    cases impossible
+  · rename_i actual found
+    have same : actual = record := Except.ok.inj (found.symm.trans registered)
+    subst actual
+    rw [dite_eq_left verified]
+
 variable {archive : Archive E Grammar Value} {key : ProvisionId}
 
 theorem Selected.corpus_exact (s : Selected archive key) :

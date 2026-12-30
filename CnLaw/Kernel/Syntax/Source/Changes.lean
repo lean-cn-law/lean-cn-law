@@ -1,4 +1,5 @@
 import CnLaw.Kernel.Syntax.Static
+import Std.Data.TreeMap.Lemmas
 
 /-! A sentence changes only at its own structural cuts. Chronological
 selection remains with Edition.WindowIndex. An ordinal is never a time. -/
@@ -99,24 +100,183 @@ structure Entry (E G V : Type) where
   plan : Thunk (Except Failure (Changes E G V))
   declared : E → Except Failure Site
 
+/-- The original registration loop, factored without changing order,
+error precedence, or data structure. The explicit ForInStep is the
+existing do-for elaboration; only yielding the updated map continues. -/
+private def checkedIndex {A : Type} (key : A → String)
+    (table : Std.TreeMap String A) (entries : List A) :
+    Except Failure (Std.TreeMap String A) :=
+  forIn entries table fun first current =>
+    if (key first).isEmpty then .error .wrongSource
+    else if current.contains (key first) then .error .conflict
+    else .ok (.yield (current.insert (key first) first))
+
+private theorem checkedIndex_cons {A : Type} (key : A → String)
+    (table : Std.TreeMap String A) (first : A) (rest : List A) :
+    checkedIndex key table (first :: rest) =
+      if (key first).isEmpty then .error .wrongSource
+      else if table.contains (key first) then .error .conflict
+      else checkedIndex key (table.insert (key first) first) rest := by
+  simp only [checkedIndex, List.forIn_cons]
+  by_cases empty : (key first).isEmpty
+  · simp only [ite_eq_left empty] <;> rfl
+  · simp only [ite_eq_right empty]
+    by_cases occupied : table.contains (key first)
+    · simp only [ite_eq_left occupied] <;> rfl
+    · simp only [ite_eq_right occupied] <;> rfl
+
+private theorem checkedIndex_lookupExisting {A : Type} (key : A → String)
+    (entries : List A) {table result : Std.TreeMap String A} {k : String} {v : A}
+    (built : checkedIndex key table entries = .ok result)
+    (old : table[k]? = some v) : result[k]? = some v := by
+  induction entries generalizing table with
+  | nil =>
+    change Except.ok table = Except.ok result at built
+    cases built
+    exact old
+  | cons first rest ih =>
+    by_cases empty : (key first).isEmpty
+    · simp [checkedIndex_cons, empty] at built
+    by_cases occupied : table.contains (key first)
+    · simp [checkedIndex_cons, empty, occupied] at built
+    simp only [checkedIndex_cons, ite_eq_right empty, ite_eq_right occupied] at built
+    apply ih built
+    rw [Std.TreeMap.getElem?_insert]
+    by_cases equal : compare (key first) k = .eq
+    · have same : key first = k := Std.LawfulEqOrd.compare_eq_iff_eq.mp equal
+      have conflict : table.contains (key first) := by
+        rw [same, Std.TreeMap.contains_eq_isSome_getElem?, old]
+        rfl
+      exact False.elim (occupied conflict)
+    · simp [equal, old]
+
+private theorem checkedIndex_lookupNew {A : Type} (key : A → String)
+    (entries : List A) {table result : Std.TreeMap String A} {v : A}
+    (built : checkedIndex key table entries = .ok result) (member : v ∈ entries) :
+    result[key v]? = some v := by
+  induction entries generalizing table with
+  | nil => simp at member
+  | cons first rest ih =>
+    by_cases empty : (key first).isEmpty
+    · simp [checkedIndex_cons, empty] at built
+    by_cases occupied : table.contains (key first)
+    · simp [checkedIndex_cons, empty, occupied] at built
+    simp only [checkedIndex_cons, ite_eq_right empty, ite_eq_right occupied] at built
+    rcases List.mem_cons.mp member with same | later
+    · subst v
+      exact checkedIndex_lookupExisting key rest built Std.TreeMap.getElem?_insert_self
+    · exact ih built later
+
+private theorem checkedIndex_lookupAbsent {A : Type} (key : A → String)
+    (entries : List A) {table result : Std.TreeMap String A} {k : String}
+    (built : checkedIndex key table entries = .ok result)
+    (old : table[k]? = none) (absent : k ∉ entries.map key) :
+    result[k]? = none := by
+  induction entries generalizing table with
+  | nil =>
+    change Except.ok table = Except.ok result at built
+    cases built
+    exact old
+  | cons first rest ih =>
+    by_cases empty : (key first).isEmpty
+    · simp [checkedIndex_cons, empty] at built
+    by_cases occupied : table.contains (key first)
+    · simp [checkedIndex_cons, empty, occupied] at built
+    simp only [checkedIndex_cons, ite_eq_right empty, ite_eq_right occupied] at built
+    have firstNot : key first ≠ k := by
+      intro same
+      apply absent
+      simp [same]
+    have restNot : k ∉ rest.map key := by
+      intro member
+      apply absent
+      simp [member]
+    apply ih built _ restNot
+    rw [Std.TreeMap.getElem?_insert]
+    have neCmp : compare (key first) k ≠ .eq :=
+      fun equal => firstNot (Std.LawfulEqOrd.compare_eq_iff_eq.mp equal)
+    simp [neCmp, old]
+
+private theorem checkedIndex_complete {A : Type} (key : A → String)
+    (entries : List A) (table : Std.TreeMap String A)
+    (unique : (entries.map key).Nodup)
+    (nonempty : ∀ x ∈ entries, ¬ (key x).isEmpty)
+    (free : ∀ x ∈ entries, table[key x]? = none) :
+    ∃ result, checkedIndex key table entries = .ok result := by
+  induction entries generalizing table with
+  | nil => exact ⟨table, rfl⟩
+  | cons first rest ih =>
+    have noEmpty := nonempty first (List.mem_cons_self)
+    have noFirst : ¬ table.contains (key first) := by
+      rw [Std.TreeMap.contains_eq_isSome_getElem?, free first (List.mem_cons_self)]
+      simp
+    have distinct := List.nodup_cons.mp (by simpa using unique : (key first :: rest.map key).Nodup)
+    have laterFree : ∀ x ∈ rest, (table.insert (key first) first)[key x]? = none := by
+      intro x member
+      have ne : key first ≠ key x := by
+        intro same
+        apply distinct.1
+        rw [same]
+        exact List.mem_map.mpr ⟨x, member, rfl⟩
+      rw [Std.TreeMap.getElem?_insert]
+      have neCmp : compare (key first) (key x) ≠ .eq :=
+        fun equal => ne (Std.LawfulEqOrd.compare_eq_iff_eq.mp equal)
+      simp [neCmp, free x (List.mem_cons_of_mem _ member)]
+    obtain ⟨result, built⟩ := ih (table.insert (key first) first) distinct.2
+      (fun x member => nonempty x (List.mem_cons_of_mem _ member)) laterFree
+    exact ⟨result, by simp [checkedIndex_cons, noEmpty, noFirst, built]⟩
+
+/-- The local source reader is shared by the archive and its lookup proof.
+It performs precisely the existing declared-address and active-cut reads. -/
+def Entry.read (entry : Entry E G V) (edition : E) : Except Failure (Record G V) := do
+  let site ← entry.declared edition
+  let changes ← entry.plan.get
+  let tree ← changes.treeAt edition
+  return ⟨site, tree⟩
+
+private def archiveFromIndex (reference : E → Option Edition.Reference)
+    (corpus : ProvisionId → Edition.Reference → Option Site)
+    (targets : ProvisionId → E → Lean.Name → List (ProvisionId × Lean.Name))
+    (table : Std.TreeMap String (Entry E G V)) : Archive E G V :=
+  {reference, corpus, targets
+   record := fun key edition => do
+     let some entry := table[key.key]? | throw .absent
+     entry.read edition}
+
 def register (reference : E → Option Edition.Reference)
     (corpus : ProvisionId → Edition.Reference → Option Site)
     (entries : List (Entry E G V))
     (targets : ProvisionId → E → Lean.Name → List (ProvisionId × Lean.Name) := fun _ _ _ => []) :
     Except Failure (Archive E G V) := do
-  let mut table : Std.TreeMap String (Entry E G V) := {}
-  for entry in entries do
-    if entry.identity.key.isEmpty then throw .wrongSource
-    if table.contains entry.identity.key then throw .conflict
-    table := table.insert entry.identity.key entry
-  return {
-    reference, corpus, targets
-    record := fun key edition => do
-      let some entry := table[key.key]? | throw .absent
-      let site ← entry.declared edition
-      let changes ← entry.plan.get
-      let tree ← changes.treeAt edition
-      return ⟨site, tree⟩ }
+  let table ← checkedIndex (·.identity.key) {} entries
+  return archiveFromIndex reference corpus targets table
+
+/-- Registration succeeds for nonempty distinct entry keys, and its actual
+record reader is exactly the authorized local entry reader. Proofs use this
+lookup theorem rather than repeatedly reducing the complete registry. -/
+theorem register_lookup (reference : E → Option Edition.Reference)
+    (corpus : ProvisionId → Edition.Reference → Option Site)
+    (entries : List (Entry E G V))
+    (targets : ProvisionId → E → Lean.Name → List (ProvisionId × Lean.Name))
+    (unique : (entries.map (·.identity.key)).Nodup)
+    (nonempty : ∀ entry ∈ entries, ¬ entry.identity.key.isEmpty) :
+    ∃ db, register reference corpus entries targets = .ok db ∧
+      db.reference = reference ∧ db.corpus = corpus ∧ db.targets = targets ∧
+      (∀ entry ∈ entries, ∀ edition,
+        db.record entry.identity edition = entry.read edition) ∧
+      (∀ k : ProvisionId, k.key ∉ entries.map (·.identity.key) →
+        ∀ edition, db.record k edition = .error .absent) := by
+  obtain ⟨table, built⟩ := checkedIndex_complete (·.identity.key) entries {} unique nonempty
+    (fun _ _ => Std.TreeMap.getElem?_emptyc)
+  refine ⟨archiveFromIndex reference corpus targets table, ?_, rfl, rfl, rfl, ?_, ?_⟩
+  · simp [register, built] <;> rfl
+  · intro entry member edition
+    have found := checkedIndex_lookupNew (·.identity.key) entries built member
+    simp [archiveFromIndex, found]
+  · intro k absent edition
+    have missing := checkedIndex_lookupAbsent (·.identity.key) entries built
+      Std.TreeMap.getElem?_emptyc absent
+    simp [archiveFromIndex, missing] <;> rfl
 
 /-- Legal keys use the printed source symbol, never the Lean namespace.
 Simple identifiers need no pretty-printer or escaping. Keeping this case
@@ -139,6 +299,17 @@ def Archive.atEdition (db : Archive E G V) (key : ProvisionId) (edition : E) :
     Except Failure (Selected db key) := do
   let some ref := db.reference edition | throw .missingEvidence
   select db key (.unique edition ref)
+
+/-- Named-edition lookup uses the same registered-source success theorem. -/
+theorem Archive.atEdition_fromRecord (db : Archive E G V) (key : ProvisionId)
+    (edition : E) (ref : Edition.Reference) (record : Record G V)
+    (identified : db.reference edition = some ref)
+    (registered : db.record key edition = .ok record)
+    (verified : verify db key ref record = true) :
+    db.atEdition key edition =
+      .ok (⟨edition,ref,record,identified,registered,verified⟩ : Selected db key) := by
+  simp only [Archive.atEdition, identified]
+  exact select_unique_fromRecord db key edition ref record identified registered verified
 
 private def choose {α : Type} (values : List (Interval × α)) (i : Nat) : Except Failure α :=
   match values.filter (·.1.contains i) with

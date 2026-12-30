@@ -69,6 +69,7 @@
     {"file": "tests/fixtures/authoring/syntax/NativeMixedPredicateScope.lean", "tag": "native-mixed-predicate-scope", "replay": false},
     {"file": "tests/fixtures/authoring/syntax/NativeDecisionSourceGeometry.lean", "tag": "native-decision-source-geometry", "replay": false},
     {"file": "tests/fixtures/authoring/syntax/NativeSourceIdentity.lean", "tag": "native-source-identity", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/NativeRegistryLookup.lean", "tag": "native-registry-lookup", "replay": false},
     {"file": "tests/fixtures/authoring/syntax/NativeValidatedNumericBounds.lean", "tag": "native-validated-numeric-bounds", "replay": false},
     {"file": "tests/fixtures/authoring/syntax/NativeDecomposedRatioThresholds.lean", "tag": "nativedecomposedratiothresholds", "replay": false},
     {"file": "tests/fixtures/authoring/syntax/NativeNominalChoiceGeometry.lean", "tag": "nativenominalchoicegeometry", "replay": false},
