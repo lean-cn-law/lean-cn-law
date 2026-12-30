@@ -232,4 +232,90 @@ example :
     [[(36, "4")], [(42, "2")], [(44, "1")], [(45, "1")], [(47, "1")],
      [(48, "1")], [(48, "1")]] := by rfl
 
+
+section ProtectionAndBudgetBridge
+
+/-! ## 跨条对照：第 45 条劳动防护用品义务与第 47 条经费安排义务
+
+本模块 `personalProtection` 建模《安全生产法》第 45 条第 1 款（`cn_06_016`，版别键 `2021-09-01`），
+门控 `scope` 确认成立时取「达标提供 `x`、监督 `y`、教育 `z`」三槽合取 `(x.and y).and z`（分别接入 `supplied, supervised, educated`）；
+`safetyBudget` 建模第 47 条第 1 款，同一门控 `scope` 确认成立时取「防护用品经费槽 `x`、培训经费槽 `y`」两槽合取 `x.and y`。
+两模型门控未确认成立（`scope ≠ .established`）时均保守返回 `.undetermined`。
+
+本节只新增纯定理（零新增 import、零辅助函数、不修改任何既有定义、模型或投影、不碰覆盖分片与生成文件），
+覆盖全部 `scope, x, y, z` 共 `3^4 = 81` 组三值输入。共享参数 `x`、`y` 仅做两个既有模型参数槽的数学对齐，
+不主张「防护用品已提供/已监督」与「对应经费已安排」在法律事实外延上等同，也不比较培训经费以外的独立培训义务。
+既有 `funded_but_unsupplied` 仅给出固定两槽输入的并存算例，本节给出全域充要与全部三态分歧刻画。
+-/
+
+/-- 第 45 条劳动防护模型函数体展开：门控确认取三槽合取，否则待核。 -/
+theorem bridge_pp_reduce (scope x y z : FactStatus) :
+    personalProtection.expected scope x y z =
+      (if scope = .established then (x.and y).and z else .undetermined) := by
+  cases scope <;> cases x <;> cases y <;> cases z <;> decide
+
+/-- 第 47 条经费模型函数体展开：同一门控确认取两槽合取，否则待核。 -/
+theorem bridge_sb_reduce (scope x y : FactStatus) :
+    safetyBudget.expected scope x y =
+      (if scope = .established then x.and y else .undetermined) := by
+  cases scope <;> cases x <;> cases y <;> decide
+
+/-- 第 45 条模型成立与否定双充要：门控确认是共同前提；三槽全成立才判成立，任一行为槽否定即判否定。 -/
+theorem bridge_pp_established_and_negated_iff (scope x y z : FactStatus) :
+    (personalProtection.expected scope x y z = .established ↔
+      (scope = .established ∧ x = .established ∧ y = .established ∧ z = .established)) ∧
+    (personalProtection.expected scope x y z = .negated ↔
+      (scope = .established ∧ (x = .negated ∨ y = .negated ∨ z = .negated))) := by
+  cases scope <;> cases x <;> cases y <;> cases z <;> decide
+
+/-- 第 47 条模型成立与否定双充要：门控确认且两经费槽均成立才判成立，门控确认且任一槽否定即判否定。 -/
+theorem bridge_sb_established_and_negated_iff (scope x y : FactStatus) :
+    (safetyBudget.expected scope x y = .established ↔
+      (scope = .established ∧ x = .established ∧ y = .established)) ∧
+    (safetyBudget.expected scope x y = .negated ↔
+      (scope = .established ∧ (x = .negated ∨ y = .negated))) := by
+  cases scope <;> cases x <;> cases y <;> decide
+
+/-- 严格化方向一：第 45 条模型判成立蕴含第 47 条经费模型判成立（全三值域无例外）。 -/
+theorem bridge_pp_established_implies_sb_established (scope x y z : FactStatus) :
+    personalProtection.expected scope x y z = .established →
+      safetyBudget.expected scope x y = .established := by
+  cases scope <;> cases x <;> cases y <;> cases z <;> decide
+
+/-- 严格化方向二：第 47 条经费模型判否定蕴含第 45 条模型判否定（共同否定前提为门控确认且前两槽有否定）。 -/
+theorem bridge_sb_negated_implies_pp_negated (scope x y z : FactStatus) :
+    safetyBudget.expected scope x y = .negated →
+      personalProtection.expected scope x y z = .negated := by
+  cases scope <;> cases x <;> cases y <;> cases z <;> decide
+
+/-- 第 47 条成立但第 45 条不成立的精确充要：门控确认且前两槽均成立、仅第三槽 `z` 未确认成立（`z` 为否定或待核）。 -/
+theorem bridge_sb_established_pp_not_established_iff (scope x y z : FactStatus) :
+    (safetyBudget.expected scope x y = .established ∧
+      personalProtection.expected scope x y z ≠ .established) ↔
+      (scope = .established ∧ x = .established ∧ y = .established ∧ z ≠ .established) := by
+  cases scope <;> cases x <;> cases y <;> cases z <;> decide
+
+/-- 分歧并存刻画一：第 47 条经费判成立与第 45 条防护判否定并存，当且仅当门控与前两槽成立而第三槽 `z` 明确否定。 -/
+theorem bridge_sb_established_pp_negated_iff (scope x y z : FactStatus) :
+    (safetyBudget.expected scope x y = .established ∧
+      personalProtection.expected scope x y z = .negated) ↔
+      (scope = .established ∧ x = .established ∧ y = .established ∧ z = .negated) := by
+  cases scope <;> cases x <;> cases y <;> cases z <;> decide
+
+/-- 分歧并存刻画二：第 47 条经费判成立与第 45 条防护判待核并存，当且仅当门控与前两槽成立而第三槽 `z` 待核。 -/
+theorem bridge_sb_established_pp_undetermined_iff (scope x y z : FactStatus) :
+    (safetyBudget.expected scope x y = .established ∧
+      personalProtection.expected scope x y z = .undetermined) ↔
+      (scope = .established ∧ x = .established ∧ y = .established ∧ z = .undetermined) := by
+  cases scope <;> cases x <;> cases y <;> cases z <;> decide
+
+/-- 两模型同时判成立的充要：等价于第 45 条模型全条件判成立。 -/
+theorem bridge_pp_sb_both_established_iff (scope x y z : FactStatus) :
+    (personalProtection.expected scope x y z = .established ∧
+      safetyBudget.expected scope x y = .established) ↔
+      (scope = .established ∧ x = .established ∧ y = .established ∧ z = .established) := by
+  cases scope <;> cases x <;> cases y <;> cases z <;> decide
+
+end ProtectionAndBudgetBridge
+
 end CnLaw.Semantics.WorkplaceSafety.SiteProtection
