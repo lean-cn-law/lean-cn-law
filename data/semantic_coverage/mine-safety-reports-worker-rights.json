@@ -1,0 +1,122 @@
+[
+  {
+    "law_id": "cn_06_008",
+    "article": "20",
+    "module": "CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights",
+    "theorem": "CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights.system_gap_iff"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "20",
+    "module": "CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights",
+    "theorem": "CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights.system_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "20",
+    "module": "CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights",
+    "theorem": "CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights.manager_responsible_iff"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "20",
+    "module": "CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights",
+    "theorem": "CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights.manager_responsible_excluded"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "20",
+    "module": "CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights",
+    "theorem": "CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights.system_and_scope"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "20",
+    "module": "CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights",
+    "theorem": "CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights.responsibility_sources"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "21",
+    "module": "CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights",
+    "theorem": "CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights.report_gap_iff"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "21",
+    "module": "CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights",
+    "theorem": "CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights.report_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "21",
+    "module": "CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights",
+    "theorem": "CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights.either_assembly"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "21",
+    "module": "CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights",
+    "theorem": "CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights.oversight_shown_iff"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "21",
+    "module": "CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights",
+    "theorem": "CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights.oversight_shown_excluded"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "21",
+    "module": "CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights",
+    "theorem": "CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights.system_cannot_replace_report"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "21",
+    "module": "CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights",
+    "theorem": "CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights.reporting_source"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "22",
+    "module": "CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights",
+    "theorem": "CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights.compliance_gap_iff"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "22",
+    "module": "CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights",
+    "theorem": "CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights.compliance_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "22",
+    "module": "CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights",
+    "theorem": "CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights.protected_response_iff"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "22",
+    "module": "CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights",
+    "theorem": "CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights.protected_response_excluded"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "22",
+    "module": "CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights",
+    "theorem": "CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights.right_independent_of_compliance"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "22",
+    "module": "CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights",
+    "theorem": "CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights.criticism_despite_rule_breach"
+  },
+  {
+    "law_id": "cn_06_008",
+    "article": "22",
+    "module": "CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights",
+    "theorem": "CnLaw.Semantics.Social.MineSafety.ManagerReportsAndWorkerRights.worker_sources"
+  }
+]
