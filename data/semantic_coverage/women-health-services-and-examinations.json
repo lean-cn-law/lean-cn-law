@@ -1,0 +1,110 @@
+[
+  {
+    "law_id": "cn_06_007",
+    "article": "30",
+    "module": "CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations",
+    "theorem": "CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations.system_gap_iff"
+  },
+  {
+    "law_id": "cn_06_007",
+    "article": "30",
+    "module": "CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations",
+    "theorem": "CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations.system_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_007",
+    "article": "30",
+    "module": "CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations",
+    "theorem": "CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations.stage_gap_iff"
+  },
+  {
+    "law_id": "cn_06_007",
+    "article": "30",
+    "module": "CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations",
+    "theorem": "CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations.stage_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_007",
+    "article": "30",
+    "module": "CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations",
+    "theorem": "CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations.mental_support_gap_iff"
+  },
+  {
+    "law_id": "cn_06_007",
+    "article": "30",
+    "module": "CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations",
+    "theorem": "CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations.mental_support_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_007",
+    "article": "30",
+    "module": "CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations",
+    "theorem": "CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations.needs_beyond_stages"
+  },
+  {
+    "law_id": "cn_06_007",
+    "article": "30",
+    "module": "CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations",
+    "theorem": "CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations.state_sources"
+  },
+  {
+    "law_id": "cn_06_007",
+    "article": "31",
+    "module": "CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations",
+    "theorem": "CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations.local_gap_iff"
+  },
+  {
+    "law_id": "cn_06_007",
+    "article": "31",
+    "module": "CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations",
+    "theorem": "CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations.local_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_007",
+    "article": "31",
+    "module": "CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations",
+    "theorem": "CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations.project_iff"
+  },
+  {
+    "law_id": "cn_06_007",
+    "article": "31",
+    "module": "CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations",
+    "theorem": "CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations.project_excluded"
+  },
+  {
+    "law_id": "cn_06_007",
+    "article": "31",
+    "module": "CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations",
+    "theorem": "CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations.volunteering_without_donation"
+  },
+  {
+    "law_id": "cn_06_007",
+    "article": "31",
+    "module": "CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations",
+    "theorem": "CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations.exam_gap_iff"
+  },
+  {
+    "law_id": "cn_06_007",
+    "article": "31",
+    "module": "CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations",
+    "theorem": "CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations.exam_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_007",
+    "article": "31",
+    "module": "CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations",
+    "theorem": "CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations.no_extra_item"
+  },
+  {
+    "law_id": "cn_06_007",
+    "article": "31",
+    "module": "CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations",
+    "theorem": "CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations.services_do_not_replace_exams"
+  },
+  {
+    "law_id": "cn_06_007",
+    "article": "31",
+    "module": "CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations",
+    "theorem": "CnLaw.Semantics.Social.WomenPersonalRights.HealthServicesAndExaminations.provision_sources"
+  }
+]
