@@ -17,21 +17,21 @@
 
 ## 算例与边界
 
-- 合取 + 择一：违反法规、单位主体与交付行为（出售或私自送给）三者均具备 → 成立；任一否定 → 否定；有未定 → 未定（例如出售与私自送给均否定、其余成立 → 否定）。
+- 违反法规或单位主体任一项被否定，或出售与私赠两项均被否定，结果为否定。前两项成立时，出售与私赠至少一项成立即可，另一项未定也不影响结果。其余情形为未定。
 - 月数边界：5 个月否定、6 与 36 个月成立、37 个月否定。
 
 ## 待法学复核的问题
 
 1. **“国有博物馆、图书馆等单位”**：主体范围（是否含国有企事业单位、其他国有机构）。
 2. **“国家保护的文物藏品”**：文物藏品范围与分级。
-3. **“非国有单位或者个人”**：范围与认定。
+3. **受领方范围**。本模型在私赠分支限定受领方，出售分支未区分买方。[法释〔2015〕23号第七条](https://www.court.gov.cn/zixun/xiangqing/16405.html)仍将两种行为并列，未单列向另一国有单位出售的情形。[文物保护法第六十条](https://zwgk.mct.gov.cn/zfxxgkml/zcfg/fl/202503/t20250311_958788.html)规定馆藏文物的处分限制。该限制不能单独回答刑法第327条是否将同一受领方条件适用于出售，后者留待法学复核。
 4. **对单位罚金与对直接责任人员处刑**：双罚结构在本条中的具体适用。
 
 ## 范围与验证
 
 - 模型证明的是第327条所写条件在给定事实输入下的逻辑后果；要件与事实的认定、刑罚裁量由外部核定，不代替个案裁判。
 - `lake build CnLaw.Semantics.Criminal.GeneralProvisions.SellingGiftingProtectedRelicCollectionsCrime`：通过。
-- `python scripts/check_semantics_conformance.py --base origin/main`：本模块 0 项架构问题。
+- `python scripts/check_semantics_conformance.py --base origin/main` 的结果见对应提交的 CI。
 - 每个模型均给出 `.established` 与 `.negated` 双充要刻画（`*_negated_iff`），二者合起来穷尽三值。
-- `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/SellingGiftingProtectedRelicCollectionsCrime.lean --check-downstream`：生成 24 个候选（24 有效、0 无效），拦截 24/24，存活 0 个。
+- `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/SellingGiftingProtectedRelicCollectionsCrime.lean --check-downstream --max-mutants-per-module 0`：生成 27 个候选，选取 27 个，实测 27 个，全部有效且均被拦截。
 - 公开定理的 `#print axioms` 仅使用 `propext`、`Classical.choice`、`Quot.sound`。
