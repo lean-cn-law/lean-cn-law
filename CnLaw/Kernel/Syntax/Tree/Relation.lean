@@ -190,7 +190,7 @@ def assess (a : QualifiedAction s) (actor action matter : ObjectId)
 theorem outside (a : QualifiedAction s) (actor action matter : ObjectId)
     (observe : ObjectId → ObjectId → ObjectId → FactStatus) (h : actor ≠ a.actor) :
     a.assess actor action matter observe = none := by
-  simp [assess,h]
+  simp [assess,h,guard]
 
 theorem localEvidence (a : QualifiedAction s)
     (f g : ObjectId → ObjectId → ObjectId → FactStatus)
@@ -207,7 +207,7 @@ theorem pair (a : QualifiedAction s) (l r : ActionRequirement s)
     (f : ObjectId → ObjectId → ObjectId → FactStatus) :
     a.assess a.actor a.action a.matter f =
       some ((f a.matter l.context l.property).and (f a.matter r.context r.property)) := by
-  simp [assess, BoundTarget.evaluate, hm, hr, hne, FactStatus.all,
+  simp [assess, guard, BoundTarget.evaluate, hm, hr, hne, FactStatus.all,
     FactStatus.established_and, FactStatus.and_established]
 
 def assessAt (a : QualifiedAction s) (data : RelationClaims.EvidenceAt T)
