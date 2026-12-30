@@ -1,0 +1,10 @@
+[
+  {"law_id": "cn_08_001", "article": "174", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.UnauthorizedFinancialInstitutionCrime", "theorem": "CnLaw.Semantics.CriminalUnauthorizedFinancialInstitution.art174_elements_iff"},
+  {"law_id": "cn_08_001", "article": "174", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.UnauthorizedFinancialInstitutionCrime", "theorem": "CnLaw.Semantics.CriminalUnauthorizedFinancialInstitution.art174_para2_elements_iff"},
+  {"law_id": "cn_08_001", "article": "174", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.UnauthorizedFinancialInstitutionCrime", "theorem": "CnLaw.Semantics.CriminalUnauthorizedFinancialInstitution.art174_penalty_tiers_iff"},
+  {"law_id": "cn_08_001", "article": "174", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.UnauthorizedFinancialInstitutionCrime", "theorem": "CnLaw.Semantics.CriminalUnauthorizedFinancialInstitution.art174_basic_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "174", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.UnauthorizedFinancialInstitutionCrime", "theorem": "CnLaw.Semantics.CriminalUnauthorizedFinancialInstitution.art174_aggravated_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "174", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.UnauthorizedFinancialInstitutionCrime", "theorem": "CnLaw.Semantics.CriminalUnauthorizedFinancialInstitution.art174_basic_fine_range_iff"},
+  {"law_id": "cn_08_001", "article": "174", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.UnauthorizedFinancialInstitutionCrime", "theorem": "CnLaw.Semantics.CriminalUnauthorizedFinancialInstitution.art174_aggravated_fine_range_iff"},
+  {"law_id": "cn_08_001", "article": "174", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.UnauthorizedFinancialInstitutionCrime", "theorem": "CnLaw.Semantics.CriminalUnauthorizedFinancialInstitution.art174_unit_crime_iff"}
+]
