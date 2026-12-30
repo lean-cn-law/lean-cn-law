@@ -1,0 +1,4 @@
+[
+  {"law_id": "cn_08_001", "article": "327", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.SellingGiftingProtectedRelicCollectionsCrime", "theorem": "CnLaw.Semantics.CriminalSellingGiftingProtectedRelicCollections.art327_elements_iff"},
+  {"law_id": "cn_08_001", "article": "327", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.SellingGiftingProtectedRelicCollectionsCrime", "theorem": "CnLaw.Semantics.CriminalSellingGiftingProtectedRelicCollections.art327_fixed_term_bounds_iff"}
+]
