@@ -1,0 +1,4 @@
+[
+  {"law_id": "cn_08_001", "article": "419", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.PreciousRelicsLossNegligenceCrime", "theorem": "CnLaw.Semantics.CriminalPreciousRelicsLossNegligence.art419_elements_iff"},
+  {"law_id": "cn_08_001", "article": "419", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.PreciousRelicsLossNegligenceCrime", "theorem": "CnLaw.Semantics.CriminalPreciousRelicsLossNegligence.art419_fixed_term_bounds_iff"}
+]
