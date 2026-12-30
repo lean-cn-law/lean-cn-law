@@ -245,4 +245,19 @@ private def sourceCounts : List (Article Edition Label Bindings × Nat) :=
     upper.governor == superior.head.occurrence &&
     upper.member.identity == .object ⟨"cn.relation.immediateSuperiorLevel"⟩).getD false
 
+-- Real first source: local range is scoped to the selected local category, not national identity.
+#guard (show Option Bool from do
+  let db ← db
+  let s ← (db.atEdition (article124.key `establishment) .amended2018).toOption
+  let v ← loc s `establishment.establish
+  let p ← (v.predicateContentFor none).toOption
+  let target ← p.object
+  let [national,localMember] := (← target.nominalSelections.toOption) | none
+  let range ← loc s `establishment.level
+  let level ← loc s `establishment.levels
+  return range.objectId.toOption == some ⟨"cn.constitution.localLevel"⟩ &&
+    localMember.member.node.start ≤ range.id && range.id < level.id &&
+    level.id < localMember.member.id &&
+    !(national.member.node.start ≤ range.id && range.id ≤ national.member.id)).getD false
+
 end CheckGroupBSourceGeometry

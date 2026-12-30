@@ -16,7 +16,7 @@ formalized_article article124
             model national : ObjectId := ⟨"cn-nsc"⟩
         | CCONJ "和"
         | NOUN .conj
-          | NOUN "地方" .nmod
+          | NOUN "地方" .nmod => use_term powerOrgans.localLevelTerm as level
           | DET "各级" .det => model levels : ScopeQuantifier := .universal
           | NOUN "监察委员会" export_term localSupervisionTerm =>
               model localCommission : ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_supervision_commission"⟩)
