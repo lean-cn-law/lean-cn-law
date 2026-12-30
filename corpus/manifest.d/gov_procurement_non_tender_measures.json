@@ -1,0 +1,20 @@
+{
+  "id": "gov_procurement_non_tender_measures",
+  "department": "Economic",
+  "local_file": "corpus/gov_procurement_non_tender_measures.md",
+  "lawrefbook_path": "",
+  "china_law_path": "",
+  "source_url": "https://www.mof.gov.cn/gp/xxgkml/tfs/201401/t20140102_2510302.htm",
+  "title_zh": "政府采购非招标采购方式管理办法",
+  "title_en": "Measures for the Administration of Non-Tender Procurement Methods in Government Procurement",
+  "norm_level": "departmentalRule",
+  "enacted_date": "2013-12-19",
+  "amended_date": "2013-12-19",
+  "effective_date": "2014-02-01",
+  "expected_start_article": 1,
+  "parent_law_id": null,
+  "sha256": "5de24fac53a48e61f0f5ae34f3f2c24478589b55f9d2192a0f899d7822585e50",
+  "bytes": 30416,
+  "lines": 382,
+  "document_number": "财政部令第74号"
+}
