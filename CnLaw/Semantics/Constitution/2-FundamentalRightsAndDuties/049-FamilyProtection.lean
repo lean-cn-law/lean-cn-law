@@ -25,8 +25,7 @@ formalized_article article49
             { explanation := "保护家庭本身，区别于家庭生活领域的平等。" }
       | PUNCT "、"
       | NOUN "母亲" .conj export_term motherTerm =>
-          model mother : ObjectId := ⟨"cn.constitution.art49.mother"⟩ =>
-            { explanation := "母亲是单独列举的保护对象。" }
+          model mother : ObjectId := ⟨"cn.constitution.art49.mother"⟩
       | CCONJ "和", { explanation := "连接最后两项。" }
       | NOUN "儿童" .conj export_term childrenTerm =>
           model children := cultivateFullDevelopment.children =>

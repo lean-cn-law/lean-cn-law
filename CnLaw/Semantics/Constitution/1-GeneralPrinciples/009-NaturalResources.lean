@@ -175,7 +175,7 @@ formalized_article article9
               { explanation := "对珍贵动植物的保护职责，不从中推断被指定的执法机关。" }
         | NOUN .obj
           | ADJ .adjunction .amod
-            , { description := "", adjunctDistribution := .distributive }
+            , {  adjunctDistribution := .distributive }
             | ADJ "珍贵" =>
                 model precious : ObjectId := ⟨"cn.constitution.art9.preciousSpeciesQualifier"⟩ =>
                   { explanation := "共同限定动物和植物；类别证据不代替珍贵性证据。" }

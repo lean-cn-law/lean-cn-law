@@ -41,8 +41,7 @@ formalized_article article86
                 model viceCardinality : CnLaw.Quantitative.IndefiniteCardinality := .unspecified =>
                   { explanation := "不规定明确人数。" }
             | NOUN "人" =>
-                model viceUnit : CnLaw.Quantitative.Unit := .count =>
-                  { explanation := "计数单位为人。" }
+                model viceUnit : CnLaw.Quantitative.Unit := .count
         | PUNCT "，"
         | NOUN .conj
           | NOUN "国务委员" =>
@@ -52,8 +51,7 @@ formalized_article article86
                 model councillorCardinality : CnLaw.Quantitative.IndefiniteCardinality := .unspecified =>
                   { explanation := "不规定明确人数。" }
             | NOUN "人" =>
-                model councillorUnit : CnLaw.Quantitative.Unit := .count =>
-                  { explanation := "计数单位为人。" }
+                model councillorUnit : CnLaw.Quantitative.Unit := .count
         | PUNCT "，"
         | NOUN .conj
           | NOUN .nmod

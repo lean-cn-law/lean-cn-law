@@ -40,7 +40,7 @@ formalized_article article64
                 | NOUN
                   | NOUN .nmod
                     | NUM "五" => model proposalRatioDenominator : Nat := 5 => { explanation := "法定分母的实际数词。" }
-                    | PART "分之" .case => model proposalRatioTokenRole : RatioTokenRole := .division => { explanation := "真实分数关系。" }
+                    | PART "分之" .case => model proposalRatioTokenRole : RatioTokenRole := .division
                   | NUM "一" => model proposalRatio : Nat := 1 => { explanation := "以全体全国人大代表为基数。" }
                   | ADV "以上" .advmod =>
                     model proposalComparator : ThresholdKind := .ge =>
@@ -80,7 +80,7 @@ formalized_article article64
                 | NOUN
                   | NOUN .nmod
                     | NUM "三" => model voteRatioDenominator : Nat := 3 => { explanation := "法定分母的实际数词。" }
-                    | PART "分之" .case => model voteRatioTokenRole : RatioTokenRole := .division => { explanation := "真实分数关系。" }
+                    | PART "分之" .case => model voteRatioTokenRole : RatioTokenRole := .division
                   | NUM "二" => model voteRatio : Nat := 2 => { explanation := "通过修宪的赞成比例。" }
                   | ADV "以上" .advmod =>
                     model voteComparator : ThresholdKind := .ge =>

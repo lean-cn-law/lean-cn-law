@@ -18,8 +18,7 @@ formalized_article article42
   where
   | S laborRights source 42 "1" model rightAndDuty
     | NOUN .nsubj condition workerCitizen
-      | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as country =>
-          { explanation := "本句所指国籍。" }
+      | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as country
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
             model workerCitizen := protectListedOwnership.citizen =>
@@ -34,7 +33,7 @@ formalized_article article42
               model labor : ObjectId := ⟨"cn.constitution.art42.labor"⟩ =>
                 { explanation := "本条针对公民劳动，与劳动者身份、就业阶段分别核对。" }
           | PART "的", { explanation := "劳动同时限定权利与义务。", value := .term laborRights.labor }
-          , { description := "", adjunctDistribution := .distributive }
+          , {  adjunctDistribution := .distributive }
         | NOUN
           | NOUN "权利" => model laborRight : NKind := .right => { explanation := "确认公民有劳动的权利。" }
           | CCONJ "和", { explanation := "两项并存。", value := .term laborRights.ascription }
@@ -144,8 +143,7 @@ formalized_article article42
       | NOUN .adjunction .nmod
         | NOUN
           | DET "一切" =>
-              model everyone : CnLaw.LegalModel.ScopeQuantifier := .universal =>
-                { explanation := "统摄本短语所列范围。" }
+              model everyone : CnLaw.LegalModel.ScopeQuantifier := .universal
           | VERB .adjunction .acl
             | VERB "有" =>
                 model capacityPossession : ObjectId := ⟨"cn.constitution.art42.capacityPossession"⟩ =>

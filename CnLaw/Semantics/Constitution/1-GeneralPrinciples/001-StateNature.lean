@@ -171,7 +171,7 @@ formalized_article article1
         | PROPN .adjunction
           | PROPN "中华人民共和国" =>
               use_term stateNature.prcTerm as owner =>
-                { explanation := "复用第一款定义的同一国家对象。"
+                {
                   scopeFacets := [⟨"主体", "只标识相对于谁判断根本制度。"⟩] }
           | PART "的"
             , { explanation := "以中华人民共和国为参照，判断具体制度是否具有根本地位。"

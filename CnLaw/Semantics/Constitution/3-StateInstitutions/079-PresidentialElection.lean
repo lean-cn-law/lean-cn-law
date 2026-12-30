@@ -24,8 +24,7 @@ formalized_article article79
               { explanation := "国家副主席职务。" }
     | VERB as electionFrame
       | ADP .adjunction .obl
-        | ADP "由" => model electorRole : ArgumentStructure.ThetaRole := .agent =>
-            { explanation := "引出实际行为承担者。" }
+        | ADP "由" => model electorRole : ArgumentStructure.ThetaRole := .agent
         | PROPN "全国人民代表大会" .obl => use_term powerOrgans.npcTerm as elector
       | VERB "选举" =>
           model electAction : ObjectId := ⟨"cn.action.elect"⟩ =>
@@ -92,8 +91,7 @@ formalized_article article79
               | PUNCT "、"
               | NOUN "副主席" .conj => model tenureVicePresident := election.electVicePresident =>
                   { explanation := "国家副主席职务。" }
-          | DET "每届" .det => model eachTerm : CnLaw.LegalModel.ScopeQuantifier := .universal =>
-              { explanation := "逐届适用。" }
+          | DET "每届" .det => model eachTerm : CnLaw.LegalModel.ScopeQuantifier := .universal
           | NOUN "任期" => use_term termLength.tenureTerm as termDuration
         | VERB
           | ADP .adjunction .obl
@@ -104,8 +102,7 @@ formalized_article article79
                   { explanation := "逐届比较全国人大任期。" }
               | NOUN "任期" => use_term termLength.tenureTerm as congressTerm =>
                   { explanation := "对照第六十条任期。" }
-          | ADJ "相同" => model equality : NumericComparison true true := .eq =>
-              { explanation := "规定任期相同。" }
+          | ADJ "相同" => model equality : NumericComparison true true := .eq
       | PUNCT "，" through .amended2004
       | S .conj through .amended2004
         , { description := "连续任职的省略主语是前句实际任期所属两职务。", controlledSubjectFrom := some `tenureOffices }
@@ -122,8 +119,7 @@ formalized_article article79
               { explanation := "超过两届才触发旧版禁止。" }
           | NOUN .obj
             | NUM "两" .nummod => model limit : Nat := 2 => { explanation := "旧版明列两届上限。" }
-            | NOUN "届" => model termCount : CnLaw.Quantitative.Unit := .count =>
-                { explanation := "按连续任职届数计量。" }
+            | NOUN "届" => model termCount : CnLaw.Quantitative.Unit := .count
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.PresidentialElection

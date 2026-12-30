@@ -42,8 +42,7 @@ formalized_article article103
                     model viceCount : CnLaw.Quantitative.IndefiniteCardinality := .unspecified =>
                       { explanation := "未明示副主任人数。" }
                 | NOUN "人" =>
-                    model viceUnit : CnLaw.Quantitative.Unit := .count =>
-                      { explanation := "以人员计。" }
+                    model viceUnit : CnLaw.Quantitative.Unit := .count
             | CCONJ "和", { explanation := "并列列出委员。" }
             | NOUN .conj
               | NOUN "委员" =>
@@ -54,8 +53,7 @@ formalized_article article103
                     model memberCount : CnLaw.Quantitative.IndefiniteCardinality := .unspecified =>
                       { explanation := "不推定与副主任人数相等。" }
                 | NOUN "人" =>
-                    model memberUnit : CnLaw.Quantitative.Unit := .count =>
-                      { explanation := "以人员计。" }
+                    model memberUnit : CnLaw.Quantitative.Unit := .count
         | VERB "组成" => model compose := offices.compose => { explanation := "只复用组成动作。" }
       | PUNCT "，"
       | VERB .conj as duties model dutyKind : NKind := .duty

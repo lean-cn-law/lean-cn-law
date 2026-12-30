@@ -28,8 +28,7 @@ formalized_article article28
               model publicSphere : ObjectId := ⟨"cn.constitution.art28.publicSphere"⟩ =>
                 { explanation := "秩序的社会范围，不是个别机构内部秩序。" }
           | NOUN "秩序" =>
-              model order : ObjectId := ⟨"cn.constitution.art28.publicOrder"⟩ =>
-                  { explanation := "维护的社会秩序对象。" }
+              model order : ObjectId := ⟨"cn.constitution.art28.publicOrder"⟩
       | PUNCT "，"
       | VERB .conj
         | VERB "镇压" =>

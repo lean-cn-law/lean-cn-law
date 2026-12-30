@@ -15,8 +15,7 @@ formalized_article article65
   retained_from .enacted1982
   where
   | S offices source 65 "1"
-    | PROPN "全国人民代表大会常务委员会" .nsubj => use_term standing.npcscTerm as committee =>
-        { explanation := "第五十七条所指全国人大常务委员会。" }
+    | PROPN "全国人民代表大会常务委员会" .nsubj => use_term standing.npcscTerm as committee
     | VERB
       | ADP .adjunction .obl
         | ADP "由", { explanation := "引出组成来源。" }

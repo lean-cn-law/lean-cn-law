@@ -99,8 +99,7 @@ formalized_article article90
               model major : ObjectId := ⟨"cn.constitution.art90.major"⟩ =>
                 { explanation := "重大限定问题。" }
           | NOUN "问题" =>
-              model issue : ObjectId := ⟨"cn.constitution.art90.issue"⟩ =>
-                { explanation := "讨论决定的对象。" }
+              model issue : ObjectId := ⟨"cn.constitution.art90.issue"⟩
     | PUNCT "。"
   | S publication source 90 "2"
     | NOUN .nsubj

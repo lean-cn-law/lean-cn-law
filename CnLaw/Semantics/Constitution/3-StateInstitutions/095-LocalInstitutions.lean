@@ -135,7 +135,7 @@ formalized_article article95
         | NOUN "法律" =>
             use_term constitutionalSupremacy.nationalLawTerm as statute =>
               { explanation := "组织和工作都由法律规定。" }
-      | VERB "规定" => model prescribe := localOrganization.prescribe => { explanation := "本句的规范规定行为。" }
+      | VERB "规定" => model prescribe := localOrganization.prescribe
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.LocalInstitutions

@@ -108,7 +108,7 @@ formalized_article article2
   | S publicManagement source 2 "3"
     | NOUN "人民" .nsubj =>
         use_term popularSovereignty.peopleTerm as actor =>
-            { explanation := "本款「人民」沿用第一款同一政治主体身份。"
+            {
               scopeFacets := [⟨"主体范围", "与第一款同一人民；本款不把它缩减为任何单一机关或个人。"⟩] }
     | VERB model management := NKind.right
       | ADP .adjunction .obl condition legalBasis
@@ -162,7 +162,7 @@ formalized_article article2
                       scopeFacets := [⟨"事项范围", "具体哪些事项属于国家事务，须依相应法律和实际职权另核。"⟩] }
         | PUNCT "，"
         | VERB .conj
-          | VERB "管理" => model manageEconomy := publicManagement.action => { explanation := "" }
+          | VERB "管理" => model manageEconomy := publicManagement.action
           | NOUN .obj export_term economyAffairs ["经济", "事业"] export_term culturalAffairs ["文化", "事业"]
             , { description := "「经济」和「文化」并列，不互相替代，共用「事业」这一词叶。" }
             | NOUN .adjunction as domains
@@ -180,7 +180,7 @@ formalized_article article2
                       scopeFacets := [⟨"事项范围", "包含经济事业和文化事业两类；具体边界和法定程序另核。"⟩] }
         | PUNCT "，"
         | VERB .conj
-          | VERB "管理" => model manageSociety := publicManagement.action => { explanation := "" }
+          | VERB "管理" => model manageSociety := publicManagement.action
           | NOUN .obj
             , { description := "「社会事务」是本款第三项管理对象，与「国家事务」「经济和文化事业」并列。" }
             | NOUN "社会" .compound =>

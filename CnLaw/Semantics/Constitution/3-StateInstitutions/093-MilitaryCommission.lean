@@ -92,8 +92,7 @@ formalized_article article93
       | PROPN "中央军事委员会" .nmod => use_term leadership.commissionTerm as commission =>
           { explanation := "实际任期所属机关。" }
       | DET "每届" .det =>
-          model everyCommissionTerm := termLength.eachTerm =>
-            { explanation := "逐届适用。" }
+          model everyCommissionTerm := termLength.eachTerm
       | NOUN "任期" => use_term termLength.tenureTerm as commissionTerm
     | VERB as comparison
       | ADP .adjunction .obl
@@ -101,8 +100,7 @@ formalized_article article93
         | NOUN .obl
           | PROPN "全国人民代表大会" .nmod => use_term powerOrgans.npcTerm as legislature
           | DET "每届" .det =>
-              model everyLegislativeTerm := termLength.eachTerm =>
-                { explanation := "逐届适用。" }
+              model everyLegislativeTerm := termLength.eachTerm
           | NOUN "任期" => use_term termLength.tenureTerm as legislativeTerm
       | ADJ "相同" =>
           model equality : NumericComparison true true := .eq =>

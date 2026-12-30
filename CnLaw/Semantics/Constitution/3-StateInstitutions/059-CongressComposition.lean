@@ -83,7 +83,7 @@ formalized_article article59
                 model seats : ObjectId := ⟨"cn.constitution.art59.seats"⟩ =>
                   { explanation := "各少数民族的代表名额。" }
           | PART "的" .case, { explanation := "适当名额限定代表。", value := .term minoritySeats.seats }
-        | NOUN "代表" => use_term composition.deputyTerm as deputy => { explanation := "本条所称全国人大代表。" }
+        | NOUN "代表" => use_term composition.deputyTerm as deputy
     | PUNCT "。"
 
   | S presiding source 59 "2"
@@ -91,7 +91,7 @@ formalized_article article59
       | NOUN .adjunction .nmod
         | NOUN
           | PROPN "全国人民代表大会" .nmod => use_term powerOrgans.npcTerm as congress
-          | NOUN "代表" => use_term composition.deputyTerm as deputy => { explanation := "本条所称全国人大代表。" }
+          | NOUN "代表" => use_term composition.deputyTerm as deputy
         | PART "的" .case, { explanation := "全国人大代表限定选举。" }
       | NOUN "选举" export_term electionTerm =>
           model election : ObjectId := ⟨"cn.constitution.art59.election"⟩ =>
@@ -109,7 +109,7 @@ formalized_article article59
   | S reservation source 59 "3"
     | NOUN .nsubj
       | NOUN .adjunction .nmod
-        , { description := "", adjunctDistribution := .distributive }
+        , {  adjunctDistribution := .distributive }
         | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress
       | NOUN
         | NOUN "代表名额" =>

@@ -110,7 +110,7 @@ formalized_article article97
   | S localQuota source "2"
     | NOUN .nsubj
       | NOUN .adjunction .nmod
-        , { description := "", adjunctDistribution := .distributive }
+        , {  adjunctDistribution := .distributive }
         | NOUN "地方各级人民代表大会" =>
             use_term powerOrgans.localCongressTerm as owner =>
               { explanation := "两个事项都限定在地方人大。" }

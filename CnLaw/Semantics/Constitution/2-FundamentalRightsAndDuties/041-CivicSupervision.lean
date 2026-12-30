@@ -26,8 +26,7 @@ formalized_article article41
         | ADP "对于", { explanation := "批评和建议的对象。", value := .term oversight.targets }
         | NOUN .obl
           | DET "任何" =>
-              model anyTarget : CnLaw.LegalModel.ScopeQuantifier := .universal =>
-                { explanation := "统摄本短语所列范围。" }
+              model anyTarget : CnLaw.LegalModel.ScopeQuantifier := .universal
           | NOUN .any as targets condition
             | NOUN "国家机关" =>
                 model criticizedOrgan : ObjectId := ⟨"cn.constitution.art41.stateOrgan"⟩ =>
@@ -64,8 +63,7 @@ formalized_article article41
           | NOUN .adjunction .nmod
             | NOUN
               | DET "任何" =>
-                  model anyRespondent : CnLaw.LegalModel.ScopeQuantifier := .universal =>
-                    { explanation := "统摄本短语所列范围。" }
+                  model anyRespondent : CnLaw.LegalModel.ScopeQuantifier := .universal
               | NOUN .any as respondents condition
                 | NOUN "国家机关" =>
                     model reportedOrgan := oversight.criticizedOrgan =>
@@ -193,8 +191,7 @@ formalized_article article41
   | S prohibitRetaliation source 41 "2"
     | NOUN .nsubj condition person
       | DET "任何" .det =>
-          model anyPerson : CnLaw.LegalModel.ScopeQuantifier := .universal =>
-            { explanation := "统摄本短语所列范围。" }
+          model anyPerson : CnLaw.LegalModel.ScopeQuantifier := .universal
       | NOUN "人" =>
           model person : ObjectId := ⟨"cn.constitution.art41.person"⟩ =>
             { explanation := "禁止不只约束承担处理义务的机关。" }

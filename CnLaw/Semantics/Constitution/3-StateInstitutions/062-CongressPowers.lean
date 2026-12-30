@@ -48,8 +48,7 @@ formalized_article article62
             | NOUN .obj
               | NOUN .adjunction .nmod
                 | NOUN "宪法" =>
-                    use_term constitutionalSupremacy.constitutionTerm as oversightConstitution =>
-                      { explanation := "实施所指的法源。" }
+                    use_term constitutionalSupremacy.constitutionTerm as oversightConstitution
                 | PART "的"
               | NOUN "实施" =>
                   model implementation : ObjectId := ⟨"cn.constitution.art62.constitutionalImplementation"⟩ =>
@@ -99,8 +98,7 @@ formalized_article article62
           | PUNCT "（四）"
           | VERB
             | VERB "选举" =>
-                model electPresident : ObjectId := ⟨"cn.action.elect"⟩ =>
-                  { explanation := "指明该职位所适用的行为。" }
+                model electPresident : ObjectId := ⟨"cn.action.elect"⟩
             | NOUN .obj
               | NOUN .adjunction .nmod
                 , { description := "国家分别限定主席和副主席。", adjunctDistribution := .distributive }
@@ -129,8 +127,7 @@ formalized_article article62
                       { explanation := "本次总理人选须有国家主席提名。" }
             | PUNCT "，"
             | VERB "决定" =>
-                model choosePremier : ObjectId := ⟨"cn.action.decideNominee"⟩ =>
-                  { explanation := "指明该职位所适用的行为。" }
+                model choosePremier : ObjectId := ⟨"cn.action.decideNominee"⟩
             | NOUN .obj
               | NOUN .adjunction .nmod
                 | PROPN "国务院" .nmod =>
@@ -158,8 +155,7 @@ formalized_article article62
                       { explanation := "本次所列其他国务院职务人选须有总理提名。" }
             | PUNCT "，"
             | VERB "决定" =>
-                model chooseCabinet : ObjectId := ⟨"cn.action.decideNominee"⟩ =>
-                  { explanation := "指明该职位所适用的行为。" }
+                model chooseCabinet : ObjectId := ⟨"cn.action.decideNominee"⟩
             | NOUN .obj
               | NOUN .adjunction .nmod
                 | NOUN .adjunction .nmod
@@ -194,8 +190,7 @@ formalized_article article62
           | PUNCT "（六）"
           | VERB
             | VERB "选举" =>
-                model electMilitary : ObjectId := ⟨"cn.action.elect"⟩ =>
-                  { explanation := "指明该职位所适用的行为。" }
+                model electMilitary : ObjectId := ⟨"cn.action.elect"⟩
             | NOUN .obj
               | PROPN "中央军事委员会" .nmod =>
                   model militaryChairInstitution : ObjectId := ⟨"cn-cmc"⟩ =>
@@ -217,8 +212,7 @@ formalized_article article62
                       { explanation := "本次军委其他组成人员的人选须有军委主席提名。" }
             | PUNCT "，"
             | VERB "决定" =>
-                model chooseMilitary : ObjectId := ⟨"cn.action.decideNominee"⟩ =>
-                  { explanation := "指明该职位所适用的行为。" }
+                model chooseMilitary : ObjectId := ⟨"cn.action.decideNominee"⟩
             | NOUN .obj
               | NOUN .adjunction .nmod
                 | PROPN "中央军事委员会" .nmod =>
@@ -236,8 +230,7 @@ formalized_article article62
           | PUNCT "（七）"
           | VERB
             | VERB "选举" =>
-                model electDirector : ObjectId := ⟨"cn.action.elect"⟩ =>
-                  { explanation := "指明该职位所适用的行为。" }
+                model electDirector : ObjectId := ⟨"cn.action.elect"⟩
             | NOUN .obj
               | PROPN "国家监察委员会" .nmod =>
                   model directorInstitution : ObjectId := ⟨"cn-nsc"⟩ =>
@@ -251,8 +244,7 @@ formalized_article article62
           | PUNCT "（八）" retained_from .amended2018
           | VERB
             | VERB "选举" =>
-                model electCourt : ObjectId := ⟨"cn.action.elect"⟩ =>
-                  { explanation := "指明该职位所适用的行为。" }
+                model electCourt : ObjectId := ⟨"cn.action.elect"⟩
             | NOUN .obj
               | PROPN "最高人民法院" .nmod =>
                   model courtInstitution : ObjectId := ⟨"cn-spc"⟩ =>
@@ -266,8 +258,7 @@ formalized_article article62
           | PUNCT "（九）" retained_from .amended2018
           | VERB
             | VERB "选举" =>
-                model electProcuratorate : ObjectId := ⟨"cn.action.elect"⟩ =>
-                  { explanation := "指明该职位所适用的行为。" }
+                model electProcuratorate : ObjectId := ⟨"cn.action.elect"⟩
             | NOUN .obj
               | PROPN "最高人民检察院" .nmod =>
                   model procuratorInstitution : ObjectId := ⟨"cn-spp"⟩ =>

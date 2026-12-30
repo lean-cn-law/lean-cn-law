@@ -98,11 +98,11 @@ formalized_article article101
             { explanation := "不以同级政府替代。" }
     | VERB as officeFrames
       | VERB
-        | VERB "选举" => model elect := executiveHeads.elect => { explanation := "选举动作。" }
+        | VERB "选举" => model elect := executiveHeads.elect
         | CCONJ "并且"
         | VERB .conj
           | AUX "有权" .aux => model removalPower : NKind := .power => { explanation := "罢免职权。" }
-          | VERB "罢免" => model remove := executiveHeads.remove => { explanation := "罢免行为。" }
+          | VERB "罢免" => model remove := executiveHeads.remove
       | NOUN .obj
         | NOUN retained_from .amended2018
           | NOUN .adjunction .nmod

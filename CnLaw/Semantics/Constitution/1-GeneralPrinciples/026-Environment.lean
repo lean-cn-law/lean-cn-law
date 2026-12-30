@@ -33,16 +33,14 @@ formalized_article article26
                 model livingScope : ObjectId := ⟨"cn.constitution.art26.livingScope"⟩ =>
                   { explanation := "限定生活环境，不当作生态环境的同义词。" }
             | NOUN "环境" =>
-                model livingEnvironment : ObjectId := ⟨"cn.constitution.art26.livingEnvironment"⟩ =>
-                  { explanation := "保护及改善的生活环境对象。" }
+                model livingEnvironment : ObjectId := ⟨"cn.constitution.art26.livingEnvironment"⟩
           | CCONJ "和"
           | NOUN .conj export_term ecologicalEnvironmentTerm
             | NOUN "生态" .compound =>
                 model ecologicalScope : ObjectId := ⟨"cn.constitution.art26.ecologicalScope"⟩ =>
                   { explanation := "生态环境的限定，与生活环境并列。" }
             | NOUN "环境" =>
-                model ecologicalEnvironment : ObjectId := ⟨"cn.constitution.art26.ecologicalEnvironment"⟩ =>
-                  { explanation := "保护及改善的生态环境对象。" }
+                model ecologicalEnvironment : ObjectId := ⟨"cn.constitution.art26.ecologicalEnvironment"⟩
       | PUNCT "，"
       | VERB .conj model abatement : NKind := .duty
         , { description := "预防和治理均涵盖污染与其他经核证的公害；不得把缺证的事项记成未发生。" }

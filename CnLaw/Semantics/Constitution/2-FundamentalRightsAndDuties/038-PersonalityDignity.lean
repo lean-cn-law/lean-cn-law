@@ -47,7 +47,7 @@ formalized_article article38
           { explanation := "禁止下列行为，不从本句推出具体处罚。" }
     | VERB
       | ADP .adjunction .obl
-        | ADP "用" => model methodRole : ArgumentStructure.ThetaRole := .instrument => { explanation := "引出施行方式。" }
+        | ADP "用" => model methodRole : ArgumentStructure.ThetaRole := .instrument
         | NOUN .obl
           | DET "任何" =>
               model allMethods : CnLaw.LegalModel.ScopeQuantifier := .universal =>
@@ -56,7 +56,7 @@ formalized_article article38
               model means : ObjectId := ⟨"cn.constitution.art38.means"⟩ =>
                 { explanation := "三项行为共同的手段维度，不是第四种行为。" }
       | ADP .adjunction .obl
-        | ADP "对" => model targetRole : ArgumentStructure.ThetaRole := .theme => { explanation := "引出行为对象。" }
+        | ADP "对" => model targetRole : ArgumentStructure.ThetaRole := .theme
         | NOUN "公民" .obl =>
             use_term protectListedOwnership.citizenTerm =>
               model targetCitizenship := defineCitizenship.citizenClass =>

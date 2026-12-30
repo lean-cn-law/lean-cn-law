@@ -67,16 +67,14 @@ formalized_article article46
           | NOUN .obl as aspectRange
             | NOUN .nmod
               | NOUN "品德" =>
-                  model character : ObjectId := ⟨"cn.constitution.art46.character"⟩ =>
-                    { explanation := "列举方面之一。" }
+                  model character : ObjectId := ⟨"cn.constitution.art46.character"⟩
               | PUNCT "、"
               | NOUN "智力" .conj =>
                   model intellect : ObjectId := ⟨"cn.constitution.art46.intellect"⟩ =>
                     { explanation := "列举方面之一，不替代品德和体质。" }
               | PUNCT "、"
               | NOUN "体质" .conj =>
-                  model physical : ObjectId := ⟨"cn.constitution.art46.physical"⟩ =>
-                    { explanation := "列举方面之一。" }
+                  model physical : ObjectId := ⟨"cn.constitution.art46.physical"⟩
             | PART "等" .det =>
                 model extent : CnLaw.Interpretation.EnumerationExtent := .nonExhaustive =>
                   { explanation := "列举非穷尽；未列事项须另有依据，不能自动纳入。" }

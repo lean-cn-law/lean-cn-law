@@ -37,8 +37,7 @@ formalized_article article67
                 model interpretConstitutionBinding : ObjectId := ⟨"cn.action.interpretConstitution"⟩ =>
                   { explanation := "解释宪法是本项明确的一项权能，不等同于监督实施。" }
             | NOUN "宪法" .obj =>
-                use_term constitutionalSupremacy.constitutionTerm as interpretedConstitution =>
-                  { explanation := "此处引用宪法。" }
+                use_term constitutionalSupremacy.constitutionTerm as interpretedConstitution
           | PUNCT "，"
           | VERB .conj
             | VERB "监督" =>
@@ -47,8 +46,7 @@ formalized_article article67
             | NOUN .obj
               | NOUN .adjunction .nmod
                 | NOUN "宪法" =>
-                    use_term constitutionalSupremacy.constitutionTerm as supervisedConstitution =>
-                      { explanation := "此处引用宪法。" }
+                    use_term constitutionalSupremacy.constitutionTerm as supervisedConstitution
                 | PART "的"
                   , { explanation := "连接宪法与其实施。" }
               | NOUN "实施" =>
@@ -320,8 +318,7 @@ formalized_article article67
                       , { explanation := "引出抵触的对照规范。" }
                     | NOUN .obl
                       | NOUN "宪法" =>
-                          use_term constitutionalSupremacy.constitutionTerm as constitution7_1 =>
-                            { explanation := "此处引用宪法。" }
+                          use_term constitutionalSupremacy.constitutionTerm as constitution7_1
                       | PUNCT "、"
                       | NOUN "法律" .conj =>
                           use_term constitutionalSupremacy.nationalLawTerm as nationalLaw7_2 =>
@@ -381,8 +378,7 @@ formalized_article article67
                       , { explanation := "引出上位规范。" }
                     | NOUN .obl
                       | NOUN "宪法" =>
-                          use_term constitutionalSupremacy.constitutionTerm as constitution8_1 =>
-                            { explanation := "此处引用宪法。" }
+                          use_term constitutionalSupremacy.constitutionTerm as constitution8_1
                       | PUNCT "、"
                       | NOUN "法律" .conj =>
                           use_term constitutionalSupremacy.nationalLawTerm as nationalLaw8_2 =>
@@ -399,13 +395,11 @@ formalized_article article67
                   , { explanation := "抵触条件限定地方文件。" }
               | NOUN
                 | NOUN "地方性法规" =>
-                    model localRegulationBinding : ObjectId := ⟨"cn.qualifier.localRegulation"⟩ =>
-                      { explanation := "第一类撤销对象为地方性法规。" }
+                    model localRegulationBinding : ObjectId := ⟨"cn.qualifier.localRegulation"⟩
                 | CCONJ "和"
                   , { explanation := "地方性法规与决议并列。" }
                 | NOUN "决议" .conj =>
-                    model localResolutionBinding : ObjectId := ⟨"cn.qualifier.localResolution"⟩ =>
-                      { explanation := "第二类撤销对象为决议。" }
+                    model localResolutionBinding : ObjectId := ⟨"cn.qualifier.localResolution"⟩
           | PUNCT "；"
         | VERB source "1[1].9"
           | PUNCT "（九）"
@@ -642,8 +636,7 @@ formalized_article article67
                       { explanation := "最高人民检察院副检察长。" }
               | PUNCT "、"
               | NOUN "检察员" .conj =>
-                  model procurator : ObjectId := ⟨"cn.constitution.art67.procurator"⟩ =>
-                    { explanation := "本项明列检察员。" }
+                  model procurator : ObjectId := ⟨"cn.constitution.art67.procurator"⟩
               | PUNCT "、"
               | NOUN .conj
                 | NOUN "检察委员会" .nmod =>

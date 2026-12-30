@@ -44,8 +44,7 @@ formalized_article article81
                 model foreignEnvoy : ObjectId := ⟨"cn.qualifier.foreignCounterparty"⟩ =>
                   { explanation := "限定使节为外国使节。" }
             | NOUN "使节" =>
-                model envoy : ObjectId := ⟨"cn.constitution.art81.envoy"⟩ =>
-                  { explanation := "本行为的对象是外国使节。" }
+                model envoy : ObjectId := ⟨"cn.constitution.art81.envoy"⟩
       | PUNCT "；"
       | VERB .conj as decisionFrames
         | ADP .adjunction .advmod

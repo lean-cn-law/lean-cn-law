@@ -22,8 +22,7 @@ formalized_article article61
             { explanation := "全国人大会议，个案按会议标识查证。" }
     | VERB
       | ADV "每年" =>
-          model period : CnLaw.Quantitative.Unit := .calendarYear =>
-            { explanation := "按年。" }
+          model period : CnLaw.Quantitative.Unit := .calendarYear
       | VERB "举行" => model hold : ObjectId := ⟨"cn.constitution.art61.hold"⟩ => { explanation := "举行会议。" }
       | NOUN
         | NUM "一" => model count : Nat := 1 => { explanation := "每年一次。" }
@@ -58,7 +57,7 @@ formalized_article article61
               | NOUN
                 | NOUN .nmod
                   | NUM "五" => model ratioDenominator : Nat := 5 => { explanation := "法定分母的实际数词。" }
-                  | PART "分之" .case => model ratioRole : RatioTokenRole := .division => { explanation := "真实分数关系。" }
+                  | PART "分之" .case => model ratioRole : RatioTokenRole := .division
                 | NUM "一" => model ratio : Nat := 1 => { explanation := "以全体全国人大代表为比例基数。" }
                 | ADV "以上" .advmod => model inclusive : ThresholdKind := .ge => { explanation := "包含恰好五分之一。" }
               | PART "的", { explanation := "比例限定提议代表。" }

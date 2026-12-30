@@ -146,8 +146,7 @@ formalized_article article107
           | NOUN "镇" .conj => model town := divisionOutline.kindTown => { explanation := "沿用第三十条的镇类别。" }
         | PART "的", { explanation := "限定三类政府。", value := .term townshipDuties.government }
       | NOUN "人民政府" =>
-          use_term ordinaryLocal.governmentTerm as government =>
-            { explanation := "执行主体。" }
+          use_term ordinaryLocal.governmentTerm as government
     | VERB
       | VERB as implementationFrame
         | VERB "执行" => model implement := localGuarantee.implement => { explanation := "两类文件应区分来源。" }

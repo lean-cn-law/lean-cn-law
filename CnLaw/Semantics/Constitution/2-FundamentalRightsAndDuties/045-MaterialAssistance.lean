@@ -60,7 +60,7 @@ formalized_article article45
         | VERB .adjunction .acl
           | VERB
             | ADP .adjunction .advmod
-              | ADP "从" => model providerRole : ArgumentStructure.ThetaRole := .source => { explanation := "引出物质帮助来源。" }
+              | ADP "从" => model providerRole : ArgumentStructure.ThetaRole := .source
               | NOUN .obl
                 | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as providerState =>
                     { explanation := "国家作为所列责任或保障来源之一。" }

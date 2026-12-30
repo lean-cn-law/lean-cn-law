@@ -67,8 +67,7 @@ formalized_article article29
             model protectCountry : ObjectId := ⟨"cn.constitution.art29.protectCountryAction"⟩ =>
               { explanation := "与祖国这一任务对象相连。" }
         | NOUN "祖国" .obj =>
-            model homeland : ObjectId := ⟨"cn.constitution.art29.protectHomeland"⟩ =>
-              { explanation := "祖国是这一项的保护对象。" }
+            model homeland : ObjectId := ⟨"cn.constitution.art29.protectHomeland"⟩
       | PUNCT "，"
       | VERB .conj
         | VERB "保卫" =>

@@ -71,8 +71,7 @@ formalized_article article48
               { explanation := "未列举的方面要另核依据。" }
         | NOUN
           | DET "各" .det =>
-              model allAspects : CnLaw.LegalModel.ScopeQuantifier := .universal =>
-                { explanation := "统摄本短语所列范围。" }
+              model allAspects : CnLaw.LegalModel.ScopeQuantifier := .universal
           | NOUN "方面" =>
               model dimensions : ObjectId := ⟨"cn.constitution.art48.dimensions"⟩ =>
                 { explanation := "并列领域分别受保障，不限于经济生活。" }

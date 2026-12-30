@@ -17,8 +17,7 @@ formalized_article article87
       | PROPN "国务院" .nmod => use_term identity.cabinetTerm as cabinet =>
           { explanation := "实际任期所属机关。" }
       | DET "每届" .det =>
-          model everyCabinetTerm := termLength.eachTerm =>
-            { explanation := "逐届适用。" }
+          model everyCabinetTerm := termLength.eachTerm
       | NOUN "任期" => use_term termLength.tenureTerm as cabinetTerm
     | VERB as comparison
       | ADP .adjunction .obl
@@ -26,8 +25,7 @@ formalized_article article87
         | NOUN .obl
           | PROPN "全国人民代表大会" .nmod => use_term powerOrgans.npcTerm as legislature
           | DET "每届" .det =>
-              model everyLegislativeTerm := termLength.eachTerm =>
-                { explanation := "逐届适用。" }
+              model everyLegislativeTerm := termLength.eachTerm
           | NOUN "任期" => use_term termLength.tenureTerm as legislativeTerm
       | ADJ "相同" =>
           model equality : NumericComparison true true := .eq =>
@@ -57,8 +55,7 @@ formalized_article article87
             { explanation := "恰好两届在本上限以内。" }
       | NOUN .obj
         | NUM "两" .nummod => model maximum : Nat := 2 => { explanation := "连续届数的上限。" }
-        | NOUN "届" => model termCount : CnLaw.Quantitative.Unit := .count =>
-            { explanation := "按连续任职的届数计。" }
+        | NOUN "届" => model termCount : CnLaw.Quantitative.Unit := .count
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.StateCouncilTerm

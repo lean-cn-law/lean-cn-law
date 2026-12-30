@@ -68,7 +68,7 @@ formalized_article article104
                   model prosecution := stateOrganAccountability.procuratorate =>
                     { explanation := "不等同法院。" }
             | PART "的", { explanation := "各机关工作。", value := .term standingPowers.inspect }
-          | NOUN "工作" => model work : ObjectId := ⟨"cn.subject.agencyWork"⟩ => { explanation := "监督的对象。" }
+          | NOUN "工作" => model work : ObjectId := ⟨"cn.subject.agencyWork"⟩
       | PUNCT "；"
       | VERB .conj as governmentCancellation
         | VERB "撤销" => model revoke := powers.revokeBinding => { explanation := "撤销本级政府的决定和命令。" }

@@ -36,7 +36,7 @@ formalized_article article98
     | NOUN as termMeasure : SourceMeasuredNominal
       | NOUN "任期" => use_term termLength.tenureTerm as duration => { explanation := "沿用任期概念，年数由本句确定。" }
       | NOUN .nmod
-        | NUM "五" .nummod => model years : Nat := 5 => { explanation := "本句所定年数。" }
+        | NUM "五" .nummod => model years : Nat := 5
         | NOUN "年" => model year := termLength.year => { explanation := "按年计。" }
     | PUNCT "。"
 
@@ -81,7 +81,7 @@ formalized_article article98
     | NOUN as termMeasure : SourceMeasuredNominal
       | NOUN "任期" => use_term termLength.tenureTerm as duration => { explanation := "沿用任期概念，年数由本句确定。" }
       | NOUN .nmod
-        | NUM "三" .nummod => model years : Nat := 3 => { explanation := "本句所定年数。" }
+        | NUM "三" .nummod => model years : Nat := 3
         | NOUN "年" => model year := termLength.year => { explanation := "按年计。" }
     | PUNCT "。"
 
@@ -116,7 +116,7 @@ formalized_article article98
     | NOUN as termMeasure : SourceMeasuredNominal
       | NOUN "任期" => use_term termLength.tenureTerm as duration => { explanation := "沿用任期概念，年数由本句确定。" }
       | NOUN .nmod
-        | NUM "五" .nummod => model years : Nat := 5 => { explanation := "本句所定年数。" }
+        | NUM "五" .nummod => model years : Nat := 5
         | NOUN "年" => model year := termLength.year => { explanation := "按年计。" }
     | PUNCT "。"
 
@@ -143,7 +143,7 @@ formalized_article article98
     | NOUN as termMeasure : SourceMeasuredNominal
       | NOUN "任期" => use_term termLength.tenureTerm as duration => { explanation := "沿用任期概念，年数由本句确定。" }
       | NOUN .nmod
-        | NUM "三" .nummod => model years : Nat := 3 => { explanation := "本句所定年数。" }
+        | NUM "三" .nummod => model years : Nat := 3
         | NOUN "年" => model year := termLength.year => { explanation := "按年计。" }
     | PUNCT "。"
 
@@ -156,7 +156,7 @@ formalized_article article98
     | NOUN as termMeasure : SourceMeasuredNominal
       | NOUN "任期" => use_term termLength.tenureTerm as duration => { explanation := "沿用任期概念，年数由本句确定。" }
       | NOUN .nmod
-        | NUM "五" .nummod => model years : Nat := 5 => { explanation := "本句所定年数。" }
+        | NUM "五" .nummod => model years : Nat := 5
         | NOUN "年" => model year := termLength.year => { explanation := "按年计。" }
     | PUNCT "。"
 

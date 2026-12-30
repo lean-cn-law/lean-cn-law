@@ -15,8 +15,7 @@ formalized_article article50
   retained_from .enacted1982
   where
   | S protectOverseas source 50 "1"
-    | PROPN "中华人民共和国" .nsubj => use_term stateNature.prcTerm as country =>
-        { explanation := "两个保护分句共用的国家主体。" }
+    | PROPN "中华人民共和国" .nsubj => use_term stateNature.prcTerm as country
     | VERB as branches
       | VERB
         | VERB "保护" => model abroadDuty : NKind := .duty => { explanation := "保护华侨的正当权利与利益。" }

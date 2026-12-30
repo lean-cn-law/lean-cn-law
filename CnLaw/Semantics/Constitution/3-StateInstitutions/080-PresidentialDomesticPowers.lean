@@ -63,32 +63,25 @@ formalized_article article80
                     { explanation := "国务院限定整组任免职务。" }
             | NOUN
               | NOUN "总理" =>
-                  model premierPost : ObjectId := ⟨"cn.office.premier"⟩ =>
-                    { explanation := "任免明确列举的国务院职务。" }
+                  model premierPost : ObjectId := ⟨"cn.office.premier"⟩
               | PUNCT "、"
               | NOUN "副总理" .conj =>
-                  model vicePremierPost : ObjectId := ⟨"cn.office.vicePremier"⟩ =>
-                    { explanation := "任免明确列举的国务院职务。" }
+                  model vicePremierPost : ObjectId := ⟨"cn.office.vicePremier"⟩
               | PUNCT "、"
               | NOUN "国务委员" .conj =>
-                  model stateCouncillorPost : ObjectId := ⟨"cn.office.stateCouncillor"⟩ =>
-                    { explanation := "任免明确列举的国务院职务。" }
+                  model stateCouncillorPost : ObjectId := ⟨"cn.office.stateCouncillor"⟩
               | PUNCT "、"
               | NOUN "各部部长" .conj =>
-                  model ministerPost : ObjectId := ⟨"cn.office.minister"⟩ =>
-                    { explanation := "任免明确列举的国务院职务。" }
+                  model ministerPost : ObjectId := ⟨"cn.office.minister"⟩
               | PUNCT "、"
               | NOUN "各委员会主任" .conj =>
-                  model commissionDirectorPost : ObjectId := ⟨"cn.office.commissionDirector"⟩ =>
-                    { explanation := "任免明确列举的国务院职务。" }
+                  model commissionDirectorPost : ObjectId := ⟨"cn.office.commissionDirector"⟩
               | PUNCT "、"
               | NOUN "审计长" .conj =>
-                  model auditorGeneralPost : ObjectId := ⟨"cn.office.auditorGeneral"⟩ =>
-                    { explanation := "任免明确列举的国务院职务。" }
+                  model auditorGeneralPost : ObjectId := ⟨"cn.office.auditorGeneral"⟩
               | PUNCT "、"
               | NOUN "秘书长" .conj =>
-                  model secretaryGeneralPost : ObjectId := ⟨"cn.office.secretaryGeneral"⟩ =>
-                    { explanation := "任免明确列举的国务院职务。" }
+                  model secretaryGeneralPost : ObjectId := ⟨"cn.office.secretaryGeneral"⟩
         | PUNCT "，"
         | VERB .conj
           | VERB "授予" =>
@@ -102,21 +95,18 @@ formalized_article article80
                     { explanation := "限定勋章和荣誉称号为国家授予。" }
               | PART "的" .case, { explanation := "国家修饰两个并列对象。" }
             | NOUN "勋章" =>
-                model awardTarget : ObjectId := ⟨"cn.constitution.art80.awardTarget"⟩ =>
-                  { explanation := "第一类授予对象。" }
+                model awardTarget : ObjectId := ⟨"cn.constitution.art80.awardTarget"⟩
             | CCONJ "和",
                 { explanation := "连接勋章和荣誉称号。" }
             | NOUN "荣誉称号" .conj =>
-                model honoraryTitle : ObjectId := ⟨"cn.constitution.art80.honoraryTitle"⟩ =>
-                  { explanation := "第二类授予对象。" }
+                model honoraryTitle : ObjectId := ⟨"cn.constitution.art80.honoraryTitle"⟩
         | PUNCT "，"
         | VERB .conj
           | VERB "发布" =>
               model pardon : ObjectId := ⟨"cn.presidency.action.issuePardon"⟩ =>
                 { explanation := "发布特赦令。" }
           | NOUN "特赦令" .obj =>
-              model pardonOrder : ObjectId := ⟨"cn.constitution.art80.pardonOrder"⟩ =>
-                { explanation := "本项行为的对象。" }
+              model pardonOrder : ObjectId := ⟨"cn.constitution.art80.pardonOrder"⟩
         | PUNCT "，"
         | VERB .conj through .amended1999
           | VERB "发布" =>

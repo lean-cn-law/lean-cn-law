@@ -20,17 +20,15 @@ formalized_article article60
       | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
           { explanation := "本条任期及换届所涉的全国人大。" }
       | DET "每届" .det =>
-          model eachTerm : CnLaw.LegalModel.ScopeQuantifier := .universal =>
-            { explanation := "每届分别适用。" }
+          model eachTerm : CnLaw.LegalModel.ScopeQuantifier := .universal
     | NOUN as duration : SourceMeasuredNominal
       | NOUN "任期" export_term tenureTerm =>
           model tenure : ObjectId := ⟨"cn.constitution.art60.tenure"⟩ =>
             { explanation := "通常任期，不预断是否依法延长。" }
       | NOUN .nmod
-        | NUM "五" .nummod => model years : Nat := 5 => { explanation := "通常任期的数量。" }
+        | NUM "五" .nummod => model years : Nat := 5
         | NOUN "年" =>
-            model year : CnLaw.Quantitative.Unit := .calendarYear =>
-              { explanation := "按公历年计。" }
+            model year : CnLaw.Quantitative.Unit := .calendarYear
 
     | PUNCT "。"
   | S ordinary source 60 "2"
@@ -117,7 +115,7 @@ formalized_article article60
                 | NOUN
                   | NOUN .nmod
                     | NUM "三" => model ratioDenominator : Nat := 3 => { explanation := "法定分母的实际数词。" }
-                    | PART "分之" .case => model ratioRole : RatioTokenRole := .division => { explanation := "真实分数关系。" }
+                    | PART "分之" .case => model ratioRole : RatioTokenRole := .division
                   | NUM "二" => model ratio : Nat := 2 => { explanation := "按整数交叉相乘核对比例。" }
                   | ADV "以上" .advmod => model inclusive : ThresholdKind := .ge => { explanation := "恰好达到门槛也通过。" }
                 | PART "的", { explanation := "修饰多数。" }

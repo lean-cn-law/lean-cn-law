@@ -182,8 +182,7 @@ formalized_article article27
               , { description := "共同限定意见和建议的提出者。", adjunctDistribution := .distributive }
             | NOUN
               | NOUN "意见" =>
-                  model opinions : ObjectId := ⟨"cn.constitution.art27.opinions"⟩ =>
-                    { explanation := "倾听的对象之一。" }
+                  model opinions : ObjectId := ⟨"cn.constitution.art27.opinions"⟩
               | CCONJ "和"
               | NOUN "建议" .conj =>
                   model suggestions : ObjectId := ⟨"cn.constitution.art27.suggestions"⟩ =>

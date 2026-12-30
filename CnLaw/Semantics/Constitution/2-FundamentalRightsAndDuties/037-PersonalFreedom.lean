@@ -133,7 +133,7 @@ formalized_article article37
           { explanation := "连接两类独立禁止的行为。", value := .term prohibitDetentionAndSearch.detentionModality }
         | VERB .conj condition
           | ADP .adjunction .obl condition otherMeans
-            | ADP "以" => model methodRole : ArgumentStructure.ThetaRole := .instrument => { explanation := "引入方式限定。" }
+            | ADP "以" => model methodRole : ArgumentStructure.ThetaRole := .instrument
             | NOUN .obl
               | ADJ "其他" .amod =>
                   model otherCategory : ObjectId := ⟨"cn.constitution.art37.otherMethodsCharacter"⟩ =>

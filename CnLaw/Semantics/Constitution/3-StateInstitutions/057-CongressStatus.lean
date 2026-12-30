@@ -18,8 +18,7 @@ formalized_article article57
       | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as country =>
           { explanation := "全国人大法定全称中的国名。" }
       | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm =>
-          model congress := powerOrgans.npc =>
-          { explanation := "第二条列明的全国人民代表大会。" }
+          model congress := powerOrgans.npc
     | AUX "是" .cop => model classification : NKind := .definition => { explanation := "界定机关地位，不授予具体权限。" }
     | NOUN
       | ADJ "最高" .amod =>

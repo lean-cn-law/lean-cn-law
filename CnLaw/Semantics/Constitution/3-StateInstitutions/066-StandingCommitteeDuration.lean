@@ -19,16 +19,14 @@ formalized_article article66
         | PROPN "全国人民代表大会常务委员会" .nmod => use_term standing.npcscTerm as committee =>
             { explanation := "实际任期所属机关。" }
         | DET "每届" .det =>
-            model everyCommitteeTerm := termLength.eachTerm =>
-              { explanation := "逐届适用。" }
+            model everyCommitteeTerm := termLength.eachTerm
         | NOUN "任期" => use_term termLength.tenureTerm as committeeTerm
       | ADP .adjunction .obl
         | ADP "同", { explanation := "引出任期比较对象。" }
         | NOUN .obl
           | PROPN "全国人民代表大会" .nmod => use_term powerOrgans.npcTerm as congress
           | DET "每届" .det =>
-              model everyLegislativeTerm := termLength.eachTerm =>
-                { explanation := "逐届适用。" }
+              model everyLegislativeTerm := termLength.eachTerm
           | NOUN "任期" => use_term termLength.tenureTerm as legislativeTerm
       | ADJ "相同" =>
           model equality : NumericComparison true true := .eq =>
@@ -81,8 +79,7 @@ formalized_article article66
             { explanation := "恰好两届在本上限以内。" }
       | NOUN .obj
         | NUM "两" .nummod => model maximum : Nat := 2 => { explanation := "连续届数的上限。" }
-        | NOUN "届" => model termCount : CnLaw.Quantitative.Unit := .count =>
-            { explanation := "按连续任职的届数计。" }
+        | NOUN "届" => model termCount : CnLaw.Quantitative.Unit := .count
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.StandingCommitteeDuration

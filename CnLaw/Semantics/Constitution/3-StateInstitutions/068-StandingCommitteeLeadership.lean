@@ -27,8 +27,7 @@ formalized_article article68
             | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as workOwner
             | PART "的" .case, { explanation := "把工作归于全国人大常委会。" }
           | NOUN "工作" =>
-              model work : ObjectId := ⟨"cn.constitution.art68.committeeWork"⟩ =>
-                { explanation := "主持的对象是常委会工作。" }
+              model work : ObjectId := ⟨"cn.constitution.art68.committeeWork"⟩
       | PUNCT "，"
       | VERB .conj
         | VERB "召集" =>
@@ -37,8 +36,7 @@ formalized_article article68
         | NOUN .obj
           | PROPN "全国人民代表大会常务委员会" .compound => use_term standing.npcscTerm as meetingOwner
           | NOUN "会议" =>
-              model meeting : ObjectId := ⟨"cn.constitution.art68.committeeMeeting"⟩ =>
-                { explanation := "召集的对象是常委会会议。" }
+              model meeting : ObjectId := ⟨"cn.constitution.art68.committeeMeeting"⟩
 
     | PUNCT "。"
   | S assistance source 68 "1"
