@@ -4,6 +4,7 @@ import CnLawNormVerify.Adapter
 import CnLaw.Semantics.Administrative.PublicLibrary.ReaderRights
 import CnLaw.Semantics.Administrative.PublicLibrary.ActivityLiability
 import CnLaw.Semantics.Administrative.PublicLibrary.EstablishmentAndOperations
+import CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices
 import CnLawNational.N.Administrative.S067
 import CnLawNational.S.Administrative.S067
 
@@ -55,6 +56,16 @@ def NormSemanticsPilot.snapshot_cn_04_067 : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_04_067","2018-10-26",33,0,"1","公共图书馆应当按照平等、开放、共享的要求向社会公众提供服务。"],"owners":["CnLaw.Semantics.Administrative.PublicLibrary.ReaderRights"],"spans":[[0,29]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_04_067","2018-10-26",33,0,"2","公共图书馆应当免费向社会公众提供下列服务：\n（一）文献信息查询、借阅；\n（二）阅览室、自习室等公共空间设施场地开放；\n（三）公益性讲座、阅读推广、培训、展览；\n（四）国家规定的其他免费服务项目。"],"owners":["CnLaw.Semantics.Administrative.PublicLibrary.ReaderRights"],"spans":[[0,96]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_067","2018-10-26",34,0,"1","政府设立的公共图书馆应当设置少年儿童阅览区域，根据少年儿童的特点配备相应的专业人员，开展面向少年儿童的阅读指导和社会教育活动，并为学校开展有关课外活动提供支持。"],"owners":["CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices"],"spans":[[0,79]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_067","2018-10-26",34,0,"1","有条件的地区可以单独设立少年儿童图书馆。"],"owners":["CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices"],"spans":[[0,19]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_067","2018-10-26",34,0,"2","政府设立的公共图书馆应当考虑老年人、残疾人等群体的特点，积极创造条件，提供适合其需要的文献信息、无障碍设施设备和服务等。"],"owners":["CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices"],"spans":[[0,59]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_067","2018-10-26",35,0,"1","政府设立的公共图书馆应当根据自身条件，为国家机关制定法律、法规、政策和开展有关问题研究，提供文献信息和相关咨询服务。"],"owners":["CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices"],"spans":[[0,57]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_067","2018-10-26",36,0,"1","公共图书馆应当通过开展阅读指导、读书交流、演讲诵读、图书互换共享等活动，推广全民阅读。"],"owners":["CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices"],"spans":[[0,42]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_04_067","2018-10-26",37,0,"1","不得向未成年人提供内容不适宜的文献信息。"],"owners":["CnLaw.Semantics.Administrative.PublicLibrary.ActivityLiability"],"spans":[[0,19]],"unmappedClauses":[]}
 
@@ -346,4 +357,44 @@ def NormSemanticsPilot.snapshot_cn_04_067 : CnLawNormVerify.Snapshot :=
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.PublicLibrary.EstablishmentAndOperations.art28Para2FacilitiesModel
     CnLaw.Semantics.PublicLibrary.EstablishmentAndOperations.art28Para2FacilitiesProjection
+    NormSemanticsPilot.snapshot_cn_04_067)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices","key":["cn_04_067","2018-10-26",34,0,"1","有条件的地区可以单独设立少年儿童图书馆。","List CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices.ServiceRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices.separateClause
+    CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices.separateProjection
+    NormSemanticsPilot.snapshot_cn_04_067)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices","key":["cn_04_067","2018-10-26",35,0,"1","政府设立的公共图书馆应当根据自身条件，为国家机关制定法律、法规、政策和开展有关问题研究，提供文献信息和相关咨询服务。","List CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices.ServiceRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices.consultClause
+    CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices.consultProjection
+    NormSemanticsPilot.snapshot_cn_04_067)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices","key":["cn_04_067","2018-10-26",36,0,"1","公共图书馆应当通过开展阅读指导、读书交流、演讲诵读、图书互换共享等活动，推广全民阅读。","List CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices.ServiceRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices.promotionClause
+    CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices.promotionProjection
+    NormSemanticsPilot.snapshot_cn_04_067)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices","key":["cn_04_067","2018-10-26",34,0,"1","政府设立的公共图书馆应当设置少年儿童阅览区域，根据少年儿童的特点配备相应的专业人员，开展面向少年儿童的阅读指导和社会教育活动，并为学校开展有关课外活动提供支持。","List CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices.ServiceRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices.childrenClause
+    CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices.childrenProjection
+    NormSemanticsPilot.snapshot_cn_04_067)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices","key":["cn_04_067","2018-10-26",34,0,"2","政府设立的公共图书馆应当考虑老年人、残疾人等群体的特点，积极创造条件，提供适合其需要的文献信息、无障碍设施设备和服务等。","List CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices.ServiceRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices.accessClause
+    CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices.accessProjection
     NormSemanticsPilot.snapshot_cn_04_067)

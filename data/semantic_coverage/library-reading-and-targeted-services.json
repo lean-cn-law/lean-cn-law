@@ -1,0 +1,98 @@
+[
+  {
+    "law_id": "cn_04_067",
+    "article": "34",
+    "module": "CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices",
+    "theorem": "CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices.children_gap_iff"
+  },
+  {
+    "law_id": "cn_04_067",
+    "article": "34",
+    "module": "CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices",
+    "theorem": "CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices.children_gap_excluded"
+  },
+  {
+    "law_id": "cn_04_067",
+    "article": "34",
+    "module": "CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices",
+    "theorem": "CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices.separate_permission_iff"
+  },
+  {
+    "law_id": "cn_04_067",
+    "article": "34",
+    "module": "CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices",
+    "theorem": "CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices.no_substitution"
+  },
+  {
+    "law_id": "cn_04_067",
+    "article": "34",
+    "module": "CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices",
+    "theorem": "CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices.school_support_matters"
+  },
+  {
+    "law_id": "cn_04_067",
+    "article": "34",
+    "module": "CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices",
+    "theorem": "CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices.access_gap_iff"
+  },
+  {
+    "law_id": "cn_04_067",
+    "article": "34",
+    "module": "CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices",
+    "theorem": "CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices.access_gap_excluded"
+  },
+  {
+    "law_id": "cn_04_067",
+    "article": "34",
+    "module": "CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices",
+    "theorem": "CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices.facilities_alone"
+  },
+  {
+    "law_id": "cn_04_067",
+    "article": "35",
+    "module": "CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices",
+    "theorem": "CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices.consultation_gap_iff"
+  },
+  {
+    "law_id": "cn_04_067",
+    "article": "35",
+    "module": "CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices",
+    "theorem": "CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices.consultation_gap_excluded"
+  },
+  {
+    "law_id": "cn_04_067",
+    "article": "35",
+    "module": "CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices",
+    "theorem": "CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices.study_without_drafting"
+  },
+  {
+    "law_id": "cn_04_067",
+    "article": "36",
+    "module": "CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices",
+    "theorem": "CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices.promotion_gap_iff"
+  },
+  {
+    "law_id": "cn_04_067",
+    "article": "36",
+    "module": "CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices",
+    "theorem": "CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices.promotion_gap_excluded"
+  },
+  {
+    "law_id": "cn_04_067",
+    "article": "36",
+    "module": "CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices",
+    "theorem": "CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices.promotion_independent_of_founder"
+  },
+  {
+    "law_id": "cn_04_067",
+    "article": "36",
+    "module": "CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices",
+    "theorem": "CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices.open_activity_list"
+  },
+  {
+    "law_id": "cn_04_067",
+    "article": "34",
+    "module": "CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices",
+    "theorem": "CnLaw.Semantics.Administrative.PublicLibrary.ReadingAndTargetedServices.library_service_sources"
+  }
+]
