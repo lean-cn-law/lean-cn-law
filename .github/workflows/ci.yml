@@ -28,7 +28,7 @@ on:
         type: string
 
       partition_ab_sha:
-        description: "Reviewed exact commit SHA for same-run partition artifact qualification (optional)"
+        description: "Reviewed exact commit SHA for real full-law same-run partition build (optional)"
         required: false
         default: ""
         type: string
@@ -42,10 +42,10 @@ concurrency:
 
 jobs:
   partition_producer:
-    name: Partition qualification (producer)
+    name: Real law partition build (producer)
     if: github.event_name == 'workflow_dispatch' && inputs.partition_ab_sha != ''
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 45
     permissions:
       contents: read
       actions: read
@@ -74,12 +74,12 @@ jobs:
           fi
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
           "$HOME/.elan/bin/elan" toolchain install "$(tr -d '\r\n' < lean-toolchain)"
-      - name: Actual ordinary Lake partition trial
+      - name: Actual ordinary Lake partition build
         run: |
           set -euo pipefail
           mkdir "$RUNNER_TEMP/partition-output"
-          python3 scripts/verification/partition_trial.py producer  "$RUNNER_TEMP/partition-output/packet.zip"
-      - name: Upload immutable verified private qualification packet
+          python3 scripts/verification/partition_trial.py common  "$RUNNER_TEMP/partition-output/packet.zip"
+      - name: Upload immutable verified private partition packet
         id: artifact
         uses: actions/upload-artifact@v6
         with:
@@ -88,12 +88,18 @@ jobs:
           if-no-files-found: error
           retention-days: 1
           overwrite: false
+          compression-level: 0
+      - name: Record immutable partition artifact identity
+        env:
+          ARTIFACT_ID: ${{ steps.artifact.outputs.artifact-id }}
+          ARTIFACT_DIGEST: ${{ steps.artifact.outputs.artifact-digest }}
+        run: printf 'PARTITION_PACKET producer %s %s\n' "$ARTIFACT_ID" "$ARTIFACT_DIGEST"
 
   partition_left:
-    name: Partition qualification (left)
+    name: Real law partition build (left)
     if: github.event_name == 'workflow_dispatch' && inputs.partition_ab_sha != ''
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 45
     permissions:
       contents: read
       actions: read
@@ -131,12 +137,12 @@ jobs:
         run: |
           set -euo pipefail
           bash scripts/verification/partition_download.sh "$PRODUCER_ID" "$PRODUCER_DIGEST" "partition-producer-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/partition-producer.zip"
-      - name: Actual ordinary Lake partition trial
+      - name: Actual ordinary Lake partition build
         run: |
           set -euo pipefail
           mkdir "$RUNNER_TEMP/partition-output"
           python3 scripts/verification/partition_trial.py left "$RUNNER_TEMP/partition-producer.zip" "$RUNNER_TEMP/partition-output/packet.zip"
-      - name: Upload immutable verified private qualification packet
+      - name: Upload immutable verified private partition packet
         id: artifact
         uses: actions/upload-artifact@v6
         with:
@@ -145,12 +151,18 @@ jobs:
           if-no-files-found: error
           retention-days: 1
           overwrite: false
+          compression-level: 0
+      - name: Record immutable partition artifact identity
+        env:
+          ARTIFACT_ID: ${{ steps.artifact.outputs.artifact-id }}
+          ARTIFACT_DIGEST: ${{ steps.artifact.outputs.artifact-digest }}
+        run: printf 'PARTITION_PACKET left %s %s\n' "$ARTIFACT_ID" "$ARTIFACT_DIGEST"
 
   partition_right:
-    name: Partition qualification (right)
+    name: Real law partition build (right)
     if: github.event_name == 'workflow_dispatch' && inputs.partition_ab_sha != ''
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 45
     permissions:
       contents: read
       actions: read
@@ -188,12 +200,12 @@ jobs:
         run: |
           set -euo pipefail
           bash scripts/verification/partition_download.sh "$PRODUCER_ID" "$PRODUCER_DIGEST" "partition-producer-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/partition-producer.zip"
-      - name: Actual ordinary Lake partition trial
+      - name: Actual ordinary Lake partition build
         run: |
           set -euo pipefail
           mkdir "$RUNNER_TEMP/partition-output"
           python3 scripts/verification/partition_trial.py right "$RUNNER_TEMP/partition-producer.zip" "$RUNNER_TEMP/partition-output/packet.zip"
-      - name: Upload immutable verified private qualification packet
+      - name: Upload immutable verified private partition packet
         id: artifact
         uses: actions/upload-artifact@v6
         with:
@@ -202,62 +214,13 @@ jobs:
           if-no-files-found: error
           retention-days: 1
           overwrite: false
-
-  partition_aggregate:
-    name: Partition qualification (aggregate)
-    if: github.event_name == 'workflow_dispatch' && inputs.partition_ab_sha != ''
-    runs-on: ubuntu-latest
-    timeout-minutes: 12
-    permissions:
-      contents: read
-      actions: read
-    env:
-      APPROVED_PARTITION_SHA: ${{ inputs.partition_ab_sha }}
-    needs: [partition_producer, partition_left, partition_right]
-    steps:
-      - uses: actions/checkout@v5
-        with:
-          persist-credentials: false
-          ref: ${{ github.sha }}
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.12"
-      - name: Verify reviewed source and pinned toolchain
-        run: |
-          set -euo pipefail
-          test "$GITHUB_REPOSITORY" = lean-cn-law/lean-cn-law
-          test "$APPROVED_PARTITION_SHA" = "$GITHUB_SHA"
-          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          git diff --exit-code HEAD -- lean-toolchain scripts/verification/partition_trial.py scripts/verification/partition_download.sh
-          if [ ! -x "$HOME/.elan/bin/elan" ]; then
-            curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
-          fi
-          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-          "$HOME/.elan/bin/elan" toolchain install "$(tr -d '\r\n' < lean-toolchain)"
-      - name: Verify and download exact same-run archive(s)
+          compression-level: 0
+      - name: Record immutable partition artifact identity
         env:
-          GH_TOKEN: ${{ github.token }}
-          PRODUCER_ID: ${{ needs.partition_producer.outputs.artifact_id }}
-          PRODUCER_DIGEST: ${{ needs.partition_producer.outputs.artifact_digest }}
-          LEFT_ID: ${{ needs.partition_left.outputs.artifact_id }}
-          LEFT_DIGEST: ${{ needs.partition_left.outputs.artifact_digest }}
-          RIGHT_ID: ${{ needs.partition_right.outputs.artifact_id }}
-          RIGHT_DIGEST: ${{ needs.partition_right.outputs.artifact_digest }}
-        run: |
-          set -euo pipefail
-          bash scripts/verification/partition_download.sh "$PRODUCER_ID" "$PRODUCER_DIGEST" "partition-producer-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/partition-producer.zip"
-          bash scripts/verification/partition_download.sh "$LEFT_ID" "$LEFT_DIGEST" "partition-left-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/partition-left.zip"
-          bash scripts/verification/partition_download.sh "$RIGHT_ID" "$RIGHT_DIGEST" "partition-right-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/partition-right.zip"
-      - name: Actual ordinary Lake partition trial
-        run: |
-          set -euo pipefail
-          python3 scripts/verification/partition_trial.py aggregate "$RUNNER_TEMP/partition-producer.zip" "$RUNNER_TEMP/partition-left.zip" "$RUNNER_TEMP/partition-right.zip"
+          ARTIFACT_ID: ${{ steps.artifact.outputs.artifact-id }}
+          ARTIFACT_DIGEST: ${{ steps.artifact.outputs.artifact-digest }}
+        run: printf 'PARTITION_PACKET right %s %s\n' "$ARTIFACT_ID" "$ARTIFACT_DIGEST"
 
-  # Inactive events enter the same cancellation group without allocating
-  # runners. Use distinct job names because GitHub treats skipped checks
-  # as successful for branch protection.
-  # Both required checks start immediately for active PRs. Each classifies the same merge
-  # using its first parent's policy before executing any checked-out scripts.
   verify:
     name: ${{ github.event_name == 'pull_request' && (github.event.pull_request.draft == true || github.event.action == 'closed') && 'inactive-verify' || 'verify' }}
     if: ${{ !(github.event_name == 'pull_request' && (github.event.pull_request.draft == true || github.event.action == 'closed')) }}
@@ -419,9 +382,29 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
           "$HOME/.elan/bin/elan" toolchain install "$(tr -d '\r\n' < lean-toolchain)"
 
+      - name: Download exact same-run partition artifacts (optional build acceleration)
+        id: partition-fetch
+        if: github.event_name == 'workflow_dispatch' && inputs.partition_ab_sha != ''
+        continue-on-error: true
+        env:
+          APPROVED_PARTITION_SHA: ${{ inputs.partition_ab_sha }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/verification/partition_wait.py "$RUNNER_TEMP"
+
+      - name: Stock Lake verify and seed complete partition artifacts
+        id: partition-seed
+        if: steps.partition-fetch.outcome == 'success'
+        continue-on-error: true
+        env:
+          APPROVED_PARTITION_SHA: ${{ inputs.partition_ab_sha }}
+        run: |
+          set -euo pipefail
+          python3 scripts/verification/partition_trial.py assemble "$RUNNER_TEMP/partition-producer.zip" "$RUNNER_TEMP/partition-left.zip" "$RUNNER_TEMP/partition-right.zip"
+          echo "seeded=true" >> "$GITHUB_OUTPUT"
+
       # Exact pinned third-party artifacts, separate from source checkouts.
       - name: Restore core package artifact snapshot
-        if: steps.changes.outputs.docs_only != 'true'
+        if: steps.changes.outputs.docs_only != 'true' && steps.partition-seed.outputs.seeded != 'true'
         id: package-cache
         continue-on-error: true
         uses: actions/cache/restore@v5
@@ -432,7 +415,7 @@ jobs:
           key: lake-package-core-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'scripts/verification/package_artifact_cache.py') }}
 
       - name: Verify and seed pinned dependency artifacts
-        if: steps.changes.outputs.docs_only != 'true' && steps.package-cache.outputs.cache-hit == 'true'
+        if: steps.changes.outputs.docs_only != 'true' && steps.package-cache.outputs.cache-hit == 'true' && steps.partition-seed.outputs.seeded != 'true'
         continue-on-error: true
         run: python3 scripts/verification/package_artifact_cache.py restore
 
@@ -457,7 +440,7 @@ jobs:
       # Search the main-only writer's namespace in a separate request so an
       # old PR or sync-branch cache cannot hide a newer main build.
       - name: Cache Lake build artifacts
-        if: steps.changes.outputs.docs_only != 'true'
+        if: steps.changes.outputs.docs_only != 'true' && steps.partition-seed.outputs.seeded != 'true'
         id: core-cache
         uses: actions/cache/restore@v5
         env:
@@ -807,6 +790,13 @@ jobs:
           TRIAL_OUTCOME: ${{ steps.static_header_ab.outcome }}
         run: test "$TRIAL_OUTCOME" = success
 
+
+
+      - name: Require reviewed real partition seed result
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.partition_ab_sha != ''
+        env:
+          SEED_OUTCOME: ${{ steps.partition-seed.outcome }}
+        run: test "$SEED_OUTCOME" = success
 
   verify-national:
     name: ${{ github.event_name == 'pull_request' && (github.event.pull_request.draft == true || github.event.action == 'closed') && 'inactive-verify-national' || 'verify-national' }}
