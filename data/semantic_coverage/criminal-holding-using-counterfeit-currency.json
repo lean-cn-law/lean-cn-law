@@ -1,0 +1,10 @@
+[
+  {"law_id": "cn_08_001", "article": "172", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.HoldingUsingCounterfeitCurrencyCrime", "theorem": "CnLaw.Semantics.CriminalHoldingUsingCounterfeitCurrency.art172_elements_iff"},
+  {"law_id": "cn_08_001", "article": "172", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.HoldingUsingCounterfeitCurrencyCrime", "theorem": "CnLaw.Semantics.CriminalHoldingUsingCounterfeitCurrency.art172_penalty_tiers_iff"},
+  {"law_id": "cn_08_001", "article": "172", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.HoldingUsingCounterfeitCurrencyCrime", "theorem": "CnLaw.Semantics.CriminalHoldingUsingCounterfeitCurrency.art172_basic_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "172", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.HoldingUsingCounterfeitCurrencyCrime", "theorem": "CnLaw.Semantics.CriminalHoldingUsingCounterfeitCurrency.art172_huge_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "172", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.HoldingUsingCounterfeitCurrencyCrime", "theorem": "CnLaw.Semantics.CriminalHoldingUsingCounterfeitCurrency.art172_especially_huge_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "172", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.HoldingUsingCounterfeitCurrencyCrime", "theorem": "CnLaw.Semantics.CriminalHoldingUsingCounterfeitCurrency.art172_basic_fine_range_iff"},
+  {"law_id": "cn_08_001", "article": "172", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.HoldingUsingCounterfeitCurrencyCrime", "theorem": "CnLaw.Semantics.CriminalHoldingUsingCounterfeitCurrency.art172_huge_fine_range_iff"},
+  {"law_id": "cn_08_001", "article": "172", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.HoldingUsingCounterfeitCurrencyCrime", "theorem": "CnLaw.Semantics.CriminalHoldingUsingCounterfeitCurrency.art172_especially_huge_fine_range_iff"}
+]
