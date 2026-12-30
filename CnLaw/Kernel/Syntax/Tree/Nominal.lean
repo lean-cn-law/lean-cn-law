@@ -116,11 +116,16 @@ def Cursor.nominalHead (c : Cursor s) : Except Failure (Cursor s) := do
 omit [DecidableEq E] in
 /-- Read the actual dependents from the same nominal spine as its head.
 Keep the inner-to-outer ordering without enumerating irrelevant descendants. -/
+def Cursor.nominalWithDependents (c : Cursor s) (keep : UD.DepRel → Bool)
+    (single : Bool := false) : Except Failure (Cursor s × List (Cursor s)) := do
+  let (head,levels) ← c.nominalSpine ([] : List (List (Cursor s))) (fun acc children =>
+    children.filter (fun child => child.node.row.grammar.dependency.any keep) :: acc) single
+  return (head,levels.flatten)
+
+omit [DecidableEq E] in
 def Cursor.nominalDependents (c : Cursor s) (keep : UD.DepRel → Bool) :
     Except Failure (List (Cursor s)) := do
-  let (_,levels) ← c.nominalSpine ([] : List (List (Cursor s))) fun acc children =>
-    children.filter (fun child => child.node.row.grammar.dependency.any keep) :: acc
-  return levels.flatten
+  return (← c.nominalWithDependents keep).2
 
 omit [DecidableEq E] in
 /-- The single head and its actual nominal attachments. The attachment

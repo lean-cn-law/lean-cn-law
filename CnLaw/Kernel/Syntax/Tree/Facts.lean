@@ -245,7 +245,22 @@ structure SourceCausalLink where
   focalQualifications : List SourceQualificationOccurrence
   deriving DecidableEq
 
+/-- An observed ratio belongs to the selected action, argument and
+actual population. No target is invented for an intransitive predicate.
+A separate denominator rule is identified by its real source marker. -/
+structure SourceRatioObservation where
+  predicate : SourcePredicateOccurrence
+  argument : Nat
+  argumentRole : UD.DepRel
+  population : Nat
+  populationRole : UD.DepRel
+  domain : SourceObjectOccurrence ObjectRef
+  actor : Option (SourceObjectOccurrence ObjectRef)
+  baseMarker : Option (Nat × SourceAtomicMeaning)
+  deriving DecidableEq
+
 inductive FactRole where
+  | ratioObservation (evidence : SourceRatioObservation)
   | instrumentalControl (evidence : InstrumentalControlEvidence)
   | comparisonObservation (evidence : ComparisonObservation)
   | purposeInstrument (evidence : PurposeInstrumentEvidence)

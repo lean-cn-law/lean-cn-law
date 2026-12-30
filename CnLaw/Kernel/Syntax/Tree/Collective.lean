@@ -33,6 +33,73 @@ private def Cursor.argument (c : Cursor s) (d : UD.DepRel) : Except Failure (Cur
   let some noun := arg.role .obl | throw .missingField
   return noun
 
+def RatioCriterion.domainReference (criterion : RatioCriterion s) : Except Failure ObjectRef :=
+  criterion.domainHead.objectReference
+
+structure BoundRatio (s : Selected db key) where
+  private mk ::
+  criterion : RatioCriterion s
+  evidence : SourceRatioObservation
+
+/-- Both voting and counted alternatives use the same actual ratio and
+population geometry, chosen within one actual argument of the governor.
+A sibling institutional alternative cannot donate its identity. -/
+def Cursor.ratioCriterionFor (governor : Cursor s) (role domainRole : UD.DepRel)
+    (domain : ObjectRef) : Except Failure (BoundRatio s) := do
+  let some predicate := governor.head | throw .missingField
+  unless governor.node.row.grammar.category == .lex .VERB &&
+      predicate.node.row.grammar.category == .lex .VERB &&
+      predicate.node.children.isEmpty do throw .wrongSource
+  let action ← predicate.actionIdentity
+  let some argument := governor.role role | throw .missingField
+  let scope ← if argument.node.row.grammar.category == .lex .ADP then do
+      let some (_,complement) := argument.adposition .obl | throw .wrongSource
+      pure complement
+    else pure argument
+  let criterion ← scope.ratioCriterion
+  let head := criterion.domainHead
+  let ref ← head.objectReference
+  unless criterion.base.node.row.grammar.dependency == some domainRole && ref == domain
+    do throw .wrongSource
+  -- An actual single subject can qualify a non-subject ratio. A subject
+  -- alternative is itself the counted scope, not another supplied actor.
+  let actor ← if role == .nsubj then pure none else do
+    let subject := governor.role .nsubj <|> (governor.parent?.bind fun parent =>
+      if parent.node.row.grammar.category == .S &&
+          governor.node.row.grammar.dependency.isNone && !governor.node.row.grammar.adjunction
+        then parent.role .nsubj else none)
+    match subject with
+    | none => pure none
+    | some subject => do
+      let actor ← subject.nominalHead
+      pure (some (⟨actor.id,← actor.objectReference⟩ : SourceObjectOccurrence ObjectRef))
+  let baseMarker ← match criterion.populationMarker with
+    | none => pure none
+    | some marker => do
+      let some value := marker.binding.bind (·.meaning) | throw .missingEvidence
+      pure (some (marker.id,value))
+  return ⟨criterion,⟨⟨predicate.id,some action⟩,argument.id,role,criterion.base.id,
+    domainRole,⟨head.id,ref⟩,actor,baseMarker⟩⟩
+
+omit [DecidableEq E] in
+def BoundRatio.demand {T : Type} (ratio : BoundRatio s) (matter : T) : FactKey T :=
+  ⟨s.record.site,ratio.evidence.predicate.occurrence,matter,.ratioObservation ratio.evidence⟩
+
+omit [DecidableEq E] in
+def BoundRatio.countStatus {T : Type} [DecidableEq T] (ratio : BoundRatio s) (matter : T)
+    (rows : List (FactKey T × Nat × Nat)) : FactStatus :=
+  match observed rows (ratio.demand matter) with
+  | some (count,total) => (ratio.criterion.threshold.evaluate (some count) (some total)).toOption.getD .undetermined
+  | none => .undetermined
+
+omit [DecidableEq E] in
+def BoundRatio.approvalStatus {T : Type} [DecidableEq T] (ratio : BoundRatio s) (matter : T)
+    (base : Population) (rows : List (FactKey T × Option Tally)) : Option FactStatus := do
+  guard (ratio.criterion.population == some base)
+  let vote : Vote s := ⟨ratio.criterion.threshold,ratio.criterion.base,base⟩
+  let some tally := (observed rows (ratio.demand matter)).join | return .undetermined
+  return vote.approvalStatus tally
+
 /-- Local counting geometry. The count-only proof needs these real
 occurrences. Resolving legal identities is an additional step for
 claims about an identified actor, action and matter. -/

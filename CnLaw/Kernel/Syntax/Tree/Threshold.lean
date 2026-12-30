@@ -1,4 +1,4 @@
-import CnLaw.Kernel.Syntax.Tree.Static
+import CnLaw.Kernel.Syntax.Tree.Nominal
 
 namespace CnLaw.Syntax.Static
 open CnLaw.VotingThreshold CnLaw.Organization
@@ -17,19 +17,40 @@ private def Cursor.directMeaning (c : Cursor s) : Option SourceAtomicMeaning := 
   binding.meaning
 
 private def Cursor.fractionAt (c : Cursor s) : Except Failure (Threshold s) := do
-  let some [holder,num,cmp] := c.children | throw .invalidTree
-  let some [den,division] := holder.children | throw .invalidTree
-  unless holder.node.row.grammar.dependency == some .nmod &&
-      division.node.row.grammar.dependency == some .«case» &&
-      den.node.row.grammar.category == .lex .NUM && num.node.row.grammar.category == .lex .NUM &&
-      den.node.row.grammar.dependency.isNone && num.node.row.grammar.dependency.isNone &&
+  let some children := c.children | throw .invalidTree
+  let [num] := children.filter (fun n => n.node.row.grammar.category == .lex .NUM &&
+    n.node.row.grammar.dependency.isNone && n.node.children.isEmpty) | throw .wrongSource
+  let [cmp] := children.filter (fun x =>
+    match x.directMeaning with | some (.ratioBoundary _) => true | _ => false)
+    | throw .wrongSource
+  let [holder] := children.filter (fun child =>
+    child.node.row.grammar.dependency == some .nmod &&
+      (child.children.getD []).any (fun part => part.directMeaning == some (.ratioRole .division)))
+    | throw .wrongSource
+  let some parts := holder.children | throw .invalidTree
+  let [den] := parts.filter (fun n =>
+    n.node.row.grammar.category == .lex .NUM && n.node.row.grammar.dependency.isNone &&
+      n.node.children.isEmpty) | throw .wrongSource
+  let [division] := parts.filter (fun x => x.directMeaning == some (.ratioRole .division))
+    | throw .wrongSource
+  unless parts.length == 2 && division.node.row.grammar.dependency == some .«case» &&
+      division.node.children.isEmpty && cmp.node.children.isEmpty &&
       cmp.node.row.grammar.dependency == some .advmod do throw .wrongSource
+  -- A population may precede or follow the actual fraction, including a
+  -- nominal/adpositional nmod sibling. It cannot donate numeric operands.
+  let extra := children.filter (fun x => ![holder.id,num.id,cmp.id].contains x.id)
+  unless extra.length ≤ 1 && extra.all (fun x =>
+      x.node.row.grammar.dependency == some .nmod &&
+        [.lex .NOUN,.lex .PROPN,.lex .PRON,.lex .ADP].contains x.node.row.grammar.category)
+    do throw .wrongSource
   let some (.quantityMagnitude d) := den.directMeaning | throw .missingEvidence
   let some (.ratioRole .division) := division.directMeaning | throw .missingEvidence
   let some (.quantityMagnitude n) := num.directMeaning | throw .missingEvidence
   let some (.ratioBoundary k) := cmp.directMeaning | throw .missingEvidence
   let ratio : RatioThreshold := ⟨n,d,k⟩
-  if h : ratio.valid then return ⟨c,[den,division,num,cmp],ratio,h⟩
+  let operands := children.flatMap fun x => if x.id == holder.id then parts
+    else if x.id == num.id || x.id == cmp.id then [x] else []
+  if h : ratio.valid then return ⟨c,operands,ratio,h⟩
   throw .invalidTree
 
 /-- Select exactly one threshold in a governing constituent. Different
@@ -37,21 +58,27 @@ proposal and adoption clauses cannot donate each other's numerals. -/
 def Cursor.threshold (c : Cursor s) : Except Failure (Threshold s) := do
   let mut result := none
   let mut markers := []
+  let mut pendingBoundary : Option Nat := none
   for i in [c.node.start:c.id+1] do
     let some node := Cursor.at? s i | throw .invalidTree
     match node.directMeaning with
     | some (.ratioThreshold value) =>
-      if result.isSome then throw .conflict
+      if result.isSome || pendingBoundary.isSome then throw .conflict
       if h : value.valid then
         result := some (⟨node,[node],value,h⟩ : Threshold s)
       else throw .invalidTree
     | some (.ratioRole .division) => markers := i :: markers
     | some (.ratioBoundary _) =>
-      if result.isSome then throw .conflict
-      let some parent := Cursor.at? s (i+1) | throw .invalidTree
-      unless i < c.id && parent.node.children.getLast? == some i do throw .wrongSource
-      result := some (← parent.fractionAt)
+      if result.isSome || pendingBoundary.isSome then throw .conflict
+      pendingBoundary := some i
     | _ => pure ()
+    -- The real direct parent, not the next postorder row, owns the
+    -- comparison. The pending boundary is consumed exactly once.
+    if let some b := pendingBoundary then
+      if node.node.children.contains b then
+        result := some (← node.fractionAt)
+        pendingBoundary := none
+  unless pendingBoundary.isNone do throw .wrongSource
   let some answer := result | throw .missingField
   unless markers.reverse == (answer.operands.filter
     (·.directMeaning == some (.ratioRole .division))).map (·.id) do throw .wrongSource
@@ -83,33 +110,74 @@ structure Vote (s : Selected db key) where
   base : Cursor s
   population : Population
 
-def Cursor.vote (c : Cursor s) : Except Failure (Vote s) := do
+/-- One ratio and its locally attached population. A count does not
+supply a voting denominator rule unless a real source marker says so. -/
+structure RatioCriterion (s : Selected db key) where
+  threshold : Threshold s
+  base : Cursor s
+  population : Option Population
+  populationMarker : Option (Cursor s)
+  domainHead : Cursor s
+
+private def populationAt (base : Cursor s) :
+    Except Failure (Cursor s × Option (Cursor s × Population)) := do
+  let nominal ← if base.node.row.grammar.category == .lex .ADP then do
+      let some (_, complement) := base.adposition .obl | throw .wrongSource
+      pure complement
+    else pure base
+  let (head,modifiers) ← nominal.nominalWithDependents (fun r => [.det,.amod].contains r) true
+  let mut population := none
+  for word in head :: modifiers do
+    let some value := word.directMeaning | continue
+    let p ← match value with
+      | .denominatorBase k => pure (Population.eligible k)
+      | .quantifier .universal =>
+        unless word.node.row.grammar.dependency == some .det do throw .wrongSource
+        pure Population.whole
+      | _ => continue
+    if population.isSome then throw .conflict
+    population := some (word,p)
+  return (head,population)
+
+private def populationCandidates (threshold : Threshold s)
+    (children : List (Cursor s)) (focus : Cursor s) : List (Cursor s) :=
+  children.filter fun child =>
+    child.id != focus.id && child.node.row.grammar.dependency == some .nmod &&
+      !(threshold.operands.any fun operand =>
+        child.node.start ≤ operand.id && operand.id ≤ child.id)
+
+def Cursor.ratioCriterion (c : Cursor s) : Except Failure (RatioCriterion s) := do
   let threshold ← c.threshold
   let mut current := threshold.phrase
+  -- Numerator, denominator and the population can be siblings (e.g.
+  -- numerator-before-denominator followed by the population).
+  let some localChildren := current.children | throw .invalidTree
+  let localBases := populationCandidates threshold localChildren current
+  if !localBases.isEmpty then
+    let [base] := localBases | throw .conflict
+    let (head,p) ← populationAt base
+    return ⟨threshold,base,p.map Prod.snd,p.map Prod.fst,head⟩
+  -- Follow only actual enclosing nominal constituents, never an
+  -- alternative branch or another event's population.
   for i in [current.id + 1:c.id + 1] do
     let some parent := Cursor.at? s i | throw .invalidTree
     unless parent.node.children.contains current.id do continue
+    unless [.lex .NOUN,.lex .NUM,.lex .PROPN,.lex .PRON].contains parent.node.row.grammar.category &&
+        [none,some UD.DepRel.nummod].contains current.node.row.grammar.dependency do
+      throw .wrongSource
     let some children := parent.children | throw .invalidTree
-    let bases := children.filter (fun child =>
-      child.id < current.node.start && child.node.row.grammar.dependency == some .nmod)
+    let bases := populationCandidates threshold children current
     if !bases.isEmpty then
       let [base] := bases | throw .conflict
-      let mut population := none
-      for j in [base.node.start:base.id + 1] do
-        let some word := Cursor.at? s j | throw .invalidTree
-        let some value := word.directMeaning | continue
-        let p ← match value with
-          | .denominatorBase k => pure (Population.eligible k)
-          | .quantifier .universal =>
-            unless word.node.row.grammar.dependency == some .det do throw .wrongSource
-            pure Population.whole
-          | _ => continue
-        if population.isSome then throw .conflict
-        population := some p
-      let some p := population | throw .missingEvidence
-      return ⟨threshold,base,p⟩
+      let (head,p) ← populationAt base
+      return ⟨threshold,base,p.map Prod.snd,p.map Prod.fst,head⟩
     current := parent
   throw .missingEvidence
+
+def Cursor.vote (c : Cursor s) : Except Failure (Vote s) := do
+  let criterion ← c.ratioCriterion
+  let some population := criterion.population | throw .missingEvidence
+  return ⟨criterion.threshold,criterion.base,population⟩
 
 def Vote.evaluate (v : Vote s) (tally : Tally) : Except Failure FactStatus := do
   unless tally.valid do throw .invalidTree
