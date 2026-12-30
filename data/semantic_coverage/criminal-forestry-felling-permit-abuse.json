@@ -1,0 +1,4 @@
+[
+  {"law_id": "cn_08_001", "article": "407", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ForestryFellingPermitAbuseCrime", "theorem": "CnLaw.Semantics.CriminalForestryFellingPermitAbuse.art407_elements_iff"},
+  {"law_id": "cn_08_001", "article": "407", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ForestryFellingPermitAbuseCrime", "theorem": "CnLaw.Semantics.CriminalForestryFellingPermitAbuse.art407_fixed_term_bounds_iff"}
+]
