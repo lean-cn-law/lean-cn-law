@@ -132,6 +132,44 @@ class ConformanceTest(unittest.TestCase):
         self.assertIn("Probe.unbound: unclassified", result.stdout)
         self.assertNotIn("no such file", result.stdout)
 
+    def test_static_article_requires_the_canonical_typed_data_projection(self):
+        result = self.audit("""import CnLaw.Kernel.Syntax.Article
+import CnLaw.Kernel.Syntax.Source.EditionRegistry
+namespace StaticProjectionProbe
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Syntax.Static.Artifact
+edition_family for registered "fixture_static_projection" titled "Fixture" where
+  enacted ("2020-01-01", 20200101)
+formalized_article canonical retained_from .enacted2020 where
+  | S exampleSentence source 1 "1"
+    | NOUN "fixture"
+-- Deliberate negative controls. Neither a named article alias, a computed
+-- data producer, nor a function-applied domain is the command's direct RHS.
+@[static_article] def partiallyApplied := @ArticleData.toArticle Edition
+@[static_article] def forwarded := canonical
+@[static_article] def computed :=
+  (ArticleData.ofArticle canonical).toArticle articleOrdinals
+@[static_article] def computedFields :=
+  (ArticleData.mk "fixture_static_projection" `canonical canonical.scope
+    canonical.sentences canonical.symbols).toArticle articleOrdinals
+@[static_article] def computedDomain :=
+  (ArticleData.mk "fixture_static_projection" `computedDomain ⟨0, 0⟩
+    [] `StaticProjectionProbe).toArticle (id articleOrdinals)
+-- This direct ArticleData constructor has a named domain, but its numeral
+-- is produced by a different instance, not the trusted Nat literal reifier.
+@[static_article] def customNumeral :=
+  (ArticleData.mk "fixture_static_projection" `customNumeral
+    ⟨@OfNat.ofNat Nat 0 ⟨1⟩, 0⟩ [] `StaticProjectionProbe).toArticle articleOrdinals
+formalized_article competing retained_from .enacted2020 where
+  | S anotherSentence source 2 "1"
+    | NOUN "fixture"
+attribute [legal_model] competing
+end StaticProjectionProbe
+""", registered_catalog='[("fixture_static_projection", "Fixture")]')
+        self.assertNotEqual(result.returncode, 0, msg=result.stdout + result.stderr)
+        reason = ": static_article requires a direct typed article and no competing declaration classification"
+        self.assertNotIn("StaticProjectionProbe.canonical" + reason, result.stdout)
+        for label in ("partiallyApplied", "forwarded", "computed", "computedFields", "computedDomain", "customNumeral", "competing"):
+            self.assertIn("StaticProjectionProbe." + label + reason, result.stdout)
     def test_item_fallback_uses_registered_addresses_and_text(self):
         source = """import CnLawNormVerify.Comparison
 open CnLaw CnLaw.LawSource NormSemanticsPilot
