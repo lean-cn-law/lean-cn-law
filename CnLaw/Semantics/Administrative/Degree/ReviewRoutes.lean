@@ -1,11 +1,12 @@
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Organization
+import CnLaw.Semantics.Administrative.Degree.GrantingProcedure
 
 /-!
-# 《中华人民共和国学位法》第37、39至41条 学位决定程序与两类复核
-2024-04-26 通过，2025-01-01 施行，2026-12-16 核对。
-https://szeb.sz.gov.cn/home/jyfw/fwxx/fwgx/content/post_11573738.html
+# 《中华人民共和国学位法》第9、10、37、39至41条 学位决定程序与两类复核
+2024-04-26 通过，2025-01-01 施行，2026-12-29 核对撤销学位所涉条款。
+https://edu.nanjing.gov.cn/njsjyj/202412/t20241202_5023407.html
 -/
 
 namespace CnLaw.Semantics.Administrative.Degree.ReviewRoutes
@@ -429,5 +430,179 @@ theorem art37_roles_distinguished :
     (prerequisites := ["学位申请人或者学位获得者申请复核"])
     (proceduralTiming := some "自受理复核申请之日起三十日内")
     (quantityConstraint := some "三十日")
+
+/-! 第9条第1款第3项将撤销学位列入第10条第2款的特别出席范围。
+以下限于评定委员会本身开会表决同一撤销议案。总人数和赞成票数已经核实，
+出席人数未查清。沿用完整会议记录的假设，每名出席委员至多投一票。 -/
+
+open CnLaw.VotingThreshold
+
+/-- 完整会议记录中能确认人数条件不符的情形。矛盾记录仍归待核。 -/
+theorem council_record_negated_iff (n p y : Nat) :
+    GrantingProcedure.council.expected (some ⟨n, p, y⟩) = .negated ↔
+      0 < n ∧ y ≤ p ∧ p ≤ n ∧
+        (n < 9 ∨ n % 2 ≠ 1 ∨ 3 * p < 2 * n ∨ 2 * y ≤ n) := by
+  simp only [GrantingProcedure.council, atLeastTwoThirds, strictHalf, RatioThreshold.meets]
+  grind
+
+/-- 只缺出席数时，按已核赞成票所要求的最少出席人数与全员出席分别复算。 -/
+@[legal_model] def revocationTally : LegalModel (Nat → Nat → FactStatus) :=
+  ⟨{ source := GrantingProcedure.council.reading.source
+     methods := [.literal, .systematic]
+     supporting := GrantingProcedure.council.reading.supporting
+     conclusion := "撤销学位议案的出席人数未知时，若所有可能出席数均达标则确认，均不达标则否定。"
+     scopeNote := "只查学位评定委员会本身开会表决的数量条件。总数为零或票数超过全体时保留待核。"
+     assumptions := ["每名出席委员至多一票，赞成票均由出席委员投出，未另有出席人数限制。"]
+     externalFacts := ["同一撤销议案的委员总数和赞成票数已核实，已知出席数时直接核对完整记录。"] },
+   fun n y =>
+     if GrantingProcedure.council.expected (some ⟨n, y, y⟩) = .established then .established
+     else if GrantingProcedure.council.expected (some ⟨n, n, y⟩) = .negated then .negated
+     else .undetermined⟩
+
+theorem revocation_tally_iff (n y : Nat) :
+    (revocationTally.expected n y = .established ↔
+      9 ≤ n ∧ n % 2 = 1 ∧ y ≤ n ∧ 2 * n ≤ 3 * y) ∧
+    (revocationTally.expected n y = .negated ↔
+      0 < n ∧ y ≤ n ∧ (n < 9 ∨ n % 2 ≠ 1 ∨ 2 * y ≤ n)) ∧
+    (revocationTally.expected n y = .undetermined ↔
+      n = 0 ∨ n < y ∨ (9 ≤ n ∧ n % 2 = 1 ∧ n < 2 * y ∧ 3 * y < 2 * n)) := by
+  simp only [revocationTally, GrantingProcedure.council_iff, council_record_negated_iff]
+  grind
+
+/-- 对每一种可能的出席人数核查。仅在有可行记录时作全称判断，避免空集上同时肯定与否定。 -/
+theorem all_attendance_iff (n y : Nat) (hn : 0 < n) (hy : y ≤ n) :
+    (revocationTally.expected n y = .established ↔
+      ∀ p, y ≤ p → p ≤ n →
+        GrantingProcedure.council.expected (some ⟨n, p, y⟩) = .established) ∧
+    (revocationTally.expected n y = .negated ↔
+      ∀ p, y ≤ p → p ≤ n →
+        GrantingProcedure.council.expected (some ⟨n, p, y⟩) = .negated) ∧
+    (revocationTally.expected n y = .undetermined ↔
+      GrantingProcedure.council.expected (some ⟨n, y, y⟩) = .negated ∧
+      GrantingProcedure.council.expected (some ⟨n, n, y⟩) = .established) := by
+  rw [(revocation_tally_iff n y).1, (revocation_tally_iff n y).2.1, (revocation_tally_iff n y).2.2]
+  refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩, ?_⟩
+  · intro h p lo hi
+    rw [GrantingProcedure.council_iff]
+    grind
+  · intro h
+    have low := (GrantingProcedure.council_iff n y y).mp (h y (Nat.le_refl y) hy)
+    grind
+  · intro h p lo hi
+    rw [council_record_negated_iff]
+    grind
+  · intro h
+    have high := (council_record_negated_iff n n y).mp (h n hy (Nat.le_refl n))
+    grind
+  · rw [council_record_negated_iff, GrantingProcedure.council_iff]
+    grind
+
+/-- 针对同一学位获得者和同一拟撤销决定，决议事实、会议数字及单位事前程序分别取证。 -/
+@[legal_model] def revocationReview : LegalModel (Nat → Nat → Grounds → Safeguards → FactStatus) :=
+  ⟨{ source := adverseBasis.reading.source
+     methods := [.literal, .systematic]
+     supporting := adverseBasis.reading.supporting ++
+       [⟨revocationTally.reading.source, .relatedProvision, "撤销议案的出席和赞成票条件。"⟩,
+        ⟨priorProcess.reading.source, .relatedProvision, "拟撤销决定的事前告知与听取。"⟩] ++
+       revocationTally.reading.supporting
+     conclusion := "复核第37条的事由与相应决议、该次会议的数量条件及第39条的事前程序是否齐备。"
+     scopeNote := "限定已核委员总数和赞成票数、尚未核实出席数的撤销议案。不推断决定已作出或证书无效。"
+     assumptions := revocationTally.reading.assumptions
+     externalFacts := ["同一撤销事项的攻读期间事由、相应决议记录、全体和赞成人数、拟决定前的告知和听取。"] },
+   fun n y g s => (revocationTally.expected n y).and
+     ((adverseBasis.expected g).and (priorProcess.expected s))⟩
+
+@[legal_auxiliary "从独立的肯定和否定条件推出三态判准。"]
+private theorem three_states (v : FactStatus) (a b : Prop)
+    (ha : v = .established ↔ a) (hb : v = .negated ↔ b) :
+    (v = .established ↔ a) ∧ (v = .negated ↔ b) ∧ (v = .undetermined ↔ ¬ a ∧ ¬ b) := by
+  refine ⟨ha, hb, ?_⟩
+  rw [← ha, ← hb]
+  cases v <;> decide
+
+theorem revocation_review_iff (n y : Nat) (g : Grounds) (s : Safeguards) :
+    let complete := (9 ≤ n ∧ n % 2 = 1 ∧ y ≤ n ∧ 2 * n ≤ 3 * y) ∧
+      (g.committeeResolution = .established ∧ (g.academicMisconduct = .established ∨
+        g.unlawfulAcquisition = .established ∨ g.otherSeriousViolation = .established)) ∧
+      s.content = .established ∧ s.facts = .established ∧ s.reasons = .established ∧
+      s.basis = .established ∧ s.heardStatement = .established ∧ s.heardDefence = .established
+    let missing := (0 < n ∧ y ≤ n ∧ (n < 9 ∨ n % 2 ≠ 1 ∨ 2 * y ≤ n)) ∨
+      (g.committeeResolution = .negated ∨ (g.academicMisconduct = .negated ∧
+        g.unlawfulAcquisition = .negated ∧ g.otherSeriousViolation = .negated)) ∨
+      s.content = .negated ∨ s.facts = .negated ∨ s.reasons = .negated ∨
+      s.basis = .negated ∨ s.heardStatement = .negated ∨ s.heardDefence = .negated
+    (revocationReview.expected n y g s = .established ↔ complete) ∧
+    (revocationReview.expected n y g s = .negated ↔ missing) ∧
+    (revocationReview.expected n y g s = .undetermined ↔ ¬ complete ∧ ¬ missing) := by
+  apply three_states
+  · simp only [revocationReview, FactStatus.and_eq_established_iff,
+      (revocation_tally_iff n y).1, basis_iff, process_iff]
+  · simp only [revocationReview, adverseBasis, priorProcess, FactStatus.and_eq_negated_iff,
+      FactStatus.or_eq_negated_iff, (revocation_tally_iff n y).2.1]
+
+@[legal_auxiliary "同一外部条件与两个判断合取后，何时仍可分别为否定和肯定。"]
+private theorem opposite_checks (a b c : FactStatus) :
+    (a.and c = .negated ∧ b.and c = .established) ↔
+      a = .negated ∧ b = .established ∧ c = .established := by
+  cases a <;> cases b <;> cases c <;> decide
+
+/-- 只改出席人数即可改变整项核查结论的情形。两种出席记录须对同一议案使用同一组其余事实。 -/
+theorem attendance_decisive_iff (n y : Nat) (g : Grounds) (s : Safeguards) :
+    let atCount := fun p =>
+      (GrantingProcedure.council.expected (some ⟨n, p, y⟩)).and
+        ((adverseBasis.expected g).and (priorProcess.expected s))
+    (atCount y = .negated ∧ atCount n = .established) ↔
+      (9 ≤ n ∧ n % 2 = 1 ∧ n < 2 * y ∧ 3 * y < 2 * n) ∧
+      (g.committeeResolution = .established ∧ (g.academicMisconduct = .established ∨
+        g.unlawfulAcquisition = .established ∨ g.otherSeriousViolation = .established)) ∧
+      s.content = .established ∧ s.facts = .established ∧ s.reasons = .established ∧
+      s.basis = .established ∧ s.heardStatement = .established ∧ s.heardDefence = .established := by
+  simp only [opposite_checks]
+  simp only [council_record_negated_iff, GrantingProcedure.council_iff,
+    FactStatus.and_eq_established_iff, basis_iff, process_iff]
+  grind
+
+/-- 九人委员会。四票不足，五票要查出席，六票也不能替代决议记录和听取申辩。 -/
+theorem nine_member_revocation (resolution defence : FactStatus) :
+    let g : Grounds := ⟨.established, .negated, .negated, resolution⟩
+    let s : Safeguards := ⟨.established, .established, .established,
+      .established, .established, defence⟩
+    revocationReview.expected 9 4 g s = .negated ∧
+    revocationReview.expected 9 5 g s =
+      (if resolution = .negated ∨ defence = .negated then .negated else .undetermined) ∧
+    revocationReview.expected 9 6 g s = resolution.and defence := by
+  cases resolution <;> cases defence <;> decide
+
+/-- 将撤销议案及两类复核实际引用的全部条款项与同版原文逐项对照。
+区分学术复核和行为复核，尤其不能把学术复核的最终决定移用于第41条。 -/
+theorem degree_review_sources :
+    let cited := [revocationReview.reading.source] ++
+      revocationReview.reading.supporting.map (·.source) ++
+      [academicCheck.reading.source, routes.reading.source, actWindow.reading.source]
+    let item := LawSource.SourceText.inEdition ⟨"cn_04_079", "2024-04-26"⟩
+    cited = [
+      item 37 "1"
+        "学位申请人、学位获得者在攻读该学位过程中有下列情形之一的，经学位评定委员会决议，学位授予单位不授予学位或者撤销学位：",
+      item 37 "1.1"
+        "（一）学位论文或者实践成果被认定为存在代写、剽窃、伪造等学术不端行为；",
+      item 37 "1.2"
+        "（二）盗用、冒用他人身份，顶替他人取得的入学资格，或者以其他非法手段取得入学资格、毕业证书；",
+      item 37 "1.3"
+        "（三）攻读期间存在依法不应当授予学位的其他严重违法行为。",
+      item 10 "2"
+        "学位评定委员会作出决议，应当以会议的方式进行。审议本法第九条第一款第一项至第四项所列事项或者其他重大事项的，会议应当有全体组成人员的三分之二以上出席。决议事项以投票方式表决，由全体组成人员的过半数通过。",
+      item 39 "1"
+        "学位授予单位拟作出不授予学位或者撤销学位决定的，应当告知学位申请人或者学位获得者拟作出决定的内容及事实、理由、依据，听取其陈述和申辩。",
+      item 10 "1"
+        "学位评定委员会由学位授予单位具有高级专业技术职务的负责人、教学科研人员组成，其组成人员应当为不少于九人的单数。学位评定委员会主席由学位授予单位主要行政负责人担任。",
+      item 9 "1.3"
+        "（三）作出授予、不授予、撤销相应学位的决议；",
+      item 40 "1"
+        "学位申请人对专家评阅、答辩、成果认定等过程中相关学术组织或者人员作出的学术评价结论有异议的，可以向学位授予单位申请学术复核。学位授予单位应当自受理学术复核申请之日起三十日内重新组织专家进行复核并作出复核决定，复核决定为最终决定。学术复核的办法由学位授予单位制定。",
+      item 41 "1"
+        "学位申请人或者学位获得者对不受理其学位申请、不授予其学位或者撤销其学位等行为不服的，可以向学位授予单位申请复核，或者请求有关机关依照法律规定处理。",
+      item 41 "2"
+        "学位申请人或者学位获得者申请复核的，学位授予单位应当自受理复核申请之日起三十日内进行复核并作出复核决定。"] := by
+  rfl
 
 end CnLaw.Semantics.Administrative.Degree.ReviewRoutes

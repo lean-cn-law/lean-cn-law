@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": "15a322e85c7ceb0a15701dc0f4cbdce41ef71e63",
-  "inputFingerprint": "d31e3c5bef23caaaa0793781f886eabd185aef43824c89e9171f4dad260f09e4",
+  "revision": "daf7513cf772ae078a31b060c3ed94b12a6f07d2",
+  "inputFingerprint": "ab8168de0d769b3b5a2cae812be30688da0ff1cbbf7396d8d5ee990d4be73410",
   "selection": "discovered",
   "articles": [
     {
@@ -90079,6 +90079,58 @@
       "uncheckedRecords": []
     },
     {
+      "law": "cn_04_023",
+      "edition": "2012-10-26",
+      "article": 19,
+      "suffix": 0,
+      "snapshotSha256": "4fa3194c962508a77819269f59c5b639aec05a122c7b56d1869ba709c8f4b745",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Administrative.PeoplePolice.DutyScope"
+      ],
+      "status": "complete",
+      "material": 29,
+      "mapped": 29,
+      "extracted": 29,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_04_023",
+      "edition": "2012-10-26",
+      "article": 33,
+      "suffix": 0,
+      "snapshotSha256": "4fa3194c962508a77819269f59c5b639aec05a122c7b56d1869ba709c8f4b745",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Administrative.PeoplePolice.DutyScope"
+      ],
+      "status": "complete",
+      "material": 41,
+      "mapped": 41,
+      "extracted": 41,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
       "law": "cn_04_025",
       "edition": "2022-06-24",
       "article": 102,
@@ -113102,7 +113154,8 @@
       "snapshotSha256": "0040ffacac15434c6227878fca309ccb9425da9f8a736f6762e7b7d6c67344ef",
       "currentSnapshot": true,
       "owners": [
-        "CnLaw.Semantics.Administrative.Degree.GrantingProcedure"
+        "CnLaw.Semantics.Administrative.Degree.GrantingProcedure",
+        "CnLaw.Semantics.Administrative.Degree.ReviewRoutes"
       ],
       "status": "partial",
       "material": 172,
@@ -228452,9 +228505,9 @@
     }
   ],
   "summary": {
-    "covered": 2792,
+    "covered": 2794,
     "total": 23249,
-    "observedConclusions": 4266
+    "observedConclusions": 4268
   },
   "lawFingerprints": {
     "cn_01_001@2018-03-11": "40e24286517dccb1612ac4b007daad961f0b408bd2d5263acde438ca52e9a8a9",
@@ -228509,7 +228562,7 @@
     "cn_02_054@2025-09-12": "7746ff2aace2bc04257ad464d43c98ea16a142febdf7290e05c53b0da9008e93",
     "cn_02_055@2026-03-12": "a8f533c11b4bc19674a9108c19dbae99e308bc2c181605aae1f988d0c1228859",
     "cn_02_056@2026-03-12": "4fc47da1d5b091e555fcb8931a5f6f01259d7fff2d6bb57327b948f8c77d2d23",
-    "cn_03_001@2020-05-28": "2c22118ee1183ae08d57b2551ec897a7c72500f4e6cf7d94a463d7d9f04d4322",
+    "cn_03_001@2020-05-28": "d3f700273affa55a38caf986f99c677d70133ca887da74c0e48ae7629c46d4b2",
     "cn_03_003@2020-10-17": "565ebd0d90e21e080c8f3e3759c62f45bab15bdda2ec7b7f9207f9e6cc5c4489",
     "cn_03_004@2020-11-11": "4da8e30fa1875caa74b60f9d609ce2a5e786b0c10d170224ae73ebf35e1f61d5",
     "cn_03_006@2013-10-25": "d22adae3d8596aec68a395246d23b22161ce2abd711ba115b9fd2a64bc336ff0",
@@ -228545,6 +228598,7 @@
     "cn_04_020@2009-08-27": "93268f0bfe605f6de6775cf0d4644b0f56342711a295ca50066b08f490895bf7",
     "cn_04_021@2019-08-26": "41205f02c6fb87de2d819f36749d51437efb1a1846bcb11728dc4cf5891ea41a",
     "cn_04_022@2026-04-30": "508d083c9ebf9ec09ed42282ec4914bb346ac441d6861200a5c10d239f1e2e5b",
+    "cn_04_023@2012-10-26": "cbd4d9003102da0b482704eaf59c6dc517d66faf4c1ceafcdf3901dd7043fe04",
     "cn_04_025@2022-06-24": "e72beeed3ab84e3f203579dc0ebc0162ab7844d41cb9412ecb232c35e366f1c5",
     "cn_04_026@2021-01-22": "518b20f82e756b641fd061fbba2d23beb05405576ae3a8cbecdbc7f888d56f42",
     "cn_04_027@2026-08-28": "e7f42fed5bc8f16eab40ff78da0249e60d65cb020097513cd5db9c5c7b0ab0ef",
@@ -228592,7 +228646,7 @@
     "cn_04_075@2021-06-10": "b235c4b5d155efb80bd87b7b7e02440fac1abe3534be16734cd55eb36a175cab",
     "cn_04_076@2021-08-20": "02847a220908ad5740971bab2a7715941c7c064e43377b220e8fea2b6de2ee67",
     "cn_04_078@2022-12-30": "3a4cb94522161c0fbd17b0b734cb95bf5db2d5c26f7cf0455834e5244cf83523",
-    "cn_04_079@2024-04-26": "3acd37d6612acc996308f10ffabd226a50a9f18f1f1d8344cfd16b8f4314ed05",
+    "cn_04_079@2024-04-26": "00a85b4b4397f5bfac7bc352c1534ae3c8d15be5fe0355a888d7b45d039c32a9",
     "cn_04_080@2024-11-08": "9a3f07e005676faacf0255f369da08337d4b476927feea9efb0aebe2f212b9a4",
     "cn_04_081@2025-09-12": "c95d2521f39a89945edbb588f452a155915f9755b2bfa4bcd3890f2d169d3c26",
     "cn_05_003@2024-09-13": "e98e1381ede3bea3d8b8d0d74d34756fce7f9ccb70cc6b54b53056705038bacb",
@@ -228656,9 +228710,9 @@
     "cn_06_004@2018-10-26": "4a4b41394b0e3855d0f1d3cba5f425c02481280aad928411ad523012ca9704b8",
     "cn_06_005@2024-04-26": "ce7ffb01cd5889560a03880ee0e599769324e273eecfef603883fe2ff9ee8051",
     "cn_06_007@2022-10-30": "7d01433ab13de74acfcdeb34cccce6ede4dc2fb1f4d33b18fd6985b3180b93f3",
-    "cn_06_008@2009-08-27": "54997e9eaf78502d8bb7a8a81330891a079c8938ca69e86c345109f39a1e8fa4",
+    "cn_06_008@2009-08-27": "acde0218b3fe4a24e36d80635332450c13b98ac7a20a7c0bc8cb667151c1bc23",
     "cn_06_009@2017-02-24": "bb8d7be0f0abbabede24cc94af225f7a8b3431fe5c5d8b781c4495d95366e474",
-    "cn_06_010@2018-12-29": "a7bcfeebeb04b3ec8e0f39e00761b48c70468bb38e9b80d2ec22768a872b4917",
+    "cn_06_010@2018-12-29": "b824368c90fc372552004e56e2b5ebe78c1fc32bd5c8c5bb158c41d482df6680",
     "cn_06_011@2017-11-04": "7265a4400ad76de53d850d78bf1871e2ca7e6ac675b802f34b7b76a7de00bbeb",
     "cn_06_012@2018-12-29": "eb39125162b6b23f6f8ecc51958c4d9e6f67824f69c19ac48a3edb1d9b3bbb5a",
     "cn_06_013@2020-12-26": "6c47aa3eba0e98e35382bddc819aeac2b665543677ae7113cf4d8bb35cf045e8",

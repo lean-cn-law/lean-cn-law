@@ -11390,6 +11390,23 @@ The [Supreme Court civil division interview](https://www.court.gov.cn/zixun/xian
 
 ---
 
+## Does counting back from bankruptcy acceptance match counting forward from the act?
+
+Module `CnLaw.Semantics.CivilCommercial.Bankruptcy.AvoidanceExactPeriod` in namespace `CnLaw.Semantics.Bankruptcy`. The comparison reuses the sources of `art31Model` and `art32Model` for Articles 31 and 32 of the Enterprise Bankruptcy Law (adopted in 2006, effective 1 June 2007). It adds no article coverage.
+
+For direct acceptance only, pass the act date and court acceptance date to `art31Lookback.expected` or `art32Lookback.expected`. Subtract one year or six months from acceptance, clamp to month end and apply no holiday adjustment. Both endpoints follow the inclusive convention of `withinAvoidanceWindow`. A same-day match cannot establish which event occurred first. Converted proceedings, substantive conditions and intraday ordering remain outside this comparison. Existing models and conversion rules are unchanged.
+
+| Check | Theorem |
+|---|---|
+| Invalid act date, invalid acceptance date or calendar underflow yields unknown | `calendarWindow_none` |
+| For valid inputs with ordered endpoints, the day difference test is equivalent to closed interval membership | `calendarWindow_bounds` |
+| Article 31, 2024-02-29 back to 2023-02-28 | `art31_leap_lookback_divergence` |
+| Article 32, 2023-08-31 back to 2023-02-28 | `art32_month_end_lookback_divergence` |
+
+Both windows exclude February 27 and include February 28. Counting forward from February 28 reaches only 2024-02-28 and 2023-08-28 respectively. Both existing models exclude the act with an all-workday schedule. The direction of calculation changes the result. The choice of legal interpretation remains open for review.
+
+---
+
 ## Who should receive performance after acceptance?
 
 [The Enterprise Bankruptcy Law](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_d60b9e67b65240e4a739143cca5b57a6.html) was adopted on 27 August 2006 and took effect on 1 June 2007. [Article 17](../../corpus/enterprise_bankruptcy_law.md#L103-L105) separates the proper recipient from the consequences of misdirected performance. The [model](../../CnLaw/Semantics/CivilCommercial/Bankruptcy/BankruptcyPerformance.lean) checks court acceptance at the time of performance. While the administrator is responsible for receipt, those owing the debtor must pay the administrator and holders of the debtor’s property must deliver it to the administrator. Separate review covers cases such as court-approved self-management under Article 73 where the debtor exercises the administrator’s powers.
@@ -36433,26 +36450,53 @@ Articles 20 and 21 do not expressly limit the practical work route to profession
 
 ---
 
-## Academic Degrees Law, Arts. 37 and 39–41 · Prior safeguards and two review procedures
+## Academic Degrees Law, Arts. 9, 10, 37 and 39–41 · Prior safeguards and two review procedures
 
-[Statutory text](https://szeb.sz.gov.cn/home/jyfw/fwxx/fwgx/content/post_11573738.html) (cn_04_079), adopted 2024-04-26, in force from 2025-01-01, checked 2026-12-16.
+[Statutory text](https://edu.nanjing.gov.cn/njsjyj/202412/t20241202_5023407.html) (cn_04_079), adopted 2024-04-26, in force from 2025-01-01, text checked on 2026-12-29.
 
 Module and namespace `CnLaw.Semantics.Administrative.Degree.ReviewRoutes`.
 
 | Article and proof | Facts, conclusions and boundaries | Theorems |
 | --- | --- | --- |
-| [37](../../CnLaw/Semantics/Administrative/Degree/ReviewRoutes.lean#L42) | Any one of the three grounds during study, together with the degree evaluation committee’s resolution, supports refusal or revocation. The grounds are established misconduct in the thesis or practical work, unlawful acquisition of admission or a graduation certificate, or another legally disqualifying serious violation. A confirmed ground leaves the result open if the resolution is unknown. | `basis_iff`, `missing_resolution`, `alternative_ground` |
-| [39](../../CnLaw/Semantics/Administrative/Degree/ReviewRoutes.lean#L76) | Before refusing or revoking a degree, the unit must disclose the proposed decision, facts, reasons and basis and hear the person’s statement and defence. A committee resolution cannot cure a missing opportunity to present a defence. | `process_iff`, `resolution_cannot_replace_hearing`, `incomplete_basis_notice` |
-| [40](../../CnLaw/Semantics/Administrative/Degree/ReviewRoutes.lean#L116) | An applicant disputing an academic assessment by the relevant body or person may request academic review from the awarding unit. | `academic_route_iff` |
-| [41](../../CnLaw/Semantics/Administrative/Degree/ReviewRoutes.lean#L121) | An applicant or holder challenging non-acceptance, refusal, revocation or another covered act may seek review by the unit or request lawful handling by the relevant authority. Holder status alone does not establish Art. 40 standing. An applicant can raise both kinds of objection. | `act_routes_iff`, `holder_alone`, `distinct_objections` |
-| [41](../../CnLaw/Semantics/Administrative/Degree/ReviewRoutes.lean#L151) | Paragraph 2 checks the order of acceptance, review and decision and the 30-day limit from acceptance. | `act_window_iff` |
-| [40](../../CnLaw/Semantics/Administrative/Degree/ReviewRoutes.lean#L165) | Academic review also requires the unit to organize experts anew. Meeting the deadline leaves compliance open if that fact remains unverified. | `academic_check_iff`, `experts_independent` |
-| [41](../../CnLaw/Semantics/Administrative/Degree/ReviewRoutes.lean#L182) | A decision on counted day 30 from acceptance is timely under both procedures. A timely review cannot save a late decision. | `thirtieth_day`, `late_decision` |
-| [40](../../CnLaw/Semantics/Administrative/Degree/ReviewRoutes.lean#L193) | Counting from an earlier submission can misclassify a decision on the last day. Both checks reject review before acceptance or a decision before review. | `earlier_filing`, `reversed_records` |
+| [37](../../CnLaw/Semantics/Administrative/Degree/ReviewRoutes.lean#L44) | Any one of the three grounds during study, together with the degree evaluation committee’s resolution, supports refusal or revocation. The grounds are established misconduct in the thesis or practical work, unlawful acquisition of admission or a graduation certificate, or another legally disqualifying serious violation. A confirmed ground leaves the result open if the resolution is unknown. | `basis_iff`, `missing_resolution`, `alternative_ground` |
+| [39](../../CnLaw/Semantics/Administrative/Degree/ReviewRoutes.lean#L78) | Before refusing or revoking a degree, the unit must disclose the proposed decision, facts, reasons and basis and hear the person’s statement and defence. A committee resolution cannot cure a missing opportunity to present a defence. | `process_iff`, `resolution_cannot_replace_hearing`, `incomplete_basis_notice` |
+| [40](../../CnLaw/Semantics/Administrative/Degree/ReviewRoutes.lean#L118) | An applicant disputing an academic assessment by the relevant body or person may request academic review from the awarding unit. | `academic_route_iff` |
+| [41](../../CnLaw/Semantics/Administrative/Degree/ReviewRoutes.lean#L123) | An applicant or holder challenging non-acceptance, refusal, revocation or another covered act may seek review by the unit or request lawful handling by the relevant authority. Holder status alone does not establish Art. 40 standing. An applicant can raise both kinds of objection. | `act_routes_iff`, `holder_alone`, `distinct_objections` |
+| [41](../../CnLaw/Semantics/Administrative/Degree/ReviewRoutes.lean#L153) | Paragraph 2 requires the unit to conduct the review and decide it within 30 days of acceptance. Also check the order of acceptance, review and decision. | `act_window_iff` |
+| [40](../../CnLaw/Semantics/Administrative/Degree/ReviewRoutes.lean#L167) | Academic review also requires the unit to organize experts anew. Meeting the deadline leaves compliance open if that fact remains unverified. | `academic_check_iff`, `experts_independent` |
+| [41](../../CnLaw/Semantics/Administrative/Degree/ReviewRoutes.lean#L184) | Under the applicable counting rules, both procedures count from acceptance. A decision on day 30 is timely. A timely review cannot save a late decision. | `thirtieth_day`, `late_decision` |
+| [40](../../CnLaw/Semantics/Administrative/Degree/ReviewRoutes.lean#L195) | Counting from an earlier submission can misclassify a decision on the last day. Both checks reject review before acceptance or a decision before review. | `earlier_filing`, `reversed_records` |
 
 Status, statutory grounds, objections and procedural facts are assessed separately. Unresolved facts remain open. Article 37 tests the grounds and resolution. Article 39 separately tests the proposal stage. Certificate validity following an unlawful award or issuance under Art. 38 lies outside this model.
 
 Timing checks cover accepted cases already decided by the unit. Day indices share a legally adjusted scale. Counting rules, extensions and within-day ordering are verified externally. Under Art. 40 the unit sets academic review procedures and the review decision is final. We do not transfer that wording to Art. 41, decide whether other remedies remain available or impose the same deadline on external authorities. See the [Ministry of Education explanation](https://qspfw.moe.gov.cn/html/edudoc/20240528/21774.html).
+
+### Revocation when the votes in favour are known but attendance is missing
+
+[Article 9(1)(3) and Article 10](https://jyt.fujian.gov.cn/jglb/gdjycsxwb/gjdt/202404/t20240428_6441223.htm) subject revocation to a special attendance requirement. A degree evaluation committee must have an odd number of members and at least 9 members. At least two thirds of the full membership must attend. More than half of the full membership must vote in favour. Both thresholds use the full membership.
+
+This check covers a meeting of the committee itself on the same revocation motion. Membership and the votes in favour are verified. Attendance is unknown. As in the [complete meeting record](mapping/administrative/degree-granting-procedure.md), each attendee casts at most one vote and each vote in favour comes from an attendee. Absent other constraints, the fewest possible attendees are those who voted in favour. The largest possible attendance is the full membership. Any further evidence restricting attendance needs separate review.
+
+A committee of 9 requires at least 6 attendees and at least 5 votes in favour. The table concerns only these numerical requirements.
+
+| Verified votes in favour | Only those voting in favour attend | All members attend | Attendance unknown |
+| --- | --- | --- | --- |
+| 4 votes | Fails | Fails | Negated |
+| 5 votes | Fails | Passes | Undetermined |
+| 6 votes | Passes | Passes | Established |
+
+With 5 votes in favour, confirming attendance of 6 is enough. In the last row, 6 votes imply at least 6 attendees. That inference does not impose a general two-thirds majority requirement.
+
+| Provision | Question examined | Theorems |
+| --- | --- | --- |
+| Article 10 | When does a complete record rule out compliance with the numerical requirements? Zero members, more attendees than members or more votes in favour than attendees leave the record unresolved. | `council_record_negated_iff` |
+| Articles 9 and 10 | `revocationTally` checks the extremes of possible attendance. For positive membership and no more votes in favour than members, it agrees with checking every feasible attendance count. Inconsistent figures leave the result open. | `revocation_tally_iff`, `all_attendance_iff` |
+| Article 37 | The committee adopts the resolution. The awarding unit carries out the refusal or revocation. The two roles are checked separately. | `art37_roles_distinguished` |
+| Articles 9, 10, 37 and 39 | `revocationReview` checks the meeting figures, grounds and corresponding resolution under Article 37, and disclosure and hearing under Article 39. A confirmed omission rules out completeness even if other facts remain unresolved. | `revocation_review_iff` |
+| Articles 9, 10, 37 and 39 | Minimum attendance fails and full attendance passes the joint check exactly when all other conditions hold and the votes in favour exceed half the membership but do not guarantee a quorum. | `attendance_decisive_iff`, `nine_member_revocation` |
+| Articles 9, 10, 37 and 39–41 | Check the wording and positions of quotations used for the proposed revocation, academic review and review of an act against the same edition. This leaves factual findings and application to individual cases open. | `degree_review_sources` |
+
+The check concerns a single proposed revocation for the same degree holder. Meeting the numerical requirements establishes neither a corresponding resolution nor that the holder’s defence was heard. A confirmed failure to hear the defence rules out completeness even when attendance is unknown. Use the original meeting check when attendance is known. Do not enter zero for missing membership or vote figures. The model leaves members’ positions, the chair’s qualifications, delegation to a subcommittee, the actual revocation decision and its legal effect open.
 
 ---
 
@@ -36967,6 +37011,46 @@ Article 35 coverage alone cannot establish an Article 87 breach. Report validity
 
 ---
 
+## Equal access to education, financial aid and specific safeguards
+
+This mapping concerns the [Education Law](https://hudong.moe.gov.cn/jyb_sjzl/sjzl_zcfg/zcfg_jyfl/202107/t20210730_547843.html), Articles 37 to 40, as amended on 29 April 2021. The [amendment](https://www.moe.gov.cn/jyb_xxgk/moe_1777/moe_1778/202104/t20210430_529302.html) took effect on 30 April 2021. Test one person, one matter and one actor at a time.
+
+Module and theorem prefix `CnLaw.Semantics.Administrative.Education.AccessAndSupport`.
+
+| Provision | Legal test | Theorems |
+| --- | --- | --- |
+| Art. 37(1) | Learners have equal rights under law in admission, progression, employment and other covered matters. | `learner_iff` |
+| Art. 37(2) | Schools and relevant administrative authorities must safeguard equal rights for women and men in admission, progression, employment, degree awards, selection for study abroad and other covered matters. | `women_duty_iff` |
+| Art. 37(2) | Determine whether equality was safeguarded as required. Failure to obtain a degree alone does not establish a lapse. | `equality_gap_iff`, `degree_and_outcome` |
+| Art. 38 | The State and society provide aid to children, adolescents and young people who meet admission requirements and face family financial hardship. | `recipient_iff`, `aid_iff` |
+| Arts. 38 and 39 | With other facts fixed, evidence of family hardship changes the aid result while an established lack of disability accommodations remains. | `independent_support` |
+| Art. 39 | The State, society, schools and other educational institutions must adapt education to the physical and mental characteristics and needs of persons with disabilities and provide assistance and accommodations. | `disability_duty_iff`, `disability_gap_iff` |
+| Art. 39 | When accommodations are uncertain, a confirmed lack of assistance still establishes a gap if the duty applies. | `unresolved_convenience` |
+| Art. 40 | The State, society, families, schools and other educational institutions must enable minors who have engaged in unlawful or criminal conduct to receive education. | `minor_duty_iff`, `minor_gap_iff` |
+| Arts. 40 and 39 | The express inclusion of families differs between these provisions. Established unlawful conduct suffices without a further finding of crime. | `family_role` |
+| Arts. 37 to 40 | Fix the source, edition, article and paragraph of each model. | `support_sources` |
+
+---
+
+## Education Law · Who acts on a defective certificate?
+
+[Education Law](https://hudong.moe.gov.cn/jyb_sjzl/sjzl_zcfg/zcfg_jyfl/202107/t20210730_547843.html), instrument `cn_04_024`. The third amendment was adopted on 29 April 2021 and [took effect](https://www.moe.gov.cn/jyb_xxgk/moe_1777/moe_1778/202104/t20210430_529302.html) on 30 April 2021. Article 82 covers degree certificates, academic qualification certificates and other certificates of academic achievement.
+
+Module and theorem prefix `CnLaw.Semantics.Administrative.Education.CertificateConsequences`. Each row concerns one certificate. Missing evidence remains unresolved unless other facts settle the question.
+
+| Provision | Legal test | Theorems |
+| --- | --- | --- |
+| Art. 82(1) | If a school or another educational institution issues the certificate in violation of the Education Law, the education authority or another competent administrative authority must declare it invalid. | `declaration_iff` |
+| Art. 82(1) | The authority must also order recall or confiscate the certificate. If invalidity has been declared and confiscation ruled out, an unknown recall order leaves a possible gap unresolved. | `disposition_gap_iff`, `missing_recall_record` |
+| Art. 82(1) | Unlawful proceeds, if any, must be confiscated. Disciplinary measures concern each directly responsible supervisor or other directly liable person. | `proceeds_iff`, `discipline_iff` |
+| Art. 82(1) | Serious cases trigger measures concerning qualifications. Suspension of the relevant admissions eligibility lasts one to three years inclusive. Revocation of admissions and certification qualifications needs separate assessment. Seriousness and unlawful proceeds are tested independently. | `qualification_iff`, `suspension_bounds`, `separate_measures` |
+| Art. 82(2) | For organisations or individuals outside paragraph 1, making, selling or issuing counterfeit certificates qualifies. A public security violation and a crime are separate external findings for a police penalty and criminal liability respectively. | `supply_iff`, `supplier_consequences_iff` |
+| Art. 82(3) | The issuer revokes a certificate obtained through fraud or other improper means. Fraud by the recipient alone does not settle whether the issuer violated the law. | `revocation_iff`, `fraud_does_not_settle_issuance` |
+| Art. 82(3) | Buying or using a counterfeit certificate incurs a police penalty under this provision if the conduct constitutes a public security violation. | `buyer_or_user_iff` |
+| Art. 82(1)–(3) | All nine models point to the applicable instrument, edition, article and paragraph. | `certificate_sources` |
+
+---
+
 ## Can a school that meets the basic conditions be set up for profit?
 
 The Education Law of the People's Republic of China (`cn_04_024`) was amended for the third time on 2021-04-29. The [amending decision](https://wb.flk.npc.gov.cn/flfg/PDF/ba429593bd6a484e8ef5638ef89ab9e5.pdf) took effect on 2021-04-30. On 2026-12-17 we checked the excerpts in the [Ministry of Education text](https://hudong.moe.gov.cn/jyb_sjzl/sjzl_zcfg/zcfg_jyfl/202107/t20210730_547843.html) through a web reader. They match the pinned mirror `lexifina/china-law@8cfb75cf/法律/教育法`. The [list of laws in force](https://www.samr.gov.cn/fgs/sjdt/art/2026/art_93a4fbac2ce14ab6baab60b0cd452ef4.html) records this edition as of 2026-08-28. We found no subsequent amendment or repeal. The [decision amending fifteen laws on 2026-11-06](https://www.sh.msa.gov.cn/hsfg/content.jspx?cid=5FF7C5BF513041BEE0630B4F0AC65B5F) did not affect this law.
@@ -37010,6 +37094,64 @@ Each five-item list drives the three-valued disjunction through `candidateActMap
 | Art. 80 | Unknown gain cannot override an excluded disruption or make a zero fine valid | `monetary_status` |
 
 Existing Art. 77 lead `61ef340a68b7` remains under review. Suspension alone cannot rank overall liability. Art. 9 of the [2012 examination irregularities measures under Ministry of Education Order 33](https://www.moe.gov.cn/jyb_xxgk/xxgk/zhengce/guizhang/202112/t20211206_585123.html) was checked for context. How invalidation of results and the scope of suspension interact with Art. 79 requires legal review. The model leaves out regulatory conditions, public security referrals, criminal liability, staff discipline, individual mitigation and combined enforcement. No new defect is asserted.
+
+---
+
+## Education Law · Use, allocation and return of education funds
+
+[Education Law](https://hudong.moe.gov.cn/jyb_sjzl/sjzl_zcfg/zcfg_jyfl/202107/t20210730_547843.html) (`cn_04_024`), amended on 29 April 2021, [effective 30 April 2021](https://www.moe.gov.cn/jyb_xxgk/moe_1777/moe_1778/202104/t20210430_529302.html). Follow the same funds through distinct tests. Each deadline is determined separately in the case.
+
+Module and theorem prefix `CnLaw.Semantics.Administrative.Education.EducationFunds`.
+
+| Provision | Legal test | Theorems |
+| --- | --- | --- |
+| Art. 61 | State fiscal funds for education and educational donations by social organisations or individuals must serve education. Diversion and withholding are prohibited. | `earmark_iff` |
+| Art. 71(1) | If a failure to allocate according to budget violates national rules, the government at the same level must allocate by the deadline. Discipline of those directly responsible additionally requires serious circumstances. | `allocation_iff`, `allocation_discipline_iff` |
+| Art. 71(2) | Where diversion or withholding of education funds breaches the relevant fiscal and financial rules, the superior authority orders return by a deadline. Those directly responsible face discipline. Criminal liability requires a separate finding. | `return_iff`, `diversion_consequences_iff` |
+| Arts. 61 and 71 | Even for a diverted educational gift, the financial breach must be assessed. | `gift_needs_separate_finding` |
+| Art. 71(1) and (2) | The seriousness condition for discipline over budget allocations does not carry over to diversion or withholding. | `severity_is_not_shared` |
+| Art. 71(1) and (2) | Keep separate accounts. Count only valid amounts credited on or before both the observation date and the deadline. The final day counts. | `credit_entry`, `credit_empty`, `closing_day_counts`, `credit_excluded` |
+| Art. 71(1) and (2) | A late entry is excluded wherever it appears. Confirm a shortfall only after the deadline has been reached, with complete records and insufficient timely funds. A later payment cannot change the timely performance test. | `excluded_anywhere`, `shortfall_iff`, `late_payment_preserves_shortfall` |
+| Arts. 61 and 71 | Check the provisions cited for the use restriction, allocation, return, discipline and both accounting tests. | `funding_sources` |
+
+---
+
+## Education Law · Charges, school establishment and admissions
+
+[Education Law](https://hudong.moe.gov.cn/jyb_sjzl/sjzl_zcfg/zcfg_jyfl/202107/t20210730_547843.html) (`cn_04_024`), amended on 29 April 2021 and [effective from 30 April 2021](https://www.moe.gov.cn/jyb_xxgk/moe_1777/moe_1778/202104/t20210430_529302.html). Fix one school or other educational institution. Findings for one act do not establish a different violation.
+
+Module and theorem prefix `CnLaw.Semantics.Administrative.Education.SchoolAdmissions`. The tests distinguish established, negated and undetermined grounds. Amounts are in fen.
+
+| Provision | Legal test | Theorems |
+| --- | --- | --- |
+| Art. 74 | Where fees are collected from a school or another educational institution in breach of applicable national rules, the government orders repayment of the fees. | `repayment_iff` |
+| Art. 75 | The education authority or another competent administrative authority revokes an institution established in breach of national rules. Unlawful gains from that conduct, if any, are confiscated. | `revocation_iff`, `confiscation_iff` |
+| Art. 76 | For unlawful recruitment, check the orders to return students and refund fees and the warning to the institution. Whether any fee was collected matters when checking for a missing refund order. | `admissions_iff`, `missing_action_iff`, `fee_record_matters` |
+| Art. 76 | Compare the refund with fees collected. A discretionary fine is capped at 5 times the unlawful gains. Substituting collected fees can change the result. | `refund_iff`, `fine_iff`, `wrong_base_changes_result` |
+| Art. 76 | Serious cases entail suspension of the relevant admissions eligibility for 1 to 3 years inclusive, up to revocation of admissions eligibility and the operating licence. Criminal liability requires a crime. | `consequences_iff`, `suspension_iff` |
+| Arts. 74–76 | For each act, check the violation and the grounds for discipline of the directly responsible supervisor or another directly liable person. Check the article supporting each decision. | `violations_independent`, `personnel_iff`, `personnel_negated`, `responsibility_sources` |
+
+---
+
+## School procedures, governance and legal personality
+
+The [Education Law](https://hudong.moe.gov.cn/jyb_sjzl/sjzl_zcfg/zcfg_jyfl/202107/t20210730_547843.html), Arts. 28, 31 and 32, was amended on 29 April 2021. The [amendment](https://www.moe.gov.cn/jyb_xxgk/moe_1777/moe_1778/202104/t20210430_529302.html) took effect on 30 April 2021. Assess one institution and one matter at a time. Unresolved facts remain open.
+
+Module and theorem prefix `CnLaw.Semantics.Administrative.Education.SchoolStatus`.
+
+| Provision | Legal test | Theorems |
+| --- | --- | --- |
+| Art. 28 | For establishment, change or termination, check whether a required step was omitted. | `missing_iff`, `any_omission_iff` |
+| Art. 28 | Where registration is compulsory, approval and filing cannot replace it. | `registration_still_needed` |
+| Art. 31(1) | The sponsor determines the management system under applicable national rules. | `management_iff` |
+| Art. 31(2) | The principal or chief administrator must have Chinese nationality, be settled in China and meet national eligibility rules. Check the appointment procedure separately. | `head_iff`, `appointment_iff` |
+| Art. 31(3) | Use a compliant organizational channel to safeguard staff participation in democratic management and oversight. | `participation_iff` |
+| Art. 32(1) | For each applicable event, check the legal-person requirements on that day and whether the event occurred by the query date. Distinguish absence from uncertainty. | `dated_route_iff`, `unresolved_route` |
+| Art. 32(1) | Count only an applicable approval of establishment or registration. Include the registration day and disregard an earlier inapplicable approval. | `acquisition_iff`, `registration_day` |
+| Art. 32(2) | Identify when the rule on civil rights and liability of schools and other educational institutions applies in civil activities. | `civil_scope_iff` |
+| Art. 32(3) | State assets in the institution belong to the State. Establish the asset classification independently. | `state_asset_iff` |
+| Art. 32(4) | A school-run enterprise bears civil liability independently. Verify its character and who established it. | `industry_iff` |
+| Arts. 28, 31 and 32 | Fix the law, edition, article and paragraph for each model. | `school_sources` |
 
 ---
 
@@ -54568,6 +54710,19 @@ This topic adds a section of pure theorems (`CrossLawBridge`) inside module `CnL
    - When the subject premise is established, the two models agree on all ground combinations (`bridge_refuse_equal_when_manager_established`), with double equivalences for establishment and negation (`bridge_aligned_established_iff`, `bridge_aligned_negated_iff`).
    - When the subject premise is negated (`bridge_diverge_when_subject_negated`), the Labor Law model yields negated via strong Kleene conjunction while the Safety Production Law model conservatively yields undetermined (for all 9 ground combinations); the pending-subject case with both grounds negated is witnessed by `bridge_pending_subject_negated_grounds_diverge`. Callers combining the two models must check these mapping premises rather than substituting one output for the other unconditionally.
 
+## 7. Cross-Statute Bridge: Comparison with the Safety Production Law Article 45 Personal Protection Model
+
+This topic appends a pure-theorem section `CrossLawGearBridge` (plus one module import line) to `CnLaw.Semantics.Social.Labor.SafetyAndHygiene`, comparing the existing Labor Law (`cn_06_010`, edition key `2018-12-29`) Article 54 models with the existing Safety Production Law (`cn_06_016`, edition key `2021-09-01`) Article 45(1) personal protective equipment model `personalProtection` from module `SiteProtection`. It changes no existing definition, legal model or typed projection on either side, and adds no projection, coverage shard or generated file.
+
+1. **Comparison input mapping (not a claim of doctrinal identity)**: the Safety Production Law theorems directly state `personalProtection.expected u p s e`, where `u` is its built-in applicability gate `scope`, `p` is standard-compliant equipment `supplied`, `s` is supervision `supervised` and `e` is education `educated`. The Labor Law theorems apply the existing `art54GeneralProtectionCompliance` to `bridgeArt54GearFacts c p`, placing `c` in `conditionsProvided` and `p` in `protectiveGearProvided`; that function does not read the two health-check fields, which are fixed to undetermined in this constructor.
+   - This slot alignment exists only to compare three-valued model behavior and **does not assert identical statutory scope**. Article 45 specifies protective equipment "meeting national or industry standards", while Labor Law Article 54 specifies "necessary labor protective equipment" and safe working conditions meeting state provisions. The shared input `p` is a common model slot only; whether equipment meets the standard or is necessary is still determined externally under each statute's own text.
+   - The gate difference is also kept explicit: the Safety Production Law model returns `.undetermined` whenever `u` is not `.established`, whereas the Labor Law general-protection function has no applicability-gate parameter (its applicable population is confirmed externally before calling). The bridge theorems characterize this difference rather than smoothing it over.
+2. **Bridge results**:
+   - Reduction and single-side characterizations: `bridge_ws_art45_reduce` and `bridge_art54_general_reduce` reduce the bridge entries to explicit condition/conjunction forms. `bridge_ws_art45_established_iff` and `bridge_ws_art45_negated_iff` give universal equivalences for establishment and negation of the Article 45 model (negation holds exactly when the gate is established and at least one of equipment, supervision or education is negated). `bridge_art54_general_established_and_negated_iff` gives the two-way characterization of Labor Law general protection.
+   - Joint conditions and implication boundary: `bridge_both_general_established_iff` proves that both sides yield established simultaneously if and only if all five read alignment slots are established. `bridge_ws_established_imp_art54_general_when_conditions` proves one-way implication from Article 45 full compliance to Labor Law general protection only under the premise that the Labor Law conditions slot `c` is established (not an unconditional equivalence).
+   - Separable dimensions and gate divergence: `bridge_art45_supervision_gap_under_art54_compliance` shows that with `u`, `p` and `c` all established, Labor Law general protection stays established while Article 45 returns negated exactly when supervision or education is negated (all 9 `(s, e)` combinations). `bridge_scope_unconfirmed_diverges_when_art54_compliant` shows that with unconfirmed applicability `u` and both `c` and `p` established, the Article 45 model returns undetermined while the Labor Law general-protection model still returns established, so their outputs differ.
+   - Health-check dimension independence: Labor Law Article 54's periodic health examination applies to workers exposed to occupational hazards, and is not modeled by Article 45's `personalProtection`. `bridge_art54_healthcheck_established_and_negated_iff` gives both establishment and negation equivalences for the health-check component on an isolated input and pairs them with Article 45 four-way full compliance, showing that protective equipment and supervision compliance cannot substitute for the examination duty (other Safety Production Law provisions address occupational health separately; this bridge draws no cross-article overall compliance conclusion). Callers combining the two models must check these slot mappings and gate differences rather than treating either output as the other article's conclusion.
+
 ---
 
 ## Legal aid, notice to appoint defence counsel and service duties
@@ -59607,6 +59762,29 @@ Module `CnLaw.Semantics.Criminal.GeneralProvisions.AbuseOfFamilyMembersCrime` ·
 
 ---
 
+## Criminal Law Art. 260-1: abuse of persons under custody or care
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 260-1: a person with custody or care duties toward minors, elderly persons, sick persons, persons with disabilities or the like who abuses a person under his or her custody or care, where the circumstances are flagrant, is punished with up to three years of fixed-term imprisonment or criminal detention. Where a unit commits the crime of the preceding paragraph, the unit is fined, and the persons directly in charge and other directly responsible persons are punished in accordance with the preceding paragraph. Where an act under paragraph 1 simultaneously constitutes another crime, conviction and punishment follow the provisions for the heavier punishment. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.AbuseOfPersonsUnderCareCrime` · namespace `CnLaw.Semantics.CriminalAbuseOfPersonsUnderCare`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 260-1 paragraph 1 (elements) | Custody or care duty toward minors, elderly persons, sick persons, persons with disabilities or the like ∧ abusing a person under custody or care ∧ flagrant circumstances → elements established. | `art260_1_elements_iff`, `art260_1_elements_negated_iff`, `art260_1_elements_edges` |
+| Paragraph 1 fixed-term bounds | Up to three years is 6 to 36 months (Article 45 six-month floor; Article 99 inclusive); criminal detention is not modeled here. | `art260_1_fixed_term_bounds_iff`, `art260_1_fixed_term_bounds_negated_iff`, `art260_1_fixed_term_bounds_edges` |
+| Article 260-1 paragraph 2 (unit crime) | A unit ∧ committing the crime of paragraph 1 → a fine on the unit, and punishment of the persons directly in charge and other directly responsible persons under paragraph 1. | `art260_1_unit_crime_iff`, `art260_1_unit_crime_negated_iff`, `art260_1_unit_crime_edges` |
+| Article 260-1 paragraph 3 (heavier-provision rule) | An act under paragraph 1 ∧ simultaneously constituting another crime → conviction and punishment under the heavier provision; which provision is heavier is determined externally. | `art260_1_heavier_provision_rule_iff`, `art260_1_heavier_provision_rule_negated_iff`, `art260_1_heavier_provision_rule_edges` |
+
+**Outside this module.** The assessment of “minors, elderly persons, sick persons, persons with disabilities or the like”, “custody or care duty”, “abuse”, “flagrant circumstances”, “unit”, “persons directly in charge and other directly responsible persons”, “simultaneously constituting another crime” and “the heavier punishment provisions”; concurrence with Article 260 (abuse) and other crimes; fine amounts; criminal detention and other principal penalties; surrender, meritorious service, combined punishment; and sentencing discretion — all determined by external norms or facts.
+
+**Scope note.** The paragraph 1 elements are the conjunction of “a person with custody or care duties”, “abusing a person under custody or care”, and “flagrant circumstances”; paragraph 2 applies where “a unit commits the crime of paragraph 1”; paragraph 3 applies where “an act under paragraph 1 simultaneously constitutes another crime”. Fixed-term months follow Articles 45 and 99 (6–36). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.AbuseOfPersonsUnderCareCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/AbuseOfPersonsUnderCareCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第260条之一.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-abuse-of-persons-under-care.json`](../../data/semantic_coverage/criminal-abuse-of-persons-under-care.json).
+
+---
+
 ## Criminal Law Arts. 27–29: accessories, coerced offenders and instigators
 
 The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Articles 27–29: accessory status and the mandatory range of lighter/mitigated punishment or exemption, the coerced offender's mitigated punishment or exemption, an instigator's punishment by role in the joint crime, mandatory heavier punishment for instigating a person under 18, and discretionary lighter/mitigated punishment where the instigated person did not commit the instigated crime.
@@ -59813,6 +59991,30 @@ Module `CnLaw.Semantics.Criminal.GeneralProvisions.ChildAbductionCrime` · names
 **Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.ChildAbductionCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/ChildAbductionCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
 
 **Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第262条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-child-abduction.json`](../../data/semantic_coverage/criminal-child-abduction.json).
+
+---
+
+## Criminal Law Art. 244-1: employing child workers in dangerous or heavy labour
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 244-1: violating labour administration regulations and employing a minor under sixteen to engage in excessive physical labour, or to work at heights or underground, or to work in dangerous environments such as explosive, flammable, radioactive or toxic environments, where the circumstances are serious, the persons directly responsible are punished with up to three years of fixed-term imprisonment or criminal detention, and a fine; where the circumstances are especially serious, with fixed-term imprisonment of three to seven years, and a fine. Where an act of the preceding paragraph causes an accident and also constitutes another crime, punishment follows the provisions on combined punishment for several crimes. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.ChildLaborDangerousWorkCrime` · namespace `CnLaw.Semantics.CriminalChildLaborDangerousWork`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 244-1 paragraph 1 (elements) | Violating labour administration regulations ∧ employing a minor under sixteen ∧ (excessive physical labour ∨ working at heights ∨ working underground ∨ working in explosive, flammable, radioactive, toxic or similar dangerous environments) ∧ serious circumstances → elements established. | `art244_1_elements_iff`, `art244_1_elements_negated_iff`, `art244_1_elements_edges` |
+| Article 244-1 paragraph 1 (penalty tiers) | Elements established and circumstances not especially serious → up to three years, criminal detention; elements established and circumstances especially serious → three to seven years; the two tiers are exclusive. | `art244_1_penalty_tiers_iff`, `art244_1_penalty_tiers_negated_iff`, `art244_1_penalty_tiers_exclusive`, `art244_1_penalty_tiers_edges` |
+| Basic fixed-term bounds | Up to three years is 6 to 36 months (Article 45 six-month floor; Article 99 inclusive). | `art244_1_basic_fixed_term_bounds_iff`, `art244_1_basic_fixed_term_bounds_negated_iff`, `art244_1_basic_fixed_term_bounds_edges` |
+| Aggravated fixed-term bounds | Three to seven years is 36 to 84 months (Article 99 “above” and “below” inclusive). | `art244_1_aggravated_fixed_term_bounds_iff`, `art244_1_aggravated_fixed_term_bounds_negated_iff`, `art244_1_aggravated_fixed_term_bounds_edges` |
+| Article 244-1 paragraph 2 (combined punishment rule) | An act under paragraph 1 ∧ causing an accident ∧ constituting another crime → combined punishment for several crimes. | `art244_1_combined_punishment_rule_iff`, `art244_1_combined_punishment_rule_negated_iff`, `art244_1_combined_punishment_rule_edges` |
+
+**Outside this module.** The assessment of “violating labour administration regulations”, “a minor under sixteen”, “excessive physical labour”, “working at heights or underground”, “explosive, flammable, radioactive, toxic or similar dangerous environments”, “serious circumstances”, “especially serious circumstances”, “accident” and “another crime”; the scope of “persons directly responsible”; concurrence with Article 244 (forced labour) and other crimes; criminal detention and fines; surrender, meritorious service, the specific term calculation under combined punishment and sentencing discretion — all determined by external norms or facts.
+
+**Scope note.** The four categories of dangerous or heavy labour in paragraph 1 (excessive physical labour, work at heights, underground work, work in dangerous environments) are alternatives, conjoined with “violating labour administration regulations”, “employing a minor under sixteen” and “serious circumstances”; “or the like” is an open enumeration not narrowed here; “especially serious circumstances” bounds the aggravated tier and the two tiers are exclusive; paragraph 2 applies where “an act under paragraph 1 ∧ causes an accident ∧ constitutes another crime”. Fixed-term months follow Articles 45 and 99 (6–36 / 36–84). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.ChildLaborDangerousWorkCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/ChildLaborDangerousWorkCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第244条之一.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-child-labor-dangerous-work.json`](../../data/semantic_coverage/criminal-child-labor-dangerous-work.json).
 
 ---
 
@@ -60089,6 +60291,33 @@ Module `CnLaw.Semantics.Criminal.GeneralProvisions.ExtremismDisruptingLawCrime` 
 **Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.ExtremismDisruptingLawCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/ExtremismDisruptingLawCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
 
 **Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第120条之四.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-extremism-disrupting-law.json`](../../data/semantic_coverage/criminal-extremism-disrupting-law.json).
+
+---
+
+## Criminal Law Art. 291-1: placing false dangerous substances, fabricating and intentionally disseminating false terrorist information, and fabricating and intentionally disseminating false information
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 291-1: paragraph 1 — placing false explosive, toxic, radioactive or infectious-pathogen substances, or fabricating terrorist information such as explosive, biochemical or radiological threats, or knowingly disseminating fabricated terrorist information, thereby seriously disrupting social order, is punished with up to five years of fixed-term imprisonment, criminal detention or public surveillance; where serious consequences are caused, with fixed-term imprisonment of five years or more. Paragraph 2 — fabricating false information about dangers, epidemics, disasters or police alerts and disseminating it on an information network or other media, or knowingly disseminating such false information on an information network or other media, thereby seriously disrupting social order, is punished with up to three years of fixed-term imprisonment, criminal detention or public surveillance; where serious consequences are caused, with fixed-term imprisonment of three to seven years. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.FabricatedDangerousInformationCrime` · namespace `CnLaw.Semantics.CriminalFabricatedDangerousInformation`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 291-1 paragraph 1 (elements) | (placing false explosive, toxic, radioactive or infectious-pathogen substances ∨ fabricating terrorist information such as explosive, biochemical or radiological threats ∨ knowingly disseminating fabricated terrorist information) ∧ seriously disrupting social order → elements established. | `art291_1_paragraph_one_elements_iff`, `art291_1_paragraph_one_elements_negated_iff`, `art291_1_paragraph_one_elements_edges` |
+| Article 291-1 paragraph 1 (penalty tiers) | Elements established and no serious consequences → up to five years, criminal detention or public surveillance; elements established and serious consequences caused → five years or more; the two tiers are exclusive. | `art291_1_paragraph_one_penalty_tiers_iff`, `art291_1_paragraph_one_penalty_tiers_negated_iff`, `art291_1_paragraph_one_penalty_tiers_exclusive`, `art291_1_paragraph_one_penalty_tiers_edges` |
+| Paragraph 1 basic fixed-term bounds | Up to five years is 6 to 60 months (Article 45 six-month floor; Article 99 inclusive). | `art291_1_paragraph_one_basic_fixed_term_bounds_iff`, `art291_1_paragraph_one_basic_fixed_term_bounds_negated_iff`, `art291_1_paragraph_one_basic_fixed_term_bounds_edges` |
+| Paragraph 1 aggravated fixed-term bounds | Five years or more is 60 to 180 months (Article 45 fifteen-year ceiling; Article 99 inclusive). | `art291_1_paragraph_one_aggravated_fixed_term_bounds_iff`, `art291_1_paragraph_one_aggravated_fixed_term_bounds_negated_iff`, `art291_1_paragraph_one_aggravated_fixed_term_bounds_edges` |
+| Article 291-1 paragraph 2 (elements) | (fabricating false information about dangers, epidemics, disasters or police alerts ∧ disseminating it on an information network or other media) ∨ (knowing the information is false ∧ disseminating it on an information network or other media), combined with seriously disrupting social order → elements established. | `art291_1_paragraph_two_elements_iff`, `art291_1_paragraph_two_elements_negated_iff`, `art291_1_paragraph_two_elements_edges` |
+| Article 291-1 paragraph 2 (penalty tiers) | Elements established and no serious consequences → up to three years, criminal detention or public surveillance; elements established and serious consequences caused → three to seven years; the two tiers are exclusive. | `art291_1_paragraph_two_penalty_tiers_iff`, `art291_1_paragraph_two_penalty_tiers_negated_iff`, `art291_1_paragraph_two_penalty_tiers_exclusive`, `art291_1_paragraph_two_penalty_tiers_edges` |
+| Paragraph 2 basic fixed-term bounds | Up to three years is 6 to 36 months (Article 45 six-month floor; Article 99 inclusive). | `art291_1_paragraph_two_basic_fixed_term_bounds_iff`, `art291_1_paragraph_two_basic_fixed_term_bounds_negated_iff`, `art291_1_paragraph_two_basic_fixed_term_bounds_edges` |
+| Paragraph 2 aggravated fixed-term bounds | Three to seven years is 36 to 84 months (Article 99 “above” and “below” inclusive). | `art291_1_paragraph_two_aggravated_fixed_term_bounds_iff`, `art291_1_paragraph_two_aggravated_fixed_term_bounds_negated_iff`, `art291_1_paragraph_two_aggravated_fixed_term_bounds_edges` |
+
+**Outside this module.** The assessment of “false explosive, toxic, radioactive or infectious-pathogen substances”, “terrorist information such as explosive, biochemical or radiological threats”, “intentional dissemination”, “seriously disrupting social order”, “false information about dangers, epidemics, disasters or police alerts”, “disseminating on an information network or other media”, “intent”, and “serious consequences”; the relationship with concurrence under Articles 291 and 293; criminal detention and public surveillance; surrender, meritorious service, combined punishment; and sentencing discretion — all determined by external norms or facts.
+
+**Scope note.** In paragraph 1 the three conducts are alternatives; in paragraph 2 the two branches (fabricating and disseminating on an information network or other media; knowing the information is false and disseminating it on an information network or other media) are alternatives and both require seriously disrupting social order. Paragraph 1 and paragraph 2 each carry their own penalty tiers (paragraph 1: up to 5 years / 5 years or more; paragraph 2: up to 3 years / 3–7 years), bounded by “serious consequences” and exclusive. Fixed-term months follow Articles 45 and 99 (6–60 / 60–180 / 6–36 / 36–84). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.FabricatedDangerousInformationCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/FabricatedDangerousInformationCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第291条之一.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-fabricated-dangerous-information.json`](../../data/semantic_coverage/criminal-fabricated-dangerous-information.json).
 
 ---
 
@@ -60478,6 +60707,31 @@ Module `CnLaw.Semantics.Criminal.GeneralProvisions.InsultingNationalSymbolsCrime
 
 ---
 
+## Criminal Law Art. 169-1: breaching fiduciary duty to the detriment of a listed company
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 169-1 paragraph 1: directors, supervisors or senior managers of a listed company who breach their fiduciary duty to the company, take advantage of their office and manipulate the listed company into any of the following acts, thereby causing major loss to the interests of the listed company, are punished with fixed-term imprisonment of up to three years or criminal detention, and a fine or solely a fine; where especially major loss is caused, with fixed-term imprisonment of three to seven years and a fine: (1) providing funds, commodities, services or other assets to other units or individuals free of charge; (2) providing or accepting funds, commodities, services or other assets on obviously unfair terms; (3) providing funds, commodities, services or other assets to units or individuals obviously lacking capacity to repay; (4) providing a guarantee for units or individuals obviously lacking capacity to repay, or providing a guarantee for other units or individuals without good reason; (5) waiving claims or assuming debts without good reason; (6) harming the interests of the listed company by other means. Paragraph 2: where the controlling shareholder or actual controller of a listed company instigates the directors, supervisors or senior managers of the listed company to commit the act of the preceding paragraph, punishment is in accordance with the preceding paragraph. Paragraph 3: where the controlling shareholder or actual controller of the listed company that commits the crime of the preceding paragraph is a unit, the unit is fined, and the directly responsible persons in charge and other directly responsible persons are punished in accordance with paragraph 1. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.ListedCompanyFiduciaryDutyCrime` · namespace `CnLaw.Semantics.CriminalListedCompanyFiduciaryDuty`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 169-1 paragraph 1 (elements) | Director, supervisor or senior manager of a listed company ∧ breaching fiduciary duty ∧ taking advantage of office ∧ manipulating the listed company ∧ (any act in items (1)–(6)) ∧ causing major loss → elements established. | `art169_1_elements_iff`, `art169_1_elements_negated_iff`, `art169_1_elements_edges` |
+| Article 169-1 paragraph 1 (penalty tiers) | Elements established without especially major loss → up to three years or criminal detention, and a fine or solely a fine; elements established with especially major loss → three to seven years and a fine; the two tiers are exclusive. | `art169_1_penalty_tiers_iff`, `art169_1_penalty_tiers_negated_iff`, `art169_1_penalty_tiers_exclusive`, `art169_1_penalty_tiers_edges` |
+| Basic fixed-term bounds | Up to three years is 6 to 36 months (Article 45 six-month floor; Article 99 “below” inclusive). | `art169_1_basic_fixed_term_bounds_iff`, `art169_1_basic_fixed_term_bounds_negated_iff`, `art169_1_basic_fixed_term_bounds_edges` |
+| Especially-major-loss fixed-term bounds | Three to seven years is 36 to 84 months (Article 99 “above” and “below” inclusive). | `art169_1_aggravated_fixed_term_bounds_iff`, `art169_1_aggravated_fixed_term_bounds_negated_iff`, `art169_1_aggravated_fixed_term_bounds_edges` |
+| Article 169-1 paragraph 2 (controlling shareholder / actual controller instigation rule) | Controlling shareholder or actual controller ∧ instigating directors, supervisors or senior managers ∧ committing the paragraph 1 act → punishment in accordance with paragraph 1. | `art169_2_controller_instigation_rule_iff`, `art169_2_controller_instigation_rule_negated_iff`, `art169_2_controller_instigation_rule_edges` |
+| Article 169-1 paragraph 3 (unit crime rule) | Controlling shareholder or actual controller committing the preceding paragraph's crime is a unit ∧ committing the crime of the preceding paragraph → the unit is fined, and directly responsible persons are punished in accordance with paragraph 1. | `art169_3_unit_crime_rule_iff`, `art169_3_unit_crime_rule_negated_iff`, `art169_3_unit_crime_rule_edges` |
+
+**Outside this module.** The assessment of “director, supervisor or senior manager of a listed company”, “breaching fiduciary duty”, “taking advantage of office”, “manipulating the listed company”, items (1)–(6), “major loss” and “especially major loss”; the scope of “controlling shareholder”, “actual controller”, “instigation”, “unit” and “directly responsible persons”; fines and criminal detention; surrender, meritorious service, combined punishment and sentencing discretion — all determined by external norms or facts.
+
+**Scope note.** The paragraph 1 elements are a six-part conjunction, in which items (1)–(6) are alternatives and item (6) “harming the interests of the listed company by other means” is a catch-all not narrowed here; the two penalty tiers are exclusive; fixed-term months follow Articles 45 and 99 (6–36 / 36–84); the paragraph 2 instigation rule and the paragraph 3 unit crime rule are each triggered by the conditions stated in those paragraphs. Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.ListedCompanyFiduciaryDutyCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/ListedCompanyFiduciaryDutyCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第169条之一.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-listed-company-fiduciary-duty.json`](../../data/semantic_coverage/criminal-listed-company-fiduciary-duty.json).
+
+---
+
 ## Criminal Law Art. 294: organizing, leading or participating in mafia-nature organizations and related crimes
 
 The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 294 paragraph 1: whoever organizes or leads an organization of a mafia nature is punished with fixed-term imprisonment of not less than seven years and confiscation of property; whoever actively participates is punished with fixed-term imprisonment of three to seven years and may also be fined or have property confiscated; whoever participates in other ways is punished with fixed-term imprisonment of up to three years, criminal detention, public surveillance or deprivation of political rights, and may also be fined. Paragraph 2: personnel of an overseas mafia organization who come to the territory of the PRC to develop organization members are punished with fixed-term imprisonment of three to ten years. Paragraph 3: state organ personnel who shelter a mafia-nature organization, or tolerate the unlawful and criminal activities of a mafia-nature organization, are punished with fixed-term imprisonment of up to five years; where the circumstances are serious, with fixed-term imprisonment of not less than five years. Paragraph 4: whoever commits the crimes of the preceding three paragraphs and also commits other crimes is punished under the provisions on combined punishment for several crimes. Paragraph 5: an organization of a mafia nature shall simultaneously possess the following characteristics: (1) it forms a relatively stable criminal organization with a relatively large number of members, clear organizers and leaders, and basically fixed core members; (2) it obtains economic benefits in an organized manner through unlawful and criminal activities or other means, possesses a certain economic strength, and uses it to support the organization's activities; (3) it uses violence, threats or other means to repeatedly conduct unlawful and criminal activities in an organized manner, acts tyrannically and bullies or harms the masses; (4) through unlawful and criminal activities, or by taking advantage of the sheltering or tolerance of state personnel, it dominates a region, forms illegal control or major influence in a certain region or industry, and seriously disrupts economic and social order. Articles 45 and 99 support the month bounds.
@@ -60605,6 +60859,33 @@ Module `CnLaw.Semantics.Criminal.GeneralProvisions.NonPublicCaseInformationLeakC
 **Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.NonPublicCaseInformationLeakCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/NonPublicCaseInformationLeakCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
 
 **Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第308条之一.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-nonpublic-case-information-leak.json`](../../data/semantic_coverage/criminal-nonpublic-case-information-leak.json).
+
+---
+
+## Criminal Law Art. 363: producing, reproducing, publishing, selling or disseminating obscene materials for profit and providing book numbers for obscene publications
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 363 paragraph 1: whoever, for the purpose of profit, produces, reproduces, publishes, sells or disseminates obscene materials is punished with fixed-term imprisonment of not more than three years, criminal detention or public surveillance, and a fine; where the circumstances are serious, with fixed-term imprisonment of not less than three years and not more than ten years, and a fine; where the circumstances are especially serious, with fixed-term imprisonment of not less than ten years or life imprisonment, and a fine or confiscation of property. Paragraph 2: whoever provides a book number to another person for the publication of obscene books or periodicals is punished with fixed-term imprisonment of not more than three years, criminal detention or public surveillance, and a fine or solely a fine; whoever, knowing that another person will use it for the publication of obscene books or periodicals, provides a book number is punished in accordance with the preceding paragraph. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.ObscenePublicationsCrimes` · namespace `CnLaw.Semantics.CriminalObscenePublications`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 363 paragraph 1 (elements) | For the purpose of profit ∧ (produces ∨ reproduces ∨ publishes ∨ sells ∨ disseminates obscene materials) → elements established. | `art363_1_elements_iff`, `art363_1_elements_negated_iff`, `art363_1_elements_edges` |
+| Article 363 paragraph 1 (three penalty tiers) | Elements established with serious and especially serious circumstances negated → up-to-three-years tier; elements established with serious circumstances established and especially serious circumstances negated → three-to-ten-years tier; elements established with especially serious circumstances established → not-less-than-ten-years or life tier; the three tiers are mutually exclusive. | `art363_1_penalty_tiers_iff`, `art363_1_penalty_tiers_negated_iff`, `art363_1_penalty_tiers_exclusive`, `art363_1_penalty_tiers_edges` |
+| Paragraph 1 basic tier fixed-term bounds | Up to three years is 6 to 36 months (Article 45 six-month floor; Article 99 “not more than” inclusive); criminal detention, public surveillance and fines are outside this model. | `art363_1_basic_fixed_term_bounds_iff`, `art363_1_basic_fixed_term_bounds_negated_iff`, `art363_1_basic_fixed_term_bounds_edges` |
+| Paragraph 1 serious circumstances tier fixed-term bounds | Not less than three years and not more than ten years is 36 to 120 months (Article 99 “not less than” and “not more than” inclusive). | `art363_1_serious_fixed_term_bounds_iff`, `art363_1_serious_fixed_term_bounds_negated_iff`, `art363_1_serious_fixed_term_bounds_edges` |
+| Paragraph 1 especially serious circumstances tier fixed-term bounds | Not less than ten years is 120 to 180 months (Article 99 “not less than” inclusive; Article 45 fifteen-year ceiling); life imprisonment, fines and confiscation of property are outside this model. | `art363_1_especially_serious_fixed_term_bounds_iff`, `art363_1_especially_serious_fixed_term_bounds_negated_iff`, `art363_1_especially_serious_fixed_term_bounds_edges` |
+| Article 363 paragraph 2 first sentence (elements) | Providing a book number to another person ∧ publishing obscene books or periodicals → elements established. | `art363_2_providing_book_number_elements_iff`, `art363_2_providing_book_number_elements_negated_iff`, `art363_2_providing_book_number_elements_edges` |
+| Paragraph 2 first sentence fixed-term bounds | Up to three years is 6 to 36 months (Article 45 six-month floor; Article 99 “not more than” inclusive); criminal detention, public surveillance and fines are outside this model. | `art363_2_providing_book_number_fixed_term_bounds_iff`, `art363_2_providing_book_number_fixed_term_bounds_negated_iff`, `art363_2_providing_book_number_fixed_term_bounds_edges` |
+| Article 363 paragraph 2 second sentence (cross-reference rule) | Knowing another person will use it for the publication of obscene books or periodicals ∧ providing a book number → punished in accordance with paragraph 1. | `art363_2_knowing_provision_rule_iff`, `art363_2_knowing_provision_rule_negated_iff`, `art363_2_knowing_provision_rule_edges` |
+
+**Outside this module.** The assessment of “obscene materials”, “book number”, “purpose of profit”, “produce, reproduce, publish, sell, disseminate”, “serious circumstances”, “especially serious circumstances”, “providing a book number to another person” and “publishing obscene books or periodicals”; criminal detention, public surveillance, fines, confiscation of property and life imprisonment; surrender, meritorious service, combined punishment; and sentencing discretion — all determined by external norms or facts.
+
+**Scope note.** The paragraph 1 elements are “for the purpose of profit ∧ (produces ∨ reproduces ∨ publishes ∨ sells ∨ disseminates obscene materials)”, with the three tiers divided exclusively in the order especially serious → serious → basic; the paragraph 2 first sentence elements are “providing a book number to another person ∧ publishing obscene books or periodicals”, with fixed-term months 6–36; the paragraph 2 second sentence applies where “knowing another person will use it for the publication of obscene books or periodicals ∧ providing a book number”, and is punished in accordance with paragraph 1 (this model does not expand the paragraph 1 tiers for it); fixed-term months follow Articles 45 and 99 (6–36, 36–120, 120–180). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.ObscenePublicationsCrimes`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/ObscenePublicationsCrimes.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第363条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-obscene-publications.json`](../../data/semantic_coverage/criminal-obscene-publications.json).
 
 ---
 
@@ -60808,6 +61089,33 @@ Module `CnLaw.Semantics.Criminal.GeneralProvisions.PreparingTerroristActivitiesC
 [CriminalPrincipalScope.lean](../../CnLaw/Semantics/Criminal/GeneralProvisions/CriminalPrincipalScope.lean) takes established facts in one case and a count of distinct people. Article 25 requires at least two people committing a crime with joint intent. Joint negligence falls outside this rule. Those criminally liable are punished separately for their respective offences. Article 26(2) separately requires a relatively stable organization of at least three people formed to commit crimes jointly.
 
 Under Article 26(1), (3) and (4), `classify` and `scope` assign all group offences to the ringleader who organizes or leads the group in criminal activities. This status is supplied independently. Neither leading a crowd offence under Article 97 nor directing a single offence suffices to infer it. Other principals who play a major role in the joint crime receive the union of offences they participated in, organized or directed. Each ID denotes an offence in fact. A member’s separate offence does not automatically enter the group list. `scope_iff` characterizes membership after deduplication. `empty_iff` covers empty inputs and inapplicable branches. An empty list implies neither acquittal nor exemption from punishment.
+
+---
+
+## Criminal Law Art. 317: organizing prison escape, riot escape and gathering a crowd for armed jailbreak
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 317 paragraph 1: the ringleaders and active participants in organizing prison escape are punished with fixed-term imprisonment of not less than five years; other participants are punished with fixed-term imprisonment of not more than five years or criminal detention. Paragraph 2: the ringleaders and active participants in riot escape or gathering a crowd for armed jailbreak are punished with fixed-term imprisonment of not less than ten years or life imprisonment; where the circumstances are especially serious, death; other participants are punished with fixed-term imprisonment of not less than three years and not more than ten years. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.PrisonEscapeCrimes` · namespace `CnLaw.Semantics.CriminalPrisonEscape`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 317 paragraph 1 (elements) | Organizing prison escape ∧ (ringleader ∨ active participant ∨ other participant) → elements of organizing prison escape established. | `art317_1_elements_iff`, `art317_1_elements_negated_iff`, `art317_1_elements_edges` |
+| Article 317 paragraph 1 (two penalty tiers) | Organizing prison escape ∧ (ringleader ∨ active participant) → fixed-term imprisonment of not less than five years; organizing prison escape ∧ ringleader negated ∧ active participant negated ∧ other participant → fixed-term imprisonment of not more than five years or criminal detention; the two tiers are mutually exclusive. | `art317_1_penalty_tiers_iff`, `art317_1_penalty_tiers_negated_iff`, `art317_1_penalty_tiers_exclusive`, `art317_1_penalty_tiers_edges` |
+| Paragraph 1 ringleader and active participant tier fixed-term bounds | Not less than five years is 60 to 180 months (Article 99 “not less than” inclusive; Article 45 fifteen-year ceiling). | `art317_1_principal_active_fixed_term_bounds_iff`, `art317_1_principal_active_fixed_term_bounds_negated_iff`, `art317_1_principal_active_fixed_term_bounds_edges` |
+| Paragraph 1 other participant tier fixed-term bounds | Not more than five years is 6 to 60 months (Article 45 six-month floor; Article 99 “not more than” inclusive); criminal detention is outside this model. | `art317_1_other_participant_fixed_term_bounds_iff`, `art317_1_other_participant_fixed_term_bounds_negated_iff`, `art317_1_other_participant_fixed_term_bounds_edges` |
+| Article 317 paragraph 2 (elements) | (Riot escape ∨ gathering a crowd for armed jailbreak) ∧ (ringleader ∨ active participant ∨ other participant) → elements of riot escape and gathering a crowd for armed jailbreak established. | `art317_2_elements_iff`, `art317_2_elements_negated_iff`, `art317_2_elements_edges` |
+| Article 317 paragraph 2 (three penalty tiers) | (Riot escape ∨ gathering a crowd for armed jailbreak) ∧ (ringleader ∨ active participant) ∧ especially serious circumstances negated → fixed-term imprisonment of not less than ten years or life imprisonment; (Riot escape ∨ gathering a crowd for armed jailbreak) ∧ (ringleader ∨ active participant) ∧ especially serious circumstances → death; (Riot escape ∨ gathering a crowd for armed jailbreak) ∧ ringleader negated ∧ active participant negated ∧ other participant → fixed-term imprisonment of not less than three years and not more than ten years; the three tiers are mutually exclusive. | `art317_2_penalty_tiers_iff`, `art317_2_penalty_tiers_negated_iff`, `art317_2_penalty_tiers_exclusive`, `art317_2_penalty_tiers_edges` |
+| Paragraph 2 ringleader and active participant tier fixed-term bounds | Not less than ten years is 120 to 180 months (Article 99 “not less than” inclusive; Article 45 fifteen-year ceiling); life imprisonment is outside this model. | `art317_2_principal_active_fixed_term_bounds_iff`, `art317_2_principal_active_fixed_term_bounds_negated_iff`, `art317_2_principal_active_fixed_term_bounds_edges` |
+| Paragraph 2 other participant tier fixed-term bounds | Not less than three years and not more than ten years is 36 to 120 months (Article 99 “not less than” and “not more than” inclusive). | `art317_2_other_participant_fixed_term_bounds_iff`, `art317_2_other_participant_fixed_term_bounds_negated_iff`, `art317_2_other_participant_fixed_term_bounds_edges` |
+
+**Outside this module.** The assessment of “organizing prison escape”, “riot escape”, “gathering a crowd for armed jailbreak”, “ringleader”, “active participant”, “other participant” and “especially serious circumstances”; life imprisonment, death and criminal detention; supplementary penalties; surrender, meritorious service, combined punishment; and sentencing discretion — all determined by external norms or facts.
+
+**Scope note.** The paragraph 1 elements are “organizing prison escape ∧ (ringleader ∨ active participant ∨ other participant)”; the two tiers are “ringleader and active participant → not less than five years” and “other participant → not more than five years or criminal detention” (other participants are those other than the ringleader and active participants); the paragraph 2 elements are “(riot escape ∨ gathering a crowd for armed jailbreak) ∧ (ringleader ∨ active participant ∨ other participant)”; the three tiers are “ringleader and active participant → not less than ten years or life”, “ringleader and active participant with especially serious circumstances → death”, and “other participant → not less than three years and not more than ten years” (by systematic position, especially serious circumstances is confined to the ringleader and active participants in the preceding clause); fixed-term months follow Articles 45 and 99 (60–180, 6–60, 120–180, 36–120). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.PrisonEscapeCrimes`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/PrisonEscapeCrimes.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第317条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-prison-escape-crimes.json`](../../data/semantic_coverage/criminal-prison-escape-crimes.json).
 
 ---
 

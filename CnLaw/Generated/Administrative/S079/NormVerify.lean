@@ -24,7 +24,7 @@ def NormSemanticsPilot.snapshot_cn_04_079 : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_04_079","2024-04-26",10,0,"1","学位评定委员会由学位授予单位具有高级专业技术职务的负责人、教学科研人员组成，其组成人员应当为不少于九人的单数。"],"owners":["CnLaw.Semantics.Administrative.Degree.GrantingProcedure"],"spans":[[0,54]],"unmappedClauses":[]}
 
--- @norm-verify-text-mapping {"key":["cn_04_079","2024-04-26",10,0,"2","学位评定委员会作出决议，应当以会议的方式进行。审议本法第九条第一款第一项至第四项所列事项或者其他重大事项的，会议应当有全体组成人员的三分之二以上出席。决议事项以投票方式表决，由全体组成人员的过半数通过。"],"owners":["CnLaw.Semantics.Administrative.Degree.GrantingProcedure"],"spans":[[0,100]],"unmappedClauses":[]}
+-- @norm-verify-text-mapping {"key":["cn_04_079","2024-04-26",10,0,"2","学位评定委员会作出决议，应当以会议的方式进行。审议本法第九条第一款第一项至第四项所列事项或者其他重大事项的，会议应当有全体组成人员的三分之二以上出席。决议事项以投票方式表决，由全体组成人员的过半数通过。"],"owners":["CnLaw.Semantics.Administrative.Degree.GrantingProcedure","CnLaw.Semantics.Administrative.Degree.ReviewRoutes"],"spans":[[0,100]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_04_079","2024-04-26",19,0,"1","接受本科教育，通过规定的课程考核或者修满相应学分，通过毕业论文或者毕业设计等毕业环节审查，表明学位申请人达到下列水平的，授予学士学位："],"owners":["CnLaw.Semantics.Administrative.Degree.GrantingProcedure"],"spans":[[0,67]],"unmappedClauses":[]}
 

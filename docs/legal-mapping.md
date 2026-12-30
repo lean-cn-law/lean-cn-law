@@ -11430,6 +11430,23 @@ lake env lean CnLaw/Semantics/Constitutional/PublicOffice/SanctionPromotion.lean
 
 ---
 
+## 从破产受理日倒推，与从行为日正推是否一致？
+
+模块 `CnLaw.Semantics.CivilCommercial.Bankruptcy.AvoidanceExactPeriod`，命名空间 `CnLaw.Semantics.Bankruptcy`。沿用《中华人民共和国企业破产法》（2006 年通过，2007 年 6 月 1 日施行）第 31、32 条的 `art31Model` 和 `art32Model` 法源，不新增覆盖。
+
+普通直接受理时，向 `art31Lookback.expected` 或 `art32Lookback.expected` 依次传入行为日和法院受理日。以受理日为锚减一年或六个月，无对应日取月末，不顺延。按 `withinAvoidanceWindow` 包含两端，受理日当天仅表示日期重合，不能据此判断行为在受理之前。转入破产、其他实体要件和日内先后不在本入口内。原模型及转入案件接口保持不变。
+
+| 核对内容 | 证明 |
+|---|---|
+| 行为日非法、受理日非法或回溯超出公历范围返回未知 | `calendarWindow_none` |
+| 有效日期与有序上下界下，日序差判定等价于闭区间判定 | `calendarWindow_bounds` |
+| 第 31 条，2024-02-29 回溯至 2023-02-28 | `art31_leap_lookback_divergence` |
+| 第 32 条，2023-08-31 回溯至 2023-02-28 | `art32_month_end_lookback_divergence` |
+
+两例中 2 月 27 日在回溯窗外，28 日在窗内。从 28 日正推分别只到 2024-02-28 和 2023-08-28。原模型使用全工作日日历时均判窗外。差异来自计算方向，哪种口径适用仍需法学复核。
+
+---
+
 ## 破产受理后向谁履行
 
 [《中华人民共和国企业破产法》](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_d60b9e67b65240e4a739143cca5b57a6.html)（2006 年 8 月 27 日通过，2007 年 6 月 1 日施行）[第十七条两款](../corpus/enterprise_bankruptcy_law.md#L103-L105)分别规定履行方向和错误履行的后果。[模型](../CnLaw/Semantics/CivilCommercial/Bankruptcy/BankruptcyPerformance.lean)按履行时点核对法院是否已受理。管理人负责受领时，债务人的债务人应向管理人清偿，财产持有人应向管理人交付。第七十三条下经法院批准由债务人自行管理、行使管理人职权等情形另查。
@@ -34276,26 +34293,53 @@ python3 -B scripts/normverify_scaffold.py diagnose --law-id cn_04_055 --articles
 
 ---
 
-## 学位法第37、39至41条 · 学位决定前的程序与两类复核
+## 学位法第9、10、37、39至41条 · 学位决定前的程序与两类复核
 
-[法律原文](https://szeb.sz.gov.cn/home/jyfw/fwxx/fwgx/content/post_11573738.html)（cn_04_079），2024-04-26 通过，2025-01-01 施行，2026-12-16 核对。
+[法律原文](https://edu.nanjing.gov.cn/njsjyj/202412/t20241202_5023407.html)（cn_04_079），2024-04-26 通过，2025-01-01 施行，2026-12-29 对照原文。
 
 模块与命名空间 `CnLaw.Semantics.Administrative.Degree.ReviewRoutes`。
 
 | 条文与证明 | 前提、结论与边界 | 定理 |
 | --- | --- | --- |
-| [37](../CnLaw/Semantics/Administrative/Degree/ReviewRoutes.lean#L42) | 攻读该学位期间，已认定的论文或实践成果学术不端、非法取得入学资格或毕业证书、依法不应授予的其他严重违法行为，任一项加相应的学位评定委员会决议支持不授予或撤销。决议待查时，已认定一项也不能单独得出结论。 | `basis_iff`、`missing_resolution`、`alternative_ground` |
-| [39](../CnLaw/Semantics/Administrative/Degree/ReviewRoutes.lean#L76) | 拟不授予或撤销时，授予单位须告知决定内容、事实、理由、依据，听取陈述和申辩。即使第37条依据齐备，未听取申辩仍缺程序要件。 | `process_iff`、`resolution_cannot_replace_hearing`、`incomplete_basis_notice` |
-| [40](../CnLaw/Semantics/Administrative/Degree/ReviewRoutes.lean#L116) | 学位申请人对相关学术组织或人员作出的学术评价结论有异议，可向授予单位申请学术复核。 | `academic_route_iff` |
-| [41](../CnLaw/Semantics/Administrative/Degree/ReviewRoutes.lean#L121) | 申请人或获得者不服不受理、不授予、撤销等行为，可申请单位复核或依法请求有关机关处理。单有获得者身份并不产生第40条申请人资格。对评价和行为的异议可并存。 | `act_routes_iff`、`holder_alone`、`distinct_objections` |
-| [41](../CnLaw/Semantics/Administrative/Degree/ReviewRoutes.lean#L151) | 第2款核对受理、复核、决定的日序及受理起三十日上限。 | `act_window_iff` |
-| [40](../CnLaw/Semantics/Administrative/Degree/ReviewRoutes.lean#L165) | 学术复核还须重新组织专家。时限满足、专家重组情况待查时，合并结果仍待定。 | `academic_check_iff`、`experts_independent` |
-| [41](../CnLaw/Semantics/Administrative/Degree/ReviewRoutes.lean#L182) | 两类单位复核在受理后第30个计入日作出决定仍在期限内。仅复核及时而决定逾期，两类均不通过。 | `thirtieth_day`、`late_decision` |
-| [40](../CnLaw/Semantics/Administrative/Degree/ReviewRoutes.lean#L193) | 提交早于受理时，从提交起算会错判届满日。若复核早于受理或决定早于复核，两类记录均不通过。 | `earlier_filing`、`reversed_records` |
+| [37](../CnLaw/Semantics/Administrative/Degree/ReviewRoutes.lean#L44) | 攻读该学位期间，已认定的论文或实践成果学术不端、非法取得入学资格或毕业证书、依法不应授予的其他严重违法行为，任一项加相应的学位评定委员会决议支持不授予或撤销。决议待查时，已认定一项也不能单独得出结论。 | `basis_iff`、`missing_resolution`、`alternative_ground` |
+| [39](../CnLaw/Semantics/Administrative/Degree/ReviewRoutes.lean#L78) | 拟不授予或撤销时，授予单位须告知决定内容、事实、理由、依据，听取陈述和申辩。即使第37条依据齐备，未听取申辩仍缺程序要件。 | `process_iff`、`resolution_cannot_replace_hearing`、`incomplete_basis_notice` |
+| [40](../CnLaw/Semantics/Administrative/Degree/ReviewRoutes.lean#L118) | 学位申请人对相关学术组织或人员作出的学术评价结论有异议，可向授予单位申请学术复核。 | `academic_route_iff` |
+| [41](../CnLaw/Semantics/Administrative/Degree/ReviewRoutes.lean#L123) | 申请人或获得者不服不受理、不授予、撤销等行为，可申请单位复核或依法请求有关机关处理。单有获得者身份并不产生第40条申请人资格。对评价和行为的异议可并存。 | `act_routes_iff`、`holder_alone`、`distinct_objections` |
+| [41](../CnLaw/Semantics/Administrative/Degree/ReviewRoutes.lean#L153) | 第2款要求自受理申请之日起30日内进行复核并作出复核决定。另核受理、复核与决定的先后。 | `act_window_iff` |
+| [40](../CnLaw/Semantics/Administrative/Degree/ReviewRoutes.lean#L167) | 学术复核还须重新组织专家。时限满足、专家重组情况待查时，合并结果仍待定。 | `academic_check_iff`、`experts_independent` |
+| [41](../CnLaw/Semantics/Administrative/Degree/ReviewRoutes.lean#L184) | 按核定计入日序，自受理起算，第30日作出决定仍在期限内。学术复核和行为复核均如此。仅复核及时而决定逾期，均不满足时限。 | `thirtieth_day`、`late_decision` |
+| [40](../CnLaw/Semantics/Administrative/Degree/ReviewRoutes.lean#L195) | 提交早于受理时，从提交起算会错判届满日。若复核早于受理或决定早于复核，两类记录均不通过。 | `earlier_filing`、`reversed_records` |
 
 主体、事由认定、是否提出异议和每一步程序事实分别核定，待查保留三值。第37条仅核对本条实体依据和决议，第39条另查拟决定阶段。第38条违法授予、颁证后的证书效力不在本题。
 
 时间核验只用于授予单位已受理并作出决定的案件。日序按同一法定计时口径给出，起算、顺延、同日先后另核。第40条复核办法由单位制定，原文明确该条复核决定为最终决定。本题不将其推广到第41条，不判断其他救济是否受限，不给有关机关处理另设三十日期限。参见[教育部公开说明](https://qspfw.moe.gov.cn/html/edudoc/20240528/21774.html)。
+
+### 拟撤销学位，知道赞成票数却不知道有多少人出席
+
+[学位法第9条第1款第3项和第10条](https://jyt.fujian.gov.cn/jglb/gdjycsxwb/gjdt/202404/t20240428_6441223.htm)把撤销学位列入特别出席要求的事项。学位评定委员会至少9人，人数为单数。出席须达到全体的三分之二，赞成须超过全体的一半。两个比例都以全体组成人员为基数。
+
+只查评定委员会本身开会表决同一撤销议案。委员总数和赞成票数已核实，未知出席人数。沿用[完整会议记录](mapping/administrative/degree-granting-procedure.md)的假设，每名出席委员至多投一票，赞成票都来自出席委员。没有其他限制出席人数的证据时，出席人数下限为已核实的赞成票数，上限为全体委员人数。若有其他出席证据，须另核其限制。
+
+以9人委员会为例，至少6人出席、至少5人赞成。下表只问人数条件。
+
+| 已核赞成票数 | 仅投赞成票者出席 | 全员出席 | 尚不知出席人数时 |
+| --- | --- | --- | --- |
+| 4票 | 不达标 | 不达标 | 否定 |
+| 5票 | 不达标 | 达标 | 待核 |
+| 6票 | 达标 | 达标 | 成立 |
+
+5票时若查明有6人出席，人数条件即达标。6票例中能推出至少6人出席，不能反过来要求每场会议必须有三分之二的赞成票。
+
+| 依据 | 核对的问题 | 定理 |
+| --- | --- | --- |
+| 第10条 | 已知完整记录时，哪些情况能确认人数条件不符？总数为零、出席超过全体或票数超过出席时保留待核。 | `council_record_negated_iff` |
+| 第9、10条 | `revocationTally` 只缺出席人数时复核两端。对总数为正、赞成票不超全体的记录，结论与逐一检查所有可能出席数一致。无可行记录时待核。 | `revocation_tally_iff`、`all_attendance_iff` |
+| 第37条 | 评定委员会作决议，学位授予单位实施不授予或撤销。两种主体分别核对。 | `art37_roles_distinguished` |
+| 第9、10、37、39条 | `revocationReview` 联查会议数字、第37条事由与相应决议、第39条告知与听取。任何一项确认欠缺即可否定齐备，其余材料不能补足该项。 | `revocation_review_iff` |
+| 第9、10、37、39条 | 只有其他条件都已查实、赞成票过全体半数却不足以保证出席达标时，最少出席与全员出席才会给出一否一是的联查结果。 | `attendance_decisive_iff`、`nine_member_revocation` |
+| 第9、10、37、39至41条 | 按同一版次比对拟撤销事项、学术复核和行为复核采用的引文及位置。核对引文不能代替查明事实或判断个案适用。 | `degree_review_sources` |
+
+只查同一学位获得者的同一拟撤销事项。人数达标不能证明已有相应决议，也不能代替听取申辩。若确定未听取申辩，即使出席人数仍待查，也能判定所列条件未齐。实际出席数已知时用原完整记录核验。未核实总数或赞成票数时，不得填零代替未知。模型不审查委员职务、主席资格或分委员会受托范围，不认定撤销决定已作出或具有何种效力。
 
 ---
 
@@ -34812,6 +34856,46 @@ lake env lean CnLaw/Semantics/Administrative/Degree/Supervision.lean
 
 ---
 
+## 平等受教育、资助与特别保障
+
+依据[教育部公布的教育法](https://hudong.moe.gov.cn/jyb_sjzl/sjzl_zcfg/zcfg_jyfl/202107/t20210730_547843.html)第 37 至 40 条，采用 2021 年 4 月 29 日第三次修正、[4 月 30 日起施行](https://www.moe.gov.cn/jyb_xxgk/moe_1777/moe_1778/202104/t20210430_529302.html)的文本。按同一人、同一事项、同一所问主体逐条判断。
+
+模块和定理前缀为 `CnLaw.Semantics.Administrative.Education.AccessAndSupport`。
+
+| 条文 | 法律判断 | 定理 |
+| --- | --- | --- |
+| 第37条第1款 | 受教育者在入学、升学、就业等方面依法享有平等权利，其他事项留有入口。 | `learner_iff` |
+| 第37条第2款 | 学校及有关行政部门须依规保障女子在入学、升学、就业、授予学位、派出留学等方面同男子享有平等权利。 | `women_duty_iff` |
+| 第37条第2款 | 核实是否依法保障同等权利，未获学位本身不能证明保障缺失。 | `equality_gap_iff`、`degree_and_outcome` |
+| 第38条 | 国家、社会资助符合入学条件、家庭经济困难的儿童、少年、青年。 | `recipient_iff`、`aid_iff` |
+| 第38、39条 | 固定其他事实后，改变家庭经济困难的证据，可改变资助判断，不改变残疾人教育便利缺口。 | `independent_support` |
+| 第39条 | 国家、社会、学校及其他教育机构应当根据残疾人身心特性和需要实施教育，并提供帮助和便利。 | `disability_duty_iff`、`disability_gap_iff` |
+| 第39条 | 便利待核时，已确认缺少帮助仍足以识别缺口。 | `unresolved_convenience` |
+| 第40条 | 国家、社会、家庭、学校及其他教育机构应为有违法或犯罪行为的未成年人接受教育创造条件。 | `minor_duty_iff`、`minor_gap_iff` |
+| 第40、39条 | 家庭作为明列主体的范围有别。违法行为已查明时，无须再确认犯罪。 | `family_role` |
+| 第37至40条 | 固定各模型引用的法源、版本、条款。 | `support_sources` |
+
+---
+
+## 教育法 · 证书无效、撤销与假证责任
+
+[教育法](https://hudong.moe.gov.cn/jyb_sjzl/sjzl_zcfg/zcfg_jyfl/202107/t20210730_547843.html)（`cn_04_024`）于 2021 年 4 月 29 日第三次修正，[修改决定](https://www.moe.gov.cn/jyb_xxgk/moe_1777/moe_1778/202104/t20210430_529302.html)自 4 月 30 日施行。第 82 条所称证书限于学位证书、学历证书或者其他学业证书。
+
+模块和定理前缀为 `CnLaw.Semantics.Administrative.Education.CertificateConsequences`。每次核对同一份证书。证据不足且其他事实不能决定结果时保留待核。
+
+| 条文 | 法律判断 | 定理 |
+| --- | --- | --- |
+| 第82条第1款 | 学校或其他教育机构违反教育法颁证，教育行政部门或者其他有关行政部门应宣布证书无效。 | `declaration_iff` |
+| 第82条第1款 | 还须责令收回或没收该证书。已宣布无效、未没收、责令收回的记录缺失，处理是否齐备仍待核。 | `disposition_gap_iff`、`missing_recall_record` |
+| 第82条第1款 | 有违法所得才没收违法所得。逐人核查应受处分的直接负责的主管人员和其他直接责任人员。 | `proceeds_iff`、`discipline_iff` |
+| 第82条第1款 | 情节严重时进入资格处理范围。若责令停止相关招生资格，期限为一年至三年，两端均含。撤销招生资格、颁发证书资格另核。有所得与情节严重分别判断。 | `qualification_iff`、`suspension_bounds`、`separate_measures` |
+| 第82条第2款 | 前款规定以外的组织或个人制造、销售或颁发假证。治安违法和犯罪构成分别外核，对应公安机关依法处罚和依法追究刑事责任。 | `supply_iff`、`supplier_consequences_iff` |
+| 第82条第3款 | 因欺诈或其他不正当手段获证，由颁发机构撤证。该事实不能单独确定颁证机构是否违法。 | `revocation_iff`、`fraud_does_not_settle_issuance` |
+| 第82条第3款 | 购买或使用假证，构成违反治安管理行为时，由公安机关依法给予治安管理处罚。 | `buyer_or_user_iff` |
+| 第82条第1至3款 | 逐一核查九个模型的法律、版本、条号和款号。 | `certificate_sources` |
+
+---
+
 ## 办学条件齐备，能否设为营利性组织？
 
 《中华人民共和国教育法》（`cn_04_024`）于 2021-04-29 第三次修正，[修正决定](https://wb.flk.npc.gov.cn/flfg/PDF/ba429593bd6a484e8ef5638ef89ab9e5.pdf)自 2021-04-30 施行。2026-12-17 通过网页工具逐字核对[教育部全文](https://hudong.moe.gov.cn/jyb_sjzl/sjzl_zcfg/zcfg_jyfl/202107/t20210730_547843.html)，所引片段与固定镜像 `lexifina/china-law@8cfb75cf/法律/教育法` 一致。[现行有效法律目录](https://www.samr.gov.cn/fgs/sjdt/art/2026/art_93a4fbac2ce14ab6baab60b0cd452ef4.html)截至 2026-08-28 列此版本。此后未检出新的修改或废止决定，[2026-11-06 修改十五部法律的决定](https://www.sh.msa.gov.cn/hsfg/content.jspx?cid=5FF7C5BF513041BEE0630B4F0AC65B5F)未涉及本法。
@@ -34855,6 +34939,64 @@ lake env lean CnLaw/Semantics/Administrative/Degree/Supervision.lean
 | 第80条 | 违法所得未明时已排除扰乱行为则两项均否定，零罚款也不能满足并罚 | `monetary_status` |
 
 第77条既有线索 `61ef340a68b7` 待复核，不能从单项禁考比较推出整体责任轻重。另核对[教育部令第33号所附《国家教育考试违规处理办法》](https://www.moe.gov.cn/jyb_xxgk/xxgk/zhengce/guizhang/202112/t20211206_585123.html)（2012年修正）第9条。成绩无效、停考范围与第79条的权限如何衔接，留待法学复核。未将规章条件写入本法，未处理治安管理处罚转介、刑责、工作人员处分、个案减免或合并执行。未认定新增缺陷。
+
+---
+
+## 教育法 · 教育经费的用途、核拨与归还
+
+[教育法](https://hudong.moe.gov.cn/jyb_sjzl/sjzl_zcfg/zcfg_jyfl/202107/t20210730_547843.html)（`cn_04_024`），2021 年 4 月 29 日第三次修正，[4 月 30 日施行](https://www.moe.gov.cn/jyb_xxgk/moe_1777/moe_1778/202104/t20210430_529302.html)。按同一笔资金核对各项事实。两类限期分别以个案中核定的期限为准。
+
+模块和定理前缀为 `CnLaw.Semantics.Administrative.Education.EducationFunds`。
+
+| 条文 | 法律判断 | 定理 |
+| --- | --- | --- |
+| 第61条 | 国家财政性教育经费、社会组织和个人对教育的捐赠必须用于教育，禁止挪用和克扣。 | `earmark_iff` |
+| 第71条第1款 | 违反国家有关规定且未按预算核拨，由同级人民政府限期核拨。依法处分直接责任人员还须情节严重。 | `allocation_iff`、`allocation_discipline_iff` |
+| 第71条第2款 | 违反国家财政制度、财务制度，挪用或克扣教育经费，上级机关责令限期归还。对直接责任人员依法处分，犯罪构成另核。 | `return_iff`、`diversion_consequences_iff` |
+| 第61、71条 | 即使教育捐赠被挪用，仍需认定制度违反。 | `gift_needs_separate_finding` |
+| 第71条第1、2款 | 预算核拨处分中的严重情节要求不移用于挪用、克扣。 | `severity_is_not_shared` |
+| 第71条第1、2款 | 分别核算两类记录。只计不晚于核查日且不晚于期限末日的有效金额，末日当天计入。 | `credit_entry`、`credit_empty`、`closing_day_counts`、`credit_excluded` |
+| 第71条第1、2款 | 入账顺序不改变逾期款的排除。已届期、账目完整且金额不足才能确认缺口，迟延补足不改变按期履行判断。 | `excluded_anywhere`、`shortfall_iff`、`late_payment_preserves_shortfall` |
+| 第61、71条 | 逐项核对用途、核拨、归还、处分和两项记账判断的法源。 | `funding_sources` |
+
+---
+
+## 教育法 · 向学校收费、举办学校与违规招生
+
+[教育法](https://hudong.moe.gov.cn/jyb_sjzl/sjzl_zcfg/zcfg_jyfl/202107/t20210730_547843.html)（`cn_04_024`）于 2021 年 4 月 29 日第三次修正，[修改决定](https://www.moe.gov.cn/jyb_xxgk/moe_1777/moe_1778/202104/t20210430_529302.html)自 4 月 30 日施行。固定一家学校或其他教育机构，各项违法事实分别核查。
+
+模块和定理前缀为 `CnLaw.Semantics.Administrative.Education.SchoolAdmissions`。条件区分成立、否定和待核。金额以分计。
+
+| 条文 | 法律判断 | 定理 |
+| --- | --- | --- |
+| 第74条 | 违反国家有关规定向学校或其他教育机构收取费用，由政府责令退还所收费用。 | `repayment_iff` |
+| 第75条 | 违规举办机构，教育行政部门或其他有关行政部门予以撤销。有违法所得的，没收违法所得。 | `revocation_iff`、`confiscation_iff` |
+| 第76条 | 违规招生时责令退回学生、退还所收费用，并给予机构警告。实际收费与否影响退费记录的核查。 | `admissions_iff`、`missing_action_iff`、`fee_record_matters` |
+| 第76条 | 退费金额按所收费用核对。可选罚款的上限为违法所得的 5 倍，不能直接用收费额替代违法所得。 | `refund_iff`、`fine_iff`、`wrong_base_changes_result` |
+| 第76条 | 情节严重时责令停止相关招生资格 1 年以上 3 年以下，直至撤销招生资格、吊销办学许可证。构成犯罪的依法追究刑事责任。 | `consequences_iff`、`suspension_iff` |
+| 第74至76条 | 分别核对三项行为的违法性、当事人是否为直接负责的主管人员或其他直接责任人员以及相应处分条件，逐一核对条号。 | `violations_independent`、`personnel_iff`、`personnel_negated`、`responsibility_sources` |
+
+---
+
+## 学校的手续、治理和法人资格
+
+依据[教育部公布的教育法](https://hudong.moe.gov.cn/jyb_sjzl/sjzl_zcfg/zcfg_jyfl/202107/t20210730_547843.html)第 28、31、32 条，采用 2021 年 4 月 29 日第三次修正、[4 月 30 日起施行](https://www.moe.gov.cn/jyb_xxgk/moe_1777/moe_1778/202104/t20210430_529302.html)的文本。按同一机构、同一事项核查。未查明的事实保留待定。
+
+模块和定理前缀为 `CnLaw.Semantics.Administrative.Education.SchoolStatus`。
+
+| 条文 | 法律判断 | 定理 |
+| --- | --- | --- |
+| 第28条 | 对设立、变更、终止中每一项应办手续核对是否漏办。 | `missing_iff`、`any_omission_iff` |
+| 第28条 | 注册属于必办事项时，办妥批准和备案也不能补足注册。 | `registration_still_needed` |
+| 第31条第1款 | 举办者按照国家有关规定确定管理体制。 | `management_iff` |
+| 第31条第2款 | 校长或主要行政负责人的中国国籍、境内定居和法定任职条件须同时具备，任命手续另核。 | `head_iff`、`appointment_iff` |
+| 第31条第3款 | 通过合规组织形式保障教职工参与民主管理和监督。 | `participation_iff` |
+| 第32条第1款 | 对适用事由，核对当日法人条件和截至查询日的发生情况，区分未发生和待核。 | `dated_route_iff`、`unresolved_route` |
+| 第32条第1款 | 只有适用的批准设立或登记注册才计入。登记当日计入，不能直接取较早日期。 | `acquisition_iff`、`registration_day` |
+| 第32条第2款 | 确定学校及其他教育机构在民事活动中依法享有权利、承担责任的适用范围。 | `civil_scope_iff` |
+| 第32条第3款 | 机构中的国有资产属于国家，资产性质要单独查明。 | `state_asset_iff` |
+| 第32条第4款 | 校办产业独立承担民事责任，须核实其性质和兴办关系。 | `industry_iff` |
+| 第28、31、32条 | 逐项固定模型所引法律、版本、条和款。 | `school_sources` |
 
 ---
 
@@ -52524,6 +52666,19 @@ protectedExit 的第二分量与第46条第3项补偿模型 capabilityPay 共用
    - 主体前提确认成立时，两模型在全部事由组合下输出相等（`bridge_refuse_equal_when_manager_established`），且成立与否定各有双充要（`bridge_aligned_established_iff`、`bridge_aligned_negated_iff`）。
    - 主体前提为否定时（`bridge_diverge_when_subject_negated`），劳动法侧因强克莱尼合取给否定而安全生产法侧模型保守给待核（全部 9 种事由组合均如此）；主体待核但两事由均否定时的分歧另有具体见证 `bridge_pending_subject_negated_grounds_diverge`。下游组合使用两套模型时须按上述条件核对映射前提，不可不加条件地把一套模型的输出替代另一套。
 
+## 七、跨法衔接：与《安全生产法》第 45 条现场防护用品模型的对照定理
+
+本专题在 `CnLaw.Semantics.Social.Labor.SafetyAndHygiene` 模块末尾新增 `CrossLawGearBridge` 段纯定理（另增一行对该模块所在命名空间的导入），对照《劳动法》（`cn_06_010`，版别键 `2018-12-29`）第 54 条既有模型与《安全生产法》（`cn_06_016`，版别键 `2021-09-01`）第 45 条第 1 款现场防护用品模型 `personalProtection`（位于既有模块 `SiteProtection`）。本段不修改两侧任何既有定义、法律模型或类型化投影，不新增投影、覆盖分片或生成文件。
+
+1. **对照输入映射（非同一概念断言）**：安法侧定理直接写既有模型调用 `personalProtection.expected u p s e`，其中 `u` 是该模型自带的适用前提 `scope`、`p` 是提供达标用品 `supplied`、`s` 是监督佩戴 `supervised`、`e` 是教育佩戴 `educated`。劳动法侧定理在既有 `art54GeneralProtectionCompliance` 的输入位置代入 `bridgeArt54GearFacts c p`，把 `c` 放入安全卫生条件槽 `conditionsProvided`、`p` 放入用品槽 `protectiveGearProvided`（该函数不读取另外两个体检字段，构造中固定为待核）。
+   - 这是为比较两套模型三值行为而设定的槽位对齐假设：**不宣称两法标准外延相同**。安法第 45 条写「符合国家标准或者行业标准的劳动防护用品」，劳动法第 54 条写「必要的劳动防护用品」与「符合国家规定的劳动安全卫生条件」；共同输入 `p` 只是对齐后的模型槽位，具体用品是否达标、是否必要仍分别由外部按各自法源认定。
+   - 门控结构差异同样显式保留：安法模型在 `u` 非 `.established` 时自带 `.undetermined` 门控；劳动法第 54 条一般防护函数本身不含适用主体门控参数（适用主体与条件由外部核定后传入）。桥接定理如实刻画这一差异而不强行抹平。
+2. **对照结论**：
+   - 函数体归约与单侧充要：`bridge_ws_art45_reduce` 与 `bridge_art54_general_reduce` 把两侧对照入口化简为显式条件/合取表达式；`bridge_ws_art45_established_iff` 与 `bridge_ws_art45_negated_iff` 给出安法第 45 条模型成立、否定的全称充要（否定端恰为适用前提确认且用品、监督、教育三项至少一项明确否定）；`bridge_art54_general_established_and_negated_iff` 给出劳动法一般防护成立与否定的双充要。
+   - 组合关系与蕴含边界：`bridge_both_general_established_iff` 证明两侧同时输出成立当且仅当五个被读取对齐槽位全部成立；`bridge_ws_established_imp_art54_general_when_conditions` 证明在劳动法侧条件槽 `c` 确认成立前提下，安法全程合规单向蕴含劳动法一般防护合规（非全域等价）。
+   - 可分离维度与口径分歧：`bridge_art45_supervision_gap_under_art54_compliance` 表明当 `u、p` 及劳动法条件槽均成立时，劳动法一般防护恒成立，而安法第 45 条输出否定恰取决于监督或教育至少一项明确否定（全部 9 种 `(s, e)` 组合）；`bridge_scope_unconfirmed_diverges_when_art54_compliant` 表明适用前提未确认时安法侧返回待核而劳动法一般防护仍可判成立，二者输出不等。
+   - 体检维度独立性：劳动法第 54 条「定期进行健康检查」仅针对从事有职业危害作业的劳动者，安法第 45 条 `personalProtection` 不建模体检。`bridge_art54_healthcheck_established_and_negated_iff` 在隔离体检两槽的对照输入上给出体检分量成立与否定的双充要，并与安法第 45 条四项全成立并置，说明用品与监督教育合规不能替代体检义务（安法侧同样另有其他条文规范职业健康，本桥不据此作跨条整体合规结论）。下游若同时调用两套模型，应按上述槽位映射与门控差异核对前提，不可把任一单侧输出无条件当作另一条的结论。
+
 ---
 
 ## 法律援助的通知辩护、申请与办案义务
@@ -57584,6 +57739,29 @@ lake env lean CnLaw/Semantics/Criminal/AntiTelecomFraud/AccountOpening.lean
 
 ---
 
+## 《刑法》第二百六十条之一：虐待被监护、看护人罪
+
+[《中华人民共和国刑法》](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html)（2023-12-29 修正，2024-03-01 施行，`cn_08_001`）第二百六十条之一：对未成年人、老年人、患病的人、残疾人等负有监护、看护职责的人虐待被监护、看护的人，情节恶劣的，处三年以下有期徒刑或者拘役。单位犯前款罪的，对单位判处罚金，并对其直接负责的主管人员和其他直接责任人员，依照前款的规定处罚。有第一款行为，同时构成其他犯罪的，依照处罚较重的规定定罪处罚。第四十五条有期徒刑期限、第九十九条“以上、以下、以内，包括本数”为有期徒刑月数核验的辅助法源。
+
+模块 `CnLaw.Semantics.Criminal.GeneralProvisions.AbuseOfPersonsUnderCareCrime` · 命名空间 `CnLaw.Semantics.CriminalAbuseOfPersonsUnderCare`。与同章其他条文不重复。
+
+| 条款 | 前提、结果与边界 | 证明 |
+| --- | --- | --- |
+| 第二百六十条之一第1款（构成要件） | 对未成年人、老年人、患病的人、残疾人等负有监护、看护职责的人 ∧ 虐待被监护、看护的人 ∧ 情节恶劣 → 构成要件成立。 | `art260_1_elements_iff`, `art260_1_elements_negated_iff`, `art260_1_elements_edges` |
+| 第1款有期徒刑幅度 | 三年以下为 6 至 36 个月（第45条六个月下限、第99条“以下”包括本数）；拘役不在本模型。 | `art260_1_fixed_term_bounds_iff`, `art260_1_fixed_term_bounds_negated_iff`, `art260_1_fixed_term_bounds_edges` |
+| 第二百六十条之一第2款（单位犯罪） | 单位 ∧ 犯第1款之罪 → 对单位判处罚金，并对其直接负责的主管人员和其他直接责任人员依照第1款处罚。 | `art260_1_unit_crime_iff`, `art260_1_unit_crime_negated_iff`, `art260_1_unit_crime_edges` |
+| 第二百六十条之一第3款（从一重规则） | 有第1款行为 ∧ 同时构成其他犯罪 → 依照处罚较重的规定定罪处罚；何者为较重的规定由外部核定。 | `art260_1_heavier_provision_rule_iff`, `art260_1_heavier_provision_rule_negated_iff`, `art260_1_heavier_provision_rule_edges` |
+
+**未纳入本模块。** “未成年人、老年人、患病的人、残疾人等”“负有监护、看护职责”“虐待”“情节恶劣”“单位”“直接负责的主管人员和其他直接责任人员”“同时构成其他犯罪”“处罚较重的规定”的认定，与第260条虐待罪及其他犯罪的竞合，罚金数额，拘役等主刑，自首立功、数罪并罚与宣告刑裁量，均由外部规范或事实核定。
+
+**适用说明。** 第1款构成要件由“负有监护、看护职责的人”“虐待被监护、看护的人”“情节恶劣”三项合取；第2款以“单位 ∧ 犯第1款之罪”为单位犯罪适用条件；第3款以“有第1款行为 ∧ 同时构成其他犯罪”为从一重规则的适用条件。有期徒刑月数依第45条与第99条核定（6–36）。所有模型均给出 `.established` 与 `.negated` 双充要刻画（#3066），二者合起来穷尽三值。以上不作为立法缺陷定性。
+
+**验证。** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.AbuseOfPersonsUnderCareCrime`；`python scripts/check_semantics_conformance.py --base origin/main`（本模块 0 项架构问题）；`python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/AbuseOfPersonsUnderCareCrime.lean --check-downstream`（生成 24 个候选：24 有效、0 无效；拦截 24/24，存活 0 个）。公开定理 `#print axioms` 仅依赖 `propext`、`Classical.choice`、`Quot.sound`。
+
+**法源引文核验。** 本模块全部引文逐字核对自 `corpus/national/cn_08_001/articles/第260条之一.md`、`第045条.md`、`第099条.md`；全国覆盖登记见 [`data/semantic_coverage/criminal-abuse-of-persons-under-care.json`](../data/semantic_coverage/criminal-abuse-of-persons-under-care.json)。
+
+---
+
 ## 《刑法》第二十七至二十九条：从犯、胁从犯与教唆犯的处罚边界
 
 [《中华人民共和国刑法》](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html)（2023-12-29 修正，2024-03-01 施行，`cn_08_001`）第二十七条至第二十九条：从犯的认定与“应当从轻、减轻处罚或者免除处罚”、胁从犯的“应当减轻处罚或者免除处罚”、教唆犯按共同犯罪中的作用处罚、教唆不满十八周岁的人犯罪应当从重，以及被教唆的人没有犯被教唆的罪时可以从轻或者减轻处罚。
@@ -57790,6 +57968,30 @@ lake env lean CnLaw/Semantics/Criminal/AntiTelecomFraud/AccountOpening.lean
 **验证。** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.ChildAbductionCrime`；`python scripts/check_semantics_conformance.py --base origin/main`（本模块 0 项架构问题）；`python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/ChildAbductionCrime.lean --check-downstream`（生成 24 个候选：24 有效、0 无效；拦截 24/24，存活 0 个）。公开定理 `#print axioms` 仅依赖 `propext`、`Classical.choice`、`Quot.sound`。
 
 **法源引文核验。** 本模块全部引文逐字核对自 `corpus/national/cn_08_001/articles/第262条.md`、`第045条.md`、`第099条.md`；全国覆盖登记见 [`data/semantic_coverage/criminal-child-abduction.json`](../data/semantic_coverage/criminal-child-abduction.json)。
+
+---
+
+## 《刑法》第二百四十四条之一：雇用童工从事危重劳动罪
+
+[《中华人民共和国刑法》](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html)（2023-12-29 修正，2024-03-01 施行，`cn_08_001`）第二百四十四条之一：违反劳动管理法规，雇用未满十六周岁的未成年人从事超强度体力劳动的，或者从事高空、井下作业的，或者在爆炸性、易燃性、放射性、毒害性等危险环境下从事劳动，情节严重的，对直接责任人员，处三年以下有期徒刑或者拘役，并处罚金；情节特别严重的，处三年以上七年以下有期徒刑，并处罚金。有前款行为，造成事故，又构成其他犯罪的，依照数罪并罚的规定处罚。第四十五条有期徒刑期限、第九十九条“以上、以下、以内，包括本数”为有期徒刑月数核验的辅助法源。
+
+模块 `CnLaw.Semantics.Criminal.GeneralProvisions.ChildLaborDangerousWorkCrime` · 命名空间 `CnLaw.Semantics.CriminalChildLaborDangerousWork`。与同章其他条文不重复。
+
+| 条款 | 前提、结果与边界 | 证明 |
+| --- | --- | --- |
+| 第二百四十四条之一第1款（构成要件） | 违反劳动管理法规 ∧ 雇用未满十六周岁的未成年人 ∧（超强度体力劳动 ∨ 高空作业 ∨ 井下作业 ∨ 在爆炸性、易燃性、放射性、毒害性等危险环境下从事劳动）∧ 情节严重 → 构成要件成立。 | `art244_1_elements_iff`, `art244_1_elements_negated_iff`, `art244_1_elements_edges` |
+| 第二百四十四条之一第1款（两档法定刑） | 构成要件成立且情节不特别严重 → 三年以下有期徒刑或者拘役；构成要件成立且情节特别严重 → 三年以上七年以下有期徒刑；两档互斥。 | `art244_1_penalty_tiers_iff`, `art244_1_penalty_tiers_negated_iff`, `art244_1_penalty_tiers_exclusive`, `art244_1_penalty_tiers_edges` |
+| 基本档有期徒刑幅度 | 三年以下为 6 至 36 个月（第45条六个月下限、第99条“以下”包括本数）。 | `art244_1_basic_fixed_term_bounds_iff`, `art244_1_basic_fixed_term_bounds_negated_iff`, `art244_1_basic_fixed_term_bounds_edges` |
+| 加重档有期徒刑幅度 | 三年以上七年以下为 36 至 84 个月（第99条“以上”“以下”包括本数）。 | `art244_1_aggravated_fixed_term_bounds_iff`, `art244_1_aggravated_fixed_term_bounds_negated_iff`, `art244_1_aggravated_fixed_term_bounds_edges` |
+| 第二百四十四条之一第2款（数罪并罚规则） | 有第1款行为 ∧ 造成事故 ∧ 又构成其他犯罪 → 依照数罪并罚的规定处罚。 | `art244_1_combined_punishment_rule_iff`, `art244_1_combined_punishment_rule_negated_iff`, `art244_1_combined_punishment_rule_edges` |
+
+**未纳入本模块。** “违反劳动管理法规”“未满十六周岁的未成年人”“超强度体力劳动”“高空、井下作业”“爆炸性、易燃性、放射性、毒害性等危险环境”“情节严重”“情节特别严重”“事故”“其他犯罪”的认定，“直接责任人员”的范围，与第244条强迫劳动罪及其他犯罪的竞合，拘役与罚金，自首立功、数罪并罚的具体刑期计算与宣告刑裁量，均由外部规范或事实核定。
+
+**适用说明。** 第244条之一第1款的四类危重劳动情形（超强度体力劳动、高空作业、井下作业、危险环境下劳动）并列择一，并与“违反劳动管理法规”“雇用未满十六周岁的未成年人”“情节严重”合取；“等”为开放列举，本模型不将其收窄；“情节特别严重”为加重档界限，两档互斥；第2款以“有第1款行为 ∧ 造成事故 ∧ 又构成其他犯罪”为数罪并罚规则的适用条件。有期徒刑月数依第45条与第99条核定（6–36 / 36–84）。所有模型均给出 `.established` 与 `.negated` 双充要刻画（#3066），二者合起来穷尽三值。以上不作为立法缺陷定性。
+
+**验证。** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.ChildLaborDangerousWorkCrime`；`python scripts/check_semantics_conformance.py --base origin/main`（本模块 0 项架构问题）；`python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/ChildLaborDangerousWorkCrime.lean --check-downstream`（生成 24 个候选：24 有效、0 无效；拦截 24/24，存活 0 个）。公开定理 `#print axioms` 仅依赖 `propext`、`Classical.choice`、`Quot.sound`。
+
+**法源引文核验。** 本模块全部引文逐字核对自 `corpus/national/cn_08_001/articles/第244条之一.md`、`第045条.md`、`第099条.md`；全国覆盖登记见 [`data/semantic_coverage/criminal-child-labor-dangerous-work.json`](../data/semantic_coverage/criminal-child-labor-dangerous-work.json)。
 
 ---
 
@@ -58066,6 +58268,33 @@ lake env lean CnLaw/Semantics/Criminal/AntiTelecomFraud/AccountOpening.lean
 **验证。** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.ExtremismDisruptingLawCrime`；`python scripts/check_semantics_conformance.py --base origin/main`（本模块 0 项架构问题）；`python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/ExtremismDisruptingLawCrime.lean --check-downstream`（生成 24 个候选：24 有效、0 无效；拦截 24/24，存活 0 个）。公开定理 `#print axioms` 仅依赖 `propext`、`Classical.choice`、`Quot.sound`。
 
 **法源引文核验。** 本模块全部引文逐字核对自 `corpus/national/cn_08_001/articles/第120条之四.md`、`第045条.md`、`第099条.md`；全国覆盖登记见 [`data/semantic_coverage/criminal-extremism-disrupting-law.json`](../data/semantic_coverage/criminal-extremism-disrupting-law.json)。
+
+---
+
+## 《刑法》第二百九十一条之一：投放虚假危险物质罪、编造、故意传播虚假恐怖信息罪、编造、故意传播虚假信息罪
+
+[《中华人民共和国刑法》](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html)（2023-12-29 修正，2024-03-01 施行，`cn_08_001`）第二百九十一条之一：投放虚假的爆炸性、毒害性、放射性、传染病病原体等物质，或者编造爆炸威胁、生化威胁、放射威胁等恐怖信息，或者明知是编造的恐怖信息而故意传播，严重扰乱社会秩序的，处五年以下有期徒刑、拘役或者管制；造成严重后果的，处五年以上有期徒刑。编造虚假的险情、疫情、灾情、警情，在信息网络或者其他媒体上传播，或者明知是上述虚假信息，故意在信息网络或者其他媒体上传播，严重扰乱社会秩序的，处三年以下有期徒刑、拘役或者管制；造成严重后果的，处三年以上七年以下有期徒刑。第四十五条有期徒刑期限、第九十九条“以上、以下、以内，包括本数”为有期徒刑月数核验的辅助法源。
+
+模块 `CnLaw.Semantics.Criminal.GeneralProvisions.FabricatedDangerousInformationCrime` · 命名空间 `CnLaw.Semantics.CriminalFabricatedDangerousInformation`。与同章其他条文不重复。
+
+| 条款 | 前提、结果与边界 | 证明 |
+| --- | --- | --- |
+| 第二百九十一条之一第1款（构成要件） | （投放虚假的爆炸性、毒害性、放射性、传染病病原体等物质 ∨ 编造爆炸威胁、生化威胁、放射威胁等恐怖信息 ∨ 明知是编造的恐怖信息而故意传播）∧ 严重扰乱社会秩序 → 构成要件成立。 | `art291_1_paragraph_one_elements_iff`, `art291_1_paragraph_one_elements_negated_iff`, `art291_1_paragraph_one_elements_edges` |
+| 第二百九十一条之一第1款（两档法定刑） | 构成要件成立且未造成严重后果 → 五年以下有期徒刑、拘役或者管制；构成要件成立且造成严重后果 → 五年以上有期徒刑；两档互斥。 | `art291_1_paragraph_one_penalty_tiers_iff`, `art291_1_paragraph_one_penalty_tiers_negated_iff`, `art291_1_paragraph_one_penalty_tiers_exclusive`, `art291_1_paragraph_one_penalty_tiers_edges` |
+| 第1款基本档有期徒刑幅度 | 五年以下为 6 至 60 个月（第45条六个月下限、第99条“以下”包括本数）。 | `art291_1_paragraph_one_basic_fixed_term_bounds_iff`, `art291_1_paragraph_one_basic_fixed_term_bounds_negated_iff`, `art291_1_paragraph_one_basic_fixed_term_bounds_edges` |
+| 第1款加重档有期徒刑幅度 | 五年以上为 60 至 180 个月（第45条十五年上限、第99条“以上”包括本数）。 | `art291_1_paragraph_one_aggravated_fixed_term_bounds_iff`, `art291_1_paragraph_one_aggravated_fixed_term_bounds_negated_iff`, `art291_1_paragraph_one_aggravated_fixed_term_bounds_edges` |
+| 第二百九十一条之一第2款（构成要件） | （编造虚假的险情、疫情、灾情、警情 ∧ 在信息网络或者其他媒体上传播）∨（明知是上述虚假信息 ∧ 在信息网络或者其他媒体上传播），并与严重扰乱社会秩序合取 → 构成要件成立。 | `art291_1_paragraph_two_elements_iff`, `art291_1_paragraph_two_elements_negated_iff`, `art291_1_paragraph_two_elements_edges` |
+| 第二百九十一条之一第2款（两档法定刑） | 构成要件成立且未造成严重后果 → 三年以下有期徒刑、拘役或者管制；构成要件成立且造成严重后果 → 三年以上七年以下有期徒刑；两档互斥。 | `art291_1_paragraph_two_penalty_tiers_iff`, `art291_1_paragraph_two_penalty_tiers_negated_iff`, `art291_1_paragraph_two_penalty_tiers_exclusive`, `art291_1_paragraph_two_penalty_tiers_edges` |
+| 第2款基本档有期徒刑幅度 | 三年以下为 6 至 36 个月（第45条六个月下限、第99条“以下”包括本数）。 | `art291_1_paragraph_two_basic_fixed_term_bounds_iff`, `art291_1_paragraph_two_basic_fixed_term_bounds_negated_iff`, `art291_1_paragraph_two_basic_fixed_term_bounds_edges` |
+| 第2款加重档有期徒刑幅度 | 三年以上七年以下为 36 至 84 个月（第99条“以上”“以下”包括本数）。 | `art291_1_paragraph_two_aggravated_fixed_term_bounds_iff`, `art291_1_paragraph_two_aggravated_fixed_term_bounds_negated_iff`, `art291_1_paragraph_two_aggravated_fixed_term_bounds_edges` |
+
+**未纳入本模块。** “虚假的爆炸性、毒害性、放射性、传染病病原体等物质”“爆炸威胁、生化威胁、放射威胁等恐怖信息”“故意传播”“严重扰乱社会秩序”“虚假的险情、疫情、灾情、警情”“在信息网络或者其他媒体上传播”“故意”“造成严重后果”的认定，与第291条、第293条等罪的竞合关系，拘役、管制等主刑，自首立功、数罪并罚与宣告刑裁量，均由外部规范或事实核定。
+
+**适用说明。** 第291条之一第1款的三种行为并列择一，第2款两支行为（编造后在信息网络或其他媒体传播；明知是虚假信息而在信息网络或其他媒体传播）并列择一且均以严重扰乱社会秩序为要件；第1款与第2款分别适用各自的法定刑档（第1款 5年以下 / 5年以上；第2款 3年以下 / 3–7年），以“造成严重后果”为界且互斥。有期徒刑月数依第45条与第99条核定（6–60 / 60–180 / 6–36 / 36–84）。所有模型均给出 `.established` 与 `.negated` 双充要刻画（#3066），二者合起来穷尽三值。以上不作为立法缺陷定性。
+
+**验证。** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.FabricatedDangerousInformationCrime`；`python scripts/check_semantics_conformance.py --base origin/main`（本模块 0 项架构问题）；`python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/FabricatedDangerousInformationCrime.lean --check-downstream`（生成 24 个候选：24 有效、0 无效；拦截 24/24，存活 0 个）。公开定理 `#print axioms` 仅依赖 `propext`、`Classical.choice`、`Quot.sound`。
+
+**法源引文核验。** 本模块全部引文逐字核对自 `corpus/national/cn_08_001/articles/第291条之一.md`、`第045条.md`、`第099条.md`；全国覆盖登记见 [`data/semantic_coverage/criminal-fabricated-dangerous-information.json`](../data/semantic_coverage/criminal-fabricated-dangerous-information.json)。
 
 ---
 
@@ -58455,6 +58684,31 @@ lake env lean CnLaw/Semantics/Criminal/AntiTelecomFraud/AccountOpening.lean
 
 ---
 
+## 《刑法》第一百六十九条之一：背信损害上市公司利益罪
+
+[《中华人民共和国刑法》](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html)（2023-12-29 修正，2024-03-01 施行，`cn_08_001`）第一百六十九条之一第一款：上市公司的董事、监事、高级管理人员违背对公司的忠实义务，利用职务便利，操纵上市公司从事下列行为之一，致使上市公司利益遭受重大损失的，处三年以下有期徒刑或者拘役，并处或者单处罚金；致使上市公司利益遭受特别重大损失的，处三年以上七年以下有期徒刑，并处罚金：（一）无偿向其他单位或者个人提供资金、商品、服务或者其他资产的；（二）以明显不公平的条件，提供或者接受资金、商品、服务或者其他资产的；（三）向明显不具有清偿能力的单位或者个人提供资金、商品、服务或者其他资产的；（四）为明显不具有清偿能力的单位或者个人提供担保，或者无正当理由为其他单位或者个人提供担保的；（五）无正当理由放弃债权、承担债务的；（六）采用其他方式损害上市公司利益的。第二款：上市公司的控股股东或者实际控制人，指使上市公司董事、监事、高级管理人员实施前款行为的，依照前款的规定处罚。第三款：犯前款罪的上市公司的控股股东或者实际控制人是单位的，对单位判处罚金，并对其直接负责的主管人员和其他直接责任人员，依照第一款的规定处罚。第四十五条有期徒刑期限、第九十九条“以上、以下、以内，包括本数”为有期徒刑月数核验的辅助法源。
+
+模块 `CnLaw.Semantics.Criminal.GeneralProvisions.ListedCompanyFiduciaryDutyCrime` · 命名空间 `CnLaw.Semantics.CriminalListedCompanyFiduciaryDuty`。与同章其他条文不重复。
+
+| 条款 | 前提、结果与边界 | 证明 |
+| --- | --- | --- |
+| 第一百六十九条之一第1款（构成要件） | 上市公司的董事、监事、高级管理人员 ∧ 违背对公司的忠实义务 ∧ 利用职务便利 ∧ 操纵上市公司 ∧（第（一）至（六）项行为之一）∧ 致使上市公司利益遭受重大损失 → 构成要件成立。 | `art169_1_elements_iff`, `art169_1_elements_negated_iff`, `art169_1_elements_edges` |
+| 第一百六十九条之一第1款（两档法定刑） | 构成要件成立且未致使特别重大损失 → 三年以下有期徒刑或者拘役，并处或者单处罚金；构成要件成立且致使特别重大损失 → 三年以上七年以下有期徒刑，并处罚金；两档互斥。 | `art169_1_penalty_tiers_iff`, `art169_1_penalty_tiers_negated_iff`, `art169_1_penalty_tiers_exclusive`, `art169_1_penalty_tiers_edges` |
+| 基本档有期徒刑幅度 | 三年以下为 6 至 36 个月（第45条六个月下限、第99条“以下”包括本数）。 | `art169_1_basic_fixed_term_bounds_iff`, `art169_1_basic_fixed_term_bounds_negated_iff`, `art169_1_basic_fixed_term_bounds_edges` |
+| 特别重大损失档有期徒刑幅度 | 三年以上七年以下为 36 至 84 个月（第99条“以上”“以下”包括本数）。 | `art169_1_aggravated_fixed_term_bounds_iff`, `art169_1_aggravated_fixed_term_bounds_negated_iff`, `art169_1_aggravated_fixed_term_bounds_edges` |
+| 第一百六十九条之一第2款（控股股东、实际控制人指使规则） | 上市公司的控股股东或者实际控制人 ∧ 指使上市公司董事、监事、高级管理人员 ∧ 实施第1款行为 → 依照第1款的规定处罚。 | `art169_2_controller_instigation_rule_iff`, `art169_2_controller_instigation_rule_negated_iff`, `art169_2_controller_instigation_rule_edges` |
+| 第一百六十九条之一第3款（单位犯罪规则） | 犯前款罪的上市公司的控股股东或者实际控制人是单位 ∧ 犯前款罪 → 对单位判处罚金，并对其直接负责的主管人员和其他直接责任人员，依照第1款的规定处罚。 | `art169_3_unit_crime_rule_iff`, `art169_3_unit_crime_rule_negated_iff`, `art169_3_unit_crime_rule_edges` |
+
+**未纳入本模块。** “上市公司的董事、监事、高级管理人员”“违背对公司的忠实义务”“利用职务便利”“操纵上市公司”第（一）至（六）项行为的认定、“重大损失”“特别重大损失”的认定，“控股股东”“实际控制人”“指使”“单位”“直接负责的主管人员和其他直接责任人员”的范围，罚金与拘役的适用，自首立功、数罪并罚与宣告刑裁量，均由外部规范或事实核定。
+
+**适用说明。** 第1款构成要件为六项合取，其中第（一）至（六）项行为为选择关系，第（六）项“采用其他方式损害上市公司利益”为兜底条款，本模型不将其收窄；两档法定刑互斥；有期徒刑月数依第45条与第99条核定（6–36 / 36–84）；第2款指使规则与第3款单位犯罪规则分别以第2款、第3款所列条件为触发条件。所有模型均给出 `.established` 与 `.negated` 双充要刻画（#3066），二者合起来穷尽三值。以上不作为立法缺陷定性。
+
+**验证。** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.ListedCompanyFiduciaryDutyCrime`；`python scripts/check_semantics_conformance.py --base origin/main`（本模块 0 项架构问题）；`python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/ListedCompanyFiduciaryDutyCrime.lean --check-downstream`（生成 24 个候选：24 有效、0 无效；拦截 24/24，存活 0 个）。公开定理 `#print axioms` 仅依赖 `propext`、`Classical.choice`、`Quot.sound`。
+
+**法源引文核验。** 本模块全部引文逐字核对自 `corpus/national/cn_08_001/articles/第169条之一.md`、`第045条.md`、`第099条.md`；全国覆盖登记见 [`data/semantic_coverage/criminal-listed-company-fiduciary-duty.json`](../data/semantic_coverage/criminal-listed-company-fiduciary-duty.json)。
+
+---
+
 ## 《刑法》第二百九十四条：组织、领导、参加黑社会性质组织罪等
 
 [《中华人民共和国刑法》](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html)（2023-12-29 修正，2024-03-01 施行，`cn_08_001`）第二百九十四条第一款：组织、领导黑社会性质的组织的，处七年以上有期徒刑，并处没收财产；积极参加的，处三年以上七年以下有期徒刑，可以并处罚金或者没收财产；其他参加的，处三年以下有期徒刑、拘役、管制或者剥夺政治权利，可以并处罚金。第二款：境外的黑社会组织的人员到中华人民共和国境内发展组织成员的，处三年以上十年以下有期徒刑。第三款：国家机关工作人员包庇黑社会性质的组织，或者纵容黑社会性质的组织进行违法犯罪活动的，处五年以下有期徒刑；情节严重的，处五年以上有期徒刑。第四款：犯前三款罪又有其他犯罪行为的，依照数罪并罚的规定处罚。第五款：黑社会性质的组织应当同时具备以下特征：（一）形成较稳定的犯罪组织，人数较多，有明确的组织者、领导者，骨干成员基本固定；（二）有组织地通过违法犯罪活动或者其他手段获取经济利益，具有一定的经济实力，以支持该组织的活动；（三）以暴力、威胁或者其他手段，有组织地多次进行违法犯罪活动，为非作恶，欺压、残害群众；（四）通过实施违法犯罪活动，或者利用国家工作人员的包庇或者纵容，称霸一方，在一定区域或者行业内，形成非法控制或者重大影响，严重破坏经济、社会生活秩序。第四十五条有期徒刑期限、第九十九条“以上、以下、以内，包括本数”为有期徒刑月数核验的辅助法源。
@@ -58582,6 +58836,33 @@ lake env lean CnLaw/Semantics/Criminal/AntiTelecomFraud/AccountOpening.lean
 **验证。** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.NonPublicCaseInformationLeakCrime`；`python scripts/check_semantics_conformance.py --base origin/main`（本模块 0 项架构问题）；`python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/NonPublicCaseInformationLeakCrime.lean --check-downstream`（生成 24 个候选：24 有效、0 无效；拦截 24/24，存活 0 个）。公开定理 `#print axioms` 仅依赖 `propext`、`Classical.choice`、`Quot.sound`。
 
 **法源引文核验。** 本模块全部引文逐字核对自 `corpus/national/cn_08_001/articles/第308条之一.md`、`第045条.md`、`第099条.md`；全国覆盖登记见 [`data/semantic_coverage/criminal-nonpublic-case-information-leak.json`](../data/semantic_coverage/criminal-nonpublic-case-information-leak.json)。
+
+---
+
+## 《刑法》第三百六十三条：制作、复制、出版、贩卖、传播淫秽物品牟利罪与为他人提供书号出版淫秽书刊罪
+
+[《中华人民共和国刑法》](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html)（2023-12-29 修正，2024-03-01 施行，`cn_08_001`）第三百六十三条第一款：以牟利为目的，制作、复制、出版、贩卖、传播淫秽物品的，处三年以下有期徒刑、拘役或者管制，并处罚金；情节严重的，处三年以上十年以下有期徒刑，并处罚金；情节特别严重的，处十年以上有期徒刑或者无期徒刑，并处罚金或者没收财产。第二款：为他人提供书号，出版淫秽书刊的，处三年以下有期徒刑、拘役或者管制，并处或者单处罚金；明知他人用于出版淫秽书刊而提供书号的，依照前款的规定处罚。第四十五条有期徒刑期限、第九十九条“以上、以下、以内，包括本数”为有期徒刑月数核验的辅助法源。
+
+模块 `CnLaw.Semantics.Criminal.GeneralProvisions.ObscenePublicationsCrimes` · 命名空间 `CnLaw.Semantics.CriminalObscenePublications`。与同章其他条文不重复。
+
+| 条款 | 前提、结果与边界 | 证明 |
+| --- | --- | --- |
+| 第三百六十三条第1款（构成要件） | 以牟利为目的 ∧（制作 ∨ 复制 ∨ 出版 ∨ 贩卖 ∨ 传播淫秽物品）→ 构成要件成立。 | `art363_1_elements_iff`, `art363_1_elements_negated_iff`, `art363_1_elements_edges` |
+| 第三百六十三条第1款（三档法定刑） | 构成要件成立且情节严重、情节特别严重均为否定 → 三年以下档；构成要件成立且情节严重成立、情节特别严重否定 → 三年以上十年以下档；构成要件成立且情节特别严重成立 → 十年以上有期徒刑或者无期徒刑档；三档互斥。 | `art363_1_penalty_tiers_iff`, `art363_1_penalty_tiers_negated_iff`, `art363_1_penalty_tiers_exclusive`, `art363_1_penalty_tiers_edges` |
+| 第1款基本档有期徒刑幅度 | 三年以下为 6 至 36 个月（第45条六个月下限、第99条“以下”包括本数）；拘役、管制与罚金不在本模型。 | `art363_1_basic_fixed_term_bounds_iff`, `art363_1_basic_fixed_term_bounds_negated_iff`, `art363_1_basic_fixed_term_bounds_edges` |
+| 第1款情节严重档有期徒刑幅度 | 三年以上十年以下为 36 至 120 个月（第99条“以上”“以下”包括本数）。 | `art363_1_serious_fixed_term_bounds_iff`, `art363_1_serious_fixed_term_bounds_negated_iff`, `art363_1_serious_fixed_term_bounds_edges` |
+| 第1款情节特别严重档有期徒刑幅度 | 十年以上为 120 至 180 个月（第99条“以上”包括本数、第45条有期徒刑十五年上限）；无期徒刑、罚金与没收财产不在本模型。 | `art363_1_especially_serious_fixed_term_bounds_iff`, `art363_1_especially_serious_fixed_term_bounds_negated_iff`, `art363_1_especially_serious_fixed_term_bounds_edges` |
+| 第三百六十三条第2款前段（构成要件） | 为他人提供书号 ∧ 出版淫秽书刊 → 构成要件成立。 | `art363_2_providing_book_number_elements_iff`, `art363_2_providing_book_number_elements_negated_iff`, `art363_2_providing_book_number_elements_edges` |
+| 第2款前段有期徒刑幅度 | 三年以下为 6 至 36 个月（第45条六个月下限、第99条“以下”包括本数）；拘役、管制与罚金不在本模型。 | `art363_2_providing_book_number_fixed_term_bounds_iff`, `art363_2_providing_book_number_fixed_term_bounds_negated_iff`, `art363_2_providing_book_number_fixed_term_bounds_edges` |
+| 第三百六十三条第2款后段（转致规则） | 明知他人用于出版淫秽书刊 ∧ 提供书号 → 依照第1款的规定处罚。 | `art363_2_knowing_provision_rule_iff`, `art363_2_knowing_provision_rule_negated_iff`, `art363_2_knowing_provision_rule_edges` |
+
+**未纳入本模块。** “淫秽物品”“书号”“牟利目的”“制作、复制、出版、贩卖、传播”“情节严重”“情节特别严重”“为他人提供书号”“出版淫秽书刊”的认定，拘役、管制、罚金、没收财产与无期徒刑，自首立功、数罪并罚与宣告刑裁量，均由外部规范或事实核定。
+
+**适用说明。** 第363条第1款构成要件为“以牟利为目的 ∧（制作 ∨ 复制 ∨ 出版 ∨ 贩卖 ∨ 传播淫秽物品）”，三档法定刑按情节特别严重 → 情节严重 → 基本档排他划分；第2款前段构成要件为“为他人提供书号 ∧ 出版淫秽书刊”，有期徒刑月数为 6–36；第2款后段以“明知他人用于出版淫秽书刊 ∧ 提供书号”为适用条件，依照第1款的规定处罚（本模型不展开第1款各档量刑）；有期徒刑月数依第45条与第99条核定（6–36、36–120、120–180）。所有模型均给出 `.established` 与 `.negated` 双充要刻画（#3066），二者合起来穷尽三值。以上不作为立法缺陷定性。
+
+**验证。** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.ObscenePublicationsCrimes`；`python scripts/check_semantics_conformance.py --base origin/main`（本模块 0 项架构问题）；`python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/ObscenePublicationsCrimes.lean --check-downstream`（生成 24 个候选：24 有效、0 无效；拦截 24/24，存活 0 个）。公开定理 `#print axioms` 仅依赖 `propext`、`Classical.choice`、`Quot.sound`。
+
+**法源引文核验。** 本模块全部引文逐字核对自 `corpus/national/cn_08_001/articles/第363条.md`、`第045条.md`、`第099条.md`；全国覆盖登记见 [`data/semantic_coverage/criminal-obscene-publications.json`](../data/semantic_coverage/criminal-obscene-publications.json)。
 
 ---
 
@@ -58785,6 +59066,33 @@ lake env lean CnLaw/Semantics/Criminal/AntiTelecomFraud/AccountOpening.lean
 [CriminalPrincipalScope.lean](../CnLaw/Semantics/Criminal/GeneralProvisions/CriminalPrincipalScope.lean) 处理同一案件中已认定的事实。人数按人去重。第25条要求二人以上共同故意犯罪。共同过失排除在外，应负刑事责任的各按所犯罪行分别处罚。第26条第2款的集团认定另查三人以上、为共同实施犯罪而组成、组织较为固定三个条件。
 
 第26条第1、3、4款由 `classify` 和 `scope` 实现。组织、领导该犯罪集团进行犯罪活动的首要分子按集团所犯全部罪行处罚。该身份由外部认定，不能仅凭第97条所涉聚众犯罪中的首要分子身份或指挥某一罪行推定。其余在共同犯罪中起主要作用者按参与、组织、指挥的罪行并集处罚。各表均以犯罪事实编号，成员个人另犯之罪不自动进入集团表。`scope_iff` 按成员关系刻画去重结果，`empty_iff` 覆盖空输入及不适用分支。空表只表示本条未列出罪行，不推断无罪或免罚。
+
+---
+
+## 《刑法》第三百一十七条：组织越狱罪、暴动越狱罪、聚众持械劫狱罪
+
+[《中华人民共和国刑法》](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html)（2023-12-29 修正，2024-03-01 施行，`cn_08_001`）第三百一十七条第一款：组织越狱的首要分子和积极参加的，处五年以上有期徒刑；其他参加的，处五年以下有期徒刑或者拘役。第二款：暴动越狱或者聚众持械劫狱的首要分子和积极参加的，处十年以上有期徒刑或者无期徒刑；情节特别严重的，处死刑；其他参加的，处三年以上十年以下有期徒刑。第四十五条有期徒刑期限、第九十九条“以上、以下、以内，包括本数”为有期徒刑月数核验的辅助法源。
+
+模块 `CnLaw.Semantics.Criminal.GeneralProvisions.PrisonEscapeCrimes` · 命名空间 `CnLaw.Semantics.CriminalPrisonEscape`。与同章其他条文不重复。
+
+| 条款 | 前提、结果与边界 | 证明 |
+| --- | --- | --- |
+| 第三百一十七条第1款（构成要件） | 组织越狱 ∧（首要分子 ∨ 积极参加的 ∨ 其他参加的）→ 组织越狱罪构成要件成立。 | `art317_1_elements_iff`, `art317_1_elements_negated_iff`, `art317_1_elements_edges` |
+| 第三百一十七条第1款（两档法定刑） | 组织越狱 ∧（首要分子 ∨ 积极参加的）→ 处五年以上有期徒刑；组织越狱 ∧ 首要分子否定 ∧ 积极参加的否定 ∧ 其他参加的 → 处五年以下有期徒刑或者拘役；两档互斥。 | `art317_1_penalty_tiers_iff`, `art317_1_penalty_tiers_negated_iff`, `art317_1_penalty_tiers_exclusive`, `art317_1_penalty_tiers_edges` |
+| 第1款首要分子和积极参加的档有期徒刑幅度 | 五年以上为 60 至 180 个月（第99条“以上”包括本数、第45条有期徒刑十五年上限）。 | `art317_1_principal_active_fixed_term_bounds_iff`, `art317_1_principal_active_fixed_term_bounds_negated_iff`, `art317_1_principal_active_fixed_term_bounds_edges` |
+| 第1款其他参加的档有期徒刑幅度 | 五年以下为 6 至 60 个月（第45条六个月下限、第99条“以下”包括本数）；拘役不在本模型。 | `art317_1_other_participant_fixed_term_bounds_iff`, `art317_1_other_participant_fixed_term_bounds_negated_iff`, `art317_1_other_participant_fixed_term_bounds_edges` |
+| 第三百一十七条第2款（构成要件） | （暴动越狱 ∨ 聚众持械劫狱）∧（首要分子 ∨ 积极参加的 ∨ 其他参加的）→ 暴动越狱罪、聚众持械劫狱罪构成要件成立。 | `art317_2_elements_iff`, `art317_2_elements_negated_iff`, `art317_2_elements_edges` |
+| 第三百一十七条第2款（三档法定刑） | （暴动越狱 ∨ 聚众持械劫狱）∧（首要分子 ∨ 积极参加的）∧ 情节特别严重否定 → 处十年以上有期徒刑或者无期徒刑；（暴动越狱 ∨ 聚众持械劫狱）∧（首要分子 ∨ 积极参加的）∧ 情节特别严重 → 处死刑；（暴动越狱 ∨ 聚众持械劫狱）∧ 首要分子否定 ∧ 积极参加的否定 ∧ 其他参加的 → 处三年以上十年以下有期徒刑；三档互斥。 | `art317_2_penalty_tiers_iff`, `art317_2_penalty_tiers_negated_iff`, `art317_2_penalty_tiers_exclusive`, `art317_2_penalty_tiers_edges` |
+| 第2款首要分子和积极参加的档有期徒刑幅度 | 十年以上为 120 至 180 个月（第99条“以上”包括本数、第45条有期徒刑十五年上限）；无期徒刑不在本模型。 | `art317_2_principal_active_fixed_term_bounds_iff`, `art317_2_principal_active_fixed_term_bounds_negated_iff`, `art317_2_principal_active_fixed_term_bounds_edges` |
+| 第2款其他参加的档有期徒刑幅度 | 三年以上十年以下为 36 至 120 个月（第99条“以上”“以下”包括本数）。 | `art317_2_other_participant_fixed_term_bounds_iff`, `art317_2_other_participant_fixed_term_bounds_negated_iff`, `art317_2_other_participant_fixed_term_bounds_edges` |
+
+**未纳入本模块。** “组织越狱”“暴动越狱”“聚众持械劫狱”“首要分子”“积极参加的”“其他参加的”“情节特别严重”的认定，无期徒刑、死刑与拘役，附加刑，自首立功、数罪并罚与宣告刑裁量，均由外部规范或事实核定。
+
+**适用说明。** 第317条第1款构成要件为“组织越狱 ∧（首要分子 ∨ 积极参加的 ∨ 其他参加的）”，两档法定刑为“首要分子和积极参加的 → 五年以上有期徒刑”与“其他参加的 → 五年以下有期徒刑或者拘役”（其他参加的指首要分子和积极参加的以外的参加者）；第2款构成要件为“（暴动越狱 ∨ 聚众持械劫狱）∧（首要分子 ∨ 积极参加的 ∨ 其他参加的）”，三档法定刑为“首要分子和积极参加的 → 十年以上有期徒刑或者无期徒刑”“首要分子和积极参加的且情节特别严重的 → 死刑”“其他参加的 → 三年以上十年以下有期徒刑”（情节特别严重的按体系位置限于前段首要分子和积极参加的）；有期徒刑月数依第45条与第99条核定（60–180、6–60、120–180、36–120）。所有模型均给出 `.established` 与 `.negated` 双充要刻画（#3066），二者合起来穷尽三值。以上不作为立法缺陷定性。
+
+**验证。** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.PrisonEscapeCrimes`；`python scripts/check_semantics_conformance.py --base origin/main`（本模块 0 项架构问题）；`python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/PrisonEscapeCrimes.lean --check-downstream`（生成 24 个候选：24 有效、0 无效；拦截 24/24，存活 0 个）。公开定理 `#print axioms` 仅依赖 `propext`、`Classical.choice`、`Quot.sound`。
+
+**法源引文核验。** 本模块全部引文逐字核对自 `corpus/national/cn_08_001/articles/第317条.md`、`第045条.md`、`第099条.md`；全国覆盖登记见 [`data/semantic_coverage/criminal-prison-escape-crimes.json`](../data/semantic_coverage/criminal-prison-escape-crimes.json)。
 
 ---
 
