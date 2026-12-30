@@ -4,13 +4,10 @@ import CnLaw.Kernel.Syntax.Tree.Nominal
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.Syntax.Model.ScopedMembers
 import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Kernel.Syntax.Tree.Corpus
 import CnLaw.Generated.Corpus.Constitution
-import CnLaw.Kernel.Syntax.Tree.Audit
-import CnLaw.Kernel.Syntax.Tree.Operations
-import CnLaw.Kernel.Syntax.Tree.Powers
-import CnLaw.Kernel.Syntax.Tree.Threshold
 
 namespace CnLaw.Semantics.Constitution.Personnel
 open CnLaw.Organization CnLaw.Syntax
@@ -204,20 +201,20 @@ inductive RemovalOperand where
   | position (office : Office)
 
 open CnLaw.Semantics.OrganizationAuthority CnLaw.Syntax
-open CnLaw.Semantics.Constitution.GeneralPrinciple (article1)
 
-/-- The country is the selected subject of the founding sentence.
-The office vocabulary alone cannot assign it an identity. -/
+/-- Read the source of the exported state term cited by Article 1. -/
 private def countrySubject : Option CnLaw.Objects.ObjectId := do
-  let db ← ((CnLaw.Syntax.Static.Corpus.registryFor CnLaw.Generated.Corpus.Constitution.archive CnLaw.Semantics.Constitution.articlePreparedWindows.referenceFor?) [article1]).toOption
-  let s ← (db.atEdition (article1.key `stateNature) .amended2018).toOption
-  let h ← (Static.query s `stateNature.subject).toOption
-  h.cursor.objectId.toOption
+  let source := CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble
+  let db ← (Static.Corpus.registryFor CnLaw.Generated.Corpus.Constitution.archive
+    CnLaw.Semantics.Constitution.articlePreparedWindows.referenceFor? [source]).toOption
+  let selected ← (db.atEdition (source.key `paragraph5sentence1_1982) .amended2018).toOption
+  let term ← (selected.term `paragraph5sentence1_1982.prcTerm).toOption
+  term.origin.objectId.toOption
 
 @[legal_auxiliary "用具名机关身份检验职务所属，不决定罢免行为是否发生"]
 def officeBody (office : Office) : CnLaw.Objects.ObjectId :=
   match office with
-  | .president | .vicePresident => countrySubject.get (by decide +kernel)
+  | .president | .vicePresident => countrySubject.get (by rfl)
   | .premier | .vicePremier | .stateCouncillor | .minister | .commissionDirector
   | .auditorGeneral | .secretaryGeneral => stateCouncilOrgId
   | .militaryChair | .militaryMember => centralMilitaryCommissionOrgId

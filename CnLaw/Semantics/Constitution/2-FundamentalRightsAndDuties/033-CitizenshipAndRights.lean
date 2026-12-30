@@ -155,6 +155,7 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivatePropert
 import CnLaw.Kernel.Syntax.Tree.Predication
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Tree.Qualification
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«033-CitizenshipAndRights»
@@ -189,7 +190,7 @@ open CnLaw CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects
 open CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.CitizenshipAndRights
 
-private def inputs33 := [GeneralPrinciple.article1,EthnicRelations.article4,RuleOfLaw.article5,PrivateProperty.article13,article33]
+private def inputs33 := [Preamble.Paragraph05.preamble,GeneralPrinciple.article1,EthnicRelations.article4,RuleOfLaw.article5,PrivateProperty.article13,article33]
 private def id33 (n : String) : ObjectId := ⟨"cn.constitution.art33." ++ n⟩
 private def state : ObjectId := ⟨"cn-prc"⟩
 private def citizen : ObjectId := ⟨"cn.constitution.citizen"⟩
@@ -203,9 +204,14 @@ private def identityFrom33 (articles : List (Article Edition Label Bindings)) (o
   let s ← (db.atEdition (article33.key owner) edition).toOption
   let hit ← (query s field).toOption
   hit.cursor.objectId.toOption
--- The two occurrences resolve the same Article1 term; unrelated Articles4/5/13
--- are not needed to authenticate either of these two precise identity reads.
-private def identity33 := identityFrom33 [GeneralPrinciple.article1,article33]
+-- Both mentions use the Article 1 term and its actual Preamble origin;
+-- unrelated Articles 4/5/13 are not needed for these precise identity reads.
+private def identity33 := identityFrom33 [Preamble.Paragraph05.preamble,GeneralPrinciple.article1,article33]
+-- Missing the authority's first source must not manufacture an identity.
+#guard (identityFrom33 [GeneralPrinciple.article1,article33]
+  `equalBeforeLaw `equalBeforeLaw.citizenshipCountry .enacted1982).isNone
+#guard (identityFrom33 [GeneralPrinciple.article1,article33]
+  `defineCitizenship `defineCitizenship.citizenshipState .enacted1982).isNone
 private theorem citizenshipCountryExact33 : identity33 `equalBeforeLaw `equalBeforeLaw.citizenshipCountry .enacted1982 = some state := by decide +kernel
 private theorem citizenshipStateExact33 : identity33 `defineCitizenship `defineCitizenship.citizenshipState .enacted1982 = some state := by decide +kernel
 example : identity33 `equalBeforeLaw `equalBeforeLaw.citizenshipCountry .enacted1982 =

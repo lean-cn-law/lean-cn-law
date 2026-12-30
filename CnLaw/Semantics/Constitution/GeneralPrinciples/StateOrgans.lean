@@ -12,6 +12,10 @@ import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization
 import CnLaw.Semantics.Shared.ActionVocabulary
 
+import CnLaw.Kernel.Syntax.Tree.Corpus
+import CnLaw.Kernel.Syntax.Tree.Nominal
+import CnLaw.Generated.Corpus.Constitution
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»
 
@@ -29,18 +33,18 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
 
 open CnLaw.TemporalValidity (Day ProvisionWindow)
 
-/-- The legacy identity is read from the selected occurrence in the article's
-static program, not from an eagerly generated declaration or a second identity. -/
+/-- Read the Article 1 occurrence through the normal edition-selected
+registry. Its first source is the actual Preamble export; no local payload
+or duplicate identity is required. -/
 private def communistPartyIdentity : Option ObjectId := do
   let a := CnLaw.Semantics.Constitution.GeneralPrinciple.article1
-  let [s] := a.sentences.filter (·.owner == `partyLeadership) | none
-  let ordinal ← a.domain.ordinal? .amended2018
-  guard (s.scope.contains ordinal)
-  let rows ← (CnLaw.Syntax.Static.realize s.rows ordinal).toOption
-  let [row] := rows.filter (·.names.contains `partyLeadership.party) | none
-  let bindings ← row.value
-  let [bound] := bindings | none
-  bound.identity
+  let first := CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble
+  let db ← (CnLaw.Syntax.Static.Corpus.registryFor
+    CnLaw.Generated.Corpus.Constitution.archive
+    CnLaw.Semantics.Constitution.articlePreparedWindows.referenceFor? [first,a]).toOption
+  let s ← (db.atEdition (a.key `partyLeadership) .amended2018).toOption
+  let hit ← (CnLaw.Syntax.Static.query s `partyLeadership.party).toOption
+  hit.cursor.objectId.toOption
 
 /-- 旧调用沿用第一条正式树登记的组织身份。 -/
 @[legal_auxiliary "Compatibility projection of the article's registered identity",

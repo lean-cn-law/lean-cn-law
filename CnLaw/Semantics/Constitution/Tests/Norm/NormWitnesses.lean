@@ -2059,3 +2059,23 @@ def firstItemBasisBindingReview (model : CnLaw.LegalModel (CnLaw.Objects.ObjectI
 
 end CnLaw.Semantics.Constitution.CouncilFunctions
 end
+
+-- Check the two national offices against the original term and exclude the premier.
+open CnLaw.Syntax CnLaw.Semantics.Constitution in
+#guard (show Option Bool from do
+  let owner := Preamble.Paragraph05.preamble
+  let db ← (Static.Corpus.registryFor CnLaw.Generated.Corpus.Constitution.archive
+    articlePreparedWindows.referenceFor? [owner]).toOption
+  let selected ← (db.atEdition (owner.key `paragraph5sentence1_1982) .amended2018).toOption
+  let term ← (selected.term `paragraph5sentence1_1982.prcTerm).toOption
+  let country ← term.origin.objectId.toOption
+  return country == ⟨"cn-prc"⟩ &&
+    Personnel.officeBody .president == country &&
+    Personnel.officeBody .vicePresident == country &&
+    Personnel.officeBody .premier != country).getD false
+
+#print axioms CnLaw.Semantics.Constitution.Personnel.officeBody
+#print axioms CnLaw.Semantics.Constitution.CongressRemoval.current
+#print axioms CnLaw.Semantics.Constitution.Personnel.selectionForOffice
+#print axioms CnLaw.Semantics.Constitution.Personnel.removalForOffice
+#print axioms CnLaw.Semantics.Constitution.Personnel.Power.nominationEvidence

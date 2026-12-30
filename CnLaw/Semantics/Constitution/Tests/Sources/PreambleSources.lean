@@ -786,6 +786,28 @@ private def firstTermSourcesAt (e : Edition) : Option Bool := do
   let .error .missingEvidence := actual.cursor.objectReference | return false
   return true) == some true
 
+-- The party leadership occurrence was added in 2018; its identity is
+-- inherited from the actual Preamble first source, not a local payload.
+#guard (show Option Bool from do
+  let db ← registry.toOption
+  let key := article1.key `partyLeadership
+  guard ((db.atEdition key .amended2004).toOption.isNone)
+  let selected ← (db.atEdition key .amended2018).toOption
+  let actual ← (query selected `partyLeadership.party).toOption
+  let citation ← (actual.cursor.resolve `paragraph5sentence1_1982.cpcTerm).toOption
+  guard (actual.cursor.node.row.value.isNone && actual.cursor.spelling == "中国共产党" &&
+    citation.targetKey == bodyKey `paragraph5sentence1_1982 && citation.target.ref == selected.ref &&
+    citation.target.record.site.source.provision.article == ArticleId.body &&
+    citation.target.record.site.address == .sentence "5" 1 [] &&
+    citation.origin.objectId.toOption == some ⟨"cn-cpc"⟩ &&
+    actual.cursor.objectId.toOption == some ⟨"cn-cpc"⟩)
+  let missing ← (registryFor [article1]).toOption
+  let without ← (missing.atEdition key .amended2018).toOption
+  let unresolved ← (query without `partyLeadership.party).toOption
+  let .error .missingEvidence := unresolved.cursor.resolve `paragraph5sentence1_1982.cpcTerm | return false
+  let .error .missingEvidence := unresolved.cursor.objectReference | return false
+  return true) == some true
+
 -- A stable identity may outlive the sentence where it was first introduced.
 -- Its old source must not be presented as current evidence.
 private def durableTermSourcesAt (e : Edition) : Option Bool := do
