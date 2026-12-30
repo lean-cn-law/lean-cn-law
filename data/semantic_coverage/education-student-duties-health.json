@@ -1,0 +1,92 @@
+[
+  {
+    "law_id": "cn_04_024",
+    "article": "44",
+    "module": "CnLaw.Semantics.Administrative.Education.StudentDutiesAndHealth",
+    "theorem": "CnLaw.Semantics.Administrative.Education.StudentDutiesAndHealth.law_gap"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "44",
+    "module": "CnLaw.Semantics.Administrative.Education.StudentDutiesAndHealth",
+    "theorem": "CnLaw.Semantics.Administrative.Education.StudentDutiesAndHealth.conduct_gap"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "44",
+    "module": "CnLaw.Semantics.Administrative.Education.StudentDutiesAndHealth",
+    "theorem": "CnLaw.Semantics.Administrative.Education.StudentDutiesAndHealth.study_gap"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "44",
+    "module": "CnLaw.Semantics.Administrative.Education.StudentDutiesAndHealth",
+    "theorem": "CnLaw.Semantics.Administrative.Education.StudentDutiesAndHealth.optional_task"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "44",
+    "module": "CnLaw.Semantics.Administrative.Education.StudentDutiesAndHealth",
+    "theorem": "CnLaw.Semantics.Administrative.Education.StudentDutiesAndHealth.local_rule_gap"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "44",
+    "module": "CnLaw.Semantics.Administrative.Education.StudentDutiesAndHealth",
+    "theorem": "CnLaw.Semantics.Administrative.Education.StudentDutiesAndHealth.other_institution"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "45",
+    "module": "CnLaw.Semantics.Administrative.Education.StudentDutiesAndHealth",
+    "theorem": "CnLaw.Semantics.Administrative.Education.StudentDutiesAndHealth.health_actors"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "45",
+    "module": "CnLaw.Semantics.Administrative.Education.StudentDutiesAndHealth",
+    "theorem": "CnLaw.Semantics.Administrative.Education.StudentDutiesAndHealth.facility_gap"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "45",
+    "module": "CnLaw.Semantics.Administrative.Education.StudentDutiesAndHealth",
+    "theorem": "CnLaw.Semantics.Administrative.Education.StudentDutiesAndHealth.protection_gap"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "45",
+    "module": "CnLaw.Semantics.Administrative.Education.StudentDutiesAndHealth",
+    "theorem": "CnLaw.Semantics.Administrative.Education.StudentDutiesAndHealth.facilities_do_not_replace_protection"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "44",
+    "module": "CnLaw.Semantics.Administrative.Education.StudentDutiesAndHealth",
+    "theorem": "CnLaw.Semantics.Administrative.Education.StudentDutiesAndHealth.independent_obligations"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "46",
+    "module": "CnLaw.Semantics.Administrative.Education.StudentDutiesAndHealth",
+    "theorem": "CnLaw.Semantics.Administrative.Education.StudentDutiesAndHealth.environment_scope"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "46",
+    "module": "CnLaw.Semantics.Administrative.Education.StudentDutiesAndHealth",
+    "theorem": "CnLaw.Semantics.Administrative.Education.StudentDutiesAndHealth.environment_gap"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "46",
+    "module": "CnLaw.Semantics.Administrative.Education.StudentDutiesAndHealth",
+    "theorem": "CnLaw.Semantics.Administrative.Education.StudentDutiesAndHealth.individual_responsibility"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "44",
+    "module": "CnLaw.Semantics.Administrative.Education.StudentDutiesAndHealth",
+    "theorem": "CnLaw.Semantics.Administrative.Education.StudentDutiesAndHealth.student_sources"
+  }
+]
