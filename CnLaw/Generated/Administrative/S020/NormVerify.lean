@@ -4,6 +4,7 @@ import CnLawNormVerify.Adapter
 import CnLaw.Semantics.Administrative.Teachers.Protection
 import CnLaw.Semantics.Administrative.Teachers.QualificationReview
 import CnLaw.Semantics.Administrative.Teachers.RightsDuties
+import CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport
 import CnLawNational.N.Administrative.S020
 import CnLawNational.S.Administrative.S020
 
@@ -27,6 +28,32 @@ def NormSemanticsPilot.snapshot_cn_04_020 : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_04_020","2009-08-27",7,0,"1.5","（五）对学校教育教学、管理工作和教育行政部门的工作提出意见和建议，通过教职工代表大会或者其他形式，参与学校的民主管理；"],"owners":["CnLaw.Semantics.Administrative.Teachers.RightsDuties"],"spans":[[3,58]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_04_020","2009-08-27",7,0,"1.6","（六）参加进修或者其他方式的培训。"],"owners":["CnLaw.Semantics.Administrative.Teachers.RightsDuties"],"spans":[[3,16]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_020","2009-08-27",8,0,"1","教师应当履行下列义务："],"owners":["CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport"],"spans":[[0,11]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_020","2009-08-27",8,0,"1.1","（一）遵守宪法、法律和职业道德，为人师表；"],"owners":["CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport"],"spans":[[3,20]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_020","2009-08-27",8,0,"1.2","（二）贯彻国家的教育方针，遵守规章制度，执行学校的教学计划，履行教师聘约，完成教育教学工作任务；"],"owners":["CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport"],"spans":[[3,47]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_020","2009-08-27",8,0,"1.3","（三）对学生进行宪法所确定的基本原则的教育和爱国主义、民族团结的教育，法制教育以及思想品德、文化、科学技术教育，组织、带领学生开展有益的社会活动；"],"owners":["CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport"],"spans":[[3,72]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_020","2009-08-27",8,0,"1.4","（四）关心、爱护全体学生，尊重学生人格，促进学生在品德、智力、体质等方面全面发展；"],"owners":["CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport"],"spans":[[3,40]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_020","2009-08-27",8,0,"1.5","（五）制止有害于学生的行为或者其他侵犯学生合法权益的行为，批评和抵制有害于学生健康成长的现象；"],"owners":["CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport"],"spans":[[3,46]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_020","2009-08-27",8,0,"1.6","（六）不断提高思想政治觉悟和教育教学业务水平。"],"owners":["CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport"],"spans":[[3,22]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_020","2009-08-27",9,0,"1","为保障教师完成教育教学任务，各级人民政府、教育行政部门、有关部门、学校和其他教育机构应当履行下列职责："],"owners":["CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport"],"spans":[[0,51]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_020","2009-08-27",9,0,"1","各级人民政府、教育行政部门、有关部门、学校和其他教育机构应当履行下列职责："],"owners":["CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport"],"spans":[[0,37]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_020","2009-08-27",9,0,"1.1","（一）提供符合国家安全标准的教育教学设施和设备；"],"owners":["CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport"],"spans":[[3,23]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_020","2009-08-27",9,0,"1.2","（二）提供必需的图书、资料及其他教育教学用品；"],"owners":["CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport"],"spans":[[3,22]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_020","2009-08-27",9,0,"1.3","（三）对教师在教育教学、科学研究中的创造性工作给以鼓励和帮助；"],"owners":["CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport"],"spans":[[3,30]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_020","2009-08-27",9,0,"1.4","（四）支持教师制止有害于学生的行为或者其他侵犯学生合法权益的行为。"],"owners":["CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport"],"spans":[[3,32]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_04_020","2009-08-27",10,0,"1","国家实行教师资格制度。"],"owners":["CnLaw.Semantics.Administrative.Teachers.QualificationReview"],"spans":[[0,10]],"unmappedClauses":[]}
 
@@ -452,4 +479,100 @@ def NormSemanticsPilot.snapshot_cn_04_020 : CnLawNormVerify.Snapshot :=
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Teachers.RightsDuties.art7p1Item3Model
     CnLaw.Semantics.Teachers.RightsDuties.art7p1Item3Projection
+    NormSemanticsPilot.snapshot_cn_04_020)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport","key":["cn_04_020","2009-08-27",9,0,"1.4","（四）支持教师制止有害于学生的行为或者其他侵犯学生合法权益的行为。","List CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport.DutyClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport.supportForInterventionClause
+    CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport.supportForInterventionProjection
+    NormSemanticsPilot.snapshot_cn_04_020)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport","key":["cn_04_020","2009-08-27",9,0,"1.2","（二）提供必需的图书、资料及其他教育教学用品；","List CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport.DutyClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport.necessaryMaterialsClause
+    CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport.necessaryMaterialsProjection
+    NormSemanticsPilot.snapshot_cn_04_020)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport","key":["cn_04_020","2009-08-27",9,0,"1.3","（三）对教师在教育教学、科学研究中的创造性工作给以鼓励和帮助；","List CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport.DutyClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport.creativeWorkClause
+    CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport.creativeWorkProjection
+    NormSemanticsPilot.snapshot_cn_04_020)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport","key":["cn_04_020","2009-08-27",8,0,"1.2","（二）贯彻国家的教育方针，遵守规章制度，执行学校的教学计划，履行教师聘约，完成教育教学工作任务；","List CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport.DutyClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport.teachingWorkClause
+    CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport.teachingWorkProjection
+    NormSemanticsPilot.snapshot_cn_04_020)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport","key":["cn_04_020","2009-08-27",8,0,"1.5","（五）制止有害于学生的行为或者其他侵犯学生合法权益的行为，批评和抵制有害于学生健康成长的现象；","List CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport.DutyClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport.studentProtectionClause
+    CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport.studentProtectionProjection
+    NormSemanticsPilot.snapshot_cn_04_020)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport","key":["cn_04_020","2009-08-27",8,0,"1.1","（一）遵守宪法、法律和职业道德，为人师表；","List CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport.DutyClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport.professionalExampleClause
+    CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport.professionalExampleProjection
+    NormSemanticsPilot.snapshot_cn_04_020)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport","key":["cn_04_020","2009-08-27",9,0,"1","各级人民政府、教育行政部门、有关部门、学校和其他教育机构应当履行下列职责：","List CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport.DutyClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport.institutionalActorClause
+    CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport.institutionalActorProjection
+    NormSemanticsPilot.snapshot_cn_04_020)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport","key":["cn_04_020","2009-08-27",9,0,"1.1","（一）提供符合国家安全标准的教育教学设施和设备；","List CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport.DutyClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport.safeEquipmentClause
+    CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport.safeEquipmentProjection
+    NormSemanticsPilot.snapshot_cn_04_020)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport","key":["cn_04_020","2009-08-27",8,0,"1.6","（六）不断提高思想政治觉悟和教育教学业务水平。","List CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport.DutyClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport.continuedDevelopmentClause
+    CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport.continuedDevelopmentProjection
+    NormSemanticsPilot.snapshot_cn_04_020)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport","key":["cn_04_020","2009-08-27",8,0,"1.4","（四）关心、爱护全体学生，尊重学生人格，促进学生在品德、智力、体质等方面全面发展；","List CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport.DutyClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport.studentCareClause
+    CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport.studentCareProjection
+    NormSemanticsPilot.snapshot_cn_04_020)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport","key":["cn_04_020","2009-08-27",8,0,"1.3","（三）对学生进行宪法所确定的基本原则的教育和爱国主义、民族团结的教育，法制教育以及思想品德、文化、科学技术教育，组织、带领学生开展有益的社会活动；","List CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport.DutyClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport.studentEducationClause
+    CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport.studentEducationProjection
+    NormSemanticsPilot.snapshot_cn_04_020)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport","key":["cn_04_020","2009-08-27",8,0,"1","教师应当履行下列义务：","List CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport.DutyClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport.teacherDutiesClause
+    CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport.teacherDutiesProjection
     NormSemanticsPilot.snapshot_cn_04_020)

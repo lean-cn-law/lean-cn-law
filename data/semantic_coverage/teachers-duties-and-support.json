@@ -1,0 +1,98 @@
+[
+  {
+    "law_id": "cn_04_020",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport",
+    "theorem": "CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport.professional_gap"
+  },
+  {
+    "law_id": "cn_04_020",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport",
+    "theorem": "CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport.work_gap"
+  },
+  {
+    "law_id": "cn_04_020",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport",
+    "theorem": "CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport.education_gap"
+  },
+  {
+    "law_id": "cn_04_020",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport",
+    "theorem": "CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport.care_gap"
+  },
+  {
+    "law_id": "cn_04_020",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport",
+    "theorem": "CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport.intervention_test"
+  },
+  {
+    "law_id": "cn_04_020",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport",
+    "theorem": "CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport.phenomenon_test"
+  },
+  {
+    "law_id": "cn_04_020",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport",
+    "theorem": "CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport.development_gap"
+  },
+  {
+    "law_id": "cn_04_020",
+    "article": "8",
+    "module": "CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport",
+    "theorem": "CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport.duty_sources"
+  },
+  {
+    "law_id": "cn_04_020",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport",
+    "theorem": "CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport.provider_test"
+  },
+  {
+    "law_id": "cn_04_020",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport",
+    "theorem": "CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport.safety_gap"
+  },
+  {
+    "law_id": "cn_04_020",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport",
+    "theorem": "CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport.materials_gap"
+  },
+  {
+    "law_id": "cn_04_020",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport",
+    "theorem": "CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport.creative_gap"
+  },
+  {
+    "law_id": "cn_04_020",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport",
+    "theorem": "CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport.distinct_performance"
+  },
+  {
+    "law_id": "cn_04_020",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport",
+    "theorem": "CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport.independent_evidence"
+  },
+  {
+    "law_id": "cn_04_020",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport",
+    "theorem": "CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport.school_cases"
+  },
+  {
+    "law_id": "cn_04_020",
+    "article": "9",
+    "module": "CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport",
+    "theorem": "CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport.support_sources"
+  }
+]
