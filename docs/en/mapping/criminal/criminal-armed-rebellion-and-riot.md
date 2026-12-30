@@ -1,0 +1,21 @@
+## Criminal Law Art. 104: armed rebellion or riot
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 104: organizing, planning or carrying out armed rebellion or armed riot — ringleaders or persons with major crimes: life imprisonment or ten years or more; active participants: three to ten years; other participants: up to three years, criminal detention, public surveillance or deprivation of political rights. Instigating, coercing, enticing or buying State organ personnel, armed forces personnel, people's police or militia to carry out armed rebellion or armed riot is punished more severely under the preceding paragraph. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.ArmedRebellionAndRiotCrime` · namespace `CnLaw.Semantics.CriminalArmedRebellionAndRiot`. Distinct from the existing modules; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 104 para. 1 (elements) | Organizes, plans or implements ∧ armed rebellion or armed riot → elements established. | `art104_paragraph_one_elements_iff`, `art104_paragraph_one_elements_negated_iff`, `art104_paragraph_one_elements_edges` |
+| Article 104 para. 2 (elements) | Instigates, coerces, entices or buys State organ personnel, armed forces personnel, people's police or militia ∧ conducts armed rebellion or armed riot → punished more severely under the preceding paragraph. | `art104_paragraph_two_elements_iff`, `art104_paragraph_two_elements_negated_iff`, `art104_paragraph_two_elements_edges` |
+| Article 104 ringleader tier fixed-term bounds | Ten years or more, capped at fifteen years by Article 45, is 120 to 180 months (Article 99 inclusive); life imprisonment not modeled here. | `art104_ringleader_tier_bounds_iff`, `art104_ringleader_tier_bounds_negated_iff`, `art104_ringleader_tier_bounds_edges` |
+| Article 104 active-participant tier fixed-term bounds | Three to ten years is 36 to 120 months (Article 99 inclusive). | `art104_active_participant_tier_bounds_iff`, `art104_active_participant_tier_bounds_negated_iff`, `art104_active_participant_tier_bounds_edges` |
+| Article 104 other-participant tier fixed-term bounds | Up to three years is 6 to 36 months (Article 45 six-month floor; Article 99 inclusive); criminal detention, public surveillance and deprivation of political rights not modeled here. | `art104_other_participant_tier_bounds_iff`, `art104_other_participant_tier_bounds_negated_iff`, `art104_other_participant_tier_bounds_edges` |
+
+**Outside this module.** The assessment of “organizing, planning or implementing”, “armed rebellion or armed riot”, “instigating, coercing, enticing or buying” and “State organ personnel, armed forces personnel, people's police or militia”; life imprisonment, criminal detention, public surveillance and deprivation of political rights; the extent of “more severely” in para. 2; surrender, meritorious service, combined punishment; sentencing discretion — all determined by external norms or facts.
+
+**Scope note.** Each paragraph's elements are a two-way conjunction; the three para. 1 fixed-term bands follow Articles 45 and 99 (120–180, 36–120, 6–36). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.ArmedRebellionAndRiotCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/ArmedRebellionAndRiotCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第104条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-armed-rebellion-and-riot.json`](../../../../data/semantic_coverage/criminal-armed-rebellion-and-riot.json).

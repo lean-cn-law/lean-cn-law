@@ -1,0 +1,7 @@
+[
+  {"law_id": "cn_08_001", "article": "104", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ArmedRebellionAndRiotCrime", "theorem": "CnLaw.Semantics.CriminalArmedRebellionAndRiot.art104_paragraph_one_elements_iff"},
+  {"law_id": "cn_08_001", "article": "104", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ArmedRebellionAndRiotCrime", "theorem": "CnLaw.Semantics.CriminalArmedRebellionAndRiot.art104_paragraph_two_elements_iff"},
+  {"law_id": "cn_08_001", "article": "104", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ArmedRebellionAndRiotCrime", "theorem": "CnLaw.Semantics.CriminalArmedRebellionAndRiot.art104_ringleader_tier_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "104", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ArmedRebellionAndRiotCrime", "theorem": "CnLaw.Semantics.CriminalArmedRebellionAndRiot.art104_active_participant_tier_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "104", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ArmedRebellionAndRiotCrime", "theorem": "CnLaw.Semantics.CriminalArmedRebellionAndRiot.art104_other_participant_tier_bounds_iff"}
+]
