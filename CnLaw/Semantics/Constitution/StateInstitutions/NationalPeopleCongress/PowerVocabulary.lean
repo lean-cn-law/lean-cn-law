@@ -6,8 +6,7 @@ import CnLaw.Kernel.Syntax.Model.ScopedMembers
 import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
-import CnLaw.Kernel.Syntax.Tree.Corpus
-import CnLaw.Generated.Corpus.Constitution
+import CnLaw.Kernel.Syntax.Tree.DirectExport
 
 namespace CnLaw.Semantics.Constitution.Personnel
 open CnLaw.Organization CnLaw.Syntax
@@ -202,14 +201,12 @@ inductive RemovalOperand where
 
 open CnLaw.Semantics.OrganizationAuthority CnLaw.Syntax
 
-/-- Read the source of the exported state term cited by Article 1. -/
-private def countrySubject : Option CnLaw.Objects.ObjectId := do
-  let source := CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble
-  let db ← (Static.Corpus.registryFor CnLaw.Generated.Corpus.Constitution.archive
-    CnLaw.Semantics.Constitution.articlePreparedWindows.referenceFor? [source]).toOption
-  let selected ← (db.atEdition (source.key `paragraph5sentence1_1982) .amended2018).toOption
-  let term ← (selected.term `paragraph5sentence1_1982.prcTerm).toOption
-  term.origin.objectId.toOption
+/-- Stable identity of the actual direct state export; legal authority
+remains with the selected constitutional office-holder source. -/
+private def countrySubject : Option CnLaw.Objects.ObjectId :=
+  CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble.directExportIdentityAt
+    CnLaw.Semantics.Constitution.articlePreparedWindows.referenceFor?
+    .amended2018 `paragraph5sentence1_1982 .body (.sentence "5" 1 []) `prcTerm
 
 @[legal_auxiliary "用具名机关身份检验职务所属，不决定罢免行为是否发生"]
 def officeBody (office : Office) : CnLaw.Objects.ObjectId :=

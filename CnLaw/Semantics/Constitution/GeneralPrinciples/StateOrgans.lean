@@ -12,9 +12,7 @@ import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization
 import CnLaw.Semantics.Shared.ActionVocabulary
 
-import CnLaw.Kernel.Syntax.Tree.Corpus
-import CnLaw.Kernel.Syntax.Tree.Nominal
-import CnLaw.Generated.Corpus.Constitution
+import CnLaw.Kernel.Syntax.Tree.DirectExport
 import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»
@@ -33,23 +31,18 @@ open CnLaw.Semantics.Shared.ActionVocabulary (Action)
 
 open CnLaw.TemporalValidity (Day ProvisionWindow)
 
-/-- Read the Article 1 occurrence through the normal edition-selected
-registry. Its first source is the actual Preamble export; no local payload
-or duplicate identity is required. -/
-private def communistPartyIdentity : Option ObjectId := do
-  let a := CnLaw.Semantics.Constitution.GeneralPrinciple.article1
-  let first := CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble
-  let db ← (CnLaw.Syntax.Static.Corpus.registryFor
-    CnLaw.Generated.Corpus.Constitution.archive
-    CnLaw.Semantics.Constitution.articlePreparedWindows.referenceFor? [first,a]).toOption
-  let s ← (db.atEdition (a.key `partyLeadership) .amended2018).toOption
-  let hit ← (CnLaw.Syntax.Static.query s `partyLeadership.party).toOption
-  hit.cursor.objectId.toOption
+/-- This compatibility name is a stable identity, not a legal judgment.
+The actual direct first-source export is read below; the independent
+PreambleSources audit authenticates the 2018 Article 1 reference. -/
+private def communistPartyIdentity : Option ObjectId :=
+  CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble.directExportIdentityAt
+    CnLaw.Semantics.Constitution.articlePreparedWindows.referenceFor?
+    .amended2018 `paragraph5sentence1_1982 .body (.sentence "5" 1 []) `cpcTerm
 
 /-- 旧调用沿用第一条正式树登记的组织身份。 -/
 @[legal_auxiliary "Compatibility projection of the article's registered identity",
   deprecated "Use the selected article1 partyLeadership.party occurrence." (since := "2026-12-22")]
-abbrev communistPartyId : ObjectId := communistPartyIdentity.get (by decide)
+abbrev communistPartyId : ObjectId := communistPartyIdentity.get (by rfl)
 
 /-- 序言中的具名组织身份；历史或政治性叙述不形式化为个别强制权限。 -/
 @[legal_model] def politicalConsultativeConferenceId : OrgId := ⟨"cn-cppcc"⟩

@@ -1,5 +1,6 @@
 -- @audit-support
 import CnLaw.Kernel.Syntax.Tree.Predication
+import CnLaw.Kernel.Syntax.Tree.DirectExport
 import CnLaw.Kernel.Syntax.Compiler.StaticRoster
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
@@ -801,12 +802,43 @@ private def firstTermSourcesAt (e : Edition) : Option Bool := do
     citation.target.record.site.address == .sentence "5" 1 [] &&
     citation.origin.objectId.toOption == some ⟨"cn-cpc"⟩ &&
     actual.cursor.objectId.toOption == some ⟨"cn-cpc"⟩)
+  let origin := Paragraph05.preamble
+  let reference := articlePreparedWindows.referenceFor?
+  let read := origin.directExportIdentityAt reference .amended2018
+    `paragraph5sentence1_1982 .body (.sentence "5" 1 [])
+  guard (read `cpcTerm == actual.cursor.objectId.toOption)
   let missing ← (registryFor [article1]).toOption
   let without ← (missing.atEdition key .amended2018).toOption
   let unresolved ← (query without `partyLeadership.party).toOption
   let .error .missingEvidence := unresolved.cursor.resolve `paragraph5sentence1_1982.cpcTerm | return false
   let .error .missingEvidence := unresolved.cursor.objectReference | return false
   return true) == some true
+
+-- Direct structural identity is not a citation or an official judgement.
+-- Use the actual source declaration plus its registered edition/printed address.
+#guard (show Option Bool from do
+  let origin := Paragraph05.preamble
+  let ref := articlePreparedWindows.referenceFor?
+  let owner := `paragraph5sentence1_1982
+  let name := owner ++ `cpcTerm
+  let direct := fun (a : Article Edition Label Bindings) => a.directExportIdentityAt ref .amended2018 owner
+    .body (.sentence "5" 1 []) `cpcTerm
+  guard (direct origin == some ⟨"cn-cpc"⟩ &&
+    (direct {origin with instrument := "wrong"}).isNone &&
+    (origin.directExportIdentityAt ref .amended2018 owner .body (.sentence "5" 2 []) `cpcTerm).isNone &&
+    (origin.directExportIdentityAt ref .amended2018 `wrong .body (.sentence "5" 1 []) `cpcTerm).isNone &&
+    (origin.directExportIdentityAt ref .enacted1975 owner .body (.sentence "5" 1 []) `cpcTerm).isNone)
+  let [sentence] := origin.sentences.filter (·.owner == owner) | none
+  guard ((direct {origin with sentences := sentence :: origin.sentences}).isNone)
+  let changed := fun (alter : Row Label Bindings → Row Label Bindings) => {origin with sentences := origin.sentences.map fun s =>
+    if s.owner == owner then {s with rows := s.rows.map fun entry =>
+      if entry.row.exports.contains name then {entry with row := alter entry.row} else entry}
+    else s}
+  guard ((direct (changed fun row => {row with exports := name :: row.exports})).isNone &&
+    (direct (changed fun row => {row with value := row.value.map (fun values => values ++ values)})).isNone &&
+    (direct (changed fun row => {row with grammar := {row.grammar with
+      references := .exported `paragraph5sentence1_1982.prcTerm :: row.grammar.references}})).isNone)
+  return true).getD false
 
 -- A stable identity may outlive the sentence where it was first introduced.
 -- Its old source must not be presented as current evidence.
