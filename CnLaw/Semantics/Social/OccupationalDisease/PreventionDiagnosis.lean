@@ -2439,4 +2439,89 @@ theorem all_source_article_positions_match :
     (prerequisites := ["收受职业病诊断争议当事人的财物或者其他好处"])
     (quantityConstraint := some "三千元以上五万元以下")
 
+
+section AcuteCareCostRelationBridge
+
+/-! ## 同条内部对照：《职业病防治法》第 37 条第 2 款行为落实判据与费用承担判据
+
+`acuteWorkerCareDuty` 与 `acuteCareCostBearer` 锚定同一法源 `art37p2`（`cn_06_015`，版别键 `2018-12-29`）。
+前者把「适用对象 `a` 及组织救治、健康检查、医学观察三措施 `(t, chk, obs)`」作强克莱尼四槽合取，
+输出 `.established` 表示该落实判据成立；后者只合取「适用对象 `a` 与费用由用人单位承担 `b`」。
+本段只新增纯定理，不改既有模型、定义或投影，不加辅助函数或导入。定理量化全部 `a, t, chk, obs, b` 共 `3^5 = 243` 组输入。
+-/
+
+/-- 行为落实模型函数体展开：适用对象与三项措施的四重强克莱尼合取。 -/
+theorem bridge_care_reduce (a t chk obs : FactStatus) :
+    acuteWorkerCareDuty.expected a t chk obs = a.and (t.and (chk.and obs)) := by
+  cases a <;> cases t <;> cases chk <;> cases obs <;> decide
+
+/-- 费用承担模型函数体展开：适用对象与用人单位承担费用两项合取。 -/
+theorem bridge_cost_reduce (a b : FactStatus) :
+    acuteCareCostBearer.expected a b = a.and b := by
+  cases a <;> cases b <;> decide
+
+/-- 行为落实模型的成立与否定双充要：成立须四槽全确认成立；任一槽明确否定即整体否定。 -/
+theorem bridge_care_established_and_negated_iff (a t chk obs : FactStatus) :
+    (acuteWorkerCareDuty.expected a t chk obs = .established ↔
+      (a = .established ∧ t = .established ∧ chk = .established ∧ obs = .established)) ∧
+    (acuteWorkerCareDuty.expected a t chk obs = .negated ↔
+      (a = .negated ∨ t = .negated ∨ chk = .negated ∨ obs = .negated)) := by
+  cases a <;> cases t <;> cases chk <;> cases obs <;> decide
+
+/-- 费用承担模型的成立与否定双充要：成立须 `a` 与 `b` 均确认成立；`a` 或 `b` 明确否定即整体否定。 -/
+theorem bridge_cost_established_and_negated_iff (a b : FactStatus) :
+    (acuteCareCostBearer.expected a b = .established ↔ (a = .established ∧ b = .established)) ∧
+    (acuteCareCostBearer.expected a b = .negated ↔ (a = .negated ∨ b = .negated)) := by
+  cases a <;> cases b <;> decide
+
+/-- 费用承担模型待核的精确充要：两槽均非明确否定，但有一槽待核且未两槽全成立。 -/
+theorem bridge_cost_undetermined_iff (a b : FactStatus) :
+    acuteCareCostBearer.expected a b = .undetermined ↔
+      ((a = .undetermined ∧ b ≠ .negated) ∨ (b = .undetermined ∧ a = .established)) := by
+  cases a <;> cases b <;> decide
+
+/-- 两模型同时判 `.established` 的充要：共同适用对象槽 `a`、三项措施槽 `(t, chk, obs)` 与费用槽 `b` 全部成立。 -/
+theorem bridge_care_established_and_cost_borne_iff (a t chk obs b : FactStatus) :
+    (acuteWorkerCareDuty.expected a t chk obs = .established ∧
+      acuteCareCostBearer.expected a b = .established) ↔
+      (a = .established ∧ b = .established ∧ t = .established ∧
+        chk = .established ∧ obs = .established) := by
+  cases a <;> cases t <;> cases chk <;> cases obs <;> cases b <;> decide
+
+/-- 防误读方向一：行为落实判据判成立而费用承担判否定可以并存——当且仅当共同对象 `a` 与三措施全成立，
+但 `b` 明确否定（落实判据本身不含「费用由单位承担」这一独立核验维度）。 -/
+theorem bridge_care_established_cost_negated_coexist_iff (a t chk obs b : FactStatus) :
+    (acuteWorkerCareDuty.expected a t chk obs = .established ∧
+      acuteCareCostBearer.expected a b = .negated) ↔
+      (a = .established ∧ b = .negated ∧ t = .established ∧
+        chk = .established ∧ obs = .established) := by
+  cases a <;> cases t <;> cases chk <;> cases obs <;> cases b <;> decide
+
+/-- 防误读方向二：费用承担判成立而行为落实判否定也可以并存——当且仅当 `a` 与 `b` 均成立，
+而救治、健康检查或医学观察三措施中至少一项明确否定。 -/
+theorem bridge_cost_established_care_negated_coexist_iff (a t chk obs b : FactStatus) :
+    (acuteCareCostBearer.expected a b = .established ∧
+      acuteWorkerCareDuty.expected a t chk obs = .negated) ↔
+      (a = .established ∧ b = .established ∧
+        (t = .negated ∨ chk = .negated ∨ obs = .negated)) := by
+  cases a <;> cases t <;> cases chk <;> cases obs <;> cases b <;> decide
+
+/-- 费用承担判成立但行为落实判待核的充要：`a` 与 `b` 成立、三措施均无明确否定且未全部确认成立。 -/
+theorem bridge_cost_established_care_undetermined_iff (a t chk obs b : FactStatus) :
+    (acuteCareCostBearer.expected a b = .established ∧
+      acuteWorkerCareDuty.expected a t chk obs = .undetermined) ↔
+      (a = .established ∧ b = .established ∧ t ≠ .negated ∧ chk ≠ .negated ∧ obs ≠ .negated ∧
+        ¬ (t = .established ∧ chk = .established ∧ obs = .established)) := by
+  cases a <;> cases t <;> cases chk <;> cases obs <;> cases b <;> decide
+
+/-- 两模型同时判 `.negated` 的充要：共同对象槽 `a` 明确否定；或费用槽 `b` 否定且三措施至少一项否定。 -/
+theorem bridge_both_negated_iff (a t chk obs b : FactStatus) :
+    (acuteWorkerCareDuty.expected a t chk obs = .negated ∧
+      acuteCareCostBearer.expected a b = .negated) ↔
+      (a = .negated ∨ (b = .negated ∧
+        (t = .negated ∨ chk = .negated ∨ obs = .negated))) := by
+  cases a <;> cases t <;> cases chk <;> cases obs <;> cases b <;> decide
+
+end AcuteCareCostRelationBridge
+
 end CnLaw.Semantics.OccupationalDisease
