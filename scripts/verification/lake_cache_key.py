@@ -10,9 +10,12 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+from lean_module_path import source_path_for_module
+
 COMMON = (
     "lean-toolchain", "lakefile.toml", "lake-manifest.json",
-    "CnLawNormVerify", "CnLawNormVerify.lean",
+    "CnLawNormVerify", "CnLawNormVerify.lean", "CnLawTools",
     "CnLawNational", "CnLawNational.lean",
 )
 INPUTS = (*COMMON, "CnLaw", "CnLaw.lean", "Main.lean")
@@ -53,7 +56,7 @@ def national_inputs(root, modules):
     if not imports.strip():
         raise ValueError("Lake returned no national dependencies")
     # COMMON already includes all national and independent verification files.
-    core = {name.replace(".", "/") + ".lean" for name in targets + imports.splitlines()
+    core = {source_path_for_module(name).as_posix() for name in targets + imports.splitlines()
             if name == "CnLaw" or name.startswith("CnLaw.")}
     return (*COMMON, *sorted(core))
 
@@ -65,10 +68,11 @@ def national_fingerprint(root=ROOT):
         scope = classify(root)
         targets = scope.modules("national") + scope.modules(NORM_VERIFY_SCOPE)
         return fingerprint(root, scope.revision, inputs=national_inputs(root, targets))
-    except (OSError, RuntimeError, ValueError, subprocess.CalledProcessError):
+    except (OSError, RuntimeError, ValueError, subprocess.CalledProcessError) as error:
         # A failed dependency query can cost a cache hit. Both required
         # builds and their normal diagnostics still run.
-        print("Lake input query unavailable. Using the full source key.", file=sys.stderr)
+        print(f"Lake input query unavailable. Using the full source key. "
+              f"({type(error).__name__}: {str(error)[:200]})", file=sys.stderr)
         return fingerprint(root)
 
 

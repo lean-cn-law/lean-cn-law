@@ -571,6 +571,19 @@ exit "$STATUS"
                 if case in ("destination_parent", "broken_parent"):
                     self.assertFalse(list(other.iterdir()))
 
+    def test_lake_inputs_preserve_canonical_quoted_modules(self):
+        from scripts.verification import run_ci_workers as ci
+        response = ("CnLaw.Semantics.«1-General».«001-Article»\n"
+                    "CnLawNormVerify.ArticleLayers\n"
+                    "CnLawNational...escape\n"
+                    "CnLaw.Semantics.«../escape»\n")
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.object(ci.subprocess, "check_output", return_value=response):
+                self.assertEqual(ci.lake_inputs(Path(tmp), ()), {
+                    "CnLaw/Semantics/1-General/001-Article",
+                    "CnLawNormVerify/ArticleLayers",
+                })
+
     def test_regression_workers_copy_only_their_inputs(self):
         from scripts.verification import run_ci_workers as ci
 

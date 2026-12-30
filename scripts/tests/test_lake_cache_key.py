@@ -67,7 +67,7 @@ class LakeCacheKeyTests(unittest.TestCase):
 
     def test_national_key_covers_the_bridge_and_its_transitive_core_imports(self):
         modules = ["CnLawNational.S.Example", "CnLawNormVerify.Inventory", "CnLaw.Generated.Example.NormVerify"]
-        imports = "CnLaw.Kernel.TimePeriod\nCnLawNational\nCnLaw.Semantics.Shared.Example\nCnLaw.Kernel.TimePeriod\n"
+        imports = "CnLaw.Kernel.TimePeriod\nCnLawNational\nCnLaw.Semantics.Shared.Example\nCnLaw.Semantics.«1-General».«001-Article»\nCnLaw.Kernel.TimePeriod\n"
         with patch.object(subprocess, "check_output", return_value=imports) as lake:
             inputs = cache_key.national_inputs(ROOT, modules)
         query = lake.call_args.args[0]
@@ -77,6 +77,8 @@ class LakeCacheKeyTests(unittest.TestCase):
         self.assertTrue(set(cache_key.COMMON).issubset(inputs))
         self.assertIn("CnLaw/Generated/Example/NormVerify.lean", inputs)
         self.assertIn("CnLaw/Semantics/Shared/Example.lean", inputs)
+        self.assertIn("CnLaw/Semantics/1-General/001-Article.lean", inputs)
+        self.assertIn("CnLawTools", inputs)
         self.assertEqual(inputs.count("CnLaw/Kernel/TimePeriod.lean"), 1)
         self.assertNotIn("CnLaw", inputs)
         self.assertNotIn("Main.lean", inputs)

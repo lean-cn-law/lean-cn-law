@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SHARDS = {"core": (0, 2), "national": (1, 3)}
 sys.path.insert(0, str(ROOT / "scripts"))
 from legacy_import_baseline import set_context
+from lean_module_path import source_path_for_module, valid_module_name
 from verification.package_artifact_cache import copy_package_artifacts, query_modules
 
 
@@ -105,9 +106,10 @@ def lake_inputs(root, targets):
         return set()
     if not output.strip():
         return set()
-    return {name.replace(".", "/") for name in (*targets, *output.splitlines())
+    return {source_path_for_module(name).with_suffix("").as_posix()
+            for name in (*targets, *output.splitlines())
             if name.startswith(("CnLaw.", "CnLawNational.", "CnLawNormVerify."))
-            and all(part.isidentifier() for part in name.split("."))}
+            and valid_module_name(name)}
 
 
 def _has_link(root, path):
@@ -139,7 +141,7 @@ def semantics_test_imports(seed):
             if line.startswith("import "):
                 module = line.removeprefix("import ").strip()
                 if (module.startswith(("CnLaw.", "CnLawNational."))
-                        and all(part.isidentifier() for part in module.split("."))):
+                        and valid_module_name(module)):
                     targets.add(module)
     return tuple(sorted(targets))
 
