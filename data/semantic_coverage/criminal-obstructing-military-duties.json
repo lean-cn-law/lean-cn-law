@@ -1,0 +1,7 @@
+[
+  {"law_id": "cn_08_001", "article": "426", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ObstructingMilitaryDutiesCrime", "theorem": "CnLaw.Semantics.CriminalObstructingMilitaryDuties.art426_elements_iff"},
+  {"law_id": "cn_08_001", "article": "426", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ObstructingMilitaryDutiesCrime", "theorem": "CnLaw.Semantics.CriminalObstructingMilitaryDuties.art426_serious_tiers_iff"},
+  {"law_id": "cn_08_001", "article": "426", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ObstructingMilitaryDutiesCrime", "theorem": "CnLaw.Semantics.CriminalObstructingMilitaryDuties.art426_basic_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "426", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ObstructingMilitaryDutiesCrime", "theorem": "CnLaw.Semantics.CriminalObstructingMilitaryDuties.art426_serious_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "426", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ObstructingMilitaryDutiesCrime", "theorem": "CnLaw.Semantics.CriminalObstructingMilitaryDuties.art426_especially_serious_fixed_term_bounds_iff"}
+]
