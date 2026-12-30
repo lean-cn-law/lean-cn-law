@@ -44,4 +44,4 @@
 - 每个模型均给出 `.established` 与 `.negated` 双充要刻画（`*_negated_iff`），二者合起来穷尽三值；两档法定刑另证互斥（`*_exclusive`）。
 - `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/AbsorbingCustomerFundsOffBookCrime.lean --check-downstream --fail-on-survived`：生成 24 个候选（24 有效、0 无效），拦截 24/24（100%），存活 0 个。
 - 公开定理的 `#print axioms` 仅使用 `propext`、`Classical.choice`、`Quot.sound`。
-- 全部引文逐字核对自 `corpus/national/cn_08_001/articles/第187条.md`、`第045条.md`、`第099条.md`；全国覆盖登记见 [`data/semantic_coverage/criminal-absorbing-customer-funds-off-book.json`](../../../data/semantic_coverage/criminal-absorbing-customer-funds-off-book.json)。
+- 仓内第187条两款均与[官方文本](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html)逐字一致，包括“不入帐”的字形和加重档的表述。全部引文逐字核对自 `corpus/national/cn_08_001/articles/第187条.md`、`第045条.md`、`第099条.md`；全国覆盖登记见 [`data/semantic_coverage/criminal-absorbing-customer-funds-off-book.json`](../../../data/semantic_coverage/criminal-absorbing-customer-funds-off-book.json)。
