@@ -1677,6 +1677,9 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«106-LocalExecutive
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«107-LocalAdministration»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«108-LocalGovernmentDirection»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«112-AutonomousOrganComposition»
+import CnLaw.Semantics.Constitution.«4-NationalSymbolsAndCapital».«141-NationalFlagAndAnthem»
+import CnLaw.Semantics.Constitution.«4-NationalSymbolsAndCapital».«142-NationalEmblem»
+import CnLaw.Semantics.Constitution.«4-NationalSymbolsAndCapital».«143-Capital»
 import CnLaw.Semantics.Constitutional.AntiForeignSanctions.AntiForeignSanctionsComplement
 import CnLaw.Semantics.Constitutional.AntiForeignSanctions.Countermeasures
 import CnLaw.Semantics.Constitutional.AntiForeignSanctions.PublicationAndCoordination
