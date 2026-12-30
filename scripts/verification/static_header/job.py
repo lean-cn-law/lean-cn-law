@@ -55,12 +55,10 @@ def main():
     t1=time.monotonic()
     # Normal Lake preparation; no special flags on runtime, proof or legacy modules.
     preparation=['CnLawTools.HeaderCache.Detect','cnlaw-static-header']
-    if sys.argv[1]=='--ab':
-        # The independent native fixture has its own edition-family declaration.
-        # Its import is deliberately not an author/compiler-Detect dependency.
-        preparation.append('CnLaw.Kernel.Syntax.Source.EditionRegistry')
+    # Both measured modes retain the same independent real native controls.
+    preparation.append('CnLaw.Kernel.Syntax.Source.EditionRegistry')
     command('lake','build',*preparation)
-    if sys.argv[1]=='--ab':command('lake','env',sys.executable,tools/'native_controls.py')
+    command('lake','env',sys.executable,tools/'native_controls.py')
     lean=P(sp.check_output(['lake','env','lean','--print-prefix'],text=True).strip())/'bin/lean'
     with tempfile.TemporaryDirectory(prefix='lean-local-') as temp:
         job=P(temp).resolve()
@@ -83,17 +81,27 @@ def main():
         if not chosen:
             check(sys.argv[1]!='--ab','no actual eligible smoke inputs')
             print("no structurally eligible inputs; ordinary build only")
+            if path:=os.getenv('CNLAW_HEADER_TRIAL_REPORT'):
+                P(path).write_text(json.dumps(dict(mode=sys.argv[1],commit=context['candidate'],recognized=0,targets=0,ordinaryOnly=True,total=time.monotonic()-t0)))
             return
+        cohorts={}
+        for x in chosen:
+            raw=(root/x['path']).read_bytes()[:x['headerBytes']]
+            cohorts.setdefault(fingerprint([x['imports'],hashlib.sha256(raw).hexdigest()]),[]).append(x)
         if sys.argv[1]=='--ab':
-            # Bounded representative smoke, selected by actual native header
-            # and corpus-independent source order, never by law/path list.
-            groups={}
-            for x in chosen:
-                raw=(root/x['path']).read_bytes()[:x['headerBytes']]
-                groups.setdefault(fingerprint([x['imports'],hashlib.sha256(raw).hexdigest()]),[]).append(x)
-            biggest=max(groups.values(),key=len)
+            biggest=max(cohorts.values(),key=len)
             check(len(biggest)>=3,'need three actual same-header smoke candidates')
             chosen=sorted(biggest,key=lambda x:x['path'])[:3]
+        else:
+            # Conservative warm amortization threshold, based on measured pilot
+            # costs and per-job setup/hash overhead. All smaller cohorts remain
+            # ordinary formal compilation in the original verification.
+            chosen=[x for cohort in cohorts.values() if len(cohort)>=12 for x in cohort]
+            if not chosen:
+                print("No large exact-header cohort; ordinary verification continues")
+                if path:=os.getenv('CNLAW_HEADER_TRIAL_REPORT'):
+                    P(path).write_text(json.dumps(dict(mode=sys.argv[1],commit=context['candidate'],recognized=recognized,targets=0,ordinaryOnly=True,total=time.monotonic()-t0)))
+                return
         t3=time.monotonic()
         check(files==manifest(),'source change before launch')
         policy=dict(lean=str(lean),lean_sha=h(lean),root=str(root),job=fingerprint([seal,uuid.uuid4().hex]),ab=sys.argv[1]=="--ab",
@@ -112,6 +120,10 @@ def main():
               'missing native header verification driver')
         command('lake','env',native,shim,job/'names',sys.argv[1],env=env)
         elapsed=time.monotonic()-start
+        from lean_module_path import module_name_for_path
+        recheckStart=time.monotonic()
+        command('lake','--no-build','-q','query',*(f"+{module_name_for_path(P(x['path']))}:olean" for x in chosen))
+        noBuildSeconds=time.monotonic()-recheckStart
         check(files==manifest(),'source drift during build')
         reports=[json.loads(q.read_bytes()) for q in job.glob('*.record.json')]
         for q in job.glob('*/ready.json'):
@@ -120,11 +132,22 @@ def main():
         groups=len(set(r['key'] for r in reports))
         phases={phase:sum(op['seconds'] for r in reports for op in r['records'] if op['label']==phase) for phase in ('ordinary','save','load')}
         end=time.monotonic()
-        print(json.dumps(dict(mode=sys.argv[1],recognized=recognized,targets=len(chosen),intercepted=len(reports),groups=groups,
+        warmOnly=sum([op['label'] for op in r['records']]==['load'] for r in reports)
+        summary=dict(mode=sys.argv[1],recognized=recognized,targets=len(chosen),intercepted=len(reports),groups=groups,warmOnly=warmOnly,
             unmeasured=len(chosen)-len(reports),child_seconds=phases,wall_seconds=dict(input=t1-t0,
             dependencies=t2-t1,recognition=t3-t2,seal=start-t3,workspace=elapsed,
-            recheck=end-start-elapsed,total=end-t0),source=seal,measured=reports)))
+            recheck=end-start-elapsed,noBuildSeconds=noBuildSeconds,total=end-t0),source=seal,
+            commit=context['candidate'],stockLakeNoBuild=True)
+        print(json.dumps(dict(summary,measured=reports)))
         if sys.argv[1]=='--ab':
             check(len(reports)==len(chosen) and groups==1,'need all three real same-setup compiler calls; ordinary Lake hits are not measurements')
+        if sys.argv[1]=='--group':
+            # A cache hit/fallback is still valid ordinary Lake; never call it
+            # an accelerated intercept. Report each independently proved cohort.
+            for q in job.glob('*/ready.json'):
+                cert=json.loads(q.read_bytes())
+                check(len(set(cert['testedNames']))==len(cert['testedNames']),'duplicate proof name')
+        if path:=os.getenv('CNLAW_HEADER_TRIAL_REPORT'):
+            P(path).write_text(json.dumps(summary,sort_keys=True))
     # Original verification continues independently in CI.
 if __name__=='__main__':main()

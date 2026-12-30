@@ -1,5 +1,6 @@
 """Run a required check and two isolated regression shards on one CI runner."""
 from concurrent.futures import ThreadPoolExecutor
+from collections import Counter
 from pathlib import Path
 import argparse
 import os
@@ -166,7 +167,130 @@ def matching_prepared_sources(root, seed, modules):
     return sources
 
 
-def seed_lake(root, seed, lane="core"):
+def fixture_warm_targets(root):
+    """Actual declared fixture imports, only shared infrastructure. No law list.
+
+    This is a cache/build scheduling plan, never a test selection plan. The
+    pinned Lean header reader parses all current tracked fixture sources and
+    independently extracted embedded suites; uncertain planning falls back to
+    the existing mandatory target plan, not a skipped verification.
+    """
+    from check_term_import_cycles import HeaderCache
+    from verification.embedded_article_tests import discover_embedded_articles, read_embedded_article_tests
+    listed = subprocess.check_output(
+        ["git", "ls-files", "-z", "--", "tests", "CnLaw/Semantics"], cwd=root)
+    tracked = {root / os.fsdecode(item) for item in listed.split(b"\0") if item}
+    fixture_paths = {path for path in tracked if path.suffix == ".lean" and
+                     path.relative_to(root).parts[0] == "tests" and
+                     not _has_link(root, path) and path.is_file()}
+    buffers = {str(path): read_embedded_article_tests(path)
+               for path in discover_embedded_articles(root)
+               if path in tracked and not _has_link(root, path)}
+    paths = sorted({str(path) for path in fixture_paths} | buffers.keys())
+    if not paths:
+        return PREPARED_TARGETS
+    headers = HeaderCache(prefer_native=True).read(root, paths, buffers)
+    return select_shared_targets(root, headers)
+
+
+def select_shared_targets(root, headers):
+    """Pure planning over actual parser import sets; independently testable."""
+    counts = Counter(module for imports in headers for module in set(imports))
+    selected = set(PREPARED_TARGETS)
+    for module, count in counts.items():
+        if not valid_module_name(module):
+            continue
+        if not (module.startswith("CnLawNormVerify.") or
+                module.startswith("CnLaw.Kernel.") and count >= 2):
+            continue
+        source = root / source_path_for_module(module)
+        if source.is_file() and not _has_link(root, source):
+            selected.add(module)
+    return tuple(sorted(selected))
+
+
+def planned_warm_targets(root):
+    try:
+        return fixture_warm_targets(root)
+    except (OSError, ValueError, RuntimeError, subprocess.CalledProcessError) as error:
+        print(f"Automatic shared warm planning unavailable: {error}; ordinary existing plan", flush=True)
+        return PREPARED_TARGETS
+
+
+def same_tracked_project_sources(root, seed):
+    # transImports supplies copy candidates, not a complete trust boundary.
+    # Check every actual tracked project Lean source, independent of namespace,
+    # including numbered modules, tools and nonstandard root module names.
+    try:
+        def tracked(tree):
+            if subprocess.check_output(
+                    ["git", "ls-files", "--others", "--exclude-standard", "-z", "--", "*.lean"], cwd=tree):
+                raise ValueError("untracked Lean sources")
+            raw = subprocess.check_output(
+                ["git", "ls-files", "-z", "--", "*.lean"], cwd=tree)
+            return {Path(os.fsdecode(name)) for name in raw.split(b"\0") if name}
+        left_names, right_names = tracked(root), tracked(seed)
+        if left_names != right_names or not left_names:
+            return False
+        for relative in left_names:
+            if relative.is_absolute() or ".." in relative.parts:
+                return False
+            left, right = root / relative, seed / relative
+            if (_has_link(root, left) or _has_link(seed, right) or
+                    not left.is_file() or not right.is_file() or left.read_bytes() != right.read_bytes()):
+                return False
+        return True
+    except (OSError, ValueError, subprocess.CalledProcessError):
+        return False
+
+
+def exact_warm_closure(root, seed, modules):
+    """No expanded hint copying unless the entire project closure is stationary.
+
+    Package hints are independently checked by the existing locked-package
+    cache. Lake still validates every target against its own setup/trace in
+    each private checkout. No aggregate root artifacts are admitted here.
+    """
+    if (not modules or not all((root / name).is_file() for name in ("lean-toolchain", "lake-manifest.json"))
+            or not any((root / name).is_file() for name in ("lakefile.toml", "lakefile.lean"))):
+        return set()
+    for config in ("lean-toolchain", "lake-manifest.json", "lakefile.toml", "lakefile.lean"):
+        left, right = root / config, seed / config
+        if left.exists() != right.exists() or _has_link(root, left) or _has_link(seed, right):
+            return set()
+        if left.exists() and (not left.is_file() or not right.is_file() or left.read_bytes() != right.read_bytes()):
+            return set()
+    for module in modules:
+        relative = Path(module + ".lean")
+        if relative.is_absolute() or ".." in relative.parts:
+            return set()
+        left, right = root / relative, seed / relative
+        if (_has_link(root, left) or _has_link(seed, right) or
+                not left.is_file() or not right.is_file() or left.read_bytes() != right.read_bytes()):
+            return set()
+    if not same_tracked_project_sources(root, seed):
+        return set()
+    return matching_prepared_sources(root, seed, modules)
+
+
+def phase(label, started):
+    """Report actual process wall seconds and available runner memory/cgroup state."""
+    info = {}
+    try:
+        for line in Path("/proc/meminfo").read_text().splitlines():
+            if line.startswith(("MemAvailable:", "SwapFree:")):
+                name, value = line.split(":", 1)
+                info[name] = value.strip()
+        for name in ("memory.current", "memory.peak", "memory.events"):
+            p = Path("/sys/fs/cgroup") / name
+            if p.is_file():
+                info[name] = " ".join(p.read_text().split())
+    except OSError:
+        pass
+    print(f"CI phase {label}: {time.monotonic()-started:.3f}s; resource snapshot {info}", flush=True)
+
+
+def seed_lake(root, seed, lane="core", *, prepared_targets=PREPARED_TARGETS):
     # Match individual source files first. This excludes deleted modules,
     # unrelated generated subtrees and stale cache entries without sources.
     if _has_link(seed, seed / ".lake") or _has_link(root, root / ".lake"):
@@ -185,11 +309,14 @@ def seed_lake(root, seed, lane="core"):
     if parser_source.is_file() and not _has_link(seed, parser_source):
         sources.update(matching_prepared_sources(
             root, seed, lake_inputs(seed, PREPARED_TARGETS)))
+        if prepared_targets != PREPARED_TARGETS:
+            modules = lake_inputs(seed, prepared_targets)
+            sources.update(exact_warm_closure(root, seed, modules))
     # Seed private package outputs only after Lake has materialized the
     # exact locked package sources. The primary worker has not started yet.
     if (root / ".lake/packages").is_dir() and parser_source.is_file():
         try:
-            modules = query_modules(seed, (*PREPARED_TARGETS, *extra_targets))
+            modules = query_modules(seed, (*prepared_targets, *extra_targets))
             copied = copy_package_artifacts(root, seed, modules)
             print(f"Seeded {copied} verified package artifacts", flush=True)
         except (OSError, ValueError, subprocess.CalledProcessError) as error:
@@ -239,6 +366,7 @@ def regress(index, groups, seed):
         # The seed has a fresh Git directory, no remote, and no credentials.
         # Copy on write where available. Never hardlink writable build files.
         copy_seed_tree(seed, folder)
+        phase(f"shard-{index}-{group}-checkout-copy", started)
         env = dict(os.environ, CNLAW_TEST_LEAN_HEADER="1")
         # The seed deliberately has no remote; resolve the protected baseline
         # from the original audited repository before entering an isolated worker.
@@ -254,15 +382,17 @@ def regress(index, groups, seed):
         print(f"Shard {index} ({group}) passed in {time.monotonic() - started:.1f}s", flush=True)
 
 
-def prepare_regressions(seed):
+def prepare_regressions(seed, targets=PREPARED_TARGETS):
     # A missing or outdated cache should compile the common dependencies once,
     # not once per private checkout. Each suite still checks its own targets.
-    subprocess.run(["lake", "build", *PREPARED_TARGETS], cwd=seed, check=True)
+    started = time.monotonic()
+    subprocess.run(["lake", "build", *targets], cwd=seed, check=True)
+    phase(f"shared-warm-{len(targets)}", started)
 
 
-def run_regressions(lane, seed, *, offline=False):
+def run_regressions(lane, seed, *, offline=False, prepared_targets=PREPARED_TARGETS):
     if not offline:
-        prepare_regressions(seed)
+        prepare_regressions(seed, prepared_targets)
     cpus = len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else os.cpu_count() or 1
     groups = worker_groups(cpus, shutil.disk_usage(seed).free, offline=offline)
     with ThreadPoolExecutor(max_workers=len(groups) * len(SHARDS[lane])) as pool:
@@ -320,22 +450,29 @@ def run(lane, script, sha, *, offline=False):
     # Gate readiness is evaluated on the original cache as before and cannot
     # overlap this writer. A failed preparation is a real test failure.
     gate_ready = parallel_gates(lane)
-    prepare_regressions(ROOT)
+    planning = time.monotonic()
+    prepared = planned_warm_targets(ROOT)
+    phase(f"shared-warm-plan-{len(prepared)}", planning)
+    prepare_regressions(ROOT, prepared)
     with (
         tempfile.TemporaryDirectory(prefix="regression-seed-") as folder,
         tempfile.TemporaryDirectory(prefix="pr-gates-") as gates,
         ThreadPoolExecutor(max_workers=2) as pool,
     ):
         seed = Path(folder)
+        copying = time.monotonic()
         checkout(ROOT, seed, sha)
         # The regression checkouts and build outputs remain private. Finish
         # reading the original cache before either primary check opens it.
-        seed_lake(ROOT, seed, lane)
-        regressions = pool.submit(run_regressions, lane, seed)
+        seed_lake(ROOT, seed, lane, prepared_targets=prepared)
+        phase("private-seed-checkout-and-copy", copying)
+        regressions = pool.submit(run_regressions, lane, seed, prepared_targets=prepared)
         env = primary_env(gates, gate_ready)
         # Keep primary checks in the original checkout, including its Lake cache.
         # Pass the script as an argument so child commands cannot consume it.
+        primary = time.monotonic()
         subprocess.run(["bash", "-eo", "pipefail", "-c", script], cwd=ROOT, check=True, env=env)
+        phase(f"primary-{lane}", primary)
         regressions.result()
     print(f"{lane} and shards {SHARDS[lane]} passed in {time.monotonic() - started:.1f}s")
 

@@ -47,3 +47,14 @@ with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as tmp:
         seal['imports' if f==imp else 'files'][str(f)]=m.bind(f)
         assert m.verify_header(seal)==seal
 print('12 context checks + 5 stale seal rejects and recovery passed, no Lean invocation')
+
+# Actual decision used by the adapter: repeated first names cannot enable warm-only.
+assert m.trial_needed(True,False,{'testedNames':['A','B']})
+assert m.trial_needed(False,True,None)
+assert m.trial_needed(False,False,{'testedNames':['A']})
+assert not m.trial_needed(False,False,{'testedNames':['A','B']})
+for names in (None, ['A','A'], ['A',None], ['A','']):
+    try: m.trial_needed(False,False,{'testedNames':names})
+    except RuntimeError: pass
+    else: raise AssertionError('invalid cross-file receipt accepted')
+print('8 cross-file group proof controls passed, no Lean invocation')

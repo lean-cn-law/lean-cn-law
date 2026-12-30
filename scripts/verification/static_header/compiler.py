@@ -30,6 +30,15 @@ def measure(label,extra):
     artefacts={flag:dict(bytes=f.stat().st_size,sha=h(f)) for flag,f in outputs.items()}
     return dict(label=label,seconds=elapsed,artifacts=artefacts,
                 stdout=hashlib.sha256(out.stdout).hexdigest(),stderr=hashlib.sha256(out.stderr).hexdigest()),out
+def trial_needed(ab, initial, seal):
+    if ab or initial:
+        return True
+    names=seal.get('testedNames')
+    require(isinstance(names,list) and all(isinstance(n,str) and n for n in names) and
+            len(set(names))==len(names),'invalid local cross-file receipt')
+    return len(names)<2
+
+
 def same(a,b):
     return all(a[k]==b[k] for k in ['artifacts','stdout','stderr'])
 def bind(f):
@@ -93,7 +102,12 @@ if __name__=='__main__':
         snap=group/'header.snap';dep=group/'header.snap.deps';stamp=group/'ready.json'
         records=[]
         initial=not stamp.exists()
-        trial=policy["ab"] or initial
+        # The first two *different* module names in every exact setup group
+        # must prove cold-vs-load equality in this job. Only then amortize.
+        seal=None if initial else get(stamp)
+        if seal is not None:
+            verify_header(seal)
+        trial=trial_needed(policy["ab"],initial,seal)
         if trial:
             baseline,_=measure('ordinary',[])
             records.append(baseline)
@@ -104,17 +118,25 @@ if __name__=='__main__':
             paths={P(path).resolve(strict=True) for item in get(dep) for path in item.values() if path}
             require(paths and all(clean(p) for p in [snap,dep]),'missing dependent regions')
             seal=dict(job=policy['job'],key=key,files={str(x):bind(x) for x in [snap,dep]},
-                           imports={str(f):bind(f) for f in paths})
+                           imports={str(f):bind(f) for f in paths},testedNames=[])
             if trial:require(same(baseline,created),'save differed from original')
-        else:
-            seal=get(stamp)
         if trial or not records:
             verify_header(seal)
+            # A locally verified group is immutable after two distinct cross-
+            # file comparisons. Warm readers use Lake's existing scheduler,
+            # do not create new workers, mutate the snapshot, or hold the global
+            # proof-writer lock for the duration of an ordinary compilation.
+            if not trial:
+                require(not policy["ab"] and len(seal['testedNames'])>=2,
+                        'cross-file proof not established')
+                fcntl.flock(lock,fcntl.LOCK_UN)
             loaded,result=measure('load',['--incr-load='+str(snap)])
             records.append(loaded)
+            verify_header(seal)
             if trial:require(same(baseline,loaded),'snapshot outputs or diagnostics differ')
         require(before==bind(setupfile) and h(source)==policy['sources'][str(source)],'source/setup changed')
-        if initial:
+        if trial:
+            if name not in seal['testedNames']:seal['testedNames'].append(name)
             verify_header(seal)
             put(stamp,seal)
         put(job/(sig(name)+'.record.json'),dict(module=name,key=key,argv=args,source=h(source),setup=before,records=records))

@@ -15,6 +15,12 @@ on:
     types: [opened, synchronize, reopened, ready_for_review, converted_to_draft, closed]
   workflow_dispatch:
     inputs:
+      static_header_mode:
+        description: "Reviewed same-job header comparison or group trial"
+        required: false
+        default: ab
+        type: choice
+        options: [ab, group]
       static_header_ab_sha:
         description: "Reviewed exact commit SHA for disposable official static header A/B (optional)"
         required: false
@@ -268,6 +274,7 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && inputs.static_header_ab_sha != ''
         env:
           APPROVED_STATIC_HEADER_SHA: ${{ inputs.static_header_ab_sha }}
+          STATIC_HEADER_MODE: ${{ inputs.static_header_mode }}
         run: |
           test "$GITHUB_REPOSITORY" = "lean-cn-law/lean-cn-law"
           test "$APPROVED_STATIC_HEADER_SHA" = "$GITHUB_SHA"
@@ -277,7 +284,8 @@ jobs:
           cp scripts/verification/static_header/{compiler,job,controls,native_controls}.py "$tools/"
           python3 -B "$tools/controls.py"
           seal="$(python3 -B "$tools/job.py")"
-          CNLAW_DISPOSABLE_TRUSTED_JOB=1 python3 -B "$tools/job.py" --ab "$seal"
+          test "$STATIC_HEADER_MODE" = ab || test "$STATIC_HEADER_MODE" = group
+          CNLAW_DISPOSABLE_TRUSTED_JOB=1 python3 -B "$tools/job.py" "--$STATIC_HEADER_MODE" "$seal"
           # Ordinary required verification below still runs in this checkout
           # using Lake's own standard output and dependency traces.
 

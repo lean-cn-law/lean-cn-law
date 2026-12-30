@@ -335,7 +335,8 @@ class RegressionShardTests(unittest.TestCase):
             real_checkout, real_run = ci.checkout, subprocess.run
             events = []
 
-            def prepare(workspace):
+            def prepare(workspace, targets):
+                self.assertEqual(targets, ci.PREPARED_TARGETS)
                 if workspace == root:
                     events.append("root-ready")
                     (root / artifact).parent.mkdir(parents=True, exist_ok=True)
@@ -398,7 +399,7 @@ class RegressionShardTests(unittest.TestCase):
         with patch.object(ci, "worker_groups", return_value=groups), \
                 patch.object(ci, "regress") as regress, patch.object(ci, "checkout"), \
                 patch.object(ci, "prepare_regressions") as prepare, \
-                patch.object(ci, "seed_lake"), patch.object(ci, "parallel_gates", return_value=False):
+                patch.object(ci, "seed_lake"), patch.object(ci, "parallel_gates", return_value=False),                 patch.object(ci, "planned_warm_targets", return_value=ci.PREPARED_TARGETS):
             with self.assertRaises(ValueError):
                 ci.run("core", "true", "wrong")
             regress.assert_not_called()
@@ -430,6 +431,64 @@ class RegressionShardTests(unittest.TestCase):
                 regress.side_effect = None
                 with self.assertRaises(subprocess.CalledProcessError):
                     ci.run(lane, "false\ntrue", head)
+
+    def test_shared_warm_targets_follow_actual_fixture_dependencies_not_law_names(self):
+        from scripts.verification import run_ci_workers as ci
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            for rel in ("CnLaw/Kernel/Shared.lean", "CnLaw/Kernel/Once.lean",
+                        "CnLawNormVerify/Discovery.lean", "CnLaw/Semantics/AnyLaw/Article.lean"):
+                path = root / rel
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.touch()
+            headers = [
+                {"CnLaw.Kernel.Shared", "CnLaw.Kernel.Once", "CnLawNormVerify.Discovery",
+                 "CnLaw.Semantics.AnyLaw.Article", "CnLaw.Kernel.Missing", "CnLaw.Kernel...Escape"},
+                {"CnLaw.Kernel.Shared", "CnLaw.Semantics.AnyLaw.Article", "CnLaw.Kernel.Missing"},
+            ]
+            self.assertEqual(set(ci.select_shared_targets(root, headers)),
+                             set(ci.PREPARED_TARGETS) | {"CnLaw.Kernel.Shared", "CnLawNormVerify.Discovery"})
+
+    def test_expanded_warm_closure_requires_every_source_and_config_identity(self):
+        from scripts.verification import run_ci_workers as ci
+        with tempfile.TemporaryDirectory() as folder:
+            root, seed = Path(folder) / "root", Path(folder) / "seed"
+            kernel, dep = "CnLaw/Kernel/Shared", "CnLaw/Generated/Dependency"
+            for tree in (root, seed):
+                tree.mkdir()
+                for rel in ("lean-toolchain", "lake-manifest.json", "lakefile.toml", kernel + ".lean", dep + ".lean"):
+                    path = tree / rel
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_bytes(b"exact source/config")
+            tool = "CnLawTools/NewProof.lean"
+            numbered = "CnLaw/Semantics/OtherLaw/2-Numbered.lean"
+            for tree in (root, seed):
+                for rel in (tool, numbered, "Main.lean"):
+                    path = tree / rel
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_bytes(b"exact source/config")
+                subprocess.run(["git", "init", "-q", str(tree)], check=True)
+                subprocess.run(["git", "add", "."], cwd=tree, check=True)
+            modules = {kernel, dep}
+            self.assertEqual(ci.exact_warm_closure(root, seed, modules), {seed / (kernel + ".lean")})
+            for rel in (tool, numbered, "Main.lean"):
+                path = seed / rel
+                path.write_bytes(b"changed omitted source")
+                self.assertEqual(ci.exact_warm_closure(root, seed, modules), set())
+                path.write_bytes(b"exact source/config")
+            extra = seed / "UnknownRoot.lean"
+            extra.write_bytes(b"extra tracked")
+            self.assertEqual(ci.exact_warm_closure(root, seed, modules), set())
+            subprocess.run(["git", "add", "UnknownRoot.lean"], cwd=seed, check=True)
+            self.assertEqual(ci.exact_warm_closure(root, seed, modules), set())
+            subprocess.run(["git", "rm", "-f", "UnknownRoot.lean"], cwd=seed, check=True)
+            for rel in (dep + ".lean", kernel + ".lean", "lake-manifest.json", "lakefile.toml", "lean-toolchain"):
+                p = seed / rel
+                p.write_bytes(b"different")
+                self.assertEqual(ci.exact_warm_closure(root, seed, modules), set())
+                p.write_bytes(b"exact source/config")
+            (seed / (dep + ".lean")).unlink()
+            self.assertEqual(ci.exact_warm_closure(root, seed, modules), set())
 
     def test_only_a_warm_core_pr_can_share_the_build(self):
         from scripts.verification import run_ci_workers as ci
