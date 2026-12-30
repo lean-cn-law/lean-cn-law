@@ -14,24 +14,24 @@ open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 formalized_article article52
   retained_from .enacted1982
   where
-  | S maintainUnity source 52 "1"  -- AI 层级原文：句子｜中华人民共和国公民有维护国家统一和全国各民族团结的义务。
-    | NOUN .nsubj condition citizen  -- AI 层级原文：名词短语｜中华人民共和国公民
+  | S maintainUnity source 52 "1"
+    | NOUN .nsubj condition citizen
       | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as country =>
           { explanation := "限定义务主体的国籍。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
             model citizen := protectListedOwnership.citizen =>
               { explanation := "两项维护义务共用公民主体。" }
-    | VERB  -- AI 层级原文：动词短语｜有维护国家统一和全国各民族团结的义务
+    | VERB
       | VERB "有" => model ascription : NormativeAscription := .ascribes => { explanation := "将义务归于公民。" }
-      | NOUN .obj  -- AI 层级原文：名词短语｜维护国家统一和全国各民族团结的义务
-        | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜维护国家统一和全国各民族团结的
-          | VERB  -- AI 层级原文：动词短语｜维护国家统一和全国各民族团结
+      | NOUN .obj
+        | VERB .adjunction .acl
+          | VERB
             | VERB "维护" =>
                 model maintain : ObjectId := ⟨"cn.constitution.art52.maintain"⟩ =>
                   { explanation := "同时支配国家统一和全国各民族团结。" }
-            | NOUN .obj  -- AI 层级原文：名词短语｜国家统一和全国各民族团结
-              | NOUN export_term nationalUnityTerm as nationalUnity  -- AI 层级原文：名词短语｜国家统一
+            | NOUN .obj
+              | NOUN export_term nationalUnityTerm as nationalUnity
                 | NOUN "国家" .nmod =>
                     model state := stateNature.subject =>
                       { explanation := "统一所指的国家，沿用第一条的国家主体。" }
@@ -39,12 +39,12 @@ formalized_article article52
                     model unity : ObjectId := ⟨"cn.constitution.art52.unity"⟩ =>
                       { explanation := "指国家统一，不等同于法制统一或统一领导。" }
               | CCONJ "和", { explanation := "两个并列对象各有履行要求。", value := .term maintainUnity.maintain }
-              | NOUN .conj  -- AI 层级原文：名词短语｜全国各民族团结
-                | NOUN .nmod  -- AI 层级原文：名词短语｜全国各民族
+              | NOUN .conj
+                | NOUN .nmod
                   | NOUN "全国" .nmod =>
                       model nationwide := maintainUnity.country =>
                         { explanation := "各民族的地域范围为全国。" }
-                  | NOUN  -- AI 层级原文：名词短语｜各民族
+                  | NOUN
                     | DET "各" .det =>
                         model everyCommunity := ethnicEquality.quantifier =>
                           { explanation := "沿用第四条各民族的全称范围，不限少数民族。" }

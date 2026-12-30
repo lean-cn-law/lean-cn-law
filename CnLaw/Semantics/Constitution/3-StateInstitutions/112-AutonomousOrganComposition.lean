@@ -9,9 +9,8 @@ formalized_article article112
   source 112
   where
   | S autonomousComposition source "1"
-    -- AI 层级原文：句子｜民族自治地方的自治机关是自治区、自治州、自治县的人民代表大会和人民政府。
-    | NOUN  -- AI 层级原文：名词短语｜民族自治地方的自治机关
-      | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜民族自治地方的
+    | NOUN
+      | NOUN .adjunction
         | NOUN "民族", { explanation := "复用第三十条的民族自治地方分类。", value := .term autonomousAreas.ethnic }
         | ADJ "自治", { explanation := "修饰地方类别。", value := .term autonomousAreas.autonomy }
         | NOUN "地方", { explanation := "自治机关所属的法定地方类别。", value := .term autonomousAreas.place }
@@ -20,12 +19,12 @@ formalized_article article112
       | NOUN "机关" =>
           model autonomyOrganRole : ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.ethnic_autonomous_area.autonomy_organ"⟩) =>
             { explanation := "本句定义这类角色的组成，不另设第三种机关。" }
-    | VERB  -- AI 层级原文：动词短语｜是自治区、自治州、自治县的人民代表大会和人民政府
+    | VERB
       | AUX "是" => model composition : NKind := .definition => { explanation := "后面的两类机关共同构成前述角色。" }
-      | NOUN as memberGroup  -- AI 层级原文：名词短语｜自治区、自治州、自治县的人民代表大会和人民政府
-        | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜自治区、自治州、自治县的
+      | NOUN as memberGroup
+        | NOUN .adjunction .nmod
           , { description := "三类属地分配到两个实际机关成员。", adjunctDistribution := .distributive }
-          | NOUN  -- AI 层级原文：名词短语｜自治区、自治州、自治县
+          | NOUN
             | NOUN "自治区" => model region := autonomousAreas.regionKind => { explanation := "第一种属地。" }
             | PUNCT "、"
             | NOUN "自治州" .conj =>
@@ -35,7 +34,7 @@ formalized_article article112
             | NOUN "自治县" .conj => model county := autonomousAreas.countyKind => { explanation := "第三种属地。" }
           | PART "的" .case,
               { explanation := "三类属地共同限定后面并列的两类机关。" }
-        | NOUN  -- AI 层级原文：名词短语｜人民代表大会和人民政府
+        | NOUN
           | NOUN "人民代表大会" =>
               model congress := powerOrgans.localCongress =>
                 { explanation := "所列自治地方的人大。" }

@@ -10,11 +10,10 @@ formalized_article article99
   where
 
   | S localGuarantee source "1"
-    -- AI 层级原文：句子｜地方各级人民代表大会在本行政区域内，保证宪法、法律、行政法规的遵守和执行；依照法律规定的权限，通过和发布决议，审查和决定地方的经济建设、文化建设和公共事业建设的计划。
     | NOUN "地方各级人民代表大会" =>
         use_term powerOrgans.localCongressTerm as body =>
           { explanation := "本款不限县级以上。" }
-    | VERB  -- AI 层级原文：动词短语｜在本行政区域内，保证宪法、法律、行政法规的遵守和执行
+    | VERB
       | ADP "在本行政区域内" .obl =>
           model area : ObjectId := ⟨"cn.scope.ownAdministrativeArea"⟩ =>
             { explanation := "限定本机关的保证职责。" }
@@ -22,9 +21,9 @@ formalized_article article99
       | VERB "保证" =>
           model ensure : ObjectId := ⟨"cn.action.ensure"⟩ =>
             { explanation := "保证遵守和执行，不能据此认定已经履职。" }
-      | NOUN  -- AI 层级原文：名词短语｜宪法、法律、行政法规的遵守和执行
-        | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜宪法、法律、行政法规的
-          | NOUN as standards  -- AI 层级原文：名词短语｜宪法、法律、行政法规
+      | NOUN
+        | NOUN .adjunction
+          | NOUN as standards
             | NOUN "宪法" =>
                 use_term constitutionalSupremacy.constitutionTerm as constitution =>
                   { explanation := "保证对象之一。" }
@@ -36,7 +35,7 @@ formalized_article article99
             | NOUN "行政法规" .conj => use_term constitutionalSupremacy.administrativeRegulationTerm as admin =>
                 { explanation := "第三种法源。" }
           | PART "的", { explanation := "三种法源均涉及遵守和执行。", value := .term localGuarantee.ensure }
-        | NOUN as implementation  -- AI 层级原文：名词短语｜遵守和执行
+        | NOUN as implementation
           | NOUN "遵守" => model observe : ObjectId := ⟨"cn.action.observe"⟩ => { explanation := "与执行分别核实。" }
           | CCONJ "和"
           | NOUN "执行" .conj =>
@@ -44,10 +43,9 @@ formalized_article article99
                 { explanation := "遵守证据不代替执行。" }
     | PUNCT "；"
     | VERB .conj
-      -- AI 层级原文：动词短语｜依照法律规定的权限，通过和发布决议，审查和决定地方的经济建设、文化建设和公共事业建设的计划
-      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜依照法律规定的权限
+      | ADP .adjunction
         | ADP "依照", { explanation := "共同修饰两组职权。", value := .term localGuarantee.authority }
-        | NOUN  -- AI 层级原文：名词短语｜法律规定的权限
+        | NOUN
           | VERB "法律规定的" .acl =>
               model statutory : ObjectId := ⟨"cn.qualifier.statutory"⟩ =>
                 { explanation := "须有权限依据。" }
@@ -55,8 +53,8 @@ formalized_article article99
               model authority : ObjectId := ⟨"cn.scope.competence"⟩ =>
                 { explanation := "不直接赋予无限权限。" }
       | PUNCT "，"
-      | VERB  -- AI 层级原文：动词短语｜通过和发布决议
-        | VERB as resolutionActs  -- AI 层级原文：动词短语｜通过和发布
+      | VERB
+        | VERB as resolutionActs
           | VERB "通过" => model adopt : ObjectId := ⟨"cn.action.adopt"⟩ => { explanation := "通过决议。" }
           | CCONJ "和"
           | VERB "发布" .conj =>
@@ -66,15 +64,15 @@ formalized_article article99
             model resolution : ObjectId := ⟨"cn.subject.localResolution"⟩ =>
               { explanation := "区别于常委会的决定。" }
       | PUNCT "，"
-      | VERB .conj  -- AI 层级原文：动词短语｜审查和决定地方的经济建设、文化建设和公共事业建设的计划
-        | VERB as planningActs  -- AI 层级原文：动词短语｜审查和决定
+      | VERB .conj
+        | VERB as planningActs
           | VERB "审查" => model review := powers.examinePlan => { explanation := "审查地方建设计划。" }
           | CCONJ "和"
           | VERB "决定" .conj => model decide := powers.decideRegion => { explanation := "决定的对象在此为计划。" }
-        | NOUN  -- AI 层级原文：名词短语｜地方的经济建设、文化建设和公共事业建设的计划
+        | NOUN
           | NOUN "地方的" .nmod => model level := powerOrgans.localLevel => { explanation := "三项建设的地方范围。" }
-          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜经济建设、文化建设和公共事业建设的
-            | NOUN as fields  -- AI 层级原文：名词短语｜经济建设、文化建设和公共事业建设
+          | NOUN .adjunction
+            | NOUN as fields
               | NOUN "经济建设" =>
                   model economy : ObjectId := ⟨"cn.field.economicConstruction"⟩ =>
                     { explanation := "计划领域之一。" }
@@ -93,34 +91,33 @@ formalized_article article99
     | PUNCT "。"
 
   | S countyOversight source "2"
-    -- AI 层级原文：句子｜县级以上的地方各级人民代表大会审查和批准本行政区域内的国民经济和社会发展计划、预算以及它们的执行情况的报告；有权改变或者撤销本级人民代表大会常务委员会不适当的决定。
-    | NOUN  -- AI 层级原文：名词短语｜县级以上的地方各级人民代表大会
-      | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜县级以上的
+    | NOUN
+      | NOUN .adjunction
         | NOUN "县级" => use_term localStanding.countyRankTerm as rank => { explanation := "本款两组职权的门槛。" }
         | ADP "以上" => model inclusive := localStanding.inclusive => { explanation := "包含县级。" }
         | PART "的", { explanation := "限定行权人大。", value := .term countyOversight.rank }
       | NOUN "地方各级人民代表大会" =>
           use_term powerOrgans.localCongressTerm as body =>
             { explanation := "行权主体不是常委会。" }
-    | VERB  -- AI 层级原文：动词短语｜审查和批准本行政区域内的国民经济和社会发展计划、预算以及它们的执行情况的报告
-      | VERB as reviewActs  -- AI 层级原文：动词短语｜审查和批准
+    | VERB
+      | VERB as reviewActs
         | VERB "审查" => model examine := powers.examinePlan => { explanation := "与批准分别取证。" }
         | CCONJ "和"
         | VERB "批准" .conj => model approve := powers.approvePlan => { explanation := "不能用第一款的决定替代。" }
-      | NOUN  -- AI 层级原文：名词短语｜本行政区域内的国民经济和社会发展计划、预算以及它们的执行情况的报告
+      | NOUN
         | NOUN "本行政区域内的" .nmod =>
             model area := localGuarantee.area =>
               { explanation := "范围包括相应执行情况报告。" }
-        | NOUN  -- AI 层级原文：名词短语｜国民经济和社会发展计划、预算以及它们的执行情况的报告
-          | NOUN as instruments  -- AI 层级原文：名词短语｜国民经济和社会发展计划、预算
+        | NOUN
+          | NOUN as instruments
             | NOUN "国民经济和社会发展计划" => model plan := powers.plan => { explanation := "此处是本区域的计划。" }
             | PUNCT "、"
             | NOUN "预算" .conj =>
                 model budget : ObjectId := ⟨"cn.subject.localBudget"⟩ =>
                   { explanation := "本区域预算。" }
           | CCONJ "以及"
-          | NOUN .conj  -- AI 层级原文：名词短语｜它们的执行情况的报告
-            | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜它们的执行情况的
+          | NOUN .conj
+            | NOUN .adjunction
               | PRON "它们" as antecedents, { value := .term countyOversight.instruments, explanation := "回指计划和预算。" }
               | PART "的", { explanation := "各自的执行情况。", value := .term countyOversight.execution }
               | NOUN "执行情况" =>
@@ -131,15 +128,15 @@ formalized_article article99
                 model report : ObjectId := ⟨"cn.subject.executionReport"⟩ =>
                   { explanation := "核对报告所涉事项。" }
     | PUNCT "；"
-    | VERB .conj  -- AI 层级原文：动词短语｜有权改变或者撤销本级人民代表大会常务委员会不适当的决定
+    | VERB .conj
       | VERB "有权" => model modality := (.power : NKind) => { explanation := "授权不等于已经改变或者撤销。" }
-      | VERB  -- AI 层级原文：动词短语｜改变或者撤销本级人民代表大会常务委员会不适当的决定
-        | VERB as remedies  -- AI 层级原文：动词短语｜改变或者撤销
+      | VERB
+        | VERB as remedies
           | VERB "改变" => model change := powers.changeBinding => { explanation := "针对该决定。" }
           | CCONJ "或者" => model choice : ObjectId := ⟨"logic.or"⟩ => { explanation := "两种职权可分别查询。" }
           | VERB "撤销" .conj => model revoke := powers.revokeBinding => { explanation := "无需同时改变。" }
-        | NOUN  -- AI 层级原文：名词短语｜本级人民代表大会常务委员会不适当的决定
-          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜本级人民代表大会常务委员会
+        | NOUN
+          | NOUN .adjunction
             | NOUN "本级" =>
                 model same : ObjectId := ⟨"cn.relation.sameLevel"⟩ =>
                   { explanation := "限本级人大常委会。" }
@@ -156,22 +153,21 @@ formalized_article article99
     | PUNCT "。"
 
   | S townshipMeasures source "3"
-    -- AI 层级原文：句子｜民族乡的人民代表大会可以依照法律规定的权限采取适合民族特点的具体措施。
-    | NOUN  -- AI 层级原文：名词短语｜民族乡的人民代表大会
+    | NOUN
       | NOUN "民族乡" .nmod =>
           use_term divisionOutline.ethnicTownshipTerm as area =>
             { explanation := "不扩至普通乡或自治县。" }
       | PART "的", { explanation := "限定人大。", value := .term townshipMeasures.area }
       | NOUN "人民代表大会" => model body := ordinaryLocal.congress => { explanation := "行权者不是乡政府。" }
-    | VERB  -- AI 层级原文：动词短语｜可以依照法律规定的权限采取适合民族特点的具体措施
+    | VERB
       | AUX "可以" => model discretion := (.permission : NKind) => { explanation := "并非一律必须采取。" }
       | ADP "依照法律规定的权限" .obl =>
           model statutory := localGuarantee.statutory =>
             model authority := localGuarantee.authority =>
             { explanation := "仍受法定权限限制。" }
       | VERB "采取" => model adopt : ObjectId := ⟨"cn.action.takeMeasures"⟩ => { explanation := "具体措施另核。" }
-      | NOUN  -- AI 层级原文：名词短语｜适合民族特点的具体措施
-        | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜适合民族特点的
+      | NOUN
+        | VERB .adjunction
           | VERB "适合" =>
               model fit : ObjectId := ⟨"cn.relation.suitedTo"⟩ =>
                 { explanation := "措施与民族特点之间的适合性。" }

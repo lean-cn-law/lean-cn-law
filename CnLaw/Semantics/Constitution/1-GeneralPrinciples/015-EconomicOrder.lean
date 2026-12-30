@@ -13,16 +13,15 @@ open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 formalized_article article15
   retained_from .enacted1982
   where
-  | S establishSystem source 15 "1"  -- AI 层级原文：句子｜国家在社会主义公有制基础上实行计划经济。
+  | S establishSystem source 15 "1"
       ({ conclusion := "国家实行当版规定的经济体制。",
          scopeNote := "旧版计划经济的制度基础不能自动套用于后版。" })
     | S as implementation
       | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state => { explanation := "历版共用的规范主体。" }
       | ADP .adjunction .advmod through .amended1988
-        -- AI 层级原文：介词短语·修饰｜在社会主义公有制基础上
         | ADP "在", { explanation := "与「上」共同引出下述制度基础。" }
-        | NOUN .obl as foundation  -- AI 层级原文：名词短语｜社会主义公有制基础
-          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜社会主义公有制
+        | NOUN .obl as foundation
+          | NOUN .adjunction .nmod
             | NOUN "社会主义" .nmod => model oldIdeology := stateNature.ideology => { explanation := "修饰旧句的公有制基础。" }
             | NOUN "公有制" =>
                 model basis := publicOwnershipFoundation.publicOwnership =>
@@ -31,12 +30,11 @@ formalized_article article15
               model institutionalBasis : ObjectId := ⟨"cn.constitution.art15.institutionalBasis"⟩ =>
                 { explanation := "旧句说明实行体制的制度基础。" }
         | ADP "上" .case, { explanation := "与「在」共同限定制度实行的基础，不延伸到新版。" }
-      | VERB  -- AI 层级原文：动词短语｜实行计划经济
+      | VERB
         | VERB "实行" =>
             model implement : ObjectId := ⟨"cn.constitution.art15.implementEconomicSystem"⟩ =>
               { explanation := "是国家实行制度，而非允许某一主体自行选择制度。" }
         | NOUN .obj through .amended1988 as oldSystem export_term plannedEconomyTerm
-          -- AI 层级原文：名词短语｜计划经济
           | NOUN "计划" .compound =>
               model planned : ObjectId := ⟨"cn.constitution.art15.plannedEconomy"⟩ =>
                   { explanation := "整个计划经济是旧版实行的体制。" }
@@ -44,7 +42,6 @@ formalized_article article15
               model plannedDomain := publicOwnershipFoundation.economicDomain =>
                 { explanation := "计划经济属于经济体制。" }
         | NOUN .obj retained_from .amended1993 as newSystem export_term _root_.CnLaw.Semantics.Constitution.NonPublicEconomy.marketComponent.marketEconomyTerm
-          -- AI 层级原文：名词短语｜社会主义市场经济
           | NOUN "社会主义" .nmod =>
               model marketIdeology := stateNature.ideology =>
                 { explanation := "只修饰本分支所实行的市场经济，不恢复旧版公有制基础状语。" }
@@ -57,17 +54,16 @@ formalized_article article15
     | PUNCT "。"
 
   | S coordinateWithPlanning source 15 "1" retained_from .enacted1982 through .amended1988
-    -- AI 层级原文：句子｜国家通过经济计划的综合平衡和市场调节的辅助作用，保证国民经济按比例地协调发展。
     | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "国家为两项途径与保证目的的共同主体。" }
-    | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜通过经济计划的综合平衡和市场调节的辅助作用
+    | ADP .adjunction .obl
       | ADP "通过" =>
           model through : ArgumentStructure.ThetaRole := .instrument =>
             { explanation := "相关途径须有各自的事实依据，不以目标已经达到作为途径成立的证据。" }
-      | NOUN .obl  -- AI 层级原文：名词短语｜经济计划的综合平衡和市场调节的辅助作用
-        | NOUN  -- AI 层级原文：名词短语｜经济计划的综合平衡
-          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜经济计划的
-            | NOUN  -- AI 层级原文：名词短语｜经济计划
+      | NOUN .obl
+        | NOUN
+          | NOUN .adjunction .nmod
+            | NOUN
               | NOUN "经济" .nmod =>
                   model planningDomain := publicOwnershipFoundation.economicDomain =>
                     { explanation := "说明计划为经济领域的计划。" }
@@ -75,7 +71,7 @@ formalized_article article15
                   model planning : ObjectId := ⟨"cn.constitution.art15.planningAsMeans"⟩ =>
                     { explanation := "计划提供综合平衡的依据，不等于实行一种体制的同一行为。" }
             | PART "的", { explanation := "综合平衡须用经济计划分支自己的证据。" }
-          | NOUN  -- AI 层级原文：名词短语｜综合平衡
+          | NOUN
             | ADJ "综合" .amod =>
                 model integrated : ObjectId := ⟨"cn.constitution.art15.integratedBalance"⟩ =>
                   { explanation := "衡量平衡是否综合，不预设数值标准。" }
@@ -83,9 +79,9 @@ formalized_article article15
                 model planningBalance : ObjectId := ⟨"cn.constitution.art15.planningBalance"⟩ =>
                   { explanation := "经济计划的综合平衡是旧版所列的调控途径。" }
         | CCONJ "和", { explanation := "计划平衡和市场辅助并列，各自保留证据状态，不以一方替代另一方。" }
-        | NOUN .conj  -- AI 层级原文：名词短语｜市场调节的辅助作用
-          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜市场调节的
-            | NOUN  -- AI 层级原文：名词短语｜市场调节
+        | NOUN .conj
+          | NOUN .adjunction .nmod
+            | NOUN
               | NOUN "市场" .nmod =>
                   model market : ObjectId := ⟨"cn.constitution.art15.marketAsMeans"⟩ =>
                     { explanation := "在旧版的辅助途径中，不是实行的市场经济制度。" }
@@ -93,7 +89,7 @@ formalized_article article15
                   model adjust : ObjectId := ⟨"cn.constitution.art15.marketAdjust"⟩ =>
                     { explanation := "旧版市场机制做调节，和计划综合平衡各自发挥作用。" }
             | PART "的", { explanation := "此处辅助作用须用市场调节分支的证据。" }
-          | NOUN  -- AI 层级原文：名词短语｜辅助作用
+          | NOUN
             | ADJ "辅助" .amod =>
                 model assistance : ObjectId := ⟨"cn.constitution.art15.auxiliaryRole"⟩ =>
                   { explanation := "规定此处市场调节为辅助，不替代另一途径。" }
@@ -101,18 +97,18 @@ formalized_article article15
                 model marketAid : ObjectId := ⟨"cn.constitution.art15.marketAdjustmentAid"⟩ =>
                   { explanation := "市场调节在旧版表述中有辅助作用，不能等同为新款的市场经济体制。" }
     | PUNCT "，"
-    | VERB as planningFrame model modality : NKind := .purpose  -- AI 层级原文：动词短语｜保证国民经济按比例地协调发展
+    | VERB as planningFrame model modality : NKind := .purpose
       | VERB "保证" =>
           model ensure : ObjectId := ⟨"cn.constitution.art15.ensureEconomicGrowth"⟩ =>
             { explanation := "目的限定国民经济的协调发展，不能从保证推出目标已经达到。" }
-      | S .ccomp  -- AI 层级原文：从句｜国民经济按比例地协调发展
-        | NOUN .nsubj use_term economicRole.nationalEconomyTerm  -- AI 层级原文：名词短语｜国民经济
+      | S .ccomp
+        | NOUN .nsubj use_term economicRole.nationalEconomyTerm
           | NOUN "国民" .nmod =>
               model nationalScope : ObjectId := ⟨"cn.constitution.art15.nationalEconomyScope"⟩ =>
                 { explanation := "修饰整个经济，不是公民资格判定。" }
           | NOUN "经济" => model economy := economicRole.context => { explanation := "沿用第七条国民经济概念。" }
-        | VERB  -- AI 层级原文：动词短语｜按比例地协调发展
-          | ADP .adjunction .advmod  -- AI 层级原文：介词短语·修饰｜按比例地
+        | VERB
+          | ADP .adjunction .advmod
             | ADP "按", { explanation := "比例只限定国民经济协调发展的方式，不限定前述两种调控途径。" }
             | NOUN "比例" .obl =>
                 model proportion : ObjectId := ⟨"cn.constitution.art15.proportionality"⟩ =>
@@ -128,15 +124,14 @@ formalized_article article15
     | PUNCT "。"
 
   | S regulateEconomy source 15 "2" retained_from .amended1993
-    -- AI 层级原文：句子｜国家加强经济立法，完善宏观调控。
     | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "两项职责的国家主体，不是个案授权机关。" }
-    | VERB as duties model duty : NKind := .duty  -- AI 层级原文：动词短语｜加强经济立法，完善宏观调控
-      | VERB  -- AI 层级原文：动词短语｜加强经济立法
+    | VERB as duties model duty : NKind := .duty
+      | VERB
         | VERB "加强" =>
             model strengthen : ObjectId := ⟨"cn.constitution.art15.strengthenLegislation"⟩ =>
               { explanation := "支配经济立法这一项，不支配下一并列项。" }
-        | NOUN .obj  -- AI 层级原文：名词短语｜经济立法
+        | NOUN .obj
           | NOUN "经济" .compound =>
               model legislationDomain := publicOwnershipFoundation.economicDomain =>
                 { explanation := "限定立法的领域。" }
@@ -144,11 +139,11 @@ formalized_article article15
               model legislation : ObjectId := ⟨"cn.constitution.art15.economicLegislation"⟩ =>
                 { explanation := "加强经济立法是国家职责，未授权某一主体采取具体措施。" }
       | PUNCT "，"
-      | VERB .conj  -- AI 层级原文：动词短语｜完善宏观调控
+      | VERB .conj
         | VERB "完善" =>
             model improve : ObjectId := ⟨"cn.constitution.art15.improveMacroRegulation"⟩ =>
               { explanation := "支配宏观调控，是与前项不同的动作。" }
-        | NOUN .obj  -- AI 层级原文：名词短语｜宏观调控
+        | NOUN .obj
           | ADJ "宏观" .amod =>
               model macroScope : ObjectId := ⟨"cn.constitution.art15.macroScope"⟩ =>
                 { explanation := "限定调控的层级，不把微观经营活动当本条的整体调控。" }
@@ -158,15 +153,14 @@ formalized_article article15
     | PUNCT "。"
 
   | S prohibitDisorder source 15 "2" retained_from .enacted1982 through .amended1988
-    -- AI 层级原文：句子｜禁止任何组织或者个人扰乱社会经济秩序，破坏国家经济计划。
       source 15 "3" retained_from .amended1993
       ({ conclusion := "禁止任一类主体扰乱社会经济秩序，旧版另列破坏国家经济计划。",
          scopeNote := "新版「依法」约束国家的禁止，不把法条写成针对行为人另加的动作条件。" })
-    | NOUN .nsubj retained_from .amended1993  -- AI 层级原文：名词短语｜国家
+    | NOUN .nsubj retained_from .amended1993
       | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as prohibitingState =>
           { explanation := "新版「国家依法禁止」的主体；不是下层的行为人。" }
-    | VERB as assessedProhibition  -- AI 层级原文：动词短语｜禁止任何组织或者个人扰乱社会经济秩序，破坏国家经济计划
-      | ADP .adjunction .obl retained_from .amended1993 as legal  -- AI 层级原文：介词短语·修饰｜依法
+    | VERB as assessedProhibition
+      | ADP .adjunction .obl retained_from .amended1993 as legal
         | ADP "依" => model legalRequirement : NormativeBasis := .sourceRequired =>
             { explanation := "依国家及其法律依据取证，不要求行为人证明自身获得授权。" }
         | NOUN "法" .obl =>
@@ -175,12 +169,12 @@ formalized_article article15
       | VERB "禁止" =>
           model modality : NKind := .prohibition =>
               { explanation := "一项经证成的列明行为足以进入本款禁止判断；不据此认定刑罚或执法机关。" }
-      | S .ccomp model actionAlternatives : SourceOperation := .disjunction  -- AI 层级原文：从句｜任何组织或者个人扰乱社会经济秩序，破坏国家经济计划
-        | NOUN .nsubj  -- AI 层级原文：名词短语｜任何组织或者个人
+      | S .ccomp model actionAlternatives : SourceOperation := .disjunction
+        | NOUN .nsubj
           | DET "任何" .det =>
               model quantifier := prohibitUndermine.subjectQuantifier =>
                 { explanation := "对每一行为人分别核对其类别和行为，不能借用他人的行为事实。" }
-          | NOUN .any  -- AI 层级原文：名词短语｜组织或者个人
+          | NOUN .any
             | NOUN "组织" =>
                 use_term prohibitUndermine.organizationTerm =>
                   model organization : ObjectId := ⟨"cn.constitution.art15.organization"⟩ =>
@@ -191,11 +185,11 @@ formalized_article article15
                 use_term prohibitUndermine.personTerm =>
                   model person : ObjectId := ⟨"cn.constitution.art15.person"⟩ =>
                       { explanation := "与组织并列；不从此处判断国家机关身份。" }
-        | VERB  -- AI 层级原文：动词短语｜扰乱社会经济秩序
+        | VERB
           | VERB "扰乱" =>
               model disruption : ObjectId := ⟨"cn.constitution.art15.economicDisruption"⟩ =>
                   { explanation := "各版保留的扰乱社会经济秩序行为。" }
-          | NOUN .obj  -- AI 层级原文：名词短语｜社会经济秩序
+          | NOUN .obj
             | NOUN "社会" .compound =>
                 model orderSocialScope : ObjectId := ⟨"cn.constitution.art15.orderSocialScope"⟩ =>
                   { explanation := "对象为社会范围的经济秩序，非任意会场秩序。" }
@@ -206,12 +200,12 @@ formalized_article article15
                 model socialOrder : ObjectId := ⟨"cn.constitution.art15.socialEconomicOrder"⟩ =>
                     { explanation := "扰乱的客体是该经济秩序，不用经济计划代替。" }
 
-        | VERB .conj through .amended1988 as plan  -- AI 层级原文：动词短语｜，破坏国家经济计划
+        | VERB .conj through .amended1988 as plan
           | PUNCT "，"
           | VERB "破坏" =>
               model planHarm : ObjectId := ⟨"cn.constitution.art15.planDisruption"⟩ =>
                 { explanation := "旧版另一项受禁止行为；逗号不把两项写成缺一不可。" }
-          | NOUN .obj  -- AI 层级原文：名词短语｜国家经济计划
+          | NOUN .obj
             | NOUN "国家" .nmod =>
                 model planningState := stateNature.subject =>
                   { explanation := "此处修饰计划，是计划所属主体，不是破坏行为的行为人。" }

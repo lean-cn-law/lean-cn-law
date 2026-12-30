@@ -14,19 +14,15 @@ formalized_article article70
   retained_from .enacted1982
   where
   | S establishment source 70 "1"
-    -- AI 层级原文：句子｜全国人民代表大会设立民族委员会、法律委员会、财政经济委员会、教育科学文化卫生委员会、外事委员会、华侨委员会和其他需要设立的专门委员会。
       -- 按当版设立所列专门委员会；其他委员会须有设立需要。；按版本选择名单。具体组织及需要均由事实核验。
     | PROPN "全国人民代表大会" .nsubj => use_term powerOrgans.npcTerm as issuer =>
         { explanation := "沿用第二条的全国人民代表大会。" }
     | VERB model mode : NKind := .power
-      -- AI 层级原文：动词短语｜设立民族委员会、法律委员会、财政经济委员会、教育科学文化卫生委员会、外事委员会、华侨委员会和其他需要设立的专门委员会
       | VERB "设立" =>
           model establish : ObjectId := ⟨"cn.constitution.art70.establish"⟩ =>
             { explanation := "授权全国人民代表大会设立。" }
       | NOUN
-        -- AI 层级原文：名词短语｜民族委员会、法律委员会、财政经济委员会、教育科学文化卫生委员会、外事委员会、华侨委员会和其他需要设立的专门委员会
         | NOUN as named
-          -- AI 层级原文：名词短语｜民族委员会、法律委员会、财政经济委员会、教育科学文化卫生委员会、外事委员会、华侨委员会
           | PROPN "民族委员会" =>
               model ethnic : ObjectId := ⟨"cn-npc-ethnic-committee"⟩ =>
                 { explanation := "本项在所属版本由全国人大设立。" }
@@ -54,12 +50,12 @@ formalized_article article70
               model overseasChinese : ObjectId := ⟨"cn-npc-overseas-chinese-committee"⟩ =>
                 { explanation := "本项在所属版本由全国人大设立。" }
         | CCONJ "和", { explanation := "将依需要设立的委员会包括在设立范围内。" }
-        | NOUN .conj  -- AI 层级原文：名词短语｜其他需要设立的专门委员会
+        | NOUN .conj
           | DET "其他" =>
               model otherExtent : CnLaw.Interpretation.EnumerationExtent := .nonExhaustive =>
                 { explanation := "明列委员会以外的开放范围。" }
-          | S .acl  -- AI 层级原文：从句｜需要设立的
-            | VERB as qualification  -- AI 层级原文：动词短语｜需要设立
+          | S .acl
+            | VERB as qualification
               | VERB "需要" =>
                   model necessary : ObjectId := ⟨"cn.constitution.art70.needToEstablishCommittee"⟩ =>
                     { explanation := "未列名的委员会须有设立需要。" }
@@ -73,11 +69,10 @@ formalized_article article70
       , { description := "在当版的专门委员会名单上行使设立权。" }
     | PUNCT "。"
   | S recessLeadership source 70 "1"
-    -- AI 层级原文：句子｜在全国人民代表大会闭会期间，各专门委员会受全国人民代表大会常务委员会的领导。
-    | ADP .adjunction .advmod  -- AI 层级原文：介词短语·修饰｜在全国人民代表大会闭会期间
+    | ADP .adjunction .advmod
       | ADP "在", { explanation := "引出全国人大闭会时间范围。" }
-      | NOUN .obl  -- AI 层级原文：名词短语｜全国人民代表大会闭会期间
-        | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜全国人民代表大会闭会
+      | NOUN .obl
+        | VERB .adjunction .acl
           | PROPN "全国人民代表大会" .nsubj => use_term powerOrgans.npcTerm as sessionOf =>
               { explanation := "沿用第二条的全国人民代表大会。" }
           | VERB "闭会" =>
@@ -85,19 +80,19 @@ formalized_article article70
                 { explanation := "条件取决于全国人大闭会。" }
         | NOUN "期间" => model timing : PredicativeNominalContent := .duringEvent => { explanation := "明确限制为本次闭会期间。" }
     | PUNCT "，"
-    | NOUN .nsubj  -- AI 层级原文：名词短语｜各专门委员会
+    | NOUN .nsubj
       | DET "各" .det =>
           model scope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "逐一适用于专门委员会。" }
       | NOUN "专门委员会" =>
           use_term establishment.specialCommitteeTerm as unit =>
               { explanation := "须核是否为专门委员会。" }
-    | VERB as recessFrame  -- AI 层级原文：动词短语｜受全国人民代表大会常务委员会的领导
+    | VERB as recessFrame
       | VERB "受" =>
           model under : ObjectId := ⟨"cn.constitution.art70.under"⟩ =>
             { explanation := "引出专门委员会所受的领导关系。" }
-      | NOUN .obj  -- AI 层级原文：名词短语｜全国人民代表大会常务委员会的领导
-        | PROPN .adjunction .nmod  -- AI 层级原文：专名短语·修饰｜全国人民代表大会常务委员会的
+      | NOUN .obj
+        | PROPN .adjunction .nmod
           | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as leader =>
               { explanation := "沿用第五十七条的全国人大常委会。" }
           | PART "的" .case, { explanation := "限定领导机关为全国人大常委会。" }
@@ -107,20 +102,19 @@ formalized_article article70
 
     | PUNCT "。"
   | S billWork source 70 "2"
-    -- AI 层级原文：句子｜各专门委员会在全国人民代表大会和全国人民代表大会常务委员会领导下，研究、审议和拟订有关议案。
-    | NOUN .nsubj  -- AI 层级原文：名词短语｜各专门委员会
+    | NOUN .nsubj
       | DET "各" .det =>
           model scope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "逐一适用于专门委员会。" }
       | NOUN "专门委员会" =>
           use_term establishment.specialCommitteeTerm as unit =>
               { explanation := "承接前款专门委员会类别。" }
-    | VERB model dutyKind : NKind := .duty  -- AI 层级原文：动词短语｜在全国人民代表大会和全国人民代表大会常务委员会领导下，研究、审议和拟订有关议案
-      | ADP .adjunction .advmod  -- AI 层级原文：介词短语·修饰｜在全国人民代表大会和全国人民代表大会常务委员会领导下
+    | VERB model dutyKind : NKind := .duty
+      | ADP .adjunction .advmod
         , { description := "实际领导范围共同修饰三个动作。", adjunctDistribution := .distributive }
         | ADP "在", { explanation := "引出三个议案动作共同适用的领导关系。" }
-        | NOUN .obl  -- AI 层级原文：名词短语｜全国人民代表大会和全国人民代表大会常务委员会领导
-          | NOUN .nmod  -- AI 层级原文：名词短语｜全国人民代表大会和全国人民代表大会常务委员会
+        | NOUN .obl
+          | NOUN .nmod
             | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congressLeader =>
                 { explanation := "沿用第二条的全国人民代表大会。" }
             | CCONJ "和", { explanation := "两机关同属本款领导关系。" }
@@ -131,8 +125,8 @@ formalized_article article70
                 { explanation := "本款同时列全国人大和常委会。" }
         | ADP "下" .case, { explanation := "限定三个动作在领导关系下开展。" }
       | PUNCT "，" .punct
-      | VERB  -- AI 层级原文：动词短语｜研究、审议和拟订有关议案
-        | VERB  -- AI 层级原文：动词短语｜研究、审议和拟订
+      | VERB
+        | VERB
           | VERB "研究" =>
               model study : ObjectId := ⟨"cn.constitution.art70.study"⟩ =>
                 { explanation := "三个动作之一，共用议案对象。" }
@@ -144,7 +138,7 @@ formalized_article article70
           | VERB "拟订" .conj =>
               model draft : ObjectId := ⟨"cn.constitution.art70.draft"⟩ =>
                 { explanation := "三个动作之一，共用议案对象。" }
-        | NOUN .obj  -- AI 层级原文：名词短语｜有关议案
+        | NOUN .obj
           | ADJ "有关" .amod =>
               model relevant : ObjectId := ⟨"cn.constitution.art70.relatedBill"⟩ =>
                 { explanation := "议案须与专门委员会工作有关。" }

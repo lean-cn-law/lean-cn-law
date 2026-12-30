@@ -14,17 +14,15 @@ formalized_article article34
   retained_from .enacted1982
   where
   | S votingAndCandidacy source 34 "1"
-    -- AI 层级原文：句子｜中华人民共和国年满十八周岁的公民，不分民族、种族、性别、职业、家庭出身、宗教信仰、教育程度、财产状况、居住期限，都有选举权和被选举权；但是依照法律被剥夺政治权利的人除外。
     | S as eligibilityScope
-      -- AI 层级原文：从句｜中华人民共和国年满十八周岁的公民，不分民族、种族、性别、职业、家庭出身、宗教信仰、教育程度、财产状况、居住期限，都有选举权和被选举权
-      | NOUN .nsubj condition  -- AI 层级原文：名词短语｜中华人民共和国年满十八周岁的公民
+      | NOUN .nsubj condition
         | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as country =>
             { explanation := "公民身份所属国家复用第三十三条。" }
-        | VERB .adjunction .acl condition ageReached  -- AI 层级原文：动词短语·修饰｜年满十八周岁的
+        | VERB .adjunction .acl condition ageReached
           | VERB "年满" =>
               model ageReached : NumericComparison true true := .ge =>
                 { explanation := "年满是达到边界，不要求超过十八岁。" }
-          | NOUN .obl  -- AI 层级原文：名词短语｜十八周岁
+          | NOUN .obl
             | NUM "十八" .nummod =>
                 model minimumAge : Nat := 18 =>
                   { explanation := "最低年龄为十八周岁；不把居住期限当作年龄条件。" }
@@ -38,9 +36,7 @@ formalized_article article34
                 { explanation := "身份类别复用前文；国籍定义在第三十三条。" }
       | PUNCT "，"
       | VERB
-        -- AI 层级原文：动词短语｜不分民族、种族、性别、职业、家庭出身、宗教信仰、教育程度、财产状况、居住期限，都有选举权和被选举权
         | VERB .adjunction .advcl
-          -- AI 层级原文：动词短语·修饰｜不分民族、种族、性别、职业、家庭出身、宗教信仰、教育程度、财产状况、居住期限
           | ADV "不" .advmod =>
               model nonDiscriminationModality : NKind := .prohibition =>
                 { explanation := "否定以所列属性区分资格；对未列属性不作允许判断。" }
@@ -48,7 +44,6 @@ formalized_article article34
               model discriminate : ObjectId := ⟨"cn.constitution.art34.separateByAttribute"⟩ =>
                 { explanation := "本句显式否定这种分类操作，所列属性不进入资格条件。" }
           | NOUN .obj as criteria
-            -- AI 层级原文：名词短语｜民族、种族、性别、职业、家庭出身、宗教信仰、教育程度、财产状况、居住期限
             | NOUN "民族" =>
                 model ethnicity : ObjectId := ⟨"cn.constitution.art34.ethnicity"⟩ =>
                   { explanation := "不得据此区别本条两个权利的资格。" }
@@ -65,7 +60,7 @@ formalized_article article34
                 model occupation : ObjectId := ⟨"cn.constitution.art34.occupation"⟩ =>
                   { explanation := "不得据此区别本条两个权利的资格。" }
             | PUNCT "、"
-            | NOUN .conj  -- AI 层级原文：名词短语｜家庭出身
+            | NOUN .conj
               | NOUN "家庭" .compound =>
                   model family : ObjectId := ⟨"cn.constitution.art34.family"⟩ =>
                     { explanation := "限定不得作为条件的是家庭出身。" }
@@ -73,7 +68,7 @@ formalized_article article34
                   model familyOrigin : ObjectId := ⟨"cn.constitution.art34.familyOrigin"⟩ =>
                     { explanation := "不得据此区别本条两个权利的资格。" }
             | PUNCT "、"
-            | NOUN .conj export_term religiousBeliefTerm  -- AI 层级原文：名词短语｜宗教信仰
+            | NOUN .conj export_term religiousBeliefTerm
               | NOUN "宗教" .compound =>
                   model religion : ObjectId := ⟨"cn.constitution.art34.religion"⟩ =>
                     { explanation := "限定此处列举信仰的类型，不用于判断选举资格。" }
@@ -81,7 +76,7 @@ formalized_article article34
                   model religiousBelief : ObjectId := ⟨"cn.constitution.religiousBelief"⟩ =>
                     { explanation := "宗教信仰是本条不应区分的属性，不是取得选举资格的条件。" }
             | PUNCT "、"
-            | NOUN .conj  -- AI 层级原文：名词短语｜教育程度
+            | NOUN .conj
               | NOUN "教育" .compound =>
                   model education : ObjectId := ⟨"cn.constitution.art34.education"⟩ =>
                     { explanation := "教育程度不同不改变本条资格。" }
@@ -89,7 +84,7 @@ formalized_article article34
                   model educationLevel : ObjectId := ⟨"cn.constitution.art34.educationLevel"⟩ =>
                     { explanation := "不得据此区别本条两个权利的资格。" }
             | PUNCT "、"
-            | NOUN .conj  -- AI 层级原文：名词短语｜财产状况
+            | NOUN .conj
               | NOUN "财产" .compound =>
                   model property : ObjectId := ⟨"cn.constitution.art34.property"⟩ =>
                     { explanation := "财产状况不同不改变本条资格。" }
@@ -97,7 +92,7 @@ formalized_article article34
                   model propertyStatus : ObjectId := ⟨"cn.constitution.art34.propertyStatus"⟩ =>
                     { explanation := "不得据此区别本条两个权利的资格。" }
             | PUNCT "、"
-            | NOUN .conj  -- AI 层级原文：名词短语｜居住期限
+            | NOUN .conj
               | VERB "居住" .acl =>
                   model residence : ObjectId := ⟨"cn.constitution.art34.residence"⟩ =>
                     { explanation := "居住期限不是年龄，也不是本条排除的依据。" }
@@ -109,8 +104,8 @@ formalized_article article34
             model allEligible : CnLaw.LegalModel.ScopeQuantifier := .universal =>
               { explanation := "符合本条条件的公民同受两项权利规则约束，仍须核对法定例外。" }
         | VERB "有" => model entitlementAscription : NormativeAscription := .ascribes => { explanation := "有两项权利，不由本条确认已完成选举。" }
-        | NOUN .obj  -- AI 层级原文：名词短语｜选举权和被选举权
-          | NOUN export_term votingRightTerm  -- AI 层级原文：名词短语｜选举权
+        | NOUN .obj
+          | NOUN export_term votingRightTerm
             | VERB "选举" .acl =>
                 model votes : ObjectId := ⟨"cn.constitution.art34.actOfVoting"⟩ =>
                   { explanation := "主动选举与被选举角色有别。" }
@@ -119,7 +114,7 @@ formalized_article article34
                   { explanation := "与被选举权是不同权利。" }
           | CCONJ "和",
             { explanation := "两项权利共用本条的资格和例外。" }
-          | NOUN .conj export_term candidacyRightTerm  -- AI 层级原文：名词短语｜被选举权
+          | NOUN .conj export_term candidacyRightTerm
             | AUX "被" .aux => model candidacyTheme : ArgumentStructure.ThetaRole := .theme => { explanation := "标明被选举权所对应的是被选举角色，不能复用主动投票动作。" }
             | VERB "选举" .acl =>
                 model standsForElection : ObjectId := ⟨"cn.constitution.art34.actOfBeingElected"⟩ =>
@@ -129,11 +124,11 @@ formalized_article article34
                   { explanation := "与选举权共用身份、周岁和法定例外条件。" }
       , { description := "两个权利适用同一年龄、身份和法定例外。列举的九项属性不属于资格条件；剥夺政治权利证据不明，不当作不存在例外。" }
     | PUNCT "；"
-    | S .exception as exclusion  -- AI 层级原文：从句｜但是依照法律被剥夺政治权利的人除外
+    | S .exception as exclusion
       | CCONJ "但是", { explanation := "限定前面两项权利。" }
-      | NOUN .nsubj  -- AI 层级原文：名词短语｜依照法律被剥夺政治权利的人
-        | S .adjunction .acl .all as deprivationScope  -- AI 层级原文：从句｜依照法律被剥夺政治权利的
-          | ADP .adjunction .obl condition deprivationBasis  -- AI 层级原文：介词短语·修饰｜依照法律
+      | NOUN .nsubj
+        | S .adjunction .acl .all as deprivationScope
+          | ADP .adjunction .obl condition deprivationBasis
             | ADP "依照" => model deprivationLegalBasis : NormativeBasis := .sourceRequired => { explanation := "采用同一具体剥夺的法律依据证据，不凭存在一般法律认定例外。" }
             | NOUN "法律" .obl =>
                 use_term constitutionalSupremacy.nationalLawTerm as deprivationBasis =>
@@ -142,7 +137,7 @@ formalized_article article34
           | VERB "剥夺" =>
               model deprivationAct : ObjectId := ⟨"cn.constitution.art34.actualDeprivation"⟩ =>
                 { explanation := "应核实实际剥夺且仍适用，不能仅凭受到调查或处罚。" }
-          | NOUN .obj condition politicalRights export_term politicalRightsTerm  -- AI 层级原文：名词短语｜政治权利
+          | NOUN .obj condition politicalRights export_term politicalRightsTerm
             | NOUN "政治" .compound =>
                 model political : ObjectId := ⟨"cn.constitution.art34.politicalScope"⟩ =>
                   { explanation := "限定被依法剥夺的须是政治权利。" }

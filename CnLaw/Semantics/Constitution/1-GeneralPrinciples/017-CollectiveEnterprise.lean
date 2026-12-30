@@ -14,8 +14,7 @@ formalized_article article17
   retained_from .enacted1982
   where
   | S economicAutonomy source 17 "1"
-    -- AI 层级原文：句子｜集体经济组织在接受国家计划指导和遵守有关法律的前提下，有独立进行经济活动的自主权。
-    | NOUN .nsubj condition collectiveCharacter export_term collectiveOrganizationTerm  -- AI 层级原文：名词短语｜集体经济组织
+    | NOUN .nsubj condition collectiveCharacter export_term collectiveOrganizationTerm
       | ADJ "集体" .amod =>
           model collectiveCharacter : ObjectId := ⟨"cn.constitution.art17.collectiveCharacter"⟩ =>
             { explanation := "限定组织的集体性质，不要求是第八条的农村组织。" }
@@ -90,11 +89,10 @@ formalized_article article17
     | PUNCT "。"
 
   | S democraticGovernance source 17 "2"
-    -- AI 层级原文：句子｜集体经济组织依照法律规定实行民主管理，由它的全体劳动者选举和罢免管理人员，决定经营管理的重大问题。
       ({ conclusion := "集体经济组织实行民主管理；选举罢免和重大决策按实际版次核对。", scopeNote := "旧版明确全体劳动者。新版主体不据本句自动认定；法律依据按实际附着读法。" })
     | S as governanceFrames
       | S
-        | NOUN .nsubj use_term economicAutonomy.collectiveOrganizationTerm  -- AI 层级原文：名词短语｜集体经济组织
+        | NOUN .nsubj use_term economicAutonomy.collectiveOrganizationTerm
           | ADJ "集体" .amod =>
               model collectiveCharacter := economicAutonomy.collectiveCharacter =>
                 { explanation := "复用首款的集体性质。" }
@@ -104,13 +102,12 @@ formalized_article article17
           | NOUN "组织" =>
               model organization := economicAutonomy.organization =>
                   { explanation := "直接复用首款的同一组织类别。" }
-        | VERB model democracy : NKind := .duty  -- AI 层级原文：动词短语｜依照法律规定实行民主管理
+        | VERB model democracy : NKind := .duty
           | ADP .adjunction .obl through .amended1988
-            -- AI 层级原文：介词短语·修饰｜依照法律规定
             , { adjunctDistribution := .distributive }
             | ADP "依照" => model oldBasisMarker : NormativeBasis := .sourceRequired =>
                 { explanation := "旧版直接限定实行民主管理。" }
-            | NOUN .obl  -- AI 层级原文：名词短语｜法律规定
+            | NOUN .obl
               | NOUN "法律" .nmod =>
                   model oldStatute : ObjectId := ⟨"cn.constitution.art17.managementStatute"⟩ =>
                     { explanation := "旧版法律限定实行民主管理这一支。" }
@@ -120,7 +117,7 @@ formalized_article article17
           | VERB "实行" =>
               model manage : ObjectId := ⟨"cn.constitution.art17.practiceDemocraticManagement"⟩ =>
                 { explanation := "各版保留实行民主管理职责。" }
-          | NOUN .obj use_term democraticManagement.democraticManagementTerm  -- AI 层级原文：名词短语｜民主管理
+          | NOUN .obj use_term democraticManagement.democraticManagementTerm
             | ADJ "民主" .amod =>
                 model democraticCharacter : ObjectId := ⟨"cn.constitution.art17.democraticCharacter"⟩ =>
                   { explanation := "限定实行的是民主管理。" }
@@ -131,17 +128,17 @@ formalized_article article17
       | PUNCT "，"
       | S .conj
         | VERB
-          | ADP .adjunction .obl through .amended1988  -- AI 层级原文：介词短语·修饰｜由它的全体劳动者
+          | ADP .adjunction .obl through .amended1988
             , { adjunctDistribution := .distributive }
             | ADP "由" => model actorRole : ArgumentStructure.ThetaRole := .agent =>
                 { explanation := "旧版明确后续行为由该组织的全体劳动者实施。" }
-            | NOUN .obl  -- AI 层级原文：名词短语｜它的全体劳动者
-              | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜它的
+            | NOUN .obl
+              | NOUN .adjunction .nmod
                 | PRON "它" =>
                     model antecedent := democraticGovernance.organization =>
                       { explanation := "指本句的集体经济组织。" }
                 | PART "的" .case, { explanation := "劳动者须属于代词回指的那个组织。" }
-              | NOUN  -- AI 层级原文：名词短语｜全体劳动者
+              | NOUN
                 | DET "全体" .det =>
                     model everyone : ScopeQuantifier := .universal =>
                       { explanation := "限定该组织劳动者整体，未规定表决一致。" }
@@ -149,7 +146,6 @@ formalized_article article17
                     model workers : ObjectId := ⟨"cn.constitution.art17.allWorkersOfOrganization"⟩ =>
                       { explanation := "旧版明列该组织全体劳动者共同参与，不指每一个人可单独决定。" }
           | ADP .adjunction .obl retained_from .amended1993
-            -- AI 层级原文：介词短语·修饰｜依照法律规定
             , { description := "新版「依照法律规定」的可比较修饰范围。"
                 adjunctDistribution := .distributive
                 syntaxCandidates := [{
@@ -159,16 +155,16 @@ formalized_article article17
                   reason := "近接「选举和罢免」允许较窄读法；默认把两个并列谓语都放入同一修饰范围。" }] }
             | ADP "依照" => model decisionBasisMarker : NormativeBasis := .sourceRequired =>
                 { explanation := "新版限定后续人事行为，是否及于重大问题按句法读法选择。" }
-            | NOUN .obl  -- AI 层级原文：名词短语｜法律规定
+            | NOUN .obl
               | NOUN "法律" .nmod =>
                   model newStatute : ObjectId := ⟨"cn.constitution.art17.decisionStatute"⟩ =>
                     { explanation := "新版法律依据关联后续人事与决定。" }
               | NOUN "规定" =>
                   model newLaw : ObjectId := ⟨"cn.constitution.art17.decisionLegalBasis"⟩ =>
                     { explanation := "新版明确给人事和重大决策组留下法定依据。" }
-          | VERB  -- AI 层级原文：动词短语｜选举和罢免管理人员，决定经营管理的重大问题
-            | VERB  -- AI 层级原文：动词短语｜选举和罢免管理人员
-              | VERB  -- AI 层级原文：动词短语｜选举和罢免
+          | VERB
+            | VERB
+              | VERB
                 | VERB "选举" =>
                     model elect : ObjectId := ⟨"cn.constitution.art17.elect"⟩ =>
                         { explanation := "选举管理人员。" }
@@ -176,7 +172,7 @@ formalized_article article17
                 | VERB "罢免" .conj =>
                     model remove : ObjectId := ⟨"cn.constitution.art17.remove"⟩ =>
                         { explanation := "罢免管理人员；与选举分开。" }
-              | NOUN .obj  -- AI 层级原文：名词短语｜管理人员
+              | NOUN .obj
                 | NOUN "管理" .compound =>
                     model personnelRole : ObjectId := ⟨"cn.constitution.art17.managingPersonnelRole"⟩ =>
                       { explanation := "选任和罢免限于具有管理角色的人员。" }
@@ -186,13 +182,13 @@ formalized_article article17
               , { description := "选举、罢免共用管理人员这一对象。"
                   syntaxRef := some `personnelOperations }
             | PUNCT "，"
-            | VERB .conj  -- AI 层级原文：动词短语｜决定经营管理的重大问题
+            | VERB .conj
               | VERB "决定" =>
                   model decisionAction : ObjectId := ⟨"cn.constitution.art17.decide"⟩ =>
                     { explanation := "决定重大经营管理问题，和选举罢免分开核对。" }
-              | NOUN .obj  -- AI 层级原文：名词短语｜经营管理的重大问题
-                | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜经营管理的
-                  | NOUN  -- AI 层级原文：名词短语｜经营管理
+              | NOUN .obj
+                | NOUN .adjunction .nmod
+                  | NOUN
                     | NOUN "经营" =>
                         model operations : ObjectId := ⟨"cn.constitution.art17.businessOperations"⟩ =>
                           { explanation := "限定重大问题涉及经营管理。" }

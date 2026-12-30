@@ -13,12 +13,10 @@ formalized_article article91
   retained_from .enacted1982
   where
   | S audit source 91 "1"
-    -- AI 层级原文：句子｜国务院设立审计机关，对国务院各部门和地方各级政府的财政收支，对国家的财政金融机构和企业事业组织的财务收支，进行审计监督。
     | S as auditFrames
-      -- AI 层级原文：从句｜国务院设立审计机关，对国务院各部门和地方各级政府的财政收支，对国家的财政金融机构和企业事业组织的财务收支，进行审计监督
-      | S  -- AI 层级原文：从句｜国务院设立审计机关
+      | S
         | PROPN "国务院" .nsubj => use_term identity.cabinetTerm as cabinet => { explanation := "指第八十五条规定的国务院。" }
-        | VERB  -- AI 层级原文：动词短语｜设立审计机关
+        | VERB
           | VERB "设立" =>
               model establish : ObjectId := ⟨"cn.constitution.art91.establish"⟩ =>
                 { explanation := "国务院设立审计机关。" }
@@ -26,15 +24,14 @@ formalized_article article91
               model agency : CnLaw.Objects.ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.central_audit_organ"⟩) =>
                 { explanation := "从事本条审计监督的机关类别。" }
       | PUNCT "，"
-      | S .conj  -- AI 层级原文：从句｜对国务院各部门和地方各级政府的财政收支，对国家的财政金融机构和企业事业组织的财务收支，进行审计监督
+      | S .conj
         | VERB
-          -- AI 层级原文：动词短语｜对国务院各部门和地方各级政府的财政收支，对国家的财政金融机构和企业事业组织的财务收支，进行审计监督
-          | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜对国务院各部门和地方各级政府的财政收支
+          | ADP .adjunction .obl
             | ADP "对", { explanation := "引出审计的财政收支分支。", value := .term audit.fiscal }
-            | NOUN .obl  -- AI 层级原文：名词短语｜国务院各部门和地方各级政府的财政收支
-              | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜国务院各部门和地方各级政府的
-                | NOUN  -- AI 层级原文：名词短语｜国务院各部门和地方各级政府
-                  | NOUN  -- AI 层级原文：名词短语｜国务院各部门
+            | NOUN .obl
+              | NOUN .adjunction .nmod
+                | NOUN
+                  | NOUN
                     | PROPN "国务院" .nmod =>
                         use_term identity.cabinetTerm as departmentOwner =>
                           { explanation := "指第八十五条规定的国务院。" }
@@ -50,12 +47,12 @@ formalized_article article91
                   model fiscal : ObjectId := ⟨"cn.constitution.art91.fiscal"⟩ =>
                     { explanation := "不同于第二支财务收支。" }
           | PUNCT "，"
-          | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜对国家的财政金融机构和企业事业组织的财务收支
+          | ADP .adjunction .obl
             | ADP "对", { explanation := "引出财务收支分支。", value := .term audit.financial }
-            | NOUN .obl  -- AI 层级原文：名词短语｜国家的财政金融机构和企业事业组织的财务收支
-              | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜国家的财政金融机构和企业事业组织的
-                | NOUN  -- AI 层级原文：名词短语｜国家的财政金融机构和企业事业组织
-                  | NOUN  -- AI 层级原文：名词短语｜国家的财政金融机构
+            | NOUN .obl
+              | NOUN .adjunction .nmod
+                | NOUN
+                  | NOUN
                     | NOUN "国家" .nmod =>
                         model state : ObjectId := ⟨"cn.constitution.art91.state"⟩ =>
                           { explanation := "限定财政金融机构。" }
@@ -81,15 +78,13 @@ formalized_article article91
       , { description := "两分句分别保留设立主体及审计机关范畴；后分句省略主体，不将前分句国务院误继承为审计实施者。财政与财务收支按各自对象。" }
     | PUNCT "。"
   | S independence source 91 "2"
-    -- AI 层级原文：句子｜审计机关在国务院总理领导下，依照法律规定独立行使审计监督权，不受其他行政机关、社会团体和个人的干涉。
     | NOUN "审计机关" .nsubj => use_term audit.auditAgencyTerm as agency => { explanation := "继续指该审计机关。" }
     | VERB as independenceFrames
-      -- AI 层级原文：动词短语｜在国务院总理领导下，依照法律规定独立行使审计监督权，不受其他行政机关、社会团体和个人的干涉
-      | VERB  -- AI 层级原文：动词短语｜在国务院总理领导下，依照法律规定独立行使审计监督权
-        | ADP .adjunction .advcl  -- AI 层级原文：介词短语·修饰｜在国务院总理领导下
+      | VERB
+        | ADP .adjunction .advcl
           | ADP "在", { explanation := "引出领导关系。", value := .term independence.premier }
-          | S .xcomp  -- AI 层级原文：从句｜国务院总理领导
-            | NOUN .nsubj  -- AI 层级原文：名词短语｜国务院总理
+          | S .xcomp
+            | NOUN .nsubj
               | PROPN "国务院" .nmod =>
                   use_term identity.cabinetTerm as cabinet =>
                     { explanation := "指第八十五条规定的国务院。" }
@@ -101,10 +96,10 @@ formalized_article article91
                   { explanation := "依法独立审计仍有总理领导关系。" }
           | ADP "下" .case, { explanation := "前述领导是本关系的条件。", value := .term independence.lead }
         | PUNCT "，"
-        | ADP .adjunction .advmod  -- AI 层级原文：介词短语·修饰｜依照法律规定
+        | ADP .adjunction .advmod
           | ADP "依照" => model legalBasis : NormativeBasis := .sourceRequired =>
               { explanation := "引出行使依据；核对适用于本次审计的法律规定。" }
-          | NOUN .obl  -- AI 层级原文：名词短语｜法律规定
+          | NOUN .obl
             | NOUN "法律" .nmod =>
                 use_term constitutionalSupremacy.nationalLawTerm as statute =>
                   { explanation := "法律层级。" }
@@ -117,19 +112,19 @@ formalized_article article91
         | VERB "行使" =>
             model exercise : ObjectId := ⟨"cn.constitution.art91.exercise"⟩ =>
               { explanation := "依法行使权力。" }
-        | NOUN .obj  -- AI 层级原文：名词短语｜审计监督权
+        | NOUN .obj
           | NOUN "审计监督" .compound => model auditObject := audit.oversight => { explanation := "同一审计监督行为。" }
           | NOUN "权" => model authority : NKind := .power => { explanation := "审计监督权。" }
       | PUNCT "，"
-      | VERB .conj  -- AI 层级原文：动词短语｜不受其他行政机关、社会团体和个人的干涉
+      | VERB .conj
         | ADV "不" .advmod => model prohibition : NKind := .prohibition => { explanation := "禁止所列外部干涉。" }
         | VERB "受" =>
             model affected : ObjectId := ⟨"cn.constitution.art91.affected"⟩ =>
               { explanation := "审计机关不受干涉。" }
-        | NOUN .obj  -- AI 层级原文：名词短语｜其他行政机关、社会团体和个人的干涉
-          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜其他行政机关、社会团体和个人的
-            | NOUN  -- AI 层级原文：名词短语｜其他行政机关、社会团体和个人
-              | NOUN  -- AI 层级原文：名词短语｜其他行政机关
+        | NOUN .obj
+          | NOUN .adjunction .nmod
+            | NOUN
+              | NOUN
                 | DET "其他" .det,
                     { explanation := "其他限定行政机关，不能覆盖总理领导。",
                       value := .term independence.administrativeOrgan }

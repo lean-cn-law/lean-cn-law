@@ -10,16 +10,14 @@ formalized_article article101
   where
 
   | S executiveHeads source "1"
-    -- AI 层级原文：句子｜地方各级人民代表大会分别选举并且有权罢免本级人民政府的省长和副省长、市长和副市长、县长和副县长、区长和副区长、乡长和副乡长、镇长和副镇长。
     | NOUN "地方各级人民代表大会" .nsubj =>
         use_term powerOrgans.localCongressTerm as congress =>
           { explanation := "依各自层级行使。" }
     | VERB
-      -- AI 层级原文：动词短语｜分别选举并且有权罢免本级人民政府的省长和副省长、市长和副市长、县长和副县长、区长和副区长、乡长和副乡长、镇长和副镇长
       | ADV "分别" .advmod =>
           model respectively : ObjectId := ⟨"relation.correspondingLevel"⟩ =>
             { explanation := "各级人大只对应本级职位。" }
-      | VERB  -- AI 层级原文：动词短语｜选举并且有权罢免
+      | VERB
         | VERB "选举" =>
             model elect := powers.electPresident =>
               { explanation := "复用选举动作，不沿用全国人大或国家主席职位。" }
@@ -28,8 +26,7 @@ formalized_article article101
           | AUX "有权" .aux => model removalPower : NKind := .power => { explanation := "罢免职权与实际行使分开。" }
           | VERB "罢免" => model remove := removals.removeAction => { explanation := "实际行为。" }
       | NOUN .obj
-        -- AI 层级原文：名词短语｜本级人民政府的省长和副省长、市长和副市长、县长和副县长、区长和副区长、乡长和副乡长、镇长和副镇长
-        | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜本级人民政府的
+        | NOUN .adjunction .nmod
           , { description := "本级政府共同限定所列正副职位。", adjunctDistribution := .distributive }
           | NOUN "本级" .nmod => model same : ObjectId := ⟨"cn.relation.sameLevel"⟩ => { explanation := "不适用于下级政府。" }
           | NOUN "人民政府" =>
@@ -37,8 +34,7 @@ formalized_article article101
                 { explanation := "职位所属的机关。" }
           | PART "的", { explanation := "限定六组正副职。", value := .term executiveHeads.same }
         | NOUN
-          -- AI 层级原文：名词短语｜省长和副省长、市长和副市长、县长和副县长、区长和副区长、乡长和副乡长、镇长和副镇长
-          | NOUN  -- AI 层级原文：名词短语｜省长和副省长
+          | NOUN
             | NOUN "省长" =>
                 model provinceHead : ObjectId := ⟨"cn.office.province.head"⟩ =>
                   { explanation := "省政府正职。" }
@@ -47,14 +43,14 @@ formalized_article article101
                 model provinceDeputy : ObjectId := ⟨"cn.office.province.deputy"⟩ =>
                   { explanation := "省政府副职。" }
           | PUNCT "、"
-          | NOUN .conj  -- AI 层级原文：名词短语｜市长和副市长
+          | NOUN .conj
             | NOUN "市长" => model cityHead : ObjectId := ⟨"cn.office.city.head"⟩ => { explanation := "市政府正职。" }
             | CCONJ "和"
             | NOUN "副市长" .conj =>
                 model cityDeputy : ObjectId := ⟨"cn.office.city.deputy"⟩ =>
                   { explanation := "市政府副职。" }
           | PUNCT "、"
-          | NOUN .conj  -- AI 层级原文：名词短语｜县长和副县长
+          | NOUN .conj
             | NOUN "县长" =>
                 model countyHead : ObjectId := ⟨"cn.office.county.head"⟩ =>
                   { explanation := "县政府正职。" }
@@ -63,7 +59,7 @@ formalized_article article101
                 model countyDeputy : ObjectId := ⟨"cn.office.county.deputy"⟩ =>
                   { explanation := "县政府副职。" }
           | PUNCT "、"
-          | NOUN .conj  -- AI 层级原文：名词短语｜区长和副区长
+          | NOUN .conj
             | NOUN "区长" =>
                 model districtHead : ObjectId := ⟨"cn.office.district.head"⟩ =>
                   { explanation := "区政府正职。" }
@@ -72,7 +68,7 @@ formalized_article article101
                 model districtDeputy : ObjectId := ⟨"cn.office.district.deputy"⟩ =>
                   { explanation := "区政府副职。" }
           | PUNCT "、"
-          | NOUN .conj  -- AI 层级原文：名词短语｜乡长和副乡长
+          | NOUN .conj
             | NOUN "乡长" =>
                 model townshipHead : ObjectId := ⟨"cn.office.township.head"⟩ =>
                   { explanation := "乡政府正职。" }
@@ -81,7 +77,7 @@ formalized_article article101
                 model townshipDeputy : ObjectId := ⟨"cn.office.township.deputy"⟩ =>
                   { explanation := "乡政府副职。" }
           | PUNCT "、"
-          | NOUN .conj  -- AI 层级原文：名词短语｜镇长和副镇长
+          | NOUN .conj
             | NOUN "镇长" => model townHead : ObjectId := ⟨"cn.office.town.head"⟩ => { explanation := "镇政府正职。" }
             | CCONJ "和"
             | NOUN "副镇长" .conj =>
@@ -90,28 +86,26 @@ formalized_article article101
     | PUNCT "。"
 
   | S localOfficers source "2"
-    -- AI 层级原文：句子｜县级以上的地方各级人民代表大会选举并且有权罢免本级人民法院院长和本级人民检察院检察长。
       ({ conclusion := "县级以上地方人大选举并有权罢免本级所列职务。",
          scopeNote := "职务与本级机关配对，检察长报批程序另见下一句。" })
-    | NOUN .nsubj  -- AI 层级原文：名词短语｜县级以上的地方各级人民代表大会
-      | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜县级以上的
+    | NOUN .nsubj
+      | NOUN .adjunction .nmod
         | NOUN "县级" => use_term localStanding.countyRankTerm as threshold => { explanation := "此款起适用县级门槛。" }
         | ADP "以上" .nmod => model inclusive := localStanding.inclusive => { explanation := "包括县级。" }
         | PART "的", { explanation := "限制人大层级。", value := .term localOfficers.threshold }
       | NOUN "地方各级人民代表大会" =>
           use_term powerOrgans.localCongressTerm as actor =>
             { explanation := "不以同级政府替代。" }
-    | VERB as officeFrames  -- AI 层级原文：动词短语｜选举并且有权罢免本级人民法院院长和本级人民检察院检察长
-      | VERB  -- AI 层级原文：动词短语｜选举并且有权罢免
+    | VERB as officeFrames
+      | VERB
         | VERB "选举" => model elect := executiveHeads.elect => { explanation := "选举动作。" }
         | CCONJ "并且"
         | VERB .conj
           | AUX "有权" .aux => model removalPower : NKind := .power => { explanation := "罢免职权。" }
           | VERB "罢免" => model remove := executiveHeads.remove => { explanation := "罢免行为。" }
-      | NOUN .obj  -- AI 层级原文：名词短语｜本级人民法院院长和本级人民检察院检察长
+      | NOUN .obj
         | NOUN retained_from .amended2018
-          -- AI 层级原文：名词短语｜本级监察委员会主任
-          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜本级监察委员会
+          | NOUN .adjunction .nmod
             | NOUN "本级" .nmod =>
                 model supervisionCommissionLevel := executiveHeads.same =>
                   { explanation := "限本级机关。" }
@@ -122,8 +116,8 @@ formalized_article article101
               model supervisionDirectorOffice := powers.supervisionDirectorOffice =>
                 { explanation := "职位由本级监察委员会限定。" }
         | PUNCT "、" retained_from .amended2018
-        | NOUN category NOUN .conj retained_from .amended2018  -- AI 层级原文：名词短语｜本级人民法院院长
-          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜本级人民法院
+        | NOUN category NOUN .conj retained_from .amended2018
+          | NOUN .adjunction .nmod
             | NOUN "本级" .nmod => model courtLevel := executiveHeads.same => { explanation := "限本级机关。" }
             | NOUN "人民法院" =>
                 model court := stateOrganAccountability.court =>
@@ -133,8 +127,7 @@ formalized_article article101
                 { explanation := "职位由本级人民法院限定。" }
         | CCONJ "和", { explanation := "法院院长与检察长均受选举和罢免支配。" }
         | NOUN .conj
-          -- AI 层级原文：名词短语｜本级人民检察院检察长
-          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜本级人民检察院
+          | NOUN .adjunction .nmod
             | NOUN "本级" .nmod => model procuratorateLevel := executiveHeads.same => { explanation := "限本级机关。" }
             | NOUN "人民检察院" =>
                 model procuratorate := stateOrganAccountability.procuratorate =>
@@ -145,13 +138,12 @@ formalized_article article101
     | PUNCT "。"
 
   | S procuratorApproval source "2"
-    -- AI 层级原文：句子｜选出或者罢免人民检察院检察长，须报上级人民检察院检察长提请该级人民代表大会常务委员会批准。
-    | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜选出或者罢免人民检察院检察长
-      | VERB as triggers  -- AI 层级原文：动词短语｜选出或者罢免
+    | VERB .adjunction
+      | VERB as triggers
         | VERB "选出" => model choose := executiveHeads.elect => { explanation := "选出该职人员。" }
         | CCONJ "或者"
         | VERB "罢免" .conj => model remove := executiveHeads.remove => { explanation := "两种情形任一触发。" }
-      | NOUN  -- AI 层级原文：名词短语｜人民检察院检察长
+      | NOUN
         | NOUN "人民检察院" =>
             model institution := stateOrganAccountability.procuratorate =>
               { explanation := "不及法院或监察委员会。" }
@@ -159,10 +151,10 @@ formalized_article article101
             model position := powers.procuratorGeneralOffice =>
               { explanation := "本级报批对象的职位。" }
     | PUNCT "，"
-    | VERB  -- AI 层级原文：动词短语｜须报上级人民检察院检察长提请该级人民代表大会常务委员会批准
+    | VERB
       | AUX "须" => model required := (.procedure : NKind) => { explanation := "报批要求，不证明已经批准。" }
       | VERB "报" => model submit : ObjectId := ⟨"cn.action.submitPersonnel"⟩ => { explanation := "报给上级检察长。" }
-      | NOUN  -- AI 层级原文：名词短语｜上级人民检察院检察长
+      | NOUN
         | NOUN "上级" =>
             model higher : ObjectId := ⟨"cn.relation.superiorLevel"⟩ =>
               { explanation := "上级检察院所属层级。" }
@@ -170,11 +162,11 @@ formalized_article article101
         | NOUN "检察长" =>
             model requester := procuratorApproval.position =>
               { explanation := "提请人，不是最终批准机关。" }
-      | VERB  -- AI 层级原文：动词短语｜提请该级人民代表大会常务委员会批准
+      | VERB
         | VERB "提请" =>
             model request : ObjectId := ⟨"cn.action.requestApproval"⟩ =>
               { explanation := "由上级检察长提请。" }
-        | NOUN  -- AI 层级原文：名词短语｜该级人民代表大会常务委员会
+        | NOUN
           | PRON "该级" => model level := procuratorApproval.higher => { explanation := "回指上级而非原选举层级。" }
           | NOUN "人民代表大会" => model owner := ordinaryLocal.congress => { explanation := "批准机关所属人大。" }
           | NOUN "常务委员会" =>

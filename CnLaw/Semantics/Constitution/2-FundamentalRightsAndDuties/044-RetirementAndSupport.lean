@@ -15,15 +15,14 @@ formalized_article article44
   retained_from .enacted1982
   where
   | S implementRetirement source 44 "1"
-    -- AI 层级原文：句子｜国家依照法律规定实行企业事业组织的职工和国家机关工作人员的退休制度。
     | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "实行退休制度的国家职责，不指定由哪一机关办理。" }
-    | VERB as implementationFrame  -- AI 层级原文：动词短语｜依照法律规定实行企业事业组织的职工和国家机关工作人员的退休制度
-      | ADP .adjunction .advmod  -- AI 层级原文：介词短语·修饰｜依照法律规定
+    | VERB as implementationFrame
+      | ADP .adjunction .advmod
         | ADP "依照" =>
             model basisMarker : NormativeBasis := .sourceRequired =>
               { explanation := "把法律及其具体依据接到实行退休制度的条件；存在职责不证明已办妥退休。" }
-        | NOUN .obl  -- AI 层级原文：名词短语｜法律规定
+        | NOUN .obl
           | NOUN "法律" .nmod =>
               use_term constitutionalSupremacy.nationalLawTerm as law =>
                 { explanation := "退休制度的具体条件和程序由法律规定。" }
@@ -33,13 +32,13 @@ formalized_article article44
       | VERB "实行" =>
           model implementationModality : NKind := .duty =>
             { explanation := "国家有依法实行制度的职责，不能直接视为已经办妥退休。" }
-      | NOUN .obj  -- AI 层级原文：名词短语｜企业事业组织的职工和国家机关工作人员的退休制度
-        | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜企业事业组织的职工和国家机关工作人员的
-          | NOUN  -- AI 层级原文：名词短语｜企业事业组织的职工和国家机关工作人员
-            | NOUN  -- AI 层级原文：名词短语｜企业事业组织的职工
-              | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜企业事业组织的
-                | NOUN  -- AI 层级原文：名词短语｜企业事业组织
-                  | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜企业事业
+      | NOUN .obj
+        | NOUN .adjunction .nmod
+          | NOUN
+            | NOUN
+              | NOUN .adjunction .nmod
+                | NOUN
+                  | NOUN .adjunction .nmod
                     | NOUN "企业" =>
                         model enterprise : ObjectId := ⟨"cn.constitution.art44.enterprise"⟩ =>
                           { explanation := "没有「国有」限定；须核有关职工是否属于企业组织。" }
@@ -56,7 +55,7 @@ formalized_article article44
                     { explanation := "职工须属于该类组织；与国家机关工作人员分列。" }
             | CCONJ "和",
               { explanation := "职工与机关工作人员都列入制度范围。" }
-            | NOUN .conj  -- AI 层级原文：名词短语｜国家机关工作人员
+            | NOUN .conj
               | NOUN "国家机关" .nmod =>
                   model stateOrgan := oversight.criticizedOrgan =>
                     { explanation := "限定工作人员所在机关。" }
@@ -65,7 +64,7 @@ formalized_article article44
                     { explanation := "核受雇或任职于国家机关，不以职工分支同行为前提。" }
           | PART "的",
             { explanation := "退休制度覆盖前列两类人员。" }
-        | NOUN export_term retirementSystemTerm  -- AI 层级原文：名词短语｜退休制度
+        | NOUN export_term retirementSystemTerm
           | VERB "退休" .compound =>
               model retirement : ObjectId := ⟨"cn.constitution.art44.retirement"⟩ =>
                 { explanation := "作为制度调整的退休状态，不带法定退休年龄假设。" }
@@ -74,10 +73,10 @@ formalized_article article44
                 { explanation := "两类对象共用退休制度这一中心语；不保证各类具体规定相同。" }
       , { description := "依法实行退休制度，职工与机关工作人员的任职情形分别核对。" }
     | PUNCT "。"
-  | S protectRetiredLife source 44 "1" model protection  -- AI 层级原文：句子｜退休人员的生活受到国家和社会的保障。
-    | NOUN .nsubj  -- AI 层级原文：名词短语｜退休人员的生活
-      | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜退休人员的
-        | NOUN condition retiredPerson  -- AI 层级原文：名词短语｜退休人员
+  | S protectRetiredLife source 44 "1" model protection
+    | NOUN .nsubj
+      | NOUN .adjunction .nmod
+        | NOUN condition retiredPerson
           | VERB "退休" .acl =>
               model actualRetirement := implementRetirement.retirement =>
                 { explanation := "须核此人的实际退休身份；不能只据曾属某类单位。" }
@@ -88,12 +87,12 @@ formalized_article article44
       | NOUN "生活" =>
           model livelihood : ObjectId := ⟨"cn.constitution.art44.livelihood"⟩ =>
             { explanation := "保障标的是退休人员生活，不在本条直接决定待遇数额。" }
-    | VERB  -- AI 层级原文：动词短语｜受到国家和社会的保障
+    | VERB
       | VERB "受到" => model rightModality : NKind := .right =>
           { explanation := "退休人员生活受保障的权利，分别核对国家和社会的实际保障。" }
-      | NOUN .obj  -- AI 层级原文：名词短语｜国家和社会的保障
-        | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜国家和社会的
-          | NOUN  -- AI 层级原文：名词短语｜国家和社会
+      | NOUN .obj
+        | NOUN .adjunction .nmod
+          | NOUN
             | NOUN "国家" => model state := implementRetirement.state => { explanation := "保障的国家一方。" }
             | CCONJ "和", { explanation := "分别核对国家和社会的保障。", value := .term protectRetiredLife.support }
             | NOUN "社会" .conj =>

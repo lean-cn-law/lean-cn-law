@@ -9,14 +9,12 @@ formalized_article article97
   source 97
   where
   | S localElection source "1"
-    -- AI 层级原文：句子｜省、直辖市、设区的市的人民代表大会代表由下一级的人民代表大会选举；县、不设区的市、市辖区、乡、民族乡、镇的人民代表大会代表由选民直接选举。
     | S as electionFrames
-      -- AI 层级原文：从句｜省、直辖市、设区的市的人民代表大会代表由下一级的人民代表大会选举；县、不设区的市、市辖区、乡、民族乡、镇的人民代表大会代表由选民直接选举
-      | S  -- AI 层级原文：从句｜省、直辖市、设区的市的人民代表大会代表由下一级的人民代表大会选举
-        | NOUN .nsubj  -- AI 层级原文：名词短语｜省、直辖市、设区的市的人民代表大会代表
+      | S
+        | NOUN .nsubj
           | NOUN .nmod
-            | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜省、直辖市、设区的市的
-              | NOUN  -- AI 层级原文：名词短语｜省、直辖市、设区的市
+            | NOUN .adjunction .nmod
+              | NOUN
                 | NOUN "省" =>
                     model province : ObjectId := ordinaryLocal.province =>
                       { explanation := "本项按省类别适用，未另加设区条件。" }
@@ -26,8 +24,8 @@ formalized_article article97
                       model municipality : ObjectId := ordinaryLocal.municipality =>
                         { explanation := "本项按直辖市类别适用，未另加设区条件。" }
                 | PUNCT "、"
-                | NOUN .conj  -- AI 层级原文：名词短语｜设区的市
-                  | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜设区的
+                | NOUN .conj
+                  | VERB .adjunction .acl
                     | VERB "设" => model partition := cityDivision.divide => { explanation := "市是否设区，需按当时实际情况核证。" }
                     | NOUN "区" .obj => model districts := cityDivision.district => { explanation := "市所设的区，不是自治区域。" }
                     | PART "的", { explanation := "只修饰本项的市。" }
@@ -39,11 +37,11 @@ formalized_article article97
           | NOUN "代表" export_term localDeputyTerm =>
               model deputy : ObjectId := ⟨"cn.role.localCongress.deputy"⟩ =>
                 { explanation := "本条为地方人大代表，不能沿用第五十九条限定全国人大的代表身份。" }
-        | VERB  -- AI 层级原文：动词短语｜由下一级的人民代表大会选举
-          | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜由下一级的人民代表大会
+        | VERB
+          | ADP .adjunction .obl
             | ADP "由", { explanation := "指明选举机关。", value := .term localElection.electorCongress }
-            | NOUN .obl  -- AI 层级原文：名词短语｜下一级的人民代表大会
-              | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜下一级的
+            | NOUN .obl
+              | NOUN .adjunction .nmod
                 | NOUN "下一级" =>
                     model immediatelyBelow : ObjectId := ⟨"relation.administration.immediateLower"⟩ =>
                       { explanation := "只取相对被选机关的下一级，不包括任意下级。" }
@@ -55,17 +53,17 @@ formalized_article article97
               model elect : ObjectId := ⟨"cn.action.electLocalDeputy"⟩ =>
                 { explanation := "地方代表选举，区别于第五十九条全国人大代表的选举。" }
       | PUNCT "；"
-      | S .conj  -- AI 层级原文：从句｜县、不设区的市、市辖区、乡、民族乡、镇的人民代表大会代表由选民直接选举
-        | NOUN .nsubj  -- AI 层级原文：名词短语｜县、不设区的市、市辖区、乡、民族乡、镇的人民代表大会代表
+      | S .conj
+        | NOUN .nsubj
           | NOUN .nmod
-            | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜县、不设区的市、市辖区、乡、民族乡、镇的
-              | NOUN  -- AI 层级原文：名词短语｜县、不设区的市、市辖区、乡、民族乡、镇
+            | NOUN .adjunction .nmod
+              | NOUN
                 | NOUN "县" =>
                     model county : ObjectId := ordinaryLocal.county =>
                       { explanation := "本项按县类别适用，未另加设区条件。" }
                 | PUNCT "、"
-                | NOUN .conj  -- AI 层级原文：名词短语｜不设区的市
-                  | VERB .adjunction .acl .not .all  -- AI 层级原文：动词短语·修饰｜不设区的
+                | NOUN .conj
+                  | VERB .adjunction .acl .not .all
                     | ADV "不", { explanation := "只否定设区，不否定选举。" }
                     | VERB "设" => model partitionDirect := cityDivision.divide => { explanation := "市是否设区，需按当时实际情况核证。" }
                     | NOUN "区" .obj => model districtsDirect := cityDivision.district => { explanation := "市所设的区，不是自治区域。" }
@@ -97,8 +95,8 @@ formalized_article article97
           | NOUN "代表" =>
               use_term localElection.localDeputyTerm as directDeputy =>
                 { explanation := "同一地方代表角色，产生路径不同。" }
-        | VERB  -- AI 层级原文：动词短语｜由选民直接选举
-          | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜由选民
+        | VERB
+          | ADP .adjunction .obl
             | ADP "由", { explanation := "引出选民。", value := .term localElection.voters }
             | NOUN "选民" .obl export_term votersTerm =>
                 model voters : ObjectId := ⟨"cn.role.elector"⟩ =>
@@ -109,14 +107,14 @@ formalized_article article97
                 { explanation := "选举行为，未据此认定已经当选。" }
     | PUNCT "。"
 
-  | S localQuota source "2"  -- AI 层级原文：句子｜地方各级人民代表大会代表名额和代表产生办法由法律规定。
-    | NOUN .nsubj  -- AI 层级原文：名词短语｜地方各级人民代表大会代表名额和代表产生办法
+  | S localQuota source "2"
+    | NOUN .nsubj
       | NOUN .adjunction .nmod
         , { description := "", adjunctDistribution := .distributive }
         | NOUN "地方各级人民代表大会" =>
             use_term powerOrgans.localCongressTerm as owner =>
               { explanation := "两个事项都限定在地方人大。" }
-      | NOUN  -- AI 层级原文：名词短语｜代表名额和代表产生办法
+      | NOUN
         | NOUN "代表名额" =>
             model quota := reservation.numbers =>
               { explanation := "沿用名额这一事项，主体由本句限定。" }
@@ -124,8 +122,8 @@ formalized_article article97
         | NOUN "代表产生办法" .conj =>
             model method := reservation.method =>
               { explanation := "另须核对产生办法的法源。" }
-    | VERB as regulate  -- AI 层级原文：动词短语｜由法律规定
-      | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜由法律
+    | VERB as regulate
+      | ADP .adjunction .obl
         | ADP "由", { explanation := "法律保留。" }
         | NOUN "法律" .obl =>
             use_term constitutionalSupremacy.nationalLawTerm as statute =>

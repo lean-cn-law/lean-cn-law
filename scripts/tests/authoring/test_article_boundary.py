@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "verification"))
 from verification.article_boundary import ROOT, fingerprint, violations, outside_commands
 from verification import check_article_style
-from verification.article_layer_advisory import render_layer, run_article_layer_parser, TAG
+from verification.article_layer_advisory import render_layer, run_article_layer_parser, strip_generated_layer_comments, TAG
 
 CHAPTER = "CnLaw/Semantics/ExampleLaw/1-Intro/"
 
@@ -54,6 +54,45 @@ class ArticleBoundary(unittest.TestCase):
         self.assertEqual(render_layer(annotated, short), f"{annotated}\n      {short}\n")
         quoted = f'    | S rule source 1 "{TAG}"'
         self.assertEqual(render_layer(quoted, short), f"{quoted}\n      {short}\n")
+
+    def test_remove_only_actual_generated_line_comments(self):
+        kept = [
+            f'def quoted := "{TAG} not a comment"\n',
+            f'def raw := r#"{TAG} not a comment"#\n',
+            f'def «{TAG} quoted» := 1\n',
+            f'/- outer\n  {TAG} not a line comment\n/- nested -/ -/\n',
+            f'-- ordinary comment containing {TAG} text\n',
+        ]
+        source = "".join(kept) + f'| S node  {TAG}句子｜文字\n  {TAG}短语｜文字\n'
+        self.assertEqual(strip_generated_layer_comments(source), "".join(kept) + '| S node\n')
+        self.assertEqual(strip_generated_layer_comments(f'| S node  {TAG}句子｜文字\r\n'),
+                         '| S node\r\n')
+        self.assertEqual(strip_generated_layer_comments(f'  {TAG}句子｜文字'), "")
+
+    def test_generated_labels_are_read_only_unless_explicitly_requested(self):
+        from contextlib import redirect_stdout
+        from verification import article_layer_advisory as advisory
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "Demo.lean"
+            original = "formalized_article demo where\n  | S sample\n"
+            path.write_text(original, encoding="utf8")
+            data = {str(path.resolve()): [{"start": 1, "end": 2, "layers": [
+                {"line": 2, "role": "句子", "quotation": "法条原文"}
+            ]}]}
+            parsed = subprocess.CompletedProcess([], 0, stdout=json.dumps(data), stderr="")
+            for flags in ([], ["--preview-labels"]):
+                with (patch.object(advisory, "run_article_layer_parser", return_value=parsed),
+                      patch.object(sys, "argv", ["article_layer_advisory.py", *flags, str(path)]),
+                      redirect_stdout(StringIO()) as output):
+                    advisory.main()
+                self.assertEqual(path.read_text("utf8"), original)
+                self.assertNotIn("原文标注缺失或过时", output.getvalue())
+                self.assertEqual("句子｜法条原文" in output.getvalue(), bool(flags))
+            with (patch.object(advisory, "run_article_layer_parser", return_value=parsed),
+                  patch.object(sys, "argv", ["article_layer_advisory.py", "--fix", str(path)]),
+                  redirect_stdout(StringIO())):
+                advisory.main()
+            self.assertIn(TAG + "句子｜法条原文", path.read_text("utf8"))
 
     def test_syntax_inventory_distinguishes_parsed_forms_from_text(self):
         with tempfile.TemporaryDirectory() as folder:

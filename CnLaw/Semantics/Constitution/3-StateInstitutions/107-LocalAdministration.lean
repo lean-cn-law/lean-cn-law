@@ -11,15 +11,13 @@ formalized_article article107
   where
 
   | S countyAdministration source "1" ({ conclusion := "县级以上地方政府在法律规定的权限内管理、发布和处理人事。", scopeNote := "列举未穷尽。" })
-    -- AI 层级原文：句子｜县级以上地方各级人民政府依照法律规定的权限，管理本行政区域内的经济、教育、科学、文化、卫生、体育事业、城乡建设事业和财政、民政、公安、民族事务、司法行政、监察、计划生育等行政工作，发布决定和命令，任免、培训、考核和奖惩行政工作人员。
-    | NOUN .nsubj  -- AI 层级原文：名词短语｜县级以上地方各级人民政府
+    | NOUN .nsubj
       | NOUN "县级" .nmod => use_term localStanding.countyRankTerm as threshold => { explanation := "层级门槛。" }
       | ADP "以上" .nmod => model inclusive := localStanding.inclusive => { explanation := "含县级。" }
       | NOUN "地方各级人民政府" =>
           use_term localOrganization.localGovernmentTerm as government =>
             { explanation := "非人大常委会。" }
     | VERB as administrationFrames model administrativePower : NKind := .power
-      -- AI 层级原文：动词短语｜依照法律规定的权限，管理本行政区域内的经济、教育、科学、文化、卫生、体育事业、城乡建设事业和财政、民政、公安、民族事务、司法行政、监察、计划生育等行政工作，发布决定和命令，任免、培训、考核和奖惩行政工作人员
       | ADP .adjunction .obl
         | ADP "依照", { explanation := "统领本款三组职权。" }
         | NOUN .obl
@@ -28,18 +26,16 @@ formalized_article article107
         , { description := "本款列举动作共用法律规定的权限。", adjunctDistribution := .distributive }
       | PUNCT "，" .punct
       | VERB
-        -- AI 层级原文：动词短语｜管理本行政区域内的经济、教育、科学、文化、卫生、体育事业、城乡建设事业和财政、民政、公安、民族事务、司法行政、监察、计划生育等行政工作
         | VERB "管理" =>
             model manage := StateCouncilPowers.powers.manageBinding74 =>
               { explanation := "沿用管理行为，不移入国务院权限。" }
         | NOUN .obj
-          -- AI 层级原文：名词短语｜本行政区域内的经济、教育、科学、文化、卫生、体育事业、城乡建设事业和财政、民政、公安、民族事务、司法行政、监察、计划生育等行政工作
           | NOUN .adjunction .nmod
             | NOUN "本行政区域内的" => model territory := localGuarantee.area => { explanation := "管理限本区域。" }
             , { description := "行政区域限制适用全部列举工作。", adjunctDistribution := .distributive }
-          | NOUN  -- AI 层级原文：名词短语｜经济、教育、科学、文化、卫生、体育事业、城乡建设事业
-            | NOUN  -- AI 层级原文：名词短语｜经济、教育、科学、文化、卫生、体育事业
-              | NOUN .adjunction .nmod  -- AI 层级原文：名词短语｜经济、教育、科学、文化、卫生、体育
+          | NOUN
+            | NOUN
+              | NOUN .adjunction .nmod
                 | NOUN "经济" => model economy : ObjectId := ⟨"cn.field.economy"⟩ => { explanation := "经济修饰事业。" }
                 | PUNCT "、"
                 | NOUN "教育" .conj =>
@@ -69,8 +65,8 @@ formalized_article article107
                 model construction := StateCouncilPowers.powers.urbanRuralDevelopmentBinding77 =>
                   { explanation := "另列城乡建设事业。" }
           | CCONJ "和", { explanation := "两类管理对象。", value := .term countyAdministration.manage }
-          | NOUN .conj  -- AI 层级原文：名词短语｜财政、民政、公安、民族事务、司法行政、监察、计划生育等行政工作
-            | NOUN .adjunction .nmod  -- AI 层级原文：名词短语｜财政、民政、公安、民族事务、司法行政、监察、计划生育
+          | NOUN .conj
+            | NOUN .adjunction .nmod
               | NOUN "财政" =>
                   model finance : ObjectId := ⟨"cn.qualifier.publicFinance"⟩ =>
                     { explanation := "行政工作领域。" }
@@ -106,11 +102,11 @@ formalized_article article107
                 model work : ObjectId := ⟨"cn.subject.administrativeWork"⟩ =>
                   { explanation := "前列各项的共同范围。" }
       | PUNCT "，"
-      | VERB .conj  -- AI 层级原文：动词短语｜发布决定和命令
+      | VERB .conj
         | VERB "发布" =>
             model issue := StateCouncilPowers.powers.issueBinding9 =>
               { explanation := "与管理和任免分开。" }
-        | NOUN .obj  -- AI 层级原文：名词短语｜决定和命令
+        | NOUN .obj
           | NOUN "决定" =>
               model decision := StateCouncilPowers.powers.decisionBinding10 =>
                 { explanation := "发布决定。" }
@@ -120,8 +116,7 @@ formalized_article article107
                 { explanation := "发布命令。" }
       | PUNCT "，"
       | VERB .conj
-        -- AI 层级原文：动词短语｜任免、培训、考核和奖惩行政工作人员
-        | VERB  -- AI 层级原文：动词短语｜任免、培训、考核和奖惩
+        | VERB
           | VERB "任免" =>
               model appoint := StateCouncilPowers.powers.appointRemoveBinding202 =>
                 { explanation := "任免。" }
@@ -143,10 +138,9 @@ formalized_article article107
     | PUNCT "。"
 
   | S townshipDuties source "2"
-    -- AI 层级原文：句子｜乡、民族乡、镇的人民政府执行本级人民代表大会的决议和上级国家行政机关的决定和命令，管理本行政区域内的行政工作。
-    | NOUN .nsubj  -- AI 层级原文：名词短语｜乡、民族乡、镇的人民政府
-      | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜乡、民族乡、镇的
-        | NOUN  -- AI 层级原文：名词短语｜乡、民族乡、镇
+    | NOUN .nsubj
+      | NOUN .adjunction .nmod
+        | NOUN
           | NOUN "乡" => model township := divisionOutline.kindTownship => { explanation := "沿用第三十条的乡类别。" }
           | PUNCT "、"
           | NOUN "民族乡" .conj =>
@@ -159,17 +153,17 @@ formalized_article article107
           use_term ordinaryLocal.governmentTerm as government =>
             { explanation := "执行主体。" }
     | VERB
-      | VERB as implementationFrame  -- AI 层级原文：动词短语｜执行本级人民代表大会的决议和上级国家行政机关的决定和命令
+      | VERB as implementationFrame
         | VERB "执行" => model implement := localGuarantee.implement => { explanation := "两类文件应区分来源。" }
-        | NOUN .obj  -- AI 层级原文：名词短语｜本级人民代表大会的决议和上级国家行政机关的决定和命令
-          | NOUN  -- AI 层级原文：名词短语｜本级人民代表大会的决议
+        | NOUN .obj
+          | NOUN
             | NOUN .adjunction .nmod
               | NOUN "本级" .nmod => model same := executiveHeads.same => { explanation := "同级人大。" }
               | NOUN "人民代表大会" => model congress := ordinaryLocal.congress => { explanation := "决议作出机关。" }
               | PART "的" .case, { explanation := "限定决议。" }
             | NOUN "决议" => model resolution := localGuarantee.resolution => { explanation := "本级人大决议。" }
           | CCONJ "和", { explanation := "两组文种都应执行。", value := .term townshipDuties.implement }
-          | NOUN .conj  -- AI 层级原文：名词短语｜上级国家行政机关的决定和命令
+          | NOUN .conj
             | NOUN .adjunction .nmod
               | NOUN "上级" .nmod =>
                   model higher : ObjectId := ⟨"cn.relation.superiorLevel"⟩ =>
@@ -179,7 +173,7 @@ formalized_article article107
                     { explanation := "不能换成人大。" }
               | PART "的" .case, { explanation := "限定决定和命令。" }
               , { description := "上级行政机关分别限定决定和命令。", adjunctDistribution := .distributive }
-            | NOUN  -- AI 层级原文：名词短语｜决定和命令
+            | NOUN
               | NOUN "决定" =>
                   model decision := StateCouncilPowers.powers.decisionBinding10 =>
                     { explanation := "上级行政机关决定。" }
@@ -188,7 +182,7 @@ formalized_article article107
                   model order := StateCouncilPowers.powers.orderBinding12 =>
                     { explanation := "上级行政机关命令。" }
       | PUNCT "，"
-      | VERB .conj as managingFrame  -- AI 层级原文：动词短语｜管理本行政区域内的行政工作
+      | VERB .conj as managingFrame
         | VERB "管理" =>
             model manage := StateCouncilPowers.powers.manageBinding74 =>
               { explanation := "另一项管理职责。" }
@@ -199,10 +193,10 @@ formalized_article article107
                 { explanation := "不照搬第一款列举。" }
     | PUNCT "。"
 
-  | S townshipDivision source "3"  -- AI 层级原文：句子｜省、直辖市的人民政府决定乡、民族乡、镇的建置和区域划分。
-    | NOUN .nsubj  -- AI 层级原文：名词短语｜省、直辖市的人民政府
-      | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜省、直辖市的
-        | NOUN  -- AI 层级原文：名词短语｜省、直辖市
+  | S townshipDivision source "3"
+    | NOUN .nsubj
+      | NOUN .adjunction .nmod
+        | NOUN
           | NOUN "省" => model province := divisionOutline.kindProvince => { explanation := "沿用第三十条的省类别。" }
           | PUNCT "、"
           | NOUN "直辖市" .conj =>
@@ -212,12 +206,12 @@ formalized_article article107
       | NOUN "人民政府" =>
           use_term ordinaryLocal.governmentTerm as government =>
             { explanation := "决定机关。" }
-    | VERB as divisionFrame  -- AI 层级原文：动词短语｜决定乡、民族乡、镇的建置和区域划分
+    | VERB as divisionFrame
       | VERB "决定" => model determine := localGuarantee.decide => { explanation := "不是审批省级建置。" }
-      | NOUN .obj  -- AI 层级原文：名词短语｜乡、民族乡、镇的建置和区域划分
-        | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜乡、民族乡、镇的
+      | NOUN .obj
+        | NOUN .adjunction .nmod
           , { description := "三类地域分别适用两个事项。", adjunctDistribution := .distributive }
-          | NOUN  -- AI 层级原文：名词短语｜乡、民族乡、镇
+          | NOUN
             | NOUN "乡" => model township := divisionOutline.kindTownship => { explanation := "沿用第三十条的乡类别。" }
             | PUNCT "、"
             | NOUN "民族乡" .conj =>
@@ -226,7 +220,7 @@ formalized_article article107
             | PUNCT "、"
             | NOUN "镇" .conj => model town := divisionOutline.kindTown => { explanation := "沿用第三十条的镇类别。" }
           | PART "的", { explanation := "三类均涉及两项事项。", value := .term townshipDivision.determine }
-        | NOUN  -- AI 层级原文：名词短语｜建置和区域划分
+        | NOUN
           | NOUN "建置" =>
               model establish := StateCouncilPowers.powers.establishmentBinding178 =>
                 { explanation := "乡镇建置。" }

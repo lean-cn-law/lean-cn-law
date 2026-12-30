@@ -9,8 +9,7 @@ formalized_article article95
   source 95
   where
   | S ordinaryLocal source "1"
-    -- AI 层级原文：句子｜省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民政府。
-    | NOUN .nsubj  -- AI 层级原文：名词短语｜省、直辖市、县、市、市辖区、乡、民族乡、镇
+    | NOUN .nsubj
       | NOUN "省" => model province := divisionOutline.kindProvince => { explanation := "沿用第三十条的省类别。" }
       | PUNCT "、"
       | NOUN "直辖市" .conj =>
@@ -34,11 +33,11 @@ formalized_article article95
             { explanation := "列在本组，不作为自治县。" }
       | PUNCT "、"
       | NOUN "镇" .conj => model town := divisionOutline.kindTown => { explanation := "沿用第三十条的镇类别。" }
-    | VERB as establishment  -- AI 层级原文：动词短语｜设立人民代表大会和人民政府
+    | VERB as establishment
       | VERB "设立" export_term establishLocalTerm =>
           model establish : ObjectId := ⟨"cn.action.establishLocalOrgan"⟩ =>
             { explanation := "规定当地设立机关，不证明某地已经完成设立。" }
-      | NOUN .obj  -- AI 层级原文：名词短语｜人民代表大会和人民政府
+      | NOUN .obj
         | NOUN "人民代表大会" =>
             model congress := powerOrgans.localCongress =>
               { explanation := "本地的人大，不指全国人大。" }
@@ -48,10 +47,10 @@ formalized_article article95
               { explanation := "与人大并列的政府类别，不把自治地方的限定移入。" }
     | PUNCT "。"
 
-  | S localOrganization source "2"  -- AI 层级原文：句子｜地方各级人民代表大会和地方各级人民政府的组织由法律规定。
-    | NOUN .nsubj  -- AI 层级原文：名词短语｜地方各级人民代表大会和地方各级人民政府的组织
-      | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜地方各级人民代表大会和地方各级人民政府的
-        | NOUN  -- AI 层级原文：名词短语｜地方各级人民代表大会和地方各级人民政府
+  | S localOrganization source "2"
+    | NOUN .nsubj
+      | NOUN .adjunction .nmod
+        | NOUN
           | NOUN "地方各级人民代表大会" =>
               use_term powerOrgans.localCongressTerm as congress =>
                 { explanation := "地方各级的人大，取机关类别核对组织规定。" }
@@ -63,8 +62,8 @@ formalized_article article95
       | NOUN "组织" =>
           model structureOf := reservation.organization =>
             { explanation := "机关的组织事项，不是某一组织实体，也未写工作程序。" }
-    | VERB as reservationFrame  -- AI 层级原文：动词短语｜由法律规定
-      | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜由法律
+    | VERB as reservationFrame
+      | ADP .adjunction .obl
         | ADP "由", { explanation := "限定规范形式。", value := .term localOrganization.statute }
         | NOUN "法律" .obl =>
             use_term constitutionalSupremacy.nationalLawTerm as statute =>
@@ -74,8 +73,8 @@ formalized_article article95
             { explanation := "复用第七十八条的规定行为，不带入全国人大的组织范围。" }
     | PUNCT "。"
 
-  | S autonomousLocal source "3"  -- AI 层级原文：句子｜自治区、自治州、自治县设立自治机关。
-    | NOUN .nsubj  -- AI 层级原文：名词短语｜自治区、自治州、自治县
+  | S autonomousLocal source "3"
+    | NOUN .nsubj
       | NOUN "自治区" =>
           use_term divisionOutline.autonomousRegionTerm as autonomousRegion =>
             { explanation := "沿用第三十条的自治区类别。" }
@@ -87,7 +86,7 @@ formalized_article article95
       | NOUN "自治县" .conj =>
           use_term divisionOutline.autonomousCountyTerm as autonomousCounty =>
             { explanation := "沿用第三十条的自治县类别。" }
-    | VERB as establishment  -- AI 层级原文：动词短语｜设立自治机关
+    | VERB as establishment
       | VERB "设立" =>
           use_term ordinaryLocal.establishLocalTerm as establish =>
             { explanation := "自治机关的设立，与一般地方机关的设立分开核对。" }
@@ -97,31 +96,30 @@ formalized_article article95
     | PUNCT "。"
 
   | S autonomyReservation source "3"
-    -- AI 层级原文：句子｜自治机关的组织和工作根据宪法第三章第五节、第六节规定的基本原则由法律规定。
-    | NOUN  -- AI 层级原文：名词短语｜自治机关的组织和工作
-      | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜自治机关的
+    | NOUN
+      | NOUN .adjunction
         | NOUN "自治机关" =>
             use_term regionalAutonomy.autonomousOrganTerm as organ =>
                 { explanation := "承接本款前句的自治机关。" }
         | PART "的", { explanation := "同时限定组织与工作。", value := .term autonomyReservation.organ }
-      | NOUN as subjects  -- AI 层级原文：名词短语｜组织和工作
+      | NOUN as subjects
         | NOUN "组织" => model structureOf := localOrganization.structureOf => { explanation := "机关组织。" }
         | CCONJ "和"
         | NOUN "工作" .conj =>
             model work : ObjectId := ⟨"cn.subject.autonomousOrgan.work"⟩ =>
               { explanation := "本款还包括工作，不限于工作程序。" }
-    | VERB  -- AI 层级原文：动词短语｜根据宪法第三章第五节、第六节规定的基本原则由法律规定
-      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜根据宪法第三章第五节、第六节规定的基本原则
+    | VERB
+      | ADP .adjunction
         | ADP "根据", { explanation := "制定法律所依的基本原则。", value := .term autonomyReservation.principles }
-        | NOUN  -- AI 层级原文：名词短语｜宪法第三章第五节、第六节规定的基本原则
-          | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜宪法第三章第五节、第六节规定的
-            | NOUN  -- AI 层级原文：名词短语｜宪法第三章第五节、第六节
+        | NOUN
+          | VERB .adjunction
+            | NOUN
               | NOUN "宪法" =>
                   use_term constitutionalSupremacy.constitutionTerm as constitution =>
                     { explanation := "宪法中的两节，不是其他法律的同号章节。" }
               | NUM "第三章" =>
                   model chapter : Nat := 3 => { explanation := "两节共属第三章。" }
-              | NOUN as sections  -- AI 层级原文：名词短语｜第五节、第六节
+              | NOUN as sections
                 | NOUN "第五节" =>
                     model localSection : Nat := 5 => { explanation := "地方人大和政府。" }
                 | PUNCT "、"
@@ -136,7 +134,7 @@ formalized_article article95
           | NOUN "原则" =>
               model principles : ObjectId := ⟨"cn.subject.constitutionalPrinciples"⟩ =>
                 { explanation := "指两节规定的基本原则，不能把每一规定都视为基本原则。" }
-      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜由法律
+      | ADP .adjunction
         | ADP "由", { explanation := "法律是作出规定的规范形式。", value := .term autonomyReservation.statute }
         | NOUN "法律" =>
             use_term constitutionalSupremacy.nationalLawTerm as statute =>

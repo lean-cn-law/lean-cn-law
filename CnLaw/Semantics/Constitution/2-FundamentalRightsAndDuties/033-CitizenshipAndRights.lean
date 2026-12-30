@@ -13,14 +13,14 @@ open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 formalized_article article33
   retained_from .enacted1982
   where
-  | S defineCitizenship source 33 "1"  -- AI 层级原文：句子｜凡具有中华人民共和国国籍的人都是中华人民共和国公民。
-    | NOUN .nsubj condition  -- AI 层级原文：名词短语｜凡具有中华人民共和国国籍的人
+  | S defineCitizenship source 33 "1"
+    | NOUN .nsubj condition
       | ADV "凡", { explanation := "凡指符合后述条件的人。", value := .term defineCitizenship.person }
-      | VERB .adjunction .acl condition nationality  -- AI 层级原文：动词短语·修饰｜具有中华人民共和国国籍的
+      | VERB .adjunction .acl condition nationality
         | VERB "具有" =>
             model hasNationality : ObjectId := ⟨"cn.constitution.art33.holdsNationality"⟩ =>
               { explanation := "只以同一人的有效国籍作为本款认定的关系。" }
-        | NOUN .obj  -- AI 层级原文：名词短语｜中华人民共和国国籍
+        | NOUN .obj
           | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as nationalityState =>
               { explanation := "国籍判断的所属国家。" }
           | NOUN "国籍" export_term nationalityTerm =>
@@ -30,10 +30,10 @@ formalized_article article33
       | NOUN "人" =>
           model person : ObjectId := ⟨"cn.constitution.art33.person"⟩ =>
             { explanation := "被分类者为人；不是依机关、团体或其他对象核证。" }
-    | VERB  -- AI 层级原文：动词短语｜都是中华人民共和国公民
+    | VERB
       | ADV "都", { explanation := "符合条件者均属公民。", value := .term defineCitizenship.citizenClass }
       | AUX "是" .cop => model definitionKind : NKind := .definition => { explanation := "国籍判定公民身份。" }
-      | NOUN  -- AI 层级原文：名词短语｜中华人民共和国公民
+      | NOUN
         | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as citizenshipState =>
             { explanation := "公民身份所属国家。" }
         | NOUN "公民" =>
@@ -43,19 +43,19 @@ formalized_article article33
       , { description := "国籍已证成即可依本定义确认公民身份；缺乏国籍资料不证明没有国籍，也不由本句确定取得或丧失程序。未通过本定义确认不是反向认定非公民。" }
     | PUNCT "。"
 
-  | S equalBeforeLaw source 33 "2"  -- AI 层级原文：句子｜中华人民共和国公民在法律面前一律平等。
+  | S equalBeforeLaw source 33 "2"
     model equality := NKind.right
-    | NOUN .nsubj condition equalityCitizen  -- AI 层级原文：名词短语｜中华人民共和国公民
+    | NOUN .nsubj condition equalityCitizen
       | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as citizenshipCountry =>
           { explanation := "本国公民适用平等保障。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
             model equalityCitizen := protectListedOwnership.citizen =>
               { explanation := "复用第十三条的公民类别，身份判断依第一款。" }
-    | ADJ  -- AI 层级原文：形容词短语｜在法律面前一律平等
-      | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜在法律面前
+    | ADJ
+      | ADP .adjunction .obl
         | ADP "在", { explanation := "限定法律面前的待遇。", value := .term equalBeforeLaw.lawContext }
-        | NOUN .obl  -- AI 层级原文：名词短语｜法律面前
+        | NOUN .obl
           | NOUN "法律" .nmod =>
               model lawContext := constitutionalSupremacy.nationalLaw =>
                 { explanation := "平等的语境是法律，不代替核查具体待遇。" }
@@ -69,12 +69,12 @@ formalized_article article33
       , { description := "确认公民在法律面前的平等保障，不从形式分类反推具体待遇已经相同。" }
     | PUNCT "。"
 
-  | S respectHumanRights source 33 "3" retained_from .amended2004  -- AI 层级原文：句子｜国家尊重和保障人权。
-    | NOUN .nsubj  -- AI 层级原文：名词短语｜国家
+  | S respectHumanRights source 33 "3" retained_from .amended2004
+    | NOUN .nsubj
       | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as responsibleState =>
           { explanation := "两项人权职责的共同主体，不指称特定救济机关。" }
-    | VERB as frames model protection : NKind := .duty  -- AI 层级原文：动词短语｜尊重和保障人权
-      | VERB  -- AI 层级原文：动词短语｜尊重和保障
+    | VERB as frames model protection : NKind := .duty
+      | VERB
         | VERB "尊重" =>
             model respect : ObjectId := ⟨"cn.constitution.art33.respectHumanRights"⟩ =>
               { explanation := "国家负有独立的尊重职责。" }
@@ -89,22 +89,21 @@ formalized_article article33
     | PUNCT "。"
 
   | S rightsAndDuties source 33 "3" retained_from .enacted1982 through .amended1999
-    -- AI 层级原文：句子｜任何公民享有宪法和法律规定的权利，同时必须履行宪法和法律规定的义务。
       source 33 "4" retained_from .amended2004
-    | NOUN .nsubj condition  -- AI 层级原文：名词短语｜任何公民
+    | NOUN .nsubj condition
       | DET "任何", { explanation := "两项规范共享公民主体。", value := .term rightsAndDuties.entitledCitizen }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
             model entitledCitizen := protectListedOwnership.citizen =>
               { explanation := "复用第十三条的公民类别，身份判断依第一款。" }
-    | VERB  -- AI 层级原文：动词短语｜享有宪法和法律规定的权利，同时必须履行宪法和法律规定的义务
-      | VERB model right := NKind.right  -- AI 层级原文：动词短语｜享有宪法和法律规定的权利
+    | VERB
+      | VERB model right := NKind.right
         | VERB "享有" =>
             model enjoy : ObjectId := ⟨"cn.constitution.art33.enjoyRight"⟩ =>
               { explanation := "权利分支，不以前已履行义务为前提。" }
-        | NOUN .obj condition  -- AI 层级原文：名词短语｜宪法和法律规定的权利
-          | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜宪法和法律规定的
-            | NOUN .nsubj  -- AI 层级原文：名词短语｜宪法和法律
+        | NOUN .obj condition
+          | VERB .adjunction .acl
+            | NOUN .nsubj
               | NOUN "宪法" =>
                   use_term constitutionalSupremacy.constitutionTerm as rightConstitution =>
                     { explanation := "宪法作为规定依据。" }
@@ -120,16 +119,16 @@ formalized_article article33
               model sourcedRight : ObjectId := ⟨"cn.constitution.art33.sourcedRight"⟩ =>
                 { explanation := "权利的依据须分别查证，不将履行义务当作前提。" }
       | PUNCT "，"
-      | VERB .conj as dutyClause  -- AI 层级原文：动词短语｜同时必须履行宪法和法律规定的义务
+      | VERB .conj as dutyClause
         | ADV "同时",
           { explanation := "承接同一公民，不设权利先决条件。", value := .term rightsAndDuties.entitledCitizen }
         | AUX "必须" .aux => model mandatory : NKind := .duty => { explanation := "履行义务具有强制性。" }
         | VERB "履行" =>
             model perform : ObjectId := ⟨"cn.constitution.art33.performDuty"⟩ =>
               { explanation := "义务分支，不以享有一项具体权利为前提。" }
-        | NOUN .obj condition  -- AI 层级原文：名词短语｜宪法和法律规定的义务
-          | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜宪法和法律规定的
-            | NOUN .nsubj  -- AI 层级原文：名词短语｜宪法和法律
+        | NOUN .obj condition
+          | VERB .adjunction .acl
+            | NOUN .nsubj
               | NOUN "宪法" =>
                   use_term constitutionalSupremacy.constitutionTerm as dutyConstitution =>
                     { explanation := "宪法作为规定依据。" }

@@ -15,23 +15,22 @@ formalized_article article51
   retained_from .enacted1982
   where
   | S exerciseLimits source 51 "1"
-    -- AI 层级原文：句子｜中华人民共和国公民在行使自由和权利的时候，不得损害国家的、社会的、集体的利益和其他公民的合法的自由和权利。
-    | NOUN .nsubj  -- AI 层级原文：名词短语｜中华人民共和国公民
+    | NOUN .nsubj
       | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as country =>
           { explanation := "限定行使者的公民身份。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
             model citizen := protectListedOwnership.citizen =>
               { explanation := "本条禁令的主体。" }
-    | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜在行使自由和权利的时候
+    | ADP .adjunction .obl
       | ADP "在", { explanation := "引入禁令适用的情境。", value := .term exerciseLimits.exercise }
-      | NOUN .obl  -- AI 层级原文：名词短语｜行使自由和权利的时候
-        | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜行使自由和权利的
-          | VERB as exerciseFrame  -- AI 层级原文：动词短语｜行使自由和权利
+      | NOUN .obl
+        | VERB .adjunction .acl
+          | VERB as exerciseFrame
             | VERB "行使" =>
                 model exercise : ObjectId := ⟨"cn.constitution.art51.exercise"⟩ =>
                   { explanation := "须有该公民在该事件中实际行使的证据。" }
-            | NOUN .obj  -- AI 层级原文：名词短语｜自由和权利
+            | NOUN .obj
               | NOUN "自由" export_term freedomTerm =>
                   model freedom : ObjectId := ⟨"cn.constitution.art51.freedom"⟩ =>
                     { explanation := "可单独行使自由，不要求同时行使两类。" }
@@ -42,29 +41,29 @@ formalized_article article51
           | PART "的", { explanation := "以行使行为限定时候。", value := .term exerciseLimits.exercise }
         | NOUN "时候" => model eventTime : PredicativeNominalContent := .duringEvent => { explanation := "以实际行使行为的时段为适用范围。" }
     | PUNCT "，"
-    | VERB  -- AI 层级原文：动词短语｜不得损害国家的、社会的、集体的利益和其他公民的合法的自由和权利
+    | VERB
       | AUX "不得" .aux => model ban : NKind := .prohibition => { explanation := "统摄损害行为及其两组对象。" }
-      | VERB  -- AI 层级原文：动词短语｜损害国家的、社会的、集体的利益和其他公民的合法的自由和权利
+      | VERB
         | VERB "损害" =>
             model harm : ObjectId := ⟨"cn.constitution.art51.harm"⟩ =>
               { explanation := "须分别证明本次行使造成的损害。" }
-        | NOUN .obj  -- AI 层级原文：名词短语｜国家的、社会的、集体的利益和其他公民的合法的自由和权利
-          | NOUN  -- AI 层级原文：名词短语｜国家的、社会的、集体的利益
-            | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜国家的、社会的、集体的
-              | NOUN  -- AI 层级原文：名词短语·修饰｜国家的
+        | NOUN .obj
+          | NOUN
+            | NOUN .adjunction .nmod
+              | NOUN
                 | NOUN "国家" =>
                     model state := stateNature.subject =>
                       { explanation := "国家作为利益归属者，沿用国家主体标识。" }
                 | PART "的" .case, { explanation := "与其余归属者共用利益这一中心词。", value := .term exerciseLimits.state }
               | PUNCT "、"
-              | NOUN .conj  -- AI 层级原文：名词短语·修饰｜社会的
+              | NOUN .conj
                 | NOUN "社会" =>
                     model society := protectRetiredLife.society =>
                       { explanation := "社会的利益不等同于国家的利益。" }
                 | PART "的",
                   { explanation := "与其余归属者共用利益这一中心词。", value := .term exerciseLimits.society }
               | PUNCT "、"
-              | NOUN .conj  -- AI 层级原文：名词短语·修饰｜集体的
+              | NOUN .conj
                 | NOUN "集体" =>
                     model collective : ObjectId := ⟨"cn.constitution.art51.collective"⟩ =>
                       { explanation := "不限于特定所有制中的集体。" }
@@ -72,9 +71,9 @@ formalized_article article51
                   { explanation := "与其余归属者共用利益这一中心词。", value := .term exerciseLimits.collective }
             | NOUN "利益" => model interest := protectOverseas.interest => { explanation := "三项归属均限定利益。" }
           | CCONJ "和", { explanation := "连接利益与其他公民的合法自由和权利。", value := .term exerciseLimits.harm }
-          | NOUN .conj  -- AI 层级原文：名词短语｜其他公民的合法的自由和权利
-            | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜其他公民的
-              | NOUN  -- AI 层级原文：名词短语｜其他公民
+          | NOUN .conj
+            | NOUN .adjunction .nmod
+              | NOUN
                 | DET "其他" .det => model otherReferent : ReferentConstraint := (.distinctFromDependency .nsubj) => { explanation := "受损公民须异于行使者。" }
                 | NOUN "公民" =>
                     use_term protectListedOwnership.citizenTerm =>
@@ -83,14 +82,14 @@ formalized_article article51
               | PART "的" .case,
                 { explanation := "限定受保护的自由和权利的归属。", value := .term exerciseLimits.otherCitizen }
               , { description := "两项共同限定。", adjunctDistribution := .distributive }
-            | NOUN  -- AI 层级原文：名词短语｜合法的自由和权利
-              | ADJ .adjunction .amod  -- AI 层级原文：形容词短语·修饰｜合法的
+            | NOUN
+              | ADJ .adjunction .amod
                 | ADJ "合法" =>
                     model lawful := protectOverseas.lawful =>
                       { explanation := "同时限定其他公民的自由和权利，不扩及前组利益。" }
                 | PART "的" .case, { explanation := "修饰后接的并列短语。", value := .term exerciseLimits.lawful }
                 , { description := "两项共同限定。", adjunctDistribution := .distributive }
-              | NOUN  -- AI 层级原文：名词短语｜自由和权利
+              | NOUN
                 | NOUN "自由" =>
                     use_term exerciseLimits.freedomTerm as otherFreedom =>
                       { explanation := "他人的自由，独立于本次行使的对象。" }

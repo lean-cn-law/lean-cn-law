@@ -14,18 +14,16 @@ formalized_article article28
   retained_from .enacted1982
   where
   | S maintainPublicOrder source 28 "1"
-    -- AI 层级原文：句子｜国家维护社会秩序，镇压叛国和其他反革命的活动，制裁危害社会治安、破坏社会主义经济和其他犯罪的活动，惩办和改造犯罪分子。
       ({ conclusion := "国家维护社会秩序，区分当版列明的行为类别和已认定犯罪主体的处理。",
          scopeNote := "1999 年改变安全活动的分类，本条不能据名称直接确定个案罪责或执法权限。" })
     | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "本条职责的国家主体，不推出某个机构拥有具体执法措施。" }
     | VERB as orderAssessment model modality : NKind := .duty
-      -- AI 层级原文：动词短语｜维护社会秩序，镇压叛国和其他反革命的活动，制裁危害社会治安、破坏社会主义经济和其他犯罪的活动，惩办和改造犯罪分子
-      | VERB  -- AI 层级原文：动词短语｜维护社会秩序
+      | VERB
         | VERB "维护" =>
             model maintain : ObjectId := ⟨"cn.constitution.art28.maintainOrder"⟩ =>
                 { explanation := "维护社会秩序是一项独立职责，不以个案有罪为发生条件。" }
-        | NOUN .obj  -- AI 层级原文：名词短语｜社会秩序
+        | NOUN .obj
           | NOUN "社会" .compound =>
               model publicSphere : ObjectId := ⟨"cn.constitution.art28.publicSphere"⟩ =>
                 { explanation := "秩序的社会范围，不是个别机构内部秩序。" }
@@ -33,33 +31,33 @@ formalized_article article28
               model order : ObjectId := ⟨"cn.constitution.art28.publicOrder"⟩ =>
                   { explanation := "维护的社会秩序对象。" }
       | PUNCT "，"
-      | VERB .conj  -- AI 层级原文：动词短语｜镇压叛国和其他反革命的活动
+      | VERB .conj
         | VERB "镇压" =>
             model security : ObjectId := ⟨"cn.constitution.art28.suppressSecurityActivity"⟩ =>
                 { explanation := "查询本组的法定分类范围，不由此推断任何具体处置权或处置手段。" }
-        | NOUN .obj as securityScope  -- AI 层级原文：名词短语｜叛国和其他反革命的活动
-          | NOUN .adjunction .any as securityAlternatives  -- AI 层级原文：名词短语·修饰｜叛国和其他反革命的
+        | NOUN .obj as securityScope
+          | NOUN .adjunction .any as securityAlternatives
             | VERB condition treason
               | VERB "叛国" =>
                   model treason : ObjectId := ⟨"cn.constitution.art28.treason"⟩ =>
                       { explanation := "列举类型，不能用指控代替经认定的犯罪事实。" }
             | CCONJ "和" ,
                   { explanation := "命中叛国或该版的其他活动之一。" }
-            | NOUN .conj  -- AI 层级原文：名词短语｜其他反革命的
+            | NOUN .conj
               | DET "其他" .det =>
                   model securityResidual : ObjectId := ⟨"cn.constitution.art28.securityResidual"⟩ =>
                     { explanation := "这是第一分支的剩余类别，必须按所选版次核对应适用范围。" }
-              | NOUN through .amended1993 condition historicalClass  -- AI 层级原文：名词短语｜反革命的
+              | NOUN through .amended1993 condition historicalClass
                 | NOUN "反革命" =>
                     model historicalClass : ObjectId := ⟨"cn.constitution.art28.historicalClass"⟩ =>
                         { explanation := "仅沿用旧版所说的历史分类。" }
                 | PART "的", { explanation := "旧版分类限定活动。" }
-              | S .acl retained_from .amended1999  -- AI 层级原文：从句｜危害国家安全的
-                | VERB as threat condition securityHarm  -- AI 层级原文：动词短语｜危害国家安全
+              | S .acl retained_from .amended1999
+                | VERB as threat condition securityHarm
                   | VERB "危害" =>
                       model securityHarm : ObjectId := ⟨"cn.constitution.art28.securityHarm"⟩ =>
                           { explanation := "危害国家安全只是现代分类的一部分。" }
-                  | NOUN .obj use_term nationalSecurityTerm  -- AI 层级原文：名词短语｜国家安全
+                  | NOUN .obj use_term nationalSecurityTerm
                     | NOUN "国家" .compound =>
                         model securityCountry := stateNature.subject =>
                           { explanation := "国家安全中的归属方，并非个案行为主体。" }
@@ -67,12 +65,11 @@ formalized_article article28
                         model nationalSecurity := noCommunicationInterference.nationalSecurity =>
                           { explanation := "现代分支的安全客体，须另有犯罪证据。" }
                 | PART "的", { explanation := "危害关系以国家安全为客体。" }
-          | NOUN through .amended1993  -- AI 层级原文：名词短语｜活动
+          | NOUN through .amended1993
             | NOUN "活动" =>
                 model historicalActivity : ObjectId := ⟨"cn.constitution.art28.historicalSecurityActivity"⟩ =>
                     { explanation := "只指旧版所述活动类别。" }
           | NOUN retained_from .amended1999 as crime condition modernClass
-            -- AI 层级原文：名词短语｜犯罪活动
             | NOUN "犯罪" .compound =>
                 model modernClass : ObjectId := ⟨"cn.constitution.art28.modernCrime"⟩ =>
                     { explanation := "新版两项都以犯罪活动为中心；不能仅凭危害描述确认犯罪。" }
@@ -80,17 +77,17 @@ formalized_article article28
                 model modernActivity : ObjectId := ⟨"cn.constitution.art28.modernSecurityActivity"⟩ =>
                   { explanation := "以犯罪活动为中心，原始标签不是依法认定。" }
       | PUNCT "，"
-      | VERB .conj  -- AI 层级原文：动词短语｜制裁危害社会治安、破坏社会主义经济和其他犯罪的活动
+      | VERB .conj
         | VERB "制裁" =>
             model sanctions : ObjectId := ⟨"cn.constitution.art28.sanctionActivity"⟩ =>
                 { explanation := "按「其他犯罪」作同组犯罪限定来核对；危害描述不直接证明罪责，具体制裁依法另查。" }
-        | NOUN .obj .all as sanctionScope  -- AI 层级原文：名词短语｜危害社会治安、破坏社会主义经济和其他犯罪的活动
-          | VERB .adjunction .any as sanctionAlternatives  -- AI 层级原文：动词短语·修饰｜危害社会治安、破坏社会主义经济和其他犯罪的
-            | VERB condition publicOrderHarm  -- AI 层级原文：动词短语｜危害社会治安
+        | NOUN .obj .all as sanctionScope
+          | VERB .adjunction .any as sanctionAlternatives
+            | VERB condition publicOrderHarm
               | VERB "危害" =>
                   model publicOrderHarm : ObjectId := ⟨"cn.constitution.art28.publicOrderHarm"⟩ =>
                       { explanation := "制裁分支的治安危害；尚须有犯罪证据。" }
-              | NOUN .obj  -- AI 层级原文：名词短语｜社会治安
+              | NOUN .obj
                 | NOUN "社会" .compound =>
                     model socialPublicOrder : ObjectId := ⟨"cn.constitution.art28.publicSphere"⟩ =>
                       { explanation := "限定第二分支的治安。" }
@@ -98,11 +95,11 @@ formalized_article article28
                     model publicSecurity : ObjectId := ⟨"cn.constitution.art28.publicSecurity"⟩ =>
                       { explanation := "与维护一般社会秩序有所区分。" }
             | PUNCT "、"
-            | VERB .conj condition economicHarm  -- AI 层级原文：动词短语｜破坏社会主义经济
+            | VERB .conj condition economicHarm
               | VERB "破坏" =>
                   model economicHarm : ObjectId := ⟨"cn.constitution.art28.economicHarm"⟩ =>
                       { explanation := "制裁分支的社会经济破坏；尚须核犯罪。" }
-              | NOUN .obj  -- AI 层级原文：名词短语｜社会主义经济
+              | NOUN .obj
                 | NOUN "社会主义" .compound =>
                     model socialistEconomyCharacter := stateNature.ideology =>
                       { explanation := "限定被破坏的经济类型。" }
@@ -111,7 +108,7 @@ formalized_article article28
                       { explanation := "在依法认定外，还须核对是否指向该类经济。" }
             | CCONJ "和" ,
                   { explanation := "各活动分别取证，命中一类即可。" }
-            | NOUN .conj condition separateCrime  -- AI 层级原文：名词短语｜其他犯罪
+            | NOUN .conj condition separateCrime
               | ADJ "其他" =>
                   model sanctionResidual : ObjectId := ⟨"cn.constitution.art28.otherCriminalActivity"⟩ =>
                     { explanation := "开放列举不意味着可以未经认定制裁。" }
@@ -125,8 +122,8 @@ formalized_article article28
                 model sanctionActivity : ObjectId := ⟨"cn.constitution.art28.sanctionClassifiedActivity"⟩ =>
                   { explanation := "此处须核同一活动的分类和犯罪证据。" }
       | PUNCT "，"
-      | VERB .conj  -- AI 层级原文：动词短语｜惩办和改造犯罪分子
-        | VERB as responses  -- AI 层级原文：动词短语｜惩办和改造
+      | VERB .conj
+        | VERB as responses
           | VERB "惩办" =>
               model punish : ObjectId := ⟨"cn.constitution.art28.punish"⟩ =>
                   { explanation := "只绑定行动类别，不给出处罚或权限。" }
@@ -135,7 +132,7 @@ formalized_article article28
           | VERB "改造" .conj =>
               model rehabilitate : ObjectId := ⟨"cn.constitution.art28.rehabilitate"⟩ =>
                   { explanation := "与惩办分开，不认定任何具体措施。" }
-        | NOUN .obj as responseScope condition convicted  -- AI 层级原文：名词短语｜犯罪分子
+        | NOUN .obj as responseScope condition convicted
           | NOUN "犯罪" .compound =>
               model convicted : ObjectId := ⟨"cn.constitution.art28.convicted"⟩ =>
                   { explanation := "犯罪分子须已有相应依法认定，不能把被指控者当作罪犯。" }

@@ -9,11 +9,10 @@ formalized_article article98
   source 98
   where
   | S originalFive source "1" ({ conclusion := "法定每届任期", scopeNote := "按实际主体及所列地域资格选取当版任期。" }) retained_from .enacted1982 through .amended1988
-    -- AI 层级原文：句子｜省、直辖市、设区的市的人民代表大会每届任期五年。
-    | NOUN .nsubj  -- AI 层级原文：名词短语｜省、直辖市、设区的市的人民代表大会每届
-      | NOUN  -- AI 层级原文：名词短语｜省、直辖市、设区的市的人民代表大会
-        | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜省、直辖市、设区的市的
-          | NOUN  -- AI 层级原文：名词短语｜省、直辖市、设区的市
+    | NOUN .nsubj
+      | NOUN
+        | NOUN .adjunction .nmod
+          | NOUN
             | NOUN "省" =>
                 model province : ObjectId := ordinaryLocal.province =>
                   { explanation := "本项按省类别适用，未另加设区条件。" }
@@ -23,8 +22,8 @@ formalized_article article98
                   model municipality : ObjectId := ordinaryLocal.municipality =>
                     { explanation := "本项按直辖市类别适用，未另加设区条件。" }
             | PUNCT "、"
-            | NOUN .conj  -- AI 层级原文：名词短语｜设区的市
-              | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜设区的
+            | NOUN .conj
+              | VERB .adjunction .acl
                 | VERB "设" => model partition := cityDivision.divide => { explanation := "市是否设区，需按当时实际情况核证。" }
                 | NOUN "区" .obj => model districts := cityDivision.district => { explanation := "市所设的区，不是自治区域。" }
                 | PART "的", { explanation := "只修饰本项的市。" }
@@ -34,25 +33,24 @@ formalized_article article98
           | PART "的", { explanation := "限定本句所列的人大。" }
         | NOUN "人民代表大会" => model body := ordinaryLocal.congress => { explanation := "由本句所列地方范围限定。" }
       | DET "每届" .det => model eachTerm := termLength.eachTerm => { explanation := "逐届适用，不据此限制连任次数。" }
-    | NOUN as termMeasure : SourceMeasuredNominal  -- AI 层级原文：名词短语｜任期五年
+    | NOUN as termMeasure : SourceMeasuredNominal
       | NOUN "任期" => use_term termLength.tenureTerm as duration => { explanation := "沿用任期概念，年数由本句确定。" }
-      | NOUN .nmod  -- AI 层级原文：名词短语｜五年
+      | NOUN .nmod
         | NUM "五" .nummod => model years : Nat := 5 => { explanation := "本句所定年数。" }
         | NOUN "年" => model year := termLength.year => { explanation := "按年计。" }
     | PUNCT "。"
 
   | S originalThree source "1" ({ conclusion := "法定每届任期", scopeNote := "按实际主体及所列地域资格选取当版任期。" }) retained_from .enacted1982 through .amended1988
-    -- AI 层级原文：句子｜县、不设区的市、市辖区、乡、民族乡、镇的人民代表大会每届任期三年。
-    | NOUN .nsubj  -- AI 层级原文：名词短语｜县、不设区的市、市辖区、乡、民族乡、镇的人民代表大会每届
-      | NOUN  -- AI 层级原文：名词短语｜县、不设区的市、市辖区、乡、民族乡、镇的人民代表大会
-        | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜县、不设区的市、市辖区、乡、民族乡、镇的
-          | NOUN  -- AI 层级原文：名词短语｜县、不设区的市、市辖区、乡、民族乡、镇
+    | NOUN .nsubj
+      | NOUN
+        | NOUN .adjunction .nmod
+          | NOUN
             | NOUN "县" =>
                 model county : ObjectId := ordinaryLocal.county =>
                   { explanation := "本项按县类别适用，未另加设区条件。" }
             | PUNCT "、"
-            | NOUN .conj  -- AI 层级原文：名词短语｜不设区的市
-              | VERB .adjunction .acl .not .all  -- AI 层级原文：动词短语·修饰｜不设区的
+            | NOUN .conj
+              | VERB .adjunction .acl .not .all
                 | ADV "不", { explanation := "只否定设区，不否定选举。" }
                 | VERB "设" => model partition := cityDivision.divide => { explanation := "市是否设区，需按当时实际情况核证。" }
                 | NOUN "区" .obj => model districts := cityDivision.district => { explanation := "市所设的区，不是自治区域。" }
@@ -80,19 +78,18 @@ formalized_article article98
           | PART "的", { explanation := "限定本句所列的人大。" }
         | NOUN "人民代表大会" => model body := ordinaryLocal.congress => { explanation := "由本句所列地方范围限定。" }
       | DET "每届" .det => model eachTerm := termLength.eachTerm => { explanation := "逐届适用，不据此限制连任次数。" }
-    | NOUN as termMeasure : SourceMeasuredNominal  -- AI 层级原文：名词短语｜任期三年
+    | NOUN as termMeasure : SourceMeasuredNominal
       | NOUN "任期" => use_term termLength.tenureTerm as duration => { explanation := "沿用任期概念，年数由本句确定。" }
-      | NOUN .nmod  -- AI 层级原文：名词短语｜三年
+      | NOUN .nmod
         | NUM "三" .nummod => model years : Nat := 3 => { explanation := "本句所定年数。" }
         | NOUN "年" => model year := termLength.year => { explanation := "按年计。" }
     | PUNCT "。"
 
   | S revisedFive source "1" ({ conclusion := "法定每届任期", scopeNote := "按实际主体及所列地域资格选取当版任期。" }) retained_from .amended1993 through .amended1999
-    -- AI 层级原文：句子｜省、直辖市、县、市、市辖区的人民代表大会每届任期五年。
-    | NOUN .nsubj  -- AI 层级原文：名词短语｜省、直辖市、县、市、市辖区的人民代表大会每届
-      | NOUN  -- AI 层级原文：名词短语｜省、直辖市、县、市、市辖区的人民代表大会
-        | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜省、直辖市、县、市、市辖区的
-          | NOUN  -- AI 层级原文：名词短语｜省、直辖市、县、市、市辖区
+    | NOUN .nsubj
+      | NOUN
+        | NOUN .adjunction .nmod
+          | NOUN
             | NOUN "省" =>
                 model province : ObjectId := ordinaryLocal.province =>
                   { explanation := "本项按省类别适用，未另加设区条件。" }
@@ -116,19 +113,18 @@ formalized_article article98
           | PART "的", { explanation := "限定本句所列的人大。" }
         | NOUN "人民代表大会" => model body := ordinaryLocal.congress => { explanation := "由本句所列地方范围限定。" }
       | DET "每届" .det => model eachTerm := termLength.eachTerm => { explanation := "逐届适用，不据此限制连任次数。" }
-    | NOUN as termMeasure : SourceMeasuredNominal  -- AI 层级原文：名词短语｜任期五年
+    | NOUN as termMeasure : SourceMeasuredNominal
       | NOUN "任期" => use_term termLength.tenureTerm as duration => { explanation := "沿用任期概念，年数由本句确定。" }
-      | NOUN .nmod  -- AI 层级原文：名词短语｜五年
+      | NOUN .nmod
         | NUM "五" .nummod => model years : Nat := 5 => { explanation := "本句所定年数。" }
         | NOUN "年" => model year := termLength.year => { explanation := "按年计。" }
     | PUNCT "。"
 
   | S revisedThree source "1" ({ conclusion := "法定每届任期", scopeNote := "按实际主体及所列地域资格选取当版任期。" }) retained_from .amended1993 through .amended1999
-    -- AI 层级原文：句子｜乡、民族乡、镇的人民代表大会每届任期三年。
-    | NOUN .nsubj  -- AI 层级原文：名词短语｜乡、民族乡、镇的人民代表大会每届
-      | NOUN  -- AI 层级原文：名词短语｜乡、民族乡、镇的人民代表大会
-        | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜乡、民族乡、镇的
-          | NOUN  -- AI 层级原文：名词短语｜乡、民族乡、镇
+    | NOUN .nsubj
+      | NOUN
+        | NOUN .adjunction .nmod
+          | NOUN
             | NOUN "乡" =>
                 model township : ObjectId := ordinaryLocal.township =>
                   { explanation := "本项按乡类别适用，未另加设区条件。" }
@@ -144,22 +140,22 @@ formalized_article article98
           | PART "的", { explanation := "限定本句所列的人大。" }
         | NOUN "人民代表大会" => model body := ordinaryLocal.congress => { explanation := "由本句所列地方范围限定。" }
       | DET "每届" .det => model eachTerm := termLength.eachTerm => { explanation := "逐届适用，不据此限制连任次数。" }
-    | NOUN as termMeasure : SourceMeasuredNominal  -- AI 层级原文：名词短语｜任期三年
+    | NOUN as termMeasure : SourceMeasuredNominal
       | NOUN "任期" => use_term termLength.tenureTerm as duration => { explanation := "沿用任期概念，年数由本句确定。" }
-      | NOUN .nmod  -- AI 层级原文：名词短语｜三年
+      | NOUN .nmod
         | NUM "三" .nummod => model years : Nat := 3 => { explanation := "本句所定年数。" }
         | NOUN "年" => model year := termLength.year => { explanation := "按年计。" }
     | PUNCT "。"
 
-  | S uniformTerm source "1" ({ conclusion := "法定每届任期", scopeNote := "按实际主体及所列地域资格选取当版任期。" }) retained_from .amended2004  -- AI 层级原文：句子｜地方各级人民代表大会每届任期五年。
-    | NOUN .nsubj  -- AI 层级原文：名词短语｜地方各级人民代表大会每届
+  | S uniformTerm source "1" ({ conclusion := "法定每届任期", scopeNote := "按实际主体及所列地域资格选取当版任期。" }) retained_from .amended2004
+    | NOUN .nsubj
       | NOUN "地方各级人民代表大会" =>
           use_term powerOrgans.localCongressTerm as body =>
             { explanation := "地方各级人大，不能继续按旧名单区分任期。" }
       | DET "每届" .det => model eachTerm := termLength.eachTerm => { explanation := "逐届适用，不据此限制连任次数。" }
-    | NOUN as termMeasure : SourceMeasuredNominal  -- AI 层级原文：名词短语｜任期五年
+    | NOUN as termMeasure : SourceMeasuredNominal
       | NOUN "任期" => use_term termLength.tenureTerm as duration => { explanation := "沿用任期概念，年数由本句确定。" }
-      | NOUN .nmod  -- AI 层级原文：名词短语｜五年
+      | NOUN .nmod
         | NUM "五" .nummod => model years : Nat := 5 => { explanation := "本句所定年数。" }
         | NOUN "年" => model year := termLength.year => { explanation := "按年计。" }
     | PUNCT "。"

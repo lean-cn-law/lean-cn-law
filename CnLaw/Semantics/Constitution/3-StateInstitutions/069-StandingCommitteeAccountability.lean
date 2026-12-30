@@ -13,21 +13,21 @@ open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 formalized_article article69
   retained_from .enacted1982
   where
-  | S accountability source 69 "1"  -- AI 层级原文：句子｜全国人民代表大会常务委员会对全国人民代表大会负责并报告工作。
+  | S accountability source 69 "1"
     | PROPN "全国人民代表大会常务委员会" .nsubj => use_term standing.npcscTerm as actor =>
         { explanation := "沿用第五十七条的全国人大常委会。" }
-    | VERB as duties model dutyKind : NKind := .duty  -- AI 层级原文：动词短语｜对全国人民代表大会负责并报告工作
-      | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜对全国人民代表大会
+    | VERB as duties model dutyKind : NKind := .duty
+      | ADP .adjunction .obl
         , { description := "同一受领机关分配至两项义务。", adjunctDistribution := .distributive }
         | ADP "对" => model receives : ArgumentStructure.ThetaRole := .recipient => { explanation := "引出负责和报告所指向的同一个机关。" }
         | PROPN "全国人民代表大会" .obl => use_term powerOrgans.npcTerm as recipient =>
             { explanation := "沿用第二条的全国人民代表大会。" }
-      | VERB  -- AI 层级原文：动词短语｜负责并报告工作
+      | VERB
         | VERB "负责" =>
             model responsibility : ObjectId := ⟨"cn.constitution.art69.responsibility"⟩ =>
               { explanation := "负责义务与报告工作分别履行。" }
         | CCONJ "并", { explanation := "并列两项义务，共用主体和相对机关。" }
-        | VERB .conj  -- AI 层级原文：动词短语｜报告工作
+        | VERB .conj
           | VERB "报告" =>
               model report : ObjectId := ⟨"cn.constitution.art69.report"⟩ =>
                 { explanation := "向同一相对机关报告工作。" }

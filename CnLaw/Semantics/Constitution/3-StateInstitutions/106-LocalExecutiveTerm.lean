@@ -10,8 +10,8 @@ formalized_article article106
   source 106
   where
 
-  | S correspondingTerm source "1" ({ conclusion := "两实际任期的比较。", scopeNote := "每届与本级。" })  -- AI 层级原文：句子｜地方各级人民政府每届任期同本级人民代表大会每届任期相同。
-    | NOUN .nsubj  -- AI 层级原文：名词短语｜地方各级人民政府每届任期
+  | S correspondingTerm source "1" ({ conclusion := "两实际任期的比较。", scopeNote := "每届与本级。" })
+    | NOUN .nsubj
       | NOUN "地方各级人民政府" .nmod =>
           use_term localOrganization.localGovernmentTerm as government =>
             { explanation := "地方政府任期，不是个人任职年限。" }
@@ -19,10 +19,10 @@ formalized_article article106
       | NOUN "任期" =>
           use_term termLength.tenureTerm as govTerm =>
             { explanation := "比较年数，不推定起止日在同一天。" }
-    | VERB as comparison  -- AI 层级原文：动词短语｜同本级人民代表大会每届任期相同
-      | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜同本级人民代表大会每届任期
+    | VERB as comparison
+      | ADP .adjunction .obl
         | ADP "同", { explanation := "引出比较基准。" }
-        | NOUN .obl  -- AI 层级原文：名词短语｜本级人民代表大会每届任期
+        | NOUN .obl
           | NOUN .adjunction .nmod
             | NOUN "本级" .amod => model peer := executiveHeads.same => { explanation := "不能跨级借用任期。" }
             | NOUN "人民代表大会" =>

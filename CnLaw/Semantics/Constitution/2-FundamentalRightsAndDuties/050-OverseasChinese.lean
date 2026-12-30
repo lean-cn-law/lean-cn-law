@@ -15,27 +15,26 @@ formalized_article article50
   retained_from .enacted1982
   where
   | S protectOverseas source 50 "1"
-    -- AI 层级原文：句子｜中华人民共和国保护华侨的正当的权利和利益，保护归侨和侨眷的合法的权利和利益。
     | PROPN "中华人民共和国" .nsubj => use_term stateNature.prcTerm as country =>
         { explanation := "两个保护分句共用的国家主体。" }
-    | VERB as branches  -- AI 层级原文：动词短语｜保护华侨的正当的权利和利益，保护归侨和侨眷的合法的权利和利益
-      | VERB  -- AI 层级原文：动词短语｜保护华侨的正当的权利和利益
+    | VERB as branches
+      | VERB
         | VERB "保护" => model abroadDuty : NKind := .duty => { explanation := "保护华侨的正当权利与利益。" }
-        | NOUN .obj  -- AI 层级原文：名词短语｜华侨的正当的权利和利益
-          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜华侨的
+        | NOUN .obj
+          | NOUN .adjunction .nmod
             | NOUN "华侨" export_term overseasTerm =>
                 model overseas : ObjectId := ⟨"cn.constitution.art50.overseas"⟩ =>
                   { explanation := "首个保护分句的权利和利益归属者。" }
             | PART "的", { explanation := "限定两类保护对象的归属。", value := .term protectOverseas.overseas }
             , { description := "归属限定分别作用于两项。", adjunctDistribution := .distributive }
-          | NOUN  -- AI 层级原文：名词短语｜正当的权利和利益
-            | ADJ .adjunction .amod  -- AI 层级原文：形容词短语·修饰｜正当的
+          | NOUN
+            | ADJ .adjunction .amod
               | ADJ "正当" =>
                   model legitimate : ObjectId := ⟨"cn.constitution.art50.legitimate"⟩ =>
                     { explanation := "华侨的权利和利益均受此限定。" }
               | PART "的", { explanation := "修饰整个并列短语。", value := .term protectOverseas.legitimate }
               , { description := "资格限定分别作用于两项。", adjunctDistribution := .distributive }
-            | NOUN  -- AI 层级原文：名词短语｜权利和利益
+            | NOUN
               | NOUN "权利" =>
                   model right : ObjectId := ⟨"cn.constitution.art50.right"⟩ =>
                     { explanation := "权利存否不由利益推定。" }
@@ -44,13 +43,13 @@ formalized_article article50
                   model interest : ObjectId := ⟨"cn.constitution.art50.interest"⟩ =>
                     { explanation := "利益与权利分别取证。" }
       | PUNCT "，"
-      | VERB .conj  -- AI 层级原文：动词短语｜保护归侨和侨眷的合法的权利和利益
+      | VERB .conj
         | VERB "保护" =>
             model domesticDuty : NKind := .duty =>
               { explanation := "保护归侨和侨眷的合法权利与利益。" }
-        | NOUN .obj  -- AI 层级原文：名词短语｜归侨和侨眷的合法的权利和利益
-          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜归侨和侨眷的
-            | NOUN  -- AI 层级原文：名词短语｜归侨和侨眷
+        | NOUN .obj
+          | NOUN .adjunction .nmod
+            | NOUN
               | NOUN "归侨" export_term returneeTerm =>
                   model returnee : ObjectId := ⟨"cn.constitution.art50.returnee"⟩ =>
                     { explanation := "归侨身份须单独取证。" }
@@ -61,14 +60,14 @@ formalized_article article50
                     { explanation := "侨眷身份不能由归侨身份直接推出。" }
             | PART "的", { explanation := "限定两类保护对象的归属。" }
             , { description := "归属限定分别作用于两项。", adjunctDistribution := .distributive }
-          | NOUN  -- AI 层级原文：名词短语｜合法的权利和利益
-            | ADJ .adjunction .amod  -- AI 层级原文：形容词短语·修饰｜合法的
+          | NOUN
+            | ADJ .adjunction .amod
               | ADJ "合法" =>
                   model lawful : ObjectId := ⟨"cn.constitution.art50.lawful"⟩ =>
                     { explanation := "归侨和侨眷的权利和利益均受此限定。" }
               | PART "的", { explanation := "修饰整个并列短语。", value := .term protectOverseas.lawful }
               , { description := "资格限定分别作用于两项。", adjunctDistribution := .distributive }
-            | NOUN  -- AI 层级原文：名词短语｜权利和利益
+            | NOUN
               | NOUN "权利" => model localRight := protectOverseas.right => { explanation := "权利存否不由利益推定。" }
               | CCONJ "和", { explanation := "并列两类保护对象。" }
               | NOUN "利益" .conj =>

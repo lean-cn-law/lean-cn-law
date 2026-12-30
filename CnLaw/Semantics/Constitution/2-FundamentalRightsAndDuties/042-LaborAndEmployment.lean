@@ -16,26 +16,26 @@ open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects
 formalized_article article42
   retained_from .enacted1982
   where
-  | S laborRights source 42 "1" model rightAndDuty  -- AI 层级原文：句子｜中华人民共和国公民有劳动的权利和义务。
-    | NOUN .nsubj condition workerCitizen  -- AI 层级原文：名词短语｜中华人民共和国公民
+  | S laborRights source 42 "1" model rightAndDuty
+    | NOUN .nsubj condition workerCitizen
       | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as country =>
           { explanation := "本句所指国籍。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
             model workerCitizen := protectListedOwnership.citizen =>
               { explanation := "复用公民身份；不把劳动资格等同于国籍。" }
-    | VERB  -- AI 层级原文：动词短语｜有劳动的权利和义务
+    | VERB
       | VERB "有" =>
           model ascription : NormativeAscription := .ascribes =>
             { explanation := "同一劳动概念分别承载权利和义务。" }
-      | NOUN .obj  -- AI 层级原文：名词短语｜劳动的权利和义务
-        | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜劳动的
+      | NOUN .obj
+        | VERB .adjunction .acl
           | VERB "劳动" export_term laborTerm =>
               model labor : ObjectId := ⟨"cn.constitution.art42.labor"⟩ =>
                 { explanation := "本条针对公民劳动，与劳动者身份、就业阶段分别核对。" }
           | PART "的", { explanation := "劳动同时限定权利与义务。", value := .term laborRights.labor }
           , { description := "", adjunctDistribution := .distributive }
-        | NOUN  -- AI 层级原文：名词短语｜权利和义务
+        | NOUN
           | NOUN "权利" => model laborRight : NKind := .right => { explanation := "确认公民有劳动的权利。" }
           | CCONJ "和", { explanation := "两项并存。", value := .term laborRights.ascription }
           | NOUN "义务" .conj =>
@@ -43,18 +43,16 @@ formalized_article article42
                 { explanation := "确认原则性义务，不得从本句推出强制方法或处罚。" }
     | PUNCT "。"
   | S employmentMeasures source 42 "2"
-    -- AI 层级原文：句子｜国家通过各种途径，创造劳动就业条件，加强劳动保护，改善劳动条件，并在发展生产的基础上，提高劳动报酬和福利待遇。
-    | NOUN .nsubj condition  -- AI 层级原文：名词短语｜国家
+    | NOUN .nsubj condition
       | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as stateActor =>
           { explanation := "国家是本句的规范主体，不由此指定具体实施机关。" }
     | VERB  -- 两组并列谓语共享本句显式主语。
-      | VERB model unconditionalMeasures := NKind.duty  -- AI 层级原文：动词短语｜通过各种途径，创造劳动就业条件，加强劳动保护，改善劳动条件
+      | VERB model unconditionalMeasures := NKind.duty
         | ADP .adjunction .obl
-          -- AI 层级原文：介词短语·修饰｜通过各种途径
           , { description := "通过各种途径直接统领以下三项措施；不指定唯一途径，也不预断措施已实施。"
               adjunctDistribution := .distributive }
           | ADP "通过", { explanation := "引出采用的途径。", value := .term employmentMeasures.channels }
-          | NOUN .obl  -- AI 层级原文：名词短语｜各种途径
+          | NOUN .obl
             | DET "各种" .det =>
                 model openChannelScope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                   { explanation := "途径为开放范围，不列举或限定单一方式。" }
@@ -62,12 +60,12 @@ formalized_article article42
                 model channels : ObjectId := ⟨"cn.constitution.art42.channels"⟩ =>
                   { explanation := "核对具体措施采用的途径，不能用来判定义务是否存在。" }
         | PUNCT "，" .punct
-        | VERB  -- AI 层级原文：动词短语｜创造劳动就业条件，加强劳动保护，改善劳动条件
-          | VERB  -- AI 层级原文：动词短语｜创造劳动就业条件
+        | VERB
+          | VERB
             | VERB "创造" =>
                 model create : ObjectId := ⟨"cn.constitution.art42.create"⟩ =>
                   { explanation := "国家创造就业条件，不预先判定某人已获工作。" }
-            | NOUN .obj  -- AI 层级原文：名词短语｜劳动就业条件
+            | NOUN .obj
               | NOUN "劳动" .nmod => use_term laborRights.laborTerm => { explanation := "复用本条劳动概念。" }
               | NOUN "就业" .nmod export_term employmentTerm =>
                   model employment : ObjectId := ⟨"cn.constitution.art42.employment"⟩ =>
@@ -76,11 +74,11 @@ formalized_article article42
                   model employmentConditions : ObjectId := ⟨"cn.constitution.art42.employmentConditions"⟩ =>
                     { explanation := "就业条件作为国家措施的对象。" }
           | PUNCT "，"
-          | VERB .conj  -- AI 层级原文：动词短语｜加强劳动保护
+          | VERB .conj
             | VERB "加强" =>
                 model strengthen : ObjectId := ⟨"cn.constitution.art42.strengthen"⟩ =>
                   { explanation := "加强劳动保护是单独提出的措施。" }
-            | NOUN .obj  -- AI 层级原文：名词短语｜劳动保护
+            | NOUN .obj
               | NOUN "劳动" .nmod =>
                   use_term laborRights.laborTerm as protectedLabor =>
                     { explanation := "与本条第一款劳动相连。" }
@@ -88,11 +86,11 @@ formalized_article article42
                   model laborProtection : ObjectId := ⟨"cn.constitution.art42.laborProtection"⟩ =>
                     { explanation := "劳动保护，不等同于改善所有工作条件。" }
           | PUNCT "，"
-          | VERB .conj  -- AI 层级原文：动词短语｜改善劳动条件
+          | VERB .conj
             | VERB "改善" =>
                 model improve : ObjectId := ⟨"cn.constitution.art42.improve"⟩ =>
                   { explanation := "劳动条件改善独立于前两项。" }
-            | NOUN .obj  -- AI 层级原文：名词短语｜劳动条件
+            | NOUN .obj
               | NOUN "劳动" .nmod =>
                   use_term laborRights.laborTerm as conditionsLabor =>
                     { explanation := "与第一款劳动同义。" }
@@ -101,12 +99,12 @@ formalized_article article42
                     { explanation := "这里是从事劳动的工作条件。" }
         , { description := "三项措施共享同一职责主体和开放途径，但分别观察履行。" }
       | PUNCT "，"
-      | VERB .conj model qualifiedImprovement := NKind.duty  -- AI 层级原文：动词短语｜并在发展生产的基础上，提高劳动报酬和福利待遇
+      | VERB .conj model qualifiedImprovement := NKind.duty
         | CCONJ "并" .cc, { explanation := "另列有前提的提高待遇措施。" }
-        | ADP .adjunction .advmod condition productionBasis  -- AI 层级原文：介词短语·修饰｜在发展生产的基础上
+        | ADP .adjunction .advmod condition productionBasis
           | ADP "在", { explanation := "提高待遇的前提。", value := .term employmentMeasures.productionBasis }
-          | NOUN .obl  -- AI 层级原文：名词短语｜发展生产的基础
-            | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜发展生产的
+          | NOUN .obl
+            | VERB .adjunction .acl
               | VERB "发展" =>
                   model developProduction : ObjectId := ⟨"cn.constitution.art42.developProduction"⟩ =>
                     { explanation := "生产发展属于提高待遇的基础。" }
@@ -119,18 +117,18 @@ formalized_article article42
                   { explanation := "限定提高劳动报酬和福利待遇，不及前列三个动词。" }
           | ADP "上" .case, { explanation := "前提到此为止。", value := .term employmentMeasures.productionBasis }
         | PUNCT "，"
-        | VERB  -- AI 层级原文：动词短语｜提高劳动报酬和福利待遇
+        | VERB
           | VERB "提高" =>
               model raise : ObjectId := ⟨"cn.constitution.art42.raise"⟩ =>
                 { explanation := "两个待遇对象共享提高这一措施。" }
-          | NOUN .obj  -- AI 层级原文：名词短语｜劳动报酬和福利待遇
-            | NOUN  -- AI 层级原文：名词短语｜劳动报酬
+          | NOUN .obj
+            | NOUN
               | NOUN "劳动" .nmod => use_term laborRights.laborTerm as rewardedLabor => { explanation := "复用第一款劳动。" }
               | NOUN "报酬" =>
                   model remuneration : ObjectId := ⟨"cn.constitution.art42.remuneration"⟩ =>
                     { explanation := "劳动报酬，独立于福利待遇。" }
             | CCONJ "和"
-            | NOUN .conj  -- AI 层级原文：名词短语｜福利待遇
+            | NOUN .conj
               | NOUN "福利" .nmod =>
                   model welfare : ObjectId := ⟨"cn.constitution.art42.welfare"⟩ =>
                     { explanation := "福利是这里待遇的类别。" }
@@ -139,20 +137,20 @@ formalized_article article42
                     { explanation := "福利待遇与劳动报酬并列。" }
         , { description := "两项待遇共有发展生产的前提，分别观察履行。" }
     | PUNCT "。"
-  | S capableLabor source 42 "3"  -- AI 层级原文：句子｜劳动是一切有劳动能力的公民的光荣职责。
+  | S capableLabor source 42 "3"
     | NOUN "劳动" .nsubj => use_term laborRights.laborTerm as coveredLabor => { explanation := "复用第一款的劳动。" }
     | VERB "是" => model capacityAscription : NormativeAscription := .ascribes => { explanation := "把劳动归为适格公民的职责。" }
-    | NOUN .obj  -- AI 层级原文：名词短语｜一切有劳动能力的公民的光荣职责
-      | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜一切有劳动能力的公民的
-        | NOUN  -- AI 层级原文：名词短语｜一切有劳动能力的公民
+    | NOUN .obj
+      | NOUN .adjunction .nmod
+        | NOUN
           | DET "一切" =>
               model everyone : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                 { explanation := "统摄本短语所列范围。" }
-          | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜有劳动能力的
+          | VERB .adjunction .acl
             | VERB "有" =>
                 model capacityPossession : ObjectId := ⟨"cn.constitution.art42.capacityPossession"⟩ =>
                   { explanation := "核实同一个公民的劳动能力。" }
-            | NOUN .obj  -- AI 层级原文：名词短语｜劳动能力
+            | NOUN .obj
               | NOUN "劳动" .nmod =>
                   use_term laborRights.laborTerm as capacityLabor =>
                     { explanation := "劳动是能力的具体领域。" }
@@ -171,13 +169,12 @@ formalized_article article42
       | NOUN "职责" => model capacityModality : NKind := .duty => { explanation := "有劳动能力的公民的职责。" }
     | PUNCT "。"
   | S conductAtWork source 42 "3"
-    -- AI 层级原文：句子｜国营企业和城乡集体经济组织的劳动者都应当以国家主人翁的态度对待自己的劳动。
       ({ conclusion := "核当版两类组织劳动者对待本人劳动的态度。",
          scopeNote := "1993 年国营改国有。组织性质和劳动关系分别取证，不从职责推定履行。" })
-    | NOUN .nsubj  -- AI 层级原文：名词短语｜国营企业和城乡集体经济组织的劳动者
-      | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜国营企业和城乡集体经济组织的
-        | NOUN  -- AI 层级原文：名词短语｜国营企业和城乡集体经济组织
-          | NOUN through .amended1988 as earlier use_term operateAutonomously.stateRunTerm  -- AI 层级原文：名词短语｜国营企业
+    | NOUN .nsubj
+      | NOUN .adjunction .nmod
+        | NOUN
+          | NOUN through .amended1988 as earlier use_term operateAutonomously.stateRunTerm
             | ADJ "国营" .amod =>
                 model stateRun := operateAutonomously.stateRun =>
                   { explanation := "旧版按国营性质核对。" }
@@ -185,7 +182,6 @@ formalized_article article42
                 model runEnterprise := operateAutonomously.runEnterprise =>
                   { explanation := "沿用第十六条的企业类别。" }
           | NOUN retained_from .amended1993 as later use_term operateAutonomously.stateOwnedTerm
-            -- AI 层级原文：名词短语｜国有企业
             | ADJ "国有" .amod =>
                 model stateOwned := operateAutonomously.stateOwned =>
                   { explanation := "新版按国有性质核对。" }
@@ -193,7 +189,7 @@ formalized_article article42
                 model ownedEnterprise := operateAutonomously.ownedEnterprise =>
                   { explanation := "企业同类不代表性质相同。" }
           | CCONJ "和" .any, { explanation := "两类均列入，个别劳动者所属组织符合其中一类即可。" }
-          | NOUN .conj  -- AI 层级原文：名词短语｜城乡集体经济组织
+          | NOUN .conj
             | NOUN "城乡" =>
                 model urbanRural : ObjectId := ⟨"cn.constitution.art42.urbanRural"⟩ =>
                   { explanation := "同时指城镇和乡村，不限农村。" }
@@ -204,15 +200,15 @@ formalized_article article42
       | NOUN "劳动者" =>
           model worker : ObjectId := ⟨"cn.constitution.art42.worker"⟩ =>
             { explanation := "限定为在上述两类组织劳动的人。" }
-    | VERB  -- AI 层级原文：动词短语｜都应当以国家主人翁的态度对待自己的劳动
+    | VERB
       | ADV "都" .advmod =>
           model allWorkers : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "职责及于两类组织的劳动者。" }
       | AUX "应当" .aux => model workDuty : NKind := .duty => { explanation := "保留该职责的规范表达，不另设处罚。" }
-      | ADP .adjunction .advmod  -- AI 层级原文：介词短语·修饰｜以国家主人翁的态度
+      | ADP .adjunction .advmod
         | ADP "以", { explanation := "对待劳动所持的态度。" }
-        | NOUN .obl  -- AI 层级原文：名词短语｜国家主人翁的态度
-          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜国家主人翁的
+        | NOUN .obl
+          | NOUN .adjunction .nmod
             | NOUN "国家" => model country := stateNature.subject => { explanation := "主人翁所指的国家。" }
             | NOUN "主人翁" =>
                 model master : ObjectId := ⟨"cn.constitution.art42.master"⟩ =>
@@ -224,33 +220,33 @@ formalized_article article42
       | VERB "对待" =>
           model treat : ObjectId := ⟨"cn.constitution.art42.treat"⟩ =>
             { explanation := "对待自己的劳动。" }
-      | NOUN .obj  -- AI 层级原文：名词短语｜自己的劳动
-        | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜自己的
+      | NOUN .obj
+        | NOUN .adjunction .nmod
           | PRON "自己" .nmod =>
               model self : ReferentConstraint := (.sameFromDependency .nsubj) =>
                 { explanation := "指当前劳动者本人。" }
           | PART "的", { explanation := "劳动属于同一劳动者。" }
         | NOUN "劳动" => use_term laborRights.laborTerm as ownLabor => { explanation := "同一劳动概念。" }
     | PUNCT "。"
-  | S promoteAndReward source 42 "3"  -- AI 层级原文：句子｜国家提倡社会主义劳动竞赛，奖励劳动模范和先进工作者。
-    | NOUN .nsubj condition  -- AI 层级原文：名词短语｜国家
+  | S promoteAndReward source 42 "3"
+    | NOUN .nsubj condition
       | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as stateActor =>
           { explanation := "国家是本句的规范主体，不由此指定具体实施机关。" }
     | VERB
-      | VERB as competitionFrame  -- AI 层级原文：动词短语｜提倡社会主义劳动竞赛
+      | VERB as competitionFrame
         | VERB "提倡" => model encourage : NKind := .other => { explanation := "提倡不是设置强制参加义务。" }
-        | NOUN .obj  -- AI 层级原文：名词短语｜社会主义劳动竞赛
+        | NOUN .obj
           | NOUN "社会主义" .nmod => model socialism := stateNature.ideology => { explanation := "限定劳动竞赛的性质。" }
           | NOUN "劳动" .nmod => use_term laborRights.laborTerm as competitionLabor => { explanation := "指劳动领域。" }
           | NOUN "竞赛" =>
               model competition : ObjectId := ⟨"cn.constitution.art42.competition"⟩ =>
                 { explanation := "所提倡的活动。" }
       | PUNCT "，"
-      | VERB .conj as rewardClause  -- AI 层级原文：动词短语｜奖励劳动模范和先进工作者
+      | VERB .conj as rewardClause
         | VERB "奖励" =>
             model reward : NKind := .other =>
               { explanation := "国家奖励的另一规范，不是参加竞赛即当然得奖。" }
-        | NOUN .obj .any as recipients condition  -- AI 层级原文：名词短语｜劳动模范和先进工作者
+        | NOUN .obj .any as recipients condition
           | NOUN "劳动模范" =>
               model modelWorker : ObjectId := ⟨"cn.constitution.art42.modelWorker"⟩ =>
                 { explanation := "奖励所列主体之一。" }
@@ -259,11 +255,11 @@ formalized_article article42
               model advancedWorker : ObjectId := ⟨"cn.constitution.art42.advancedWorker"⟩ =>
                 { explanation := "独立并列，不要求兼为劳动模范。" }
     | PUNCT "。"
-  | S promoteVolunteering source 42 "3"  -- AI 层级原文：句子｜国家提倡公民从事义务劳动。
-    | NOUN .nsubj condition  -- AI 层级原文：名词短语｜国家
+  | S promoteVolunteering source 42 "3"
+    | NOUN .nsubj condition
       | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as stateActor =>
           { explanation := "国家是本句的规范主体，不由此指定具体实施机关。" }
-    | VERB  -- AI 层级原文：动词短语｜提倡公民从事义务劳动
+    | VERB
       | VERB "提倡" =>
           model encouragement : NKind := .other =>
             { explanation := "政策倡导，而不是可强制的义务或处分依据。" }
@@ -274,7 +270,7 @@ formalized_article article42
       | VERB "从事" =>
           model participate : ObjectId := ⟨"cn.constitution.art42.participate"⟩ =>
             { explanation := "参加的行为对象为义务劳动。" }
-      | NOUN condition voluntaryCharacter  -- AI 层级原文：名词短语｜义务劳动
+      | NOUN condition voluntaryCharacter
         | NOUN "义务" =>
             model voluntaryCharacter : ObjectId := ⟨"cn.constitution.art42.volunteerLabor"⟩ =>
               { explanation := "义务劳动是所倡导的活动名称，非本句的规范类型。" }
@@ -282,14 +278,14 @@ formalized_article article42
             use_term laborRights.laborTerm as volunteerLabor =>
               { explanation := "此处为倡导从事的义务劳动。" }
     | PUNCT "。"
-  | S preEmploymentTraining source 42 "4"  -- AI 层级原文：句子｜国家对就业前的公民进行必要的劳动就业训练。
+  | S preEmploymentTraining source 42 "4"
     | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as stateActor =>
         { explanation := "国家是本句的规范主体，不由此指定具体实施机关。" }
-    | VERB as trainingFrame  -- AI 层级原文：动词短语｜对就业前的公民进行必要的劳动就业训练
-      | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜对就业前的公民
+    | VERB as trainingFrame
+      | ADP .adjunction .obl
         | ADP "对", { explanation := "训练对象。" }
-        | NOUN .obl  -- AI 层级原文：名词短语｜就业前的公民
-          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜就业前的
+        | NOUN .obl
+          | NOUN .adjunction .nmod
             | NOUN "就业" .nmod =>
                 use_term employmentMeasures.employmentTerm as employment =>
                   { explanation := "就业阶段的参照。" }
@@ -303,13 +299,13 @@ formalized_article article42
                 model trainee := protectListedOwnership.citizen =>
                   { explanation := "复用公民身份；不把劳动资格等同于国籍。" }
       | VERB "进行" => model trainingDuty : NKind := .duty => { explanation := "实施必要的就业训练。" }
-      | NOUN .obj  -- AI 层级原文：名词短语｜必要的劳动就业训练
-        | NOUN .adjunction .amod  -- AI 层级原文：名词短语·修饰｜必要的
+      | NOUN .obj
+        | NOUN .adjunction .amod
           | ADJ "必要" =>
               model necessary : ObjectId := ⟨"cn.constitution.art42.necessary"⟩ =>
                 { explanation := "训练须对该对象为必要。" }
           | PART "的", { explanation := "训练须有必要性。" }
-        | NOUN  -- AI 层级原文：名词短语｜劳动就业训练
+        | NOUN
           | NOUN "劳动" .compound => use_term laborRights.laborTerm as trainingLabor => { explanation := "第一款的劳动概念。" }
           | NOUN "就业" .compound =>
               use_term employmentMeasures.employmentTerm as trainingEmployment =>

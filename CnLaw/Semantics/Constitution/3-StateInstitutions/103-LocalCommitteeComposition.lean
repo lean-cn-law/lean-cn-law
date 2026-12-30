@@ -12,10 +12,9 @@ formalized_article article103
   where
 
   | S localSeats source "1"
-    -- AI 层级原文：句子｜县级以上的地方各级人民代表大会常务委员会由主任、副主任若干人和委员若干人组成，对本级人民代表大会负责并报告工作。
-    | NOUN .nsubj  -- AI 层级原文：名词短语｜县级以上的地方各级人民代表大会常务委员会
+    | NOUN .nsubj
       | NOUN .nmod
-        | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜县级以上的
+        | NOUN .adjunction .nmod
           | NOUN "县级" => use_term localStanding.countyRankTerm as threshold => { explanation := "适用层级下限。" }
           | ADP "以上" .nmod => model inclusive := localStanding.inclusive => { explanation := "包含本级。" }
           | PART "的" .case, { explanation := "限制人大范围。", value := .term localStanding.threshold }
@@ -26,15 +25,15 @@ formalized_article article103
           use_term localStanding.localCommitteeTerm as committee =>
             { explanation := "非全国人大常委会。" }
     | VERB as committeePredicates
-      | VERB  -- AI 层级原文：动词短语｜由主任、副主任若干人和委员若干人组成
+      | VERB
         | ADP .adjunction .obl
           | ADP "由", { explanation := "引出组成。" }
-          | NOUN .obl  -- AI 层级原文：名词短语｜主任、副主任若干人和委员若干人
+          | NOUN .obl
             | NOUN "主任" =>
                 model chair : ObjectId := ⟨"cn.office.localCommittee.chair"⟩ =>
                   { explanation := "不将若干人前移。" }
             | PUNCT "、"
-            | NOUN .conj  -- AI 层级原文：名词短语｜副主任若干人
+            | NOUN .conj
               | NOUN "副主任" =>
                   model vice : ObjectId := ⟨"cn.office.localCommittee.viceChair"⟩ =>
                     { explanation := "数量另有依据。" }
@@ -46,7 +45,7 @@ formalized_article article103
                     model viceUnit : CnLaw.Quantitative.Unit := .count =>
                       { explanation := "以人员计。" }
             | CCONJ "和", { explanation := "并列列出委员。" }
-            | NOUN .conj  -- AI 层级原文：名词短语｜委员若干人
+            | NOUN .conj
               | NOUN "委员" =>
                   model ordinary : ObjectId := ⟨"cn.office.localCommittee.member"⟩ =>
                     { explanation := "单列委员。" }
@@ -59,14 +58,14 @@ formalized_article article103
                       { explanation := "以人员计。" }
         | VERB "组成" => model compose := offices.compose => { explanation := "只复用组成动作。" }
       | PUNCT "，"
-      | VERB .conj as duties model dutyKind : NKind := .duty  -- AI 层级原文：动词短语｜对本级人民代表大会负责并报告工作
-        | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜对本级人民代表大会
+      | VERB .conj as duties model dutyKind : NKind := .duty
+        | ADP .adjunction .obl
           , { description := "同一受领机关分配至两项义务。", adjunctDistribution := .distributive }
           | ADP "对", { explanation := "负责和报告共用接收机关。" }
           | NOUN .obl
             | NOUN "本级" .nmod => model same := executiveHeads.same => { explanation := "限本级人大。" }
             | NOUN "人民代表大会" => model recipient := ordinaryLocal.congress => { explanation := "接受工作报告。" }
-        | VERB  -- AI 层级原文：动词短语｜负责并报告工作
+        | VERB
           | VERB "负责" => model answerable := CnLaw.Semantics.Constitution.StandingCommitteeAccountability.accountability.responsibility => { explanation := "与报告分别核对。" }
           | CCONJ "并"
           | VERB .conj
@@ -75,24 +74,23 @@ formalized_article article103
     | PUNCT "。"
 
   | S localCommitteeElection source "2"
-    -- AI 层级原文：句子｜县级以上的地方各级人民代表大会选举并有权罢免本级人民代表大会常务委员会的组成人员。
-    | NOUN .nsubj  -- AI 层级原文：名词短语｜县级以上的地方各级人民代表大会
-      | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜县级以上的
+    | NOUN .nsubj
+      | NOUN .adjunction .nmod
         | NOUN "县级" => use_term localStanding.countyRankTerm as threshold => { explanation := "适用层级下限。" }
         | ADP "以上" .nmod => model inclusive := localStanding.inclusive => { explanation := "包含本级。" }
         | PART "的", { explanation := "限制人大范围。", value := .term localStanding.threshold }
       | NOUN "地方各级人民代表大会" =>
           use_term powerOrgans.localCongressTerm as congress =>
             { explanation := "常委会所属的地方人大。" }
-    | VERB as electionFrames  -- AI 层级原文：动词短语｜选举并有权罢免本级人民代表大会常务委员会的组成人员
+    | VERB as electionFrames
       | VERB
         | VERB "选举" => model elect := executiveHeads.elect => { explanation := "本级人大选举。" }
         | CCONJ "并", { explanation := "并列罢免职权。" }
         | VERB .conj
           | AUX "有权" .aux => model mode := (.power : NKind) => { explanation := "有权不等于已行使。" }
           | VERB "罢免" => model remove := executiveHeads.remove => { explanation := "罢免本级常委会组成人员。" }
-      | NOUN .obj  -- AI 层级原文：名词短语｜本级人民代表大会常务委员会的组成人员
-        | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜本级人民代表大会常务委员会的
+      | NOUN .obj
+        | NOUN .adjunction .nmod
           | NOUN .nmod
             | NOUN "本级" .nmod => model same := executiveHeads.same => { explanation := "不延及下一级。" }
             | NOUN "人民代表大会" => model owner := ordinaryLocal.congress => { explanation := "所属人大。" }
@@ -106,11 +104,10 @@ formalized_article article103
     | PUNCT "。"
 
   | S localIncompatibility source "3"
-    -- AI 层级原文：句子｜县级以上的地方各级人民代表大会常务委员会的组成人员不得担任国家行政机关、审判机关和检察机关的职务。
-    | NOUN .nsubj  -- AI 层级原文：名词短语｜县级以上的地方各级人民代表大会常务委员会的组成人员
+    | NOUN .nsubj
       | NOUN .adjunction .nmod
         | NOUN .nmod
-          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜县级以上的
+          | NOUN .adjunction .nmod
             | NOUN "县级" => use_term localStanding.countyRankTerm as threshold => { explanation := "适用层级下限。" }
             | ADP "以上" .nmod => model inclusive := localStanding.inclusive => { explanation := "包含本级。" }
             | PART "的" .case, { explanation := "限制人大范围。" }
@@ -122,14 +119,14 @@ formalized_article article103
               { explanation := "非全国人大常委会。" }
         | PART "的" .case, { explanation := "限定组成人员。" }
       | NOUN "组成人员" => use_term proposal.committeeMemberTerm as members => { explanation := "所有组成人员。" }
-    | VERB as prohibitionFrame  -- AI 层级原文：动词短语｜不得担任国家行政机关、审判机关和检察机关的职务
+    | VERB as prohibitionFrame
       | AUX "不得" .aux => model ban := (.prohibition : NKind) => { explanation := "不得兼任，不等于已发现兼任。" }
       | VERB "担任" =>
           model holding : ObjectId := ⟨"cn.action.holdOffice"⟩ =>
             { explanation := "需核同一人和同一时点。" }
-      | NOUN .obj  -- AI 层级原文：名词短语｜国家行政机关、审判机关和检察机关的职务
-        | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜国家行政机关、审判机关和检察机关的
-          | NOUN  -- AI 层级原文：名词短语｜国家行政机关、审判机关和检察机关
+      | NOUN .obj
+        | NOUN .adjunction .nmod
+          | NOUN
             | NOUN "国家行政机关" =>
                 model administration := stateOrganAccountability.administration =>
                   { explanation := "行政机关。" }

@@ -14,18 +14,18 @@ open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 formalized_article article46
   retained_from .enacted1982
   where
-  | S educationOfCitizens source 46 "1" model educationRule  -- AI 层级原文：句子｜中华人民共和国公民有受教育的权利和义务。
-    | NOUN .nsubj condition citizen  -- AI 层级原文：名词短语｜中华人民共和国公民
+  | S educationOfCitizens source 46 "1" model educationRule
+    | NOUN .nsubj condition citizen
       | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as country =>
           { explanation := "按中华人民共和国公民身份核对。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
             model citizen := protectListedOwnership.citizen =>
               { explanation := "第一款适用公民，不限于第二款的青年、少年和儿童。" }
-    | VERB  -- AI 层级原文：动词短语｜有受教育的权利和义务
+    | VERB
       | VERB "有" => model ascription : NormativeAscription := .ascribes => { explanation := "同一公民身份是两项规范共同的适用范围。" }
-      | NOUN .obj  -- AI 层级原文：名词短语｜受教育的权利和义务
-        | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜受教育的
+      | NOUN .obj
+        | VERB .adjunction .acl
           | VERB "受" =>
               model receives : ArgumentStructure.ThetaRole := .recipient =>
                 { explanation := "公民是接受教育的一方，不是提供教育的一方。" }
@@ -34,7 +34,7 @@ formalized_article article46
                 { explanation := "复用第十九条教育领域；此处是公民接受教育。" }
           | PART "的", { explanation := "受教育同时修饰权利和义务。", value := .term educationOfCitizens.education }
           , { description := "受教育分别限定权利和义务。", adjunctDistribution := .distributive }
-        | NOUN  -- AI 层级原文：名词短语｜权利和义务
+        | NOUN
           | NOUN "权利" => model educationRight : NKind := .right => { explanation := "确认公民有受教育的权利。" }
           | CCONJ "和", { explanation := "权利与义务并存，分别核对。" }
           | NOUN "义务" .conj =>
@@ -42,16 +42,14 @@ formalized_article article46
                 { explanation := "同时规定受教育义务，不在本句确定具体学段和处罚。" }
     | PUNCT "。"
   | S cultivateFullDevelopment source 46 "2" model cultivationRule
-    -- AI 层级原文：句子｜国家培养青年、少年、儿童在品德、智力、体质等方面全面发展。
-    | NOUN .nsubj condition  -- AI 层级原文：名词短语｜国家
+    | NOUN .nsubj condition
       | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state =>
           { explanation := "是本款的义务主体，不直接指定某一学校或机关。" }
     | VERB
-      -- AI 层级原文：动词短语｜培养青年、少年、儿童在品德、智力、体质等方面全面发展
       | VERB "培养" =>
           model cultivation : NKind := .duty =>
             { explanation := "确认全面培养的国家职责，不由本款推定实际培养结果。" }
-      | NOUN .obj .any as groups condition  -- AI 层级原文：名词短语｜青年、少年、儿童
+      | NOUN .obj .any as groups condition
         | NOUN "青年" =>
             model youth : ObjectId := ⟨"cn.constitution.art46.youth"⟩ =>
               { explanation := "并列对象之一；本条不设具体年龄阈值。" }
@@ -63,11 +61,11 @@ formalized_article article46
         | NOUN "儿童" .conj =>
             model children : ObjectId := ⟨"cn.constitution.art46.children"⟩ =>
               { explanation := "并列对象之一；具体资格按适用依据核对。" }
-      | VERB .xcomp  -- AI 层级原文：动词短语｜在品德、智力、体质等方面全面发展
-        | ADP .adjunction .advmod  -- AI 层级原文：介词短语·修饰｜在品德、智力、体质等方面
+      | VERB .xcomp
+        | ADP .adjunction .advmod
           | ADP "在", { explanation := "限定全面发展的方面；列举之外仍要另核依据。" }
-          | NOUN .obl as aspectRange  -- AI 层级原文：名词短语｜品德、智力、体质等方面
-            | NOUN .nmod  -- AI 层级原文：名词短语｜品德、智力、体质
+          | NOUN .obl as aspectRange
+            | NOUN .nmod
               | NOUN "品德" =>
                   model character : ObjectId := ⟨"cn.constitution.art46.character"⟩ =>
                     { explanation := "列举方面之一。" }
@@ -85,7 +83,7 @@ formalized_article article46
             | NOUN "方面" =>
                 model aspects : ObjectId := ⟨"cn.constitution.art46.dimensions"⟩ =>
                   { explanation := "整个并列组共同限定全面发展。" }
-        | VERB  -- AI 层级原文：动词短语｜全面发展
+        | VERB
           | ADV "全面" .advmod =>
               model comprehensive : ObjectId := ⟨"cn.constitution.art46.comprehensive"⟩ =>
                 { explanation := "并列方面不互相排斥，也不能用一项取代另外两项。" }

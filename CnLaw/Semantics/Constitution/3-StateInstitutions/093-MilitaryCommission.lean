@@ -13,43 +13,43 @@ formalized_article article93
   retained_from .enacted1982
   source 93
   where
-  | S leadership source "1"  -- AI 层级原文：句子｜中华人民共和国中央军事委员会领导全国武装力量。
-    | NOUN .nsubj  -- AI 层级原文：名词短语｜中华人民共和国中央军事委员会
+  | S leadership source "1"
+    | NOUN .nsubj
       | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as country =>
           { explanation := "限定本条规定的国家机关。" }
       | PROPN "中央军事委员会" export_term commissionTerm =>
           model commission := CnLaw.Semantics.Constitution.StateInstitution.powers.militaryChairInstitution =>
             { explanation := "沿用第六十二条选举军委主席所指的机关，区别于主席本人。" }
-    | VERB as mandate model mandateKind : NKind := .power  -- AI 层级原文：动词短语｜领导全国武装力量
+    | VERB as mandate model mandateKind : NKind := .power
       | VERB "领导" =>
           model lead : ObjectId := ⟨"action.lead.armed-forces"⟩ =>
             { explanation := "机关的领导职能，不据此确认具体命令合法或已经实施。" }
-      | NOUN .obj  -- AI 层级原文：名词短语｜全国武装力量
+      | NOUN .obj
         | NOUN "全国" .nmod => use_term stateNature.prcTerm as nationwide => { explanation := "限定武装力量的国家范围。" }
         | NOUN "武装力量" =>
             use_term complianceDuty.armedForcesTerm as forces =>
               { explanation := "武装力量整体，与某次行动的执行人分开。" }
     | PUNCT "。"
-  | S composition source "2"  -- AI 层级原文：句子｜中央军事委员会由下列人员组成：主席，副主席若干人，委员若干人。
+  | S composition source "2"
     | PROPN "中央军事委员会" .nsubj =>
         use_term leadership.commissionTerm as commission =>
           { explanation := "本款列本机关的组成职务。" }
-    | VERB as seatsFrame  -- AI 层级原文：动词短语｜由下列人员组成：主席，副主席若干人，委员若干人
-      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜由下列人员
+    | VERB as seatsFrame
+      | ADP .adjunction
         | ADP "由", { explanation := "引出组成成员。" }
-        | NOUN  -- AI 层级原文：名词短语｜下列人员
+        | NOUN
           | DET "下列", { explanation := "统领冒号以下全部三项。" }
           | NOUN "人员", { explanation := "按职务列出，不确定具体任职人。" }
       | VERB "组成" =>
           model compose : ObjectId := ⟨"relation.office-composition"⟩ =>
             { explanation := "把列出的职务与本机关相联系。" }
       | PUNCT "："
-      | NOUN .obj  -- AI 层级原文：名词短语｜主席，副主席若干人，委员若干人
+      | NOUN .obj
         | NOUN "主席" =>
             model chairSeat : ObjectId := powers.militaryChairBinding =>
               { explanation := "主席单列，未附若干人。" }
         | PUNCT "，"
-        | NOUN .conj  -- AI 层级原文：名词短语｜副主席若干人
+        | NOUN .conj
           | NOUN "副主席" =>
               model viceSeat : ObjectId := ⟨"cn.office.militaryViceChair"⟩ =>
                 { explanation := "军委副主席，区别于国家副主席。" }
@@ -61,7 +61,7 @@ formalized_article article93
                 model viceUnit : CnLaw.Quantitative.Unit := .count =>
                   { explanation := "人数只限定副主席。" }
         | PUNCT "，"
-        | NOUN .conj  -- AI 层级原文：名词短语｜委员若干人
+        | NOUN .conj
           | NOUN "委员" =>
               model memberSeat : ObjectId := ⟨"cn.office.militaryCommissioner"⟩ =>
                 { explanation := "只指委员，不是第六十二条除主席外的全部组成人员。" }
@@ -73,32 +73,32 @@ formalized_article article93
                 model memberUnit : CnLaw.Quantitative.Unit := .count =>
                   { explanation := "人数只限定委员。" }
     | PUNCT "。"
-  | S responsibility source "3"  -- AI 层级原文：句子｜中央军事委员会实行主席负责制。
+  | S responsibility source "3"
     | PROPN "中央军事委员会" .nsubj =>
         use_term leadership.commissionTerm as commission =>
           { explanation := "主席负责制适用于军委。" }
-    | VERB as responsibilityFrame  -- AI 层级原文：动词短语｜实行主席负责制
+    | VERB as responsibilityFrame
       | VERB "实行" =>
           model practice : ObjectId := ⟨"action.apply.responsibility-system"⟩ =>
             { explanation := "实行本款指明的负责制度。" }
-      | NOUN .obj  -- AI 层级原文：名词短语｜主席负责制
+      | NOUN .obj
         | NOUN "主席" .nmod => model head := composition.chairSeat => { explanation := "沿用第二款的军委主席职务。" }
         | NOUN "负责制" =>
             model system : ObjectId := ⟨"institution.chair-responsibility"⟩ =>
               { explanation := "本款未列明主席向谁负责。" }
     | PUNCT "。"
-  | S duration source "4" ({ conclusion := "两个实际任期的比较。", scopeNote := "每届任期逐届比较。" })  -- AI 层级原文：句子｜中央军事委员会每届任期同全国人民代表大会每届任期相同。
-    | NOUN .nsubj  -- AI 层级原文：名词短语｜中央军事委员会每届任期
+  | S duration source "4" ({ conclusion := "两个实际任期的比较。", scopeNote := "每届任期逐届比较。" })
+    | NOUN .nsubj
       | PROPN "中央军事委员会" .nmod => use_term leadership.commissionTerm as commission =>
           { explanation := "实际任期所属机关。" }
       | DET "每届" .det =>
           model everyCommissionTerm := termLength.eachTerm =>
             { explanation := "逐届适用。" }
       | NOUN "任期" => use_term termLength.tenureTerm as commissionTerm => { explanation := "同第六十条的任期概念。" }
-    | VERB as comparison  -- AI 层级原文：动词短语｜同全国人民代表大会每届任期相同
-      | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜同全国人民代表大会每届任期
+    | VERB as comparison
+      | ADP .adjunction .obl
         | ADP "同", { explanation := "引出任期比较对象。" }
-        | NOUN .obl  -- AI 层级原文：名词短语｜全国人民代表大会每届任期
+        | NOUN .obl
           | PROPN "全国人民代表大会" .nmod => use_term powerOrgans.npcTerm as legislature =>
               { explanation := "沿用第二条的全国人民代表大会。" }
           | DET "每届" .det =>

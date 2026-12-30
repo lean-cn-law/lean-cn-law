@@ -17,15 +17,13 @@ formalized_article article63
   source 63
   where
   | S removals source "1"
-    -- AI 层级原文：句子｜全国人民代表大会有权罢免下列人员：（一）中华人民共和国主席、副主席；（二）国务院总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长；（三）中央军事委员会主席和中央军事委员会其他组成人员；（四）最高人民法院院长；（五）最高人民检察院检察长。
     | PROPN "全国人民代表大会" .nsubj => use_term powerOrgans.npcTerm as congress => { explanation := "罢免权的机关。" }
     | VERB
-      -- AI 层级原文：动词短语｜有权罢免下列人员：（一）中华人民共和国主席、副主席；（二）国务院总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长；（三）中央军事委员会主席和中央军事委员会其他组成人员；（四）最高人民法院院长；（五）最高人民检察院检察长。
       | AUX "有权" => model authorityMode : NKind := .power => { explanation := "授予罢免职权。" }
       | VERB "罢免" =>
           model removeAction : ObjectId := ⟨"cn.action.remove"⟩ =>
             { explanation := "统领全部明列职位。" }
-      | NOUN  -- AI 层级原文：名词短语｜下列人员
+      | NOUN
         | DET "下列",
           { explanation := "指向冒号后的各法定编号项，按本版名单确定范围。", value := .term removals.holders }
         | NOUN "人员" =>
@@ -33,17 +31,16 @@ formalized_article article63
               { explanation := "所列人员须是相应机关的职务担任者；职务名本身不证明个人任职。" }
       | PUNCT "："
       | NOUN as offices
-        -- AI 层级原文：名词短语｜（一）中华人民共和国主席、副主席；（二）国务院总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长；（三）中央军事委员会主席和中央军事委员会其他组成人员；（四）最高人民法院院长；（五）最高人民检察院检察长。
-        | NOUN source "1[1].1"  -- AI 层级原文：名词短语｜（一）中华人民共和国主席、副主席；
+        | NOUN source "1[1].1"
           | PUNCT "（一）"
-          | NOUN  -- AI 层级原文：名词短语｜中华人民共和国主席、副主席
+          | NOUN
             | NOUN .adjunction .nmod
               , { description := "所属机关分别限定下列并列职位。", adjunctDistribution := .distributive }
               | PROPN "中华人民共和国" =>
                   use_term stateNature.prcTerm =>
                     model countryOfPresidency : ObjectId := stateNature.subject =>
                       { explanation := "主席和副主席所指国家。" }
-            | NOUN  -- AI 层级原文：名词短语｜主席、副主席
+            | NOUN
               | NOUN "主席" =>
                   model presidentOffice : ObjectId := ⟨"cn.office.president"⟩ =>
                     { explanation := "罢免权所列职位。" }
@@ -53,15 +50,14 @@ formalized_article article63
                     { explanation := "罢免权所列职位。" }
           | PUNCT "；"
         | NOUN source "1[1].2"
-          -- AI 层级原文：名词短语｜（二）国务院总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长；
           | PUNCT "（二）"
-          | NOUN  -- AI 层级原文：名词短语｜国务院总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长
+          | NOUN
             | NOUN .adjunction .nmod
               , { description := "所属机关分别限定下列并列职位。", adjunctDistribution := .distributive }
               | PROPN "国务院" =>
                   model cabinet : ObjectId := powers.premierInstitution =>
                     { explanation := "本项职务所属国务院。" }
-            | NOUN  -- AI 层级原文：名词短语｜总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长
+            | NOUN
               | NOUN "总理" =>
                   model premierOffice : ObjectId := ⟨"cn.office.premier"⟩ =>
                     { explanation := "罢免权所列职位。" }
@@ -90,10 +86,10 @@ formalized_article article63
                   model secretaryGeneralOffice : ObjectId := ⟨"cn.office.secretaryGeneral"⟩ =>
                     { explanation := "罢免权所列职位。" }
           | PUNCT "；"
-        | NOUN source "1[1].3"  -- AI 层级原文：名词短语｜（三）中央军事委员会主席和中央军事委员会其他组成人员；
+        | NOUN source "1[1].3"
           | PUNCT "（三）"
-          | NOUN  -- AI 层级原文：名词短语｜中央军事委员会主席和中央军事委员会其他组成人员
-            | NOUN  -- AI 层级原文：名词短语｜中央军事委员会主席
+          | NOUN
+            | NOUN
               | NOUN .adjunction .nmod
                 | PROPN "中央军事委员会" =>
                     model militaryChairBody : ObjectId := powers.militaryChairInstitution =>
@@ -102,7 +98,7 @@ formalized_article article63
                   model militaryChairOffice : ObjectId := ⟨"cn.office.militaryChair"⟩ =>
                     { explanation := "罢免权所列职位。" }
             | CCONJ "和"
-            | NOUN .conj  -- AI 层级原文：名词短语｜中央军事委员会其他组成人员
+            | NOUN .conj
               | NOUN .adjunction .nmod
                 | PROPN "中央军事委员会" =>
                     model militaryMembersBody : ObjectId := powers.militaryChairInstitution =>
@@ -111,9 +107,9 @@ formalized_article article63
                   model militaryMemberOffice : ObjectId := ⟨"cn.office.militaryMember"⟩ =>
                     { explanation := "罢免权所列职位。" }
           | PUNCT "；"
-        | NOUN retained_from .amended2018 source "1[1].4"  -- AI 层级原文：名词短语｜（四）国家监察委员会主任；
+        | NOUN retained_from .amended2018 source "1[1].4"
           | PUNCT "（四）"
-          | NOUN  -- AI 层级原文：名词短语｜国家监察委员会主任
+          | NOUN
             | NOUN .adjunction .nmod
               | PROPN "国家监察委员会" =>
                   model supervisionBody : ObjectId := powers.directorInstitution =>
@@ -123,11 +119,10 @@ formalized_article article63
                   { explanation := "罢免权所列职位。" }
           | PUNCT "；"
         | NOUN source "1[1].4" retained_from .enacted1982 through .amended2004
-          -- AI 层级原文：名词短语｜（四）最高人民法院院长；
             source "1[1].5" retained_from .amended2018
           | PUNCT "（四）" through .amended2004
           | PUNCT "（五）" retained_from .amended2018
-          | NOUN  -- AI 层级原文：名词短语｜最高人民法院院长
+          | NOUN
             | NOUN .adjunction .nmod
               | PROPN "最高人民法院" =>
                   model courtBody : ObjectId := powers.courtInstitution =>
@@ -137,11 +132,10 @@ formalized_article article63
                   { explanation := "罢免权所列职位。" }
           | PUNCT "；"
         | NOUN source "1[1].5" retained_from .enacted1982 through .amended2004
-          -- AI 层级原文：名词短语｜（五）最高人民检察院检察长。
             source "1[1].6" retained_from .amended2018
           | PUNCT "（五）" through .amended2004
           | PUNCT "（六）" retained_from .amended2018
-          | NOUN  -- AI 层级原文：名词短语｜最高人民检察院检察长
+          | NOUN
             | NOUN .adjunction .nmod
               | PROPN "最高人民检察院" =>
                   model procuratorateBody : ObjectId := powers.procuratorInstitution =>

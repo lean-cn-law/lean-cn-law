@@ -16,8 +16,7 @@ formalized_article article53
   retained_from .enacted1982
   where
   | S civicDuties source 53 "1"
-    -- AI 层级原文：句子｜中华人民共和国公民必须遵守宪法和法律，保守国家秘密，爱护公共财产，遵守劳动纪律，遵守公共秩序，尊重社会公德。
-    | NOUN .nsubj condition citizen  -- AI 层级原文：名词短语｜中华人民共和国公民
+    | NOUN .nsubj condition citizen
       | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as country =>
           { explanation := "限定本句的公民身份。" }
       | NOUN "公民" =>
@@ -25,15 +24,13 @@ formalized_article article53
             model citizen := protectListedOwnership.citizen =>
               { explanation := "全部并列义务的主体。" }
     | VERB as clauses
-      -- AI 层级原文：动词短语｜必须遵守宪法和法律，保守国家秘密，爱护公共财产，遵守劳动纪律，遵守公共秩序，尊重社会公德
       | AUX "必须" .aux => model modality : NKind := .duty => { explanation := "六组行为均为一般法定义务。" }
       | VERB
-        -- AI 层级原文：动词短语｜遵守宪法和法律，保守国家秘密，爱护公共财产，遵守劳动纪律，遵守公共秩序，尊重社会公德
-        | VERB  -- AI 层级原文：动词短语｜遵守宪法和法律
+        | VERB
           | VERB "遵守" =>
               model comply := complianceDuty.compliance =>
                 { explanation := "沿用第五条遵守宪法和法律的行为，不移入其组织主体范围。" }
-          | NOUN .obj  -- AI 层级原文：名词短语｜宪法和法律
+          | NOUN .obj
             | NOUN "宪法" =>
                 use_term constitutionalSupremacy.constitutionTerm as constitution =>
                   { explanation := "遵守的第一个法源对象。" }
@@ -42,11 +39,11 @@ formalized_article article53
                 model laws := complianceDuty.laws =>
                   { explanation := "沿用第五条遵守义务中的法律，不按规范位阶并列中的法律类别缩限。" }
         | PUNCT "，"
-        | VERB .conj  -- AI 层级原文：动词短语｜保守国家秘密
+        | VERB .conj
           | VERB "保守" =>
               model keep : ObjectId := ⟨"cn.constitution.art53.keep"⟩ =>
                 { explanation := "保守秘密，不等同行使定密权。" }
-          | NOUN .obj export_term stateSecretTerm  -- AI 层级原文：名词短语｜国家秘密
+          | NOUN .obj export_term stateSecretTerm
             | NOUN "国家" .nmod =>
                 model state := stateNature.subject =>
                   { explanation := "国家秘密的范围，不能替换为通信秘密。" }
@@ -54,11 +51,11 @@ formalized_article article53
                 model secret : ObjectId := ⟨"cn.constitution.art53.secret"⟩ =>
                   { explanation := "是否属于国家秘密须有依据。" }
         | PUNCT "，"
-        | VERB .conj  -- AI 层级原文：动词短语｜爱护公共财产
+        | VERB .conj
           | VERB "爱护" =>
               model care : ObjectId := ⟨"cn.constitution.art53.care"⟩ =>
                 { explanation := "爱护公共财产与国家保护财产的职责分立。" }
-          | NOUN .obj export_term publicPropertyTerm  -- AI 层级原文：名词短语｜公共财产
+          | NOUN .obj export_term publicPropertyTerm
             | ADJ "公共" .amod =>
                 model publicCharacter := inviolability.publicCharacter =>
                   { explanation := "沿用第十二条的公共性质。" }
@@ -66,21 +63,21 @@ formalized_article article53
                 model propertyDomain := inviolability.propertyDomain =>
                   { explanation := "沿用财产概念，不在此认定具体权属。" }
         | PUNCT "，"
-        | VERB .conj  -- AI 层级原文：动词短语｜遵守劳动纪律
+        | VERB .conj
           | VERB "遵守" =>
               model observeDiscipline : ObjectId := ⟨"cn.constitution.art53.observeDiscipline"⟩ =>
                 { explanation := "遵守劳动纪律，不能只凭参加劳动推定履行。" }
-          | NOUN .obj export_term laborDisciplineTerm  -- AI 层级原文：名词短语｜劳动纪律
+          | NOUN .obj export_term laborDisciplineTerm
             | NOUN "劳动" .nmod => use_term laborRights.laborTerm as labor => { explanation := "限定纪律适用的领域。" }
             | NOUN "纪律" =>
                 model discipline := buildCivicCulture.discipline =>
                   { explanation := "沿用纪律概念，不引入第二十四条的教育义务。" }
         | PUNCT "，"
-        | VERB .conj  -- AI 层级原文：动词短语｜遵守公共秩序
+        | VERB .conj
           | VERB "遵守" =>
               model observeOrder : ObjectId := ⟨"cn.constitution.art53.observeOrder"⟩ =>
                 { explanation := "遵守公共秩序，不移入国家维护社会秩序的职责。" }
-          | NOUN .obj export_term publicOrderTerm  -- AI 层级原文：名词短语｜公共秩序
+          | NOUN .obj export_term publicOrderTerm
             | ADJ "公共" .amod =>
                 model publicSphere : ObjectId := ⟨"cn.constitution.art53.publicSphere"⟩ =>
                   { explanation := "限定秩序的公共范围，与财产的公共性质有别。" }
@@ -88,11 +85,11 @@ formalized_article article53
                 model order : ObjectId := ⟨"cn.constitution.art53.order"⟩ =>
                   { explanation := "是否符合具体秩序要求另行核对。" }
         | PUNCT "，"
-        | VERB .conj  -- AI 层级原文：动词短语｜尊重社会公德
+        | VERB .conj
           | VERB "尊重" =>
               model respect : ObjectId := ⟨"cn.constitution.art53.respect"⟩ =>
                 { explanation := "明文规定尊重义务，不以道德评价直接判断具体违法。" }
-          | NOUN .obj export_term socialMoralsTerm  -- AI 层级原文：名词短语｜社会公德
+          | NOUN .obj export_term socialMoralsTerm
             | NOUN "社会" .nmod => model society := protectRetiredLife.society => { explanation := "公德的社会范围。" }
             | NOUN "公德" =>
                 model morals := civicAdvocacy.civicVirtue =>

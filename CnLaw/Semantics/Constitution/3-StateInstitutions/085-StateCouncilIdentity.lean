@@ -13,15 +13,14 @@ formalized_article article85
   retained_from .enacted1982
   where
   | S identity source 85 "1"
-    -- AI 层级原文：句子｜中华人民共和国国务院，即中央人民政府，是最高国家权力机关的执行机关，是最高国家行政机关。
-    | NOUN .nsubj  -- AI 层级原文：名词短语｜中华人民共和国国务院，即中央人民政府
+    | NOUN .nsubj
       | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as country =>
           { explanation := "限定中华人民共和国。" }
       | PROPN "国务院" export_term cabinetTerm =>
           model cabinet := CnLaw.Semantics.Constitution.StateInstitution.powers.premierInstitution =>
             { explanation := "沿用第六十二条的国务院机关身份。" }
       | PUNCT "，"
-      | NOUN .appos  -- AI 层级原文：名词短语｜即中央人民政府
+      | NOUN .appos
         | ADV "即" .advmod =>
             model identityReading : CnLaw.Interpretation.AppositionReading := .identifies =>
               { explanation := "后接同一机关的法定名称。" }
@@ -29,11 +28,11 @@ formalized_article article85
             model centralGovernment := identity.cabinet =>
               { explanation := "国务院与中央人民政府同一。" }
     | PUNCT "，"
-    | S as status  -- AI 层级原文：句子｜是最高国家权力机关的执行机关，是最高国家行政机关
-      | S  -- AI 层级原文：句子｜是最高国家权力机关的执行机关
+    | S as status
+      | S
         | AUX "是" .cop, { explanation := "系词，引出机关身份。" }
-        | NOUN  -- AI 层级原文：名词短语｜最高国家权力机关的执行机关
-          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜最高国家权力机关的
+        | NOUN
+          | NOUN .adjunction .nmod
             | ADJ "最高" .amod => model rank := highest.rank => { explanation := "引用第五十七条的最高地位。" }
             | NOUN "国家权力机关" =>
                 model principal := highest.congress =>
@@ -43,9 +42,9 @@ formalized_article article85
               model executive : ObjectId := ⟨"cn.constitution.art85.executive"⟩ =>
                 { explanation := "指出国务院是该机关的执行机关。" }
       | PUNCT "，"
-      | S .conj  -- AI 层级原文：句子｜是最高国家行政机关
+      | S .conj
         | AUX "是" .cop, { explanation := "系词，引出行政机关地位。" }
-        | NOUN  -- AI 层级原文：名词短语｜最高国家行政机关
+        | NOUN
           | ADJ "最高" .amod =>
               model administrativeRank : ObjectId := ⟨"cn.constitution.art85.administrativeRank"⟩ =>
                 { explanation := "这里的最高属于行政层级。" }

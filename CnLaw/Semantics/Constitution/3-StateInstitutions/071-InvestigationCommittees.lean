@@ -13,17 +13,15 @@ formalized_article article71
   retained_from .enacted1982
   where
   | S inquiry source 71 "1"
-    -- AI 层级原文：句子｜全国人民代表大会和全国人民代表大会常务委员会认为必要的时候，可以组织关于特定问题的调查委员会，并且根据调查委员会的报告，作出相应的决议。
-    | NOUN as authorities  -- AI 层级原文：名词短语｜全国人民代表大会和全国人民代表大会常务委员会
+    | NOUN as authorities
       | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
           { explanation := "沿用第二条的全国人民代表大会。" }
       | CCONJ "和", { explanation := "明列两个机关。", value := .term inquiry.authorities }
       | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as standingCommittee =>
           { explanation := "沿用第五十七条的全国人大常委会。" }
     | VERB
-      -- AI 层级原文：动词短语｜认为必要的时候，可以组织关于特定问题的调查委员会，并且根据调查委员会的报告，作出相应的决议
-      | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜认为必要的时候
-        | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜认为必要的
+      | NOUN .adjunction
+        | VERB .adjunction
           | VERB "认为" =>
               model assessment : ObjectId := ⟨"cn.constitution.art71.assessment"⟩ =>
                 { explanation := "必要性是该机关的判断。" }
@@ -33,15 +31,15 @@ formalized_article article71
           | PART "的", { explanation := "将判断作为行使权能的前提。", value := .term inquiry.assessment }
         | NOUN "时候", { explanation := "标记作出必要判断的情形。", value := .term inquiry.organizationNecessity }
       | PUNCT "，"
-      | VERB  -- AI 层级原文：动词短语｜可以组织关于特定问题的调查委员会
+      | VERB
         | AUX "可以" => model authorization : NKind := .power => { explanation := "规定组织调查的权限。" }
         | VERB "组织" =>
             model organize : ObjectId := ⟨"cn.constitution.art71.organize"⟩ =>
               { explanation := "组织特定问题的调查委员会。" }
-        | NOUN  -- AI 层级原文：名词短语｜关于特定问题的调查委员会
-          | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜关于特定问题的
+        | NOUN
+          | ADP .adjunction
             | ADP "关于", { explanation := "引入调查对象。", value := .term inquiry.question }
-            | NOUN  -- AI 层级原文：名词短语｜特定问题
+            | NOUN
               | ADJ "特定" .amod =>
                   model specific : ObjectId := ⟨"cn.constitution.art71.specific"⟩ =>
                     { explanation := "限定调查问题为特定问题。" }
@@ -54,11 +52,11 @@ formalized_article article71
                 { explanation := "委员会类别，各次调查依具体机关识别。" }
       | PUNCT "，"
       | CCONJ "并且", { explanation := "连接组织和依报告作决议两个职权。", value := .term inquiry.decide }
-      | VERB .conj  -- AI 层级原文：动词短语｜根据调查委员会的报告，作出相应的决议
-        | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜根据调查委员会的报告
+      | VERB .conj
+        | ADP .adjunction
           | ADP "根据", { explanation := "引入本项调查报告，限于决议分句。", value := .term inquiry.report }
-          | NOUN  -- AI 层级原文：名词短语｜调查委员会的报告
-            | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜调查委员会的
+          | NOUN
+            | NOUN .adjunction
               | NOUN "调查委员会" =>
                   model reportOwner := inquiry.commission =>
                     { explanation := "回指同一句前面的调查委员会。" }
@@ -70,7 +68,7 @@ formalized_article article71
         | VERB "作出" =>
             model decide : ObjectId := ⟨"cn.constitution.art71.decide"⟩ =>
               { explanation := "依本次报告作出决议。" }
-        | NOUN  -- AI 层级原文：名词短语｜相应的决议
+        | NOUN
           | ADJ "相应" .amod =>
               model correspondence : ObjectId := ⟨"cn.constitution.art71.correspondence"⟩ =>
                 { explanation := "要求决议与报告相应。" }
@@ -81,9 +79,8 @@ formalized_article article71
 
     | PUNCT "。"
   | S materials source 71 "2"
-    -- AI 层级原文：句子｜调查委员会进行调查的时候，一切有关的国家机关、社会团体和公民都有义务向它提供必要的材料。
-    | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜调查委员会进行调查的时候
-      | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜调查委员会进行调查的
+    | NOUN .adjunction
+      | VERB .adjunction
         | NOUN "调查委员会" =>
             use_term inquiry.investigationCommitteeTerm as commission =>
               { explanation := "承接第一款的调查委员会。" }
@@ -94,16 +91,16 @@ formalized_article article71
         | PART "的", { explanation := "将调查作为时间条件。", value := .term materials.investigate }
       | NOUN "时候", { explanation := "调查进行期间适用。", value := .term materials.investigate }
     | PUNCT "，"
-    | NOUN  -- AI 层级原文：名词短语｜一切有关的国家机关、社会团体和公民
+    | NOUN
       | DET "一切" =>
           model allSuppliers : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "三类相关主体均在范围内。" }
-      | ADJ .adjunction  -- AI 层级原文：形容词短语·修饰｜有关的
+      | ADJ .adjunction
         | ADJ "有关" =>
             model relation : ObjectId := ⟨"cn.constitution.art71.relation"⟩ =>
               { explanation := "须与本次调查有联系。" }
         | PART "的", { explanation := "相关性限定后列三类主体。", value := .term materials.relation }
-      | NOUN as suppliers  -- AI 层级原文：名词短语｜国家机关、社会团体和公民
+      | NOUN as suppliers
         | NOUN "国家机关" =>
             use_term complianceDuty.stateAuthorityTerm =>
               model stateOrgan := complianceDuty.stateOrgans =>
@@ -117,17 +114,17 @@ formalized_article article71
             use_term protectListedOwnership.citizenTerm =>
               model citizen := protectListedOwnership.citizen =>
                 { explanation := "第三类潜在材料提供者。" }
-    | VERB  -- AI 层级原文：动词短语｜都有义务向它提供必要的材料
+    | VERB
       | ADV "都", { explanation := "三类相关主体共同承担。", value := .term materials.allSuppliers }
       | VERB "有", { explanation := "表明存在法定义务。", value := .term materials.materialDuty }
       | NOUN "义务" => model materialDuty : NKind := .duty => { explanation := "提供材料是义务。" }
-      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜向它
+      | ADP .adjunction
         | ADP "向", { explanation := "引出接收材料的机关。", value := .term materials.receiver }
         | PRON "它" => model receiver := materials.commission => { explanation := "回指正在调查的委员会。" }
       | VERB "提供" =>
           model provide : ObjectId := ⟨"cn.constitution.art71.provide"⟩ =>
             { explanation := "向本次调查委员会提供。" }
-      | NOUN  -- AI 层级原文：名词短语｜必要的材料
+      | NOUN
         | ADJ "必要" .amod =>
             model materialNecessity : ObjectId := ⟨"cn.constitution.art71.materialNecessity"⟩ =>
               { explanation := "材料须对本次调查必要。" }

@@ -16,32 +16,30 @@ formalized_article article54
   retained_from .enacted1982
   where
   | S safeguardHomeland source 54 "1"
-    -- AI 层级原文：句子｜中华人民共和国公民有维护祖国的安全、荣誉和利益的义务，不得有危害祖国的安全、荣誉和利益的行为。
-    | NOUN .nsubj  -- AI 层级原文：名词短语｜中华人民共和国公民
+    | NOUN .nsubj
       | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as country =>
           { explanation := "限定两分句共用的公民主体。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
             model citizen := protectListedOwnership.citizen =>
               { explanation := "公民个人的义务，不引入武装力量的主体条件。" }
-    | VERB  -- AI 层级原文：动词短语｜有维护祖国的安全、荣誉和利益的义务，不得有危害祖国的安全、荣誉和利益的行为
+    | VERB
       | VERB as positive
-        -- AI 层级原文：动词短语｜有维护祖国的安全、荣誉和利益的义务
         | VERB "有" => model ascription : NormativeAscription := .ascribes => { explanation := "义务归于前述公民。" }
-        | NOUN .obj  -- AI 层级原文：名词短语｜维护祖国的安全、荣誉和利益的义务
-          | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜维护祖国的安全、荣誉和利益的
-            | VERB as maintainedFrame  -- AI 层级原文：动词短语｜维护祖国的安全、荣誉和利益
+        | NOUN .obj
+          | VERB .adjunction .acl
+            | VERB as maintainedFrame
               | VERB "维护" =>
                   model maintain : ObjectId := ⟨"cn.constitution.art54.maintain"⟩ =>
                     { explanation := "对每个对象分别判断维护行为。" }
-              | NOUN .obj  -- AI 层级原文：名词短语｜祖国的安全、荣誉和利益
-                | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜祖国的
+              | NOUN .obj
+                | NOUN .adjunction .nmod
                   | NOUN "祖国" export_term homelandTerm =>
                       model homeland := constitutionalMissions.homeland =>
                         { explanation := "复用第二十九条保卫祖国的对象，不移入其行为或主体。" }
                   | PART "的" .case, { explanation := "共同限定安全、荣誉和利益。" }
                   , { description := "所有归属限定分别作用三项。", adjunctDistribution := .distributive }
-                | NOUN  -- AI 层级原文：名词短语｜安全、荣誉和利益
+                | NOUN
                   | NOUN "安全" =>
                       model security : ObjectId := ⟨"cn.constitution.art54.security"⟩ =>
                         { explanation := "安全由祖国限定，不直接套用通信检查的国家安全事由。" }
@@ -57,25 +55,24 @@ formalized_article article54
           | NOUN "义务" => model obligation : NKind := .duty => { explanation := "维护三方面是本条的肯定义务。" }
       | PUNCT "，"
       | VERB .conj as negative
-        -- AI 层级原文：动词短语｜不得有危害祖国的安全、荣誉和利益的行为
         | AUX "不得" .aux =>
             model ban : NKind := .prohibition =>
               { explanation := "否定有危害行为，未限定为已经造成实际损失。" }
         | VERB "有", { explanation := "禁令指向有该类行为。" }
-        | NOUN .obj  -- AI 层级原文：名词短语｜危害祖国的安全、荣誉和利益的行为
-          | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜危害祖国的安全、荣誉和利益的
-            | VERB as endangeredFrame  -- AI 层级原文：动词短语｜危害祖国的安全、荣誉和利益
+        | NOUN .obj
+          | VERB .adjunction .acl
+            | VERB as endangeredFrame
               | VERB "危害" =>
                   model endanger : ObjectId := ⟨"cn.constitution.art54.endanger"⟩ =>
                     { explanation := "对每个对象分别判断危害行为。" }
-              | NOUN .obj  -- AI 层级原文：名词短语｜祖国的安全、荣誉和利益
-                | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜祖国的
+              | NOUN .obj
+                | NOUN .adjunction .nmod
                   | NOUN "祖国" =>
                       use_term safeguardHomeland.homelandTerm as endangered =>
                         { explanation := "与前分句的归属者相同。" }
                   | PART "的" .case, { explanation := "共同限定安全、荣誉和利益。" }
                   , { description := "所有归属限定分别作用三项。", adjunctDistribution := .distributive }
-                | NOUN  -- AI 层级原文：名词短语｜安全、荣誉和利益
+                | NOUN
                   | NOUN "安全" =>
                       model riskSecurity := safeguardHomeland.security =>
                         { explanation := "安全由祖国限定，不直接套用通信检查的国家安全事由。" }

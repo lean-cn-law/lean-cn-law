@@ -13,7 +13,6 @@ formalized_article article84
   retained_from .enacted1982
   where
   | S succession source 84 "1"
-    -- AI 层级原文：句子｜中华人民共和国主席缺位的时候，由副主席继任主席的职位。
     | NOUN .adjunction .advmod
       | VERB .adjunction .acl
         | NOUN .nsubj
@@ -44,7 +43,6 @@ formalized_article article84
     | PUNCT "。"
 
   | S electVice source 84 "2"
-    -- AI 层级原文：句子｜中华人民共和国副主席缺位的时候，由全国人民代表大会补选。
     | NOUN .adjunction .advmod
       | VERB .adjunction .acl
         | NOUN .nsubj
@@ -68,7 +66,6 @@ formalized_article article84
     | PUNCT "。"
 
   | S jointVacancy source 84 "3"
-    -- AI 层级原文：句子｜中华人民共和国主席、副主席都缺位的时候，由全国人民代表大会补选；在补选以前，由全国人民代表大会常务委员会委员长暂时代理主席职位。
     | NOUN .adjunction .advmod
       , { description := "实际共同缺位条件分别适用于补选和补选前代理。", adjunctDistribution := .distributive }
       | VERB .adjunction .acl

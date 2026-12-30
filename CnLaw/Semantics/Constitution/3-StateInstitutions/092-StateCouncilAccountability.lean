@@ -13,22 +13,20 @@ formalized_article article92
   retained_from .enacted1982
   where
   | S accountability source 92 "1"
-    -- AI 层级原文：句子｜国务院对全国人民代表大会负责并报告工作；在全国人民代表大会闭会期间，对全国人民代表大会常务委员会负责并报告工作。
     | PROPN "国务院" .nsubj => use_term identity.cabinetTerm as cabinet => { explanation := "指第八十五条规定的国务院。" }
     | VERB
-      -- AI 层级原文：动词短语｜对全国人民代表大会负责并报告工作；在全国人民代表大会闭会期间，对全国人民代表大会常务委员会负责并报告工作
-      | VERB model regularDuty : NKind := .duty  -- AI 层级原文：动词短语｜对全国人民代表大会负责并报告工作
-        | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜对全国人民代表大会
+      | VERB model regularDuty : NKind := .duty
+        | ADP .adjunction .obl
           , { description := "负责与报告共用这一实际受领机关。", adjunctDistribution := .distributive }
           | ADP "对" => model receives : ArgumentStructure.ThetaRole := .recipient => { explanation := "负责与报告均面向这个机关。" }
           | PROPN "全国人民代表大会" .obl => use_term powerOrgans.npcTerm as recipient =>
               { explanation := "沿用第二条的全国人民代表大会。" }
-        | VERB  -- AI 层级原文：动词短语｜负责并报告工作
+        | VERB
           | VERB "负责" =>
               model responsibility := CnLaw.Semantics.Constitution.StandingCommitteeAccountability.accountability.responsibility =>
                 { explanation := "负责与实际报告是不同义务。" }
           | CCONJ "并", { explanation := "负责与报告两者并列。" }
-          | VERB .conj  -- AI 层级原文：动词短语｜报告工作
+          | VERB .conj
             | VERB "报告" =>
                 model report := CnLaw.Semantics.Constitution.StandingCommitteeAccountability.accountability.report =>
                   { explanation := "报告指定机关。" }
@@ -37,11 +35,11 @@ formalized_article article92
                   { explanation := "报告国务院的工作。" }
 
       | PUNCT "；"
-      | VERB .conj model recessDuty : NKind := .duty  -- AI 层级原文：动词短语｜在全国人民代表大会闭会期间，对全国人民代表大会常务委员会负责并报告工作
-        | ADP .adjunction .advmod  -- AI 层级原文：介词短语·修饰｜在全国人民代表大会闭会期间
+      | VERB .conj model recessDuty : NKind := .duty
+        | ADP .adjunction .advmod
           , { description := "该时间条件只共同限定闭会分句内的两项义务。", adjunctDistribution := .distributive }
           | ADP "在", { explanation := "仅本分句有时间条件。" }
-          | NOUN .obl  -- AI 层级原文：名词短语｜全国人民代表大会闭会期间
+          | NOUN .obl
             | VERB .adjunction .acl
               | PROPN "全国人民代表大会" .nsubj => use_term powerOrgans.npcTerm as recessOf =>
                   { explanation := "沿用第二条的全国人民代表大会。" }
@@ -52,18 +50,18 @@ formalized_article article92
                 model timing : PredicativeNominalContent := .duringEvent =>
                   { explanation := "当次事项处在该机关闭会期间。" }
         | PUNCT "，"
-        | VERB  -- AI 层级原文：动词短语｜对全国人民代表大会常务委员会负责并报告工作
-          | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜对全国人民代表大会常务委员会
+        | VERB
+          | ADP .adjunction .obl
             , { description := "负责与报告共用这一实际受领机关。", adjunctDistribution := .distributive }
             | ADP "对" => model receivesDuring : ArgumentStructure.ThetaRole := .recipient => { explanation := "负责与报告均面向这个机关。" }
             | PROPN "全国人民代表大会常务委员会" .obl => use_term standing.npcscTerm as recipient2 =>
                 { explanation := "沿用第五十七条的全国人大常委会。" }
-          | VERB  -- AI 层级原文：动词短语｜负责并报告工作
+          | VERB
             | VERB "负责" =>
                 model responsibility2 := CnLaw.Semantics.Constitution.StandingCommitteeAccountability.accountability.responsibility =>
                   { explanation := "负责与实际报告是不同义务。" }
             | CCONJ "并", { explanation := "负责与报告两者并列。" }
-            | VERB .conj  -- AI 层级原文：动词短语｜报告工作
+            | VERB .conj
               | VERB "报告" =>
                   model report2 := CnLaw.Semantics.Constitution.StandingCommitteeAccountability.accountability.report =>
                     { explanation := "报告指定机关。" }

@@ -11,14 +11,12 @@ formalized_article article102
   where
 
   | S localSupervision source "1"
-    -- AI 层级原文：句子｜省、直辖市、设区的市的人民代表大会代表受原选举单位的监督；县、不设区的市、市辖区、乡、民族乡、镇的人民代表大会代表受选民的监督。
     | S as supervisionFrames
-      -- AI 层级原文：从句｜省、直辖市、设区的市的人民代表大会代表受原选举单位的监督；县、不设区的市、市辖区、乡、民族乡、镇的人民代表大会代表受选民的监督
-      | S  -- AI 层级原文：从句｜省、直辖市、设区的市的人民代表大会代表受原选举单位的监督
-        | NOUN .nsubj  -- AI 层级原文：名词短语｜省、直辖市、设区的市的人民代表大会代表
+      | S
+        | NOUN .nsubj
           | NOUN .nmod
-            | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜省、直辖市、设区的市的
-              | NOUN  -- AI 层级原文：名词短语｜省、直辖市、设区的市
+            | NOUN .adjunction .nmod
+              | NOUN
                 | NOUN "省" => model province := localElection.province => { explanation := "沿用第九十七条的省范围。" }
                 | PUNCT "、"
                 | NOUN "直辖市" .conj =>
@@ -36,9 +34,9 @@ formalized_article article102
               | PART "的", { explanation := "区域限定本组代表所属的人大。" }
             | NOUN "人民代表大会" => model unitBody := ordinaryLocal.congress => { explanation := "地方人大。" }
           | NOUN "代表" => use_term localElection.localDeputyTerm as unitDeputy => { explanation := "受监督的代表。" }
-        | VERB  -- AI 层级原文：动词短语｜受原选举单位的监督
+        | VERB
           | VERB "受" => model unitPassive : ObjectId := ⟨"relation.passive"⟩ => { explanation := "代表为受监督者。" }
-          | NOUN .obj  -- AI 层级原文：名词短语｜原选举单位的监督
+          | NOUN .obj
             | NOUN .adjunction .nmod
               | NOUN "原选举单位" =>
                   use_term publicContact.electingUnitTerm as unitActor =>
@@ -46,11 +44,11 @@ formalized_article article102
               | PART "的", { explanation := "标明监督主体。", value := .term localSupervision.unitActor }
             | NOUN "监督" => model unitInspect := supervision.inspect => { explanation := "不等同已经罢免。" }
       | PUNCT "；"
-      | S .conj  -- AI 层级原文：从句｜县、不设区的市、市辖区、乡、民族乡、镇的人民代表大会代表受选民的监督
-        | NOUN .nsubj  -- AI 层级原文：名词短语｜县、不设区的市、市辖区、乡、民族乡、镇的人民代表大会代表
+      | S .conj
+        | NOUN .nsubj
           | NOUN .nmod
-            | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜县、不设区的市、市辖区、乡、民族乡、镇的
-              | NOUN  -- AI 层级原文：名词短语｜县、不设区的市、市辖区、乡、民族乡、镇
+            | NOUN .adjunction .nmod
+              | NOUN
                 | NOUN "县" => model county := localElection.county => { explanation := "沿用第九十七条的县范围。" }
                 | PUNCT "、"
                 | NOUN .conj
@@ -80,9 +78,9 @@ formalized_article article102
               | PART "的", { explanation := "区域限定本组代表所属的人大。" }
             | NOUN "人民代表大会" => model voterBody := ordinaryLocal.congress => { explanation := "地方人大。" }
           | NOUN "代表" => use_term localElection.localDeputyTerm as voterDeputy => { explanation := "受监督的代表。" }
-        | VERB  -- AI 层级原文：动词短语｜受选民的监督
+        | VERB
           | VERB "受" => model voterPassive : ObjectId := ⟨"relation.passive"⟩ => { explanation := "代表为受监督者。" }
-          | NOUN .obj  -- AI 层级原文：名词短语｜选民的监督
+          | NOUN .obj
             | NOUN .adjunction .nmod
               | NOUN "选民" => use_term localElection.votersTerm as voterActor => { explanation := "本组由选民监督。" }
               | PART "的", { explanation := "标明监督主体。", value := .term localSupervision.voterActor }
@@ -90,35 +88,34 @@ formalized_article article102
     | PUNCT "。"
 
   | S localRecall source "2"
-    -- AI 层级原文：句子｜地方各级人民代表大会代表的选举单位和选民有权依照法律规定的程序罢免由他们选出的代表。
-    | NOUN .nsubj  -- AI 层级原文：名词短语｜地方各级人民代表大会代表的选举单位和选民
+    | NOUN .nsubj
       , { description := "后文他们的实际先行词。", syntaxRef := some `electoralSubjects }
-      | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜地方各级人民代表大会代表的
+      | NOUN .adjunction .nmod
         , { description := "两类主体均由选出的地方人大代表限定。", adjunctDistribution := .distributive }
         | NOUN "地方各级人民代表大会" .nmod =>
             use_term powerOrgans.localCongressTerm as body =>
               { explanation := "限定代表所属机关。" }
         | NOUN "代表" => use_term localElection.localDeputyTerm as seat => { explanation := "与后文代表同一身份。" }
         | PART "的", { explanation := "限定两类选举主体。", value := .term localRecall.seat }
-      | NOUN  -- AI 层级原文：名词短语｜选举单位和选民
+      | NOUN
         | NOUN "选举单位" => model unit := localSupervision.unitActor => { explanation := "须另核选举关联。" }
         | CCONJ "和"
         | NOUN "选民" .conj =>
             use_term localElection.votersTerm as voters =>
               { explanation := "不因具有选民资格即可罢免任意代表。" }
-    | VERB as recallFrame  -- AI 层级原文：动词短语｜有权依照法律规定的程序罢免由他们选出的代表
+    | VERB as recallFrame
       | AUX "有权" .aux => model powerKind := (.power : NKind) => { explanation := "职权不等于已行使。" }
-      | ADP .adjunction .advmod  -- AI 层级原文：介词短语·修饰｜依照法律规定的程序
+      | ADP .adjunction .advmod
         | ADP "依照", { explanation := "修饰罢免。" }
-        | NOUN .obl  -- AI 层级原文：名词短语｜法律规定的程序
+        | NOUN .obl
           | NOUN "法律" .nmod =>
               use_term constitutionalSupremacy.nationalLawTerm as statute =>
                 { explanation := "程序依据。" }
           | VERB "规定的" .acl => model prescribe := recallPower.prescribe => { explanation := "限定程序。" }
           | NOUN "程序" => model procedure := recallPower.procedure => { explanation := "须核本次罢免的程序。" }
       | VERB "罢免" => model remove := recallPower.remove => { explanation := "与监督分开。" }
-      | NOUN .obj  -- AI 层级原文：名词短语｜由他们选出的代表
-        | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜由他们选出的
+      | NOUN .obj
+        | VERB .adjunction .acl
           | ADP "由", { explanation := "引出选举主体。", value := .term localRecall.elect }
           | PRON "他们" =>
               model who : ReferentConstraint := (.sameFromSource `electoralSubjects) =>

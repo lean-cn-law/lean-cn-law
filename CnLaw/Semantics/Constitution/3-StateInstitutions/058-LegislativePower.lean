@@ -14,18 +14,18 @@ open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 formalized_article article58
   retained_from .enacted1982
   where
-  | S legislation source 58 "1"  -- AI 层级原文：句子｜全国人民代表大会和全国人民代表大会常务委员会行使国家立法权。
-    | NOUN .nsubj as actors  -- AI 层级原文：名词短语｜全国人民代表大会和全国人民代表大会常务委员会
+  | S legislation source 58 "1"
+    | NOUN .nsubj as actors
       | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
           { explanation := "全国人大，不扩至地方各级人大。" }
       | CCONJ "和", { explanation := "两个并列主语共用行使国家立法权这一谓语。" }
       | PROPN "全国人民代表大会常务委员会" .conj => use_term standing.npcscTerm as committee =>
           { explanation := "沿用第五十七条的常设机关身份。" }
-    | VERB model powerKind : NKind := .power  -- AI 层级原文：动词短语｜行使国家立法权
+    | VERB model powerKind : NKind := .power
       | VERB "行使" =>
           model exercise : ObjectId := ⟨"cn.constitution.art58.exerciseLegislativePower"⟩ =>
             { explanation := "按本句宾语限定为行使立法权，不断定某次立法已经发生。" }
-      | NOUN .obj export_term stateLegislationTerm  -- AI 层级原文：名词短语｜国家立法权
+      | NOUN .obj export_term stateLegislationTerm
         | NOUN "国家" .nmod => model country := stateNature.subject => { explanation := "限定立法权的层级。" }
         | NOUN "立法权" =>
             model legislative : ObjectId := ⟨"cn.constitution.art58.legislativePower"⟩ =>

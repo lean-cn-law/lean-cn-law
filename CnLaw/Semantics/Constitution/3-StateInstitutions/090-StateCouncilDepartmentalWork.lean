@@ -13,13 +13,12 @@ formalized_article article90
   retained_from .enacted1982
   where
   | S departments source 90 "1"
-    -- AI 层级原文：句子｜国务院各部部长、各委员会主任负责本部门的工作；召集和主持部务会议或者委员会会议、委务会议，讨论决定本部门工作的重大问题。
-    | NOUN .nsubj  -- AI 层级原文：名词短语｜国务院各部部长、各委员会主任
+    | NOUN .nsubj
       | NOUN .adjunction .nmod
         , { description := "国务院分别限定所列部门负责人的所属。", adjunctDistribution := .distributive }
         | PROPN "国务院" => use_term identity.cabinetTerm as cabinet => { explanation := "指第八十五条规定的国务院。" }
-      | NOUN  -- AI 层级原文：名词短语｜各部部长、各委员会主任
-        | NOUN  -- AI 层级原文：名词短语｜各部部长
+      | NOUN
+        | NOUN
           , { description := "负责本部的部长。", syntaxRef := some `ministryHead }
           | NOUN "各部" .nmod =>
               use_term departmentResponsibility.ministryTerm as ministry =>
@@ -28,7 +27,7 @@ formalized_article article90
               model minister := departmentResponsibility.ministerOffice =>
                 { explanation := "负责本部工作的首长。" }
         | PUNCT "、", { explanation := "按部门类别配对各自负责人。" }
-        | NOUN .conj  -- AI 层级原文：名词短语｜各委员会主任
+        | NOUN .conj
           , { description := "负责本委员会的主任。", syntaxRef := some `commissionHead }
           | NOUN "各委员会" .nmod =>
               use_term departmentResponsibility.commissionTerm as commission =>
@@ -37,13 +36,12 @@ formalized_article article90
               model director := departmentResponsibility.directorOffice =>
                 { explanation := "负责本委员会工作的首长。" }
     | VERB model dutyKind : NKind := .duty
-      -- AI 层级原文：动词短语｜负责本部门的工作；召集和主持部务会议或者委员会会议、委务会议，讨论决定本部门工作的重大问题
-      | VERB  -- AI 层级原文：动词短语｜负责本部门的工作
+      | VERB
         | VERB "负责" =>
             model direct : ObjectId := ⟨"cn.constitution.art90.direct"⟩ =>
               { explanation := "首长负责自己的部门。" }
-        | NOUN .obj  -- AI 层级原文：名词短语｜本部门的工作
-          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜本部门的
+        | NOUN .obj
+          | NOUN .adjunction .nmod
             | DET "本" .det =>
                 model own : ObjectId := ⟨"cn.constitution.art90.own"⟩ =>
                   { explanation := "本部门与首长职务实际归属一致。" }
@@ -53,8 +51,8 @@ formalized_article article90
             | PART "的", { explanation := "限定工作范围。" }
           | NOUN "工作" => model work : ObjectId := ⟨"cn.constitution.art90.work"⟩ => { explanation := "部门工作。" }
       | PUNCT "；"
-      | VERB .conj  -- AI 层级原文：动词短语｜召集和主持部务会议或者委员会会议、委务会议
-        | VERB  -- AI 层级原文：动词短语｜召集和主持
+      | VERB .conj
+        | VERB
           | VERB "召集" =>
               model convene : ObjectId := ⟨"cn.constitution.art90.convene"⟩ =>
                 { explanation := "首长召集对应部门会议。" }
@@ -82,16 +80,16 @@ formalized_article article90
                   model commissionWorkMeeting : ObjectId := ⟨"cn.constitution.art90.commissionWorkMeeting"⟩ =>
                     { explanation := "委员会工作会议。" }
       | PUNCT "，"
-      | VERB .conj  -- AI 层级原文：动词短语｜讨论决定本部门工作的重大问题
-        | VERB  -- AI 层级原文：动词短语｜讨论决定
+      | VERB .conj
+        | VERB
           | VERB "讨论" =>
               model discuss : ObjectId := ⟨"cn.constitution.art90.discuss"⟩ =>
                 { explanation := "讨论本部门重大问题。" }
           | VERB "决定" .conj =>
               model decide : ObjectId := ⟨"cn.constitution.art90.decide"⟩ =>
                 { explanation := "决定该重大问题。" }
-        | NOUN .obj  -- AI 层级原文：名词短语｜本部门工作的重大问题
-          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜本部门工作的
+        | NOUN .obj
+          | NOUN .adjunction .nmod
             | NOUN .nmod
               | DET "本" .det, { explanation := "重大问题仍限本部门。", value := .term departments.own }
               | NOUN "部门", { explanation := "属于各自部门。", value := .term departments.department }
@@ -105,24 +103,22 @@ formalized_article article90
                 { explanation := "讨论决定的对象。" }
     | PUNCT "。"
   | S publication source 90 "2"
-    -- AI 层级原文：句子｜各部、各委员会根据法律和国务院的行政法规、决定、命令，在本部门的权限内，发布命令、指示和规章。
-    | NOUN .nsubj  -- AI 层级原文：名词短语｜各部、各委员会
+    | NOUN .nsubj
       | NOUN "各部" => use_term departmentResponsibility.ministryTerm as ministry => { explanation := "国务院各部。" }
       | PUNCT "、", { explanation := "发文主体为两个部门类别。" }
       | NOUN "各委员会" .conj =>
           use_term departmentResponsibility.commissionTerm as commission =>
             { explanation := "国务院各委员会。" }
     | VERB model powerKind : NKind := .power
-      -- AI 层级原文：动词短语｜根据法律和国务院的行政法规、决定、命令，在本部门的权限内，发布命令、指示和规章
-      | ADP .adjunction .advmod  -- AI 层级原文：介词短语·修饰｜根据法律和国务院的行政法规、决定、命令
+      | ADP .adjunction .advmod
         | ADP "根据", { explanation := "引出制定依据。" }
-        | NOUN .obl  -- AI 层级原文：名词短语｜法律和国务院的行政法规、决定、命令
+        | NOUN .obl
           | NOUN "法律" =>
               use_term constitutionalSupremacy.nationalLawTerm as statute =>
                 { explanation := "法律层级。" }
           | CCONJ "和", { explanation := "法律与国务院文书共同处于依据范围。" }
-          | NOUN .conj  -- AI 层级原文：名词短语｜国务院的行政法规、决定、命令
-            | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜国务院的
+          | NOUN .conj
+            | NOUN .adjunction .nmod
               , { description := "国务院分别限定后三类文书。", adjunctDistribution := .distributive }
               | PROPN "国务院" =>
                   use_term identity.cabinetTerm as cabinet =>
@@ -140,10 +136,10 @@ formalized_article article90
                 model orderBasis : ObjectId := ⟨"cn.constitution.art90.orderBasis"⟩ =>
                   { explanation := "国务院命令作为发文依据。" }
       | PUNCT "，"
-      | ADP .adjunction .advmod  -- AI 层级原文：介词短语·修饰｜在本部门的权限内
+      | ADP .adjunction .advmod
         | ADP "在", { explanation := "适用范围限定为本部门权限。" }
-        | NOUN .obl  -- AI 层级原文：名词短语｜本部门的权限
-          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜本部门的
+        | NOUN .obl
+          | NOUN .adjunction .nmod
             | DET "本" .det, { explanation := "只有当前发文主体。" }
             | NOUN "部门" => model department := departments.department =>
                 { explanation := "当前发文部门；不预断实际部门身份。" }
@@ -156,7 +152,7 @@ formalized_article article90
       | VERB "发布" =>
           model issue : ObjectId := ⟨"cn.constitution.art90.issue"⟩ =>
             { explanation := "部门依法发布所列文书。" }
-      | NOUN .obj  -- AI 层级原文：名词短语｜命令、指示和规章
+      | NOUN .obj
         | NOUN "命令" =>
             model order : ObjectId := ⟨"cn.constitution.art90.order"⟩ =>
               { explanation := "部委发布的命令。" }

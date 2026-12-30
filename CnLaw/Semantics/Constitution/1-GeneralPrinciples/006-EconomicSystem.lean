@@ -16,21 +16,19 @@ formalized_article article6
   retained_from .enacted1982
   where
   | S publicOwnershipFoundation source 6 "1"
-    -- AI 层级原文：句子｜中华人民共和国的社会主义经济制度的基础是生产资料的社会主义公有制，即全民所有制和劳动群众集体所有制。
-    | NOUN model basisOf : SourceOperation := .attribution  -- AI 层级原文：名词短语｜中华人民共和国的社会主义经济制度的基础
-      | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜中华人民共和国的社会主义经济制度的
-        | NOUN model nationalSystem : SourceOperation := .attribution  -- AI 层级原文：名词短语｜中华人民共和国的社会主义经济制度
-          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜中华人民共和国的
+    | NOUN model basisOf : SourceOperation := .attribution
+      | NOUN .adjunction .nmod
+        | NOUN model nationalSystem : SourceOperation := .attribution
+          | NOUN .adjunction .nmod
             | PROPN "中华人民共和国" => use_term stateNature.prcTerm as state =>
                 { explanation := "复用第一条国家主体；这里限定经济制度的归属。" }
             | PART "的", { explanation := "国家限定整个经济制度。" }
           | NOUN export_term economicSystemTerm model economicSystemCharacter : SourceOperation := .attribution
-            -- AI 层级原文：名词短语｜社会主义经济制度
             , { description := "被说明其基础的是整个社会主义经济制度，不等同于某一个所有制形式。" }
             | NOUN "社会主义" .nmod =>
                 use_term stateNature.socialismTerm as systemDescription =>
                   { explanation := "这里限定经济制度，不把它代替本句具体的经济制度概念。" }
-            | NOUN model economicDomainCharacter : SourceOperation := .attribution  -- AI 层级原文：名词短语｜经济制度
+            | NOUN model economicDomainCharacter : SourceOperation := .attribution
               | NOUN "经济" .compound =>
                   model economicDomain : ObjectId := ⟨"cn.constitution.art6.economicDomain"⟩ =>
                     { explanation := "限定制度属于经济，区别于法律或政治制度。" }
@@ -44,10 +42,10 @@ formalized_article article6
     | AUX "是" =>
         model modality : CnLaw.NKind := .definition =>
           { explanation := "界定社会主义经济制度的基础，不是对个案的许可。" }
-    | NOUN as ownershipForms  -- AI 层级原文：名词短语｜生产资料的社会主义公有制，即全民所有制和劳动群众集体所有制
-      | NOUN  -- AI 层级原文：名词短语｜生产资料的社会主义公有制
-        | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜生产资料的
-          | NOUN export_term productionMeansTerm as productionPurpose  -- AI 层级原文：名词短语｜生产资料
+    | NOUN as ownershipForms
+      | NOUN
+        | NOUN .adjunction .nmod
+          | NOUN export_term productionMeansTerm as productionPurpose
             , { description := "限定公有制所指的财产对象范围，不指认个案资产归属。" }
             | NOUN "生产" .compound =>
                 model productiveUse : ObjectId := ⟨"cn.constitution.art6.productionUse"⟩ =>
@@ -56,7 +54,7 @@ formalized_article article6
                 model productionMeans : ObjectId := ⟨"cn.constitution.art6.meansOfProduction"⟩ =>
                   { explanation := "中心词是资料；生产用途限定其在本句中的对象范围。" }
           | PART "的", { explanation := "把公有制的客体限定为生产资料。" }
-        | NOUN export_term publicOwnershipTerm as publicOwnershipCharacter  -- AI 层级原文：名词短语｜社会主义公有制
+        | NOUN export_term publicOwnershipTerm as publicOwnershipCharacter
           , { description := "本句把生产资料的社会主义公有制设为制度基础，后面再说明两种形式。" }
           | NOUN "社会主义" .nmod =>
               use_term stateNature.socialismTerm as publicOwnershipQualifier =>
@@ -65,12 +63,12 @@ formalized_article article6
               model publicOwnership : ObjectId := ⟨"cn.constitution.art6.socialistPublicOwnership"⟩ =>
                 { explanation := "指本句的社会主义公有制，不等同于个案财产权。" }
       | PUNCT "，"
-      | NOUN .appos  -- AI 层级原文：名词短语｜即全民所有制和劳动群众集体所有制
+      | NOUN .appos
         , { description := "「即」说明社会主义公有制在本句中的两种构成形式。" }
         | ADV "即" .advmod => model ownershipReading : CnLaw.Interpretation.AppositionReading := .specifies =>
             { explanation := "指回本句的社会主义公有制并引出两种形式，不是追加一个治理目标。" }
-        | NOUN  -- AI 层级原文：名词短语｜全民所有制和劳动群众集体所有制
-          | NOUN export_term ownershipByAllTerm  -- AI 层级原文：名词短语｜全民所有制
+        | NOUN
+          | NOUN export_term ownershipByAllTerm
             , { description := "公有制形式之一，不推出每个人对具体资产有同一份额。" }
             | NOUN "全民" .nmod =>
                 model allPeopleOwner : ObjectId := ⟨"cn.constitution.art6.allPeopleOwner"⟩ =>
@@ -79,10 +77,10 @@ formalized_article article6
                 model ownershipByAll : ObjectId := ⟨"cn.constitution.art6.ownershipByAllPeople"⟩ =>
                   { explanation := "在全民限定下的所有制形式，不推定个人份额。" }
           | CCONJ "和", { explanation := "两种形式都接到前面的社会主义公有制。" }
-          | NOUN .conj export_term collectiveOwnershipTerm  -- AI 层级原文：名词短语｜劳动群众集体所有制
+          | NOUN .conj export_term collectiveOwnershipTerm
             , { description := "公有制的另一种形式，不确认具体集体或资产权利。" }
-            | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜劳动群众集体
-              | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜劳动群众
+            | NOUN .adjunction .nmod
+              | NOUN .adjunction .nmod
                 | NOUN "劳动" .amod =>
                     model workerQualifier : ObjectId := ⟨"cn.constitution.art6.labourQualifier"⟩ =>
                       { explanation := "限定群众的语义范围，不用此句认定个人身份。" }
@@ -99,26 +97,24 @@ formalized_article article6
     | PUNCT "。"
 
   | S publicOwnershipPrinciples source 6 "2" retained_from .enacted1982 through .amended1993
-    -- AI 层级原文：句子｜社会主义公有制消灭人剥削人的制度，实行各尽所能，按劳分配的原则。
       source 6 "1" retained_from .amended1999
       ({ conclusion := "同一公有制说明消灭人剥削人的制度，并实行各尽所能、按劳分配的原则。",
          scopeNote := "不把制度层面的表述作为个案事实；本句没有具体分配率。" })
-    | NOUN  -- AI 层级原文：名词短语｜社会主义公有制
+    | NOUN
       | NOUN "社会主义" =>
           use_term stateNature.socialismTerm as retainedIdeology =>
             { explanation := "复用第一条的社会主义，只限定本句公有制。" }
       | NOUN "公有制" =>
           model owner := publicOwnershipFoundation.publicOwnership =>
             { explanation := "沿用首句所说的公有制，两项谓语均属于这个制度层次。" }
-    | VERB  -- AI 层级原文：动词短语｜消灭人剥削人的制度，实行各尽所能，按劳分配的原则
-      | VERB  -- AI 层级原文：动词短语｜消灭人剥削人的制度
+    | VERB
+      | VERB
         | VERB "消灭" =>
             model abolish : ObjectId := ⟨"cn.constitution.art6.eliminateExploitationSystem"⟩ =>
               { explanation := "本句以「人剥削人的制度」为对象，不由此推断个案没有剥削事实。" }
-        | NOUN  -- AI 层级原文：名词短语｜人剥削人的制度
-          | S .acl  -- AI 层级原文：从句｜人剥削人的
+        | NOUN
+          | S .acl
             | S as exploitationRoles
-              -- AI 层级原文：从句｜人剥削人
               | NOUN "人" .nsubj =>
                   model exploiterKind := CnLaw.Objects.RelationClaims.Category.personRef =>
                       { explanation := "剥削关系的行为主体类别；不指认现实个人。" }
@@ -133,30 +129,29 @@ formalized_article article6
               model exploitation : ObjectId := ⟨"cn.constitution.art6.systemOfExploitation"⟩ =>
                 { explanation := "被说明的对象是制度，不把两个「人」当成已经指明的现实个人。" }
       | PUNCT "，"
-      | VERB .conj  -- AI 层级原文：动词短语｜实行各尽所能，按劳分配的原则
+      | VERB .conj
         | VERB "实行" =>
             model implement : ObjectId := ⟨"cn.constitution.art6.implementDistributionPrinciples"⟩ =>
               { explanation := "作用于两个并列成分所限定的原则，不与消灭制度合成同一行为。" }
-        | NOUN  -- AI 层级原文：名词短语｜各尽所能，按劳分配的原则
-          | S .acl  -- AI 层级原文：从句｜各尽所能，按劳分配的
+        | NOUN
+          | S .acl
             | VERB as contributionRule
-              -- AI 层级原文：动词短语｜各尽所能
               | ADV "各" .advmod =>
                   model eachContributor : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                     { explanation := "分指各自所能，不把个人能力换成统一标准。" }
               | VERB "尽" =>
                   model contribution : ObjectId := ⟨"cn.constitution.art6.contributeAccordingToAbility"⟩ =>
                     { explanation := "贡献一侧的原则，不能从能力推定具体贡献数额。" }
-              | NOUN .obj  -- AI 层级原文：名词短语｜所能
+              | NOUN .obj
                 | PART "所", { explanation := "所能整体作尽的宾语，能力归于各自。" }
                 | AUX "能" =>
                     model ability : ObjectId := ⟨"cn.constitution.art6.individualAbility"⟩ =>
                       { explanation := "所能指各自的能力，不是分配数额的依据。" }
             | PUNCT "，" through .amended1993
             | PUNCT "、" retained_from .amended1999
-            | VERB .conj export_term workBasedDistributionTerm as distributionRule  -- AI 层级原文：动词短语｜按劳分配
+            | VERB .conj export_term workBasedDistributionTerm as distributionRule
               , { description := "「按劳」限定整个分配原则；本层导出术语，版次模型由「分配」的类型化节点提供。" }
-              | ADP .adjunction .advmod  -- AI 层级原文：介词短语·修饰｜按劳
+              | ADP .adjunction .advmod
                 | ADP "按", { explanation := "按劳修饰分配，不修饰尽所能。" }
                 | NOUN "劳" .obl =>
                     model distributionLabour : ObjectId := ⟨"cn.constitution.art6.distributionLabour"⟩ =>
@@ -171,15 +166,13 @@ formalized_article article6
     | PUNCT "。"
 
   | S primaryStageSystems source 6 "2" retained_from .amended1999
-    -- AI 层级原文：句子｜国家在社会主义初级阶段，坚持公有制为主体、多种所有制经济共同发展的基本经济制度，坚持按劳分配为主体、多种分配方式并存的分配制度。
     | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "国家是两项制度的共同主体；本款不指定具体机关。" }
     | VERB as stagePolicies
-      -- AI 层级原文：动词短语｜在社会主义初级阶段，坚持公有制为主体、多种所有制经济共同发展的基本经济制度，坚持按劳分配为主体、多种分配方式并存的分配制度
-      | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜在社会主义初级阶段
+      | ADP .adjunction .obl
         , { description := "初级阶段共同限定两个坚持谓语。", adjunctDistribution := .distributive }
         | ADP "在", { explanation := "阶段限制同时修饰两个坚持。" }
-        | NOUN .obl condition primaryStage export_term primaryStageTerm  -- AI 层级原文：名词短语｜社会主义初级阶段
+        | NOUN .obl condition primaryStage export_term primaryStageTerm
           | NOUN "社会主义" .nmod =>
               use_term stateNature.socialismTerm as stageQualifier =>
                 { explanation := "说明这个阶段属于哪个发展语境；不从词义计算阶段起止。" }
@@ -192,15 +185,14 @@ formalized_article article6
           , { description := "限定两个「坚持」；修正生效日不等同于初级阶段起止日。" }
       | PUNCT "，" .punct
       | VERB as policies
-        -- AI 层级原文：动词短语｜坚持公有制为主体、多种所有制经济共同发展的基本经济制度，坚持按劳分配为主体、多种分配方式并存的分配制度
-        | VERB  -- AI 层级原文：动词短语｜坚持公有制为主体、多种所有制经济共同发展的基本经济制度
+        | VERB
           | VERB "坚持" =>
               model retainEconomicSystem : ObjectId := ⟨"cn.constitution.art6.retainEconomicSystem"⟩ =>
                 { explanation := "作用于「基本经济制度」，与另一处坚持共用阶段条件。" }
-          | NOUN .obj  -- AI 层级原文：名词短语｜公有制为主体、多种所有制经济共同发展的基本经济制度
-            | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜公有制为主体、多种所有制经济共同发展的
-              | VERB  -- AI 层级原文：动词短语｜公有制为主体、多种所有制经济共同发展
-                | S  -- AI 层级原文：从句｜公有制为主体
+          | NOUN .obj
+            | VERB .adjunction .acl
+              | VERB
+                | S
                   | NOUN "公有制" .nsubj =>
                       model publicComponent := publicOwnershipFoundation.publicOwnership =>
                         { explanation := "在基本经济制度中为主体，约束不同于首句「基础」。" }
@@ -209,8 +201,8 @@ formalized_article article6
                       model publicOwnershipPriority : ObjectId := ⟨"cn.constitution.art6.publicOwnershipPriority"⟩ =>
                         { explanation := "公有制在基本经济制度中居主体地位，不规定市场份额。" }
                 | PUNCT "、"
-                | S .conj  -- AI 层级原文：从句｜多种所有制经济共同发展
-                  | NOUN .nsubj  -- AI 层级原文：名词短语｜多种所有制经济
+                | S .conj
+                  | NOUN .nsubj
                     | DET "多种" =>
                         model diverseOwnership : CnLaw.Quantitative.QuantityCriterion :=
                           (.exact ⟨.gt, 1, .count, ⟨"所有制类别", "不同类别标识去重计数"⟩⟩) =>
@@ -227,7 +219,7 @@ formalized_article article6
                       model jointDevelopment : ObjectId := ⟨"cn.constitution.art6.jointDevelopment"⟩ =>
                         { explanation := "与「共同」合用，表示多种所有制经济共同发展，不要求速度相同。" }
               | PART "的", { explanation := "主体地位和共同发展并列限定基本经济制度。" }
-            | NOUN  -- AI 层级原文：名词短语｜基本经济制度
+            | NOUN
               | ADJ "基本" .amod =>
                   model basicCharacter : ObjectId := ⟨"cn.constitution.art6.basicCharacter"⟩ =>
                     { explanation := "说明在经济制度中的地位，不推出具体市场比例。" }
@@ -238,16 +230,16 @@ formalized_article article6
                   model basicEconomicSystem : ObjectId := ⟨"cn.constitution.art6.basicEconomicSystem"⟩ =>
                     { explanation := "两个定语并列共同限定同一个经济制度。" }
         | PUNCT "，"
-        | VERB .conj  -- AI 层级原文：动词短语｜坚持按劳分配为主体、多种分配方式并存的分配制度
+        | VERB .conj
           | VERB "坚持" =>
               model retainDistributionSystem : ObjectId := ⟨"cn.constitution.art6.retainDistributionSystem"⟩ =>
                 { explanation := "作用于「分配制度」，与另一处坚持共用阶段条件。" }
-          | NOUN .obj  -- AI 层级原文：名词短语｜按劳分配为主体、多种分配方式并存的分配制度
-            | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜按劳分配为主体、多种分配方式并存的
-              | VERB  -- AI 层级原文：动词短语｜按劳分配为主体、多种分配方式并存
-                | S  -- AI 层级原文：从句｜按劳分配为主体
-                  | S .csubj use_term publicOwnershipPrinciples.workBasedDistributionTerm as workBasedDistribution  -- AI 层级原文：动词短语｜按劳分配
-                    | ADP .adjunction .advmod  -- AI 层级原文：介词短语·修饰｜按劳
+          | NOUN .obj
+            | VERB .adjunction .acl
+              | VERB
+                | S
+                  | S .csubj use_term publicOwnershipPrinciples.workBasedDistributionTerm as workBasedDistribution
+                    | ADP .adjunction .advmod
                       | ADP "按", { explanation := "沿用按劳修饰分配的关系。" }
                       | NOUN "劳" .obl =>
                           model primaryLabourBasis := publicOwnershipPrinciples.distributionLabour =>
@@ -261,8 +253,8 @@ formalized_article article6
                       model workDistributionPriority : ObjectId := ⟨"cn.constitution.art6.workDistributionPriority"⟩ =>
                         { explanation := "按劳分配在分配制度中居主体地位，不否定其他分配方式。" }
                 | PUNCT "、"
-                | S .conj  -- AI 层级原文：从句｜多种分配方式并存
-                  | NOUN .nsubj  -- AI 层级原文：名词短语｜多种分配方式
+                | S .conj
+                  | NOUN .nsubj
                     | DET "多种" =>
                         model diverseMethods : CnLaw.Quantitative.QuantityCriterion :=
                           (.exact ⟨.gt, 1, .count, ⟨"分配方式", "不同方式标识去重计数"⟩⟩) =>
@@ -277,7 +269,7 @@ formalized_article article6
                       model coexistence : ObjectId := ⟨"cn.constitution.art6.distributionCoexistence"⟩ =>
                         { explanation := "不同分配方式可并存，不据此认定个案应适用某一方式。" }
               | PART "的", { explanation := "主体地位和多种方式并存共同限定分配制度。" }
-            | NOUN  -- AI 层级原文：名词短语｜分配制度
+            | NOUN
               | NOUN "分配" .nmod =>
                   model policyDistributionDomain := primaryStageSystems.distributionDomain =>
                     { explanation := "制度属于分配领域，不等同于一种分配方式。" }

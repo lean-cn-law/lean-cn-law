@@ -14,18 +14,17 @@ formalized_article article66
   retained_from .enacted1982
   where
   | S duration source 66 "1"
-    -- AI 层级原文：句子｜全国人民代表大会常务委员会每届任期同全国人民代表大会每届任期相同，它行使职权到下届全国人民代表大会选出新的常务委员会为止。
     | VERB as comparison
-      | NOUN .nsubj  -- AI 层级原文：名词短语｜全国人民代表大会常务委员会每届任期
+      | NOUN .nsubj
         | PROPN "全国人民代表大会常务委员会" .nmod => use_term standing.npcscTerm as committee =>
             { explanation := "实际任期所属机关。" }
         | DET "每届" .det =>
             model everyCommitteeTerm := termLength.eachTerm =>
               { explanation := "逐届适用。" }
         | NOUN "任期" => use_term termLength.tenureTerm as committeeTerm => { explanation := "同第六十条的任期概念。" }
-      | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜同全国人民代表大会每届任期
+      | ADP .adjunction .obl
         | ADP "同", { explanation := "引出任期比较对象。" }
-        | NOUN .obl  -- AI 层级原文：名词短语｜全国人民代表大会每届任期
+        | NOUN .obl
           | PROPN "全国人民代表大会" .nmod => use_term powerOrgans.npcTerm as congress =>
               { explanation := "沿用第二条的全国人民代表大会。" }
           | DET "每届" .det =>
@@ -36,15 +35,15 @@ formalized_article article66
           model equality : NumericComparison true true := .eq =>
             { explanation := "比较两个实际机关任期，不规定同日起止。" }
     | PUNCT "，"
-    | VERB  -- AI 层级原文：动词短语｜它行使职权到下届全国人民代表大会选出新的常务委员会为止
+    | VERB
       | PRON "它" .nsubj => model outgoingCommittee := duration.committee =>
           { explanation := "回指本届常委会，不回指后文新一届常委会。" }
       | VERB "行使", { explanation := "本届常委会继续履职，截止条件另核。" }
       | NOUN "职权", { explanation := "延续的是现有职权范围。" }
-      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜到下届全国人民代表大会选出新的常务委员会为止
+      | ADP .adjunction
         | ADP "到"
-        | VERB  -- AI 层级原文：动词短语｜下届全国人民代表大会选出新的常务委员会
-          | NOUN  -- AI 层级原文：名词短语｜下届全国人民代表大会
+        | VERB
+          | NOUN
             | ADJ "下届",
               { explanation := "选举机关是下届全国人大，须核对应届次。" }
             | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as successorElector =>
@@ -52,8 +51,8 @@ formalized_article article66
           | VERB "选出" =>
               model completion : SourceOperation := .negation =>
                 { explanation := "选出新常委会时原常委会的履职延续结束；缺证时继续待定。" }
-          | NOUN  -- AI 层级原文：名词短语｜新的常务委员会
-            | ADJ .adjunction  -- AI 层级原文：形容词短语·修饰｜新的
+          | NOUN
+            | ADJ .adjunction
               | ADJ "新",
                 { explanation := "新、旧常委会属同一制度机关的不同届次。" }
               | PART "的"
@@ -62,15 +61,15 @@ formalized_article article66
         | PART "为止"
 
     | PUNCT "。"
-  | S consecutiveTenure source 66 "2"  -- AI 层级原文：句子｜委员长、副委员长连续任职不得超过两届。
-    | NOUN .nsubj  -- AI 层级原文：名词短语｜委员长、副委员长
+  | S consecutiveTenure source 66 "2"
+    | NOUN .nsubj
       | NOUN "委员长" => use_term offices.chairTerm as chair =>
           { explanation := "对应常委会职务。" }
       | PUNCT "、", { explanation := "连接同一谓语支配的职务。" }
       | NOUN "副委员长" .conj => use_term offices.viceChairTerm as viceChair =>
           { explanation := "对应常委会职务。" }
-    | VERB as limitFrame  -- AI 层级原文：动词短语｜连续任职不得超过两届
-      | VERB .adjunction .advcl  -- AI 层级原文：动词短语·修饰｜连续任职
+    | VERB as limitFrame
+      | VERB .adjunction .advcl
         | ADV "连续" .advmod =>
             model consecutive : ObjectId := ⟨"cn.constitution.art66.consecutive"⟩ =>
               { explanation := "限制的是连续任职。" }
@@ -81,7 +80,7 @@ formalized_article article66
       | VERB "超过" =>
           model exceed : NumericComparison true true := .gt =>
             { explanation := "恰好两届在本上限以内。" }
-      | NOUN .obj  -- AI 层级原文：名词短语｜两届
+      | NOUN .obj
         | NUM "两" .nummod => model maximum : Nat := 2 => { explanation := "连续届数的上限。" }
         | NOUN "届" => model termCount : CnLaw.Quantitative.Unit := .count =>
             { explanation := "按连续任职的届数计。" }

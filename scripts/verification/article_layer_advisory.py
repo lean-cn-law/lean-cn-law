@@ -1,4 +1,4 @@
-"""Find or refresh display-only original-text labels in formalized_article commands."""
+"""Compute display-only original-text labels; source comments are optional legacy output."""
 
 import argparse
 from collections import Counter
@@ -15,12 +15,44 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from sync_registry import is_semantics_test
+from semantic_mutation_check import mask_lean_source
 
 TAG = "-- AI 层级原文："
 
 
 CONTENT_ROLES = {"NOUN", "PROPN", "PRON", "VERB", "ADJ", "NUM"}
 STRUCTURAL_ROLES = {"ADP", "ADV", "AUX", "CCONJ", "SCONJ", "DET", "PART"}
+
+
+def generated_layer_comment_spans(text: str) -> list[tuple[int, int]]:
+    """Locate only real generated line comments, never strings or block comments."""
+    comments: list[int] = []
+    mask_lean_source(text, referent_docs={}, line_comments=comments)
+    spans = []
+    for start in comments:
+        if not text.startswith(TAG, start):
+            continue
+        line_start = text.rfind("\n", 0, start) + 1
+        end = text.find("\n", start)
+        if end == -1:
+            end = len(text)
+        if not text[line_start:start].strip():
+            # The entire line is only a generated comment.
+            spans.append((line_start, min(end + 1, len(text))))
+        else:
+            # Preserve the code and its original line ending.
+            while start > line_start and text[start - 1] in " \t":
+                start -= 1
+            if end > start and text[end - 1] == "\r":
+                end -= 1
+            spans.append((start, end))
+    return spans
+
+
+def strip_generated_layer_comments(text: str) -> str:
+    for start, end in reversed(generated_layer_comment_spans(text)):
+        text = text[:start] + text[end:]
+    return text
 
 
 def render_layer(line: str, label: str) -> str:
@@ -90,7 +122,9 @@ def report_coverage_inventory(data: dict, *, strict: bool = False) -> None:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("paths", type=Path, nargs="*", help="default: all tracked Lean sources")
-    parser.add_argument("--fix", action="store_true", help="refresh generated comments only")
+    parser.add_argument("--fix", action="store_true", help="opt in to refreshing legacy generated comments")
+    parser.add_argument("--preview-labels", action="store_true",
+                        help="display generated source labels without writing them to source")
     parser.add_argument("--syntax-audit", action="store_true",
                         help="inventory actual author parser forms in formal sources and fixtures separately")
     parser.add_argument("--model-audit", action="store_true",
@@ -108,6 +142,9 @@ def main():
     args = parser.parse_args()
     args.coverage_inventory = args.coverage_inventory or args.require_coverage
     args.model_audit = args.model_audit or args.all_models
+    if args.preview_labels and (args.fix or args.syntax_audit or args.model_audit or args.bindings or
+                                args.reject_unbound_content or args.coverage_inventory):
+        parser.error("--preview-labels is an independent read-only display")
     if args.syntax_audit and (args.model_audit or args.fix or args.bindings or
                               args.reject_unbound_content or args.coverage_inventory):
         parser.error("--syntax-audit is a separate non-blocking inventory")
@@ -254,6 +291,13 @@ def main():
                     print(f"ADVISORY {label}:{i + 1}: 无法生成唯一、非空的层级原文标注")
                     continue
                 wanted[i] = f'{TAG}{row["role"]}｜{quote}'
+        labels += len(wanted)
+        if args.preview_labels:
+            for i, rendered_label in sorted(wanted.items()):
+                print(f"{label}:{i + 1}: {rendered_label[len(TAG):]}")
+        if not args.fix:
+            # Absence of a generated display comment is not an authoring issue.
+            continue
         consumed = set()
         output = []
         for i, line in enumerate(lines):
@@ -270,8 +314,7 @@ def main():
                 output.append(line)
         for i in sorted(existing - consumed):
             print(f"ADVISORY {label}:{i + 1}: 孤立的层级原文标注：只标句子和短语，词叶不需此注释")
-        labels += len(wanted)
-        if args.fix and wanted:
+        if wanted:
             source.write_text("".join(output), encoding="utf-8")
     print(f"Reviewed {labels} sentence and phrase labels in {articles} "
           "formalized_article commands (non-blocking).")

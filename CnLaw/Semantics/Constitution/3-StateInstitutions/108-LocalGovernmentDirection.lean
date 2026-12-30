@@ -11,9 +11,8 @@ formalized_article article108
   where
 
   | S governmentDirection source "1"
-    -- AI 层级原文：句子｜县级以上的地方各级人民政府领导所属各工作部门和下级人民政府的工作，有权改变或者撤销所属各工作部门和下级人民政府的不适当的决定。
-    | NOUN .nsubj  -- AI 层级原文：名词短语｜县级以上的地方各级人民政府
-      | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜县级以上的
+    | NOUN .nsubj
+      | NOUN .adjunction .nmod
         | NOUN "县级" => use_term localStanding.countyRankTerm as rank => { explanation := "政府层级门槛。" }
         | ADP "以上" .nmod => model inclusive := localStanding.inclusive => { explanation := "含县级。" }
         | PART "的", { explanation := "限制两组职权主体。", value := .term governmentDirection.rank }
@@ -21,14 +20,14 @@ formalized_article article108
           use_term localOrganization.localGovernmentTerm as actor =>
             { explanation := "不以人大替代。" }
     | VERB
-      | VERB as direction  -- AI 层级原文：动词短语｜领导所属各工作部门和下级人民政府的工作
+      | VERB as direction
         | VERB "领导" =>
             model lead := StateCouncilPowers.powers.leadBinding35 =>
               { explanation := "对工作行使领导职能。" }
-        | NOUN .obj  -- AI 层级原文：名词短语｜所属各工作部门和下级人民政府的工作
-          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜所属各工作部门和下级人民政府的
-            | NOUN  -- AI 层级原文：名词短语｜所属各工作部门和下级人民政府
-              | NOUN  -- AI 层级原文：名词短语｜所属各工作部门
+        | NOUN .obj
+          | NOUN .adjunction .nmod
+            | NOUN
+              | NOUN
                 | VERB .adjunction .acl
                   | VERB "所属" =>
                       model attached : ObjectId := ⟨"cn.relation.attachedTo"⟩ =>
@@ -37,7 +36,7 @@ formalized_article article108
                     model department : ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"cn.organ.governmentDepartment"⟩) =>
                       { explanation := "所属各部门。" }
               | CCONJ "和", { explanation := "两类工作的领导关系。", value := .term governmentDirection.lead }
-              | NOUN .conj  -- AI 层级原文：名词短语｜下级人民政府
+              | NOUN .conj
                 | NOUN "下级" .nmod =>
                     model lower : ObjectId := ⟨"cn.relation.subordinateLevel"⟩ =>
                       { explanation := "不擅自收窄成下一级。" }
@@ -49,16 +48,16 @@ formalized_article article108
               model work : ObjectId := ⟨"cn.subject.agencyWork"⟩ =>
                 { explanation := "不以领导关系证明已有决定。" }
       | PUNCT "，"
-      | VERB .conj as remedyFrames  -- AI 层级原文：动词短语｜有权改变或者撤销所属各工作部门和下级人民政府的不适当的决定
+      | VERB .conj as remedyFrames
         | AUX "有权" .aux => model mode := (.power : NKind) => { explanation := "职权不等于行使。" }
-        | VERB  -- AI 层级原文：动词短语｜改变或者撤销
+        | VERB
           | VERB "改变" => model change := countyOversight.change => { explanation := "可改变。" }
           | CCONJ "或者", { explanation := "两种处理方式分别判断。", value := .term countyOversight.choice }
           | VERB "撤销" .conj => model revoke := countyOversight.revoke => { explanation := "可撤销。" }
-        | NOUN .obj  -- AI 层级原文：名词短语｜所属各工作部门和下级人民政府的不适当的决定
-          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜所属各工作部门和下级人民政府的
-            | NOUN  -- AI 层级原文：名词短语｜所属各工作部门和下级人民政府
-              | NOUN  -- AI 层级原文：名词短语｜所属各工作部门
+        | NOUN .obj
+          | NOUN .adjunction .nmod
+            | NOUN
+              | NOUN
                 | VERB .adjunction .acl
                   | VERB "所属" =>
                       model affiliation := governmentDirection.attached =>
@@ -67,7 +66,7 @@ formalized_article article108
                     model unit := governmentDirection.department =>
                       { explanation := "限定决定作出机关。" }
               | CCONJ "和", { explanation := "不适当限定两类机关的决定。", value := .term governmentDirection.mode }
-              | NOUN .conj  -- AI 层级原文：名词短语｜下级人民政府
+              | NOUN .conj
                 | NOUN "下级" .nmod =>
                     model subordination := governmentDirection.lower =>
                       { explanation := "不能换成本级。" }

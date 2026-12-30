@@ -13,7 +13,6 @@ formalized_article article83
   retained_from .enacted1982
   where
   | S continuance source 83 "1"
-    -- AI 层级原文：句子｜中华人民共和国主席、副主席行使职权到下届全国人民代表大会选出的主席、副主席就职为止。
     | NOUN .nsubj
       | PROPN .adjunction .nmod
         , { description := "国家分别限定两个职位。", adjunctDistribution := .distributive }

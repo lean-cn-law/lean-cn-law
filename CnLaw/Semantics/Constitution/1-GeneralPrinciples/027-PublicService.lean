@@ -14,25 +14,23 @@ formalized_article article27
   retained_from .enacted1982
   where
   | S accountableAdministration source 27 "1"
-    -- AI 层级原文：句子｜一切国家机关实行精简的原则，实行工作责任制，实行工作人员的培训和考核制度，不断提高工作质量和工作效率，反对官僚主义。
-    | NOUN .nsubj condition stateOrgan  -- AI 层级原文：名词短语｜一切国家机关
+    | NOUN .nsubj condition stateOrgan
       | DET "一切" .det =>
           model allOrgans : ScopeQuantifier := .universal =>
             { explanation := "各国家机关均适用，不把培训对象当作机构职责主体。" }
-      | NOUN use_term complianceDuty.stateAuthorityTerm  -- AI 层级原文：名词短语｜国家机关
+      | NOUN use_term complianceDuty.stateAuthorityTerm
         | NOUN "国家" .nmod => model organsState := complianceDuty.organState => { explanation := "限定国家机关的归属。" }
         | NOUN "机关" =>
             model stateOrgan := complianceDuty.stateOrgans =>
               { explanation := "复用第五条机关类型，不把工作人员当作机关。" }
     | VERB as administrationActions
-      -- AI 层级原文：动词短语｜实行精简的原则，实行工作责任制，实行工作人员的培训和考核制度，不断提高工作质量和工作效率，反对官僚主义
       | VERB model governance := NKind.duty
-        | VERB  -- AI 层级原文：动词短语｜实行精简的原则
+        | VERB
           | VERB "实行" =>
               model applyPrinciple : ObjectId := ⟨"cn.constitution.art27.applyStreamlining"⟩ =>
                 { explanation := "实行精简原则和下列两项制度各分开核对。" }
-          | NOUN .obj  -- AI 层级原文：名词短语｜精简的原则
-            | ADJ .adjunction .amod  -- AI 层级原文：形容词短语·修饰｜精简的
+          | NOUN .obj
+            | ADJ .adjunction .amod
               | ADJ "精简" =>
                   model conciseOperation : ObjectId := ⟨"cn.constitution.art27.streamlinedOperation"⟩ =>
                     { explanation := "限定原则，不单独认定具体机关必须裁员。" }
@@ -41,11 +39,11 @@ formalized_article article27
                 model streamlining : ObjectId := ⟨"cn.constitution.art27.streamlining"⟩ =>
                   { explanation := "精简原则，与其他制度独立。" }
         | PUNCT "，"
-        | VERB .conj  -- AI 层级原文：动词短语｜实行工作责任制
+        | VERB .conj
           | VERB "实行" =>
               model applyResponsibility : ObjectId := ⟨"cn.constitution.art27.operateWorkResponsibility"⟩ =>
                 { explanation := "工作责任制的实行，不是个案处罚。" }
-          | NOUN .obj  -- AI 层级原文：名词短语｜工作责任制
+          | NOUN .obj
             | NOUN "工作" .nmod =>
                 model responsibilityWork : ObjectId := ⟨"cn.constitution.art27.workResponsibilityDomain"⟩ =>
                   { explanation := "本款规范机关所承担的工作。" }
@@ -53,13 +51,13 @@ formalized_article article27
                 model responsibility : ObjectId := ⟨"cn.constitution.art27.responsibility"⟩ =>
                   { explanation := "实行工作责任制，并非个案问责。" }
         | PUNCT "，"
-        | VERB .conj  -- AI 层级原文：动词短语｜实行工作人员的培训和考核制度
+        | VERB .conj
           | VERB "实行" =>
               model applyStaffSystem : ObjectId := ⟨"cn.constitution.art27.operateStaffSystem"⟩ =>
                 { explanation := "培训和考核都落在同一项制度。" }
-          | NOUN .obj as staffTarget  -- AI 层级原文：名词短语｜工作人员的培训和考核制度
-            | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜工作人员的
-              | NOUN  -- AI 层级原文：名词短语｜工作人员
+          | NOUN .obj as staffTarget
+            | NOUN .adjunction .nmod
+              | NOUN
                 | NOUN "工作" .compound =>
                     model staffWork : ObjectId := ⟨"cn.constitution.art27.personnelWork"⟩ =>
                       { explanation := "限定工作人员角色，不自动要求其为国家机关本身。" }
@@ -68,8 +66,8 @@ formalized_article article27
                       { explanation := "是该制度覆盖的对象。" }
               | PART "的" .case,
                 { explanation := "培训和考核制度共同针对工作人员。" }
-            | NOUN  -- AI 层级原文：名词短语｜培训和考核制度
-              | NOUN .compound  -- AI 层级原文：名词短语·修饰｜培训和考核
+            | NOUN
+              | NOUN .compound
                 | NOUN "培训" =>
                     model training : ObjectId := ⟨"cn.constitution.art27.training"⟩ =>
                       { explanation := "制度对工作人员的培训方面。" }
@@ -81,15 +79,15 @@ formalized_article article27
                   model staffSystem : ObjectId := ⟨"cn.constitution.art27.personnelTrainingAndAssessmentSystem"⟩ =>
                     { explanation := "培训和考核共享制度中心词。" }
         | PUNCT "，"
-        | VERB .conj  -- AI 层级原文：动词短语｜不断提高工作质量和工作效率
+        | VERB .conj
           | ADV "不断" .advmod =>
               model continual : ObjectId := ⟨"cn.constitution.art27.continual"⟩ =>
                 { explanation := "持续提高同时限定工作质量和工作效率。" }
           | VERB "提高" =>
               model raisePerformance : ObjectId := ⟨"cn.constitution.art27.raisePerformance"⟩ =>
                 { explanation := "同时支配质量和效率，不要求二者同一个指标。" }
-          | NOUN .obj  -- AI 层级原文：名词短语｜工作质量和工作效率
-            | NOUN  -- AI 层级原文：名词短语｜工作质量
+          | NOUN .obj
+            | NOUN
               | NOUN "工作" .nmod =>
                   model qualityWork : ObjectId := ⟨"cn.constitution.art27.workOutput"⟩ =>
                     { explanation := "工作质量的限定，不是任意质量。" }
@@ -97,7 +95,7 @@ formalized_article article27
                   model quality : ObjectId := ⟨"cn.constitution.art27.quality"⟩ =>
                     { explanation := "提高工作质量，不以效率证据替代。" }
             | CCONJ "和"
-            | NOUN .conj  -- AI 层级原文：名词短语｜工作效率
+            | NOUN .conj
               | NOUN "工作" .nmod =>
                   model efficiencyWork : ObjectId := ⟨"cn.constitution.art27.workOutput"⟩ =>
                     { explanation := "工作效率的限定，不是任意效率。" }
@@ -105,7 +103,7 @@ formalized_article article27
                   model efficiency : ObjectId := ⟨"cn.constitution.art27.efficiency"⟩ =>
                     { explanation := "另外核工作效率。" }
       | PUNCT "，"
-      | VERB .conj  -- AI 层级原文：动词短语｜反对官僚主义
+      | VERB .conj
         | VERB "反对" =>
             model opposition : NKind := .purpose =>
               { explanation := "反对官僚主义是机构运行的导向，不是对个人直接设定处罚。" }
@@ -116,52 +114,49 @@ formalized_article article27
     | PUNCT "。"
 
   | S serveAndAnswer source 27 "2"
-    -- AI 层级原文：句子｜一切国家机关和国家工作人员必须依靠人民的支持，经常保持同人民的密切联系，倾听人民的意见和建议，接受人民的监督，努力为人民服务。
-    | NOUN .nsubj  -- AI 层级原文：名词短语｜一切国家机关和国家工作人员
+    | NOUN .nsubj
       , { description := "列举机关和工作人员两类；对任一类别均适用，不要求同一个主体兼具二者。" }
       | DET "一切" .det =>
           model allServiceActors : ScopeQuantifier := .universal =>
             { explanation := "对国家机关和国家工作人员均适用，不是两类身份必须同时成立。" }
-      | NOUN .any as coveredPersons  -- AI 层级原文：名词短语｜国家机关和国家工作人员
-        | NOUN condition stateOrgan use_term complianceDuty.stateAuthorityTerm  -- AI 层级原文：名词短语｜国家机关
+      | NOUN .any as coveredPersons
+        | NOUN condition stateOrgan use_term complianceDuty.stateAuthorityTerm
           | NOUN "国家" .nmod =>
               model organState := complianceDuty.organState =>
                 { explanation := "机关的国家归属与工作人员的任职关系分开。" }
           | NOUN "机关" => model stateOrgan := complianceDuty.stateOrgans => { explanation := "第一类职责主体。" }
         | CCONJ "和",
           { explanation := "机关与工作人员均受必须支配。" }
-        | NOUN .conj condition stateStaff use_term widerEducation.stateWorkerTerm  -- AI 层级原文：名词短语｜国家工作人员
+        | NOUN .conj condition stateStaff use_term widerEducation.stateWorkerTerm
           | NOUN "国家" .nmod => model staffState := widerEducation.staffState => { explanation := "限定第二类人员。" }
           | NOUN "工作" .compound => model staffWork := widerEducation.publicWork => { explanation := "承接工作人员的工作身份。" }
           | NOUN "人员" =>
               model stateStaff := widerEducation.stateStaff =>
                 { explanation := "复用第十九条国家工作人员。" }
     | VERB as publicActions
-      -- AI 层级原文：动词短语｜必须依靠人民的支持，经常保持同人民的密切联系，倾听人民的意见和建议，接受人民的监督，努力为人民服务
       | AUX "必须" .aux => model obligatory : NKind := .duty => { explanation := "统辖后续五组义务。" }
       | VERB
-        -- AI 层级原文：动词短语｜依靠人民的支持，经常保持同人民的密切联系，倾听人民的意见和建议，接受人民的监督，努力为人民服务
-        | VERB  -- AI 层级原文：动词短语｜依靠人民的支持
+        | VERB
           | VERB "依靠" =>
               model relyOnPeople : ObjectId := ⟨"cn.constitution.art27.relyOnPeople"⟩ =>
                 { explanation := "依靠人民支持是义务，不断言人民已做出具体支持。" }
-          | NOUN .obj  -- AI 层级原文：名词短语｜人民的支持
-            | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜人民的
+          | NOUN .obj
+            | NOUN .adjunction .nmod
               | NOUN "人民" => use_term popularSovereignty.peopleTerm as supporters => { explanation := "支持的来源。" }
               | PART "的" .case, { explanation := "支持来自人民。" }
             | NOUN "支持" =>
                 model support : ObjectId := ⟨"cn.constitution.art27.publicSupport"⟩ =>
                   { explanation := "指依靠的人民支持，不能由其他主体的支持代替。" }
         | PUNCT "，"
-        | VERB .conj  -- AI 层级原文：动词短语｜经常保持同人民的密切联系
+        | VERB .conj
           | ADV "经常" .advmod =>
               model regularly : ObjectId := ⟨"cn.constitution.art27.regularContact"⟩ =>
                 { explanation := "只限定保持联系，不自行确定次数。" }
           | VERB "保持" =>
               model maintainContact : ObjectId := ⟨"cn.constitution.art27.maintainContact"⟩ =>
                 { explanation := "经常保持密切联系，定性要求不自定频率。" }
-          | NOUN .obj  -- AI 层级原文：名词短语｜同人民的密切联系
-            | ADP .adjunction .nmod  -- AI 层级原文：介词短语·修饰｜同人民的
+          | NOUN .obj
+            | ADP .adjunction .nmod
               | ADP "同", { explanation := "联系的另一方是人民。" }
               | NOUN "人民" .obl =>
                   use_term popularSovereignty.peopleTerm as contactPeople =>
@@ -174,18 +169,18 @@ formalized_article article27
                 model contact : ObjectId := ⟨"cn.constitution.art27.publicContact"⟩ =>
                   { explanation := "经常保持联系的关系对象。" }
         | PUNCT "，"
-        | VERB .conj  -- AI 层级原文：动词短语｜倾听人民的意见和建议
+        | VERB .conj
           | VERB "倾听" =>
               model listen : ObjectId := ⟨"cn.constitution.art27.listen"⟩ =>
                 { explanation := "同一行为有意见和建议两个对象。" }
-          | NOUN .obj  -- AI 层级原文：名词短语｜人民的意见和建议
-            | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜人民的
+          | NOUN .obj
+            | NOUN .adjunction .nmod
               | NOUN "人民" =>
                   use_term popularSovereignty.peopleTerm as speakers =>
                     { explanation := "意见和建议的提出者。" }
               | PART "的" .case, { explanation := "意见和建议都来自人民。" }
               , { description := "共同限定意见和建议的提出者。", adjunctDistribution := .distributive }
-            | NOUN  -- AI 层级原文：名词短语｜意见和建议
+            | NOUN
               | NOUN "意见" =>
                   model opinions : ObjectId := ⟨"cn.constitution.art27.opinions"⟩ =>
                     { explanation := "倾听的对象之一。" }
@@ -194,12 +189,12 @@ formalized_article article27
                   model suggestions : ObjectId := ⟨"cn.constitution.art27.suggestions"⟩ =>
                     { explanation := "倾听的另一对象，不从中推定采纳义务。" }
         | PUNCT "，"
-        | VERB .conj  -- AI 层级原文：动词短语｜接受人民的监督
+        | VERB .conj
           | VERB "接受" =>
               model acceptOversight : ObjectId := ⟨"cn.constitution.art27.acceptOversight"⟩ =>
                 { explanation := "接受人民监督，不在本款设每一种程序。" }
-          | NOUN .obj  -- AI 层级原文：名词短语｜人民的监督
-            | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜人民的
+          | NOUN .obj
+            | NOUN .adjunction .nmod
               | NOUN "人民" =>
                   use_term popularSovereignty.peopleTerm as supervisors =>
                     { explanation := "监督的主体。" }
@@ -208,11 +203,11 @@ formalized_article article27
                 model supervision : ObjectId := ⟨"cn.constitution.art27.publicSupervision"⟩ =>
                   { explanation := "接收人民监督的对象，不认定个案监督程序。" }
         | PUNCT "，"
-        | VERB .conj  -- AI 层级原文：动词短语｜努力为人民服务
+        | VERB .conj
           | ADV "努力" .advmod =>
               model effort : ObjectId := ⟨"cn.constitution.art27.effortToServe"⟩ =>
                 { explanation := "只限定服务，不能据此判断结果已经实现。" }
-          | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜为人民
+          | ADP .adjunction .obl
             | ADP "为" => model serviceRecipient : ArgumentStructure.ThetaRole := .goal => { explanation := "服务指向人民，不表示已发生财物转移。" }
             | NOUN "人民" .obl => use_term popularSovereignty.peopleTerm as beneficiaries => { explanation := "服务对象。" }
           | VERB "服务" =>
@@ -222,9 +217,8 @@ formalized_article article27
     | PUNCT "。"
 
   | S constitutionalOath source 27 "3" retained_from .amended2018
-    -- AI 层级原文：句子｜国家工作人员就职时应当依照法律规定公开进行宪法宣誓。
-    | NOUN .nsubj condition stateWorker use_term widerEducation.stateWorkerTerm  -- AI 层级原文：名词短语｜国家工作人员
-      | NOUN .compound  -- AI 层级原文：名词短语·修饰｜国家工作
+    | NOUN .nsubj condition stateWorker use_term widerEducation.stateWorkerTerm
+      | NOUN .compound
         | NOUN "国家" .compound =>
             model staffState := widerEducation.staffState =>
               { explanation := "限定国家工作人员身份，不直接指定某一职务。" }
@@ -234,8 +228,8 @@ formalized_article article27
       | NOUN "人员" =>
           model stateWorker := widerEducation.stateStaff =>
             { explanation := "复用第十九条，不另起一组适用人员。" }
-    | VERB  -- AI 层级原文：动词短语｜就职时应当依照法律规定公开进行宪法宣誓
-      | NOUN .adjunction .advmod condition takingOffice  -- AI 层级原文：名词短语·修饰｜就职时
+    | VERB
+      | NOUN .adjunction .advmod condition takingOffice
         , { description := "明确时间条件是就职时，不把任何在职期间都当作发生了新的宣誓义务。" }
         | VERB "就职" .compound =>
             model takingOffice : ObjectId := ⟨"cn.constitution.art27.takingOffice"⟩ =>
@@ -246,12 +240,12 @@ formalized_article article27
       | AUX "应当" .aux =>
           model dutyKind : NKind := .duty =>
             { explanation := "公开宣誓是就职义务，不由此认定未宣誓的任职效力。" }
-      | ADP .adjunction .advmod  -- AI 层级原文：介词短语·修饰｜依照法律规定
+      | ADP .adjunction .advmod
         , { description := "办理程序及适用的任命途径取决于当时有效的具体法源；此款不直接补齐程序。" }
         | ADP "依照" =>
             model sourceBasis : NormativeBasis := .sourceRequired =>
               { explanation := "按当时有效的程序依据和适用任命途径办理。" }
-        | NOUN .obl  -- AI 层级原文：名词短语｜法律规定
+        | NOUN .obl
           | NOUN "法律" .nmod =>
               model statute : ObjectId := ⟨"cn.constitution.art27.oathProcedureStatute"⟩ =>
                 { explanation := "具体程序依据在适用的法律中查证，不以宪法条文代替程序细则。" }
@@ -264,7 +258,7 @@ formalized_article article27
       | VERB "进行" =>
           model perform : ObjectId := ⟨"cn.constitution.art27.performOath"⟩ =>
             { explanation := "与实际公开宣誓事实关联，不能用另一人的行为充数。" }
-      | NOUN .obj export_term constitutionalOathTerm  -- AI 层级原文：名词短语｜宪法宣誓
+      | NOUN .obj export_term constitutionalOathTerm
         | NOUN "宪法" .compound =>
             model constitution : ObjectId := ⟨"cn.constitution.art27.constitutionForOath"⟩ =>
               { explanation := "是宣誓所指的宪法，不等同于规范办事程序的依据。" }

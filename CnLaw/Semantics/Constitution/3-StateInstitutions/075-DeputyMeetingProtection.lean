@@ -13,20 +13,19 @@ formalized_article article75
   retained_from .enacted1982
   where
   | S proceedings source 75 "1"
-    -- AI 层级原文：句子｜全国人民代表大会代表在全国人民代表大会各种会议上的发言和表决，不受法律追究。
-    | NOUN .nsubj  -- AI 层级原文：名词短语｜全国人民代表大会代表在全国人民代表大会各种会议上的发言和表决
-      | NOUN .adjunction .nmod  -- AI 层级原文：名词短语｜全国人民代表大会代表
+    | NOUN .nsubj
+      | NOUN .adjunction .nmod
         , { description := "代表身份共同限定两类会议行为。", adjunctDistribution := .distributive }
         | PROPN "全国人民代表大会" .nmod => use_term powerOrgans.npcTerm as holderCongress =>
             { explanation := "沿用第二条的全国人民代表大会。" }
         | NOUN "代表" =>
             use_term composition.deputyTerm as holderDeputy =>
               { explanation := "沿用第五十九条的全国人大代表。" }
-      | NOUN  -- AI 层级原文：名词短语｜在全国人民代表大会各种会议上的发言和表决
-        | ADP .adjunction .nmod  -- AI 层级原文：介词短语·修饰｜在全国人民代表大会各种会议上的
+      | NOUN
+        | ADP .adjunction .nmod
           , { description := "同一会议范围共同限定两类行为。", adjunctDistribution := .distributive }
           | ADP "在", { explanation := "限定后面两类受保障行为的地点和场合。" }
-          | NOUN .obl  -- AI 层级原文：名词短语｜全国人民代表大会各种会议
+          | NOUN .obl
             | PROPN "全国人民代表大会" .nmod => use_term powerOrgans.npcTerm as meetingBody =>
                 { explanation := "沿用第二条的全国人民代表大会。" }
             | DET "各种" .det =>
@@ -35,7 +34,7 @@ formalized_article article75
             | NOUN "会议" => use_term annual.meetingTerm as meeting => { explanation := "对应本案发生的全国人大会议。" }
           | ADP "上" .case, { explanation := "行为须发生在对应会议上。" }
           | PART "的" .case, { explanation := "修饰发言和表决。" }
-        | NOUN  -- AI 层级原文：名词性行为短语｜发言和表决
+        | NOUN
           | NOUN "发言" =>
               model speak : ObjectId := ⟨"cn.constitution.art75.speak"⟩ =>
                 { explanation := "会议发言属于列明保障行为。" }
@@ -44,10 +43,10 @@ formalized_article article75
               model vote : ObjectId := ⟨"cn.constitution.art75.vote"⟩ =>
                 { explanation := "会议表决属于列明保障行为。" }
     | PUNCT "，"
-    | VERB model exemptionKind : NKind := .exemption  -- AI 层级原文：动词短语｜不受法律追究
+    | VERB model exemptionKind : NKind := .exemption
       | ADV "不" .advmod, { explanation := "本条效果是免于法律追究。" }
       | VERB "受", { explanation := "法律追究由该项保障排除。" }
-      | NOUN .obj  -- AI 层级原文：动词短语｜法律追究
+      | NOUN .obj
         | NOUN "法律" .nmod =>
             use_term constitutionalSupremacy.nationalLawTerm as legalBasis =>
               { explanation := "沿用第五条的法律类别。" }

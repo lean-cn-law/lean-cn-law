@@ -12,18 +12,18 @@ open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 formalized_article article87
   retained_from .enacted1982
   where
-  | S duration source 87 "1" ({ conclusion := "两个实际任期的比较。", scopeNote := "每届任期逐届比较。" })  -- AI 层级原文：句子｜国务院每届任期同全国人民代表大会每届任期相同。
-    | NOUN .nsubj  -- AI 层级原文：名词短语｜国务院每届任期
+  | S duration source 87 "1" ({ conclusion := "两个实际任期的比较。", scopeNote := "每届任期逐届比较。" })
+    | NOUN .nsubj
       | PROPN "国务院" .nmod => use_term identity.cabinetTerm as cabinet =>
           { explanation := "实际任期所属机关。" }
       | DET "每届" .det =>
           model everyCabinetTerm := termLength.eachTerm =>
             { explanation := "逐届适用。" }
       | NOUN "任期" => use_term termLength.tenureTerm as cabinetTerm => { explanation := "同第六十条的任期概念。" }
-    | VERB as comparison  -- AI 层级原文：动词短语｜同全国人民代表大会每届任期相同
-      | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜同全国人民代表大会每届任期
+    | VERB as comparison
+      | ADP .adjunction .obl
         | ADP "同", { explanation := "引出任期比较对象。" }
-        | NOUN .obl  -- AI 层级原文：名词短语｜全国人民代表大会每届任期
+        | NOUN .obl
           | PROPN "全国人民代表大会" .nmod => use_term powerOrgans.npcTerm as legislature =>
               { explanation := "沿用第二条的全国人民代表大会。" }
           | DET "每届" .det =>
@@ -34,8 +34,8 @@ formalized_article article87
           model equality : NumericComparison true true := .eq =>
             { explanation := "比较两个实际机关任期，不规定同日起止。" }
     | PUNCT "。"
-  | S limit source 87 "2"  -- AI 层级原文：句子｜总理、副总理、国务委员连续任职不得超过两届。
-    | NOUN .nsubj  -- AI 层级原文：名词短语｜总理、副总理、国务委员
+  | S limit source 87 "2"
+    | NOUN .nsubj
       | NOUN "总理" => model premier := councilResponsibility.head =>
           { explanation := "与国务院组成中的对应职务一致。" }
       | PUNCT "、", { explanation := "连接同一谓语支配的职务。" }
@@ -44,8 +44,8 @@ formalized_article article87
       | PUNCT "、", { explanation := "连接同一谓语支配的职务。" }
       | NOUN "国务委员" .conj => model councillor := composition.councillorSeat =>
           { explanation := "与国务院组成中的对应职务一致。" }
-    | VERB as limitFrame  -- AI 层级原文：动词短语｜连续任职不得超过两届
-      | VERB .adjunction .advcl  -- AI 层级原文：动词短语·修饰｜连续任职
+    | VERB as limitFrame
+      | VERB .adjunction .advcl
         | ADV "连续" .advmod =>
             model consecutive : ObjectId := ⟨"cn.constitution.art87.consecutive"⟩ =>
               { explanation := "限制的是连续任职。" }
@@ -56,7 +56,7 @@ formalized_article article87
       | VERB "超过" =>
           model exceed : NumericComparison true true := .gt =>
             { explanation := "恰好两届在本上限以内。" }
-      | NOUN .obj  -- AI 层级原文：名词短语｜两届
+      | NOUN .obj
         | NUM "两" .nummod => model maximum : Nat := 2 => { explanation := "连续届数的上限。" }
         | NOUN "届" => model termCount : CnLaw.Quantitative.Unit := .count =>
             { explanation := "按连续任职的届数计。" }

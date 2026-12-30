@@ -275,11 +275,13 @@ class MutantSpec:
     replacement: str
 
 
-def mask_lean_source(source: str, *, referent_docs: dict[int, int] | None = None) -> str:
+def mask_lean_source(source: str, *, referent_docs: dict[int, int] | None = None,
+                     line_comments: list[int] | None = None) -> str:
     """Preserve offsets while masking literals and comments.
 
     Extended and referent scans also hide quoted identifiers and collect proof docstrings.
     Neither extension changes the historical benchmark's lexical boundaries.
+    Optional line_comments records offsets of actual line-comment openers.
     """
     chars = list(source)
     n = len(chars)
@@ -342,6 +344,8 @@ def mask_lean_source(source: str, *, referent_docs: dict[int, int] | None = None
             continue
 
         if ch == "-" and nxt == "-":
+            if line_comments is not None:
+                line_comments.append(i)
             chars[i] = " "
             chars[i + 1] = " "
             in_line_comment = True

@@ -13,29 +13,28 @@ formalized_article article78
   retained_from .enacted1982
   where
   | S reservation source 78 "1"
-    -- AI 层级原文：句子｜全国人民代表大会和全国人民代表大会常务委员会的组织和工作程序由法律规定。
-    | NOUN .nsubj  -- AI 层级原文：名词短语｜全国人民代表大会和全国人民代表大会常务委员会的组织和工作程序
-      | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜全国人民代表大会和全国人民代表大会常务委员会的
+    | NOUN .nsubj
+      | NOUN .adjunction .nmod
         , { description := "两机关的共同所属分别作用于组织与工作程序。", adjunctDistribution := .distributive }
-        | NOUN as bodies  -- AI 层级原文：名词短语｜全国人民代表大会和全国人民代表大会常务委员会
+        | NOUN as bodies
           | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congress =>
               { explanation := "沿用第二条的全国人民代表大会。" }
           | CCONJ "和", { explanation := "两个并列机关共用法律保留。" }
           | PROPN "全国人民代表大会常务委员会" .conj => use_term standing.npcscTerm as standingCommittee =>
               { explanation := "沿用第五十七条的全国人大常委会。" }
         | PART "的" .case, { explanation := "确定组织和工作程序所归属的机关。" }
-      | NOUN as subjects  -- AI 层级原文：名词短语｜组织和工作程序
+      | NOUN as subjects
         | NOUN "组织" =>
             model organization : ObjectId := ⟨"cn.constitution.art78.organization"⟩ =>
               { explanation := "机关的组织由法律规定。" }
         | CCONJ "和", { explanation := "组织和工作程序两类事项。" }
-        | NOUN .conj  -- AI 层级原文：名词短语｜工作程序
+        | NOUN .conj
           | NOUN "工作" .compound, { explanation := "限定为机关工作程序。" }
           | NOUN "程序" =>
               model procedure : ObjectId := ⟨"cn.constitution.art78.procedure"⟩ =>
                 { explanation := "机关工作程序由法律规定。" }
-    | VERB  -- AI 层级原文：动词短语｜由法律规定
-      | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜由法律
+    | VERB
+      | ADP .adjunction .obl
         | ADP "由", { explanation := "指明作出规定的规范形式。" }
         | NOUN "法律" .obl =>
             use_term constitutionalSupremacy.nationalLawTerm as statute =>

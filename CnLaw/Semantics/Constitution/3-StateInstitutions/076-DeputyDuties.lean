@@ -13,24 +13,22 @@ formalized_article article76
   retained_from .enacted1982
   where
   | S publicDuty source 76 "1"
-    -- AI 层级原文：句子｜全国人民代表大会代表必须模范地遵守宪法和法律，保守国家秘密，并且在自己参加的生产、工作和社会活动中，协助宪法和法律的实施。
-    | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会代表
+    | NOUN
       | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as statusCongress =>
           { explanation := "沿用第二条的全国人民代表大会。" }
       | NOUN "代表" =>
           use_term composition.deputyTerm as statusDeputy =>
             { explanation := "沿用第五十九条的全国人大代表。" }
     | VERB
-      -- AI 层级原文：动词短语｜必须模范地遵守宪法和法律，保守国家秘密，并且在自己参加的生产、工作和社会活动中，协助宪法和法律的实施
       | ADV "必须" => model dutyKind : NKind := .duty => { explanation := "引出法定义务。" }
-      | VERB  -- AI 层级原文：动词短语｜模范地遵守宪法和法律
+      | VERB
         | ADV "模范地" =>
             model exemplary : ObjectId := ⟨"cn.constitution.art76.exemplary"⟩ =>
               { explanation := "规定守法行为的程度。" }
         | VERB "遵守" =>
             model observe : ObjectId := ⟨"cn.constitution.art76.observe"⟩ =>
               { explanation := "宪法和法律都是遵守的对象。" }
-        | NOUN as provisions  -- AI 层级原文：名词短语｜宪法和法律
+        | NOUN as provisions
           | NOUN "宪法" =>
               use_term constitutionalSupremacy.constitutionTerm as constitution =>
                 { explanation := "沿用第五条的宪法。" }
@@ -39,7 +37,7 @@ formalized_article article76
               use_term constitutionalSupremacy.nationalLawTerm as statute =>
                 { explanation := "与宪法同受遵守义务支配。" }
       | PUNCT "，"
-      | VERB .conj  -- AI 层级原文：动词短语｜保守国家秘密
+      | VERB .conj
         | VERB "保守" => model keep := civicDuties.keep => { explanation := "沿用第五十三条保守国家秘密的行为。" }
         | NOUN "国家秘密" =>
             use_term civicDuties.stateSecretTerm =>
@@ -47,11 +45,11 @@ formalized_article article76
                 { explanation := "沿用第五十三条的国家秘密。" }
       | PUNCT "，"
       | CCONJ "并且", { explanation := "另起协助实施义务。", value := .term publicDuty.assist }
-      | VERB .conj  -- AI 层级原文：动词短语｜在自己参加的生产、工作和社会活动中，协助宪法和法律的实施
-        | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜在自己参加的生产、工作和社会活动中
+      | VERB .conj
+        | ADP .adjunction
           | ADP "在", { explanation := "引出协助实施行为的活动范围。", value := .term publicDuty.participation }
-          | NOUN  -- AI 层级原文：名词短语｜自己参加的生产、工作和社会活动中
-            | VERB .adjunction  -- AI 层级原文：动词短语·修饰｜自己参加的
+          | NOUN
+            | VERB .adjunction
               | PRON "自己" =>
                   model self : ObjectId := ⟨"cn.constitution.art76.self"⟩ =>
                     { explanation := "活动须是该代表本人参加的。" }
@@ -59,7 +57,7 @@ formalized_article article76
                   model participation : ObjectId := ⟨"cn.constitution.art76.participation"⟩ =>
                     { explanation := "针对本次活动核对代表自身的参与。" }
               | PART "的", { explanation := "后列三类活动均限本人参加。", value := .term publicDuty.participation }
-            | NOUN as activities  -- AI 层级原文：名词短语｜生产、工作和社会活动
+            | NOUN as activities
               | NOUN "生产" =>
                   model production : ObjectId := ⟨"cn.constitution.art76.production"⟩ =>
                     { explanation := "第一类活动。" }
@@ -76,8 +74,8 @@ formalized_article article76
         | VERB "协助" =>
             model assist : ObjectId := ⟨"cn.constitution.art76.assist"⟩ =>
               { explanation := "协助宪法和法律的实施。" }
-        | NOUN  -- AI 层级原文：名词短语｜宪法和法律的实施
-          | NOUN .adjunction as implementationBasis  -- AI 层级原文：名词短语·修饰｜宪法和法律
+        | NOUN
+          | NOUN .adjunction as implementationBasis
             | NOUN "宪法" =>
                 use_term constitutionalSupremacy.constitutionTerm as applicableConstitution =>
                   { explanation := "沿用第五条的宪法。" }
@@ -92,19 +90,18 @@ formalized_article article76
 
     | PUNCT "。"
   | S publicContact source 76 "2"
-    -- AI 层级原文：句子｜全国人民代表大会代表应当同原选举单位和人民保持密切的联系，听取和反映人民的意见和要求，努力为人民服务。
-    | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会代表
+    | NOUN
       | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as contactCongress =>
           { explanation := "沿用第二条的全国人民代表大会。" }
       | NOUN "代表" =>
           use_term composition.deputyTerm as contactDeputy =>
             { explanation := "沿用第五十九条的全国人大代表。" }
-    | VERB  -- AI 层级原文：动词短语｜应当同原选举单位和人民保持密切的联系，听取和反映人民的意见和要求，努力为人民服务
+    | VERB
       | ADV "应当" => model dutyKind : NKind := .duty => { explanation := "规定代表联系、听取、反映与服务义务。" }
-      | VERB  -- AI 层级原文：动词短语｜同原选举单位和人民保持密切的联系
-        | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜同原选举单位和人民
+      | VERB
+        | ADP .adjunction
           | ADP "同", { explanation := "引出联系的两个对象。", value := .term publicContact.contacts }
-          | NOUN as contacts  -- AI 层级原文：名词短语｜原选举单位和人民
+          | NOUN as contacts
             | NOUN "原选举单位" export_term electingUnitTerm =>
                 model electingUnit : ObjectId := ⟨"cn.constitution.art76.electingUnit"⟩ =>
                   { explanation := "指选出本代表的原单位，须查代表与单位的关系。" }
@@ -115,7 +112,7 @@ formalized_article article76
         | VERB "保持" =>
             model maintain : ObjectId := ⟨"cn.constitution.art76.maintain"⟩ =>
               { explanation := "保持联系。" }
-        | NOUN  -- AI 层级原文：名词短语｜密切的联系
+        | NOUN
           | ADJ "密切" .amod =>
               model close : ObjectId := ⟨"cn.constitution.art76.close"⟩ =>
                 { explanation := "联系须达到密切的程度。" }
@@ -124,8 +121,8 @@ formalized_article article76
               model contactRelation : ObjectId := ⟨"cn.constitution.art76.contactRelation"⟩ =>
                 { explanation := "两类对象共用的联系义务。" }
       | PUNCT "，"
-      | VERB .conj  -- AI 层级原文：动词短语｜听取和反映人民的意见和要求
-        | VERB as responseActions  -- AI 层级原文：动词短语｜听取和反映
+      | VERB .conj
+        | VERB as responseActions
           | VERB "听取" =>
               model hear : ObjectId := ⟨"cn.constitution.art76.hear"⟩ =>
                 { explanation := "听取人民的意见和要求。" }
@@ -133,13 +130,13 @@ formalized_article article76
           | VERB "反映" =>
               model reflect : ObjectId := ⟨"cn.constitution.art76.reflect"⟩ =>
                 { explanation := "反映人民的意见和要求。" }
-        | NOUN  -- AI 层级原文：名词短语｜人民的意见和要求
-          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜人民的
+        | NOUN
+          | NOUN .adjunction
             | NOUN "人民" =>
                 model sourcePeople := publicContact.peopleContact =>
                   { explanation := "意见和要求均来自人民。" }
             | PART "的", { explanation := "限定意见和要求的来源。", value := .term publicContact.sourcePeople }
-          | NOUN as feedback  -- AI 层级原文：名词短语｜意见和要求
+          | NOUN as feedback
             | NOUN "意见" =>
                 model views : ObjectId := ⟨"cn.constitution.art76.views"⟩ =>
                   { explanation := "听取和反映的第一类内容。" }
@@ -148,11 +145,11 @@ formalized_article article76
                 model requests : ObjectId := ⟨"cn.constitution.art76.requests"⟩ =>
                   { explanation := "听取和反映的第二类内容。" }
       | PUNCT "，"
-      | VERB .conj  -- AI 层级原文：动词短语｜努力为人民服务
+      | VERB .conj
         | ADV "努力" =>
             model effort : ObjectId := ⟨"cn.constitution.art76.effort"⟩ =>
               { explanation := "规定努力的行为要求。" }
-        | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜为人民
+        | ADP .adjunction
           | ADP "为", { explanation := "引出服务对象。", value := .term publicContact.beneficiaries }
           | NOUN "人民" => model beneficiaries := publicContact.peopleContact => { explanation := "人民是服务对象。" }
         | VERB "服务" =>

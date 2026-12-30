@@ -12,18 +12,18 @@ open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 formalized_article article82
   retained_from .enacted1982
   where
-  | S assistance source 82 "1"  -- AI 层级原文：句子｜中华人民共和国副主席协助主席工作。
-    | NOUN .nsubj  -- AI 层级原文：名词短语｜中华人民共和国副主席
+  | S assistance source 82 "1"
+    | NOUN .nsubj
       | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as viceState =>
           { explanation := "限定中华人民共和国。" }
       | NOUN "副主席" =>
           model vice := election.electVicePresident =>
             { explanation := "沿用第七十九条的国家职务。" }
-    | VERB model dutyKind : NKind := .duty  -- AI 层级原文：动词短语｜协助主席工作
+    | VERB model dutyKind : NKind := .duty
       | VERB "协助" =>
           model assist : ObjectId := ⟨"cn.constitution.art82.assist"⟩ =>
             { explanation := "副主席具有协助主席工作的职责。" }
-      | S .ccomp  -- AI 层级原文：动词短语｜主席工作
+      | S .ccomp
         | NOUN "主席" .nsubj =>
             model principal := election.electPresident =>
               { explanation := "沿用第七十九条的国家职务。" }
@@ -33,7 +33,6 @@ formalized_article article82
 
     | PUNCT "。"
   | S delegation source 82 "2"
-    -- AI 层级原文：句子｜中华人民共和国副主席受主席的委托，可以代行主席的部分职权。
     | NOUN .nsubj
       | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as viceState =>
           { explanation := "限定中华人民共和国。" }

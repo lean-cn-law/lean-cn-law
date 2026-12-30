@@ -15,10 +15,10 @@ open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 formalized_article article38
   retained_from .enacted1982
   where
-  | S dignityInviolable source 38 "1"  -- AI 层级原文：句子｜中华人民共和国公民的人格尊严不受侵犯。
-    | NOUN .nsubj  -- AI 层级原文：名词短语｜中华人民共和国公民的人格尊严
-      | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜中华人民共和国公民的
-        | NOUN condition citizenship  -- AI 层级原文：名词短语｜中华人民共和国公民
+  | S dignityInviolable source 38 "1"
+    | NOUN .nsubj
+      | NOUN .adjunction .nmod
+        | NOUN condition citizenship
           | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as country =>
               { explanation := "公民身份所属国家。" }
           | NOUN "公民" =>
@@ -26,14 +26,14 @@ formalized_article article38
                 model citizenship := protectListedOwnership.citizen =>
                   { explanation := "沿用第三十三条第一款的公民认定。" }
         | PART "的", { explanation := "公民是人格尊严的享有者。", value := .term dignityInviolable.citizenship }
-      | NOUN export_term personalityDignityTerm  -- AI 层级原文：名词短语｜人格尊严
+      | NOUN export_term personalityDignityTerm
         | NOUN "人格" .compound =>
             model personality : ObjectId := ⟨"cn.constitution.art38.personality"⟩ =>
               { explanation := "限定为人的人格，不是第五条社会主义法制的尊严。" }
         | NOUN "尊严" =>
             model dignity : ObjectId := ⟨"cn.constitution.art38.personalityDignity"⟩ =>
               { explanation := "此处指公民的人格尊严，不把它缩成第二句的三种行为。" }
-    | VERB  -- AI 层级原文：动词短语｜不受侵犯
+    | VERB
       | ADV "不" => model polarity : SourceOperation := .negation =>
           { explanation := "否定侵犯，确认权利。" }
       | AUX "受" .aux => model rightModality : NKind := .right =>
@@ -41,28 +41,28 @@ formalized_article article38
       | VERB "侵犯", { explanation := "被否定的侵犯行为。" }
     | PUNCT "。"
 
-  | S prohibitedDignityActs source 38 "1"  -- AI 层级原文：句子｜禁止用任何方法对公民进行侮辱、诽谤和诬告陷害。
+  | S prohibitedDignityActs source 38 "1"
     | VERB "禁止" =>
         model banModality : NKind := .prohibition =>
           { explanation := "禁止下列行为，不从本句推出具体处罚。" }
-    | VERB  -- AI 层级原文：动词短语｜用任何方法对公民进行侮辱、诽谤和诬告陷害
-      | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜用任何方法
+    | VERB
+      | ADP .adjunction .obl
         | ADP "用" => model methodRole : ArgumentStructure.ThetaRole := .instrument => { explanation := "引出施行方式。" }
-        | NOUN .obl  -- AI 层级原文：名词短语｜任何方法
+        | NOUN .obl
           | DET "任何" =>
               model allMethods : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                 { explanation := "任一手段都在规范范围内；手段未查明不阻断已证行为。" }
           | NOUN "方法" =>
               model means : ObjectId := ⟨"cn.constitution.art38.means"⟩ =>
                 { explanation := "三项行为共同的手段维度，不是第四种行为。" }
-      | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜对公民
+      | ADP .adjunction .obl
         | ADP "对" => model targetRole : ArgumentStructure.ThetaRole := .theme => { explanation := "引出行为对象。" }
         | NOUN "公民" .obl =>
             use_term protectListedOwnership.citizenTerm =>
               model targetCitizenship := defineCitizenship.citizenClass =>
                 { explanation := "三项行为共同的对象是公民；所核身份是被针对者，而非行为人。" }
       | VERB "进行", { explanation := "三种行为均须针对同一公民，不另设第四种行为。" }
-      | NOUN .obj as acts  -- AI 层级原文：名词短语｜侮辱、诽谤和诬告陷害
+      | NOUN .obj as acts
         | VERB "侮辱" =>
             model insult : ObjectId := ⟨"cn.constitution.art38.insult"⟩ =>
               { explanation := "独立禁止项；具体事实是否构成侮辱须另有证据。" }

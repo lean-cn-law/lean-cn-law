@@ -17,25 +17,23 @@ formalized_article article35
   retained_from .enacted1982
   where
   | S politicalFreedoms source 35 "1"
-    -- AI 层级原文：句子｜中华人民共和国公民有言论、出版、集会、结社、游行、示威的自由。
-    | NOUN .nsubj condition citizen  -- AI 层级原文：名词短语｜中华人民共和国公民
+    | NOUN .nsubj condition citizen
       | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as country =>
           { explanation := "限定公民身份所属国家。" }
       | NOUN "公民" =>
           use_term protectListedOwnership.citizenTerm =>
             model citizen := protectListedOwnership.citizen =>
               { explanation := "六项自由的共同适用主体；不把特定活动的参加者当作公民的定义。" }
-    | VERB  -- AI 层级原文：动词短语｜有言论、出版、集会、结社、游行、示威的自由
+    | VERB
       | VERB "有" =>
           model entitlementAscription : NormativeAscription := .ascribes =>
             { explanation := "连接公民主体与六项自由，不等于已实际行使某项自由。" }
       | NOUN .obj export_term speechFreedomTerm ["言论", "自由"] export_term publicationFreedomTerm ["出版", "自由"]
-        -- AI 层级原文：名词短语｜言论、出版、集会、结社、游行、示威的自由
         export_term assemblyFreedomTerm ["集会", "自由"]
         export_term associationFreedomTerm ["结社", "自由"]
         export_term processionFreedomTerm ["游行", "自由"]
         export_term demonstrationFreedomTerm ["示威", "自由"]
-        | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜言论、出版、集会、结社、游行、示威的
+        | VERB .adjunction .acl
           | NOUN "言论" export_term speechTerm =>
               model speech : ObjectId := ⟨"cn.constitution.art35.speech"⟩ =>
                 model speechRight : PositionId := ⟨"cn.constitution.art35.freedomOfSpeech"⟩ =>

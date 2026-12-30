@@ -12,17 +12,17 @@ open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 formalized_article article77
   retained_from .enacted1982
   where
-  | S supervision source 77 "1"  -- AI 层级原文：句子｜全国人民代表大会代表受原选举单位的监督。
-    | NOUN .nsubj  -- AI 层级原文：名词短语｜全国人民代表大会代表
+  | S supervision source 77 "1"
+    | NOUN .nsubj
       | PROPN "全国人民代表大会" .nmod => use_term powerOrgans.npcTerm as statusCongress =>
           { explanation := "沿用第二条的全国人民代表大会。" }
       | NOUN "代表" =>
           use_term composition.deputyTerm as statusDeputy =>
             { explanation := "沿用第五十九条的全国人大代表。" }
-    | VERB model supervisionDuty : NKind := .duty  -- AI 层级原文：动词短语｜受原选举单位的监督
+    | VERB model supervisionDuty : NKind := .duty
       | VERB "受", { explanation := "确立代表与原选举单位的监督关系。" }
-      | NOUN .obj  -- AI 层级原文：名词短语｜原选举单位的监督
-        | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜原选举单位的
+      | NOUN .obj
+        | NOUN .adjunction .nmod
           | NOUN "原选举单位" =>
               use_term publicContact.electingUnitTerm as originalUnit =>
                 { explanation := "复用代表联系的原选举单位。" }
@@ -32,15 +32,15 @@ formalized_article article77
               { explanation := "监督为关系，须核本代表和原单位。" }
 
     | PUNCT "。"
-  | S recallPower source 77 "1"  -- AI 层级原文：句子｜原选举单位有权依照法律规定的程序罢免本单位选出的代表。
+  | S recallPower source 77 "1"
     | NOUN "原选举单位" .nsubj => use_term publicContact.electingUnitTerm as elector => { explanation := "同一选举单位关系。" }
-    | VERB  -- AI 层级原文：动词短语｜有权依照法律规定的程序罢免本单位选出的代表
+    | VERB
       | VERB "有" .compound, { explanation := "引出有条件的法定权限。" }
       | NOUN "权" .aux => model powerKind : NKind := .power => { explanation := "法定罢免职权。" }
-      | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜依照法律规定的程序
+      | ADP .adjunction .obl
         | ADP "依照", { explanation := "引出本次罢免程序的法律依据。" }
-        | NOUN .obl  -- AI 层级原文：名词短语｜法律规定的程序
-          | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜法律规定的
+        | NOUN .obl
+          | VERB .adjunction .acl
             | NOUN "法律" .nsubj =>
                 use_term constitutionalSupremacy.nationalLawTerm as statute =>
                   { explanation := "沿用第五条的法律类别。" }
@@ -54,8 +54,8 @@ formalized_article article77
       | VERB "罢免" =>
           model remove : ObjectId := ⟨"cn.constitution.art77.remove"⟩ =>
             { explanation := "罢免行为独立于监督。" }
-      | NOUN .obj  -- AI 层级原文：名词短语｜本单位选出的代表
-        | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜本单位选出的
+      | NOUN .obj
+        | VERB .adjunction .acl
           | NOUN "本单位" .nsubj => model thisUnit := recallPower.elector => { explanation := "回指提出罢免的原选举单位。" }
           | VERB "选出" =>
               model elect : ObjectId := ⟨"cn.constitution.art77.elect"⟩ =>

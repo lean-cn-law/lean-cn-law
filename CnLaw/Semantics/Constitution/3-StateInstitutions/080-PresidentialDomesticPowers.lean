@@ -14,23 +14,20 @@ formalized_article article80
   source 80
   where
   | S domestic source "1"
-    -- AI 层级原文：句子｜中华人民共和国主席根据全国人民代表大会的决定和全国人民代表大会常务委员会的决定，公布法律，任免国务院总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长，授予国家的勋章和荣誉称号，发布特赦令，发布戒严令，宣布战争状态，发布动员令。
       -- 国家主席根据有权机关决定实施所列行为。；实际决定和决定权限各自独立查证。
-    | NOUN .nsubj  -- AI 层级原文：名词短语｜中华人民共和国主席
+    | NOUN .nsubj
       | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as country =>
           { explanation := "限定国家主席职务所属国家。" }
       | NOUN "主席" =>
           model headOfState := election.electPresident =>
             { explanation := "复用第七十九条的国家主席职务。" }
     | VERB model powerKind : NKind := .power
-      -- AI 层级原文：动词短语｜根据全国人民代表大会的决定和全国人民代表大会常务委员会的决定，公布法律，任免国务院总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长，授予国家的勋章和荣誉称号，发布特赦令，发布戒严令，宣布战争状态，发布动员令
-      | ADP .adjunction .advmod  -- AI 层级原文：介词短语·修饰｜根据全国人民代表大会的决定和全国人民代表大会常务委员会的决定
+      | ADP .adjunction .advmod
         , { description := "各列举行为共用实际决定依据。", adjunctDistribution := .distributive }
         | ADP "根据", { explanation := "引出实际决定依据。" }
         | NOUN .obl
-          -- AI 层级原文：名词短语｜全国人民代表大会的决定和全国人民代表大会常务委员会的决定
-          | NOUN  -- AI 层级原文：名词短语｜全国人民代表大会的决定
-            | PROPN .adjunction .nmod  -- AI 层级原文：专名短语·修饰｜全国人民代表大会的
+          | NOUN
+            | PROPN .adjunction .nmod
               | PROPN "全国人民代表大会" => use_term powerOrgans.npcTerm as congressDecisionBody =>
                   { explanation := "沿用第二条的全国人民代表大会。" }
               | PART "的" .case, { explanation := "规定该决定所属全国人大。" }
@@ -39,8 +36,8 @@ formalized_article article80
                   { explanation := "具体决定及权限须核对。" }
           | CCONJ "和",
               { explanation := "两机关按各自职权作出决定。" }
-          | NOUN .conj  -- AI 层级原文：名词短语｜全国人民代表大会常务委员会的决定
-            | PROPN .adjunction .nmod  -- AI 层级原文：专名短语·修饰｜全国人民代表大会常务委员会的
+          | NOUN .conj
+            | PROPN .adjunction .nmod
               | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as committeeDecisionBody =>
                   { explanation := "沿用第五十七条的全国人大常委会。" }
               | PART "的" .case, { explanation := "规定该决定属于全国人大常委会。" }
@@ -48,7 +45,7 @@ formalized_article article80
                 { explanation := "复指作为依据的决定。" }
       | PUNCT "，"
       | VERB as decisionFrames
-        | VERB  -- AI 层级原文：动词短语｜公布法律
+        | VERB
           | VERB "公布" =>
               model promulgation : ObjectId := ⟨"cn.presidency.action.promulgate"⟩ =>
                 { explanation := "公布法律与决定法律内容为不同动作。" }
@@ -56,19 +53,18 @@ formalized_article article80
               use_term constitutionalSupremacy.nationalLawTerm as legalDocument =>
                 { explanation := "沿用第五条的法律类别。" }
         | PUNCT "，"
-        | VERB .conj  -- AI 层级原文：动词短语｜任免国务院总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长
+        | VERB .conj
           | VERB "任免" =>
               model appointment : ObjectId := ⟨"cn.presidency.action.appointOrRemove"⟩ =>
                 { explanation := "限于条文所列国务院职务。" }
-          | NOUN .obj  -- AI 层级原文：名词短语｜国务院总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长
-            | PROPN .adjunction .nmod  -- AI 层级原文：专名短语·修饰｜国务院
+          | NOUN .obj
+            | PROPN .adjunction .nmod
               , { description := "国务院共同限定所列每一职务。", adjunctDistribution := .distributive }
               | PROPN "国务院" =>
                   model cabinetInstitution :=
                     CnLaw.Semantics.Constitution.StateInstitution.powers.premierInstitution =>
                     { explanation := "国务院限定整组任免职务。" }
             | NOUN
-              -- AI 层级原文：名词短语｜总理、副总理、国务委员、各部部长、各委员会主任、审计长、秘书长
               | NOUN "总理" =>
                   model premierPost : ObjectId := ⟨"cn.office.premier"⟩ =>
                     { explanation := "任免明确列举的国务院职务。" }
@@ -97,12 +93,12 @@ formalized_article article80
                   model secretaryGeneralPost : ObjectId := ⟨"cn.office.secretaryGeneral"⟩ =>
                     { explanation := "任免明确列举的国务院职务。" }
         | PUNCT "，"
-        | VERB .conj  -- AI 层级原文：动词短语｜授予国家的勋章和荣誉称号
+        | VERB .conj
           | VERB "授予" =>
               model award : ObjectId := ⟨"cn.presidency.action.awardHonor"⟩ =>
                 { explanation := "执行相应的授勋或荣誉决定。" }
-          | NOUN .obj  -- AI 层级原文：名词短语｜国家的勋章和荣誉称号
-            | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜国家的
+          | NOUN .obj
+            | NOUN .adjunction .nmod
               , { description := "国家分别限定勋章和荣誉称号。", adjunctDistribution := .distributive }
               | NOUN "国家" =>
                   model awardCountry := stateNature.subject =>
@@ -117,7 +113,7 @@ formalized_article article80
                 model honoraryTitle : ObjectId := ⟨"cn.constitution.art80.honoraryTitle"⟩ =>
                   { explanation := "第二类授予对象。" }
         | PUNCT "，"
-        | VERB .conj  -- AI 层级原文：动词短语｜发布特赦令
+        | VERB .conj
           | VERB "发布" =>
               model pardon : ObjectId := ⟨"cn.presidency.action.issuePardon"⟩ =>
                 { explanation := "发布特赦令。" }
@@ -125,25 +121,25 @@ formalized_article article80
               model pardonOrder : ObjectId := ⟨"cn.constitution.art80.pardonOrder"⟩ =>
                 { explanation := "本项行为的对象。" }
         | PUNCT "，"
-        | VERB .conj through .amended1999  -- AI 层级原文：动词短语｜发布戒严令
+        | VERB .conj through .amended1999
           | VERB "发布" =>
               model martial : ObjectId := ⟨"cn.presidency.action.publishMartialLaw"⟩ =>
                 { explanation := "2004年修改前发布戒严令。" }
           | NOUN "戒严令" .obj =>
               model martialOrder : ObjectId := ⟨"cn.constitution.art80.martialOrder"⟩ =>
                 { explanation := "旧版明确列举的戒严令。" }
-        | VERB .conj retained_from .amended2004  -- AI 层级原文：动词短语｜宣布进入紧急状态
+        | VERB .conj retained_from .amended2004
           | VERB "宣布" =>
               model emergency : ObjectId := ⟨"cn.presidency.action.announceEmergency"⟩ =>
                 { explanation := "2004年修改起宣布进入紧急状态。" }
-          | S .ccomp  -- AI 层级原文：从句｜进入紧急状态
+          | S .ccomp
             | VERB "进入" => model enterStatus : ObjectId := ⟨"cn.action.enterStatus"⟩ =>
                 { explanation := "宣布所指为进入该状态，与宣布本身区分。" }
             | NOUN "紧急状态" .obj =>
                 model emergencyStatus : ObjectId := ⟨"cn.constitution.art80.emergencyStatus"⟩ =>
                   { explanation := "新版替代戒严令的状态。" }
         | PUNCT "，"
-        | VERB .conj  -- AI 层级原文：动词短语｜宣布战争状态
+        | VERB .conj
           | VERB "宣布" =>
               model war : ObjectId := ⟨"cn.presidency.action.announceWarState"⟩ =>
                 { explanation := "根据适用的战争状态决定宣布。" }
@@ -151,7 +147,7 @@ formalized_article article80
               model warState : ObjectId := ⟨"cn.constitution.art80.warState"⟩ =>
                 { explanation := "区别于一般国防行为。" }
         | PUNCT "，"
-        | VERB .conj  -- AI 层级原文：动词短语｜发布动员令
+        | VERB .conj
           | VERB "发布" =>
               model mobilize : ObjectId := ⟨"cn.presidency.action.issueMobilization"⟩ =>
                 { explanation := "依有权机关的动员决定发布命令。" }

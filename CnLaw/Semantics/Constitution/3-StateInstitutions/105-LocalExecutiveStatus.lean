@@ -11,14 +11,13 @@ formalized_article article105
   where
 
   | S localExecutive source "1"
-    -- AI 层级原文：句子｜地方各级人民政府是地方各级国家权力机关的执行机关，是地方各级国家行政机关。
     | NOUN "地方各级人民政府" =>
         use_term localOrganization.localGovernmentTerm as government =>
           { explanation := "两处判断共用地方政府主体。" }
-    | VERB  -- AI 层级原文：动词短语｜是地方各级国家权力机关的执行机关
+    | VERB
       | VERB "是" => model statusKind := (.definition : NKind) => { explanation := "第一项说明执行关系。" }
-      | NOUN  -- AI 层级原文：名词短语｜地方各级国家权力机关的执行机关
-        | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜地方各级国家权力机关的
+      | NOUN
+        | NOUN .adjunction
           | NOUN "地方各级" =>
               use_term powerOrgans.localLevelsTerm as levels =>
                   { explanation := "不含中央机关。" }
@@ -32,9 +31,9 @@ formalized_article article105
             model executive := identity.executive =>
               { explanation := "复用执行关系，不移入最高层级。" }
     | PUNCT "，"
-    | VERB .conj  -- AI 层级原文：动词短语｜是地方各级国家行政机关
+    | VERB .conj
       | VERB "是" => model classification := localExecutive.statusKind => { explanation := "第二项说明行政机关类别。" }
-      | NOUN  -- AI 层级原文：名词短语｜地方各级国家行政机关
+      | NOUN
         | NOUN "地方各级" .nmod =>
             use_term powerOrgans.localLevelsTerm as scope =>
                 { explanation := "地方层级，不表示最高地位。" }
@@ -44,17 +43,16 @@ formalized_article article105
     | PUNCT "。"
 
   | S executiveResponsibility source "2"
-    -- AI 层级原文：句子｜地方各级人民政府实行省长、市长、县长、区长、乡长、镇长负责制。
     | NOUN "地方各级人民政府" .nsubj =>
         use_term localOrganization.localGovernmentTerm =>
           model actor := localExecutive.government =>
             { explanation := "各级政府分别适用。" }
-    | VERB  -- AI 层级原文：动词短语｜实行省长、市长、县长、区长、乡长、镇长负责制
+    | VERB
       | VERB "实行" =>
           model practice := councilResponsibility.practice =>
             { explanation := "制度规定不证明个人已任职。" }
-      | NOUN .obj  -- AI 层级原文：名词短语｜省长、市长、县长、区长、乡长、镇长负责制
-        | NOUN .nmod as heads  -- AI 层级原文：名词短语｜省长、市长、县长、区长、乡长、镇长
+      | NOUN .obj
+        | NOUN .nmod as heads
           | NOUN "省长" =>
               model provinceHead := executiveHeads.provinceHead =>
                 { explanation := "复用第一百零一条的省长职务，未列副职。" }

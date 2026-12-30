@@ -14,15 +14,15 @@ open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 formalized_article article2
   retained_from .enacted1982
   where
-  | S popularSovereignty source 2 "1"  -- AI 层级原文：句子｜中华人民共和国的一切权力属于人民。
-    | NOUN  -- AI 层级原文：名词短语｜中华人民共和国的一切权力
-      | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜中华人民共和国的
+  | S popularSovereignty source 2 "1"
+    | NOUN
+      | NOUN .adjunction
         | PROPN "中华人民共和国" =>
             use_term stateNature.prcTerm as state =>
                   { explanation := "复用第一条对中华人民共和国的组织标识；这里只标识权力归属所系的国家。"
                     scopeFacets := [⟨"主体", "只标识同一国家，不另认定成立、存续或其具体职权。"⟩] }
         | PART "的"
-      | NOUN export_term allPowerTerm  -- AI 层级原文：名词短语｜一切权力
+      | NOUN export_term allPowerTerm
         | DET "一切" =>
             model quantifier : CnLaw.LegalModel.ScopeQuantifier := .universal =>
               { explanation := "「一切」限定权力归属的全称范围，不是逐项列举具体职权。"
@@ -32,7 +32,7 @@ formalized_article article2
               ⟨"cn.constitution.allPower"⟩ =>
                 { explanation := "「一切权力」是本款归属原则的对象总体，不列举某一项具体职权。"
                   scopeFacets := [⟨"对象范围", "具体机关如何取得并行使职权，须依宪法其他条文及法律另核。"⟩] }
-    | VERB model modality : CnLaw.NKind := .purpose  -- AI 层级原文：动词短语｜属于人民
+    | VERB model modality : CnLaw.NKind := .purpose
       | VERB "属于" =>
           model relation : CnLaw.Objects.ObjectId :=
             ⟨"cn.constitution.art2.belongsToPeople"⟩ =>
@@ -47,10 +47,9 @@ formalized_article article2
     | PUNCT "。"
 
   | S powerOrgans source 2 "2"
-    -- AI 层级原文：句子｜人民行使国家权力的机关是全国人民代表大会和地方各级人民代表大会。
-    | NOUN .nsubj as exercise  -- AI 层级原文：名词短语｜人民行使国家权力的机关
+    | NOUN .nsubj as exercise
       , { description := "「人民行使国家权力的」限定中心词「机关」；「人民」是行使的主语，「国家权力」是行使的对象。" }
-      | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜人民行使国家权力的
+      | VERB .adjunction .acl
         | NOUN "人民" .nsubj =>
             use_term popularSovereignty.peopleTerm as actor =>
                 { explanation := "本款「人民」沿用前款同一政治主体身份，不另设人民或公民名单。"
@@ -60,7 +59,7 @@ formalized_article article2
               ⟨"cn.constitution.art2.exerciseStatePower"⟩ =>
                 { explanation := "「行使」在本款指通过机关行使国家权力，与第三款一般管理公共事务的动作分开。"
                   scopeFacets := [⟨"动作范围", "只界定本款所称的权力行使关系，不单独证明具体权限或程序。"⟩] }
-        | NOUN .obj export_term statePowerTerm  -- AI 层级原文：名词短语｜国家权力
+        | NOUN .obj export_term statePowerTerm
           | NOUN "国家" .compound =>
               model powerState := stateNature.subject =>
                 { explanation := "国家限定权力的归属范围，不是本款行使动作的主体。" }
@@ -78,7 +77,7 @@ formalized_article article2
     | VERB "是" =>
         model identification : NKind := .definition =>
           { explanation := "列明两类行使机关，不授予个案权限。" }
-    | NOUN .obj as organs  -- AI 层级原文：名词短语｜全国人民代表大会和地方各级人民代表大会
+    | NOUN .obj as organs
       | PROPN "全国人民代表大会" export_term npcTerm =>
           model npc : CnLaw.Objects.ObjectId :=
             ⟨"cn-npc"⟩ =>
@@ -86,12 +85,12 @@ formalized_article article2
               scopeFacets := [⟨"机关身份", "只引用既有机关标识，不在此核查某一届组成或现实记录。"⟩] }
       | CCONJ "和"
       | NOUN .conj export_term localCongressTerm model localCongress : CnLaw.Objects.ObjectRef :=
-          (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩)  -- AI 层级原文：名词短语｜地方各级人民代表大会
-        | NOUN .adjunction export_term localLevelsTerm  -- AI 层级原文：名词短语·修饰｜地方各级
+          (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩)
+        | NOUN .adjunction export_term localLevelsTerm
           | NOUN "地方" export_term localLevelTerm =>
               model localLevel : CnLaw.Objects.ObjectId := ⟨"cn.constitution.localLevel"⟩ =>
                 { explanation := "相对于中央的地方层级；本节点不指一个具名地区，也不枚举具体行政层级。" }
-          | NOUN  -- AI 层级原文：名词短语｜各级
+          | NOUN
             | DET "各" =>
                 model levelQuantifier : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                   { explanation := "覆盖相关的各个层级，不由这个量词枚举层级。" }
@@ -107,16 +106,15 @@ formalized_article article2
     | PUNCT "。"
 
   | S publicManagement source 2 "3"
-    -- AI 层级原文：句子｜人民依照法律规定，通过各种途径和形式，管理国家事务，管理经济和文化事业，管理社会事务。
     | NOUN "人民" .nsubj =>
         use_term popularSovereignty.peopleTerm as actor =>
             { explanation := "本款「人民」沿用第一款同一政治主体身份。"
               scopeFacets := [⟨"主体范围", "与第一款同一人民；本款不把它缩减为任何单一机关或个人。"⟩] }
-    | VERB model management := NKind.right  -- AI 层级原文：动词短语｜依照法律规定，通过各种途径和形式，管理国家事务，管理经济和文化事业，管理社会事务
-      | ADP .adjunction .obl condition legalBasis  -- AI 层级原文：介词短语·修饰｜依照法律规定
+    | VERB model management := NKind.right
+      | ADP .adjunction .obl condition legalBasis
         , { description := "以法律规定为依据。", adjunctDistribution := .distributive }
         | ADP "依照" , { explanation := "引出三个管理分支共同适用的法律依据。具体适用方式须另有解释依据，不由「依照」推定类推或授权。" }
-        | NOUN .obl  -- AI 层级原文：名词短语｜法律规定
+        | NOUN .obl
           | NOUN "法律" .compound =>
               model statute : ObjectId := ⟨"cn.constitution.art2.statute"⟩ =>
                 { explanation := "法律限定具体规定的来源，不把任意文件作为法律。" }
@@ -126,15 +124,15 @@ formalized_article article2
                   { explanation := "此处按名词性「规定」理解。「法律规定了什么」也可能省略宾语，具体依据与程序须另查适用法律。"
                     scopeFacets := [⟨"适用条件", "人民管理事务须依照法律规定，不能由本句直接推出无法律依据的授权或权利。"⟩] }
       | PUNCT "，" .punct
-      | ADP .adjunction .obl condition channels  -- AI 层级原文：介词短语·修饰｜通过各种途径和形式
+      | ADP .adjunction .obl condition channels
         , { description := "说明管理采用的途径和形式。", adjunctDistribution := .distributive }
         | ADP "通过" , { explanation := "引出管理活动的实际途径和形式，不把原文的开放范围当成已给证据。" }
-        | NOUN .obl  -- AI 层级原文：名词短语｜各种途径和形式
+        | NOUN .obl
           , { description := "「各种」限定并列的「途径和形式」；该短语整体是「通过」的宾语。" }
           | DET "各种" =>
               model openMeansScope : ObjectId := ⟨"cn.constitution.art2.openMeansScope"⟩ =>
                 { explanation := "「各种」未穷举途径和形式。核查具体管理行为时，法律依据须适用于所采用的方式。" }
-          | NOUN  -- AI 层级原文：名词短语｜途径和形式
+          | NOUN
             | NOUN "途径" =>
                 model channel : ObjectId := ⟨"cn.constitution.art2.channel"⟩ =>
                   { explanation := "表示人民参与管理的途径，不替代法律依据。" }
@@ -145,14 +143,14 @@ formalized_article article2
                     { explanation := "「各种途径和形式」是开放的方式限定，不是一份穷尽清单，也不豁免「依照法律规定」。"
                       scopeFacets := [⟨"开放范围", "没有在宪法本款中固定渠道、组织或程序的名单；具体形式由法律规定及个案事实另核。"⟩] }
       | PUNCT "，" .punct
-      | VERB as actions  -- AI 层级原文：动词短语｜管理国家事务，管理经济和文化事业，管理社会事务
-        | VERB  -- AI 层级原文：动词短语｜管理国家事务
+      | VERB as actions
+        | VERB
           | VERB "管理" =>
               model action : CnLaw.Objects.ObjectId :=
                 ⟨"cn.constitution.art2.managePublicAffairs"⟩ =>
                   { explanation := "「管理」在本款是一般公共事务参与和管理，不等同于第二款通过国家权力机关行使国家权力。"
                     scopeFacets := [⟨"动作范围", "本词本身不授予具体职权。"⟩] }
-          | NOUN .obj  -- AI 层级原文：名词短语｜国家事务
+          | NOUN .obj
             , { description := "「国家」限定「事务」；本短语是第一次「管理」的宾语。" }
             | NOUN "国家" .compound =>
                 model stateDomain := stateNature.subject =>
@@ -163,12 +161,11 @@ formalized_article article2
                     { explanation := "「国家事务」是本款第一项管理对象类别，不自行列举具体事项。"
                       scopeFacets := [⟨"事项范围", "具体哪些事项属于国家事务，须依相应法律和实际职权另核。"⟩] }
         | PUNCT "，"
-        | VERB .conj  -- AI 层级原文：动词短语｜管理经济和文化事业
+        | VERB .conj
           | VERB "管理" => model manageEconomy := publicManagement.action => { explanation := "" }
           | NOUN .obj export_term economyAffairs ["经济", "事业"] export_term culturalAffairs ["文化", "事业"]
-            -- AI 层级原文：名词短语｜经济和文化事业
             , { description := "「经济」和「文化」并列，不互相替代，共用「事业」这一词叶。" }
-            | NOUN .adjunction as domains  -- AI 层级原文：名词短语·修饰｜经济和文化
+            | NOUN .adjunction as domains
               | NOUN "经济" =>
                   model economyFacet : ObjectId := ⟨"cn.constitution.art2.economicAffairsFacet"⟩ =>
                     { explanation := "有别于文化方面，共用事业的中心词。" }
@@ -182,9 +179,9 @@ formalized_article article2
                     { explanation := "「经济和文化事业」是本款第二项管理对象类别，不能读成经济权或文化权已获直接授权。"
                       scopeFacets := [⟨"事项范围", "包含经济事业和文化事业两类；具体边界和法定程序另核。"⟩] }
         | PUNCT "，"
-        | VERB .conj  -- AI 层级原文：动词短语｜管理社会事务
+        | VERB .conj
           | VERB "管理" => model manageSociety := publicManagement.action => { explanation := "" }
-          | NOUN .obj  -- AI 层级原文：名词短语｜社会事务
+          | NOUN .obj
             , { description := "「社会事务」是本款第三项管理对象，与「国家事务」「经济和文化事业」并列。" }
             | NOUN "社会" .compound =>
                 model socialFacet : ObjectId := ⟨"cn.constitution.art2.socialAffairsFacet"⟩ =>

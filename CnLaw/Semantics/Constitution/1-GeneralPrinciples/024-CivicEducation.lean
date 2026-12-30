@@ -14,19 +14,17 @@ formalized_article article24
   retained_from .enacted1982
   where
   | S buildCivicCulture source 24 "1"
-    -- AI 层级原文：句子｜国家通过普及理想教育、道德教育、文化教育、纪律和法制教育，通过在城乡不同范围的群众中制定和执行各种守则、公约，加强社会主义精神文明的建设。
     | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "两组建设途径共用主体，不由本款给某团体设立制定罚则的权限。" }
-    | ADP .adjunction .advcl  -- AI 层级原文：介词短语·修饰｜通过普及理想教育、道德教育、文化教育、纪律和法制教育
+    | ADP .adjunction .advcl
       | ADP "通过" => model educationRole : ArgumentStructure.ThetaRole := .instrument =>
           { explanation := "第一组建设途径是普及教育。" }
       | VERB .xcomp
-        -- AI 层级原文：动词短语｜普及理想教育、道德教育、文化教育、纪律和法制教育
         | VERB "普及" =>
             model popularize : ObjectId := ⟨"cn.constitution.art24.promoteCivicTeaching"⟩ =>
               { explanation := "统领五种教育内容，不支配第二组制定执行。" }
-        | NOUN .obj  -- AI 层级原文：名词短语｜理想教育、道德教育、文化教育、纪律和法制教育
-          | NOUN  -- AI 层级原文：名词短语｜理想教育
+        | NOUN .obj
+          | NOUN
             | NOUN "理想" .compound =>
                 model ideals : ObjectId := ⟨"cn.constitution.art24.ideals"⟩ =>
                     { explanation := "所普及教育的不同内容。" }
@@ -34,7 +32,7 @@ formalized_article article24
                 model idealEducation : ObjectId := ⟨"cn.constitution.art24.civicEducation"⟩ =>
                   { explanation := "理想是普及教育的内容，非个人制裁。" }
           | PUNCT "、"
-          | NOUN .conj  -- AI 层级原文：名词短语｜道德教育
+          | NOUN .conj
             | NOUN "道德" .compound =>
                 model ethics : ObjectId := ⟨"cn.constitution.art24.ethics"⟩ =>
                     { explanation := "与理想、文化等教育并列。" }
@@ -42,7 +40,7 @@ formalized_article article24
                 model ethicsEducation := buildCivicCulture.idealEducation =>
                   { explanation := "承接同一教育中心语，道德内容另有绑定。" }
           | PUNCT "、"
-          | NOUN .conj  -- AI 层级原文：名词短语｜文化教育
+          | NOUN .conj
             | NOUN "文化" .compound =>
                 model culture : ObjectId := ⟨"cn.constitution.art24.culture"⟩ =>
                     { explanation := "第一组途径的教育内容，不限定守则制定。" }
@@ -50,8 +48,8 @@ formalized_article article24
                 model culturalEducation := buildCivicCulture.idealEducation =>
                   { explanation := "限定文化教育这一项途径，保持同一教育身份。" }
           | PUNCT "、"
-          | NOUN .conj  -- AI 层级原文：名词短语｜纪律和法制教育
-            | NOUN .adjunction .compound  -- AI 层级原文：名词短语·修饰｜纪律和法制
+          | NOUN .conj
+            | NOUN .adjunction .compound
               | NOUN "纪律" =>
                   model discipline : ObjectId := ⟨"cn.constitution.art24.discipline"⟩ =>
                       { explanation := "与法制共享教育中心语。" }
@@ -64,17 +62,17 @@ formalized_article article24
                   { explanation := "纪律与法制共用的教育中心语。" }
         , { description := "普及教育的实际主体受本句国家主体控制。", controlledSubject := true }
     | PUNCT "，"
-    | ADP .adjunction .advcl  -- AI 层级原文：介词短语·修饰｜通过在城乡不同范围的群众中制定和执行各种守则、公约
+    | ADP .adjunction .advcl
       | ADP "通过" => model communityRole : ArgumentStructure.ThetaRole := .instrument =>
           { explanation := "第二组途径共同受城乡群众范围限定。" }
-      | VERB .xcomp  -- AI 层级原文：动词短语｜在城乡不同范围的群众中制定和执行各种守则、公约
-        | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜在城乡不同范围的群众中
+      | VERB .xcomp
+        | ADP .adjunction .obl
           , { description := "群众范围共同限定制定和执行。", adjunctDistribution := .distributive }
           | ADP "在",
               { explanation := "与中共同限定制定和执行的范围。" }
-          | NOUN .obl  -- AI 层级原文：名词短语｜城乡不同范围的群众
-            | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜城乡不同范围的
-              | NOUN  -- AI 层级原文：名词短语｜城乡不同范围
+          | NOUN .obl
+            | NOUN .adjunction .nmod
+              | NOUN
                 | NOUN "城乡" .nmod =>
                     model urbanRural : ObjectId := ⟨"cn.constitution.art24.urbanRuralApplicability"⟩ =>
                       { explanation := "城乡都在本途径范围内。" }
@@ -89,7 +87,7 @@ formalized_article article24
                 model participants : ObjectId := ⟨"cn.constitution.art24.communityParticipants"⟩ =>
                   { explanation := "制定、执行均在群众中进行。" }
           | ADP "中" .case, { explanation := "与前置词共同限定群众范围。" }
-        | VERB  -- AI 层级原文：动词短语｜制定和执行
+        | VERB
           | VERB "制定" =>
               model enact : ObjectId := ⟨"cn.constitution.art24.enact"⟩ =>
                   { explanation := "制定并不证明已经执行。" }
@@ -97,10 +95,10 @@ formalized_article article24
           | VERB "执行" .conj =>
               model implement : ObjectId := ⟨"cn.constitution.art24.implement"⟩ =>
                   { explanation := "执行不由制定自动推出。" }
-        | NOUN .obj  -- AI 层级原文：名词短语｜各种守则、公约
+        | NOUN .obj
           | DET "各种" .det => model instrumentScope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
               { explanation := "逐类考察守则、公约，不限定数量。" }
-          | NOUN .any  -- AI 层级原文：名词短语｜守则、公约
+          | NOUN .any
             | NOUN "守则" =>
                 model codes : ObjectId := ⟨"cn.constitution.art24.codes"⟩ =>
                     { explanation := "规范对象之一，不从此授予罚则权限。" }
@@ -110,13 +108,13 @@ formalized_article article24
                     { explanation := "与守则分别核对，不等同于法律。" }
         , { description := "城乡群众只限定本组途径；制定执行实际主体受国家主体控制。", controlledSubject := true }
     | PUNCT "，"
-    | VERB model modality : NKind := .duty  -- AI 层级原文：动词短语｜加强社会主义精神文明的建设
+    | VERB model modality : NKind := .duty
       | VERB "加强" =>
           model strengthen : ObjectId := ⟨"cn.constitution.art24.strengthenCivilization"⟩ =>
             { explanation := "两组手段均指向加强建设。" }
-      | NOUN .obj  -- AI 层级原文：名词短语｜社会主义精神文明的建设
-        | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜社会主义精神文明的
-          | NOUN export_term spiritualCivilizationTerm  -- AI 层级原文：名词短语｜社会主义精神文明
+      | NOUN .obj
+        | NOUN .adjunction .nmod
+          | NOUN export_term spiritualCivilizationTerm
             | NOUN "社会主义" .nmod =>
                 model socialistCharacter := stateNature.ideology =>
                   { explanation := "限定精神文明的社会主义性质。" }
@@ -133,18 +131,16 @@ formalized_article article24
     | PUNCT "。"
 
   | S civicAdvocacy source 24 "2"
-    -- AI 层级原文：句子｜国家提倡爱祖国、爱人民、爱劳动、爱科学、爱社会主义的公德，在人民中进行爱国主义、集体主义和国际主义、共产主义的教育，进行辩证唯物主义和历史唯物主义的教育，反对资本主义的、封建主义的和其他的腐朽思想。
       ({ conclusion := "国家提倡公德、开展教育并反对腐朽思想；2018 年在同一句增列核心价值观的倡导。"
          scopeNote := "在人民中就近限定第一组教育；第二组独立取证。反对思想不直接设定个人禁令或制裁。" })
     | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state =>
         { explanation := "本句中的倡导、教育与反对等均为国家政策层面的事项。" }
     | VERB as policies
-      -- AI 层级原文：动词短语｜提倡爱祖国、爱人民、爱劳动、爱科学、爱社会主义的公德，在人民中进行爱国主义、集体主义和国际主义、共产主义的教育，进行辩证唯物主义和历史唯物主义的教育，反对资本主义的、封建主义的和其他的腐朽思想
-      | VERB retained_from .amended2018 as advocacy model advocacyKind : NKind := .purpose  -- AI 层级原文：动词短语｜倡导社会主义核心价值观，
+      | VERB retained_from .amended2018 as advocacy model advocacyKind : NKind := .purpose
         | VERB "倡导" =>
             model advocate : ObjectId := ⟨"cn.constitution.art24.advocateCoreValues"⟩ =>
               { explanation := "2018 年新加的行为，不替换各版共有的提倡公德。" }
-        | NOUN .obj export_term coreValuesTerm  -- AI 层级原文：名词短语｜社会主义核心价值观
+        | NOUN .obj export_term coreValuesTerm
           | NOUN "社会主义" .compound =>
               model valuesIdeology := stateNature.ideology =>
                 { explanation := "限定本句所倡导的价值观。" }
@@ -155,14 +151,14 @@ formalized_article article24
               model coreValues : ObjectId := ⟨"cn.constitution.art24.coreValues"⟩ =>
                   { explanation := "2018 年增加的倡导对象，不是对之前各版的回填。" }
         | PUNCT "，"
-      | VERB .conj as virtue model virtueKind : NKind := .purpose  -- AI 层级原文：动词短语｜提倡爱祖国、爱人民、爱劳动、爱科学、爱社会主义的公德
+      | VERB .conj as virtue model virtueKind : NKind := .purpose
         | VERB "提倡" =>
             model promoteVirtue : ObjectId := ⟨"cn.constitution.art24.promoteCivicVirtue"⟩ =>
               { explanation := "只表示提倡，不施加处罚。" }
-        | NOUN .obj  -- AI 层级原文：名词短语｜爱祖国、爱人民、爱劳动、爱科学、爱社会主义的公德
-          | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜爱祖国、爱人民、爱劳动、爱科学、爱社会主义的
-            | VERB as virtues  -- AI 层级原文：动词短语｜爱祖国、爱人民、爱劳动、爱科学、爱社会主义
-              | VERB  -- AI 层级原文：动词短语｜爱祖国
+        | NOUN .obj
+          | VERB .adjunction .acl
+            | VERB as virtues
+              | VERB
                 | VERB "爱" =>
                     model loveCountry : ObjectId := ⟨"cn.constitution.art24.civicCare"⟩ =>
                       { explanation := "本支公德的行为，指向祖国。" }
@@ -170,7 +166,7 @@ formalized_article article24
                     model homeland : ObjectId := ⟨"cn.constitution.art24.homeland"⟩ =>
                       { explanation := "独立的公德指向。" }
               | PUNCT "、"
-              | VERB .conj  -- AI 层级原文：动词短语｜爱人民
+              | VERB .conj
                 | VERB "爱" =>
                     model lovePeople := civicAdvocacy.loveCountry =>
                       { explanation := "相同词仍须记录本处的对象人民。" }
@@ -178,19 +174,19 @@ formalized_article article24
                     use_term popularSovereignty.peopleTerm as peopleCareTarget =>
                       { explanation := "本支以人民为公德的对象。" }
               | PUNCT "、"
-              | VERB .conj  -- AI 层级原文：动词短语｜爱劳动
+              | VERB .conj
                 | VERB "爱" => model loveWork := civicAdvocacy.loveCountry => { explanation := "作用于本支的劳动。" }
                 | NOUN "劳动" .obj =>
                     model labor : ObjectId := ⟨"cn.constitution.art24.labor"⟩ =>
                       { explanation := "独立于爱科学的对象。" }
               | PUNCT "、"
-              | VERB .conj  -- AI 层级原文：动词短语｜爱科学
+              | VERB .conj
                 | VERB "爱" => model loveScience := civicAdvocacy.loveCountry => { explanation := "作用于本支的科学。" }
                 | NOUN "科学" .obj =>
                     model science : ObjectId := ⟨"cn.constitution.art24.science"⟩ =>
                       { explanation := "本处是提倡爱科学，不是奖励研究成果。" }
               | PUNCT "、"
-              | VERB .conj  -- AI 层级原文：动词短语｜爱社会主义
+              | VERB .conj
                 | VERB "爱" =>
                     model loveSocialism := civicAdvocacy.loveCountry =>
                       { explanation := "作用于本支的社会主义。" }
@@ -202,8 +198,7 @@ formalized_article article24
                   { explanation := "此项是国家提倡的公德，不产生个人制裁。" }
       | PUNCT "，"
       | VERB .conj as teachPublic model publicEducationKind : NKind := .duty
-        -- AI 层级原文：动词短语｜在人民中进行爱国主义、集体主义和国际主义、共产主义的教育
-        | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜在人民中
+        | ADP .adjunction .obl
           | ADP "在" ,
                 { explanation := "引出群众范围，与中配对。" }
           | NOUN "人民" .obl =>
@@ -215,15 +210,14 @@ formalized_article article24
         | VERB "进行" =>
             model publicEducation : ObjectId := ⟨"cn.constitution.art24.publicEducation"⟩ =>
                 { explanation := "在人民中开展本组教育内容。" }
-        | NOUN .obj  -- AI 层级原文：名词短语｜爱国主义、集体主义和国际主义、共产主义的教育
-          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜爱国主义、集体主义和国际主义、共产主义的
+        | NOUN .obj
+          | NOUN .adjunction .nmod
             | NOUN as publicTopics
-              -- AI 层级原文：名词短语｜爱国主义、集体主义和国际主义、共产主义
               | NOUN "爱国主义" =>
                   model patriotism : ObjectId := ⟨"cn.constitution.art24.patriotism"⟩ =>
                       { explanation := "本组教育内容之一，不是个人行为禁令。" }
               | PUNCT "、"
-              | NOUN .conj as pairedTopics  -- AI 层级原文：名词短语｜集体主义和国际主义
+              | NOUN .conj as pairedTopics
                 | NOUN "集体主义" =>
                     model collectivism : ObjectId := ⟨"cn.constitution.art24.collectivism"⟩ =>
                         { explanation := "本组教育内容之一，不是个人行为禁令。" }
@@ -241,14 +235,14 @@ formalized_article article24
               model publicProgram : ObjectId := ⟨"cn.constitution.art24.publicEducationProgram"⟩ =>
                 { explanation := "与四类教育内容共用。" }
       | PUNCT "，"
-      | VERB .conj as teachMaterialism model materialistKind : NKind := .duty  -- AI 层级原文：动词短语｜进行辩证唯物主义和历史唯物主义的教育
+      | VERB .conj as teachMaterialism model materialistKind : NKind := .duty
         | VERB "进行" =>
             model materialistEducation : ObjectId := ⟨"cn.constitution.art24.materialistEducation"⟩ =>
                 { explanation := "另一组教育，不把思想政策当作处罚依据。" }
-        | NOUN .obj  -- AI 层级原文：名词短语｜辩证唯物主义和历史唯物主义的教育
-          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜辩证唯物主义和历史唯物主义的
-            | NOUN as doctrines  -- AI 层级原文：名词短语｜辩证唯物主义和历史唯物主义
-              | NOUN  -- AI 层级原文：名词短语｜辩证唯物主义
+        | NOUN .obj
+          | NOUN .adjunction .nmod
+            | NOUN as doctrines
+              | NOUN
                 | ADJ "辩证" .amod =>
                     model dialecticalAspect : ObjectId := ⟨"cn.constitution.art24.dialecticalAspect"⟩ =>
                       { explanation := "限定第一种唯物主义教育内容。" }
@@ -257,7 +251,7 @@ formalized_article article24
                         { explanation := "本组教育内容之一，不是个人行为禁令。" }
               | CCONJ "和" ,
                     { explanation := "两类唯物主义各自作为教育内容。" }
-              | NOUN .conj  -- AI 层级原文：名词短语｜历史唯物主义
+              | NOUN .conj
                 | NOUN "历史" .compound =>
                     model historicalAspect : ObjectId := ⟨"cn.constitution.art24.historicalAspect"⟩ =>
                       { explanation := "限定另一种内容。" }
@@ -270,25 +264,25 @@ formalized_article article24
               model materialistProgram : ObjectId := ⟨"cn.constitution.art24.materialistProgram"⟩ =>
                 { explanation := "与前组的内容分开。" }
       | PUNCT "，"
-      | VERB .conj  -- AI 层级原文：动词短语｜反对资本主义的、封建主义的和其他的腐朽思想
+      | VERB .conj
         | VERB "反对" =>
             model opposition : NKind := .purpose =>
               { explanation := "政策性反对不等于具体禁止某个人做某事，也不产生处罚依据。" }
-        | NOUN .obj  -- AI 层级原文：名词短语｜资本主义的、封建主义的和其他的腐朽思想
-          | NOUN .adjunction .nmod as objectionKinds  -- AI 层级原文：名词短语·修饰｜资本主义的、封建主义的和其他的
-            | NOUN  -- AI 层级原文：名词短语｜资本主义的
+        | NOUN .obj
+          | NOUN .adjunction .nmod as objectionKinds
+            | NOUN
               | NOUN "资本主义" =>
                   model capitalist : ObjectId := ⟨"cn.constitution.art24.capitalistThoughtAspect"⟩ =>
                     { explanation := "限定思想，不直接判定某人的行为。" }
               | PART "的", { explanation := "限定资本主义的思想。" }
             | PUNCT "、"
-            | NOUN .conj  -- AI 层级原文：名词短语｜封建主义的
+            | NOUN .conj
               | NOUN "封建主义" =>
                   model feudal : ObjectId := ⟨"cn.constitution.art24.feudalThoughtAspect"⟩ =>
                     { explanation := "另一个政策反对类别，不直接处罚个人。" }
               | PART "的", { explanation := "限定封建主义的思想。" }
             | CCONJ "和", { explanation := "并列封建主义的与其他的腐朽思想。" }
-            | NOUN .conj  -- AI 层级原文：名词短语｜其他的
+            | NOUN .conj
               | ADJ "其他" =>
                   model remainingThought : ObjectId := ⟨"cn.constitution.art24.otherThoughtAspect"⟩ =>
                     { explanation := "开放的其他类别，仍受腐朽一词限定。" }

@@ -8,16 +8,16 @@ formalized_article article96
   retained_from .enacted1982
   source 96
   where
-  | S localStatus source "1"  -- AI 层级原文：句子｜地方各级人民代表大会是地方国家权力机关。
+  | S localStatus source "1"
     | NOUN "地方各级人民代表大会" .nsubj =>
         use_term powerOrgans.localCongressTerm as body =>
           { explanation := "地方各级人大，不含全国人大或同级政府。" }
     | AUX "是" .cop => model classification : NKind := .definition => { explanation := "确认机关地位，未列举具体职权。" }
-    | NOUN as statusFrame  -- AI 层级原文：名词短语｜地方国家权力机关
+    | NOUN as statusFrame
       | NOUN "地方" .nmod =>
           use_term powerOrgans.localLevelTerm as level =>
             { explanation := "限定国家权力机关为地方层次，不能推得全国最高地位。" }
-      | NOUN  -- AI 层级原文：名词短语｜国家权力机关
+      | NOUN
         | NOUN "国家权力" .compound =>
             use_term powerOrgans.statePowerTerm =>
               model power := powerOrgans.statePower =>
@@ -25,9 +25,9 @@ formalized_article article96
         | NOUN "机关" => model kind := powerOrgans.organKind => { explanation := "承接第二条的行权机关类别。" }
     | PUNCT "。"
 
-  | S localStanding source "2"  -- AI 层级原文：句子｜县级以上的地方各级人民代表大会设立常务委员会。
-    | NOUN .nsubj  -- AI 层级原文：名词短语｜县级以上的地方各级人民代表大会
-      | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜县级以上的
+  | S localStanding source "2"
+    | NOUN .nsubj
+      | NOUN .adjunction .nmod
         | NOUN "县级" export_term countyRankTerm =>
             model threshold : ObjectId := ⟨"cn.rank.local.county"⟩ =>
               { explanation := "层级标准，不等同于县这一行政区划类别。" }
@@ -38,7 +38,7 @@ formalized_article article96
       | NOUN "地方各级人民代表大会" =>
           use_term powerOrgans.localCongressTerm as body =>
             { explanation := "受县级以上限定的地方人大。" }
-    | VERB as establishmentFrame  -- AI 层级原文：动词短语｜设立常务委员会
+    | VERB as establishmentFrame
       | VERB "设立" =>
           use_term ordinaryLocal.establishLocalTerm as establish =>
             { explanation := "设立规则不证明某地已经设立。" }

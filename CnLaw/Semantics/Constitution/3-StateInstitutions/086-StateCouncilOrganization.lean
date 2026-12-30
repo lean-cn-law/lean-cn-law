@@ -13,13 +13,11 @@ formalized_article article86
   retained_from .enacted1982
   where
   | S composition source 86 "1"
-    -- AI 层级原文：句子｜国务院由下列人员组成：总理，副总理若干人，国务委员若干人，各部部长，各委员会主任，审计长，秘书长。
     | PROPN "国务院" .nsubj => use_term identity.cabinetTerm as cabinet => { explanation := "指第八十五条的国务院机关。" }
     | VERB
-      -- AI 层级原文：动词短语｜由下列人员组成：总理，副总理若干人，国务委员若干人，各部部长，各委员会主任，审计长，秘书长
-      | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜由下列人员
+      | ADP .adjunction .obl
         | ADP "由", { explanation := "引出下列组成职务。" }
-        | NOUN .obl  -- AI 层级原文：名词短语｜下列人员
+        | NOUN .obl
           , { description := "冒号后成员说明此处的人员。", syntaxRef := some `compositionPersonnel
               confirmedApposition := some { supplement := `compositionMembers, reading := .specifies } }
           | DET "下列" .det, { explanation := "指向冒号后的整组成员。" }
@@ -32,12 +30,11 @@ formalized_article article86
       | PUNCT "："
       | NOUN .appos
         , { description := "冒号后列举前面的人员；不可误读为组成动作的直接宾语。", syntaxRef := some `compositionMembers }
-        -- AI 层级原文：名词短语｜总理，副总理若干人，国务委员若干人，各部部长，各委员会主任，审计长，秘书长
         | NOUN "总理" =>
             model premierSeat : ObjectId := ⟨"cn.office.premier"⟩ =>
               { explanation := "此处列出国务院组成职务。" }
         | PUNCT "，"
-        | NOUN .conj  -- AI 层级原文：名词短语｜副总理若干人
+        | NOUN .conj
           | NOUN "副总理" =>
               model viceSeat : ObjectId := ⟨"cn.office.vicePremier"⟩ =>
                 { explanation := "此处列出国务院组成职务。" }
@@ -49,7 +46,7 @@ formalized_article article86
                 model viceUnit : CnLaw.Quantitative.Unit := .count =>
                   { explanation := "计数单位为人。" }
         | PUNCT "，"
-        | NOUN .conj  -- AI 层级原文：名词短语｜国务委员若干人
+        | NOUN .conj
           | NOUN "国务委员" =>
               model councillorSeat : ObjectId := ⟨"cn.office.stateCouncillor"⟩ =>
                 { explanation := "此处列出国务院组成职务。" }
@@ -61,7 +58,7 @@ formalized_article article86
                 model councillorUnit : CnLaw.Quantitative.Unit := .count =>
                   { explanation := "计数单位为人。" }
         | PUNCT "，"
-        | NOUN .conj  -- AI 层级原文：名词短语｜各部部长
+        | NOUN .conj
           | NOUN .nmod
             | DET "各" .det => model ministryOwnerQuantifier : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                 { explanation := "逐一覆盖相关的机关，不断言具体机关名册。" }
@@ -72,7 +69,7 @@ formalized_article article86
               model ministerSeat : ObjectId := ⟨"cn.office.minister"⟩ =>
                 { explanation := "此处列出国务院组成职务。" }
         | PUNCT "，"
-        | NOUN .conj  -- AI 层级原文：名词短语｜各委员会主任
+        | NOUN .conj
           | NOUN .nmod
             | DET "各" .det => model commissionOwnerQuantifier : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                 { explanation := "逐一覆盖相关的机关，不断言具体机关名册。" }
@@ -91,7 +88,7 @@ formalized_article article86
             model secretarySeat : ObjectId := ⟨"cn.office.secretaryGeneral"⟩ =>
               { explanation := "此处列出国务院组成职务。" }
     | PUNCT "。"
-  | S councilResponsibility source 86 "2"  -- AI 层级原文：句子｜国务院实行总理负责制。
+  | S councilResponsibility source 86 "2"
     | PROPN "国务院" .nsubj => use_term identity.cabinetTerm as council => { explanation := "指第八十五条的国务院机关。" }
     | VERB
       | VERB "实行" =>
@@ -105,7 +102,7 @@ formalized_article article86
             model responsibility : ObjectId := ⟨"cn.constitution.art86.responsibility"⟩ =>
               { explanation := "国务院的总理负责制。" }
     | PUNCT "。"
-  | S departmentResponsibility source 86 "2"  -- AI 层级原文：句子｜各部、各委员会实行部长、主任负责制。
+  | S departmentResponsibility source 86 "2"
     | NOUN .nsubj
       | NOUN export_term ministryTerm
         , { description := "部长所负责的机关类别。", syntaxRef := some `ministryClass }
@@ -136,16 +133,16 @@ formalized_article article86
         | NOUN "负责制" => model responsibility := councilResponsibility.responsibility =>
             { explanation := "部委各自的负责制。" }
     | PUNCT "。"
-  | S organizationReservation source 86 "3"  -- AI 层级原文：句子｜国务院的组织由法律规定。
-    | NOUN  -- AI 层级原文：名词短语｜国务院的组织
-      | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国务院的
+  | S organizationReservation source 86 "3"
+    | NOUN
+      | NOUN .adjunction
         | PROPN "国务院" => use_term identity.cabinetTerm as council => { explanation := "指第八十五条的国务院机关。" }
         | PART "的", { explanation := "保留事项属于国务院组织。", value := .term organizationReservation.council }
       | NOUN "组织" =>
           model subject : ObjectId := ⟨"cn.constitution.art86.subject"⟩ =>
             { explanation := "保留事项是组织。" }
-    | VERB  -- AI 层级原文：动词短语｜由法律规定
-      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜由法律
+    | VERB
+      | ADP .adjunction
         | ADP "由", { explanation := "明确要求法律规定。", value := .term organizationReservation.statute }
         | NOUN "法律" =>
             use_term constitutionalSupremacy.nationalLawTerm as statute =>

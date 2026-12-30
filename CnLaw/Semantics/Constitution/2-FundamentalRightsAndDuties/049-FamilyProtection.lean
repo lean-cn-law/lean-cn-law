@@ -14,8 +14,8 @@ open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 formalized_article article49
   retained_from .enacted1982
   where
-  | S protectFamily source 49 "1"  -- AI 层级原文：句子｜婚姻、家庭、母亲和儿童受国家的保护。
-    | NOUN .nsubj model protectedTheme : ArgumentStructure.ThetaRole := .theme  -- AI 层级原文：名词短语｜婚姻、家庭、母亲和儿童
+  | S protectFamily source 49 "1"
+    | NOUN .nsubj model protectedTheme : ArgumentStructure.ThetaRole := .theme
       | NOUN "婚姻" export_term marriageTerm =>
           model marriage : ObjectId := ⟨"cn.constitution.art49.marriage"⟩ =>
             { explanation := "与家庭并列的保护对象。" }
@@ -31,27 +31,27 @@ formalized_article article49
       | NOUN "儿童" .conj export_term childrenTerm =>
           model children := cultivateFullDevelopment.children =>
             { explanation := "沿用第四十六条的儿童，不与亲子关系中的子女混同。" }
-    | VERB  -- AI 层级原文：动词短语｜受国家的保护
+    | VERB
       | VERB "受" => model protection : NKind := .duty =>
           { explanation := "前列四项都是受保护对象；承担保护义务的是国家。" }
-      | NOUN .obj  -- AI 层级原文：名词短语｜国家的保护
-        | NOUN .adjunction .nmod condition state model protectionAgent : ArgumentStructure.ThetaRole := .agent  -- AI 层级原文：名词短语·修饰｜国家的
+      | NOUN .obj
+        | NOUN .adjunction .nmod condition state model protectionAgent : ArgumentStructure.ThetaRole := .agent
           | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state => { explanation := "保护职责归于国家。" }
           | PART "的", { explanation := "限定保护的主体。", value := .term protectFamily.state }
         | NOUN "保护" => model protectionAction : ObjectId := ⟨"cn.constitution.art49.protection"⟩ =>
             { explanation := "保护行为，区别于规范所赋予国家的义务。" }
     | PUNCT "。"
-  | S spousalPlanning source 49 "2"  -- AI 层级原文：句子｜夫妻双方有实行计划生育的义务。
-    | NOUN .nsubj condition spouses  -- AI 层级原文：名词短语｜夫妻双方
+  | S spousalPlanning source 49 "2"
+    | NOUN .nsubj condition spouses
       | NOUN "夫妻" export_term spousesTerm =>
           model spouses : ObjectId := ⟨"cn.constitution.art49.spouses"⟩ =>
             { explanation := "配偶关系须由个案证据确定。" }
       | NUM "双方" .nummod => model both : Nat := 2 => { explanation := "分别核对每一方，不以一方行为替代另一方。" }
-    | VERB  -- AI 层级原文：动词短语｜有实行计划生育的义务
+    | VERB
       | VERB "有" => model planningAscription : NormativeAscription := .ascribes => { explanation := "将义务归于双方。", value := .term spousalPlanning.planningDuty }
-      | NOUN .obj  -- AI 层级原文：名词短语｜实行计划生育的义务
-        | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜实行计划生育的
-          | VERB as planningContents  -- AI 层级原文：动词短语｜实行计划生育
+      | NOUN .obj
+        | VERB .adjunction .acl
+          | VERB as planningContents
             | VERB "实行" =>
                 model practice : ObjectId := ⟨"cn.constitution.art49.practice"⟩ =>
                   { explanation := "夫妻实行，与国家推行是不同的行为。" }
@@ -63,25 +63,25 @@ formalized_article article49
         | NOUN "义务" => model planningDuty : NKind := .duty => { explanation := "未规定具体生育数量或处罚。" }
       , { description := "夫妻双方分别履行，同一证据不得替代另一方。" }
     | PUNCT "。"
-  | S familyCare source 49 "3"  -- AI 层级原文：句子｜父母有抚养教育未成年子女的义务，成年子女有赡养扶助父母的义务。
-    | S as raising  -- AI 层级原文：动词短语｜父母有抚养教育未成年子女的义务
+  | S familyCare source 49 "3"
+    | S as raising
       | NOUN "父母" .nsubj export_term parentTerm =>
           model parent : ObjectId := ⟨"cn.constitution.art49.parent"⟩ =>
             { explanation := "以对应亲子关系确定父母。" }
-      | VERB  -- AI 层级原文：动词短语｜有抚养教育未成年子女的义务
+      | VERB
         | VERB "有" => model raisingAscription : NormativeAscription := .ascribes => { explanation := "义务归于本分句主语。", value := .term familyCare.raiseDuty }
-        | NOUN .obj  -- AI 层级原文：名词短语｜抚养教育未成年子女的义务
-          | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜抚养教育未成年子女的
-            | VERB  -- AI 层级原文：动词短语｜抚养教育未成年子女
+        | NOUN .obj
+          | VERB .adjunction .acl
+            | VERB
               , { description := "实际义务内容的句法范围。", syntaxRef := some `careContents }
-              | VERB  -- AI 层级原文：动词短语｜抚养教育
+              | VERB
                 | VERB "抚养" =>
                     model nurture : ObjectId := ⟨"cn.constitution.art49.nurture"⟩ =>
                       { explanation := "抚养义务单独核对。" }
                 | VERB "教育" .conj =>
                     model educate : ObjectId := ⟨"cn.constitution.art49.educate"⟩ =>
                       { explanation := "教育义务单独核对。" }
-              | NOUN .obj condition  -- AI 层级原文：名词短语｜未成年子女
+              | NOUN .obj condition
                 | ADJ "未成年" .amod =>
                     model minor : ObjectId := ⟨"cn.constitution.art49.minor"⟩ =>
                       { explanation := "仅限定本分句的子女。" }
@@ -92,21 +92,21 @@ formalized_article article49
           | NOUN "义务" => model raiseDuty : NKind := .duty => { explanation := "本分句的法定义务。" }
       , { description := "未成年是亲子关系中该子女的资格，各自观察抚养和教育。" }
     | PUNCT "，"
-    | S .conj as supporting  -- AI 层级原文：动词短语｜成年子女有赡养扶助父母的义务
-      | NOUN .nsubj condition  -- AI 层级原文：名词短语｜成年子女
+    | S .conj as supporting
+      | NOUN .nsubj condition
         | ADJ "成年" .amod =>
             model adult : ObjectId := ⟨"cn.constitution.art49.adult"⟩ =>
               { explanation := "仅限定本分句的子女。" }
         | NOUN "子女" =>
             use_term familyCare.childTerm as adultChild =>
               { explanation := "子女由亲子关系确定，不等同于儿童。" }
-      | VERB  -- AI 层级原文：动词短语｜有赡养扶助父母的义务
+      | VERB
         | VERB "有" => model supportingAscription : NormativeAscription := .ascribes => { explanation := "义务归于本分句主语。", value := .term familyCare.supportDuty }
-        | NOUN .obj  -- AI 层级原文：名词短语｜赡养扶助父母的义务
-          | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜赡养扶助父母的
-            | VERB  -- AI 层级原文：动词短语｜赡养扶助父母
+        | NOUN .obj
+          | VERB .adjunction .acl
+            | VERB
               , { description := "实际义务内容的句法范围。", syntaxRef := some `supportContents }
-              | VERB  -- AI 层级原文：动词短语｜赡养扶助
+              | VERB
                 | VERB "赡养" =>
                     model maintain : ObjectId := ⟨"cn.constitution.art49.maintain"⟩ =>
                       { explanation := "赡养义务单独核对。" }
@@ -120,15 +120,15 @@ formalized_article article49
           | NOUN "义务" => model supportDuty : NKind := .duty => { explanation := "本分句的法定义务。" }
       , { description := "成年是亲子关系中该子女的资格，各自观察赡养和扶助。" }
     | PUNCT "。"
-  | S familyProhibitions source 49 "4"  -- AI 层级原文：句子｜禁止破坏婚姻自由，禁止虐待老人、妇女和儿童。
-    | VERB as prohibitionFrames  -- AI 层级原文：动词短语｜禁止破坏婚姻自由，禁止虐待老人、妇女和儿童
-      | VERB  -- AI 层级原文：动词短语｜禁止破坏婚姻自由
+  | S familyProhibitions source 49 "4"
+    | VERB as prohibitionFrames
+      | VERB
         | VERB "禁止" .aux => model disruptBan : NKind := .prohibition => { explanation := "仅支配后接的行为和对象。" }
-        | VERB  -- AI 层级原文：动词短语｜破坏婚姻自由
+        | VERB
           | VERB "破坏" =>
               model disrupt : ObjectId := ⟨"cn.constitution.art49.disrupt"⟩ =>
                 { explanation := "由具体行为证据确定。" }
-          | NOUN .obj export_term marriageFreedomTerm  -- AI 层级原文：名词短语｜婚姻自由
+          | NOUN .obj export_term marriageFreedomTerm
             | NOUN "婚姻" .nmod =>
                 use_term protectFamily.marriageTerm as marriage =>
                   { explanation := "限定自由的领域。" }
@@ -136,13 +136,13 @@ formalized_article article49
                 model marriageFreedom : ObjectId := ⟨"cn.constitution.art49.marriageFreedom"⟩ =>
                   { explanation := "破坏行为的对象是婚姻自由。" }
       | PUNCT "，"
-      | VERB .conj  -- AI 层级原文：动词短语｜禁止虐待老人、妇女和儿童
+      | VERB .conj
         | VERB "禁止" .aux => model abuseBan : NKind := .prohibition => { explanation := "仅支配后接的行为和对象。" }
-        | VERB  -- AI 层级原文：动词短语｜虐待老人、妇女和儿童
+        | VERB
           | VERB "虐待" =>
               model abuse : ObjectId := ⟨"cn.constitution.art49.abuse"⟩ =>
                 { explanation := "由具体行为证据确定。" }
-          | NOUN .obj  -- AI 层级原文：名词短语｜老人、妇女和儿童
+          | NOUN .obj
             | NOUN "老人" export_term elderlyTerm =>
                 model elderly : ObjectId := ⟨"cn.constitution.art49.elderly"⟩ =>
                   { explanation := "老人独立列举，不预设年龄界线。" }

@@ -11,11 +11,10 @@ formalized_article article104
   where
 
   | S standingPowers source "1"
-    -- AI 层级原文：句子｜县级以上的地方各级人民代表大会常务委员会讨论、决定本行政区域内各方面工作的重大事项；监督本级人民政府、人民法院和人民检察院的工作；撤销本级人民政府的不适当的决定和命令；撤销下一级人民代表大会的不适当的决议；依照法律规定的权限决定国家机关工作人员的任免；在本级人民代表大会闭会期间，罢免和补选上一级人民代表大会的个别代表。
       ({ conclusion := "县级以上地方人大常委会依各分句的对象和条件行使职权。",
          scopeNote := "机关层级、事项及行为均须匹配，最后一组另限本级人大闭会期间。" })
-    | NOUN .nsubj  -- AI 层级原文：名词短语｜县级以上的地方各级人民代表大会常务委员会
-      | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜县级以上的
+    | NOUN .nsubj
+      | NOUN .adjunction .nmod
         | NOUN "县级" => use_term localStanding.countyRankTerm as threshold => { explanation := "限县级以上。" }
         | ADP "以上" .nmod => model inclusive := localStanding.inclusive => { explanation := "包含本级。" }
         | PART "的", { explanation := "限定行权机关。", value := .term localStanding.threshold }
@@ -27,12 +26,11 @@ formalized_article article104
             { explanation := "本句六组职权的主体。" }
     | VERB as powerFrames model powerKind : NKind := .power
       | VERB
-        -- AI 层级原文：动词短语｜讨论、决定本行政区域内各方面工作的重大事项
-        | VERB  -- AI 层级原文：动词短语｜讨论、决定
+        | VERB
           | VERB "讨论" => model discuss : ObjectId := ⟨"cn.action.discuss"⟩ => { explanation := "讨论与决定分列。" }
           | PUNCT "、"
           | VERB "决定" .conj => model decide := localGuarantee.decide => { explanation := "针对重大事项。" }
-        | NOUN .obj  -- AI 层级原文：名词短语｜本行政区域内各方面工作的重大事项
+        | NOUN .obj
           | NOUN "本行政区域内" .nmod => model territory := localGuarantee.area => { explanation := "限本区域。" }
           | NOUN "各方面工作的" .nmod =>
               model fields : ObjectId := ⟨"cn.scope.allWorkAreas"⟩ =>
@@ -45,16 +43,15 @@ formalized_article article104
                 { explanation := "讨论与决定的共同对象。" }
       | PUNCT "；"
       | VERB .conj
-        -- AI 层级原文：动词短语｜监督本级人民政府、人民法院和人民检察院的工作
         | VERB "监督" =>
             model inspect : ObjectId := ⟨"cn.action.superviseAgencyWork"⟩ =>
               { explanation := "监督工作不等于有权撤销该机关任意文件。" }
-        | NOUN .obj  -- AI 层级原文：名词短语｜本级人民政府、人民法院和人民检察院的工作
-          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜本级人民政府、人民法院和人民检察院的
+        | NOUN .obj
+          | NOUN .adjunction .nmod
             | NOUN .adjunction .nmod
               | NOUN "本级" => model same := executiveHeads.same => { explanation := "修饰整组机关。" }
               , { description := "本级共同限定列举机关。", adjunctDistribution := .distributive }
-            | NOUN  -- AI 层级原文：名词短语｜人民政府、人民法院和人民检察院
+            | NOUN
               | NOUN "人民政府" =>
                   use_term ordinaryLocal.governmentTerm as government =>
                     { explanation := "本级政府。" }
@@ -73,10 +70,10 @@ formalized_article article104
             | PART "的", { explanation := "各机关工作。", value := .term standingPowers.inspect }
           | NOUN "工作" => model work : ObjectId := ⟨"cn.subject.agencyWork"⟩ => { explanation := "监督的对象。" }
       | PUNCT "；"
-      | VERB .conj as governmentCancellation  -- AI 层级原文：动词短语｜撤销本级人民政府的不适当的决定和命令
+      | VERB .conj as governmentCancellation
         | VERB "撤销" => model revoke := powers.revokeBinding => { explanation := "撤销本级政府的决定和命令。" }
-        | NOUN .obj  -- AI 层级原文：名词短语｜本级人民政府的不适当的决定和命令
-          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜本级人民政府的
+        | NOUN .obj
+          | NOUN .adjunction .nmod
             , { description := "本级政府限定两类文件。", adjunctDistribution := .distributive }
             | NOUN "本级" .nmod => model sameLevel := executiveHeads.same => { explanation := "限定政府。" }
             | NOUN "人民政府" =>
@@ -86,17 +83,17 @@ formalized_article article104
           | ADJ .adjunction .amod
             | ADJ "不适当的" => model unsuitable := countyOversight.defect => { explanation := "两个文种均要求不适当。" }
             , { description := "不适当分别限定两类文件。", adjunctDistribution := .distributive }
-          | NOUN  -- AI 层级原文：名词短语｜决定和命令
+          | NOUN
             | NOUN "决定" => model decision : ObjectId := ⟨"cn.qualifier.decision"⟩ => { explanation := "此处为文件。" }
             | CCONJ "和"
             | NOUN "命令" .conj =>
                 model order : ObjectId := ⟨"cn.qualifier.order"⟩ =>
                   { explanation := "不能换成下一级人大决议。" }
       | PUNCT "；"
-      | VERB .conj as congressCancellation  -- AI 层级原文：动词短语｜撤销下一级人民代表大会的不适当的决议
+      | VERB .conj as congressCancellation
         | VERB "撤销" => model rescind := powers.revokeBinding => { explanation := "限下一级人大决议。" }
-        | NOUN .obj  -- AI 层级原文：名词短语｜下一级人民代表大会的不适当的决议
-          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜下一级人民代表大会的
+        | NOUN .obj
+          | NOUN .adjunction .nmod
             | NOUN "下一级" .nmod => model lower := localElection.immediatelyBelow => { explanation := "不及所有下级。" }
             | NOUN "人民代表大会" =>
                 model congressIssuer := ordinaryLocal.congress =>
@@ -108,14 +105,13 @@ formalized_article article104
           | NOUN "决议" => model resolution := localGuarantee.resolution => { explanation := "仅此文种。" }
       | PUNCT "；"
       | VERB .conj
-        -- AI 层级原文：动词短语｜依照法律规定的权限决定国家机关工作人员的任免
         | ADP .adjunction .obl
           | ADP "依照", { explanation := "只支配决定任免。" }
           | NOUN .obl
             | ADJ "法律规定的" .amod => model statutory := localGuarantee.statutory => { explanation := "须有法律依据。" }
             | NOUN "权限" => model competence := localGuarantee.authority => { explanation := "只在法定权限内。" }
         | VERB "决定" => model determine := localGuarantee.decide => { explanation := "决定任免。" }
-        | NOUN .obj  -- AI 层级原文：名词短语｜国家机关工作人员的任免
+        | NOUN .obj
           | NOUN .adjunction .nmod
             | NOUN "国家机关" .nmod =>
                 use_term complianceDuty.stateAuthorityTerm =>
@@ -128,7 +124,7 @@ formalized_article article104
                 { explanation := "权限范围由法律确定。" }
       | PUNCT "；"
       | VERB .conj as deputyAction
-        | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜在本级人民代表大会闭会期间
+        | ADP .adjunction .obl
           | ADP "在", { explanation := "仅最后一组的期间。" }
           | NOUN .obl
             | NOUN .adjunction .nmod
@@ -140,14 +136,14 @@ formalized_article article104
                 model recess : ObjectId := ⟨"cn.condition.localCongressRecess"⟩ =>
                   { explanation := "无闭会证据不代作成立。" }
         | PUNCT "，"
-        | VERB  -- AI 层级原文：动词短语｜罢免和补选
+        | VERB
           | VERB "罢免" => model remove := executiveHeads.remove => { explanation := "罢免个别代表。" }
           | CCONJ "和"
           | VERB "补选" .conj =>
               model byElection : ObjectId := ⟨"cn.action.byElection"⟩ =>
                 { explanation := "补选另核。" }
-        | NOUN .obj  -- AI 层级原文：名词短语｜上一级人民代表大会的个别代表
-          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜上一级人民代表大会的
+        | NOUN .obj
+          | NOUN .adjunction .nmod
             | NOUN "上一级" .nmod =>
                 model higher : ObjectId := ⟨"relation.administration.immediateHigher"⟩ =>
                   { explanation := "仅直接上一级。" }
