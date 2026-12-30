@@ -4,6 +4,7 @@ import CnLawNormVerify.Adapter
 import CnLaw.Semantics.Administrative.CompulsoryEducation.Attendance
 import CnLaw.Semantics.Administrative.CompulsoryEducation.SchoolAccess
 import CnLaw.Semantics.Administrative.CompulsoryEducation.SchoolManagement
+import CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct
 import CnLawNational.N.Administrative.S008
 import CnLawNational.S.Administrative.S008
 
@@ -65,6 +66,24 @@ def NormSemanticsPilot.snapshot_cn_04_008 : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_04_008","2018-12-29",27,0,"1","对违反学校管理制度的学生，学校应当予以批评教育"],"owners":["CnLaw.Semantics.Administrative.CompulsoryEducation.SchoolAccess"],"spans":[[0,23]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_04_008","2018-12-29",27,0,"1","对违反学校管理制度的学生，学校应当予以批评教育，不得开除。"],"owners":["CnLaw.Semantics.Administrative.CompulsoryEducation.SchoolAccess"],"spans":[[0,23],[24,28]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_008","2018-12-29",28,0,"1","履行法律规定的义务"],"owners":["CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct"],"spans":[[0,9]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_008","2018-12-29",28,0,"1","应当为人师表，忠诚于人民的教育事业"],"owners":["CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct"],"spans":[[0,17]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_008","2018-12-29",28,0,"1","教师享有法律规定的权利"],"owners":["CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct"],"spans":[[0,11]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_008","2018-12-29",28,0,"2","全社会应当尊重教师"],"owners":["CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct"],"spans":[[0,9]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_008","2018-12-29",29,0,"1","教师在教育教学中应当平等对待学生，关注学生的个体差异，因材施教，促进学生的充分发展"],"owners":["CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct"],"spans":[[0,41]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_008","2018-12-29",29,0,"2","不得侵犯学生合法权益"],"owners":["CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct"],"spans":[[0,10]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_008","2018-12-29",29,0,"2","不得对学生实施体罚、变相体罚或者其他侮辱人格尊严的行为"],"owners":["CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct"],"spans":[[0,27]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_008","2018-12-29",29,0,"2","不得歧视学生"],"owners":["CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct"],"spans":[[0,6]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_008","2018-12-29",29,0,"2","教师应当尊重学生的人格"],"owners":["CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct"],"spans":[[0,11]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_04_008","2018-12-29",30,0,"2","教师职务分为初级职务、中级职务和高级职务。"],"owners":["CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherFunding"],"spans":[[6,10],[11,15],[16,20]],"unmappedClauses":[]}
 
@@ -388,4 +407,76 @@ def NormSemanticsPilot.snapshot_cn_04_008 : CnLawNormVerify.Snapshot :=
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.CompulsoryEducation.SchoolManagement.art56p1Scope
     CnLaw.Semantics.CompulsoryEducation.SchoolManagement.art56p1Projection
+    NormSemanticsPilot.snapshot_cn_04_008)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct","key":["cn_04_008","2018-12-29",29,0,"2","不得对学生实施体罚、变相体罚或者其他侮辱人格尊严的行为","List CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct.ConductRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct.punishmentClause
+    CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct.punishmentProjection
+    NormSemanticsPilot.snapshot_cn_04_008)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct","key":["cn_04_008","2018-12-29",28,0,"1","应当为人师表，忠诚于人民的教育事业","List CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct.ConductRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct.exampleDutyClause
+    CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct.exampleDutyProjection
+    NormSemanticsPilot.snapshot_cn_04_008)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct","key":["cn_04_008","2018-12-29",28,0,"1","教师享有法律规定的权利","List CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct.ConductRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct.teacherRightClause
+    CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct.teacherRightProjection
+    NormSemanticsPilot.snapshot_cn_04_008)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct","key":["cn_04_008","2018-12-29",29,0,"2","不得侵犯学生合法权益","List CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct.ConductRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct.infringementClause
+    CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct.infringementProjection
+    NormSemanticsPilot.snapshot_cn_04_008)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct","key":["cn_04_008","2018-12-29",29,0,"1","教师在教育教学中应当平等对待学生，关注学生的个体差异，因材施教，促进学生的充分发展","List CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct.ConductRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct.instructionClause
+    CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct.instructionProjection
+    NormSemanticsPilot.snapshot_cn_04_008)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct","key":["cn_04_008","2018-12-29",28,0,"1","履行法律规定的义务","List CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct.ConductRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct.teacherDutyClause
+    CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct.teacherDutyProjection
+    NormSemanticsPilot.snapshot_cn_04_008)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct","key":["cn_04_008","2018-12-29",29,0,"2","不得歧视学生","List CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct.ConductRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct.biasClause
+    CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct.biasProjection
+    NormSemanticsPilot.snapshot_cn_04_008)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct","key":["cn_04_008","2018-12-29",29,0,"2","教师应当尊重学生的人格","List CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct.ConductRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct.dignityClause
+    CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct.dignityProjection
+    NormSemanticsPilot.snapshot_cn_04_008)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct","key":["cn_04_008","2018-12-29",28,0,"2","全社会应当尊重教师","List CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct.ConductRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct.socialRespectClause
+    CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct.socialRespectProjection
     NormSemanticsPilot.snapshot_cn_04_008)

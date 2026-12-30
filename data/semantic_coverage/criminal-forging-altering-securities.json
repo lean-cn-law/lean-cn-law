@@ -1,0 +1,16 @@
+[
+  {"law_id": "cn_08_001", "article": "178", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ForgingAlteringSecuritiesCrime", "theorem": "CnLaw.Semantics.CriminalForgingAlteringSecurities.art178_para1_elements_iff"},
+  {"law_id": "cn_08_001", "article": "178", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ForgingAlteringSecuritiesCrime", "theorem": "CnLaw.Semantics.CriminalForgingAlteringSecurities.art178_para1_penalty_tiers_iff"},
+  {"law_id": "cn_08_001", "article": "178", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ForgingAlteringSecuritiesCrime", "theorem": "CnLaw.Semantics.CriminalForgingAlteringSecurities.art178_para1_basic_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "178", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ForgingAlteringSecuritiesCrime", "theorem": "CnLaw.Semantics.CriminalForgingAlteringSecurities.art178_para1_huge_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "178", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ForgingAlteringSecuritiesCrime", "theorem": "CnLaw.Semantics.CriminalForgingAlteringSecurities.art178_para1_especially_huge_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "178", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ForgingAlteringSecuritiesCrime", "theorem": "CnLaw.Semantics.CriminalForgingAlteringSecurities.art178_para1_basic_fine_range_iff"},
+  {"law_id": "cn_08_001", "article": "178", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ForgingAlteringSecuritiesCrime", "theorem": "CnLaw.Semantics.CriminalForgingAlteringSecurities.art178_para1_aggravated_fine_range_iff"},
+  {"law_id": "cn_08_001", "article": "178", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ForgingAlteringSecuritiesCrime", "theorem": "CnLaw.Semantics.CriminalForgingAlteringSecurities.art178_para2_elements_iff"},
+  {"law_id": "cn_08_001", "article": "178", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ForgingAlteringSecuritiesCrime", "theorem": "CnLaw.Semantics.CriminalForgingAlteringSecurities.art178_para2_penalty_tiers_iff"},
+  {"law_id": "cn_08_001", "article": "178", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ForgingAlteringSecuritiesCrime", "theorem": "CnLaw.Semantics.CriminalForgingAlteringSecurities.art178_para2_basic_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "178", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ForgingAlteringSecuritiesCrime", "theorem": "CnLaw.Semantics.CriminalForgingAlteringSecurities.art178_para2_huge_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "178", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ForgingAlteringSecuritiesCrime", "theorem": "CnLaw.Semantics.CriminalForgingAlteringSecurities.art178_para2_basic_fine_range_iff"},
+  {"law_id": "cn_08_001", "article": "178", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ForgingAlteringSecuritiesCrime", "theorem": "CnLaw.Semantics.CriminalForgingAlteringSecurities.art178_para2_huge_fine_range_iff"},
+  {"law_id": "cn_08_001", "article": "178", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ForgingAlteringSecuritiesCrime", "theorem": "CnLaw.Semantics.CriminalForgingAlteringSecurities.art178_unit_crime_iff"}
+]

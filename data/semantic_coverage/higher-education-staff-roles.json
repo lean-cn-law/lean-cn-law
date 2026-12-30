@@ -1,0 +1,98 @@
+[
+  {
+    "law_id": "cn_04_035",
+    "article": "49",
+    "module": "CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection",
+    "theorem": "CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection.management_scope"
+  },
+  {
+    "law_id": "cn_04_035",
+    "article": "49",
+    "module": "CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection",
+    "theorem": "CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection.technical_scope"
+  },
+  {
+    "law_id": "cn_04_035",
+    "article": "49",
+    "module": "CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection",
+    "theorem": "CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection.placement_iff"
+  },
+  {
+    "law_id": "cn_04_035",
+    "article": "49",
+    "module": "CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection",
+    "theorem": "CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection.gaps_excluded"
+  },
+  {
+    "law_id": "cn_04_035",
+    "article": "49",
+    "module": "CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection",
+    "theorem": "CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection.dual_roles"
+  },
+  {
+    "law_id": "cn_04_035",
+    "article": "49",
+    "module": "CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection",
+    "theorem": "CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection.unverified_role"
+  },
+  {
+    "law_id": "cn_04_035",
+    "article": "49",
+    "module": "CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection",
+    "theorem": "CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection.staff_sources"
+  },
+  {
+    "law_id": "cn_04_035",
+    "article": "50",
+    "module": "CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection",
+    "theorem": "CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection.beneficiary_scope"
+  },
+  {
+    "law_id": "cn_04_035",
+    "article": "50",
+    "module": "CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection",
+    "theorem": "CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection.care_gap_iff"
+  },
+  {
+    "law_id": "cn_04_035",
+    "article": "50",
+    "module": "CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection",
+    "theorem": "CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection.care_excluded"
+  },
+  {
+    "law_id": "cn_04_035",
+    "article": "50",
+    "module": "CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection",
+    "theorem": "CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection.measures_independent"
+  },
+  {
+    "law_id": "cn_04_035",
+    "article": "52",
+    "module": "CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection",
+    "theorem": "CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection.work_scope"
+  },
+  {
+    "law_id": "cn_04_035",
+    "article": "52",
+    "module": "CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection",
+    "theorem": "CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection.either_system_implies_work"
+  },
+  {
+    "law_id": "cn_04_035",
+    "article": "52",
+    "module": "CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection",
+    "theorem": "CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection.teacher_only"
+  },
+  {
+    "law_id": "cn_04_035",
+    "article": "52",
+    "module": "CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection",
+    "theorem": "CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection.work_gap_iff"
+  },
+  {
+    "law_id": "cn_04_035",
+    "article": "52",
+    "module": "CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection",
+    "theorem": "CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection.distinct_scopes"
+  }
+]

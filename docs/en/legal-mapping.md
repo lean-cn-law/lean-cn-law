@@ -35650,6 +35650,29 @@ Article 57 already covers the school's response to unlawful class grouping and s
 
 ---
 
+## Teacher conduct and pupil protection in compulsory education
+
+See [Compulsory Education Law](https://hudong.moe.gov.cn/jyb_sjzl/sjzl_zcfg/zcfg_jyfl/202110/t20211029_575949.html), Articles 28–29, as amended with effect from 29 December 2018 under [Presidential Order No. 22](https://www.12371.cn/2018/12/30/ARTI1546152150414330.shtml).
+
+Module and theorem prefix `CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct`.
+
+| Provision | Legal test | Theorems |
+| --- | --- | --- |
+| Art. 28(1) | A teacher holds the rights provided by law. Check the statutory basis and applicable conditions of the particular right. | `right_conditions` |
+| Art. 28(1) | A teacher must fulfil statutory duties. Holding a right does not excuse failure to perform a duty that is due. | `duty_gap_iff`, `no_offset` |
+| Art. 28(1) | Teachers must set an example and be devoted to the cause of education for the people. | `professional_gap_iff` |
+| Art. 28(2) | Society as a whole must respect teachers. Identify the target and assess the conduct. | `respect_gap_iff` |
+| Art. 29(1) | In education and teaching, check equal treatment, attention to individual differences, adapted instruction and efforts to foster full development. | `teaching_gap_iff`, `teaching_exclusion_iff` |
+| Art. 29(1) | Even when equal treatment is established, whether instruction was adapted to the student remains a separate question. | `equal_alone_insufficient` |
+| Art. 29(2) | Corporal punishment, disguised corporal punishment or other conduct insulting personal dignity each suffices for this prohibition. | `abuse_alternatives` |
+| Art. 29(2) | Teachers must respect students’ personhood. They must not discriminate, engage in the abuse listed above or infringe students’ lawful rights and interests. | `protection_gap_iff`, `protection_exclusion_iff` |
+| Art. 29(2) | Even if all prohibited acts are ruled out, respect for the student may remain unresolved. The teacher–student relationship also matters. | `evidence_boundaries` |
+| Art. 29(2) | A finding of discrimination under this paragraph does not require a separate finding of an instructional setting. | `independent_protection` |
+| Art. 29(2) | Holding a statutory right does not displace the prohibition of disguised corporal punishment. | `authority_no_defence` |
+| Art. 29(2) | Verify the paragraph references for the protection of personhood and the prohibitions, together with the teaching duties and teachers’ rights and obligations. | `conduct_sources` |
+
+---
+
 ## When is equality enough for teacher pay and special education funding?
 
 Module `CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherFunding`, namespace `CnLaw.Semantics.CompulsoryEducation.TeacherFunding`.
@@ -39599,6 +39622,28 @@ Each check concerns the same institution, matter or appointment. Conflicting evi
 
 ---
 
+## University staff roles, state protection and personal duties
+
+See Chapter V of the [Higher Education Law](https://hudong.moe.gov.cn/jyb_sjzl/sjzl_zcfg/zcfg_jyfl/202204/t20220421_620257.html), as amended for the second time with effect from 29 December 2018 under [Presidential Order No. 23](https://www.12371.cn/2018/12/30/ARTI1546152207663339.shtml).
+
+Module and theorem prefix `CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection`.
+
+| Provision | Legal test | Theorems |
+| --- | --- | --- |
+| Art. 49 | Administrative personnel of a higher education institution come under the education staff system. | `management_scope` |
+| Art. 49 | Teaching support staff or other professional and technical personnel come under the system of appointment to professional and technical posts. | `technical_scope` |
+| Art. 49 | Check each applicable system by post. Applying only one system is insufficient where both posts are established. | `placement_iff`, `gaps_excluded`, `dual_roles` |
+| Art. 49 | If teacher status is established but a teaching support role is uncertain, the technical appointment question may remain unresolved. | `unverified_role` |
+| Art. 49 | Check the provision references for both systems, state protection and personal duties. | `staff_sources` |
+| Art. 50 | Teachers or other educators at higher education institutions are beneficiaries of state protection. | `beneficiary_scope` |
+| Art. 50 | The state must protect lawful rights and interests and take measures to improve working and living conditions. | `care_gap_iff`, `care_excluded` |
+| Art. 50 | Even if a specific claim to a lawful interest is unconfirmed, check the state’s measures separately. | `measures_independent` |
+| Art. 52 | Teachers, administrative staff, teaching support staff and other professional and technical personnel all have duties in their own posts. | `work_scope` |
+| Art. 52 | Either listed employment system suffices to establish the scope of personal duties. Teacher status alone can also suffice. | `either_system_implies_work`, `teacher_only` |
+| Art. 52 | Staff must perform their own duties well, centring on teaching and talent development. Their performance can be assessed while eligibility for state protection is unresolved. | `work_gap_iff`, `distinct_scopes` |
+
+---
+
 ## Evidence ruling out student aid, activities and graduation under the Higher Education Law
 
 [Official text in Chinese](https://www.beijing.gov.cn/zhengce/zhengcefagui/qtwj/201901/t20190117_780649.html) · version effective 2018-12-29 · `cn_04_035`
@@ -42141,6 +42186,28 @@ Module and namespace `CnLaw.Semantics.Administrative.Preschool.Operation`. [Sour
 Missing or conflicting evidence leaves the individual fact open. Independent sufficient grounds can still decide a result. Article 79 covers only three grounds attributable to the kindergarten. Their absence establishes no exemption. Agency responsibilities, staffing standards, risks, course classification, fee rules, unlawful gains and severity require external assessment. Event ranks distinguish events on the same day. No refund amount is calculated.
 
 Existing proofs cover admission tests under Article 15 and class size under Article 29. The selected sentence of Article 41 sets no per-class headcount. Annual checks under [Article 62(2) of the Law on the Protection of Minors](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_54358c05e57642ab895176413f7cd4d7.html) fall outside the hiring check in Article 44. Article 44(3) on individual sponsors and the rules for other institutions under Article 59 are outside scope.
+
+---
+
+## Kindergarten teaching and principal qualifications
+
+Based on [Articles 37 and 38 of the Preschool Education Law](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2025/art_f87d2d6e02044a51a8298ef377cbe81b.html), adopted on 8 November 2024 and [effective 1 June 2025](https://hudong.moe.gov.cn/jyb_sjzl/sjzl_zcfg/zcfg_jyfl/202411/t20241108_1161363.html).
+
+Module and theorem prefix `CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications`.
+
+| Provision | Legal test | Theorems |
+| --- | --- | --- |
+| Art. 37 | Check the organizing authority, level, subject and successful completion of the same preschool education course. | `course_requirements` |
+| Art. 37 | Another teaching qualification requires a course meeting all conditions. Evidence from different courses cannot be combined. | `training_tests`, `no_splicing` |
+| Art. 37 | A kindergarten teaching qualification and the alternative route of another teaching qualification plus successful training provide separate grounds to teach. | `teaching_alternatives` |
+| Art. 37 with Art. 38 | Meeting the conditions for principals in Article 38(2) implies a basis to teach under Article 37. | `principal_implies_teaching` |
+| Art. 38(1) | Check lawful appointment or engagement by the sponsor or decision-making body separately from filing with the county government’s education authority. | `appointment_test`, `filing_separate` |
+| Art. 38(2) | Five completed years of kindergarten teaching or management meet the minimum. Less than five falls short. Missing duration leaves the time test open. | `five_years`, `service_boundaries` |
+| Art. 38(2) | One qualifying record suffices. Exclusion requires a complete inquiry and rejection of every record. | `experience_witness`, `experience_excluded` |
+| Art. 38(2) | Test the cross-referenced teaching qualification, education at junior college level or above and experience together. | `principal_test` |
+| Art. 38(2) | Whether the alternative route satisfies the cross-reference is a separate question. A basis to teach alone does not establish the principal’s qualifications. | `reference_boundary` |
+| Art. 38(3) | The state promotes a rank system for principals. Check separately whether the principal attended job training organized by the designated authority. | `post_course`, `post_training` |
+| Art. 38 with Art. 37 | Check the edition, paragraph references and the two teaching provisions linked to the principal’s qualifications. | `staff_sources` |
 
 ---
 
@@ -61204,6 +61271,39 @@ Module `CnLaw.Semantics.Criminal.GeneralProvisions.ForgedTreasurySecuritiesFraud
 
 ---
 
+## Criminal Law Art. 178: counterfeiting or altering state securities; counterfeiting or altering stocks, company or enterprise bonds
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 178: paragraph 1, whoever counterfeits or alters treasury bonds or other securities issued by the State, where the amount is relatively large, is punished with fixed-term imprisonment of not more than three years or criminal detention, and with a fine of not less than twenty thousand yuan and not more than two hundred thousand yuan, or a fine only; where the amount is huge, with fixed-term imprisonment of not less than three years and not more than ten years, and a fine of not less than fifty thousand yuan and not more than five hundred thousand yuan; where the amount is especially huge, with fixed-term imprisonment of not less than ten years or life imprisonment, and a fine of not less than fifty thousand yuan and not more than five hundred thousand yuan or confiscation of property. Paragraph 2: whoever counterfeits or alters stocks or company or enterprise bonds, where the amount is relatively large, is punished with fixed-term imprisonment of not more than three years or criminal detention, and with a fine of not less than ten thousand yuan and not more than one hundred thousand yuan, or a fine only; where the amount is huge, with fixed-term imprisonment of not less than three years and not more than ten years, and a fine of not less than twenty thousand yuan and not more than two hundred thousand yuan. Paragraph 3: where a unit commits the crime in either of the preceding two paragraphs, the unit is fined and the persons directly in charge and other persons directly responsible are punished in accordance with the preceding two paragraphs. Articles 45 and 99 support the month bounds and the fine ranges.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.ForgingAlteringSecuritiesCrime` · namespace `CnLaw.Semantics.CriminalForgingAlteringSecurities`. Distinct from the other articles of the same section; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 178 para. 1 (elements) | (forges ∨ alters) ∧ (treasury bonds ∨ other securities issued by the State) ∧ amount relatively large → elements established; the elements are negated if the act, object or amount requirement fails. | `art178_para1_elements_iff`, `art178_para1_elements_negated_iff`, `art178_para1_elements_edges` |
+| Article 178 para. 1 (three penalty tiers) | Elements established ∧ amount huge negated ∧ amount especially huge negated → basic tier (fixed-term imprisonment of not more than three years or criminal detention, and a fine of 20,000–200,000 yuan or a fine only); elements established ∧ amount huge established ∧ amount especially huge negated → huge tier (fixed-term imprisonment of not less than three years and not more than ten years, and a fine of 50,000–500,000 yuan); elements established ∧ amount especially huge established → especially huge tier (fixed-term imprisonment of not less than ten years or life imprisonment, and a fine of 50,000–500,000 yuan or confiscation of property); the three tiers are mutually exclusive. | `art178_para1_penalty_tiers_iff`, `art178_para1_penalty_tiers_negated_iff`, `art178_para1_penalty_tiers_exclusive`, `art178_para1_penalty_tiers_edges` |
+| Para. 1 basic tier fixed-term bounds | Not more than three years is 6 to 36 months (Article 45 six-month floor; Article 99 “not more than” inclusive); criminal detention and fines are outside this model. | `art178_para1_basic_fixed_term_bounds_iff`, `art178_para1_basic_fixed_term_bounds_negated_iff`, `art178_para1_basic_fixed_term_bounds_edges` |
+| Para. 1 huge tier fixed-term bounds | Not less than three years and not more than ten years is 36 to 120 months (Article 99 “not less than” and “not more than” inclusive); fines are outside this model. | `art178_para1_huge_fixed_term_bounds_iff`, `art178_para1_huge_fixed_term_bounds_negated_iff`, `art178_para1_huge_fixed_term_bounds_edges` |
+| Para. 1 especially huge tier fixed-term part bounds | The fixed-term part of “not less than ten years” is 120 to 180 months (Article 45 fifteen-year ceiling; Article 99 “not less than” inclusive); life imprisonment, fines and confiscation of property are outside this model. | `art178_para1_especially_huge_fixed_term_bounds_iff`, `art178_para1_especially_huge_fixed_term_bounds_negated_iff`, `art178_para1_especially_huge_fixed_term_bounds_edges` |
+| Para. 1 basic tier fine range | Not less than 20,000 yuan and not more than 200,000 yuan: 2,000,000 ≤ fine ≤ 20,000,000 fen (inclusive); “or a fine only” is noted but only the amount range is verified. | `art178_para1_basic_fine_range_iff`, `art178_para1_basic_fine_range_negated_iff`, `art178_para1_basic_fine_range_edges` |
+| Para. 1 huge and especially huge tier fine ranges | Both tiers: not less than 50,000 yuan and not more than 500,000 yuan: 5,000,000 ≤ fine ≤ 50,000,000 fen (inclusive); confiscation of property in the especially huge tier is outside this model. | `art178_para1_aggravated_fine_range_iff`, `art178_para1_aggravated_fine_range_negated_iff`, `art178_para1_aggravated_fine_range_edges` |
+| Article 178 para. 2 (elements) | (forges ∨ alters) ∧ (stocks ∨ company or enterprise bonds) ∧ amount relatively large → elements established; the elements are negated if the act, object or amount requirement fails. | `art178_para2_elements_iff`, `art178_para2_elements_negated_iff`, `art178_para2_elements_edges` |
+| Article 178 para. 2 (two penalty tiers) | Elements established ∧ amount huge negated → basic tier (fixed-term imprisonment of not more than three years or criminal detention, and a fine of 10,000–100,000 yuan or a fine only); elements established ∧ amount huge established → huge tier (fixed-term imprisonment of not less than three years and not more than ten years, and a fine of 20,000–200,000 yuan); the two tiers are mutually exclusive. | `art178_para2_penalty_tiers_iff`, `art178_para2_penalty_tiers_negated_iff`, `art178_para2_penalty_tiers_exclusive`, `art178_para2_penalty_tiers_edges` |
+| Para. 2 basic tier fixed-term bounds | Not more than three years is 6 to 36 months (Article 45 six-month floor; Article 99 “not more than” inclusive); criminal detention and fines are outside this model. | `art178_para2_basic_fixed_term_bounds_iff`, `art178_para2_basic_fixed_term_bounds_negated_iff`, `art178_para2_basic_fixed_term_bounds_edges` |
+| Para. 2 huge tier fixed-term bounds | Not less than three years and not more than ten years is 36 to 120 months (Article 99 “not less than” and “not more than” inclusive); fines are outside this model. | `art178_para2_huge_fixed_term_bounds_iff`, `art178_para2_huge_fixed_term_bounds_negated_iff`, `art178_para2_huge_fixed_term_bounds_edges` |
+| Para. 2 basic tier fine range | Not less than 10,000 yuan and not more than 100,000 yuan: 1,000,000 ≤ fine ≤ 10,000,000 fen (inclusive); “or a fine only” is noted but only the amount range is verified. | `art178_para2_basic_fine_range_iff`, `art178_para2_basic_fine_range_negated_iff`, `art178_para2_basic_fine_range_edges` |
+| Para. 2 huge tier fine range | Not less than 20,000 yuan and not more than 200,000 yuan: 2,000,000 ≤ fine ≤ 20,000,000 fen (inclusive). | `art178_para2_huge_fine_range_iff`, `art178_para2_huge_fine_range_negated_iff`, `art178_para2_huge_fine_range_edges` |
+| Article 178 para. 3 (unit crime) | Unit ∧ (commits the crime in para. 1 ∨ commits the crime in para. 2) → para. 3 is established: the unit is fined and the persons directly in charge and other persons directly responsible are punished in accordance with the preceding two paragraphs. | `art178_unit_crime_iff`, `art178_unit_crime_negated_iff`, `art178_unit_crime_edges` |
+
+**Outside this module.** The assessment of “forges”, “alters”, “treasury bonds”, “other securities issued by the State”, “stocks”, “company or enterprise bonds”, “relatively large”, “huge” and “especially huge” (including the specific amount standards), “unit” and “persons directly in charge and other persons directly responsible”; criminal detention; life imprisonment; confiscation of property; the discretion over fine amounts; the application of “and a fine or a fine only”; the fine range for the unit; the reference to the preceding paragraphs; surrender, meritorious service, combined punishment for several crimes and sentencing discretion — all determined by external norms or facts.
+
+**Scope note.** Article 178 para. 1 elements are (forges ∨ alters) ∧ (treasury bonds ∨ other securities issued by the State) ∧ amount relatively large; para. 2 elements are (forges ∨ alters) ∧ (stocks ∨ company or enterprise bonds) ∧ amount relatively large; the three/two tiers are partitioned exclusively by the ascending circumstance; fixed-term months follow Articles 45 and 99 (6–36, 36–120, 120–180); fine ranges are verified with integer-fen closed intervals (para. 1: 20,000–200,000 and 50,000–500,000 yuan; para. 2: 10,000–100,000 and 20,000–200,000 yuan); para. 3 is the dual-punishment transference for unit crimes. Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values; multi-tier penalty models are also proved mutually exclusive. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.ForgingAlteringSecuritiesCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/ForgingAlteringSecuritiesCrime.lean --check-downstream` (results in the topic note). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第178条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-forging-altering-securities.json`](../../data/semantic_coverage/criminal-forging-altering-securities.json).
+
+---
+
 ## Criminal Law Art. 332: impairing frontier health quarantine
 
 The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 332: violating the regulations on frontier health quarantine and causing the spread of a quarantinable infectious disease or a serious risk of such spread — up to three years or criminal detention, and/or a fine. Where a unit commits the offence of the preceding paragraph, the unit is fined and its directly responsible persons in charge and other directly responsible persons are punished under the preceding paragraph. Articles 45 and 99 support the month bounds.
@@ -61268,6 +61368,32 @@ Module `CnLaw.Semantics.Criminal.GeneralProvisions.GunAndDangerousItemsPublicSaf
 **Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.GunAndDangerousItemsPublicSafety`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/GunAndDangerousItemsPublicSafety.lean --check-downstream` (24 candidates: 21 valid, 3 invalid; killed 21/21, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
 
 **Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第129条.md`, `第130条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-gun-dangerous-items-public-safety.json`](../../data/semantic_coverage/criminal-gun-dangerous-items-public-safety.json).
+
+---
+
+## Criminal Law Art. 175: relending credit funds at high interest for profit
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 175: paragraph 1, whoever, for the purpose of profiting from relending, obtains credit funds from a financial institution by deception and relends them to others at high interest, where the illegal gains are relatively large, is punished with fixed-term imprisonment of not more than three years or criminal detention, and a fine of not less than one time and not more than five times the illegal gains; where the illegal gains are huge, with fixed-term imprisonment of not less than three years and not more than seven years, and a fine of not less than one time and not more than five times the illegal gains. Paragraph 2: where a unit commits the crime in the preceding paragraph, the unit is fined and the persons directly in charge and other persons directly responsible are punished with fixed-term imprisonment of not more than three years or criminal detention. Articles 45 and 99 support the month bounds and the fine multiple range.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.HighInterestRelendingCrime` · namespace `CnLaw.Semantics.CriminalHighInterestRelending`. Distinct from the other articles of the same section; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 175 para. 1 (elements) | For the purpose of profiting from relending ∧ obtains credit funds from a financial institution ∧ relends them to others at high interest ∧ illegal gains relatively large → elements established; the elements are negated if any requirement fails. | `art175_elements_iff`, `art175_elements_negated_iff`, `art175_elements_edges` |
+| Article 175 para. 1 (two penalty tiers) | Elements established ∧ illegal gains huge negated → basic tier (fixed-term imprisonment of not more than three years or criminal detention, and a fine of one to five times the illegal gains); elements established ∧ illegal gains huge established → aggravated tier (fixed-term imprisonment of not less than three years and not more than seven years, and a fine of one to five times the illegal gains); the two tiers are mutually exclusive. | `art175_penalty_tiers_iff`, `art175_penalty_tiers_negated_iff`, `art175_penalty_tiers_exclusive`, `art175_penalty_tiers_edges` |
+| Basic tier fixed-term bounds | Not more than three years is 6 to 36 months (Article 45 six-month floor; Article 99 “not more than” inclusive); criminal detention and fines are outside this model. | `art175_basic_fixed_term_bounds_iff`, `art175_basic_fixed_term_bounds_negated_iff`, `art175_basic_fixed_term_bounds_edges` |
+| Aggravated tier fixed-term bounds | Not less than three years and not more than seven years is 36 to 84 months (Article 99 “not less than” and “not more than” inclusive); fines are outside this model. | `art175_aggravated_fixed_term_bounds_iff`, `art175_aggravated_fixed_term_bounds_negated_iff`, `art175_aggravated_fixed_term_bounds_edges` |
+| Fine multiple range | Both tiers: fine of not less than one time and not more than five times the illegal gains: illegal gains × 1 ≤ fine ≤ illegal gains × 5 (inclusive, in integer fen); where illegal gains are 0 fen only a fine of 0 fen is established. | `art175_fine_range_iff`, `art175_fine_range_negated_iff`, `art175_fine_range_edges` |
+| Article 175 para. 2 (unit crime) | Unit ∧ commits the crime in the preceding paragraph → the unit is fined and the persons directly in charge and other persons directly responsible are punished with fixed-term imprisonment of not more than three years or criminal detention. | `art175_unit_crime_iff`, `art175_unit_crime_negated_iff`, `art175_unit_crime_edges` |
+| Unit responsible persons fixed-term bounds | The fixed-term part of “fixed-term imprisonment of not more than three years or criminal detention” is 6 to 36 months (Article 45 six-month floor; Article 99 “not more than” inclusive); criminal detention is outside this model. | `art175_unit_responsible_fixed_term_bounds_iff`, `art175_unit_responsible_fixed_term_bounds_negated_iff`, `art175_unit_responsible_fixed_term_bounds_edges` |
+
+**Outside this module.** The assessment of “for the purpose of profiting from relending”, “obtains credit funds from a financial institution by deception”, “relends them to others at high interest”, “illegal gains”, “relatively large” and “huge” (including the specific amount standards), “unit” and “persons directly in charge and other persons directly responsible”; criminal detention; the discretion over fine amounts and the fine range for the unit; surrender, meritorious service, combined punishment for several crimes and sentencing discretion — all determined by external norms or facts.
+
+**Scope note.** The Article 175 para. 1 elements are the conjunction of four requirements; the two tiers are partitioned exclusively by whether the illegal gains are huge; fixed-term months follow Articles 45 and 99 (6–36, 36–84); both tiers carry a fine of one to five times the illegal gains, verified with an integer-fen cross-multiplication inequality; para. 2 is the dual-punishment transference for unit crimes, and the responsible persons' “not more than three years” is 6–36 months. Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values; the two tiers are also proved mutually exclusive. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.HighInterestRelendingCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/HighInterestRelendingCrime.lean --check-downstream` (results in the topic note). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第175条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-high-interest-relending.json`](../../data/semantic_coverage/criminal-high-interest-relending.json).
 
 ---
 
@@ -61390,6 +61516,33 @@ Module `CnLaw.Semantics.Criminal.GeneralProvisions.IllegalDebtCollectionCrime` �
 **Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.IllegalDebtCollectionCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/IllegalDebtCollectionCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
 
 **Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第293条之一.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-illegal-debt-collection.json`](../../data/semantic_coverage/criminal-illegal-debt-collection.json).
+
+---
+
+## Criminal Law Art. 186: granting loans in violation of State regulations
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 186: paragraph 1, where a staff member of a bank or other financial institution grants loans in violation of State regulations, and the amount is huge or major losses are caused, the person is punished with fixed-term imprisonment of not more than five years or criminal detention, and with a fine of not less than ten thousand yuan and not more than one hundred thousand yuan; where the amount is especially huge or especially major losses are caused, with fixed-term imprisonment of not less than five years, and a fine of not less than twenty thousand yuan and not more than two hundred thousand yuan. Paragraph 2: where a staff member of a bank or other financial institution, in violation of State regulations, grants loans to a related party, the person is punished more severely in accordance with the preceding paragraph. Paragraph 3: where a unit commits the crime in either of the preceding two paragraphs, the unit is fined and the persons directly in charge and other persons directly responsible are punished in accordance with the preceding two paragraphs. Paragraph 4: the scope of related parties is determined in accordance with the Commercial Bank Law of the PRC and relevant financial regulations. Articles 45 and 99 support the month bounds and the fine ranges.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.IllegalLoanGrantingCrime` · namespace `CnLaw.Semantics.CriminalIllegalLoanGranting`. Distinct from the other articles of the same section; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 186 para. 1 (elements) | Staff member of a bank or other financial institution ∧ violates State regulations ∧ grants loans ∧ (amount huge ∨ causes major losses) → elements established; the elements are negated if the subject, violation, loan-granting act or amount-huge/major-loss requirement fails. | `art186_elements_iff`, `art186_elements_negated_iff`, `art186_elements_edges` |
+| Article 186 para. 1 (two penalty tiers) | Elements established ∧ amount especially huge negated ∧ especially major losses negated → basic tier (fixed-term imprisonment of not more than five years or criminal detention, and a fine of 10,000–100,000 yuan); elements established ∧ (amount especially huge ∨ especially major losses) → aggravated tier (fixed-term imprisonment of not less than five years, and a fine of 20,000–200,000 yuan); the two tiers are mutually exclusive. | `art186_penalty_tiers_iff`, `art186_penalty_tiers_negated_iff`, `art186_penalty_tiers_exclusive`, `art186_penalty_tiers_edges` |
+| Basic tier fixed-term bounds | Not more than five years is 6 to 60 months (Article 45 six-month floor; Article 99 “not more than” inclusive); criminal detention and fines are outside this model. | `art186_basic_fixed_term_bounds_iff`, `art186_basic_fixed_term_bounds_negated_iff`, `art186_basic_fixed_term_bounds_edges` |
+| Aggravated tier fixed-term bounds | The fixed-term part of not less than five years is 60 to 180 months (Article 99 “not less than” inclusive; Article 45 fifteen-year ceiling); fines are outside this model. | `art186_aggravated_fixed_term_bounds_iff`, `art186_aggravated_fixed_term_bounds_negated_iff`, `art186_aggravated_fixed_term_bounds_edges` |
+| Basic tier fine range | Not less than 10,000 yuan and not more than 100,000 yuan: 1,000,000 ≤ fine ≤ 10,000,000 fen (inclusive). | `art186_basic_fine_range_iff`, `art186_basic_fine_range_negated_iff`, `art186_basic_fine_range_edges` |
+| Aggravated tier fine range | Not less than 20,000 yuan and not more than 200,000 yuan: 2,000,000 ≤ fine ≤ 20,000,000 fen (inclusive). | `art186_aggravated_fine_range_iff`, `art186_aggravated_fine_range_negated_iff`, `art186_aggravated_fine_range_edges` |
+| Article 186 para. 2 (more severe punishment for loans to related parties) | Staff member of a bank or other financial institution ∧ violates State regulations ∧ grants loans to a related party → para. 2 is established, punished more severely in accordance with para. 1; the scope of related parties is determined under para. 4 in accordance with the Commercial Bank Law and relevant financial regulations. | `art186_related_party_loan_iff`, `art186_related_party_loan_negated_iff`, `art186_related_party_loan_edges` |
+| Article 186 para. 3 (unit crime) | Unit ∧ (commits the crime in para. 1 ∨ commits the crime in para. 2) → para. 3 is established: the unit is fined and the persons directly in charge and other persons directly responsible are punished in accordance with the preceding two paragraphs. | `art186_unit_crime_iff`, `art186_unit_crime_negated_iff`, `art186_unit_crime_edges` |
+
+**Outside this module.** The assessment of “staff member of a bank or other financial institution”, “in violation of State regulations”, “grants loans”, “amount huge”, “causes major losses”, “amount especially huge”, “especially major losses”, “grants loans to a related party”, “related party”, “unit” and “persons directly in charge and other persons directly responsible” (including the specific amount and loss standards); criminal detention; the discretion over fine amounts; the specific extent of the more severe punishment; the fine range for the unit; surrender, meritorious service, combined punishment for several crimes and sentencing discretion — all determined by external norms or facts.
+
+**Scope note.** Article 186 para. 1 elements are staff member of a bank or other financial institution ∧ violates State regulations ∧ grants loans ∧ (amount huge ∨ causes major losses); the two tiers are partitioned exclusively by (amount especially huge ∨ especially major losses); fixed-term bounds are 6–60 and 60–180 months (Articles 45 and 99); fine ranges are 1,000,000–10,000,000 fen and 2,000,000–20,000,000 fen; para. 2 conditions for the more severe punishment are staff member ∧ violates State regulations ∧ grants loans to a related party; para. 3 is the dual-punishment transference for unit crimes; para. 4 leaves the scope of related parties to the Commercial Bank Law and relevant financial regulations. Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values; the two tiers are also proved mutually exclusive. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.IllegalLoanGrantingCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/IllegalLoanGrantingCrime.lean --check-downstream` (results in the topic note). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第186条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-illegal-loan-granting.json`](../../data/semantic_coverage/criminal-illegal-loan-granting.json).
 
 ---
 

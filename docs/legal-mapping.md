@@ -33497,6 +33497,29 @@ lake env lean CnLaw/Semantics/Administrative/CompulsoryEducation/Attendance.lean
 
 ---
 
+## 义务教育中的教师行为与学生保护
+
+依据[义务教育法](https://hudong.moe.gov.cn/jyb_sjzl/sjzl_zcfg/zcfg_jyfl/202110/t20211029_575949.html)第 28、29 条，按[主席令第二十二号](https://www.12371.cn/2018/12/30/ARTI1546152150414330.shtml)核对 2018 年 12 月 29 日修正施行的版本。
+
+模块和定理前缀为 `CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherConduct`。
+
+| 条文 | 法律判断 | 定理 |
+| --- | --- | --- |
+| 第28条第1款 | 教师享有法律规定的权利。具体权利须另查法律依据和适用条件。 | `right_conditions` |
+| 第28条第1款 | 教师须履行法定义务。已享有权利不能抵销到期义务的欠缺。 | `duty_gap_iff`、`no_offset` |
+| 第28条第1款 | 为人师表和忠诚于人民的教育事业均须遵守。 | `professional_gap_iff` |
+| 第28条第2款 | 全社会应当尊重教师，须查明行为对象和表现。 | `respect_gap_iff` |
+| 第29条第1款 | 在教育教学中，平等对待、关注个体差异、因材施教和促进学生充分发展均受审查。 | `teaching_gap_iff`、`teaching_exclusion_iff` |
+| 第29条第1款 | 即使平等对待已证实，仍要分别确定是否因材施教。 | `equal_alone_insufficient` |
+| 第29条第2款 | 体罚、变相体罚或其他侮辱人格尊严的行为，各自足以命中本组禁令。 | `abuse_alternatives` |
+| 第29条第2款 | 教师应尊重学生人格，不得歧视、实施体罚等行为或侵犯学生合法权益。 | `protection_gap_iff`、`protection_exclusion_iff` |
+| 第29条第2款 | 即使各类禁止行为均已排除，尊重人格仍可能待查。师生关系也要查明。 | `evidence_boundaries` |
+| 第29条第2款 | 核实歧视等行为时，不增设教育教学场景要件。 | `independent_protection` |
+| 第29条第2款 | 教师享有法定权利，仍不能据此排除变相体罚禁令的适用。 | `authority_no_defence` |
+| 第29条第2款 | 核对本款人格保护和各项禁令的条款位置，并回查前款和教师权利义务的出处。 | `conduct_sources` |
+
+---
+
 ## 义务教育中，教师工资和特教经费达到同一比较水平够不够？
 
 模块 `CnLaw.Semantics.Administrative.CompulsoryEducation.TeacherFunding`，命名空间 `CnLaw.Semantics.CompulsoryEducation.TeacherFunding`。
@@ -37457,6 +37480,28 @@ python scripts/semantic_coverage.py --law-id cn_04_056
 
 ---
 
+## 高校岗位制度、国家保障与教职人员履职
+
+依据[高等教育法](https://hudong.moe.gov.cn/jyb_sjzl/sjzl_zcfg/zcfg_jyfl/202204/t20220421_620257.html)第五章，按[主席令第二十三号](https://www.12371.cn/2018/12/30/ARTI1546152207663339.shtml)核对 2018 年 12 月 29 日第二次修正施行的文本。
+
+模块和定理前缀为 `CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection`。
+
+| 条文 | 法律判断 | 定理 |
+| --- | --- | --- |
+| 第49条 | 高校管理人员实行教育职员制度。 | `management_scope` |
+| 第49条 | 高校教学辅助人员或其他专业技术人员适用专业技术职务聘任制度。 | `technical_scope` |
+| 第49条 | 按各个岗位核实相应制度的适用。兼岗时不能只落实其中一类。 | `placement_iff`、`gaps_excluded`、`dual_roles` |
+| 第49条 | 只有教师身份已查明，教学辅助身份待查时，技术岗位制度仍可能待查。 | `unverified_role` |
+| 第49条 | 对照两类制度的条文位置，并核对国家保障和人员履职的出处。 | `staff_sources` |
+| 第50条 | 高校教师或其他教育工作者属于国家保障对象。 | `beneficiary_scope` |
+| 第50条 | 国家应保护合法权益，并采取措施改善工作条件和生活条件。 | `care_gap_iff`、`care_excluded` |
+| 第50条 | 一项权益主张未获确认，仍须核实国家采取改善措施的情况。 | `measures_independent` |
+| 第52条 | 教师、管理人员、教学辅助人员及其他专业技术人员均有本职工作要求。 | `work_scope` |
+| 第52条 | 适用教育职员制度或列明的专业技术职务聘任制度，均足以确认履职主体。仅有教师身份也可确认。 | `either_system_implies_work`、`teacher_only` |
+| 第52条 | 以教学和培养人才为中心做好本职工作。保障对象身份尚待核实时，个人履职仍可单独审查。 | `work_gap_iff`、`distinct_scopes` |
+
+---
+
 ## 高等教育法中学生资助、活动与毕业条件的否定证据
 
 [《中华人民共和国高等教育法》](https://www.beijing.gov.cn/zhengce/zhengcefagui/qtwj/201901/t20190117_780649.html)（2018-12-29 起施行的版本，`cn_04_035`）
@@ -40011,6 +40056,28 @@ lake env lean CnLaw/Semantics/Administrative/Preschool/EqualAccess.lean
 同一事项逐项核实，缺证或证据冲突的事实记未定。独立充分条件仍可决定结果。第79条仅查园方的三项事由，未命中不能推出免责。主管部门的具体分工、配备标准、危险情形、课程性质、收费依据、违法所得及严重程度均需外部核实。事件序号区分同日先后，不计算退费金额。
 
 第15条入园测试和第29条班额已有证明。第41条未在本句设定每班人数。每年定期查询另见[《未成年人保护法》第62条第2款](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_54358c05e57642ab895176413f7cd4d7.html)，不纳入第44条的聘用查询模型。第44条第3款个人举办限制及第59条其他机构培训规则未建模。
+
+---
+
+## 幼儿园任教与园长任职
+
+依据[学前教育法](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2025/art_f87d2d6e02044a51a8298ef377cbe81b.html)第 37、38 条，2024 年 11 月 8 日通过，[2025 年 6 月 1 日施行](https://hudong.moe.gov.cn/jyb_sjzl/sjzl_zcfg/zcfg_jyfl/202411/t20241108_1161363.html)。
+
+模块和定理前缀为 `CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications`。
+
+| 条文 | 法律判断 | 定理 |
+| --- | --- | --- |
+| 第37条 | 核对同一次学前教育专业培训的组织机关、级别、专业性质和合格结论。 | `course_requirements` |
+| 第37条 | 持其他教师资格，还须至少一次培训符合全部条件。不同培训的证据不能拼接。 | `training_tests`、`no_splicing` |
+| 第37条 | 幼儿园教师资格与其他教师资格加规定培训合格构成两条任教路径。 | `teaching_alternatives` |
+| 第37条关联第38条 | 具备第三十八条第二款所列园长条件，可推出有本条任教依据。 | `principal_implies_teaching` |
+| 第38条第1款 | 举办者或决策机构依法任命或聘任。报县级人民政府教育行政部门备案另查。 | `appointment_test`、`filing_separate` |
+| 第38条第2款 | 幼儿园教师或幼儿园管理工作经历满五年即可达到年限，未满五年不达标，年数缺失须保留待核。 | `five_years`、`service_boundaries` |
+| 第38条第2款 | 一份符合条件的经历即可确认，排除须调查完备且逐份排除。 | `experience_witness`、`experience_excluded` |
+| 第38条第2款 | 同时核对第三十七条转引的教师资格、大学专科以上学历和工作经历。 | `principal_test` |
+| 第38条第2款 | 其他教师资格加培训合格能否满足转引另核。任教有依据不能直接推出满足园长条件。 | `reference_boundary` |
+| 第38条第3款 | 国家推行园长职级制。个人义务另查是否参加规定机关组织的园长岗位培训。 | `post_course`、`post_training` |
+| 第38条关联第37条 | 核对版本、款次和园长资格所关联的两处任教依据。 | `staff_sources` |
 
 ---
 
@@ -59181,6 +59248,39 @@ lake env lean CnLaw/Semantics/Criminal/AntiTelecomFraud/AccountOpening.lean
 
 ---
 
+## 《刑法》第一百七十八条：伪造、变造国家有价证券罪；伪造、变造股票、公司、企业债券罪
+
+[《中华人民共和国刑法》](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html)（2023-12-29 修正，2024-03-01 施行，`cn_08_001`）第一百七十八条：第一款，伪造、变造国库券或者国家发行的其他有价证券，数额较大的，处三年以下有期徒刑或者拘役，并处或者单处二万元以上二十万元以下罚金；数额巨大的，处三年以上十年以下有期徒刑，并处五万元以上五十万元以下罚金；数额特别巨大的，处十年以上有期徒刑或者无期徒刑，并处五万元以上五十万元以下罚金或者没收财产。第二款，伪造、变造股票或者公司、企业债券，数额较大的，处三年以下有期徒刑或者拘役，并处或者单处一万元以上十万元以下罚金；数额巨大的，处三年以上十年以下有期徒刑，并处二万元以上二十万元以下罚金。第三款，单位犯前两款罪的，对单位判处罚金，并对其直接负责的主管人员和其他直接责任人员，依照前两款的规定处罚。第四十五条有期徒刑期限、第九十九条“以上、以下、以内，包括本数”为有期徒刑月数与罚金区间核验的辅助法源。
+
+模块 `CnLaw.Semantics.Criminal.GeneralProvisions.ForgingAlteringSecuritiesCrime` · 命名空间 `CnLaw.Semantics.CriminalForgingAlteringSecurities`。与同节其他条文不重复。
+
+| 条款 | 前提、结果与边界 | 证明 |
+| --- | --- | --- |
+| 第一百七十八条第一款（构成要件） | （伪造 ∨ 变造） ∧ （国库券 ∨ 国家发行的其他有价证券） ∧ 数额较大 → 构成要件成立；行为、对象或数额任一要件不成立的不成立。 | `art178_para1_elements_iff`, `art178_para1_elements_negated_iff`, `art178_para1_elements_edges` |
+| 第一百七十八条第一款（三档法定刑） | 构成要件成立 ∧ 数额巨大否定 ∧ 数额特别巨大否定 → 基本档（三年以下有期徒刑或者拘役，并处或者单处二万元以上二十万元以下罚金）；构成要件成立 ∧ 数额巨大成立 ∧ 数额特别巨大否定 → 数额巨大档（三年以上十年以下有期徒刑，并处五万元以上五十万元以下罚金）；构成要件成立 ∧ 数额特别巨大成立 → 数额特别巨大档（十年以上有期徒刑或者无期徒刑，并处五万元以上五十万元以下罚金或者没收财产）；三档互斥。 | `art178_para1_penalty_tiers_iff`, `art178_para1_penalty_tiers_negated_iff`, `art178_para1_penalty_tiers_exclusive`, `art178_para1_penalty_tiers_edges` |
+| 第一款基本档有期徒刑幅度 | 三年以下为 6 至 36 个月（第45条六个月下限、第99条“以下”包括本数）；拘役、罚金不在本模型。 | `art178_para1_basic_fixed_term_bounds_iff`, `art178_para1_basic_fixed_term_bounds_negated_iff`, `art178_para1_basic_fixed_term_bounds_edges` |
+| 第一款数额巨大档有期徒刑幅度 | 三年以上十年以下为 36 至 120 个月（第99条“以上”“以下”包括本数）；罚金不在本模型。 | `art178_para1_huge_fixed_term_bounds_iff`, `art178_para1_huge_fixed_term_bounds_negated_iff`, `art178_para1_huge_fixed_term_bounds_edges` |
+| 第一款数额特别巨大档有期徒刑部分幅度 | 十年以上有期徒刑部分为 120 至 180 个月（第45条十五年上限、第99条“以上”包括本数）；无期徒刑、罚金、没收财产不在本模型。 | `art178_para1_especially_huge_fixed_term_bounds_iff`, `art178_para1_especially_huge_fixed_term_bounds_negated_iff`, `art178_para1_especially_huge_fixed_term_bounds_edges` |
+| 第一款基本档罚金区间 | 二万元以上二十万元以下：2_000_000 ≤ 罚金 ≤ 20_000_000 分（含本数）；“并处或者单处”仅核罚金数额区间。 | `art178_para1_basic_fine_range_iff`, `art178_para1_basic_fine_range_negated_iff`, `art178_para1_basic_fine_range_edges` |
+| 第一款数额巨大档与特别巨大档罚金区间 | 两档均为五万元以上五十万元以下：5_000_000 ≤ 罚金 ≤ 50_000_000 分（含本数）；特别巨大档“没收财产”不在本模型。 | `art178_para1_aggravated_fine_range_iff`, `art178_para1_aggravated_fine_range_negated_iff`, `art178_para1_aggravated_fine_range_edges` |
+| 第一百七十八条第二款（构成要件） | （伪造 ∨ 变造） ∧ （股票 ∨ 公司、企业债券） ∧ 数额较大 → 构成要件成立；行为、对象或数额任一要件不成立的不成立。 | `art178_para2_elements_iff`, `art178_para2_elements_negated_iff`, `art178_para2_elements_edges` |
+| 第一百七十八条第二款（两档法定刑） | 构成要件成立 ∧ 数额巨大否定 → 基本档（三年以下有期徒刑或者拘役，并处或者单处一万元以上十万元以下罚金）；构成要件成立 ∧ 数额巨大成立 → 数额巨大档（三年以上十年以下有期徒刑，并处二万元以上二十万元以下罚金）；两档互斥。 | `art178_para2_penalty_tiers_iff`, `art178_para2_penalty_tiers_negated_iff`, `art178_para2_penalty_tiers_exclusive`, `art178_para2_penalty_tiers_edges` |
+| 第二款基本档有期徒刑幅度 | 三年以下为 6 至 36 个月（第45条六个月下限、第99条“以下”包括本数）；拘役、罚金不在本模型。 | `art178_para2_basic_fixed_term_bounds_iff`, `art178_para2_basic_fixed_term_bounds_negated_iff`, `art178_para2_basic_fixed_term_bounds_edges` |
+| 第二款数额巨大档有期徒刑幅度 | 三年以上十年以下为 36 至 120 个月（第99条“以上”“以下”包括本数）；罚金不在本模型。 | `art178_para2_huge_fixed_term_bounds_iff`, `art178_para2_huge_fixed_term_bounds_negated_iff`, `art178_para2_huge_fixed_term_bounds_edges` |
+| 第二款基本档罚金区间 | 一万元以上十万元以下：1_000_000 ≤ 罚金 ≤ 10_000_000 分（含本数）；“并处或者单处”仅核罚金数额区间。 | `art178_para2_basic_fine_range_iff`, `art178_para2_basic_fine_range_negated_iff`, `art178_para2_basic_fine_range_edges` |
+| 第二款数额巨大档罚金区间 | 二万元以上二十万元以下：2_000_000 ≤ 罚金 ≤ 20_000_000 分（含本数）。 | `art178_para2_huge_fine_range_iff`, `art178_para2_huge_fine_range_negated_iff`, `art178_para2_huge_fine_range_edges` |
+| 第一百七十八条第三款（单位犯罪） | 单位 ∧ （犯第178条第1款罪 ∨ 犯第178条第2款罪） → 第178条第3款成立：对单位判处罚金，并对其直接负责的主管人员和其他直接责任人员依照前两款的规定处罚。 | `art178_unit_crime_iff`, `art178_unit_crime_negated_iff`, `art178_unit_crime_edges` |
+
+**未纳入本模块。** “伪造”“变造”“国库券”“国家发行的其他有价证券”“股票”“公司、企业债券”“数额较大”“数额巨大”“数额特别巨大”“单位”“直接负责的主管人员和其他直接责任人员”的认定（含具体数额标准），拘役、无期徒刑、没收财产、罚金数额的裁量、“并处或者单处”的具体适用、对单位判处罚金的幅度、依照前两款的量刑、自首立功、数罪并罚与宣告刑裁量，均由外部规范或事实核定。
+
+**适用说明。** 第178条第1款为“（伪造 ∨ 变造） ∧ （国库券 ∨ 国家发行的其他有价证券） ∧ 数额较大”，第2款为“（伪造 ∨ 变造） ∧ （股票 ∨ 公司、企业债券） ∧ 数额较大”；两款三档/两档法定刑按升档情节优先排他划分；有期徒刑月数依第45条与第99条核定（6–36、36–120、120–180）；罚金以整数分核验闭区间（第1款二万元以上二十万元以下、五万元以上五十万元以下；第2款一万元以上十万元以下、二万元以上二十万元以下）；第3款为单位犯罪双罚转致。所有模型均给出 `.established` 与 `.negated` 双充要刻画（#3066），二者合起来穷尽三值；多档法定刑另证互斥。以上不作为立法缺陷定性。
+
+**验证。** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.ForgingAlteringSecuritiesCrime`；`python scripts/check_semantics_conformance.py --base origin/main`（本模块 0 项架构问题）；`python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/ForgingAlteringSecuritiesCrime.lean --check-downstream`（结果见专题）。公开定理 `#print axioms` 仅依赖 `propext`、`Classical.choice`、`Quot.sound`。
+
+**法源引文核验。** 本模块全部引文逐字核对自 `corpus/national/cn_08_001/articles/第178条.md`、`第045条.md`、`第099条.md`；全国覆盖登记见 [`data/semantic_coverage/criminal-forging-altering-securities.json`](../data/semantic_coverage/criminal-forging-altering-securities.json)。
+
+---
+
 ## 《刑法》第三百三十二条：妨害国境卫生检疫罪
 
 [《中华人民共和国刑法》](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html)（2023-12-29 修正，2024-03-01 施行，`cn_08_001`）第三百三十二条：违反国境卫生检疫规定，引起检疫传染病传播或者有传播严重危险的，处三年以下有期徒刑或者拘役，并处或者单处罚金。单位犯前款罪的，对单位判处罚金，并对其直接负责的主管人员和其他直接责任人员，依照前款的规定处罚。第四十五条有期徒刑期限、第九十九条“以上、以下、以内，包括本数”为有期徒刑月数核验的辅助法源。
@@ -59245,6 +59345,32 @@ lake env lean CnLaw/Semantics/Criminal/AntiTelecomFraud/AccountOpening.lean
 **验证。** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.GunAndDangerousItemsPublicSafety`；`python scripts/check_semantics_conformance.py --base origin/main`（本模块 0 项架构问题）；`python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/GunAndDangerousItemsPublicSafety.lean --check-downstream`（生成 24 个候选：21 有效、3 无效；拦截 21/21，存活 0 个）。公开定理 `#print axioms` 仅依赖 `propext`、`Classical.choice`、`Quot.sound`。
 
 **法源引文核验。** 本模块全部引文逐字核对自 `corpus/national/cn_08_001/articles/第129条.md`、`第130条.md`、`第045条.md`、`第099条.md`；全国覆盖登记见 [`data/semantic_coverage/criminal-gun-dangerous-items-public-safety.json`](../data/semantic_coverage/criminal-gun-dangerous-items-public-safety.json)。
+
+---
+
+## 《刑法》第一百七十五条：高利转贷罪
+
+[《中华人民共和国刑法》](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html)（2023-12-29 修正，2024-03-01 施行，`cn_08_001`）第一百七十五条：第一款，以转贷牟利为目的，套取金融机构信贷资金高利转贷他人，违法所得数额较大的，处三年以下有期徒刑或者拘役，并处违法所得一倍以上五倍以下罚金；数额巨大的，处三年以上七年以下有期徒刑，并处违法所得一倍以上五倍以下罚金。第二款，单位犯前款罪的，对单位判处罚金，并对其直接负责的主管人员和其他直接责任人员，处三年以下有期徒刑或者拘役。第四十五条有期徒刑期限、第九十九条“以上、以下、以内，包括本数”为有期徒刑月数与罚金倍数区间核验的辅助法源。
+
+模块 `CnLaw.Semantics.Criminal.GeneralProvisions.HighInterestRelendingCrime` · 命名空间 `CnLaw.Semantics.CriminalHighInterestRelending`。与同节其他条文不重复。
+
+| 条款 | 前提、结果与边界 | 证明 |
+| --- | --- | --- |
+| 第一百七十五条第一款（构成要件） | 以转贷牟利为目的 ∧ 套取金融机构信贷资金 ∧ 高利转贷他人 ∧ 违法所得数额较大 → 构成要件成立；任一要件不成立的不成立。 | `art175_elements_iff`, `art175_elements_negated_iff`, `art175_elements_edges` |
+| 第一百七十五条第一款（两档法定刑） | 构成要件成立 ∧ 违法所得数额巨大否定 → 基本档（三年以下有期徒刑或者拘役，并处违法所得一倍以上五倍以下罚金）；构成要件成立 ∧ 违法所得数额巨大成立 → 加重档（三年以上七年以下有期徒刑，并处违法所得一倍以上五倍以下罚金）；两档互斥。 | `art175_penalty_tiers_iff`, `art175_penalty_tiers_negated_iff`, `art175_penalty_tiers_exclusive`, `art175_penalty_tiers_edges` |
+| 基本档有期徒刑幅度 | 三年以下为 6 至 36 个月（第45条六个月下限、第99条“以下”包括本数）；拘役、罚金不在本模型。 | `art175_basic_fixed_term_bounds_iff`, `art175_basic_fixed_term_bounds_negated_iff`, `art175_basic_fixed_term_bounds_edges` |
+| 加重档有期徒刑幅度 | 三年以上七年以下为 36 至 84 个月（第99条“以上”“以下”包括本数）；罚金不在本模型。 | `art175_aggravated_fixed_term_bounds_iff`, `art175_aggravated_fixed_term_bounds_negated_iff`, `art175_aggravated_fixed_term_bounds_edges` |
+| 罚金倍数区间 | 两档罚金均为违法所得一倍以上五倍以下：违法所得 × 1 ≤ 罚金 ≤ 违法所得 × 5（含本数，以整数分精确表示）；违法所得 0 分时仅罚金 0 分成立。 | `art175_fine_range_iff`, `art175_fine_range_negated_iff`, `art175_fine_range_edges` |
+| 第一百七十五条第二款（单位犯罪） | 单位 ∧ 犯前款罪 → 对单位判处罚金，并对其直接负责的主管人员和其他直接责任人员处三年以下有期徒刑或者拘役。 | `art175_unit_crime_iff`, `art175_unit_crime_negated_iff`, `art175_unit_crime_edges` |
+| 单位犯罪责任人员有期徒刑幅度 | “处三年以下有期徒刑或者拘役”的有期徒刑部分为 6 至 36 个月（第45条六个月下限、第99条“以下”包括本数）；拘役不在本模型。 | `art175_unit_responsible_fixed_term_bounds_iff`, `art175_unit_responsible_fixed_term_bounds_negated_iff`, `art175_unit_responsible_fixed_term_bounds_edges` |
+
+**未纳入本模块。** “以转贷牟利为目的”“套取金融机构信贷资金”“高利转贷他人”“违法所得”“数额较大”“数额巨大”“单位”“直接负责的主管人员和其他直接责任人员”的认定（含具体数额标准），拘役、罚金数额的裁量、对单位判处罚金的幅度、自首立功、数罪并罚与宣告刑裁量，均由外部规范或事实核定。
+
+**适用说明。** 第175条第1款构成要件为四要件合取；两档法定刑按违法所得数额巨大成立与否排他划分；有期徒刑月数依第45条与第99条核定（6–36、36–84）；罚金两档同为违法所得一倍以上五倍以下，以整数分交叉相乘不等式核验；第2款为单位犯罪双罚转致，责任人员“三年以下”为 6–36 个月。所有模型均给出 `.established` 与 `.negated` 双充要刻画（#3066），二者合起来穷尽三值；两档法定刑另证互斥。以上不作为立法缺陷定性。
+
+**验证。** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.HighInterestRelendingCrime`；`python scripts/check_semantics_conformance.py --base origin/main`（本模块 0 项架构问题）；`python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/HighInterestRelendingCrime.lean --check-downstream`（结果见专题）。公开定理 `#print axioms` 仅依赖 `propext`、`Classical.choice`、`Quot.sound`。
+
+**法源引文核验。** 本模块全部引文逐字核对自 `corpus/national/cn_08_001/articles/第175条.md`、`第045条.md`、`第099条.md`；全国覆盖登记见 [`data/semantic_coverage/criminal-high-interest-relending.json`](../data/semantic_coverage/criminal-high-interest-relending.json)。
 
 ---
 
@@ -59367,6 +59493,33 @@ lake env lean CnLaw/Semantics/Criminal/AntiTelecomFraud/AccountOpening.lean
 **验证。** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.IllegalDebtCollectionCrime`；`python scripts/check_semantics_conformance.py --base origin/main`（本模块 0 项架构问题）；`python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/IllegalDebtCollectionCrime.lean --check-downstream`（生成 24 个候选：24 有效、0 无效；拦截 24/24，存活 0 个）。公开定理 `#print axioms` 仅依赖 `propext`、`Classical.choice`、`Quot.sound`。
 
 **法源引文核验。** 本模块全部引文逐字核对自 `corpus/national/cn_08_001/articles/第293条之一.md`、`第045条.md`、`第099条.md`；全国覆盖登记见 [`data/semantic_coverage/criminal-illegal-debt-collection.json`](../data/semantic_coverage/criminal-illegal-debt-collection.json)。
+
+---
+
+## 《刑法》第一百八十六条：违法发放贷款罪
+
+[《中华人民共和国刑法》](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html)（2023-12-29 修正，2024-03-01 施行，`cn_08_001`）第一百八十六条：第一款，银行或者其他金融机构的工作人员违反国家规定发放贷款，数额巨大或者造成重大损失的，处五年以下有期徒刑或者拘役，并处一万元以上十万元以下罚金；数额特别巨大或者造成特别重大损失的，处五年以上有期徒刑，并处二万元以上二十万元以下罚金。第二款，银行或者其他金融机构的工作人员违反国家规定，向关系人发放贷款的，依照前款的规定从重处罚。第三款，单位犯前两款罪的，对单位判处罚金，并对其直接负责的主管人员和其他直接责任人员，依照前两款的规定处罚。第四款，关系人的范围，依照《中华人民共和国商业银行法》和有关金融法规确定。第四十五条有期徒刑期限、第九十九条“以上、以下、以内，包括本数”为有期徒刑月数与罚金区间核验的辅助法源。
+
+模块 `CnLaw.Semantics.Criminal.GeneralProvisions.IllegalLoanGrantingCrime` · 命名空间 `CnLaw.Semantics.CriminalIllegalLoanGranting`。与同节其他条文不重复。
+
+| 条款 | 前提、结果与边界 | 证明 |
+| --- | --- | --- |
+| 第一百八十六条第一款（构成要件） | 银行或者其他金融机构的工作人员 ∧ 违反国家规定 ∧ 发放贷款 ∧ （数额巨大 ∨ 造成重大损失） → 构成要件成立；主体、违规、发放贷款行为或数额巨大/造成重大损失任一要件不成立的不成立。 | `art186_elements_iff`, `art186_elements_negated_iff`, `art186_elements_edges` |
+| 第一百八十六条第一款（两档法定刑） | 构成要件成立 ∧ 数额特别巨大否定 ∧ 造成特别重大损失否定 → 基本档（五年以下有期徒刑或者拘役，并处一万元以上十万元以下罚金）；构成要件成立 ∧ （数额特别巨大 ∨ 造成特别重大损失） → 加重档（五年以上有期徒刑，并处二万元以上二十万元以下罚金）；两档互斥。 | `art186_penalty_tiers_iff`, `art186_penalty_tiers_negated_iff`, `art186_penalty_tiers_exclusive`, `art186_penalty_tiers_edges` |
+| 基本档有期徒刑幅度 | 五年以下为 6 至 60 个月（第45条六个月下限、第99条“以下”包括本数）；拘役、罚金不在本模型。 | `art186_basic_fixed_term_bounds_iff`, `art186_basic_fixed_term_bounds_negated_iff`, `art186_basic_fixed_term_bounds_edges` |
+| 加重档有期徒刑幅度 | 五年以上有期徒刑部分为 60 至 180 个月（第99条“以上”包括本数、第45条十五年上限）；罚金不在本模型。 | `art186_aggravated_fixed_term_bounds_iff`, `art186_aggravated_fixed_term_bounds_negated_iff`, `art186_aggravated_fixed_term_bounds_edges` |
+| 基本档罚金区间 | 一万元以上十万元以下：1_000_000 ≤ 罚金 ≤ 10_000_000 分（含本数）。 | `art186_basic_fine_range_iff`, `art186_basic_fine_range_negated_iff`, `art186_basic_fine_range_edges` |
+| 加重档罚金区间 | 二万元以上二十万元以下：2_000_000 ≤ 罚金 ≤ 20_000_000 分（含本数）。 | `art186_aggravated_fine_range_iff`, `art186_aggravated_fine_range_negated_iff`, `art186_aggravated_fine_range_edges` |
+| 第一百八十六条第二款（向关系人发放贷款的从重处罚） | 银行或者其他金融机构的工作人员 ∧ 违反国家规定 ∧ 向关系人发放贷款 → 第186条第2款成立，依照第1款的规定从重处罚；关系人的范围依第186条第4款由《商业银行法》和有关金融法规确定。 | `art186_related_party_loan_iff`, `art186_related_party_loan_negated_iff`, `art186_related_party_loan_edges` |
+| 第一百八十六条第三款（单位犯罪） | 单位 ∧ （犯第186条第1款罪 ∨ 犯第186条第2款罪） → 第186条第3款成立：对单位判处罚金，并对其直接负责的主管人员和其他直接责任人员依照前两款的规定处罚。 | `art186_unit_crime_iff`, `art186_unit_crime_negated_iff`, `art186_unit_crime_edges` |
+
+**未纳入本模块。** “银行或者其他金融机构的工作人员”“违反国家规定”“发放贷款”“数额巨大”“造成重大损失”“数额特别巨大”“造成特别重大损失”“向关系人发放贷款”“关系人”“单位”“直接负责的主管人员和其他直接责任人员”的认定（含具体数额与损失标准），拘役、罚金数额的裁量、从重处罚的具体幅度、对单位判处罚金的幅度、自首立功、数罪并罚与宣告刑裁量，均由外部规范或事实核定。
+
+**适用说明。** 第186条第1款构成要件为“银行或者其他金融机构的工作人员 ∧ 违反国家规定 ∧ 发放贷款 ∧ （数额巨大 ∨ 造成重大损失）”；两档法定刑按“数额特别巨大 ∨ 造成特别重大损失”排他划分；基本档有期徒刑 6–60 个月、加重档 60–180 个月（第45条、第99条）；基本档罚金 1_000_000–10_000_000 分、加重档罚金 2_000_000–20_000_000 分；第2款从重处罚的适用条件为工作人员 ∧ 违反国家规定 ∧ 向关系人发放贷款；第3款为单位犯罪双罚转致；第4款关系人范围留待《商业银行法》和有关金融法规确定。所有模型均给出 `.established` 与 `.negated` 双充要刻画（#3066），二者合起来穷尽三值；两档法定刑另证互斥。以上不作为立法缺陷定性。
+
+**验证。** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.IllegalLoanGrantingCrime`；`python scripts/check_semantics_conformance.py --base origin/main`（本模块 0 项架构问题）；`python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/IllegalLoanGrantingCrime.lean --check-downstream`（结果见专题）。公开定理 `#print axioms` 仅依赖 `propext`、`Classical.choice`、`Quot.sound`。
+
+**法源引文核验。** 本模块全部引文逐字核对自 `corpus/national/cn_08_001/articles/第186条.md`、`第045条.md`、`第099条.md`；全国覆盖登记见 [`data/semantic_coverage/criminal-illegal-loan-granting.json`](../data/semantic_coverage/criminal-illegal-loan-granting.json)。
 
 ---
 
