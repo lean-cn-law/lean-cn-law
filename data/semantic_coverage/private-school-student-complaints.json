@@ -1,0 +1,98 @@
+[
+  {
+    "law_id": "cn_04_040",
+    "article": "33",
+    "module": "CnLaw.Semantics.Administrative.PrivateEducation.StudentRightsAndComplaints",
+    "theorem": "CnLaw.Semantics.Administrative.PrivateEducation.StudentRightsAndComplaints.rights_gap_iff"
+  },
+  {
+    "law_id": "cn_04_040",
+    "article": "33",
+    "module": "CnLaw.Semantics.Administrative.PrivateEducation.StudentRightsAndComplaints",
+    "theorem": "CnLaw.Semantics.Administrative.PrivateEducation.StudentRightsAndComplaints.rights_gap_excluded"
+  },
+  {
+    "law_id": "cn_04_040",
+    "article": "33",
+    "module": "CnLaw.Semantics.Administrative.PrivateEducation.StudentRightsAndComplaints",
+    "theorem": "CnLaw.Semantics.Administrative.PrivateEducation.StudentRightsAndComplaints.register_gap_iff"
+  },
+  {
+    "law_id": "cn_04_040",
+    "article": "33",
+    "module": "CnLaw.Semantics.Administrative.PrivateEducation.StudentRightsAndComplaints",
+    "theorem": "CnLaw.Semantics.Administrative.PrivateEducation.StudentRightsAndComplaints.register_gap_excluded"
+  },
+  {
+    "law_id": "cn_04_040",
+    "article": "33",
+    "module": "CnLaw.Semantics.Administrative.PrivateEducation.StudentRightsAndComplaints",
+    "theorem": "CnLaw.Semantics.Administrative.PrivateEducation.StudentRightsAndComplaints.measure_gap_iff"
+  },
+  {
+    "law_id": "cn_04_040",
+    "article": "33",
+    "module": "CnLaw.Semantics.Administrative.PrivateEducation.StudentRightsAndComplaints",
+    "theorem": "CnLaw.Semantics.Administrative.PrivateEducation.StudentRightsAndComplaints.measure_gap_excluded"
+  },
+  {
+    "law_id": "cn_04_040",
+    "article": "33",
+    "module": "CnLaw.Semantics.Administrative.PrivateEducation.StudentRightsAndComplaints",
+    "theorem": "CnLaw.Semantics.Administrative.PrivateEducation.StudentRightsAndComplaints.management_paths_diverge"
+  },
+  {
+    "law_id": "cn_04_040",
+    "article": "43",
+    "module": "CnLaw.Semantics.Administrative.PrivateEducation.StudentRightsAndComplaints",
+    "theorem": "CnLaw.Semantics.Administrative.PrivateEducation.StudentRightsAndComplaints.complaint_right_iff"
+  },
+  {
+    "law_id": "cn_04_040",
+    "article": "43",
+    "module": "CnLaw.Semantics.Administrative.PrivateEducation.StudentRightsAndComplaints",
+    "theorem": "CnLaw.Semantics.Administrative.PrivateEducation.StudentRightsAndComplaints.complaint_right_excluded"
+  },
+  {
+    "law_id": "cn_04_040",
+    "article": "43",
+    "module": "CnLaw.Semantics.Administrative.PrivateEducation.StudentRightsAndComplaints",
+    "theorem": "CnLaw.Semantics.Administrative.PrivateEducation.StudentRightsAndComplaints.petition_condition_is_infringement"
+  },
+  {
+    "law_id": "cn_04_040",
+    "article": "43",
+    "module": "CnLaw.Semantics.Administrative.PrivateEducation.StudentRightsAndComplaints",
+    "theorem": "CnLaw.Semantics.Administrative.PrivateEducation.StudentRightsAndComplaints.handling_gap_iff"
+  },
+  {
+    "law_id": "cn_04_040",
+    "article": "43",
+    "module": "CnLaw.Semantics.Administrative.PrivateEducation.StudentRightsAndComplaints",
+    "theorem": "CnLaw.Semantics.Administrative.PrivateEducation.StudentRightsAndComplaints.handling_gap_excluded"
+  },
+  {
+    "law_id": "cn_04_040",
+    "article": "43",
+    "module": "CnLaw.Semantics.Administrative.PrivateEducation.StudentRightsAndComplaints",
+    "theorem": "CnLaw.Semantics.Administrative.PrivateEducation.StudentRightsAndComplaints.handling_independent_of_merits"
+  },
+  {
+    "law_id": "cn_04_040",
+    "article": "33",
+    "module": "CnLaw.Semantics.Administrative.PrivateEducation.StudentRightsAndComplaints",
+    "theorem": "CnLaw.Semantics.Administrative.PrivateEducation.StudentRightsAndComplaints.sanction_and_pending_merits"
+  },
+  {
+    "law_id": "cn_04_040",
+    "article": "43",
+    "module": "CnLaw.Semantics.Administrative.PrivateEducation.StudentRightsAndComplaints",
+    "theorem": "CnLaw.Semantics.Administrative.PrivateEducation.StudentRightsAndComplaints.relative_can_complain_before_filing"
+  },
+  {
+    "law_id": "cn_04_040",
+    "article": "33",
+    "module": "CnLaw.Semantics.Administrative.PrivateEducation.StudentRightsAndComplaints",
+    "theorem": "CnLaw.Semantics.Administrative.PrivateEducation.StudentRightsAndComplaints.complaint_sources"
+  }
+]
