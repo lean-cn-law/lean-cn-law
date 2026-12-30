@@ -70,6 +70,7 @@ formalized_article article92
 end CnLaw.Semantics.Constitution.StateCouncilAccountability
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLawNormVerify.ReviewSyntaxFacts
 import CnLaw.Semantics.Constitution.Tests.Semantics.DirectedEvidence
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLawNational.N.Constitution.S001.Part002
@@ -91,6 +92,26 @@ private def reference := CnLawNational.N.Constitution.S001.i_196.rules
   reference.map (·.quote)
 #guard reference.map (·.kind) == [.duty]
 
+-- Review reads the same checked source; display never treats a conditional
+-- event as observed or assigns it to the other directed branch.
+private def reviewFacts (row : Lean.Json) : Option (Array Lean.Json) := do
+  let bundle ← (row.getObjVal? "grammarReview").toOption
+  let facts ← (bundle.getObjVal? "facts").toOption
+  facts.getArr?.toOption
+
+private def reviewField (row : Lean.Json) (key : String) : Option String :=
+  (row.getObjValAs? String key).toOption
+
+private def reviewDirected (facts : Array Lean.Json) (node : Nat) : Bool :=
+  facts.any fun f => reviewField f "kind" == some "directedAction" &&
+    (f.getObjValAs? Nat "nodeId").toOption == some node
+
+private def reviewTargets (facts : Array Lean.Json) (node : Nat) (role : String) : List Nat :=
+  (facts.toList.filterMap fun f =>
+    if reviewField f "kind" == some "argument" && reviewField f "mode" == some role &&
+        (f.getObjValAs? Nat "nodeId").toOption == some node then
+      (f.getObjValAs? (List Nat) "targetIds").toOption else none).flatten.eraseDups
+
 private def check92 : Option Bool := do
   let db ← (History.registryFor [GeneralPrinciple.article2,CongressStatus.article57,
     StateInstitution.article62, StandingCommitteeAccountability.article69,
@@ -103,6 +124,11 @@ private def check92 : Option Bool := do
     let s ← (select db (article92.key `accountability) (windows.selectionAtLegalDay day)).toOption
     guard (s.edition == epoch)
     let origin := s.record.site.source
+    let review := epoch == .enacted1982 || epoch == .amended2018
+    let displayed ← if review then
+      (CnLawNormVerify.ReviewSyntaxFacts.reviewRow s).toOption >>= reviewFacts
+      else some #[]
+    let matrix ← (query s `accountability.cabinet).toOption
     let mut seen := []
     for (act,submission,recipient) in
         [(`accountability.responsibility,`accountability.report,npc),
@@ -122,6 +148,16 @@ private def check92 : Option Bool := do
         else
           let some gate := action.during | none
           guard (gate.actor == npc && gate.event == recess)
+        if review then
+          let id := action.predicate.id
+          guard (reviewDirected displayed id && reviewTargets displayed id "directedActor" == [matrix.id] &&
+            reviewTargets displayed id "directedRecipient" == [action.addressee.id])
+          if let some gate := action.during then
+            guard (reviewTargets displayed id "duringScope" == [gate.source.id] &&
+              reviewTargets displayed id "duringActor" == [gate.actorSource.id] &&
+              reviewTargets displayed id "duringEvent" == [gate.eventSource.id])
+          else guard ((reviewTargets displayed id "duringScope").isEmpty &&
+            (reviewTargets displayed id "duringActor").isEmpty && (reviewTargets displayed id "duringEvent").isEmpty)
         for value in states do
           let occurs := fun organ event matter =>
             if organ == npc && event == recess && matter == first then value else .undetermined
@@ -177,6 +213,10 @@ private def check92 : Option Bool := do
       let selected ← (select edited owner (windows.selectionAtLegalDay day)).toOption
       let moved ← (← (query selected `accountability.responsibility2).toOption).cursor.activity.toOption
       guard (moved.directedAction.toOption.isNone)
+      if review then
+        let changed ← (CnLawNormVerify.ReviewSyntaxFacts.reviewRow selected).toOption >>= reviewFacts
+        guard (!reviewDirected changed moved.predicate.id &&
+          (reviewTargets changed moved.predicate.id "duringEvent").isEmpty)
   return true
 #guard check92 == some true
 

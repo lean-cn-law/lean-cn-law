@@ -589,7 +589,7 @@ def Cursor.objectOccurrence (c : Cursor s) : Except Failure SourceObjectOccurren
 /-- Read a lexical manner only at the actual predicate's direct source
 scope; ADJ and ADV may both carry an overt adverbial role. Preserve the
 same source edge for nominal, conduct and ordinary predicates. -/
-private def Cursor.lexicalMannerEdges (predicate : Cursor s) (allowPhrasal := false)
+def Cursor.lexicalMannerEdges (predicate : Cursor s) (allowPhrasal := false)
     (consumed : Option Nat := none) :
     Except Failure (List SourceQualificationOccurrence) := do
   let some parent := predicate.parent? | throw .wrongSource

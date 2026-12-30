@@ -252,6 +252,8 @@ recipient of the regulated conduct. -/
 structure EventScope (s : Selected db key) where
   private mk ::
   source : Cursor s
+  actorSource : Cursor s
+  eventSource : Cursor s
   actor : ObjectId
   event : ObjectId
 
@@ -282,7 +284,7 @@ private def eventScope [DecidableEq E] (phrase : Cursor s) : Except Failure (Eve
   let actual ← phrase.duringEvent
   let some actor := actual.content.subject | throw .missingField
   unless actual.content.object.isNone do throw .wrongSource
-  return ⟨phrase,← (← actor.nominalHead).objectId,← actual.content.predicate.objectId⟩
+  return ⟨phrase,actor,actual.content.predicate,← (← actor.nominalHead).objectId,← actual.content.predicate.objectId⟩
 /-- An identifying subject can be an office qualified by an institution.
 The direct object is separate from the recipients of the act. -/
 structure DirectedAction (s : Selected db key) where
@@ -345,6 +347,13 @@ private def directed [DecidableEq E] (verb subject modal : Cursor s) (target : O
       unless t.node.children.isEmpty && t.node.row.grammar.dependency == some .obj do throw .wrongSource
       some <$> t.objectId
   return ⟨verb,phrase,kind,← actor.objectId,owner,← verb.objectId,recipients,object,during⟩
+
+/-- Reuse the already selected content frame in display or interactive queries;
+no second predicate-path traversal or independent directed-action interpretation. -/
+def PredicateContent.directedAction [DecidableEq E] (p : PredicateContent s) : Except Failure (DirectedAction s) := do
+  let some subject := p.subject | throw .missingEvidence
+  let some modal := p.modal | throw .missingField
+  directed p.predicate subject modal p.object p.distributed
 
 def Activity.directedAction [DecidableEq E] (a : Activity s) : Except Failure (DirectedAction s) :=
   directed a.predicate a.subject a.modal none a.distributed

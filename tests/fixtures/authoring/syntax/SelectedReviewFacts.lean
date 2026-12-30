@@ -38,6 +38,8 @@ private def verify : IO Unit := do
   let some beforeKinds := kinds before | throw (IO.userError "missing old facts")
   let some afterKinds := kinds after | throw (IO.userError "missing new facts")
   unless beforeKinds.contains "predicate" && afterKinds.contains "predicate" do throw (IO.userError "missing selected predicate")
+  unless [beforeKinds,afterKinds].all (fun ks => ks.contains "declaredBinding" && ks.contains "declaredMeaning") do
+    throw (IO.userError "missing actual typed source display")
   unless [beforeKinds,afterKinds].all (fun ks => !ks.any (fun k => ["membership","participation","exclusionDecision"].contains k)) do
     throw (IO.userError "review fabricated legal case evidence")
   unless !(reviewAt db key (.unique .amended2018 old)).isOk &&

@@ -1,5 +1,7 @@
 import Lean
-import CnLaw.Kernel.Syntax.Tree.Predication
+import CnLaw.Kernel.Syntax.Tree.Relation
+import CnLaw.Kernel.Syntax.Tree.Qualification
+import CnLaw.Kernel.Syntax.Artifact.Codec
 
 /-! Optional review-only export. Consume one independently verified static
 selection. No legal judgment, case evidence or localized text belongs here. -/
@@ -55,6 +57,8 @@ private def distributionCode : AdjunctDistribution → String
 private inductive ArgumentRole where
   | subject | object | indirectObject | oblique | complement | modality | modifier
   | condition | qualification | exception
+  | lexicalManner | relativeSubject | relativeObject | relativeOblique
+  | directedActor | directedRecipient | duringScope | duringActor | duringEvent
   deriving DecidableEq
 
 private def ArgumentRole.code : ArgumentRole → String
@@ -68,6 +72,25 @@ private def ArgumentRole.code : ArgumentRole → String
   | .oblique => "oblique"
   | .modality => "modality"
   | .modifier => "modifier"
+  | .lexicalManner => "lexicalManner"
+  | .relativeSubject => "relativeSubject"
+  | .relativeObject => "relativeObject"
+  | .relativeOblique => "relativeOblique"
+  | .directedActor => "directedActor"
+  | .directedRecipient => "directedRecipient"
+  | .duringScope => "duringScope"
+  | .duringActor => "duringActor"
+  | .duringEvent => "duringEvent"
+
+private structure Segment where
+  id : Nat
+  first : Nat
+  stop : Nat
+  text : String
+  deriving DecidableEq
+
+private def segment {E : Type} {db : Registry E} {key : ProvisionId} {s : Selected db key} (c : Cursor s) : Segment :=
+  ⟨c.id,c.node.first,c.node.stop,c.spelling⟩
 
 private inductive FactKind where
   | coordination
@@ -80,7 +103,12 @@ private inductive FactKind where
   | conditionInput
   | scope (useKind : Use)
   | printedAddress (address : LawSource.ArticlePosition)
-  | termReuse (term : Name) (site : Site) (origin : Nat) (spelling : String)
+  | termReuse (term : Name) (site : Site) (origin : Segment) (parts : List Segment)
+  | declaredBinding (identity : Option CnLaw.Objects.ObjectId) (reference : Option CnLaw.Objects.ObjectRef)
+  | declaredMeaning (value : SourceAtomicMeaning)
+  | relativePredicate
+  | directedAction
+  | sharedArgument
   deriving DecidableEq
 
 private structure Fact where
@@ -99,6 +127,36 @@ private def useCode : Use → String
   | .exception => "exception"
   | .independent => "independent"
 
+-- The codec already serializes every constructor and its exact value. This
+-- tag selects only a display label; it is not a second semantic decoder.
+private def meaningCode : SourceAtomicMeaning → String
+  | .operation _ => "operation"
+  | .simpleEffect _ => "simpleEffect"
+  | .linking _ => "linking"
+  | .orientation _ => "orientation"
+  | .boolean _ => "boolean"
+  | .quantifier _ => "quantifier"
+  | .quantity _ => "quantity"
+  | .quantityMagnitude _ => "quantityMagnitude"
+  | .indefiniteCardinality _ => "indefiniteCardinality"
+  | .quantityUnit _ => "quantityUnit"
+  | .relationalEffect .. => "relationalEffect"
+  | .modality _ => "modality"
+  | .ascription _ => "ascription"
+  | .legalBasis _ => "legalBasis"
+  | .normativeTrigger _ => "normativeTrigger"
+  | .participantRole _ => "participantRole"
+  | .enumerationExtent _ => "enumerationExtent"
+  | .appositionReading _ => "appositionReading"
+  | .predicativeContent _ => "predicativeContent"
+  | .referentConstraint _ => "referentConstraint"
+  | .numericComparison _ => "numericComparison"
+  | .ratioRole _ => "ratioRole"
+  | .ratioFraction _ => "ratioFraction"
+  | .ratioBoundary _ => "ratioBoundary"
+  | .ratioThreshold _ => "ratioThreshold"
+  | .denominatorBase _ => "denominatorBase"
+
 private def FactKind.code : FactKind → String × Option String
   | .coordination => ("coordination",none)
   | .dependency role => ("dependency",some (dependencyCode role))
@@ -111,6 +169,11 @@ private def FactKind.code : FactKind → String × Option String
   | .scope useKind => ("scope",some (useCode useKind))
   | .printedAddress address => ("declaredAddress",some address.key)
   | .termReuse .. => ("termReuse",none)
+  | .declaredBinding .. => ("declaredBinding",none)
+  | .declaredMeaning value => ("declaredMeaning",some (meaningCode value))
+  | .relativePredicate => ("relativePredicate",none)
+  | .directedAction => ("directedAction",none)
+  | .sharedArgument => ("sharedArgument",some "object")
 
 variable {E : Type} {db : Registry E} {key : ProvisionId}
 
@@ -169,6 +232,7 @@ private def view (s : Selected db key) : Except Failure (Json × Json) := do
 Missing/conflicting predicate or nominal geometry supplies no inferred fact. -/
 private def facts [DecidableEq E] (s : Selected db key) : List Fact := Id.run do
   let mut out : List Fact := []
+  let mut verbalGroups : List (Nat × List (Cursor s)) := []
   for i in [:s.record.tree.index.nodes.size] do
     let some c := Cursor.at? s i | continue
     let row := c.node.row
@@ -176,6 +240,7 @@ private def facts [DecidableEq E] (s : Selected db key) : List Fact := Id.run do
     if let some role := g.dependency then out := {node := i,kind := .dependency role} :: out
     if let some group := c.coordination then
       out := {node := i,kind := .coordination,targets := group.members.map (·.id)} :: out
+      if g.category == .lex .VERB then verbalGroups := (i,group.members) :: verbalGroups
       for modifier in group.modifiers do
         let mode := modifier.node.row.grammar.distribution
         let targets := if mode == .distributive then group.members.map (·.id) else [i]
@@ -188,10 +253,27 @@ private def facts [DecidableEq E] (s : Selected db key) : List Fact := Id.run do
     for link in g.references do
       if let .exported written := link then
         if let .ok cite := c.resolve written then
-          -- A discontinuous occurrence must retain its own multiple ranges,
-          -- not claim a single contiguous quotation.
-          if cite.segments.isEmpty then
-            out := {node := i, kind := .termReuse cite.term cite.target.record.site cite.origin.id cite.origin.spelling} :: out
+          out := {node := i, kind := .termReuse cite.term cite.target.record.site (segment cite.origin) (cite.segments.map segment)} :: out
+    -- Only an actual local value or alias is a declaration at this occurrence.
+    -- Do not project a child's payload onto every ancestor, or borrow a citing
+    -- target's payload as a new local declaration.
+    if row.value.isSome || g.references.any (fun link => match link with | .alias .. => true | _ => false) then
+      if let .ok values := c.semanticPayloads then
+        for value in values do
+          if value.identity.isSome || value.referent.isSome then
+            out := {node := i,kind := .declaredBinding value.identity value.referent} :: out
+          if let some meaning := value.meaning then
+            out := {node := i,kind := .declaredMeaning meaning} :: out
+    -- The existing embedded-frame reader owns the scope of an ACL; in
+    -- particular a subjectless relative never borrows the matrix actor.
+    if g.dependency == some .acl then
+      if let .ok frames := c.relativePredications then
+        for frame in frames do
+          out := {node := frame.predicate.id,kind := .relativePredicate,targets := [c.id]} :: out
+          let roles : List (ArgumentRole × List (Cursor s)) := [(.relativeSubject,frame.subject.toList),(.relativeObject,frame.object.toList),(.relativeOblique,frame.obliques)]
+          for (role,targets) in roles do
+            unless targets.isEmpty do
+              out := {node := frame.predicate.id,kind := .argument role,targets := targets.map (·.id)} :: out
     -- A numbered power has its own already checked authority reader. Do not
     -- route its subordinate predicates into an ordinary matrix argument.
     if let some address := g.address then
@@ -227,6 +309,18 @@ private def facts [DecidableEq E] (s : Selected db key) : List Fact := Id.run do
         for (role,targets) in roles do
           unless targets.isEmpty do
             out := {node := i,kind := .argument role,targets := targets.map (·.id)} :: out
+        -- A recipient/time declaration is displayed only after the same
+        -- directed-action reader validates the complete actual roles.
+        if !p.obliques.isEmpty then
+          if let .ok a := p.directedAction then
+            out := {node := i,kind := .directedAction} :: out
+            if let some actor := p.subject then
+              out := {node := i,kind := .argument .directedActor,targets := [actor.id]} :: out
+            out := {node := i,kind := .argument .directedRecipient,targets := [a.addressee.id]} :: out
+            if let some period := a.during then
+              out := {node := i,kind := .argument .duringScope,targets := [period.source.id]} :: out
+              out := {node := i,kind := .argument .duringActor,targets := [period.actorSource.id]} :: out
+              out := {node := i,kind := .argument .duringEvent,targets := [period.eventSource.id]} :: out
     -- Nominal qualifiers are only projected through the actual common nominal
     -- spine, never merely from the surface role of a sibling.
     if [.lex .NOUN,.lex .PROPN,.lex .PRON,.lex .NUM].contains g.category &&
@@ -238,21 +332,53 @@ private def facts [DecidableEq E] (s : Selected db key) : List Fact := Id.run do
         for modifier in attached do
           if let some relation := modifier.node.row.grammar.dependency then
             out := {node := modifier.id,kind := .nominalQualifier relation,targets := [head.id]} :: out
+  -- Group only predicates already proved to have the exact same object
+  -- occurrence. The distinct actual coordination members own the predicate
+  -- scope; equal words or equal semantic object keys cannot supply this edge.
+  -- Read the existing lexical manner projection once per actual validated
+  -- ordinary, numbered or relative predicate, without a second parser.
+  let predicates := ((out.filter fun f => decide (f.kind = .predicate) || decide (f.kind = .relativePredicate)).map (·.node)).eraseDups
+  for id in predicates do
+    if let some c := Cursor.at? s id then
+      if let .ok manners := c.lexicalMannerEdges true then
+        unless manners.isEmpty do
+          out := {node := id,kind := .argument .lexicalManner,targets := manners.map (·.attachment)} :: out
+  let objectFacts := out.filter fun f => decide (f.kind = .argument .object)
+  for (group,members) in verbalGroups do
+    let relevant := objectFacts.filter fun f => members.any (fun m => m.node.start ≤ f.node && f.node ≤ m.id)
+    let targets := (relevant.flatMap (·.targets)).eraseDups
+    for target in targets do
+      let predicates := ((relevant.filter (·.targets.contains target)).map (·.node)).eraseDups
+      let owners := members.filter fun m => predicates.any (fun id => m.node.start ≤ id && id ≤ m.id)
+      if owners.length > 1 then
+        out := {node := group,kind := .sharedArgument,targets := target :: predicates.reverse} :: out
   return out.reverse.eraseDups
+
+private def segmentJson (s : Segment) : Json :=
+  Json.mkObj [("nodeId",toJson s.id),("first",toJson s.first),("stop",toJson s.stop),("text",toJson s.text)]
+
+private def referenceJson : CnLaw.Objects.ObjectRef → Json
+  | .object id => Json.mkObj [("kind",toJson "object"),("key",toJson id.key)]
+  | .category system kind => Json.mkObj [("kind",toJson "category"),("system",toJson system.key),("key",toJson kind.key)]
+  | .unidentified => Json.mkObj [("kind",toJson "unidentified")]
 
 private def factJson (positions : Array (Option (List Nat))) (f : Fact) : Except Failure Json := do
   let some path := positions[f.node]?.join | throw .invalidTree
   let some targets := f.targets.mapM (fun n => positions[n]?.join) | throw .invalidTree
   let (kind,mode) := f.kind.code
   let extra : List (String × Json) ← match f.kind with
-    | .termReuse term site origin spelling => do
+    | .termReuse term site origin parts => do
       let some registered := site.source.provision.registeredKey? | throw .wrongSource
+      let spelling := if parts.isEmpty then origin.text else String.join (parts.map (·.text))
       pure [("reuse",Json.mkObj [("kind",toJson "termReuse"),("termId",toJson term.toString),
-        ("term",toJson spelling),("registeredSource",toJson registered),("originNode",toJson origin),
+        ("term",toJson spelling),("registeredSource",toJson registered),("originNode",toJson origin.id),
+        ("originSpan",segmentJson origin),("segments",toJson (parts.map segmentJson)),
         ("quotation",toJson site.source.quotation),("identity",toJson site.identity.key),
         ("position",Json.mkObj [("corpusId",toJson site.position.corpusId),
           ("sha256",toJson site.position.sha256),("articleKey",toJson site.position.article.key),
           ("path",toJson site.position.path)])])]
+    | .declaredBinding identity reference => pure [("binding",Json.mkObj [("identity",toJson (identity.map (·.key))),("reference",(reference.map referenceJson).getD .null)])]
+    | .declaredMeaning value => pure [("meaning",toJson value)]
     | _ => pure []
   return Json.mkObj ([("kind",toJson kind),("mode",toJson mode),("nodeId",toJson f.node),
     ("path",toJson path),("targetIds",toJson f.targets),("targets",toJson targets)] ++ extra)

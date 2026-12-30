@@ -99,6 +99,110 @@ for language, translations in {
     LABELS[language].update(translations)
 
 
+# The native producer supplies actual scoped facts. These are presentation
+# labels, never a second parser, eligibility test, or case evaluator.
+for lang, labels in {
+    "zh": {"declaredBinding":"声明的对象标识／指称：{targets}。", "declaredMeaning":"声明的类型化语义：{targets}。", "relativePredicate":"修饰从句的实际谓词（从句：{targets}）。", "relativeSubject":"该从句自身的主语：{targets}。", "relativeObject":"该从句自身的宾语：{targets}。", "relativeOblique":"该从句自身的斜格论元：{targets}。", "lexicalManner":"实际方式修饰：{targets}。", "directedAction":"已解析的指向性规范结构（不证明个案事实）：{targets}。", "directedActor":"规范结构的行动主体：{targets}。", "directedRecipient":"规范结构的接受方：{targets}。", "duringScope":"该行动实际受此时间条件限制：{targets}。", "duringActor":"时间条件中的独立主体：{targets}。", "duringEvent":"时间条件中的独立事件：{targets}。", "sharedArgument":"同一实际宾语与各谓词：{targets}。", "segmentedTerm":"分段术语", "unspecifiedRef":"未识别指称", "objectRef":"对象", "categoryRef":"分类体系与类别"},
+    "en": {"declaredBinding":"Declared object binding: {targets}.", "declaredMeaning":"Declared typed meaning: {targets}.", "relativePredicate":"Actual relative predicate (clause: {targets}).", "relativeSubject":"Relative clause's own subject: {targets}.", "relativeObject":"Relative clause's own object: {targets}.", "relativeOblique":"Relative clause's own oblique: {targets}.", "lexicalManner":"Actual manner modifier: {targets}.", "directedAction":"Resolved directed normative structure (not case evidence): {targets}.", "directedActor":"Actor of the normative structure: {targets}.", "directedRecipient":"Recipient of the normative structure: {targets}.", "duringScope":"Actual temporal condition on this action: {targets}.", "duringActor":"Distinct subject of the temporal condition: {targets}.", "duringEvent":"Distinct event of the temporal condition: {targets}.", "sharedArgument":"Same actual object and its predicates: {targets}.", "segmentedTerm":"Segmented term", "unspecifiedRef":"Unidentified referent", "objectRef":"Object", "categoryRef":"Classification system and category"},
+    "fr": {"declaredBinding":"Référence d'objet déclarée : {targets}.", "declaredMeaning":"Sens typé déclaré : {targets}.", "relativePredicate":"Prédicat relatif effectif (proposition : {targets}).", "relativeSubject":"Sujet propre de la proposition relative : {targets}.", "relativeObject":"Objet propre de la proposition relative : {targets}.", "relativeOblique":"Oblique propre de la proposition relative : {targets}.", "lexicalManner":"Modifieur de manière effectif : {targets}.", "directedAction":"Structure normative dirigée résolue (pas une preuve factuelle) : {targets}.", "directedActor":"Acteur de la structure normative : {targets}.", "directedRecipient":"Destinataire de la structure normative : {targets}.", "duringScope":"Condition temporelle effective de cette action : {targets}.", "duringActor":"Sujet distinct de la condition temporelle : {targets}.", "duringEvent":"Événement distinct de la condition temporelle : {targets}.", "sharedArgument":"Même objet effectif et ses prédicats : {targets}.", "segmentedTerm":"Terme segmenté", "unspecifiedRef":"Référent non identifié", "objectRef":"Objet", "categoryRef":"Système de classification et catégorie"},
+}.items():
+    LABELS[lang].update(labels)
+
+# Constructor names come from the existing typed static artifact codec. The
+# structured value is preserved verbatim; only presentation is localized.
+MEANING_TAGS = ("operation", "simpleEffect", "linking", "orientation", "boolean", "quantifier", "quantity", "quantityMagnitude", "indefiniteCardinality", "quantityUnit", "relationalEffect", "modality", "ascription", "legalBasis", "normativeTrigger", "participantRole", "enumerationExtent", "appositionReading", "predicativeContent", "referentConstraint", "numericComparison", "ratioRole", "ratioFraction", "ratioBoundary", "ratioThreshold", "denominatorBase")
+MEANING_LABELS = {
+    "zh": ("操作", "效果", "连接", "方向", "布尔标记", "量词", "数量条件", "数量值", "不定数量", "计量单位", "关系效果", "规范模态", "规范归属", "法源依据", "规范触发", "参与角色", "列举范围", "同位读法", "谓词内容", "指称约束", "数值比较", "比例角色", "分数", "比例界限", "比例阈值", "分母口径"),
+    "en": ("Operation", "Effect", "Linking", "Orientation", "Boolean marker", "Quantifier", "Quantity condition", "Quantity value", "Indefinite quantity", "Unit", "Relational effect", "Normative modality", "Ascription", "Legal basis", "Trigger", "Participant role", "Enumeration extent", "Apposition reading", "Predicative content", "Referent constraint", "Numerical comparison", "Ratio role", "Fraction", "Ratio boundary", "Ratio threshold", "Denominator basis"),
+    "fr": ("Opération", "Effet", "Liaison", "Orientation", "Marqueur booléen", "Quantificateur", "Condition quantitative", "Quantité", "Quantité indéfinie", "Unité", "Effet relationnel", "Modalité normative", "Ascription", "Fondement juridique", "Déclencheur", "Rôle du participant", "Étendue de l'énumération", "Lecture d'apposition", "Contenu prédicatif", "Contrainte référentielle", "Comparaison numérique", "Rôle proportionnel", "Fraction", "Limite proportionnelle", "Seuil proportionnel", "Base du dénominateur"),
+}
+VALUE_LABELS = {
+    "duty": ("义务", "duty", "obligation"), "prohibition": ("禁止", "prohibition", "interdiction"), "permission": ("允许", "permission", "permission"), "power": ("权力", "power", "pouvoir"), "right": ("权利", "right", "droit"), "exemption": ("豁免", "exemption", "exemption"), "definition": ("定义", "definition", "définition"), "purpose": ("目的", "purpose", "but"), "effect": ("效果", "effect", "effet"), "procedure": ("程序", "procedure", "procédure"), "penalty": ("罚则", "penalty", "sanction"), "other": ("其他", "other", "autre"),
+    "universal": ("全部", "universal", "universel"), "existential": ("存在", "existential", "existentiel"), "exhaustive": ("穷尽列举", "exhaustive", "exhaustif"), "nonExhaustive": ("非穷尽列举", "non-exhaustive", "non exhaustif"),
+    "duringEvent": ("事件期间", "during event", "pendant l'événement"), "beforeEvent": ("事件之前", "before event", "avant l'événement"), "untilEvent": ("直至事件", "until event", "jusqu'à l'événement"), "recipient": ("接受方", "recipient", "destinataire"), "agent": ("行动者", "agent", "agent"), "theme": ("主题", "theme", "thème"), "goal": ("目标", "goal", "but"), "instrument": ("手段", "instrument", "instrument"), "sourceRequired": ("需要法源", "source required", "source requise"),
+    "count": ("计数", "count", "nombre"), "yuan": ("元", "yuan", "yuan"), "completedYear": ("满年", "completed year", "année révolue"), "calendarDay": ("日历日", "calendar day", "jour civil"), "workingDay": ("工作日", "working day", "jour ouvrable"), "calendarMonth": ("日历月", "calendar month", "mois civil"), "calendarYear": ("日历年", "calendar year", "année civile"), "unspecified": ("未明确", "unspecified", "non précisé"),
+    "ge": ("≥", "≥", "≥"), "gt": (">", ">", ">"), "le": ("≤", "≤", "≤"), "lt": ("<", "<", "<"), "eq": ("=", "=", "="), "exact": ("明确", "exact", "exact"), "qualitative": ("定性", "qualitative", "qualitatif"), "value": ("值", "value", "valeur"), "unit": ("单位", "unit", "unité"), "basis": ("口径", "basis", "base"), "bound": ("界限", "bound", "borne"), "op": ("比较", "comparison", "comparaison"), "subject": ("对象", "subject", "sujet"), "countingConvention": ("计数约定", "counting convention", "convention de comptage"), "numerator": ("分子", "numerator", "numérateur"), "denominator": ("分母", "denominator", "dénominateur"), "num": ("分子", "numerator", "numérateur"), "den": ("分母", "denominator", "dénominateur"), "kind": ("类型", "kind", "type"),
+}
+
+
+def typed_value_text(value, language, depth=0, verbatim=False):
+    """Render existing codec value structurally; do not reinterpret numerals or roles."""
+    if depth > 32:
+        raise ValueError("typed value depth")
+    def label(word):
+        return VALUE_LABELS.get(word, (word, word, word))[LANGUAGES.index(language)]
+    if value is None: return LABELS[language]["unspecifiedRef"]
+    if type(value) is bool: return ({"zh": ("否", "是"), "en": ("false", "true"), "fr": ("faux", "vrai")}[language])[int(value)]
+    if type(value) is int and value >= 0: return str(value)
+    if isinstance(value,str) and value: return value if verbatim else label(value)
+    if isinstance(value,list): return "[" + "; ".join(typed_value_text(x,language,depth+1,verbatim) for x in value) + "]"
+    if isinstance(value,dict) and value:
+        if set(value)=={"value"}: return typed_value_text(value["value"],language,depth+1,verbatim)
+        return "; ".join(f"{label(k)}: {typed_value_text(v,language,depth+1,verbatim or k in ("subject","countingConvention","str","num"))}" for k,v in value.items())
+    raise ValueError("invalid typed display value")
+
+
+def declared_binding_text(binding, language):
+    if not isinstance(binding,dict) or set(binding)!={"identity","reference"}: return None
+    identity, ref = binding["identity"], binding["reference"]
+    if identity is not None and (not isinstance(identity,str) or not identity): return None
+    if ref is None: return identity
+    if not isinstance(ref,dict): return None
+    kind=ref.get("kind"); label=LABELS[language]
+    if kind=="object" and set(ref)=={"kind","key"} and isinstance(ref["key"],str) and ref["key"]:
+        if identity is not None and identity!=ref["key"]: return None
+        return f'{label["objectRef"]}: {ref["key"]}'
+    if kind=="category" and identity is None and set(ref)=={"kind","system","key"} and all(isinstance(ref[k],str) and ref[k] for k in ("system","key")):
+        return f'{label["categoryRef"]}: {ref["system"]} / {ref["key"]}'
+    if kind=="unidentified" and identity is None and set(ref)=={"kind"}: return label["unspecifiedRef"]
+    return None
+
+
+ENUM_VALUES={
+    "simpleEffect": {"duty","prohibition","permission","power","right","exemption","definition","penalty","effect","procedure","purpose","other"},
+    "orientation": {"directed","symmetric"}, "quantifier": {"universal","existential"},
+    "indefiniteCardinality": {"unspecified"}, "quantityUnit": {"calendarDay","workingDay","calendarMonth","calendarYear","completedYear","count","yuan"},
+    "ascription": {"ascribes"}, "legalBasis": {"sourceRequired"},
+    "participantRole": {"agent","patient","theme","experiencer","goal","source","instrument","stimulus","recipient"},
+    "enumerationExtent": {"exhaustive","nonExhaustive"}, "appositionReading": {"identifies","specifies","exemplifies"},
+    "predicativeContent": {"conduct","duringEvent","beforeEvent","untilEvent"},
+    "numericComparison": {"ge","gt","le","lt","eq"}, "ratioRole": {"division","proportionHead"}, "ratioBoundary": {"ge","gt"},
+    "denominatorBase": {"totalEligible","presentEligible"},
+}
+ENUM_VALUES["modality"]=ENUM_VALUES["simpleEffect"]
+
+
+def declared_meaning_text(value, mode, language):
+    if mode not in MEANING_TAGS or not isinstance(value,dict) or set(value)!={mode}: return None
+    payload=value[mode]
+    if not isinstance(payload,dict) or not payload:return None
+    if mode in ENUM_VALUES:
+        if set(payload)!={"value"} or not isinstance(payload["value"],str) or payload["value"] not in ENUM_VALUES[mode]:return None
+    if mode == "quantityMagnitude" and (set(payload)!={"value"} or type(payload["value"]) is not int or payload["value"]<0):return None
+    if mode == "boolean" and (set(payload)!={"value"} or type(payload["value"]) is not bool):return None
+    try: return MEANING_LABELS[language][MEANING_TAGS.index(mode)]+": "+typed_value_text(payload,language)
+    except (ValueError,RecursionError): return None
+
+
+def checked_term_segments(reuse):
+    """Validate exact selected target ranges. Legacy V5 contiguous facts stay
+    contiguous; a new segmented fact can never fall back to substring matching."""
+    quote=reuse["quotation"]; term=reuse["term"]
+    if "originSpan" not in reuse and "segments" not in reuse: return term in quote
+    origin, parts=reuse.get("originSpan"),reuse.get("segments")
+    def valid(part):
+        return (isinstance(part,dict) and set(part)=={"nodeId","first","stop","text"} and
+                all(type(part[k]) is int for k in ("nodeId","first","stop")) and part["nodeId"]>=0 and
+                0<=part["first"]<part["stop"]<=len(quote) and part["text"]==quote[part["first"]:part["stop"]])
+    if not valid(origin) or origin["nodeId"]!=reuse["originNode"] or not isinstance(parts,list):return False
+    if not parts:return origin["text"]==term
+    previous=origin["first"]; ids=set()
+    for part in parts:
+        if not valid(part) or part["nodeId"] in ids or part["nodeId"]>=origin["nodeId"] or not previous<=part["first"]<part["stop"]<=origin["stop"]:return False
+        ids.add(part["nodeId"]);previous=part["stop"]
+    return "".join(p["text"] for p in parts)==term
+
+
 def source_pin(source):
     position = source.get("position")
     if not isinstance(position, dict):
@@ -186,9 +290,12 @@ def grammar_review_rows(row,bundle,language):
         return []
     label=LABELS[language]
     grouped=defaultdict(list)
+    details=defaultdict(list)
     facts = bundle.get("facts", [])
     if not isinstance(facts, list):
         return []
+    checked=[]
+    evidence=defaultdict(list)
     for fact in facts:
         if not isinstance(fact, dict):
             continue
@@ -207,6 +314,10 @@ def grammar_review_rows(row,bundle,language):
                 any(tuple(t) not in node_index or type(i) is not int or
                     node_index[tuple(t)]["nodeId"] != i for t, i in zip(targets, target_ids))):
             continue
+        checked.append((fact,path,kind,mode,targets,target_ids))
+        if isinstance(kind,str) and (mode is None or isinstance(mode,str)):
+            evidence[kind,mode,tuple(path)].append((targets,target_ids))
+    for fact,path,kind,mode,targets,target_ids in checked:
         if kind=="coordination":
             if len(targets)<2 or any(t[:-1]!=path for t in targets): continue
             key="coordination"
@@ -220,7 +331,8 @@ def grammar_review_rows(row,bundle,language):
             if targets or "text" not in node_index[tuple(path)]: continue
             key = kind
         elif kind == "argument":
-            if mode not in ("subject","object","indirectObject","oblique","complement","modality","modifier","predicateCondition","predicateQualification","predicateException") or not targets: continue
+            if mode not in ("subject","object","indirectObject","oblique","complement","modality","modifier","predicateCondition","predicateQualification","predicateException","lexicalManner","relativeSubject","relativeObject","relativeOblique","directedActor","directedRecipient","duringScope","duringActor","duringEvent") or not targets: continue
+            if mode in ("directedActor","directedRecipient","duringScope","duringActor","duringEvent") and not evidence.get(("directedAction",None,tuple(path))):continue
             key = mode
         elif kind == "nominalQualifier":
             if not isinstance(mode,str) or mode not in UD_CODES or len(targets) != 1: continue
@@ -237,6 +349,34 @@ def grammar_review_rows(row,bundle,language):
         elif kind == "declaredAddress":
             if targets or not isinstance(mode,str) or not mode: continue
             key = kind
+        elif kind == "declaredBinding":
+            if targets or declared_binding_text(fact.get("binding"),language) is None: continue
+            key = kind
+        elif kind == "declaredMeaning":
+            if targets or declared_meaning_text(fact.get("meaning"),mode,language) is None: continue
+            key = kind
+        elif kind == "relativePredicate":
+            if len(targets)!=1 or "text" not in node_index[tuple(path)] or tuple(path)[:len(targets[0])]!=tuple(targets[0]):continue
+            key=kind
+        elif kind == "directedAction":
+            if targets or "text" not in node_index[tuple(path)]:continue
+            key=kind
+        elif kind == "sharedArgument":
+            if mode!="object" or len(targets)<3 or len(set(target_ids))!=len(target_ids) or any(tuple(t)[:len(path)]!=tuple(path) for t in targets[1:]):continue
+            groups=evidence.get(("coordination",None,tuple(path)),[])
+            if len(groups)!=1:continue
+            members=groups[0][0]
+            if len(members)<2 or any(t[:-1]!=path for t in members):continue
+            owners=set()
+            legitimate=True
+            for predicate in targets[1:]:
+                if not any(any(t==targets[0] and i==target_ids[0] for t,i in zip(ts,ids)) for ts,ids in evidence.get(("argument","object",tuple(predicate)),[])):
+                    legitimate=False;break
+                matches=[tuple(member) for member in members if predicate[:len(member)]==member]
+                if len(matches)!=1:legitimate=False;break
+                owners.add(matches[0])
+            if not legitimate or len(owners)<2:continue
+            key=kind
         elif kind == "termReuse":
             if targets: continue
             reuse = fact.get("reuse")
@@ -251,7 +391,7 @@ def grammar_review_rows(row,bundle,language):
             if (len(target) != 4 or target[:2] != [source["law"],source["edition"]] or
                     source_pin({"articleKey":target[2],"identity":reuse["identity"],
                                 "position":reuse["position"]}) is None or
-                    reuse["term"] not in reuse["quotation"]):
+                    not checked_term_segments(reuse)):
                 continue
             key = kind
         else:
@@ -260,8 +400,14 @@ def grammar_review_rows(row,bundle,language):
         if any(n is None for n in actual): continue
         if key == "dependency":
             values = [label[mode]]
-        elif key == "predicate":
+        elif key in ("predicate","directedAction"):
             values = [source_text(node_index[tuple(path)])]
+        elif key == "declaredBinding":
+            values = [declared_binding_text(fact["binding"],language)]
+        elif key == "declaredMeaning":
+            values = [declared_meaning_text(fact["meaning"],mode,language)]
+        elif key == "sharedArgument":
+            values = [source_text(actual[0])+" → "+" / ".join(source_text(n) for n in actual[1:])]
         elif key == "conditionInput":
             values = [""]
         elif key == "conditionGroup":
@@ -272,9 +418,13 @@ def grammar_review_rows(row,bundle,language):
             values = [mode]
         elif key == "termReuse":
             values = [render_reuse(reuse,language)]
+            if reuse.get("segments"):
+                values.append(label["segmentedTerm"]+": "+" / ".join(p["text"] for p in reuse["segments"]))
         else:
             values = [source_text(n) for n in actual]
         grouped[tuple(path),key].extend(values)
+        if key in ("declaredBinding","declaredMeaning","termReuse","sharedArgument","relativePredicate","directedAction","directedActor","directedRecipient","duringScope","duringActor","duringEvent"):
+            details[tuple(path),key].append(fact)
     result=[]
     for (path,key),targets in grouped.items():
         node=at_path(tree,path)
@@ -282,5 +432,7 @@ def grammar_review_rows(row,bundle,language):
             continue
         joined = ("、" if language=="zh" else "; ").join(dict.fromkeys(targets))
         text = joined if key=="termReuse" else label[key].format(targets=joined)
-        result.append({"path":list(path),"kind":key,"text":text})
+        row={"path":list(path),"kind":key,"text":text}
+        if details[path,key]:row["sourceFacts"]=details[path,key]
+        result.append(row)
     return result
