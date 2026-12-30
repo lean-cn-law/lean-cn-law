@@ -1,0 +1,20 @@
+{
+  "id": "government_procurement_regulation",
+  "department": "Economic",
+  "local_file": "corpus/government_procurement_regulation.md",
+  "lawrefbook_path": "",
+  "china_law_path": "",
+  "source_url": "https://www.mof.gov.cn/zhengwuxinxi/zhengcefabu/201502/t20150227_1195516.htm",
+  "title_zh": "中华人民共和国政府采购法实施条例",
+  "title_en": "Regulation on the Implementation of the Government Procurement Law of the People's Republic of China",
+  "norm_level": "adminRegulation",
+  "enacted_date": "2015-01-30",
+  "amended_date": "2015-01-30",
+  "effective_date": "2015-03-01",
+  "expected_start_article": 1,
+  "parent_law_id": null,
+  "sha256": "54a88edc94c7d719752ca966726ccdcb8edd23b23ee9e8e7ec5d84a07471801b",
+  "bytes": 32360,
+  "lines": 408,
+  "document_number": "中华人民共和国国务院令第658号"
+}
