@@ -479,6 +479,7 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.StatutoryDemand.established_iff
 -- CnLaw.Kernel.Syntax.Tree.Quantity
 #print axioms CnLaw.Syntax.Static.MemberBound.with_basis
+#print axioms CnLaw.Syntax.Static.MemberBound.with_basisFor
 -- CnLaw.Kernel.Syntax.Tree.Reading
 #print axioms CnLaw.Syntax.adjunction_roundtrip
 #print axioms CnLaw.Syntax.phraseKind_roundtrip
@@ -486,6 +487,8 @@ DO NOT hand-edit; regenerate with:
 -- CnLaw.Kernel.Syntax.Tree.ReflexiveRight
 #print axioms CnLaw.Syntax.Static.ReflexiveRight.ownFacet
 -- CnLaw.Kernel.Syntax.Tree.Relation
+#print axioms CnLaw.Syntax.RelationClaims.mutual_established_iff
+#print axioms CnLaw.Syntax.RelationClaims.mutual_fulfillment
 #print axioms CnLaw.Syntax.Static.QualifiedAction.localEvidence
 #print axioms CnLaw.Syntax.Static.QualifiedAction.outside
 #print axioms CnLaw.Syntax.Static.QualifiedAction.pair

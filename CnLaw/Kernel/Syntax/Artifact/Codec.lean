@@ -135,6 +135,7 @@ deriving instance ToJson, FromJson for CnLaw.VotingThreshold.DenominatorBase
 deriving instance ToJson, FromJson for CnLaw.Syntax.ReferentConstraint
 deriving instance ToJson, FromJson for CnLaw.Syntax.SourceRelationSlot
 deriving instance ToJson, FromJson for CnLaw.Syntax.RelationClaims.Orientation
+deriving instance ToJson, FromJson for CnLaw.Syntax.RelationClaims.Direction
 deriving instance ToJson, FromJson for CnLaw.Syntax.SourceOperation
 deriving instance ToJson, FromJson for CnLaw.Syntax.SourceAtomicMeaning
 deriving instance ToJson, FromJson for CnLaw.Syntax.SourcePayloadBinding

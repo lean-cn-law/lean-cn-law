@@ -146,6 +146,19 @@ def Cursor.nominalHead (c : Cursor s) : Except Failure (Cursor s) := do
   let some head := (← c.nominalSpine () (fun a _ => a)).1 | throw .missingField
   return head
 
+/-- An expressly bound whole nominal (such as a compound legal power) is
+the source object, rather than its lexical head. Without a whole identity,
+ordinary lexical head projection still applies. A conflicting or unresolved
+whole source binding never silently falls through to the head. -/
+def Cursor.nominalValueReference (c : Cursor s) : Except Failure ObjectRef := do
+  let values ← c.semanticPayloads
+  if c.node.row.grammar.references.any (fun link => match link with
+      | .exported _ => true | _ => false) ||
+      values.any (fun value => value.identity.isSome || value.referent.isSome) then
+    c.objectReference
+  else
+    (← c.nominalHead).objectReference
+
 omit [DecidableEq E] in
 /-- Read the actual dependents from the same nominal spine as its head.
 Only an explicitly allowed bare determiner has no overt head. -/
@@ -411,14 +424,8 @@ structure IndefiniteMeasure (s : Selected db key) where
   measure : CnLaw.Quantitative.Unit
 
 omit [DecidableEq E] in
-/-- Absence is distinct from an explicitly indefinite quantity. Malformed
-or competing measurements never become an implicit zero or one. -/
-def Cursor.indefiniteMeasure (member : Cursor s) :
-    Except Failure (Option (IndefiniteMeasure s)) := do
-  let some children := member.children | throw .invalidTree
-  let measures := children.filter (·.node.row.grammar.dependency == some .nummod)
-  if measures.isEmpty then return none
-  let [phrase] := measures | throw .conflict
+/-- A source-indefinite measure has no numerical magnitude. -/
+def Cursor.indefiniteMeasurePhrase (phrase : Cursor s) : Except Failure (IndefiniteMeasure s) := do
   let some parts := phrase.children | throw .invalidTree
   let [number,unit] := parts | throw .wrongSource
   unless number.node.row.grammar.category == .lex .NUM &&
@@ -427,7 +434,18 @@ def Cursor.indefiniteMeasure (member : Cursor s) :
       unit.node.children.isEmpty do throw .wrongSource
   let some (.indefiniteCardinality n) := (← number.bound).meaning | throw .missingEvidence
   let some (.quantityUnit u) := (← unit.bound).meaning | throw .missingEvidence
-  return some ⟨number,unit,n,u⟩
+  return ⟨number,unit,n,u⟩
+
+omit [DecidableEq E] in
+/-- Absence is distinct from an explicitly indefinite quantity. Malformed
+or competing measurements never become an implicit zero or one. -/
+def Cursor.indefiniteMeasure (member : Cursor s) :
+    Except Failure (Option (IndefiniteMeasure s)) := do
+  let some children := member.children | throw .invalidTree
+  let measures := children.filter (·.node.row.grammar.dependency == some .nummod)
+  if measures.isEmpty then return none
+  let [phrase] := measures | throw .conflict
+  return some (← phrase.indefiniteMeasurePhrase)
 
 omit [DecidableEq E] in
 /-- Recover the explicit correspondence from each actual right member to a

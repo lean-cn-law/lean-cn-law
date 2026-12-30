@@ -1,0 +1,95 @@
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Semantics.Constitution.Editions
+
+namespace CnLaw.Semantics.Constitution.StateInstitution
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
+
+formalized_article article113
+  retained_from .enacted1982
+  source 113
+  where
+  | S representation source "1"
+    | ADP .adjunction .obl
+      | NOUN .obl
+        | NOUN .adjunction .nmod
+          | NOUN "自治区" => use_term divisionOutline.autonomousRegionTerm as regionKind
+          | PUNCT "、"
+          | NOUN "自治州" .conj => use_term divisionOutline.autonomousPrefectureTerm as prefectureKind
+          | PUNCT "、"
+          | NOUN "自治县" .conj => use_term divisionOutline.autonomousCountyTerm as countyKind
+          | PART "的" .case
+        | NOUN "人民代表大会" => use_term powerOrgans.localCongressTerm as congress
+      | ADP "中"
+    | PUNCT "，"
+    | ADP .adjunction .obl
+      | ADP "除"
+      | NOUN .obj
+        | S .adjunction .acl
+          | VERB "实行" => model regionalImplement := regionalAutonomy.implement
+          | NOUN "区域自治" .obj => model regionalSystem := regionalAutonomy.autonomy
+          | PART "的"
+        | NOUN "民族"
+        | PART "的"
+        | NOUN "代表"
+      | ADP "外"
+      , { description := "除……外……也增加其他民族代表保障，不排除实行区域自治民族的代表。" }
+    | PUNCT "，"
+    | NOUN .nsubj
+      | ADJ "其他" .amod
+      | S .adjunction .acl
+        | VERB "居住"
+        | ADP "在本行政区域内" .obl
+        | PART "的"
+      | NOUN "民族" => model otherEthnic : ObjectId := ⟨"cn.constitution.art113.otherEthnicGroup"⟩ => { explanation := "本区域其他居住民族，定员须实际核实。" }
+    | VERB
+      | ADV "也"
+      | AUX "应当" .aux => model dutyKind : NKind := .duty
+      | VERB "有" => model representation : ObjectId := ⟨"cn.constitution.art113.representation"⟩ => { explanation := "其他民族同有适当代表名额。" }
+      | NOUN .obj
+        | NOUN .adjunction .nmod
+          | ADJ "适当" .amod => model appropriate : CnLaw.Quantitative.QuantityCriterion := (.qualitative .count ⟨"本区域其他民族代表名额","依据具体民族人口和适用法核实"⟩)
+          | NOUN "名额"
+          | PART "的"
+        | NOUN "代表"
+    | PUNCT "。"
+  | S standingRepresentation source "2"
+    | ADP .adjunction .obl
+      | NOUN .obl
+        | NOUN .adjunction .nmod
+          | NOUN "自治区" => use_term divisionOutline.autonomousRegionTerm as regionKind
+          | PUNCT "、"
+          | NOUN "自治州" .conj => use_term divisionOutline.autonomousPrefectureTerm as prefectureKind
+          | PUNCT "、"
+          | NOUN "自治县" .conj => use_term divisionOutline.autonomousCountyTerm as countyKind
+          | PART "的"
+        | NOUN "人民代表大会常务委员会" => use_term localStanding.localCommitteeTerm as committee
+      | ADP "中"
+    | VERB
+      | AUX "应当" => model dutyKind : NKind := .duty
+      | VERB "有"
+      | S .ccomp
+        | NOUN .nsubj
+          | S .adjunction .acl
+            | VERB "实行" => model regionalImplement := regionalAutonomy.implement
+            | NOUN "区域自治" .obj => model regionalSystem := regionalAutonomy.autonomy
+            | PART "的"
+          | NOUN "民族"
+          | PART "的"
+          | NOUN "公民" => use_term protectListedOwnership.citizenTerm as citizen
+        | VERB "担任" => model hold : ObjectId := ⟨"cn.constitution.art113.holdOffice"⟩ => { explanation := "实际担任须核实。" }
+        | NOUN .obj .any
+          | NOUN "主任" => model director : ObjectId := ⟨"cn.constitution.art113.director"⟩
+          | CCONJ "或者"
+          | NOUN "副主任" .conj => model deputy : ObjectId := ⟨"cn.constitution.art113.deputy"⟩
+    | PUNCT "。"
+
+end CnLaw.Semantics.Constitution.StateInstitution
+
+/- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«113-AutonomousRepresentation»
+open CnLaw CnLaw.Syntax.Static CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.StateInstitution
+open CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+#guard (checkedSites [article113] article113).any fun rows => rows.length == 12 &&
+  (rows.map (·.source.provision.edition)).eraseDups.length == 6
+CNLAW-END-TESTS -/

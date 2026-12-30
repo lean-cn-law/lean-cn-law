@@ -1200,6 +1200,13 @@ private def Cursor.circumstanceDemands (scope : Cursor s) (event : T) (person : 
     do throw .wrongSource
   group.groupedConditionDemands event person
 
+/-- A concrete occurrence is not its calendar instant. Distinct events at the
+same instant must not share observation keys. -/
+structure DatedOccurrenceKey (T : Type) where
+  event : ObjectId
+  instant : T
+  deriving DecidableEq
+
 /-- Resolve the actual premise plan and exact observation keys from the same
 selected ascription. Condition evaluation remains the common interpreter. -/
 structure ConditionDemands (T : Type) (Result : Type := FactStatus) where
@@ -1214,6 +1221,50 @@ def Hit.locatedConditionDemands {name : Lean.Name} (root : Hit s name)
   let .ok (plan,inputs) := root.conditionInputs | throw .invalidTree
   let demands ← inputs.mapM fun input => do
     return (input.name,← input.observationDemand inputs event person)
+  unless plan.inputs == demands.map Prod.fst do throw .wrongSource
+  return ⟨plan,demands⟩
+
+/-- Bind the actual predicate of a distributed condition. A named lexical
+case alternative qualifies the object of the embedded action; it does not
+assert that the concrete subject belongs to that case category. All branches
+are interpreted by the ordinary source condition plan. -/
+def Hit.distributedConditionDemands {name : Lean.Name} (root : Hit s name)
+    (frame : PredicateContent s) (event : T) (person : ObjectId) :
+    Except Failure (ConditionDemands T) := do
+  unless root.node.start ≤ frame.predicate.id && frame.predicate.id ≤ root.id do throw .wrongSource
+  let .ok (plan,inputs) := root.conditionInputs | throw .invalidTree
+  unless !inputs.isEmpty do throw .missingEvidence
+  let demands ← inputs.mapM fun input => do
+    let [scope] := frame.distributed.filter (fun scope => scope.node.row.grammar.dependency == some .advcl &&
+      scope.node.start ≤ input.owner.id && input.owner.id ≤ scope.id) | throw .missingEvidence
+    if scope.id == input.owner.id then
+      return (input.name,← scope.verbalConditionDemand input.binding event person)
+    let [predicate] ← scope.adverbialPredications | throw .conflict
+    unless predicate.subject.isNone && predicate.obliques.isEmpty && predicate.modifiers.isEmpty do
+      throw .wrongSource
+    let some obj := predicate.object | throw .missingField
+    let (target,qualifications) ← obj.qualifiedConditionObject
+    let [selected] := qualifications.filter (fun edge => edge.member.occurrence == input.binding.id &&
+      edge.governor == target.occurrence) | throw .wrongSource
+    let some group := Cursor.at? s selected.attachment | throw .invalidTree
+    unless group.node.row.group == some .any && input.owner.id == input.binding.id &&
+      group.node.start ≤ input.owner.id && input.owner.id ≤ group.id do throw .wrongSource
+    let some members := group.projectedGroup | throw .missingEvidence
+    let alternatives := qualifications.filter (·.attachment == group.id)
+    unless members.modifiers.isEmpty && alternatives.length == members.members.length &&
+      members.members.all (fun member => alternatives.any fun edge => edge.member.occurrence == member.id) &&
+      alternatives.all (fun edge => inputs.any fun branch => branch.owner.id == edge.member.occurrence &&
+        branch.binding.id == edge.member.occurrence) do throw .missingEvidence
+    -- A selected alternative must be a simple direct case modifier; its
+    -- dependent qualifiers cannot be attributed to the other alternative.
+    unless alternatives.all (fun edge => !qualifications.any (·.governor == edge.member.occurrence)) do
+      throw .missingEvidence
+    let chosen := qualifications.filter (fun edge => edge.attachment != group.id ||
+      edge.member.occurrence == selected.member.occurrence)
+    let manner ← predicate.predicate.lexicalMannerEdges
+    let occurrence ← predicate.predicate.predicateOccurrence
+    return (input.name,⟨s.record.site,input.owner.id,event,
+      .qualifiedCondition person occurrence target (chosen ++ manner)⟩)
   unless plan.inputs == demands.map Prod.fst do throw .wrongSource
   return ⟨plan,demands⟩
 
@@ -1243,6 +1294,108 @@ def AscribedAction.eligibilityDemands {name : Lean.Name} (a : AscribedAction s)
 def ConditionDemands.evaluate [DecidableEq T] (d : ConditionDemands T)
     (force : FactStatus) (facts : Observations T) : FactStatus :=
   force.and ((bindConditionObservations d.plan d.demands).evaluate facts)
+
+/-- A relative clause group qualifying a particular concrete nominal
+referent. Source subject roles stay within each actual relative clause;
+the enclosing predicate's actor is never substituted for the referent. -/
+structure LocativeCondition (s : Selected db key) (T : Type) where
+  private mk ::
+  marker : Cursor s
+  nominal : Cursor s
+  region : ObjectId
+  event : DatedOccurrenceKey T
+  classification : FactKey (DatedOccurrenceKey T)
+  conditions : ConditionDemands (DatedOccurrenceKey T)
+
+private def PredicateContent.namedDistributedScope (frame : PredicateContent s)
+    (role : ObjectId) : Except Failure (Cursor s × Cursor s) := do
+  let rows := frame.distributed.filterMap fun scope => do
+    let (marker,body) ← scope.adposition .obl
+    if marker.node.row.grammar.slot == some (.participant role) then some (marker,body)
+    else none
+  let [row] := rows | throw (if rows.isEmpty then .missingEvidence else .conflict)
+  return row
+
+/-- The location is read from the actual shared locative adposition and the
+exact relative group qualifying its nominal object. Only the original
+condition compiler decides conjunction, alternatives and uncertainty. -/
+def PredicateContent.locativeCondition {name : Lean.Name} (frame : PredicateContent s)
+    (root : Hit s name) (event : DatedOccurrenceKey T) (region : ObjectId) :
+    Except Failure (LocativeCondition s T) := do
+  let (marker,nominal) ← frame.namedDistributedScope ⟨"role.location"⟩
+  let (head,attachments) ← nominal.nominalStructure
+  let [relative] := attachments | throw .conflict
+  unless relative.id == root.id && relative.node.row.grammar.dependency == some .acl do
+    throw .wrongSource
+  let governor ← head.objectOccurrence
+  let frames ← relative.relativePredications
+  let .ok (plan,inputs) := root.conditionInputs | throw .invalidTree
+  unless !inputs.isEmpty && inputs.length == frames.length do throw .missingEvidence
+  let demands ← inputs.mapM fun input => do
+    let [clause] := frames.filter (fun clause => clause.clause.id == input.owner.id &&
+      clause.predicate.id == input.binding.id) | throw .wrongSource
+    unless clause.subject.isSome && clause.modifiers.isEmpty do throw .missingEvidence
+    let (source,subjectQualifications,objectQualifications) ← sourceClauseUsing clause.clause.id
+      clause.predicate clause.subject clause.object clause.obliques Cursor.qualifiedConditionObject true
+    let manner ← clause.predicate.lexicalMannerEdges
+    return (input.name,⟨s.record.site,input.owner.id,event,
+      .nominalPredicateCondition region governor .acl source
+        (subjectQualifications ++ objectQualifications ++ manner)⟩)
+  unless plan.inputs == demands.map Prod.fst do throw .wrongSource
+  return ⟨marker,nominal,region,event,
+    ⟨s.record.site,head.id,event,.qualifiedMembership region governor []⟩,⟨plan,demands⟩⟩
+
+structure LocalPropertyDemand (T : Type) where
+  kind : FactKey (DatedOccurrenceKey T)
+  property : FactKey (DatedOccurrenceKey T)
+
+/-- A relative property with a locative referent must belong to an actual
+argument of this predicate. Its deictic place must point back to the same
+source location; a matching label or another region cannot establish it. -/
+def LocativeCondition.propertyDemand (context : LocativeCondition s T)
+    (frame : PredicateContent s) (property : Cursor s) (object : ObjectId) :
+    Except Failure (LocalPropertyDemand T) := do
+  let (marker,nominal) ← frame.namedDistributedScope ⟨"role.location"⟩
+  unless marker.id == context.marker.id && nominal.id == context.nominal.id do throw .wrongSource
+  let args := frame.object.toList ++ (frame.obliques.filterMap fun scope =>
+    (scope.adposition .obl).map Prod.snd)
+  let [arg] := args.filter (fun arg => arg.node.start ≤ property.id && property.id ≤ arg.id)
+    | throw .missingEvidence
+  let (head,attachments) ← arg.nominalStructure
+  let [modifier] := attachments.filter (fun modifier =>
+    modifier.node.start ≤ property.id && property.id ≤ modifier.id) | throw .wrongSource
+  unless modifier.predicativeAdjectiveModifier do throw .wrongSource
+  let [relative] ← modifier.relativePredications | throw .conflict
+  unless relative.predicate.id == property.id && relative.subject.isNone &&
+    relative.object.isNone && relative.modifiers.all (fun mod => relative.obliques.any (·.id == mod.id))
+    do throw .wrongSource
+  let [place] := relative.obliques | throw .missingEvidence
+  let .sameFromSource antecedent ← place.semanticMeaning (fun meaning => match meaning with
+    | .referentConstraint constraint => some constraint
+    | _ => none) | throw .missingEvidence
+  let target ← s.syntaxEndpoint antecedent
+  unless target.id == context.nominal.id do throw .wrongSource
+  return ⟨⟨s.record.site,head.id,context.event,.qualifiedMembership object (← head.objectOccurrence) []⟩,
+    ⟨s.record.site,property.id,context.event,.relation object (← property.objectId) context.region⟩⟩
+
+def LocalPropertyDemand.evaluate [DecidableEq T] (d : LocalPropertyDemand T)
+    (facts : Observations (DatedOccurrenceKey T)) : FactStatus :=
+  (d.kind.read facts).and (d.property.read facts)
+
+/-- A nonstatutory basis is independently observed for this concrete
+governing action and object. It is not a statutory authorization, nor a
+classification of the document/actor as the basis itself. -/
+def PredicateContent.circumstantialBasisDemand (frame : PredicateContent s)
+    (event : DatedOccurrenceKey T) (subject : ObjectId) :
+    Except Failure (FactKey (DatedOccurrenceKey T)) := do
+  let (_,body) ← frame.namedDistributedScope ⟨"role.basis"⟩
+  let some name := body.node.row.input | throw .missingEvidence
+  let binding ← query s name
+  let (head,_) ← body.nominalStructure
+  unless binding.id == head.id do throw .wrongSource
+  let (target,qualifications) ← body.qualifiedConditionObject
+  return ⟨s.record.site,body.id,event,.qualifiedCondition subject
+    (← frame.predicate.predicateOccurrence) target qualifications⟩
 
 /-- The same actual grouped condition supplies the source observations and
 prunes only resolved subgroups. The external rule force is not a source atom. -/
@@ -2111,4 +2264,189 @@ theorem AscribedStatutoryConduct.fulfilled_iff [DecidableEq T] (d : AscribedStat
       eligible = .established ∧ d.authority.read facts = .established ∧
         d.applicability.read facts = .established ∧ d.performance.read facts = .established := by
   simp [evaluate, Observation.fulfillment, FactStatus.and_eq_established_iff, and_assoc]
+/-- An explicit exception is a separate scope, not an opposite normative
+effect. The actual subject, triggering conduct, statutory relative clause and
+concrete case remain independent source/evidence identities. -/
+structure StatutoryExceptionDemand (s : Selected db key) (T : Type) where
+  private mk ::
+  event : DatedOccurrenceKey T
+  holder : ObjectId
+  holderClass : ObjectRef
+  premise : CompiledCondition Facts
+  premiseDemand : Lean.Name × FactKey (DatedOccurrenceKey T)
+  exceptionPlan : CompiledCondition Facts
+  exceptionInput : Lean.Name
+  legalMarker : Nat
+  law : ObjectId
+  operation : ObjectId
+  matter : SourceObjectOccurrence
+  whole : FactKey (DatedOccurrenceKey T)
+
+structure StatutoryExceptionCitation (T : Type) where
+  authority : FactKey (DatedOccurrenceKey T)
+  applicability : FactKey (DatedOccurrenceKey T)
+
+/-- A cited provision is a concrete, registered source question. Its
+nonapplicability cannot establish that no other statutory exception applies. -/
+def StatutoryExceptionDemand.citation (d : StatutoryExceptionDemand s T)
+    (provision : LawSource.Provision) : Except Failure (StatutoryExceptionCitation T) := do
+  unless provision.registeredKey?.isSome do throw .missingEvidence
+  return ⟨⟨s.record.site,d.legalMarker,d.event,.statutoryBasis d.law provision d.matter.identity⟩,
+    ⟨s.record.site,d.whole.occurrence,d.event,
+      .applicability d.law (some (.pinned provision)) d.operation d.event.event d.matter.identity⟩⟩
+
+/-- Read the real exception using the original condition compiler and nominal
+relative geometry. A statute specification is not itself evidence that its
+exception applies to this case. -/
+def PredicateContent.statutoryExceptionDemand {name : Lean.Name} (frame : PredicateContent s)
+    (root : Hit s name) (event : DatedOccurrenceKey T) (holder : ObjectId) :
+    Except Failure (StatutoryExceptionDemand s T) := do
+  unless frame.modal.bind Cursor.modality == some .duty &&
+    root.node.start ≤ frame.predicate.id && frame.predicate.id ≤ root.id do throw .wrongSource
+  let some subject := frame.subject | throw .missingField
+  let reference ← (← subject.nominalHead).objectReference
+  unless reference != .unidentified do throw .missingEvidence
+  let .ok (scope,inputs) := root.conditionScopeInputs | throw .invalidTree
+  let some exceptionPlan := scope.exceptionPlan | throw .missingEvidence
+  let [premise] := inputs.filter (fun entry => scope.premise.inputs.contains entry.name) | throw .wrongSource
+  let [exception] := inputs.filter (fun entry => exceptionPlan.inputs.contains entry.name) | throw .wrongSource
+  unless inputs.length == 2 && frame.distributed.any (·.id == premise.owner.id) do throw .wrongSource
+  let trigger ← premise.owner.verbalConditionDemand premise.binding event holder
+  let (head,attachments) ← exception.owner.nominalStructure
+  unless head.id == exception.binding.id do throw .wrongSource
+  let [relative] := attachments.filter (·.node.row.grammar.dependency == some .acl) | throw .missingEvidence
+  let [prescribes] ← relative.relativePredications | throw .conflict
+  unless prescribes.object.isNone && prescribes.obliques.isEmpty && prescribes.modifiers.isEmpty &&
+    prescribes.predicate.binding.bind (·.meaning) == some (.legalBasis .sourceRequired) do
+    throw .wrongSource
+  let some source := prescribes.subject | throw .missingField
+  let law ← (← source.nominalHead).objectId
+  let item ← head.objectOccurrence
+  -- Other nominal qualifiers are independently represented by the actual
+  -- source exception occurrence; an unsupported qualifier is not dropped.
+  for attachment in attachments.filter (·.id != relative.id) do
+    let _ ← nominalQualificationEdges (attachment.id-attachment.node.start+1) head.id attachment
+  let action ← frame.predicate.objectId
+  return ⟨event,holder,reference,scope.premise,(premise.name,trigger),exceptionPlan,exception.name,
+    prescribes.predicate.id,law,action,item,
+    ⟨s.record.site,exception.owner.id,event,.applicability law none action event.event item.identity⟩⟩
+
+/-- Two actual coordinated predicates can protect the lawful exercise of
+the first. The passive carrier and nominal conduct remain distinct. -/
+structure LawfulPassiveScope (s : Selected db key) where
+  private mk ::
+  positive : Predication s
+  negative : Predication s
+  law : Cursor s
+
+/-- Both lexical predicates must belong to the same actual coordinated
+matrix and retain the actual subject. A nearby homonymous action or legal
+basis cannot qualify the negative rule. -/
+def Cursor.lawfulPassiveScope (exercise receive : Cursor s) :
+    Except Failure (LawfulPassiveScope s) := do
+  let p ← exercise.predication
+  let q ← receive.predication
+  unless p.subject.id == q.subject.id && p.modality == some .power &&
+      q.modality == some .prohibition && p.subject.declaredParticipantRole .theme do throw .wrongSource
+  let some first := exercise.parent? | throw .missingField
+  let some second := receive.parent? | throw .missingField
+  let some matrix := first.parent? | throw .missingField
+  unless second.parent?.any (·.id == matrix.id) &&
+      first.node.row.grammar.dependency.isNone &&
+      second.node.row.grammar.dependency == some .conj do throw .wrongSource
+  let some parts := matrix.children | throw .invalidTree
+  let hosts := parts.filter fun c => c.node.row.grammar.category == .lex .VERB &&
+    !c.node.row.grammar.adjunction
+  unless hosts.map (·.id) == [first.id,second.id] do throw .wrongSource
+  let some firstParts := first.children | throw .invalidTree
+  let [scope] := firstParts.filter fun c => c.node.row.grammar.category == .lex .ADP &&
+      c.node.row.grammar.adjunction &&
+      [some UD.DepRel.advmod,some .obl].contains c.node.row.grammar.dependency | throw .missingEvidence
+  let legal ← scope.statutorySource
+  unless legal.provision.isNone do throw .wrongSource
+  return ⟨p,q,scope⟩
+
+structure ParticipationCase (T : Type) where
+  occurrence : DatedOccurrenceKey T
+  holder : ObjectId
+  actor : ObjectId
+  deriving DecidableEq
+
+structure LawfulPassiveDemand (T : Type) where
+  private mk ::
+  source : Edition.Reference
+  exercise : AscribedStatutoryConduct (DatedOccurrenceKey T)
+  infringement : FactKey (ParticipationCase T)
+  holderClass : ObjectRef
+  actorClass : ObjectRef
+
+/-- A checked exact statutory reference belongs to the exercise, not to
+the actor's interference. Selecting a protected actor class does not
+assert membership, existence or that interference actually occurred. -/
+def LawfulPassiveScope.demands (p : LawfulPassiveScope s) (event : DatedOccurrenceKey T)
+    (holder actor : ObjectId) (actorClass : ObjectRef) (provision : LawSource.Provision) :
+    Except Failure (LawfulPassiveDemand T) := do
+  let basis ← p.law.statutorySource
+  unless basis.provision.isNone && provision.registeredKey?.isSome do throw .wrongSource
+  let .object power ← p.positive.object.nominalValueReference | throw .missingEvidence
+  let action ← p.positive.predicate.objectId
+  let site := s.record.site
+  let lawful : AscribedStatutoryConduct (DatedOccurrenceKey T) :=
+    ⟨⟨site,basis.occurrence.id,event,.statutoryBasis basis.law provision power⟩,
+     ⟨site,basis.occurrence.id,event,.applicability basis.law (some (.pinned provision)) action holder power⟩,
+     ⟨site,p.positive.predicate.id,event,.statutoryPerformance basis.law provision holder action power⟩⟩
+  let facts ← p.negative.participationDemands (⟨event,holder,actor⟩ : ParticipationCase T) (some holder)
+  let eligibleInfringements := facts.filter fun key => match key.role with
+    | .participation actual => actual.role == .thematic .agent &&
+        actual.participant.identity == actorClass && actual.nominalAction.isSome
+    | _ => false
+  let [infringement] := eligibleInfringements | throw .missingEvidence
+  let .participation selected := infringement.role | throw .wrongSource
+  return ⟨s.ref,lawful,infringement,selected.subject.identity,actorClass⟩
+
+/-- The actual action has either a possessively owned matter or a directed
+recipient. The same nominal qualification projection retains each concrete
+or classified actor/target and all genuine relative/nominal constraints. -/
+structure InstitutionalLink (s : Selected db key) where
+  private mk ::
+  frame : PredicateContent s
+  subject : Cursor s
+  actors : List (PreparedNominalMember s ObjectRef)
+  targets : List (PreparedNominalMember s ObjectRef)
+  matter : Option SourceObjectOccurrence
+
+private structure InstitutionalTargetSelection (s : Selected db key) where
+  owner : Cursor s
+  matter : Option SourceObjectOccurrence
+
+/-- Neither a classified institution nor a possessed work is a concrete
+case observation. The same source member and possessive readers serve the
+directed and owned-matter surfaces without a second author model. -/
+def PredicateContent.institutionalLink (frame : PredicateContent s) :
+    Except Failure (InstitutionalLink s) := do
+  let some subject := frame.subject | throw .missingField
+  let actors ← subject.nominalGroupReferenceQualifications
+  let target : InstitutionalTargetSelection s ← match frame.object with
+    | some object => do
+      unless frame.obliques.isEmpty && frame.distributed.isEmpty do throw .wrongSource
+      let (head,attachments) ← object.nominalStructure
+      let [modifier] := attachments | throw .missingEvidence
+      unless modifier.node.row.grammar.adjunction &&
+        modifier.node.row.grammar.dependency == some .nmod do throw .wrongSource
+      let owner ← possessiveContent modifier
+      let matter ← head.objectOccurrence
+      pure { owner := owner, matter := some matter }
+    | none => do
+      unless frame.modal.bind Cursor.modality == some .duty &&
+        frame.distributed.all (fun modifier => frame.obliques.any (·.id == modifier.id)) do
+        throw .wrongSource
+      let [scope] := frame.obliques | throw .missingField
+      let some (marker,recipient) := scope.adposition .obl | throw .wrongSource
+      unless marker.binding.bind (·.meaning) == some (.participantRole .recipient) do throw .wrongSource
+      pure { owner := recipient, matter := none }
+  let targets ← target.owner.nominalGroupReferenceQualifications
+  unless !actors.isEmpty && !targets.isEmpty &&
+    (actors ++ targets).all (fun member => member.head.identity != .unidentified) do throw .missingEvidence
+  return { frame := frame, subject := subject, actors := actors, targets := targets, matter := target.matter }
+
 end CnLaw.Syntax.Static

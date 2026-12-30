@@ -68,5 +68,17 @@ def EvidenceAt.classificationAt (evidence : EvidenceAt Instant)
   CnLaw.Objects.RelationClaims.classificationAt evidence.records evidence.readingApplies
     system object kind evidence.instant
 
+/-- One concrete-reference check for all source-bound queries. Concrete
+identity still requires lifecycle evidence; a class requires the dated
+classification relation. Neither absence nor an unclassified reference proves
+nonmembership. -/
+def EvidenceAt.referenceStatus (data : EvidenceAt Instant) (object : ObjectId)
+    (reference : ObjectRef) : CnLaw.Organization.FactStatus :=
+  let answer := match reference with
+    | .object _ => reference.matchesAt object data.records data.readingApplies data.instant
+    | .category .. => data.classificationAt object reference
+    | .unidentified => none
+  (answer.map CnLaw.Organization.FactStatus.ofBool).getD .undetermined
+
 end RelationClaims
 end CnLaw.Syntax

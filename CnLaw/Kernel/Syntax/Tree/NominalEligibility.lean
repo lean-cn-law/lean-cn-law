@@ -22,6 +22,60 @@ def QualifiedQuantityDemand.assess [DecidableEq T] (d : QualifiedQuantityDemand 
   let some sample := observed samples d.key | return .undetermined
   return (QuantityCriterion.exact ⟨d.operation,d.limit,d.unit,basis⟩).assessFor caseKey sample none
 
+/-- An explicitly interpreted nominal alternative supplies an inclusive lower
+bound, not a numeric value for its indefinite limb. The interpretation must
+be authored on the actual alternative group: syntax alone establishes neither
+the lower-bound reading nor a counting unit. -/
+def PredicateContent.nominalQuantityDemand (p : PredicateContent s) (event : T)
+    (person : ObjectId) : Except Failure (QualifiedQuantityDemand T) := do
+  let some obj := p.object | throw .missingField
+  let (_,quantities) ← obj.nominalWithDependents (· == .nummod) true
+  let [group] := quantities | throw .conflict
+  unless group.node.row.group == some .any do throw .wrongSource
+  let some alternatives := group.coordination | throw .wrongSource
+  unless alternatives.modifiers.isEmpty do throw .wrongSource
+  let [first,second] := alternatives.members | throw .conflict
+  let op ← group.semanticMeaning (fun m => match m with
+    | .numericComparison op => some op | _ => none)
+  unless op == .ge do throw .wrongSource
+  let (exactMeasure,indefinite) ← match first.measure, second.measure with
+    | .ok m, .error .missingEvidence => pure (m,← second.indefiniteMeasurePhrase)
+    | .error .missingEvidence, .ok m => pure (m,← first.indefiniteMeasurePhrase)
+    | _, _ => throw .wrongSource
+  unless exactMeasure.scale == indefinite.measure do throw .wrongSource
+  return ⟨⟨s.record.site,group.id,event,
+      .quantityObservation person group.id obj.id⟩,op,exactMeasure.amount,exactMeasure.scale,person⟩
+
+/-- Membership is observed at the chosen actual nominal member. A designated
+open residual member has a separate source determiner; it is neither a
+membership inference from a spelling nor a licence to invent a category. -/
+structure NominalMemberDemand (T : Type) where
+  private mk ::
+  membership : FactKey T
+  residual : Bool
+
+def PredicateContent.nominalMemberDemand (p : PredicateContent s) (choice : Cursor s)
+    (event : T) (person : ObjectId) : Except Failure (NominalMemberDemand T) := do
+  let some subject := p.subject | throw .missingField
+  let some group := subject.projectedGroup | throw .wrongSource
+  unless group.modifiers.isEmpty do throw .wrongSource
+  let members ← subject.nominalSelections
+  unless !members.isEmpty && members.all (fun m =>
+    !m.collective && m.shared.isEmpty && m.dependents.isEmpty) do throw .missingEvidence
+  let entries ← members.mapM fun m => do
+    let markers ← m.member.nominalDependents (· == .det)
+    let residual ← match markers with
+      | [] => pure false
+      | [marker] => do
+        let some (.enumerationExtent .nonExhaustive) := (← marker.bound).meaning | throw .missingEvidence
+        pure true
+      | _ => throw .conflict
+    return (← m.head.objectOccurrence,residual)
+  unless (entries.map fun m => m.1.identity).Nodup &&
+    (entries.filter Prod.snd).length ≤ 1 do throw .conflict
+  let [(member,residual)] := entries.filter (fun m => m.1.occurrence == choice.id) | throw .wrongSource
+  return ⟨⟨s.record.site,member.occurrence,event,.qualifiedMembership person member []⟩,residual⟩
+
 inductive NominalPremise (T : Type) where
   | predicates (group : ConditionGrouping) (keys : List (FactKey T))
   | quantity (demand : QualifiedQuantityDemand T)

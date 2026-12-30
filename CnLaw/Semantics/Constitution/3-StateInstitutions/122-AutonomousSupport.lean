@@ -1,0 +1,70 @@
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Semantics.Constitution.Editions
+
+namespace CnLaw.Semantics.Constitution.StateInstitution
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
+
+formalized_article article122
+  retained_from .enacted1982
+  source 122
+  where
+  | S ethnicDevelopmentSupport source "1"
+    | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state
+    | ADP .adjunction .obl
+      | ADP "从"
+      | NOUN .obl as supportMeans
+        | NOUN .adjunction .nmod
+          | NOUN "财政" => model fiscal : ObjectId := ⟨"cn.constitution.art122.fiscal"⟩
+          | PUNCT "、"
+          | NOUN "物资" .conj => model material : ObjectId := ⟨"cn.constitution.art122.material"⟩
+          | PUNCT "、"
+          | NOUN "技术" .conj => model technology : ObjectId := ⟨"cn.constitution.art122.technology"⟩
+        | PART "等" .det => model extent : CnLaw.Interpretation.EnumerationExtent := .nonExhaustive
+        | NOUN "方面" => model supportScope : ObjectId := ⟨"cn.constitution.art122.supportMeans"⟩
+    | VERB model mode : NKind := .duty
+      | VERB "帮助" => model help : ObjectId := ⟨"cn.constitution.art122.help"⟩
+      | S .ccomp
+        | NOUN .nsubj
+          | DET "各" .det
+          | NOUN "少数民族" => use_term protectionAndRelations.minorityTerm as ethnic
+        | VERB
+          | ADV "加速" .advmod
+          | VERB "发展" => model develop : ObjectId := ⟨"cn.constitution.art122.develop"⟩
+          | NOUN .obj
+            | NOUN "经济建设" => model economy : ObjectId := ⟨"cn.constitution.art122.economicDevelopment"⟩
+            | CCONJ "和"
+            | NOUN .conj
+              | NOUN "文化建设"
+              | NOUN "事业" => model culture : ObjectId := ⟨"cn.constitution.art122.culturalDevelopment"⟩
+    | PUNCT "。"
+  | S ethnicTrainingSupport source "2"
+    | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state
+    | VERB model mode : NKind := .duty
+      | VERB "帮助" => model help := ethnicDevelopmentSupport.help
+      | S .ccomp
+        | NOUN "民族自治地方" .nsubj => model areaTarget := autonomousAreas.place
+        | VERB
+          | ADP .adjunction .obl
+            | ADP "从"
+            | NOUN "当地民族" .obl => model source : ObjectId := ⟨"cn.constitution.art122.localEthnicGroup"⟩
+            | ADP "中" .case
+          | ADV "大量" .advmod => model trainingScale : CnLaw.Quantitative.QuantityCriterion := (.qualitative .count ⟨"从当地民族中培养的本条人才", "按适用培养安排及人才范围计人数"⟩)
+          | VERB "培养" => model train : ObjectId := ⟨"cn.constitution.art122.train"⟩
+          | NOUN .obj
+            | NOUN "各级干部" => model cadres : ObjectId := ⟨"cn.constitution.art122.cadres"⟩
+            | PUNCT "、"
+            | NOUN "各种专业人才" .conj => model professionals : ObjectId := ⟨"cn.constitution.art122.professionals"⟩
+            | CCONJ "和"
+            | NOUN "技术工人" .conj => model technicians : ObjectId := ⟨"cn.constitution.art122.technicalWorkers"⟩
+    | PUNCT "。"
+
+end CnLaw.Semantics.Constitution.StateInstitution
+
+/- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«122-AutonomousSupport»
+open CnLaw CnLaw.Syntax.Static CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.StateInstitution
+open CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+#guard (checkedSites [article122] article122).any fun rows => rows.length == 12 &&
+  (rows.map (·.source.provision.edition)).eraseDups.length == 6
+CNLAW-END-TESTS -/

@@ -1174,17 +1174,29 @@ def Cursor.relativePredications (clause : Cursor s) : Except Failure (List (Embe
     return [frame]
   unless g.adjunction && g.dependency == some .acl &&
       [PhraseStructure.Cat.S,.lex .VERB].contains g.category do throw .wrongSource
+  -- A genuine coordination of complete relative clauses keeps each
+  -- independent subject, predicate and local arguments under its own member.
+  if let some group := clause.coordination then
+    if group.members.all (·.node.row.grammar.category == .S) then
+      unless group.modifiers.isEmpty do throw .missingEvidence
+      let rows ← group.members.mapM fun member => do
+        (← embeddedMembers member).mapM (embeddedAt member)
+      return rows.flatten
   (← embeddedMembers clause).mapM (embeddedAt clause)
 
 /-- A marked conditional modifier has its own predication boundaries.
 It does not inherit either the governing or the content clause's subject. -/
-def Cursor.conditionalPredications (clause : Cursor s) : Except Failure (List (EmbeddedPredication s)) := do
+def Cursor.adverbialPredications (clause : Cursor s) : Except Failure (List (EmbeddedPredication s)) := do
   let g := clause.node.row.grammar
   unless g.adjunction &&
       ((g.dependency == some .advcl && [PhraseStructure.Cat.S,.lex .VERB].contains g.category) ||
-       (g.dependency == some .advmod && g.category == .lex .VERB)) &&
-      (clause.node.row.input.isSome || clause.node.row.group.isSome) do throw .wrongSource
+       (g.dependency == some .advmod && g.category == .lex .VERB)) do throw .wrongSource
   (← embeddedMembers clause).mapM (embeddedAt clause)
+
+/-- A marked condition is one use of the shared actual adverbial geometry. -/
+def Cursor.conditionalPredications (clause : Cursor s) : Except Failure (List (EmbeddedPredication s)) := do
+  unless clause.node.row.input.isSome || clause.node.row.group.isSome do throw .wrongSource
+  clause.adverbialPredications
 
 /-- A real clausal complement of an adposition, not an arbitrary
 descendant bearing matching text or an inferred subject. -/

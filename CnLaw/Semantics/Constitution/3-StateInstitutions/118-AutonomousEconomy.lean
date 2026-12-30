@@ -1,0 +1,69 @@
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Semantics.Constitution.Editions
+
+namespace CnLaw.Semantics.Constitution.StateInstitution
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
+
+formalized_article article118
+  retained_from .enacted1982
+  source 118
+  where
+  | S economicAutonomy source "1"
+    | NOUN .nsubj
+      | NOUN .adjunction .nmod
+        | NOUN "民族自治地方" => model agencyArea := autonomousAreas.place
+        | PART "的" .case
+      | NOUN "自治机关" => model agency := autonomousComposition.autonomyOrganRole
+    | ADP .adjunction .obl
+      | ADP "在"
+      | NOUN .obl
+        | NOUN "国家计划" => model plan : ObjectId := ⟨"cn.constitution.art118.statePlan"⟩
+        | PART "的"
+        | NOUN "指导下"
+    | PUNCT "，"
+    | VERB model mode : NKind := .power
+      | ADV "自主地" .advmod
+      | VERB
+        | VERB "安排" => model arrange : ObjectId := ⟨"cn.constitution.art118.arrangeEconomy"⟩
+        | CCONJ "和"
+        | VERB "管理" .conj => model manage : ObjectId := ⟨"cn.constitution.art118.manageEconomy"⟩
+      | NOUN .obj
+        | NOUN "地方性的" .nmod
+        | NOUN "经济建设事业" => model economicWork : ObjectId := ⟨"cn.constitution.art118.economicWork"⟩
+    | PUNCT "。"
+  | S localInterests source "2"
+    | NOUN "国家" .nsubj => use_term protectionAndRelations.stateActorTerm as state
+    | S .adjunction .advcl condition
+      | ADP .adjunction .obl
+        | ADP "在"
+        | NOUN "民族自治地方" .obl => model areaTarget := autonomousAreas.place
+      | VERB
+        | VERB
+          | VERB "开发" => model develop : ObjectId := ⟨"cn.constitution.art118.developResources"⟩
+          | NOUN "资源" .obj
+        | PUNCT "、"
+        | VERB .conj
+          | VERB "建设" => model build : ObjectId := ⟨"cn.constitution.art118.buildEnterprise"⟩
+          | NOUN "企业" .obj
+      | NOUN "的时候"
+    | PUNCT "，"
+    | VERB
+      | AUX "应当" .aux => model mode : NKind := .duty
+      | VERB "照顾" => model consider : ObjectId := ⟨"cn.constitution.art118.considerInterests"⟩
+      | NOUN .obj
+        | NOUN .adjunction .nmod
+          | NOUN "民族自治地方" => model agencyArea := autonomousAreas.place
+          | PART "的" .case
+        | NOUN "利益" => model interests : ObjectId := ⟨"cn.constitution.art118.localInterests"⟩
+    | PUNCT "。"
+
+end CnLaw.Semantics.Constitution.StateInstitution
+
+/- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«118-AutonomousEconomy»
+open CnLaw CnLaw.Syntax.Static CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.StateInstitution
+open CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+#guard (checkedSites [article118] article118).any fun rows => rows.length == 12 &&
+  (rows.map (·.source.provision.edition)).eraseDups.length == 6
+CNLAW-END-TESTS -/

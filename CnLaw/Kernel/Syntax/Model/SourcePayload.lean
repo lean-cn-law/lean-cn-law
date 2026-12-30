@@ -38,6 +38,12 @@ def Orientation.observation (orientation : Orientation)
   match direct, reverse with
   | .undetermined, other | other, .undetermined => other
   | a, b => if a == b then a else .undetermined
+/-- Required performance in two directions is not symmetric observation of
+one proposition. Each direction has independent factual evidence. -/
+inductive Direction where
+  | oneWay | mutual
+  deriving DecidableEq, BEq, Repr
+
 end RelationClaims
 
 /-- Declarative operators have no curried arguments or author callbacks.
@@ -56,6 +62,7 @@ inductive SourceAtomicMeaning where
   | simpleEffect (value : CnLaw.NKind)
   | linking (value : Clause.Linking)
   | orientation (value : RelationClaims.Orientation)
+  | relationDirection (value : RelationClaims.Direction)
   | boolean (value : Bool)
   | quantifier (value : ScopeQuantifier)
   | quantity (value : CnLaw.Quantitative.QuantityCriterion)
@@ -164,6 +171,8 @@ instance : SourceAtomicValue Tense.Connective.Relation where
 
 instance : SourceAtomicValue RelationClaims.Orientation where
   meaning := .orientation
+instance : SourceAtomicValue RelationClaims.Direction where
+  meaning := .relationDirection
 
 instance : SourceAtomicValue SimpleNormEffect where
   meaning effect := .simpleEffect effect.kind

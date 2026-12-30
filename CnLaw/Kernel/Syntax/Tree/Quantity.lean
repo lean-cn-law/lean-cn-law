@@ -37,15 +37,43 @@ private def comparison (phrase : Cursor s) : Except Failure Comparison := do
   let some (.numericComparison value) := (← op.bound).meaning | throw .missingEvidence
   return value
 
+structure BoundMember (Identity : Type := ObjectId) where
+  office : Identity
+  owner : Option (SourceObjectOccurrence ObjectRef)
+  deriving DecidableEq
+
+/-- A single actual owner projection serves observed bounds, static
+comparisons and their source-qualified measured variants. A category or
+object is retained as the selected source occurrence; a missing or competing
+qualifier is not silently dropped. -/
+def NominalSelection.boundMemberUsing {Identity : Type} (member : NominalSelection s)
+    (read : Cursor s → Except Failure Identity) : Except Failure (BoundMember Identity) := do
+  unless !member.collective do throw .missingEvidence
+  let identity ← read member.head
+  let owner ← match member.shared ++ member.dependents with
+    | [] => pure none
+    | [qualifier] => do
+      unless qualifier.node.row.grammar.dependency == some .nmod do throw .wrongSource
+      let (actual,edges) ← qualifier.nominalStructure
+      unless edges.isEmpty do throw .missingEvidence
+      pure (some (⟨actual.id,← actual.objectReference⟩ : SourceObjectOccurrence ObjectRef))
+    | _ => throw .missingEvidence
+  return ⟨identity,owner⟩
+
 structure MemberBound (s : Selected db key) where
   private mk ::
   frame : Cursor s
-  participants : List ObjectId
+  members : List BoundMember
   predicate : ObjectId
   modifier : ObjectId
   kind : NKind
   op : Comparison
   limit : Measure s
+
+/-- The office identity alone cannot discharge a qualified owner. Retain
+the selected owner occurrence, not a second table of institution scopes. -/
+def MemberBound.participants (b : MemberBound s) : List ObjectId :=
+  b.members.map (·.office)
 
 def Cursor.memberBound (frame : Cursor s) : Except Failure (MemberBound s) := do
   let some clause := frame.parent? | throw .invalidTree
@@ -73,7 +101,7 @@ def Cursor.memberBound (frame : Cursor s) : Except Failure (MemberBound s) := do
     | _, _ => throw .conflict
   let members ← subject.nominalSelections
   unless members.all (!·.collective) do throw .missingEvidence
-  let ids ← members.mapM fun m => m.head.objectId
+  let ids ← members.mapM (fun member => member.boundMemberUsing Cursor.objectId)
   unless ids.Nodup do throw .conflict
   let some mode := (frame.role .aux).bind Cursor.modality | throw .missingEvidence
   let some context := frame.role .advcl | throw .missingField
@@ -88,21 +116,34 @@ structure BasisKey where
   predicate : ObjectId
   modifier : ObjectId
   caseKey : String
+  owner : Option (SourceObjectOccurrence ObjectRef) := none
   deriving DecidableEq
 
 omit [DecidableEq E] in
-def MemberBound.demand (b : MemberBound s) (person : ObjectId) (caseKey : String) :
-    Option BasisKey := do
-  guard (b.participants.contains person)
-  return ⟨s.record.site,b.frame.id,person,b.predicate,b.modifier,caseKey⟩
+def MemberBound.demandFor (b : MemberBound s) (person : ObjectId)
+    (owner : Option ObjectRef) (caseKey : String) : Option BasisKey := do
+  let [selected] := b.members.filter (fun member =>
+    member.office == person && member.owner.map (·.identity) == owner) | none
+  return ⟨s.record.site,b.frame.id,person,b.predicate,b.modifier,caseKey,selected.owner⟩
 
 omit [DecidableEq E] in
-def MemberBound.evaluate (b : MemberBound s) (person : ObjectId) (caseKey : String)
+def MemberBound.demand (b : MemberBound s) (person : ObjectId) (caseKey : String) :
+    Option BasisKey :=
+  b.demandFor person none caseKey
+
+omit [DecidableEq E] in
+def MemberBound.evaluateFor (b : MemberBound s) (person : ObjectId)
+    (owner : Option ObjectRef) (caseKey : String)
     (sample : QuantitySample) (bases : List (BasisKey × Basis)) : Option FactStatus := do
-  let wanted ← b.demand person caseKey
+  let wanted ← b.demandFor person owner caseKey
   let some basis := observed bases wanted | return .undetermined
   let bound : Bound := ⟨b.op,b.limit.amount,b.limit.scale,basis⟩
   return (QuantityCriterion.exact bound).assessFor caseKey sample none
+
+omit [DecidableEq E] in
+def MemberBound.evaluate (b : MemberBound s) (person : ObjectId) (caseKey : String)
+    (sample : QuantitySample) (bases : List (BasisKey × Basis)) : Option FactStatus :=
+  b.evaluateFor person none caseKey sample bases
 
 omit [DecidableEq E] in
 def Cursor.universalQuantifier (c : Cursor s) : Except Failure _root_.Unit := do
@@ -162,8 +203,8 @@ never collapses a coordinated group or changes the other endpoint. -/
 structure ComparisonOwnerGroup (s : Selected db key) where
   private mk ::
   operands : ComparisonOperands s
-  leftOwners : List (SourceObjectOccurrence ObjectRef)
-  rightOwner : SourceObjectOccurrence ObjectRef
+  leftMembers : List (BoundMember (SourceObjectOccurrence ObjectRef))
+  rightMember : BoundMember (SourceObjectOccurrence ObjectRef)
 
 def Cursor.comparisonOwnerGroup (frame : Cursor s) :
     Except Failure (ComparisonOwnerGroup s) := do
@@ -172,23 +213,32 @@ def Cursor.comparisonOwnerGroup (frame : Cursor s) :
   let right ← operands.rightOwner.nominalSelections
   unless left.all (!·.collective) && right.all (!·.collective) do throw .missingEvidence
   let [reference] := right | throw .conflict
-  let owners ← left.mapM fun m => do
-    pure (⟨m.head.id,← m.head.objectReference⟩ : SourceObjectOccurrence ObjectRef)
-  unless !owners.isEmpty && (owners.map (·.identity)).Nodup do throw .conflict
-  return ⟨operands,owners,⟨reference.head.id,← reference.head.objectReference⟩⟩
+  let read := fun c : Cursor s => do
+    return (⟨c.id,← c.objectReference⟩ : SourceObjectOccurrence ObjectRef)
+  let owners ← left.mapM fun member => member.boundMemberUsing read
+  unless !owners.isEmpty &&
+    (owners.map (fun m => (m.office.identity,m.owner.map (·.identity)))).Nodup do throw .conflict
+  let rightMember ← reference.boundMemberUsing read
+  return ⟨operands,owners,rightMember⟩
 
 omit [DecidableEq E] in
 /-- Without an explicit owner, only a genuine singleton is a scalar
 comparison. A missing or competing owner supplies no evidence. -/
 def ComparisonOwnerGroup.forOwner? (group : ComparisonOwnerGroup s)
-    (owner : Option ObjectRef := none) : Option (SourceObjectOccurrence ObjectRef) := do
-  let [selected] := group.leftOwners.filter (fun row => owner.all (· == row.identity)) | none
-  return selected
+    (owner : Option ObjectRef := none) (scope : Option ObjectRef := none) :
+    Option (SourceObjectOccurrence ObjectRef) := do
+  let [selected] := group.leftMembers.filter (fun member =>
+    owner.all (· == member.office.identity) && member.owner.map (·.identity) == scope) | none
+  return selected.office
 
 structure MeasureComparison where
   private mk ::
   owner : ObjectId
+  ownerScope : Option (SourceObjectOccurrence ObjectRef)
   referenceOwner : ObjectId
+  referenceScope : Option (SourceObjectOccurrence ObjectRef)
+  comparisonSite : Site
+  comparisonOccurrence : Nat
   source : Site
   origin : Nat
   operation : Comparison
@@ -200,10 +250,10 @@ The operand's owner and distributive scope are checked at its origin. -/
 def Cursor.measureComparisons (frame : Cursor s) : Except Failure (List MeasureComparison) := do
   let group ← frame.comparisonOwnerGroup
   let operands := group.operands
-  let owners ← group.leftOwners.mapM fun m => do
-    let .object id := m.identity | throw .missingEvidence
-    pure id
-  let .object other := group.rightOwner.identity | throw .missingEvidence
+  let owners ← group.leftMembers.mapM fun member => do
+    let .object id := member.office.identity | throw .missingEvidence
+    return (⟨id,member.owner⟩ : BoundMember)
+  let .object other := group.rightMember.office.identity | throw .missingEvidence
   let a := operands.leftQuantity
   let b := operands.rightQuantity
   let x ← a.resolve (← a.exportedTerm)
@@ -215,21 +265,43 @@ def Cursor.measureComparisons (frame : Cursor s) : Except Failure (List MeasureC
     throw .wrongSource
   let some subject := clause.role .nsubj | throw .missingField
   subject.universalQuantifier
-  unless (← (← subject.nominalHead).objectId) == other do throw .wrongSource
+  let [origin] ← subject.nominalSelections | throw .wrongSource
+  let actual ← origin.boundMemberUsing Cursor.objectReference
+  unless actual.office == .object other && actual.owner.map (·.identity) ==
+    group.rightMember.owner.map (·.identity) do throw .wrongSource
   let some phrase := nominal.role .nmod | throw .missingField
   let amount ← phrase.measure
   let op := operands.operation
-  return owners.map fun id => ⟨id,other,x.target.record.site,x.origin.id,op,amount.amount,amount.scale⟩
+  return owners.map fun member => ⟨member.office,member.owner,other,group.rightMember.owner,
+    s.record.site,frame.id,x.target.record.site,x.origin.id,op,amount.amount,amount.scale⟩
 
 /-- A scalar request cannot silently collapse a coordinated comparand. -/
 def Cursor.measureComparison (frame : Cursor s) : Except Failure MeasureComparison := do
   let [rule] ← frame.measureComparisons | throw .conflict
   return rule
 
-def MeasureComparison.evaluate (rule : MeasureComparison) (owner : ObjectId)
+def MeasureComparison.evaluateFor (rule : MeasureComparison)
+    (owner : ObjectId) (ownerScope : Option ObjectRef)
+    (referenceOwner : ObjectId) (referenceScope : Option ObjectRef)
     (amount : Nat) (scale : CnLaw.Quantitative.Unit) : Option Bool := do
-  guard (rule.owner == owner && rule.scale == scale)
+  guard (rule.owner == owner && rule.ownerScope.map (·.identity) == ownerScope &&
+    rule.referenceOwner == referenceOwner && rule.referenceScope.map (·.identity) == referenceScope &&
+    rule.scale == scale)
   return rule.operation.test amount rule.magnitude
+
+/-- A bare owner is deliberately ineligible for a genuinely qualified office. -/
+def MeasureComparison.evaluate (rule : MeasureComparison) (owner : ObjectId)
+    (amount : Nat) (scale : CnLaw.Quantitative.Unit) : Option Bool :=
+  rule.evaluateFor owner none rule.referenceOwner none amount scale
+
+omit [DecidableEq E] in
+theorem MemberBound.with_basisFor (b : MemberBound s) (person : ObjectId)
+    (owner : Option ObjectRef) (caseKey : String) (sample : QuantitySample)
+    (demand : BasisKey) (basis : Basis)
+    (found : b.demandFor person owner caseKey = some demand) :
+    b.evaluateFor person owner caseKey sample [(demand,basis)] =
+      some ((QuantityCriterion.exact ⟨b.op,b.limit.amount,b.limit.scale,basis⟩).assessFor caseKey sample none) := by
+  simp [MemberBound.evaluateFor, found, Static.observed]
 
 omit [DecidableEq E] in
 theorem MemberBound.with_basis (b : MemberBound s) (person : ObjectId) (caseKey : String)
@@ -237,6 +309,7 @@ theorem MemberBound.with_basis (b : MemberBound s) (person : ObjectId) (caseKey 
     (found : b.demand person caseKey = some demand) :
     b.evaluate person caseKey sample [(demand,basis)] =
       some ((QuantityCriterion.exact ⟨b.op,b.limit.amount,b.limit.scale,basis⟩).assessFor caseKey sample none) := by
-  simp [MemberBound.evaluate, found, Static.observed]
+  have h : b.demandFor person none caseKey = some demand := found
+  simp [MemberBound.evaluate, MemberBound.evaluateFor, h, Static.observed]
 
 end CnLaw.Syntax.Static

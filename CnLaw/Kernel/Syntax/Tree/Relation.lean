@@ -1,11 +1,103 @@
 import CnLaw.Kernel.Entity.MediatedAction
 import CnLaw.Kernel.Syntax.Tree.Predication
 import CnLaw.Kernel.Syntax.Tree.Facts
+import CnLaw.Kernel.Syntax.Tree.Qualification
+import CnLaw.Kernel.Temporal.Edition.Prepared.Application
 import CnLaw.Kernel.Entity.RelationEvidence
+
+namespace CnLaw.Syntax.RelationClaims
+
+def Direction.assess (direction : Direction) (forward reverse : CnLaw.Organization.FactStatus) :
+    CnLaw.Organization.FactStatus :=
+  match direction with
+  | .oneWay => forward
+  | .mutual => forward.and reverse
+
+theorem mutual_established_iff (forward reverse : CnLaw.Organization.FactStatus) :
+    Direction.assess .mutual forward reverse = .established ↔
+      forward = .established ∧ reverse = .established :=
+  CnLaw.Organization.FactStatus.and_eq_established_iff _ _
+
+/-- Eligibility is separate from observing performance. Failure or uncertainty
+about the rule's applicability cannot establish a failure to perform it. -/
+def Direction.fulfillment (direction : Direction)
+    (applicability forward reverse : CnLaw.Organization.FactStatus) :
+    CnLaw.Organization.FactStatus :=
+  if applicability == .established then direction.assess forward reverse else .undetermined
+
+theorem mutual_fulfillment (applicability forward reverse : CnLaw.Organization.FactStatus) :
+    Direction.fulfillment .mutual applicability forward reverse =
+      if applicability == .established then forward.and reverse else .undetermined := rfl
+
+end CnLaw.Syntax.RelationClaims
 
 namespace CnLaw.Syntax.Static
 open CnLaw.Organization CnLaw.Objects
 variable {E : Type} {db : Registry E} {key : ProvisionId} {s : Selected db key}
+
+/-- A source-declared class-to-class relation retains both nominal
+occurrences and every attachment selected by the shared nominal traversal.
+A declared class relationship is not an individual membership observation. -/
+structure CopularClassEdge (s : Selected db key) where
+  private mk ::
+  copula : Cursor s
+  subject : Cursor s
+  member : NominalSelection s
+  category : NominalSelection s
+  memberSource : Cursor s
+  categorySource : Cursor s
+  system : ObjectId
+  subcategory : ObjectId
+  supercategory : ObjectId
+
+/-- The selected nominal can carry a composite class binding distinct
+from its lexical head. Fall back only when the actual member has no
+binding, never when a conflicting or non-category binding is present. -/
+private def NominalSelection.classEndpoint [DecidableEq E] (member : NominalSelection s) :
+    Except Failure (Cursor s × ObjectId × ObjectId) := do
+  let (source,reference) ← match member.member.objectReference with
+    | .ok reference => pure (member.member,reference)
+    | .error .missingEvidence =>
+      if member.member.id == member.head.id then throw .missingEvidence else
+        pure (member.head,← member.head.objectReference)
+    | .error problem => throw problem
+  let .category system category := reference | throw .wrongSource
+  return (source,system,category)
+
+/-- Project the actual class endpoints of a defining copula. Every member
+must be independently selectable and expressly typed in the same
+classification system; neutral identifiers and collective or unresolved
+scope do not become hierarchy claims. This only describes the selected
+source, and in particular does not create a dated membership fact. -/
+def CopularPredication.classEdges [DecidableEq E] (p : CopularPredication s) :
+    Except Failure (List (CopularClassEdge s)) := do
+  unless p.copula.modality == some .definition do throw .wrongSource
+  let some subject := p.subject | throw .missingField
+  let members ← subject.nominalSelections
+  let [category] ← p.nominal.nominalSelections | throw .conflict
+  unless !members.isEmpty && members.all (!·.collective) &&
+      !category.collective && category.head.id == p.head.id do throw .missingEvidence
+  let (categorySource,system,supercategory) ← category.classEndpoint
+  let result ← members.mapM fun member => do
+    let (memberSource,actual,subcategory) ← member.classEndpoint
+    unless actual == system do throw .wrongSource
+    return (⟨p.copula,subject,member,category,memberSource,categorySource,system,subcategory,supercategory⟩ : CopularClassEdge s)
+  unless (result.map (·.subcategory)).Nodup do throw .conflict
+  return result
+
+/-- Exact source relationship selection. It does not infer membership,
+existence, an unqualified subclass claim, or a new classification system. -/
+def CopularClassEdge.matches (edge : CopularClassEdge s)
+    (system subcategory supercategory : ObjectId) : Bool :=
+  edge.system == system && edge.subcategory == subcategory && edge.supercategory == supercategory
+
+/-- The restrictions remain their actual source occurrences, not a
+second grammar traversal or an unqualified global edge. -/
+def CopularClassEdge.sourceModifiers (edge : CopularClassEdge s) :
+    List (Cursor s) :=
+  edge.member.shared ++ edge.member.dependents ++
+    edge.category.shared ++ edge.category.dependents
+
 
 /-- An overtly marked oblique agent and the affected nominal subjects
 belong to the same actual predicate. Grammatical subject is not agency. -/
@@ -57,6 +149,119 @@ def AgentivePassive.assess [DecidableEq E] [DecidableEq T] (p : AgentivePassive 
   | .ok key => key.read facts
   | .error .outside => .negated
   | .error _ => .undetermined
+/-- A directed source pair keeps the actual two member occurrences and
+references; a same-spelling class does not authorize an unrelated party. -/
+structure ReciprocalPair where
+  actor : SourceObjectOccurrence ObjectRef
+  partner : SourceObjectOccurrence ObjectRef
+  deriving DecidableEq
+
+/-- A real reciprocal duty comes only from the selected predicate's typed
+local modifier, modality and participants. No lexical string is interpreted
+by the kernel. -/
+structure ReciprocalDuty (s : Selected db key) where
+  private mk ::
+  frame : PredicateContent s
+  marker : Cursor s
+  pairs : List ReciprocalPair
+
+private def pairMembers [DecidableEq E] (phrase : Cursor s) :
+    Except Failure (List (SourceObjectOccurrence ObjectRef)) := do
+  let members ← phrase.nominalSelections
+  unless !members.isEmpty && members.all (fun m => !m.collective &&
+      m.shared.isEmpty && m.dependents.isEmpty) do throw .missingEvidence
+  let references ← members.mapM fun member => do
+    let reference ← member.head.objectReference
+    if reference == .unidentified then throw .missingEvidence
+    return (⟨member.member.id,reference⟩ : SourceObjectOccurrence ObjectRef)
+  unless (references.map (·.occurrence)).Nodup && (references.map (·.identity)).Nodup do throw .conflict
+  return references
+
+/-- An explicit partner phrase creates only subject-to-partner obligations.
+Without such a phrase, separately coordinated subjects form the distinct
+member pairs. A non-partner oblique cannot donate another endpoint. -/
+def Cursor.reciprocalDuty [DecidableEq E] (verb : Cursor s) : Except Failure (ReciprocalDuty s) := do
+  let frame ← verb.predicateContentFor none
+  unless frame.modal.bind Cursor.modality == some .duty && frame.object.isNone do throw .wrongSource
+  let some (marker,payload) ← frame.uniqueRoleMeaning .advmod (fun value => match value with
+    | .relationDirection _ => true
+    | _ => false) | throw .missingEvidence
+  unless payload.meaning == some (.relationDirection .mutual) &&
+      marker.node.row.grammar.category == .lex .ADV do throw .wrongSource
+  let some subject := frame.subject | throw .missingField
+  let actors ← pairMembers subject
+  let partners ← match frame.obliques with
+    | [] => pure actors
+    | [phrase] => do
+      let some (marker,body) := phrase.adposition .obl | throw .wrongSource
+      unless marker.node.row.grammar.slot == some (.participant ⟨"role.partner"⟩) do throw .wrongSource
+      pairMembers body
+    | _ => throw .conflict
+  let pairs := actors.flatMap fun actor => partners.filterMap fun partner =>
+    if actor.occurrence == partner.occurrence then none else some (⟨actor,partner⟩ : ReciprocalPair)
+  unless !pairs.isEmpty && pairs.Nodup do throw .missingEvidence
+  return ⟨frame,marker,pairs⟩
+
+/-- Scope comes from the existing verified condition compiler. The supplied
+root must actually own the selected predicate, and every marked operand
+must be inside one of its actual distributed clauses. A condition from a
+neighboring branch cannot establish this event. -/
+def ReciprocalDuty.conditionDemands [DecidableEq E] {name : Lean.Name}
+    (d : ReciprocalDuty s) (root : Hit s name) (event : DatedOccurrenceKey T) (person : ObjectId) :
+    Except Failure (ConditionDemands (DatedOccurrenceKey T)) := do
+  root.distributedConditionDemands d.frame event person
+
+/-- Explicitly retain the case's actual concrete participants, their source
+classes, and the two independent directional performance demands. -/
+structure ReciprocalCase where
+  actor : ObjectId
+  partner : ObjectId
+  actorClass : ObjectRef
+  partnerClass : ObjectRef
+
+structure ReciprocalPerformanceDemands (T : Type) where
+  forward : FactKey T
+  reverse : FactKey T
+
+structure ReciprocalReport where
+  applicability : FactStatus
+  forward : FactStatus
+  reverse : FactStatus
+  fulfillment : FactStatus
+  deriving DecidableEq, BEq
+
+/-- Both keys are the existing directional relation observation, tied to the
+same selected source predicate and case. Reversing actors does not reuse a
+forward fact; a second case or another source occurrence cannot answer it. -/
+def ReciprocalDuty.performanceDemands [DecidableEq E] (d : ReciprocalDuty s)
+    (event : DatedOccurrenceKey T) (request : ReciprocalCase) :
+    Except Failure (ReciprocalPerformanceDemands (DatedOccurrenceKey T)) := do
+  unless request.actor != request.partner do throw .outside
+  let [_] := d.pairs.filter (fun pair => pair.actor.identity == request.actorClass &&
+    pair.partner.identity == request.partnerClass) | throw .outside
+  let action ← d.frame.predicate.objectId
+  return ⟨⟨s.record.site,d.frame.predicate.id,event,.relation request.actor action request.partner⟩,
+    ⟨s.record.site,d.frame.predicate.id,event,.relation request.partner action request.actor⟩⟩
+
+/-- Classification, actual source condition, and the two factual directions
+are separate. Unknown applicability is never treated as observed compliance. -/
+def ReciprocalDuty.assess [DecidableEq E] [Hashable E] [DecidableEq T] [LT T]
+    [DecidableRel ((· < ·) : T → T → Prop)] {name : Lean.Name}
+    (d : ReciprocalDuty s) (root : Hit s name) (event : DatedOccurrenceKey T)
+    (request : ReciprocalCase) (windows : Edition.PreparedWindowLookup E T)
+    (data : RelationClaims.EvidenceAt T) (facts : Observations (DatedOccurrenceKey T)) :
+    Except Failure ReciprocalReport := do
+  unless data.instant == event.instant && windows.referenceInForceAt s.ref event.instant do
+    throw .wrongSource
+  let demands ← d.performanceDemands event request
+  let scope ← d.conditionDemands root event request.actor
+  let member := (data.referenceStatus request.actor request.actorClass).and
+    (data.referenceStatus request.partner request.partnerClass)
+  let due := scope.evaluate member facts
+  let a := demands.forward.read facts
+  let b := demands.reverse.read facts
+  return ⟨due,a,b,RelationClaims.Direction.fulfillment .mutual due a b⟩
+
 /-- A relative clause sets a standard for the object of performance.
 The obligation to act does not depend on already meeting that standard. -/
 structure ObjectStandard (s : Selected db key) where
@@ -537,5 +742,123 @@ def Predication.matterScope [DecidableEq E] [DecidableEq T] (p : Predication s)
     let key : FactKey T := ⟨s.record.site,m.id,matter,.assessment body target (← m.objectId)⟩
     pure (key.read rows)
   return FactStatus.all results
+
+/-- A caller selects actual source occurrences, not matching class labels.
+Concrete parties, matter and dated event are independent factual inputs. -/
+structure InstitutionalLinkCase (T : Type) where
+  event : DatedOccurrenceKey T
+  actorSource : Nat
+  targetSource : Nat
+  actor : ObjectId
+  target : ObjectId
+  matter : Option ObjectId
+
+structure InstitutionalLinkReport where
+  action : ObjectId
+  matter : Option ObjectId
+  classification : FactStatus
+  relationship : FactStatus
+  applicability : FactStatus
+  performance : FactStatus
+  deriving BEq
+
+private def Cursor.institutionalParticipantRole (source : Cursor s) : Except Failure ObjectId := do
+  let some (.participant role) := source.node.row.grammar.slot | throw .missingEvidence
+  return role
+
+private structure InstitutionalRoleConstraint where
+  relation : ObjectId
+  role : ObjectId
+
+private def institutionalRoleConstraint (member : PreparedNominalMember s ObjectRef) :
+    Except Failure (Option InstitutionalRoleConstraint) := do
+  match member.qualifiers.nominal with
+  | [] => return none
+  | [edge] => do
+    unless edge.governor == member.head.occurrence && edge.referring.isNone do throw .wrongSource
+    let .object relation := edge.member.identity | throw .missingEvidence
+    let some marker := Cursor.at? s edge.member.occurrence | throw .invalidTree
+    return some ⟨relation,← marker.institutionalParticipantRole⟩
+  | _ => throw .conflict
+
+private def institutionalEvidence (data : RelationClaims.EvidenceAt T) (relation roleA roleB a b : ObjectId) :
+    Except Failure FactStatus := do
+  unless roleA != roleB && a != b do throw .wrongSource
+  return ((data.answer relation [(roleA,a),(roleB,b)]).map FactStatus.ofBool).getD .undetermined
+
+/-- Read either the explicitly related nominal roles or the actual
+relative clause on a recipient. A relative subject is its own nominal
+governor; its pronoun can only refer to the explicitly selected actor
+source. Unsupported or competing constraints fail closed. -/
+private def InstitutionalLink.relationship (link : InstitutionalLink s)
+    (actor target : PreparedNominalMember s ObjectRef) (request : InstitutionalLinkCase T)
+    (data : RelationClaims.EvidenceAt T) : Except Failure FactStatus := do
+  unless actor.qualifiers.relative.isEmpty do throw .missingEvidence
+  let a ← institutionalRoleConstraint actor
+  let b ← institutionalRoleConstraint target
+  match target.qualifiers.relative with
+  | [] =>
+    match a,b with
+    | none,none => return .established
+    | some first,some second => do
+      unless first.relation == second.relation do throw .wrongSource
+      institutionalEvidence data first.relation first.role second.role request.actor request.target
+    | none,some second => do
+      let role ← link.subject.institutionalParticipantRole
+      -- A shared subject role cannot silently choose among several hosts.
+      unless link.actors.length == 1 do throw .conflict
+      institutionalEvidence data second.relation role second.role request.actor request.target
+    | some first,none => do
+      let some selected := Cursor.at? s target.head.occurrence | throw .invalidTree
+      let role ← selected.institutionalParticipantRole
+      institutionalEvidence data first.relation first.role role request.actor request.target
+  | [relative] => do
+    unless a.isNone && b.isNone && relative.governor.occurrence == target.head.occurrence &&
+      relative.attachment.node.row.grammar.dependency == some .acl do throw .wrongSource
+    let frame := relative.frame
+    unless frame.subject.isNone && frame.obliques.isEmpty && frame.modifiers.isEmpty do throw .wrongSource
+    let some reference := frame.object | throw .missingField
+    unless reference.node.row.grammar.category == .lex .PRON do throw .wrongSource
+    let .sameFromSource antecedent ← reference.semanticMeaning (fun meaning => match meaning with
+      | .referentConstraint constraint => some constraint
+      | _ => none) | throw .missingEvidence
+    let source ← s.syntaxEndpoint antecedent
+    unless source.id == link.subject.id && link.actors.length == 1 do throw .wrongSource
+    let some recipient := Cursor.at? s target.head.occurrence | throw .invalidTree
+    institutionalEvidence data (← frame.predicate.objectId)
+      (← reference.institutionalParticipantRole) (← recipient.institutionalParticipantRole)
+      request.actor request.target
+  | _ => throw .conflict
+
+/-- Source authority, institution identity/classification and external
+hierarchy/creation evidence are independent. Unknown or outside
+classification supplies no conclusion about this legal relation, while a
+verified negative relation remains distinct. Performance is separately
+observed, never inferred from a legal duty or supervisory relationship. -/
+def InstitutionalLink.evaluate [DecidableEq E] [Hashable E] [DecidableEq T] [LT T]
+    [DecidableRel ((· < ·) : T → T → Prop)] (link : InstitutionalLink s)
+    (request : InstitutionalLinkCase T) (windows : Edition.PreparedWindowLookup E T)
+    (data : RelationClaims.EvidenceAt T) : Except Failure InstitutionalLinkReport := do
+  unless request.actor != request.target && request.event.instant == data.instant &&
+    windows.referenceInForceAt s.ref data.instant && request.matter == link.matter.map (·.identity)
+    do throw .wrongSource
+  let [actor] := link.actors.filter (·.head.occurrence == request.actorSource) | throw .outside
+  let [target] := link.targets.filter (·.head.occurrence == request.targetSource) | throw .outside
+  let classification := (data.referenceStatus request.actor actor.head.identity).and
+    (data.referenceStatus request.target target.head.identity)
+  let relationship ← link.relationship actor target request data
+  let applicable := if classification == .established then relationship else .undetermined
+  let action ← link.frame.predicate.objectId
+  let performance := if applicable == .established then
+      match request.matter with
+      | none => .undetermined
+      | some matter =>
+        let actual : CnLaw.Syntax.RelationClaims.ActionCase :=
+          ⟨request.event.event,request.actor,action,matter,[(⟨"role.target"⟩,request.target)]⟩
+        if (data.reading? action).any (·.source == s.record.site.source) then
+          ((actual.roles?.bind (data.answer action)).map FactStatus.ofBool).getD .undetermined
+        else .undetermined
+    else .undetermined
+  return ⟨action,request.matter,classification,relationship,applicable,performance⟩
 
 end CnLaw.Syntax.Static

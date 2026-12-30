@@ -1,6 +1,7 @@
 import CnLaw.Kernel.Syntax.Source.Branch
 import CnLaw.Kernel.Syntax.Source.Article
 import Linglib.Core.Data.RoseTree.AddressRuntime
+import Batteries.Data.List.Basic
 
 /-! AI: Explicit continuity of a checked syntax fragment between retained source editions.
 Textual/grammatical continuity is not a proof that an interpretation survives. -/

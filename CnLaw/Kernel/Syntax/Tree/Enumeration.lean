@@ -40,19 +40,27 @@ inductive EnumerationDisposition where
   | listed | excluded | observe
   deriving DecidableEq
 
-/-- Shared pure disposition, both ordinary and comparative enumeration. -/
+/-- Shared pure disposition when the actual selected list does or does not
+name the requested member. A legacy explicitly residual request has no
+concrete member identity and must not invent one. -/
+def enumerationDispositionFromPresence (extent : CnLaw.Interpretation.EnumerationExtent)
+    (listed : Bool) : EnumerationDisposition :=
+  if listed then .listed else if extent == .exhaustive then .excluded else .observe
+
 def enumerationDisposition (extent : CnLaw.Interpretation.EnumerationExtent)
     (members : List SourceObjectOccurrence) (candidate : ObjectId) : EnumerationDisposition :=
-  if members.any (·.identity == candidate) then .listed
-  else if extent == .exhaustive then .excluded else .observe
+  enumerationDispositionFromPresence extent (members.any (·.identity == candidate))
+
+def EnumerationDisposition.assess (d : EnumerationDisposition) (observe : Unit → FactStatus) : FactStatus :=
+  match d with
+  | .listed => .established
+  | .excluded => .negated
+  | .observe => observe ()
 
 /-- Mathematical evaluation of already selected geometry. For an actual
 case, the observation provider must be authenticated against this source. -/
 def Enumeration.membership (e : Enumeration s) (candidate : ObjectId)
     (observe : ObjectId → ObjectId → FactStatus) : FactStatus :=
-  match enumerationDisposition e.extent e.members candidate with
-  | .listed => .established
-  | .excluded => .negated
-  | .observe => observe e.scope.identity candidate
+  (enumerationDisposition e.extent e.members candidate).assess (fun _ => observe e.scope.identity candidate)
 
 end CnLaw.Syntax.Static

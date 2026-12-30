@@ -1,0 +1,147 @@
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Semantics.Constitution.Editions
+
+namespace CnLaw.Semantics.Constitution.StateInstitution
+open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
+
+formalized_article article111
+  retained_from .enacted1982
+  source 111
+  where
+  | S grassrootsStatus source "1"
+    | NOUN .nsubj
+      | S .adjunction .acl
+        | NOUN .obl
+          | NOUN "城市"
+          | CCONJ "和"
+          | NOUN "农村" .conj
+        | ADP .adjunction .obl
+          | ADP "按"
+          | NOUN "居民居住地区" .obl => model residentialArea : ObjectId := ⟨"cn.constitution.art111.residentialArea"⟩ => { explanation := "按实际居民居住地区设置。" }
+        | VERB "设立" => model establish : ObjectId := ⟨"cn.action.establishLocalOrgan"⟩ => { explanation := "依据居住地区设立。" }
+        | PART "的" .case
+        , { adjunctDistribution := .distributive }
+      | NOUN .any
+        | NOUN "居民委员会" export_term residentCommitteeTerm => model residents : ObjectRef := (.category grassrootsStatus.organizationKind ⟨"prc.residents_committee"⟩) => { explanation := "居民委员会。" }
+        | CCONJ "或者"
+        | NOUN "村民委员会" .conj export_term villageCommitteeTerm => model villagers : ObjectRef := (.category grassrootsStatus.organizationKind ⟨"prc.villagers_committee"⟩) => { explanation := "村民委员会。" }
+    | AUX "是" .cop => model status : NKind := .definition => { explanation := "确认组织地位，不认定任何具体组织。" }
+    | NOUN export_term grassrootsTerm model grassroots : ObjectRef :=
+        (.category grassrootsStatus.organizationKind ⟨"prc.grassroots_mass_autonomy"⟩)
+      | NOUN "基层" .nmod
+      | ADJ "群众性" .amod
+      | NOUN export_term autonomyOrganizationTerm
+          model autonomyOrganization : ObjectRef :=
+            (.category grassrootsStatus.organizationKind ⟨"cn.category.organization-kind.autonomous-organization"⟩)
+        | NOUN "自治" .nmod
+        | NOUN "组织" export_term organizationKindTerm =>
+            model organizationKind : ObjectId := ⟨"cn.classification.organization-kind"⟩
+      , { description := "基层群众性自治组织，不因此成为基层政权。" }
+    | PUNCT "。"
+  | S committeeElection source "1"
+    | NOUN .nsubj
+      | NOUN .adjunction .nmod
+        | NOUN
+          | NOUN "居民委员会" => use_term grassrootsStatus.residentCommitteeTerm as resident
+          | PUNCT "、"
+          | NOUN "村民委员会" .conj => use_term grassrootsStatus.villageCommitteeTerm as village
+        | PART "的" .case
+        , { description := "共同限定三类人员。", adjunctDistribution := .distributive }
+      | NOUN
+        | NOUN "主任" => model director : ObjectId := ⟨"cn.constitution.art111.director"⟩ => { explanation := "主任。" }
+        | PUNCT "、"
+        | NOUN "副主任" .conj => model deputy : ObjectId := ⟨"cn.constitution.art111.deputyDirector"⟩ => { explanation := "副主任。" }
+        | CCONJ "和"
+        | NOUN "委员" .conj => model member : ObjectId := ⟨"cn.constitution.art111.member"⟩ => { explanation := "委员。" }
+    | VERB model electionKind : NKind := .procedure
+      | ADP .adjunction .obl
+        | ADP "由" => model role : ArgumentStructure.ThetaRole := .agent => { explanation := "选举主体。" }
+        | NOUN "居民" .obl => model residents : ObjectId := ⟨"cn.constitution.art111.residents"⟩ => { explanation := "居民实际选举须独立核证。" }
+      | VERB "选举" => model elect : ObjectId := ⟨"cn.constitution.art111.elect"⟩ => { explanation := "由居民选举。" }
+    | PUNCT "。"
+  | S committeeRelation source "1"
+    | NOUN .nsubj
+      | NOUN .adjunction .nmod
+        | NOUN "居民委员会" => use_term grassrootsStatus.residentCommitteeTerm as resident
+        | PUNCT "、"
+        | NOUN "村民委员会" .conj => use_term grassrootsStatus.villageCommitteeTerm as village
+        | ADP "同"
+        | NOUN "基层政权" => model power : ObjectId := ⟨"prc.grassroots_state_power"⟩ => { explanation := "与基层自治组织有区别。" }
+        | PART "的"
+      | NOUN "相互关系" => model relation : ObjectId := ⟨"cn.constitution.art111.mutualRelation"⟩ => { explanation := "该关系由法律规定，非当然隶属。" }
+    | VERB model mode : NKind := .procedure
+      | ADP .adjunction .obl
+        | ADP "由"
+        | NOUN "法律" .obl => use_term constitutionalSupremacy.nationalLawTerm as law
+      | VERB "规定" => model prescribe : ObjectId := ⟨"cn.action.prescribe"⟩ => { explanation := "具体关系依法核实。" }
+    | PUNCT "。"
+  | S committeeWork source "2"
+    | NOUN .nsubj
+      | NOUN "居民委员会" => use_term grassrootsStatus.residentCommitteeTerm as resident
+      | PUNCT "、"
+      | NOUN "村民委员会" .conj => use_term grassrootsStatus.villageCommitteeTerm as village
+    | VERB model mode : NKind := .procedure
+      | VERB "设" => model establish : ObjectId := ⟨"cn.constitution.art111.establishSubcommittee"⟩ => { explanation := "设工作委员会。" }
+      | NOUN .obj
+        | NOUN .adjunction .compound
+          | NOUN "人民调解" => model mediation : ObjectId := ⟨"prc.people_mediation_committee"⟩ => { explanation := "人民调解。" }
+          | PUNCT "、"
+          | NOUN "治安保卫" .conj => model security : ObjectId := ⟨"prc.grassroots_security_committee"⟩ => { explanation := "治安保卫。" }
+          | PUNCT "、"
+          | NOUN "公共卫生" .conj => model health : ObjectId := ⟨"prc.grassroots_health_committee"⟩ => { explanation := "公共卫生。" }
+          | PART "等" => model extent : CnLaw.Interpretation.EnumerationExtent := .nonExhaustive
+        | NOUN "委员会" => model committee : ObjectId := ⟨"cn.constitution.art111.subcommittee"⟩ => { explanation := "列举不是封闭名录。" }
+    | PUNCT "，"
+    | VERB .conj model affairsKind : NKind := .procedure
+      | VERB "办理" => model handle : ObjectId := ⟨"cn.constitution.art111.handleAffairs"⟩ => { explanation := "办理本地事务。" }
+      | NOUN .obj
+        | NOUN .adjunction .nmod
+          | DET "本"
+          | NOUN "居住地区" => model area := grassrootsStatus.residentialArea
+          | PART "的" .case
+          , { description := "同一居住地区限定两类事项。", adjunctDistribution := .distributive }
+        | NOUN
+          | NOUN "公共事务" => model affairs : ObjectId := ⟨"cn.constitution.art111.publicAffairs"⟩ => { explanation := "独立事项。" }
+          | CCONJ "和"
+          | NOUN "公益事业" .conj => model welfare : ObjectId := ⟨"cn.constitution.art111.publicWelfare"⟩ => { explanation := "独立事项。" }
+    | PUNCT "，"
+    | VERB .conj model mediationKind : NKind := .procedure
+      | VERB "调解" => model mediate : ObjectId := ⟨"cn.constitution.art111.mediate"⟩ => { explanation := "调解不是司法裁判。" }
+      | NOUN "民间纠纷" .obj => model dispute : ObjectId := ⟨"cn.constitution.art111.civilDispute"⟩ => { explanation := "民间纠纷。" }
+    | PUNCT "，"
+    | VERB .conj model securityKind : NKind := .procedure
+      | VERB "协助" => model assist : ObjectId := ⟨"cn.constitution.art111.assist"⟩ => { explanation := "协助并非取得公安职权。" }
+      | VERB .xcomp
+        | VERB "维护"
+        | NOUN "社会治安" .obj
+    | PUNCT "，"
+    | VERB .conj model communicationKind : NKind := .procedure
+      | CCONJ "并且"
+      | ADP .adjunction .obl
+        | ADP "向"
+        | NOUN "人民政府" .obl => use_term ordinaryLocal.governmentTerm as government
+      | VERB
+        | VERB
+          | VERB "反映" => model convey : ObjectId := ⟨"cn.constitution.art111.convey"⟩ => { explanation := "反映意见要求。" }
+          | NOUN .obj
+            | NOUN "群众的" .nmod
+            | NOUN
+              | NOUN "意见"
+              | PUNCT "、"
+              | NOUN "要求" .conj
+        | CCONJ "和"
+        | VERB .conj
+          | VERB "提出" => model propose : ObjectId := ⟨"cn.constitution.art111.propose"⟩ => { explanation := "提出建议。" }
+          | NOUN "建议" .obj
+    | PUNCT "。"
+
+end CnLaw.Semantics.Constitution.StateInstitution
+
+/- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«111-GrassrootsAutonomy»
+open CnLaw CnLaw.Syntax.Static CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.StateInstitution
+open CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+#guard (checkedSites [article111] article111).any fun rows => rows.length == 24 &&
+  (rows.map (·.source.provision.edition)).eraseDups.length == 6
+CNLAW-END-TESTS -/
