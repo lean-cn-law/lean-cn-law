@@ -357,15 +357,25 @@ private def articleLayers (env : Environment) (path : String) (includeStyle : Bo
   let (_, initial, messages) ← Parser.parseHeader context
   let mut state := initial
   let mut messages := messages
+  -- Do not feed parser-recovery nodes into positional syntax walkers.
+  -- Even a late file error invalidates an otherwise partial inventory.
+  let mut commands : Array Syntax := #[]
+  repeat
+    let (command, next, log) := Parser.parseCommand context { env, options := {} } state messages
+    messages := log
+    if Parser.isTerminalCommand command then break
+    state := next
+    commands := commands.push command
+  if messages.hasErrors then
+    let diagnostics ← messages.toList.mapM fun msg => msg.toString
+    return Json.mkObj [("parseError", toJson true), ("diagnostics", toJson diagnostics),
+      ("articles", Json.arr #[]), ("style", Json.arr #[]), ("modelInventory", Json.arr #[]),
+      ("syntaxUsage", Json.arr #[]), ("modelAdvisories", Json.arr #[])]
   let mut result := []
   let mut style := []
   let mut inventory : Array Json := #[]
   let mut syntaxUsage : Array Json := #[]
-  repeat
-    let (command, next, log) := Parser.parseCommand context { env, options := {} } state messages
-    if Parser.isTerminalCommand command then break
-    state := next
-    messages := log
+  for command in commands do
     if includeStyle then
       -- Count actual parsed source forms, not keyword text in comments or
       -- strings, and not the compiler's synthesized syntax.

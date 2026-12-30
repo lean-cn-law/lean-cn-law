@@ -183,6 +183,12 @@ def main():
         if parsed.returncode:
             raise SystemExit(parsed.stdout + parsed.stderr)
         data = parsed.stdout
+    # A malformed file is an explicit error object even in display-only mode.
+    # Validate the complete manifest before any labels are written or counted.
+    for file, document in json.loads(data).items():
+        if isinstance(document, dict) and document.get("parseError"):
+            details = "".join(document.get("diagnostics", []))
+            raise SystemExit(f"{file}: could not parse the article\n{details}")
     if args.syntax_audit:
         formal, fixtures = Counter(), Counter()
         for file, document in json.loads(data).items():

@@ -118,6 +118,39 @@ class ArticleBoundary(unittest.TestCase):
             self.assertFalse(any(row["kind"].endswith("articleOpaqueLine") for row in rows))
             self.assertFalse(any(row["line"] == 2 for row in rows))
 
+    def test_malformed_article_is_not_walked_and_valid_neighbors_are_unchanged(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            good = root / "Good.lean"
+            bad = root / "Bad.lean"
+            good.write_text(
+                'import CnLaw.Kernel.Syntax.Article\n'
+                'formalized_article demo where\n'
+                '  | S sample source 1 "1"\n'
+                '    | NOUN "甲"\n', encoding="utf8")
+            bad.write_text(
+                'import CnLaw.Kernel.Syntax.Article\n'
+                'formalized_article demo where\n'
+                '  | S sample source 1 "1"\n'
+                '    | NOUN "甲" => model local : ObjectId := ⟨"x"⟩\n',
+                encoding="utf8")
+            manifest = root / "files.txt"
+            for style in (False, True):
+                manifest.write_text(str(good), encoding="utf8")
+                before = run_article_layer_parser(manifest, os.environ, include_style=style)
+                self.assertEqual(before.returncode, 0, before.stdout + before.stderr)
+                valid = json.loads(before.stdout)[str(good)]
+                manifest.write_text(f"{bad}\n{good}", encoding="utf8")
+                mixed = run_article_layer_parser(manifest, os.environ, include_style=style)
+                self.assertEqual(mixed.returncode, 0, mixed.stdout + mixed.stderr)
+                data = json.loads(mixed.stdout)
+                self.assertEqual(data[str(good)], valid)
+                failed = data[str(bad)]
+                self.assertTrue(failed["parseError"])
+                self.assertTrue(failed["diagnostics"])
+                for field in ("articles", "style", "modelInventory", "syntaxUsage", "modelAdvisories"):
+                    self.assertEqual(failed[field], [])
+
     def test_baseline_collection_normalization_stays_in_headers(self):
         source = (
             b"  | NOUN .adjunction through .enacted2020 collect members\n"
