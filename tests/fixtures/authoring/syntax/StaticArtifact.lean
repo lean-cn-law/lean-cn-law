@@ -1,0 +1,76 @@
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Kernel.Syntax.Artifact.Codec
+import CnLaw.Kernel.Syntax.Tree.Static
+
+/-! Synthetic two-edition data; not a real statute or authority token. -/
+namespace StaticArtifactFixture
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Syntax.Static.Artifact
+
+-- Resource, duplicate-key, and unknown-field controls.
+#guard withinDepth 2 "{\"n\":\"[\\\"}]\",\"x\":[]}".toUTF8
+#guard !withinDepth 1 "[[]]".toUTF8
+#guard !withinDepth 8 "[}".toUTF8
+
+private def examplePacket : Packet := ⟨schemaVersion,"fixture",[],[]⟩
+#guard (decode 1024 (encode examplePacket)).isOk
+#guard !(decode 1 (encode examplePacket)).isOk
+#guard !(decode 1024 ("{\"schema\":1,\"schema\":1,\"instrument\":\"fixture\",\"editions\":[],\"articles\":[]}")).isOk
+#guard !(decode 1024 ("{\"schema\":1,\"instrument\":\"fixture\",\"editions\":[],\"articles\":[],\"unknown\":1}")).isOk
+#guard !(decode 1024 (encode examplePacket ++ "\n")).isOk
+
+
+private def articleOrdinals := Edition.EditionOrdinals.from [false,true]
+private structure Family where
+  instrument : String
+private structure PreparedInput where
+  family : Family
+private def articlePreparedWindows : PreparedInput := ⟨⟨"fixture"⟩⟩
+
+formalized_article demo retained_from false where
+  | S claim source 1 "1"
+    | NOUN "甲" .nsubj
+    | VERB
+      | VERB "做" => model duty : NKind := .duty => { explanation := "合成义务" }
+      | NOUN "乙" .obj
+    | PUNCT "。"
+
+private def reference (e : Bool) : Edition.Reference := ⟨"fixture",if e then "new" else "old"⟩
+private def key := demo.key `claim
+private def pin (e : Bool) : Site :=
+  ⟨key,⟨"fixture","digest",1,[1]⟩,.paragraph "1",
+    LawSource.SourceText.inEdition (reference e) 1 "1" "甲做乙。"⟩
+
+private def checks : Bool := Id.run do
+  let .ok packet := Packet.fromArticles "fixture" articleOrdinals (some ∘ reference) [demo] |
+    return false
+  let input := encode packet
+  let .ok checked := verify (64*1024*1024) packet input | return false
+  let .ok articles := checked.decoded.toArticles "fixture" articleOrdinals (some ∘ reference) |
+    return false
+  let .ok db := registry (some ∘ reference)
+    (fun id ref => if id != key then none else if ref == reference false then some (pin false)
+      else if ref == reference true then some (pin true) else none)
+    (fun id e => if id == key then some (pin e) else none) articles | return false
+  for edition in [false,true] do
+    let .ok selected := select db key (.unique edition (reference edition)) | return false
+    let mut words := []
+    for i in [:selected.record.tree.index.nodes.size] do
+      let some c := Cursor.at? selected i | return false
+      words := Cursor.spelling c :: words
+    unless words.reverse == ["甲","做","乙","做乙","。","甲做乙。"] do return false
+  let changed := { packet with articles := packet.articles.map fun a =>
+    {a with sentences := a.sentences.map fun s =>
+      {s with rows := s.rows.map fun t => {t with row := {t.row with input := some `extra}}}} }
+  let shifted := {packet with editions := packet.editions.reverse}
+  return agrees checked.decoded packet &&
+    !(verify (64*1024*1024) changed input).isOk &&
+    !(verify (64*1024*1024) shifted input).isOk &&
+    !(shifted.toArticles "fixture" articleOrdinals (some ∘ reference)).isOk &&
+    !(packet.toArticles "other" articleOrdinals (some ∘ reference)).isOk &&
+    !(packet.toArticles "fixture" articleOrdinals (fun _ => none)).isOk &&
+    !(Packet.fromArticles "fixture" articleOrdinals (fun _ => some (reference false)) [demo]).isOk &&
+    !(Packet.fromArticles "fixture" articleOrdinals (fun _ => some ⟨"other","old"⟩) [demo]).isOk &&
+    !(Packet.fromArticles "other" articleOrdinals (some ∘ reference) [demo]).isOk
+
+#guard checks
+end StaticArtifactFixture

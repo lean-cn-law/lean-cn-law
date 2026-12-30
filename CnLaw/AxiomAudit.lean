@@ -321,6 +321,10 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.TextPosition.resolveValidity_inForce_all_ancestors_inForce
 #print axioms CnLaw.TextPosition.resolveValidity_nonexistent_position
 #print axioms CnLaw.TextPosition.resolveValidity_unverified_digest
+-- CnLaw.Kernel.Syntax.Artifact.Codec
+#print axioms CnLaw.Syntax.Static.Artifact.verified_eq
+-- CnLaw.Kernel.Syntax.Artifact.Wire
+#print axioms CnLaw.Syntax.Static.Artifact.articleData_roundtrip
 -- CnLaw.Kernel.Syntax.Query.ConditionCompiler
 #print axioms CnLaw.Syntax.ClauseTree.deriveRule_effect
 #print axioms CnLaw.Syntax.ClauseTree.queryRule_project

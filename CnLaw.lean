@@ -67,6 +67,8 @@ import CnLaw.Kernel.Source.StructuredProjection
 import CnLaw.Kernel.Source.TextPosition
 import CnLaw.Kernel.StatutoryHolidayCalendar
 import CnLaw.Kernel.Syntax.Article
+import CnLaw.Kernel.Syntax.Artifact.Codec
+import CnLaw.Kernel.Syntax.Artifact.Wire
 import CnLaw.Kernel.Syntax.Compiler.Address
 import CnLaw.Kernel.Syntax.Compiler.Command
 import CnLaw.Kernel.Syntax.Compiler.Grammar

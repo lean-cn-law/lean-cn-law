@@ -1,0 +1,70 @@
+import CnLaw.Kernel.Syntax.Tree.Data
+import CnLaw.Kernel.Syntax.Source.Program
+
+namespace CnLaw.Syntax.Static.Artifact
+
+open CnLaw.Syntax.Static
+
+deriving instance DecidableEq for TimedRow
+deriving instance DecidableEq for Sentence
+
+/-- Serialize only actual immutable source data; the shared registered
+ordinal domain and its runtime indexes are reconstructed once. -/
+structure ArticleData where
+  instrument : String
+  name : Lean.Name
+  scope : Interval
+  sentences : List (Sentence Label Bindings)
+  symbols : Lean.Name
+  deriving DecidableEq
+
+structure Packet where
+  schema : Nat
+  instrument : String
+  editions : List CnLaw.Edition.Reference
+  articles : List ArticleData
+  deriving DecidableEq
+
+def schemaVersion : Nat := 1
+
+def ArticleData.ofArticle (a : Article E Label Bindings) : ArticleData :=
+  ⟨a.instrument,a.name,a.scope,a.sentences,a.symbols⟩
+
+def ArticleData.toArticle (a : ArticleData) (domain : CnLaw.Edition.EditionOrdinals E) :
+    Article E Label Bindings :=
+  { instrument := a.instrument, name := a.name, domain,
+    scope := a.scope, sentences := a.sentences, symbols := a.symbols }
+
+theorem articleData_roundtrip (a : Article E Label Bindings) :
+    (ArticleData.ofArticle a).toArticle a.domain = a := by cases a; rfl
+
+private def registeredReferences (instrument : String) (domain : CnLaw.Edition.EditionOrdinals E)
+    (reference : E → Option CnLaw.Edition.Reference) : Except String (List CnLaw.Edition.Reference) := do
+  let some refs := domain.editions.mapM reference | throw "edition registry incomplete"
+  unless !refs.isEmpty && refs.all (·.instrument == instrument) && refs.eraseDups == refs do
+    throw "edition registry instrument or uniqueness mismatch"
+  return refs
+
+/-- Pack one registered instrument's immutable data. The reference mapping is
+supplied by its existing edition registry, not synthesized from names. -/
+def Packet.fromArticles (instrument : String) (domain : CnLaw.Edition.EditionOrdinals E)
+    (reference : E → Option CnLaw.Edition.Reference) (articles : List (Article E Label Bindings)) :
+    Except String Packet := do
+  let sameDomain (a : Article E Label Bindings) := (letI := domain.equal; a.domain.editions == domain.editions)
+  let refs ← registeredReferences instrument domain reference
+  unless !articles.isEmpty &&
+      articles.all (fun a => a.instrument == instrument && sameDomain a) do
+    throw "article instrument or edition domain mismatch"
+  return ⟨schemaVersion,instrument,refs,articles.map ArticleData.ofArticle⟩
+
+/-- Recover typed source data for the existing registry. This is not legal
+authority: the caller must independently authenticate source and edition data. -/
+def Packet.toArticles (packet : Packet) (instrument : String) (domain : CnLaw.Edition.EditionOrdinals E)
+    (reference : E → Option CnLaw.Edition.Reference) : Except String (List (Article E Label Bindings)) := do
+  let refs ← registeredReferences instrument domain reference
+  unless packet.schema == schemaVersion && packet.instrument == instrument && packet.editions == refs &&
+      !packet.articles.isEmpty && packet.articles.all (·.instrument == instrument) do
+    throw "artifact instrument or edition registry mismatch"
+  return packet.articles.map (·.toArticle domain)
+
+end CnLaw.Syntax.Static.Artifact
