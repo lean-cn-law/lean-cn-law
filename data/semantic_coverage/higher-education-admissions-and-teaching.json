@@ -1,0 +1,86 @@
+[
+  {
+    "law_id": "cn_04_035",
+    "article": "31",
+    "module": "CnLaw.Semantics.Administrative.HigherEducation.AdmissionsAndTeaching",
+    "theorem": "CnLaw.Semantics.Administrative.HigherEducation.AdmissionsAndTeaching.mission_gap_iff"
+  },
+  {
+    "law_id": "cn_04_035",
+    "article": "31",
+    "module": "CnLaw.Semantics.Administrative.HigherEducation.AdmissionsAndTeaching",
+    "theorem": "CnLaw.Semantics.Administrative.HigherEducation.AdmissionsAndTeaching.mission_gap_excluded"
+  },
+  {
+    "law_id": "cn_04_035",
+    "article": "31",
+    "module": "CnLaw.Semantics.Administrative.HigherEducation.AdmissionsAndTeaching",
+    "theorem": "CnLaw.Semantics.Administrative.HigherEducation.AdmissionsAndTeaching.quality_and_service"
+  },
+  {
+    "law_id": "cn_04_035",
+    "article": "32",
+    "module": "CnLaw.Semantics.Administrative.HigherEducation.AdmissionsAndTeaching",
+    "theorem": "CnLaw.Semantics.Administrative.HigherEducation.AdmissionsAndTeaching.basis_iff"
+  },
+  {
+    "law_id": "cn_04_035",
+    "article": "32",
+    "module": "CnLaw.Semantics.Administrative.HigherEducation.AdmissionsAndTeaching",
+    "theorem": "CnLaw.Semantics.Administrative.HigherEducation.AdmissionsAndTeaching.admission_decision_iff"
+  },
+  {
+    "law_id": "cn_04_035",
+    "article": "32",
+    "module": "CnLaw.Semantics.Administrative.HigherEducation.AdmissionsAndTeaching",
+    "theorem": "CnLaw.Semantics.Administrative.HigherEducation.AdmissionsAndTeaching.ratio_is_not_expansion"
+  },
+  {
+    "law_id": "cn_04_035",
+    "article": "33",
+    "module": "CnLaw.Semantics.Administrative.HigherEducation.AdmissionsAndTeaching",
+    "theorem": "CnLaw.Semantics.Administrative.HigherEducation.AdmissionsAndTeaching.program_subject_iff"
+  },
+  {
+    "law_id": "cn_04_035",
+    "article": "33",
+    "module": "CnLaw.Semantics.Administrative.HigherEducation.AdmissionsAndTeaching",
+    "theorem": "CnLaw.Semantics.Administrative.HigherEducation.AdmissionsAndTeaching.program_decision_iff"
+  },
+  {
+    "law_id": "cn_04_035",
+    "article": "33",
+    "module": "CnLaw.Semantics.Administrative.HigherEducation.AdmissionsAndTeaching",
+    "theorem": "CnLaw.Semantics.Administrative.HigherEducation.AdmissionsAndTeaching.admission_not_authorization"
+  },
+  {
+    "law_id": "cn_04_035",
+    "article": "33",
+    "module": "CnLaw.Semantics.Administrative.HigherEducation.AdmissionsAndTeaching",
+    "theorem": "CnLaw.Semantics.Administrative.HigherEducation.AdmissionsAndTeaching.adjusted_discipline"
+  },
+  {
+    "law_id": "cn_04_035",
+    "article": "34",
+    "module": "CnLaw.Semantics.Administrative.HigherEducation.AdmissionsAndTeaching",
+    "theorem": "CnLaw.Semantics.Administrative.HigherEducation.AdmissionsAndTeaching.teaching_decision_iff"
+  },
+  {
+    "law_id": "cn_04_035",
+    "article": "34",
+    "module": "CnLaw.Semantics.Administrative.HigherEducation.AdmissionsAndTeaching",
+    "theorem": "CnLaw.Semantics.Administrative.HigherEducation.AdmissionsAndTeaching.material_selection"
+  },
+  {
+    "law_id": "cn_04_035",
+    "article": "34",
+    "module": "CnLaw.Semantics.Administrative.HigherEducation.AdmissionsAndTeaching",
+    "theorem": "CnLaw.Semantics.Administrative.HigherEducation.AdmissionsAndTeaching.teaching_needs_not_admission"
+  },
+  {
+    "law_id": "cn_04_035",
+    "article": "31",
+    "module": "CnLaw.Semantics.Administrative.HigherEducation.AdmissionsAndTeaching",
+    "theorem": "CnLaw.Semantics.Administrative.HigherEducation.AdmissionsAndTeaching.decisions_sources"
+  }
+]
