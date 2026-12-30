@@ -4,6 +4,7 @@ import CnLawNormVerify.Adapter
 import CnLaw.Semantics.Administrative.HigherEducation.Establishment
 import CnLaw.Semantics.Administrative.HigherEducation.FoundingConditions
 import CnLaw.Semantics.Administrative.HigherEducation.Governance
+import CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection
 import CnLawNational.N.Administrative.S035
 import CnLawNational.S.Administrative.S035
 
@@ -112,6 +113,12 @@ def NormSemanticsPilot.snapshot_cn_04_035 : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_04_035","2018-12-29",48,0,"2","高等学校的教师的聘任，应当遵循双方平等自愿的原则，由高等学校校长与受聘教师签订聘任合同。"],"owners":["CnLaw.Semantics.Administrative.HigherEducation.Governance"],"spans":[[0,43]],"unmappedClauses":[]}
 
+-- @norm-verify-text-mapping {"key":["cn_04_035","2018-12-29",49,0,"1","高等学校的教学辅助人员及其他专业技术人员，实行专业技术职务聘任制度。"],"owners":["CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection"],"spans":[[0,33]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_035","2018-12-29",49,0,"1","高等学校的管理人员，实行教育职员制度。"],"owners":["CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection"],"spans":[[0,18]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_035","2018-12-29",50,0,"1","国家保护高等学校教师及其他教育工作者的合法权益，采取措施改善高等学校教师及其他教育工作者的工作条件和生活条件。"],"owners":["CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection"],"spans":[[0,54]],"unmappedClauses":[]}
+
 -- @norm-verify-text-mapping {"key":["cn_04_035","2018-12-29",51,0,"1","高等学校应当为教师参加培训、开展科学研究和进行学术交流提供便利条件。"],"owners":["CnLaw.Semantics.Administrative.HigherEducation.Governance"],"spans":[[0,33]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_04_035","2018-12-29",51,0,"2","考核结果作为聘任或者解聘、晋升、奖励或者处分的依据。"],"owners":["CnLaw.Semantics.Administrative.HigherEducation.Governance"],"spans":[[0,25]],"unmappedClauses":[]}
@@ -119,6 +126,8 @@ def NormSemanticsPilot.snapshot_cn_04_035 : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_04_035","2018-12-29",51,0,"2","高等学校应当对教师、管理人员和教学辅助人员及其他专业技术人员的思想政治表现、职业道德、业务水平和工作实绩进行考核"],"owners":["CnLaw.Semantics.Administrative.HigherEducation.Governance"],"spans":[[0,56]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_04_035","2018-12-29",51,0,"2","高等学校应当对教师、管理人员和教学辅助人员及其他专业技术人员的思想政治表现、职业道德、业务水平和工作实绩进行考核，考核结果作为聘任或者解聘、晋升、奖励或者处分的依据。"],"owners":["CnLaw.Semantics.Administrative.HigherEducation.Governance"],"spans":[[0,56],[57,82]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_035","2018-12-29",52,0,"1","高等学校的教师、管理人员和教学辅助人员及其他专业技术人员，应当以教学和培养人才为中心做好本职工作。"],"owners":["CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection"],"spans":[[0,48]],"unmappedClauses":[]}
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.HigherEducation.Establishment","key":["cn_04_035","2018-12-29",28,0,"1","高等学校的章程应当规定以下事项：","List CnLaw.Semantics.HigherEducation.Establishment.Art28Charter","enumeration"]}
 
@@ -406,4 +415,36 @@ def NormSemanticsPilot.snapshot_cn_04_035 : CnLawNormVerify.Snapshot :=
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.HigherEducation.Governance.art47p3Scope
     CnLaw.Semantics.HigherEducation.Governance.art47p3Projection
+    NormSemanticsPilot.snapshot_cn_04_035)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection","key":["cn_04_035","2018-12-29",50,0,"1","国家保护高等学校教师及其他教育工作者的合法权益，采取措施改善高等学校教师及其他教育工作者的工作条件和生活条件。","List CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection.StaffClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection.stateCareClause
+    CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection.stateCareProjection
+    NormSemanticsPilot.snapshot_cn_04_035)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection","key":["cn_04_035","2018-12-29",49,0,"1","高等学校的教学辅助人员及其他专业技术人员，实行专业技术职务聘任制度。","List CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection.StaffClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection.professionalClause
+    CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection.professionalProjection
+    NormSemanticsPilot.snapshot_cn_04_035)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection","key":["cn_04_035","2018-12-29",49,0,"1","高等学校的管理人员，实行教育职员制度。","List CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection.StaffClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection.administrationClause
+    CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection.administrationProjection
+    NormSemanticsPilot.snapshot_cn_04_035)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection","key":["cn_04_035","2018-12-29",52,0,"1","高等学校的教师、管理人员和教学辅助人员及其他专业技术人员，应当以教学和培养人才为中心做好本职工作。","List CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection.StaffClause","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection.workFocusClause
+    CnLaw.Semantics.Administrative.HigherEducation.StaffRolesAndProtection.workFocusProjection
     NormSemanticsPilot.snapshot_cn_04_035)
