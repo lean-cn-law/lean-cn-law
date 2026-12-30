@@ -58,6 +58,8 @@ def edition_facial_recognition_rules_2021_06_08 : CnLaw.Edition.Reference := ⟨
 
 def edition_foreign_related_civil_law_2010_10_28 : CnLaw.Edition.Reference := ⟨"foreign_related_civil_law", "2010-10-28"⟩
 
+def edition_gov_procurement_non_tender_measures_2013_12_19 : CnLaw.Edition.Reference := ⟨"gov_procurement_non_tender_measures", "2013-12-19"⟩
+
 def edition_government_procurement_framework_measures_2022_01_14 : CnLaw.Edition.Reference := ⟨"government_procurement_framework_measures", "2022-01-14"⟩
 
 def edition_government_procurement_innovation_measures_2024_04_24 : CnLaw.Edition.Reference := ⟨"government_procurement_innovation_measures", "2024-04-24"⟩
@@ -124,6 +126,7 @@ def knownEditions : List CnLaw.Edition.Reference := [
   edition_consumer_protection_impl_2024_03_15,
   edition_facial_recognition_rules_2021_06_08,
   edition_foreign_related_civil_law_2010_10_28,
+  edition_gov_procurement_non_tender_measures_2013_12_19,
   edition_government_procurement_framework_measures_2022_01_14,
   edition_government_procurement_innovation_measures_2024_04_24,
   edition_government_procurement_regulation_2015_01_30,
@@ -213,6 +216,9 @@ def review_facial_recognition_rules_2021_06_08_16_1 : ReviewedValidity :=
 def review_foreign_related_civil_law_2010_10_28_52_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_foreign_related_civil_law_2010_10_28 ⟨52, 0⟩ "1" "本法自2011年4月1日起施行。"), ⟨[⟨.corpus "foreign_related_civil_law", 20110401, .commencement⟩]⟩, true⟩
 
+def review_gov_procurement_non_tender_measures_2013_12_19_62_1 : ReviewedValidity :=
+  ⟨(SourceText.inEdition edition_gov_procurement_non_tender_measures_2013_12_19 ⟨62, 0⟩ "1" "本办法自2014年2月1日起施行。"), ⟨[⟨.corpus "gov_procurement_non_tender_measures", 20140201, .commencement⟩]⟩, true⟩
+
 def review_government_procurement_framework_measures_2022_01_14_52_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_government_procurement_framework_measures_2022_01_14 ⟨52, 0⟩ "1" "本办法自2022年3月1日起施行。"), ⟨[⟨.corpus "government_procurement_framework_measures", 20220301, .commencement⟩]⟩, true⟩
 
@@ -301,6 +307,7 @@ def reviewed : List ReviewedValidity := [
   review_consumer_protection_impl_2024_03_15_53_1,
   review_facial_recognition_rules_2021_06_08_16_1,
   review_foreign_related_civil_law_2010_10_28_52_1,
+  review_gov_procurement_non_tender_measures_2013_12_19_62_1,
   review_government_procurement_framework_measures_2022_01_14_52_1,
   review_government_procurement_innovation_measures_2024_04_24_42_1,
   review_government_procurement_regulation_2015_01_30_79_1,
