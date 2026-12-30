@@ -5,6 +5,7 @@ import CnLaw.Semantics.Administrative.Preschool.EqualAccess
 import CnLaw.Semantics.Administrative.Preschool.FacilitiesLicensing
 import CnLaw.Semantics.Administrative.Preschool.FundingAndFeesEvidence
 import CnLaw.Semantics.Administrative.Preschool.Operation
+import CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications
 import CnLawNational.N.Administrative.S080
 import CnLawNational.S.Administrative.S080
 
@@ -62,6 +63,18 @@ def NormSemanticsPilot.snapshot_cn_04_080 : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_04_080","2024-11-08",35,0,"2","上市公司不得通过股票市场融资投资营利性民办幼儿园，不得通过发行股份或者支付现金等方式购买营利性民办幼儿园资产。"],"owners":["CnLaw.Semantics.Administrative.Preschool.Operation"],"spans":[[0,54]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_04_080","2024-11-08",35,0,"2","幼儿园不得直接或者间接作为企业资产在境内外上市。"],"owners":["CnLaw.Semantics.Administrative.Preschool.Operation"],"spans":[[0,23]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_080","2024-11-08",37,0,"1","已取得其他教师资格并经县级以上地方人民政府教育行政部门组织的学前教育专业培训合格的，可以在幼儿园任教。"],"owners":["CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications"],"spans":[[0,50]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_080","2024-11-08",37,0,"1","担任幼儿园教师应当取得幼儿园教师资格"],"owners":["CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications"],"spans":[[0,18]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_080","2024-11-08",38,0,"1","幼儿园园长由其举办者或者决策机构依法任命或者聘任，并报县级人民政府教育行政部门备案。"],"owners":["CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications"],"spans":[[0,41]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_080","2024-11-08",38,0,"2","幼儿园园长应当具有本法第三十七条规定的教师资格、大学专科以上学历、五年以上幼儿园教师或者幼儿园管理工作经历。"],"owners":["CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications"],"spans":[[0,53]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_080","2024-11-08",38,0,"3","国家推行幼儿园园长职级制。"],"owners":["CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications"],"spans":[[0,12]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_080","2024-11-08",38,0,"3","幼儿园园长应当参加县级以上地方人民政府教育行政部门组织的园长岗位培训。"],"owners":["CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications"],"spans":[[0,34]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_04_080","2024-11-08",41,0,"1","国务院教育行政部门会同有关部门制定幼儿园教职工配备标准。"],"owners":["CnLaw.Semantics.Administrative.Preschool.Operation"],"spans":[[0,27]],"unmappedClauses":[]}
 
@@ -475,4 +488,52 @@ def NormSemanticsPilot.snapshot_cn_04_080 : CnLawNormVerify.Snapshot :=
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Administrative.Preschool.Operation.art41SupplyModel
     CnLaw.Semantics.Administrative.Preschool.Operation.art41SupplyProjection
+    NormSemanticsPilot.snapshot_cn_04_080)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications","key":["cn_04_080","2024-11-08",38,0,"2","幼儿园园长应当具有本法第三十七条规定的教师资格、大学专科以上学历、五年以上幼儿园教师或者幼儿园管理工作经历。","List CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications.StaffRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications.requirementsClause
+    CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications.requirementsProjection
+    NormSemanticsPilot.snapshot_cn_04_080)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications","key":["cn_04_080","2024-11-08",37,0,"1","已取得其他教师资格并经县级以上地方人民政府教育行政部门组织的学前教育专业培训合格的，可以在幼儿园任教。","List CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications.StaffRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications.alternativeClause
+    CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications.alternativeProjection
+    NormSemanticsPilot.snapshot_cn_04_080)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications","key":["cn_04_080","2024-11-08",38,0,"3","国家推行幼儿园园长职级制。","List CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications.StaffRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications.rankSystemClause
+    CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications.rankSystemProjection
+    NormSemanticsPilot.snapshot_cn_04_080)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications","key":["cn_04_080","2024-11-08",38,0,"1","幼儿园园长由其举办者或者决策机构依法任命或者聘任，并报县级人民政府教育行政部门备案。","List CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications.StaffRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications.appointmentClause
+    CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications.appointmentProjection
+    NormSemanticsPilot.snapshot_cn_04_080)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications","key":["cn_04_080","2024-11-08",38,0,"3","幼儿园园长应当参加县级以上地方人民政府教育行政部门组织的园长岗位培训。","List CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications.StaffRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications.postTrainingClause
+    CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications.postTrainingProjection
+    NormSemanticsPilot.snapshot_cn_04_080)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications","key":["cn_04_080","2024-11-08",37,0,"1","担任幼儿园教师应当取得幼儿园教师资格","List CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications.StaffRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications.certificateClause
+    CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications.certificateProjection
     NormSemanticsPilot.snapshot_cn_04_080)

@@ -1,0 +1,98 @@
+[
+  {
+    "law_id": "cn_04_080",
+    "article": "37",
+    "module": "CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications",
+    "theorem": "CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications.course_requirements"
+  },
+  {
+    "law_id": "cn_04_080",
+    "article": "37",
+    "module": "CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications",
+    "theorem": "CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications.training_tests"
+  },
+  {
+    "law_id": "cn_04_080",
+    "article": "37",
+    "module": "CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications",
+    "theorem": "CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications.no_splicing"
+  },
+  {
+    "law_id": "cn_04_080",
+    "article": "37",
+    "module": "CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications",
+    "theorem": "CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications.teaching_alternatives"
+  },
+  {
+    "law_id": "cn_04_080",
+    "article": "37",
+    "module": "CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications",
+    "theorem": "CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications.principal_implies_teaching"
+  },
+  {
+    "law_id": "cn_04_080",
+    "article": "38",
+    "module": "CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications",
+    "theorem": "CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications.appointment_test"
+  },
+  {
+    "law_id": "cn_04_080",
+    "article": "38",
+    "module": "CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications",
+    "theorem": "CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications.filing_separate"
+  },
+  {
+    "law_id": "cn_04_080",
+    "article": "38",
+    "module": "CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications",
+    "theorem": "CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications.five_years"
+  },
+  {
+    "law_id": "cn_04_080",
+    "article": "38",
+    "module": "CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications",
+    "theorem": "CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications.service_boundaries"
+  },
+  {
+    "law_id": "cn_04_080",
+    "article": "38",
+    "module": "CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications",
+    "theorem": "CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications.experience_witness"
+  },
+  {
+    "law_id": "cn_04_080",
+    "article": "38",
+    "module": "CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications",
+    "theorem": "CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications.experience_excluded"
+  },
+  {
+    "law_id": "cn_04_080",
+    "article": "38",
+    "module": "CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications",
+    "theorem": "CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications.principal_test"
+  },
+  {
+    "law_id": "cn_04_080",
+    "article": "38",
+    "module": "CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications",
+    "theorem": "CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications.reference_boundary"
+  },
+  {
+    "law_id": "cn_04_080",
+    "article": "38",
+    "module": "CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications",
+    "theorem": "CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications.post_course"
+  },
+  {
+    "law_id": "cn_04_080",
+    "article": "38",
+    "module": "CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications",
+    "theorem": "CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications.post_training"
+  },
+  {
+    "law_id": "cn_04_080",
+    "article": "38",
+    "module": "CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications",
+    "theorem": "CnLaw.Semantics.Administrative.Preschool.TeachingAndPrincipalQualifications.staff_sources"
+  }
+]
