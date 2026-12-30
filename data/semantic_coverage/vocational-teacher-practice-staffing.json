@@ -1,0 +1,86 @@
+[
+  {
+    "law_id": "cn_04_029",
+    "article": "45",
+    "module": "CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing",
+    "theorem": "CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing.system_gap_iff"
+  },
+  {
+    "law_id": "cn_04_029",
+    "article": "45",
+    "module": "CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing",
+    "theorem": "CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing.measures_gap_iff"
+  },
+  {
+    "law_id": "cn_04_029",
+    "article": "45",
+    "module": "CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing",
+    "theorem": "CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing.measures_gap_excluded"
+  },
+  {
+    "law_id": "cn_04_029",
+    "article": "45",
+    "module": "CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing",
+    "theorem": "CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing.system_and_measures"
+  },
+  {
+    "law_id": "cn_04_029",
+    "article": "45",
+    "module": "CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing",
+    "theorem": "CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing.placement_gap_iff"
+  },
+  {
+    "law_id": "cn_04_029",
+    "article": "45",
+    "module": "CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing",
+    "theorem": "CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing.places_and_access"
+  },
+  {
+    "law_id": "cn_04_029",
+    "article": "48",
+    "module": "CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing",
+    "theorem": "CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing.national_gap_iff"
+  },
+  {
+    "law_id": "cn_04_029",
+    "article": "48",
+    "module": "CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing",
+    "theorem": "CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing.regional_gap_iff"
+  },
+  {
+    "law_id": "cn_04_029",
+    "article": "48",
+    "module": "CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing",
+    "theorem": "CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing.two_levels_of_standards"
+  },
+  {
+    "law_id": "cn_04_029",
+    "article": "48",
+    "module": "CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing",
+    "theorem": "CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing.staffing_gap_iff"
+  },
+  {
+    "law_id": "cn_04_029",
+    "article": "48",
+    "module": "CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing",
+    "theorem": "CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing.recruitment_use_iff"
+  },
+  {
+    "law_id": "cn_04_029",
+    "article": "48",
+    "module": "CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing",
+    "theorem": "CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing.no_recruitment_required"
+  },
+  {
+    "law_id": "cn_04_029",
+    "article": "48",
+    "module": "CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing",
+    "theorem": "CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing.recruitment_and_placements"
+  },
+  {
+    "law_id": "cn_04_029",
+    "article": "45",
+    "module": "CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing",
+    "theorem": "CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing.teacher_staff_sources"
+  }
+]

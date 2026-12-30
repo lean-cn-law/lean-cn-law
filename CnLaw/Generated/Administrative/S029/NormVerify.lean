@@ -4,6 +4,7 @@ import CnLawNormVerify.Adapter
 import CnLaw.Semantics.Administrative.VocationalEducation.Funding
 import CnLaw.Semantics.Administrative.VocationalEducation.ProfessionalCourseTeachers
 import CnLaw.Semantics.Administrative.VocationalEducation.SchoolEnterprise
+import CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing
 import CnLaw.Semantics.Administrative.VocationalEducation.TrainingPathways
 import CnLawNational.N.Administrative.S029
 import CnLawNational.S.Administrative.S029
@@ -61,6 +62,12 @@ def NormSemanticsPilot.snapshot_cn_04_029 : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_04_029","2022-04-20",40,0,"3","开展合作的，应当签订协议，明确双方权利义务。"],"owners":["CnLaw.Semantics.Administrative.VocationalEducation.SchoolEnterprise"],"spans":[[0,21]],"unmappedClauses":[]}
 
+-- @norm-verify-text-mapping {"key":["cn_04_029","2022-04-20",45,0,"1","国家建立健全职业教育教师培养培训体系。"],"owners":["CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing"],"spans":[[0,18]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_029","2022-04-20",45,0,"2","各级人民政府应当采取措施，加强职业教育教师专业化培养培训，鼓励设立专门的职业教育师范院校，支持高等学校设立相关专业，培养职业教育教师；鼓励行业组织、企业共同参与职业教育教师培养培训。"],"owners":["CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing"],"spans":[[0,90]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_029","2022-04-20",45,0,"3","产教融合型企业、规模以上企业应当安排一定比例的岗位，接纳职业学校、职业培训机构教师实践。"],"owners":["CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing"],"spans":[[0,43]],"unmappedClauses":[]}
+
 -- @norm-verify-text-mapping {"key":["cn_04_029","2022-04-20",46,0,"1","国家建立健全符合职业教育特点和发展要求的职业学校教师岗位设置和职务（职称）评聘制度。"],"owners":["CnLaw.Semantics.Administrative.VocationalEducation.ProfessionalCourseTeachers"],"spans":[[0,41]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_04_029","2022-04-20",46,0,"2","职业学校的专业课教师（含实习指导教师）应当具有一定年限的相应工作经历或者实践经验，达到相应的技术技能水平。"],"owners":["CnLaw.Semantics.Administrative.VocationalEducation.ProfessionalCourseTeachers"],"spans":[[0,52]],"unmappedClauses":[]}
@@ -68,6 +75,12 @@ def NormSemanticsPilot.snapshot_cn_04_029 : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_04_029","2022-04-20",46,0,"3","具备条件的企业、事业单位经营管理和专业技术人员，以及其他有专业知识或者特殊技能的人员，经教育教学能力培训合格的，可以担任职业学校的专职或者兼职专业课教师；取得教师资格的，可以根据其技术职称聘任为相应的教师职务。取得职业学校专业课教师资格可以视情况降低学历要求。"],"owners":["CnLaw.Semantics.Administrative.VocationalEducation.ProfessionalCourseTeachers"],"spans":[[0,129]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_04_029","2022-04-20",47,0,"1","国家鼓励职业学校聘请技能大师、劳动模范、能工巧匠、非物质文化遗产代表性传承人等高技能人才，通过担任专职或者兼职专业课教师、设立工作室等方式，参与人才培养、技术开发、技能传承等工作。"],"owners":["CnLaw.Semantics.Administrative.VocationalEducation.ProfessionalCourseTeachers"],"spans":[[0,89]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_029","2022-04-20",48,0,"1","国家制定职业学校教职工配备基本标准。"],"owners":["CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing"],"spans":[[0,17]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_029","2022-04-20",48,0,"1","省、自治区、直辖市应当根据基本标准，制定本地区职业学校教职工配备标准。"],"owners":["CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing"],"spans":[[0,34]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_029","2022-04-20",48,0,"2","县级以上地方人民政府应当根据教职工配备标准、办学规模等，确定公办职业学校教职工人员规模，其中一定比例可以用于支持职业学校面向社会公开招聘专业技术人员、技能人才担任专职或者兼职教师。"],"owners":["CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing"],"spans":[[0,89]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_04_029","2022-04-20",50,0,"1","国家鼓励企业、事业单位安排实习岗位，接纳职业学校和职业培训机构的学生实习。"],"owners":["CnLaw.Semantics.Administrative.VocationalEducation.SchoolEnterprise"],"spans":[[0,36]],"unmappedClauses":[]}
 
@@ -465,6 +478,54 @@ def NormSemanticsPilot.snapshot_cn_04_029 : CnLawNormVerify.Snapshot :=
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.VocationalEducation.SchoolEnterprise.art33p2Scope
     CnLaw.Semantics.VocationalEducation.SchoolEnterprise.art33p2Projection
+    NormSemanticsPilot.snapshot_cn_04_029)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing","key":["cn_04_029","2022-04-20",45,0,"3","产教融合型企业、规模以上企业应当安排一定比例的岗位，接纳职业学校、职业培训机构教师实践。","List CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing.StaffRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing.placementClause
+    CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing.placementProjection
+    NormSemanticsPilot.snapshot_cn_04_029)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing","key":["cn_04_029","2022-04-20",48,0,"1","国家制定职业学校教职工配备基本标准。","List CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing.StaffRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing.nationalClause
+    CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing.nationalProjection
+    NormSemanticsPilot.snapshot_cn_04_029)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing","key":["cn_04_029","2022-04-20",45,0,"2","各级人民政府应当采取措施，加强职业教育教师专业化培养培训，鼓励设立专门的职业教育师范院校，支持高等学校设立相关专业，培养职业教育教师；鼓励行业组织、企业共同参与职业教育教师培养培训。","List CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing.StaffRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing.measuresClause
+    CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing.measuresProjection
+    NormSemanticsPilot.snapshot_cn_04_029)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing","key":["cn_04_029","2022-04-20",48,0,"2","县级以上地方人民政府应当根据教职工配备标准、办学规模等，确定公办职业学校教职工人员规模，其中一定比例可以用于支持职业学校面向社会公开招聘专业技术人员、技能人才担任专职或者兼职教师。","List CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing.StaffRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing.staffClause
+    CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing.staffProjection
+    NormSemanticsPilot.snapshot_cn_04_029)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing","key":["cn_04_029","2022-04-20",45,0,"1","国家建立健全职业教育教师培养培训体系。","List CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing.StaffRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing.systemClause
+    CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing.systemProjection
+    NormSemanticsPilot.snapshot_cn_04_029)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing","key":["cn_04_029","2022-04-20",48,0,"1","省、自治区、直辖市应当根据基本标准，制定本地区职业学校教职工配备标准。","List CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing.StaffRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing.regionalClause
+    CnLaw.Semantics.Administrative.VocationalEducation.TeacherPracticeAndStaffing.regionalProjection
     NormSemanticsPilot.snapshot_cn_04_029)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.VocationalEducation.TrainingPathways","key":["cn_04_029","2022-04-20",24,0,"3","企业开展职业教育的情况应当纳入企业社会责任报告。","List CnLaw.Semantics.Administrative.VocationalEducation.TrainingPathways.Art24p3Report","enumeration"]}
