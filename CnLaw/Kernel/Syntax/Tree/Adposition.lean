@@ -1,5 +1,5 @@
-import Linglib.Syntax.Tree.Cat
-import Linglib.Data.UD.DepRel
+import Linglib.Syntax.Tree.Cat.Basic
+import Linglib.Data.UD.DepRel.Basic
 
 namespace CnLaw.Syntax
 

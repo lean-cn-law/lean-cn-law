@@ -1,4 +1,4 @@
-import Linglib.Data.UD.DepRel
+import Linglib.Data.UD.DepRel.Basic
 
 namespace CnLaw
 

@@ -1,7 +1,7 @@
 import CnLaw.Kernel.Syntax.Model.SourcePayload
-import Linglib.Syntax.Tree.Cat
-import Linglib.Data.UD.DepRel
-import Linglib.Semantics.ClauseLinking
+import Linglib.Syntax.Tree.Cat.Basic
+import Linglib.Data.UD.DepRel.Basic
+import Linglib.Semantics.ClauseLinking.Basic
 
 /-! Typed static grammar and legal payload. Evaluation and evidence
 are deliberately outside the author import boundary. -/

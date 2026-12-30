@@ -1,8 +1,8 @@
-import Linglib.Semantics.ClauseLinking
+import Linglib.Semantics.ClauseLinking.Basic
 import CnLaw.Kernel.Syntax.Reference.PredicativeReference
 import CnLaw.Kernel.Normative.Effect
 import CnLaw.Kernel.Quantitative.QuantityCriteria
-import Linglib.Semantics.ArgumentStructure.EntailmentProfile.ThetaRole
+import Linglib.Semantics.ArgumentStructure.EntailmentProfile.ThetaRole.Basic
 
 import CnLaw.Kernel.Quantitative.VotingThreshold
 import CnLaw.Kernel.Logic.Quantifier

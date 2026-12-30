@@ -1,8 +1,8 @@
-import Linglib.Semantics.ClauseLinking
+import Linglib.Semantics.ClauseLinking.Basic
 import Linglib.Syntax.Tree.Basic
 import Linglib.Syntax.Projection.Tree
-import Linglib.Syntax.Tree.Cat
-import Linglib.Data.UD.DepRel
+import Linglib.Syntax.Tree.Cat.Basic
+import Linglib.Data.UD.DepRel.Basic
 import CnLaw.Kernel.Quantitative.VotingThreshold
 import CnLaw.Kernel.Syntax.Tree.Reading
 import CnLaw.Kernel.Syntax.Model.Sentence
