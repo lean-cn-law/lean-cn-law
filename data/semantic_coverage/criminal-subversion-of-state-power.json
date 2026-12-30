@@ -1,0 +1,9 @@
+[
+  {"law_id": "cn_08_001", "article": "105", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.SubversionOfStatePowerCrime", "theorem": "CnLaw.Semantics.CriminalSubversionOfStatePower.art105_paragraph_one_elements_iff"},
+  {"law_id": "cn_08_001", "article": "105", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.SubversionOfStatePowerCrime", "theorem": "CnLaw.Semantics.CriminalSubversionOfStatePower.art105_paragraph_two_elements_iff"},
+  {"law_id": "cn_08_001", "article": "105", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.SubversionOfStatePowerCrime", "theorem": "CnLaw.Semantics.CriminalSubversionOfStatePower.art105_ringleader_tier_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "105", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.SubversionOfStatePowerCrime", "theorem": "CnLaw.Semantics.CriminalSubversionOfStatePower.art105_active_participant_tier_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "105", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.SubversionOfStatePowerCrime", "theorem": "CnLaw.Semantics.CriminalSubversionOfStatePower.art105_other_participant_tier_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "105", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.SubversionOfStatePowerCrime", "theorem": "CnLaw.Semantics.CriminalSubversionOfStatePower.art105_incitement_basic_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "105", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.SubversionOfStatePowerCrime", "theorem": "CnLaw.Semantics.CriminalSubversionOfStatePower.art105_incitement_aggravated_bounds_iff"}
+]
