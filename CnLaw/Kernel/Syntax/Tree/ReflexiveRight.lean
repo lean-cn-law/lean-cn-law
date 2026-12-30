@@ -76,6 +76,6 @@ theorem ReflexiveRight.ownFacet [DecidableEq T] (r : ReflexiveRight s) (event : 
       | .established => some r.actions
       | .negated => some []
       | .undetermined => none := by
-  simp [actionsFor, member]
+  simp [actionsFor, member, guard]
 
 end CnLaw.Syntax.Static
