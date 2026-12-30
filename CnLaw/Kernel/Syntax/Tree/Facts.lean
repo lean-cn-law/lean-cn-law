@@ -84,6 +84,9 @@ structure ParticipationEvidence where
   nominalAction : Option SourceObjectOccurrence := none
   /-- The actual embedded action of a separately observed matrix event. -/
   clausalContent : Option SourceClauseOccurrence := none
+  /-- A whole-clause target has an explicit argument role. Its own
+  occurrence is the target; its lexical content is a separate source view. -/
+  clausalRole : Option UD.DepRel := none
   deriving DecidableEq
 
 /-- A projection for inspecting members; the evidence stores only the
@@ -265,6 +268,8 @@ inductive FactRole where
       (target : SourceObjectOccurrence) (qualifications : List SourceQualificationOccurrence)
   | normativeBasis (authority basis : SourceObjectOccurrence) (operator : SourcePredicateOccurrence)
   | predicateObservation (evidence : SourcePredicationEvidence)
+  | clauseObservation (evidence : SourceClauseOccurrence)
+      (subjectQualifications objectQualifications : List SourceQualificationOccurrence)
   | adjunctObservation (predicate : SourcePredicationEvidence) (adjunct : SourceAdjunctEvidence)
   | participation (evidence : ParticipationEvidence)
   | participationQualification (evidence : ParticipationQualification)
@@ -299,6 +304,22 @@ def refineObservation [DecidableEq T] (direct : FactKey T) (parts : List (FactKe
     | .undetermined, d => d
     | c, .undetermined => c
     | c, d => if c == d then c else .undetermined
+
+/-- The qualified membership premise may be answered directly, or by an
+actual base class observation and each source-bound qualification. No
+independent qualification is silently established by another. -/
+def FactKey.qualifiedMembershipComponents (key : FactKey T) : Option (List (FactKey T)) := do
+  let .qualifiedMembership person category qualifications := key.role | none
+  guard (!qualifications.isEmpty)
+  let base : FactKey T := ⟨key.site,category.occurrence,key.instanceId,.qualifiedMembership person category []⟩
+  return base :: qualifications.map (fun edge =>
+    ⟨key.site,edge.attachment,key.instanceId,.qualifiedMembership person category [edge]⟩)
+
+def FactKey.readCondition [DecidableEq T] (key : FactKey T) (facts : Observations T) : FactStatus :=
+  match key.qualifiedMembershipComponents with
+  | none => key.read facts
+  | some parts => refineObservation key parts
+      (fun observations => FactStatus.all (parts.map (·.read observations))) facts
 
 /-- Applicability belongs to the case scope, not a participation
 observation. Even a negated scope does not erase independently observed
@@ -387,5 +408,5 @@ def Hit.branchConditionInputs {E : Type} {db : Registry E} {key : ProvisionId}
 same three-valued interpreter handles all callers, including absent evidence. -/
 def bindConditionObservations {Result : Type} [DecidableEq T] (plan : CompiledCondition Facts Result)
     (keys : List (Lean.Name × FactKey T)) : CompiledCondition (Observations T) Result :=
-  plan.contramap fun facts field => ((keys.lookup field).map (·.read facts)).getD .undetermined
+  plan.contramap fun facts field => ((keys.lookup field).map (·.readCondition facts)).getD .undetermined
 end CnLaw.Syntax.Static

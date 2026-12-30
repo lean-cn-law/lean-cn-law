@@ -17,30 +17,8 @@ structure Predication (s : Selected db key) where
 def Predication.modality (p : Predication s) : Option NKind :=
   p.modal.bind Cursor.modality
 
-/-- Read only an explicit annotation at this occurrence. Projecting a
-head here could leak the first conjunct's modality into its siblings. -/
-private def annotatedModal (c : Cursor s) : Bool :=
-  (c.node.row.value.isSome || c.node.row.grammar.references.any
-    (fun link => match link with | .alias .. => true | _ => false)) && c.modality.isSome
-
-/-- Only an explicitly marked operator can govern an independent clause. -/
-def Cursor.normativeOperator (c : Cursor s) : Bool :=
-  annotatedModal c &&
-    c.modality.any (fun kind => match kind with
-      | .prohibition | .duty | .right | .permission | .power => true
-      | .exemption | .definition | .penalty | .effect | .procedure | .purpose | .other => false)
-
-/-- An explicitly marked local modal belongs to one actual predicate host. -/
-private def localAuxiliaryModal (part : Cursor s) : Bool :=
-  let label := part.node.row.grammar
-  let auxiliary := (label.category == .lex .AUX &&
-      (label.dependency.isNone || label.dependency == some .aux)) ||
-    (label.dependency == some .aux && (label.category == .lex .VERB ||
-      (label.category == .lex .NOUN && part.normativeOperator)))
-  auxiliary && !label.adjunction && annotatedModal part
-
 private def hasLocalModality (host : Cursor s) : Bool :=
-  annotatedModal host || (host.children.getD []).any localAuxiliaryModal
+  host.annotatedModal || (host.children.getD []).any Cursor.localAuxiliaryModal
 
 /-- A normative operator and the parties on its own side of the clause
 boundary. A statutory adjunct belongs to the issuing authority alone. -/
@@ -234,7 +212,7 @@ private def predicatePath (verb : Cursor s)
       return ⟨subject,object,modal,scopes.reverse,some (prep,body),obliques.reverse⟩
     unless current.governingPredicateProjection &&
         (g.category == .lex .VERB || verb.node.row.grammar.category == .lex .ADJ) do throw .wrongSource
-    if annotatedModal current then
+    if current.annotatedModal then
       if modal.isSome then throw .conflict
       modal := some current
     let some parent := current.parent? | throw .invalidTree
@@ -264,9 +242,9 @@ private def predicatePath (verb : Cursor s)
         let thematic := label.category == .lex .ADP && label.adjunction &&
           label.dependency == some .obl && (p.adposition .obl).any (fun (head,_) =>
             head.binding.bind (·.meaning) == some (.participantRole .theme))
-        label.dependency == some .obj || localAuxiliaryModal p || thematic ||
+        label.dependency == some .obj || p.localAuxiliaryModal || thematic ||
           (retainObliques && label.dependency == some .obl && label.distribution != .distributive)
-      if sharedRoles || annotatedModal parent then
+      if sharedRoles || parent.annotatedModal then
         unless governingHosts.map (·.id) == [current.id] do throw .conflict
       if controlled.isNone && !actors.isEmpty && governingHosts.length > 1 then
         -- A clause subject can belong to an explicitly coordinated group,
@@ -278,7 +256,7 @@ private def predicatePath (verb : Cursor s)
         let independent := governingHosts.all hasLocalModality
         unless (coordinated || independent) &&
           governingHosts.any (·.id == current.id) do throw .conflict
-      if annotatedModal parent then
+      if parent.annotatedModal then
         if modal.isSome then throw .conflict
         modal := some parent
     else if !actors.isEmpty && !(atBoundary && parent.node.row.grammar.category == .S) then
@@ -317,13 +295,13 @@ private def predicatePath (verb : Cursor s)
           if parts.any (fun p => p.governingPredicateProjection &&
               p.node.row.grammar.dependency == some .conj) then throw .conflict
           scopes := part :: scopes
-      if localAuxiliaryModal part then
+      if part.localAuxiliaryModal then
         if modal.isSome then throw .conflict
         modal := some part
     match targets with
     | [] => pure ()
     | [target] =>
-      if atClause && object.isSome then throw .conflict
+      if (atClause || atBoundary) && object.isSome then throw .conflict
       if object.isNone then object := some target
     | _ => throw .conflict
     if atClause then
@@ -378,6 +356,81 @@ def Cursor.predicateContentFor (verb : Cursor s) (choice : Option Lean.Name) :
   let p ← predicatePath verb none true scope true
   unless p.controller.isNone do throw .wrongSource
   return ⟨verb,p.subject,p.object,p.modal,p.distributed,p.obliques⟩
+
+/-- A named owning predicate phrase identifies one actual lexical predicate.
+The resolved source still supplies external arguments. Do not choose the
+unmarked first member of a coordination, or descend into another clause. -/
+def Cursor.owningPredicateContent (owner : Cursor s) :
+    Except Failure (PredicateContent s) := do
+  unless owner.governingPredicateProjection do throw .wrongSource
+  let mut heads := []
+  for index in [owner.node.start:owner.id+1] do
+    let some leaf := Cursor.at? s index | throw .invalidTree
+    if leaf.predicativeLeaf then
+      let mut c := leaf
+      let mut found := false
+      for _ in [leaf.id:owner.id+1] do
+        if c.id == owner.id then
+          found := true
+          break
+        unless c.governingPredicateProjection do break
+        let some parent := c.parent? | break
+        c := parent
+      if found then heads := heads ++ [leaf]
+  let [head] := heads | throw (if heads.isEmpty then .missingField else .conflict)
+  head.predicateContentFor none
+
+/-- A grammatical copula associates an actual nominal predicate with its
+explicit or syntactically shared subject. This is not automatically a
+normative ascription: a legal modality requires its own typed source. -/
+structure CopularPredication (s : Selected db key) where
+  private mk ::
+  clause : Cursor s
+  subject : Option (Cursor s)
+  copula : Cursor s
+  nominal : Cursor s
+  head : Cursor s
+
+private def copularSubject (parts : List (Cursor s)) :
+    Except Failure (Option (Cursor s)) := do
+  match parts.filter (fun c =>
+    [some UD.DepRel.nsubj,some .csubj].contains c.node.row.grammar.dependency) with
+  | [] => return none
+  | [subject] => return some subject
+  | _ => throw .conflict
+
+private def copularAt (clause : Cursor s) (inherited : Option (Cursor s)) :
+    Except Failure (CopularPredication s) := do
+  unless clause.node.row.grammar.category == .S do throw .wrongSource
+  let some parts := clause.children | throw .invalidTree
+  let ownSubject ← copularSubject parts
+  let some copula := clause.role .cop | throw .missingField
+  unless copula.node.children.isEmpty && !copula.node.row.grammar.adjunction &&
+      copula.node.row.grammar.category == .lex .AUX do throw .wrongSource
+  let [nominal] := parts.filter (fun c =>
+    [.lex .NOUN,.lex .PROPN,.lex .PRON].contains c.node.row.grammar.category &&
+      c.node.row.grammar.dependency.isNone && !c.node.row.grammar.adjunction) | throw .wrongSource
+  unless parts.all (fun c => c.id == nominal.id || c.id == copula.id ||
+      ownSubject.any (·.id == c.id) || c.node.row.grammar.category == .lex .PUNCT) do throw .wrongSource
+  let head ← nominal.nominalHead
+  return ⟨clause,ownSubject.orElse (fun _ => inherited),copula,nominal,head⟩
+
+/-- One actual copular scope. A parent subject is shared only through a
+single explicit group of clauses; a member's own overt subject overrides
+it. Direct selection of a clause does not infer an ancestor's actor. -/
+def Cursor.copularPredications (scope : Cursor s) :
+    Except Failure (List (CopularPredication s)) := do
+  unless scope.node.row.grammar.category == .S do throw .wrongSource
+  if (scope.role .cop).isSome then return [← copularAt scope none]
+  let some parts := scope.children | throw .invalidTree
+  let shared ← copularSubject parts
+  let [host] := parts.filter (fun c => c.node.row.grammar.category == .S &&
+    c.node.row.grammar.dependency.isNone && !c.node.row.grammar.adjunction) | throw .wrongSource
+  unless parts.all (fun c => c.id == host.id || shared.any (·.id == c.id) ||
+    c.node.row.grammar.category == .lex .PUNCT) do throw .wrongSource
+  let some group := host.coordination | throw .wrongSource
+  unless group.modifiers.isEmpty && group.members.all (fun c => c.node.row.grammar.category == .S) do throw .wrongSource
+  group.members.mapM (fun member => copularAt member shared)
 
 /-- Convert an already-read transitive content to its stricter view;
 no second predicate path is required by downstream evidence readers. -/
@@ -478,7 +531,9 @@ private def Cursor.clausalAscription (root verb : Cursor s) :
       frame.subject.node.start <= verb.id && verb.id <= frame.subject.id do
     throw .wrongSource
   let some carrier := frame.predicate.head | throw .missingField
-  unless carrier.binding.bind (·.meaning) == some (.ascription .ascribes) do throw .wrongSource
+  unless carrier.binding.bind (·.meaning) == some (.ascription .ascribes) &&
+      !frame.predicate.annotatedModal &&
+      !(frame.predicate.children.getD []).any Cursor.localAuxiliaryModal do throw .wrongSource
   let some [possessive,nominal] := frame.object.children | throw .wrongSource
   unless possessive.node.row.grammar.adjunction &&
       possessive.node.row.grammar.dependency == some .nmod &&
@@ -501,10 +556,7 @@ private def Cursor.clausalAscription (root verb : Cursor s) :
   return ⟨position,verb,none,p.object,p.distributed⟩
 /-- The norm's actual relative-clause modifier licenses the boundary, not
 an arbitrary ancestor containing the same lexical action. -/
-def Cursor.ascribedAction (root verb : Cursor s) : Except Failure (AscribedAction s) := do
-  if root.frame.any (fun frame => frame.subject.node.row.grammar.dependency == some .csubj) then
-    return ← root.clausalAscription verb
-  let some positions := root.ascriptions | throw .wrongSource
+private def ascribedActionUsing (verb : Cursor s) (positions : List (Position s)) : Except Failure (AscribedAction s) := do
   let candidates := positions.flatMap fun position =>
     position.modifiers.filterMap fun modifier =>
       if modifier.node.row.grammar.dependency == some .acl && modifier.node.row.grammar.adjunction &&
@@ -516,6 +568,18 @@ def Cursor.ascribedAction (root verb : Cursor s) : Except Failure (AscribedActio
   let p ← predicatePath verb (some boundary)
   unless p.modal.isNone && p.controller.isNone do throw .wrongSource
   return ⟨position,verb,p.subject,p.object,p.distributed⟩
+
+def Cursor.ascribedAction (root verb : Cursor s) : Except Failure (AscribedAction s) := do
+  if root.frame.any (fun frame => frame.subject.node.row.grammar.dependency == some .csubj) then
+    return ← root.clausalAscription verb
+  let some positions := root.ascriptions | throw .wrongSource
+  ascribedActionUsing verb positions
+
+/-- Select one actual matrix coordination branch, then use the same scoped
+ascribed-action binder. An independent branch cannot lend its content. -/
+def Cursor.ascribedActionAt (root branch verb : Cursor s) : Except Failure (AscribedAction s) := do
+  let some positions := root.ascriptionsAt branch | throw .wrongSource
+  ascribedActionUsing verb positions
 
 /-- An explicit clausal object has a predicate of its own. Require that
 exact predicate as part of the request, and never infer an actor for it.
@@ -689,6 +753,60 @@ private def embeddedMembers (clause : Cursor s) : Except Failure (List (Cursor s
   let [host] := parts.filter Cursor.governingPredicateProjection | throw .missingField
   host.governingLeaves (host.id-host.node.start+1)
 
+/-- A genuinely nominalized verbal projection has no independently declared
+grammatical actor. Its inner lexical action is not the surrounding nominal or
+matrix action. Reuse the same embedded reader as relative and other clauses. -/
+def Cursor.nominalizedPredications (clause : Cursor s) :
+    Except Failure (List (EmbeddedPredication s)) := do
+  let g := clause.node.row.grammar
+  unless g.category == .lex .VERB && g.dependency.isNone && !g.adjunction do throw .wrongSource
+  let some parent := clause.parent? | throw .wrongSource
+  let pg := parent.node.row.grammar
+  unless pg.category == .lex .NOUN && !pg.adjunction do throw .wrongSource
+  let some [actual] := parent.children | throw .wrongSource
+  unless actual.id == clause.id do throw .wrongSource
+  (← embeddedMembers clause).mapM (embeddedAt clause)
+
+/-- A grammatical infinitival marker belongs to the actual adverbial
+clause. It is neither its actor nor an independently observed operand. -/
+def Cursor.markedVerbalModifier (clause : Cursor s) :
+    Except Failure (List (EmbeddedPredication s)) := do
+  let g := clause.node.row.grammar
+  unless g.adjunction && g.dependency == some .advcl &&
+      [.S,.lex .VERB].contains g.category do throw .wrongSource
+  let some marker := clause.role .mark | throw .wrongSource
+  unless marker.node.children.isEmpty && !marker.node.row.grammar.adjunction &&
+      [.lex .PART,.lex .SCONJ].contains marker.node.row.grammar.category &&
+      marker.node.row.value.isNone do throw .wrongSource
+  let some parts := clause.children | throw .invalidTree
+  let real := parts.filter (·.id != marker.id)
+  let hosts := real.filter Cursor.governingPredicateProjection
+  if hosts.length > 1 then
+    let some layout := Cursor.directLayout real Cursor.governingPredicateProjection | throw .wrongSource
+    unless layout.shared.isEmpty do throw .wrongSource
+    let members ← layout.members.mapM fun i =>
+      match real[i]? with | some c => pure c | none => throw .invalidTree
+    let leaves ← members.mapM (fun p => p.governingLeaves (p.id-p.node.start+1))
+    return ← leaves.flatten.mapM (embeddedAt clause)
+  (← embeddedMembers clause).mapM (embeddedAt clause)
+
+/-- Select the actual immediate clausal argument of the specified matrix
+predicate, using the same embedded projection for either complement role.
+The inner lexical predicate is not the whole clause's identity. -/
+def Cursor.embeddedComplement (verb : Cursor s) (role : UD.DepRel) :
+    Except Failure (List (EmbeddedPredication s)) := do
+  unless role == .ccomp || role == .xcomp do throw .wrongSource
+  let some parent := verb.parent? | throw .wrongSource
+  let some clause := parent.role role | throw .missingField
+  let g := clause.node.row.grammar
+  unless !g.adjunction && [PhraseStructure.Cat.S,.lex .VERB].contains g.category do throw .wrongSource
+  unless verb.node.children.isEmpty && verb.node.row.grammar.category == .lex .VERB do throw .wrongSource
+  let some children := parent.children | throw .invalidTree
+  unless (children.filter (fun c => c.node.row.grammar.category == .lex .VERB &&
+      c.node.row.grammar.dependency.isNone && !c.node.row.grammar.adjunction)).any (·.id == verb.id) do
+    throw .wrongSource
+  (← embeddedMembers clause).mapM (embeddedAt clause)
+
 /-- An explicitly marked clausal purpose belongs to its matrix action(s).
 The issuer and the embedded provider must never substitute for each other. -/
 structure PurposeFrame (s : Selected db key) where
@@ -741,17 +859,8 @@ def Cursor.purposeFrame (clause : Cursor s) : Except Failure (PurposeFrame s) :=
 
 /-- A direct verbal or sentential clausal complement has its own event.
 A missing embedded actor stays missing. -/
-def Cursor.clausalComplement (verb : Cursor s) : Except Failure (List (EmbeddedPredication s)) := do
-  let some parent := verb.parent? | throw .wrongSource
-  let some clause := parent.role .ccomp | throw .missingField
-  let g := clause.node.row.grammar
-  unless !g.adjunction && [PhraseStructure.Cat.S,.lex .VERB].contains g.category do throw .wrongSource
-  unless verb.node.children.isEmpty && verb.node.row.grammar.category == .lex .VERB do throw .wrongSource
-  let some children := parent.children | throw .invalidTree
-  unless (children.filter (fun c => c.node.row.grammar.category == .lex .VERB &&
-      c.node.row.grammar.dependency.isNone && !c.node.row.grammar.adjunction)).any (·.id == verb.id) do
-    throw .wrongSource
-  (← embeddedMembers clause).mapM (embeddedAt clause)
+def Cursor.clausalComplement (verb : Cursor s) : Except Failure (List (EmbeddedPredication s)) :=
+  verb.embeddedComplement .ccomp
 
 /-- An explicitly typed oblique recipient is a separate source premise,
 not the direct object and not an upper or sibling predicate's argument. -/

@@ -140,7 +140,17 @@ def Cursor.frameAt (c branch : Cursor selected) : Option (Frame selected) := do
   let (subject,predicates) ← c.frameParts
   let first :: rest := predicates | none
   guard (first.node.row.grammar.dependency.isNone && rest.all (·.node.row.grammar.dependency == some .conj))
-  let [predicate] := predicates.filter (·.id == branch.id) | none
+  let predicate ← match predicates.filter (·.id == branch.id) with
+    | [direct] => some direct
+    | [] => do
+      -- A transparent matrix coordination wrapper can carry the same
+      -- subject to its actual branch. Do not search arbitrary descendants.
+      let [wrapper] := predicates | none
+      let group ← wrapper.projectedGroup
+      guard group.modifiers.isEmpty
+      let [member] := group.members.filter (·.id == branch.id) | none
+      some member
+    | _ => none
   return ⟨subject,predicate,← predicate.role .obj⟩
 
 instance : RuleEffect Bindings where
@@ -402,6 +412,28 @@ def Cursor.operation (c : Cursor source) : Except Failure SourceOperation := do
   let some (.operation op) := (← c.bound).meaning | throw .missingField
   return op
 
+/-- Read only an explicit annotation at this occurrence. Projecting a
+head here could leak the first conjunct's modality into its siblings. -/
+def Cursor.annotatedModal (c : Cursor source) : Bool :=
+  (c.node.row.value.isSome || c.node.row.grammar.references.any
+    (fun link => match link with | .alias .. => true | _ => false)) && c.modality.isSome
+
+/-- Only an explicitly marked operator can govern an independent clause. -/
+def Cursor.normativeOperator (c : Cursor source) : Bool :=
+  c.annotatedModal &&
+    c.modality.any (fun kind => match kind with
+      | .prohibition | .duty | .right | .permission | .power => true
+      | .exemption | .definition | .penalty | .effect | .procedure | .purpose | .other => false)
+
+/-- An explicitly marked local modal belongs to one actual predicate host. -/
+def Cursor.localAuxiliaryModal (part : Cursor source) : Bool :=
+  let label := part.node.row.grammar
+  let auxiliary := (label.category == .lex .AUX &&
+      (label.dependency.isNone || label.dependency == some .aux)) ||
+    (label.dependency == some .aux && (label.category == .lex .VERB ||
+      (label.category == .lex .NOUN && part.normativeOperator)))
+  auxiliary && !label.adjunction && part.annotatedModal
+
 /-- A named content occurrence can be nominal or verbal. Its legal position
 and the conduct itself have different identities. -/
 structure AscribedContent (s : Selected registry key) where
@@ -468,6 +500,9 @@ performance or the content of a collective attachment. -/
 private def Frame.ascribedPositions (frame : Frame source) : Option (List (Position source)) := do
   let verb ← frame.predicate.head
   let .ascription .ascribes ← (← verb.binding).meaning | none
+  -- A competing local modal is not a separate historical reading.
+  guard (!frame.predicate.annotatedModal &&
+    !(frame.predicate.children.getD []).any Cursor.localAuxiliaryModal)
   if let some group := frame.object.projectedGroup then
     return ← group.members.mapM fun member => do
       return ⟨frame.subject, verb, member, ← member.modality, ← group.modifiersFor member, none⟩

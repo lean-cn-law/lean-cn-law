@@ -1,16 +1,59 @@
-import CnLaw.Kernel.Syntax.Query.SourceQueries.Cases
-import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Kernel.Syntax.Query.Evidence.Proofs
-import CnLaw.Kernel.Syntax.Tree.SharedAdjunct.Proofs
 import CnLaw.Kernel.Syntax.Source.EditionRegistry
 
+import CnLaw.Kernel.Syntax.Tree.Qualification
+import CnLaw.Kernel.Syntax.Tree.Operations
+
+namespace NativePredicationStatic
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects
+variable {E : Type} [DecidableEq E]
+
+def oid (name : String) : ObjectId := ⟨"fixture." ++ name⟩
+
+/-- Test pins are independent quotations: never synthesize the source text
+from the tree being checked. -/
+def archive (articles : List (Article E Label Bindings))
+    (ref : E → Option CnLaw.Edition.Reference) (editions : List E)
+    (printed : ProvisionId → E → Option (ArticleId × String × String)) : Option (Registry E) := do
+  let pin := fun (id : ProvisionId) (e : E) => do
+    let edition ← ref e
+    let (number,paragraph,text) ← printed id e
+    return (⟨id,⟨"fixture","fixture-digest",number,[← paragraph.toNat?]⟩,.paragraph paragraph,
+      LawSource.SourceText.inEdition edition number paragraph text⟩ : Site)
+  (registry ref (fun id r => do
+    let e ← editions.find? (fun e => ref e == some r)
+    pin id e) pin articles).toOption
+
+def field {db : Registry E} {key : ProvisionId} (s : Selected db key)
+    (name : Lean.Name) : Option (Cursor s) := (query s name).toOption.map (·.cursor)
+
+def identities {db : Registry E} {key : ProvisionId} {s : Selected db key}
+    (cs : List (Cursor s)) : Option (List ObjectId) :=
+  cs.mapM fun c => do (← c.nominalHead.toOption).objectId.toOption
+
+def selectedEdit {db : Registry E} {key : ProvisionId} (s : Selected db key)
+    (edit : Nat → Row Label Bindings → Row Label Bindings) : Option (Registry E) := do
+  let rows := s.record.tree.rows.zipIdx.map fun (row,i) => edit i row
+  let tree ← certify rows
+  guard (tree.index.text == s.record.tree.index.text)
+  let replace (k : ProvisionId) (atEdition : E) : Except Failure (Record Label Bindings) :=
+    if k == key && atEdition == s.edition then .ok ⟨s.record.site,tree⟩
+    else db.record k atEdition
+  return {db with record := replace}
+
+def atPath {db : Registry E} {key : ProvisionId} (s : Selected db key)
+    (path : List Nat) : Option (Cursor s) := do
+  let root ← Cursor.at? s (s.record.tree.index.nodes.size - 1)
+  path.foldlM (fun node i => do (← node.children)[i]?) root
+
+end NativePredicationStatic
+
 namespace NativeNominalPredications
-open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.LegalModel CnLaw.Organization
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static NativePredicationStatic CnLaw.Objects CnLaw.LegalModel CnLaw.Organization
 edition_family for registered "native-nominal-predication" titled "Native nominal predication" where
   enacted ("initial", 20260101)
 formalized_article predicationFixture retained_from .enactedinitial where
-  | S eligibility source 1 "1" model rule := eligibility.kind
+  | S eligibility source 1 "1"
     | NOUN .nsubj condition head
       | VERB .adjunction .acl
         | ADJ "joint" .advmod => model joint : ObjectId := ⟨"fixture.joint"⟩ => { explanation := "Actual manner." }
@@ -20,32 +63,45 @@ formalized_article predicationFixture retained_from .enactedinitial where
       | NOUN "enterprise" => model head : ObjectId := ⟨"fixture.enterprise"⟩ => { explanation := "Actual governed member." }
     | VERB "comply" => model kind : NKind := .duty => { explanation := "Actual obligation." }
 
-#guard (eligibility.syntax.qualifiedNominalAt `head) == some
-  (eligibility.head, [eligibility.operation, eligibility.joint, eligibility.lawful])
-#guard [FactStatus.established, .negated, .undetermined].all fun status =>
-  (eligibility.rule.query.evaluate (⟨.established, {
-    participant := ⟨"fixture.party"⟩
-    unqualified := fun _ _ => .established
-    qualified := fun _ subject facet =>
-      if subject != eligibility.head then .negated
-      else if facet == eligibility.operation then status else .established
-  }⟩ : RuleCase QualifiedNominalEvidence)).toOption.map (·.status) == some status
-#guard
-  let altered : ClauseTree ReviewTypeBinding := eligibility.syntax.fold fun label children =>
-    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
-    if label.cat.fields.contains ``eligibility.joint then node.withDependency .obj else node
-  altered.components.map (·.text) == eligibility.syntax.components.map (·.text) &&
-    (altered.qualifiedNominalAt `head).isNone
-#guard
-  let altered : ClauseTree ReviewTypeBinding := eligibility.syntax.fold fun label children =>
-    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
-    if label.cat.fields.contains ``eligibility.joint then node.withObjectBinding none else node
-  altered.components.map (·.text) == eligibility.syntax.components.map (·.text) &&
-    (altered.qualifiedNominalAt `head).isNone
+private def check : Bool := (show Option Bool from do
+  let key := predicationFixture.key `eligibility
+  let db ← archive [predicationFixture] editionFamily.reference? [.enactedinitial]
+    (fun k _ => if k == key then some (1,"1","jointlawfullyoperatewhichenterprisecomply") else none)
+  let s ← (db.atEdition key .enactedinitial).toOption
+  let root ← (query s `eligibility).toOption
+  let head ← field s `eligibility.head
+  let operation ← field s `eligibility.operation
+  let joint ← field s `eligibility.joint
+  let lawful ← field s `eligibility.lawful
+  let kind ← field s `eligibility.kind
+  guard (kind.modality == some .duty)
+  let plan ← (root.locatedConditionDemands (0 : Nat) (oid "party")).toOption
+  let [(input,condition)] := plan.demands | none
+  let .qualifiedMembership person category qualifiers := condition.role | none
+  guard (input == `eligibility.head && person == oid "party" &&
+    category.occurrence == head.id && category.identity == oid "enterprise" &&
+    qualifiers.map (·.member.identity) == [oid "operation",oid "joint",oid "lawful"] &&
+    qualifiers.map (·.member.occurrence) == [operation.id,joint.id,lawful.id] &&
+    qualifiers.map (·.relation) == [.acl,.advmod,.advmod] &&
+    qualifiers.map (·.governor) == [head.id,operation.id,operation.id])
+  let [base,operating,jointness,lawfulness] ← condition.qualifiedMembershipComponents | none
+  let statuses := [FactStatus.established,.negated,.undetermined]
+  guard (statuses.all fun status => statuses.all fun j => statuses.all fun l =>
+    let facts : Observations Nat := [(base,.established),(operating,status),(jointness,j),(lawfulness,l)]
+    plan.evaluate .established facts == status.and (j.and l))
+  for removeIdentity in [false,true] do
+    let changed ← selectedEdit s (fun i row => if i == joint.id then
+      if removeIdentity then {row with value := none} else {row with grammar.dependency := some .obj}
+      else row)
+    let bad ← (changed.atEdition key .enactedinitial).toOption
+    let altered ← (query bad `eligibility).toOption
+    guard ((altered.locatedConditionDemands (0 : Nat) (oid "party")).toOption.isNone)
+  return true).getD false
+#guard check
 end NativeNominalPredications
 
 namespace NestedNominalPredication
-open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.LegalModel
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static NativePredicationStatic CnLaw.Objects CnLaw.LegalModel
 edition_family for registered "nested-nominal-predication" titled "Nested nominal predication" where
   enacted ("initial", 20260101)
 formalized_article fixture retained_from .enactedinitial where
@@ -67,22 +123,47 @@ formalized_article fixture retained_from .enactedinitial where
               | NOUN "treaty" => model treaty : ObjectId := ⟨"fixture.treaty"⟩ => { explanation := "Instrument." }
               | CCONJ "and"
               | NOUN "agreement" .conj => model agreement : ObjectId := ⟨"fixture.agreement"⟩ => { explanation := "Instrument." }
-          | PART "of", { explanation := "Nominal relation." }
+          | PART "of" .case, { explanation := "Nominal relation." }
         | NOUN
           | NOUN "approval" => model approval : ObjectId := ⟨"fixture.approval"⟩ => { explanation := "Actual decision object." }
           | CCONJ "and"
           | NOUN "withdrawal" .conj => model withdrawal : ObjectId := ⟨"fixture.withdrawal"⟩ => { explanation := "Actual decision object." }
-#guard authority.frame.membersAt? .obj == some [authority.approval, authority.withdrawal]
-#guard
-  let altered : ClauseTree ReviewTypeBinding := authority.syntax.fold fun label children =>
-    let n : ClauseTree ReviewTypeBinding := RoseTree.node label children
-    if label.cat.dependency == some .acl then n.withDependency .nmod else n
-  altered.components.map (·.text) == authority.syntax.components.map (·.text) &&
-    (altered.predicateFrameFor? ``authority.frame).isNone
+
+private def check : Bool := (show Option Bool from do
+  let key := fixture.key `authority
+  let db ← archive [fixture] editionFamily.reference? [.enactedinitial]
+    (fun k _ => if k == key then some (1,"1","decidewithcounterpartconcludethattreatyandagreementofapprovalandwithdrawal") else none)
+  let s ← (db.atEdition key .enactedinitial).toOption
+  let action ← field s `authority.decideAction
+  let frame ← (action.predicateContentFor none).toOption
+  let obj ← frame.object
+  let members ← obj.nominalGroupReferenceQualifications.toOption
+  guard (frame.subject.isNone &&
+    members.map (·.head.identity) == [.object (oid "approval"),.object (oid "withdrawal")] &&
+    members.map (·.head.occurrence) == [(← field s `authority.approval).id,(← field s `authority.withdrawal).id])
+  let counterpart ← field s `authority.counterparty
+  let concluded ← field s `authority.concluded
+  for member in members do
+    guard (member.qualifiers.nominal.map (·.member.identity) == [.object (oid "treaty"),.object (oid "agreement")] &&
+      member.qualifiers.nominal.all (fun edge => edge.relation == .nmod && edge.governor == member.head.occurrence))
+    guard (member.qualifiers.relative.map (·.governor.identity) == [.object (oid "treaty"),.object (oid "agreement")])
+    for relative in member.qualifiers.relative do
+      let [scope] := relative.frame.obliques | none
+      let (_,body) ← scope.adposition .obl
+      guard (relative.frame.predicate.id == concluded.id && relative.frame.subject.isNone &&
+        body.id == counterpart.id && body.objectId.toOption == some (oid "counterparty"))
+  let changed ← selectedEdit s (fun _ row => if row.grammar.dependency == some .acl then
+    {row with grammar.dependency := some .nmod} else row)
+  let bad ← (changed.atEdition key .enactedinitial).toOption
+  let v ← field bad `authority.decideAction
+  let malformed := (v.predicateContentFor none).toOption.bind (·.object)
+  guard (malformed.all (fun c => c.nominalGroupReferenceQualifications.toOption.isNone))
+  return true).getD false
+#guard check
 end NestedNominalPredication
 
 namespace NativeNominalizedAction
-open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.Organization CnLaw.LegalModel
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static NativePredicationStatic CnLaw.Objects CnLaw.Organization CnLaw.LegalModel
 edition_family for registered "native-nominalized-action" titled "Native nominalized action" where
   enacted ("initial", 20260101)
   amended ("later", 20270101)
@@ -102,31 +183,35 @@ formalized_article fixture retained_from .enactedinitial where
           | VERB "use" => model action : ObjectId := ⟨"fixture.use"⟩ => { explanation := "Actual embedded action." }
       | NOUN "duty", { explanation := "Independent outer description." }
 
-private def validFrame (frame : SourcePredicateFrame) : Bool :=
-  frame.predicate == some assurance.action &&
-  frame.membersAt? .nsubj == none &&
-  frame.membersAt? .obj == some [assurance.resource] &&
-  (frame.singleBindingAt? .advmod).any (fun b => b.value == some assurance.reasonable) &&
-  (frame.argumentAt? .obj).any fun argument =>
-    argument.nominalFrames.any fun nominal =>
-      nominal.head == assurance.resource &&
-      (nominal.modifierAt? .amod).map (·.value) == some assurance.natural
-
-#guard [Edition.enactedinitial, .amendedlater].all fun e =>
-  (assurance.usage.queryAt e).any fun q =>
-    (q.evaluate SourceNodeCase.selected).toOption.any fun result =>
-      validFrame result.model.expected
-#guard
-  let tree := assurance.syntax
-  let changed : ClauseTree ReviewTypeBinding := tree.fold fun label children =>
-    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
-    if label.cat.fields.contains ``assurance.reasonable then node.withDependency .obj else node
-  changed.components.map (·.text) == tree.components.map (·.text) &&
-    !(changed.predicateFrameFor? ``assurance.usage).any validFrame
+private def check (e : Edition) : Bool := (show Option Bool from do
+  let key := fixture.key `assurance
+  let db ← archive [fixture] editionFamily.reference? [.enactedinitial,.amendedlater]
+    (fun k _ => if k == key then some (1,"1","stateguaranteesnaturalresourcesofreasonableuseduty") else none)
+  let s ← (db.atEdition key e).toOption
+  let usage ← field s `assurance.usage
+  let [frame] ← usage.nominalizedPredications.toOption | none
+  let obj ← frame.object
+  let [(head,edges)] ← obj.nominalGroupQualifications.toOption | none
+  let reasonable ← usage.role .advmod
+  guard (frame.subject.isNone && frame.predicate.id == (← field s `assurance.action).id &&
+    frame.predicate.actionIdentity.toOption == some (oid "use") &&
+    head.identity == oid "resource" && head.occurrence == (← field s `assurance.resource).id &&
+    reasonable.id == (← field s `assurance.reasonable).id &&
+    reasonable.objectId.toOption == some (oid "reasonable") &&
+    edges.map (·.member.identity) == [oid "natural"] &&
+    edges.map (·.member.occurrence) == [(← field s `assurance.natural).id] &&
+    edges.all (fun edge => edge.relation == .amod && edge.governor == head.occurrence))
+  let changed ← selectedEdit s (fun i row => if i == reasonable.id then
+    {row with grammar.dependency := some .obj} else row)
+  let bad ← (changed.atEdition key e).toOption
+  let malformed ← field bad `assurance.usage
+  guard (malformed.nominalizedPredications.toOption.isNone)
+  return true).getD false
+#guard articleOrdinals.editions.all check
 end NativeNominalizedAction
 
 namespace NativeNestedPredicateProjection
-open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.LegalModel
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static NativePredicationStatic CnLaw.Objects CnLaw.LegalModel
 edition_family for registered "native-nested-predicate-projection" titled "Nested predicate projection" where
   enacted ("initial", 20260101)
   amended ("later", 20270101)
@@ -147,33 +232,53 @@ formalized_article fixture retained_from .enactedinitial where
       | VERB .conj
         | VERB "build" => model build : ObjectId := ⟨"fixture.build"⟩ => { explanation := "Second action." }
         | NOUN "system" .obj => model system : ObjectId := ⟨"fixture.system"⟩ => { explanation := "Second object." }
-#guard implement.actions.map (·.predicate) == [some implement.apply, some implement.build] &&
-  implement.actions.all (fun frame => frame.membersAt? .nsubj == some [implement.agency]) &&
-  (implement.actions[0]?).any (fun frame => frame.clauseAt? .xcomp == some implement.content.source) &&
-  (implement.actions[1]?).any (fun frame => frame.membersAt? .obj == some [implement.system])
-#guard implement.content.predicate == some implement.govern &&
-  implement.content.membersAt? .obj == some [implement.matters] &&
-  (implement.content.singleBindingAt? .obl).bind (·.value) == some implement.law
-#guard
-  let original := implement.syntax
-  let crossed : ClauseTree ReviewTypeBinding := original.fold fun label children =>
-    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
-    if label.cat.dependency == some .obl && !children.isEmpty then node.withDependency .obj else node
-  original.components.map (·.text) == crossed.components.map (·.text) &&
-    (crossed.predicateFrameFor? ``implement.content).isNone
+
+private def check (e : Edition) : Bool := (show Option Bool from do
+  let key := fixture.key `implement
+  let db ← archive [fixture] editionFamily.reference? [.enactedinitial,.amendedlater]
+    (fun k _ => if k == key then some (1,"1","agencyimplementsunderlawgovernmatters,buildsystem") else none)
+  let s ← (db.atEdition key e).toOption
+  let actions ← field s `implement.actions
+  let g ← actions.projectedGroup
+  let [first,second] := g.members | none
+  let action ← field s `implement.apply
+  let build ← field s `implement.build
+  let agency ← field s `implement.agency
+  guard (first.node.start ≤ action.id && action.id ≤ first.id &&
+    second.node.start ≤ build.id && build.id ≤ second.id &&
+    action.actionIdentity.toOption == some (oid "apply") && build.actionIdentity.toOption == some (oid "build"))
+  let a ← (action.predicateContentFor none).toOption
+  let b ← (build.predicateContentFor none).toOption
+  guard (a.subject.map (·.id) == some agency.id && b.subject.map (·.id) == some agency.id &&
+    a.object.isNone && b.object.map (·.id) == some (← field s `implement.system).id)
+  let [frame] ← (action.embeddedComplement .xcomp).toOption | none
+  let content ← field s `implement.content
+  let [under] := frame.obliques | none
+  let (_,law) ← under.adposition .obl
+  guard (frame.clause.id == content.id && frame.predicate.id == (← field s `implement.govern).id &&
+    frame.predicate.actionIdentity.toOption == some (oid "govern") && frame.subject.isNone &&
+    frame.object.map (·.id) == some (← field s `implement.matters).id &&
+    law.id == (← field s `implement.law).id && law.objectId.toOption == some (oid "law"))
+  let changed ← selectedEdit s (fun i row => if i == under.id then
+    {row with grammar.dependency := some .obj} else row)
+  let bad ← (changed.atEdition key e).toOption
+  let v ← field bad `implement.apply
+  guard ((v.embeddedComplement .xcomp).toOption.isNone)
+  return true).getD false
+#guard articleOrdinals.editions.all check
 end NativeNestedPredicateProjection
 
 namespace NativeProvisionAction
-open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.LegalModel CnLaw.Organization
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static NativePredicationStatic CnLaw.Objects CnLaw.LegalModel CnLaw.Organization
 edition_family for registered "native-provision-action" titled "Source-authorized action" where
   enacted ("initial", 20260101)
 formalized_article fixture retained_from .enactedinitial where
   | S authorize source 1 "1"
-    model rule
     | NOUN "agency" .nsubj => model agency : ObjectId := ⟨"fixture.agency"⟩ => { explanation := "Actual actor." }
     | VERB
       | AUX "may" .aux => model modality : NKind := .permission => { explanation := "Permitted, not performed." }
       | ADP .adjunction .obl
+        , { description := "Actual statutory scope applies to both coordinated transfer targets.", adjunctDistribution := .distributive }
         | ADP "under" => model legalBasis : NormativeBasis := .sourceRequired => { explanation := "Requires legal authority." }
         | NOUN .obl
           | NOUN "statute" .nmod => model statute : ObjectId := ⟨"fixture.statute"⟩ => { explanation := "Actual instrument." }
@@ -184,31 +289,45 @@ formalized_article fixture retained_from .enactedinitial where
         | CCONJ "and"
         | NOUN "building" .conj => model building : ObjectId := ⟨"fixture.building"⟩ => { explanation := "Second target." }
 
-#guard authorize.rule.legalProvision? == some (authorize.statute, authorize.provision)
-#guard
-  let facts := ProvisionActionCase.mk .established .obj
-    (fun action target => if action == authorize.transfer && target == authorize.parcel then .established else .negated)
-    (fun law provision action target => if law == authorize.statute && provision == authorize.provision &&
-      action == authorize.transfer && target == authorize.parcel then .established else .undetermined)
-  (authorize.rule.query.evaluate facts).toOption.any fun (kind, results) =>
-    kind == .permission && results.map (fun report => (report.member.value, report.status)) ==
-      [(some authorize.parcel, .established), (some authorize.building, .negated)]
-#guard
-  let query := authorize.rule.query
-  let facts := ProvisionActionCase.mk .established .obj (fun _ _ => .established) (fun _ _ _ _ => .established)
-  let changed : ClauseTree ReviewTypeBinding := query.tree.fold fun label children =>
-    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
-    if label.cat.fields.contains ``authorize.statute then node.withDependency .amod else node
-  query.tree.components.map (·.text) == changed.components.map (·.text) &&
-    ({ query with originCertificate := none, tree := changed }.evaluate facts).toOption.isNone &&
-    (changed.predicateFrameFor? ``authorize.rule).any fun frame =>
-      frame.legalProvision?.isNone &&
-      ({ query with originCertificate := none, tree := changed, value := frame }.evaluate facts).toOption.isNone
-
+private def check : Bool := (show Option Bool from do
+  let key := fixture.key `authorize
+  let db ← archive [fixture] editionFamily.reference? [.enactedinitial]
+    (fun k _ => if k == key then some (1,"1","agencymayunderstatuteprovisiontransferparcelandbuilding") else none)
+  let s ← (db.atEdition key .enactedinitial).toOption
+  let action ← field s `authorize.transfer
+  let frame ← action.predication.toOption
+  let plan ← (frame.prepareQualifiedProvisionMembers (0 : Nat)).toOption
+  let statute ← field s `authorize.statute
+  let provision ← field s `authorize.provision
+  let scope ← frame.distributed.head?
+  let (_,nominal) ← scope.adposition .obl
+  let [(head,edges)] ← nominal.nominalGroupQualifications.toOption | none
+  guard (head.occurrence == provision.id && head.identity == oid "provision" &&
+    edges.map (·.member.occurrence) == [statute.id] &&
+    edges.map (·.member.identity) == [oid "statute"] && edges.all (·.relation == .nmod) &&
+    plan.kind == .permission)
+  let [parcel,building] := plan.members | none
+  let .participation p := parcel.participation.role | none
+  let .participation b := building.participation.role | none
+  guard (p.target.identity == oid "parcel" && b.target.identity == oid "building" &&
+    p.target.occurrence == (← field s `authorize.parcel).id &&
+    b.target.occurrence == (← field s `authorize.building).id)
+  let facts : Observations Nat := [(parcel.basis,.established),(parcel.participation,.established),
+    (building.basis,.undetermined),(building.participation,.negated)]
+  let reports ← plan.reports .established (oid "agency") facts
+  guard (reports.map (fun (member,report) => (member,report.applicability.and report.observed)) ==
+    [(oid "parcel",.established),(oid "building",.negated)])
+  let changed ← selectedEdit s (fun i row => if i == statute.id then
+    {row with grammar.dependency := some .amod} else row)
+  let bad ← (changed.atEdition key .enactedinitial).toOption
+  let altered ← field bad `authorize.transfer
+  guard ((altered.predication.toOption.bind (fun f => (f.prepareQualifiedProvisionMembers (0 : Nat)).toOption)).isNone)
+  return true).getD false
+#guard check
 end NativeProvisionAction
 
 namespace CopularSharedSubject
-open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.LegalModel
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static NativePredicationStatic CnLaw.Objects CnLaw.LegalModel
 edition_family for registered "copular-shared-subject" titled "Shared subject and qualified nominal predications" where
   enacted ("initial", 20260101)
   amended ("later", 20270101)
@@ -218,15 +337,15 @@ formalized_article fixture retained_from .enactedinitial where
     | PUNCT ","
     | S as frames
       | S
-        | AUX "is" .cop, { explanation := "Copula.", value := .fromSyntax }
+        | AUX "is" .cop, { explanation := "Copula." }
         | NOUN
           | NOUN .nmod
             | NOUN "council" => model council : ObjectId := ⟨"fixture.council"⟩ => { explanation := "Principal." }
-            | PART "'s" .case, { explanation := "Genitive marker.", value := .fromSyntax }
+            | PART "'s" .case, { explanation := "Genitive marker." }
           | NOUN "executor" => model executive : ObjectId := ⟨"fixture.executor"⟩ => { explanation := "Qualified role." }
       | PUNCT ","
       | S .conj
-        | AUX "is" .cop, { explanation := "Copula.", value := .fromSyntax }
+        | AUX "is" .cop, { explanation := "Copula." }
         | NOUN
           | ADJ "highest" .amod => model rank : ObjectId := ⟨"fixture.rank"⟩ => { explanation := "Independent qualification." }
           | NOUN "agency" => model agency : ObjectRef  := (.category ⟨"fixture.org"⟩ ⟨"fixture.agency"⟩) => { explanation := "Predicated legal category." }
@@ -234,65 +353,68 @@ formalized_article fixture retained_from .enactedinitial where
     | PROPN "Office" .nsubj => model office : ObjectId := ⟨"fixture.office"⟩ => { explanation := "Overt outer subject." }
     | S as frames
       | S
-        | AUX "is" .cop, { explanation := "Copula.", value := .fromSyntax }
+        | AUX "is" .cop, { explanation := "Copula." }
         | NOUN "executor" => model executive : ObjectId := ⟨"fixture.executor"⟩ => { explanation := "First role." }
       | CCONJ "and"
       | S .conj
         | PROPN "Board" .nsubj => model board : ObjectId := ⟨"fixture.board"⟩ => { explanation := "Independent local subject." }
-        | AUX "is" .cop, { explanation := "Copula.", value := .fromSyntax }
+        | AUX "is" .cop, { explanation := "Copula." }
         | NOUN "authority" => model authority : ObjectId := ⟨"fixture.authority"⟩ => { explanation := "Separate role." }
 
-private def actualFrames (frames : List SourcePredicateFrame) : Bool :=
-  match frames with
-  | [execution, administration] =>
-    execution.subjectBinding?.bind (·.value) == some identity.office &&
-    execution.subjectBinding?.map (·.source) == administration.subjectBinding?.map (·.source) &&
-    execution.predicate == some identity.executive &&
-    execution.nominalHead.any (fun head => head.resolution == .complete &&
-      head.attachments.any (fun edge => edge.role == .nmod &&
-        edge.governedSource == head.headSource &&
-        (match edge.facet with | some (.bound binding) => binding.value == some identity.council | _ => false))) &&
-    administration.headBinding.bind (·.referent) == some identity.agency &&
-    administration.nominalHead.any (fun head => head.resolution == .complete &&
-      head.attachments.any (fun edge => edge.role == .amod &&
-        edge.governedSource == head.headSource &&
-        (match edge.facet with | some (.bound binding) => binding.value == some identity.rank | _ => false)))
-  | _ => false
-
-#guard actualFrames identity.frames
-#guard [Edition.enactedinitial, .amendedlater].all fun e =>
-  (identity.frames.queryAt e).any fun query =>
-    (query.evaluate SourceNodeCase.selected).toOption.any fun result => actualFrames result.model.expected
-#guard contrast.frames.map (fun frame => frame.subjectBinding?.bind (·.value)) == [some contrast.office, some contrast.board]
-#guard
-  let source := identity.syntax
-  let changed : ClauseTree ReviewTypeBinding := source.fold fun label children =>
-    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
-    if label.cat.dependency == some .conj then node.withDependency .ccomp else node
-  changed.components.map (·.text) == source.components.map (·.text) &&
-  (changed.predicateFramesFor? ``identity.frames).isNone &&
-  ((changed.predicateFrameAt? ⟨[2,2]⟩).any fun f => f.subjectBinding?.isNone)
-#guard
-  let source := identity.syntax
-  let changed : ClauseTree ReviewTypeBinding := source.fold fun label children =>
-    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
-    if label.cat.dependency == some .nsubj then node.withDependency .obj else node
-  changed.components.map (·.text) == source.components.map (·.text) &&
-  (changed.predicateFramesAt? ⟨[2]⟩).all (fun frames => frames.all (fun f => f.subjectBinding?.isNone))
-#guard
-  let source := identity.syntax
-  let changed : ClauseTree ReviewTypeBinding := source.fold fun label children =>
-    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
-    if label.cat.dependency == some .nmod then node.withDependency .obj else node
-  changed.components.map (·.text) == source.components.map (·.text) &&
-  (changed.predicateFrameAt? ⟨[2,0]⟩).any (fun frame =>
-    frame.predicate == some identity.executive &&
-    frame.nominalHead.any (fun head => head.resolution == .unresolved &&
-      !head.attachments.any (fun edge => edge.role == .nmod)))
+private def check (e : Edition) : Bool := (show Option Bool from do
+  let key := fixture.key `identity
+  let db ← archive [fixture] editionFamily.reference? [.enactedinitial,.amendedlater]
+    (fun k _ => if k == key then some (1,"1","Office,iscouncil'sexecutor,ishighestagency")
+      else if k == fixture.key `contrast then some (2,"1","OfficeisexecutorandBoardisauthority") else none)
+  let s ← (db.atEdition key e).toOption
+  let root ← field s `identity
+  let [execution,administration] ← root.copularPredications.toOption | none
+  let office ← field s `identity.office
+  let council ← field s `identity.council
+  let rank ← field s `identity.rank
+  guard (execution.subject.map (·.id) == some office.id && administration.subject.map (·.id) == some office.id &&
+    execution.head.id == (← field s `identity.executive).id &&
+    execution.head.objectId.toOption == some (oid "executor") &&
+    administration.head.id == (← field s `identity.agency).id &&
+    administration.head.objectReference.toOption == some (.category ⟨"fixture.org"⟩ ⟨"fixture.agency"⟩) &&
+    execution.copula.modality.isNone && administration.copula.modality.isNone)
+  let [ex] ← execution.nominal.nominalGroupReferenceQualifications.toOption | none
+  let [ad] ← administration.nominal.nominalGroupReferenceQualifications.toOption | none
+  guard (ex.qualifiers.nominal.map (·.member.occurrence) == [council.id] &&
+    ex.qualifiers.nominal.all (fun edge => edge.relation == .nmod && edge.governor == execution.head.id) &&
+    ad.qualifiers.nominal.map (·.member.occurrence) == [rank.id] &&
+    ad.qualifiers.nominal.all (fun edge => edge.relation == .amod && edge.governor == administration.head.id))
+  let other ← (db.atEdition (fixture.key `contrast) e).toOption
+  let contrast ← field other `contrast
+  let [left,right] ← contrast.copularPredications.toOption | none
+  guard (left.subject.map (·.id) == some (← field other `contrast.office).id &&
+    right.subject.map (·.id) == some (← field other `contrast.board).id)
+  let crossed ← selectedEdit s (fun i row => if i == administration.clause.id then
+    {row with grammar.dependency := some .ccomp} else row)
+  let bad ← (crossed.atEdition key e).toOption
+  let wrong ← field bad `identity
+  guard (wrong.copularPredications.toOption.isNone)
+  let detached ← Cursor.at? bad administration.clause.id
+  let [alone] ← detached.copularPredications.toOption | none
+  guard (alone.subject.isNone)
+  let withoutSubject ← selectedEdit s (fun i row => if i == office.id then
+    {row with grammar.dependency := some .obj} else row)
+  let badSubject ← (withoutSubject.atEdition key e).toOption
+  let without ← field badSubject `identity
+  guard (without.copularPredications.toOption.all (fun frames => frames.all (·.subject.isNone)))
+  let wrongModifier ← selectedEdit s (fun _ row => if row.grammar.dependency == some .nmod then
+    {row with grammar.dependency := some .obj} else row)
+  let badModifier ← (wrongModifier.atEdition key e).toOption
+  let wrongRoot ← field badModifier `identity
+  let [wrongExecution,_] ← wrongRoot.copularPredications.toOption | none
+  guard (wrongExecution.head.objectId.toOption == some (oid "executor") &&
+    wrongExecution.nominal.nominalGroupReferenceQualifications.toOption.isNone)
+  return true).getD false
+#guard articleOrdinals.editions.all check
 end CopularSharedSubject
 
 namespace PronominalArguments
-open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.LegalModel
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static NativePredicationStatic CnLaw.Objects CnLaw.LegalModel
 edition_family for registered "pronominal-arguments" titled "Actual pronominal argument roles" where
   enacted ("initial", 20260101)
   amended ("later", 20270101)
@@ -301,7 +423,7 @@ formalized_article fixture retained_from .enactedinitial where
     | NOUN "committee" => model body : ObjectRef :=
         (.category ⟨"fixture.organ"⟩ ⟨"fixture.committee"⟩) => { explanation := "Interpreted legal category." }
     | VERB "acts", { explanation := "Independent source." }
-  | S roles source 2 "1" model frame
+  | S roles source 2 "1"
     | PRON "they" .nsubj => model actor := antecedent.body =>
         { explanation := "Explicitly identified antecedent; not guessed from the word." }
     | VERB "notify" => model action : ObjectId := ⟨"fixture.notify"⟩ => { explanation := "Governing act." }
@@ -317,69 +439,92 @@ formalized_article fixture retained_from .enactedinitial where
       | NOUN "Office" => model head : ObjectId := ⟨"fixture.office"⟩ => { explanation := "Qualified object." }
     | VERB "acts", { explanation := "Governing act." }
 
-private def valid (f : SourcePredicateFrame) : Bool :=
-  f.subjectBinding?.bind (·.referent) == some roles.actor &&
-  f.predicate == some roles.action && f.membersAt? .obj == some [roles.target] &&
-  (f.singleBindingAt? .obl).bind (·.referent) == some roles.intermediary &&
-  (f.singleBindingAt? .obj).map (·.source) != (f.singleBindingAt? .obl).map (·.source)
-
-#guard valid roles.frame
-#guard [Edition.enactedinitial, .amendedlater].all fun edition =>
-  (roles.frame.queryAt edition).any fun query =>
-    (query.evaluate SourceNodeCase.selected).toOption.any fun result => valid result.model.expected
-#guard nominal.qualified.head == nominal.head &&
-  nominal.qualified.qualifiers == [nominal.owner]
-#guard
-  let tree := roles.syntax
-  let changed : ClauseTree ReviewTypeBinding := tree.fold fun label children =>
-    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
-    if label.cat.fields.contains ``roles.target then node.withObjectBinding none else node
-  changed.components.map (·.text) == tree.components.map (·.text) &&
-    (changed.predicateFrameFor? ``roles.frame).isNone
-#guard
-  let tree := roles.syntax
-  let changed : ClauseTree ReviewTypeBinding := tree.fold fun label children =>
-    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
-    if label.cat.fields.contains ``roles.target then node.withDependency .obl else node
-  changed.components.map (·.text) == tree.components.map (·.text) &&
-    !(changed.predicateFrameFor? ``roles.frame).any valid
+private def check (e : Edition) : Bool := (show Option Bool from do
+  let key := fixture.key `roles
+  let db ← archive [fixture] editionFamily.reference? [.enactedinitial,.amendedlater]
+    (fun k _ => if k == fixture.key `antecedent then some (1,"1","committeeacts")
+      else if k == key then some (2,"1","theynotifythemthroughthem")
+      else if k == fixture.key `nominal then some (3,"1","theirOfficeacts") else none)
+  let s ← (db.atEdition key e).toOption
+  let action ← field s `roles.action
+  let frame ← (action.predicateContentFor none).toOption
+  let actor ← frame.subject
+  let target ← frame.object
+  let [scope] := frame.obliques | none
+  let (_,intermediary) ← scope.adposition .obl
+  guard (actor.id == (← field s `roles.actor).id &&
+    actor.objectReference.toOption == some (.category ⟨"fixture.organ"⟩ ⟨"fixture.committee"⟩) &&
+    action.actionIdentity.toOption == some (oid "notify") &&
+    target.id == (← field s `roles.target).id && target.objectId.toOption == some (oid "recipient") &&
+    intermediary.id == (← field s `roles.intermediary).id &&
+    intermediary.objectReference.toOption == some (.category ⟨"fixture.organ"⟩ ⟨"fixture.intermediary"⟩) &&
+    target.id != intermediary.id)
+  let n ← (db.atEdition (fixture.key `nominal) e).toOption
+  let qualified ← field n `nominal.qualified
+  let [(head,edges)] ← qualified.nominalGroupQualifications.toOption | none
+  let owner ← field n `nominal.owner
+  guard (head.identity == oid "office" && head.occurrence == (← field n `nominal.head).id &&
+    edges.map (·.member.identity) == [oid "owner"] && edges.map (·.member.occurrence) == [owner.id] &&
+    edges.all (fun edge => edge.relation == .nmod && edge.governor == head.occurrence))
+  for removeIdentity in [true,false] do
+    let changed ← selectedEdit s (fun i row => if i == target.id then
+      if removeIdentity then {row with value := none}
+      else {row with grammar.dependency := some .obl} else row)
+    let bad ← (changed.atEdition key e).toOption
+    let v ← field bad `roles.action
+    let selected := (v.predicateContentFor none).toOption.bind (·.object)
+    guard (selected.all (fun obj => obj.objectId.toOption != some (oid "recipient")))
+  return true).getD false
+#guard articleOrdinals.editions.all check
 end PronominalArguments
 
 namespace TypedCopulaFixture
-open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.LegalModel
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static NativePredicationStatic CnLaw.Objects CnLaw.LegalModel
 edition_family for registered "typed-copula" titled "Typed copula" where
   enacted ("initial", 20260101)
   amended ("later", 20270101)
 formalized_article fixture retained_from .enactedinitial where
-  | S status source 1 "1" model frame
+  | S status source 1 "1"
     | NOUN "council" .nsubj => model actor : ObjectRef := (.category ⟨"fixture.classes"⟩ ⟨"fixture.council"⟩) => { explanation := "Actual subject." }
     | AUX "is" .cop => model classification : NKind := .definition => { explanation := "The actual legal effect." }
     | NOUN
       | ADJ "highest" .amod => model rank : ObjectId := ⟨"fixture.rank"⟩ => { explanation := "Actual qualification." }
       | NOUN "body" => model body : ObjectId := ⟨"fixture.body"⟩ => { explanation := "Actual predicate." }
-  | S neutral source 2 "1" model frame
+  | S neutral source 2 "1"
     | NOUN "actor" .nsubj => model actor : ObjectId := ⟨"fixture.otherActor"⟩ => { explanation := "Actual subject." }
     | AUX "is" .cop, { explanation := "Grammar alone is not modality." }
     | NOUN "body" => model body : ObjectId := ⟨"fixture.otherBody"⟩ => { explanation := "Actual predicate." }
-#guard [Edition.enactedinitial, .amendedlater].all fun e =>
-  (status.frame.queryAt e).any fun query =>
-    (query.evaluate SourceNodeCase.selected).toOption.any fun r =>
-      let f := r.model.expected
-      f.predicate == some status.body && f.subjectBinding?.bind (·.referent) == some status.actor &&
-      (f.modalityBinding?).any (fun b => b.value == .definition &&
-        b.source == ⟨[1]⟩ && b.dependency == some .cop && b.declaration == ``status.classification)
-#guard neutral.frame.modality?.isNone
-#guard
-  let tree := status.syntax
-  let changed : ClauseTree ReviewTypeBinding := tree.fold fun label children =>
-    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
-    if label.cat.fields.contains ``status.classification then node.withDependency .obj else node
-  changed.components.map (·.text) == tree.components.map (·.text) &&
-    (changed.predicateFrameFor? ``status.frame).all (fun f => f.modality?.isNone)
+
+private def check (e : Edition) : Bool := (show Option Bool from do
+  let key := fixture.key `status
+  let db ← archive [fixture] editionFamily.reference? [.enactedinitial,.amendedlater]
+    (fun k _ => if k == key then some (1,"1","councilishighestbody")
+      else if k == fixture.key `neutral then some (2,"1","actorisbody") else none)
+  let s ← (db.atEdition key e).toOption
+  let root ← field s `status
+  let [frame] ← root.copularPredications.toOption | none
+  let actor ← frame.subject
+  guard (actor.id == (← field s `status.actor).id &&
+    actor.objectReference.toOption == some (.category ⟨"fixture.classes"⟩ ⟨"fixture.council"⟩) &&
+    frame.head.id == (← field s `status.body).id && frame.head.objectId.toOption == some (oid "body") &&
+    frame.copula.id == (← field s `status.classification).id &&
+    frame.copula.id == (← atPath s [1]).id && frame.copula.node.row.grammar.dependency == some .cop &&
+    frame.copula.modality == some .definition)
+  let other ← (db.atEdition (fixture.key `neutral) e).toOption
+  let neutral ← field other `neutral
+  let [untyped] ← neutral.copularPredications.toOption | none
+  guard (untyped.copula.modality.isNone && untyped.head.objectId.toOption == some (oid "otherBody"))
+  let changed ← selectedEdit s (fun i row => if i == frame.copula.id then
+    {row with grammar.dependency := some .obj} else row)
+  let bad ← (changed.atEdition key e).toOption
+  let altered ← field bad `status
+  guard (altered.copularPredications.toOption.all (fun frames => frames.all (fun f => f.copula.modality.isNone)))
+  return true).getD false
+#guard articleOrdinals.editions.all check
 end TypedCopulaFixture
 
 namespace NativeWholeClausalArguments
-open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.Organization CnLaw.LegalModel
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static NativePredicationStatic CnLaw.Objects CnLaw.Organization CnLaw.LegalModel
 edition_family for registered "native-whole-clause" titled "Whole clausal argument" where
   enacted ("initial", 20260101)
   amended ("later", 20270101)
@@ -398,18 +543,18 @@ formalized_article fixture retained_from .enactedinitial where
         | VERB .xcomp model training : ObjectId := ⟨"fixture.whole.training"⟩
           | VERB "train" => model train : ObjectId := ⟨"fixture.whole.train"⟩ => { explanation := "Actual inner predicate." }
           | NOUN "staff" .obj => model trainees := duties.staff => { explanation := "Same object identity, distinct occurrence." }
-  | S reporting source 1 "2" model frame
+  | S reporting source 1 "2"
     | NOUN "authority" .nsubj => model authority := duties.authority => { explanation := "Actual actor." }
     | VERB "reports" => model reports : ObjectId := ⟨"fixture.whole.report"⟩ => { explanation := "Governing predicate." }
     | S .ccomp model contents : ObjectId := ⟨"fixture.whole.contents"⟩
       | NOUN "staff" .nsubj => model staff := duties.staff => { explanation := "Inner subject." }
       | VERB "train" => model train := duties.train => { explanation := "Inner predicate." }
-  | S precondition source 1 "3" model frame
+  | S precondition source 1 "3"
     | S .csubj model conduct : ObjectId := ⟨"fixture.whole.conduct"⟩
       | VERB "train" => model train := duties.train => { explanation := "Actual subject clause's inner head." }
-    | AUX "is" .cop, { explanation := "Only grammar.", value := .fromSyntax }
+    | AUX "is" .cop, { explanation := "Only grammar." }
     | NOUN "required" => model requirement : ObjectId := ⟨"fixture.whole.requirement"⟩ => { explanation := "Actual nominal predicate." }
-  | S unresolved source 1 "4" model frame
+  | S unresolved source 1 "4"
     | NOUN "authority" .nsubj => model authority := duties.authority => { explanation := "Actual actor." }
     | VERB
       | VERB "organize" => model organize := duties.organize => { explanation := "Independent action." }
@@ -417,92 +562,129 @@ formalized_article fixture retained_from .enactedinitial where
         | VERB "hire" => model hire := duties.hire => { explanation := "Only an inner predicate, no whole-clause identity." }
         | NOUN "staff" .obj => model staff := duties.staff => { explanation := "Inner object is not the clause." }
 
-private def wholeValid (frames : List SourcePredicateFrame) : Bool :=
-  match frames with
-  | [first,second] =>
-    first.predicate == some duties.organize && second.predicate == some duties.encourage &&
-      first.memberBindingsAt? .xcomp == none && second.memberBindingsAt? .xcomp == none &&
-      (first.membersFor? (.dependency .xcomp)).any (fun bindings =>
-        bindings.map (·.value) == [some duties.hiring] &&
-        bindings.map (·.source) == (first.clauseAt? .xcomp).toList) &&
-      (second.membersFor? (.dependency .xcomp)).any (fun bindings =>
-        bindings.map (·.value) == [some duties.training] &&
-        bindings.map (·.source) == (second.clauseAt? .xcomp).toList) &&
-      first.clauseAt? .xcomp != second.clauseAt? .xcomp
-  | _ => false
-
-#guard wholeValid duties.frames
-#guard [Edition.enactedinitial,Edition.amendedlater].all fun edition =>
-  (duties.frames.queryAt edition).any (fun selected => wholeValid selected.value)
-#guard (reporting.frame.membersFor? (.dependency .ccomp)).any (fun b =>
-  b.map (·.value) == [some reporting.contents] &&
-  b.map (·.source) == (reporting.frame.clauseAt? .ccomp).toList)
-#guard (precondition.frame.membersFor? (.dependency .csubj)).any (fun b =>
-  b.map (·.value) == [some precondition.conduct] &&
-  b.map (·.source) == (precondition.frame.clauseAt? .csubj).toList)
-#guard (unresolved.frame.membersFor? (.dependency .xcomp)).isNone
-
-private def inspect (actor : ObjectId) (first second : FactStatus) : PredicateMemberCase :=
-  ⟨actor, .dependency .xcomp, fun frame member =>
-    if frame.predicate == some duties.organize && member.value == some duties.hiring then first
-    else if frame.predicate == some duties.encourage && member.value == some duties.training then second
-    else .undetermined, some .established⟩
-
-#guard [FactStatus.established,.negated,.undetermined].all fun first =>
-  [FactStatus.established,.negated,.undetermined].all fun second =>
-    (duties.frames.query.evaluate (inspect duties.authority first second)).toOption.any fun rows =>
-      rows.map (fun (frame, members) => (frame.predicate, members.map (·.status))) ==
-      [(some duties.organize,[first]), (some duties.encourage,[second])]
-
-#guard (duties.frames.query.evaluate (inspect ⟨"fixture.whole.wrong"⟩ .established .established)).toOption.any
-  (fun rows => rows.length == 2 && rows.all (fun (_,members) => members.map (·.status) == [.negated]))
-
-#guard
-  let q := duties.frames.query
-  let changed : ClauseTree ReviewTypeBinding := q.tree.fold fun label children =>
-    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
-    if label.cat.fields.contains ``duties.training then node.withDependency .advcl else node
-  q.tree.components.map (·.text) == changed.components.map (·.text) &&
-    ({ q with originCertificate := none, tree := changed }.evaluate
-      (inspect duties.authority .established .established)).toOption.isNone
+private def check (e : Edition) : Bool := (show Option Bool from do
+  let key := fixture.key `duties
+  let db ← archive [fixture] editionFamily.reference? [.enactedinitial,.amendedlater]
+    (fun k _ => if k == key then some (1,"1","authorityorganizehirestaffandencouragetrainstaff")
+      else if k == fixture.key `reporting then some (1,"2","authorityreportsstafftrain")
+      else if k == fixture.key `precondition then some (1,"3","trainisrequired")
+      else if k == fixture.key `unresolved then some (1,"4","authorityorganizehirestaff") else none)
+  let s ← (db.atEdition key e).toOption
+  let organize ← field s `duties.organize
+  let encourage ← field s `duties.encourage
+  let hiring ← field s `duties.hiring
+  let training ← field s `duties.training
+  let hire ← field s `duties.hire
+  let train ← field s `duties.train
+  let staff ← field s `duties.staff
+  let trainees ← field s `duties.trainees
+  let whole1 ← (organize.wholeClausalArgument .xcomp).toOption
+  let whole2 ← (encourage.wholeClausalArgument .xcomp).toOption
+  let [inner1] ← (organize.embeddedComplement .xcomp).toOption | none
+  let [inner2] ← (encourage.embeddedComplement .xcomp).toOption | none
+  guard (whole1.occurrence == hiring.id && whole2.occurrence == training.id &&
+    whole1.identity == oid "whole.hiring" && whole2.identity == oid "whole.training" &&
+    whole1.occurrence != whole2.occurrence && inner1.clause.id == hiring.id && inner2.clause.id == training.id &&
+    inner1.predicate.id == hire.id && inner2.predicate.id == train.id &&
+    inner1.object.map (·.id) == some staff.id && inner2.object.map (·.id) == some trainees.id &&
+    staff.objectId.toOption == trainees.objectId.toOption && staff.id != trainees.id &&
+    whole1.occurrence != staff.id && whole2.occurrence != trainees.id)
+  let report ← (db.atEdition (fixture.key `reporting) e).toOption
+  let reportVerb ← field report `reporting.reports
+  let contents ← field report `reporting.contents
+  let reporting ← (reportVerb.wholeClausalArgument .ccomp).toOption
+  guard (reporting.occurrence == contents.id && reporting.identity == oid "whole.contents")
+  let subjectScope ← (db.atEdition (fixture.key `precondition) e).toOption
+  let pre ← field subjectScope `precondition
+  let [copula] ← pre.copularPredications.toOption | none
+  let conduct ← copula.subject
+  guard (conduct.id == (← field subjectScope `precondition.conduct).id &&
+    conduct.objectId.toOption == some (oid "whole.conduct") &&
+    conduct.node.row.grammar.dependency == some .csubj &&
+    conduct.id != (← field subjectScope `precondition.train).id)
+  let missing ← (db.atEdition (fixture.key `unresolved) e).toOption
+  let v ← field missing `unresolved.organize
+  guard ((v.wholeClausalArgument .xcomp).toOption.isNone)
+  let a ← (organize.predicateContentFor none).toOption
+  let b ← (encourage.predicateContentFor none).toOption
+  let [first] ← (a.participationDemands (0 : Nat)).toOption | none
+  let [second] ← (b.participationDemands (0 : Nat)).toOption | none
+  let .participation p := first.role | none
+  let .participation q := second.role | none
+  guard (p.target == whole1 && q.target == whole2 && p.clausalRole == some .xcomp &&
+    q.clausalRole == some .xcomp && p.predicate.identity == some (oid "whole.organize") &&
+    q.predicate.identity == some (oid "whole.encourage") &&
+    p.subject.occurrence == (← field s `duties.authority).id && p.subject == q.subject)
+  let statuses := [FactStatus.established,.negated,.undetermined]
+  guard (statuses.all fun f => statuses.all fun g =>
+    let facts : Observations Nat := [(first,f),(second,g)]
+    (first.qualifiedParticipationReport .established (oid "whole.authority") facts).any (fun r =>
+      r.applicability.and r.observed == f) &&
+    (second.qualifiedParticipationReport .established (oid "whole.authority") facts).any (fun r =>
+      r.applicability.and r.observed == g))
+  let facts : Observations Nat := [(first,.established),(second,.established)]
+  guard ([first,second].all fun k =>
+    (k.qualifiedParticipationReport .established (oid "whole.wrong") facts).any
+      (fun r => r.applicability.and r.observed == .negated))
+  let changed ← selectedEdit s (fun i row => if i == training.id then
+    {row with grammar.dependency := some .advcl} else row)
+  let bad ← (changed.atEdition key e).toOption
+  let badVerb ← field bad `duties.encourage
+  guard ((badVerb.wholeClausalArgument .xcomp).toOption.isNone &&
+    ((badVerb.predicateContentFor none).toOption.bind (fun f => (f.participationDemands (0 : Nat)).toOption)).isNone)
+  return true).getD false
+#guard articleOrdinals.editions.all check
 end NativeWholeClausalArguments
 
 namespace NativeModifierParticle
-open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.LegalModel
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static NativePredicationStatic CnLaw.Objects CnLaw.LegalModel
 edition_family for registered "native-modifier-particle" titled "Marked particle and actual lexical modifier" where
   enacted ("initial",20260101)
   amended ("later",20270101)
 formalized_article fixture retained_from .enactedinitial where
-  | S marked source 1 "1" model frame
+  | S marked source 1 "1"
     | NOUN "authority" .nsubj => model authority : ObjectId := ⟨"fixture.marker.authority"⟩ => { explanation := "Actual actor." }
     | VERB "requires" => model requires : ObjectId := ⟨"fixture.marker.requires"⟩ => { explanation := "Main predicate." }
     | NOUN "filing" .obj => model filing : ObjectId := ⟨"fixture.marker.filing"⟩ => { explanation := "Actual object." }
     | VERB .adjunction .advcl
-      | PART "to" .mark, { explanation := "Only infinitival marking.", value := .fromSyntax }
+      | PART "to" .mark, { explanation := "Only infinitival marking." }
       | VERB "act" => model act : ObjectId := ⟨"fixture.marker.act"⟩ => { explanation := "The actual lexical modifier." }
-  | S compound source 1 "2" model frame
+  | S compound source 1 "2"
     | NOUN "authority" .nsubj => model authority := marked.authority => { explanation := "Actual actor." }
     | VERB "requires" => model requires := marked.requires => { explanation := "Main predicate." }
     | NOUN "filing" .obj => model filing := marked.filing => { explanation := "Actual object." }
     | VERB .adjunction .advcl
-      | PART "to" .mark, { explanation := "Only infinitival marking.", value := .fromSyntax }
+      | PART "to" .mark, { explanation := "Only infinitival marking." }
       | VERB "act" => model act := marked.act => { explanation := "First real lexical operand." }
       | CCONJ "and"
       | VERB "report" .conj => model report : ObjectId := ⟨"fixture.marker.report"⟩ => { explanation := "Second real lexical operand, not a marker." }
 
-#guard [Edition.enactedinitial,Edition.amendedlater].all fun edition =>
-  (marked.frame.queryAt edition).any fun q =>
-    (q.value.argumentAt? .advcl).any fun argument =>
-      argument.bindings.any (fun bound =>
-        bound.value == some marked.act && bound.source == argument.source * ⟨[1]⟩)
-#guard (compound.frame.argumentAt? .advcl).any (fun argument => argument.bindings.isEmpty)
-
-#guard
-  let q := marked.frame.query
-  let wrong : ClauseTree ReviewTypeBinding := q.tree.fold fun label children =>
-    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
-    if label.cat.linguistic == some (.lex .PART) then node.withDependency .obj else node
-  q.tree.components.map (·.text) == wrong.components.map (·.text) &&
-    (wrong.predicateFrameFor? ``marked.frame).any (fun frame =>
-      (frame.argumentAt? .advcl).any (fun argument => argument.bindings.isEmpty))
+private def check (e : Edition) : Bool := (show Option Bool from do
+  let key := fixture.key `marked
+  let db ← archive [fixture] editionFamily.reference? [.enactedinitial,.amendedlater]
+    (fun k _ => if k == key then some (1,"1","authorityrequiresfilingtoact")
+      else if k == fixture.key `compound then some (1,"2","authorityrequiresfilingtoactandreport") else none)
+  let s ← (db.atEdition key e).toOption
+  let root ← field s `marked
+  let scope ← root.role .advcl
+  let [single] ← scope.markedVerbalModifier.toOption | none
+  guard (single.predicate.id == (← field s `marked.act).id &&
+    single.predicate.actionIdentity.toOption == some (oid "marker.act") &&
+    some single.predicate.id == ((← scope.children)[1]?).map (·.id) && single.subject.isNone)
+  let other ← (db.atEdition (fixture.key `compound) e).toOption
+  let host ← field other `compound
+  let multi ← host.role .advcl
+  let [first,second] ← multi.markedVerbalModifier.toOption | none
+  guard (first.predicate.id == (← field other `compound.act).id &&
+    second.predicate.id == (← field other `compound.report).id &&
+    first.predicate.id != second.predicate.id)
+  let marker ← scope.role .mark
+  let changed ← selectedEdit s (fun i row => if i == marker.id then
+    {row with grammar.dependency := some .obj} else row)
+  let bad ← (changed.atEdition key e).toOption
+  let altered ← field bad `marked
+  let a ← altered.role .advcl
+  guard (a.markedVerbalModifier.toOption.isNone)
+  return true).getD false
+#guard articleOrdinals.editions.all check
 end NativeModifierParticle

@@ -580,7 +580,7 @@ theorem active (p : Procedure s) [DecidableEq T] (event : T) (person : ObjectId)
     (scope eligible occurrence : FactStatus) (facts : Observations T) :
     (p.rule event person scope eligible occurrence).activeStatus facts =
       scope.and (eligible.and (occurrence.and (p.plan.evaluate fun field =>
-        (((p.demands event person).lookup field).map (·.read facts)).getD .undetermined))) := by
+        (((p.demands event person).lookup field).map (·.readCondition facts)).getD .undetermined))) := by
   exact FactStatus.and_established _
 
 end Procedure
@@ -589,6 +589,19 @@ end Procedure
 performed the conduct. The observations are keyed at its actual source. -/
 def Cursor.objectOccurrence (c : Cursor s) : Except Failure SourceObjectOccurrence := do
   return ⟨c.id,← c.objectId⟩
+
+/-- Read a lexical manner only at the actual predicate's direct source
+scope; ADJ and ADV may both carry an overt adverbial role. Preserve the
+same source edge for nominal, conduct and ordinary predicates. -/
+private def Cursor.lexicalMannerEdges (predicate : Cursor s) (allowPhrasal := false) :
+    Except Failure (List SourceQualificationOccurrence) := do
+  let some parent := predicate.parent? | throw .wrongSource
+  let some parts := parent.children | throw .invalidTree
+  let manners := parts.filter (·.node.row.grammar.dependency == some .advmod)
+  unless allowPhrasal || manners.all (fun c => !c.node.row.grammar.adjunction) do throw .wrongSource
+  (manners.filter (fun c => !c.node.row.grammar.adjunction)).mapM fun c => do
+    unless c.node.children.isEmpty && [.lex .ADV,.lex .ADJ].contains c.node.row.grammar.category do throw .wrongSource
+    return ⟨predicate.id,c.id,.advmod,← c.objectOccurrence,none⟩
 
 /-- A condition is not another nominal relation facet. This private view
 is produced only by the selected beneficiary scope compiler, after its
@@ -625,6 +638,19 @@ structure PreparedNominalRelative (s : Selected db key) (Identity : Type) where
   attachment : Cursor s
   frame : EmbeddedPredication s
 
+/-- A subjectless intransitive relative can qualify its actual nominal
+class by its lexical action and manner. No actor or patient is inferred
+from the host; transitive and other relative observations retain their
+own existing evidence path. -/
+private def PreparedNominalRelative.membershipEdges (p : PreparedNominalRelative s ObjectId) :
+    Except Failure (List SourceQualificationOccurrence) := do
+  let frame := p.frame
+  unless frame.subject.isNone && frame.object.isNone && frame.modifiers.isEmpty &&
+      frame.obliques.isEmpty do throw .wrongSource
+  let action ← frame.predicate.objectOccurrence
+  let manner ← frame.predicate.lexicalMannerEdges
+  return ⟨p.governor.occurrence,p.attachment.id,.acl,action,none⟩ :: manner
+
 structure PreparedNominalQualifications (s : Selected db key) (Identity : Type) where
   nominal : List (SourceQualificationOccurrence Identity)
   relative : List (PreparedNominalRelative s Identity)
@@ -652,6 +678,10 @@ private def nominalQualificationEdgesUsing {α : Type}
       unless !frames.isEmpty do throw .missingEvidence
       return ⟨[],frames.map (fun p => ⟨actual,c,p⟩)⟩
     unless [UD.DepRel.nmod,.amod,.compound].contains relation do throw .wrongSource
+    -- Clausal modifiers are not nominal modifiers with a differently named
+    -- edge. A verbal/sentential nmod would erase the embedded predicate.
+    if relation == .nmod && [.S,.lex .VERB].contains c.node.row.grammar.category then
+      throw .wrongSource
     let nominal ← if c.node.row.grammar.category == .lex .ADP then do
       unless c.node.row.grammar.adjunction && relation == .nmod do throw .wrongSource
       let some (_,body) := c.adposition .obl | throw .wrongSource
@@ -840,10 +870,25 @@ private def ConditionInput.observationDemand (input : ConditionInput s)
       other.owner.id == attachment.id && other.owner.id != owner.id &&
         other.owner.node.row.grammar.dependency == some .acl &&
         attachment.node.start ≤ other.binding.id && other.binding.id ≤ attachment.id
-    let qualifications ← (attachments.filter (fun child => !independentlyBound child)).mapM fun child =>
-      nominalQualificationEdges (child.id-child.node.start+1) head.id child
-    return ⟨site,owner.id,event,.qualifiedMembership person category qualifications.flatten⟩
+    let prepared ← (attachments.filter (fun child => !independentlyBound child)).mapM fun child =>
+      nominalQualificationEdgesUsing Cursor.objectOccurrence (child.id-child.node.start+1) head.id child
+    let all := PreparedNominalQualifications.combine prepared
+    unless all.nominal.all (fun edge => edge.referring.isNone) do throw .missingEvidence
+    let relative ← all.relative.mapM PreparedNominalRelative.membershipEdges
+    return ⟨site,owner.id,event,.qualifiedMembership person category (all.nominal ++ relative.flatten)⟩
   throw .wrongSource
+
+/-- All holder-bound conduct observations use the actual lexical action,
+concrete person, target and nominal/manner edges. Normative force stays
+independent of whether the event happened. -/
+private def conductDemandUsing (predicate : Cursor s) (target : SourceObjectOccurrence)
+    (qualifications : List SourceQualificationOccurrence) (event : T) (person : ObjectId) :
+    Except Failure (FactKey T) := do
+  let action ← predicate.objectId
+  let role := match qualifications with
+    | [] => FactRole.relation person action target.identity
+    | _ => FactRole.qualifiedCondition person ⟨predicate.id,some action⟩ target qualifications
+  return ⟨s.record.site,predicate.id,event,role⟩
 
 /-- A single direct ascribed object retains its actual action and all
 nominal qualifications. An observed action is not part of eligibility. -/
@@ -852,19 +897,41 @@ def AscribedAction.conductDemand (a : AscribedAction s) (event : T) (person : Ob
   unless a.subject.isNone && a.modifiers.isEmpty do throw .wrongSource
   let some obj := a.object | throw .missingEvidence
   let (target,nominal) ← obj.qualifiedConditionObject
-  let some parent := a.predicate.parent? | throw .wrongSource
-  let some parts := parent.children | throw .invalidTree
-  let manner ← (parts.filter fun part => part.node.row.grammar.dependency == some .advmod).mapM fun part => do
-    unless part.node.children.isEmpty && !part.node.row.grammar.adjunction &&
-        part.node.row.grammar.category == .lex .ADV do throw .wrongSource
-    let member ← part.objectOccurrence
-    pure (⟨a.predicate.id, part.id, .advmod, member, none⟩ : SourceQualificationOccurrence)
+  let manner ← a.predicate.lexicalMannerEdges
   let qualifications := nominal ++ manner
-  let action ← a.predicate.objectId
-  let role := match qualifications with
-    | [] => FactRole.relation person action target.identity
-    | _ => FactRole.qualifiedCondition person ⟨a.predicate.id,some action⟩ target qualifications
-  return ⟨s.record.site,a.predicate.id,event,role⟩
+  conductDemandUsing a.predicate target qualifications event person
+
+/-- The explicitly declared predicative nominal reading distinguishes a
+conduct carrier (with its own modal force) from an ordinary object whose
+relative clause is merely a qualification. -/
+structure NominalConduct (s : Selected db key) where
+  private mk ::
+  carrier : Cursor s
+  holder : Cursor s
+  marker : Cursor s
+  modal : Cursor s
+  action : EmbeddedPredication s
+
+def PredicateContent.nominalConduct (frame : PredicateContent s) : Except Failure (NominalConduct s) := do
+  let some holder := frame.subject | throw .missingField
+  let some modal := frame.modal | throw .missingField
+  unless modal.modality == some .duty || modal.modality == some .prohibition do throw .wrongSource
+  unless frame.distributed.isEmpty && frame.obliques.isEmpty do throw .missingEvidence
+  let some object := frame.object | throw .missingField
+  let (marker,attachments) ← object.nominalStructure
+  let content ← marker.semanticMeaning (fun m => match m with | .predicativeContent c => some c | _ => none)
+  unless content == .conduct do throw .wrongSource
+  let [relative] := attachments | throw .conflict
+  let [action] ← relative.relativePredications | throw .conflict
+  unless action.subject.isNone && action.modifiers.isEmpty && action.obliques.isEmpty do throw .wrongSource
+  return ⟨frame.predicate,holder,marker,modal,action⟩
+
+def NominalConduct.conductDemand (projection : NominalConduct s) (event : T) (person : ObjectId) : Except Failure (FactKey T) := do
+  let some object := projection.action.object | throw .missingEvidence
+  let (target,qualifications) ← object.qualifiedConditionObject
+  let manner ← projection.action.predicate.lexicalMannerEdges
+  conductDemandUsing projection.action.predicate target (qualifications ++ manner) event person
+
 
 /-- Read the actual marked group branch. The compiler already projects an
 explicit grouped observation to the named head; it does not observe objects
@@ -1038,28 +1105,37 @@ def AscribedAction.intransitiveConduct (a : AscribedAction s) (event : T)
   unless a.subject.isNone && a.object.isNone && a.modifiers.isEmpty do throw .wrongSource
   return ⟨s.record.site,a.predicate.id,event,.performance person (← a.predicate.objectId) (.object person)⟩
 
-private def Cursor.obliqueOccurrence (c : Cursor s) : Except Failure SourceObliqueOccurrence := do
+private def Cursor.obliqueOccurrence (c : Cursor s) (strict : Bool := false) : Except Failure SourceObliqueOccurrence := do
   let g := c.node.row.grammar
   unless g.dependency == some .obl do throw .wrongSource
   let (prep,body) ← if g.adjunction then do
     let some (prep,body) := c.adposition .obl | throw .wrongSource
     pure (some prep.id,body)
   else pure (none,c)
+  let readHead := fun (member : Cursor s) => do
+    let selected ← if strict then do
+      let (head,qualifiers) ← member.nominalStructure
+      unless qualifiers.isEmpty do throw Failure.missingEvidence
+      pure head
+    else member.nominalHead
+    selected.objectOccurrence
   let members ← if let some group := body.projectedGroup then do
       unless group.modifiers.isEmpty do throw .missingEvidence
-      group.members.mapM fun m => do (← m.nominalHead).objectOccurrence
-    else pure [← (← body.nominalHead).objectOccurrence]
+      group.members.mapM readHead
+    else pure [← readHead body]
   unless !members.isEmpty do throw .missingEvidence
   return ⟨c.id,prep,members⟩
 
 /-- Project one embedded clause with one reader for its actual nominal
 arguments. Both the ordinary and qualified view share this construction. -/
-private def EmbeddedPredication.sourceOccurrenceUsing (p : EmbeddedPredication s)
-    (nominal : Cursor s → Except Failure (SourceObjectOccurrence × List SourceQualificationOccurrence)) :
+private def sourceClauseUsing (clause : Nat) (predicate : Cursor s)
+    (subject object : Option (Cursor s)) (obliques : List (Cursor s))
+    (nominal : Cursor s → Except Failure (SourceObjectOccurrence × List SourceQualificationOccurrence))
+    (strictObliques : Bool := false) :
     Except Failure (SourceClauseOccurrence × List SourceQualificationOccurrence × List SourceQualificationOccurrence) := do
-  let subject ← p.subject.mapM nominal
-  let object ← p.object.mapM nominal
-  let siblings := (p.predicate.parent?.bind Cursor.children).getD []
+  let subject ← subject.mapM nominal
+  let object ← object.mapM nominal
+  let siblings := (predicate.parent?.bind Cursor.children).getD []
   let negatives := siblings.filter fun marker => marker.node.children.isEmpty &&
     marker.node.row.grammar.dependency == some .advmod && !marker.node.row.grammar.adjunction &&
     (marker.node.row.value.getD []).any (fun binding => binding.meaning == some (.operation .negation))
@@ -1067,9 +1143,26 @@ private def EmbeddedPredication.sourceOccurrenceUsing (p : EmbeddedPredication s
     | [] => pure none
     | [marker] => pure (some marker.id)
     | _ => throw .conflict
-  let source : SourceClauseOccurrence := ⟨p.clause.id,← p.predicate.predicateOccurrence,
-    subject.map Prod.fst,object.map Prod.fst,← p.obliques.mapM Cursor.obliqueOccurrence,negation⟩
+  let source : SourceClauseOccurrence := ⟨clause,← predicate.predicateOccurrence,
+    subject.map Prod.fst,object.map Prod.fst,← obliques.mapM (fun c => c.obliqueOccurrence strictObliques),negation⟩
   return (source,(subject.map Prod.snd).getD [],(object.map Prod.snd).getD [])
+
+private def EmbeddedPredication.sourceOccurrenceUsing (p : EmbeddedPredication s)
+    (nominal : Cursor s → Except Failure (SourceObjectOccurrence × List SourceQualificationOccurrence)) :
+    Except Failure (SourceClauseOccurrence × List SourceQualificationOccurrence × List SourceQualificationOccurrence) :=
+  sourceClauseUsing p.clause.id p.predicate p.subject p.object p.obliques nominal
+
+/-- A named condition may be the governing predicate itself, with a real
+oblique rather than a direct object. Share the existing clause occurrence
+and exact nominal-edge projection; retain the actual source role. -/
+def Cursor.clauseObservationDemand (owner : Cursor s) (event : T) : Except Failure (FactKey T) := do
+  let frame ← owner.owningPredicateContent
+  unless frame.distributed.all (fun c => frame.obliques.any (·.id == c.id)) do throw .missingEvidence
+  -- Strict projection rejects unrepresented nominal oblique qualifications
+  -- while reading the actual oblique members once.
+  let (clause,subjectQualifications,objectQualifications) ← sourceClauseUsing owner.id frame.predicate
+    frame.subject frame.object frame.obliques Cursor.qualifiedConditionObject true
+  return ⟨s.record.site,frame.predicate.id,event,.clauseObservation clause subjectQualifications objectQualifications⟩
 
 def EmbeddedPredication.sourceOccurrence (p : EmbeddedPredication s) :
     Except Failure SourceClauseOccurrence := do
@@ -1165,12 +1258,7 @@ def Cursor.causalQualificationDemand (holder : Cursor s) (event : T) :
 predication; these are separate from the nominal target qualifiers. -/
 private def Predication.mannerOccurrences (frame : Predication s) :
     Except Failure (List SourceObjectOccurrence) := do
-  let some host := frame.predicate.parent? | throw .wrongSource
-  let some parts := host.children | throw .invalidTree
-  (parts.filter fun c => c.node.row.grammar.dependency == some .advmod &&
-      !c.node.row.grammar.adjunction).mapM fun c => do
-    unless c.node.children.isEmpty && c.node.row.grammar.category == .lex .ADV do throw .wrongSource
-    c.objectOccurrence
+  return (← frame.predicate.lexicalMannerEdges true).map (·.member)
 
 /-- Read an actual role on the constituent itself, not a role inherited
 from its lexical head or an unrelated descendant. -/
@@ -1338,6 +1426,39 @@ def Predication.participationDemands (frame : Predication s) (event : T)
   unless frame.distributed.isEmpty do throw .missingEvidence
   return (← (← frame.targets).mapM (fun target => target.participationUsing op actors event beneficiary manners none themes)).flatten
 
+/-- A whole identity must be stated on the clause itself. The ordinary
+nominal/lexical head projection is intentionally not an identity fallback
+for a complete event. An explicit source alias or exported reference is
+allowed, but a descendant projection alone is not. -/
+private def Cursor.explicitClausalIdentity (clause : Cursor s) :
+    Except Failure SourceObjectOccurrence := do
+  let actual := clause.node.row
+  unless actual.value.isSome || actual.grammar.references.any (fun link => match link with
+    | .alias .. | .exported _ => true
+    | _ => false) do throw .missingEvidence
+  clause.objectOccurrence
+
+/-- The identity of a real clausal argument is carried by the actual
+clause. An inner lexical action or object cannot stand for it. -/
+def Cursor.wholeClausalArgument (verb : Cursor s) (role : UD.DepRel) :
+    Except Failure SourceObjectOccurrence := do
+  let frames ← verb.embeddedComplement role
+  let some first := frames.head? | throw .missingField
+  unless frames.all (fun f => f.clause.id == first.clause.id) do throw .conflict
+  first.clause.explicitClausalIdentity
+
+private def PredicateContent.wholeClausalParticipation (frame : PredicateContent s)
+    (role : UD.DepRel) (event : T) (beneficiary : Option ObjectId) :
+    Except Failure (List (FactKey T)) := do
+  unless frame.object.isNone && frame.distributed.isEmpty && frame.obliques.isEmpty do throw .wrongSource
+  let actual ← frame.predicate.wholeClausalArgument role
+  let some actor := frame.subject | throw .missingEvidence
+  let actors ← actor.nominalGroupQualifications
+  let op ← frame.predicate.predicateOccurrence
+  return actors.map fun (subject,qualifications) => ⟨s.record.site,actual.occurrence,event,.participation {
+    predicate := op, subject, participant := subject, role := .grammaticalSubject,
+    target := actual, nominalQualifications := qualifications, beneficiary, clausalRole := some role }⟩
+
 /-- Common evidence entry for an ordinary transitive predicate or for
 one explicitly bound patient of a clausal complement. The actual matrix
 operation, actor category, embedded subject and each alternative content
@@ -1346,6 +1467,13 @@ def PredicateContent.participationDemands (frame : PredicateContent s) (event : 
     (beneficiary : Option ObjectId := none) : Except Failure (List (FactKey T)) := do
   if frame.object.isSome then
     return ← (← frame.transitive).participationDemands event beneficiary
+  let some parent := frame.predicate.parent? | throw .wrongSource
+  let whole := [UD.DepRel.ccomp,.xcomp].filter fun role =>
+    (parent.role role).any (fun clause => clause.explicitClausalIdentity.toOption.isSome)
+  match whole with
+  | [role] => return ← frame.wholeClausalParticipation role event beneficiary
+  | [] => pure ()
+  | _ => throw .conflict
   unless frame.distributed.isEmpty && frame.obliques.isEmpty && frame.modal.isSome do throw .missingEvidence
   let some actor := frame.subject | throw .missingEvidence
   let actors ← actor.nominalGroupQualifications
@@ -1468,8 +1596,8 @@ def Predication.prepareQualifiedProvisionMembers (frame : Predication s) (event 
     throw .wrongSource
   unless localPlan.isNone && shared.isNone do throw .wrongSource
   let [scope] := frame.distributed | throw .missingEvidence
-  let some (marker,_) := scope.adposition .obl | throw .wrongSource
-  unless marker.binding.bind (·.meaning) == some (.legalBasis .sourceRequired) do throw .wrongSource
+  let source ← scope.statutorySource
+  unless source.provision.isSome do throw .missingEvidence
   let targets ← frame.targets
   let mut members := []
   for target in targets do

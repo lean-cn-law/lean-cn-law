@@ -1,9 +1,9 @@
-import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
+import CnLaw.Kernel.Syntax.Tree.Qualification
 import CnLaw.Kernel.Syntax.Article
 import CnLaw.Kernel.Syntax.Source.EditionRegistry
 
 namespace PredicativeNominalConduct
-open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.LegalModel CnLaw.Organization
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.LegalModel CnLaw.Organization
 edition_family for registered "predicative-nominal-conduct" titled "Independent conduct and qualification" where
   enacted ("initial", 20260101)
 formalized_article fixture retained_from .enactedinitial where
@@ -22,7 +22,7 @@ formalized_article fixture retained_from .enactedinitial where
       | PUNCT ";"
       | VERB .conj as forbidden
         | AUX "must not" .aux => model banKind : NKind := .prohibition => { explanation := "Independent prohibition." }
-        | VERB "engage", { explanation := "Grammatical conduct carrier." }
+        | VERB "engage" as carrier, { explanation := "Grammatical conduct carrier." }
         | NOUN .obj
           | NOUN "conduct" => model conductContent : PredicativeNominalContent := .conduct => { explanation := "Its actual predicate is the prohibited conduct." }
           | VERB .adjunction .acl
@@ -38,49 +38,96 @@ formalized_article fixture retained_from .enactedinitial where
             | NOUN "records" .obj => model containedRecords := norms.records => { explanation := "Contained object." }
 
 private def person : ObjectId := ⟨"fixture.person"⟩
-private def facts (holder positive negative : FactStatus) : NormativeMemberCase QualifiedNominalEvidence :=
-  ⟨.established, ⟨person,fun _ _ => .undetermined,
-    fun p a q => if p == person && a == norms.actor && q == norms.licensed then holder else .undetermined⟩,
-   .dependency .obj, fun modality frame member =>
-     if member.value != some norms.records then .undetermined
-     else if modality.value == .duty && frame.predicate == some norms.protect then positive
-     else if modality.value == .prohibition && frame.predicate == some norms.disclose then negative
-     else .undetermined⟩
+private def registry48 : Option (Registry Edition) := do
+  let key := fixture.key `norms
+  let pin := fun (k : ProvisionId) (e : Edition) => do
+    guard (k == key)
+    let ref ← editionFamily.reference? e
+    return (⟨key,⟨"fixture","conduct-digest",1,[1]⟩,.paragraph "1",
+      LawSource.SourceText.inEdition ref 1 "1" "licensedoperatorhasdutysafeguardrecords;must notengageconductdiscloserecords;preservedocumentscontainingrecords"⟩ : Site)
+  (registry editionFamily.reference? (fun k ref => do
+    let e ← articleOrdinals.editions.find? (fun e => editionFamily.reference? e == some ref)
+    pin k e) pin [fixture]).toOption
 
-#guard (norms.syntax.normativeFrameFor? ``norms.ordinary).any (fun norm =>
-  norm.positions.map (·.modality.value) == [.duty] &&
-  norm.positions.all (fun pos => pos.contents.map (·.source) == [norm.governing.source]) &&
-  norm.qualifyingPredications.any (fun q => q.predicate.predicate == some norms.containsRecords))
+private def requirements {db : Registry Edition} {key : ProvisionId} (s : Selected db key) :
+    Option (FactKey Nat × FactKey Nat × FactKey Nat) := do
+  let root ← (query s `norms).toOption
+  let required ← (query s `norms.required).toOption
+  let protect ← (query s `norms.protect).toOption
+  let records ← (query s `norms.records).toOption
+  let a ← (root.cursor.ascribedActionAt required.cursor protect.cursor).toOption
+  let holder := a.position.holder
+  let (holderClass,qualifiers) ← holder.qualifiedConditionObject.toOption
+  let target ← a.object
+  let actual ← target.objectOccurrence.toOption
+  guard (a.position.kind == .duty && actual.occurrence == records.id && actual.identity == (⟨"fixture.records"⟩ : ObjectId) &&
+    holderClass.identity == (⟨"fixture.actor"⟩ : ObjectId) && qualifiers.map (·.member.identity) == [⟨"fixture.licensed"⟩])
+  let duty ← (a.conductDemand (0 : Nat) person).toOption
+  let carrier ← (query s `norms.carrier).toOption
+  let banFrame ← (carrier.cursor.predicateContentFor none).toOption
+  let projection ← banFrame.nominalConduct.toOption
+  let disclose ← (query s `norms.disclose).toOption
+  let marker ← (query s `norms.conductContent).toOption
+  let sameRecords ← (query s `norms.sameRecords).toOption
+  let target ← projection.action.object
+  let op ← target.objectOccurrence.toOption
+  guard (projection.modal.modality == some .prohibition && projection.holder.id == holder.id &&
+    projection.marker.id == marker.id && projection.action.predicate.id == disclose.id && op.occurrence == sameRecords.id &&
+    op.occurrence != actual.occurrence && op.identity == actual.identity)
+  let ban ← (projection.conductDemand (0 : Nat) person).toOption
+  let holderKey : FactKey Nat := ⟨s.record.site,holder.id,0,.qualifiedMembership person holderClass qualifiers⟩
+  let .relation dutyPerson action dutyTarget := duty.role | none
+  let .relation banPerson banAct banTarget := ban.role | none
+  guard (dutyPerson == person && banPerson == person && action == (⟨"fixture.protect"⟩ : ObjectId) && banAct == (⟨"fixture.disclose"⟩ : ObjectId) &&
+    dutyTarget == actual.identity && banTarget == actual.identity && duty.occurrence == protect.id && ban.occurrence == disclose.id)
+  return (holderKey,duty,ban)
 
-#guard [FactStatus.established,.negated,.undetermined].all fun h =>
-  [FactStatus.established,.negated,.undetermined].all fun a =>
-  [FactStatus.established,.negated,.undetermined].all fun b =>
-    (norms.required.query.evaluate (facts h a b)).toOption.any (fun (status, positions) =>
-      status == h && positions.map (fun (kind, contents) => (kind,contents.flatten.map (·.status))) == [(.duty,[a])]) &&
-    (norms.forbidden.query.evaluate (facts h a b)).toOption.any (fun (status, positions) =>
-      status == h && positions.map (fun (kind, contents) => (kind,contents.flatten.map (·.status))) == [(.prohibition,[b])])
+private def states := [FactStatus.established,.negated,.undetermined]
+#guard (show Option Bool from do
+  let db ← registry48
+  let s ← (db.atEdition (fixture.key `norms) .enactedinitial).toOption
+  let ordinary ← (query s `norms.ordinaryDuty).toOption
+  let containing ← (query s `norms.containsRecords).toOption
+  let document ← (query s `norms.documents).toOption
+  let records ← (query s `norms.containedRecords).toOption
+  let p ← ordinary.cursor.predication.toOption
+  let content ← (ordinary.cursor.predicateContentFor none).toOption
+  let [demand] ← (p.participationDemands (0 : Nat)).toOption | none
+  let .participation actual := demand.role | none
+  let [relative] := actual.relative | none
+  return p.modality == some .duty && content.nominalConduct.toOption.isNone &&
+    actual.predicate.occurrence == ordinary.id && actual.target.occurrence == document.id &&
+    relative.actual.predicate.occurrence == containing.id && relative.actual.predicate.identity == some ⟨"fixture.containsRecords"⟩ &&
+    relative.actual.object.any (·.occurrence == records.id) && actual.predicate.occurrence != relative.actual.predicate.occurrence).getD false
 
--- Mutating only the semantic marker must not retain a stale query.
-#guard
-  let original := norms.syntax
-  let key : Lean.Name := ``norms.conductContent
-  let changed : ClauseTree ReviewTypeBinding := original.fold fun label children =>
-    let updated := if label.cat.fields.contains key then
-      match label with
-      | .terminal cat tok => .terminal { cat with payloads := cat.payloads.map fun payload =>
-          if payload.declaration == (some key) then { payload with meaning := none } else payload } tok
-      | _ => label
-    else label
-    RoseTree.node updated children
-  original.components.map (·.text) == changed.components.map (·.text) &&
-    (({ norms.forbidden.query with originCertificate := none, tree := changed }).evaluate (facts .established .established .negated)).toOption.isNone
+#guard (show Option Bool from do
+  let db ← registry48
+  let s ← (db.atEdition (fixture.key `norms) .enactedinitial).toOption
+  let (holder,required,forbidden) ← requirements s
+  guard (required.occurrence != forbidden.occurrence)
+  return states.all fun h => states.all fun a => states.all fun b =>
+    let observations := [(holder,h),(required,a),(forbidden,b)]
+    holder.read observations == h && required.read observations == a && forbidden.read observations == b &&
+    required.read [(forbidden,b)] == .undetermined && forbidden.read [(required,a)] == .undetermined).getD false
 
--- A wrong source occurrence / relation cannot borrow the other normative content.
-#guard
-  let original := norms.syntax
-  let changed : ClauseTree ReviewTypeBinding := original.fold fun label children =>
-    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
-    if label.cat.fields.contains ``norms.disclose then node.withDependency .obj else node
-  original.components.map (·.text) == changed.components.map (·.text) &&
-    (({ norms.forbidden.query with originCertificate := none, tree := changed }).evaluate (facts .established .established .negated)).toOption.isNone
+-- Same quotation, independently selected changed grammar. The original
+-- selected evidence refuses the changed source; even a separately certified
+-- changed source cannot substitute an unmarked qualifier as legal conduct.
+private def wrong (field : Lean.Name) (change : Row Label Bindings → Row Label Bindings) : Bool := (show Option Bool from do
+  let db ← registry48
+  let key := fixture.key `norms
+  let s ← (db.atEdition key .enactedinitial).toOption
+  let target ← (query s field).toOption
+  let rows := s.record.tree.rows.set target.id (change target.node.row)
+  let tree ← certify rows
+  guard (tree.index.text == s.record.tree.index.text && rows != s.record.tree.rows && !validate s s.record.site rows)
+  let changed : Registry Edition := {db with record := fun k e => if k == key && e == .enactedinitial then .ok ⟨s.record.site,tree⟩ else db.record k e}
+  let selected ← (changed.atEdition key .enactedinitial).toOption
+  guard (validate selected s.record.site rows)
+  let carrier ← (query selected `norms.carrier).toOption
+  return (match carrier.cursor.predicateContentFor none with
+    | .error _ => true
+    | .ok frame => frame.nominalConduct.toOption.isNone) && (requirements selected).isNone).getD false
+#guard wrong `norms.conductContent (fun row => {row with value := row.value.map (List.map fun b => {b with meaning := none})})
+#guard wrong `norms.disclose (fun row => {row with grammar := {row.grammar with dependency := some .obj}})
 end PredicativeNominalConduct
