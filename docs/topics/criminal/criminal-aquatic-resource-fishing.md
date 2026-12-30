@@ -17,8 +17,10 @@
 
 ## 算例与边界
 
-- 三要件合取 + 择一行为：违反法规、任一捕捞情形与情节严重均具备 → 成立；违反法规或情节严重否定 → 否定；违反法规成立但禁渔区、禁渔期与禁用工具方法均否定 → 否定；违反法规成立、情节严重未定 → 未定。
+- 违反法规、至少一种捕捞情形和情节严重均成立，结果为成立。违反法规或情节严重被否定，或者三种捕捞情形均被否定，结果为否定。其余组合未定。例如违反法规成立、情节严重未定时，若三种捕捞情形均被否定，结果仍为否定。若其中一项成立，结果为未定。
 - 月数边界：5 个月否定、6 与 36 个月成立、37 个月否定。
+
+月数输入只适用于已知拟判月数的第340条有期徒刑。第45条但书涉及的第50条死缓减刑、第69条数罪并罚不进入本项核验。月数未查明时也不应填入 0。例如，已知拟判 5 个月或 37 个月，核验结果为超出范围。
 
 ## 待法学复核的问题
 
@@ -31,7 +33,7 @@
 
 - 模型证明的是第340条所写条件在给定事实输入下的逻辑后果；要件与事实的认定、刑罚裁量由外部核定，不代替个案裁判。
 - `lake build CnLaw.Semantics.Criminal.GeneralProvisions.AquaticResourceFishingCrime`：通过。
-- `python scripts/check_semantics_conformance.py --base origin/main`：本模块 0 项架构问题。
+- `python scripts/check_semantics_conformance.py --base origin/main` 的结果见对应提交的 CI。
 - 每个模型均给出 `.established` 与 `.negated` 双充要刻画（`*_negated_iff`），二者合起来穷尽三值。
-- `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/AquaticResourceFishingCrime.lean --check-downstream`：生成 24 个候选（24 有效、0 无效），拦截 24/24，存活 0 个。
+- `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/AquaticResourceFishingCrime.lean --check-downstream`：生成 31 个候选，本地按默认上限选取 24 个，全部有效且均被拦截。
 - 公开定理的 `#print axioms` 仅使用 `propext`、`Classical.choice`、`Quot.sound`。

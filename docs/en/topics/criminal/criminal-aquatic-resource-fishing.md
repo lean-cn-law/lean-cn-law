@@ -2,7 +2,7 @@
 
 [中文](../../../topics/criminal/criminal-aquatic-resource-fishing.md) · [Lean model](../../../../CnLaw/Semantics/Criminal/GeneralProvisions/AquaticResourceFishingCrime.lean) · [Mapping](../../mapping/criminal/criminal-aquatic-resource-fishing.md)
 
-Article 340 of the Criminal Law provides: violating regulations on the protection of aquatic resources, fishing aquatic products in a closed fishing area, during a closed fishing season, or with prohibited tools or methods, if the circumstances are serious — up to three years, criminal detention, public surveillance or a fine.
+Article 340 applies to fishing in a closed area, during a closed season or with prohibited gear or methods in violation of aquatic resource protection regulations, where the circumstances are serious. The penalties are fixed-term imprisonment of not more than three years, criminal detention, public surveillance or a fine.
 
 ## Sources and scope
 
@@ -13,12 +13,14 @@ Article 340 of the Criminal Law provides: violating regulations on the protectio
 ## Boundaries proved by the model
 
 - **Article 340 (elements)**: violates aquatic resource protection regulations ∧ (fishes in a closed area ∨ closed season ∨ with prohibited tools or methods) ∧ serious circumstances → elements established.
-- **Article 340 fixed-term bounds**: up to three years = 6–36 months (criminal detention, public surveillance and fines not modeled).
+- **Article 340 fixed-term bounds**: 6–36 months inclusive. The test excludes criminal detention, public surveillance and fines.
 
 ## Examples and boundaries
 
-- Three-way conjunction plus alternative: violation, any fishing circumstance and serious circumstances all present → established; violation or serious circumstances negated → negated; violation present but closed area, closed season and prohibited tools/methods all negated → negated; violation present with serious circumstances undetermined → undetermined.
+- A violation, at least one listed fishing circumstance and serious circumstances must all be established. Negating the violation, negating seriousness or ruling out all three fishing circumstances negates the result. Other cases remain undetermined. For example, with a violation established and seriousness unresolved, the result is negative if all three fishing circumstances are ruled out and undetermined if one is established.
 - Month bounds: 5 negated, 6 and 36 established, 37 negated.
+
+The month test takes a known proposed term of imprisonment under Article 340. The Article 45 exceptions for commutation under Article 50 and combined sentences under Article 69 are outside its scope. An unknown term must not be entered as zero. A known term of 5 or 37 months illustrates an out-of-range input.
 
 ## Questions for legal review
 
@@ -31,7 +33,7 @@ Article 340 of the Criminal Law provides: violating regulations on the protectio
 
 - Proofs establish logical consequences of the conditions in Article 340 on given facts; element and fact determination and sentencing discretion are external, and the model does not replace individual adjudication.
 - `lake build CnLaw.Semantics.Criminal.GeneralProvisions.AquaticResourceFishingCrime` passes.
-- `python scripts/check_semantics_conformance.py --base origin/main` reports 0 structural issues for this module.
+- `python scripts/check_semantics_conformance.py --base origin/main` is checked in CI.
 - Every model has both `.established` and `.negated` characterizations (`*_negated_iff`); together they exhaust the three values.
-- `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/AquaticResourceFishingCrime.lean --check-downstream` generated 24 candidates (24 valid, 0 invalid), killed 24/24 and left 0 survivors.
+- `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/AquaticResourceFishingCrime.lean --check-downstream` generated 31 candidates. The local run sampled 24 under the default cap. All 24 were valid and killed.
 - `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
