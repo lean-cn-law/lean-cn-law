@@ -23,7 +23,7 @@
 
 ## 算例与边界
 
-- 第1款构成要件：运送他人成立且被运送者偷越成立 → 成立；任一否定 → 否定；一项未定、另一项否定 → 未定；一项未定、另一项成立 → 未定。
+- 第1款要求运送他人与被运送者偷越国（边）境两项事实均成立。任一项被否定，构成要件即被否定，即使另一项未定。两项均未被否定但至少一项未定时，结论为未定。
 - 第1款四项加重情形：任一项成立 → 成立；全部否定 → 否定；前四项均否定、第（四）项未定 → 未定；一项成立、第（四）项未定 → 成立。
 - 第1款两档：〔构成要件成立、加重情形否定〕→ 基本档成立、加重档否定；〔构成要件成立、加重情形成立〕→ 加重档成立、基本档否定；〔构成要件否定、加重情形成立〕→ 两档均否定；〔构成要件成立、加重情形未定〕→ 两档均未定。
 - 第1款月数边界：基本档 5 否定 / 6 与 60 成立 / 61 否定；加重档 59 否定 / 60 与 120 成立 / 121 否定。
@@ -44,6 +44,6 @@
 - `lake build CnLaw.Semantics.Criminal.GeneralProvisions.TransportIllegalBorderCrossingCrime`：通过。
 - `python scripts/check_semantics_conformance.py --base origin/main`：本模块 0 项架构问题。
 - 每个模型均给出 `.established` 与 `.negated` 双充要刻画（`*_negated_iff`），二者合起来穷尽三值；两档法定刑另证互斥（`*_exclusive`）。
-- `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/TransportIllegalBorderCrossingCrime.lean --check-downstream`：生成 24 个候选（24 有效、0 无效），拦截 24/24，存活 0 个。
+- `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/TransportIllegalBorderCrossingCrime.lean --check-downstream --fail-on-survived` 在作者本地测试中分层抽样检验了 24 个有效变异体，全部被现有证明拦截。
 - 公开定理的 `#print axioms` 仅使用 `propext`、`Classical.choice`、`Quot.sound`。
 - 全部引文逐字核对自 `corpus/national/cn_08_001/articles/第321条.md`、`第045条.md`、`第099条.md`；全国覆盖登记见 [`data/semantic_coverage/criminal-transport-illegal-border-crossing.json`](../../../data/semantic_coverage/criminal-transport-illegal-border-crossing.json)。

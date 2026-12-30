@@ -23,7 +23,7 @@ Article 321 of the Criminal Law provides: whoever transports others across the n
 
 ## Examples and boundaries
 
-- Paragraph 1 elements: transporting others established and illegal crossing established → established; either negated → negated; one undetermined with the other negated → undetermined; one undetermined with the other established → undetermined.
+- Paragraph 1 requires both transporting another person and that person crossing the border illegally. If either fact is negated, the elements are negated even when the other fact is undetermined. If neither is negated and at least one is undetermined, the result is undetermined.
 - Paragraph 1 four aggravating circumstances: any item established → established; all negated → negated; first four negated with item (4) undetermined → undetermined; one item established with item (4) undetermined → established.
 - Paragraph 1 tiers: [elements established, aggravating circumstances negated] → basic tier established and aggravated tier negated; [elements established, aggravating circumstances established] → aggravated tier established and basic tier negated; [elements negated, aggravating circumstances established] → both tiers negated; [elements established, aggravating circumstances undetermined] → both tiers undetermined.
 - Paragraph 1 month bounds: basic tier 5 negated / 6 and 60 established / 61 negated; aggravated tier 59 negated / 60 and 120 established / 121 negated.
@@ -44,6 +44,6 @@ Article 321 of the Criminal Law provides: whoever transports others across the n
 - `lake build CnLaw.Semantics.Criminal.GeneralProvisions.TransportIllegalBorderCrossingCrime` passes.
 - `python scripts/check_semantics_conformance.py --base origin/main` reports 0 structural issues for this module.
 - Every model has both `.established` and `.negated` characterizations (`*_negated_iff`); together they exhaust the three values; the two-tier models also prove exclusivity (`*_exclusive`).
-- `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/TransportIllegalBorderCrossingCrime.lean --check-downstream`: generated 24 candidates (24 valid, 0 invalid), killed 24/24 and left 0 survivors.
+- `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/TransportIllegalBorderCrossingCrime.lean --check-downstream --fail-on-survived` tested a stratified sample of 24 valid mutants in the author’s local run. The existing proofs rejected all 24.
 - `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
 - All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第321条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-transport-illegal-border-crossing.json`](../../../../data/semantic_coverage/criminal-transport-illegal-border-crossing.json).
