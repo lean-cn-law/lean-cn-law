@@ -1,0 +1,14 @@
+[
+  {
+    "law_id": "cn_02_043",
+    "article": "42",
+    "module": "CnLaw.Semantics.Constitutional.PublicOffice.SanctionProcedure",
+    "theorem": "CnLaw.Semantics.PublicOffice.SanctionProcedure.opening_threshold"
+  },
+  {
+    "law_id": "cn_02_043",
+    "article": "42",
+    "module": "CnLaw.Semantics.Constitutional.PublicOffice.SanctionProcedure",
+    "theorem": "CnLaw.Semantics.PublicOffice.SanctionProcedure.unknown_count"
+  }
+]
