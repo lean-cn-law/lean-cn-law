@@ -4,6 +4,7 @@ import CnLawNormVerify.Adapter
 import CnLaw.Semantics.Social.JuvenileEducation.EarlyIntervention
 import CnLaw.Semantics.Social.JuvenileEducation.MissingMinor
 import CnLaw.Semantics.Social.JuvenileEducation.Placement
+import CnLaw.Semantics.Social.JuvenileEducation.SchoolFamilyPrevention
 import CnLawNational.N.Social.S013
 import CnLawNational.S.Social.S013
 
@@ -13,6 +14,14 @@ def NormSemanticsPilot.snapshot_cn_06_013 : CnLawNormVerify.Snapshot :=
   { law := "cn_06_013", edition := "2020-12-26", items := CnLawNational.N.Social.S013.items }
 #guard CnLawNormVerify.snapshotMatchesSource NormSemanticsPilot.snapshot_cn_06_013 CnLawNational.S.Social.S013.statute "2021-06-01"
 #guard CnLawNational.S.Social.S013.sha256 == "538cfe24e376c1648c2290850b506aee933f491936b307a718a975742e96908f"
+
+-- @norm-verify-text-mapping {"key":["cn_06_013","2020-12-26",17,0,"1","教育行政部门、学校应当将预防犯罪教育纳入学校教学计划，指导教职员工结合未成年人的特点，采取多种方式对未成年学生进行有针对性的预防犯罪教育。"],"owners":["CnLaw.Semantics.Social.JuvenileEducation.SchoolFamilyPrevention"],"spans":[[0,68]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_013","2020-12-26",22,0,"1","教育行政部门、学校应当通过举办讲座、座谈、培训等活动，介绍科学合理的教育方法，指导教职员工、未成年学生的父母或者其他监护人有效预防未成年人犯罪。"],"owners":["CnLaw.Semantics.Social.JuvenileEducation.SchoolFamilyPrevention"],"spans":[[0,71]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_013","2020-12-26",22,0,"2","学校应当将预防犯罪教育计划告知未成年学生的父母或者其他监护人。"],"owners":["CnLaw.Semantics.Social.JuvenileEducation.SchoolFamilyPrevention"],"spans":[[0,30]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_013","2020-12-26",22,0,"2","未成年学生的父母或者其他监护人应当配合学校对未成年学生进行有针对性的预防犯罪教育。"],"owners":["CnLaw.Semantics.Social.JuvenileEducation.SchoolFamilyPrevention"],"spans":[[0,40]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_06_013","2020-12-26",29,0,"1","未成年人的父母或者其他监护人发现未成年人有不良行为的，应当及时制止并加强管教。"],"owners":["CnLaw.Semantics.Social.JuvenileEducation.EarlyIntervention"],"spans":[[0,38]],"unmappedClauses":[]}
 
@@ -322,4 +331,36 @@ def NormSemanticsPilot.snapshot_cn_06_013 : CnLawNormVerify.Snapshot :=
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.JuvenileEducation.art46Para1AdviceModel
     CnLaw.Semantics.JuvenileEducation.art46Para1AdviceProjection
+    NormSemanticsPilot.snapshot_cn_06_013)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.JuvenileEducation.SchoolFamilyPrevention","key":["cn_06_013","2020-12-26",22,0,"2","未成年学生的父母或者其他监护人应当配合学校对未成年学生进行有针对性的预防犯罪教育。","List CnLaw.Semantics.Social.JuvenileEducation.SchoolFamilyPrevention.PreventionRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.JuvenileEducation.SchoolFamilyPrevention.cooperationClause
+    CnLaw.Semantics.Social.JuvenileEducation.SchoolFamilyPrevention.cooperationProjection
+    NormSemanticsPilot.snapshot_cn_06_013)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.JuvenileEducation.SchoolFamilyPrevention","key":["cn_06_013","2020-12-26",17,0,"1","教育行政部门、学校应当将预防犯罪教育纳入学校教学计划，指导教职员工结合未成年人的特点，采取多种方式对未成年学生进行有针对性的预防犯罪教育。","List CnLaw.Semantics.Social.JuvenileEducation.SchoolFamilyPrevention.PreventionRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.JuvenileEducation.SchoolFamilyPrevention.planningClause
+    CnLaw.Semantics.Social.JuvenileEducation.SchoolFamilyPrevention.planningProjection
+    NormSemanticsPilot.snapshot_cn_06_013)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.JuvenileEducation.SchoolFamilyPrevention","key":["cn_06_013","2020-12-26",22,0,"1","教育行政部门、学校应当通过举办讲座、座谈、培训等活动，介绍科学合理的教育方法，指导教职员工、未成年学生的父母或者其他监护人有效预防未成年人犯罪。","List CnLaw.Semantics.Social.JuvenileEducation.SchoolFamilyPrevention.PreventionRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.JuvenileEducation.SchoolFamilyPrevention.methodsClause
+    CnLaw.Semantics.Social.JuvenileEducation.SchoolFamilyPrevention.methodsProjection
+    NormSemanticsPilot.snapshot_cn_06_013)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.JuvenileEducation.SchoolFamilyPrevention","key":["cn_06_013","2020-12-26",22,0,"2","学校应当将预防犯罪教育计划告知未成年学生的父母或者其他监护人。","List CnLaw.Semantics.Social.JuvenileEducation.SchoolFamilyPrevention.PreventionRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.JuvenileEducation.SchoolFamilyPrevention.noticeClause
+    CnLaw.Semantics.Social.JuvenileEducation.SchoolFamilyPrevention.noticeProjection
     NormSemanticsPilot.snapshot_cn_06_013)

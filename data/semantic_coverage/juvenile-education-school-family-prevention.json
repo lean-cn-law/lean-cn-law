@@ -1,0 +1,92 @@
+[
+  {
+    "law_id": "cn_06_013",
+    "article": "17",
+    "module": "CnLaw.Semantics.Social.JuvenileEducation.SchoolFamilyPrevention",
+    "theorem": "CnLaw.Semantics.Social.JuvenileEducation.SchoolFamilyPrevention.organizer_scope_iff"
+  },
+  {
+    "law_id": "cn_06_013",
+    "article": "17",
+    "module": "CnLaw.Semantics.Social.JuvenileEducation.SchoolFamilyPrevention",
+    "theorem": "CnLaw.Semantics.Social.JuvenileEducation.SchoolFamilyPrevention.curriculum_gap_iff"
+  },
+  {
+    "law_id": "cn_06_013",
+    "article": "17",
+    "module": "CnLaw.Semantics.Social.JuvenileEducation.SchoolFamilyPrevention",
+    "theorem": "CnLaw.Semantics.Social.JuvenileEducation.SchoolFamilyPrevention.advice_gap_iff"
+  },
+  {
+    "law_id": "cn_06_013",
+    "article": "17",
+    "module": "CnLaw.Semantics.Social.JuvenileEducation.SchoolFamilyPrevention",
+    "theorem": "CnLaw.Semantics.Social.JuvenileEducation.SchoolFamilyPrevention.plan_without_advice"
+  },
+  {
+    "law_id": "cn_06_013",
+    "article": "22",
+    "module": "CnLaw.Semantics.Social.JuvenileEducation.SchoolFamilyPrevention",
+    "theorem": "CnLaw.Semantics.Social.JuvenileEducation.SchoolFamilyPrevention.forms_iff"
+  },
+  {
+    "law_id": "cn_06_013",
+    "article": "22",
+    "module": "CnLaw.Semantics.Social.JuvenileEducation.SchoolFamilyPrevention",
+    "theorem": "CnLaw.Semantics.Social.JuvenileEducation.SchoolFamilyPrevention.methods_gap_iff"
+  },
+  {
+    "law_id": "cn_06_013",
+    "article": "22",
+    "module": "CnLaw.Semantics.Social.JuvenileEducation.SchoolFamilyPrevention",
+    "theorem": "CnLaw.Semantics.Social.JuvenileEducation.SchoolFamilyPrevention.methods_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_013",
+    "article": "22",
+    "module": "CnLaw.Semantics.Social.JuvenileEducation.SchoolFamilyPrevention",
+    "theorem": "CnLaw.Semantics.Social.JuvenileEducation.SchoolFamilyPrevention.family_session_alone"
+  },
+  {
+    "law_id": "cn_06_013",
+    "article": "22",
+    "module": "CnLaw.Semantics.Social.JuvenileEducation.SchoolFamilyPrevention",
+    "theorem": "CnLaw.Semantics.Social.JuvenileEducation.SchoolFamilyPrevention.notice_gap_iff"
+  },
+  {
+    "law_id": "cn_06_013",
+    "article": "22",
+    "module": "CnLaw.Semantics.Social.JuvenileEducation.SchoolFamilyPrevention",
+    "theorem": "CnLaw.Semantics.Social.JuvenileEducation.SchoolFamilyPrevention.family_scope_iff"
+  },
+  {
+    "law_id": "cn_06_013",
+    "article": "22",
+    "module": "CnLaw.Semantics.Social.JuvenileEducation.SchoolFamilyPrevention",
+    "theorem": "CnLaw.Semantics.Social.JuvenileEducation.SchoolFamilyPrevention.cooperation_gap_iff"
+  },
+  {
+    "law_id": "cn_06_013",
+    "article": "22",
+    "module": "CnLaw.Semantics.Social.JuvenileEducation.SchoolFamilyPrevention",
+    "theorem": "CnLaw.Semantics.Social.JuvenileEducation.SchoolFamilyPrevention.separate_directions"
+  },
+  {
+    "law_id": "cn_06_013",
+    "article": "17",
+    "module": "CnLaw.Semantics.Social.JuvenileEducation.SchoolFamilyPrevention",
+    "theorem": "CnLaw.Semantics.Social.JuvenileEducation.SchoolFamilyPrevention.lecture_not_notice"
+  },
+  {
+    "law_id": "cn_06_013",
+    "article": "17",
+    "module": "CnLaw.Semantics.Social.JuvenileEducation.SchoolFamilyPrevention",
+    "theorem": "CnLaw.Semantics.Social.JuvenileEducation.SchoolFamilyPrevention.school_specific"
+  },
+  {
+    "law_id": "cn_06_013",
+    "article": "17",
+    "module": "CnLaw.Semantics.Social.JuvenileEducation.SchoolFamilyPrevention",
+    "theorem": "CnLaw.Semantics.Social.JuvenileEducation.SchoolFamilyPrevention.prevention_sources"
+  }
+]
