@@ -1,0 +1,116 @@
+[
+  {
+    "law_id": "cn_06_029",
+    "article": "44",
+    "module": "CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs",
+    "theorem": "CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs.visit_gap_iff"
+  },
+  {
+    "law_id": "cn_06_029",
+    "article": "44",
+    "module": "CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs",
+    "theorem": "CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs.visit_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_029",
+    "article": "44",
+    "module": "CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs",
+    "theorem": "CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs.care_gap_iff"
+  },
+  {
+    "law_id": "cn_06_029",
+    "article": "44",
+    "module": "CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs",
+    "theorem": "CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs.care_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_029",
+    "article": "44",
+    "module": "CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs",
+    "theorem": "CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs.equipment_and_service"
+  },
+  {
+    "law_id": "cn_06_029",
+    "article": "44",
+    "module": "CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs",
+    "theorem": "CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs.health_sources"
+  },
+  {
+    "law_id": "cn_06_029",
+    "article": "45",
+    "module": "CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs",
+    "theorem": "CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs.support_iff"
+  },
+  {
+    "law_id": "cn_06_029",
+    "article": "45",
+    "module": "CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs",
+    "theorem": "CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs.support_excluded"
+  },
+  {
+    "law_id": "cn_06_029",
+    "article": "45",
+    "module": "CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs",
+    "theorem": "CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs.pickup_iff"
+  },
+  {
+    "law_id": "cn_06_029",
+    "article": "45",
+    "module": "CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs",
+    "theorem": "CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs.pickup_excluded"
+  },
+  {
+    "law_id": "cn_06_029",
+    "article": "45",
+    "module": "CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs",
+    "theorem": "CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs.delivery_is_not_pickup"
+  },
+  {
+    "law_id": "cn_06_029",
+    "article": "45",
+    "module": "CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs",
+    "theorem": "CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs.support_sources"
+  },
+  {
+    "law_id": "cn_06_029",
+    "article": "46",
+    "module": "CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs",
+    "theorem": "CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs.operator_gap_iff"
+  },
+  {
+    "law_id": "cn_06_029",
+    "article": "46",
+    "module": "CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs",
+    "theorem": "CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs.operator_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_029",
+    "article": "46",
+    "module": "CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs",
+    "theorem": "CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs.handler_gap_iff"
+  },
+  {
+    "law_id": "cn_06_029",
+    "article": "46",
+    "module": "CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs",
+    "theorem": "CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs.handler_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_029",
+    "article": "46",
+    "module": "CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs",
+    "theorem": "CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs.operator_gap_implies_setting"
+  },
+  {
+    "law_id": "cn_06_029",
+    "article": "46",
+    "module": "CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs",
+    "theorem": "CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs.hearing_dog_two_duties"
+  },
+  {
+    "law_id": "cn_06_029",
+    "article": "46",
+    "module": "CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs",
+    "theorem": "CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs.dog_sources"
+  }
+]

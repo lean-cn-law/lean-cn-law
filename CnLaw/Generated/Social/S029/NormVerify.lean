@@ -4,6 +4,7 @@ import CnLawNormVerify.Adapter
 import CnLaw.Semantics.Social.AccessibilityConstruction.FacilitiesAndInformation
 import CnLaw.Semantics.Social.AccessibilityOversight.TelecomService
 import CnLaw.Semantics.Social.AccessibleServices.ServiceAndExam
+import CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs
 import CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment
 import CnLawNational.N.Social.S029
 import CnLawNational.S.Social.S029
@@ -86,6 +87,18 @@ def NormSemanticsPilot.snapshot_cn_06_029 : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_06_029","2023-06-28",43,0,"1","教育行政部门和教育机构应当加强教育场所的无障碍环境建设，为有残疾的师生、员工提供无障碍服务。"],"owners":["CnLaw.Semantics.Social.AccessibleServices.ServiceAndExam"],"spans":[[0,45]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_06_029","2023-06-28",43,0,"2","国家举办的教育考试、职业资格考试、技术技能考试、招录招聘考试以及各类学校组织的统一考试，应当为有残疾的考生提供便利服务。"],"owners":["CnLaw.Semantics.Social.AccessibleServices.ServiceAndExam"],"spans":[[0,59]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_029","2023-06-28",44,0,"1","医疗卫生机构应当结合所提供的服务内容，为残疾人、老年人就医提供便利。"],"owners":["CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs"],"spans":[[0,33]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_029","2023-06-28",44,0,"2","与残疾人、老年人相关的服务机构应当配备无障碍设备，在生活照料、康复护理等方面提供无障碍服务。"],"owners":["CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs"],"spans":[[0,45]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_029","2023-06-28",45,0,"1","国家鼓励文化、旅游、体育、金融、邮政、电信、交通、商业、餐饮、住宿、物业管理等服务场所结合所提供的服务内容，为残疾人、老年人提供辅助器具、咨询引导等无障碍服务。"],"owners":["CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs"],"spans":[[0,79]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_029","2023-06-28",45,0,"2","国家鼓励邮政、快递企业为行动不便的残疾人、老年人提供上门收寄服务。"],"owners":["CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs"],"spans":[[0,32]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_029","2023-06-28",46,0,"1","公共场所经营管理单位、交通运输设施和公共交通运输工具的运营单位应当为残疾人携带导盲犬、导听犬、辅助犬等服务犬提供便利。"],"owners":["CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs"],"spans":[[0,58]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_029","2023-06-28",46,0,"2","残疾人携带服务犬出入公共场所、使用交通运输设施和公共交通运输工具的，应当遵守国家有关规定，为服务犬佩戴明显识别装备，并采取必要的防护措施。"],"owners":["CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs"],"spans":[[0,68]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_06_029","2023-06-28",55,0,"1","国家建立无障碍环境建设相关领域人才培养机制。"],"owners":["CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment"],"spans":[[0,21]],"unmappedClauses":[]}
 
@@ -359,6 +372,54 @@ def NormSemanticsPilot.snapshot_cn_06_029 : CnLawNormVerify.Snapshot :=
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Social.AccessibleServices.ServiceAndExam.art40Scope
     CnLaw.Semantics.Social.AccessibleServices.ServiceAndExam.art40Proj
+    NormSemanticsPilot.snapshot_cn_06_029)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs","key":["cn_06_029","2023-06-28",46,0,"1","公共场所经营管理单位、交通运输设施和公共交通运输工具的运营单位应当为残疾人携带导盲犬、导听犬、辅助犬等服务犬提供便利。","List CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs.ServiceRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs.operatorClause
+    CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs.operatorProjection
+    NormSemanticsPilot.snapshot_cn_06_029)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs","key":["cn_06_029","2023-06-28",44,0,"1","医疗卫生机构应当结合所提供的服务内容，为残疾人、老年人就医提供便利。","List CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs.ServiceRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs.medicalClause
+    CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs.medicalProjection
+    NormSemanticsPilot.snapshot_cn_06_029)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs","key":["cn_06_029","2023-06-28",44,0,"2","与残疾人、老年人相关的服务机构应当配备无障碍设备，在生活照料、康复护理等方面提供无障碍服务。","List CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs.ServiceRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs.careClause
+    CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs.careProjection
+    NormSemanticsPilot.snapshot_cn_06_029)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs","key":["cn_06_029","2023-06-28",46,0,"2","残疾人携带服务犬出入公共场所、使用交通运输设施和公共交通运输工具的，应当遵守国家有关规定，为服务犬佩戴明显识别装备，并采取必要的防护措施。","List CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs.ServiceRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs.handlerClause
+    CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs.handlerProjection
+    NormSemanticsPilot.snapshot_cn_06_029)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs","key":["cn_06_029","2023-06-28",45,0,"2","国家鼓励邮政、快递企业为行动不便的残疾人、老年人提供上门收寄服务。","List CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs.ServiceRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs.collectionClause
+    CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs.collectionProjection
+    NormSemanticsPilot.snapshot_cn_06_029)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs","key":["cn_06_029","2023-06-28",45,0,"1","国家鼓励文化、旅游、体育、金融、邮政、电信、交通、商业、餐饮、住宿、物业管理等服务场所结合所提供的服务内容，为残疾人、老年人提供辅助器具、咨询引导等无障碍服务。","List CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs.ServiceRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs.venueClause
+    CnLaw.Semantics.Social.AccessibleServices.ServicesAndAssistanceDogs.venueProjection
     NormSemanticsPilot.snapshot_cn_06_029)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment","key":["cn_06_029","2023-06-28",55,0,"2","国家鼓励高等学校、中等职业学校等开设无障碍环境建设相关专业和课程，开展无障碍环境建设理论研究、国际交流和实践活动。","List CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment.TrainingRule","enumeration"]}
