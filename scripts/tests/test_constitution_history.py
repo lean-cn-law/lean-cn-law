@@ -114,6 +114,47 @@ class ConstitutionHistoryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Source mismatch"):
             verify_positions(wrong, {"129"}, sentence_source_evidence)
 
+    def test_unnumbered_preamble_has_balanced_exact_sources(self):
+        sys.path.insert(0, str(HISTORY.parents[1] / "scripts"))
+        from verification import generate_constitution_historical_corpus as generator
+        from archive_addresses import body_source_evidence, plain_sentences, sentence_source_evidence
+        from reconstruct import article_number
+        rows = list(body_source_evidence())
+        self.assertEqual(rows, list(sentence_source_evidence("0")))
+        self.assertEqual(rows, list(sentence_source_evidence("body")))
+        self.assertEqual([len(row["paragraphs"]) for row in rows], [13] * 6)
+        self.assertEqual([sum(len(p["sentences"]) for p in row["paragraphs"]) for row in rows],
+                         [35, 35, 37, 37, 37, 37])
+        self.assertTrue(all("“三个代表”" in "".join(row["paragraphs"][6]["sentences"])
+                            for row in rows[-2:]))
+        self.assertEqual(plain_sentences("甲“乙。丙”丁。戊。"), ["甲“乙。丙”丁。", "戊。"])
+        for text in ("甲“乙。", "甲乙”。", "甲“乙」丙。", "甲。残文", "。", "甲！"):
+            self.assertEqual(plain_sentences(text), [], text)
+        with self.assertRaises(ValueError):
+            article_number(0)
+        # Exact source occurrences, not merely deduplicated wording.
+        shared, totals = generator.collect_body()
+        self.assertEqual(totals["sourceRows"], 218)
+        self.assertEqual(totals["distinctRows"], 53)
+        self.assertEqual(shared.count("⟨"), 53)
+
+    def test_unnumbered_preamble_in_history_driver(self):
+        import tempfile
+        from unittest.mock import patch
+        sys.path.insert(0, str(HISTORY.parents[1] / "scripts"))
+        from verification import constitution_history_audit as driver
+        with tempfile.TemporaryDirectory() as directory, patch.object(driver, "ROOT", Path(directory)):
+            base = driver.ROOT / "CnLaw/Semantics/Constitution"
+            base.mkdir(parents=True)
+            (base / "Preamble.lean").touch()
+            (base / "001-First.lean").touch()
+            imports = [s for s in driver.render_repository().splitlines() if s.startswith("import ")]
+            self.assertEqual(imports, [
+                "import CnLaw.Semantics.Constitution.Preamble",
+                "import CnLaw.Semantics.Constitution.«001-First»",
+                "import CnLaw.Semantics.Constitution.History",
+            ])
+
     def test_history_driver_imports_numbered_modules_once(self):
         import tempfile
         from unittest.mock import patch

@@ -64,6 +64,9 @@ syntax "|" ident "⟨" term "⟩" : articleIndentedLine
 declare_syntax_cat articleSourceNumber
 syntax num : articleSourceNumber
 syntax str : articleSourceNumber
+-- The unnumbered instrument body is a source identity, not article zero.
+def articleBodyKeyword := Lean.Parser.nonReservedSymbol "body" (includeIdent := true)
+syntax (name := articleBodySourceNumber) articleBodyKeyword : articleSourceNumber
 
 declare_syntax_cat articleSourceWindow (behavior := both)
 syntax &" retained_from " term:max (&" through " term:max)? : articleSourceWindow

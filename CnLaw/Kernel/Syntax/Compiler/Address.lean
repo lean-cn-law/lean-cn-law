@@ -5,6 +5,7 @@ namespace CnLaw.Syntax
 open Lean
 
 def articleIdValue (s : TSyntax `articleSourceNumber) : Except String ArticleId := do
+  if s.raw.isOfKind `CnLaw.Syntax.articleBodySourceNumber then return ArticleId.body
   match s with
   | `(articleSourceNumber| $n:num) => return .ordinary n.getNat
   | `(articleSourceNumber| $v:str) =>

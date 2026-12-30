@@ -2,14 +2,66 @@
 
 import re
 
-from reconstruct import article_evidence
+from reconstruct import article_evidence, editions, source, SOURCES
 
 
 def plain_sentences(text):
-    segments = text.split("。")
-    plain = (segments[-1] == "" and all(segments[:-1]) and
-             not any(token in text for token in ("！", "？", "“", "”", "「", "」")))
-    return [body + "。" for body in segments[:-1]] if plain else []
+    """Preserve complete quotations; delimit only outside balanced quotes."""
+    opening = {"“": "”", "‘": "’", "「": "」", "『": "』"}
+    closing = set(opening.values())
+    stack = []
+    result = []
+    first = 0
+    for i, char in enumerate(text):
+        if char in opening:
+            stack.append(opening[char])
+        elif char in closing:
+            if not stack or stack.pop() != char:
+                return []
+        elif not stack:
+            if char in "！？":
+                return []
+            if char == "。":
+                if i == first:
+                    return []
+                result.append(text[first:i + 1])
+                first = i + 1
+    return result if not stack and first == len(text) else []
+
+
+def preamble_paragraphs(text):
+    """Read the actual unnumbered preamble, not the table-of-contents entry."""
+    article = re.search(r"^第一条", text, re.M)
+    if article is None:
+        raise ValueError("missing first numbered article")
+    before = text[:article.start()]
+    chapters = list(re.finditer(r"^第一章[ \t　]+总[ \t　]*纲[ \t　]*$", before, re.M))
+    if not chapters:
+        raise ValueError("missing opening chapter")
+    body = before[:chapters[-1].start()]
+    headings = list(re.finditer(r"^序[ \t　]*言[ \t　]*$", body, re.M))
+    if not headings:
+        raise ValueError("missing unnumbered preamble heading")
+    paragraphs = [line.strip() for line in body[headings[-1].end():].splitlines() if line.strip()]
+    if not paragraphs or any(not plain_sentences(p) for p in paragraphs):
+        raise ValueError("incomplete unnumbered preamble sentence evidence")
+    return paragraphs
+
+
+def body_source_evidence():
+    """ArticleId.body source rows; never a fabricated numbered article."""
+    reconstructed = editions()
+    for year in (1982, 1988, 1993, 1999, 2004, 2018):
+        replayed = year in reconstructed
+        text = reconstructed[year] if replayed else source("edition", year)
+        key = f"{'amendment' if replayed else 'edition'}-{year}.txt"
+        yield {
+            "edition": SOURCES[key]["edition"],
+            "present": True,
+            "paragraphs": [{"address": str(i), "sentences": plain_sentences(p)}
+                           for i, p in enumerate(preamble_paragraphs(text), 1)],
+            "numbered_groups": [],
+        }
 
 
 _ITEM_HEADING = re.compile(r"^[（(][〇零一二三四五六七八九十百两0-9]+[）)]")
@@ -131,6 +183,11 @@ def addressable_editions(article):
 
 def sentence_source_evidence(article):
     """Expose independently addressed sentences to the shared source checker."""
+    # ArticleId.body's existing external key is "0"; it is NOT a printed
+    # numbered article, and is extracted independently from the body heading.
+    if str(article) in ("body", "0"):
+        yield from body_source_evidence()
+        return
     for row in addressable_editions(int(article)):
         groups = []
         if items := row.get("printed_items"):

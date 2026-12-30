@@ -46,6 +46,7 @@
     {"file": "tests/fixtures/authoring/syntax/StaticSourceAuthority.lean", "tag": "static-source-authority", "replay": false},
     {"file": "tests/fixtures/authoring/syntax/AutomaticCompetition.lean", "tag": "automatic-competition", "replay": false},
     {"file": "tests/fixtures/authoring/syntax/StaticComputedReadingStrings.lean", "tag": "static-computed-reading-strings", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/NativeBodySource.lean", "tag": "native-body-source", "replay": false},
     {"file": "tests/fixtures/authoring/editions/EditionCommencementGaps.lean", "tag": "edition-commencement-gaps", "replay": false},
     {"file": "tests/fixtures/authoring/editions/RetainedWindows.lean", "tag": "retained-windows", "replay": false},
     {"file": "tests/fixtures/authoring/editions/TemporalClockPrecision.lean", "tag": "temporal-clock-precision", "replay": false},

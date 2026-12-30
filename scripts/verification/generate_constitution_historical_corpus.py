@@ -9,7 +9,7 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(root / "corpus/constitution-history"))
-from archive_addresses import sentence_source_evidence
+from archive_addresses import sentence_source_evidence, body_source_evidence
 from reconstruct import editions, numbered_articles, source
 
 def quotation_expr(text: str) -> str:
@@ -43,57 +43,82 @@ def archive_presence(reconstructed):
     return dict(result)
 
 
+def encode_address(number, expected, rows, totals, *, share_rows=False):
+    """Encode one real source identity using the same strict archive checks."""
+    records = collections.defaultdict(list)
+    seen_editions = set()
+    actual_presence = set()
+    for row in rows:
+        day = row["edition"]
+        if day not in fixed:
+            continue
+        if day in seen_editions:
+            raise ValueError(f"Duplicate archive edition for printed article {number}: {day}")
+        seen_editions.add(day)
+        present = row["present"]
+        if type(present) is not bool or present != (day in expected):
+            raise ValueError(f"Archive presence mismatch for printed article {number}: {day}")
+        if not present:
+            if row["paragraphs"] or row.get("numbered_groups"):
+                raise ValueError(f"Absent printed article has source rows: {number} {day}")
+            continue
+        actual_presence.add(day)
+        paragraphs = row["paragraphs"]
+        if not paragraphs or any(not paragraph["sentences"] for paragraph in paragraphs):
+            raise ValueError(f"Incomplete sentence rows for printed article {number}: {day}")
+        labels = [paragraph["address"] for paragraph in paragraphs]
+        if labels != [str(i) for i in range(1, len(paragraphs) + 1)]:
+            raise ValueError(f"Invalid paragraph addresses for printed article {number}: {day}")
+        sentences = tuple(
+            (paragraph["address"], i + 1, quotation)
+            for paragraph in paragraphs
+            for i, quotation in enumerate(paragraph["sentences"])
+        )
+        if any(not quotation for _, _, quotation in sentences):
+            raise ValueError(f"Empty quotation for printed article {number}: {day}")
+        records[sentences].append(fixed[day])
+        totals["sourceRows"] += len(sentences)
+    if seen_editions != set(fixed) or actual_presence != expected:
+        raise ValueError(f"Incomplete archive presence for printed article {number}")
+    if share_rows:
+        # A long body can change one sentence while retaining all the others.
+        # Share identical source rows by their exact edition membership.
+        memberships = collections.defaultdict(set)
+        for sentences, active_editions in records.items():
+            for sentence in sentences:
+                memberships[sentence].update(active_editions)
+        grouped = collections.defaultdict(list)
+        for sentence, membership in memberships.items():
+            key = tuple(edition for edition in fixed.values() if edition in membership)
+            grouped[key].append(sentence)
+        records = {tuple(sentences): list(membership)
+                   for membership, sentences in grouped.items()}
+    groups = []
+    for sentences, active_editions in records.items():
+        terms = [
+            f'⟨{int(paragraph)},{ordinal},{quotation_expr(quotation)}⟩'
+            for paragraph, ordinal, quotation in sentences
+        ]
+        groups.append(f'([{",".join("." + e for e in active_editions)}],[{",".join(terms)}])')
+        totals["distinctRows"] += len(sentences)
+    return f'[{",".join(groups)}]'
+
+
 def collect_rows(presence, reader=sentence_source_evidence):
     """Strict archive rows for each printed address and its actual editions."""
     lines = []
     totals = collections.Counter()
     for number, expected in sorted(presence.items()):
-        records = collections.defaultdict(list)
-        seen_editions = set()
-        actual_presence = set()
-        for row in reader(number):
-            day = row["edition"]
-            if day not in fixed:
-                continue
-            if day in seen_editions:
-                raise ValueError(f"Duplicate archive edition for printed article {number}: {day}")
-            seen_editions.add(day)
-            present = row["present"]
-            if type(present) is not bool or present != (day in expected):
-                raise ValueError(f"Archive presence mismatch for printed article {number}: {day}")
-            if not present:
-                if row["paragraphs"] or row.get("numbered_groups"):
-                    raise ValueError(f"Absent printed article has source rows: {number} {day}")
-                continue
-            actual_presence.add(day)
-            paragraphs = row["paragraphs"]
-            if not paragraphs or any(not paragraph["sentences"] for paragraph in paragraphs):
-                raise ValueError(f"Incomplete sentence rows for printed article {number}: {day}")
-            labels = [paragraph["address"] for paragraph in paragraphs]
-            if labels != [str(i) for i in range(1, len(paragraphs) + 1)]:
-                raise ValueError(f"Invalid paragraph addresses for printed article {number}: {day}")
-            sentences = tuple(
-                (paragraph["address"], i + 1, quotation)
-                for paragraph in paragraphs
-                for i, quotation in enumerate(paragraph["sentences"])
-            )
-            if any(not quotation for _, _, quotation in sentences):
-                raise ValueError(f"Empty quotation for printed article {number}: {day}")
-            records[sentences].append(fixed[day])
-            totals["sourceRows"] += len(sentences)
-        if seen_editions != set(fixed) or actual_presence != expected:
-            raise ValueError(f"Incomplete archive presence for printed article {number}")
-        groups = []
-        for sentences, active_editions in records.items():
-            terms = [
-                f'⟨{int(paragraph)},{ordinal},{quotation_expr(quotation)}⟩'
-                for paragraph, ordinal, quotation in sentences
-            ]
-            groups.append(f'([{",".join("." + e for e in active_editions)}],[{",".join(terms)}])')
-            totals["distinctRows"] += len(sentences)
-        lines.append(f'  | {number} => [{",".join(groups)}]')
+        groups = encode_address(number, expected, reader(number), totals)
+        lines.append(f'  | {number} => {groups}')
         totals["articles"] += 1
     return lines, totals
+
+
+def collect_body():
+    totals = collections.Counter()
+    groups = encode_address("body", set(fixed), body_source_evidence(), totals, share_rows=True)
+    return groups, totals
 
 
 def archive_metadata(reconstructed):
@@ -146,6 +171,10 @@ private def rows : Nat → List (List Edition × List CorpusRow)
 body=r'''
   | _ => []
 
+/-- Unnumbered preamble source: distinct from all positive printed numbers. -/
+private def bodyRows : List (List Edition × List CorpusRow) :=
+  __BODY_ROWS__
+
 def supportedEditions : List Edition :=
   [.enacted1982,.amended1988,.amended1993,.amended1999,.amended2004,.amended2018]
 
@@ -157,9 +186,12 @@ def indexed (article : Article Edition Label Bindings) (e : Edition) :
   let active := article.sentences.filter fun s => s.scope.contains i
   let first ← active.head?
   let [(_,number)] := first.numbers.filter (fun w => w.1.contains i) | none
-  let .ordinary n := number | none
-  let [(_,sourceRows)] := (rows n).filter (fun w => w.1.contains e) | none
-  guard (active.length == sourceRows.length)
+  let sourceGroups : List (List Edition × List CorpusRow) ←
+    if number == ArticleId.body then some bodyRows
+    else if number.extension == .plain && number.base != 0 then some (rows number.base)
+    else none
+  let sourceRows := (sourceGroups.filter (fun w => w.1.contains e)).flatMap (·.2)
+  guard (!sourceRows.isEmpty && active.length == sourceRows.length)
   -- Declaration order may group related historical clauses. Match the
   -- printed paragraph first; within a paragraph an explicit sentence
   -- ordinal takes precedence, otherwise retain local declaration order.
@@ -359,7 +391,12 @@ def render():
     reconstructed = editions()
     meta = archive_metadata(reconstructed)
     lines, totals = collect_rows(archive_presence(reconstructed))
-    return (head + "\n".join(meta) + common + "\n".join(lines) + body).encode("utf-8"), totals
+    unnumbered, body_totals = collect_body()
+    totals["bodySourceRows"] = body_totals["sourceRows"]
+    totals["bodyDistinctRows"] = body_totals["distinctRows"]
+    assert body.count("__BODY_ROWS__") == 1
+    return (head + "\n".join(meta) + common + "\n".join(lines) +
+            body.replace("__BODY_ROWS__", unnumbered)).encode("utf-8"), totals
 
 
 def main(argv=None):

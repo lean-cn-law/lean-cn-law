@@ -59,6 +59,10 @@ def render_repository() -> str:
     paths = sorted(base.rglob("[0-9][0-9][0-9]-*.lean"))
     if len({p.name[:3] for p in paths}) != len(paths):
         raise ValueError("duplicate authored article number")
+    # The preamble is a single unnumbered author, never article 000.
+    preamble = base / "Preamble.lean"
+    if preamble.is_file():
+        paths.insert(0, preamble)
     return render([module_name_for_path(p.relative_to(ROOT)) for p in paths])
 
 
