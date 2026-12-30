@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 宪法第二章：通信自由和通信秘密
 
@@ -180,6 +180,9 @@ import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«037-Perso
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«040-CommunicationsProtection»
 import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 import CnLawNational.N.Constitution.S001.Part001
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static
 open CnLaw.Semantics.Constitution
@@ -238,7 +241,7 @@ private def independentWritten : List String :=
 #guard independentWritten.all (fun text =>
   (sentences.filter (·.source.quotation == text)).length == 6)
 private def rights40 (isProtected : Bool) (epoch : Edition) : Option (List (ObjectId × ObjectId)) := do
-  let db ← (History.registryFor inputs40).toOption
+  let db ← (HistoricalCorpus.registryFor inputs40).toOption
   let owner := if isProtected then `protectCommunication else `noCommunicationInterference
   let s ← (db.atEdition (article40.key owner) epoch).toOption
   let field := if isProtected then `protectCommunication.rights else `noCommunicationInterference.rights
@@ -248,9 +251,9 @@ private def rights40 (isProtected : Bool) (epoch : Edition) : Option (List (Obje
     let [modifier] := m.dependents | none
     guard (modifier.node.row.grammar.dependency == some .compound)
     return (← modifier.objectId.toOption,← m.head.objectId.toOption)
-#guard History.supportedEditions.all fun e => rights40 true e == rights40 false e && rights40 true e == some [(communication,freedom),(communication,secrecy)]
+#guard HistoricalCorpus.supportedEditions.all fun e => rights40 true e == rights40 false e && rights40 true e == some [(communication,freedom),(communication,secrecy)]
 #guard (show Option Bool from do
-  let db ← (History.registryFor inputs40).toOption
+  let db ← (HistoricalCorpus.registryFor inputs40).toOption
   let a ← (db.atEdition (article40.key `protectCommunication) .enacted1982).toOption
   let b ← (db.atEdition (article40.key `noCommunicationInterference) .enacted1982).toOption
   let right ← (query a `protectCommunication.rightModality).toOption
@@ -258,7 +261,7 @@ private def rights40 (isProtected : Bool) (epoch : Edition) : Option (List (Obje
   return national.map (·.kind) == [← right.cursor.modality,← ban.cursor.modality]).getD false
 private def protectedAt (instant : Nat) (holder right : ObjectId) (scope : FactStatus)
     (classify : Nat → ObjectId → ObjectId → ObjectId → FactStatus) : FactStatus := (show Option FactStatus from do
-  let db ← (History.registryFor inputs40).toOption
+  let db ← (HistoricalCorpus.registryFor inputs40).toOption
   let s ← (db.atEdition (article40.key `protectCommunication) .enacted1982).toOption
   let h ← (query s `protectCommunication.rightModality).toOption
   let frame ← h.cursor.predicateContentFor none |>.toOption
@@ -273,7 +276,7 @@ private def protectedAt (instant : Nat) (holder right : ObjectId) (scope : FactS
   return scope.and (classify instant holder nation.member.identity person.member.identity)).getD .undetermined
 #guard [freedom,secrecy].all fun right => protectedAt 1 ⟨"holder"⟩ right .established (fun _ _ _ kind => .ofBool (kind == citizen)) == .established
 private def termUseRights40 : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs40).toOption
+  let db ← (HistoricalCorpus.registryFor inputs40).toOption
   let s ← (db.atEdition (article40.key `noCommunicationInterference) .enacted1982).toOption
   let h ← (query s `noCommunicationInterference.rights).toOption
   let g ← h.cursor.projectedGroup
@@ -284,8 +287,8 @@ private def termUseRights40 : Bool := (show Option Bool from do
     return origin.origin.spelling
   return rows == ["通信自由","通信秘密"]).getD false
 #guard termUseRights40
-#guard History.supportedEditions.all fun e => (show Option Bool from do
-  let db ← (History.registryFor inputs40).toOption
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
+  let db ← (HistoricalCorpus.registryFor inputs40).toOption
   let first ← (db.atEdition (article40.key `protectCommunication) e).toOption
   let second ← (db.atEdition (article40.key `noCommunicationInterference) e).toOption
   let countryNode ← (query first `protectCommunication.country).toOption
@@ -305,8 +308,8 @@ private def termUseRights40 : Bool := (show Option Bool from do
 -- An explicit finite lexical relative and a subordinate sentence can bind
 -- the same expressed legal subject. Neither a changed source tree nor a
 -- wrong-role law occurrence can certify the original legal prescription.
-#guard History.supportedEditions.all fun e => (show Option Bool from do
-  let db ← (History.registryFor inputs40).toOption
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
+  let db ← (HistoricalCorpus.registryFor inputs40).toOption
   let s ← (db.atEdition (article40.key `noCommunicationInterference) e).toOption
   let source ← (query s `noCommunicationInterference.procedureSource).toOption
   let prescribing ← (query s `noCommunicationInterference.prescription).toOption
@@ -350,7 +353,7 @@ private structure CommunicationDemands40 where
   scope : ConditionScope FactStatus
   keys : List (Lean.Name × FactKey (CommunicationKey Nat))
 private def demands40 (k : CommunicationKey Nat) : Option CommunicationDemands40 := do
-  let db ← (History.registryFor inputs40).toOption
+  let db ← (HistoricalCorpus.registryFor inputs40).toOption
   let s ← (db.atEdition (article40.key `noCommunicationInterference) .amended2018).toOption
   let root ← (query s `noCommunicationInterference).toOption
   let (scope,inputs) ← root.conditionScopeInputs.toOption
@@ -500,7 +503,7 @@ private def query40 (k : CommunicationKey Nat) : FactStatus := (show Option Fact
 #print axioms CommunicationDemands40.evaluate
 
 #guard (show Option Bool from do
-  let db ← (History.registryFor inputs40).toOption
+  let db ← (HistoricalCorpus.registryFor inputs40).toOption
   let s ← (db.atEdition (article40.key `noCommunicationInterference) .enacted1982).toOption
   let term ← (s.term `CnLaw.Semantics.Constitution.PublicOrder.maintainPublicOrder.nationalSecurityTerm).toOption
   return term.spelling == "国家安全" && s.record.site.identity == article40.key `noCommunicationInterference && s.record.site.source.provision.edition == "1982-12-04").getD false
@@ -535,7 +538,7 @@ private def states40 : List FactStatus := [.established, .negated, .undetermined
 #guard (demands40 key).any fun d => (d.keys.filterMap (fun (_,k) => match k.role with | .performance _ _ ref => some ref | _ => none)) == [publicSecurityClass40,peopleProcuratorateClass40]
 #guard (demands40 key).any fun d => (d.keys.filterMap (fun (_,k) => match k.role with | .qualifiedMembership _ category _ => some category.identity | _ => none)) == [organization,individual]
 #guard (show Option Bool from do
-  let db ← (History.registryFor inputs40).toOption
+  let db ← (HistoricalCorpus.registryFor inputs40).toOption
   let s ← (db.atEdition (article40.key `noCommunicationInterference) .enacted1982).toOption
   let a ← (query s `noCommunicationInterference.allActors).toOption
   let b ← (query s `noCommunicationInterference.allReasons).toOption

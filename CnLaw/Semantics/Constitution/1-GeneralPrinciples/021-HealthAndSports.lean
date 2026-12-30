@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 宪法总纲：医疗卫生与体育
 
@@ -229,7 +229,7 @@ open CnLaw.Semantics.Constitution.HealthAndSports
 private def inputs := [article1,article2,article4,article6,article8,article17,article19,article21]
 private def selectedRows (article : Article Edition Label Bindings) (e : Edition) (owner : Lean.Name)
     (actions : List Lean.Name) : Option (List (NKind × ObjectId × ObjectId × List ObjectId)) := do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article.key owner) e).toOption
   let rows ← actions.mapM fun name => do
     let hit ← (query s name).toOption
@@ -245,7 +245,7 @@ private def observedRows (article : Article Edition Label Bindings) (e : Edition
     (actions : List Lean.Name) (scope : FactStatus) (actor : ObjectId) (performed : ObjectId → ObjectId → FactStatus)
     (facet : ObjectId → ObjectId → ObjectId → FactStatus) (onlyActor : Bool := false) :
     Option (List (ObjectId × ObjectId × FactStatus)) := do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article.key owner) e).toOption
   let groups ← actions.mapM fun name => do
     let frame ← (← (query s name).toOption).cursor.predication.toOption
@@ -263,13 +263,13 @@ private def observedRows (article : Article Edition Label Bindings) (e : Edition
   return groups.flatten
 private def modeAt (article : Article Edition Label Bindings) (owner field : Lean.Name) (kind : NKind) : Bool :=
   (show Option Bool from do
-    let db ← (History.registryFor inputs).toOption
+    let db ← (HistoricalCorpus.registryFor inputs).toOption
     let s ← (db.atEdition (article.key owner) .enacted1982).toOption
     let hit ← (query s field).toOption
     return hit.cursor.modality == some kind).getD false
 private def purposeAt (article : Article Edition Label Bindings) (e : Edition) (owner field : Lean.Name)
     (provider item : ObjectId) : Option (PurposeDemand Nat) := do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article.key owner) e).toOption
   let p ← (← (query s field).toOption).cursor.purposeFrame.toOption
   (p.demands 0 provider item).toOption
@@ -314,7 +314,7 @@ private def facilities (category : ObjectId) (hosts : FactStatus) : Option (List
 #guard [⟨"cn.constitution.art8.ruralCollectiveEconomicOrganization"⟩,id19 "stateInstitution",id21 "streetOrganization"].all fun category => facilities category .established == some (expectedMeasures .established)
 #guard facilities (id21 "streetOrganization") .undetermined == some (expectedMeasures .undetermined)
 #guard facilities (id21 "healthActivities") .established == some (expectedMeasures .negated)
-#guard History.supportedEditions.all fun e => (healthShape e).any fun rows => rows.map (fun (_,a,t,_) => (a,t)) == [(id21 "developServices",id21 "healthServices"),(id21 "developMedicines",id21 "modernMedicine"),(id21 "developMedicines",id21 "traditionalMedicine"),(id21 "runHealthActivities",id21 "healthActivities"),(id21 "protectHealth",id21 "publicHealth")]
+#guard HistoricalCorpus.supportedEditions.all fun e => (healthShape e).any fun rows => rows.map (fun (_,a,t,_) => (a,t)) == [(id21 "developServices",id21 "healthServices"),(id21 "developMedicines",id21 "modernMedicine"),(id21 "developMedicines",id21 "traditionalMedicine"),(id21 "runHealthActivities",id21 "healthActivities"),(id21 "protectHealth",id21 "publicHealth")]
 private def healthRows actor evidence := observedRows article21 .enacted1982 `promotePublicHealth healthActions .established actor (fun _ _ => .established) evidence true
 private def sportsRows actor evidence := observedRows article21 .enacted1982 `promoteSports sportsActions .established actor (fun _ _ => .established) evidence true
 #guard (sportsRows state (fun _ _ _ => .established)).map (List.map (·.2.1)) == some [id21 "sportServices",id21 "sportsActivities",id21 "physique"]
@@ -345,7 +345,7 @@ private def refinedFacility (classified : ObjectId) (typeEvidence : FactStatus) 
 #guard refinedFacility clinic .undetermined == some (expectedMeasures .undetermined)
 #guard refinedFacility organizer .established == some (expectedMeasures .negated)
 private def sportsScope21 (actor : ObjectId) (evidence : ObjectId → ObjectId → ObjectId → FactStatus) : Option (NKind × FactStatus) := do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article21.key `promoteSports) .enacted1982).toOption
   let verb ← (query s `promoteSports.runSports).toOption
   let frame ← verb.cursor.predication.toOption
@@ -369,9 +369,9 @@ private def sportsScope21 (actor : ObjectId) (evidence : ObjectId → ObjectId �
 #guard (healthRows state (fun act obj key => if act == id21 "developServices" && obj == id21 "healthServices" && key == id21 "healthServicesAspect" then .negated else .established)).map (List.filter (·.2.2 != .established)) == some [(id21 "developServices",id21 "healthServices",.negated)]
 #guard (sportsRows state (fun _ _ key => if key == subjectPeople then .undetermined else .established)).map (List.filter (·.2.2 != .established)) == some [(id21 "strengthenPhysique",id21 "physique",.undetermined)]
 #guard healthRows ⟨"other"⟩ (fun _ _ _ => .established) == some [] && sportsRows ⟨"other"⟩ (fun _ _ _ => .established) == some []
-#guard History.supportedEditions.all fun e => (sportsShape e).any fun rows => rows == [(.duty,id21 "developSports",id21 "sportServices",[id21 "sportsDomain"]),(.duty,id21 "runSports",id21 "sportsActivities",[id21 "sportsMassParticipation",id21 "sportsDomain"]),(.duty,id21 "strengthenPhysique",id21 "physique",[subjectPeople])]
+#guard HistoricalCorpus.supportedEditions.all fun e => (sportsShape e).any fun rows => rows == [(.duty,id21 "developSports",id21 "sportServices",[id21 "sportsDomain"]),(.duty,id21 "runSports",id21 "sportsActivities",[id21 "sportsMassParticipation",id21 "sportsDomain"]),(.duty,id21 "strengthenPhysique",id21 "physique",[subjectPeople])]
 #guard (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article21.key `promoteSports) .enacted1982).toOption
   let hit ← (query s `promoteSports.runSports).toOption
   let frame ← hit.cursor.predication.toOption

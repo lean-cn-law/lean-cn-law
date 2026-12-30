@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 宪法总纲：经济体制、宏观调控与经济秩序
 
@@ -45,9 +45,9 @@ formalized_article article15
           | NOUN "社会主义" .nmod =>
               model marketIdeology := stateNature.ideology =>
                 { explanation := "只修饰本分支所实行的市场经济，不恢复旧版公有制基础状语。" }
-          | NOUN "市场" .compound =>
+          | NOUN "市场" .compound export_term marketIdentityTerm =>
               model market : ObjectId := ⟨"cn.constitution.art11.socialistMarketEconomy"⟩ =>
-                  { explanation := "1993 年首次在宪法正文使用这一术语；保留已有术语标识，使用处各取本条法源。" }
+                    { explanation := "1993 年首次在宪法正文使用这一术语；保留已有术语标识，使用处各取本条法源。" }
           | NOUN "经济" =>
               model marketDomain := publicOwnershipFoundation.economicDomain =>
                 { explanation := "是实行的经济体制。" }
@@ -229,6 +229,8 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«007-StateOwnership
 import CnLaw.Kernel.Syntax.Tree.ClassifiedDuty
 import CnLaw.Kernel.Syntax.Tree.PurposeObservation
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«011-NonPublicEconomy»
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.LegalModel
 open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests.Sources
 open CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.EthnicRelations
@@ -247,15 +249,15 @@ private def prohibitions15 := sources15.filter (·.identity == article15.key `pr
 #guard prohibitions15.length == 6
 #guard prohibitions15.map (·.source.provision.paragraph) == ["2","2","3","3","3","3"]
 private def fieldIdentity15 (e : Edition) (owner field : Lean.Name) : Option ObjectId := do
-  let db ← (History.registryFor inputs15).toOption
+  let db ← (HistoricalCorpus.registryFor inputs15).toOption
   let s ← (db.atEdition (article15.key owner) e).toOption
   (← (query s field).toOption).cursor.identity
 private def fieldAbsent15 (e : Edition) (owner field : Lean.Name) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs15).toOption
+  let db ← (HistoricalCorpus.registryFor inputs15).toOption
   let s ← (db.atEdition (article15.key owner) e).toOption
   return (query s field).toOption.isNone).getD false
 private def foundation15 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs15).toOption
+  let db ← (HistoricalCorpus.registryFor inputs15).toOption
   let s ← (db.atEdition (article15.key `establishSystem) e).toOption
   let c := (← (query s `establishSystem.foundation).toOption).cursor
   let head ← c.nominalHead.toOption
@@ -266,8 +268,8 @@ private def foundation15 (e : Edition) : Bool := (show Option Bool from do
     ideology.identity == some ⟨"cn.constitution.socialism"⟩).getD false
 #guard old15.all foundation15
 #guard new15.all fun e => fieldAbsent15 e `establishSystem `establishSystem.foundation
-#guard History.supportedEditions.all fun e => (show Option Bool from do
-  let db ← (History.registryFor inputs15).toOption
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
+  let db ← (HistoricalCorpus.registryFor inputs15).toOption
   let s ← (db.atEdition (article15.key `establishSystem) e).toOption
   let v := (← (query s `establishSystem.implement).toOption).cursor
   let p ← v.predication.toOption
@@ -275,7 +277,7 @@ private def foundation15 (e : Edition) : Bool := (show Option Bool from do
   return v.identity == some (id15 "implementEconomicSystem") &&
     (← p.subject.objectId.toOption) == ⟨"cn-prc"⟩ && h.identity == some economy15).getD false
 private def system15 (e : Edition) (old : Bool) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs15).toOption
+  let db ← (HistoricalCorpus.registryFor inputs15).toOption
   let s ← (db.atEdition (article15.key `establishSystem) e).toOption
   let c := (← (query s (if old then `establishSystem.oldSystem else `establishSystem.newSystem)).toOption).cursor
   let h ← c.nominalHead.toOption
@@ -290,11 +292,11 @@ private def system15 (e : Edition) (old : Bool) : Bool := (show Option Bool from
 #guard fieldIdentity15 .enacted1982 `establishSystem `establishSystem.planned != fieldIdentity15 .amended2018 `establishSystem `establishSystem.market
 #guard fieldIdentity15 .enacted1982 `coordinateWithPlanning `coordinateWithPlanning.planningBalance != fieldIdentity15 .enacted1982 `coordinateWithPlanning `coordinateWithPlanning.marketAid
 #guard (show Option Bool from do
-  let db ← (History.registryFor inputs15).toOption
+  let db ← (HistoricalCorpus.registryFor inputs15).toOption
   let s ← (db.atEdition (article15.key `regulateEconomy) .amended2018).toOption
   return (← (query s `regulateEconomy.duty).toOption).cursor.modality == some .duty).getD false
 private def subordinateQuotes15 (e : Edition) : List String := (do
-  let db ← (History.registryFor inputs15).toOption
+  let db ← (HistoricalCorpus.registryFor inputs15).toOption
   let s ← (db.atEdition (article15.key `prohibitDisorder) e).toOption
   return (List.range s.record.tree.index.nodes.size).filterMap fun i => do
     let n ← Cursor.at? s i
@@ -304,7 +306,7 @@ private def subordinateQuotes15 (e : Edition) : List String := (do
 #guard !(subordinateQuotes15 .amended2018).contains "任何组织或者个人扰乱社会经济秩序，破坏国家经济计划"
 #guard fieldIdentity15 .amended1993 `establishSystem `establishSystem.market == some ⟨"cn.constitution.art11.socialistMarketEconomy"⟩
 private def term15 (e : Edition) (name : Lean.Name) : Option (String × String × ProvisionId) := do
-  let db ← (History.registryFor inputs15).toOption
+  let db ← (HistoricalCorpus.registryFor inputs15).toOption
   let s ← (db.atEdition (article15.key `establishSystem) e).toOption
   let t ← (s.term name).toOption
   return (t.spelling,s.record.site.source.provision.edition,s.record.site.identity)
@@ -315,7 +317,7 @@ private def term15 (e : Edition) (name : Lean.Name) : Option (String × String �
 #guard (term15 .amended2018 `CnLaw.Semantics.Constitution.NonPublicEconomy.marketComponent.marketEconomyTerm).any (fun (_,_,owner) => owner == article15.key `establishSystem)
 #guard (sources15.filter (·.identity == article15.key `coordinateWithPlanning)).map (·.source.provision.edition) == ["1982-12-04","1988-04-12"]
 private def damaged15 (e : Edition) (owner field : Lean.Name) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs15).toOption
+  let db ← (HistoricalCorpus.registryFor inputs15).toOption
   let s ← (db.atEdition (article15.key owner) e).toOption
   let h ← (query s field).toOption
   let rows := s.record.tree.rows.zipIdx.map fun (r,i) => if i == h.id then
@@ -331,7 +333,7 @@ private def damaged15 (e : Edition) (owner field : Lean.Name) : Bool := (show Op
 #guard damaged15 .amended2018 `prohibitDisorder `prohibitDisorder.legalBasis
 #guard damaged15 .amended1988 `prohibitDisorder `prohibitDisorder.quantifier
 private def crossEdition15 (owner : Lean.Name) (a b : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs15).toOption
+  let db ← (HistoricalCorpus.registryFor inputs15).toOption
   let current ← (db.atEdition (article15.key owner) a).toOption
   let prior ← (db.atEdition (article15.key owner) b).toOption
   return !validate current prior.record.site prior.record.tree.rows).getD false
@@ -344,7 +346,7 @@ private def crossEdition15 (owner : Lean.Name) (a b : Edition) : Bool := (show O
 private def disorder15 (e : Edition) (scope : FactStatus)
     (checkBasis : ObjectId → ObjectId → FactStatus) (actor : ObjectId → FactStatus)
     (actions : ObjectId → ObjectId → FactStatus) : Option FactStatus := do
-  let db ← (History.registryFor inputs15).toOption
+  let db ← (HistoricalCorpus.registryFor inputs15).toOption
   let s ← (db.atEdition (article15.key `prohibitDisorder) e).toOption
   let root := (← (query s `prohibitDisorder).toOption).cursor
   let p ← root.classifiedProhibition.toOption
@@ -398,13 +400,13 @@ private def queriedDisorder15 (e : Edition) (basis : FactStatus) (action : Objec
   let run := fun organization person => tupleDisorder15 .amended2018 .established .established organization person .established .negated
   run .established .negated == some .established && run .negated .established == some .established &&
     run .negated .negated == some .negated && run .undetermined .negated == some .undetermined
-#guard History.supportedEditions.all fun e => states15.all fun org => states15.all fun person => states15.all fun disrupt => states15.all fun plan =>
+#guard HistoricalCorpus.supportedEditions.all fun e => states15.all fun org => states15.all fun person => states15.all fun disrupt => states15.all fun plan =>
   tupleDisorder15 e .established .established org person disrupt plan ==
     some ((org.or person).and (disrupt.or (if old15.contains e then plan else .negated)))
 -- Same-text damage to a real group, dependence or source occurrence cannot
 -- authenticate a different reading of the originally selected clause.
 private def wrongDisorderGeometry15 (e : Edition) (mode : Nat) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs15).toOption
+  let db ← (HistoricalCorpus.registryFor inputs15).toOption
   let key := article15.key `prohibitDisorder
   let s ← (db.atEdition key e).toOption
   let root := (← (query s `prohibitDisorder).toOption).cursor
@@ -431,7 +433,7 @@ private def wrongDisorderGeometry15 (e : Edition) (mode : Nat) : Bool := (show O
 
 private def economicDuties15 (e : Edition) (scope : FactStatus) (actor : ObjectId)
     (observe : ObjectId → ObjectId → ObjectId → FactStatus) : Option (List (NKind × ObjectId × FactStatus)) := do
-  let db ← (History.registryFor inputs15).toOption
+  let db ← (HistoricalCorpus.registryFor inputs15).toOption
   let s ← (db.atEdition (article15.key `regulateEconomy) e).toOption
   let mut out := []
   for name in [`regulateEconomy.strengthen,`regulateEconomy.improve] do
@@ -464,7 +466,7 @@ private def economicDuties15 (e : Edition) (scope : FactStatus) (actor : ObjectI
 
 -- Exact canonical source ownership, not a generated declaration alias.
 #guard (show Option Bool from do
-  let db ← (History.registryFor inputs15).toOption
+  let db ← (HistoricalCorpus.registryFor inputs15).toOption
   let s ← (db.atEdition (article11.key `marketComponent) .amended1999).toOption
   let h := (← (query s `marketComponent.marketEconomyHead).toOption).cursor
   let parent ← h.parent?
@@ -477,7 +479,7 @@ private def planning15 (e : Edition) (scope : FactStatus) (actor : ObjectId)
     (measures : ObjectId → ObjectId → ObjectId → FactStatus)
     (purpose : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) :
     Option (List (ObjectId × FactStatus) × FactStatus) := do
-  let db ← (History.registryFor inputs15).toOption
+  let db ← (HistoricalCorpus.registryFor inputs15).toOption
   let s ← (db.atEdition (article15.key `coordinateWithPlanning) e).toOption
   let ensure := (← (query s `coordinateWithPlanning.ensure).toOption).cursor
   let matrix ← ensure.parent?

@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-! # 地方人大代表的两种选举路径 -/
 namespace CnLaw.Semantics.Constitution.LocalDeputyElections
 open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
@@ -149,6 +149,9 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«112-AutonomousOrga
 import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLawNational.N.Constitution.S001.Part002
 import CnLaw.Semantics.Constitution.Tests.Semantics.ConstituencyEvidence
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 
 namespace DelegationTest97
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
@@ -166,7 +169,7 @@ private def inputs := [
   LocalInstitutions.article95,
   LocalDeputyElections.article97,
   StateInstitution.article112]
-private def registry := (History.registryFor inputs).toOption
+private def registry := (HistoricalCorpus.registryFor inputs).toOption
 open CnLawNational.N.Constitution.S001
 
 #guard Id.run do
@@ -230,13 +233,13 @@ private def subjects {db : Registry Edition} {k : ProvisionId} (s : Selected db 
   return (← refAt (← subject.role .nmod), ← (pieces subject).mapM idAt,
     ← idAt law, ← idAt (← frame.head))
 
-#guard History.supportedEditions.all fun edition => (show Option Bool from do
+#guard HistoricalCorpus.supportedEditions.all fun edition => (show Option Bool from do
   let s ← ((← registry).atEdition (article97.key `localQuota) edition).toOption
   return subjects s == some (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩,
     [⟨"cn.election.deputyQuota"⟩,⟨"cn.election.selectionMethod"⟩],
     ⟨"cn.constitution.art5.nationalLaw"⟩,⟨"cn.constitution.art59.prescribe"⟩)) == some true
 
-#guard History.supportedEditions.all fun edition => (show Option Bool from do
+#guard HistoricalCorpus.supportedEditions.all fun edition => (show Option Bool from do
   let s ← ((← registry).atEdition (article97.key `localQuota) edition).toOption
   let (.category sys kind,matters,form,action) ← subjects s | none
   let [quota,method] := matters | none

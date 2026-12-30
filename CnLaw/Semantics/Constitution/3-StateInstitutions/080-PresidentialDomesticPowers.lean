@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 国家主席根据有权机关决定实施的行为
 
@@ -152,6 +152,8 @@ import CnLawNational.N.Constitution.S001.Part002
 import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«080-PresidentialDomesticPowers»
 
+open CnLaw.Semantics.Constitution.Tests.Sources
+
 namespace CheckScope80
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
 open Tests.InstitutionEvidence PresidentialDomesticPowers
@@ -201,7 +203,7 @@ private def assess80 {db : Registry Edition} (ds : List (DomesticDecision db))
   FactStatus.any (ds.flatMap fun d => d.branches.map fun branch =>
     branch.assess holder issuer act kind office target record occasion (read competent) (read decided))
 
-#guard History.supportedEditions.all fun e => withDecisions e fun ds =>
+#guard HistoricalCorpus.supportedEditions.all fun e => withDecisions e fun ds =>
   let operations := (routes80 ds).filterMap fun route =>
     if route.issuer == committee then route.grant.objectId.toOption else none
   ([⟨"cn.action.chooseCabinetNominee"⟩, ⟨"cn.action.decideAwards"⟩, ⟨"cn.action.decideSpecialPardon"⟩, ⟨"cn.action.decideStateOfWar"⟩,
@@ -211,7 +213,7 @@ private def document : ObjectId := ⟨"document"⟩
 private def decision : ObjectId := ⟨"decision"⟩
 private def different : ObjectId := ⟨"different"⟩
 
-#guard History.supportedEditions.all fun e => withDecisions e fun ds => Id.run do
+#guard HistoricalCorpus.supportedEditions.all fun e => withDecisions e fun ds => Id.run do
   let _ :: personnel :: _ := ds | return false
   let some listed := personnel.branches.mapM (fun b => b.member.nominalHead.toOption.bind (·.objectId.toOption))
     | return false
@@ -278,7 +280,7 @@ private def grantsFor {db : Registry Edition} (r : DecisionGrant db) (name : Lea
   | .error _ => false
   | .ok hit => r.conditions.any (fun c => c.node.start ≤ hit.id && hit.id ≤ c.id)
 
-#guard History.supportedEditions.all fun e => Id.run do
+#guard HistoricalCorpus.supportedEditions.all fun e => Id.run do
   let .ok db := decisionRegistry | return false
   let .ok ds := domesticDecision db e `domestic.appointment | return false
   let mut listed := []
@@ -304,7 +306,7 @@ private def grantsFor {db : Registry Edition} (r : DecisionGrant db) (name : Lea
     (offices.take 3).all (fun role => exercise role .established cabinet == .negated) &&
     exercise ⟨"cn.office.minister"⟩ .established ⟨"wrong.institution"⟩ == .negated
 
-#guard History.supportedEditions.all fun e => withDecisions e fun ds =>
+#guard HistoricalCorpus.supportedEditions.all fun e => withDecisions e fun ds =>
   let modern := e == .amended2004 || e == .amended2018
   let acts := (rules80 ds).map (·.1)
   let emergency : ObjectId := ⟨"cn.presidency.action.announceEmergency"⟩

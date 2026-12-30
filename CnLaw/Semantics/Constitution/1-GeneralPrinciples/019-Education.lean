@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 宪法总纲：教育事业、教育范围与普通话
 
@@ -362,7 +362,7 @@ private def subjectPeople : ObjectId := ⟨"cn.constitution.people"⟩
 private def inputs := [article1,article2,article4,article6,article8,article17,article19]
 private def selectedRows (article : Article Edition Label Bindings) (e : Edition) (owner : Lean.Name)
     (actions : List Lean.Name) : Option (List (NKind × ObjectId × ObjectId × List ObjectId)) := do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article.key owner) e).toOption
   let rows ← actions.mapM fun name => do
     let hit ← (query s name).toOption
@@ -378,7 +378,7 @@ private def observedRows (article : Article Edition Label Bindings) (e : Edition
     (actions : List Lean.Name) (scope : FactStatus) (actor : ObjectId) (performed : ObjectId → ObjectId → FactStatus)
     (facet : ObjectId → ObjectId → ObjectId → FactStatus) (onlyActor : Bool := false) :
     Option (List (ObjectId × ObjectId × FactStatus)) := do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article.key owner) e).toOption
   let groups ← actions.mapM fun name => do
     let frame ← (← (query s name).toOption).cursor.predication.toOption
@@ -396,13 +396,13 @@ private def observedRows (article : Article Edition Label Bindings) (e : Edition
   return groups.flatten
 private def modeAt (article : Article Edition Label Bindings) (owner field : Lean.Name) (kind : NKind) : Bool :=
   (show Option Bool from do
-    let db ← (History.registryFor inputs).toOption
+    let db ← (HistoricalCorpus.registryFor inputs).toOption
     let s ← (db.atEdition (article.key owner) .enacted1982).toOption
     let hit ← (query s field).toOption
     return hit.cursor.modality == some kind).getD false
 private def purposeAt (article : Article Edition Label Bindings) (e : Edition) (owner field : Lean.Name)
     (provider item : ObjectId) : Option (PurposeDemand Nat) := do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article.key owner) e).toOption
   let p ← (← (query s field).toOption).cursor.purposeFrame.toOption
   (p.demands 0 provider item).toOption
@@ -416,7 +416,7 @@ private def stageActions := [`educationalStages.runSchools,`educationalStages.un
 private def developActions := [`developEducation.expansion,`developEducation.advanceLiteracy]
 private def stagePairs := [(id19 "runSchools",id19 "schools"),(id19 "universalize",id19 "compulsoryPrimary"),(id19 "expandFurtherEducation",id19 "secondaryEducation"),(id19 "expandFurtherEducation",id19 "vocationalEducation"),(id19 "expandFurtherEducation",id19 "higherEducation"),(id19 "expandPreschool",id19 "preschoolEducation")]
 private def stages19 e := selectedRows article19 e `educationalStages stageActions
-#guard History.supportedEditions.all fun e => (stages19 e).any fun rows =>
+#guard HistoricalCorpus.supportedEditions.all fun e => (stages19 e).any fun rows =>
   rows.map (fun (_,action,target,_) => (action,target)) == stagePairs && rows.all (fun (kind,_,_,_) => kind == .duty) &&
   rows.map (fun (_,_,_,q) => q) == [[],[id19 "primaryEducationalStage",id19 "compulsoryCharacter"],[id19 "secondaryEducationalStage"],[id19 "vocationalEducationalKind"],[id19 "higherEducationalStage"],[id19 "preschoolEducationalStage"]]
 private def organizer : ObjectId := ⟨"facts.education-organizer"⟩
@@ -436,7 +436,7 @@ private def supportStatus (scope a b c basis : FactStatus) : Option FactStatus :
 #guard states.all fun scope => states.all fun a => states.all fun b => states.all fun c => states.all fun basis =>
   supportStatus scope a b c basis == some (scope.and ((a.or (b.or c)).and basis))
 private def collision19 : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article19.key `encourageSocialEducation) .enacted1982).toOption
   let h ← (query s `encourageSocialEducation.support).toOption
   let [a,b,c,law] := (← support19 .enacted1982).premises | none
@@ -458,7 +458,7 @@ private def stagesEvidence := observedRows article19 .enacted1982 `educationalSt
 private def developEvidence := observedRows article19 .enacted1982 `developEducation developActions
 private def yes : ObjectId → ObjectId → FactStatus := fun _ _ => .established
 #guard (stagesEvidence .established state yes (fun action target facet => if action == id19 "universalize" && target == id19 "compulsoryPrimary" && facet == id19 "compulsoryCharacter" then .undetermined else .established)).map (List.filter (·.2.2 != .established)) == some [(id19 "universalize",id19 "compulsoryPrimary",.undetermined)]
-#guard History.supportedEditions.all fun e => (selectedRows article19 e `developEducation developActions).any fun rows =>
+#guard HistoricalCorpus.supportedEditions.all fun e => (selectedRows article19 e `developEducation developActions).any fun rows =>
   rows.map (fun (kind,act,obj,_) => (kind,act,obj)) == [(.duty,id19 "educationDevelopment",id19 "socialistEducation"),(.duty,id19 "raiseLiteracy",id19 "scientificCulturalLiteracy")] &&
   (rows[0]?).any (fun (_,_,_,q) => q == [⟨"cn.constitution.socialism"⟩,id19 "educationDomain"]) &&
   (rows[1]?).any (fun (_,_,_,q) => q.length == 4 && [id19 "countrywide",subjectPeople,id19 "scientificLiteracyAspect",id19 "culturalLiteracyAspect"].all q.contains)
@@ -470,7 +470,7 @@ private def yes : ObjectId → ObjectId → FactStatus := fun _ _ => .establishe
   (stagesEvidence .established state yes (fun act obj q => if act == id19 "expandFurtherEducation" && obj == id19 target && q == id19 facet then .undetermined else .established)).map (List.filter (·.2.2 != .established)) == some [(id19 "expandFurtherEducation",id19 target,.undetermined)]
 #guard (stagesEvidence .established ⟨"wrong.actor"⟩ yes (fun _ _ _ => .established)).any (fun rows => rows.length == 6 && rows.all (·.2.2 == .negated))
 private def promotion19 (e : Edition) (actor : ObjectId) (observe : ObjectId → ObjectId → ObjectId → FactStatus) : Option (NKind × FactStatus) := do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article19.key `promotePutonghua) e).toOption
   let verb ← (query s `promotePutonghua.promote).toOption
   let frame ← verb.cursor.predication.toOption
@@ -493,12 +493,12 @@ private def promotion19 (e : Edition) (actor : ObjectId) (observe : ObjectId →
   guard (demand.read [(wrong,.established)] == .undetermined)
   let report ← demand.participationReport .established [(demand,observe p.target.identity inner location.identity)]
   return (kind,report.observed)
-#guard History.supportedEditions.all fun e => promotion19 e state (fun _ _ _ => .established) == some (.duty,.established)
+#guard HistoricalCorpus.supportedEditions.all fun e => promotion19 e state (fun _ _ _ => .established) == some (.duty,.established)
 #guard (promotion19 .enacted1982 ⟨"other"⟩ (fun _ _ _ => .established)).isNone
 #guard promotion19 .enacted1982 state (fun obj verb region => if (obj,verb,region) == (id19 "putonghua",id19 "commonUsage",id19 "countrywide") then .established else .negated) == some (.duty,.established)
 #guard states.all fun evidence => promotion19 .enacted1982 state (fun obj verb region => if (obj,verb,region) == (id19 "putonghua",id19 "commonUsage",id19 "countrywide") then evidence else .negated) == some (.duty,evidence)
 private def roleMutation19 (owner field : Lean.Name) (oldRole newRole : UD.DepRel) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article19.key owner) .enacted1982).toOption
   let hit ← (query s field).toOption
   let parent ← hit.cursor.parent?
@@ -531,7 +531,7 @@ private def recipients19 := [id19 "workers",id19 "farmers",id19 "stateStaff",id1
 private def topics19 := [id19 "politics",id19 "culture",id19 "science",id19 "technology",id19 "professionalSkills"]
 private def wider19 (actor : ObjectId) (scope : FactStatus) (who : ObjectId → FactStatus)
     (facet : ObjectId → ObjectId → ObjectId → FactStatus) : Option (List (ObjectId × FactStatus) × List (ObjectId × FactStatus)) := do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article19.key `widerEducation) .enacted1982).toOption
   let get := fun name => (query s name).toOption.map Hit.cursor
   let verb ← get `widerEducation.provideInstruction
@@ -579,8 +579,8 @@ private def educationFor (eligible : ObjectId) (status : FactStatus) := wider19 
 #guard states.all fun a => states.all fun b => states.all fun c => states.all fun d => supportStatus .established a b c d == some ((a.or (b.or c)).and d)
 
 #guard (purposeAt article19 .enacted1982 `encourageSocialEducation `encourageSocialEducation.support organizer ⟨"wrong.item"⟩).isNone
-#guard History.supportedEditions.all fun e => (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article19.key `encourageSocialEducation) e).toOption
   let p ← (← (query s `encourageSocialEducation.support).toOption).cursor.purposeFrame.toOption
   let some target := p.content.object | none
@@ -589,8 +589,8 @@ private def educationFor (eligible : ObjectId) (status : FactStatus) := wider19 
   return target.node.start ≤ q.id && q.id < target.id && head.identity == some (id19 "institutionalEducation") &&
     q.cursor.binding.bind (·.meaning) == some (.quantifier .universal)).getD false
 
-#guard History.supportedEditions.all fun e => (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article19.key `promotePutonghua) e).toOption
   let term ← (s.term `promotePutonghua.putonghuaTerm).toOption
   return term.spelling == "普通话").getD false
@@ -612,7 +612,7 @@ private def refinement19 : Bool := (show Option Bool from do
 -- conditions. A direct observation of the class head is not a second
 -- observation of the actual open-category qualifier (or vice versa).
 private def distinctRecipient19 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article19.key `widerEducation) e).toOption
   let verb ← (query s `widerEducation.provideInstruction).toOption
   let r ← verb.cursor.recipientFrame.toOption
@@ -645,7 +645,7 @@ private def distinctRecipient19 (e : Edition) : Bool := (show Option Bool from d
     {row with grammar := {row.grammar with references := [.term `widerEducation.workers]}} else row
   let certified ← certify changed
   return certified.index.text == s.record.tree.index.text && !validate s s.record.site changed).getD false
-#guard History.supportedEditions.all distinctRecipient19
+#guard HistoricalCorpus.supportedEditions.all distinctRecipient19
 
 end CnLaw.StaticArticle19Checks
 CNLAW-END-TESTS -/

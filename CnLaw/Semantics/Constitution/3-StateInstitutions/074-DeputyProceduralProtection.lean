@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 全国人大代表的逮捕与刑事审判保障
 
@@ -82,6 +82,9 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«061-CongressSessio
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«074-DeputyProceduralProtection»
 import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLawNational.N.Constitution.S001.Part002
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 
 namespace DelegationTest74
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
@@ -98,7 +101,7 @@ private def inputs := [
   CongressComposition.article59,
   CongressSessions.article61,
   DeputyProceduralProtection.article74]
-private def registry := (History.registryFor inputs).toOption
+private def registry := (HistoricalCorpus.registryFor inputs).toOption
 private def npc : ObjectRef := .object ⟨"cn-npc"⟩
 private def committee : ObjectRef := .object ⟨"cn-npcsc"⟩
 private def rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article74] article74).getD []
@@ -121,7 +124,7 @@ private def authoritiesFor (e : Edition) : Option (ObjectRef × ObjectRef) := do
     idAt (← loc s `protection.meeting) == some ⟨"cn.constitution.art61.meeting"⟩)
   return (← refAt (← loc s `protection.presidium), ← refAt (← loc s `protection.standingCommittee))
 
-#guard History.supportedEditions.all fun e => authoritiesFor e == some (chamber,committee)
+#guard HistoricalCorpus.supportedEditions.all fun e => authoritiesFor e == some (chamber,committee)
 -- Keep the candidate, time and class fixed while varying only the system or the effective period.
 open CnLaw.LegalModel CnLaw.Objects.RelationClaims in
 #guard
@@ -144,16 +147,16 @@ private def measuresFor (e : Edition) : Option (List ObjectId) := do
   guard (link.node.row.grammar.category == .lex .CCONJ && second.node.row.grammar.dependency == some .conj)
   return [← idAt first, ← idAt second]
 
-#guard History.supportedEditions.all fun e => measuresFor e ==
+#guard HistoricalCorpus.supportedEditions.all fun e => measuresFor e ==
   some [⟨"cn.constitution.art74.arrest"⟩,⟨"cn.constitution.art74.trial"⟩]
-#guard History.supportedEditions.all fun e => (show Option NKind from do
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option NKind from do
   let s ← ((← registry).atEdition (article74.key `protection) e).toOption
   (← loc s `protection.exemptionKind).modality) == some .exemption
 -- #2154 N1. i_158 preserves the quotation but its condition field has the opposite polarity.
 #guard reference.map (·.cond) == [[
   "经全国人民代表大会会议主席团许可（开会期间）", "经全国人民代表大会常务委员会许可（闭会期间）"]]
 
-#guard History.supportedEditions.all fun e => (show Option Bool from do
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
   let s ← ((← registry).atEdition (article74.key `protection) e).toOption
   let (sitting,recess) ← authoritiesFor e
   let measures ← measuresFor e

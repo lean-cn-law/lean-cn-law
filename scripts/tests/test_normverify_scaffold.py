@@ -638,7 +638,7 @@ class NormVerifyScaffoldDiagnoseTests(unittest.TestCase):
             draft.write_text(
                 "\n".join(
                     [
-                        "import CnLaw.Semantics.Constitution.Editions",
+                        "import CnLaw.Semantics.Constitution.EditionRegistry",
                         "import CnLaw.Kernel.Metadata.Declarations",
                         "namespace TestDraft",
                         "/- Block comment decoy with sorry and fake quotation:",
@@ -770,7 +770,7 @@ class NormVerifyScaffoldDiagnoseTests(unittest.TestCase):
             draft.write_text(
                 "\n".join(
                     [
-                        "import CnLaw.Semantics.Constitution.Editions",
+                        "import CnLaw.Semantics.Constitution.EditionRegistry",
                         "import CnLaw.Kernel.LegalModel.Builders",
                         "namespace TestBuilders",
                         "/- Outer block comment with an unpaired quote \" inside:",
@@ -1110,7 +1110,7 @@ def s1 := CnLaw.LawSource.SourceText.inEdition ⟨"cn_01_001", "2018-03-11"⟩ (
             bad.write_text(
                 "\n".join(
                     [
-                        "import CnLaw.Semantics.Constitution.Editions",
+                        "import CnLaw.Semantics.Constitution.EditionRegistry",
                         "import CnLaw.Kernel.LegalModel.Builders",
                         "namespace TestConstDecode",
                         "@[legal_model, legal_non_action] inductive TermAtom where | fiveYears deriving DecidableEq",
@@ -1161,7 +1161,7 @@ def s1 := CnLaw.LawSource.SourceText.inEdition ⟨"cn_01_001", "2018-03-11"⟩ (
             good.write_text(
                 "\n".join(
                     [
-                        "import CnLaw.Semantics.Constitution.Editions",
+                        "import CnLaw.Semantics.Constitution.EditionRegistry",
                         "import CnLaw.Kernel.LegalModel.Builders",
                         "namespace TestRealDecode",
                         "@[legal_model, legal_non_action] inductive TermAtom where | fiveYears deriving DecidableEq",
@@ -1445,7 +1445,7 @@ def s1 := CnLaw.LawSource.SourceText.inEdition ⟨"cn_01_001", "2018-03-11"⟩ (
             lean_file.write_text(
                 "\n".join(
                     [
-                        "import CnLaw.Semantics.Constitution.Editions",
+                        "import CnLaw.Semantics.Constitution.EditionRegistry",
                         "import CnLaw.Kernel.LegalModel.Builders",
                         "namespace TestShadowedDecode",
                         "@[legal_model, legal_non_action] inductive TermAtom where | fiveYears deriving DecidableEq",

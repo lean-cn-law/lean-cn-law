@@ -1,6 +1,8 @@
 -- @audit-support
 import CnLawNormVerify.CheckedSentence
-import CnLaw.Semantics.Constitution.History
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 
 namespace CnLaw.Semantics.Constitution.Tests.Adapters
 open CnLaw.Syntax.Static CnLawNormVerify CnLawNormVerify.ArticleAlignment
@@ -13,13 +15,13 @@ def reviewed2018 (articles : List Author) (article : Author) (owner : Lean.Name)
     (effects : List Lean.Name) (kind : NKind)
     (project : {db : Registry Edition} → {key : ProvisionId} → {s : Selected db key} →
       Cursor s → NKind → Option Norm) (scope : ComparisonScope := .sentence) : Review Edition :=
-  let db : Registry Edition := match History.registryFor articles with
+  let db : Registry Edition := match HistoricalCorpus.registryFor articles with
     | .ok database => database
     | .error issue => { reference := fun _ => none, corpus := fun _ _ => none,
                         record := fun _ _ => .error issue }
   let ref : CnLaw.Edition.Reference := ⟨"cn_01_001", "2018-03-11"⟩
   let key := article.key owner
-  let site := (History.pin articles key .amended2018).getD ⟨key, ⟨"","",.body,[]⟩,.article,
+  let site := (HistoricalCorpus.pin articles key .amended2018).getD ⟨key, ⟨"","",.body,[]⟩,.article,
     LawSource.SourceText.inEdition ref .body "" ""⟩
   ⟨db,.amended2018,ref,site,owner,effects,kind,(fun {_} root mode => project root mode),scope⟩
 
@@ -27,7 +29,7 @@ def reviewed2018 (articles : List Author) (article : Author) (owner : Lean.Name)
 does not make a claim about another source, even for identical wording. -/
 def reviewedVerdicts (article : Author) (bindings : List (CheckedSentence.Binding Edition))
     (snapshot : Snapshot) : List Result :=
-  ((History.indexed article .amended2018).getD []).map fun site =>
+  ((HistoricalCorpus.indexed article .amended2018).getD []).map fun site =>
     match bindings.filter (fun b => b.review.site == site && b.article.symbols == article.symbols) with
     | [b] => CheckedSentence.verdict { b with article := article } snapshot
     | _ => .unavailable

@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 全国人大任期与换届选举
 
@@ -208,6 +208,9 @@ import CnLawNational.N.Constitution.S001.Part002
 import CnLaw.Kernel.Syntax.Tree.Grant
 import CnLawNational.N.Constitution.S001.Part001
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 
 namespace AssemblyTest60
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
@@ -223,7 +226,7 @@ private def inputs := [
   CongressStatus.article57,
   CongressComposition.article59,
   CongressTerm.article60]
-private def registry := (History.registryFor inputs).toOption
+private def registry := (HistoricalCorpus.registryFor inputs).toOption
 private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites
     [article60] article60).getD []
 #guard sentences.length == 24
@@ -273,13 +276,13 @@ private def lengthFacts {db : Registry Edition} {k : ProvisionId} (s : Selected 
     m.number.id == (← loc s `termLength.years).id && m.unit.id == (← loc s `termLength.year).id &&
     m.amount == Congress.ordinaryTermYears && m.scale == .calendarYear
 
-#guard History.supportedEditions.all fun e => (show Option Bool from do
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
   let s ← ((← registry).atEdition (article60.key `termLength) e).toOption
   let subject ← (← loc s `termLength).role .nsubj
   let per ← subject.role .det
   return refAt subject == some (.object npcOrgId) && (← per.binding).meaning == some (.quantifier .universal) &&
     per.id == (← loc s `termLength.eachTerm).id && (← lengthFacts s)) == some true
-#guard History.supportedEditions.all fun e => (show Option Bool from do
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
   let s ← ((← registry).atEdition (article60.key `termLength) e).toOption
   return refAt (← loc s `termLength.congress) == some (.object npcOrgId) && (← lengthFacts s)) == some true
 #guard (show Option Bool from do
@@ -319,8 +322,8 @@ private def deadlines (e : Edition) : Option (Nat × Nat) := do
   let some (.quantityMagnitude years) := (← (← loc b `recovery.years).binding).meaning | none
   return (months,years)
 
-#guard History.supportedEditions.all fun e => (deadlines e).isSome
-#guard History.supportedEditions.all fun e => deadlines e == some (2,1)
+#guard HistoricalCorpus.supportedEditions.all fun e => (deadlines e).isSome
+#guard HistoricalCorpus.supportedEditions.all fun e => deadlines e == some (2,1)
 
 private abbrev Completion := ObjectId → ObjectRef → ObjectId → ObjectId → ObjectRef → ObjectId → ObjectId → Option Ymd
 private def onSchedule (event : ObjectId) (expiry : ObjectId → ObjectRef → ObjectId → ObjectId → Option Ymd)
@@ -410,7 +413,7 @@ private def permission60 (event : ObjectId)
   result.getD (.duty,.undetermined)
 
 private def decide60 := permission60 event60 (blocked60 event60 .established)
-#guard History.supportedEditions.all fun e => (show Option Bool from do
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
   let s ← ((← registry).atEdition (article60.key `exceptional) e).toOption
   let vote ← (← loc s `exceptional.voteFrame).vote.toOption
   return vote.threshold.value == atLeastTwoThirds && vote.population == .eligible .totalEligible) == some true

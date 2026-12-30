@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 公民维护国家统一和全国各民族团结的义务
 
@@ -63,6 +63,9 @@ end CnLaw.Semantics.Constitution.UnityDuties
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.Tests.Semantics.AscribedConductEvidence
 import CnLawNational.N.Constitution.S001.Part001
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 
 open CnLaw CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.Tests.AscribedConductEvidence
@@ -72,5 +75,5 @@ private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalC
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 private def national52 := CnLawNational.N.Constitution.S001.i_119.rules
 #guard national52.map (·.quote) == (sentences.map (·.source.quotation)).eraseDups
-#guard History.supportedEditions.all fun e => unityNational e == some (national52.map (·.kind))
+#guard HistoricalCorpus.supportedEditions.all fun e => unityNational e == some (national52.map (·.kind))
 CNLAW-END-TESTS -/

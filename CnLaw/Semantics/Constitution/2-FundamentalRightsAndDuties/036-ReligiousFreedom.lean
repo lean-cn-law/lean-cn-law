@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 宪法第二章：宗教信仰自由
 
@@ -264,9 +264,8 @@ formalized_article article36
 end CnLaw.Semantics.Constitution.ReligiousFreedom
 
 /- CNLAW-EMBEDDED-TESTS
-import CnLaw.Semantics.Constitution.History
-import CnLaw.Kernel.Syntax.Tree.Qualification
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+import CnLaw.Kernel.Syntax.Tree.Qualification
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
@@ -275,6 +274,8 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«028-PublicOrder»
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«034-ElectoralRights»
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«036-ReligiousFreedom»
 
+open CnLaw.Semantics.Constitution.Tests.Sources
+
 namespace SelectedScope36
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Semantics.Constitution
 open ReligiousFreedom
@@ -282,7 +283,7 @@ open ReligiousFreedom
 private def states : List FactStatus := [.established,.negated,.undetermined]
 
 private def check36 (epoch : Edition) : Option Bool := do
-  let db ← (History.registryFor [article36]).toOption
+  let db ← (HistoricalCorpus.registryFor [article36]).toOption
   let s ← (db.atEdition (article36.key `prohibitReligiousAbuse) epoch).toOption
   let region ← (query s `prohibitReligiousAbuse).toOption
   let endpoint ← (query s `prohibitReligiousAbuse.banAbuse).toOption
@@ -311,7 +312,7 @@ private def check36 (epoch : Edition) : Option Bool := do
       .undetermined) == (a.or b).and c)
   guard (FactStatus.negated.and (plan.evaluate (fun _ => .established)) == .negated)
   return true
-#guard History.supportedEditions.all fun e => check36 e == some true
+#guard HistoricalCorpus.supportedEditions.all fun e => check36 e == some true
 end SelectedScope36
 
 open CnLaw CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects
@@ -366,7 +367,7 @@ private def paragraphQuotations :=
   ("4", "宗教团体和宗教事务不受外国势力的支配。")
 
 private def freedomIds36 (edition : Edition) : Option (List ObjectId) := do
-  let db ← (History.registryFor inputs36).toOption
+  let db ← (HistoricalCorpus.registryFor inputs36).toOption
   let s ← (db.atEdition (article36.key `coercionAndDiscrimination) edition).toOption
   let first ← (query s `coercionAndDiscrimination.beliefFreedomIdentity).toOption
   let second ← (query s `coercionAndDiscrimination.nonbeliefFreedomIdentity).toOption
@@ -375,14 +376,14 @@ private def freedomIds36 (edition : Edition) : Option (List ObjectId) := do
     let [right] := values.filter (fun b => b.meaning == some (.modality .right) && b.identity.isSome) | none
     right.identity
 private def beliefStatus36 (force membership : FactStatus) : FactStatus := (show Option FactStatus from do
-  let db ← (History.registryFor inputs36).toOption
+  let db ← (HistoricalCorpus.registryFor inputs36).toOption
   let s ← (db.atEdition (article36.key `religiousFreedom) .amended2018).toOption
   let root ← (query s `religiousFreedom).toOption
   let [position] ← root.cursor.ascriptions | none
   let plan ← (interpret root).toOption
   guard (position.kind == .right && plan.inputs == [`religiousFreedom.citizen])
   return force.and (plan.evaluate (fun _ => membership))).getD .undetermined
-#guard History.supportedEditions.all fun e => freedomIds36 e == some [id36 "freedomToBelieve",id36 "freedomNotToBelieve"]
+#guard HistoricalCorpus.supportedEditions.all fun e => freedomIds36 e == some [id36 "freedomToBelieve",id36 "freedomNotToBelieve"]
 #guard beliefStatus36 .established .established == .established
 #guard beliefStatus36 .negated .established == .negated
 #guard beliefStatus36 .established .negated == .negated
@@ -394,7 +395,7 @@ private structure BanCase36 where
   deriving DecidableEq
 private def defaultCase : BanCase36 := ⟨⟨"case.actor"⟩,⟨"case.target"⟩,⟨"case.event"⟩⟩
 private def actualBans36 (edition : Edition) (coercing : Bool) (k : BanCase36) : Option (List (FactKey BanCase36)) := do
-  let db ← (History.registryFor inputs36).toOption
+  let db ← (HistoricalCorpus.registryFor inputs36).toOption
   let s ← (db.atEdition (article36.key `coercionAndDiscrimination) edition).toOption
   let field := if coercing then `coercionAndDiscrimination.coercion else `coercionAndDiscrimination.discrimination
   let expected := if coercing then `coercionAndDiscrimination.banCoercion else `coercionAndDiscrimination.banDiscrimination
@@ -433,7 +434,7 @@ private def positionalBan36 (coercing : Bool)
       | none => .undetermined)
 
 -- Actual distinct source actors, matrix predicates, and related positive/negative event occurrences.
-#guard History.supportedEditions.all fun edition => [true,false].all fun coercing =>
+#guard HistoricalCorpus.supportedEditions.all fun edition => [true,false].all fun coercing =>
   (actualBans36 edition coercing defaultCase).any fun keys =>
     let rows := keys.filterMap (fun k => match k.role with | .participation r => some r | _ => none)
     let branchIds := rows.filterMap (fun r => (r.clausalContent.orElse (fun _ => r.relative.head?.map (·.actual))).map (·.predicate.occurrence))
@@ -442,7 +443,7 @@ private def positionalBan36 (coercing : Bool)
     rows.all (fun r => r.predicate.identity == some (if coercing then id36 "coercion" else id36 "discrimination") && r.target.identity == citizen) &&
     (rows.filter (fun r => (r.clausalContent.orElse (fun _ => r.relative.head?.map (·.actual))).any (·.negation.isSome))).length == 3
 #guard (show Option Bool from do
-  let db ← (History.registryFor inputs36).toOption
+  let db ← (HistoricalCorpus.registryFor inputs36).toOption
   let s ← (db.atEdition (article36.key `coercionAndDiscrimination) .enacted1982).toOption
   let q ← (query s `coercionAndDiscrimination.quantified).toOption
   return q.cursor.binding.bind (·.meaning) == some (.quantifier .universal)).getD false
@@ -494,7 +495,7 @@ private def separateBranches : List (FactStatus × FactStatus) :=
       (.established, organ, group, person, .established, believing, nonbelieving) == some .established
 
 private def normalPlan36 (scope activity normal : FactStatus) : FactStatus := (show Option FactStatus from do
-  let db ← (History.registryFor inputs36).toOption
+  let db ← (HistoricalCorpus.registryFor inputs36).toOption
   let s ← (db.atEdition (article36.key `protectNormalReligiousActivities) .amended2018).toOption
   let root ← (query s `protectNormalReligiousActivities.protection).toOption
   let actor ← (query s `protectNormalReligiousActivities.state).toOption
@@ -513,7 +514,7 @@ private def normalPlan36 (scope activity normal : FactStatus) : FactStatus := (s
 #guard normalPlan36 .established .established .undetermined == .undetermined
 #guard normalPlan36 .negated .established .established == .negated
 private def independenceKeys36 (edition : Edition) (event : ObjectId) : Option (List (FactKey ObjectId)) := do
-  let db ← (History.registryFor inputs36).toOption
+  let db ← (HistoricalCorpus.registryFor inputs36).toOption
   let s ← (db.atEdition (article36.key `religiousIndependence) edition).toOption
   let verb ← (query s `religiousIndependence.banControl).toOption
   let frame ← verb.cursor.predication.toOption
@@ -554,7 +555,7 @@ private def cited36 {E : Type} [DecidableEq E] {db : Registry E} {key : Provisio
   let origin ← (c.resolve name).toOption
   return c.spelling == spelling && origin.origin.spelling == spelling && c.node.row.exports.isEmpty).getD false
 #guard (show Option Bool from do
-  let db ← (History.registryFor inputs36).toOption
+  let db ← (HistoricalCorpus.registryFor inputs36).toOption
   let s ← (db.atEdition (article36.key `religiousFreedom) .amended2018).toOption
   let root ← (query s `religiousFreedom).toOption
   let [position] ← root.cursor.ascriptions | none
@@ -563,7 +564,7 @@ private def cited36 {E : Type} [DecidableEq E] {db : Registry E} {key : Provisio
   let [belief] := attached | none
   return head.id == position.nominal.id && cited36 belief "宗教信仰").getD false
 #guard (show Option Bool from do
-  let db ← (History.registryFor inputs36).toOption
+  let db ← (HistoricalCorpus.registryFor inputs36).toOption
   let s ← (db.atEdition (article36.key `coercionAndDiscrimination) .amended2018).toOption
   let h ← (query s `coercionAndDiscrimination.coercion).toOption
   let f ← h.cursor.predicateContentFor none |>.toOption
@@ -604,7 +605,7 @@ private def otherActivity : ObjectId := ⟨"case.other-activity"⟩
 private def protectionQueries (normal actual : FactStatus) (actualTarget : ObjectId)
     (party : ObjectId := state) (classifiedDomain : ObjectId := religion) : FactStatus × FactStatus :=
   (show Option (FactStatus × FactStatus) from do
-    let db ← (History.registryFor inputs36).toOption
+    let db ← (HistoricalCorpus.registryFor inputs36).toOption
     let s ← (db.atEdition (article36.key `protectNormalReligiousActivities) .amended2018).toOption
     let h ← (query s `protectNormalReligiousActivities.protect).toOption
     let frame ← h.cursor.predication.toOption
@@ -619,7 +620,7 @@ private def protectionQueries (normal actual : FactStatus) (actualTarget : Objec
     let report ← key.participationReport legal [(key,status)]
     return (report.applicability,report.observed)).getD (.undetermined,.undetermined)
 #guard (show Option Bool from do
-  let db ← (History.registryFor inputs36).toOption
+  let db ← (HistoricalCorpus.registryFor inputs36).toOption
   let s ← (db.atEdition (article36.key `protectNormalReligiousActivities) .amended2018).toOption
   let h ← (query s `protectNormalReligiousActivities.protect).toOption
   let n ← (query s `protectNormalReligiousActivities.normal).toOption
@@ -654,7 +655,7 @@ private structure AbuseDemands36 where
   plan : CompiledCondition Facts
   inputs : List (Lean.Name × FactKey AbuseCase36)
 private def abuseDemand36 (event : ObjectId) : Option AbuseDemands36 := do
-  let db ← (History.registryFor inputs36).toOption
+  let db ← (HistoricalCorpus.registryFor inputs36).toOption
   let s ← (db.atEdition (article36.key `prohibitReligiousAbuse) .amended2018).toOption
   let h ← (query s `prohibitReligiousAbuse.carryOut).toOption
   let frame ← (h.cursor.predicateContentFor none).toOption
@@ -703,8 +704,8 @@ private def abusePlan36 (scope : FactStatus) (read : ObjectId → FactStatus) : 
 #guard abusePlan36 .established (indicators [id36 "person",id36 "means",id36 "harm",citizen]) == .established
 #guard abusePlan36 .established (indicators [id36 "person",id36 "means",id36 "harm"]) == .negated
 #guard abusePlan36 .established (indicators [id36 "person",id36 "disruption"]) == .negated
-#guard History.supportedEditions.all fun edition => (show Option Bool from do
-  let db ← (History.registryFor inputs36).toOption
+#guard HistoricalCorpus.supportedEditions.all fun edition => (show Option Bool from do
+  let db ← (HistoricalCorpus.registryFor inputs36).toOption
   let selected ← (db.atEdition (article36.key `prohibitReligiousAbuse) edition).toOption
   let q ← (query selected `prohibitReligiousAbuse.quantified).toOption
   return q.cursor.binding.bind (·.meaning) == some (.quantifier .universal)).getD false
@@ -756,7 +757,7 @@ private def group36 (index : Index Label Bindings) (parts : List String) (conjun
 
 #guard protectionStates.all fun status => beliefStatus36 .established status == status
 #guard (show Option Bool from do
-  let db ← (History.registryFor inputs36).toOption
+  let db ← (HistoricalCorpus.registryFor inputs36).toOption
   let s ← (db.atEdition (article36.key `religiousFreedom) .enacted1982).toOption
   let root ← (query s `religiousFreedom).toOption
   let d ← (root.locatedConditionDemands (0 : Nat) witnessTarget).toOption
@@ -797,7 +798,7 @@ private def bans36 (role : ObjectRef) (target action choice object : ObjectId) (
 #guard (show Option Bool from do
   let keys ← actualBans36 .enacted1982 false defaultCase
   let roles := keys.filterMap fun key => match key.role with | .participation actual => some actual | _ => none
-  let db ← (History.registryFor inputs36).toOption
+  let db ← (HistoricalCorpus.registryFor inputs36).toOption
   let s ← (db.atEdition (article36.key `coercionAndDiscrimination) .enacted1982).toOption
   let wrong := s.record.tree.rows.map fun row => if row.grammar.dependency == some .acl then {row with grammar := {row.grammar with dependency := some .obj}} else row
   let cert ← certify wrong
@@ -847,7 +848,7 @@ example (scope person means disruption harm impedance : FactStatus) :
   cases person <;> cases means <;> cases disruption <;> cases harm <;> cases impedance <;> rfl
 
 #guard (show Option Bool from do
-  let db ← (History.registryFor inputs36).toOption
+  let db ← (HistoricalCorpus.registryFor inputs36).toOption
   let s ← (db.atEdition (article36.key `religiousFreedom) .enacted1982).toOption
   let root ← (query s `religiousFreedom).toOption
   let actual ← (root.locatedConditionDemands (0 : Nat) witnessTarget).toOption
@@ -860,15 +861,15 @@ example (scope person means disruption harm impedance : FactStatus) :
       let report := assessment.evaluate (fun k => if k == name then status else .undetermined)
       actual.evaluate .established [(key,status)] == status &&
       report.status == status && report.observations == [(name,status)]).getD false
-#guard History.supportedEditions.all fun edition => (independenceKeys36 edition ⟨"event"⟩).any fun keys =>
+#guard HistoricalCorpus.supportedEditions.all fun edition => (independenceKeys36 edition ⟨"event"⟩).any fun keys =>
   let rows := keys.filterMap fun key => match key.role with | .participation e => some e | _ => none
   (rows.map (·.subject.identity)) == [.object (id36 "religiousGroup"),.object (id36 "religiousAffair")] && rows.all (fun row =>
     row.role == .thematic .agent && row.target.asReference == row.subject &&
     row.participant.identity == .object (id36 "foreignForce") && row.nominalAction.any (·.identity == id36 "domination") &&
     row.nominalQualifications.any (fun q => q.governor == row.target.occurrence && q.member.identity == religion) &&
     row.nominalQualifications.any (fun q => q.governor == row.participant.occurrence && q.member.identity == id36 "foreignCharacter"))
-#guard History.supportedEditions.all fun edition => (show Option Bool from do
-  let db ← (History.registryFor inputs36).toOption
+#guard HistoricalCorpus.supportedEditions.all fun edition => (show Option Bool from do
+  let db ← (HistoricalCorpus.registryFor inputs36).toOption
   let source ← (db.atEdition (article36.key `coercionAndDiscrimination) edition).toOption
   let actual ← (query source `coercionAndDiscrimination.individual).toOption
   let canonical ← (actual.cursor.resolve `prohibitUndermine.personTerm).toOption

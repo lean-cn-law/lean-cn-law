@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 全国人大代表的选出、适当名额、选举主持和法律保留
 
@@ -146,6 +146,9 @@ import CnLawNational.N.Constitution.S001.Part002
 import CnLaw.Kernel.Syntax.Tree.Grant
 import CnLawNational.N.Constitution.S001.Part001
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Congress
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 
 namespace AssemblyTest59
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
@@ -160,7 +163,7 @@ private def inputs := [
   GeneralPrinciple.article31,
   CongressStatus.article57,
   CongressComposition.article59]
-private def registry := (History.registryFor inputs).toOption
+private def registry := (HistoricalCorpus.registryFor inputs).toOption
 private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites
     [article59] article59).getD []
 #guard sentences.length == 24

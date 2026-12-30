@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 宪法总纲：科学技术发展、普及与奖励
 
@@ -99,10 +99,12 @@ import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 
+open CnLaw.Semantics.Constitution.Tests.Sources
+
 namespace CheckSelected20
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
 open Tests.InstitutionEvidence ScienceAndTechnology
-private def registry20 := (History.registryFor [GeneralPrinciple.article1,EthnicRelations.article4,ScienceAndTechnology.article20]).toOption
+private def registry20 := (HistoricalCorpus.registryFor [GeneralPrinciple.article1,EthnicRelations.article4,ScienceAndTechnology.article20]).toOption
 private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article20] article20).getD []
 #guard sentences.length == 6
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
@@ -218,7 +220,7 @@ private def resultOn (corroborated : ObjectId) (researchStatus : FactStatus) :=
 
 #guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article20] article20).isSome
 
-#guard History.supportedEditions.all fun e => (scienceAt e).any fun d =>
+#guard HistoricalCorpus.supportedEditions.all fun e => (scienceAt e).any fun d =>
   d.actor == (⟨"cn-prc"⟩ : ObjectId) && d.kind == .duty &&
   d.domains == [((⟨"cn.constitution.art20.developScience"⟩ : ObjectId),(⟨"cn.constitution.art20.naturalScience"⟩ : ObjectId),(⟨"cn.constitution.art20.undertaking"⟩ : ObjectId),[(⟨"cn.constitution.art20.nature"⟩ : ObjectId)]),
     ((⟨"cn.constitution.art20.developScience"⟩ : ObjectId),(⟨"cn.constitution.art20.socialScience"⟩ : ObjectId),(⟨"cn.constitution.art20.undertaking"⟩ : ObjectId),[(⟨"cn.constitution.art20.society"⟩ : ObjectId)]),

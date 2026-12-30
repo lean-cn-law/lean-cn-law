@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 namespace CnLaw.Semantics.Constitution.GeneralPrinciple
 open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 
@@ -199,12 +199,14 @@ end CnLaw.Semantics.Constitution.GeneralPrinciple
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Kernel.Syntax.Tree.Relation
 import CnLaw.Semantics.Constitution.Tests.Sources.Geometry
-import CnLaw.Semantics.Constitution.History
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionSovereignty
 import CnLawNational.N.Constitution.S001
 import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 
 
 namespace Source2
@@ -217,8 +219,8 @@ private def quotations : List String :=
 private def editions :=
   ["1982-12-04", "1988-04-12", "1993-03-29", "1999-03-15", "2004-03-14", "2018-03-11"]
 private def source2 (e : Edition) : Option Bool := do
-  let db ← (History.registryFor [article1,article2]).toOption
-  let sites ← History.indexed article2 e
+  let db ← (HistoricalCorpus.registryFor [article1,article2]).toOption
+  let sites ← HistoricalCorpus.indexed article2 e
   guard (sites.map (·.source.quotation) == quotations)
   guard (sites.map (·.source.provision.paragraph) == ["1","2","3"])
   let [first,second,third] := sites | none
@@ -302,7 +304,7 @@ private def source2 (e : Edition) : Option Bool := do
     let rows := (sentence.rows.set scope.id {middle with row := {middle.row with shape := .branch (5-moved)}}).set
       one.id {initial with row := {initial.row with shape := .branch (2+moved)}}
     let bad := {article2 with sentences := article2.sentences.set 2 {sentence with rows}}
-    let alt ← (History.registryFor [article1,bad]).toOption
+    let alt ← (HistoricalCorpus.registryFor [article1,bad]).toOption
     let wrong ← (alt.atEdition third.identity e).toOption
     guard (wrong.record.site == third && wrong.record.tree.index.text == u.record.tree.index.text &&
       !validate u third wrong.record.tree.rows)
@@ -328,8 +330,8 @@ private def source2 (e : Edition) : Option Bool := do
     ban.siblings "禁止" "任何组织或者个人破坏社会主义制度" &&
     !ban.siblings "禁止" "任何组织或者个人" && String.join ban.tokens == "禁止任何组织或者个人破坏社会主义制度。"
 
-#guard (History.supportedEditions.filterMap fun e => (History.metadata e).map (·.1.key)) == editions
-#guard History.supportedEditions.all fun e => source2 e == some true
+#guard (HistoricalCorpus.supportedEditions.filterMap fun e => (HistoricalCorpus.metadata e).map (·.1.key)) == editions
+#guard HistoricalCorpus.supportedEditions.all fun e => source2 e == some true
 end Source2
 
 namespace Management2
@@ -345,7 +347,7 @@ private def article2Text : String :=
 
 
 private def management2 (e : Edition) : Option Bool := do
-  let db ← (History.registryFor [article1,article2]).toOption
+  let db ← (HistoricalCorpus.registryFor [article1,article2]).toOption
   let u ← (db.atEdition (article2.key `publicManagement) e).toOption
   let rows := u.record.tree.rows
   let view ← Tests.Sources.Geometry.ofIndex u.record.tree.index
@@ -417,7 +419,7 @@ private def management2 (e : Edition) : Option Bool := do
       a.assessAt {data with instant := 20201202, records := [legal,used]} request == some .undetermined)
   return true
 
-#guard History.supportedEditions.all fun e => management2 e == some true
+#guard HistoricalCorpus.supportedEditions.all fun e => management2 e == some true
 #print axioms QualifiedAction.outside
 #print axioms QualifiedAction.localEvidence
 #print axioms QualifiedAction.pair
@@ -429,7 +431,7 @@ open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnL
 open CnLaw.Semantics.Constitution GeneralPrinciple CnLaw.Semantics.OrganizationAuthority
 
 private def channels2 (e : Edition) : Option Bool := do
-  let db ← (History.registryFor [article1,article2]).toOption
+  let db ← (HistoricalCorpus.registryFor [article1,article2]).toOption
   let nature ← (db.atEdition (article1.key `stateNature) e).toOption
   let worker := (← (query nature `stateNature.workerClassHead).toOption).cursor
   let alliance := (← (query nature `stateNature.alliance).toOption).cursor
@@ -491,7 +493,7 @@ private def channels2 (e : Edition) : Option Bool := do
     resolves (.category otherSystem categoryId) localBody 2 == some false &&
     resolves localRef localBody 0 == none &&
     resolves localRef npcOrgId 2 == none
-#guard History.supportedEditions.all fun e => channels2 e == some true
+#guard HistoricalCorpus.supportedEditions.all fun e => channels2 e == some true
 #print axioms MediatedAction.needsEvidence
 #print axioms MediatedAction.sameScope
 end Channels2
@@ -519,15 +521,15 @@ private def norm2 : Option Bool := do
     guard (report bad snapshot == unavailable)
   let wrong := {organs with review := {organs.review with kind := .power}}
   guard (report [holder,wrong,matters] snapshot == [.agrees,.unavailable,.agrees])
-  for e in History.supportedEditions do
+  for e in HistoricalCorpus.supportedEditions do
     if e != .amended2018 then
-      let sites ← History.indexed article2 e
+      let sites ← HistoricalCorpus.indexed article2 e
       guard (sites.all fun site => align snapshot site.source == .positionUnavailable .unavailableEdition)
   let .aligned [original] := align snapshot organs.source | none
   let .aligned [management] := align snapshot matters.source | none
   guard (original.kind == .power && organs.review.kind == .definition &&
     management.kind == .right && management.cond == ["依照法律规定"])
-  let db ← (History.registryFor [article1,article2]).toOption
+  let db ← (HistoricalCorpus.registryFor [article1,article2]).toOption
   let s ← (db.atEdition organs.review.site.identity .amended2018).toOption
   let root := (← (query s `powerOrgans).toOption).cursor
   let [subject,copula,channels,_] ← root.children | none

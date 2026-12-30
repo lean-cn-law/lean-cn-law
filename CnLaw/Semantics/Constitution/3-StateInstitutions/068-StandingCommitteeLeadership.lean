@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 全国人大常委会委员长与委员长会议
 
@@ -99,6 +99,9 @@ import CnLawNational.N.Constitution.S001.Part002
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«065-StandingCommitteeComposition»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«068-StandingCommitteeLeadership»
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 
 namespace CheckOffice68
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax.Static
@@ -111,13 +114,13 @@ private def reference := CnLawNational.N.Constitution.S001.i_149.rules ++ CnLawN
 #guard reference.map (·.kind) == [.power, .duty, .procedure]
 
 private def check68 : Option Bool := do
-  let db ← (History.registryFor [CongressStatus.article57,StandingCommitteeComposition.article65,article68]).toOption
+  let db ← (HistoricalCorpus.registryFor [CongressStatus.article57,StandingCommitteeComposition.article65,article68]).toOption
   let work : ObjectId := ⟨"cn.constitution.art68.committeeWork"⟩
   let preside : ObjectId := ⟨"cn.constitution.art68.preside"⟩
   let convene : ObjectId := ⟨"cn.constitution.art68.convene"⟩
   let meeting : ObjectId := ⟨"cn.constitution.art68.committeeMeeting"⟩
   let board : ObjectRef := .category ⟨"cn.classification.npcsc-body"⟩ ⟨"prc.npcsc.chair_meeting"⟩
-  for e in History.supportedEditions do
+  for e in HistoricalCorpus.supportedEditions do
     let leader ← (db.atEdition (article68.key `leadership) e).toOption
     let help ← (db.atEdition (article68.key `assistance) e).toOption
     guard (power leader `leadership.preside chair preside committee [work] == some true &&

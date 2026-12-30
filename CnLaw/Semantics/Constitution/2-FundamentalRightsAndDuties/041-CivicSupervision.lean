@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 宪法第二章：批评建议、申诉控告检举、处理与赔偿
 
@@ -270,7 +270,7 @@ end CnLaw.Semantics.Constitution.CivicSupervision
 
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.Tests.Semantics.ScopeEvidence
-import CnLaw.Semantics.Constitution.History
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.Tests.Sources.Geometry
 import CnLaw.Kernel.Syntax.Tree.Qualification
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
@@ -281,6 +281,8 @@ import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«038-Perso
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«041-CivicSupervision»
 import CnLawNational.N.Constitution.S001.Part001
 
+open CnLaw.Semantics.Constitution.Tests.Sources
+
 namespace SelectedScope41
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Semantics.Constitution
 open CivicSupervision
@@ -288,7 +290,7 @@ open CivicSupervision
 private def states : List FactStatus := [.established,.negated,.undetermined]
 
 private def check41 (epoch : Edition) : Option Bool := do
-  let db ← (History.registryFor [article41]).toOption
+  let db ← (HistoricalCorpus.registryFor [article41]).toOption
   let s ← (db.atEdition (article41.key `prohibitRetaliation) epoch).toOption
   let region ← (query s `prohibitRetaliation).toOption
   let endpoint ← (query s `prohibitRetaliation.ban).toOption
@@ -308,7 +310,7 @@ private def check41 (epoch : Edition) : Option Bool := do
   guard (quantifier.meaning == some (.quantifier .universal))
   guard ((← subject.head).id == (← (query s `prohibitRetaliation.person).toOption).id)
   return true
-#guard History.supportedEditions.all fun e => check41 e == some true
+#guard HistoricalCorpus.supportedEditions.all fun e => check41 e == some true
 end SelectedScope41
 
 open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests
@@ -375,7 +377,7 @@ private structure ConditionRead41 where
   identity : ObjectId
   qualifications : List ObjectId := []
 private def rightsSource41 (filing : Bool) (edition : Edition) : Option (List ObjectId × ObjectId × List ConditionRead41 × CompiledCondition Facts) := do
-  let db ← (History.registryFor inputs41).toOption
+  let db ← (HistoricalCorpus.registryFor inputs41).toOption
   let s ← (db.atEdition (article41.key `oversight) edition).toOption
   let root ← (query s `oversight).toOption
   let branch ← (query s (if filing then `oversight.filingRule else `oversight.criticismRule)).toOption
@@ -420,12 +422,12 @@ private def positionalFiling41 (scope citizenship : FactStatus) (observe : Objec
     else if [`oversight.unlawful,`oversight.dereliction].contains source.field then allegation source.identity
     else observe source.identity)).map Prod.fst
 
-#guard History.supportedEditions.all fun e =>
+#guard HistoricalCorpus.supportedEditions.all fun e =>
   ScopeEvidence.modalities article41 e
     [(`oversight,[`criticismEntitlement,`abuseBan]),(`handlePetitions,[`dutyModality]),
      (`prohibitRetaliation,[`ban]),(`seekCompensation,[`entitlement])] ==
     some ((earlier ++ response ++ recovery).map (·.kind))
-#guard History.supportedEditions.all fun edition =>
+#guard HistoricalCorpus.supportedEditions.all fun edition =>
   (rightsSource41 false edition).any (fun (members,right,_,_) => members == [criticism,suggestion] && right == id41 "criticismEntitlement") &&
   (rightsSource41 true edition).any (fun (members,right,_,_) => members == forms && right == id41 "filingEntitlement")
 
@@ -439,7 +441,7 @@ private def one (id : ObjectId) (status : FactStatus := .established) : ObjectId
 #guard positionalFiling41 .established .established (one (reportedOrgan)) .established (fun _ => .negated) == some .negated
 
 private def abuseStatus41 (scope holder : FactStatus) (observe : ObjectId → FactStatus) : FactStatus := (show Option FactStatus from do
-  let db ← (History.registryFor inputs41).toOption
+  let db ← (HistoricalCorpus.registryFor inputs41).toOption
   let s ← (db.atEdition (article41.key `oversight) .amended2018).toOption
   let branch ← (query s `oversight.abuseRule).toOption
   let plan ← (interpret branch).toOption
@@ -490,7 +492,7 @@ private structure CompensationDemands41 where
   causation : FactKey CompensationObservationCase
   basis : FactKey CompensationObservationCase
 private def compensationDemands41 (k : CompensationKey) (responsible : ObjectId := ⟨"case.responsible-actor"⟩) : Option CompensationDemands41 := do
-  let db ← (History.registryFor inputs41).toOption
+  let db ← (HistoricalCorpus.registryFor inputs41).toOption
   let s ← (db.atEdition (article41.key `seekCompensation) .amended2018).toOption
   let root ← (query s `seekCompensation).toOption
   let holder ← root.cursor.role .nsubj
@@ -560,7 +562,7 @@ private def splitClaim (actorCase infringementCase damageCase causeCase basisCas
 #guard splitClaim key key key key otherCase == .undetermined
 
 #guard (show Option Bool from do
-  let db ← (History.registryFor inputs41).toOption
+  let db ← (HistoricalCorpus.registryFor inputs41).toOption
   let a ← (db.atEdition (article41.key `seekCompensation) .enacted1982).toOption
   let b ← (db.atEdition (article41.key `handlePetitions) .enacted1982).toOption
   let t ← (a.term `seekCompensation.compensationTerm).toOption
@@ -649,7 +651,7 @@ private def filingCase41 (person respondent matter receiver : ObjectId) (scope :
     some [(criticism, .established), (suggestion, .established)]
 #guard (forms) == [(id41 "appeal"), (id41 "accusation"), (id41 "report")] &&
   (show Option Bool from do
-    let db ← (History.registryFor inputs41).toOption
+    let db ← (HistoricalCorpus.registryFor inputs41).toOption
     let selected ← (db.atEdition (article41.key `handlePetitions) .amended2018).toOption
     let group ← (query selected `handlePetitions.petitions).toOption
     let members ← group.cursor.nominalSelections.toOption
@@ -668,7 +670,7 @@ private def filingCase41 (person respondent matter receiver : ObjectId) (scope :
 -- receiver with the respondent class. Wrong source linkage with identical
 -- printed text must not validate the generated applicability model.
 #guard (show Option Bool from do
-  let db ← (History.registryFor inputs41).toOption
+  let db ← (HistoricalCorpus.registryFor inputs41).toOption
   let s ← (db.atEdition (article41.key `oversight) .enacted1982).toOption
   let h ← (query s `oversight.receivingOrgan).toOption
   let group ← h.cursor.parent?
@@ -688,7 +690,7 @@ private def abuse41 (person incident fact : ObjectId) (other : FactStatus) :=
   states41.all fun status => abuse41 author41 case41 factA status == status
 
 private def handlingGeometry41 : Option (List (ObjectId × ObjectId)) := do
-  let db ← (History.registryFor inputs41).toOption
+  let db ← (HistoricalCorpus.registryFor inputs41).toOption
   let s ← (db.atEdition (article41.key `handlePetitions) .amended2018).toOption
   let first ← (query s `handlePetitions.investigate).toOption
   let second ← (query s `handlePetitions.responsibility).toOption
@@ -760,7 +762,7 @@ private def compensation41 (who incident injured claimant harm : ObjectId) (caus
 private def received41 (incident claimant harm : ObjectId) (status : FactStatus) := (show Option FactStatus from do
   let requested : CompensationKey := ⟨incident,author41,claimant,harm⟩
   let recorded : CompensationKey := ⟨case41,author41,key.claimant,factA⟩
-  let db ← (History.registryFor inputs41).toOption
+  let db ← (HistoricalCorpus.registryFor inputs41).toOption
   let s ← (db.atEdition (article41.key `seekCompensation) .amended2018).toOption
   let h ← (query s `seekCompensation.receive).toOption
   let obj ← (query s `seekCompensation.compensation).toOption
@@ -777,7 +779,7 @@ private def received41 (incident claimant harm : ObjectId) (status : FactStatus)
 -- Exactly the second paragraph binds the actual filing which conditions both duties.
 -- Misconduct alleged in paragraph one is not a case prerequisite here.
 #guard [Edition.enacted1982,.amended2004,.amended2018].all fun edition => (show Option Bool from do
-  let db ← (History.registryFor inputs41).toOption
+  let db ← (HistoricalCorpus.registryFor inputs41).toOption
   let s ← (db.atEdition (article41.key `handlePetitions) edition).toOption
   let root ← (query s `handlePetitions).toOption
   let p ← (interpret root).toOption

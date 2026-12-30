@@ -6,12 +6,17 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-AdministrativeDivisions»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«112-AutonomousOrganComposition»
+import CnLaw.Kernel.Syntax.Compiler.StaticRoster
+import CnLaw.Semantics.Constitution.«0-Preamble».«001-HistoricalOrigins»
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
+import CnLaw.Semantics.Constitution.«0-Preamble».«006-SocialistTransformation»
+import CnLaw.Semantics.Constitution.«0-Preamble».«011-EthnicRelations»
 
 namespace CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionEthnicRelations
 open CnLawNormVerify CnLawNormVerify.ArticleAlignment CnLaw.Syntax.Static
 open CnLaw.Objects CnLaw.Organization GeneralPrinciple EthnicRelations StateInstitution
 
-def inputs := [article1,article4,article30,article112]
+def inputs : List Author := registered_articles%
 
 variable {db : Registry Edition} {key : ProvisionId} {s : Selected db key}
 

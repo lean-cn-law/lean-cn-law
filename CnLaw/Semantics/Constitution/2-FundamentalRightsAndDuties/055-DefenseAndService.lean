@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 保卫祖国、抵抗侵略的职责和依法服兵役、参加民兵组织的义务
 
@@ -111,6 +111,8 @@ import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«054-Mothe
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«055-DefenseAndService»
 import CnLawNational.N.Constitution.S001.Part001
 
+open CnLaw.Semantics.Constitution.Tests.Sources
+
 namespace CheckSelected55
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
 open DefenseAndService
@@ -120,7 +122,7 @@ private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalC
 private def national55 := CnLawNational.N.Constitution.S001.i_122.rules ++
   CnLawNational.N.Constitution.S001.i_123.rules
 #guard (sentences.map (·.source.quotation)).eraseDups == national55.map (·.quote)
-private def registry55 := (History.registryFor [GeneralPrinciple.article1, RuleOfLaw.article5,
+private def registry55 := (HistoricalCorpus.registryFor [GeneralPrinciple.article1, RuleOfLaw.article5,
   PrivateProperty.article13, NationalDefense.article29, Motherland.article54, article55]).toOption
 private def event55 : ObjectId := ⟨"event"⟩
 private def person55 : ObjectId := ⟨"person"⟩
@@ -243,8 +245,8 @@ private def service55 (e : Edition) : Option Bool := do
 #guard national55.map (fun r => (r.kind,r.who,r.what)) ==
   [(NKind.duty,"中华人民共和国每一个公民","保卫祖国、抵抗侵略"),
    (NKind.duty,"中华人民共和国公民","依照法律服兵役和参加民兵组织")]
-#guard History.supportedEditions.all fun e => defense55 e == some true
-#guard History.supportedEditions.all fun e => service55 e == some true
+#guard HistoricalCorpus.supportedEditions.all fun e => defense55 e == some true
+#guard HistoricalCorpus.supportedEditions.all fun e => service55 e == some true
 #guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article55] article55 (fun site index =>
   (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun parts =>
     if site.source.provision.paragraph == "1" then

@@ -1,6 +1,7 @@
 import CnLawNormVerify.ReviewSyntaxFacts
 import CnLaw.Kernel.Syntax.Artifact.Codec
-import CnLaw.Semantics.Constitution.History
+import CnLaw.Kernel.Syntax.Tree.Corpus
+import CnLaw.Generated.Corpus.Constitution
 
 /-! Optional command adapter for a caller-authenticated static packet. The
 packet receipt is verified by the host command before invoking this reader. -/
@@ -17,11 +18,12 @@ def emit (file : String) (owners : Nat) (editionKey provisionKey : String) : IO 
   let .ok articles := packet.toArticles articlePreparedWindows.family.instrument articleOrdinals
       articlePreparedWindows.referenceFor? | throw (IO.userError "wrong instrument or edition domain")
   unless articles.length == owners do throw (IO.userError "wrong accepted article roster")
-  let candidates := History.supportedEditions.filter fun e =>
+  let candidates := CnLaw.Generated.Corpus.Constitution.archive.editions.filter fun e =>
     (articlePreparedWindows.referenceFor? e).any fun ref => ref.key == editionKey
   let [edition] := candidates | throw (IO.userError "missing or ambiguous edition reference")
   let some ref := articlePreparedWindows.referenceFor? edition | throw (IO.userError "missing edition reference")
-  let .ok db := History.registryFor articles | throw (IO.userError "registry rejected")
+  let .ok db := Corpus.registryFor CnLaw.Generated.Corpus.Constitution.archive
+      articlePreparedWindows.referenceFor? articles | throw (IO.userError "registry rejected")
   ReviewSyntaxFacts.emitAt db ⟨provisionKey⟩ (.unique edition ref)
 
 end CnLawNormVerify.SelectedReviewCommand

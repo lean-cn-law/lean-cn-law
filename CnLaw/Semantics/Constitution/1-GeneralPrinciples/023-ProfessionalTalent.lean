@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 
 /-!
 # 宪法总纲：专业人才与知识分子
@@ -113,10 +113,12 @@ import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 
+open CnLaw.Semantics.Constitution.Tests.Sources
+
 namespace CheckSelected23
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
 open Tests.InstitutionEvidence ProfessionalTalent
-private def registry23 := (History.registryFor [GeneralPrinciple.article1,EthnicRelations.article4,ProfessionalTalent.article23]).toOption
+private def registry23 := (HistoricalCorpus.registryFor [GeneralPrinciple.article1,EthnicRelations.article4,ProfessionalTalent.article23]).toOption
 private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article23] article23).getD []
 #guard sentences.length == 6
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
@@ -208,7 +210,7 @@ private def roleFor (choice : Option Lean.Name) := do
    (fun _ id _ => if id == (⟨"cn.constitution.art23.service"⟩ : ObjectId) then .undetermined else .negated)
   == some (.undetermined, (⟨"cn.constitution.art23.train"⟩ : ObjectId))
 
-#guard History.supportedEditions.all fun e => (do
+#guard HistoricalCorpus.supportedEditions.all fun e => (do
   let db ← registry23
   let s ← (db.atEdition (article23.key `developTalent) e).toOption
   let a ← (s.term `developTalent.professionalsTerm).toOption
@@ -246,7 +248,7 @@ private def trainedPerson : ObjectId := ⟨"case.professional"⟩
   training23 .established ⟨"other"⟩ trainedPerson (fun _ _ _ => .established)
     (fun _ _ _ => .established) == some (.negated, (⟨"cn.constitution.art23.train"⟩ : ObjectId))
 
-#guard History.supportedEditions.all fun e => (read23 none e).any fun d =>
+#guard HistoricalCorpus.supportedEditions.all fun e => (read23 none e).any fun d =>
   d.actor == (⟨"cn-prc"⟩ : ObjectId) && d.train == (⟨"cn.constitution.art23.train"⟩ : ObjectId) &&
     d.category == (⟨"cn.constitution.art23.professionals"⟩ : ObjectId) &&
   d.specialty == (⟨"cn.constitution.art23.professionalCharacter"⟩ : ObjectId) &&
@@ -258,7 +260,7 @@ private def trainedPerson : ObjectId := ⟨"case.professional"⟩
   d.facets == [(⟨"cn.constitution.socialism"⟩ : ObjectId),(⟨"cn.constitution.art23.modernizationGoal"⟩ : ObjectId)] &&
   (read23 (some `professionalsAndIntellectuals) e).any (fun x => x.referents == [(⟨"cn.constitution.art23.professionals"⟩ : ObjectId),(⟨"cn.constitution.art23.intellectuals"⟩ : ObjectId)])
 
-#guard History.supportedEditions.all fun e => (do
+#guard HistoricalCorpus.supportedEditions.all fun e => (do
   let db ← registry23
   let s ← (db.atEdition (article23.key `developTalent) e).toOption
   let p ← (← loc s `developTalent.train).predication.toOption

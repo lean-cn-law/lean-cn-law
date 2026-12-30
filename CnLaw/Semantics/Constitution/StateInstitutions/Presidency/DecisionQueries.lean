@@ -1,5 +1,4 @@
 import CnLaw.Kernel.Syntax.Tree.Decision
-import CnLaw.Semantics.Constitution.History
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
@@ -9,6 +8,12 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«067-StandingCommitteePowers»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«079-PresidentialElection»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«080-PresidentialDomesticPowers»
+import CnLaw.Kernel.Syntax.Tree.Corpus
+import CnLaw.Generated.Corpus.Constitution
+import CnLaw.Kernel.Syntax.Tree.Audit
+import CnLaw.Kernel.Syntax.Tree.Operations
+import CnLaw.Kernel.Syntax.Tree.Powers
+import CnLaw.Kernel.Syntax.Tree.Threshold
 
 namespace CnLaw.Semantics.Constitution.PresidentialDomesticPowers
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
@@ -108,5 +113,5 @@ def domesticDecision (db : Registry Edition) (edition : Edition) (action : Lean.
     b.bindTarget t false [g]
   return ⟨s,branches⟩
 
-def decisionRegistry := History.registryFor inputs
+def decisionRegistry := (CnLaw.Syntax.Static.Corpus.registryFor CnLaw.Generated.Corpus.Constitution.archive CnLaw.Semantics.Constitution.articlePreparedWindows.referenceFor?) inputs
 end CnLaw.Semantics.Constitution.PresidentialDomesticPowers

@@ -24,7 +24,7 @@ from verification.check_architecture_imports import ARTICLE, LEGACY, module_role
 ROOT = Path(__file__).resolve().parents[1]
 LAW = Path("CnLaw/Semantics/Constitution")
 NAME = r"[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*"
-IMPORTS = ["CnLaw.Kernel.Syntax.Article", "CnLaw.Semantics.Constitution.EditionRegistry"]
+IMPORTS = ["CnLaw.Kernel.Syntax.Article", "CnLaw.Semantics.Constitution.Editions"]
 CAP = 64 * 1024 * 1024
 
 
@@ -102,11 +102,10 @@ def generate(owners):
     """These files select actual declarations. Never generate article contents."""
     # Only allow identifiers from the validated path/name grammar in generated Lean.
     worker = ["import CnLawTools.Constitution"]
-    reference = ["import CnLaw.Kernel.Syntax.Artifact.Codec", "import CnLaw.Semantics.Constitution.History"]
-    items, articles = [], []
+    reference = ["import CnLaw.Kernel.Syntax.Artifact.Codec", "import CnLaw.Kernel.Syntax.Tree.Audit", "import CnLaw.Generated.Corpus.Constitution", "import CnLaw.Kernel.Syntax.Compiler.StaticRoster"]
+    items = []
     for row in owners:
         reference.append("import " + row.module)
-        articles.append(row.qualified)
         opened = ",".join("`" + n for n in row.opens)
         entry = f'input "{row.file}" `{row.namespace} `{row.name} [{opened}]'
         if row.formal:
@@ -115,19 +114,21 @@ def generate(owners):
         items.append(entry)
     worker.extend(["open CnLawTools.Constitution CnLaw.Syntax.Static.Artifact",
                    "unsafe def main := start #[\n  " + ",\n  ".join(items) + "]"])
+    modules = ",\n    ".join("`" + row.module for row in owners)
     reference.extend(["open CnLaw CnLaw.Syntax.Static CnLaw.Syntax.Static.Artifact",
-                      "open CnLaw.Semantics.Constitution", "run_meta do",
-                      "  let env ← Lean.getEnv"])
-    reference.append("  for n in [" + ",".join("``" + row.qualified for row in owners) + "] do")
-    reference.append('    unless Lower.staticArticleTag.hasTag env n do throwError "untagged declaration"')
-    reference.extend(["def main (args : List String) : IO Unit := do",
+                      "open CnLaw.Semantics.Constitution",
+                      'elab "acceptedArticles%" : term => do',
+                      "  let modules : List Lean.Name := [\n    " + modules + "]",
+                      "  let articleType := Lean.mkApp3 (Lean.mkConst ``Article) (Lean.mkConst ``Edition)",
+                      "    (Lean.mkConst ``Label) (Lean.mkConst ``Bindings)",
+                      "  Lower.StaticRoster.expression articleType (some modules)",
+                      "def main (args : List String) : IO Unit := do",
                       '  let [path] := args | throw <| IO.userError "missing output path"',
-                      "  let articles := [\n    " + ",\n    ".join(articles) + "]",
+                      "  let articles : List (Article Edition Label Bindings) := acceptedArticles%",
                       "  let .ok packet := Packet.fromArticles articlePreparedWindows.family.instrument articleOrdinals",
                       '    articlePreparedWindows.referenceFor? articles | throw <| IO.userError "formal domain"',
-                      '  let .ok db := History.registryFor articles | throw <| IO.userError "formal registry"',
-                      "  for a in articles do",
-                      '    if let .error err := a.auditHistory db then throw <| IO.userError s!"{a.name}: {repr err}"',
+                      '  let .ok _ := Corpus.auditRegistered CnLaw.Generated.Corpus.Constitution.archive',
+                      '    articlePreparedWindows.referenceFor? articles | throw <| IO.userError "formal source audit"',
                       "  let wire := Artifact.encode packet",
                       '  let .ok _ := Artifact.verify (64*1024*1024) packet wire | throw <| IO.userError "formal wire"',
                       "  IO.FS.writeFile path wire"])
@@ -136,7 +137,7 @@ def generate(owners):
 
 def sources(root):
     # Author data, tests, actual history generator, toolchain and all legal dependencies.
-    files = ["lean-toolchain", "lakefile.toml", "lake-manifest.json", "corpus/manifest.json",
+    files = ["lean-toolchain", "lakefile.toml", "lake-manifest.json", "corpus/manifest.json", "CnLaw/Generated/Corpus/Constitution.lean",
              "scripts/verify_static_batch.py", "scripts/verification/check_architecture_imports.py",
              "scripts/verification/generate_constitution_historical_corpus.py",
              "scripts/lean_module_path.py", "scripts/sync_registry.py", "scripts/semantic_mutation_check.py"]

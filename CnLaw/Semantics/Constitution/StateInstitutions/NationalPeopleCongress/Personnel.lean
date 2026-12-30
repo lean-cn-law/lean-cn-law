@@ -1,12 +1,16 @@
 import CnLaw.Kernel.Syntax.Tree.Nominal
 import CnLaw.Kernel.Syntax.Tree.Operations
-import CnLaw.Semantics.Constitution.History
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«063-CongressRemoval»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»
 import CnLaw.Semantics.Constitution.Editions
 import CnLaw.Kernel.Metadata.Declarations
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.PowerVocabulary
+import CnLaw.Kernel.Syntax.Tree.Corpus
+import CnLaw.Generated.Corpus.Constitution
+import CnLaw.Kernel.Syntax.Tree.Audit
+import CnLaw.Kernel.Syntax.Tree.Powers
+import CnLaw.Kernel.Syntax.Tree.Threshold
 
 /-!
 # 全国人大的人事选举、决定人选与罢免（第62条第4—9项、第63条第1—6项）
@@ -27,7 +31,7 @@ open CnLaw.Syntax.Static CnLaw.Objects GeneralPrinciple StateInstitution
 
 private def convertedRemoval : Option (CnLaw.LegalModel
     (ObjectId × CnLaw.NKind × Personnel.Action × List (List Personnel.Power))) := do
-  let db ← (History.registryFor [article1, article2, article62, article63]).toOption
+  let db ← ((CnLaw.Syntax.Static.Corpus.registryFor CnLaw.Generated.Corpus.Constitution.archive CnLaw.Semantics.Constitution.articlePreparedWindows.referenceFor?) [article1, article2, article62, article63]).toOption
   let s ← (db.atEdition (article63.key `removals) .amended2018).toOption
   let actor ← (← (query s `removals.congress).toOption).cursor.objectId.toOption
   let mode ← (← (query s `removals.authorityMode).toOption).cursor.modality
@@ -103,7 +107,7 @@ private def selectionForItem {db : Registry Edition} {key} {s : Selected db key}
 
 @[legal_auxiliary "Read only the selected nomination and election clauses in their printed order"]
 def selectionItemRoutesFor (e : Edition) : Option (List (List Power)) := do
-  let db ← (History.registryFor [article1,article2,article62]).toOption
+  let db ← ((CnLaw.Syntax.Static.Corpus.registryFor CnLaw.Generated.Corpus.Constitution.archive CnLaw.Semantics.Constitution.articlePreparedWindows.referenceFor?) [article1,article2,article62]).toOption
   let s ← (db.atEdition (article62.key `powers) e).toOption
   let list := (← (query s `powers.items).toOption).cursor
   let actor ← (← (query s `powers.congress).toOption).cursor.objectId.toOption

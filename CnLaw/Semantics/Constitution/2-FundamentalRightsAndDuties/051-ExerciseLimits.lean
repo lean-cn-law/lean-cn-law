@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 公民行使自由和权利的界限
 
@@ -114,6 +114,8 @@ import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«050-Overs
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«051-ExerciseLimits»
 import CnLawNational.N.Constitution.S001.Part001
 
+open CnLaw.Semantics.Constitution.Tests.Sources
+
 namespace CheckSelected51
 open CnLaw CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
 open ExerciseLimits Tests.InstitutionEvidence
@@ -122,7 +124,7 @@ private def sentences := (Tests.Sources.HistoricalCorpus.checkedSites [article51
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 private def national51 := CnLawNational.N.Constitution.S001.i_118.rules
 #guard national51.map (·.quote) == (sentences.map (·.source.quotation)).eraseDups
-private def registry51 := (History.registryFor [GeneralPrinciple.article1,PrivateProperty.article13,
+private def registry51 := (HistoricalCorpus.registryFor [GeneralPrinciple.article1,PrivateProperty.article13,
   RetirementAndSupport.article44,OverseasChinese.article50,article51]).toOption
 
 private def event51 : ObjectId := ⟨"event"⟩
@@ -199,7 +201,7 @@ private def checkGeometry51 (e : Edition) : Option Bool := do
     owners51.eraseDups.length == 3 && freedom != entitlement
 
 #guard national51.map (·.kind) == [NKind.prohibition] &&
-  History.supportedEditions.all fun e => checkGeometry51 e == some true
+  HistoricalCorpus.supportedEditions.all fun e => checkGeometry51 e == some true
 
 private def citizen51 (e person org category : ObjectId) :=
   known51 (e == event51 && [actor51,victim51].contains person && org == state && category == citizen)

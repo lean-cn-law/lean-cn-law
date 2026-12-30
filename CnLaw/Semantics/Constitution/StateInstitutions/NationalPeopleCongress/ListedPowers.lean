@@ -1,12 +1,17 @@
 import CnLaw.Kernel.Syntax.Tree.Nominal
-import CnLaw.Semantics.Constitution.History
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
 import CnLaw.Kernel.Metadata.Declarations
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.PowerVocabulary
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»
-import CnLaw.Semantics.Constitution.Editions
+import CnLaw.Semantics.Constitution.EditionRegistry
 import CnLaw.Semantics.Shared.OpenEnumeration
+import CnLaw.Kernel.Syntax.Tree.Corpus
+import CnLaw.Generated.Corpus.Constitution
+import CnLaw.Kernel.Syntax.Tree.Audit
+import CnLaw.Kernel.Syntax.Tree.Operations
+import CnLaw.Kernel.Syntax.Tree.Powers
+import CnLaw.Kernel.Syntax.Tree.Threshold
 
 /-!
 # 全国人大其他明列及开放职权（第62条第10—16项）
@@ -87,7 +92,7 @@ private def routes {db : Registry Edition} {key} {s : Selected db key}
     ⟨action,subject,constrained,qualified⟩
 
 private def listedScope (edition : Edition) : Option ListedScope := do
-  let db ← (History.registryFor [article1,article2,CongressStatus.article57,article62]).toOption
+  let db ← ((CnLaw.Syntax.Static.Corpus.registryFor CnLaw.Generated.Corpus.Constitution.archive CnLaw.Semantics.Constitution.articlePreparedWindows.referenceFor?) [article1,article2,CongressStatus.article57,article62]).toOption
   let s ← (db.atEdition (article62.key `powers) edition).toOption
   let list := (← (query s `powers.items).toOption).cursor
   let actor ← (← (← (← list.parent?).parent?).role .nsubj).objectId.toOption
@@ -101,7 +106,7 @@ def listedItemRoutesFor (edition : Edition) : Option (List (List (Action × Subj
 
 @[legal_auxiliary "Check the residual scope against the standing classification in the same edition"]
 def residualScope (edition : Edition) : Option (ObjectId × ResidualPowerBasis) := do
-  let db ← (History.registryFor [article1,article2,CongressStatus.article57,article62]).toOption
+  let db ← ((CnLaw.Syntax.Static.Corpus.registryFor CnLaw.Generated.Corpus.Constitution.archive CnLaw.Semantics.Constitution.articlePreparedWindows.referenceFor?) [article1,article2,CongressStatus.article57,article62]).toOption
   let s ← (db.atEdition (article62.key `powers) edition).toOption
   let h ← (db.atEdition (CongressStatus.article57.key `highest) edition).toOption
   let list := (← (query s `powers.items).toOption).cursor

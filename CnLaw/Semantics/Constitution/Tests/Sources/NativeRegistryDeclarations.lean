@@ -1,5 +1,5 @@
 -- @audit-tag native-registry-declarations
-import CnLaw.Semantics.Constitution.History
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-AdministrativeDivisions»
@@ -9,6 +9,8 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«098-LocalCongressT
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«101-LocalPersonnel»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«106-LocalExecutiveTerm»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«112-AutonomousOrganComposition»
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 
 namespace Native106DeclarationProof
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Semantics.Constitution
@@ -21,8 +23,8 @@ private def first := GeneralPrinciple.article1
 private def rest := [GeneralPrinciple.article2,GeneralPrinciple.article30,
   CongressTerm.article60,LocalInstitutions.article95,LocalCongressTerms.article98,
   LocalPersonnel.article101,LocalExecutiveTerm.article106,StateInstitution.article112]
-private def pin := History.pin articles
-private def corpus := History.corpus articles
+private def pin := HistoricalCorpus.pin articles
+private def corpus := HistoricalCorpus.corpus articles
 private def sourceEntries := (first :: rest).mapM (·.entries pin)
 private def noTargets (_ : ProvisionId) (_ : Edition) (_ : Lean.Name) :
     List (ProvisionId × Lean.Name) := []
@@ -40,7 +42,7 @@ private theorem validRoster : (sourceEntries.toOption.map fun rows =>
 
 -- Closed success of the actual core registry and exact source reader
 -- equality. No whole map construction is normalized in the proof.
--- This uses the independent History.pin directly; the surrounding History
+-- This uses the independent HistoricalCorpus.pin directly; the surrounding History
 -- owner-index equivalence is an earlier separate actual test.
 theorem actualRegistryRecords :
     ∃ db, registry articlePreparedWindows.referenceFor? corpus pin (first :: rest) noTargets = .ok db ∧

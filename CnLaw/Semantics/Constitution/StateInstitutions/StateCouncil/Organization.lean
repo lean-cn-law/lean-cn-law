@@ -1,5 +1,5 @@
 import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.StableData
-import CnLaw.Semantics.Constitution.Editions
+import CnLaw.Semantics.Constitution.EditionRegistry
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.OfficeVocabulary
 import CnLaw.Semantics.Constitution.StateInstitutions.Organizations

@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 宪法总纲：集体经济与农村劳动者的经营权
 
@@ -462,14 +462,14 @@ private def early8 (e : Edition) := [.enacted1982,.amended1988].contains e
 private def system8 (e : Edition) := [.amended1999,.amended2004,.amended2018].contains e
 private def sites8 := (HistoricalCorpus.checkedSites inputs8 article8).getD []
 #guard sites8.length == 27
-#guard History.supportedEditions.all fun e =>
+#guard HistoricalCorpus.supportedEditions.all fun e =>
   (HistoricalCorpus.checkedSitesAt inputs8 article8 e).any fun sites =>
     sites.length == (if system8 e then 5 else 4) &&
     sites.map (·.source.provision.paragraph) ==
       (if system8 e then ["1","1","1","2","3"] else ["1","1","2","3"])
 
 private def history8 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs8).toOption
+  let db ← (HistoricalCorpus.registryFor inputs8).toOption
   let root ← (db.atEdition (article8.key `ruralCooperatives) e).toOption
   let rural := (← (query root `ruralCooperatives).toOption).cursor
   let [subject,comma,copula,category,stop] ← rural.children | none
@@ -500,10 +500,10 @@ private def history8 (e : Edition) : Bool := (show Option Bool from do
       (← number.binding).meaning == some (.quantityMagnitude 2) &&
       (← unit.binding).meaning == some (.quantityUnit .count) && unit.spelling == "层")
   return true).getD false
-#guard History.supportedEditions.all history8
+#guard HistoricalCorpus.supportedEditions.all history8
 
 private def rights8 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs8).toOption
+  let db ← (HistoricalCorpus.registryFor inputs8).toOption
   let s ← (db.atEdition (article8.key `boundedRuralRights) e).toOption
   let root := (← (query s `boundedRuralRights).toOption).cursor
   let [subject,_,predicate,_] ← root.children | none
@@ -567,10 +567,10 @@ private def rights8 (e : Edition) : Bool := (show Option Bool from do
       target.evaluate eligible evidence ==
         eligible.and (if target.member.id == evidenceTarget.member.id then within else .undetermined)
   ).getD false
-#guard History.supportedEditions.all rights8
+#guard HistoricalCorpus.supportedEditions.all rights8
 
 private def protection8 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs8).toOption
+  let db ← (HistoricalCorpus.registryFor inputs8).toOption
   let s ← (db.atEdition (article8.key `protectAndSupport) e).toOption
   let action := (← (query s `protectAndSupport.protect).toOption).cursor
   let frame ← action.predication.toOption
@@ -593,10 +593,10 @@ private def protection8 (e : Edition) : Bool := (show Option Bool from do
         else if q.id == org.id then first else if q.id == lawful.id then second else .undetermined) ==
       subject.and (if other.member.id == t.member.id then first.and second else .undetermined)
   ).getD false
-#guard History.supportedEditions.all protection8
+#guard HistoricalCorpus.supportedEditions.all protection8
 
 private def classifications8 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs8).toOption
+  let db ← (HistoricalCorpus.registryFor inputs8).toOption
   for owner in [`ruralCooperatives,`urbanCooperatives] do
     let s ← (db.atEdition (article8.key owner) e).toOption
     let rural := owner == `ruralCooperatives
@@ -626,22 +626,22 @@ private def classifications8 (e : Edition) : Bool := (show Option Bool from do
           some (status, if status == .established then category.identity else none))
       guard ((defn.assessClassification category subject (fun _ _ => .established)).toOption.isNone)
   return true).getD false
-#guard History.supportedEditions.all classifications8
+#guard HistoricalCorpus.supportedEditions.all classifications8
 
 private def crossEdition8 (requested supplied : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs8).toOption
+  let db ← (HistoricalCorpus.registryFor inputs8).toOption
   for owner in [`ruralCooperatives,`urbanCooperatives,`boundedRuralRights,`protectAndSupport] do
     let k := article8.key owner
     let a ← (db.atEdition k requested).toOption
     let b ← (db.atEdition k supplied).toOption
     guard (validate a b.record.site b.record.tree.rows == (requested == supplied))
   return true).getD false
-#guard History.supportedEditions.all fun a => History.supportedEditions.all (crossEdition8 a)
+#guard HistoricalCorpus.supportedEditions.all fun a => HistoricalCorpus.supportedEditions.all (crossEdition8 a)
 
 -- A deliberately different but independently authorized annotation must
 -- still not borrow roles, mode or scope from its neighboring action.
 private def mutate8 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs8).toOption
+  let db ← (HistoricalCorpus.registryFor inputs8).toOption
   let k := article8.key `boundedRuralRights
   let s ← (db.atEdition k e).toOption
   let root := (← (query s `boundedRuralRights).toOption).cursor
@@ -673,7 +673,7 @@ private def mutate8 (e : Edition) : Bool := (show Option Bool from do
       else if mode == 4 then guard ((frame.bind (fun p => p.targets.toOption)).all (fun ts =>
         !(ts.any (fun t => t.modifiers.any (·.id == scope.id)))))
   return true).getD false
-#guard History.supportedEditions.all mutate8
+#guard HistoricalCorpus.supportedEditions.all mutate8
 
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static
 open CnLaw.Semantics.Constitution GeneralPrinciple EthnicRelations EconomicSystem CollectiveEconomy
@@ -681,7 +681,7 @@ open CnLaw.Semantics.Constitution.Tests.Sources
 
 private def sourceInputs8 := [article1,article4,article6,article8]
 private def historicalFeatures8 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor sourceInputs8).toOption
+  let db ← (HistoricalCorpus.registryFor sourceInputs8).toOption
   let c ← (db.atEdition (article8.key `ruralCooperatives) e).toOption
   let early := [Edition.enacted1982,.amended1988].contains e
   let transitional := e == .amended1993
@@ -734,5 +734,5 @@ private def historicalFeatures8 (e : Edition) : Bool := (show Option Bool from d
     economic.identity == some ⟨"cn.constitution.art6.economicDomain"⟩ &&
     development.identity == some ⟨"cn.constitution.art8.collectiveEconomicDevelopment"⟩
   ).getD false
-#guard History.supportedEditions.all historicalFeatures8
+#guard HistoricalCorpus.supportedEditions.all historicalFeatures8
 CNLAW-END-TESTS -/

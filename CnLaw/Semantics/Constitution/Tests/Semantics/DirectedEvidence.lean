@@ -1,11 +1,13 @@
 -- @audit-support
 import CnLaw.Kernel.Syntax.Tree.Relation
-import CnLaw.Semantics.Constitution.History
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 
 namespace CnLaw.Semantics.Constitution.Tests.DirectedEvidence
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Organization CnLaw.Objects
 
-def days := History.supportedEditions.zip [19841201,19891201,19941201,20001201,20051201,20201201]
+def days := HistoricalCorpus.supportedEditions.zip [19841201,19891201,19941201,20001201,20051201,20201201]
 
 def states := [FactStatus.established,.negated,.undetermined]
 

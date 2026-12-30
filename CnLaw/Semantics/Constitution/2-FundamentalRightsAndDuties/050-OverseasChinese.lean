@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 华侨、归侨和侨眷的权利与利益
 
@@ -83,10 +83,12 @@ import CnLawNational.N.Constitution.S001.Part001
 import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 
+open CnLaw.Semantics.Constitution.Tests.Sources
+
 namespace CheckSelected50
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
 open Tests.InstitutionEvidence OverseasChinese
-private def registry50 := (History.registryFor [GeneralPrinciple.article1,OverseasChinese.article50]).toOption
+private def registry50 := (HistoricalCorpus.registryFor [GeneralPrinciple.article1,OverseasChinese.article50]).toOption
 private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article50] article50).getD []
 #guard sentences.length == 6
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
@@ -124,14 +126,14 @@ private def read50 (e : Edition) := do
   let db ← registry50
   branches (← (db.atEdition (article50.key `protectOverseas) e).toOption)
 
-#guard national50.map (·.kind) == [.duty] && History.supportedEditions.all fun e =>
+#guard national50.map (·.kind) == [.duty] && HistoricalCorpus.supportedEditions.all fun e =>
   (read50 e).any fun rows => rows.map (·.kind) == [.duty,.duty]
-#guard History.supportedEditions.all fun e => (read50 e).any fun rows =>
+#guard HistoricalCorpus.supportedEditions.all fun e => (read50 e).any fun rows =>
   rows.all fun r => r.actor == ⟨"cn-prc"⟩ && r.targets.map (·.2) ==
     [⟨"cn.constitution.art50.right"⟩,⟨"cn.constitution.art50.interest"⟩]
-#guard History.supportedEditions.all fun e => (read50 e).any fun rows =>
+#guard HistoricalCorpus.supportedEditions.all fun e => (read50 e).any fun rows =>
   (rows.map (·.verb)).eraseDups.length == 2
-#guard History.supportedEditions.all fun e => (read50 e).any fun rows =>
+#guard HistoricalCorpus.supportedEditions.all fun e => (read50 e).any fun rows =>
   (rows.flatMap fun r => r.targets.flatMap fun item =>
     r.owners.map fun who => (r.verb,item.1,who.1)).eraseDups.length == 6
 #guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article50] article50 (fun _ index =>
@@ -228,7 +230,7 @@ private def test50 (holder criterion item : ObjectId) (membership qualification 
     (fun _ _ _ _ _ => .established) (fun _ _ _ _ _ => .undetermined) person50).any fun reports =>
   reports.length == 6 && reports.all (fun (_,_,due,_) => due == .undetermined)
 
-#guard History.supportedEditions.all fun e => (do
+#guard HistoricalCorpus.supportedEditions.all fun e => (do
   let db ← registry50
   let s ← (db.atEdition (article50.key `protectOverseas) e).toOption
   for key in [`protectOverseas.abroadDuty,`protectOverseas.domesticDuty] do

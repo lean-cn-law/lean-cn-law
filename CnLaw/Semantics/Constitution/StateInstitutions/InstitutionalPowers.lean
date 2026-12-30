@@ -1,13 +1,18 @@
 import CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions
-import CnLaw.Semantics.Constitution.Editions
+import CnLaw.Semantics.Constitution.EditionRegistry
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«031-SpecialAdministrativeRegions»
 import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Kernel.Metadata.Declarations
-import CnLaw.Semantics.Constitution.History
 import CnLaw.Semantics.Constitutional.Legislation.InterpretiveCompetence
 import CnLaw.Semantics.Constitutional.Organization.Authority
 import CnLaw.Semantics.Shared.OpenEnumeration
 import CnLaw.Semantics.Constitutional.Legislation.Conflict
+import CnLaw.Kernel.Syntax.Tree.Corpus
+import CnLaw.Generated.Corpus.Constitution
+import CnLaw.Kernel.Syntax.Tree.Audit
+import CnLaw.Kernel.Syntax.Tree.Operations
+import CnLaw.Kernel.Syntax.Tree.Powers
+import CnLaw.Kernel.Syntax.Tree.Threshold
 
 /-!
 # 形式化范围：中华人民共和国宪法第31、57、58条、第67条第一、四项及第89条第18项（2018年文本）
@@ -31,7 +36,7 @@ private def systemResult (isCongress isLaw : Bool) (circumstances : FactStatus) 
   if isCongress && isLaw then circumstances else .negated
 
 private def regionText : String :=
-  String.join (((CnLaw.Semantics.Constitution.History.indexed article31 .amended2018).getD []).map
+  String.join (((CnLaw.Semantics.Constitution.(CnLaw.Syntax.Static.Corpus.indexed CnLaw.Generated.Corpus.Constitution.archive) article31 .amended2018).getD []).map
     (·.source.quotation))
 
 /-- 旧投影所用首款读法由两个已核实的原文句子组成。 -/

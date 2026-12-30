@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 宪法总纲：国家机关、人民监督和宪法宣誓
 
@@ -275,10 +275,11 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSoverei
 import CnLaw.Semantics.Constitution.Tests.Semantics.ScopeEvidence
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«019-Education»
-import CnLaw.Semantics.Constitution.History
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«027-PublicService»
 import CnLaw.Kernel.Syntax.Tree.Qualification
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 namespace SelectedScope27
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Semantics.Constitution
 open PublicService
@@ -286,7 +287,7 @@ open PublicService
 private def states : List FactStatus := [.established,.negated,.undetermined]
 
 private def check27 (epoch : Edition) : Option Bool := do
-  let db ← (History.registryFor [article27]).toOption
+  let db ← (HistoricalCorpus.registryFor [article27]).toOption
   let s ← (db.atEdition (article27.key `serveAndAnswer) epoch).toOption
   let region ← (query s `serveAndAnswer.coveredPersons).toOption
   let endpoint ← (query s `serveAndAnswer.obligatory).toOption
@@ -299,7 +300,7 @@ private def check27 (epoch : Edition) : Option Bool := do
       if key == `serveAndAnswer.stateStaff then b else
       .undetermined) == a.or b)
   return true
-#guard History.supportedEditions.all fun e => check27 e == some true
+#guard HistoricalCorpus.supportedEditions.all fun e => check27 e == some true
 end SelectedScope27
 
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.LegalModel
@@ -325,21 +326,21 @@ private def sites27 := (HistoricalCorpus.checkedSites articles27 article27).getD
 )).isSome
 
 private def field27 (e : Edition) (owner name : Lean.Name) : Option ObjectId := do
-  let db ← (History.registryFor articles27).toOption
+  let db ← (HistoricalCorpus.registryFor articles27).toOption
   let s ← (db.atEdition (article27.key owner) e).toOption
   let q ← (query s name).toOption
   q.cursor.identity.orElse (fun _ => q.cursor.objectId.toOption)
 private def present27 (e : Edition) (owner name : Lean.Name) : Bool := (show Option Bool from do
-  let db ← (History.registryFor articles27).toOption
+  let db ← (HistoricalCorpus.registryFor articles27).toOption
   let s ← (db.atEdition (article27.key owner) e).toOption
   return (query s name).toOption.isSome).getD false
 private def term27 (e : Edition) (owner name : Lean.Name) : Option (String × String) := do
-  let db ← (History.registryFor articles27).toOption
+  let db ← (HistoricalCorpus.registryFor articles27).toOption
   let s ← (db.atEdition (article27.key owner) e).toOption
   let term ← (s.term name).toOption
   return (term.spelling,s.record.site.source.provision.edition)
 private def damaged27 (e : Edition) (owner name : Lean.Name) : Bool := (show Option Bool from do
-  let db ← (History.registryFor articles27).toOption
+  let db ← (HistoricalCorpus.registryFor articles27).toOption
   let s ← (db.atEdition (article27.key owner) e).toOption
   let q ← (query s name).toOption
   let rows := s.record.tree.rows.zipIdx.map fun (r,i) =>
@@ -358,7 +359,7 @@ private def state27 : List FactStatus := [.established,.negated,.undetermined]
 private def oath27 (edition : Edition) (actor event observationEvent : ObjectId)
     (force worker office source route performance publicity : FactStatus) :
     Option (FactStatus × FactStatus × FactStatus) := do
-  let db ← (History.registryFor [GeneralPrinciple.article1,GeneralPrinciple.article2,RuleOfLaw.article5,Education.article19,article27]).toOption
+  let db ← (HistoricalCorpus.registryFor [GeneralPrinciple.article1,GeneralPrinciple.article2,RuleOfLaw.article5,Education.article19,article27]).toOption
   let s ← (db.atEdition (article27.key `constitutionalOath) edition).toOption
   let field := fun name => (query s name).toOption.map (·.cursor)
   let root ← (query s `constitutionalOath).toOption
@@ -422,7 +423,7 @@ private def oathCase27 (force worker office source route performed publicEvidenc
 #guard oathCase27 .established .established .established .established .established .negated .negated == some (.established,.established,.negated)
 #guard oath27 .amended2018 organ27 appointment27 appointment27 .established .negated .established .established .established .established .established == some (.negated,.established,.negated)
 #guard oathCase27 .established .established .undetermined .established .established .established .established == some (.undetermined,.established,.undetermined)
-#guard History.supportedEditions.dropLast.all fun e =>
+#guard HistoricalCorpus.supportedEditions.dropLast.all fun e =>
   (oath27 e official27 appointment27 appointment27 .established .established .established .established .established .established .established).isNone
 #guard (term27 .amended2018 `constitutionalOath `constitutionalOath.constitutionalOathTerm).any
   (fun term => term.1 == "宪法宣誓" && term.2 == "2018-03-11")
@@ -443,7 +444,7 @@ private def serviceRowsNative27 (edition : Edition) (scope : FactStatus) (actor 
     (conduct : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
     (qualifies : ObjectId → ObjectId → ObjectId → FactStatus) :
     Option (List (ObjectId × ObjectId × FactStatus)) := do
-  let db ← (History.registryFor [GeneralPrinciple.article1,GeneralPrinciple.article2,RuleOfLaw.article5,Education.article19,article27]).toOption
+  let db ← (HistoricalCorpus.registryFor [GeneralPrinciple.article1,GeneralPrinciple.article2,RuleOfLaw.article5,Education.article19,article27]).toOption
   let s ← (db.atEdition (article27.key `serveAndAnswer) edition).toOption
   let region ← (query s `serveAndAnswer.coveredPersons).toOption
   let (plan,inputs) ← region.conditionInputs.toOption
@@ -481,7 +482,7 @@ private def serviceRowsNative27 (edition : Edition) (scope : FactStatus) (actor 
       rows := rows ++ [(action,target.identity,result)]
   return rows
 private def id27 (s : String) : ObjectId := ⟨"cn.constitution.art27." ++ s⟩
-#guard History.supportedEditions.all fun e =>
+#guard HistoricalCorpus.supportedEditions.all fun e =>
   [field27 e `serveAndAnswer `serveAndAnswer.stateOrgan,field27 e `serveAndAnswer `serveAndAnswer.stateStaff].all fun cls =>
     (serviceRowsNative27 e .established official27 (fun _ k => .ofBool (cls == some k))
       (fun _ _ _ _ => .established) (fun _ _ _ => .established)).any fun rows => rows.length == 6 && rows.all (·.2.2 == .established)
@@ -502,7 +503,7 @@ private def id27 (s : String) : ObjectId := ⟨"cn.constitution.art27." ++ s⟩
   (fun who _ _ _ => .ofBool (who == official27)) (fun _ _ _ => .established)).any
   (fun rows => rows.length == 6 && rows.all (·.2.2 == .negated))
 #guard (show Option Bool from do
-  let db ← (History.registryFor articles27).toOption
+  let db ← (HistoricalCorpus.registryFor articles27).toOption
   let s ← (db.atEdition (article27.key `serveAndAnswer) .amended2018).toOption
   let maintain := (← (query s `serveAndAnswer.maintainContact).toOption).cursor
   let serve := (← (query s `serveAndAnswer.servePeople).toOption).cursor
@@ -521,7 +522,7 @@ private def adminRowsNative27 (e : Edition) (scope : FactStatus) (actor : Object
     (classify : ObjectId → ObjectId → ObjectId → FactStatus)
     (conduct qualifies : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) :
     Option (List (NKind × ObjectId × ObjectId × FactStatus)) := do
-  let db ← (History.registryFor [GeneralPrinciple.article1,GeneralPrinciple.article2,RuleOfLaw.article5,Education.article19,article27]).toOption
+  let db ← (HistoricalCorpus.registryFor [GeneralPrinciple.article1,GeneralPrinciple.article2,RuleOfLaw.article5,Education.article19,article27]).toOption
   let s ← (db.atEdition (article27.key `accountableAdministration) e).toOption
   let field := fun name => (query s (`accountableAdministration ++ name)).toOption.map (·.cursor)
   let mut rows := []
@@ -572,7 +573,7 @@ private def adminRowsNative27 (e : Edition) (scope : FactStatus) (actor : Object
   (fun _ _ _ _ => .established)).map (fun rows => (rows.filter (·.2.2.2 == .undetermined)).map (·.2)) ==
   some [(id27 "operateStaffSystem",id27 "evaluation",.undetermined)]
 #guard (show Option Bool from do
-  let db ← (History.registryFor articles27).toOption
+  let db ← (HistoricalCorpus.registryFor articles27).toOption
   let s ← (db.atEdition (article27.key `accountableAdministration) .amended2018).toOption
   let target := (← (query s `accountableAdministration.staffTarget).toOption).cursor
   let (head,edges) ← target.qualifiedConditionObject.toOption
@@ -581,7 +582,7 @@ private def adminRowsNative27 (e : Edition) (scope : FactStatus) (actor : Object
     ((edges.filter (fun q => q.governor == head.occurrence && q.relation == .nmod)).map (·.member.identity)) == [id27 "personnel"] &&
     edges.any (fun q => q.governor != head.occurrence && q.relation == .compound && q.member.identity == id27 "personnelWork")).getD false
 #guard (show Option Bool from do
-  let db ← (History.registryFor articles27).toOption
+  let db ← (HistoricalCorpus.registryFor articles27).toOption
   let s ← (db.atEdition (article27.key `accountableAdministration) .amended2018).toOption
   let q ← (query s `accountableAdministration.evaluation).toOption
   let changed := s.record.tree.rows.zipIdx.map fun (r,i) =>
@@ -600,7 +601,7 @@ private def verifiedOathNative27 (record : ObjectId) (publicEvidence : FactStatu
 #guard verifiedOathNative27 appointment27 .undetermined == some (.established,.established,.undetermined)
 #guard verifiedOathNative27 otherAppointment27 .established == some (.established,.established,.negated)
 #guard (show Option Bool from do
-  let db ← (History.registryFor articles27).toOption
+  let db ← (HistoricalCorpus.registryFor articles27).toOption
   let s ← (db.atEdition (article27.key `constitutionalOath) .amended2018).toOption
   let verb ← (query s `constitutionalOath.perform).toOption
   let mode ← (query s `constitutionalOath.dutyKind).toOption
@@ -619,7 +620,7 @@ private def verifiedOathNative27 (record : ObjectId) (publicEvidence : FactStatu
   return t.index.text == s.record.tree.index.text && a.index.text == s.record.tree.index.text &&
     !validate s s.record.site temporal && !validate s s.record.site auxiliary).getD false
 #guard (show Option Bool from do
-  let db ← (History.registryFor articles27).toOption
+  let db ← (HistoricalCorpus.registryFor articles27).toOption
   let s ← (db.atEdition (article27.key `serveAndAnswer) .amended2018).toOption
   let q ← (query s `serveAndAnswer.beneficiaries).toOption
   let wrong := s.record.tree.rows.zipIdx.map fun (r,id) => if id == q.id then
@@ -647,7 +648,7 @@ private def verifiedOathNative27 (record : ObjectId) (publicEvidence : FactStatu
 
 -- Old #28: actual nested edge belongs to the staff, not to any other child.
 #guard (show Option Bool from do
-  let db ← (History.registryFor articles27).toOption
+  let db ← (HistoricalCorpus.registryFor articles27).toOption
   let s ← (db.atEdition (article27.key `accountableAdministration) .amended2018).toOption
   let target := (← (query s `accountableAdministration.staffTarget).toOption).cursor
   let (head,edges) ← target.qualifiedConditionObject.toOption
@@ -659,8 +660,8 @@ private def verifiedOathNative27 (record : ObjectId) (publicEvidence : FactStatu
 -- Old #38 and #39: inspect the exact source subject categories and the five
 -- governing predicate occurrences, including the subjectless *object* gap
 -- of thematic 服务, not merely the number of resulting observations.
-#guard History.supportedEditions.all fun e => (show Option Bool from do
-  let db ← (History.registryFor articles27).toOption
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
+  let db ← (HistoricalCorpus.registryFor articles27).toOption
   let s ← (db.atEdition (article27.key `serveAndAnswer) e).toOption
   let organ ← (query s `serveAndAnswer.stateOrgan).toOption
   let staff ← (query s `serveAndAnswer.stateStaff).toOption
@@ -680,8 +681,8 @@ private def verifiedOathNative27 (record : ObjectId) (publicEvidence : FactStatu
   let beneficiary ← (query s `serveAndAnswer.beneficiaries).toOption
   return classes.all (· == expected) && last.object.isNone &&
     goal.head.id == beneficiary.id && last.predicate.identity == some (id27 "servePeople")).getD false
-#guard History.supportedEditions.all fun e => (show Option Bool from do
-  let db ← (History.registryFor articles27).toOption
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
+  let db ← (HistoricalCorpus.registryFor articles27).toOption
   let s ← (db.atEdition (article27.key `accountableAdministration) e).toOption
   let verbs ← [`applyPrinciple,`applyResponsibility,`applyStaffSystem,`raisePerformance,`opposition].mapM fun n => do
     let q ← (query s (`accountableAdministration ++ n)).toOption
@@ -699,7 +700,7 @@ private def verifiedOathNative27 (record : ObjectId) (publicEvidence : FactStatu
 -- Old #24–26 exact legal roles of same appointment evidence, independently
 -- of the success status supplied by the test oracle.
 #guard (show Option Bool from do
-  let db ← (History.registryFor articles27).toOption
+  let db ← (HistoricalCorpus.registryFor articles27).toOption
   let s ← (db.atEdition (article27.key `constitutionalOath) .amended2018).toOption
   let origin ← (db.atEdition (Education.article19.key `widerEducation) .amended2018).toOption
   let field := fun name => (query s (`constitutionalOath ++ name)).toOption.map (·.cursor)
@@ -740,7 +741,7 @@ private def verifiedOathNative27 (record : ObjectId) (publicEvidence : FactStatu
 
 -- Local grammar diagnostics, in addition to authoritative source validation.
 private def rawGeometry27 (mode : Nat) : Bool := (show Option Bool from do
-  let db ← (History.registryFor articles27).toOption
+  let db ← (HistoricalCorpus.registryFor articles27).toOption
   let e := Edition.amended2018
   let owner := if mode == 0 then `accountableAdministration else if mode == 3 then `serveAndAnswer else `constitutionalOath
   let key := article27.key owner

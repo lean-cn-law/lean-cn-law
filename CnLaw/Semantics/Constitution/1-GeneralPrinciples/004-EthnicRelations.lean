@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 宪法总纲：民族平等、自治与民族自由
 
@@ -32,7 +32,7 @@ formalized_article article4
           model uniformScope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "各民族适用同一平等判断，不因具体民族不同而变更。" }
       | ADJ "平等" =>
-          model relation : ObjectId := ⟨"cn.constitution.art4.equalStanding"⟩ =>
+          model relation := paragraph11sentence2_1982.equality =>
             { explanation := "确立不区分民族的平等原则，不据此列举所有具体权利或认定某个人的民族归属。" }
       , { description := "只表达各民族普遍适用同一平等关系；不推断具体民族身份。" }
     | PUNCT "。"
@@ -98,14 +98,14 @@ formalized_article article4
                   { explanation := "复用首句平等概念；在这里是国家维护和发展关系的性质之一。" }
             | PUNCT "、" through .amended2004
             | NOUN "团结" .conj =>
-                model unity : ObjectId := ⟨"cn.constitution.art4.ethnicUnity"⟩ =>
+                model unity := paragraph11sentence2_1982.unity =>
                   { explanation := "团结是各版均保留的关系性质。" }
             | PUNCT "、" through .amended2004
             | NOUN "互助" .conj =>
-                model aid : ObjectId := ⟨"cn.constitution.art4.mutualAssistance"⟩ =>
+                model aid := paragraph11sentence2_1982.assistance =>
                   { explanation := "互助与平等、团结并列，不推定某项具体给付义务。" }
             | ADJ "和谐" .conj retained_from .amended2018 =>
-                model harmony : ObjectId := ⟨"cn.constitution.art4.harmony"⟩ =>
+                use_term paragraph11sentence2_2018.harmonyTerm as harmony =>
                   { explanation := spelling ++ "自 2018 年改文起新增为关系性质，不回填早期版原文。" }
           | NOUN "关系" =>
               model relation : ObjectId := ⟨"cn.constitution.art4.interethnicRelations"⟩ =>
@@ -454,6 +454,7 @@ import CnLaw.Kernel.Syntax.Tree.ReflexiveRight
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.AutonomousReading
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 
 namespace CnLaw.ConstitutionArticle4Checks
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static
@@ -466,12 +467,12 @@ private def id4case (s : String) : ObjectId := ⟨"cn.constitution.art4." ++ s�
 private def states4case : List FactStatus := [.established,.negated,.undetermined]
 private def sites4case := (HistoricalCorpus.checkedSites inputs article4).getD []
 #guard sites4case.length == 42
-#guard History.supportedEditions.all fun e =>
+#guard HistoricalCorpus.supportedEditions.all fun e =>
   (HistoricalCorpus.checkedSitesAt inputs article4 e).any fun sites =>
     sites.map (·.source.provision.paragraph) == ["1","1","1","2","3","3","4"]
 
 private def selected4case (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   for (name,kind) in [(`ethnicEquality,NKind.purpose),(`protectionAndRelations,.duty),(`minorityDevelopment,.duty),(`autonomousAreasInState,.definition),(`culturalFreedoms,.right)] do
     let s ← (db.atEdition (article4.key name) e).toOption
     let root := (← (query s name).toOption).cursor
@@ -483,10 +484,10 @@ private def selected4case (e : Edition) : Bool := (show Option Bool from do
       | _ => cultural root kind
     guard (record.quote == s.record.site.source.quotation && record.kind == kind)
   return true).getD false
-#guard History.supportedEditions.all selected4case
+#guard HistoricalCorpus.supportedEditions.all selected4case
 
 private def actualProtection4 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article4.key `protectionAndRelations) e).toOption
   let protect := (← (query s `protectionAndRelations.protect).toOption).cursor
   let p ← protect.predication.toOption
@@ -510,10 +511,10 @@ private def actualProtection4 (e : Edition) : Bool := (show Option Bool from do
     guard (f.subject.id == p.subject.id && f.modality == some .duty && action.identity == some (id4case expectedAct) &&
       relation.identity == some (id4case "interethnicRelations") && (← qualities.children).filterMap Cursor.identity == expected.map id4case)
   return true).getD false
-#guard History.supportedEditions.all actualProtection4
+#guard HistoricalCorpus.supportedEditions.all actualProtection4
 
 private def bans4case (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article4.key `ethnicConductBans) e).toOption
   let target ← (query s `ethnicConductBans.targetedRule).toOption
   let division ← (query s `ethnicConductBans.divisionRule).toOption
@@ -548,7 +549,7 @@ private def bans4case (e : Edition) : Bool := (show Option Bool from do
     force.and (tPlan.evaluate tFacts) == force.and (eligible.and (first.or second)) &&
     force.and (dPlan.evaluate dFacts) == force.and (first.or second)
   ).getD false
-#guard History.supportedEditions.all bans4case
+#guard HistoricalCorpus.supportedEditions.all bans4case
 
 private def groupAt4 (index : Index Label Bindings) (g : Geometry.View) (path : List Nat) (parts : List String)
     (conjuncts modifiers : List Nat) : Bool := (show Option Bool from do
@@ -600,7 +601,7 @@ private def layered4case (site : Site) (index : Index Label Bindings) : Bool := 
 #guard (HistoricalCorpus.checkedSites inputs article4 layered4case).isSome
 
 private def terms4case (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   for (owner,required,excluded) in [(`ethnicEquality,["民族"],[]),(`protectionAndRelations,["少数民族","国家"],[]),
       (`ethnicConductBans,["民族团结","民族分裂"],["分裂"]),(`regionalAutonomy,["区域自治","自治机关","自治权"],["自治"]),
       (`autonomousAreasInState,["民族自治地方"],[])] do
@@ -622,12 +623,12 @@ private def terms4case (e : Edition) : Bool := (show Option Bool from do
     let source ← (field.resolve `protectionAndRelations.minorityTerm).toOption
     guard (source.targetKey == article4.key `protectionAndRelations && source.target.edition == e && source.origin.identity == some (id4case "ethnicMinorities"))
   return true).getD false
-#guard History.supportedEditions.all terms4case
+#guard HistoricalCorpus.supportedEditions.all terms4case
 
 -- The unrelated branch cannot donate an input or observation to the
 -- selected prohibition; the legal action and its actual object are separate.
 private def keyedBans4case (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article4.key `ethnicConductBans) e).toOption
   let a ← (query s `ethnicConductBans.targetedRule).toOption
   let b ← (query s `ethnicConductBans.divisionRule).toOption
@@ -656,10 +657,10 @@ private def keyedBans4case (e : Edition) : Bool := (show Option Bool from do
   let fromOtherPlan := planA.evaluate fun name =>
     if name == `ethnicConductBans.protectedCommunity || name == `ethnicConductBans.causing then .established else .negated
   return fromOtherPlan == .negated).getD false
-#guard History.supportedEditions.all keyedBans4case
+#guard HistoricalCorpus.supportedEditions.all keyedBans4case
 
 private def sourceEdit4case (e : Edition) (mode : Nat) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let name := if mode == 0 then `protectionAndRelations else if mode == 1 then `minorityDevelopment else `ethnicConductBans
   let s ← (db.atEdition (article4.key name) e).toOption
   let _root := (← (query s name).toOption).cursor
@@ -705,10 +706,10 @@ private def sourceEdit4case (e : Edition) (mode : Nat) : Bool := (show Option Bo
   let h := (← (query chosen `ethnicConductBans.targetedRule).toOption).cursor
   return !(h.projectedGroup.any fun group => group.modifiers.any (fun m => m.node.row.grammar.dependency == some .nmod))
   ).getD false
-#guard History.supportedEditions.all fun e => (List.range 4).all (sourceEdit4case e)
+#guard HistoricalCorpus.supportedEditions.all fun e => (List.range 4).all (sourceEdit4case e)
 
 private def archive4case : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let key := article4.key `protectionAndRelations
   let current ← (db.atEdition key .amended2018).toOption
   let old ← (db.atEdition key .amended2004).toOption
@@ -726,7 +727,7 @@ private def archive4case : Bool := (show Option Bool from do
     (wrongEra.atEdition key .amended2018).toOption.isNone &&
     (wrongTree.atEdition key .amended2018).toOption.isNone &&
     (db.atEdition key .amended1980).toOption.isNone &&
-    (History.registryFor (article4 :: inputs)).toOption.isNone)
+    (HistoricalCorpus.registryFor (article4 :: inputs)).toOption.isNone)
   return !validate current old.record.site old.record.tree.rows &&
     !validate old current.record.site current.record.tree.rows &&
     !validate current current.record.site (current.record.tree.rows ++ current.record.tree.rows)).getD false
@@ -735,7 +736,7 @@ private def archive4case : Bool := (show Option Bool from do
 -- The equality principle concerns actual members of the indicated class;
 -- a different group's or event's observation is not membership evidence.
 private def equality4case (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article4.key `ethnicEquality) e).toOption
   let root := (← (query s `ethnicEquality).toOption).cursor
   let [subject,predicate,_] ← root.children | none
@@ -761,7 +762,7 @@ private def equality4case (e : Edition) : Bool := (show Option Bool from do
     (if status == .established then (rule.apply 1 a [(demand,status)]).any (fun r => r.subject == a && r.property == rule.relation)
      else (rule.apply 1 a [(demand,status)]).isNone))
   return (principle root .purpose).isSome).getD false
-#guard History.supportedEditions.all equality4case
+#guard HistoricalCorpus.supportedEditions.all equality4case
 #print axioms UniversalProperty.applies_iff
 
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static
@@ -770,7 +771,7 @@ open CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionEthnicRelations
 
 private def caseKey4 (s : String) : ObjectId := ⟨"cn.constitution.art4." ++ s⟩
 private def ownRights4case (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article4.key `culturalFreedoms) e).toOption
   let root := (← (query s `culturalFreedoms).toOption).cursor
   let [language,custom] ← root.reflexiveRights | none
@@ -801,7 +802,7 @@ private def ownRights4case (e : Edition) : Bool := (show Option Bool from do
     (language.actionsFor event person person custom.target facts).isNone &&
     (custom.actionsFor event person person language.target facts).isNone
   ).getD false
-#guard History.supportedEditions.all ownRights4case
+#guard HistoricalCorpus.supportedEditions.all ownRights4case
 #print axioms ReflexiveRight.ownFacet
 
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static
@@ -816,7 +817,7 @@ private def roles4refs : List ObjectRef := [.category ⟨"cn.classification.stat
 private def group4role : ObjectRef := .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.ethnic_autonomous_area.autonomy_organ"⟩
 
 private def actualRegional4case (edition : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor (article2 :: inputs)).toOption
+  let db ← (HistoricalCorpus.registryFor (article2 :: inputs)).toOption
   let s ← (db.atEdition (article4.key `regionalAutonomy) edition).toOption
   let root := (← (query s `regionalAutonomy).toOption).cursor
   let [topic,predicates,_] ← root.children | none
@@ -874,7 +875,7 @@ private def actualRegional4case (edition : Edition) : Bool := (show Option Bool 
     request county group4role == some [] &&
     request county (.category ⟨"cn.classification.administrative-division"⟩ ⟨"prc.local_people_government"⟩) == some []
   ).getD false
-#guard History.supportedEditions.all actualRegional4case
+#guard HistoricalCorpus.supportedEditions.all actualRegional4case
 
 end CnLaw.ConstitutionArticle4Checks
 CNLAW-END-TESTS -/

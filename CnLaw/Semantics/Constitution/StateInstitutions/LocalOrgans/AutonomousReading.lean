@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 import CnLaw.Kernel.Interpretation.Model
 
 namespace CnLaw.Semantics.Constitution.LocalOrgans

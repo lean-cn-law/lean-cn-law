@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 全国人大常委会向全国人大负责并报告工作
 
@@ -43,6 +43,8 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«068-StandingCommitteeLeadership»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«069-StandingCommitteeAccountability»
 
+open CnLaw.Semantics.Constitution.Tests.Sources
+
 namespace CheckDirected69
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
 open CnLaw.Semantics.Constitution StandingCommitteeAccountability Tests.DirectedEvidence
@@ -54,7 +56,7 @@ private def reference := CnLawNational.N.Constitution.S001.i_151.rules
 #guard reference.map (·.kind) == [.duty]
 
 private def check69 : Option Bool := do
-  let db ← (History.registryFor [GeneralPrinciple.article2,CongressStatus.article57,
+  let db ← (HistoricalCorpus.registryFor [GeneralPrinciple.article2,CongressStatus.article57,
     StandingCommitteeLeadership.article68,article69]).toOption
   let windows := articlePreparedWindows.windowIndex article69.domain.editions
   let work : ObjectId := ⟨"cn.constitution.art68.committeeWork"⟩

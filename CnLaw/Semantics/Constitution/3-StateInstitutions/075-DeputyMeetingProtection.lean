@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 全国人大会议上的代表发言与表决保障
 
@@ -63,6 +63,9 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«061-CongressSessio
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«075-DeputyMeetingProtection»
 import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLawNational.N.Constitution.S001.Part002
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 
 namespace VerifiedScope75
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
@@ -75,7 +78,7 @@ private def inputs := [
   CongressComposition.article59,
   CongressSessions.article61,
   DeputyMeetingProtection.article75]
-private def registry := (History.registryFor inputs).toOption
+private def registry := (HistoricalCorpus.registryFor inputs).toOption
 private def npc : ObjectRef := .object ⟨"cn-npc"⟩
 private def rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article75] article75).getD []
 private def reference := CnLawNational.N.Constitution.S001.i_159.rules

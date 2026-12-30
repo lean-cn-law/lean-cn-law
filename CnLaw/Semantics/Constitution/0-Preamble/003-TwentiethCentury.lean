@@ -1,0 +1,27 @@
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Semantics.Constitution.Editions
+
+namespace CnLaw.Semantics.Constitution.Preamble.Paragraph03
+open CnLaw CnLaw.Syntax CnLaw.Objects
+
+formalized_article preamble
+  retained_from .enacted1982
+  source body
+  where
+  | S paragraph3sentence1_1982 source "3[1]"
+    | NOUN .obl
+      | NUM "二十" .nummod => model historicalNumber : Nat := 20
+      | NOUN "世纪"
+    | PUNCT "，"
+    | PROPN "中国" .nsubj
+    | VERB
+      | VERB "发生" => model undergoChange : ObjectId := ⟨"cn.preamble.undergoTwentiethCenturyChange"⟩
+      | PART "了" .aux => model perfective1 : Aspect.ViewpointType := .perfective
+      | NOUN .obj
+        | ADJ "翻天覆地" .amod
+        | PART "的" .case
+        | ADJ "伟大" .amod
+        | NOUN "历史变革" => model historicalChange : ObjectId := ⟨"cn.preamble.twentiethCenturyHistoricalChange"⟩
+    | PUNCT "。"
+
+end CnLaw.Semantics.Constitution.Preamble.Paragraph03

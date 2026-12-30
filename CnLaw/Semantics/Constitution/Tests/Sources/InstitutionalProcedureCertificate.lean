@@ -7,6 +7,9 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSoverei
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-AdministrativeDivisions»
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 
 namespace CnLaw.Semantics.Constitution.LocalOrgans
 open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects
@@ -25,7 +28,7 @@ private structure RegionRead where
   prescription : Hit second `prescribeSpecialRegionSystem
 
 private def readRegion : Option RegionRead := do
-  let db ← (CnLaw.Semantics.Constitution.History.registryFor regionInputs).toOption
+  let db ← (CnLaw.Semantics.Constitution.HistoricalCorpus.registryFor regionInputs).toOption
   let first ← (db.atEdition (article31.key `establishSpecialRegion) .amended2018).toOption
   let second ← (db.atEdition (article31.key `prescribeSpecialRegionSystem) .amended2018).toOption
   let establishment ← (query first `establishSpecialRegion).toOption

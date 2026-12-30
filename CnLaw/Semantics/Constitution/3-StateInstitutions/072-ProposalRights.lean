@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 全国人大代表和常委会组成人员的提案权
 
@@ -91,6 +91,9 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«070-SpecialCommitt
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«072-ProposalRights»
 import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLawNational.N.Constitution.S001.Part002
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 
 namespace DelegationTest72
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
@@ -109,7 +112,7 @@ private def inputs := [
   StateInstitution.article62,
   SpecialCommittees.article70,
   ProposalRights.article72]
-private def registry := (History.registryFor inputs).toOption
+private def registry := (HistoricalCorpus.registryFor inputs).toOption
 private def npc : ObjectRef := .object ⟨"cn-npc"⟩
 private def committee : ObjectRef := .object ⟨"cn-npcsc"⟩
 private def rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article72] article72).getD []
@@ -134,13 +137,13 @@ private def mandates (e : Edition) : Option (List ((ObjectRef × ObjectId) × Ob
     guard (actor == body)
     return ((actor,← idAt holder),body)
 
-#guard History.supportedEditions.all fun e => mandates e == some [
+#guard HistoricalCorpus.supportedEditions.all fun e => mandates e == some [
   ((npc, (⟨"cn.constitution.art59.deputy"⟩ : ObjectId)), npc),
   ((committee, ⟨"cn.constitution.art72.committeeMember"⟩), committee)]
 private def member : ObjectId := ⟨"member"⟩
 private def bill : ObjectId := ⟨"bill"⟩
 private def otherBill : ObjectId := ⟨"other-bill"⟩
-#guard History.supportedEditions.all fun e => (show Option Bool from do
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
   let s ← ((← registry).atEdition (article72.key `proposal) e).toOption
   let routes ← mandates e
   let subject ← idAt (← loc s `proposal.bill)

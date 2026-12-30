@@ -301,7 +301,20 @@ private def predicatePath (verb : Cursor s)
       -- Retain only actual local or explicitly distributed role nodes.
       -- Same-role untyped material may coexist, but equal typed values at
       -- distinct nodes must remain distinct occurrences.
-      if label.dependency.any (fun role => [UD.DepRel.advmod,.amod,.obl].contains role) then
+      let hasAspect := !((Cursor.roleMeaningsIn [part] .aux SourceAtomicMeaning.isAspect) ++
+        (Cursor.roleMeaningsIn [part] .advmod SourceAtomicMeaning.isAspect)).isEmpty
+      let temporalClause := label.adjunction && label.dependency == some .advcl &&
+        !((Cursor.roleMeaningsIn (part.children.getD []) .mark SourceAtomicMeaning.isEventTimeRelation).isEmpty)
+      if hasAspect || temporalClause then
+        -- An actual shared prefix belongs to the coordinated projection as a
+        -- whole, not independently to every member. Keep the original host.
+        if governingHosts.length > 1 then
+          let first :: rest := governingHosts | throw .conflict
+          unless first.node.row.grammar.dependency.isNone &&
+              rest.all (·.node.row.grammar.dependency == some .conj) &&
+              governingHosts.any (·.id == current.id) && part.id < first.node.start do throw .conflict
+        roleNodes := part :: roleNodes
+      else if label.dependency.any (fun role => [UD.DepRel.advmod,.amod,.obl].contains role) then
         let shared := governingHosts.length > 1
         if !shared || (label.adjunction && label.distribution == .distributive) then
           roleNodes := part :: roleNodes
@@ -400,6 +413,42 @@ def PredicateContent.roleMeanings (frame : PredicateContent s) (role : UD.DepRel
 def PredicateContent.uniqueRoleMeaning (frame : PredicateContent s) (role : UD.DepRel)
     (accept : SourceAtomicMeaning → Bool) : Except Failure (Option (Cursor s × SourcePayloadBinding)) :=
   Cursor.uniqueRoleMeaningIn frame.roleNodes role accept
+
+/-- A genuine linguistic marker and its actual governing source geometry.
+The host may be a coordinated projection; it does not assert independent
+aspect facts for every member, or any absolute legal/event date. -/
+structure PredicateAspect (s : Selected db key) where
+  marker : Cursor s
+  host : Cursor s
+  meaning : SourceAtomicMeaning
+
+/-- Use the same checked role path as every other predicate meaning. Multiple
+markers remain distinct (e.g. a perfective and a perfect); consumers may
+require a single marker but may not collapse a shared host to a member. -/
+def PredicateContent.aspects (frame : PredicateContent s) : Except Failure (List (PredicateAspect s)) := do
+  let rows := frame.roleMeanings .aux SourceAtomicMeaning.isAspect ++
+    frame.roleMeanings .advmod SourceAtomicMeaning.isAspect
+  unless (rows.map (·.1.id)).eraseDups.length == rows.length do throw .conflict
+  (rows.mergeSort fun a b => a.1.node.first ≤ b.1.node.first).mapM fun (marker,binding) => do
+    let g := marker.node.row.grammar
+    unless marker.node.children.isEmpty && !g.adjunction &&
+      (([.lex .AUX,.lex .PART].contains g.category && g.dependency == some .aux) ||
+        (g.category == .lex .ADV && g.dependency == some .advmod)) do throw .wrongSource
+    let some host := marker.parent? | throw .wrongSource
+    let some meaning := binding.meaning | throw .wrongSource
+    return ⟨marker,host,meaning⟩
+
+/-- A caller asking for a unique viewpoint receives the actual marker and
+its value only when exactly one viewpoint was declared. For shared scope,
+consult the same aspect record's host instead of inferring distribution. -/
+def PredicateContent.viewpoint (frame : PredicateContent s) :
+    Except Failure (Option (Cursor s × Aspect.ViewpointType)) := do
+  let values := (← frame.aspects).filterMap fun aspect =>
+    match aspect.meaning with | .viewpoint value => some (aspect.marker,value) | _ => none
+  match values with
+  | [] => return none
+  | [value] => return some value
+  | _ => throw .conflict
 
 /-- A named owning predicate phrase identifies one actual lexical predicate.
 The resolved source still supplies external arguments. Do not choose the
@@ -812,7 +861,8 @@ private def embeddedMembers (clause : Cursor s) : Except Failure (List (Cursor s
     !(part.node.row.grammar.dependency == some .mark &&
       part.node.children.isEmpty && !part.node.row.grammar.adjunction &&
       [.lex .PART,.lex .SCONJ].contains part.node.row.grammar.category &&
-      part.node.row.value.isNone)
+      ((part.node.row.value.getD []).all fun value =>
+        value.meaning.any SourceAtomicMeaning.isEventTimeRelation))
   let selected ← match hosts with
     | [host] => pure [host]
     | _ => do
@@ -823,6 +873,44 @@ private def embeddedMembers (clause : Cursor s) : Except Failure (List (Cursor s
         return member
   return (← selected.mapM fun host => host.governingLeaves (host.id-host.node.start+1)).flatten
 
+
+/-- A source-bound lexical relation to a reference situation/temporal
+phrase. These are event-time constraints, not values of the legal edition
+clock or externally verified observations. The marked host can be shared. -/
+structure EventTimeRelation (s : Selected db key) where
+  governingScope : Cursor s
+  reference : Cursor s
+  marker : Cursor s
+  relation : Tense.Connective.Relation
+  referencePredicates : List (EmbeddedPredication s) := []
+
+/-- The actual predicate's existing oblique and embedded-clause paths supply
+relative temporal markers, so an unrelated sibling never donates a time.
+No dates or total ordering are constructed from the lexical relation. -/
+def PredicateContent.relativeEventTimes (frame : PredicateContent s) :
+    Except Failure (List (EventTimeRelation s)) := do
+  let mut results := []
+  for oblique in frame.obliques do
+    let direct := Cursor.roleMeaningsIn (oblique.children.getD []) .case SourceAtomicMeaning.isEventTimeRelation
+    unless direct.isEmpty do
+      let [(marker,binding)] := direct | throw .conflict
+      let (_,dependents) ← oblique.nominalWithDependents (· == .case)
+      unless dependents.any (·.id == marker.id) do throw .wrongSource
+      let some scope := oblique.parent? | throw .wrongSource
+      let some (.eventTimeRelation relation) := binding.meaning | throw .wrongSource
+      results := results ++ [⟨scope,oblique,marker,relation,[]⟩]
+  for clause in frame.roleNodes do
+    let g := clause.node.row.grammar
+    if g.adjunction && g.dependency == some .advcl then
+      let direct := Cursor.roleMeaningsIn (clause.children.getD []) .mark SourceAtomicMeaning.isEventTimeRelation
+      unless direct.isEmpty do
+        let [(marker,binding)] := direct | throw .conflict
+        let some scope := clause.parent? | throw .wrongSource
+        let some (.eventTimeRelation relation) := binding.meaning | throw .wrongSource
+        let references ← (← embeddedMembers clause).mapM (embeddedAt clause)
+        unless !references.isEmpty do throw .missingField
+        results := results ++ [⟨scope,clause,marker,relation,references⟩]
+  return results
 
 /-- A positive source reference joins actual nominal occurrences. Equal
 object identities do not equate different source members. -/

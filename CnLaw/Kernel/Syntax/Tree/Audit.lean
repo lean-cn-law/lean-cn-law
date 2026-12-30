@@ -1,3 +1,4 @@
+import CnLaw.Kernel.Syntax.Tree.Corpus
 import CnLaw.Kernel.Syntax.Source.Lineage
 import CnLaw.Kernel.Syntax.Tree.Locations
 import CnLaw.Kernel.Syntax.Tree.Attachments
@@ -136,6 +137,19 @@ def Article.auditHistory (a : Article E Label Bindings) (archive : Registry E) :
       else
         if (archive.corpus id ref).isSome then throw .wrongSource
         let .error .absent := archive.record id edition | throw .wrongSource
+
+/-- Verify an explicitly selected set of compiled source owners against the
+independent corpus. Each represented physical document is complete; callers
+requiring the entire instrument also check the independent document inventory.
+No source trees are reconstructed for other editions during selection. -/
+def Corpus.auditRegistered (archive : Corpus.CorpusData E)
+    (reference : E → Option Edition.Reference) (articles : List (Article E Label Bindings)) :
+    Except Failure Unit := do
+  let db ← Corpus.registryFor archive reference articles
+  for e in archive.editions do
+    unless Corpus.coversRegistered archive articles e do throw .wrongSource
+  for article in articles do
+    article.auditHistory db
 
 private structure Endpoint where
   address : ArticleId × Lean.Name

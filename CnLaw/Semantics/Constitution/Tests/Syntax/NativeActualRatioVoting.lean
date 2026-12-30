@@ -1,6 +1,6 @@
 -- @audit-tag nativeactualratiovoting
 import CnLaw.Kernel.Syntax.Tree.Collective
-import CnLaw.Semantics.Constitution.History
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
@@ -8,12 +8,14 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«059-CongressComposition»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«064-CongressVoting»
 
+open CnLaw.Semantics.Constitution.Tests.Sources
+
 namespace ActualRatioSources.Voting
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax.Static CnLaw.VotingThreshold
 open CnLaw.Semantics.Constitution
 
 private def check (e : Edition) : Option Bool := do
-  let db ← (History.registryFor [GeneralPrinciple.article1,
+  let db ← (HistoricalCorpus.registryFor [GeneralPrinciple.article1,
     GeneralPrinciple.article2,
     RuleOfLaw.article5,
     CongressStatus.article57,
@@ -67,12 +69,12 @@ private def check (e : Edition) : Option Bool := do
       if row.row.names.contains `amendment.voteRatioTokenRole then
         {row with row := {row.row with grammar := {row.row.grammar with dependency := some .advmod}}}
       else row}}
-  let amended ← (History.registryFor [wrong]).toOption
+  let amended ← (HistoricalCorpus.registryFor [wrong]).toOption
   let selected ← (amended.atEdition (wrong.key `amendment) e).toOption
   let changed := (← (query selected `amendment.adoptionFrame).toOption).cursor
   return selected.record.site == s.record.site && changed.countSyntax.toOption.isNone &&
     !(validate s selected.record.site selected.record.tree.rows)
 
-#guard History.supportedEditions.all fun e => check e == some true
+#guard HistoricalCorpus.supportedEditions.all fun e => check e == some true
 
 end ActualRatioSources.Voting

@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 宪法第二章：人格尊严
 
@@ -87,10 +87,11 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivatePropert
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«033-CitizenshipAndRights»
 import CnLaw.Kernel.Syntax.Tree.Locations
 import CnLaw.Kernel.Syntax.Tree.Impersonal
-import CnLaw.Semantics.Constitution.History
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«038-PersonalityDignity»
 import CnLawNational.N.Constitution.S001.Part001
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax
 open CnLaw.Semantics.Constitution.PersonalityDignity
@@ -100,7 +101,7 @@ open CnLaw.Semantics.Constitution.PersonalityDignity
 open CnLaw.Syntax.Static
 open CnLaw.Semantics.Constitution
 
-private def rightDb38 := History.registryFor
+private def rightDb38 := HistoricalCorpus.registryFor
   [GeneralPrinciple.article1,PrivateProperty.article13,CitizenshipAndRights.article33,article38]
 
 private def rightReport38 (e : Edition) (day : Nat) (event who : ObjectId)
@@ -165,7 +166,7 @@ private def noNationality : FactStatus := .negated
     .established missingNationality .undetermined) ==
   some ⟨.undetermined,.undetermined⟩
 
-#guard History.supportedEditions.all rightShape38
+#guard HistoricalCorpus.supportedEditions.all rightShape38
 #guard (show Option Bool from do
   let db ← rightDb38.toOption
   let s ← (db.atEdition (article38.key `dignityInviolable) .amended2018).toOption
@@ -181,7 +182,7 @@ private def noNationality : FactStatus := .negated
 open CnLaw.Syntax.Static
 open CnLaw.Semantics.Constitution
 
-private def banDb38 := History.registryFor [article38]
+private def banDb38 := HistoricalCorpus.registryFor [article38]
 private def insult38 : ObjectId := ⟨"cn.constitution.art38.insult"⟩
 private def defamation38 : ObjectId := ⟨"cn.constitution.art38.defamation"⟩
 private def accusation38 : ObjectId := ⟨"cn.constitution.art38.falseAccusation"⟩
@@ -261,7 +262,7 @@ private def national := CnLawNational.N.Constitution.S001.i_92.rules
 #guard national.map (·.quote) ==
   ((sentences.filter (·.source.provision.edition == "2018-03-11")).map (·.source.quotation))
 #guard national.map (·.kind) == ([.right] ++ banKinds38.eraseDups) &&
-  History.supportedEditions.all rightShape38
+  HistoricalCorpus.supportedEditions.all rightShape38
 #guard national.all (fun r => r.cond.isEmpty && r.exc.isEmpty)
 
 private def sharedProhibition38 (e : Edition) : Bool := (show Option Bool from do
@@ -279,12 +280,12 @@ private def sharedProhibition38 (e : Edition) : Bool := (show Option Bool from d
       act.object.isNone && act.qualifier.isNone
   ).getD false
 
-#guard History.supportedEditions.all sharedProhibition38
+#guard HistoricalCorpus.supportedEditions.all sharedProhibition38
 
 #print axioms CnLaw.Syntax.Static.ProhibitedAct.evaluate
 #print axioms CnLaw.Syntax.Static.validate_exact
 #guard (show Option Bool from do
-  let db ← (History.registryFor [article38,PrivateProperty.article13]).toOption
+  let db ← (HistoricalCorpus.registryFor [article38,PrivateProperty.article13]).toOption
   let s ← (db.atEdition (article38.key `prohibitedDignityActs) .amended2018).toOption
   let rule ← (← (query s `prohibitedDignityActs).toOption).cursor.prohibition.toOption
   return rule.acts.all (fun p => p.patient.spelling == "公民" &&
@@ -307,7 +308,7 @@ open CnLaw.Semantics.Constitution
       else groups.contains ["中华人民共和国公民的","人格尊严"] && groups.contains ["人格","尊严"])).isSome
 
 #guard banIds38 == [insult38,defamation38,accusation38]
-#guard History.supportedEditions.all fun edition =>
+#guard HistoricalCorpus.supportedEditions.all fun edition =>
   (show Option Bool from do
     let db ← banDb38.toOption
     let s ← (db.atEdition (article38.key `prohibitedDignityActs) edition).toOption
@@ -323,7 +324,7 @@ private def member38 (day : Nat) (who : ObjectId) : FactStatus :=
   some ⟨.undetermined,.undetermined⟩
 #guard [.established,.negated,.undetermined].all fun status =>
   rightReport38 .amended2018 4 event subject .established .established status.not ==
-    some ⟨.established,status⟩ && History.supportedEditions.all rightShape38
+    some ⟨.established,status⟩ && HistoricalCorpus.supportedEditions.all rightShape38
 
 -- Same printed words are not sufficient authority for a different subject.
 #guard (show Option Bool from do

@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-! # 地方政府的工作领导与不适当决定的处理 -/
 namespace CnLaw.Semantics.Constitution.LocalGovernmentDirection
 open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
@@ -95,10 +95,12 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«099-LocalCongressP
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«108-LocalGovernmentDirection»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«112-AutonomousOrganComposition»
 import CnLawNational.N.Constitution.S001.Part002
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 namespace CheckSelected108
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
 open LocalGovernmentDirection Tests.InstitutionEvidence CnLawNational.N.Constitution.S001
-private def registry108 := (History.registryFor [GeneralPrinciple.article1,GeneralPrinciple.article2,StateInstitution.article62,StateCouncilPowers.article89,
+private def registry108 := (HistoricalCorpus.registryFor [GeneralPrinciple.article1,GeneralPrinciple.article2,StateInstitution.article62,StateCouncilPowers.article89,
   LocalInstitutions.article95,LocalCongressStatus.article96,LocalCongressPowers.article99,article108,StateInstitution.article112]).toOption
 private def government108 : ObjectRef := .category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_government"⟩
 private def department108 : ObjectRef := .category ⟨"cn.classification.state-organ"⟩ ⟨"cn.organ.governmentDepartment"⟩
@@ -133,11 +135,11 @@ private def checkGeometry108 (e : Edition) : Option Bool := do
     plans.map (fun p => p.predicate.objectId.toOption) == ids108.map some)
   return s.record.site.source.provision.article == .ordinary 108
 
-#guard History.supportedEditions.all fun e => checkGeometry108 e == some true
+#guard HistoricalCorpus.supportedEditions.all fun e => checkGeometry108 e == some true
 
 -- Same printed source, actual bound postposition now appears on a wrong
 -- modifier edge. No selected qualified owner action may inherit that scope.
-#guard History.supportedEditions.all fun e => (show Option Bool from do
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
   let db ← registry108
   let s ← (db.atEdition (article108.key `governmentDirection) e).toOption
   let inclusive ← loc s `governmentDirection.inclusive

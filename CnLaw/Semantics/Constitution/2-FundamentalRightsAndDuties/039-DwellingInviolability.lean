@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 宪法第二章：住宅不受侵犯
 
@@ -83,11 +83,12 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivatePropert
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«033-CitizenshipAndRights»
 import CnLaw.Kernel.Syntax.Tree.Locations
 import CnLaw.Kernel.Syntax.Tree.Impersonal
-import CnLaw.Semantics.Constitution.History
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«039-DwellingInviolability»
 import CnLawNational.N.Constitution.S001.Part001
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«037-PersonalFreedom»
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
 open CnLaw.Semantics.Constitution.DwellingInviolability
@@ -100,7 +101,7 @@ private def prohibitionText := "禁止非法搜查或者非法侵入公民的住
 open CnLaw.Syntax.Static
 open CnLaw.Semantics.Constitution
 
-private def rightDb39 := History.registryFor
+private def rightDb39 := HistoricalCorpus.registryFor
   [GeneralPrinciple.article1,PrivateProperty.article13,CitizenshipAndRights.article33,article39]
 
 private def rightReport39 (e : Edition) (day : Nat) (event who place : ObjectId)
@@ -165,7 +166,7 @@ private def otherEvent : ObjectId := ⟨"other-event"⟩
 open CnLaw.Syntax.Static
 open CnLaw.Semantics.Constitution
 
-private def banDb39 := History.registryFor [article39]
+private def banDb39 := HistoricalCorpus.registryFor [article39]
 private def search39 : ObjectId := ⟨"cn.constitution.art39.searchDwelling"⟩
 private def entry39 : ObjectId := ⟨"cn.constitution.art39.enterDwelling"⟩
 private def unlawfulSearch39 : ObjectId := ⟨"cn.constitution.art39.unlawfulDwellingSearch"⟩
@@ -219,7 +220,7 @@ private def holder : FactStatus := .established
   rows.all (fun r => r.2.2.2 == ⟨"cn.constitution.art39.dwelling"⟩) &&
   rightShape39 .amended2018
 
-#guard History.supportedEditions.all rightShape39
+#guard HistoricalCorpus.supportedEditions.all rightShape39
 #guard (show Option Bool from do
   let db ← rightDb39.toOption
   let s ← (db.atEdition (article39.key `dwellingInviolable) .amended2018).toOption
@@ -270,7 +271,7 @@ private def norm := CnLawNational.N.Constitution.S001.i_93.rules
 #guard norm.map (·.quote) ==
   (sentences.filter (·.source.provision.edition == "2018-03-11")).map (·.source.quotation)
 #guard norm.map (·.kind) == ([.right] ++ (((banView39 .amended2018).getD []).map Prod.fst).eraseDups) &&
-  History.supportedEditions.all rightShape39
+  HistoricalCorpus.supportedEditions.all rightShape39
 #print axioms CnLaw.Syntax.Static.Prohibition.evaluate
 
 -- The possessive marker belongs to the resident and the illegal condition
@@ -316,7 +317,7 @@ private def branchFacts39 (edition : Edition) : Option (List (ObjectId × Object
 
 #guard (branchFacts39 .amended2018).any (fun rows => rows.map Prod.snd == [search39,entry39])
 #guard branchFacts39 .amended2018 == some [(unlawfulSearch39,search39),(unlawfulEntry39,entry39)]
-#guard History.supportedEditions.all (fun e => branchFacts39 e ==
+#guard HistoricalCorpus.supportedEditions.all (fun e => branchFacts39 e ==
   some [(unlawfulSearch39,search39),(unlawfulEntry39,entry39)])
 
 private def changed39 (mode : Nat) : Bool := (show Option Bool from do
@@ -395,7 +396,7 @@ private def incident39 (act legality : ObjectId) (id : ObjectId := event) :=
   let evidence := fun wanted key => if id == event && key == wanted then FactStatus.established else .undetermined
   evaluateBan39 5 id resident house .established (evidence act) (evidence legality)
 #guard (show Option Bool from do
-  let db ← (History.registryFor [PersonalFreedom.article37]).toOption
+  let db ← (HistoricalCorpus.registryFor [PersonalFreedom.article37]).toOption
   let s ← (db.atEdition (PersonalFreedom.article37.key `prohibitDetentionAndSearch) .amended2018).toOption
   let otherSearch ← (query s `prohibitDetentionAndSearch.searchAction).toOption
   let otherCondition ← (query s `prohibitDetentionAndSearch.unlawfulSearch).toOption

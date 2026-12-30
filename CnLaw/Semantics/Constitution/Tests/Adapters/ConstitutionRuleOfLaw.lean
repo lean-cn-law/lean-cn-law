@@ -4,6 +4,12 @@ import CnLaw.Kernel.Syntax.Tree.Predication
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
+import CnLaw.Kernel.Syntax.Compiler.StaticRoster
+import CnLaw.Semantics.Constitution.«0-Preamble».«001-HistoricalOrigins»
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
+import CnLaw.Semantics.Constitution.«0-Preamble».«006-SocialistTransformation»
+import CnLaw.Semantics.Constitution.«0-Preamble».«011-EthnicRelations»
+import CnLaw.Semantics.Constitution.«0-Preamble».«013-ConstitutionalStatusAndDuty»
 
 namespace CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionRuleOfLaw
 open CnLawNormVerify CnLawNormVerify.ArticleAlignment CnLaw.Syntax.Static
@@ -181,29 +187,31 @@ def noExemption (root : Cursor s) (kind : NKind) : Option Norm := do
       guard (plan.evaluate facts == observed)
   distributed root kind
 
+def reviewInputs : List Author := registered_articles%
+
 def governance : CheckedSentence.Binding Edition :=
-  ⟨article5,reviewed2018 inputs article5 `ruleOfLawState
+  ⟨article5,reviewed2018 reviewInputs article5 `ruleOfLawState
     [`ruleOfLawState.principle] .purpose govern⟩
 
 def unity : CheckedSentence.Binding Edition :=
-  ⟨article5,reviewed2018 inputs article5 `legalUnity
+  ⟨article5,reviewed2018 reviewInputs article5 `legalUnity
     [`legalUnity.modality] .duty maintain⟩
 
 def supremacy : CheckedSentence.Binding Edition :=
-  ⟨article5,reviewed2018 inputs article5 `constitutionalSupremacy
+  ⟨article5,reviewed2018 reviewInputs article5 `constitutionalSupremacy
     [`constitutionalSupremacy.modality] .prohibition superior⟩
 
 def compliance : CheckedSentence.Binding Edition :=
-  ⟨article5,reviewed2018 inputs article5 `complianceDuty
+  ⟨article5,reviewed2018 reviewInputs article5 `complianceDuty
     [`complianceDuty.modality] .duty comply⟩
 
 def pursuit : CheckedSentence.Binding Edition :=
-  ⟨article5,reviewed2018 inputs article5 `accountability
+  ⟨article5,reviewed2018 reviewInputs article5 `accountability
     [`accountability.modality] .duty pursue
     (.discrepancy .penalty "违反宪法和法律的行为")⟩
 
 def privilege : CheckedSentence.Binding Edition :=
-  ⟨article5,reviewed2018 inputs article5 `noPrivilege
+  ⟨article5,reviewed2018 reviewInputs article5 `noPrivilege
     [`noPrivilege.modality] .prohibition noExemption⟩
 
 #guard governance.describe.isSome

@@ -68,7 +68,7 @@ def select_packet(directory, source, artifact, edition, provision, index, langua
     # Seal the exact approved bytes in a fresh private directory before invoking Lean.
     # No law author file or per-edition generated module is compiled here.
     env = {**os.environ, "LEAN_NUM_THREADS": "1"}
-    subprocess.run(["lake", "build", "CnLawNormVerify.ReviewSyntaxFacts", "CnLaw.Semantics.Constitution.History"], cwd=root, env=env, check=True)
+    subprocess.run(["lake", "build", "CnLawNormVerify.ReviewSyntaxFacts", "CnLaw.Kernel.Syntax.Tree.Corpus", "CnLaw.Generated.Corpus.Constitution"], cwd=root, env=env, check=True)
     with tempfile.TemporaryDirectory(prefix="cnlaw-selected-review-") as temp:
         packet = Path(temp) / "law.bin"
         packet.write_bytes(data)

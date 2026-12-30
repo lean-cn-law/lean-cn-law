@@ -82,6 +82,22 @@ private def scalar (k t : Name) (arg : Lean.Syntax) : Option Field := do
   | `ArgumentStructure.ThetaRole, `patient => some (valueOf k (.patient : ArgumentStructure.ThetaRole))
   | `ArgumentStructure.ThetaRole, `experiencer => some (valueOf k (.experiencer : ArgumentStructure.ThetaRole))
   | `ArgumentStructure.ThetaRole, `stimulus => some (valueOf k (.stimulus : ArgumentStructure.ThetaRole))
+  | `Aspect.ViewpointType, `imperfective => some (valueOf k (.imperfective : Aspect.ViewpointType))
+  | `Aspect.ViewpointType, `perfective => some (valueOf k (.perfective : Aspect.ViewpointType))
+  | `Aspect.ViewpointType, `perfect => some (valueOf k (.perfect : Aspect.ViewpointType))
+  | `Aspect.ViewpointType, `prospective => some (valueOf k (.prospective : Aspect.ViewpointType))
+  | `Aspect.Phasal, `cessation => some (valueOf k (.cessation : Aspect.Phasal))
+  | `Aspect.Phasal, `inception => some (valueOf k (.inception : Aspect.Phasal))
+  | `Aspect.Phasal, `continuation => some (valueOf k (.continuation : Aspect.Phasal))
+  | `Tense.Connective.Relation, `before => some (valueOf k (.before : Tense.Connective.Relation))
+  | `Tense.Connective.Relation, `after => some (valueOf k (.after : Tense.Connective.Relation))
+  | `Tense.Connective.Relation, `asSoonAs => some (valueOf k (.asSoonAs : Tense.Connective.Relation))
+  | `Tense.Connective.Relation, `when_ => some (valueOf k (.when_ : Tense.Connective.Relation))
+  | `Tense.Connective.Relation, `whenever => some (valueOf k (.whenever : Tense.Connective.Relation))
+  | `Tense.Connective.Relation, `while_ => some (valueOf k (.while_ : Tense.Connective.Relation))
+  | `Tense.Connective.Relation, `asLongAs => some (valueOf k (.asLongAs : Tense.Connective.Relation))
+  | `Tense.Connective.Relation, `until_ => some (valueOf k (.until_ : Tense.Connective.Relation))
+  | `Tense.Connective.Relation, `since => some (valueOf k (.since : Tense.Connective.Relation))
   | `Clause.Linking, `succession => some (valueOf k (.succession : Clause.Linking))
   | `Clause.Linking, `relativeTime => some (valueOf k (.relativeTime : Clause.Linking))
   | `Clause.Linking, `conditional => some (valueOf k (.conditional : Clause.Linking))
@@ -198,46 +214,10 @@ private def objectValue (ctx : Context) (k : Name) (arg : Lean.Syntax) :
     return .link (.alias k b.getId (.category a.getId))
   | _ => throw "invalid closed object reference"
 
-def dependency (tag : Ident) : Except String UD.DepRel := do
-  match tag.getId with
-  | `acl => return .acl
-  | `advcl => return .advcl
-  | `advmod => return .advmod
-  | `amod => return .amod
-  | `appos => return .appos
-  | `aux => return .aux
-  | `case => return .case
-  | `cc => return .cc
-  | `ccomp => return .ccomp
-  | `clf => return .clf
-  | `compound => return .compound
-  | `conj => return .conj
-  | `cop => return .cop
-  | `csubj => return .csubj
-  | `dep => return .dep
-  | `det => return .det
-  | `discourse => return .discourse
-  | `dislocated => return .dislocated
-  | `expl => return .expl
-  | `fixed => return .fixed
-  | `flat => return .flat
-  | `goeswith => return .goeswith
-  | `iobj => return .iobj
-  | `list => return .list
-  | `mark => return .mark
-  | `nmod => return .nmod
-  | `nsubj => return .nsubj
-  | `nummod => return .nummod
-  | `obj => return .obj
-  | `obl => return .obl
-  | `orphan => return .orphan
-  | `parataxis => return .parataxis
-  | `punct => return .punct
-  | `reparandum => return .reparandum
-  | `root => return .root
-  | `vocative => return .vocative
-  | `xcomp => return .xcomp
-  | _ => throw "unknown DepRel"
+def dependency (tag : Ident) : Except String UD.DepRel :=
+  match nativeDependency? tag.getId with
+  | some relation => .ok relation
+  | none => throw "unknown DepRel"
 
 private def depTerm (s : Lean.Syntax) : Except String UD.DepRel := do
   unless s.isOfKind `Lean.Parser.Term.dotIdent && s[1].isIdent do throw "expected dependency"

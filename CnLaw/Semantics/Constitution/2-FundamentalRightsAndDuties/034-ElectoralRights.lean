@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 宪法第二章：选举权和被选举权
 
@@ -161,6 +161,8 @@ import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«033-Citiz
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«034-ElectoralRights»
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Tree.NominalEligibility
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 namespace StaticElectoral34
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Quantitative
 open CnLaw.Semantics.Constitution GeneralPrinciple RuleOfLaw PrivateProperty CitizenshipAndRights ElectoralRights
@@ -177,21 +179,21 @@ private def anotherVoter : ObjectId := ⟨"case.another-citizen"⟩
 private def states := [FactStatus.established,.negated,.undetermined]
 private def sentences := (Tests.Sources.HistoricalCorpus.checkedSites inputs article34).getD []
 private def country34 (e : Edition) : Option ObjectId := do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article34.key `votingAndCandidacy) e).toOption
   let h ← (query s `votingAndCandidacy.country).toOption
   h.cursor.objectId.toOption
 private def country33 (e : Edition) : Option ObjectId := do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article33.key `defineCitizenship) e).toOption
   let h ← (query s `defineCitizenship.citizenshipState).toOption
   h.cursor.objectId.toOption
 example : country34 .enacted1982 = country33 .enacted1982 := by decide +kernel
-#guard History.supportedEditions.all fun e => country34 e == some state && country33 e == some state
+#guard HistoricalCorpus.supportedEditions.all fun e => country34 e == some state && country33 e == some state
 #guard sentences.length == 6
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 private def rights34 (e : Edition) : Option (List (ObjectId × ObjectId × NKind)) := do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article34.key `votingAndCandidacy) e).toOption
   let root ← (query s `votingAndCandidacy.eligibilityScope).toOption
   let positions ← root.cursor.ascriptions
@@ -206,7 +208,7 @@ private def rights34 (e : Edition) : Option (List (ObjectId × ObjectId × NKind
         auxiliaries.all (fun c => c.binding.bind (·.meaning) == some (.participantRole .theme))))
     return (← head.objectId.toOption,← relative.predicate.objectId.toOption,position.kind)
 example : rights34 .enacted1982 = some [(vote,id34 "actOfVoting",.right),(candidacy,id34 "actOfBeingElected",.right)] := by decide +kernel
-#guard History.supportedEditions.all fun e => rights34 e == some [(vote,id34 "actOfVoting",.right),(candidacy,id34 "actOfBeingElected",.right)]
+#guard HistoricalCorpus.supportedEditions.all fun e => rights34 e == some [(vote,id34 "actOfVoting",.right),(candidacy,id34 "actOfBeingElected",.right)]
 private def roleForRight (right : ObjectId) := (rights34 .amended2018).bind (fun rows => (rows.find? (·.1 == right)).map (fun row => (row.2.2,row.2.1)))
 private def caseKey (time : Nat) := toString time
 private structure VoterCase where
@@ -220,7 +222,7 @@ private structure LossKeys where
   patient : SourceObjectOccurrence
   facet : SourceObjectOccurrence
 private def lossKeys34 (time : Nat) (person : ObjectId) : Option LossKeys := do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article34.key `votingAndCandidacy) .amended2018).toOption
   let root ← (query s `votingAndCandidacy).toOption
   let (plan,inputs) ← root.conditionInputs.toOption
@@ -253,7 +255,7 @@ private def assessed34 (right : ObjectId) (time : Nat) (person : ObjectId) (scop
     (lossFacts : Observations VoterCase) : FactStatus := (show Option FactStatus from do
   let rows ← rights34 .amended2018
   if !(rows.any (·.1 == right)) then return .negated
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article34.key `votingAndCandidacy) .amended2018).toOption
   let root ← (query s `votingAndCandidacy).toOption
   let main ← (query s `votingAndCandidacy.eligibilityScope).toOption
@@ -274,8 +276,8 @@ private def assessed34 (right : ObjectId) (time : Nat) (person : ObjectId) (scop
     else if name == `votingAndCandidacy.deprivationAct then loss.act.read lossFacts
     else if name == `votingAndCandidacy.politicalRights then loss.right.read lossFacts
     else .undetermined))).getD .undetermined
-#guard History.supportedEditions.all fun e => (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article34.key `votingAndCandidacy) e).toOption
   let main ← (query s `votingAndCandidacy.eligibilityScope).toOption
   let holder ← main.cursor.role .nsubj
@@ -324,7 +326,7 @@ private def candidacyRecord34 (time : Nat) (basis : ObjectId) (status : FactStat
 #guard candidacyRecord34 2017 law .established == .undetermined
 #guard candidacyRecord34 2018 (id34 "actualDeprivation") .established == .undetermined
 private def criteria34 : Option (List (ObjectId × Option ObjectId)) := do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article34.key `votingAndCandidacy) .amended2018).toOption
   let criteria ← (query s `votingAndCandidacy.criteria).toOption
   let members ← criteria.cursor.nominalSelections.toOption
@@ -356,7 +358,7 @@ private def criterionAllowed (right facet : ObjectId) :=
 #guard criterionAllowed candidacy (id34 "ageReached") == .undetermined
 #guard (criteria34.getD []).filterMap Prod.snd |>.all (fun x => criterionAllowed vote x == .undetermined && criterionAllowed candidacy x == .undetermined)
 #guard (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article34.key `votingAndCandidacy) .enacted1982).toOption
   let h ← (query s `votingAndCandidacy.citizen).toOption
   let [ref] := h.node.row.grammar.references.filterMap (fun link => match link with | .exported n => some n | _ => none) | none
@@ -365,7 +367,7 @@ private def criterionAllowed (right facet : ObjectId) :=
   return origin.origin.spelling == "公民" && h.node.row.exports.isEmpty && t.spelling == "被选举权").getD false
 private def voteRecord (person right : ObjectId) (status : FactStatus) : Option FactStatus := do
   let role ← roleForRight right
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article34.key `votingAndCandidacy) .amended2018).toOption
   let field := if right == vote then `votingAndCandidacy.votes else `votingAndCandidacy.standsForElection
   let h ← (query s field).toOption
@@ -377,7 +379,7 @@ private def voteRecord (person right : ObjectId) (status : FactStatus) : Option 
 #guard voteRecord anotherVoter vote .established == some .undetermined
 #guard voteRecord adultVoter politicalRights .established == none
 #guard (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article34.key `votingAndCandidacy) .amended2018).toOption
   let h ← (query s `votingAndCandidacy.standsForElection).toOption
   let r ← roleForRight candidacy
@@ -386,15 +388,15 @@ private def voteRecord (person right : ObjectId) (status : FactStatus) : Option 
 #guard [vote,candidacy].all fun right => states.all fun loss =>
   eligible right .established .established (some 18) loss loss loss == loss.not &&
   assessed34 right 2018 anotherVoter .established .undetermined (some 18) (lossFacts34 2018 adultVoter loss loss loss) == .undetermined
-#guard History.supportedEditions.all fun e => (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article34.key `votingAndCandidacy) e).toOption
   let h ← (query s `votingAndCandidacy.country).toOption
   let [ref] := h.node.row.grammar.references.filterMap (fun link => match link with | .exported n => some n | _ => none) | none
   let origin ← (h.cursor.resolve ref).toOption
   return origin.origin.identity == some state && (h.cursor.referents (some `differentCountry)).toOption.isNone).getD false
 #guard (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article34.key `votingAndCandidacy) .enacted1982).toOption
   let other ← (db.atEdition (article34.key `votingAndCandidacy) .amended1988).toOption
   let h ← (query s `votingAndCandidacy.country).toOption
@@ -402,7 +404,7 @@ private def voteRecord (person right : ObjectId) (status : FactStatus) : Option 
   let changed := s.record.tree.rows.zipIdx.map fun (row,i) => if i == h.id then {row with names := row.names ++ row.names} else row
   return (h.cursor.resolveIn ref db (.unique other.edition other.ref)).toOption.isNone && (prepare changed).isNone).getD false
 #guard (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article34.key `votingAndCandidacy) .enacted1982).toOption
   let h ← (query s `votingAndCandidacy.deprivationScope).toOption
   return h.cursor.spelling == "依照法律被剥夺政治权利的").getD false

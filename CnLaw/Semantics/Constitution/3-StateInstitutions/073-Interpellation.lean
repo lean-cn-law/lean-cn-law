@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 质询权与受质询机关的答复义务
 
@@ -124,6 +124,9 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«073-Interpellation
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«086-StateCouncilOrganization»
 import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLawNational.N.Constitution.S001.Part002
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 
 namespace DelegationTest73
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
@@ -144,7 +147,7 @@ private def inputs := [
   ProposalRights.article72,
   Interpellation.article73,
   StateCouncilOrganization.article86]
-private def registry := (History.registryFor inputs).toOption
+private def registry := (HistoricalCorpus.registryFor inputs).toOption
 private def npc : ObjectRef := .object ⟨"cn-npc"⟩
 private def committee : ObjectRef := .object ⟨"cn-npcsc"⟩
 private def rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article73] article73).getD []
@@ -189,11 +192,11 @@ private def eligible (scope : ObjectRef × ObjectRef × List ObjectRef) (target 
   if target == scope.1 then FactStatus.established
   else FactStatus.any (scope.2.2.map (department target scope.2.1))
 
-#guard History.supportedEditions.all fun e => (sittings e).any fun routes =>
+#guard HistoricalCorpus.supportedEditions.all fun e => (sittings e).any fun routes =>
   routes.map (fun (org,role,body,_) => ((org,role),body)) == [
   ((npc, (⟨"cn.constitution.art59.deputy"⟩ : ObjectId)), npc),
   ((committee, ⟨"cn.constitution.art72.committeeMember"⟩), committee)]
-#guard History.supportedEditions.all fun e => (show Option Bool from do
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
   let s ← ((← registry).atEdition (article73.key `interpellation) e).toOption
   let routes ← sittings e
   let scope ← addressees e
@@ -229,11 +232,11 @@ private def responseFacts (e : Edition) : Option (CompiledCondition Facts × Obj
     (← (← answer.parent?).role .aux).modality == some .duty)
   return (plan, ← idAt receipt, ← idAt (← premise.role .obj), ← idAt answer)
 
-#guard History.supportedEditions.all fun e => (responseFacts e).any fun (_,action,question,answer) =>
+#guard HistoricalCorpus.supportedEditions.all fun e => (responseFacts e).any fun (_,action,question,answer) =>
   action == ⟨"cn.constitution.art73.receive"⟩ && question == ⟨"cn.constitution.art73.question"⟩ &&
     answer == ⟨"cn.constitution.art73.answer"⟩
 
-#guard History.supportedEditions.all fun e => (show Option Bool from do
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
   let (plan,action,thing,answer) ← responseFacts e
   let scope ← addressees e
   return states.all fun addressed => states.all fun answered =>

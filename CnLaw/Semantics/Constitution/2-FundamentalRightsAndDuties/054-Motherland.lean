@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 公民维护祖国安全、荣誉和利益的义务与禁令
 
@@ -101,10 +101,12 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivatePropert
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«029-NationalDefense»
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«050-OverseasChinese»
 
+open CnLaw.Semantics.Constitution.Tests.Sources
+
 namespace CheckSelected54
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
 open Tests.InstitutionEvidence Motherland
-private def registry54 := (History.registryFor [GeneralPrinciple.article1,PrivateProperty.article13,NationalDefense.article29,CommunicationsProtection.article40,OverseasChinese.article50,Motherland.article54]).toOption
+private def registry54 := (HistoricalCorpus.registryFor [GeneralPrinciple.article1,PrivateProperty.article13,NationalDefense.article29,CommunicationsProtection.article40,OverseasChinese.article50,Motherland.article54]).toOption
 private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article54] article54).getD []
 #guard sentences.length == 6
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
@@ -153,7 +155,7 @@ private def read54 (e : Edition) := do
   content (← (db.atEdition (article54.key `safeguardHomeland) e).toOption)
 
 #guard national54.map (·.kind) == [NKind.duty,NKind.prohibition] &&
-  History.supportedEditions.all fun e => (read54 e).any fun rows => rows.map (·.kind) == national54.map (·.kind)
+  HistoricalCorpus.supportedEditions.all fun e => (read54 e).any fun rows => rows.map (·.kind) == national54.map (·.kind)
 #guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article54] article54 (fun _ index =>
   (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun parts =>
     parts.contains ["中华人民共和国公民","有维护祖国的安全、荣誉和利益的义务，不得有危害祖国的安全、荣誉和利益的行为","。"] &&
@@ -174,9 +176,9 @@ private def objects54 : List ObjectId :=
 private def actions54 : List (NKind × ObjectId) :=
   [(.duty, ⟨"cn.constitution.art54.maintain"⟩), (.prohibition, ⟨"cn.constitution.art54.endanger"⟩)]
 
-#guard History.supportedEditions.all fun e => (read54 e).any fun rows =>
+#guard HistoricalCorpus.supportedEditions.all fun e => (read54 e).any fun rows =>
   rows.map (fun r => (r.kind,r.action)) == actions54 && rows.all (·.targets == objects54)
-#guard History.supportedEditions.all fun e => (read54 e).any fun rows =>
+#guard HistoricalCorpus.supportedEditions.all fun e => (read54 e).any fun rows =>
   rows.length == 2 && rows.all (fun r => r.owner == ⟨"cn.constitution.art29.protectHomeland"⟩)
 private def member54 (s : FactStatus) (e p : ObjectId) (org : ObjectId) (group : ObjectId) :=
   if e == event54 && p == person54 && org == (⟨"cn-prc"⟩ : ObjectId) &&
@@ -216,7 +218,7 @@ private def assessNative54 (event person : ObjectId) (scope : FactStatus)
       (⟨"cn.constitution.art28.nationalSecurity"⟩ : ObjectId) .established)).all
       (fun (_, _, _, actual) => actual == .undetermined)
 
-#guard History.supportedEditions.all fun e => (do
+#guard HistoricalCorpus.supportedEditions.all fun e => (do
   let db ← registry54
   let s ← (db.atEdition (article54.key `safeguardHomeland) e).toOption
   let holder ← (← loc s `safeguardHomeland).role .nsubj

@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 宪法总纲：维护社会秩序
 
@@ -153,6 +153,8 @@ import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Tree.Qualification
 import CnLaw.Kernel.Syntax.Reference.Selected
 
+open CnLaw.Semantics.Constitution.Tests.Sources
+
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.LegalModel
 open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests.Sources
 open CnLaw.Semantics.Constitution.Tests
@@ -186,21 +188,21 @@ private def sites28 := (HistoricalCorpus.checkedSites articles28 article28).getD
 )).isSome
 
 private def field28 (e : Edition) (owner name : Lean.Name) : Option ObjectId := do
-  let db ← (History.registryFor articles28).toOption
+  let db ← (HistoricalCorpus.registryFor articles28).toOption
   let s ← (db.atEdition (article28.key owner) e).toOption
   let q ← (query s name).toOption
   q.cursor.identity.orElse (fun _ => q.cursor.objectId.toOption)
 private def present28 (e : Edition) (owner name : Lean.Name) : Bool := (show Option Bool from do
-  let db ← (History.registryFor articles28).toOption
+  let db ← (HistoricalCorpus.registryFor articles28).toOption
   let s ← (db.atEdition (article28.key owner) e).toOption
   return (query s name).toOption.isSome).getD false
 private def term28 (e : Edition) (owner name : Lean.Name) : Option (String × String) := do
-  let db ← (History.registryFor articles28).toOption
+  let db ← (HistoricalCorpus.registryFor articles28).toOption
   let s ← (db.atEdition (article28.key owner) e).toOption
   let term ← (s.term name).toOption
   return (term.spelling,s.record.site.source.provision.edition)
 private def damaged28 (e : Edition) (owner name : Lean.Name) : Bool := (show Option Bool from do
-  let db ← (History.registryFor articles28).toOption
+  let db ← (HistoricalCorpus.registryFor articles28).toOption
   let s ← (db.atEdition (article28.key owner) e).toOption
   let q ← (query s name).toOption
   let rows := s.record.tree.rows.zipIdx.map fun (r,i) =>
@@ -214,7 +216,7 @@ private def new28 : List Edition := [.amended1999,.amended2004,.amended2018]
 #guard old28.all fun e => !present28 e `maintainPublicOrder `maintainPublicOrder.crime &&
   !present28 e `maintainPublicOrder `maintainPublicOrder.threat && !present28 e `maintainPublicOrder `maintainPublicOrder.nationalSecurity
 #guard new28.all fun e => (show Option Bool from do
-  let db ← (History.registryFor articles28).toOption
+  let db ← (HistoricalCorpus.registryFor articles28).toOption
   let s ← (db.atEdition (article28.key `maintainPublicOrder) e).toOption
   let crime := (← (query s `maintainPublicOrder.crime).toOption).cursor
   let head ← crime.nominalHead.toOption
@@ -229,8 +231,8 @@ private def new28 : List Edition := [.amended1999,.amended2004,.amended2018]
     target.identity == field28 e `maintainPublicOrder `maintainPublicOrder.nationalSecurity &&
     country.identity == field28 e `maintainPublicOrder `maintainPublicOrder.securityCountry &&
     obj.node.row.grammar.dependency == some .obj).getD false
-#guard History.supportedEditions.all fun e => (show Option Bool from do
-  let db ← (History.registryFor articles28).toOption
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
+  let db ← (HistoricalCorpus.registryFor articles28).toOption
   let key := article28.key `maintainPublicOrder
   let s ← (db.atEdition key e).toOption
   let prior ← (db.atEdition key (if old28.contains e then .amended1999 else .amended1993)).toOption
@@ -251,7 +253,7 @@ private def orderCases28 (e : Edition) (scope : FactStatus) (actor incident pers
     (recognizedCrime : ObjectId → ObjectId → FactStatus)
     (recognizedStatus : ObjectId → ObjectId → FactStatus) :
     Option (FactStatus × FactStatus × List (ObjectId × FactStatus) × (NKind × ObjectId × ObjectId × FactStatus)) := do
-  let db ← (History.registryFor articles28).toOption
+  let db ← (HistoricalCorpus.registryFor articles28).toOption
   let s ← (db.atEdition (article28.key `maintainPublicOrder) e).toOption
   let field := fun name => (query s (`maintainPublicOrder ++ name)).toOption.map (·.cursor)
   let security ← field `security
@@ -352,7 +354,7 @@ private def reviewed28 (classified : ObjectId) (crime : FactStatus) :=
 #guard (reviewed28 event28 .undetermined).any (fun row => row.1 == .undetermined && row.2.1 == .undetermined)
 #guard (reviewed28 otherEvent28 .established).any (fun row => row.1 == .negated && row.2.1 == .negated)
 
-#guard History.supportedEditions.all fun edition =>
+#guard HistoricalCorpus.supportedEditions.all fun edition =>
   let modern := new28.contains edition
   let run := fun actor category action target =>
     orderCases28 edition .established actor event28 person28
@@ -377,8 +379,8 @@ private def reviewed28 (classified : ObjectId) (crime : FactStatus) :=
       else if field28 .amended2018 `maintainPublicOrder `maintainPublicOrder.economicDomain == some obj then .established
       else if field28 .amended2018 `maintainPublicOrder `maintainPublicOrder.socialistEconomyCharacter == some obj then proof else .negated)
     (fun _ _ => .established) (fun _ _ => .negated)).any (fun row => row.2.1 == proof)
-#guard History.supportedEditions.all fun e => (show Option Bool from do
-  let db ← (History.registryFor articles28).toOption
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
+  let db ← (HistoricalCorpus.registryFor articles28).toOption
   let s ← (db.atEdition (article28.key `maintainPublicOrder) e).toOption
   let uses ← s.termUses.toOption
   let entries := uses.filter (·.spelling == "国家安全")
@@ -394,7 +396,7 @@ private def reviewed28 (classified : ObjectId) (crime : FactStatus) :=
 
 -- Direct old status combinations use one actual typed condition plan per scope.
 private def rawStatus28 (e : Edition) (key : Lean.Name) (facts : Lean.Name → FactStatus) : Option FactStatus := do
-  let db ← (History.registryFor articles28).toOption
+  let db ← (HistoricalCorpus.registryFor articles28).toOption
   let s ← (db.atEdition (article28.key `maintainPublicOrder) e).toOption
   let hit ← (query s (`maintainPublicOrder ++ key)).toOption
   (evaluate hit facts).toOption
@@ -414,8 +416,8 @@ private def rawStatus28 (e : Edition) (key : Lean.Name) (facts : Lean.Name → F
 
 -- Exact author condition operands: the actual nominal head and residual
 -- determiner are context, not additional legal facts.
-#guard History.supportedEditions.all fun e => (show Option Bool from do
-  let db ← (History.registryFor articles28).toOption
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
+  let db ← (HistoricalCorpus.registryFor articles28).toOption
   let s ← (db.atEdition (article28.key `maintainPublicOrder) e).toOption
   let get := fun key => do
     let hit ← (query s (`maintainPublicOrder ++ key)).toOption

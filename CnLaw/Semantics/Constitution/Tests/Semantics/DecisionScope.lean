@@ -1,5 +1,8 @@
 -- @audit-tag authorization
 import CnLaw.Semantics.Constitution.StateInstitutions.Presidency.DecisionQueries
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 namespace CnLaw.DecisionChecks
 open CnLaw.Objects CnLaw.Organization CnLaw.Syntax.Static
 open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.PresidentialDomesticPowers
@@ -42,5 +45,5 @@ private def verify (e : Edition) : Except Failure Bool := do
                 == v.and w) do return false
   return true
 
-#guard History.supportedEditions.all fun e => (verify e).toOption == some true
+#guard HistoricalCorpus.supportedEditions.all fun e => (verify e).toOption == some true
 end CnLaw.DecisionChecks

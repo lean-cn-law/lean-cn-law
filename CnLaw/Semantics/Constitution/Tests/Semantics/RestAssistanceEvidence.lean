@@ -1,7 +1,7 @@
 -- @audit-tag ascribed-eligibility-evidence
 import CnLaw.Kernel.Syntax.Reference.Selected
 import CnLaw.Kernel.Syntax.Tree.Qualification
-import CnLaw.Semantics.Constitution.History
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivateProperty»
@@ -12,6 +12,8 @@ import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«042-Labor
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«043-RestAndLeave»
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«044-RetirementAndSupport»
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«045-MaterialAssistance»
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 
 namespace CnLaw.Semantics.Constitution.Tests.RestAssistanceEvidence
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax.Static
@@ -27,7 +29,7 @@ private def event : ObjectId := ⟨"fixture.event"⟩
 private def other : ObjectId := ⟨"fixture.other"⟩
 
 private def actual43 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (RestAndLeave.article43.key `rightToRest) e).toOption
   let root ← (query s `rightToRest).toOption
   let verb ← (query s `rightToRest.rest).toOption
@@ -55,10 +57,10 @@ private def actual43 (e : Edition) : Bool := (show Option Bool from do
     (a.holderEligibility root event person .established [(wrongMembership,.established)]).toOption ==
       some .undetermined)
   ).getD false
-#guard History.supportedEditions.all actual43
+#guard HistoricalCorpus.supportedEditions.all actual43
 
 private def actual45 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (MaterialAssistance.article45.key `materialAssistance) e).toOption
   let root ← (query s `materialAssistance).toOption
   let verb ← (query s `materialAssistance.receive).toOption
@@ -164,12 +166,12 @@ private def actual45 (e : Edition) : Bool := (show Option Bool from do
     wrongGroup.index.text == s.record.tree.index.text && changedGroup != s.record.tree.rows &&
     !validate s s.record.site changedGroup
   ).getD false
-#guard History.supportedEditions.all actual45
+#guard HistoricalCorpus.supportedEditions.all actual45
 
 
 -- Actual source-only predicate occurrences do not manufacture global Action IDs.
 private def actualSourcePredicates (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let a ← (db.atEdition (RestAndLeave.article43.key `supportRest) e).toOption
   let b ← (db.atEdition (MaterialAssistance.article45.key `developAssistanceSystems) e).toOption
   let health ← (db.atEdition (HealthAndSports.article21.key `promotePublicHealth) e).toOption
@@ -203,7 +205,7 @@ private def actualSourcePredicates (e : Edition) : Bool := (show Option Bool fro
     facility.cursor.predicateOccurrence.toOption.isNone &&
     state.cursor.predicateOccurrence.toOption.isNone
   ).getD false
-#guard History.supportedEditions.all actualSourcePredicates
+#guard HistoricalCorpus.supportedEditions.all actualSourcePredicates
 
 
 -- Append to AscribedEligibilityEvidence.lean after existing passing guards.
@@ -211,7 +213,7 @@ private def evidenceOf (k : FactKey ObjectId) : Option ParticipationEvidence :=
   match k.role with | .participation evidence => some evidence | _ => none
 
 private def actualRelative43 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (RestAndLeave.article43.key `supportRest) e).toOption
   let dev ← (query s `supportRest.development).toOption
   let reg ← (query s `supportRest.regulation).toOption
@@ -275,10 +277,10 @@ private def actualRelative43 (e : Edition) : Bool := (show Option Bool from do
     .undetermined && r1.read [(wrongQual,.established)] == .undetermined &&
     wrong.index.text == s.record.tree.index.text && !validate s s.record.site changed
   ).getD false
-#guard History.supportedEditions.all actualRelative43
+#guard HistoricalCorpus.supportedEditions.all actualRelative43
 
 private def actualRelative45 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (MaterialAssistance.article45.key `developAssistanceSystems) e).toOption
   let dev ← (query s `developAssistanceSystems.development).toOption
   let needed ← (query s `developAssistanceSystems.needed).toOption
@@ -322,13 +324,13 @@ private def actualRelative45 (e : Edition) : Bool := (show Option Bool from do
     [iOther.read facts,rOther.read facts,mOther.read facts] == List.replicate 3 .undetermined &&
     i.read [(wrong,.established),(wrongActor,.established)] == .undetermined
   ).getD false
-#guard History.supportedEditions.all actualRelative45
+#guard HistoricalCorpus.supportedEditions.all actualRelative45
 
 
 
 -- Append after actual-relative-extra; same actual source/history registry.
 private def actualServices45 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (MaterialAssistance.article45.key `servicesForMilitaryFamilies) e).toOption
   let support ← (query s `servicesForMilitaryFamilies.support).toOption
   let bereave ← (query s `servicesForMilitaryFamilies.bereavementSupport).toOption
@@ -384,10 +386,10 @@ private def actualServices45 (e : Edition) : Bool := (show Option Bool from do
     c2.read [(wrongBody,.established)] == .undetermined &&
     mState.read [(wrongRole,.established)] == .undetermined
   ).getD false
-#guard History.supportedEditions.all actualServices45
+#guard HistoricalCorpus.supportedEditions.all actualServices45
 
 private def actualDisability45 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (MaterialAssistance.article45.key `disabilitySupport) e).toOption
   let verb ← (query s `disabilitySupport.arrange).toOption
   let citizen ← (query s `disabilitySupport.beneficiary).toOption
@@ -471,11 +473,11 @@ private def actualDisability45 (e : Edition) : Bool := (show Option Bool from do
     o.read [(wrongOther,.established),(wrongSource,.established)] == .undetermined &&
     ds.read [(wrongRole,.established)] == .undetermined
   ).getD false
-#guard History.supportedEditions.all actualDisability45
+#guard HistoricalCorpus.supportedEditions.all actualDisability45
 
 -- National extraction compares actual source-bound modalities and shape.
 def restNational (e : Edition) : Option (List NKind) := do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let r ← (db.atEdition (RestAndLeave.article43.key `rightToRest) e).toOption
   let s ← (db.atEdition (RestAndLeave.article43.key `supportRest) e).toOption
   let root ← (query r `rightToRest).toOption
@@ -501,7 +503,7 @@ def restNational (e : Edition) : Option (List NKind) := do
   return [action.position.kind,← a.modality]
 
 def assistanceNational (e : Edition) : Option (List NKind) := do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let r ← (db.atEdition (MaterialAssistance.article45.key `materialAssistance) e).toOption
   let s ← (db.atEdition (MaterialAssistance.article45.key `developAssistanceSystems) e).toOption
   let m ← (db.atEdition (MaterialAssistance.article45.key `servicesForMilitaryFamilies) e).toOption
@@ -527,7 +529,7 @@ def assistanceNational (e : Edition) : Option (List NKind) := do
   return [right.position.kind,← a.modality,← b.modality,← c.modality]
 
 private def actualTermCoverage (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let a ← (db.atEdition (RestAndLeave.article43.key `rightToRest) e).toOption
   let b ← (db.atEdition (RestAndLeave.article43.key `supportRest) e).toOption
   let c ← (db.atEdition (MaterialAssistance.article45.key `materialAssistance) e).toOption
@@ -555,10 +557,10 @@ private def actualTermCoverage (e : Edition) : Bool := (show Option Bool from do
     [cu,fu].all (fun terms => terms.any (fun t =>
       t.spelling == "劳动" && !t.declaresTerm && t.term == labor))
   ).getD false
-#guard History.supportedEditions.all actualTermCoverage
+#guard HistoricalCorpus.supportedEditions.all actualTermCoverage
 
 private def historical45 : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let key := MaterialAssistance.article45.key `materialAssistance
   let windows := articlePreparedWindows.windowIndex MaterialAssistance.article45.domain.editions
   let s ← (db.atEdition key .enacted1982).toOption
@@ -589,7 +591,7 @@ private def historical45 : Bool := (show Option Bool from do
 -- Exact old provider relocation: prefix is already the first child of its
 -- embedded verb. Change only parent arities, preserving its printed order.
 private def relocatedProvider45 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let key := MaterialAssistance.article45.key `materialAssistance
   let s ← (db.atEdition key e).toOption
   let provider ← (query s `materialAssistance.providerRole).toOption
@@ -615,10 +617,10 @@ private def relocatedProvider45 (e : Edition) : Bool := (show Option Bool from d
   return ((root.cursor.ascribedAction verb.cursor).toOption.bind
     (fun a => (a.participantConduct event person .source).toOption)).isNone
   ).getD false
-#guard History.supportedEditions.all relocatedProvider45
+#guard HistoricalCorpus.supportedEditions.all relocatedProvider45
 
 private def actualNegativeControls (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let k43 := RestAndLeave.article43.key `supportRest
   let s43 ← (db.atEdition k43 e).toOption
   let dv ← (query s43 `supportRest.development).toOption
@@ -664,10 +666,10 @@ private def actualNegativeControls (e : Edition) : Bool := (show Option Bool fro
   return d.evaluate .established [(c,.established),(age,.negated),(ill,.negated),(lost,.negated),
     (irrelevant,.established)] == .negated
   ).getD false
-#guard History.supportedEditions.all actualNegativeControls
+#guard HistoricalCorpus.supportedEditions.all actualNegativeControls
 
 private def actualActorApplicability45 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (MaterialAssistance.article45.key `developAssistanceSystems) e).toOption
   let dev ← (query s `developAssistanceSystems.development).toOption
   let f ← dev.cursor.predication.toOption
@@ -687,7 +689,7 @@ private def actualActorApplicability45 (e : Edition) : Bool := (show Option Bool
     report (fun _ => .established) == List.replicate 3 (some .established) &&
     report (fun _ => .undetermined) == List.replicate 3 (some .undetermined)
   ).getD false
-#guard History.supportedEditions.all actualActorApplicability45
+#guard HistoricalCorpus.supportedEditions.all actualActorApplicability45
 
 #print axioms CnLaw.Syntax.Static.FactKey.read_single
 #print axioms CnLaw.Syntax.ConditionAssessment.group_status
@@ -697,7 +699,7 @@ private def actualActorApplicability45 (e : Edition) : Bool := (show Option Bool
 -- AscribedAction.conclusion candidate. Verify real selected effect, not a
 -- copied author model or a claimed alternative source.
 private def actualConclusion45 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let key := MaterialAssistance.article45.key `materialAssistance
   let s ← (db.atEdition key e).toOption
   let root ← (query s `materialAssistance).toOption
@@ -733,7 +735,7 @@ private def actualConclusion45 (e : Edition) : Bool := (show Option Bool from do
   let mutated ← certify rows
   return mutated.index.text == s.record.tree.index.text && !validate s s.record.site rows
   ).getD false
-#guard History.supportedEditions.all actualConclusion45
+#guard HistoricalCorpus.supportedEditions.all actualConclusion45
 #print axioms CnLaw.Syntax.Static.AscribedAction.conclusion_status
 
 end CnLaw.Semantics.Constitution.Tests.RestAssistanceEvidence

@@ -1,9 +1,11 @@
 -- @audit-tag retained-tree
 import CnLaw.Kernel.Syntax.Article
 import CnLaw.Kernel.Syntax.Reference.Selected
-import CnLaw.Semantics.Constitution.History
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 
 namespace CnLaw.Semantics.Constitution.Tests.Retained
 open CnLaw CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static GeneralPrinciple
@@ -21,7 +23,7 @@ private def fixture (a : Input) (owner : Lean.Name) (number : ArticleId)
     return (⟨id,⟨"fixture","digest",number,[← address.toNat?]⟩,.paragraph address,
       LawSource.SourceText.inEdition ref number address text⟩ : Site)
   let corpus := fun id ref => do
-    let e ← History.supportedEditions.find? (fun e => editionFamily.reference? e == some ref)
+    let e ← HistoricalCorpus.supportedEditions.find? (fun e => editionFamily.reference? e == some ref)
     pin id e
   (registry editionFamily.reference? corpus pin [a]).toOption
 
@@ -35,7 +37,7 @@ private def article4Newer :=
   "国家保障各少数民族的合法的权利和利益，维护和发展各民族的平等团结互助和谐关系。"
 
 private def checkOrgans (e : Edition) : Option Bool := do
-  let db ← (History.registryFor [article3]).toOption
+  let db ← (HistoricalCorpus.registryFor [article3]).toOption
   let key := article3.key `stateOrganAccountability
   let s ← (db.atEdition key e).toOption
   let expected := [(`administration,"国家行政机关","prc.state_administrative_organ")] ++
@@ -62,7 +64,7 @@ private def checkOrgans (e : Edition) : Option Bool := do
     (db.corpus key ⟨"different-instrument",s.ref.key⟩).isNone &&
     (db.corpus key ⟨"cn_01_001","1978-03-05"⟩).isNone
 
-#guard History.supportedEditions.all fun e => checkOrgans e == some true
+#guard HistoricalCorpus.supportedEditions.all fun e => checkOrgans e == some true
 
 formalized_article article4Prototype retained_from .enacted1982 where
   | S relationsPrototype source 4 "1"
@@ -98,11 +100,11 @@ private def relationChecks : Option Bool := do
   let [(grouped,_)] := Terminology.lookup entries "关系" | none
   guard (grouped.recordedWindows.length == 6 && entries.length == 7 &&
     (db.atEdition key .amended1980).toOption.isNone)
-  for e in History.supportedEditions do
+  for e in HistoricalCorpus.supportedEditions do
     let s ← (db.atEdition key e).toOption
     let current := e == .amended2018
     let expected := if current then article4Newer else article4Older
-    let row ← (← History.indexed EthnicRelations.article4 e)[1]?
+    let row ← (← HistoricalCorpus.indexed EthnicRelations.article4 e)[1]?
     guard (row.source.quotation == expected)
     let tokens := s.record.tree.index.nodes.toList.filterMap fun node =>
       match node.row.shape with | .token t => some t | _ => none
@@ -317,7 +319,7 @@ private def check : Option Bool := do
   let id := archived.key `varied
   let pin := fun (owner : ProvisionId) (e : Edition) => do
     let index := if owner == id then 1 else 0
-    let site ← (← History.indexed EthnicRelations.article4 e)[index]?
+    let site ← (← HistoricalCorpus.indexed EthnicRelations.article4 e)[index]?
     return {site with identity := owner}
   let db ← (registry editionFamily.reference? (fun owner ref => do
     let e ← twoEditions.find? fun e => editionFamily.reference? e == some ref

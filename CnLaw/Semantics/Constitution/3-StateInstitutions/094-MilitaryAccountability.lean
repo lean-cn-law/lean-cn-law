@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 中央军事委员会主席的负责对象
 
@@ -50,6 +50,8 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«069-StandingCommit
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«093-MilitaryCommission»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«094-MilitaryAccountability»
 
+open CnLaw.Semantics.Constitution.Tests.Sources
+
 namespace CheckDirected94
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
 open CnLaw.Semantics.Constitution MilitaryAccountability Tests.DirectedEvidence
@@ -62,7 +64,7 @@ open CnLaw.Semantics.Constitution MilitaryAccountability Tests.DirectedEvidence
       row.source.provision.paragraph == "1" && [row.source.quotation] == rules.map (·.quote)
 
 private def check94 : Option Bool := do
-  let db ← (History.registryFor [GeneralPrinciple.article2,CongressStatus.article57,
+  let db ← (HistoricalCorpus.registryFor [GeneralPrinciple.article2,CongressStatus.article57,
     StateInstitution.article62, StandingCommitteeAccountability.article69,
     MilitaryCommission.article93,article94]).toOption
   let windows := articlePreparedWindows.windowIndex article94.domain.editions

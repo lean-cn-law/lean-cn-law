@@ -1,10 +1,16 @@
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Personnel
-import CnLaw.Semantics.Constitution.Editions
+import CnLaw.Semantics.Constitution.EditionRegistry
 import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Kernel.Metadata.Declarations
 import CnLaw.Kernel.Temporal.TimePeriod
 import CnLaw.Semantics.Shared.NumericBounds
 import CnLaw.Semantics.Shared.OpenEnumeration
+import CnLaw.Kernel.Syntax.Tree.Corpus
+import CnLaw.Generated.Corpus.Constitution
+import CnLaw.Kernel.Syntax.Tree.Audit
+import CnLaw.Kernel.Syntax.Tree.Operations
+import CnLaw.Kernel.Syntax.Tree.Powers
+import CnLaw.Kernel.Syntax.Tree.Threshold
 
 /-!
 # 形式化范围：中华人民共和国宪法第59—61条及第62条第七项（2018年文本）
@@ -46,7 +52,7 @@ open CnLaw.Semantics.Constitution CnLaw.Syntax.Static GeneralPrinciple StateInst
 /-- 供既有 2018 年权限入口和独立抽取对照读取的同一棵树。 -/
 @[legal_model, deprecated "Read powers from the Article 62 tree in the requested edition." (since := "2026-12-20")]
 def current :=
-  (History.registryFor [article1, article2, article62]).bind fun db => do
+  ((CnLaw.Syntax.Static.Corpus.registryFor CnLaw.Generated.Corpus.Constitution.archive CnLaw.Semantics.Constitution.articlePreparedWindows.referenceFor?) [article1, article2, article62]).bind fun db => do
     let s ← db.atEdition (article62.key `powers) .amended2018
     return s.record
 

@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-! # 地方政府的机关地位和行政首长负责制 -/
 namespace CnLaw.Semantics.Constitution.LocalExecutiveStatus
 open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
@@ -96,11 +96,13 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«096-LocalCongressS
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«101-LocalPersonnel»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«112-AutonomousOrganComposition»
 
+open CnLaw.Semantics.Constitution.Tests.Sources
+
 namespace CheckOrg105
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
 open Tests.InstitutionEvidence LocalExecutiveStatus
 open CnLawNational.N.Constitution.S001
-private def registry105 := (History.registryFor [GeneralPrinciple.article2,GeneralPrinciple.article3,StateCouncilIdentity.article85,StateCouncilOrganization.article86,LocalInstitutions.article95,LocalCongressStatus.article96,LocalPersonnel.article101,StateInstitution.article112,LocalExecutiveStatus.article105]).toOption
+private def registry105 := (HistoricalCorpus.registryFor [GeneralPrinciple.article2,GeneralPrinciple.article3,StateCouncilIdentity.article85,StateCouncilOrganization.article86,LocalInstitutions.article95,LocalCongressStatus.article96,LocalPersonnel.article101,StateInstitution.article112,LocalExecutiveStatus.article105]).toOption
 #guard Id.run do
   let some rows := CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article105] article105 | return false
   return rows.length == 12 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
@@ -132,7 +134,7 @@ private def identity105 (e : Edition) : Option LegalModel.ConceptReading := do
     idAt head == some ⟨"cn.constitution.art85.executive"⟩ &&
     refAt admin == some (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.state_administrative_organ"⟩))
   return stated s
-#guard History.supportedEditions.all fun e => (identity105 e).isSome
+#guard HistoricalCorpus.supportedEditions.all fun e => (identity105 e).isSome
 private def responsibilityGeometry? (edition : CnLaw.Semantics.Constitution.Edition) :
     Option (ObjectRef × ObjectId × ObjectId × List ObjectId) := do
 

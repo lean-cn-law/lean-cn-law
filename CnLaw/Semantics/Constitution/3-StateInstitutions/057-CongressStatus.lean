@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 全国人民代表大会及其常设机关
 
@@ -60,15 +60,17 @@ import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 
+open CnLaw.Semantics.Constitution.Tests.Sources
+
 namespace CheckOrg57
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
 open Tests.InstitutionEvidence CongressStatus
 
-private def registry57 := (History.registryFor [GeneralPrinciple.article1,GeneralPrinciple.article2,CongressStatus.article57]).toOption
+private def registry57 := (HistoricalCorpus.registryFor [GeneralPrinciple.article1,GeneralPrinciple.article2,CongressStatus.article57]).toOption
 private def npc57 : ObjectId := ⟨"cn-npc"⟩
 private def committee57 : ObjectId := ⟨"cn-npcsc"⟩
 private def exported57 (e : Edition) : Option ObjectRef := do
-  let db ← (History.registryFor [article57]).toOption
+  let db ← (HistoricalCorpus.registryFor [article57]).toOption
   let s ← (db.atEdition (article57.key `standing) e).toOption
   let c ← loc s `standing.committee
   guard (c.node.row.exports.contains `standing.npcscTerm)
@@ -81,7 +83,7 @@ private def exported57 (e : Edition) : Option ObjectRef := do
   let selected ← (db.atEdition (article57.key `standing) .amended2018).toOption
   let term ← (selected.term `standing.npcscTerm).toOption
   return term.spelling == "全国人民代表大会常务委员会" && refAt term.origin == some (.object committee57)).getD false &&
-  History.supportedEditions.all fun e => exported57 e == some (.object committee57)
+  HistoricalCorpus.supportedEditions.all fun e => exported57 e == some (.object committee57)
 example : exported57 .amended2018 = some (.object committee57) := by decide +kernel
 private def rows57 := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites
     [article57] article57).getD []
@@ -131,8 +133,8 @@ private def status57 (e : Edition) (alter := false) : Option Bool := do
   return true
 
 #guard status57 .amended2018 == some true
-#guard History.supportedEditions.all fun e => status57 e == some true
-#guard History.supportedEditions.all fun e => status57 e true == some true
+#guard HistoricalCorpus.supportedEditions.all fun e => status57 e == some true
+#guard HistoricalCorpus.supportedEditions.all fun e => status57 e true == some true
 -- One test-only view of actual copular source rows; no authority import.
 private def powerRows57 (e : Edition) : Option (List (String × (ObjectId × Option ObjectId))) := do
   let db ← registry57

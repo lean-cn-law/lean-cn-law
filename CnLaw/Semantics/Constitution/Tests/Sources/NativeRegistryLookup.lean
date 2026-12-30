@@ -1,21 +1,23 @@
 -- @audit-tag native-registry-lookup
 import CnLaw.Kernel.Syntax.Source.Changes
-import CnLaw.Semantics.Constitution.History
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«098-LocalCongressTerms»
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 
 namespace Native106RegistryProof
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Semantics.Constitution
 
 private def article := LocalCongressTerms.article98
-private def archivePin := History.pin [article]
-private def archiveCorpus := History.corpus [article]
+private def archivePin := HistoricalCorpus.pin [article]
+private def archiveCorpus := HistoricalCorpus.corpus [article]
 private def reference := articlePreparedWindows.referenceFor?
 private def noTargets (_ : ProvisionId) (_ : Edition) (_ : Lean.Name) :
     List (ProvisionId × Lean.Name) := []
 
 -- Article.entries uses its actual declared windows/independent corpus pin.
 -- This is the actual public low-level register input for Article98 alone,
--- not the full History.registryFor (whose model/term chain remains to prove).
+-- not the full HistoricalCorpus.registryFor (whose model/term chain remains to prove).
 private def entries98 : List (Entry Edition Label Bindings) :=
   (article.entries archivePin).toOption.get (by decide +kernel)
 

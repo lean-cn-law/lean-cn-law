@@ -2,6 +2,10 @@
 import CnLaw.Semantics.Constitution.Tests.Adapters.Reviewed
 import CnLaw.Kernel.Syntax.Tree.CompetitionProof
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Kernel.Syntax.Compiler.StaticRoster
+import CnLaw.Semantics.Constitution.«0-Preamble».«001-HistoricalOrigins»
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
+import CnLaw.Semantics.Constitution.«0-Preamble».«006-SocialistTransformation»
 
 /-! Compare the four 2018 records using the compiled sentence, its own
 modality and the typed roles. The independent extraction enters only at
@@ -121,8 +125,10 @@ private def prohibition (root : Cursor s) (kind : NKind) : Option Norm := do
     Cursor.spelling act == "破坏" && (← object.children).map Cursor.spelling == ["社会主义","制度"])
   embeddedPredication root kind
 
+private def reviewInputs : List Author := registered_articles%
+
 private def reviewed (owner : Lean.Name) (kind : NKind) : Review Edition :=
-  reviewed2018 [article1] article1 owner [owner ++ `modality] kind
+  reviewed2018 reviewInputs article1 owner [owner ++ `modality] kind
     fun {_} {_} {selected} root mode => do
       match owner with
       | `stateNature => natureRoles selected

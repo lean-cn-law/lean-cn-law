@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 宪法总纲：土地归属、征收征用与利用
 
@@ -351,13 +351,16 @@ end CnLaw.Semantics.Constitution.Land
 
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.Tests.Semantics.PropertyAndExerciseScope
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 open CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.Tests.PropertyAndExerciseScope
 open CnLaw.Semantics.Constitution.Land CnLaw.Semantics.Constitution.Tests.Sources
-#guard History.supportedEditions.all landOwnership10
-#guard History.supportedEditions.all landUse10
-#guard History.supportedEditions.all fun e => qualifiedTransfer10 e == some true
-#guard History.supportedEditions.all permits
-#guard History.supportedEditions.all fun e => exercise10and13 e true
+#guard HistoricalCorpus.supportedEditions.all landOwnership10
+#guard HistoricalCorpus.supportedEditions.all landUse10
+#guard HistoricalCorpus.supportedEditions.all fun e => qualifiedTransfer10 e == some true
+#guard HistoricalCorpus.supportedEditions.all permits
+#guard HistoricalCorpus.supportedEditions.all fun e => exercise10and13 e true
 #guard (HistoricalCorpus.checkedSites sources10and13 article10).any (·.length == 35)
 CNLAW-END-TESTS -/

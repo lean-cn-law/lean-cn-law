@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 国务院领导、协助与会议
 
@@ -108,6 +108,9 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«085-StateCouncilId
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«086-StateCouncilOrganization»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«087-StateCouncilTerm»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«088-StateCouncilMeetings»
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 
 namespace CheckOffice88
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax.Static
@@ -121,7 +124,7 @@ private def reference := CnLawNational.N.Constitution.S001.i_188.rules ++ CnLawN
 #guard reference.map (·.kind) == [.power, .duty, .definition, .power]
 
 private def check88 : Option Bool := do
-  let db ← (History.registryFor [CongressStatus.article57,StateInstitution.article62,
+  let db ← (HistoricalCorpus.registryFor [CongressStatus.article57,StateInstitution.article62,
     StandingCommitteeComposition.article65,StandingCommitteeLeadership.article68,StateCouncilIdentity.article85,
     StateCouncilOrganization.article86,StateCouncilTerm.article87,article88]).toOption
   let cabinet : ObjectId := ⟨"cn-state-council"⟩
@@ -132,7 +135,7 @@ private def check88 : Option Bool := do
   let work : ObjectId := ⟨"cn.constitution.art88.work"⟩
   let meeting : ObjectId := ⟨"cn.constitution.art88.standingMeeting"⟩
   let plenary : ObjectId := ⟨"cn.constitution.art88.plenary"⟩
-  for e in History.supportedEditions do
+  for e in HistoricalCorpus.supportedEditions do
     let lead ← (db.atEdition (article88.key `leadership) e).toOption
     let help ← (db.atEdition (article88.key `assistance) e).toOption
     guard (power lead `leadership.lead premier ⟨"cn.constitution.art88.lead"⟩ cabinet [work] == some true &&

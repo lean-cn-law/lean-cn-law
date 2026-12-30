@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 宪法第二章：物质帮助、优抚和残疾公民的安排
 
@@ -241,6 +241,9 @@ end CnLaw.Semantics.Constitution.MaterialAssistance
 import CnLaw.Semantics.Constitution.Tests.Sources.Geometry
 import CnLaw.Semantics.Constitution.Tests.Semantics.RestAssistanceEvidence
 import CnLawNational.N.Constitution.S001.Part001
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
 open CnLaw.Semantics.Constitution
@@ -279,7 +282,7 @@ open CnLaw.Semantics.Constitution
         groups.contains ["其他", "有", "残疾"]
     | _ => false
 )).isSome
-#guard History.supportedEditions.all fun e => assistanceNational e == some (national.map (·.kind))
+#guard HistoricalCorpus.supportedEditions.all fun e => assistanceNational e == some (national.map (·.kind))
 #print axioms article45
 
 CNLAW-END-TESTS -/

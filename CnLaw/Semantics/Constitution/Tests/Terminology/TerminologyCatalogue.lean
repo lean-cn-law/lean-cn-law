@@ -2,10 +2,16 @@
 import CnLaw.Kernel.Syntax.Reference.Selected
 import CnLaw.Kernel.Syntax.Tree.Attachments
 import CnLaw.Kernel.Syntax.Tree.Powers
-import CnLaw.Semantics.Constitution.History
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Tree.CompetitionProof
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Kernel.Syntax.Compiler.StaticRoster
+import CnLaw.Semantics.Constitution.«0-Preamble».«001-HistoricalOrigins»
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
+import CnLaw.Semantics.Constitution.«0-Preamble».«006-SocialistTransformation»
 import CnLaw.Semantics.Shared.ActionVocabulary
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 
 /-! Source discovery is independent of the printed name of the Lean module.
 SelectedTerms checks token offsets, segmented names and reuse. SelectedAttachments
@@ -25,7 +31,8 @@ run_cmd do
 #guard CnLaw.Semantics.Shared.ActionVocabulary.leadingWords [("lead", ["lead"])] "lead this unit" ==
   some (["lead"], " this unit")
 
-private def sources := History.registryFor [article1]
+private def sourceInputs : List (Article Edition Label Bindings) := registered_articles%
+private def sources := HistoricalCorpus.registryFor sourceInputs
 private def common := articlePreparedWindows.retainedWindow
   (articlePreparedWindows.recordedFrom .enacted1982)
 private def featureWindow := RecordedWindow.fromDay
@@ -81,13 +88,13 @@ private def checkSyntax (e : Edition) : Option Bool := do
     direct.target.spelling == "国家" && direct.prior.map Cursor.spelling == ["社会主义"])
   return first.record.site.source.provision.edition == first.ref.key
 
-#guard History.supportedEditions.all fun e => checkSyntax e == some true
+#guard HistoricalCorpus.supportedEditions.all fun e => checkSyntax e == some true
 
 private def checkCatalogue : Option Bool := do
   let db ← sources.toOption
   let mut addresses := []
   let mut origins := []
-  for e in History.supportedEditions do
+  for e in HistoricalCorpus.supportedEditions do
     let first ← (db.atEdition (article1.key `stateNature) e).toOption
     let system ← (db.atEdition (article1.key `fundamentalSystem) e).toOption
     let ban ← (db.atEdition (article1.key `prohibitUndermine) e).toOption

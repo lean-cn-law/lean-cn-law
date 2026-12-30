@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 国务院组成及负责制
 
@@ -153,11 +153,13 @@ import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«085-StateCouncilIdentity»
 
+open CnLaw.Semantics.Constitution.Tests.Sources
+
 namespace CheckOrg86
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
 open Tests.InstitutionEvidence StateCouncilOrganization
 
-private def registry86 := (History.registryFor [StateInstitution.article62,StateCouncilIdentity.article85,StateCouncilOrganization.article86]).toOption
+private def registry86 := (HistoricalCorpus.registryFor [StateInstitution.article62,StateCouncilIdentity.article85,StateCouncilOrganization.article86]).toOption
 private def rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article86] article86).getD []
 private def compositionLines := CnLawNational.N.Constitution.S001.i_176.rules ++ CnLawNational.N.Constitution.S001.i_177.rules ++ CnLawNational.N.Constitution.S001.i_178.rules ++ CnLawNational.N.Constitution.S001.i_179.rules ++ CnLawNational.N.Constitution.S001.i_180.rules ++ CnLawNational.N.Constitution.S001.i_181.rules ++ CnLawNational.N.Constitution.S001.i_182.rules ++ CnLawNational.N.Constitution.S001.i_183.rules
 private def responsibility := CnLawNational.N.Constitution.S001.i_184.rules
@@ -205,8 +207,8 @@ private def offices86 (e : Edition) (ownerOnly := false) : Option Bool := do
     several vice && several councillor && [premier,minister,director,auditor,secretary].all
       fun c => (c.indefiniteMeasure.toOption).any Option.isNone
 
-#guard History.supportedEditions.all fun e => offices86 e == some true
-#guard History.supportedEditions.all fun e => offices86 e true == some true
+#guard HistoricalCorpus.supportedEditions.all fun e => offices86 e == some true
+#guard HistoricalCorpus.supportedEditions.all fun e => offices86 e true == some true
 
 private def pairsFor? (e : Edition) (owner : Lean.Name) (determiners := false) :
     Option (List (ObjectRef × ObjectId)) := do
@@ -250,7 +252,7 @@ private def departmentResponsibilityAt (pairs : List (ObjectRef × ObjectId))
     departmentResponsibilityAt pairs council ministry ⟨"cn.office.minister"⟩ memberOf == .negated
 
 
-#guard History.supportedEditions.all fun e =>
+#guard HistoricalCorpus.supportedEditions.all fun e =>
   (pairsFor? e `departmentResponsibility true).any fun pairs => pairs.length == 2
 end CheckOrg86
 CNLAW-END-TESTS -/

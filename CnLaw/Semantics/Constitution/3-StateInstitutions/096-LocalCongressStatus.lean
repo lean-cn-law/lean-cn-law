@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-! # 地方人大的机关地位及常委会的设立 -/
 namespace CnLaw.Semantics.Constitution.LocalCongressStatus
 open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
@@ -56,11 +56,13 @@ import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«095-LocalInstitutions»
 
+open CnLaw.Semantics.Constitution.Tests.Sources
+
 namespace CheckOrg96
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
 open Tests.InstitutionEvidence LocalCongressStatus
 open CnLawNational.N.Constitution.S001
-private def registry96 := (History.registryFor [GeneralPrinciple.article2,LocalInstitutions.article95,LocalCongressStatus.article96]).toOption
+private def registry96 := (HistoricalCorpus.registryFor [GeneralPrinciple.article2,LocalInstitutions.article95,LocalCongressStatus.article96]).toOption
 #guard Id.run do
   let some rows := CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article96] article96 | return false
   return rows.length == 12 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&

@@ -1,4 +1,7 @@
 import Linglib.Semantics.ClauseLinking.Basic
+import Linglib.Semantics.Aspect.Viewpoint.Types
+import Linglib.Semantics.Aspect.Phasal.Defs
+import Linglib.Semantics.Tense.Connective.Types
 import CnLaw.Kernel.Syntax.Reference.PredicativeReference
 import CnLaw.Kernel.Normative.Effect
 import CnLaw.Kernel.Quantitative.QuantityCriteria
@@ -77,7 +80,21 @@ inductive SourceAtomicMeaning where
   | ratioBoundary (value : CnLaw.VotingThreshold.ThresholdKind)
   | ratioThreshold (value : CnLaw.VotingThreshold.RatioThreshold)
   | denominatorBase (value : CnLaw.VotingThreshold.DenominatorBase)
+  /-- Event viewpoint and phase are interpretations of the actual linguistic source,
+  not absolute event times, edition commencement, legal modality or verified facts. -/
+  | viewpoint (value : Aspect.ViewpointType)
+  | phase (value : Aspect.Phasal)
+  /-- Lexical relative event time; not an absolute date or a legal commencement. -/
+  | eventTimeRelation (value : Tense.Connective.Relation)
   deriving DecidableEq, BEq
+
+def SourceAtomicMeaning.isAspect : SourceAtomicMeaning → Bool
+  | .viewpoint _ | .phase _ => true
+  | _ => false
+
+def SourceAtomicMeaning.isEventTimeRelation : SourceAtomicMeaning → Bool
+  | .eventTimeRelation _ => true
+  | _ => false
 
 /-- A relational norm can carry its actual quantifier without erasing its
 independent legal interpretation or duplicating a semantic source node. -/
@@ -135,6 +152,15 @@ instance : SourceAtomicValue Bool where
 
 instance : SourceAtomicValue Clause.Linking where
   meaning := .linking
+
+instance : SourceAtomicValue Aspect.ViewpointType where
+  meaning := .viewpoint
+
+instance : SourceAtomicValue Aspect.Phasal where
+  meaning := .phase
+
+instance : SourceAtomicValue Tense.Connective.Relation where
+  meaning := .eventTimeRelation
 
 instance : SourceAtomicValue RelationClaims.Orientation where
   meaning := .orientation

@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 国务院身份、执行关系与行政地位
 
@@ -56,7 +56,7 @@ end CnLaw.Semantics.Constitution.StateCouncilIdentity
 
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»
-import CnLaw.Semantics.Constitution.History
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.Tests.Sources.Geometry
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«085-StateCouncilIdentity»
 import CnLawNational.N.Constitution.S001.Part002
@@ -66,17 +66,19 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSoverei
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»
 
+open CnLaw.Semantics.Constitution.Tests.Sources
+
 namespace CheckOrg85
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
 open Tests.InstitutionEvidence StateCouncilIdentity
 
-private def registry85 := (History.registryFor [GeneralPrinciple.article1,GeneralPrinciple.article2,GeneralPrinciple.article3,CongressStatus.article57,StateInstitution.article62,StateCouncilIdentity.article85]).toOption
+private def registry85 := (HistoricalCorpus.registryFor [GeneralPrinciple.article1,GeneralPrinciple.article2,GeneralPrinciple.article3,CongressStatus.article57,StateInstitution.article62,StateCouncilIdentity.article85]).toOption
 namespace SelectedScope85
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Semantics.Constitution
 open StateCouncilIdentity GeneralPrinciple
 
 private def categories (epoch : Edition) : Option Bool := do
-  let db ← (History.registryFor [article3,article85]).toOption
+  let db ← (HistoricalCorpus.registryFor [article3,article85]).toOption
   let first ← (db.atEdition (article3.key `stateOrganAccountability) epoch).toOption
   let second ← (db.atEdition (article85.key `identity) epoch).toOption
   let one ← (← (query first `stateOrganAccountability.administration).toOption).cursor.binding
@@ -88,7 +90,7 @@ private def categories (epoch : Edition) : Option Bool := do
   guard (two.referent != some (.category ⟨"classification.compatibility.organization-type"⟩ category))
   guard (two.referent != some (.category domain ⟨"prc.state-administrative-organ"⟩))
   return true
-#guard History.supportedEditions.all fun e => categories e == some true
+#guard HistoricalCorpus.supportedEditions.all fun e => categories e == some true
 end SelectedScope85
 private def rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article85] article85).getD []
 private def reference := CnLawNational.N.Constitution.S001.i_175.rules
@@ -135,7 +137,7 @@ private def test85 (e : Edition) (alter := false) : Option Bool := do
   check85 s
 
 #guard test85 .amended2018 == some true
-#guard History.supportedEditions.all fun e => test85 e == some true
-#guard History.supportedEditions.all fun e => test85 e true == some true
+#guard HistoricalCorpus.supportedEditions.all fun e => test85 e == some true
+#guard HistoricalCorpus.supportedEditions.all fun e => test85 e true == some true
 end CheckOrg85
 CNLAW-END-TESTS -/

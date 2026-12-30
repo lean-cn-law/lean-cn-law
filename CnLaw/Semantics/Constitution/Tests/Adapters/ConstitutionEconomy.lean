@@ -4,6 +4,11 @@ import CnLaw.Semantics.Constitution.Tests.Adapters.Reviewed
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«007-StateOwnershipEconomy»
+import CnLaw.Kernel.Syntax.Compiler.StaticRoster
+import CnLaw.Semantics.Constitution.«0-Preamble».«001-HistoricalOrigins»
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
+import CnLaw.Semantics.Constitution.«0-Preamble».«006-SocialistTransformation»
+import CnLaw.Semantics.Constitution.«0-Preamble».«011-EthnicRelations»
 
 namespace CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionEconomy
 open CnLawNormVerify CnLawNormVerify.ArticleAlignment CnLaw.Syntax.Static
@@ -41,8 +46,10 @@ private def project {db : Registry Edition} {key} {s : Selected db key}
     develop.identity == some ⟨"cn.constitution.art7.development"⟩)
   simplePredication root kind
 
+private def reviewInputs : List Author := registered_articles%
+
 def guarantee : CheckedSentence.Binding Edition :=
-  ⟨article7, reviewed2018 [article1,article4,article7] article7 `protectEconomy
+  ⟨article7, reviewed2018 reviewInputs article7 `protectEconomy
     [`protectEconomy.guarantee] .duty project⟩
 
 #guard guarantee.describe.isSome

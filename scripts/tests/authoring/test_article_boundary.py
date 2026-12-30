@@ -480,6 +480,79 @@ end FixtureCheck
                     self.assertIn("head", spelling)
                 self.assertEqual([word for word in spelling if word in {"marker", "other"}], expected)
 
+    def test_direct_case_marker_requires_an_actual_qualifier_and_unique_head(self):
+        prefix = ('import CnLaw.Kernel.Syntax.Article\n'
+                  'formalized_article sample retained_from .enacted1982 where\n'
+                  '  | S clause source 1 "1"\n'
+                  '    | NOUN\n')
+        valid = ('      | ADJ "qualifier" .amod\n'
+                 '      | PART "marker" .case\n'
+                 '      | NOUN "head"\n')
+        variants = {
+            "valid": (valid, False),
+            "nominal": (valid.replace('ADJ "qualifier" .amod', 'PROPN "qualifier" .nmod'), False),
+            "wrongRole": (valid.replace('.amod', '.obj'), True),
+            "headBefore": (valid.replace('      | PART "marker" .case\n      | NOUN "head"',
+                '      | NOUN "head"\n      | PART "marker" .case'), True),
+            "duplicateHead": (valid + '      | NOUN "otherHead"\n', True),
+            "noHead": (valid.replace('      | NOUN "head"\n', ''), True),
+            "ambiguousCase": (valid.replace('      | PART "marker" .case\n',
+                '      | PART "marker" .case\n      | PART "other" .case\n'), True),
+            "temporalPostposition": (valid.replace('PART "marker"', 'ADP "marker"'), True),
+            "adjectivePhrase": ('      | ADJ .amod\n        | ADJ "qualifier"\n'
+                '        | PART "marker" .case\n      | NOUN "head"\n', False),
+        }
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            files = {}
+            for label, (body, expected) in variants.items():
+                p = root / f"{label}.lean"
+                p.write_text(prefix + body, encoding="utf8", newline="\n")
+                files[str(p)] = expected
+            inputs = root / "files.txt"
+            inputs.write_text("\n".join(files), encoding="utf8", newline="\n")
+            parsed = run_article_layer_parser(inputs, os.environ, include_style=True)
+            self.assertEqual(parsed.returncode, 0, parsed.stdout + parsed.stderr)
+            docs = json.loads(parsed.stdout)
+            for file, expected in files.items():
+                self.assertFalse(docs[file]["parseError"], docs[file])
+                bare = [x["text"] for x in check_article_style.findings(docs[file]) if x["kind"] == "spelling-only"]
+                self.assertEqual("marker" in bare, expected, file)
+                self.assertIn("qualifier", bare)
+
+    def test_native_coordinator_uses_actual_shared_runtime_layout(self):
+        prefix = ('import CnLaw.Kernel.Syntax.Article\n'
+                  'formalized_article grammarCoord retained_from .enacted1982 where\n'
+                  '  | S sample source 1 "1"\n'
+                  '    | VERB\n')
+        simple = ('      | VERB "first"\n      | CCONJ "and"\n'
+                  '      | VERB "second" .conj\n')
+        rows = {
+            "simple": (simple, False),
+            "comma": (simple.replace('      | CCONJ', '      | PUNCT ","\n      | CCONJ'), False),
+            "wrongRole": (simple.replace('.conj', '.obj'), True),
+            "unmarked": (simple.replace(' .conj', ''), True),
+            "sharedSuffix": (simple + '      | NOUN "object" .obj\n', True),
+            "detached": ('      | CCONJ "and"\n      | VERB "first"\n      | VERB "second" .conj\n', True),
+        }
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            files = {}
+            for label, (body, expected) in rows.items():
+                p = root / f"{label}.lean"
+                p.write_text(prefix + body, encoding="utf8", newline="\n")
+                files[str(p)] = expected
+            inputs = root / "files.txt"
+            inputs.write_text("\n".join(files), encoding="utf8", newline="\n")
+            parsed = run_article_layer_parser(inputs, os.environ, include_style=True)
+            self.assertEqual(parsed.returncode, 0, parsed.stdout + parsed.stderr)
+            docs = json.loads(parsed.stdout)
+            for file, expected in files.items():
+                self.assertFalse(docs[file]["parseError"], docs[file])
+                bare = [x["text"] for x in check_article_style.findings(docs[file]) if x["kind"] == "spelling-only"]
+                self.assertEqual("and" in bare, expected, file)
+                self.assertIn("first", bare)
+
     def test_model_advisories_are_separate_from_style_failures(self):
         with tempfile.TemporaryDirectory() as folder:
             directory = Path(folder)

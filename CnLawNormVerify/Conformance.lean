@@ -2,7 +2,7 @@ import CnLaw.Kernel.Metadata.Declarations
 import CnLawNormVerify.Comparison
 import CnLawNormVerify.MeaningReferences
 import CnLawNormVerify.RetainedConstructorEvidence
-import CnLaw.Kernel.Syntax.Compiler.StaticArticle
+import CnLaw.Kernel.Syntax.Compiler.StaticRoster
 import CnLaw.Semantics.Shared.ActionVocabulary
 import CnLaw.Generated.EditionHistory
 import Lean.DeprecatedModule
@@ -14,65 +14,7 @@ import Lean.Parser.Module
 import Lean.Elab.Import
 
 open Lean CnLaw CnLaw.LawSource CnLaw.LegalModel
-
-/-- Non-constructor literal reifiers used by Compiler.Projection and Lean's
-standard ToExpr for names. These are the only callable constants permitted
-inside the closed data (never an authored model, resolver or producer). -/
-private def staticLiteralPrimitive (n : Name) : Bool :=
-  [``CnLaw.Objects.ObjectId.ofString, ``CnLaw.ArticleId.ordinary,
-   ``CnLaw.ArticleId.inserted, ``CnLaw.ArticleId.dotted, ``Nat.zero_lt_succ,
-   ``Lean.Name.mkStr1, ``Lean.Name.mkStr2, ``Lean.Name.mkStr3, ``Lean.Name.mkStr4,
-   ``Lean.Name.mkStr5, ``Lean.Name.mkStr6, ``Lean.Name.mkStr7, ``Lean.Name.mkStr8,
-   ``List.toArray].contains n
-
-/-- Lean's actual Nat reifier uses the standard numeral instance application.
-Accept only the exact fully applied shape with matching literal argument; no
-other OfNat type, custom instance, or computed numeric expression is evidence. -/
-private def staticNatLiteral (e : Expr) : Bool :=
-  if !e.isAppOfArity ``OfNat.ofNat 3 then false
-  else
-    let a := e.getAppArgs
-    match a[1]!.consumeMData with
-    | .lit (.natVal n) =>
-      let inst := a[2]!.consumeMData
-      a[0]!.consumeMData.isConstOf ``Nat &&
-        inst.isAppOfArity ``instOfNatNat 1 &&
-        inst.appArg!.consumeMData == mkRawNatLit n
-    | _ => false
-
-private def staticLiteralConstant (env : Environment) (n : Name) : Bool :=
-  staticLiteralPrimitive n || match env.find? n with
-    | some (.ctorInfo _) | some (.inductInfo _) => true
-    | _ => false
-
-/-- Check only the reified expression. No reduction, evaluation, unfolding,
-or expansion of historical trees. The standard numeral application is checked
-as a whole, and all other function heads must be structural constructors/types
-or the named literal primitives above. -/
-private def literalStaticData (env : Environment) (data : Expr) : Bool :=
-  (data.findExt? fun subterm =>
-    if staticNatLiteral subterm then .done
-    else
-      match subterm with
-      | .app .. =>
-        match subterm.getAppFn.consumeMData with
-        | .const n _ => if staticLiteralConstant env n then .visit else .found
-        | _ => .found
-      | .const n _ => if staticLiteralConstant env n then .visit else .found
-      | .mdata .. | .lit .. | .sort .. => .visit
-      | _ => .found).isNone
-
-/-- Inspect the actual canonical declaration emitted by projectArticle.
-The static compiler projects one literal ArticleData through a named edition
-domain; discovery separately verifies the family, source and exact positions. -/
-private def canonicalStaticArticleBody (env : Environment) (body : Expr) : Bool :=
-  let e := body.consumeMData
-  if !e.isAppOfArity ``CnLaw.Syntax.Static.Artifact.ArticleData.toArticle 3 then false
-  else
-    let args := e.getAppArgs
-    let data := args[1]!.consumeMData
-    data.isAppOfArity ``CnLaw.Syntax.Static.Artifact.ArticleData.mk 5 &&
-      args[2]!.consumeMData.isConst && literalStaticData env data
+open CnLaw.Syntax.Static.Lower.StaticRoster (canonicalStaticArticleBody)
 
 /-- A named closed interpretation program is authored data, not an independent
 legal model. Admit only a valid program produced by the existing trusted

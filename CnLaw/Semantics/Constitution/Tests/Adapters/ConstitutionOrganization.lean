@@ -4,6 +4,13 @@ import CnLaw.Kernel.Syntax.Tree.Nominal
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+import CnLaw.Kernel.Syntax.Compiler.StaticRoster
+import CnLaw.Semantics.Constitution.«0-Preamble».«001-HistoricalOrigins»
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
+import CnLaw.Semantics.Constitution.«0-Preamble».«006-SocialistTransformation»
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 
 /-! Article 3. Check the typed edges against their lexical roles before
 rendering fields. This module has no dependency on the national Norm data. -/
@@ -153,17 +160,19 @@ def allocation (fields : Fields) (root : Cursor s) (kind : NKind) : Option Norm 
     kind, who := organs.spelling, quote := root.spelling,
     what := competence.spelling ++ particle.spelling ++ division.spelling ++ predicate.spelling }
 
+def reviewInputs : List Author := registered_articles%
+
 def centralism : CheckedSentence.Binding Edition :=
-  ⟨article3,reviewed2018 inputs article3 `democraticCentralism [`democraticCentralism.normEffect]
+  ⟨article3,reviewed2018 reviewInputs article3 `democraticCentralism [`democraticCentralism.normEffect]
     .purpose principal⟩
 def representatives : CheckedSentence.Binding Edition :=
-  ⟨article3,reviewed2018 inputs article3 `representativeOrigin [`representativeOrigin.relationMode]
+  ⟨article3,reviewed2018 reviewInputs article3 `representativeOrigin [`representativeOrigin.relationMode]
     .procedure (procedure true .extraction)⟩
 def accountability : CheckedSentence.Binding Edition :=
-  ⟨article3,reviewed2018 inputs article3 `stateOrganAccountability [`stateOrganAccountability.relationMode]
+  ⟨article3,reviewed2018 reviewInputs article3 `stateOrganAccountability [`stateOrganAccountability.relationMode]
     .procedure (procedure false .extraction)⟩
 def division : CheckedSentence.Binding Edition :=
-  ⟨article3,reviewed2018 inputs article3 `centralLocalDivision [`centralLocalDivision.normEffect]
+  ⟨article3,reviewed2018 reviewInputs article3 `centralLocalDivision [`centralLocalDivision.normEffect]
     .purpose (allocation .extraction)⟩
 
 #guard centralism.describe.isSome
@@ -171,8 +180,8 @@ def division : CheckedSentence.Binding Edition :=
 #guard accountability.describe.isSome
 #guard division.describe.isSome
 
-#guard History.supportedEditions.all fun e => (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
+  let db ← (HistoricalCorpus.registryFor reviewInputs).toOption
   for (owner,isRepresentative) in [(`stateOrganAccountability,false),(`representativeOrigin,true)] do
     let s ← (db.atEdition (article3.key owner) e).toOption
     let row := (← (query s owner).toOption).cursor

@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 宪法第二章：公民身份、平等和人权
 
@@ -153,12 +153,13 @@ import CnLaw.Semantics.Constitution.Tests.Semantics.ScopeEvidence
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivateProperty»
 import CnLaw.Kernel.Syntax.Tree.Predication
-import CnLaw.Semantics.Constitution.History
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Tree.Qualification
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
-import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«033-CitizenshipAndRights»
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 
 namespace SelectedScope33
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Semantics.Constitution
@@ -167,7 +168,7 @@ open CitizenshipAndRights
 private def states : List FactStatus := [.established,.negated,.undetermined]
 
 private def check33 (epoch : Edition) : Option Bool := do
-  let db ← (History.registryFor [article33]).toOption
+  let db ← (HistoricalCorpus.registryFor [article33]).toOption
   let s ← (db.atEdition (article33.key `rightsAndDuties) epoch).toOption
   let region ← (query s `rightsAndDuties.dutyClause).toOption
   let endpoint ← (query s `rightsAndDuties.mandatory).toOption
@@ -179,7 +180,7 @@ private def check33 (epoch : Edition) : Option Bool := do
       if key == `rightsAndDuties.sourcedDuty then a else
       .undetermined) == a)
   return true
-#guard History.supportedEditions.all fun e => check33 e == some true
+#guard HistoricalCorpus.supportedEditions.all fun e => check33 e == some true
 end SelectedScope33
 
 open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests
@@ -198,7 +199,7 @@ private def law : ObjectId := ⟨"cn.constitution.art5.nationalLaw"⟩
 private def constitution : ObjectId := ⟨"cn.constitution.art5.constitution"⟩
 private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites inputs33 article33).getD []
 private def identityFrom33 (articles : List (Article Edition Label Bindings)) (owner field : Lean.Name) (edition : Edition) : Option ObjectId := do
-  let db ← (History.registryFor articles).toOption
+  let db ← (HistoricalCorpus.registryFor articles).toOption
   let s ← (db.atEdition (article33.key owner) edition).toOption
   let hit ← (query s field).toOption
   hit.cursor.objectId.toOption
@@ -210,7 +211,7 @@ private theorem citizenshipStateExact33 : identity33 `defineCitizenship `defineC
 example : identity33 `equalBeforeLaw `equalBeforeLaw.citizenshipCountry .enacted1982 =
     identity33 `defineCitizenship `defineCitizenship.citizenshipState .enacted1982 :=
   citizenshipCountryExact33.trans citizenshipStateExact33.symm
-#guard History.supportedEditions.all fun e => identity33 `equalBeforeLaw `equalBeforeLaw.citizenshipCountry e == some state &&
+#guard HistoricalCorpus.supportedEditions.all fun e => identity33 `equalBeforeLaw `equalBeforeLaw.citizenshipCountry e == some state &&
   identity33 `defineCitizenship `defineCitizenship.citizenshipState e == some state &&
   identityFrom33 inputs33 `equalBeforeLaw `equalBeforeLaw.citizenshipCountry e == some state &&
   identityFrom33 inputs33 `defineCitizenship `defineCitizenship.citizenshipState e == some state
@@ -221,7 +222,7 @@ private def rights := sentences.filter (fun row => row.source.quotation.startsWi
 #guard ((sentences.filter (fun row => row.source.quotation.startsWith "国家")).map (·.source.provision.edition)) == ["2004-03-14","2018-03-11"]
 private def recognition33 (time : Nat) (who nation category : ObjectId) (force : FactStatus)
     (observe : FactRole → FactStatus) : FactStatus := (show Option FactStatus from do
-  let db ← (History.registryFor inputs33).toOption
+  let db ← (HistoricalCorpus.registryFor inputs33).toOption
   let s ← (db.atEdition (article33.key `defineCitizenship) .amended2018).toOption
   let root ← (query s `defineCitizenship).toOption
   let modal ← (query s `defineCitizenship.definitionKind).toOption
@@ -237,7 +238,7 @@ private def recognition33 (time : Nat) (who nation category : ObjectId) (force :
 private def recognition := recognition33 2018 ⟨"case.person"⟩
 #guard recognition state citizen .established (fun _ => .undetermined) == .undetermined
 private def equalityFrame33 (person event : ObjectId) : Option (FactKey ObjectId × FactKey ObjectId) := do
-  let db ← (History.registryFor inputs33).toOption
+  let db ← (HistoricalCorpus.registryFor inputs33).toOption
   let s ← (db.atEdition (article33.key `equalBeforeLaw) .amended2018).toOption
   let root ← (query s `equalBeforeLaw).toOption
   let h ← (query s `equalBeforeLaw.equalityKind).toOption
@@ -253,7 +254,7 @@ private def equalityFrame33 (person event : ObjectId) : Option (FactKey ObjectId
   return (member,⟨s.record.site,h.id,event,.qualifiedRelation person (← h.cursor.objectId.toOption) source.member.identity treatment.identity⟩)
 #guard (equalityFrame33 ⟨"case.person"⟩ ⟨"case.treatment"⟩).isSome
 private def rightsDemand33 {T : Type} (edition : Edition) (event : T) : Option (List (FactKey T)) := do
-  let db ← (History.registryFor inputs33).toOption
+  let db ← (HistoricalCorpus.registryFor inputs33).toOption
   let s ← (db.atEdition (article33.key `respectHumanRights) edition).toOption
   let shared ← (query s `respectHumanRights.protection).toOption
   let rows ← [`respectHumanRights.respect,`respectHumanRights.protect].mapM fun field => do
@@ -294,7 +295,7 @@ private def rightsRows33 (party : ObjectId) (scope : FactStatus)
 open CnLaw.Objects
 
 private def termCheck33 (owner field : Lean.Name) (spelling : String) (exported : Bool) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs33).toOption
+  let db ← (HistoricalCorpus.registryFor inputs33).toOption
   let s ← (db.atEdition (article33.key owner) .amended2018).toOption
   if exported then return ((s.term field).toOption.any (·.spelling == spelling))
   let hit ← (query s field).toOption
@@ -306,7 +307,7 @@ private def termCheck33 (owner field : Lean.Name) (spelling : String) (exported 
 #guard termCheck33 `respectHumanRights `respectHumanRights.humanRightsTerm "人权" true
 -- Independent source operands cannot be swapped or satisfy each other.
 #guard (show Option Bool from do
-  let db ← (History.registryFor inputs33).toOption
+  let db ← (HistoricalCorpus.registryFor inputs33).toOption
   let s ← (db.atEdition (article33.key `defineCitizenship) .amended2018).toOption
   let root ← (query s `defineCitizenship).toOption
   let demand ← (root.locatedConditionDemands (4 : Nat) ⟨"case.binding"⟩).toOption
@@ -335,7 +336,7 @@ private def responsibility (party action : ObjectId) (scope : FactStatus) (evide
 -- has to declare a second table of matching ObjectIds.
 private def prescribedFrame33 (duty : Bool) :
     Option (ObjectId × ObjectId × ObjectId × List ObjectId) := do
-  let db ← (History.registryFor inputs33).toOption
+  let db ← (HistoricalCorpus.registryFor inputs33).toOption
   let s ← (db.atEdition (article33.key `rightsAndDuties) .amended2018).toOption
   let verb := if duty then `rightsAndDuties.perform else `rightsAndDuties.enjoy
   let p ← (← (Static.query s verb).toOption).cursor.predication.toOption
@@ -351,7 +352,7 @@ private def prescribedFrame33 (duty : Bool) :
 private def activity33 (duty : Bool) (scope : FactStatus)
     (subject : ObjectId → FactStatus) (observe : ObjectId → FactStatus) : FactStatus :=
   (do
-    let db ← (History.registryFor inputs33).toOption
+    let db ← (HistoricalCorpus.registryFor inputs33).toOption
     let s ← (db.atEdition (article33.key `rightsAndDuties) .amended2018).toOption
     let holder ← (← (Static.query s `rightsAndDuties.entitledCitizen).toOption).cursor.identity
     let branch := if duty then `rightsAndDuties.dutyClause else `rightsAndDuties.right
@@ -387,7 +388,7 @@ private def prescribedUnder33 (duty : Bool) (scope : FactStatus) (person item in
 private def recognizedPerson : ObjectId := ⟨"case.person"⟩
 private def otherPerson : ObjectId := ⟨"case.other-person"⟩
 private def datedCitizenship (certified : ObjectId) (atTime : Nat) (status : FactStatus) := (show Option FactStatus from do
-  let db ← (History.registryFor inputs33).toOption
+  let db ← (HistoricalCorpus.registryFor inputs33).toOption
   let s ← (db.atEdition (article33.key `defineCitizenship) .amended2018).toOption
   let root ← (query s `defineCitizenship).toOption
   let requested ← (root.locatedConditionDemands (2018 : Nat) recognizedPerson).toOption
@@ -460,7 +461,7 @@ private def humanFacts (second : FactStatus) := (show Option (List (ObjectId × 
 #guard responsibility ⟨"other"⟩ (id33 "protectHumanRights") .established (fun _ => .established) == some .negated
 
 #guard (show Option Bool from do
-  let db ← (History.registryFor inputs33).toOption
+  let db ← (HistoricalCorpus.registryFor inputs33).toOption
   let s ← (db.atEdition (article33.key `respectHumanRights) .amended2018).toOption
   let hit ← (query s `respectHumanRights.humanRight).toOption
   let changed := s.record.tree.rows.zipIdx.map fun (row,i) => if i == hit.id then
@@ -469,7 +470,7 @@ private def humanFacts (second : FactStatus) := (show Option (List (ObjectId × 
   return cert.index.text == s.record.tree.index.text && !validate s s.record.site changed).getD false
 -- Identical default identity does not authorize a different source term.
 #guard (show Option Bool from do
-  let db ← (History.registryFor inputs33).toOption
+  let db ← (HistoricalCorpus.registryFor inputs33).toOption
   let s ← (db.atEdition (article33.key `respectHumanRights) .amended2004).toOption
   let h ← (query s `respectHumanRights.responsibleState).toOption
   let other ← (db.atEdition (article33.key `defineCitizenship) .amended2004).toOption
@@ -504,7 +505,7 @@ private def claimUnder (sourceId : ObjectId) :=
 -- Two actual distinct same-edition uses of the same proper name. No
 -- arbitrary alternative is declared for either source occurrence.
 #guard (show Option Bool from do
-  let db ← (History.registryFor inputs33).toOption
+  let db ← (HistoricalCorpus.registryFor inputs33).toOption
   let s ← (db.atEdition (article33.key `defineCitizenship) .enacted1982).toOption
   let a ← (query s `defineCitizenship.nationalityState).toOption
   let b ← (query s `defineCitizenship.citizenshipState).toOption
@@ -522,7 +523,7 @@ private def claimUnder (sourceId : ObjectId) :=
 -- Compare the independently requested source operand observations with
 -- the same native condition plan, including unknown evidence.
 #guard (show Option Bool from do
-  let db ← (History.registryFor inputs33).toOption
+  let db ← (HistoricalCorpus.registryFor inputs33).toOption
   let s ← (db.atEdition (article33.key `defineCitizenship) .enacted1982).toOption
   let root ← (query s `defineCitizenship).toOption
   let demand ← (root.locatedConditionDemands (0 : Nat) ⟨"case.person"⟩).toOption
@@ -531,8 +532,8 @@ private def claimUnder (sourceId : ObjectId) :=
   let states := [FactStatus.established,.negated,.undetermined]
   return states.all fun a => states.all fun b => demand.evaluate .established [(person,a),(nationality,b)] == a.and b).getD false
 
-#guard (History.registryFor inputs33).toOption.any fun db =>
-  History.supportedEditions.all fun e =>
+#guard (HistoricalCorpus.registryFor inputs33).toOption.any fun db =>
+  HistoricalCorpus.supportedEditions.all fun e =>
     (db.atEdition (article33.key `rightsAndDuties) e).toOption.any fun s =>
       (do
         let holder := (← (Static.query s `rightsAndDuties.entitledCitizen).toOption).cursor

@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 宪法总纲：外国人的合法权益和庇护
 
@@ -149,12 +149,13 @@ end CnLaw.Semantics.Constitution.ForeignPersons
 
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.Tests.Semantics.ScopeEvidence
-import CnLaw.Semantics.Constitution.History
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«032-ForeignPersons»
 import CnLaw.Kernel.Syntax.Tree.Qualification
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 namespace SelectedScope32
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Semantics.Constitution
 open ForeignPersons
@@ -162,7 +163,7 @@ open ForeignPersons
 private def states : List FactStatus := [.established,.negated,.undetermined]
 
 private def check32 (epoch : Edition) : Option Bool := do
-  let db ← (History.registryFor [article32]).toOption
+  let db ← (HistoricalCorpus.registryFor [article32]).toOption
   let s ← (db.atEdition (article32.key `protectAndComply) epoch).toOption
   let region ← (query s `protectAndComply.obligedPersons).toOption
   let endpoint ← (query s `protectAndComply.mandatory).toOption
@@ -187,7 +188,7 @@ private def check32 (epoch : Edition) : Option Bool := do
       if key == `asylum.applicant then c else
       .undetermined) == a.and (b.and c))
   return true
-#guard History.supportedEditions.all fun e => check32 e == some true
+#guard HistoricalCorpus.supportedEditions.all fun e => check32 e == some true
 end SelectedScope32
 
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.LegalModel
@@ -213,21 +214,21 @@ private def sites32 := (HistoricalCorpus.checkedSites articles32 article32).getD
 )).isSome
 
 private def field32 (e : Edition) (owner name : Lean.Name) : Option ObjectId := do
-  let db ← (History.registryFor articles32).toOption
+  let db ← (HistoricalCorpus.registryFor articles32).toOption
   let s ← (db.atEdition (article32.key owner) e).toOption
   let q ← (query s name).toOption
   q.cursor.identity.orElse (fun _ => q.cursor.objectId.toOption)
 private def present32 (e : Edition) (owner name : Lean.Name) : Bool := (show Option Bool from do
-  let db ← (History.registryFor articles32).toOption
+  let db ← (HistoricalCorpus.registryFor articles32).toOption
   let s ← (db.atEdition (article32.key owner) e).toOption
   return (query s name).toOption.isSome).getD false
 private def term32 (e : Edition) (owner name : Lean.Name) : Option (String × String) := do
-  let db ← (History.registryFor articles32).toOption
+  let db ← (HistoricalCorpus.registryFor articles32).toOption
   let s ← (db.atEdition (article32.key owner) e).toOption
   let term ← (s.term name).toOption
   return (term.spelling,s.record.site.source.provision.edition)
 private def damaged32 (e : Edition) (owner name : Lean.Name) : Bool := (show Option Bool from do
-  let db ← (History.registryFor articles32).toOption
+  let db ← (HistoricalCorpus.registryFor articles32).toOption
   let s ← (db.atEdition (article32.key owner) e).toOption
   let q ← (query s name).toOption
   let rows := s.record.tree.rows.zipIdx.map fun (r,i) =>
@@ -236,12 +237,12 @@ private def damaged32 (e : Edition) (owner name : Lean.Name) : Bool := (show Opt
   return tree.index.text == s.record.tree.index.text && !validate s s.record.site rows).getD false
 
 #guard (show Option Bool from do
-  let db ← (History.registryFor articles32).toOption
+  let db ← (HistoricalCorpus.registryFor articles32).toOption
   let s ← (db.atEdition (article32.key `protectAndComply) .amended2018).toOption
   return (← (query s `protectAndComply.protection).toOption).cursor.modality == some .right).getD false
 #guard term32 .enacted1982 `protectAndComply `protectAndComply.foreignPersonTerm == some ("外国人","1982-12-04")
-#guard History.supportedEditions.all fun e => (show Option Bool from do
-  let db ← (History.registryFor articles32).toOption
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
+  let db ← (HistoricalCorpus.registryFor articles32).toOption
   let s ← (db.atEdition (article32.key `asylum) e).toOption
   let applicant := (← (query s `asylum.applicant).toOption).cursor
   let parent ← applicant.parent?
@@ -254,7 +255,7 @@ private def state32 : ObjectId := ⟨"cn-prc"⟩
 private def states32 : List FactStatus := [.established,.negated,.undetermined]
 private def protectedItems32 : List ObjectId := [id32 "protectedRight",id32 "protectedInterest"]
 private def protection32 (e : Edition) (who item : ObjectId) (evidence : ObjectId → FactStatus) : Option FactStatus := do
-  let db ← (History.registryFor articles32).toOption
+  let db ← (HistoricalCorpus.registryFor articles32).toOption
   let s ← (db.atEdition (article32.key `protectAndComply) e).toOption
   let root ← (query s `protectAndComply.protection).toOption
   let verb := (← (query s `protectAndComply.protect).toOption).cursor
@@ -292,7 +293,7 @@ private def protection32 (e : Edition) (who item : ObjectId) (evidence : ObjectI
   some ((scope.and loc).and (identity.and lawful))
 
 private def compliance32 (e : Edition) (law : ObjectId) (ev : ObjectId → FactStatus) : Option FactStatus := do
-  let db ← (History.registryFor articles32).toOption
+  let db ← (HistoricalCorpus.registryFor articles32).toOption
   let s ← (db.atEdition (article32.key `protectAndComply) e).toOption
   let subject ← (query s `protectAndComply.obligedPersons).toOption
   let verb := (← (query s `protectAndComply.obey).toOption).cursor
@@ -314,8 +315,8 @@ private def compliance32 (e : Edition) (law : ObjectId) (ev : ObjectId → FactS
 private def law32 := field32 .amended2018 `protectAndComply `protectAndComply.complianceLaw
 #guard law32.any fun law => compliance32 .amended2018 law (fun key => if key == id32 "lawfulItem" then .negated else .established) == some .established
 #guard law32.any fun law => compliance32 .amended2018 law (fun key => if key == id32 "withinChina" then .undetermined else .established) == some .undetermined
-#guard History.supportedEditions.all fun e => (show Option Bool from do
-  let db ← (History.registryFor articles32).toOption
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
+  let db ← (HistoricalCorpus.registryFor articles32).toOption
   let s ← (db.atEdition (article32.key `protectAndComply) e).toOption
   let verb := (← (query s `protectAndComply.obey).toOption).cursor
   let p ← verb.predication.toOption
@@ -324,7 +325,7 @@ private def law32 := field32 .amended2018 `protectAndComply `protectAndComply.co
     member.head.objectId.toOption == law32 && p.subject.node.row.grammar.dependency == some .nsubj).getD false
 
 private def asylum32 (e : Edition) (actor : ObjectId) (force : FactStatus) (ev : ObjectId → FactStatus) : Option FactStatus := do
-  let db ← (History.registryFor articles32).toOption
+  let db ← (HistoricalCorpus.registryFor articles32).toOption
   let s ← (db.atEdition (article32.key `asylum) e).toOption
   let root ← (query s `asylum.applicants).toOption
   let state := (← (query s `asylum.state).toOption).cursor
@@ -348,7 +349,7 @@ private def requestOne32 : ObjectId := ⟨"case.request-one"⟩
 private def requestTwo32 : ObjectId := ⟨"case.request-two"⟩
 private def linkedRequest32 (motivatedRequest effectiveGrant : ObjectId)
     (grant : FactStatus := .established) : Option (FactStatus × FactStatus) := do
-  let db ← (History.registryFor articles32).toOption
+  let db ← (HistoricalCorpus.registryFor articles32).toOption
   let s ← (db.atEdition (article32.key `asylum) .amended2018).toOption
   let root ← (query s `asylum.applicants).toOption
   let (plan,inputs) ← root.conditionInputs.toOption
@@ -399,7 +400,7 @@ private def duty32 (holder law : ObjectId) (inside : FactStatus) :=
 
 -- Independent performance evidence, keyed to the selected target occurrence.
 private def observedProtection32 (item : ObjectId) : Option FactStatus := do
-  let db ← (History.registryFor articles32).toOption
+  let db ← (HistoricalCorpus.registryFor articles32).toOption
   let s ← (db.atEdition (article32.key `protectAndComply) .amended2018).toOption
   let verb := (← (query s `protectAndComply.protect).toOption).cursor
   let frame ← verb.predication.toOption
@@ -418,7 +419,7 @@ private def observedProtection32 (item : ObjectId) : Option FactStatus := do
 #guard observedProtection32 (id32 "protectedInterest") == some .undetermined
 #guard observedProtection32 (id32 "rightToAsylum") == some .negated
 private def observedCompliance32 (holder : ObjectId) (status : FactStatus) : Option FactStatus := do
-  let db ← (History.registryFor articles32).toOption
+  let db ← (HistoricalCorpus.registryFor articles32).toOption
   let s ← (db.atEdition (article32.key `protectAndComply) .amended2018).toOption
   let verb := (← (query s `protectAndComply.obey).toOption).cursor
   let frame ← verb.predication.toOption
@@ -437,7 +438,7 @@ private def observedCompliance32 (holder : ObjectId) (status : FactStatus) : Opt
 -- Old #37: same 81-state result already passes; explicitly retain the old
 -- source default-conjunction boundary (no authored competing group).
 #guard (show Option Bool from do
-  let db ← (History.registryFor articles32).toOption
+  let db ← (HistoricalCorpus.registryFor articles32).toOption
   let s ← (db.atEdition (article32.key `protectAndComply) .amended2018).toOption
   let root ← (query s `protectAndComply.protection).toOption
   let plan ← (interpret root).toOption
@@ -448,8 +449,8 @@ private def observedCompliance32 (holder : ObjectId) (status : FactStatus) : Opt
 
 -- Old #38: all six editions must preserve the actual qualified subject and
 -- qualified national-law object (not only the modal and grammatical role).
-#guard History.supportedEditions.all fun e => (show Option Bool from do
-  let db ← (History.registryFor articles32).toOption
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
+  let db ← (HistoricalCorpus.registryFor articles32).toOption
   let s ← (db.atEdition (article32.key `protectAndComply) e).toOption
   let verb := (← (query s `protectAndComply.obey).toOption).cursor
   let p ← verb.predication.toOption

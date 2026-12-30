@@ -1,9 +1,11 @@
 -- @audit-tag source-lineage
-import CnLaw.Semantics.Constitution.History
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 import CnLaw.Kernel.Syntax.Tree.Continuity
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 
 open CnLaw CnLaw.LegalModel CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Semantics.Constitution
 
@@ -166,7 +168,7 @@ private def pin (id : ProvisionId) (e : Edition) : Option Site := do
 
 private def archive (articles : List Input) (declared : ProvisionId → Edition → Option Site := pin) : Option (Registry Edition) := do
   let corpus := fun id ref => do
-    let e ← History.supportedEditions.find? (fun e => editionFamily.reference? e == some ref)
+    let e ← HistoricalCorpus.supportedEditions.find? (fun e => editionFamily.reference? e == some ref)
     pin id e
   (registry editionFamily.reference? corpus declared articles).toOption
 
@@ -174,7 +176,7 @@ private def checks : Option Bool := do
   let inputs := [relocationIndexFixture,renumberedFixture,secondOrigin,successorFixture]
   let db ← archive inputs
   for a in inputs do let _ ← (a.auditHistory db).toOption; pure ()
-  for e in History.supportedEditions do
+  for e in HistoricalCorpus.supportedEditions do
     for (id,owner,term) in [(same,`sameWords,`fixtureLegalSystem),(moved,`renumberedWords,`renumberedTerm)] do
       let s ← (db.atEdition id e).toOption
       let site ← pin id e
@@ -359,7 +361,7 @@ namespace SentenceSourceCoordinates
 open CnLaw.Semantics.Constitution.EthnicRelations
 
 private def coordinates : Option Bool := do
-  let db ← (History.registryFor [article4]).toOption
+  let db ← (HistoricalCorpus.registryFor [article4]).toOption
   let selected ← (db.atEdition (article4.key `protectionAndRelations) .amended2018).toOption
   let positions ← selected.locations.toOption
   let address ← LawSource.ArticlePosition.parse? "1[2]"
@@ -369,7 +371,7 @@ private def coordinates : Option Bool := do
     ((LawSource.ArticlePosition.parse? "1.2").bind positions.source?).isNone)
   let first :: other :: rest := article4.sentences | none
   let duplicate := {article4 with sentences := first :: {other with owner := first.owner} :: rest}
-  return !(History.registryFor [duplicate]).isOk
+  return !(HistoricalCorpus.registryFor [duplicate]).isOk
 #guard coordinates == some true
 
 end SentenceSourceCoordinates

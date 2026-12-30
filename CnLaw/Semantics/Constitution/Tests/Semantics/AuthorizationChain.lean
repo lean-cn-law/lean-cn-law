@@ -5,6 +5,9 @@ import CnLaw.Semantics.Constitution.StateInstitutions.Presidency.DecisionQueries
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«079-PresidentialElection»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitutional.Legislation.Promulgation
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 
 /-! Synthetic exercises of the sourced model; not evidence of actual holding or decisions. -/
 namespace CnLaw.AuthorizationChecks
@@ -26,7 +29,7 @@ private def credential (_ : Bool) (_ : ObjectId)
 
 open CnLaw.Syntax.Static GeneralPrinciple RuleOfLaw CongressStatus LegislativePower PresidentialElection
 
-private def signingSources := History.registryFor [article1,article2,article5,article57,article58,article79,article80]
+private def signingSources := HistoricalCorpus.registryFor [article1,article2,article5,article57,article58,article79,article80]
 
 private def signingAuthority {Instant Instrument : Type}
     (sourceInForce : SourceText → Instant → FactStatus)

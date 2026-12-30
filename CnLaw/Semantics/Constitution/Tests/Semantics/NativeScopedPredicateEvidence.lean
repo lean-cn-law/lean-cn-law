@@ -12,7 +12,6 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«017-CollectiveEnte
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«014-EconomicDevelopment»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«019-Education»
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
-import CnLaw.Semantics.Constitution.History
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«008-CollectiveEconomy»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«021-HealthAndSports»
@@ -30,7 +29,7 @@ open CnLaw.Semantics.Constitution.Tests.Sources CnLaw.Semantics.Constitution.Eco
 private def inputs := [article1,article4,article6,article7,article14,article15,article16,article17,article19]
 private def newer (e : Edition) := ![Edition.enacted1982,.amended1988].contains e
 private def actual17 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article17.key `democraticGovernance) e).toOption
   let verbs ← [`democraticGovernance.manage, `democraticGovernance.elect,
     `democraticGovernance.remove, `democraticGovernance.decisionAction].mapM fun name =>
@@ -84,10 +83,10 @@ private def actual17 (e : Edition) : Bool := (show Option Bool from do
     guard ((elect.predicateContentFor (some `personnelOnly)).toOption.isNone &&
       (decision.predicateContentFor (some `personnelOnly)).toOption.isNone)
   return true).getD false
-#guard History.supportedEditions.all actual17
+#guard HistoricalCorpus.supportedEditions.all actual17
 
 private def actual15 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article15.key `establishSystem) e).toOption
   let verb := (← (query s `establishSystem.implement).toOption).cursor
   let frame ← (verb.predicationFor none).toOption
@@ -95,7 +94,7 @@ private def actual15 (e : Edition) : Bool := (show Option Bool from do
     (verb.predicationFor (some `personnelOnly)).toOption.isNone)
   let targets ← frame.targets.toOption
   return !targets.isEmpty).getD false
-#guard History.supportedEditions.all actual15
+#guard HistoricalCorpus.supportedEditions.all actual15
 #guard (HistoricalCorpus.checkedSites inputs article15).any (·.length == 18)
 #guard (HistoricalCorpus.checkedSites inputs article17).any (·.length == 12)
 
@@ -104,7 +103,7 @@ private def actual15 (e : Edition) : Bool := (show Option Bool from do
 -- predicate, not an omitted object or a participant of the matrix verb.
 private def obj19 (name : String) : ObjectId := ⟨"cn.constitution.art19." ++ name⟩
 private def actual19 (e : Edition) (value : FactStatus) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article19.key `promotePutonghua) e).toOption
   let verb := (← (query s `promotePutonghua.promote).toOption).cursor
   let p ← verb.predication.toOption
@@ -125,12 +124,12 @@ private def actual19 (e : Edition) (value : FactStatus) : Bool := (show Option B
   guard (forged.index.text == s.record.tree.index.text && !validate s s.record.site rows &&
     demand.read [(wrong,.established)] == .undetermined)
   return (← demand.participationReport .established [(demand,value)]).observed == value).getD false
-#guard History.supportedEditions.all fun e => [FactStatus.established,.negated,.undetermined].all (actual19 e)
+#guard HistoricalCorpus.supportedEditions.all fun e => [FactStatus.established,.negated,.undetermined].all (actual19 e)
 
 -- Bare lexical .acl remains the selected verb; it has no invented arguments,
 -- modifiers or obliques. A different spelling cannot substitute the source.
 private def bare14 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article14.key `developProductivity) e).toOption
   let c := (← (query s `developProductivity.enterpriseOperations).toOption).cursor
   let [p] ← c.relativePredications.toOption | none
@@ -153,7 +152,7 @@ private def bare14 (e : Edition) : Bool := (show Option Bool from do
   let bad ← (changed.atEdition (article14.key `developProductivity) e).toOption
   let badParent ← Cursor.at? bad parent.id
   return badParent.relativePredications.toOption.isNone).getD false
-#guard History.supportedEditions.all bare14
+#guard HistoricalCorpus.supportedEditions.all bare14
 end NativeChoiceScopeEvidence
 
 namespace CnLaw.StaticActualNestedNominal
@@ -166,7 +165,7 @@ private def inputs := [article1,article2,article4,article6,article8,article17,ar
 private def cases := [FactStatus.established,.undetermined,.negated]
 private def state : ObjectId := ⟨"cn-prc"⟩
 private def checks19 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article19.key `developEducation) e).toOption
   let get := fun name => (query s name).toOption.map Hit.cursor
   let expansion ← get `developEducation.expansion
@@ -198,9 +197,9 @@ private def checks19 (e : Edition) : Bool := (show Option Bool from do
         let b ← other.qualifiedParticipationReport .established state obs
         guard (a.observed == status && b.observed == .established)
   return true).getD false
-#guard History.supportedEditions.all checks19
+#guard HistoricalCorpus.supportedEditions.all checks19
 private def checks21 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article21.key `promotePublicHealth) e).toOption
   let get := fun name => (query s name).toOption.map Hit.cursor
   let services ← get `promotePublicHealth.developServices
@@ -234,7 +233,7 @@ private def checks21 (e : Edition) : Bool := (show Option Bool from do
           let report ← check.qualifiedParticipationReport .established state obs
           guard (report.observed == (if check == key then status else .established))
   return true).getD false
-#guard History.supportedEditions.all checks21
+#guard HistoricalCorpus.supportedEditions.all checks21
 #guard (HistoricalCorpus.checkedSites inputs article19).any (·.length == 30)
 #guard (HistoricalCorpus.checkedSites inputs article21).any (·.length == 12)
 end CnLaw.StaticActualNestedNominal

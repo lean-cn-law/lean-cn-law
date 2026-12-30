@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 审计机关的对象、领导与独立监督
 
@@ -158,6 +158,9 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«086-StateCouncilOr
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«091-StateCouncilAudit»
 import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLawNational.N.Constitution.S001.Part002
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 
 namespace VerifiedScope91
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
@@ -174,7 +177,7 @@ private def inputs := [
   StateCouncilIdentity.article85,
   StateCouncilOrganization.article86,
   StateCouncilAudit.article91]
-private def registry := (History.registryFor inputs).toOption
+private def registry := (HistoricalCorpus.registryFor inputs).toOption
 private def rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article91] article91).getD []
 private def reference := CnLawNational.N.Constitution.S001.i_194.rules ++ CnLawNational.N.Constitution.S001.i_195.rules
 #guard rows.length == 12 && (rows.map (·.source.provision.edition)).eraseDups.length == 6
@@ -276,13 +279,13 @@ private def interferenceBar91 (subject behavior : ObjectId) : Bool :=
 #guard exerciseGeometry91 .amended2018 ==
   some (auditType,(⟨"cn-state-council"⟩ : ObjectId),(⟨"cn.office.premier"⟩ : ObjectId),(⟨"cn.constitution.art91.oversight"⟩ : ObjectId),(⟨"cn.constitution.art5.nationalLaw"⟩ : ObjectId))
 
-#guard History.supportedEditions.all fun edition =>
+#guard HistoricalCorpus.supportedEditions.all fun edition =>
   exerciseGeometry91 edition ==
     some (auditType,(⟨"cn-state-council"⟩ : ObjectId),(⟨"cn.office.premier"⟩ : ObjectId),(⟨"cn.constitution.art91.oversight"⟩ : ObjectId),(⟨"cn.constitution.art5.nationalLaw"⟩ : ObjectId)) &&
   interferenceGeometry91 edition ==
     some ([(⟨"cn.constitution.art91.otherAdministrativeOrgan"⟩ : ObjectId),(⟨"cn.constitution.art91.association"⟩ : ObjectId),(⟨"cn.constitution.art91.individual"⟩ : ObjectId)],
       (⟨"cn.constitution.art91.interference"⟩ : ObjectId))
-#guard History.supportedEditions.all fun edition =>
+#guard HistoricalCorpus.supportedEditions.all fun edition =>
         covers edition auditType (⟨"cn.constitution.art91.departments"⟩ : ObjectId) (⟨"cn.constitution.art91.fiscal"⟩ : ObjectId) &&
         covers edition auditType (⟨"cn.constitution.art91.localGovernments"⟩ : ObjectId) (⟨"cn.constitution.art91.fiscal"⟩ : ObjectId) &&
         covers edition auditType (⟨"cn.constitution.art91.fiscalInstitutions"⟩ : ObjectId) (⟨"cn.constitution.art91.financial"⟩ : ObjectId) &&

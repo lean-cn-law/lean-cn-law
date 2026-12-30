@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 主席、副主席继续行权的终点
 
@@ -62,6 +62,9 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«079-PresidentialEl
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«083-PresidentialContinuance»
 import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLawNational.N.Constitution.S001.Part002
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 
 namespace DelegationTest83
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
@@ -75,7 +78,7 @@ private def inputs := [
   StateInstitution.article62,
   PresidentialElection.article79,
   PresidentialContinuance.article83]
-private def registry := (History.registryFor inputs).toOption
+private def registry := (HistoricalCorpus.registryFor inputs).toOption
 private def npc : ObjectRef := .object ⟨"cn-npc"⟩
 private def rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article83] article83).getD []
 private def reference := CnLawNational.N.Constitution.S001.i_171.rules
@@ -124,7 +127,7 @@ private def continuity83 (edition : Edition) (office outgoing transition : Objec
     (fun candidate => entered transition candidate office asOf action)
   return (holding outgoing office asOf).and ended.not
 
-#guard History.supportedEditions.all fun edition =>
+#guard HistoricalCorpus.supportedEditions.all fun edition =>
   transfer edition == some ([⟨"cn.office.president"⟩,⟨"cn.office.vicePresident"⟩],npc,
     ⟨"cn.constitution.art83.nextTerm"⟩,⟨"cn.action.elect"⟩,⟨"cn.constitution.art83.inaugurate"⟩)
 

@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 
 /-!
 # 全国人大修宪提议与表决
@@ -133,7 +133,7 @@ import CnLaw.Kernel.Syntax.Tree.Grant
 import CnLaw.Kernel.Syntax.Tree.Competition
 import CnLaw.Semantics.Constitutional.Organization.Authority
 import CnLaw.Kernel.Syntax.Tree.Powers
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLawNational.N.Constitution.S001.Part002
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
@@ -143,6 +143,8 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«059-CongressComposition»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«064-CongressVoting»
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 
 namespace CnLaw.Semantics.Constitution.Tests.VotingContract064
 open CnLaw CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.LegalModel CnLaw.VotingThreshold
@@ -460,7 +462,7 @@ example (a b : Act64) (day : Nat) (ha : a.occursAt day) (hb : b.occursAt day) :
 -- The selected numeric data requires only this provision, not the cross-law registry.
 -- Source and edition selection remain the same production functions.
 private def selectedRatio64 (owner field : Lean.Name) : Option RatioThreshold := do
-  let db ← (CnLaw.Semantics.Constitution.History.registryFor [article64]).toOption
+  let db ← (CnLaw.Semantics.Constitution.HistoricalCorpus.registryFor [article64]).toOption
   let s ← (db.atEdition (article64.key owner) .amended2018).toOption
   let h ← (query s (owner ++ field)).toOption
   let v ← h.cursor.threshold.toOption
@@ -474,7 +476,7 @@ private theorem approvalThreshold64_eq :
 private theorem ordinaryThreshold64_eq :
     selectedRatio64 `ordinaryMotion `adoptionFrame = some strictHalf := by decide +kernel
 example : selectedRatio64 `ordinaryMotion `proposalFrame = none := by decide +kernel
-example : (CnLaw.Semantics.Constitution.History.registryFor [article64, article64]).toOption.isNone := by decide +kernel
+example : (CnLaw.Semantics.Constitution.HistoricalCorpus.registryFor [article64, article64]).toOption.isNone := by decide +kernel
 example : article64.key `amendment ≠ article64.key `ordinaryMotion := by decide +kernel
 
 example (signed total : Nat) :

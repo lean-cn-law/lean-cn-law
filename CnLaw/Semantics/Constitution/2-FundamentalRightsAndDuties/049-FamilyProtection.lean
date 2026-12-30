@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 婚姻家庭保护及家庭成员的义务
 
@@ -154,7 +154,6 @@ end CnLaw.Semantics.Constitution.FamilyProtection
 
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.Tests.Semantics.ScopeEvidence
-import CnLaw.Semantics.Constitution.History
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Tree.Qualification
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
@@ -165,6 +164,8 @@ import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«048-Equal
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«049-FamilyProtection»
 import CnLawNational.N.Constitution.S001.Part001
 
+open CnLaw.Semantics.Constitution.Tests.Sources
+
 namespace SelectedScope49
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Semantics.Constitution
 open FamilyProtection
@@ -172,7 +173,7 @@ open FamilyProtection
 private def states : List FactStatus := [.established,.negated,.undetermined]
 
 private def check49 (epoch : Edition) : Option Bool := do
-  let db ← (History.registryFor [article49]).toOption
+  let db ← (HistoricalCorpus.registryFor [article49]).toOption
   let s ← (db.atEdition (article49.key `spousalPlanning) epoch).toOption
   let region ← (query s `spousalPlanning).toOption
   let endpoint ← (query s `spousalPlanning.planningDuty).toOption
@@ -234,7 +235,7 @@ private def check49 (epoch : Edition) : Option Bool := do
       { row with names := `familyCare.raising :: row.names } else row
   guard (duplicate.map (·.shape) == s.record.tree.rows.map (·.shape) && (prepare duplicate).isNone)
   return true
-#guard History.supportedEditions.all fun e => check49 e == some true
+#guard HistoricalCorpus.supportedEditions.all fun e => check49 e == some true
 end SelectedScope49
 
 open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests
@@ -269,7 +270,7 @@ open CnLawNational.N.Constitution.S001
 )).isSome
 
 private def national49 := i_113.rules ++ i_114.rules ++ i_115.rules ++ i_116.rules
-#guard History.supportedEditions.all fun e =>
+#guard HistoricalCorpus.supportedEditions.all fun e =>
   ScopeEvidence.modalities article49 e
     [(`protectFamily,[`protection]),(`spousalPlanning,[`planningDuty]),
      (`familyCare,[`raiseDuty,`supportDuty]),(`familyProhibitions,[`disruptBan,`abuseBan])] ==
@@ -285,7 +286,7 @@ private def statuses49 : List FactStatus := [.established,.undetermined,.negated
 private def state49 (org : ObjectId) := known49 (org == (state))
 private def protected49 := [id49 "marriage",id49 "family",id49 "mother",child46]
 private def familyDemands49 (edition : Edition) (event : ObjectId) : Option (List (FactKey ObjectId)) := do
-  let db ← (History.registryFor inputs49).toOption
+  let db ← (HistoricalCorpus.registryFor inputs49).toOption
   let s ← (db.atEdition (article49.key `protectFamily) edition).toOption
   let h ← (query s `protectFamily.protection).toOption
   let p ← h.cursor.predication.toOption
@@ -302,7 +303,7 @@ private def familyDemands49 (edition : Edition) (event : ObjectId) : Option (Lis
     return evidence.target.identity
   guard (actual == protected49)
   return keys
-#guard History.supportedEditions.all fun e => (familyDemands49 e event49).isSome
+#guard HistoricalCorpus.supportedEditions.all fun e => (familyDemands49 e event49).isSome
 private def nativeFamily49 (event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
     (observed : ObjectId → ObjectId → ObjectId → FactStatus) : Option (List (Option ObjectId × FactStatus × FactStatus)) := do
   let keys ← familyDemands49 .enacted1982 event
@@ -324,7 +325,7 @@ private def nativeFamily49 (event : ObjectId) (scope : FactStatus) (actor : Obje
       (·.all fun r => r.2.2 == .undetermined)
 
 private def planningSource49 (edition : Edition) : Option (ObjectId × ObjectId × ObjectId × Nat) := do
-  let db ← (History.registryFor inputs49).toOption
+  let db ← (HistoricalCorpus.registryFor inputs49).toOption
   let s ← (db.atEdition (article49.key `spousalPlanning) edition).toOption
   let root ← (query s `spousalPlanning).toOption
   let act ← (query s `spousalPlanning.practice).toOption
@@ -343,9 +344,9 @@ private def planningSource49 (edition : Edition) : Option (ObjectId × ObjectId 
   guard (frame.position.kind == .duty && frame.subject.isNone && count.cursor.node.row.grammar.dependency == some .nummod &&
     frame.position.holder.node.start ≤ count.id && count.id ≤ frame.position.holder.id)
   return (← act.cursor.identity,← target.objectId.toOption,← party.objectId.toOption,n)
-#guard History.supportedEditions.all fun e => planningSource49 e == some (id49 "practice",policy25,id49 "spouses",2)
+#guard HistoricalCorpus.supportedEditions.all fun e => planningSource49 e == some (id49 "practice",policy25,id49 "spouses",2)
 #guard id49 "practice" != promote25
-#guard History.supportedEditions.all fun e => ScopeEvidence.modalities article25 e [(`populationPolicy,[`modality])] == some [.purpose] &&
+#guard HistoricalCorpus.supportedEditions.all fun e => ScopeEvidence.modalities article25 e [(`populationPolicy,[`modality])] == some [.purpose] &&
   (planningSource49 e).isSome
 private def planningAt49 (event first second : ObjectId) (scope : FactStatus)
     (relation : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
@@ -355,7 +356,7 @@ private def planningAt49 (event first second : ObjectId) (scope : FactStatus)
     let plan ← ScopeEvidence.conditions article49 `spousalPlanning `spousalPlanning
     let due ← ScopeEvidence.observe plan scope [(`spousalPlanning.spouses,
       if [first,second].eraseDups.length == count then relation event party first second else .negated)]
-    let db ← (History.registryFor inputs49).toOption
+    let db ← (HistoricalCorpus.registryFor inputs49).toOption
     let selected ← (db.atEdition (article49.key `spousalPlanning) .amended2018).toOption
     let root ← (query selected `spousalPlanning).toOption
     let act ← (query selected `spousalPlanning.practice).toOption
@@ -371,7 +372,7 @@ private def planningAt49 (event first second : ObjectId) (scope : FactStatus)
 -- obligations. Kinship orientation selects the child in the case, not
 -- a copied author list of actions or invented legal object.
 private def careContents49 (support : Bool) : Option (List ObjectId) := do
-  let db ← (History.registryFor inputs49).toOption
+  let db ← (HistoricalCorpus.registryFor inputs49).toOption
   let s ← (db.atEdition (article49.key `familyCare) .amended2018).toOption
   let name := if support then `familyCare.supporting else `familyCare.raising
   let root ← (query s name).toOption
@@ -397,7 +398,7 @@ private def relativeCare49 (support : Bool) (event actor recipient : ObjectId) (
     let key := if support then `familyCare.supporting else `familyCare.raising
     let age := if support then `familyCare.adult else `familyCare.minor
     let person := if support then `familyCare.adultChild else `familyCare.child
-    let db ← (History.registryFor [article49]).toOption
+    let db ← (HistoricalCorpus.registryFor [article49]).toOption
     let s ← (db.atEdition (article49.key `familyCare) .amended2018).toOption
     let hit ← (Static.query s key).toOption
     let plan ← (Static.interpret hit).toOption
@@ -406,7 +407,7 @@ private def relativeCare49 (support : Bool) (event actor recipient : ObjectId) (
       hit.node.start ≤ criterion.id && criterion.id < hit.id)
     let due ← ScopeEvidence.observe plan scope
       [(age,qualify event child (← criterion.identity)),(person,relation event parent child)]
-    let db ← (History.registryFor inputs49).toOption
+    let db ← (HistoricalCorpus.registryFor inputs49).toOption
     let selected ← (db.atEdition (article49.key `familyCare) .amended2018).toOption
     let root ← (query selected key).toOption
     let [position] ← root.cursor.ascriptions | none
@@ -453,7 +454,7 @@ private def care49 (e actor step recipient : ObjectId) :=
   known49 (e == event49 && ((actor == one49 && step == (id49 "nurture") && recipient == two49) ||
     (actor == two49 && step == (id49 "assist") && recipient == one49)))
 #guard (show Option Bool from do
-  let db ← (History.registryFor inputs49).toOption
+  let db ← (HistoricalCorpus.registryFor inputs49).toOption
   let s ← (db.atEdition (article49.key `familyCare) .amended2018).toOption
   let minor ← (query s `familyCare.minor).toOption
   let adult ← (query s `familyCare.adult).toOption
@@ -492,7 +493,7 @@ private structure FamilyBanCase49 where
 private def familyBanAt49 (action event actor target : ObjectId) (scope : FactStatus)
     (observed : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) : List (ObjectId × FactStatus) :=
   ((do
-    let db ← (History.registryFor inputs49).toOption
+    let db ← (HistoricalCorpus.registryFor inputs49).toOption
     let s ← (db.atEdition (article49.key `familyProhibitions) .enacted1982).toOption
     let fields := [`familyProhibitions.disrupt,`familyProhibitions.abuse]
     let frames ← fields.mapM fun name => do
@@ -526,7 +527,7 @@ private def harm49 (e actor act target group : ObjectId) :=
 -- The modality must still govern the corresponding verb and object in
 -- the instantiated sentence. These two fields have the same Lean type.
 private def banGeometry49 (edition : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs49).toOption
+  let db ← (HistoricalCorpus.registryFor inputs49).toOption
   let s ← (db.atEdition (article49.key `familyProhibitions) edition).toOption
   let a ← (query s `familyProhibitions.disrupt).toOption
   let b ← (query s `familyProhibitions.abuse).toOption
@@ -543,9 +544,9 @@ private def banGeometry49 (edition : Edition) : Bool := (show Option Bool from d
     (targets1.mapM fun t => t.head.objectId.toOption) == some [id49 "marriageFreedom"] &&
     (targets2.mapM fun t => t.head.objectId.toOption) == some [id49 "elderly",woman48,child46] &&
     site1.spelling == "禁止破坏婚姻自由" && site2.spelling == "禁止虐待老人、妇女和儿童").getD false
-#guard History.supportedEditions.all banGeometry49
+#guard HistoricalCorpus.supportedEditions.all banGeometry49
 #guard (show Option Bool from do
-  let db ← (History.registryFor inputs49).toOption
+  let db ← (HistoricalCorpus.registryFor inputs49).toOption
   let s ← (db.atEdition (article49.key `familyProhibitions) .enacted1982).toOption
   let b ← (query s `familyProhibitions.abuse).toOption
   let second ← b.cursor.predicateContentFor none |>.toOption

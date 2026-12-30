@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-! # 地方人大常委会组成、负责与任职限制 -/
 namespace CnLaw.Semantics.Constitution.LocalCommitteeComposition
 open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
@@ -162,11 +162,13 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«095-LocalInstituti
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«096-LocalCongressStatus»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«101-LocalPersonnel»
 
+open CnLaw.Semantics.Constitution.Tests.Sources
+
 namespace CheckOrg103
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
 open Tests.InstitutionEvidence LocalCommitteeComposition
 open CnLawNational.N.Constitution.S001
-private def registry103 := (History.registryFor [StateInstitution.article62,StateInstitution.article63,GeneralPrinciple.article2,GeneralPrinciple.article3,StandingCommitteeComposition.article65,StandingCommitteeLeadership.article68,StandingCommitteeAccountability.article69,ProposalRights.article72,LocalInstitutions.article95,LocalCongressStatus.article96,LocalPersonnel.article101,LocalCommitteeComposition.article103]).toOption
+private def registry103 := (HistoricalCorpus.registryFor [StateInstitution.article62,StateInstitution.article63,GeneralPrinciple.article2,GeneralPrinciple.article3,StandingCommitteeComposition.article65,StandingCommitteeLeadership.article68,StandingCommitteeAccountability.article69,ProposalRights.article72,LocalInstitutions.article95,LocalCongressStatus.article96,LocalPersonnel.article101,LocalCommitteeComposition.article103]).toOption
 #guard Id.run do
   let some rows := CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article103] article103 | return false
   return rows.length == 18 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
@@ -193,7 +195,7 @@ private def seats103 (e : Edition) : Option Bool := do
       ⟨"cn.office.localCommittee.viceChair"⟩,⟨"cn.office.localCommittee.member"⟩] &&
     (chair.role .nummod).isNone && several vice && several ordinary && vice.id != ordinary.id
 
-#guard History.supportedEditions.all fun e => seats103 e == some true
+#guard HistoricalCorpus.supportedEditions.all fun e => seats103 e == some true
 private def duties103? (edition : CnLaw.Semantics.Constitution.Edition) :
     Option (ObjectId × ObjectRef × ObjectId × ObjectId × List ObjectId) := do
 
@@ -208,7 +210,7 @@ private def duties103? (edition : CnLaw.Semantics.Constitution.Edition) :
     p.distributed.map (·.id) == [shared.id] && ((← a.predicate.parent?).role .obj).isNone)
   return (← idAt a.subject,← refAt recipient,← idAt (← qualifier recipient .nmod),
     ← idAt p.object,[← idAt a.predicate,← idAt p.predicate])
-#guard History.supportedEditions.all fun e =>
+#guard HistoricalCorpus.supportedEditions.all fun e =>
   duties103? e == some (⟨"cn.organ.localCongress.standingCommittee"⟩,(.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩ : ObjectRef),⟨"cn.relation.sameLevel"⟩,
     ⟨"cn.constitution.art68.committeeWork"⟩,[⟨"cn.constitution.art69.responsibility"⟩,⟨"cn.constitution.art69.report"⟩])
 #guard seats103 .amended2018 == some true
@@ -242,7 +244,7 @@ private def electionGeometry103 (edition : CnLaw.Semantics.Constitution.Edition)
     ← idAt election.predicate,← removal.modality,← idAt removal.predicate,← idAt (← qualifier owner .nmod),
     ← refAt owner,← idAt committee,← idAt election.object)
 
-#guard History.supportedEditions.all fun e =>
+#guard HistoricalCorpus.supportedEditions.all fun e =>
   electionGeometry103 e == some ((.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩ : ObjectRef),⟨"relation.rank.atLeast"⟩,⟨"cn.rank.local.county"⟩,
     ⟨"cn.action.elect"⟩,.power,⟨"cn.action.remove"⟩,⟨"cn.relation.sameLevel"⟩,(.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩ : ObjectRef),
     ⟨"cn.organ.localCongress.standingCommittee"⟩,⟨"cn.constitution.art72.committeeMember"⟩)

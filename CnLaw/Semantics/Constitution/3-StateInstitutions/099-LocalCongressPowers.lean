@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-! # 地方人大的职权、层级与民族乡措施 -/
 namespace CnLaw.Semantics.Constitution.LocalCongressPowers
 open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
@@ -205,6 +205,9 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«112-AutonomousOrga
 import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLawNational.N.Constitution.S001.Part002
 import CnLaw.Kernel.Syntax.Tree.Predication
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 
 namespace AssemblyTest99
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
@@ -229,7 +232,7 @@ private def inputs := [
   LocalCongressStatus.article96,
   LocalCongressPowers.article99,
   StateInstitution.article112]
-private def registry := (History.registryFor inputs).toOption
+private def registry := (HistoricalCorpus.registryFor inputs).toOption
 open CnLawNational.N.Constitution.S001
 
 #guard Id.run do
@@ -249,7 +252,7 @@ private def namedGroup {db : Registry Edition} {k : ProvisionId} (s : Selected d
   let group ← (← loc s name).coordination
   group.members.mapM idAt
 
-#guard History.supportedEditions.all fun e => (show Option Bool from do
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
   let s ← ((← registry).atEdition (article99.key `localGuarantee) e).toOption
   let resolutions ← namedGroup s `localGuarantee.resolutionActs
   let plans ← namedGroup s `localGuarantee.planningActs
@@ -287,7 +290,7 @@ private def namedGroup {db : Registry Edition} {k : ProvisionId} (s : Selected d
       accepts ⟨"cn.action.decide"⟩ ⟨"cn.subject.localConstructionPlan"⟩ (some field) &&
       !accepts ⟨"cn.action.publish"⟩ ⟨"cn.subject.localConstructionPlan"⟩ (some field)) == some true
 
-#guard History.supportedEditions.all fun e => (show Option Bool from do
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
   let db ← registry
   let s ← (db.atEdition (article99.key `countyOversight) e).toOption
   let a ← (db.atEdition (article99.key `townshipMeasures) e).toOption
@@ -318,7 +321,7 @@ private def namedGroup {db : Registry Edition} {k : ProvisionId} (s : Selected d
     (scope ⟨"cn.action.decide"⟩ ⟨"cn.subject.localBudget"⟩).isNone &&
     area == (⟨"cn.category.administrative-division.ethnic-township"⟩ : ObjectId) && area != (⟨"cn.category.administrative-division.township"⟩ : ObjectId)) == some true
 
-#guard History.supportedEditions.all fun e => (show Option Bool from do
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
   let s ← ((← registry).atEdition (article99.key `countyOversight) e).toOption
   let reading := stated s
   let actor : ObjectId := ⟨"test.local"⟩
@@ -354,7 +357,7 @@ private def namedGroup {db : Registry Edition} {k : ProvisionId} (s : Selected d
     test 20201201 actor issuer actor == some (none, none)) == some true
 
 private def sameOccurrence (sentence field : Lean.Name) (path : List Nat) : Option Bool := do
-  let db ← (History.registryFor [article99]).toOption
+  let db ← (HistoricalCorpus.registryFor [article99]).toOption
   let s ← (db.atEdition (article99.key sentence) .amended2018).toOption
   let named ← loc s (sentence ++ field)
   let mut current ← loc s sentence

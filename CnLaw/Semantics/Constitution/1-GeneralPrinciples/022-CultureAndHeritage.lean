@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 宪法总纲：文化事业与历史文化遗产
 
@@ -189,6 +189,8 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 
+open CnLaw.Semantics.Constitution.Tests.Sources
+
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.LegalModel
 open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests.Sources
 open CnLaw.Semantics.Constitution.CultureAndHeritage
@@ -202,21 +204,21 @@ private def sites22 := (HistoricalCorpus.checkedSites articles22 article22).getD
 #guard (HistoricalCorpus.checkedSites articles22 article22).isSome
 
 private def field22 (e : Edition) (owner name : Lean.Name) : Option ObjectId := do
-  let db ← (History.registryFor articles22).toOption
+  let db ← (HistoricalCorpus.registryFor articles22).toOption
   let s ← (db.atEdition (article22.key owner) e).toOption
   let q ← (query s name).toOption
   q.cursor.identity.orElse (fun _ => q.cursor.objectId.toOption)
 private def present22 (e : Edition) (owner name : Lean.Name) : Bool := (show Option Bool from do
-  let db ← (History.registryFor articles22).toOption
+  let db ← (HistoricalCorpus.registryFor articles22).toOption
   let s ← (db.atEdition (article22.key owner) e).toOption
   return (query s name).toOption.isSome).getD false
 private def term22 (e : Edition) (owner name : Lean.Name) : Option (String × String) := do
-  let db ← (History.registryFor articles22).toOption
+  let db ← (HistoricalCorpus.registryFor articles22).toOption
   let s ← (db.atEdition (article22.key owner) e).toOption
   let term ← (s.term name).toOption
   return (term.spelling,s.record.site.source.provision.edition)
 private def damaged22 (e : Edition) (owner name : Lean.Name) : Bool := (show Option Bool from do
-  let db ← (History.registryFor articles22).toOption
+  let db ← (HistoricalCorpus.registryFor articles22).toOption
   let s ← (db.atEdition (article22.key owner) e).toOption
   let q ← (query s name).toOption
   let rows := s.record.tree.rows.zipIdx.map fun (r,i) =>
@@ -236,7 +238,7 @@ private def facets22 : List (ObjectId × List ObjectId) :=
    (id22 "otherCulture",[id22 "otherCulturalCategory",id22 "culturalDomain"])]
 #guard venues22.eraseDups.length == 3
 #guard (show Option Bool from do
-  let db ← (History.registryFor articles22).toOption
+  let db ← (HistoricalCorpus.registryFor articles22).toOption
   let development ← (db.atEdition (article22.key `developCulture) .amended2018).toOption
   let protection ← (db.atEdition (article22.key `protectHeritage) .amended2018).toOption
   return (← (query development `developCulture.modality).toOption).cursor.modality == some .duty &&
@@ -247,7 +249,7 @@ private def facets22 : List (ObjectId × List ObjectId) :=
 -- member qualifications and evidence remain independent.
 private def heritage22 (e : Edition) (scope : FactStatus) (actor : ObjectId)
     (memberStatus : ObjectId → List SourceQualificationOccurrence → FactStatus) : Option FactStatus := do
-  let db ← (History.registryFor articles22).toOption
+  let db ← (HistoricalCorpus.registryFor articles22).toOption
   let s ← (db.atEdition (article22.key `protectHeritage) e).toOption
   let action := (← (query s `protectHeritage.protectionKind).toOption).cursor
   let frame ← action.predication.toOption
@@ -292,11 +294,11 @@ private def objectDuty22 (actor category missing : ObjectId) (value : FactStatus
   objectDuty22 ⟨"other"⟩ (id22 "historicSites") (id22 "precious") .undetermined == some .negated &&
   [id22 "important",id22 "historicalCharacter",id22 "heritageCulturalCharacter"].all fun missing =>
     objectDuty22 state22 (id22 "heritage") missing .undetermined == some .undetermined
-#guard History.supportedEditions.all fun e => states22.all fun a => states22.all fun b => states22.all fun c =>
+#guard HistoricalCorpus.supportedEditions.all fun e => states22.all fun a => states22.all fun b => states22.all fun c =>
   heritage22 e .established state22 (fun member _ => if member == id22 "historicSites" then a else if member == id22 "relic" then b else c) == some (a.or (b.or c))
 
 private def scopeMembers22 (e : Edition) : Option (List (ObjectId × List ObjectId)) := do
-  let db ← (History.registryFor articles22).toOption
+  let db ← (HistoricalCorpus.registryFor articles22).toOption
   let s ← (db.atEdition (article22.key `developCulture) e).toOption
   let verb := (← (query s `developCulture.developServices).toOption).cursor
   let p ← verb.predication.toOption
@@ -304,11 +306,11 @@ private def scopeMembers22 (e : Edition) : Option (List (ObjectId × List Object
   targets.mapM fun target => do
     let (head,edges) ← target.member.qualifiedConditionObject.toOption
     return (head.identity,edges.map (·.member.identity))
-#guard History.supportedEditions.all fun e => scopeMembers22 e == some facets22
+#guard HistoricalCorpus.supportedEditions.all fun e => scopeMembers22 e == some facets22
 
 private def goalRows22 (e : Edition) (choice : Option Lean.Name) (actor : ObjectId)
     (ev : ObjectId → ObjectId → ObjectId → FactStatus) : Option (List (ObjectId × Option FactStatus)) := do
-  let db ← (History.registryFor articles22).toOption
+  let db ← (HistoricalCorpus.registryFor articles22).toOption
   let s ← (db.atEdition (article22.key `developCulture) e).toOption
   let verb := (← (query s `developCulture.developServices).toOption).cursor
   let frame ← verb.predication.toOption
@@ -350,7 +352,7 @@ private def goals22 (choice : Option Lean.Name) (which : ObjectId) : Option (Opt
     rows.map (·.1) == corpusMembers22 && rows.filter (·.2 != some .established) == [(item,some .undetermined)]
 
 private def coverage22 (actor : ObjectId) (ev : ObjectId → ObjectId → ObjectId → FactStatus) : Option (List (NKind × ObjectId × ObjectId × FactStatus)) := do
-  let db ← (History.registryFor articles22).toOption
+  let db ← (HistoricalCorpus.registryFor articles22).toOption
   let s ← (db.atEdition (article22.key `developCulture) .amended2018).toOption
   let mut output := []
   for name in [`developCulture.developServices,`developCulture.conductCulture] do
@@ -377,7 +379,7 @@ private def coverage22 (actor : ObjectId) (ev : ObjectId → ObjectId → Object
     rows.filter (·.2.2.2 != .established) == [(.duty,id22 "developCulturalServices",item,.negated)]
 
 private def altered22 (e : Edition) (owner verbName : Lean.Name) (mode : Nat) : Bool := (show Option Bool from do
-  let db ← (History.registryFor articles22).toOption
+  let db ← (HistoricalCorpus.registryFor articles22).toOption
   let key := article22.key owner
   let s ← (db.atEdition key e).toOption
   let v := (← (query s verbName).toOption).cursor
@@ -397,8 +399,8 @@ private def altered22 (e : Edition) (owner verbName : Lean.Name) (mode : Nat) : 
   return (frame.targetsFor (some `onlyLiterature)).toOption.isNone).getD false
 #guard altered22 .amended2018 `protectHeritage `protectHeritage.protectionKind 0
 #guard altered22 .amended2018 `developCulture `developCulture.developServices 1
-#guard History.supportedEditions.all fun e => (show Option Bool from do
-  let db ← (History.registryFor articles22).toOption
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
+  let db ← (HistoricalCorpus.registryFor articles22).toOption
   let s ← (db.atEdition (article22.key `developCulture) e).toOption
   let [choice] ← s.attachments.toOption | none
   let parent ← choice.host.parent?
@@ -415,8 +417,8 @@ private def altered22 (e : Edition) (owner verbName : Lean.Name) (mode : Nat) : 
 
 -- Old #13: exact same-parent scope in all retained editions, and the
 -- declared candidate really is non-default (default all, alternate one).
-#guard History.supportedEditions.all fun e => (show Option Bool from do
-  let db ← (History.registryFor articles22).toOption
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
+  let db ← (HistoricalCorpus.registryFor articles22).toOption
   let s ← (db.atEdition (article22.key `developCulture) e).toOption
   let [choice] ← s.attachments.toOption | none
   let [prior] := choice.prior | none
@@ -435,7 +437,7 @@ private def altered22 (e : Edition) (owner verbName : Lean.Name) (mode : Nat) : 
 -- The external exact-source validation and actual selected query are both
 -- tested (not only the difference of rows).
 #guard (show Option Bool from do
-  let db ← (History.registryFor articles22).toOption
+  let db ← (HistoricalCorpus.registryFor articles22).toOption
   let key := article22.key `developCulture
   let e := Edition.amended2018
   let s ← (db.atEdition key e).toOption

@@ -1,3 +1,4 @@
+import CnLaw.Semantics.Constitution.EditionRegistry
 import CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization
 
 /-!

@@ -94,8 +94,9 @@ private partial def bareLeaves (f : FileMap) (s : Syntax)
     let collected := s[1].getId == `CCONJ && parent.isOfKind `CnLaw.Syntax.articleIndentedPhrase &&
       parent[4].getArgs.any (fun spec => spec[0].getAtomVal == "as")
     let covered := if collected then (collectionLink? ⟨parent⟩ ⟨s⟩).isSome
-      else (s[3].getArgs.isEmpty && directGrammarMarker parent s[1].getId) ||
-        directCaseMarker parent s
+      else (s[3].getArgs.isEmpty &&
+        (if s[1].getId == `CCONJ then directCoordinationMarker parent s
+         else directGrammarMarker parent s[1].getId)) || directCaseMarker parent s
     if covered then [] else
     finding s[1].getId.toString (s[2].isStrLit?.getD "") "spelling-only"
   else if s.isOfKind `CnLaw.Syntax.articleNamedLeaf then

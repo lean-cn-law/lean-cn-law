@@ -1,3 +1,4 @@
+import CnLaw.Kernel.Syntax.Compiler.StaticRoster
 import CnLawNormVerify.StaticPositions
 import CnLaw.Kernel.Syntax.Article
 import CnLaw.Kernel.Syntax.Tree.Powers
@@ -88,7 +89,8 @@ unsafe def checkedRetainedConstructors (typeModules : Std.HashSet String)
   let mut result := {}
   for i in [:env.header.moduleNames.size] do
     Core.checkSystem "checkedRetainedConstructors"
-    for decl in Lower.staticArticleTag.ext.getModuleEntries env i do
+    for decl in Lower.StaticRoster.moduleArticles env i do
+      unless Lower.StaticRoster.canonicalArticle env decl do continue
       let info ← getConstInfo decl
       let some body := info.value? | continue
       let fields ← candidates typeModules body.consumeMData

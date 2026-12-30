@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 宪法第二章：妇女平等、同工同酬及干部培养选拔
 
@@ -193,7 +193,7 @@ private structure EqualPayKey where
   deriving DecidableEq
 private def pair : EqualPayKey := ⟨0,⟨"woman"⟩,⟨"man"⟩,⟨"work-pair"⟩,⟨"pay-pair"⟩⟩
 private def comparison48 (edition : Edition) (k : EqualPayKey) : Option (ComparisonDemand EqualPayKey) := do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article48.key `stateEqualityMeasures) edition).toOption
   let gov ← (query s `stateEqualityMeasures.implementPay).toOption
   let frame ← gov.cursor.comparisonFrame.toOption
@@ -219,7 +219,7 @@ private def comparisonRows (k : EqualPayKey) (roles : ObjectId → FactStatus) (
   return (report.applicability,report.breach)
 private def payAssessment (k : EqualPayKey) (work pay : FactStatus) := comparisonRows k (fun _ => .established) work pay true
 private def comparisonRoles (woman man : FactStatus) := comparisonRows pair (fun id => if id == id48 "women" then woman else if id == id48 "men" then man else .negated) .established .negated true
-#guard History.supportedEditions.all fun e => (comparison48 e pair).isSome
+#guard HistoricalCorpus.supportedEditions.all fun e => (comparison48 e pair).isSome
 #guard (show Option Bool from do
   let d ← comparison48 .enacted1982 pair
   let .comparisonObservation source := d.requirement.role | none
@@ -239,7 +239,7 @@ private def comparisonRoles (woman man : FactStatus) := comparisonRows pair (fun
 #guard states.all fun man => states.all fun woman => states.all fun work =>
   (comparisonRows pair (fun role => if role == id48 "men" then man else if role == id48 "women" then woman else .undetermined) work .negated true).map Prod.fst == some ((man.and woman).and work)
 #guard (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article48.key `stateEqualityMeasures) .enacted1982).toOption
   let root ← (query s `stateEqualityMeasures.equalPayRule).toOption
   let (plan,locations) ← root.conditionInputs.toOption
@@ -260,7 +260,7 @@ private def comparisonRead (k : EqualPayKey) (woman man work pay : FactStatus) :
   comparisonRead invalid .established .established .established .negated == some (.undetermined,.undetermined) &&
     (comparison48 .enacted1982 invalid).isNone
 private def equality48 (domain person event : ObjectId) (scope membership extra actual : FactStatus) : Option (FactStatus × FactStatus) := do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article48.key `equalLifeRights) .enacted1982).toOption
   let verb ← (query s `equalLifeRights.entitlement).toOption
   let p ← verb.cursor.predication.toOption
@@ -280,7 +280,7 @@ private def equality48 (domain person event : ObjectId) (scope membership extra 
 #guard equality48 (id48 "political") pair.woman pair.payComparison .established .established .negated .established == some (.established,.undetermined)
 #guard equality48 (id48 "political") pair.man pair.workComparison .established .negated .negated .established == some (.negated,.undetermined)
 private def measures48 (e : Edition) (name : Lean.Name) (a b : FactStatus) : Option (List (ObjectId × FactStatus)) := do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article48.key `stateEqualityMeasures) e).toOption
   let duty ← (query s `stateEqualityMeasures.cadreDuty).toOption
   let actions := if name == `protection then [`stateEqualityMeasures.protection] else [`stateEqualityMeasures.training,`stateEqualityMeasures.selection]
@@ -300,13 +300,13 @@ private def measures48 (e : Edition) (name : Lean.Name) (a b : FactStatus) : Opt
       guard (report.applicability == .established)
       return (member,report.observed)
   return groups.flatten
-#guard History.supportedEditions.all fun e => (measures48 e `protection .established .established).any (fun rows => rows.map Prod.fst == [id48 "womenRights",id48 "womenInterests"])
-#guard History.supportedEditions.all fun e => (measures48 e `cadre .established .established).any (fun rows => rows.map Prod.fst == [id48 "training",id48 "selection"])
+#guard HistoricalCorpus.supportedEditions.all fun e => (measures48 e `protection .established .established).any (fun rows => rows.map Prod.fst == [id48 "womenRights",id48 "womenInterests"])
+#guard HistoricalCorpus.supportedEditions.all fun e => (measures48 e `cadre .established .established).any (fun rows => rows.map Prod.fst == [id48 "training",id48 "selection"])
 #guard states.all fun a => states.all fun b => measures48 .enacted1982 `protection a b == some [(id48 "womenRights",a),(id48 "womenInterests",b)] && measures48 .enacted1982 `cadre a b == some [(id48 "training",a),(id48 "selection",b)]
 #guard (id48 "womenRights") != id48 "womenInterests" && id48 "training" != id48 "selection"
 #guard (id48 "women") != id48 "men"
 #guard (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let first ← (db.atEdition (article48.key `equalLifeRights) .enacted1982).toOption
   let second ← (db.atEdition (article48.key `stateEqualityMeasures) .enacted1982).toOption
   let a ← (query first `equalLifeRights.entitlement).toOption
@@ -315,17 +315,17 @@ private def measures48 (e : Edition) (name : Lean.Name) (a b : FactStatus) : Opt
   let d ← (query second `stateEqualityMeasures.cadreDuty).toOption
   return national.map (·.kind) == [← a.cursor.modality,← b.cursor.modality] && c.cursor.modality == some .duty && d.cursor.modality == some .duty).getD false
 #guard (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article48.key `equalLifeRights) .enacted1982).toOption
   let term ← (s.term `equalLifeRights.womenTerm).toOption
   return term.spelling == "妇女").getD false
 #guard (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article48.key `stateEqualityMeasures) .enacted1982).toOption
   let term ← (s.term `stateEqualityMeasures.equalWorkPayTerm).toOption
   return term.spelling == "同工同酬").getD false
 private def mutations (owner field : Lean.Name) (change : Row Label Bindings → Row Label Bindings) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article48.key owner) .enacted1982).toOption
   let hit ← (query s field).toOption
   let changedId := if field == `equalLifeRights.men then (hit.cursor.parent?.map (·.id)).getD hit.id else hit.id
@@ -343,7 +343,7 @@ private def mutations (owner field : Lean.Name) (change : Row Label Bindings →
 private def malformedSelected48 (owner field : Lean.Name)
     (change : Row Label Bindings → Row Label Bindings)
     (check : ∀ {db : Registry Edition} {key : ProvisionId}, Selected db key → Bool) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let original ← (db.atEdition (article48.key owner) .enacted1982).toOption
   let fieldHit ← (query original field).toOption
   let changedId := if field == `equalLifeRights.men then (fieldHit.cursor.parent?.map (·.id)).getD fieldHit.id else fieldHit.id

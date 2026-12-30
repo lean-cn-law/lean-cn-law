@@ -1,16 +1,18 @@
 -- @audit-tag selected-terms
-import CnLaw.Semantics.Constitution.History
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Reference.Selected
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«035-PoliticalFreedoms»
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«047-CreativeFreedom»
 
+open CnLaw.Semantics.Constitution.Tests.Sources
+
 namespace CnLaw.Semantics.Constitution.Tests.SelectedTerms
 open CnLaw.Syntax.Static GeneralPrinciple PoliticalFreedoms CreativeFreedom
 
 private def verifyParts (e : Edition) : Option Bool := do
-  let db ← (History.registryFor [article2,article35,article47]).toOption
+  let db ← (HistoricalCorpus.registryFor [article2,article35,article47]).toOption
   let manage ← (db.atEdition (article2.key `publicManagement) e).toOption
   let freedom ← (db.atEdition (article35.key `politicalFreedoms) e).toOption
   let support ← (db.atEdition (article47.key `encourageCreativeWork) e).toOption
@@ -56,10 +58,10 @@ private def verifyParts (e : Edition) : Option Bool := do
       changed.auditLocal.toOption.isNone)
   return true
 
-#guard History.supportedEditions.all fun e => verifyParts e == some true
+#guard HistoricalCorpus.supportedEditions.all fun e => verifyParts e == some true
 
 private def verifyCatalogue (e : Edition) : Option Bool := do
-  let db ← (History.registryFor [article1,article2]).toOption
+  let db ← (HistoricalCorpus.registryFor [article1,article2]).toOption
   let first ← (db.atEdition (article1.key `stateNature) e).toOption
   let manage ← (db.atEdition (article2.key `publicManagement) e).toOption
   let entries ← first.declarations.toOption
@@ -81,10 +83,10 @@ private def verifyCatalogue (e : Edition) : Option Bool := do
     modifier.firstToken + modifier.tokenCount ≤ head.firstToken &&
     culture.source == manage.record.site.source
 
-#guard History.supportedEditions.all fun e => verifyCatalogue e == some true
+#guard HistoricalCorpus.supportedEditions.all fun e => verifyCatalogue e == some true
 
 private def checkUse (e : Edition) : Option Bool := do
-  let db ← (History.registryFor [article1]).toOption
+  let db ← (HistoricalCorpus.registryFor [article1]).toOption
   let k := article1.key `fundamentalSystem
   let system ← (db.atEdition k e).toOption
   let ban ← (db.atEdition (article1.key `prohibitUndermine) e).toOption
@@ -106,10 +108,10 @@ private def checkUse (e : Edition) : Option Bool := do
     roster.preferred == some `article1SocialismFromFirst &&
     roster.keys == [`article1SocialismGeneral,`article1SocialismAtDate,`article1SocialismFromFirst]
 
-#guard History.supportedEditions.all fun e => checkUse e == some true
+#guard HistoricalCorpus.supportedEditions.all fun e => checkUse e == some true
 
 private def checkDiscovery : Option Bool := do
-  let db ← (History.registryFor [article1]).toOption
+  let db ← (HistoricalCorpus.registryFor [article1]).toOption
   let entries ← (article1.discoverTerms db articlePreparedWindows).toOption
   let declared := entries.filter (·.term ==
     declarationId (article1.key `fundamentalSystem) `fundamentalSystem.socialistSystemTerm)

@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 宪法第二章：退休制度和退休人员的生活保障
 
@@ -120,11 +120,14 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«016-StateEnterprise»
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«041-CivicSupervision»
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«043-RestAndLeave»
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 
 namespace VerifiedRight44
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
 open Tests.InstitutionEvidence Tests RetirementAndSupport
-private def registry44 := (History.registryFor [GeneralPrinciple.article1,EthnicRelations.article4,RuleOfLaw.article5,
+private def registry44 := (HistoricalCorpus.registryFor [GeneralPrinciple.article1,EthnicRelations.article4,RuleOfLaw.article5,
   StateEnterprise.article16,CivicSupervision.article41,RestAndLeave.article43,RetirementAndSupport.article44]).toOption
 private def national := CnLawNational.N.Constitution.S001.i_104.rules
 private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article44] article44).getD []
@@ -206,7 +209,7 @@ private def simpleImplementation44 (scope : FactStatus) (actor : ObjectId → Fa
 
 private def crossCheck (edition paragraph : String) : Option Bool := do
   let db ← registry44
-  for e in History.supportedEditions do
+  for e in HistoricalCorpus.supportedEditions do
     let s ← (db.atEdition (article44.key `implementRetirement) e).toOption
     if s.record.site.source.provision.edition != edition then continue
     let t ← (db.atEdition (article44.key `protectRetiredLife) e).toOption
@@ -228,7 +231,7 @@ private def crossCheck (edition paragraph : String) : Option Bool := do
 #guard (sentences.map (·.source.quotation)).eraseDups == national.map (·.quote)
 #guard sentences.all (·.source.provision.paragraph == "1")
 
-#guard History.supportedEditions.all fun e => (systemAt e).any fun x =>
+#guard HistoricalCorpus.supportedEditions.all fun e => (systemAt e).any fun x =>
   (lifeAt e).any fun y => national.map (·.kind) == [x.kind,y.kind]
 private def actor (id : ObjectId) : FactStatus :=
   if id == (⟨"cn-prc"⟩ : ObjectId) then .established else .negated
@@ -252,9 +255,9 @@ private def law (kind prescription : ObjectId) : FactStatus :=
 #guard simpleImplementation44 .established actor
   (membership (⟨"cn.constitution.art41.stateOfficial"⟩ : ObjectId) (⟨"cn.constitution.art41.stateOrgan"⟩ : ObjectId)) (fun _ _ => .undetermined) == .undetermined
 
-#guard History.supportedEditions.all fun e => (lifeAt e).any (·.kind == .right)
-#guard History.supportedEditions.all fun e => (lifeAt e).any (·.livelihood == (⟨"cn.constitution.art44.livelihood"⟩ : ObjectId))
-#guard History.supportedEditions.all fun e => (lifeAt e).any fun r =>
+#guard HistoricalCorpus.supportedEditions.all fun e => (lifeAt e).any (·.kind == .right)
+#guard HistoricalCorpus.supportedEditions.all fun e => (lifeAt e).any (·.livelihood == (⟨"cn.constitution.art44.livelihood"⟩ : ObjectId))
+#guard HistoricalCorpus.supportedEditions.all fun e => (lifeAt e).any fun r =>
   r.action == (⟨"cn.constitution.art44.supportForRetiredLife"⟩ : ObjectId) &&
     r.providers == [(⟨"cn-prc"⟩ : ObjectId),(⟨"cn.constitution.art44.society"⟩ : ObjectId)]
 private def retiree : ObjectId := ⟨"article44.case.retiree"⟩
@@ -286,7 +289,7 @@ private def active44 (inputs : FactStatus × FactStatus) := (lifeAt .amended2018
 #guard active44 (.established,.established) == some .established
 #guard active44 (.established,.undetermined) == some .undetermined
 #guard active44 (.established,.negated) == some .negated
-#guard History.supportedEditions.all fun e => (systemAt e).isSome
+#guard HistoricalCorpus.supportedEditions.all fun e => (systemAt e).isSome
 #guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article44] article44 (fun site index =>
   if site.source.quotation.startsWith "国家依照" then (CnLaw.Semantics.Constitution.Tests.Sources.Geometry.ofIndex index).any fun geo =>
     geo.positions.any fun first =>
@@ -329,7 +332,7 @@ open CnLaw.Semantics.Constitution
       else groups.contains ["退休人员的", "生活"] && groups.contains ["国家", "和", "社会"]
 )).isSome
 
-#guard History.supportedEditions.all fun e => (systemAt e).any fun r =>
+#guard HistoricalCorpus.supportedEditions.all fun e => (systemAt e).any fun r =>
   r.law == (⟨"cn.constitution.art5.nationalLaw"⟩ : ObjectId) && r.basis == (⟨"cn.constitution.art44.legalBasis"⟩ : ObjectId)
 private def event44 : ObjectId := ⟨"case"⟩
 private def unit44 : ObjectId := ⟨"unit"⟩
@@ -388,17 +391,17 @@ private def security44 (e who : ObjectId) (retired publicAid socialAid : FactSta
   security44 e p .established .established .established ==
     some (.undetermined,[.undetermined,.undetermined])
 
-#guard History.supportedEditions.all fun e => (lifeAt e).any fun r =>
+#guard HistoricalCorpus.supportedEditions.all fun e => (lifeAt e).any fun r =>
   r.category == (⟨"cn.constitution.art44.retiredPerson"⟩ : ObjectId) &&
     r.retired == (⟨"cn.constitution.art44.retirement"⟩ : ObjectId)
-#guard History.supportedEditions.all fun e => (lifeAt e).any fun r =>
+#guard HistoricalCorpus.supportedEditions.all fun e => (lifeAt e).any fun r =>
   r.plan.inputs == [`protectRetiredLife.retiredPerson] && !r.plan.inputs.contains `protectRetiredLife.actualRetirement
-#guard History.supportedEditions.all fun e => (do
+#guard HistoricalCorpus.supportedEditions.all fun e => (do
   let db ← registry44
   let s ← (db.atEdition (article44.key `protectRetiredLife) e).toOption
   changedLabel (← loc s `protectRetiredLife.actualRetirement) (fun g => {g with dependency := some .obj})
     (fun edited => some (retiredLife edited).isSome) : Option Bool) == some true
-#guard History.supportedEditions.all fun e => (systemAt e).any fun info =>
+#guard HistoricalCorpus.supportedEditions.all fun e => (systemAt e).any fun info =>
   info.kind == .duty && info.actor == (⟨"cn-prc"⟩ : ObjectId) &&
     info.law == (⟨"cn.constitution.art5.nationalLaw"⟩ : ObjectId) &&
   info.basis == (⟨"cn.constitution.art44.legalBasis"⟩ : ObjectId) &&

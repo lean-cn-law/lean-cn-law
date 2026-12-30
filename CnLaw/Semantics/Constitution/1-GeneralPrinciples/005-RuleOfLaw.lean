@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 宪法总纲：法治、宪法遵守与责任
 
@@ -126,7 +126,7 @@ formalized_article article5
         | ADP .adjunction .obl
           | ADP "同", { explanation := "引出抵触的比较基准，指向宪法。" }
           | NOUN "宪法" .obl export_term constitutionTerm =>
-              model constitution : ObjectId := ⟨"cn.constitution.art5.constitution"⟩ =>
+              use_term constitutionStatus.constitutionTerm as constitution =>
                 { explanation := "抵触关系的比较基准；适用的具体版本仍以法源核对为准。" }
         | ADV "相" .advmod, { explanation := "依指定基准核对抵触关系，不倒推宪法违反下位法。" }
         | VERB "抵触" =>
@@ -147,13 +147,13 @@ formalized_article article5
               model organState := stateNature.subject =>
                 { explanation := "限定所说国家机关所属国家，不从国家身份倒推出机关。" }
           | NOUN "机关" =>
-              model stateOrgans : ObjectId := ⟨"cn.constitution.art5.stateOrgans"⟩ =>
+              use_term constitutionalDuty.stateOrgansTerm as stateOrgans =>
                 { explanation := "中心词指该类机关；是否属于这类仍须核证。" }
           , { description := "「国家机关」是列举中的一类主体，不等同于某一具名机关。" }
         | CCONJ "和",
                 { explanation := "国家机关、武装力量共享一切的范围。" }
         | NOUN "武装力量" .conj export_term armedForcesTerm =>
-            model armedForces : ObjectId := ⟨"cn.constitution.art5.armedForces"⟩ =>
+            use_term constitutionalDuty.armedForcesTerm as armedForces =>
               { explanation := "与国家机关并列，服从遵守义务的联系不等于机构身份相同。" }
       | PUNCT "、"
       | NOUN .conj as civilBodies
@@ -162,7 +162,7 @@ formalized_article article5
               model partyScope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                 { explanation := "逐一约束各政党。" }
           | NOUN "政党" =>
-              model parties : ObjectId := ⟨"cn.constitution.art5.politicalParties"⟩ =>
+              use_term constitutionalDuty.politicalPartiesTerm as parties =>
                 { explanation := "政党类别，不缩成具体单一政党。" }
         | CCONJ "和", { explanation := "政党和社会团体保留各自的量词。" }
         | NOUN .conj
@@ -170,7 +170,7 @@ formalized_article article5
               model associationScope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                 { explanation := "逐一约束各社会团体。" }
           | NOUN "社会团体" export_term socialAssociationsTerm =>
-              model associations : ObjectId := ⟨"cn.constitution.art5.socialAssociations"⟩ =>
+              use_term constitutionalDuty.socialAssociationsTerm as associations =>
                 { explanation := "另一并列主体，本句未给出登记识别标准。" }
       | PUNCT "、"
       | NOUN .conj
@@ -186,7 +186,7 @@ formalized_article article5
                 model institutionKind : ObjectId := ⟨"cn.constitution.art5.institutionOrganization"⟩ =>
                   { explanation := "事业分支同样修饰组织，不要求同时是企业。" }
           | NOUN "组织" =>
-              model units : ObjectId := ⟨"cn.constitution.art5.enterpriseAndInstitutionOrganizations"⟩ =>
+              use_term constitutionalDuty.enterpriseInstitutionTerm as units =>
                 { explanation := "是企业与事业共用的中心词，不把所有组织都纳入。" }
           , { description := "「企业事业」共享「组织」，保留原文分组；不推断分类已经穷尽。" }
     | VERB
@@ -304,6 +304,7 @@ import CnLaw.Semantics.Constitution.Tests.Sources.Geometry
 import CnLawNational.N.Constitution.S001
 import CnLaw.Kernel.Syntax.Tree.ClassifiedDuty
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 
 namespace CnLaw.ConstitutionArticle5Checks
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static
@@ -316,13 +317,13 @@ private def key5 (s : String) : ObjectId := ⟨"cn.constitution.art5." ++ s⟩
 private def states5 : List FactStatus := [.established,.negated,.undetermined]
 private def addresses5 := (HistoricalCorpus.checkedSites inputs article5).getD []
 #guard addresses5.length == 33
-#guard History.supportedEditions.all fun e =>
+#guard HistoricalCorpus.supportedEditions.all fun e =>
   (HistoricalCorpus.checkedSitesAt inputs article5 e).any fun selected =>
     selected.map (·.source.provision.paragraph) ==
       if [.enacted1982,.amended1988,.amended1993].contains e then ["1","2","3","3","4"] else ["1","2","3","4","4","5"]
 
 private def selected5 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   for (owner,kind) in [(`legalUnity,NKind.duty),(`constitutionalSupremacy,.prohibition),(`complianceDuty,.duty),(`accountability,.duty),(`noPrivilege,.prohibition)] do
     let s ← (db.atEdition (article5.key owner) e).toOption
     let root := (← (query s owner).toOption).cursor
@@ -340,10 +341,10 @@ private def selected5 (e : Edition) : Bool := (show Option Bool from do
   let record ← govern root .purpose
   return record.quote == s.record.site.source.quotation && s.record.site.source.provision.paragraph == "1"
   ).getD false
-#guard History.supportedEditions.all selected5
+#guard HistoricalCorpus.supportedEditions.all selected5
 
 private def termEvidence5 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article5.key `constitutionalSupremacy) e).toOption
   for (term,word,expected) in [("administrativeRegulationTerm","行政法规","administrativeRegulation"),("localRegulationTerm","地方性法规","localRegulation")] do
     let declared := s.record.tree.index.terms.toList.filter (fun p => p.1.getString! == term)
@@ -360,10 +361,10 @@ private def termEvidence5 (e : Edition) : Bool := (show Option Bool from do
       c.origin.identity == some (key5 "constitution") && c.origin.spelling == "宪法" &&
       laws.identity == some (key5 "complianceLaws") && laws.identity != some (key5 "nationalLaw"))
   return true).getD false
-#guard History.supportedEditions.all termEvidence5
+#guard HistoricalCorpus.supportedEditions.all termEvidence5
 
 private def supremacyCases5 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article5.key `constitutionalSupremacy) e).toOption
   let h ← (query s `constitutionalSupremacy).toOption
   let _ ← superior h.cursor .prohibition
@@ -390,10 +391,10 @@ private def supremacyCases5 (e : Edition) : Bool := (show Option Bool from do
     force.and (plan.evaluate (factFor [law,adminValue,localValue] conflict)) ==
       force.and (((law.or adminValue).or localValue).and conflict)
   ).getD false
-#guard History.supportedEditions.all supremacyCases5
+#guard HistoricalCorpus.supportedEditions.all supremacyCases5
 
 private def privilegeCases5 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article5.key `noPrivilege) e).toOption
   let h ← (query s `noPrivilege).toOption
   let _ ← noExemption h.cursor .prohibition
@@ -417,10 +418,10 @@ private def privilegeCases5 (e : Edition) : Bool := (show Option Bool from do
       | none => .undetermined
     force.and (plan.evaluate facts) == force.and ((org.or p).and conduct)
   ).getD false
-#guard History.supportedEditions.all privilegeCases5
+#guard HistoricalCorpus.supportedEditions.all privilegeCases5
 
 private def accountabilityCases5 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article5.key `accountability) e).toOption
   let root := (← (query s `accountability).toOption).cursor
   let _ ← pursue root .duty
@@ -446,12 +447,12 @@ private def accountabilityCases5 (e : Edition) : Bool := (show Option Bool from 
     compute force a b (some other) == some (force.and (a.or .undetermined)) &&
     compute force a b none == some (force.and (a.or .undetermined))
   ).getD false
-#guard History.supportedEditions.all accountabilityCases5
+#guard HistoricalCorpus.supportedEditions.all accountabilityCases5
 
 -- A fact from another event, candidate instrument, source occurrence or
 -- constitutional boundary cannot answer a question about the selected one.
 private def conflictEvidence5 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article5.key `constitutionalSupremacy) e).toOption
   let h ← (query s `constitutionalSupremacy).toOption
   let _ ← superior h.cursor .prohibition
@@ -473,7 +474,7 @@ private def conflictEvidence5 (e : Edition) : Bool := (show Option Bool from do
       (fun wrong => read [(wrong,status)] == .undetermined) &&
     read [(requested,status),(requested,status)] == .undetermined
   ).getD false
-#guard History.supportedEditions.all conflictEvidence5
+#guard HistoricalCorpus.supportedEditions.all conflictEvidence5
 
 private def snapshot5 : Snapshot := {law := "cn_01_001",edition := "2018-03-11",items := CnLawNational.N.Constitution.S001.items}
 private def reviewed5 := [governance,unity,supremacy,compliance,pursuit,privilege]
@@ -485,7 +486,7 @@ private def reviewed5 := [governance,unity,supremacy,compliance,pursuit,privileg
 #guard (CheckedSentence.checkedEvidence pursuit snapshot5).isEmpty
 
 private def changedSupremacy5 (e : Edition) (mode : Nat) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article5.key `constitutionalSupremacy) e).toOption
   let before := (← (query s `constitutionalSupremacy).toOption).cursor
   let _ ← superior before .prohibition
@@ -516,10 +517,10 @@ private def changedSupremacy5 (e : Edition) (mode : Nat) : Bool := (show Option 
   let after := (← (query selected `constitutionalSupremacy).toOption).cursor
   return (superior after .prohibition).isNone
   ).getD false
-#guard History.supportedEditions.all fun e => (List.range 5).all (changedSupremacy5 e)
+#guard HistoricalCorpus.supportedEditions.all fun e => (List.range 5).all (changedSupremacy5 e)
 
 private def changedPrivilege5 (e : Edition) (mode : Nat) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article5.key `noPrivilege) e).toOption
   let before := (← (query s `noPrivilege).toOption).cursor
   let _ ← noExemption before .prohibition
@@ -548,7 +549,7 @@ private def changedPrivilege5 (e : Edition) (mode : Nat) : Bool := (show Option 
   let after := (← (query chosen `noPrivilege).toOption).cursor
   return (noExemption after .prohibition).isNone
   ).getD false
-#guard History.supportedEditions.all fun e => (List.range 5).all (changedPrivilege5 e)
+#guard HistoricalCorpus.supportedEditions.all fun e => (List.range 5).all (changedPrivilege5 e)
 
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static
 open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.RuleOfLaw
@@ -557,7 +558,7 @@ open CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionRuleOfLaw
 private def key5Duty (s : String) : ObjectId := ⟨"cn.constitution.art5." ++ s⟩
 private def states5Duty : List FactStatus := [.established,.negated,.undetermined]
 private def selectedDuty5 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article5.key `complianceDuty) e).toOption
   let r := (← (query s `complianceDuty).toOption).cursor
   let _ ← comply r .duty
@@ -597,11 +598,11 @@ private def selectedDuty5 (e : Edition) : Bool := (show Option Bool from do
     (duty.report other actor .established (factsFor [.established,.negated,.negated,.negated,.negated])).isNone &&
     (duty.report event actor .established []).isNone)
   return true).getD false
-#guard History.supportedEditions.all selectedDuty5
+#guard HistoricalCorpus.supportedEditions.all selectedDuty5
 
 
 private def stateAuthorityScope5 (e : Edition) (mutate : Bool) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article5.key `complianceDuty) e).toOption
   let root := (← (query s `complianceDuty).toOption).cursor
   let _ ← comply root .duty
@@ -630,8 +631,8 @@ private def stateAuthorityScope5 (e : Edition) (mutate : Bool) : Bool := (show O
   let after := (← (query selected `complianceDuty).toOption).cursor
   return (comply after .duty).isNone
   ).getD false
-#guard History.supportedEditions.all (fun e => stateAuthorityScope5 e false)
-#guard History.supportedEditions.all (fun e => stateAuthorityScope5 e true)
+#guard HistoricalCorpus.supportedEditions.all (fun e => stateAuthorityScope5 e false)
+#guard HistoricalCorpus.supportedEditions.all (fun e => stateAuthorityScope5 e true)
 
 end CnLaw.ConstitutionArticle5Checks
 CNLAW-END-TESTS -/

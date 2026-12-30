@@ -8,6 +8,8 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivatePropert
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«052-UnityDuties»
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«056-TaxDuty»
 
+open CnLaw.Semantics.Constitution.Tests.Sources
+
 /-! Actual retained source: qualified holders, independent coordinated duties,
 statutory basis, individual applicability and observed performance. -/
 namespace CnLaw.Semantics.Constitution.Tests.AscribedConductEvidence
@@ -28,7 +30,7 @@ private def wrongProvision : LawSource.Provision :=
 private def wrongEdition : LawSource.Provision :=
   { evidenceProvision with edition := "fixture-other-edition" }
 private def evidence52 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (UnityDuties.article52.key `maintainUnity) e).toOption
   let root ← (query s `maintainUnity).toOption
   let verb ← (query s `maintainUnity.maintain).toOption
@@ -114,7 +116,7 @@ private def evidence52 (e : Edition) : Bool := (show Option Bool from do
     second.read [(otherSecond,.established)] == .undetermined)
   return true).getD false
 private def evidence56 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (TaxDuty.article56.key `taxation) e).toOption
   let root ← (query s `taxation).toOption
   let verb ← (query s `taxation.payTax).toOption
@@ -150,8 +152,8 @@ private def evidence56 (e : Edition) : Bool := (show Option Bool from do
       d.applicability.read [(wrong.applicability,.established)] == .undetermined &&
       d.performance.read [(wrong.performance,.established)] == .undetermined)
   return true).getD false
-#guard History.supportedEditions.all evidence52
-#guard History.supportedEditions.all evidence56
+#guard HistoricalCorpus.supportedEditions.all evidence52
+#guard HistoricalCorpus.supportedEditions.all evidence56
 #guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites inputs UnityDuties.article52 (fun _ index =>
   (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun parts =>
     parts.contains ["中华人民共和国公民","有维护国家统一和全国各民族团结的义务","。"] &&
@@ -169,14 +171,14 @@ private def evidence56 (e : Edition) : Bool := (show Option Bool from do
 /-- National comparison reads the selected norm's actual operator, holder
 and predicate phrase, not a separate author-defined frame. -/
 def unityNational (e : Edition) : Option (List NKind) := do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let selected ← (db.atEdition (UnityDuties.article52.key `maintainUnity) e).toOption
   let root ← (query selected `maintainUnity).toOption
   let positions ← root.cursor.ascriptions
   return positions.map (·.kind)
 
 def taxNational (e : Edition) : Option (List (NKind × String × String)) := do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let selected ← (db.atEdition (TaxDuty.article56.key `taxation) e).toOption
   let root ← (query selected `taxation).toOption
   let predicate ← (query selected `taxation.payTax).toOption

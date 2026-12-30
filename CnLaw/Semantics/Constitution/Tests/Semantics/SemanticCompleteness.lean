@@ -2,10 +2,12 @@
 import CnLaw.Kernel.Syntax.Verification.Completeness
 import CnLaw.Kernel.Syntax.Tree.Predication
 import CnLaw.Kernel.Syntax.Source.EditionRegistry
-import CnLaw.Semantics.Constitution.History
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«037-PersonalFreedom»
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization
 namespace CompletenessRejections
 
@@ -41,7 +43,7 @@ open CnLaw.Syntax.SemanticCompleteness
 private def articles := [article1, article2, article37]
 
 private def foundation (e : Edition) : Option Bool := do
-  let db ← (History.registryFor articles).toOption
+  let db ← (HistoricalCorpus.registryFor articles).toOption
   let s ← (db.atEdition (article1.key `stateNature) e).toOption
   let parent := (← (query s `stateNature.foundationRef).toOption).cursor
   let [intro,alliance,link,base,part] ← parent.children | none
@@ -64,10 +66,10 @@ private def foundation (e : Edition) : Option Bool := do
     !validate s s.record.site changed && !validate s s.record.site [] &&
     (e == .enacted1982 || !validate s old.record.site old.record.tree.rows)
 
-#guard History.supportedEditions.all fun e => foundation e == some true
+#guard HistoricalCorpus.supportedEditions.all fun e => foundation e == some true
 
 private def decisionInputs (e : Edition) : Option Bool := do
-  let db ← (History.registryFor articles).toOption
+  let db ← (HistoricalCorpus.registryFor articles).toOption
   let s ← (db.atEdition (article37.key `arrestProtection) e).toOption
   let root ← (query s `arrestProtection).toOption
   let a ← inputLeaf root `arrestProtection.procuratorateDecision
@@ -83,10 +85,10 @@ private def decisionInputs (e : Edition) : Option Bool := do
     (wrong.index.nodes[a.id]?.bind (·.row.input)) == some `arrestProtection.courtDecision &&
     !validate s s.record.site swapped
 
-#guard History.supportedEditions.all fun e => decisionInputs e == some true
+#guard HistoricalCorpus.supportedEditions.all fun e => decisionInputs e == some true
 
 private def conduct (e : Edition) : Option Bool := do
-  let db ← (History.registryFor articles).toOption
+  let db ← (HistoricalCorpus.registryFor articles).toOption
   let s ← (db.atEdition (article37.key `prohibitDetentionAndSearch) e).toOption
   let liberty ← (query s `prohibitDetentionAndSearch.libertyScopeTest).toOption
   let search ← (query s `prohibitDetentionAndSearch.searchScope).toOption
@@ -112,10 +114,10 @@ private def conduct (e : Edition) : Option Bool := do
     ignoredInputs (fun f => output (fun k => if k == body then .negated else f k))
       baseline probes == [body]
 
-#guard History.supportedEditions.all fun e => conduct e == some true
+#guard HistoricalCorpus.supportedEditions.all fun e => conduct e == some true
 
 private def management (e : Edition) : Option Bool := do
-  let db ← (History.registryFor articles).toOption
+  let db ← (HistoricalCorpus.registryFor articles).toOption
   let s ← (db.atEdition (article2.key `publicManagement) e).toOption
   let clause ← (query s `publicManagement).toOption
   let scope ← (query s `publicManagement.management).toOption
@@ -152,4 +154,4 @@ private def management (e : Edition) : Option Bool := do
       (fun _ => .established) probes == [ignored])
   return true
 
-#guard History.supportedEditions.all fun e => management e == some true
+#guard HistoricalCorpus.supportedEditions.all fun e => management e == some true

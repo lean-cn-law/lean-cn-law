@@ -1,4 +1,5 @@
 import CnLawNormVerify.StaticPositions
+import CnLaw.Kernel.Syntax.Compiler.StaticRoster
 import CnLawNormVerify.MeaningReferences
 import CnLaw.Kernel.Syntax.Article
 import CnLaw.Kernel.Syntax.Tree.Adposition
@@ -339,7 +340,9 @@ private def positionsFor {E : Type} (article : CnLaw.Syntax.Static.Article E
 private unsafe def realizedMappings (index : FamilyTable) (i : ModuleIdx)
     (recordRetained : String → Name → SourceText → MetaM Unit) : MetaM Unit := do
   let env ← getEnv
-  for decl in CnLaw.Syntax.Static.Lower.staticArticleTag.ext.getModuleEntries env i do
+  for decl in CnLaw.Syntax.Static.Lower.StaticRoster.moduleArticles env i do
+    unless CnLaw.Syntax.Static.Lower.StaticRoster.canonicalArticle env decl do
+      throwError "Noncanonical static article {decl}"
     let info ← getConstInfo decl
     let some edition := info.type.getAppArgs[0]? | throwError "Missing article domain: {decl}"
     let #[family] := index.getD edition #[] | throwError "Missing or ambiguous edition family for {decl}"

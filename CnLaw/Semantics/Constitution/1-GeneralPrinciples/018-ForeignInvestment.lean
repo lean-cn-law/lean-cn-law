@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 宪法总纲：外国投资、经济合作与权益保护
 
@@ -250,10 +250,11 @@ import CnLaw.Semantics.Constitution.Tests.Sources.Geometry
 import CnLaw.Semantics.Constitution.Tests.Semantics.ScopeEvidence
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem»
-import CnLaw.Semantics.Constitution.History
-import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«018-ForeignInvestment»
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«018-ForeignInvestment»
 import CnLaw.Kernel.Syntax.Tree.Qualification
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 namespace SelectedScope18
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Semantics.Constitution
 open ForeignInvestment
@@ -261,7 +262,7 @@ open ForeignInvestment
 private def states : List FactStatus := [.established,.negated,.undetermined]
 
 private def check18 (epoch : Edition) : Option Bool := do
-  let db ← (History.registryFor [article18]).toOption
+  let db ← (HistoricalCorpus.registryFor [article18]).toOption
   let s ← (db.atEdition (article18.key `permitInvestment) epoch).toOption
   let region ← (query s `permitInvestment.permittedConduct).toOption
   let endpoint ← (query s `permitInvestment.permissionKind).toOption
@@ -349,7 +350,7 @@ private def check18 (epoch : Edition) : Option Bool := do
     if k == `entitiesComply.domesticPresence || k == `entitiesComply.jointVenture
     then .established else .negated
   guard (linkedPlan.evaluate facts == .established)
-  for other in History.supportedEditions do
+  for other in HistoricalCorpus.supportedEditions do
     let actual ← (db.atEdition (article18.key `entitiesComply) other).toOption
     let cross := mention.resolveIn `entitiesComply.domesticEntities db (.unique other actual.ref)
     guard (cross.toOption.isSome == (other == epoch))
@@ -373,7 +374,7 @@ private def check18 (epoch : Edition) : Option Bool := do
       if key == `entitiesComply.jointVenture then d else
       .undetermined) == a.and (b.or (c.or d)))
   return true
-#guard History.supportedEditions.all fun e => check18 e == some true
+#guard HistoricalCorpus.supportedEditions.all fun e => check18 e == some true
 end SelectedScope18
 
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.LegalModel
@@ -389,21 +390,21 @@ private def sites18 := (HistoricalCorpus.checkedSites articles18 article18).getD
 #guard (HistoricalCorpus.checkedSites articles18 article18).isSome
 
 private def field18 (e : Edition) (owner name : Lean.Name) : Option ObjectId := do
-  let db ← (History.registryFor articles18).toOption
+  let db ← (HistoricalCorpus.registryFor articles18).toOption
   let s ← (db.atEdition (article18.key owner) e).toOption
   let q ← (query s name).toOption
   q.cursor.identity.orElse (fun _ => q.cursor.objectId.toOption)
 private def present18 (e : Edition) (owner name : Lean.Name) : Bool := (show Option Bool from do
-  let db ← (History.registryFor articles18).toOption
+  let db ← (HistoricalCorpus.registryFor articles18).toOption
   let s ← (db.atEdition (article18.key owner) e).toOption
   return (query s name).toOption.isSome).getD false
 private def term18 (e : Edition) (owner name : Lean.Name) : Option (String × String) := do
-  let db ← (History.registryFor articles18).toOption
+  let db ← (HistoricalCorpus.registryFor articles18).toOption
   let s ← (db.atEdition (article18.key owner) e).toOption
   let term ← (s.term name).toOption
   return (term.spelling,s.record.site.source.provision.edition)
 private def damaged18 (e : Edition) (owner name : Lean.Name) : Bool := (show Option Bool from do
-  let db ← (History.registryFor articles18).toOption
+  let db ← (HistoricalCorpus.registryFor articles18).toOption
   let s ← (db.atEdition (article18.key owner) e).toOption
   let q ← (query s name).toOption
   let rows := s.record.tree.rows.zipIdx.map fun (r,i) =>
@@ -411,8 +412,8 @@ private def damaged18 (e : Edition) (owner name : Lean.Name) : Bool := (show Opt
   let tree ← certify rows
   return tree.index.text == s.record.tree.index.text && !validate s s.record.site rows).getD false
 
-#guard (History.registryFor [article18]).toOption.any fun db =>
-  History.supportedEditions.all fun e =>
+#guard (HistoricalCorpus.registryFor [article18]).toOption.any fun db =>
+  HistoricalCorpus.supportedEditions.all fun e =>
     (db.atEdition (article18.key `entitiesComply) e).toOption.any fun s =>
       (do
         let root ← (Static.query s `entitiesComply).toOption
@@ -429,8 +430,8 @@ private def damaged18 (e : Edition) (owner name : Lean.Name) : Bool := (show Opt
 private def jointHolder : ObjectId := ⟨"facts.joint-holder"⟩
 private def foreignPerson : ObjectId := ⟨"facts.foreign-person"⟩
 
-#guard (History.registryFor [article18,GeneralPrinciple.article1,EconomicSystem.article6]).toOption.any fun db =>
-  History.supportedEditions.all fun e =>
+#guard (HistoricalCorpus.registryFor [article18,GeneralPrinciple.article1,EconomicSystem.article6]).toOption.any fun db =>
+  HistoricalCorpus.supportedEditions.all fun e =>
     (do
       let source ← (db.atEdition (article18.key `protectEntities) e).toOption
       let mention := (← (Static.query source `protectEntities.entityScope).toOption).cursor
@@ -484,7 +485,7 @@ private def foreignPerson : ObjectId := ⟨"facts.foreign-person"⟩
       return true : Option Bool) == some true
 
 #guard (show Option Bool from do
-  let db ← (History.registryFor articles18).toOption
+  let db ← (HistoricalCorpus.registryFor articles18).toOption
   let s ← (db.atEdition (article18.key `entitiesComply) .amended2018).toOption
   let h := (← (query s `entitiesComply.domesticPresence).toOption).cursor
   let law := (← (query s `entitiesComply.statute).toOption).cursor
@@ -495,12 +496,12 @@ private def foreignPerson : ObjectId := ⟨"facts.foreign-person"⟩
     s.record.site.source.provision.edition == "2018-03-11" && edges.map (·.member.identity) == [⟨"cn-prc"⟩]).getD false
 #guard term18 .enacted1982 `permitInvestment `permitInvestment.economicCooperationTerm == some ("经济合作","1982-12-04")
 private def quantifier18 (e : Edition) : Option ScopeQuantifier := do
-  let db ← (History.registryFor articles18).toOption
+  let db ← (HistoricalCorpus.registryFor articles18).toOption
   let s ← (db.atEdition (article18.key `permitInvestment) e).toOption
   let c := (← (query s `permitInvestment.variety).toOption).cursor
   let some (.quantifier q) := c.binding.bind (·.meaning) | none
   return q
-#guard History.supportedEditions.all fun e => quantifier18 e == some .universal
+#guard HistoricalCorpus.supportedEditions.all fun e => quantifier18 e == some .universal
 example (eligible allowed : ObjectId → Prop) :
     ScopeQuantifier.universal.holds eligible allowed ↔ ∀ form, eligible form → allowed form := Iff.rfl
 -- The quantifier reads from its actual selected occurrence, not the spelling.
@@ -523,7 +524,7 @@ private def id18 (s : String) : ObjectId := ⟨"cn.constitution.art18." ++ s⟩
 private def statuses18 : List FactStatus := [.established,.negated,.undetermined]
 private def permission18 (e : Edition) (lawByAction : ObjectId → FactStatus)
     (values : Lean.Name → FactStatus) : Option (List (NKind × ObjectId × FactStatus)) := do
-  let db ← (History.registryFor articles18).toOption
+  let db ← (HistoricalCorpus.registryFor articles18).toOption
   let s ← (db.atEdition (article18.key `permitInvestment) e).toOption
   let root ← (query s `permitInvestment.permittedConduct).toOption
   let modal := (← (query s `permitInvestment.permissionKind).toOption).cursor
@@ -565,7 +566,7 @@ private def scoped18 (law : FactStatus) := permission18 .amended2018 (fun action
 private def protection18 (e : Edition) (scope : FactStatus) (holder : ObjectId)
     (classify : ObjectId → ObjectId → FactStatus) (lawful : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) :
     Option (List (NKind × ObjectId × FactStatus)) := do
-  let db ← (History.registryFor articles18).toOption
+  let db ← (HistoricalCorpus.registryFor articles18).toOption
   let s ← (db.atEdition (article18.key `protectEntities) e).toOption
   let pronoun := (← (query s `protectEntities.entityScope).toOption).cursor
   let link ← (pronoun.resolve `entitiesComply.domesticEntities).toOption
@@ -625,7 +626,7 @@ private def joint18 (holder : ObjectId) (value : FactStatus) (lawful : ObjectId 
 -- parents and branches; the test only provides actual qualified class facts.
 private def detailed18 (e : Edition) (foreign sector economic partner : FactStatus) :
     Option (List (NKind × ObjectId × FactStatus)) := do
-  let db ← (History.registryFor articles18).toOption
+  let db ← (HistoricalCorpus.registryFor articles18).toOption
   let s ← (db.atEdition (article18.key `permitInvestment) e).toOption
   let field := fun name => (query s (`permitInvestment ++ name)).toOption.map (·.cursor)
   let root ← (query s `permitInvestment.permittedConduct).toOption
@@ -658,9 +659,9 @@ private def detailed18 (e : Edition) (foreign sector economic partner : FactStat
 #guard (detailed18 .amended2018 .established .undetermined .established .established).any (·.all (·.2.2 == .undetermined))
 #guard (detailed18 .amended2018 .established .established .negated .established).map (List.map (·.2.2)) == some [.established,.negated]
 #guard (detailed18 .amended2018 .established .established .established .undetermined).map (List.map (·.2.2)) == some [.established,.undetermined]
-#guard History.supportedEditions.all fun e => (detailed18 e .established .established .established .established).map (List.map (·.2.2)) == some [.established,.established]
+#guard HistoricalCorpus.supportedEditions.all fun e => (detailed18 e .established .established .established .established).map (List.map (·.2.2)) == some [.established,.established]
 #guard (show Option Bool from do
-  let db ← (History.registryFor articles18).toOption
+  let db ← (HistoricalCorpus.registryFor articles18).toOption
   let s ← (db.atEdition (article18.key `entitiesComply) .amended2018).toOption
   let location := (← (query s `entitiesComply.domesticPresence).toOption).cursor
   let territory := (← (query s `entitiesComply.territory).toOption).cursor
@@ -681,8 +682,8 @@ private def rawProtection18 (force location enterprise organization joint lawful
   (fun rows => rows.length == 2 && rows.all (fun row => row.1 == .right && row.2.2 == .negated))
 #guard (rawProtection18 .established .established .established .negated .negated .undetermined).any
   (fun rows => rows.length == 2 && rows.all (fun row => row.1 == .right && row.2.2 == .undetermined))
-#guard History.supportedEditions.all fun e => (show Option Bool from do
-  let db ← (History.registryFor articles18).toOption
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
+  let db ← (HistoricalCorpus.registryFor articles18).toOption
   let s ← (db.atEdition (article18.key `permitInvestment) e).toOption
   let geometry ← CnLaw.Semantics.Constitution.Tests.Sources.Geometry.ofIndex s.record.tree.index
   let span := fun (c : Cursor s) => (geometry.positions.find? (·.id == c.id)).map geometry.text
@@ -718,8 +719,8 @@ private def rawProtection18 (force location enterprise organization joint lawful
     (branches.map (fun row => row.2.2.1)) == [some "在中国投资",some "同中国的企业或者其他经济组织进行各种形式的经济合作"]).getD false
 
 -- Independent identity and attachment checks on the selected source.
-#guard History.supportedEditions.all fun e => (show Option Bool from do
-  let db ← (History.registryFor articles18).toOption
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
+  let db ← (HistoricalCorpus.registryFor articles18).toOption
   let s ← (db.atEdition (article18.key `entitiesComply) e).toOption
   let field := fun name => (query s (`entitiesComply ++ name)).toOption.map (·.cursor)
   let location ← field `domesticPresence
@@ -742,8 +743,8 @@ private def rawProtection18 (force location enterprise organization joint lawful
 
 -- The economic facet of an organization and the economic facet of
 -- cooperation share a canonical identity, but have distinct source positions.
-#guard History.supportedEditions.all fun e => (show Option Bool from do
-  let db ← (History.registryFor articles18).toOption
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
+  let db ← (HistoricalCorpus.registryFor articles18).toOption
   let s ← (db.atEdition (article18.key `permitInvestment) e).toOption
   let field := fun name => (query s (`permitInvestment ++ name)).toOption.map (·.cursor)
   let investor ← field `investorOrganization
@@ -785,8 +786,8 @@ private def rawProtection18 (force location enterprise organization joint lawful
 
 -- A legal assessment provided for a different holder or target cannot
 -- establish either protected interest of the selected joint venture.
-#guard History.supportedEditions.all fun e => (show Option Bool from do
-  let db ← (History.registryFor articles18).toOption
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
+  let db ← (HistoricalCorpus.registryFor articles18).toOption
   let s ← (db.atEdition (article18.key `protectEntities) e).toOption
   let field := fun name => (query s (`protectEntities ++ name)).toOption.map (·.cursor)
   let law ← (← field `statute).objectId.toOption

@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 宪法第二章：受教育的权利义务和全面发展
 
@@ -103,11 +103,14 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivateProperty»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«019-Education»
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 
 namespace VerifiedRight46
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
 open Tests.InstitutionEvidence Tests EducationRights
-private def registry46 := (History.registryFor [GeneralPrinciple.article1,EthnicRelations.article4,PrivateProperty.article13,Education.article19,EducationRights.article46]).toOption
+private def registry46 := (HistoricalCorpus.registryFor [GeneralPrinciple.article1,EthnicRelations.article4,PrivateProperty.article13,Education.article19,EducationRights.article46]).toOption
 private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article46] article46).getD []
 private def national := CnLawNational.N.Constitution.S001.i_108.rules ++ CnLawNational.N.Constitution.S001.i_109.rules
 #guard sentences.length == 12
@@ -193,15 +196,15 @@ private def dimension (candidate : ObjectId) (extra : ObjectId → FactStatus) :
   let some d := at46 .amended2018 | throw .wrongSource
   return if d.aspects.contains candidate then .established else extra candidate
 
-#guard History.supportedEditions.all fun e =>
+#guard HistoricalCorpus.supportedEditions.all fun e =>
   (at46 e).any fun d => national.map (·.kind) == [.right,d.kind]
-#guard History.supportedEditions.all fun e =>
+#guard HistoricalCorpus.supportedEditions.all fun e =>
   (education46 e event46 student .established .negated .established).any fun (_,rows) =>
     rows.map (·.1) == [.right,.duty]
-#guard History.supportedEditions.all fun e =>
+#guard HistoricalCorpus.supportedEditions.all fun e =>
   (education46 e event46 student .established .established .negated).any fun (_,rows) =>
     rows == [(.right,[.established]),(.duty,[.negated])]
-#guard History.supportedEditions.all fun e => states46.all fun status =>
+#guard HistoricalCorpus.supportedEditions.all fun e => states46.all fun status =>
   education46 e event46 student .established status status == some (.established,[(.right,[status]),(.duty,[status])])
 #guard states46.all fun status =>
   education46 .amended2018 event46 student status .undetermined .undetermined ==
@@ -283,7 +286,7 @@ open CnLaw.Semantics.Constitution
       parts.contains ["在品德、智力、体质等方面", "全面发展"]
 )).isSome
 
-#guard History.supportedEditions.all fun e => states46.all fun status =>
+#guard HistoricalCorpus.supportedEditions.all fun e => states46.all fun status =>
   education46 e event46 student .established status status ==
     some (.established,[(.right,[status]),(.duty,[status])])
 #guard states46.all fun a => states46.all fun b =>
@@ -293,7 +296,7 @@ open CnLaw.Semantics.Constitution
 #guard (check46 event46 event46 .established .established) ==
   some (.undetermined, [(.right,[.undetermined]), (.duty,[.undetermined])])
 
-#guard History.supportedEditions.all fun e => (at46 e).any fun d =>
+#guard HistoricalCorpus.supportedEditions.all fun e => (at46 e).any fun d =>
   d.ages == ages46 && d.aspects == listed46 && d.actor == ⟨"cn-prc"⟩ && d.kind == .duty
 
 private def cultivate46 (e who age field : ObjectId) (other : FactStatus) :
@@ -318,7 +321,7 @@ private def rejected46 (e : Edition) (clause : Bool) : Option Bool := do
   let changed ← if clause then (← p.predicate.parent?).role .xcomp else some p.object
   changedLabel changed (fun g => {g with dependency := some (if clause then .advmod else .iobj)})
     (fun edited => some (context46 edited).isSome)
-#guard History.supportedEditions.all fun e => rejected46 e true == some true
-#guard History.supportedEditions.all fun e => rejected46 e false == some true
+#guard HistoricalCorpus.supportedEditions.all fun e => rejected46 e true == some true
+#guard HistoricalCorpus.supportedEditions.all fun e => rejected46 e false == some true
 end VerifiedRight46
 CNLAW-END-TESTS -/

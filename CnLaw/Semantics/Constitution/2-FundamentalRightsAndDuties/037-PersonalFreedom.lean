@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 宪法第二章：人身自由、逮捕程序与禁止非法拘禁、搜查
 
@@ -216,7 +216,7 @@ end CnLaw.Semantics.Constitution.PersonalFreedom
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«033-CitizenshipAndRights»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivateProperty»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
-import CnLaw.Semantics.Constitution.History
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Tree.Qualification
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»
 import CnLaw.Semantics.Constitution.Tests.Sources.Geometry
@@ -224,6 +224,8 @@ import CnLaw.Kernel.Syntax.Tree.Attachments
 import CnLaw.Kernel.Syntax.Tree.Nominal
 import CnLaw.Kernel.Syntax.Tree.Safeguard
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«037-PersonalFreedom»
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 
 namespace Source37
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Semantics.Constitution PersonalFreedom Tests.Sources
@@ -237,8 +239,8 @@ private def thirdQuotation :=
   "禁止非法拘禁和以其他方法非法剥夺或者限制公民的人身自由，禁止非法搜查公民的身体。"
 
 private def source37 (e : Edition) : Option Bool := do
-  let db ← (History.registryFor [article37]).toOption
-  let sites ← History.indexed article37 e
+  let db ← (HistoricalCorpus.registryFor [article37]).toOption
+  let sites ← HistoricalCorpus.indexed article37 e
   guard (sites.map (fun site => (site.source.provision.paragraph,site.source.quotation)) ==
     [("1", firstQuotation), ("2", secondQuotation), ("3", thirdQuotation)])
   let mut views := []
@@ -298,14 +300,14 @@ private def source37 (e : Edition) : Option Bool := do
     c.siblings "非法拘禁" "以其他方法非法剥夺或者限制公民的人身自由" &&
     c.siblings "剥夺" "限制"
 
-#guard (History.supportedEditions.filterMap fun e => (History.metadata e).map (·.1.key)) == editions
-#guard History.supportedEditions.all fun e => source37 e == some true
+#guard (HistoricalCorpus.supportedEditions.filterMap fun e => (HistoricalCorpus.metadata e).map (·.1.key)) == editions
+#guard HistoricalCorpus.supportedEditions.all fun e => source37 e == some true
 end Source37
 
 namespace Procedure37
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Semantics.Constitution GeneralPrinciple PersonalFreedom PrivateProperty CitizenshipAndRights
 private def procedureCases (e : Edition) : Option Bool := do
-  let db ← (History.registryFor [article3,article37]).toOption
+  let db ← (HistoricalCorpus.registryFor [article3,article37]).toOption
   let s ← (db.atEdition (article37.key `arrestProtection) e).toOption
   let root ← (query s `arrestProtection).toOption
   let p ← root.procedure.toOption
@@ -370,7 +372,7 @@ private def procedureCases (e : Edition) : Option Bool := do
     {focusRow with row := {focusRow.row with grammar := {focusRow.row.grammar with link := some .conditional}}}
   for (rows,i) in [shifted,changed (some (.not .any)),changed none].zipIdx do
     let alt := {article37 with sentences := article37.sentences.set 1 {sentence with rows}}
-    let other ← (History.registryFor [article3,alt]).toOption
+    let other ← (HistoricalCorpus.registryFor [article3,alt]).toOption
     let variant ← (other.atEdition (alt.key `arrestProtection) e).toOption
     guard (variant.record.site == s.record.site && !validate s s.record.site variant.record.tree.rows)
     let h ← (query variant `arrestProtection).toOption
@@ -388,12 +390,12 @@ private def procedureCases (e : Edition) : Option Bool := do
     | .error .negated => true
     | _ => false)
 
-#guard History.supportedEditions.all fun e => procedureCases e == some true
+#guard HistoricalCorpus.supportedEditions.all fun e => procedureCases e == some true
 
 #print axioms CnLaw.Syntax.Static.Procedure.active
 
 private def citizenshipLinks (e : Edition) : Option Bool := do
-  let db ← (History.registryFor [article1,article3,article13,article33,article37]).toOption
+  let db ← (HistoricalCorpus.registryFor [article1,article3,article13,article33,article37]).toOption
   let source ← (db.atEdition (article33.key `defineCitizenship) e).toOption
   let kind ← (query source `defineCitizenship.definitionKind).toOption
   let country := (← (query source `defineCitizenship.citizenshipState).toOption).cursor
@@ -422,10 +424,10 @@ private def citizenshipLinks (e : Edition) : Option Bool := do
   return (← state.objectId.toOption) == (← country.objectId.toOption) && term.spelling == "人身自由" &&
     link.targetKey == article37.key `personalFreedomInviolable && link.origin.id == term.origin.id
 
-#guard History.supportedEditions.all fun e => citizenshipLinks e == some true
+#guard HistoricalCorpus.supportedEditions.all fun e => citizenshipLinks e == some true
 
 private def picked37 : Option (CompiledCondition Facts) := do
-  let db ← (History.registryFor [article3,article37]).toOption
+  let db ← (HistoricalCorpus.registryFor [article3,article37]).toOption
   let s ← (db.atEdition (article37.key `arrestProtection) .amended2018).toOption
   let root ← (query s `arrestProtection).toOption
   return (← root.procedure.toOption).plan
@@ -455,7 +457,7 @@ private theorem compiled37 (a b c d : FactStatus) :
   of_decide_eq_true (each37_true (each37_true (each37_true (each37_true verified37 a) b) c) d)
 
 private def citizenPlan : Option (CompiledCondition Facts) := do
-  let db ← (History.registryFor [article1,article13,article33]).toOption
+  let db ← (HistoricalCorpus.registryFor [article1,article13,article33]).toOption
   let s ← (db.atEdition (article33.key `defineCitizenship) .amended2018).toOption
   let root ← (query s `defineCitizenship).toOption
   let kind ← (query s `defineCitizenship.definitionKind).toOption
@@ -521,7 +523,7 @@ private abbrev Observation37 := CnLaw.Objects.RelationClaims.DatedClaim Nat CnLa
 private def linked (e : Edition) : Option Bool := do
   let person37 : ObjectId := ⟨"case.person"⟩
   let event37 : ObjectId := ⟨"case.arrest"⟩
-  let db ← (History.registryFor [article1,article3,article13,article33,article37]).toOption
+  let db ← (HistoricalCorpus.registryFor [article1,article3,article13,article33,article37]).toOption
   let first ← (db.atEdition (article37.key `personalFreedomInviolable) e).toOption
   let second ← (db.atEdition (article37.key `arrestProtection) e).toOption
   let h ← (query first `personalFreedomInviolable).toOption
@@ -609,7 +611,7 @@ private def linked (e : Edition) : Option Bool := do
   let some [value] := row.row.value | none
   let changed := {row with row := {row.row with value := some [{value with meaning := some (.modality .power)}]}}
   let alt := {article37 with sentences := article37.sentences.set 0 {sentence with rows := sentence.rows.set p.modal.id changed}}
-  let other ← (History.registryFor [article1,article3,article13,article33,alt]).toOption
+  let other ← (HistoricalCorpus.registryFor [article1,article3,article13,article33,alt]).toOption
   let synthetic ← (other.atEdition (alt.key `personalFreedomInviolable) e).toOption
   guard (!validate first first.record.site synthetic.record.tree.rows)
   let root ← (query synthetic `personalFreedomInviolable).toOption
@@ -623,7 +625,7 @@ private def linked (e : Edition) : Option Bool := do
   let .ok (.ok report) := power.linked steps limited person37 | none
   return report.position == .power && report.prohibited == proc.action
 
-#guard History.supportedEditions.all fun e => linked e == some true
+#guard HistoricalCorpus.supportedEditions.all fun e => linked e == some true
 end Link37
 
 namespace Conduct37
@@ -632,7 +634,7 @@ open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static CnL
 private def statuses : List FactStatus := [.established,.negated,.undetermined]
 
 private def conduct (e : Edition) : Option Bool := do
-  let db ← (History.registryFor [article1,article3,article13,article33,article37]).toOption
+  let db ← (HistoricalCorpus.registryFor [article1,article3,article13,article33,article37]).toOption
   let source ← (db.atEdition (article37.key `prohibitDetentionAndSearch) e).toOption
   let lib ← (query source `prohibitDetentionAndSearch.libertyScopeTest).toOption
   let body ← (query source `prohibitDetentionAndSearch.searchScope).toOption
@@ -696,6 +698,6 @@ private def conduct (e : Edition) : Option Bool := do
         plan.assess 1 event person2 .established known facts == .undetermined &&
         plan.assess 2 event person .established known facts == .undetermined)
   return true
-#guard History.supportedEditions.all fun e => conduct e == some true
+#guard HistoricalCorpus.supportedEditions.all fun e => conduct e == some true
 end Conduct37
 CNLAW-END-TESTS -/

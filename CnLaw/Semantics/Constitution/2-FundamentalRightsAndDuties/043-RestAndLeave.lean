@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 宪法第二章：休息、休养设施、工作时间和休假制度
 
@@ -92,6 +92,9 @@ end CnLaw.Semantics.Constitution.RestAndLeave
 import CnLaw.Semantics.Constitution.Tests.Sources.Geometry
 import CnLaw.Semantics.Constitution.Tests.Semantics.RestAssistanceEvidence
 import CnLawNational.N.Constitution.S001.Part001
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
 open CnLaw.Semantics.Constitution
@@ -126,7 +129,7 @@ private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalC
     geo.scopedMarker "工作时间和休假制度" "和" ["工作时间", "休假制度"] true
   else true)).isSome
 
-#guard History.supportedEditions.all fun e => restNational e == some (national.map (·.kind))
+#guard HistoricalCorpus.supportedEditions.all fun e => restNational e == some (national.map (·.kind))
 #print axioms article43
 
 CNLAW-END-TESTS -/

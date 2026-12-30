@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 宪法总纲：社会主义经济制度、所有制与分配
 
@@ -301,7 +301,7 @@ private def id6 (key : String) : ObjectId := ⟨"cn.constitution.art6." ++ key�
 private def states6 : List FactStatus := [.established,.negated,.undetermined]
 private def source6 := (HistoricalCorpus.checkedSites inputs6 article6).getD []
 #guard source6.length == 15
-#guard History.supportedEditions.all fun e => (HistoricalCorpus.checkedSitesAt inputs6 article6 e).any fun ss =>
+#guard HistoricalCorpus.supportedEditions.all fun e => (HistoricalCorpus.checkedSitesAt inputs6 article6 e).any fun ss =>
   ss.map (·.source.provision.paragraph) == (if old6 e then ["1","2"] else ["1","1","2"]) &&
   ss[1]?.any (fun p => p.source.quotation.contains (if old6 e then '，' else '、') &&
     (p.source.quotation.splitOn (if old6 e then "各尽所能，" else "各尽所能、")).length == 2)
@@ -309,7 +309,7 @@ private def source6 := (HistoricalCorpus.checkedSites inputs6 article6).getD []
 -- The recorded edition and paragraph stay independent of the semantic
 -- identity of the retained sentence, even across the 1999 source relocation.
 private def era6 (a b : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs6).toOption
+  let db ← (HistoricalCorpus.registryFor inputs6).toOption
   let key := article6.key `publicOwnershipPrinciples
   let chosen ← (db.atEdition key a).toOption
   let other ← (db.atEdition key b).toOption
@@ -317,10 +317,10 @@ private def era6 (a b : Edition) : Bool := (show Option Bool from do
     other.record.site.source.provision.paragraph == (if old6 b then "2" else "1"))
   return (chosen.record.tree.rows == other.record.tree.rows) == (old6 a == old6 b) &&
     validate chosen other.record.site other.record.tree.rows == (a == b)).getD false
-#guard History.supportedEditions.all fun a => History.supportedEditions.all (era6 a)
+#guard HistoricalCorpus.supportedEditions.all fun a => HistoricalCorpus.supportedEditions.all (era6 a)
 
 private def roles6 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs6).toOption
+  let db ← (HistoricalCorpus.registryFor inputs6).toOption
   let s ← (db.atEdition (article6.key `publicOwnershipPrinciples) e).toOption
   let root := (← (query s `publicOwnershipPrinciples).toOption).cursor
   let [subject,group,_] ← root.children | none
@@ -352,10 +352,10 @@ private def roles6 (e : Edition) : Bool := (show Option Bool from do
     stop.spelling == (if old6 e then "，" else "、") && (← ability.nominalHead.toOption).identity != labour.identity &&
     distAct.id != act.id)
   return true).getD false
-#guard History.supportedEditions.all roles6
+#guard HistoricalCorpus.supportedEditions.all roles6
 
 private def ownership6 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs6).toOption
+  let db ← (HistoricalCorpus.registryFor inputs6).toOption
   let s ← (db.atEdition (article6.key `publicOwnershipFoundation) e).toOption
   let root := (← (query s `publicOwnershipFoundation).toOption).cursor
   let [subject,cop,object,_] ← root.children | none
@@ -394,11 +394,11 @@ private def ownership6 (e : Edition) : Bool := (show Option Bool from do
     allOwner.id != collectiveOwner.id && (← all.nominalOwner.toOption) == some (id6 "allPeopleOwner") &&
     (← collective.nominalOwner.toOption) == some (id6 "collectiveOwner"))
   return true).getD false
-#guard History.supportedEditions.all ownership6
+#guard HistoricalCorpus.supportedEditions.all ownership6
 
 open CnLaw.Quantitative in
 private def stage6 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs6).toOption
+  let db ← (HistoricalCorpus.registryFor inputs6).toOption
   let key := article6.key `primaryStageSystems
   if old6 e then return (db.atEdition key e).toOption.isNone
   let s ← (db.atEdition key e).toOption
@@ -453,11 +453,11 @@ private def stage6 (e : Edition) : Bool := (show Option Bool from do
   return method.assessFor "case6" ⟨2,own.unit,own.basis,"case6"⟩ none == .undetermined &&
     own.assessFor "case6" ⟨2,method.unit,method.basis,"case6"⟩ none == .undetermined
   ).getD false
-#guard History.supportedEditions.all stage6
+#guard HistoricalCorpus.supportedEditions.all stage6
 #print axioms BoundTarget.evaluate_established_iff
 
 private def archive6 : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs6).toOption
+  let db ← (HistoricalCorpus.registryFor inputs6).toOption
   let key := article6.key `publicOwnershipPrinciples
   let current ← (db.atEdition key .amended2018).toOption
   let old ← (db.atEdition key .enacted1982).toOption
@@ -469,12 +469,12 @@ private def archive6 : Bool := (show Option Bool from do
   let wrongTree : Registry Edition := {db with record := alternate}
   return (missing.atEdition key .amended2018).toOption.isNone &&
     (misplaced.atEdition key .amended2018).toOption.isNone && (wrongTree.atEdition key .amended2018).toOption.isNone &&
-    (History.registryFor (article6 :: inputs6)).toOption.isNone && (db.atEdition key .amended1980).toOption.isNone
+    (HistoricalCorpus.registryFor (article6 :: inputs6)).toOption.isNone && (db.atEdition key .amended1980).toOption.isNone
   ).getD false
 #guard archive6
 
 private def malformed6 (e : Edition) (mode : Nat) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs6).toOption
+  let db ← (HistoricalCorpus.registryFor inputs6).toOption
   let key := article6.key (if mode == 0 then `publicOwnershipFoundation else `publicOwnershipPrinciples)
   let s ← (db.atEdition key e).toOption
   let field ← if mode == 0 then do
@@ -494,10 +494,10 @@ private def malformed6 (e : Edition) (mode : Nat) : Bool := (show Option Bool fr
   let tree ← certify changed
   return tree.index.text == s.record.tree.index.text && !validate s s.record.site changed
   ).getD false
-#guard History.supportedEditions.all fun e => (List.range 3).all (malformed6 e)
+#guard HistoricalCorpus.supportedEditions.all fun e => (List.range 3).all (malformed6 e)
 
 private def terms6 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs6).toOption
+  let db ← (HistoricalCorpus.registryFor inputs6).toOption
   for (owner,names) in [(`publicOwnershipFoundation,["生产资料","社会主义公有制","全民所有制","劳动群众集体所有制","社会主义经济制度"]),
       (`publicOwnershipPrinciples,["按劳分配"])] do
     let s ← (db.atEdition (article6.key owner) e).toOption
@@ -533,10 +533,10 @@ private def terms6 (e : Edition) : Bool := (show Option Bool from do
     (← ed.parent?).id == (← ehead.parent?).id && (← dd.parent?).id == (← dhead.parent?).id &&
     (← ed.parent?).id != (← dd.parent?).id && (← labour.parent?).node.row.grammar.dependency == some .advmod)
   return true).getD false
-#guard History.supportedEditions.all terms6
+#guard HistoricalCorpus.supportedEditions.all terms6
 
 private def attribution6 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs6).toOption
+  let db ← (HistoricalCorpus.registryFor inputs6).toOption
   let s ← (db.atEdition (article6.key `publicOwnershipFoundation) e).toOption
   let field (name : Lean.Name) := (query s (`publicOwnershipFoundation ++ name)).toOption.map (·.cursor)
   let outer ← field `basisOf
@@ -570,12 +570,12 @@ private def attribution6 (e : Edition) : Bool := (show Option Bool from do
     (← outer.nominalHead.toOption).id == basis.id && (← national.nominalHead.toOption).id == system.id &&
     (← qualified.nominalHead.toOption).id == system.id)
   return true).getD false
-#guard History.supportedEditions.all attribution6
+#guard HistoricalCorpus.supportedEditions.all attribution6
 
 -- The actual shared stage input is the same source for both policies.
 -- Removing or borrowing that source cannot leave a valid independent plan.
 private def stageScope6 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs6).toOption
+  let db ← (HistoricalCorpus.registryFor inputs6).toOption
   let key := article6.key `primaryStageSystems
   if old6 e then return true
   let s ← (db.atEdition key e).toOption
@@ -598,10 +598,10 @@ private def stageScope6 (e : Edition) : Bool := (show Option Bool from do
     let alteredHit ← (query chosen `primaryStageSystems.stagePolicies).toOption
     guard ((interpret alteredHit).toOption.isNone)
   return true).getD false
-#guard History.supportedEditions.all stageScope6
+#guard HistoricalCorpus.supportedEditions.all stageScope6
 
 private def apposition6 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs6).toOption
+  let db ← (HistoricalCorpus.registryFor inputs6).toOption
   let key := article6.key `publicOwnershipFoundation
   let s ← (db.atEdition key e).toOption
   let owner := (← (query s `publicOwnershipFoundation.publicOwnership).toOption).cursor
@@ -634,10 +634,10 @@ private def apposition6 (e : Edition) : Bool := (show Option Bool from do
     let changed ← (query chosen `publicOwnershipFoundation.publicOwnership).toOption
     guard (changed.cursor.apposition.toOption.isNone)
   return true).getD false
-#guard History.supportedEditions.all apposition6
+#guard HistoricalCorpus.supportedEditions.all apposition6
 
 private def attributionMutations6 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs6).toOption
+  let db ← (HistoricalCorpus.registryFor inputs6).toOption
   let key := article6.key `publicOwnershipFoundation
   let s ← (db.atEdition key e).toOption
   let field (name : Lean.Name) := (query s (`publicOwnershipFoundation ++ name)).toOption.map (·.cursor)
@@ -662,7 +662,7 @@ private def attributionMutations6 (e : Edition) : Bool := (show Option Bool from
     let changed ← (query chosen (if mode == 3 then `publicOwnershipFoundation.basisOf else `publicOwnershipFoundation.economicDomainCharacter)).toOption
     guard (changed.cursor.attribution.toOption.isNone)
   return domain.attribution.toOption.isSome).getD false
-#guard History.supportedEditions.all attributionMutations6
+#guard HistoricalCorpus.supportedEditions.all attributionMutations6
 
 end CnLaw.ConstitutionArticle6Checks
 CNLAW-END-TESTS -/

@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 宪法总纲：自然资源的归属、保护和禁令
 
@@ -243,29 +243,31 @@ formalized_article article9
 end CnLaw.Semantics.Constitution.NaturalResources
 
 /- CNLAW-EMBEDDED-TESTS
-import CnLaw.Semantics.Constitution.History
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.Tests.Semantics.ConductSourceScope
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 namespace SelectedScope9
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Semantics.Constitution
 open NaturalResources
 
 private def check9 (epoch : Edition) : Option Bool := do
-  let db ← (History.registryFor [article9]).toOption
+  let db ← (HistoricalCorpus.registryFor [article9]).toOption
   let s ← (db.atEdition (article9.key `resourceOwnership) epoch).toOption
   let region ← (query s `resourceOwnership).toOption
   let endpoint ← (query s `resourceOwnership.collectiveModeHead).toOption
   guard endpoint.cursor.identity.isSome
   guard (region.node.start ≤ endpoint.id && endpoint.id < region.id)
   return true
-#guard History.supportedEditions.all fun e => check9 e == some true
+#guard HistoricalCorpus.supportedEditions.all fun e => check9 e == some true
 end SelectedScope9
 
 open CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.Tests.Semantics.ConductSourceScope
 open CnLaw.Semantics.Constitution.NaturalResources CnLaw.Semantics.Constitution.Tests.Sources
-#guard History.supportedEditions.all fun e => sameBan e true
-#guard History.supportedEditions.all resourceDuties9
+#guard HistoricalCorpus.supportedEditions.all fun e => sameBan e true
+#guard HistoricalCorpus.supportedEditions.all resourceDuties9
 #guard (HistoricalCorpus.checkedSites sources9and12 article9).any (·.length == 18)
-#guard History.supportedEditions.all fun e => badBan9and12 e true
-#guard History.supportedEditions.all fun e => concreteCase9and12 e true
+#guard HistoricalCorpus.supportedEditions.all fun e => badBan9and12 e true
+#guard HistoricalCorpus.supportedEditions.all fun e => concreteCase9and12 e true
 CNLAW-END-TESTS -/

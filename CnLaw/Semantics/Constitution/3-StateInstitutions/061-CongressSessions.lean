@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 全国人大会议的召集与主持
 
@@ -125,6 +125,9 @@ import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLawNational.N.Constitution.S001.Part002
 import CnLaw.Kernel.Syntax.Tree.Grant
 import CnLawNational.N.Constitution.S001.Part001
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 
 namespace AssemblyTest61
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
@@ -140,7 +143,7 @@ private def inputs := [
   CongressStatus.article57,
   CongressComposition.article59,
   CongressSessions.article61]
-private def registry := (History.registryFor inputs).toOption
+private def registry := (HistoricalCorpus.registryFor inputs).toOption
 private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article61] article61).getD []
 #guard sentences.length == 18
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
@@ -163,7 +166,7 @@ open CnLaw.Semantics.Constitution.CongressComposition
       q.contains ["全国人民代表大会举行会议的时候","，","选举主席团主持会议","。"] &&
       q.contains ["选举","主席团","主持会议"]
 )).isSome
-#guard History.supportedEditions.all fun e => (show Option Bool from do
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
   let db ← registry
   let s ← (db.atEdition (article61.key `annual) e).toOption
   return refAt (← loc s `annual.congress) == some (.object ⟨"cn-npc"⟩) &&
@@ -261,7 +264,7 @@ private def chairEvidence (e : Edition) (event candidate : ObjectId)
     (chosen event candidate owner (← idAt (← loc s `chairing.elect))
       (← refAt (← loc s `chairing.presidium)) (← idAt (← loc s `chairing.chair)) chaired)
 
-#guard History.supportedEditions.all fun e => stages61.all fun session =>
+#guard HistoricalCorpus.supportedEditions.all fun e => stages61.all fun session =>
   [meeting61,otherMeeting61].all fun electedFor =>
     chairEvidence e meeting61 candidate61
       (fun ev body hold target =>

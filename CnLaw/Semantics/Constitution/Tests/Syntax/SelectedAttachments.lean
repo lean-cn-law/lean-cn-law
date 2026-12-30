@@ -1,6 +1,6 @@
 -- @audit-tag selected-attachments
 import CnLaw.Kernel.Syntax.Tree.Attachments
-import CnLaw.Semantics.Constitution.History
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«014-EconomicDevelopment»
@@ -8,12 +8,14 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«017-CollectiveEnte
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«022-CultureAndHeritage»
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«037-PersonalFreedom»
 
+open CnLaw.Semantics.Constitution.Tests.Sources
+
 namespace CnLaw.ConstitutionAttachmentChecks
 open CnLaw.Semantics.Constitution GeneralPrinciple EconomicDevelopment CollectiveEnterprise
 open CultureAndHeritage PersonalFreedom CnLaw.Syntax CnLaw.Syntax.Static
 
 private def casesAt (e : Edition) : Option Bool := do
-  let db ← (History.registryFor [article1,article3,article14,article17,article22,article37]).toOption
+  let db ← (HistoricalCorpus.registryFor [article1,article3,article14,article17,article22,article37]).toOption
   let options : List (ProvisionId × List Lean.Name) := [
     (article1.key `stateNature,[`directStateQualifier,`threeQualifiersOfState]),
     (article3.key `centralLocalDivision,[`divisionBackground]),
@@ -41,10 +43,10 @@ private def casesAt (e : Edition) : Option Bool := do
           choice.target.spelling == "国家")
   return true
 
-#guard History.supportedEditions.all fun e => casesAt e == some true
+#guard HistoricalCorpus.supportedEditions.all fun e => casesAt e == some true
 
 private def corruptions (e : Edition) : Option Bool := do
-  let db ← (History.registryFor [article1]).toOption
+  let db ← (HistoricalCorpus.registryFor [article1]).toOption
   let key := article1.key `stateNature
   let s ← (db.atEdition key e).toOption
   let marker ← (s.syntaxEndpoint `politicalSystem).toOption
@@ -73,6 +75,6 @@ private def corruptions (e : Edition) : Option Bool := do
       candidateTree.attachments.toOption.isNone && candidateTree.auditLocal.toOption.isNone)
   return true
 
-#guard History.supportedEditions.all fun e => corruptions e == some true
+#guard HistoricalCorpus.supportedEditions.all fun e => corruptions e == some true
 
 end CnLaw.ConstitutionAttachmentChecks

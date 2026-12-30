@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 宪法总纲：公共财产保护
 
@@ -130,12 +130,15 @@ end CnLaw.Semantics.Constitution.PublicProperty
 
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.Tests.Semantics.ConductSourceScope
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 open CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.Tests.Semantics.ConductSourceScope
 open CnLaw.Semantics.Constitution.PublicProperty CnLaw.Semantics.Constitution.Tests.Sources
-#guard History.supportedEditions.all fun e => sameBan e false
-#guard History.supportedEditions.all publicDuty12
+#guard HistoricalCorpus.supportedEditions.all fun e => sameBan e false
+#guard HistoricalCorpus.supportedEditions.all publicDuty12
 #guard (HistoricalCorpus.checkedSites sources9and12 article12).any (·.length == 18)
-#guard History.supportedEditions.all fun e => badBan9and12 e false
-#guard History.supportedEditions.all fun e => concreteCase9and12 e false
+#guard HistoricalCorpus.supportedEditions.all fun e => badBan9and12 e false
+#guard HistoricalCorpus.supportedEditions.all fun e => concreteCase9and12 e false
 CNLAW-END-TESTS -/

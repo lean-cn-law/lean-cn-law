@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 全国人大和常委会的组织、工作程序由法律规定
 
@@ -52,10 +52,12 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSoverei
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
 
+open CnLaw.Semantics.Constitution.Tests.Sources
+
 namespace CheckScope78
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
 open Tests.InstitutionEvidence CongressLegislativeReservation
-private def registry78 := (History.registryFor [GeneralPrinciple.article2,RuleOfLaw.article5,CongressStatus.article57,CongressLegislativeReservation.article78]).toOption
+private def registry78 := (HistoricalCorpus.registryFor [GeneralPrinciple.article2,RuleOfLaw.article5,CongressStatus.article57,CongressLegislativeReservation.article78]).toOption
 private def rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article78] article78).getD []
 private def reference := CnLawNational.N.Constitution.S001.i_163.rules
 #guard rows.length == 6 && (rows.map (·.source.provision.edition)).eraseDups.length == 6

@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-! # 地方人大常委会六组职权 -/
 namespace CnLaw.Semantics.Constitution.LocalCommitteePowers
 open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
@@ -187,6 +187,9 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«112-AutonomousOrga
 import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLawNational.N.Constitution.S001.Part002
 import CnLaw.Kernel.Syntax.Tree.Predication
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 
 namespace AssemblyTest104
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
@@ -215,7 +218,7 @@ private def inputs := [
   LocalPersonnel.article101,
   LocalCommitteePowers.article104,
   StateInstitution.article112]
-private def registry := (History.registryFor inputs).toOption
+private def registry := (HistoricalCorpus.registryFor inputs).toOption
 open CnLawNational.N.Constitution.S001
 
 #guard Id.run do
@@ -241,7 +244,7 @@ private def period {db : Registry Edition} {k : ProvisionId} {s : Selected db k}
   let (_,target) ← adp.adposition .obl
   return target
 
-#guard History.supportedEditions.all fun e => (show Option Bool from do
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
     let s ← ((← registry).atEdition (article104.key `standingPowers) e).toOption
     let frames ← [`standingPowers.discuss,`standingPowers.decide,`standingPowers.inspect,
         `standingPowers.revoke,`standingPowers.rescind,`standingPowers.determine,
@@ -294,7 +297,7 @@ private def period {db : Registry Edition} {k : ProvisionId} {s : Selected db k}
       !revoke congress same resolution && !revoke congress lower order &&
       !revoke government same resolution) == some true
 
-#guard History.supportedEditions.all fun e => (show Option Bool from do
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
     let s ← ((← registry).atEdition (article104.key `standingPowers) e).toOption
     let reading := stated s
     let event : ObjectId := ⟨"test.session"⟩

@@ -1,5 +1,6 @@
 import Lean.Parser.Command
 import CnLaw.Kernel.Normative.Conditions
+import CnLaw.Kernel.Syntax.Tree.Coordination.Basic
 
 /-! The shared article parser and pure source-structure helpers. Both
 the authored-structure checker and the compiler use the same syntax and
@@ -153,18 +154,86 @@ partial def normalizeArticleReviewOrder (s : Syntax) : Syntax :=
     else .node info kind args
   | _ => s
 
-def directConjunct (line : TSyntax `articleIndentedLine) : Bool :=
+def nativeCategory? (tag : Name) : Option PhraseStructure.Cat :=
+  match tag with
+  | `S => some .S
+  | `NOUN => some (.lex .NOUN)
+  | `PROPN => some (.lex .PROPN)
+  | `VERB => some (.lex .VERB)
+  | `AUX => some (.lex .AUX)
+  | `ADJ => some (.lex .ADJ)
+  | `DET => some (.lex .DET)
+  | `NUM => some (.lex .NUM)
+  | `ADV => some (.lex .ADV)
+  | `PRON => some (.lex .PRON)
+  | `ADP => some (.lex .ADP)
+  | `CCONJ => some (.lex .CCONJ)
+  | `SCONJ => some (.lex .SCONJ)
+  | `INTJ => some (.lex .INTJ)
+  | `PART => some (.lex .PART)
+  | `X => some (.lex .X)
+  | `SYM => some (.lex .SYM)
+  | `PUNCT => some (.lex .PUNCT)
+  | _ => none
+
+
+def nativeDependency? (tag : Name) : Option UD.DepRel :=
+  match tag with
+  | `acl => some .acl
+  | `advcl => some .advcl
+  | `advmod => some .advmod
+  | `amod => some .amod
+  | `appos => some .appos
+  | `aux => some .aux
+  | `case => some .case
+  | `cc => some .cc
+  | `ccomp => some .ccomp
+  | `clf => some .clf
+  | `compound => some .compound
+  | `conj => some .conj
+  | `cop => some .cop
+  | `csubj => some .csubj
+  | `dep => some .dep
+  | `det => some .det
+  | `discourse => some .discourse
+  | `dislocated => some .dislocated
+  | `expl => some .expl
+  | `fixed => some .fixed
+  | `flat => some .flat
+  | `goeswith => some .goeswith
+  | `iobj => some .iobj
+  | `list => some .list
+  | `mark => some .mark
+  | `nmod => some .nmod
+  | `nsubj => some .nsubj
+  | `nummod => some .nummod
+  | `obj => some .obj
+  | `obl => some .obl
+  | `orphan => some .orphan
+  | `parataxis => some .parataxis
+  | `punct => some .punct
+  | `reparandum => some .reparandum
+  | `root => some .root
+  | `vocative => some .vocative
+  | `xcomp => some .xcomp
+  | _ => none
+
+
+private def directMarks (line : TSyntax `articleIndentedLine) : Array Name :=
   match line with
   | `(articleIndentedLine| | $_tag:ident $_text:str $[. $dep:ident]? $_window:articleNodeWindow
-      $[=> $_review:term]?) => dep.any (·.getId == `conj)
-  | `(articleIndentedLine| | $_tag:ident $_text:str $[. $dep:ident]?) => dep.any (·.getId == `conj)
+      $[=> $_review:term]?) => dep.toArray.map (·.getId)
+  | `(articleIndentedLine| | $_tag:ident $_text:str $[. $dep:ident]?) => dep.toArray.map (·.getId)
   | `(articleIndentedLine| | $_tag:ident $_text:str $[. $dep:ident]? , $_note:term) =>
-    dep.any (·.getId == `conj)
+    dep.toArray.map (·.getId)
   | `(articleIndentedLine| | $_tag:ident $_text:str $[. $dep:ident]? $[export_term $_id:ident]? => $_val:term) =>
-    dep.any (·.getId == `conj)
+    dep.toArray.map (·.getId)
   | `(articleIndentedLine| | $_tag:ident $[. $marks:ident]* $[$_window:articleNodeWindow]? $_exports:articlePhraseExport* $[($_name:ident := $_model:term)]? $_children:articleIndentedLine* $[, $_note:term]?) =>
-    marks.any (·.getId == `conj)
-  | _ => false
+    marks.map (·.getId)
+  | _ => #[]
+
+def directConjunct (line : TSyntax `articleIndentedLine) : Bool :=
+  (directMarks line).contains `conj
 
 def hasGrammarRelation (marks : Array (TSyntax `ident))
     (children : Array (TSyntax `articleIndentedLine)) : Bool :=
@@ -238,13 +307,40 @@ choice. A version-specific conjunct alone cannot license a stable link. -/
 def directGrammarMarker (owner : Syntax) (pos : Name) : Bool :=
   match (⟨owner⟩ : TSyntax `articleIndentedLine) with
   | `(articleIndentedLine| | $_:ident $[. $marks:ident]* $[$_:articleNodeWindow]? $_:articlePhraseExport* $children:articleIndentedLine* $[, $_:term]?) =>
-    if pos == `CCONJ then simpleCoordination children
-    else [`PART, `ADP, `DET, `AUX].contains pos && marks.any (·.getId == `adjunction)
+    [`PART, `ADP, `DET, `AUX].contains pos && marks.any (·.getId == `adjunction)
   | _ => false
+
+/-- An ordinary coordinator's structural coverage uses the same direct
+native coordination layout as the runtime reader. Unlike typed collection
+syntax, punctuation may occur at a real member boundary. The exact marker
+must be between actual members; neither free-standing discourse markers nor
+an unresolved shared suffix argument are licensed by this check. -/
+def directCoordinationMarker (owner child : Syntax) : Bool := Id.run do
+  let `(articleIndentedLine| | $tag:ident $[. $_marks:ident]* $[$_:articleNodeWindow]?
+      $_:articlePhraseExport* $children:articleIndentedLine* $[, $_:term]?) :=
+    (⟨owner⟩ : TSyntax `articleIndentedLine) | return false
+  let `(articleIndentedLine| | $marker:ident $_:str) :=
+    (⟨child⟩ : TSyntax `articleIndentedLine) | return false
+  unless marker.getId == `CCONJ do return false
+  let some (.lex parent) := nativeCategory? tag.getId | return false
+  let parent := if [.PROPN,.PRON].contains parent then UD.UPOS.NOUN else parent
+  unless [UD.UPOS.NOUN,.VERB,.ADJ,.ADV,.ADP,.NUM].contains parent do return false
+  unless child.getPos?.isSome && children.all (fun c => !containsVersionedNode c.raw) do return false
+  let some markerIndex := children.findIdx? (fun c => c.raw.getPos? == child.getPos? &&
+    c.raw.getTailPos? == child.getTailPos?) | return false
+  let category := fun (line : TSyntax `articleIndentedLine) => nativeCategory? line.raw[1].getId
+  let terminal := fun (line : TSyntax `articleIndentedLine) => if line.raw[2].isStrLit?.isSome then category line else none
+  let adjunct := fun (line : TSyntax `articleIndentedLine) => (directMarks line).contains `adjunction
+  let dependency := fun (line : TSyntax `articleIndentedLine) => (directMarks line).toList.findSome? nativeDependency?
+  let members := children.toList.map fun c => (c, (category c).any fun c =>
+    match c with | .lex pos => coordinationCompatible parent pos | .S => false)
+  let some layout := CoordinationLayout.fromChildren? terminal adjunct dependency (fun _ => .unresolved) members
+    | return false
+  return layout.members.any (· < markerIndex) && layout.members.any (markerIndex < ·)
 
 /-- A declared case edge is grammar information, not an independent legal
 meaning. Only the actual direct lexical marker in a unique qualifying
-adjunction can use this coverage. Competing, detached or nested markers
+adjunction or an explicit direct nominal-modifier geometry can use this coverage. Competing, detached or nested markers
 remain unresolved; a content word never acquires a semantic binding here. -/
 def directCaseMarker (owner child : Syntax) : Bool := Id.run do
   let `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $[$_:articleNodeWindow]?
@@ -252,9 +348,7 @@ def directCaseMarker (owner child : Syntax) : Bool := Id.run do
     (⟨owner⟩ : TSyntax `articleIndentedLine) | return false
   let `(articleIndentedLine| | $pos:ident $_:str . $role:ident) :=
     (⟨child⟩ : TSyntax `articleIndentedLine) | return false
-  unless [`PART,`ADP].contains pos.getId && role.getId == `case &&
-      marks.any (·.getId == `adjunction) &&
-      marks.any (fun m => [`acl,`nmod,`obl].contains m.getId) do return false
+  unless [`PART,`ADP].contains pos.getId && role.getId == `case do return false
   let markedCases := children.filter fun c =>
     match c with
     | `(articleIndentedLine| | $p:ident $_:str . $r:ident) =>
@@ -263,19 +357,42 @@ def directCaseMarker (owner child : Syntax) : Bool := Id.run do
   let #[marker] := markedCases | return false
   unless child.getPos?.isSome && marker.getPos? == child.getPos? &&
       marker.getTailPos? == child.getTailPos? do return false
-  let allowed := match tag.getId with
-    | `NOUN => [`NOUN,`PROPN,`PRON]
-    | `VERB => [`VERB]
-    | `S => [`VERB,`ADJ]
-    | `ADP => [`NOUN,`PROPN,`PRON]
-    | _ => []
-  -- The marker modifies this phrase, never a sibling's independent noun or
-  -- predicate. This is the same direct category/conjunct boundary as the
-  -- native grammar, not a second semantic tree traversal.
-  let heads := children.filter fun c =>
-    allowed.contains c.raw[1].getId && !directConjunct c &&
+  let explicit := marks.any (·.getId == `adjunction) &&
+    marks.any (fun m => [`acl,`nmod,`obl,`amod].contains m.getId)
+  if explicit then
+    let allowed := match tag.getId with
+      | `NOUN => [`NOUN,`PROPN,`PRON]
+      | `VERB => [`VERB]
+      | `S => [`VERB,`ADJ]
+      | `ADP => [`NOUN,`PROPN,`PRON]
+      | `ADJ => [`ADJ]
+      | _ => []
+    let heads := children.filter fun c =>
+      allowed.contains c.raw[1].getId && !directConjunct c && !containsVersionedNode c.raw
+    return heads.size == 1
+  -- Direct nominal qualification is a different actual geometry: an overt
+  -- unmarked head and the marker immediately after an expressly marked
+  -- modifier, before that head. A postposition's independent temporal
+  -- interpretation, a detached noun, or a second possible head is not covered.
+  unless pos.getId == `PART do return false
+  let some index := children.findIdx? (fun c => c.raw.getPos? == child.getPos? &&
+    c.raw.getTailPos? == child.getTailPos?) | return false
+  if tag.getId == `ADJ && marks.any (·.getId == `amod) then
+    return children.size == 2 && index == 1 && children[0]!.raw[1].getId == `ADJ &&
+      (directMarks children[0]!).isEmpty && !containsVersionedNode children[0]!.raw
+  unless [`NOUN,`PROPN,`PRON].contains tag.getId && index > 0 do return false
+  let heads := children.zipIdx.filter fun (c,_) =>
+    [`NOUN,`PROPN,`PRON].contains c.raw[1].getId && (directMarks c).isEmpty &&
       !containsVersionedNode c.raw
-  return heads.size == 1
+  let #[(_head,headIndex)] := heads | return false
+  unless index < headIndex do return false
+  let qualifier := children[index - 1]!
+  let relations := directMarks qualifier
+  let category := qualifier.raw[1].getId
+  return !containsVersionedNode qualifier.raw &&
+    ((category == `ADJ && relations.contains `amod) ||
+      ([`NOUN,`PROPN,`PRON].contains category && relations.contains `nmod) ||
+      ([`S,`VERB,`ADJ].contains category && relations.contains `acl))
 
 /-- A coordinator contributes its linguistic role only to the immediate
 condition group. Ordinary coordination has no implication for evidence. -/

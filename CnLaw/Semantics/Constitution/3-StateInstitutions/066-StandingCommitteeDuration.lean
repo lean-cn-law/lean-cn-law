@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 全国人大常委会任期与连续任职限制
 
@@ -99,6 +99,8 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«060-CongressTerm»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«065-StandingCommitteeComposition»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«066-StandingCommitteeDuration»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«072-ProposalRights»
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 
 namespace CnLaw.Semantics.Constitution.Tests.DurationContract066
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax.Static CnLaw.Semantics.Constitution
@@ -204,12 +206,12 @@ private def windows66 := articlePreparedWindows.windowIndex article66.domain.edi
 
 
 private def compareIdentity66 (field : Lean.Name) : Option ObjectId := do
-  let db ← (CnLaw.Semantics.Constitution.History.registryFor [GeneralPrinciple.article2,article66]).toOption
+  let db ← (CnLaw.Semantics.Constitution.HistoricalCorpus.registryFor [GeneralPrinciple.article2,article66]).toOption
   let s ← (db.atEdition (article66.key `duration) .amended2018).toOption
   let h ← (query s field).toOption
   h.cursor.objectId.toOption
 private def originCongress66 : Option ObjectId := do
-  let db ← (CnLaw.Semantics.Constitution.History.registryFor [GeneralPrinciple.article2]).toOption
+  let db ← (CnLaw.Semantics.Constitution.HistoricalCorpus.registryFor [GeneralPrinciple.article2]).toOption
   let s ← (db.atEdition (GeneralPrinciple.article2.key `powerOrgans) .amended2018).toOption
   let h ← (query s `powerOrgans.npc).toOption
   h.cursor.objectId.toOption

@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 
 /-!
 # 宪法总纲：国有企业经营自主与民主管理
@@ -185,12 +185,14 @@ import CnLaw.Kernel.Syntax.Tree.Qualification
 import CnLaw.Kernel.Syntax.Tree.Predication
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«016-StateEnterprise»
 
+open CnLaw.Semantics.Constitution.Tests.Sources
+
 namespace CnLaw.Semantics.Constitution.Tests.StateEnterpriseChecks
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static
 open CnLaw.Semantics.Constitution GeneralPrinciple StateEnterprise
 private def input := [article1,article16]
 private def verify16 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor input).toOption
+  let db ← (HistoricalCorpus.registryFor input).toOption
   let s ← (db.atEdition (article16.key `operateAutonomously) e).toOption
   let t ← (db.atEdition (article16.key `democraticManagement) e).toOption
   let old := [Edition.enacted1982,.amended1988].contains e
@@ -224,9 +226,9 @@ private def verify16 (e : Edition) : Bool := (show Option Bool from do
   return vals.all fun legal => vals.all fun c => vals.all fun o =>
     method.evaluate (fun f => if f == `democraticManagement.law then legal else if f == `democraticManagement.congress then c else if f == `democraticManagement.others then o else .undetermined) == legal.and (c.or o)
   ).getD false
-#guard History.supportedEditions.all verify16
+#guard HistoricalCorpus.supportedEditions.all verify16
 private def member16 (e : Edition) : Except Failure Bool := do
-  let db ← History.registryFor input
+  let db ← HistoricalCorpus.registryFor input
   let m ← db.atEdition (article16.key `democraticManagement) e
   let p ← (← query m `democraticManagement.implement).cursor.predication
   let company : ObjectId := ⟨"company"⟩
@@ -254,7 +256,7 @@ private def member16 (e : Edition) : Except Failure Bool := do
     d.evaluate ((d.participation,.established)::fs) == .established &&
     d.evaluate ((wrong.participation,.established)::fs) == .undetermined &&
     d.evaluate ((fact,.established)::fs) == .undetermined
-#guard History.supportedEditions.all fun e => (member16 e).toOption == some true
+#guard HistoricalCorpus.supportedEditions.all fun e => (member16 e).toOption == some true
 #guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites input article16).any (·.length == 12)
 end CnLaw.Semantics.Constitution.Tests.StateEnterpriseChecks
 CNLAW-END-TESTS -/

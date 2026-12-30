@@ -157,6 +157,9 @@ private def meaningCode : SourceAtomicMeaning → String
   | .ratioBoundary _ => "ratioBoundary"
   | .ratioThreshold _ => "ratioThreshold"
   | .denominatorBase _ => "denominatorBase"
+  | .viewpoint _ => "viewpoint"
+  | .phase _ => "phase"
+  | .eventTimeRelation _ => "eventTimeRelation"
 
 private def FactKind.code : FactKind → String × Option String
   | .coordination => ("coordination",none)

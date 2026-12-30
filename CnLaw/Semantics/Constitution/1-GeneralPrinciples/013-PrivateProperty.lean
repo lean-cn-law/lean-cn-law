@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 宪法总纲：私有财产与继承
 
@@ -241,11 +241,14 @@ end CnLaw.Semantics.Constitution.PrivateProperty
 
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.Tests.Semantics.PropertyAndExerciseScope
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 open CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.Tests.PropertyAndExerciseScope
 open CnLaw.Semantics.Constitution.PrivateProperty CnLaw.Semantics.Constitution.Tests.Sources
-#guard History.supportedEditions.all propertyRights13
-#guard History.supportedEditions.all fun e => protected13 e == some true
-#guard History.supportedEditions.all fun e => exercise10and13 e false
+#guard HistoricalCorpus.supportedEditions.all propertyRights13
+#guard HistoricalCorpus.supportedEditions.all fun e => protected13 e == some true
+#guard HistoricalCorpus.supportedEditions.all fun e => exercise10and13 e false
 #guard (HistoricalCorpus.checkedSites sources10and13 article13).any (·.length == 14)
 CNLAW-END-TESTS -/

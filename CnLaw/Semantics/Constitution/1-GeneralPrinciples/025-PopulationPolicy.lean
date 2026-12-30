@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 宪法总纲：人口政策及其发展目标
 
@@ -79,10 +79,12 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem»
 
+open CnLaw.Semantics.Constitution.Tests.Sources
+
 namespace CheckScope25
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
 open Tests.InstitutionEvidence PopulationPolicy
-private def registry25 := (History.registryFor [GeneralPrinciple.article1,EthnicRelations.article4,EconomicSystem.article6,PopulationPolicy.article25]).toOption
+private def registry25 := (HistoricalCorpus.registryFor [GeneralPrinciple.article1,EthnicRelations.article4,EconomicSystem.article6,PopulationPolicy.article25]).toOption
 private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article25] article25).getD []
 #guard sentences.length == 6
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
@@ -138,12 +140,12 @@ private def plan25 (e : Edition) (implementation fit growth plan social policy :
 
 private def assess (implementation fit : FactStatus) (growth plan : FactStatus := .established) :=
   plan25 .amended2018 implementation fit growth plan .established .established
-#guard History.supportedEditions.all fun e =>
+#guard HistoricalCorpus.supportedEditions.all fun e =>
   plan25 e .established .established .established .established .established .established ==
     some (.established,.established)
 private def source25 (terms := true) : Option Bool := do
   let db ← registry25
-  for e in History.supportedEditions do
+  for e in HistoricalCorpus.supportedEditions do
     let s ← (db.atEdition (article25.key `populationPolicy) e).toOption
     let policy ← (s.term `populationPolicy.familyPlanningTerm).toOption
     let plan ← (s.term `populationPolicy.developmentPlanTerm).toOption
@@ -181,7 +183,7 @@ private def typedAlignment (social : FactStatus) :=
 #guard typedAlignment .undetermined == some (.established, .undetermined)
 #guard typedAlignment .negated == some (.established, .negated)
 
-#guard History.supportedEditions.all fun e =>
+#guard HistoricalCorpus.supportedEditions.all fun e =>
   plan25 e .established .established .established .established .negated .established == some (.established,.negated)
 #guard plan25 .amended2018 .established .established .established .established .established .established
   ⟨"individual"⟩ == some (.negated,.negated)

@@ -1,7 +1,7 @@
 import CnLaw.Kernel.Entity.OfficeHolding
 import CnLaw.Semantics.Shared.NumericBounds
 import CnLaw.Semantics.Shared.ActionVocabulary
-import CnLaw.Semantics.Constitution.Editions
+import CnLaw.Semantics.Constitution.EditionRegistry
 import CnLaw.Kernel.Metadata.Declarations
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.OfficeVocabulary
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.TermComparison
@@ -11,9 +11,14 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSoverei
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«058-LegislativePower»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«080-PresidentialDomesticPowers»
-import CnLaw.Semantics.Constitution.History
 import CnLaw.Kernel.Syntax.Tree.Nominal
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«079-PresidentialElection»
+import CnLaw.Kernel.Syntax.Tree.Corpus
+import CnLaw.Generated.Corpus.Constitution
+import CnLaw.Kernel.Syntax.Tree.Audit
+import CnLaw.Kernel.Syntax.Tree.Operations
+import CnLaw.Kernel.Syntax.Tree.Powers
+import CnLaw.Kernel.Syntax.Tree.Threshold
 
 /-!
 # 国家主席与副主席（第79—84条）
@@ -257,7 +262,7 @@ example : CnLaw.LegalModel.supportedEditions CnLaw.Semantics.Constitution.consti
 open CnLaw.Syntax.Static GeneralPrinciple CongressStatus LegislativePower PresidentialElection PresidentialDomesticPowers in
 @[legal_auxiliary "核验第80条主席职务和决定机关，按所选版次解析第79、2、57、58条身份。"]
 private def domesticRoles (e : CnLaw.Semantics.Constitution.Edition) : Option (Personnel.Office × OrgId × OrgId) := do
-  let db ← (History.registryFor [article1,article2,article57,article58,article79,article80]).toOption
+  let db ← ((CnLaw.Syntax.Static.Corpus.registryFor CnLaw.Generated.Corpus.Constitution.archive CnLaw.Semantics.Constitution.articlePreparedWindows.referenceFor?) [article1,article2,article57,article58,article79,article80]).toOption
   let s ← (db.atEdition (article80.key `domestic) e).toOption
   let role ← (← (query s `domestic.headOfState).toOption).cursor.objectId.toOption
   let congress ← (← (query s `domestic.congressDecisionBody).toOption).cursor.objectId.toOption

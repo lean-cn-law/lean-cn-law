@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 公民的守法及其他行为义务
 
@@ -100,7 +100,6 @@ end CnLaw.Semantics.Constitution.CivicDuties
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.Tests.Semantics.ScopeEvidence
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivateProperty»
-import CnLaw.Semantics.Constitution.History
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«053-CivicDuties»
 import CnLawNational.N.Constitution.S001.Part001
@@ -112,10 +111,12 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«024-CivicEducation
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«042-LaborAndEmployment»
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«044-RetirementAndSupport»
 
+open CnLaw.Semantics.Constitution.Tests.Sources
+
 namespace CheckSelected53
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
 open Tests.InstitutionEvidence CivicDuties
-private def registry53 := (History.registryFor [GeneralPrinciple.article1,RuleOfLaw.article5,PublicProperty.article12,PrivateProperty.article13,CivicEducation.article24,LaborAndEmployment.article42,RetirementAndSupport.article44,CivicDuties.article53]).toOption
+private def registry53 := (HistoricalCorpus.registryFor [GeneralPrinciple.article1,RuleOfLaw.article5,PublicProperty.article12,PrivateProperty.article13,CivicEducation.article24,LaborAndEmployment.article42,RetirementAndSupport.article44,CivicDuties.article53]).toOption
 namespace SelectedScope53
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Semantics.Constitution
 open CivicDuties
@@ -123,7 +124,7 @@ open CivicDuties
 private def states : List FactStatus := [.established,.negated,.undetermined]
 
 private def check53 (epoch : Edition) : Option Bool := do
-  let db ← (History.registryFor [article53]).toOption
+  let db ← (HistoricalCorpus.registryFor [article53]).toOption
   let s ← (db.atEdition (article53.key `civicDuties) epoch).toOption
   let region ← (query s `civicDuties).toOption
   let endpoint ← (query s `civicDuties.modality).toOption
@@ -135,7 +136,7 @@ private def check53 (epoch : Edition) : Option Bool := do
       if key == `civicDuties.citizen then a else
       .undetermined) == a)
   return true
-#guard History.supportedEditions.all fun e => check53 e == some true
+#guard HistoricalCorpus.supportedEditions.all fun e => check53 e == some true
 end SelectedScope53
 
 open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests
@@ -150,7 +151,7 @@ private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalC
 -- i_120 只列一条合并义务。各分支的对应关系另以树形、类型和实际查询验证。
 private def national53 := CnLawNational.N.Constitution.S001.i_120.rules
 #guard national53.map (·.quote) == (sentences.map (·.source.quotation)).eraseDups
-#guard History.supportedEditions.all fun e =>
+#guard HistoricalCorpus.supportedEditions.all fun e =>
   ScopeEvidence.modalities article53 e [(`civicDuties,[`modality])] == some (national53.map (·.kind))
 
 #guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article53] article53 (fun _ index =>
@@ -209,8 +210,8 @@ private def dutiesAt53 (e : Edition) := do
   let db ← registry53
   readDuties (← (db.atEdition (article53.key `civicDuties) e).toOption)
 
-#guard History.supportedEditions.all fun e => (dutiesAt53 e).any fun (_,_,rows) => rows == branches53
-#guard History.supportedEditions.all fun e => (dutiesAt53 e).any fun (country,citizen,rows) =>
+#guard HistoricalCorpus.supportedEditions.all fun e => (dutiesAt53 e).any fun (_,_,rows) => rows == branches53
+#guard HistoricalCorpus.supportedEditions.all fun e => (dutiesAt53 e).any fun (country,citizen,rows) =>
   country == ⟨"cn-prc"⟩ && citizen == ⟨"cn.constitution.citizen"⟩ && rows.length == 7
 #guard (dutiesAt53 .amended2018).any fun (_,_,rows) =>
   rows.eraseDups.length == 7 && (rows[4]?).map (·.1) != (rows[5]?).map (·.1) &&
@@ -271,7 +272,7 @@ private def nativeDuties53 (event person : ObjectId) (scope : FactStatus)
         reports.length == branches53.length &&
         reports.all (fun (_, _, _, applies, actual) => applies == .established && actual == .undetermined))
 
-#guard History.supportedEditions.all fun e => (do
+#guard HistoricalCorpus.supportedEditions.all fun e => (do
   let db ← registry53
   let s ← (db.atEdition (article53.key `civicDuties) e).toOption
   changedLabel (← loc s `civicDuties.publicCharacter) (fun g => {g with dependency := some .obj})

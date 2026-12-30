@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 部委负责人及部门发文职权
 
@@ -176,10 +176,12 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«085-StateCouncilIdentity»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«086-StateCouncilOrganization»
 
+open CnLaw.Semantics.Constitution.Tests.Sources
+
 namespace CheckScope90
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
 open Tests.InstitutionEvidence StateCouncilDepartmentalWork
-private def registry90 := (History.registryFor [RuleOfLaw.article5,StateInstitution.article62,StateCouncilIdentity.article85,StateCouncilOrganization.article86,StateCouncilDepartmentalWork.article90]).toOption
+private def registry90 := (HistoricalCorpus.registryFor [RuleOfLaw.article5,StateInstitution.article62,StateCouncilIdentity.article85,StateCouncilOrganization.article86,StateCouncilDepartmentalWork.article90]).toOption
 private def rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article90] article90).getD []
 private def reference := CnLawNational.N.Constitution.S001.i_192.rules ++ CnLawNational.N.Constitution.S001.i_193.rules
 #guard rows.length == 12 && (rows.map (·.source.provision.edition)).eraseDups.length == 6
@@ -238,7 +240,7 @@ private def allowed90 (key : Lean.Name) (kind : ObjectRef) (office act target : 
 #guard !allowed90 `departments.convene ministry ⟨"cn.office.minister"⟩ (⟨"cn.constitution.art90.convene"⟩ : ObjectId) (⟨"cn.constitution.art90.commissionMeeting"⟩ : ObjectId)
 #guard !allowed90 `departments.convene ministry ⟨"cn.office.commissionDirector"⟩ (⟨"cn.constitution.art90.convene"⟩ : ObjectId) (⟨"cn.constitution.art90.ministryMeeting"⟩ : ObjectId)
 
-#guard History.supportedEditions.all fun e =>
+#guard HistoricalCorpus.supportedEditions.all fun e =>
   [`departments.direct,`departments.convene,`departments.chair,`departments.discuss,`departments.decide].all fun key =>
     (meeting e key).any fun f =>
       f.heads == [(ministry,⟨"cn.office.minister"⟩),(commission,⟨"cn.office.commissionDirector"⟩)] &&

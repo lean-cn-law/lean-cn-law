@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 宪法第二章：言论、出版、集会、结社、游行、示威的自由
 
@@ -73,16 +73,18 @@ formalized_article article35
     | PUNCT "。"
 
 /- CNLAW-EMBEDDED-TESTS
-import CnLaw.Semantics.Constitution.History
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Tree.Qualification
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivateProperty»
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«035-PoliticalFreedoms»
 
+open CnLaw.Semantics.Constitution.Tests.Sources
+
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Semantics.Constitution PoliticalFreedoms
 open CnLaw.Objects CnLaw.Organization GeneralPrinciple PrivateProperty
 private def inspectPositions (e : Edition) : Option Bool := do
-  let db ← (History.registryFor [article1,article13,article35]).toOption
+  let db ← (HistoricalCorpus.registryFor [article1,article13,article35]).toOption
   let key := article35.key `politicalFreedoms
   let s ← (db.atEdition key e).toOption
   let root := (← (query s `politicalFreedoms).toOption).cursor
@@ -160,12 +162,12 @@ private def inspectPositions (e : Edition) : Option Bool := do
   for (i,row) in mutations do
     let old ← sentence.rows[i]?
     let bad := {article35 with sentences := [{sentence with rows := sentence.rows.set i {old with row}}]}
-    let alt ← (History.registryFor [article1,article13,bad]).toOption
+    let alt ← (HistoricalCorpus.registryFor [article1,article13,bad]).toOption
     let other ← (alt.atEdition key e).toOption
     let hit ← (query other `politicalFreedoms).toOption
     guard (other.record.site == s.record.site && !validate s other.record.site other.record.tree.rows &&
       hit.cursor.ascriptions.isNone)
   return true
-#guard History.supportedEditions.eraseDups.length == 6
-#guard History.supportedEditions.all fun e => inspectPositions e == some true
+#guard HistoricalCorpus.supportedEditions.eraseDups.length == 6
+#guard HistoricalCorpus.supportedEditions.all fun e => inspectPositions e == some true
 CNLAW-END-TESTS -/

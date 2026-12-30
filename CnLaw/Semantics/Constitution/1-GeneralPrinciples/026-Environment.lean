@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 宪法总纲：环境保护与绿化
 
@@ -116,10 +116,12 @@ import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 
+open CnLaw.Semantics.Constitution.Tests.Sources
+
 namespace CheckSelected26
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
 open Tests.InstitutionEvidence Environment
-private def registry26 := (History.registryFor [GeneralPrinciple.article1,EthnicRelations.article4,Environment.article26]).toOption
+private def registry26 := (HistoricalCorpus.registryFor [GeneralPrinciple.article1,EthnicRelations.article4,Environment.article26]).toOption
 private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article26] article26).getD []
 #guard sentences.length == 12
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
@@ -172,9 +174,9 @@ private def forestAt (e : Edition) : Option (List Entry × List (ObjectId × Obj
   return (rows ++ [⟨← idAt p.subject,← p.modality,← idAt p.predicate,p.predicate.id,p.object.id,
     [(← idAt p.object,[])]⟩],inner)
 
-#guard History.supportedEditions.all fun e => (environmentAt e).any fun rows =>
+#guard HistoricalCorpus.supportedEditions.all fun e => (environmentAt e).any fun rows =>
   rows.map (·.kind) == [.duty,.duty,.duty,.duty]
-#guard History.supportedEditions.all fun e => (forestAt e).any fun r =>
+#guard HistoricalCorpus.supportedEditions.all fun e => (forestAt e).any fun r =>
   r.1.map (·.kind) == [.duty,.duty,.duty]
 
 private def evaluateRows (rows : List Entry) (scope : FactStatus) (actor : ObjectId)
@@ -223,7 +225,7 @@ private def selectAbatement26 := selectPair26 .established
 #guard selectAbatement26 .negated .established .negated .established == some .established
 #guard selectAbatement26 .established .negated .negated .undetermined == some .undetermined
 
-#guard History.supportedEditions.all fun e => (environmentAt e).any fun rows =>
+#guard HistoricalCorpus.supportedEditions.all fun e => (environmentAt e).any fun rows =>
   rows.map (fun r => some r.items) ==
   [some [((⟨"cn.constitution.art26.livingEnvironment"⟩ : ObjectId),[(⟨"cn.constitution.art26.livingScope"⟩ : ObjectId)]),
          ((⟨"cn.constitution.art26.ecologicalEnvironment"⟩ : ObjectId),[(⟨"cn.constitution.art26.ecologicalScope"⟩ : ObjectId)])],
@@ -246,7 +248,7 @@ private def selectAbatement26 := selectPair26 .established
    some [(⟨"cn.constitution.art26.pollution"⟩ : ObjectId), (⟨"cn.constitution.art26.otherHazard"⟩ : ObjectId)],
    some [(⟨"cn.constitution.art26.pollution"⟩ : ObjectId), (⟨"cn.constitution.art26.otherHazard"⟩ : ObjectId)]]
 
-#guard History.supportedEditions.all fun e => (environmentAt e).any fun rows =>
+#guard HistoricalCorpus.supportedEditions.all fun e => (environmentAt e).any fun rows =>
   match rows with
   | [a,b,c,d] => a.verb != b.verb && c.verb != d.verb && a.obj == b.obj && c.obj == d.obj && a.obj != c.obj
   | _ => false
@@ -278,11 +280,11 @@ private def selectPlanting26 (organize encourage target : FactStatus) : Option F
   (fun key _ => if key == (⟨"cn.constitution.art26.protectTrees"⟩ : ObjectId) then .established else .negated)).map
     (fun rows => FactStatus.any (rows.map (·.2.2.2))) == some .established
 
-#guard History.supportedEditions.all fun e => (forestAt e).any fun (rows,_) =>
+#guard HistoricalCorpus.supportedEditions.all fun e => (forestAt e).any fun (rows,_) =>
   rows.map (·.act) == [(⟨"cn.constitution.art26.organizePlanting"⟩ : ObjectId),(⟨"cn.constitution.art26.encouragePlanting"⟩ : ObjectId),(⟨"cn.constitution.art26.protectTrees"⟩ : ObjectId)] &&
   rows.all (fun r => r.subject == (⟨"cn-prc"⟩ : ObjectId) && r.kind == .duty) &&
   rows.map (·.items) == [[((⟨"cn.constitution.art26.plantingTrees"⟩ : ObjectId),[])],[((⟨"cn.constitution.art26.plantingTrees"⟩ : ObjectId),[])],[((⟨"cn.constitution.art26.trees"⟩ : ObjectId),[])]]
-#guard History.supportedEditions.all fun e => (forestAt e).any fun (_,pairs) =>
+#guard HistoricalCorpus.supportedEditions.all fun e => (forestAt e).any fun (_,pairs) =>
   pairs == [((⟨"cn.constitution.art26.plant"⟩ : ObjectId),(⟨"cn.constitution.art26.plantedTree"⟩ : ObjectId)),((⟨"cn.constitution.art26.afforest"⟩ : ObjectId),(⟨"cn.constitution.art26.forest"⟩ : ObjectId))] &&
   (⟨"cn.constitution.art26.plantingTrees"⟩ : ObjectId) != (⟨"cn.constitution.art26.forest"⟩ : ObjectId)
 #guard (forestRows26 .established (⟨"cn-prc"⟩ : ObjectId) (fun _ => .established) (fun action _ =>
@@ -293,7 +295,7 @@ private def selectPlanting26 (organize encourage target : FactStatus) : Option F
      (⟨"cn.constitution.art26.plantingTrees"⟩ : ObjectId), .negated),
    (.duty, (⟨"cn.constitution.art26.protectTrees"⟩ : ObjectId), (⟨"cn.constitution.art26.trees"⟩ : ObjectId), .established)]
 
-#guard History.supportedEditions.all fun e => (do
+#guard HistoricalCorpus.supportedEditions.all fun e => (do
   let db ← registry26
   let s ← (db.atEdition (article26.key `protectEnvironment) e).toOption
   let names ← [`protectEnvironment.livingEnvironmentTerm,`protectEnvironment.ecologicalEnvironmentTerm,
@@ -372,7 +374,7 @@ private def inquiryOn (entity : ObjectId) (knownNature : FactStatus) :=
     (forestRows26 .established ⟨"other"⟩ (fun _ => .established)
       (fun _ _ => .established)).any (fun rows => rows.length == 3 && rows.all (·.2.2.2 == .negated))
 
-#guard History.supportedEditions.all fun e => (forestAt e).any fun (rows,_) =>
+#guard HistoricalCorpus.supportedEditions.all fun e => (forestAt e).any fun (rows,_) =>
   match rows with
   | [a,b,c] => a.obj == b.obj && a.obj != c.obj && c.items == [(⟨"cn.constitution.art26.trees"⟩,[])]
   | _ => false
@@ -391,7 +393,7 @@ private def inquiryOn (entity : ObjectId) (knownNature : FactStatus) :=
   (sourceRows26 scope (⟨"cn-prc"⟩ : ObjectId) (fun _ => .established)
     (fun _ _ => .established)).any (fun rows => rows.length == 8 && rows.all (·.2.2.2 == scope))
 
-#guard History.supportedEditions.all fun e => (do
+#guard HistoricalCorpus.supportedEditions.all fun e => (do
   let db ← registry26
   let s ← (db.atEdition (article26.key `protectEnvironment) e).toOption
   changedLabel (← loc s `protectEnvironment.openHazard) (fun g => {g with dependency := some .obj})

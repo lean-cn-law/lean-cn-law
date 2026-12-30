@@ -138,47 +138,66 @@ class ConstitutionHistoryTests(unittest.TestCase):
         self.assertEqual(totals["distinctRows"], 53)
         self.assertEqual(shared.count("⟨"), 53)
 
-    def test_unnumbered_preamble_in_history_driver(self):
+    def test_unnumbered_source_shards_in_history_driver(self):
         import tempfile
         from unittest.mock import patch
         sys.path.insert(0, str(HISTORY.parents[1] / "scripts"))
         from verification import constitution_history_audit as driver
         with tempfile.TemporaryDirectory() as directory, patch.object(driver, "ROOT", Path(directory)):
             base = driver.ROOT / "CnLaw/Semantics/Constitution"
-            base.mkdir(parents=True)
-            (base / "Preamble.lean").touch()
-            (base / "001-First.lean").touch()
+            body = base / "0-Preamble"
+            body.mkdir(parents=True)
+            numbered = base / "1-GeneralPrinciples"
+            numbered.mkdir()
+            for paragraph in range(1, 14):
+                (body / f"{paragraph:03d}-Paragraph.lean").write_text(
+                    f'formalized_article body retained_from .initial source body where\n'
+                    f'  | S source{paragraph} source "{paragraph}[1]"\n    | NOUN "source"\n',
+                    encoding="utf-8")
+            (numbered / "001-First.lean").write_text(
+                'formalized_article article1 retained_from .initial source 1 where\n'
+                '  | S first source "1[1]"\n    | NOUN "first"\n', encoding="utf-8")
             imports = [s for s in driver.render_repository().splitlines() if s.startswith("import ")]
             self.assertEqual(imports, [
-                "import CnLaw.Semantics.Constitution.Preamble",
-                "import CnLaw.Semantics.Constitution.«001-First»",
-                "import CnLaw.Semantics.Constitution.History",
+                *[f"import CnLaw.Semantics.Constitution.«0-Preamble».«{i:03d}-Paragraph»"
+                  for i in range(1, 14)],
+                "import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-First»",
+                "import CnLaw.Generated.Corpus.Constitution",
+                "import CnLaw.Kernel.Syntax.Tree.Corpus",
+                "import CnLaw.Kernel.Syntax.Tree.Audit",
+                "import CnLaw.Kernel.Syntax.Compiler.StaticRoster",
             ])
 
-    def test_history_driver_imports_numbered_modules_once(self):
+    def test_history_driver_selects_source_commands_not_filenames(self):
         import tempfile
         from unittest.mock import patch
-
         sys.path.insert(0, str(HISTORY.parents[1] / "scripts"))
         from verification import constitution_history_audit as driver
-
         with tempfile.TemporaryDirectory() as directory, patch.object(driver, "ROOT", Path(directory)):
             base = driver.ROOT / "CnLaw/Semantics/Constitution"
             base.mkdir(parents=True)
             with self.assertRaises(ValueError):
                 driver.render_repository()
-            (base / "002-Second.lean").touch()
-            (base / "001-First.lean").touch()
-            (base / "Helper.lean").touch()
+            for name in ["002-Second", "001-First", "001-IndependentShard"]:
+                (base / f"{name}.lean").write_text(
+                    'formalized_article document retained_from .initial source 1 where\n'
+                    '  | S first source "1[1]"\n    | NOUN "first"\n', encoding="utf-8")
+            (base / "Helper.lean").write_text("def helper := 1\n", encoding="utf-8")
+            (base / "001-Legacy.lean").write_text("def old := 1\n", encoding="utf-8")
+            test = base / "Tests/Sources"
+            test.mkdir(parents=True)
+            (test / "Example.lean").write_text(
+                "-- @audit-support\nformalized_article fixture where\n", encoding="utf-8")
             imports = [s for s in driver.render_repository().splitlines() if s.startswith("import ")]
             self.assertEqual(imports, [
                 "import CnLaw.Semantics.Constitution.«001-First»",
+                "import CnLaw.Semantics.Constitution.«001-IndependentShard»",
                 "import CnLaw.Semantics.Constitution.«002-Second»",
-                "import CnLaw.Semantics.Constitution.History",
+                "import CnLaw.Generated.Corpus.Constitution",
+                "import CnLaw.Kernel.Syntax.Tree.Corpus",
+                "import CnLaw.Kernel.Syntax.Tree.Audit",
+                "import CnLaw.Kernel.Syntax.Compiler.StaticRoster",
             ])
-            (base / "001-Duplicate.lean").touch()
-            with self.assertRaisesRegex(ValueError, "duplicate authored article number"):
-                driver.render_repository()
         for invalid in [["X", "X"], ["X\nimport Y"]]:
             with self.assertRaises(ValueError):
                 driver.render(invalid)

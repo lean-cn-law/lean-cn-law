@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 特定问题调查、决议和材料
 
@@ -142,6 +142,9 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«071-InvestigationC
 import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLawNational.N.Constitution.S001.Part002
 import CnLaw.Semantics.Constitutional.Organization.Authority
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 
 namespace VerifiedScope71
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
@@ -155,7 +158,7 @@ private def inputs := [
   PrivateProperty.article13,
   CongressStatus.article57,
   InvestigationCommittees.article71]
-private def registry := (History.registryFor inputs).toOption
+private def registry := (HistoricalCorpus.registryFor inputs).toOption
 private def npc : ObjectRef := .object ⟨"cn-npc"⟩
 private def committee : ObjectRef := .object ⟨"cn-npcsc"⟩
 private def rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article71] article71).getD []
@@ -177,7 +180,7 @@ private def material : ObjectId := ⟨"record"⟩
 
 private def exported (article : Article Edition Label Bindings) (owner key : Lean.Name)
     (e : Edition) : Option ObjectRef := do
-  let db ← (History.registryFor [article]).toOption
+  let db ← (HistoricalCorpus.registryFor [article]).toOption
   let s ← (db.atEdition (article.key owner) e).toOption
   refAt (← (s.term key).toOption).origin
 
@@ -205,10 +208,10 @@ private def inquiries (e : Edition) :
   return (bodies,commission,← key `inquiry.organizationNecessity,← key `inquiry.specific,
     ← key `inquiry.report,← key `inquiry.correspondence)
 
-#guard History.supportedEditions.all fun e =>
+#guard HistoricalCorpus.supportedEditions.all fun e =>
   (inquiries e).any (fun x => x.1 == [npc,committee]) && congressAt e == some npc && standingAt e == some committee
 
-#guard History.supportedEditions.all fun e => (inquiries e).any fun (bodies,_,condition,detail,_,_) =>
+#guard HistoricalCorpus.supportedEditions.all fun e => (inquiries e).any fun (bodies,_,condition,detail,_,_) =>
   states.all fun necessity =>
     let assessed := fun body caseId question kind =>
       if body == npc && caseId == inquiryId && question == issue &&
@@ -220,7 +223,7 @@ private def inquiries (e : Edition) :
     status npc inquiryId == necessity && status npc otherId == .undetermined &&
       status board inquiryId == .negated
 
-#guard History.supportedEditions.all fun e => (inquiries e).any fun (bodies,kind,_,_,property,correspondence) =>
+#guard HistoricalCorpus.supportedEditions.all fun e => (inquiries e).any fun (bodies,kind,_,_,property,correspondence) =>
   states.all fun reportStatus =>
     let received := fun actor source kind caseId document property =>
       if actor == npc && source == board && kind == (.category ⟨"cn.classification.investigation-body"⟩ ⟨"prc.npc.investigation_committee"⟩) &&
@@ -245,7 +248,7 @@ private def suppliers (e : Edition) : Option (List ObjectId) := do
 
 -- The selected roster is independent of an investigation instance.
 private def roster : Option (List Nat) := do
-  let db ← (History.registryFor [article71]).toOption
+  let db ← (HistoricalCorpus.registryFor [article71]).toOption
   let s ← (db.atEdition (article71.key `materials) .amended2018).toOption
   let [a,_,b,_,c] ← (← loc s `materials.suppliers).children | none
   let named ← [`materials.stateOrgan,`materials.socialGroup,`materials.citizen].mapM (loc s)
@@ -253,11 +256,11 @@ private def roster : Option (List Nat) := do
   return named.map (·.id)
 
 example : roster.isSome = true := by decide +kernel
-#guard History.supportedEditions.all fun e => (suppliers e).any fun xs =>
+#guard HistoricalCorpus.supportedEditions.all fun e => (suppliers e).any fun xs =>
   xs.length == 3 && xs.eraseDups.length == 3 && xs == [⟨"cn.constitution.art5.stateOrgans"⟩,
     ⟨"cn.constitution.art5.socialAssociations"⟩,⟨"cn.constitution.citizen"⟩]
 
-#guard History.supportedEditions.all fun e => (show Option Bool from do
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
   let db ← registry
   let s ← (db.atEdition (article71.key `materials) e).toOption
   let source ← refAt (← loc s `materials.commission)

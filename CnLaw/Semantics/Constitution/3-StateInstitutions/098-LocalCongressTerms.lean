@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-! # 地方人大每届任期的三段沿革 -/
 namespace CnLaw.Semantics.Constitution.LocalCongressTerms
 open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
@@ -181,6 +181,9 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«098-LocalCongressT
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«112-AutonomousOrganComposition»
 import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLawNational.N.Constitution.S001.Part002
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 
 namespace AssemblyTest98
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
@@ -200,14 +203,14 @@ private def inputs := [
   LocalInstitutions.article95,
   LocalCongressTerms.article98,
   StateInstitution.article112]
-private def registry := (History.registryFor inputs).toOption
+private def registry := (HistoricalCorpus.registryFor inputs).toOption
 open CnLawNational.N.Constitution.S001
 #guard Id.run do
   let some rows := CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article98] article98 | return false
   return rows.length == 10 && (rows.filter (fun r => r.source.provision.edition == "2018-03-11")).map
     (fun r => r.source.quotation) == i_212.rules.map (·.quote)
 #guard
-  let dates := History.supportedEditions
+  let dates := HistoricalCorpus.supportedEditions
   let present (name : Lean.Name) := fun e => registry.any fun db =>
     (db.atEdition (article98.key name) e).toOption.isSome
   let early := [CnLaw.Semantics.Constitution.Edition.enacted1982, .amended1988]
@@ -216,7 +219,7 @@ open CnLawNational.N.Constitution.S001
     dates.filter (present `revisedFive) == middle && dates.filter (present `revisedThree) == middle &&
     dates.filter (present `uniformTerm) == [.amended2004,.amended2018]
 
-#guard History.supportedEditions.all fun e => (show Option Bool from do
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
   let db ← registry
   let sites ← Sources.HistoricalCorpus.checkedSitesAt [article98] article98 e
   let selected ← sites.mapM fun site => do

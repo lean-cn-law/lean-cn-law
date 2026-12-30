@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 宪法总纲：武装力量的归属、任务与国家职责
 
@@ -175,10 +175,12 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSoverei
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
 
+open CnLaw.Semantics.Constitution.Tests.Sources
+
 namespace CheckScope29
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
 open Tests.InstitutionEvidence NationalDefense
-private def registry29 := (History.registryFor [GeneralPrinciple.article1,GeneralPrinciple.article2,EthnicRelations.article4,RuleOfLaw.article5,NationalDefense.article29]).toOption
+private def registry29 := (HistoricalCorpus.registryFor [GeneralPrinciple.article1,GeneralPrinciple.article2,EthnicRelations.article4,RuleOfLaw.article5,NationalDefense.article29]).toOption
 private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article29] article29).getD []
 #guard sentences.length == 18
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
@@ -265,10 +267,10 @@ private def tasks := (duties .amended2018 forces).getD []
 #guard (ownership .amended2018).any fun r => r.2.1 == .purpose
 #guard (ownership .amended2018).any fun r => (duties .amended2018 r.1).any fun ts => ts.length == 6
 #guard (buildRows .amended2018 country).any fun r => r.1.map (·.1) == [forces,forces,forces]
-#guard History.supportedEditions.all fun e => (duties e forces).any fun ts => ts.length == 6
-#guard History.supportedEditions.all fun e => (buildRows e country).any fun r => r.1 == expectedBuild
+#guard HistoricalCorpus.supportedEditions.all fun e => (duties e forces).any fun ts => ts.length == 6
+#guard HistoricalCorpus.supportedEditions.all fun e => (buildRows e country).any fun r => r.1 == expectedBuild
 #guard (tasks.map (·.target)).eraseDups.length == 6
-#guard History.supportedEditions.all fun e => ownership e == some (forces,.purpose,people,"武装力量")
+#guard HistoricalCorpus.supportedEditions.all fun e => ownership e == some (forces,.purpose,people,"武装力量")
 #guard tasks.length == 6
 #guard (tasks.map (·.act)).eraseDups.length == 6
 #guard (duties .amended2018 people).any List.isEmpty
@@ -279,7 +281,7 @@ private def tasks := (duties .amended2018 forces).getD []
 #guard (ownership .enacted1982).any fun r => r.2.2.1 == people
 #guard (tasks.filter (·.requirements.contains ⟨"cn.constitution.art29.effortToServe"⟩)).map
     (fun task => (task.act,task.target)) == [(⟨"cn.constitution.art29.publicService"⟩,people)]
-#guard History.supportedEditions.all fun e =>
+#guard HistoricalCorpus.supportedEditions.all fun e =>
   buildRows e country == some (expectedBuild,some ⟨"cn.constitution.art29.defenseCapacity"⟩)
 #guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article29] article29 (fun site index =>
   (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun groups =>
@@ -294,7 +296,7 @@ private def tasks := (duties .amended2018 forces).getD []
 )).isSome
 
 
-#guard History.supportedEditions.all fun e => Id.run do
+#guard HistoricalCorpus.supportedEditions.all fun e => Id.run do
   let some allTasks := duties e forces | return false
   let pairs := allTasks.map fun row => (row.act,row.target)
   let assess := fun missing => allTasks.filterMap fun row =>

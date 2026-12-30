@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 原选举单位的监督和罢免
 
@@ -77,6 +77,9 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«077-DeputySupervis
 import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLawNational.N.Constitution.S001.Part002
 import CnLaw.Kernel.Syntax.Tree.Qualification
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 
 namespace DelegationTest77
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
@@ -93,7 +96,7 @@ private def inputs := [
   CongressComposition.article59,
   DeputyDuties.article76,
   DeputySupervisionAndRecall.article77]
-private def registry := (History.registryFor inputs).toOption
+private def registry := (HistoricalCorpus.registryFor inputs).toOption
 private def npc : ObjectRef := .object ⟨"cn-npc"⟩
 private def rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article77] article77).getD []
 private def reference := CnLawNational.N.Constitution.S001.i_162.rules
@@ -181,7 +184,7 @@ private def evidence77 (edition : CnLaw.Semantics.Constitution.Edition) : Option
     (prescribed ballot unit).read [({prescribed ballot unit with
       role := .action unit action member statute ⟨"other-procedure"⟩},result)] == .undetermined
 
-#guard History.supportedEditions.all fun e => evidence77 e == some true
+#guard HistoricalCorpus.supportedEditions.all fun e => evidence77 e == some true
 
 end DelegationTest77
 CNLAW-END-TESTS -/

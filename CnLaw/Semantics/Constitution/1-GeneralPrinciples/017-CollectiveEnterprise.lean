@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 宪法总纲：集体经济组织的自主与民主管理
 
@@ -217,6 +217,8 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«007-StateOwnershipEconomy»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«016-StateEnterprise»
 import CnLaw.Kernel.Syntax.Tree.Qualification
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.LegalModel
 open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests.Sources
 open CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.EthnicRelations
@@ -231,7 +233,7 @@ private def source17 := (HistoricalCorpus.checkedSites inputs article17).getD []
 #guard (source17.filter (·.source.provision.paragraph == "2")).length == 6
 #guard (HistoricalCorpus.checkedSites inputs article17).isSome
 private def actual17 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article17.key `democraticGovernance) e).toOption
   let verbs ← [`democraticGovernance.manage, `democraticGovernance.elect,
     `democraticGovernance.remove, `democraticGovernance.decisionAction].mapM fun name =>
@@ -295,18 +297,18 @@ private def actual17 (e : Edition) : Bool := (show Option Bool from do
       guard (scope.meaning == .participantRole .agent && quantifier == .universal &&
         scope.nominal.identity == ⟨"cn.constitution.art17.allWorkersOfOrganization"⟩)
   return true).getD false
-#guard History.supportedEditions.all actual17
+#guard HistoricalCorpus.supportedEditions.all actual17
 
 
 private def crossEdition17 (owner : Lean.Name) (a b : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let current ← (db.atEdition (article17.key owner) a).toOption
   let prior ← (db.atEdition (article17.key owner) b).toOption
   return !validate current prior.record.site prior.record.tree.rows).getD false
 #guard crossEdition17 `economicAutonomy .amended1993 .enacted1982
 #guard crossEdition17 `democraticGovernance .amended1988 .amended1993
 private def damaged17 (owner field : Lean.Name) (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article17.key owner) e).toOption
   let h ← (query s field).toOption
   let rows := s.record.tree.rows.zipIdx.map fun (r,i) => if i == h.id then
@@ -323,7 +325,7 @@ private def scope17With (e : Edition) (scope : FactStatus)
     (identity : ObjectId → FactStatus) (legal : ObjectId → ObjectId → ObjectId → FactStatus)
     (planned : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
     (requested : ObjectId → ObjectId → ObjectId → FactStatus) : Option FactStatus := do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article17.key `economicAutonomy) e).toOption
   let root ← (query s `economicAutonomy).toOption
   let verb := (← (query s `economicAutonomy.conduct).toOption).cursor
@@ -373,16 +375,16 @@ private def scope17 (e : Edition) (member law plan requested : FactStatus) :=
 #guard scope17 .enacted1982 .established .established .undetermined .established == some .undetermined
 #guard scope17 .amended1993 .established .established .undetermined .established == some .established
 #guard scope17 .amended2018 .established .undetermined .established .established == some .undetermined
-#guard History.supportedEditions.all fun e => states17.all fun member => states17.all fun law =>
+#guard HistoricalCorpus.supportedEditions.all fun e => states17.all fun member => states17.all fun law =>
   states17.all fun plan => states17.all fun requested =>
     scope17 e member law plan requested == some ((member.and (law.and (if newer e then .established else plan))).and requested)
 #guard (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article17.key `economicAutonomy) .enacted1982).toOption
   let t ← (s.term `economicAutonomy.collectiveOrganizationTerm).toOption
   return t.spelling == "集体经济组织").getD false
 #guard (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article17.key `democraticGovernance) .amended2018).toOption
   let h := (← (query s `democraticGovernance.management).toOption).cursor
   let parent ← h.parent?
@@ -395,7 +397,7 @@ private def governance17With (e : Edition) (choice : Option Lean.Name) (scope : 
     (identity : ObjectId → FactStatus) (body : ObjectId → ObjectId → ScopeQuantifier → FactStatus)
     (legal : ObjectId → ObjectId → FactStatus) (conduct : ObjectId → ObjectId → List ObjectId → FactStatus) :
     Option (FactStatus × FactStatus × FactStatus × FactStatus) := do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article17.key `democraticGovernance) e).toOption
   let org ← (← (query s `democraticGovernance.organization).toOption).cursor.identity
   guard (org == id17 "collectiveEconomicOrganization")
@@ -479,7 +481,7 @@ private def governance17 (e : Edition) (which : Option Lean.Name) (basis workers
 -- Removing the old conjunct mark keeps the words but must reject its
 -- original source and cannot treat the second premise as a free argument.
 private def premiseRole17 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let key := article17.key `economicAutonomy
   let s ← (db.atEdition key e).toOption
   let root ← (query s `economicAutonomy).toOption
@@ -503,5 +505,5 @@ private def premiseRole17 (e : Edition) : Bool := (show Option Bool from do
     let action ← (hit.cursor.ascribedAction verb).toOption
     guard ((action.eligibilityDemands hit (0 : Nat) ⟨"case.collective.organization"⟩).toOption.isNone)
   return true).getD false
-#guard History.supportedEditions.all premiseRole17
+#guard HistoricalCorpus.supportedEditions.all premiseRole17
 CNLAW-END-TESTS -/

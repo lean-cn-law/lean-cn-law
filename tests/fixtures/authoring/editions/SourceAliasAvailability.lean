@@ -50,6 +50,29 @@ formalized_article categoryFixture retained_from .enactedinitial where
     | NOUN "type" => model neutral : ObjectId := declaration.kind
     | PUNCT "."
 
+-- A re-exporting named citation is an actual intervening source. Both
+-- trace steps must remain, and a withdrawn origin cannot be replaced by
+-- a same-spelling node or a cycle.
+formalized_article chainFixture retained_from .enactedinitial where
+  | S seed source 10 "1" retained_from .enactedinitial through .amendedmiddle
+    | NOUN "term" export_term seedTerm => model seedValue : ObjectId := ⟨"fixture.chain"⟩
+    | PUNCT "."
+  | S relay source 10 "2"
+    | NOUN "term" export_term relayTerm => use_term seed.seedTerm as relayValue
+    | PUNCT "."
+  | S consumer source 10 "3"
+    | NOUN "term" => use_term relay.relayTerm as consumerValue
+    | PUNCT "."
+  | S cycleA source 10 "4"
+    | NOUN "term" export_term cycleATerm => use_term cycleB.cycleBTerm as cycleAValue
+    | PUNCT "."
+  | S cycleB source 10 "5"
+    | NOUN "term" export_term cycleBTerm => use_term cycleA.cycleATerm as cycleBValue
+    | PUNCT "."
+  | S unrelated source 10 "6"
+    | NOUN "term" => model unrelatedValue : ObjectId := ⟨"fixture.unrelated"⟩
+    | PUNCT "."
+
 private def editions := [Edition.enactedinitial,.amendedmiddle,.amendedcurrent]
 private def shared : ObjectId := ⟨"shared"⟩
 
@@ -63,6 +86,12 @@ private def pin (key : ProvisionId) (e : Edition) : Option Site := do
     else if key == categoryFixture.key `systems then some (9,"1",1,"systemother.")
     else if key == categoryFixture.key `declaration && e != .amendedcurrent then some (9,"2",2,"type.")
     else if key == categoryFixture.key `useCategory then some (9,"3",3,"typetypetypetypetype.")
+    else if key == chainFixture.key `seed && e != .amendedcurrent then some (10,"1",1,"term.")
+    else if key == chainFixture.key `relay then some (10,"2",2,"term.")
+    else if key == chainFixture.key `consumer then some (10,"3",3,"term.")
+    else if key == chainFixture.key `cycleA then some (10,"4",4,"term.")
+    else if key == chainFixture.key `cycleB then some (10,"5",5,"term.")
+    else if key == chainFixture.key `unrelated then some (10,"6",6,"term.")
     else none
   let (article,p,n,text) ← located
   return ⟨key,⟨"fixture","alias-availability-digest",article,[n]⟩,.paragraph p,
@@ -70,7 +99,7 @@ private def pin (key : ProvisionId) (e : Edition) : Option Site := do
 
 private def database := (registry editionFamily.reference? (fun key ref => do
   let e ← editions.find? (fun e => editionFamily.reference? e == some ref)
-  pin key e) pin [exampleLaw,retiredFixture,categoryFixture]).toOption
+  pin key e) pin [exampleLaw,retiredFixture,categoryFixture,chainFixture]).toOption
 
 -- A shared static model definition is not a source citation. The earlier
 -- local alias remains typed even when its later printed origin is absent.
@@ -173,11 +202,11 @@ private def expectedCategory : ObjectRef := .category primarySystem categoryIden
   let neutral ← (query s `useCategory.neutral).toOption
   let wrong ← (query s `useCategory.wrongSystem).toOption
   let specific ← (query s `useCategory.wrongSpecific).toOption
-  guard (shared.cursor.objectReference == .ok expectedCategory &&
-    selector.cursor.objectReference == .ok expectedCategory && neutral.cursor.objectReference == .ok expectedCategory)
-  guard (shared.cursor.categoryKeyFor primarySystem == .ok categoryIdentity &&
-    neutral.cursor.categoryKeyFor primarySystem == .ok categoryIdentity &&
-    shared.cursor.categoryKeyFor otherSystem == .error .wrongSource &&
+  guard (shared.cursor.objectReference.toOption == some expectedCategory &&
+    selector.cursor.objectReference.toOption == some expectedCategory && neutral.cursor.objectReference.toOption == some expectedCategory)
+  let .error .wrongSource := shared.cursor.categoryKeyFor otherSystem | none
+  guard ((shared.cursor.categoryKeyFor primarySystem).toOption == some categoryIdentity &&
+    (neutral.cursor.categoryKeyFor primarySystem).toOption == some categoryIdentity &&
     shared.cursor.objectId.toOption.isNone && selector.cursor.objectId.toOption.isNone && neutral.cursor.objectId.toOption.isNone)
   guard (wrong.cursor.objectReference.toOption.isNone && specific.cursor.objectReference.toOption.isNone)
   let [value] ← shared.cursor.semanticPayloadsWithOrigin.toOption | none
@@ -214,3 +243,35 @@ private def expectedCategory : ObjectRef := .category primarySystem categoryIden
 -- The exact category key projector never manufactures an object identity.
 example (system key : ObjectId) : (ObjectRef.category system key).categoryKeyFor? system = some key := by
   simp [ObjectRef.categoryKeyFor?]
+
+
+#guard editions.all fun e => (show Option Bool from do
+  let db ← database
+  let selected ← (db.atEdition (chainFixture.key `consumer) e).toOption
+  let consumer ← (query selected `consumer.consumerValue).toOption
+  let relay ← (consumer.cursor.resolve `relay.relayTerm).toOption
+  guard (relay.targetKey == chainFixture.key `relay &&
+    relay.origin.id == (← (query relay.target `relay.relayValue).toOption).id)
+  let cycle ← (db.atEdition (chainFixture.key `cycleA) e).toOption
+  let cycleValue ← (query cycle `cycleA.cycleAValue).toOption
+  let .error .conflict := cycleValue.cursor.semanticPayloads | none
+  let .error .conflict := cycleValue.cursor.semanticPayloadsWithOrigin | none
+  if e == .amendedcurrent then
+    let .error .missingEvidence := consumer.cursor.semanticPayloads | none
+    guard (consumer.cursor.objectReference.toOption.isNone &&
+      relay.origin.identity.isNone && (relay.origin.resolve `seed.seedTerm).toOption.isNone)
+  else
+    let seed ← (relay.origin.resolve `seed.seedTerm).toOption
+    let [ordinary] ← consumer.cursor.semanticPayloads.toOption | none
+    let [traced] ← consumer.cursor.semanticPayloadsWithOrigin.toOption | none
+    let [first,second] := traced.steps | none
+    guard (ordinary == traced.value && ordinary.identity == some ⟨"fixture.chain"⟩ &&
+      consumer.cursor.objectId.toOption == some ⟨"fixture.chain"⟩ &&
+      relay.origin.identity == some ⟨"fixture.chain"⟩ &&
+      first.kind == .citation && first.owner == chainFixture.key `consumer &&
+      first.targetOwner == some relay.targetKey &&
+      first.evidence.map (·.site) == some relay.target.record.site &&
+      second.kind == .citation && second.owner == chainFixture.key `relay &&
+      second.targetOwner == some seed.targetKey &&
+      second.evidence.map (·.site) == some seed.target.record.site)
+  return true).getD false

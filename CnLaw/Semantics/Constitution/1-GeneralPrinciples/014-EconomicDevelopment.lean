@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 宪法总纲：发展生产力、民生与社会保障
 
@@ -350,6 +350,7 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSoverei
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«014-EconomicDevelopment»
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 
 namespace CnLaw.ConstitutionArticle14Checks
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static CnLaw.LegalModel
@@ -358,7 +359,7 @@ open CnLaw.Semantics.Constitution.Tests.Sources
 
 private def inputs := [GeneralPrinciple.article1, GeneralPrinciple.article2,
   EthnicRelations.article4, EconomicSystem.article6, article14]
-private def database := History.registryFor inputs
+private def database := HistoricalCorpus.registryFor inputs
 private def id14 (suffix : String) : ObjectId := ⟨"cn.constitution.art14." ++ suffix⟩
 private def state14 : ObjectId := ⟨"cn-prc"⟩
 private def values14 := [FactStatus.established,.negated,.undetermined]
@@ -507,7 +508,7 @@ private def productivity14 (e : Edition) : Bool := (show Option Bool from do
   guard (wrong.record.tree.index.text == s.record.tree.index.text)
   return true).getD false
 
-#guard History.supportedEditions.all productivity14
+#guard HistoricalCorpus.supportedEditions.all productivity14
 
 private def policies14 (e : Edition) : Bool := (show Option Bool from do
   let db ← database.toOption
@@ -627,7 +628,7 @@ private def policies14 (e : Edition) : Bool := (show Option Bool from do
       guard (unresolved.observed == presence.and .undetermined)
   return true).getD false
 
-#guard History.supportedEditions.all policies14
+#guard HistoricalCorpus.supportedEditions.all policies14
 
 private def security14 (e : Edition) : Bool := (show Option Bool from do
   let db ← database.toOption
@@ -729,7 +730,7 @@ private def security14 (e : Edition) : Bool := (show Option Bool from do
     wrongFrame.object.objectStandard.toOption.isNone)
   return true).getD false
 
-#guard History.supportedEditions.all security14
+#guard HistoricalCorpus.supportedEditions.all security14
 
 private def group14 (index : Index Label Bindings) (whole : String) (parts : List String)
     (modifiers conjuncts : List Nat) : Bool := (Geometry.ofIndex index).any fun g =>

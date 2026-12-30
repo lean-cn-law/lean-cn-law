@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 主席、副主席缺位及补选前代理
 
@@ -122,6 +122,9 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«079-PresidentialEl
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«084-PresidentialVacancies»
 import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLawNational.N.Constitution.S001.Part002
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 
 namespace DelegationTest84
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
@@ -136,7 +139,7 @@ private def inputs := [
   StandingCommitteeComposition.article65,
   PresidentialElection.article79,
   PresidentialVacancies.article84]
-private def registry := (History.registryFor inputs).toOption
+private def registry := (HistoricalCorpus.registryFor inputs).toOption
 private def npc : ObjectRef := .object ⟨"cn-npc"⟩
 private def committee : ObjectRef := .object ⟨"cn-npcsc"⟩
 private def rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article84] article84).getD []
@@ -236,7 +239,7 @@ private def vacancyCases (e : Edition) : Option (Bool × Bool) := do
       ⟨"cn.office.president"⟩ == .undetermined
   return (scope,results)
 
-private def reports := History.supportedEditions.map vacancyCases
+private def reports := HistoricalCorpus.supportedEditions.map vacancyCases
 #guard reports.all fun report => report.any Prod.fst
 #guard reports.all fun report => report.any Prod.snd
 

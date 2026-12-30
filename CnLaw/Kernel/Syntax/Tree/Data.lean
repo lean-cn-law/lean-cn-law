@@ -1,4 +1,5 @@
 import CnLaw.Kernel.Syntax.Model.SourcePayload
+import CnLaw.Kernel.Syntax.Tree.Coordination.Basic
 import Linglib.Syntax.Tree.Cat.Basic
 import Linglib.Data.UD.DepRel.Basic
 import Linglib.Semantics.ClauseLinking.Basic
@@ -6,12 +7,6 @@ import Linglib.Semantics.ClauseLinking.Basic
 /-! Typed static grammar and legal payload. Evaluation and evidence
 are deliberately outside the author import boundary. -/
 namespace CnLaw.Syntax
-
-/-- Whether a modifier of a whole coordination also applies to each conjunct.
-Unresolved or collective attachment does not justify per-conjunct propagation. -/
-inductive AdjunctDistribution where
-  | distributive | collective | unresolved
-  deriving DecidableEq, Repr
 
 /-- A non-default attachment. An empty modifier list refers to the host
 constituent; a modifier with several references joins those source pieces. -/

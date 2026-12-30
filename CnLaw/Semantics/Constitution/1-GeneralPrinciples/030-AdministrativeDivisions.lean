@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 中华人民共和国宪法第30条及1975年第21条第二款：行政区划与特别行政区
 
@@ -216,10 +216,12 @@ import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-AdministrativeDivisions»
 
+open CnLaw.Semantics.Constitution.Tests.Sources
+
 namespace CheckScope30
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
 open Tests.InstitutionEvidence GeneralPrinciple
-private def registry30 := (History.registryFor [GeneralPrinciple.article1,GeneralPrinciple.article30]).toOption
+private def registry30 := (HistoricalCorpus.registryFor [GeneralPrinciple.article1,GeneralPrinciple.article30]).toOption
 open LocalOrgans
 private def identifier (owner name : Lean.Name) (e : Edition) : Option ObjectId := do
   let db ← registry30
@@ -301,7 +303,7 @@ private def system30 (clock : TemporalValidity.EditionClock Bool) (e : Edition) 
   return RelationClaims.existenceRecord system system (active30 clock e) (.recorded reading.source) true
 
 private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article30] article30).getD []
-#guard CnLaw.Semantics.Constitution.History.supportedEditions.all fun e => (city30 e).any fun (actors,op,_) =>
+#guard CnLaw.Semantics.Constitution.HistoricalCorpus.supportedEditions.all fun e => (city30 e).any fun (actors,op,_) =>
   actors == [((⟨"cn.category.administrative-division.municipality"⟩ : ObjectId),none),((⟨"cn.category.administrative-division.city"⟩ : ObjectId),some (⟨"cn.constitution.art30.legallyLargerCity"⟩ : ObjectId))] &&
     op == (⟨"cn.constitution.art30.citySubdivision"⟩ : ObjectId)
 #guard sentences.length == 24
@@ -310,9 +312,9 @@ private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalC
 #guard (sentences.filter (·.source.provision.paragraph == "1.1")).length == 0
 #guard (sentences.filter (·.source.provision.paragraph == "2")).length == 12
 
-#guard CnLaw.Semantics.Constitution.History.supportedEditions.all fun e =>
+#guard CnLaw.Semantics.Constitution.HistoricalCorpus.supportedEditions.all fun e =>
   (identifier `divisionOutline `system e).map ObjectId.key == some "cn.classification.administrative-division"
-#guard CnLaw.Semantics.Constitution.History.supportedEditions.all fun e =>
+#guard CnLaw.Semantics.Constitution.HistoricalCorpus.supportedEditions.all fun e =>
   ((members30 `divisionOutline `nationalUnits e).getD []).map ObjectId.key ==
   ["cn.category.administrative-division.province", "cn.category.administrative-division.autonomous-region",
    "cn.category.administrative-division.municipality"]
@@ -330,13 +332,13 @@ private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalC
   ["中华人民共和国的行政区域划分如下：", "（一）全国分为省、自治区、直辖市；",
    "（二）省、自治区分为自治州、县、自治县、市；", "（三）县、自治县分为乡、民族乡、镇。"]
 
-#guard CnLaw.Semantics.Constitution.History.supportedEditions.all fun e =>
+#guard CnLaw.Semantics.Constitution.HistoricalCorpus.supportedEditions.all fun e =>
   (source30 `divisionOutline e).any fun r => String.join printedDivisionParts == r.source.quotation
 #guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article30] article30 (fun site index => if site.source.provision.paragraph == "1" then
   index.nodes.back?.any (fun node => node.children.length == 4) && index.text == String.join ["中华人民共和国的行政区域划分如下：", "（一）全国分为省、自治区、直辖市；", "（二）省、自治区分为自治州、县、自治县、市；", "（三）县、自治县分为乡、民族乡、镇。"]
   else true)).isSome
 
-#guard CnLaw.Semantics.Constitution.History.supportedEditions.all fun e => Id.run do
+#guard CnLaw.Semantics.Constitution.HistoricalCorpus.supportedEditions.all fun e => Id.run do
   let some db := registry30 | return false
   let .ok s := db.atEdition (article30.key `divisionOutline) e | return false
   return [(`autonomousRegionTerm,"自治区"),(`municipalityTerm,"直辖市"),(`autonomousPrefectureTerm,"自治州"),
@@ -348,12 +350,12 @@ private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalC
   if condition == (⟨"cn.constitution.art30.legallyLargerCity"⟩ : ObjectId) then .established else .negated) == .established
 #guard subdivisionFor .municipality .county (fun _ => .negated) == .established
 
-#guard CnLaw.Semantics.Constitution.History.supportedEditions.all fun e => part30 1 `firstPart `nationalDivision e == some true
-#guard CnLaw.Semantics.Constitution.History.supportedEditions.all fun e => identifier `divisionOutline `wholeCountry e ==
+#guard CnLaw.Semantics.Constitution.HistoricalCorpus.supportedEditions.all fun e => part30 1 `firstPart `nationalDivision e == some true
+#guard CnLaw.Semantics.Constitution.HistoricalCorpus.supportedEditions.all fun e => identifier `divisionOutline `wholeCountry e ==
   identifier `divisionOutline `state e && identifier `divisionOutline `state e == some ⟨"cn-prc"⟩
-#guard CnLaw.Semantics.Constitution.History.supportedEditions.all fun e => part30 2 `secondPart `provinceDivision e == some true
-#guard CnLaw.Semantics.Constitution.History.supportedEditions.all fun e => part30 3 `thirdPart `countyDivision e == some true
-#guard CnLaw.Semantics.Constitution.History.supportedEditions.all fun e =>
+#guard CnLaw.Semantics.Constitution.HistoricalCorpus.supportedEditions.all fun e => part30 2 `secondPart `provinceDivision e == some true
+#guard CnLaw.Semantics.Constitution.HistoricalCorpus.supportedEditions.all fun e => part30 3 `thirdPart `countyDivision e == some true
+#guard CnLaw.Semantics.Constitution.HistoricalCorpus.supportedEditions.all fun e =>
   Id.run do
     let some db := registry30 | return false
     let .ok s := db.atEdition (article30.key `divisionOutline) e | return false
@@ -364,11 +366,11 @@ private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalC
     let some [character,item] := territory.children | return false
     return idAt owner == some ⟨"cn-prc"⟩ && idAt item == some (⟨"cn.constitution.art30.administrativeTerritories"⟩ : ObjectId) &&
       idAt character == some (⟨"cn.constitution.art30.administrativeCharacter"⟩ : ObjectId)
-#guard CnLaw.Semantics.Constitution.History.supportedEditions.all fun e => (city30 e).any fun (_,_,targets) =>
+#guard CnLaw.Semantics.Constitution.HistoricalCorpus.supportedEditions.all fun e => (city30 e).any fun (_,_,targets) =>
   targets == [(⟨"cn.category.administrative-division.municipal-district"⟩ : ObjectId),(⟨"cn.category.administrative-division.county"⟩ : ObjectId)]
-#guard CnLaw.Semantics.Constitution.History.supportedEditions.all fun e =>
+#guard CnLaw.Semantics.Constitution.HistoricalCorpus.supportedEditions.all fun e =>
   identifier `prefectureDivision `prefectureKind e == some (⟨"cn.category.administrative-division.autonomous-prefecture"⟩ : ObjectId)
-#guard CnLaw.Semantics.Constitution.History.supportedEditions.all fun e =>
+#guard CnLaw.Semantics.Constitution.HistoricalCorpus.supportedEditions.all fun e =>
   identifier `autonomousAreas `ethnic e == some (⟨"cn.constitution.art30.ethnicCharacter"⟩ : ObjectId) &&
   identifier `autonomousAreas `autonomy e == some (⟨"cn.constitution.art30.ethnicAutonomy"⟩ : ObjectId) &&
   identifier `autonomousAreas `place e == some (⟨"cn.constitution.art30.ethnicAutonomousLocality"⟩ : ObjectId)
@@ -387,7 +389,7 @@ private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalC
     | _ => false
 )).isSome
 
-#guard CnLaw.Semantics.Constitution.History.supportedEditions.all fun e =>
+#guard CnLaw.Semantics.Constitution.HistoricalCorpus.supportedEditions.all fun e =>
   members30 `divisionOutline `nationalUnits e == some [(⟨"cn.category.administrative-division.province"⟩ : ObjectId),(⟨"cn.category.administrative-division.autonomous-region"⟩ : ObjectId),(⟨"cn.category.administrative-division.municipality"⟩ : ObjectId)] &&
   members30 `divisionOutline `provincialParents e == some [(⟨"cn.category.administrative-division.province"⟩ : ObjectId),(⟨"cn.category.administrative-division.autonomous-region"⟩ : ObjectId)] &&
   members30 `divisionOutline `provincialUnits e == some [(⟨"cn.category.administrative-division.autonomous-prefecture"⟩ : ObjectId),(⟨"cn.category.administrative-division.county"⟩ : ObjectId),
@@ -404,10 +406,10 @@ private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalC
   | none => firstLevelUnits.contains child
   | some above => directSubdivision above child .undetermined == .established
 
-#guard CnLaw.Semantics.Constitution.History.supportedEditions.all fun e =>
+#guard CnLaw.Semantics.Constitution.HistoricalCorpus.supportedEditions.all fun e =>
   members30 `autonomousAreas `units e == some [(⟨"cn.category.administrative-division.autonomous-region"⟩ : ObjectId),
     (⟨"cn.category.administrative-division.autonomous-prefecture"⟩ : ObjectId),(⟨"cn.category.administrative-division.autonomous-county"⟩ : ObjectId)]
-#guard CnLaw.Semantics.Constitution.History.supportedEditions.all fun e =>
+#guard CnLaw.Semantics.Constitution.HistoricalCorpus.supportedEditions.all fun e =>
   (members30 `autonomousAreas `units e).any fun listed =>
     [(⟨"cn.category.administrative-division.ethnic-township"⟩ : ObjectId),⟨"cn.category.administrative-division.special-administrative-region"⟩,
      (⟨"cn.category.administrative-division.municipality"⟩ : ObjectId),(⟨"cn.category.administrative-division.county"⟩ : ObjectId)].all fun kind => !listed.contains kind

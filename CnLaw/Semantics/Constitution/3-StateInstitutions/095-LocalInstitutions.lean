@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-! # 地方机关的设立与法律保留 -/
 namespace CnLaw.Semantics.Constitution.LocalInstitutions
 open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
@@ -151,6 +151,9 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«095-LocalInstituti
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«112-AutonomousOrganComposition»
 import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLawNational.N.Constitution.S001.Part002
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 
 namespace VerifiedScope95
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
@@ -165,7 +168,7 @@ private def inputs := [
   CongressLegislativeReservation.article78,
   LocalInstitutions.article95,
   StateInstitution.article112]
-private def registry := (History.registryFor inputs).toOption
+private def registry := (HistoricalCorpus.registryFor inputs).toOption
 open CnLawNational.N.Constitution.S001
 #guard Id.run do
   let some rows := CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article95] article95 | return false
@@ -301,7 +304,7 @@ private def bases (e : Edition) (body : ObjectRef) (form : ObjectId) :
     query 20201201 (⟨"cn.category.administrative-division.city"⟩ : ObjectId) government place == none &&
     query 20201201 (⟨"cn.category.administrative-division.city"⟩ : ObjectId) congress ⟨"fixture.other"⟩ == none
 
-#guard History.supportedEditions.all fun e =>
+#guard HistoricalCorpus.supportedEditions.all fun e =>
   let form := (⟨"cn.constitution.art5.nationalLaw"⟩ : ObjectId)
   let query := reserved
   let org := (⟨"cn.constitution.art78.organization"⟩ : ObjectId)
@@ -320,7 +323,7 @@ private def bases (e : Edition) (body : ObjectRef) (form : ObjectId) :
         check subject (fun _ _ _ _ b => if b.2.2.1 == 5 then .established else .undetermined) == .undetermined &&
         check subject (fun _ _ _ _ b => if b.2.2.1 == 6 then .established else .negated) == .negated
 
-#guard History.supportedEditions.all fun e => (show Option Bool from do
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
   let db ← registry
   let a ← (db.atEdition (article95.key `autonomyReservation) e).toOption
   let b ← (db.atEdition (article95.key `localOrganization) e).toOption
@@ -333,7 +336,7 @@ private def bases (e : Edition) (body : ObjectRef) (form : ObjectId) :
   return cited.node.children.isEmpty && origin.node.children.isEmpty && idAt cited == idAt origin &&
     idAt origin == some ⟨"cn.constitution.art78.prescribe"⟩) == some true
 
-#guard History.supportedEditions.all fun e => (show Option Bool from do
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
   let db ← registry
   let s ← (db.atEdition (article95.key `autonomousLocal) e).toOption
   let v ← loc s `autonomousLocal.establish

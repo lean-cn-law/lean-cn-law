@@ -1,14 +1,16 @@
 -- @audit-tag static-source-authority
 import CnLaw.Kernel.Syntax.Tree.Static
-import CnLaw.Semantics.Constitution.History
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 
 namespace CnLaw.Semantics.Constitution.Tests.Sources.StaticSourceAuthority
 open CnLaw CnLaw.Syntax.Static CnLaw.TemporalValidity
 open CnLaw.Semantics.Constitution GeneralPrinciple
 
 private def checkAuthority : Bool := Id.run do
-  let .ok db := History.registryFor [article1] | return false
+  let .ok db := HistoricalCorpus.registryFor [article1] | return false
   let .ok selected := db.atEdition (article1.key `stateNature) .amended2018 | return false
   let .ok prior := db.atEdition (article1.key `stateNature) .amended2004 | return false
   let source := selected.record.site.source
@@ -70,14 +72,14 @@ private def checkAuthority : Bool := Id.run do
     { reference := db.reference, corpus := db.corpus, record := db.record }
   let .error .missingEvidence := noReverse.exactSource (.unique selected.edition selected.ref) source | return false
   let duplicate := { article1 with name := `duplicateSource }
-  let .ok ambiguous := History.registryFor [article1,duplicate] | return false
+  let .ok ambiguous := HistoricalCorpus.registryFor [article1,duplicate] | return false
   let .error .conflict := ambiguous.exactSource (.unique selected.edition selected.ref) source | return false
   -- Registration remains independent of the optional reverse index; a
   -- malformed overlapping address schedule cannot authenticate any source.
   let first :: rest := article1.sentences | return false
   let repeated :: _ := first.addresses | return false
   let malformed := {article1 with sentences := {first with addresses := repeated :: first.addresses} :: rest}
-  let .ok invalidSchedule := History.registryFor [malformed] | return false
+  let .ok invalidSchedule := HistoricalCorpus.registryFor [malformed] | return false
   let .error .conflict := invalidSchedule.exactSource (.unique selected.edition selected.ref) source | return false
   unless !invalidSchedule.sourceValidAt windows dateClock source 20180311 do return false
   return true

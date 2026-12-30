@@ -109,6 +109,9 @@ deriving instance ToJson, FromJson for UD.UPOS
 deriving instance ToJson, FromJson for UD.DepRel
 deriving instance ToJson, FromJson for PhraseStructure.Cat
 deriving instance ToJson, FromJson for Clause.Linking
+deriving instance ToJson, FromJson for Aspect.ViewpointType
+deriving instance ToJson, FromJson for Aspect.Phasal
+deriving instance ToJson, FromJson for Tense.Connective.Relation
 deriving instance ToJson, FromJson for ArgumentStructure.ThetaRole
 deriving instance ToJson, FromJson for CnLaw.Interpretation.EnumerationExtent
 deriving instance ToJson, FromJson for CnLaw.Interpretation.AppositionReading

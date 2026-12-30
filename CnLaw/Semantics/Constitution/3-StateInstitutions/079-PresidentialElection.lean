@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-! # 国家主席、副主席的选举、资格和任期
 两职务均由全国人大选举。资格独立于选举事实。2018 年仅删除连续任职限制，任期对应关系沿用。 -/
 namespace CnLaw.Semantics.Constitution.PresidentialElection
@@ -136,10 +136,13 @@ import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«034-Elect
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«079-PresidentialElection»
 import CnLawNational.N.Constitution.S001.Part002
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 namespace CheckSelected79
 open CnLaw CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
 open PresidentialElection Tests.InstitutionEvidence
-private def registry79 := (History.registryFor [GeneralPrinciple.article1, GeneralPrinciple.article2,
+private def registry79 := (HistoricalCorpus.registryFor [GeneralPrinciple.article1, GeneralPrinciple.article2,
   PrivateProperty.article13, ElectoralRights.article34, CongressStatus.article57,CongressTerm.article60,article79]).toOption
 private def rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article79] article79).getD []
 private def reference := CnLawNational.N.Constitution.S001.i_164.rules ++ CnLawNational.N.Constitution.S001.i_165.rules ++ CnLawNational.N.Constitution.S001.i_166.rules
@@ -184,7 +187,7 @@ private def electionCheck79 (e : Edition) : Option Bool := do
       (fun g => {g with dependency := some .obj})
       (fun edited => do let v ← loc edited `election.electAction; return v.agentivePassive.toOption.isSome)) == some true
 
-#guard History.supportedEditions.all fun e => electionCheck79 e == some true
+#guard HistoricalCorpus.supportedEditions.all fun e => electionCheck79 e == some true
 
 private def terms79 (e : Edition) : Option Bool := do
   let db ← registry79
@@ -212,7 +215,7 @@ private def terms79 (e : Edition) : Option Bool := do
     limit.kind == .prohibition && !limit.op.test 2 2 && limit.op.test 3 2 &&
     Tests.TenureEvidence.samples limit [other79]
 
-#guard History.supportedEditions.all fun e => terms79 e == some true
+#guard HistoricalCorpus.supportedEditions.all fun e => terms79 e == some true
 #guard (rows.filter fun row => row.source.quotation.startsWith
   "中华人民共和国主席、副主席每届任期").all fun row =>
   let modern := row.source.provision.edition == "2018-03-11"
@@ -272,6 +275,6 @@ private def eligibilityCheck79 (e : Edition) : Option Bool := do
     ask [(measure.key,sample 45),(measure.key,sample 44)] == .undetermined &&
     q.assess president79 none occasion79.key basis79 facts [(measure.key,sample 45)] == .negated
 
-#guard History.supportedEditions.all fun e => eligibilityCheck79 e == some true
+#guard HistoricalCorpus.supportedEditions.all fun e => eligibilityCheck79 e == some true
 end CheckSelected79
 CNLAW-END-TESTS -/

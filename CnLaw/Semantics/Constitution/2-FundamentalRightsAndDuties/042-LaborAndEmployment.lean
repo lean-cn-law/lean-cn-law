@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 
 /-!
 # 宪法第二章：劳动、就业和劳动保障
@@ -317,7 +317,7 @@ end CnLaw.Semantics.Constitution.LaborAndEmployment
 import CnLaw.Semantics.Constitution.Tests.Semantics.ScopeEvidence
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
-import CnLaw.Semantics.Constitution.History
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Tree.Predication
 import CnLaw.Kernel.Syntax.Tree.Locations
 import CnLaw.Semantics.Constitution.Tests.Sources.Geometry
@@ -329,10 +329,12 @@ import CnLaw.Kernel.Syntax.Tree.Qualification
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivateProperty»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«016-StateEnterprise»
 
+open CnLaw.Semantics.Constitution.Tests.Sources
+
 namespace VerifiedRight42
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
 open Tests.InstitutionEvidence Tests LaborAndEmployment
-private def registry42 := (History.registryFor [GeneralPrinciple.article1,EthnicRelations.article4,PrivateProperty.article13,StateEnterprise.article16,LaborAndEmployment.article42]).toOption
+private def registry42 := (HistoricalCorpus.registryFor [GeneralPrinciple.article1,EthnicRelations.article4,PrivateProperty.article13,StateEnterprise.article16,LaborAndEmployment.article42]).toOption
 namespace SelectedScope42
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Semantics.Constitution
 open LaborAndEmployment
@@ -340,7 +342,7 @@ open LaborAndEmployment
 private def states : List FactStatus := [.established,.negated,.undetermined]
 
 private def check42 (epoch : Edition) : Option Bool := do
-  let db ← (History.registryFor [article42]).toOption
+  let db ← (HistoricalCorpus.registryFor [article42]).toOption
   let s ← (db.atEdition (article42.key `promoteAndReward) epoch).toOption
   let region ← (query s `promoteAndReward.rewardClause).toOption
   let endpoint ← (query s `promoteAndReward.reward).toOption
@@ -359,7 +361,7 @@ private def check42 (epoch : Edition) : Option Bool := do
   guard (subject.id < region.node.start && (query s `promoteAndReward.encourage).toOption.any
     (fun sibling => sibling.id < region.node.start))
   return true
-#guard History.supportedEditions.all fun e => check42 e == some true
+#guard HistoricalCorpus.supportedEditions.all fun e => check42 e == some true
 end SelectedScope42
 
 open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests
@@ -416,15 +418,15 @@ private def laborResults (e : Edition) (who : ObjectId) (scope citizen : FactSta
 
 private def laborScope (scope citizen : FactStatus) :=
   (laborResults .amended2018 worker42 scope citizen).map (·.1)
-#guard History.supportedEditions.all fun e => (laborResults e worker42 .established .established).any
+#guard HistoricalCorpus.supportedEditions.all fun e => (laborResults e worker42 .established .established).any
   (fun (_,rows) => rows.map (·.1) == [.right,.duty])
-#guard History.supportedEditions.all fun e => (do
+#guard HistoricalCorpus.supportedEditions.all fun e => (do
   let db ← registry42
   let s ← (db.atEdition (article42.key `laborRights) e).toOption
   let term ← (s.term `laborRights.laborTerm).toOption
   return (← laborPositions s).all fun r => r.modifiers.any fun c =>
     c.node.start ≤ term.origin.id && term.origin.id ≤ c.id : Option Bool) == some true
-#guard History.supportedEditions.all fun e => (do
+#guard HistoricalCorpus.supportedEditions.all fun e => (do
   let db ← registry42
   let s ← (db.atEdition (article42.key `laborRights) e).toOption
   return ((← laborPositions s).flatMap (fun p => p.modifiers.map (·.id))).eraseDups.length == 1
@@ -517,7 +519,7 @@ private def improvementAt42 (event : ObjectId) (scope : FactStatus) (actor : Obj
 #guard evidenceStates.all fun actor => evidenceStates.all fun basis =>
   raisedDue (.established,(fun who => if who == (⟨"cn-prc"⟩ : ObjectId) then actor else .negated),
     fun key => if key == (⟨"cn.constitution.art42.productionBasis"⟩ : ObjectId) then basis else .negated) == actor.and basis
-#guard History.supportedEditions.all fun e => (do
+#guard HistoricalCorpus.supportedEditions.all fun e => (do
   let db ← registry42
   let s ← (db.atEdition (article42.key `employmentMeasures) e).toOption
   let base ← loc s `employmentMeasures.unconditionalMeasures
@@ -532,7 +534,7 @@ open CnLaw.Syntax.Static
 open CnLaw.Semantics.Constitution
 
 private def employmentDistribution42 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor [article42]).toOption
+  let db ← (HistoricalCorpus.registryFor [article42]).toOption
   let s ← (db.atEdition (article42.key `employmentMeasures) e).toOption
   let acts ← ([`employmentMeasures.create,`employmentMeasures.strengthen,`employmentMeasures.improve] : List Lean.Name).mapM
     (fun name => (query s name).toOption.map Hit.cursor)
@@ -548,9 +550,9 @@ private def employmentDistribution42 (e : Edition) : Bool := (show Option Bool f
     !raised.distributed.any (·.id == scope.id)
   ).getD false
 
-#guard History.supportedEditions.all employmentDistribution42
+#guard HistoricalCorpus.supportedEditions.all employmentDistribution42
 
-#guard History.supportedEditions.all fun e => (measures e).any fun r =>
+#guard HistoricalCorpus.supportedEditions.all fun e => (measures e).any fun r =>
   r.actions.length == 3 && r.actions.all (fun (_,_,m) => m == (⟨"cn.constitution.art42.channels"⟩ : ObjectId))
 
 private def capacityFor (person : ObjectId) (scope : FactStatus)
@@ -640,8 +642,8 @@ private def volunteer (e : Edition) (scope activity : FactStatus) : Option FactS
   ScopeEvidence.observe plan scope [(`promoteVolunteering.stateActor,state (← idAt (← root.cursor.role .nsubj))),
     (`promoteVolunteering.voluntaryCharacter,activity)]
 
-#guard History.supportedEditions.all fun e => (volunteer e .established .established).isSome
-#guard History.supportedEditions.all fun e =>
+#guard HistoricalCorpus.supportedEditions.all fun e => (volunteer e .established .established).isSome
+#guard HistoricalCorpus.supportedEditions.all fun e =>
   (laborResults e worker42 .established .established).isSome &&
   volunteer e .established .negated == some .negated
 
@@ -656,7 +658,7 @@ private def competitionAt (e : Edition) (actor : ObjectId → FactStatus) : Opti
   return (actor (← idAt p.subject),← idAt contest)
 #guard (competitionAt .amended2018 state).any (·.1 == .established)
 #guard (competitionAt .amended2018 state).any (·.2 == (⟨"cn.constitution.art42.competition"⟩ : ObjectId))
-#guard History.supportedEditions.all fun e => evidenceStates.all fun status =>
+#guard HistoricalCorpus.supportedEditions.all fun e => evidenceStates.all fun status =>
   competitionAt e (fun id => if id == (⟨"cn-prc"⟩ : ObjectId) then status else .undetermined) ==
     some (status,(⟨"cn.constitution.art42.competition"⟩ : ObjectId))
 #guard evidenceStates.all fun scope => evidenceStates.all fun activity =>
@@ -730,7 +732,7 @@ private def current := (sentences.filter (·.source.provision.edition == "2018-0
     workforce.length == 1 && workforce.all (fun row => row.source.quotation.startsWith expected))
 
 private def laborExport : Option (Nat × Nat × Bool) := do
-  let db ← (History.registryFor [article42]).toOption
+  let db ← (HistoricalCorpus.registryFor [article42]).toOption
   let s ← (db.atEdition (article42.key `laborRights) .amended2018).toOption
   let term ← (s.term `laborRights.laborTerm).toOption
   let leaf ← loc s `laborRights.labor
@@ -758,16 +760,16 @@ private def linksAt (e : Edition) : Option (List String) := do
     citation.origin.id == term.origin.id && employmentTerm.term == `employmentMeasures.employmentTerm &&
     employmentTerm.target.edition == e && (← idAt labor) == (← idAt term.origin))
   return [term.spelling,labor.spelling,job.spelling]
-#guard History.supportedEditions.all fun e => (linksAt e).bind List.head? == some "劳动"
-#guard History.supportedEditions.all fun e => (linksAt e).any fun xs => xs[1]? == some "劳动"
+#guard HistoricalCorpus.supportedEditions.all fun e => (linksAt e).bind List.head? == some "劳动"
+#guard HistoricalCorpus.supportedEditions.all fun e => (linksAt e).any fun xs => xs[1]? == some "劳动"
 -- Editorial text stays outside the runtime tree. Check it on the source declaration.
 run_cmd do
   let source ← IO.FS.readFile "CnLaw/Semantics/Constitution/2-FundamentalRightsAndDuties/042-LaborAndEmployment.lean"
   let body := (source.splitOn ("CNLAW-" ++ "EMBEDDED-TESTS")).headD ""
   unless (body.splitOn "\n").any (fun line => line.trimAscii.toString == "| NOUN \"劳动\" .nmod => use_term laborRights.laborTerm => { explanation := \"复用本条劳动概念。\" }") do
     throwError "missing explanation on the labor reference"
-#guard History.supportedEditions.all fun e => linksAt e == some ["劳动","劳动","就业"]
-#guard History.supportedEditions.all fun e => (linksAt e).bind List.getLast? == some "就业"
+#guard HistoricalCorpus.supportedEditions.all fun e => linksAt e == some ["劳动","劳动","就业"]
+#guard HistoricalCorpus.supportedEditions.all fun e => (linksAt e).bind List.getLast? == some "就业"
 
 private def targets42 : List ObjectId :=
   [⟨"cn.constitution.art42.employmentConditions"⟩, ⟨"cn.constitution.art42.laborProtection"⟩,
@@ -782,7 +784,7 @@ private def benefits42 : List ObjectId :=
   some (.established,[(.right,[.established]),(.duty,[.undetermined])])
 #guard laborResults .amended2018 firm42 .established .established ==
   some (.undetermined,[(.right,[.undetermined]),(.duty,[.undetermined])])
-#guard History.supportedEditions.all fun e => (do
+#guard HistoricalCorpus.supportedEditions.all fun e => (do
   let db ← registry42
   let s ← (db.atEdition (article42.key `laborRights) e).toOption
   let acl ← (← loc s `laborRights.labor).parent?
@@ -838,8 +840,8 @@ private def employment42 (e : Edition) : Bool :=
 #guard [Edition.amended1993,.amended1999,.amended2004,.amended2018].all fun e => (jobAt e).any fun j =>
   j.enterprise == (⟨"cn.constitution.art16.enterpriseCategory"⟩ : ObjectId) &&
     j.nature == (⟨"cn.constitution.art16.stateOwnedEnterprise"⟩ : ObjectId)
-#guard (History.registryFor [article42, GeneralPrinciple.article1, EthnicRelations.article4]).toOption.any fun db =>
-  History.supportedEditions.all fun e =>
+#guard (HistoricalCorpus.registryFor [article42, GeneralPrinciple.article1, EthnicRelations.article4]).toOption.any fun db =>
+  HistoricalCorpus.supportedEditions.all fun e =>
     (db.atEdition (article42.key `promoteAndReward) e).toOption.any fun s =>
       (do
         let root := (← (Static.query s `promoteAndReward).toOption).cursor
@@ -886,7 +888,7 @@ private def employment42 (e : Edition) : Bool :=
     else true
 )).isSome
 
-#guard History.supportedEditions.all fun e => (do
+#guard HistoricalCorpus.supportedEditions.all fun e => (do
   let db ← registry42
   let s ← (db.atEdition (article42.key `preEmploymentTraining) e).toOption
   let p ← (← loc s `preEmploymentTraining.trainingDuty).predication.toOption

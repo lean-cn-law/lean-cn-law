@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-! # 各级地方政府的管理、执行与建置权限 -/
 namespace CnLaw.Semantics.Constitution.LocalAdministration
 open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
@@ -241,11 +241,13 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«099-LocalCongressP
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«101-LocalPersonnel»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«112-AutonomousOrganComposition»
 
+open CnLaw.Semantics.Constitution.Tests.Sources
+
 namespace CheckOrg107
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
 open Tests.InstitutionEvidence LocalAdministration
 open CnLawNational.N.Constitution.S001
-private def registry107 := (History.registryFor [GeneralPrinciple.article2,GeneralPrinciple.article3,PopulationPolicy.article25,GeneralPrinciple.article30,StateCouncilPowers.article89,LocalInstitutions.article95,LocalCongressStatus.article96,LocalCongressPowers.article99,LocalPersonnel.article101,StateInstitution.article112,LocalAdministration.article107]).toOption
+private def registry107 := (HistoricalCorpus.registryFor [GeneralPrinciple.article2,GeneralPrinciple.article3,PopulationPolicy.article25,GeneralPrinciple.article30,StateCouncilPowers.article89,LocalInstitutions.article95,LocalCongressStatus.article96,LocalCongressPowers.article99,LocalPersonnel.article101,StateInstitution.article112,LocalAdministration.article107]).toOption
 #guard Id.run do
   let some rows := CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article107] article107 | return false
   return rows.length == 18 && (rows.map (·.source.provision.edition)).eraseDups.length == 6 &&
@@ -291,7 +293,7 @@ private def county107 (e : Edition) : Option Bool := do
     (pieces publication.object).mapM idAt == some [⟨"cn.qualifier.decision"⟩,⟨"cn.qualifier.order"⟩] &&
     [appoint,train,assess,discipline].all (fun f =>
       (pieces f.object).mapM idAt == some [⟨"cn.role.administrativeStaff"⟩])
-#guard History.supportedEditions.all fun e => county107 e == some true
+#guard HistoricalCorpus.supportedEditions.all fun e => county107 e == some true
 
 private def areaKinds {db : Registry Edition} {k : ProvisionId} {s : Selected db k}
     (c : Cursor s) : Option (List ObjectId) := do
@@ -337,6 +339,6 @@ private def local107 (e : Edition) : Option Bool := do
     execute congress peer resolution && execute agency superior order &&
     !execute congress peer order && !execute agency superior resolution && !execute agency peer order &&
     authorize province town ⟨"cn.qualifier.establishment"⟩ && !authorize town province ⟨"cn.qualifier.establishment"⟩
-#guard History.supportedEditions.all fun e => local107 e == some true
+#guard HistoricalCorpus.supportedEditions.all fun e => local107 e == some true
 end CheckOrg107
 CNLAW-END-TESTS -/

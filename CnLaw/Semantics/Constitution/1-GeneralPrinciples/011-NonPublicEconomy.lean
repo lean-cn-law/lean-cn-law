@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 宪法总纲：个体、私营和其他非公有制经济
 
@@ -480,13 +480,16 @@ end CnLaw.Semantics.Constitution.NonPublicEconomy
 
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.Tests.Semantics.EconomicRightsAndPolicy
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 open CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.GeneralPrinciple EthnicRelations EconomicSystem CollectiveEconomy NonPublicEconomy EconomicOrder
 open CnLaw.Semantics.Constitution.Tests.Semantics.EconomicRightsAndPolicy
-#guard History.supportedEditions.all (fun e => privatePermission11 e == some true)
-#guard History.supportedEditions.all rights11
-#guard History.supportedEditions.all historical11
+#guard HistoricalCorpus.supportedEditions.all (fun e => privatePermission11 e == some true)
+#guard HistoricalCorpus.supportedEditions.all rights11
+#guard HistoricalCorpus.supportedEditions.all historical11
 #guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article1,article4,article6,article8,article11,article15] article11).any (·.length == 24)
-#guard History.supportedEditions.all fun e => regulation11 e == some true
-#guard History.supportedEditions.all earlyAdministration11
+#guard HistoricalCorpus.supportedEditions.all fun e => regulation11 e == some true
+#guard HistoricalCorpus.supportedEditions.all earlyAdministration11
 CNLAW-END-TESTS -/

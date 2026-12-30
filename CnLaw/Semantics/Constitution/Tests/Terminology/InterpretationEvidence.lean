@@ -2,8 +2,10 @@
 import CnLaw.Kernel.Interpretation.ParentTransport
 import CnLaw.Kernel.Entity.ActorIdentityEvidence
 import CnLaw.Kernel.Syntax.Reference.Selected
-import CnLaw.Semantics.Constitution.History
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 
 /-! AI: Source-node discovery and occurrence-bound interpretation models. -/
 namespace CnLaw.TerminologyCatalogueChecks
@@ -192,7 +194,7 @@ private def external : Terminology.Entry :=
     models := [Terminology.Offer.simple reading.key "假设读法，不是有权解释"] }
 
 private def checkSource (e : Edition) : Option Bool := do
-  let db ← (History.registryFor [article1]).toOption
+  let db ← (HistoricalCorpus.registryFor [article1]).toOption
   let first ← (db.atEdition (article1.key `stateNature) e).toOption
   let owner ← (first.term `stateNature.prcTerm).toOption
   guard (owner.origin.identity == some ParentProof.country)
@@ -212,6 +214,6 @@ private def checkSource (e : Edition) : Option Bool := do
     evaluate [reading] 42 == some [(`fixtureCommentaryReading, some true)]
 
 -- The index doesn't choose this interpretation, and selection doesn't waive applicability.
-#guard History.supportedEditions.all fun e => checkSource e == some true
+#guard HistoricalCorpus.supportedEditions.all fun e => checkSource e == some true
 
 end CnLaw.TerminologyCatalogueChecks.ExplicitExternalReading

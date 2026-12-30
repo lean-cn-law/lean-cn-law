@@ -1,6 +1,8 @@
 -- @audit-support
-import CnLaw.Semantics.Constitution.History
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Tree.Nominal
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 
 /-! Test inputs are keyed by the selected source occurrences. The condition
     interpreter owns grouping, negation, exceptions and evaluation. -/
@@ -18,7 +20,7 @@ def observe (plan : CompiledCondition Facts) (force : FactStatus)
 
 def conditions (article : SourceArticle) (owner anchor : Lean.Name)
     (epoch : Edition := .amended2018) : Option (CompiledCondition Facts) := do
-  let db ← (History.registryFor [article]).toOption
+  let db ← (HistoricalCorpus.registryFor [article]).toOption
   let s ← (db.atEdition (article.key owner) epoch).toOption
   (interpret (← (query s anchor).toOption)).toOption
 
@@ -27,7 +29,7 @@ def assess (article : SourceArticle) (owner anchor : Lean.Name)
     (force : FactStatus) (fact : Lean.Name → ObjectId → FactStatus)
     (others : List SourceArticle := []) (epoch : Edition := .amended2018) :
     Except ConditionError FactStatus := do
-  let .ok db := History.registryFor (article :: others) | throw .invalidScope
+  let .ok db := HistoricalCorpus.registryFor (article :: others) | throw .invalidScope
   let .ok s := db.atEdition (article.key owner) epoch | throw .invalidScope
   let .ok h := query s anchor | throw .missingRoot
   let plan ← interpret h
@@ -67,7 +69,7 @@ def qualified {db : Registry Edition} {key : ProvisionId} {s : Selected db key}
 Read each sentence only once, including sentences with multiple modalities. -/
 def modalities (article : SourceArticle) (epoch : Edition)
     (parts : List (Lean.Name × List Lean.Name)) : Option (List NKind) := do
-  let db ← (History.registryFor [article]).toOption
+  let db ← (HistoricalCorpus.registryFor [article]).toOption
   let groups ← parts.mapM fun (owner,names) => do
     let s ← (db.atEdition (article.key owner) epoch).toOption
     names.mapM fun name => do

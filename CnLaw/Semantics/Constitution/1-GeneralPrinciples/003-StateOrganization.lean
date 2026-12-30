@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 namespace CnLaw.Semantics.Constitution.GeneralPrinciple
 open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 
@@ -284,6 +284,7 @@ end CnLaw.Semantics.Constitution.GeneralPrinciple
 import CnLaw.Semantics.Constitution.Tests.Sources.Geometry
 import CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionOrganization
 import CnLawNational.N.Constitution.S001
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 
 namespace CnLaw.ConstitutionArticle3Checks
 open CnLaw CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
@@ -300,7 +301,7 @@ private def lastQuote3 := "中央和地方的国家机构职权的划分，遵�
 private def sites3 := (HistoricalCorpus.checkedSites inputs article3).getD []
 #guard sites3.length == 24
 #guard sites3.map (·.source.provision.paragraph) == (List.replicate 6 ["1","2","3","4"]).flatten
-#guard History.supportedEditions.all fun e =>
+#guard HistoricalCorpus.supportedEditions.all fun e =>
   (HistoricalCorpus.checkedSitesAt inputs article3 e).any fun sites =>
     sites.map (·.source.quotation) == [firstQuote3,secondQuote3,if e == .amended2018 then newQuote3 else oldQuote3,lastQuote3]
 
@@ -344,7 +345,7 @@ private def coordination3 (index : Index Label Bindings) (g : Geometry.View) (pa
   | _ => false)).isSome
 
 private def checkProcedure3 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article3.key `stateOrganAccountability) e).toOption
   let root := (← (query s `stateOrganAccountability).toOption).cursor
   let _ ← procedure false .syntax root .procedure
@@ -365,18 +366,18 @@ private def checkProcedure3 (e : Edition) : Bool := (show Option Bool from do
   let _ ← procedure true .syntax root' .procedure
   return all.spelling == "都" && group.members.length == (if e == .amended2018 then 4 else 3) &&
     commission.isSome == (e == .amended2018)).getD false
-#guard History.supportedEditions.all checkProcedure3
+#guard HistoricalCorpus.supportedEditions.all checkProcedure3
 
 private def sameEditionPrint3 (requested supplied : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article3.key `stateOrganAccountability) requested).toOption
   let t ← (db.atEdition (article3.key `stateOrganAccountability) supplied).toOption
   return validate s s.record.site t.record.tree.rows == ((requested == .amended2018) == (supplied == .amended2018))).getD false
-#guard History.supportedEditions.all fun e => History.supportedEditions.all (sameEditionPrint3 e)
-#guard ((History.registryFor inputs).toOption.map fun db => (db.atEdition (article3.key `stateOrganAccountability) .amended1980).toOption.isNone).getD false
+#guard HistoricalCorpus.supportedEditions.all fun e => HistoricalCorpus.supportedEditions.all (sameEditionPrint3 e)
+#guard ((HistoricalCorpus.registryFor inputs).toOption.map fun db => (db.atEdition (article3.key `stateOrganAccountability) .amended1980).toOption.isNone).getD false
 
 private def termExports3 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   for (key,words) in [(`democraticCentralism,["国家机构","民主集中制"]),(`representativeOrigin,["民主选举"]),(`centralLocalDivision,[])] do
     let s ← (db.atEdition (article3.key key) e).toOption
     let g ← Geometry.ofIndex s.record.tree.index
@@ -384,7 +385,7 @@ private def termExports3 (e : Edition) : Bool := (show Option Bool from do
       if node.row.exports.isEmpty then none else (g.positions[i]?).map g.text
     guard (terms == words)
   return true).getD false
-#guard History.supportedEditions.all termExports3
+#guard HistoricalCorpus.supportedEditions.all termExports3
 
 private def snapshot3 : Snapshot := {law := "cn_01_001", edition := "2018-03-11", items := CnLawNational.N.Constitution.S001.items}
 private def bindings3 := [centralism,representatives,accountability,division]
@@ -405,7 +406,7 @@ private def bindings3 := [centralism,representatives,accountability,division]
   bindings3.all fun b => (!(CheckedSentence.checkedEvidence b base).isEmpty) == (b.source.provision.paragraph != paragraph)
 
 private def changedProcedure3 (e : Edition) (representative : Bool) (mutation : Nat) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let owner := if representative then `representativeOrigin else `stateOrganAccountability
   let s ← (db.atEdition (article3.key owner) e).toOption
   let root := (← (query s owner).toOption).cursor
@@ -449,14 +450,14 @@ private def changedProcedure3 (e : Edition) (representative : Bool) (mutation : 
   return (procedure representative .syntax changedRoot .procedure).isNone &&
     (procedure representative .extraction changedRoot .procedure).isNone
   ).getD false
-#guard History.supportedEditions.all fun e => [0,1,2,3,4,8].all (changedProcedure3 e true) &&
+#guard HistoricalCorpus.supportedEditions.all fun e => [0,1,2,3,4,8].all (changedProcedure3 e true) &&
   [0,1,2,3,4,5,8].all (changedProcedure3 e false)
 #guard [6,7].all (changedProcedure3 .amended2018 false)
 
 -- The two extraction conventions differ from the literal constituent split,
 -- while the same source and typed relations are independently validated.
 private def literalNorm3 : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   for (owner,representative,expected) in [(`representativeOrigin,true,Result.differs),(`stateOrganAccountability,false,.agrees)] do
     let s ← (db.atEdition (article3.key owner) .amended2018).toOption
     let root := (← (query s owner).toOption).cursor
@@ -492,7 +493,7 @@ private def addedNorm3 : Snapshot :=
   | .aligned [_,other] => other.kind == .other | _ => false
 
 private def authenticLinks3 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article3.key `democraticCentralism) e).toOption
   let c := (← (query s `democraticCentralism.subject).toOption).cursor
   let [r] := c.node.row.grammar.references.filterMap (fun link => match link with | .exported name => some name | _ => none) | none
@@ -524,14 +525,14 @@ private def authenticLinks3 (e : Edition) : Bool := (show Option Bool from do
     candidate.target == `divisionTopic && !candidate.reason.isEmpty &&
     exercise.node.row.grammar.details.syntaxRef == some `localExercisePhrase && topic.node.row.grammar.details.syntaxRef == some `divisionTopic)
   return true).getD false
-#guard History.supportedEditions.all authenticLinks3
+#guard HistoricalCorpus.supportedEditions.all authenticLinks3
 
 open CnLaw CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
 open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.GeneralPrinciple
 open CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionOrganization
 
 private def allocationContract3 (e : Edition) (mutation : Nat) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
   let s ← (db.atEdition (article3.key `centralLocalDivision) e).toOption
   let root := (← (query s `centralLocalDivision).toOption).cursor
   let _ ← allocation .syntax root .purpose
@@ -571,7 +572,7 @@ private def allocationContract3 (e : Edition) (mutation : Nat) : Bool := (show O
   let changedRoot := (← (query selected `centralLocalDivision).toOption).cursor
   return (allocation .syntax changedRoot .purpose).isNone && (allocation .extraction changedRoot .purpose).isNone
   ).getD false
-#guard History.supportedEditions.all fun e => (List.range 10).all (allocationContract3 e)
+#guard HistoricalCorpus.supportedEditions.all fun e => (List.range 10).all (allocationContract3 e)
 
 end CnLaw.ConstitutionArticle3Checks
 CNLAW-END-TESTS -/

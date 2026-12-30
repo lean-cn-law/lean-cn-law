@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-! # 地方人大选举、罢免及检察长报批程序 -/
 namespace CnLaw.Semantics.Constitution.LocalPersonnel
 open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
@@ -199,6 +199,9 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«112-AutonomousOrga
 import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLawNational.N.Constitution.S001.Part002
 import CnLaw.Kernel.Syntax.Tree.Predication
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 
 namespace AssemblyTest101
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
@@ -223,7 +226,7 @@ private def inputs := [
   LocalCongressStatus.article96,
   LocalPersonnel.article101,
   StateInstitution.article112]
-private def registry := (History.registryFor inputs).toOption
+private def registry := (HistoricalCorpus.registryFor inputs).toOption
 open CnLawNational.N.Constitution.S001
 
 #guard Id.run do
@@ -245,7 +248,7 @@ private def officers {db : Registry Edition} {key : ProvisionId} (s : Selected d
     elect.object.id == remove.object.id)
   return elect.object
 
-#guard History.supportedEditions.all fun e => (show Option Bool from do
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
     let db ← registry
     let s ← (db.atEdition (article101.key `executiveHeads) e).toOption
     let wrong ← (db.atEdition (article101.key `localOfficers) e).toOption
@@ -287,7 +290,7 @@ private def officers {db : Registry Edition} {key : ProvisionId} (s : Selected d
     return seats == expected && idAt range == some ⟨"cn.rank.local.county"⟩ &&
       idAt (← range.role .nmod) == some ⟨"relation.rank.atLeast"⟩) == some true
 
-#guard History.supportedEditions.all fun e => (show Option Bool from do
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
   let s ← ((← registry).atEdition (article101.key `procuratorApproval) e).toOption
   let reading := stated s
   let event : ObjectId := ⟨"test.vote"⟩

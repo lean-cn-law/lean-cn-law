@@ -1,8 +1,13 @@
-import CnLaw.Semantics.Constitution.History
 import CnLaw.Kernel.Syntax.Tree.Nominal
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-AdministrativeDivisions»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«031-SpecialAdministrativeRegions»
+import CnLaw.Kernel.Syntax.Tree.Corpus
+import CnLaw.Generated.Corpus.Constitution
+import CnLaw.Kernel.Syntax.Tree.Audit
+import CnLaw.Kernel.Syntax.Tree.Operations
+import CnLaw.Kernel.Syntax.Tree.Powers
+import CnLaw.Kernel.Syntax.Tree.Threshold
 
 deprecated_module "Use the formal Article 30 and 31 modules." (since := "2026-12-20")
 
@@ -25,7 +30,7 @@ namespace CnLaw.Semantics.Constitution.LocalOrgans
 open CnLaw CnLaw.Organization CnLaw.Syntax CnLaw.Objects
 open CnLaw.Syntax.Static GeneralPrinciple
 
-private def divisionRegistry := (Constitution.History.registryFor [article1,article30]).toOption
+private def divisionRegistry := (Constitution.(CnLaw.Syntax.Static.Corpus.registryFor CnLaw.Generated.Corpus.Constitution.archive CnLaw.Semantics.Constitution.articlePreparedWindows.referenceFor?) [article1,article30]).toOption
 
 private def selectedDivision (e : Edition) (owner : Lean.Name) :=
   divisionRegistry.bind fun db =>
@@ -309,7 +314,7 @@ private def verifiesDivisions (e : Edition) : Option Bool := do
           (← condition.cursor.objectId.toOption) == largerCityQualification)
   return true
 
-#guard Constitution.History.supportedEditions.all fun e => verifiesDivisions e == some true
+#guard Constitution.CnLaw.Generated.Corpus.Constitution.archive.editions.all fun e => verifiesDivisions e == some true
 
 attribute [deprecated "Use the formal category references of Articles 30 and 31." (since := "2026-12-21")] Unit
 

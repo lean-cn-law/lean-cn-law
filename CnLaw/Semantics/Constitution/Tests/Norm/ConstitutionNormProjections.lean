@@ -7,6 +7,7 @@ import CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionOrganization
 import CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionEthnicRelations
 import CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionRuleOfLaw
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+import CnLaw.Kernel.Syntax.Compiler.StaticRoster
 import CnLawNormVerify.Adapter
 import CnLaw.Kernel.Metadata.Declarations
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
@@ -45,6 +46,8 @@ import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«035-Polit
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«036-ReligiousFreedom»
 import CnLawNational.N.Constitution.S001
 import CnLawNational.S.Constitution.S001
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 
 /-! Test the Article 3 projections against the independent national snapshot,
 not a second extraction from the author tree. -/
@@ -89,7 +92,7 @@ open CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionOrganization
 #guard (CheckedSentence.regressions accountability source).all id
 
 private def checkAccountability (repeatDuty : Bool) : Option Bool := do
-  let db ← (History.registryFor ConstitutionOrganization.inputs).toOption
+  let db ← (HistoricalCorpus.registryFor ConstitutionOrganization.reviewInputs).toOption
   let s ← (db.atEdition (article3.key `stateOrganAccountability) .amended2018).toOption
   let root := (← (query s `stateOrganAccountability).toOption).cursor
   let [subject,predicate,_] ← root.children | none
@@ -150,7 +153,7 @@ private def verdicts4 (base : Snapshot) := reviewedVerdicts article4 reviews4 ba
 -- No agent can be inferred from the target of a prohibition or the
 -- territory to which the independent record attributes an exercise.
 #guard (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor ConstitutionEthnicRelations.inputs).toOption
   let s ← (db.atEdition (article4.key `ethnicConductBans) .amended2018).toOption
   let src := s.record.site.source
   let .aligned [r] := align source src | none
@@ -181,7 +184,7 @@ private def verdicts4 (base : Snapshot) := reviewedVerdicts article4 reviews4 ba
     what := (src.quotation.dropEnd 1).toString, quote := src.quotation } : CnLaw.Norm)).getD false
 
 #guard (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor ConstitutionEthnicRelations.inputs).toOption
   let s ← (db.atEdition (article4.key `regionalAutonomy) .amended2018).toOption
   let src := s.record.site.source
   let .aligned [r] := align source src | none
@@ -226,8 +229,8 @@ private def repeatedBranch (name : Lean.Name) (count : Nat) :=
 #guard reviewedVerdicts article4 [] source == List.replicate 7 .unavailable
 #guard reviewedVerdicts article4 (reviews4 ++ reviews4) source == List.replicate 7 .unavailable
 #guard verdicts4 { source with edition := "2004-03-14" } == List.replicate 7 .unavailable
-#guard (History.supportedEditions.filter (· != .amended2018)).all fun e =>
-  (History.indexed article4 e).any fun sites => sites.all fun site =>
+#guard (HistoricalCorpus.supportedEditions.filter (· != .amended2018)).all fun e =>
+  (HistoricalCorpus.indexed article4 e).any fun sites => sites.all fun site =>
     align source site.source == .positionUnavailable .unavailableEdition
 
 private def changeRecord4 (quote : String) (alter : CnLaw.Norm → List CnLaw.Norm) : Snapshot :=
@@ -262,7 +265,7 @@ private def changeRecord4 (quote : String) (alter : CnLaw.Norm → List CnLaw.No
   reviewedVerdicts article4 without source == expected4.set i .unavailable
 
 #guard (show Option Bool from do
-  let db ← (History.registryFor inputs).toOption
+  let db ← (HistoricalCorpus.registryFor ConstitutionEthnicRelations.inputs).toOption
   let s ← (db.atEdition (article4.key `protectionAndRelations) .amended2004).toOption
   return s.record.site.source.quotation != protection.source.quotation).getD false
 
@@ -289,7 +292,7 @@ private def article5Records := article5National.flatMap fun row =>
   [.purpose, .duty, .prohibition, .duty, .penalty, .prohibition]
 
 #guard (show Option Bool from do
-  let db ← (History.registryFor [RuleOfLaw.article5]).toOption
+  let db ← (HistoricalCorpus.registryFor ConstitutionRuleOfLaw.reviewInputs).toOption
   let s ← (db.atEdition (RuleOfLaw.article5.key `accountability) .amended2018).toOption
   let plan ← (interpret (← (query s `accountability).toOption)).toOption
   let effect := (← (query s `accountability.modality).toOption).cursor
@@ -556,7 +559,7 @@ private def article19Records := (source.items.filter fun row =>
 -- Extraction calls the encouragement a permission. The typed model preserves
 -- the state's support and the legal-basis condition without granting a license.
 #guard (show Option Bool from do
-  let db ← (History.registryFor [Education.article19]).toOption
+  let db ← (HistoricalCorpus.registryFor [Education.article19]).toOption
   let s ← (db.atEdition (Education.article19.key `encourageSocialEducation) .amended2018).toOption
   let support := (← (query s `encourageSocialEducation.support).toOption).cursor
   return support.node.row.grammar.dependency == some .ccomp && support.modality == some .purpose).getD false
@@ -754,7 +757,12 @@ private def decodeNumberedDivisions (text : String) :
   return numbered.flatMap Prod.snd
 
 @[legal_auxiliary "从第30条首款三个正式节点提取项号及上下级类别"]
-private def divisionSource := History.registryFor [GeneralPrinciple.article1,article30]
+-- The actual state identity is declared at its first source in the
+-- unnumbered body. This intentionally small positive registry includes
+-- that owner, while the independent decoder and all mutation cases stay
+-- exactly the same.
+private def divisionSource := HistoricalCorpus.registryFor
+  [GeneralPrinciple.article1,article30,CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble]
 
 private def divisionSystem : Option ObjectId := do
   let db ← divisionSource.toOption
@@ -894,8 +902,8 @@ private def article31Records := (source.items.filter fun row =>
 #guard article31Records.map (·.cond) == [["必要时"]]
 private def regionChecks : Option (Bool × Bool) := do
   let [record] := article31Records | none
-  let db ← (History.registryFor [article1,article2,EthnicRelations.article4,
-    RuleOfLaw.article5,article30,article31]).toOption
+  let actualSources : List (Article Edition Label Bindings) := registered_articles%
+  let db ← (HistoricalCorpus.registryFor actualSources).toOption
   let first ← (db.atEdition (article31.key `establishSpecialRegion) .amended2018).toOption
   let second ← (db.atEdition (article31.key `prescribeSpecialRegionSystem) .amended2018).toOption
   let establish ← (query first `establishSpecialRegion).toOption

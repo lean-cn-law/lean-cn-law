@@ -1,3 +1,4 @@
+import CnLaw.Semantics.Constitution.EditionRegistry
 import CnLaw.Kernel.Source.EditionBindings
 import CnLaw.Kernel.Source.StructuredProjection
 import CnLaw.Kernel.Temporal.Query

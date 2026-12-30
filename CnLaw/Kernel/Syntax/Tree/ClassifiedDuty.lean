@@ -72,7 +72,14 @@ private def subjectClassesIn [DecidableEq E] (subject : Cursor s) (quantified : 
     let head ← member.nominalHead
     let citations := head.node.row.grammar.references.filterMap fun link =>
       match link with | .exported name => some name | _ => none
-    let category ← match (inherited || hasQuantifier), head.identity, citations with
+    -- A cited identity is not a locally authored membership specialization.
+    -- Only the actual head's explicit local model (including a model alias)
+    -- can trigger the specialization branch. A pure named citation follows
+    -- the ordinary checked object-reference path.
+    let locallyBound := head.node.row.value.isSome || head.node.row.grammar.references.any
+      (fun link => match link with | .alias .. => true | _ => false)
+    let localIdentity := if locallyBound then head.identity else none
+    let category ← match (inherited || hasQuantifier), localIdentity, citations with
       | true, some localClass, [name] => do
         -- A local membership class can specialize a cited general category.
         let ref ← head.resolve name

@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-! # 地方性法规的制定、备案和批准 -/
 namespace CnLaw.Semantics.Constitution.LocalLegislation
 open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
@@ -180,6 +180,8 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«097-LocalDeputyEle
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«100-LocalLegislation»
 import CnLawNational.N.Constitution.S001.Part002
 
+open CnLaw.Semantics.Constitution.Tests.Sources
+
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.LegalModel
 open CnLaw.Semantics.Constitution GeneralPrinciple LocalLegislation Tests.InstitutionEvidence
 open CnLawNational.N.Constitution.S001
@@ -187,7 +189,7 @@ private def city100 : ObjectId := ⟨"cn.category.administrative-division.city"�
 private def municipality100 : ObjectId := ⟨"cn.category.administrative-division.municipality"⟩
 private def province100 : ObjectId := ⟨"cn.category.administrative-division.province"⟩
 private def autonomous100 : ObjectId := ⟨"cn.category.administrative-division.autonomous-region"⟩
-private def registry100 := (History.registryFor [GeneralPrinciple.article2,RuleOfLaw.article5,article30,CongressStatus.article57,
+private def registry100 := (HistoricalCorpus.registryFor [GeneralPrinciple.article2,RuleOfLaw.article5,article30,CongressStatus.article57,
   StateInstitution.article62,LocalInstitutions.article95,LocalCongressStatus.article96,LocalDeputyElections.article97,article100]).toOption
 #guard Id.run do
   let some rows := CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article100] article100 | return false
@@ -197,8 +199,8 @@ private def registry100 := (History.registryFor [GeneralPrinciple.article2,RuleO
       let rules := if r.source.provision.paragraph == "1" then i_216.rules else i_217.rules
       String.join (rules.map (·.quote)) == r.source.quotation
 #guard registry100.any fun db =>
-  History.supportedEditions.filter (fun e => (db.atEdition (article100.key `cityLegislation) e).toOption.isSome) == [.amended2018] &&
-  History.supportedEditions.all (fun e => (db.atEdition (article100.key `provinceLegislation) e).toOption.isSome)
+  HistoricalCorpus.supportedEditions.filter (fun e => (db.atEdition (article100.key `cityLegislation) e).toOption.isSome) == [.amended2018] &&
+  HistoricalCorpus.supportedEditions.all (fun e => (db.atEdition (article100.key `provinceLegislation) e).toOption.isSome)
 
 -- The actual nominal head and restrictive relative predicate define the
 -- evidentiary question. No city category is inferred from the noun spelling.
@@ -269,7 +271,7 @@ private def provinceRowsFrom100 (registry : Option (Registry Edition)) (e : Edit
 -- Filing reads only these exact legal sources: Article100 (procedure), Article30
 -- (area category), Article2 (congress), Article96 (local committee), Article57
 -- (national recipient). Other registry records have no part in this query.
-private def filingRegistry100 := (History.registryFor [GeneralPrinciple.article2,article30,CongressStatus.article57,
+private def filingRegistry100 := (HistoricalCorpus.registryFor [GeneralPrinciple.article2,article30,CongressStatus.article57,
   LocalCongressStatus.article96,article100]).toOption
 private def provinceRows100 (e : Edition) := provinceRowsFrom100 filingRegistry100 e
 private def filing100 (e : Edition) (area : ObjectId) (actor : ObjectRef ⊕ ObjectId) : Option (ObjectId × ObjectId) := do
@@ -319,7 +321,7 @@ private def cityProcedure100 {db : Registry Edition} {k : ProvisionId} (s : Sele
   let consent := fun flag actor parent => cityProcedure100 s .amended2018 city100 flag actor parent
   let target := some (committee,(⟨"cn.action.approve"⟩ : ObjectId),(⟨"relation.time.after"⟩ : ObjectId),(⟨"cn.action.bringIntoEffect"⟩ : ObjectId))
   let filing := filing100 .amended2018
-  guard (History.supportedEditions.all (fun e => (provinceRows100 e).isSome &&
+  guard (HistoricalCorpus.supportedEditions.all (fun e => (provinceRows100 e).isSome &&
     provinceRows100 e == provinceRowsFrom100 registry100 e))
   return filing province100 body == some (⟨"cn-npcsc"⟩,⟨"cn.action.fileForRecord"⟩) &&
     filing municipality100 (.inr committee) == filing province100 body && filing autonomous100 body == none &&

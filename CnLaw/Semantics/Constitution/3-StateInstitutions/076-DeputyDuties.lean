@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 全国人大代表的履职义务
 
@@ -164,10 +164,12 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«053-CivicDuties»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«059-CongressComposition»
 
+open CnLaw.Semantics.Constitution.Tests.Sources
+
 namespace CheckScope76
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
 open Tests.InstitutionEvidence DeputyDuties
-private def registry76 := (History.registryFor [GeneralPrinciple.article2,RuleOfLaw.article5,CivicDuties.article53,CongressComposition.article59,DeputyDuties.article76]).toOption
+private def registry76 := (HistoricalCorpus.registryFor [GeneralPrinciple.article2,RuleOfLaw.article5,CivicDuties.article53,CongressComposition.article59,DeputyDuties.article76]).toOption
 private def rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article76] article76).getD []
 private def reference := CnLawNational.N.Constitution.S001.i_160.rules ++ CnLawNational.N.Constitution.S001.i_161.rules
 #guard rows.length == 12 && (rows.map (·.source.provision.edition)).eraseDups.length == 6
@@ -245,15 +247,15 @@ private def duties76 (e : Edition) (known heard : FactStatus) :
     return (contactSeat.read proof).and ((← request v o).read proof)
   return (duties,← [preserve,hear,reflect,service].mapM idAt,applies,results)
 
-#guard History.supportedEditions.all fun e => (duties76 e .established .established).any fun r =>
+#guard HistoricalCorpus.supportedEditions.all fun e => (duties76 e .established .established).any fun r =>
   r.1 == [(⟨"cn.constitution.art76.observe"⟩,false),(⟨"cn.constitution.art53.keep"⟩,false),
     (⟨"cn.constitution.art76.assist"⟩,true)]
-#guard History.supportedEditions.all fun e => states.all fun known =>
+#guard HistoricalCorpus.supportedEditions.all fun e => states.all fun known =>
   (duties76 e known .established).any fun r => r.2.2.1 == [.established,.established,known]
-#guard History.supportedEditions.all fun e => (duties76 e .established .established).any fun r =>
+#guard HistoricalCorpus.supportedEditions.all fun e => (duties76 e .established .established).any fun r =>
   r.2.1 == [⟨"cn.constitution.art76.maintain"⟩,⟨"cn.constitution.art76.hear"⟩,
     ⟨"cn.constitution.art76.reflect"⟩,⟨"cn.constitution.art76.serve"⟩]
-#guard History.supportedEditions.all fun e => states.all fun heard =>
+#guard HistoricalCorpus.supportedEditions.all fun e => states.all fun heard =>
   (duties76 e .established heard).any fun r => r.2.2.2 == [heard,.undetermined,.undetermined]
 end CheckScope76
 CNLAW-END-TESTS -/

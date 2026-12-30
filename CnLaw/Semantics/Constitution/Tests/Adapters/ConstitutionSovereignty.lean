@@ -3,6 +3,10 @@ import CnLaw.Semantics.Constitution.Tests.Adapters.Reviewed
 import CnLaw.Kernel.Syntax.Tree.Nominal
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Kernel.Syntax.Compiler.StaticRoster
+import CnLaw.Semantics.Constitution.«0-Preamble».«001-HistoricalOrigins»
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
+import CnLaw.Semantics.Constitution.«0-Preamble».«006-SocialistTransformation»
 
 /-! Article 2. Compare the holder, both channels of exercise, the shared
 act and the three matters. A definition of organs confers no authority. -/
@@ -13,7 +17,7 @@ open CnLawNormVerify CnLawNormVerify.ArticleAlignment CnLaw.Syntax.Static
 
 variable {db : Registry Edition} {key : ProvisionId} {s : Selected db key}
 
-private def inputs := [article1,article2]
+private def inputs : List Author := registered_articles%
 
 private def ownership (root : Cursor s) (kind : NKind) : Option Norm := do
   let [subject,predicate,stop] ← root.children | none

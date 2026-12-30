@@ -290,27 +290,10 @@ def bound (d : Domain) (f : Fields) (key : Name) (ty : Option Term) (value : Ter
     return {next with distribution := some m}
   | .ok .label => bad value "expected model value"
 
-private def category (tag : Ident) : Result PhraseStructure.Cat := do
-  match tag.getId with
-  | `S => return .S
-  | `NOUN => return .lex .NOUN
-  | `PROPN => return .lex .PROPN
-  | `VERB => return .lex .VERB
-  | `AUX => return .lex .AUX
-  | `ADJ => return .lex .ADJ
-  | `DET => return .lex .DET
-  | `NUM => return .lex .NUM
-  | `ADV => return .lex .ADV
-  | `PRON => return .lex .PRON
-  | `ADP => return .lex .ADP
-  | `CCONJ => return .lex .CCONJ
-  | `SCONJ => return .lex .SCONJ
-  | `INTJ => return .lex .INTJ
-  | `PART => return .lex .PART
-  | `X => return .lex .X
-  | `SYM => return .lex .SYM
-  | `PUNCT => return .lex .PUNCT
-  | _ => bad tag "unknown UPOS"
+private def category (tag : Ident) : Result PhraseStructure.Cat :=
+  match nativeCategory? tag.getId with
+  | some category => .ok category
+  | none => bad tag "unknown UPOS"
 
 
 private def link (v : Term) : Result Link := do
@@ -426,6 +409,19 @@ private def row (tag : Ident) (marks : Array Ident) (shape : Shape) (f : Fields)
   if kinds.size > 1 || deps.size > 1 then bad tag "ambiguous dependency or attachment"
   let relation ← deps[0]?.mapM Closed.dependency
   let attachment := kinds[0]?.any (·.getId == `adjunction)
+  let aspects := f.values.filter fun payload => payload.meaning.any SourceAtomicMeaning.isAspect
+  unless aspects.isEmpty do
+    let .token _ := shape | bad tag "aspect requires an actual lexical occurrence"
+    unless aspects.size == 1 && !attachment &&
+      (([.lex .AUX,.lex .PART].contains pos && relation == some .aux) ||
+        (pos == .lex .ADV && relation == some .advmod)) do bad tag "invalid aspect marker role"
+  let eventTimes := f.values.filter fun payload => payload.meaning.any SourceAtomicMeaning.isEventTimeRelation
+  unless eventTimes.isEmpty do
+    let .token _ := shape | bad tag "relative event time requires an actual lexical connective"
+    unless eventTimes.size == 1 && !attachment &&
+      (([.lex .ADP,.lex .PART].contains pos && relation == some .case) ||
+        ([.lex .SCONJ,.lex .PART].contains pos && relation == some .mark)) do
+      bad tag "invalid relative event time marker role"
   if let some (.not _) := group then bad tag "invalid nested negation"
   let op := if negated then group.map ConditionGrouping.not else group
   let label : Label := ⟨pos,relation,attachment,f.distribution.getD .unresolved,

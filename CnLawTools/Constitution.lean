@@ -1,5 +1,6 @@
 import CnLawTools.StaticBatch
-import CnLaw.Semantics.Constitution.History
+import CnLaw.Kernel.Syntax.Tree.Audit
+import CnLaw.Generated.Corpus.Constitution
 
 /-! Trusted domain adapter. The caller generates only the owner catalog, not syntax or meaning. -/
 namespace CnLawTools.Constitution
@@ -9,7 +10,7 @@ open CnLaw.Semantics.Constitution
 def basicImports : Array Import := #[
   {module := `Init}, {module := `Init, isMeta := true},
   {module := `CnLaw.Kernel.Syntax.Article},
-  {module := `CnLaw.Semantics.Constitution.EditionRegistry}]
+  {module := `CnLaw.Semantics.Constitution.Editions}]
 
 def input (file : String) (ns name : Name) (opened : List Name)
     (compiled : Option (String × ArticleData) := none) : Batch.Input :=
@@ -21,25 +22,10 @@ def pack (articles : List Source) : Except String Packet :=
   Packet.fromArticles articlePreparedWindows.family.instrument articleOrdinals
     articlePreparedWindows.referenceFor? articles
 
-/-- Unique sentence keys are checked by registryFor. Also reject two owners
-of the same printed article in an active edition, independently of module names.
-A retained provision may change number. Disjoint ownership windows are legal. -/
-def audit (articles : List Source) : Except String Unit := do
-  let .ok db := History.registryFor articles | throw "history registry rejected"
-  for e in History.supportedEditions do
-    let some i := articleOrdinals.ordinal? e | throw "missing edition"
-    let mut seen : Std.HashMap Nat (List CnLaw.ArticleId) := {}
-    for a in articles do
-      unless a.instrument == articlePreparedWindows.family.instrument do throw "wrong instrument"
-      if !a.scope.contains i then continue
-      let some s := a.sentences.find? (fun s => s.scope.contains i) | throw "no active source"
-      let [(_, number)] := s.numbers.filter (fun w => w.1.contains i)
-        | throw "unresolved printed article number"
-      let bucket := seen.getD number.base []
-      if bucket.contains number then throw s!"duplicate printed owner {repr number}"
-      seen := seen.insert number.base (number :: bucket)
-  for a in articles do
-    if let .error err := a.auditHistory db then throw s!"{a.name}: {repr err}"
+/-- Same independent-corpus gate for the static and fully compiled paths. -/
+def audit (articles : List Source) : Except String Unit :=
+  (Corpus.auditRegistered CnLaw.Generated.Corpus.Constitution.archive
+    articlePreparedWindows.referenceFor? articles).mapError (fun reason => s!"source audit: {repr reason}")
 
 def policy (items : Array Batch.Input) : Batch.Policy where
   ordinals := ``CnLaw.Semantics.Constitution.articleOrdinals

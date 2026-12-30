@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 宪法总纲：特别行政区的设立和制度
 
@@ -91,7 +91,6 @@ end CnLaw.Semantics.Constitution.GeneralPrinciple
 
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.Tests.Semantics.ScopeEvidence
-import CnLaw.Semantics.Constitution.History
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions
 import CnLaw.Semantics.Constitution.StateInstitutions.LocalOrgans.Organization
@@ -103,6 +102,8 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 namespace SelectedScope31
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Semantics.Constitution
 open GeneralPrinciple
@@ -110,7 +111,7 @@ open GeneralPrinciple
 private def states : List FactStatus := [.established,.negated,.undetermined]
 
 private def check31 (epoch : Edition) : Option Bool := do
-  let db ← (History.registryFor [article30,article31]).toOption
+  let db ← (HistoricalCorpus.registryFor [article30,article31]).toOption
   let s ← (db.atEdition (article31.key `establishSpecialRegion) epoch).toOption
   let region ← (query s `establishSpecialRegion.establishmentFrame).toOption
   let endpoint ← (query s `establishSpecialRegion.power).toOption
@@ -154,7 +155,7 @@ private def check31 (epoch : Edition) : Option Bool := do
   let term ← (first.term `establishSpecialRegion.specialRegionTerm).toOption
   guard (term.spelling == "特别行政区" && first.record.site != s.record.site)
   return true
-#guard History.supportedEditions.all fun e => check31 e == some true
+#guard HistoricalCorpus.supportedEditions.all fun e => check31 e == some true
 end SelectedScope31
 
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.LegalModel
@@ -164,7 +165,7 @@ open CnLaw.Semantics.Constitution.EthnicRelations CnLaw.Semantics.Constitution.R
 open CnLaw.Semantics.Constitution.LocalOrgans CnLaw.Semantics.Constitution.Tests
 open CnLaw.Semantics.OrganizationAuthority (npcOrgId)
 private def articles31 := [article1,article2,article4,article5,article30,article31]
-private def registry31 := (History.registryFor articles31).toOption
+private def registry31 := (HistoricalCorpus.registryFor articles31).toOption
 private def classification31 (db : Registry Edition) (e : Edition) : Option ObjectId := do
   let selected ← (db.atEdition (article30.key `divisionOutline) e).toOption
   let system ← (query selected `divisionOutline.system).toOption
@@ -216,7 +217,7 @@ private def damaged31 (e : Edition) (owner name : Lean.Name) : Bool := (show Opt
 #guard field31 .amended2018 `prescribeSpecialRegionSystem `prescribeSpecialRegionSystem.region ==
   field31 .amended2018 `establishSpecialRegion `establishSpecialRegion.region
 #guard term31 .enacted1982 `establishSpecialRegion `establishSpecialRegion.specialRegionTerm == some ("特别行政区","1982-12-04")
-#guard History.supportedEditions.all fun e => (show Option Bool from do
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
   let db ← registry31
   let s ← (db.atEdition (article31.key `establishSpecialRegion) e).toOption
   let root ← (query s `establishSpecialRegion.establishmentFrame).toOption
@@ -294,7 +295,7 @@ private def law31 := field31 .amended2018 `prescribeSpecialRegionSystem `prescri
 #guard law31.any fun law => regime31 .amended2018 npcOrgId ⟨"cn.category.administrative-division.county"⟩ law (fun _ => .established) == some .negated
 #guard regime31 .amended2018 npcOrgId category31 ⟨"not-a-law"⟩ (fun _ => .established) == some .negated
 #guard law31.any fun law => regime31 .amended2018 CnLaw.Semantics.OrganizationAuthority.stateCouncilOrgId category31 law (fun _ => .established) == some .negated
-#guard History.supportedEditions.all fun e =>
+#guard HistoricalCorpus.supportedEditions.all fun e =>
   (ScopeEvidence.conditions article31 `prescribeSpecialRegionSystem `prescribeSpecialRegionSystem e).any fun plan =>
     statuses31.all fun written => let law := fun k => if k == `prescribeSpecialRegionSystem.law then written else .established
       plan.evaluate law == written && statuses31.all fun doneSo => (plan.evaluate law).and doneSo == written.and doneSo
@@ -383,7 +384,7 @@ private def prescriptionFact31 (region : ObjectId) (status : FactStatus) :=
 
 -- Old #19: the full predication, exact actor and exactly one applicable
 -- object qualifier at every edition. Old #36: canonical Article 5 law.
-#guard History.supportedEditions.all fun e => (show Option Bool from do
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
   let db ← registry31
   let s ← (db.atEdition (article31.key `establishSpecialRegion) e).toOption
   let verb := (← (query s `establishSpecialRegion.establish).toOption).cursor

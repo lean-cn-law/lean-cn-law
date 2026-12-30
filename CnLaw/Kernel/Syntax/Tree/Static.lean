@@ -263,6 +263,21 @@ private inductive DeclarationEvent where
   | export (name : Lean.Name)
   | binding (name : Lean.Name) (value : Definition)
 
+/-- The explicitly named field of a single exported citation is a model
+declaration only when that field is not already bound on the same row.
+The declaration index, cursor projection and recursive resolver use this
+one definition of a named citation. -/
+private def namedCitations (row : Row Label Bindings) : List (Lean.Name × Lean.Name) :=
+  match row.grammar.references.filterMap (fun link =>
+      match link with | .exported name => some name | _ => none) with
+  | [term] => row.names.filterMap fun name =>
+    if !((row.value.getD []).any (·.declaration == some name)) &&
+        !(row.grammar.references.any fun l => match l with
+          | .alias localKey .. => localKey == name | _ => false) then
+      some (name,term)
+    else none
+  | _ => []
+
 /-- Events are facts of one actual row, in the same old update order. The
 production fold consumes them too; this is not a second legal parser. -/
 private def declarationEvents (r : TimedRow Label Bindings) : List DeclarationEvent :=
@@ -271,15 +286,7 @@ private def declarationEvents (r : TimedRow Label Bindings) : List DeclarationEv
       binding.declaration.map fun name => .binding name (.atom binding)) ++
     r.row.grammar.references.filterMap (fun link =>
       match link with | .alias name target view => some (.binding name (.alias name target view)) | _ => none) ++
-    (match r.row.grammar.references.filterMap (fun link =>
-        match link with | .exported name => some name | _ => none) with
-      | [term] => r.row.names.filterMap fun name =>
-        if !((r.row.value.getD []).any (·.declaration == some name)) &&
-            !(r.row.grammar.references.any fun l => match l with
-              | .alias localKey .. => localKey == name | _ => false) then
-          some (.binding name (.citation name term))
-        else none
-      | _ => [])
+    (namedCitations r.row).map (fun (name,term) => .binding name (.citation name term))
 
 private def declarationAdd (a : Article E Label Bindings) (key : ProvisionId) (active : Interval)
     (tables : DeclarationTables E) (event : DeclarationEvent) : DeclarationTables E :=
@@ -751,7 +758,8 @@ def Cursor.head (c : Cursor source) : Option (Cursor source) := do
   let mut current := c
   for _ in [:c.id - c.node.start + 1] do
     if current.node.row.value.isSome || current.node.row.grammar.references.any
-        (fun link => match link with | .alias .. => true | _ => false) then return current
+        (fun link => match link with | .alias .. => true | _ => false) ||
+        !(namedCitations current.node.row).isEmpty then return current
     let parts ← current.children
     let [head] := parts.filter (fun part =>
       let g := part.node.row.grammar
@@ -761,8 +769,9 @@ def Cursor.head (c : Cursor source) : Option (Cursor source) := do
   none
 
 /-- Resolve only the actual declaration payloads on the selected lexical
-head. Different semantic payload kinds can coexist, but duplicate or
-unresolved aliases never become absence. -/
+head, including a uniquely named citation when no local model is present.
+Different semantic payload kinds can coexist, but ambiguity or an
+unresolved declaration never becomes absence. -/
 private def Cursor.payloadsUsing {α : Type} (c : Cursor source)
     (directValue : SourcePayloadBinding → α) (resolvedValue : α → SourcePayloadBinding)
     (aliasValue : Lean.Name → Except Failure α) : Except Failure (List α) := do
@@ -771,7 +780,16 @@ private def Cursor.payloadsUsing {α : Type} (c : Cursor source)
     match link with | .alias name _ _ => some name | _ => none
   unless aliases.Nodup do throw .conflict
   let direct := (h.node.row.value.getD []).map directValue
-  let resolved : List α ← aliases.mapM fun name => do
+  -- Existing explicit local semantic models still control their own payload.
+  -- A pure named citation projects only its unique registered value, never a
+  -- guessed value from a neighboring node or an unregistered term.
+  let sources ← if direct.isEmpty && aliases.isEmpty then
+      match namedCitations h.node.row with
+      | [] => pure []
+      | [(name,_)] => pure [name]
+      | _ => throw .conflict
+    else pure aliases
+  let resolved : List α ← sources.mapM fun name => do
     unless h.node.row.names.contains name do throw .wrongSource
     aliasValue name
   let values := direct ++ resolved
@@ -1180,7 +1198,16 @@ private def resolveAtomCore [DecidableEq E] (db : Registry E) (e : E)
         unless head.node.row.names.contains target do throw .wrongSource
         let next ← resolveAtomCore db e scopes table citation.targetKey target visited fuel
         return ⟨next.value,Thunk.mk fun _ => stem.get ++ next.origin.get⟩
-      | none, [] => throw .missingEvidence
+      | none, [] =>
+        -- A re-exported occurrence is a genuine intervening legal source,
+        -- not a second atom. Follow its actual named citation through the
+        -- same resolver, visited set and bounded declaration-table fuel.
+        match namedCitations head.node.row with
+        | [(target,_)] =>
+          let next ← resolveAtomCore db e scopes table citation.targetKey target visited fuel
+          return ⟨next.value,Thunk.mk fun _ => stem.get ++ next.origin.get⟩
+        | [] => throw .missingEvidence
+        | _ => throw .conflict
       | _, _ => throw .conflict
     | [(owner, .alias localKey target view)] =>
       let result ← resolveAtomCore db e scopes table owner target visited fuel

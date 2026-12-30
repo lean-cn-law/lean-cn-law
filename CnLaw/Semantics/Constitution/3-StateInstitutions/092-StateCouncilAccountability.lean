@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 国务院负责与报告工作
 
@@ -81,6 +81,8 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«069-StandingCommit
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«085-StateCouncilIdentity»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«092-StateCouncilAccountability»
 
+open CnLaw.Semantics.Constitution.Tests.Sources
+
 namespace CheckDirected92
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
 open CnLaw.Semantics.Constitution StateCouncilAccountability Tests.DirectedEvidence
@@ -113,7 +115,7 @@ private def reviewTargets (facts : Array Lean.Json) (node : Nat) (role : String)
       (f.getObjValAs? (List Nat) "targetIds").toOption else none).flatten.eraseDups
 
 private def check92 : Option Bool := do
-  let db ← (History.registryFor [GeneralPrinciple.article2,CongressStatus.article57,
+  let db ← (HistoricalCorpus.registryFor [GeneralPrinciple.article2,CongressStatus.article57,
     StateInstitution.article62, StandingCommitteeAccountability.article69,
     StateCouncilIdentity.article85, article92]).toOption
   let windows := articlePreparedWindows.windowIndex article92.domain.editions

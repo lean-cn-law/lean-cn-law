@@ -18,7 +18,7 @@ open CnLaw.Semantics.Constitution.Tests.Sources
 def sources9and12 := [article1,article4,article6,article9,article12]
 private def statuses9and12 : List FactStatus := [.established,.negated,.undetermined]
 def sameBan (e : Edition) (natural : Bool) : Bool := (show Option Bool from do
-  let db ← (History.registryFor sources9and12).toOption
+  let db ← (HistoricalCorpus.registryFor sources9and12).toOption
   let owner := if natural then `prohibitEncroachment else `prohibitPropertyHarm
   let article := if natural then article9 else article12
   let key := article.key owner
@@ -90,7 +90,7 @@ def sameBan (e : Edition) (natural : Bool) : Bool := (show Option Bool from do
   return true).getD false
 
 def resourceDuties9 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor sources9and12).toOption
+  let db ← (HistoricalCorpus.registryFor sources9and12).toOption
   let s ← (db.atEdition (article9.key `resourceOwnership) e).toOption
   let q ← (query s `resourceOwnership).toOption
   let root := q.cursor
@@ -164,7 +164,7 @@ def resourceDuties9 (e : Edition) : Bool := (show Option Bool from do
 
 
 def publicDuty12 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor sources9and12).toOption
+  let db ← (HistoricalCorpus.registryFor sources9and12).toOption
   let inv ← (db.atEdition (article12.key `inviolability) e).toOption
   let root := (← (query inv `inviolability).toOption).cursor
   let [property,principle,_] ← root.children | none
@@ -198,7 +198,7 @@ def publicDuty12 (e : Edition) : Bool := (show Option Bool from do
   ).getD false
 
 def badBan9and12 (e : Edition) (natural : Bool) : Bool := (show Option Bool from do
-  let db ← (History.registryFor sources9and12).toOption
+  let db ← (HistoricalCorpus.registryFor sources9and12).toOption
   let owner := if natural then `prohibitEncroachment else `prohibitPropertyHarm
   let article := if natural then article9 else article12
   let key := article.key owner
@@ -232,7 +232,7 @@ def badBan9and12 (e : Edition) (natural : Bool) : Bool := (show Option Bool from
   return true).getD false
 
 def concreteCase9and12 (e : Edition) (natural : Bool) : Bool := (show Option Bool from do
-  let db ← (History.registryFor sources9and12).toOption
+  let db ← (HistoricalCorpus.registryFor sources9and12).toOption
   let owner := if natural then `prohibitEncroachment else `prohibitPropertyHarm
   let article := if natural then article9 else article12
   let s ← (db.atEdition (article.key owner) e).toOption

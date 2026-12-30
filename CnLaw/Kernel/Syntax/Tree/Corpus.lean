@@ -1,0 +1,210 @@
+import CnLaw.Kernel.Syntax.Tree.Static
+import CnLaw.Kernel.Syntax.Source.Corpus
+
+namespace CnLaw.Syntax.Static.Corpus
+open CnLaw CnLaw.Syntax.Static
+
+variable {E : Type}
+
+def indexed [DecidableEq E] (archive : CorpusData E) (article : Article E Label Bindings) (e : E) :
+    Option (List Site) := do
+  let (ref,snapshot,digest) ← archive.metadata e
+  let i ← article.domain.ordinal? e
+  if !article.scope.contains i then return []
+  let active := article.sentences.filter fun s => s.scope.contains i
+  let first ← active.head?
+  let [(_,number)] := first.numbers.filter (fun w => w.1.contains i) | none
+  let sourceGroups ← archive.rows number
+  let printed := (sourceGroups.filter (fun w => w.1.contains e)).flatMap (·.2)
+  -- Declaration order may group related historical clauses. Match the
+  -- printed paragraph first; within a paragraph an explicit sentence
+  -- ordinal takes precedence, otherwise retain local declaration order.
+  let located ← active.mapM fun sentence => do
+    let [(_,actualNumber)] := sentence.numbers.filter (fun w => w.1.contains i) | none
+    guard (actualNumber == number)
+    let [(_,address)] := sentence.addresses.filter (fun w => w.1.contains i) | none
+    let label ← match address with
+      | .paragraph label => some label
+      | .sentence label _ nodes => if nodes.isEmpty then some label else none
+      | .article => some "1"
+    return (sentence,address,label)
+  -- Shards must own complete printed paragraphs. Coverage of every paragraph
+  -- is checked against the independent corpus at the whole registered roster.
+  let labels := located.map (·.2.2)
+  let sourceRows := printed.filter (fun row => labels.contains (toString row.paragraph))
+  guard (!sourceRows.isEmpty && active.length == sourceRows.length)
+  let bindings ← located.zipIdx.mapM fun ((sentence,address,label),j) => do
+    let localOrdinal := ((located.take j).filter (fun row => row.2.2 == label)).length + 1
+    let ordinal ← match address with
+      | .paragraph _ => some localOrdinal
+      | .sentence _ position _ => some position
+      | .article => if printed.length == 1 then some 1 else none
+    let [row] := sourceRows.filter (fun row => toString row.paragraph == label && row.sentence == ordinal) | none
+    let para := row.paragraph
+    let id := article.key sentence.owner
+    let site : Site := ⟨id,⟨snapshot,digest,number,[para,ordinal]⟩,address,
+      LawSource.SourceText.inEdition ref number address.key row.quotation⟩
+    return (site,(label,ordinal))
+  guard ((bindings.map (·.2)).eraseDups.length == sourceRows.length)
+  return bindings.map (·.1)
+
+
+/-- Selected actual sites in one edition. The document inventory comes from
+the independent archive; an unrelated instrument never supplies coverage. -/
+private def selectedCoordinates [DecidableEq E] (archive : CorpusData E)
+    (articles : List (Article E Label Bindings)) (e : E) : Option (List (ArticleId × List Nat)) := do
+  let (ref,_,_) ← archive.metadata e
+  guard (articles.all (·.instrument == ref.instrument))
+  let actual : List (List Site) ← articles.mapM (fun article => indexed archive article e)
+  return actual.flatten.map (fun (site : Site) => (site.position.article,site.position.path))
+
+private def coordinatesCover [DecidableEq E] (archive : CorpusData E) (e : E)
+    (physical : List (ArticleId × List Nat)) (documents : List ArticleId) : Bool := Id.run do
+  let expected : Option (List (List (ArticleId × List Nat))) := documents.mapM fun number => do
+    let groups : List (List E × List CorpusRow) ← archive.rows number
+    return ((groups.filter (fun w => w.1.contains e)).flatMap (·.2)).map
+      (fun (row : CorpusRow) => (number, [row.paragraph,row.sentence]))
+  let some rows := expected | return false
+  let target := rows.flatten
+  return physical.length == physical.eraseDups.length &&
+    target.length == target.eraseDups.length &&
+    physical.length == target.length && physical.all target.contains
+
+private def covers [DecidableEq E] (archive : CorpusData E) (articles : List (Article E Label Bindings))
+    (e : E) (documents : List ArticleId) : Bool :=
+  (selectedCoordinates archive articles e).any (fun physical => coordinatesCover archive e physical documents)
+
+/-- Audit a physically selected complete document from an arbitrary set of
+registered shards of that document. Omitting a whole paragraph fails. -/
+def coversDocument [DecidableEq E] (archive : CorpusData E) (articles : List (Article E Label Bindings))
+    (e : E) (document : ArticleId) : Bool :=
+  covers archive articles e [document]
+
+/-- Each present physical document must be complete, even when the caller
+intentionally registers only part of an instrument. For a complete instrument
+request use `coversEdition`, which also rejects an omitted whole document. -/
+def coversRegistered [DecidableEq E] (archive : CorpusData E) (articles : List (Article E Label Bindings))
+    (e : E) : Bool :=
+  (selectedCoordinates archive articles e).any fun physical =>
+    coordinatesCover archive e physical ((physical.map (·.1)).eraseDups)
+
+/-- Complete corpus audit at one edition. No historical tree expansion:
+compare actual physical coordinates against the independent archive. -/
+def coversEdition [DecidableEq E] (archive : CorpusData E) (articles : List (Article E Label Bindings))
+    (e : E) : Bool := covers archive articles e archive.documents
+
+private abbrev Input (E : Type) := Article E Label Bindings
+
+private def lookupSite [DecidableEq E] (archive : CorpusData E) (article : (Input E)) (id : ProvisionId) (e : E) : Option Site := do
+  let [site] := (← indexed archive article e).filter (·.identity == id) | none
+  return site
+
+def pin [DecidableEq E] (archive : CorpusData E) (articles : List (Input E)) (id : ProvisionId) (e : E) : Option Site := do
+  let [article] := articles.filter fun a => a.sentences.any (fun s => a.key s.owner == id) | none
+  lookupSite archive article id e
+
+private def readCorpus [DecidableEq E] (archive : CorpusData E) (resolve : ProvisionId → E → Option Site)
+    (id : ProvisionId) (ref : CnLaw.Edition.Reference) : Option Site := do
+  let [e] := archive.editions.filter (fun e => (archive.metadata e).map (·.1) == some ref) | none
+  resolve id e
+
+def corpus [DecidableEq E] (archive : CorpusData E) (articles : List (Input E)) := readCorpus archive (pin archive articles)
+
+-- Actual owner entries retain the declaring article. The list is local to an
+-- article; only the shared checked map is carried between articles.
+private abbrev OwnerRow (E : Type) := ProvisionId × (Input E)
+private def ownerRows (article : (Input E)) : List (OwnerRow E) :=
+  article.sentences.map fun sentence => (article.key sentence.owner, article)
+
+/-- Proof-only flat owner roster, not called by ownerIndex. -/
+def ownerEntries (articles : List (Input E)) : List (OwnerRow E) :=
+  articles.flatMap ownerRows
+
+/-- Actual source membership implies membership in the proof roster. -/
+theorem memOwnerEntries (articles : List (Input E)) (article : (Input E)) (sentence : Sentence Label Bindings)
+    (articleMem : article ∈ articles) (sentenceMem : sentence ∈ article.sentences) :
+    (article.key sentence.owner,article) ∈ ownerEntries articles := by
+  exact List.mem_flatMap.mpr ⟨article,articleMem,List.mem_map.mpr ⟨sentence,sentenceMem,rfl⟩⟩
+
+def ownerIndex (articles : List (Input E)) :
+    Except Failure (Std.TreeMap String (OwnerRow E)) :=
+  checkedIndexGroups (·.1.key) ownerRows {} articles
+
+private theorem ownerRow_nonempty (articles : List (Input E)) (row : (OwnerRow E))
+    (member : row ∈ (ownerEntries articles)) : ¬ row.1.key.isEmpty := by
+  obtain ⟨article, _, rowMem⟩ := List.mem_flatMap.mp member
+  obtain ⟨sentence, _, eqRow⟩ := List.mem_map.mp rowMem
+  rw [← eqRow]
+  exact article.key_nonempty sentence.owner
+
+private theorem ownerIndex_complete (articles : List (Input E))
+    (unique : ((ownerEntries articles).map (·.1.key)).Nodup) :
+    ∃ owners, ownerIndex articles = .ok owners ∧
+      ∀ row ∈ (ownerEntries articles), owners[row.1.key]? = some row := by
+  obtain ⟨owners, built⟩ := checkedIndex_complete (·.1.key) (ownerEntries articles)
+    {} unique (ownerRow_nonempty articles) (fun _ _ => Std.TreeMap.getElem?_emptyc)
+  refine ⟨owners, ?_, ?_⟩
+  · simpa [ownerIndex, checkedIndexGroups_flatMap, ownerEntries] using built
+  · intro row member
+    exact checkedIndex_lookupNew (·.1.key) _ built member
+
+/-- The actual indexed corpus reads the declared article, not a same-spelling
+term or an arbitrary source from another historical edition. -/
+def ownerPin [DecidableEq E] (archive : CorpusData E) (owners : Std.TreeMap String (OwnerRow E)) (id : ProvisionId) (e : E) :
+    Option Site := do
+  let (_, article) ← owners[id.key]?
+  lookupSite archive article id e
+
+private theorem ownerPin_exact [DecidableEq E] (archive : CorpusData E) {owners : Std.TreeMap String (OwnerRow E)}
+    {id : ProvisionId} {article : (Input E)} {e : E}
+    (found : owners[id.key]? = some (id,article)) :
+    ownerPin archive owners id e = lookupSite archive article id e := by
+  simp [ownerPin, found]
+
+/-- With exactly one author owner for an identity, the independent original
+corpus lookup uses that same article. This includes every historical edition. -/
+private theorem pin_unique_owner [DecidableEq E] (archive : CorpusData E) (articles : List (Input E)) (id : ProvisionId)
+    (article : (Input E)) (e : E)
+    (unique : articles.filter (fun a => a.sentences.any (fun s => a.key s.owner == id)) = [article]) :
+    pin archive articles id e = lookupSite archive article id e := by
+  simp [pin, unique]
+
+/-- Produce the unique owner witness from source-only membership and cardinality,
+without deciding equality of complete authored article values. -/
+theorem uniqueOwnerOfCardinality (articles : List (Input E)) (id : ProvisionId)
+    (article : (Input E)) (member : article ∈ articles)
+    (owned : article.sentences.any (fun s => article.key s.owner == id) = true)
+    (one : (articles.filter (fun a => a.sentences.any (fun s => a.key s.owner == id))).length = 1) :
+    articles.filter (fun a => a.sentences.any (fun s => a.key s.owner == id)) = [article] := by
+  have hit : article ∈ articles.filter (fun a => a.sentences.any (fun s => a.key s.owner == id)) :=
+    List.mem_filter.mpr ⟨member, owned⟩
+  obtain ⟨only, eqList⟩ := List.length_eq_one_iff.mp one
+  rw [eqList] at hit
+  have same := List.mem_singleton.mp hit
+  simpa [same] using eqList
+
+/-- Index logical sentence keys once. An edition request materializes only
+the matching article's address table. No trees or per-edition programs are
+constructed by this lookup. -/
+def registryFor [DecidableEq E] (archive : CorpusData E) (reference : E → Option Edition.Reference) (articles : List (Input E)) : Except Failure (Registry E) := do
+  let owners ← ownerIndex articles
+  let resolve := ownerPin archive owners
+  registry reference (readCorpus archive resolve) resolve articles
+
+/-- The precise owner-index read used by registryFor agrees with the independently
+pinned corpus entry whenever the actual legal identity has its unique owner.
+This statement does not claim that the subsequent term registry has succeeded. -/
+theorem registryOwnerPin [DecidableEq E] (archive : CorpusData E) (articles : List (Input E))
+    (uniqueKeys : ((ownerEntries articles).map (·.1.key)).Nodup)
+    (id : ProvisionId) (article : (Input E))
+    (member : (id,article) ∈ (ownerEntries articles))
+    (uniqueOwner : articles.filter (fun a => a.sentences.any (fun s => a.key s.owner == id)) = [article]) :
+    ∃ owners, ownerIndex articles = .ok owners ∧
+      ∀ e, ownerPin archive owners id e = pin archive articles id e := by
+  obtain ⟨owners, built, found⟩ := ownerIndex_complete articles uniqueKeys
+  refine ⟨owners, built, ?_⟩
+  intro e
+  exact (ownerPin_exact archive (found (id,article) member)).trans
+    (pin_unique_owner archive articles id article e uniqueOwner).symm
+
+end CnLaw.Syntax.Static.Corpus

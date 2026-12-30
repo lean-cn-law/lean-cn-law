@@ -1,11 +1,16 @@
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.OfficeVocabulary
 import CnLaw.Kernel.Organization
 import CnLaw.Kernel.Syntax.Tree.Nominal
-import CnLaw.Semantics.Constitution.History
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.Syntax.Model.ScopedMembers
 import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Kernel.Syntax.Tree.Corpus
+import CnLaw.Generated.Corpus.Constitution
+import CnLaw.Kernel.Syntax.Tree.Audit
+import CnLaw.Kernel.Syntax.Tree.Operations
+import CnLaw.Kernel.Syntax.Tree.Powers
+import CnLaw.Kernel.Syntax.Tree.Threshold
 
 namespace CnLaw.Semantics.Constitution.Personnel
 open CnLaw.Organization CnLaw.Syntax
@@ -204,7 +209,7 @@ open CnLaw.Semantics.Constitution.GeneralPrinciple (article1)
 /-- The country is the selected subject of the founding sentence.
 The office vocabulary alone cannot assign it an identity. -/
 private def countrySubject : Option CnLaw.Objects.ObjectId := do
-  let db ← (History.registryFor [article1]).toOption
+  let db ← ((CnLaw.Syntax.Static.Corpus.registryFor CnLaw.Generated.Corpus.Constitution.archive CnLaw.Semantics.Constitution.articlePreparedWindows.referenceFor?) [article1]).toOption
   let s ← (db.atEdition (article1.key `stateNature) .amended2018).toOption
   let h ← (Static.query s `stateNature.subject).toOption
   h.cursor.objectId.toOption

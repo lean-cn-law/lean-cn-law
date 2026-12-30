@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-! # 地方代表的监督主体及罢免对象 -/
 namespace CnLaw.Semantics.Constitution.LocalDeputySupervision
 open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
@@ -146,6 +146,9 @@ import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLawNational.N.Constitution.S001.Part002
 import CnLaw.Semantics.Constitution.Tests.Semantics.ConstituencyEvidence
 import CnLaw.Kernel.Syntax.Tree.Predication
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 
 namespace DelegationTest102
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
@@ -166,7 +169,7 @@ private def inputs := [
   LocalDeputyElections.article97,
   LocalDeputySupervision.article102,
   StateInstitution.article112]
-private def registry := (History.registryFor inputs).toOption
+private def registry := (HistoricalCorpus.registryFor inputs).toOption
 open CnLawNational.N.Constitution.S001
 
 open CnLaw.Semantics.Constitution.LocalDeputyElections
@@ -225,7 +228,7 @@ private def recall102 (edition : CnLaw.Semantics.Constitution.Edition)
       (⟨"role.actor"⟩,actor),(⟨"role.body"⟩,body),(⟨"role.target"⟩,deputy),
       (⟨"role.statute"⟩,statute)])
 
-#guard History.supportedEditions.all fun edition => (show Option Bool from do
+#guard HistoricalCorpus.supportedEditions.all fun edition => (show Option Bool from do
   let s ← ((← registry).atEdition (article102.key `localSupervision) edition).toOption
   let query := fun area flag => (supervisor102? s area flag).map (·.1)
   let unit := some (⟨"cn.constitution.art76.electingUnit"⟩ : ObjectId)
@@ -275,7 +278,7 @@ private def recall102 (edition : CnLaw.Semantics.Constitution.Edition)
 
 -- Read the actual selected supervising clause and citing recall source in
 -- each edition. No function-valued model fields are synthesized.
-#guard History.supportedEditions.all fun edition => (show Option Bool from do
+#guard HistoricalCorpus.supportedEditions.all fun edition => (show Option Bool from do
   let s ← ((← registry).atEdition (article102.key `localRecall) edition).toOption
   let group ← electors s
   let ids ← group.mapM idAt
@@ -284,7 +287,7 @@ private def recall102 (edition : CnLaw.Semantics.Constitution.Edition)
     ids.map (fun member => if member == original then FactStatus.established else .undetermined) ==
       [.established,.undetermined]) == some true
 
-#guard History.supportedEditions.all fun edition => Id.run do
+#guard HistoricalCorpus.supportedEditions.all fun edition => Id.run do
   let some db := registry | return false
   let .ok source := db.atEdition (article102.key `localSupervision) edition | return false
   let .ok citing := db.atEdition (article102.key `localRecall) edition | return false

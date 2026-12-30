@@ -36,7 +36,10 @@ class TestStaticBatch(unittest.TestCase):
         self.assertNotIn("One.lean", formal)
         self.assertNotIn("import " + owners[0].module, direct)
         self.assertIn("import " + owners[0].module, formal)
-        self.assertIn("Lower.staticArticleTag.hasTag", formal)
+        self.assertIn("Lower.StaticRoster.expression", formal)
+        self.assertNotIn("Lower.staticArticleTag.hasTag", formal)
+        self.assertIn("Corpus.auditRegistered", formal)
+        self.assertNotIn("Constitution.History", formal)
 
     def test_duplicate_qualified_name(self):
         (self.law / "Two.lean").write_text(fixture(), "utf8")
@@ -81,10 +84,15 @@ class TestStaticBatch(unittest.TestCase):
         table = {o.file: o.sha for o in owners}
         with patch.object(batch, "sources", return_value=table):
             base = batch.snapshot(self.root, owners, commands)
-            for change in ("lean-toolchain", "lake-manifest.json", "History.lean", "archive", "reader"):
+            for change in ("lean-toolchain", "lake-manifest.json", "CnLaw/Generated/Corpus/Constitution.lean", "archive", "reader"):
                 table[change] = "changed"
                 self.assertNotEqual(base, batch.snapshot(self.root, owners, commands))
                 del table[change]
+
+    def test_independent_corpus_data_is_in_cache_identity(self):
+        with patch.object(batch, "digest", side_effect=lambda p: p.as_posix()):
+            table = batch.sources(self.root)
+        self.assertIn("CnLaw/Generated/Corpus/Constitution.lean", table)
 
     def test_no_publication_on_mismatch(self):
         (self.root / "formal.bin").write_bytes(b"canonical")

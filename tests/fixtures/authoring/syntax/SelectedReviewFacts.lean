@@ -1,6 +1,8 @@
 import CnLawNormVerify.ReviewSyntaxFacts
-import CnLaw.Semantics.Constitution.History
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 
 /-! Real Constitution source, not a generated interpretation or synthetic case.
 Run by the registered authoring audit. The selected-review command's packet
@@ -28,7 +30,7 @@ private def kinds (row : Json) : Option (Array String) := do
   arr.mapM fun x => strField x "kind"
 
 private def verify : IO Unit := do
-  let .ok db := History.registryFor [article1] | throw (IO.userError "real source registry failed")
+  let .ok db := HistoricalCorpus.registryFor [article1] | throw (IO.userError "real source registry failed")
   let some old := articlePreparedWindows.referenceFor? .enacted1982 | throw (IO.userError "missing old ref")
   let some now := articlePreparedWindows.referenceFor? .amended2018 | throw (IO.userError "missing new ref")
   let key := article1.key `stateNature

@@ -23,7 +23,7 @@ private def inputLaws := [article1,article4,article6,article8,article10,PublicPr
 private def truth : List FactStatus := [.established,.negated,.undetermined]
 
 def qualifiedTransfer10 (e : Edition) : Option Bool := do
-  let db ← (History.registryFor [article10]).toOption
+  let db ← (HistoricalCorpus.registryFor [article10]).toOption
   let s ← (db.atEdition (article10.key `prohibitLandTransfer) e).toOption
   let q ← (query s `prohibitLandTransfer).toOption
   let c ← q.conductCase.toOption
@@ -53,7 +53,7 @@ def qualifiedTransfer10 (e : Edition) : Option Bool := do
     ((k,.established)::(act,.established)::base) == .undetermined
 
 def protected13 (e : Edition) : Option Bool := do
-  let db ← (History.registryFor inputLaws).toOption
+  let db ← (HistoricalCorpus.registryFor inputLaws).toOption
   let s ← (db.atEdition (article13.key `protectInheritance) e).toOption
   let h ← (query s `protectInheritance.protectAction).toOption
   let p ← h.cursor.predication.toOption
@@ -85,7 +85,7 @@ def protected13 (e : Edition) : Option Bool := do
   return true
 
 def landOwnership10 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputLaws).toOption
+  let db ← (HistoricalCorpus.registryFor inputLaws).toOption
   let city ← (db.atEdition (article10.key `urbanLand) e).toOption
   let q ← (query city `urbanLand).toOption
   let plan ← (interpret q).toOption
@@ -128,7 +128,7 @@ def landOwnership10 (e : Edition) : Bool := (show Option Bool from do
   ).getD false
 
 def landUse10 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputLaws).toOption
+  let db ← (HistoricalCorpus.registryFor inputLaws).toOption
   let s ← (db.atEdition (article10.key `useLandReasonably) e).toOption
   let h ← (query s `useLandReasonably).toOption
   let [subject,predicate,_] ← h.cursor.children | none
@@ -168,7 +168,7 @@ def landUse10 (e : Edition) : Bool := (show Option Bool from do
 
 
 def propertyRights13 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputLaws).toOption
+  let db ← (HistoricalCorpus.registryFor inputLaws).toOption
   let modern := [Edition.amended2004,.amended2018].contains e
   let old := db.atEdition (article13.key `protectListedOwnership) e
   let new := db.atEdition (article13.key `privatePropertyRight) e
@@ -232,7 +232,7 @@ def propertyRights13 (e : Edition) : Bool := (show Option Bool from do
   return true).getD false
 
 def permits (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputLaws).toOption
+  let db ← (HistoricalCorpus.registryFor inputLaws).toOption
   let selected := db.atEdition (article10.key `transferLandUse) e
   if e == .enacted1982 then return selected.toOption.isNone
   let s ← selected.toOption
@@ -257,7 +257,7 @@ private def states10and13 : List FactStatus := [.established,.negated,.undetermi
 private def modern10and13 (e : Edition) := [Edition.amended2004,.amended2018].contains e
 private def id10and13 (land : Bool) (name : String) := ObjectId.ofString ((if land then "cn.constitution.art10." else "cn.constitution.art13.") ++ name)
 def exercise10and13 (e : Edition) (land : Bool) : Bool := (show Option Bool from do
-  let db ← (History.registryFor sources10and13).toOption
+  let db ← (HistoricalCorpus.registryFor sources10and13).toOption
   let owner := if land then `acquireLand else `acquirePrivateProperty
   let article := if land then article10 else article13
   let key := article.key owner

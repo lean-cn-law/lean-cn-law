@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 
 namespace CnLaw.Semantics.Constitution.NationalSymbolsAndCapital
 open CnLaw CnLaw.Syntax CnLaw.Objects

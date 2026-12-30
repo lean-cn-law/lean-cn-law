@@ -1,5 +1,5 @@
 import CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions
-import CnLaw.Semantics.Constitution.Editions
+import CnLaw.Semantics.Constitution.EditionRegistry
 import CnLaw.Kernel.Organization
 import CnLaw.Kernel.LegalModel.Attributes
 

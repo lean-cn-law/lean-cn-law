@@ -1,9 +1,14 @@
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«086-StateCouncilOrganization»
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.OfficeVocabulary
 import CnLaw.Kernel.Syntax.Tree.Predication
-import CnLaw.Semantics.Constitution.History
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«085-StateCouncilIdentity»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»
+import CnLaw.Kernel.Syntax.Tree.Corpus
+import CnLaw.Generated.Corpus.Constitution
+import CnLaw.Kernel.Syntax.Tree.Audit
+import CnLaw.Kernel.Syntax.Tree.Operations
+import CnLaw.Kernel.Syntax.Tree.Powers
+import CnLaw.Kernel.Syntax.Tree.Threshold
 
 /-! The stable compatibility payload is derived only from the actual
 native source selected at the requested edition. The old time-free API is
@@ -28,7 +33,7 @@ structure Output where
 open CnLaw.Syntax.Static CnLaw.Semantics.Constitution StateCouncilIdentity StateInstitution
 
 def atEdition? (edition : Edition) : Option Output := do
-  let db ← (History.registryFor [article62,article85,article86]).toOption
+  let db ← ((CnLaw.Syntax.Static.Corpus.registryFor CnLaw.Generated.Corpus.Constitution.archive CnLaw.Semantics.Constitution.articlePreparedWindows.referenceFor?) [article62,article85,article86]).toOption
   let composition ← (db.atEdition (article86.key `composition) edition).toOption
   let head := (← (query composition `composition.persons).toOption).cursor
   let app ← head.apposition.toOption

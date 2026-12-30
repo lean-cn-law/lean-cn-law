@@ -1,0 +1,67 @@
+import CnLaw.Kernel.Syntax.Article
+import CnLaw.Semantics.Constitution.Editions
+
+namespace CnLaw.Semantics.Constitution.Preamble.Paragraph05
+open CnLaw CnLaw.Syntax CnLaw.Objects
+
+formalized_article preamble
+  retained_from .enacted1982
+  source body
+  where
+  | S paragraph5sentence1_1982 source "5[1]"
+    | NOUN "一九四九年" .obl => model yearNumber : Nat := 1949
+    | PUNCT "，"
+    | NOUN .nsubj
+      | S .adjunction .acl
+        | ADP .adjunction .obl
+          | ADP "以"
+          | PROPN "毛泽东主席" .obl => model maoZedong : ObjectId := ⟨"cn.preamble.maoZedong"⟩
+        | VERB "为" => model leadershipRole : ObjectId := ⟨"cn.preamble.leadershipRole"⟩
+        | NOUN "领袖" .obj => model leader : ObjectId := ⟨"cn.preamble.leaderRole"⟩
+        | PART "的" .case
+      | PROPN "中国共产党" export_term cpcTerm => model party : ObjectId := ⟨"cn-cpc"⟩
+    | VERB
+      | VERB "领导" => model leadPeoples : ObjectId := ⟨"cn.preamble.leadChineseEthnicPeoples"⟩
+      | NOUN "中国各族人民" .obj => model ethnicPeoples : ObjectId := ⟨"cn.preamble.chineseEthnicPeoples"⟩
+    | PUNCT "，"
+    | S .adjunction .advcl
+      | SCONJ "在" .mark
+      | VERB "经历"
+      | PART "了" .aux => model historicalExperienceViewpoint : Aspect.ViewpointType := .perfective
+      | NOUN "长期的艰难曲折的武装斗争和其他形式的斗争" .obj
+      | PART "以后" .mark => model afterExperience : Tense.Connective.Relation := .after
+    | PUNCT "，"
+    | VERB
+      | VERB
+        | ADV "终于" .advmod
+        | VERB "推翻" => model overthrowRule : ObjectId := ⟨"cn.preamble.overthrowImperialistFeudalBureaucraticRule"⟩
+        | PART "了" .aux => model perfective1 : Aspect.ViewpointType := .perfective
+        | NOUN "帝国主义、封建主义和官僚资本主义的统治" .obj => model overthrownRule : ObjectId := ⟨"cn.preamble.imperialistFeudalBureaucraticRule"⟩
+      | PUNCT "，"
+      | VERB .conj
+        | VERB "取得" => model obtainVictory : ObjectId := ⟨"cn.preamble.obtainNewDemocraticVictory"⟩
+        | PART "了" .aux => model perfective2 : Aspect.ViewpointType := .perfective
+        | NOUN "新民主主义革命的伟大胜利" .obj => model victory : ObjectId := ⟨"cn.preamble.newDemocraticVictory"⟩
+      | PUNCT "，"
+      | VERB .conj
+        | VERB "建立" => model establishPRC : ObjectId := ⟨"cn.preamble.establishPRC"⟩
+        | PART "了" .aux => model perfective3 : Aspect.ViewpointType := .perfective
+        | PROPN "中华人民共和国" .obj export_term prcTerm => model state : ObjectId := ⟨"cn-prc"⟩
+    | PUNCT "。"
+
+  | S paragraph5sentence2_1982 source "5[2]"
+    | NOUN "从此" .obl
+    | PUNCT "，"
+    | NOUN "中国人民" .nsubj => model chinesePeople : ObjectId := ⟨"cn.preamble.chinesePeople"⟩
+    | VERB
+      | VERB
+        | VERB "掌握" => model acquirePower : ObjectId := ⟨"cn.preamble.acquireStatePower"⟩
+        | PART "了" .aux => model perfective1 : Aspect.ViewpointType := .perfective
+        | NOUN "国家的权力" .obj => model statePower : ObjectId := ⟨"cn.preamble.statePower"⟩
+      | PUNCT "，"
+      | VERB .conj
+        | VERB "成为" => model becomeMaster : ObjectId := ⟨"cn.preamble.becomeMasterOfState"⟩
+        | NOUN "国家的主人" => model stateMaster : ObjectId := ⟨"cn.preamble.masterOfState"⟩
+    | PUNCT "。"
+
+end CnLaw.Semantics.Constitution.Preamble.Paragraph05

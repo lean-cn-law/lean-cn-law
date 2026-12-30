@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 国家立法权的行使机关
 
@@ -44,11 +44,13 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
 
+open CnLaw.Semantics.Constitution.Tests.Sources
+
 namespace CheckOrg58
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
 open Tests.InstitutionEvidence LegislativePower
 
-private def registry58 := (History.registryFor [GeneralPrinciple.article1,GeneralPrinciple.article2,CongressStatus.article57,LegislativePower.article58]).toOption
+private def registry58 := (HistoricalCorpus.registryFor [GeneralPrinciple.article1,GeneralPrinciple.article2,CongressStatus.article57,LegislativePower.article58]).toOption
 open CnLaw.Semantics.OrganizationAuthority
 private def rows58 := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites
     [article58] article58).getD []

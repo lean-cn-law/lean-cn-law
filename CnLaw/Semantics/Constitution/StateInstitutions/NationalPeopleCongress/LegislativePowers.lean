@@ -1,5 +1,4 @@
 import CnLaw.Kernel.Syntax.Tree.Collective
-import CnLaw.Semantics.Constitution.History
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»
 import CnLaw.Semantics.Constitution.Editions
@@ -7,6 +6,12 @@ import CnLaw.Kernel.Quantitative.VotingEvidence
 import CnLaw.Kernel.Metadata.Declarations
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.PowerVocabulary
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«064-CongressVoting»
+import CnLaw.Kernel.Syntax.Tree.Corpus
+import CnLaw.Generated.Corpus.Constitution
+import CnLaw.Kernel.Syntax.Tree.Audit
+import CnLaw.Kernel.Syntax.Tree.Operations
+import CnLaw.Kernel.Syntax.Tree.Powers
+import CnLaw.Kernel.Syntax.Tree.Threshold
 
 /-!
 # 全国人民代表大会立法职权、修宪提议与表决（宪法第62条第1—3项、第64条）
@@ -53,7 +58,7 @@ structure LegislativeScope where
 
 @[legal_auxiliary "Read the selected legislative powers once for both lookup and independent review"]
 def legislativeScope (e : Edition) : Option LegislativeScope := do
-  let db ← (History.registryFor [article1,article2,article62]).toOption
+  let db ← ((CnLaw.Syntax.Static.Corpus.registryFor CnLaw.Generated.Corpus.Constitution.archive CnLaw.Semantics.Constitution.articlePreparedWindows.referenceFor?) [article1,article2,article62]).toOption
   let s ← (db.atEdition (article62.key `powers) e).toOption
   let items := (← (query s `powers.items).toOption).cursor
   let item := fun n => (items.powerItem (.sentence "1" 1 [n])).toOption
@@ -103,7 +108,7 @@ private structure VotingSource where
   alternative : Bool
 
 private def votingSource (owner field : Lean.Name) : Option VotingSource := do
-  let db ← (History.registryFor [article64]).toOption
+  let db ← ((CnLaw.Syntax.Static.Corpus.registryFor CnLaw.Generated.Corpus.Constitution.archive CnLaw.Semantics.Constitution.articlePreparedWindows.referenceFor?) [article64]).toOption
   let s ← (db.atEdition (article64.key owner) .amended2018).toOption
   let word := fun name => (query s (owner ++ name)).toOption.map (·.cursor)
   let frame ← word field

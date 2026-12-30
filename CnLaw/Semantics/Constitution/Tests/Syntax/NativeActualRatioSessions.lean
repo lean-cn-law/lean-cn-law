@@ -1,17 +1,19 @@
 -- @audit-tag nativeactualratiosessions
 import CnLaw.Kernel.Syntax.Tree.Collective
-import CnLaw.Semantics.Constitution.History
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«059-CongressComposition»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«061-CongressSessions»
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 
 namespace ActualRatioSources.Sessions
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax.Static CnLaw.VotingThreshold
 open CnLaw.Semantics.Constitution
 
 private def check (e : Edition) : Option Bool := do
-  let db ← (History.registryFor [GeneralPrinciple.article1,
+  let db ← (HistoricalCorpus.registryFor [GeneralPrinciple.article1,
     GeneralPrinciple.article2,
     CongressComposition.article59,
     CongressSessions.article61]).toOption
@@ -30,6 +32,6 @@ private def check (e : Edition) : Option Bool := do
     (ratio.evaluate (some 1) (some 5)).toOption.getD .undetermined == .established &&
     (ratio.evaluate (some 1) (some 6)).toOption.getD .undetermined == .negated &&
     (ratio.evaluate (some 6) (some 5)).toOption.getD .undetermined == .undetermined
-#guard History.supportedEditions.all fun e => check e == some true
+#guard HistoricalCorpus.supportedEditions.all fun e => check e == some true
 
 end ActualRatioSources.Sessions

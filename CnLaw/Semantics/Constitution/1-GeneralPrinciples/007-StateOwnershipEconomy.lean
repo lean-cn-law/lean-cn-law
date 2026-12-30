@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 宪法总纲：国有经济的地位与保障
 
@@ -132,13 +132,13 @@ private def termOther7 (e : Edition) := if old7 e then `economicRole.stateOwnedE
 private def model7 (e : Edition) := if old7 e then `economicRole.stateRun else `economicRole.stateOwned
 private def source7 := (HistoricalCorpus.checkedSites inputs7 article7).getD []
 #guard source7.length == 12
-#guard History.supportedEditions.all fun e => (HistoricalCorpus.checkedSitesAt inputs7 article7 e).any fun sites =>
+#guard HistoricalCorpus.supportedEditions.all fun e => (HistoricalCorpus.checkedSitesAt inputs7 article7 e).any fun sites =>
   sites.map (·.source.provision.paragraph) == ["1","1"] && sites.map (·.source.quotation) ==
     [word7 e ++ (if old7 e then "是" else "，即") ++ "社会主义全民所有制经济，是国民经济中的主导力量。",
     "国家保障" ++ word7 e ++ "的巩固和发展。"]
 
 private def role7 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs7).toOption
+  let db ← (HistoricalCorpus.registryFor inputs7).toOption
   let s ← (db.atEdition (article7.key `economicRole) e).toOption
   let root := (← (query s `economicRole).toOption).cursor
   let [subject,explanatory,comma,leadingSentence,stop] ← root.children | none
@@ -179,10 +179,10 @@ private def role7 (e : Edition) : Bool := (show Option Bool from do
   let exports := idx.nodes.toList.zipIdx.filterMap fun (node,i) => if node.row.exports.isEmpty then none else (g.positions[i]?).map g.text
   return exports.contains (word7 e) && !(exports.contains (if old7 e then "国有经济" else "国营经济")) && exports.contains "国民经济"
   ).getD false
-#guard History.supportedEditions.all role7
+#guard HistoricalCorpus.supportedEditions.all role7
 
 private def protection7 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs7).toOption
+  let db ← (HistoricalCorpus.registryFor inputs7).toOption
   let s ← (db.atEdition (article7.key `protectEconomy) e).toOption
   let root := (← (query s `protectEconomy).toOption).cursor
   let [state,group,_] ← root.children | none
@@ -211,10 +211,10 @@ private def protection7 (e : Edition) : Bool := (show Option Bool from do
       else if member.id == secure.id then firstStatus else if member.id == develop.id then secondStatus else .undetermined
     first.evaluate force evidence == force.and firstStatus && second.evaluate force evidence == force.and secondStatus
   ).getD false
-#guard History.supportedEditions.all protection7
+#guard HistoricalCorpus.supportedEditions.all protection7
 
 private def sameVersion7 (a b : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs7).toOption
+  let db ← (HistoricalCorpus.registryFor inputs7).toOption
   for owner in [`economicRole,`protectEconomy] do
     let key := article7.key owner
     let current ← (db.atEdition key a).toOption
@@ -222,10 +222,10 @@ private def sameVersion7 (a b : Edition) : Bool := (show Option Bool from do
     guard ((current.record.tree.rows == other.record.tree.rows) == (old7 a == old7 b) &&
       validate current other.record.site other.record.tree.rows == (a == b))
   return true).getD false
-#guard History.supportedEditions.all fun a => History.supportedEditions.all (sameVersion7 a)
+#guard HistoricalCorpus.supportedEditions.all fun a => HistoricalCorpus.supportedEditions.all (sameVersion7 a)
 
 private def archive7 : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs7).toOption
+  let db ← (HistoricalCorpus.registryFor inputs7).toOption
   for owner in [`economicRole,`protectEconomy] do
     let key := article7.key owner
     let chosen ← (db.atEdition key .amended1993).toOption
@@ -239,11 +239,11 @@ private def archive7 : Bool := (show Option Bool from do
     guard ((missing.atEdition key .amended1993).toOption.isNone &&
       (wrong.atEdition key .amended1993).toOption.isNone && (wrongTree.atEdition key .amended1993).toOption.isNone &&
       !(validate chosen other.record.site other.record.tree.rows) && (db.atEdition key .amended1980).toOption.isNone)
-  return (History.registryFor (article7 :: inputs7)).toOption.isNone).getD false
+  return (HistoricalCorpus.registryFor (article7 :: inputs7)).toOption.isNone).getD false
 #guard archive7
 
 private def mutate7 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (History.registryFor inputs7).toOption
+  let db ← (HistoricalCorpus.registryFor inputs7).toOption
   let protectKey := article7.key `protectEconomy
   let s ← (db.atEdition protectKey e).toOption
   let root := (← (query s `protectEconomy).toOption).cursor
@@ -276,5 +276,5 @@ private def mutate7 (e : Edition) : Bool := (show Option Bool from do
       guard ((newCite.resolve (term7 e)).toOption.isNone && (newCite.resolve (termOther7 e)).toOption.isNone)
     else guard ((changed.cursor.predication.toOption.bind (fun p => p.targets.toOption)).all (fun ts => !(ts.all fun t => t.modifiers.any (·.id == scope.id))))
   return true).getD false
-#guard History.supportedEditions.all mutate7
+#guard HistoricalCorpus.supportedEditions.all mutate7
 CNLAW-END-TESTS -/

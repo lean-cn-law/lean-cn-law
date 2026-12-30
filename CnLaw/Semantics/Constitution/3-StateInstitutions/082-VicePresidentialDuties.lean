@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 国家副主席协助工作与受委托代行
 
@@ -68,6 +68,9 @@ import CnLawNational.N.Constitution.S001.Part002
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«079-PresidentialElection»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«082-VicePresidentialDuties»
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 
 namespace CheckOffice82
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax.Static
@@ -81,12 +84,12 @@ private def reference := CnLawNational.N.Constitution.S001.i_169.rules ++ CnLawN
 #guard reference.map (·.kind) == [.duty, .permission]
 
 private def check82 : Option Bool := do
-  let db ← (History.registryFor [GeneralPrinciple.article1,PresidentialElection.article79,article82]).toOption
+  let db ← (HistoricalCorpus.registryFor [GeneralPrinciple.article1,PresidentialElection.article79,article82]).toOption
   let vice : ObjectId := ⟨"cn.office.vicePresident"⟩
   let president : ObjectId := ⟨"cn.office.president"⟩
   let mandate : ObjectId := ⟨"commission"⟩
   let delegated : ObjectId := ⟨"power"⟩
-  for e in History.supportedEditions do
+  for e in HistoricalCorpus.supportedEditions do
     let help ← (db.atEdition (article82.key `assistance) e).toOption
     guard (assistanceCases help [vice] ⟨"cn.constitution.art82.assist"⟩ president
       ⟨"cn.constitution.art82.work"⟩ == some true)

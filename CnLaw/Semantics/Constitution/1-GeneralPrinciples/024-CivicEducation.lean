@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 宪法总纲：精神文明建设与公德教育
 
@@ -306,6 +306,8 @@ import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«024-CivicEducation»
 import CnLaw.Kernel.Syntax.Tree.Qualification
 
+open CnLaw.Semantics.Constitution.Tests.Sources
+
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.LegalModel
 open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests.Sources
 open CnLaw.Semantics.Constitution.CivicEducation
@@ -318,21 +320,21 @@ private def sites24 := (HistoricalCorpus.checkedSites articles24 article24).getD
 #guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article24] article24).isSome
 
 private def field24 (e : Edition) (owner name : Lean.Name) : Option ObjectId := do
-  let db ← (History.registryFor articles24).toOption
+  let db ← (HistoricalCorpus.registryFor articles24).toOption
   let s ← (db.atEdition (article24.key owner) e).toOption
   let q ← (query s name).toOption
   q.cursor.identity.orElse (fun _ => q.cursor.objectId.toOption)
 private def present24 (e : Edition) (owner name : Lean.Name) : Bool := (show Option Bool from do
-  let db ← (History.registryFor articles24).toOption
+  let db ← (HistoricalCorpus.registryFor articles24).toOption
   let s ← (db.atEdition (article24.key owner) e).toOption
   return (query s name).toOption.isSome).getD false
 private def term24 (e : Edition) (owner name : Lean.Name) : Option (String × String) := do
-  let db ← (History.registryFor articles24).toOption
+  let db ← (HistoricalCorpus.registryFor articles24).toOption
   let s ← (db.atEdition (article24.key owner) e).toOption
   let term ← (s.term name).toOption
   return (term.spelling,s.record.site.source.provision.edition)
 private def damaged24 (e : Edition) (owner name : Lean.Name) : Bool := (show Option Bool from do
-  let db ← (History.registryFor articles24).toOption
+  let db ← (HistoricalCorpus.registryFor articles24).toOption
   let s ← (db.atEdition (article24.key owner) e).toOption
   let q ← (query s name).toOption
   let rows := s.record.tree.rows.zipIdx.map fun (r,i) =>
@@ -345,7 +347,7 @@ private def damaged24 (e : Edition) (owner name : Lean.Name) : Bool := (show Opt
 -- explicitly source-scoped distribution of 在城乡不同范围的群众中.
 private def id24 (s : String) : ObjectId := ⟨"cn.constitution.art24." ++ s⟩
 private def pathways24 (e : Edition) : Option (List (ObjectId × List ObjectId × List ObjectId)) := do
-  let db ← (History.registryFor articles24).toOption
+  let db ← (HistoricalCorpus.registryFor articles24).toOption
   let s ← (db.atEdition (article24.key `buildCivicCulture) e).toOption
   let governing := (← (query s `buildCivicCulture.strengthen).toOption).cursor
   let frame ← governing.predication.toOption
@@ -361,11 +363,11 @@ private def pathways24 (e : Edition) : Option (List (ObjectId × List ObjectId �
       return (← participants.nominalHead.toOption).identity
     let contexts ← contexts.mapM id
     return (action,ids,contexts)
-#guard History.supportedEditions.all fun e => pathways24 e == some [
+#guard HistoricalCorpus.supportedEditions.all fun e => pathways24 e == some [
   (id24 "promoteCivicTeaching",List.replicate 4 (id24 "civicEducation"),[]),
   (id24 "enact",[id24 "codes",id24 "conventions"],[id24 "communityParticipants"]),
   (id24 "implement",[id24 "codes",id24 "conventions"],[id24 "communityParticipants"])]
-#guard History.supportedEditions.all fun e =>
+#guard HistoricalCorpus.supportedEditions.all fun e =>
   present24 e `civicAdvocacy `civicAdvocacy.advocate == (e == .amended2018) &&
   present24 e `civicAdvocacy `civicAdvocacy.coreValues == (e == .amended2018)
 #guard (term24 .amended2004 `civicAdvocacy `civicAdvocacy.coreValuesTerm).isNone
@@ -380,7 +382,7 @@ private def state24 : ObjectId := ⟨"cn-prc"⟩
 private def pathwayEvidence24 (e : Edition) (actor : ObjectId) (scope context : FactStatus)
     (qualify : ObjectId → ObjectId → ObjectId → FactStatus)
     (conduct : ObjectId → ObjectId → FactStatus) : Option (List (ObjectId × ObjectId × FactStatus) × List (ObjectId × FactStatus)) := do
-  let db ← (History.registryFor articles24).toOption
+  let db ← (HistoricalCorpus.registryFor articles24).toOption
   let s ← (db.atEdition (article24.key `buildCivicCulture) e).toOption
   let host := (← (query s `buildCivicCulture.strengthen).toOption).cursor
   let frame ← host.predication.toOption
@@ -449,7 +451,7 @@ private def rowStatus24 (context enact execute member : FactStatus) :=
 #guard (pathwayEvidence24 .enacted1982 state24 .established .established
   (fun action target key => if action == id24 "strengthenCivilization" && target == id24 "civilizationConstruction" && key == id24 "spiritualAspect" then .undetermined else .established)
   allActions24).any fun rows => rows.2.all (·.2 == .undetermined) && rows.1.all (·.2.2 == .undetermined)
-#guard History.supportedEditions.all fun e =>
+#guard HistoricalCorpus.supportedEditions.all fun e =>
   (pathwayEvidence24 e state24 .established .established all24 allActions24).any (fun rows =>
     rows.1.length == 4 && rows.2.length == 5 && rows.1.all (·.2.2 == .established) && rows.2.all (·.2 == .established))
 
@@ -459,7 +461,7 @@ private def rowStatus24 (context enact execute member : FactStatus) :=
 private def advocacyRows24 (e : Edition) (actor : ObjectId)
     (observe : ObjectId → ObjectId → ObjectId → FactStatus) :
     Option (List (NKind × ObjectId × FactStatus)) := do
-  let db ← (History.registryFor articles24).toOption
+  let db ← (HistoricalCorpus.registryFor articles24).toOption
   let s ← (db.atEdition (article24.key `civicAdvocacy) e).toOption
   let field := fun name => (query s (`civicAdvocacy ++ name)).toOption.map (·.cursor)
   let mut rows := []
@@ -519,7 +521,7 @@ private def advocacyRows24 (e : Edition) (actor : ObjectId)
   else if action == id24 "corruptThought" && object == id24 "feudalThoughtAspect" && property == id24 "corruptCharacter" then .undetermined
   else .negated)).any (fun rows => rows.contains (.purpose,id24 "feudalThoughtAspect",.undetermined) &&
   rows.all (fun row => row.1 != .prohibition && row.1 != .penalty))
-#guard History.supportedEditions.all fun e =>
+#guard HistoricalCorpus.supportedEditions.all fun e =>
   advocacyRows24 e ⟨"other"⟩ all24 == some [] &&
   (advocacyRows24 e state24 (fun action _ key =>
     if action == id24 "publicEducation" && key == id24 "withinPeople" then .undetermined
@@ -530,8 +532,8 @@ private def advocacyRows24 (e : Edition) (actor : ObjectId)
       rows.contains (.duty,id24 "dialectical",.established))
 -- The two uses of 人民 refer to one expressly cited legal object, but
 -- have different source occurrences and governing legal activity.
-#guard History.supportedEditions.all fun e => (show Option Bool from do
-  let db ← (History.registryFor articles24).toOption
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
+  let db ← (HistoricalCorpus.registryFor articles24).toOption
   let s ← (db.atEdition (article24.key `civicAdvocacy) e).toOption
   let field := fun n => (query s (`civicAdvocacy ++ n)).toOption.map Hit.cursor
   let care ← field `peopleCareTarget
@@ -552,8 +554,8 @@ private def advocacyRows24 (e : Edition) (actor : ObjectId)
     (fun rows => rows.filter (·.2.2 != .established) == [(.purpose,missing,.undetermined)])
 
 
-#guard History.supportedEditions.all fun e => (show Option Bool from do
-  let db ← (History.registryFor articles24).toOption
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
+  let db ← (HistoricalCorpus.registryFor articles24).toOption
   let s ← (db.atEdition (article24.key `buildCivicCulture) e).toOption
   let rows := s.record.tree.rows
   guard (rows.any (fun r => r.grammar.dependency == some .xcomp && r.grammar.details.controlledSubject))
@@ -567,7 +569,7 @@ private def advocacyRows24 (e : Edition) (actor : ObjectId)
     !validate s s.record.site wrong && !validate s s.record.site unbound).getD false
 
 private def schoolQualifications24 (e : Edition) : Option (List (ObjectId × List ObjectId)) := do
-  let db ← (History.registryFor articles24).toOption
+  let db ← (HistoricalCorpus.registryFor articles24).toOption
   let s ← (db.atEdition (article24.key `buildCivicCulture) e).toOption
   let host := (← (query s `buildCivicCulture.strengthen).toOption).cursor
   let frame ← host.predication.toOption
@@ -576,13 +578,13 @@ private def schoolQualifications24 (e : Edition) : Option (List (ObjectId × Lis
   let [school] := school | none
   let rows ← school.object.nominalGroupQualifications.toOption
   return rows.map (fun (head,edges) => (head.identity,edges.map (·.member.identity)))
-#guard History.supportedEditions.all fun e => schoolQualifications24 e == some [
+#guard HistoricalCorpus.supportedEditions.all fun e => schoolQualifications24 e == some [
   (id24 "civicEducation",[id24 "ideals"]),(id24 "civicEducation",[id24 "ethics"]),
   (id24 "civicEducation",[id24 "culture"]),(id24 "civicEducation",[id24 "discipline",id24 "legalEducation"])]
 
 -- Exact retained version/occurrence credential. Equal printed source is not authorization.
 private def swap24 (e : Edition) (left right : Lean.Name) : Bool := (show Option Bool from do
-  let db ← (History.registryFor articles24).toOption
+  let db ← (HistoricalCorpus.registryFor articles24).toOption
   let s ← (db.atEdition (article24.key `civicAdvocacy) e).toOption
   let l ← (query s (`civicAdvocacy ++ left)).toOption
   let r ← (query s (`civicAdvocacy ++ right)).toOption
@@ -591,14 +593,14 @@ private def swap24 (e : Edition) (left right : Lean.Name) : Bool := (show Option
     if i == r.id then {row with names := l.node.row.names} else row
   let tree ← certify rows
   return tree.index.text == s.record.tree.index.text && !validate s s.record.site rows).getD false
-#guard History.supportedEditions.all fun e =>
+#guard HistoricalCorpus.supportedEditions.all fun e =>
   [(`publicEducation,`materialistEducation),(`dialectical,`historical),
     (`dialecticalAspect,`historicalAspect),(`publicProgram,`materialistProgram)].all
     (fun (l,r) => swap24 e l r)
 #guard (show Option Bool from do
-  let db ← (History.registryFor articles24).toOption
+  let db ← (HistoricalCorpus.registryFor articles24).toOption
   let current ← (db.atEdition (article24.key `civicAdvocacy) .amended2018).toOption
-  return (History.supportedEditions.dropLast.all fun e =>
+  return (HistoricalCorpus.supportedEditions.dropLast.all fun e =>
     ((db.atEdition (article24.key `civicAdvocacy) e).toOption).any fun earlier =>
       validate earlier earlier.record.site earlier.record.tree.rows &&
       !validate earlier earlier.record.site current.record.tree.rows &&
@@ -628,8 +630,8 @@ private def swap24 (e : Edition) (left right : Lean.Name) : Bool := (show Option
     rows.all (fun row => row.1 != .prohibition && row.1 != .penalty)
 
 
-#guard History.supportedEditions.all fun e => (show Option Bool from do
-  let db ← (History.registryFor articles24).toOption
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
+  let db ← (HistoricalCorpus.registryFor articles24).toOption
   let s ← (db.atEdition (article24.key `civicAdvocacy) e).toOption
   let get := fun n => (query s (`civicAdvocacy ++ n)).toOption.map Hit.cursor
   let publicEducation ← get `publicEducation

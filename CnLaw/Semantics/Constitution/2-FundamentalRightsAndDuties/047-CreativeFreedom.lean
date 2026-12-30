@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Semantics.Constitution.EditionRegistry
+import CnLaw.Semantics.Constitution.Editions
 /-!
 # 宪法第二章：科学文化自由与对创造性工作的鼓励和帮助
 
@@ -157,11 +157,14 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivatePropert
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«019-Education»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«020-ScienceAndTechnology»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«022-CultureAndHeritage»
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+
+open CnLaw.Semantics.Constitution.Tests.Sources
 
 namespace VerifiedRight47
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
 open Tests.InstitutionEvidence Tests CreativeFreedom
-private def registry47 := (History.registryFor [GeneralPrinciple.article1,GeneralPrinciple.article2,EthnicRelations.article4,PrivateProperty.article13,Education.article19,ScienceAndTechnology.article20,CultureAndHeritage.article22,CreativeFreedom.article47]).toOption
+private def registry47 := (HistoricalCorpus.registryFor [GeneralPrinciple.article1,GeneralPrinciple.article2,EthnicRelations.article4,PrivateProperty.article13,Education.article19,ScienceAndTechnology.article20,CultureAndHeritage.article22,CreativeFreedom.article47]).toOption
 private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article47] article47).getD []
 private def national := CnLawNational.N.Constitution.S001.i_110.rules
 
@@ -241,7 +244,7 @@ private def supportMembers := ((supportAt .amended2018).map (·.targets)).getD [
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 #guard (sentences.map (·.source.quotation)).eraseDups == national.map (·.quote)
 
-#guard History.supportedEditions.all fun e => (libertyAt e).any fun r =>
+#guard HistoricalCorpus.supportedEditions.all fun e => (libertyAt e).any fun r =>
   (supportAt e).any fun a => national.map (·.kind) == [r.kind,a.kind]
 #guard libertyMembers.eraseDups.length == 3
 #guard supportMembers.eraseDups.length == 2
@@ -355,7 +358,7 @@ private def splitSupport (statusWork areaWork benefitWork : CreativeWorkKey) :=
   else true)).isSome
 
 #print axioms supportQuery
-#guard History.supportedEditions.all fun e => (supportAt e).isSome
+#guard HistoricalCorpus.supportedEditions.all fun e => (supportAt e).isSome
 #guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article47] article47 (fun site index =>
   (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun parts =>
     let p := site.source.provision
@@ -370,7 +373,7 @@ private def splitSupport (statusWork areaWork benefitWork : CreativeWorkKey) :=
         parts.contains ["文学艺术", "创作"] && parts.contains ["其他", "文化活动"]
 )).isSome
 
-#guard History.supportedEditions.all fun e => (supportAt e).any fun a => a.fields ==
+#guard HistoricalCorpus.supportedEditions.all fun e => (supportAt e).any fun a => a.fields ==
  [(⟨"cn.constitution.art19.educationDomain"⟩ : ObjectId),
   (⟨"cn.constitution.art20.science"⟩ : ObjectId), (⟨"cn.constitution.art20.technicalCharacter"⟩ : ObjectId),
     (⟨"cn.constitution.art22.literature"⟩ : ObjectId),
@@ -378,7 +381,7 @@ private def splitSupport (statusWork areaWork benefitWork : CreativeWorkKey) :=
 #guard libertyMembers == [(⟨"cn.constitution.art20.research"⟩ : ObjectId), (⟨"cn.constitution.art47.creation"⟩ : ObjectId),
   (⟨"cn.constitution.art47.otherCulturalActivity"⟩ : ObjectId)]
 
-#guard History.supportedEditions.all fun e => (libertyAt e).any fun r =>
+#guard HistoricalCorpus.supportedEditions.all fun e => (libertyAt e).any fun r =>
   r.objects ==
       [((⟨"cn.constitution.art20.research"⟩ : ObjectId), [(⟨"cn.constitution.art20.science"⟩ : ObjectId)]),
        ((⟨"cn.constitution.art47.creation"⟩ : ObjectId), [(⟨"cn.constitution.art22.literature"⟩ : ObjectId),
@@ -428,7 +431,7 @@ private def facts47 : List FactStatus := [.established,.negated,.undetermined]
     outcomes47 key key other .undetermined .undetermined == missing &&
     outcomes47 other other other .established .established == missing
 
-#guard History.supportedEditions.all fun e => (do
+#guard HistoricalCorpus.supportedEditions.all fun e => (do
   let db ← registry47
   let s ← (db.atEdition (article47.key `encourageCreativeWork) e).toOption
   let _ ← assistance s
