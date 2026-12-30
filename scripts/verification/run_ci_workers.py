@@ -3,6 +3,7 @@ from concurrent.futures import ThreadPoolExecutor
 from collections import Counter
 from pathlib import Path
 import argparse
+import json
 import os
 import shutil
 import subprocess
@@ -190,11 +191,99 @@ def fixture_warm_targets(root):
     if not paths:
         return PREPARED_TARGETS
     headers = HeaderCache(prefer_native=True).read(root, paths, buffers)
-    return select_shared_targets(root, headers)
+    direct = select_shared_targets(root, headers)
+    try:
+        # Header sets identify direct dependencies, but an expensive common
+        # kernel can be required only through legacy independent fixtures.
+        closures = query_fixture_import_closures(root, headers, direct)
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        print(f"Transitive shared warm planning unavailable: {error}; retain direct plan", flush=True)
+        return direct
+    return select_shared_targets(root, headers, closures)
 
 
-def select_shared_targets(root, headers):
-    """Pure planning over actual parser import sets; independently testable."""
+def decode_import_closures(targets, output):
+    """Actual Lake `query --json :transImports` emits one array per target."""
+    rows = [json.loads(line) for line in output.splitlines() if line.strip()]
+    if len(rows) != len(targets) or any(not isinstance(row, list) or
+        any(not isinstance(module, str) or not module for module in row) for row in rows):
+        raise ValueError("Invalid Lake import-closure response")
+    return {target: set(row) for target, row in zip(targets, rows, strict=True)}
+
+
+MAX_EXTRA_WARM_TARGETS = 24
+MAX_EXTRA_WARM_MODULES = 192
+
+
+def query_module_import_closures(root, targets):
+    result = {}
+    for start in range(0, len(targets), 64):
+        batch = targets[start:start+64]
+        output = subprocess.check_output(
+            ["lake", "--no-build", "-q", "query", "--json",
+             *(f"+{name}:transImports" for name in batch)],
+            cwd=root, text=True, encoding="utf-8")
+        result.update(decode_import_closures(batch, output))
+    return result
+
+
+def tracked_warm_targets(root, names, tracked):
+    targets = []
+    for name in sorted(set(names)):
+        # Root aggregate libraries are intentionally not warm selections.
+        if not valid_module_name(name) or not name.startswith((
+                "CnLaw.", "CnLawNational.", "CnLawNormVerify.", "CnLawTools.")):
+            continue
+        source = root / source_path_for_module(name)
+        if source in tracked and source.is_file() and not _has_link(root, source):
+            targets.append(name)
+    return targets
+
+
+def query_fixture_import_closures(root, headers, direct):
+    """No guessed transitive edges; one bounded stock query per target batch."""
+    listed = subprocess.check_output(["git", "ls-files", "-z", "--", "*.lean"], cwd=root)
+    tracked = {root / os.fsdecode(item) for item in listed.split(b"\0") if item}
+    names = {name for imports in headers for name in imports} | set(direct)
+    targets = tracked_warm_targets(root, names, tracked)
+    closures = query_module_import_closures(root, targets)
+    candidates = transitive_warm_candidates(root, headers, direct, closures)
+    # An extra target is admitted only with its own exact stock dependency
+    # closure. Cap both target count and newly warmed module count below.
+    extra = tracked_warm_targets(root, (m for m in candidates if m not in closures), tracked)
+    closures.update(query_module_import_closures(root, extra))
+    return closures
+
+
+def warm_support(headers, closures):
+    def expanded(imports):
+        # Count each dependency at most once per independent fixture.
+        result = set(imports)
+        for module in imports:
+            result.update(closures.get(module, ()))
+        return result
+    return Counter(module for imports in headers for module in expanded(imports))
+
+
+def warm_covered(direct, closures):
+    return set(direct) | {module for target in direct for module in closures.get(target, ())}
+
+
+def transitive_warm_candidates(root, headers, direct, closures):
+    covered = warm_covered(direct, closures)
+    ranked = []
+    for module, count in warm_support(headers, closures).items():
+        if count < 2 or module in covered or not valid_module_name(module) or not module.startswith((
+                "CnLaw.Kernel.", "CnLawNormVerify.")):
+            continue
+        source = root / source_path_for_module(module)
+        if source.is_file() and not _has_link(root, source):
+            ranked.append((module, count))
+    return [m for m, _ in sorted(ranked, key=lambda x: (-x[1], x[0]))[:MAX_EXTRA_WARM_TARGETS]]
+
+
+def select_shared_targets(root, headers, closures=None):
+    """Pure scheduling over actual parser imports and stock Lake closures."""
     counts = Counter(module for imports in headers for module in set(imports))
     selected = set(PREPARED_TARGETS)
     for module, count in counts.items():
@@ -206,6 +295,19 @@ def select_shared_targets(root, headers):
         source = root / source_path_for_module(module)
         if source.is_file() and not _has_link(root, source):
             selected.add(module)
+    if closures is not None:
+        covered = warm_covered(selected, closures)
+        candidates = transitive_warm_candidates(root, headers, selected, closures)
+        budget = MAX_EXTRA_WARM_MODULES
+        for name in candidates:
+            if name not in closures or name in covered:
+                continue
+            added = ({name} | closures[name]) - covered
+            if len(added) > budget:
+                continue
+            budget -= len(added)
+            covered.update(added)
+            selected.add(name)
     return tuple(sorted(selected))
 
 
@@ -386,7 +488,8 @@ def prepare_regressions(seed, targets=PREPARED_TARGETS):
     # A missing or outdated cache should compile the common dependencies once,
     # not once per private checkout. Each suite still checks its own targets.
     started = time.monotonic()
-    subprocess.run(["lake", "build", *targets], cwd=seed, check=True)
+    subprocess.run(["lake", "build", *targets], cwd=seed, check=True,
+                   env=dict(os.environ, LEAN_NUM_THREADS="2"))
     phase(f"shared-warm-{len(targets)}", started)
 
 

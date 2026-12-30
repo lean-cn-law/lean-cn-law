@@ -452,6 +452,51 @@ class RegressionShardTests(unittest.TestCase):
             self.assertEqual(set(ci.select_shared_targets(root, headers)),
                              set(ci.PREPARED_TARGETS) | {"CnLaw.Kernel.Shared", "CnLawNormVerify.Discovery"})
 
+    def test_transitive_shared_warm_requires_independent_fixture_support(self):
+        from scripts.verification import run_ci_workers as ci
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            names = ("CnLaw.Kernel.SharedProof", "CnLaw.Kernel.OneOffProof",
+                     "CnLaw.Semantics.AnyLaw.A", "CnLaw.Semantics.OtherLaw.B")
+            for name in names:
+                path = root / (name.replace(".", "/") + ".lean")
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.touch()
+            a, b = names[2:]
+            # Two roots used by one fixture still count only once.
+            closures = ci.decode_import_closures([a, b],
+                '["CnLaw.Kernel.SharedProof","CnLaw.Kernel.OneOffProof"]\n'
+                '["CnLaw.Kernel.SharedProof"]\n')
+            closures[names[0]] = {"Init"}
+            one = ci.select_shared_targets(root, [{a, b}], closures)
+            self.assertNotIn(names[0], one)
+            two = ci.select_shared_targets(root, [{a}, {b}], closures)
+            self.assertIn(names[0], two)
+            self.assertNotIn(names[1], two)
+            self.assertNotIn(a, two)
+            self.assertNotIn(b, two)
+            self.assertTrue(set(ci.PREPARED_TARGETS) <= set(two))
+            # Missing candidate closure and over-budget dependencies are never warmed.
+            unknown = dict(closures); unknown.pop(names[0])
+            self.assertNotIn(names[0], ci.select_shared_targets(root, [{a}, {b}], unknown))
+            over = dict(closures)
+            over[names[0]] = {f"Mathlib.Extra{i}" for i in range(ci.MAX_EXTRA_WARM_MODULES + 1)}
+            self.assertNotIn(names[0], ci.select_shared_targets(root, [{a}, {b}], over))
+            # Already-covered dependency need not become a second target.
+            covered = dict(closures); covered[ci.PREPARED_TARGETS[0]] = {names[0]}
+            self.assertNotIn(names[0], ci.select_shared_targets(root, [{a}, {b}], covered))
+            # An actual tracked source is eligible; an untracked sibling is not.
+            subprocess.run(["git", "init", "-q", str(root)], check=True)
+            shared = root / "CnLaw/Kernel/SharedProof.lean"
+            subprocess.run(["git", "add", "CnLaw/Kernel/SharedProof.lean"], cwd=root, check=True)
+            listed = subprocess.check_output(["git", "ls-files", "-z", "--", "*.lean"], cwd=root)
+            tracked = {root / os.fsdecode(p) for p in listed.split(b"\0") if p}
+            self.assertEqual(tracked, {shared})
+            self.assertEqual(ci.tracked_warm_targets(root, names, tracked), [names[0]])
+            for invalid in ('[]', '[1]\n[]', '{}\n[]', 'garbage\n[]'):
+                with self.assertRaises(ValueError):
+                    ci.decode_import_closures([a,b], invalid)
+
     def test_expanded_warm_closure_requires_every_source_and_config_identity(self):
         from scripts.verification import run_ci_workers as ci
         with tempfile.TemporaryDirectory() as folder:
