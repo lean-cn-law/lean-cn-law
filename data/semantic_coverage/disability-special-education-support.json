@@ -1,0 +1,86 @@
+[
+  {
+    "law_id": "cn_06_004",
+    "article": "28",
+    "module": "CnLaw.Semantics.Social.DisabilityEducation.SpecialEducationSupport",
+    "theorem": "CnLaw.Semantics.Social.DisabilityEducation.SpecialEducationSupport.preparation_gap_iff"
+  },
+  {
+    "law_id": "cn_06_004",
+    "article": "28",
+    "module": "CnLaw.Semantics.Social.DisabilityEducation.SpecialEducationSupport",
+    "theorem": "CnLaw.Semantics.Social.DisabilityEducation.SpecialEducationSupport.preparation_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_004",
+    "article": "28",
+    "module": "CnLaw.Semantics.Social.DisabilityEducation.SpecialEducationSupport",
+    "theorem": "CnLaw.Semantics.Social.DisabilityEducation.SpecialEducationSupport.colleges_not_training"
+  },
+  {
+    "law_id": "cn_06_004",
+    "article": "28",
+    "module": "CnLaw.Semantics.Social.DisabilityEducation.SpecialEducationSupport",
+    "theorem": "CnLaw.Semantics.Social.DisabilityEducation.SpecialEducationSupport.college_gap_iff"
+  },
+  {
+    "law_id": "cn_06_004",
+    "article": "28",
+    "module": "CnLaw.Semantics.Social.DisabilityEducation.SpecialEducationSupport",
+    "theorem": "CnLaw.Semantics.Social.DisabilityEducation.SpecialEducationSupport.instruction_and_knowledge"
+  },
+  {
+    "law_id": "cn_06_004",
+    "article": "28",
+    "module": "CnLaw.Semantics.Social.DisabilityEducation.SpecialEducationSupport",
+    "theorem": "CnLaw.Semantics.Social.DisabilityEducation.SpecialEducationSupport.allowance_right_iff"
+  },
+  {
+    "law_id": "cn_06_004",
+    "article": "28",
+    "module": "CnLaw.Semantics.Social.DisabilityEducation.SpecialEducationSupport",
+    "theorem": "CnLaw.Semantics.Social.DisabilityEducation.SpecialEducationSupport.interpreter_alone"
+  },
+  {
+    "law_id": "cn_06_004",
+    "article": "29",
+    "module": "CnLaw.Semantics.Social.DisabilityEducation.SpecialEducationSupport",
+    "theorem": "CnLaw.Semantics.Social.DisabilityEducation.SpecialEducationSupport.language_scope_iff"
+  },
+  {
+    "law_id": "cn_06_004",
+    "article": "29",
+    "module": "CnLaw.Semantics.Social.DisabilityEducation.SpecialEducationSupport",
+    "theorem": "CnLaw.Semantics.Social.DisabilityEducation.SpecialEducationSupport.book_scope_iff"
+  },
+  {
+    "law_id": "cn_06_004",
+    "article": "29",
+    "module": "CnLaw.Semantics.Social.DisabilityEducation.SpecialEducationSupport",
+    "theorem": "CnLaw.Semantics.Social.DisabilityEducation.SpecialEducationSupport.equipment_scope_iff"
+  },
+  {
+    "law_id": "cn_06_004",
+    "article": "29",
+    "module": "CnLaw.Semantics.Social.DisabilityEducation.SpecialEducationSupport",
+    "theorem": "CnLaw.Semantics.Social.DisabilityEducation.SpecialEducationSupport.support_gap_iff"
+  },
+  {
+    "law_id": "cn_06_004",
+    "article": "29",
+    "module": "CnLaw.Semantics.Social.DisabilityEducation.SpecialEducationSupport",
+    "theorem": "CnLaw.Semantics.Social.DisabilityEducation.SpecialEducationSupport.writing_not_publishing"
+  },
+  {
+    "law_id": "cn_06_004",
+    "article": "29",
+    "module": "CnLaw.Semantics.Social.DisabilityEducation.SpecialEducationSupport",
+    "theorem": "CnLaw.Semantics.Social.DisabilityEducation.SpecialEducationSupport.supply_and_application"
+  },
+  {
+    "law_id": "cn_06_004",
+    "article": "28",
+    "module": "CnLaw.Semantics.Social.DisabilityEducation.SpecialEducationSupport",
+    "theorem": "CnLaw.Semantics.Social.DisabilityEducation.SpecialEducationSupport.special_education_sources"
+  }
+]
