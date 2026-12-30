@@ -1,0 +1,86 @@
+[
+  {
+    "law_id": "cn_06_011",
+    "article": "21",
+    "module": "CnLaw.Semantics.Social.MaternalInfantHealth.DeliveryAndInfantServices",
+    "theorem": "CnLaw.Semantics.Social.MaternalInfantHealth.DeliveryAndInfantServices.delivery_gap_iff"
+  },
+  {
+    "law_id": "cn_06_011",
+    "article": "21",
+    "module": "CnLaw.Semantics.Social.MaternalInfantHealth.DeliveryAndInfantServices",
+    "theorem": "CnLaw.Semantics.Social.MaternalInfantHealth.DeliveryAndInfantServices.delivery_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_011",
+    "article": "21",
+    "module": "CnLaw.Semantics.Social.MaternalInfantHealth.DeliveryAndInfantServices",
+    "theorem": "CnLaw.Semantics.Social.MaternalInfantHealth.DeliveryAndInfantServices.separate_professional_roles"
+  },
+  {
+    "law_id": "cn_06_011",
+    "article": "21",
+    "module": "CnLaw.Semantics.Social.MaternalInfantHealth.DeliveryAndInfantServices",
+    "theorem": "CnLaw.Semantics.Social.MaternalInfantHealth.DeliveryAndInfantServices.delivery_source"
+  },
+  {
+    "law_id": "cn_06_011",
+    "article": "24",
+    "module": "CnLaw.Semantics.Social.MaternalInfantHealth.DeliveryAndInfantServices",
+    "theorem": "CnLaw.Semantics.Social.MaternalInfantHealth.DeliveryAndInfantServices.guidance_gap_iff"
+  },
+  {
+    "law_id": "cn_06_011",
+    "article": "24",
+    "module": "CnLaw.Semantics.Social.MaternalInfantHealth.DeliveryAndInfantServices",
+    "theorem": "CnLaw.Semantics.Social.MaternalInfantHealth.DeliveryAndInfantServices.guidance_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_011",
+    "article": "24",
+    "module": "CnLaw.Semantics.Social.MaternalInfantHealth.DeliveryAndInfantServices",
+    "theorem": "CnLaw.Semantics.Social.MaternalInfantHealth.DeliveryAndInfantServices.infant_gap_iff"
+  },
+  {
+    "law_id": "cn_06_011",
+    "article": "24",
+    "module": "CnLaw.Semantics.Social.MaternalInfantHealth.DeliveryAndInfantServices",
+    "theorem": "CnLaw.Semantics.Social.MaternalInfantHealth.DeliveryAndInfantServices.infant_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_011",
+    "article": "24",
+    "module": "CnLaw.Semantics.Social.MaternalInfantHealth.DeliveryAndInfantServices",
+    "theorem": "CnLaw.Semantics.Social.MaternalInfantHealth.DeliveryAndInfantServices.vaccination_not_due"
+  },
+  {
+    "law_id": "cn_06_011",
+    "article": "24",
+    "module": "CnLaw.Semantics.Social.MaternalInfantHealth.DeliveryAndInfantServices",
+    "theorem": "CnLaw.Semantics.Social.MaternalInfantHealth.DeliveryAndInfantServices.progress_gap_iff"
+  },
+  {
+    "law_id": "cn_06_011",
+    "article": "24",
+    "module": "CnLaw.Semantics.Social.MaternalInfantHealth.DeliveryAndInfantServices",
+    "theorem": "CnLaw.Semantics.Social.MaternalInfantHealth.DeliveryAndInfantServices.progress_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_011",
+    "article": "24",
+    "module": "CnLaw.Semantics.Social.MaternalInfantHealth.DeliveryAndInfantServices",
+    "theorem": "CnLaw.Semantics.Social.MaternalInfantHealth.DeliveryAndInfantServices.care_and_guidance_diverge"
+  },
+  {
+    "law_id": "cn_06_011",
+    "article": "24",
+    "module": "CnLaw.Semantics.Social.MaternalInfantHealth.DeliveryAndInfantServices",
+    "theorem": "CnLaw.Semantics.Social.MaternalInfantHealth.DeliveryAndInfantServices.infant_and_program_diverge"
+  },
+  {
+    "law_id": "cn_06_011",
+    "article": "24",
+    "module": "CnLaw.Semantics.Social.MaternalInfantHealth.DeliveryAndInfantServices",
+    "theorem": "CnLaw.Semantics.Social.MaternalInfantHealth.DeliveryAndInfantServices.service_sources"
+  }
+]
