@@ -3,6 +3,7 @@
 import CnLawNormVerify.Adapter
 import CnLaw.Semantics.Social.MilitaryInsurance.Administration
 import CnLaw.Semantics.Social.MilitaryInsurance.Benefits
+import CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints
 import CnLaw.Semantics.Social.MilitaryInsurance.Medical
 import CnLaw.Semantics.Social.MilitaryInsurance.Recovery
 import CnLawNational.N.Social.S021
@@ -70,6 +71,30 @@ def NormSemanticsPilot.snapshot_cn_06_021 : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_06_021","2012-04-27",39,0,"1","军队后勤（联勤）机关财务部门应当为军人及随军未就业的军人配偶建立保险档案，及时、完整、准确地记录其个人缴费和国家补助，以及享受军人保险待遇等个人权益记录，并定期将个人权益记录单送达本人。"],"owners":["CnLaw.Semantics.Social.MilitaryInsurance.Administration"],"spans":[[0,92]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_06_021","2012-04-27",39,0,"2","军队后勤（联勤）机关财务部门和地方社会保险经办机构应当为军人及随军未就业的军人配偶提供军人保险和社会保险咨询等相关服务。"],"owners":["CnLaw.Semantics.Social.MilitaryInsurance.Administration"],"spans":[[0,59]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_021","2012-04-27",42,0,"1","军队后勤（联勤）机关、地方社会保险行政部门，应当对单位和个人遵守本法的情况进行监督检查。"],"owners":["CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints"],"spans":[[0,43]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_021","2012-04-27",42,0,"2","不得拒绝检查或者谎报、瞒报。"],"owners":["CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints"],"spans":[[0,13]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_021","2012-04-27",42,0,"2","军队后勤（联勤）机关、地方社会保险行政部门实施监督检查时"],"owners":["CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints"],"spans":[[0,28]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_021","2012-04-27",42,0,"2","军队后勤（联勤）机关、地方社会保险行政部门实施监督检查时，被检查单位和个人应当如实提供与军人保险有关的资料，不得拒绝检查或者谎报、瞒报。"],"owners":["CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints"],"spans":[[0,28],[29,53],[54,67]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_021","2012-04-27",42,0,"2","被检查单位和个人应当如实提供与军人保险有关的资料"],"owners":["CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints"],"spans":[[0,24]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_021","2012-04-27",44,0,"1","任何单位或者个人有权对违反本法规定的行为进行举报、投诉。"],"owners":["CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints"],"spans":[[0,27]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_021","2012-04-27",44,0,"2","不得推诿。"],"owners":["CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints"],"spans":[[0,4]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_021","2012-04-27",44,0,"2","军队和地方有关部门、机构对属于职责范围内的举报、投诉，应当依法处理"],"owners":["CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints"],"spans":[[0,33]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_021","2012-04-27",44,0,"2","军队和地方有关部门、机构对属于职责范围内的举报、投诉，应当依法处理；对不属于本部门、本机构职责范围的，应当书面通知并移交有权处理的部门、机构处理。"],"owners":["CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints"],"spans":[[0,33],[34,72]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_021","2012-04-27",44,0,"2","对不属于本部门、本机构职责范围的，应当书面通知并移交有权处理的部门、机构处理。"],"owners":["CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints"],"spans":[[0,38]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_021","2012-04-27",44,0,"2","有权处理的部门、机构应当及时处理"],"owners":["CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints"],"spans":[[0,16]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_021","2012-04-27",44,0,"2","有权处理的部门、机构应当及时处理，不得推诿。"],"owners":["CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints"],"spans":[[0,16],[17,21]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_06_021","2012-04-27",46,0,"1","贪污、侵占、挪用军人保险基金的，由军队后勤（联勤）机关责令限期退回，对直接负责的主管人员和其他直接责任人员依法给予处分。"],"owners":["CnLaw.Semantics.Social.MilitaryInsurance.Recovery"],"spans":[[0,59]],"unmappedClauses":[]}
 
@@ -181,6 +206,62 @@ def NormSemanticsPilot.snapshot_cn_06_021 : CnLawNormVerify.Snapshot :=
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.MilitaryInsurance.Benefits.nvArt49P1R1Model
     CnLaw.Semantics.MilitaryInsurance.Benefits.nvArt49P1R1Projection
+    NormSemanticsPilot.snapshot_cn_06_021)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints","key":["cn_06_021","2012-04-27",44,0,"2","有权处理的部门、机构应当及时处理","List CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints.SupervisionRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints.promptClause
+    CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints.promptProjection
+    NormSemanticsPilot.snapshot_cn_06_021)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints","key":["cn_06_021","2012-04-27",42,0,"2","被检查单位和个人应当如实提供与军人保险有关的资料","List CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints.SupervisionRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints.cooperationClause
+    CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints.cooperationProjection
+    NormSemanticsPilot.snapshot_cn_06_021)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints","key":["cn_06_021","2012-04-27",44,0,"2","对不属于本部门、本机构职责范围的，应当书面通知并移交有权处理的部门、机构处理。","List CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints.SupervisionRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints.outsideClause
+    CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints.outsideProjection
+    NormSemanticsPilot.snapshot_cn_06_021)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints","key":["cn_06_021","2012-04-27",42,0,"2","不得拒绝检查或者谎报、瞒报。","List CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints.SupervisionRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints.obstructionClause
+    CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints.obstructionProjection
+    NormSemanticsPilot.snapshot_cn_06_021)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints","key":["cn_06_021","2012-04-27",44,0,"1","任何单位或者个人有权对违反本法规定的行为进行举报、投诉。","List CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints.SupervisionRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints.reportClause
+    CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints.reportProjection
+    NormSemanticsPilot.snapshot_cn_06_021)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints","key":["cn_06_021","2012-04-27",42,0,"1","军队后勤（联勤）机关、地方社会保险行政部门，应当对单位和个人遵守本法的情况进行监督检查。","List CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints.SupervisionRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints.oversightClause
+    CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints.oversightProjection
+    NormSemanticsPilot.snapshot_cn_06_021)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints","key":["cn_06_021","2012-04-27",44,0,"2","军队和地方有关部门、机构对属于职责范围内的举报、投诉，应当依法处理","List CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints.SupervisionRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints.withinClause
+    CnLaw.Semantics.Social.MilitaryInsurance.InspectionAndComplaints.withinProjection
     NormSemanticsPilot.snapshot_cn_06_021)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.MilitaryInsurance.Medical","key":["cn_06_021","2012-04-27",20,0,"1","国家按照个人缴纳的军人退役医疗保险费的同等数额给予补助。","List CnLaw.Semantics.MilitaryInsurance.MedicalNormClause","enumeration"]}
