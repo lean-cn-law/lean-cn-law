@@ -1,0 +1,8 @@
+[
+  {"law_id": "cn_08_001", "article": "203", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.EvadingTaxRecoveryCrime", "theorem": "CnLaw.Semantics.CriminalEvadingTaxRecovery.art203_elements_iff"},
+  {"law_id": "cn_08_001", "article": "203", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.EvadingTaxRecoveryCrime", "theorem": "CnLaw.Semantics.CriminalEvadingTaxRecovery.art203_penalty_tiers_iff"},
+  {"law_id": "cn_08_001", "article": "203", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.EvadingTaxRecoveryCrime", "theorem": "CnLaw.Semantics.CriminalEvadingTaxRecovery.art203_basic_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "203", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.EvadingTaxRecoveryCrime", "theorem": "CnLaw.Semantics.CriminalEvadingTaxRecovery.art203_serious_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "203", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.EvadingTaxRecoveryCrime", "theorem": "CnLaw.Semantics.CriminalEvadingTaxRecovery.art203_fine_range_iff"},
+  {"law_id": "cn_08_001", "article": "203", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.EvadingTaxRecoveryCrime", "theorem": "CnLaw.Semantics.CriminalEvadingTaxRecovery.art211_1_unit_crime_for_art203_iff"}
+]
