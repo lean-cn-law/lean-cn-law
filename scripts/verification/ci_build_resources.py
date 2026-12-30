@@ -7,6 +7,9 @@ import signal
 import subprocess as sp
 import time
 import json
+import re
+import sys
+import threading
 
 GIB=2**30
 HARD_MEMORY=GIB
@@ -46,7 +49,41 @@ def memory_snapshot(proc=Path('/proc'),cgroup=Path('/sys/fs/cgroup')):
     who,avail=min(candidates,key=lambda x:x[1]) if candidates else ('unknown',None)
     return {'host_available':host,'limits':limits,'limiting':who,'available':avail}
 
-def group_processes(pgid,proc=Path('/proc')):
+def compiler_source(argv,root):
+    """Only report the actual input .lean path in the current repository; never argv/env."""
+    if root is None:return None
+    root=Path(root).resolve()
+    found=[]
+    for token in argv[1:]:
+        try:
+            p=Path(os.fsdecode(token))
+            if p.suffix!='.lean' or not p.is_absolute():continue
+            found.append(p.resolve().relative_to(root).as_posix())
+        except (OSError,ValueError):continue
+    return found[0] if len(found)==1 else None
+
+
+class OrdinaryLeanDiagnostic:
+    """Recognize only an actual Lake failed build block and its matching Lean source diagnostic."""
+    building=re.compile(r'^✖ \[\d+/\d+\] Building .+$')
+    trace=re.compile(r'^trace: .> .*?([^\s]+\.lean) -o ')
+    error=re.compile(r'^error: (.+?\.lean):\d+:\d+:')
+    def __init__(self,root):
+        self.root=Path(root).resolve();self.failed=False;self.source=None;self.actual=None
+    def feed(self,line):
+        line=line.rstrip('\r\n')
+        if self.building.fullmatch(line):self.failed=True;self.source=None
+        elif re.match(r'^[⚠✔✖] \[\d+/\d+\]',line):self.failed=False;self.source=None
+        elif self.failed and (m:=self.trace.match(line)):
+            self.source=compiler_source([b'lean',os.fsencode(m.group(1))],self.root)
+        elif self.failed and self.source is not None and (m:=self.error.match(line)):
+            p=Path(m.group(1));p=p if p.is_absolute() else self.root/p
+            try:actual=p.resolve().relative_to(self.root).as_posix()
+            except (OSError,ValueError):return
+            if actual==self.source and self.actual is None:self.actual=(actual,line)
+
+
+def group_processes(pgid,proc=Path('/proc'),root=None):
     """Actual own-process-group RSS; shared pages may be counted twice."""
     rows=[]
     for path in proc.iterdir():
@@ -60,6 +97,7 @@ def group_processes(pgid,proc=Path('/proc')):
             argv=(path/'cmdline').read_bytes().split(b'\0')
             compiler=comm=='lean' and (b'--setup' in argv or b'-o' in argv)
             rows.append({'pid':int(path.name),'process':comm,'rss':rss,'compiler':compiler,'session':int(tail[3]),'start_ticks':int(tail[19])})
+            if compiler:rows[-1]['source']=compiler_source(argv,root)
         except (OSError,ValueError,IndexError):continue
     return {'rss_sum':sum(r['rss'] for r in rows),'count':len(rows),
             'lean_count':sum(r['process']=='lean' for r in rows),
@@ -103,13 +141,26 @@ def run_command(args,root,*,threads=1,allow_stale=False,soft=True,timeout=2400,l
     if available is None or available<ADMISSION:
         print('Partition admission stop',json.dumps(memory),flush=True)
         raise ResourceStop('memory-admission',memory)
+    # Only ordinary build diagnostics can stop a mixed proof/resource failure.
+    # Stock --no-build stale messages remain the official exit-3 control.
+    observer=OrdinaryLeanDiagnostic(root) if 'build' in args and not allow_stale and '--no-build' not in args else None
     proc=sp.Popen(['timeout','--kill-after=30s',str(timeout)+'s',*args],cwd=root,
-                  stdin=sp.DEVNULL,stderr=sp.STDOUT,start_new_session=True,
+                  stdin=sp.DEVNULL,stdout=sp.PIPE if observer else None,stderr=sp.STDOUT,start_new_session=True,
                   env=dict(os.environ,LEAN_NUM_THREADS=str(threads)))
+    reader=None;reader_errors=[]
+    if observer:
+        def forward():
+            try:
+                for raw in proc.stdout:
+                    # Print every diagnostic verbatim before classifying it.
+                    sys.stdout.buffer.write(raw);sys.stdout.buffer.flush()
+                    observer.feed(raw.decode('utf8',errors='replace'))
+            except Exception as exc:reader_errors.append(exc)
+        reader=threading.Thread(target=forward,daemon=True);reader.start()
     peak=0;peak_lean=0;peak_compilers=0;minimum=available;low_samples=0;over_samples=0;last_log=start;reason=None
     try:
         while proc.poll() is None:
-            now=time.monotonic();memory=memory_snapshot();group=group_processes(proc.pid)
+            now=time.monotonic();memory=memory_snapshot();group=group_processes(proc.pid,root=root)
             peak=max(peak,group['rss_sum']);peak_lean=max(peak_lean,group['lean_count']);peak_compilers=max(peak_compilers,group['compiler_count'])
             avail=memory['available']
             if avail is not None:minimum=min(minimum,avail)
@@ -117,7 +168,9 @@ def run_command(args,root,*,threads=1,allow_stale=False,soft=True,timeout=2400,l
                     'memory':memory,'group':group,'peak_rss_sum':peak,'peak_lean_count':peak_lean,'peak_compiler_count':peak_compilers}
             if now-last_log>=30:
                 print('Partition resource sample',json.dumps(detail),flush=True);last_log=now
-            if avail is None:reason='memory-metric-unavailable'
+            if reader_errors:raise RuntimeError('cannot preserve ordinary diagnostic stream') from reader_errors[0]
+            if observer and observer.actual is not None:reason='ordinary-lean-error'
+            elif avail is None:reason='memory-metric-unavailable'
             elif avail<HARD_MEMORY:reason='hard-memory'
             elif soft and threads>1:
                 low_samples=low_samples+1 if avail<SOFT_MEMORY else 0
@@ -127,16 +180,24 @@ def run_command(args,root,*,threads=1,allow_stale=False,soft=True,timeout=2400,l
             if 'build' in args:
                 over_samples=over_samples+1 if group['compiler_count']>threads else 0
                 if reason is None and over_samples>=2:reason='compiler-concurrency-overrun'
-            if now-start>timeout+35:reason='command-timeout'
+            if reason is None and now-start>timeout+35:reason='command-timeout'
             if reason:
                 print('Partition resource stop',json.dumps({**detail,'reason':reason}),flush=True)
                 stop_group(proc)
+                if reader:reader.join(timeout=10)
+                if observer and observer.actual is not None:
+                    raise RuntimeError(f'{label}: actual ordinary Lean error, no resource retry: {observer.actual[1]}')
+                if reader and (reader.is_alive() or reader_errors):raise RuntimeError('cannot finish ordinary diagnostic stream')
                 if reason in ('hard-memory','soft-memory','compiler-concurrency-overrun'):
                     raise ResourceStop(reason,detail)
                 raise RuntimeError(reason)
             time.sleep(.5)
     finally:
         if proc.poll() is None:stop_group(proc)
+        if reader:reader.join(timeout=10)
+    if reader and (reader.is_alive() or reader_errors):raise RuntimeError('cannot finish ordinary diagnostic stream')
+    if observer and observer.actual is not None:
+        raise RuntimeError(f'{label}: actual ordinary Lean error, no resource retry: {observer.actual[1]}')
     elapsed=time.monotonic()-start;rc=proc.returncode
     print('Partition actual',label,args[:3],len(args),rc,round(elapsed,3),
           'threads',threads,'min_free_bytes',minimum,'peak_rss_sum',peak,'peak_lean_count',peak_lean,'peak_compiler_count',peak_compilers,flush=True)

@@ -18,6 +18,33 @@ class ResourceTests(unittest.TestCase):
     f=p/str(pid);f.mkdir();(f/'stat').write_text(f'{pid} ({comm}) S 1 {group} {group} '+'0 '*15+'20')
     (f/'comm').write_text(comm);(f/'status').write_text('VmRSS: 100 kB\n');(f/'cmdline').write_bytes(args)
    v=r.group_processes(99,p);self.assertEqual(v['count'],2);self.assertEqual(v['compiler_count'],1);self.assertEqual(v['rss_sum'],200*1024)
+ def test_exact_ordinary_lean_error_not_stock_stale_or_other_source(self):
+  with tempfile.TemporaryDirectory() as d:
+   root=Path(d);src=root/'CnLaw'/'Example.lean'
+   x=r.OrdinaryLeanDiagnostic(root)
+   x.feed('✖ [2335/2348] Building CnLaw.Example')
+   x.feed('error: target is out-of-date and needs to be rebuilt')
+   self.assertIsNone(x.actual)
+   x.feed(f'trace: .> /bin/lean {src} -o /tmp/out.olean --json')
+   x.feed('error: CnLaw/Other.lean:48:69: Other source')
+   self.assertIsNone(x.actual)
+   x.feed('warning: CnLaw/Example.lean:48:69: Tactic warning')
+   self.assertIsNone(x.actual)
+   x.feed('error: CnLaw/Example.lean:48:69: Tactic `decide` proved false')
+   self.assertEqual(x.actual,('CnLaw/Example.lean','error: CnLaw/Example.lean:48:69: Tactic `decide` proved false'))
+   y=r.OrdinaryLeanDiagnostic(root)
+   y.feed(f'trace: .> /bin/lean {src} -o /tmp/out.olean --json')
+   y.feed('error: CnLaw/Example.lean:48:69: Tactic error')
+   self.assertIsNone(y.actual)
+   self.assertEqual(r.compiler_source([b'lean',str(src).encode(),b'-o',b'/tmp/out.olean'],root),'CnLaw/Example.lean')
+   self.assertIsNone(r.compiler_source([b'lean',str(root.parent/'Elsewhere.lean').encode()],root))
+ def test_mixed_actual_error_never_bisects(self):
+  calls=[]
+  def execute(row,threads,stock):
+   calls.append(row);raise RuntimeError('actual ordinary Lean error, no resource retry')
+  with patch.object(r,'wait_admission'),self.assertRaisesRegex(RuntimeError,'ordinary Lean error'):
+   r.recover_batch(['bad-proof','memory-heavy'],2,execute)
+  self.assertEqual(calls,[['bad-proof','memory-heavy']])
  def test_resume_completed_only_after_stock_and_split_pending(self):
   calls=[];completed={'a','b'}
   def execute(row,threads,stock):
