@@ -102,8 +102,9 @@ class ArticleBoundary(unittest.TestCase):
             self.assertEqual(deprecation_errors("Example.lean", fixture, os.environ), [])
 
     def test_typed_query_alias_cannot_escape_existing_gate(self):
-        # Exercise the actual static author command; a function hidden behind
-        # a simple alias must not synthesize a semantic payload codec.
+        # Exercise the actual static author command. An existing Lean name
+        # with a function type is not a registered closed payload. The same
+        # spelling with genuine static data is accepted by the same gate.
         source = r'''import CnLaw.Kernel.Syntax.Article
 import CnLaw.Kernel.Syntax.Source.EditionRegistry
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects
@@ -117,12 +118,20 @@ formalized_article audit retained_from .enacted2020 where
 '''
         with tempfile.TemporaryDirectory() as folder:
             candidate = Path(folder) / "TypedModel.lean"
-            candidate.write_text(source, encoding="utf-8")
+            candidate.write_text(source, encoding="utf-8", newline="\n")
             failures = check_article_style.deprecation_errors("TypedModel.lean", candidate, os.environ)
-            self.assertEqual(len(failures), 1, failures)
-            self.assertIn("failed to synthesize instance of type class", failures[0])
-            candidate.write_text(source.replace("model queryAlias := rawQuery",
-                'model plain : ObjectId := ⟨"fixture.a"⟩'), encoding="utf-8")
+            command_line = source[:source.index("formalized_article audit")].count("\n") + 1
+            operand_byte = source.encode("utf-8").index(b"rawQuery =>")
+            self.assertEqual(failures, [f"TypedModel.lean:{command_line}: "
+                f"at byte (some {operand_byte}): sentence.queryAlias: unregistered name"])
+            # Control for a mere typo: preserve the referenced spelling and
+            # bind it to an actual closed ObjectId, while keeping the original
+            # inline literal control in the same accepted author command.
+            valid = source.replace('def rawQuery (_ : Nat) (_ : RealTree) : ObjectId',
+                'def rawQuery : ObjectId').replace('model queryAlias := rawQuery',
+                'model queryAlias : ObjectId := rawQuery')
+            valid += '    | NOUN "B" => model plain : ObjectId := ⟨"fixture.a"⟩ => { explanation := "test" }\n'
+            candidate.write_text(valid, encoding="utf-8", newline="\n")
             self.assertEqual(check_article_style.deprecation_errors("TypedModel.lean", candidate, os.environ), [])
 
     def test_collection_link_stays_on_its_direct_parent(self):
@@ -634,11 +643,21 @@ private def collectionChecks (e : Edition) : Bool := (show Option Bool from do
         result = subprocess.run(["lake", "env", "lean", "--stdin"], cwd=ROOT,
                                 input=combined, capture_output=True, encoding="utf-8")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        override = header + body.replace('{ explanation := "复用" }', '{ model := "替换" }')
+        # Only the forged author declaration is expected to fail, not a
+        # downstream use of the unavailable `demo`. Pin the actual offending
+        # key position rather than accepting any compiler error in this file.
+        override = header + body.split("private def collectionChecks", 1)[0].replace(
+            '{ explanation := "复用" }', '{ model := "替换" }')
+        wire = override.encode("utf-8")
+        field_byte = wire.index('{ model := "替换" }'.encode("utf-8")) + 2
+        command_line = override[:override.index("formalized_article demo")].count("\n") + 1
         result = subprocess.run(["lake", "env", "lean", "--stdin"], cwd=ROOT,
-                                input=override, capture_output=True, encoding="utf-8")
+                                input=wire, capture_output=True)
+        report = (result.stdout + result.stderr).decode("utf-8")
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("unsupported semantic annotation in static source", result.stdout + result.stderr)
+        errors = [line for line in report.splitlines() if ": error:" in line]
+        self.assertEqual(errors, [f"<stdin>:{command_line}:0: error: at byte (some {field_byte}): "
+                                  "unsupported semantic annotation"], report)
 
     def test_first_conjunct_enters_and_leaves_the_export(self):
         # Use the formal-tree address and the compiled payload reader. A word still

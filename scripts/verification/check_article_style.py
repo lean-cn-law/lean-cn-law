@@ -149,8 +149,8 @@ def deprecation_errors(path, candidate, env):
     # Lake builds the candidate's imports; Lean elaborates the staged bytes.
     # Only diagnostics for the candidate count, never warnings emitted while
     # building its dependencies.
-    # Static article lowering accepts only Encode instances for closed semantic
-    # payloads. A function-valued alias cannot become a source binding.
+    # Static article lowering accepts only registered closed semantic payloads.
+    # A Lean name with a function type is not a source binding.
     # The normal compiler diagnostics are therefore the typed gate itself.
     output = subprocess.run(
         ["lake", "lean", str(candidate), "--", "--json",
