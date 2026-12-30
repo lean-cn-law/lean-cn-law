@@ -19,21 +19,21 @@ Article 376 of the Criminal Law has two paragraphs: paragraph 1 — reserve pers
 
 ## Examples and boundaries
 
-- Both paragraphs are three-way conjunctions: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Both paragraphs are three-way conjunctions: any element negated → negated; no element negated and at least one undetermined → undetermined; all established → established.
 - Month bounds: in the 6–36 tier, 5 negated, 6 and 36 established, 37 negated; in the 6–24 tier, 5 negated, 6 and 24 established, 25 negated.
 
 ## Questions for legal review
 
-1. **“Reserve personnel”**: scope and assessment.
-2. **“Wartime”**: start, end and assessment (interaction with Article 451 “wartime as used in this chapter”).
-3. **“Call-up”, “military training”, “military service”**: scope of conduct and forms of refusal or evasion.
-4. **“Serious circumstances”**: the standard for both paragraphs.
+1. **Status.** Check `isReservePersonnel` against [Article 2 of the Reservists Law](https://tyjrswj.beijing.gov.cn/fwzl/yjyf/202301/t20230103_2889927.html). Citizenship alone does not establish reserve status. Paragraph 2 uses `isCitizen`.
+2. **Wartime.** Both conduct inputs include wartime. Article 451 refers to its own chapter. Its application across chapters needs separate review. When wartime is unresolved and the remaining conduct facts hold, the corresponding input is `.undetermined`.
+3. **Conduct.** For `refusesOrEvadesCallUpOrTrainingInWartime`, compare the training and call-up records with [Articles 26, 32 and 36 of the Reservists Law](https://tyjrswj.beijing.gov.cn/fwzl/yjyf/202301/t20230103_2889927.html). For `refusesOrEvadesMilitaryServiceInWartime`, check the service obligation and conduct. [Article 57 of the Military Service Law](https://tyjrt.jl.gov.cn/gk/zcfg2022/zh_415516/202207/t20220711_8506827.html) distinguishes registration, induction, training and call-up. A registration issue alone does not establish either input.
+4. **Serious circumstances.** Assess `seriousCircumstances` separately for each paragraph. When status and conduct are established, the output is `.undetermined` if seriousness is undetermined and `.negated` if seriousness is negated. The model supplies no threshold.
 
 ## Scope and verification
 
 - Proofs establish logical consequences of the conditions in Article 376 on given facts; element and fact determination and sentencing discretion are external, and the model does not replace individual adjudication.
 - `lake build CnLaw.Semantics.Criminal.GeneralProvisions.WartimeDraftEvasionCrime` passes.
-- `python scripts/check_semantics_conformance.py --base origin/main` reports 0 structural issues for this module.
+- `python scripts/check_semantics_conformance.py --base origin/main` is checked in CI.
 - Every model has both `.established` and `.negated` characterizations (`*_negated_iff`); together they exhaust the three values.
-- `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/WartimeDraftEvasionCrime.lean --check-downstream` generated 24 candidates (24 valid, 0 invalid), killed 24/24 and left 0 survivors.
+- `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/WartimeDraftEvasionCrime.lean --check-downstream` generated 46 candidates. The local run selected 24 deterministically under the default cap. All 24 were valid and killed.
 - `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.

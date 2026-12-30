@@ -19,21 +19,21 @@
 
 ## 算例与边界
 
-- 两款均为三要件合取：任一要件否定 → 否定；有未定 → 未定；全部成立 → 成立。
+- 两款均为三要件合取：任一要件否定 → 否定；没有否定且至少一项未定 → 未定；全部成立 → 成立。
 - 月数边界：6–36 档 5 个月否定、6 与 36 个月成立、37 个月否定；6–24 档 5 个月否定、6 与 24 个月成立、25 个月否定。
 
 ## 待法学复核的问题
 
-1. **“预备役人员”**：范围与认定。
-2. **“战时”**：起止与认定（与第451条“本章所称战时”的衔接）。
-3. **“征召”“军事训练”“服役”**：行为范围与拒绝、逃避的形式。
-4. **“情节严重”**：两款认定标准。
+1. **主体身份**。第1款的 `isReservePersonnel` 可对照[预备役人员法第2条](https://tyjrswj.beijing.gov.cn/fwzl/yjyf/202301/t20230103_2889927.html)核实。仅有公民身份证明不足以认定预备役身份。第2款核对 `isCitizen`。
+2. **战时**。两款均把战时纳入行为字段。刑法第451条使用“本章”一词，跨章适用仍需复核。其他行为事实已经成立、战时条件尚未查明时，相应字段取 `.undetermined`。
+3. **行为范围**。第1款的 `refusesOrEvadesCallUpOrTrainingInWartime` 可对照[预备役人员法第26、32、36条](https://tyjrswj.beijing.gov.cn/fwzl/yjyf/202301/t20230103_2889927.html)核验训练及征召记录。第2款的 `refusesOrEvadesMilitaryServiceInWartime` 需核实服役义务与行为。[兵役法第57条](https://tyjrt.jl.gov.cn/gk/zcfg2022/zh_415516/202207/t20220711_8506827.html)区分登记、征集服现役、军事训练与征召。仅凭登记环节的问题，不能确认上述任一行为字段成立。
+4. **情节严重**。两款分别核验 `seriousCircumstances`。主体和行为均成立时，情节严重未定则结果为 `.undetermined`，情节严重被否定则结果为 `.negated`。模型未设定严重程度的阈值。
 
 ## 范围与验证
 
 - 模型证明的是第376条所写条件在给定事实输入下的逻辑后果；要件与事实的认定、刑罚裁量由外部核定，不代替个案裁判。
 - `lake build CnLaw.Semantics.Criminal.GeneralProvisions.WartimeDraftEvasionCrime`：通过。
-- `python scripts/check_semantics_conformance.py --base origin/main`：本模块 0 项架构问题。
+- `python scripts/check_semantics_conformance.py --base origin/main` 的结果见对应提交的 CI。
 - 每个模型均给出 `.established` 与 `.negated` 双充要刻画（`*_negated_iff`），二者合起来穷尽三值。
-- `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/WartimeDraftEvasionCrime.lean --check-downstream`：生成 24 个候选（24 有效、0 无效），拦截 24/24，存活 0 个。
+- `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/WartimeDraftEvasionCrime.lean --check-downstream`：生成 46 个候选，本地按默认上限确定性选取 24 个，全部有效且均被拦截。
 - 公开定理的 `#print axioms` 仅使用 `propext`、`Classical.choice`、`Quot.sound`。

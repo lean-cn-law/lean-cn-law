@@ -15,6 +15,6 @@
 
 **适用说明。** 第376条两款分别建模：第1款主体为预备役人员，三年以下有期徒刑或者拘役；第2款主体为公民，二年以下有期徒刑或者拘役；有期徒刑月数依第45条与第99条核定（6–36、6–24）。所有模型均给出 `.established` 与 `.negated` 双充要刻画（#3066），二者合起来穷尽三值。以上不作为立法缺陷定性。
 
-**验证。** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.WartimeDraftEvasionCrime`；`python scripts/check_semantics_conformance.py --base origin/main`（本模块 0 项架构问题）；`python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/WartimeDraftEvasionCrime.lean --check-downstream`（生成 24 个候选：24 有效、0 无效；拦截 24/24，存活 0 个）。公开定理 `#print axioms` 仅依赖 `propext`、`Classical.choice`、`Quot.sound`。
+**验证。** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.WartimeDraftEvasionCrime`；`python scripts/check_semantics_conformance.py --base origin/main`（见对应提交的 CI）；`python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/WartimeDraftEvasionCrime.lean --check-downstream`（生成 46 个候选，本地按默认上限确定性选取 24 个，全部有效且均被拦截）。公开定理 `#print axioms` 仅依赖 `propext`、`Classical.choice`、`Quot.sound`。
 
 **法源引文核验。** 本模块全部引文逐字核对自 `corpus/national/cn_08_001/articles/第376条.md`、`第045条.md`、`第099条.md`；全国覆盖登记见 [`data/semantic_coverage/criminal-war-time-draft-evasion.json`](../../../data/semantic_coverage/criminal-war-time-draft-evasion.json)。
