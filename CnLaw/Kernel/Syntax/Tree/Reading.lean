@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Syntax.Tree.Coordination
-import Linglib.Syntax.Tree.Basic
+import Linglib.Syntax.Tree.Runtime
 import CnLaw.Kernel.Interpretation.Model
 import CnLaw.Kernel.Normative.Conditions
 

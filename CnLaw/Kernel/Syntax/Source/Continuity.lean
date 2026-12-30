@@ -1,6 +1,6 @@
 import CnLaw.Kernel.Syntax.Source.Branch
 import CnLaw.Kernel.Syntax.Source.Article
-import Linglib.Core.Data.RoseTree.ReplaceAt
+import Linglib.Core.Data.RoseTree.AddressRuntime
 
 /-! AI: Explicit continuity of a checked syntax fragment between retained source editions.
 Textual/grammatical continuity is not a proof that an interpretation survives. -/
@@ -63,7 +63,7 @@ def Tree.replaceAt? (tree : Tree) (replacement : Tree) (path : ChildPath) : Opti
   let substituted := RoseTree.replaceAt tree ⟨path⟩ replacement
   path.inits.dropLast.foldlM (fun (current : Tree) ancestorPath => do
     let address : GornAddress := ⟨ancestorPath⟩
-    let RoseTree.node (.phrase category kind) children ← current[address]? | none
+    let RoseTree.node (.phrase category kind) children ← current.subtreeAt address | none
     let refreshed : Tree := PhraseStructure.Tree.phrase { category with review := none } kind children
     return RoseTree.replaceAt current address refreshed) substituted
 

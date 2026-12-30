@@ -1,6 +1,7 @@
 import Linglib.Semantics.ClauseLinking.Basic
-import Linglib.Syntax.Tree.Basic
-import Linglib.Syntax.Projection.Tree
+import Linglib.Syntax.Tree.Runtime
+import Linglib.Core.Data.RoseTree.AddressRuntime
+import Linglib.Syntax.Projection.Head
 import Linglib.Syntax.Tree.Cat.Basic
 import Linglib.Data.UD.DepRel.Basic
 import CnLaw.Kernel.Quantitative.VotingThreshold

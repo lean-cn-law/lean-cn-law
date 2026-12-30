@@ -5,7 +5,7 @@ defaultTargets = ["CnLaw", "cnlaw-audit"]
 [[require]]
 name = "linglib"
 git = "https://github.com/lean-cn-law/linglib"
-rev = "3f591d1fc42acf4379dc70e5d6b9bdcbf8d6249c"
+rev = "aedee8d5a1dcfa30722fcabc8060f0e79c011425"
 
 # Put the pilots first so the full library retains module lookup precedence.
 [[lean_lib]]
