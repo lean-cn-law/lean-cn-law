@@ -58,6 +58,8 @@ def edition_facial_recognition_rules_2021_06_08 : CnLaw.Edition.Reference := ⟨
 
 def edition_foreign_related_civil_law_2010_10_28 : CnLaw.Edition.Reference := ⟨"foreign_related_civil_law", "2010-10-28"⟩
 
+def edition_government_procurement_framework_measures_2022_01_14 : CnLaw.Edition.Reference := ⟨"government_procurement_framework_measures", "2022-01-14"⟩
+
 def edition_government_procurement_regulation_2015_01_30 : CnLaw.Edition.Reference := ⟨"government_procurement_regulation", "2015-01-30"⟩
 
 def edition_income_tax_impl_2018_12_18 : CnLaw.Edition.Reference := ⟨"income_tax_impl", "2018-12-18"⟩
@@ -120,6 +122,7 @@ def knownEditions : List CnLaw.Edition.Reference := [
   edition_consumer_protection_impl_2024_03_15,
   edition_facial_recognition_rules_2021_06_08,
   edition_foreign_related_civil_law_2010_10_28,
+  edition_government_procurement_framework_measures_2022_01_14,
   edition_government_procurement_regulation_2015_01_30,
   edition_income_tax_impl_2018_12_18,
   edition_ip_punitive_interp_2026_04_07,
@@ -207,6 +210,9 @@ def review_facial_recognition_rules_2021_06_08_16_1 : ReviewedValidity :=
 def review_foreign_related_civil_law_2010_10_28_52_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_foreign_related_civil_law_2010_10_28 ⟨52, 0⟩ "1" "本法自2011年4月1日起施行。"), ⟨[⟨.corpus "foreign_related_civil_law", 20110401, .commencement⟩]⟩, true⟩
 
+def review_government_procurement_framework_measures_2022_01_14_52_1 : ReviewedValidity :=
+  ⟨(SourceText.inEdition edition_government_procurement_framework_measures_2022_01_14 ⟨52, 0⟩ "1" "本办法自2022年3月1日起施行。"), ⟨[⟨.corpus "government_procurement_framework_measures", 20220301, .commencement⟩]⟩, true⟩
+
 def review_government_procurement_regulation_2015_01_30_79_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_government_procurement_regulation_2015_01_30 ⟨79, 0⟩ "1" "本条例自2015年3月1日起施行。"), ⟨[⟨.corpus "government_procurement_regulation", 20150301, .commencement⟩]⟩, true⟩
 
@@ -289,6 +295,7 @@ def reviewed : List ReviewedValidity := [
   review_consumer_protection_impl_2024_03_15_53_1,
   review_facial_recognition_rules_2021_06_08_16_1,
   review_foreign_related_civil_law_2010_10_28_52_1,
+  review_government_procurement_framework_measures_2022_01_14_52_1,
   review_government_procurement_regulation_2015_01_30_79_1,
   review_income_tax_impl_2018_12_18_36_1,
   review_ip_punitive_interp_2026_04_07_14_1,

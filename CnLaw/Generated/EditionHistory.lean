@@ -62,6 +62,7 @@ def editionVersion_foreign_worker_insurance : Version := ⟨"foreign_worker_insu
 def editionVersion_government_procurement_agency_measures : Version := ⟨"government_procurement_agency_measures", "government_procurement_agency_measures", "51905743f1153cbdb58ec6b48fa5a49a37b0520914b99236f561e96861bcf822", 20180301, none⟩
 def editionVersion_government_procurement_bidding_measures : Version := ⟨"government_procurement_bidding_measures", "government_procurement_bidding_measures", "d9109db6aad654e473b5756ee7d12904d5e4826b08a3a036e0504d320eef1543", 20171001, none⟩
 def editionVersion_government_procurement_expert_measures : Version := ⟨"government_procurement_expert_measures", "government_procurement_expert_measures", "daf90877881fa6820b7b24ba809234007990dc44b53a0f88106bc2fb7d709e5a", 20170101, none⟩
+def editionVersion_government_procurement_framework_measures : Version := ⟨"government_procurement_framework_measures", "government_procurement_framework_measures", "90347f617386e531888521643c09ea6b97b5ae812e2ce4e1a28da979d3ad7a4e", 20220301, none⟩
 def editionVersion_government_procurement_info_release_measures : Version := ⟨"government_procurement_info_release_measures", "government_procurement_info_release_measures", "6f2c0503b2a9d18b9c025e73538adaa2a5f4712a8b179785c098cd6290906563", 20200301, none⟩
 def editionVersion_government_procurement_query_complaint_measures : Version := ⟨"government_procurement_query_complaint_measures", "government_procurement_query_complaint_measures", "4eb604a017fa8309fe58e7d0bb151f1b5efb4e6ed05825cf8a184b16c8cd83f8", 20180301, none⟩
 def editionVersion_government_procurement_regulation : Version := ⟨"government_procurement_regulation", "government_procurement_regulation", "54a88edc94c7d719752ca966726ccdcb8edd23b23ee9e8e7ec5d84a07471801b", 20150301, none⟩
@@ -217,6 +218,7 @@ def versions : List Version := [
   editionVersion_government_procurement_agency_measures,
   editionVersion_government_procurement_bidding_measures,
   editionVersion_government_procurement_expert_measures,
+  editionVersion_government_procurement_framework_measures,
   editionVersion_government_procurement_info_release_measures,
   editionVersion_government_procurement_query_complaint_measures,
   editionVersion_government_procurement_regulation,

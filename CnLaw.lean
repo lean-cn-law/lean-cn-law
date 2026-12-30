@@ -267,6 +267,7 @@ import CnLaw.Generated.Economic.CacCrossBorderFlows2024
 import CnLaw.Generated.Economic.GovernmentProcurementAgencyMeasures
 import CnLaw.Generated.Economic.GovernmentProcurementBiddingMeasures
 import CnLaw.Generated.Economic.GovernmentProcurementExpertMeasures
+import CnLaw.Generated.Economic.GovernmentProcurementFrameworkMeasures
 import CnLaw.Generated.Economic.GovernmentProcurementInfoReleaseMeasures
 import CnLaw.Generated.Economic.GovernmentProcurementQueryComplaintMeasures
 import CnLaw.Generated.Economic.GovernmentProcurementRegulation

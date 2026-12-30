@@ -2189,6 +2189,23 @@
       "parenthesis_issues": 0
     },
     {
+      "id": "government_procurement_framework_measures",
+      "title_zh": "政府采购框架协议采购方式管理暂行办法",
+      "norm_level": "departmentalRule",
+      "china_law_path": "",
+      "articles": 52,
+      "paragraphs": 93,
+      "items": 84,
+      "open_texture_articles": 17,
+      "open_texture_breakdown": {
+        "indeterminateStandard": 2,
+        "discretionaryMay": 13,
+        "reasonableScope": 2,
+        "severityThreshold": 1
+      },
+      "parenthesis_issues": 0
+    },
+    {
       "id": "government_procurement_info_release_measures",
       "title_zh": "政府采购信息发布管理办法",
       "norm_level": "departmentalRule",
@@ -2360,15 +2377,15 @@
     }
   ],
   "totals": {
-    "corpora_count": 151,
-    "articles": 5994,
+    "corpora_count": 152,
+    "articles": 6046,
     "unnumbered_sections": 10,
-    "paragraphs": 9042,
-    "items": 3330,
-    "open_texture_articles": 2061,
+    "paragraphs": 9135,
+    "items": 3414,
+    "open_texture_articles": 2078,
     "open_texture_unnumbered_sections": 4,
-    "resolved_refs": 1463,
-    "in_scope_resolved_refs": 1463,
+    "resolved_refs": 1476,
+    "in_scope_resolved_refs": 1476,
     "located_historical_refs": 1,
     "external_refs": 1,
     "unresolved_refs": 1,

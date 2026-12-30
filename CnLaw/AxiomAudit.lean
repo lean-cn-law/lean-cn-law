@@ -873,6 +873,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Generated.government_procurement_bidding_measures_numbering_ok
 #print axioms CnLaw.Generated.government_procurement_expert_measures_increasing_ok
 #print axioms CnLaw.Generated.government_procurement_expert_measures_numbering_ok
+#print axioms CnLaw.Generated.government_procurement_framework_measures_increasing_ok
+#print axioms CnLaw.Generated.government_procurement_framework_measures_numbering_ok
 #print axioms CnLaw.Generated.government_procurement_info_release_measures_increasing_ok
 #print axioms CnLaw.Generated.government_procurement_info_release_measures_numbering_ok
 #print axioms CnLaw.Generated.government_procurement_query_complaint_measures_increasing_ok
