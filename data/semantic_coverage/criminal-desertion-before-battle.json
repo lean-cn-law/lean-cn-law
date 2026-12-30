@@ -1,0 +1,7 @@
+[
+  {"law_id": "cn_08_001", "article": "424", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.DesertionBeforeBattleCrime", "theorem": "CnLaw.Semantics.CriminalDesertionBeforeBattle.art424_elements_iff"},
+  {"law_id": "cn_08_001", "article": "424", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.DesertionBeforeBattleCrime", "theorem": "CnLaw.Semantics.CriminalDesertionBeforeBattle.art424_tiers_iff"},
+  {"law_id": "cn_08_001", "article": "424", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.DesertionBeforeBattleCrime", "theorem": "CnLaw.Semantics.CriminalDesertionBeforeBattle.art424_basic_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "424", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.DesertionBeforeBattleCrime", "theorem": "CnLaw.Semantics.CriminalDesertionBeforeBattle.art424_serious_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "424", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.DesertionBeforeBattleCrime", "theorem": "CnLaw.Semantics.CriminalDesertionBeforeBattle.art424_major_loss_fixed_term_bounds_iff"}
+]
