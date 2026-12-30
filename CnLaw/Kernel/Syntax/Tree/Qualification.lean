@@ -1273,8 +1273,12 @@ theorem AscribedAction.conclusion_status {name : Lean.Name} (a : AscribedAction 
       .ok (d.evaluate force facts == .established) := by
   unfold AscribedAction.conclusion
   rw [h]
-  cases status : d.evaluate force facts <;>
-    simp [RulePair.Rule.conclusion, RulePair.Rule.activeStatus, status, FactStatus.not, FactStatus.and] <;> rfl
+  change (Except.ok ((match (d.evaluate force facts).and .established with
+    | .established => (Except.ok a.position : Except FactStatus (Position s))
+    | status => .error status).toOption.isSome) : Except Failure Bool) =
+      .ok (d.evaluate force facts == .established)
+  rw [FactStatus.and_established]
+  cases d.evaluate force facts <;> rfl
 
 
 /-- Shared holder and any recognized source circumstances, with no invented
