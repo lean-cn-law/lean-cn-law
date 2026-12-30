@@ -996,12 +996,8 @@ def Cursor.positiveReferent [DecidableEq E] (reference : Cursor s) :
   let nominal ← antecedent.nominalSelections
   unless !nominal.isEmpty do throw .missingEvidence
   let members ← nominal.mapM fun member => do
-    let reference ← member.head.objectReference
+    let reference ← member.head.antecedentReference
     if reference == .unidentified then throw .missingEvidence
-    let values ← member.head.semanticPayloads
-    unless values.all (fun v => match v.meaning with
-      | some (.referentConstraint _) => false
-      | _ => true) do throw .wrongSource
     return (member.head,reference)
   unless (members.map (·.1.id)).Nodup do throw .conflict
   return ⟨reference,antecedent,nominal,members⟩

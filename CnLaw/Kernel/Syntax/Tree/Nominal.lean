@@ -51,12 +51,14 @@ def reconcileReferencePayload (canonical localValue : SourcePayloadBinding) :
   | _, _, _, _ => throw .conflict
 
 private def Cursor.objectReferenceUsing (c : Cursor s)
-    (accept : SourcePayloadBinding → Bool) : Except Failure ObjectRef := do
+    (accept : SourcePayloadBinding → Bool)
+    (reject : SourcePayloadBinding → Bool := fun _ => false) : Except Failure ObjectRef := do
   let terms := c.node.row.grammar.references.filterMap fun link =>
     match link with | .exported term => some term | _ => none
   let localValues ← if !terms.isEmpty && c.node.row.value.isNone &&
       !c.node.row.grammar.references.any (fun link => match link with
         | .alias .. => true | _ => false) then pure [] else c.semanticPayloads
+  unless !localValues.any reject do throw .wrongSource
   let identityBearing := fun (v : SourcePayloadBinding) =>
     accept v && (v.identity.isSome || v.referent.isSome)
   let values ← match terms with
@@ -64,6 +66,7 @@ private def Cursor.objectReferenceUsing (c : Cursor s)
     | [term] => do
       let source ← c.resolve term
       let original ← source.origin.semanticPayloads
+      unless !original.any reject do throw .wrongSource
       let candidates := original.filter identityBearing
       let [canonical] := candidates | throw (if candidates.isEmpty then .missingEvidence else .conflict)
       match localValues.filter identityBearing with
@@ -76,7 +79,16 @@ private def Cursor.objectReferenceUsing (c : Cursor s)
   payloadReference value
 
 def Cursor.objectReference (c : Cursor s) : Except Failure ObjectRef :=
-  c.objectReferenceUsing fun _ => true
+  c.objectReferenceUsing (fun _ => true)
+
+/-- A positive antecedent may be an ordinary cited object or category. Read
+the actual local payload and the verified exported origin exactly once;
+neither may itself carry a referential constraint. A pure citation need
+not pretend to declare a local object identity. -/
+def Cursor.antecedentReference (c : Cursor s) : Except Failure ObjectRef :=
+  c.objectReferenceUsing (fun _ => true) (fun value => match value.meaning with
+    | some (.referentConstraint _) => true
+    | _ => false)
 
 /-- A lexical action is a unique plain identity, not a separately typed
 normative position on the same source occurrence. Multiple plain

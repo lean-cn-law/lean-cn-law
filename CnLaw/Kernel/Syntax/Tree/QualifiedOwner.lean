@@ -1,9 +1,35 @@
 import CnLaw.Kernel.Syntax.Tree.Qualification
+import CnLaw.Kernel.Syntax.Tree.Relation
 import CnLaw.Kernel.Entity.RelationEvidence
 
 namespace CnLaw.Syntax.Static
 open CnLaw.Organization CnLaw.Objects
 variable {E T : Type} [DecidableEq E] {db : Registry E} {k : ProvisionId} {s : Selected db k}
+
+/-- An exact typed member retains its source occurrence and all existing
+nominal/relative qualifications. The query does not establish that a
+particular real person/institution belongs to a class or qualifies. -/
+structure QualifiedDirectedSource (s : Selected db k) where
+  private mk ::
+  source : DirectedSource s
+  actor : PreparedNominalMember s ObjectRef
+  recipients : List (PreparedNominalMember s ObjectRef)
+  target : Option (PreparedNominalMember s ObjectRef)
+
+def DirectedSource.qualified [DecidableEq E] (source : DirectedSource s) :
+    Except Failure (QualifiedDirectedSource s) := do
+  let [actor] ← source.subject.nominalGroupReferenceQualifications | throw .conflict
+  unless actor.head.identity != .unidentified do throw .missingEvidence
+  let recipients ← source.recipients.nominalGroupReferenceQualifications
+  unless !recipients.isEmpty &&
+      (recipients.map (·.head.occurrence)).Nodup &&
+      recipients.all (fun member => member.head.identity != .unidentified) do throw .conflict
+  let target ← source.target.mapM fun node => do
+    unless node.node.row.grammar.dependency == some .obj do throw .wrongSource
+    let [one] ← node.nominalGroupReferenceQualifications | throw .conflict
+    unless one.head.identity != .unidentified do throw .missingEvidence
+    return one
+  return ⟨source,actor,recipients,target⟩
 
 /-- The actual local relation of the issuer to the superior is a nominal
 qualification or a relative verb, never inferred from its category. -/

@@ -1716,6 +1716,10 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«106-LocalExecutive
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«107-LocalAdministration»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«108-LocalGovernmentDirection»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«112-AutonomousOrganComposition»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«123-SupervisoryIdentity»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«124-SupervisoryOrganization»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«125-SupervisoryLeadership»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«126-SupervisoryAccountability»
 import CnLaw.Semantics.Constitution.«4-NationalSymbolsAndCapital».«141-NationalFlagAndAnthem»
 import CnLaw.Semantics.Constitution.«4-NationalSymbolsAndCapital».«142-NationalEmblem»
 import CnLaw.Semantics.Constitution.«4-NationalSymbolsAndCapital».«143-Capital»

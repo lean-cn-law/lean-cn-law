@@ -299,8 +299,21 @@ structure DirectedAction (s : Selected db key) where
   object : Option ObjectId
   during : Option (EventScope s)
 
-private def directed [DecidableEq E] (verb subject modal : Cursor s) (target : Option (Cursor s))
-    (shared : List (Cursor s)) : Except Failure (DirectedAction s) := do
+/-- One actual directed predicate scope. The source frame is shared by the
+concrete compatibility projection and category-aware qualified members.
+A recipient is a marked oblique, never guessed from a target or spelling. -/
+structure DirectedSource (s : Selected db key) where
+  private mk ::
+  predicate : Cursor s
+  addressee : Cursor s
+  kind : NKind
+  subject : Cursor s
+  recipients : Cursor s
+  target : Option (Cursor s)
+  during : Option (EventScope s)
+
+private def prepareDirectedSource [DecidableEq E] (verb subject modal : Cursor s) (target : Option (Cursor s))
+    (shared : List (Cursor s)) : Except Failure (DirectedSource s) := do
   let some kind := modal.modality | throw .missingField
   unless modal.normativeOperator do throw .wrongSource
   let some host := verb.parent? | throw .invalidTree
@@ -323,6 +336,35 @@ private def directed [DecidableEq E] (verb subject modal : Cursor s) (target : O
   let [phrase] := obliques | throw .missingField
   let some (prep,group) := phrase.adposition .obl | throw .wrongSource
   unless prep.binding.bind (·.meaning) == some (.participantRole .recipient) do throw .wrongSource
+  let during ← match others with
+    | [] => pure none
+    | [time] => some <$> eventScope time
+    | _ => throw .conflict
+  return ⟨verb,phrase,kind,subject,group,target,during⟩
+
+/-- Reuse the already selected predicate frame, including actual modal,
+recipient marker and distribution, rather than searching another syntax tree. -/
+def PredicateContent.directedSource [DecidableEq E] (p : PredicateContent s) :
+    Except Failure (DirectedSource s) := do
+  let some subject := p.subject | throw .missingEvidence
+  let some modal := p.modal | throw .missingField
+  prepareDirectedSource p.predicate subject modal p.object p.distributed
+
+def Activity.directedSource [DecidableEq E] (a : Activity s) : Except Failure (DirectedSource s) :=
+  prepareDirectedSource a.predicate a.subject a.modal none a.distributed
+
+def Predication.directedSource [DecidableEq E] (a : Predication s) : Except Failure (DirectedSource s) := do
+  let some modal := a.modal | throw .missingField
+  prepareDirectedSource a.predicate a.subject modal (some a.object) a.distributed
+
+/-- The old concrete projection remains deliberately strict. It does not
+silently convert a category, a qualified recipient or a grouped direct
+object to a concrete legal relationship. -/
+def DirectedSource.concrete [DecidableEq E] (source : DirectedSource s) :
+    Except Failure (DirectedAction s) := do
+  let group := source.recipients
+  let subject := source.subject
+  let target := source.target
   let members ← match group.coordination with
     | some g => pure g.members
     | none => do
@@ -332,10 +374,6 @@ private def directed [DecidableEq E] (verb subject modal : Cursor s) (target : O
     unless member.node.children.isEmpty do throw .wrongSource
     member.objectId
   if recipients.isEmpty || recipients.eraseDups != recipients then throw .conflict
-  let during ← match others with
-    | [] => pure none
-    | [time] => some <$> eventScope time
-    | _ => throw .conflict
   let actor ← subject.nominalHead
   let owner ← subject.nominalOwner
   let some children := subject.children | throw .invalidTree
@@ -346,21 +384,16 @@ private def directed [DecidableEq E] (verb subject modal : Cursor s) (target : O
     | some t => do
       unless t.node.children.isEmpty && t.node.row.grammar.dependency == some .obj do throw .wrongSource
       some <$> t.objectId
-  return ⟨verb,phrase,kind,← actor.objectId,owner,← verb.objectId,recipients,object,during⟩
+  return ⟨source.predicate,source.addressee,source.kind,← actor.objectId,owner,← source.predicate.objectId,recipients,object,source.during⟩
 
-/-- Reuse the already selected content frame in display or interactive queries;
-no second predicate-path traversal or independent directed-action interpretation. -/
-def PredicateContent.directedAction [DecidableEq E] (p : PredicateContent s) : Except Failure (DirectedAction s) := do
-  let some subject := p.subject | throw .missingEvidence
-  let some modal := p.modal | throw .missingField
-  directed p.predicate subject modal p.object p.distributed
+def PredicateContent.directedAction [DecidableEq E] (p : PredicateContent s) : Except Failure (DirectedAction s) :=
+  p.directedSource >>= DirectedSource.concrete
 
 def Activity.directedAction [DecidableEq E] (a : Activity s) : Except Failure (DirectedAction s) :=
-  directed a.predicate a.subject a.modal none a.distributed
+  a.directedSource >>= DirectedSource.concrete
 
-def Predication.directedAction [DecidableEq E] (a : Predication s) : Except Failure (DirectedAction s) := do
-  let some modal := a.modal | throw .missingField
-  directed a.predicate a.subject modal (some a.object) a.distributed
+def Predication.directedAction [DecidableEq E] (a : Predication s) : Except Failure (DirectedAction s) :=
+  a.directedSource >>= DirectedSource.concrete
 
 /-- An activity during an event needs independent evidence of that event
 for the same matter. A positive observation is not proof of applicability. -/
