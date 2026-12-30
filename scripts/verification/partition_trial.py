@@ -32,56 +32,51 @@ def identity():
             'package_identity':pkg.identity(ROOT),'runtime':{f.relative_to(prefix).as_posix():digest(f) for f in runtime},
             'version':sp.check_output(['lean','--version'],cwd=ROOT).decode().strip(),
             'image':(env['ImageOS']+'@'+env['ImageVersion']),'machine':platform.machine()}
-def available_memory():
-    values=[]
-    try:
-        values.append(int(next(x.split()[1] for x in P('/proc/meminfo').read_text().splitlines()
-                               if x.startswith('MemAvailable:')))*1024)
-        root=P('/sys/fs/cgroup')
-        member=next(x.split(':',2)[2] for x in P('/proc/self/cgroup').read_text().splitlines() if x.startswith('0::'))
-        leaf=root/member.lstrip('/')
-        for folder in (leaf,*leaf.parents):
-            if folder!=root and root not in folder.parents:break
-            if not (folder/'memory.max').is_file():continue
-            maximum=(folder/'memory.max').read_text().strip()
-            if maximum!='max':values.append(max(0,int(maximum)-int((folder/'memory.current').read_text())))
-    except (OSError,ValueError,StopIteration):pass
-    return min(values) if values else None
+from verification.ci_build_resources import run_command, recover_batch, wait_admission, verify_stock
 
-def run(args, *, log=None):
-    started=time.monotonic();avail=available_memory()
-    if avail is not None and avail<2*2**30:raise RuntimeError('partition memory admission failed')
-    threads=1 if avail is None else max(1,min(4,avail//(3*2**30)))
-    minimum=avail
-    # Use GNU timeout's process-group signal forwarding; do not leave
-    # an orphaned ordinary Lean/Lake compilation on timeout or low memory.
-    proc=sp.Popen(['timeout','--kill-after=30s','40m',*args],cwd=ROOT,stdout=log,stderr=sp.STDOUT,
-                 env=dict(os.environ,LEAN_NUM_THREADS=str(threads)))
-    while proc.poll() is None:
-        now=available_memory()
-        if now is not None:minimum=now if minimum is None else min(minimum,now)
-        if (now is not None and now<2**30) or time.monotonic()-started>2450:
-            proc.terminate()
-            try:proc.wait(timeout=35)
-            except sp.TimeoutExpired:proc.kill();proc.wait()
-            raise RuntimeError('partition hard memory/timeout guard')
-        time.sleep(.5)
-    print('Partition actual',args[0:3],len(args),proc.returncode,round(time.monotonic()-started,3),
-          'threads',threads,'min_free_bytes',minimum,flush=True)
-    if proc.returncode:raise RuntimeError(f'Lake command failed {proc.returncode}')
-def batches(modules):
-    # direct argv, not a single shell string: bounded byte budget.
+def run(args, *, label="build", threads=1, allow_stale=False):
+    return run_command(args,ROOT,label=label,threads=threads,allow_stale=allow_stale)
+
+def batches(modules, *, limit=48):
     row=[];used=0
     for m in modules:
         if not valid_module_name(m):raise ValueError('noncanonical module '+m)
         target='+'+m+':olean';size=len(target.encode())+1
-        if row and used+size>65536:yield row;row=[];used=0
+        if row and (used+size>65536 or len(row)>=limit):
+            yield row;row=[];used=0
         row.append(target);used+=size
     if row:yield row
-def build(modules, *, stock=False, label='build'):
+
+def ordered_modules(modules,plan):
+    # Real native graph: dependencies within this owner precede its consumers.
+    selected=set(modules);done=set();order=[]
+    def visit(m):
+        if m in done:return
+        done.add(m)
+        for d in sorted(set(plan['graph'][m])&selected):visit(d)
+        order.append(m)
+    for m in sorted(selected):visit(m)
+    return order
+
+def build(modules, *, stock=False, label='build', maximum_threads=2, limit=48):
     if not modules:return
-    for row in batches(modules):
-        run(['lake',*(['--no-build'] if stock else []),'--no-cache','build',*row])
+    if stock:
+        # Final stock validation remains mandatory and ordinary. A genuine
+        # nonzero status is fatal, not a cache miss hidden by a retry.
+        for row in batches(modules,limit=2000):
+            verify_stock(row,lambda targets:run(['lake','--no-build','--no-cache','build',*targets],
+                label=label+'-stock',threads=1))
+        return
+    threads=maximum_threads;deadline=time.monotonic()+40*60
+    def execute(row,cap,check):
+        if check:
+            return run(['lake','--no-build','--no-cache','--rehash','build',*row],
+                       label=label+'-resume-check',threads=1,allow_stale=True)
+        return run(['lake','--no-cache','build',*row],label=label,threads=cap)
+    for row in batches(modules,limit=limit):
+        wait_admission()
+        threads=recover_batch(row,threads,execute,deadline=deadline)
+
 def resolve_packages():
     # Same actual Lake package-loader precondition as package_artifact_cache.
     run(['lake','env','lean','--version'])
@@ -230,12 +225,21 @@ def main():
     stage=P(tempfile.mkdtemp(prefix='partition-',dir=ROOT/'.lake'))
     if a.phase=='common':
         out,=a.paths;plan=discover();validate_plan(plan);external=package_targets(plan)
-        build(sorted(set(external)|set(plan['groups']['common'])))
+        print('Partition discovered actual plan',json.dumps({
+            'targets':len(plan['targets']),'project':len(plan['graph']),
+            'groups':{k:len(v) for k,v in plan['groups'].items()},
+            'external_direct':len(plan['external']),'package_targets':len(external)}),flush=True)
+        build(external,label='package-dependencies',maximum_threads=3,limit=12)
+        build(external,stock=True,label='package-dependencies')
+        build(ordered_modules(plan['groups']['common'],plan),
+              label='shared-project',maximum_threads=2,limit=48)
         build(sorted(set(external)|set(plan['groups']['common'])),stock=True)
         files=project_rows(plan['groups']['common'])
         modules=pkg.query_modules(ROOT,external+plan['groups']['common'])|{source_path_for_module(m).with_suffix('').as_posix() for m in external}
+        print('Partition package closure candidates',len(modules),flush=True)
         snapshot=stage/'packages';count=pkg.save_snapshot(ROOT,snapshot,modules)
         if count==0:raise ValueError('no verified reusable package artifacts')
+        print('Partition verified package artifact count',count,flush=True)
         files.update({'packages/'+q.relative_to(snapshot).as_posix():q for q in snapshot.rglob('*') if q.is_file()})
         packet(out,ident,'common',plan,files)
         try:read_packet(out,{**ident,'tree':'incorrect-source-control'},'common',stage/'negative')
@@ -247,7 +251,7 @@ def main():
         incoming,out=a.paths;rec=read_packet(incoming,ident,'common',stage);plan=rec['plan']
         install_packages(stage,rec);install_projects(stage,rec)
         build(sorted(set(package_targets(plan))|set(plan['groups']['common'])),stock=True)
-        build(plan['groups'][a.phase]);build(plan['groups'][a.phase],stock=True)
+        build(ordered_modules(plan['groups'][a.phase],plan),label=a.phase+'-project',maximum_threads=2,limit=48);build(plan['groups'][a.phase],stock=True,label=a.phase)
         # A shared artifact may not be rebuilt or changed after validation.
         shared=project_rows(plan['groups']['common'])
         expected={q:v['sha'] for q,v in rec['files'].items() if q.startswith('project/')}
