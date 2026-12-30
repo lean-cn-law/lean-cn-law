@@ -46,7 +46,7 @@ def exercise (root : Cursor s) (kind : NKind) : Option Norm := do
     organ.identity == some ⟨"cn.constitution.statePowerOrgan"⟩ && copula.modality == some .definition &&
     (← allLevels.binding).meaning == some (.quantifier .universal) &&
     level.identity == some ⟨"cn.constitution.art2.organLevel"⟩ &&
-    (← national.binding).referent == some (.object ⟨"cn-npc"⟩) &&
+    national.objectReference.toOption == some (.object ⟨"cn-npc"⟩) &&
     (← localBody.binding).referent == some (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.local_people_congress"⟩))
   return {kind, who := objects.spelling, what := act.spelling ++ target.spelling, quote := s.record.site.source.quotation}
 

@@ -284,24 +284,24 @@ formalized_article article67
               | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜国务院、中央军事委员会、最高人民法院和最高人民检察院的
                 | NOUN  -- AI 层级原文：名词短语｜国务院、中央军事委员会、最高人民法院和最高人民检察院
                   | PROPN "国务院" =>
-                      model premierInstitution : CnLaw.Objects.ObjectRef := (.object CnLaw.Semantics.Constitution.StateInstitution.powers.premierInstitution) =>
+                      model premierInstitution : CnLaw.Objects.ObjectId := CnLaw.Semantics.Constitution.StateInstitution.powers.premierInstitution =>
                         { explanation := "此处明指国务院这一机关。" }
                   | PUNCT "、"
                   | PROPN "中央军事委员会" .conj =>
-                      model militaryChairInstitution : CnLaw.Objects.ObjectRef := (.object CnLaw.Semantics.Constitution.StateInstitution.powers.militaryChairInstitution) =>
+                      model militaryChairInstitution : CnLaw.Objects.ObjectId := CnLaw.Semantics.Constitution.StateInstitution.powers.militaryChairInstitution =>
                         { explanation := "此处明指中央军事委员会这一机关。" }
                   | PUNCT "、"
                   | PROPN "国家监察委员会" .conj retained_from .amended2018 =>
-                      model directorInstitution : CnLaw.Objects.ObjectRef := (.object CnLaw.Semantics.Constitution.StateInstitution.powers.directorInstitution) =>
+                      model directorInstitution : CnLaw.Objects.ObjectId := CnLaw.Semantics.Constitution.StateInstitution.powers.directorInstitution =>
                         { explanation := "此处明指国家监察委员会这一机关。" }
                   | PUNCT "、" retained_from .amended2018
                   | PROPN "最高人民法院" .conj =>
-                      model courtInstitution : CnLaw.Objects.ObjectRef := (.object CnLaw.Semantics.Constitution.StateInstitution.powers.courtInstitution) =>
+                      model courtInstitution : CnLaw.Objects.ObjectId := CnLaw.Semantics.Constitution.StateInstitution.powers.courtInstitution =>
                         { explanation := "此处明指最高人民法院这一机关。" }
                   | CCONJ "和"
                     , { explanation := "继续列举职务监督所涉及的机关。" }
                   | PROPN "最高人民检察院" .conj =>
-                      model procuratorInstitution : CnLaw.Objects.ObjectRef := (.object CnLaw.Semantics.Constitution.StateInstitution.powers.procuratorInstitution) =>
+                      model procuratorInstitution : CnLaw.Objects.ObjectId := CnLaw.Semantics.Constitution.StateInstitution.powers.procuratorInstitution =>
                         { explanation := "此处明指最高人民检察院这一机关。" }
                 | PART "的"
                   , { explanation := "所列机关共同限定工作。" }

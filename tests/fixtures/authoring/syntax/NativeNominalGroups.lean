@@ -1546,3 +1546,32 @@ private def check (e : Edition) : Bool := (show Option Bool from do
   ).getD false
 #guard articleOrdinals.editions.all check
 end NativeQualifiedProvisionMembers
+
+namespace ExplicitCategoryReference
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects
+private def k : ObjectId := ⟨"fixture.kind"⟩
+private def other : ObjectId := ⟨"fixture.other"⟩
+private def system : ObjectId := ⟨"fixture.system"⟩
+private def otherSystem : ObjectId := ⟨"fixture.other-system"⟩
+private def identityOnly : SourcePayloadBinding := ⟨none,some k,none,none⟩
+private def concrete : SourcePayloadBinding := ⟨none,none,some (.object k),none⟩
+private def category : SourcePayloadBinding := ⟨none,none,some (.category system k),none⟩
+private def wrongKind : SourcePayloadBinding := ⟨none,none,some (.category system other),none⟩
+private def wrongSystem : SourcePayloadBinding := ⟨none,none,some (.category otherSystem k),none⟩
+private def typedNorm : SourcePayloadBinding := ⟨none,some k,none,some (.modality .right)⟩
+-- The local category is explicit, not computed from the source key.
+#guard (reconcileReferencePayload identityOnly category).toOption == some category
+#guard (reconcileReferencePayload identityOnly identityOnly).toOption == some identityOnly
+#guard (reconcileReferencePayload identityOnly wrongKind).toOption.isNone
+-- An explicit concrete referent must never acquire a category from a citation.
+#guard (reconcileReferencePayload concrete category).toOption.isNone
+#guard (reconcileReferencePayload typedNorm category).toOption.isNone
+-- A previously typed category keeps its entire reference, including system.
+#guard (reconcileReferencePayload category category).toOption == some category
+#guard (reconcileReferencePayload category wrongSystem).toOption.isNone
+#guard (reconcileReferencePayload category concrete).toOption.isNone
+-- A plain key carries no system claim. Only the local typed source asserts
+-- it; another explicitly authored system is distinct, never silently merged.
+#guard (reconcileReferencePayload identityOnly wrongSystem).toOption == some wrongSystem
+#guard wrongSystem.referent != category.referent
+end ExplicitCategoryReference

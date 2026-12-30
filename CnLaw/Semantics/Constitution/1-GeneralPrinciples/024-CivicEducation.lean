@@ -69,6 +69,7 @@ formalized_article article24
           { explanation := "第二组途径共同受城乡群众范围限定。" }
       | VERB .xcomp  -- AI 层级原文：动词短语｜在城乡不同范围的群众中制定和执行各种守则、公约
         | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜在城乡不同范围的群众中
+          , { description := "群众范围共同限定制定和执行。", adjunctDistribution := .distributive }
           | ADP "在",
               { explanation := "与中共同限定制定和执行的范围。" }
           | NOUN .obl  -- AI 层级原文：名词短语｜城乡不同范围的群众
@@ -99,7 +100,7 @@ formalized_article article24
         | NOUN .obj  -- AI 层级原文：名词短语｜各种守则、公约
           | DET "各种" .det => model instrumentScope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
               { explanation := "逐类考察守则、公约，不限定数量。" }
-          | NOUN  -- AI 层级原文：名词短语｜守则、公约
+          | NOUN .any  -- AI 层级原文：名词短语｜守则、公约
             | NOUN "守则" =>
                 model codes : ObjectId := ⟨"cn.constitution.art24.codes"⟩ =>
                     { explanation := "规范对象之一，不从此授予罚则权限。" }
@@ -144,10 +145,10 @@ formalized_article article24
             model advocate : ObjectId := ⟨"cn.constitution.art24.advocateCoreValues"⟩ =>
               { explanation := "2018 年新加的行为，不替换各版共有的提倡公德。" }
         | NOUN .obj export_term coreValuesTerm  -- AI 层级原文：名词短语｜社会主义核心价值观
-          | NOUN "社会主义" =>
+          | NOUN "社会主义" .compound =>
               model valuesIdeology := stateNature.ideology =>
                 { explanation := "限定本句所倡导的价值观。" }
-          | ADJ "核心" =>
+          | ADJ "核心" .amod =>
               model coreCharacter : ObjectId := ⟨"cn.constitution.art24.coreCharacter"⟩ =>
                 { explanation := "限定价值观的层级，不指代整款其余教育活动。" }
           | NOUN "价值观" =>
@@ -165,7 +166,7 @@ formalized_article article24
                 | VERB "爱" =>
                     model loveCountry : ObjectId := ⟨"cn.constitution.art24.civicCare"⟩ =>
                       { explanation := "本支公德的行为，指向祖国。" }
-                | NOUN "祖国" =>
+                | NOUN "祖国" .obj =>
                     model homeland : ObjectId := ⟨"cn.constitution.art24.homeland"⟩ =>
                       { explanation := "独立的公德指向。" }
               | PUNCT "、"
@@ -173,20 +174,19 @@ formalized_article article24
                 | VERB "爱" =>
                     model lovePeople := civicAdvocacy.loveCountry =>
                       { explanation := "相同词仍须记录本处的对象人民。" }
-                | NOUN "人民" =>
-                    use_term popularSovereignty.peopleTerm =>
-                      model peopleCareTarget : ObjectId := ⟨"cn.constitution.art24.peopleCareTarget"⟩ =>
-                          { explanation := "本支以人民为公德的对象。" }
+                | NOUN "人民" .obj =>
+                    use_term popularSovereignty.peopleTerm as peopleCareTarget =>
+                      { explanation := "本支以人民为公德的对象。" }
               | PUNCT "、"
               | VERB .conj  -- AI 层级原文：动词短语｜爱劳动
                 | VERB "爱" => model loveWork := civicAdvocacy.loveCountry => { explanation := "作用于本支的劳动。" }
-                | NOUN "劳动" =>
+                | NOUN "劳动" .obj =>
                     model labor : ObjectId := ⟨"cn.constitution.art24.labor"⟩ =>
                       { explanation := "独立于爱科学的对象。" }
               | PUNCT "、"
               | VERB .conj  -- AI 层级原文：动词短语｜爱科学
                 | VERB "爱" => model loveScience := civicAdvocacy.loveCountry => { explanation := "作用于本支的科学。" }
-                | NOUN "科学" =>
+                | NOUN "科学" .obj =>
                     model science : ObjectId := ⟨"cn.constitution.art24.science"⟩ =>
                       { explanation := "本处是提倡爱科学，不是奖励研究成果。" }
               | PUNCT "、"
@@ -194,7 +194,7 @@ formalized_article article24
                 | VERB "爱" =>
                     model loveSocialism := civicAdvocacy.loveCountry =>
                       { explanation := "作用于本支的社会主义。" }
-                | NOUN "社会主义" => model socialism := stateNature.ideology => { explanation := "第五项公德的对象。" }
+                | NOUN "社会主义" .obj => model socialism := stateNature.ideology => { explanation := "第五项公德的对象。" }
             | PART "的" ,
                   { explanation := "限定提倡公德的五个方向。" }
           | NOUN "公德" =>
@@ -216,7 +216,7 @@ formalized_article article24
             model publicEducation : ObjectId := ⟨"cn.constitution.art24.publicEducation"⟩ =>
                 { explanation := "在人民中开展本组教育内容。" }
         | NOUN .obj  -- AI 层级原文：名词短语｜爱国主义、集体主义和国际主义、共产主义的教育
-          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜爱国主义、集体主义和国际主义、共产主义的
+          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜爱国主义、集体主义和国际主义、共产主义的
             | NOUN as publicTopics
               -- AI 层级原文：名词短语｜爱国主义、集体主义和国际主义、共产主义
               | NOUN "爱国主义" =>
@@ -246,10 +246,10 @@ formalized_article article24
             model materialistEducation : ObjectId := ⟨"cn.constitution.art24.materialistEducation"⟩ =>
                 { explanation := "另一组教育，不把思想政策当作处罚依据。" }
         | NOUN .obj  -- AI 层级原文：名词短语｜辩证唯物主义和历史唯物主义的教育
-          | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜辩证唯物主义和历史唯物主义的
+          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜辩证唯物主义和历史唯物主义的
             | NOUN as doctrines  -- AI 层级原文：名词短语｜辩证唯物主义和历史唯物主义
               | NOUN  -- AI 层级原文：名词短语｜辩证唯物主义
-                | ADJ "辩证" =>
+                | ADJ "辩证" .amod =>
                     model dialecticalAspect : ObjectId := ⟨"cn.constitution.art24.dialecticalAspect"⟩ =>
                       { explanation := "限定第一种唯物主义教育内容。" }
                 | NOUN "唯物主义" =>
@@ -258,7 +258,7 @@ formalized_article article24
               | CCONJ "和" ,
                     { explanation := "两类唯物主义各自作为教育内容。" }
               | NOUN .conj  -- AI 层级原文：名词短语｜历史唯物主义
-                | NOUN "历史" =>
+                | NOUN "历史" .compound =>
                     model historicalAspect : ObjectId := ⟨"cn.constitution.art24.historicalAspect"⟩ =>
                       { explanation := "限定另一种内容。" }
                 | NOUN "唯物主义" =>
@@ -275,7 +275,7 @@ formalized_article article24
             model opposition : NKind := .purpose =>
               { explanation := "政策性反对不等于具体禁止某个人做某事，也不产生处罚依据。" }
         | NOUN .obj  -- AI 层级原文：名词短语｜资本主义的、封建主义的和其他的腐朽思想
-          | NOUN .adjunction as objectionKinds  -- AI 层级原文：名词短语·修饰｜资本主义的、封建主义的和其他的
+          | NOUN .adjunction .nmod as objectionKinds  -- AI 层级原文：名词短语·修饰｜资本主义的、封建主义的和其他的
             | NOUN  -- AI 层级原文：名词短语｜资本主义的
               | NOUN "资本主义" =>
                   model capitalist : ObjectId := ⟨"cn.constitution.art24.capitalistThoughtAspect"⟩ =>
@@ -293,7 +293,7 @@ formalized_article article24
                   model remainingThought : ObjectId := ⟨"cn.constitution.art24.otherThoughtAspect"⟩ =>
                     { explanation := "开放的其他类别，仍受腐朽一词限定。" }
               | PART "的", { explanation := "限定其他思想。" }
-          | ADJ "腐朽" =>
+          | ADJ "腐朽" .amod =>
               model corrupt : ObjectId := ⟨"cn.constitution.art24.corruptCharacter"⟩ =>
                 { explanation := "同时限定列举内容，不能按标签自动判定。" }
           | NOUN "思想" =>
@@ -304,296 +304,359 @@ formalized_article article24
 end CnLaw.Semantics.Constitution.CivicEducation
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem»
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
-import CnLaw.Kernel.Syntax.Query.SourceQueries.EffectCases
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«024-CivicEducation»
+import CnLaw.Kernel.Syntax.Tree.Qualification
 
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.LegalModel CnLaw.Semantics.Constitution
+open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.LegalModel
+open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests.Sources
 open CnLaw.Semantics.Constitution.CivicEducation
-
--- Case observations for actual semantic participants and facets;
--- no author-side mapping of source operands.
-open buildCivicCulture in
-private def context24 (state : FactStatus) (frame : SourcePredicateFrame)
-    (argument : SourceArgumentBinding) : FactStatus :=
-  match argument.role, argument.nominalFrames with
-  | .obl, [nominal] =>
-    if [enact,implement].contains (frame.predicate.getD strengthen) &&
-      nominal.head == participants &&
-      nominal.qualifiers == [localScope,urbanRural,scopeDiversity] then state
-    else .undetermined
-  | _, _ => .undetermined
-
-open buildCivicCulture in
-private def native24 (edition : Edition) (actor : ObjectId) (scope context : FactStatus)
-    (evidence : ObjectId → ObjectId → ObjectId → FactStatus)
-    (conduct : ObjectId → ObjectId → FactStatus) : Option (List InstrumentalPathwayReport) := do
-  let [source] := (article24.nativeSourcesAt edition).filter (fun src => src.reading.source.provision.paragraph == "1") | none
-  let facts : InstrumentalPathwaysCase := {
-    party := actor
-    scope := scope
-    governing := fun frame target =>
-      match frame.predicate with
-      | some action => FactStatus.all (target.qualifications.map (fun edge =>
-          evidence action target.head edge.modifier.value))
-      | none => .undetermined
-    context := fun frame argument _ => context24 context frame argument
-    performed := fun frame target =>
-      frame.predicate.map (fun action => conduct action target.head) |>.getD .undetermined
-    qualification := fun frame _ edge =>
-      frame.predicate.map (fun action => evidence action edge.governed.value edge.modifier.value) |>.getD .undetermined }
-  (source.instrumentalPathways facts).toOption
-
-open buildCivicCulture in
-private def educationRows24 (reports : List InstrumentalPathwayReport) : List (ObjectId × FactStatus) :=
-  (reports.filter (fun r => r.frame.predicate == some popularize)).flatMap fun report =>
-    report.targets.flatMap fun target =>
-      target.qualifications.filterMap fun observed =>
-        observed.member.value.map (fun key => (key,observed.status))
-
-open buildCivicCulture in
-private def communityRows24 (reports : List InstrumentalPathwayReport) :
-    List (ObjectId × ObjectId × FactStatus) :=
-  reports.flatMap fun report =>
-    match report.frame.predicate with
-    | some action => if [enact,implement].contains action then
-        report.targets.map (fun target => (action,target.target.head,target.observation)) else []
-    | none => []
-
-open buildCivicCulture in
-#guard (native24 .enacted1982 state .established .established (fun _ _ _ => .established)
-    (fun _ _ => .established)).any fun reports =>
-  (reports.find? (fun report => report.frame.predicate == some popularize)).any (fun report =>
-    report.targets.map (fun row => (row.target.head,row.target.qualifiers)) ==
-    [(idealEducation,[ideals]),(ethicsEducation,[ethics]),(culturalEducation,[culture]),
-      (sharedEducation,[discipline,legalEducation])])
-
-private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article24] article24).getD []
-#guard sentences.length == 12
-#guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
-#guard (sentences.filter (·.source.provision.paragraph == "1")).length == 6
-#guard (sentences.filter (·.source.provision.paragraph == "2")).length == 6
-
-private def civic := buildCivicCulture.model.expected
-#guard buildCivicCulture.modality == .duty
-open buildCivicCulture in
-#guard
-  let status := fun (context a b member : FactStatus) =>
-    (native24 .enacted1982 state .established context (fun _ _ _ => .established)
-      (fun action _ => member.and (if action == enact then a else if action == implement then b
-        else .undetermined))).map (fun rows => FactStatus.any ((communityRows24 rows).map (·.2.2)))
-  status .established .established .negated .established == some .established &&
-  status .established .negated .established .established == some .established &&
-  status .undetermined .established .established .established == some .undetermined
-
-#guard (civicAdvocacy.modelAt .amended2004).any (fun m => m.expected.2.1.isNone && m.expected.2.2.1 == .purpose)
-#guard (civicAdvocacy.modelAt .amended2018).any (fun m =>
-  m.expected.2.1 == some civicAdvocacy.coreValues && m.expected.2.2.1 == .purpose)
-
-open buildCivicCulture in
-#guard (native24 .enacted1982 state .established .established
-  (fun action _ key => if action == strengthen || key == discipline then .established else .undetermined)
-  (fun _ _ => .established)).any fun reports =>
-  educationRows24 reports ==
-    [(ideals,.undetermined),(ethics,.undetermined),(culture,.undetermined),
-      (discipline,.established),(legalEducation,.undetermined)]
-open buildCivicCulture in
-#guard (native24 .enacted1982 state .established .established (fun _ _ _ => .established)
-  (fun a o => if a == enact && o == conventions then .established else .undetermined)).any fun reports =>
-  (communityRows24 reports).filter (fun row => row.2.2 == .established) ==
-    [(enact,conventions,.established)]
-
-private def policies (e : Edition) :=
-  (civicAdvocacy.modelAt e).map fun m => m.expected.2.2.2.1 civicAdvocacy.state
-
-#guard (policies .amended2004).any (fun rows => !(rows.any (·.2 == civicAdvocacy.coreValues)))
-#guard (policies .amended2018).any (fun rows =>
-  rows.contains (.purpose, civicAdvocacy.coreValues) &&
-  rows.contains (.purpose, civicAdvocacy.corruptThought) &&
-  rows.all (fun row => row.1 != .prohibition && row.1 != .penalty))
-#guard (civicAdvocacy.modelAt .amended2018).any (fun m => m.expected.2.2.2.2.1 ==
-  [(civicAdvocacy.publicEducation, [civicAdvocacy.patriotism, civicAdvocacy.collectivism,
-    civicAdvocacy.internationalism, civicAdvocacy.communism]),
-   (civicAdvocacy.materialistEducation, [civicAdvocacy.dialectical, civicAdvocacy.historical])])
-
-#guard !(civicAdvocacy.termOccurrencesAt .amended2004).any (·.spelling == "社会主义核心价值观")
-#guard (civicAdvocacy.termOccurrencesAt .amended2018).any (fun e =>
-  e.declaresTerm && e.spelling == "社会主义核心价值观")
-
-private def eraseCoreValueModel (tree : ClauseTree ReviewTypeBinding) : ClauseTree ReviewTypeBinding :=
-  tree.fold fun label children =>
-    let changed := match label with
-      | .terminal cate token =>
-        if token.text == "价值观" then .terminal { cate with tokenLayout := .token, anchor := none } token
-        else label
-      | _ => label
-    RoseTree.node changed children
-#guard ((civicAdvocacy.retainedSyntax .amended2018).join).any fun tree =>
-  let bad := eraseCoreValueModel tree
-  (tree.components.map (·.text)) == (bad.components.map (·.text)) &&
-  (civicAdvocacy.retainedSource.evaluate .amended2018 bad).isNone
-
-open buildCivicCulture in
-#guard (native24 .enacted1982 state .established .established
-  (fun action school subject =>
-    if action == popularize && school == sharedEducation && subject == legalEducation then .undetermined
-    else .established) (fun _ _ => .established)).any fun reports =>
-  (educationRows24 reports).filter (·.2 == .undetermined) == [(legalEducation,.undetermined)]
-
-open buildCivicCulture in
-#guard (native24 .enacted1982 state .established .established
-  (fun _ _ _ => .established) (fun action kind =>
-    if action == implement && kind == conventions then .established else .negated)).any fun reports =>
-  (communityRows24 reports).filter (·.2.2 == .established) == [(implement,conventions,.established)]
-
-private def detailedCivic (edition : Edition) :=
-  (civicAdvocacy.modelAt edition).map fun m => m.expected.2.2.2.2.2 civicAdvocacy.state (fun action object property =>
-      if action == civicAdvocacy.advocate && object == civicAdvocacy.coreValues &&
-        [civicAdvocacy.coreCharacter, civicAdvocacy.valuesIdeology].contains property then .established
-      else if action == civicAdvocacy.corruptThought && object == civicAdvocacy.feudal &&
-        property == civicAdvocacy.corrupt then .undetermined else .negated)
-
-#guard (detailedCivic .amended2004).any
-  (fun all => !(all.any (fun row => row.2.1 == civicAdvocacy.coreValues)))
-#guard (detailedCivic .amended2018).any
-  (fun all => all.contains (.purpose, civicAdvocacy.coreValues, .established) &&
-    all.contains (.purpose, civicAdvocacy.feudal, .undetermined) &&
-    all.all (fun row => row.1 != .prohibition && row.1 != .penalty))
-
-private def unbindCivicWord (key : Lean.Name) (tree : ClauseTree ReviewTypeBinding) :
-    ClauseTree ReviewTypeBinding :=
-  tree.fold fun label children =>
-    let result := match label with
-      | .terminal category token =>
-        if category.anchor.any (·.slot == key) then
-          .terminal { category with tokenLayout := .token, anchor := none } token
-        else label
-      | other => other
-    RoseTree.node result children
-#guard ((civicAdvocacy.retainedSyntax .amended2018).join).any fun original =>
-  let changed := unbindCivicWord `advocate original
-  (changed.components.map (·.text)) == (original.components.map (·.text)) &&
-    (civicAdvocacy.retainedSource.evaluate .amended2018 changed).isNone
-
+private def articles24 := [GeneralPrinciple.article1,GeneralPrinciple.article2,EthnicRelations.article4,EconomicSystem.article6,article24]
+private def sites24 := (HistoricalCorpus.checkedSites articles24 article24).getD []
+#guard sites24.length == 12
+#guard (sites24.map (·.source.provision.edition)).eraseDups.length == 6
+#guard (sites24.filter (·.source.provision.paragraph == "1")).length == 6
+#guard (sites24.filter (·.source.provision.paragraph == "2")).length == 6
 #guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article24] article24).isSome
 
-private def swapCivicKeys (left right : Lean.Name) (tree : ClauseTree ReviewTypeBinding) : ClauseTree ReviewTypeBinding :=
-  tree.fold fun label children =>
-    let result := match label with
-      | .terminal category token =>
-        let changed := category.anchor.map fun (anchor : CnLaw.Syntax.Anchor) =>
-          if anchor.slot == left then { anchor with slot := right }
-          else if anchor.slot == right then { anchor with slot := left } else anchor
-        .terminal { category with anchor := changed } token
-      | other => other
-    RoseTree.node result children
+private def field24 (e : Edition) (owner name : Lean.Name) : Option ObjectId := do
+  let db ← (History.registryFor articles24).toOption
+  let s ← (db.atEdition (article24.key owner) e).toOption
+  let q ← (query s name).toOption
+  q.cursor.identity.orElse (fun _ => q.cursor.objectId.toOption)
+private def present24 (e : Edition) (owner name : Lean.Name) : Bool := (show Option Bool from do
+  let db ← (History.registryFor articles24).toOption
+  let s ← (db.atEdition (article24.key owner) e).toOption
+  return (query s name).toOption.isSome).getD false
+private def term24 (e : Edition) (owner name : Lean.Name) : Option (String × String) := do
+  let db ← (History.registryFor articles24).toOption
+  let s ← (db.atEdition (article24.key owner) e).toOption
+  let term ← (s.term name).toOption
+  return (term.spelling,s.record.site.source.provision.edition)
+private def damaged24 (e : Edition) (owner name : Lean.Name) : Bool := (show Option Bool from do
+  let db ← (History.registryFor articles24).toOption
+  let s ← (db.atEdition (article24.key owner) e).toOption
+  let q ← (query s name).toOption
+  let rows := s.record.tree.rows.zipIdx.map fun (r,i) =>
+    if i == q.id then {r with value := none, names := [], grammar.references := []} else r
+  let tree ← certify rows
+  return tree.index.text == s.record.tree.index.text && !validate s s.record.site rows).getD false
 
-private def civicEditions : List Edition :=
-  [.enacted1982, .amended1988, .amended1993, .amended1999, .amended2004, .amended2018]
+-- The controlled paths are selected by the actual host, not by an authored list.
+-- This section requires controlled-targets-after-nominal-v4.patch and the
+-- explicitly source-scoped distribution of 在城乡不同范围的群众中.
+private def id24 (s : String) : ObjectId := ⟨"cn.constitution.art24." ++ s⟩
+private def pathways24 (e : Edition) : Option (List (ObjectId × List ObjectId × List ObjectId)) := do
+  let db ← (History.registryFor articles24).toOption
+  let s ← (db.atEdition (article24.key `buildCivicCulture) e).toOption
+  let governing := (← (query s `buildCivicCulture.strengthen).toOption).cursor
+  let frame ← governing.predication.toOption
+  guard (frame.modality == some .duty && frame.subject.objectId.toOption == some ⟨"cn-prc"⟩)
+  let methods ← frame.instrumentalComplements.toOption
+  methods.mapM fun method => do
+    let action ← method.predicate.objectId.toOption
+    guard (method.subject.any (·.id == frame.subject.id))
+    let targets ← method.targets.toOption
+    let ids ← targets.mapM (·.head.objectId.toOption)
+    let contexts ← method.obliques.mapM fun context => do
+      let (_,participants) ← context.adposition .obl
+      return (← participants.nominalHead.toOption).identity
+    let contexts ← contexts.mapM id
+    return (action,ids,contexts)
+#guard History.supportedEditions.all fun e => pathways24 e == some [
+  (id24 "promoteCivicTeaching",List.replicate 4 (id24 "civicEducation"),[]),
+  (id24 "enact",[id24 "codes",id24 "conventions"],[id24 "communityParticipants"]),
+  (id24 "implement",[id24 "codes",id24 "conventions"],[id24 "communityParticipants"])]
+#guard History.supportedEditions.all fun e =>
+  present24 e `civicAdvocacy `civicAdvocacy.advocate == (e == .amended2018) &&
+  present24 e `civicAdvocacy `civicAdvocacy.coreValues == (e == .amended2018)
+#guard (term24 .amended2004 `civicAdvocacy `civicAdvocacy.coreValuesTerm).isNone
+#guard (term24 .amended2018 `civicAdvocacy `civicAdvocacy.coreValuesTerm).any (·.1 == "社会主义核心价值观")
+#guard [`advocate,`valuesIdeology,`coreCharacter,`coreValues].all fun name =>
+  damaged24 .amended2018 `civicAdvocacy (`civicAdvocacy ++ name)
 
-#guard civicEditions.all fun edition =>
-  ((civicAdvocacy.retainedSyntax edition).join).any fun tree =>
-    [(`publicEducation, `materialistEducation), (`dialectical, `historical),
-     (`dialecticalAspect, `historicalAspect), (`publicProgram, `materialistProgram)].all fun (left, right) =>
-      let changed := swapCivicKeys left right tree
-      (changed.components.map (·.text)) == (tree.components.map (·.text)) &&
-        (civicAdvocacy.retainedSource.evaluate edition changed).isNone
 
-#guard ((civicAdvocacy.retainedSyntax .amended2018).join).any fun current =>
-  [`advocate, `valuesIdeology, `coreCharacter, `coreValues].all (fun key =>
-    (civicAdvocacy.retainedSource.evaluate .amended2018 (unbindCivicWord key current)).isNone) &&
-  civicEditions.dropLast.all fun edition =>
-    ((civicAdvocacy.retainedSyntax edition).join).any fun earlier =>
-      (civicAdvocacy.retainedSource.evaluate edition earlier).isSome &&
-      (civicAdvocacy.retainedSource.evaluate edition current).isNone &&
-      (civicAdvocacy.retainedSource.evaluate .amended2018 earlier).isNone &&
-      (civicAdvocacy.termOccurrencesAt edition).all (·.spelling != "社会主义核心价值观")
+-- Actual shared native pathway demands from selected source. No author-side
+-- fold of the clauses or positional tuple of action categories is supplied.
+private def state24 : ObjectId := ⟨"cn-prc"⟩
+private def pathwayEvidence24 (e : Edition) (actor : ObjectId) (scope context : FactStatus)
+    (qualify : ObjectId → ObjectId → ObjectId → FactStatus)
+    (conduct : ObjectId → ObjectId → FactStatus) : Option (List (ObjectId × ObjectId × FactStatus) × List (ObjectId × FactStatus)) := do
+  let db ← (History.registryFor articles24).toOption
+  let s ← (db.atEdition (article24.key `buildCivicCulture) e).toOption
+  let host := (← (query s `buildCivicCulture.strengthen).toOption).cursor
+  let frame ← host.predication.toOption
+  let paths ← (frame.instrumentalPathways (0 : Nat) actor).toOption
+  let mut community := []
+  let mut education := []
+  for d in paths do
+    let .instrumentalControl geometry := d.context.role | none
+    let .participation method := d.method.role | none
+    let .participation governing := d.governing.role | none
+    let act ← method.predicate.identity
+    let hostAct ← governing.predicate.identity
+    guard (method.subject.identity == actor && governing.subject.identity == actor &&
+      geometry.method == method.predicate && geometry.governor == governing.predicate)
+    let facets ← d.method.participationQualificationDemands
+    let hostFacets ← d.governing.participationQualificationDemands
+    let contextStatus ← if geometry.contexts.isEmpty then pure .established else do
+      let [actual] := geometry.contexts | none
+      guard (actual.nominal.identity == id24 "communityParticipants" &&
+        (actual.qualifications.map (·.member.identity)).contains (id24 "communityScope") &&
+        (actual.qualifications.map (·.member.identity)).contains (id24 "urbanRuralApplicability") &&
+        (actual.qualifications.map (·.member.identity)).contains (id24 "varyingCommunityScopes"))
+      pure context
+    let hostAssignments := hostFacets.map fun k => (k,match k.role with
+      | .participationQualification q => qualify hostAct q.target.identity q.edge.member.identity
+      | _ => .undetermined)
+    let methodAssignments := facets.map fun k => (k,match k.role with
+      | .participationQualification q => qualify act q.target.identity q.edge.member.identity
+      | _ => .undetermined)
+    let facts := [(d.context,contextStatus),(d.method,conduct act method.target.identity),
+      (d.governing,.established)] ++ hostAssignments ++ methodAssignments
+    let report ← d.report scope actor facts
+    if act == id24 "promoteCivicTeaching" then
+      let gov ← d.governing.qualifiedParticipationReport .established actor facts
+      education := education ++ (facets.filterMap fun k => match k.role with
+        | .participationQualification q => some (q.edge.member.identity,
+          FactStatus.all [scope,contextStatus,gov.applicability,gov.observed,d.method.read facts,k.read facts])
+        | _ => none)
+    else community := community ++ [(act,method.target.identity,report.applicability.and report.observed)]
+  return (community,education)
+private def all24 : ObjectId → ObjectId → ObjectId → FactStatus := fun _ _ _ => .established
+private def allActions24 : ObjectId → ObjectId → FactStatus := fun _ _ => .established
+private def rowStatus24 (context enact execute member : FactStatus) :=
+  (pathwayEvidence24 .enacted1982 state24 .established context all24
+    (fun action _ => member.and (if action == id24 "enact" then enact else if action == id24 "implement" then execute else .undetermined))).map
+    (fun rows => FactStatus.any (rows.1.map (·.2.2)))
+#guard rowStatus24 .established .established .negated .established == some .established &&
+  rowStatus24 .established .negated .established .established == some .established &&
+  rowStatus24 .undetermined .established .established .established == some .undetermined
+#guard (pathwayEvidence24 .enacted1982 state24 .established .established
+  (fun action _ key => if action == id24 "strengthenCivilization" || key == id24 "discipline" then .established else .undetermined)
+  allActions24).map (·.2) == some [(id24 "ideals",.undetermined),(id24 "ethics",.undetermined),
+    (id24 "culture",.undetermined),(id24 "discipline",.established),(id24 "legalEducation",.undetermined)]
+#guard (pathwayEvidence24 .enacted1982 state24 .established .established all24
+  (fun a o => if a == id24 "enact" && o == id24 "conventions" then .established else .undetermined)).map
+  (fun rows => rows.1.filter (·.2.2 == .established)) == some [(id24 "enact",id24 "conventions",.established)]
+#guard (pathwayEvidence24 .enacted1982 state24 .established .established
+  (fun action target key => if action == id24 "promoteCivicTeaching" && target == id24 "civicEducation" && key == id24 "legalEducation" then .undetermined else .established)
+  allActions24).map (fun rows => rows.2.filter (·.2 == .undetermined)) == some [(id24 "legalEducation",.undetermined)]
+#guard (pathwayEvidence24 .enacted1982 state24 .established .established all24
+  (fun a o => .ofBool (a == id24 "implement" && o == id24 "conventions"))).map
+  (fun rows => rows.1.filter (·.2.2 == .established)) == some [(id24 "implement",id24 "conventions",.established)]
+#guard pathwayEvidence24 .enacted1982 ⟨"other"⟩ .established .established all24 allActions24 == some ([],[])
+#guard (pathwayEvidence24 .enacted1982 state24 .established .undetermined all24 allActions24).any fun rows =>
+  rows.2.length == 5 && rows.2.all (·.2 == .established) && rows.1.length == 4 && rows.1.all (·.2.2 == .undetermined)
+#guard (pathwayEvidence24 .enacted1982 state24 .established .established
+  (fun action target key => if action == id24 "strengthenCivilization" && target == id24 "civilizationConstruction" && key == id24 "spiritualAspect" then .undetermined else .established)
+  allActions24).any fun rows => rows.2.all (·.2 == .undetermined) && rows.1.all (·.2.2 == .undetermined)
+#guard History.supportedEditions.all fun e =>
+  (pathwayEvidence24 e state24 .established .established all24 allActions24).any (fun rows =>
+    rows.1.length == 4 && rows.2.length == 5 && rows.1.all (·.2.2 == .established) && rows.2.all (·.2 == .established))
 
-open civicAdvocacy in
-#guard civicEditions.all fun edition =>
-  (modelAt edition).any fun m =>
-    let assess := m.expected.2.2.2.2.2
-    let results := assess state (fun act target facet =>
-      if act == publicEducation && target == audience && facet == inside then .undetermined
-      else if act == materialistEducation && target == historical && facet == historicalAspect then .negated
-      else .established)
-    (assess ⟨"other"⟩ (fun _ _ _ => .established)).isEmpty &&
-    results.length == (if edition == .amended2018 then 15 else 14) &&
-    (results.filter (·.2.2 == .undetermined)).map (·.2.1) ==
-      [patriotism, collectivism, internationalism, communism] &&
-    results.filter (·.2.2 == .negated) == [(.duty, historical, .negated)] &&
-    results.contains (.duty, dialectical, .established)
 
-open civicAdvocacy in
-#guard (modelAt .amended2018).any fun m =>
-  let assess := m.expected.2.2.2.2.2 state
-  let virtues := [homeland, peopleCareTarget, labor, science, socialism]
-  virtues.all (fun missing =>
-    let rows := assess fun act target facet =>
-      if act == promoteVirtue && target == missing && facet == loveCountry then .undetermined
-      else .established
-    rows.filter (·.2.2 != .established) == [(.purpose, missing, .undetermined)]) &&
-  [coreCharacter, valuesIdeology].all fun missing =>
-    (assess (fun act target key =>
-      if act == advocate && target == coreValues && key == missing then .undetermined
-      else .established)).filter (·.2.2 != .established) == [(.purpose, coreValues, .undetermined)]
+-- The policy review exposes each actual topic or relative target separately;
+-- it does not turn a policy purpose into a prohibition or penalty.
+private def advocacyRows24 (e : Edition) (actor : ObjectId)
+    (observe : ObjectId → ObjectId → ObjectId → FactStatus) :
+    Option (List (NKind × ObjectId × FactStatus)) := do
+  let db ← (History.registryFor articles24).toOption
+  let s ← (db.atEdition (article24.key `civicAdvocacy) e).toOption
+  let field := fun name => (query s (`civicAdvocacy ++ name)).toOption.map (·.cursor)
+  let mut rows := []
+  if let some advocate := field `advocate then
+    let frame ← advocate.predication.toOption
+    let kind ← frame.modality
+    let action ← advocate.objectId.toOption
+    let (object,edges) ← frame.object.qualifiedConditionObject.toOption
+    if (← frame.subject.objectId.toOption) != actor then return []
+    rows := [(kind,object.identity,FactStatus.all (edges.map (fun edge => observe action object.identity edge.member.identity)))]
+  let virtue ← field `promoteVirtue
+  let frame ← virtue.predication.toOption
+  if (← frame.subject.objectId.toOption) != actor then return []
+  let kind ← frame.modality
+  let action ← virtue.objectId.toOption
+  let [acl] ← (frame.object.nominalDependents (· == .acl)).toOption | none
+  let clauses ← acl.relativePredications.toOption
+  for relative in clauses do
+    let some obj := relative.object | none
+    let (target,_) ← obj.qualifiedConditionObject.toOption
+    let love ← relative.predicate.objectId.toOption
+    rows := rows ++ [(kind,target.identity,observe action target.identity love)]
+  for (actionName,topicName) in [(`publicEducation,`publicTopics),(`materialistEducation,`doctrines)] do
+    let verb ← field actionName
+    let frame ← verb.predication.toOption
+    let kind ← frame.modality
+    let action ← verb.objectId.toOption
+    let topic ← field topicName
+    guard (frame.object.node.start ≤ topic.node.start && topic.id ≤ frame.object.id)
+    let targets ← topic.nominalGroupQualifications.toOption
+    let content ← (verb.predicateContentFor none).toOption
+    let context ← content.obliques.mapM fun oblique => do
+      let (_,nominal) ← oblique.adposition .obl
+      let (head,_) ← nominal.qualifiedConditionObject.toOption
+      let parts ← oblique.children
+      let [marker] := parts.filter (fun c => c.node.row.grammar.dependency == some .case) | none
+      let inside ← marker.objectId.toOption
+      return observe action head.identity inside
+    rows := rows ++ targets.map (fun (head,edges) => (kind,head.identity,
+      FactStatus.all (context ++ edges.map (fun edge => observe action head.identity edge.member.identity))))
+  let opposition ← field `opposition
+  let frame ← opposition.predication.toOption
+  let kind ← frame.modality
+  let object ← (← frame.object.nominalHead.toOption).objectId.toOption
+  let topics ← field `objectionKinds
+  let members ← topics.nominalGroupQualifications.toOption
+  let corrupt ← field `corrupt
+  let corruption ← corrupt.objectId.toOption
+  guard (frame.object.node.start ≤ topics.node.start && topics.id ≤ frame.object.id &&
+    corrupt.node.row.grammar.dependency == some .amod)
+  return rows ++ members.map (fun (head,_) => (kind,head.identity,observe object head.identity corruption))
+#guard (advocacyRows24 .amended2004 state24 all24).any (fun rows => !rows.any (·.2.1 == id24 "coreValues"))
+#guard (advocacyRows24 .amended2018 state24 all24).any (fun rows => rows.length == 15 &&
+  rows.contains (.purpose,id24 "coreValues",.established) && rows.all (fun row => row.1 != .prohibition && row.1 != .penalty))
+#guard (advocacyRows24 .amended2018 state24 (fun action object property =>
+  if action == id24 "advocateCoreValues" && object == id24 "coreValues" && [id24 "coreCharacter",(field24 .amended2018 `civicAdvocacy `civicAdvocacy.valuesIdeology).getD ⟨"test.unresolved"⟩].contains property then .established
+  else if action == id24 "corruptThought" && object == id24 "feudalThoughtAspect" && property == id24 "corruptCharacter" then .undetermined
+  else .negated)).any (fun rows => rows.contains (.purpose,id24 "feudalThoughtAspect",.undetermined) &&
+  rows.all (fun row => row.1 != .prohibition && row.1 != .penalty))
+#guard History.supportedEditions.all fun e =>
+  advocacyRows24 e ⟨"other"⟩ all24 == some [] &&
+  (advocacyRows24 e state24 (fun action _ key =>
+    if action == id24 "publicEducation" && key == id24 "withinPeople" then .undetermined
+    else if action == id24 "materialistEducation" && key == id24 "historicalAspect" then .negated else .established)).any (fun rows =>
+      rows.length == (if e == .amended2018 then 15 else 14) &&
+      (rows.filter (·.2.2 == .undetermined)).map (·.2.1) == [id24 "patriotism",id24 "collectivism",id24 "internationalism",id24 "communism"] &&
+      rows.filter (·.2.2 == .negated) == [(.duty,id24 "historical",.negated)] &&
+      rows.contains (.duty,id24 "dialectical",.established))
+-- The two uses of 人民 refer to one expressly cited legal object, but
+-- have different source occurrences and governing legal activity.
+#guard History.supportedEditions.all fun e => (show Option Bool from do
+  let db ← (History.registryFor articles24).toOption
+  let s ← (db.atEdition (article24.key `civicAdvocacy) e).toOption
+  let field := fun n => (query s (`civicAdvocacy ++ n)).toOption.map Hit.cursor
+  let care ← field `peopleCareTarget
+  let audience ← field `audience
+  let loves ← field `lovePeople
+  let teaching ← field `publicEducation
+  let a ← (care.resolve `popularSovereignty.peopleTerm).toOption
+  let b ← (audience.resolve `popularSovereignty.peopleTerm).toOption
+  return care.id != audience.id && loves.id != teaching.id &&
+    care.node.row.grammar.dependency == some .obj && audience.node.row.grammar.dependency == some .obl &&
+    a.targetKey == GeneralPrinciple.article2.key `popularSovereignty && a.targetKey == b.targetKey &&
+    a.origin.id == b.origin.id && care.objectId.toOption == some ⟨"cn.constitution.people"⟩ &&
+    audience.objectId.toOption == care.objectId.toOption &&
+    (loves.parent?).any (fun p => (p.role .obj).any (fun object => object.id == care.id))).getD false
+#guard [id24 "homeland",(⟨"cn.constitution.people"⟩ : ObjectId),id24 "labor",id24 "science"].all fun missing =>
+  (advocacyRows24 .amended2018 state24 (fun action target _facet =>
+    if action == id24 "promoteCivicVirtue" && target == missing && _facet == id24 "civicCare" then .undetermined else .established)).any
+    (fun rows => rows.filter (·.2.2 != .established) == [(.purpose,missing,.undetermined)])
 
-open buildCivicCulture in
-#guard native24 .enacted1982 ⟨"other"⟩ .established .established (fun _ _ _ => .established)
-    (fun _ _ => .established) == some [] &&
-  (native24 .enacted1982 state .established .undetermined (fun _ _ _ => .established)
-    (fun _ _ => .established)).any (fun rows =>
-      (communityRows24 rows).all (·.2.2 == .undetermined) &&
-      (rows.filter (fun report => [enact,implement].contains (report.frame.predicate.getD strengthen))).map
-        (fun r => (r.frame.predicate,r.targets.map (·.target.head))) ==
-          [(some enact,[codes,conventions]),(some implement,[codes,conventions])])
 
-open buildCivicCulture in
-#guard
-  let review := fun actor area aim =>
-    native24 .enacted1982 actor .established area
-      (fun action obj key => if action == strengthen && obj == construction && key == spiritual
-        then aim else .established) (fun _ _ => .established)
-  review ⟨"other"⟩ .established .established == some [] &&
-  (review state .undetermined .established).any (fun reports =>
-    let topics := educationRows24 reports
-    let rules := communityRows24 reports
-    topics.length == 5 && topics.all (·.2 == .established) &&
-    rules.length == 4 && rules.all (·.2.2 == .undetermined)) &&
-  (review state .established .undetermined).any (fun reports =>
-    (educationRows24 reports).all (·.2 == .undetermined) &&
-    (communityRows24 reports).all (·.2.2 == .undetermined))
+#guard History.supportedEditions.all fun e => (show Option Bool from do
+  let db ← (History.registryFor articles24).toOption
+  let s ← (db.atEdition (article24.key `buildCivicCulture) e).toOption
+  let rows := s.record.tree.rows
+  guard (rows.any (fun r => r.grammar.dependency == some .xcomp && r.grammar.details.controlledSubject))
+  let wrong := rows.map fun r => if r.grammar.dependency == some .xcomp then
+    {r with grammar.dependency := some .obj} else r
+  let unbound := rows.map fun r => if r.grammar.dependency == some .xcomp then
+    {r with grammar.details.controlledSubject := false} else r
+  let wc ← certify wrong
+  let uc ← certify unbound
+  return wc.index.text == s.record.tree.index.text && uc.index.text == s.record.tree.index.text &&
+    !validate s s.record.site wrong && !validate s s.record.site unbound).getD false
 
--- The six actual source selections retain the same controlled pathways;
--- changing the control or the adpositional complement cannot pass merely
--- because all evidence providers answer affirmatively.
-#guard article24.retainedEditions.all fun edition =>
-  (native24 edition buildCivicCulture.state .established .established
-    (fun _ _ _ => .established) (fun _ _ => .established)).any fun reports =>
-      reports.map (·.frame.predicate) ==
-      [some buildCivicCulture.popularize,some buildCivicCulture.enact,some buildCivicCulture.implement]
-#guard
-  match ((article24.nativeSourcesAt .enacted1982).filter (fun source => source.reading.source.provision.paragraph == "1")).head? with
-  | none => false
-  | some src =>
-    let facts : InstrumentalPathwaysCase := {
-      party := buildCivicCulture.state
-      scope := .established
-      context := fun _ _ _ => .established
-      performed := fun _ _ => .established
-      qualification := fun _ _ _ => .established
-      selector := fun _ => .dependency .obj
-      governing := fun _ _ => .established }
-    let changed : ClauseTree ReviewTypeBinding := src.tree.fold fun label children =>
-      let node := (RoseTree.node label children : ClauseTree ReviewTypeBinding)
-      if label.cat.dependency == some .xcomp then ClauseTree.withDependency node .obj else node
-    let unbound : ClauseTree ReviewTypeBinding := src.tree.fold fun label children =>
-      let updated := match label with
-        | .phrase cat kind => .phrase {cat with note := cat.note.map (fun note =>
-            {note with controlledSubject := false})} kind
-        | _ => label
-      RoseTree.node updated children
-    (({src with originCertificate := none, tree := changed}).instrumentalPathways facts).toOption.isNone &&
-    (({src with originCertificate := none, tree := unbound}).instrumentalPathways facts).toOption.isNone
+private def schoolQualifications24 (e : Edition) : Option (List (ObjectId × List ObjectId)) := do
+  let db ← (History.registryFor articles24).toOption
+  let s ← (db.atEdition (article24.key `buildCivicCulture) e).toOption
+  let host := (← (query s `buildCivicCulture.strengthen).toOption).cursor
+  let frame ← host.predication.toOption
+  let methods ← frame.instrumentalComplements.toOption
+  let school := methods.filter (fun m => m.predicate.identity == some (id24 "promoteCivicTeaching"))
+  let [school] := school | none
+  let rows ← school.object.nominalGroupQualifications.toOption
+  return rows.map (fun (head,edges) => (head.identity,edges.map (·.member.identity)))
+#guard History.supportedEditions.all fun e => schoolQualifications24 e == some [
+  (id24 "civicEducation",[id24 "ideals"]),(id24 "civicEducation",[id24 "ethics"]),
+  (id24 "civicEducation",[id24 "culture"]),(id24 "civicEducation",[id24 "discipline",id24 "legalEducation"])]
+
+-- Exact retained version/occurrence credential. Equal printed source is not authorization.
+private def swap24 (e : Edition) (left right : Lean.Name) : Bool := (show Option Bool from do
+  let db ← (History.registryFor articles24).toOption
+  let s ← (db.atEdition (article24.key `civicAdvocacy) e).toOption
+  let l ← (query s (`civicAdvocacy ++ left)).toOption
+  let r ← (query s (`civicAdvocacy ++ right)).toOption
+  let rows := s.record.tree.rows.mapIdx fun i row =>
+    if i == l.id then {row with names := r.node.row.names} else
+    if i == r.id then {row with names := l.node.row.names} else row
+  let tree ← certify rows
+  return tree.index.text == s.record.tree.index.text && !validate s s.record.site rows).getD false
+#guard History.supportedEditions.all fun e =>
+  [(`publicEducation,`materialistEducation),(`dialectical,`historical),
+    (`dialecticalAspect,`historicalAspect),(`publicProgram,`materialistProgram)].all
+    (fun (l,r) => swap24 e l r)
+#guard (show Option Bool from do
+  let db ← (History.registryFor articles24).toOption
+  let current ← (db.atEdition (article24.key `civicAdvocacy) .amended2018).toOption
+  return (History.supportedEditions.dropLast.all fun e =>
+    ((db.atEdition (article24.key `civicAdvocacy) e).toOption).any fun earlier =>
+      validate earlier earlier.record.site earlier.record.tree.rows &&
+      !validate earlier earlier.record.site current.record.tree.rows &&
+      !validate current current.record.site earlier.record.tree.rows &&
+      (term24 e `civicAdvocacy `civicAdvocacy.coreValuesTerm).isNone)).getD false
+
+#guard [id24 "coreCharacter",(field24 .amended2018 `civicAdvocacy `civicAdvocacy.valuesIdeology).getD ⟨"test.unresolved"⟩].all fun missing =>
+  (advocacyRows24 .amended2018 state24 (fun action target facet =>
+    if action == id24 "advocateCoreValues" && target == id24 "coreValues" && facet == missing then .undetermined
+    else .established)).any fun rows =>
+      rows.filter (·.2.2 != .established) == [(.purpose,id24 "coreValues",.undetermined)]
+#guard (show Option Bool from do
+  let ideology ← field24 .amended2018 `civicAdvocacy `civicAdvocacy.socialism
+  return (advocacyRows24 .amended2018 state24 (fun action target facet =>
+    if action == id24 "promoteCivicVirtue" && target == ideology && facet == id24 "civicCare" then .undetermined
+    else .established)).any fun rows =>
+      rows.filter (·.2.2 != .established) == [(.purpose,ideology,.undetermined)]).getD false
+
+
+#guard (advocacyRows24 .amended2018 state24 (fun action target facet =>
+  if action == id24 "advocateCoreValues" && target == id24 "coreValues" &&
+      [id24 "coreCharacter",(field24 .amended2018 `civicAdvocacy `civicAdvocacy.valuesIdeology).getD ⟨"test.unresolved"⟩].contains facet then .established
+  else if action == id24 "corruptThought" && target == id24 "feudalThoughtAspect" && facet == id24 "corruptCharacter" then .undetermined
+  else .negated)).any fun rows =>
+    rows.contains (.purpose,id24 "coreValues",.established) &&
+    rows.contains (.purpose,id24 "feudalThoughtAspect",.undetermined) &&
+    rows.all (fun row => row.1 != .prohibition && row.1 != .penalty)
+
+
+#guard History.supportedEditions.all fun e => (show Option Bool from do
+  let db ← (History.registryFor articles24).toOption
+  let s ← (db.atEdition (article24.key `civicAdvocacy) e).toOption
+  let get := fun n => (query s (`civicAdvocacy ++ n)).toOption.map Hit.cursor
+  let publicEducation ← get `publicEducation
+  let materialist ← get `materialistEducation
+  let opposition ← get `opposition
+  let virtues ← get `promoteVirtue
+  let publicFrame ← publicEducation.predication.toOption
+  let materialistFrame ← materialist.predication.toOption
+  let oppositionFrame ← opposition.predication.toOption
+  let virtuesFrame ← virtues.predication.toOption
+  let publicTopics ← get `publicTopics
+  let doctrines ← get `doctrines
+  let p ← publicTopics.nominalGroupQualifications.toOption
+  let m ← doctrines.nominalGroupQualifications.toOption
+  let object ← oppositionFrame.object.nominalHead.toOption
+  return publicFrame.modality == some .duty && materialistFrame.modality == some .duty &&
+    oppositionFrame.modality == some .purpose && virtuesFrame.modality == some .purpose &&
+    object.identity == some (id24 "corruptThought") &&
+    publicFrame.object.node.start ≤ publicTopics.node.start && publicTopics.id ≤ publicFrame.object.id &&
+    materialistFrame.object.node.start ≤ doctrines.node.start && doctrines.id ≤ materialistFrame.object.id &&
+    p.map (fun (head,_) => head.identity) == [id24 "patriotism",id24 "collectivism",id24 "internationalism",id24 "communism"] &&
+    m.map (fun (head,_) => head.identity) == [id24 "dialectical",id24 "historical"]).getD false
 
 CNLAW-END-TESTS -/

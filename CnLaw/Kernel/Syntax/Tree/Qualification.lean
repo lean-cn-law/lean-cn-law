@@ -46,7 +46,7 @@ def Predication.qualification (p : Predication s) : Except Failure (Qualificatio
   let list ← possessive p.object
   let some group := list.projectedGroup | throw .missingField
   let classes ← group.members.mapM fun m => do
-    let some ref := (← (← m.nominalHead).bound).referent | throw .missingEvidence
+    let ref ← (← m.nominalHead).objectReference
     let .category .. := ref | throw .wrongSource
     return ref
   unless !classes.isEmpty && classes.Nodup do throw .conflict
@@ -550,11 +550,7 @@ def Hit.procedure {name : Lean.Name} (root : Hit s name) : Except Failure (Proce
     unless includes condition predicate do throw .wrongSource
     let actor ← predicate.conditionSubject
     unless includes condition actor do throw .wrongSource
-    let binding ← actor.bound
-    let who ← match binding.referent with
-      | some .unidentified => throw .missingEvidence
-      | some ref => pure ref
-      | none => pure (.object (← actor.objectId))
+    let who ← actor.objectReference
     return ProcedureStep.mk input predicate (← predicate.objectId) who
   return ⟨subject,act,kind,← act.objectId,steps,plan⟩
 

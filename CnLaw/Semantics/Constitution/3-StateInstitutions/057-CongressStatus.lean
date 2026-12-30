@@ -48,8 +48,8 @@ formalized_article article57
               { explanation := "所指是常设机关，不沿用上句最高地位。" }
     | AUX "是" .cop => model identification : NKind := .definition => { explanation := "明定常设机关的身份。" }
     | PROPN "全国人民代表大会常务委员会" export_term npcscTerm =>
-        model committee : CnLaw.Objects.ObjectRef :=
-          (.object ⟨"cn-npcsc"⟩) =>
+        model committee : CnLaw.Objects.ObjectId :=
+          ⟨"cn-npcsc"⟩ =>
             { explanation := "沿用已有全国人大常委会标识。" }
     | PUNCT "。"
 end CnLaw.Semantics.Constitution.CongressStatus

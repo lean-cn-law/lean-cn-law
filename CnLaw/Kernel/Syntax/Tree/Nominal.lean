@@ -33,6 +33,20 @@ private def payloadReference (value : SourcePayloadBinding) : Except Failure Obj
   | none, some (.category system kind) => return .category system kind
   | _, _ => throw .missingEvidence
 
+/-- An explicitly authored category may reuse a cited *plain identity key*
+for its category identity. This does not infer a category from a key or a
+membership observation. An explicit source referent (including a concrete
+object or an existing category) still requires exact referent equality. -/
+def reconcileReferencePayload (canonical localValue : SourcePayloadBinding) :
+    Except Failure SourcePayloadBinding := do
+  let original ← payloadReference canonical
+  let localRef ← payloadReference localValue
+  if localRef == original then return canonical
+  match canonical.identity, canonical.referent, canonical.meaning, localRef with
+  | some id, none, none, .category _ kind =>
+    if id == kind then return localValue else throw .conflict
+  | _, _, _, _ => throw .conflict
+
 private def Cursor.objectReferenceUsing (c : Cursor s)
     (accept : SourcePayloadBinding → Bool) : Except Failure ObjectRef := do
   let terms := c.node.row.grammar.references.filterMap fun link =>
@@ -51,10 +65,7 @@ private def Cursor.objectReferenceUsing (c : Cursor s)
       let [canonical] := candidates | throw (if candidates.isEmpty then .missingEvidence else .conflict)
       match localValues.filter identityBearing with
       | [] => pure [canonical]
-      | [localRef] =>
-        unless (← payloadReference localRef) == (← payloadReference canonical) do
-          throw .conflict
-        pure [canonical]
+      | [localRef] => pure [← reconcileReferencePayload canonical localRef]
       | _ => throw .conflict
     | _ => throw .conflict
   let candidates := values.filter identityBearing

@@ -69,7 +69,7 @@ formalized_article article73
           | ADP "对", { explanation := "引出本案相对机关的范围。", value := .term interpellation.cabinet }
           | NOUN  -- AI 层级原文：名词短语｜国务院或者国务院各部、各委员会
             | PROPN "国务院" =>
-                model cabinet : CnLaw.Objects.ObjectRef := (.object CnLaw.Semantics.Constitution.StateInstitution.powers.premierInstitution) =>
+                model cabinet : CnLaw.Objects.ObjectId := CnLaw.Semantics.Constitution.StateInstitution.powers.premierInstitution =>
                   { explanation := "复用第六十二条的国务院机关身份。" }
             | CCONJ "或者", { explanation := "列明国务院或其部门两类选择。", value := .term interpellation.cabinet }
             | NOUN .conj  -- AI 层级原文：名词短语｜国务院各部、各委员会

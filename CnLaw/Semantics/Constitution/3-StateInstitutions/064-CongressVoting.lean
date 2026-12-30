@@ -218,8 +218,8 @@ private def checkThresholds (e : Edition) : Bool := Id.run do
     unknown == .undetermined &&
     p.operands.length == 4 && a.threshold.operands.length == 4 && o.threshold.operands.length == 1 &&
     p.phrase.node.stop ≤ a.threshold.phrase.node.first &&
-    committeeRef.origin.binding.any (fun b => b.referent == some (.object ⟨"cn-npcsc"⟩)) &&
-    congressRef.origin.binding.any (fun b => b.referent == some (.object ⟨"cn-npc"⟩)) &&
+    committeeRef.origin.objectReference.toOption == some (.object ⟨"cn-npcsc"⟩) &&
+    congressRef.origin.objectReference.toOption == some (.object ⟨"cn-npc"⟩) &&
     ordinaryRef.targetKey == congressRef.targetKey && ordinaryRef.target.ref == ref &&
     proposingRef.targetKey == votingRef.targetKey && votingRef.targetKey == ordinaryVotingRef.targetKey &&
     proposingRef.origin.identity == some ⟨"cn.constitution.art59.deputy"⟩ &&

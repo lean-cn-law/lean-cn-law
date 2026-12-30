@@ -155,7 +155,10 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivateProperty»
 import CnLaw.Kernel.Syntax.Tree.Predication
 import CnLaw.Semantics.Constitution.History
-import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
+import CnLaw.Kernel.Syntax.Tree.Qualification
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«033-CitizenshipAndRights»
 
 namespace SelectedScope33
@@ -182,105 +185,150 @@ end SelectedScope33
 
 open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests
 
-open CnLaw CnLaw.Organization CnLaw.Syntax CnLaw.Objects
+open CnLaw CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects
 open CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.CitizenshipAndRights
 
-private def sentences := article33.reviewProjection.get.sentences
-example : CnLaw.Semantics.Constitution.CitizenshipAndRights.equalBeforeLaw.citizenshipCountry =
-    CnLaw.Semantics.Constitution.CitizenshipAndRights.defineCitizenship.citizenshipState := rfl
-
+private def inputs33 := [GeneralPrinciple.article1,EthnicRelations.article4,RuleOfLaw.article5,PrivateProperty.article13,article33]
+private def id33 (n : String) : ObjectId := ⟨"cn.constitution.art33." ++ n⟩
+private def state : ObjectId := ⟨"cn-prc"⟩
+private def citizen : ObjectId := ⟨"cn.constitution.citizen"⟩
+private def nationality : ObjectId := ⟨"cn.constitution.nationality"⟩
+private def humanRight : ObjectId := ⟨"cn.constitution.humanRights"⟩
+private def law : ObjectId := ⟨"cn.constitution.art5.nationalLaw"⟩
+private def constitution : ObjectId := ⟨"cn.constitution.art5.constitution"⟩
+private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites inputs33 article33).getD []
+private def identityFrom33 (articles : List (Article Edition Label Bindings)) (owner field : Lean.Name) (edition : Edition) : Option ObjectId := do
+  let db ← (History.registryFor articles).toOption
+  let s ← (db.atEdition (article33.key owner) edition).toOption
+  let hit ← (query s field).toOption
+  hit.cursor.objectId.toOption
+-- The two occurrences resolve the same Article1 term; unrelated Articles4/5/13
+-- are not needed to authenticate either of these two precise identity reads.
+private def identity33 := identityFrom33 [GeneralPrinciple.article1,article33]
+private theorem citizenshipCountryExact33 : identity33 `equalBeforeLaw `equalBeforeLaw.citizenshipCountry .enacted1982 = some state := by decide +kernel
+private theorem citizenshipStateExact33 : identity33 `defineCitizenship `defineCitizenship.citizenshipState .enacted1982 = some state := by decide +kernel
+example : identity33 `equalBeforeLaw `equalBeforeLaw.citizenshipCountry .enacted1982 =
+    identity33 `defineCitizenship `defineCitizenship.citizenshipState .enacted1982 :=
+  citizenshipCountryExact33.trans citizenshipStateExact33.symm
+#guard History.supportedEditions.all fun e => identity33 `equalBeforeLaw `equalBeforeLaw.citizenshipCountry e == some state &&
+  identity33 `defineCitizenship `defineCitizenship.citizenshipState e == some state &&
+  identityFrom33 inputs33 `equalBeforeLaw `equalBeforeLaw.citizenshipCountry e == some state &&
+  identityFrom33 inputs33 `defineCitizenship `defineCitizenship.citizenshipState e == some state
 #guard sentences.length == 20
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
-private def rights := sentences.filter (·.legacyDeclarationKey == `rightsAndDuties)
+private def rights := sentences.filter (fun row => row.source.quotation.startsWith "任何")
 #guard rights.map (·.source.provision.paragraph) == ["3", "3", "3", "3", "4", "4"]
-#guard ((sentences.filter (·.legacyDeclarationKey == `respectHumanRights)).map (·.source.provision.edition))
-  == ["2004-03-14", "2018-03-11"]
-
-#guard defineCitizenship.recognition.effect == .definition
-#guard defineCitizenship.recognition.activeStatus (.established, .established, .undetermined)
-  == .undetermined
-#guard equalBeforeLaw.equality.effect == .right
-#guard equalBeforeLaw.equality.activeStatus (.established, .established) == .established
-
-#guard respectHumanRights.protection == .duty
-#guard respectHumanRights.frames.map (·.predicate) ==
-  [some respectHumanRights.respect,some respectHumanRights.protect]
-#guard respectHumanRights.frames.all (fun frame =>
-  frame.subjectBinding?.bind (·.value) == some respectHumanRights.responsibleState &&
-    frame.scopedModalities.map (·.value) == [.duty] &&
-    frame.membersAt? .obj == some [respectHumanRights.humanRight])
-#guard [Edition.enacted1982,.amended1988,.amended1993,.amended1999].all
-  (fun edition => (respectHumanRights.frames.queryAt edition).isNone)
-#guard [Edition.amended2004,.amended2018].all fun edition =>
-  (respectHumanRights.frames.queryAt edition).any fun q => q.value == respectHumanRights.frames
-
+#guard ((sentences.filter (fun row => row.source.quotation.startsWith "国家")).map (·.source.provision.edition)) == ["2004-03-14","2018-03-11"]
+private def recognition33 (time : Nat) (who nation category : ObjectId) (force : FactStatus)
+    (observe : FactRole → FactStatus) : FactStatus := (show Option FactStatus from do
+  let db ← (History.registryFor inputs33).toOption
+  let s ← (db.atEdition (article33.key `defineCitizenship) .amended2018).toOption
+  let root ← (query s `defineCitizenship).toOption
+  let modal ← (query s `defineCitizenship.definitionKind).toOption
+  let country ← (query s `defineCitizenship.citizenshipState).toOption
+  let kind ← (query s `defineCitizenship.citizenClass).toOption
+  let nationId ← country.cursor.objectId.toOption
+  let categoryId ← kind.cursor.objectId.toOption
+  guard (modal.cursor.modality == some .definition && nationId == state && categoryId == citizen)
+  let demands ← (root.locatedConditionDemands time who).toOption
+  guard (demands.demands.length == 2)
+  if nationId != nation || categoryId != category then return .negated
+  return demands.evaluate force (demands.demands.map fun (_,k) => (k,observe k.role))).getD .undetermined
+private def recognition := recognition33 2018 ⟨"case.person"⟩
+#guard recognition state citizen .established (fun _ => .undetermined) == .undetermined
+private def equalityFrame33 (person event : ObjectId) : Option (FactKey ObjectId × FactKey ObjectId) := do
+  let db ← (History.registryFor inputs33).toOption
+  let s ← (db.atEdition (article33.key `equalBeforeLaw) .amended2018).toOption
+  let root ← (query s `equalBeforeLaw).toOption
+  let h ← (query s `equalBeforeLaw.equalityKind).toOption
+  let p ← h.cursor.predicateContentFor none |>.toOption
+  let modal ← (query s `equalBeforeLaw.equality).toOption
+  guard (p.object.isNone && p.modal.any (fun m => m.id == modal.id && m.modality == some .right))
+  let [scope] := p.obliques | none
+  let (_,target) ← scope.adposition .obl
+  let (treatment,qualifiers) ← target.qualifiedConditionObject.toOption
+  let [source] := qualifiers | none
+  let demands ← (root.locatedConditionDemands event person).toOption
+  let [(_,member)] := demands.demands | none
+  return (member,⟨s.record.site,h.id,event,.qualifiedRelation person (← h.cursor.objectId.toOption) source.member.identity treatment.identity⟩)
+#guard (equalityFrame33 ⟨"case.person"⟩ ⟨"case.treatment"⟩).isSome
+private def rightsDemand33 {T : Type} (edition : Edition) (event : T) : Option (List (FactKey T)) := do
+  let db ← (History.registryFor inputs33).toOption
+  let s ← (db.atEdition (article33.key `respectHumanRights) edition).toOption
+  let shared ← (query s `respectHumanRights.protection).toOption
+  let rows ← [`respectHumanRights.respect,`respectHumanRights.protect].mapM fun field => do
+    let h ← (query s field).toOption
+    let p ← h.cursor.predication.toOption
+    guard (p.modal.any (fun m => m.id == shared.id && m.modality == some .duty))
+    let keys ← (p.participationDemands event).toOption
+    let [key] := keys | none
+    let .participation actual := key.role | none
+    guard (actual.subject.identity == state && actual.target.identity == humanRight && actual.predicate.occurrence == h.id)
+    return key
+  return rows
+#guard [Edition.enacted1982,.amended1988,.amended1993,.amended1999].all (fun e => (rightsDemand33 e (⟨"event"⟩ : ObjectId)).isNone)
+#guard [Edition.amended2004,.amended2018].all fun e => (rightsDemand33 e (⟨"event"⟩ : ObjectId)).any (fun rows => rows.length == 2)
 private def rightsRows33 (party : ObjectId) (scope : FactStatus)
-    (observe : SourcePredicateFrame → SourceBinding (Option ObjectId) → FactStatus) :
-    Option (List (ObjectId × FactStatus)) := do
-  let rows ← (respectHumanRights.frames.query.evaluate
-    (PredicateMemberCase.mk party (.dependency .obj) observe (some scope))).toOption
-  rows.mapM fun (frame,members) => do
-    let act ← frame.predicate
-    let [member] := members | none
-    return (act,member.status)
+    (observe : ParticipationEvidence → FactStatus) : Option (List (ObjectId × FactStatus)) := do
+  let keys ← rightsDemand33 .amended2018 (⟨"event"⟩ : ObjectId)
+  keys.mapM fun key => do
+    let .participation actual := key.role | none
+    let act ← actual.predicate.identity
+    let report ← key.participationReport (scope.and (.ofBool (party == actual.subject.identity))) [(key,observe actual)]
+    return (act,report.applicability.and report.observed)
 
 -- An existential applies only to selecting which actual duty is asked
 -- about; each row remains independent and never certifies another duty's
 -- fulfillment. This replaces the old condition-shaped actor/action lookup.
 #guard
   let statuses := [FactStatus.established,.negated,.undetermined]
-  statuses.all fun state => statuses.all fun respect => statuses.all fun protect =>
-    let rows := rightsRows33 respectHumanRights.responsibleState state
-      (fun frame _ => if frame.predicate == some respectHumanRights.respect then respect
-        else if frame.predicate == some respectHumanRights.protect then protect else .undetermined)
-    rows == some [(respectHumanRights.respect,state.and respect),
-      (respectHumanRights.protect,state.and protect)] &&
-    rows.map (fun actual => FactStatus.any (actual.map Prod.snd)) == some (state.and (respect.or protect))
+  statuses.all fun scope => statuses.all fun respect => statuses.all fun protect =>
+    let rows := rightsRows33 state scope
+      (fun frame => if frame.predicate.identity == some (id33 "respectHumanRights") then respect
+        else if frame.predicate.identity == some (id33 "protectHumanRights") then protect else .undetermined)
+    rows == some [((id33 "respectHumanRights"),scope.and respect),
+      ((id33 "protectHumanRights"),scope.and protect)] &&
+    rows.map (fun actual => FactStatus.any (actual.map Prod.snd)) == some (scope.and (respect.or protect))
 
 
 open CnLaw.Objects
 
-#guard defineCitizenship.termEntries.get.any (fun row => !row.declaresTerm && row.spelling == "公民")
-#guard defineCitizenship.termEntries.get.any (fun row => row.declaresTerm && row.spelling == "国籍")
-#guard respectHumanRights.termEntries.get.any (fun row => row.declaresTerm && row.spelling == "人权")
-
--- Keeping one claimant and instant is independent of which condition slot
--- the supplied interpretation uses. An asymmetric rule exposes a swap.
-private def typedWitnessRule : CnLaw.RulePair.Rule (FactStatus × FactStatus × FactStatus) Unit FactStatus :=
-  ⟨fun (scope, first, _) => scope.and first, fun _ => .negated, ()⟩
-
-#guard
-  let person : ObjectId := ⟨"case.binding"⟩
-  let readRecord (day : Nat) (who state act kind : ObjectId) :=
-    if day == 4 && who == person &&
-      (state, act, kind) == (defineCitizenship.nationalityState,
-        defineCitizenship.hasNationality, defineCitizenship.nationality)
-    then FactStatus.negated else .undetermined
-  let readPerson who kind := FactStatus.ofBool (who == person && kind == defineCitizenship.person)
-  let check order day := CnLaw.Syntax.Observation.subjectQualificationAt typedWitnessRule
-    order defineCitizenship.person
-    (defineCitizenship.nationalityState, defineCitizenship.hasNationality, defineCitizenship.nationality)
-    day person .established readPerson readRecord
-  check id 4 == .established && check Prod.swap 4 == .negated && check Prod.swap 5 == .undetermined
-
-private def recognition := defineCitizenship.model.expected.recognizeFrom
-#guard recognition defineCitizenship.nationalityState defineCitizenship.citizenClass .established
-  (fun _ => .established) == .established
-#guard recognition defineCitizenship.nationalityState defineCitizenship.citizenClass .established
-  (fun key => if key == defineCitizenship.nationality then .undetermined else .established) == .undetermined
-#guard recognition ⟨"not-PRC"⟩ defineCitizenship.citizenClass .established
-  (fun _ => .established) == .negated
+private def termCheck33 (owner field : Lean.Name) (spelling : String) (exported : Bool) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs33).toOption
+  let s ← (db.atEdition (article33.key owner) .amended2018).toOption
+  if exported then return ((s.term field).toOption.any (·.spelling == spelling))
+  let hit ← (query s field).toOption
+  let [name] := hit.node.row.grammar.references.filterMap (fun link => match link with | .exported n => some n | _ => none) | none
+  let origin ← (hit.cursor.resolve name).toOption
+  return hit.cursor.spelling == spelling && origin.origin.spelling == spelling && hit.node.row.exports.isEmpty).getD false
+#guard termCheck33 `defineCitizenship `defineCitizenship.citizenClass "公民" false
+#guard termCheck33 `defineCitizenship `defineCitizenship.nationalityTerm "国籍" true
+#guard termCheck33 `respectHumanRights `respectHumanRights.humanRightsTerm "人权" true
+-- Independent source operands cannot be swapped or satisfy each other.
+#guard (show Option Bool from do
+  let db ← (History.registryFor inputs33).toOption
+  let s ← (db.atEdition (article33.key `defineCitizenship) .amended2018).toOption
+  let root ← (query s `defineCitizenship).toOption
+  let demand ← (root.locatedConditionDemands (4 : Nat) ⟨"case.binding"⟩).toOption
+  let person ← demand.demands.lookup `defineCitizenship.person
+  let nation ← demand.demands.lookup `defineCitizenship.nationality
+  let .qualifiedMembership _ category _ := person.role | none
+  let .qualifiedCondition _ pred obj qualifications := nation.role | none
+  return category.identity == id33 "person" && pred.identity == some (id33 "holdsNationality") && obj.identity == nationality &&
+    qualifications.any (fun q => q.member.identity == state) && person.read [(person,.established),(nation,.negated)] == .established &&
+    nation.read [(person,.established),(nation,.negated)] == .negated && nation.read [({nation with instanceId := 5},.negated)] == .undetermined).getD false
+#guard recognition state citizen .established (fun _ => .established) == .established
+#guard recognition state citizen .established (fun role => match role with | .qualifiedCondition .. => .undetermined | _ => .established) == .undetermined
+#guard recognition ⟨"not-PRC"⟩ citizen .established (fun _ => .established) == .negated
 
 private def responsibility (party action : ObjectId) (scope : FactStatus) (evidence : ObjectId → FactStatus) :=
-  (rightsRows33 party scope (fun frame member =>
-    if frame.predicate == some action then member.value.map evidence |>.getD .undetermined
-    else .negated)).map (fun rows => FactStatus.any (rows.map Prod.snd))
-#guard responsibility respectHumanRights.responsibleState respectHumanRights.respect .established
-  (fun key => if key == respectHumanRights.humanRight then .established else .negated) == some .established
-#guard responsibility respectHumanRights.responsibleState respectHumanRights.protect .established
-  (fun key => if key == respectHumanRights.humanRight then .undetermined else .established) == some .undetermined
-#guard responsibility respectHumanRights.responsibleState ⟨"other-act"⟩ .established
+  (rightsRows33 party scope (fun frame => if frame.predicate.identity == some action then evidence frame.target.identity else .negated)).map (fun rows => FactStatus.any (rows.map Prod.snd))
+#guard responsibility (state) (id33 "respectHumanRights") .established
+  (fun key => if key == (humanRight) then .established else .negated) == some .established
+#guard responsibility (state) (id33 "protectHumanRights") .established
+  (fun key => if key == (humanRight) then .undetermined else .established) == some .undetermined
+#guard responsibility (state) ⟨"other-act"⟩ .established
   (fun _ => .established) == some .negated
 
 -- A selected rule gets its genuine predicate, the object-relative
@@ -288,7 +336,7 @@ private def responsibility (party action : ObjectId) (scope : FactStatus) (evide
 -- has to declare a second table of matching ObjectIds.
 private def prescribedFrame33 (duty : Bool) :
     Option (ObjectId × ObjectId × ObjectId × List ObjectId) := do
-  let db ← (History.registryFor [article33,RuleOfLaw.article5,PrivateProperty.article13]).toOption
+  let db ← (History.registryFor inputs33).toOption
   let s ← (db.atEdition (article33.key `rightsAndDuties) .amended2018).toOption
   let verb := if duty then `rightsAndDuties.perform else `rightsAndDuties.enjoy
   let p ← (← (Static.query s verb).toOption).cursor.predication.toOption
@@ -304,7 +352,7 @@ private def prescribedFrame33 (duty : Bool) :
 private def activity33 (duty : Bool) (scope : FactStatus)
     (subject : ObjectId → FactStatus) (observe : ObjectId → FactStatus) : FactStatus :=
   (do
-    let db ← (History.registryFor [article33,PrivateProperty.article13]).toOption
+    let db ← (History.registryFor inputs33).toOption
     let s ← (db.atEdition (article33.key `rightsAndDuties) .amended2018).toOption
     let holder ← (← (Static.query s `rightsAndDuties.entitledCitizen).toOption).cursor.identity
     let branch := if duty then `rightsAndDuties.dutyClause else `rightsAndDuties.right
@@ -328,171 +376,163 @@ private def prescribedUnder33 (duty : Bool) (scope : FactStatus) (person item in
     return Observation.onMember sources instrument fun actual =>
       prescribedAt33 duty scope person item classify (basis actual)).getD .undetermined
 
-#guard prescribedFrame33 false == some (rightsAndDuties.enjoy, rightsAndDuties.sourcedRight,
-  rightsAndDuties.rightPrescription, [rightsAndDuties.rightConstitution,rightsAndDuties.rightLaw])
-#guard prescribedFrame33 true == some (rightsAndDuties.perform, rightsAndDuties.sourcedDuty,
-  rightsAndDuties.dutyPrescription, [rightsAndDuties.dutyConstitution,rightsAndDuties.dutyLaw])
-#guard activity33 false .established (fun key => if key == rightsAndDuties.sourcedDuty then .negated else .established)
-  (fun key => if key == rightsAndDuties.sourcedDuty then .negated else .established) == .established
-#guard activity33 true .established (fun key => if key == rightsAndDuties.sourcedRight then .negated else .established)
-  (fun key => if key == rightsAndDuties.sourcedRight then .negated else .established) == .established
+#guard prescribedFrame33 false == some ((id33 "enjoyRight"), (id33 "sourcedRight"),
+  (id33 "rightPrescription"), [(constitution),(law)])
+#guard prescribedFrame33 true == some ((id33 "performDuty"), (id33 "sourcedDuty"),
+  (id33 "dutyPrescription"), [(constitution),(law)])
+#guard activity33 false .established (fun key => if key == (id33 "sourcedDuty") then .negated else .established)
+  (fun key => if key == (id33 "sourcedDuty") then .negated else .established) == .established
+#guard activity33 true .established (fun key => if key == (id33 "sourcedRight") then .negated else .established)
+  (fun key => if key == (id33 "sourcedRight") then .negated else .established) == .established
 
 private def recognizedPerson : ObjectId := ⟨"case.person"⟩
 private def otherPerson : ObjectId := ⟨"case.other-person"⟩
-private def datedCitizenship (certified : ObjectId) (atTime : Nat) (status : FactStatus) :=
-  defineCitizenship.recognizeAt Nat 2018 recognizedPerson .established
-    (fun id kind => if id == recognizedPerson && kind == defineCitizenship.person then .established else .negated)
-    (fun time person nation relation category =>
-      if time == atTime && person == certified && nation == defineCitizenship.nationalityState &&
-         relation == defineCitizenship.hasNationality && category == defineCitizenship.nationality then status else .undetermined)
+private def datedCitizenship (certified : ObjectId) (atTime : Nat) (status : FactStatus) := (show Option FactStatus from do
+  let db ← (History.registryFor inputs33).toOption
+  let s ← (db.atEdition (article33.key `defineCitizenship) .amended2018).toOption
+  let root ← (query s `defineCitizenship).toOption
+  let requested ← (root.locatedConditionDemands (2018 : Nat) recognizedPerson).toOption
+  let recorded ← (root.locatedConditionDemands atTime certified).toOption
+  let member ← requested.demands.lookup `defineCitizenship.person
+  let relation ← recorded.demands.lookup `defineCitizenship.nationality
+  return requested.evaluate .established [(member,.established),(relation,status)]).getD .undetermined
 
 #guard datedCitizenship recognizedPerson 2018 .established == .established
 #guard datedCitizenship recognizedPerson 2017 .established == .undetermined
 #guard datedCitizenship otherPerson 2018 .established == .undetermined
 #guard prescribedAt33 false .established recognizedPerson otherPerson (fun _ _ => .established)
   (fun _ _ act basis =>
-    if act == rightsAndDuties.perform && basis == rightsAndDuties.dutyPrescription then .established else .undetermined)
+    if act == (id33 "performDuty") && basis == (id33 "dutyPrescription") then .established else .undetermined)
   == .undetermined
 #guard prescribedAt33 true .established recognizedPerson otherPerson (fun _ _ => .established)
   (fun _ _ act basis =>
-    if act == rightsAndDuties.perform && basis == rightsAndDuties.dutyPrescription then .established else .undetermined)
+    if act == (id33 "performDuty") && basis == (id33 "dutyPrescription") then .established else .undetermined)
   == .established
 
 open CnLaw.Semantics.Constitution
-#guard sentences.all fun row =>
-  let groups := row.tree.subtrees.map fun n => n.children.map (String.join ∘ CnLaw.Syntax.Tree.tokens)
-  if row.source.quotation.startsWith "凡" then
-    groups.contains ["凡", "具有中华人民共和国国籍的", "人"] &&
-    groups.contains ["都", "是", "中华人民共和国公民"]
-  else if row.source.quotation.startsWith "中华人民共和国" then
-    groups.contains ["在法律面前", "一律", "平等"]
-  else if row.source.quotation.startsWith "国家" then
-    groups.contains ["尊重和保障", "人权"]
-  else
-    groups.contains ["享有宪法和法律规定的权利", "，", "同时必须履行宪法和法律规定的义务"] &&
-    groups.contains ["宪法和法律规定的", "权利"] && groups.contains ["宪法和法律规定的", "义务"]
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites inputs33 article33 (fun site index =>
+  (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun groups =>
+    if site.source.quotation.startsWith "凡" then
+      groups.contains ["凡", "具有中华人民共和国国籍的", "人"] && groups.contains ["都", "是", "中华人民共和国公民"]
+    else if site.source.quotation.startsWith "中华人民共和国" then
+      groups.contains ["在法律面前", "一律", "平等"]
+    else if site.source.quotation.startsWith "国家" then
+      groups.contains ["尊重和保障", "人权"]
+    else
+      groups.contains ["享有宪法和法律规定的权利", "，", "同时必须履行宪法和法律规定的义务"] &&
+      groups.contains ["宪法和法律规定的", "权利"] && groups.contains ["宪法和法律规定的", "义务"])).isSome
 
 private def citizenEvidence (person kind : ObjectId) : FactStatus :=
-  if person == recognizedPerson && kind == PrivateProperty.protectListedOwnership.citizen then
+  if person == recognizedPerson && kind == (citizen) then
     .established else .undetermined
 
-private def equalityAt (person : ObjectId) (status : FactStatus) :=
-  equalBeforeLaw.equalityForCitizen person ⟨"case.treatment"⟩ .established
-    (fun country id kind => if country == GeneralPrinciple.stateNature.subject then
-      citizenEvidence id kind else .undetermined)
-    (fun context law treatment =>
-      if context == ⟨"case.treatment"⟩ && law == RuleOfLaw.constitutionalSupremacy.nationalLaw &&
-        treatment == equalBeforeLaw.legalTreatment then status else .undetermined)
+private def equalityAt (person : ObjectId) (status : FactStatus) : FactStatus := (show Option FactStatus from do
+  let (member,comparison) ← equalityFrame33 person ⟨"case.treatment"⟩
+  let .qualifiedMembership actual category qualifiers := member.role | none
+  let .qualifiedRelation actual2 relation source treatment := comparison.role | none
+  guard (actual == person && actual2 == person && qualifiers.any (fun q => q.member.identity == state) && source == law &&
+    relation == id33 "equalBeforeLaw" && treatment == id33 "legalTreatment")
+  return (member.read [(member,citizenEvidence person category.identity)]).and (comparison.read [(comparison,status)])).getD .undetermined
 #guard [.established, .negated, .undetermined].all fun status =>
   equalityAt recognizedPerson status == status && datedCitizenship recognizedPerson 2018 status == status
 #guard equalityAt otherPerson .established == .undetermined
 
 -- 无公民身份证据仍可独立查询人权职责。一个行为的证据不能替代另一行为。
-private def humanFacts (second : FactStatus) :=
-  let evidence := fun actor act holder kind claim =>
-    if actor == GeneralPrinciple.stateNature.subject && holder == otherPerson &&
-       kind == respectHumanRights.humanRight && claim == (⟨"case.claim"⟩ : ObjectId) then
-      if act == respectHumanRights.respect then .established else second else .undetermined
-  rightsRows33 respectHumanRights.responsibleState .established (fun frame member => Id.run do
-    let some actor := frame.subjectBinding?.bind (·.value) | return .undetermined
-    let some act := frame.predicate | return .undetermined
-    let some kind := member.value | return .undetermined
-    return evidence actor act otherPerson kind ⟨"case.claim"⟩)
+private structure HumanRightsCase33 where
+  holder : ObjectId
+  claim : ObjectId
+  deriving DecidableEq
+private def humanFacts (second : FactStatus) := (show Option (List (ObjectId × FactStatus)) from do
+  let recorded : HumanRightsCase33 := ⟨otherPerson,⟨"case.claim"⟩⟩
+  let keys ← rightsDemand33 .amended2018 recorded
+  let facts ← keys.mapM fun k => do
+    let .participation actual := k.role | none
+    guard (actual.subject.identity == state && actual.target.identity == humanRight)
+    return (k,if actual.predicate.identity == some (id33 "respectHumanRights") then .established else second)
+  let wrong ← rightsDemand33 .amended2018 {recorded with holder := recognizedPerson}
+  let wrongClaim ← rightsDemand33 .amended2018 {recorded with claim := ⟨"other.claim"⟩}
+  guard ((wrong ++ wrongClaim).all (fun key => key.read facts == .undetermined))
+  keys.mapM fun k => do
+    let .participation actual := k.role | none
+    let predicate ← actual.predicate.identity
+    return (predicate,k.read facts))
 #guard [.established,.negated,.undetermined].all fun status =>
-  humanFacts status == some [(respectHumanRights.respect,.established),(respectHumanRights.protect,status)]
-#guard responsibility ⟨"other"⟩ respectHumanRights.protect .established (fun _ => .established) == some .negated
+  humanFacts status == some [((id33 "respectHumanRights"),.established),((id33 "protectHumanRights"),status)]
+#guard responsibility ⟨"other"⟩ (id33 "protectHumanRights") .established (fun _ => .established) == some .negated
 
-#guard
-  let q := respectHumanRights.frames.query
-  let changed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := q.tree.fold fun label children =>
-    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
-    if label.cat.fields.contains ``respectHumanRights.humanRight then node.withDependency .obl else node
-  let modified := {q with originCertificate := none, tree := changed}
-  q.tree.components.map (·.text) == changed.components.map (·.text) &&
-    (modified.evaluate
-      (PredicateMemberCase.mk respectHumanRights.responsibleState (.dependency .obj)
-        (fun _ _ => .established) (some .established))).toOption.isNone
-
--- An identical default ObjectId does not make the proper name and
--- the state acting under a duty interchangeable terms at this occurrence.
-open CnLaw.Syntax.Terminology in
-#guard
-  let origin := EthnicRelations.protectionAndRelations.stateActorTerm.exportedModel
-  let proper := GeneralPrinciple.stateNature.prcTerm.exportedModel
-  let query : QueryContext ObjectId ObjectId Nat FactStatus :=
-    ⟨respectHumanRights.model.reading, fun _ _ _ => true, fun _ _ _ _ => true,
-      fun who _ action => responsibility who action .established (fun _ => .established)⟩
-  let check := fun (term : ExportedModel ObjectId) day action =>
-    term.queryUseAt query respectHumanRights.termEntries.get none CnLaw.TemporalValidity.dateClock day action
-  origin.value == proper.value && origin.term != proper.term &&
-    [respectHumanRights.respect, respectHumanRights.protect].all fun action =>
-      check origin 20040314 action == some .established &&
-      check proper 20040314 action == none &&
-      check origin 19990315 action == none &&
-      check origin 20040314 ⟨"fixture.unrelated"⟩ == some .negated
+#guard (show Option Bool from do
+  let db ← (History.registryFor inputs33).toOption
+  let s ← (db.atEdition (article33.key `respectHumanRights) .amended2018).toOption
+  let hit ← (query s `respectHumanRights.humanRight).toOption
+  let changed := s.record.tree.rows.zipIdx.map fun (row,i) => if i == hit.id then
+    {row with grammar := {row.grammar with dependency := some .obl}} else row
+  let cert ← certify changed
+  return cert.index.text == s.record.tree.index.text && !validate s s.record.site changed).getD false
+-- Identical default identity does not authorize a different source term.
+#guard (show Option Bool from do
+  let db ← (History.registryFor inputs33).toOption
+  let s ← (db.atEdition (article33.key `respectHumanRights) .amended2004).toOption
+  let h ← (query s `respectHumanRights.responsibleState).toOption
+  let other ← (db.atEdition (article33.key `defineCitizenship) .amended2004).toOption
+  let q ← (query other `defineCitizenship.citizenshipState).toOption
+  let [name] := h.node.row.grammar.references.filterMap (fun link => match link with | .exported n => some n | _ => none) | none
+  let [proper] := q.node.row.grammar.references.filterMap (fun link => match link with | .exported n => some n | _ => none) | none
+  let actor ← (h.cursor.resolve name).toOption
+  let actual ← (q.cursor.resolve proper).toOption
+  return actor.origin.identity == actual.origin.identity && name != proper && (h.cursor.resolve proper).toOption.isNone &&
+    (db.atEdition (article33.key `respectHumanRights) .amended1999).toOption.isNone &&
+    (responsibility state ⟨"fixture.unrelated"⟩ .established (fun _ => .established)) == some .negated).getD false
 
 private def rightEvidence (sourceId person item action basis : ObjectId) : FactStatus :=
-  if sourceId == RuleOfLaw.constitutionalSupremacy.nationalLaw && person == recognizedPerson &&
-     item == ⟨"case.item"⟩ && action == rightsAndDuties.enjoy && basis == rightsAndDuties.rightPrescription
+  if sourceId == (law) && person == recognizedPerson &&
+     item == ⟨"case.item"⟩ && action == (id33 "enjoyRight") && basis == (id33 "rightPrescription")
   then .established else .undetermined
 private def claimUnder (sourceId : ObjectId) :=
   prescribedUnder33 false .established recognizedPerson ⟨"case.item"⟩ sourceId citizenEvidence rightEvidence
-#guard claimUnder RuleOfLaw.constitutionalSupremacy.nationalLaw == .established
-#guard claimUnder RuleOfLaw.constitutionalSupremacy.constitution == .undetermined
+#guard claimUnder (law) == .established
+#guard claimUnder (constitution) == .undetermined
 #guard claimUnder ⟨"other"⟩ == .negated
 #guard prescribedUnder33 true .established recognizedPerson ⟨"case.item"⟩
-  RuleOfLaw.constitutionalSupremacy.nationalLaw citizenEvidence rightEvidence == .undetermined
+  (law) citizenEvidence rightEvidence == .undetermined
 #guard prescribedUnder33 true .established recognizedPerson ⟨"case.item"⟩
-  RuleOfLaw.constitutionalSupremacy.constitution citizenEvidence
-  (fun sourceId person item act basis => .ofBool (sourceId == RuleOfLaw.constitutionalSupremacy.constitution &&
-    person == recognizedPerson && item == ⟨"case.item"⟩ && act == rightsAndDuties.perform &&
-    basis == rightsAndDuties.dutyPrescription)) == .established
+  (constitution) citizenEvidence
+  (fun sourceId person item act basis => .ofBool (sourceId == (constitution) &&
+    person == recognizedPerson && item == ⟨"case.item"⟩ && act == (id33 "performDuty") &&
+    basis == (id33 "dutyPrescription"))) == .established
 
 -- Same sentence and spelling, two distinct occurrences. The deliberately
 -- different value tests selection only and is not an interpretation of law.
-namespace CitizenshipUseChecks
-open CnLaw.Syntax.Terminology CnLaw.Objects
-open CnLaw.Semantics.Constitution.GeneralPrinciple
-private def origin := stateNature.prcTerm.exportedModel
-private def sites := defineCitizenship.termEntries.get.filter (·.term == stateNature.prcTerm)
-private def alternative : Candidate ObjectId := ⟨stateNature.prcTerm, `fixture, fun _ => ⟨"fixture"⟩⟩
-private def context : QueryContext ObjectId Bool Nat ObjectId :=
-  ⟨defineCitizenship.model.reading, fun _ _ _ => true,
-    fun c _ _ evidence => c.key == origin.term.declaration || evidence,
-    fun value _ _ => some value⟩
-private def overrideAt (site : Entry) : LocalReading origin context :=
-  ⟨site, alternative, by
-    refine ⟨19821204, true, rfl, by decide, by decide, ?_⟩
-    change stateNature.subject ≠ (⟨"fixture"⟩ : ObjectId)
-    decide⟩
-#guard match sites with
-  | [a,b] =>
-    let ask := fun site choice day evidence =>
-      origin.queryUseAt context sites site CnLaw.TemporalValidity.dateClock day evidence choice
-    let changeA := some (overrideAt a)
-    ask none none 19821204 true == none &&
-    ask none changeA 19821204 true == none &&
-    ask a none 19821204 true == some defineCitizenship.nationalityState &&
-    ask a changeA 19821204 true == some ⟨"fixture"⟩ &&
-    ask b changeA 19821204 true == some defineCitizenship.citizenshipState &&
-    ask a changeA 19821204 false == none &&
-    ask a none 19880412 true == none &&
-    ask a (some (overrideAt { a with firstToken := b.firstToken + 1 })) 19821204 true == none &&
-    origin.queryUseAt context [a,a] a CnLaw.TemporalValidity.dateClock 19821204 true == none
-  | _ => false
-end CitizenshipUseChecks
+-- Two actual distinct same-edition uses of the same proper name. No
+-- arbitrary alternative is declared for either source occurrence.
+#guard (show Option Bool from do
+  let db ← (History.registryFor inputs33).toOption
+  let s ← (db.atEdition (article33.key `defineCitizenship) .enacted1982).toOption
+  let a ← (query s `defineCitizenship.nationalityState).toOption
+  let b ← (query s `defineCitizenship.citizenshipState).toOption
+  let [name] := a.node.row.grammar.references.filterMap (fun link => match link with | .exported n => some n | _ => none) | none
+  let aa ← (a.cursor.resolve name).toOption
+  let bb ← (b.cursor.resolve name).toOption
+  let other ← (db.atEdition (article33.key `defineCitizenship) .amended1988).toOption
+  return a.id != b.id && a.cursor.spelling == b.cursor.spelling && aa.targetKey == bb.targetKey && aa.origin.id == bb.origin.id &&
+    aa.origin.identity == some state && bb.origin.identity == some state &&
+    (a.cursor.resolveIn name db (.unique other.edition other.ref)).toOption.isNone &&
+    (a.cursor.referents (some `fixture)).toOption.isNone && (b.cursor.referents (some `fixture)).toOption.isNone &&
+    (prepare (s.record.tree.rows.zipIdx.map fun (row,i) =>
+      if i == b.id then {row with names := `defineCitizenship.nationalityState :: row.names} else row)).isNone).getD false
 
--- Compare the generated rule with the source group, including unknown evidence.
-open CnLaw.Syntax in
-#guard (defineCitizenship.syntax.fieldOccurrence? ``defineCitizenship.recognition).any fun (_, part) =>
-  part.value.cat.conditionGrouping == some .all &&
-  (ClauseTree.compileTuple part `nationality [`person]).toOption.any fun plan =>
-    let states := [FactStatus.established, .negated, .undetermined]
-    states.all fun a => states.all fun b =>
-      defineCitizenship.recognition.activeStatus (.established, a, b) ==
-        plan.evaluate (a, b)
+-- Compare the independently requested source operand observations with
+-- the same native condition plan, including unknown evidence.
+#guard (show Option Bool from do
+  let db ← (History.registryFor inputs33).toOption
+  let s ← (db.atEdition (article33.key `defineCitizenship) .enacted1982).toOption
+  let root ← (query s `defineCitizenship).toOption
+  let demand ← (root.locatedConditionDemands (0 : Nat) ⟨"case.person"⟩).toOption
+  let person ← demand.demands.lookup `defineCitizenship.person
+  let nationality ← demand.demands.lookup `defineCitizenship.nationality
+  let states := [FactStatus.established,.negated,.undetermined]
+  return states.all fun a => states.all fun b => demand.evaluate .established [(person,a),(nationality,b)] == a.and b).getD false
 
-#guard (History.registryFor [article33,PrivateProperty.article13]).toOption.any fun db =>
+#guard (History.registryFor inputs33).toOption.any fun db =>
   History.supportedEditions.all fun e =>
     (db.atEdition (article33.key `rightsAndDuties) e).toOption.any fun s =>
       (do

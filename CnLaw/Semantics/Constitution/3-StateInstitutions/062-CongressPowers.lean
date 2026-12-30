@@ -529,6 +529,7 @@ formalized_article article62
 end CnLaw.Semantics.Constitution.StateInstitution
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Tree.Nominal
 import CnLaw.Kernel.Syntax.Tree.Powers
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
@@ -647,7 +648,6 @@ private def checkLinks (e : Edition) : Bool := Id.run do
   let .ok list := query selected `powers.items | return false
   let .ok actor := query selected `powers.congress | return false
   let .ok congress := actor.cursor.resolve `powerOrgans.npcTerm | return false
-  let some congressBinding := congress.origin.binding | return false
   let otherEdition := if e == .amended2018 then Edition.enacted1982 else .amended2018
   let some otherRef := articlePreparedWindows.referenceFor? otherEdition | return false
   let wrongVersion := actor.cursor.resolveIn `powerOrgans.npcTerm db (.unique otherEdition otherRef)
@@ -671,7 +671,7 @@ private def checkLinks (e : Edition) : Bool := Id.run do
   let inArgs := fun hit => sarAct.arguments.any (fun (root : Cursor selected) =>
     root.node.start ≤ hit && hit ≤ root.id)
   return congress.targetKey == article2.key `powerOrgans && congress.target.ref == ref &&
-    congressBinding.referent == some (.object ⟨"cn-npc"⟩) &&
+    congress.origin.objectReference.toOption == some (.object ⟨"cn-npc"⟩) &&
     wrongVersion.toOption.isNone &&
     (actor.cursor.resolve `establishSpecialRegion.specialRegionTerm).toOption.isNone &&
     sarLink.targetKey == article31.key `establishSpecialRegion && sarLink.target.ref == ref &&

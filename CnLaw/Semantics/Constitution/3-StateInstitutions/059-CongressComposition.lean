@@ -46,7 +46,7 @@ formalized_article article59
                 | CCONJ "和",
                   { explanation := "军队与之前各单位同为选出代表的主体。", value := .term composition.elect }
                 | NOUN "军队" .conj =>
-                    model forces : (ObjectRef) := (.object ⟨"cn.constitution.art59.armedForces"⟩) =>
+                    model forces : (ObjectId) := ⟨"cn.constitution.art59.armedForces"⟩ =>
                       { explanation := "列为代表选出单位，不在此分配名额。" }
               | VERB "选出" =>
                   model elect : ObjectId := ⟨"cn.constitution.art59.elect"⟩ =>
@@ -215,8 +215,7 @@ private def delegation (e : Edition) : Option (ObjectRef × List ObjectRef × Ob
   let units ← (← elect.parent?).role .nsubj
   guard (relative.node.start <= units.node.start && elect.id < relative.id &&
     units.id == (← loc s `composition.units).id && (← vp.head).id == action.id)
-  let members ← (pieces units).mapM fun node => do
-    (← node.binding).referent
+  let members ← (pieces units).mapM fun node => node.objectReference.toOption
   return (← refAt body, members, ← idAt action, ← idAt elect, ← idAt role)
 
 #guard editions59.all fun e => (delegation e).any fun (body,units,act,elect,role) =>

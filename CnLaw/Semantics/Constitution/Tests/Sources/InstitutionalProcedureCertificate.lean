@@ -51,7 +51,7 @@ private def prescriptionSource : Option Bool := do
   let citation ← (legislator.resolve `powerOrgans.npcTerm).toOption
   let legal ← (law.resolve `constitutionalSupremacy.nationalLawTerm).toOption
   guard (citation.targetKey == article2.key `powerOrgans &&
-    (← citation.origin.binding).referent == some (.object ⟨"cn-npc"⟩) &&
+    citation.origin.objectReference.toOption == some (.object ⟨"cn-npc"⟩) &&
     legal.targetKey == RuleOfLaw.article5.key `constitutionalSupremacy &&
     legal.origin.identity == some ⟨"cn.constitution.art5.nationalLaw"⟩ &&
     act.identity == some ⟨"cn.constitution.art31.prescribeRegime"⟩ &&

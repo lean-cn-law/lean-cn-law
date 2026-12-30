@@ -80,8 +80,8 @@ formalized_article article2
           { explanation := "列明两类行使机关，不授予个案权限。" }
     | NOUN .obj as organs  -- AI 层级原文：名词短语｜全国人民代表大会和地方各级人民代表大会
       | PROPN "全国人民代表大会" export_term npcTerm =>
-          model npc : CnLaw.Objects.ObjectRef :=
-            (.object ⟨"cn-npc"⟩) =>
+          model npc : CnLaw.Objects.ObjectId :=
+            ⟨"cn-npc"⟩ =>
             { explanation := "全国人民代表大会是具名中央机关；「全国人民代表大会」沿用既有机关身份。"
               scopeFacets := [⟨"机关身份", "只引用既有机关标识，不在此核查某一届组成或现实记录。"⟩] }
       | CCONJ "和"

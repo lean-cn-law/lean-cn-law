@@ -76,7 +76,7 @@ private def subjectClassesIn [DecidableEq E] (subject : Cursor s) (quantified : 
       | true, some localClass, [name] => do
         -- A local membership class can specialize a cited general category.
         let ref ← head.resolve name
-        let some (.category ..) := (← ref.origin.bound).referent | throw .wrongSource
+        let .category .. ← ref.origin.objectReference | throw .wrongSource
         pure localClass
       | _,_,_ => head.objectId
     let modifiers := children.filter (·.node.row.grammar.adjunction)

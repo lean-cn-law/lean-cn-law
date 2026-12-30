@@ -109,7 +109,7 @@ def residualScope (edition : Edition) : Option (ObjectId × ResidualPowerBasis) 
   let item ← (list.powerItem (← child.node.row.grammar.address)).toOption
   let actor ← (← item.subject).objectId.toOption
   guard ((← (query h `highest.classification).toOption).cursor.modality == some .definition)
-  guard ((← (query h `highest.congress).toOption).cursor.binding.bind (·.referent) == some (.object actor))
+  guard ((← (query h `highest.congress).toOption).cursor.objectReference.toOption == some (.object actor))
   let inside := fun name => do
     let hit ← (query s name).toOption
     guard (item.item.node.start ≤ hit.id && hit.id < item.item.id)

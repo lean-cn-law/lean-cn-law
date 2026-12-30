@@ -57,8 +57,8 @@ private def participants (subject : Cursor s) (representative : Bool) : Option U
     let [modifier,localCongress] ← localBody.children | none
     let [level,levels] ← modifier.children | none
     let [quantifier,scope] ← levels.children | none
-    let refs ← [national,localCongress].mapM fun c => do return (← c.binding).referent
-    guard (refs == representativeActors.map some &&
+    let refs ← [national,localCongress].mapM fun c => c.objectReference.toOption
+    guard (refs == representativeActors &&
       modifier.node.row.grammar.dependency == some .nmod &&
       (← level.objectId.toOption) == ⟨"cn.constitution.localLevel"⟩ &&
       (← quantifier.binding).meaning == some (.quantifier .universal) &&

@@ -241,7 +241,7 @@ def Cursor.mediatedDefinition [DecidableEq E] (root : Cursor s) :
         c.node.row.grammar.category == .lex .PART) do throw .wrongSource
   let some group := objects.coordination | throw .missingField
   let channels ← group.members.mapM fun member => do
-    let some ref := (← member.bound).referent | throw .missingEvidence
+    let ref ← member.objectReference
     if ref == .unidentified then throw .missingEvidence
     return ref
   unless channels.eraseDups == channels do throw .conflict
@@ -485,7 +485,7 @@ def BoundTarget.performance [DecidableEq E] [DecidableEq T] (t : BoundTarget s)
 def Predication.matterScope [DecidableEq E] [DecidableEq T] (p : Predication s)
     (matter : T) (actor : ObjectRef) (owner : ObjectId) (rows : Observations T) :
     Except Failure FactStatus := do
-  let some required := (← p.subject.bound).referent | throw .missingEvidence
+  let required ← p.subject.objectReference
   let some body ← p.object.nominalOwner | throw .missingEvidence
   unless actor == required && body == owner do return .negated
   let target ← (← p.object.nominalHead).objectId

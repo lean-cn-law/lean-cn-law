@@ -155,6 +155,7 @@ end CnLaw.Semantics.Constitution.StateInstitution
 
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Tree.Nominal
 import CnLaw.Kernel.Syntax.Tree.Operations
 import CnLaw.Kernel.Syntax.Tree.Powers
 import CnLaw.Semantics.Constitutional.Organization.Authority
@@ -214,7 +215,7 @@ private def checkRoster (e : Edition) : Bool := Id.run do
     remove.cursor.identity == some ⟨"cn.action.remove"⟩ &&
     link.targetKey == article2.key `powerOrgans && link.target.ref == ref &&
     link.target.record.site.source.provision.article == .ordinary 2 &&
-    link.origin.binding.any (fun b => b.referent == some (.object ⟨"cn-npc"⟩)) &&
+    link.origin.objectReference.toOption == some (.object ⟨"cn-npc"⟩) &&
     actual == some expectedIds && roster.length == expectedIds.length &&
     counts == groups && election &&
     (kind.cursor.exactOfficeHolders authority.cursor).toOption.isNone

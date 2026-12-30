@@ -1,4 +1,5 @@
 -- @audit-tag item-addresses
+import CnLaw.Kernel.Syntax.Tree.Nominal
 import CnLaw.Kernel.Syntax.Tree.Locations
 import CnLaw.Kernel.Source.PrintedItem
 import CnLawNormVerify.RetainedConstructorEvidence
@@ -166,8 +167,8 @@ private def checkedEdition (e : Edition) : Bool := Id.run do
       source.provision.edition == ref.key && source.provision.article == .ordinary 62 do return false
   let .ok actor := query s `powers.congress | return false
   let .ok target := actor.cursor.resolve `powerOrgans.npcTerm | return false
-  let some binding := target.origin.binding | return false
-  return binding.referent == some (.object CnLaw.Semantics.OrganizationAuthority.npcOrgId)
+  -- Independent expected identity from the canonical national congress ID.
+  return target.origin.objectReference.toOption == some (.object ⟨"cn-npc"⟩)
 
 #guard supportedEditions.all checkedEdition
 
