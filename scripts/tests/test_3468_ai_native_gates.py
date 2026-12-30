@@ -197,6 +197,14 @@ class TwoClassHotspotIsolationTests(unittest.TestCase):
                 ),
                 [],
             )
+            self.assertEqual(
+                generated_hotspots.check_generated_hotspot_isolation(
+                    root,
+                    base_sha,
+                    ["scripts/generation/build_norm_verify.py", "CnLaw/Generated/NormVerify.lean", "results/norm_verify_article_conclusions.json"],
+                ),
+                [],
+            )
 
             # Modifying an UNRELATED generator script must still reject unowned Class A files.
             unrelated = generated_hotspots.check_generated_hotspot_isolation(

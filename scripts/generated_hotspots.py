@@ -131,8 +131,12 @@ CLASS_A_GENERATOR_SCRIPTS: dict[str, frozenset[str]] = {
     "site/assets/theorem-map/explain-data.js": frozenset(
         {"scripts/theorem_map_build.py", "scripts/build_theorem_map.py", "scripts/build_site.py"}
     ),
-    "results/norm_verify_article_conclusions.json": frozenset({"scripts/build_norm_verify.py"}),
-    "CnLaw/Generated/NormVerify.lean": frozenset({"scripts/build_norm_verify.py"}),
+    "results/norm_verify_article_conclusions.json": frozenset(
+        {"scripts/build_norm_verify.py", "scripts/generation/build_norm_verify.py"}
+    ),
+    "CnLaw/Generated/NormVerify.lean": frozenset(
+        {"scripts/build_norm_verify.py", "scripts/generation/build_norm_verify.py"}
+    ),
 }
 
 # Paired auto-sync markers synced with scripts/sync_registry.py & scripts/sync_contributors.py.
