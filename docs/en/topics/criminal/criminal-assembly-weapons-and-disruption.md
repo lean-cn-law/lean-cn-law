@@ -17,8 +17,8 @@ Article 297 of the Criminal Law provides: violating legal provisions by carrying
 
 ## Examples and boundaries
 
-- Article 297: any one of the three items established, with violation of legal provisions and participation → established; all three negated → negated; violation negated while the rest established → negated; one item undetermined with the rest established → undetermined.
-- Article 298: any one of the three acts established, with lawfully held assembly and public disorder → established; all three acts negated → negated; not lawfully held or no public disorder → negated; act undetermined with the rest established → undetermined.
+- Under Article 297, assume both a violation of law and participation in an assembly, procession or demonstration are established. Carrying any one listed item suffices even if one or both other items remain undetermined. One undetermined item and two negated items give an undetermined result. The elements are negated if all three items are ruled out or if either the violation or participation is negated.
+- Under Article 298, assume the event was lawfully held and public disorder resulted. Any one established act suffices even if one or both other acts remain undetermined. One undetermined act and two negated acts give an undetermined result. The elements are negated if all three acts are ruled out, the event was not lawfully held, or no public disorder resulted.
 - Month bounds: Article 297 5 negated, 6 and 36 established, 37 negated; Article 298 5 negated, 6 and 60 established, 61 negated.
 
 ## Questions for legal review

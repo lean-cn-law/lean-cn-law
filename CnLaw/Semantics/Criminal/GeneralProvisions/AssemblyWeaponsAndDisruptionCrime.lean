@@ -44,7 +44,7 @@ open CnLaw CnLaw.Organization
   ⟨{ source := .inEdition ⟨"cn_08_001", "2024-03-01"⟩ 297 "1"
        "违反法律规定，携带武器、管制刀具或者爆炸物参加集会、游行、示威的，处三年以下有期徒刑、拘役、管制或者剥夺政治权利。"
      methods := [.literal]
-     conclusion := "违反法律规定，携带武器、管制刀具或者爆炸物之一参加集会、游行、示威的，第297条非法携带武器、管制刀具、爆炸物参加集会、游行、示威罪的构成要件成立；违反法律规定、三种物品之一或参加集会、游行、示威任一不成立的不成立。"
+     conclusion := "违反法律规定，携带武器、管制刀具或者爆炸物之一参加集会、游行、示威的，第297条非法携带武器、管制刀具、爆炸物参加集会、游行、示威罪的构成要件成立；若不违反法律规定、未参加集会、游行、示威，或者三类物品均未携带，则构成要件不成立。"
      scopeNote := "只核第297条的构成要件：违反法律规定 ∧（携带武器 ∨ 携带管制刀具 ∨ 携带爆炸物）∧ 参加集会、游行、示威；“违反法律规定”“武器”“管制刀具”“爆炸物”“参加集会、游行、示威”的认定由外部事实或有权解释核定。"
      externalFacts := ["是否违反法律规定，是否携带武器、管制刀具或者爆炸物，是否参加集会、游行、示威。"] },
    fun f =>
@@ -74,6 +74,10 @@ theorem art297_carrying_weapons_to_assembly_elements_negated_iff
   grind
 
 theorem art297_carrying_weapons_to_assembly_elements_edges :
+    art297CarryingWeaponsToAssemblyElements.expected
+        ⟨.established, .undetermined, .established, .established, .established⟩ = .established ∧
+    art297CarryingWeaponsToAssemblyElements.expected
+        ⟨.established, .undetermined, .undetermined, .established, .established⟩ = .established ∧
     art297CarryingWeaponsToAssemblyElements.expected
         ⟨.established, .established, .negated, .negated, .established⟩ = .established ∧
     art297CarryingWeaponsToAssemblyElements.expected
@@ -159,7 +163,7 @@ theorem art297_fixed_term_bounds_edges :
   ⟨{ source := .inEdition ⟨"cn_08_001", "2024-03-01"⟩ 298 "1"
        "扰乱、冲击或者以其他方法破坏依法举行的集会、游行、示威，造成公共秩序混乱的，处五年以下有期徒刑、拘役、管制或者剥夺政治权利。"
      methods := [.literal]
-     conclusion := "扰乱、冲击或者以其他方法破坏依法举行的集会、游行、示威，造成公共秩序混乱的，第298条破坏集会、游行、示威罪的构成要件成立；三种行为之一、依法举行或造成公共秩序混乱任一不成立的不成立。"
+     conclusion := "扰乱、冲击或者以其他方法破坏依法举行的集会、游行、示威，造成公共秩序混乱的，第298条破坏集会、游行、示威罪的构成要件成立；若三种行为均未实施、集会游行示威并非依法举行，或者未造成公共秩序混乱，则构成要件不成立。"
      scopeNote := "只核第298条的构成要件：（扰乱 ∨ 冲击 ∨ 以其他方法破坏）∧ 依法举行的集会、游行、示威 ∧ 造成公共秩序混乱；“扰乱”“冲击”“以其他方法破坏”“依法举行”“造成公共秩序混乱”的认定由外部事实或有权解释核定。"
      externalFacts := ["是否扰乱、冲击或者以其他方法破坏依法举行的集会、游行、示威，集会、游行、示威是否依法举行，是否造成公共秩序混乱。"] },
    fun f =>
@@ -188,6 +192,10 @@ theorem art298_disrupting_lawful_assembly_elements_negated_iff
   grind
 
 theorem art298_disrupting_lawful_assembly_elements_edges :
+    art298DisruptingLawfulAssemblyElements.expected
+        ⟨.undetermined, .established, .established, .established, .established⟩ = .established ∧
+    art298DisruptingLawfulAssemblyElements.expected
+        ⟨.undetermined, .undetermined, .established, .established, .established⟩ = .established ∧
     art298DisruptingLawfulAssemblyElements.expected
         ⟨.established, .negated, .negated, .established, .established⟩ = .established ∧
     art298DisruptingLawfulAssemblyElements.expected
