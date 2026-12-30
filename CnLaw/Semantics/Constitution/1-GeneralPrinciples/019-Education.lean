@@ -447,9 +447,9 @@ private def collision19 : Bool := (show Option Bool from do
   let h ← (query s `encourageSocialEducation.support).toOption
   let [a,b,c,law] := (← support19 .enacted1982).premises | none
   let d ← support19 .enacted1982
-  let .applicability statute (some provision) op who item := law.direct.role | none
+  let .applicability statute (some (.named provision)) op who item := law.direct.role | none
   let wrong := {a.direct with role := .state who provision}
-  let wrongLaw := {law.direct with role := .applicability statute (some provision) op who item, occurrence := a.direct.occurrence}
+  let wrongLaw := {law.direct with role := .applicability statute (some (.named provision)) op who item, occurrence := a.direct.occurrence}
   let classUnknown := [(wrong,.established),(b.direct,.negated),(c.direct,.negated),(law.direct,.established)]
   let classNo := [(a.direct,.negated),(b.direct,.negated),(c.direct,.negated),(law.direct,.established)]
   let classYes := [(a.direct,.established),(b.direct,.negated),(c.direct,.negated),(law.direct,.established)]
@@ -521,7 +521,7 @@ private def roleMutation19 (owner field : Lean.Name) (oldRole newRole : UD.DepRe
 private def systemEncouragement (branch : ObjectId) (authorization : FactStatus) : Option (List (NKind × ObjectId × FactStatus)) := do
   let d ← support19 .enacted1982
   let [collective,national,other,law] := d.premises | none
-  let .applicability statute (some provision) op who item := law.direct.role | none
+  let .applicability statute (some (.named provision)) op who item := law.direct.role | none
   guard (who == organizer && item == id19 "institutionalEducation" && op == id19 "operateEducationEnterprise" && statute == id19 "educationProviderStatute" && provision == id19 "schoolLegalBasis")
   let facts ← national.refinements.mapM fun key => do
     let .membership who country kind := key.role | none

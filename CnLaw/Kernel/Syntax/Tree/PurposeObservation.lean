@@ -44,14 +44,14 @@ def PurposeFrame.observationDemands [DecidableEq E] (p : PurposeFrame s) (event 
     unless g.adjunction && g.dependency == some .advmod do throw .wrongSource
     let some (_,body) := modifier.adposition .obl | throw .missingEvidence
     let (member,qualifications) ← body.qualifiedConditionObject
-    return (⟨goal.predicate.occurrence,modifier.id,.advmod,member⟩ : SourceQualificationOccurrence) :: qualifications
+    return (⟨goal.predicate.occurrence,modifier.id,.advmod,member,none⟩ : SourceQualificationOccurrence) :: qualifications
   let some host := p.content.predicate.parent? | throw .wrongSource
   let some children := host.children | throw .invalidTree
   let manners ← (children.filter fun child => child.node.row.grammar.dependency == some .advmod &&
     !child.node.row.grammar.adjunction).mapM fun child => do
       unless child.node.children.isEmpty && child.node.row.grammar.category == .lex .ADV do throw .wrongSource
       let member ← child.objectOccurrence
-      return (⟨goal.predicate.occurrence,child.id,.advmod,member⟩ : SourceQualificationOccurrence)
+      return (⟨goal.predicate.occurrence,child.id,.advmod,member,none⟩ : SourceQualificationOccurrence)
   return ⟨issuer.identity,instruments,⟨s.record.site,p.clause.id,event,.purposeGoal {
     issuer,issuerQualifications,governors,goal,subjectQualifications,objectQualifications,
     modifiers := modifiers.flatten ++ manners}⟩⟩

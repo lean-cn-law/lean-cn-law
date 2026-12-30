@@ -122,6 +122,7 @@ import CnLaw.Kernel.Syntax.Tree.Attachments
 import CnLaw.Kernel.Syntax.Tree.Audit
 import CnLaw.Kernel.Syntax.Tree.ClassifiedDuty
 import CnLaw.Kernel.Syntax.Tree.Collective
+import CnLaw.Kernel.Syntax.Tree.Comparison
 import CnLaw.Kernel.Syntax.Tree.Competition
 import CnLaw.Kernel.Syntax.Tree.Completion
 import CnLaw.Kernel.Syntax.Tree.Continuity
@@ -136,6 +137,7 @@ import CnLaw.Kernel.Syntax.Tree.Impersonal
 import CnLaw.Kernel.Syntax.Tree.Layout
 import CnLaw.Kernel.Syntax.Tree.Locations
 import CnLaw.Kernel.Syntax.Tree.Nominal
+import CnLaw.Kernel.Syntax.Tree.NominalEligibility
 import CnLaw.Kernel.Syntax.Tree.Operations
 import CnLaw.Kernel.Syntax.Tree.Powers
 import CnLaw.Kernel.Syntax.Tree.Predication

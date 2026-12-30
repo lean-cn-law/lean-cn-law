@@ -68,7 +68,7 @@ def protected13 (e : Edition) : Option Bool := do
     let .association _ target _ := d.subjectMatter.role | none
     let property := target == ⟨"cn.constitution.art13.privatePropertyRight"⟩
     guard (d.principal == actor && d.authority.role == .applicability
-      ⟨"cn.constitution.art13.statuteForProtectedClaims"⟩ (some ⟨"cn.constitution.art13.protectionLegalBasis"⟩)
+      ⟨"cn.constitution.art13.statuteForProtectedClaims"⟩ (some (.named ⟨"cn.constitution.art13.protectionLegalBasis"⟩))
       ⟨"cn.constitution.art13.protectCitizensClaims"⟩ holder item)
     let [citizen] := d.restrictions.filter (·.role == .association holder ⟨"cn.constitution.citizen"⟩ item) | none
     let assets := d.restrictions.filter (·.role == .association holder

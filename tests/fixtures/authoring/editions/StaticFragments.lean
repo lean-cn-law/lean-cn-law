@@ -1,10 +1,15 @@
-import CnLaw.Semantics.Constitution.History
+import CnLaw.Kernel.Syntax.Source.EditionRegistry
 import CnLaw.Kernel.Syntax.Article
 import CnLaw.Kernel.Syntax.Tree.Continuity
 
-open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Semantics.Constitution
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static
 
 namespace FragmentTests
+edition_family for registered "fragment-fixture" titled "Synthetic fragment continuity" where
+  enacted ("1982-12-04", 19821204)
+  amended ("1988-04-12", 19880412) ("1993-03-29", 19930329) ("1999-03-15", 19990315)
+          ("2004-03-14", 20040314) ("2018-03-11", 20180311)
+
 formalized_article shifted retained_from .enacted1982
   source 5 retained_from .enacted1982 through .amended2004
   source 6 retained_from .amended2018 where
@@ -24,7 +29,7 @@ def test : Option Bool := do
     return (⟨id,⟨"test","digest",n,[i]⟩,.paragraph (toString i),
       LawSource.SourceText.inEdition ref n (toString i) "甲有乙。"⟩ : Site)
   let corpus := fun id ref => do
-    let e ← History.supportedEditions.find? (fun e => editionFamily.reference? e == some ref)
+    let e ← articleOrdinals.editions.find? (fun e => editionFamily.reference? e == some ref)
     pin id e
   let db ← (registry editionFamily.reference? corpus pin [shifted]).toOption
   let old ← pin key .enacted1982

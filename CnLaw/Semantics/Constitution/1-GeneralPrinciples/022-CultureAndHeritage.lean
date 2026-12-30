@@ -187,253 +187,275 @@ formalized_article article22
 end CnLaw.Semantics.Constitution.CultureAndHeritage
 
 /- CNLAW-EMBEDDED-TESTS
-import CnLaw.Kernel.Syntax.Query.SourceQueries.GroupedNominalCases
-import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
-import CnLaw.Kernel.Syntax.Query.SourceQueries.Relations
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«022-CultureAndHeritage»
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+import CnLaw.Kernel.Syntax.Tree.Qualification
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 
-open CnLaw CnLaw.Organization CnLaw.Syntax CnLaw.Objects CnLaw.LegalModel CnLaw.Semantics.Constitution
+open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.LegalModel
+open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests.Sources
 open CnLaw.Semantics.Constitution.CultureAndHeritage
+open CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.EthnicRelations
+private def articles22 := [article1,article2,article4,article22]
+private def sites22 := (HistoricalCorpus.checkedSites articles22 article22).getD []
+#guard sites22.length == 12
+#guard (sites22.map (·.source.provision.edition)).eraseDups.length == 6
+#guard (sites22.filter (·.source.provision.paragraph == "1")).length == 6
+#guard (sites22.filter (·.source.provision.paragraph == "2")).length == 6
+#guard (HistoricalCorpus.checkedSites articles22 article22).isSome
 
-private def sentences := article22.reviewProjection.get.sentences
-#guard sentences.length == 12
-#guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
-#guard (sentences.filter (·.source.provision.paragraph == "1")).length == 6
-#guard (sentences.filter (·.source.provision.paragraph == "2")).length == 6
+private def field22 (e : Edition) (owner name : Lean.Name) : Option ObjectId := do
+  let db ← (History.registryFor articles22).toOption
+  let s ← (db.atEdition (article22.key owner) e).toOption
+  let q ← (query s name).toOption
+  q.cursor.identity.orElse (fun _ => q.cursor.objectId.toOption)
+private def present22 (e : Edition) (owner name : Lean.Name) : Bool := (show Option Bool from do
+  let db ← (History.registryFor articles22).toOption
+  let s ← (db.atEdition (article22.key owner) e).toOption
+  return (query s name).toOption.isSome).getD false
+private def term22 (e : Edition) (owner name : Lean.Name) : Option (String × String) := do
+  let db ← (History.registryFor articles22).toOption
+  let s ← (db.atEdition (article22.key owner) e).toOption
+  let term ← (s.term name).toOption
+  return (term.spelling,s.record.site.source.provision.edition)
+private def damaged22 (e : Edition) (owner name : Lean.Name) : Bool := (show Option Bool from do
+  let db ← (History.registryFor articles22).toOption
+  let s ← (db.atEdition (article22.key owner) e).toOption
+  let q ← (query s name).toOption
+  let rows := s.record.tree.rows.zipIdx.map fun (r,i) =>
+    if i == q.id then {r with value := none, names := [], grammar.references := []} else r
+  let tree ← certify rows
+  return tree.index.text == s.record.tree.index.text && !validate s s.record.site rows).getD false
 
-#guard developCulture.modality == .duty
-#guard [developCulture.library, developCulture.museum, developCulture.culturalCenter].eraseDups.length == 3
+private def id22 (s : String) : ObjectId := ⟨"cn.constitution.art22." ++ s⟩
+private def state22 : ObjectId := ⟨"cn-prc"⟩
+private def states22 : List FactStatus := [.established,.negated,.undetermined]
+private def venues22 := [id22 "library",id22 "museum",id22 "culturalCenter"]
+private def corpusMembers22 := [id22 "literatureArts",id22 "newsAndBroadcast",id22 "publishing"] ++ venues22 ++ [id22 "otherCulture"]
+private def facets22 : List (ObjectId × List ObjectId) :=
+  [(id22 "literatureArts",[id22 "literature",id22 "art"]),(id22 "newsAndBroadcast",[id22 "news",id22 "radio",id22 "television"]),
+   (id22 "publishing",[id22 "publishingAction",id22 "distributionAction"]),
+   (id22 "library",[]),(id22 "museum",[]),(id22 "culturalCenter",[]),
+   (id22 "otherCulture",[id22 "otherCulturalCategory",id22 "culturalDomain"])]
+#guard venues22.eraseDups.length == 3
+#guard (show Option Bool from do
+  let db ← (History.registryFor articles22).toOption
+  let development ← (db.atEdition (article22.key `developCulture) .amended2018).toOption
+  let protection ← (db.atEdition (article22.key `protectHeritage) .amended2018).toOption
+  return (← (query development `developCulture.modality).toOption).cursor.modality == some .duty &&
+    (← (query protection `protectHeritage.protectionKind).toOption).cursor.modality == some .duty).getD false
+#guard term22 .enacted1982 `protectHeritage `protectHeritage.heritageTerm == some ("历史文化遗产","1982-12-04")
 
-private def heritageStatus22 (scope : FactStatus) (actor : ObjectId)
-    (member : SourceNominalMember → Option FactStatus) : Option FactStatus := do
-  let frame := protectHeritage.protectionFrame
-  guard (frame.modality? == some .duty)
-  let subject ← frame.subjectBinding?
-  let argument ← frame.argumentAt? .obj
-  guard (argument.nominalFrames.map (·.head) ==
-    [protectHeritage.historicSites, protectHeritage.relic, protectHeritage.heritage])
-  guard (argument.nominalStructure.all (fun member => member.choiceScopes.head?.any (·.operation == .any)))
-  let status ← SourceNominalMember.evaluateChoice? argument.nominalStructure member
-  return (FactStatus.ofBool (subject.value == some actor)).and (scope.and status)
+-- The actual object's checked grouping supplies the three-valued choice;
+-- member qualifications and evidence remain independent.
+private def heritage22 (e : Edition) (scope : FactStatus) (actor : ObjectId)
+    (memberStatus : ObjectId → List SourceQualificationOccurrence → FactStatus) : Option FactStatus := do
+  let db ← (History.registryFor articles22).toOption
+  let s ← (db.atEdition (article22.key `protectHeritage) e).toOption
+  let action := (← (query s `protectHeritage.protectionKind).toOption).cursor
+  let frame ← action.predication.toOption
+  let targets ← frame.targets.toOption
+  let actual := targets.map (·.head.identity)
+  guard (actual == [some (id22 "historicSites"),some (id22 "relic"),some (id22 "heritage")] && frame.modality == some .duty)
+  let grouping ← frame.object.node.row.group
+  guard (grouping == .any)
+  let subject ← frame.subject.objectId.toOption
+  let statuses ← targets.mapM fun target => do
+    let (head,edges) ← target.member.qualifiedConditionObject.toOption
+    return memberStatus head.identity edges
+  let first :: rest := statuses | none
+  return (FactStatus.ofBool (actor == subject)).and (scope.and (grouping.evaluate first rest))
+private def rawHeritage22 (site relic other : FactStatus) :=
+  heritage22 .amended2018 .established state22 (fun member _ => if member == id22 "historicSites" then site else if member == id22 "relic" then relic else other)
+#guard rawHeritage22 .established .negated .negated == some .established
+#guard rawHeritage22 .negated .established .negated == some .established
+#guard rawHeritage22 .negated .negated .established == some .established
+#guard rawHeritage22 .negated .negated .undetermined == some .undetermined
+#guard rawHeritage22 .negated .negated .negated == some .negated
+private def duty22 (site artifact precious other important : FactStatus) :=
+  heritage22 .amended2018 .established state22 fun member edges =>
+    let evidence := fun key => if key == id22 "historicSites" then site else if key == id22 "relic" then artifact
+      else if key == id22 "precious" then precious else if key == id22 "heritage" then other
+      else if key == id22 "important" then important else .negated
+    (evidence member).and (FactStatus.all ((edges.filter (·.relation == .amod)).map (fun q => evidence q.member.identity)))
+#guard duty22 .negated .established .undetermined .negated .established == some .undetermined
+#guard duty22 .negated .established .negated .established .negated == some .negated
+#guard duty22 .negated .negated .established .established .established == some .established
+#guard duty22 .established .negated .negated .negated .negated == some .established
+private def objectDuty22 (actor category missing : ObjectId) (value : FactStatus) :=
+  heritage22 .amended2018 .established actor fun member edges =>
+    (FactStatus.ofBool (member == category)).and (FactStatus.all ((edges.filter (fun q => [.amod,.nmod].contains q.relation)).map
+      (fun q => if q.member.identity == missing then value else .established)))
+#guard objectDuty22 state22 (id22 "relic") (id22 "precious") .established == some .established
+#guard objectDuty22 state22 (id22 "relic") (id22 "precious") .undetermined == some .undetermined
+#guard objectDuty22 state22 (id22 "relic") (id22 "precious") .negated == some .negated
+#guard objectDuty22 state22 (id22 "historicSites") (id22 "precious") .undetermined == some .established &&
+  objectDuty22 state22 (id22 "relic") (id22 "important") .undetermined == some .established &&
+  objectDuty22 state22 (id22 "heritage") (id22 "precious") .undetermined == some .established &&
+  objectDuty22 ⟨"other"⟩ (id22 "historicSites") (id22 "precious") .undetermined == some .negated &&
+  [id22 "important",id22 "historicalCharacter",id22 "heritageCulturalCharacter"].all fun missing =>
+    objectDuty22 state22 (id22 "heritage") missing .undetermined == some .undetermined
+#guard History.supportedEditions.all fun e => states22.all fun a => states22.all fun b => states22.all fun c =>
+  heritage22 e .established state22 (fun member _ => if member == id22 "historicSites" then a else if member == id22 "relic" then b else c) == some (a.or (b.or c))
 
-private def heritageRaw22 (scope site relic other : FactStatus) : Option FactStatus :=
-  heritageStatus22 scope protectHeritage.state fun member => do
-    let head ← member.headBinding.bind SourceBinding.object?
-    return if head.value == protectHeritage.historicSites then site
-      else if head.value == protectHeritage.relic then relic else other
+private def scopeMembers22 (e : Edition) : Option (List (ObjectId × List ObjectId)) := do
+  let db ← (History.registryFor articles22).toOption
+  let s ← (db.atEdition (article22.key `developCulture) e).toOption
+  let verb := (← (query s `developCulture.developServices).toOption).cursor
+  let p ← verb.predication.toOption
+  let targets ← p.targets.toOption
+  targets.mapM fun target => do
+    let (head,edges) ← target.member.qualifiedConditionObject.toOption
+    return (head.identity,edges.map (·.member.identity))
+#guard History.supportedEditions.all fun e => scopeMembers22 e == some facets22
 
-#guard protectHeritage.protectionKind == .duty
-#guard heritageRaw22 .established .established .negated .negated == some .established
-#guard heritageRaw22 .established .negated .established .negated == some .established
-#guard heritageRaw22 .established .negated .negated .established == some .established
-#guard heritageRaw22 .established .negated .negated .undetermined == some .undetermined
-#guard heritageRaw22 .established .negated .negated .negated == some .negated
+private def goalRows22 (e : Edition) (choice : Option Lean.Name) (actor : ObjectId)
+    (ev : ObjectId → ObjectId → ObjectId → FactStatus) : Option (List (ObjectId × Option FactStatus)) := do
+  let db ← (History.registryFor articles22).toOption
+  let s ← (db.atEdition (article22.key `developCulture) e).toOption
+  let verb := (← (query s `developCulture.developServices).toOption).cursor
+  let frame ← verb.predication.toOption
+  let subject ← frame.subject.objectId.toOption
+  let targets ← (frame.targetsFor choice).toOption
+  if subject != actor then return []
+  targets.mapM fun target => do
+    let item ← target.head.objectId.toOption
+    let clauses := target.nominalAttachments.filter (·.node.row.grammar.dependency == some .acl)
+    match clauses with
+    | [] => return (item,none)
+    | [clause] =>
+      let embedded ← clause.relativePredications.toOption
+      guard (embedded.map (·.predicate.identity) == [some (id22 "peopleService"),some (id22 "socialismService")])
+      let values ← embedded.mapM fun content => do
+        let action ← content.predicate.objectId.toOption
+        let [oblique] := content.obliques | none
+        let some (_,recipient) := oblique.adposition .obl | none
+        let who ← recipient.objectId.toOption
+        let key : FactKey ObjectId := ⟨s.record.site,content.predicate.id,item,.relation item action who⟩
+        return key.read [(key,ev item action who)]
+      return (item,some (FactStatus.all values))
+    | _ => none
+private def goals22 (choice : Option Lean.Name) (which : ObjectId) : Option (Option FactStatus) :=
+  (goalRows22 .amended2018 choice state22 (fun _ goal _ => if goal == id22 "peopleService" then .established else .undetermined)).bind (fun rows => (rows.find? (·.1 == which)).map Prod.snd)
+#guard goals22 none (id22 "museum") == some (some .undetermined)
+#guard goals22 (some `onlyLiterature) (id22 "museum") == some none
+#guard goals22 (some `onlyLiterature) (id22 "literatureArts") == some (some .undetermined)
+#guard goals22 none (id22 "publicCulture") == none
+#guard goals22 (some `unknown) (id22 "museum") == none
+#guard goalRows22 .amended2018 none state22 (fun _ action recipient =>
+  if action == id22 "peopleService" && recipient == ⟨"cn.constitution.people"⟩ ||
+     action == id22 "socialismService" && recipient == ⟨"cn.constitution.socialism"⟩ then .established else .negated) ==
+  some (corpusMembers22.map fun item => (item,some .established))
+#guard goalRows22 .amended2018 none ⟨"wrong-actor"⟩ (fun _ _ _ => .established) == some []
+#guard goalRows22 .amended2018 none ⟨"other"⟩ (fun _ _ _ => .established) == some []
+#guard corpusMembers22.all fun item => [id22 "peopleService",id22 "socialismService"].all fun goal =>
+  (goalRows22 .amended2018 none state22 (fun target action _ => if target == item && action == goal then .undetermined else .established)).any fun rows =>
+    rows.map (·.1) == corpusMembers22 && rows.filter (·.2 != some .established) == [(item,some .undetermined)]
 
-private def heritageObject22 (scope : FactStatus) (actor object : ObjectId)
-    (category : ObjectId → ObjectId → FactStatus)
-    (facet : ObjectId → ObjectId → ObjectId → FactStatus) : Option FactStatus :=
-  heritageStatus22 scope actor fun member => do
-    let frame ← member.frame?
-    let required := frame.qualifications.filter fun edge =>
-      [UD.DepRel.amod,.nmod].contains edge.role
-    return (category object frame.head).and
-      (FactStatus.all (required.map (fun edge => facet object frame.head edge.modifier.value)))
+private def coverage22 (actor : ObjectId) (ev : ObjectId → ObjectId → ObjectId → FactStatus) : Option (List (NKind × ObjectId × ObjectId × FactStatus)) := do
+  let db ← (History.registryFor articles22).toOption
+  let s ← (db.atEdition (article22.key `developCulture) .amended2018).toOption
+  let mut output := []
+  for name in [`developCulture.developServices,`developCulture.conductCulture] do
+    let verb := (← (query s name).toOption).cursor
+    let p ← verb.predication.toOption
+    let who ← p.subject.objectId.toOption
+    if who != actor then continue
+    let kind ← p.modality
+    let action ← verb.objectId.toOption
+    for target in ← p.targets.toOption do
+      let (head,edges) ← target.member.qualifiedConditionObject.toOption
+      let evidence := if edges.isEmpty then ev action head.identity head.identity else FactStatus.all (edges.map (fun q => ev action head.identity q.member.identity))
+      output := output ++ [(kind,action,head.identity,evidence)]
+  return output
+#guard (coverage22 state22 (fun _ _ _ => .established)).any fun rows => rows.filterMap (fun (kind,act,target,_) =>
+  if kind == .duty && act == id22 "conductCulturalActivities" then some target else none) == [id22 "publicCulture"]
+#guard (coverage22 state22 (fun act item feature => if act == id22 "conductCulturalActivities" && item == id22 "publicCulture" && feature == id22 "massCultureScope" then .undetermined else .established)).any fun rows =>
+  rows.filter (fun entry => entry.2.2.2 == .undetermined) == [(.duty,id22 "conductCulturalActivities",id22 "publicCulture",.undetermined)]
+#guard coverage22 ⟨"other"⟩ (fun _ _ _ => .established) == some [] && venues22.all fun missing =>
+  (coverage22 state22 (fun action obj feature => if action == id22 "developCulturalServices" && obj == missing && feature == missing then .undetermined else .established)).any fun rows =>
+    rows.filter (·.2.2.2 != .established) == [(.duty,id22 "developCulturalServices",missing,.undetermined)]
+#guard facets22.all fun (item,parts) => parts.all fun missing =>
+  (coverage22 state22 (fun _ target feature => if target == item && feature == missing then .negated else .established)).any fun rows =>
+    rows.filter (·.2.2.2 != .established) == [(.duty,id22 "developCulturalServices",item,.negated)]
 
-private def culturalList :=
-  "文学艺术事业、新闻广播电视事业、出版发行事业、图书馆博物馆文化馆和其他文化事业"
-
-private def spansOf (row : SentenceProjection) (text : String) :=
-  row.tree.constituentSpans.filter fun part =>
-    ((row.source.quotation.drop part.span.1).take (part.span.2 - part.span.1)).toString == text
-
-#guard (sentences.filter (·.source.provision.paragraph == "1")).all fun row =>
-  (spansOf row "为人民服务、为社会主义服务的").any (fun modifier =>
-    modifier.parent.isSome && (spansOf row culturalList).any (·.parent == modifier.parent)) &&
-  row.tree.subtrees.any fun part =>
-    part.value.cat.review.any fun review =>
-      review.scope.any fun entry => entry.1 == "句法候选（非默认）"
-
-private def goalsFor (choice : Option Lean.Name) (which : ObjectId) : Option (Option FactStatus) :=
-  (developCulture.narrowerGoals.query.evaluate (⟨choice, developCulture.state, fun _ goal _ =>
-    if goal == developCulture.peopleService then .established else .undetermined⟩ :
-      ScopedModifierGoalsCase)).toOption.bind
-    (fun rows => (rows.find? (·.1 == which)).map Prod.snd)
-
-#guard goalsFor none developCulture.museum == some (some .undetermined)
-#guard goalsFor (some `onlyLiterature) developCulture.museum == some none
-#guard goalsFor (some `onlyLiterature) developCulture.literatureArts == some (some .undetermined)
-#guard goalsFor none developCulture.publicCulture == none
-#guard goalsFor (some `unknown) developCulture.museum == none
-
--- Check actual per-member evidence, both named recipients and the nested
--- library / museum / culture center list, without choosing them in the query.
-#guard
-  let all := developCulture.narrowerGoals.query.evaluate (⟨none, developCulture.state,
-    fun _ action recipient =>
-      if (action, recipient) == (developCulture.peopleService, developCulture.people) ||
-        (action, recipient) == (developCulture.socialismService, developCulture.socialistGoal)
-      then .established else .negated⟩ : ScopedModifierGoalsCase)
-  all.toOption == some (developCulture.serviceScope.map (fun frame => (frame.head, some .established)))
-
-#guard
-  (developCulture.narrowerGoals.query.evaluate (⟨none, ⟨"wrong-actor"⟩,
-    fun _ _ _ => .established⟩ : ScopedModifierGoalsCase)).toOption == some []
+private def altered22 (e : Edition) (owner verbName : Lean.Name) (mode : Nat) : Bool := (show Option Bool from do
+  let db ← (History.registryFor articles22).toOption
+  let key := article22.key owner
+  let s ← (db.atEdition key e).toOption
+  let v := (← (query s verbName).toOption).cursor
+  let p ← v.predication.toOption
+  let rows := if mode == 0 then s.record.tree.rows.zipIdx.map (fun (r,i) => if i == p.object.id then {r with grammar.dependency := some .obl} else r)
+    else s.record.tree.rows.map fun r =>
+      if r.grammar.details.syntaxRef == some `literatureOnly then {r with grammar.details.syntaxRef := none} else r
+  let tree ← certify rows
+  guard (tree.index.text == s.record.tree.index.text && !validate s s.record.site rows)
+  let override (id : ProvisionId) (epoch : Edition) : Except Failure (CnLaw.Syntax.Static.Record Label Bindings) :=
+    if id == key && epoch == e then .ok ⟨s.record.site,tree⟩ else db.record id epoch
+  let modified : Registry Edition := {db with record := override}
+  let bad ← (modified.atEdition key e).toOption
+  let verb := (← (query bad verbName).toOption).cursor
+  if mode == 0 then return verb.predication.toOption.isNone
+  let frame ← verb.predication.toOption
+  return (frame.targetsFor (some `onlyLiterature)).toOption.isNone).getD false
+#guard altered22 .amended2018 `protectHeritage `protectHeritage.protectionKind 0
+#guard altered22 .amended2018 `developCulture `developCulture.developServices 1
+#guard History.supportedEditions.all fun e => (show Option Bool from do
+  let db ← (History.registryFor articles22).toOption
+  let s ← (db.atEdition (article22.key `developCulture) e).toOption
+  let [choice] ← s.attachments.toOption | none
+  let parent ← choice.host.parent?
+  let [prior] := choice.prior | none
+  guard (parent.children.any (fun children => children.any (·.id == prior.id)) && !choice.reason.trimAscii.isEmpty &&
+    choice.host.spelling == "为人民服务、为社会主义服务的" && choice.target.spelling == "文学艺术事业")
+  let publishing := (← (query s `developCulture.publishing).toOption).cursor
+  let publication ← publishing.parent?
+  let changed := s.record.tree.rows.zipIdx.map fun (r,i) => if i == choice.target.id then {r with grammar.details.syntaxRef := none}
+    else if i == publication.id then {r with grammar.details.syntaxRef := some `literatureOnly} else r
+  let tree ← certify changed
+  return tree.index.text == s.record.tree.index.text && !validate s s.record.site changed).getD false
 
 
-private def duty (site artifact precious other important : FactStatus) :=
-  heritageStatus22 .established protectHeritage.state fun member => do
-    let frame ← member.frame?
-    let evidence := fun key => if key == protectHeritage.historicSites then site
-      else if key == protectHeritage.relic then artifact
-      else if key == protectHeritage.precious then precious
-      else if key == protectHeritage.heritage then other
-      else if key == protectHeritage.important then important else .negated
-    let adjectives := frame.qualifications.filter (·.role == .amod)
-    return (evidence frame.head).and (FactStatus.all (adjectives.map (fun q => evidence q.modifier.value)))
+-- Old #13: exact same-parent scope in all retained editions, and the
+-- declared candidate really is non-default (default all, alternate one).
+#guard History.supportedEditions.all fun e => (show Option Bool from do
+  let db ← (History.registryFor articles22).toOption
+  let s ← (db.atEdition (article22.key `developCulture) e).toOption
+  let [choice] ← s.attachments.toOption | none
+  let [prior] := choice.prior | none
+  let host ← choice.host.parent?
+  let listParent ← prior.parent?
+  guard (host.id == listParent.id && prior.spelling == "文学艺术事业、新闻广播电视事业、出版发行事业、图书馆博物馆文化馆和其他文化事业" &&
+    choice.host.spelling == "为人民服务、为社会主义服务的" && choice.target.spelling == "文学艺术事业")
+  let d ← goalRows22 e none state22 (fun _ _ _ => .established)
+  let a ← goalRows22 e (some `onlyLiterature) state22 (fun _ _ _ => .established)
+  return d == corpusMembers22.map (fun member => (member,some .established)) &&
+    a == corpusMembers22.map (fun member => (member,if member == id22 "literatureArts" then some .established else none))).getD false
 
-#guard duty .negated .established .undetermined .negated .established == some .undetermined
-#guard duty .negated .established .negated .established .negated == some .negated
-#guard duty .negated .negated .established .established .established == some .established
-#guard duty .established .negated .negated .negated .negated == some .established
-
-private def misattach (tree : ClauseTree ReviewTypeBinding) : ClauseTree ReviewTypeBinding :=
-  tree.fold fun label children =>
-    let value := String.join (children.flatMap fun (child : ClauseTree ReviewTypeBinding) =>
-      child.components.map (·.text))
-    let note := label.cat.note.getD { description := "" }
-    let shifted := if note.syntaxRef == some `literatureOnly then some { note with syntaxRef := none }
-      else if value == "出版发行事业" then some { note with syntaxRef := some `literatureOnly }
-      else label.cat.note
-    let result := match label with
-      | .phrase category relation => .phrase { category with note := shifted } relation
-      | _ => label
-    RoseTree.node result children
-#guard
-  let original := developCulture.syntax
-  let wrong := misattach original
-  (original.components.map (·.text)) == (wrong.components.map (·.text)) &&
-  wrong.syntaxReferenceProblems.isEmpty &&
-  match ({ developCulture.narrowerGoals.query with originCertificate := none, tree := wrong }).evaluate
-    (⟨some `onlyLiterature⟩ : SyntaxChoiceCase) with
-  | .error .invalidCandidateTree => true
-  | _ => false
-
--- Project the actual native member reports for independent assertions.
--- No source membership, action, or qualification is supplied by this test.
-private def coverage (party : ObjectId)
-    (evidence : ObjectId → ObjectId → ObjectId → FactStatus) :
-    Option (List (NKind × ObjectId × ObjectId × FactStatus)) := do
-  let rows ← (developCulture.actions.query.evaluate
-    (⟨party, .dependency .obj, fun frame member =>
-      Observation.predicateMemberQualifications frame member evidence, none⟩ : PredicateMemberCase)).toOption
-  let grouped ← rows.mapM fun (frame, members) => do
-    let action ← frame.predicate
-    members.mapM fun report => do
-      let target ← report.member.value
-      return (developCulture.modality, action, target, report.status)
-  return grouped.flatten
-
-#guard (coverage developCulture.state (fun _ _ _ => .established)).any fun rows =>
-  rows.filterMap (fun (kind, action, target, _) =>
-    if kind == .duty && action == developCulture.conductCulture then some target else none)
-    == [developCulture.publicCulture]
-#guard (protectHeritage.termEntries.get.any fun e => e.declaresTerm && e.spelling == "历史文化遗产")
-
-#guard (coverage developCulture.state
-  (fun action obj feature =>
-    if action == developCulture.conductCulture && obj == developCulture.publicCulture &&
-      feature == developCulture.massScope then .undetermined else .established)).any fun rows =>
-  rows.filter (fun entry => entry.2.2.2 == .undetermined) ==
-  [(.duty, developCulture.conductCulture, developCulture.publicCulture, .undetermined)]
-
-private def testedRelic : ObjectId := ⟨"case.relic"⟩
-private def relicDuty (matching : Bool) (value : FactStatus) :=
-  heritageObject22 .established protectHeritage.state testedRelic
-    (fun id kind => if id == testedRelic && kind == protectHeritage.relic then .established else .negated)
-    (fun id kind facet =>
-      if matching && id == testedRelic && kind == protectHeritage.relic &&
-        facet == protectHeritage.precious then value else .negated)
-
-#guard relicDuty true .established == some .established
-#guard relicDuty true .undetermined == some .undetermined
-#guard relicDuty false .established == some .negated
-
-#guard sentences.all fun row => String.join (Tree.tokens row.tree) == row.source.quotation
-open developCulture in
-#guard serviceScope.map (fun frame => (frame.head, frame.qualifiers)) == [(literatureArts, [literature, art]),
-    (newsAndBroadcast, [news, radio, television]), (publishing, [publish, distribute]),
-    (library, []), (museum, []), (culturalCenter, []),
-    (otherCulture, [openCultural, culturalDomain])]
-open developCulture in
-#guard serviceScope.map (·.head) == [literatureArts, newsAndBroadcast, publishing, library, museum, culturalCenter, otherCulture] &&
-  goals.map (fun frame => ((frame.singleBindingAt? .obl).bind (·.value), frame.predicate)) ==
-    [(some GeneralPrinciple.popularSovereignty.holder, some peopleService),
-     (some GeneralPrinciple.stateNature.ideology, some socialismService)]
-open developCulture in
-#guard serviceScope.all fun member =>
-  goals.all fun frame =>
-    let missing := member.head
-    let service := frame.predicate
-    let recipient := (frame.singleBindingAt? .obl).bind (·.value)
-    let evidence := fun target act who =>
-      if target == missing && some act == service && some who == recipient then FactStatus.undetermined
-      else if goals.any (fun goal => goal.predicate == some act &&
-        (goal.singleBindingAt? .obl).bind (·.value) == some who) then .established else .negated
-    match narrowerGoals.query.evaluate (⟨none, state, evidence⟩ : ScopedModifierGoalsCase) with
-    | .ok rows => rows.map (·.1) == serviceScope.map (·.head) &&
-        rows.filter (·.2 != some .established) == [(missing, some .undetermined)]
-    | _ => false
-open developCulture in
-#guard (narrowerGoals.query.evaluate (⟨none, ⟨"other"⟩, fun _ _ _ => .established⟩ : ScopedModifierGoalsCase)).toOption == some []
-open developCulture in
-#guard coverage ⟨"other"⟩ (fun _ _ _ => .established) == some [] && venues.all fun missing =>
-  (coverage state (fun action obj key =>
-    if action == developServices && obj == missing && key == missing then .undetermined
-    else .established)).any fun rows => rows.filter (·.2.2.2 != .established) ==
-      [(.duty, developServices, missing, .undetermined)]
-open developCulture in
-#guard [(literatureArts, [literature, art]), (newsAndBroadcast, [news, radio, television]),
-    (publishing, [publish, distribute]), (otherCulture, [openCultural, culturalDomain])].all fun (obj, parts) =>
-  parts.all fun missing =>
-    (coverage state (fun _ target key => if target == obj && key == missing then .negated else .established)).any fun rows =>
-      rows.filter (·.2.2.2 != .established) == [(.duty, developServices, obj, .negated)]
-
-open protectHeritage in
-private def protectionOn (who : ObjectId) (target missing : ObjectId) :=
-  heritageObject22 .established who testedRelic
-    (fun obj kind => if obj == testedRelic && kind == target then .established else .negated)
-    (fun obj kind key => if obj != testedRelic || kind != target then .negated
-                          else if key == missing then .undetermined else .established)
-open protectHeritage in
-#guard protectionOn state historicSites precious == some .established &&
-  protectionOn state relic important == some .established &&
-  protectionOn state protectHeritage.heritage precious == some .established &&
-  protectionOn ⟨"other"⟩ historicSites precious == some .negated &&
-  [important, historicalCharacter, culturalCharacter].all fun key =>
-    protectionOn state protectHeritage.heritage key == some .undetermined
-
--- Actual grouping and every independent three-valued branch.
-#guard article22.retainedEditions.all fun edition =>
-  (protectHeritage.protectionFrame.queryAt edition).any fun q =>
-    q.value.modality? == some .duty &&
-    (q.value.argumentAt? .obj).any fun argument =>
-      argument.nominalFrames.map (·.head) ==
-        [protectHeritage.historicSites,protectHeritage.relic,protectHeritage.heritage] &&
-      argument.nominalStructure.all (fun member => member.choiceScopes.head?.any (·.operation == .any)) &&
-      let states := [FactStatus.established,.negated,.undetermined]
-      states.all fun a => states.all fun b => states.all fun c =>
-        SourceNominalMember.evaluateChoice? argument.nominalStructure (fun member => do
-          let head ← member.headBinding.bind SourceBinding.object?
-          return if head.value == protectHeritage.historicSites then a
-            else if head.value == protectHeritage.relic then b else c) == some (a.or (b.or c))
-
-#guard
-  let q := protectHeritage.protectionFrame.query
-  let changed : ClauseTree ReviewTypeBinding := q.tree.fold fun label children =>
-    let node : ClauseTree ReviewTypeBinding := RoseTree.node label children
-    if label.cat.dependency == some .obj then node.withDependency .obl else node
-  let modified := {q with originCertificate := none, tree := changed}
-  q.tree.components.map (·.text) == changed.components.map (·.text) &&
-    (modified.evaluate (PredicateMemberCase.mk protectHeritage.state (.dependency .obj)
-      (fun _ _ => .established) none)).toOption.isNone
+-- Old #25: a moved syntax reference can remain a locally well-formed
+-- recorded spelling; nevertheless evaluation must not accept it as the
+-- previously registered reading of this authoritative selected source.
+-- The external exact-source validation and actual selected query are both
+-- tested (not only the difference of rows).
+#guard (show Option Bool from do
+  let db ← (History.registryFor articles22).toOption
+  let key := article22.key `developCulture
+  let e := Edition.amended2018
+  let s ← (db.atEdition key e).toOption
+  let [choice] ← s.attachments.toOption | none
+  let publishing := (← (query s `developCulture.publishing).toOption).cursor
+  let publication ← publishing.parent?
+  let changed := s.record.tree.rows.zipIdx.map fun (r,i) => if i == choice.target.id then
+    {r with grammar.details.syntaxRef := none}
+    else if i == publication.id then {r with grammar.details.syntaxRef := some `literatureOnly} else r
+  let tree ← certify changed
+  guard (tree.index.text == s.record.tree.index.text && !validate s s.record.site changed)
+  let refs := changed.filter (fun row => row.grammar.details.syntaxRef == some `literatureOnly)
+  guard (refs.length == 1)
+  let original := (← (query s `developCulture.developServices).toOption).cursor
+  let frame ← original.predication.toOption
+  let selected ← (frame.targetsFor (some `onlyLiterature)).toOption
+  return ((selected.filter (fun target => target.nominalAttachments.any (·.node.row.grammar.dependency == some .acl))).map (·.head.identity)) == [some (id22 "literatureArts")]).getD false
 CNLAW-END-TESTS -/

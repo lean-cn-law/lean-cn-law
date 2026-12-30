@@ -118,15 +118,30 @@ structure Frame (s : Selected db key) where
   predicate : Cursor s
   object : Cursor s
 
-def Cursor.frame (c : Cursor selected) : Option (Frame selected) := do
+private def Cursor.frameParts (c : Cursor selected) : Option (Cursor selected × List (Cursor selected)) := do
   guard (c.node.row.grammar.category == .S)
   let parts ← c.children
   let [subject] := parts.filter (fun child =>
     [some UD.DepRel.nsubj, some .csubj].contains child.node.row.grammar.dependency) | none
-  let [predicate] := parts.filter (fun child =>
+  let predicates := parts.filter (fun child =>
     let g := child.node.row.grammar
-    g.category == .lex .VERB && g.dependency.isNone && !child.adjunct) | none
-  return ⟨subject, predicate, ← predicate.role .obj⟩
+    g.category == .lex .VERB && [none,some UD.DepRel.conj].contains g.dependency && !child.adjunct)
+  return (subject,predicates)
+
+def Cursor.frame (c : Cursor selected) : Option (Frame selected) := do
+  let (subject,predicates) ← c.frameParts
+  let [predicate] := predicates.filter (·.node.row.grammar.dependency.isNone) | none
+  return ⟨subject,predicate,← predicate.role .obj⟩
+
+/-- Select one actual coordinated matrix predicate with the clause's own
+shared grammatical subject. A descendant, a missing branch, or two
+uncoordinated competitors cannot acquire this ascription. -/
+def Cursor.frameAt (c branch : Cursor selected) : Option (Frame selected) := do
+  let (subject,predicates) ← c.frameParts
+  let first :: rest := predicates | none
+  guard (first.node.row.grammar.dependency.isNone && rest.all (·.node.row.grammar.dependency == some .conj))
+  let [predicate] := predicates.filter (·.id == branch.id) | none
+  return ⟨subject,predicate,← predicate.role .obj⟩
 
 instance : RuleEffect Bindings where
   extract values :=
@@ -320,19 +335,37 @@ def Cursor.head (c : Cursor source) : Option (Cursor source) := do
     current := head
   none
 
-def Cursor.bound (c : Cursor source) : Except Failure SourcePayloadBinding := do
+/-- Resolve only the actual declaration payloads on the selected lexical
+head. Different semantic payload kinds can coexist, but duplicate or
+unresolved aliases never become absence. -/
+def Cursor.semanticPayloads (c : Cursor source) : Except Failure (List SourcePayloadBinding) := do
   let some h := c.head | throw .missingField
   let aliases := h.node.row.grammar.references.filterMap fun link =>
     match link with | .alias name _ _ => some name | _ => none
-  match h.node.row.value, aliases with
-  | some [value], [] => return value
-  | none, [name] =>
+  unless aliases.Nodup do throw .conflict
+  let direct := h.node.row.value.getD []
+  let resolved : List SourcePayloadBinding ← aliases.mapM fun name => do
     unless h.node.row.names.contains name do throw .wrongSource
     let [value] ← registry.model key source.edition name | throw .conflict
     return value
-  | none, [] => throw .missingField
-  | _, _ => throw .conflict
+  let values := direct ++ resolved
+  let declarations : List Lean.Name := values.filterMap (·.declaration)
+  unless declarations.Nodup do throw .conflict
+  return values
 
+def Cursor.bound (c : Cursor source) : Except Failure SourcePayloadBinding := do
+  let values ← c.semanticPayloads
+  let [value] := values | throw (if values.isEmpty then .missingField else .conflict)
+  return value
+
+/-- A consumer can ask one semantic type of a multi-payload lexical
+occurrence. A second matching meaning is a conflict, not a default. -/
+def Cursor.semanticMeaning {α : Type} (c : Cursor source)
+    (read : SourceAtomicMeaning → Option α) : Except Failure α := do
+  let values ← c.semanticPayloads
+  let results := values.filterMap (fun value => value.meaning.bind read)
+  let [value] := results | throw (if results.isEmpty then .missingField else .conflict)
+  return value
 def Cursor.binding (c : Cursor source) : Option SourcePayloadBinding :=
   c.bound.toOption
 
@@ -432,8 +465,7 @@ private def sharedPositions (frame : Frame source) (verb : Cursor source) :
 
 /-- Direct coordinated ascription. It does not decide membership, applicability,
 performance or the content of a collective attachment. -/
-def Cursor.ascriptions (c : Cursor source) : Option (List (Position source)) := do
-  let frame ← c.frame
+private def Frame.ascribedPositions (frame : Frame source) : Option (List (Position source)) := do
   let verb ← frame.predicate.head
   let .ascription .ascribes ← (← verb.binding).meaning | none
   if let some group := frame.object.projectedGroup then
@@ -468,6 +500,12 @@ def Cursor.ascriptions (c : Cursor source) : Option (List (Position source)) := 
     [some UD.DepRel.acl, some .nmod, some .amod, some .compound].contains g.dependency &&
     (g.adjunction || [some UD.DepRel.amod,some .compound,some .nmod].contains g.dependency))
   return [⟨frame.subject,verb,head,kind,modifiers,none⟩]
+
+def Cursor.ascriptions (c : Cursor source) : Option (List (Position source)) :=
+  c.frame.bind Frame.ascribedPositions
+
+def Cursor.ascriptionsAt (c branch : Cursor source) : Option (List (Position source)) :=
+  (c.frameAt branch).bind Frame.ascribedPositions
 
 /-- Choose only the declared reading, preserving ordered, exact target
 occurrences. Absence of a requested key never falls back to the default. -/

@@ -7,6 +7,56 @@ namespace CnLaw.Syntax.Static
 open CnLaw.Organization CnLaw.Objects
 variable {E : Type} {db : Registry E} {key : ProvisionId} {s : Selected db key}
 
+/-- An overtly marked oblique agent and the affected nominal subjects
+belong to the same actual predicate. Grammatical subject is not agency. -/
+structure AgentivePassive (s : Selected db key) where
+  private mk ::
+  predicate : Cursor s
+  actor : Cursor s
+  owner : Cursor s
+  targets : List (Cursor s)
+
+def Cursor.agentivePassive [DecidableEq E] (verb : Cursor s) :
+    Except Failure (AgentivePassive s) := do
+  let frame ← verb.predicateContentFor none
+  let some subject := frame.subject | throw .missingField
+  unless frame.object.isNone && frame.distributed.isEmpty do throw .wrongSource
+  let [scope] := frame.obliques | throw .missingField
+  let some (marker,actor) := scope.adposition .obl | throw .wrongSource
+  unless marker.binding.bind (·.meaning) == some (.participantRole .agent) do throw .wrongSource
+  let (authority,authorityAttachments) ← actor.nominalStructure
+  unless authorityAttachments.isEmpty do throw .missingEvidence
+  let members ← subject.nominalSelections
+  unless !members.isEmpty && members.all (!·.collective) do throw .missingEvidence
+  let bindings ← members.mapM fun member => do
+    let [owner] := member.shared ++ member.dependents | throw .missingEvidence
+    unless owner.node.row.grammar.dependency == some .nmod do throw .wrongSource
+    let (jurisdiction,attached) ← owner.nominalStructure
+    unless attached.isEmpty do throw .missingEvidence
+    pure (member.head,jurisdiction)
+  let some (_,jurisdiction) := bindings.head? | throw .missingEvidence
+  unless bindings.all (fun (_,owner) => owner.id == jurisdiction.id) do throw .conflict
+  let targets := bindings.map Prod.fst
+  let identities ← targets.mapM Cursor.objectId
+  unless !identities.isEmpty && identities.Nodup do throw .conflict
+  return ⟨verb,authority,jurisdiction,targets⟩
+
+/-- The event observation explicitly includes the person, action and
+actual nominal target, as well as its owning institution. -/
+def AgentivePassive.demand [DecidableEq E] (p : AgentivePassive s)
+    (event : T) (actor person target : ObjectId) : Except Failure (FactKey T) := do
+  unless (← p.actor.objectId) == actor do throw .outside
+  let members ← p.targets.mapM fun c => do pure (c,← c.objectId)
+  let [(member,_)] := members.filter (·.2 == target) | throw .outside
+  return ⟨s.record.site,member.id,event,
+    .action actor (← p.predicate.objectId) person target (← p.owner.objectId)⟩
+
+def AgentivePassive.assess [DecidableEq E] [DecidableEq T] (p : AgentivePassive s)
+    (event : T) (actor person target : ObjectId) (facts : Observations T) : FactStatus :=
+  match p.demand event actor person target with
+  | .ok key => key.read facts
+  | .error .outside => .negated
+  | .error _ => .undetermined
 /-- A relative clause sets a standard for the object of performance.
 The obligation to act does not depend on already meeting that standard. -/
 structure ObjectStandard (s : Selected db key) where
@@ -205,20 +255,34 @@ structure EventScope (s : Selected db key) where
   actor : ObjectId
   event : ObjectId
 
-private def eventScope [DecidableEq E] (phrase : Cursor s) : Except Failure (EventScope s) := do
-  unless phrase.node.row.grammar.dependency == some .advmod do throw .wrongSource
+/-- A during-event qualifier owns its actual temporal nominal and relative
+predicate. The embedded actor remains optional; this does not designate
+the matrix subject or manufacture an event participant. -/
+structure DuringEvent (s : Selected db key) where
+  private mk ::
+  scope : Cursor s
+  period : Cursor s
+  content : EmbeddedPredication s
+
+def Cursor.duringEvent [DecidableEq E] (phrase : Cursor s) :
+    Except Failure (DuringEvent s) := do
+  let grammar := phrase.node.row.grammar
+  unless grammar.category == .lex .ADP && grammar.adjunction &&
+      [some UD.DepRel.advmod,some .obl].contains grammar.dependency do throw .wrongSource
   let some (_,period) := phrase.adposition .obl | throw .wrongSource
   let head ← period.nominalHead
-  unless head.binding.bind (·.meaning) == some (.predicativeContent .duringEvent) do
-    throw .wrongSource
+  unless head.binding.bind (·.meaning) == some (.predicativeContent .duringEvent) do throw .wrongSource
   let some clause ← period.nominalModifier .acl | throw .missingField
-  let some [actor,verb] := clause.children | throw .wrongSource
-  unless clause.node.row.grammar.adjunction &&
-      actor.node.row.grammar.dependency == some .nsubj &&
-      verb.node.children.isEmpty && verb.node.row.grammar.category == .lex .VERB &&
-      verb.node.row.grammar.dependency.isNone do throw .wrongSource
-  return ⟨phrase,← (← actor.nominalHead).objectId,← verb.objectId⟩
+  let [frame] ← clause.relativePredications | throw .conflict
+  unless frame.modifiers.isEmpty && frame.obliques.isEmpty do throw .wrongSource
+  return ⟨phrase,head,frame⟩
 
+private def eventScope [DecidableEq E] (phrase : Cursor s) : Except Failure (EventScope s) := do
+  unless phrase.node.row.grammar.dependency == some .advmod do throw .wrongSource
+  let actual ← phrase.duringEvent
+  let some actor := actual.content.subject | throw .missingField
+  unless actual.content.object.isNone do throw .wrongSource
+  return ⟨phrase,← (← actor.nominalHead).objectId,← actual.content.predicate.objectId⟩
 /-- An identifying subject can be an office qualified by an institution.
 The direct object is separate from the recipients of the act. -/
 structure DirectedAction (s : Selected db key) where

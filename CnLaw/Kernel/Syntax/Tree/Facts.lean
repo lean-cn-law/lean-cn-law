@@ -19,9 +19,9 @@ structure SourcePredicateOccurrence where
   deriving DecidableEq
 
 /-- A named object and its actual source occurrence are both necessary. -/
-structure SourceObjectOccurrence where
+structure SourceObjectOccurrence (Identity : Type := ObjectId) where
   occurrence : Nat
-  identity : ObjectId
+  identity : Identity
   deriving DecidableEq
 
 /-- Syntactic subject attachment does not imply thematic agency. -/
@@ -46,6 +46,8 @@ structure SourceClauseOccurrence where
   subject : Option SourceObjectOccurrence
   object : Option SourceObjectOccurrence
   obliques : List SourceObliqueOccurrence := []
+  /-- The actual local negation marker, not evidence that a fact is false. -/
+  negation : Option Nat := none
   deriving DecidableEq
 
 /-- A qualified host object has its own embedded source predicate. The
@@ -58,11 +60,12 @@ structure SourceRelativeQualification where
 /-- One exact grammatical qualification edge. A shared modifier has its
 own source attachment and a distinct governor for each distributed reading.
 Nested qualifiers refer to their actual local governor, not the outer noun. -/
-structure SourceQualificationOccurrence where
+structure SourceQualificationOccurrence (Identity : Type := ObjectId) where
   governor : Nat
   attachment : Nat
   relation : UD.DepRel
-  member : SourceObjectOccurrence
+  member : SourceObjectOccurrence Identity
+  referring : Option (Nat × ReferentConstraint) := none
   deriving DecidableEq
 
 /-- A source-bound observation. The source subject can be a legal class;
@@ -77,6 +80,10 @@ structure ParticipationEvidence where
   beneficiary : Option ObjectId
   relative : List SourceRelativeQualification := []
   manner : List SourceObjectOccurrence := []
+  /-- The actual action noun of an explicitly marked nominal-agent reading. -/
+  nominalAction : Option SourceObjectOccurrence := none
+  /-- The actual embedded action of a separately observed matrix event. -/
+  clausalContent : Option SourceClauseOccurrence := none
   deriving DecidableEq
 
 /-- A projection for inspecting members; the evidence stores only the
@@ -145,6 +152,16 @@ structure PurposeGoalEvidence where
   modifiers : List SourceQualificationOccurrence
   deriving DecidableEq
 
+/-- A local oblique context in the controlled complement, with its actual
+attachment, marker, object and own nominal qualifiers. No concrete location
+is inferred from an adposition. -/
+structure InstrumentalContextEvidence where
+  attachment : Nat
+  marker : Nat
+  nominal : SourceObjectOccurrence
+  qualifications : List SourceQualificationOccurrence
+  deriving DecidableEq
+
 /-- Control of an actual instrumental complement, not an observation that
 the complement occurred or that the host target was achieved. -/
 structure InstrumentalControlEvidence where
@@ -153,17 +170,84 @@ structure InstrumentalControlEvidence where
   subject : SourceObjectOccurrence
   attachment : Nat
   marker : Nat
+  contexts : List InstrumentalContextEvidence := []
+  deriving DecidableEq
+
+/-- Each concrete comparator is bound to its own actual source category.
+The same legal-category identity does not identify a concrete participant. -/
+structure ComparisonParticipant where
+  source : SourceObjectOccurrence
+  person : ObjectId
+  deriving DecidableEq
+
+structure ComparisonObservation where
+  participants : List ComparisonParticipant
+  predicate : SourcePredicateOccurrence
+  object : SourceObjectOccurrence
+  deriving DecidableEq
+
+/-- A provision named as a lexical legal object is not an exact external
+edition citation. Do not silently convert one into the other. -/
+inductive StatutoryReference where
+  | named (id : ObjectId)
+  | pinned (source : LawSource.Provision)
+  deriving DecidableEq
+
+/-- A legal source prescribes a procedure, and this actual governing
+operation must follow it. The prescribed procedure is not a made-up
+statutory provision or the occurrence of any other activity. -/
+structure SourceProcedureCompliance where
+  basis : Nat
+  marker : Nat
+  prescription : SourceClauseOccurrence
+  authorityQualifications : List SourceQualificationOccurrence
+  procedure : SourceObjectOccurrence
+  operation : SourcePredicateOccurrence
+  subject : Option SourceObjectOccurrence
+  subjectQualifications : List SourceQualificationOccurrence
+  target : Option SourceObjectOccurrence
+  targetQualifications : List SourceQualificationOccurrence
+  deriving DecidableEq
+
+/-- An actual controlled action and its governing source share their
+explicit subject, while a performance observation remains independent
+of the governing legal force. -/
+structure DirectControlPerformance where
+  governor : SourcePredicateOccurrence
+  action : SourcePredicateOccurrence
+  subject : SourceObjectOccurrence
+  qualifications : List SourceQualificationOccurrence
+  modality : Option Nat
+  deriving DecidableEq
+
+/-- The actual supporting causal event and the actual resulting loss are
+separate source predications. Concrete case parties and event identities
+belong to FactKey's typed instance, not to these statutory classes. -/
+structure SourceCausalLink where
+  marker : Nat
+  supporting : SourcePredicateOccurrence
+  supportingSubjects : List (SourceObjectOccurrence × List SourceQualificationOccurrence)
+  supportingObject : SourceObjectOccurrence
+  supportingQualifications : List SourceQualificationOccurrence
+  focal : SourcePredicateOccurrence
+  focalHolder : SourceObjectOccurrence
+  focalObject : SourceObjectOccurrence
+  focalQualifications : List SourceQualificationOccurrence
   deriving DecidableEq
 
 inductive FactRole where
   | instrumentalControl (evidence : InstrumentalControlEvidence)
+  | comparisonObservation (evidence : ComparisonObservation)
   | purposeInstrument (evidence : PurposeInstrumentEvidence)
   | purposeGoal (evidence : PurposeGoalEvidence)
+  | procedureCompliance (evidence : SourceProcedureCompliance)
   | relation (subject predicate target : ObjectId)
-  | applicability (law : ObjectId) (provision : Option ObjectId) (operation holder item : ObjectId)
+  | applicability (law : ObjectId) (provision : Option StatutoryReference) (operation holder item : ObjectId)
   | qualifiedRelation (subject predicate qualifier target : ObjectId)
   | withinScope (scope action member : ObjectId)
   | action (actor verb person target owner : ObjectId)
+  | contextualAction (actor verb : ObjectId) (context : SourcePredicateOccurrence)
+      (contextTarget : SourceObjectOccurrence) (target owner : ObjectId)
   | incident (event person : ObjectId) (place : Option ObjectId) (action : ObjectId) (qualification : Option ObjectId)
   | membership (person body role : ObjectId)
   | association (person category item : ObjectId)
@@ -171,8 +255,10 @@ inductive FactRole where
   | performance (person verb : ObjectId) (actor : Objects.ObjectRef)
   | holding (person verb : ObjectId) (category : Option Objects.ObjectRef)
   | assessment (body group standard : ObjectId)
-  | statutoryBasis (law provision item : ObjectId)
+  | statutoryBasis (law : ObjectId) (provision : LawSource.Provision) (item : ObjectId)
+  | statutoryPerformance (law : ObjectId) (provision : LawSource.Provision) (holder operation item : ObjectId)
   | state (person condition : ObjectId)
+  | quantityObservation (person : ObjectId) (operator measure : Nat)
   | qualifiedMembership (person : ObjectId) (category : SourceObjectOccurrence)
       (qualifications : List SourceQualificationOccurrence)
   | qualifiedCondition (person : ObjectId) (predicate : SourcePredicateOccurrence)
@@ -182,6 +268,8 @@ inductive FactRole where
   | adjunctObservation (predicate : SourcePredicationEvidence) (adjunct : SourceAdjunctEvidence)
   | participation (evidence : ParticipationEvidence)
   | participationQualification (evidence : ParticipationQualification)
+  | controlledPerformance (evidence : DirectControlPerformance)
+  | causalLink (evidence : SourceCausalLink)
   deriving DecidableEq
 
 structure FactKey (T : Type) where
@@ -251,6 +339,49 @@ def FactKey.qualifiedParticipationReport [DecidableEq T] (key : FactKey T)
 theorem FactKey.read_single [DecidableEq T] (wanted given : FactKey T) (value : FactStatus) :
     wanted.read [(given,value)] = if given = wanted then value else .undetermined := by
   by_cases same : given = wanted <;> simp [FactKey.read, observed, same]
+
+/-- The marked input owner and the named binding endpoint are different
+source positions. A phrase input can own an actual lexical predicate or
+nominal modifier; neither can borrow a neighboring clause's binding. -/
+structure ConditionInput {E : Type} {db : Registry E} {key : ProvisionId} (s : Selected db key) where
+  private mk ::
+  name : Lean.Name
+  owner : Cursor s
+  binding : Cursor s
+
+private def Hit.locatedConditionInputs {E : Type} {db : Registry E} {key : ProvisionId}
+    {s : Selected db key} {name : Lean.Name} (h : Hit s name)
+    (located : Except ConditionError (CompiledCondition Facts × List (Lean.Name × Nat))) :
+    Except ConditionError (CompiledCondition Facts × List (ConditionInput s)) := do
+  let (plan,locations) ← located
+  let inputs ← locations.mapM fun (name,location) => do
+    let some owner := Cursor.at? s location | throw .invalidScope
+    let .ok binding := query s name | throw (.unresolvedInput name)
+    unless owner.node.row.input == some name && owner.node.start ≤ binding.id && binding.id ≤ owner.id &&
+        h.node.start ≤ owner.node.start && owner.id ≤ h.id do throw .invalidScope
+    return ⟨name,owner,binding.cursor⟩
+  return (plan,inputs)
+
+/-- Expose the already-compiled operands to existing typed observation
+readers. The ordinary condition compiler remains the only evaluator. -/
+def Hit.conditionInputs {E : Type} {db : Registry E} {key : ProvisionId}
+    {s : Selected db key} {name : Lean.Name} (h : Hit s name) :
+    Except ConditionError (CompiledCondition Facts × List (ConditionInput s)) :=
+  h.locatedConditionInputs (interpretLocated h)
+
+/-- Same source fold and owner resolver; expose the already prepared
+premise and exception without a second source preparation. -/
+def Hit.conditionScopeInputs {E : Type} {db : Registry E} {key : ProvisionId}
+    {s : Selected db key} {name : Lean.Name} (h : Hit s name) :
+    Except ConditionError (ConditionScope FactStatus × List (ConditionInput s)) := do
+  let scope ← interpretScopeLocated h
+  let (_,inputs) ← h.locatedConditionInputs (.ok (scope.activeStatusPlan,scope.inputLocations))
+  return (scope,inputs)
+
+def Hit.branchConditionInputs {E : Type} {db : Registry E} {key : ProvisionId}
+    {s : Selected db key} {name branchName : Lean.Name} (root : Hit s name) (branch : Hit s branchName) :
+    Except ConditionError (CompiledCondition Facts × List (ConditionInput s)) :=
+  root.locatedConditionInputs (interpretBranchLocated root branch)
 
 /-- Bind a verified source condition to its actual observation keys. The
 same three-valued interpreter handles all callers, including absent evidence. -/

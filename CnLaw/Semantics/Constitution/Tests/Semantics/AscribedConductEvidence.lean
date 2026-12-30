@@ -1,4 +1,4 @@
--- @audit-support
+-- @audit-tag ascribed-conduct-evidence
 import CnLaw.Kernel.Syntax.Tree.Qualification
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
@@ -19,7 +19,14 @@ private def evidencePerson : ObjectId := ⟨"person"⟩
 private def evidenceEvent : ObjectId := ⟨"event"⟩
 private def evidenceOther : ObjectId := ⟨"other"⟩
 private def evidenceTax : ObjectId := ⟨"tax"⟩
-private def evidenceProvision : ObjectId := ⟨"provision"⟩
+-- Case evidence is deliberately synthetic: the constitutional source only
+-- supplies the lexical statutory basis, not a concrete tax-law provision.
+private def evidenceProvision : LawSource.Provision :=
+  ⟨.registered "fixture.statute", "fixture-edition", .ordinary 1, "1"⟩
+private def wrongProvision : LawSource.Provision :=
+  { evidenceProvision with article := .ordinary 2 }
+private def wrongEdition : LawSource.Provision :=
+  { evidenceProvision with edition := "fixture-other-edition" }
 private def evidence52 (e : Edition) : Bool := (show Option Bool from do
   let db ← (History.registryFor inputs).toOption
   let s ← (db.atEdition (UnityDuties.article52.key `maintainUnity) e).toOption
@@ -120,8 +127,8 @@ private def evidence56 (e : Edition) : Bool := (show Option Bool from do
   let op ← verb.cursor.objectId.toOption
   guard (d.authority.occurrence == law.id && d.applicability.occurrence == law.id && d.performance.occurrence == verb.id &&
     d.authority.role == .statutoryBasis lawId evidenceProvision evidenceTax &&
-    d.applicability.role == .applicability lawId (some evidenceProvision) op evidencePerson evidenceTax &&
-    d.performance.role == .qualifiedRelation evidencePerson op evidenceProvision evidenceTax)
+    d.applicability.role == .applicability lawId (some (.pinned evidenceProvision)) op evidencePerson evidenceTax &&
+    d.performance.role == .statutoryPerformance lawId evidenceProvision evidencePerson op evidenceTax)
   let cases := evidenceStates.all fun force => evidenceStates.all fun m => evidenceStates.all fun statute =>
     evidenceStates.all fun applicable => evidenceStates.all fun payment =>
       let facts := [(membership,m),(d.authority,statute),(d.applicability,applicable),(d.performance,payment)]
@@ -134,7 +141,8 @@ private def evidence56 (e : Edition) : Bool := (show Option Bool from do
   guard (d.authority.read [(wrongBasis,.established)] == .undetermined &&
     d.applicability.read [(d.applicability,.established),(d.applicability,.negated)] == .undetermined)
   for (event,person,provision,matter) in [(evidenceOther,evidencePerson,evidenceProvision,evidenceTax),
-      (evidenceEvent,evidenceOther,evidenceProvision,evidenceTax),(evidenceEvent,evidencePerson,evidenceOther,evidenceTax),
+      (evidenceEvent,evidenceOther,evidenceProvision,evidenceTax),(evidenceEvent,evidencePerson,wrongProvision,evidenceTax),
+      (evidenceEvent,evidencePerson,wrongEdition,evidenceTax),
       (evidenceEvent,evidencePerson,evidenceProvision,evidenceOther)] do
     let wrong ← (a.statutoryConduct event person provision matter).toOption
     guard (d.authority.read [(wrong.authority,.established)] ==

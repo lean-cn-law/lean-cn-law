@@ -56,9 +56,24 @@ def Cursor.memberBound (frame : Cursor s) : Except Failure (MemberBound s) := do
   -- exception. Reuse the actual condition evaluator; errors fail closed too.
   let .ok none := interpretAssessmentAt (s := s) clause.id clause.node clause.located |
     throw .wrongSource
-  let some subject := clause.role .nsubj | throw .missingField
-  let members := (subject.projectedGroup.map (·.members)).getD [subject]
-  let ids ← members.mapM fun m => do (← m.nominalHead).objectId
+  let subject ← match clause.role .nsubj, clause.node.row.grammar.details.controlledSubjectFrom with
+    | some direct, none => pure direct
+    | none, some name => do
+      unless clause.node.row.grammar.dependency == some .conj do throw .wrongSource
+      let some host := clause.parent? | throw .invalidTree
+      unless host.node.row.grammar.category == .S do throw .wrongSource
+      let some parts := host.children | throw .invalidTree
+      let [prior] := parts.filter (fun p => p.id < clause.node.start &&
+        p.node.row.grammar.category == .S && p.node.row.grammar.dependency.isNone) | throw .conflict
+      let some antecedent := prior.role .nsubj | throw .missingEvidence
+      let bound ← s.syntaxEndpoint name true
+      let some owner ← antecedent.nominalModifier .nmod | throw .missingField
+      unless bound.id == owner.id do throw .wrongSource
+      pure owner
+    | _, _ => throw .conflict
+  let members ← subject.nominalSelections
+  unless members.all (!·.collective) do throw .missingEvidence
+  let ids ← members.mapM fun m => m.head.objectId
   unless ids.Nodup do throw .conflict
   let some mode := (frame.role .aux).bind Cursor.modality | throw .missingEvidence
   let some context := frame.role .advcl | throw .missingField
@@ -90,32 +105,33 @@ def MemberBound.evaluate (b : MemberBound s) (person : ObjectId) (caseKey : Stri
   return (QuantityCriterion.exact bound).assessFor caseKey sample none
 
 omit [DecidableEq E] in
-private def universal (c : Cursor s) : Except Failure _root_.Unit := do
+def Cursor.universalQuantifier (c : Cursor s) : Except Failure _root_.Unit := do
   let some det := c.role .det | throw .missingField
   let some (.quantifier .universal) := (← det.bound).meaning | throw .wrongSource
 
 omit [DecidableEq E] in
-private def termName (c : Cursor s) : Except Failure Lean.Name := do
+def Cursor.exportedTerm (c : Cursor s) : Except Failure Lean.Name := do
   let [name] := c.node.row.grammar.references.filterMap (fun r =>
     match r with | .exported n => some n | _ => none)
     | throw .missingEvidence
   return name
 
-structure MeasureComparison where
+/-- The operands of a comparison are actual local nominal occurrences.
+A shared legal term is not itself an authorized external quantity rule. -/
+structure ComparisonOperands (s : Selected db key) where
   private mk ::
-  owner : ObjectId
-  referenceOwner : ObjectId
-  source : Site
-  origin : Nat
+  frame : Cursor s
+  left : Cursor s
+  right : Cursor s
+  leftQuantifier : Cursor s
+  rightQuantifier : Cursor s
+  leftOwner : Cursor s
+  rightOwner : Cursor s
+  leftQuantity : Cursor s
+  rightQuantity : Cursor s
   operation : Comparison
-  magnitude : Nat
-  scale : CnLaw.Quantitative.Unit
 
-/-- Both comparands must cite the very same quantity occurrence.
-The operand's owner and distributive scope are checked at its origin. -/
-def Cursor.measureComparison (frame : Cursor s) : Except Failure MeasureComparison := do
-  -- A comparand can be local to the predicate or the subject of its
-  -- immediate clause. Never cross a subordinate or coordinated edge.
+def Cursor.comparisonOperands (frame : Cursor s) : Except Failure (ComparisonOperands s) := do
   let some parts := frame.children | throw .invalidTree
   let mut subjects := parts.filter (·.node.row.grammar.dependency == some .nsubj)
   if let some parent := frame.parent? then
@@ -130,25 +146,56 @@ def Cursor.measureComparison (frame : Cursor s) : Except Failure MeasureComparis
         subjects := subjects ++ external
   let [left] := subjects | throw .wrongSource
   let some right := (frame.role .obl).bind (·.role .obl) | throw .missingField
-  universal left
-  universal right
-  let some owner ← left.nominalOwner | throw .missingEvidence
-  let some other ← right.nominalOwner | throw .missingEvidence
-  let a ← left.nominalHead
-  let b ← right.nominalHead
-  let x ← a.resolve (← termName a)
-  let y ← b.resolve (← termName b)
+  left.universalQuantifier
+  right.universalQuantifier
+  let some leftQuantifier := left.role .det | throw .missingField
+  let some rightQuantifier := right.role .det | throw .missingField
+  let some leftOwner ← left.nominalModifier .nmod | throw .missingField
+  let some rightOwner ← right.nominalModifier .nmod | throw .missingField
+  return ⟨frame,left,right,leftQuantifier,rightQuantifier,leftOwner,rightOwner,
+    ← left.nominalHead,← right.nominalHead,← comparison frame⟩
+
+structure MeasureComparison where
+  private mk ::
+  owner : ObjectId
+  referenceOwner : ObjectId
+  source : Site
+  origin : Nat
+  operation : Comparison
+  magnitude : Nat
+  scale : CnLaw.Quantitative.Unit
+
+/-- Both comparands must cite the very same quantity occurrence.
+The operand's owner and distributive scope are checked at its origin. -/
+def Cursor.measureComparisons (frame : Cursor s) : Except Failure (List MeasureComparison) := do
+  let operands ← frame.comparisonOperands
+  let owner := operands.leftOwner
+  let selectedOwners ← owner.nominalSelections
+  unless selectedOwners.all (!·.collective) do throw .missingEvidence
+  let owners ← selectedOwners.mapM fun m => m.head.objectId
+  unless !owners.isEmpty && owners.Nodup do throw .conflict
+  let other ← (← operands.rightOwner.nominalHead).objectId
+  let a := operands.leftQuantity
+  let b := operands.rightQuantity
+  let x ← a.resolve (← a.exportedTerm)
+  let y ← b.resolve (← b.exportedTerm)
   unless x.targetKey == y.targetKey && x.origin.id == y.origin.id do throw .wrongSource
   let some nominal := x.origin.parent? | throw .missingField
   let some clause := nominal.parent? | throw .missingField
   unless clause.node.row.grammar.category == .S && (← nominal.nominalHead).id == x.origin.id do
     throw .wrongSource
   let some subject := clause.role .nsubj | throw .missingField
-  universal subject
+  subject.universalQuantifier
   unless (← (← subject.nominalHead).objectId) == other do throw .wrongSource
   let some phrase := nominal.role .nmod | throw .missingField
   let amount ← phrase.measure
-  return ⟨owner,other,x.target.record.site,x.origin.id,← comparison frame,amount.amount,amount.scale⟩
+  let op := operands.operation
+  return owners.map fun id => ⟨id,other,x.target.record.site,x.origin.id,op,amount.amount,amount.scale⟩
+
+/-- A scalar request cannot silently collapse a coordinated comparand. -/
+def Cursor.measureComparison (frame : Cursor s) : Except Failure MeasureComparison := do
+  let [rule] ← frame.measureComparisons | throw .conflict
+  return rule
 
 def MeasureComparison.evaluate (rule : MeasureComparison) (owner : ObjectId)
     (amount : Nat) (scale : CnLaw.Quantitative.Unit) : Option Bool := do

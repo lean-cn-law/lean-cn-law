@@ -24,7 +24,8 @@ formalized_article article79
               { explanation := "国家副主席职务。" }
     | VERB as electionFrame
       | ADP .adjunction .obl
-        | ADP "由", { explanation := "引出实际行为承担者。" }
+        | ADP "由" => model electorRole : ArgumentStructure.ThetaRole := .agent =>
+            { explanation := "引出实际行为承担者。" }
         | PROPN "全国人民代表大会" .obl => use_term powerOrgans.npcTerm as elector =>
             { explanation := "沿用第二条的全国人民代表大会。" }
       | VERB "选举" =>
@@ -38,7 +39,7 @@ formalized_article article79
         | VERB "有" =>
             model possess : ObjectId := ⟨"cn.constitution.rightPossession"⟩ =>
               { explanation := "须已享有两项权利。" }
-        | NOUN .obj
+        | NOUN .obj .all
           | NOUN "选举权" => use_term votingAndCandidacy.votingRightTerm as voter =>
               { explanation := "沿用第三十四条选举权。" }
           | CCONJ "和"
@@ -134,188 +135,153 @@ formalized_article article79
 end CnLaw.Semantics.Constitution.PresidentialElection
 
 /- CNLAW-EMBEDDED-TESTS
-import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
-import CnLaw.Kernel.Syntax.Query.Quantifiers
-import CnLaw.Kernel.Syntax.Query.SourceQueries.BranchEvents
+import CnLaw.Kernel.Syntax.Tree.Relation
+import CnLaw.Kernel.Syntax.Tree.NominalEligibility
+import CnLaw.Semantics.Constitution.Tests.Semantics.TenureEvidence
+import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivateProperty»
+import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«034-ElectoralRights»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«079-PresidentialElection»
 import CnLawNational.N.Constitution.S001.Part002
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
-open CnLaw.Semantics.Constitution.PresidentialElection
-open CnLaw.Semantics.Constitution.GeneralPrinciple (powerOrgans)
-open CnLaw.Semantics.Constitution.CongressStatus (standing)
-
+namespace CheckSelected79
+open CnLaw CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
+open PresidentialElection Tests.InstitutionEvidence
+private def registry79 := (History.registryFor [GeneralPrinciple.article1, GeneralPrinciple.article2,
+  PrivateProperty.article13, ElectoralRights.article34, CongressStatus.article57,CongressTerm.article60,article79]).toOption
 private def rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article79] article79).getD []
 private def reference := CnLawNational.N.Constitution.S001.i_164.rules ++ CnLawNational.N.Constitution.S001.i_165.rules ++ CnLawNational.N.Constitution.S001.i_166.rules
 #guard rows.length == 18 && (rows.map (·.source.provision.edition)).eraseDups.length == 6
-#guard ((rows.filter (·.source.provision.edition == "2018-03-11")).map (·.source.quotation)) ==
-  reference.map (·.quote)
+#guard ((rows.filter (·.source.provision.edition == "2018-03-11")).map (·.source.quotation)) == reference.map (·.quote)
 #guard reference.map (·.kind) == [.procedure, .permission, .other]
-private def states : List FactStatus := [.established, .negated, .undetermined]
 
-open CnLaw.Semantics.Constitution
-private def editions : List Edition :=
-  [.enacted1982, .amended1988, .amended1993, .amended1999, .amended2004, .amended2018]
-private def selected79? (edition : Edition) (paragraph : String) : Option NativeSentenceSource := do
-  let [s] := (article79.nativeSourcesAt edition).filter (·.reading.source.provision.paragraph == paragraph) | none
-  return s
+private def president79 : ObjectId := ⟨"cn.office.president"⟩
+private def vice79 : ObjectId := ⟨"cn.office.vicePresident"⟩
+private def npc79 : ObjectId := ⟨"cn-npc"⟩
+private def prc79 : ObjectId := ⟨"cn-prc"⟩
+private def people79 : List ObjectId := [president79,vice79]
+private def other79 : ObjectId := ⟨"cn.office.premier"⟩
 
-#guard editions.all fun edition => (selected79? edition "1").any fun source =>
-  (source.nativeFrameFor? ``election.electAction).any fun frame =>
-    frame.predicate == some election.electAction &&
-    (frame.memberBindingsAt? .obl).bind (List.mapM SourceBinding.reference?) == some [powerOrgans.npc] &&
-    frame.membersAt? .nsubj == some [election.electPresident,election.electVicePresident] &&
-    (frame.argumentAt? .nsubj).any fun argument =>
-      argument.nominalStructure.all fun member =>
-        (member.ownerAlong? [.nmod]).bind (·.value) == some election.electCountry
-
-private def election79 (facts : RelationClaims.EvidenceAt CnLaw.TemporalValidity.Day)
-    (person event office : ObjectId) (body : ObjectRef) : FactStatus := Id.run do
-  let some source := selected79? .amended2018 "1" | return .undetermined
-  let some frame := source.nativeFrameFor? ``election.electAction | return .undetermined
-  let .object actor := body | return .undetermined
-  let some [authority] := frame.memberBindingsAt? .obl | return .undetermined
-  let some offices := frame.membersAt? .nsubj | return .undetermined
-  if authority.reference? != some (.object actor) || !offices.contains office then return .negated
-  let case : PredicateEventCase CnLaw.TemporalValidity.Day := {
-    evidence := facts
-    sourceRoles := [⟨⟨"role.actor"⟩,[.argument .obl []],.identity⟩,
-      ⟨⟨"role.position"⟩,[.argumentMember .nsubj (.object office) []],.identity⟩]
-    observedRoles := [(⟨"role.event"⟩,event),(⟨"role.candidate"⟩,person)]
-    predicate := some election.electAction }
-  return ((election.electionFrame.queryAt .amended2018).bind (fun q => q.evaluate case)).map
-    FactStatus.ofBool |>.getD .undetermined
-
-#guard Id.run do
+private def electionCheck79 (e : Edition) : Option Bool := do
+  let db ← registry79
+  let s ← (db.atEdition (article79.key `election) e).toOption
+  let verb ← loc s `election.electAction
+  let plan ← verb.agentivePassive.toOption
+  let authority ← loc s `election.elector
+  let country ← loc s `election.electCountry
+  let actual ← plan.targets.mapM (fun c => c.objectId.toOption)
+  guard (idAt verb == some ⟨"cn.action.elect"⟩ && plan.actor.id == authority.id &&
+    idAt authority == some npc79 && plan.owner.id == country.id && idAt country == some prc79 &&
+    actual == people79)
   let event : ObjectId := ⟨"fixture.election"⟩
   let person : ObjectId := ⟨"fixture.person"⟩
-  let act : ObjectId := ⟨"cn.action.elect"⟩
-  let president : ObjectId := ⟨"cn.office.president"⟩
-  let roles : List (ObjectId × ObjectId) := [(⟨"role.event"⟩,event),(⟨"role.actor"⟩,⟨"cn-npc"⟩),
-    (⟨"role.candidate"⟩,person),(⟨"role.position"⟩,president)]
-  let some source := selected79? .amended2018 "1" | return false
-  let reading := source.reading
-  let row := fun truth => (⟨fun role => roles.lookup role,
-    ⟨event,[],[⟨event,act,truth,⟨fun day => day == 20201201⟩,.recorded reading.source⟩]⟩⟩ :
-      CnLaw.Objects.RelationClaims.DatedClaim Nat CnLaw.LawSource.SourceText)
-  let query := fun day records p e body office =>
-    election79 ⟨day,[⟨act,[reading],[]⟩],records,fun _ _ => true⟩ p e office body
-  let check := query 20201201 [row true]
-  return check person event powerOrgans.npc president == .established &&
-    check event person powerOrgans.npc president == .undetermined &&
-    check person event standing.committee president == .negated &&
-    check person event powerOrgans.npc election.electVicePresident == .undetermined &&
-    query 20201202 [row true] person event powerOrgans.npc president == .undetermined &&
-    query 20201201 [row false] person event powerOrgans.npc president == .negated &&
-    query 20201201 [row true,row false] person event powerOrgans.npc president == .undetermined
+  let day : Nat := 20201201
+  let wanted ← (plan.demand (day,event) npc79 person president79).toOption
+  let facts := [(wanted,.established)]
+  let ask := fun d ev actor who office => plan.assess (d,ev) actor who office facts
+  let marker ← loc s `election.electorRole
+  return wanted.role == .action npc79 ⟨"cn.action.elect"⟩ person president79 prc79 &&
+    ask day event npc79 person president79 == .established &&
+    ask day person npc79 event president79 == .undetermined &&
+    ask day event ⟨"cn-npcsc"⟩ person president79 == .negated &&
+    ask day event npc79 person vice79 == .undetermined &&
+    ask 20201202 event npc79 person president79 == .undetermined &&
+    plan.assess (day,event) npc79 person president79 [(wanted,.negated)] == .negated &&
+    plan.assess (day,event) npc79 person president79 [(wanted,.established),(wanted,.negated)] == .undetermined &&
+    (changedLabel marker
+      (fun g => {g with dependency := some .obj})
+      (fun edited => do let v ← loc edited `election.electAction; return v.agentivePassive.toOption.isSome)) == some true
 
-private def compare79? (edition : Edition) (office : ObjectId) : Option SourceMeasureComparison := do
-  let some source := selected79? edition "3" | none
-  let frame ← source.nativeFrameFor? ``term.equality
-  frame.measureComparisonFor? (some (.object office))
+#guard History.supportedEditions.all fun e => electionCheck79 e == some true
 
-private def maximum79? (edition : Edition) : Option SourceNumericBoundary := do
-  let some source := selected79? edition "3" | none
-  let frame ← source.nativeFrameFor? ``term.exceed
-  guard (frame.membersAt? .nsubj == some [election.electPresident,election.electVicePresident])
-  let subject ← frame.argumentAt? .nsubj
-  guard (subject.controlledFrom.any (fun origin => origin.role == .nmod))
-  source.tree.numericBoundaryFor? frame .obj
+private def terms79 (e : Edition) : Option Bool := do
+  let db ← registry79
+  let s ← (db.atEdition (article79.key `term) e).toOption
+  let op ← loc s `term.equality
+  let frame ← op.parent?
+  let comparisons ← frame.measureComparisons.toOption
+  let congress ← (db.atEdition (CongressTerm.article60.key `termLength) e).toOption
+  let origin ← loc congress `termLength.tenure
+  let lhs ← loc s `term.termDuration
+  let rhs ← loc s `term.congressTerm
+  let l ← (lhs.resolve `termLength.tenureTerm).toOption
+  let r ← (rhs.resolve `termLength.tenureTerm).toOption
+  guard (lhs.id != rhs.id && l.targetKey == r.targetKey && l.origin.id == r.origin.id &&
+    l.origin.id == origin.id && comparisons.map (·.owner) == people79 &&
+    frame.measureComparison.toOption.isNone &&
+    comparisons.all (fun c => c.referenceOwner == npc79 && c.source == congress.record.site &&
+      c.origin == origin.id && c.magnitude == 5 && c.scale == .calendarYear && c.operation == .eq &&
+      c.operation.test 5 5 && !c.operation.test 4 5 && !c.operation.test 6 5 &&
+      c.evaluate c.owner 5 .calendarYear == some true && c.evaluate other79 5 .calendarYear == none))
+  if e == .amended2018 then return (loc s `term.exceed).isNone
+  let exceed ← loc s `term.exceed
+  let limit ← (← exceed.parent?).memberBound.toOption
+  return limit.participants == people79 && limit.limit.amount == 2 && limit.limit.scale == .count &&
+    limit.kind == .prohibition && !limit.op.test 2 2 && limit.op.test 3 2 &&
+    Tests.TenureEvidence.samples limit [other79]
 
-#guard editions.all fun edition =>
-  let offices := [election.electPresident,election.electVicePresident]
-  let termMatches := offices.all fun office =>
-    (compare79? edition office).any fun actual =>
-      actual.first.owner.reference? == some (.object office) &&
-      actual.second.owner.reference? == some powerOrgans.npc &&
-      actual.first.quantity.value == some term.termDuration &&
-      actual.second.quantity.value == some term.congressTerm &&
-      actual.first.quantifier.value == .universal && actual.second.quantifier.value == .universal &&
-      actual.operation.value.test 5 5 && !actual.operation.value.test 4 5 &&
-      !actual.operation.value.test 6 5
-  termMatches && (compare79? edition ⟨"cn.office.premier"⟩).isNone &&
-  if edition == .amended2018 then (maximum79? edition).isNone
-  else (maximum79? edition).any fun bound =>
-    bound.measure.magnitude.value == 2 && bound.measure.unit.value == .count &&
-    bound.modality.value == .prohibition && !bound.operation.value.test 2 2 &&
-    bound.operation.value.test 3 2
-
+#guard History.supportedEditions.all fun e => terms79 e == some true
 #guard (rows.filter fun row => row.source.quotation.startsWith
   "中华人民共和国主席、副主席每届任期").all fun row =>
   let modern := row.source.provision.edition == "2018-03-11"
   (row.source.quotation.splitOn "连续任职不得超过两届").length == (if modern then 1 else 2)
 
-private def person : ObjectId := ⟨"candidate"⟩
-private def occasion : ObjectId := ⟨"election"⟩
-private def ageBasis : CnLaw.Quantitative.Basis :=
-  ⟨person.key,"completed-anniversaries"⟩
+private def states79 : List FactStatus := [.established,.negated,.undetermined]
+private def candidate79 : ObjectId := ⟨"candidate"⟩
+private def occasion79 : ObjectId := ⟨"election"⟩
+private def basis79 : CnLaw.Quantitative.Basis := ⟨candidate79.key,"completed-anniversaries"⟩
+private def voting79 : ObjectId := ⟨"cn.constitution.rightToVote"⟩
+private def standing79 : ObjectId := ⟨"cn.constitution.rightToStandForElection"⟩
+private def eligibilityCheck79 (e : Edition) : Option Bool := do
+  let db ← registry79
+  let s ← (db.atEdition (article79.key `eligibility) e).toOption
+  let verb ← loc s `eligibility.electionAct
+  let q ← (verb.qualifiedPermission occasion79 candidate79).toOption
+  let citizen ← loc s `eligibility.citizen
+  let country ← loc s `eligibility.citizenCountry
+  let possess ← loc s `eligibility.possess
+  let age ← loc s `eligibility.completed
+  let vote ← loc s `eligibility.voter
+  let candidacy ← loc s `eligibility.candidate
+  let [.predicates .all [right1,right2],.quantity measure] := q.subjects.premises | none
+  guard (q.subjects.head.id == citizen.id && idAt country == some prc79 &&
+    q.subjects.membership.role == .membership candidate79 prc79 ⟨"cn.constitution.citizen"⟩ &&
+    q.targets.map (·.target.identity) == people79 &&
+    q.targets.all (fun target => target.owner.any (·.identity == prc79)) &&
+    right1.role == .qualifiedCondition candidate79 ⟨possess.id,some ⟨"cn.constitution.rightPossession"⟩⟩
+      ⟨vote.id,voting79⟩ [] &&
+    right2.role == .qualifiedCondition candidate79 ⟨possess.id,some ⟨"cn.constitution.rightPossession"⟩⟩
+      ⟨candidacy.id,standing79⟩ [] &&
+    measure.key.occurrence == age.id && measure.operation == .ge &&
+    measure.limit == 45 && measure.unit == .completedYear)
+  let sample := fun years => (⟨years,.completedYear,basis79,occasion79.key⟩ : CnLaw.Quantitative.QuantitySample)
+  guard (states79.all fun citizenship => states79.all fun electionRight => states79.all fun candidacyRight =>
+    let facts := [(q.subjects.membership,citizenship),(right1,electionRight),(right2,candidacyRight)]
+    let ask := fun office years =>
+      q.assess office (some prc79) occasion79.key basis79 facts
+        (years.map (fun n => [(measure.key,sample n)]) |>.getD [])
+    let expected := FactStatus.all [citizenship,electionRight,candidacyRight]
+    ask president79 (some 45) == expected &&
+      ask vice79 (some 45) == expected &&
+      ask vice79 (some 44) == .negated && ask other79 (some 45) == .negated &&
+      ask president79 none == expected.and .undetermined &&
+      q.assess president79 (some prc79) occasion79.key basis79 facts
+        [(measure.key,{sample 45 with unit := .calendarYear})] == expected.and .undetermined &&
+      q.assess president79 (some prc79) occasion79.key basis79 facts
+        [(measure.key,{sample 45 with caseKey := "another-case"})] == expected.and .undetermined)
+  let facts := [(q.subjects.membership,.established),(right1,.established),(right2,.established)]
+  let ask := q.assess president79 (some prc79) occasion79.key basis79 facts
+  let other ← (verb.qualifiedPermission occasion79 other79).toOption
+  let [.predicates _ _,.quantity otherAge] := other.subjects.premises | none
+  return ask [(measure.key,sample 45)] == .established &&
+    ask [(otherAge.key,sample 45)] == .undetermined &&
+    ask [({measure.key with instanceId := other79},sample 45)] == .undetermined &&
+    ask [(measure.key,{sample 45 with basis := ⟨other79.key,"completed-anniversaries"⟩})] == .undetermined &&
+    ask [(measure.key,sample 45),(measure.key,sample 44)] == .undetermined &&
+    q.assess president79 none occasion79.key basis79 facts [(measure.key,sample 45)] == .negated
 
-private def eligibility79 (edition : Edition) (office : ObjectId)
-    (citizenship : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
-    (right : ObjectId → ObjectId → ObjectId → FactStatus)
-    (age : Option CnLaw.Quantitative.QuantitySample) : FactStatus := Id.run do
-  let some source := selected79? edition "2" | return .undetermined
-  let some frame := source.nativeFrameFor? ``eligibility.electionAct | return .undetermined
-  let some offices := frame.membersAt? .obj | return .undetermined
-  unless frame.modality? == some .permission do return .undetermined
-  if !offices.contains office then return .negated
-  let some argument := frame.argumentAt? .nsubj | return .undetermined
-  let [actual] := argument.nominalStructure | return .undetermined
-  let qualification : QualifiedNominalSelectionCase := {
-    candidate := eligibility.citizen
-    member := fun head candidate => FactStatus.ofBool (head.value == some candidate)
-    modifier := fun head bound _ =>
-      match head.value,bound.value with
-      | some kind,some country => citizenship person occasion country kind
-      | _,_ => .undetermined
-    predicate := fun _ frame _ =>
-      if frame.predicate == some eligibility.possess then
-        match frame.membersAt? .obj with
-        | some rights => FactStatus.all (rights.map (right person occasion))
-        | none => .undetermined
-      else
-        match source.tree.numericGeometryFor? frame .obj, age with
-        | some geometry,some sample =>
-          (geometry.criterion ageBasis).assessFor occasion.key sample none
-        | _,_ => .undetermined }
-  return ((qualification.assess source.tree actual).toOption.map (·.status)).getD .undetermined
-
-#guard editions.all fun edition => (selected79? edition "2").any fun source =>
-  (source.nativeFrameFor? ``eligibility.electionAct).any fun frame =>
-    frame.modality? == some .permission &&
-    frame.membersAt? .obj == some [election.electPresident,election.electVicePresident] &&
-    (frame.argumentAt? .nsubj).any fun arg =>
-      match arg.nominalStructure with
-      | [member] =>
-        (member.ownerAlong? [.nmod]).bind (·.value) == some eligibility.citizenCountry &&
-        let edges := member.attachments.filter (·.role == .acl)
-        edges.length == 2 &&
-        edges.any (fun edge => (member.headBinding.bind (fun head =>
-          source.tree.nominalPredicateGroup? head edge.role edge.attachment)).any fun group =>
-            group.predicates.any fun p => p.predicate == some eligibility.possess &&
-              p.membersAt? .obj == some [eligibility.voter,eligibility.candidate]) &&
-        edges.any (fun edge => (member.headBinding.bind (fun head =>
-          source.tree.nominalPredicateGroup? head edge.role edge.attachment)).any fun group =>
-            group.predicates.any fun p => (source.tree.numericGeometryFor? p .obj).any fun geometry =>
-              geometry.measure.magnitude.value == 45 && geometry.measure.unit.value == .completedYear &&
-              geometry.operation.value == .ge)
-      | _ => false
-
-#guard states.all fun citizenship => states.all fun vote => states.all fun candidacy =>
-  let citizen := fun p t _ _ => if (p,t) == (person,occasion) then citizenship else .undetermined
-  let rights := fun p t key =>
-    if (p,t) != (person,occasion) then .undetermined
-    else if key == ⟨"cn.constitution.rightToVote"⟩ then vote
-    else if key == ⟨"cn.constitution.rightToStandForElection"⟩ then candidacy else .undetermined
-  let query := fun office years => eligibility79 .amended2018 office citizen rights
-    (years.map fun amount => ⟨amount,.completedYear,ageBasis,occasion.key⟩)
-  query election.electPresident (some 45) == FactStatus.all [citizenship,vote,candidacy] &&
-  query election.electVicePresident (some 45) == FactStatus.all [citizenship,vote,candidacy] &&
-  query election.electVicePresident (some 44) == .negated &&
-  query ⟨"cn.office.premier"⟩ (some 45) == .negated &&
-  query election.electPresident none == FactStatus.all [citizenship,vote,candidacy,.undetermined] &&
-  eligibility79 .amended2018 election.electPresident citizen rights
-    (some ⟨45,.calendarYear,ageBasis,occasion.key⟩) == FactStatus.all [citizenship,vote,candidacy,.undetermined] &&
-  eligibility79 .amended2018 election.electPresident citizen rights
-    (some ⟨45,.completedYear,ageBasis,"another-case"⟩) == FactStatus.all [citizenship,vote,candidacy,.undetermined]
-
+#guard History.supportedEditions.all fun e => eligibilityCheck79 e == some true
+end CheckSelected79
 CNLAW-END-TESTS -/

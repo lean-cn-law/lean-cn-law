@@ -24,85 +24,86 @@ formalized_article article27
         | NOUN "机关" =>
             model stateOrgan := complianceDuty.stateOrgans =>
               { explanation := "复用第五条机关类型，不把工作人员当作机关。" }
-    | VERB as administrationActions model governance := NKind.duty
+    | VERB as administrationActions
       -- AI 层级原文：动词短语｜实行精简的原则，实行工作责任制，实行工作人员的培训和考核制度，不断提高工作质量和工作效率，反对官僚主义
-      | VERB  -- AI 层级原文：动词短语｜实行精简的原则
-        | VERB "实行" =>
-            model applyPrinciple : ObjectId := ⟨"cn.constitution.art27.applyStreamlining"⟩ =>
-              { explanation := "实行精简原则和下列两项制度各分开核对。" }
-        | NOUN .obj  -- AI 层级原文：名词短语｜精简的原则
-          | ADJ .adjunction .amod  -- AI 层级原文：形容词短语·修饰｜精简的
-            | ADJ "精简" =>
-                model conciseOperation : ObjectId := ⟨"cn.constitution.art27.streamlinedOperation"⟩ =>
-                  { explanation := "限定原则，不单独认定具体机关必须裁员。" }
-            | PART "的" .case, { explanation := "精简限定原则。" }
-          | NOUN "原则" =>
-              model streamlining : ObjectId := ⟨"cn.constitution.art27.streamlining"⟩ =>
-                { explanation := "精简原则，与其他制度独立。" }
-      | PUNCT "，"
-      | VERB .conj  -- AI 层级原文：动词短语｜实行工作责任制
-        | VERB "实行" =>
-            model applyResponsibility : ObjectId := ⟨"cn.constitution.art27.operateWorkResponsibility"⟩ =>
-              { explanation := "工作责任制的实行，不是个案处罚。" }
-        | NOUN .obj  -- AI 层级原文：名词短语｜工作责任制
-          | NOUN "工作" .nmod =>
-              model responsibilityWork : ObjectId := ⟨"cn.constitution.art27.workResponsibilityDomain"⟩ =>
-                { explanation := "本款规范机关所承担的工作。" }
-          | NOUN "责任制" =>
-              model responsibility : ObjectId := ⟨"cn.constitution.art27.responsibility"⟩ =>
-                { explanation := "实行工作责任制，并非个案问责。" }
-      | PUNCT "，"
-      | VERB .conj  -- AI 层级原文：动词短语｜实行工作人员的培训和考核制度
-        | VERB "实行" =>
-            model applyStaffSystem : ObjectId := ⟨"cn.constitution.art27.operateStaffSystem"⟩ =>
-              { explanation := "培训和考核都落在同一项制度。" }
-        | NOUN .obj as staffTarget  -- AI 层级原文：名词短语｜工作人员的培训和考核制度
-          | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜工作人员的
-            | NOUN  -- AI 层级原文：名词短语｜工作人员
-              | NOUN "工作" .compound =>
-                  model staffWork : ObjectId := ⟨"cn.constitution.art27.personnelWork"⟩ =>
-                    { explanation := "限定工作人员角色，不自动要求其为国家机关本身。" }
-              | NOUN "人员" =>
-                  model staff : ObjectId := ⟨"cn.constitution.art27.personnel"⟩ =>
-                    { explanation := "是该制度覆盖的对象。" }
-            | PART "的" .case,
-              { explanation := "培训和考核制度共同针对工作人员。" }
-          | NOUN  -- AI 层级原文：名词短语｜培训和考核制度
-            | NOUN .compound  -- AI 层级原文：名词短语·修饰｜培训和考核
-              | NOUN "培训" =>
-                  model training : ObjectId := ⟨"cn.constitution.art27.training"⟩ =>
-                    { explanation := "制度对工作人员的培训方面。" }
-              | CCONJ "和"
-              | NOUN "考核" .conj =>
-                  model evaluation : ObjectId := ⟨"cn.constitution.art27.evaluation"⟩ =>
-                    { explanation := "同一制度还涵盖考核方面。" }
-            | NOUN "制度" =>
-                model staffSystem : ObjectId := ⟨"cn.constitution.art27.personnelTrainingAndAssessmentSystem"⟩ =>
-                  { explanation := "培训和考核共享制度中心词。" }
-      | PUNCT "，"
-      | VERB .conj  -- AI 层级原文：动词短语｜不断提高工作质量和工作效率
-        | ADV "不断" .advmod =>
-            model continual : ObjectId := ⟨"cn.constitution.art27.continual"⟩ =>
-              { explanation := "持续提高同时限定工作质量和工作效率。" }
-        | VERB "提高" =>
-            model raisePerformance : ObjectId := ⟨"cn.constitution.art27.raisePerformance"⟩ =>
-              { explanation := "同时支配质量和效率，不要求二者同一个指标。" }
-        | NOUN .obj  -- AI 层级原文：名词短语｜工作质量和工作效率
-          | NOUN  -- AI 层级原文：名词短语｜工作质量
+      | VERB model governance := NKind.duty
+        | VERB  -- AI 层级原文：动词短语｜实行精简的原则
+          | VERB "实行" =>
+              model applyPrinciple : ObjectId := ⟨"cn.constitution.art27.applyStreamlining"⟩ =>
+                { explanation := "实行精简原则和下列两项制度各分开核对。" }
+          | NOUN .obj  -- AI 层级原文：名词短语｜精简的原则
+            | ADJ .adjunction .amod  -- AI 层级原文：形容词短语·修饰｜精简的
+              | ADJ "精简" =>
+                  model conciseOperation : ObjectId := ⟨"cn.constitution.art27.streamlinedOperation"⟩ =>
+                    { explanation := "限定原则，不单独认定具体机关必须裁员。" }
+              | PART "的" .case, { explanation := "精简限定原则。" }
+            | NOUN "原则" =>
+                model streamlining : ObjectId := ⟨"cn.constitution.art27.streamlining"⟩ =>
+                  { explanation := "精简原则，与其他制度独立。" }
+        | PUNCT "，"
+        | VERB .conj  -- AI 层级原文：动词短语｜实行工作责任制
+          | VERB "实行" =>
+              model applyResponsibility : ObjectId := ⟨"cn.constitution.art27.operateWorkResponsibility"⟩ =>
+                { explanation := "工作责任制的实行，不是个案处罚。" }
+          | NOUN .obj  -- AI 层级原文：名词短语｜工作责任制
             | NOUN "工作" .nmod =>
-                model qualityWork : ObjectId := ⟨"cn.constitution.art27.workOutput"⟩ =>
-                  { explanation := "工作质量的限定，不是任意质量。" }
-            | NOUN "质量" =>
-                model quality : ObjectId := ⟨"cn.constitution.art27.quality"⟩ =>
-                  { explanation := "提高工作质量，不以效率证据替代。" }
-          | CCONJ "和"
-          | NOUN .conj  -- AI 层级原文：名词短语｜工作效率
-            | NOUN "工作" .nmod =>
-                model efficiencyWork : ObjectId := ⟨"cn.constitution.art27.workOutput"⟩ =>
-                  { explanation := "工作效率的限定，不是任意效率。" }
-            | NOUN "效率" =>
-                model efficiency : ObjectId := ⟨"cn.constitution.art27.efficiency"⟩ =>
-                  { explanation := "另外核工作效率。" }
+                model responsibilityWork : ObjectId := ⟨"cn.constitution.art27.workResponsibilityDomain"⟩ =>
+                  { explanation := "本款规范机关所承担的工作。" }
+            | NOUN "责任制" =>
+                model responsibility : ObjectId := ⟨"cn.constitution.art27.responsibility"⟩ =>
+                  { explanation := "实行工作责任制，并非个案问责。" }
+        | PUNCT "，"
+        | VERB .conj  -- AI 层级原文：动词短语｜实行工作人员的培训和考核制度
+          | VERB "实行" =>
+              model applyStaffSystem : ObjectId := ⟨"cn.constitution.art27.operateStaffSystem"⟩ =>
+                { explanation := "培训和考核都落在同一项制度。" }
+          | NOUN .obj as staffTarget  -- AI 层级原文：名词短语｜工作人员的培训和考核制度
+            | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜工作人员的
+              | NOUN  -- AI 层级原文：名词短语｜工作人员
+                | NOUN "工作" .compound =>
+                    model staffWork : ObjectId := ⟨"cn.constitution.art27.personnelWork"⟩ =>
+                      { explanation := "限定工作人员角色，不自动要求其为国家机关本身。" }
+                | NOUN "人员" =>
+                    model staff : ObjectId := ⟨"cn.constitution.art27.personnel"⟩ =>
+                      { explanation := "是该制度覆盖的对象。" }
+              | PART "的" .case,
+                { explanation := "培训和考核制度共同针对工作人员。" }
+            | NOUN  -- AI 层级原文：名词短语｜培训和考核制度
+              | NOUN .compound  -- AI 层级原文：名词短语·修饰｜培训和考核
+                | NOUN "培训" =>
+                    model training : ObjectId := ⟨"cn.constitution.art27.training"⟩ =>
+                      { explanation := "制度对工作人员的培训方面。" }
+                | CCONJ "和"
+                | NOUN "考核" .conj =>
+                    model evaluation : ObjectId := ⟨"cn.constitution.art27.evaluation"⟩ =>
+                      { explanation := "同一制度还涵盖考核方面。" }
+              | NOUN "制度" =>
+                  model staffSystem : ObjectId := ⟨"cn.constitution.art27.personnelTrainingAndAssessmentSystem"⟩ =>
+                    { explanation := "培训和考核共享制度中心词。" }
+        | PUNCT "，"
+        | VERB .conj  -- AI 层级原文：动词短语｜不断提高工作质量和工作效率
+          | ADV "不断" .advmod =>
+              model continual : ObjectId := ⟨"cn.constitution.art27.continual"⟩ =>
+                { explanation := "持续提高同时限定工作质量和工作效率。" }
+          | VERB "提高" =>
+              model raisePerformance : ObjectId := ⟨"cn.constitution.art27.raisePerformance"⟩ =>
+                { explanation := "同时支配质量和效率，不要求二者同一个指标。" }
+          | NOUN .obj  -- AI 层级原文：名词短语｜工作质量和工作效率
+            | NOUN  -- AI 层级原文：名词短语｜工作质量
+              | NOUN "工作" .nmod =>
+                  model qualityWork : ObjectId := ⟨"cn.constitution.art27.workOutput"⟩ =>
+                    { explanation := "工作质量的限定，不是任意质量。" }
+              | NOUN "质量" =>
+                  model quality : ObjectId := ⟨"cn.constitution.art27.quality"⟩ =>
+                    { explanation := "提高工作质量，不以效率证据替代。" }
+            | CCONJ "和"
+            | NOUN .conj  -- AI 层级原文：名词短语｜工作效率
+              | NOUN "工作" .nmod =>
+                  model efficiencyWork : ObjectId := ⟨"cn.constitution.art27.workOutput"⟩ =>
+                    { explanation := "工作效率的限定，不是任意效率。" }
+              | NOUN "效率" =>
+                  model efficiency : ObjectId := ⟨"cn.constitution.art27.efficiency"⟩ =>
+                    { explanation := "另外核工作效率。" }
       | PUNCT "，"
       | VERB .conj  -- AI 层级原文：动词短语｜反对官僚主义
         | VERB "反对" =>
@@ -276,15 +277,16 @@ formalized_article article27
 end CnLaw.Semantics.Constitution.PublicService
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Tree.ClassifiedDuty
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.Tests.Semantics.ScopeEvidence
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«019-Education»
 import CnLaw.Semantics.Constitution.History
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
-import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
-import CnLaw.Kernel.Syntax.Query.SourceQueries.EffectCases
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«027-PublicService»
-
+import CnLaw.Kernel.Syntax.Tree.Qualification
 namespace SelectedScope27
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Semantics.Constitution
 open PublicService
@@ -308,309 +310,15 @@ private def check27 (epoch : Edition) : Option Bool := do
 #guard History.supportedEditions.all fun e => check27 e == some true
 end SelectedScope27
 
-open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests
-
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Semantics.Constitution
-open CnLaw.Semantics.Constitution.RuleOfLaw
-open CnLaw.Semantics.Constitution.Education
+open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.LegalModel
+open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests.Sources
+open CnLaw.Semantics.Constitution.Tests
 open CnLaw.Semantics.Constitution.PublicService
-
-private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article27] article27).getD []
-#guard sentences.length == 13
-#guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
-#guard (sentences.filter (·.source.provision.paragraph == "3")).map (·.source.provision.edition) == ["2018-03-11"]
-
-#guard accountableAdministration.governance.effect == .duty
-#guard accountableAdministration.opposition == .purpose
-
-#guard constitutionalOath.oath.effect.positions.map (·.modality.value) == [.duty]
-#guard constitutionalOath.oath.query.subjectTriggerStatus .negated (fun _ => .established) (fun _ => .established) == .ok .negated
-#guard constitutionalOath.oath.query.subjectTriggerStatus .established (fun _ => .established) (fun _ => .established) == .ok .established
-#guard constitutionalOath.oath.query.subjectTriggerStatus .established (fun _ => .established) (fun _ => .negated) == .ok .negated
-
--- These are evidence-interface checks, not a registry for the separate oath decisions.
--- The 2015 decision took effect on 2016-01-01, the constitutional paragraph
--- on 2018-03-11, and the revised decision on 2018-03-12.
--- The revised procedure is unavailable under that decision on March 11;
--- this says nothing about duties under the original decision.
--- The shared performance interface retains a source's procedure evidence
--- independently of legal duty and actual performance.
-private def oathResult (scope : FactStatus) (evidence : SourceConditionEvidence)
-    (procedure : SourcePredicateFrame → SourceBinding ObjectId → FactStatus)
-    (performed : SourcePredicateFrame → FactStatus) :
-    Except ConditionError (FactStatus × FactStatus × FactStatus) := do
-  let (duty, positions) ← constitutionalOath.oath.query.evaluate
-    (NormativePerformanceCase.mk scope evidence procedure performed)
-  let [(.duty,[report])] := positions | throw .invalidScope
-  return (duty, report.procedure, report.fulfilled)
-
-private def oathProcedureCheck (applicable route : FactStatus) :=
-  oathResult .established ⟨fun _ => .established⟩
-    (fun frame basis => if frame.legalProvision? == some (constitutionalOath.statute,constitutionalOath.procedureSource)
-      && basis.value == constitutionalOath.procedureSource then applicable.and route else .undetermined)
-    (fun _ => .established)
-#guard [FactStatus.established,.negated,.undetermined].all fun source =>
-  [FactStatus.established,.negated,.undetermined].all fun route =>
-    oathProcedureCheck source route == .ok (.established, source.and route, source.and route)
-
-private def asCategory (key : ObjectId) (actual : ObjectId) : FactStatus :=
-  if key == actual then .established else .negated
-
-private def selected27 (paragraph : String) (edition : Edition := .amended2018) :
-    Option NativeSentenceSource :=
-  ((article27.nativeSourcesAt edition).filter
-    (fun source => source.reading.source.provision.paragraph == paragraph)).head?
-
-private def actualKind27 (frame : SourcePredicateFrame) : Option NKind :=
-  frame.modality?.orElse (fun _ => match frame.scopedModalities.map (·.value) with
-    | [kind] => some kind | _ => none)
-
-private def universalSubject27 (frame : SourcePredicateFrame) : Bool :=
-  (frame.argumentAt? .nsubj).any fun argument =>
-    !argument.nominalFrames.isEmpty && argument.nominalFrames.all (fun member =>
-      member.quantifierAt? member.headBinding.source == some .universal)
-
-private def administrationStatus27 (scope : FactStatus) (classify : ObjectId → FactStatus) :=
-  (accountableAdministration.governance.query.evaluate (RuleCase.mk scope classify)).map (·.status)
-
-private def serviceStatus27 (scope : FactStatus) (classify : ObjectId → FactStatus) :=
-  ScopeEvidence.assess article27 `serveAndAnswer `serveAndAnswer.coveredPersons
-    scope (fun _ => classify) [RuleOfLaw.article5, Education.article19]
-
--- Real source facts: the actor, condition, actions, target selection and
--- each target's local evidence stay independent. The case sees actual
--- qualification edges, including their nested participants.
-private def administrativeRows27 (scope : FactStatus) (actor : ObjectId)
-    (classify : ObjectId → ObjectId → ObjectId → FactStatus)
-    (conduct qualifies : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) :
-    Option (List SourcePredicateObservationReport) := do
-  let some source := selected27 "1" | none
-  let facts : NativePredicateObservationCase := {
-    party := .observed fun frame => Id.run do
-      let some argument := frame.argumentAt? .nsubj | return .undetermined
-      let [nominal] := argument.nominalFrames | return .undetermined
-      let [state] := nominal.qualifications | return .undetermined
-      return classify actor state.modifier.value nominal.head
-    scope := scope
-    context := fun _ _ _ => .established
-    performed := fun frame _ => if frame.predicate.isSome then .established else .undetermined
-    qualification := fun frame target edge => Id.run do
-      let some action := frame.predicate | return .undetermined
-      let aspects := target.directQualifications.filter (·.role == .compound)
-      let participants := target.directQualifications.filter (·.role == .nmod)
-      let modifiers := (frame.arguments.filter (·.role == .advmod)).flatMap (·.bindings)
-      let keys := modifiers.filterMap (·.value)
-      let nested := if aspects.contains edge then participants.flatMap (fun participant =>
-        target.qualifications.filterMap fun child =>
-          if child.governed == participant.modifier then
-            some (qualifies actor edge.modifier.value child.modifier.value participant.modifier.value)
-          else none) else []
-      return (conduct actor action target.head edge.modifier.value).and
-        (FactStatus.all (nested ++ keys.map (qualifies actor action target.head))) }
-  (source.predicateObservations facts).toOption
-
-private def administrativeEvidence27 (scope : FactStatus) (actor : ObjectId)
-    (classify : ObjectId → ObjectId → ObjectId → FactStatus)
-    (conduct qualifies : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) :=
-  (administrativeRows27 scope actor classify conduct qualifies).map fun reports =>
-    reports.flatMap fun report =>
-      report.targets.flatMap fun target => match report.frame.predicate with
-      | none => []
-      | some action =>
-        let aspects := target.target.directQualifications.filter (·.role == .compound)
-        let modifiers := if aspects.isEmpty then target.target.directQualifications else aspects
-        modifiers.filterMap fun edge => do
-          let [row] := target.qualifications.filter (fun observed =>
-            observed.member == edge.modifier.optionalObject) | none
-          let manner := report.frame.arguments.any (fun arg => arg.role == .advmod)
-          return (action, if manner then target.target.head else edge.modifier.value,row.status)
-
-private def administrativeResponsibilities27 (scope : FactStatus) (classify : ObjectId → FactStatus) : Option (List (NKind × ObjectId × FactStatus)) := do
-  let some source := selected27 "1" | none
-  let frames ← source.predicateFrames?
-  guard (frames.all universalSubject27)
-  let due ← (administrationStatus27 scope classify).toOption
-  let rows ← frames.mapM fun frame => do
-    let kind ← actualKind27 frame
-    let argument ← frame.argumentAt? .obj
-    return argument.nominalFrames.flatMap fun target =>
-      let aspects := target.directQualifications.filter (·.role == .compound)
-      if aspects.isEmpty then [(kind,target.head,due)]
-      else aspects.map (fun edge => (kind,edge.modifier.value,due))
-  return rows.flatten
-
-private def serviceRows27 (scope : FactStatus) (actor : ObjectId)
-    (classify : ObjectId → ObjectId → FactStatus)
-    (conduct : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
-    (qualifies : ObjectId → ObjectId → ObjectId → FactStatus) :
-    Option (List SourcePredicateObservationReport) := do
-  let some source := selected27 "2" | none
-  let active ← (serviceStatus27 .established (classify actor)).toOption
-  let facts : NativePredicateObservationCase := {
-    party := .observed fun _ => active
-    scope := scope
-    context := fun _ _ _ => .established
-    selector := fun frame => if frame.predicate == some serveAndAnswer.servePeople then .thematic .goal else .dependency .obj
-    performed := fun frame target => Id.run do
-      let some action := frame.predicate | return .undetermined
-      let participant := match target.directQualifications.filter (·.role == .nmod) with
-        | [] => if (frame.argumentFor? (.thematic .goal)).isSome then some target.head else none
-        | [owner] => some owner.modifier.value
-        | _ => none
-      let some participant := participant | return .undetermined
-      let manners := (frame.arguments.filter (·.role == .advmod)).flatMap (·.bindings)
-      let keys := manners.filterMap (·.value) ++
-        (target.directQualifications.filter (·.role == .amod)).map (·.modifier.value)
-      return (conduct actor action target.head participant).and
-        (FactStatus.all (keys.map (qualifies actor action)))
-    qualification := fun _ _ _ => .established }
-  (source.predicateObservations facts).toOption
-
-private def serviceEvidence27 (scope : FactStatus) (actor : ObjectId)
-    (classify : ObjectId → ObjectId → FactStatus)
-    (conduct : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
-    (qualifies : ObjectId → ObjectId → ObjectId → FactStatus) :=
-  (serviceRows27 scope actor classify conduct qualifies).map fun reports =>
-    reports.flatMap fun report => report.targets.filterMap fun target => do
-      let action ← report.frame.predicate
-      return (action,target.target.head,target.observation)
-
-private def serviceResponsibilities27 (scope : FactStatus) (classify : ObjectId → FactStatus) :
-    Option (List (NKind × ObjectId × FactStatus)) := do
-  let some source := selected27 "2" | none
-  let frames ← source.predicateFrames?
-  guard (frames.all universalSubject27)
-  let due ← (serviceStatus27 scope classify).toOption
-  let rows ← frames.mapM fun frame => do
-    let kind ← actualKind27 frame
-    let action ← frame.predicate
-    if let some [_] := frame.membersAt? .obj then return [(kind,action,due)]
-    else if let some targets := frame.membersAt? .obj then
-      return targets.map (fun target => (kind,target,due))
-    else
-      let some [_] := frame.membersFor? (.thematic .goal) | none
-      return [(kind,action,due)]
-  return rows.flatten
-
-#guard (administrativeResponsibilities27 .established
-  (asCategory widerEducation.stateStaff)).any (fun rows => rows.length == 7 && rows.all (·.2.2 == .negated))
-#guard (administrativeResponsibilities27 .established
-  (asCategory complianceDuty.stateOrgans)).any (fun rows =>
-    rows.any (fun row => row == (.purpose, accountableAdministration.bureaucracy, .established)))
-#guard [complianceDuty.stateOrgans, widerEducation.stateStaff].all fun category =>
-  (serviceResponsibilities27 .established (asCategory category)).any fun rows =>
-    rows.length == 6 && rows.all (fun result => result.1 == .duty && result.2.2 == .established)
-
-private def oathEvidence (inForce office law publicProof : FactStatus) :=
-  oathResult inForce
-    ⟨fun condition => if condition.role == .nsubj then asCategory widerEducation.stateStaff condition.binding.value
-      else if condition.binding.value == constitutionalOath.takingOffice then office else .negated⟩
-    (fun frame _ => if frame.legalProvision? == some (constitutionalOath.statute,constitutionalOath.procedureSource)
-      then law else .undetermined)
-    (fun frame => if frame.predicate == some constitutionalOath.perform &&
-      frame.membersAt? .obj == some [constitutionalOath.swearOath] &&
-      (frame.arguments.filter (·.role == .advmod)).any (fun arg =>
-        arg.bindings.any (fun binding => binding.value == some constitutionalOath.publicly))
-      then publicProof else .undetermined)
-
-#guard oathEvidence .established .established .established .undetermined ==
-  .ok (.established, .established, .undetermined)
-#guard oathEvidence .established .established .undetermined .established ==
-  .ok (.established, .undetermined, .undetermined)
-#guard oathEvidence .established .negated .established .established ==
-  .ok (.negated, .established, .negated)
-#guard oathEvidence .negated .established .established .established ==
-  .ok (.negated, .established, .negated)
-#guard oathEvidence .established .established .established .established ==
-  .ok (.established, .established, .established)
-#guard constitutionalOath.termEntries.get.any (fun t => t.declaresTerm && t.spelling == "宪法宣誓" &&
-  t.source.provision.edition == "2018-03-11")
-
-#guard
-  (selected27 "2").any fun source => (source.predicateFrames?).any fun frames =>
-    (frames.flatMap fun frame => (frame.arguments.filter (·.role == .advmod)).flatMap
-      (fun argument => argument.bindings.filterMap (fun binding => do
-        let action ← frame.predicate
-        let manner ← binding.value
-        return (action,manner)))) ==
-    [(serveAndAnswer.maintainContact, serveAndAnswer.regularly),
-     (serveAndAnswer.servePeople, serveAndAnswer.effort)]
-
-private def inspectedOrgan : ObjectId := ⟨"case.organ"⟩
-#guard (administrativeEvidence27 .established inspectedOrgan
-  (fun id state category =>
-    if id == inspectedOrgan && state == accountableAdministration.organsState &&
-      category == accountableAdministration.stateOrgan then .established else .negated)
-  (fun _ action key element =>
-    if action == accountableAdministration.applyStaffSystem && key == accountableAdministration.staffSystem &&
-      element == accountableAdministration.evaluation then .undetermined else .established)
-  (fun _ _ _ _ => .established)).map (List.filter (·.2.2 == .undetermined))
-  == some [(accountableAdministration.applyStaffSystem, accountableAdministration.evaluation, .undetermined)]
-#guard (serviceEvidence27 .established inspectedOrgan
-  (fun id kind => if id == inspectedOrgan && kind == serveAndAnswer.stateOrgan then .established else .negated)
-  (fun _ _ _ _ => .established)
-  (fun _ action qual =>
-    if action == serveAndAnswer.maintainContact && qual == serveAndAnswer.closeContact then .undetermined
-    else .established)).map (List.filter (·.2.2 == .undetermined))
-  == some [(serveAndAnswer.maintainContact, serveAndAnswer.contact, .undetermined)]
-
-private def official : ObjectId := ⟨"case.public-official"⟩
-private def thisAppointment : ObjectId := ⟨"case.exact-thisAppointment"⟩
-private def otherAppointment : ObjectId := ⟨"case.unrelated-thisAppointment"⟩
-
--- Boundary adapter for case evidence only. The actual subject qualifications,
--- temporal governing occurrence, legal provision and local manner are resolved
--- from the selected source and never supplied to the kernel as an author list.
-private def occurrenceOath (scope : FactStatus) (actor event : ObjectId)
-    (classify : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
-    (occurred authorized : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
-    (performed : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
-    (qualified : ObjectId → ObjectId → ObjectId → FactStatus) :=
-  oathResult scope
-    ⟨fun condition => Id.run do
-      if condition.role == .nsubj then
-        let .nominal nominal := condition.content | return .undetermined
-        let [work] := nominal.directQualifications | return .undetermined
-        let [state] := nominal.qualifications.filter (fun edge => edge.governed == work.modifier) |
-          return .undetermined
-        return classify actor state.modifier.value work.modifier.value nominal.head
-      else
-        let [moment] := condition.governed | return .undetermined
-        return occurred actor event condition.binding.value moment.value⟩
-    (fun frame _ => match frame.legalProvision? with
-      | some (law,provision) => authorized actor event law provision
-      | none => .undetermined)
-    (fun frame => Id.run do
-      let some action := frame.predicate | return .undetermined
-      let some target := frame.qualifiedObject? | return .undetermined
-      let [document] := target.directQualifications | return .undetermined
-      let manners := (frame.arguments.filter (·.role == .advmod)).flatMap (·.bindings)
-      -- A true local manner has a bound lexical modifier, not the whole
-      -- temporal trigger or the interpreted adposition introducing a law.
-      let [publicity] := manners.filter (fun binding =>
-        binding.dependency == some .advmod && binding.value.isSome) | return .undetermined
-      let some publicId := publicity.value | return .undetermined
-      return (performed actor event action target.head document.modifier.value).and
-        (qualified actor event publicId))
-
-private def verifiedOath (forAppointment : ObjectId) (publicEvidence : FactStatus) :=
-  occurrenceOath .established official thisAppointment
-    (fun who whereId job cls => if who == official && whereId == constitutionalOath.staffState &&
-      job == constitutionalOath.staffWork && cls == constitutionalOath.stateWorker then .established else .negated)
-    (fun who key act time => if who == official && key == thisAppointment && act == constitutionalOath.takingOffice &&
-      time == constitutionalOath.officeMoment then .established else .negated)
-    (fun _ _ law rule => if law == constitutionalOath.statute && rule == constitutionalOath.procedureSource
-      then .established else .negated)
-    (fun who key performance oath document => if who == official && key == forAppointment &&
-      performance == constitutionalOath.perform && oath == constitutionalOath.swearOath &&
-      document == constitutionalOath.constitution then .established else .negated)
-    (fun who key method => if who == official && key == forAppointment && method == constitutionalOath.publicly
-      then publicEvidence else .negated)
-
-#guard verifiedOath thisAppointment .established == .ok (.established, .established, .established)
-#guard verifiedOath thisAppointment .undetermined == .ok (.established, .established, .undetermined)
-#guard verifiedOath otherAppointment .established == .ok (.established, .established, .negated)
-
+private def articles27 := [GeneralPrinciple.article1,GeneralPrinciple.article2,RuleOfLaw.article5,Education.article19,article27]
+private def sites27 := (HistoricalCorpus.checkedSites articles27 article27).getD []
+#guard sites27.length == 13
+#guard (sites27.map (·.source.provision.edition)).eraseDups.length == 6
+#guard (sites27.filter (·.source.provision.paragraph == "3")).map (·.source.provision.edition) == ["2018-03-11"]
 #guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article27] article27 (fun site index =>
   (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun groups =>
     match site.source.provision.paragraph with
@@ -624,138 +332,466 @@ private def verifiedOath (forAppointment : ObjectId) (publicEvidence : FactStatu
     | _ => false
 )).isSome
 
-open accountableAdministration in
-#guard staffTarget.head == staffSystem &&
-  (staffTarget.directQualifications.filter (·.role == .compound)).map (·.modifier.value) ==
-    [training, evaluation] &&
-  (staffTarget.directQualifications.filter (·.role == .nmod)).map (·.modifier.value) == [staff] &&
-  staffTarget.qualifications.any (fun edge => edge.governed.value == staff &&
-    edge.modifier.value == staffWork && edge.role == .compound) &&
-  !(staffTarget.directQualifications.any (fun edge => edge.modifier.value == staffWork))
+private def field27 (e : Edition) (owner name : Lean.Name) : Option ObjectId := do
+  let db ← (History.registryFor articles27).toOption
+  let s ← (db.atEdition (article27.key owner) e).toOption
+  let q ← (query s name).toOption
+  q.cursor.identity.orElse (fun _ => q.cursor.objectId.toOption)
+private def present27 (e : Edition) (owner name : Lean.Name) : Bool := (show Option Bool from do
+  let db ← (History.registryFor articles27).toOption
+  let s ← (db.atEdition (article27.key owner) e).toOption
+  return (query s name).toOption.isSome).getD false
+private def term27 (e : Edition) (owner name : Lean.Name) : Option (String × String) := do
+  let db ← (History.registryFor articles27).toOption
+  let s ← (db.atEdition (article27.key owner) e).toOption
+  let term ← (s.term name).toOption
+  return (term.spelling,s.record.site.source.provision.edition)
+private def damaged27 (e : Edition) (owner name : Lean.Name) : Bool := (show Option Bool from do
+  let db ← (History.registryFor articles27).toOption
+  let s ← (db.atEdition (article27.key owner) e).toOption
+  let q ← (query s name).toOption
+  let rows := s.record.tree.rows.zipIdx.map fun (r,i) =>
+    if i == q.id then {r with value := none, names := [], grammar.references := []} else r
+  let tree ← certify rows
+  return tree.index.text == s.record.tree.index.text && !validate s s.record.site rows).getD false
 
-#guard
-  let original := accountableAdministration.syntax
-  let changed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := original.fold fun label children =>
-    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
-    if label.cat.fields.contains ``accountableAdministration.evaluation then node.withDependency .obj else node
-  changed.components.map (·.text) == original.components.map (·.text) &&
-    (changed.nominalFrameFor? ``accountableAdministration.staffTarget).isNone
 
-open accountableAdministration in
-#guard
-  let run := fun actor => administrativeEvidence27 .established actor
-    (fun id _ kind => if id == inspectedOrgan && kind == stateOrgan then .established else .negated)
-    (fun _ _ _ _ => .established)
-    (fun who act target key =>
-      if who != inspectedOrgan then .negated
-      else if act == raisePerformance && key == continual then
-        if target == efficiency then .undetermined else .established
-      else if target == staffWork && key == staff && act == training then .established else .negated)
-  (run official).any (fun rows => rows.length == 6 && rows.all (·.2.2 == .negated)) &&
-    (run inspectedOrgan).map (List.map (·.2.2)) ==
-      some [.established, .established, .established, .negated, .established, .undetermined]
-
-open serveAndAnswer in
-#guard
-  let run := fun actor => serviceEvidence27 .established actor
-    (fun who kind => asCategory (if who == official then stateStaff else stateOrgan) kind)
-    (fun who act target people =>
-      if who != official || people != CnLaw.Semantics.Constitution.GeneralPrinciple.popularSovereignty.holder then .negated
-      else if act == listen && target == suggestions then .undetermined
-      else if act == servePeople && target != people then .negated else .established)
-    (fun who act key =>
-      if who == official && act == servePeople && key == effort then .undetermined else .established)
-  (run inspectedOrgan).any (fun rows => rows.length == 6 && rows.all (·.2.2 == .negated)) &&
-    (run official).map (List.map (·.2.2)) ==
-      some [.established, .established, .established, .undetermined, .established, .undetermined]
-
-#guard (do
-  let db ← (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.registryFor [article27]).toOption
+-- Follow-on to the actual selected-source/input-location reader. Procedure,
+-- the trigger and performance are distinct evidence keys for the same event.
+private def official27 : ObjectId := ⟨"case.public-official"⟩
+private def organ27 : ObjectId := ⟨"case.organ"⟩
+private def appointment27 : ObjectId := ⟨"case.exact-thisAppointment"⟩
+private def otherAppointment27 : ObjectId := ⟨"case.unrelated-thisAppointment"⟩
+private def state27 : List FactStatus := [.established,.negated,.undetermined]
+private def oath27 (edition : Edition) (actor event observationEvent : ObjectId)
+    (force worker office source route performance publicity : FactStatus) :
+    Option (FactStatus × FactStatus × FactStatus) := do
+  let db ← (History.registryFor [GeneralPrinciple.article1,GeneralPrinciple.article2,RuleOfLaw.article5,Education.article19,article27]).toOption
+  let s ← (db.atEdition (article27.key `constitutionalOath) edition).toOption
+  let field := fun name => (query s name).toOption.map (·.cursor)
+  let root ← (query s `constitutionalOath).toOption
+  let verb ← field `constitutionalOath.perform
+  let frame ← verb.predication.toOption
+  let [target] ← frame.targets.toOption | none
+  let modal ← frame.modal
+  let planned ← root.conditionInputs.toOption
+  let [staff,trigger] := planned.2 | none
+  let (workerClass,staffQualifications) ← staff.owner.qualifiedConditionObject.toOption
+  let time ← field `constitutionalOath.officeMoment
+  let appointment ← field `constitutionalOath.takingOffice
+  let (act,document) ← target.member.qualifiedConditionObject.toOption
+  let publicityNode ← field `constitutionalOath.publicly
+  let manner ← publicityNode.objectOccurrence.toOption
+  let lawMarker ← field `constitutionalOath.sourceBasis
+  let lawScope ← lawMarker.parent?
+  let (actualMarker,lawPhrase) ← lawScope.adposition .obl
+  let (provision,lawQualifications) ← lawPhrase.qualifiedConditionObject.toOption
+  let [law] := lawQualifications.filter (·.relation == .nmod) | none
+  let op ← verb.predicateOccurrence.toOption
+  guard (frame.modality == some .duty && modal.node.row.grammar.dependency == some .aux &&
+    staff.owner.id == frame.subject.id && trigger.owner.node.row.grammar.dependency == some .advmod &&
+    trigger.owner.node.start ≤ appointment.id && appointment.id ≤ trigger.owner.id &&
+    trigger.owner.node.start ≤ time.id && time.id ≤ trigger.owner.id &&
+    publicityNode.node.row.grammar.dependency == some .advmod &&
+    actualMarker.id == lawMarker.id && lawMarker.binding.bind (·.meaning) == some (.legalBasis .sourceRequired) &&
+    workerClass.occurrence == staff.binding.id && (staffQualifications.map (·.relation)).contains .compound &&
+    document.length == 1 && (document.map (·.relation)) == [.compound])
+  let site := s.record.site
+  let triggerId ← appointment.objectId.toOption
+  let timeId ← time.objectId.toOption
+  let keyWorker : FactKey ObjectId := ⟨site,staff.owner.id,event,.qualifiedMembership actor workerClass staffQualifications⟩
+  let keyOffice : FactKey ObjectId := ⟨site,trigger.owner.id,event,.qualifiedRelation actor triggerId timeId actor⟩
+  let keySource : FactKey ObjectId := ⟨site,lawPhrase.id,event,.normativeBasis law.member provision op⟩
+  let keyRoute : FactKey ObjectId := ⟨site,lawPhrase.id,event,.applicability law.member.identity (some (.named provision.identity)) (← verb.objectId.toOption) actor act.identity⟩
+  let keyPerform : FactKey ObjectId := ⟨site,verb.id,event,.qualifiedCondition actor op act document⟩
+  let keyPublic : FactKey ObjectId := ⟨site,publicityNode.id,event,.qualifiedCondition actor op act [⟨verb.id,publicityNode.id,.advmod,manner,none⟩]⟩
+  let observations := [(keyWorker,worker),(keyOffice,office),(keySource,source),(keyRoute,route),
+    ({keyPerform with instanceId := observationEvent},performance),({keyPublic with instanceId := observationEvent},publicity)]
+  let due ← ScopeEvidence.observe planned.1 force [(staff.name,keyWorker.read observations),(trigger.name,keyOffice.read observations)]
+  let proc := (keySource.read observations).and (keyRoute.read observations)
+  let completed := (keyPerform.read observations).and (keyPublic.read observations)
+  return (due,proc,due.and (proc.and completed))
+private def oathCase27 (force worker office source route performed publicEvidence : FactStatus) :=
+  oath27 .amended2018 official27 appointment27 appointment27 force worker office source route performed publicEvidence
+#guard state27.all fun source => state27.all fun route =>
+  oathCase27 .established .established .established source route .established .established ==
+    some (.established,source.and route,source.and route)
+#guard state27.all fun worker => state27.all fun office =>
+  oathCase27 .established worker office .established .established .established .established ==
+    some (worker.and office,.established,worker.and office)
+#guard oathCase27 .established .established .established .established .established .established .undetermined == some (.established,.established,.undetermined)
+#guard oathCase27 .established .established .established .established .undetermined .established .established == some (.established,.undetermined,.undetermined)
+#guard oathCase27 .established .established .negated .established .established .established .established == some (.negated,.established,.negated)
+#guard oathCase27 .negated .established .established .established .established .established .established == some (.negated,.established,.negated)
+#guard oathCase27 .established .established .established .established .established .established .established == some (.established,.established,.established)
+-- Unrelated event provides no proof. The original negative control explicitly
+-- supplies a negated observation for the relevant event; missing stays unknown.
+#guard oath27 .amended2018 official27 appointment27 otherAppointment27 .established .established .established .established .established .established .established == some (.established,.established,.undetermined)
+#guard oathCase27 .established .established .established .established .established .negated .negated == some (.established,.established,.negated)
+#guard oath27 .amended2018 organ27 appointment27 appointment27 .established .negated .established .established .established .established .established == some (.negated,.established,.negated)
+#guard oathCase27 .established .established .undetermined .established .established .established .established == some (.undetermined,.established,.undetermined)
+#guard History.supportedEditions.dropLast.all fun e =>
+  (oath27 e official27 appointment27 appointment27 .established .established .established .established .established .established .established).isNone
+#guard (term27 .amended2018 `constitutionalOath `constitutionalOath.constitutionalOathTerm).any
+  (fun term => term.1 == "宪法宣誓" && term.2 == "2018-03-11")
+#guard (show Option Bool from do
+  let db ← (HistoricalCorpus.registryFor [article27]).toOption
   let windows := articlePreparedWindows.windowIndex article27.domain.editions
   let id := article27.key `constitutionalOath
   let current ← (CnLaw.Syntax.Static.select db id (windows.selectionAtLegalDay 20180311)).toOption
   return (CnLaw.Syntax.Static.select db id (windows.selectionAtLegalDay 20180310)).toOption.isNone &&
     current.record.site.source.provision.paragraph == "3" &&
-    sentences.any (fun row => row.source == current.record.site.source)).getD false
+    sites27.any (fun row => row.source == current.record.site.source)).getD false
 
-open constitutionalOath in
+
+-- Actual service-class applicability remains the shared input plan, not an
+-- identity comparison between a concrete official and a category.
+private def serviceRowsNative27 (edition : Edition) (scope : FactStatus) (actor : ObjectId)
+    (classify : ObjectId → ObjectId → FactStatus)
+    (conduct : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
+    (qualifies : ObjectId → ObjectId → ObjectId → FactStatus) :
+    Option (List (ObjectId × ObjectId × FactStatus)) := do
+  let db ← (History.registryFor [GeneralPrinciple.article1,GeneralPrinciple.article2,RuleOfLaw.article5,Education.article19,article27]).toOption
+  let s ← (db.atEdition (article27.key `serveAndAnswer) edition).toOption
+  let region ← (query s `serveAndAnswer.coveredPersons).toOption
+  let (plan,inputs) ← region.conditionInputs.toOption
+  let observations ← inputs.mapM fun input => do
+    let category ← input.binding.objectId.toOption
+    return (input.name,classify actor category)
+  let applies ← ScopeEvidence.observe plan scope observations
+  let field := fun name => (query s (`serveAndAnswer ++ name)).toOption.map (·.cursor)
+  let mut rows := []
+  for name in [`relyOnPeople,`maintainContact,`listen,`acceptOversight,`servePeople] do
+    let verb ← field name
+    let frame ← (verb.predicateContentFor none).toOption
+    let mode ← frame.modal
+    let subject ← frame.subject
+    let classes ← subject.subjectClasses.toOption
+    guard (mode.modality == some .duty && classes.length == 2)
+    let action ← verb.objectId.toOption
+    let parent ← verb.parent?
+    let parts ← parent.children
+    let manners ← (parts.filter (fun c => !c.node.row.grammar.adjunction && c.node.row.grammar.dependency == some .advmod)).mapM fun c => c.objectId.toOption
+    let targets ← if let some obj := frame.object then do
+      obj.nominalGroupQualifications.toOption
+    else do
+      let ts ← (frame.thematicTargets .goal).toOption
+      ts.mapM fun target => target.member.qualifiedConditionObject.toOption
+    for (target,edges) in targets do
+      let origins := (edges.filter (fun edge => edge.governor == target.occurrence && edge.relation == .nmod)).map (·.member.identity)
+      let participant ← match origins with
+        | [origin] => some origin
+        | [] => if frame.object.isNone then some target.identity else none
+        | _ => none
+      let localFacts := manners ++ (edges.filter (fun edge => edge.governor == target.occurrence && edge.relation == .amod)).map (·.member.identity)
+      let result := applies.and ((conduct actor action target.identity participant).and
+        (FactStatus.all (localFacts.map (qualifies actor action))))
+      rows := rows ++ [(action,target.identity,result)]
+  return rows
+private def id27 (s : String) : ObjectId := ⟨"cn.constitution.art27." ++ s⟩
+#guard History.supportedEditions.all fun e =>
+  [field27 e `serveAndAnswer `serveAndAnswer.stateOrgan,field27 e `serveAndAnswer `serveAndAnswer.stateStaff].all fun cls =>
+    (serviceRowsNative27 e .established official27 (fun _ k => .ofBool (cls == some k))
+      (fun _ _ _ _ => .established) (fun _ _ _ => .established)).any fun rows => rows.length == 6 && rows.all (·.2.2 == .established)
+#guard (serviceRowsNative27 .amended2018 .established organ27 (fun _ k =>
+  .ofBool (field27 .amended2018 `serveAndAnswer `serveAndAnswer.stateOrgan == some k))
+  (fun _ _ _ _ => .established)
+  (fun _ action qual => if action == id27 "maintainContact" && qual == id27 "closeContact" then .undetermined else .established)).map
+  (List.filter (·.2.2 == .undetermined)) == some [(id27 "maintainContact",id27 "publicContact",.undetermined)]
+#guard (serviceRowsNative27 .amended2018 .established official27 (fun _ k =>
+  .ofBool (field27 .amended2018 `serveAndAnswer `serveAndAnswer.stateStaff == some k))
+  (fun who act target people =>
+    if who != official27 || field27 .amended2018 `serveAndAnswer `serveAndAnswer.supporters != some people then .negated
+    else if act == id27 "listen" && target == id27 "suggestions" then .undetermined
+    else if act == id27 "servePeople" && target != people then .negated else .established)
+  (fun who act key => if who == official27 && act == id27 "servePeople" && key == id27 "effortToServe" then .undetermined else .established)).map
+  (List.map (·.2.2)) == some [.established,.established,.established,.undetermined,.established,.undetermined]
+#guard (serviceRowsNative27 .amended2018 .established organ27 (fun _ _ => .established)
+  (fun who _ _ _ => .ofBool (who == official27)) (fun _ _ _ => .established)).any
+  (fun rows => rows.length == 6 && rows.all (·.2.2 == .negated))
+#guard (show Option Bool from do
+  let db ← (History.registryFor articles27).toOption
+  let s ← (db.atEdition (article27.key `serveAndAnswer) .amended2018).toOption
+  let maintain := (← (query s `serveAndAnswer.maintainContact).toOption).cursor
+  let serve := (← (query s `serveAndAnswer.servePeople).toOption).cursor
+  let rows ← [maintain,serve].mapM fun verb => do
+    let parent ← verb.parent?
+    let parts ← parent.children
+    let [manner] := parts.filter (·.node.row.grammar.dependency == some .advmod) | none
+    return (← verb.objectId.toOption,← manner.objectId.toOption)
+  return rows == [(id27 "maintainContact",id27 "regularContact"),(id27 "servePeople",id27 "effortToServe")]).getD false
+
+
+-- Administration: one actual universal qualified subject. Four duty actions
+-- share an actual modality node; final opposition has the explicit separate
+-- policy-purpose modality (see local source-scope candidate).
+private def adminRowsNative27 (e : Edition) (scope : FactStatus) (actor : ObjectId)
+    (classify : ObjectId → ObjectId → ObjectId → FactStatus)
+    (conduct qualifies : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) :
+    Option (List (NKind × ObjectId × ObjectId × FactStatus)) := do
+  let db ← (History.registryFor [GeneralPrinciple.article1,GeneralPrinciple.article2,RuleOfLaw.article5,Education.article19,article27]).toOption
+  let s ← (db.atEdition (article27.key `accountableAdministration) e).toOption
+  let field := fun name => (query s (`accountableAdministration ++ name)).toOption.map (·.cursor)
+  let mut rows := []
+  for name in [`applyPrinciple,`applyResponsibility,`applyStaffSystem,`raisePerformance,`opposition] do
+    let verb ← field name
+    let frame ← verb.predication.toOption
+    let kind ← frame.modality
+    guard (kind == (if name == `opposition then .purpose else .duty))
+    let subject ← frame.subject.subjectClasses.toOption
+    let [cls] := subject | none
+    let state ← field `organsState
+    let polity ← state.objectId.toOption
+    let active := scope.and (classify actor polity cls.category)
+    let targets ← frame.object.nominalGroupQualifications.toOption
+    if name == `opposition then
+      let [object] := targets | none
+      rows := rows ++ [(kind,object.1.identity,object.1.identity,active)]
+      continue
+    let act ← verb.objectId.toOption
+    let parent ← verb.parent?
+    let parts ← parent.children
+    let manners ← (parts.filter (fun c => c.node.row.grammar.dependency == some .advmod &&
+      !c.node.row.grammar.adjunction)).mapM (·.objectId.toOption)
+    for (target,edges) in targets do
+      let facets := edges.filter (fun edge => edge.governor == target.occurrence && edge.relation == .compound)
+      let owners := edges.filter (fun edge => edge.governor == target.occurrence && edge.relation == .nmod)
+      let selected := if facets.isEmpty then edges.filter (·.governor == target.occurrence) else facets
+      for q in selected do
+        let nested := if facets.contains q then owners.flatMap fun owner => edges.filter (·.governor == owner.member.occurrence) else []
+        let additional := nested.map (fun edge => qualifies actor q.member.identity edge.member.identity
+          ((owners.find? (fun owner => edge.governor == owner.member.occurrence)).map (·.member.identity) |>.getD target.identity))
+        let status := active.and ((conduct actor act target.identity q.member.identity).and
+          (FactStatus.all (additional ++ manners.map (qualifies actor act target.identity))))
+        rows := rows ++ [(kind,act,if manners.isEmpty then q.member.identity else target.identity,status)]
+  return rows
+#guard (adminRowsNative27 .amended2018 .established official27
+  (fun _ _ category => .ofBool (field27 .amended2018 `serveAndAnswer `serveAndAnswer.stateStaff == some category))
+  (fun _ _ _ _ => .established) (fun _ _ _ _ => .established)).any
+  (fun rows => rows.length == 7 && rows.all (·.2.2.2 == .negated))
+#guard (adminRowsNative27 .amended2018 .established organ27
+  (fun _ _ category => .ofBool (field27 .amended2018 `accountableAdministration `accountableAdministration.stateOrgan == some category))
+  (fun _ _ _ _ => .established) (fun _ _ _ _ => .established)).any
+  (fun rows => rows.contains (.purpose,id27 "bureaucracy",id27 "bureaucracy",.established))
+#guard (adminRowsNative27 .amended2018 .established organ27
+  (fun who polity category => .ofBool (who == organ27 && field27 .amended2018 `accountableAdministration `accountableAdministration.organsState == some polity &&
+    field27 .amended2018 `accountableAdministration `accountableAdministration.stateOrgan == some category))
+  (fun _ action target facet => if action == id27 "operateStaffSystem" && target == id27 "personnelTrainingAndAssessmentSystem" && facet == id27 "evaluation" then .undetermined else .established)
+  (fun _ _ _ _ => .established)).map (fun rows => (rows.filter (·.2.2.2 == .undetermined)).map (·.2)) ==
+  some [(id27 "operateStaffSystem",id27 "evaluation",.undetermined)]
+#guard (show Option Bool from do
+  let db ← (History.registryFor articles27).toOption
+  let s ← (db.atEdition (article27.key `accountableAdministration) .amended2018).toOption
+  let target := (← (query s `accountableAdministration.staffTarget).toOption).cursor
+  let (head,edges) ← target.qualifiedConditionObject.toOption
+  return head.identity == id27 "personnelTrainingAndAssessmentSystem" &&
+    ((edges.filter (fun q => q.governor == head.occurrence && q.relation == .compound)).map (·.member.identity)) == [id27 "training",id27 "evaluation"] &&
+    ((edges.filter (fun q => q.governor == head.occurrence && q.relation == .nmod)).map (·.member.identity)) == [id27 "personnel"] &&
+    edges.any (fun q => q.governor != head.occurrence && q.relation == .compound && q.member.identity == id27 "personnelWork")).getD false
+#guard (show Option Bool from do
+  let db ← (History.registryFor articles27).toOption
+  let s ← (db.atEdition (article27.key `accountableAdministration) .amended2018).toOption
+  let q ← (query s `accountableAdministration.evaluation).toOption
+  let changed := s.record.tree.rows.zipIdx.map fun (r,i) =>
+    if i == q.id then {r with grammar.dependency := some .obj} else r
+  let tree ← certify changed
+  return tree.index.text == s.record.tree.index.text && !validate s s.record.site changed).getD false
+
+
+-- The old event callback explicitly negates a mismatched appointment; this is
+-- different from simply supplying a positive record for an unrelated event.
+private def verifiedOathNative27 (record : ObjectId) (publicEvidence : FactStatus) :=
+  oathCase27 .established .established .established .established .established
+    (FactStatus.ofBool (record == appointment27))
+    ((FactStatus.ofBool (record == appointment27)).and publicEvidence)
+#guard verifiedOathNative27 appointment27 .established == some (.established,.established,.established)
+#guard verifiedOathNative27 appointment27 .undetermined == some (.established,.established,.undetermined)
+#guard verifiedOathNative27 otherAppointment27 .established == some (.established,.established,.negated)
+#guard (show Option Bool from do
+  let db ← (History.registryFor articles27).toOption
+  let s ← (db.atEdition (article27.key `constitutionalOath) .amended2018).toOption
+  let verb ← (query s `constitutionalOath.perform).toOption
+  let mode ← (query s `constitutionalOath.dutyKind).toOption
+  let frame ← verb.cursor.predication.toOption
+  let modal ← frame.modal
+  let [target] ← frame.targets.toOption | none
+  let oath ← (query s `constitutionalOath.swearOath).toOption
+  guard (modal.id == mode.id && modal.node.row.grammar.dependency == some .aux &&
+    frame.modality == some .duty && target.head.id == oath.id)
+  let temporal := s.record.tree.rows.map fun r => if r.grammar.dependency == some .advmod then
+    {r with grammar.dependency := some .amod} else r
+  let auxiliary := s.record.tree.rows.zipIdx.map fun (r,id) => if id == mode.id then
+    {r with grammar.dependency := some .advmod} else r
+  let t ← certify temporal
+  let a ← certify auxiliary
+  return t.index.text == s.record.tree.index.text && a.index.text == s.record.tree.index.text &&
+    !validate s s.record.site temporal && !validate s s.record.site auxiliary).getD false
+#guard (show Option Bool from do
+  let db ← (History.registryFor articles27).toOption
+  let s ← (db.atEdition (article27.key `serveAndAnswer) .amended2018).toOption
+  let q ← (query s `serveAndAnswer.beneficiaries).toOption
+  let wrong := s.record.tree.rows.zipIdx.map fun (r,id) => if id == q.id then
+    {r with grammar.dependency := some .nmod} else r
+  let bad ← certify wrong
+  return bad.index.text == s.record.tree.index.text && !validate s s.record.site wrong).getD false
+
+
+-- Old Article 27 #30: actual six duty rows; the non-coercive purpose row is
+-- a separate question and does not alias one of those six obligations.
 #guard
-  let test := fun actor office route => occurrenceOath .established actor thisAppointment
-    (fun who _ _ cls => if who == official && cls == widerEducation.stateStaff then .established else .negated)
-    (fun _ _ _ _ => office) (fun who key _ _ => if who == official && key == thisAppointment then route else .negated)
-    (fun _ _ _ _ _ => .established) (fun _ _ _ => .established)
-  (test inspectedOrgan .established .established).toOption.any (fun result => result.1 == .negated) &&
-    (test official .undetermined .established).toOption.any (fun result => result.1 == .undetermined) &&
-    test official .established .undetermined == .ok (.established, .undetermined, .undetermined)
+  let run := fun actor => adminRowsNative27 .amended2018 .established actor
+    (fun who _ kind => FactStatus.ofBool (who == organ27 &&
+      field27 .amended2018 `accountableAdministration `accountableAdministration.stateOrgan == some kind))
+    (fun _ _ _ _ => .established)
+    (fun who act target key =>
+      if who != organ27 then .negated
+      else if act == id27 "raisePerformance" && key == id27 "continual" then
+        if target == id27 "efficiency" then .undetermined else .established
+      else if target == id27 "personnelWork" && key == id27 "personnel" && act == id27 "training" then .established else .negated)
+  (run official27).any (fun rows => (rows.filter (·.1 == .duty)).length == 6 &&
+    (rows.filter (·.1 == .duty)).all (·.2.2.2 == .negated)) &&
+  (run organ27).map (fun rows => (rows.filter (·.1 == .duty)).map (·.2.2.2)) ==
+    some [.established,.established,.established,.negated,.established,.undetermined]
+
+-- Old #28: actual nested edge belongs to the staff, not to any other child.
+#guard (show Option Bool from do
+  let db ← (History.registryFor articles27).toOption
+  let s ← (db.atEdition (article27.key `accountableAdministration) .amended2018).toOption
+  let target := (← (query s `accountableAdministration.staffTarget).toOption).cursor
+  let (head,edges) ← target.qualifiedConditionObject.toOption
+  let staff ← (query s `accountableAdministration.staff).toOption
+  let work ← (query s `accountableAdministration.staffWork).toOption
+  return edges.any (fun q => q.governor == staff.id && q.member.occurrence == work.id && q.relation == .compound) &&
+    !(edges.any (fun q => q.governor == head.occurrence && q.member.occurrence == work.id))).getD false
+
+-- Old #38 and #39: inspect the exact source subject categories and the five
+-- governing predicate occurrences, including the subjectless *object* gap
+-- of thematic 服务, not merely the number of resulting observations.
+#guard History.supportedEditions.all fun e => (show Option Bool from do
+  let db ← (History.registryFor articles27).toOption
+  let s ← (db.atEdition (article27.key `serveAndAnswer) e).toOption
+  let organ ← (query s `serveAndAnswer.stateOrgan).toOption
+  let staff ← (query s `serveAndAnswer.stateStaff).toOption
+  let expected ← [organ.cursor,staff.cursor].mapM (·.objectId.toOption)
+  let predicates ← [`relyOnPeople,`maintainContact,`listen,`acceptOversight,`servePeople].mapM fun n => do
+    let q ← (query s (`serveAndAnswer ++ n)).toOption
+    (q.cursor.predicateContentFor none).toOption
+  guard (predicates.length == 5)
+  let classes ← predicates.mapM fun frame => do
+    let subject ← frame.subject
+    let cs ← subject.subjectClasses.toOption
+    let modal ← frame.modal
+    guard (modal.modality == some .duty)
+    pure (cs.map (·.category))
+  let last ← predicates.getLast?
+  let [goal] ← (last.thematicTargets .goal).toOption | none
+  let beneficiary ← (query s `serveAndAnswer.beneficiaries).toOption
+  return classes.all (· == expected) && last.object.isNone &&
+    goal.head.id == beneficiary.id && last.predicate.identity == some (id27 "servePeople")).getD false
+#guard History.supportedEditions.all fun e => (show Option Bool from do
+  let db ← (History.registryFor articles27).toOption
+  let s ← (db.atEdition (article27.key `accountableAdministration) e).toOption
+  let verbs ← [`applyPrinciple,`applyResponsibility,`applyStaffSystem,`raisePerformance,`opposition].mapM fun n => do
+    let q ← (query s (`accountableAdministration ++ n)).toOption
+    q.cursor.predication.toOption
+  let last ← verbs.getLast?
+  let [target] ← last.targets.toOption | none
+  let classHit ← (query s `accountableAdministration.stateOrgan).toOption
+  let category ← classHit.cursor.objectId.toOption
+  let modalities := verbs.map (·.modality)
+  let subjects ← verbs.mapM (fun frame => frame.subject.subjectClasses.toOption)
+  return modalities == [some .duty,some .duty,some .duty,some .duty,some .purpose] &&
+    subjects.all (fun cs => cs.map (·.category) == [category]) &&
+    last.predicate.identity.isNone && target.head.identity == some (id27 "bureaucracy")).getD false
+
+-- Old #24–26 exact legal roles of same appointment evidence, independently
+-- of the success status supplied by the test oracle.
+#guard (show Option Bool from do
+  let db ← (History.registryFor articles27).toOption
+  let s ← (db.atEdition (article27.key `constitutionalOath) .amended2018).toOption
+  let origin ← (db.atEdition (Education.article19.key `widerEducation) .amended2018).toOption
+  let field := fun name => (query s (`constitutionalOath ++ name)).toOption.map (·.cursor)
+  let original := fun name => (query origin (`widerEducation ++ name)).toOption.map (·.cursor)
+  let state ← field `staffState
+  let work ← field `staffWork
+  let worker ← field `stateWorker
+  let expectedState ← original `staffState
+  let expectedWork ← original `publicWork
+  let expectedWorker ← original `stateStaff
+  let verb ← field `perform
+  let frame ← verb.predication.toOption
+  let (cls,qualifications) ← frame.subject.qualifiedConditionObject.toOption
+  let time ← field `officeMoment
+  let taking ← field `takingOffice
+  let [target] ← frame.targets.toOption | none
+  let (head,docs) ← target.member.qualifiedConditionObject.toOption
+  let [document] := docs | none
+  let law ← field `statute
+  let procedure ← field `procedureSource
+  let marker ← field `sourceBasis
+  let scope ← marker.parent?
+  let (_,legal) ← scope.adposition .obl
+  let (basis,edges) ← legal.qualifiedConditionObject.toOption
+  let [authority] := edges | none
+  let publicity ← field `publicly
+  return cls.occurrence == worker.id && worker.objectId.toOption == expectedWorker.objectId.toOption &&
+    state.objectId.toOption == expectedState.objectId.toOption && work.objectId.toOption == expectedWork.objectId.toOption &&
+    qualifications.any (fun q => q.member.occurrence == work.id && q.relation == .compound) &&
+    qualifications.any (fun q => q.member.occurrence == state.id && q.governor == work.id && q.relation == .compound) &&
+    time.identity == some (id27 "takingOfficeTime") && taking.identity == some (id27 "takingOffice") &&
+    verb.identity == some (id27 "performOath") && head.identity == id27 "swearOath" &&
+    document.member.identity == id27 "constitutionForOath" && document.relation == .compound &&
+    basis.occurrence == procedure.id && basis.identity == id27 "procedureSource" &&
+    authority.member.occurrence == law.id && authority.member.identity == id27 "oathProcedureStatute" &&
+    publicity.identity == some (id27 "publicly") && publicity.node.row.grammar.dependency == some .advmod).getD false
 
 
-open CnLaw.Syntax CnLaw.Organization in
-#guard (constitutionalOath.syntax.fieldOccurrence? ``constitutionalOath.oath).any fun (_, part) =>
-  part.value.cat.conditionGrouping == some .all &&
-  (ClauseTree.compileTuple part `stateWorker [`takingOffice]).toOption.any fun plan =>
-    let states := [FactStatus.established, .negated, .undetermined]
-    states.all fun worker => states.all fun start =>
-      plan.evaluate (worker, start) == worker.and start &&
-        constitutionalOath.oath.query.subjectTriggerStatus .established (fun _ => worker) (fun _ => start) == .ok (worker.and start)
--- The condition anchor remains at its actual leaf; moving only the
--- enclosing temporal phrase to an unrelated role invalidates the query.
-#guard
-  let original := constitutionalOath.syntax
-  let changed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := original.fold fun label children =>
-    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
-    if label.cat.dependency == some .advmod then node.withDependency .amod else node
-  let query := { constitutionalOath.oath.query with originCertificate := none, tree := changed }
-  changed.components.map (·.text) == original.components.map (·.text) &&
-    (query.subjectTriggerStatus .established (fun _ => .established) (fun _ => .established)).toOption.isNone
-
--- The normative auxiliary belongs to the actual governing predicate;
--- the lexical action and the object do not themselves assert its modality.
-#guard
-  let original := constitutionalOath.syntax
-  (original.fieldOccurrence? ``constitutionalOath.perform).any fun (path, _) =>
-    (original.predicateFrameAt? ⟨path.toList.dropLast⟩).any fun frame =>
-      frame.predicate == some constitutionalOath.perform &&
-      frame.membersAt? .obj == some [constitutionalOath.swearOath] &&
-      (frame.modalityBinding?).any (fun modality =>
-        modality.declaration == ``constitutionalOath.dutyKind &&
-        constitutionalOath.oath.effect.positions.any (fun position => position.modality == modality) && modality.dependency == some .aux)
-
-#guard
-  let original := constitutionalOath.syntax
-  let changed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := original.fold fun label children =>
-    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
-    if label.cat.fields.contains ``constitutionalOath.dutyKind then node.withDependency .advmod else node
-  changed.components.map (·.text) == original.components.map (·.text) &&
-    (changed.fieldOccurrence? ``constitutionalOath.perform).any fun (path, _) =>
-      (changed.predicateFrameAt? ⟨path.toList.dropLast⟩).any fun frame =>
-        frame.predicate == some constitutionalOath.perform && frame.modality?.isNone
-
-#guard (selected27 "2").any fun source => source.predicateFrames?.any fun frames =>
-  frames.length == 5 && frames.all (fun frame => universalSubject27 frame && frame.modality? == some .duty &&
-    frame.membersAt? .nsubj == some [serveAndAnswer.stateOrgan,serveAndAnswer.stateStaff]) &&
-  (frames.getLast?).any (fun frame =>
-    frame.predicate == some serveAndAnswer.servePeople &&
-    (frame.argumentAt? .obj).isNone &&
-    (frame.membersFor? (.thematic .goal)).any (fun b => b.map (·.value) ==
-      [some serveAndAnswer.beneficiaries]))
-#guard (selected27 "1").any fun source => source.predicateFrames?.any fun frames =>
-  frames.length == 5 && frames.all universalSubject27 && (frames.getLast?).any (fun frame =>
-    frame.modality? == some .purpose && frame.predicate.isNone &&
-      frame.membersAt? .obj == some [accountableAdministration.bureaucracy])
-
-#guard Id.run do
-  let some src := selected27 "2" | return false
-  let wrong : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := src.tree.fold fun label children =>
-    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
-    if label.cat.fields.contains ``serveAndAnswer.beneficiaries then node.withDependency .nmod else node
-  let facts : NativePredicateObservationCase := {
-    party := .observed (fun _ => .established)
-    scope := .established
-    selector := fun frame => if frame.predicate == some serveAndAnswer.servePeople then .thematic .goal else .dependency .obj
-    context := fun _ _ _ => .established
-    performed := fun _ _ => .established
-    qualification := fun _ _ _ => .established }
-  return src.tree.components.map (·.text) == wrong.components.map (·.text) &&
-    (({src with originCertificate := none, tree := wrong}).predicateObservations facts).toOption.isNone
-
+-- Local grammar diagnostics, in addition to authoritative source validation.
+private def rawGeometry27 (mode : Nat) : Bool := (show Option Bool from do
+  let db ← (History.registryFor articles27).toOption
+  let e := Edition.amended2018
+  let owner := if mode == 0 then `accountableAdministration else if mode == 3 then `serveAndAnswer else `constitutionalOath
+  let key := article27.key owner
+  let s ← (db.atEdition key e).toOption
+  let name := if mode == 0 then `accountableAdministration.evaluation else if mode == 3 then
+    `serveAndAnswer.beneficiaries else if mode == 2 then `constitutionalOath.dutyKind else `constitutionalOath.takingOffice
+  let field ← (query s name).toOption
+  let id ← if mode == 1 then do
+    let owner ← field.cursor.parent?
+    guard (owner.node.row.grammar.dependency == some .advmod)
+    pure owner.id else pure field.id
+  let badDep := if mode == 0 then UD.DepRel.obj else if mode == 1 then .amod else if mode == 2 then .advmod else .nmod
+  let changed := s.record.tree.rows.zipIdx.map fun (r,j) => if j == id then {r with grammar.dependency := some badDep} else r
+  let tree ← certify changed
+  guard (tree.index.text == s.record.tree.index.text && !validate s s.record.site changed)
+  let override (p : ProvisionId) (epoch : Edition) : Except Failure (CnLaw.Syntax.Static.Record Label Bindings) :=
+    if p == key && epoch == e then .ok ⟨s.record.site,tree⟩ else db.record p epoch
+  let modified : Registry Edition := {db with record := override}
+  let bad ← (modified.atEdition key e).toOption
+  if mode == 0 then
+    let old ← (query s `accountableAdministration.staffTarget).toOption
+    let current ← (query bad `accountableAdministration.staffTarget).toOption
+    guard old.cursor.qualifiedConditionObject.toOption.isSome
+    return current.cursor.qualifiedConditionObject.toOption.isNone
+  if mode == 3 then
+    let old ← (query s `serveAndAnswer.servePeople).toOption
+    let current ← (query bad `serveAndAnswer.servePeople).toOption
+    let prior ← (old.cursor.predicateContentFor none).toOption
+    guard (prior.thematicTargets .goal).toOption.isSome
+    return ((current.cursor.predicateContentFor none).toOption.bind (fun frame => (frame.thematicTargets .goal).toOption)).isNone
+  let old ← (query s `constitutionalOath.perform).toOption
+  let current ← (query bad `constitutionalOath.perform).toOption
+  if mode == 2 then
+    let original ← old.cursor.predication.toOption
+    guard (original.modality == some .duty)
+    return ((current.cursor.predication.toOption).bind (·.modality)).isNone
+  let root ← old.cursor.parent?
+  let badRoot ← current.cursor.parent?
+  let plan ← (root.predicationAssessment old.cursor).toOption
+  guard (plan.inputs.contains `constitutionalOath.stateWorker && plan.inputs.contains `constitutionalOath.takingOffice)
+  return (badRoot.predicationAssessment current.cursor).toOption.isNone).getD false
+#guard rawGeometry27 0
+#guard rawGeometry27 1
+#guard rawGeometry27 2
+#guard rawGeometry27 3
 CNLAW-END-TESTS -/

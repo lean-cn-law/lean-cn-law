@@ -1,4 +1,4 @@
--- @audit-support
+-- @audit-tag ascribed-eligibility-evidence
 import CnLaw.Kernel.Syntax.Reference.Selected
 import CnLaw.Kernel.Syntax.Tree.Qualification
 import CnLaw.Semantics.Constitution.History
@@ -80,20 +80,22 @@ private def actual45 (e : Edition) : Bool := (show Option Bool from do
   let target ← (query s `materialAssistance.assistance).toOption
   let qualifier ← (query s `materialAssistance.material).toOption
   let subject ← (query s `materialAssistance.citizen).toOption
+  -- The actual 物质 and 劳动 qualifiers are lexical .nmod leaves with
+  -- no .det child or typed referent constraint; preserve that exact absence.
   let expected : ParticipationEvidence := {
     predicate := ⟨verb.id,some ⟨"cn.constitution.art45.receive"⟩⟩
     subject := ⟨subject.id,⟨"cn.constitution.citizen"⟩⟩
     role := .thematic .source
     participant := ⟨stateNode.id,⟨"cn-prc"⟩⟩
     target := ⟨target.id,⟨"cn.constitution.art45.assistance"⟩⟩
-    nominalQualifications := [⟨target.id,qualifier.id,.nmod,⟨qualifier.id,⟨"cn.constitution.art45.material"⟩⟩⟩]
+    nominalQualifications := [⟨target.id,qualifier.id,.nmod,⟨qualifier.id,⟨"cn.constitution.art45.material"⟩⟩,none⟩]
     beneficiary := some person }
   guard (a.position.kind == .right && a.subject.isNone && d.plan.inputs == [citizen,ageKey,sickKey,lostKey] &&
     m.occurrence == a.position.holder.id && m.role == .membership person ⟨"cn-prc"⟩ ⟨"cn.constitution.citizen"⟩ &&
     age.occurrence == oldAge.id && age.role == .state person ⟨"cn.constitution.art45.oldAge"⟩ &&
     sick.occurrence == illness.id && sick.role == .state person ⟨"cn.constitution.art45.illness"⟩ &&
     lost.occurrence == loss.id && lost.role == .qualifiedCondition person ⟨loss.id,some lossId⟩
-      ⟨ability.id,abilityId⟩ [⟨ability.id,labor.id,.nmod,⟨labor.id,laborId⟩⟩] &&
+      ⟨ability.id,abilityId⟩ [⟨ability.id,labor.id,.nmod,⟨labor.id,laborId⟩,none⟩] &&
     state.occurrence == stateNode.id && society.occurrence == societyNode.id &&
     state.role == .participation expected &&
     society.role == .participation {expected with
@@ -123,16 +125,16 @@ private def actual45 (e : Edition) : Bool := (show Option Bool from do
   let [wrongState,wrongSociety] ← (a.participantConduct other person .source).toOption | none
   let [wrongPersonState,wrongPersonSociety] ← (a.participantConduct event other .source).toOption | none
   let wrongTarget := {state with role := .participation {expected with target := {expected.target with identity := other}}}
-  let wrongQualifier := {state with role := .participation {expected with nominalQualifications := [⟨target.id,qualifier.id,.nmod,⟨qualifier.id,other⟩⟩]}}
+  let wrongQualifier := {state with role := .participation {expected with nominalQualifications := [⟨target.id,qualifier.id,.nmod,⟨qualifier.id,other⟩,none⟩]}}
   let wrongRole := {state with role := .participation {expected with role := .thematic .goal}}
   let wrongPredicate := {state with role := .participation {expected with predicate :=
     {expected.predicate with occurrence := verb.id+1}}}
   let wrongSubject := {state with role := .participation {expected with subject :=
     {expected.subject with occurrence := subject.id+1}}}
   let wrongLostRole := FactRole.qualifiedCondition person ⟨loss.id,some lossId⟩
-    ⟨ability.id,abilityId⟩ [⟨ability.id,labor.id+1,.nmod,⟨labor.id+1,laborId⟩⟩]
+    ⟨ability.id,abilityId⟩ [⟨ability.id,labor.id+1,.nmod,⟨labor.id+1,laborId⟩,none⟩]
   let wrongGovernorRole := FactRole.qualifiedCondition person ⟨loss.id,some lossId⟩
-    ⟨ability.id,abilityId⟩ [⟨ability.id+1,labor.id,.nmod,⟨labor.id,laborId⟩⟩]
+    ⟨ability.id,abilityId⟩ [⟨ability.id+1,labor.id,.nmod,⟨labor.id,laborId⟩,none⟩]
   let wrongLost := {lost with role := wrongLostRole}
   let wrongGovernor := {lost with role := wrongGovernorRole}
   guard (lost.read [(wrongLost,.established),(wrongGovernor,.established)] == .undetermined &&

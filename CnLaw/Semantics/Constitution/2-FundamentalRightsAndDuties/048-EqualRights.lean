@@ -165,137 +165,246 @@ end CnLaw.Semantics.Constitution.EqualRights
 
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.Tests.Sources.Geometry
-import CnLaw.Kernel.Syntax.Query.SourceQueries.EffectCases
-import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+import CnLaw.Kernel.Syntax.Tree.Comparison
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
+import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«042-LaborAndEmployment»
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«048-EqualRights»
 import CnLawNational.N.Constitution.S001.Part001
-
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
-open CnLaw.Semantics.Constitution.EqualRights
-private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article48] article48).getD []
+namespace StaticEqualRights48
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Organization CnLaw.Objects
+open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.GeneralPrinciple
+open CnLaw.Semantics.Constitution.EthnicRelations CnLaw.Semantics.Constitution.LaborAndEmployment CnLaw.Semantics.Constitution.EqualRights
+open CnLaw.Semantics.Constitution.Tests.Sources
+private def inputs := [article1,article4,article42,article48]
+private def id48 (n : String) : ObjectId := ⟨"cn.constitution.art48." ++ n⟩
+private def state : ObjectId := ⟨"cn-prc"⟩
+private def states := [FactStatus.established,.negated,.undetermined]
+private def sites := (HistoricalCorpus.checkedSites inputs article48).getD []
 private def national := CnLawNational.N.Constitution.S001.i_111.rules ++ CnLawNational.N.Constitution.S001.i_112.rules
-private def equality := equalLifeRights.equalityRule
-private def protection := stateEqualityMeasures.protectionRule
-private def pay := stateEqualityMeasures.equalPayRule
-private def cadre := stateEqualityMeasures.cadreRule
-
-#guard sentences.length == 12
-#guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
-#guard (sentences.map (·.source.quotation)).eraseDups == national.map (·.quote)
-#guard national.map (·.kind) == equality.effect.positions.map (·.modality.value) ++ protection.modality?.toList
-#guard pay.modality? == some .duty && protection.modality? == some .duty
-#guard cadre.length == 2 && cadre.all (fun frame => frame.modality?.isNone &&
-  frame.scopedModalities.map (·.value) == [.duty])
-#guard (cadre.flatMap (·.scopedModalities)).eraseDups.length == 1
-#guard (protection.argumentAt? .obj).any (fun a =>
-  a.nominalFrames.map (·.qualifiers) == [[equalLifeRights.women],[equalLifeRights.women]])
-#guard cadre.all (fun f => f.qualifiedObject?.any (fun n => n.qualifiers == [equalLifeRights.women]))
-#guard cadre.map (·.predicate) == [some stateEqualityMeasures.training,some stateEqualityMeasures.selection]
-
-private def women (kind : ObjectId) : FactStatus :=
-  if kind == equalLifeRights.women then .established else .negated
-private def state (id : ObjectId) : FactStatus :=
-  if id == stateEqualityMeasures.state then .established else .negated
-private def equalityScope (domain : ObjectId) (extra : FactStatus) :=
-  equalLifeRights.equalityRule.query.evaluate (ScopedNormativeCase.mk .established
-    (⟨⟨"person"⟩, fun _ _ => .undetermined, fun _ kind country =>
-      if kind == equalLifeRights.women && country == equalLifeRights.country then .established else .undetermined⟩ : QualifiedNominalEvidence)
-    ⟨domain, fun scope candidate => if scope == equalLifeRights.dimensions && candidate == domain then extra else .undetermined⟩
-    (fun _ _ _ _ => .undetermined))
-#guard [equalLifeRights.political, equalLifeRights.economic, equalLifeRights.cultural,
-    equalLifeRights.social, equalLifeRights.family].all (fun context =>
-  equalityScope context .negated == .ok (.established,.undetermined))
-#guard equalityScope ⟨"other"⟩ .undetermined == .ok (.undetermined,.undetermined)
-#guard equalityScope ⟨"other"⟩ .negated == .ok (.negated,.undetermined)
-#guard equalityScope ⟨"other"⟩ .established == .ok (.established,.undetermined)
-#guard protection.subjectBinding?.bind (·.value) == some stateEqualityMeasures.state
-#guard cadre.all (fun f => f.subjectBinding?.bind (·.value) == some stateEqualityMeasures.state)
-
-/-- One evidentiary pair, at one assessment point; pay and work refer to this same pair. -/
-private structure EqualPayKey (Time : Type) where
-  atTime : Time
+#guard sites.length == 12
+#guard (sites.map (·.source.provision.edition)).eraseDups.length == 6
+#guard (sites.map (·.source.quotation)).eraseDups == national.map (·.quote)
+private def areas := [id48 "political",id48 "economic",id48 "cultural",id48 "social",id48 "family"]
+private structure EqualPayKey where
+  atTime : Nat
   woman : ObjectId
   man : ObjectId
   workComparison : ObjectId
   payComparison : ObjectId
   deriving DecidableEq
+private def pair : EqualPayKey := ⟨0,⟨"woman"⟩,⟨"man"⟩,⟨"work-pair"⟩,⟨"pay-pair"⟩⟩
+private def comparison48 (edition : Edition) (k : EqualPayKey) : Option (ComparisonDemand EqualPayKey) := do
+  let db ← (History.registryFor inputs).toOption
+  let s ← (db.atEdition (article48.key `stateEqualityMeasures) edition).toOption
+  let gov ← (query s `stateEqualityMeasures.implementPay).toOption
+  let frame ← gov.cursor.comparisonFrame.toOption
+  let work ← (query s `stateEqualityMeasures.work).toOption
+  let pay ← (query s `stateEqualityMeasures.pay).toOption
+  guard (frame.requirement.predicate.identity == some (id48 "sameWork") && frame.result.predicate.identity == some (id48 "samePay") &&
+    frame.requirement.object.any (·.id == work.id) && frame.result.object.any (·.id == pay.id) &&
+    frame.comparators.map (·.identity) == [some (id48 "men"),some (id48 "women")] &&
+    work.cursor.objectId.toOption == some (⟨"cn.constitution.art42.labor"⟩ : ObjectId) &&
+    pay.cursor.objectId.toOption == some (⟨"cn.constitution.art42.remuneration"⟩ : ObjectId))
+  (frame.demands k (fun category => if category.identity == id48 "women" then some k.woman else if category.identity == id48 "men" then some k.man else none)).toOption
+private def comparisonFacts (d : ComparisonDemand EqualPayKey) (roles : ObjectId → FactStatus) (work pay : FactStatus) : Option (Observations EqualPayKey) := do
+  let facts ← d.categories.mapM fun key => do
+    let .qualifiedMembership _ category _ := key.role | none
+    return (key,roles category.identity)
+  return facts ++ [(d.requirement,work),(d.result,pay)]
+private def comparisonRows (k : EqualPayKey) (roles : ObjectId → FactStatus) (work pay : FactStatus) (freshPremises : Bool) : Option (FactStatus × FactStatus) := do
+  let d ← comparison48 .enacted1982 k
+  let recorded ← comparison48 .enacted1982 pair
+  let facts ← comparisonFacts (if freshPremises then d else recorded) roles work pay
+  let observations := if freshPremises then facts.filter (fun row => row.1 != d.result) ++ [(recorded.result,pay)] else facts
+  let report := d.assess state .established observations
+  return (report.applicability,report.breach)
+private def payAssessment (k : EqualPayKey) (work pay : FactStatus) := comparisonRows k (fun _ => .established) work pay true
+private def comparisonRoles (woman man : FactStatus) := comparisonRows pair (fun id => if id == id48 "women" then woman else if id == id48 "men" then man else .negated) .established .negated true
+#guard History.supportedEditions.all fun e => (comparison48 e pair).isSome
+#guard (show Option Bool from do
+  let d ← comparison48 .enacted1982 pair
+  let .comparisonObservation source := d.requirement.role | none
+  let wrong := {d.requirement with role := .comparisonObservation {source with predicate := {source.predicate with identity := some source.object.identity}, object := {source.object with identity := (id48 "sameWork")}}}
+  let facts := d.categories.map (fun k => (k,FactStatus.established)) ++ [(wrong,.established),(d.result,.negated)]
+  let report := d.assess state .established facts
+  return report.applicability == .undetermined && report.breach == .undetermined).getD false
+#guard payAssessment pair .established .negated == some (.established,.established)
+#guard payAssessment pair .established .established == some (.established,.negated)
+#guard payAssessment pair .established .undetermined == some (.established,.undetermined)
+#guard payAssessment pair .negated .negated == some (.negated,.negated)
+#guard payAssessment pair .undetermined .negated == some (.undetermined,.undetermined)
+#guard payAssessment {pair with payComparison := ⟨"other-pay"⟩} .established .negated == some (.established,.undetermined)
+#guard payAssessment {pair with woman := ⟨"other-worker"⟩} .established .negated == some (.established,.undetermined)
+#guard payAssessment {pair with atTime := 1} .established .negated == some (.established,.undetermined)
+#guard states.all fun w => states.all fun m => comparisonRoles w m == some (w.and m,w.and m)
+#guard states.all fun man => states.all fun woman => states.all fun work =>
+  (comparisonRows pair (fun role => if role == id48 "men" then man else if role == id48 "women" then woman else .undetermined) work .negated true).map Prod.fst == some ((man.and woman).and work)
+#guard (show Option Bool from do
+  let db ← (History.registryFor inputs).toOption
+  let s ← (db.atEdition (article48.key `stateEqualityMeasures) .enacted1982).toOption
+  let root ← (query s `stateEqualityMeasures.equalPayRule).toOption
+  let (plan,locations) ← root.conditionInputs.toOption
+  let work ← (query s `stateEqualityMeasures.workComparison).toOption
+  let [location] := locations | none
+  guard (plan.inputs == [`stateEqualityMeasures.workComparison] && location.name == `stateEqualityMeasures.workComparison &&
+    location.owner.id == work.id && location.binding.id == work.id)
+  return [`stateEqualityMeasures.protectionRule,`stateEqualityMeasures.cadreRule].all (fun name => (query s name).toOption.any fun h => match interpret h with | .error .missingRoot => true | _ => false)).getD false
+private def comparisonRead (k : EqualPayKey) (woman man work pay : FactStatus) :=
+  if k.woman == k.man then some (FactStatus.undetermined,FactStatus.undetermined) else
+    comparisonRows k (fun c => if c == id48 "women" then woman else if c == id48 "men" then man else .undetermined) work pay false
+#guard states.all fun w => states.all fun m => states.all fun job => states.all fun wages =>
+  let applies := (w.and m).and job
+  comparisonRead pair w m job wages == some (applies,applies.and wages.not)
+#guard [{pair with atTime := 1},{pair with workComparison := pair.payComparison},{pair with payComparison := pair.workComparison}].all fun other =>
+  comparisonRead other .established .established .established .negated == some (.undetermined,.undetermined)
+#guard [{pair with woman := pair.man},{pair with man := pair.woman}].all fun invalid =>
+  comparisonRead invalid .established .established .established .negated == some (.undetermined,.undetermined) &&
+    (comparison48 .enacted1982 invalid).isNone
+private def equality48 (domain person event : ObjectId) (scope membership extra actual : FactStatus) : Option (FactStatus × FactStatus) := do
+  let db ← (History.registryFor inputs).toOption
+  let s ← (db.atEdition (article48.key `equalLifeRights) .enacted1982).toOption
+  let verb ← (query s `equalLifeRights.entitlement).toOption
+  let p ← verb.cursor.predication.toOption
+  let frame ← p.scopedNominalComparison.toOption
+  guard (frame.fields.map (·.identity) == areas && frame.range.identity == id48 "dimensions" && frame.extent == .nonExhaustive &&
+    frame.head.identity == id48 "rights" && frame.reference.identity == id48 "men" && frame.relation.identity == id48 "equality" &&
+    frame.holder.identity == id48 "women" && frame.holderQualifications.map (·.member.identity) == [state])
+  let demand := frame.demands event person domain
+  let facts := [(demand.membership,membership)] ++ (demand.inclusion.toList.map (fun k => (k,extra))) ++
+    (if event == pair.workComparison && person == pair.woman then [(demand.observation,actual)] else [])
+  return demand.assess scope facts
+#guard areas.all fun domain => equality48 domain pair.woman pair.workComparison .established .established .negated .undetermined == some (.established,.undetermined)
+#guard equality48 ⟨"other"⟩ pair.woman pair.workComparison .established .established .undetermined .undetermined == some (.undetermined,.undetermined)
+#guard equality48 ⟨"other"⟩ pair.woman pair.workComparison .established .established .negated .undetermined == some (.negated,.undetermined)
+#guard equality48 ⟨"other"⟩ pair.woman pair.workComparison .established .established .established .undetermined == some (.established,.undetermined)
+#guard areas.all fun domain => states.all fun actual => equality48 domain pair.woman pair.workComparison .established .established .negated actual == some (.established,actual)
+#guard equality48 (id48 "political") pair.woman pair.payComparison .established .established .negated .established == some (.established,.undetermined)
+#guard equality48 (id48 "political") pair.man pair.workComparison .established .negated .negated .established == some (.negated,.undetermined)
+private def measures48 (e : Edition) (name : Lean.Name) (a b : FactStatus) : Option (List (ObjectId × FactStatus)) := do
+  let db ← (History.registryFor inputs).toOption
+  let s ← (db.atEdition (article48.key `stateEqualityMeasures) e).toOption
+  let duty ← (query s `stateEqualityMeasures.cadreDuty).toOption
+  let actions := if name == `protection then [`stateEqualityMeasures.protection] else [`stateEqualityMeasures.training,`stateEqualityMeasures.selection]
+  let groups ← actions.mapM fun key => do
+    let lexical ← (query s key).toOption
+    let p ← lexical.cursor.predication.toOption
+    guard (p.modality == some .duty && (name == `protection ||
+      (lexical.cursor.modality.isNone && p.modal.any (·.id == duty.id))))
+    let demands ← (p.participationDemands (0 : Nat)).toOption
+    demands.mapM fun d => do
+      let .participation actual := d.role | none
+      guard (actual.subject.identity == state && actual.qualifiers.map (·.identity) == [id48 "women"] &&
+        (name == `protection || actual.target.identity == id48 "cadres"))
+      let member ← if name == `protection then some actual.target.identity else actual.predicate.identity
+      let value := if [id48 "womenRights",id48 "training"].contains member then a else b
+      let report ← d.participationReport .established [(d,value)]
+      guard (report.applicability == .established)
+      return (member,report.observed)
+  return groups.flatten
+#guard History.supportedEditions.all fun e => (measures48 e `protection .established .established).any (fun rows => rows.map Prod.fst == [id48 "womenRights",id48 "womenInterests"])
+#guard History.supportedEditions.all fun e => (measures48 e `cadre .established .established).any (fun rows => rows.map Prod.fst == [id48 "training",id48 "selection"])
+#guard states.all fun a => states.all fun b => measures48 .enacted1982 `protection a b == some [(id48 "womenRights",a),(id48 "womenInterests",b)] && measures48 .enacted1982 `cadre a b == some [(id48 "training",a),(id48 "selection",b)]
+#guard (id48 "womenRights") != id48 "womenInterests" && id48 "training" != id48 "selection"
+#guard (id48 "women") != id48 "men"
+#guard (show Option Bool from do
+  let db ← (History.registryFor inputs).toOption
+  let first ← (db.atEdition (article48.key `equalLifeRights) .enacted1982).toOption
+  let second ← (db.atEdition (article48.key `stateEqualityMeasures) .enacted1982).toOption
+  let a ← (query first `equalLifeRights.entitlement).toOption
+  let b ← (query second `stateEqualityMeasures.protection).toOption
+  let c ← (query second `stateEqualityMeasures.implementPay).toOption
+  let d ← (query second `stateEqualityMeasures.cadreDuty).toOption
+  return national.map (·.kind) == [← a.cursor.modality,← b.cursor.modality] && c.cursor.modality == some .duty && d.cursor.modality == some .duty).getD false
+#guard (show Option Bool from do
+  let db ← (History.registryFor inputs).toOption
+  let s ← (db.atEdition (article48.key `equalLifeRights) .enacted1982).toOption
+  let term ← (s.term `equalLifeRights.womenTerm).toOption
+  return term.spelling == "妇女").getD false
+#guard (show Option Bool from do
+  let db ← (History.registryFor inputs).toOption
+  let s ← (db.atEdition (article48.key `stateEqualityMeasures) .enacted1982).toOption
+  let term ← (s.term `stateEqualityMeasures.equalWorkPayTerm).toOption
+  return term.spelling == "同工同酬").getD false
+private def mutations (owner field : Lean.Name) (change : Row Label Bindings → Row Label Bindings) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs).toOption
+  let s ← (db.atEdition (article48.key owner) .enacted1982).toOption
+  let hit ← (query s field).toOption
+  let changedId := if field == `equalLifeRights.men then (hit.cursor.parent?.map (·.id)).getD hit.id else hit.id
+  let changed := s.record.tree.rows.zipIdx.map fun (row,i) => if i == changedId then change row else row
+  let cert ← certify changed
+  return cert.index.text == s.record.tree.index.text && !validate s s.record.site changed).getD false
+#guard mutations `equalLifeRights `equalLifeRights.allAspects (fun row => {row with value := row.value.map (List.map fun b => {b with meaning := some (.quantifier .existential)})})
+#guard mutations `equalLifeRights `equalLifeRights.men (fun row => {row with grammar := {row.grammar with dependency := some .advmod}})
+#guard mutations `stateEqualityMeasures `stateEqualityMeasures.work (fun row => {row with grammar := {row.grammar with dependency := some .advmod}})
+#guard mutations `stateEqualityMeasures `stateEqualityMeasures.workComparison (fun row => {row with input := none})
+-- Authenticity and the interpretation of an independently selected malformed
+-- tree are distinct tests. This new fixture-only archive registers the changed
+-- tree, with the same independent published quotation, as its own record.
+-- It never passes a changed row list off as the original selected tree.
+private def malformedSelected48 (owner field : Lean.Name)
+    (change : Row Label Bindings → Row Label Bindings)
+    (check : ∀ {db : Registry Edition} {key : ProvisionId}, Selected db key → Bool) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs).toOption
+  let original ← (db.atEdition (article48.key owner) .enacted1982).toOption
+  let fieldHit ← (query original field).toOption
+  let changedId := if field == `equalLifeRights.men then (fieldHit.cursor.parent?.map (·.id)).getD fieldHit.id else fieldHit.id
+  let changed := original.record.tree.rows.zipIdx.map fun (row,i) => if i == changedId then change row else row
+  let tree ← certify changed
+  guard (tree.index.text == original.record.tree.index.text && changed != original.record.tree.rows &&
+    !validate original original.record.site changed)
+  let originalKey := article48.key owner
+  let modified (k : ProvisionId) (e : Edition) : Except Failure (CnLaw.Syntax.Static.Record Label Bindings) :=
+    if k == originalKey && e == .enacted1982 then .ok ⟨original.record.site,tree⟩
+    else db.record k e
+  let archive : Registry Edition := {db with record := modified}
+  let selected ← (CnLaw.Syntax.Static.select archive (article48.key owner) (.unique .enacted1982 original.ref)).toOption
+  guard (validate selected original.record.site changed)
+  return check selected).getD false
 
-private def pair : EqualPayKey Nat := ⟨0, ⟨"woman"⟩, ⟨"man"⟩, ⟨"work-pair"⟩, ⟨"pay-pair"⟩⟩
--- Case evidence comes from the actual comparison predicates and subjects.
--- The legal interpretation here explicitly requires both compared categories;
--- the general query does not infer that from the grammatical conjunction.
-private def evaluatePay48 (role : ObjectId → FactStatus)
-    (job wages : SourcePredicateFrame → FactStatus) : FactStatus × FactStatus :=
-  let facts : ConditionalClausalCase := ⟨.established,
-    fun governor => (governor.subjectBinding?.bind (·.value)).map state |>.getD .undetermined,
-    fun content => match content.subjectBindings? with
-      | some subjects => if subjects.length != 2 then .undetermined else
-          FactStatus.all (subjects.map fun binding => binding.value.map role |>.getD .undetermined)
-      | none => .undetermined,
-    fun _ conditions => match conditions with | [condition] => job condition | _ => .undetermined,
-    wages⟩
-  match (stateEqualityMeasures.equalPayRule.query.evaluate facts).toOption with
-  | some [report] => (report.applicability, report.applicability.and report.observation.not)
-  | _ => (.undetermined,.undetermined)
+private def rejectsScopedComparison48 {db : Registry Edition} {key : ProvisionId}
+    (selected : Selected db key) : Bool := (show Option Bool from do
+  let head ← (query selected `equalLifeRights.entitlement).toOption
+  let actual ← head.cursor.predication.toOption
+  return actual.scopedNominalComparison.toOption.isNone).getD false
+#guard malformedSelected48 `equalLifeRights `equalLifeRights.allAspects
+  (fun row => {row with value := row.value.map (List.map fun b => {b with meaning := some (.quantifier .existential)})}) rejectsScopedComparison48
+#guard malformedSelected48 `equalLifeRights `equalLifeRights.men
+  (fun row => {row with grammar := {row.grammar with dependency := some .advmod}}) rejectsScopedComparison48
 
-private def sameWorkEvidence (value : FactStatus) (frame : SourcePredicateFrame) : FactStatus :=
-  if frame.predicate == some stateEqualityMeasures.sameWork && frame.membersAt? .obj == some [stateEqualityMeasures.work]
-  then value else .undetermined
-private def samePayEvidence (value : FactStatus) (frame : SourcePredicateFrame) : FactStatus :=
-  if frame.predicate == some stateEqualityMeasures.samePay && frame.membersAt? .obj == some [stateEqualityMeasures.pay]
-  then value else .undetermined
-private def payAssessment (k : EqualPayKey Nat) (findWork equalPay : FactStatus) :
-    FactStatus × FactStatus :=
-  evaluatePay48 (fun category => if category == equalLifeRights.women || category == equalLifeRights.men
-      then .established else .negated) (sameWorkEvidence findWork)
-    (samePayEvidence (if k == pair then equalPay else .undetermined))
--- Evidence for the reversed predicate/object cannot establish the premise.
-#guard evaluatePay48 (fun _ => .established)
-  (fun f => if f.predicate == some stateEqualityMeasures.work && f.membersAt? .obj == some [stateEqualityMeasures.sameWork]
-    then .established else .undetermined) (samePayEvidence .negated) == (.undetermined,.undetermined)
+private def rejectsConditionalComparison48 {db : Registry Edition} {key : ProvisionId}
+    (selected : Selected db key) : Bool := (show Option Bool from do
+  let head ← (query selected `stateEqualityMeasures.implementPay).toOption
+  return head.cursor.comparisonFrame.toOption.isNone).getD false
+#guard malformedSelected48 `stateEqualityMeasures `stateEqualityMeasures.work
+  (fun row => {row with grammar := {row.grammar with dependency := some .advmod}})
+  (fun selected => rejectsConditionalComparison48 selected && (show Option Bool from do
+    let localHit ← (query selected `stateEqualityMeasures.workComparison).toOption
+    match localHit.cursor.conditionalPredications with
+    | .error _ => some true
+    | .ok [p] => some (p.object.isNone && (p.observationDemand pair).toOption.isNone)
+    | .ok _ => some false).getD false)
+-- Keep the condition input intact while moving its host to a wrong role.
+-- Dropping the input alone is already tested by mutations, but is not this
+-- malformed attachment case from the original test.
+#guard malformedSelected48 `stateEqualityMeasures `stateEqualityMeasures.workComparison
+  (fun row => {row with grammar := {row.grammar with dependency := some .obj}}) rejectsConditionalComparison48
 
-#guard payAssessment pair .established .negated == (.established, .established)
-#guard payAssessment pair .established .established == (.established, .negated)
-#guard payAssessment pair .established .undetermined == (.established, .undetermined)
-#guard payAssessment pair .negated .negated == (.negated, .negated)
-#guard payAssessment pair .undetermined .negated == (.undetermined, .undetermined)
-#guard payAssessment {pair with payComparison := ⟨"other-pay"⟩} .established .negated ==
-  (.established, .undetermined)
-#guard payAssessment {pair with woman := ⟨"other-worker"⟩} .established .negated ==
-  (.established, .undetermined)
-#guard payAssessment {pair with atTime := 1} .established .negated == (.established, .undetermined)
+-- On a valid selected frame, evidence about the result's actual occurrence
+-- cannot stand in for the condition, even if the semantic IDs are copied.
+#guard (show Option Bool from do
+  let d ← comparison48 .enacted1982 pair
+  let wrong := {d.requirement with occurrence := d.result.occurrence}
+  let observations := d.categories.map (fun k => (k,.established)) ++ [(wrong,.established),(d.result,.negated)]
+  let report := d.assess state .established observations
+  return d.requirement.occurrence != d.result.occurrence && d.requirement.read observations == .undetermined &&
+    report.applicability == .undetermined && report.breach == .undetermined).getD false
 
--- Separate evidence for the two comparator categories. An implementation that
--- queries either category twice cannot pass the asymmetric cases.
-private def comparisonRoles (woman man : FactStatus) : FactStatus × FactStatus :=
-  evaluatePay48 (fun role => if role == equalLifeRights.women then woman
-    else if role == equalLifeRights.men then man else .negated)
-    (sameWorkEvidence .established) (samePayEvidence .negated)
+#print axioms ComparisonDemand.assess
+#print axioms comparisonRead
 
-private def roleStatuses : List FactStatus := [.established, .negated, .undetermined]
-#guard roleStatuses.all (fun woman =>
-  roleStatuses.all (fun man => comparisonRoles woman man == (woman.and man, woman.and man)))
-
--- The comparator roles and the observation of equal work are local
--- to this conjunct. Do not transfer them to either neighbouring duty.
-#guard (stateEqualityMeasures.syntax.fieldOccurrence? ``stateEqualityMeasures.equalPayRule).any fun (_, part) =>
-  (ClauseTree.conditionPlan (Facts := Unit) part (fun _ _ => some .established)).toOption.any fun plan =>
-    plan.inputs == [``stateEqualityMeasures.workComparison] &&
-    roleStatuses.all fun man => roleStatuses.all fun woman => roleStatuses.all fun same =>
-      (evaluatePay48 (fun role => if role == equalLifeRights.men then man
-        else if role == equalLifeRights.women then woman else .undetermined)
-        (sameWorkEvidence same) (samePayEvidence .negated)).1 == (man.and woman).and same
-#guard [``stateEqualityMeasures.protectionRule, ``stateEqualityMeasures.cadreRule].all fun key =>
-  (stateEqualityMeasures.syntax.fieldOccurrence? key).any fun (_, part) =>
-    match part.compileCondition (Facts := Unit) (fun _ => some fun _ => .established) with
-    | .error .missingRoot => true
-    | _ => false
-
-#guard equalLifeRights.termEntries.get.any (fun t => t.spelling == "妇女" && t.declaresTerm)
-#guard stateEqualityMeasures.termEntries.get.any (fun t => t.spelling == "同工同酬" && t.declaresTerm)
-#print axioms stateEqualityMeasures.equalPayRule
-
-#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article48] article48 (fun site index =>
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites inputs article48 (fun site index =>
   if site.source.provision.paragraph == "1" then (CnLaw.Semantics.Constitution.Tests.Sources.Geometry.ofIndex index).any fun geo =>
     geo.positions.any fun life =>
       geo.text life == "政治的、经济的、文化的、社会的和家庭的生活" &&
@@ -305,9 +414,7 @@ private def roleStatuses : List FactStatus := [.established, .negated, .undeterm
           scope.first ≥ life.first && scope.stop ≤ life.stop))
   else true)).isSome
 
-open CnLaw.Semantics.Constitution
-open LaborAndEmployment
-#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article48] article48 (fun site index =>
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites inputs article48 (fun site index =>
   (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun parts =>
     let p := site.source.provision
     if p.paragraph == "1" then
@@ -318,144 +425,5 @@ open LaborAndEmployment
       parts.contains ["妇女的", "权利和利益"] && parts.contains ["同工", "同酬"] &&
       parts.contains ["培养和选拔", "妇女干部"]
 )).isSome
-
-private def areas48 : List ObjectId :=
-  [⟨"cn.constitution.art48.political"⟩,⟨"cn.constitution.art48.economic"⟩,
-   ⟨"cn.constitution.art48.cultural"⟩,⟨"cn.constitution.art48.social"⟩,⟨"cn.constitution.art48.family"⟩]
-#guard (equalLifeRights.syntax.enumerationFor? equalLifeRights.aspectRange).any (fun (_, members) =>
-  members.map (fun member : SourceBinding ObjectId => member.value) == areas48)
-#guard equalLifeRights.aspectRange.quantifierAt? equalLifeRights.aspectRange.headBinding.source == some .universal
-#guard equality.effect.qualifyingPredications.any (fun qualifier =>
-  qualifier.target.value == some equalLifeRights.rights && qualifier.role == .amod &&
-  qualifier.predicate.predicate == some equalLifeRights.equality &&
-  qualifier.predicate.membersAt? .obl == some [equalLifeRights.men])
-private def equalityOccurrence (event person domain : ObjectId) (actual : FactStatus) :=
-  equalLifeRights.equalityRule.query.evaluate (ScopedNormativeCase.mk .established
-    (⟨person, fun _ _ => .undetermined,
-      fun p kind country => if p == pair.woman && country == GeneralPrinciple.stateNature.subject
-        then women kind else .negated⟩ : QualifiedNominalEvidence)
-    ⟨domain, fun _ _ => .negated⟩
-    (fun norm _ scope candidate =>
-      if event == pair.workComparison && person == pair.woman &&
-        scope.head == equalLifeRights.dimensions && candidate == domain &&
-        norm.qualifyingPredications.any (fun qualifier =>
-          qualifier.target.value == some equalLifeRights.rights && qualifier.role == .amod &&
-          qualifier.predicate.predicate == some equalLifeRights.equality &&
-          qualifier.predicate.membersAt? .obl == some [equalLifeRights.men])
-      then actual else .undetermined))
-#guard areas48.all fun domain => roleStatuses.all fun actual =>
-  equalityOccurrence pair.workComparison pair.woman domain actual == .ok (.established, actual)
-#guard equalityOccurrence pair.payComparison pair.woman equalLifeRights.political .established ==
-  .ok (.established,.undetermined)
-#guard equalityOccurrence pair.workComparison pair.man equalLifeRights.political .established ==
-  .ok (.negated,.undetermined)
-
--- A different reading of the actual scoped quantifier cannot reuse
--- the earlier compiled normative position. The comparator's actual
--- oblique source also cannot be moved to an unrelated role.
-private def equalityMutationFacts :=
-  ScopedNormativeCase.mk .established
-    (⟨pair.woman, fun _ _ => .established, fun _ _ _ => .established⟩ : QualifiedNominalEvidence)
-    ⟨equalLifeRights.political, fun _ _ => .established⟩
-    (fun _ _ _ _ => .established)
-#guard
-  let original := equalLifeRights.syntax
-  let key : Lean.Name := ``equalLifeRights.allAspects
-  let changed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := original.fold fun label children =>
-    let updated := if label.cat.fields.contains key then
-      match label with
-      | .terminal cat tok => .terminal { cat with payloads := cat.payloads.map fun payload =>
-        if payload.declaration == (some key) then { payload with meaning := some (.quantifier .existential) }
-        else payload } tok
-      | _ => label
-      else label
-    RoseTree.node updated children
-  changed.components.map (·.text) == original.components.map (·.text) &&
-    ({ equalLifeRights.equalityRule.query with originCertificate := none, tree := changed }.evaluate equalityMutationFacts).toOption.isNone
-#guard
-  let original := equalLifeRights.syntax
-  let changed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := original.fold fun label children =>
-    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
-    if label.cat.linguistic == some (.lex .ADP) && label.cat.dependency == some .obl &&
-      children.any (fun child => child.value.cat.fields.contains ``equalLifeRights.men)
-    then node.withDependency .advmod else node
-  changed.components.map (·.text) == original.components.map (·.text) &&
-    ({ equalLifeRights.equalityRule.query with originCertificate := none, tree := changed }.evaluate equalityMutationFacts).toOption.isNone
-
-open stateEqualityMeasures (womenRights womenInterests training selection cadres)
-#guard womenRights != womenInterests && training != selection
-#guard roleStatuses.all fun a => roleStatuses.all fun b =>
-  let protectedItems := stateEqualityMeasures.protectionRule.query.evaluate (⟨.dependency .obj,fun _ _ => .established,
-    fun frame provider member =>
-      if frame.modality? != some .duty || provider.value != some stateEqualityMeasures.state then .undetermined
-      else match frame.argumentAt? .obj with
-       | some arg => match arg.nominalFrames.filter (fun n => n.headBinding.source == member.source && some n.head == member.value) with
-         | [n] => if n.qualifiers != [equalLifeRights.women] then .undetermined else
-             if n.head == womenRights then a else if n.head == womenInterests then b else .undetermined
-         | _ => .undetermined
-       | none => .undetermined⟩ : PredicateParticipationCase)
-  let steps := stateEqualityMeasures.cadreRule.query.evaluate (⟨.dependency .obj,fun _ _ => .established,
-    fun frame provider member =>
-      if frame.scopedModalities.map (·.value) != [.duty] || provider.value != some stateEqualityMeasures.state ||
-         member.value != some cadres || !(frame.qualifiedObject?.any (fun n => n.qualifiers == [equalLifeRights.women])) then .undetermined
-      else if frame.predicate == some training then a else if frame.predicate == some selection then b else .undetermined⟩ : PredicateParticipationCase)
-  protectedItems.toOption.any (fun rows => rows.flatMap (fun row => row.2.map fun report =>
-    (report.member.value,report.applicability,report.participants.map (·.status))) ==
-      [(some womenRights,.established,[a]),(some womenInterests,.established,[b])]) &&
-  steps.toOption.any (fun rows => rows.flatMap (fun row => row.2.map fun report =>
-    (row.1.predicate,report.applicability,report.participants.map (·.status))) ==
-      [(some training,.established,[a]),(some selection,.established,[b])])
-
-private def checkPay48 (k : EqualPayKey Nat) (woman man job wages : FactStatus) :=
-  evaluatePay48 (fun category =>
-    if k.atTime != pair.atTime then .undetermined
-    else if k.woman == pair.woman && category == equalLifeRights.women then woman
-    else if k.man == pair.man && category == equalLifeRights.men then man else .undetermined)
-    (sameWorkEvidence (if k == pair then job else .undetermined))
-    (samePayEvidence (if k == pair then wages else .undetermined))
-#guard roleStatuses.all fun w => roleStatuses.all fun m => roleStatuses.all fun job => roleStatuses.all fun wages =>
-  let applies := (w.and m).and job
-  checkPay48 pair w m job wages == (applies, applies.and wages.not)
-#guard [{pair with atTime := 1}, {pair with woman := pair.man}, {pair with man := pair.woman},
-        {pair with workComparison := pair.payComparison}, {pair with payComparison := pair.workComparison}].all
-  fun other => checkPay48 other .established .established .established .negated == (.undetermined,.undetermined)
-open stateEqualityMeasures in
-#guard workComparison.predicate == some sameWork &&
-  (workComparison.singleBindingAt? .obj).bind (·.value) == some work &&
-  (stateEqualityMeasures.syntax.fieldOccurrence? ``stateEqualityMeasures.workComparison).any (fun (_, node) =>
-    node.value.cat.conditionInput == some ``stateEqualityMeasures.workComparison)
-
-#guard
-  let original := stateEqualityMeasures.syntax
-  let changed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := original.fold fun label children =>
-    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
-    if label.cat.fields.contains ``stateEqualityMeasures.work then node.withDependency .advmod else node
-  changed.components.map (·.text) == original.components.map (·.text) &&
-  (changed.predicateFrameFor? ``stateEqualityMeasures.workComparison).any (fun frame =>
-    Observation.read frame (fun _ _ => FactStatus.established) == .undetermined)
-
--- The conditional content query must not treat a same-text wrong role as
--- a proved comparison; an invalid condition attachment cannot be bypassed.
-private def comparisonMutationFacts : ConditionalClausalCase :=
-  ⟨.established, fun _ => .established, fun _ => .established,
-    fun _ frames => match frames with | [frame] => sameWorkEvidence .established frame | _ => .undetermined,
-    samePayEvidence .negated⟩
-#guard
-  let original := stateEqualityMeasures.syntax
-  let changed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := original.fold fun label children =>
-    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
-    if label.cat.fields.contains ``stateEqualityMeasures.work then node.withDependency .advmod else node
-  let result : Except ConditionError (List ConditionalClausalReport) :=
-    ({ stateEqualityMeasures.equalPayRule.query with originCertificate := none, tree := changed }).evaluate comparisonMutationFacts
-  changed.components.map (·.text) == original.components.map (·.text) &&
-    result.toOption.any (fun rows => rows.map ConditionalClausalReport.applicability == [.undetermined])
-#guard
-  let original := stateEqualityMeasures.syntax
-  let changed : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := original.fold fun label children =>
-    let node : ClauseTree CnLaw.LegalModel.ReviewTypeBinding := RoseTree.node label children
-    if label.cat.fields.contains ``stateEqualityMeasures.workComparison then node.withDependency .obj else node
-  let result : Except ConditionError (List ConditionalClausalReport) :=
-    ({ stateEqualityMeasures.equalPayRule.query with originCertificate := none, tree := changed }).evaluate comparisonMutationFacts
-  changed.components.map (·.text) == original.components.map (·.text) && result.toOption.isNone
-
+end StaticEqualRights48
 CNLAW-END-TESTS -/

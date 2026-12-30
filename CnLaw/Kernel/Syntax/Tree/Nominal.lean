@@ -20,25 +20,59 @@ def Cursor.adposition (phrase : Cursor s) (role : UD.DepRel) :
     !complement.node.row.grammar.adjunction)
   return (head,complement)
 
-/-- Follow an explicit term in this edition, or read the direct typed value.
-A category cannot masquerade as an individual or an organization. -/
-def Cursor.objectId (c : Cursor s) : Except Failure ObjectId := do
-  let terms := c.node.row.grammar.references.filterMap fun link =>
-    match link with | .exported term => some term | _ => none
-  let value ← match terms with
-    | [] => c.bound
-    | [term] =>
-      unless c.node.row.value.isNone do throw .conflict
-      let source ← c.resolve term
-      source.origin.bound
-    | _ => throw .conflict
+/-- Select one independently typed identity/reference without discarding
+other semantic kinds on the actual lexical node. Exported references
+keep their verified origin; a competing local identity is not an alias. -/
+private def payloadReference (value : SourcePayloadBinding) : Except Failure ObjectRef := do
   match value.identity, value.referent with
-  | some id, none | none, some (.object id) => return id
+  | some id, none => return .object id
+  | none, some (.object id) => return .object id
   | some id, some (.object other) =>
-    if id == other then return id
+    if id == other then return .object id
     throw .conflict
+  | none, some (.category system kind) => return .category system kind
   | _, _ => throw .missingEvidence
 
+private def Cursor.objectReferenceUsing (c : Cursor s)
+    (accept : SourcePayloadBinding → Bool) : Except Failure ObjectRef := do
+  let terms := c.node.row.grammar.references.filterMap fun link =>
+    match link with | .exported term => some term | _ => none
+  let localValues ← if !terms.isEmpty && c.node.row.value.isNone &&
+      !c.node.row.grammar.references.any (fun link => match link with
+        | .alias .. => true | _ => false) then pure [] else c.semanticPayloads
+  let identityBearing := fun (v : SourcePayloadBinding) =>
+    accept v && (v.identity.isSome || v.referent.isSome)
+  let values ← match terms with
+    | [] => pure localValues
+    | [term] => do
+      let source ← c.resolve term
+      let original ← source.origin.semanticPayloads
+      let candidates := original.filter identityBearing
+      let [canonical] := candidates | throw (if candidates.isEmpty then .missingEvidence else .conflict)
+      match localValues.filter identityBearing with
+      | [] => pure [canonical]
+      | [localRef] =>
+        unless (← payloadReference localRef) == (← payloadReference canonical) do
+          throw .conflict
+        pure [canonical]
+      | _ => throw .conflict
+    | _ => throw .conflict
+  let candidates := values.filter identityBearing
+  let [value] := candidates | throw (if candidates.isEmpty then .missingEvidence else .conflict)
+  payloadReference value
+
+def Cursor.objectReference (c : Cursor s) : Except Failure ObjectRef :=
+  c.objectReferenceUsing fun _ => true
+
+/-- A lexical action is a unique plain identity, not a separately typed
+normative position on the same source occurrence. Multiple plain
+identities remain ambiguous. -/
+def Cursor.actionIdentity (c : Cursor s) : Except Failure ObjectId := do
+  let .object id ← c.objectReferenceUsing (fun value => value.meaning.isNone) | throw .wrongSource
+  return id
+def Cursor.objectId (c : Cursor s) : Except Failure ObjectId := do
+  let .object id ← c.objectReference | throw .missingEvidence
+  return id
 omit [DecidableEq E] in
 private def Cursor.nominalSpine {α : Type} (c : Cursor s) (initial : α)
     (step : α → List (Cursor s) → α) (single : Bool := false) :
@@ -99,16 +133,55 @@ structure NominalSelection (s : Selected db key) where
   collective : Bool
 
 omit [DecidableEq E] in
-def Cursor.nominalSelections (object : Cursor s) :
+private def Cursor.nominalAttachment (object : Cursor s) (request : Option Lean.Name) :
+    Except Failure (Option (AttachmentChoice s)) := do
+  let some name := request | return none
+  let [choice] := (← s.attachments).filter (·.key == name) | throw .missingField
+  let [[host]] := choice.groups | throw .wrongSource
+  let [prior] := choice.prior | throw .wrongSource
+  let h := host.node.row.grammar
+  unless host.id == choice.host.id && h.adjunction && h.distribution == .distributive &&
+      h.dependency.any (fun role => [UD.DepRel.acl,.nmod,.amod,.compound].contains role) do
+    throw .wrongSource
+  let some parent := host.parent? | throw .wrongSource
+  let some parts := parent.children | throw .invalidTree
+  unless parts.any (·.id == prior.id) && host.id < prior.node.start do throw .wrongSource
+  let some actual := object.projectedGroup | throw .wrongSource
+  let some original := prior.coordination | throw .wrongSource
+  unless actual.modifiers.any (·.id == host.id) &&
+      actual.members.map (·.id) == original.members.map (·.id) &&
+      original.members.any (·.id == choice.target.id) do throw .wrongSource
+  return some choice
+
+omit [DecidableEq E] in
+private def nominalMembers (fuel : Nat) (object : Cursor s) (shared : List (Cursor s))
+    (collective : Bool) (choice : Option (AttachmentChoice s)) : Except Failure (List (NominalSelection s)) := do
+  match fuel with
+  | 0 => throw .invalidTree
+  | n+1 =>
+    if let some group := object.universalGroup.orElse (fun _ => object.projectedGroup) then
+      let unresolved := collective || group.modifiers.any (fun m => m.node.row.grammar.distribution != .distributive)
+      let members ← group.members.mapM fun member => do
+        let some assigned := group.modifiersFor member | throw .wrongSource
+        let selected := assigned.filter fun modifier => !choice.any (fun alt => alt.host.id == modifier.id &&
+          !(alt.target.node.start ≤ member.node.start && member.id ≤ alt.target.id))
+        nominalMembers n member (shared ++ selected) unresolved choice
+      return members.flatten
+    let (head,attached) ← object.nominalStructure
+    return [⟨object,head,shared,attached,collective⟩]
+termination_by structural fuel
+
+omit [DecidableEq E] in
+/-- One source selection through nested nominal groups; only actual
+shared/distributive attachments cross a group boundary. -/
+def Cursor.nominalSelectionsFor (object : Cursor s) (choice : Option Lean.Name) :
     Except Failure (List (NominalSelection s)) := do
-  if let some group := object.projectedGroup then
-    return ← group.members.mapM fun member => do
-      let some shared := group.modifiersFor member | throw .wrongSource
-      let (head,attached) ← member.nominalStructure
-      return ⟨member,head,shared,attached,
-        group.modifiers.any (fun modifier => modifier.node.row.grammar.distribution != .distributive)⟩
-  let (head,attached) ← object.nominalStructure
-  return [⟨object,head,[],attached,false⟩]
+  let selected ← object.nominalAttachment choice
+  nominalMembers (object.id - object.node.start + 1) object [] false selected
+
+omit [DecidableEq E] in
+def Cursor.nominalSelections (object : Cursor s) : Except Failure (List (NominalSelection s)) :=
+  object.nominalSelectionsFor none
 
 omit [DecidableEq E] in
 def Cursor.nominalModifier (c : Cursor s) (role : UD.DepRel) :
