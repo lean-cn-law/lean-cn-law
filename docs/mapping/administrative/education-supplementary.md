@@ -12,6 +12,7 @@
 | 第84条第2款 | 宗教学校教育由国务院另行规定。事项待核时不能仅凭制定机关错误认定不符。 | `religious_test`、`separate_rule_matters` |
 | 第85条 | 境外组织或个人在中国境内办学或合作办学，核对本条办法是否由国务院制定。 | `measures_scope`、`measures_mismatch` |
 | 第85条 | 境外办学地点或只有一般交流时，排除本条事项。制定机关待核不影响事项本身。 | `activity_and_territory` |
-| 第86条 | 核对公历日，缺失或无效日期的两项比较均待核。 | `valid_date`、`date_missing_or_invalid` |
+| 第86条 | 有效日期分别与原法和第三次修正决定的施行日比较。早于相应起点即为未到，当日或以后即为已到。 | `valid_date`、`valid_date_before` |
+| 第86条 | 缺失或无效日期的两项比较均待核。 | `date_missing_or_invalid` |
 | 第86条 | 原法自1995年9月1日起施行。第三次修正决定另自2021年4月30日起施行。分别包含当日。 | `two_starts` |
 | 第84、85、86条 | 核对四处法源的版本及条款次序，区分第84条两款。 | `provision_order` |

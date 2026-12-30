@@ -51,6 +51,12 @@
     "law_id": "cn_04_024",
     "article": "86",
     "module": "CnLaw.Semantics.Administrative.Education.SpecialSchoolsAndCommencement",
+    "theorem": "CnLaw.Semantics.Administrative.Education.SpecialSchoolsAndCommencement.valid_date_before"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "86",
+    "module": "CnLaw.Semantics.Administrative.Education.SpecialSchoolsAndCommencement",
     "theorem": "CnLaw.Semantics.Administrative.Education.SpecialSchoolsAndCommencement.date_missing_or_invalid"
   },
   {

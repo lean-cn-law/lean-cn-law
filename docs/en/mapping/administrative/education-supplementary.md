@@ -12,6 +12,7 @@ Module and theorem prefix `CnLaw.Semantics.Administrative.Education.SpecialSchoo
 | Art. 84(2) | The State Council makes separate provisions for religious school education. A different rulemaker alone cannot establish a mismatch if scope is open. | `religious_test`, `separate_rule_matters` |
 | Art. 85 | For an overseas organization or individual running a school or engaging in joint school operation in China, check whether the State Council made the measures under this article. | `measures_scope`, `measures_mismatch` |
 | Art. 85 | A location outside China or mere exchange falls outside this article. Uncertainty about the rulemaker leaves the scope finding intact. | `activity_and_territory` |
-| Art. 86 | Check the calendar date. A missing or invalid date leaves both comparisons open. | `valid_date`, `date_missing_or_invalid` |
+| Art. 86 | Compare a valid date separately with the start of the original law and that of the third amending decision. An earlier date gives No. The start date itself and later dates give Yes. | `valid_date`, `valid_date_before` |
+| Art. 86 | A missing or invalid date leaves both comparisons open. | `date_missing_or_invalid` |
 | Art. 86 | The original law commenced on 1 September 1995. The third amending decision took effect on 30 April 2021. Both comparisons include the day itself. | `two_starts` |
 | Arts. 84, 85, 86 | Check the edition and order of four source locations, keeping the two paragraphs of Article 84 separate. | `provision_order` |

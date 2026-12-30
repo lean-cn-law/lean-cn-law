@@ -148,6 +148,12 @@ theorem valid_date (d : Ymd) (h : d.valid = true) :
     ((commencement.expected (some d)).2 = .established ↔ Ymd.le ⟨2021, 4, 30⟩ d = true) := by
   simp only [commencement, h, ite_true, FactStatus.ofBool_eq_established_iff, iff_self, and_self]
 
+/-- 有效日未到某一起点时，该项确定为否。两个起点分别核对。 -/
+theorem valid_date_before (d : Ymd) (h : d.valid = true) :
+    ((commencement.expected (some d)).1 = .negated ↔ Ymd.le ⟨1995, 9, 1⟩ d = false) ∧
+    ((commencement.expected (some d)).2 = .negated ↔ Ymd.le ⟨2021, 4, 30⟩ d = false) := by
+  simp only [commencement, h, ite_true, FactStatus.ofBool_eq_negated_iff, iff_self, and_self]
+
 theorem date_missing_or_invalid (d : Ymd) (h : d.valid = false) :
     commencement.expected none = (.undetermined, .undetermined) ∧
     commencement.expected (some d) = (.undetermined, .undetermined) := by

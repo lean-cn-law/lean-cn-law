@@ -22,12 +22,14 @@ Check the two paragraphs of Article 84 separately. For military school education
 
 ## Which commencement date?
 
-`two_starts` compares Article 86 with the final clause of the third amending decision, which supplies the second date. A missing or invalid query date leaves both answers open.
+`two_starts` compares Article 86 with the final clause of the third amending decision, which supplies the second date. For each start date, `valid_date_before` proves that a valid earlier query date gives a definite No. A missing or invalid query date leaves both answers open.
 
 | Query date | Original commencement reached | Third amendment effective date reached |
 | --- | --- | --- |
+| 1990-01-01 | No | No |
 | 1995-08-31 | No | No |
 | 1995-09-01 | Yes | No |
+| 2020-01-01 | Yes | No |
 | 2021-04-29 | Yes | No |
 | 2021-04-30 | Yes | Yes |
 | 2021-04-31 | Open | Open |
