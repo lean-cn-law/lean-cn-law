@@ -72,7 +72,7 @@
 ### 第二阶段并行认领与验收清单
 
 - [x] **物权与合同专题**：核验担保顺位、业主表决、定金与清偿抵充。[第二期研究报告](../site/research/phase-2.html)
-- [x] **补齐其余四编与附则**：总则、人格权、婚姻家庭、侵权责任分别收录。七编及附则共 1,260 条编号连续；逐条引用按所属编定位，正文中明确编号的编、章、节指向 15 个目标；五份配套司法解释的 12 处编、章引用按区间及并列项展开为 23 个目标。两类层级引用与按条号计的互引分别核验。[结构核验结果](../reports/skeleton_audit.json) · [编、章、节引用明细](../reports/civil_structure_refs.json)
+- [x] **补齐其余四编与附则**：总则、人格权、婚姻家庭、侵权责任分别收录。七编及附则共 1,260 条编号连续；逐条引用按所属编定位，正文中明确编号的编、章、节指向 15 个目标；五份配套司法解释的 12 处编、章引用按区间及并列项展开为 23 个目标。两类层级引用与按条号计的互引分别核验。[结构核验结果](../results/skeleton_audit.json) · [编、章、节引用明细](../results/civil_structure_refs.json)
 - [x] **配套司法解释联核**：逐项复核 32 件已收录司法文本与 22 项登记发现，另行核验特定工资性收入返还后的债权分层和破产撤销期间的起算点。个税法两张税率附表已补齐并与模型核对。[双向复核清单](interpretation-crosscheck.md) · [破产法联核](https://github.com/lean-cn-law/lean-cn-law/pull/55) · [税率表](https://github.com/lean-cn-law/lean-cn-law/pull/43)
 - [x] **商事与刑事边界**：公司资本与股份回购、重整计划六项条件、刑责年龄、追诉、并罚及时际适用均有模型与边界证明。[公司法与破产法](commercial-rules.md) · [刑法验证](https://github.com/lean-cn-law/lean-cn-law/pull/71)
 - [x] **自动反例引擎闭环**：Z3 候选、可追溯输入、Lean 证明和 CI 重跑已贯通。[搜索引擎](https://github.com/lean-cn-law/lean-cn-law/pull/68)

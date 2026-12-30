@@ -506,7 +506,7 @@ def _load_normverify_conclusions(
     statutes: dict[str, dict[str, Any]],
     live_map: dict[str, set[str]],
 ) -> dict[tuple[str, str], str]:
-    path = root / "reports/norm_verify_article_conclusions.json"
+    path = root / "results/norm_verify_article_conclusions.json"
     if not path.is_file():
         return {}
     data = json.loads(path.read_text(encoding="utf-8"))

@@ -93,7 +93,7 @@ UTF-8 JSON 输出含查询日期 `as_of` 和稳定排序的 `candidates`。每�
 
 在 `scripts/fetch_corpus.py` 中登记 `ParagraphRepeal` 时，可用 `authority_evidence` 记录依据条内的款号（`paragraph`）、人工核对的完整直接废止声明（`sentence`），以及这次核对所用的整份单文件 Markdown 依据语料的 SHA-256（`source_sha256`）。该指纹固定了人工认定该句属于直接废止声明时核对的来源版本和上下文。复核时须读完整上下文，包括其他款。通过 `scripts/fetch_corpus.py --only <目标语料 ID>` 更新清单，再运行 `scripts/build_skeleton.py`。
 
-生成器核验登记能否在原语料中重定位。它用实际解析的同一份字节核对证据指纹，并检查引用两端的登记地址、同款指向目标的唯一性，以及原文声明在该款起始行的完整文本。当前支持以单一款级援引为主语的「同时废止。」完整句。符合条件时，`reports/skeleton_audit.json` 的 `historical_ref_details` 附加 `repeal_authority`，记录语料路径、从 1 起算的行号、原文句和清单登记的生效日。依据文件任一处变化后，记录保留原有字段，重新核对语境后方可更新证据指纹。
+生成器核验登记能否在原语料中重定位。它用实际解析的同一份字节核对证据指纹，并检查引用两端的登记地址、同款指向目标的唯一性，以及原文声明在该款起始行的完整文本。当前支持以单一款级援引为主语的「同时废止。」完整句。符合条件时，`results/skeleton_audit.json` 的 `historical_ref_details` 附加 `repeal_authority`，记录语料路径、从 1 起算的行号、原文句和清单登记的生效日。依据文件任一处变化后，记录保留原有字段，重新核对语境后方可更新证据指纹。
 
 ---
 
@@ -137,7 +137,7 @@ UTF-8 JSON 输出含查询日期 `as_of` 和稳定排序的 `candidates`。每�
 
 NormVerify 还从实际编译语义映射取得原文位置，合并重叠范围并报告未映射、重复位置歧义与连接词分句候选。基线建立后，新增完全未映射的独立句／分号分句及已映射范围的退化阻塞增量检查；不能从单个逗号或连接词自动断定遗漏法律规则。「或」「但」「除外」「等」可能表达实质法律逻辑，不作为无意义文本豁免。其他缺口形成含法源、引文位置、模型版本的独立审核发现，供 #1966 下游人工复核；本层不实现下游流程，也不将覆盖率等同于法律正确性或完整法条覆盖。
 
-NormVerify 条文覆盖率不使用手工语义覆盖登记。执行 `python3 scripts/build_norm_verify.py --report --conclusions-output reports/norm_verify_article_conclusions.json` 从真实 Lean 对照、独立固定全文和编译映射生成保守结论；当前版本、精确编号去重后，只有完整结论计入分子。未编号正文另计、不冒充条文；当前工具尚未支持的条号或来源保持待核。README 与仪表盘只显示上次完整运行的来源提交，不把增量结果当作全仓；主分支定时同步在输入树摘要变更时刷新，普通 PR 不要求为统计重新编译全库。
+NormVerify 条文覆盖率不使用手工语义覆盖登记。执行 `python3 scripts/build_norm_verify.py --report --conclusions-output results/norm_verify_article_conclusions.json` 从真实 Lean 对照、独立固定全文和编译映射生成保守结论；当前版本、精确编号去重后，只有完整结论计入分子。未编号正文另计、不冒充条文；当前工具尚未支持的条号或来源保持待核。README 与仪表盘只显示上次完整运行的来源提交，不把增量结果当作全仓；主分支定时同步在输入树摘要变更时刷新，普通 PR 不要求为统计重新编译全库。
 
 整条 NormVerify 覆盖门禁：`python3 scripts/build_norm_verify.py --require-complete-base <base>`。新增/修改专题具独立完整法源和实际可读抽取时，整条结论与门禁分别判断：唯一定位的原文实质文字若缺语义映射，即使只漏一部分分句也阻塞；同条存在抽取问题不能豁免明确的模型缺口。原文已完整映射但Norm漏抽、极性或条件作用域有问题，以及无法唯一定位的部分，提交人工审核并保持部分核验，不计完整。已经完整核验的条文不允许删除或退化。来源或记录缺失、尚无独立全文证据另报待审核，不把无证当成一致。未改动旧条文不一刀切阻塞。
 
@@ -153,7 +153,7 @@ NormVerify 条文覆盖率不使用手工语义覆盖登记。执行 `python3 sc
    - 尚未进入 `corpus/manifest.json` 的全国法律可通过 `python3 scripts/onboard_national_source.py --law <cn_XX_YYY> --fetch-pinned`（来源参数须从 `--fetch-pinned` 按固定提交摘要拉取校验、`--mirror-dir <china-law-checkout>` 或单法 `--input <path>` 中三选一；批量接入可用 `--department <DeptEn> --fetch-pinned` 或 `--all --fetch-pinned`，存量只读核验运行 `python3 scripts/onboard_national_source.py --check`）一键校验 `national_300_skeleton_index.json` 与 `corpus/catalog/mirror_8cfb75c.json` 摘要及 `CnLawNational/S` 款项结构。入库时按条目录法律写入 `corpus/national/<law_id>/articles/*.md` 与 `corpus/national/<law_id>/source.json`（无条号决定写入 `corpus/national/<law_id>/<law_id>.md` 与 `source.json`），不触碰 `corpus/manifest.json`；对尚未列入基础注册表 `scripts/norm_verify_registrations.json` 的法律，仅写入独立分片 `scripts/norm_verify_registrations/<law_id>.json`；若该法律已在 `scripts/norm_verify_registrations.json` 中存在尚无 `complete_text` 的历史基础登记（如 `cn_02_007`《国务院组织法》等存量条目），则原地更新 `scripts/norm_verify_registrations.json` 补齐 `complete_text` 而不再新建同名分片（并行专题涉及此类存量基础表法律时需计入该共享文件写回）。失败回滚仅撤销本次实际创建或改写且磁盘内容仍与本次写入一致的受管路径（以及本次新建的空目录），原样保留预存或预检后出现的外部未知文件及并发修改并显式报错；固定镜像末条句末非条文编校标记 `（完）` 保留原始文件字节与哈希指纹，统一在 `scripts/parsers.py` 正文解析层剔除（不影响正文合法“完”字）。
 3. **传递闭包按需注入与按法增量缓存**：
    - `scripts/verification/check_semantics_conformance.py` 在增量门禁中扫描受检模块在 `CnLaw.*` 传递导入闭包（及受影响 `Editions` 反向依赖）中引用的法律标识与已核别名，仅向临时 `Audit.lean` 注入相关法律的 `SourceStructure` 与 `CompleteSourceEvidence`（检测到无法静态解析的 `LawIdentity.registered` 参数或 `Edition.Reference` 的法源标识时，回退加载全部已登记来源。基线文本扫描与当前闭包共用判据，覆盖以换行或注释分隔的命名空间打开语句、打开后的裸构造子和显式引用类型下的命名字段、字段简写与跨行拼接。对显式标出版别类型的声明，按整条声明检查匿名构造、点记法构造和策略块，覆盖 `NamedReference`、`PinnedVersion` 与同一文件中的简单类型别名。构造 `LawIdentity` 或在 `Provision`、`SourceText` 与 `LegalModel` 的内联 `source`、`supporting` 等字段中推断法源类型时，无法静态判明法源的策略块也会触发全量回退。扫描按源码形态判断，不能替代 Lean 类型推断）；全仓 `--inventory` 按部门分批运行以控制单进程内存。
-   - `build_norm_verify.py` 对非全局改动的增量门禁按受影响法律集合（含 `base` 与 `HEAD` 并集）裁剪发现范围，全量发现按 80 模块分批并跨批去重，整条覆盖评估按小批次驱动运行，并在 `reports/norm_verify_article_conclusions.json` 中维护向后兼容的按 `(law, edition)` 指纹表 `"lawFingerprints"` 复用未变更法律结论（传 `--no-cache` 可强制全量冷算）；`sync-status.yml` 在定时刷新前通过 `scripts/verification/lake_cache_key.py` 恢复 `.lake/build` 缓存。
+   - `build_norm_verify.py` 对非全局改动的增量门禁按受影响法律集合（含 `base` 与 `HEAD` 并集）裁剪发现范围，全量发现按 80 模块分批并跨批去重，整条覆盖评估按小批次驱动运行，并在 `results/norm_verify_article_conclusions.json` 中维护向后兼容的按 `(law, edition)` 指纹表 `"lawFingerprints"` 复用未变更法律结论（传 `--no-cache` 可强制全量冷算）；`sync-status.yml` 在定时刷新前通过 `scripts/verification/lake_cache_key.py` 恢复 `.lake/build` 缓存。
 4. **罚则／效力投影支持与零宏样板精简组件**（由内核组合子与极速核验并行姊妹 PR 协同交付）：
    - `CnLaw/Kernel/LegalModel.lean` 的 `EnumerationRelation` 支持 `| penalty | effect`（并在 `CnLawNormVerify/Adapter.lean` 对接抽取记录的罚则与法律效果分类），`EnumerationProjection` 默认 `prerequisites := []`。
    - `CnLaw/Kernel/LegalModel/Builders.lean` 提供纯 Lean 组合子（`Interpretation.Reading.literal`、`LegalModel.ofEntries`、单条目 O(1) 证明 `EnumerationMapping.single`、多条目 `.ofEntries`、失败即关闭的解码器 `decodeWrapped` / `decodeStripped` / `decodeSplit` / `decodeExact` / `decodeParts` 以及投影构造助手），不使用宏生成属性声明、不包装原始字符串法源 ID，完整保留编译期 `Conformance` 与 `Discovery` 审计不变量。

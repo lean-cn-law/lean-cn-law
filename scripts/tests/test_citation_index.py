@@ -69,7 +69,7 @@ class CitationIndexTests(unittest.TestCase):
 
         self.assertEqual(observed, expected)
         # Topic PRs adding corpus/manifest.d/*.json shards intentionally leave global Class-A
-        # hotspot reports/citation_index.json untouched for post-merge sync-status.yml;
+        # hotspot results/citation_index.json untouched for post-merge sync-status.yml;
         # enforce byte-for-byte sync whenever all current corpora are already in the committed index.
         committed_corpora = set(self.index.get("corpora", {}))
         if set(current).issubset(committed_corpora):

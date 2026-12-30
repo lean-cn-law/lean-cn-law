@@ -133,7 +133,7 @@ class SyncRegistryTests(unittest.TestCase):
     def test_topic_and_snapshot_lifecycle(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
-            for rel in ("corpus/manifest.json", "reports/skeleton_audit.json", "results/summary.json"):
+            for rel in ("corpus/manifest.json", "results/skeleton_audit.json", "results/summary.json"):
                 path = root / rel
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text("{}", encoding="utf-8")
@@ -433,8 +433,7 @@ end Outer
                 path = root / rel
                 path.parent.mkdir()
                 path.write_text("{}" if path.suffix == ".json" else "", encoding="utf-8")
-            audit = root / "reports" / "skeleton_audit.json"
-            audit.parent.mkdir()
+            audit = root / "results" / "skeleton_audit.json"
             for count in (0, 3):
                 with self.subTest(count=count):
                     totals = {"located_historical_refs": count, "resolved_refs": 8, "external_refs": 1}

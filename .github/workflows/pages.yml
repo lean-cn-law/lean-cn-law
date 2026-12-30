@@ -41,7 +41,7 @@ on:
       - "corpus/manifest.json"
       - "data/semantic_coverage/**"
       - "results/**"
-      - "reports/skeleton_audit.json"
+      - "results/skeleton_audit.json"
       - "reports/national_310_benchmarks.json"
       - "reports/national_300_*"
       - "reports/national_300_semantic_audit/**"

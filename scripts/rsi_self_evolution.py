@@ -690,7 +690,7 @@ def collect_repo_evolution_pulse(
         return pulse
     pulse["available"] = True
 
-    nv_path = repo_root / "reports" / "norm_verify_article_conclusions.json"
+    nv_path = repo_root / "results" / "norm_verify_article_conclusions.json"
     if nv_path.is_file():
         try:
             nv = json.loads(nv_path.read_text(encoding="utf-8"))

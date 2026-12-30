@@ -8,7 +8,7 @@
 
 ## I. Corpus-Wide Structural "Compiler Audit" Findings
 
-We first ran a corpus-wide structural check akin to static compiler analysis across 6 pilot normative texts totaling **284 articles, 410 paragraphs, and 199 items** (see [`reports/skeleton_audit.json`](../../reports/skeleton_audit.json) and [`CnLaw/Generated/SkeletonProofs.lean`](../../CnLaw/Generated/SkeletonProofs.lean)):
+We first ran a corpus-wide structural check akin to static compiler analysis across 6 pilot normative texts totaling **284 articles, 410 paragraphs, and 199 items** (see [`results/skeleton_audit.json`](../../results/skeleton_audit.json) and [`CnLaw/Generated/SkeletonProofs.lean`](../../CnLaw/Generated/SkeletonProofs.lean)):
 
 | Statute / Regulation / Judicial Interpretation | Legal Tier | Articles | Paragraphs | Items | Open-Textured Articles | Bracket / Numbering Errors |
 |---|---|---:|---:|---:|---:|---:|
@@ -127,7 +127,7 @@ To avoid misclassifying deliberate legislative flexibility or policy design as a
 
 ## III. Stage II (v0.2) Incremental Corpus Structural Audit
 
-The table lists statutes, departmental rules and judicial interpretations added since the Phase I pilot, with the structural checks for each corpus. [Corpus audit](../../reports/skeleton_audit.json) · [Lean skeleton proofs](../../CnLaw/Generated/SkeletonProofs.lean)
+The table lists statutes, departmental rules and judicial interpretations added since the Phase I pilot, with the structural checks for each corpus. [Corpus audit](../../results/skeleton_audit.json) · [Lean skeleton proofs](../../CnLaw/Generated/SkeletonProofs.lean)
 
 | Statute / Regulation / Judicial Interpretation | Legal Tier | Articles | Paragraphs | Items | Open-Textured Articles | Bracket / Numbering Errors |
 |---|---|---:|---:|---:|---:|---:|

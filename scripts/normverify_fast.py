@@ -1232,7 +1232,7 @@ def _co_owners_from_conclusions(
             co_owners.add(other)
 
     # 1. conclusions.json (historical baseline)
-    conclusions_path = root / "reports/norm_verify_article_conclusions.json"
+    conclusions_path = root / "results/norm_verify_article_conclusions.json"
     if conclusions_path.is_file():
         try:
             rows = json.loads(conclusions_path.read_text(encoding="utf-8")).get("articles", [])

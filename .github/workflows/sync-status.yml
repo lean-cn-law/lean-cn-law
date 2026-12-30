@@ -54,7 +54,7 @@ jobs:
         id: norm-article-cache
         if: github.event_name != 'push'
         run: |
-          if python3 scripts/build_norm_verify.py --conclusions-fresh reports/norm_verify_article_conclusions.json; then
+          if python3 scripts/build_norm_verify.py --conclusions-fresh results/norm_verify_article_conclusions.json; then
             echo "refresh=false" >> "$GITHUB_OUTPUT"
           else
             echo "refresh=true" >> "$GITHUB_OUTPUT"
@@ -93,7 +93,7 @@ jobs:
           export PATH="$HOME/.elan/bin:$PATH"
           elan toolchain install "$(cat lean-toolchain | tr -d '\r\n')"
           python3 scripts/build_norm_verify.py
-          python3 scripts/build_norm_verify.py --report --conclusions-output reports/norm_verify_article_conclusions.json
+          python3 scripts/build_norm_verify.py --report --conclusions-output results/norm_verify_article_conclusions.json
           python3 scripts/build_norm_verify.py --check
 
       - name: Sync refreshed conclusions onto latest main before regenerating
@@ -101,7 +101,7 @@ jobs:
         run: |
           current_head=$(git rev-parse HEAD)
           fresh_snap="$RUNNER_TEMP/fresh-normverify-conclusions.json"
-          cp reports/norm_verify_article_conclusions.json "$fresh_snap"
+          cp results/norm_verify_article_conclusions.json "$fresh_snap"
           git fetch origin main
           latest_main=$(git rev-parse FETCH_HEAD)
           if [ "$latest_main" = "$current_head" ]; then
@@ -110,8 +110,8 @@ jobs:
           git reset --hard "$latest_main"
           git clean -fd -- CnLaw/Generated
           main_rev=""
-          if [ -f reports/norm_verify_article_conclusions.json ]; then
-            main_rev="$(jq -r 'if (.revision | type) == "string" then .revision else "" end' reports/norm_verify_article_conclusions.json 2>/dev/null || true)"
+          if [ -f results/norm_verify_article_conclusions.json ]; then
+            main_rev="$(jq -r 'if (.revision | type) == "string" then .revision else "" end' results/norm_verify_article_conclusions.json 2>/dev/null || true)"
           fi
           need_unshallow=false
           if ! git merge-base --is-ancestor "$current_head" HEAD 2>/dev/null; then
@@ -127,7 +127,7 @@ jobs:
             git fetch --filter=blob:none --unshallow origin main || git fetch --unshallow origin main || true
           fi
           python3 scripts/build_norm_verify.py --carry-forward-conclusions "$fresh_snap"
-          kept_rev="$(jq -r 'if (.revision | type) == "string" then .revision else "" end' reports/norm_verify_article_conclusions.json 2>/dev/null || true)"
+          kept_rev="$(jq -r 'if (.revision | type) == "string" then .revision else "" end' results/norm_verify_article_conclusions.json 2>/dev/null || true)"
           if [[ ! "$kept_rev" =~ ^[0-9a-f]{40}$ ]] ||
              ! git merge-base --is-ancestor "$current_head" "$kept_rev" 2>/dev/null ||
              ! git merge-base --is-ancestor "$kept_rev" HEAD 2>/dev/null; then
@@ -185,14 +185,14 @@ jobs:
             exit 0
           fi
           candidate="$RUNNER_TEMP/pending-normverify-conclusions.json"
-          if ! git show "$sync_sha:reports/norm_verify_article_conclusions.json" > "$candidate" 2>/dev/null || [ ! -s "$candidate" ]; then
-            echo "Open bot/sync-status PR has no non-empty reports/norm_verify_article_conclusions.json; keeping main conclusions."
+          if ! git show "$sync_sha:results/norm_verify_article_conclusions.json" > "$candidate" 2>/dev/null || [ ! -s "$candidate" ]; then
+            echo "Open bot/sync-status PR has no non-empty results/norm_verify_article_conclusions.json; keeping main conclusions."
             exit 0
           fi
           candidate_rev="$(jq -r 'if (.revision | type) == "string" then .revision else "" end' "$candidate" 2>/dev/null || true)"
           main_rev=""
-          if [ -f reports/norm_verify_article_conclusions.json ]; then
-            main_rev="$(jq -r 'if (.revision | type) == "string" then .revision else "" end' reports/norm_verify_article_conclusions.json 2>/dev/null || true)"
+          if [ -f results/norm_verify_article_conclusions.json ]; then
+            main_rev="$(jq -r 'if (.revision | type) == "string" then .revision else "" end' results/norm_verify_article_conclusions.json 2>/dev/null || true)"
           fi
           need_unshallow=false
           if [[ "$candidate_rev" =~ ^[0-9a-f]{40}$ ]]; then
@@ -217,7 +217,7 @@ jobs:
           python3 scripts/build_norm_verify.py --carry-forward-conclusions "$candidate"
           # The standalone helper deliberately exits zero on a rejected input.
           # Publish only after proving we retained this revision or a newer one.
-          kept_rev="$(jq -r 'if (.revision | type) == "string" then .revision else "" end' reports/norm_verify_article_conclusions.json 2>/dev/null || true)"
+          kept_rev="$(jq -r 'if (.revision | type) == "string" then .revision else "" end' results/norm_verify_article_conclusions.json 2>/dev/null || true)"
           if [[ "$candidate_rev" =~ ^[0-9a-f]{40}$ && "$kept_rev" =~ ^[0-9a-f]{40}$ ]] &&
              git merge-base --is-ancestor "$candidate_rev" "$kept_rev" 2>/dev/null &&
              git merge-base --is-ancestor "$kept_rev" HEAD 2>/dev/null; then
@@ -265,11 +265,11 @@ jobs:
               "docs/en/STATUS.md",
               "README.md",
               "README_EN.md",
-              "reports/citation_index.json",
-              "reports/skeleton_audit.json",
-              "reports/civil_structure_refs.json",
-              "reports/outdated_references.json",
-              "reports/norm_verify_article_conclusions.json",
+              "results/citation_index.json",
+              "results/skeleton_audit.json",
+              "results/civil_structure_refs.json",
+              "results/outdated_references.json",
+              "results/norm_verify_article_conclusions.json",
               "results/SCHEMA.md",
               "results/faults.csv",
               "results/faults.json",
@@ -344,9 +344,9 @@ jobs:
             docs/en/STATUS.md \
             README.md \
             README_EN.md \
-            reports/citation_index.json \
-            reports/skeleton_audit.json \
-            reports/civil_structure_refs.json \
+            results/citation_index.json \
+            results/skeleton_audit.json \
+            results/civil_structure_refs.json \
             results/SCHEMA.md \
             results/faults.csv \
             results/faults.json \
@@ -386,8 +386,8 @@ jobs:
             }
           )
 
-          if [ -f reports/norm_verify_article_conclusions.json ]; then
-            git add -- reports/norm_verify_article_conclusions.json
+          if [ -f results/norm_verify_article_conclusions.json ]; then
+            git add -- results/norm_verify_article_conclusions.json
           fi
 
           patch="$RUNNER_TEMP/status-sync.patch"

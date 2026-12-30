@@ -750,7 +750,7 @@ def _canonical_statute_title(title_zh: str) -> str:
 def read_normverify_article_snapshot(root: Path) -> dict | None:
     """Read only a generated whole-run result; incremental observations are not
     a national progress snapshot. The revision makes old results explicit."""
-    path = root / "reports/norm_verify_article_conclusions.json"
+    path = root / "results/norm_verify_article_conclusions.json"
     if not path.exists():
         return None
     report = json.loads(path.read_text(encoding="utf-8"))
@@ -798,7 +798,7 @@ def collect_live_metrics(root: Path = ROOT) -> dict[str, Any]:
     from corpus_manifest import load_corpus_manifest
 
     manifest = load_corpus_manifest(root)
-    audit = json.loads((root / "reports" / "skeleton_audit.json").read_text(encoding="utf-8"))
+    audit = json.loads((root / "results" / "skeleton_audit.json").read_text(encoding="utf-8"))
     summary = json.loads((root / "results" / "summary.json").read_text(encoding="utf-8"))
 
     corpora = manifest.get("corpora", [])
@@ -1002,7 +1002,7 @@ def render_status_table_zh(m: dict[str, Any]) -> str:
         "| 指标 | 数值 | 数据源 |",
         "|---|---:|---|",
         f"| 现行语料条目（民法典分编、单条节录分列）/ 另存历史版本 | **{m['corpora_count']} 份（对应 {distinct_total} 部法律法规：含 {m['distinct_national_laws']} 部全国性法律、{distinct_ji} 件司法解释、{distinct_admin} 部行政法规、{distinct_local} 件部门规章与地方细则）/ {m['historical_count']} 个历史版本** | [语料清单](../corpus/manifest.json) |",
-        f"| 现行编号条文 / 款 / 项 | **{m['numbered_articles']:,} 条{unnum} / {m['paragraphs']:,} 款 / {m['items']:,} 项** | [结构核验](../reports/skeleton_audit.json) |",
+        f"| 现行编号条文 / 款 / 项 | **{m['numbered_articles']:,} 条{unnum} / {m['paragraphs']:,} 款 / {m['items']:,} 项** | [结构核验](../results/skeleton_audit.json) |",
         f"| 库内已解析条号互引 / 历史定位 / 库外 | **{m['resolved_refs']:,} / {m['historical_refs']} / {m['external_refs']}**（0 编号错误、0 括号失衡、0 未解析体内互引） | [引用证明](../CnLaw/Generated/SkeletonProofs.lean) |",
         f"| 核心精证库 Lean 源文件 / 公开定理（`CnLaw`，零 `sorry` / 零自定义公理） | **{m['lean_files']} 个 / {m['audited_theorems']:,} 条** | [公理审计](../CnLaw/AxiomAudit.lean) |",
         f"| 深度精证登记发现与法学定性 | **{m['total_findings']} 项（{m['confirmed_findings']} 项沿用定性、{m['under_review_findings']} 项待复核；沿用定性中含 {m['retained_defects']} 项立法技术瑕疵）** | [现行分类统计](../results/summary.json) |",
@@ -1078,7 +1078,7 @@ def render_status_table_en(m: dict[str, Any]) -> str:
         "| Metric | Count | Source |",
         "|---|---:|---|",
         f"| Current corpus entries (Civil Code books & excerpts separate) / historical editions | **{m['corpora_count']} ({distinct_total} distinct laws & regulations: {m['distinct_national_laws']} national laws, {distinct_ji} judicial interpretations, {distinct_admin} admin regulations, {distinct_local} departmental/local rules) / {m['historical_count']} historical editions** | [Corpus manifest](../../corpus/manifest.json) |",
-        f"| Current numbered articles / paragraphs / items | **{m['numbered_articles']:,}{unnum} / {m['paragraphs']:,} / {m['items']:,}** | [Structural audit](../../reports/skeleton_audit.json) |",
+        f"| Current numbered articles / paragraphs / items | **{m['numbered_articles']:,}{unnum} / {m['paragraphs']:,} / {m['items']:,}** | [Structural audit](../../results/skeleton_audit.json) |",
         f"| Resolved in-corpus article references / historical locations / external targets | **{m['resolved_refs']:,} / {m['historical_refs']} / {m['external_refs']}** (0 numbering errors, 0 parenthesis mismatches, 0 unresolved in-corpus refs) | [Reference proofs](../../CnLaw/Generated/SkeletonProofs.lean) |",
         f"| Core Lean source files / public theorems (`CnLaw`, zero `sorry` / zero custom axioms) | **{m['lean_files']} / {m['audited_theorems']:,}** | [Axiom audit](../../CnLaw/AxiomAudit.lean) |",
         f"| Registered deep findings and legal assessments | **{m['total_findings']} total ({m['confirmed_findings']} classifications retained, {m['under_review_findings']} under review; {m['retained_defects']} retained legislative technical defects)** | [Current summary](../../results/summary.json) |",

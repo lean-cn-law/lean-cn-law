@@ -23,8 +23,8 @@ git reset --hard "$latest_main"
 git clean -fd -- CnLaw/Generated
 
 main_rev=""
-if [ -f reports/norm_verify_article_conclusions.json ]; then
-  main_rev="$(jq -r 'if (.revision | type) == "string" then .revision else "" end' reports/norm_verify_article_conclusions.json 2>/dev/null || true)"
+if [ -f results/norm_verify_article_conclusions.json ]; then
+  main_rev="$(jq -r 'if (.revision | type) == "string" then .revision else "" end' results/norm_verify_article_conclusions.json 2>/dev/null || true)"
 fi
 
 need_unshallow=false
@@ -43,7 +43,7 @@ if [ "$need_unshallow" = "true" ] && [ "$(git rev-parse --is-shallow-repository 
 fi
 
 python3 scripts/build_norm_verify.py --carry-forward-conclusions "$fresh_snap"
-kept_rev="$(jq -r 'if (.revision | type) == "string" then .revision else "" end' reports/norm_verify_article_conclusions.json 2>/dev/null || true)"
+kept_rev="$(jq -r 'if (.revision | type) == "string" then .revision else "" end' results/norm_verify_article_conclusions.json 2>/dev/null || true)"
 if [[ ! "$kept_rev" =~ ^[0-9a-f]{40}$ ]] ||
    ! git merge-base --is-ancestor "$fresh_rev" "$kept_rev" 2>/dev/null ||
    ! git merge-base --is-ancestor "$kept_rev" HEAD 2>/dev/null; then
@@ -93,9 +93,9 @@ git add -- \
   docs/en/STATUS.md \
   README.md \
   README_EN.md \
-  reports/citation_index.json \
-  reports/skeleton_audit.json \
-  reports/civil_structure_refs.json \
+  results/citation_index.json \
+  results/skeleton_audit.json \
+  results/civil_structure_refs.json \
   results/SCHEMA.md \
   results/faults.csv \
   results/faults.json \
@@ -135,11 +135,11 @@ done < <(
   }
 )
 
-if [ -f reports/outdated_references.json ]; then
-  git add -- reports/outdated_references.json
+if [ -f results/outdated_references.json ]; then
+  git add -- results/outdated_references.json
 fi
-if [ -f reports/norm_verify_article_conclusions.json ]; then
-  git add -- reports/norm_verify_article_conclusions.json
+if [ -f results/norm_verify_article_conclusions.json ]; then
+  git add -- results/norm_verify_article_conclusions.json
 fi
 
 if git diff --cached --quiet; then

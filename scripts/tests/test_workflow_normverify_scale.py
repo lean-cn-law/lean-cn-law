@@ -139,7 +139,7 @@ class WorkflowNormVerifyScaleTests(unittest.TestCase):
         self.assertIn("if: steps.norm-article-cache.outputs.refresh == 'true'", refresh_step)
         idx_full_gen = refresh_step.find("python3 scripts/build_norm_verify.py\n")
         idx_conclusions = refresh_step.find(
-            "python3 scripts/build_norm_verify.py --report --conclusions-output reports/norm_verify_article_conclusions.json"
+            "python3 scripts/build_norm_verify.py --report --conclusions-output results/norm_verify_article_conclusions.json"
         )
         idx_full_check = refresh_step.find("python3 scripts/build_norm_verify.py --check")
         self.assertGreater(idx_full_gen, 0)
@@ -420,7 +420,7 @@ class WorkflowNormVerifyScaleTests(unittest.TestCase):
             git("commit", "-qm", "c3")
             head_rev = git("rev-parse", "HEAD")
 
-            target = repo / "reports/norm_verify_article_conclusions.json"
+            target = repo / "results/norm_verify_article_conclusions.json"
             target.parent.mkdir(parents=True, exist_ok=True)
 
             # 1. Strictly newer ancestor (main_rev -> cand_rev -> HEAD) succeeds & replaces target.
@@ -812,7 +812,7 @@ class WorkflowNormVerifyScaleTests(unittest.TestCase):
                 ROOT / "scripts/generation/build_norm_verify.py",
                 work / "scripts/generation/build_norm_verify.py",
             )
-            (work / "reports").mkdir(parents=True, exist_ok=True)
+            (work / "results").mkdir(parents=True, exist_ok=True)
             git_run(work, "add", "--", "scripts/build_norm_verify.py", "scripts/generation/build_norm_verify.py")
             git_run(work, "commit", "-qm", "seed-generator")
 
@@ -830,10 +830,10 @@ class WorkflowNormVerifyScaleTests(unittest.TestCase):
 
             payload_a = make_snapshot(rev_a, "cn_01_001", 1, "CnLaw.Semantics.LawA")
             text_a = json.dumps(payload_a, indent=2) + "\n"
-            (work / "reports/norm_verify_article_conclusions.json").write_text(
+            (work / "results/norm_verify_article_conclusions.json").write_text(
                 text_a, encoding="utf-8", newline="\n"
             )
-            git_run(work, "add", "--", "reports/norm_verify_article_conclusions.json")
+            git_run(work, "add", "--", "results/norm_verify_article_conclusions.json")
             git_run(work, "commit", "-qm", "commit-B")
             rev_b = git_run(work, "rev-parse", "HEAD")
 
@@ -854,10 +854,10 @@ class WorkflowNormVerifyScaleTests(unittest.TestCase):
             git_run(work, "checkout", "-qb", "bot/sync-status", rev_p)
             payload_b = make_snapshot(rev_b, "cn_02_035", 10, "CnLaw.Semantics.LawB")
             text_b = json.dumps(payload_b, indent=2) + "\n"
-            (work / "reports/norm_verify_article_conclusions.json").write_text(
+            (work / "results/norm_verify_article_conclusions.json").write_text(
                 text_b, encoding="utf-8", newline="\n"
             )
-            git_run(work, "add", "--", "reports/norm_verify_article_conclusions.json")
+            git_run(work, "add", "--", "results/norm_verify_article_conclusions.json")
             git_run(work, "commit", "-qm", "rolling-S-B", author_name=bot_name, author_email=bot_email)
             rev_s = git_run(work, "rev-parse", "HEAD")
             git_run(work, "push", "-q", "origin", "bot/sync-status")
@@ -865,21 +865,21 @@ class WorkflowNormVerifyScaleTests(unittest.TestCase):
             # Diverged rolling commit S_div from P referencing non-ancestor D.
             git_run(work, "checkout", "-qb", "bot/sync-status-div", rev_p)
             payload_d = make_snapshot(rev_d, "cn_09_099", 50, "CnLaw.Semantics.LawD")
-            (work / "reports/norm_verify_article_conclusions.json").write_text(
+            (work / "results/norm_verify_article_conclusions.json").write_text(
                 json.dumps(payload_d, indent=2) + "\n", encoding="utf-8", newline="\n"
             )
-            git_run(work, "add", "--", "reports/norm_verify_article_conclusions.json")
+            git_run(work, "add", "--", "results/norm_verify_article_conclusions.json")
             git_run(work, "commit", "-qm", "rolling-S-D", author_name=bot_name, author_email=bot_email)
             rev_s_div = git_run(work, "rev-parse", "HEAD")
             git_run(work, "push", "-q", "origin", "bot/sync-status-div")
 
             # Older rolling commit S_older from P referencing A.
             git_run(work, "checkout", "-qb", "bot/sync-status-older", rev_p)
-            (work / "reports/norm_verify_article_conclusions.json").write_text(
+            (work / "results/norm_verify_article_conclusions.json").write_text(
                 text_a, encoding="utf-8", newline="\n"
             )
             (work / "rolling-sync-marker.txt").write_text("older-rolling-pr\n", encoding="utf-8", newline="\n")
-            git_run(work, "add", "--", "reports/norm_verify_article_conclusions.json", "rolling-sync-marker.txt")
+            git_run(work, "add", "--", "results/norm_verify_article_conclusions.json", "rolling-sync-marker.txt")
             git_run(work, "commit", "-qm", "rolling-S-A", author_name=bot_name, author_email=bot_email)
             rev_s_older = git_run(work, "rev-parse", "HEAD")
             git_run(work, "push", "-q", "origin", "bot/sync-status-older")
@@ -923,7 +923,7 @@ class WorkflowNormVerifyScaleTests(unittest.TestCase):
                     proc = run_carry_step(clone_dir, rev_s, runner_temp, gh_output)
                     self.assertEqual(proc.returncode, 0, proc.stderr)
                     self.assertIn("publish=true", gh_output.read_text(encoding="utf-8"))
-                    conclusions_path = clone_dir / "reports/norm_verify_article_conclusions.json"
+                    conclusions_path = clone_dir / "results/norm_verify_article_conclusions.json"
                     actual = json.loads(conclusions_path.read_text(encoding="utf-8"))
                     self.assertEqual(actual["revision"], rev_b)
                     self.assertEqual(actual["articles"], payload_b["articles"])
@@ -947,7 +947,7 @@ class WorkflowNormVerifyScaleTests(unittest.TestCase):
                     ["git", "clone", "-q", "--branch", "main", "--depth=20", origin.as_uri(), str(clone_dir)],
                     check=True,
                 )
-                conclusions_path = clone_dir / "reports/norm_verify_article_conclusions.json"
+                conclusions_path = clone_dir / "results/norm_verify_article_conclusions.json"
                 before_bytes = conclusions_path.read_bytes()
                 proc = run_carry_step(clone_dir, rev_s_div, runner_temp, gh_output)
                 self.assertEqual(proc.returncode, 0, proc.stderr)
@@ -967,7 +967,7 @@ class WorkflowNormVerifyScaleTests(unittest.TestCase):
                     ["git", "clone", "-q", "--branch", "main", "--depth=20", origin.as_uri(), str(clone_dir)],
                     check=True,
                 )
-                conclusions_path = clone_dir / "reports/norm_verify_article_conclusions.json"
+                conclusions_path = clone_dir / "results/norm_verify_article_conclusions.json"
                 before_bytes = conclusions_path.read_bytes()
                 proc = run_carry_step(clone_dir, rev_s, runner_temp, gh_output, fail_unshallow=True)
                 self.assertEqual(proc.returncode, 0, proc.stderr)
@@ -1016,10 +1016,10 @@ class WorkflowNormVerifyScaleTests(unittest.TestCase):
             with self.subTest(case="main_already_newer"):
                 payload_main_newer = make_snapshot(rev_b, "cn_03_007", 20, "CnLaw.Semantics.MainNewer")
                 text_main_newer = json.dumps(payload_main_newer, indent=2) + "\n"
-                (work / "reports/norm_verify_article_conclusions.json").write_text(
+                (work / "results/norm_verify_article_conclusions.json").write_text(
                     text_main_newer, encoding="utf-8", newline="\n"
                 )
-                git_run(work, "add", "--", "reports/norm_verify_article_conclusions.json")
+                git_run(work, "add", "--", "results/norm_verify_article_conclusions.json")
                 git_run(work, "commit", "-qm", "main-newer-B")
                 git_run(work, "push", "-q", "origin", "main")
 
@@ -1031,7 +1031,7 @@ class WorkflowNormVerifyScaleTests(unittest.TestCase):
                     ["git", "clone", "-q", "--branch", "main", "--depth=20", origin.as_uri(), str(clone_dir)],
                     check=True,
                 )
-                conclusions_path = clone_dir / "reports/norm_verify_article_conclusions.json"
+                conclusions_path = clone_dir / "results/norm_verify_article_conclusions.json"
                 before_bytes = conclusions_path.read_bytes()
                 proc = run_carry_step(clone_dir, rev_s_older, runner_temp, gh_output)
                 self.assertEqual(proc.returncode, 0, proc.stderr)
@@ -1335,7 +1335,7 @@ class WorkflowNormVerifyScaleTests(unittest.TestCase):
             (work / "scripts/generation").mkdir(parents=True, exist_ok=True)
             shutil.copy2(ROOT / "scripts/build_norm_verify.py", work / "scripts/build_norm_verify.py")
             shutil.copy2(ROOT / "scripts/generation/build_norm_verify.py", work / "scripts/generation/build_norm_verify.py")
-            (work / "reports").mkdir(parents=True, exist_ok=True)
+            (work / "results").mkdir(parents=True, exist_ok=True)
             git_run(work, "add", "--", "scripts/build_norm_verify.py", "scripts/generation/build_norm_verify.py")
             git_run(work, "commit", "-qm", "seed")
             rev_old = git_run(work, "rev-parse", "HEAD")
@@ -1346,12 +1346,12 @@ class WorkflowNormVerifyScaleTests(unittest.TestCase):
                 git_run(work, "add", "--", "hist.txt")
                 git_run(work, "commit", "-qm", f"h-{idx}")
 
-            (work / "reports/norm_verify_article_conclusions.json").write_text(
+            (work / "results/norm_verify_article_conclusions.json").write_text(
                 json.dumps(make_snap(rev_old, 2, "cn_01_001"), indent=2) + "\n",
                 encoding="utf-8",
                 newline="\n",
             )
-            git_run(work, "add", "--", "reports/norm_verify_article_conclusions.json")
+            git_run(work, "add", "--", "results/norm_verify_article_conclusions.json")
             git_run(work, "commit", "-qm", "c1-base")
             rev_c1 = git_run(work, "rev-parse", "HEAD")
             git_run(work, "push", "-q", "origin", "main")
@@ -1365,7 +1365,7 @@ class WorkflowNormVerifyScaleTests(unittest.TestCase):
 
             fresh_payload = make_snap(rev_c1, 5, "cn_02_035")
             for cdir in (clone_ok, clone_fail_unsh):
-                (cdir / "reports/norm_verify_article_conclusions.json").write_text(
+                (cdir / "results/norm_verify_article_conclusions.json").write_text(
                     json.dumps(fresh_payload, indent=2) + "\n",
                     encoding="utf-8",
                     newline="\n",
@@ -1388,7 +1388,7 @@ class WorkflowNormVerifyScaleTests(unittest.TestCase):
             )
             self.assertEqual(proc_ok.returncode, 0, proc_ok.stderr)
             self.assertEqual(git_run(clone_ok, "rev-parse", "HEAD"), rev_c2)
-            actual = json.loads((clone_ok / "reports/norm_verify_article_conclusions.json").read_text(encoding="utf-8"))
+            actual = json.loads((clone_ok / "results/norm_verify_article_conclusions.json").read_text(encoding="utf-8"))
             self.assertEqual(actual["revision"], rev_c1)
             self.assertEqual(actual["summary"]["covered"], 5)
 

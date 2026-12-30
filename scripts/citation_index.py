@@ -11,7 +11,7 @@ from typing import Iterable
 from parsers import Article, ArticleNumber, CIVIL_CODE_PARTS, DOTTED, ExtractedRef, article_sort_key
 
 
-INDEX_PATH = Path("reports/citation_index.json")
+INDEX_PATH = Path("results/citation_index.json")
 SCHEMA_VERSION = 1
 ARTICLE_KEY_RE = re.compile(rf"{DOTTED}|[1-9][0-9]*(?:_[1-9][0-9]*)?|unnumbered|missing")
 INSTRUMENT_IDS = {

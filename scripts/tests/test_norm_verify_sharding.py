@@ -724,9 +724,9 @@ class NormVerifyShardingTest(unittest.TestCase):
                 self.assertEqual(set(report1["lawFingerprints"]), {"cn_01_001@2018-03-11", "cn_04_026@2021-01-22"})
 
                 # Verify sync_registry compatibility with additive lawFingerprints field
-                reports_dir = Path(tmp) / "reports"
-                reports_dir.mkdir()
-                (reports_dir / "norm_verify_article_conclusions.json").write_text(
+                results_dir = Path(tmp) / "results"
+                results_dir.mkdir()
+                (results_dir / "norm_verify_article_conclusions.json").write_text(
                     out_file.read_text(encoding="utf-8"), encoding="utf-8"
                 )
                 snap = sync_registry.read_normverify_article_snapshot(Path(tmp))

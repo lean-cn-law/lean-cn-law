@@ -587,9 +587,9 @@ GLOBAL_SKELETON_OUTPUTS: frozenset[str] = frozenset(
         "CnLaw/Generated/DatedReferenceData.lean",
         "CnLaw/Generated/ValidityEvents.lean",
         "CnLaw/Generated/EditionHistory.lean",
-        "reports/citation_index.json",
-        "reports/skeleton_audit.json",
-        "reports/civil_structure_refs.json",
+        "results/citation_index.json",
+        "results/skeleton_audit.json",
+        "results/civil_structure_refs.json",
         "results/SCHEMA.md",
         "results/faults.csv",
         "results/faults.json",
@@ -1532,11 +1532,11 @@ def build_all_outputs(root: pathlib.Path = ROOT) -> dict[str, Any]:
         "parenthesis_issue_details": paren_issues_all,
         "numbering_issue_details": numbering_issues_all,
     }
-    outputs[root / "reports" / "skeleton_audit.json"] = json.dumps(
+    outputs[root / "results" / "skeleton_audit.json"] = json.dumps(
         audit_report, ensure_ascii=False, indent=2
     )
 
-    outputs[root / "reports" / "civil_structure_refs.json"] = json.dumps(
+    outputs[root / "results" / "civil_structure_refs.json"] = json.dumps(
         structural_references(root, parsed_articles), ensure_ascii=False, indent=2
     )
 

@@ -9,14 +9,14 @@ Article 1260 of the Supplementary Provisions of the Civil Code repealed nine sta
 
 - The only repeal authority is Article 1260 in `corpus/civil_code_supplementary.md`.
 - Only the current texts listed under `corpora` in `corpus/manifest.json` are scanned; `historical_editions` are **never** scanned.
-- The machine-readable candidate list is written to `reports/outdated_references.json`.
+- The machine-readable candidate list is written to `results/outdated_references.json`.
 
 **The tool produces candidates only; it makes no legal determination.** Every candidate carries `review_status=needs_legal_review` and must be assessed by a human legal reviewer before anyone classifies it as `legislativeDefect` (a drafting defect), `interpretiveGap` (a gap for interpretation), or `constructiveLeave` (deliberate latitude). Citing a repealed statute is not necessarily a defect: transitional provisions, temporal-effect rules, legislative history notes, or intentional reliance on the old law can all be legitimate. The tool must never assert a legislative defect on its own.
 
 ## 2. Command line
 
 ```bash
-python3 scripts/scan_outdated_references.py          # generate/refresh reports/outdated_references.json
+python3 scripts/scan_outdated_references.py          # generate/refresh results/outdated_references.json
 python3 scripts/scan_outdated_references.py --check  # verify the report matches the corpus, write nothing
 ```
 

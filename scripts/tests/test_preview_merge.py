@@ -10,7 +10,7 @@ import unittest
 
 SCRIPT = Path(__file__).resolve().parents[1] / "preview_merge.py"
 PROOFS = "CnLaw/Generated/SkeletonProofs.lean"
-AUDIT = "reports/skeleton_audit.json"
+AUDIT = "results/skeleton_audit.json"
 
 
 class PreviewMergeTests(unittest.TestCase):
@@ -102,7 +102,7 @@ class PreviewMergeTests(unittest.TestCase):
     def test_newline_in_path_cannot_forge_a_generated_file(self):
         self.diverge("other\n" + AUDIT)
         output = self.preview("left", "right")
-        self.assertIn(r"other\nreports/skeleton_audit.json", output)
+        self.assertIn(r"other\nresults/skeleton_audit.json", output)
         self.assertNotIn("python scripts/", output)
 
     def test_invalid_inputs(self):

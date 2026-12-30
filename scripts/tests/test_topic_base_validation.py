@@ -30,7 +30,7 @@ class TopicBaseValidationTests(unittest.TestCase):
     def setUp(self):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
         self.git("init", "--quiet", "--object-format=sha1")
-        for rel in ("corpus/manifest.json", "reports/skeleton_audit.json", "results/summary.json"):
+        for rel in ("corpus/manifest.json", "results/skeleton_audit.json", "results/summary.json"):
             self.write(rel, "{}\n")
         self.write(practice_portal.REPORT, "")
         self.write("site/assets/practice.json", "{}\n")

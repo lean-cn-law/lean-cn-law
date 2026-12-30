@@ -550,7 +550,7 @@ def discover_bindings(registrations: dict, all_models: bool = False,
             if src["law"] in target_laws or (set(src.get("law_aliases", ())) & target_laws):
                 target_laws.add(src["law"])
                 target_laws.update(src.get("law_aliases", ()))
-        conclusions_path = ROOT / "reports/norm_verify_article_conclusions.json"
+        conclusions_path = ROOT / "results/norm_verify_article_conclusions.json"
         co_owners: set[str] = set()
         if conclusions_path.is_file():
             try:
@@ -2489,7 +2489,7 @@ def carry_forward_conclusions(
     resolved_root = ROOT if root is None else Path(root)
     candidate = Path(candidate_path)
     target = (
-        resolved_root / "reports/norm_verify_article_conclusions.json"
+        resolved_root / "results/norm_verify_article_conclusions.json"
         if target_path is None
         else Path(target_path)
     )
@@ -3124,7 +3124,7 @@ def verify_complete_articles(registrations: dict, base: str, *, discover=None) -
     ).decode().split("\0") if p]
     modified = changed | {p[:-5].replace("/",".") for p in paths
                           if p.startswith("CnLaw/Semantics/") and p.endswith(".lean")}
-    baseline = subprocess.run(["git","show",f"{base}:reports/norm_verify_article_conclusions.json"],
+    baseline = subprocess.run(["git","show",f"{base}:results/norm_verify_article_conclusions.json"],
                               cwd=ROOT,text=True,capture_output=True,check=False)
     previous = json.loads(baseline.stdout)["articles"] if baseline.returncode == 0 else []
     affected = set(modified)

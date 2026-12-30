@@ -7,7 +7,7 @@ Pure-Python (<2s across all 300 national statutes, zero `lake` invocation) CLI t
   3. `corpus/manifest.json`, `corpus/**/sources.json`, `corpus/national/*/source.json`, and
      `scripts/norm_verify_registrations.json` (+ optional `scripts/norm_verify_registrations/*.json` shards)
      with fail-closed SHA-256 verification
-  4. `reports/norm_verify_article_conclusions.json` (current `complete` / `partial` / `sourceUnavailable` verdicts)
+  4. `results/norm_verify_article_conclusions.json` (current `complete` / `partial` / `sourceUnavailable` verdicts)
   5. `CnLaw/Semantics/**/*.lean` & `data/semantic_coverage/*.json` (migrated `@[legal_model]` vs legacy unmigrated modules)
 
 Usage:
@@ -180,7 +180,7 @@ def _load_statutes(root: Path) -> list[dict[str, Any]]:
 
 
 def _load_conclusions(root: Path) -> dict[str, Any]:
-    path = root / "reports/norm_verify_article_conclusions.json"
+    path = root / "results/norm_verify_article_conclusions.json"
     if not path.is_file():
         return {"schema": 1, "articles": [], "summary": {"covered": 0, "total": 0, "observedConclusions": 0}}
     return json.loads(path.read_text(encoding="utf-8"))
