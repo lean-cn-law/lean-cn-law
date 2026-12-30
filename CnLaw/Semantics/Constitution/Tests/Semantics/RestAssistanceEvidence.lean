@@ -722,7 +722,7 @@ private def actualConclusion45 (e : Edition) : Bool := (show Option Bool from do
     ⟨d.evaluate .established,fun _ => .undetermined,.permission⟩
   guard (hypothetical.effect == .permission &&
     hypothetical.activeStatus facts == .undetermined &&
-    hypothetical.conclusion facts == .error .undetermined &&
+    (match hypothetical.conclusion facts with | .error .undetermined => true | _ => false) &&
     (a.assessEligibility root event person .established facts).toOption.any (fun report =>
        report.status == .established && report.pending.isEmpty))
   -- Same-text forged modality does not validate as the selected source.
