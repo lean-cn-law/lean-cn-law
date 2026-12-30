@@ -1,0 +1,4 @@
+[
+  {"law_id": "cn_08_001", "article": "418", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.RecruitmentFavoritismCrime", "theorem": "CnLaw.Semantics.CriminalRecruitmentFavoritism.art418_elements_iff"},
+  {"law_id": "cn_08_001", "article": "418", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.RecruitmentFavoritismCrime", "theorem": "CnLaw.Semantics.CriminalRecruitmentFavoritism.art418_fixed_term_bounds_iff"}
+]
