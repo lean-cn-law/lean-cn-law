@@ -66,7 +66,7 @@ formalized_article article10
         | ADP "除" =>
             model exceptState : SourceOperation := .negation =>
               { explanation := "与「以外」共同排除依法国家所有的土地，未定仍未定。" }
-        | S  -- AI 层级原文：从句｜由法律规定属于国家所有的
+        | S .all  -- AI 层级原文：从句｜由法律规定属于国家所有的
           | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜由法律
             | ADP "由",
                 { explanation := "核对规定国家所有的法律和具体规定。", value := .term collectiveLand.exceptionProvision }
