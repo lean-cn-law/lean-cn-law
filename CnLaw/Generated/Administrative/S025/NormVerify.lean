@@ -5,6 +5,7 @@ import CnLaw.Semantics.Administrative.Sports.Events
 import CnLaw.Semantics.Administrative.Sports.Facilities
 import CnLaw.Semantics.Administrative.Sports.Participation
 import CnLaw.Semantics.Administrative.Sports.SchoolSafety
+import CnLaw.Semantics.Administrative.Sports.StudentAssessmentAndHealth
 import CnLawNational.N.Administrative.S025
 import CnLawNational.S.Administrative.S025
 
@@ -22,6 +23,14 @@ def NormSemanticsPilot.snapshot_cn_04_025 : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_04_025","2022-06-24",27,0,"1","学校应当将在校内开展的学生课外体育活动纳入教学计划，与体育课教学内容相衔接，保障学生在校期间每天参加不少于一小时体育锻炼。"],"owners":["CnLaw.Semantics.Administrative.Sports.Participation"],"spans":[[0,60]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_04_025","2022-06-24",27,0,"2","鼓励学校组建运动队、俱乐部等体育训练组织，开展多种形式的课余体育训练，有条件的可组建高水平运动队，培养竞技体育后备人才。"],"owners":["CnLaw.Semantics.Administrative.Sports.Participation"],"spans":[[0,59]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_025","2022-06-24",29,0,"1","国家将体育科目纳入初中、高中学业水平考试范围，建立符合学科特点的考核机制。"],"owners":["CnLaw.Semantics.Administrative.Sports.StudentAssessmentAndHealth"],"spans":[[0,36]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_025","2022-06-24",29,0,"2","病残等特殊体质学生的体育科目考核，应当充分考虑其身体状况。"],"owners":["CnLaw.Semantics.Administrative.Sports.StudentAssessmentAndHealth"],"spans":[[0,28]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_025","2022-06-24",30,0,"1","学校应当建立学生体质健康检查制度。"],"owners":["CnLaw.Semantics.Administrative.Sports.StudentAssessmentAndHealth"],"spans":[[0,16]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_025","2022-06-24",30,0,"1","教育、体育和卫生健康行政部门应当加强对学生体质的监测和评估。"],"owners":["CnLaw.Semantics.Administrative.Sports.StudentAssessmentAndHealth"],"spans":[[0,29]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_04_025","2022-06-24",32,0,"1","学校应当按照国家有关标准配置体育场地、设施和器材，并定期进行检查、维护，适时予以更新。"],"owners":["CnLaw.Semantics.Administrative.Sports.SchoolSafety"],"spans":[[0,42]],"unmappedClauses":[]}
 
@@ -391,4 +400,36 @@ def NormSemanticsPilot.snapshot_cn_04_025 : CnLawNormVerify.Snapshot :=
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Administrative.Sports.SchoolSafety.safetyClause
     CnLaw.Semantics.Administrative.Sports.SchoolSafety.safetyProjection
+    NormSemanticsPilot.snapshot_cn_04_025)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.Sports.StudentAssessmentAndHealth","key":["cn_04_025","2022-06-24",29,0,"1","国家将体育科目纳入初中、高中学业水平考试范围，建立符合学科特点的考核机制。","List CnLaw.Semantics.Administrative.Sports.StudentAssessmentAndHealth.HealthRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.Sports.StudentAssessmentAndHealth.examClause
+    CnLaw.Semantics.Administrative.Sports.StudentAssessmentAndHealth.examProjection
+    NormSemanticsPilot.snapshot_cn_04_025)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.Sports.StudentAssessmentAndHealth","key":["cn_04_025","2022-06-24",30,0,"1","教育、体育和卫生健康行政部门应当加强对学生体质的监测和评估。","List CnLaw.Semantics.Administrative.Sports.StudentAssessmentAndHealth.HealthRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.Sports.StudentAssessmentAndHealth.oversightClause
+    CnLaw.Semantics.Administrative.Sports.StudentAssessmentAndHealth.oversightProjection
+    NormSemanticsPilot.snapshot_cn_04_025)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.Sports.StudentAssessmentAndHealth","key":["cn_04_025","2022-06-24",29,0,"2","病残等特殊体质学生的体育科目考核，应当充分考虑其身体状况。","List CnLaw.Semantics.Administrative.Sports.StudentAssessmentAndHealth.HealthRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.Sports.StudentAssessmentAndHealth.individualClause
+    CnLaw.Semantics.Administrative.Sports.StudentAssessmentAndHealth.individualProjection
+    NormSemanticsPilot.snapshot_cn_04_025)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.Sports.StudentAssessmentAndHealth","key":["cn_04_025","2022-06-24",30,0,"1","学校应当建立学生体质健康检查制度。","List CnLaw.Semantics.Administrative.Sports.StudentAssessmentAndHealth.HealthRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.Sports.StudentAssessmentAndHealth.checkupClause
+    CnLaw.Semantics.Administrative.Sports.StudentAssessmentAndHealth.checkupProjection
     NormSemanticsPilot.snapshot_cn_04_025)
