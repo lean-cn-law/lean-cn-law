@@ -1148,7 +1148,7 @@ theorem resolveConditionGeometry_duplicate (geometry : List GornAddress × List 
     (observations : List (Lean.Name × Payload))
     (duplicate : ((observations.map Prod.fst).eraseDups.length == observations.length) = false) :
     resolveConditionGeometry geometry observations = none := by
-  simp [resolveConditionGeometry, duplicate]
+  simp [resolveConditionGeometry, duplicate, guard]
 
 /-- A missing actual source key cannot become an unknown observation. -/
 theorem resolveConditionGeometry_missing (geometry : List GornAddress × List ConditionOperandGeometry)

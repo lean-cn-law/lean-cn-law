@@ -790,7 +790,7 @@ private def institutionalEvidence (data : RelationClaims.EvidenceAt T) (relation
 relative clause on a recipient. A relative subject is its own nominal
 governor; its pronoun can only refer to the explicitly selected actor
 source. Unsupported or competing constraints fail closed. -/
-private def InstitutionalLink.relationship (link : InstitutionalLink s)
+private def InstitutionalLink.relationship [DecidableEq E] (link : InstitutionalLink s)
     (actor target : PreparedNominalMember s ObjectRef) (request : InstitutionalLinkCase T)
     (data : RelationClaims.EvidenceAt T) : Except Failure FactStatus := do
   unless actor.qualifiers.relative.isEmpty do throw .missingEvidence
