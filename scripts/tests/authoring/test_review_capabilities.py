@@ -6,7 +6,12 @@ import unittest
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
 from review_source_explanations import grammar_review_rows, checked_term_segments, declared_meaning_text
-from test_review_grammar_integration import fixture, checked_fixture_bundle
+# Sharded discovery imports authoring.test_review_capabilities; direct execution
+# has no package. Resolve the same sibling fixture in both modes.
+if __package__:
+    from .test_review_grammar_integration import fixture, checked_fixture_bundle
+else:
+    from test_review_grammar_integration import fixture, checked_fixture_bundle
 
 
 class ReviewCapabilities(unittest.TestCase):

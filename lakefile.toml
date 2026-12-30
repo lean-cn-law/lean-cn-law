@@ -40,4 +40,5 @@ name = "CnLawNormVerify"
 # Opt-in, deliberately not a dependency of CnLaw or the author grammar.
 [[lean_lib]]
 name = "CnLawTools"
-roots = ["CnLawTools.Constitution"]
+# Every tracked tool submodule is an explicit audit target; no umbrella source needed.
+globs = ["CnLawTools.+"]

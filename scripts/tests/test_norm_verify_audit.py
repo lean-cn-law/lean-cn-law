@@ -15,6 +15,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import tomllib
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -117,6 +118,16 @@ class FakeTreeMixin:
 
 
 class ScopeClassificationTests(unittest.TestCase, FakeTreeMixin):
+    def test_opt_in_tool_library_registers_all_audited_submodule_targets(self) -> None:
+        config = tomllib.loads((ROOT / "lakefile.toml").read_text(encoding="utf-8"))
+        tools = [lib for lib in config["lean_lib"] if lib["name"] == "CnLawTools"]
+        self.assertEqual(len(tools), 1)
+        self.assertEqual(tools[0].get("roots", ["CnLawTools"]), ["CnLawTools"])
+        # Lake's submodule glob exposes every tracked tool for individual
+        # audit builds without demanding a phantom CnLawTools.lean file.
+        self.assertEqual(tools[0].get("globs"), ["CnLawTools.+"])
+        self.assertNotIn("CnLawTools", config["defaultTargets"])
+
     def test_enumerated_advisories_do_not_exempt_unknown_tool_sources(self) -> None:
         self.assertEqual("advisory-programs", scope._classify_one(
             "scripts/verification/PrintArticleLayers.lean", False))
