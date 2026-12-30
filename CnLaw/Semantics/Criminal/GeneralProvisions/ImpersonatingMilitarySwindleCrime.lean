@@ -4,9 +4,16 @@ import CnLaw.Kernel.Organization
 /-!
 # 《中华人民共和国刑法》第三百七十二条：冒充军人招摇撞骗罪
 
-现行《中华人民共和国刑法》（`cn_08_001`，2023-12-29 修正，2024-03-01 施行）分则第六章第三百七十二条：
+现行《中华人民共和国刑法》（`cn_08_001`，2023-12-29 修正，2024-03-01 施行）分则第七章（危害国防利益罪）第三百七十二条：
 
 冒充军人招摇撞骗的，处三年以下有期徒刑、拘役、管制或者剥夺政治权利；情节严重的，处三年以上十年以下有期徒刑。
+
+同条既有模型见 `CnLaw/Semantics/Criminal/GeneralProvisions/NationalSecurityDefenseAndMilitaryDuty.lean`
+的 `art372ImpersonationModel`。联合定理 `art368_and_art372_tiers_iff` 在
+`data/semantic_coverage/criminal-national-security-defense-military-duty.json` 登记于第368条。
+既有模型用整句量刑带表示基本档 0–36 个月，含拘役、管制或单处剥夺政治权利，情节严重档为 36–120 个月。
+构成要件成立而情节严重未定时，既有模型给出基本档，本模块保留两档均未定。
+本模块单独核验有期徒刑，基本档下限为 6 个月，不把量刑带的 0 当作有期徒刑下限。
 
 本模块按「构成要件 → 法定刑档次 → 有期徒刑幅度」核验第372条：
 构成要件为“冒充军人 ∧ 招摇撞骗”；
