@@ -366,7 +366,6 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.SourcePredicateFrame.subjectBinding_none_of_plural
 #print axioms CnLaw.Syntax.SourcePredicateFrame.subjectBindings_of_unique
 -- CnLaw.Kernel.Syntax.Reference.Competition
-#print axioms CnLaw.Syntax.NodeCompetition.coverageComplete_sound
 #print axioms CnLaw.Syntax.NodeCompetition.coverage_certified_getElem
 #print axioms CnLaw.Syntax.NodeCompetition.coverage_certified_size
 -- CnLaw.Kernel.Syntax.Reference.CompetitionConditions

@@ -186,7 +186,7 @@ private def closedEnum (ty : Name) (ctors : List Name) :
 
 /-- Trusted module boundary only. Anonymous or projected terms cannot be
 evaluated as expressions. References still require the source registry. -/
-def moduleContext (cmd : Lean.Syntax) : Term.TermElabM (Closed.Context × NameMap Readings) := do
+def moduleContext (cmd : Lean.Syntax) : Term.TermElabM (Closed.Context × NameMap Readings × Array Direct.Term) := do
   let env ← getEnv
   let opts ← getOptions
   let ns ← getCurrNamespace
@@ -196,7 +196,10 @@ def moduleContext (cmd : Lean.Syntax) : Term.TermElabM (Closed.Context × NameMa
   let mut seen : NameSet := {}
   let mut extra : NameMap Objects.ObjectId := {}
   let mut rosters : NameMap Readings := {}
+  let mut requests := #[]
   for stx in cmd.topDown do
+    if let `(Lean.Parser.Term.structInstField| $n:ident := $v:term) := stx then
+      if n.getId == `interpretations && !v.raw.isIdent then requests := requests.push v
     unless stx.isIdent do continue
     let id := stx.getId
     if seen.contains id then continue
@@ -223,7 +226,7 @@ def moduleContext (cmd : Lean.Syntax) : Term.TermElabM (Closed.Context × NameMa
       | none => Closed.constant k resolved
     | _ => []
   let enumerated := fun n ctor => (knownEnums.find? n).bind (·.find? ctor)
-  return (⟨resolve,symbols,enumerated⟩,rosters)
+  return (⟨resolve,symbols,enumerated⟩,rosters,requests)
 
 /-- Hand-declared boolean domains in synthetic fixtures still use their
 own registered order. No edition ordering is inferred from a spelling. -/
@@ -239,6 +242,59 @@ def finiteDomain (ordinals : Expr) : MetaM (Nat × (Name → Option Nat)) := do
       table := table.insert (Name.mkSimple n.getString!) (← literalNat o.appArg!)
   return (size,fun n => table.find? n)
 
+/-- Only a registered lookup can supply an interval. Suffixes stop at the
+first gap. Explicit ranges must be contiguous and completely evidenced. -/
+private def registeredWindow? {E T : Type} [DecidableEq E] [Hashable E]
+    [DecidableEq T] [LT T] [DecidableRel ((· < ·) : T → T → Prop)]
+    (lookup : Edition.PreparedWindowLookup E T) (first : Nat) (last : Option Nat) :
+    Option RecordedWindow := do
+  let rows := lookup.family.registered
+  let start ← rows[first]?
+  let editions ← match last with
+    | none => pure (lookup.recordedFrom start.1)
+    | some stop => do
+      guard (first ≤ stop && stop < rows.length)
+      pure (((rows.drop first).take (stop - first + 1)).map Prod.fst)
+  let window ← lookup.retainedWindow? editions
+  lookup.clock.recordedWindow? window
+
+private def registeredReference? {E T : Type} [DecidableEq E] [Hashable E]
+    (lookup : Edition.PreparedWindowLookup E T) (index : Nat) : Option Edition.Reference := do
+  let row ← lookup.family.registered[index]?
+  lookup.referenceFor? row.1
+
+private def literalReference (e : Expr) : MetaM Edition.Reference := do
+  let fields ← fieldsOf e ``Edition.Reference.mk 2
+  return ⟨← literalString fields[0]!, ← literalString fields[1]!⟩
+
+private def readWindow (lookup : Expr) (first : Nat) (last : Option Nat) : MetaM RecordedWindow := do
+  let e ← mkAppM ``registeredWindow? #[lookup, toExpr first, toExpr last]
+  let some w ← literalOption literalWindow e | throwError "missing contiguous source evidence"
+  unless ← isDefEq e (toExpr (some w)) do throwError "source interval changed during projection"
+  return w
+
+private def bindInline (prepared : Name) (domain : Direct.Domain) (requests : Array Direct.Term) :
+    MetaM Direct.Domain := do
+  let lookup := mkConst prepared
+  let specs ← match Direct.inlineReadingSpecs domain requests with
+    | .ok result => pure result
+    | .error msg => throwError "{msg}"
+  let mut table := domain.inlineAt
+  for (pos,spec) in specs do
+    if table.contains pos then throwError "duplicate interpretation source position"
+    let w ← readWindow lookup spec.window.first spec.window.last
+    let context ← spec.context.mapM fun c => do
+      let ref ← mkAppM ``registeredReference? #[lookup, toExpr c.edition]
+      let some r ← literalOption literalReference ref | throwError "unregistered context"
+      unless ← isDefEq ref (toExpr (some r)) do throwError "context reference changed during projection"
+      return (r, ← readWindow lookup c.edition (some c.edition))
+    match spec.materialize domain.instrument
+        (fun req => if req = spec.window then some w else none)
+        (fun i => if spec.context.map (·.edition) == some i then context else none) with
+    | .error message => throwError "{message}"
+    | .ok roster => table := table.insert pos roster
+  return {domain with inlineAt := table}
+
 /-- Official declaration projection. Only pre-existing registered domain
 constants and the compiler's own literals reach the Lean kernel. -/
 def articleData (stx : Lean.Syntax) : Term.TermElabM (Artifact.ArticleData × Expr) := do
@@ -246,18 +302,19 @@ def articleData (stx : Lean.Syntax) : Term.TermElabM (Artifact.ArticleData × Ex
   let ordName ← resolveGlobalConstNoOverload id.raw
   let ordinals := mkConst ordName
   let ns ← getCurrNamespace
-  let (symbols,readings) ← moduleContext stx
+  let (symbols,readings,requests) ← moduleContext stx
   let domain ← match (CnLaw.Edition.sourceAliasIndex.getState (← getEnv)).find? ordName with
     | some entries =>
       let aliases := entries.spellings.foldl (fun (m : NameMap Nat) p => m.insert p.1 p.2) {}
-      let d : Direct.Domain := ⟨entries.instrument,entries.size,(fun n => aliases.find? n),symbols,readings⟩
-      pure d
+      let d : Direct.Domain := ⟨entries.instrument,entries.size,(fun n => aliases.find? n),symbols,readings,{}⟩
+      if requests.isEmpty then pure d else bindInline entries.prepared d requests
     | none =>
+      unless requests.isEmpty do throwErrorAt stx "inline interpretations require registered evidence"
       let (size,ordinal) ← finiteDomain ordinals
       let prepared := mkIdentFrom stx[1] (Name.mkSimple "articlePreparedWindows")
       let law ← Term.elabTerm (← `(($prepared).family.instrument)) (some (mkConst ``String))
       let .lit (.strVal inst) ← whnf law | throwError "unresolved instrument"
-      let d : Direct.Domain := ⟨inst,size,ordinal,symbols,readings⟩
+      let d : Direct.Domain := ⟨inst,size,ordinal,symbols,readings,{}⟩
       pure d
   let data ← match Direct.article domain stx ns with
     | .error e => throwErrorAt stx "{e}"

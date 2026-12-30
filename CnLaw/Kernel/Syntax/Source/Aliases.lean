@@ -9,6 +9,7 @@ structure SourceAliases where
   instrument : String
   size : Nat
   spellings : Array (Name × Nat)
+  prepared : Name
 
 private def indexAliases (m : NameMap SourceAliases) (e : Name × SourceAliases) :=
   m.insert e.1 e.2

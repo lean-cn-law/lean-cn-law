@@ -68,26 +68,6 @@ theorem coverage_certified_getElem (candidates : Array (Candidate Facts Instant 
     (min cert.left.val cert.right.val, max cert.left.val cert.right.val)) (xs := certificates) (i := i) bound
 
 
-/-- Checked completeness of the actual certified-pair projection. The
-proof does not inspect or normalize the evidence payload of a certificate. -/
-def coverageComplete (candidates : Array (Candidate Facts Instant Answer))
-    (certificates : Array (Certificate candidates)) : Bool :=
-  let pairs := (coverage candidates certificates).certified.toList
-  (List.finRange candidates.size).all fun i =>
-    (List.finRange candidates.size).all fun j =>
-      if i < j then decide ((i.val,j.val) ∈ pairs) else true
-
-theorem coverageComplete_sound (candidates : Array (Candidate Facts Instant Answer))
-    (certificates : Array (Certificate candidates))
-    (checked : coverageComplete candidates certificates = true) :
-    ∀ i j : Fin candidates.size, i < j →
-      (i.val,j.val) ∈ (coverage candidates certificates).certified.toList := by
-  intro i j lt
-  unfold coverageComplete at checked
-  have left := List.all_eq_true.mp checked i (List.mem_finRange i)
-  have right := List.all_eq_true.mp left j (List.mem_finRange j)
-  exact of_decide_eq_true (by simpa only [if_pos lt] using right)
-
 /-- AI: Enumerate each unordered pair once, including non-adjacent interpretations. -/
 def missingPairs (record : Coverage) : Array (Lean.Name × Lean.Name) := Id.run do
   let certified : Std.HashSet (Nat × Nat) := record.certified.foldl (fun s pair => s.insert pair) {}

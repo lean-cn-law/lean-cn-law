@@ -8,6 +8,11 @@ open CnLaw.Semantics.Constitution.GeneralPrinciple
 namespace SystemReadings
 open CnLaw.Syntax.Static CnLaw.Syntax.NodeCompetition CnLaw.TemporalValidity
 
+/-- Dependent certificate indices come from the actual compiled source row.
+No duplicated programs, intervals or fallback when the declaration is absent. -/
+private def certificateInput : Readings :=
+  (article1.proofReadings? `fundamentalSystem `socialismInterpretations).get (by decide)
+
 abbrev Query (t : Type) := ObjectClassificationQuery t ObjectId ObjectId ObjectId ObjectId
   (ContextualClassification ObjectId)
 
@@ -33,7 +38,7 @@ def qualifiedReading (window : RecordedWindow) : DatedInterpretation Query :=
 
 def candidates (source : LawSource.SourceText) (t : Type) :
     Array (Candidate (Query t) t Bool) :=
-  socialismReadings.candidates (some source) t
+  certificateInput.candidates (some source) t
 
 private def comparisonClock : EditionClock Bool :=
   { legalDay := fun t => if t then 20180311 else 20180310 }
@@ -49,10 +54,9 @@ def comparisons {db : Registry Edition} {key : ProvisionId} {selected : Selected
     (origin : Cursor selected) (meaning nature : ConceptReading) (source : LawSource.SourceText)
     (meaningValid : comparisonSourceValid db meaning.source true = true)
     (natureValid : comparisonSourceValid db nature.source true = true) :
-    Comparisons origin socialismReadings (some source) Bool := by
-  let window := socialismReadings.window
-  let context : RequiredEditionContext := ⟨source, RecordedWindow.fromDay
-    (articlePreparedWindows.retainedWindow [.amended2018])⟩
+    Comparisons origin certificateInput (some source) Bool := by
+  let window := certificateInput.window
+  let context : RequiredEditionContext := ⟨source, (certificateInput.context.get (by decide)).window⟩
   have active : ∀ now, window.inForceAt comparisonClock now := by intro now; cases now <;> rfl
   have dated : context.window.inForceAt comparisonClock true := by rfl
   let current : ObjectId := ⟨"synthetic-current"⟩
@@ -122,12 +126,12 @@ def comparisons {db : Registry Edition} {key : ProvisionId} {selected : Selected
   -- Each row records only independently proved answers for the same
   -- query and instant; the generic kernel enumerates and certifies pairs.
   -- The unknown-regime row deliberately provides no refinement judgment.
-  have exactKeys := socialismReadings.candidates_keys_of_context source Bool (by decide)
-  let generalIndex := candidateIndexOfKeys (candidates source Bool) socialismReadings.keys exactKeys
+  have exactKeys := certificateInput.candidates_keys_of_context source Bool (by decide)
+  let generalIndex := candidateIndexOfKeys (candidates source Bool) certificateInput.keys exactKeys
     `article1SocialismGeneral (by decide)
-  let dateIndex := candidateIndexOfKeys (candidates source Bool) socialismReadings.keys exactKeys
+  let dateIndex := candidateIndexOfKeys (candidates source Bool) certificateInput.keys exactKeys
     `article1SocialismAtDate (by decide)
-  let firstIndex := candidateIndexOfKeys (candidates source Bool) socialismReadings.keys exactKeys
+  let firstIndex := candidateIndexOfKeys (candidates source Bool) certificateInput.keys exactKeys
     `article1SocialismFromFirst (by decide)
   let samples : List (CertifiedCase (candidates source Bool)) :=
     [⟨query none true,true,
@@ -141,29 +145,23 @@ def comparisons {db : Registry Edition} {key : ProvisionId} {selected : Selected
        ⟨firstIndex,true,active true,fromFirst true⟩]⟩]
   -- Reduce the projection at its exact local candidate type before transporting
   -- the result to the canonical roster. This erases case facts and proof payloads.
-  have complete : projectedCaseCoverage socialismReadings.keys.length
+  have complete : projectedCaseCoverage certificateInput.keys.length
       (samples.map (CertifiedCase.indexAnswers (candidates := candidates source Bool))) = true := by
     dsimp only [samples, List.map, CertifiedCase.indexAnswers,
       generalIndex, dateIndex, firstIndex, candidateIndexOfKeys]
     decide
-  exact Comparisons.fromProjectedCases (origin := origin) (roster := socialismReadings) (context := some source)
+  exact Comparisons.fromCertifiedCases (origin := origin) (roster := certificateInput) (context := some source)
     (by decide) exactKeys samples complete
 
 
 def checkedComparisons {db : Registry Edition} {key : ProvisionId} {selected : Selected db key}
     (origin : Cursor selected) (meaning nature : ConceptReading) (source : LawSource.SourceText) :
-    Except Failure (Comparisons origin socialismReadings (some source) Bool) := do
+    Except Failure (Comparisons origin certificateInput (some source) Bool) := do
   if hm : comparisonSourceValid db meaning.source true = true then
     if hn : comparisonSourceValid db nature.source true = true then
       return comparisons origin meaning nature source hm hn
     else throw .wrongSource
   else throw .wrongSource
-
-private def commonWindow : ProvisionWindow :=
-  articlePreparedWindows.retainedWindow (articlePreparedWindows.recordedFrom .enacted1982)
-
-private def featureWindow : RecordedWindow :=
-  RecordedWindow.fromDay (articlePreparedWindows.retainedWindow [.amended2018])
 
 /-- The comparison witnesses use the registered 2018 context. No later
 sentence is looked up while interpreting the earlier text. -/
@@ -189,8 +187,11 @@ def certifyAt2018 (db : Registry Edition) : Except Failure Unit := do
   let nature : ConceptReading :=
     { source := first.target.record.site.source, methods := [.literal],
       conclusion := "国家性质", scopeNote := "第一款的独立限定" }
-  let context : RequiredEditionContext := ⟨leadership.record.site.source, featureWindow⟩
-  let proof ← checkedComparisons term.cursor meaning nature context.source
+  let (declaring,readings) ← term.cursor.readingDeclaration
+  unless declaring.id == term.id && decide (readings = certificateInput) do throw .wrongSource
+  let some context ← readings.contextSource declaring .amended2018 | throw .missingEvidence
+  unless decide (context = leadership.record.site.source) do throw .wrongSource
+  let proof ← checkedComparisons declaring meaning nature context
   let contest ← proof.bind .amended2018
   let ban ← select db (article1.key `prohibitUndermine) atDate
   let inherited ← query ban `prohibitUndermine.systemReading

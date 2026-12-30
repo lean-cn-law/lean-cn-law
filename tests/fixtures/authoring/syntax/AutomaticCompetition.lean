@@ -136,26 +136,25 @@ private def proofRows (w : RecordedWindow) (r : Bool) (samples : List (Case × D
   searchCertifiedCases (candidates := roster w r)
     (samples.map fun (facts,day) => provedCase w r facts day)
 
-private def proofComplete (w : RecordedWindow) (r : Bool) (samples : List (Case × Day)) :=
-  coverageComplete (roster w r) (proofRows w r samples)
+-- Compare the cheap projected check with the actual certified pairs on
+-- every positive and negative control, rather than accepting one over the other.
+private def proofCoverage (w : RecordedWindow) (r : Bool) (samples : List (Case × Day)) :=
+  let cases := samples.map fun (facts,day) => provedCase w r facts day
+  ((missingPairs (coverage (roster w r) (proofRows w r samples))).isEmpty,
+    projectedCaseCoverage (roster w r).size (cases.map CertifiedCase.indexAnswers))
 
 -- Reuse exact same time, admissibility and three-valued condition test cases.
-#guard proofComplete overlapping false [(pTrueQFalse,3)]
-#guard proofComplete overlapping false [(pTrueQFalse,9)]
-#guard !(proofComplete overlapping false [(pTrueQFalse,1),(pTrueQFalse,10)])
-#guard !(proofComplete disjoint false [(pTrueQFalse,1),(pTrueQFalse,10)])
-#guard !(proofComplete overlapping false [(pTrueQUnknown,3),(pFalseQUnknown,3),(pTrueQTrue,3)])
-#guard !(proofComplete overlapping false [(notAdmitted,3)])
-#guard !(proofComplete overlapping true [(pTrueQFalse,3),(pTrueQTrue,3)])
-#guard proofComplete overlapping false [(pTrueQUnknown,3),(pTrueQFalse,0),(pTrueQFalse,3)]
+#guard proofCoverage overlapping false [(pTrueQFalse,3)] == (true,true)
+#guard proofCoverage overlapping false [(pTrueQFalse,9)] == (true,true)
+#guard proofCoverage overlapping false [(pTrueQFalse,1),(pTrueQFalse,10)] == (false,false)
+#guard proofCoverage disjoint false [(pTrueQFalse,1),(pTrueQFalse,10)] == (false,false)
+#guard proofCoverage overlapping false [(pTrueQUnknown,3),(pFalseQUnknown,3),(pTrueQTrue,3)] == (false,false)
+#guard proofCoverage overlapping false [(notAdmitted,3)] == (false,false)
+#guard proofCoverage overlapping true [(pTrueQFalse,3),(pTrueQTrue,3)] == (false,false)
+#guard proofCoverage overlapping false [(pTrueQUnknown,3),(pTrueQFalse,0),(pTrueQFalse,3)] == (true,true)
 -- Two copies of the same valid case must not produce duplicate certificates.
 #guard (coverage (roster overlapping false)
   (proofRows overlapping false [(pTrueQFalse,3),(pTrueQFalse,3)])).certified == #[(0,1)]
-example : ∀ i j : Fin (roster overlapping false).size, i < j →
-    (i.val,j.val) ∈ (coverage (roster overlapping false)
-      (proofRows overlapping false [(pTrueQFalse,3)])).certified.toList :=
-  coverageComplete_sound _ _ (by decide +kernel)
-
 -- The small projected check must imply exactly the existing typed coverage.
 example : ∀ i j : Fin (roster overlapping false).size, i < j →
     (i.val,j.val) ∈ (coverage (roster overlapping false)

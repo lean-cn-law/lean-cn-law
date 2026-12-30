@@ -13,15 +13,74 @@ open Lean CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects
 
 private def domain := Edition.EditionOrdinals.from [false,true]
 
+
+-- A closed parser-only fixture. The trusted host supplies exactly the
+-- synthetic fixture's registered windows; it never elaborates note terms.
+local elab "inline_reading_checks% " note:term : term => do
+  let (symbols,readings,_) ← Lower.moduleContext note.raw
+  let ord ← Lean.Elab.Term.elabTerm (← `(domain)) none
+  let (size,ordinal) ← Lower.finiteDomain ord
+  let d : Direct.Domain := ⟨"fixture",size,ordinal,symbols,readings,{}⟩
+  let result : Array Bool := match Direct.inlineReadingsSpec d note with
+  | .error _ => #[false,false,false,false]
+  | .ok spec =>
+    let common : CnLaw.TemporalValidity.RecordedWindow := .fromDay ⟨.corpus "fixture",1,none⟩
+    let context : CnLaw.TemporalValidity.RecordedWindow := .fromDay ⟨.corpus "fixture",2,none⟩
+    let window := fun (request : Direct.ReadingWindowRequest) =>
+      if request.first == 0 && request.last.isNone then some common else none
+    let edition := fun (index : Nat) =>
+      if index == 1 then some ((⟨"fixture","new"⟩ : Edition.Reference),context) else none
+    let wrongEdition := fun (_ : Nat) => some ((⟨"other","new"⟩ : Edition.Reference),context)
+    #[(spec.materialize "fixture" window edition).isOk,
+      (spec.materialize "fixture" (fun _ => none) edition).isOk,
+      (spec.materialize "fixture" window (fun _ => none)).isOk,
+      (spec.materialize "fixture" window wrongEdition).isOk]
+  return toExpr result
+
+#guard (inline_reading_checks% {
+  alternatives := [
+    { key := `general, program := .classification ⟨`term, ⟨"class"⟩⟩ },
+    { key := `qualified, program := .refinement ⟨`term, ⟨"class"⟩⟩ ⟨`qualification, ⟨"kind"⟩⟩ },
+    { key := `dated, program := .designation ⟨`owner, ⟨"owner"⟩⟩ ⟨"designated"⟩
+        [⟨`term, ⟨"class"⟩⟩,⟨`qualification, ⟨"kind"⟩⟩] }],
+  preferred := some `qualified, window := .retainedFrom false,
+  context := some { term := `contextTerm, edition := true }
+}) == #[true,false,false,false]
+
+-- Repeat identity, unknown edition, or unrecognized author code all fail
+-- closed rather than acquiring a reading or default source by accident.
+#guard (inline_reading_checks% {
+  alternatives := [
+    { key := `general, program := .classification ⟨`term, ⟨"class"⟩⟩ },
+    { key := `general, program := .classification ⟨`other, ⟨"other"⟩⟩ }],
+  preferred := some `general, window := .retainedFrom false
+}) == #[false,false,false,false]
+#guard (inline_reading_checks% {
+  alternatives := [
+    { key := `a, program := .classification ⟨`term, ⟨"class"⟩⟩ },
+    { key := `b, program := .classification ⟨`other, ⟨"other"⟩⟩ }],
+  window := .retainedFrom .notRegistered
+}) == #[false,false,false,false]
+#guard (inline_reading_checks% {
+  alternatives := (by exact []),
+  window := .retainedFrom false
+}) == #[false,false,false,false]
+#guard (inline_reading_checks% {
+  alternatives := [
+    { key := `a, program := .classification ⟨`term, ⟨"class"⟩⟩ },
+    { key := `b, program := .designation ⟨`owner, ⟨"owner"⟩⟩ ⟨"uses"⟩ [⟨`term, ⟨"class"⟩⟩] }],
+  window := .retainedFrom false
+}) == #[false,false,false,false]
+
 local elab "inspect_rows% " item:articleSentenceSpec : term => do
   let s := item.raw
   unless s.isOfKind `CnLaw.Syntax.articleSourceAddressInForce do throwErrorAt s "expected sentence"
   let owner := s[2].getId
   let aliases := if s[7].getArgs.isEmpty then #[] else #[owner ++ s[7][1].getId]
-  let (symbols,readings) ← Lower.moduleContext s
+  let (symbols,readings,_) ← Lower.moduleContext s
   let ord ← Lean.Elab.Term.elabTerm (← `(domain)) none
   let (size,ordinal) ← Lower.finiteDomain ord
-  let d : Direct.Domain := ⟨"fixture",size,ordinal,symbols,readings⟩
+  let d : Direct.Domain := ⟨"fixture",size,ordinal,symbols,readings,{}⟩
   match Direct.program d owner { names := aliases } (s[8].getArgs.map (fun c => ⟨c⟩)) with
   | .ok rows => return toExpr rows
   | .error msg => throwErrorAt s "{msg}"

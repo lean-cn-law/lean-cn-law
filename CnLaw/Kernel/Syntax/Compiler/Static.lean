@@ -15,6 +15,7 @@ structure Domain where
   ordinal : Name → Option Nat
   symbols : Closed.Context
   readings : NameMap Readings := {}
+  inlineAt : Std.HashMap Nat Readings := {}
 
 private def bad {α : Type} (stx : Lean.Syntax) (msg : String) : Result α :=
   .error s!"at byte {stx.getPos?.map (·.byteIdx)}: {msg}"
@@ -62,6 +63,135 @@ private def optName (s : Term) : Result (Option Name) := do
 private def items {α : Type} (read : Term → Result α) (s : Term) : Result (List α) := do
   let `([$vs:term,*]) := s | bad s "expected closed list"
   vs.getElems.toList.mapM read
+
+
+/-- A closed request for an actual registered time range. An absent last
+ordinal means the registered contiguous suffix, not an invented future date. -/
+structure ReadingWindowRequest where
+  first : Nat
+  last : Option Nat
+  deriving DecidableEq
+
+structure InlineReadingContext where
+  term : Name
+  edition : Nat
+  deriving DecidableEq
+
+/-- Only author data. These requests do not purport to be legally effective
+until the trusted edition lookup supplies the exact registered windows. -/
+structure InlineReadingsSpec where
+  alternatives : List ReadingAlternative
+  preferred : Option Name
+  window : ReadingWindowRequest
+  context : Option InlineReadingContext
+  deriving DecidableEq
+
+private def literalReadingObject (s : Term) : Result ReadingObjectSpec := do
+  let `(⟨$name:term, ⟨$identity:str⟩⟩) := s | bad s "expected a literal term and object identity"
+  return ⟨← nameLit name, Objects.ObjectId.ofString identity.getString⟩
+
+private def literalReadingProgram (s : Term) : Result ClassificationReadingSpec := do
+  match s with
+  | `(.classification $concept:term) => return .classification (← literalReadingObject concept)
+  | `(.refinement $concept:term $qualification:term) =>
+    return .refinement (← literalReadingObject concept) (← literalReadingObject qualification)
+  | `(.designation $subject:term ⟨$property:str⟩ $concepts:term) =>
+    return .designation (← literalReadingObject subject) (Objects.ObjectId.ofString property.getString)
+      (← items literalReadingObject concepts)
+  | _ => bad s "expected a closed reading program"
+
+private def literalReadingAlternative (s : Term) : Result ReadingAlternative := do
+  let `({ $fields:structInstField,* }) := s | bad s "expected a reading record"
+  let mut seen : NameSet := {}
+  let mut key : Option Name := none
+  let mut program : Option ClassificationReadingSpec := none
+  for field in fields.getElems do
+    let `(Lean.Parser.Term.structInstField| $n:ident := $v:term) := field | bad field "invalid reading field"
+    if seen.contains n.getId then bad n "duplicate reading field"
+    seen := seen.insert n.getId
+    match n.getId with
+    | `key => key := some (← nameLit v)
+    | `program => program := some (← literalReadingProgram v)
+    | _ => bad n "unknown reading field"
+  let some k := key | bad s "missing reading key"
+  let some p := program | bad s "missing reading program"
+  return ⟨k,p⟩
+
+private def readingWindowRequest (d : Domain) (s : Term) : Result ReadingWindowRequest := do
+  match s with
+  | `(.retainedFrom $first:term) => return ⟨← ord d first,none⟩
+  | `(.retainedThrough $first:term $last:term) =>
+    let lo ← ord d first
+    let hi ← ord d last
+    unless lo ≤ hi do bad s "invalid reading window order"
+    return ⟨lo,some hi⟩
+  | _ => bad s "expected a registered reading window"
+
+private def inlineReadingContext (d : Domain) (s : Term) : Result (Option InlineReadingContext) := do
+  match s with
+  | `(none) => return none
+  | `(some { $fields:structInstField,* }) =>
+    let mut seen : NameSet := {}
+    let mut term : Option Name := none
+    let mut edition : Option Nat := none
+    for field in fields.getElems do
+      let `(Lean.Parser.Term.structInstField| $n:ident := $v:term) := field | bad field "invalid context field"
+      if seen.contains n.getId then bad n "duplicate context field"
+      seen := seen.insert n.getId
+      match n.getId with
+      | `term => term := some (← nameLit v)
+      | `edition => edition := some (← ord d v)
+      | _ => bad n "unknown context field"
+    let some t := term | bad s "missing context term"
+    let some e := edition | bad s "missing context edition"
+    return some ⟨t,e⟩
+  | _ => bad s "expected an optional registered context"
+
+def inlineReadingsSpec (d : Domain) (s : Term) : Result InlineReadingsSpec := do
+  let `({ $fields:structInstField,* }) := s | bad s "expected inline readings"
+  let mut seen : NameSet := {}
+  let mut alternatives : Option (List ReadingAlternative) := none
+  let mut preferred : Option Name := none
+  let mut window : Option ReadingWindowRequest := none
+  let mut context : Option InlineReadingContext := none
+  for field in fields.getElems do
+    let `(Lean.Parser.Term.structInstField| $n:ident := $v:term) := field | bad field "invalid readings field"
+    if seen.contains n.getId then bad n "duplicate readings field"
+    seen := seen.insert n.getId
+    match n.getId with
+    | `alternatives => alternatives := some (← items literalReadingAlternative v)
+    | `preferred => preferred ← optName v
+    | `window => window := some (← readingWindowRequest d v)
+    | `context => context ← inlineReadingContext d v
+    | _ => bad n "unknown readings field"
+  let some alts := alternatives | bad s "missing alternatives"
+  let some range := window | bad s "missing reading window"
+  return ⟨alts,preferred,range,context⟩
+
+/-- Parse the closed requests collected during the existing module walk.
+The position is compiler-local and never enters the article or its wire. -/
+def inlineReadingSpecs (d : Domain) (requests : Array Term) :
+    Result (Array (Nat × InlineReadingsSpec)) :=
+  requests.mapM fun v => do
+    let some pos := v.raw.getPos? | bad v "missing interpretation source position"
+    return (pos.byteIdx, ← inlineReadingsSpec d v)
+
+/-- The two lookup functions are supplied by the registered edition domain,
+never by an authored expression. A context receives its own selected
+reference and exact singleton window. The result is the existing Readings
+value attached to the source node, not a parallel form of interpretation. -/
+def InlineReadingsSpec.materialize (spec : InlineReadingsSpec) (instrument : String)
+    (readingWindow : ReadingWindowRequest → Option CnLaw.TemporalValidity.RecordedWindow)
+    (editionContext : Nat → Option (CnLaw.Edition.Reference × CnLaw.TemporalValidity.RecordedWindow)) :
+    Result Readings := do
+  let some window := readingWindow spec.window | throw "unverified reading window"
+  let context ← spec.context.mapM fun request => do
+    let some (ref,window) := editionContext request.edition | throw "unverified reading context"
+    unless ref.instrument == instrument do throw "reading context instrument mismatch"
+    pure (⟨request.term,ref,window⟩ : ReadingContextSpec)
+  let result : Readings := ⟨spec.alternatives,spec.preferred,window,context⟩
+  unless result.valid do throw "invalid source readings"
+  return result
 
 private def localCandidate (s : Term) : Result LocalSyntaxCandidate := do
   let `({ $fs:structInstField,* }) := s | bad s "expected attachment record"
@@ -215,9 +345,14 @@ private def annotations (domain : Domain) (owner : Name) (f : Fields) (note : Te
       let target := if target.getId.isAtomic then owner ++ target.getId else target.getId
       result := { result with references := result.references.push (.inherited target) }
     | `interpretations =>
-      let `($n:ident) := v | bad v "expected reading declaration"
-      let some roster := domain.readings.find? n.getId | bad n "unknown interpretation"
-      unless roster.valid do bad n "invalid readings"
+      let roster ← if v.raw.isIdent then do
+          let some r := domain.readings.find? v.raw.getId | bad v "unknown interpretation"
+          pure r
+        else do
+          let some pos := v.raw.getPos? | bad v "missing interpretation source position"
+          let some r := domain.inlineAt[pos.byteIdx]? | bad v "unverified inline reading"
+          pure r
+      unless roster.valid do bad v "invalid readings"
       result := { result with references := result.references.push (.alternatives roster) }
     | `referentReadings => result := {result with readings := ← items alternative v}
     | `scopeFacets => result := {result with facets := ← items qualifier v}

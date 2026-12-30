@@ -9,7 +9,7 @@ variable {E F T A : Type} {db : Registry E} {key : ProvisionId} {s : Selected db
 
 /-- Walk strictly down the selected tree. A clause cannot acquire the
 interpretation of an identically spelled sibling, or override its source. -/
-def Cursor.readingAnchor (c : Cursor s) : Except Failure (Cursor s) := do
+def Cursor.readingDeclaration (c : Cursor s) : Except Failure (Cursor s × Readings) := do
   let mut current := c
   for _ in [:c.id - c.node.start + 1] do
     let refs := current.node.row.grammar.references
@@ -22,7 +22,7 @@ def Cursor.readingAnchor (c : Cursor s) : Except Failure (Cursor s) := do
     match parents, localChoices with
     | [], [choices] =>
       unless choices.valid do throw .conflict
-      return current
+      return (current,choices)
     | [name], [] =>
       let hit ← query s name
       if hit.id < current.node.start || hit.id >= current.id then throw .wrongSource
@@ -30,6 +30,25 @@ def Cursor.readingAnchor (c : Cursor s) : Except Failure (Cursor s) := do
     | [], [] => throw .missingField
     | _, _ => throw .conflict
   throw .invalidTree
+
+def Cursor.readingAnchor (c : Cursor s) : Except Failure (Cursor s) :=
+  Prod.fst <$> c.readingDeclaration
+
+/-- Closed input for the proof checker only. Never selects a legal edition.
+Ambiguous, variant or inherited declarations require a selected cursor.
+Comparisons.bind checks the result against the actual selected anchor. -/
+def Article.proofReadings? (a : Article E Label Bindings) (owner field : Lean.Name) :
+    Option Readings := do
+  let [sentence] := a.sentences.filter (·.owner == owner) | none
+  let [row] := sentence.rows.filter (fun item => item.row.names.contains (owner ++ field)) | none
+  guard (row.labels.isEmpty && !row.requireLabel)
+  guard (!row.row.grammar.references.any fun link => match link with
+    | .inherited _ => true
+    | _ => false)
+  let [declared] := row.row.grammar.references.filterMap
+    (fun link => match link with | .alternatives r => some r | _ => none) | none
+  guard declared.valid
+  return declared
 
 /-- Use the actual interpretation, including its required context, for
 both the comparison and arbitrary later facts. -/
@@ -157,23 +176,10 @@ def Comparisons.fromSearch {origin : Cursor s} {roster : Readings}
     (candidates := roster.candidates context T) samples decision,complete⟩
 
 
-/-- The same source-bound comparison bundle, built from partial proved cases
-rather than caller-enumerated pairs. The computed coverage must be complete;
-no failed search or missing known answer establishes a legal conclusion. -/
+/-- Build the source-bound comparison bundle from partial proved cases and
+source-independent coverage of the exact ordered roster. Missing evidence
+cannot establish a legal conclusion. -/
 def Comparisons.fromCertifiedCases {origin : Cursor s} {roster : Readings}
-    {context : Option LawSource.SourceText}
-    (valid : roster.valid = true)
-    (exactKeys : ((roster.candidates context T).map (·.key)).toList = roster.keys)
-    (cases : List (NodeCompetition.CertifiedCase (roster.candidates context T)))
-    (complete : NodeCompetition.coverageComplete (roster.candidates context T)
-      (NodeCompetition.searchCertifiedCases cases) = true) :
-    Comparisons origin roster context T :=
-  ⟨valid,exactKeys,NodeCompetition.searchCertifiedCases cases,
-    NodeCompetition.coverageComplete_sound _ _ complete⟩
-
-/-- The same constructor with a source-independent coverage proof over the
-exact ordered roster and the actual proved cases. -/
-def Comparisons.fromProjectedCases {origin : Cursor s} {roster : Readings}
     {context : Option LawSource.SourceText}
     (valid : roster.valid = true)
     (exactKeys : ((roster.candidates context T).map (·.key)).toList = roster.keys)

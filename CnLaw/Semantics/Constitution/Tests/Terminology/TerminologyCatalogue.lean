@@ -169,6 +169,17 @@ private def checkCatalogue : Option Bool := do
 
 #guard checkCatalogue == some true
 
+-- A proof-only roster must reject an actual node bearing both local and
+-- inherited readings. The selected-cursor runtime already rejects this conflict.
+#guard
+  let conflicting := {article1 with sentences := article1.sentences.map fun (sentence : Sentence Label Bindings) =>
+    { sentence with rows := sentence.rows.map fun (timed : TimedRow Label Bindings) =>
+      if timed.row.names.contains `fundamentalSystem.socialismInterpretations then
+        { timed with row := { timed.row with grammar := { timed.row.grammar with
+          references := timed.row.grammar.references ++ [Link.inherited `stateNature.socialismTerm] } } }
+      else timed } }
+  (conflicting.proofReadings? `fundamentalSystem `socialismInterpretations).isNone
+
 example (q : SystemReadings.Query Int) (context : RequiredEditionContext)
     (general : SystemReadings.generalReading.judgesObjectAt q true)
     (limited : (SystemReadings.datedReading context).judgesObjectAt q false) :

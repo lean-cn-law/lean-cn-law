@@ -84,7 +84,7 @@ private def sourcePrecision (p : Ident) : MacroM (TSyntax `term) := do
 
 /-- AI: Declare quoted version keys in groups; an underscore keeps commencement unknown. -/
 private def expandFamily (input : Syntax) :
-    MacroM (Syntax × Option (Ident × SourceAliases)) := do
+    MacroM (Syntax × Option (Ident × Ident × SourceAliases)) := do
   match input with
   | `(edition_family for $identity:ident $instrument:str
       titled $title:str $[time_basis $basis:str]? where $groups:editionDateGroup*) => do
@@ -194,7 +194,7 @@ private def expandFamily (input : Syntax) :
           def $prepared := CnLaw.Edition.ArticleDefaults.preparedWindows $defaults)])
     let expanded := mkNullNode (commands ++ aliases)
     if pending then return (expanded, none)
-    return (expanded, some (ordinals,⟨instrument.getString,keyRows.size,spellings⟩))
+    return (expanded, some (ordinals,prepared,⟨instrument.getString,keyRows.size,spellings,.anonymous⟩))
   | _ => Macro.throwErrorAt input "expected edition family"
 
 open Lean.Elab Lean.Elab.Command
@@ -202,10 +202,11 @@ open Lean.Elab Lean.Elab.Command
 @[command_elab editionsCmd] private def registerFamily : CommandElab := fun input => do
   let (expanded, entry) ← liftMacroM (expandFamily input)
   elabCommand expanded
-  if let some (id, aliases) := entry then
+  if let some (id, prepared, aliases) := entry then
     let k ← resolveGlobalConstNoOverload id.raw
     if (sourceAliasIndex.getState (← getEnv)).contains k then
       throwErrorAt id "duplicate source alias index"
-    modifyEnv fun env => sourceAliasIndex.addEntry env (k, aliases)
+    let windows ← resolveGlobalConstNoOverload prepared.raw
+    modifyEnv fun env => sourceAliasIndex.addEntry env (k, { aliases with prepared := windows })
 
 end CnLaw.Edition
