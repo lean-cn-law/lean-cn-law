@@ -1,6 +1,5 @@
 import CnLaw.Kernel.Syntax.Article
 import CnLaw.Semantics.Constitution.EditionRegistry
-import CnLaw.Semantics.Constitutional.Organization.Authority
 /-!
 # 全国人民代表大会及其常设机关
 
@@ -50,7 +49,7 @@ formalized_article article57
     | AUX "是" .cop => model identification : NKind := .definition => { explanation := "明定常设机关的身份。" }
     | PROPN "全国人民代表大会常务委员会" export_term npcscTerm =>
         model committee : CnLaw.Objects.ObjectRef :=
-          (.object CnLaw.Semantics.OrganizationAuthority.npcscOrgId) =>
+          (.object ⟨"cn-npcsc"⟩) =>
             { explanation := "沿用已有全国人大常委会标识。" }
     | PUNCT "。"
 end CnLaw.Semantics.Constitution.CongressStatus
@@ -58,7 +57,6 @@ end CnLaw.Semantics.Constitution.CongressStatus
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
-import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
 import CnLawNational.N.Constitution.S001.Part001
 import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
@@ -69,7 +67,8 @@ open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnL
 open Tests.InstitutionEvidence CongressStatus
 
 private def registry57 := (History.registryFor [GeneralPrinciple.article1,GeneralPrinciple.article2,CongressStatus.article57]).toOption
-open CnLaw.Semantics.OrganizationAuthority
+private def npc57 : ObjectId := ⟨"cn-npc"⟩
+private def committee57 : ObjectId := ⟨"cn-npcsc"⟩
 private def exported57 (e : Edition) : Option ObjectRef := do
   let db ← (History.registryFor [article57]).toOption
   let s ← (db.atEdition (article57.key `standing) e).toOption
@@ -77,11 +76,15 @@ private def exported57 (e : Edition) : Option ObjectRef := do
   guard (c.node.row.exports.contains `standing.npcscTerm)
   refAt c
 
-#guard ObjectId.key npcscOrgId == "cn-npcsc"
-#guard exported57 .amended2018 == some (.object npcscOrgId)
-#guard npcscNames.decode "全国人民代表大会常务委员会" == some npcscOrgId &&
-  History.supportedEditions.all fun e => exported57 e == some (.object npcscOrgId)
-example : exported57 .amended2018 = some (.object npcscOrgId) := by decide +kernel
+#guard ObjectId.key committee57 == "cn-npcsc"
+#guard exported57 .amended2018 == some (.object committee57)
+#guard (show Option Bool from do
+  let db ← registry57
+  let selected ← (db.atEdition (article57.key `standing) .amended2018).toOption
+  let term ← (selected.term `standing.npcscTerm).toOption
+  return term.spelling == "全国人民代表大会常务委员会" && refAt term.origin == some (.object committee57)).getD false &&
+  History.supportedEditions.all fun e => exported57 e == some (.object committee57)
+example : exported57 .amended2018 = some (.object committee57) := by decide +kernel
 private def rows57 := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites
     [article57] article57).getD []
 #guard rows57.length == 12
@@ -104,7 +107,7 @@ private def standing57 {db : Registry Edition} {k : ProvisionId} (s : Selected d
   return (← root.role .cop).modality == some .definition &&
     idAt body == some ⟨"cn.constitution.art57.organ"⟩ &&
     idAt (← qualifier body .amod) == some ⟨"cn.constitution.art57.standing"⟩ &&
-    refAt pronoun == some (.object npcOrgId) && refAt committee == some (.object npcscOrgId) &&
+    refAt pronoun == some (.object npc57) && refAt committee == some (.object committee57) &&
     refAt committee != refAt pronoun
 
 private def status57 (e : Edition) (alter := false) : Option Bool := do
@@ -114,7 +117,7 @@ private def status57 (e : Edition) (alter := false) : Option Bool := do
   let root ← loc h `highest
   let [org,cop,title,_] ← root.children | none
   guard ((← root.role .nsubj).id == org.id && cop.modality == some .definition &&
-    idAt (← qualifier org .nmod) == some ⟨"cn-prc"⟩ && refAt org == some (.object npcOrgId) &&
+    idAt (← qualifier org .nmod) == some ⟨"cn-prc"⟩ && refAt org == some (.object npc57) &&
     idAt title == some ⟨"cn.constitution.statePowerOrgan"⟩ &&
     idAt (← qualifier title .amod) == some ⟨"cn.constitution.art57.highest"⟩ &&
     idAt (← qualifier title .nmod) == some ⟨"cn.constitution.statePower"⟩)
@@ -132,8 +135,29 @@ private def status57 (e : Edition) (alter := false) : Option Bool := do
 #guard status57 .amended2018 == some true
 #guard History.supportedEditions.all fun e => status57 e == some true
 #guard History.supportedEditions.all fun e => status57 e true == some true
+-- One test-only view of actual copular source rows; no authority import.
+private def powerRows57 (e : Edition) : Option (List (String × (ObjectId × Option ObjectId))) := do
+  let db ← registry57
+  let h ← (db.atEdition (article57.key `highest) e).toOption
+  let s ← (db.atEdition (article57.key `standing) e).toOption
+  guard (status57 e == some true)
+  let high ← loc h `highest
+  let stand ← loc s `standing
+  let [p] ← high.copularPredications.toOption | none
+  let [q] ← stand.copularPredications.toOption | none
+  let subject ← p.subject
+  let owner ← q.subject
+  let principal ← (qualifier owner .nmod)
+  let a ← subject.objectId.toOption
+  let c ← q.head.objectId.toOption
+  let b ← principal.objectId.toOption
+  return [(p.copula.spelling ++ p.nominal.spelling,(a,none)),
+    (owner.spelling ++ q.copula.spelling ++ q.nominal.spelling,(c,some b))]
+private def decode57 (text : String) : Option (List (ObjectId × Option ObjectId)) := do
+  let rows ← powerRows57 .amended2018
+  CnLaw.LegalModel.decodeCoveredClauses "；" (fun clause => (rows.find? (·.1 == clause)).map (fun row => [row.2])) text
 #guard CnLawNational.N.Constitution.S001.i_125.rules.all fun r =>
-  statePowerRelationProjection.decode r.what == some [.highest npcOrgId,.standingOf npcscOrgId npcOrgId]
+  decode57 r.what == some [(npc57,none),(committee57,some npc57)]
 #guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites
     [article57] article57 (fun site index =>
   (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun parts =>
@@ -147,13 +171,21 @@ private def status57 (e : Edition) (alter := false) : Option Bool := do
 )).isSome
 
 #guard rows57.all fun row => row.source.provision.article == .ordinary 57
-#guard npcOrgId != npcscOrgId && exported57 .enacted1982 == some (.object npcscOrgId)
-#guard statePowerRelations.expected == [.highest npcOrgId,.standingOf npcscOrgId npcOrgId]
-#guard statePowerRelationProjection.decode "是最高国家权力机关；它的常设机关是全国人民代表大会" == none
-example : highestOrganOfStatePower npcOrgId := rfl
-example : isStandingOrganOf npcscOrgId npcOrgId := ⟨rfl,rfl⟩
-example : ¬ isStandingOrganOf npcOrgId npcscOrgId := by
-  unfold isStandingOrganOf highestOrganOfStatePower
+#guard npc57 != committee57 && exported57 .enacted1982 == some (.object committee57)
+#guard (powerRows57 .amended2018).map (List.map Prod.snd) == some [(npc57,none),(committee57,some npc57)]
+#guard decode57 "是最高国家权力机关；它的常设机关是全国人民代表大会" == none
+-- The three original positive/reverse-negative proofs now quantify over
+-- the actual selected rows rather than the removed constant-only model.
+private theorem actualPower57 : (powerRows57 .amended2018).map (List.map Prod.snd) =
+    some [(npc57,none),(committee57,some npc57)] := by decide +kernel
+example : ((powerRows57 .amended2018).map (List.map Prod.snd)).map (·.contains (npc57,none)) = some true := by
+  rw [actualPower57]
+  decide
+example : ((powerRows57 .amended2018).map (List.map Prod.snd)).map (·.contains (committee57,some npc57)) = some true := by
+  rw [actualPower57]
+  decide
+example : ((powerRows57 .amended2018).map (List.map Prod.snd)).map (·.contains (npc57,some committee57)) = some false := by
+  rw [actualPower57]
   decide
 end CheckOrg57
 CNLAW-END-TESTS -/
