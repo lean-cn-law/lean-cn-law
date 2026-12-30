@@ -761,6 +761,8 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="CI only: scripts/tests run on separate required regression workers.",
     )
+    parser.add_argument("--static-batch", metavar="APPROVED_SHA256",
+                        help="After all regular gates, compare trusted static sources with formal declarations.")
     args = parser.parse_args(argv)
 
     import sync_registry
@@ -859,6 +861,10 @@ def main(argv: list[str] | None = None) -> int:
     )
     verify_normverify_axiom_audit(ROOT)
     run_judgment_replays(replays)
+    if args.static_batch is not None:
+        if not re.fullmatch(r"[a-f0-9]{64}", args.static_batch):
+            raise ValueError("Expected a lowercase SHA-256 source signature")
+        run_cmd(lean_cmd("python3 scripts/verify_static_batch.py --verify --approve " + args.static_batch))
     print("\nALL VERIFICATION CHECKS PASSED SUCCESSFULLY.")
     return 0
 

@@ -241,7 +241,7 @@ def finiteDomain (ordinals : Expr) : MetaM (Nat × (Name → Option Nat)) := do
 
 /-- Official declaration projection. Only pre-existing registered domain
 constants and the compiler's own literals reach the Lean kernel. -/
-def articleExpr (stx : Lean.Syntax) : Term.TermElabM Expr := do
+def articleData (stx : Lean.Syntax) : Term.TermElabM (Artifact.ArticleData × Expr) := do
   let id := mkIdentFrom stx[1] (Name.mkSimple "articleOrdinals")
   let ordName ← resolveGlobalConstNoOverload id.raw
   let ordinals := mkConst ordName
@@ -262,6 +262,11 @@ def articleExpr (stx : Lean.Syntax) : Term.TermElabM Expr := do
   let data ← match Direct.article domain stx ns with
     | .error e => throwErrorAt stx "{e}"
     | .ok result => pure result
+  return (data, ordinals)
+
+/-- Reify exactly the data accepted by the shared command and batch reader. -/
+def articleExpr (stx : Lean.Syntax) : Term.TermElabM Expr := do
+  let (data,ordinals) ← articleData stx
   projectArticle data ordinals
 
 end CnLaw.Syntax.Static.Lower

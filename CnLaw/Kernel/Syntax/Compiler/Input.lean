@@ -39,8 +39,8 @@ private def endNamespace (active : Name) (stx : Lean.Syntax) : Except String Nam
 
 private partial def parseFile (env : Environment) (plan : FilePlan)
     (input : Parser.InputContext) (ps : Parser.ModuleParserState) (msgs : MessageLog)
-    (d : Direct.Domain) (active : Name := .anonymous) (opens : List Name := [])
-    (found : Option ArticleData := none) : Except String ArticleData := do
+    (active : Name := .anonymous) (opens : List Name := [])
+    (found : Option Lean.Syntax := none) : Except String Lean.Syntax := do
   let (cmd,next,ms) := Parser.parseCommand input {env, options := {}} ps msgs
   if ms.hasErrors then throw "parse error"
   if cmd.isOfKind `Lean.Parser.Command.eoi then
@@ -49,13 +49,13 @@ private partial def parseFile (env : Environment) (plan : FilePlan)
   if cmd.isOfKind `Lean.Parser.Command.end then
     unless found.isSome do throw "end before article"
     let remaining ← endNamespace active cmd
-    return ← parseFile env plan input next ms d remaining opens found
+    return ← parseFile env plan input next ms remaining opens found
   if found.isSome then throw "command after article"
   if cmd.isOfKind `Lean.Parser.Command.moduleDoc then
-    return ← parseFile env plan input next ms d active opens found
+    return ← parseFile env plan input next ms active opens found
   if cmd.isOfKind `Lean.Parser.Command.namespace then
     if !active.isAnonymous || !cmd[1].isIdent || cmd[1].getId != plan.expectedNS then throw "unexpected namespace"
-    return ← parseFile env plan input next ms d plan.expectedNS opens found
+    return ← parseFile env plan input next ms plan.expectedNS opens found
   unless active == plan.expectedNS do throw "outside author scope"
   if cmd.isOfKind `Lean.Parser.Command.open then
     unless cmd[1].isOfKind `Lean.Parser.Command.openSimple do throw "non-simple open"
@@ -63,20 +63,19 @@ private partial def parseFile (env : Environment) (plan : FilePlan)
     for n in cmd[1][0].getArgs do
       unless n.isIdent && plan.opens.contains n.getId do throw "unexpected open"
       seen := seen ++ [n.getId]
-    return ← parseFile env plan input next ms d active seen found
+    return ← parseFile env plan input next ms active seen found
   unless cmd.isOfKind `CnLaw.Syntax.formalizedArticleCmd && opens == plan.opens do
     throw s!"unsupported command or open scope: {cmd.getKind}"
-  let data ← Direct.article d cmd plan.expectedNS
-  unless data.name == plan.expectedName do throw "unexpected article"
-  parseFile env plan input next ms d active opens (some data)
+  unless cmd[1].isIdent && cmd[1].getId == plan.expectedName do throw "unexpected article"
+  parseFile env plan input next ms active opens (some cmd)
 
-def readFileData (env : Environment) (plan : FilePlan) (domain : Domain) (s : String) : IO ArticleData := do
+def readCommand (env : Environment) (plan : FilePlan) (s : String) : IO Lean.Syntax := do
   let input := Parser.mkInputContext s plan.path
   let (header,ps,msgs) ← Parser.parseHeader input
   unless !msgs.hasErrors && !(Lean.Elab.HeaderSyntax.isModule header) &&
       Lean.Elab.HeaderSyntax.imports header == plan.imports do
     throw <| IO.userError "wrong imports"
-  match parseFile env plan input ps msgs domain with
+  match parseFile env plan input ps msgs with
   | .ok a => return a
   | .error e => throw <| IO.userError s!"{plan.path}: {e}"
 

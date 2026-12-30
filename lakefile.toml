@@ -36,3 +36,8 @@ root = "Main"
 
 [[lean_lib]]
 name = "CnLawNormVerify"
+
+# Opt-in, deliberately not a dependency of CnLaw or the author grammar.
+[[lean_lib]]
+name = "CnLawTools"
+roots = ["CnLawTools.Constitution"]
