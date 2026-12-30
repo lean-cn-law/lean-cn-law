@@ -142,6 +142,7 @@ private def meaningCode : SourceAtomicMeaning → String
   | .indefiniteCardinality _ => "indefiniteCardinality"
   | .quantityUnit _ => "quantityUnit"
   | .relationalEffect .. => "relationalEffect"
+  | .relationDirection _ => "relationDirection"
   | .modality _ => "modality"
   | .ascription _ => "ascription"
   | .legalBasis _ => "legalBasis"

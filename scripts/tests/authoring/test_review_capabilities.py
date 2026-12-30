@@ -64,6 +64,23 @@ class ReviewCapabilities(unittest.TestCase):
         bad=copy.deepcopy(row);bad["grammarReview"]["facts"].pop(4)
         self.assertNotIn("duringEvent",kinds(bad))
 
+    def test_relation_direction_and_temporal_meaning_tags(self):
+        actual = {
+            "relationDirection": ("oneWay", "mutual"),
+            "viewpoint": ("imperfective", "perfective", "perfect", "prospective"),
+            "phase": ("cessation", "inception", "continuation"),
+            "eventTimeRelation": ("before", "after", "asSoonAs", "when_", "whenever",
+                                  "while_", "asLongAs", "until_", "since"),
+        }
+        for lang in ("zh", "en", "fr"):
+            for tag, values in actual.items():
+                rendered = [declared_meaning_text({tag: {"value": v}}, tag, lang)
+                            for v in values]
+                self.assertTrue(all(rendered))
+                self.assertEqual(len(set(rendered)), len(values))
+                self.assertIsNone(declared_meaning_text({tag: {"value": "unknown"}}, tag, lang))
+                self.assertIsNone(declared_meaning_text({tag: {"value": values[0]}}, "orientation", lang))
+
     def test_all_actual_codec_meanings_not_reclassified(self):
         # Structural type tags, not any legal truth judgments.
         for lang in ("zh","en","fr"):

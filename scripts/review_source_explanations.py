@@ -110,13 +110,17 @@ for lang, labels in {
 
 # Constructor names come from the existing typed static artifact codec. The
 # structured value is preserved verbatim; only presentation is localized.
-MEANING_TAGS = ("operation", "simpleEffect", "linking", "orientation", "boolean", "quantifier", "quantity", "quantityMagnitude", "indefiniteCardinality", "quantityUnit", "relationalEffect", "modality", "ascription", "legalBasis", "normativeTrigger", "participantRole", "enumerationExtent", "appositionReading", "predicativeContent", "referentConstraint", "numericComparison", "ratioRole", "ratioFraction", "ratioBoundary", "ratioThreshold", "denominatorBase")
+MEANING_TAGS = ("operation", "simpleEffect", "linking", "orientation", "boolean", "quantifier", "quantity", "quantityMagnitude", "indefiniteCardinality", "quantityUnit", "relationalEffect", "modality", "ascription", "legalBasis", "normativeTrigger", "participantRole", "enumerationExtent", "appositionReading", "predicativeContent", "referentConstraint", "numericComparison", "ratioRole", "ratioFraction", "ratioBoundary", "ratioThreshold", "denominatorBase", "relationDirection", "viewpoint", "phase", "eventTimeRelation")
 MEANING_LABELS = {
-    "zh": ("操作", "效果", "连接", "方向", "布尔标记", "量词", "数量条件", "数量值", "不定数量", "计量单位", "关系效果", "规范模态", "规范归属", "法源依据", "规范触发", "参与角色", "列举范围", "同位读法", "谓词内容", "指称约束", "数值比较", "比例角色", "分数", "比例界限", "比例阈值", "分母口径"),
-    "en": ("Operation", "Effect", "Linking", "Orientation", "Boolean marker", "Quantifier", "Quantity condition", "Quantity value", "Indefinite quantity", "Unit", "Relational effect", "Normative modality", "Ascription", "Legal basis", "Trigger", "Participant role", "Enumeration extent", "Apposition reading", "Predicative content", "Referent constraint", "Numerical comparison", "Ratio role", "Fraction", "Ratio boundary", "Ratio threshold", "Denominator basis"),
-    "fr": ("Opération", "Effet", "Liaison", "Orientation", "Marqueur booléen", "Quantificateur", "Condition quantitative", "Quantité", "Quantité indéfinie", "Unité", "Effet relationnel", "Modalité normative", "Ascription", "Fondement juridique", "Déclencheur", "Rôle du participant", "Étendue de l'énumération", "Lecture d'apposition", "Contenu prédicatif", "Contrainte référentielle", "Comparaison numérique", "Rôle proportionnel", "Fraction", "Limite proportionnelle", "Seuil proportionnel", "Base du dénominateur"),
+    "zh": ("操作", "效果", "连接", "方向", "布尔标记", "量词", "数量条件", "数量值", "不定数量", "计量单位", "关系效果", "规范模态", "规范归属", "法源依据", "规范触发", "参与角色", "列举范围", "同位读法", "谓词内容", "指称约束", "数值比较", "比例角色", "分数", "比例界限", "比例阈值", "分母口径", "关系履行方向", "事件视点", "事件阶段", "相对事件时间"),
+    "en": ("Operation", "Effect", "Linking", "Orientation", "Boolean marker", "Quantifier", "Quantity condition", "Quantity value", "Indefinite quantity", "Unit", "Relational effect", "Normative modality", "Ascription", "Legal basis", "Trigger", "Participant role", "Enumeration extent", "Apposition reading", "Predicative content", "Referent constraint", "Numerical comparison", "Ratio role", "Fraction", "Ratio boundary", "Ratio threshold", "Denominator basis", "Relation performance direction", "Event viewpoint", "Event phase", "Relative event time"),
+    "fr": ("Opération", "Effet", "Liaison", "Orientation", "Marqueur booléen", "Quantificateur", "Condition quantitative", "Quantité", "Quantité indéfinie", "Unité", "Effet relationnel", "Modalité normative", "Ascription", "Fondement juridique", "Déclencheur", "Rôle du participant", "Étendue de l'énumération", "Lecture d'apposition", "Contenu prédicatif", "Contrainte référentielle", "Comparaison numérique", "Rôle proportionnel", "Fraction", "Limite proportionnelle", "Seuil proportionnel", "Base du dénominateur", "Direction de mise en œuvre", "Point de vue événementiel", "Phase événementielle", "Temps événementiel relatif"),
 }
 VALUE_LABELS = {
+    "oneWay": ("单向", "one-way", "unidirectionnel"), "mutual": ("相互", "mutual", "mutuel"),
+    "imperfective": ("未完成体", "imperfective", "imperfectif"), "perfective": ("完整体", "perfective", "perfectif"), "perfect": ("完成体", "perfect", "parfait"), "prospective": ("将然体", "prospective", "prospectif"),
+    "cessation": ("终止", "cessation", "cessation"), "inception": ("开始", "inception", "début"), "continuation": ("继续", "continuation", "continuation"),
+    "before": ("之前", "before", "avant"), "after": ("之后", "after", "après"), "asSoonAs": ("一经", "as soon as", "dès que"), "when_": ("当", "when", "quand"), "whenever": ("每当", "whenever", "chaque fois que"), "while_": ("期间", "while", "pendant"), "asLongAs": ("只要", "as long as", "tant que"), "until_": ("直至", "until", "jusqu’à"), "since": ("自从", "since", "depuis"),
     "duty": ("义务", "duty", "obligation"), "prohibition": ("禁止", "prohibition", "interdiction"), "permission": ("允许", "permission", "permission"), "power": ("权力", "power", "pouvoir"), "right": ("权利", "right", "droit"), "exemption": ("豁免", "exemption", "exemption"), "definition": ("定义", "definition", "définition"), "purpose": ("目的", "purpose", "but"), "effect": ("效果", "effect", "effet"), "procedure": ("程序", "procedure", "procédure"), "penalty": ("罚则", "penalty", "sanction"), "other": ("其他", "other", "autre"),
     "universal": ("全部", "universal", "universel"), "existential": ("存在", "existential", "existentiel"), "exhaustive": ("穷尽列举", "exhaustive", "exhaustif"), "nonExhaustive": ("非穷尽列举", "non-exhaustive", "non exhaustif"),
     "duringEvent": ("事件期间", "during event", "pendant l'événement"), "beforeEvent": ("事件之前", "before event", "avant l'événement"), "untilEvent": ("直至事件", "until event", "jusqu'à l'événement"), "recipient": ("接受方", "recipient", "destinataire"), "agent": ("行动者", "agent", "agent"), "theme": ("主题", "theme", "thème"), "goal": ("目标", "goal", "but"), "instrument": ("手段", "instrument", "instrument"), "sourceRequired": ("需要法源", "source required", "source requise"),
@@ -215,6 +219,10 @@ ENUM_VALUES={
     "predicativeContent": {"conduct","duringEvent","beforeEvent","untilEvent"},
     "numericComparison": {"ge","gt","le","lt","eq"}, "ratioRole": {"division","proportionHead"}, "ratioBoundary": {"ge","gt"},
     "denominatorBase": {"totalEligible","presentEligible"},
+    "relationDirection": {"oneWay","mutual"},
+    "viewpoint": {"imperfective","perfective","perfect","prospective"},
+    "phase": {"cessation","inception","continuation"},
+    "eventTimeRelation": {"before","after","asSoonAs","when_","whenever","while_","asLongAs","until_","since"},
 }
 ENUM_VALUES["modality"]=ENUM_VALUES["simpleEffect"]
 
