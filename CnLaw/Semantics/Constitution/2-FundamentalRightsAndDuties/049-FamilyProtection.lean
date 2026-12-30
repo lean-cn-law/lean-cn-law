@@ -14,8 +14,8 @@ open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 formalized_article article49
   retained_from .enacted1982
   where
-  | S protectFamily source 49 "1" model protectionRule  -- AI 层级原文：句子｜婚姻、家庭、母亲和儿童受国家的保护。
-    | NOUN .nsubj  -- AI 层级原文：名词短语｜婚姻、家庭、母亲和儿童
+  | S protectFamily source 49 "1"  -- AI 层级原文：句子｜婚姻、家庭、母亲和儿童受国家的保护。
+    | NOUN .nsubj model protectedTheme : ArgumentStructure.ThetaRole := .theme  -- AI 层级原文：名词短语｜婚姻、家庭、母亲和儿童
       | NOUN "婚姻" export_term marriageTerm =>
           model marriage : ObjectId := ⟨"cn.constitution.art49.marriage"⟩ =>
             { explanation := "与家庭并列的保护对象。" }
@@ -35,7 +35,7 @@ formalized_article article49
       | VERB "受" => model protection : NKind := .duty =>
           { explanation := "前列四项都是受保护对象；承担保护义务的是国家。" }
       | NOUN .obj  -- AI 层级原文：名词短语｜国家的保护
-        | NOUN .adjunction .nmod condition  -- AI 层级原文：名词短语·修饰｜国家的
+        | NOUN .adjunction .nmod condition state model protectionAgent : ArgumentStructure.ThetaRole := .agent  -- AI 层级原文：名词短语·修饰｜国家的
           | NOUN "国家" => use_term protectionAndRelations.stateActorTerm as state => { explanation := "保护职责归于国家。" }
           | PART "的", { explanation := "限定保护的主体。", value := .term protectFamily.state }
         | NOUN "保护" => model protectionAction : ObjectId := ⟨"cn.constitution.art49.protection"⟩ =>
@@ -48,7 +48,7 @@ formalized_article article49
             { explanation := "配偶关系须由个案证据确定。" }
       | NUM "双方" .nummod => model both : Nat := 2 => { explanation := "分别核对每一方，不以一方行为替代另一方。" }
     | VERB  -- AI 层级原文：动词短语｜有实行计划生育的义务
-      | VERB "有", { explanation := "将义务归于双方。", value := .term spousalPlanning.planningDuty }
+      | VERB "有" => model planningAscription : NormativeAscription := .ascribes => { explanation := "将义务归于双方。", value := .term spousalPlanning.planningDuty }
       | NOUN .obj  -- AI 层级原文：名词短语｜实行计划生育的义务
         | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜实行计划生育的
           | VERB as planningContents  -- AI 层级原文：动词短语｜实行计划生育
@@ -64,12 +64,12 @@ formalized_article article49
       , { description := "夫妻双方分别履行，同一证据不得替代另一方。" }
     | PUNCT "。"
   | S familyCare source 49 "3"  -- AI 层级原文：句子｜父母有抚养教育未成年子女的义务，成年子女有赡养扶助父母的义务。
-    | VERB as raising  -- AI 层级原文：动词短语｜父母有抚养教育未成年子女的义务
+    | S as raising  -- AI 层级原文：动词短语｜父母有抚养教育未成年子女的义务
       | NOUN "父母" .nsubj export_term parentTerm =>
           model parent : ObjectId := ⟨"cn.constitution.art49.parent"⟩ =>
             { explanation := "以对应亲子关系确定父母。" }
       | VERB  -- AI 层级原文：动词短语｜有抚养教育未成年子女的义务
-        | VERB "有", { explanation := "义务归于本分句主语。", value := .term familyCare.raiseDuty }
+        | VERB "有" => model raisingAscription : NormativeAscription := .ascribes => { explanation := "义务归于本分句主语。", value := .term familyCare.raiseDuty }
         | NOUN .obj  -- AI 层级原文：名词短语｜抚养教育未成年子女的义务
           | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜抚养教育未成年子女的
             | VERB  -- AI 层级原文：动词短语｜抚养教育未成年子女
@@ -92,7 +92,7 @@ formalized_article article49
           | NOUN "义务" => model raiseDuty : NKind := .duty => { explanation := "本分句的法定义务。" }
       , { description := "未成年是亲子关系中该子女的资格，各自观察抚养和教育。" }
     | PUNCT "，"
-    | VERB .conj as supporting  -- AI 层级原文：动词短语｜成年子女有赡养扶助父母的义务
+    | S .conj as supporting  -- AI 层级原文：动词短语｜成年子女有赡养扶助父母的义务
       | NOUN .nsubj condition  -- AI 层级原文：名词短语｜成年子女
         | ADJ "成年" .amod =>
             model adult : ObjectId := ⟨"cn.constitution.art49.adult"⟩ =>
@@ -101,7 +101,7 @@ formalized_article article49
             use_term familyCare.childTerm as adultChild =>
               { explanation := "子女由亲子关系确定，不等同于儿童。" }
       | VERB  -- AI 层级原文：动词短语｜有赡养扶助父母的义务
-        | VERB "有", { explanation := "义务归于本分句主语。", value := .term familyCare.supportDuty }
+        | VERB "有" => model supportingAscription : NormativeAscription := .ascribes => { explanation := "义务归于本分句主语。", value := .term familyCare.supportDuty }
         | NOUN .obj  -- AI 层级原文：名词短语｜赡养扶助父母的义务
           | VERB .adjunction .acl  -- AI 层级原文：动词短语·修饰｜赡养扶助父母的
             | VERB  -- AI 层级原文：动词短语｜赡养扶助父母
@@ -158,8 +158,12 @@ end CnLaw.Semantics.Constitution.FamilyProtection
 import CnLaw.Semantics.Constitution.Tests.Semantics.ScopeEvidence
 import CnLaw.Semantics.Constitution.History
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
-import CnLaw.Kernel.Syntax.Query.SourceQueries.PredicateCases
-import CnLaw.Kernel.Syntax.Query.SourceQueries.EffectCases
+import CnLaw.Kernel.Syntax.Tree.Qualification
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«025-PopulationPolicy»
+import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«046-EducationRights»
+import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«048-EqualRights»
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«049-FamilyProtection»
 import CnLawNational.N.Constitution.S001.Part001
 
@@ -237,16 +241,23 @@ end SelectedScope49
 
 open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests
 
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
+open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
 open CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.FamilyProtection
-private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article49] article49).getD []
+private def inputs49 := [GeneralPrinciple.article1,EthnicRelations.article4,PopulationPolicy.article25,EducationRights.article46,EqualRights.article48,article49]
+private def id49 (n : String) : ObjectId := ⟨"cn.constitution.art49." ++ n⟩
+private def child46 : ObjectId := ⟨"cn.constitution.art46.children"⟩
+private def woman48 : ObjectId := ⟨"cn.constitution.art48.women"⟩
+private def policy25 : ObjectId := ⟨"cn.constitution.art25.familyPlanning"⟩
+private def promote25 : ObjectId := ⟨"cn.constitution.art25.implementPolicy"⟩
+private def state : ObjectId := ⟨"cn-prc"⟩
+private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites inputs49 article49).getD []
 #guard sentences.length == 24
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 open PopulationPolicy
 open CnLawNational.N.Constitution.S001
 
-#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article49] article49 (fun site index =>
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites inputs49 article49 (fun site index =>
   (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun groups =>
     match site.source.provision.paragraph with
     | "1" => groups.contains ["婚姻","、","家庭","、","母亲","和","儿童"] &&
@@ -273,73 +284,117 @@ private def one49 : ObjectId := ⟨"person1"⟩
 private def two49 : ObjectId := ⟨"person2"⟩
 private def known49 (ok : Bool) : FactStatus := if ok then .established else .undetermined
 private def statuses49 : List FactStatus := [.established,.undetermined,.negated]
-private def state49 (org : ObjectId) := known49 (org == GeneralPrinciple.stateNature.subject)
-private def protected49 := [protectFamily.marriage,protectFamily.family,protectFamily.mother,
-  EducationRights.cultivateFullDevelopment.children]
-#guard protectFamily.protectionRule.effect.governing.membersAt? .nsubj == some protected49
-#guard (protectFamily.protectionRule.effect.governing.argumentAt? .obj).any fun arg =>
-  arg.nominalFrames.any (fun nominal => nominal.head == protectFamily.protectionAction &&
-    nominal.directQualifications.any (fun edge => edge.role == .nmod && edge.modifier.value == protectFamily.state))
-
-private def nativeFamily49 (event : ObjectId) scope (actor : ObjectId → FactStatus)
-    (observed : ObjectId → ObjectId → ObjectId → FactStatus) :=
-  let facts : NormativeMemberCase (ObjectId → FactStatus) :=
-    ⟨scope, actor, .dependency .nsubj, fun modality frame item =>
-      ((do
-        let arg ← frame.argumentAt? .obj
-        let [nominal] := arg.nominalFrames | none
-        let [owner] := nominal.directQualifications.filter (·.role == .nmod) | none
-        let actual ← item.value
-        if modality.value == .duty then some (observed event owner.modifier.value actual) else none) :
-          Option FactStatus).getD .undetermined⟩
-  let evaluated : Except ConditionError (FactStatus × List (NKind × List (List NormativeMemberReport))) :=
-    protectFamily.protectionRule.query.evaluate facts
-  evaluated.toOption.map fun (due, reports) =>
-    reports.flatMap (fun (entry : NKind × List (List NormativeMemberReport)) => entry.2.flatten.map fun (report : NormativeMemberReport) => (report.member.value, due, report.status))
-
+private def state49 (org : ObjectId) := known49 (org == (state))
+private def protected49 := [id49 "marriage",id49 "family",id49 "mother",child46]
+private def familyDemands49 (edition : Edition) (event : ObjectId) : Option (List (FactKey ObjectId)) := do
+  let db ← (History.registryFor inputs49).toOption
+  let s ← (db.atEdition (article49.key `protectFamily) edition).toOption
+  let h ← (query s `protectFamily.protection).toOption
+  let p ← h.cursor.predication.toOption
+  let keys ← (p.participationDemands event).toOption
+  let action ← (query s `protectFamily.protectionAction).toOption
+  let agent ← (query s `protectFamily.state).toOption
+  guard (p.modality == some .duty)
+  let actual ← keys.mapM fun key => do
+    let .participation evidence := key.role | none
+    guard (evidence.predicate.occurrence == h.id && evidence.subject == evidence.target.asReference &&
+      evidence.participant.occurrence == agent.id && evidence.participant.identity == .object state &&
+      evidence.role == .thematic .agent && evidence.nominalAction.any (fun a => a.occurrence == action.id && a.identity == id49 "protection") &&
+      evidence.nominalQualifications.any (fun edge => edge.governor == action.id && edge.member.occurrence == agent.id))
+    return evidence.target.identity
+  guard (actual == protected49)
+  return keys
+#guard History.supportedEditions.all fun e => (familyDemands49 e event49).isSome
+private def nativeFamily49 (event : ObjectId) (scope : FactStatus) (actor : ObjectId → FactStatus)
+    (observed : ObjectId → ObjectId → ObjectId → FactStatus) : Option (List (Option ObjectId × FactStatus × FactStatus)) := do
+  let keys ← familyDemands49 .enacted1982 event
+  keys.mapM fun key => do
+    let .participation evidence := key.role | none
+    let .object provider := evidence.participant.identity | none
+    let due := scope.and (actor provider)
+    let report ← key.participationReport due [(key,observed event provider evidence.target.identity)]
+    return (some evidence.target.identity,report.applicability,report.observed)
 #guard nativeFamily49 event49 .established state49
-    (fun e s t => (state49 s).and (known49 (e == event49 && t == protectFamily.mother))) ==
-  some (protected49.map fun t => (some t, .established, known49 (t == protectFamily.mother)))
+    (fun e s t => (state49 s).and (known49 (e == event49 && t == (id49 "mother")))) ==
+  some (protected49.map fun t => (some t, .established, known49 (t == (id49 "mother"))))
 #guard (nativeFamily49 event49 .established (fun _ => .negated)
     (fun _ _ _ => .established)).any (·.all fun r => r.2.1 == .negated)
 #guard (nativeFamily49 event49 .established (fun who => known49 (who == one49))
     (fun _ _ _ => .undetermined)).any (·.all fun r => r.2.1 == .undetermined)
 #guard (nativeFamily49 event49 .established state49
-    (fun e s _ => known49 (e == two49 && s == protectFamily.state))).any
+    (fun e s _ => known49 (e == two49 && s == (state)))).any
       (·.all fun r => r.2.2 == .undetermined)
 
-#guard spousalPlanning.policy == populationPolicy.policy && spousalPlanning.practice != populationPolicy.promote
-#guard populationPolicy.modality == .purpose && spousalPlanning.planningDuty == .duty
+private def planningSource49 (edition : Edition) : Option (ObjectId × ObjectId × ObjectId × Nat) := do
+  let db ← (History.registryFor inputs49).toOption
+  let s ← (db.atEdition (article49.key `spousalPlanning) edition).toOption
+  let root ← (query s `spousalPlanning).toOption
+  let act ← (query s `spousalPlanning.practice).toOption
+  let frame ← (root.cursor.ascribedAction act.cursor).toOption
+  let target ← frame.object
+  let party ← (frame.position.holder.nominalHead).toOption
+  let count ← (query s `spousalPlanning.both).toOption
+  let some (.quantityMagnitude n) := count.cursor.binding.bind (·.meaning) | none
+  let canonical ← (db.atEdition (PopulationPolicy.article25.key `populationPolicy) edition).toOption
+  let origin ← (query canonical `populationPolicy.policy).toOption
+  let localPolicy ← (query s `spousalPlanning.policy).toOption
+  let citation ← (localPolicy.cursor.resolve `populationPolicy.familyPlanningTerm).toOption
+  guard (citation.target.record.site == canonical.record.site &&
+    (← origin.cursor.objectId.toOption) == policy25 &&
+    (← localPolicy.cursor.objectId.toOption) == policy25)
+  guard (frame.position.kind == .duty && frame.subject.isNone && count.cursor.node.row.grammar.dependency == some .nummod &&
+    frame.position.holder.node.start ≤ count.id && count.id ≤ frame.position.holder.id)
+  return (← act.cursor.identity,← target.objectId.toOption,← party.objectId.toOption,n)
+#guard History.supportedEditions.all fun e => planningSource49 e == some (id49 "practice",policy25,id49 "spouses",2)
+#guard id49 "practice" != promote25
+#guard History.supportedEditions.all fun e => ScopeEvidence.modalities article25 e [(`populationPolicy,[`modality])] == some [.purpose] &&
+  (planningSource49 e).isSome
 private def planningAt49 (event first second : ObjectId) (scope : FactStatus)
     (relation : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
     (observed : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) :=
   ((do
-    let frame := spousalPlanning.planningContents
-    let action ← frame.predicate
-    let [target] ← frame.membersAt? .obj | none
-    let [party] ← (spousalPlanning.syntax.fieldOccurrence? ``spousalPlanning.spouses).bind
-      (fun (_, part) => part.nominalMembers?) | none
+    let (action,target,party,count) ← planningSource49 .amended2018
     let plan ← ScopeEvidence.conditions article49 `spousalPlanning `spousalPlanning
     let due ← ScopeEvidence.observe plan scope [(`spousalPlanning.spouses,
-      if [first,second].eraseDups.length == spousalPlanning.both
-      then relation event party first second else .negated)]
-    return Observation.assessMembers [first,second]
-      (fun person => (person, (person, action, target))) (fun _ _ => due) (observed event)) :
+      if [first,second].eraseDups.length == count then relation event party first second else .negated)]
+    let db ← (History.registryFor inputs49).toOption
+    let selected ← (db.atEdition (article49.key `spousalPlanning) .amended2018).toOption
+    let root ← (query selected `spousalPlanning).toOption
+    let act ← (query selected `spousalPlanning.practice).toOption
+    let frame ← (root.cursor.ascribedAction act.cursor).toOption
+    [first,second].mapM fun person => do
+      let key ← (frame.conductDemand event person).toOption
+      let .relation holder predicate object := key.role | none
+      guard (holder == person && predicate == action && object == target)
+      return (person,due,key.read [(key,observed event holder predicate object)])) :
       Option (List (ObjectId × FactStatus × FactStatus))).getD []
 
 -- The same native action/member reader supplies the independent family
 -- obligations. Kinship orientation selects the child in the case, not
 -- a copied author list of actions or invented legal object.
-private def careContents49 (support : Bool) : Option (List SourcePredicateFrame) := do
-  let ref := if support then `supportContents else `careContents
-  let (path, _) ← resolveSourceEndpoint? (sourceOccurrences familyCare.syntax) ref
-  familyCare.syntax.predicateExtentFrames? path true
+private def careContents49 (support : Bool) : Option (List ObjectId) := do
+  let db ← (History.registryFor inputs49).toOption
+  let s ← (db.atEdition (article49.key `familyCare) .amended2018).toOption
+  let name := if support then `familyCare.supporting else `familyCare.raising
+  let root ← (query s name).toOption
+  let [position] ← root.cursor.ascriptions | none
+  let [acl] := position.modifiers | none
+  let frames ← acl.relativePredications.toOption
+  guard (position.kind == .duty)
+  frames.mapM fun p => do
+    let actual ← (root.cursor.ascribedAction p.predicate).toOption
+    let target ← actual.object
+    let holder ← actual.position.holder.nominalHead.toOption
+    let targetHead ← target.nominalHead.toOption
+    guard (actual.subject.isNone && (← holder.objectId.toOption) == (if support then id49 "child" else id49 "parent") &&
+      (← targetHead.objectId.toOption) == (if support then id49 "parent" else id49 "child"))
+    p.predicate.objectId.toOption
 
 private def relativeCare49 (support : Bool) (event actor recipient : ObjectId) (scope : FactStatus)
     (relation qualify : ObjectId → ObjectId → ObjectId → FactStatus)
     (performed : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) :=
   ((do
-    let frames ← careContents49 support
+    let actions ← careContents49 support
     let (parent, child) := if support then (recipient, actor) else (actor, recipient)
     let key := if support then `familyCare.supporting else `familyCare.raising
     let age := if support then `familyCare.adult else `familyCare.minor
@@ -353,111 +408,164 @@ private def relativeCare49 (support : Bool) (event actor recipient : ObjectId) (
       hit.node.start ≤ criterion.id && criterion.id < hit.id)
     let due ← ScopeEvidence.observe plan scope
       [(age,qualify event child (← criterion.identity)),(person,relation event parent child)]
-    let actions ← frames.mapM fun frame => do
-      let action ← frame.predicate
-      return action
-    return Observation.assessMembers actions (fun action => (action,(actor,action,recipient)))
-      (fun _ _ => due) (performed event)) :
+    let db ← (History.registryFor inputs49).toOption
+    let selected ← (db.atEdition (article49.key `familyCare) .amended2018).toOption
+    let root ← (query selected key).toOption
+    let [position] ← root.cursor.ascriptions | none
+    let [acl] := position.modifiers | none
+    let frames ← acl.relativePredications.toOption
+    let rows ← frames.mapM fun frame => do
+      let actual ← (root.cursor.ascribedAction frame.predicate).toOption
+      let demand ← (actual.conductDemand (event,recipient) actor).toOption
+      let action ← frame.predicate.objectId.toOption
+      let target ← actual.object
+      let targetHead ← target.nominalHead.toOption
+      guard ((← targetHead.objectId.toOption) == (if support then id49 "parent" else id49 "child"))
+      let validKey : Bool := match demand.role with
+        | .relation holder predicate object => holder == actor && predicate == action &&
+            object == (if support then id49 "parent" else id49 "child")
+        | .qualifiedCondition holder predicate object _ => holder == actor && predicate.identity == some action &&
+            object.identity == (if support then id49 "parent" else id49 "child")
+        | _ => false
+      guard validKey
+      return (action,due,demand.read [(demand,performed event actor action recipient)])
+    guard (rows.map (·.1) == actions)
+    return rows) :
       Option (List (ObjectId × FactStatus × FactStatus))).getD []
 
-#guard (careContents49 false).map (·.map (·.predicate)) == some [some familyCare.nurture,some familyCare.educate]
-#guard (careContents49 true).map (·.map (·.predicate)) == some [some familyCare.maintain,some familyCare.assist]
+#guard careContents49 false == some [(id49 "nurture"),(id49 "educate")]
+#guard careContents49 true == some [(id49 "maintain"),(id49 "assist")]
 private def planning49 (other action : ObjectId) :=
   planningAt49 event49 one49 other .established
-    (fun e rel a b => known49 (e == event49 && rel == spousalPlanning.spouses && a == one49 && b == two49))
-    (fun e who step obj => known49 (e == event49 && who == one49 && step == action && obj == populationPolicy.policy))
-#guard planning49 two49 spousalPlanning.practice ==
+    (fun e rel a b => known49 (e == event49 && rel == (id49 "spouses") && a == one49 && b == two49))
+    (fun e who step obj => known49 (e == event49 && who == one49 && step == action && obj == (policy25)))
+#guard planning49 two49 (id49 "practice") ==
   [(one49,.established,.established),(two49,.established,.undetermined)]
-#guard (planning49 two49 populationPolicy.promote).all (·.2.2 == .undetermined)
-#guard (planning49 one49 spousalPlanning.practice).all (·.2.1 == .negated)
-#guard (planning49 event49 spousalPlanning.practice).all (·.2.1 == .undetermined)
+#guard let rows := planning49 two49 promote25
+  rows.length == 2 && rows.all (·.2.2 == .undetermined)
+#guard let rows := planning49 one49 (id49 "practice")
+  rows.length == 2 && rows.all (·.2.1 == .negated)
+#guard let rows := planning49 event49 (id49 "practice")
+  rows.length == 2 && rows.all (·.2.1 == .undetermined)
 
 private def kin49 (e p c : ObjectId) := known49 (e == event49 && p == one49 && c == two49)
 private def age49 (key : ObjectId) (status : FactStatus) (e who criterion : ObjectId) :=
   if e == event49 && who == two49 && criterion == key then status else .undetermined
 private def care49 (e actor step recipient : ObjectId) :=
-  known49 (e == event49 && ((actor == one49 && step == familyCare.nurture && recipient == two49) ||
-    (actor == two49 && step == familyCare.assist && recipient == one49)))
-#guard familyCare.minor != familyCare.adult && familyCare.child == familyCare.adultChild &&
-  familyCare.parent == familyCare.recipient && familyCare.child != protectFamily.children
+  known49 (e == event49 && ((actor == one49 && step == (id49 "nurture") && recipient == two49) ||
+    (actor == two49 && step == (id49 "assist") && recipient == one49)))
+#guard (show Option Bool from do
+  let db ← (History.registryFor inputs49).toOption
+  let s ← (db.atEdition (article49.key `familyCare) .amended2018).toOption
+  let minor ← (query s `familyCare.minor).toOption
+  let adult ← (query s `familyCare.adult).toOption
+  let child ← (query s `familyCare.child).toOption
+  let adultChild ← (query s `familyCare.adultChild).toOption
+  let parent ← (query s `familyCare.parent).toOption
+  let recipient ← (query s `familyCare.recipient).toOption
+  return minor.cursor.identity == some (id49 "minor") && adult.cursor.identity == some (id49 "adult") &&
+    minor.cursor.identity != adult.cursor.identity && child.cursor.identity == some (id49 "child") &&
+    adultChild.cursor.objectId.toOption == child.cursor.objectId.toOption && child.id != adultChild.id &&
+    parent.cursor.identity == some (id49 "parent") && recipient.cursor.objectId.toOption == parent.cursor.objectId.toOption &&
+    parent.id != recipient.id && child.cursor.identity != some child46).getD false
 #guard statuses49.all fun s =>
-  relativeCare49 false event49 one49 two49 .established kin49 (age49 familyCare.minor s) care49 ==
-    [(familyCare.nurture,s,.established),(familyCare.educate,s,.undetermined)] &&
-  relativeCare49 true event49 two49 one49 .established kin49 (age49 familyCare.adult s) care49 ==
-    [(familyCare.maintain,s,.undetermined),(familyCare.assist,s,.established)]
-#guard (relativeCare49 false event49 two49 one49 .established kin49
-    (fun _ _ _ => .established) care49).all (·.2 == (.undetermined,.undetermined))
-#guard (relativeCare49 true event49 one49 two49 .established kin49
-    (fun _ _ _ => .established) care49).all (·.2 == (.undetermined,.undetermined))
-#guard (relativeCare49 false event49 one49 two49 .established kin49
-    (age49 familyCare.adult .established) care49).all (·.2.1 == .undetermined)
-#guard (relativeCare49 true event49 two49 one49 .established kin49
-    (age49 familyCare.minor .established) care49).all (·.2.1 == .undetermined)
+  relativeCare49 false event49 one49 two49 .established kin49 (age49 (id49 "minor") s) care49 ==
+    [((id49 "nurture"),s,.established),((id49 "educate"),s,.undetermined)] &&
+  relativeCare49 true event49 two49 one49 .established kin49 (age49 (id49 "adult") s) care49 ==
+    [((id49 "maintain"),s,.undetermined),((id49 "assist"),s,.established)]
+#guard let rows := (relativeCare49 false event49 two49 one49 .established kin49
+    (fun _ _ _ => .established) care49)
+  rows.length == 2 && rows.all (·.2 == (.undetermined,.undetermined))
+#guard let rows := (relativeCare49 true event49 one49 two49 .established kin49
+    (fun _ _ _ => .established) care49)
+  rows.length == 2 && rows.all (·.2 == (.undetermined,.undetermined))
+#guard let rows := (relativeCare49 false event49 one49 two49 .established kin49
+    (age49 (id49 "adult") .established) care49)
+  rows.length == 2 && rows.all (·.2.1 == .undetermined)
+#guard let rows := (relativeCare49 true event49 two49 one49 .established kin49
+    (age49 (id49 "minor") .established) care49)
+  rows.length == 2 && rows.all (·.2.1 == .undetermined)
 
-private def familyBans49 (edition : Edition) : Option NativeSentenceSource :=
-  (article49.nativeSourcesAt edition).find? fun source => source.reading.source.provision.paragraph == "4"
-
+private structure FamilyBanCase49 where
+  event : ObjectId
+  actor : ObjectId
+  target : ObjectId
+  deriving DecidableEq
 private def familyBanAt49 (action event actor target : ObjectId) (scope : FactStatus)
-    (observed : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) :
-    List (ObjectId × FactStatus) :=
+    (observed : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) : List (ObjectId × FactStatus) :=
   ((do
-    let some source := familyBans49 .enacted1982 | none
-    let rows ← (source.predicateObservations {
-      party := .observed (fun _ => .established)
-      scope
-      context := fun _ _ _ => .established
-      performed := fun frame member =>
-        (frame.predicate.map (fun act => observed event actor act target member.head)).getD .undetermined
-      qualification := fun _ _ _ => .established }).toOption
-    let [row] := rows.filter (fun row => row.frame.predicate == some action) | none
-    guard (row.frame.modality? == some .prohibition)
-    return row.targets.map (fun result => (result.target.head,result.observation))) :
-      Option (List (ObjectId × FactStatus))).getD []
+    let db ← (History.registryFor inputs49).toOption
+    let s ← (db.atEdition (article49.key `familyProhibitions) .enacted1982).toOption
+    let fields := [`familyProhibitions.disrupt,`familyProhibitions.abuse]
+    let frames ← fields.mapM fun name => do
+      let hit ← (query s name).toOption
+      hit.cursor.predicateContentFor none |>.toOption
+    let [frame] := frames.filter (fun p => p.predicate.identity == some action) | none
+    guard (frame.subject.isNone && frame.modal.any (·.modality == some .prohibition))
+    let targets ← frame.targets.toOption
+    targets.mapM fun t => do
+      let k : FamilyBanCase49 := ⟨event,actor,target⟩
+      let (key,adjuncts) ← (t.observationDemands k).toOption
+      let .predicateObservation actual := key.role | none
+      guard (adjuncts.isEmpty && actual.subject.isNone)
+      let report ← (t.observationReport k scope [(key,observed event actor action target actual.target.identity)]).toOption
+      return (actual.target.identity,report.observed)) : Option (List (ObjectId × FactStatus))).getD []
 
 private def harm49 (e actor act target group : ObjectId) :=
-  known49 (e == event49 && actor == one49 && act == familyProhibitions.abuse &&
-    target == two49 && group == EqualRights.equalLifeRights.women)
-#guard familyBanAt49 familyProhibitions.abuse event49 one49 two49 .established harm49 ==
-  [(familyProhibitions.elderly,.undetermined),(EqualRights.equalLifeRights.women,.established),
-   (protectFamily.children,.undetermined)]
-#guard (familyBanAt49 familyProhibitions.abuse event49 two49 one49 .established harm49).all (·.2 == .undetermined)
-#guard familyBanAt49 familyProhibitions.disrupt event49 one49 two49 .established harm49 ==
-  [(familyProhibitions.marriageFreedom,.undetermined)]
-#guard familyBanAt49 familyProhibitions.disrupt event49 one49 two49 .established
-  (fun e a step t k => known49 (e == event49 && a == one49 && step == familyProhibitions.disrupt &&
-    t == two49 && k == familyProhibitions.marriageFreedom)) == [(familyProhibitions.marriageFreedom,.established)]
+  known49 (e == event49 && actor == one49 && act == (id49 "abuse") &&
+    target == two49 && group == (woman48))
+#guard familyBanAt49 (id49 "abuse") event49 one49 two49 .established harm49 ==
+  [((id49 "elderly"),.undetermined),((woman48),.established),
+   ((child46),.undetermined)]
+#guard let rows := familyBanAt49 (id49 "abuse") event49 two49 one49 .established harm49
+  rows.length == 3 && rows.all (·.2 == .undetermined)
+#guard familyBanAt49 (id49 "disrupt") event49 one49 two49 .established harm49 ==
+  [((id49 "marriageFreedom"),.undetermined)]
+#guard familyBanAt49 (id49 "disrupt") event49 one49 two49 .established
+  (fun e a step t k => known49 (e == event49 && a == one49 && step == (id49 "disrupt") &&
+    t == two49 && k == (id49 "marriageFreedom"))) == [((id49 "marriageFreedom"),.established)]
 
 -- The modality must still govern the corresponding verb and object in
 -- the instantiated sentence. These two fields have the same Lean type.
-#guard article49.retainedEditions.all fun edition =>
-  (familyBans49 edition).any fun source =>
-    source.predicateFrames?.any fun frames =>
-      frames.map (·.predicate) == [some familyProhibitions.disrupt,some familyProhibitions.abuse] &&
-      frames.all (fun frame => frame.modality? == some .prohibition) &&
-      frames.map (fun frame => frame.membersAt? .obj) ==
-        [some [familyProhibitions.marriageFreedom],
-         some [familyProhibitions.elderly,familyProhibitions.women,familyProhibitions.children]] &&
-      match frames with
-      | [first,second] =>
-        first.source != second.source &&
-        (source.tree.subtreeAt first.source).any (fun (node : ClauseTree LegalModel.ReviewTypeBinding) =>
-          String.join (node.components.map (·.text)) == "禁止破坏婚姻自由") &&
-        (source.tree.subtreeAt second.source).any (fun (node : ClauseTree LegalModel.ReviewTypeBinding) =>
-          String.join (node.components.map (·.text)) == "禁止虐待老人、妇女和儿童")
-      | _ => false
-
-#guard (familyBans49 .enacted1982).any fun source =>
-  source.predicateFrames?.any fun frames =>
-    let altered : ClauseTree LegalModel.ReviewTypeBinding := source.tree.fold fun label children =>
-      let node : ClauseTree LegalModel.ReviewTypeBinding := RoseTree.node label children
-      if node.components.map (·.text) == ["老人","、","妇女","和","儿童"] then
-        node.withDependency .obl else node
-    altered.components.map (·.text) == source.tree.components.map (·.text) &&
-    (altered.predicateExtentFrames? ⟨[]⟩ false).any (fun mutated =>
-      mutated.map (fun frame => frame.membersAt? .obj) ==
-        [some [familyProhibitions.marriageFreedom], none]) &&
-    frames.map (fun frame => frame.membersAt? .obj) ==
-      [some [familyProhibitions.marriageFreedom],
-       some [familyProhibitions.elderly,familyProhibitions.women,familyProhibitions.children]]
+private def banGeometry49 (edition : Edition) : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs49).toOption
+  let s ← (db.atEdition (article49.key `familyProhibitions) edition).toOption
+  let a ← (query s `familyProhibitions.disrupt).toOption
+  let b ← (query s `familyProhibitions.abuse).toOption
+  let first ← a.cursor.predicateContentFor none |>.toOption
+  let second ← b.cursor.predicateContentFor none |>.toOption
+  let m1 ← first.modal
+  let m2 ← second.modal
+  let site1 ← m1.parent?
+  let site2 ← m2.parent?
+  let targets1 ← first.targets.toOption
+  let targets2 ← second.targets.toOption
+  return first.predicate.identity == some (id49 "disrupt") && second.predicate.identity == some (id49 "abuse") &&
+    first.subject.isNone && second.subject.isNone && m1.modality == some .prohibition && m2.modality == some .prohibition && m1.id != m2.id &&
+    (targets1.mapM fun t => t.head.objectId.toOption) == some [id49 "marriageFreedom"] &&
+    (targets2.mapM fun t => t.head.objectId.toOption) == some [id49 "elderly",woman48,child46] &&
+    site1.spelling == "禁止破坏婚姻自由" && site2.spelling == "禁止虐待老人、妇女和儿童").getD false
+#guard History.supportedEditions.all banGeometry49
+#guard (show Option Bool from do
+  let db ← (History.registryFor inputs49).toOption
+  let s ← (db.atEdition (article49.key `familyProhibitions) .enacted1982).toOption
+  let b ← (query s `familyProhibitions.abuse).toOption
+  let second ← b.cursor.predicateContentFor none |>.toOption
+  let target ← second.object
+  let altered := s.record.tree.rows.zipIdx.map fun (row,i) =>
+    if i == target.id then {row with grammar := {row.grammar with dependency := some .obl}} else row
+  let certified ← certify altered
+  guard (certified.index.text == s.record.tree.index.text && !validate s s.record.site altered)
+  let key := article49.key `familyProhibitions
+  let edited : Registry Edition := {db with record := fun id epoch =>
+    if id == key && epoch == .enacted1982 then .ok ⟨s.record.site,certified⟩ else db.record id epoch}
+  let changed ← (edited.atEdition key .enacted1982).toOption
+  let first ← (query changed `familyProhibitions.disrupt).toOption
+  let second ← (query changed `familyProhibitions.abuse).toOption
+  let firstFrame ← first.cursor.predicateContentFor none |>.toOption
+  let firstTargets ← firstFrame.targets.toOption
+  let secondFrame ← second.cursor.predicateContentFor none |>.toOption
+  return (firstTargets.mapM fun t => t.head.objectId.toOption) == some [id49 "marriageFreedom"] &&
+    secondFrame.object.isNone && secondFrame.targets.toOption.isNone && banGeometry49 .enacted1982).getD false
 
 CNLAW-END-TESTS -/
