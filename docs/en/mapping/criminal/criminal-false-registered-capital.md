@@ -1,0 +1,19 @@
+## Criminal Law Art. 158: falsely reporting registered capital
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 158: applying for company registration by using false certification documents or other fraudulent means to falsely report registered capital, deceiving the company registration authority to obtain registration, where the falsely reported capital is huge, the consequences are serious, or other serious circumstances exist: up to three years or criminal detention, and/or a fine of 1% to 5% of the falsely reported registered capital. Where a unit commits the crime in the preceding paragraph, the unit is fined, and the directly responsible persons in charge and other directly responsible personnel are sentenced to up to three years or criminal detention. Articles 45 and 99 support the month and ratio bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.FalseRegisteredCapitalCrime` · namespace `CnLaw.Semantics.CriminalFalseRegisteredCapital`. Distinct from the existing modules; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 158 para. 1 (elements) | Uses false documents or other fraud to falsely report registered capital ∧ deceives the registration authority and obtains registration ∧ (huge amount, serious consequences or other serious circumstances) → elements established. | `art158_elements_iff`, `art158_elements_negated_iff`, `art158_elements_edges` |
+| Article 158 fixed-term bounds | Up to three years is 6 to 36 months (Article 45 six-month floor; Article 99 inclusive); criminal detention not modeled here. | `art158_fixed_term_bounds_iff`, `art158_fixed_term_bounds_negated_iff`, `art158_fixed_term_bounds_edges` |
+| Article 158 fine ratio bounds | 100 × fine ≥ falsely reported capital ∧ 100 × fine ≤ 5 × falsely reported capital (1% to 5%, inclusive, in fen). | `art158_fine_bounds_iff`, `art158_fine_bounds_negated_iff`, `art158_fine_bounds_edges` |
+
+**Outside this module.** The assessment of “false certification documents”, “other fraudulent means”, “company registration authority”, “obtaining registration” and “huge amount, serious consequences or other serious circumstances”; criminal detention; the choice between combined and sole fine; para. 2 unit crime and its treatment of the unit and direct personnel; surrender, meritorious service, combined punishment; sentencing discretion — all determined by external norms or facts.
+
+**Scope note.** The elements of Article 158 para. 1 are a three-way conjunction (the third aggregates the three statutorily listed circumstances); fixed-term months follow Articles 45 and 99 (6–36); the fine band is the closed 1%–5% interval of the falsely reported capital. Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.FalseRegisteredCapitalCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/FalseRegisteredCapitalCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第158条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-false-registered-capital.json`](../../../../data/semantic_coverage/criminal-false-registered-capital.json).
