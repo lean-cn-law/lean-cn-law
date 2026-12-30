@@ -1,0 +1,5 @@
+[
+  {"law_id": "cn_08_001", "article": "77", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ProbationRevocationCrime", "theorem": "CnLaw.Semantics.CriminalProbationRevocation.art77_new_crime_grounds_iff"},
+  {"law_id": "cn_08_001", "article": "77", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ProbationRevocationCrime", "theorem": "CnLaw.Semantics.CriminalProbationRevocation.art77_violation_grounds_iff"},
+  {"law_id": "cn_08_001", "article": "77", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ProbationRevocationCrime", "theorem": "CnLaw.Semantics.CriminalProbationRevocation.art77_consequence_tiers_iff"}
+]
