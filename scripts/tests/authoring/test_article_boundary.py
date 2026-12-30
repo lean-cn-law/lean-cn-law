@@ -520,6 +520,45 @@ end FixtureCheck
                 self.assertEqual("marker" in bare, expected, file)
                 self.assertIn("qualifier", bare)
 
+    def test_direct_relative_marker_requires_actual_nominal_host(self):
+        prefix = ('import CnLaw.Kernel.Syntax.Article\n'
+                  'formalized_article grammarRelative retained_from .enacted1982 where\n'
+                  '  | S sample source 1 "1"\n')
+        simple = ('    | NOUN .obj\n'
+                  '      | VERB .adjunction .acl\n'
+                  '        | PRON "relativeObject" .obj\n'
+                  '        | VERB "predicate"\n'
+                  '        | PART "marker" .mark\n'
+                  '      | NOUN "head"\n')
+        variants = {
+            "relative": (simple, False),
+            "wrongRel": (simple.replace(".acl", ".advcl"), True),
+            "wrongRole": (simple.replace(".mark", ".advmod"), True),
+            "wrongPOS": (simple.replace('PART "marker"', 'ADP "marker"'), True),
+            "wrongHost": (simple.replace("NOUN .obj", "VERB .obj"), True),
+            "twoHeads": (simple + '      | NOUN "secondHead"\n', True),
+            "twoPredicates": (simple.replace('        | PART', '        | VERB "secondPredicate"\n        | PART'), True),
+            "doubleMarker": (simple.replace('        | PART', '        | PART "other" .mark\n        | PART'), True),
+            "noPredicate": (simple.replace('        | VERB "predicate"\n', ''), True),
+        }
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            files = {}
+            for label, (body, expected) in variants.items():
+                p = root / f"{label}.lean"
+                p.write_text(prefix + body, encoding="utf8", newline="\n")
+                files[str(p)] = expected
+            inputs = root / "files.txt"
+            inputs.write_text("\n".join(files), encoding="utf8", newline="\n")
+            parsed = run_article_layer_parser(inputs, os.environ, include_style=True)
+            self.assertEqual(parsed.returncode, 0, parsed.stdout + parsed.stderr)
+            docs = json.loads(parsed.stdout)
+            for file, expected in files.items():
+                self.assertFalse(docs[file]["parseError"], docs[file])
+                bare = [x["text"] for x in check_article_style.findings(docs[file]) if x["kind"] == "spelling-only"]
+                self.assertEqual("marker" in bare, expected, file)
+                self.assertIn("relativeObject", bare)
+
     def test_native_coordinator_uses_actual_shared_runtime_layout(self):
         prefix = ('import CnLaw.Kernel.Syntax.Article\n'
                   'formalized_article grammarCoord retained_from .enacted1982 where\n'

@@ -342,21 +342,45 @@ def directCoordinationMarker (owner child : Syntax) : Bool := Id.run do
 meaning. Only the actual direct lexical marker in a unique qualifying
 adjunction or an explicit direct nominal-modifier geometry can use this coverage. Competing, detached or nested markers
 remain unresolved; a content word never acquires a semantic binding here. -/
-def directCaseMarker (owner child : Syntax) : Bool := Id.run do
+private def directAttachmentMarker (owner child : Syntax)
+    (expected : Name) (host : Syntax := .missing) : Bool := Id.run do
   let `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $[$_:articleNodeWindow]?
       $_:articlePhraseExport* $children:articleIndentedLine* $[, $_:term]?) :=
     (⟨owner⟩ : TSyntax `articleIndentedLine) | return false
   let `(articleIndentedLine| | $pos:ident $_:str . $role:ident) :=
     (⟨child⟩ : TSyntax `articleIndentedLine) | return false
-  unless [`PART,`ADP].contains pos.getId && role.getId == `case do return false
+  unless [`PART,`ADP].contains pos.getId && role.getId == expected do return false
   let markedCases := children.filter fun c =>
     match c with
     | `(articleIndentedLine| | $p:ident $_:str . $r:ident) =>
-      [`PART,`ADP].contains p.getId && r.getId == `case
+      [`PART,`ADP].contains p.getId && r.getId == expected
     | _ => false
   let #[marker] := markedCases | return false
   unless child.getPos?.isSome && marker.getPos? == child.getPos? &&
       marker.getTailPos? == child.getTailPos? do return false
+  if expected == `mark then
+    -- A bare grammatical suffix of an actual relative is not a temporal,
+    -- conditional or normative marker. Require its direct nominal host.
+    unless pos.getId == `PART && [`VERB,`S].contains tag.getId &&
+        marks.any (·.getId == `adjunction) && marks.any (·.getId == `acl) do return false
+    unless (children.filter (fun c => (directMarks c).contains `mark)).size == 1 do return false
+    unless children.back?.any (fun c => c.raw.getPos? == child.getPos? &&
+        c.raw.getTailPos? == child.getTailPos?) do return false
+    let heads := children.filter fun c =>
+      [`VERB,`ADJ].contains c.raw[1].getId && (directMarks c).isEmpty &&
+        !containsVersionedNode c.raw
+    unless heads.size == 1 do return false
+    let `(articleIndentedLine| | $hostTag:ident $[. $_:ident]* $[$_:articleNodeWindow]?
+        $_:articlePhraseExport* $hostChildren:articleIndentedLine* $[, $_:term]?) :=
+      (⟨host⟩ : TSyntax `articleIndentedLine) | return false
+    unless [`NOUN,`PROPN,`PRON].contains hostTag.getId do return false
+    let some index := hostChildren.findIdx? (fun c => c.raw.getPos? == owner.getPos? &&
+      c.raw.getTailPos? == owner.getTailPos?) | return false
+    let hostHeads := hostChildren.zipIdx.filter fun (c,_) =>
+      [`NOUN,`PROPN,`PRON].contains c.raw[1].getId && (directMarks c).isEmpty &&
+        !containsVersionedNode c.raw
+    let #[(_,headIndex)] := hostHeads | return false
+    return index < headIndex && !containsVersionedNode owner
   let explicit := marks.any (·.getId == `adjunction) &&
     marks.any (fun m => [`acl,`nmod,`obl,`amod].contains m.getId)
   if explicit then
@@ -393,6 +417,15 @@ def directCaseMarker (owner child : Syntax) : Bool := Id.run do
     ((category == `ADJ && relations.contains `amod) ||
       ([`NOUN,`PROPN,`PRON].contains category && relations.contains `nmod) ||
       ([`S,`VERB,`ADJ].contains category && relations.contains `acl))
+
+/-- The original direct case-marker check is unchanged. -/
+def directCaseMarker (owner child : Syntax) : Bool :=
+  directAttachmentMarker owner child `case
+
+/-- A suffix .mark is structurally covered only in an unambiguous direct
+relative clause attached to the actual nominal head. -/
+def directRelativeMarker (host owner child : Syntax) : Bool :=
+  directAttachmentMarker owner child `mark host
 
 /-- A coordinator contributes its linguistic role only to the immediate
 condition group. Ordinary coordination has no implication for evidence. -/

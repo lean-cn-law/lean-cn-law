@@ -78,7 +78,7 @@ run_cmd checkInheritedFields
 -- This is a finding list, not a proof of coverage or of rule consumption.
 private partial def bareLeaves (f : FileMap) (s : Syntax)
     (owner : Option (Nat × String) := none) (windows : List (String × Option String) := [])
-    (parent : Syntax := .missing) : List Json :=
+    (parent : Syntax := .missing) (grandparent : Syntax := .missing) : List Json :=
   let owner := if s.getKind == `CnLaw.Syntax.articleIndentedPhrase || isSentence s.getKind then
     some ((f.toPosition (s.getPos?.getD ⟨0⟩)).line, quotation s)
     else owner
@@ -96,7 +96,7 @@ private partial def bareLeaves (f : FileMap) (s : Syntax)
     let covered := if collected then (collectionLink? ⟨parent⟩ ⟨s⟩).isSome
       else (s[3].getArgs.isEmpty &&
         (if s[1].getId == `CCONJ then directCoordinationMarker parent s
-         else directGrammarMarker parent s[1].getId)) || directCaseMarker parent s
+         else directGrammarMarker parent s[1].getId)) || directCaseMarker parent s || directRelativeMarker grandparent parent s
     if covered then [] else
     finding s[1].getId.toString (s[2].isStrLit?.getD "") "spelling-only"
   else if s.isOfKind `CnLaw.Syntax.articleNamedLeaf then
@@ -116,7 +116,8 @@ private partial def bareLeaves (f : FileMap) (s : Syntax)
   else
     -- Only transparent parser containers may separate the two lines.
     let direct := if s.isOfKind nullKind then parent else s
-    s.getArgs.toList.flatMap (fun child => bareLeaves f child owner windows direct)
+    let outer := if s.isOfKind nullKind then grandparent else parent
+    s.getArgs.toList.flatMap (fun child => bareLeaves f child owner windows direct outer)
 
 /-- The body of a scoped command remains subject to the same layer audit. -/
 private partial def scopedCommandBody (command : Syntax) : Syntax :=
