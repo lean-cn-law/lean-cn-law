@@ -67,6 +67,17 @@ class ForkIsolationTests(unittest.TestCase):
             self.assertRegex(job, r"uses: actions/checkout@\S+\n        with:\n          persist-credentials: false\n")
             self.assertEqual(job.count("persist-credentials:"), 1)
 
+        # The reviewed experiment is manual-dispatch only and its actual
+        # (not continue-on-error normalized) outcome remains a required gate.
+        # Keep this exact step local; the report below has a separate guard.
+        step = jobs["verify"].split("\n      - name: Require reviewed static header A/B result\n")
+        self.assertEqual(len(step), 2)
+        self.assertEqual(step[1].strip(),
+                         "if: always() && github.event_name == 'workflow_dispatch' && inputs.static_header_ab_sha != ''\n"
+                         "        env:\n"
+                         "          TRIAL_OUTCOME: ${{ steps.static_header_ab.outcome }}\n"
+                         '        run: test "$TRIAL_OUTCOME" = success')
+
         report = jobs["report-sync-results"]
         guard = report.split("\n    if: >-\n")[1].split("\n    runs-on:")[0]
         self.assertEqual(" ".join(guard.split()),
@@ -176,7 +187,10 @@ class ForkIsolationTests(unittest.TestCase):
             (self.ci, self.check_ci, "  verify-national:\n",
              "  verify-national:\n    permissions: write-all\n"),
             (self.ci, self.check_ci, "    steps:", "    env: {KEY: '${{ github.token }}'}\n    steps:"),
-            (self.ci, self.check_ci, "always() && github.event_name", "always() || github.event_name"),
+            (self.ci, self.check_ci, "\n      always() && github.event_name == 'workflow_dispatch' &&\n", "\n      always() || github.event_name == 'workflow_dispatch' &&\n"),
+            (self.ci, self.check_ci, "if: always() && github.event_name == 'workflow_dispatch' && inputs.static_header_ab_sha != ''",
+             "if: always() || github.event_name == 'workflow_dispatch' && inputs.static_header_ab_sha != ''"),
+            (self.ci, self.check_ci, 'run: test "$TRIAL_OUTCOME" = success', 'run: true'),
             (self.triage, check_triage, "contents: read", "contents: write"),
             (self.triage, check_triage, "pull-requests: write", "pull-requests: write\n\n  actions: write"),
             (self.triage, check_triage, "        run: |", "        run: |\n          gh pr checkout 1"),

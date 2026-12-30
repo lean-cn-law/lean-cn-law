@@ -38,3 +38,47 @@ formalized_article article142
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.NationalSymbolsAndCapital
+
+/- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Tree.Predication
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«4-NationalSymbolsAndCapital».«141-NationalFlagAndAnthem»
+import CnLaw.Semantics.Constitution.«4-NationalSymbolsAndCapital».«142-NationalEmblem»
+import CnLaw.Semantics.Constitution.«4-NationalSymbolsAndCapital».«143-Capital»
+
+namespace CheckNationalEmblem
+open CnLaw CnLaw.Syntax.Static CnLaw.Objects CnLaw.Semantics.Constitution
+open CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.NationalSymbolsAndCapital
+open CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+
+private def db := registryFor [article1,article141,article142,article143]
+private def chapterAt (e : Edition) : Option Bool := do
+  let registry ← db.toOption
+  let modern := e == .amended2018
+  let selectedEmblem ← (registry.atEdition (article142.key `nationalEmblem) e).toOption
+  guard (selectedEmblem.record.site.source.provision.article == ArticleId.ordinary (if modern then 142 else 137))
+  let topic ← (query selectedEmblem `nationalEmblem.emblemTopic).toOption
+  let topicHead ← topic.cursor.nominalHead.toOption
+  guard (topicHead.objectId.toOption == some ⟨"cn.national-symbol.emblem"⟩ && topic.cursor.node.row.grammar.dependency == some .dislocated)
+  let central ← (query selectedEmblem `nationalEmblem.center).toOption
+  let perimeter ← (query selectedEmblem `nationalEmblem.perimeter).toOption
+  let [center] ← central.cursor.copularPredications.toOption | none
+  let [outer] ← perimeter.cursor.copularPredications.toOption | none
+  let centralSubject ← center.subject
+  let outerSubject ← outer.subject
+  guard (centralSubject.objectId.toOption == some ⟨"cn.national-symbol.emblem.center"⟩ &&
+    outerSubject.objectId.toOption == some ⟨"cn.national-symbol.emblem.perimeter"⟩ &&
+    center.head.objectId.toOption == some ⟨"cn.landmark.tiananmen"⟩ &&
+    center.copula.modality.isNone && outer.copula.modality.isNone)
+  let peripheralGroup ← outer.nominal.projectedGroup
+  guard (peripheralGroup.members.mapM (fun node => node.objectId.toOption) == some [⟨"cn.national-symbol.emblem.grain-ears"⟩,⟨"cn.national-symbol.emblem.cogwheel"⟩])
+  let modifier ← (query selectedEmblem `nationalEmblem.illuminated).toOption
+  let enclosing ← modifier.cursor.parent?
+  guard (enclosing.id == center.nominal.id && modifier.cursor.node.row.grammar.dependency == some .nmod)
+  return true
+
+#guard supportedEditions.all fun edition => chapterAt edition == some true
+#guard (checkedSites [article1,article141,article142,article143] article142).any (·.length == 6)
+end CheckNationalEmblem
+CNLAW-END-TESTS -/

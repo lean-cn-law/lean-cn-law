@@ -54,7 +54,12 @@ def main():
     print('Verified protected trial base',context['base'],'candidate',context['candidate'],flush=True)
     t1=time.monotonic()
     # Normal Lake preparation; no special flags on runtime, proof or legacy modules.
-    command('lake','build','CnLawTools.HeaderCache.Detect','CnLawTools.HeaderCache.LakeNative')
+    preparation=['CnLawTools.HeaderCache.Detect','CnLawTools.HeaderCache.LakeNative']
+    if sys.argv[1]=='--ab':
+        # The independent native fixture has its own edition-family declaration.
+        # Its import is deliberately not an author/compiler-Detect dependency.
+        preparation.append('CnLaw.Kernel.Syntax.Source.EditionRegistry')
+    command('lake','build',*preparation)
     if sys.argv[1]=='--ab':command('lake','env',sys.executable,tools/'native_controls.py')
     lean=P(sp.check_output(['lake','env','lean','--print-prefix'],text=True).strip())/'bin/lean'
     with tempfile.TemporaryDirectory(prefix='lean-local-') as temp:
