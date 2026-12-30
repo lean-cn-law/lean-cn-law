@@ -4,7 +4,12 @@ from pathlib import Path
 import unittest
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
 from review_source_explanations import definition_trace_text, grammar_review_rows
-from test_review_grammar_integration import fixture, checked_fixture_bundle
+# Sharded discovery imports this test as part of authoring; direct execution
+# has no package. Both use the same sibling fixture.
+if __package__:
+    from .test_review_grammar_integration import fixture, checked_fixture_bundle
+else:
+    from test_review_grammar_integration import fixture, checked_fixture_bundle
 
 
 class DefinitionOriginReview(unittest.TestCase):
