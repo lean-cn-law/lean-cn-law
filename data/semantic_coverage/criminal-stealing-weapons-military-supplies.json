@@ -1,0 +1,7 @@
+[
+  {"law_id": "cn_08_001", "article": "438", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.StealingWeaponsMilitarySuppliesCrime", "theorem": "CnLaw.Semantics.CriminalStealingWeaponsMilitarySupplies.art438_elements_iff"},
+  {"law_id": "cn_08_001", "article": "438", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.StealingWeaponsMilitarySuppliesCrime", "theorem": "CnLaw.Semantics.CriminalStealingWeaponsMilitarySupplies.art438_serious_tiers_iff"},
+  {"law_id": "cn_08_001", "article": "438", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.StealingWeaponsMilitarySuppliesCrime", "theorem": "CnLaw.Semantics.CriminalStealingWeaponsMilitarySupplies.art438_basic_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "438", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.StealingWeaponsMilitarySuppliesCrime", "theorem": "CnLaw.Semantics.CriminalStealingWeaponsMilitarySupplies.art438_serious_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "438", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.StealingWeaponsMilitarySuppliesCrime", "theorem": "CnLaw.Semantics.CriminalStealingWeaponsMilitarySupplies.art438_especially_serious_fixed_term_bounds_iff"}
+]
