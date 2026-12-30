@@ -57,7 +57,8 @@ FAST_SEC_RE = re.compile(
 SUB_INFORCE_RE = re.compile(r'\("(\d+)",\s*\.inForce\)')
 CPATH_RE = re.compile(r"\[(\d+(?:,\s*\d+)+)\]")
 
-_STR_LIT = r'"(?:[^"\\]|\\.)*"'
+# Consume ordinary runs together; each subsequent run starts with one escape.
+_STR_LIT = r'"[^"\\]*(?:\\.[^"\\]*)*"'
 _STR_LIST = rf"\[(?:{_STR_LIT}(?:,\s*{_STR_LIT})*)?\]"
 FAST_ITEM_RE = re.compile(
     r'^def i_\d+ : Item := ⟨⟨[A-Za-z0-9_.]+\.(?P<sname>s_\w+), "(?P<path>[^"]+)", (?:some \d+|none)⟩, '

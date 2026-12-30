@@ -1131,6 +1131,25 @@ class SyntheticTriageFixtureTests(unittest.TestCase):
                 self.assertIn(expected_substr, text_out)
 
 
+class LeanStringPatternEquivalenceTests(unittest.TestCase):
+    def test_run_based_string_pattern_preserves_escape_and_boundary_semantics(self) -> None:
+        # Original grammar: either one ordinary character or one escaped character.
+        import itertools
+        import re
+        original = re.compile(r'"(?:[^"\\]|\\.)*"')
+        current = re.compile(triage._STR_LIT)
+        alphabet = ('a', '法', '"', '\\', '\n')
+        for n in range(5):
+            for chars in itertools.product(alphabet, repeat=n):
+                text = '"' + ''.join(chars) + '"'
+                expected = original.match(text)
+                actual = current.match(text)
+                self.assertEqual(actual.span() if actual else None,
+                                 expected.span() if expected else None, text)
+                self.assertEqual(bool(current.fullmatch(text)),
+                                 bool(original.fullmatch(text)), text)
+
+
 class LiveRepositoryTriageTests(unittest.TestCase):
     """Integration and performance invariants against the real 300-law workspace (zero lake calls)."""
 
