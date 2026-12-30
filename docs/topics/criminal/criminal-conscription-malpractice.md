@@ -18,7 +18,7 @@
 
 ## 算例与边界
 
-- 三要件合取：任一要件否定 → 否定；有未定 → 未定；全部成立 → 成立。
+- 三要件合取：任一要件否定 → 否定；没有否定且至少一项未定 → 未定；全部成立 → 成立。
 - 两档互斥：构成要件成立且特别严重后果未定时，两档均为未定。
 - 月数边界：6–36 档 5 个月否定、6 与 36 个月成立、37 个月否定；36–84 档 35 个月否定、36 与 84 个月成立、85 个月否定。
 
@@ -33,7 +33,7 @@
 
 - 模型证明的是第374条所写条件在给定事实输入下的逻辑后果；要件与事实的认定、刑罚裁量由外部核定，不代替个案裁判。
 - `lake build CnLaw.Semantics.Criminal.GeneralProvisions.ConscriptionMalpracticeCrime`：通过。
-- `python scripts/check_semantics_conformance.py --base origin/main`：本模块 0 项架构问题。
+- `python scripts/check_semantics_conformance.py --base origin/main` 的结果见对应提交的 CI。
 - 每个模型均给出 `.established` 与 `.negated` 双充要刻画（`*_negated_iff`），二者合起来穷尽三值。
-- `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/ConscriptionMalpracticeCrime.lean --check-downstream`：生成 24 个候选（24 有效、0 无效），拦截 24/24，存活 0 个。
+- `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/ConscriptionMalpracticeCrime.lean --check-downstream`：生成 51 个候选，本地按默认上限选取 24 个，全部有效且均被拦截。
 - 公开定理的 `#print axioms` 仅使用 `propext`、`Classical.choice`、`Quot.sound`。

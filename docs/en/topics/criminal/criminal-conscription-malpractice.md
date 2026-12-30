@@ -18,7 +18,7 @@ Article 374 of the Criminal Law provides: engaging in favouritism and malpractic
 
 ## Examples and boundaries
 
-- Three-way conjunction: any element negated → negated; an undetermined element → undetermined; all established → established.
+- Three-way conjunction: any element negated → negated; no element negated and at least one undetermined → undetermined; all established → established.
 - Exclusivity: when elements are established and particularly serious consequences are undetermined, both tiers are undetermined.
 - Month bounds: in the 6–36 tier, 5 negated, 6 and 36 established, 37 negated; in the 36–84 tier, 35 negated, 36 and 84 established, 85 negated.
 
@@ -33,7 +33,7 @@ Article 374 of the Criminal Law provides: engaging in favouritism and malpractic
 
 - Proofs establish logical consequences of the conditions in Article 374 on given facts; element and fact determination and sentencing discretion are external, and the model does not replace individual adjudication.
 - `lake build CnLaw.Semantics.Criminal.GeneralProvisions.ConscriptionMalpracticeCrime` passes.
-- `python scripts/check_semantics_conformance.py --base origin/main` reports 0 structural issues for this module.
+- `python scripts/check_semantics_conformance.py --base origin/main` is checked in CI.
 - Every model has both `.established` and `.negated` characterizations (`*_negated_iff`); together they exhaust the three values.
-- `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/ConscriptionMalpracticeCrime.lean --check-downstream` generated 24 candidates (24 valid, 0 invalid), killed 24/24 and left 0 survivors.
+- `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/ConscriptionMalpracticeCrime.lean --check-downstream` generated 51 candidates. The local run sampled 24 under the default cap. All 24 were valid and killed.
 - `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
