@@ -2,6 +2,7 @@ import CnLaw.Kernel.Syntax.Tree.SharedAdjunct
 import CnLaw.Kernel.Normative.RulePair
 import CnLaw.Kernel.Normative.Norm
 import CnLaw.Kernel.Syntax.Tree.Projection
+import Lean.Meta.Reduce
 
 /-! Compile explicit condition structure and bind evidence to its exact tree occurrences. -/
 namespace CnLaw.Syntax
@@ -746,7 +747,8 @@ theorem ClauseTree.queryRule_status [evidence : ConditionEvidence.{u} Facts Inpu
         · simp [ha, pure, Except.pure] at h
           subst answer
           exact ⟨input, hi, by simp [RulePair.Rule.activeStatus, ha], rfl⟩
-        · simp [ha] at h
+        · simp [ha] at h <;>
+            (change Except.error ConditionError.incompatibleEffects = Except.ok answer at h; cases h)
 
 def ClauseTree.compileCondition (tree : ClauseTree Component)
     (fact : Lean.Name → Option (Facts → FactStatus)) :
