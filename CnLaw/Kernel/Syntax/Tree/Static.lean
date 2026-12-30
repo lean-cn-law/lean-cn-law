@@ -1226,7 +1226,10 @@ private theorem resolveAtom_fromUnchangedAlias {E : Type} [DecidableEq E]
   generalize step : resolveAtomCore db e scopes table owner target (visited.insert resolvedName) fuel = result at next ⊢
   cases result with
   | error issue => simp [Except.map] at next
-  | ok result => simp [Except.map] at next ⊢; exact next
+  | ok result =>
+    simp [Except.map] at next
+    change Except.ok result.value = Except.ok value
+    exact congrArg Except.ok next
 
 private theorem resolveAtom_fromDirectCitation {E : Type} [DecidableEq E]
     (db : Registry E) (e : E) (scopes : Scopes) (table : Definitions)
