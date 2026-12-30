@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from legacy_import_baseline import (MAIN, PIN, ENV, context_for_run, prepare_ci,
                                     set_context, trusted_context, verify_context)
 from verification.verify_all import dispatched_comparison_ref
@@ -56,7 +56,7 @@ class ProtectedBase(unittest.TestCase):
                     CNLAW_EVENT_BASE_REF="main")
 
     def test_both_workflow_lanes_prepare_pin_before_workers(self):
-        workflow = (Path(__file__).resolve().parents[2] / ".github/workflows/ci.yml").read_text(encoding="utf8")
+        workflow = (Path(__file__).resolve().parents[3] / ".github/workflows/ci.yml").read_text(encoding="utf8")
         for lane, body in zip(("core", "national"), workflow.split("  verify-national:", 1)):
             self.assertEqual(body.count("scripts/legacy_import_baseline.py --prepare-ci"), 1)
             self.assertLess(body.index("scripts/legacy_import_baseline.py --prepare-ci"),

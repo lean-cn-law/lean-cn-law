@@ -1,7 +1,7 @@
 """Regression for actual Lean local Git baseline verification (requires compiled Conformance)."""
 import json,os,sys,tempfile,subprocess,unittest
 from pathlib import Path
-ROOT=Path(__file__).resolve().parents[2]
+ROOT=Path(__file__).resolve().parents[3]
 sys.path.insert(0,str(ROOT/"scripts"))
 from legacy_import_baseline import trusted_context
 

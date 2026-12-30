@@ -2,7 +2,7 @@ import copy
 import unittest
 import sys
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from review_source_explanations import shape, grammar_review_rows, UD_CODES
 from project_review_node_interpretations import project
 
