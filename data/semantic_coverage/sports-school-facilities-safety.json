@@ -1,0 +1,86 @@
+[
+  {
+    "law_id": "cn_04_025",
+    "article": "32",
+    "module": "CnLaw.Semantics.Administrative.Sports.SchoolSafety",
+    "theorem": "CnLaw.Semantics.Administrative.Sports.SchoolSafety.provision_gap_iff"
+  },
+  {
+    "law_id": "cn_04_025",
+    "article": "32",
+    "module": "CnLaw.Semantics.Administrative.Sports.SchoolSafety",
+    "theorem": "CnLaw.Semantics.Administrative.Sports.SchoolSafety.upkeep_gap_iff"
+  },
+  {
+    "law_id": "cn_04_025",
+    "article": "32",
+    "module": "CnLaw.Semantics.Administrative.Sports.SchoolSafety",
+    "theorem": "CnLaw.Semantics.Administrative.Sports.SchoolSafety.compliant_setup_only"
+  },
+  {
+    "law_id": "cn_04_025",
+    "article": "32",
+    "module": "CnLaw.Semantics.Administrative.Sports.SchoolSafety",
+    "theorem": "CnLaw.Semantics.Administrative.Sports.SchoolSafety.renewal_gap_iff"
+  },
+  {
+    "law_id": "cn_04_025",
+    "article": "32",
+    "module": "CnLaw.Semantics.Administrative.Sports.SchoolSafety",
+    "theorem": "CnLaw.Semantics.Administrative.Sports.SchoolSafety.renewal_boundary"
+  },
+  {
+    "law_id": "cn_04_025",
+    "article": "32",
+    "module": "CnLaw.Semantics.Administrative.Sports.SchoolSafety",
+    "theorem": "CnLaw.Semantics.Administrative.Sports.SchoolSafety.use_gap_iff"
+  },
+  {
+    "law_id": "cn_04_025",
+    "article": "32",
+    "module": "CnLaw.Semantics.Administrative.Sports.SchoolSafety",
+    "theorem": "CnLaw.Semantics.Administrative.Sports.SchoolSafety.use_gap_excluded"
+  },
+  {
+    "law_id": "cn_04_025",
+    "article": "32",
+    "module": "CnLaw.Semantics.Administrative.Sports.SchoolSafety",
+    "theorem": "CnLaw.Semantics.Administrative.Sports.SchoolSafety.use_is_independent"
+  },
+  {
+    "law_id": "cn_04_025",
+    "article": "33",
+    "module": "CnLaw.Semantics.Administrative.Sports.SchoolSafety",
+    "theorem": "CnLaw.Semantics.Administrative.Sports.SchoolSafety.mechanism_gap_iff"
+  },
+  {
+    "law_id": "cn_04_025",
+    "article": "33",
+    "module": "CnLaw.Semantics.Administrative.Sports.SchoolSafety",
+    "theorem": "CnLaw.Semantics.Administrative.Sports.SchoolSafety.prevention_gap_iff"
+  },
+  {
+    "law_id": "cn_04_025",
+    "article": "33",
+    "module": "CnLaw.Semantics.Administrative.Sports.SchoolSafety",
+    "theorem": "CnLaw.Semantics.Administrative.Sports.SchoolSafety.prevention_gap_excluded"
+  },
+  {
+    "law_id": "cn_04_025",
+    "article": "33",
+    "module": "CnLaw.Semantics.Administrative.Sports.SchoolSafety",
+    "theorem": "CnLaw.Semantics.Administrative.Sports.SchoolSafety.insurance_not_prevention"
+  },
+  {
+    "law_id": "cn_04_025",
+    "article": "33",
+    "module": "CnLaw.Semantics.Administrative.Sports.SchoolSafety",
+    "theorem": "CnLaw.Semantics.Administrative.Sports.SchoolSafety.actor_and_activity_limits"
+  },
+  {
+    "law_id": "cn_04_025",
+    "article": "32",
+    "module": "CnLaw.Semantics.Administrative.Sports.SchoolSafety",
+    "theorem": "CnLaw.Semantics.Administrative.Sports.SchoolSafety.school_sport_sources"
+  }
+]

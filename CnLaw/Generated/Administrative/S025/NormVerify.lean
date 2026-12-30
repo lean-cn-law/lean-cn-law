@@ -4,6 +4,7 @@ import CnLawNormVerify.Adapter
 import CnLaw.Semantics.Administrative.Sports.Events
 import CnLaw.Semantics.Administrative.Sports.Facilities
 import CnLaw.Semantics.Administrative.Sports.Participation
+import CnLaw.Semantics.Administrative.Sports.SchoolSafety
 import CnLawNational.N.Administrative.S025
 import CnLawNational.S.Administrative.S025
 
@@ -21,6 +22,14 @@ def NormSemanticsPilot.snapshot_cn_04_025 : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_04_025","2022-06-24",27,0,"1","学校应当将在校内开展的学生课外体育活动纳入教学计划，与体育课教学内容相衔接，保障学生在校期间每天参加不少于一小时体育锻炼。"],"owners":["CnLaw.Semantics.Administrative.Sports.Participation"],"spans":[[0,60]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_04_025","2022-06-24",27,0,"2","鼓励学校组建运动队、俱乐部等体育训练组织，开展多种形式的课余体育训练，有条件的可组建高水平运动队，培养竞技体育后备人才。"],"owners":["CnLaw.Semantics.Administrative.Sports.Participation"],"spans":[[0,59]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_025","2022-06-24",32,0,"1","学校应当按照国家有关标准配置体育场地、设施和器材，并定期进行检查、维护，适时予以更新。"],"owners":["CnLaw.Semantics.Administrative.Sports.SchoolSafety"],"spans":[[0,42]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_025","2022-06-24",32,0,"2","学校体育场地必须保障体育活动需要，不得随意占用或者挪作他用。"],"owners":["CnLaw.Semantics.Administrative.Sports.SchoolSafety"],"spans":[[0,29]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_025","2022-06-24",33,0,"1","国家建立健全学生体育活动意外伤害保险机制。"],"owners":["CnLaw.Semantics.Administrative.Sports.SchoolSafety"],"spans":[[0,20]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_025","2022-06-24",33,0,"2","教育行政部门和学校应当做好学校体育活动安全管理和运动伤害风险防控。"],"owners":["CnLaw.Semantics.Administrative.Sports.SchoolSafety"],"spans":[[0,32]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_04_025","2022-06-24",87,0,"1","任何单位和个人不得侵占公共体育场地设施及其建设用地，不得擅自拆除公共体育场地设施，不得擅自改变公共体育场地设施的功能、用途或者妨碍其正常使用。"],"owners":["CnLaw.Semantics.Administrative.Sports.Facilities"],"spans":[[0,70]],"unmappedClauses":[]}
 
@@ -350,4 +359,36 @@ def NormSemanticsPilot.snapshot_cn_04_025 : CnLawNormVerify.Snapshot :=
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Sports.Participation.nvart96p1r0Model
     CnLaw.Semantics.Sports.Participation.nvart96p1r0Projection
+    NormSemanticsPilot.snapshot_cn_04_025)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.Sports.SchoolSafety","key":["cn_04_025","2022-06-24",32,0,"2","学校体育场地必须保障体育活动需要，不得随意占用或者挪作他用。","List CnLaw.Semantics.Administrative.Sports.SchoolSafety.SportsRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.Sports.SchoolSafety.useClause
+    CnLaw.Semantics.Administrative.Sports.SchoolSafety.useProjection
+    NormSemanticsPilot.snapshot_cn_04_025)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.Sports.SchoolSafety","key":["cn_04_025","2022-06-24",32,0,"1","学校应当按照国家有关标准配置体育场地、设施和器材，并定期进行检查、维护，适时予以更新。","List CnLaw.Semantics.Administrative.Sports.SchoolSafety.SportsRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.Sports.SchoolSafety.provisionClause
+    CnLaw.Semantics.Administrative.Sports.SchoolSafety.provisionProjection
+    NormSemanticsPilot.snapshot_cn_04_025)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.Sports.SchoolSafety","key":["cn_04_025","2022-06-24",33,0,"1","国家建立健全学生体育活动意外伤害保险机制。","List CnLaw.Semantics.Administrative.Sports.SchoolSafety.SportsRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.Sports.SchoolSafety.insuranceClause
+    CnLaw.Semantics.Administrative.Sports.SchoolSafety.insuranceProjection
+    NormSemanticsPilot.snapshot_cn_04_025)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.Sports.SchoolSafety","key":["cn_04_025","2022-06-24",33,0,"2","教育行政部门和学校应当做好学校体育活动安全管理和运动伤害风险防控。","List CnLaw.Semantics.Administrative.Sports.SchoolSafety.SportsRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.Sports.SchoolSafety.safetyClause
+    CnLaw.Semantics.Administrative.Sports.SchoolSafety.safetyProjection
     NormSemanticsPilot.snapshot_cn_04_025)
