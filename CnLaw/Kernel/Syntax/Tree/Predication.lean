@@ -277,8 +277,17 @@ private def predicatePath (verb : Cursor s)
       if parent.annotatedModal then
         if modal.isSome then throw .conflict
         modal := some parent
-    else if !actors.isEmpty && !(atBoundary && parent.node.row.grammar.category == .S) then
-      throw .wrongSource
+    else if !actors.isEmpty then
+      -- A selected embedded verbal clause may express its own subject just
+      -- as an S does. Only an actual finite/relative/conditional boundary
+      -- owns this occurrence; an intermediate or controlled-open projection
+      -- cannot acquire a subject from its host.
+      let label := parent.node.row.grammar
+      let verbalClause := label.category == .lex .VERB &&
+        ((label.adjunction && [some UD.DepRel.acl,some .advcl,some .advmod].contains label.dependency) ||
+          (!label.adjunction && label.dependency == some .ccomp))
+      unless atBoundary && (label.category == .S || verbalClause) &&
+          governingHosts.any (·.id == current.id) do throw .wrongSource
     let mut targets := parts.filter (·.node.row.grammar.dependency == some .obj)
     for part in parts do
       let label := part.node.row.grammar

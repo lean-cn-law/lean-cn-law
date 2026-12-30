@@ -150,6 +150,36 @@ private def check92 : Option Bool := do
     let altered := s.record.tree.rows.map fun row =>
       if row.names.contains `accountability.timing then {row with value := none} else row
     guard ((← prepare altered).text == s.record.tree.index.text && !validate s s.record.site altered)
+    -- The during-event relative is an actual verbal clause with its own
+    -- explicitly expressed actor, independent of the matrix subject.
+    let duty ← (← (query s `accountability.responsibility2).toOption).cursor.activity.toOption
+    let [periodScope] := duty.distributed.filter
+      (·.node.row.grammar.dependency == some .advmod) | none
+    let temporal ← periodScope.duringEvent.toOption
+    let embeddedActor ← temporal.content.subject
+    let sourceActor ← (query s `accountability.recessOf).toOption
+    let sourceEvent ← (query s `accountability.recess).toOption
+    let matrixActor ← (query s `accountability.cabinet).toOption
+    guard (embeddedActor.id == sourceActor.id && embeddedActor.id != matrixActor.id &&
+      embeddedActor.objectId.toOption == some npc && temporal.content.predicate.id == sourceEvent.id &&
+      temporal.content.object.isNone)
+    -- The same printed words with the local actor reclassified as object or
+    -- qualifier may not inherit the matrix actor or establish a due event.
+    for wrongRole in [UD.DepRel.obj,.amod] do
+      let editedRows := s.record.tree.rows.zipIdx.map fun (row,i) =>
+        if i == sourceActor.id then {row with grammar := {row.grammar with dependency := some wrongRole}}
+        else row
+      let tree ← certify editedRows
+      guard (tree.index.text == s.record.tree.index.text && !validate s s.record.site editedRows)
+      let replacement : CnLaw.Syntax.Static.Record Label Bindings := ⟨s.record.site,tree⟩
+      let owner := article92.key `accountability
+      let alternative (k : ProvisionId) (e : Edition) :
+          Except Failure (CnLaw.Syntax.Static.Record Label Bindings) :=
+        if k == owner && e == epoch then Except.ok replacement else db.record k e
+      let edited : Registry Edition := {db with record := alternative}
+      let selected ← (select edited owner (windows.selectionAtLegalDay day)).toOption
+      let moved ← (← (query selected `accountability.responsibility2).toOption).cursor.activity.toOption
+      guard (moved.directedAction.toOption.isNone)
   return true
 #guard check92 == some true
 
