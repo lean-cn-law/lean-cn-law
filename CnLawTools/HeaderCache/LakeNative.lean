@@ -1,5 +1,6 @@
 import Lake
 import Lake.Build.Module
+import Lake.Load.Workspace
 
 open Lake System
 namespace CnLawTools.HeaderCache
@@ -24,8 +25,8 @@ def build (args : List String) : IO Unit := do
     lean := { ws.lakeEnv.lean with lean := (shim : FilePath) },
     noCache := if mode == "--ab" then true else ws.lakeEnv.noCache,
     enableArtifactCache? := if mode == "--ab" then some false else ws.lakeEnv.enableArtifactCache? } }
-  let mods ← files.mapM fun path => do
-    let canonical ← IO.FS.realPath path
+  let mods ← files.mapM fun (path : String) => do
+    let canonical ← IO.FS.realPath (path : FilePath)
     let some mod := ws.findModuleBySrc? canonical
       | throw <| IO.userError s!"unknown Lake module {path}"
     unless (← IO.FS.realPath mod.leanFile) == canonical do

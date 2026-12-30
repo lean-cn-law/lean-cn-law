@@ -27,10 +27,10 @@ def detect : CommandElabM Unit := do
     let imports := Lean.Elab.HeaderSyntax.imports hdr
     let some original ← CnLaw.Syntax.Static.Direct.discoverCommand env imports moved s
       | throwError "static recognition depends on law path"
-    let prefix := "-- shifted header control\n\n"
-    let some shifted ← CnLaw.Syntax.Static.Direct.discoverCommand env imports moved (prefix ++ s)
+    let headerPrefix := "-- shifted header control\n\n"
+    let some shifted ← CnLaw.Syntax.Static.Direct.discoverCommand env imports moved (headerPrefix ++ s)
       | throwError "shifted source no longer recognized"
-    unless shifted == original + prefix.utf8ByteSize do
+    unless shifted == original + headerPrefix.utf8ByteSize do
       throwError "header shift lost source byte offset"
     for suffix in ["\nexample : True := trivial\n", "\nend invalidScope\n", "\n#check Nat\n", "\n" ++ s] do
       let text := s ++ suffix
