@@ -471,9 +471,11 @@ import CnLaw.Semantics.Administrative.Education.Duties
 import CnLaw.Semantics.Administrative.Education.EducationFundingChannels
 import CnLaw.Semantics.Administrative.Education.EducationFunds
 import CnLaw.Semantics.Administrative.Education.EducationInvestment
+import CnLaw.Semantics.Administrative.Education.ExamManagement
 import CnLaw.Semantics.Administrative.Education.Examinations
 import CnLaw.Semantics.Administrative.Education.InternationalExchange
 import CnLaw.Semantics.Administrative.Education.SchoolAdmissions
+import CnLaw.Semantics.Administrative.Education.SchoolPowers
 import CnLaw.Semantics.Administrative.Education.SchoolResources
 import CnLaw.Semantics.Administrative.Education.SchoolStatus
 import CnLaw.Semantics.Administrative.Education.StaffAppointments
@@ -770,6 +772,7 @@ import CnLaw.Semantics.Administrative.SurveyingMapping.ReferenceStation
 import CnLaw.Semantics.Administrative.Teachers.Protection
 import CnLaw.Semantics.Administrative.Teachers.QualificationReview
 import CnLaw.Semantics.Administrative.Teachers.RightsDuties
+import CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport
 import CnLaw.Semantics.Administrative.Teachers.TrainingBenefits
 import CnLaw.Semantics.Administrative.TechnologyTransfer.Rewards
 import CnLaw.Semantics.Administrative.TechnologyTransfer.ServiceIntegrity
@@ -1944,6 +1947,7 @@ import CnLaw.Semantics.Criminal.GeneralProvisions.ChildLaborDangerousWorkCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.CommunicationFreedomCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.CorporateFiduciary
 import CnLaw.Semantics.Criminal.GeneralProvisions.CounterfeitGoods
+import CnLaw.Semantics.Criminal.GeneralProvisions.CounterfeitingCurrencyCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.CourtOrderDisruptionCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.CriminalPrincipalScope
 import CnLaw.Semantics.Criminal.GeneralProvisions.CultAndSuperstitionCrime
@@ -1965,9 +1969,11 @@ import CnLaw.Semantics.Criminal.GeneralProvisions.FabricatedDangerousInformation
 import CnLaw.Semantics.Criminal.GeneralProvisions.FalseAccusationCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.FinancialAndIpCrimes
 import CnLaw.Semantics.Criminal.GeneralProvisions.FinancialFraudAndMarketDisruption
+import CnLaw.Semantics.Criminal.GeneralProvisions.FinancialInstrumentsCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.FoodAndDrugSafetyCrimes
 import CnLaw.Semantics.Criminal.GeneralProvisions.ForcedLaborCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.ForcedTransactionCrime
+import CnLaw.Semantics.Criminal.GeneralProvisions.ForgedTreasurySecuritiesFraudCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.FraudAndExtortion
 import CnLaw.Semantics.Criminal.GeneralProvisions.FrontierHealthQuarantineCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.GraftAndPublicFunds
@@ -2036,6 +2042,8 @@ import CnLaw.Semantics.Criminal.GeneralProvisions.TerroristOrganizationCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.Theft
 import CnLaw.Semantics.Criminal.GeneralProvisions.TrafficAndWeaponsPublicSafety
 import CnLaw.Semantics.Criminal.GeneralProvisions.TransportOperationAccidentCrimes
+import CnLaw.Semantics.Criminal.GeneralProvisions.UnauthorizedFinancialInstitutionCrime
+import CnLaw.Semantics.Criminal.GeneralProvisions.UnauthorizedSecuritiesIssuanceCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.UnitBriberyAndAssetCrimes
 import CnLaw.Semantics.Criminal.GeneralProvisions.UnitCrime
 import CnLaw.Semantics.Criminal.GeneralProvisions.UnlawfulGunManufactureAndSaleCrime

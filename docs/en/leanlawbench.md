@@ -1,6 +1,6 @@
 # LeanLawBench inputs and execution records (draft)
 
-[中文](../leanlawbench.md) · [Coordination in #2000](https://github.com/lean-cn-law/lean-cn-law/issues/2000) · [Runtime](semantic-agent-runtime.md) · [Source references](element-reference.md)
+[中文](../leanlawbench.md) · [Coordination in #2000](https://github.com/lean-cn-law/lean-cn-law/issues/2000) · [Runtime](semantic-agent-runtime.md) · [Source references](element-reference.md) · [Declaration impact and full-run controls](tooling/declaration-impact.md)
 
 Run in a trusted checkout with Python 3.11+, Lean 4.36.0 and built dependencies. Keep generated JSON local. Use UTF-8 redirection. The last command runs Lean without any model service.
 
@@ -113,3 +113,42 @@ In `mutation.comparison`, check `incomplete` even when `changed` is empty. The i
 `mutation.first_run_view` joins the first collection to reported behavior and proofs. The optional `--supplement` uses the same format as `bench_evidence_view.py`. Check `paused` for conflicting claims. A skipped call marked `protocol_stop` does not count as executed.
 
 Each optional `--replay FILE` takes one [#2246](https://github.com/lean-cn-law/lean-cn-law/pull/2246) `lean-proposal-replay/2` report. The index checks the six-task receipt, frozen events and job keys against the supplied environment and root digests. It does not rebuild the import graph or rerun Lean. These entries stay under `holdout` as reported observations, separate from the 32 mutations. The index grants no cache reuse or legal approval.
+
+## Did an external result change?
+
+A task that receives only a Boolean cannot follow an import path to the rule that produced it. [TingRubato's example](https://github.com/lean-cn-law/lean-cn-law/issues/2147#issuecomment-8104663264) separates a change of edition from a change in the value. The execution index accepts the Boolean record shape from [zaenzhang's review draft](https://github.com/lean-cn-law/lean-cn-law/pull/3504). It neither imports that branch nor changes the review queue.
+
+```sh
+python scripts/benchmark_external_inputs.py
+python -m unittest discover -s scripts/tests -p test_external_inputs.py
+```
+
+The synthetic control has 1,296 inputs. A Lean producer applies two versions of a threshold. A Python receiver recomputes all 2,592 values from its own inputs. The plan is fixed before running the two Lean consumers on the selected cases and checking them against full runs on both versions. Compare `consumer_changes`, `missed` and `extra`. With the old bits under the new edition, eight records fail replay. With all sources removed, all 1,296 require fallback. This independently constructed grid reproduces the reported counts, without the contributor's original inputs. It models no legal rule. The number of changed bits alone says nothing about time saved.
+
+### Why select 1,296 cases when only eight values changed?
+
+[TingRubato replayed the original inputs](https://github.com/lean-cn-law/lean-cn-law/issues/2147#issuecomment-8211009567) and found that the list grew when the calculation date (`as_of`) changed along with the edition. A consumer might read that date directly, so a date change selects the task even when the Boolean is stable. Keep the actual date in each record.
+
+Both commands change the edition. Only the second changes the date. The synthetic consumers ignore the date, so both full runs find eight changes in downstream outputs.
+
+```sh
+python scripts/benchmark_external_inputs.py --as-of 2021-03-01 2021-03-01
+python scripts/benchmark_external_inputs.py --as-of 2021-02-28 2021-03-01
+```
+
+| Dates | `source_watch` | `value_changes` | `selected` | Counts by combination (`selection_counts`) |
+| --- | ---: | ---: | ---: | --- |
+| Same | 1,296 | 8 | 8 | 8 with `value` |
+| Different | 1,296 | 8 | 1,296 | 1,288 with `as_of`, 8 with `as_of+value` |
+
+With `--details`, look up `plan.selection_reasons[task_id]`. In the second run `fixture/0000` has only `as_of`, while `fixture/0428` has both `as_of` and `value`. Each task counts toward one combination. Compare task IDs, reasons and full outputs across executors. Adding explanations changes `plan_sha256`. Reordering receipt records also changes the packet digest.
+
+### Connect a receiver
+
+Use `bench_execution_index.external_plan(before, after, first, second, selected=prior)`. See `endpoint` in the benchmark for a complete example.
+
+- Build each `ExternalScope` locally from the task profile, trusted TaskSpec catalog, a digest covering the consumer and its environment, and a zero-argument replay for each expected task and field. Each replay must reconstruct the entire record from independent local sources. Never dispatch a tool named by a packet. Only use this model when the consumer sees the declared flags and all other inputs are bound locally.
+- Pass the two packets as JSON bytes. Each has a TaskSpec `receipt` and `records` mapping each task ID to a list of inputs. Each input contains the original material `key`, `field`, Boolean `value`, `source` (law, article, edition) and `calculation` (producer, revision, facts, as_of). For a review card use its key before attaching the flag. The fixture uses synthetic keys.
+- A broken receipt or roster selects the entire current catalog. Any unverified field selects its task. For replayed pairs, `watch` includes changes of basis even if the value is stable. `changed` records observed Boolean differences. `selected` also retains prior selections, fallbacks and changes to the task, material key, facts, time or consumer. An unchanged bit cannot restore a previous review.
+- The keys of `selection_reasons` are exactly the IDs in `selected`. Reasons are sorted and deduplicated across fields. Other codes cover material identity (`key`), `facts`, the task specification (`task`), downstream program or environment (`consumer`), prior selection (`prior`), failed task verification (`unverified`) and batch binding failure (`unbound_batch`). Only a verified pair can establish a date or value change.
+- `--details` includes task and record digests in before/after order. Keep the report local. Digests permit consistency checks only. This shadow plan never authorizes cache reuse, skips CI checks or transfers review opinions.

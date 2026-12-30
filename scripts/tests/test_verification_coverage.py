@@ -94,6 +94,12 @@ def _init_mini_repo(root: Path) -> None:
             "    def test_ok(self):\n"
             "        self.assertTrue(True)\n"
         ),
+        "scripts/tests/declaration_impact_e2e.py": (
+            "import unittest\n\n"
+            "class DeclarationE2E(unittest.TestCase):\n"
+            "    def test_ok(self):\n"
+            "        self.assertTrue(True)\n"
+        ),
         "scripts/tests/norm_verify_lookup_e2e.py": (
             "import unittest\n\n"
             "class LookupE2E(unittest.TestCase):\n"
@@ -807,11 +813,19 @@ class VerificationCoverageClassificationTests(unittest.TestCase):
 
     def test_explicit_e2e_triggers_and_required_status_enforcement(self) -> None:
         plan, expected_theorems, evidence = self._baseline_plan_and_evidence()
+        impact = "scripts/tests/declaration_impact_e2e.py"
+        for path in ("CnLawNormVerify/DeclarationSnapshot.lean", "scripts/declaration_impact.py",
+                     "scripts/benchmark_declaration_shadow.py", "scripts/benchmark_declaration_holdout.py"):
+            selected = verify_coverage.select_explicit_e2e_tests(plan, changed_paths=[path])
+            self.assertEqual([p for p, row in selected.items() if row["should_run"]], [impact])
+        with self.assertRaisesRegex(RuntimeError, "Triggered explicit E2E"):
+            verify_coverage.verify_evidence_record(evidence, plan, expected_theorems, required_e2e={impact})
         sel_pairing = verify_coverage.select_explicit_e2e_tests(
             plan, changed_paths=["CnLawNormVerify/Pairing.lean"],
         )
         self.assertTrue(sel_pairing["scripts/tests/norm_verify_lookup_e2e.py"]["should_run"])
         self.assertFalse(sel_pairing["scripts/tests/review_declarations_e2e.py"]["should_run"])
+        self.assertFalse(sel_pairing[impact]["should_run"])
 
         sel_review = verify_coverage.select_explicit_e2e_tests(
             plan, changed_paths=["scripts/review_impact.py"],

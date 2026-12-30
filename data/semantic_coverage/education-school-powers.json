@@ -1,0 +1,92 @@
+[
+  {
+    "law_id": "cn_04_024",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.Education.SchoolPowers",
+    "theorem": "CnLaw.Semantics.Administrative.Education.SchoolPowers.charter_scope"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.Education.SchoolPowers",
+    "theorem": "CnLaw.Semantics.Administrative.Education.SchoolPowers.teaching_scope"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.Education.SchoolPowers",
+    "theorem": "CnLaw.Semantics.Administrative.Education.SchoolPowers.admission_scope"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.Education.SchoolPowers",
+    "theorem": "CnLaw.Semantics.Administrative.Education.SchoolPowers.learner_scope"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.Education.SchoolPowers",
+    "theorem": "CnLaw.Semantics.Administrative.Education.SchoolPowers.certificate_scope"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.Education.SchoolPowers",
+    "theorem": "CnLaw.Semantics.Administrative.Education.SchoolPowers.staff_scope"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.Education.SchoolPowers",
+    "theorem": "CnLaw.Semantics.Administrative.Education.SchoolPowers.initial_appointment"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.Education.SchoolPowers",
+    "theorem": "CnLaw.Semantics.Administrative.Education.SchoolPowers.discipline_roles"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.Education.SchoolPowers",
+    "theorem": "CnLaw.Semantics.Administrative.Education.SchoolPowers.resource_scope"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.Education.SchoolPowers",
+    "theorem": "CnLaw.Semantics.Administrative.Education.SchoolPowers.refusal_scope"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.Education.SchoolPowers",
+    "theorem": "CnLaw.Semantics.Administrative.Education.SchoolPowers.interference_actor"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.Education.SchoolPowers",
+    "theorem": "CnLaw.Semantics.Administrative.Education.SchoolPowers.other_right_scope"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.Education.SchoolPowers",
+    "theorem": "CnLaw.Semantics.Administrative.Education.SchoolPowers.protection_scope"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.Education.SchoolPowers",
+    "theorem": "CnLaw.Semantics.Administrative.Education.SchoolPowers.interest_without_residual"
+  },
+  {
+    "law_id": "cn_04_024",
+    "article": "29",
+    "module": "CnLaw.Semantics.Administrative.Education.SchoolPowers",
+    "theorem": "CnLaw.Semantics.Administrative.Education.SchoolPowers.school_power_sources"
+  }
+]

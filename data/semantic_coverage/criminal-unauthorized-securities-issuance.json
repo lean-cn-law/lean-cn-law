@@ -1,0 +1,7 @@
+[
+  {"law_id": "cn_08_001", "article": "179", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.UnauthorizedSecuritiesIssuanceCrime", "theorem": "CnLaw.Semantics.CriminalUnauthorizedSecuritiesIssuance.art179_elements_iff"},
+  {"law_id": "cn_08_001", "article": "179", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.UnauthorizedSecuritiesIssuanceCrime", "theorem": "CnLaw.Semantics.CriminalUnauthorizedSecuritiesIssuance.art179_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "179", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.UnauthorizedSecuritiesIssuanceCrime", "theorem": "CnLaw.Semantics.CriminalUnauthorizedSecuritiesIssuance.art179_fine_range_iff"},
+  {"law_id": "cn_08_001", "article": "179", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.UnauthorizedSecuritiesIssuanceCrime", "theorem": "CnLaw.Semantics.CriminalUnauthorizedSecuritiesIssuance.art179_unit_crime_iff"},
+  {"law_id": "cn_08_001", "article": "179", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.UnauthorizedSecuritiesIssuanceCrime", "theorem": "CnLaw.Semantics.CriminalUnauthorizedSecuritiesIssuance.art179_unit_responsible_fixed_term_bounds_iff"}
+]

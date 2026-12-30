@@ -1,0 +1,11 @@
+[
+  {"law_id": "cn_08_001", "article": "177", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.FinancialInstrumentsCrime", "theorem": "CnLaw.Semantics.CriminalFinancialInstruments.art177_elements_iff"},
+  {"law_id": "cn_08_001", "article": "177", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.FinancialInstrumentsCrime", "theorem": "CnLaw.Semantics.CriminalFinancialInstruments.art177_penalty_tiers_iff"},
+  {"law_id": "cn_08_001", "article": "177", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.FinancialInstrumentsCrime", "theorem": "CnLaw.Semantics.CriminalFinancialInstruments.art177_basic_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "177", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.FinancialInstrumentsCrime", "theorem": "CnLaw.Semantics.CriminalFinancialInstruments.art177_serious_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "177", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.FinancialInstrumentsCrime", "theorem": "CnLaw.Semantics.CriminalFinancialInstruments.art177_especially_serious_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "177", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.FinancialInstrumentsCrime", "theorem": "CnLaw.Semantics.CriminalFinancialInstruments.art177_basic_fine_range_iff"},
+  {"law_id": "cn_08_001", "article": "177", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.FinancialInstrumentsCrime", "theorem": "CnLaw.Semantics.CriminalFinancialInstruments.art177_serious_fine_range_iff"},
+  {"law_id": "cn_08_001", "article": "177", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.FinancialInstrumentsCrime", "theorem": "CnLaw.Semantics.CriminalFinancialInstruments.art177_especially_serious_fine_range_iff"},
+  {"law_id": "cn_08_001", "article": "177", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.FinancialInstrumentsCrime", "theorem": "CnLaw.Semantics.CriminalFinancialInstruments.art177_unit_crime_iff"}
+]

@@ -1,7 +1,9 @@
-"""Compare two downstream runs alongside the mutation evidence view and optional holdout reports."""
+"""Compare downstream runs and check external inputs against local replays."""
 from __future__ import annotations
 
 import argparse
+from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path
 import re
 
@@ -11,6 +13,131 @@ import leanlawbench_tasks as spec
 import semantic_agent_runtime as rt
 
 REPLAY = "lean-proposal-replay/2"
+
+
+@dataclass(frozen=True)
+class ExternalScope:
+    """Receiver-owned inputs. Never discover callbacks or the field list from a packet."""
+    profile: str
+    tasks: dict[str, dict]
+    consumer_sha256: str
+    replays: dict[str, dict[str, Callable[[], dict]]]
+
+
+def _external_batch(scope, raw):
+    packet = rt.decode(raw)
+    rt.require(isinstance(packet, dict) and packet.keys() == {"receipt", "records"}, "batch")
+    spec.check_receipt(packet["receipt"], scope.profile, scope.tasks)
+    records = packet["records"]
+    rt.require(isinstance(records, dict) and records.keys() == scope.tasks.keys(), "task set")
+    rt.require(scope.replays.keys() == scope.tasks.keys(), "local bindings")
+    rt.require(all(task["task_id"] == job and task["schema"] == spec.SCHEMA
+                   for job, task in scope.tasks.items()), "local catalog")
+    rt.require(re.fullmatch("[0-9a-f]{64}", scope.consumer_sha256), "consumer identity")
+    return records, spec.digest([scope.consumer_sha256, packet])
+
+
+def _external_records(rows, bindings):
+    """Compare whole Boolean records against independent, zero-argument local replays."""
+    def complete(obj, keys):
+        return (isinstance(obj, dict) and obj.keys() == keys and
+                all(isinstance(s, str) and s.strip() for s in obj.values()))
+
+    rt.require(isinstance(rows, list) and bindings and len(rows) == len(bindings), "field set")
+    verified = {}
+    for row in rows:
+        rt.require(isinstance(row, dict) and
+                   row.keys() == {"key", "field", "source", "calculation", "value"}, "record")
+        field = row["field"]
+        rt.require(isinstance(field, str) and field.strip() and field in bindings and
+                   field not in verified, "field")
+        rt.require(isinstance(row["key"], str) and row["key"].strip() and
+                   type(row["value"]) is bool, "material or value")
+        rt.require(complete(row["source"], {"law", "article", "edition"}), "source")
+        rt.require(complete(row["calculation"], {"producer", "revision", "facts", "as_of"}),
+                   "calculation")
+        try:
+            expected = rt.encode(bindings[field]())
+        except Exception as exc:
+            # A failed local tool cannot justify omitting a consumer.
+            raise ValueError("replay failed") from exc
+        rt.require(expected == rt.encode(row), "replay mismatch")
+        verified[field] = row
+    return verified
+
+
+def external_plan(before: ExternalScope, after: ExternalScope, first: bytes, second: bytes,
+                  *, selected=()):
+    """Add external reasons to a local rerun plan. No cache reads, writes or opinion transfers."""
+    jobs = sorted(after.tasks)
+    prior = set(selected)
+    rt.require(jobs and prior.issubset(jobs), "empty catalog or unknown prior selection")
+    reasons = {job: {"prior"} for job in prior}
+
+    def selection():
+        # Derive the list and its explanations together. Never emit raw facts or dates.
+        picked = {job: sorted(reasons[job]) for job in sorted(reasons)}
+        return dict(selected=list(picked), selection_reasons=picked,
+                    omitted=sorted(set(jobs) - picked.keys()))
+
+    try:
+        rt.require(before.profile == after.profile and before.tasks.keys() == after.tasks.keys(),
+                   "catalog drift")
+        old, left = _external_batch(before, first)
+        new, right = _external_batch(after, second)
+    except (KeyError, AttributeError, TypeError, ValueError, RecursionError):
+        for job in jobs:
+            reasons.setdefault(job, set()).add("unbound_batch")
+        return dict(mode="full", reason="unbound_batch", fallback=jobs,
+                    changed=[], watch=jobs, tasks=[], **selection())
+
+    details, watch, changed, fallback = [], set(), set(), set()
+    for job in jobs:
+        a, b = before.tasks[job], after.tasks[job]
+        row = dict(task_id=job, task_sha256=[spec.digest(a), spec.digest(b)],
+                   record_sha256=[spec.digest(old[job]), spec.digest(new[job])],
+                   prior=job in prior)
+        details.append(row)
+        try:
+            side = "before"
+            previous = _external_records(old[job], before.replays[job])
+            side = "after"
+            current = _external_records(new[job], after.replays[job])
+            side = "pair"
+            rt.require(previous.keys() == current.keys(), "field set changed")
+        except (TypeError, ValueError, RecursionError) as exc:
+            row.update(state="unverified", side=side,
+                       reason=str(exc) if type(exc) is ValueError else "record")
+            fallback.add(job)
+            watch.add(job)
+            reasons.setdefault(job, set()).add("unverified")
+            continue
+
+        changes = {}
+        triggers = set()
+        for name in sorted(current):
+            x, y = previous[name], current[name]
+            delta = [k for k in ("key", "source", "calculation", "value") if x[k] != y[k]]
+            if delta:
+                changes[name] = delta
+            triggers.update({"key", "value"}.intersection(delta))
+            # Facts and time may also be direct inputs to this consumer.
+            triggers.update(k for k in ("facts", "as_of")
+                            if x["calculation"][k] != y["calculation"][k])
+        if "value" in triggers:
+            changed.add(job)
+        if before.consumer_sha256 != after.consumer_sha256:
+            triggers.add("consumer")
+        if row["task_sha256"][0] != row["task_sha256"][1]:
+            triggers.add("task")
+        if triggers:
+            reasons.setdefault(job, set()).update(triggers)
+        consumer_changed = bool(triggers & {"consumer", "task"})
+        if consumer_changed or changes:
+            watch.add(job)
+        row.update(state="replayed", changes=changes, consumer_changed=consumer_changed)
+    return dict(mode="shadow", batch_sha256=[left, right], fallback=sorted(fallback),
+                changed=sorted(changed), watch=sorted(watch), tasks=details, **selection())
 
 
 def verified(checkout, base, path, folder):

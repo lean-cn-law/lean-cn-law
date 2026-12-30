@@ -11,8 +11,7 @@ Closes verification coverage gaps tracked in #2034:
    and strict axiom allowlist checking, without coupling core `CnLaw` to `CnLawNormVerify` or
    `CnLawNational`.
 3. Provides explicit entrypoints, path-based trigger selection, and transparent status reporting
-   (`passed` / `not_run` / `exempt`) for opt-in Lean E2E tests (`norm_verify_lookup_e2e.py`,
-   `review_declarations_e2e.py`, `review_followup_inputs_e2e.py`).
+   (`passed` / `not_run` / `exempt`) for the Lean suites in EXPLICIT_E2E_TESTS.
 4. Emits and verifies structured JSON evidence records binding commit SHA, Git tree OID, per-file
    blob SHAs, built targets, audited theorem sets, and explicit E2E outcomes.
 """
@@ -148,6 +147,24 @@ DOCUMENTED_EXEMPTIONS: dict[str, dict[str, str]] = {
 }
 
 EXPLICIT_E2E_TESTS: dict[str, dict[str, object]] = {
+    "scripts/tests/declaration_impact_e2e.py": {
+        "command": ("scripts/tests/declaration_impact_e2e.py",),
+        "trigger_globs": (
+            "CnLawNormVerify/DeclarationSnapshot.lean",
+            "lean-toolchain",
+            "lakefile.toml",
+            "lake-manifest.json",
+            "scripts/declaration_impact.py",
+            "scripts/benchmark_declaration_*.py",
+            "scripts/evaluate_semantic_agents.py",
+            "scripts/leanlawbench_tasks.py",
+            "scripts/semantic_agent_runtime.py",
+            "scripts/semantic_boundary.py",
+            "scripts/verification/verify.py",
+            "scripts/tests/declaration_impact_e2e.py",
+        ),
+        "reason": "Compare proof-edge selection with real Lean compilation in isolated workspaces.",
+    },
     "scripts/tests/norm_verify_lookup_e2e.py": {
         "command": ("scripts/tests/norm_verify_lookup_e2e.py",),
         "trigger_globs": (

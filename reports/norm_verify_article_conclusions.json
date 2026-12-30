@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "revision": "daf7513cf772ae078a31b060c3ed94b12a6f07d2",
-  "inputFingerprint": "ab8168de0d769b3b5a2cae812be30688da0ff1cbbf7396d8d5ee990d4be73410",
+  "revision": "ef6942a93d3d968a2b6e86ea1d6eb369a5375a2b",
+  "inputFingerprint": "4585612ef9f101a10de759cb232d8071664c04b184ff97d40276c0314336b406",
   "selection": "discovered",
   "articles": [
     {
@@ -62829,6 +62829,32 @@
     {
       "law": "cn_03_001",
       "edition": "2020-05-28",
+      "article": 979,
+      "suffix": 0,
+      "snapshotSha256": "326230a203be22abd8c7f14235a117b80018bbdb9f97288c69f5c0345b9cdbe5",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement"
+      ],
+      "status": "complete",
+      "material": 134,
+      "mapped": 134,
+      "extracted": 134,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_03_001",
+      "edition": "2020-05-28",
       "article": 98,
       "suffix": 0,
       "snapshotSha256": "326230a203be22abd8c7f14235a117b80018bbdb9f97288c69f5c0345b9cdbe5",
@@ -63005,6 +63031,136 @@
           "quote": "没有继任的机关法人的，由作出撤销决定的机关法人享有和承担。"
         }
       ]
+    },
+    {
+      "law": "cn_03_001",
+      "edition": "2020-05-28",
+      "article": 980,
+      "suffix": 0,
+      "snapshotSha256": "326230a203be22abd8c7f14235a117b80018bbdb9f97288c69f5c0345b9cdbe5",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement"
+      ],
+      "status": "complete",
+      "material": 60,
+      "mapped": 60,
+      "extracted": 60,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_03_001",
+      "edition": "2020-05-28",
+      "article": 981,
+      "suffix": 0,
+      "snapshotSha256": "326230a203be22abd8c7f14235a117b80018bbdb9f97288c69f5c0345b9cdbe5",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement"
+      ],
+      "status": "complete",
+      "material": 42,
+      "mapped": 42,
+      "extracted": 42,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_03_001",
+      "edition": "2020-05-28",
+      "article": 982,
+      "suffix": 0,
+      "snapshotSha256": "326230a203be22abd8c7f14235a117b80018bbdb9f97288c69f5c0345b9cdbe5",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement"
+      ],
+      "status": "complete",
+      "material": 49,
+      "mapped": 49,
+      "extracted": 49,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_03_001",
+      "edition": "2020-05-28",
+      "article": 983,
+      "suffix": 0,
+      "snapshotSha256": "326230a203be22abd8c7f14235a117b80018bbdb9f97288c69f5c0345b9cdbe5",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement"
+      ],
+      "status": "complete",
+      "material": 45,
+      "mapped": 45,
+      "extracted": 45,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_03_001",
+      "edition": "2020-05-28",
+      "article": 984,
+      "suffix": 0,
+      "snapshotSha256": "326230a203be22abd8c7f14235a117b80018bbdb9f97288c69f5c0345b9cdbe5",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement"
+      ],
+      "status": "complete",
+      "material": 50,
+      "mapped": 50,
+      "extracted": 50,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
     },
     {
       "law": "cn_03_001",
@@ -64786,6 +64942,465 @@
         {
           "path": "2",
           "quote": "依照前款规定进行退货、更换、修理的，经营者应当承担运输等必要费用。"
+        }
+      ]
+    },
+    {
+      "law": "cn_03_006",
+      "edition": "2013-10-25",
+      "article": 43,
+      "suffix": 0,
+      "snapshotSha256": "695d56db50e4d60c3d6e7e5be205543318f1e389da22b7f19155f0d88bba7581",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.CivilCommercial.ConsumerProtection.Intermediaries"
+      ],
+      "status": "partial",
+      "material": 110,
+      "mapped": 0,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 7,
+          "text": "消费者在展销会"
+        },
+        {
+          "start": 8,
+          "end": 22,
+          "text": "租赁柜台购买商品或者接受服务"
+        },
+        {
+          "start": 23,
+          "end": 33,
+          "text": "其合法权益受到损害的"
+        },
+        {
+          "start": 34,
+          "end": 49,
+          "text": "可以向销售者或者服务者要求赔偿"
+        },
+        {
+          "start": 50,
+          "end": 64,
+          "text": "展销会结束或者柜台租赁期满后"
+        },
+        {
+          "start": 65,
+          "end": 76,
+          "text": "也可以向展销会的举办者"
+        },
+        {
+          "start": 77,
+          "end": 87,
+          "text": "柜台的出租者要求赔偿"
+        },
+        {
+          "start": 88,
+          "end": 95,
+          "text": "展销会的举办者"
+        },
+        {
+          "start": 96,
+          "end": 105,
+          "text": "柜台的出租者赔偿后"
+        },
+        {
+          "start": 106,
+          "end": 119,
+          "text": "有权向销售者或者服务者追偿"
+        }
+      ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [
+        {
+          "path": "1",
+          "quote": "消费者在展销会、租赁柜台购买商品或者接受服务，其合法权益受到损害的，可以向销售者或者服务者要求赔偿。",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "1",
+          "quote": "展销会结束或者柜台租赁期满后，也可以向展销会的举办者、柜台的出租者要求赔偿。",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "1",
+          "quote": "展销会的举办者、柜台的出租者赔偿后，有权向销售者或者服务者追偿。",
+          "reason": "whole actual record lacks mapped material"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 7,
+          "text": "消费者在展销会"
+        },
+        {
+          "start": 8,
+          "end": 22,
+          "text": "租赁柜台购买商品或者接受服务"
+        },
+        {
+          "start": 23,
+          "end": 33,
+          "text": "其合法权益受到损害的"
+        },
+        {
+          "start": 34,
+          "end": 49,
+          "text": "可以向销售者或者服务者要求赔偿"
+        },
+        {
+          "start": 50,
+          "end": 64,
+          "text": "展销会结束或者柜台租赁期满后"
+        },
+        {
+          "start": 65,
+          "end": 76,
+          "text": "也可以向展销会的举办者"
+        },
+        {
+          "start": 77,
+          "end": 87,
+          "text": "柜台的出租者要求赔偿"
+        },
+        {
+          "start": 88,
+          "end": 95,
+          "text": "展销会的举办者"
+        },
+        {
+          "start": 96,
+          "end": 105,
+          "text": "柜台的出租者赔偿后"
+        },
+        {
+          "start": 106,
+          "end": 119,
+          "text": "有权向销售者或者服务者追偿"
+        }
+      ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "消费者在展销会、租赁柜台购买商品或者接受服务，其合法权益受到损害的，可以向销售者或者服务者要求赔偿。"
+        },
+        {
+          "path": "1",
+          "quote": "展销会结束或者柜台租赁期满后，也可以向展销会的举办者、柜台的出租者要求赔偿。"
+        },
+        {
+          "path": "1",
+          "quote": "展销会的举办者、柜台的出租者赔偿后，有权向销售者或者服务者追偿。"
+        }
+      ]
+    },
+    {
+      "law": "cn_03_006",
+      "edition": "2013-10-25",
+      "article": 44,
+      "suffix": 0,
+      "snapshotSha256": "695d56db50e4d60c3d6e7e5be205543318f1e389da22b7f19155f0d88bba7581",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.CivilCommercial.ConsumerProtection.Intermediaries",
+        "CnLaw.Semantics.CivilCommercial.ConsumerProtection.OnlinePlatformClaims"
+      ],
+      "status": "complete",
+      "material": 218,
+      "mapped": 218,
+      "extracted": 218,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_03_006",
+      "edition": "2013-10-25",
+      "article": 45,
+      "suffix": 0,
+      "snapshotSha256": "695d56db50e4d60c3d6e7e5be205543318f1e389da22b7f19155f0d88bba7581",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.CivilCommercial.ConsumerProtection.Intermediaries"
+      ],
+      "status": "partial",
+      "material": 269,
+      "mapped": 0,
+      "extracted": 0,
+      "readableRecords": true,
+      "unmappedSourceSpans": [
+        {
+          "start": 0,
+          "end": 31,
+          "text": "消费者因经营者利用虚假广告或者其他虚假宣传方式提供商品或者服务"
+        },
+        {
+          "start": 32,
+          "end": 42,
+          "text": "其合法权益受到损害的"
+        },
+        {
+          "start": 43,
+          "end": 53,
+          "text": "可以向经营者要求赔偿"
+        },
+        {
+          "start": 54,
+          "end": 59,
+          "text": "广告经营者"
+        },
+        {
+          "start": 60,
+          "end": 70,
+          "text": "发布者发布虚假广告的"
+        },
+        {
+          "start": 71,
+          "end": 88,
+          "text": "消费者可以请求行政主管部门予以惩处"
+        },
+        {
+          "start": 89,
+          "end": 94,
+          "text": "广告经营者"
+        },
+        {
+          "start": 95,
+          "end": 110,
+          "text": "发布者不能提供经营者的真实名称"
+        },
+        {
+          "start": 111,
+          "end": 121,
+          "text": "地址和有效联系方式的"
+        },
+        {
+          "start": 122,
+          "end": 130,
+          "text": "应当承担赔偿责任"
+        },
+        {
+          "start": 132,
+          "end": 137,
+          "text": "广告经营者"
+        },
+        {
+          "start": 138,
+          "end": 143,
+          "text": "发布者设计"
+        },
+        {
+          "start": 144,
+          "end": 146,
+          "text": "制作"
+        },
+        {
+          "start": 147,
+          "end": 169,
+          "text": "发布关系消费者生命健康商品或者服务的虚假广告"
+        },
+        {
+          "start": 170,
+          "end": 178,
+          "text": "造成消费者损害的"
+        },
+        {
+          "start": 179,
+          "end": 201,
+          "text": "应当与提供该商品或者服务的经营者承担连带责任"
+        },
+        {
+          "start": 203,
+          "end": 213,
+          "text": "社会团体或者其他组织"
+        },
+        {
+          "start": 214,
+          "end": 258,
+          "text": "个人在关系消费者生命健康商品或者服务的虚假广告或者其他虚假宣传中向消费者推荐商品或者服务"
+        },
+        {
+          "start": 259,
+          "end": 267,
+          "text": "造成消费者损害的"
+        },
+        {
+          "start": 268,
+          "end": 290,
+          "text": "应当与提供该商品或者服务的经营者承担连带责任"
+        }
+      ],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [
+        {
+          "path": "1",
+          "quote": "消费者因经营者利用虚假广告或者其他虚假宣传方式提供商品或者服务，其合法权益受到损害的，可以向经营者要求赔偿。",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "1",
+          "quote": "广告经营者、发布者发布虚假广告的，消费者可以请求行政主管部门予以惩处。",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "1",
+          "quote": "广告经营者、发布者不能提供经营者的真实名称、地址和有效联系方式的，应当承担赔偿责任。",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "2",
+          "quote": "广告经营者、发布者设计、制作、发布关系消费者生命健康商品或者服务的虚假广告，造成消费者损害的，应当与提供该商品或者服务的经营者承担连带责任。",
+          "reason": "whole actual record lacks mapped material"
+        },
+        {
+          "path": "3",
+          "quote": "社会团体或者其他组织、个人在关系消费者生命健康商品或者服务的虚假广告或者其他虚假宣传中向消费者推荐商品或者服务，造成消费者损害的，应当与提供该商品或者服务的经营者承担连带责任。",
+          "reason": "whole actual record lacks mapped material"
+        }
+      ],
+      "unverifiedSourceSpans": [
+        {
+          "start": 0,
+          "end": 31,
+          "text": "消费者因经营者利用虚假广告或者其他虚假宣传方式提供商品或者服务"
+        },
+        {
+          "start": 32,
+          "end": 42,
+          "text": "其合法权益受到损害的"
+        },
+        {
+          "start": 43,
+          "end": 53,
+          "text": "可以向经营者要求赔偿"
+        },
+        {
+          "start": 54,
+          "end": 59,
+          "text": "广告经营者"
+        },
+        {
+          "start": 60,
+          "end": 70,
+          "text": "发布者发布虚假广告的"
+        },
+        {
+          "start": 71,
+          "end": 88,
+          "text": "消费者可以请求行政主管部门予以惩处"
+        },
+        {
+          "start": 89,
+          "end": 94,
+          "text": "广告经营者"
+        },
+        {
+          "start": 95,
+          "end": 110,
+          "text": "发布者不能提供经营者的真实名称"
+        },
+        {
+          "start": 111,
+          "end": 121,
+          "text": "地址和有效联系方式的"
+        },
+        {
+          "start": 122,
+          "end": 130,
+          "text": "应当承担赔偿责任"
+        },
+        {
+          "start": 132,
+          "end": 137,
+          "text": "广告经营者"
+        },
+        {
+          "start": 138,
+          "end": 143,
+          "text": "发布者设计"
+        },
+        {
+          "start": 144,
+          "end": 146,
+          "text": "制作"
+        },
+        {
+          "start": 147,
+          "end": 169,
+          "text": "发布关系消费者生命健康商品或者服务的虚假广告"
+        },
+        {
+          "start": 170,
+          "end": 178,
+          "text": "造成消费者损害的"
+        },
+        {
+          "start": 179,
+          "end": 201,
+          "text": "应当与提供该商品或者服务的经营者承担连带责任"
+        },
+        {
+          "start": 203,
+          "end": 213,
+          "text": "社会团体或者其他组织"
+        },
+        {
+          "start": 214,
+          "end": 258,
+          "text": "个人在关系消费者生命健康商品或者服务的虚假广告或者其他虚假宣传中向消费者推荐商品或者服务"
+        },
+        {
+          "start": 259,
+          "end": 267,
+          "text": "造成消费者损害的"
+        },
+        {
+          "start": 268,
+          "end": 290,
+          "text": "应当与提供该商品或者服务的经营者承担连带责任"
+        }
+      ],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": [
+        {
+          "path": "1",
+          "quote": "消费者因经营者利用虚假广告或者其他虚假宣传方式提供商品或者服务，其合法权益受到损害的，可以向经营者要求赔偿。"
+        },
+        {
+          "path": "1",
+          "quote": "广告经营者、发布者发布虚假广告的，消费者可以请求行政主管部门予以惩处。"
+        },
+        {
+          "path": "1",
+          "quote": "广告经营者、发布者不能提供经营者的真实名称、地址和有效联系方式的，应当承担赔偿责任。"
+        },
+        {
+          "path": "2",
+          "quote": "广告经营者、发布者设计、制作、发布关系消费者生命健康商品或者服务的虚假广告，造成消费者损害的，应当与提供该商品或者服务的经营者承担连带责任。"
+        },
+        {
+          "path": "3",
+          "quote": "社会团体或者其他组织、个人在关系消费者生命健康商品或者服务的虚假广告或者其他虚假宣传中向消费者推荐商品或者服务，造成消费者损害的，应当与提供该商品或者服务的经营者承担连带责任。"
         }
       ]
     },
@@ -122911,6 +123526,84 @@
     {
       "law": "cn_05_019",
       "edition": "2018-12-29",
+      "article": 10,
+      "suffix": 0,
+      "snapshotSha256": "02dd9bbb8de92bfb5cba06ac6e2a3aec0dbc6e7e26f4924072fa751e777d0585",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.Budget.Compilation"
+      ],
+      "status": "complete",
+      "material": 65,
+      "mapped": 65,
+      "extracted": 65,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_05_019",
+      "edition": "2018-12-29",
+      "article": 11,
+      "suffix": 0,
+      "snapshotSha256": "02dd9bbb8de92bfb5cba06ac6e2a3aec0dbc6e7e26f4924072fa751e777d0585",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.Budget.Compilation"
+      ],
+      "status": "complete",
+      "material": 80,
+      "mapped": 80,
+      "extracted": 80,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_05_019",
+      "edition": "2018-12-29",
+      "article": 4,
+      "suffix": 0,
+      "snapshotSha256": "02dd9bbb8de92bfb5cba06ac6e2a3aec0dbc6e7e26f4924072fa751e777d0585",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.Budget.Compilation"
+      ],
+      "status": "complete",
+      "material": 31,
+      "mapped": 31,
+      "extracted": 31,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_05_019",
+      "edition": "2018-12-29",
       "article": 43,
       "suffix": 0,
       "snapshotSha256": "02dd9bbb8de92bfb5cba06ac6e2a3aec0dbc6e7e26f4924072fa751e777d0585",
@@ -122963,6 +123656,32 @@
     {
       "law": "cn_05_019",
       "edition": "2018-12-29",
+      "article": 5,
+      "suffix": 0,
+      "snapshotSha256": "02dd9bbb8de92bfb5cba06ac6e2a3aec0dbc6e7e26f4924072fa751e777d0585",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.Budget.Compilation"
+      ],
+      "status": "complete",
+      "material": 105,
+      "mapped": 105,
+      "extracted": 105,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_05_019",
+      "edition": "2018-12-29",
       "article": 50,
       "suffix": 0,
       "snapshotSha256": "02dd9bbb8de92bfb5cba06ac6e2a3aec0dbc6e7e26f4924072fa751e777d0585",
@@ -122974,6 +123693,58 @@
       "material": 183,
       "mapped": 183,
       "extracted": 183,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_05_019",
+      "edition": "2018-12-29",
+      "article": 8,
+      "suffix": 0,
+      "snapshotSha256": "02dd9bbb8de92bfb5cba06ac6e2a3aec0dbc6e7e26f4924072fa751e777d0585",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.Budget.Compilation"
+      ],
+      "status": "complete",
+      "material": 20,
+      "mapped": 20,
+      "extracted": 20,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_05_019",
+      "edition": "2018-12-29",
+      "article": 9,
+      "suffix": 0,
+      "snapshotSha256": "02dd9bbb8de92bfb5cba06ac6e2a3aec0dbc6e7e26f4924072fa751e777d0585",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Economic.Budget.Compilation"
+      ],
+      "status": "complete",
+      "material": 103,
+      "mapped": 103,
+      "extracted": 103,
       "readableRecords": true,
       "unmappedSourceSpans": [],
       "ambiguousSourceSpans": [],
@@ -173440,6 +174211,188 @@
           "quote": "工伤职工有下列情形之一的，停止享受工伤保险待遇："
         }
       ]
+    },
+    {
+      "law": "cn_06_020",
+      "edition": "2018-12-29",
+      "article": 64,
+      "suffix": 0,
+      "snapshotSha256": "239711951ef56bb794d0e7cc05326474297648cfdff6cee576fecb0b5f9b3a96",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Social.WorkInjury.SocialInsuranceFundManagement"
+      ],
+      "status": "complete",
+      "material": 179,
+      "mapped": 179,
+      "extracted": 179,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_06_020",
+      "edition": "2018-12-29",
+      "article": 65,
+      "suffix": 0,
+      "snapshotSha256": "239711951ef56bb794d0e7cc05326474297648cfdff6cee576fecb0b5f9b3a96",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Social.WorkInjury.SocialInsuranceFundManagement"
+      ],
+      "status": "complete",
+      "material": 42,
+      "mapped": 42,
+      "extracted": 42,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_06_020",
+      "edition": "2018-12-29",
+      "article": 66,
+      "suffix": 0,
+      "snapshotSha256": "239711951ef56bb794d0e7cc05326474297648cfdff6cee576fecb0b5f9b3a96",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Social.WorkInjury.SocialInsuranceFundManagement"
+      ],
+      "status": "complete",
+      "material": 61,
+      "mapped": 61,
+      "extracted": 61,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_06_020",
+      "edition": "2018-12-29",
+      "article": 67,
+      "suffix": 0,
+      "snapshotSha256": "239711951ef56bb794d0e7cc05326474297648cfdff6cee576fecb0b5f9b3a96",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Social.WorkInjury.SocialInsuranceFundManagement"
+      ],
+      "status": "complete",
+      "material": 32,
+      "mapped": 32,
+      "extracted": 32,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_06_020",
+      "edition": "2018-12-29",
+      "article": 68,
+      "suffix": 0,
+      "snapshotSha256": "239711951ef56bb794d0e7cc05326474297648cfdff6cee576fecb0b5f9b3a96",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Social.WorkInjury.SocialInsuranceFundManagement"
+      ],
+      "status": "complete",
+      "material": 24,
+      "mapped": 24,
+      "extracted": 24,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_06_020",
+      "edition": "2018-12-29",
+      "article": 69,
+      "suffix": 0,
+      "snapshotSha256": "239711951ef56bb794d0e7cc05326474297648cfdff6cee576fecb0b5f9b3a96",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Social.WorkInjury.SocialInsuranceFundManagement"
+      ],
+      "status": "complete",
+      "material": 103,
+      "mapped": 103,
+      "extracted": 103,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
+    },
+    {
+      "law": "cn_06_020",
+      "edition": "2018-12-29",
+      "article": 70,
+      "suffix": 0,
+      "snapshotSha256": "239711951ef56bb794d0e7cc05326474297648cfdff6cee576fecb0b5f9b3a96",
+      "currentSnapshot": true,
+      "owners": [
+        "CnLaw.Semantics.Social.WorkInjury.SocialInsuranceFundManagement"
+      ],
+      "status": "complete",
+      "material": 45,
+      "mapped": 45,
+      "extracted": 45,
+      "readableRecords": true,
+      "unmappedSourceSpans": [],
+      "ambiguousSourceSpans": [],
+      "unresolvedMappingLocation": false,
+      "unresolvedMappingPaths": [],
+      "unresolvedMappingRanges": [],
+      "definiteOmissions": [],
+      "unverifiedSourceSpans": [],
+      "normExtractionReview": [],
+      "mappedTermsPresentButUnchecked": 0,
+      "uncheckedRecords": []
     },
     {
       "law": "cn_06_021",
@@ -228505,9 +229458,9 @@
     }
   ],
   "summary": {
-    "covered": 2794,
+    "covered": 2814,
     "total": 23249,
-    "observedConclusions": 4268
+    "observedConclusions": 4290
   },
   "lawFingerprints": {
     "cn_01_001@2018-03-11": "40e24286517dccb1612ac4b007daad961f0b408bd2d5263acde438ca52e9a8a9",
@@ -228562,10 +229515,10 @@
     "cn_02_054@2025-09-12": "7746ff2aace2bc04257ad464d43c98ea16a142febdf7290e05c53b0da9008e93",
     "cn_02_055@2026-03-12": "a8f533c11b4bc19674a9108c19dbae99e308bc2c181605aae1f988d0c1228859",
     "cn_02_056@2026-03-12": "4fc47da1d5b091e555fcb8931a5f6f01259d7fff2d6bb57327b948f8c77d2d23",
-    "cn_03_001@2020-05-28": "d3f700273affa55a38caf986f99c677d70133ca887da74c0e48ae7629c46d4b2",
+    "cn_03_001@2020-05-28": "96b8e47d31ef569eb200926fcb0f3ab3d22a2b9ae183ef136f86d785e5db639e",
     "cn_03_003@2020-10-17": "565ebd0d90e21e080c8f3e3759c62f45bab15bdda2ec7b7f9207f9e6cc5c4489",
     "cn_03_004@2020-11-11": "4da8e30fa1875caa74b60f9d609ce2a5e786b0c10d170224ae73ebf35e1f61d5",
-    "cn_03_006@2013-10-25": "d22adae3d8596aec68a395246d23b22161ce2abd711ba115b9fd2a64bc336ff0",
+    "cn_03_006@2013-10-25": "f313d4159a18a6b54b8e093cbb1fd1c9bc2ef1c481021025e86ab85ecadfcdae",
     "cn_03_007@2023-12-29": "5561f69be85ddb2e94afb9c6ebb369f2bccaea52982ab32346481849d89d19f5",
     "cn_03_009@2004-08-28": "9bbd633c5101a5458caf2f251d0b2d9b9d1e9e2dc28960cb913e84cc929a75e9",
     "cn_03_010@2015-04-24": "127696f1f916dc544a2587447b842b998d5cc710e9a20125e9c1fa98845bae22",
@@ -228662,7 +229615,7 @@
     "cn_05_014@2024-04-26": "cef83b23f9d20e1775815c89b1ef3eb179f8f4d7a20b8d74704b3d3b2d207557",
     "cn_05_015@2012-12-28": "d00a6a254fb1bd9c6be447640d018428cfa11f5238df8e96f0a0bae0df2a8e6f",
     "cn_05_018@2019-12-28": "1c7d1f342f337406323951895e5f399ddd3593fab4929c285c9dd08f163cb73c",
-    "cn_05_019@2018-12-29": "552f57df654d7dd624a4b8907d4b5113f6fa24dee647f7ac2dc7d31df641b2c9",
+    "cn_05_019@2018-12-29": "113102e85f6580e648bc7d8dd31e7efad6bf860570396dbfef4f16549dbdef55",
     "cn_05_020@2025-12-27": "ef1fd84d833622d6d909ed370d3d1d15375c725c39d55e0c915bd2c7350d25be",
     "cn_05_021@2021-10-23": "34902ab9236f8223172f61efbcd9d086ca75469f9e769e5a35d7543793d4b7f8",
     "cn_05_022@2021-04-29": "3af7def024b7021ec322235dea3c6863cb25e9d21edb6f155ae3994792461f09",
@@ -228710,9 +229663,9 @@
     "cn_06_004@2018-10-26": "4a4b41394b0e3855d0f1d3cba5f425c02481280aad928411ad523012ca9704b8",
     "cn_06_005@2024-04-26": "ce7ffb01cd5889560a03880ee0e599769324e273eecfef603883fe2ff9ee8051",
     "cn_06_007@2022-10-30": "7d01433ab13de74acfcdeb34cccce6ede4dc2fb1f4d33b18fd6985b3180b93f3",
-    "cn_06_008@2009-08-27": "acde0218b3fe4a24e36d80635332450c13b98ac7a20a7c0bc8cb667151c1bc23",
+    "cn_06_008@2009-08-27": "396e8b02c22bbd8a6c5c4690abaed350268a83cf097b595725cb29b79ff5e464",
     "cn_06_009@2017-02-24": "bb8d7be0f0abbabede24cc94af225f7a8b3431fe5c5d8b781c4495d95366e474",
-    "cn_06_010@2018-12-29": "b824368c90fc372552004e56e2b5ebe78c1fc32bd5c8c5bb158c41d482df6680",
+    "cn_06_010@2018-12-29": "fc3ab7589438d43d5c5a93eaae05a93f16dc668408930c59726cb916fe4f4621",
     "cn_06_011@2017-11-04": "7265a4400ad76de53d850d78bf1871e2ca7e6ac675b802f34b7b76a7de00bbeb",
     "cn_06_012@2018-12-29": "eb39125162b6b23f6f8ecc51958c4d9e6f67824f69c19ac48a3edb1d9b3bbb5a",
     "cn_06_013@2020-12-26": "6c47aa3eba0e98e35382bddc819aeac2b665543677ae7113cf4d8bb35cf045e8",
@@ -228722,7 +229675,7 @@
     "cn_06_017@2024-12-25": "d65235843ea29e4cee96b52e6dce488c19391b6b4d2380ac13a292dda5c00541",
     "cn_06_018@2012-12-28": "45f75397d536770e6e95b700fe16823b6451c6dffbbaaee82b6cba94d2e45e01",
     "cn_06_019@2015-04-24": "4bcd0b563b5fdca92945eccdd8fa539f2a6a1d854a679820ebfe25282e1fc243",
-    "cn_06_020@2018-12-29": "741fc0827139586066e468280d1c808ac2a34c7ad1526680342b781bc8cc6d09",
+    "cn_06_020@2018-12-29": "dc3583a47e38fdb5b12b04989eef7c474585c88ea4516eb5e0b781fe1ea74923",
     "cn_06_021@2012-04-27": "3bfc6d66ac174dd25fc6a9d686be5cc15c40a120c720edfdf3f22cff1530246c",
     "cn_06_022@2013-06-29": "b0e22e737c97821ac985421d02db57a28ae34df29ecbae9a10b0bfedfe5f73a0",
     "cn_06_023@2015-12-27": "e2516e6e4af818472f65bff4d022e3c1b6a88bc017a37e8f1613f40854de6348",
