@@ -775,7 +775,7 @@ jobs:
       - name: Prepare exact national package artifact snapshot on main
         if: steps.changes.outputs.docs_only != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.package-cache.outputs.cache-hit != 'true'
         continue-on-error: true
-        run: python3 scripts/verification/package_artifact_cache.py save --target CnLawNational --target CnLawNormVerify --target CnLawNormVerify.ArticleLayers --target CnLawNormVerify.Conformance --target CnLawNormVerify.Discovery --target CnLawNormVerify.Inventory
+        run: python3 scripts/verification/package_artifact_cache.py save --target CnLawNational --target CnLawNormVerify --target CnLawNormVerify.ArticleLayersStatic --target CnLawNormVerify.Conformance --target CnLawNormVerify.Discovery --target CnLawNormVerify.Inventory
 
       - name: Save exact national package artifact snapshot on main
         if: steps.changes.outputs.docs_only != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.package-cache.outputs.cache-hit != 'true'

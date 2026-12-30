@@ -71,21 +71,93 @@ def render_layer(line: str, label: str) -> str:
     return f"{code}\n{indent}  {label}\n"
 
 
+def _strict_json(text):
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError(f"Duplicate parser key: {key}")
+            result[key] = value
+        return result
+    return json.loads(text, object_pairs_hook=unique)
+
+
+def _layer_partition(paths, light, fallback):
+    """The actual native recognizer must account for every requested path."""
+    if (not isinstance(light, dict) or not isinstance(fallback, list)
+            or any(not isinstance(path, str) for path in fallback)
+            or len(set(paths)) != len(paths) or len(set(fallback)) != len(fallback)
+            or set(light) & set(fallback)
+            or set(light) | set(fallback) != set(paths)):
+        raise ValueError("Incomplete or conflicting article parser partition")
+    return fallback
+
+
+def _merge_layer_partition(paths, light, fallback, legacy):
+    _layer_partition(paths, light, fallback)
+    if not isinstance(legacy, dict) or set(legacy) != set(fallback):
+        raise ValueError("Incomplete or conflicting legacy parser rows")
+    return {path: light[path] if path in light else legacy[path] for path in paths}
+
+
 def run_article_layer_parser(manifest: Path, env, *, include_style=False):
-    driver = manifest.with_name("ArticleLayerDriver.lean")
-    driver.write_text("import CnLawNormVerify.ArticleLayers\n#articleLayers\n", encoding="utf-8")
-    compiled = subprocess.run(
-        ["lake", "build", "CnLawNormVerify.ArticleLayers"],
-        cwd=ROOT, capture_output=True, text=True, encoding="utf-8", env=env,
-    )
-    if compiled.returncode:
-        return compiled
-    return subprocess.run(
-        ["lake", "env", "lean", str(driver)],
-        cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
-        env={**env, "CNLAW_ARTICLE_LAYER_INPUT": str(manifest),
-             "CNLAW_ARTICLE_STYLE": "1" if include_style else "0"},
-    )
+    # No duplicate parser logic, no file-name eligibility policy. The actual
+    # Lean recognizer determines the light subset. Every other source is
+    # parsed using the original import environment, including exact errors.
+    paths = [row.removesuffix("\r") for row in manifest.read_text(encoding="utf-8").split("\n")
+             if row.removesuffix("\r")]
+    parser_env = {**env, "CNLAW_ARTICLE_LAYER_INPUT": str(manifest),
+                  "CNLAW_ARTICLE_STYLE": "1" if include_style else "0"}
+    parser_env.pop("CNLAW_ARTICLE_LAYER_LEGACY_REPORT", None)
+    with tempfile.TemporaryDirectory(prefix="article-layer-", dir=manifest.parent) as folder:
+        work = Path(folder)
+        driver = work / "ArticleLayerDriver.lean"
+        report = work / "legacy.json"
+        driver.write_text("import CnLawNormVerify.ArticleLayersStatic\n#articleLayersStatic\n", encoding="utf-8")
+        compiled = subprocess.run(
+            ["lake", "build", "CnLawNormVerify.ArticleLayersStatic"],
+            cwd=ROOT, capture_output=True, text=True, encoding="utf-8", env=env,
+        )
+        if compiled.returncode:
+            return compiled
+        light = subprocess.run(
+            ["lake", "env", "lean", str(driver)],
+            cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
+            env={**parser_env, "CNLAW_ARTICLE_LAYER_LEGACY_REPORT": str(report),
+                 "CNLAW_ARTICLE_LAYER_ROOT": str(ROOT.resolve())},
+        )
+        if light.returncode:
+            return light
+        rows = _strict_json(light.stdout)
+        fallback = _layer_partition(paths, rows, _strict_json(report.read_text(encoding="utf-8")))
+        if not fallback:
+            return light
+        legacy_manifest = work / "legacy-files.txt"
+        legacy_manifest.write_text("\n".join(fallback), encoding="utf-8")
+        # Retain the exact original parser import order; ArticleLayers adds
+        # just the common AST reader, not the static recognizer's extra imports.
+        driver.write_text(
+            "import CnLaw.Kernel.Syntax.Compiler.Grammar\n"
+            "import CnLaw.Kernel.Syntax.Compiler.Closed\n"
+            "import CnLaw.Kernel.Syntax.Reference.Interpretations\n"
+            "import CnLaw.Kernel.Syntax.Source.EditionRegistry\n"
+            "import CnLawNormVerify.ArticleLayers\n#articleLayers\n", encoding="utf-8")
+        prepared = subprocess.run(
+            ["lake", "build", "CnLaw.Kernel.Syntax.Reference.Interpretations"],
+            cwd=ROOT, capture_output=True, text=True, encoding="utf-8", env=env,
+        )
+        if prepared.returncode:
+            return prepared
+        legacy = subprocess.run(
+            ["lake", "env", "lean", str(driver)],
+            cwd=ROOT, capture_output=True, text=True, encoding="utf-8",
+            env={**parser_env, "CNLAW_ARTICLE_LAYER_INPUT": str(legacy_manifest)},
+        )
+        if legacy.returncode:
+            return legacy
+        merged = _merge_layer_partition(paths, rows, fallback, _strict_json(legacy.stdout))
+        return subprocess.CompletedProcess(light.args, 0, json.dumps(merged, ensure_ascii=False),
+                                           light.stderr + legacy.stderr)
 
 
 def report_coverage_inventory(data: dict, *, strict: bool = False) -> None:

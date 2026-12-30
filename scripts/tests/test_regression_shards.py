@@ -268,10 +268,11 @@ class RegressionShardTests(unittest.TestCase):
             seed = Path(folder) / "seed"
             good = "CnLaw/Kernel/Syntax/Tree/Selected"
             parser = "CnLawNormVerify/ArticleLayers"
+            static_parser = "CnLawNormVerify/ArticleLayersStatic"
             stale = "CnLaw/Kernel/Syntax/Tree/Old"
             unrelated = "CnLaw/Semantics/Unrelated"
             missing = "CnLaw/Kernel/Syntax/Tree/Missing"
-            for module in (good, parser, stale, unrelated, missing):
+            for module in (good, parser, static_parser, stale, unrelated, missing):
                 for base in (root, seed):
                     if module == missing and base == root:
                         continue
@@ -279,9 +280,11 @@ class RegressionShardTests(unittest.TestCase):
                     source.parent.mkdir(parents=True, exist_ok=True)
                     source.write_bytes(b"changed" if module == stale and base == root else b"source")
             self.assertEqual(ci.matching_prepared_sources(root, seed,
-                {good, parser, stale, unrelated, missing, "CnLaw", "CnLaw/Kernel/../Escape"}),
-                {seed / (good + ".lean"), seed / (parser + ".lean")})
-            self.assertIn("CnLawNormVerify.ArticleLayers", ci.PREPARED_TARGETS)
+                {good, parser, static_parser, stale, unrelated, missing, "CnLaw", "CnLaw/Kernel/../Escape"}),
+                {seed / (good + ".lean"), seed / (parser + ".lean"),
+                 seed / (static_parser + ".lean")})
+            self.assertIn("CnLawNormVerify.ArticleLayersStatic", ci.PREPARED_TARGETS)
+            self.assertNotIn("CnLawNormVerify.ArticleLayers", ci.PREPARED_TARGETS)
 
     def test_seed_copies_build_inputs_without_enabling_optional_root_tests(self):
         from scripts.verification import run_ci_workers as ci
@@ -634,6 +637,7 @@ exit "$STATUS"
         from scripts.verification import run_ci_workers as ci
         response = ("CnLaw.Semantics.«1-General».«001-Article»\n"
                     "CnLawNormVerify.ArticleLayers\n"
+                    "CnLawNormVerify.ArticleLayersStatic\n"
                     "CnLawNational...escape\n"
                     "CnLaw.Semantics.«../escape»\n")
         with tempfile.TemporaryDirectory() as tmp:
@@ -641,6 +645,7 @@ exit "$STATUS"
                 self.assertEqual(ci.lake_inputs(Path(tmp), ()), {
                     "CnLaw/Semantics/1-General/001-Article",
                     "CnLawNormVerify/ArticleLayers",
+                    "CnLawNormVerify/ArticleLayersStatic",
                 })
 
     def test_regression_workers_copy_only_their_inputs(self):

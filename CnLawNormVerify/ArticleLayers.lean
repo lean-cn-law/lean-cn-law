@@ -1,6 +1,5 @@
 import CnLaw.Kernel.Syntax.Compiler.Grammar
 import CnLaw.Kernel.Syntax.Compiler.Closed
-import CnLaw.Kernel.Syntax.Reference.Interpretations
 import CnLaw.Kernel.Syntax.Source.EditionRegistry
 open Lean Elab Command CnLaw.Syntax
 private def leaves := [
@@ -381,7 +380,7 @@ private def modelInventory (env : Environment) (opened : List Name) (f : FileMap
         (nativeData.map (fun kind => [("nativeData", toJson kind)])).getD [])
   return results
 
-private def articleLayers (env : Environment) (path : String) (includeStyle : Bool) : IO Json := do
+def CnLawNormVerify.parseArticleLayers (env : Environment) (path : String) (includeStyle : Bool) : IO Json := do
   let input ← IO.FS.readFile path
   let context := Parser.mkInputContext input path
   let (_, initial, messages) ← Parser.parseHeader context
@@ -449,17 +448,22 @@ private def articleLayers (env : Environment) (path : String) (includeStyle : Bo
     return Json.mkObj [("articles", toJson result.reverse), ("style", toJson style.reverse),
       ("parseError", toJson messages.hasErrors), ("modelInventory", toJson inventory),
       ("syntaxUsage", toJson syntaxUsage),
-      ("modelAdvisories", toJson (inventory.filter fun row => row.getObjValAs? Bool "candidate" == .ok true))]
+      ("modelAdvisories", toJson (inventory.filter fun row => (match row.getObjValAs? Bool "candidate" with | .ok true => true | _ => false)))]
   return toJson result.reverse
 
-elab "#articleLayers" : command => do
+def CnLawNormVerify.articleLayerInputs : IO (List String × Bool) := do
   let some manifest ← IO.getEnv "CNLAW_ARTICLE_LAYER_INPUT" |
-    throwError "set CNLAW_ARTICLE_LAYER_INPUT to a list of source files"
+    throw <| IO.userError "set CNLAW_ARTICLE_LAYER_INPUT to a list of source files"
   let paths := (← IO.FS.readFile manifest).splitOn "\n" |>.filterMap fun line =>
     let path := if line.endsWith "\r" then (line.dropEnd 1).toString else line
     if path.isEmpty then none else some path
+  return (paths, (← IO.getEnv "CNLAW_ARTICLE_STYLE") == some "1")
+
+elab "#articleLayers" : command => do
   let env ← getEnv
-  let includeStyle := (← IO.getEnv "CNLAW_ARTICLE_STYLE") == some "1"
+  unless env.header.moduleNames.contains `CnLaw.Kernel.Syntax.Reference.Interpretations do
+    throwError "legacy article audit requires the original interpretation parser environment"
+  let (paths, includeStyle) ← CnLawNormVerify.articleLayerInputs
   let results ← paths.mapM fun path => do
-    return (path, ← articleLayers env path includeStyle)
+    return (path, ← CnLawNormVerify.parseArticleLayers env path includeStyle)
   liftIO <| IO.println (Json.mkObj results).compress

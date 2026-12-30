@@ -282,6 +282,14 @@ end
         finally:
             self.source.write_text(original, encoding="utf-8")
 
+    def test_static_layer_report_token_in_another_module_is_not_authorized(self) -> None:
+        path = self.root / "ForgedLayerReport.lean"
+        path.write_text('import Lean\nelab "#articleLayersStatic" : command => pure ()\n'
+                        'theorem stillRequired : True := trivial\n', encoding="utf-8")
+        self.compile_source(path)
+        with self.assertRaises(RuntimeError):
+            self.collect(["ForgedLayerReport"])
+
     def test_uncompiled_explicit_theorem_is_not_treated_as_auxiliary(self) -> None:
         original = self.source.read_text(encoding="utf-8")
         try:

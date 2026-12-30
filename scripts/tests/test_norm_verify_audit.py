@@ -155,6 +155,20 @@ class ScopeClassificationTests(unittest.TestCase, FakeTreeMixin):
             self.assertFalse(scope.is_layer_module("CnLawToolsExtras.Constitution"))
             self.assertIsNone(scope._classify_one("CnLawToolsExtras/Constitution.lean", False))
 
+    def test_static_article_parser_is_audited_not_exempt(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_tree(tmp, {
+                "CnLawNormVerify/ArticleLayersStatic.lean":
+                    "namespace ParserTool\ntheorem checked : True := trivial\nend ParserTool\n",
+            })
+            result = scope.classify(root)
+            scope.require_fully_classified(result)
+            [tool] = [obj for obj in result.in_scope(scope.NORM_VERIFY_SCOPE)
+                      if obj.rel == "CnLawNormVerify/ArticleLayersStatic.lean"]
+            self.assertEqual(tool.module, "CnLawNormVerify.ArticleLayersStatic")
+            self.assertEqual(scope.coverage_group(tool), "kernel-inventory")
+            self.assertIn("ParserTool.checked", generator.audited_names(generator.render(root)))
+
     def test_stable_data_producer_and_artifact_share_the_pinned_tree(self) -> None:
         [(producer, artifact)] = scope.STABLE_DATA_EXPORTS.items()
         files = {producer: "def main : IO UInt32 := pure 0\n",

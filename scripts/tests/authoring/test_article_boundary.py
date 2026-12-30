@@ -907,3 +907,25 @@ private def reverseChecks : Option Bool := do
         self.assertEqual([int(line.split(":")[1]) for line in messages], expected, result.stdout)
         self.assertEqual(result.stdout.count("did not evaluate to `true`"), len(expected),
                          result.stdout)
+
+
+class ArticleLayerPartitionTests(unittest.TestCase):
+    def test_native_light_and_legacy_partition_is_exact(self):
+        from verification.article_layer_advisory import _merge_layer_partition, _layer_partition
+        light = {"static.lean": [{"article": "a"}]}
+        old = {"legacy.lean": {"parseError": True, "diagnostics": ["exact old error"]}}
+        paths = ["static.lean", "legacy.lean"]
+        self.assertEqual(_merge_layer_partition(paths, light, ["legacy.lean"], old),
+                         {**light, **old})
+        for fallback in ([], ["unknown.lean"], ["legacy.lean", "legacy.lean"],
+                         ["static.lean", "legacy.lean"]):
+            with self.assertRaises(ValueError):
+                _layer_partition(paths, light, fallback)
+        for legacy in ({}, {**old, "unknown.lean": []}, {"static.lean": []}):
+            with self.assertRaises(ValueError):
+                _merge_layer_partition(paths, light, ["legacy.lean"], legacy)
+
+    def test_duplicate_parser_json_fails_closed(self):
+        from verification.article_layer_advisory import _strict_json
+        with self.assertRaises(ValueError):
+            _strict_json('{"a.lean": [], "a.lean": []}')

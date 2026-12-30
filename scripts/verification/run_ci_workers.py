@@ -92,7 +92,7 @@ FAST_TARGETS = (
 
 PREPARED_TARGETS = (
     "CnLawNormVerify.Inventory", "CnLawNormVerify.Conformance",
-    "CnLawNormVerify.Adapter", "CnLawNormVerify.ArticleLayers",
+    "CnLawNormVerify.Adapter", "CnLawNormVerify.ArticleLayersStatic",
     "CnLaw.Kernel.DatedReference", "CnLaw.Semantics.Constitution.Editions",
 )
 
@@ -305,7 +305,7 @@ def seed_lake(root, seed, lane="core", *, prepared_targets=PREPARED_TARGETS):
     # needed on multiple shards. Do not infer nested modules from globs, nor
     # enable optional root tests with aggregate artifacts; Lake still validates
     # every copied hint in the isolated seed and again in each worker.
-    parser_source = seed / "CnLawNormVerify/ArticleLayers.lean"
+    parser_source = seed / "CnLawNormVerify/ArticleLayersStatic.lean"
     if parser_source.is_file() and not _has_link(seed, parser_source):
         sources.update(matching_prepared_sources(
             root, seed, lake_inputs(seed, PREPARED_TARGETS)))

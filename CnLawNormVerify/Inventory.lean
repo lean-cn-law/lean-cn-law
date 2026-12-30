@@ -222,8 +222,10 @@ private partial def theoremSpans (cmd : Syntax) (replay : Bool := false) (attrib
   -- Keep both the declaring module and the parser category exact.
   if kind == `Lean.Parser.Command.elab && cmd.getArgs.size == 9 && cmd[7].getArgs.size == 1 then
     let token := cmd[7][0][1][0].isStrLit?
-    if syntaxModule == `CnLawNormVerify.ArticleLayers && cmd[8][1].getId == `command &&
-        token == some "#articleLayers" then return #[]
+    if cmd[8][1].getId == `command &&
+        ((syntaxModule == `CnLawNormVerify.ArticleLayers && token == some "#articleLayers") ||
+         (syntaxModule == `CnLawNormVerify.ArticleLayersStatic && token == some "#articleLayersStatic")) then
+      return #[]
   if articleGrammar && cmd.getArgs.size == 9 then
     let keyword := ((cmd[7][0][1][0].isStrLit?).getD "").trimAscii.toString
     if kind == `Lean.Parser.Command.elab && cmd[8][1].getId == `term &&
