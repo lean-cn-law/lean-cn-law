@@ -26,3 +26,12 @@
 - `bridge_art55_compliance_special_eq_and` 证明确认特种作业时劳动法合规归约为双要件合取；`bridge_bar_eq_negated_compliance_all_inputs_iff`（组合输出写法 `bridge_assess_eq_composite_all_inputs_iff`）给出安法限制命中等于劳动法合规之否定的全域充要条件（27 种三值组合中 17 种成立）。
 - 确认特种作业身份时：`bridge_bar_is_not_compliance_when_special` 证明两指标严格互为否定；`bridge_bar_compliance_two_way_iff`、`bridge_no_bar_iff_both_requirements`、`bridge_bar_established_iff_both_negated` 分别给出「不命中限制与合规等价」「命中限制与不合规等价」及双要件充要对应。
 - 人群与口径边界：`bridge_non_special_metric_difference` 证明主体确认不属于特种作业时，劳动法合规指标给成立而本模块限制命中指标保守给待核（模型口径差异，非规范冲突）；`bridge_polarity_misread_witness` 给出把安法限制命中的 `.established` 误读为「合规通过」时的可达反例。
+
+## 附二：跨法跨模型对照——第 28 条上岗培训禁令 `generalBar` 与特种设备检验禁令 `stop` 的接口槽位边界
+
+本模块新增 `CrossModelSafetyBarBridge` 段 10 条纯定理（另加一行对既有 `UseSafety` 模块的导入），对照本模块 `generalBar`（《安全生产法》第 28 条第 1 款「未经安全生产教育和培训合格的从业人员，不得上岗作业」，模型版别键 `2021-09-01`）与既有 `SpecialEquipment.UseSafety` 模块中的 `stop`（《特种设备安全法》第 40 条第 3 款「未经定期检验或者检验不合格的特种设备，不得继续使用」，模型版别键 `2013-06-29`、2014-01-01 施行文本）。两模型输出极性相同（`.established` 均表示禁令命中、`.negated` 均表示不命中），但**第 1 个输入参数的语义角色不同**。本段不改任何既有定义、模型或投影，不加辅助函数、覆盖分片或生成文件。
+
+- **第 1 参的术语相对性与接口差异（核心边界）**：`generalBar` 的第 1 参 `worker` 是「从业人员主体适用门控」，主体不确认时一律给 `.undetermined`；`stop` 的第 1 参 `inspected` 是「是否已检验」的事实槽，模型 `scopeNote` 明确「首项为是否已检，次项为该次是否合格。已检事实未核时不采信孤立结果」，因此明确未检且结果待核本身即构成禁止继续使用条件（给 `.established`），而未检却给确定结果视为证据冲突给 `.undetermined`。桥接把首参对齐传入只是为了暴露两接口的这一差异，**不主张从业人员身份与设备检验事实在法律上可互换**，条文版别、培训合格与定期检验标准亦须各自按原法源外部核定。
+- **函数体与三态双充要**：`bridge_general_bar_reduce` 给出 `generalBar` 显式展开；`bridge_stop_established_and_negated_iff` 给出 `stop` 成立（未检无结果或已检不合格）与否定（已检且合格）的双充要；`bridge_general_bar_undetermined_iff` 与 `bridge_stop_undetermined_iff` 分别给出两模型输出 `.undetermined` 的全称充要条件，清楚展示两模型产生待核的输入集合不同。
+- **同值输入代入的全域关系（9 组中 8 组一致、唯一分歧格）**：把同一对三值输入 `(x, p)` 同时传给两模型时，`bridge_aligned_first_arg_eq_iff` 证明两者相等当且仅当 `x ≠ .negated` 或 `p ≠ .undetermined`；`bridge_aligned_established_first_arg_eq`（首参均 `.established` 时恒等）与 `bridge_aligned_pending_first_arg_eq`（首参均 `.undetermined` 时恒同给待核）覆盖非分歧支；`bridge_negated_first_arg_ne_iff` 证明首参均 `.negated` 时恰在 `p = .undetermined` 时不等，`bridge_sole_divergence_witness` 给出该唯一格的闭式见证（`generalBar` 得待核、`stop` 得禁令命中且两者严格不等）。
+- **级联误用警示**：`bridge_reverse_misfeed_output_as_gate` 证明若把 `stop` 对「未检且结果待核」输出的 `.established`（此处含义是「禁用命中」）不加转换地当作 `generalBar` 的主体门控参数传入，会意外满足 `generalBar` 的 `u = .established` 门控（被误当作「从业人员身份确认成立」），使结果变成 `p.not`。下游组合调用两模型时必须显式写明各参数来自哪个事实字段，不能把输出的布尔/三态命中标志直接串到另一模型的主体门控或检验事实槽上。

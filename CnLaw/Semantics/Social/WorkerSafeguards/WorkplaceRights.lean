@@ -257,4 +257,96 @@ example :
      ((57, "1"), [(54, "1")]),
      ((60, "2"), [])] := rfl
 
+section CrossModelInsuranceBridge
+
+/-! ## 同条两款跨模型对照：第 51 条第 1 款工伤险参保缴费合规与第 2 款强制安责险缺口
+
+第 51 条第 1 款要求生产经营单位依法参加工伤保险并为从业人员缴费，第 2 款对安全生产责任保险
+规定国家鼓励投保、仅国家规定的高危行业与领域强制投保。`injuryCover` 以 `.established` 表示第 1 款
+参保缴费要求满足，`liabilityGap` 以 `.established` 表示第 2 款强制投保缺口存在（即缺口指标为正），
+两款模型共享主体适用门控 `u`（`parties` / `entity`），但业务槽位分属不同保险制度。本节只新增纯定理，
+把共享主体门控 `u`、第 1 款参保缴费两槽 `(e, p)` 与第 2 款高危归类和投保两槽 `(h, i)` 作明确区分，
+在不修改任何既有定义、模型或投影的前提下给出输出层的精确充要与差异边界，不主张两款保险义务相同，
+也不据任一模型输出推断另一款义务的整体合规。
+-/
+
+/-- 第 1 款参保缴费模型函数体展开：主体门控确认成立时取参保与缴费强克莱尼合取，否则返回待核。 -/
+theorem bridge_injury_cover_reduce (u e p : FactStatus) :
+    injuryCover.expected u e p =
+      (if u = .established then e.and p else .undetermined) := by
+  cases u <;> cases e <;> cases p <;> decide
+
+/-- 第 2 款强制投保缺口模型函数体展开：主体门控确认成立时取高危归类成立与未投保的强克莱尼合取。 -/
+theorem bridge_liability_gap_reduce (u h i : FactStatus) :
+    liabilityGap.expected u h i =
+      (if u = .established then h.and i.not else .undetermined) := by
+  cases u <;> cases h <;> cases i <;> decide
+
+/-- 第 1 款参保缴费合规输出成立与否定的双充要（对全部 `3^3 = 27` 组输入成立）。 -/
+theorem bridge_injury_cover_established_and_negated_iff (u e p : FactStatus) :
+    (injuryCover.expected u e p = .established ↔
+      (u = .established ∧ e = .established ∧ p = .established)) ∧
+      (injuryCover.expected u e p = .negated ↔
+        (u = .established ∧ (e = .negated ∨ p = .negated))) := by
+  cases u <;> cases e <;> cases p <;> decide
+
+/-- 第 2 款强制投保缺口输出成立与否定的双充要：缺口成立须主体确认、高危归类成立且未投保；
+缺口输出否定表示本条所问强制投保缺口条件不成立（含非高危鼓励情形），不等于另款义务结论。 -/
+theorem bridge_liability_gap_established_and_negated_iff (u h i : FactStatus) :
+    (liabilityGap.expected u h i = .established ↔
+      (u = .established ∧ h = .established ∧ i = .negated)) ∧
+      (liabilityGap.expected u h i = .negated ↔
+        (u = .established ∧ (h = .negated ∨ i = .established))) := by
+  cases u <;> cases h <;> cases i <;> decide
+
+/-- 第 1 款参保缴费合规与第 2 款强制投保缺口**同时成立**的全称充要（243 组全域成立）：
+单位依法参加工伤保险并缴费，同时属国家规定高危行业且未投保安责险。证明已参加工伤保险不能抵销安责险缺口。 -/
+theorem bridge_injury_established_and_gap_established_iff (u e p h i : FactStatus) :
+    (injuryCover.expected u e p = .established ∧
+      liabilityGap.expected u h i = .established) ↔
+      (u = .established ∧ e = .established ∧ p = .established ∧
+        h = .established ∧ i = .negated) := by
+  cases u <;> cases e <;> cases p <;> cases h <;> cases i <;> decide
+
+/-- 两款模型输出同为 `.negated` 的全称充要：共享主体门控确认成立，且第 1 款参保或缴费至少一项明确否定，
+同时第 2 款非高危归类或已投保至少一项成立。 -/
+theorem bridge_injury_negated_and_gap_negated_iff (u e p h i : FactStatus) :
+    (injuryCover.expected u e p = .negated ∧
+      liabilityGap.expected u h i = .negated) ↔
+      (u = .established ∧ (e = .negated ∨ p = .negated) ∧
+        (h = .negated ∨ i = .established)) := by
+  cases u <;> cases e <;> cases p <;> cases h <;> cases i <;> decide
+
+/-- 非国家规定高危行业不触发第 2 款强制投保缺口：主体门控确认且 `h` 明确否定时，无论安责险是否投保，
+缺口函数恒返回 `.negated`（鼓励投保不升格为本句强制投保义务缺口）。 -/
+theorem bridge_non_high_risk_no_liability_gap (u h i : FactStatus) :
+    (u = .established ∧ h = .negated) →
+      liabilityGap.expected u h i = .negated := by
+  cases u <;> cases h <;> cases i <;> decide
+
+/-- 缺口模型输出的强克莱尼否定满足德摩根展开：主体门控确认时 `.not` 等于「非高危归类或已投保」的析取，
+门控未确认时仍为 `.undetermined`（对全部 27 组输入成立）。 -/
+theorem bridge_liability_gap_not_de_morgan (u h i : FactStatus) :
+    (liabilityGap.expected u h i).not =
+      (if u = .established then h.not.or i else .undetermined) := by
+  cases u <;> cases h <;> cases i <;> decide
+
+/-- 第 1 款参保缴费合规且第 2 款强制投保缺口输出否定的全称充要：在主体门控确认、参保与缴费均成立之外，
+第 2 款须非高危归类或已投保至少一项成立（即两模型同时给出各自有利方向的输出，但作用义务不同）。 -/
+theorem bridge_injury_established_and_gap_negated_iff (u e p h i : FactStatus) :
+    (injuryCover.expected u e p = .established ∧
+      liabilityGap.expected u h i = .negated) ↔
+      (u = .established ∧ e = .established ∧ p = .established ∧
+        (h = .negated ∨ i = .established)) := by
+  cases u <;> cases e <;> cases p <;> cases h <;> cases i <;> decide
+
+/-- 共享主体适用门控未确认（否定或待核）时，无论其余四个业务槽如何取值，两款模型均保守返回 `.undetermined`。 -/
+theorem bridge_unconfirmed_gate_both_undetermined (u e p h i : FactStatus) :
+    u ≠ .established →
+      (injuryCover.expected u e p = .undetermined ∧
+        liabilityGap.expected u h i = .undetermined) := by
+  cases u <;> cases e <;> cases p <;> cases h <;> cases i <;> decide
+
+end CrossModelInsuranceBridge
+
 end CnLaw.Semantics.WorkerSafeguards.WorkplaceRights

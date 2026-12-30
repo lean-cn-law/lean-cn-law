@@ -27,6 +27,7 @@ import CnLaw.Semantics.CivilCommercial.Contracts.PerformanceDepositExactPeriod
 import CnLaw.Semantics.CivilCommercial.Contracts.PropertyFeeCollection
 import CnLaw.Semantics.CivilCommercial.Contracts.SaleTitleDefense
 import CnLaw.Semantics.CivilCommercial.Contracts.SampleSale
+import CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement
 import CnLaw.Semantics.CivilCommercial.Contracts.WarehouseLoss
 import CnLaw.Semantics.CivilCommercial.Contracts.WarehouseUrgency
 import CnLaw.Semantics.CivilCommercial.Contracts.WorkRemedies
@@ -281,6 +282,36 @@ def NormSemanticsPilot.civilCode : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",962,0,"2","中介人故意隐瞒与订立合同有关的重要事实或者提供虚假情况，损害委托人利益的，不得请求支付报酬"],"owners":["CnLaw.Semantics.CivilCommercial.Contracts.BrokerReport"],"spans":[[0,36],[37,45]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",962,0,"2","并应当承担赔偿责任。"],"owners":["CnLaw.Semantics.CivilCommercial.Contracts.BrokerReport"],"spans":[[0,9]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",979,0,"1","管理人因管理事务受到损失的，可以请求受益人给予适当补偿。"],"owners":["CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement"],"spans":[[0,28]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",979,0,"1","管理人没有法定的或者约定的义务，为避免他人利益受损失而管理他人事务的，可以请求受益人偿还因管理事务而支出的必要费用；"],"owners":["CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement"],"spans":[[0,58]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",979,0,"1","管理人没有法定的或者约定的义务，为避免他人利益受损失而管理他人事务的，可以请求受益人偿还因管理事务而支出的必要费用；管理人因管理事务受到损失的，可以请求受益人给予适当补偿。"],"owners":["CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement"],"spans":[[0,86]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",979,0,"2","管理事务不符合受益人真实意思的，管理人不享有前款规定的权利；但是，受益人的真实意思违反法律或者违背公序良俗的除外。"],"owners":["CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement"],"spans":[[0,57]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",980,0,"1","管理人管理事务不属于前条规定的情形，但是受益人享有管理利益的，受益人应当在其获得的利益范围内向管理人承担前条第一款规定的义务。"],"owners":["CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement"],"spans":[[0,63]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",981,0,"1","中断管理对受益人不利的，无正当理由不得中断。"],"owners":["CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement"],"spans":[[0,22]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",981,0,"1","管理人管理他人事务，应当采取有利于受益人的方法。"],"owners":["CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement"],"spans":[[0,24]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",981,0,"1","管理人管理他人事务，应当采取有利于受益人的方法。中断管理对受益人不利的，无正当理由不得中断。"],"owners":["CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement"],"spans":[[0,46]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",982,0,"1","管理人管理他人事务，能够通知受益人的，应当及时通知受益人。"],"owners":["CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement"],"spans":[[0,29]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",982,0,"1","管理人管理他人事务，能够通知受益人的，应当及时通知受益人。管理的事务不需要紧急处理的，应当等待受益人的指示。"],"owners":["CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement"],"spans":[[0,54]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",982,0,"1","管理的事务不需要紧急处理的，应当等待受益人的指示。"],"owners":["CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement"],"spans":[[0,25]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",983,0,"1","管理人管理事务取得的财产，应当及时转交给受益人。"],"owners":["CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement"],"spans":[[0,24]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",983,0,"1","管理结束后，管理人应当向受益人报告管理事务的情况。"],"owners":["CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement"],"spans":[[0,25]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",983,0,"1","管理结束后，管理人应当向受益人报告管理事务的情况。管理人管理事务取得的财产，应当及时转交给受益人。"],"owners":["CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement"],"spans":[[0,49]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",984,0,"1","管理人管理事务经受益人事后追认的，从管理事务开始时起，适用委托合同的有关规定，但是管理人另有意思表示的除外。"],"owners":["CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement"],"spans":[[0,54]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_03_001","2020-05-28",1009,0,"1","不得危害人体健康"],"owners":["CnLaw.Semantics.CivilCommercial.PersonalityRights.HumanGeneticResearch"],"spans":[[0,8]],"unmappedClauses":[]}
 
@@ -1081,6 +1112,94 @@ end
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.SampleSale.art635r0Clauses
     CnLaw.Semantics.SampleSale.art635r0Projection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement","key":["cn_03_001","2020-05-28",981,0,"1","管理人管理他人事务，应当采取有利于受益人的方法。","List CnLaw.Semantics.VoluntaryManagement.Clause981Method","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.VoluntaryManagement.nv981MethodClauses
+    CnLaw.Semantics.VoluntaryManagement.nv981MethodProjection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement","key":["cn_03_001","2020-05-28",980,0,"1","管理人管理事务不属于前条规定的情形，但是受益人享有管理利益的，受益人应当在其获得的利益范围内向管理人承担前条第一款规定的义务。","List CnLaw.Semantics.VoluntaryManagement.Clause980","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.VoluntaryManagement.nv980Clauses
+    CnLaw.Semantics.VoluntaryManagement.nv980Projection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement","key":["cn_03_001","2020-05-28",979,0,"1","管理人因管理事务受到损失的，可以请求受益人给予适当补偿。","List CnLaw.Semantics.VoluntaryManagement.Clause979Comp","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.VoluntaryManagement.nv979CompClauses
+    CnLaw.Semantics.VoluntaryManagement.nv979CompProjection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement","key":["cn_03_001","2020-05-28",979,0,"2","管理事务不符合受益人真实意思的，管理人不享有前款规定的权利；但是，受益人的真实意思违反法律或者违背公序良俗的除外。","List CnLaw.Semantics.VoluntaryManagement.Clause979Exempt","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.VoluntaryManagement.nv979ExemptClauses
+    CnLaw.Semantics.VoluntaryManagement.nv979ExemptProjection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement","key":["cn_03_001","2020-05-28",982,0,"1","管理人管理他人事务，能够通知受益人的，应当及时通知受益人。","List CnLaw.Semantics.VoluntaryManagement.Clause982Notice","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.VoluntaryManagement.nv982NoticeClauses
+    CnLaw.Semantics.VoluntaryManagement.nv982NoticeProjection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement","key":["cn_03_001","2020-05-28",983,0,"1","管理人管理事务取得的财产，应当及时转交给受益人。","List CnLaw.Semantics.VoluntaryManagement.Clause983Transfer","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.VoluntaryManagement.nv983TransferClauses
+    CnLaw.Semantics.VoluntaryManagement.nv983TransferProjection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement","key":["cn_03_001","2020-05-28",984,0,"1","管理人管理事务经受益人事后追认的，从管理事务开始时起，适用委托合同的有关规定，但是管理人另有意思表示的除外。","List CnLaw.Semantics.VoluntaryManagement.Clause984Mandate","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.VoluntaryManagement.nv984MandateClauses
+    CnLaw.Semantics.VoluntaryManagement.nv984MandateProjection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement","key":["cn_03_001","2020-05-28",982,0,"1","管理的事务不需要紧急处理的，应当等待受益人的指示。","List CnLaw.Semantics.VoluntaryManagement.Clause982Wait","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.VoluntaryManagement.nv982WaitClauses
+    CnLaw.Semantics.VoluntaryManagement.nv982WaitProjection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement","key":["cn_03_001","2020-05-28",981,0,"1","中断管理对受益人不利的，无正当理由不得中断。","List CnLaw.Semantics.VoluntaryManagement.Clause981Interrupt","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.VoluntaryManagement.nv981InterruptClauses
+    CnLaw.Semantics.VoluntaryManagement.nv981InterruptProjection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement","key":["cn_03_001","2020-05-28",979,0,"1","管理人没有法定的或者约定的义务，为避免他人利益受损失而管理他人事务的，可以请求受益人偿还因管理事务而支出的必要费用；","List CnLaw.Semantics.VoluntaryManagement.Clause979Cost","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.VoluntaryManagement.nv979CostClauses
+    CnLaw.Semantics.VoluntaryManagement.nv979CostProjection
+    NormSemanticsPilot.civilCode)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Contracts.VoluntaryManagement","key":["cn_03_001","2020-05-28",983,0,"1","管理结束后，管理人应当向受益人报告管理事务的情况。","List CnLaw.Semantics.VoluntaryManagement.Clause983Report","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.VoluntaryManagement.nv983ReportClauses
+    CnLaw.Semantics.VoluntaryManagement.nv983ReportProjection
     NormSemanticsPilot.civilCode)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.CivilCommercial.Contracts.WarehouseLoss","key":["cn_03_001","2020-05-28",917,0,"1","储存期内，因保管不善造成仓储物毁损、灭失的，保管人应当承担赔偿责任。","List CnLaw.Semantics.WarehouseLoss.Art917NormClause","enumeration"]}
