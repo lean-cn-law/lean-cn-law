@@ -37032,6 +37032,26 @@ Module and theorem prefix `CnLaw.Semantics.Administrative.Education.AccessAndSup
 
 ---
 
+## Education Law · Campus incidents and unsafe facilities
+
+[Education Law](https://hudong.moe.gov.cn/jyb_sjzl/sjzl_zcfg/zcfg_jyfl/202107/t20210730_547843.html) (`cn_04_024`), amended on 29 April 2021 and [effective 30 April 2021](https://www.moe.gov.cn/jyb_xxgk/moe_1777/moe_1778/202104/t20210430_529302.html). Assess conduct, causation, individual responsibility and other legal requirements separately.
+
+Module and theorem prefix `CnLaw.Semantics.Administrative.Education.CampusIncidents`.
+
+| Provision | Legal test | Theorems |
+| --- | --- | --- |
+| Art. 72(1) | Check whether a group fight or troublemaking disrupted teaching or damaged school premises, grounds or other property. Other conditions for a police penalty and criminal liability require separate findings. | `incident_iff`, `incident_consequences_iff` |
+| Art. 72(2) | Unlawful occupation of premises, grounds or other property of a school or another educational institution gives rise to civil liability. | `occupation_iff` |
+| Art. 73 | For the same person and hazard, check knowledge of danger, failure to act and resulting casualties or major property loss. Check direct responsibility for that hazard. | `danger_iff` |
+| Art. 73 | Criminal liability requires the applicable elements of a crime. Major property loss alone cannot establish a particular offence. | `criminal_conditions_iff`, `property_loss_alone` |
+| Art. 73 | At least one complete match is necessary for a positive result. Ruling out the statutory conditions across all sites requires a complete inventory with each row ruled out. | `one_record_required`, `exclusion_requires_complete` |
+| Art. 73 | An unconfirmed inventory with no established row leaves the question open. Knowledge at one site cannot be transferred to a different site. | `unconfirmed_inventory`, `separate_sites` |
+| Art. 83 | Civil liability requires a breach of the Education Law infringing the lawful interests of a teacher, learner, school or other educational institution and causing loss or harm. | `civil_liability_iff` |
+| Arts. 72 and 83 | An established occupation of school grounds can meet Article 72(2) while evidence of loss or harm remains necessary under Article 83. | `occupation_and_harm` |
+| Arts. 72, 73 and 83 | Check the article, paragraph and edition cited by each of the seven tests. | `incident_sources` |
+
+---
+
 ## Education Law · Who acts on a defective certificate?
 
 [Education Law](https://hudong.moe.gov.cn/jyb_sjzl/sjzl_zcfg/zcfg_jyfl/202107/t20210730_547843.html), instrument `cn_04_024`. The third amendment was adopted on 29 April 2021 and [took effect](https://www.moe.gov.cn/jyb_xxgk/moe_1777/moe_1778/202104/t20210430_529302.html) on 30 April 2021. Article 82 covers degree certificates, academic qualification certificates and other certificates of academic achievement.
@@ -37048,6 +37068,29 @@ Module and theorem prefix `CnLaw.Semantics.Administrative.Education.CertificateC
 | Art. 82(3) | The issuer revokes a certificate obtained through fraud or other improper means. Fraud by the recipient alone does not settle whether the issuer violated the law. | `revocation_iff`, `fraud_does_not_settle_issuance` |
 | Art. 82(3) | Buying or using a counterfeit certificate incurs a police penalty under this provision if the conduct constitutes a public security violation. | `buyer_or_user_iff` |
 | Art. 82(1)–(3) | All nine models point to the applicable instrument, edition, article and paragraph. | `certificate_sources` |
+
+---
+
+## Families, public venues and education outside school
+
+[Education Law](https://hudong.moe.gov.cn/jyb_sjzl/sjzl_zcfg/zcfg_jyfl/202107/t20210730_547843.html), Articles 49 to 53, as amended on 29 April 2021. The [amendment](https://www.moe.gov.cn/jyb_xxgk/moe_1777/moe_1778/202104/t20210430_529302.html) took effect on 30 April 2021. Coverage and gaps in performance are tested separately.
+
+Module and theorem prefix `CnLaw.Semantics.Administrative.Education.CommunityLearning`.
+
+| Provision | Legal test | Theorems |
+| --- | --- | --- |
+| Art. 49 | Schools and other educational institutions must take an active part in local public service if regular teaching is unaffected. Uncertain disruption leaves that condition open. | `public_duty_iff`, `disruption_matters` |
+| Art. 50(1) | Test whether parents or other guardians have failed to provide the necessary conditions for their minor children or wards to receive education. | `conditions_gap_iff` |
+| Art. 50(2) | Even where conditions are provided, check whether parents or other guardians cooperate with the school or other educational institution in educating the minor. | `cooperation_gap_iff`, `conditions_do_not_settle_cooperation` |
+| Art. 50(3) | Schools and teachers may offer family education guidance to students’ parents. | `guidance_iff` |
+| Art. 51(1) | Public cultural and sports facilities, historic and cultural sites and revolutionary memorials must offer preferential treatment to teachers and students. | `venue_iff`, `preference_iff` |
+| Art. 51(1) | The same venues must facilitate access to education for learners. Preferential treatment alone cannot rule out a gap in educational access. | `convenience_iff`, `venue_gap_iff`, `gap_decisive` |
+| Art. 51(1) | Compare a student learning at a historic site with a teacher visiting a revolutionary memorial outside an educational activity. | `preference_is_not_enough`, `teacher_without_study` |
+| Art. 51(2) | Check educational programming at radio and television stations without quantifying educational outcomes. | `programme_iff` |
+| Art. 52(1) | The State and society establish and develop facilities for the education of minors outside school. | `facility_iff` |
+| Art. 52(2) | Schools and other educational institutions coordinate with grassroots self-governing organizations, enterprises, public institutions or associations to strengthen education for minors outside school. | `joint_iff` |
+| Arts. 53 and 52 | The State encourages associations, social and cultural institutions, other social organizations and individuals to offer social and cultural education benefiting learners’ physical and mental health. An individual alone is outside the preceding list of organizations. | `culture_iff`, `individual_organizer` |
+| Arts. 49 to 53 | Pin the statute, edition, article and paragraph for each test. | `community_sources` |
 
 ---
 
@@ -37116,6 +37159,26 @@ Module and theorem prefix `CnLaw.Semantics.Administrative.Education.EducationFun
 
 ---
 
+## Education spending ratios, funding sources and special funds
+
+[Education Law](https://hudong.moe.gov.cn/jyb_sjzl/sjzl_zcfg/zcfg_jyfl/202107/t20210730_547843.html), Articles 54, 55 and 57, as amended on 29 April 2021. The [amendment](https://www.moe.gov.cn/jyb_xxgk/moe_1777/moe_1778/202104/t20210430_529302.html) took effect on 30 April 2021. A change in a ratio provides directional evidence for comparable periods only.
+
+Module and theorem prefix `CnLaw.Semantics.Administrative.Education.EducationInvestment`.
+
+| Provision | Legal test | Theorems |
+| --- | --- | --- |
+| Art. 54(1) | Appropriations are primary, supplemented by other funding channels. Investment must increase gradually and state-run schools need stable funding sources. | `framework_iff` |
+| Art. 54(2) | Sponsors of schools and other educational institutions lawfully established by enterprises, public institutions, social organizations or individuals are responsible for raising funds. Governments at all levels may give appropriate support. | `sponsor_iff`, `support_iff` |
+| Art. 55(1) and (2) | When the prerequisites are confirmed and both denominators are positive, compare cross products. Equality counts as no increase. Leave unresolved prerequisites open. | `share_iff`, `rescale_prior` |
+| Art. 55(1) | Assess national fiscal spending on education as a share of gross national product in the context of economic development and rising fiscal revenue. Leave the result open when revenue growth is uncertain. | `national_iff`, `unknown_revenue` |
+| Art. 55(2) | Given economic development, assess the share of education expenditure in total fiscal spending across all levels nationwide. This test adds no revenue growth condition. | `spending_iff` |
+| Art. 55(1) and (2) | Spending amounts can both increase while the corresponding ratios move in opposite directions. | `different_directions` |
+| Art. 57 | The State Council and local governments at or above county level must establish special funds for education. | `fund_duty_iff` |
+| Art. 57 | Implementation of compulsory education in remote impoverished areas and ethnic minority areas has priority. A project falling outside that priority does not remove the duty to establish the fund. | `priority_iff`, `fund_not_project_dependent` |
+| Arts. 54, 55 and 57 | Fix the statute and edition of the primary and related provisions for each test. | `investment_sources` |
+
+---
+
 ## Education Law · Charges, school establishment and admissions
 
 [Education Law](https://hudong.moe.gov.cn/jyb_sjzl/sjzl_zcfg/zcfg_jyfl/202107/t20210730_547843.html) (`cn_04_024`), amended on 29 April 2021 and [effective from 30 April 2021](https://www.moe.gov.cn/jyb_xxgk/moe_1777/moe_1778/202104/t20210430_529302.html). Fix one school or other educational institution. Findings for one act do not establish a different violation.
@@ -37130,6 +37193,28 @@ Module and theorem prefix `CnLaw.Semantics.Administrative.Education.SchoolAdmiss
 | Art. 76 | Compare the refund with fees collected. A discretionary fine is capped at 5 times the unlawful gains. Substituting collected fees can change the result. | `refund_iff`, `fine_iff`, `wrong_base_changes_result` |
 | Art. 76 | Serious cases entail suspension of the relevant admissions eligibility for 1 to 3 years inclusive, up to revocation of admissions eligibility and the operating licence. Criminal liability requires a crime. | `consequences_iff`, `suspension_iff` |
 | Arts. 74–76 | For each act, check the violation and the grounds for discipline of the directly responsible supervisor or another directly liable person. Check the article supporting each decision. | `violations_independent`, `personnel_iff`, `personnel_negated`, `responsibility_sources` |
+
+---
+
+## School construction, teaching supplies and digital education
+
+[Education Law](https://hudong.moe.gov.cn/jyb_sjzl/sjzl_zcfg/zcfg_jyfl/202107/t20210730_547843.html), Articles 64 to 66, as amended on 29 April 2021. The [amendment](https://www.moe.gov.cn/jyb_xxgk/moe_1777/moe_1778/202104/t20210430_529302.html) took effect on 30 April 2021. Check the activity and actor before testing the individual measure. Tax eligibility is separate under [Notice 7](https://fgk.chinatax.gov.cn/zcfgk/c102416/c5247779/content.html) and [Notice 9](https://fgk.chinatax.gov.cn/zcfgk/c102416/c5247785/content.html) of 2026.
+
+Module and theorem prefix `CnLaw.Semantics.Administrative.Education.SchoolResources`.
+
+| Provision | Legal test | Theorems |
+| --- | --- | --- |
+| Art. 64 | Local governments at all levels and their relevant administrative departments must plan and coordinate school construction. | `planning_scope` |
+| Art. 64 | Check inclusion in urban and rural plans, coordination of land and provision for necessary supplies separately. | `works_gap`, `materials_independent` |
+| Art. 64 | Determine which priority or preferential measures apply to the project under national rules. | `works_measure` |
+| Art. 65 | Match product categories to publication or distribution, production or supply, and import. Verify the use of each import separately. | `operation_routes`, `separate_shipments` |
+| Art. 65 | For governments at all levels, an implementation gap requires an applicable measure under national rules that remains unfulfilled. | `goods_measure`, `line_gap` |
+| Art. 65 | One line can establish a gap. An incomplete list cannot rule out all gaps unless government status is excluded. | `gap_witness`, `clear_inventory`, `unresolved_inventory` |
+| Art. 66(1) | Check the State’s digital education policy against infrastructure, resource sharing, teaching quality and management quality. | `digital_scope` |
+| Art. 66(2) | Governments at or above county level and their relevant departments must develop educational information technology and other modern teaching methods. | `development_scope` |
+| Art. 66(2) | Relevant administrative departments must give priority and support. Priority alone does not demonstrate support. | `priority_and_support`, `priority_does_not_supply_support` |
+| Art. 66(3) | The State encourages schools and other educational institutions to promote and use modern teaching methods. | `promotion_scope` |
+| Arts. 64, 65 and 66 | Bind each rule to its source, edition, article and paragraph. | `resources_sources` |
 
 ---
 
@@ -60049,6 +60134,31 @@ Module `CnLaw.Semantics.Criminal.GeneralProvisions.CommunicationFreedomCrime` ·
 
 ---
 
+## Criminal Law Art. 309: disrupting court order
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 309: whoever commits one of the following acts disrupting court order is punished with fixed-term imprisonment of up to three years, criminal detention, public surveillance or a fine: (1) gathering a crowd to make noise at or storming the courtroom; (2) beating judicial personnel or participants in litigation; (3) insulting, defaming or threatening judicial personnel or participants in litigation, failing to heed the court's intervention, and seriously disrupting court order; (4) damaging court facilities, seizing or destroying litigation documents or evidence or other acts disrupting court order, where the circumstances are serious. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.CourtOrderDisruptionCrime` · namespace `CnLaw.Semantics.CriminalCourtOrderDisruption`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 309 item 1 (gathering a crowd to make noise or storming the courtroom) | Gathering a crowd to make noise at the courtroom ∨ storming the courtroom → item 1 established. | `art309_item1_elements_iff`, `art309_item1_elements_negated_iff`, `art309_item1_elements_edges` |
+| Article 309 item 2 (beating judicial personnel or participants in litigation) | Beating judicial personnel ∨ beating participants in litigation → item 2 established. | `art309_item2_elements_iff`, `art309_item2_elements_negated_iff`, `art309_item2_elements_edges` |
+| Article 309 item 3 (insulting, defaming or threatening judicial personnel or participants in litigation, failing to heed the court's intervention, seriously disrupting court order) | (Insulting ∨ defaming ∨ threatening judicial personnel or participants in litigation) ∧ failing to heed the court's intervention ∧ seriously disrupting court order → item 3 established. | `art309_item3_elements_iff`, `art309_item3_elements_negated_iff`, `art309_item3_elements_edges` |
+| Article 309 item 4 (damaging court facilities, seizing or destroying litigation documents or evidence and other acts disrupting court order, serious circumstances) | (Damaging court facilities ∨ seizing litigation documents or evidence ∨ destroying litigation documents or evidence ∨ other acts disrupting court order) ∧ serious circumstances → item 4 established; “other acts disrupting court order” is kept as a residual category. | `art309_item4_elements_iff`, `art309_item4_elements_negated_iff`, `art309_item4_elements_edges` |
+| Article 309 (overall elements) | Item 1 ∨ item 2 ∨ item 3 ∨ item 4 → elements of disrupting court order established. | `art309_elements_iff`, `art309_elements_negated_iff`, `art309_elements_edges` |
+| Article 309 fixed-term bounds | Up to three years is 6 to 36 months (Article 45 six-month floor; Article 99 inclusive); criminal detention, public surveillance and fines are outside this model. | `art309_fixed_term_bounds_iff`, `art309_fixed_term_bounds_negated_iff`, `art309_fixed_term_bounds_edges` |
+
+**Outside this module.** The assessment of “gathering a crowd to make noise”, “storming the courtroom”, “beating”, “judicial personnel”, “participants in litigation”, “insulting”, “defaming”, “threatening”, “failing to heed the court's intervention”, “seriously disrupting court order”, “damaging court facilities”, “seizing or destroying litigation documents or evidence”, “other acts disrupting court order” and “serious circumstances”; criminal detention, public surveillance and fines; surrender, meritorious service, combined punishment; and sentencing discretion — all determined by external norms or facts.
+
+**Scope note.** The four items of Article 309 are alternatives: item 1 is “gathering a crowd to make noise at the courtroom ∨ storming the courtroom”; item 2 is “beating judicial personnel ∨ beating participants in litigation”; item 3 is “(insulting ∨ defaming ∨ threatening) ∧ failing to heed the court's intervention ∧ seriously disrupting court order”; item 4 is “(damaging court facilities ∨ seizing ∨ destroying ∨ other acts disrupting court order) ∧ serious circumstances”; fixed-term months follow Articles 45 and 99 (6–36). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.CourtOrderDisruptionCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/CourtOrderDisruptionCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第309条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-court-order-disruption.json`](../../data/semantic_coverage/criminal-court-order-disruption.json).
+
+---
+
 ## Criminal Law Art. 300: organizing or using sects, cults or superstition to disrupt the implementation of law; deceiving others causing serious injury or death; combined punishment
 
 The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 300(1): organizing or using sects or cult organizations, or using superstition, to disrupt the implementation of state laws and administrative regulations — three to seven years and a fine; where the circumstances are especially serious — not less than seven years or life imprisonment, and a fine or confiscation of property; where the circumstances are relatively minor — up to three years or criminal detention, and/or public surveillance or deprivation of political rights, and/or a fine. (2): organizing or using sects or cult organizations, or using superstition, to deceive others and cause serious injury or death — punished according to the preceding paragraph. (3): committing the crime of paragraph 1 and also committing crimes such as rape of a woman or fraud — punished according to the provisions on combined punishment for several crimes. Articles 45 and 99 support the month bounds.
@@ -60937,6 +61047,35 @@ Module `CnLaw.Semantics.Criminal.GeneralProvisions.OrganizeIllegalBorderCrossing
 **Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.OrganizeIllegalBorderCrossingCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/OrganizeIllegalBorderCrossingCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
 
 **Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第318条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-organize-illegal-border-crossing.json`](../../data/semantic_coverage/criminal-organize-illegal-border-crossing.json).
+
+---
+
+## Criminal Law Art. 358: organizing prostitution, forcing prostitution and assisting organized prostitution
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 358 paragraph 1: whoever organizes or forces another person to engage in prostitution is punished with fixed-term imprisonment of not less than five years and not more than ten years, and a fine; where the circumstances are serious, with fixed-term imprisonment of not less than ten years or life imprisonment, and a fine or confiscation of property. Paragraph 2: whoever organizes or forces a minor to engage in prostitution is punished more severely in accordance with the preceding paragraph. Paragraph 3: whoever commits the crimes of the preceding two paragraphs and also commits crimes such as killing, injury, rape or kidnapping is punished in accordance with the rules on combined punishment for several crimes. Paragraph 4: whoever recruits or transports persons for a person organizing prostitution, or otherwise assists in organizing prostitution, is punished with fixed-term imprisonment of not more than five years and a fine; where the circumstances are serious, with fixed-term imprisonment of not less than five years and not more than ten years and a fine. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.OrganizingProstitutionCrimes` · namespace `CnLaw.Semantics.CriminalOrganizingProstitution`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 358 paragraph 1 (elements) | Organizing another person to engage in prostitution ∨ forcing another person to engage in prostitution → elements of organizing prostitution and forcing prostitution established. | `art358_1_elements_iff`, `art358_1_elements_negated_iff`, `art358_1_elements_edges` |
+| Article 358 paragraph 1 (two penalty tiers) | Elements established ∧ serious circumstances negated → fixed-term imprisonment of not less than five years and not more than ten years, and a fine; elements established ∧ serious circumstances → fixed-term imprisonment of not less than ten years or life imprisonment, and a fine or confiscation of property; the two tiers are mutually exclusive. | `art358_1_penalty_tiers_iff`, `art358_1_penalty_tiers_negated_iff`, `art358_1_penalty_tiers_exclusive`, `art358_1_penalty_tiers_edges` |
+| Paragraph 1 basic tier fixed-term bounds | Not less than five years and not more than ten years is 60 to 120 months (Article 99 “not less than” and “not more than” inclusive). | `art358_1_basic_fixed_term_bounds_iff`, `art358_1_basic_fixed_term_bounds_negated_iff`, `art358_1_basic_fixed_term_bounds_edges` |
+| Paragraph 1 serious circumstances tier fixed-term bounds | Not less than ten years is 120 to 180 months (Article 99 “not less than” inclusive; Article 45 fifteen-year ceiling); life imprisonment, fines and confiscation of property are outside this model. | `art358_1_aggravated_fixed_term_bounds_iff`, `art358_1_aggravated_fixed_term_bounds_negated_iff`, `art358_1_aggravated_fixed_term_bounds_edges` |
+| Article 358 paragraph 2 (minor aggravation rule) | Organizing a minor to engage in prostitution ∨ forcing a minor to engage in prostitution → punished more severely in accordance with paragraph 1. | `art358_2_minor_aggravation_rule_iff`, `art358_2_minor_aggravation_rule_negated_iff`, `art358_2_minor_aggravation_rule_edges` |
+| Article 358 paragraph 3 (combined punishment rule) | Commits the crimes of the preceding two paragraphs ∧ (killing ∨ injury ∨ rape ∨ kidnapping ∨ other such crimes) → punished in accordance with the rules on combined punishment for several crimes; “other such crimes” is kept as a residual category. | `art358_3_combined_punishment_rule_iff`, `art358_3_combined_punishment_rule_negated_iff`, `art358_3_combined_punishment_rule_edges` |
+| Article 358 paragraph 4 (elements of assisting organized prostitution) | Recruiting persons for an organizer of prostitution ∨ transporting persons for an organizer of prostitution ∨ other acts assisting in organizing prostitution → elements established. | `art358_4_elements_iff`, `art358_4_elements_negated_iff`, `art358_4_elements_edges` |
+| Article 358 paragraph 4 (two penalty tiers) | Elements established ∧ serious circumstances negated → fixed-term imprisonment of not more than five years and a fine; elements established ∧ serious circumstances → fixed-term imprisonment of not less than five years and not more than ten years and a fine; the two tiers are mutually exclusive. | `art358_4_penalty_tiers_iff`, `art358_4_penalty_tiers_negated_iff`, `art358_4_penalty_tiers_exclusive`, `art358_4_penalty_tiers_edges` |
+| Paragraph 4 basic tier fixed-term bounds | Not more than five years is 6 to 60 months (Article 45 six-month floor; Article 99 “not more than” inclusive). | `art358_4_basic_fixed_term_bounds_iff`, `art358_4_basic_fixed_term_bounds_negated_iff`, `art358_4_basic_fixed_term_bounds_edges` |
+| Paragraph 4 serious circumstances tier fixed-term bounds | Not less than five years and not more than ten years is 60 to 120 months (Article 99 “not less than” and “not more than” inclusive). | `art358_4_aggravated_fixed_term_bounds_iff`, `art358_4_aggravated_fixed_term_bounds_negated_iff`, `art358_4_aggravated_fixed_term_bounds_edges` |
+
+**Outside this module.** The assessment of “organizing”, “forcing”, “another person to engage in prostitution”, “minor”, “serious circumstances”, “crimes such as killing, injury, rape or kidnapping”, “recruiting or transporting persons for an organizer of prostitution” and “other acts assisting in organizing prostitution”; life imprisonment, fines, confiscation of property; the specific measure of more severe punishment and combined punishment; surrender, meritorious service; and sentencing discretion — all determined by external norms or facts.
+
+**Scope note.** The paragraph 1 elements are “organizing another person to engage in prostitution ∨ forcing another person to engage in prostitution”, with two tiers “not less than five years and not more than ten years” and “serious circumstances → not less than ten years or life”; paragraph 2 is “organizing a minor to engage in prostitution ∨ forcing a minor to engage in prostitution → punished more severely in accordance with paragraph 1”; paragraph 3 is “commits the crimes of the preceding two paragraphs ∧ (killing ∨ injury ∨ rape ∨ kidnapping ∨ other such crimes) → combined punishment for several crimes”; the paragraph 4 elements are “recruiting persons for an organizer ∨ transporting persons for an organizer ∨ other acts assisting in organizing prostitution”, with two tiers “not more than five years” and “serious circumstances → not less than five years and not more than ten years”; fixed-term months follow Articles 45 and 99 (60–120, 120–180, 6–60, 60–120). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.OrganizingProstitutionCrimes`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/OrganizingProstitutionCrimes.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第358条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-organizing-prostitution.json`](../../data/semantic_coverage/criminal-organizing-prostitution.json).
 
 ---
 
@@ -64297,16 +64436,32 @@ The model covers ordinary cases under Article 1 of the [SPC interpretation on en
 
 Module `CnLaw.Semantics.Procedural.CivilProcedure.OnlineAuctionRevocation`, namespace `CnLaw.Semantics.CivilProcedure.OnlineAuctionRevocation`.
 
-Articles 31 and 32 of the [Supreme People’s Court provisions on online judicial auctions](https://www.court.gov.cn/zixun/xiangqing/24391.html), Judicial Interpretation No. 18 of 2016, adopted on 30 May 2016 and effective from 1 January 2017.
+Articles 31 and 32 of the [Supreme People’s Court provisions on online judicial auctions](https://www.court.gov.cn/zixun/xiangqing/24391.html), Judicial Interpretation No. 18 of 2016, adopted on 30 May 2016, promulgated on 2 August 2016 and effective from 1 January 2017.
 
 | Provision | Scope and boundary | Theorems |
 | --- | --- | --- |
 | 31(1) | The serious misdescription must cause material misunderstanding and defeat the purchase purpose. Technical inability to detect the defect, or disclosure of both the defect and responsibility, excludes this ground. Disclosure of the defect alone is insufficient. | `description_iff`, `incomplete_disclosure` |
 | 31 | An objection seeking revocation by a party or interested person needs one of six grounds. A result error needs serious harm, collusion needs harm and other serious procedural breaches need harm. Buyer ineligibility suffices independently of item 1. | `grounds_iff`, `support_iff`, `independent_ground` |
 | 32 | After actual revocation by the court, even a nonparty may apply for state compensation for alleged injury from unlawful auction conduct by the court, or sue separately over another actor’s alleged wrongdoing. Grounds for revocation do not prove it occurred. | `routes_iff`, `support_before_revocation` |
-| Sources | Check all six items and the subsequent remedies. | `provision_locations` |
+| 31 and 32 | Check three capacities separately for one person. The joint inquiry traces each of the three outcomes to the facts underlying all six grounds and the remaining inputs, distinguishing established, ruled out and unresolved. | `joint_inquiry_conditions`, `shared_standing_iff` |
+| 31 and 32 | Which outcomes change if a nonparty also qualifies as an interested person, the court has revoked the auction, or the person sought revocation? | `outsider_interest_and_claims`, `party_awaits_revocation`, `remedies_without_own_request` |
+| Sources | The joint inquiry uses the opening clause and six items of Article 31 and the text of Article 32. | `provision_locations`, `joint_inquiry_sources` |
 
-Only a single auction is considered. Standing, temporal applicability, causation, technical feasibility and harm are external findings. Access to a remedy does not establish entitlement to damages.
+### How does the same person qualify under each article?
+
+`jointInquiry.expected q` returns the last three columns below in order. For one person and one auction, record party, interested person and nonparty status separately. Each requires an external finding. Nonparty status alone leaves open whether the person also qualifies as an interested person. Both original queries remain available.
+
+Suppose a nonparty has objected and sought revocation. Party status is ruled out and the buyer lacked statutory bidding qualifications. The court has revoked the auction. The person alleges that the court’s unlawful auction conduct harmed their lawful rights and interests and makes no such allegation against anyone else.
+
+| Interested person? | Court must support this request under Art. 31 | May apply for state compensation under Art. 32 | May sue separately under Art. 32 |
+| --- | --- | --- | --- |
+| Yes | Yes | Yes | No |
+| Unresolved | Unresolved | Yes | No |
+| No | No | Yes | No |
+
+In the last two rows, no single standing value works for both articles. In general, try counting nonparties under Article 31 and, separately, omitting them under Article 32. A single value reproduces all three results exactly when the first trial leaves the first result unchanged or the second trial leaves both remedies unchanged. These trials test the impact of applying the wrong standing requirement.
+
+Even someone who never sought revocation can seek relief once the court revokes the auction. Allegations against both the court and another actor can open both routes. Until the court revokes the auction, neither route follows from Article 32, even if the court must support the request. A negative finding is limited to the provision tested. A separate suit against the online auction service provider also calls for examining Article 33. Temporal applicability, causation, technical feasibility and harm require external findings. Access to a remedy does not establish entitlement to damages.
 
 ---
 

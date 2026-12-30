@@ -162,4 +162,138 @@ theorem provision_locations :
        (.ordinary 31, "1.3"), (.ordinary 31, "1.4"), (.ordinary 31, "1.5"),
        (.ordinary 31, "1.6"), (.ordinary 32, "1")] := by decide
 
+/-- 同一次拍卖中同一人的身份分别核实，不从一项推定或排除另一项。
+两项主张均指本人认为相应行为违法致其合法权益受损。 -/
+@[legal_model] structure Inquiry where
+  party : FactStatus
+  interested : FactStatus
+  outsider : FactStatus
+  requestedRevocation : FactStatus
+  grounds : Grounds
+  revokedByCourt : FactStatus
+  courtAuctionClaim : FactStatus
+  otherActorClaim : FactStatus
+
+/-- 依次判断法院应否支持本人的撤销请求、本人可否申请国家赔偿、可否另诉。 -/
+@[legal_model] def jointInquiry : LegalModel (Inquiry → FactStatus × FactStatus × FactStatus) :=
+  ⟨{ source := mustSupport.reading.source
+     methods := [.literal, .systematic]
+     conclusion := "第31条核对当事人或利害关系人。第32条还包括案外人，并须法院已撤销拍卖。"
+     scopeNote := "第32条不要求本人曾请求撤销。两种救济可分别成立，不判断胜诉或获赔。"
+     supporting := mustSupport.reading.supporting ++
+       [⟨remedies.reading.source, .relatedProvision, "撤销后的主体范围及两种救济途径。"⟩]
+     externalFacts := ["当事人、利害关系人、案外人身份分别核实。", "本人提出异议请求撤销及六项事由所涉事实。",
+       "法院实际撤销拍卖的事实。", "本人对法院拍卖行为和其他主体行为分别提出的违法致损主张。"] },
+   fun q =>
+     let objector := q.party.or q.interested
+     let support := mustSupport.expected objector q.requestedRevocation q.grounds
+     let routes := remedies.expected q.revokedByCourt (objector.or q.outsider)
+       q.courtAuctionClaim q.otherActorClaim
+     (support, routes.1, routes.2)⟩
+
+/-- 从身份、请求、六项事由的原始事实、撤销事实及两种主张分别刻画三个结果。 -/
+theorem joint_inquiry_conditions (q : Inquiry) :
+    let result := jointInquiry.expected q
+    let g := q.grounds
+    let d := g.description
+    let ground :=
+      (d.seriouslyFalse = .established ∧ d.materialMistakeCaused = .established ∧
+        d.purposeFrustratedAsResult = .established ∧ d.undetectableAtAuction = .negated ∧
+        (d.defectPublicized = .negated ∨ d.responsibilityPublicized = .negated)) ∨
+      (g.resultWrongFromListedCause = .established ∧ g.seriousHarmFromError = .established) ∨
+      (g.collusionBetweenSpecifiedActors = .established ∧ g.harmFromCollusion = .established) ∨
+      g.buyerIneligible = .established ∨
+      (g.unlawfulExclusion = .established ∨ g.unequalTermsForEqualRights = .established) ∨
+      (g.otherSeriousBreach = .established ∧ g.harmFromOtherBreach = .established)
+    let noGround :=
+      (d.seriouslyFalse = .negated ∨ d.materialMistakeCaused = .negated ∨
+        d.purposeFrustratedAsResult = .negated ∨ d.undetectableAtAuction = .established ∨
+        (d.defectPublicized = .established ∧ d.responsibilityPublicized = .established)) ∧
+      (g.resultWrongFromListedCause = .negated ∨ g.seriousHarmFromError = .negated) ∧
+      (g.collusionBetweenSpecifiedActors = .negated ∨ g.harmFromCollusion = .negated) ∧
+      g.buyerIneligible = .negated ∧
+      (g.unlawfulExclusion = .negated ∧ g.unequalTermsForEqualRights = .negated) ∧
+      (g.otherSeriousBreach = .negated ∨ g.harmFromOtherBreach = .negated)
+    let objector := q.party = .established ∨ q.interested = .established
+    let neither := q.party = .negated ∧ q.interested = .negated
+    let support := objector ∧ q.requestedRevocation = .established ∧ ground
+    let excluded := neither ∨ q.requestedRevocation = .negated ∨ noGround
+    let available := fun claim => q.revokedByCourt = .established ∧
+      (objector ∨ q.outsider = .established) ∧ claim = FactStatus.established
+    let unavailable := fun claim => q.revokedByCourt = .negated ∨
+      (neither ∧ q.outsider = .negated) ∨ claim = FactStatus.negated
+    (result.1 = .established ↔ support) ∧ (result.1 = .negated ↔ excluded) ∧
+    (result.1 = .undetermined ↔ ¬ support ∧ ¬ excluded) ∧
+    (result.2.1 = .established ↔ available q.courtAuctionClaim) ∧
+    (result.2.1 = .negated ↔ unavailable q.courtAuctionClaim) ∧
+    (result.2.1 = .undetermined ↔ ¬ available q.courtAuctionClaim ∧ ¬ unavailable q.courtAuctionClaim) ∧
+    (result.2.2 = .established ↔ available q.otherActorClaim) ∧
+    (result.2.2 = .negated ↔ unavailable q.otherActorClaim) ∧
+    (result.2.2 = .undetermined ↔ ¬ available q.otherActorClaim ∧ ¬ unavailable q.otherActorClaim) := by
+  have request := support_iff (q.party.or q.interested) q.requestedRevocation q.grounds
+  have routes := routes_iff q.revokedByCourt ((q.party.or q.interested).or q.outsider)
+    q.courtAuctionClaim q.otherActorClaim
+  simp only [FactStatus.or_eq_established_iff, FactStatus.or_eq_negated_iff,
+    (grounds_iff q.grounds).1, (grounds_iff q.grounds).2, (description_iff q.grounds.description).1,
+    (description_iff q.grounds.description).2] at request routes
+  obtain ⟨courtYes, courtNo, otherYes, otherNo⟩ := routes
+  exact ⟨request.1, request.2, FactStatus.eq_undetermined_iff_of_established_negated request.1 request.2,
+    courtYes, courtNo, FactStatus.eq_undetermined_iff_of_established_negated courtYes courtNo,
+    otherYes, otherNo, FactStatus.eq_undetermined_iff_of_established_negated otherYes otherNo⟩
+
+/-- 若将两条的主体判断合填为同一个三态值，何时仍能复现三项结果？
+扩大第31条主体范围不改变第一项，或缩小第32条主体范围不改变后两项，恰有一项或两项成立即可。 -/
+theorem shared_standing_iff (q : Inquiry) :
+    let narrow := q.party.or q.interested
+    let broad := narrow.or q.outsider
+    let request := fun s => mustSupport.expected s q.requestedRevocation q.grounds
+    let routes := fun s => remedies.expected q.revokedByCourt s q.courtAuctionClaim q.otherActorClaim
+    (∃ s, jointInquiry.expected q = (request s, routes s)) ↔
+      request narrow = request broad ∨ routes broad = routes narrow := by
+  intro narrow broad request routes
+  have fixed : ∀ a b c s : FactStatus,
+      a.and c = s.and c → a.and c ≠ (a.or b).and c → a = s := by
+    intro a b c s
+    cases a <;> cases b <;> cases c <;> cases s <;> decide
+  constructor
+  · rintro ⟨s, hs⟩
+    by_cases same : request narrow = request broad
+    · exact .inl same
+    · have h := fixed narrow q.outsider (q.requestedRevocation.and (anyGround q.grounds)) s
+        (congrArg Prod.fst hs) same
+      rw [← h] at hs
+      exact .inr (congrArg Prod.snd hs)
+  · rintro (same | same)
+    · exact ⟨broad, Prod.ext same rfl⟩
+    · exact ⟨narrow, Prod.ext rfl same⟩
+
+/-- 案外人并非当事人，已异议请求撤销且买受人不具资格。实际撤销后，
+利害关系人身份只影响第31条，法院和其他主体的致损主张分别决定两项救济。 -/
+theorem outsider_interest_and_claims (g : Grounds) (h : g.buyerIneligible = .established)
+    (interest court other : FactStatus) :
+    jointInquiry.expected ⟨.negated, interest, .established, .established, g,
+      .established, court, other⟩ = (interest, court, other) := by
+  have ground := (grounds_iff g).1.mpr (.inr (.inr (.inr (.inl h))))
+  simp only [jointInquiry, mustSupport, remedies, ground, FactStatus.negated_or,
+    FactStatus.or_established, FactStatus.established_and, FactStatus.and_established]
+
+/-- 当事人的请求应获支持，两项主张均已确认。两项救济仍随实际撤销事实变化。 -/
+theorem party_awaits_revocation (g : Grounds) (h : g.buyerIneligible = .established)
+    (interest outsider revoked : FactStatus) :
+    jointInquiry.expected ⟨.established, interest, outsider, .established, g,
+      revoked, .established, .established⟩ = (.established, revoked, revoked) := by
+  exact Prod.ext (independent_ground g h) (by
+    simp only [jointInquiry, remedies, FactStatus.established_or, FactStatus.and_established])
+
+/-- 即使本人从未请求撤销，只要法院已撤销且本人是案外人，仍分别核对两种主张。 -/
+theorem remedies_without_own_request (g : Grounds) (party interest court other : FactStatus) :
+    jointInquiry.expected ⟨party, interest, .established, .negated, g,
+      .established, court, other⟩ = (.negated, court, other) := by
+  simp only [jointInquiry, mustSupport, remedies, FactStatus.negated_and, FactStatus.and_negated,
+    FactStatus.or_established, FactStatus.established_and]
+
+theorem joint_inquiry_sources :
+    jointInquiry.reading.source :: jointInquiry.supporting =
+      (mustSupport.reading.source :: mustSupport.supporting) ++ [remedies.reading.source] := rfl
+
 end CnLaw.Semantics.CivilProcedure.OnlineAuctionRevocation

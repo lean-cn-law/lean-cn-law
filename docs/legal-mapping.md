@@ -34877,6 +34877,26 @@ lake env lean CnLaw/Semantics/Administrative/Degree/Supervision.lean
 
 ---
 
+## 教育法 · 校园纠纷与设施危险
+
+[教育法](https://hudong.moe.gov.cn/jyb_sjzl/sjzl_zcfg/zcfg_jyfl/202107/t20210730_547843.html)（`cn_04_024`）于 2021 年 4 月 29 日第三次修正，[4 月 30 日施行](https://www.moe.gov.cn/jyb_xxgk/moe_1777/moe_1778/202104/t20210430_529302.html)。分开核对行为、因果关系、人员身份和依法应具备的其他条件。
+
+模块和定理前缀为 `CnLaw.Semantics.Administrative.Education.CampusIncidents`。
+
+| 条文 | 法律判断 | 定理 |
+| --- | --- | --- |
+| 第72条第1款 | 核查结伙斗殴或寻衅滋事导致教育教学秩序受扰，或造成校舍、场地或其他财产破坏的组合。治安管理处罚与刑事责任的其他条件分别外核。 | `incident_iff`、`incident_consequences_iff` |
+| 第72条第2款 | 侵占学校或其他教育机构的校舍、场地或其他财产，依法承担民事责任。 | `occupation_iff` |
+| 第73条 | 同一人明知该处校舍或教育教学设施有危险，未采取措施，因而造成人员伤亡或重大财产损失。另核该人的直接责任。 | `danger_iff` |
+| 第73条 | 明列要件齐备仍须依法判断犯罪构成。单凭重大财产损失不能推定构成特定犯罪。 | `criminal_conditions_iff`、`property_loss_alone` |
+| 第73条 | 至少有一处要件齐全才能肯定。排除全部危险记录对应的这一责任路径，须清单完整且每行均被排除。 | `one_record_required`、`exclusion_requires_complete` |
+| 第73条 | 清单未证实完整又没有任何一行成立时待核。不准用此处的明知补足另一处的证据。 | `unconfirmed_inventory`、`separate_sites` |
+| 第83条 | 违反教育法、侵犯教师、受教育者、学校或其他教育机构的合法权益，造成损失或损害，依法承担民事责任。 | `civil_liability_iff` |
+| 第72、83条 | 已认定侵占场地时，第72条第2款的条件可以成立。另按第83条判断时仍要核损失或损害。 | `occupation_and_harm` |
+| 第72、73、83条 | 逐一核查七个判断所引用的条、款、版本。 | `incident_sources` |
+
+---
+
 ## 教育法 · 证书无效、撤销与假证责任
 
 [教育法](https://hudong.moe.gov.cn/jyb_sjzl/sjzl_zcfg/zcfg_jyfl/202107/t20210730_547843.html)（`cn_04_024`）于 2021 年 4 月 29 日第三次修正，[修改决定](https://www.moe.gov.cn/jyb_xxgk/moe_1777/moe_1778/202104/t20210430_529302.html)自 4 月 30 日施行。第 82 条所称证书限于学位证书、学历证书或者其他学业证书。
@@ -34893,6 +34913,29 @@ lake env lean CnLaw/Semantics/Administrative/Degree/Supervision.lean
 | 第82条第3款 | 因欺诈或其他不正当手段获证，由颁发机构撤证。该事实不能单独确定颁证机构是否违法。 | `revocation_iff`、`fraud_does_not_settle_issuance` |
 | 第82条第3款 | 购买或使用假证，构成违反治安管理行为时，由公安机关依法给予治安管理处罚。 | `buyer_or_user_iff` |
 | 第82条第1至3款 | 逐一核查九个模型的法律、版本、条号和款号。 | `certificate_sources` |
+
+---
+
+## 家庭、公共场馆和校外教育
+
+依据[教育部公布的教育法](https://hudong.moe.gov.cn/jyb_sjzl/sjzl_zcfg/zcfg_jyfl/202107/t20210730_547843.html)第 49 至 53 条，采用 2021 年 4 月 29 日第三次修正、[4 月 30 日起施行](https://www.moe.gov.cn/jyb_xxgk/moe_1777/moe_1778/202104/t20210430_529302.html)的文本。分别判断适用范围与履行缺口。
+
+模块和定理前缀为 `CnLaw.Semantics.Administrative.Education.CommunityLearning`。
+
+| 条文 | 法律判断 | 定理 |
+| --- | --- | --- |
+| 第49条 | 学校及其他教育机构在不影响正常教育教学时应积极参加当地社会公益活动，影响未明时保留待定。 | `public_duty_iff`、`disruption_matters` |
+| 第50条第1款 | 父母或其他监护人未为其未成年子女或其他被监护人受教育提供必要条件的情形。 | `conditions_gap_iff` |
+| 第50条第2款 | 即使条件已提供，仍要核对父母或其他监护人是否配合学校及其他教育机构教育该未成年人。 | `cooperation_gap_iff`、`conditions_do_not_settle_cooperation` |
+| 第50条第3款 | 学校、教师可以为学生家长提供家庭教育指导。 | `guidance_iff` |
+| 第51条第1款 | 社会公共文化体育设施、历史文化古迹和革命纪念馆（地）应当对教师、学生实行优待。 | `venue_iff`、`preference_iff` |
+| 第51条第1款 | 同一场馆还应当为受教育者接受教育提供便利。已提供优待不能当然排除便利缺口。 | `convenience_iff`、`venue_gap_iff`、`gap_decisive` |
+| 第51条第1款 | 比较学生在古迹接受教育和教师到革命纪念场所普通参观两种情形。 | `preference_is_not_enough`、`teacher_without_study` |
+| 第51条第2款 | 核查广播、电视台站是否开设教育节目，不量化节目成效。 | `programme_iff` |
+| 第52条第1款 | 国家、社会建立和发展对未成年人进行校外教育的设施。 | `facility_iff` |
+| 第52条第2款 | 学校及其他教育机构同基层群众性自治组织、企业事业组织或社会团体相互配合，加强未成年人校外教育。 | `joint_iff` |
+| 第53、52条 | 国家鼓励社会团体、社会文化机构及其他社会组织和个人开展有益于受教育者身心健康的社会文化教育活动。个人身份不等于前条所列组织。 | `culture_iff`、`individual_organizer` |
+| 第49至53条 | 核对各判断的法律、版本、条和款。 | `community_sources` |
 
 ---
 
@@ -34961,6 +35004,26 @@ lake env lean CnLaw/Semantics/Administrative/Degree/Supervision.lean
 
 ---
 
+## 教育投入的比例、经费来源和专项资金
+
+依据[教育部公布的教育法](https://hudong.moe.gov.cn/jyb_sjzl/sjzl_zcfg/zcfg_jyfl/202107/t20210730_547843.html)第 54、55、57 条，采用 2021 年 4 月 29 日第三次修正、[4 月 30 日起施行](https://www.moe.gov.cn/jyb_xxgk/moe_1777/moe_1778/202104/t20210430_529302.html)的文本。比例变化只提供可比期间的方向证据。
+
+模块和定理前缀为 `CnLaw.Semantics.Administrative.Education.EducationInvestment`。
+
+| 条文 | 法律判断 | 定理 |
+| --- | --- | --- |
+| 第54条第1款 | 以财政拨款为主，多渠道筹资为辅，逐步增加投入并保障国家举办学校的稳定经费来源。 | `framework_iff` |
+| 第54条第2款 | 企业事业组织、社会团体等社会组织和个人依法举办学校或其他教育机构，举办者负责筹资。各级政府可以给予适当支持。 | `sponsor_iff`、`support_iff` |
+| 第55条第1、2款 | 前提确认且分母均为正时，以交叉乘积判断比例是否上升，相等归入未上升，前提不全保留待定。 | `share_iff`、`rescale_prior` |
+| 第55条第1款 | 在国民经济发展、财政收入增长背景下，核对国家财政性教育经费支出占国民生产总值的比例。财政收入增长未明时不判断。 | `national_iff`、`unknown_revenue` |
+| 第55条第2款 | 在国民经济发展背景下，核对全国各级财政支出总额中教育经费的占比，不附加财政收入增长条件。 | `spending_iff` |
+| 第55条第1、2款 | 支出金额同时增加时，不同口径的占比仍可反向变化。 | `different_directions` |
+| 第57条 | 国务院及县级以上地方各级人民政府应当设立教育专项资金。 | `fund_duty_iff` |
+| 第57条 | 重点扶持边远贫困地区、少数民族地区实施义务教育。项目不属重点范围不能免除设立义务。 | `priority_iff`、`fund_not_project_dependent` |
+| 第54、55、57条 | 逐项固定主要引文及关联款的法源和版本。 | `investment_sources` |
+
+---
+
 ## 教育法 · 向学校收费、举办学校与违规招生
 
 [教育法](https://hudong.moe.gov.cn/jyb_sjzl/sjzl_zcfg/zcfg_jyfl/202107/t20210730_547843.html)（`cn_04_024`）于 2021 年 4 月 29 日第三次修正，[修改决定](https://www.moe.gov.cn/jyb_xxgk/moe_1777/moe_1778/202104/t20210430_529302.html)自 4 月 30 日施行。固定一家学校或其他教育机构，各项违法事实分别核查。
@@ -34975,6 +35038,28 @@ lake env lean CnLaw/Semantics/Administrative/Degree/Supervision.lean
 | 第76条 | 退费金额按所收费用核对。可选罚款的上限为违法所得的 5 倍，不能直接用收费额替代违法所得。 | `refund_iff`、`fine_iff`、`wrong_base_changes_result` |
 | 第76条 | 情节严重时责令停止相关招生资格 1 年以上 3 年以下，直至撤销招生资格、吊销办学许可证。构成犯罪的依法追究刑事责任。 | `consequences_iff`、`suspension_iff` |
 | 第74至76条 | 分别核对三项行为的违法性、当事人是否为直接负责的主管人员或其他直接责任人员以及相应处分条件，逐一核对条号。 | `violations_independent`、`personnel_iff`、`personnel_negated`、`responsibility_sources` |
+
+---
+
+## 学校建设保障、教学物资和教育信息化
+
+依据[教育部公布的教育法](https://hudong.moe.gov.cn/jyb_sjzl/sjzl_zcfg/zcfg_jyfl/202107/t20210730_547843.html)第 64 至 66 条，采用 2021 年 4 月 29 日第三次修正、[4 月 30 日起施行](https://www.moe.gov.cn/jyb_xxgk/moe_1777/moe_1778/202104/t20210430_529302.html)的文本。先判断事项和主体，再核对该项措施。具体进口税收条件另见[财关税〔2026〕7 号](https://fgk.chinatax.gov.cn/zcfgk/c102416/c5247779/content.html)第一至四条和[财关税〔2026〕9 号清单通知](https://fgk.chinatax.gov.cn/zcfgk/c102416/c5247785/content.html)。学校进口教学用品与出版物进口单位为学校进口图书资料的主体、税种及清单范围须另查。
+
+模块和定理前缀为 `CnLaw.Semantics.Administrative.Education.SchoolResources`。
+
+| 条文 | 法律判断 | 定理 |
+| --- | --- | --- |
+| 第64条 | 地方各级政府及其有关行政部门对学校基本建设负规划和统筹职责。 | `planning_scope` |
+| 第64条 | 纳入城乡建设规划、统筹用地和所需物资逐项检查。 | `works_gap`、`materials_independent` |
+| 第64条 | 按国家规定确定建设优先、优惠措施的适用范围。 | `works_measure` |
+| 第65条 | 出版发行、生产供应、进口分别匹配品类，进口还须核对用途。 | `operation_routes`、`separate_shipments` |
+| 第65条 | 各级政府按国家规定实行具体措施，适用但未落实才有该项缺口。 | `goods_measure`、`line_gap` |
+| 第65条 | 一笔即可证明缺口。政府身份未排除时，清单不全不能排除全部缺口。 | `gap_witness`、`clear_inventory`、`unresolved_inventory` |
+| 第66条第1款 | 国家推进教育信息化，按基础设施、资源共享、教学和管理水平核对。 | `digital_scope` |
+| 第66条第2款 | 县级以上政府及其有关部门发展教育信息技术和其他现代化教学方式。 | `development_scope` |
+| 第66条第2款 | 有关行政部门应优先安排并给予扶持。只证实优先安排不能补足扶持。 | `priority_and_support`、`priority_does_not_supply_support` |
+| 第66条第3款 | 国家鼓励学校及其他教育机构推广运用现代化教学方式。 | `promotion_scope` |
+| 第64、65、66条 | 逐项固定法源、版本、条号和款号。 | `resources_sources` |
 
 ---
 
@@ -58026,6 +58111,31 @@ lake env lean CnLaw/Semantics/Criminal/AntiTelecomFraud/AccountOpening.lean
 
 ---
 
+## 《刑法》第三百零九条：扰乱法庭秩序罪
+
+[《中华人民共和国刑法》](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html)（2023-12-29 修正，2024-03-01 施行，`cn_08_001`）第三百零九条：有下列扰乱法庭秩序情形之一的，处三年以下有期徒刑、拘役、管制或者罚金：（一）聚众哄闹、冲击法庭的；（二）殴打司法工作人员或者诉讼参与人的；（三）侮辱、诽谤、威胁司法工作人员或者诉讼参与人，不听法庭制止，严重扰乱法庭秩序的；（四）有毁坏法庭设施，抢夺、损毁诉讼文书、证据等扰乱法庭秩序行为，情节严重的。第四十五条有期徒刑期限、第九十九条“以上、以下、以内，包括本数”为有期徒刑月数核验的辅助法源。
+
+模块 `CnLaw.Semantics.Criminal.GeneralProvisions.CourtOrderDisruptionCrime` · 命名空间 `CnLaw.Semantics.CriminalCourtOrderDisruption`。与同章其他条文不重复。
+
+| 条款 | 前提、结果与边界 | 证明 |
+| --- | --- | --- |
+| 第三百零九条第（一）项（聚众哄闹、冲击法庭） | 聚众哄闹法庭 ∨ 冲击法庭 → 该项扰乱法庭秩序情形成立。 | `art309_item1_elements_iff`, `art309_item1_elements_negated_iff`, `art309_item1_elements_edges` |
+| 第三百零九条第（二）项（殴打司法工作人员或者诉讼参与人） | 殴打司法工作人员 ∨ 殴打诉讼参与人 → 该项情形成立。 | `art309_item2_elements_iff`, `art309_item2_elements_negated_iff`, `art309_item2_elements_edges` |
+| 第三百零九条第（三）项（侮辱、诽谤、威胁司法工作人员或者诉讼参与人，不听法庭制止，严重扰乱法庭秩序） | （侮辱 ∨ 诽谤 ∨ 威胁司法工作人员或者诉讼参与人）∧ 不听法庭制止 ∧ 严重扰乱法庭秩序 → 该项情形成立。 | `art309_item3_elements_iff`, `art309_item3_elements_negated_iff`, `art309_item3_elements_edges` |
+| 第三百零九条第（四）项（毁坏法庭设施，抢夺、损毁诉讼文书、证据等扰乱法庭秩序行为，情节严重） | （毁坏法庭设施 ∨ 抢夺诉讼文书、证据 ∨ 损毁诉讼文书、证据 ∨ 其他扰乱法庭秩序行为）∧ 情节严重 → 该项情形成立；“等扰乱法庭秩序行为”保留为兜底。 | `art309_item4_elements_iff`, `art309_item4_elements_negated_iff`, `art309_item4_elements_edges` |
+| 第三百零九条（整体构成要件） | 第（一）项 ∨ 第（二）项 ∨ 第（三）项 ∨ 第（四）项 → 扰乱法庭秩序罪构成要件成立。 | `art309_elements_iff`, `art309_elements_negated_iff`, `art309_elements_edges` |
+| 第309条有期徒刑幅度 | 三年以下为 6 至 36 个月（第45条六个月下限、第99条“以下”包括本数）；拘役、管制与罚金不在本模型。 | `art309_fixed_term_bounds_iff`, `art309_fixed_term_bounds_negated_iff`, `art309_fixed_term_bounds_edges` |
+
+**未纳入本模块。** “聚众哄闹”“冲击法庭”“殴打”“司法工作人员”“诉讼参与人”“侮辱”“诽谤”“威胁”“不听法庭制止”“严重扰乱法庭秩序”“毁坏法庭设施”“抢夺、损毁诉讼文书、证据”“其他扰乱法庭秩序行为”“情节严重”的认定，拘役、管制与罚金，自首立功、数罪并罚与宣告刑裁量，均由外部规范或事实核定。
+
+**适用说明。** 第309条四项情形为选择关系：第（一）项为“聚众哄闹法庭 ∨ 冲击法庭”；第（二）项为“殴打司法工作人员 ∨ 殴打诉讼参与人”；第（三）项为“（侮辱 ∨ 诽谤 ∨ 威胁）∧ 不听法庭制止 ∧ 严重扰乱法庭秩序”；第（四）项为“（毁坏法庭设施 ∨ 抢夺 ∨ 损毁 ∨ 其他扰乱法庭秩序行为）∧ 情节严重”；有期徒刑月数依第45条与第99条核定（6–36）。所有模型均给出 `.established` 与 `.negated` 双充要刻画（#3066），二者合起来穷尽三值。以上不作为立法缺陷定性。
+
+**验证。** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.CourtOrderDisruptionCrime`；`python scripts/check_semantics_conformance.py --base origin/main`（本模块 0 项架构问题）；`python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/CourtOrderDisruptionCrime.lean --check-downstream`（生成 24 个候选：24 有效、0 无效；拦截 24/24，存活 0 个）。公开定理 `#print axioms` 仅依赖 `propext`、`Classical.choice`、`Quot.sound`。
+
+**法源引文核验。** 本模块全部引文逐字核对自 `corpus/national/cn_08_001/articles/第309条.md`、`第045条.md`、`第099条.md`；全国覆盖登记见 [`data/semantic_coverage/criminal-court-order-disruption.json`](../data/semantic_coverage/criminal-court-order-disruption.json)。
+
+---
+
 ## 《刑法》第三百条：组织、利用会道门、邪教组织、利用迷信破坏法律实施罪；蒙骗他人致人重伤、死亡罪；数罪并罚
 
 [《中华人民共和国刑法》](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html)（2023-12-29 修正，2024-03-01 施行，`cn_08_001`）第三百条第一款：组织、利用会道门、邪教组织或者利用迷信破坏国家法律、行政法规实施的，处三年以上七年以下有期徒刑，并处罚金；情节特别严重的，处七年以上有期徒刑或者无期徒刑，并处罚金或者没收财产；情节较轻的，处三年以下有期徒刑、拘役、管制或者剥夺政治权利，并处或者单处罚金。第二款：组织、利用会道门、邪教组织或者利用迷信蒙骗他人，致人重伤、死亡的，依照前款的规定处罚。第三款：犯第一款罪又有奸淫妇女、诈骗财物等犯罪行为的，依照数罪并罚的规定处罚。第四十五条有期徒刑期限、第九十九条“以上、以下、以内，包括本数”为有期徒刑月数核验的辅助法源。
@@ -58914,6 +59024,35 @@ lake env lean CnLaw/Semantics/Criminal/AntiTelecomFraud/AccountOpening.lean
 **验证。** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.OrganizeIllegalBorderCrossingCrime`；`python scripts/check_semantics_conformance.py --base origin/main`（本模块 0 项架构问题）；`python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/OrganizeIllegalBorderCrossingCrime.lean --check-downstream`（生成 24 个候选：24 有效、0 无效；拦截 24/24，存活 0 个）。公开定理 `#print axioms` 仅依赖 `propext`、`Classical.choice`、`Quot.sound`。
 
 **法源引文核验。** 本模块全部引文逐字核对自 `corpus/national/cn_08_001/articles/第318条.md`、`第045条.md`、`第099条.md`；全国覆盖登记见 [`data/semantic_coverage/criminal-organize-illegal-border-crossing.json`](../data/semantic_coverage/criminal-organize-illegal-border-crossing.json)。
+
+---
+
+## 《刑法》第三百五十八条：组织卖淫罪、强迫卖淫罪与协助组织卖淫罪
+
+[《中华人民共和国刑法》](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html)（2023-12-29 修正，2024-03-01 施行，`cn_08_001`）第三百五十八条第一款：组织、强迫他人卖淫的，处五年以上十年以下有期徒刑，并处罚金；情节严重的，处十年以上有期徒刑或者无期徒刑，并处罚金或者没收财产。第二款：组织、强迫未成年人卖淫的，依照前款的规定从重处罚。第三款：犯前两款罪，并有杀害、伤害、强奸、绑架等犯罪行为的，依照数罪并罚的规定处罚。第四款：为组织卖淫的人招募、运送人员或者有其他协助组织他人卖淫行为的，处五年以下有期徒刑，并处罚金；情节严重的，处五年以上十年以下有期徒刑，并处罚金。第四十五条有期徒刑期限、第九十九条“以上、以下、以内，包括本数”为有期徒刑月数核验的辅助法源。
+
+模块 `CnLaw.Semantics.Criminal.GeneralProvisions.OrganizingProstitutionCrimes` · 命名空间 `CnLaw.Semantics.CriminalOrganizingProstitution`。与同章其他条文不重复。
+
+| 条款 | 前提、结果与边界 | 证明 |
+| --- | --- | --- |
+| 第三百五十八条第1款（构成要件） | 组织他人卖淫 ∨ 强迫他人卖淫 → 组织卖淫罪、强迫卖淫罪构成要件成立。 | `art358_1_elements_iff`, `art358_1_elements_negated_iff`, `art358_1_elements_edges` |
+| 第三百五十八条第1款（两档法定刑） | 构成要件成立 ∧ 情节严重否定 → 五年以上十年以下有期徒刑，并处罚金；构成要件成立 ∧ 情节严重 → 十年以上有期徒刑或者无期徒刑，并处罚金或者没收财产；两档互斥。 | `art358_1_penalty_tiers_iff`, `art358_1_penalty_tiers_negated_iff`, `art358_1_penalty_tiers_exclusive`, `art358_1_penalty_tiers_edges` |
+| 第1款基本档有期徒刑幅度 | 五年以上十年以下为 60 至 120 个月（第99条“以上”“以下”包括本数）。 | `art358_1_basic_fixed_term_bounds_iff`, `art358_1_basic_fixed_term_bounds_negated_iff`, `art358_1_basic_fixed_term_bounds_edges` |
+| 第1款情节严重档有期徒刑幅度 | 十年以上为 120 至 180 个月（第99条“以上”包括本数、第45条有期徒刑十五年上限）；无期徒刑、罚金与没收财产不在本模型。 | `art358_1_aggravated_fixed_term_bounds_iff`, `art358_1_aggravated_fixed_term_bounds_negated_iff`, `art358_1_aggravated_fixed_term_bounds_edges` |
+| 第三百五十八条第2款（未成年人从重规则） | 组织未成年人卖淫 ∨ 强迫未成年人卖淫 → 依照第1款的规定从重处罚。 | `art358_2_minor_aggravation_rule_iff`, `art358_2_minor_aggravation_rule_negated_iff`, `art358_2_minor_aggravation_rule_edges` |
+| 第三百五十八条第3款（数罪并罚规则） | 犯前两款罪 ∧（杀害 ∨ 伤害 ∨ 强奸 ∨ 绑架 ∨ 其他等犯罪行为）→ 依照数罪并罚的规定处罚；“等犯罪行为”保留为兜底。 | `art358_3_combined_punishment_rule_iff`, `art358_3_combined_punishment_rule_negated_iff`, `art358_3_combined_punishment_rule_edges` |
+| 第三百五十八条第4款（协助组织卖淫罪构成要件） | 为组织卖淫的人招募人员 ∨ 运送人员 ∨ 其他协助组织他人卖淫行为 → 构成要件成立。 | `art358_4_elements_iff`, `art358_4_elements_negated_iff`, `art358_4_elements_edges` |
+| 第三百五十八条第4款（两档法定刑） | 构成要件成立 ∧ 情节严重否定 → 五年以下有期徒刑，并处罚金；构成要件成立 ∧ 情节严重 → 五年以上十年以下有期徒刑，并处罚金；两档互斥。 | `art358_4_penalty_tiers_iff`, `art358_4_penalty_tiers_negated_iff`, `art358_4_penalty_tiers_exclusive`, `art358_4_penalty_tiers_edges` |
+| 第4款基本档有期徒刑幅度 | 五年以下为 6 至 60 个月（第45条六个月下限、第99条“以下”包括本数）。 | `art358_4_basic_fixed_term_bounds_iff`, `art358_4_basic_fixed_term_bounds_negated_iff`, `art358_4_basic_fixed_term_bounds_edges` |
+| 第4款情节严重档有期徒刑幅度 | 五年以上十年以下为 60 至 120 个月（第99条“以上”“以下”包括本数）。 | `art358_4_aggravated_fixed_term_bounds_iff`, `art358_4_aggravated_fixed_term_bounds_negated_iff`, `art358_4_aggravated_fixed_term_bounds_edges` |
+
+**未纳入本模块。** “组织”“强迫”“他人卖淫”“未成年人”“情节严重”“杀害、伤害、强奸、绑架等犯罪行为”“为组织卖淫的人招募、运送人员”“其他协助组织他人卖淫行为”的认定，无期徒刑、罚金、没收财产，从重处罚与数罪并罚的具体裁量，自首立功与宣告刑裁量，均由外部规范或事实核定。
+
+**适用说明。** 第358条第1款构成要件为“组织他人卖淫 ∨ 强迫他人卖淫”，两档法定刑为“五年以上十年以下有期徒刑”与“情节严重 → 十年以上有期徒刑或者无期徒刑”；第2款为“组织未成年人卖淫 ∨ 强迫未成年人卖淫 → 依照第1款的规定从重处罚”；第3款为“犯前两款罪 ∧（杀害 ∨ 伤害 ∨ 强奸 ∨ 绑架 ∨ 其他等犯罪行为）→ 依照数罪并罚的规定处罚”；第4款构成要件为“为组织卖淫的人招募人员 ∨ 运送人员 ∨ 其他协助组织他人卖淫行为”，两档法定刑为“五年以下有期徒刑”与“情节严重 → 五年以上十年以下有期徒刑”；有期徒刑月数依第45条与第99条核定（60–120、120–180、6–60、60–120）。所有模型均给出 `.established` 与 `.negated` 双充要刻画（#3066），二者合起来穷尽三值。以上不作为立法缺陷定性。
+
+**验证。** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.OrganizingProstitutionCrimes`；`python scripts/check_semantics_conformance.py --base origin/main`（本模块 0 项架构问题）；`python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/OrganizingProstitutionCrimes.lean --check-downstream`（生成 24 个候选：24 有效、0 无效；拦截 24/24，存活 0 个）。公开定理 `#print axioms` 仅依赖 `propext`、`Classical.choice`、`Quot.sound`。
+
+**法源引文核验。** 本模块全部引文逐字核对自 `corpus/national/cn_08_001/articles/第358条.md`、`第045条.md`、`第099条.md`；全国覆盖登记见 [`data/semantic_coverage/criminal-organizing-prostitution.json`](../data/semantic_coverage/criminal-organizing-prostitution.json)。
 
 ---
 
@@ -62290,16 +62429,32 @@ python scripts/theorem_map_build.py --check-topic --base origin/main
 
 模块 `CnLaw.Semantics.Procedural.CivilProcedure.OnlineAuctionRevocation`，命名空间 `CnLaw.Semantics.CivilProcedure.OnlineAuctionRevocation`。
 
-[最高人民法院关于人民法院网络司法拍卖若干问题的规定](https://www.court.gov.cn/zixun/xiangqing/24391.html)第31、32条，法释〔2016〕18号，2016年5月30日通过，2017年1月1日起施行。
+[最高人民法院关于人民法院网络司法拍卖若干问题的规定](https://www.court.gov.cn/zixun/xiangqing/24391.html)第31、32条，法释〔2016〕18号，2016年5月30日通过，2016年8月2日公布，2017年1月1日起施行。
 
 | 条款 | 核验范围与边界 | 定理 |
 | --- | --- | --- |
 | 31(1) | 严重失实致重大误解且目的无法实现。技术上不能发现，或已同时公示相关瑕疵和责任承担，可排除该项。仅公示瑕疵不够。 | `description_iff`、`incomplete_disclosure` |
 | 31 | 当事人或利害关系人异议请求撤销时，六项任一成立即可。错误结果须严重致损，串通须致损，其他严重程序违法也须致损。买受人不具资格独立成立，不受第一项例外影响。 | `grounds_iff`、`support_iff`、`independent_ground` |
 | 32 | 须已被法院撤销。主体还包括案外人。认为法院拍卖行为违法致损可以申请国家赔偿，认为其他主体违法致损可以另诉。应支持撤销请求不足以证明已经撤销。 | `routes_iff`、`support_before_revocation` |
-| 法源定位 | 定位六项和后续救济。 | `provision_locations` |
+| 31、32 | 同一人分别核实三种身份。联查从六项事由的原始事实和其余输入推到三个结果，逐项区分成立、否定和待核。 | `joint_inquiry_conditions`、`shared_standing_iff` |
+| 31、32 | 案外人是否兼有利害关系人身份、法院是否已撤销、本人是否请求撤销，分别影响哪些结果？ | `outsider_interest_and_claims`、`party_awaits_revocation`、`remedies_without_own_request` |
+| 法源定位 | 联查沿用第31条引导句、六项事由及第32条。 | `provision_locations`、`joint_inquiry_sources` |
 
-仅核对同一次拍卖。主体、时间效力、因果、技术水平和损害程度另核。允许申请或另诉不代表最终获赔。
+### 同一人提出异议和寻求救济时，身份怎样填？
+
+`jointInquiry.expected q` 按下表后三列的顺序返回结果。对同一次拍卖，分别录入此人是否为当事人、利害关系人、案外人。身份从外部核实，不从案外人身份推定或排除利害关系人身份。原有分条查询仍可使用。
+
+例如，某案外人已提出异议请求撤销，确认其并非当事人，买受人缺少法定竞买资格。法院已撤销拍卖。此人认为法院拍卖行为违法致其合法权益受损，未提出其他主体违法致损的主张。
+
+| 此人是否为利害关系人 | 第31条应支持本人撤销请求 | 第32条可申请国家赔偿 | 第32条可另诉 |
+| --- | --- | --- | --- |
+| 是 | 成立 | 成立 | 否定 |
+| 待核 | 待核 | 成立 | 否定 |
+| 否 | 否定 | 成立 | 否定 |
+
+后两行无法把同一个主体资格判断同时用于两条。一般而言，若把案外人也计入第31条仍不改变第一项结果，或从第32条去掉案外人仍不改变后两项结果，共用一个值就能复现三项结果。若两种试算都会改变结果，任何一个共用值都无法复现。试算仅用于识别误用资格的影响。
+
+本人即使没有提出撤销请求，也可能在法院撤销后寻求救济。本人分别认为法院拍卖行为、其他主体行为违法致损时，两项途径可同时成立。若法院尚未撤销，即使应支持撤销请求，两项途径也都不能据第32条成立。否定只限于所查条文，针对网络司法拍卖服务提供者的另诉还须另查第33条。时间效力、因果、技术水平及损害程度另核。可以申请或另诉不代表最终获赔。
 
 ---
 
