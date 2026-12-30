@@ -24,10 +24,11 @@ formalized_article article40
               use_term protectListedOwnership.citizenTerm =>
                 model citizen := protectListedOwnership.citizen =>
                   { explanation := "两项通信权利适用的公民主体。" }
-        | PART "的", { explanation := "两项权利均归该公民。", value := .term protectCommunication.citizen }
+        | PART "的" .case, { explanation := "两项权利均归该公民。", value := .term protectCommunication.citizen }
+        , { description := "此实际公民归属分别限定两项通信权利。", adjunctDistribution := .distributive }
       | NOUN as rights  -- AI 层级原文：名词短语｜通信自由和通信秘密
         | NOUN export_term communicationFreedomTerm  -- AI 层级原文：名词短语｜通信自由
-          | NOUN "通信" =>
+          | NOUN "通信" .compound =>
               model communication : ObjectId := ⟨"cn.constitution.art40.communication"⟩ =>
                 { explanation := "两项权利共同的通信范围；不自行将某种传播方式纳入或排除。" }
           | NOUN "自由" =>
@@ -35,7 +36,7 @@ formalized_article article40
                 { explanation := "通信自由是一项独立权利，不同于通信秘密。" }
         | CCONJ "和"
         | NOUN .conj export_term communicationSecrecyTerm  -- AI 层级原文：名词短语｜通信秘密
-          | NOUN "通信" =>
+          | NOUN "通信" .compound =>
               model secrecyScope := protectCommunication.communication =>
                 { explanation := "与通信自由共用通信范围，不把两项权利合并。" }
           | NOUN "秘密" =>
@@ -53,23 +54,23 @@ formalized_article article40
 
   | S noCommunicationInterference source 40 "1"
     -- AI 层级原文：句子｜除因国家安全或者追查刑事犯罪的需要，由公安机关或者检察机关依照法律规定的程序对通信进行检查外，任何组织或者个人不得以任何理由侵犯公民的通信自由和通信秘密。
-    | S .exception
+    | S .exception as exceptionScope
       -- AI 层级原文：从句｜除因国家安全或者追查刑事犯罪的需要，由公安机关或者检察机关依照法律规定的程序对通信进行检查外
       | ADP "除",
         { explanation := "引出针对本次通信检查的限定例外。", value := .term noCommunicationInterference.inspection }
       | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜因国家安全或者追查刑事犯罪的需要
         | ADP "因", { explanation := "须出于原文列举的需要。" }
-        | NOUN .obl condition  -- AI 层级原文：名词短语｜国家安全或者追查刑事犯罪的需要
+        | NOUN .obl  -- AI 层级原文：名词短语｜国家安全或者追查刑事犯罪的需要
           | NOUN .adjunction  -- AI 层级原文：名词短语·修饰｜国家安全或者追查刑事犯罪的
-            | NOUN  -- AI 层级原文：名词短语｜国家安全或者追查刑事犯罪
+            | NOUN .any as inspectionReasons condition  -- AI 层级原文：名词短语｜国家安全或者追查刑事犯罪
               | NOUN export_term _root_.CnLaw.Semantics.Constitution.PublicOrder.maintainPublicOrder.nationalSecurityTerm  -- AI 层级原文：名词短语｜国家安全
-                | NOUN "国家" =>
+                | NOUN "国家" .nmod =>
                     model securityCountry := stateNature.subject =>
                       { explanation := "国家是安全的归属方，不是检查的实际实施机关。" }
                 | NOUN "安全" =>
                     model nationalSecurity : ObjectId := ⟨"cn.constitution.art28.nationalSecurity"⟩ =>
                       { explanation := "1982 年即见于本句；第二十八条到 1999 年才沿用该概念。" }
-              | CCONJ "或者" .any, { explanation := "两类需要择一即可；这一选择不免除机关和程序条件。" }
+              | CCONJ "或者", { explanation := "两类需要择一即可；这一选择不免除机关和程序条件。" }
               | VERB .conj  -- AI 层级原文：动词短语｜追查刑事犯罪
                 | VERB "追查" =>
                     model investigation : ObjectId := ⟨"cn.constitution.art40.criminalInvestigation"⟩ =>
@@ -82,18 +83,18 @@ formalized_article article40
       | PUNCT "，"
       | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜由公安机关或者检察机关
         | ADP "由" => model inspectionActorRole : ArgumentStructure.ThetaRole := .agent => { explanation := "限定检查的实施机关。" }
-        | NOUN .obl  -- AI 层级原文：名词短语｜公安机关或者检察机关
+        | NOUN .obl .any as inspectionActors condition  -- AI 层级原文：名词短语｜公安机关或者检察机关
           | PROPN "公安机关" =>
               model police := arrestProtection.publicSecurityOrganization =>
                 { explanation := "复用公安机关类别；个案实施主体须另核。" }
-          | CCONJ "或者" .any, { explanation := "同一次检查由公安机关或检察机关实施。" }
+          | CCONJ "或者", { explanation := "同一次检查由公安机关或检察机关实施。" }
           | PROPN "检察机关" .conj =>
               model procuratorate := arrestProtection.procuratorateOrganization =>
                 { explanation := "由检察机关实施是另一机关分支，不等于检察机关作过决定即可。" }
       | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜依照法律规定的程序
         | ADP "依照" => model inspectionBasis : NormativeBasis := .sourceRequired => { explanation := "检查须遵循该程序。" }
-        | NOUN .obl  -- AI 层级原文：名词短语｜法律规定的程序
-          | NOUN .adjunction .acl  -- AI 层级原文：名词短语·修饰｜法律规定的
+        | NOUN .obl condition procedure  -- AI 层级原文：名词短语｜法律规定的程序
+          | S .adjunction .acl  -- AI 层级原文：从句·修饰｜法律规定的
             | NOUN "法律" .nsubj =>
                 use_term constitutionalSupremacy.nationalLawTerm as procedureSource =>
                   { explanation := "程序的依据必须是法律规定。" }
@@ -105,13 +106,13 @@ formalized_article article40
           | NOUN "程序" =>
               model procedure : ObjectId := ⟨"cn.constitution.art40.legallyPrescribedProcedure"⟩ =>
                 { explanation := "核验本次检查实际遵循的法定程序。" }
-      | VERB  -- AI 层级原文：动词短语｜对通信进行检查
+      | VERB as inspectionConduct condition inspection  -- AI 层级原文：动词短语｜对通信进行检查
         | ADP .adjunction .obl  -- AI 层级原文：介词短语·修饰｜对通信
           | ADP "对" => model inspectionObjectRole : ArgumentStructure.ThetaRole := .theme => { explanation := "检查对象是通信。" }
           | NOUN "通信" .obl =>
               model inspectedObject := protectCommunication.communication =>
                 { explanation := "例外对象只限通信。" }
-        | VERB "进行",
+        | VERB "进行" .aux,
             { explanation := "核实施行检查及其通信对象，而非仅拟议、申请或批准。", value := .term noCommunicationInterference.inspection }
         | VERB "检查" =>
             model inspection : ObjectId := ⟨"cn.constitution.art40.communicationsInspection"⟩ =>
@@ -120,7 +121,7 @@ formalized_article article40
         { explanation := "至此结束检查例外，不扩及其他行为。", value := .term noCommunicationInterference.inspection }
     | PUNCT "，"
     | NOUN .nsubj  -- AI 层级原文：名词短语｜任何组织或者个人
-      | DET "任何" =>
+      | DET "任何" .det =>
           model allActors : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "及于两类主体。" }
       | NOUN .any condition  -- AI 层级原文：名词短语｜组织或者个人
@@ -135,32 +136,33 @@ formalized_article article40
       | AUX "不得" .aux =>
           model banModality : NKind := .prohibition =>
             { explanation := "排除同一行为适用所列例外后，禁止侵犯任一受保护权利。" }
-      | ADP .adjunction  -- AI 层级原文：介词短语·修饰｜以任何理由
+      | ADP .adjunction .advmod  -- AI 层级原文：介词短语·修饰｜以任何理由
         | ADP "以", { explanation := "理由不能扩大例外。", value := .term noCommunicationInterference.reasons }
-        | NOUN  -- AI 层级原文：名词短语｜任何理由
-          | DET "任何" =>
+        | NOUN .obl  -- AI 层级原文：名词短语｜任何理由
+          | DET "任何" .det =>
               model allReasons : CnLaw.LegalModel.ScopeQuantifier := .universal =>
                 { explanation := "不因理由不同而免除禁令。" }
           | NOUN "理由" =>
               model reasons : ObjectId := ⟨"cn.constitution.art40.otherReasons"⟩ =>
                 { explanation := "一般理由不能扩大本句列出的例外。" }
-      | VERB "侵犯", { explanation := "侵犯任一项权利即满足本句行为范围。" }
+      | VERB "侵犯" as infringement, { explanation := "侵犯任一项权利即满足本句行为范围。" }
       | NOUN .obj  -- AI 层级原文：名词短语｜公民的通信自由和通信秘密
-        | NOUN .adjunction .nmod  -- AI 层级原文：名词短语·修饰｜公民的
+        | NOUN .adjunction .nmod condition citizen  -- AI 层级原文：名词短语·修饰｜公民的
           | NOUN "公民" =>
               use_term protectListedOwnership.citizenTerm =>
                 model citizen := protectListedOwnership.citizen =>
                   { explanation := "确认被侵犯权利所属的公民，不是行为人的身份。" }
-          | PART "的", { explanation := "公民是两项权利的享有者。", value := .term noCommunicationInterference.citizen }
-        | NOUN as rights  -- AI 层级原文：名词短语｜通信自由和通信秘密
+          | PART "的" .case, { explanation := "公民是两项权利的享有者。", value := .term noCommunicationInterference.citizen }
+          , { description := "同一公民归属分别限定两项通信权利。", adjunctDistribution := .distributive }
+        | NOUN .any as rights condition  -- AI 层级原文：名词短语｜通信自由和通信秘密
           | NOUN use_term protectCommunication.communicationFreedomTerm  -- AI 层级原文：名词短语｜通信自由
-            | NOUN "通信" =>
+            | NOUN "通信" .compound =>
                 model freedomScope := protectCommunication.communication =>
                   { explanation := "同一通信类型的自由。" }
             | NOUN "自由" => model freedom := protectCommunication.freedom => { explanation := "复用首句的自由。" }
           | CCONJ "和"
           | NOUN .conj use_term protectCommunication.communicationSecrecyTerm  -- AI 层级原文：名词短语｜通信秘密
-            | NOUN "通信" =>
+            | NOUN "通信" .compound =>
                 model secrecyScope := protectCommunication.communication =>
                   { explanation := "同一通信类型的秘密。" }
             | NOUN "秘密" => model secrecy := protectCommunication.secrecy => { explanation := "复用首句的秘密。" }
@@ -170,11 +172,19 @@ end CnLaw.Semantics.Constitution.CommunicationsProtection
 
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.Tests.Sources.Geometry
+import CnLaw.Kernel.Syntax.Tree.Qualification
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivateProperty»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«028-PublicOrder»
+import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«037-PersonalFreedom»
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«040-CommunicationsProtection»
 import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 import CnLawNational.N.Constitution.S001.Part001
 
-open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax
+open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static
+open CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.CommunicationsProtection
 
 /-- The callback-based facts are gathered for one actor, act, communication, and instant. -/
@@ -197,10 +207,28 @@ private structure CommunicationKey (Time : Type) where
   communication : ObjectId
   deriving DecidableEq
 
-private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article40] article40).getD []
+private def inputs40 := [GeneralPrinciple.article1,GeneralPrinciple.article3,RuleOfLaw.article5,PrivateProperty.article13,PublicOrder.article28,PersonalFreedom.article37,article40]
+private def id40 (n : String) : ObjectId := ⟨"cn.constitution.art40." ++ n⟩
+private def country : ObjectId := ⟨"cn-prc"⟩
+private def citizen : ObjectId := ⟨"cn.constitution.citizen"⟩
+private def law : ObjectId := ⟨"cn.constitution.art5.nationalLaw"⟩
+private def nationalSecurity : ObjectId := ⟨"cn.constitution.art28.nationalSecurity"⟩
+private def communication := id40 "communication"
+private def freedom := id40 "freedom"
+private def secrecy := id40 "secrecy"
+private def organization := id40 "organization"
+private def individual := id40 "individual"
+private def investigation := id40 "criminalInvestigation"
+private def criminalMatter := id40 "criminalMatter"
+private def prescription := id40 "prescription"
+private def procedure := id40 "legallyPrescribedProcedure"
+private def inspection := id40 "communicationsInspection"
+private def inspectedObject := communication
+private def reasons := id40 "otherReasons"
+private def publicSecurityClass40 : ObjectRef := .category ⟨"cn.classification.state-organ"⟩ ⟨CnLaw.Semantics.OrganizationAuthority.publicSecurityType.key⟩
+private def peopleProcuratorateClass40 : ObjectRef := .category ⟨"cn.classification.state-organ"⟩ ⟨CnLaw.Semantics.OrganizationAuthority.peopleProcuratorateType.key⟩
+private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites inputs40 article40).getD []
 private def national := CnLawNational.N.Constitution.S001.i_94.rules
-private def rights := protectCommunication.protection
-private def ban := noCommunicationInterference.model.expected.prohibition
 
 #guard sentences.length == 12
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
@@ -211,46 +239,220 @@ private def independentWritten : List String :=
 #guard (sentences.map (·.source.quotation)).eraseDups == independentWritten
 #guard independentWritten.all (fun text =>
   (sentences.filter (·.source.quotation == text)).length == 6)
-#guard national.map (·.kind) == [rights.effect.1, ban.effect]
-#guard rights.effect.2.length == 2
-#guard rights.effect.2.eraseDups.length == 2
-#guard rights.effect.2.all (fun right =>
-  protectCommunication.protectionFor right .established (fun key =>
-    if key == protectCommunication.citizen then .established else .negated) == .established)
-#guard noCommunicationInterference.termEntries.get.any (fun row => !row.declaresTerm && row.spelling == "通信自由")
-#guard noCommunicationInterference.termEntries.get.any (fun row => !row.declaresTerm && row.spelling == "通信秘密")
-private def CommunicationCase.evidence (f : CommunicationCase) :=
-  ((fun object right => if object == protectCommunication.communication then f.infringes right
-    else .undetermined), f.constitutes, f.necessaryFor, f.byOrgan, f.follows)
-private def CommunicationCase.inputs (f : CommunicationCase) :=
-  (f.inScope, f.citizen, f.actorIs, f.evidence)
-private def active40 (f : CommunicationCase) := ban.activeStatus f.inputs
-private def blocked40 (f : CommunicationCase) := ban.blocked f.inputs
+private def rights40 (isProtected : Bool) (epoch : Edition) : Option (List (ObjectId × ObjectId)) := do
+  let db ← (History.registryFor inputs40).toOption
+  let owner := if isProtected then `protectCommunication else `noCommunicationInterference
+  let s ← (db.atEdition (article40.key owner) epoch).toOption
+  let field := if isProtected then `protectCommunication.rights else `noCommunicationInterference.rights
+  let h ← (query s field).toOption
+  let members ← h.cursor.nominalSelections.toOption
+  members.mapM fun m => do
+    let [modifier] := m.dependents | none
+    guard (modifier.node.row.grammar.dependency == some .compound)
+    return (← modifier.objectId.toOption,← m.head.objectId.toOption)
+#guard History.supportedEditions.all fun e => rights40 true e == rights40 false e && rights40 true e == some [(communication,freedom),(communication,secrecy)]
+#guard (show Option Bool from do
+  let db ← (History.registryFor inputs40).toOption
+  let a ← (db.atEdition (article40.key `protectCommunication) .enacted1982).toOption
+  let b ← (db.atEdition (article40.key `noCommunicationInterference) .enacted1982).toOption
+  let right ← (query a `protectCommunication.rightModality).toOption
+  let ban ← (query b `noCommunicationInterference.banModality).toOption
+  return national.map (·.kind) == [← right.cursor.modality,← ban.cursor.modality]).getD false
+private def protectedAt (instant : Nat) (holder right : ObjectId) (scope : FactStatus)
+    (classify : Nat → ObjectId → ObjectId → ObjectId → FactStatus) : FactStatus := (show Option FactStatus from do
+  let db ← (History.registryFor inputs40).toOption
+  let s ← (db.atEdition (article40.key `protectCommunication) .enacted1982).toOption
+  let h ← (query s `protectCommunication.rightModality).toOption
+  let frame ← h.cursor.predicateContentFor none |>.toOption
+  let source ← (query s `protectCommunication.law).toOption
+  guard (source.cursor.objectId.toOption == some law)
+  let subject ← frame.subject
+  let groups ← subject.nominalGroupQualifications.toOption
+  let [(_,edges)] := groups.filter (fun row => row.1.identity == right) | return .negated
+  let [person] := edges.filter (fun q => q.member.identity == citizen) | none
+  let [nation] := edges.filter (fun q => q.member.identity == country && q.governor == person.member.occurrence) | none
+  guard (frame.modal.any (·.modality == some .right))
+  return scope.and (classify instant holder nation.member.identity person.member.identity)).getD .undetermined
+#guard [freedom,secrecy].all fun right => protectedAt 1 ⟨"holder"⟩ right .established (fun _ _ _ kind => .ofBool (kind == citizen)) == .established
+private def termUseRights40 : Bool := (show Option Bool from do
+  let db ← (History.registryFor inputs40).toOption
+  let s ← (db.atEdition (article40.key `noCommunicationInterference) .enacted1982).toOption
+  let h ← (query s `noCommunicationInterference.rights).toOption
+  let g ← h.cursor.projectedGroup
+  let rows ← g.members.mapM fun c => do
+    let [ref] := c.node.row.grammar.references.filterMap (fun link => match link with | .exported n => some n | _ => none) | none
+    let origin ← (c.resolve ref).toOption
+    guard (origin.targetKey == article40.key `protectCommunication && c.node.row.exports.isEmpty)
+    return origin.origin.spelling
+  return rows == ["通信自由","通信秘密"]).getD false
+#guard termUseRights40
+#guard History.supportedEditions.all fun e => (show Option Bool from do
+  let db ← (History.registryFor inputs40).toOption
+  let first ← (db.atEdition (article40.key `protectCommunication) e).toOption
+  let second ← (db.atEdition (article40.key `noCommunicationInterference) e).toOption
+  let countryNode ← (query first `protectCommunication.country).toOption
+  let securityCountry ← (query second `noCommunicationInterference.securityCountry).toOption
+  let security ← (query second `noCommunicationInterference.nationalSecurity).toOption
+  let procedureSource ← (query second `noCommunicationInterference.procedureSource).toOption
+  let canonical ← (db.atEdition (RuleOfLaw.article5.key `constitutionalSupremacy) e).toOption
+  let nationalLaw ← (query canonical `constitutionalSupremacy.nationalLaw).toOption
+  let citation ← (procedureSource.cursor.resolve `constitutionalSupremacy.nationalLawTerm).toOption
+  return countryNode.cursor.objectId.toOption == some country &&
+    securityCountry.cursor.objectId.toOption == countryNode.cursor.objectId.toOption &&
+    security.cursor.objectId.toOption == some nationalSecurity &&
+    procedureSource.cursor.objectId.toOption == nationalLaw.cursor.objectId.toOption &&
+    nationalLaw.cursor.objectId.toOption == some law &&
+    citation.targetKey == RuleOfLaw.article5.key `constitutionalSupremacy &&
+    citation.target.record.site == canonical.record.site).getD false
+-- The relative prescription is a subordinate sentence with an expressed
+-- law subject and an unexpressed object gap. The same printed text as a
+-- verbal phrase cannot authorize borrowing an unrelated subject.
+#guard History.supportedEditions.all fun e => (show Option Bool from do
+  let db ← (History.registryFor inputs40).toOption
+  let s ← (db.atEdition (article40.key `noCommunicationInterference) e).toOption
+  let source ← (query s `noCommunicationInterference.procedureSource).toOption
+  let prescribing ← (query s `noCommunicationInterference.prescription).toOption
+  let clause ← source.cursor.parent?
+  guard (clause.node.row.grammar.category == .S && clause.node.row.grammar.dependency == some .acl &&
+    clause.node.row.grammar.adjunction)
+  let [p] ← clause.relativePredications.toOption | none
+  guard (p.predicate.id == prescribing.id && p.subject.any (fun a => a.id == source.id && a.objectId.toOption == some law) &&
+    p.object.isNone && p.modifiers.isEmpty && p.obliques.isEmpty)
+  let changed := s.record.tree.rows.zipIdx.map fun (row,i) => if i == clause.id then
+    {row with grammar.category := .lex .VERB} else row
+  let tree ← certify changed
+  let override (id : ProvisionId) (epoch : Edition) : Except Failure (CnLaw.Syntax.Static.Record Label Bindings) :=
+    if id == article40.key `noCommunicationInterference && epoch == e then .ok ⟨s.record.site,tree⟩ else db.record id epoch
+  let modified : Registry Edition := {db with record := override}
+  let selected ← (modified.atEdition (article40.key `noCommunicationInterference) e).toOption
+  let bad ← Cursor.at? selected clause.id
+  return tree.index.text == s.record.tree.index.text && !validate s s.record.site changed &&
+    bad.relativePredications.toOption.isNone).getD false
+
+private structure CommunicationDemands40 where
+  scope : ConditionScope FactStatus
+  keys : List (Lean.Name × FactKey (CommunicationKey Nat))
+private def demands40 (k : CommunicationKey Nat) : Option CommunicationDemands40 := do
+  let db ← (History.registryFor inputs40).toOption
+  let s ← (db.atEdition (article40.key `noCommunicationInterference) .amended2018).toOption
+  let root ← (query s `noCommunicationInterference).toOption
+  let (scope,inputs) ← root.conditionScopeInputs.toOption
+  let operation ← (query s `noCommunicationInterference.inspection).toOption
+  let conduct ← operation.cursor.predicateContentFor none |>.toOption
+  let target ← conduct.object
+  let targetOccurrence ← target.objectOccurrence.toOption
+  let op ← operation.cursor.predicateOccurrence.toOption
+  guard (op.identity == some inspection && targetOccurrence.identity == communication && conduct.subject.isNone)
+  let reasons ← (query s `noCommunicationInterference.inspectionReasons).toOption
+  let parts ← reasons.cursor.children
+  guard (reasons.node.row.group == some .any &&
+    conduct.obliques.any (fun phrase => phrase.node.start ≤ reasons.id && reasons.id ≤ phrase.id))
+  let bindings ← inputs.mapM fun input => do
+    let name := input.name
+    let c := input.binding
+    let site := s.record.site
+    let fact ← if name == `noCommunicationInterference.nationalSecurity then do
+      -- The condition owner is the selected lexical endpoint; qualification
+      -- belongs to its actual same-branch nominal projection, not its leaf.
+      let branch ← c.parent?
+      guard (input.owner.id == c.id && parts.any (·.id == branch.id) &&
+        branch.node.row.grammar.category == .lex .NOUN)
+      let (obj,q) ← branch.qualifiedConditionObject.toOption
+      guard (obj.occurrence == c.id && obj.identity == nationalSecurity && q.any (fun edge => edge.governor == obj.occurrence && edge.member.identity == country))
+      some (⟨site,input.owner.id,k,.qualifiedCondition k.actor op obj q⟩ : FactKey (CommunicationKey Nat))
+    else if name == `noCommunicationInterference.investigation then do
+      let branch ← c.parent?
+      guard (input.owner.id == c.id && parts.any (·.id == branch.id) &&
+        branch.node.row.grammar.category == .lex .VERB &&
+        branch.node.row.grammar.dependency == some .conj)
+      let lexical ← branch.head
+      let targetNode ← branch.role .obj
+      let obj ← (query s `noCommunicationInterference.criminalMatter).toOption
+      let action ← c.predicateOccurrence.toOption
+      guard (lexical.id == c.id && targetNode.id == obj.id &&
+        action.identity == some investigation)
+      let (target,qualifications) ← targetNode.qualifiedConditionObject.toOption
+      guard (target.occurrence == obj.id && target.identity == criminalMatter && qualifications.isEmpty)
+      some ⟨site,input.owner.id,k,.qualifiedCondition k.actor action target []⟩
+    else if [ `noCommunicationInterference.police, `noCommunicationInterference.procuratorate].contains name then do
+      let actor ← c.objectReference.toOption
+      some ⟨site,input.owner.id,k,.performance k.actor inspection actor⟩
+    else if name == `noCommunicationInterference.procedure then do
+      let some basis := conduct.obliques.find? (fun scope => scope.node.start ≤ input.owner.id && input.owner.id ≤ scope.id) | none
+      let key ← (conduct.procedureDemand basis k).toOption
+      let .procedureCompliance evidence := key.role | none
+      guard (evidence.procedure.occurrence == c.id && evidence.prescription.subject.any (·.identity == law) &&
+        evidence.prescription.predicate.identity == some prescription && evidence.procedure.identity == procedure)
+      some key
+    else if name == `noCommunicationInterference.inspection then
+      some ⟨site,input.owner.id,k,.predicateObservation ⟨none,op,targetOccurrence,[],none⟩⟩
+    else if name == `noCommunicationInterference.citizen then do
+      let actualCitizen ← c.objectId.toOption
+      guard (actualCitizen == citizen)
+      some ⟨site,input.owner.id,k,.membership k.rightHolder country actualCitizen⟩
+    else if [ `noCommunicationInterference.organization, `noCommunicationInterference.individual].contains name then do
+      let category ← c.objectOccurrence.toOption
+      some ⟨site,input.owner.id,k,.qualifiedMembership k.actor category []⟩
+    else if [ `noCommunicationInterference.freedom, `noCommunicationInterference.secrecy].contains name then do
+      let right ← c.objectId.toOption
+      some ⟨site,input.owner.id,k,.interference k.event k.rightHolder right (some k.communication)⟩
+    else none
+    return (name,fact)
+  guard (scope.activeStatusPlan.inputs == bindings.map Prod.fst && scope.premise.inputs.length == 5 && scope.exceptionPlan.any (·.inputs.length == 6))
+  return ⟨scope,bindings⟩
+private def citizenClass40 := citizen
+private def CommunicationCase.observe (f : CommunicationCase) (key : FactKey (CommunicationKey Nat)) : FactStatus :=
+  match key.role with
+  | .membership person nation kind => if person == key.instanceId.rightHolder && nation == country && kind == citizenClass40 then f.citizen else .undetermined
+  | .qualifiedMembership _ category _ => f.actorIs category.identity
+  | .interference _ _ right _ => f.infringes right
+  | .qualifiedCondition _ predicate target _ =>
+    if target.identity == nationalSecurity then f.necessaryFor target.identity none
+    else (predicate.identity.map (fun action => f.necessaryFor action (some target.identity))).getD .undetermined
+  | .performance _ _ actor => f.byOrgan actor
+  | .predicateObservation frame => (frame.predicate.identity.map (fun action => f.constitutes action frame.target.identity)).getD .undetermined
+  | .procedureCompliance actual => match actual.prescription.subject, actual.prescription.predicate.identity with
+    | some source,some action => f.follows source.identity action actual.procedure.identity
+    | _,_ => .undetermined
+  | _ => .undetermined
+private def key : CommunicationKey Nat := ⟨1,⟨"event"⟩,⟨"actor"⟩,⟨"holder"⟩,⟨"message"⟩⟩
+private def CommunicationDemands40.evaluate (d : CommunicationDemands40) (force : FactStatus)
+    (facts : Observations (CommunicationKey Nat)) : FactStatus × FactStatus × FactStatus :=
+  let read := fun name => ((d.keys.lookup name).map (·.read facts)).getD .undetermined
+  let applies := force.and (d.scope.premise.evaluate read)
+  let blocked := (d.scope.exceptionPlan.map (fun plan => plan.evaluate read)).getD .undetermined
+  (applies,blocked,applies.and blocked.not)
+private def assessment40 (f : CommunicationCase) : FactStatus × FactStatus × FactStatus :=
+  (demands40 key).map (fun d => d.evaluate f.inScope (d.keys.map fun (_,k) => (k,f.observe k))) |>.getD (.undetermined,.undetermined,.undetermined)
+private def active40 (f : CommunicationCase) := (assessment40 f).2.2
+private def blocked40 (f : CommunicationCase) := (assessment40 f).2.1
 
 private def base : CommunicationCase :=
   { inScope := .established
     citizen := .established
-    actorIs := fun k => if k == noCommunicationInterference.individual then .established else .negated
-    infringes := fun k => if k == noCommunicationInterference.secrecy then .established else .negated
+    actorIs := fun k => if k == (individual) then .established else .negated
+    infringes := fun k => if k == (secrecy) then .established else .negated
     constitutes := fun act object =>
-      if act == noCommunicationInterference.inspection &&
-        object == noCommunicationInterference.inspectedObject then .established else .negated
+      if act == (inspection) &&
+        object == (inspectedObject) then .established else .negated
     necessaryFor := fun ground detail =>
-      if ground == noCommunicationInterference.nationalSecurity && detail.isNone
+      if ground == (nationalSecurity) && detail.isNone
       then .established else .negated
-    byOrgan := fun kind => if kind == noCommunicationInterference.police then .established else .negated
-    follows := fun law prescription procedure =>
-      if law == noCommunicationInterference.procedureSource &&
-        prescription == noCommunicationInterference.prescription &&
-        procedure == noCommunicationInterference.procedure then .established else .negated }
+    byOrgan := fun kind => if kind == (publicSecurityClass40) then .established else .negated
+    follows := fun source rule process =>
+      if source == law && rule == prescription && process == procedure then .established else .negated }
 
+#guard base.follows law prescription procedure == .established &&
+  base.follows ⟨"wrong.law"⟩ prescription procedure == .negated &&
+  base.follows law ⟨"wrong.prescription"⟩ procedure == .negated &&
+  base.follows law prescription ⟨"wrong.procedure"⟩ == .negated
 #guard blocked40 base == .established
 #guard active40 base == .negated
 #guard blocked40 {base with
   necessaryFor := fun ground detail =>
-    if ground == noCommunicationInterference.investigation &&
-      detail == some noCommunicationInterference.criminalMatter then .established else .negated
-  byOrgan := fun kind => if kind == noCommunicationInterference.procuratorate then .established else .negated
+    if ground == (investigation) &&
+      detail == some (criminalMatter) then .established else .negated
+  byOrgan := fun kind => if kind == (peopleProcuratorateClass40) then .established else .negated
   } == .established
 #guard active40 {base with follows := fun _ _ _ => .undetermined} == .undetermined
 #guard active40 {base with byOrgan := fun _ => .undetermined} == .undetermined
@@ -262,44 +464,31 @@ private def base : CommunicationCase :=
 #guard active40 {base with constitutes := fun _ _ => .negated} == .established
 #guard active40 {base with citizen := .undetermined, follows := fun _ _ _ => .negated} == .undetermined
 #guard active40 {base with
-  infringes := fun k => if k == noCommunicationInterference.freedom then .established else .negated
+  infringes := fun k => if k == (freedom) then .established else .negated
   follows := fun _ _ _ => .negated } == .established
 #guard active40 {base with
   infringes := fun _ => .negated
   follows := fun _ _ _ => .negated } == .negated
 
-private def key : CommunicationKey Nat := ⟨1, ⟨"event"⟩, ⟨"actor"⟩, ⟨"holder"⟩, ⟨"message"⟩⟩
-private def query (k : CommunicationKey Nat) : FactStatus :=
-  noCommunicationInterference.prohibitionAt Nat k.instant k.event k.actor k.rightHolder k.communication
-    base.inScope (fun _ _ _ _ => base.citizen) (fun _ _ => base.actorIs)
-    (fun t e a h m =>
-      let current : CommunicationKey Nat := ⟨t, e, a, h, m⟩
-      let f := {base with follows := fun law prescription procedure =>
-        if current == key then base.follows law prescription procedure else .undetermined}
-      f.evidence)
-#guard query key == .negated
-#guard query { key with event := ⟨"another-action"⟩ } == .undetermined
-#guard query { key with actor := ⟨"another-actor"⟩ } == .undetermined
-#guard query { key with rightHolder := ⟨"another-holder"⟩ } == .undetermined
-#guard query { key with communication := ⟨"another-message"⟩ } == .undetermined
-#guard query { key with instant := 2 } == .undetermined
-#print axioms noCommunicationInterference.prohibitionAt
+private def query40 (k : CommunicationKey Nat) : FactStatus := (show Option FactStatus from do
+  let d ← demands40 k
+  let recorded ← demands40 key
+  return (d.evaluate .established (recorded.keys.map fun (_,fact) => (fact,base.observe fact))).2.2).getD .undetermined
+#guard query40 key == .negated
+#guard query40 { key with event := ⟨"another-action"⟩ } == .undetermined
+#guard query40 { key with actor := ⟨"another-actor"⟩ } == .undetermined
+#guard query40 { key with rightHolder := ⟨"another-holder"⟩ } == .undetermined
+#guard query40 { key with communication := ⟨"another-message"⟩ } == .undetermined
+#guard query40 { key with instant := 2 } == .undetermined
+#print axioms CommunicationDemands40.evaluate
 
-#guard noCommunicationInterference.termEntries.get.any (fun row =>
-  row.declaresTerm && row.spelling == "国家安全" && row.source.provision.edition == "1982-12-04")
+#guard (show Option Bool from do
+  let db ← (History.registryFor inputs40).toOption
+  let s ← (db.atEdition (article40.key `noCommunicationInterference) .enacted1982).toOption
+  let term ← (s.term `CnLaw.Semantics.Constitution.PublicOrder.maintainPublicOrder.nationalSecurityTerm).toOption
+  return term.spelling == "国家安全" && s.record.site.identity == article40.key `noCommunicationInterference && s.record.site.source.provision.edition == "1982-12-04").getD false
 
-open Lean Elab Command in
-run_cmd do
-  let termKey := CnLaw.Semantics.Constitution.PublicOrder.maintainPublicOrder.nationalSecurityTerm.declaration
-  -- findModuleOf? checks existence first. Only a declaration in this live
-  -- document has no import index; the expected owner remains the same.
-  let owner := (← findModuleOf? termKey).getD (← getEnv).mainModule
-  unless owner ==
-      `CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«040-CommunicationsProtection» do
-    throwError "wrong module for the retained public term identifier"
-
-
-#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article40] article40 (fun site index =>
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites inputs40 article40 (fun site index =>
   if site.source.quotation.startsWith "除" then (CnLaw.Semantics.Constitution.Tests.Sources.Geometry.ofIndex index).any fun geo =>
     geo.positions.any fun exception =>
       (geo.text exception).startsWith "除因" &&
@@ -309,8 +498,7 @@ run_cmd do
   else true)).isSome
 
 open CnLaw.Semantics.Constitution
-open noCommunicationInterference
-#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article40] article40 (fun site index =>
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites inputs40 article40 (fun site index =>
   (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun groups =>
     let same := sentences.filter (·.source.provision.edition == site.source.provision.edition)
     site.source.provision.paragraph == "1" && same.map (·.source.quotation) == independentWritten &&
@@ -327,24 +515,17 @@ open noCommunicationInterference
 )).isSome
 
 private def states40 : List FactStatus := [.established, .negated, .undetermined]
-#guard protectCommunication.rights == noCommunicationInterference.rights
-#guard protectCommunication.rights == [(protectCommunication.communication, ⟨"cn.constitution.art40.freedom"⟩),
-  (protectCommunication.communication, ⟨"cn.constitution.art40.secrecy"⟩)]
-#guard actors == [⟨"cn.constitution.art40.organization"⟩, ⟨"cn.constitution.art40.individual"⟩]
-private def publicSecurityClass40 : CnLaw.Objects.ObjectRef :=
-  .category ⟨"cn.classification.state-organ"⟩ ⟨CnLaw.Semantics.OrganizationAuthority.publicSecurityType.key⟩
-private def peopleProcuratorateClass40 : CnLaw.Objects.ObjectRef :=
-  .category ⟨"cn.classification.state-organ"⟩ ⟨CnLaw.Semantics.OrganizationAuthority.peopleProcuratorateType.key⟩
-
-#guard organs == [publicSecurityClass40,
-  peopleProcuratorateClass40]
-#guard securityCountry == protectCommunication.country
-#guard procedureSource == RuleOfLaw.constitutionalSupremacy.nationalLaw
-#guard nationalSecurity == ⟨"cn.constitution.art28.nationalSecurity"⟩
-#guard allActors == .universal && allReasons == .universal
+#guard (demands40 key).any fun d => (d.keys.filterMap (fun (_,k) => match k.role with | .performance _ _ ref => some ref | _ => none)) == [publicSecurityClass40,peopleProcuratorateClass40]
+#guard (demands40 key).any fun d => (d.keys.filterMap (fun (_,k) => match k.role with | .qualifiedMembership _ category _ => some category.identity | _ => none)) == [organization,individual]
+#guard (show Option Bool from do
+  let db ← (History.registryFor inputs40).toOption
+  let s ← (db.atEdition (article40.key `noCommunicationInterference) .enacted1982).toOption
+  let a ← (query s `noCommunicationInterference.allActors).toOption
+  let b ← (query s `noCommunicationInterference.allReasons).toOption
+  return a.cursor.binding.bind (·.meaning) == some (.quantifier .universal) && b.cursor.binding.bind (·.meaning) == some (.quantifier .universal)).getD false
 
 -- 机关身份、程序和检查事实各自独立。单有事由不能排除一般禁止。
-#guard states40.all fun security => states40.all fun criminal =>
+#guard (demands40 key).any fun prepared => states40.all fun security => states40.all fun criminal =>
   states40.all fun policeStatus => states40.all fun procuratorStatus =>
   states40.all fun inspected => states40.all fun lawfulProcedure =>
     let f := { base with
@@ -356,15 +537,16 @@ private def peopleProcuratorateClass40 : CnLaw.Objects.ObjectRef :=
         else if kind == peopleProcuratorateClass40 then procuratorStatus
         else .undetermined
       constitutes := fun act obj =>
-        if act == inspection && obj == protectCommunication.communication then inspected else .undetermined
-      follows := fun law rule process =>
-        if law == protectCommunication.law && rule == prescription && process == procedure then lawfulProcedure
+        if act == inspection && obj == (communication) then inspected else .undetermined
+      follows := fun source rule process =>
+        if source == law && rule == prescription && process == procedure then lawfulProcedure
         else .undetermined }
     let exception := ((security.or criminal).and (policeStatus.or procuratorStatus)).and
       (lawfulProcedure.and inspected)
-    ban.applies f.inputs == .established && blocked40 f == exception && active40 f == exception.not
+    let result := prepared.evaluate f.inScope (prepared.keys.map fun (_,fact) => (fact,f.observe fact))
+    result == (.established,exception,exception.not)
 
-#guard states40.all fun scope => states40.all fun holder =>
+#guard (demands40 key).any fun prepared => states40.all fun scope => states40.all fun holder =>
   states40.all fun org => states40.all fun person =>
   states40.all fun free => states40.all fun secret =>
     let f := { base with
@@ -372,24 +554,22 @@ private def peopleProcuratorateClass40 : CnLaw.Objects.ObjectRef :=
                actorIs := fun kind => if kind == organization then org else if kind == individual then person else .undetermined
                infringes := fun target => if target == freedom then free else if target == secrecy then secret else .undetermined
                constitutes := fun _ _ => .negated }
-    active40 f == (scope.and holder).and ((org.or person).and (free.or secret))
+    let result := prepared.evaluate f.inScope (prepared.keys.map fun (_,fact) => (fact,f.observe fact))
+    result.2.2 == (scope.and holder).and ((org.or person).and (free.or secret))
 
 private def classify40 (day : Nat) (who : ObjectId) (state : ObjectId) (kind : ObjectId) : FactStatus :=
-  if day == key.instant && who == key.rightHolder && state == GeneralPrinciple.stateNature.subject &&
-      kind == PrivateProperty.protectListedOwnership.citizen then .established else .undetermined
+  if day == key.instant && who == key.rightHolder && state == (country) &&
+      kind == (citizen) then .established else .undetermined
 #guard [freedom, secrecy].all fun right =>
-  protectCommunication.protectedAt Nat 1 key.rightHolder right .established classify40 == .established &&
-  protectCommunication.protectedAt Nat 1 key.actor right .established classify40 == .undetermined
-#guard protectCommunication.protectedAt Nat 1 key.rightHolder inspection .established classify40 == .negated
+  protectedAt 1 key.rightHolder right .established classify40 == .established &&
+  protectedAt 1 key.actor right .established classify40 == .undetermined
+#guard protectedAt 1 key.rightHolder inspection .established classify40 == .negated
 
-private def observed40 (k : CommunicationKey Nat) (act : FactStatus) :=
-  prohibitionAt Nat k.instant k.event k.actor k.rightHolder k.communication .established classify40
-    (fun day actor kind => if day == 1 && actor == key.actor then base.actorIs kind else .undetermined)
-    (fun day event actor holder message =>
-      let same := (⟨day, event, actor, holder, message⟩ : CommunicationKey Nat) == key
-      let f := {base with constitutes := fun action obj =>
-          if same && action == inspection && obj == inspectedObject then act else .undetermined}
-      f.evidence)
+private def observed40 (k : CommunicationKey Nat) (act : FactStatus) := (show Option FactStatus from do
+  let d ← demands40 k
+  let recorded ← demands40 key
+  let f := {base with constitutes := fun action obj => if action == inspection && obj == inspectedObject then act else .undetermined}
+  return (d.evaluate .established (recorded.keys.map fun (_,fact) => (fact,f.observe fact))).2.2).getD .undetermined
 #guard states40.all fun act => observed40 key act == act.not &&
   observed40 {key with communication := key.event} act == .undetermined
 #guard states40.all fun status =>
@@ -398,7 +578,7 @@ private def observed40 (k : CommunicationKey Nat) (act : FactStatus) :=
   blocked40 f == status
 
 -- 同文改挂也须被识别，事由、机关和程序直接限定检查例外。
-#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article40] article40 (fun site index =>
+#guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites inputs40 article40 (fun site index =>
   if site.source.quotation.startsWith "除" then (CnLaw.Semantics.Constitution.Tests.Sources.Geometry.ofIndex index).any fun geo =>
     index.nodes.toList.any fun node =>
       (node.children.mapM fun id => do
