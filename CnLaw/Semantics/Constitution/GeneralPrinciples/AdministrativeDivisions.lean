@@ -30,7 +30,7 @@ namespace CnLaw.Semantics.Constitution.LocalOrgans
 open CnLaw CnLaw.Organization CnLaw.Syntax CnLaw.Objects
 open CnLaw.Syntax.Static GeneralPrinciple
 
-private def divisionRegistry := (Constitution.(CnLaw.Syntax.Static.Corpus.registryFor CnLaw.Generated.Corpus.Constitution.archive CnLaw.Semantics.Constitution.articlePreparedWindows.referenceFor?) [article1,article30]).toOption
+private def divisionRegistry := (_root_.CnLaw.Syntax.Static.Corpus.registryFor _root_.CnLaw.Generated.Corpus.Constitution.archive _root_.CnLaw.Semantics.Constitution.articlePreparedWindows.referenceFor? [article1,article30]).toOption
 
 private def selectedDivision (e : Edition) (owner : Lean.Name) :=
   divisionRegistry.bind fun db =>
@@ -314,7 +314,7 @@ private def verifiesDivisions (e : Edition) : Option Bool := do
           (← condition.cursor.objectId.toOption) == largerCityQualification)
   return true
 
-#guard Constitution.CnLaw.Generated.Corpus.Constitution.archive.editions.all fun e => verifiesDivisions e == some true
+#guard _root_.CnLaw.Generated.Corpus.Constitution.archive.editions.all fun e => verifiesDivisions e == some true
 
 attribute [deprecated "Use the formal category references of Articles 30 and 31." (since := "2026-12-21")] Unit
 

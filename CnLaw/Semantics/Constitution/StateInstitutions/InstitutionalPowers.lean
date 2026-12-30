@@ -36,7 +36,7 @@ private def systemResult (isCongress isLaw : Bool) (circumstances : FactStatus) 
   if isCongress && isLaw then circumstances else .negated
 
 private def regionText : String :=
-  String.join (((CnLaw.Semantics.Constitution.(CnLaw.Syntax.Static.Corpus.indexed CnLaw.Generated.Corpus.Constitution.archive) article31 .amended2018).getD []).map
+  String.join (((_root_.CnLaw.Syntax.Static.Corpus.indexed _root_.CnLaw.Generated.Corpus.Constitution.archive article31 .amended2018).getD []).map
     (·.source.quotation))
 
 /-- 旧投影所用首款读法由两个已核实的原文句子组成。 -/
