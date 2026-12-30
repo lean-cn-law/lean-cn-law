@@ -91,11 +91,9 @@ formalized_article article21
               | NOUN
                 | NOUN .adjunction .compound as stateBodies model stateKinds : CnLaw.LegalModel.ScopeQuantifier := .existential
                   | NOUN "企业" =>
-                      model enterprise := encourageSocialEducation.enterpriseBranch =>
-                        { explanation := "复用第十九条国家企业事业组织的企业侧。" }
+                      model enterprise := encourageSocialEducation.enterpriseBranch
                   | NOUN "事业" .conj =>
-                      model institution := encourageSocialEducation.institutionBranch =>
-                        { explanation := "复用第十九条的事业侧。" }
+                      model institution := encourageSocialEducation.institutionBranch
                 | NOUN "组织" =>
                     model stateInstitution := encourageSocialEducation.stateInstitution =>
                       { explanation := "第二类组织承接第十九条的范围。" }

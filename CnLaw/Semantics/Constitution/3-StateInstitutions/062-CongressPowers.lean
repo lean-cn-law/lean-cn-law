@@ -445,8 +445,7 @@ formalized_article article62
                   | ADP "由"
                   | NOUN .obl
                     | ADJ "最高" .amod =>
-                        model residualRank : ObjectId := highest.rank =>
-                          { explanation := "承接第五十七条确定的最高层级。" }
+                        model residualRank : ObjectId := highest.rank
                     | NOUN
                       | NOUN "国家权力" .nmod =>
                           use_term powerOrgans.statePowerTerm =>

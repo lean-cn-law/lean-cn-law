@@ -147,7 +147,7 @@ formalized_article article49
             | PUNCT "、"
             | NOUN "妇女" .conj => use_term equalLifeRights.womenTerm as women
             | CCONJ "和", { explanation := "连接最后两项。" }
-            | NOUN "儿童" .conj => use_term protectFamily.childrenTerm as children => { explanation := "与首款儿童同义。" }
+            | NOUN "儿童" .conj => use_term protectFamily.childrenTerm as children
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.FamilyProtection

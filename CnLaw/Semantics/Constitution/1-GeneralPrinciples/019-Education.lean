@@ -251,8 +251,7 @@ formalized_article article19
         | NOUN .nsubj .any
           | NOUN condition collectiveOrganization use_term economicAutonomy.collectiveOrganizationTerm
             | ADJ "集体" .amod =>
-                model collectiveCharacter := economicAutonomy.collectiveCharacter =>
-                  { explanation := "与第十七条同一集体性质。" }
+                model collectiveCharacter := economicAutonomy.collectiveCharacter
             | NOUN "经济" .compound =>
                 model economicDomain := publicOwnershipFoundation.economicDomain =>
                   { explanation := "限定该组织属于经济领域。" }

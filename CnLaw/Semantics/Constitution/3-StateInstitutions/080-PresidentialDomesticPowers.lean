@@ -19,8 +19,7 @@ formalized_article article80
       | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as country =>
           { explanation := "限定国家主席职务所属国家。" }
       | NOUN "主席" =>
-          model headOfState := election.electPresident =>
-            { explanation := "复用第七十九条的国家主席职务。" }
+          model headOfState := election.electPresident
     | VERB model powerKind : NKind := .power
       | ADP .adjunction .advmod
         , { description := "各列举行为共用实际决定依据。", adjunctDistribution := .distributive }
@@ -39,8 +38,7 @@ formalized_article article80
             | PROPN .adjunction .nmod
               | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as committeeDecisionBody
               | PART "的" .case, { explanation := "规定该决定属于全国人大常委会。" }
-            | NOUN "决定" => model committeeDecisionKind := domestic.decisionKind =>
-                { explanation := "复指作为依据的决定。" }
+            | NOUN "决定" => model committeeDecisionKind := domestic.decisionKind
       | PUNCT "，"
       | VERB as decisionFrames
         | VERB

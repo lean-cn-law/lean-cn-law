@@ -30,8 +30,7 @@ formalized_article article57
               model power := powerOrgans.statePower =>
                 { explanation := "第二条的国家权力，限定机关类别。" }
         | NOUN "机关" =>
-            model category := powerOrgans.organKind =>
-              { explanation := "承接第二条行使国家权力的机关。" }
+            model category := powerOrgans.organKind
     | PUNCT "。"
   | S standing source 57 "1" model frame
     | NOUN .nsubj

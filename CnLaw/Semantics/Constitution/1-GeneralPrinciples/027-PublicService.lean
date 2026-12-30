@@ -131,8 +131,7 @@ formalized_article article27
           | NOUN "国家" .nmod => model staffState := widerEducation.staffState => { explanation := "限定第二类人员。" }
           | NOUN "工作" .compound => model staffWork := widerEducation.publicWork => { explanation := "承接工作人员的工作身份。" }
           | NOUN "人员" =>
-              model stateStaff := widerEducation.stateStaff =>
-                { explanation := "复用第十九条国家工作人员。" }
+              model stateStaff := widerEducation.stateStaff
     | VERB as publicActions
       | AUX "必须" .aux => model obligatory : NKind := .duty => { explanation := "统辖后续五组义务。" }
       | VERB

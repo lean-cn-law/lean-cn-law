@@ -20,9 +20,8 @@ formalized_article article96
       | NOUN
         | NOUN "国家权力" .compound =>
             use_term powerOrgans.statePowerTerm =>
-              model power := powerOrgans.statePower =>
-                { explanation := "与第二条同指国家权力。" }
-        | NOUN "机关" => model kind := powerOrgans.organKind => { explanation := "承接第二条的行权机关类别。" }
+              model power := powerOrgans.statePower
+        | NOUN "机关" => model kind := powerOrgans.organKind
     | PUNCT "。"
 
   | S localStanding source "2"

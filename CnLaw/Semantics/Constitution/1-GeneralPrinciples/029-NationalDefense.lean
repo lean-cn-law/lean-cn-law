@@ -127,8 +127,7 @@ formalized_article article29
             | NOUN .adjunction .nmod
               | NOUN use_term complianceDuty.armedForcesTerm
                 | ADJ "武装" .amod =>
-                    model armed := armedForcesBelong.armed =>
-                      { explanation := "复用同条第一款的机构类别限定。" }
+                    model armed := armedForcesBelong.armed
                 | NOUN "力量" =>
                     model forces := armedForcesBelong.forces =>
                       { explanation := "复用第一款的对象；此处职责主体仍是国家。" }

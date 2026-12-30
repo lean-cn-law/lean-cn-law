@@ -137,13 +137,13 @@ formalized_article article107
     | NOUN .nsubj
       | NOUN .adjunction .nmod
         | NOUN
-          | NOUN "乡" => model township := divisionOutline.kindTownship => { explanation := "沿用第三十条的乡类别。" }
+          | NOUN "乡" => model township := divisionOutline.kindTownship
           | PUNCT "、"
           | NOUN "民族乡" .conj =>
               use_term divisionOutline.ethnicTownshipTerm as ethnicTownship =>
                 { explanation := "列在本组，不作为自治县。" }
           | PUNCT "、"
-          | NOUN "镇" .conj => model town := divisionOutline.kindTown => { explanation := "沿用第三十条的镇类别。" }
+          | NOUN "镇" .conj => model town := divisionOutline.kindTown
         | PART "的", { explanation := "限定三类政府。", value := .term townshipDuties.government }
       | NOUN "人民政府" =>
           use_term ordinaryLocal.governmentTerm as government
@@ -192,7 +192,7 @@ formalized_article article107
     | NOUN .nsubj
       | NOUN .adjunction .nmod
         | NOUN
-          | NOUN "省" => model province := divisionOutline.kindProvince => { explanation := "沿用第三十条的省类别。" }
+          | NOUN "省" => model province := divisionOutline.kindProvince
           | PUNCT "、"
           | NOUN "直辖市" .conj =>
               use_term divisionOutline.municipalityTerm as municipality
@@ -206,13 +206,13 @@ formalized_article article107
         | NOUN .adjunction .nmod
           , { description := "三类地域分别适用两个事项。", adjunctDistribution := .distributive }
           | NOUN
-            | NOUN "乡" => model township := divisionOutline.kindTownship => { explanation := "沿用第三十条的乡类别。" }
+            | NOUN "乡" => model township := divisionOutline.kindTownship
             | PUNCT "、"
             | NOUN "民族乡" .conj =>
                 use_term divisionOutline.ethnicTownshipTerm as ethnicTownship =>
                   { explanation := "列在本组，不作为自治县。" }
             | PUNCT "、"
-            | NOUN "镇" .conj => model town := divisionOutline.kindTown => { explanation := "沿用第三十条的镇类别。" }
+            | NOUN "镇" .conj => model town := divisionOutline.kindTown
           | PART "的", { explanation := "三类均涉及两项事项。", value := .term townshipDivision.determine }
         | NOUN
           | NOUN "建置" =>

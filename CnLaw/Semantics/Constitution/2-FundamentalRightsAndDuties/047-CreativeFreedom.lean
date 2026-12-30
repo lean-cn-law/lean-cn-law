@@ -35,8 +35,7 @@ formalized_article article47
                 { explanation := "涵盖分别列出的活动，不等同于活动已经发生。" }
           | NOUN .obj
             | NOUN
-              | NOUN "科学" .nmod => model science := scienceAndTechnology.science =>
-                { explanation := "沿用第二十条的科学领域。" }
+              | NOUN "科学" .nmod => model science := scienceAndTechnology.science
               | NOUN "研究" =>
                   model research := scienceAndTechnology.research =>
                     { explanation := "研究不同于其结果；这里保护进行研究的自由。" }

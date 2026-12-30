@@ -157,13 +157,13 @@ formalized_article article40
             | NOUN "通信" .compound =>
                 model freedomScope := protectCommunication.communication =>
                   { explanation := "同一通信类型的自由。" }
-            | NOUN "自由" => model freedom := protectCommunication.freedom => { explanation := "复用首句的自由。" }
+            | NOUN "自由" => model freedom := protectCommunication.freedom
           | CCONJ "和"
           | NOUN .conj use_term protectCommunication.communicationSecrecyTerm
             | NOUN "通信" .compound =>
                 model secrecyScope := protectCommunication.communication =>
                   { explanation := "同一通信类型的秘密。" }
-            | NOUN "秘密" => model secrecy := protectCommunication.secrecy => { explanation := "复用首句的秘密。" }
+            | NOUN "秘密" => model secrecy := protectCommunication.secrecy
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.CommunicationsProtection

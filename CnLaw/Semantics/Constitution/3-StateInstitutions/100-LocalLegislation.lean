@@ -13,7 +13,7 @@ formalized_article article100
     | NOUN
       | NOUN .adjunction
         | NOUN as areas
-          | NOUN "省" => model province := divisionOutline.kindProvince => { explanation := "沿用第三十条的省类别。" }
+          | NOUN "省" => model province := divisionOutline.kindProvince
           | PUNCT "、"
           | NOUN "直辖市" .conj =>
               use_term divisionOutline.municipalityTerm as municipality

@@ -45,7 +45,7 @@ formalized_article article45
               | NOUN .obj
                 | NOUN "劳动" .nmod =>
                     use_term laborRights.laborTerm as labor
-                | NOUN "能力" => model ability := capableLabor.capacity => { explanation := "沿用第四十二条劳动能力。" }
+                | NOUN "能力" => model ability := capableLabor.capacity
           | PART "的", { explanation := "三种情形择一。", value := .term materialAssistance.conditions }
         | NOUN "情况" =>
             model conditions : ObjectId := ⟨"cn.constitution.art45.conditions"⟩ =>
@@ -107,8 +107,7 @@ formalized_article article45
                 | NOUN .obj
                   | DET "这些" .det, { explanation := "回指前句权利。" }
                   | NOUN "权利" =>
-                      model supportedRight := materialAssistance.assistance =>
-                        { explanation := "承接首句物质帮助的权利。" }
+                      model supportedRight := materialAssistance.assistance
           | PART "所", { explanation := "连接需要与事业。" }
           | VERB "需要" =>
               model needed : ObjectId := ⟨"cn.constitution.art45.needed"⟩ =>

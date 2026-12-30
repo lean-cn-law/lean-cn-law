@@ -106,7 +106,7 @@ formalized_article article15
           | NOUN "国民" .nmod =>
               model nationalScope : ObjectId := ⟨"cn.constitution.art15.nationalEconomyScope"⟩ =>
                 { explanation := "修饰整个经济，不是公民资格判定。" }
-          | NOUN "经济" => model economy := economicRole.context => { explanation := "沿用第七条国民经济概念。" }
+          | NOUN "经济" => model economy := economicRole.context
         | VERB
           | ADP .adjunction .advmod
             | ADP "按", { explanation := "比例只限定国民经济协调发展的方式，不限定前述两种调控途径。" }

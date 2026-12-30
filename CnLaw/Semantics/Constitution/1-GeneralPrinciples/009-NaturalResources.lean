@@ -157,8 +157,7 @@ formalized_article article9
                     model protectedNatural := resourceOwnership.naturalCharacter =>
                       { explanation := "复用本条限定自然资源的性质，不将其他对象纳入。" }
                 | NOUN "资源" =>
-                    model protectedResourceHead := resourceOwnership.resources =>
-                      { explanation := "复用本条的自然资源类别。" }
+                    model protectedResourceHead := resourceOwnership.resources
               | PART "的", { explanation := "名词性行为的对象是自然资源。" }
             | ADJ "合理" .advmod =>
                 model reasonableness : ObjectId := ⟨"cn.constitution.art9.reasonableUseQuality"⟩ =>

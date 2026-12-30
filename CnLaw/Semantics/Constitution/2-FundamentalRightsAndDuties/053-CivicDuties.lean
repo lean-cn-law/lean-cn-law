@@ -57,8 +57,7 @@ formalized_article article53
                 { explanation := "爱护公共财产与国家保护财产的职责分立。" }
           | NOUN .obj export_term publicPropertyTerm
             | ADJ "公共" .amod =>
-                model publicCharacter := inviolability.publicCharacter =>
-                  { explanation := "沿用第十二条的公共性质。" }
+                model publicCharacter := inviolability.publicCharacter
             | NOUN "财产" =>
                 model propertyDomain := inviolability.propertyDomain =>
                   { explanation := "沿用财产概念，不在此认定具体权属。" }

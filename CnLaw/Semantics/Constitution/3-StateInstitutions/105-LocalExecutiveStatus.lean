@@ -38,8 +38,7 @@ formalized_article article105
             use_term powerOrgans.localLevelsTerm as scope =>
                 { explanation := "地方层级，不表示最高地位。" }
         | NOUN "国家行政机关" =>
-            model administration := stateOrganAccountability.administration =>
-              { explanation := "沿用第三条的行政机关类别。" }
+            model administration := stateOrganAccountability.administration
     | PUNCT "。"
 
   | S executiveResponsibility source "2"

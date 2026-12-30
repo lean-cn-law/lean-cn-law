@@ -70,7 +70,7 @@ formalized_article article72
                   { explanation := "本案必须落在对应机关职权内。" }
           | PART "内", { explanation := "属于职权范围的内部。", value := .term proposal.scope }
           | PART "的", { explanation := "前面整支限定议案。", value := .term proposal.belongs }
-        | NOUN "议案" => model bill := billWork.bill => { explanation := "与第七十条同为议案。" }
+        | NOUN "议案" => model bill := billWork.bill
 
     | PUNCT "。"
 

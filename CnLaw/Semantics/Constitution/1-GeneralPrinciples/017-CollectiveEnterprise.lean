@@ -94,8 +94,7 @@ formalized_article article17
       | S
         | NOUN .nsubj use_term economicAutonomy.collectiveOrganizationTerm
           | ADJ "集体" .amod =>
-              model collectiveCharacter := economicAutonomy.collectiveCharacter =>
-                { explanation := "复用首款的集体性质。" }
+              model collectiveCharacter := economicAutonomy.collectiveCharacter
           | NOUN "经济" .compound =>
               model domain := publicOwnershipFoundation.economicDomain =>
                 { explanation := "与首款是同一组织所属领域。" }

@@ -17,8 +17,7 @@ formalized_article article81
     | NOUN .nsubj
       | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as presidentState
       | NOUN "主席" =>
-          model president := election.electPresident =>
-            { explanation := "沿用第七十九条的国家职务。" }
+          model president := election.electPresident
     | VERB as foreignFrames model powerKind : NKind := .power
       | VERB as directFrames
         | VERB

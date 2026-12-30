@@ -87,7 +87,7 @@ formalized_article article68
             | ADJ "日常" .amod =>
                 model routine : ObjectId := ⟨"cn.constitution.art68.routine"⟩ =>
                   { explanation := "须属于日常工作。" }
-            | NOUN "工作" => model work := leadership.work => { explanation := "与第一款常委会工作的对象一致。" }
+            | NOUN "工作" => model work := leadership.work
 
     | PUNCT "。"
 

@@ -15,8 +15,7 @@ formalized_article article88
   where
   | S leadership source "1"
     | NOUN "总理" .nsubj =>
-        model premier := councilResponsibility.head =>
-          { explanation := "与国务院组成中的对应职务一致。" }
+        model premier := councilResponsibility.head
     | VERB model powerKind : NKind := .power
       | VERB "领导" =>
           model lead : ObjectId := ⟨"cn.constitution.art88.lead"⟩ =>
@@ -33,39 +32,32 @@ formalized_article article88
   | S assistance source "1"
     | NOUN .nsubj
       | NOUN "副总理" =>
-          model vice : ObjectId := CnLaw.Semantics.Constitution.StateCouncilOrganization.composition.viceSeat =>
-            { explanation := "与国务院组成中的对应职务一致。" }
+          model vice : ObjectId := CnLaw.Semantics.Constitution.StateCouncilOrganization.composition.viceSeat
       | PUNCT "、", { explanation := "连接同一谓语支配的职务。" }
       | NOUN "国务委员" .conj =>
-          model councillor : ObjectId := composition.councillorSeat =>
-            { explanation := "与国务院组成中的对应职务一致。" }
+          model councillor : ObjectId := composition.councillorSeat
     | VERB model dutyKind : NKind := .duty
       | VERB "协助" =>
           model assist : ObjectId := ⟨"cn.constitution.art88.assist"⟩ =>
             { explanation := "所列职务协助总理。" }
       | S .ccomp
         | NOUN "总理" .nsubj =>
-            model recipient := leadership.premier =>
-              { explanation := "与国务院组成中的对应职务一致。" }
+            model recipient := leadership.premier
         | VERB "工作" => model work := leadership.work => { explanation := "协助总理的工作。" }
     | PUNCT "。"
   | S standingMeeting source "2"
     | NOUN .nsubj
       | NOUN "总理" =>
-          model premier := councilResponsibility.head =>
-            { explanation := "与国务院组成中的对应职务一致。" }
+          model premier := councilResponsibility.head
       | PUNCT "、", { explanation := "连接同一谓语支配的职务。" }
       | NOUN "副总理" .conj =>
-          model vice : ObjectId := CnLaw.Semantics.Constitution.StateCouncilOrganization.composition.viceSeat =>
-            { explanation := "与国务院组成中的对应职务一致。" }
+          model vice : ObjectId := CnLaw.Semantics.Constitution.StateCouncilOrganization.composition.viceSeat
       | PUNCT "、", { explanation := "连接同一谓语支配的职务。" }
       | NOUN "国务委员" .conj =>
-          model councillor : ObjectId := composition.councillorSeat =>
-            { explanation := "与国务院组成中的对应职务一致。" }
+          model councillor : ObjectId := composition.councillorSeat
       | PUNCT "、", { explanation := "连接同一谓语支配的职务。" }
       | NOUN "秘书长" .conj =>
-          model secretary : ObjectId := composition.secretarySeat =>
-            { explanation := "与国务院组成中的对应职务一致。" }
+          model secretary : ObjectId := composition.secretarySeat
     | VERB model definitionKind : NKind := .definition
       | VERB "组成" => model compose := CnLaw.Semantics.Constitution.StateCouncilOrganization.composition.compose => { explanation := "用于本条常务会议成员范围。" }
       | NOUN .obj
@@ -76,8 +68,7 @@ formalized_article article88
     | PUNCT "。"
   | S proceedings source "3"
     | NOUN "总理" .nsubj =>
-        model premier := councilResponsibility.head =>
-          { explanation := "与国务院组成中的对应职务一致。" }
+        model premier := councilResponsibility.head
     | VERB model powerKind : NKind := .power
       | VERB
         | VERB "召集" =>

@@ -56,8 +56,7 @@ formalized_article article71
           | NOUN
             | NOUN .adjunction
               | NOUN "调查委员会" =>
-                  model reportOwner := inquiry.commission =>
-                    { explanation := "回指同一句前面的调查委员会。" }
+                  model reportOwner := inquiry.commission
               | PART "的", { explanation := "限定报告来源。", value := .term inquiry.reportOwner }
             | NOUN "报告" =>
                 model report : ObjectId := ⟨"cn.constitution.art71.report"⟩ =>
@@ -80,8 +79,7 @@ formalized_article article71
     | NOUN .adjunction
       | VERB .adjunction
         | NOUN "调查委员会" =>
-            use_term inquiry.investigationCommitteeTerm as commission =>
-              { explanation := "承接第一款的调查委员会。" }
+            use_term inquiry.investigationCommitteeTerm as commission
         | VERB "进行", { explanation := "时间条件为正在实施本项调查。", value := .term materials.investigate }
         | VERB "调查" =>
             model investigate : ObjectId := ⟨"cn.constitution.art71.investigate"⟩ =>

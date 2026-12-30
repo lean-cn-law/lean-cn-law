@@ -17,8 +17,7 @@ formalized_article article84
       | VERB .adjunction .acl
         | NOUN .nsubj
           | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as vacantOfficeState
-          | NOUN "主席" => model vacantOffice := election.electPresident =>
-              { explanation := "沿用第七十九条的国家职务。" }
+          | NOUN "主席" => model vacantOffice := election.electPresident
         | VERB "缺位" => model vacancy : ObjectId := ⟨"cn.constitution.art84.vacancy"⟩ =>
             { explanation := "核相应职务缺位。" }
         | PART "的" .mark
@@ -28,14 +27,12 @@ formalized_article article84
     | VERB as successionFrame
       | ADP .adjunction .obl
         | ADP "由", { explanation := "引出实际行为承担者。" }
-        | NOUN "副主席" .obl => model successor := election.electVicePresident =>
-            { explanation := "沿用第七十九条的国家职务。" }
+        | NOUN "副主席" .obl => model successor := election.electVicePresident
       | VERB "继任" => model succeed : ObjectId := ⟨"cn.constitution.art84.succeed"⟩ =>
           { explanation := "副主席依缺位规则继任主席。" }
       | NOUN .obj
         | NOUN .adjunction .nmod
-          | NOUN "主席" => model target := election.electPresident =>
-              { explanation := "沿用第七十九条的国家职务。" }
+          | NOUN "主席" => model target := election.electPresident
           | PART "的" .case
         | NOUN "职位" => model position : ObjectId := ⟨"cn.constitution.art84.position"⟩ =>
             { explanation := "职位与具体持有人分开。" }
@@ -46,8 +43,7 @@ formalized_article article84
       | VERB .adjunction .acl
         | NOUN .nsubj
           | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as vacantOfficeState
-          | NOUN "副主席" => model vacantOffice := election.electVicePresident =>
-              { explanation := "沿用第七十九条的国家职务。" }
+          | NOUN "副主席" => model vacantOffice := election.electVicePresident
         | VERB "缺位" => model vacancy := succession.vacancy =>
             { explanation := "本句核相应职务缺位。" }
         | PART "的" .mark
@@ -71,11 +67,9 @@ formalized_article article84
             , { description := "国家分别限定两个职位。", adjunctDistribution := .distributive }
             | PROPN "中华人民共和国" => use_term stateNature.prcTerm as vacantOfficesState
           | NOUN
-            | NOUN "主席" => model vacantOfficesPresident := election.electPresident =>
-                { explanation := "沿用第七十九条的国家职务。" }
+            | NOUN "主席" => model vacantOfficesPresident := election.electPresident
             | PUNCT "、"
-            | NOUN "副主席" .conj => model vacantOfficesVice := election.electVicePresident =>
-                { explanation := "沿用第七十九条的国家职务。" }
+            | NOUN "副主席" .conj => model vacantOfficesVice := election.electVicePresident
         | ADV "都" .advmod => model allVacant : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "同一事件两职均须缺位。" }
         | VERB "缺位" => model vacancy := succession.vacancy =>
@@ -110,8 +104,7 @@ formalized_article article84
         | VERB "代理" => model act : ObjectId := ⟨"cn.constitution.art84.act"⟩ =>
             { explanation := "暂时代理不同于继任。" }
         | NOUN .obj
-          | NOUN "主席" .nmod => model actingOffice := election.electPresident =>
-              { explanation := "沿用第七十九条的国家职务。" }
+          | NOUN "主席" .nmod => model actingOffice := election.electPresident
           | NOUN "职位" => model position := succession.position =>
               { explanation := "代理主席职位。" }
     | PUNCT "。"

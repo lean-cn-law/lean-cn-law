@@ -79,8 +79,7 @@ formalized_article article42
                   { explanation := "加强劳动保护是单独提出的措施。" }
             | NOUN .obj
               | NOUN "劳动" .nmod =>
-                  use_term laborRights.laborTerm as protectedLabor =>
-                    { explanation := "与本条第一款劳动相连。" }
+                  use_term laborRights.laborTerm as protectedLabor
               | NOUN "保护" =>
                   model laborProtection : ObjectId := ⟨"cn.constitution.art42.laborProtection"⟩ =>
                     { explanation := "劳动保护，不等同于改善所有工作条件。" }
@@ -91,8 +90,7 @@ formalized_article article42
                   { explanation := "劳动条件改善独立于前两项。" }
             | NOUN .obj
               | NOUN "劳动" .nmod =>
-                  use_term laborRights.laborTerm as conditionsLabor =>
-                    { explanation := "与第一款劳动同义。" }
+                  use_term laborRights.laborTerm as conditionsLabor
               | NOUN "条件" =>
                   model workingConditions : ObjectId := ⟨"cn.constitution.art42.workingConditions"⟩ =>
                     { explanation := "这里是从事劳动的工作条件。" }
@@ -177,8 +175,7 @@ formalized_article article42
                 model stateRun := operateAutonomously.stateRun =>
                   { explanation := "旧版按国营性质核对。" }
             | NOUN "企业" =>
-                model runEnterprise := operateAutonomously.runEnterprise =>
-                  { explanation := "沿用第十六条的企业类别。" }
+                model runEnterprise := operateAutonomously.runEnterprise
           | NOUN retained_from .amended1993 as later use_term operateAutonomously.stateOwnedTerm
             | ADJ "国有" .amod =>
                 model stateOwned := operateAutonomously.stateOwned =>

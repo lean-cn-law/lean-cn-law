@@ -16,8 +16,7 @@ formalized_article article85
     | NOUN .nsubj
       | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as country
       | PROPN "国务院" export_term cabinetTerm =>
-          model cabinet := CnLaw.Semantics.Constitution.StateInstitution.powers.premierInstitution =>
-            { explanation := "沿用第六十二条的国务院机关身份。" }
+          model cabinet := CnLaw.Semantics.Constitution.StateInstitution.powers.premierInstitution
       | PUNCT "，"
       | NOUN .appos
         | ADV "即" .advmod =>

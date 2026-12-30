@@ -31,8 +31,7 @@ formalized_article article73
         | NOUN
           | PROPN "全国人民代表大会常务委员会" => use_term standing.npcscTerm as memberBody
           | NOUN "组成人员" =>
-              use_term proposal.committeeMemberTerm as member =>
-                { explanation := "承接第七十二条的常委会组成人员。" }
+              use_term proposal.committeeMemberTerm as member
         | ADP .adjunction
           | ADP "在", { explanation := "引出常委会组成人员所对应的会期。", value := .term interpellation.memberSession }
           | NOUN
@@ -63,8 +62,7 @@ formalized_article article73
           | ADP "对", { explanation := "引出本案相对机关的范围。", value := .term interpellation.cabinet }
           | NOUN
             | PROPN "国务院" =>
-                model cabinet : CnLaw.Objects.ObjectId := CnLaw.Semantics.Constitution.StateInstitution.powers.premierInstitution =>
-                  { explanation := "复用第六十二条的国务院机关身份。" }
+                model cabinet : CnLaw.Objects.ObjectId := CnLaw.Semantics.Constitution.StateInstitution.powers.premierInstitution
             | CCONJ "或者", { explanation := "列明国务院或其部门两类选择。", value := .term interpellation.cabinet }
             | NOUN .conj
               | PROPN "国务院" =>

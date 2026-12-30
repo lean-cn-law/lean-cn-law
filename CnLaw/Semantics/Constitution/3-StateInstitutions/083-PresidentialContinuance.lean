@@ -18,11 +18,9 @@ formalized_article article83
         , { description := "国家分别限定两个职位。", adjunctDistribution := .distributive }
         | PROPN "中华人民共和国" => use_term stateNature.prcTerm as incumbentsState
       | NOUN
-        | NOUN "主席" => model incumbentsPresident := election.electPresident =>
-            { explanation := "沿用第七十九条的国家职务。" }
+        | NOUN "主席" => model incumbentsPresident := election.electPresident
         | PUNCT "、"
-        | NOUN "副主席" .conj => model incumbentsVice := election.electVicePresident =>
-            { explanation := "沿用第七十九条的国家职务。" }
+        | NOUN "副主席" .conj => model incumbentsVice := election.electVicePresident
     | VERB as continuanceFrame
       | VERB "行使" =>
           use_term CnLaw.Semantics.Constitution.StateInstitution.powers.exerciseAuthorityTerm as exercise =>
@@ -44,11 +42,9 @@ formalized_article article83
                   { explanation := "选出实际就职的同一位继任者。" }
             | PART "的" .mark
           | NOUN
-            | NOUN "主席" => model successorsPresident := election.electPresident =>
-                { explanation := "沿用第七十九条的国家职务。" }
+            | NOUN "主席" => model successorsPresident := election.electPresident
             | PUNCT "、"
-            | NOUN "副主席" .conj => model successorsVice := election.electVicePresident =>
-                { explanation := "沿用第七十九条的国家职务。" }
+            | NOUN "副主席" .conj => model successorsVice := election.electVicePresident
         | VERB "就职" => model inaugurate : ObjectId := ⟨"cn.constitution.art83.inaugurate"⟩ =>
             { explanation := "实际就职为该职务此前继续行权的终点。" }
         | ADP "为止" .mark, { explanation := "以该次实际就职为终点。" }

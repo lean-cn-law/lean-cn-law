@@ -35,7 +35,7 @@ formalized_article article76
                 { explanation := "与宪法同受遵守义务支配。" }
       | PUNCT "，"
       | VERB .conj
-        | VERB "保守" => model keep := civicDuties.keep => { explanation := "沿用第五十三条保守国家秘密的行为。" }
+        | VERB "保守" => model keep := civicDuties.keep
         | NOUN "国家秘密" =>
             use_term civicDuties.stateSecretTerm =>
               model secret := civicDuties.secret

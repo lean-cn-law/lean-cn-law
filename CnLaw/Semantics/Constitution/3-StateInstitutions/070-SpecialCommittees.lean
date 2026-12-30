@@ -59,8 +59,7 @@ formalized_article article70
                   model necessary : ObjectId := ⟨"cn.constitution.art70.needToEstablishCommittee"⟩ =>
                     { explanation := "未列名的委员会须有设立需要。" }
               | VERB "设立" .xcomp =>
-                  model requestedAction := establishment.establish =>
-                    { explanation := "复指本句设立行为。" }
+                  model requestedAction := establishment.establish
             | PART "的", { explanation := "把设立需要限定到其他专门委员会。" }
           | NOUN "专门委员会" export_term specialCommitteeTerm =>
               model category : CnLaw.Objects.ObjectRef := (.category ⟨"cn.classification.npc-body"⟩ ⟨"prc.npc.special_committee"⟩) =>
@@ -104,8 +103,7 @@ formalized_article article70
           model scope : CnLaw.LegalModel.ScopeQuantifier := .universal =>
             { explanation := "逐一适用于专门委员会。" }
       | NOUN "专门委员会" =>
-          use_term establishment.specialCommitteeTerm as unit =>
-              { explanation := "承接前款专门委员会类别。" }
+          use_term establishment.specialCommitteeTerm as unit
     | VERB model dutyKind : NKind := .duty
       | ADP .adjunction .advmod
         , { description := "实际领导范围共同修饰三个动作。", adjunctDistribution := .distributive }

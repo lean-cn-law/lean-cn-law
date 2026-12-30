@@ -10,12 +10,12 @@ formalized_article article95
   where
   | S ordinaryLocal source "1"
     | NOUN .nsubj
-      | NOUN "省" => model province := divisionOutline.kindProvince => { explanation := "沿用第三十条的省类别。" }
+      | NOUN "省" => model province := divisionOutline.kindProvince
       | PUNCT "、"
       | NOUN "直辖市" .conj =>
           use_term divisionOutline.municipalityTerm as municipality
       | PUNCT "、"
-      | NOUN "县" .conj => model county := divisionOutline.kindCounty => { explanation := "沿用第三十条的县类别。" }
+      | NOUN "县" .conj => model county := divisionOutline.kindCounty
       | PUNCT "、"
       | NOUN "市" .conj =>
           model city := divisionOutline.kindCity =>
@@ -25,13 +25,13 @@ formalized_article article95
           model district := cityDivision.district =>
             { explanation := "市辖的区，承接第三十条市分为区的区类。" }
       | PUNCT "、"
-      | NOUN "乡" .conj => model township := divisionOutline.kindTownship => { explanation := "沿用第三十条的乡类别。" }
+      | NOUN "乡" .conj => model township := divisionOutline.kindTownship
       | PUNCT "、"
       | NOUN "民族乡" .conj =>
           use_term divisionOutline.ethnicTownshipTerm as ethnicTownship =>
             { explanation := "列在本组，不作为自治县。" }
       | PUNCT "、"
-      | NOUN "镇" .conj => model town := divisionOutline.kindTown => { explanation := "沿用第三十条的镇类别。" }
+      | NOUN "镇" .conj => model town := divisionOutline.kindTown
     | VERB as establishment
       | VERB "设立" export_term establishLocalTerm =>
           model establish : ObjectId := ⟨"cn.action.establishLocalOrgan"⟩ =>

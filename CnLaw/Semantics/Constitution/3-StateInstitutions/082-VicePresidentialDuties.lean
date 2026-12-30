@@ -16,16 +16,14 @@ formalized_article article82
     | NOUN .nsubj
       | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as viceState
       | NOUN "副主席" =>
-          model vice := election.electVicePresident =>
-            { explanation := "沿用第七十九条的国家职务。" }
+          model vice := election.electVicePresident
     | VERB model dutyKind : NKind := .duty
       | VERB "协助" =>
           model assist : ObjectId := ⟨"cn.constitution.art82.assist"⟩ =>
             { explanation := "副主席具有协助主席工作的职责。" }
       | S .ccomp
         | NOUN "主席" .nsubj =>
-            model principal := election.electPresident =>
-              { explanation := "沿用第七十九条的国家职务。" }
+            model principal := election.electPresident
         | VERB "工作" =>
             model work : ObjectId := ⟨"cn.constitution.art82.work"⟩ =>
               { explanation := "协助指向主席的工作。" }
@@ -34,8 +32,7 @@ formalized_article article82
   | S delegation source 82 "2"
     | NOUN .nsubj
       | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as viceState
-      | NOUN "副主席" => model vice := election.electVicePresident =>
-          { explanation := "沿用第七十九条的国家职务。" }
+      | NOUN "副主席" => model vice := election.electVicePresident
     | VERB as delegationFrame
       | VERB .adjunction .advcl
         , { description := "实际接受委托是代行的前提；受委托者为本句副主席。", controlledSubject := true }
@@ -44,8 +41,7 @@ formalized_article article82
               { explanation := "接受委托与代行行为各自核实。" }
         | NOUN .obj
           | NOUN .adjunction .nmod
-            | NOUN "主席" => model principal := election.electPresident =>
-                { explanation := "沿用第七十九条的国家职务。" }
+            | NOUN "主席" => model principal := election.electPresident
             | PART "的" .case
           | NOUN "委托" => model entrust : ObjectId := ⟨"cn.constitution.art82.entrust"⟩ =>
               { explanation := "须有针对本次代行的委托。" }
@@ -56,8 +52,7 @@ formalized_article article82
           { explanation := "代行不同于协助或承继职位。" }
       | NOUN .obj
         | NOUN .adjunction .nmod
-          | NOUN "主席" => model powerOwner := election.electPresident =>
-              { explanation := "沿用第七十九条的国家职务。" }
+          | NOUN "主席" => model powerOwner := election.electPresident
           | PART "的" .case
         | DET "部分" .det => model partialExtent : ObjectId := ⟨"cn.constitution.art82.partial"⟩ =>
             { explanation := "仅限此次委托所覆盖的部分，不预设范围。" }
