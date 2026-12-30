@@ -7,7 +7,7 @@
 | 条款 | 前提、结果与边界 | 证明 |
 | --- | --- | --- |
 | 第二百八十八条第一款（构成要件） | 违反国家规定 ∧（擅自设置、使用无线电台（站） ∨ 擅自使用无线电频率）∧ 干扰无线电通讯秩序 ∧ 情节严重 → 构成要件成立。 | `art288_radio_communication_elements_iff`, `art288_radio_communication_elements_negated_iff`, `art288_radio_communication_elements_edges` |
-| 第288条第1款两档法定刑 | 构成要件成立且情节非特别严重 → 基本档（三年以下有期徒刑、拘役或者管制）；构成要件成立且情节特别严重 → 加重档（三年以上七年以下有期徒刑）；两档互斥；均并处罚金。 | `art288_penalty_tiers_iff`, `art288_penalty_tiers_negated_iff`, `art288_penalty_tiers_exclusive`, `art288_penalty_tiers_edges` |
+| 第288条第1款两档法定刑 | 构成要件成立且情节非特别严重 → 基本档（三年以下有期徒刑、拘役或者管制）；构成要件成立且情节特别严重 → 加重档（三年以上七年以下有期徒刑）；两档互斥。基本档并处或者单处罚金，加重档并处罚金。模型只判断档位。 | `art288_penalty_tiers_iff`, `art288_penalty_tiers_negated_iff`, `art288_penalty_tiers_exclusive`, `art288_penalty_tiers_edges` |
 | 第288条基本档有期徒刑幅度 | 三年以下为 6 至 36 个月（第45条六个月下限、第99条“以下”包括本数）；拘役、管制、罚金不在本模型。 | `art288_basic_fixed_term_bounds_iff`, `art288_basic_fixed_term_bounds_negated_iff`, `art288_basic_fixed_term_bounds_edges` |
 | 第288条加重档有期徒刑幅度 | 三年以上七年以下为 36 至 84 个月（第99条“以上、以下”包括本数）；并处罚金不在本模型。 | `art288_aggravated_fixed_term_bounds_iff`, `art288_aggravated_fixed_term_bounds_negated_iff`, `art288_aggravated_fixed_term_bounds_edges` |
 | 第二百八十八条第二款（单位犯罪） | 单位 ∧ 犯第1款之罪 → 对单位判处罚金，并对直接责任人员依第1款的规定处罚。 | `art288_unit_crime_iff`, `art288_unit_crime_negated_iff`, `art288_unit_crime_edges` |

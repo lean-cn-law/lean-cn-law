@@ -13,13 +13,13 @@ Article 288 of the Criminal Law provides: violating state regulations by setting
 ## Boundaries proved by the model
 
 - **Article 288(1) (elements)**: violates state regulations ∧ (sets up or uses a radio station without authorization ∨ uses radio frequencies without authorization) ∧ disrupts the order of radio communications ∧ serious circumstances → elements established.
-- **Article 288(1) two penalty tiers**: basic tier (up to three years, criminal detention or public surveillance) and aggravated tier for especially serious circumstances (three to seven years), mutually exclusive; both carry a fine.
+- **Article 288(1) two penalty tiers**: basic tier (up to three years, criminal detention or public surveillance) and aggravated tier for especially serious circumstances (three to seven years), mutually exclusive. In the basic tier a fine may be imposed alone or in addition to a principal penalty. The aggravated tier requires a fine in addition to imprisonment. The model selects the tier only.
 - **Fixed-term months**: basic tier 6–36 months; aggravated tier 36–84 months.
 - **Article 288(2) (unit crime)**: unit ∧ commits the paragraph 1 offence → the unit is fined and the directly responsible persons are punished under paragraph 1.
 
 ## Examples and boundaries
 
-- Violates state regulations + sets up a radio station without authorization (frequency negated) + disrupts order + serious circumstances → established; uses radio frequencies without authorization (station negated) → established; violates state regulations negated → negated; both conducts negated → negated; any other element negated → negated; one element undetermined with the rest established → undetermined.
+- Violates state regulations + sets up a radio station without authorization (frequency negated) + disrupts order + serious circumstances → established; uses radio frequencies without authorization (station negated) → established; violates state regulations negated → negated; both conducts negated → negated; any other element negated → negated; violation of state regulations undetermined with all other elements established → undetermined. If the other requirements are met, either established act suffices even if the other act is undetermined.
 - Tier selection: especially serious circumstances negated → basic tier; especially serious circumstances established → aggravated tier; elements negated → neither tier applies.
 - Month bounds: basic tier 5 negated, 6 and 36 established, 37 negated; aggravated tier 35 negated, 36 and 84 established, 85 negated.
 - Paragraph 2: unit + commits paragraph 1 offence → established; either negated → negated.
