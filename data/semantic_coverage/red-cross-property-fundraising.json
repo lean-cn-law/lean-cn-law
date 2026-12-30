@@ -1,0 +1,104 @@
+[
+  {
+    "law_id": "cn_06_009",
+    "article": "17",
+    "module": "CnLaw.Semantics.Social.RedCross.PropertyAndFundraising",
+    "theorem": "CnLaw.Semantics.Social.RedCross.PropertyAndFundraising.sources_match_items"
+  },
+  {
+    "law_id": "cn_06_009",
+    "article": "17",
+    "module": "CnLaw.Semantics.Social.RedCross.PropertyAndFundraising",
+    "theorem": "CnLaw.Semantics.Social.RedCross.PropertyAndFundraising.listed_source_iff"
+  },
+  {
+    "law_id": "cn_06_009",
+    "article": "17",
+    "module": "CnLaw.Semantics.Social.RedCross.PropertyAndFundraising",
+    "theorem": "CnLaw.Semantics.Social.RedCross.PropertyAndFundraising.listed_source_excluded"
+  },
+  {
+    "law_id": "cn_06_009",
+    "article": "17",
+    "module": "CnLaw.Semantics.Social.RedCross.PropertyAndFundraising",
+    "theorem": "CnLaw.Semantics.Social.RedCross.PropertyAndFundraising.other_income_needs_legality"
+  },
+  {
+    "law_id": "cn_06_009",
+    "article": "18",
+    "module": "CnLaw.Semantics.Social.RedCross.PropertyAndFundraising",
+    "theorem": "CnLaw.Semantics.Social.RedCross.PropertyAndFundraising.support_gap_iff"
+  },
+  {
+    "law_id": "cn_06_009",
+    "article": "18",
+    "module": "CnLaw.Semantics.Social.RedCross.PropertyAndFundraising",
+    "theorem": "CnLaw.Semantics.Social.RedCross.PropertyAndFundraising.support_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_009",
+    "article": "18",
+    "module": "CnLaw.Semantics.Social.RedCross.PropertyAndFundraising",
+    "theorem": "CnLaw.Semantics.Social.RedCross.PropertyAndFundraising.purpose_alignment_matters"
+  },
+  {
+    "law_id": "cn_06_009",
+    "article": "19",
+    "module": "CnLaw.Semantics.Social.RedCross.PropertyAndFundraising",
+    "theorem": "CnLaw.Semantics.Social.RedCross.PropertyAndFundraising.fundraising_allowed_iff"
+  },
+  {
+    "law_id": "cn_06_009",
+    "article": "19",
+    "module": "CnLaw.Semantics.Social.RedCross.PropertyAndFundraising",
+    "theorem": "CnLaw.Semantics.Social.RedCross.PropertyAndFundraising.fundraising_allowed_excluded"
+  },
+  {
+    "law_id": "cn_06_009",
+    "article": "19",
+    "module": "CnLaw.Semantics.Social.RedCross.PropertyAndFundraising",
+    "theorem": "CnLaw.Semantics.Social.RedCross.PropertyAndFundraising.charity_gap_iff"
+  },
+  {
+    "law_id": "cn_06_009",
+    "article": "19",
+    "module": "CnLaw.Semantics.Social.RedCross.PropertyAndFundraising",
+    "theorem": "CnLaw.Semantics.Social.RedCross.PropertyAndFundraising.charity_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_009",
+    "article": "19",
+    "module": "CnLaw.Semantics.Social.RedCross.PropertyAndFundraising",
+    "theorem": "CnLaw.Semantics.Social.RedCross.PropertyAndFundraising.permission_rules_out_same_charity_gap"
+  },
+  {
+    "law_id": "cn_06_009",
+    "article": "17",
+    "module": "CnLaw.Semantics.Social.RedCross.PropertyAndFundraising",
+    "theorem": "CnLaw.Semantics.Social.RedCross.PropertyAndFundraising.gift_without_solicitation"
+  },
+  {
+    "law_id": "cn_06_009",
+    "article": "25",
+    "module": "CnLaw.Semantics.Social.RedCross.PropertyAndFundraising",
+    "theorem": "CnLaw.Semantics.Social.RedCross.PropertyAndFundraising.prohibited_use_iff"
+  },
+  {
+    "law_id": "cn_06_009",
+    "article": "25",
+    "module": "CnLaw.Semantics.Social.RedCross.PropertyAndFundraising",
+    "theorem": "CnLaw.Semantics.Social.RedCross.PropertyAndFundraising.prohibited_use_excluded"
+  },
+  {
+    "law_id": "cn_06_009",
+    "article": "25",
+    "module": "CnLaw.Semantics.Social.RedCross.PropertyAndFundraising",
+    "theorem": "CnLaw.Semantics.Social.RedCross.PropertyAndFundraising.ownership_is_separate"
+  },
+  {
+    "law_id": "cn_06_009",
+    "article": "17",
+    "module": "CnLaw.Semantics.Social.RedCross.PropertyAndFundraising",
+    "theorem": "CnLaw.Semantics.Social.RedCross.PropertyAndFundraising.property_sources"
+  }
+]
