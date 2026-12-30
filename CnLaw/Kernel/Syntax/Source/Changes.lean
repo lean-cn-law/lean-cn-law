@@ -103,7 +103,7 @@ structure Entry (E G V : Type) where
 /-- The original registration loop, factored without changing order,
 error precedence, or data structure. The explicit ForInStep is the
 existing do-for elaboration; only yielding the updated map continues. -/
-private def checkedIndex {A : Type} (key : A → String)
+def checkedIndex {A : Type} (key : A → String)
     (table : Std.TreeMap String A) (entries : List A) :
     Except Failure (Std.TreeMap String A) :=
   forIn entries table fun first current =>
@@ -111,7 +111,7 @@ private def checkedIndex {A : Type} (key : A → String)
     else if current.contains (key first) then .error .conflict
     else .ok (.yield (current.insert (key first) first))
 
-private theorem checkedIndex_cons {A : Type} (key : A → String)
+theorem checkedIndex_cons {A : Type} (key : A → String)
     (table : Std.TreeMap String A) (first : A) (rest : List A) :
     checkedIndex key table (first :: rest) =
       if (key first).isEmpty then .error .wrongSource
@@ -125,7 +125,7 @@ private theorem checkedIndex_cons {A : Type} (key : A → String)
     · simp only [ite_eq_left occupied] <;> rfl
     · simp only [ite_eq_right occupied] <;> rfl
 
-private theorem checkedIndex_lookupExisting {A : Type} (key : A → String)
+theorem checkedIndex_lookupExisting {A : Type} (key : A → String)
     (entries : List A) {table result : Std.TreeMap String A} {k : String} {v : A}
     (built : checkedIndex key table entries = .ok result)
     (old : table[k]? = some v) : result[k]? = some v := by
@@ -150,7 +150,7 @@ private theorem checkedIndex_lookupExisting {A : Type} (key : A → String)
       exact False.elim (occupied conflict)
     · simp [equal, old]
 
-private theorem checkedIndex_lookupNew {A : Type} (key : A → String)
+theorem checkedIndex_lookupNew {A : Type} (key : A → String)
     (entries : List A) {table result : Std.TreeMap String A} {v : A}
     (built : checkedIndex key table entries = .ok result) (member : v ∈ entries) :
     result[key v]? = some v := by
@@ -167,7 +167,7 @@ private theorem checkedIndex_lookupNew {A : Type} (key : A → String)
       exact checkedIndex_lookupExisting key rest built Std.TreeMap.getElem?_insert_self
     · exact ih built later
 
-private theorem checkedIndex_lookupAbsent {A : Type} (key : A → String)
+theorem checkedIndex_lookupAbsent {A : Type} (key : A → String)
     (entries : List A) {table result : Std.TreeMap String A} {k : String}
     (built : checkedIndex key table entries = .ok result)
     (old : table[k]? = none) (absent : k ∉ entries.map key) :
@@ -197,7 +197,7 @@ private theorem checkedIndex_lookupAbsent {A : Type} (key : A → String)
       fun equal => firstNot (Std.LawfulEqOrd.compare_eq_iff_eq.mp equal)
     simp [neCmp, old]
 
-private theorem checkedIndex_complete {A : Type} (key : A → String)
+theorem checkedIndex_complete {A : Type} (key : A → String)
     (entries : List A) (table : Std.TreeMap String A)
     (unique : (entries.map key).Nodup)
     (nonempty : ∀ x ∈ entries, ¬ (key x).isEmpty)
@@ -225,6 +225,41 @@ private theorem checkedIndex_complete {A : Type} (key : A → String)
     obtain ⟨result, built⟩ := ih (table.insert (key first) first) distinct.2
       (fun x member => nonempty x (List.mem_cons_of_mem _ member)) laterFree
     exact ⟨result, by simp [checkedIndex_cons, noEmpty, noFirst, built]⟩
+
+/-- The exact ForIn step also establishes compositional registration: building
+a prefix first and then a suffix has the same result, including first error. -/
+theorem checkedIndex_append {A : Type} (key : A → String)
+    (table : Std.TreeMap String A) (first rest : List A) :
+    checkedIndex key table (first ++ rest) =
+      (checkedIndex key table first >>= fun next => checkedIndex key next rest) := by
+  induction first generalizing table with
+  | nil => simp [checkedIndex]
+  | cons x xs ih =>
+    simp only [List.cons_append, checkedIndex_cons]
+    by_cases empty : (key x).isEmpty
+    · simp [empty] <;> rfl
+    · by_cases occupied : table.contains (key x)
+      · simp [empty, occupied] <;> rfl
+      · simp [empty, occupied, ih] <;> rfl
+
+/-- Keep only one article's local list at a time. The proof exposes a flat
+specification, not an additional runtime whole-instrument list. -/
+def checkedIndexGroups {A B : Type} (key : A → String) (members : B → List A)
+    (table : Std.TreeMap String A) (groups : List B) :
+    Except Failure (Std.TreeMap String A) :=
+  groups.foldlM (fun next group => checkedIndex key next (members group)) table
+
+theorem checkedIndexGroups_flatMap {A B : Type} (key : A → String)
+    (members : B → List A) (table : Std.TreeMap String A) (groups : List B) :
+    checkedIndexGroups key members table groups = checkedIndex key table (groups.flatMap members) := by
+  induction groups generalizing table with
+  | nil => rfl
+  | cons first rest ih =>
+    simp only [checkedIndexGroups, List.foldlM_cons, List.flatMap_cons, checkedIndex_append]
+    congr 1
+    funext next
+    exact ih next
+
 
 /-- The local source reader is shared by the archive and its lookup proof.
 It performs precisely the existing declared-address and active-cut reads. -/
@@ -292,6 +327,14 @@ private def sourceSymbol (n : Lean.Name) : String :=
 def Article.key (a : Article E G V) (owner : Lean.Name) : ProvisionId :=
   let localId := sourceSymbol a.name
   ⟨s!"{a.instrument.length}:{a.instrument}{localId.length}:{localId}{sourceSymbol owner}"⟩
+
+/-- A generated provision key has mandatory length-prefix separators,
+regardless of the source's logical spelling. -/
+theorem Article.key_nonempty (a : Article E G V) (owner : Lean.Name) :
+    ¬ (a.key owner).key.isEmpty := by
+  intro empty
+  have sizeZero := String.isEmpty_iff_utf8ByteSize_eq_zero.mp empty
+  simp [Article.key, String.utf8ByteSize_append] at sizeZero <;> omega
 
 /-- Select a named historical edition without making an assertion of
 effect at a time. The archive must still identify and verify its source. -/

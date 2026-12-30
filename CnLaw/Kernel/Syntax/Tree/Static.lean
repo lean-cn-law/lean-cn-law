@@ -316,6 +316,44 @@ def Selected.term (s : Selected db key) (name : Lean.Name) :
   | none | some [] => throw .missingField
   | _ => throw .conflict
 
+/-- A unique prepared source occurrence and its checked segments construct
+the same success result as the ordinary term-selection API. No fresh search
+or whole registry normalization is needed for this proof. -/
+theorem Selected.term_fromOccurrence (s : Selected db key) (name : Lean.Name)
+    (c : Cursor s) (segments : List (Cursor s))
+    (unique : s.record.tree.index.terms[name]? = some [c.id])
+    (declared : name ∈ c.node.row.exports)
+    (checkedSegments : c.segmentParts name = .ok segments) :
+    s.term name = .ok (⟨c,segments,unique,declared⟩ : TermOccurrence s name) := by
+  cases c with
+  | mk id node located =>
+    change s.record.tree.index.terms[name]? = some [id] at unique
+    change name ∈ node.row.exports at declared
+    simp only [Selected.term]
+    split
+    · rename_i actualId indexHit
+      have sameId : actualId = id := (List.cons.inj (Option.some.inj (indexHit.symm.trans unique))).1
+      subst actualId
+      split
+      · rename_i actualNode nodeHit
+        have sameNode : actualNode = node := Option.some.inj (nodeHit.symm.trans located)
+        subst actualNode
+        rw [dite_eq_left declared, checkedSegments]
+        rfl
+      · simp_all
+    all_goals simp_all
+
+/-- The common contiguous term case is still checked on the actual occurrence;
+a claimed segmented declaration cannot use this simpler proof entrance. -/
+theorem Selected.term_fromContiguousOccurrence (s : Selected db key) (name : Lean.Name)
+    (c : Cursor s)
+    (unique : s.record.tree.index.terms[name]? = some [c.id])
+    (declared : name ∈ c.node.row.exports)
+    (noSegments : c.node.row.grammar.segments.filter (·.1 == name) = []) :
+    s.term name = .ok (⟨c,[],unique,declared⟩ : TermOccurrence s name) := by
+  apply Selected.term_fromOccurrence
+  simp [Cursor.segmentParts, noSegments]; rfl
+
 section Legal
 variable {registry : Registry E} {source : Selected registry key}
 
@@ -597,6 +635,37 @@ def Cursor.resolveIn {D : Type} [DecidableEq D] (citing : Cursor source) (writte
     | _ => throw .conflict
   else throw .wrongSource
 
+/-- Compose actual citation evidence with exact selected target and term
+success, yielding the same result as resolveIn. Source compatibility and
+the target's chosen edition remain necessary premises. -/
+theorem Cursor.resolveIn_fromOccurrence {D : Type} [DecidableEq D]
+    (citing : Cursor source) (written : Lean.Name) (destination : Registry D)
+    (choice : Edition.WindowLookup D) (targetKey : ProvisionId) (name : Lean.Name)
+    (target : Selected destination targetKey) (origin : TermOccurrence target name)
+    (cited : Link.exported written ∈ citing.node.row.grammar.references)
+    (resolved : registry.targets key source.edition written = [(targetKey,name)])
+    (selected : select destination targetKey choice = .ok target)
+    (compatible : ¬ (source.ref.instrument == target.ref.instrument && source.ref != target.ref))
+    (exactChoice : choice = .unique target.edition target.ref)
+    (found : target.term name = .ok origin) :
+    citing.resolveIn written destination choice =
+      .ok (⟨targetKey,name,target,origin.origin,origin.segments,cited,resolved,
+        exactChoice,origin.unique,origin.declared⟩ : Citation citing written destination choice) := by
+  simp only [Cursor.resolveIn, dite_eq_left cited]
+  split
+  · simp_all
+  · rename_i actualKey actualName targetHit
+    have samePair : (actualKey,actualName) = (targetKey,name) :=
+      (List.cons.inj (targetHit.symm.trans resolved)).1
+    have sameKey : actualKey = targetKey := congrArg Prod.fst samePair
+    have sameName : actualName = name := congrArg Prod.snd samePair
+    subst actualKey
+    subst actualName
+    simp only [bind, Except.bind, selected]
+    rw [ite_eq_right compatible, dite_eq_left exactChoice]
+    simp [found, bind, Except.bind]; rfl
+  · simp_all
+
 abbrev Reference (citing : Cursor source) (written : Lean.Name) :=
   Citation citing written registry (.unique source.edition source.ref)
 
@@ -613,6 +682,14 @@ theorem Reference.exact {citing : Cursor source} {written : Lean.Name}
 
 end Legal
 
+/-- Direct caller definitions take precedence over the same scoped name's
+other definitions, exactly as the original resolver did. -/
+private def effectiveDefinitions (table : Definitions) (caller : ProvisionId)
+    (name : Lean.Name) : List (ProvisionId × Definition) :=
+  let options := table.getD name []
+  let nearby := options.filter (·.1 == caller)
+  if nearby.isEmpty then options else nearby
+
 private def resolveAtom [DecidableEq E] (db : Registry E) (e : E) (scopes : Scopes) (table : Definitions) (caller : ProvisionId) (name : Lean.Name)
     (visited : Std.TreeSet Lean.Name Lean.Name.cmp) : Nat → Except Failure SourcePayloadBinding
   | 0 => .error .conflict
@@ -620,9 +697,7 @@ private def resolveAtom [DecidableEq E] (db : Registry E) (e : E) (scopes : Scop
     let name := lookupScopedName scopes caller name table.contains
     if visited.contains name then throw .conflict
     let visited := visited.insert name
-    let options := table.getD name []
-    let nearby := options.filter (·.1 == caller)
-    match (if nearby.isEmpty then options else nearby) with
+    match effectiveDefinitions table caller name with
     | [] => throw .missingEvidence
     | [(_, .atom value)] => return value
     | [(owner, .citation localName term)] =>
@@ -653,10 +728,66 @@ private def resolveAtom [DecidableEq E] (db : Registry E) (e : E) (scopes : Scop
         return ⟨some name, none, some (.category sys id), none⟩
     | _ => throw .conflict
 
+-- These are local proof steps of the existing interpreter, not a second
+-- evaluator. They do not prove that the declaration table was populated:
+-- that remains the scoped declaration-index correctness obligation.
+private theorem resolveAtom_fromDirect {E : Type} [DecidableEq E]
+    (db : Registry E) (e : E) (scopes : Scopes) (table : Definitions)
+    (caller owner : ProvisionId) (name resolvedName : Lean.Name)
+    (visited : Std.TreeSet Lean.Name Lean.Name.cmp) (fuel : Nat) (value : SourcePayloadBinding)
+    (scopeExact : lookupScopedName scopes caller name table.contains = resolvedName)
+    (fresh : ¬ visited.contains resolvedName)
+    (found : effectiveDefinitions table caller resolvedName = [(owner,.atom value)]) :
+    resolveAtom db e scopes table caller name visited (fuel+1) = .ok value := by
+  simp [resolveAtom, scopeExact, fresh, found]; rfl
+
+private theorem resolveAtom_fromUnchangedAlias {E : Type} [DecidableEq E]
+    (db : Registry E) (e : E) (scopes : Scopes) (table : Definitions)
+    (caller owner : ProvisionId) (name resolvedName target : Lean.Name)
+    (visited : Std.TreeSet Lean.Name Lean.Name.cmp) (fuel : Nat) (value : SourcePayloadBinding)
+    (scopeExact : lookupScopedName scopes caller name table.contains = resolvedName)
+    (fresh : ¬ visited.contains resolvedName)
+    (found : effectiveDefinitions table caller resolvedName = [(owner,.alias target .unchanged)])
+    (next : resolveAtom db e scopes table owner target (visited.insert resolvedName) fuel = .ok value) :
+    resolveAtom db e scopes table caller name visited (fuel+1) = .ok value := by
+  simp [resolveAtom, scopeExact, fresh, found, next, bind, Except.bind]; rfl
+
+private theorem resolveAtom_fromDirectCitation {E : Type} [DecidableEq E]
+    (db : Registry E) (e : E) (scopes : Scopes) (table : Definitions)
+    (caller owner : ProvisionId) (name resolvedName localName term : Lean.Name)
+    (visited : Std.TreeSet Lean.Name Lean.Name.cmp) (fuel : Nat)
+    (value : SourcePayloadBinding) (ref : Edition.Reference)
+    (origin : Selected db owner) (hit : Hit origin localName)
+    (citation : Reference hit.cursor term) (head : Cursor citation.target)
+    (scopeExact : lookupScopedName scopes caller name table.contains = resolvedName)
+    (fresh : ¬ visited.contains resolvedName)
+    (found : effectiveDefinitions table caller resolvedName = [(owner,.citation localName term)])
+    (referenced : db.reference e = some ref)
+    (selected : select db owner (.unique e ref) = .ok origin)
+    (located : query origin localName = .ok hit)
+    (resolved : hit.cursor.resolve term = .ok citation)
+    (lexical : citation.origin.head = some head)
+    (binding : head.node.row.value = some [value])
+    (noAliases : (head.node.row.grammar.references.filterMap fun link =>
+        match link with | .alias n .. => some n | _ => none) = []) :
+    resolveAtom db e scopes table caller name visited (fuel+1) = .ok value := by
+  simp [resolveAtom, scopeExact, fresh, found, referenced, selected,
+    located, resolved, lexical, binding, noAliases, bind, Except.bind]; rfl
+
 private def resolveDefinition [DecidableEq E] (db : Registry E) (scopes : Scopes) (table : Definitions)
     (caller : ProvisionId) (e : E) (name : Lean.Name) :
     Except Failure Bindings := do
   return [← resolveAtom db e scopes table caller name {} (table.size + 1)]
+
+private def registryTargets (exports : Exports E) (scopes : Scopes)
+    (targets : ProvisionId → E → Lean.Name → List (ProvisionId × Lean.Name))
+    (key : ProvisionId) (edition : E) (name : Lean.Name) :
+    List (ProvisionId × Lean.Name) :=
+  let localTargets := destinations exports edition (lookupScopedName scopes key name exports.contains)
+  let explicit := targets key edition name
+  if explicit.isEmpty then localTargets
+  else if localTargets.isEmpty || explicit == localTargets then explicit
+  else localTargets ++ explicit
 
 def registry (reference : E → Option Edition.Reference)
     (corpus : ProvisionId → Edition.Reference → Option Site)
@@ -666,13 +797,35 @@ def registry (reference : E → Option Edition.Reference)
   let first :: _ := articles | throw .missingEvidence
   unless articles.all (·.instrument == first.instrument) do throw .wrongSource
   let (table,exports,scopes) ← declarations articles
-  let resolve := fun key edition name =>
-    let localTargets := destinations exports edition (lookupScopedName scopes key name exports.contains)
-    let explicit := targets key edition name
-    if explicit.isEmpty then localTargets
-    else if localTargets.isEmpty || explicit == localTargets then explicit
-    else localTargets ++ explicit
+  let resolve := registryTargets exports scopes targets
   let db ← register reference corpus (← articles.mapM (·.entries pin)).flatten resolve
   return {db with model := @resolveDefinition E first.domain.equal db scopes table}
+
+-- Generic actual registry construction, using register_lookup and preserving
+-- the declaration and term target state of the production interpreter.
+private theorem registry_fromDeclaredComponents {E : Type}
+    (reference : E → Option Edition.Reference)
+    (corpus : ProvisionId → Edition.Reference → Option Site)
+    (pin : ProvisionId → E → Option Site) (first : Article E Label Bindings)
+    (rest : List (Article E Label Bindings))
+    (targets : ProvisionId → E → Lean.Name → List (ProvisionId × Lean.Name))
+    (table : Definitions) (exports : Exports E) (scopes : Scopes)
+    (entries : List (List (Entry E Label Bindings)))
+    (instrument : (first :: rest).all (·.instrument == first.instrument) = true)
+    (declared : declarations (first :: rest) = .ok (table,exports,scopes))
+    (sourceEntries : (first :: rest).mapM (·.entries pin) = .ok entries)
+    (unique : (entries.flatten.map (·.identity.key)).Nodup)
+    (nonempty : ∀ entry ∈ entries.flatten, ¬ entry.identity.key.isEmpty) :
+    ∃ db, registry reference corpus pin (first :: rest) targets = .ok db ∧
+      db.reference = reference ∧ db.corpus = corpus ∧
+      db.targets = registryTargets exports scopes targets ∧
+      (∀ entry ∈ entries.flatten, ∀ edition,
+        db.record entry.identity edition = entry.read edition) := by
+  obtain ⟨base, built, ref, pinned, resolved, records, _⟩ :=
+    register_lookup reference corpus entries.flatten (registryTargets exports scopes targets)
+      unique nonempty
+  refine ⟨{base with model := @resolveDefinition E first.domain.equal base scopes table}, ?_,
+    ref,pinned,resolved,records⟩
+  simp [registry, instrument, declared, sourceEntries, bind, Except.bind, built]; rfl
 
 end CnLaw.Syntax.Static

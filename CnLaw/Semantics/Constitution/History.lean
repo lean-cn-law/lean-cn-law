@@ -195,18 +195,101 @@ private def readCorpus (resolve : ProvisionId → Edition → Option Site)
 
 def corpus (articles : List Input) := readCorpus (pin articles)
 
+-- Actual owner entries retain the declaring article. The list is local to an
+-- article; only the shared checked map is carried between articles.
+private abbrev OwnerRow := ProvisionId × Input
+private def ownerRows (article : Input) : List OwnerRow :=
+  article.sentences.map fun sentence => (article.key sentence.owner, article)
+
+/-- Proof-only flat owner roster, not called by ownerIndex. -/
+def ownerEntries (articles : List Input) : List OwnerRow :=
+  articles.flatMap ownerRows
+
+/-- Actual source membership implies membership in the proof roster. -/
+theorem memOwnerEntries (articles : List Input) (article : Input) (sentence : Sentence Label Bindings)
+    (articleMem : article ∈ articles) (sentenceMem : sentence ∈ article.sentences) :
+    (article.key sentence.owner,article) ∈ ownerEntries articles := by
+  exact List.mem_flatMap.mpr ⟨article,articleMem,List.mem_map.mpr ⟨sentence,sentenceMem,rfl⟩⟩
+
+def ownerIndex (articles : List Input) :
+    Except Failure (Std.TreeMap String OwnerRow) :=
+  checkedIndexGroups (·.1.key) ownerRows {} articles
+
+private theorem ownerRow_nonempty (articles : List Input) (row : OwnerRow)
+    (member : row ∈ (ownerEntries articles)) : ¬ row.1.key.isEmpty := by
+  obtain ⟨article, _, rowMem⟩ := List.mem_flatMap.mp member
+  obtain ⟨sentence, _, eqRow⟩ := List.mem_map.mp rowMem
+  rw [← eqRow]
+  exact article.key_nonempty sentence.owner
+
+private theorem ownerIndex_complete (articles : List Input)
+    (unique : ((ownerEntries articles).map (·.1.key)).Nodup) :
+    ∃ owners, ownerIndex articles = .ok owners ∧
+      ∀ row ∈ (ownerEntries articles), owners[row.1.key]? = some row := by
+  obtain ⟨owners, built⟩ := checkedIndex_complete (·.1.key) (ownerEntries articles)
+    {} unique (ownerRow_nonempty articles) (fun _ _ => Std.TreeMap.getElem?_emptyc)
+  refine ⟨owners, ?_, ?_⟩
+  · simpa [ownerIndex, checkedIndexGroups_flatMap, ownerEntries] using built
+  · intro row member
+    exact checkedIndex_lookupNew (·.1.key) _ built member
+
+/-- The actual indexed corpus reads the declared article, not a same-spelling
+term or an arbitrary source from another historical edition. -/
+def ownerPin (owners : Std.TreeMap String OwnerRow) (id : ProvisionId) (e : Edition) :
+    Option Site := do
+  let (_, article) ← owners[id.key]?
+  lookupSite article id e
+
+private theorem ownerPin_exact {owners : Std.TreeMap String OwnerRow}
+    {id : ProvisionId} {article : Input} {e : Edition}
+    (found : owners[id.key]? = some (id,article)) :
+    ownerPin owners id e = lookupSite article id e := by
+  simp [ownerPin, found]
+
+/-- With exactly one author owner for an identity, the independent original
+corpus lookup uses that same article. This includes every historical edition. -/
+private theorem pin_unique_owner (articles : List Input) (id : ProvisionId)
+    (article : Input) (e : Edition)
+    (unique : articles.filter (fun a => a.sentences.any (fun s => a.key s.owner == id)) = [article]) :
+    pin articles id e = lookupSite article id e := by
+  simp [pin, unique]
+
+/-- Produce the unique owner witness from source-only membership and cardinality,
+without deciding equality of complete authored article values. -/
+theorem uniqueOwnerOfCardinality (articles : List Input) (id : ProvisionId)
+    (article : Input) (member : article ∈ articles)
+    (owned : article.sentences.any (fun s => article.key s.owner == id) = true)
+    (one : (articles.filter (fun a => a.sentences.any (fun s => a.key s.owner == id))).length = 1) :
+    articles.filter (fun a => a.sentences.any (fun s => a.key s.owner == id)) = [article] := by
+  have hit : article ∈ articles.filter (fun a => a.sentences.any (fun s => a.key s.owner == id)) :=
+    List.mem_filter.mpr ⟨member, owned⟩
+  obtain ⟨only, eqList⟩ := List.length_eq_one_iff.mp one
+  rw [eqList] at hit
+  have same := List.mem_singleton.mp hit
+  simpa [same] using eqList
+
 /-- Index logical sentence keys once. An edition request materializes only
 the matching article's address table. No trees or per-edition programs are
 constructed by this lookup. -/
 def registryFor (articles : List Input) : Except Failure (Registry Edition) := do
-  let mut owners : Std.TreeMap String Input := {}
-  for article in articles do
-    for sentence in article.sentences do
-      let id := article.key sentence.owner
-      if owners.contains id.key then throw .conflict
-      owners := owners.insert id.key article
-  let resolve := fun (id : ProvisionId) (e : Edition) => do
-    lookupSite (← owners.get? id.key) id e
+  let owners ← ownerIndex articles
+  let resolve := ownerPin owners
   registry articlePreparedWindows.referenceFor? (readCorpus resolve) resolve articles
+
+/-- The precise owner-index read used by registryFor agrees with the independently
+pinned corpus entry whenever the actual legal identity has its unique owner.
+This statement does not claim that the subsequent term registry has succeeded. -/
+theorem registryOwnerPin (articles : List Input)
+    (uniqueKeys : ((ownerEntries articles).map (·.1.key)).Nodup)
+    (id : ProvisionId) (article : Input)
+    (member : (id,article) ∈ (ownerEntries articles))
+    (uniqueOwner : articles.filter (fun a => a.sentences.any (fun s => a.key s.owner == id)) = [article]) :
+    ∃ owners, ownerIndex articles = .ok owners ∧
+      ∀ e, ownerPin owners id e = pin articles id e := by
+  obtain ⟨owners, built, found⟩ := ownerIndex_complete articles uniqueKeys
+  refine ⟨owners, built, ?_⟩
+  intro e
+  exact (ownerPin_exact (found (id,article) member)).trans
+    (pin_unique_owner articles id article e uniqueOwner).symm
 
 end CnLaw.Semantics.Constitution.History
