@@ -4,6 +4,7 @@ import CnLawNormVerify.Adapter
 import CnLaw.Semantics.Administrative.Teachers.Protection
 import CnLaw.Semantics.Administrative.Teachers.QualificationReview
 import CnLaw.Semantics.Administrative.Teachers.RightsDuties
+import CnLaw.Semantics.Administrative.Teachers.TeacherPreparationAndPractice
 import CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport
 import CnLawNational.N.Administrative.S020
 import CnLawNational.S.Administrative.S020
@@ -106,6 +107,16 @@ def NormSemanticsPilot.snapshot_cn_04_020 : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_04_020","2009-08-27",17,0,"1","教师的聘任应当遵循双方地位平等的原则，由学校和教师签订聘任合同，明确规定双方的权利、义务和责任。"],"owners":["CnLaw.Semantics.Administrative.Teachers.QualificationReview"],"spans":[[0,47]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_04_020","2009-08-27",17,0,"2","实施教师聘任制的步骤、办法由国务院教育行政部门规定。"],"owners":["CnLaw.Semantics.Administrative.Teachers.QualificationReview"],"spans":[[0,25]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_020","2009-08-27",18,0,"1","各级人民政府和有关部门应当办好师范教育，并采取措施，鼓励优秀青年进入各级师范学校学习。"],"owners":["CnLaw.Semantics.Administrative.Teachers.TeacherPreparationAndPractice"],"spans":[[0,42]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_020","2009-08-27",18,0,"1","各级教师进修学校承担培训中小学教师的任务。"],"owners":["CnLaw.Semantics.Administrative.Teachers.TeacherPreparationAndPractice"],"spans":[[0,20]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_020","2009-08-27",18,0,"2","非师范学校应当承担培养和培训中小学教师的任务。"],"owners":["CnLaw.Semantics.Administrative.Teachers.TeacherPreparationAndPractice"],"spans":[[0,22]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_020","2009-08-27",18,0,"3","各级师范学校学生享受专业奖学金。"],"owners":["CnLaw.Semantics.Administrative.Teachers.TeacherPreparationAndPractice"],"spans":[[0,15]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_020","2009-08-27",20,0,"1","国家机关、企业事业单位和其他社会组织应当为教师的社会调查和社会实践提供方便，给予协助。"],"owners":["CnLaw.Semantics.Administrative.Teachers.TeacherPreparationAndPractice"],"spans":[[0,42]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_04_020","2009-08-27",22,0,"1","学校或者其他教育机构应当对教师的政治思想、业务水平、工作态度和工作成绩进行考核。"],"owners":["CnLaw.Semantics.Administrative.Teachers.QualificationReview"],"spans":[[0,39]],"unmappedClauses":[]}
 
@@ -479,6 +490,46 @@ def NormSemanticsPilot.snapshot_cn_04_020 : CnLawNormVerify.Snapshot :=
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Teachers.RightsDuties.art7p1Item3Model
     CnLaw.Semantics.Teachers.RightsDuties.art7p1Item3Projection
+    NormSemanticsPilot.snapshot_cn_04_020)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.Teachers.TeacherPreparationAndPractice","key":["cn_04_020","2009-08-27",18,0,"1","各级人民政府和有关部门应当办好师范教育，并采取措施，鼓励优秀青年进入各级师范学校学习。","List CnLaw.Semantics.Administrative.Teachers.TeacherPreparationAndPractice.TeacherRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.Teachers.TeacherPreparationAndPractice.governmentClause
+    CnLaw.Semantics.Administrative.Teachers.TeacherPreparationAndPractice.governmentProjection
+    NormSemanticsPilot.snapshot_cn_04_020)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.Teachers.TeacherPreparationAndPractice","key":["cn_04_020","2009-08-27",18,0,"3","各级师范学校学生享受专业奖学金。","List CnLaw.Semantics.Administrative.Teachers.TeacherPreparationAndPractice.TeacherRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.Teachers.TeacherPreparationAndPractice.scholarshipClause
+    CnLaw.Semantics.Administrative.Teachers.TeacherPreparationAndPractice.scholarshipProjection
+    NormSemanticsPilot.snapshot_cn_04_020)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.Teachers.TeacherPreparationAndPractice","key":["cn_04_020","2009-08-27",18,0,"2","非师范学校应当承担培养和培训中小学教师的任务。","List CnLaw.Semantics.Administrative.Teachers.TeacherPreparationAndPractice.TeacherRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.Teachers.TeacherPreparationAndPractice.generalClause
+    CnLaw.Semantics.Administrative.Teachers.TeacherPreparationAndPractice.generalProjection
+    NormSemanticsPilot.snapshot_cn_04_020)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.Teachers.TeacherPreparationAndPractice","key":["cn_04_020","2009-08-27",18,0,"1","各级教师进修学校承担培训中小学教师的任务。","List CnLaw.Semantics.Administrative.Teachers.TeacherPreparationAndPractice.TeacherRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.Teachers.TeacherPreparationAndPractice.furtherClause
+    CnLaw.Semantics.Administrative.Teachers.TeacherPreparationAndPractice.furtherProjection
+    NormSemanticsPilot.snapshot_cn_04_020)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.Teachers.TeacherPreparationAndPractice","key":["cn_04_020","2009-08-27",20,0,"1","国家机关、企业事业单位和其他社会组织应当为教师的社会调查和社会实践提供方便，给予协助。","List CnLaw.Semantics.Administrative.Teachers.TeacherPreparationAndPractice.TeacherRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.Teachers.TeacherPreparationAndPractice.practiceClause
+    CnLaw.Semantics.Administrative.Teachers.TeacherPreparationAndPractice.practiceProjection
     NormSemanticsPilot.snapshot_cn_04_020)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport","key":["cn_04_020","2009-08-27",9,0,"1.4","（四）支持教师制止有害于学生的行为或者其他侵犯学生合法权益的行为。","List CnLaw.Semantics.Administrative.Teachers.TeachingDutiesAndSupport.DutyClause","enumeration"]}
