@@ -1,0 +1,152 @@
+[
+  {
+    "law_id": "cn_03_001",
+    "article": "172",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.QualificationAgency",
+    "theorem": "CnLaw.Semantics.QualificationAgency.art172_support_iff"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "194",
+    "module": "CnLaw.Semantics.CivilCommercial.GeneralProvisions.PrescriptionSuspensionWindowExactPeriod",
+    "theorem": "CnLaw.Semantics.PrescriptionSuspensionWindowExactPeriod.art194_exact_period_cleared_before_window_normal"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "194",
+    "module": "CnLaw.Semantics.CivilCommercial.GeneralProvisions.PrescriptionSuspensionWindowExactPeriod",
+    "theorem": "CnLaw.Semantics.PrescriptionSuspensionWindowExactPeriod.art194_exact_period_cleared_on_start_day_suspends"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "194",
+    "module": "CnLaw.Semantics.CivilCommercial.GeneralProvisions.PrescriptionSuspensionWindowExactPeriod",
+    "theorem": "CnLaw.Semantics.PrescriptionSuspensionWindowExactPeriod.art194_exact_period_obstacle_persists_past_expiry"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "538",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.CreditorRevocation",
+    "theorem": "CnLaw.Semantics.CreditorRevocation.art538_gratuitous_no_counterparty_knowledge_needed"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "539",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.CreditorRevocation",
+    "theorem": "CnLaw.Semantics.CreditorRevocation.art539_onerous_requires_counterparty_knowledge"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "540",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.CreditorRevocation",
+    "theorem": "CnLaw.Semantics.CreditorRevocation.art540_divisible_revocable_le_claim"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "541",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.CreditorRevocation",
+    "theorem": "CnLaw.Semantics.CreditorRevocation.art541_five_year_absolute_cap_extinguishes"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "541",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.CreditorRevocation",
+    "theorem": "CnLaw.Semantics.CreditorRevocation.art541_one_year_and_five_year_cliff_concrete"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "542",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.CreditorRevocation",
+    "theorem": "CnLaw.Semantics.CreditorRevocation.art542_revoked_act_void_ab_initio"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "622",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.SaleInspectionPeriod",
+    "theorem": "CnLaw.Semantics.SaleInspectionPeriod.art622_statutory_floor_never_shortened"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "622",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.SaleInspectionPeriod",
+    "theorem": "CnLaw.Semantics.SaleInspectionPeriod.art622_too_short_agreed_period_only_binds_apparent"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "623",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.SaleInspectionPeriod",
+    "theorem": "CnLaw.Semantics.SaleInspectionPeriod.art623_contrary_evidence_rebuts_presumption"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "623",
+    "module": "CnLaw.Semantics.CivilCommercial.Contracts.SaleInspectionPeriod",
+    "theorem": "CnLaw.Semantics.SaleInspectionPeriod.art623_presumption_requires_no_agreed_period_and_listed_specs"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "1135",
+    "module": "CnLaw.Semantics.CivilCommercial.Succession.ScribedWillWitnesses",
+    "theorem": "CnLaw.Semantics.ScribedWillWitnesses.absent_or_unsigned_witness_rejected"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "1135",
+    "module": "CnLaw.Semantics.CivilCommercial.Succession.ScribedWillWitnesses",
+    "theorem": "CnLaw.Semantics.ScribedWillWitnesses.check_eq_some_true_iff"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "1138",
+    "module": "CnLaw.Semantics.CivilCommercial.Succession.OralWillEmergency",
+    "theorem": "CnLaw.Semantics.OralWillEmergency.check_eq_some_true_iff"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "1138",
+    "module": "CnLaw.Semantics.CivilCommercial.Succession.OralWillEmergency",
+    "theorem": "CnLaw.Semantics.OralWillEmergency.subsequent_invalidation"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "1154",
+    "module": "CnLaw.Semantics.CivilCommercial.Succession.WillIntestateFallback",
+    "theorem": "CnLaw.Semantics.WillIntestateFallback.fallback_disposition_established_iff"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "1154",
+    "module": "CnLaw.Semantics.CivilCommercial.Succession.WillIntestateFallback",
+    "theorem": "CnLaw.Semantics.WillIntestateFallback.fallback_invalid"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "1154",
+    "module": "CnLaw.Semantics.CivilCommercial.Succession.WillIntestateFallback",
+    "theorem": "CnLaw.Semantics.WillIntestateFallback.fallback_undisposed"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "1199",
+    "module": "CnLaw.Semantics.CivilCommercial.Tort.SchoolLiabilityDualTrack",
+    "theorem": "CnLaw.Semantics.SchoolLiabilityDualTrack.art1199_no_capacity_proved_fulfilled_exempt"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "1199",
+    "module": "CnLaw.Semantics.CivilCommercial.Tort.SchoolLiabilityDualTrack",
+    "theorem": "CnLaw.Semantics.SchoolLiabilityDualTrack.art1199_no_capacity_unproved_liable"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "1200",
+    "module": "CnLaw.Semantics.CivilCommercial.Tort.SchoolLiabilityDualTrack",
+    "theorem": "CnLaw.Semantics.SchoolLiabilityDualTrack.art1200_limited_capacity_breached_liable"
+  },
+  {
+    "law_id": "cn_03_001",
+    "article": "1200",
+    "module": "CnLaw.Semantics.CivilCommercial.Tort.SchoolLiabilityDualTrack",
+    "theorem": "CnLaw.Semantics.SchoolLiabilityDualTrack.art1200_limited_capacity_unproved_exempt"
+  }
+]
