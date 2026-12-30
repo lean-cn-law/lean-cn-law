@@ -22,6 +22,8 @@ Row two establishes that investment did not increase. In row three only the even
 
 Citizens aged 60 or older have the right to continue their education under this Law. Missing the festival does not affect that status. Article 71(1) alone does not require a particular school to admit an individual. People under 60 may have other grounds for a right to education.
 
+A citizen aged 59 has yet to meet the age requirement. It is met on the citizen’s 60th birthday. If the age is unknown, citizenship alone leaves the result undetermined.
+
 The state develops education for older people, incorporates it into lifelong education and encourages society to provide well-run schools of various kinds for older people. The existence of a school run by a social organization alone does not establish what encouragement the state provided.
 
 A project may combine cultural, sports and recreational features under Article 72. The question here is whether a particular event fits its purpose. This test requires no joint sponsorship of every event by the state and society. It does not determine the adequacy of all measures or liability for a penalty.

@@ -131,9 +131,11 @@ theorem study_right_excluded (age : Option Nat) (c : FactStatus) :
     · simp [studyRight, elder, FactStatus.and_eq_negated_iff, h, FactStatus.ofBool, Nat.lt_of_not_ge h]
 
 theorem study_right_at_sixty :
+    studyRight.expected (some 0) .established = .negated ∧
     studyRight.expected (some 59) .established = .negated ∧
     studyRight.expected (some 60) .established = .established ∧
     studyRight.expected (some 61) .negated = .negated ∧
+    studyRight.expected (some 100) .established = .established ∧
     studyRight.expected none .established = .undetermined ∧
     studyRight.expected (some 60) .undetermined = .undetermined := by decide
 
