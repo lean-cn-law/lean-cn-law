@@ -1,6 +1,7 @@
 import CnLaw.Kernel.LegalModel.Attributes
 import CnLaw.Kernel.Organization
 import CnLaw.Semantics.Social.Labor.SafetyAndHygiene
+import CnLaw.Semantics.Social.SpecialEquipment.UseSafety
 
 /-!
 # 《中华人民共和国安全生产法》安全培训与上岗条件
@@ -327,5 +328,89 @@ theorem bridge_polarity_misread_witness :
   decide
 
 end CrossStatuteBridge
+
+section CrossModelSafetyBarBridge
+
+open CnLaw.Semantics.SpecialEquipment.UseSafety (stop)
+
+/-! ## 跨法跨模型对照：一般上岗培训禁令 `generalBar` 与特种设备检验续用禁令 `stop` 的接口语义边界
+
+本模块 `generalBar` 建模《安全生产法》（`cn_06_016`，模型版别键 `2021-09-01`）第 28 条第 1 款末句
+「未经安全生产教育和培训合格的从业人员，不得上岗作业」，第 1 参 `worker` 是从业人员主体适用门控，
+非 `.established` 一律保守返回 `.undetermined`，第 2 参 `passed` 为培训合格事实。
+既有 `SpecialEquipment.UseSafety.stop` 建模《特种设备安全法》（`cn_06_022`，模型版别键 `2013-06-29`，
+2014-01-01 施行文本）第 40 条第 3 款「未经定期检验或者检验不合格的特种设备，不得继续使用」，
+第 1 参 `inspected` 是「是否已检验」的事实槽而非身份门控，且对「未检却给出确定检验结果」的冲突证据
+防御性返回 `.undetermined`。两个模型输出都以 `.established` 表示禁令命中、`.negated` 表示不命中。
+
+本段仅新增纯定理，不加辅助定义、不改写任一模型或投影、不新增覆盖分片：精确刻画把同一对三值输入
+同时代入两个模型时的全域关系（9 组中 8 组输出相等）与唯一分歧格，警示下游切勿把主体适用门控与
+「已检验事实」两个不同语义槽不经说明直接互换。条文版别与合格标准差异由外部按各法源核定。
+-/
+
+/-- `generalBar` 函数体展开：主体门控确认时取培训合格的强克莱尼否定，否则保守返回待核。 -/
+theorem bridge_general_bar_reduce (u p : FactStatus) :
+    generalBar.expected u p = (if u = .established then p.not else .undetermined) := by
+  cases u <;> cases p <;> decide
+
+/-- `stop` 模型成立与否定的双充要：成立覆盖「未检且无结果」与「已检不合格」两路，否定须已检且检验合格。 -/
+theorem bridge_stop_established_and_negated_iff (i p : FactStatus) :
+    (stop.expected i p = .established ↔
+      ((i = .negated ∧ p = .undetermined) ∨ (i = .established ∧ p = .negated))) ∧
+      (stop.expected i p = .negated ↔ (i = .established ∧ p = .established)) := by
+  cases i <;> cases p <;> decide
+
+/-- `generalBar` 输出待核的全称充要：主体适用门控未确认成立，或培训合格结果本身待核。 -/
+theorem bridge_general_bar_undetermined_iff (u p : FactStatus) :
+    generalBar.expected u p = .undetermined ↔
+      (u ≠ .established ∨ p = .undetermined) := by
+  cases u <;> cases p <;> decide
+
+/-- `stop` 输出待核的全称充要：结果待核但并非明确未检（含已检结果未明或检验状态待核），
+或结果确定但并非明确已检（含未检却报确定结果的证据冲突、或检验状态待核）。 -/
+theorem bridge_stop_undetermined_iff (i p : FactStatus) :
+    stop.expected i p = .undetermined ↔
+      ((i ≠ .negated ∧ p = .undetermined) ∨ (i ≠ .established ∧ p ≠ .undetermined)) := by
+  cases i <;> cases p <;> decide
+
+/-- 将同一对输入 `(x, p)` 分别代入两模型时的全域相等充要：首参 `x` 非 `.negated`，
+或结果 `p` 非 `.undetermined`；全部 9 组三值组合中恰有 8 组相等，唯一排除 `.negated` 配 `.undetermined`。 -/
+theorem bridge_aligned_first_arg_eq_iff (x p : FactStatus) :
+    generalBar.expected x p = stop.expected x p ↔
+      (x ≠ .negated ∨ p ≠ .undetermined) := by
+  cases x <;> cases p <;> decide
+
+/-- 首参同为 `.established`（身份确认成立或已检验成立）时，两模型在全部 3 种合格输入下输出恒等（均化简为 `p.not`）。 -/
+theorem bridge_aligned_established_first_arg_eq (p : FactStatus) :
+    generalBar.expected .established p = stop.expected .established p := by
+  cases p <;> decide
+
+/-- 首参同为 `.undetermined`（主体待核或检验状态待核）时，两模型在全部 3 种合格输入下均保守返回 `.undetermined`。 -/
+theorem bridge_aligned_pending_first_arg_eq (p : FactStatus) :
+    generalBar.expected .undetermined p = stop.expected .undetermined p := by
+  cases p <;> decide
+
+/-- 首参同为 `.negated` 时两模型输出不等的精确条件：仅当第 2 参合格结果为 `.undetermined` 时不等；
+`p` 为 `.negated` 或 `.established` 时两模型反而同给 `.undetermined`（后者因 `stop` 的证据冲突防御）。 -/
+theorem bridge_negated_first_arg_ne_iff (p : FactStatus) :
+    (generalBar.expected .negated p ≠ stop.expected .negated p) ↔
+      p = .undetermined := by
+  cases p <;> decide
+
+/-- 唯一对齐分歧格的闭式可达见证：首参 `.negated` 且合格结果待核时，`generalBar` 返回 `.undetermined`，
+`stop` 返回 `.established`（明确未检即命中禁用），二者严格不等。 -/
+theorem bridge_sole_divergence_witness :
+    generalBar.expected .negated .undetermined = .undetermined ∧
+      stop.expected .negated .undetermined = .established ∧
+      generalBar.expected .negated .undetermined ≠ stop.expected .negated .undetermined := by
+  decide
+
+/-- 级联误喂风险定理：若把 `stop` 对「未检且结果待核」给出的禁令命中输出 `.established` 直接当作
+`generalBar` 的主体适用门控输入，会意外打开主体门控，使 `generalBar` 退化为只看第 2 参合格状态取 `.not`（对任意 `p` 成立）。 -/
+theorem bridge_reverse_misfeed_output_as_gate (p : FactStatus) :
+    generalBar.expected (stop.expected .negated .undetermined) p = p.not := by
+  cases p <;> decide
+
+end CrossModelSafetyBarBridge
 
 end CnLaw.Semantics.WorkplaceSafety.TrainingAndEntry
