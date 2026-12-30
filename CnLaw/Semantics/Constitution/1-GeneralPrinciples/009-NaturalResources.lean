@@ -236,8 +236,7 @@ formalized_article article9
                 model prohibitedNatural := resourceOwnership.naturalCharacter =>
                   { explanation := "复用本条限定自然资源的性质，不将其他对象纳入。" }
             | NOUN "资源" =>
-                model prohibitedResourceHead := resourceOwnership.resources =>
-                  { explanation := "复用本条的自然资源类别。" }
+                model prohibitedResourceHead := resourceOwnership.resources
       , { description := "主体与行为各为析取，资源和法源适用性仍须证据；不推出处罚或执行的授权。" }
     | PUNCT "。"
 

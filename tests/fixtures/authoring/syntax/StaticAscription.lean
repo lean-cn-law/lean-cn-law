@@ -125,6 +125,41 @@ private def completeRows (rows : List Direct.Cell) :=
 #guard tailWithout.any (fun r => r.row.grammar.references == [.exported `source.name] &&
   r.row.names == [`tail.target])
 
+-- The last model inside two nested phrases may omit its display tail. The
+-- lower-indented comma still annotates the enclosing phrase, including its
+-- independently typed distribution / scope. Neither one attaches to a leaf.
+private def nestedTailWith := inspect_rows%
+  | S nested source 1 "1"
+    | NOUN .nsubj
+      | VERB .adjunction .acl
+        | VERB "qualify" => model qualification : ObjectId := ⟨"fixture.qualify"⟩ =>
+            { explanation := "Display only." }
+        , { adjunctDistribution := .distributive }
+      | NOUN "subject" => model subject : ObjectId := ⟨"fixture.subject"⟩ =>
+          { explanation := "Display only." }
+      , { scopeFacets := [⟨"Context","Independently retained."⟩] }
+    | VERB "act" => model action : ObjectId := ⟨"fixture.action"⟩
+
+private def nestedTailWithout := inspect_rows%
+  | S nested source 1 "1"
+    | NOUN .nsubj
+      | VERB .adjunction .acl
+        | VERB "qualify" => model qualification : ObjectId := ⟨"fixture.qualify"⟩
+        , { adjunctDistribution := .distributive }
+      | NOUN "subject" => model subject : ObjectId := ⟨"fixture.subject"⟩
+      , { scopeFacets := [⟨"Context","Independently retained."⟩] }
+    | VERB "act" => model action : ObjectId := ⟨"fixture.action"⟩
+
+#guard completeRows nestedTailWith == completeRows nestedTailWithout
+#guard nestedTailWithout.any (fun r => r.row.grammar.category == .lex .VERB && r.row.grammar.adjunction &&
+  r.row.grammar.distribution == .distributive && r.row.names.isEmpty)
+#guard nestedTailWithout.any (fun r => r.row.grammar.dependency == some .nsubj &&
+  r.row.grammar.facets == [⟨"Context","Independently retained."⟩] && r.row.names.isEmpty)
+#guard nestedTailWithout.all (fun r =>
+  if r.row.names.contains `nested.qualification || r.row.names.contains `nested.subject then
+    r.row.grammar.facets.isEmpty && r.row.grammar.distribution != .distributive else true)
+
+
 -- The native closed compiler still rejects a nonliteral payload or unknown
 -- actual annotation, even though the final display record is no longer required.
 local elab "invalid_review_tail% " item:articleSentenceSpec : term => do
@@ -144,6 +179,23 @@ local elab "invalid_review_tail% " item:articleSentenceSpec : term => do
   | S tail source 1 "1"
     | NOUN "甲" => model subject : ObjectId := ⟨"subject"⟩ =>
         { unknownReviewField := true }
+
+-- Invalid annotation remains invalid when it is correctly attached to the
+-- ancestor. The omitted lexical tail must not discard or hide it.
+#guard invalid_review_tail%
+  | S nested source 1 "1"
+    | NOUN .nsubj
+      | NOUN "subject" => model subject : ObjectId := ⟨"fixture.subject"⟩
+      , { unknownReviewField := true }
+    | VERB "act" => model action : ObjectId := ⟨"fixture.action"⟩
+
+#guard invalid_review_tail%
+  | S nested source 1 "1"
+    | NOUN .nsubj
+      | NOUN "subject" => model subject : ObjectId := ⟨"fixture.subject"⟩
+      , { scopeFacets := "not a literal typed facet list" }
+    | VERB "act" => model action : ObjectId := ⟨"fixture.action"⟩
+
 
 run_cmd do
   let env ← Lean.getEnv

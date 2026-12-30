@@ -20,9 +20,12 @@ syntax (name := articleUseModel) "use_term " ident " as " (generatedModelOutput)
 -- The containing tree marks lexical bindings during lowering.
 def articleModelIntro := Lean.Parser.nonReservedSymbol "model" (includeIdent := true)
 
-syntax (name := articleNodeModel)
+-- The model's optional comma annotation must be local to its own position.
+-- A lesser-indented comma belongs to the enclosing phrase, even when the
+-- display-only `=>` tail of this last child is omitted.
+syntax (name := articleNodeModel) withPosition(
   atomic(articleModelIntro (generatedModelOutput)? ident (":" term)? " := ") term:max
-  (" at_slot " term:max)? ("," term:max)? (" => " term)? : term
+  (" at_slot " term:max)? (colGt "," term:max)? (" => " term)?) : term
 
 syntax "owned_organization_word% " str " in " term : term
 

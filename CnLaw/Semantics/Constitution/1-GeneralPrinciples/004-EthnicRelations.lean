@@ -157,8 +157,7 @@ formalized_article article4
                     use_term ethnicEquality.communityTerm as unityGroup =>
                       { explanation := "限定本短语所涉及的民族群体。" }
                 | NOUN "团结" =>
-                    model unityHead := protectionAndRelations.unity =>
-                      { explanation := "复用同条前句的团结关系。" }
+                    model unityHead := protectionAndRelations.unity
                 , { description := "破坏的对象是该民族关系的团结性质。" }
             | CCONJ "和",
                 { explanation := "两个动宾短语并列，任一分支可单独满足行为要件。" }
