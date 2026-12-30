@@ -1,0 +1,4 @@
+[
+  {"law_id": "cn_08_001", "article": "379", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.WartimeHarboringDeserterCrime", "theorem": "CnLaw.Semantics.CriminalWartimeHarboringDeserter.art379_elements_iff"},
+  {"law_id": "cn_08_001", "article": "379", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.WartimeHarboringDeserterCrime", "theorem": "CnLaw.Semantics.CriminalWartimeHarboringDeserter.art379_fixed_term_bounds_iff"}
+]
