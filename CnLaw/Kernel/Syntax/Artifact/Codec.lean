@@ -138,9 +138,34 @@ deriving instance ToJson, FromJson for CnLaw.Syntax.SourcePayloadBinding
 deriving instance ToJson, FromJson for CnLaw.LawSource.ArticlePosition
 deriving instance ToJson, FromJson for CnLaw.ArticleId
 deriving instance ToJson, FromJson for CnLaw.Edition.Reference
+deriving instance ToJson, FromJson for CnLaw.TemporalValidity.EndReason
+deriving instance ToJson, FromJson for CnLaw.TemporalValidity.ValidityScope
+deriving instance ToJson, FromJson for CnLaw.TemporalValidity.ProvisionWindow
+deriving instance ToJson, FromJson for CnLaw.TemporalValidity.SubdayPrecision
+deriving instance ToJson, FromJson for CnLaw.TemporalValidity.LegalBoundary
 deriving instance ToJson, FromJson for CnLaw.Syntax.AdjunctDistribution
 deriving instance ToJson, FromJson for CnLaw.Syntax.LocalSyntaxCandidate
 deriving instance ToJson, FromJson for CnLaw.Syntax.ConfirmedApposition
+/-- RecordedWindow's value is indexed by its legal-time basis. Decode
+the basis first and reconstruct the exact dependent boundary data;
+never convert a date into an invented midnight or discard precision. -/
+local instance : ToJson CnLaw.TemporalValidity.RecordedWindow where
+  toJson w := .arr #[toJson w.basis,toJson w.value]
+
+local instance : FromJson CnLaw.TemporalValidity.RecordedWindow where
+  fromJson? j := do
+    let [basis,data] := (← j.getArr?).toList | throw "invalid recorded window"
+    let basis ← basis.getStr?
+    let value : CnLaw.TemporalValidity.ProvisionWindow
+        (CnLaw.TemporalValidity.LegalBoundary basis) ← fromJson? data
+    let result : CnLaw.TemporalValidity.RecordedWindow := ⟨basis,value⟩
+    unless result.validInterval do throw "invalid recorded validity interval"
+    return result
+
+deriving instance ToJson, FromJson for CnLaw.Syntax.Static.ReadingObjectSpec
+deriving instance ToJson, FromJson for CnLaw.Syntax.Static.ClassificationReadingSpec
+deriving instance ToJson, FromJson for CnLaw.Syntax.Static.ReadingAlternative
+deriving instance ToJson, FromJson for CnLaw.Syntax.Static.ReadingContextSpec
 deriving instance ToJson, FromJson for CnLaw.Syntax.Static.Readings
 deriving instance ToJson, FromJson for CnLaw.Syntax.Static.AliasView
 deriving instance ToJson, FromJson for CnLaw.Syntax.Static.Link

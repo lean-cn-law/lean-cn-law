@@ -145,7 +145,8 @@ def Cursor.comparisonOperands (frame : Cursor s) : Except Failure (ComparisonOpe
         unless head.id == frame.id do throw .wrongSource
         subjects := subjects ++ external
   let [left] := subjects | throw .wrongSource
-  let some right := (frame.role .obl).bind (·.role .obl) | throw .missingField
+  let some oblique := frame.role .obl | throw .missingField
+  let some (_,right) := oblique.adposition .obl | throw .wrongSource
   left.universalQuantifier
   right.universalQuantifier
   let some leftQuantifier := left.role .det | throw .missingField
@@ -154,6 +155,35 @@ def Cursor.comparisonOperands (frame : Cursor s) : Except Failure (ComparisonOpe
   let some rightOwner ← right.nominalModifier .nmod | throw .missingField
   return ⟨frame,left,right,leftQuantifier,rightQuantifier,leftOwner,rightOwner,
     ← left.nominalHead,← right.nominalHead,← comparison frame⟩
+
+/-- A symbolic comparison and a law-defined fixed measurement share the
+same two selected quantities and their actual owners. Selecting an owner
+never collapses a coordinated group or changes the other endpoint. -/
+structure ComparisonOwnerGroup (s : Selected db key) where
+  private mk ::
+  operands : ComparisonOperands s
+  leftOwners : List (SourceObjectOccurrence ObjectRef)
+  rightOwner : SourceObjectOccurrence ObjectRef
+
+def Cursor.comparisonOwnerGroup (frame : Cursor s) :
+    Except Failure (ComparisonOwnerGroup s) := do
+  let operands ← frame.comparisonOperands
+  let left ← operands.leftOwner.nominalSelections
+  let right ← operands.rightOwner.nominalSelections
+  unless left.all (!·.collective) && right.all (!·.collective) do throw .missingEvidence
+  let [reference] := right | throw .conflict
+  let owners ← left.mapM fun m => do
+    pure (⟨m.head.id,← m.head.objectReference⟩ : SourceObjectOccurrence ObjectRef)
+  unless !owners.isEmpty && (owners.map (·.identity)).Nodup do throw .conflict
+  return ⟨operands,owners,⟨reference.head.id,← reference.head.objectReference⟩⟩
+
+omit [DecidableEq E] in
+/-- Without an explicit owner, only a genuine singleton is a scalar
+comparison. A missing or competing owner supplies no evidence. -/
+def ComparisonOwnerGroup.forOwner? (group : ComparisonOwnerGroup s)
+    (owner : Option ObjectRef := none) : Option (SourceObjectOccurrence ObjectRef) := do
+  let [selected] := group.leftOwners.filter (fun row => owner.all (· == row.identity)) | none
+  return selected
 
 structure MeasureComparison where
   private mk ::
@@ -168,13 +198,12 @@ structure MeasureComparison where
 /-- Both comparands must cite the very same quantity occurrence.
 The operand's owner and distributive scope are checked at its origin. -/
 def Cursor.measureComparisons (frame : Cursor s) : Except Failure (List MeasureComparison) := do
-  let operands ← frame.comparisonOperands
-  let owner := operands.leftOwner
-  let selectedOwners ← owner.nominalSelections
-  unless selectedOwners.all (!·.collective) do throw .missingEvidence
-  let owners ← selectedOwners.mapM fun m => m.head.objectId
-  unless !owners.isEmpty && owners.Nodup do throw .conflict
-  let other ← (← operands.rightOwner.nominalHead).objectId
+  let group ← frame.comparisonOwnerGroup
+  let operands := group.operands
+  let owners ← group.leftOwners.mapM fun m => do
+    let .object id := m.identity | throw .missingEvidence
+    pure id
+  let .object other := group.rightOwner.identity | throw .missingEvidence
   let a := operands.leftQuantity
   let b := operands.rightQuantity
   let x ← a.resolve (← a.exportedTerm)

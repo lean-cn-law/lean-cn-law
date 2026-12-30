@@ -3,6 +3,8 @@ import CnLaw.Kernel.Syntax.Source.EditionRegistry
 import CnLaw.Kernel.Syntax.Article
 import CnLaw.Kernel.Syntax.Source.SentenceAddress
 import CnLaw.Kernel.Temporal.Clock.Proofs
+import CnLaw.Kernel.Syntax.Tree.Nominal
+import CnLaw.Kernel.Syntax.Reference.Selected
 
 namespace ClockPrecisionFixture
 open CnLaw CnLaw.Edition CnLaw.TemporalValidity
@@ -122,7 +124,7 @@ end ClockPrecisionFixture
 
 
 namespace AuthoredClockPrecision
-open CnLaw CnLaw.Syntax CnLaw.Edition CnLaw.TemporalValidity CnLaw.LegalModel
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Edition CnLaw.TemporalValidity CnLaw.LegalModel CnLaw.Objects
 
 edition_family for registered "authored-intraday" titled "Synthetic authored law"
   time_basis "UTC+08 synthetic seconds" where
@@ -133,9 +135,9 @@ edition_family for registered "authored-intraday" titled "Synthetic authored law
 formalized_article timed retained_from .enactedinitial where
   | S fixed source 1 "1"
     | NOUN "事项" export_term itemWord =>
-        model marker : String := "item" => { explanation := "固定词项。", value := .term marker }
+        model marker : ObjectId := ⟨"item"⟩ => { explanation := "固定词项。", value := .term marker }
     | PUNCT "。"
-  | S changed source 1 "2" ({ conclusion := "时点选择", scopeNote := "合成夹具", value := some items })
+  | S changed source 1 "2"
     | NOUN as items
       | NOUN "原事项" =>
           model base : CnLaw.Objects.ObjectId := ⟨"base"⟩ => { explanation := "始终保留。", value := .term base }
@@ -145,36 +147,81 @@ formalized_article timed retained_from .enactedinitial where
           model afternoon : CnLaw.Objects.ObjectId := ⟨"afternoon"⟩ => { explanation := "下午有效。" }
     | PUNCT "。"
 
-#guard (fixed.queryAtTime (.timed 20260102 32400 .second)).map (·.reading.source.provision.edition) == some "morning"
-#guard (fixed.queryAtTime (.timed 20260102 55800 .second)).map (·.reading.source.provision.edition) == some "afternoon"
-#guard (fixed.queryAtTime (.timed 20260102 55801 .second)).map (·.reading.source.provision.edition) == some "later"
-#guard (fixed.queryAtDay 20260102).isNone
-#guard (changed.queryAtTime (.date 20260102)).isNone
-#guard (changed.queryAtTime (.timed 20260102 32400 .second)).any (fun q => q.value.expected == [⟨"base"⟩,⟨"morning"⟩])
-#guard (changed.queryAtTime (.timed 20260102 55800 .second)).any (fun q => q.value.expected == [⟨"base"⟩,⟨"afternoon"⟩])
-#guard (changed.queryAtTime (.timed 20260102 55801 .second)).any (fun q => q.value.expected == [⟨"base"⟩])
+
+private abbrev Boundary := LegalBoundary "UTC+08 synthetic seconds"
+private def sharedIndex := articlePreparedWindows.windowIndex articleOrdinals.editions
+
+private def pin (id : ProvisionId) (e : Edition) : Option Site := do
+  let ref ← editionFamily.reference? e
+  let (para,words) ← if id == timed.key `fixed then some ("1","事项。")
+    else if id == timed.key `changed then
+      some ("2",if e == .amendedmorning then "原事项上午事项。"
+        else if e == .amendedafternoon then "原事项下午事项。" else "原事项。")
+    else none
+  return ⟨id,⟨"fixture","authored-clock-digest",1,[← para.toNat?]⟩,.paragraph para,
+    LawSource.SourceText.inEdition ref 1 para words⟩
+
+private def archive : Option (Registry Edition) :=
+  (registry editionFamily.reference? (fun id ref => do
+    let e ← articleOrdinals.editions.find? (fun e => editionFamily.reference? e == some ref)
+    pin id e) pin [timed]).toOption
+
+private def fixedAt (point : Boundary) : Option LawSource.SourceText := do
+  let db ← archive
+  let selected ← (selectAt db (timed.key `fixed) sharedIndex point).toOption
+  let actual ← (selected.term `fixed.itemWord).toOption
+  guard (actual.spelling == "事项" && actual.origin.identity == some ⟨"item"⟩)
+  return selected.record.site.source
+
+private def changedAt (point : Boundary) : Option (List ObjectId) := do
+  let db ← archive
+  let selected ← (selectAt db (timed.key `changed) sharedIndex point).toOption
+  let group ← (query selected `changed.items).toOption
+  let members ← group.cursor.nominalSelections.toOption
+  members.mapM (fun member => member.head.objectId.toOption)
+
+#guard (fixedAt (.timed 20260102 32400 .second)).map (·.provision.edition) == some "morning"
+#guard (fixedAt (.timed 20260102 55800 .second)).map (·.provision.edition) == some "afternoon"
+#guard (fixedAt (.timed 20260102 55801 .second)).map (·.provision.edition) == some "later"
+#guard (fixedAt (.date 20260102)).isNone
+#guard (changedAt (.date 20260102)).isNone
+#guard changedAt (.timed 20260102 32400 .second) == some [⟨"base"⟩,⟨"morning"⟩]
+#guard changedAt (.timed 20260102 55800 .second) == some [⟨"base"⟩,⟨"afternoon"⟩]
+#guard changedAt (.timed 20260102 55801 .second) == some [⟨"base"⟩]
 
 private def caseClock : EditionClock (TemporalValidity.Day × Nat) where
   legalDay := Prod.fst
   boundaryAt? := fun basis point =>
     if basis == "UTC+08 synthetic seconds" then some (.timed point.1 point.2 .second) else none
 
-#guard (fixed.queryAtTime (.timed 20260102 32400 .second)).any fun q =>
-  timed.sourceInForceAt caseClock (20260102, 55799) q.reading.source &&
-    !(timed.sourceInForceAt caseClock (20260102, 55800) q.reading.source) &&
-    !(timed.sourceInForceAt dateClock 20260102 q.reading.source)
-#guard fixed.termEntries.get.any fun e => e.recordedWindows.any fun (name,w) =>
+#guard (show Option Bool from do
+  let source ← fixedAt (.timed 20260102 32400 .second)
+  let [(name,some window)] := articlePreparedWindows.recordedWindows [Edition.amendedmorning] | none
+  guard (name == source.provision.edition)
+  return window.statusAt? caseClock (20260102,55799) == some .inForce &&
+    window.statusAt? caseClock (20260102,55800) != some .inForce &&
+    window.statusAt? dateClock 20260102 != some .inForce).getD false
+
+-- Discovery is explicit and uses the same registered source and windows.
+private def termEntries : Option (List Terminology.Entry) := do
+  let db ← archive
+  (timed.discoverTerms db articlePreparedWindows).toOption
+
+#guard termEntries.any fun entries => entries.any fun e => e.recordedWindows.any fun (name,w) =>
   name == "afternoon" && w.any (fun window =>
     window.basis == "UTC+08 synthetic seconds" && window.value.begins.position == some 55800)
-#guard (Terminology.toJson fixed.termEntries.get).compress.contains "timeBasis"
-#guard (Terminology.toJson fixed.termEntries.get).compress.contains "55800"
+#guard termEntries.any (fun entries => (Terminology.toJson entries).compress.contains "timeBasis")
+#guard termEntries.any (fun entries => (Terminology.toJson entries).compress.contains "55800")
 
+-- Both point queries must use the exact same precomputed instrument index.
 open Lean in
 run_cmd do
-  let some fixedIndex := (← getConstInfo ``fixed.editionWindowIndex).value? | throwError "missing fixed index"
-  let some changedIndex := (← getConstInfo ``changed.editionWindowIndex).value? | throwError "missing changed index"
-  unless fixedIndex.isConstOf ``timed.editionWindowIndex && changedIndex.isConstOf ``timed.editionWindowIndex do
-    throwError "precise author queries must share their instrument's scoped index"
+  let some fixedCode := (← getConstInfo ``fixedAt).value? | throwError "missing fixed point reader"
+  let some changedCode := (← getConstInfo ``changedAt).value? | throwError "missing changed point reader"
+  unless (fixedCode.find? (·.isConstOf ``sharedIndex)).isSome do
+    throwError "fixed point reader must consume shared instrument index"
+  unless (changedCode.find? (·.isConstOf ``sharedIndex)).isSome do
+    throwError "changed point reader must consume shared instrument index"
 
 end AuthoredClockPrecision
 

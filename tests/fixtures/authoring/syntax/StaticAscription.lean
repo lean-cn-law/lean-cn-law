@@ -4,6 +4,7 @@ import CnLaw.Kernel.Syntax.Tree.ControlledPower
 import CnLaw.Kernel.Syntax.Tree.Audit
 import CnLaw.Kernel.Syntax.Tree.Operations
 import CnLaw.Kernel.Syntax.Tree.Threshold
+import CnLaw.Kernel.Syntax.Tree.Collective
 
 /-! Synthetic same-grammar ascription. The local harness feeds the existing
 sentence parser to the data lowering without registering an author command. -/
@@ -12,13 +13,21 @@ open Lean CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects
 
 private def domain := Edition.EditionOrdinals.from [false,true]
 
-local macro "inspect_static% " item:articleSentenceSpec : term => do
+local elab "inspect_rows% " item:articleSentenceSpec : term => do
   let s := item.raw
-  unless s.isOfKind `CnLaw.Syntax.articleSourceAddressInForce do Macro.throwErrorAt s "expected sentence"
+  unless s.isOfKind `CnLaw.Syntax.articleSourceAddressInForce do throwErrorAt s "expected sentence"
   let owner := s[2].getId
   let aliases := if s[7].getArgs.isEmpty then #[] else #[owner ++ s[7][1].getId]
-  let rows ← Lower.program (← `(domain)) owner { names := aliases } (s[8].getArgs.map (fun c => ⟨c⟩))
-  `(changes domain $rows)
+  let (symbols,readings) ← Lower.moduleContext s
+  let ord ← Lean.Elab.Term.elabTerm (← `(domain)) none
+  let (size,ordinal) ← Lower.finiteDomain ord
+  let d : Direct.Domain := ⟨"fixture",size,ordinal,symbols,readings⟩
+  match Direct.program d owner { names := aliases } (s[8].getArgs.map (fun c => ⟨c⟩)) with
+  | .ok rows => return toExpr rows
+  | .error msg => throwErrorAt s "{msg}"
+
+local macro "inspect_static% " item:articleSentenceSpec : term =>
+  `(changes domain (inspect_rows% $item:articleSentenceSpec))
 
 private def table := inspect_static%
   | S sample source 1 "1" model grant
@@ -271,7 +280,68 @@ private def checkInstruments : Bool := Id.run do
 
 #guard checkInstruments
 
-private def roster : Readings := ⟨[`plain,`dated,`qualified],some `qualified⟩
+private def roster : Readings :=
+  { alternatives :=
+      [{key := `plain, program := .classification ⟨`ambiguous.category, ⟨"fixture.class"⟩⟩},
+       {key := `dated, program := .classification ⟨`ambiguous.category, ⟨"fixture.class"⟩⟩},
+       {key := `qualified, program := .classification ⟨`ambiguous.category, ⟨"fixture.class"⟩⟩}]
+    preferred := some `qualified
+    window := CnLaw.TemporalValidity.RecordedWindow.fromDay ⟨.corpus "fixture", 0, none⟩ }
+
+/-- A raw canonical candidate uses the same exact applicability window.
+This synthetic query deliberately supplies no observed facts; its timing
+test is not a legal judgment. -/
+private def timedAlternative : ReadingAlternative :=
+  {key := `timed, program := .classification ⟨`ambiguous.category,⟨"fixture.class"⟩⟩}
+
+private def timedRoster : Readings :=
+  { roster with
+    alternatives := timedAlternative :: roster.alternatives
+    window := ⟨"fixture-ticks",
+      ⟨.corpus "fixture",.timed 20260101 9 .hour,
+        some (.timed 20260101 15 .hour,.superseded)⟩⟩ }
+
+private def preciseClock : TemporalValidity.EditionClock (TemporalValidity.Day × Nat) :=
+  { legalDay := Prod.fst
+    boundaryAt? := fun basis point =>
+      if basis == "fixture-ticks" then some (.timed point.1 point.2 .minute) else none }
+
+private def dateOnlyObservation : TemporalValidity.EditionClock (TemporalValidity.Day × Nat) :=
+  { legalDay := Prod.fst
+    boundaryAt? := fun basis point =>
+      if basis == "fixture-ticks" then some (.date point.1) else none }
+
+private def timedFacts (clock : TemporalValidity.EditionClock (TemporalValidity.Day × Nat)) :
+    ClassificationQuery (TemporalValidity.Day × Nat) :=
+  { instant := (20260101,9), clock, object := ⟨"fixture.case"⟩
+    classification := ⟨fun _ _ => [],fun _ _ _ => [],fun _ _ => false⟩
+    observed := fun _ _ => False
+    selectedAt := fun _ _ => none
+    facts := [] }
+
+private def timedCandidateScope : Prop :=
+  match timedRoster.candidate? none (TemporalValidity.Day × Nat) timedAlternative with
+  | none => False
+  | some c =>
+    c.applies (timedFacts preciseClock) (20260101,9) ∧
+    c.applies (timedFacts preciseClock) (20260101,14) ∧
+    ¬ c.applies (timedFacts preciseClock) (20260101,8) ∧
+    ¬ c.applies (timedFacts preciseClock) (20260101,15) ∧
+    ¬ c.applies (timedFacts dateOnlyObservation) (20260101,9) ∧
+    ¬ c.applies (timedFacts {legalDay := Prod.fst}) (20260101,9)
+
+example : timedCandidateScope := by
+  -- Definitional reduction must produce the actual candidate's window;
+  -- a missing candidate or any changed applicability makes this goal fail.
+  change timedRoster.window.inForceAt preciseClock (20260101,9) ∧
+    timedRoster.window.inForceAt preciseClock (20260101,14) ∧
+    ¬ timedRoster.window.inForceAt preciseClock (20260101,8) ∧
+    ¬ timedRoster.window.inForceAt preciseClock (20260101,15) ∧
+    ¬ timedRoster.window.inForceAt dateOnlyObservation (20260101,9) ∧
+    ¬ timedRoster.window.inForceAt
+      ({legalDay := Prod.fst} : TemporalValidity.EditionClock (TemporalValidity.Day × Nat)) (20260101,9)
+  unfold TemporalValidity.RecordedWindow.inForceAt
+  decide
 
 formalized_article competing retained_from false where
   | S ambiguous source 7 "1"
@@ -300,17 +370,41 @@ private def checkCompetition : Bool := Id.run do
   let .ok db := registry (some ∘ ref) corpus (fun id e => some (pinned id e)) [competing] | return false
   let .ok s := select db (competing.key `ambiguous) (.unique false (ref false)) | return false
   let .ok hit := query s `ambiguous.category | return false
-  if h : hit.cursor.node.row.grammar.references.filterMap
-      (fun link => match link with | .alternatives r => some r | _ => none) = [roster] then
-    let bundle : Competition hit.cursor Bool Bool Bool :=
-      ⟨roster, h, ⟨by decide, choices, by decide +kernel, comparisons, by decide +kernel⟩⟩
-    let .ok a := bundle.choose none | return false
-    let .ok b := bundle.choose (some `dated) | return false
-    let .error .missingField := bundle.choose (some `unknown) | return false
-    return a.key == `qualified && b.key == `dated
-  return false
+  let .ok anchor := hit.cursor.readingAnchor | return false
+  let .error _ := roster.authenticate hit.cursor false | return false
+  return anchor.id == hit.id && roster.valid &&
+    (roster.candidates none Bool).size == 3 &&
+    !(NodeCompetition.missingPairs (NodeCompetition.coverage choices comparisons.pop)).isEmpty
 
 #guard checkCompetition
+
+
+/-- Same domain, same names, opposite constant answers: a hypothetical
+mathematical comparison still cannot authenticate the actual tree spec. -/
+private def forgedCandidate (key : Lean.Name) (test : Bool → Bool) :
+    NodeCompetition.Candidate (ClassificationQuery Bool) Bool Bool :=
+  ⟨key, fun _ _ => True, fun _ t answer => answer = test t,
+    fun _ _ _ _ h g => h.trans g.symm⟩
+
+private def forgedChoices :=
+  #[forgedCandidate `plain (fun _ => true), forgedCandidate `dated id,
+    forgedCandidate `qualified not]
+
+private def forgedCertificates (q : ClassificationQuery Bool) :
+    Array (NodeCompetition.Certificate forgedChoices) :=
+  #[NodeCompetition.Certificate.opposite ⟨0, by decide⟩ ⟨1, by decide⟩ (by decide)
+      q false true trivial trivial rfl rfl,
+    NodeCompetition.Certificate.opposite ⟨0, by decide⟩ ⟨2, by decide⟩ (by decide)
+      q true true trivial trivial rfl rfl,
+    NodeCompetition.Certificate.opposite ⟨1, by decide⟩ ⟨2, by decide⟩ (by decide)
+      q false false trivial trivial rfl rfl]
+
+example {db : Registry Bool} {key : ProvisionId} {s : Selected db key}
+    (_origin : Cursor s) (_q : ClassificationQuery Bool) : True := by
+  fail_if_success
+    have forged : Array (NodeCompetition.Certificate (roster.candidates none Bool)) :=
+      forgedCertificates _q
+  trivial
 
 formalized_article attributed retained_from false where
   | S predication source 7 "1"
@@ -541,10 +635,31 @@ private def checkQueries : Bool := Id.run do
   let .ok db := registry (some ∘ ref) (fun id _ => locate id) (fun id _ => locate id) [tests] | return false
   let .ok first := select db (tests.key `motion) (.unique false (ref false)) | return false
   let .ok m := query first `motion | return false
+  let .ok criterion := m.cursor.ratioCriterion | return false
+  let some marker := criterion.populationMarker | return false
+  unless criterion.domainHead.isNone && criterion.population == some .whole &&
+      criterion.base.node.children == [marker.id] && marker.node.row.grammar.category == .lex .DET &&
+      marker.node.row.grammar.dependency == some .det do return false
+  let .error .missingField := criterion.domainReference | return false
   let .ok vote := m.cursor.vote | return false
   let .ok .negated := vote.evaluate {total := 120, present := 90, yes := 79} | return false
   let .ok .established := vote.evaluate {total := 120, present := 90, yes := 80} | return false
   let .error .invalidTree := vote.evaluate {total := 120, present := 90, yes := 91} | return false
+  let sourceId := tests.key `motion
+  for eraseMarker in [false,true] do
+    let changed := first.record.tree.rows.zipIdx.map fun (row,i) =>
+      if i != marker.id then row else if eraseMarker then {row with value := none}
+      else {row with grammar := {row.grammar with dependency := some .amod}}
+    let some tree := certify changed | return false
+    unless tree.index.text == first.record.tree.index.text && !validate first first.record.site changed do return false
+    let replacement : CnLaw.Syntax.Static.Record Label Bindings := ⟨first.record.site,tree⟩
+    let alternate (k : ProvisionId) (e : Bool) :
+        Except Failure (CnLaw.Syntax.Static.Record Label Bindings) :=
+      if k == sourceId && e == false then Except.ok replacement else db.record k e
+    let altered : Registry Bool := {db with record := alternate}
+    let .ok selected := select altered sourceId (.unique false (ref false)) | return false
+    let .ok motion := query selected `motion | return false
+    unless (motion.cursor.vote).toOption.isNone do return false
   let .ok second := select db (tests.key `authority) (.unique false (ref false)) | return false
   let .ok list := query second `authority.items | return false
   let .ok item := list.cursor.powerItem (.sentence "2" 1 [1]) | return false
@@ -562,6 +677,51 @@ private def checkQueries : Bool := Id.run do
   return true
 
 #guard checkQueries
+
+-- A root ratio-only sentence has exactly the actual ratio and population.
+-- An independent predicate or competing population cannot donate a scope.
+formalized_article ratioScopeControls retained_from false where
+  | S extraPredicate source 7 "3"
+    | NOUN .nmod
+      | DET "甲" .det => model base : CnLaw.LegalModel.ScopeQuantifier := .universal => { explanation := "基数" }
+    | NOUN
+      | NOUN .nmod
+        | NUM "乙" => model denominator : Nat := 3 => { explanation := "分母" }
+        | PART "丙" .case => model division : VotingThreshold.RatioTokenRole := .division => { explanation := "分数" }
+      | NUM "丁" => model numerator : Nat := 2 => { explanation := "分子" }
+      | ADV "戊" .advmod => model boundary : VotingThreshold.ThresholdKind := .ge => { explanation := "含本数" }
+    | VERB "己"
+  | S extraPopulation source 7 "4"
+    | NOUN .nmod
+      | DET "甲" .det => model base : CnLaw.LegalModel.ScopeQuantifier := .universal => { explanation := "基数" }
+    | NOUN
+      | NOUN .nmod
+        | NUM "乙" => model denominator : Nat := 3 => { explanation := "分母" }
+        | PART "丙" .case => model division : VotingThreshold.RatioTokenRole := .division => { explanation := "分数" }
+      | NUM "丁" => model numerator : Nat := 2 => { explanation := "分子" }
+      | ADV "戊" .advmod => model boundary : VotingThreshold.ThresholdKind := .ge => { explanation := "含本数" }
+    | NOUN "己" .nmod
+
+private def checkRatioScopeControls : Bool := Id.run do
+  let locate := fun id =>
+    let first := id == ratioScopeControls.key `extraPredicate
+    let n := if first then 3 else 4
+    let label := toString n
+    some (⟨id,⟨"case","fixture-digest",7,[n]⟩,.paragraph label,
+      LawSource.SourceText.inEdition (ref false) 7 label "甲乙丙丁戊己"⟩ : Site)
+  let .ok db := registry (some ∘ ref) (fun id _ => locate id) (fun id _ => locate id)
+      [ratioScopeControls] | return false
+  let .ok predicateScope := select db (ratioScopeControls.key `extraPredicate)
+      (.unique false (ref false)) | return false
+  let .ok predicateHit := query predicateScope `extraPredicate | return false
+  let .error .wrongSource := predicateHit.cursor.ratioCriterion | return false
+  let .ok populationScope := select db (ratioScopeControls.key `extraPopulation)
+      (.unique false (ref false)) | return false
+  let .ok populationHit := query populationScope `extraPopulation | return false
+  let .error .conflict := populationHit.cursor.ratioCriterion | return false
+  return true
+
+#guard checkRatioScopeControls
 #print axioms CnLaw.Syntax.Static.Threshold.evaluate_known
 
 formalized_article exports retained_from false where
@@ -837,10 +997,10 @@ private def checkScopes (reverse : Bool) : Bool := Id.run do
 
 -- Same synthetic wording, different explicit readings. Only the directed
 -- complement receives the operator. Its neighbouring clause stays local.
-private def complementRows (reading : NKind) := inspect_static%
+private def complementTemplate := inspect_rows%
   | S modalScope source 1 "1"
     | VERB
-      | VERB "甲" => model operatorValue : NKind := reading => { explanation := "合成模态" }
+      | VERB "甲" => model operatorValue : NKind := .duty => { explanation := "合成模态" }
       | S .ccomp
         | NOUN "乙" .nsubj as actor
         | VERB
@@ -851,6 +1011,12 @@ private def complementRows (reading : NKind) := inspect_static%
       | VERB
         | VERB "己" as unrelated
         | NOUN "庚" .obj
+
+-- Vary the evidence in the test, outside the closed author input.
+private def complementRows (reading : NKind) := changes domain (complementTemplate.map fun r =>
+  if r.row.names.contains `modalScope.operatorValue then
+    { r with row.value := some [Encode.encode `modalScope.operatorValue reading] }
+  else r)
 
 private def complementOK (kind : NKind) (governs : Bool) : Bool := (show Option Bool from do
   let here := { site false with source := LawSource.SourceText.inEdition (ref false) 1 "1" "甲乙丙丁戊己庚" }

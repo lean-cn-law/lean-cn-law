@@ -1,3 +1,4 @@
+-- @audit-tag native-registry-lookup
 import CnLaw.Kernel.Syntax.Source.Changes
 import CnLaw.Semantics.Constitution.History
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«098-LocalCongressTerms»

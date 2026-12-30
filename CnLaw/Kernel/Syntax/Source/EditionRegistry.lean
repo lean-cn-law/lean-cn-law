@@ -1,3 +1,4 @@
+import CnLaw.Kernel.Syntax.Source.Aliases
 import Lean.Parser.Command
 import CnLaw.Kernel.Metadata.Declarations
 import CnLaw.Kernel.Temporal.Edition.Ordinals
@@ -82,7 +83,9 @@ private def sourcePrecision (p : Ident) : MacroM (TSyntax `term) := do
 
 
 /-- AI: Declare quoted version keys in groups; an underscore keeps commencement unknown. -/
-macro_rules
+private def expandFamily (input : Syntax) :
+    MacroM (Syntax × Option (Ident × SourceAliases)) := do
+  match input with
   | `(edition_family for $identity:ident $instrument:str
       titled $title:str $[time_basis $basis:str]? where $groups:editionDateGroup*) => do
     unless identity.getId == `registered || identity.getId == `pending do
@@ -103,6 +106,8 @@ macro_rules
     let mut catalogRows : Array (TSyntax `term) := #[]
     let mut counts : NameMap Nat := {}
     let mut canonicalNames : NameSet := {}
+    let mut index : NameMap Nat := {}
+    let mut spellings : Array (Name × Nat) := #[]
     let mut shortAliases : Array (Ident × Ident) := #[]
     let catalog := mkIdentFrom kind (kind.getId.str "catalog")
     let registered := mkIdentFrom kind (kind.getId.str "registeredKeys")
@@ -135,6 +140,8 @@ macro_rules
           let name := Name.mkSimple (label ++ key)
           let canonical := mkIdentFrom version (kind.getId ++ name)
           canonicalNames := canonicalNames.insert canonical.getId
+          index := index.insert canonical.getId spellings.size
+          spellings := spellings.push (name,spellings.size)
           let start ← match startDay with
             | none => `(none)
             | some day =>
@@ -154,10 +161,12 @@ macro_rules
           keyRows := keyRows.push (← `(editionIdentityRow| | $(mkIdentFrom version name) => $keyLit))
           catalogRows := catalogRows.push (← `(⟨$canonical, $start⟩))
       | _ => Macro.throwErrorAt group "expected an enacted or amended group"
-    let aliases ← shortAliases.filterMapM fun (short, canonical) =>
+    let mut aliases : Array (TSyntax `command) := #[]
+    for (short,canonical) in shortAliases do
       if counts.find? short.getId == some 1 && !canonicalNames.contains short.getId then
-        return some (← `(abbrev $short : $kind := $canonical))
-      else pure none
+        let some slot := index.find? canonical.getId | Macro.throwErrorAt short "missing canonical key"
+        spellings := spellings.push (Name.mkSimple short.getId.getString!,slot)
+        aliases := aliases.push (← `(abbrev $short : $kind := $canonical))
     let commands : Array (TSyntax `command) := #[
       ← `(edition_keys $kind for $instrument where $keyRows*),
       ← `(@[legal_auxiliary "AI: edition identities and declared commencements"]
@@ -183,6 +192,20 @@ macro_rules
           def $ordinals := CnLaw.Edition.EditionOrdinals.from (($family).registered.map Prod.fst)),
         ← `(@[legal_auxiliary "Shared window evidence of the registered instrument"]
           def $prepared := CnLaw.Edition.ArticleDefaults.preparedWindows $defaults)])
-    return mkNullNode (commands ++ aliases)
+    let expanded := mkNullNode (commands ++ aliases)
+    if pending then return (expanded, none)
+    return (expanded, some (ordinals,⟨instrument.getString,keyRows.size,spellings⟩))
+  | _ => Macro.throwErrorAt input "expected edition family"
+
+open Lean.Elab Lean.Elab.Command
+
+@[command_elab editionsCmd] private def registerFamily : CommandElab := fun input => do
+  let (expanded, entry) ← liftMacroM (expandFamily input)
+  elabCommand expanded
+  if let some (id, aliases) := entry then
+    let k ← resolveGlobalConstNoOverload id.raw
+    if (sourceAliasIndex.getState (← getEnv)).contains k then
+      throwErrorAt id "duplicate source alias index"
+    modifyEnv fun env => sourceAliasIndex.addEntry env (k, aliases)
 
 end CnLaw.Edition

@@ -13,9 +13,10 @@ open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Syntax.Static.Artifact
 
 private def examplePacket : Packet := ⟨schemaVersion,"fixture",[],[]⟩
 #guard (decode 1024 (encode examplePacket)).isOk
+#guard !(decode 1024 (encode {examplePacket with schema := 1})).isOk
 #guard !(decode 1 (encode examplePacket)).isOk
-#guard !(decode 1024 ("{\"schema\":1,\"schema\":1,\"instrument\":\"fixture\",\"editions\":[],\"articles\":[]}")).isOk
-#guard !(decode 1024 ("{\"schema\":1,\"instrument\":\"fixture\",\"editions\":[],\"articles\":[],\"unknown\":1}")).isOk
+#guard !(decode 1024 ("{\"schema\":2,\"schema\":2,\"instrument\":\"fixture\",\"editions\":[],\"articles\":[]}")).isOk
+#guard !(decode 1024 ("{\"schema\":2,\"instrument\":\"fixture\",\"editions\":[],\"articles\":[],\"unknown\":1}")).isOk
 #guard !(decode 1024 (encode examplePacket ++ "\n")).isOk
 
 
@@ -40,10 +41,69 @@ private def pin (e : Bool) : Site :=
   ⟨key,⟨"fixture","digest",1,[1]⟩,.paragraph "1",
     LawSource.SourceText.inEdition (reference e) 1 "1" "甲做乙。"⟩
 
+/-- Wire-only hypothetical data: round-trip all new closed constructors,
+including an ending, exact context reference and ordered alternatives.
+Encoding this packet is not a legal judgment or an authenticated roster. -/
+private def roster : Readings :=
+  { alternatives :=
+      [{key := `ordinary, program := .classification ⟨`claim.category,⟨"fixture.class"⟩⟩},
+       {key := `refined, program := .refinement ⟨`claim.category,⟨"fixture.class"⟩⟩
+         ⟨`claim.qualifier,⟨"fixture.qualifier"⟩⟩},
+       {key := `designation, program := .designation ⟨`claim.subject,⟨"fixture.subject"⟩⟩
+         ⟨"fixture.property"⟩ [⟨`claim.category,⟨"fixture.class"⟩⟩]}]
+    preferred := some `refined
+    window := ⟨"fixture-ticks",
+      ⟨.provision "fixture" (.ordinary 1) [1],.timed 20260101 9 .hour,
+        some (.timed 20260101 15 .hour,.superseded)⟩⟩
+    context := some
+      { term := `claim.context, edition := reference false,
+        window := TemporalValidity.RecordedWindow.fromDay ⟨.corpus "fixture",20260101,none⟩ } }
+
+private def preciseClock : TemporalValidity.EditionClock (TemporalValidity.Day × Nat) :=
+  { legalDay := Prod.fst
+    boundaryAt? := fun basis point =>
+      if basis == "fixture-ticks" then some (.timed point.1 point.2 .minute) else none }
+
+private def dateOnlyClock : TemporalValidity.EditionClock TemporalValidity.Day :=
+  { legalDay := id
+    boundaryAt? := fun basis day =>
+      if basis == "fixture-ticks" then some (.date day) else none }
+
+-- An hour-precision legal boundary stays exact; an unnormalized date on
+-- the transition day cannot establish either applicability outcome.
+#guard roster.window.statusAt? preciseClock (20260101,8) == some .notYetInForce
+#guard roster.window.statusAt? preciseClock (20260101,9) == some .inForce
+#guard roster.window.statusAt? preciseClock (20260101,14) == some .inForce
+#guard roster.window.statusAt? preciseClock (20260101,15) == some .superseded
+#guard (roster.window.statusAt? dateOnlyClock 20260101).isNone
+#guard (roster.window.statusAt? TemporalValidity.dateClock 20260101).isNone
+#guard roster.context.any (fun c => c.window.value.begins.position.isNone &&
+  c.window.statusAt? TemporalValidity.dateClock 20260101 == some .inForce)
+
+private def withReadings (packet : Packet) (r : Readings) : Packet :=
+  {packet with articles := packet.articles.map fun a =>
+    {a with sentences := a.sentences.map fun s =>
+      {s with rows := s.rows.map fun t =>
+        if t.row.names.contains `claim.duty then
+          {t with row := {t.row with grammar := {t.row.grammar with
+            references := t.row.grammar.references ++ [.alternatives r]}}}
+        else t}}}
+
 private def checks : Bool := Id.run do
   let .ok packet := Packet.fromArticles "fixture" articleOrdinals (some ∘ reference) [demo] |
     return false
   let input := encode packet
+  let typed := withReadings packet roster
+  unless typed != packet do return false
+  let typedInput := encode typed
+  let .ok typedChecked := verify (64*1024*1024) typed typedInput | return false
+  unless agrees typedChecked.decoded typed &&
+      !(verify (64*1024*1024) (withReadings packet {roster with preferred := some `ordinary}) typedInput).isOk &&
+      !(verify (64*1024*1024) (withReadings packet {roster with context := none}) typedInput).isOk &&
+      !(verify (64*1024*1024) (withReadings packet {roster with window := ⟨"fixture-ticks",
+        ⟨roster.window.value.scope,.timed 20260101 10 .hour,
+          some (.timed 20260101 15 .hour,.superseded)⟩⟩}) typedInput).isOk do
+    return false
   let .ok checked := verify (64*1024*1024) packet input | return false
   let .ok articles := checked.decoded.toArticles "fixture" articleOrdinals (some ∘ reference) |
     return false

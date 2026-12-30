@@ -1,5 +1,6 @@
 import CnLaw.Kernel.Syntax.Tree.Static
 import CnLaw.Kernel.Temporal.Query
+import CnLaw.Kernel.Syntax.Reference.CompetitionSearch
 
 namespace CnLaw.Syntax.Static
 open CnLaw.LegalModel
@@ -30,42 +31,11 @@ def Cursor.readingAnchor (c : Cursor s) : Except Failure (Cursor s) := do
     | _, _ => throw .conflict
   throw .invalidTree
 
-/-- The proofs are independent of the article syntax. They may be
-instantiated for any factual domain and reused at a verified occurrence. -/
-structure Comparisons (roster : Readings) (F T A : Type) where
-  valid : roster.valid = true
-  candidates : Array (NodeCompetition.Candidate F T A)
-  exactKeys : (candidates.map (·.key)).toList = roster.keys
-  certificates : Array (NodeCompetition.Certificate candidates)
-  complete : ∀ i j : Fin candidates.size, i < j →
-    (i.val,j.val) ∈ (NodeCompetition.coverage candidates certificates).certified.toList
-
-/-- A comparison bundle applies to an occurrence only when the ordered
-roster and its preferred reading agree exactly. -/
-structure Competition (c : Cursor s) (F T A : Type) where
-  roster : Readings
-  declared : c.node.row.grammar.references.filterMap
-    (fun link => match link with | .alternatives r => some r | _ => none) = [roster]
-  proof : Comparisons roster F T A
-
-def Competition.choose {c : Cursor s} (contest : Competition c F T A)
-    (requested : Option Lean.Name) : Except Failure (NodeCompetition.Candidate F T A) := do
-  let some key := requested.orElse (fun _ => contest.roster.preferred) | throw .conflict
-  let some candidate := contest.proof.candidates.find? (·.key == key) | throw .missingField
-  return candidate
-
-def Comparisons.bind {roster : Readings} (bundle : Comparisons roster F T A)
-    (origin : Cursor s) : Except Failure (Competition origin F T A) := do
-  if h : origin.node.row.grammar.references.filterMap
-      (fun link => match link with | .alternatives r => some r | _ => none) = [roster] then
-    return ⟨roster,h,bundle⟩
-  else throw .wrongSource
-
 /-- Use the actual interpretation, including its required context, for
 both the comparison and arbitrary later facts. -/
 def classificationCandidate {Concept Identity Subject Property : Type}
     {Criterion : ConceptReading → Type} (key : Lean.Name)
-    (window : TemporalValidity.ProvisionWindow)
+    (window : TemporalValidity.RecordedWindow)
     (interpretation : DatedInterpretation
       (fun t => ObjectClassificationQuery t Concept Identity Subject Property Criterion)) :
     NodeCompetition.Candidate
@@ -76,6 +46,217 @@ def classificationCandidate {Concept Identity Subject Property : Type}
       | some ctx => window.inForceAt q.clock t ∧ ctx.window.inForceAt q.clock t,
     fun q t answer => interpretation.judgesObjectAt {q with instant := t} answer,
     fun q t _ _ h g => interpretation.judgesObjectAt_unique {q with instant := t} h g⟩
+
+
+open CnLaw.Objects CnLaw.TemporalValidity
+
+abbrev ClassificationQuery (t : Type) :=
+  ObjectClassificationQuery t ObjectId ObjectId ObjectId ObjectId (ContextualClassification ObjectId)
+
+def ReadingAlternative.interpretation (a : ReadingAlternative) (window : RecordedWindow)
+    (context : Option RequiredEditionContext) : Option (DatedInterpretation ClassificationQuery) :=
+  match a.program with
+  | .classification concept =>
+    some (ObjectClassificationQuery.interpretClassification (fun _ c => c.criterion) concept.identity)
+  | .refinement concept refinement =>
+    some (ObjectClassificationQuery.interpretRefinement window concept.identity
+      (fun _ c => c.criterion) (fun _ c => c.regimeCriterion refinement.identity))
+  | .designation subject property concepts =>
+    match context with
+    | none => none
+    | some ctx => some (ObjectClassificationQuery.interpretDesignation ctx subject.identity property
+        (fun q actual => ∀ concept ∈ concepts.map (·.identity),
+          q.classifiesAt (fun _ c => c.criterion) concept actual true))
+
+/-- The canonical program generates all comparison candidates. These raw
+candidates are mathematical/hypothetical and do not authenticate a source
+or an observation by themselves. No caller-supplied candidate function is
+accepted by the source-bound competition. -/
+def Readings.candidate? (r : Readings) (context : Option LawSource.SourceText)
+    (t : Type) (alternative : ReadingAlternative) :
+    Option (NodeCompetition.Candidate (ClassificationQuery t) t Bool) :=
+  let ctx := r.context.bind fun spec =>
+    context.map fun source => (⟨source, spec.window⟩ : RequiredEditionContext)
+  (alternative.interpretation r.window ctx).map (classificationCandidate alternative.key r.window)
+
+def Readings.candidates (r : Readings) (context : Option LawSource.SourceText) (t : Type) :
+    Array (NodeCompetition.Candidate (ClassificationQuery t) t Bool) :=
+  (r.alternatives.filterMap (r.candidate? context t)).toArray
+
+/-- Key projection depends only on the declared alternative and the presence
+of the independently supplied context, not on its source text or the
+implementation of any interpretation predicate. -/
+theorem Readings.candidate_key (r : Readings) (context : Option LawSource.SourceText)
+    (t : Type) (a : ReadingAlternative) :
+    (r.candidate? context t a).map (·.key) =
+      match a.program with
+      | .designation .. => if r.context.isSome && context.isSome then some a.key else none
+      | _ => some a.key := by
+  cases hc : r.context <;> cases context <;> cases hp : a.program <;>
+    simp [Readings.candidate?, ReadingAlternative.interpretation, classificationCandidate, hc, hp]
+
+/-- The exact ordered key projection of the canonical candidate array.
+A missing required context cannot silently be counted as a candidate. -/
+theorem Readings.candidates_keys (r : Readings) (context : Option LawSource.SourceText)
+    (t : Type) : ((r.candidates context t).map (·.key)).toList =
+      r.alternatives.filterMap (fun a => match a.program with
+        | .designation .. => if r.context.isSome && context.isSome then some a.key else none
+        | _ => some a.key) := by
+  simp only [Readings.candidates, Array.toList_map, List.toList_toArray,
+    List.map_filterMap, Readings.candidate_key]
+
+/-- With the declared context supplied, every declared candidate contributes
+its original key in declaration order. No observed fact or law reduction
+is needed for this structural theorem. -/
+theorem Readings.candidates_keys_of_context (r : Readings) (source : LawSource.SourceText)
+    (t : Type) (present : r.context.isSome = true) :
+    ((r.candidates (some source) t).map (·.key)).toList = r.keys := by
+  rw [Readings.candidates_keys]
+  have projected (a : ReadingAlternative) :
+      (match a.program with
+        | .designation .. => if r.context.isSome && (some source).isSome then some a.key else none
+        | _ => some a.key) = some a.key := by
+    cases a.program <;> simp [present]
+  simp only [projected, List.filterMap_eq_map', Readings.keys]
+
+/-- Exact key coverage implies the corresponding size, without reducing
+the candidate functions or source evidence. -/
+theorem Readings.candidates_size_of_keys (r : Readings) (context : Option LawSource.SourceText)
+    (t : Type) (exactKeys : ((r.candidates context t).map (·.key)).toList = r.keys) :
+    (r.candidates context t).size = r.keys.length := by
+  simpa using congrArg List.length exactKeys
+
+structure Comparisons (origin : Cursor s) (roster : Readings)
+    (context : Option LawSource.SourceText) (t : Type) where
+  valid : roster.valid = true
+  exactKeys : ((roster.candidates context t).map (·.key)).toList = roster.keys
+  certificates : Array (NodeCompetition.Certificate (roster.candidates context t))
+  complete : ∀ i j : Fin (roster.candidates context t).size, i < j →
+    (i.val,j.val) ∈ (NodeCompetition.coverage (roster.candidates context t) certificates).certified.toList
+
+/-- Build the existing typed comparison bundle from a checked finite
+search. The candidates are exactly those emitted by the actual canonical
+program; every predicate decision proves or refutes that same candidate
+predicate. Finite samples alone do not certify missing cases or complete
+pairwise opposition: the exact coverage proof is a separate argument. -/
+def Comparisons.fromSearch {origin : Cursor s} {roster : Readings}
+    {context : Option LawSource.SourceText}
+    (valid : roster.valid = true)
+    (exactKeys : ((roster.candidates context T).map (·.key)).toList = roster.keys)
+    (samples : List (ClassificationQuery T × T))
+    (decision : ∀ (i j : Fin (roster.candidates context T).size) facts instant,
+      (facts,instant) ∈ samples → ∀ before,
+      Decidable (NodeCompetition.OppositeAt (candidates := roster.candidates context T)
+        i j facts instant before))
+    (complete : ∀ i j : Fin (roster.candidates context T).size, i < j →
+      (i.val,j.val) ∈ (NodeCompetition.coverage (roster.candidates context T)
+        (NodeCompetition.searchCertificates (candidates := roster.candidates context T)
+          samples decision)).certified.toList) :
+    Comparisons origin roster context T :=
+  ⟨valid,exactKeys,NodeCompetition.searchCertificates
+    (candidates := roster.candidates context T) samples decision,complete⟩
+
+structure Competition (c : Cursor s) (t : Type) where
+  private mk ::
+  roster : Readings
+  context : Option LawSource.SourceText
+  declared : c.node.row.grammar.references.filterMap
+    (fun link => match link with | .alternatives r => some r | _ => none) = [roster]
+  proof : Comparisons c roster context t
+
+structure Competition.Choice {c : Cursor s} (contest : Competition c T) where
+  private mk ::
+  key : Lean.Name
+  alternative : ReadingAlternative
+  found : contest.roster.alternatives.find? (·.key == key) = some alternative
+
+/-- A comparison proof certifies the program, not a particular case type
+or the witnesses' legal authority. A formal judgment requires the actual
+selected anchor and (for designation) same-edition context. The supplied
+window index must come from the law's verified edition register, not a
+hypothetical timeline. Arbitrary later facts still use source verification. -/
+def Competition.Choice.judges {c : Cursor s} {contest : Competition c T}
+    {Instant Time : Type} [DecidableEq E] [LT Time]
+    [DecidableRel ((· < ·) : Time → Time → Prop)] [clock : BoundaryClock Time]
+    (choice : contest.Choice) (windows : Edition.WindowIndex E Time)
+    (facts : ClassificationQuery Instant) (instant : Instant) (answer : Bool) : Prop :=
+  ∃ point, facts.clock.boundaryAt? clock.basis instant = some point ∧
+    point.legalDay = facts.clock.legalDay instant ∧
+    windows.selectionAtObservation point = .unique s.edition s.ref ∧
+    (db.exactSource (.unique s.edition s.ref) s.record.site.source).isOk = true ∧
+    (match choice.alternative.program with
+      | .designation .. => contest.context.any fun source =>
+          (db.exactSource (.unique s.edition s.ref) source).isOk
+      | _ => true) = true ∧
+    ∃ candidate, contest.roster.candidate? contest.context Instant choice.alternative = some candidate ∧
+      let verified := { facts with classification :=
+        { facts.classification with sourceValid := db.sourceValidAt windows facts.clock } }
+      candidate.applies verified instant ∧ candidate.known verified instant answer
+
+def Competition.choose {c : Cursor s} (contest : Competition c T)
+    (requested : Option Lean.Name) : Except Failure contest.Choice := do
+  let some key := requested.orElse (fun _ => contest.roster.preferred) | throw .conflict
+  match found : contest.roster.alternatives.find? (·.key == key) with
+  | some alternative => return ⟨key,alternative,found⟩
+  | none => throw .missingField
+
+/-- The context is selected by the exact registered reference and term,
+not supplied by a proof or discovered by a module import. -/
+def Readings.contextSource [DecidableEq E] (roster : Readings) (_origin : Cursor s)
+    (contextEdition : E) : Except Failure (Option LawSource.SourceText) := do
+  let some spec := roster.context | return none
+  unless db.reference contextEdition == some spec.edition &&
+      spec.edition.instrument == s.ref.instrument do throw .wrongSource
+  let [(owner, term)] := db.targets key contextEdition spec.term | throw .missingEvidence
+  let selected ← select db owner (.unique contextEdition spec.edition)
+  discard <| selected.term term
+  discard <| db.exactSource (.unique contextEdition spec.edition) selected.record.site.source
+  return some selected.record.site.source
+
+/-- Read the declared support term using exactly the selected registry and
+edition. A same-spelling or same-typed unrelated object does not suffice. -/
+private def ReadingObjectSpec.check [DecidableEq E] (spec : ReadingObjectSpec)
+    (_origin : Cursor s) (edition : E) : Except Failure Unit := do
+  let some ref := db.reference edition | throw .missingEvidence
+  unless ref.instrument == s.ref.instrument do throw .wrongSource
+  let [(target, term)] := db.targets key edition spec.term | throw .missingEvidence
+  let selected ← select db target (.unique edition ref)
+  let found ← selected.term term
+  discard <| db.exactSource (.unique edition ref) selected.record.site.source
+  unless found.origin.identity == some spec.identity do throw .wrongSource
+
+private def ReadingObjectSpec.checkBase [DecidableEq E] (spec : ReadingObjectSpec)
+    (origin : Cursor s) : Except Failure Unit := do
+  let link ← origin.resolve spec.term
+  discard <| db.exactSource (.unique link.target.edition link.target.ref) link.target.record.site.source
+  unless link.origin.identity == some spec.identity do throw .wrongSource
+
+def Readings.authenticate [DecidableEq E] (roster : Readings) (origin : Cursor s)
+    (contextEdition : E) : Except Failure Unit := do
+  discard <| db.exactSource (.unique s.edition s.ref) s.record.site.source
+  for alternative in roster.alternatives do
+    match alternative.program with
+    | .classification concept => concept.checkBase origin
+    | .refinement concept qualification =>
+      concept.checkBase origin
+      qualification.check origin s.edition
+    | .designation subject _ concepts =>
+      subject.check origin contextEdition
+      for concept in concepts do concept.check origin contextEdition
+
+def Comparisons.bind [DecidableEq E] {roster : Readings} {origin : Cursor s}
+    {context : Option LawSource.SourceText} (bundle : Comparisons origin roster context T)
+    (contextEdition : E) : Except Failure (Competition origin T) := do
+  let anchor ← origin.readingAnchor
+  unless anchor.id == origin.id do throw .wrongSource
+  unless (← roster.contextSource origin contextEdition) == context do throw .wrongSource
+  roster.authenticate origin contextEdition
+  unless (NodeCompetition.coverage (roster.candidates context T)
+      bundle.certificates).certified.toList.Nodup do throw .conflict
+  if h : origin.node.row.grammar.references.filterMap
+      (fun link => match link with | .alternatives r => some r | _ => none) = [roster] then
+    return ⟨roster,context,h,bundle⟩
+  else throw .wrongSource
 
 section
 variable {Concept Identity Subject Property : Type} {Criterion : ConceptReading → Type}

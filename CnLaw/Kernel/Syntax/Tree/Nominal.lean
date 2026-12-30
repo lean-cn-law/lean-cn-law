@@ -86,12 +86,12 @@ def Cursor.objectId (c : Cursor s) : Except Failure ObjectId := do
   return id
 omit [DecidableEq E] in
 private def Cursor.nominalSpine {α : Type} (c : Cursor s) (initial : α)
-    (step : α → List (Cursor s) → α) (single : Bool := false) :
-    Except Failure (Cursor s × α) := do
+    (step : α → List (Cursor s) → α) (single : Bool := false)
+    (allowHeadless : Bool := false) : Except Failure (Option (Cursor s) × α) := do
   let mut node := c
   let mut acc := initial
   for _ in [:c.id - c.node.start + 1] do
-    if node.node.children.isEmpty then return (node,acc)
+    if node.node.children.isEmpty then return (some node,acc)
     let some children := node.children | throw .invalidTree
     if single && children.any (·.node.row.grammar.dependency == some .conj) then
       throw .conflict
@@ -101,6 +101,15 @@ private def Cursor.nominalSpine {α : Type} (c : Cursor s) (initial : α)
         node.node.row.grammar.category && children.any (fun c =>
           c.node.row.grammar.dependency.any (fun r => [UD.DepRel.obj,.iobj,.nsubj,.csubj].contains r))
       then throw .wrongSource
+    -- A bare determiner can express an actual elliptical nominal scope.
+    -- Only the selected container with a single direct modifier qualifies;
+    -- no guessed head, competing child, or nested borrowed determiner.
+    if allowHeadless && node.id == c.id && node.node.row.grammar.category == .lex .NOUN then
+      if let [marker] := children then
+        let g := marker.node.row.grammar
+        if g.category == .lex .DET && g.dependency == some .det &&
+            !g.adjunction && marker.node.children.isEmpty then
+          return (none,step acc children)
     let [head] := children.filter (fun p =>
       let g := p.node.row.grammar
       g.dependency.isNone && !g.adjunction &&
@@ -111,16 +120,26 @@ private def Cursor.nominalSpine {α : Type} (c : Cursor s) (initial : α)
 
 omit [DecidableEq E] in
 def Cursor.nominalHead (c : Cursor s) : Except Failure (Cursor s) := do
-  return (← c.nominalSpine () (fun a _ => a)).1
+  let some head := (← c.nominalSpine () (fun a _ => a)).1 | throw .missingField
+  return head
 
 omit [DecidableEq E] in
 /-- Read the actual dependents from the same nominal spine as its head.
-Keep the inner-to-outer ordering without enumerating irrelevant descendants. -/
+Only an explicitly allowed bare determiner has no overt head. -/
+def Cursor.nominalScopeWithDependents (c : Cursor s) (keep : UD.DepRel → Bool)
+    (single : Bool := false) (allowHeadless : Bool := false) :
+    Except Failure (Option (Cursor s) × List (Cursor s)) := do
+  let (head,levels) ← c.nominalSpine ([] : List (List (Cursor s))) (fun acc children =>
+    children.filter (fun child => child.node.row.grammar.dependency.any keep) :: acc) single allowHeadless
+  return (head,levels.flatten)
+
+omit [DecidableEq E] in
+/-- A strict nominal query requires an actual head. -/
 def Cursor.nominalWithDependents (c : Cursor s) (keep : UD.DepRel → Bool)
     (single : Bool := false) : Except Failure (Cursor s × List (Cursor s)) := do
-  let (head,levels) ← c.nominalSpine ([] : List (List (Cursor s))) (fun acc children =>
-    children.filter (fun child => child.node.row.grammar.dependency.any keep) :: acc) single
-  return (head,levels.flatten)
+  let (head,dependents) ← c.nominalScopeWithDependents keep single
+  let some head := head | throw .missingField
+  return (head,dependents)
 
 omit [DecidableEq E] in
 def Cursor.nominalDependents (c : Cursor s) (keep : UD.DepRel → Bool) :
@@ -137,6 +156,7 @@ def Cursor.nominalStructure (c : Cursor s) : Except Failure (Cursor s × List (C
       let grammar := part.node.row.grammar
       grammar.adjunction || grammar.dependency.any (fun d =>
         [UD.DepRel.nmod,.amod,.compound,.acl].contains d)) :: acc) true
+  let some head := head | throw .missingField
   return (head,levels.reverse.flatten)
 
 /-- An actual nominal member and its attachments, shared by standalone

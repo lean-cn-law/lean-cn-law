@@ -38,6 +38,9 @@ structure Interval where
   last : Nat
   deriving DecidableEq
 
+def Interval.intersect (w v : Interval) : Interval :=
+  ⟨max w.first v.first, min w.last v.last⟩
+
 def Interval.contains (w : Interval) (atIndex : Nat) : Bool :=
   w.first ≤ atIndex && atIndex ≤ w.last
 

@@ -197,9 +197,6 @@ private structure Export (E : Type) where
 
 private abbrev Exports (E : Type) := Std.TreeMap Lean.Name (List (Export E)) Lean.Name.cmp
 
-private def Interval.intersect (w v : Interval) : Interval :=
-  ⟨max w.first v.first, min w.last v.last⟩
-
 private abbrev PendingDeclarations := List (Interval × Nat)
 private abbrev DeclarationTables (E : Type) := Definitions × Exports E × Scopes
 
@@ -1173,7 +1170,9 @@ def registry (reference : E → Option Edition.Reference)
   let (table,exports,scopes) ← declarations articles
   let resolve := registryTargets exports scopes targets
   let db ← register reference corpus (← articles.mapM (·.entries pin)).flatten resolve
-  return {db with model := @resolveDefinition E first.domain.equal db scopes table}
+  return { db with
+    model := @resolveDefinition E first.domain.equal db scopes table
+    sourceOwners := addressOwnerLookup articles }
 
 -- Generic actual registry construction, using register_lookup and preserving
 -- the declaration and term target state of the production interpreter.
@@ -1198,7 +1197,9 @@ private theorem registry_fromDeclaredComponents {E : Type}
   obtain ⟨base, built, ref, pinned, resolved, records, _⟩ :=
     register_lookup reference corpus entries.flatten (registryTargets exports scopes targets)
       unique nonempty
-  refine ⟨{base with model := @resolveDefinition E first.domain.equal base scopes table}, ?_,
+  refine ⟨{ base with
+    model := @resolveDefinition E first.domain.equal base scopes table
+    sourceOwners := addressOwnerLookup (first :: rest) }, ?_,
     ref,pinned,resolved,records⟩
   simp [registry, instrument, declared, sourceEntries, bind, Except.bind, built]; rfl
 

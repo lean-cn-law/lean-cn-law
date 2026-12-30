@@ -16,12 +16,15 @@ structure Locations (selected : Selected db key) where
 
 def Selected.locations (selected : Selected db key) : Except Failure (Locations selected) := do
   let site := selected.record.site
-  let (label, ordinal) ← match site.position.path with
-    | [p, n] => pure (toString p, n)
-    | [p] => pure (toString p, 1)
-    | _ => throw .wrongSource
+  -- The printed paragraph label is already independently verified in
+  -- Site.address; a structural child number is not necessarily that label.
+  let (label,ordinal) ← match site.address,site.position.path with
+    | .paragraph label, [_] => pure (label,1)
+    | .paragraph label, [_,n] => pure (label,n)
+    | .sentence label n [], [_,ordinal] =>
+      if n == ordinal then pure (label,n) else throw .wrongSource
+    | _,_ => throw .wrongSource
   let root := ArticlePosition.sentence label ordinal []
-  unless site.address == root || site.address == .paragraph label do throw .wrongSource
   let nodes := selected.record.tree.index.nodes
   if nodes.isEmpty then throw .invalidTree
   let mut table : Std.TreeMap String Nat := {}

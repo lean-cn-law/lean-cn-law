@@ -4,6 +4,30 @@ import CnLaw.Semantics.Constitution.EditionRegistry
 namespace CnLaw.Semantics.Constitution.GeneralPrinciple
 open CnLaw CnLaw.Organization CnLaw.LegalModel CnLaw.Objects
 
+/-- Closed alternative programs; no proof imported by the author. -/
+def _root_.CnLaw.Semantics.Constitution.Interpretations.socialismReadings :
+    CnLaw.Syntax.Static.Readings :=
+  { alternatives :=
+      [{ key := `article1SocialismGeneral
+         program := .classification ⟨`stateNature.socialismTerm, ⟨"cn.constitution.socialism"⟩⟩ },
+       { key := `article1SocialismAtDate
+         program := .designation ⟨`stateNature.prcTerm, ⟨"cn-prc"⟩⟩ ⟨"cn.constitution.inUse"⟩
+           [⟨`stateNature.socialismTerm, ⟨"cn.constitution.socialism"⟩⟩,
+            ⟨`partyLeadership.socialismWithChineseCharacteristicsTerm,
+              ⟨"cn.constitution.socialismWithChineseCharacteristics"⟩⟩] },
+       { key := `article1SocialismFromFirst
+         program := .refinement ⟨`stateNature.socialismTerm, ⟨"cn.constitution.socialism"⟩⟩
+           ⟨`stateNature.peoplesDemocraticDictatorshipTerm,
+             ⟨"cn.constitution.peoplesDemocraticDictatorship"⟩⟩ }]
+    preferred := some `article1SocialismFromFirst
+    window := CnLaw.TemporalValidity.RecordedWindow.fromDay
+      (articlePreparedWindows.retainedWindow (articlePreparedWindows.recordedFrom .enacted1982))
+    context := some
+      { term := `partyLeadership.socialismWithChineseCharacteristicsTerm
+        edition := (articlePreparedWindows.referenceFor? .amended2018).get (by decide)
+        window := CnLaw.TemporalValidity.RecordedWindow.fromDay
+          (articlePreparedWindows.retainedWindow [.amended2018]) } }
+
 /-! ## 第1条：国家性质、根本制度与禁止破坏
 
 第一款说明中华人民共和国的国家性质，并区分工人阶级领导、工农联盟基础
@@ -11,11 +35,6 @@ open CnLaw CnLaw.Organization CnLaw.LegalModel CnLaw.Objects
 中国共产党领导的特征和不得破坏社会主义制度。末句复用前文的制度解释；
 句法备选和解释分歧均留在各自节点，不从条文本身推出个案事实或处罚。
 -/
-
-def socialismReadings : Syntax.Static.Readings :=
-  ⟨[`article1SocialismGeneral, `article1SocialismAtDate, `article1SocialismFromFirst],
-    some `article1SocialismFromFirst⟩
-
 
 /- AI：本条的形式化、解释说明和证明由 OpenAI Dot 改写；词节点上的引文仍为法条原文。 -/
 formalized_article article1
@@ -140,7 +159,7 @@ formalized_article article1
       | NOUN "社会主义" =>
           use_term stateNature.socialismTerm as socialismInterpretations =>
               { explanation := "本款未另选时沿用第一款的限定；另有一般读法与 2018 年语境读法。"
-                interpretations := socialismReadings
+                interpretations := Interpretations.socialismReadings
                 value := .temporalConcept stateNature.ideology
                 scopeFacets := [⟨"含义", "用同一个具体制度核对不同社会主义读法的结果。"⟩] }
       | NOUN "制度" =>

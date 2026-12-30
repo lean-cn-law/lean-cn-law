@@ -1,323 +1,367 @@
-import CnLaw.Kernel.Syntax.Compiler.Address
-import CnLaw.Kernel.Syntax.Tree.Data
-import CnLaw.Kernel.Syntax.Source.Program
+import CnLaw.Kernel.Syntax.Compiler.Closed
+import CnLaw.Kernel.Syntax.Artifact.Wire
 
-namespace CnLaw.LegalModel
-
-/-- Identity of a position whose kind is supplied by its syntactic governor. -/
-structure PositionId where
-  key : String
-
-end CnLaw.LegalModel
-
-/-! One lowering to data, using the existing article grammar. Semantic
-declarations are typechecked at their occurrence. No generated readers. -/
-namespace CnLaw.Syntax.Static
+namespace CnLaw.Syntax.Static.Direct
 open Lean
-
-/-- Only registered payload types can enter the static semantic table. -/
-class Encode (α : Type) where
-  encode : Lean.Name → α → SourcePayloadBinding
-
-instance (priority := low) [ClauseTree.SourceAtomicValue α] : Encode α where
-  encode key value := ⟨some key, none, none, some (ClauseTree.SourceAtomicValue.meaning value)⟩
-
-instance : Encode Objects.ObjectId where
-  encode key value := ⟨some key, some value, none, none⟩
-
-instance : Encode Objects.ObjectRef where
-  encode key value := ⟨some key, none, some value, none⟩
-
-instance : Encode LegalModel.PositionId where
-  encode key position :=
-    let id := Objects.ObjectId.ofString position.key
-    ⟨some key, some id, some (.object id), none⟩
-
-instance : Encode LegalModel.NamedNormativePosition where
-  encode key value := ⟨some key, some value.identity, some (.object value.identity), some (.modality value.kind)⟩
-
-instance : Encode (LegalModel.TemporalConcept Objects.ObjectId) where
-  encode key value := ⟨some key, some value.id, none, none⟩
-
-namespace Lower
 abbrev Term := TSyntax `term
+abbrev Result := Except String
+abbrev Cell := TimedRow Label Bindings
+abbrev Pos := LawSource.ArticlePosition
+abbrev Numbers := List (Interval × ArticleId)
+
+structure Domain where
+  instrument : String
+  size : Nat
+  ordinal : Name → Option Nat
+  symbols : Closed.Context
+  readings : NameMap Readings := {}
+
+private def bad {α : Type} (stx : Lean.Syntax) (msg : String) : Result α :=
+  .error s!"at byte {stx.getPos?.map (·.byteIdx)}: {msg}"
+
+private def position (s : StrLit) : Result Pos := do
+  let some p := LawSource.ArticlePosition.parse? s.getString | bad s "invalid structural address"
+  return p
+
+private def ord (d : Domain) (s : Term) : Result Nat := do
+  if s.raw.isIdent then
+    let some i := d.ordinal s.raw.getId | bad s "unregistered edition"
+    if i >= d.size then bad s "out of domain"
+    return i
+  unless s.raw.isOfKind `Lean.Parser.Term.dotIdent && s.raw[1].isIdent do
+    bad s "expected registered edition"
+  let some n := d.ordinal s.raw[1].getId | bad s "unknown edition"
+  unless n < d.size do bad s "out of domain"
+  return n
+
+private def bounds (d : Domain) (first last : Option Term) : Result Interval := do
+  let a := (← first.mapM (ord d)).getD 0
+  let b := (← last.mapM (ord d)).getD (d.size - 1)
+  unless a ≤ b && b < d.size do throw "invalid source window"
+  return ⟨a,b⟩
+
+private def nodeWindow (d : Domain) (w : TSyntax `articleNodeWindow) : Result Interval := do
+  match w with
+  | `(articleNodeWindow| retained_from $lo:term through $hi:term) => bounds d (some lo) (some hi)
+  | `(articleNodeWindow| retained_from $lo:term) => bounds d (some lo) none
+  | `(articleNodeWindow| through $hi:term) => bounds d none (some hi)
+  | _ => bad w "invalid node window"
+
+private def nameLit (s : Term) : Result Name := do
+  unless s.raw.isOfKind `Lean.Parser.Term.quotedName do bad s "expected literal name"
+  let some n := s.raw[0].isNameLit? | bad s "expected name"
+  if n.isAnonymous then bad s "empty reference"
+  return n
+
+private def optName (s : Term) : Result (Option Name) := do
+  match s with
+  | `(some $n:term) => return some (← nameLit n)
+  | `(none) => return none
+  | _ => bad s "expected optional name"
+
+private def items {α : Type} (read : Term → Result α) (s : Term) : Result (List α) := do
+  let `([$vs:term,*]) := s | bad s "expected closed list"
+  vs.getElems.toList.mapM read
+
+private def localCandidate (s : Term) : Result LocalSyntaxCandidate := do
+  let `({ $fs:structInstField,* }) := s | bad s "expected attachment record"
+  let mut seen : NameSet := {}
+  let mut target : Option Name := none
+  let mut reason : Option String := none
+  let mut key := none
+  let mut modifiers := []
+  let mut refs := []
+  for field in fs.getElems do
+    let `(Lean.Parser.Term.structInstField| $n:ident := $v:term) := field | bad field "invalid attachment"
+    if seen.contains n.getId then bad n "duplicate attachment"
+    seen := seen.insert n.getId
+    match n.getId with
+    | `target => target := some (← nameLit v)
+    | `reason =>
+      match v with
+      | `($txt:str) => reason := some txt.getString
+      | `($a:str ++ $b:str) => reason := some (a.getString ++ b.getString)
+      | _ => bad v "expected literal reason"
+    | `key => key ← optName v
+    | `modifiers => modifiers ← items (items nameLit) v
+    | `fromTargets => refs ← items nameLit v
+    | _ => bad n "unknown attachment field"
+  let some t := target | bad s "missing attachment target"
+  let some r := reason | bad s "missing reason"
+  return ⟨key,modifiers,refs,t,r⟩
+
+private def alternative (s : Term) : Result ReferentReading := do
+  let `(⟨$k:term, $ts:term, $reason:str⟩) := s | bad s "expected a referent reading"
+  return ⟨← optName k, ← items nameLit ts, reason.getString⟩
+
+private def qualifier (s : Term) : Result LegalModel.ReviewScopeFacet := do
+  let `(⟨$k:str, $v:str⟩) := s | bad s "expected literal facet"
+  return ⟨k.getString,v.getString⟩
+
+private def scopePair (s : Term) : Result (String × String) := do
+  let `(($k:str, $v:str)) := s | bad s "expected scope pair"
+  return (k.getString,v.getString)
+
+private def slotValue (s : Term) : Result SourceRelationSlot := do
+  match s with
+  | `(.identity) => return .identity
+  | `(.participant ⟨$k:str⟩) => return .participant (Objects.ObjectId.ofString k.getString)
+  | `(.attribute ⟨$k:str⟩) => return .attribute (Objects.ObjectId.ofString k.getString)
+  | _ => bad s "unknown relation slot"
+
+private def distribution (s : Term) : Result AdjunctDistribution := do
+  match s with
+  | `(.distributive) => return .distributive
+  | `(.collective) => return .collective
+  | `(.unresolved) => return .unresolved
+  | _ => bad s "unknown distribution"
+
+private def apposition (s : Term) : Result ConfirmedApposition := do
+  let `(some { supplement := $ref:term, reading := $kind:term }) := s | bad s "invalid apposition"
+  match kind with
+  | `(.specifies) => return ⟨← nameLit ref, .specifies⟩
+  | `(.identifies) => return ⟨← nameLit ref, .identifies⟩
+  | _ => bad kind "invalid apposition reading"
+
+inductive Change where
+  | position (p : Pos)
+  | grammar (category : PhraseStructure.Cat) (dep : Option UD.DepRel) (adjunction : Bool)
+
+def Change.apply (g : Label) : Change → Label
+  | .position p => { g with address := some p }
+  | .grammar c d a => { g with category := c, dependency := d, adjunction := a }
 
 structure Fields where
   names : Array Name := #[]
   exports : Array Name := #[]
-  references : Array Term := #[]
-  facets : Option Term := none
-  slot : Option Term := none
-  readings : Option Term := none
-  details : Array (TSyntax ``Lean.Parser.Term.structInstField) := #[]
-  address : Option Term := none
-  segments : Array Term := #[]
-  expected : Array Term := #[]
-  overrides : Array (Term × Term) := #[]
+  references : Array Link := #[]
+  facets : List LegalModel.ReviewScopeFacet := []
+  slot : Option SourceRelationSlot := none
+  readings : List ReferentReading := []
+  details : Attachment := {}
+  address : Option (Option Pos) := none
+  segments : Array (Name × List String) := #[]
+  expected : Array (Name × Projection) := #[]
+  overrides : Array (Interval × Change) := #[]
   implicitInput : Bool := false
-  values : Array Term := #[]
+  values : Array SourcePayloadBinding := #[]
   input : Option Name := none
-  distribution : Option Term := none
+  distribution : Option AdjunctDistribution := none
 
-def bound (f : Fields) (key : Name) (ty : Option Term) (value : Term) :
-    MacroM Fields := do
-  if let some written := ty then
-    let head ← match written with
-      | `(($id:ident)) | `($id:ident) => pure (some id)
-      | _ => pure none
-    if let some t := head then
-      let resolved ← Macro.resolveGlobalName t.getId
-      if resolved == [(`CnLaw.Syntax.AdjunctDistribution, [])] then
-        if f.distribution.isSome then Macro.throwErrorAt written "duplicate modifier distribution"
-        return {f with names := f.names.push key, distribution := some value}
-      let makeAlias (target : Ident) (view : Term) := do
-        let edge ← `(Link.alias $(quote key) $(quote target.getId) $view)
-        return { f with names := f.names.push key, references := f.references.push edge }
-      if resolved == [(`CnLaw.Objects.ObjectId, [])] then
-        if let `($id:ident) := value then
-          if !id.getId.getPrefix.isAnonymous && (← Macro.resolveGlobalName id.getId).isEmpty then
-            return ← makeAlias id (← `(AliasView.identity))
-      if resolved == [(`CnLaw.Objects.ObjectRef, [])] then
-        match value with
-        | `((.object $id:ident)) =>
-          if (← Macro.resolveGlobalName id.getId).isEmpty then
-            return ← makeAlias id (← `(AliasView.specific))
-        | `((.category $system:ident $id:ident)) =>
-          if (← Macro.resolveGlobalName id.getId).isEmpty &&
-              (← Macro.resolveGlobalName system.getId).isEmpty then
-            return ← makeAlias id (← `(AliasView.category $(quote system.getId)))
-        | _ => pure ()
-  if ty.isNone && value.raw.isIdent then
-    let target := value.raw.getId
-    unless (← Macro.resolveGlobalName target).any (·.2.isEmpty) do
-      let edge ← if target.getPrefix.isAnonymous then
-        `(Link.descendant $(quote key) $(quote (key.getPrefix ++ target)))
-      else `(Link.alias $(quote key) $(quote target))
-      return { f with names := f.names.push key, references := f.references.push edge }
-  let v ← match ty with
-    | some t => `(($value : $t))
-    | none => pure value
-  return { f with names := f.names.push key, values := f.values.push (← `(Encode.encode $(quote key) $v)) }
+def bound (d : Domain) (f : Fields) (key : Name) (ty : Option Term) (value : Term) :
+    Result Fields := do
+  let next := { f with names := f.names.push key }
+  match Closed.field d.symbols key (ty.map (·.raw)) (some value.raw) with
+  | .error msg => bad value s!"{key}: {msg}"
+  | .ok (.atom b) => return {next with values := f.values.push b}
+  | .ok (.link l) => return {next with references := f.references.push l}
+  | .ok (.distribution m) =>
+    if f.distribution.isSome then bad value "duplicate modifier distribution"
+    return {next with distribution := some m}
+  | .ok .label => bad value "expected model value"
 
-private def link (v : Term) : MacroM Term := do
+private def category (tag : Ident) : Result PhraseStructure.Cat := do
+  match tag.getId with
+  | `S => return .S
+  | `NOUN => return .lex .NOUN
+  | `PROPN => return .lex .PROPN
+  | `VERB => return .lex .VERB
+  | `AUX => return .lex .AUX
+  | `ADJ => return .lex .ADJ
+  | `DET => return .lex .DET
+  | `NUM => return .lex .NUM
+  | `ADV => return .lex .ADV
+  | `PRON => return .lex .PRON
+  | `ADP => return .lex .ADP
+  | `CCONJ => return .lex .CCONJ
+  | `SCONJ => return .lex .SCONJ
+  | `INTJ => return .lex .INTJ
+  | `PART => return .lex .PART
+  | `X => return .lex .X
+  | `SYM => return .lex .SYM
+  | `PUNCT => return .lex .PUNCT
+  | _ => bad tag "unknown UPOS"
+
+
+private def link (v : Term) : Result Link := do
   match v with
   | `((.term ($method:ident (α := ObjectId)))) =>
-    if method.getId.getString! != "holds" then Macro.throwErrorAt method "expected quantifier application"
-    `(Link.quantifiedObjects $(quote method.getId.getPrefix))
-  | `(.term $id:ident) => `(Link.term $(quote id.getId))
-  | `(.temporalConcept $id:ident) => `(Link.temporalConcept $(quote id.getId))
-  | `(.termAtType $id:ident) => `(Link.termAtType $(quote id.getId))
-  | _ => Macro.throwErrorAt v "expected a typed source link"
+    if method.getId.getString! != "holds" then bad method "expected quantifier application"
+    return .quantifiedObjects method.getId.getPrefix
+  | `(.term $id:ident) => return .term id.getId
+  | `(.temporalConcept $id:ident) => return .temporalConcept id.getId
+  | `(.termAtType $id:ident) => return .termAtType id.getId
+  | _ => bad v "expected a typed source link"
 
 private def exportName (owner key : Name) : Name :=
   if key.getRoot == `_root_ then key.replacePrefix `_root_ .anonymous else owner ++ key
 
-private def annotations (owner : Name) (f : Fields) (note : Term) : MacroM Fields := do
-  let `({ $fields:structInstField,* }) := note | Macro.throwErrorAt note "expected a source annotation"
+private def annotations (domain : Domain) (owner : Name) (f : Fields) (note : Term) : Result Fields := do
+  let `({ $fields:structInstField,* }) := note | bad note "expected a source annotation"
   let mut result := f
   let mut seen : NameSet := {}
   for field in fields.getElems do
     let `(Lean.Parser.Term.structInstField| $key:ident := $v:term) := field |
-      Macro.throwErrorAt field "expected a named source annotation"
-    if seen.contains key.getId then Macro.throwErrorAt key "duplicate source annotation"
+      bad field "expected a named source annotation"
+    if seen.contains key.getId then bad key "duplicate source annotation"
     seen := seen.insert key.getId
     match key.getId with
     | `adjunctDistribution =>
-      if result.distribution.isSome then Macro.throwErrorAt key "duplicate modifier distribution"
-      result := { result with distribution := some v }
+      if result.distribution.isSome then bad key "duplicate modifier distribution"
+      result := { result with distribution := some (← distribution v) }
     | `value => result := { result with references := result.references.push (← link v) }
     | `inheritInterpretations =>
-      let `($target:ident) := v | Macro.throwErrorAt v "expected the named descendant"
+      let `($target:ident) := v | bad v "expected named descendant"
       let target := if target.getId.isAtomic then owner ++ target.getId else target.getId
-      result := { result with references := result.references.push (← `(Link.inherited $(quote target))) }
+      result := { result with references := result.references.push (.inherited target) }
     | `interpretations =>
-      let entry ← `(Link.alternatives $v)
-      result := { result with references := result.references.push entry }
-    | `referentReadings => result := { result with readings := some v }
-    | `scopeFacets => result := { result with facets := some v }
-    | `relationSlot => result := { result with slot := some v }
-    | `syntaxRef | `syntaxCandidates | `confirmedApposition | `pairedWith | `controlledSubject | `controlledSubjectFrom | `scope =>
-      result := { result with details := result.details.push field }
-    | `description | `explanation => pure ()
-    | _ => Macro.throwErrorAt key "unsupported semantic annotation in static source"
+      let `($n:ident) := v | bad v "expected reading declaration"
+      let some roster := domain.readings.find? n.getId | bad n "unknown interpretation"
+      unless roster.valid do bad n "invalid readings"
+      result := { result with references := result.references.push (.alternatives roster) }
+    | `referentReadings => result := {result with readings := ← items alternative v}
+    | `scopeFacets => result := {result with facets := ← items qualifier v}
+    | `relationSlot => result := {result with slot := some (← slotValue v)}
+    | `syntaxRef => result := {result with details.syntaxRef := ← optName v}
+    | `syntaxCandidates => result := {result with details.syntaxCandidates := ← items localCandidate v}
+    | `confirmedApposition => result := {result with details.confirmedApposition := some (← apposition v)}
+    | `pairedWith => result := {result with details.pairedWith := ← optName v}
+    | `controlledSubjectFrom => result := {result with details.controlledSubjectFrom := ← optName v}
+    | `controlledSubject =>
+      let b ← match v with
+        | `(true) => pure true
+        | `(false) => pure false
+        | _ => bad v "expected literal control flag"
+      result := {result with details.controlledSubject := b}
+    | `scope => result := {result with details.scope := ← items scopePair v}
+    | `description | `explanation =>
+      match v with
+      | `($_:str) | `(spelling ++ $_:str) => pure ()
+      | _ => bad v "unsupported review syntax"
+    | _ => bad key "unsupported semantic annotation"
   return result
 
-private partial def payload (owner : Name) (f : Fields) (body : Term) : MacroM Fields := do
+private partial def payload (domain : Domain) (owner : Name) (f : Fields) (body : Term) : Result Fields := do
   match body with
   | `(model $id:ident $[: $ty:term]? := $value:term => $rest:term) =>
-    payload owner (← bound f (owner ++ id.getId) ty value) rest
+    payload domain owner (← bound domain f (owner ++ id.getId) ty value) rest
   | `(use_term $target:ident as $id:ident => $rest:term) =>
-    payload owner { f with names := f.names.push (owner ++ id.getId), references := f.references.push (← `(Link.exported $(quote target.getId))) } rest
+    payload domain owner { f with names := f.names.push (owner ++ id.getId), references := f.references.push (.exported target.getId) } rest
   | `(use_term $target:ident => $rest:term) =>
-    payload owner { f with references := f.references.push (← `(Link.exported $(quote target.getId))) } rest
-  | _ => annotations owner f body
+    payload domain owner { f with references := f.references.push (.exported target.getId) } rest
+  | _ => annotations domain owner f body
 
-private def row (tag : Ident) (marks : Array Ident) (shape : Term) (f : Fields)
-    (group : Option ConditionGrouping := none) (wrappedClause : Bool := false) : MacroM Term := do
-  let pos ← if tag.getId == `S then `(PhraseStructure.Cat.S)
-    else `(PhraseStructure.Cat.lex $(mkIdentFrom tag (`UD.UPOS ++ tag.getId)))
+private def row (tag : Ident) (marks : Array Ident) (shape : Shape) (f : Fields)
+    (group : Option ConditionGrouping := none) (wrappedClause : Bool := false) : Result (Row Label Bindings) := do
+  let pos ← category tag
   let (exceptionMarks, syntaxMarks) := marks.partition (fun m => [`exception,`independent].contains m.getId)
   let wrappedException := wrappedClause && exceptionMarks[0]?.any (·.getId == `exception)
   if !exceptionMarks.isEmpty && ((tag.getId != `S && !wrappedException) || exceptionMarks.size != 1) then
-    Macro.throwErrorAt tag "one scope role requires one actual clause"
-  let edge ← match (exceptionMarks[0]? : Option Ident) with
-    | none => `(Use.premise)
-    | some m => if m.getId == `exception then `(Use.exception) else `(Use.independent)
+    bad tag "one scope role requires one actual clause"
+  let edge : Use := match (exceptionMarks[0]? : Option Ident) with
+    | none => .premise
+    | some m => if m.getId == `exception then .exception else .independent
   let (links, roleMarks) := syntaxMarks.partition fun m => [`conditional,`purpose,`contrast].contains m.getId
-  if links.size > 1 then Macro.throwErrorAt tag "multiple governing relations"
-  let linking ← match (links[0]? : Option Ident) with
-    | some m => `(some $(mkIdentFrom m (`Clause.Linking ++ m.getId)))
-    | none => `(none)
+  if links.size > 1 then bad tag "multiple governing relations"
+  let linking : Option Clause.Linking ← match (links[0]? : Option Ident) with
+    | some m =>
+      match m.getId with
+      | `conditional => pure (some .conditional)
+      | `purpose => pure (some .purpose)
+      | `contrast => pure (some .contrast)
+      | _ => bad m "unsupported clause link"
+    | none => pure none
   let (modes, ordinary) := roleMarks.partition fun m => [`not,`all,`any].contains m.getId
   let negated := modes[0]?.any (·.getId == `not)
   let ops := if negated then modes.extract 1 modes.size else modes
-  if ops.size > 1 || ops.any (·.getId == `not) then Macro.throwErrorAt tag "invalid logical group"
+  if ops.size > 1 || ops.any (·.getId == `not) then bad tag "invalid logical group"
   let op := ops[0]?.map fun m => if m.getId == `any then ConditionGrouping.any else .all
-  if op.isSome && group.isSome && op != group then Macro.throwErrorAt tag "conflicting logical groups"
+  if op.isSome && group.isSome && op != group then bad tag "conflicting logical groups"
   let group := op.orElse (fun _ => group) |>.orElse fun _ => if negated then some .all else none
   let (kinds, deps) := ordinary.partition fun m => [`projection,`adjunction].contains m.getId
-  if kinds.size > 1 || deps.size > 1 then Macro.throwErrorAt tag "ambiguous dependency or attachment"
-  let relation ← match (deps[0]? : Option Ident) with
-    | some rel => `(some $(mkIdentFrom rel (`UD.DepRel ++ rel.getId)))
-    | none => `(none)
-  let attachment ← if kinds[0]?.any (·.getId == `adjunction) then `(true) else `(false)
-  let distribution ← match f.distribution with
-    | some v => pure v
-    | none => `(.unresolved)
-  let vs := f.values
-  let values ← if vs.isEmpty then `(none) else `(some [$vs,*])
-  let operation ← match group with
-    | some .all => `(some .all)
-    | some .any => `(some .any)
-    | some (.not _) => Macro.throwErrorAt tag "negation must bind an explicit condition group"
-    | none => `(none)
-  let operation ← if negated then `(Option.map ConditionGrouping.not $operation) else pure operation
-  let facets ← match f.facets with
-    | some v => pure v
-    | none => `([])
-  let slot ← match f.slot with
-    | some v => `(some $v)
-    | none => `(none)
-  let readings ← match f.readings with
-    | some v => pure v
-    | none => `([])
-  let details := f.details
-  let metadata ← if details.isEmpty then `(({} : Attachment)) else `(({ $details:structInstField,* } : Attachment))
-  let address ← match f.address with
-    | some a => pure a
-    | none => `(none)
-  let segments := f.segments
-  let expected := f.expected
-  let links := f.references
-  `(Row.mk $shape (Label.mk $pos $relation $attachment $distribution
-      [$links,*] $facets $slot $readings $metadata $linking $address [$segments,*] [$expected,*])
-      $(quote f.names.toList) $values $(quote f.input) $operation $edge $(quote f.exports.toList))
+  if kinds.size > 1 || deps.size > 1 then bad tag "ambiguous dependency or attachment"
+  let relation ← deps[0]?.mapM Closed.dependency
+  let attachment := kinds[0]?.any (·.getId == `adjunction)
+  if let some (.not _) := group then bad tag "invalid nested negation"
+  let op := if negated then group.map ConditionGrouping.not else group
+  let label : Label := ⟨pos,relation,attachment,f.distribution.getD .unresolved,
+      f.references.toList,f.facets,f.slot,f.readings,f.details,linking,
+      f.address.join,f.segments.toList,f.expected.toList⟩
+  return ⟨shape,label,f.names.toList,if f.values.isEmpty then none else some f.values.toList,
+    f.input,op,edge,f.exports.toList⟩
 
-private def windowTerm (domain : Term) (window : Option (TSyntax `articleNodeWindow)) :
-    MacroM Term := do
-  let bounds ← match window with
-    | none => `(none)
-    | some w =>
-      match w with
-      | `(articleNodeWindow| retained_from $first:term through $last:term) =>
-        `(some (Interval.ofBounds $domain (some $first) (some $last)))
-      | `(articleNodeWindow| retained_from $first:term) =>
-        `(some (Interval.ofBounds $domain (some $first) none))
-      | `(articleNodeWindow| through $last:term) =>
-        `(some (Interval.ofBounds $domain none (some $last)))
-      | _ => Macro.throwErrorAt w "invalid temporal selection"
-  pure bounds
+private def timed (domain : Domain) (data : Row Label Bindings)
+    (window : Option (TSyntax `articleNodeWindow)) (f : Fields := {}) : Result Cell := do
+  let variants := f.overrides.toList.map fun (w,c) => (w,c.apply data.grammar)
+  return ⟨data,← window.mapM (nodeWindow domain),variants,!variants.isEmpty && f.address.isSome⟩
 
-private def timed (domain data : Term) (window : Option (TSyntax `articleNodeWindow))
-    (f : Fields := {}) : MacroM Term := do
-  let bounds ← windowTerm domain window
-  if f.overrides.isEmpty then return ← `(TimedRow.mk $data $bounds [] false)
-  let base := mkIdent (← MonadQuotation.addMacroScope `baseRow)
-  let variants ← f.overrides.mapM fun (period, update) =>
-    `(($period, ($update : Label → Label) ($base:ident).grammar))
-  let required := f.address.isSome
-  `(let $base : Row Label Bindings := $data
-    TimedRow.mk $base $bounds [$variants,*] $(quote required))
-
-private def positions (domain : Term) (f : Fields) (addr : TSyntax `articleSourceParagraph) :
-    MacroM Fields := do
-  if f.address.isSome then Macro.throwErrorAt addr "duplicate source address"
-  let checked (txt : StrLit) := do
-    let position ← positionTerm txt
-    `(some $position)
+private def positions (domain : Domain) (f : Fields) (addr : TSyntax `articleSourceParagraph) :
+    Result Fields := do
+  if f.address.isSome then bad addr "duplicate source address"
+  let checked (txt : StrLit) : Result (Option Pos) := do
+    return some (← position txt)
   if let `(articleSourceParagraph| $txt:str) := addr then
     return { f with address := some (← checked txt) }
   unless addr.raw.isOfKind `CnLaw.Syntax.articleSourceParagraphWindows do
-    Macro.throwErrorAt addr "missing printed address"
+    bad addr "missing printed address"
   let mut parts := #[(addr.raw[0], addr.raw[1])]
   for part in addr.raw[2].getArgs do
-    unless part[1].getArgs.isEmpty do Macro.throwErrorAt part "expected a relative position"
+    unless part[1].getArgs.isEmpty do bad part "expected a relative position"
     parts := parts.push (part[2], part[3])
   let mut overrides := f.overrides
   for (txt,w) in parts do
     let `(articleSourceWindow| retained_from $lo:term $[through $hi:term]?) :=
-        (⟨w⟩ : TSyntax `articleSourceWindow) | Macro.throwErrorAt w "invalid source window"
-    let last ← match hi with
-      | some endKey => `(some $endKey)
-      | none => `(none)
-    let interval ← `(Interval.ofBounds $domain (some $lo) $last)
-    let a ← checked ⟨txt⟩
-    let update ← `(fun g : Label => { g with address := $a })
-    overrides := overrides.push (interval, update)
-  return { f with overrides, address := some (← `(none)) }
+        (⟨w⟩ : TSyntax `articleSourceWindow) | bad w "invalid source window"
+    let interval ← bounds domain (some lo) hi
+    let p ← position ⟨txt⟩
+    overrides := overrides.push (interval, .position p)
+  return { f with overrides, address := some none }
 
-private def projection (ty : Term) : MacroM Term := do
+private def projection (ty : Term) : Result Projection := do
   match ty with
-  | `(SourceMeasuredNominal) => `(Projection.measure)
-  | `((PropertyAttribution ObjectId ObjectId)) => `(Projection.property)
-  | `((List SourceNominalFrame)) => `(Projection.nominalList)
-  | _ => Macro.throwErrorAt ty "unknown typed structural projection"
+  | `(SourceMeasuredNominal) => return (Projection.measure)
+  | `((PropertyAttribution ObjectId ObjectId)) => return (Projection.property)
+  | `((List SourceNominalFrame)) => return (Projection.nominalList)
+  | _ => bad ty "unknown typed structural projection"
 
-private def specField (domain : Term) (owner : Name) (f : Fields) (spec : TSyntax `articlePhraseExport) :
-    MacroM Fields := do
+private def specField (domain : Domain) (owner : Name) (f : Fields) (spec : TSyntax `articlePhraseExport) :
+    Result Fields := do
   match spec with
   | `(articlePhraseExport| as $id:ident : $ty:term) =>
     let key := owner ++ id.getId
-    let expected ← `(($(quote key), $(← projection ty)))
+    let expected := (key, ← projection ty)
     return { f with names := f.names.push key, expected := f.expected.push expected }
   | `(articlePhraseExport| as $id:ident) | `(articlePhraseExport| model $id:ident) =>
     return { f with names := f.names.push (owner ++ id.getId) }
   | `(articlePhraseExport| model $id:ident $[: $ty:term]? := $v:term) =>
-    bound f (owner ++ id.getId) ty v
+    bound domain f (owner ++ id.getId) ty v
   | `(articlePhraseExport| condition) =>
-    if f.input.isSome || f.implicitInput then Macro.throwErrorAt spec "duplicate condition input"
+    if f.input.isSome || f.implicitInput then bad spec "duplicate condition input"
     return { f with implicitInput := true }
   | `(articlePhraseExport| condition $id:ident) =>
-    if f.input.isSome || f.implicitInput then Macro.throwErrorAt spec "duplicate condition input"
+    if f.input.isSome || f.implicitInput then bad spec "duplicate condition input"
     return { f with input := some (owner ++ id.getId) }
   | `(articlePhraseExport| use_term $id:ident) =>
-    return { f with references := f.references.push (← `(Link.exported $(quote id.getId))) }
+    return { f with references := f.references.push (.exported id.getId) }
   | `(articlePhraseExport| export_term $id:ident) =>
     return { f with exports := f.exports.push (exportName owner id.getId) }
   | `(articlePhraseExport| export_term $id:ident [$pieces:str,*]) =>
     let name := exportName owner id.getId
     let parts := pieces.getElems.map (·.getString)
-    if parts.isEmpty || parts.any String.isEmpty then Macro.throwErrorAt id "empty term segment"
-    let entry ← `(($(quote name), $(quote parts.toList)))
+    if parts.isEmpty || parts.any String.isEmpty then bad id "empty term segment"
+    let entry := (name, parts.toList)
     return { f with exports := f.exports.push name, segments := f.segments.push entry }
   | `(articlePhraseExport| source $addr:articleSourceParagraph) => positions domain f addr
   | `(articlePhraseExport| category $tag:ident $[. $marks:ident]* $window:articleNodeWindow) =>
     let (kinds, roles) := marks.partition fun m => [`projection,`adjunction].contains m.getId
-    if kinds.size > 1 || roles.size > 1 then Macro.throwErrorAt tag "ambiguous category override"
-    let cat ← if tag.getId == `S then `(PhraseStructure.Cat.S)
-      else `(PhraseStructure.Cat.lex $(mkIdentFrom tag (`UD.UPOS ++ tag.getId)))
-    let att ← if kinds[0]?.any (·.getId == `adjunction) then `(true) else `(false)
-    let dep ← match (roles[0]? : Option Ident) with
-      | none => `(none)
-      | some r => `(some $(mkIdentFrom r (`UD.DepRel ++ r.getId)))
-    let update ← `(fun g : Label => {g with category := $cat, dependency := $dep, adjunction := $att})
-    let bounds ← windowTerm domain (some window)
-    return { f with overrides := f.overrides.push ((← `(Option.getD $bounds (Interval.mk 1 0))), update) }
-  | _ => Macro.throwErrorAt spec "unsupported static phrase attribute"
+    if kinds.size > 1 || roles.size > 1 then bad tag "ambiguous category override"
+    let cat ← category tag
+    let att := kinds[0]?.any (·.getId == `adjunction)
+    let dep ← roles[0]?.mapM Closed.dependency
+    let period ← nodeWindow domain window
+    return { f with overrides := f.overrides.push (period,.grammar cat dep att) }
+  | _ => bad spec "unsupported static phrase attribute"
 
-/-- Propagate an explicit observation to eligible heads only. A named
-compound owns its own observation; grouped alternatives keep their own
-source inputs. Never manufacture an input from punctuation or spelling. -/
 private def observedChild (parent : Name) (child : TSyntax `articleIndentedLine)
     (explicitCondition : Bool) : Bool :=
   let tag := child.raw[1].getId
@@ -336,43 +380,43 @@ private def observedChild (parent : Name) (child : TSyntax `articleIndentedLine)
     let roles := child.raw[3].getArgs.filter (·.isIdent)
     roles.all (fun r => [`conj,`amod,`advmod].contains r.getId)
 
-private partial def emit (domain : Term) (owner : Name) (raw : TSyntax `articleIndentedLine)
-    (out : Array Term) (observe : Bool) (namedParent := false) : MacroM (Array Term) := do
+private partial def emit (domain : Domain) (owner : Name) (raw : TSyntax `articleIndentedLine)
+    (out : Array Cell) (observe : Bool) (namedParent := false) : Result (Array Cell) := do
   let line : TSyntax `articleIndentedLine := ⟨inferCollectedDependencies raw.raw⟩
   let leaf (tag : Ident) (text : StrLit) (dep : Option Ident) (f : Fields)
       (window : Option (TSyntax `articleNodeWindow) := none) := do
     let f := if observe && f.names.size == 1 then {f with input := f.names[0]?} else f
-    let shape ← `(Shape.token $text)
+    let shape := Shape.token text.getString
     return out.push (← timed domain (← row tag dep.toArray shape f) window)
   match lexicalCoordinator line with
   | `(articleIndentedLine| | $tag:ident $text:str [] $[$w:articleNodeWindow]? $[, $note:term]?) =>
     if !namedParent && [`NOUN, `PROPN, `VERB, `ADJ, `NUM].contains tag.getId then
-      Macro.throwErrorAt line "a material token cannot inherit a grammar-only relation as its model"
-    let f : Fields := {references := #[(← `(Link.parent 0))]}
+      bad line "a material token cannot inherit a grammar-only relation as its model"
+    let f : Fields := {references := #[(.parent 0)]}
     let fields ← match note with
-      | some n => annotations owner f n
+      | some n => annotations domain owner f n
       | none => pure f
     leaf tag text none fields w
   | `(articleIndentedLine| | $tag:ident $text:str $[$w:articleNodeWindow]? use_term $id:ident $[, $note:term]?) =>
-    let f : Fields := {references := #[(← `(Link.exported $(quote id.getId)))]}
+    let f : Fields := {references := #[(.exported id.getId)]}
     let fields ← match note with
-      | some n => annotations owner f n
+      | some n => annotations domain owner f n
       | none => pure f
     leaf tag text none fields w
   | `(articleIndentedLine| | $tag:ident $text:str $[. $d:ident]?) => leaf tag text d {}
   | `(articleIndentedLine| | $tag:ident $text:str $[. $d:ident]? $[$window:articleNodeWindow]? as $id:ident $[, $note:term]?) =>
     let f : Fields := { names := #[owner ++ id.getId] }
     let fields ← match note with
-      | some n => annotations owner f n
+      | some n => annotations domain owner f n
       | none => pure f
     leaf tag text d fields window
   | `(articleIndentedLine| | $tag:ident $text:str $[. $d:ident]? $window:articleNodeWindow $[=> $body:term]?) =>
     let fields ← match body with
-      | some note => payload owner {} note
+      | some note => payload domain owner {} note
       | none => pure {}
     leaf tag text d fields (some window)
   | `(articleIndentedLine| | $tag:ident $text:str $[. $d:ident]? , $note:term) =>
-    leaf tag text d (← annotations owner {} note)
+    leaf tag text d (← annotations domain owner {} note)
   | `(articleIndentedLine| | $tag:ident $text:str $[. $d:ident]? $[export_term $id:ident]? => $body:term) =>
     if observe then
       match body with
@@ -380,13 +424,13 @@ private partial def emit (domain : Term) (owner : Name) (raw : TSyntax `articleI
       | `(use_term $_:ident as $_:ident => $_:term)
       | `(use_term $_:ident => $_:term)
       | `({ $_:structInstField,* }) => pure ()
-      | _ => Macro.throwErrorAt body "expected a single typed condition predicate"
-    leaf tag text d (← payload owner { exports := id.toArray.map (fun n => exportName owner n.getId) } body)
+      | _ => bad body "expected a single typed condition predicate"
+    leaf tag text d (← payload domain owner { exports := id.toArray.map (fun n => exportName owner n.getId) } body)
   | `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $[$window:articleNodeWindow]? $specs:articlePhraseExport* $children:articleIndentedLine* $[, $note:term]?) =>
     let mut f ← specs.foldlM (fun acc spec => specField domain owner acc spec) {}
-    if let some n := note then f ← annotations owner f n
+    if let some n := note then f ← annotations domain owner f n
     let groups := children.filterMap conditionLink?
-    if groups.any (fun g => some g != groups[0]?) then Macro.throwErrorAt line "mixed condition links"
+    if groups.any (fun g => some g != groups[0]?) then bad line "mixed condition links"
     let observed := (observe || f.implicitInput) && f.input.isNone
     -- Bare negation governs the implicit conjunction of all eligible
     -- children, exactly as explicit `.not .all` does.
@@ -401,19 +445,117 @@ private partial def emit (domain : Term) (owner : Name) (raw : TSyntax `articleI
     let wrapped := tag.getId == `ADP && marks.any (·.getId == `adjunction) &&
       (children.filter (·.raw[1].getId == `S)).size == 1 &&
       children.all (fun c => [`ADP,`S,`PART,`PUNCT].contains c.raw[1].getId)
-    let branch ← row tag marks (← `(Shape.branch $(quote children.size))) f op wrapped
+    let branch ← row tag marks (.branch children.size) f op wrapped
     return rows.push (← timed domain branch window f)
-  | _ => Macro.throwErrorAt line "unsupported static tree node"
+  | _ => bad line "unsupported static tree node"
 
 /-- Emit one data plan with sparse local changes. The source owner and its
 root names are supplied after resolving the article address. -/
-def program (domain : Term) (owner : Name) (fields : Fields)
-    (children : Array (TSyntax `articleIndentedLine)) : MacroM Term := do
+def program (domain : Domain) (owner : Name) (fields : Fields)
+    (children : Array (TSyntax `articleIndentedLine)) : Result (List Cell) := do
   let rows ← children.foldlM (fun acc child =>
     emit domain owner ⟨normalizeArticleReviewOrder child.raw⟩ acc false) #[]
-  let root ← row (mkIdent `S) #[] (← `(Shape.branch $(quote children.size))) { fields with names := #[owner] ++ fields.names }
+  let root ← row (mkIdent `S) #[] (.branch children.size) { fields with names := #[owner] ++ fields.names }
   let all := rows.push (← timed domain root none)
-  `(([$all,*] : List (TimedRow Label Bindings)))
+  return all.toList
 
-end Lower
-end CnLaw.Syntax.Static
+private def period (domain : Domain) (lo : Term) (hi : Option Term) : Result Interval :=
+  bounds domain (some lo) hi
+
+private def window (domain : Domain) (w : Syntax) : Result Interval := do
+  let `(articleSourceWindow| retained_from $lo:term $[through $hi:term]?) :=
+    (⟨w⟩ : TSyntax `articleSourceWindow) | bad w "invalid source window"
+  period domain lo hi
+
+private def numbering (domain : Domain) (scope : Interval) (root : TSyntax `articleRootSource) : Result Numbers := do
+  let n ← articleIdValue ⟨root.raw[0]⟩
+  if !root.raw.isOfKind `CnLaw.Syntax.articleRootSourceWindows then return [(scope,n)]
+  let w ← window domain root.raw[1]
+  let mut rows := #[ (w,n) ]
+  for line in root.raw[2].getArgs do
+    let n ← articleIdValue ⟨line[1]⟩
+    let w ← window domain line[2]
+    rows := rows.push ((w,n))
+  return rows.toList
+
+private def paths (domain : Domain) (scope : Interval) (number : Option (TSyntax `articleSourceNumber))
+    (addr : Syntax) : Result (List (Interval × Pos)) := do
+  let p ← position ⟨addr[0]⟩
+  if !addr.isOfKind `CnLaw.Syntax.articleSourceParagraphWindows then return [(scope,p)]
+  let w ← window domain addr[1]
+  let mut rows := #[ (w,p) ]
+  for line in addr[2].getArgs do
+    if let some n := line[1].getArgs[0]? then
+      let some declared := number | bad n "expected an inherited number"
+      if (← articleIdValue ⟨n⟩) != (← articleIdValue declared) then
+        bad n "number changes belong to the article"
+    let p ← position ⟨line[2]⟩
+    let w ← window domain line[3]
+    rows := rows.push ((w,p))
+  return rows.toList
+
+private def lowerItem (domain : Domain) (articleScope : Interval) (root : Option Numbers)
+    (item : TSyntax `articleSentenceSpec) : Result (Sentence Label Bindings) := do
+  let s := item.raw
+  let owner := s[2].getId
+  let explicit := s.isOfKind `CnLaw.Syntax.articleSourceAddressInForce ||
+    s.isOfKind `CnLaw.Syntax.articleDeclaredSourceModel
+  let review := s.isOfKind `CnLaw.Syntax.articleDeclaredSourceModel ||
+    s.isOfKind `CnLaw.Syntax.articleInheritedSourceModel
+  let pos := if explicit then 5 else 4
+  let number : Option (TSyntax `articleSourceNumber) := if explicit then some ⟨s[4]⟩ else none
+  let numbers ← match number, root with
+    | some n, none =>
+      let printed ← articleIdValue n
+      pure [(articleScope,printed)]
+    | none, some values => pure values
+    | _, _ => bad s "expected exactly one source numbering declaration"
+  let scopeNode := s[pos + (if review then 2 else 1)]
+  let (scope, inserted) ← match (scopeNode.getArgs[0]?.map (fun w => (⟨w⟩ : TSyntax `articleEditionScope))) with
+    | none => pure (articleScope, false)
+    | some w =>
+      match w with
+      | `(articleEditionScope| inserted_from $lo:term $[through $hi:term]?) => pure (← period domain lo hi, true)
+      | `(articleEditionScope| retained_from $lo:term $[through $hi:term]?) => pure (← period domain lo hi, false)
+      | _ => bad w "invalid sentence window"
+  let addresses ← paths domain scope number s[pos]
+  let mut fields : Fields := {}
+  let mut conclusion : Option String := none
+  let mut note : Option String := none
+  if review then
+    let `(({ $annotations:structInstField,* })) := (⟨s[pos+1]⟩ : Term) |
+      bad s[pos+1] "expected static root metadata"
+    let mut seen : NameSet := {}
+    for field in annotations.getElems do
+      let `(Lean.Parser.Term.structInstField| $key:ident := $v:term) := field |
+        bad field "expected named field"
+      if seen.contains key.getId then bad key "duplicate root annotation"
+      seen := seen.insert key.getId
+      let `($strVal:str) := v | bad v "expected literal root text"
+      match key.getId with
+      | `conclusion => conclusion := some strVal.getString
+      | `scopeNote => note := some strVal.getString
+      | _ => bad key "unsupported semantic root field"
+  else if explicit && !s[7].getArgs.isEmpty then
+    let m := s[7]
+    let key := owner ++ m[1].getId
+    let ty := m[2].getArgs[1]?.map (fun t => (⟨t⟩ : Term))
+    if let some v := m[3].getArgs[1]? then
+      fields ← bound domain fields key ty ⟨v⟩
+    else
+      if ty.isSome then bad m "typed model requires a value"
+      fields := {fields with names := #[key]}
+  let rows ← program domain owner fields (s.getArgs.back!.getArgs.map fun c => ⟨c⟩)
+  return ⟨owner,numbers,addresses,scope,inserted,rows,conclusion,note⟩
+
+def article (domain : Domain) (cmd : Lean.Syntax) (ns : Name) : Result Artifact.ArticleData := do
+  let `(formalized_article $name:ident retained_from $first:term $[through $last:term]?
+       $[source $root:articleRootSource]? where $items:articleSentenceSpec*) := cmd |
+    bad cmd "expected a registered article domain"
+  if domain.instrument.isEmpty then bad cmd "missing instrument or namespace"
+  let scope ← period domain first last
+  let numbers ← root.mapM (numbering domain scope)
+  let sentences ← items.mapM (lowerItem domain scope numbers)
+  return ⟨domain.instrument,name.getId,scope,sentences.toList,ns⟩
+
+end CnLaw.Syntax.Static.Direct

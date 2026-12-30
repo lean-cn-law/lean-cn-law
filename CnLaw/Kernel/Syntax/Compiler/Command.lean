@@ -5,13 +5,16 @@ import CnLaw.Kernel.Syntax.Compiler.StaticArticle
 namespace CnLaw.Syntax
 open Lean Lean.Elab Lean.Elab.Command
 
-/-- Compile registered articles through a single data-only command.
-The ordinal table belongs to the instrument's edition declaration. -/
+/-- The syntax node is only inserted as the RHS by the registered command.
+The declaration refers to one typed value: no per-field term elaboration. -/
+@[term_elab formalizedArticleCmd] private def elabArticleValue : Lean.Elab.Term.TermElab := fun stx _ =>
+  Static.Lower.articleExpr stx
+
 @[command_elab formalizedArticleCmd] private def elabFormalizedArticle : CommandElab :=
   adaptExpander fun stx => do
-    let domain := mkIdentFrom stx[1] (Name.mkSimple "articleOrdinals")
-    let ns ← getCurrNamespace
-    liftMacroM <| Static.Lower.article ⟨domain.raw⟩ stx ns
+    let name : Ident := ⟨stx[1]⟩
+    let body : TSyntax `term := ⟨stx⟩
+    `(@[static_article] def $name := $body)
 
 /-- Check resolved locals, so a global or shadowing binder with the same spelling is legal. -/
 elab "selected_scope% " "[" forbidden:ident,* "] " value:term : term => do

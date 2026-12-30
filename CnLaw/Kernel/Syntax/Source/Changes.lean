@@ -336,6 +336,94 @@ theorem Article.key_nonempty (a : Article E G V) (owner : Lean.Name) :
   have sizeZero := String.isEmpty_iff_utf8ByteSize_eq_zero.mp empty
   simp [Article.key, String.utf8ByteSize_append] at sizeZero <;> omega
 
+
+/-- A compact reverse address record. The intervals are author declaration
+ranges, not copies of every selected version. -/
+private structure AddressEntry (E : Type) where
+  instrument : String
+  number : ArticleId
+  address : LawSource.ArticlePosition
+  owner : ProvisionId
+  domain : Edition.EditionOrdinals E
+  scope : Interval
+
+private abbrev AddressIndex (E : Type) := Std.TreeMap String (List (AddressEntry E))
+
+private def addressKey (instrument : String) (number : ArticleId)
+    (address : LawSource.ArticlePosition) : String :=
+  s!"{instrument.length}:{instrument}{number.key.length}:{number.key}{address.key}"
+
+/-- Sweep the closed interval endpoints. For well-formed disjoint number
+and address runs there is at most one active pair per cut. Invalid overlaps
+fail closed before constructing the address index, including equal values.
+No edition ordinals are enumerated. -/
+private def addressRuns (scope : Interval)
+    (numbers : List (Interval × ArticleId)) (addresses : List (Interval × LawSource.ArticlePosition)) :
+    Except Failure (List (Interval × ArticleId × LawSource.ArticlePosition)) := do
+  let mut events : Std.TreeMap Nat (List
+    (Sum (Nat × Option ArticleId) (Nat × Option LawSource.ArticlePosition))) := {}
+  for ((range,number),id) in numbers.zipIdx do
+    let range := scope.intersect range
+    if range.first ≤ range.last then
+      events := events.insert range.first (.inl (id,some number) :: events.getD range.first [])
+      events := events.insert (range.last + 1) (.inl (id,none) :: events.getD (range.last + 1) [])
+  for ((range,address),id) in addresses.zipIdx do
+    let range := scope.intersect range
+    if range.first ≤ range.last then
+      events := events.insert range.first (.inr (id,some address) :: events.getD range.first [])
+      events := events.insert (range.last + 1) (.inr (id,none) :: events.getD (range.last + 1) [])
+  let mut activeNumbers : Std.TreeMap Nat ArticleId := {}
+  let mut activeAddresses : Std.TreeMap Nat LawSource.ArticlePosition := {}
+  let mut result := []
+  let mut cuts := events.toList
+  for _ in [:events.size] do
+    let (bound,changes) :: rest := cuts | break
+    cuts := rest
+    for change in changes do
+      match change with
+      | .inl (id,some number) => activeNumbers := activeNumbers.insert id number
+      | .inl (id,none) => activeNumbers := activeNumbers.erase id
+      | .inr (id,some address) => activeAddresses := activeAddresses.insert id address
+      | .inr (id,none) => activeAddresses := activeAddresses.erase id
+    if activeNumbers.size > 1 || activeAddresses.size > 1 then throw .conflict
+    let (next,_) :: _ := rest | break
+    for (_,number) in activeNumbers.toList do
+      for (_,address) in activeAddresses.toList do
+        result := (⟨bound,next-1⟩,number,address) :: result
+  return result.reverse
+
+/-- Index only intersections of actual declaration intervals. Do not
+materialize any edition tree or enumerate the edition domain. -/
+def addressOwners (articles : List (Article E G V)) :
+    Except Failure (E → LawSource.Provision → List ProvisionId) := do
+  let mut index : AddressIndex E := {}
+  for article in articles do
+    for sentence in article.sentences do
+      for (scope,number,address) in
+          ← addressRuns (article.scope.intersect sentence.scope) sentence.numbers sentence.addresses do
+        let entry : AddressEntry E :=
+          ⟨article.instrument,number,address,article.key sentence.owner,article.domain,scope⟩
+        let key := addressKey article.instrument number address
+        index := index.insert key (entry :: index.getD key [])
+  return fun edition provision =>
+    match provision.law, LawSource.ArticlePosition.parse? provision.paragraph with
+    | .registered instrument, some address =>
+      (index.getD (addressKey instrument provision.article address) []).filterMap fun entry =>
+        if entry.instrument == instrument && entry.number == provision.article &&
+            entry.address == address &&
+            (entry.domain.ordinal? edition).any entry.scope.contains then
+          some entry.owner
+        else none
+    | _, _ => []
+
+/-- The same reverse index is built on the first authenticated source lookup.
+Registration and ordinary term reads do not need it. An invalid address
+schedule stays an explicit failure, never an empty result or a new walk. -/
+def addressOwnerLookup (articles : List (Article E G V)) :
+    E → LawSource.Provision → Except Failure (List ProvisionId) :=
+  let index := Thunk.mk fun _ => addressOwners articles
+  fun edition provision => index.get.map (fun lookup => lookup edition provision)
+
 /-- Select a named historical edition without making an assertion of
 effect at a time. The archive must still identify and verify its source. -/
 def Archive.atEdition (db : Archive E G V) (key : ProvisionId) (edition : E) :

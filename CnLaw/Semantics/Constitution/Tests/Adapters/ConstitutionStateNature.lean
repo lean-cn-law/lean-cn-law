@@ -1,6 +1,6 @@
 -- @audit-support
 import CnLaw.Semantics.Constitution.Tests.Adapters.Reviewed
-import CnLaw.Semantics.Constitution.GeneralPrinciples.SystemReadings
+import CnLaw.Semantics.Constitution.Interpretations.StateNature
 
 /-! Compare the four 2018 records using the compiled sentence, its own
 modality and the typed roles. The independent extraction enters only at
@@ -9,7 +9,7 @@ namespace CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionStateNature
 open CnLawNormVerify
 
 open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.TemporalValidity
-open CnLaw.Semantics.Constitution.GeneralPrinciple
+open CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.Interpretations
 open CnLawNormVerify.ArticleAlignment
 
 open CnLaw.Syntax.Static

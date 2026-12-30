@@ -37,16 +37,51 @@ namespace Static
 
 deriving instance DecidableEq for LegalModel.ReviewScopeFacet
 
+/-- Closed interpretation data. The existing temporal classification
+interpreter, not the author, supplies its judgment. -/
+structure ReadingObjectSpec where
+  term : Lean.Name
+  identity : CnLaw.Objects.ObjectId
+  deriving DecidableEq
+
+inductive ClassificationReadingSpec where
+  | classification (concept : ReadingObjectSpec)
+  | refinement (concept refinement : ReadingObjectSpec)
+  | designation (subject : ReadingObjectSpec) (property : CnLaw.Objects.ObjectId)
+      (concepts : List ReadingObjectSpec)
+  deriving DecidableEq
+
 /-- Legal alternatives are identified independently of any evaluator
 or legal argument offered in support of one of them. -/
-structure Readings where
-  keys : List Lean.Name
-  preferred : Option Lean.Name
+structure ReadingAlternative where
+  key : Lean.Name
+  program : ClassificationReadingSpec
   deriving DecidableEq
+
+/-- Exact registered context reference; no source quotation is copied. -/
+structure ReadingContextSpec where
+  term : Lean.Name
+  edition : CnLaw.Edition.Reference
+  window : CnLaw.TemporalValidity.RecordedWindow
+  deriving DecidableEq
+
+structure Readings where
+  alternatives : List ReadingAlternative
+  preferred : Option Lean.Name
+  window : CnLaw.TemporalValidity.RecordedWindow
+  context : Option ReadingContextSpec := none
+  deriving DecidableEq
+
+def Readings.keys (r : Readings) : List Lean.Name :=
+  r.alternatives.map (·.key)
 
 def Readings.valid (r : Readings) : Bool :=
   r.keys.length ≥ 2 && r.keys.all (!·.isAnonymous) && r.keys.Nodup &&
-    r.preferred.all (r.keys.contains ·)
+    r.preferred.all (r.keys.contains ·) && r.window.validInterval &&
+    r.context.all (fun context => context.window.validInterval && !context.term.isAnonymous) &&
+    r.alternatives.all (fun a => match a.program with
+      | .designation .. => r.context.isSome
+      | _ => true)
 
 /-- The same identity may be used as a specific referent, or as
 a category within an expressly identified classification system. -/

@@ -4,17 +4,18 @@ import CnLaw.Kernel.Source.LawSource
 namespace CnLaw.Syntax
 open Lean
 
-def articleIdValue (source : TSyntax `articleSourceNumber) : MacroM CnLaw.ArticleId := do
-  match source with
-  | `(articleSourceNumber| $number:num) => return .ordinary number.getNat
-  | `(articleSourceNumber| $label:str) =>
-      let some article := CnLaw.ArticleId.parseKey? label.getString |
-        Macro.throwErrorAt label "invalid printed article identity"
-      return article
-  | _ => Macro.throwErrorAt source "expected an article identity"
+def articleIdValue (s : TSyntax `articleSourceNumber) : Except String ArticleId := do
+  match s with
+  | `(articleSourceNumber| $n:num) => return .ordinary n.getNat
+  | `(articleSourceNumber| $v:str) =>
+    let some k := ArticleId.parseKey? v.getString | throw "invalid article identity"
+    return k
+  | _ => throw "invalid source number"
 
 def articleIdTerm (source : TSyntax `articleSourceNumber) : MacroM (TSyntax `term) := do
-  let article ← articleIdValue source
+  let article ← match articleIdValue source with
+    | .ok a => pure a
+    | .error e => Macro.throwErrorAt source e
   match article.extension with
   | .plain => `(CnLaw.ArticleId.ordinary $(quote article.base))
   | .inserted suffix _ => `(CnLaw.ArticleId.inserted $(quote article.base) $(quote suffix))

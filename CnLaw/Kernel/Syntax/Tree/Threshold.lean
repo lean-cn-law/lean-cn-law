@@ -117,17 +117,17 @@ structure RatioCriterion (s : Selected db key) where
   base : Cursor s
   population : Option Population
   populationMarker : Option (Cursor s)
-  domainHead : Cursor s
+  domainHead : Option (Cursor s)
 
 private def populationAt (base : Cursor s) :
-    Except Failure (Cursor s × Option (Cursor s × Population)) := do
+    Except Failure (Option (Cursor s) × Option (Cursor s × Population)) := do
   let nominal ← if base.node.row.grammar.category == .lex .ADP then do
       let some (_, complement) := base.adposition .obl | throw .wrongSource
       pure complement
     else pure base
-  let (head,modifiers) ← nominal.nominalWithDependents (fun r => [.det,.amod].contains r) true
+  let (head,modifiers) ← nominal.nominalScopeWithDependents (fun r => [.det,.amod].contains r) true true
   let mut population := none
-  for word in head :: modifiers do
+  for word in head.toList ++ modifiers do
     let some value := word.directMeaning | continue
     let p ← match value with
       | .denominatorBase k => pure (Population.eligible k)
@@ -137,6 +137,9 @@ private def populationAt (base : Cursor s) :
       | _ => continue
     if population.isSome then throw .conflict
     population := some (word,p)
+  if head.isNone then
+    let some (marker,.whole) := population | throw .missingEvidence
+    unless modifiers.map (·.id) == [marker.id] do throw .wrongSource
   return (head,population)
 
 private def populationCandidates (threshold : Threshold s)
@@ -162,11 +165,22 @@ def Cursor.ratioCriterion (c : Cursor s) : Except Failure (RatioCriterion s) := 
   for i in [current.id + 1:c.id + 1] do
     let some parent := Cursor.at? s i | throw .invalidTree
     unless parent.node.children.contains current.id do continue
-    unless [.lex .NOUN,.lex .NUM,.lex .PROPN,.lex .PRON].contains parent.node.row.grammar.category &&
+    let rootRatio := parent.id == c.id && parent.node.row.grammar.category == .S
+    unless (rootRatio || [.lex .NOUN,.lex .NUM,.lex .PROPN,.lex .PRON].contains
+        parent.node.row.grammar.category) &&
         [none,some UD.DepRel.nummod].contains current.node.row.grammar.dependency do
       throw .wrongSource
     let some children := parent.children | throw .invalidTree
     let bases := populationCandidates threshold children current
+    -- An elliptical ratio-only sentence can directly state the fraction and
+    -- its population. At the selected sentence root only, reject all other
+    -- content siblings, before they can donate another event's scope.
+    if rootRatio then
+      let [base] := bases | throw (if bases.isEmpty then .missingEvidence else .conflict)
+      unless children.all (fun child => child.id == current.id || child.id == base.id ||
+          (child.node.row.grammar.category == .lex .PUNCT && child.node.children.isEmpty &&
+            child.node.row.grammar.dependency.isNone && !child.node.row.grammar.adjunction)) do
+        throw .wrongSource
     if !bases.isEmpty then
       let [base] := bases | throw .conflict
       let (head,p) ← populationAt base

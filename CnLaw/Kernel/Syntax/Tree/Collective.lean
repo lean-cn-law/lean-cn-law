@@ -33,8 +33,9 @@ private def Cursor.argument (c : Cursor s) (d : UD.DepRel) : Except Failure (Cur
   let some noun := arg.role .obl | throw .missingField
   return noun
 
-def RatioCriterion.domainReference (criterion : RatioCriterion s) : Except Failure ObjectRef :=
-  criterion.domainHead.objectReference
+def RatioCriterion.domainReference (criterion : RatioCriterion s) : Except Failure ObjectRef := do
+  let some head := criterion.domainHead | throw .missingField
+  head.objectReference
 
 structure BoundRatio (s : Selected db key) where
   private mk ::
@@ -57,7 +58,7 @@ def Cursor.ratioCriterionFor (governor : Cursor s) (role domainRole : UD.DepRel)
       pure complement
     else pure argument
   let criterion ← scope.ratioCriterion
-  let head := criterion.domainHead
+  let some head := criterion.domainHead | throw .missingField
   let ref ← head.objectReference
   unless criterion.base.node.row.grammar.dependency == some domainRole && ref == domain
     do throw .wrongSource

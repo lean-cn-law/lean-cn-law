@@ -105,7 +105,12 @@ def Site.matches (site : Site) (key : ProvisionId) (ref : Edition.Reference) : B
   | .paragraph p => !p.isEmpty && !p.toList.any (fun c => c == '.' || c == '[' || c == ']')
   | .sentence p n path =>
     !p.isEmpty && !p.toList.any (fun c => c == '.' || c == '[' || c == ']') &&
-    n > 0 && path.all (· > 0)
+    n > 0 && path.all (· > 0) &&
+    -- The paragraph label need not be a number (e.g. "b"). Its independently
+    -- supplied structural child still fixes the sentence ordinal and tail.
+    match site.position.path with
+    | _ :: ordinal :: tail => ordinal == n && tail == path
+    | _ => false
 
 structure Record (Grammar Value : Type) where
   site : Site
@@ -128,8 +133,52 @@ structure Archive (EditionId Grammar Value : Type) where
   /-- A shared definition is not a citation. Resolving a model grants
   no claim that the place where it was defined is currently in force. -/
   model : ProvisionId → EditionId → Lean.Name → Except Failure Value := fun _ _ _ => .error .missingEvidence
+  /-- The reverse printed-address index preserves all active declarations.
+  Failure of its schedule remains explicit. Raw archives without independent
+  address evidence admit no source judgment. -/
+  sourceOwners : EditionId → LawSource.Provision → Except Failure (List ProvisionId) :=
+    fun _ _ => .error .missingEvidence
 
 variable {E : Type}
+
+/-- Resolve the exact selected source without loading a prepared syntax tree.
+The index is a candidate locator, not an authority for the quotation. -/
+def Archive.exactSource (db : Archive E Grammar Value) (choice : Edition.WindowLookup E)
+    (source : LawSource.SourceText) : Except Failure Site := do
+  let .unique edition ref := choice | throw .missingEvidence
+  unless db.reference edition == some ref &&
+      source.provision.law == .registered ref.instrument &&
+      source.provision.edition == ref.key do throw .wrongSource
+  let owners ← db.sourceOwners edition source.provision
+  if owners.isEmpty then throw .missingEvidence
+  unless owners.Nodup do throw .conflict
+  -- A paragraph address may contain several distinct printed sentences.
+  -- Validate every independently pinned candidate before comparing the
+  -- complete quotation. An incomplete reverse roster is not uniqueness.
+  let mut matchingSites := []
+  for owner in owners do
+    let some site := db.corpus owner ref | throw .missingEvidence
+    unless site.matches owner ref && site.source.provision == source.provision do throw .wrongSource
+    if site.source == source then matchingSites := site :: matchingSites
+  match matchingSites with
+  | [] => throw .wrongSource
+  | [site] => return site
+  | _ => throw .conflict
+
+/-- Evidence uses the original observation boundary and the existing
+version index. A missing clock, ambiguous version, or quotation mismatch
+never supplies an affirmative source validation. -/
+def Archive.sourceValidAt {Time Instant : Type} [DecidableEq E] [LT Time]
+    [DecidableRel ((· < ·) : Time → Time → Prop)]
+    [clock : TemporalValidity.BoundaryClock Time]
+    (db : Archive E Grammar Value) (windows : Edition.WindowIndex E Time)
+    (observations : TemporalValidity.EditionClock Instant)
+    (source : LawSource.SourceText) (instant : Instant) : Bool :=
+  match observations.boundaryAt? clock.basis instant with
+  | none => false
+  | some point =>
+    point.legalDay == observations.legalDay instant &&
+      (db.exactSource (windows.selectionAtObservation point) source).isOk
 
 def verify (archive : Archive E Grammar Value) (key : ProvisionId)
     (ref : Edition.Reference) (record : Record Grammar Value) : Bool :=

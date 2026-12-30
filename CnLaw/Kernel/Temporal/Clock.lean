@@ -23,6 +23,17 @@ structure RecordedWindow where
   basis : String
   value : ProvisionWindow (LegalBoundary basis)
 
+instance : DecidableEq RecordedWindow := fun a b =>
+  match a,b with
+  | ⟨ba,wa⟩,⟨bb,wb⟩ =>
+    if same : ba = bb then by
+      subst bb
+      exact if value : wa = wb then
+        isTrue (by rw [value])
+      else
+        isFalse (fun equal => value (by cases equal; rfl))
+    else isFalse (fun equal => same (congrArg RecordedWindow.basis equal))
+
 def BoundaryClock.recordedWindow? (clock : BoundaryClock Time) (w : ProvisionWindow Time) :
     Option RecordedWindow := do
   guard (!clock.basis.isEmpty)
@@ -61,7 +72,10 @@ def RecordedWindow.statusAtBoundary? (w : RecordedWindow) (point : LegalBoundary
 def RecordedWindow.statusAt? (w : RecordedWindow) (clock : EditionClock Instant) (instant : Instant) :
     Option ValidityStatus :=
   if w.basis.isEmpty then none
-  else (clock.boundaryAt? w.basis instant).bind w.statusAtBoundary?
+  else do
+    let point ← clock.boundaryAt? w.basis instant
+    guard (point.legalDay == clock.legalDay instant)
+    w.statusAtBoundary? point
 
 /-- Evidence of in-force applicability. An absent normalized point cannot
 establish applicability, and does not assert a negative legal outcome. -/

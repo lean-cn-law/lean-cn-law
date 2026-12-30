@@ -3,7 +3,7 @@ import CnLaw.Kernel.Syntax.Reference.Selected
 import CnLaw.Kernel.Syntax.Tree.Attachments
 import CnLaw.Kernel.Syntax.Tree.Powers
 import CnLaw.Semantics.Constitution.History
-import CnLaw.Semantics.Constitution.GeneralPrinciples.SystemReadings
+import CnLaw.Semantics.Constitution.Interpretations.StateNature
 import CnLaw.Semantics.Shared.ActionVocabulary
 
 /-! Source discovery is independent of the printed name of the Lean module.
@@ -12,7 +12,7 @@ checks the two alternative parses. InterpretationEvidence checks external propos
 and difference witnesses. Here the actual first article binds them to its sources. -/
 namespace CnLaw.TerminologyCatalogueChecks
 open CnLaw.Syntax CnLaw.Syntax.Static CnLaw.LegalModel CnLaw.Objects
-open CnLaw.Semantics.Constitution GeneralPrinciple CnLaw.TemporalValidity
+open CnLaw.Semantics.Constitution GeneralPrinciple Interpretations CnLaw.TemporalValidity
 
 open Lean Elab Command in
 run_cmd do
@@ -138,9 +138,8 @@ private def checkCatalogue : Option Bool := do
       let nature : ConceptReading :=
         { source := first.record.site.source, methods := [.literal]
           conclusion := "国家性质", scopeNote := "第一款的独立限定" }
-      let proof := SystemReadings.comparisons meaning nature common context
-        (by intro instant; cases instant <;> rfl) (by rfl)
-      let contest ← (proof.bind current.cursor).toOption
+      let proof ← (SystemReadings.checkedComparisons current.cursor meaning nature context.source).toOption
+      let contest ← (proof.bind .amended2018).toOption
       let descriptions := [
         (`article1SocialismGeneral,"一般归类",SystemReadings.generalReading.requiredContext),
         (`article1SocialismAtDate,"指定日期的制度归类",(SystemReadings.datedReading context).requiredContext),

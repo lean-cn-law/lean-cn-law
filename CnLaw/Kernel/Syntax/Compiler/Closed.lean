@@ -1,0 +1,395 @@
+import CnLaw.Kernel.Syntax.Compiler.Address
+import CnLaw.Kernel.Syntax.Tree.Data
+import CnLaw.Kernel.Syntax.Source.Program
+import CnLaw.Kernel.Entity.Objects
+
+namespace CnLaw.LegalModel
+
+/-- Identity of a position whose kind is supplied by its syntactic governor. -/
+structure PositionId where
+  key : String
+
+end CnLaw.LegalModel
+
+/-! One lowering to data, using the existing article grammar. Semantic
+declarations are typechecked at their occurrence. No generated readers. -/
+namespace CnLaw.Syntax.Static
+open Lean
+
+/-- Only registered payload types can enter the static semantic table. -/
+class Encode (α : Type) where
+  encode : Lean.Name → α → SourcePayloadBinding
+
+instance (priority := low) [ClauseTree.SourceAtomicValue α] : Encode α where
+  encode key value := ⟨some key, none, none, some (ClauseTree.SourceAtomicValue.meaning value)⟩
+
+instance : Encode Objects.ObjectId where
+  encode key value := ⟨some key, some value, none, none⟩
+
+instance : Encode Objects.ObjectRef where
+  encode key value := ⟨some key, none, some value, none⟩
+
+instance : Encode LegalModel.PositionId where
+  encode key position :=
+    let id := Objects.ObjectId.ofString position.key
+    ⟨some key, some id, some (.object id), none⟩
+
+instance : Encode LegalModel.NamedNormativePosition where
+  encode key value := ⟨some key, some value.identity, some (.object value.identity), some (.modality value.kind)⟩
+
+instance : Encode (LegalModel.TemporalConcept Objects.ObjectId) where
+  encode key value := ⟨some key, some value.id, none, none⟩
+
+end CnLaw.Syntax.Static
+
+/- Only author model *data*. No user macro expansion, command elaboration,
+evaluation, term elaboration or dynamic typeclass lookup. -/
+namespace CnLaw.Syntax.Static.Closed
+open Lean
+
+/-- A link is a deferred, NOT certified, occurrence. Only the existing
+registry may discharge it for a particular selection and provenance. -/
+inductive Field where
+  | atom (binding : SourcePayloadBinding)
+  | link (edge : Link)
+  | distribution (mode : AdjunctDistribution)
+  | label
+  deriving DecidableEq
+
+/-- A name in the trusted input environment. The dictionary is constructed
+by the driver, never from a spelling asserted to exist by an author. -/
+inductive Symbol where
+  | constant (typeName : Name) (binding : SourcePayloadBinding)
+  | occurrence
+
+structure Context where
+  types : Name → List Name
+  symbols : Name → Name → List Symbol
+  enumerated : Name → Name → Option Objects.ObjectId := fun _ _ => none
+
+private def single {α} (xs : List α) : Except String α :=
+  match xs with
+  | [one] => .ok one
+  | [] => .error "unregistered name"
+  | _ => .error "ambiguous name"
+
+private def valueOf {α : Type} [Encode α] (k : Name) (v : α) : Field := .atom (Encode.encode k v)
+
+private def scalar (k t : Name) (arg : Lean.Syntax) : Option Field := do
+  guard (arg.isOfKind `Lean.Parser.Term.dotIdent && arg.getNumArgs == 2 && arg[1].isIdent)
+  let ctor := arg[1].getId
+  match t, ctor with
+  | `ArgumentStructure.ThetaRole, `patient => some (valueOf k (.patient : ArgumentStructure.ThetaRole))
+  | `ArgumentStructure.ThetaRole, `experiencer => some (valueOf k (.experiencer : ArgumentStructure.ThetaRole))
+  | `ArgumentStructure.ThetaRole, `stimulus => some (valueOf k (.stimulus : ArgumentStructure.ThetaRole))
+  | `Clause.Linking, `succession => some (valueOf k (.succession : Clause.Linking))
+  | `Clause.Linking, `relativeTime => some (valueOf k (.relativeTime : Clause.Linking))
+  | `Clause.Linking, `conditional => some (valueOf k (.conditional : Clause.Linking))
+  | `Clause.Linking, `result => some (valueOf k (.result : Clause.Linking))
+  | `Clause.Linking, `purpose => some (valueOf k (.purpose : Clause.Linking))
+  | `Clause.Linking, `possibleConsequence => some (valueOf k (.possibleConsequence : Clause.Linking))
+  | `Clause.Linking, `sameEventAddition => some (valueOf k (.sameEventAddition : Clause.Linking))
+  | `Clause.Linking, `elaboration => some (valueOf k (.elaboration : Clause.Linking))
+  | `Clause.Linking, `contrast => some (valueOf k (.contrast : Clause.Linking))
+  | `Clause.Linking, `rejection => some (valueOf k (.rejection : Clause.Linking))
+  | `Clause.Linking, `suggestion => some (valueOf k (.suggestion : Clause.Linking))
+  | `Clause.Linking, `realManner => some (valueOf k (.realManner : Clause.Linking))
+  | `Clause.Linking, `hypotheticalManner => some (valueOf k (.hypotheticalManner : Clause.Linking))
+  | `CnLaw.Interpretation.AppositionReading, `exemplifies => some (valueOf k (.exemplifies : CnLaw.Interpretation.AppositionReading))
+  | `CnLaw.Syntax.RelationClaims.Orientation, `directed => some (valueOf k (.directed : CnLaw.Syntax.RelationClaims.Orientation))
+  | `CnLaw.VotingThreshold.DenominatorBase, `presentEligible => some (valueOf k (.presentEligible : CnLaw.VotingThreshold.DenominatorBase))
+  | `CnLaw.Interpretation.EnumerationExtent, `exhaustive => some (valueOf k (.exhaustive : CnLaw.Interpretation.EnumerationExtent))
+  | `ArgumentStructure.ThetaRole, `agent => some (valueOf k (.agent : ArgumentStructure.ThetaRole))
+  | `ArgumentStructure.ThetaRole, `goal => some (valueOf k (.goal : ArgumentStructure.ThetaRole))
+  | `ArgumentStructure.ThetaRole, `instrument => some (valueOf k (.instrument : ArgumentStructure.ThetaRole))
+  | `ArgumentStructure.ThetaRole, `recipient => some (valueOf k (.recipient : ArgumentStructure.ThetaRole))
+  | `ArgumentStructure.ThetaRole, `source => some (valueOf k (.source : ArgumentStructure.ThetaRole))
+  | `ArgumentStructure.ThetaRole, `theme => some (valueOf k (.theme : ArgumentStructure.ThetaRole))
+  | `Clause.Linking, `cause => some (valueOf k (.cause : Clause.Linking))
+  | `Clause.Linking, `disjunction => some (valueOf k (.disjunction : Clause.Linking))
+  | `Clause.Linking, `unorderedAddition => some (valueOf k (.unorderedAddition : Clause.Linking))
+  | `CnLaw.Interpretation.AppositionReading, `identifies => some (valueOf k (.identifies : CnLaw.Interpretation.AppositionReading))
+  | `CnLaw.Interpretation.AppositionReading, `specifies => some (valueOf k (.specifies : CnLaw.Interpretation.AppositionReading))
+  | `CnLaw.Interpretation.EnumerationExtent, `nonExhaustive => some (valueOf k (.nonExhaustive : CnLaw.Interpretation.EnumerationExtent))
+  | `CnLaw.LegalModel.ScopeQuantifier, `existential => some (valueOf k (.existential : CnLaw.LegalModel.ScopeQuantifier))
+  | `CnLaw.LegalModel.ScopeQuantifier, `universal => some (valueOf k (.universal : CnLaw.LegalModel.ScopeQuantifier))
+  | `CnLaw.NKind, `definition => some (valueOf k (.definition : CnLaw.NKind))
+  | `CnLaw.NKind, `duty => some (valueOf k (.duty : CnLaw.NKind))
+  | `CnLaw.NKind, `effect => some (valueOf k (.effect : CnLaw.NKind))
+  | `CnLaw.NKind, `exemption => some (valueOf k (.exemption : CnLaw.NKind))
+  | `CnLaw.NKind, `other => some (valueOf k (.other : CnLaw.NKind))
+  | `CnLaw.NKind, `penalty => some (valueOf k (.penalty : CnLaw.NKind))
+  | `CnLaw.NKind, `permission => some (valueOf k (.permission : CnLaw.NKind))
+  | `CnLaw.NKind, `power => some (valueOf k (.power : CnLaw.NKind))
+  | `CnLaw.NKind, `procedure => some (valueOf k (.procedure : CnLaw.NKind))
+  | `CnLaw.NKind, `prohibition => some (valueOf k (.prohibition : CnLaw.NKind))
+  | `CnLaw.NKind, `purpose => some (valueOf k (.purpose : CnLaw.NKind))
+  | `CnLaw.NKind, `right => some (valueOf k (.right : CnLaw.NKind))
+  | `CnLaw.NormativeAscription, `ascribes => some (valueOf k (.ascribes : CnLaw.NormativeAscription))
+  | `CnLaw.NormativeBasis, `sourceRequired => some (valueOf k (.sourceRequired : CnLaw.NormativeBasis))
+  | `CnLaw.PredicativeNominalContent, `beforeEvent => some (valueOf k (.beforeEvent : CnLaw.PredicativeNominalContent))
+  | `CnLaw.PredicativeNominalContent, `conduct => some (valueOf k (.conduct : CnLaw.PredicativeNominalContent))
+  | `CnLaw.PredicativeNominalContent, `duringEvent => some (valueOf k (.duringEvent : CnLaw.PredicativeNominalContent))
+  | `CnLaw.PredicativeNominalContent, `untilEvent => some (valueOf k (.untilEvent : CnLaw.PredicativeNominalContent))
+  | `CnLaw.Quantitative.Comparison, `eq => some (valueOf k (.eq : CnLaw.Quantitative.Comparison))
+  | `CnLaw.Quantitative.Comparison, `ge => some (valueOf k (.ge : CnLaw.Quantitative.Comparison))
+  | `CnLaw.Quantitative.Comparison, `gt => some (valueOf k (.gt : CnLaw.Quantitative.Comparison))
+  | `CnLaw.Quantitative.Comparison, `le => some (valueOf k (.le : CnLaw.Quantitative.Comparison))
+  | `CnLaw.Quantitative.Comparison, `lt => some (valueOf k (.lt : CnLaw.Quantitative.Comparison))
+  | `CnLaw.Quantitative.IndefiniteCardinality, `unspecified => some (valueOf k (.unspecified : CnLaw.Quantitative.IndefiniteCardinality))
+  | `CnLaw.Quantitative.Unit, `calendarDay => some (valueOf k (.calendarDay : CnLaw.Quantitative.Unit))
+  | `CnLaw.Quantitative.Unit, `calendarMonth => some (valueOf k (.calendarMonth : CnLaw.Quantitative.Unit))
+  | `CnLaw.Quantitative.Unit, `calendarYear => some (valueOf k (.calendarYear : CnLaw.Quantitative.Unit))
+  | `CnLaw.Quantitative.Unit, `completedYear => some (valueOf k (.completedYear : CnLaw.Quantitative.Unit))
+  | `CnLaw.Quantitative.Unit, `count => some (valueOf k (.count : CnLaw.Quantitative.Unit))
+  | `CnLaw.Quantitative.Unit, `workingDay => some (valueOf k (.workingDay : CnLaw.Quantitative.Unit))
+  | `CnLaw.Quantitative.Unit, `yuan => some (valueOf k (.yuan : CnLaw.Quantitative.Unit))
+  | `CnLaw.Syntax.RelationClaims.Orientation, `symmetric => some (valueOf k (.symmetric : CnLaw.Syntax.RelationClaims.Orientation))
+  | `CnLaw.Syntax.SourceOperation, `attribution => some (valueOf k (.attribution : CnLaw.Syntax.SourceOperation))
+  | `CnLaw.Syntax.SourceOperation, `booleanComplement => some (valueOf k (.booleanComplement : CnLaw.Syntax.SourceOperation))
+  | `CnLaw.Syntax.SourceOperation, `conjunction => some (valueOf k (.conjunction : CnLaw.Syntax.SourceOperation))
+  | `CnLaw.Syntax.SourceOperation, `disjunction => some (valueOf k (.disjunction : CnLaw.Syntax.SourceOperation))
+  | `CnLaw.Syntax.SourceOperation, `exactOfficeHolders => some (valueOf k (.exactOfficeHolders : CnLaw.Syntax.SourceOperation))
+  | `CnLaw.Syntax.SourceOperation, `inProvision => some (valueOf k (.inProvision : CnLaw.Syntax.SourceOperation))
+  | `CnLaw.Syntax.SourceOperation, `negation => some (valueOf k (.negation : CnLaw.Syntax.SourceOperation))
+  | `CnLaw.Syntax.SourceOperation, `sameObject => some (valueOf k (.sameObject : CnLaw.Syntax.SourceOperation))
+  | `CnLaw.VotingThreshold.DenominatorBase, `totalEligible => some (valueOf k (.totalEligible : CnLaw.VotingThreshold.DenominatorBase))
+  | `CnLaw.VotingThreshold.RatioTokenRole, `division => some (valueOf k (.division : CnLaw.VotingThreshold.RatioTokenRole))
+  | `CnLaw.VotingThreshold.RatioTokenRole, `proportionHead => some (valueOf k (.proportionHead : CnLaw.VotingThreshold.RatioTokenRole))
+  | `CnLaw.VotingThreshold.ThresholdKind, `ge => some (valueOf k (.ge : CnLaw.VotingThreshold.ThresholdKind))
+  | `CnLaw.VotingThreshold.ThresholdKind, `gt => some (valueOf k (.gt : CnLaw.VotingThreshold.ThresholdKind))
+  | _, _ => none
+
+private def exactKind (s : Lean.Syntax) : Option CnLaw.NKind :=
+  match s with
+  | `(.duty) => some .duty
+  | `(.prohibition) => some .prohibition
+  | `(.permission) => some .permission
+  | `(.power) => some .power
+  | `(.right) => some .right
+  | `(.exemption) => some .exemption
+  | `(.definition) => some .definition
+  | `(.penalty) => some .penalty
+  | `(.effect) => some .effect
+  | `(.procedure) => some .procedure
+  | `(.purpose) => some .purpose
+  | `(.other) => some .other
+  | _ => none
+
+private def objectValue (ctx : Context) (k : Name) (arg : Lean.Syntax) :
+    Except String Field := do
+  let obj := Objects.ObjectId.ofString
+  match arg with
+  | `((.organizationType ⟨$a:str⟩)) =>
+    return valueOf k (Objects.ObjectRef.organizationType ⟨a.getString⟩)
+  | `((.object ⟨$a:str⟩)) =>
+    return valueOf k (Objects.ObjectRef.object (obj a.getString))
+  | `((.category ⟨$a:str⟩ ⟨$b:str⟩)) =>
+    return valueOf k (Objects.ObjectRef.category (obj a.getString) (obj b.getString))
+  | `((.object $a:ident)) =>
+    let .occurrence ← single (ctx.symbols k a.getId) | throw "expected a source identity"
+    return .link (.alias k a.getId .specific)
+  | `((.category $a:ident $b:ident)) =>
+    let .occurrence ← single (ctx.symbols k a.getId) | throw "expected a classification system"
+    let .occurrence ← single (ctx.symbols k b.getId) | throw "expected a category occurrence"
+    return .link (.alias k b.getId (.category a.getId))
+  | _ => throw "invalid closed object reference"
+
+def dependency (tag : Ident) : Except String UD.DepRel := do
+  match tag.getId with
+  | `acl => return .acl
+  | `advcl => return .advcl
+  | `advmod => return .advmod
+  | `amod => return .amod
+  | `appos => return .appos
+  | `aux => return .aux
+  | `case => return .case
+  | `cc => return .cc
+  | `ccomp => return .ccomp
+  | `clf => return .clf
+  | `compound => return .compound
+  | `conj => return .conj
+  | `cop => return .cop
+  | `csubj => return .csubj
+  | `dep => return .dep
+  | `det => return .det
+  | `discourse => return .discourse
+  | `dislocated => return .dislocated
+  | `expl => return .expl
+  | `fixed => return .fixed
+  | `flat => return .flat
+  | `goeswith => return .goeswith
+  | `iobj => return .iobj
+  | `list => return .list
+  | `mark => return .mark
+  | `nmod => return .nmod
+  | `nsubj => return .nsubj
+  | `nummod => return .nummod
+  | `obj => return .obj
+  | `obl => return .obl
+  | `orphan => return .orphan
+  | `parataxis => return .parataxis
+  | `punct => return .punct
+  | `reparandum => return .reparandum
+  | `root => return .root
+  | `vocative => return .vocative
+  | `xcomp => return .xcomp
+  | _ => throw "unknown DepRel"
+
+private def depTerm (s : Lean.Syntax) : Except String UD.DepRel := do
+  unless s.isOfKind `Lean.Parser.Term.dotIdent && s[1].isIdent do throw "expected dependency"
+  dependency ⟨s[1]⟩
+
+private def criterionUnit (s : Lean.Syntax) : Except String Quantitative.Unit := do
+  match s with
+  | `(.calendarDay) => return .calendarDay
+  | `(.calendarMonth) => return .calendarMonth
+  | `(.calendarYear) => return .calendarYear
+  | `(.completedYear) => return .completedYear
+  | `(.count) => return .count
+  | `(.workingDay) => return .workingDay
+  | `(.yuan) => return .yuan
+  | _ => throw "unknown unit"
+
+private def criterion (arg : Lean.Syntax) : Except String Quantitative.QuantityCriterion := do
+  match arg with
+  | `((.exact ⟨$cmp:term, $n:num, $unit:term, ⟨$a:str, $b:str⟩⟩)) =>
+    let op : Quantitative.Comparison ← match cmp with
+      | `(.gt) => pure .gt
+      | `(.ge) => pure .ge
+      | `(.eq) => pure .eq
+      | `(.lt) => pure .lt
+      | `(.le) => pure .le
+      | _ => throw "invalid numeric comparison"
+    return .exact ⟨op,n.getNat,← criterionUnit unit.raw,⟨a.getString,b.getString⟩⟩
+  | `((.qualitative $unit:term ⟨$a:str, $b:str⟩)) =>
+    return .qualitative (← criterionUnit unit.raw) ⟨a.getString,b.getString⟩
+  | _ => throw "unsupported criterion, unit or basis"
+
+private def referent (arg : Lean.Syntax) : Except String ReferentConstraint := do
+  match arg with
+  | `((.sameFromDependency $rel:term)) => return .sameFromDependency (← depTerm rel.raw)
+  | `((.distinctFromDependency $rel:term)) => return .distinctFromDependency (← depTerm rel.raw)
+  | `((.sameFromSource $n:term)) =>
+    unless n.raw.isOfKind `Lean.Parser.Term.quotedName do throw "expected a name literal"
+    let some ref := n.raw[0].isNameLit? | throw "expected a literal occurrence name"
+    if ref.isAnonymous then throw "empty occurrence name"
+    return .sameFromSource ref
+  | _ => throw "unsupported referent constraint"
+
+private def resolveType (ctx : Context) (ty : Lean.Syntax) : Except String Name := do
+  match ty with
+  | `(($id:ident)) | `($id:ident) => single (ctx.types id.getId)
+  | `($id:ident true true) =>
+    let t ← single (ctx.types id.getId)
+    unless t == `CnLaw.NumericComparison do throw "unsupported indexed type"
+    return `CnLaw.Quantitative.Comparison
+  | _ => throw "expected a registered closed type"
+
+private def readValue (ctx : Context) (k : Name) (decl : Option Name)
+    (arg : Lean.Syntax) : Except String Field := do
+  if arg.isIdent then
+    let id := arg.getId
+    match ← single (ctx.symbols k id) with
+    | .constant t b =>
+      if decl.any (· != t) then throw "wrong constant type"
+      unless b.declaration == some k do throw "constant at wrong occurrence"
+      return .atom b
+    | .occurrence =>
+      if decl == some `CnLaw.Objects.ObjectId && !id.getPrefix.isAnonymous then
+        return .link (.alias k id .identity)
+      if decl.isSome then throw "not a value of the declared type"
+      if id.getPrefix.isAnonymous then return .link (.descendant k (k.getPrefix ++ id))
+      return .link (.alias k id)
+  let some t := decl | throw "untyped closed value"
+  if let some scalarField := scalar k t arg then return scalarField
+  if arg.isOfKind `Lean.Parser.Term.dotIdent && arg[1].isIdent then
+    if let some id := ctx.enumerated t arg[1].getId then return valueOf k id
+  match t with
+  | `CnLaw.Syntax.SourceOperation =>
+    let `((.attribution (some $arity:num))) := arg | throw "unsupported operation"
+    return valueOf k (SourceOperation.attribution (some arity.getNat))
+  | `CnLaw.VotingThreshold.RatioThreshold =>
+    let `(⟨$n:num, $d:num, $kind:term⟩) := arg | throw "expected threshold literals"
+    let comparison : VotingThreshold.ThresholdKind ← match kind with
+      | `(.ge) => pure .ge
+      | `(.gt) => pure .gt
+      | _ => throw "invalid lower threshold"
+    return valueOf k (VotingThreshold.RatioThreshold.mk n.getNat d.getNat comparison)
+  | `CnLaw.LegalModel.RelationalNormEffect =>
+    let `(⟨$m:term, $dist:term⟩) := arg | throw "expected modality and distribution"
+    let some kind := exactKind m.raw | throw "invalid modality"
+    let quantifier : Option LegalModel.ScopeQuantifier ← match dist with
+      | `(none) => pure none
+      | `(some .universal) => pure (some .universal)
+      | `(some .existential) => pure (some .existential)
+      | _ => throw "unsupported quantifier"
+    return valueOf k (LegalModel.RelationalNormEffect.mk kind quantifier)
+  | `CnLaw.Objects.ObjectId =>
+    let `(⟨$txt:str⟩) := arg | throw "expected literal identity"
+    return valueOf k (Objects.ObjectId.ofString txt.getString)
+  | `CnLaw.LegalModel.PositionId =>
+    let `(⟨$txt:str⟩) := arg | throw "expected literal position"
+    return valueOf k (LegalModel.PositionId.mk txt.getString)
+  | `Nat =>
+    let some n := arg.isNatLit? | throw "expected natural literal"
+    return valueOf k n
+  | `CnLaw.Objects.ObjectRef => objectValue ctx k arg
+  | `CnLaw.LegalModel.SimpleNormEffect =>
+    let `(⟨$modality:term⟩) := arg | throw "expected a simple modality"
+    let some kind := exactKind modality.raw | throw "invalid modality"
+    return valueOf k (LegalModel.SimpleNormEffect.mk kind)
+  | `CnLaw.LegalModel.NamedNormativePosition =>
+    let `({ identity := ⟨$txt:str⟩, kind := $modality:term }) := arg |
+      throw "expected precisely identity and kind"
+    let some kind := exactKind modality.raw | throw "invalid position kind"
+    return valueOf k ({ identity := Objects.ObjectId.ofString txt.getString, kind } :
+      LegalModel.NamedNormativePosition)
+  | `CnLaw.Syntax.ReferentConstraint => return valueOf k (← referent arg)
+  | `CnLaw.Quantitative.QuantityCriterion => return valueOf k (← criterion arg)
+  | `CnLaw.NormativeTrigger =>
+    let `((.authorizedExercise $modality:term)) := arg | throw "invalid normative trigger"
+    let some kind := exactKind modality.raw | throw "invalid consequent"
+    return valueOf k (CnLaw.NormativeTrigger.authorizedExercise kind)
+  | `CnLaw.Syntax.AdjunctDistribution =>
+    match arg with
+    | `(.distributive) => return .distribution .distributive
+    | `(.collective) => return .distribution .collective
+    | `(.unresolved) => return .distribution .unresolved
+    | _ => throw "invalid distribution"
+  | _ => throw "unsupported type or constructor"
+
+def field (ctx : Context) (k : Name) (ty v : Option Lean.Syntax) :
+    Except String Field := do
+  if k.isAnonymous then throw "missing model key"
+  let some arg := v | do
+    if ty.isSome then throw "typed declaration without a value"
+    return .label
+  if ty.isNone then
+    if let `(($inner:term : $annotation:term)) := arg then
+      return ← readValue ctx k (some (← resolveType ctx annotation.raw)) inner.raw
+  readValue ctx k (← ty.mapM (resolveType ctx)) arg
+
+def constant (k : Name) : Name → List Symbol
+  | `CnLaw.Objects.RelationClaims.Category.organizationRef => [.constant `CnLaw.Objects.ObjectRef (Encode.encode k CnLaw.Objects.RelationClaims.Category.organizationRef)]
+  | `CnLaw.Objects.RelationClaims.Category.personRef => [.constant `CnLaw.Objects.ObjectRef (Encode.encode k CnLaw.Objects.RelationClaims.Category.personRef)]
+  | `CnLaw.Objects.RelationClaims.Category.socialClassRef => [.constant `CnLaw.Objects.ObjectRef (Encode.encode k CnLaw.Objects.RelationClaims.Category.socialClassRef)]
+  | `CnLaw.NKind.definition => [.constant `CnLaw.NKind (Encode.encode k CnLaw.NKind.definition)]
+  | `CnLaw.NKind.duty => [.constant `CnLaw.NKind (Encode.encode k CnLaw.NKind.duty)]
+  | `CnLaw.NKind.effect => [.constant `CnLaw.NKind (Encode.encode k CnLaw.NKind.effect)]
+  | `CnLaw.NKind.exemption => [.constant `CnLaw.NKind (Encode.encode k CnLaw.NKind.exemption)]
+  | `CnLaw.NKind.other => [.constant `CnLaw.NKind (Encode.encode k CnLaw.NKind.other)]
+  | `CnLaw.NKind.penalty => [.constant `CnLaw.NKind (Encode.encode k CnLaw.NKind.penalty)]
+  | `CnLaw.NKind.permission => [.constant `CnLaw.NKind (Encode.encode k CnLaw.NKind.permission)]
+  | `CnLaw.NKind.power => [.constant `CnLaw.NKind (Encode.encode k CnLaw.NKind.power)]
+  | `CnLaw.NKind.procedure => [.constant `CnLaw.NKind (Encode.encode k CnLaw.NKind.procedure)]
+  | `CnLaw.NKind.prohibition => [.constant `CnLaw.NKind (Encode.encode k CnLaw.NKind.prohibition)]
+  | `CnLaw.NKind.purpose => [.constant `CnLaw.NKind (Encode.encode k CnLaw.NKind.purpose)]
+  | `CnLaw.NKind.right => [.constant `CnLaw.NKind (Encode.encode k CnLaw.NKind.right)]
+  | `Bool.false => [.constant `Bool (Encode.encode k false)]
+  | `CnLaw.VotingThreshold.strictHalf => [.constant `CnLaw.VotingThreshold.RatioThreshold (Encode.encode k CnLaw.VotingThreshold.strictHalf)]
+  | `Bool.true => [.constant `Bool (Encode.encode k true)]
+  | _ => []
+
+
+end CnLaw.Syntax.Static.Closed

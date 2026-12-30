@@ -45,6 +45,27 @@ def coverage (candidates : Array (Candidate Facts Instant Answer))
   ⟨candidates.map (·.key), certificates.map fun cert =>
     (min cert.left.val cert.right.val, max cert.left.val cert.right.val)⟩
 
+/-- The certified-pair vector has exactly one position per actual checked
+certificate. No property of the underlying evidence is needed here. -/
+theorem coverage_certified_size (candidates : Array (Candidate Facts Instant Answer))
+    (certificates : Array (Certificate candidates)) :
+    (coverage candidates certificates).certified.size = certificates.size := by
+  unfold coverage
+  exact Array.size_map
+
+/-- Each certified position projects precisely the two normalized indices of
+the certificate at that position, without unfolding either candidate or its
+existential evidence. The bound follows from the actual map size theorem. -/
+theorem coverage_certified_getElem (candidates : Array (Candidate Facts Instant Answer))
+    (certificates : Array (Certificate candidates)) {i : Nat}
+    (bound : i < (coverage candidates certificates).certified.size) :
+    (coverage candidates certificates).certified[i]'bound =
+      (let cert := certificates[i]'(by simpa only [coverage_certified_size] using bound)
+       (min cert.left.val cert.right.val, max cert.left.val cert.right.val)) := by
+  unfold coverage
+  exact Array.getElem_map (fun (cert : Certificate candidates) =>
+    (min cert.left.val cert.right.val, max cert.left.val cert.right.val)) (xs := certificates) (i := i) bound
+
 /-- AI: Enumerate each unordered pair once, including non-adjacent interpretations. -/
 def missingPairs (record : Coverage) : Array (Lean.Name × Lean.Name) := Id.run do
   let certified : Std.HashSet (Nat × Nat) := record.certified.foldl (fun s pair => s.insert pair) {}

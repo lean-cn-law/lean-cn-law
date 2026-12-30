@@ -155,7 +155,7 @@ def ObjectClassificationQuery.interpretClassification
 criterion and a second, independently sourced judgment. Missing refinement
 evidence does not count as a negative result. -/
 def ObjectClassificationQuery.interpretRefinement
-    (window : TemporalValidity.ProvisionWindow) (concept : Concept)
+    (window : TemporalValidity.RecordedWindow) (concept : Concept)
     (base : (reading : ConceptReading) → Criterion reading → LegalModel (Identity → Prop))
     (refineWith : (reading : ConceptReading) → Criterion reading →
       Option (LegalModel (Identity → Option Bool))) :
@@ -189,7 +189,7 @@ def ObjectClassificationQuery.interpretRefinement
 The caller must identify the actual selected reading; unknown is not false. -/
 theorem ObjectClassificationQuery.refinement_unresolved_of_missing
     (query : ObjectClassificationQuery Instant Concept Identity Subject Property Criterion)
-    (window : TemporalValidity.ProvisionWindow) (concept : Concept)
+    (window : TemporalValidity.RecordedWindow) (concept : Concept)
     (base : (reading : ConceptReading) → Criterion reading → LegalModel (Identity → Prop))
     (refineWith : (reading : ConceptReading) → Criterion reading →
       Option (LegalModel (Identity → Option Bool)))

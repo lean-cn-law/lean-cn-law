@@ -114,8 +114,8 @@ def Article.discoverTerms {Time : Type} [DecidableEq E] [Hashable E]
 complete comparison bundle has been bound. Editorial descriptions and
 contexts do not participate in the selection or change the candidates. -/
 def Competition.termEntry {registry : Registry E} [DecidableEq E]
-    {selected : Selected registry key} {c : Cursor selected} {F T A : Type}
-    (contest : Competition c F T A)
+    {selected : Selected registry key} {c : Cursor selected} {T : Type}
+    (contest : Competition c T)
     (descriptions : List (Lean.Name × String × Option LegalModel.RequiredEditionContext)) :
     Except Failure Terminology.Entry := do
   unless descriptions.map Prod.fst == contest.roster.keys do throw .conflict
