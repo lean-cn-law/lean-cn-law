@@ -138,7 +138,8 @@ def typed_value_text(value, language, depth=0, verbatim=False):
     if isinstance(value,list): return "[" + "; ".join(typed_value_text(x,language,depth+1,verbatim) for x in value) + "]"
     if isinstance(value,dict) and value:
         if set(value)=={"value"}: return typed_value_text(value["value"],language,depth+1,verbatim)
-        return "; ".join(f"{label(k)}: {typed_value_text(v,language,depth+1,verbatim or k in ("subject","countingConvention","str","num"))}" for k,v in value.items())
+        verbatim_fields = ("subject", "countingConvention", "str", "num")
+        return "; ".join(f"{label(k)}: {typed_value_text(v,language,depth+1,verbatim or k in verbatim_fields)}" for k,v in value.items())
     raise ValueError("invalid typed display value")
 
 
