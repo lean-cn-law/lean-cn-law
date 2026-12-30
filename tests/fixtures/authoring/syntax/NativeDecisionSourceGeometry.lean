@@ -1,16 +1,16 @@
 import CnLaw.Kernel.Syntax.Article
-import CnLaw.Kernel.Syntax.Query.SourceQueries.EffectCases
+import CnLaw.Kernel.Syntax.Tree.Decision
 import CnLaw.Kernel.Syntax.Source.EditionRegistry
 
 namespace DecisionSourceGeometryFixture
-open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.Organization CnLaw.EffectVerification
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.EffectVerification
 
 edition_family for registered "native-decision-source" titled "Decision based exercise" where
   enacted ("initial",20260101)
   amended ("later",20270101)
 
-formalized_article fixture retained_from .enactedinitial source 1 where
-  | S primary source "1" ({ conclusion := "Exercise pursuant to a decision.", scopeNote := "Each target retains its actual authority source.", value := some acts })
+formalized_article fixture retained_from .enactedinitial where
+  | S primary source 1 "1"
     | NOUN "executor" .nsubj => model holder : ObjectId := ⟨"fixture.executor"⟩ => { explanation := "Identified office." }
     | VERB model modality : NKind := .power
       | ADP .adjunction .advmod
@@ -23,7 +23,7 @@ formalized_article fixture retained_from .enactedinitial source 1 where
           | CCONJ "or"
           | NOUN .conj
             | NOUN "board" .nmod => model board : ObjectId := ⟨"fixture.board"⟩ => { explanation := "Second decision maker." }
-            | NOUN "decision" => model secondBasis := primary.basis => { explanation := "Same kind of decision, distinct source occurrence." }
+            | NOUN "decision" => model secondBasis : ObjectId := ⟨"fixture.decision"⟩ => { explanation := "Same kind of decision, distinct source occurrence." }
       | PUNCT ","
       | VERB as acts
         | VERB
@@ -37,58 +37,94 @@ formalized_article fixture retained_from .enactedinitial source 1 where
             | NOUN "status" .obj through .enactedinitial => model status : ObjectId := ⟨"fixture.status"⟩ => { explanation := "Prior target." }
             | NOUN "emergency" .obj retained_from .amendedlater => model emergency : ObjectId := ⟨"fixture.emergency"⟩ => { explanation := "Revised target." }
     | PUNCT "."
-  | S grant source "2"
-    | NOUN "assembly" .nsubj => model authority := primary.assembly => { explanation := "Actual granting organ." }
+  | S grant source 1 "2"
+    | NOUN "assembly" .nsubj => model authority : ObjectId := ⟨"fixture.assembly"⟩ => { explanation := "Actual granting organ." }
     | VERB model force : NKind := .power
       | VERB "authorize" => model authorization : ObjectId := ⟨"fixture.authorize"⟩ => { explanation := "Actual authority." }
-      | NOUN "instrument" .obj => model target := primary.instrument => { explanation := "Actual target." }
+      | NOUN "instrument" .obj => model target : ObjectId := ⟨"fixture.instrument"⟩ => { explanation := "Actual target." }
     | PUNCT "."
 
-private def selected? (edition : Edition) (paragraph : String) : Option NativeSentenceSource := do
-  let [s] := (fixture.nativeSourcesAt edition).filter (·.reading.source.provision.paragraph == paragraph) | none
-  return s
+private def primaryKey := fixture.key `primary
+private def grantKey := fixture.key `grant
+private def pin (key : ProvisionId) (edition : Edition) : Option Site := do
+  let ref ← editionFamily.reference? edition
+  let paragraph : Nat ← if key == primaryKey then some 1 else if key == grantKey then some 2 else none
+  let quotation := if paragraph == 2 then "assemblyauthorizeinstrument."
+    else "executorunderassemblydecisionorboarddecision,publishinstrumentandannounceenter" ++
+      (if edition == .enactedinitial then "status." else "emergency.")
+  return ⟨key,⟨"fixture","fixture-digest",1,[paragraph]⟩,.paragraph (toString paragraph),
+    LawSource.SourceText.inEdition ref 1 (toString paragraph) quotation⟩
 
-private def policy? (edition : Edition) : Option DecisionSourcePolicy := do
-  let some source := selected? edition "2" | none
-  let [frame] ← source.predicateFrames? | none
-  let [actor] ← frame.memberBindingsAt? .nsubj | none
-  let issuer ← actor.reference?
-  guard (frame.predicate == some grant.authorization && frame.membersAt? .obj == some [grant.target])
-  let mode : SourceDecisionBranch → DecisionTargetMode := fun _ => .direct
-  let authorized : SourceDecisionBranch → SourceNominalMember → Option (List SourceDecisionAuthority) :=
-    fun branch member =>
-      if branch.frame.predicate == some primary.publish && member.headBinding.any (·.value == some grant.target)
-      then some [⟨issuer, source.reading.source,frame,[],[]⟩]
-      else some []
-  return ⟨mode, authorized⟩
+private def registry? : Option (Registry Edition) :=
+  (registry editionFamily.reference? (fun key r =>
+    if editionFamily.reference? .enactedinitial == some r then pin key .enactedinitial
+    else if editionFamily.reference? .amendedlater == some r then pin key .amendedlater
+    else none) pin [fixture]).toOption
 
-#guard [Edition.enactedinitial,.amendedlater].all fun edition =>
-  (selected? edition "1").any fun source => (source.decisionBranches?).any fun rows =>
-    rows.length == 2 && rows.all (fun row =>
-      row.holder.value == some primary.holder &&
-      row.basis? == some primary.basis &&
-      row.issuers? [.nmod] == some [.object primary.assembly,.object primary.board] &&
-      (row.grounds.map (·.headSource)).eraseDups.length == 2) &&
-    (rows.flatMap (·.targets)).filterMap (fun member => member.headBinding.bind (·.value)) ==
-      [primary.instrument,if edition == .enactedinitial then primary.status else primary.emergency]
-#guard [Edition.enactedinitial,.amendedlater].all fun edition => Id.run do
-  let some source := selected? edition "1" | return false
-  let some policy := policy? edition | return false
-  let some reading := source.prepareDecisionReading? policy | return false
-  let actual := fun _ _ _ _ _ _ _ _ => FactStatus.established
-  let query := fun issuer holder action target competence =>
-    reading.assess holder action none target (0 : Nat) 1 true issuer
-      (fun route _ _ _ _ _ _ _ _ =>
-        if route.grant.predicate == some grant.authorization then competence else .undetermined) actual
-  let wrongReading := { source.reading with source := { source.reading.source with quotation := "wrong source" } }
-  let wrong : NativeSentenceSource := { source with originCertificate := none, reading := wrongReading }
-  return [FactStatus.established,.negated,.undetermined].all (fun s =>
-    query (.object primary.assembly) primary.holder primary.publish primary.instrument s == s) &&
-    query (.object primary.board) primary.holder primary.publish primary.instrument .established == .negated &&
-    query (.object primary.assembly) primary.board primary.publish primary.instrument .established == .negated &&
-    query (.object primary.assembly) primary.holder primary.publish primary.board .established == .negated &&
-    query (.object primary.assembly) primary.holder primary.announce
-      (if edition == .enactedinitial then primary.status else primary.emergency) .established == .negated &&
-    (wrong.prepareDecisionReading? policy).isNone
+private def id (name : String) : ObjectId := ⟨"fixture." ++ name⟩
+
+private def check (edition : Edition) : Option Bool := do
+  let db ← registry?
+  let source ← (db.atEdition primaryKey edition).toOption
+  let grant ← (db.atEdition grantKey edition).toOption
+  let publish ← (query source `primary.publish).toOption
+  let announcement ← (query source `primary.announce).toOption
+  let enter ← (query source `primary.enter).toOption
+  let targetName := if edition == .enactedinitial then `primary.status else `primary.emergency
+  let target ← (query source targetName).toOption
+  let actualTarget := id (if edition == .enactedinitial then "status" else "emergency")
+  let authorize ← (query grant `grant.authorization).toOption
+  let publishFrame ← publish.cursor.predication.toOption
+  let announceFrame ← (announcement.cursor.predicateContentFor none).toOption
+  let grantFrame ← authorize.cursor.predication.toOption
+  let [instrument] ← publishFrame.targets.toOption | none
+  let [authorizedTarget] ← grantFrame.targets.toOption | none
+  let [route] ← grantFrame.decisionGrants.toOption | none
+  let a ← publishFrame.decisionBasis.toOption
+  let b ← announceFrame.decisionBasis.toOption
+  let [content] ← (announcement.cursor.embeddedComplement .ccomp).toOption | none
+  let contentTarget ← content.object
+  let firstBasis ← (query source `primary.basis).toOption
+  let secondBasis ← (query source `primary.secondBasis).toOption
+  guard (route.issuer == id "assembly" && route.grant.id == authorize.id &&
+    authorizedTarget.member.objectId.toOption == some (id "instrument"))
+  guard (a.predicate.id == publish.id && b.predicate.id == announcement.id &&
+    content.predicate.id == enter.id && contentTarget.id == target.id &&
+    contentTarget.objectId.toOption == some actualTarget && announceFrame.object.isNone)
+  guard (a.governing.id == b.governing.id && firstBasis.id != secondBasis.id &&
+    [firstBasis.id,secondBasis.id].all (fun i => a.governing.node.start ≤ i && i < a.governing.id) &&
+    firstBasis.cursor.objectId.toOption == some (id "decision") &&
+    secondBasis.cursor.objectId.toOption == some (id "decision"))
+  guard ([a,b].all fun row => row.holder == id "executor" && row.basis == id "decision" &&
+    row.issuers == [id "assembly",id "board"])
+  guard (instrument.member.objectId.toOption == some (id "instrument"))
+  let first ← (a.bindTarget instrument false [route]).toOption
+  let second ← (b.bindClausalTarget enter.cursor target.cursor []).toOption
+  guard ((a.bindClausalTarget enter.cursor target.cursor []).toOption.isNone &&
+    (b.bindClausalTarget enter.cursor instrument.member []).toOption.isNone &&
+    (b.bindClausalTarget announcement.cursor target.cursor []).toOption.isNone)
+  let query := fun (branch : DecisionBranch source) issuer holder act object status =>
+    branch.assess holder issuer act object none (0 : Nat) 1 true
+      (fun req => if req.authority.grant.id == authorize.id &&
+        req.authority.source.record.site == grant.record.site then status else .undetermined)
+      (fun _ => .established)
+  let wrongRecord := fun (key : ProvisionId) (e : Edition) =>
+    (db.record key e).map fun row =>
+      if key == primaryKey then
+        let badText := {row.site.source with quotation := "wrong source"}
+        let badSite := {row.site with source := badText}
+        {row with site := badSite}
+      else row
+  let wrong : Registry Edition := {db with record := wrongRecord}
+  return [FactStatus.established,.negated,.undetermined].all (fun status =>
+    query first (id "assembly") (id "executor") (id "publish") (id "instrument") status == status) &&
+    query first (id "board") (id "executor") (id "publish") (id "instrument") .established == .negated &&
+    query first (id "assembly") (id "board") (id "publish") (id "instrument") .established == .negated &&
+    query first (id "assembly") (id "executor") (id "publish") (id "board") .established == .negated &&
+    query second (id "assembly") (id "executor") (id "announce") actualTarget .established == .negated &&
+    (wrong.atEdition primaryKey edition).toOption.isNone
+
+#guard [Edition.enactedinitial,.amendedlater].all fun e => (check e).getD false
+#print axioms CnLaw.Syntax.Static.DecisionBranch.established_iff
 
 end DecisionSourceGeometryFixture

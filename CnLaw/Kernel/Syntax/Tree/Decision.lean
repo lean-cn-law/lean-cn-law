@@ -56,9 +56,10 @@ structure DecisionBasis (s : Selected db key) where
   predicate : Cursor s
   governing : Cursor s
 
-def Predication.decisionBasis (p : Predication s) : Except Failure (DecisionBasis s) := do
-  unless p.modality == some .power do throw .wrongSource
-  let [phrase] := p.distributed | throw .missingEvidence
+private def decisionBasisFrom (predicate subject : Cursor s) (modal : Option (Cursor s))
+    (distributed : List (Cursor s)) : Except Failure (DecisionBasis s) := do
+  unless modal.bind Cursor.modality == some .power do throw .wrongSource
+  let [phrase] := distributed | throw .missingEvidence
   let some (_,nominal) := phrase.adposition .obl | throw .wrongSource
   let members := (nominal.coordination.map (·.members)).getD [nominal]
   let pairs ← members.mapM fun m => do
@@ -67,7 +68,16 @@ def Predication.decisionBasis (p : Predication s) : Except Failure (DecisionBasi
   let [basis] := (pairs.map Prod.snd).eraseDups | throw .conflict
   let issuers := pairs.map Prod.fst
   unless issuers.eraseDups.length == issuers.length do throw .conflict
-  return ⟨← (← p.subject.nominalHead).objectId, ← p.predicate.objectId,basis,issuers,p.predicate,phrase⟩
+  return ⟨← (← subject.nominalHead).objectId, ← predicate.objectId,basis,issuers,predicate,phrase⟩
+
+def Predication.decisionBasis (p : Predication s) : Except Failure (DecisionBasis s) :=
+  decisionBasisFrom p.predicate p.subject p.modal p.distributed
+
+/-- The governing decision of a matrix predicate may authorize a declared
+clausal content instead of a direct nominal object. -/
+def PredicateContent.decisionBasis (p : PredicateContent s) : Except Failure (DecisionBasis s) := do
+  let some subject := p.subject | throw .missingEvidence
+  decisionBasisFrom p.predicate subject p.modal p.distributed
 
 structure DecisionBranch (s : Selected db key) where
   private mk ::
@@ -78,21 +88,40 @@ structure DecisionBranch (s : Selected db key) where
 
 /-- The cross-provision interpretation supplies the grants for this
 target. Only issuers actually mentioned in the governing phrase can act. -/
-def DecisionBasis.bindTarget (b : DecisionBasis s) (t : BoundTarget s)
-    (owned : Bool) (grants : List (DecisionGrant db)) : Except Failure (DecisionBranch s) := do
-  unless b.predicate.id == t.frame.predicate.id do throw .wrongSource
-  let target ← (← t.member.nominalHead).objectId
+private def DecisionBasis.bindMember (b : DecisionBasis s) (member : Cursor s)
+    (owner : Option ObjectId) (grants : List (DecisionGrant db)) :
+    Except Failure (DecisionBranch s) := do
+  let target ← (← member.nominalHead).objectId
   unless grants.all (fun g => g.source.ref == s.ref && g.source.edition == s.edition &&
     b.issuers.contains g.issuer) do throw .wrongSource
   let bodies := grants.map (·.issuer)
   unless bodies.eraseDups.length == bodies.length do throw .conflict
-  let scope ← if owned then do
+  let scope := match owner with
+    | some principal => DecisionScope.forOffices b.action [principal] (bodies.map (·,[target]))
+    | none => DecisionScope.forIssuers b.action [target] bodies
+  return ⟨b,member,scope,grants⟩
+
+def DecisionBasis.bindTarget (b : DecisionBasis s) (t : BoundTarget s)
+    (owned : Bool) (grants : List (DecisionGrant db)) : Except Failure (DecisionBranch s) := do
+  unless b.predicate.id == t.frame.predicate.id do throw .wrongSource
+  let owner ← if owned then do
       let [owner] := t.modifiers.filter (·.node.row.grammar.dependency == some .nmod)
         | throw .missingEvidence
-      let principal ← (← owner.nominalHead).objectId
-      pure (DecisionScope.forOffices b.action [principal] (bodies.map (·,[target])))
-    else pure (DecisionScope.forIssuers b.action [target] bodies)
-  return ⟨b,t.member,scope,grants⟩
+      pure (some (← (← owner.nominalHead).objectId))
+    else pure none
+  b.bindMember t.member owner grants
+
+/-- A clausal target is verified through its actual matrix complement and
+its actual embedded predicate. It cannot substitute the embedded action
+for the matrix action, nor use a same-named object from another clause. -/
+def DecisionBasis.bindClausalTarget (b : DecisionBasis s) (content member : Cursor s)
+    (grants : List (DecisionGrant db)) : Except Failure (DecisionBranch s) := do
+  let embedded ← b.predicate.embeddedComplement .ccomp
+  let [frame] := embedded.filter (·.predicate.id == content.id) | throw .wrongSource
+  let some object := frame.object | throw .missingField
+  let members := (object.projectedGroup.map (·.members)).getD [object]
+  unless members.any (·.id == member.id) do throw .wrongSource
+  b.bindMember member none grants
 
 /-- Both observations receive the exact same selected grant and case. -/
 structure DecisionCase (db : Registry E) (Subject Record Occasion : Type) where
