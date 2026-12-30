@@ -401,6 +401,25 @@ formalized_article referentFixture retained_from .enactedinitial where
               model reference : ReferentConstraint := (.sameFromSource `sisterActor) =>
                 { explanation := "Unrelated sister clause is not an implicit governing scope." }
     | PUNCT "."
+  | S categoryOrigin source 7 "1"
+    | NOUN "commissions" .nsubj export_term commissionTerm =>
+        model category : ObjectRef := (.category ⟨"fixture.classification.state-organ"⟩ ⟨"fixture.commission"⟩)
+    | VERB "act" => model act : ObjectId := ⟨"fixture.act.commission"⟩
+    | PUNCT "."
+  | S citedRelative source 8 "1"
+    | NOUN .nsubj
+      , { description := "Actual governing subject.", syntaxRef := some `citedCommission }
+      | NOUN "commissions" => use_term categoryOrigin.commissionTerm as commissions
+    | VERB
+      | VERB "recognize" => model recognize : ObjectId := ⟨"fixture.recognize"⟩
+      | NOUN .obj
+        | VERB .adjunction .acl
+          | VERB "produce" => model produce : ObjectId := ⟨"fixture.produce"⟩
+          | PRON "them" .obj =>
+              model reference : ReferentConstraint := (.sameFromSource `citedCommission)
+          | PART "that" .mark
+        | NOUN "bodies" => model bodies : ObjectId := ⟨"fixture.bodies"⟩
+    | PUNCT "."
 
 private def editions := [Edition.enactedinitial,.amendedlater]
 
@@ -410,7 +429,9 @@ private def occurrenceNames : List (Lean.Name × ArticleId × String) :=
    (`nested,3,"boardsanddepartmentsdeclaretheyact."),
    (`foreign,4,"personconsultsher."),
    (`future,5,"theyconsultboards."),
-   (`sibling,6,"boardacts;officerconsultsit.")]
+   (`sibling,6,"boardacts;officerconsultsit."),
+   (`categoryOrigin,7,"commissionsact."),
+   (`citedRelative,8,"commissionsrecognizeproducethemthatbodies.")]
 
 private def pin (key : ProvisionId) (e : Edition) : Option Site := do
   let ref ← editionFamily.reference? e
@@ -526,5 +547,42 @@ private def mutateOne (rows : Program Label Bindings) (mode : Nat) : Program Lab
   let fresh ← (altered.atEdition (referentFixture.key `nested) .amendedlater).toOption
   let reference ← locate fresh `nested.reference
   return reference.positiveReferent.toOption.isNone).getD false
+
+-- Pure exported category, no local identity declaration; the actual
+-- relative pronoun points to an earlier source occurrence, not a member.
+#guard editions.all fun e => (show Option Bool from do
+  let db ← database
+  let s ← (db.atEdition (referentFixture.key `citedRelative) e).toOption
+  let reference ← locate s `citedRelative.reference
+  let antecedent ← (s.syntaxEndpoint `citedCommission).toOption
+  let cited ← locate s `citedRelative.commissions
+  let actual ← reference.positiveReferent.toOption
+  return cited.objectId.toOption.isNone &&
+    cited.node.row.value.isNone &&
+    actual.antecedent.id == antecedent.id &&
+    actual.members.map (·.1.id) == [cited.id] &&
+    actual.members.map Prod.snd ==
+      [.category ⟨"fixture.classification.state-organ"⟩ ⟨"fixture.commission"⟩]).getD false
+
+-- A canonical cited identity carrying a referring constraint is NOT
+-- an independent antecedent, even if the ordinary identity query works.
+#guard (show Option Bool from do
+  let db ← database
+  let origin ← (db.atEdition (referentFixture.key `categoryOrigin) .amendedlater).toOption
+  let original ← (db.atEdition (referentFixture.key `citedRelative) .amendedlater).toOption
+  let actual ← locate original `citedRelative.reference
+  guard actual.positiveReferent.isOk
+  let rows := origin.record.tree.rows.map fun row =>
+    if row.names.contains `categoryOrigin.category then
+      {row with value := row.value.map (List.map fun payload =>
+        {payload with meaning := some (.referentConstraint (.sameFromSource `citedCommission))})}
+    else row
+  let altered ← auditedChange origin rows
+  let fresh ← (altered.atEdition (referentFixture.key `citedRelative) .amendedlater).toOption
+  let ref ← locate fresh `citedRelative.reference
+  let cited ← locate fresh `citedRelative.commissions
+  return cited.objectReference.toOption ==
+      some (.category ⟨"fixture.classification.state-organ"⟩ ⟨"fixture.commission"⟩) &&
+    ref.positiveReferent.toOption.isNone).getD false
 
 end NativePositiveReferentGroups
