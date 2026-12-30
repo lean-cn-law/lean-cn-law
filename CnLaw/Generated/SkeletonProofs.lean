@@ -1555,17 +1555,18 @@ def resolvedRefs_chunk_20 : List Ref := [
   { site := { sec := CnLaw.Generated.GovernmentProcurementBiddingMeasures.sec_79, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.GovernmentProcurementBiddingMeasures.sec_78, path := "", idx := none }, words := "本办法第七十七条、第七十八条" },
   { site := { sec := CnLaw.Generated.GovernmentProcurementBiddingMeasures.sec_81, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.GovernmentProcurementBiddingMeasures.sec_62, path := "", idx := none }, words := "本办法第六十二条" },
   { site := { sec := CnLaw.Generated.GovernmentProcurementExpertMeasures.sec_6, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.GovernmentProcurementExpertMeasures.sec_29, path := "", idx := none }, words := "本办法第二十九条" },
+  { site := { sec := CnLaw.Generated.GovernmentProcurementExpertMeasures.sec_6, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.GovernmentProcurementExpertMeasures.sec_6, path := "1", idx := some 0 }, words := "前款" },
   { site := { sec := CnLaw.Generated.GovernmentProcurementExpertMeasures.sec_7, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.GovernmentProcurementExpertMeasures.sec_6, path := "", idx := none }, words := "本办法第六条" },
   { site := { sec := CnLaw.Generated.GovernmentProcurementExpertMeasures.sec_11, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.GovernmentProcurementExpertMeasures.sec_6, path := "", idx := none }, words := "本办法第六条" },
   { site := { sec := CnLaw.Generated.GovernmentProcurementExpertMeasures.sec_11, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.GovernmentProcurementExpertMeasures.sec_29, path := "", idx := none }, words := "本办法第二十九条" },
-  { site := { sec := CnLaw.Generated.GovernmentProcurementExpertMeasures.sec_16, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.GovernmentProcurementExpertMeasures.sec_13, path := "", idx := none }, words := "本办法第十三条" },
+  { site := { sec := CnLaw.Generated.GovernmentProcurementExpertMeasures.sec_16, path := "3", idx := some 2 }, target := { sec := CnLaw.Generated.GovernmentProcurementExpertMeasures.sec_13, path := "", idx := none }, words := "本办法第十三条" },
   { site := { sec := CnLaw.Generated.GovernmentProcurementRegulation.sec_7, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.GovernmentProcurementRegulation.sec_7, path := "1", idx := some 0 }, words := "前款" },
   { site := { sec := CnLaw.Generated.GovernmentProcurementRegulation.sec_33, path := "3", idx := some 2 }, target := { sec := CnLaw.Generated.GovernmentProcurementRegulation.sec_33, path := "1", idx := some 0 }, words := "前两款" },
   { site := { sec := CnLaw.Generated.GovernmentProcurementRegulation.sec_33, path := "3", idx := some 2 }, target := { sec := CnLaw.Generated.GovernmentProcurementRegulation.sec_33, path := "2", idx := some 1 }, words := "前两款" },
-  { site := { sec := CnLaw.Generated.GovernmentProcurementRegulation.sec_68, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.GovernmentProcurementRegulation.sec_15, path := "", idx := none }, words := "本条例第十五条" },
 ]
 
 def resolvedRefs_chunk_21 : List Ref := [
+  { site := { sec := CnLaw.Generated.GovernmentProcurementRegulation.sec_68, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.GovernmentProcurementRegulation.sec_15, path := "", idx := none }, words := "本条例第十五条" },
   { site := { sec := CnLaw.Generated.GovernmentProcurementRegulation.sec_71, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.GovernmentProcurementRegulation.sec_71, path := "1", idx := some 0 }, words := "前款" },
   { site := { sec := CnLaw.Generated.GovernmentProcurementRegulation.sec_72, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.GovernmentProcurementRegulation.sec_21, path := "", idx := none }, words := "本条例第二十一条" },
   { site := { sec := CnLaw.Generated.GovernmentProcurementRegulation.sec_72, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.GovernmentProcurementRegulation.sec_72, path := "1", idx := some 0 }, words := "前款" },
@@ -1629,10 +1630,10 @@ def resolvedRefs_chunk_21 : List Ref := [
   { site := { sec := CnLaw.Generated.PatentLaw.sec_58, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.PatentLaw.sec_53, path := "", idx := none }, words := "本法第五十三条第（二）项、第五十五条" },
   { site := { sec := CnLaw.Generated.PatentLaw.sec_58, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.PatentLaw.sec_55, path := "", idx := none }, words := "本法第五十三条第（二）项、第五十五条" },
   { site := { sec := CnLaw.Generated.PatentLaw.sec_59, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.PatentLaw.sec_53, path := "", idx := none }, words := "本法第五十三条第（一）项、第五十六条" },
-  { site := { sec := CnLaw.Generated.PatentLaw.sec_59, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.PatentLaw.sec_56, path := "", idx := none }, words := "本法第五十三条第（一）项、第五十六条" },
 ]
 
 def resolvedRefs_chunk_22 : List Ref := [
+  { site := { sec := CnLaw.Generated.PatentLaw.sec_59, path := "1", idx := some 0 }, target := { sec := CnLaw.Generated.PatentLaw.sec_56, path := "", idx := none }, words := "本法第五十三条第（一）项、第五十六条" },
   { site := { sec := CnLaw.Generated.PatentLaw.sec_69, path := "2", idx := some 1 }, target := { sec := CnLaw.Generated.PatentLaw.sec_69, path := "1", idx := some 0 }, words := "前款" },
   { site := { sec := CnLaw.Generated.PatentLaw.sec_69, path := "3", idx := some 2 }, target := { sec := CnLaw.Generated.PatentLaw.sec_69, path := "1", idx := some 0 }, words := "前两款" },
   { site := { sec := CnLaw.Generated.PatentLaw.sec_69, path := "3", idx := some 2 }, target := { sec := CnLaw.Generated.PatentLaw.sec_69, path := "2", idx := some 1 }, words := "前两款" },
