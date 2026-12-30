@@ -1,0 +1,19 @@
+## Criminal Law Art. 325: illegally selling or giving precious cultural relics to foreigners
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 325 (two paragraphs): paragraph 1 — violating cultural relics protection regulations, privately selling or privately giving to foreigners collected precious cultural relics that the state prohibits from export: up to five years or criminal detention, and may also be fined. Paragraph 2 — where a unit commits the crime of the preceding paragraph: a fine on the unit and punishment of the directly responsible persons in charge and other directly responsible persons according to the preceding paragraph. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.SellingGiftingCulturalRelicsAbroadCrime` · namespace `CnLaw.Semantics.CriminalSellingGiftingCulturalRelicsAbroad`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 325 para. 1 (elements) | Violates cultural relics protection regulations ∧ (privately sells ∨ privately gives to foreigners collected precious cultural relics prohibited from export) → elements established. | `art325_elements_iff`, `art325_elements_negated_iff`, `art325_elements_edges` |
+| Article 325 para. 1 fixed-term bounds | Up to five years is 6 to 60 months (Article 45 six-month floor; Article 99 inclusive); criminal detention and “may also be fined” not modeled here. | `art325_fixed_term_bounds_iff`, `art325_fixed_term_bounds_negated_iff`, `art325_fixed_term_bounds_edges` |
+| Article 325 para. 2 (unit crime) | Unit ∧ commits the crime of para. 1 → fine on the unit and punishment of the directly responsible persons in charge and other directly responsible persons according to para. 1. | `art325_unit_crime_iff`, `art325_unit_crime_negated_iff`, `art325_unit_crime_edges` |
+
+**Outside this module.** The assessment of “cultural relics protection regulations”, “collected precious cultural relics prohibited from export”, “privately sells”, “privately gives”, “foreigners”, “unit” and “directly responsible persons in charge and other directly responsible persons”, and the amount of fines; surrender, meritorious service, combined punishment and sentencing discretion — all determined by external norms or facts.
+
+**Scope note.** The elements of Article 325 para. 1 are “violates cultural relics protection regulations ∧ (privately sells ∨ privately gives to foreigners)”; the sanction is up to five years or criminal detention, “may also be fined”; para. 2 provides dual punishment for unit crime; fixed-term months follow Articles 45 and 99 (6–60). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.SellingGiftingCulturalRelicsAbroadCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/SellingGiftingCulturalRelicsAbroadCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第325条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-selling-gifting-cultural-relics-abroad.json`](../../../../data/semantic_coverage/criminal-selling-gifting-cultural-relics-abroad.json).
