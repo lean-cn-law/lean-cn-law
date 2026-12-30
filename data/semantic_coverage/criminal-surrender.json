@@ -1,0 +1,8 @@
+[
+  {"law_id": "cn_08_001", "article": "423", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.SurrenderCrime", "theorem": "CnLaw.Semantics.CriminalSurrender.art423_elements_iff"},
+  {"law_id": "cn_08_001", "article": "423", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.SurrenderCrime", "theorem": "CnLaw.Semantics.CriminalSurrender.art423_penalty_tiers_iff"},
+  {"law_id": "cn_08_001", "article": "423", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.SurrenderCrime", "theorem": "CnLaw.Semantics.CriminalSurrender.art423_basic_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "423", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.SurrenderCrime", "theorem": "CnLaw.Semantics.CriminalSurrender.art423_aggravated_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "423", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.SurrenderCrime", "theorem": "CnLaw.Semantics.CriminalSurrender.art423_serving_enemy_elements_iff"},
+  {"law_id": "cn_08_001", "article": "423", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.SurrenderCrime", "theorem": "CnLaw.Semantics.CriminalSurrender.art423_serving_enemy_fixed_term_bounds_iff"}
+]
