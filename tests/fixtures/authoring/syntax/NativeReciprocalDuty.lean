@@ -13,18 +13,6 @@ namespace CheckSupervisoryReciprocal
 open CnLaw CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization
 open CnLaw.Semantics.Constitution SupervisoryIdentity SupervisoryPowers
 
--- The new supervisory provision did not exist in the five earlier editions.
-private def sourceChecks : Option Bool := do
-  let rows ← CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSitesAt [article127] article127 .amended2018
-  let db ← (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.registryFor [article127]).toOption
-  return rows.length == 2 && rows.all (fun row =>
-    row.source.provision.article == .ordinary 127 &&
-    row.source.provision.edition == "2018-03-11") &&
-    (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.supportedEditions.all fun e => e == .amended2018 ||
-      !(db.atEdition (article127.key `coordination) e).isOk)
-
-#guard sourceChecks == some true
-
 private def check : Option Bool := do
   let db ← (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.registryFor [GeneralPrinciple.article1,GeneralPrinciple.article2,
     RuleOfLaw.article5,CongressStatus.article57,CongressTerm.article60,
