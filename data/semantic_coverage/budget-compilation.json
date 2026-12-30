@@ -13,6 +13,12 @@
   },
   {
     "law_id": "cn_05_019",
+    "article": "4",
+    "module": "CnLaw.Semantics.Economic.Budget.Compilation",
+    "theorem": "CnLaw.Semantics.Budget.Compilation.budget_scope_correspondence"
+  },
+  {
+    "law_id": "cn_05_019",
     "article": "5",
     "module": "CnLaw.Semantics.Economic.Budget.Compilation",
     "theorem": "CnLaw.Semantics.Budget.Compilation.budget_four_books"
@@ -22,6 +28,18 @@
     "article": "5",
     "module": "CnLaw.Semantics.Economic.Budget.Compilation",
     "theorem": "CnLaw.Semantics.Budget.Compilation.budget_three_links"
+  },
+  {
+    "law_id": "cn_05_019",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.Budget.Compilation",
+    "theorem": "CnLaw.Semantics.Budget.Compilation.budget_catalogue_roles"
+  },
+  {
+    "law_id": "cn_05_019",
+    "article": "5",
+    "module": "CnLaw.Semantics.Economic.Budget.Compilation",
+    "theorem": "CnLaw.Semantics.Budget.Compilation.budget_no_self_link"
   },
   {
     "law_id": "cn_05_019",
@@ -49,9 +67,21 @@
   },
   {
     "law_id": "cn_05_019",
+    "article": "9",
+    "module": "CnLaw.Semantics.Economic.Budget.Compilation",
+    "theorem": "CnLaw.Semantics.Budget.Compilation.budget_fund_match"
+  },
+  {
+    "law_id": "cn_05_019",
     "article": "10",
     "module": "CnLaw.Semantics.Economic.Budget.Compilation",
     "theorem": "CnLaw.Semantics.Budget.Compilation.budget_capital_requirements"
+  },
+  {
+    "law_id": "cn_05_019",
+    "article": "10",
+    "module": "CnLaw.Semantics.Economic.Budget.Compilation",
+    "theorem": "CnLaw.Semantics.Budget.Compilation.budget_capital_match"
   },
   {
     "law_id": "cn_05_019",
@@ -70,5 +100,11 @@
     "article": "11",
     "module": "CnLaw.Semantics.Economic.Budget.Compilation",
     "theorem": "CnLaw.Semantics.Budget.Compilation.budget_same_project_contrast"
+  },
+  {
+    "law_id": "cn_05_019",
+    "article": "11",
+    "module": "CnLaw.Semantics.Economic.Budget.Compilation",
+    "theorem": "CnLaw.Semantics.Budget.Compilation.budget_insurance_match"
   }
 ]
