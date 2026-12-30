@@ -23,7 +23,7 @@ Article 364 of the Criminal Law provides: whoever disseminates obscene books, fi
 
 ## Examples and boundaries
 
-- Paragraph 1 elements: dissemination established and serious circumstances established → established; either negated → negated; one undetermined with the other negated → undetermined; dissemination established with serious circumstances undetermined → undetermined.
+- Under paragraph 1, the elements are established when both dissemination and serious circumstances are established. A negated fact makes the result negated even if the other fact is undetermined. If neither fact is negated and at least one is undetermined, the result is undetermined.
 - Paragraph 1 month bounds: 5 negated / 6 and 24 established / 25 negated.
 - Paragraph 2 elements: organizing playback established → established; negated → negated; undetermined → undetermined.
 - Paragraph 2 tiers: [elements established, serious circumstances negated] → basic tier established and serious tier negated; [elements established, serious circumstances established] → serious tier established and basic tier negated; [elements negated, serious circumstances established] → both tiers negated; [elements established, serious circumstances undetermined] → both tiers undetermined.
@@ -44,6 +44,6 @@ Article 364 of the Criminal Law provides: whoever disseminates obscene books, fi
 - `lake build CnLaw.Semantics.Criminal.GeneralProvisions.DisseminatingObsceneItemsCrimes` passes.
 - `python scripts/check_semantics_conformance.py --base origin/main` reports 0 structural issues for this module.
 - Every model has both `.established` and `.negated` characterizations (`*_negated_iff`); together they exhaust the three values; the two-tier models also prove exclusivity (`*_exclusive`).
-- `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/DisseminatingObsceneItemsCrimes.lean --check-downstream`: generated 24 candidates (24 valid, 0 invalid), killed 24/24 and left 0 survivors.
+- `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/DisseminatingObsceneItemsCrimes.lean --check-downstream` tested a stratified sample of 24 valid mutants. The existing proofs rejected all 24.
 - `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
 - All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第364条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-disseminating-obscene-items.json`](../../../../data/semantic_coverage/criminal-disseminating-obscene-items.json).

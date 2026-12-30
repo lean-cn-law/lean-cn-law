@@ -23,7 +23,7 @@
 
 ## 算例与边界
 
-- 第1款构成要件：传播成立且情节严重成立 → 成立；任一否定 → 否定；一项未定、另一项否定 → 未定；传播成立、情节严重未定 → 未定。
+- 第1款构成要件在传播行为与情节严重均成立时成立。任一项被否定，结果即为否定，即使另一项未定。没有一项被否定且至少一项未定时，结果为未定。
 - 第1款月数边界：5 否定 / 6 与 24 成立 / 25 否定。
 - 第2款构成要件：组织播放成立 → 成立；否定 → 否定；未定 → 未定。
 - 第2款两档：〔构成要件成立、情节严重否定〕→ 基本档成立、情节严重档否定；〔构成要件成立、情节严重成立〕→ 情节严重档成立、基本档否定；〔构成要件否定、情节严重成立〕→ 两档均否定；〔构成要件成立、情节严重未定〕→ 两档均未定。
@@ -44,6 +44,6 @@
 - `lake build CnLaw.Semantics.Criminal.GeneralProvisions.DisseminatingObsceneItemsCrimes`：通过。
 - `python scripts/check_semantics_conformance.py --base origin/main`：本模块 0 项架构问题。
 - 每个模型均给出 `.established` 与 `.negated` 双充要刻画（`*_negated_iff`），二者合起来穷尽三值；两档法定刑另证互斥（`*_exclusive`）。
-- `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/DisseminatingObsceneItemsCrimes.lean --check-downstream`：生成 24 个候选（24 有效、0 无效），拦截 24/24，存活 0 个。
+- `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/DisseminatingObsceneItemsCrimes.lean --check-downstream` 的分层抽样共检验 24 个有效变异体，全部被现有证明拦截。
 - 公开定理的 `#print axioms` 仅使用 `propext`、`Classical.choice`、`Quot.sound`。
 - 全部引文逐字核对自 `corpus/national/cn_08_001/articles/第364条.md`、`第045条.md`、`第099条.md`；全国覆盖登记见 [`data/semantic_coverage/criminal-disseminating-obscene-items.json`](../../../data/semantic_coverage/criminal-disseminating-obscene-items.json)。
