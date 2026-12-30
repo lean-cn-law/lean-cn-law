@@ -1,0 +1,49 @@
+# Granting loans in violation of State regulations: elements, two penalty tiers, fixed-term bounds, fine ranges, more severe punishment for loans to related parties and unit-crime transference under Criminal Law Art. 186
+
+[中文](../../../topics/criminal/criminal-illegal-loan-granting.md) · [Lean model](../../../../CnLaw/Semantics/Criminal/GeneralProvisions/IllegalLoanGrantingCrime.lean) · [Mapping](../../mapping/criminal/criminal-illegal-loan-granting.md)
+
+Article 186 of the Criminal Law provides: paragraph 1, where a staff member of a bank or other financial institution grants loans in violation of State regulations, and the amount is huge or major losses are caused, the person is punished with fixed-term imprisonment of not more than five years or criminal detention, and with a fine of not less than ten thousand yuan and not more than one hundred thousand yuan; where the amount is especially huge or especially major losses are caused, with fixed-term imprisonment of not less than five years, and a fine of not less than twenty thousand yuan and not more than two hundred thousand yuan. Paragraph 2: where a staff member of a bank or other financial institution, in violation of State regulations, grants loans to a related party, the person is punished more severely in accordance with the preceding paragraph. Paragraph 3: where a unit commits the crime in either of the preceding two paragraphs, the unit is fined and the persons directly in charge and other persons directly responsible are punished in accordance with the preceding two paragraphs. Paragraph 4: the scope of related parties is determined in accordance with the Commercial Bank Law of the PRC and relevant financial regulations. This topic verifies the elements, two penalty tiers, fixed-term bounds and fine ranges of paragraph 1, the conditions for the more severe punishment for loans to related parties in paragraph 2, the unit-crime transference in paragraph 3, and notes the statutory reference to the Commercial Bank Law in paragraph 4.
+
+## Sources and scope
+
+- [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 186; supporting sources are Article 45 (term of fixed-term imprisonment) and Article 99 (above, below and within include the number itself).
+- Distinct from the other articles of the same section; no duplication.
+- Not covered: the assessment of “staff member of a bank or other financial institution”, “in violation of State regulations”, “grants loans”, “amount huge”, “causes major losses”, “amount especially huge”, “especially major losses”, “grants loans to a related party”, “related party”, “unit” and “persons directly in charge and other persons directly responsible” (including the specific amount and loss standards); criminal detention; the discretion over fine amounts; the specific extent of the more severe punishment; the fine range for the unit; surrender, meritorious service, combined punishment for several crimes and sentencing discretion.
+
+## Boundaries proved by the model
+
+- **Para. 1 elements**: staff member of a bank or other financial institution ∧ violates State regulations ∧ grants loans ∧ (amount huge ∨ causes major losses) → elements established; the elements are negated if the subject, violation, loan-granting act or amount-huge/major-loss requirement fails.
+- **Para. 1 two penalty tiers**: elements established ∧ amount especially huge negated ∧ especially major losses negated → basic tier (fixed-term imprisonment of not more than five years or criminal detention, and a fine of 10,000–100,000 yuan); elements established ∧ (amount especially huge ∨ especially major losses) → aggravated tier (fixed-term imprisonment of not less than five years, and a fine of 20,000–200,000 yuan); the two tiers are mutually exclusive.
+- **Basic tier fixed-term bounds**: the fixed-term part of not more than five years is 6–60 months (Article 45 six-month floor; Article 99 “not more than” inclusive); criminal detention and fines are outside this model.
+- **Aggravated tier fixed-term bounds**: the fixed-term part of not less than five years is 60–180 months (Article 99 “not less than” inclusive; Article 45 fifteen-year ceiling); fines are outside this model.
+- **Basic tier fine range**: not less than 10,000 yuan and not more than 100,000 yuan, i.e. 1,000,000 ≤ fine ≤ 10,000,000 fen (inclusive).
+- **Aggravated tier fine range**: not less than 20,000 yuan and not more than 200,000 yuan, i.e. 2,000,000 ≤ fine ≤ 20,000,000 fen (inclusive).
+- **Para. 2 more severe punishment conditions**: staff member of a bank or other financial institution ∧ violates State regulations ∧ grants loans to a related party → para. 2 is established, punished more severely in accordance with para. 1; the scope of related parties is determined under para. 4 in accordance with the Commercial Bank Law and relevant financial regulations.
+- **Para. 3 unit crime**: unit ∧ (commits the crime in para. 1 ∨ commits the crime in para. 2) → the unit is fined and the persons directly in charge and other persons directly responsible are punished in accordance with the preceding two paragraphs.
+
+## Worked examples and edges
+
+- Elements: only causes major losses established → established; only amount huge established → established; subject negated → negated; violates State regulations negated → negated; grants loans negated → negated; both amount huge and causes major losses negated → negated; subject undetermined with the rest established → undetermined; amount huge negated with causes major losses undetermined → undetermined; amount huge undetermined with causes major losses negated → undetermined.
+- Tiers: [elements established, amount especially huge negated, especially major losses negated] → basic established, aggravated negated; [established, especially huge established, especially major losses negated] → basic negated, aggravated established; [established, especially huge negated, especially major losses established] → basic negated, aggravated established; [established, especially huge established, especially major losses established] → basic negated, aggravated established; [elements negated, especially huge and especially major losses established] → both negated; [established, especially huge undetermined, especially major losses negated] → basic undetermined, aggravated undetermined.
+- Month bounds: basic 5 negated / 6 and 60 established / 61 negated; aggravated 59 negated / 60 and 180 established / 181 negated.
+- Fine edges: basic 999,999 fen negated / 1,000,000 fen established / 10,000,000 fen established / 10,000,001 fen negated; aggravated 1,999,999 fen negated / 2,000,000 fen established / 20,000,000 fen established / 20,000,001 fen negated.
+- Loans to related parties: all three requirements established → established; subject negated → negated; violates State regulations negated → negated; grants loans to a related party negated → negated; subject undetermined with the rest established → undetermined.
+- Unit crime: [unit established, para. 1 crime established, para. 2 crime negated] → established; [unit established, para. 1 crime negated, para. 2 crime established] → established; [unit established, both crimes negated] → negated; [unit negated, para. 1 crime established] → negated; [unit undetermined, para. 1 crime established] → undetermined; [unit established, para. 1 crime undetermined, para. 2 crime negated] → undetermined.
+
+## Questions for legal review
+
+1. **“Staff member of a bank or other financial institution”**: the scope of financial institutions and the determination of staff status (including non-establishment personnel and entrusted persons).
+2. **“In violation of State regulations” and “grants loans”**: the scope of the State regulations violated and the criteria for determining unlawful loan granting.
+3. **“Amount huge”, “causes major losses”, “amount especially huge” and “especially major losses”**: the specific amount and loss standards and calculation basis (current judicial interpretation and prosecution standards).
+4. **“Related party” scope and more severe punishment**: the specific scope of “related party” determined by paragraph 4's reference to the Commercial Bank Law of the PRC and relevant financial regulations, and the extent of the more severe punishment in paragraph 2.
+5. **Para. 3 unit crime**: the fine range for the unit and the sentencing of responsible persons in accordance with the preceding two paragraphs.
+
+## Scope and verification
+
+- The model proves the logical consequences of the conditions written in Article 186 for given factual inputs; the assessment of elements and facts, and sentencing discretion, are determined externally and the model does not replace adjudication of individual cases.
+- `lake build CnLaw.Semantics.Criminal.GeneralProvisions.IllegalLoanGrantingCrime`: passed.
+- `python scripts/check_semantics_conformance.py --base origin/main`: 0 structural issues for this module.
+- Every model carries both `.established` and `.negated` characterizations (`*_negated_iff`), which together exhaust the three values; the two tiers are also proved mutually exclusive (`*_exclusive`).
+- `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/IllegalLoanGrantingCrime.lean --check-downstream --fail-on-survived`: 24 candidates generated (24 valid, 0 invalid), killed 24/24 (100%), 0 survivors.
+- `#print axioms` on the public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+- All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第186条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-illegal-loan-granting.json`](../../../../data/semantic_coverage/criminal-illegal-loan-granting.json).
