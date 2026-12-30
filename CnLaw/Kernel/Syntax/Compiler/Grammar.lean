@@ -242,6 +242,41 @@ def directGrammarMarker (owner : Syntax) (pos : Name) : Bool :=
     else [`PART, `ADP, `DET, `AUX].contains pos && marks.any (·.getId == `adjunction)
   | _ => false
 
+/-- A declared case edge is grammar information, not an independent legal
+meaning. Only the actual direct lexical marker in a unique qualifying
+adjunction can use this coverage. Competing, detached or nested markers
+remain unresolved; a content word never acquires a semantic binding here. -/
+def directCaseMarker (owner child : Syntax) : Bool := Id.run do
+  let `(articleIndentedLine| | $tag:ident $[. $marks:ident]* $[$_:articleNodeWindow]?
+      $_:articlePhraseExport* $children:articleIndentedLine* $[, $_:term]?) :=
+    (⟨owner⟩ : TSyntax `articleIndentedLine) | return false
+  let `(articleIndentedLine| | $pos:ident $_:str . $role:ident) :=
+    (⟨child⟩ : TSyntax `articleIndentedLine) | return false
+  unless [`PART,`ADP].contains pos.getId && role.getId == `case &&
+      marks.any (·.getId == `adjunction) &&
+      marks.any (fun m => [`acl,`nmod,`obl].contains m.getId) do return false
+  let markedCases := children.filter fun c =>
+    match c with
+    | `(articleIndentedLine| | $p:ident $_:str . $r:ident) =>
+      [`PART,`ADP].contains p.getId && r.getId == `case
+    | _ => false
+  let #[marker] := markedCases | return false
+  unless child.getPos?.isSome && marker.getPos? == child.getPos? &&
+      marker.getTailPos? == child.getTailPos? do return false
+  let allowed := match tag.getId with
+    | `NOUN => [`NOUN,`PROPN,`PRON]
+    | `VERB => [`VERB]
+    | `S => [`VERB,`ADJ]
+    | `ADP => [`NOUN,`PROPN,`PRON]
+    | _ => []
+  -- The marker modifies this phrase, never a sibling's independent noun or
+  -- predicate. This is the same direct category/conjunct boundary as the
+  -- native grammar, not a second semantic tree traversal.
+  let heads := children.filter fun c =>
+    allowed.contains c.raw[1].getId && !directConjunct c &&
+      !containsVersionedNode c.raw
+  return heads.size == 1
+
 /-- A coordinator contributes its linguistic role only to the immediate
 condition group. Ordinary coordination has no implication for evidence. -/
 def conditionLink? (line : TSyntax `articleIndentedLine) :
