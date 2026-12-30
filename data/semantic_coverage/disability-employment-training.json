@@ -1,0 +1,92 @@
+[
+  {
+    "law_id": "cn_06_004",
+    "article": "37",
+    "module": "CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining",
+    "theorem": "CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining.public_gap_iff"
+  },
+  {
+    "law_id": "cn_06_004",
+    "article": "37",
+    "module": "CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining",
+    "theorem": "CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining.public_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_004",
+    "article": "37",
+    "module": "CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining",
+    "theorem": "CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining.public_fee_and_missing_service"
+  },
+  {
+    "law_id": "cn_06_004",
+    "article": "37",
+    "module": "CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining",
+    "theorem": "CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining.program_gap_iff"
+  },
+  {
+    "law_id": "cn_06_004",
+    "article": "37",
+    "module": "CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining",
+    "theorem": "CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining.program_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_004",
+    "article": "37",
+    "module": "CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining",
+    "theorem": "CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining.support_gap_iff"
+  },
+  {
+    "law_id": "cn_06_004",
+    "article": "37",
+    "module": "CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining",
+    "theorem": "CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining.support_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_004",
+    "article": "37",
+    "module": "CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining",
+    "theorem": "CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining.recruitment_support_checked_separately"
+  },
+  {
+    "law_id": "cn_06_004",
+    "article": "39",
+    "module": "CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining",
+    "theorem": "CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining.workplace_gap_iff"
+  },
+  {
+    "law_id": "cn_06_004",
+    "article": "39",
+    "module": "CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining",
+    "theorem": "CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining.workplace_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_004",
+    "article": "39",
+    "module": "CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining",
+    "theorem": "CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining.training_aims_iff"
+  },
+  {
+    "law_id": "cn_06_004",
+    "article": "39",
+    "module": "CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining",
+    "theorem": "CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining.training_aims_excluded"
+  },
+  {
+    "law_id": "cn_06_004",
+    "article": "39",
+    "module": "CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining",
+    "theorem": "CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining.training_scope_and_aims"
+  },
+  {
+    "law_id": "cn_06_004",
+    "article": "39",
+    "module": "CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining",
+    "theorem": "CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining.free_training_does_not_settle_workplace_duty"
+  },
+  {
+    "law_id": "cn_06_004",
+    "article": "37",
+    "module": "CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining",
+    "theorem": "CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining.training_sources"
+  }
+]

@@ -4,6 +4,7 @@ import CnLawNormVerify.Adapter
 import CnLaw.Semantics.Social.DisabilityEducation.AdmissionAndRelief
 import CnLaw.Semantics.Social.DisabilityEducation.SpecialEducationSupport
 import CnLaw.Semantics.Social.DisabilityRehabSecurity.RightsRelief
+import CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining
 import CnLaw.Semantics.Social.DisabilitySafeguards.Participation
 import CnLawNational.N.Social.S004
 import CnLawNational.S.Social.S004
@@ -89,6 +90,10 @@ def NormSemanticsPilot.snapshot_cn_06_004 : CnLawNormVerify.Snapshot :=
 
 -- @norm-verify-text-mapping {"key":["cn_06_004","2018-10-26",36,0,"6","对从事各类生产劳动的农村残疾人，有关部门应当在生产服务、技术指导、农用物资供应、农副产品购销和信贷等方面，给予帮助。"],"owners":["CnLaw.Semantics.Social.DisabilitySafeguards.Participation"],"spans":[[0,57]],"unmappedClauses":[]}
 
+-- @norm-verify-text-mapping {"key":["cn_06_004","2018-10-26",37,0,"1","政府有关部门设立的公共就业服务机构，应当为残疾人免费提供就业服务。"],"owners":["CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining"],"spans":[[0,32]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_004","2018-10-26",37,0,"2","残疾人联合会举办的残疾人就业服务机构，应当组织开展免费的职业指导、职业介绍和职业培训，为残疾人就业和用人单位招用残疾人提供服务和帮助。"],"owners":["CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining"],"spans":[[0,66]],"unmappedClauses":[]}
+
 -- @norm-verify-text-mapping {"key":["cn_06_004","2018-10-26",38,0,"1","国家保护残疾人福利性单位的财产所有权和经营自主权，其合法权益不受侵犯。"],"owners":["CnLaw.Semantics.Social.DisabilitySafeguards.Participation"],"spans":[[0,34]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_06_004","2018-10-26",38,0,"2","在职工的招用、转正、晋级、职称评定、劳动报酬、生活福利、休息休假、社会保险等方面，不得歧视残疾人。"],"owners":["CnLaw.Semantics.Social.DisabilitySafeguards.Participation"],"spans":[[0,48]],"unmappedClauses":[]}
@@ -98,6 +103,8 @@ def NormSemanticsPilot.snapshot_cn_06_004 : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_06_004","2018-10-26",38,0,"3","残疾职工所在单位应当根据残疾职工的特点，提供适当的劳动条件和劳动保护，并根据实际需要对劳动场所、劳动设备和生活设施进行改造。"],"owners":["CnLaw.Semantics.Social.DisabilitySafeguards.Participation"],"spans":[[0,61]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_06_004","2018-10-26",38,0,"4","国家采取措施，保障盲人保健和医疗按摩人员从业的合法权益。"],"owners":["CnLaw.Semantics.Social.DisabilitySafeguards.Participation"],"spans":[[0,27]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_004","2018-10-26",39,0,"1","残疾职工所在单位应当对残疾职工进行岗位技术培训，提高其劳动技能和技术水平。"],"owners":["CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining"],"spans":[[0,36]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_06_004","2018-10-26",54,0,"1","国家采取措施，为残疾人信息交流无障碍创造条件。"],"owners":["CnLaw.Semantics.Social.DisabilitySafeguards.Participation"],"spans":[[0,22]],"unmappedClauses":[]}
 
@@ -333,6 +340,30 @@ def NormSemanticsPilot.snapshot_cn_06_004 : CnLawNormVerify.Snapshot :=
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Social.DisabilityRehabSecurity.RightsRelief.protectionText
     CnLaw.Semantics.Social.DisabilityRehabSecurity.RightsRelief.protectionProjection
+    NormSemanticsPilot.snapshot_cn_06_004)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining","key":["cn_06_004","2018-10-26",37,0,"1","政府有关部门设立的公共就业服务机构，应当为残疾人免费提供就业服务。","List CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining.TrainingRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining.publicServiceClause
+    CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining.publicServiceProjection
+    NormSemanticsPilot.snapshot_cn_06_004)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining","key":["cn_06_004","2018-10-26",37,0,"2","残疾人联合会举办的残疾人就业服务机构，应当组织开展免费的职业指导、职业介绍和职业培训，为残疾人就业和用人单位招用残疾人提供服务和帮助。","List CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining.TrainingRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining.programClause
+    CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining.programProjection
+    NormSemanticsPilot.snapshot_cn_06_004)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining","key":["cn_06_004","2018-10-26",39,0,"1","残疾职工所在单位应当对残疾职工进行岗位技术培训，提高其劳动技能和技术水平。","List CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining.TrainingRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining.workplaceClause
+    CnLaw.Semantics.Social.DisabilityRehabSecurity.ServicesAndTraining.workplaceProjection
     NormSemanticsPilot.snapshot_cn_06_004)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.DisabilitySafeguards.Participation","key":["cn_06_004","2018-10-26",33,0,"2","国家机关、社会团体、企业事业单位、民办非企业单位应当按照规定的比例安排残疾人就业，并为其选择适当的工种和岗位。","List CnLaw.Semantics.Social.DisabilitySafeguards.Participation.ParticipationClause","enumeration"]}
