@@ -5,6 +5,7 @@ import CnLaw.Semantics.Administrative.PrivateEducation.Liability
 import CnLaw.Semantics.Administrative.PrivateEducation.Operation
 import CnLaw.Semantics.Administrative.PrivateEducation.Parity
 import CnLaw.Semantics.Administrative.PrivateEducation.SchoolClosure
+import CnLaw.Semantics.Administrative.PrivateEducation.TeacherAndStaffSafeguards
 import CnLawNational.N.Administrative.S040
 import CnLawNational.S.Administrative.S040
 
@@ -40,6 +41,14 @@ def NormSemanticsPilot.snapshot_cn_04_040 : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_04_040","2018-12-29",22,0,"2","其他形式决策机构的职权参照本条规定执行。"],"owners":["CnLaw.Semantics.Administrative.PrivateEducation.Operation"],"spans":[[0,19]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_04_040","2018-12-29",28,0,"1","民办学校的教师、受教育者与公办学校的教师、受教育者具有同等的法律地位。"],"owners":["CnLaw.Semantics.Administrative.PrivateEducation.Parity"],"spans":[[0,34]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_040","2018-12-29",29,0,"1","民办学校聘任的教师，应当具有国家规定的任教资格。"],"owners":["CnLaw.Semantics.Administrative.PrivateEducation.TeacherAndStaffSafeguards"],"spans":[[0,23]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_040","2018-12-29",30,0,"1","民办学校应当对教师进行思想品德教育和业务培训。"],"owners":["CnLaw.Semantics.Administrative.PrivateEducation.TeacherAndStaffSafeguards"],"spans":[[0,22]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_040","2018-12-29",31,0,"1","民办学校应当依法保障教职工的工资、福利待遇和其他合法权益，并为教职工缴纳社会保险费。"],"owners":["CnLaw.Semantics.Administrative.PrivateEducation.TeacherAndStaffSafeguards"],"spans":[[0,41]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_04_040","2018-12-29",31,0,"2","国家鼓励民办学校按照国家规定为教职工办理补充养老保险。"],"owners":["CnLaw.Semantics.Administrative.PrivateEducation.TeacherAndStaffSafeguards"],"spans":[[0,26]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_04_040","2018-12-29",32,0,"1","民办学校教职工在业务培训、职务聘任、教龄和工龄计算、表彰奖励、社会活动等方面依法享有与公办学校教职工同等权利。"],"owners":["CnLaw.Semantics.Administrative.PrivateEducation.Parity"],"spans":[[0,12],[13,17],[18,25],[26,30],[31,54]],"unmappedClauses":[]}
 
@@ -543,4 +552,36 @@ def NormSemanticsPilot.snapshot_cn_04_040 : CnLawNormVerify.Snapshot :=
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.PrivateEducation.SchoolClosure.art60Scope
     CnLaw.Semantics.PrivateEducation.SchoolClosure.art60Projection
+    NormSemanticsPilot.snapshot_cn_04_040)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.PrivateEducation.TeacherAndStaffSafeguards","key":["cn_04_040","2018-12-29",29,0,"1","民办学校聘任的教师，应当具有国家规定的任教资格。","List CnLaw.Semantics.Administrative.PrivateEducation.TeacherAndStaffSafeguards.StaffRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.PrivateEducation.TeacherAndStaffSafeguards.appointmentClause
+    CnLaw.Semantics.Administrative.PrivateEducation.TeacherAndStaffSafeguards.appointmentProjection
+    NormSemanticsPilot.snapshot_cn_04_040)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.PrivateEducation.TeacherAndStaffSafeguards","key":["cn_04_040","2018-12-29",31,0,"1","民办学校应当依法保障教职工的工资、福利待遇和其他合法权益，并为教职工缴纳社会保险费。","List CnLaw.Semantics.Administrative.PrivateEducation.TeacherAndStaffSafeguards.StaffRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.PrivateEducation.TeacherAndStaffSafeguards.securityClause
+    CnLaw.Semantics.Administrative.PrivateEducation.TeacherAndStaffSafeguards.securityProjection
+    NormSemanticsPilot.snapshot_cn_04_040)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.PrivateEducation.TeacherAndStaffSafeguards","key":["cn_04_040","2018-12-29",31,0,"2","国家鼓励民办学校按照国家规定为教职工办理补充养老保险。","List CnLaw.Semantics.Administrative.PrivateEducation.TeacherAndStaffSafeguards.StaffRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.PrivateEducation.TeacherAndStaffSafeguards.supplementClause
+    CnLaw.Semantics.Administrative.PrivateEducation.TeacherAndStaffSafeguards.supplementProjection
+    NormSemanticsPilot.snapshot_cn_04_040)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Administrative.PrivateEducation.TeacherAndStaffSafeguards","key":["cn_04_040","2018-12-29",30,0,"1","民办学校应当对教师进行思想品德教育和业务培训。","List CnLaw.Semantics.Administrative.PrivateEducation.TeacherAndStaffSafeguards.StaffRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Administrative.PrivateEducation.TeacherAndStaffSafeguards.trainingClause
+    CnLaw.Semantics.Administrative.PrivateEducation.TeacherAndStaffSafeguards.trainingProjection
     NormSemanticsPilot.snapshot_cn_04_040)
