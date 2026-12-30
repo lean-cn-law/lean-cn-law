@@ -1,0 +1,4 @@
+[
+  {"law_id": "cn_08_001", "article": "89", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.LimitationCommencementCrime", "theorem": "CnLaw.Semantics.CriminalLimitationCommencement.art89_commencement_tiers_iff"},
+  {"law_id": "cn_08_001", "article": "89", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.LimitationCommencementCrime", "theorem": "CnLaw.Semantics.CriminalLimitationCommencement.art89_restart_tiers_iff"}
+]
