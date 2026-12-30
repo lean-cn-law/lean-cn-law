@@ -14,7 +14,7 @@ open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects CnLaw.LegalModel
 formalized_article article51
   retained_from .enacted1982
   where
-  | S exerciseLimits source 51 "1" model restriction
+  | S exerciseLimits source 51 "1"
     -- AI 层级原文：句子｜中华人民共和国公民在行使自由和权利的时候，不得损害国家的、社会的、集体的利益和其他公民的合法的自由和权利。
     | NOUN .nsubj  -- AI 层级原文：名词短语｜中华人民共和国公民
       | PROPN "中华人民共和国" .nmod => use_term stateNature.prcTerm as country =>
@@ -105,25 +105,150 @@ end CnLaw.Semantics.Constitution.ExerciseLimits
 
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Tree.TemporalProhibition
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
-import CnLaw.Kernel.Syntax.Query.SourceQueries.QualifiedCases
+import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivateProperty»
+import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«044-RetirementAndSupport»
+import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«050-OverseasChinese»
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«051-ExerciseLimits»
 import CnLawNational.N.Constitution.S001.Part001
 
-open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax
-open CnLaw.Semantics.Constitution
-open CnLaw.Semantics.Constitution.ExerciseLimits
-private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article51] article51).getD []
+namespace CheckSelected51
+open CnLaw CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
+open ExerciseLimits Tests.InstitutionEvidence
+private def sentences := (Tests.Sources.HistoricalCorpus.checkedSites [article51] article51).getD []
 #guard sentences.length == 6
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
-open exerciseLimits
 private def national51 := CnLawNational.N.Constitution.S001.i_118.rules
 #guard national51.map (·.quote) == (sentences.map (·.source.quotation)).eraseDups
-#guard national51.map (·.kind) == [NKind.prohibition] && restriction.modality? == some .prohibition
-#guard (exerciseLimits.syntax.normativeFrameFor? ``exerciseLimits.restriction).any (fun norm =>
-  norm.positions.map (·.modality.value) == [.prohibition] &&
-  norm.temporalPremises.all (fun p => p.source.declaration == ``exerciseLimits.eventTime &&
-    p.contents.map (·.predicate) == [some exercise]))
+private def registry51 := (History.registryFor [GeneralPrinciple.article1,PrivateProperty.article13,
+  RetirementAndSupport.article44,OverseasChinese.article50,article51]).toOption
+
+private def event51 : ObjectId := ⟨"event"⟩
+private def actor51 : ObjectId := ⟨"actor"⟩
+private def victim51 : ObjectId := ⟨"victim"⟩
+private def missing51 : ObjectId := ⟨"unrelated"⟩
+private def known51 (ok : Bool) : FactStatus := if ok then .established else .undetermined
+private def statuses51 : List FactStatus := [.established,.negated,.undetermined]
+private def state : ObjectId := ⟨"cn-prc"⟩
+private def society : ObjectId := ⟨"cn.constitution.art44.society"⟩
+private def collective : ObjectId := ⟨"cn.constitution.art51.collective"⟩
+private def freedom : ObjectId := ⟨"cn.constitution.art51.freedom"⟩
+private def entitlement : ObjectId := ⟨"cn.constitution.art50.right"⟩
+private def interest : ObjectId := ⟨"cn.constitution.art50.interest"⟩
+private def citizen : ObjectId := ⟨"cn.constitution.citizen"⟩
+private def exercise : ObjectId := ⟨"cn.constitution.art51.exercise"⟩
+private def harm : ObjectId := ⟨"cn.constitution.art51.harm"⟩
+private def lawful : ObjectId := ⟨"cn.constitution.art50.lawful"⟩
+private def owners51 : List ObjectId := [state,society,collective]
+private def types51 : List ObjectId := [freedom,entitlement]
+
+private def selected51 (db : Registry Edition) (e : Edition) :=
+  db.atEdition (article51.key `exerciseLimits) e
+
+private def plan51 {db : Registry Edition} {k : ProvisionId} (s : Selected db k) :
+    Option (TemporalProhibition s) := do
+  let h ← loc s `exerciseLimits.harm
+  h.temporalProhibition.toOption
+
+private def checkGeometry51 (e : Edition) : Option Bool := do
+  let db ← registry51
+  let s ← (selected51 db e).toOption
+  let rule ← plan51 s
+  let period ← loc s `exerciseLimits.eventTime
+  let act ← loc s `exerciseLimits.exercise
+  let ban ← loc s `exerciseLimits.ban
+  guard (rule.frame.modal.map (·.id) == some ban.id && ban.modality == some .prohibition &&
+    rule.sourceScope.period.id == period.id && rule.sourceScope.content.predicate.id == act.id &&
+    act.identity == some exercise && rule.contextMembers.map (·.identity) == types51)
+  let publicCases := rule.targets.filter (·.object.identity == .object interest)
+  let personalCases := rule.targets.filter (·.object.identity != .object interest)
+  guard (publicCases.map (·.owner.member.identity) == owners51.map ObjectRef.object &&
+    publicCases.all (fun r => r.qualifications.isEmpty && r.owner.referring.isNone) &&
+    personalCases.map (·.object.identity) == types51.map ObjectRef.object &&
+    personalCases.all (fun r =>
+      r.owner.member.identity == .object citizen &&
+      r.owner.referring.any (fun (_,c) => c == .distinctFromDependency .nsubj) &&
+      r.qualifications.map (fun q => (q.relation,q.member.identity)) == [(.amod,.object lawful)] &&
+      r.owner.governor == r.object.occurrence && r.qualifications.all (·.governor == r.object.occurrence)))
+  let originalState ← (db.atEdition (GeneralPrinciple.article1.key `stateNature) e).toOption
+  let stateNode ← loc originalState `stateNature.subject
+  let originalSociety ← (db.atEdition (RetirementAndSupport.article44.key `protectRetiredLife) e).toOption
+  let societyNode ← loc originalSociety `protectRetiredLife.society
+  -- The exported citizen term moves to the replacement sentence in 2004.
+  -- Resolve the current selected source, rather than querying an expired owner.
+  let citizenNode ← loc s `exerciseLimits.citizen
+  let citizenLink ← (citizenNode.resolve `protectListedOwnership.citizenTerm).toOption
+  let otherNode ← loc s `exerciseLimits.otherCitizen
+  let otherLink ← (otherNode.resolve `protectListedOwnership.citizenTerm).toOption
+  guard (citizenLink.target.record.site.source.provision.article == .ordinary 13 &&
+    citizenLink.target.record.site.source.provision.edition == s.record.site.source.provision.edition &&
+    otherLink.targetKey == citizenLink.targetKey &&
+    otherLink.target.record.site == citizenLink.target.record.site &&
+    otherLink.origin.id == citizenLink.origin.id &&
+    citizenNode.objectId.toOption == some citizen && otherNode.objectId.toOption == some citizen)
+  let originalInterest ← (db.atEdition (OverseasChinese.article50.key `protectOverseas) e).toOption
+  let citizenRef := citizenLink.origin
+  let interestRef ← loc originalInterest `protectOverseas.interest
+  let lawfulRef ← loc originalInterest `protectOverseas.lawful
+  return rule.actorClass.identity == citizen && rule.jurisdiction.identity == state &&
+    idAt stateNode == some state && idAt societyNode == some society && idAt citizenRef == some citizen &&
+    idAt interestRef == some interest && idAt lawfulRef == some lawful &&
+    owners51.eraseDups.length == 3 && freedom != entitlement
+
+#guard national51.map (·.kind) == [NKind.prohibition] &&
+  History.supportedEditions.all fun e => checkGeometry51 e == some true
+
+private def citizen51 (e person org category : ObjectId) :=
+  known51 (e == event51 && [actor51,victim51].contains person && org == state && category == citizen)
+
+-- Caller supplies only independent case evidence. Each key is obtained
+-- from the common actual source reader; no callback constructs law.
+private def nativeLimitUsing {db : Registry Edition} {k : ProvisionId} {s : Selected db k}
+    (rule : TemporalProhibition s) (event actor kind other : ObjectId) (scope : FactStatus)
+    (identity : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
+    (action : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
+    (valid : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
+    (damage : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) :
+    FactStatus × List (ObjectId × FactStatus) × List (ObjectId × FactStatus) := Id.run do
+  let factsFor (key : FactKey ObjectId) : FactStatus :=
+    match key.role with
+    | .membership person org category => identity key.instanceId person org category
+    | .relation actor step item => action key.instanceId actor step item
+    | .association owner criterion target => valid key.instanceId owner criterion target
+    | .contextualAction actor step _ context target owner =>
+      damage key.instanceId actor context.identity step owner target
+    | _ => .undetermined
+  let demands := rule.demands event actor kind other
+  let keys := match demands with
+    | .error _ => []
+    | .ok plan =>
+      [plan.holder,plan.context] ++ plan.reports.flatMap fun (r : ProtectedObservation ObjectId) =>
+        r.membership.toList ++ r.qualifiers ++ [r.damage]
+  let facts := keys.eraseDups.map fun k => (k,factsFor k)
+  let (due,reports) := match demands with
+    | .ok prepared => prepared.evaluate scope facts
+    | .error .outside => (.negated,[])
+    | .error _ => (.undetermined,[])
+  let publicCases := reports.filterMap fun r => do
+    guard (r.target == .object interest)
+    let .object owner := r.owner | none
+    return (owner,r.status)
+  let personalCases := reports.filterMap fun r => do
+    guard (r.target != .object interest)
+    let .object target := r.target | none
+    return (target,r.status)
+  return (due,publicCases,personalCases)
+private def nativeLimitAt (event actor kind other : ObjectId) (scope : FactStatus)
+    (identity action valid : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
+    (damage : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) :
+    FactStatus × List (ObjectId × FactStatus) × List (ObjectId × FactStatus) := Id.run do
+  let some db := registry51 | return (.undetermined,[],[])
+  let .ok s := selected51 db .amended2018 | return (.undetermined,[],[])
+  let some rule := plan51 s | return (.undetermined,[],[])
+  return nativeLimitUsing rule event actor kind other scope identity action valid damage
 
 #guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article51] article51 (fun _ index =>
   (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun parts =>
@@ -137,78 +262,9 @@ private def national51 := CnLawNational.N.Constitution.S001.i_118.rules
     parts.contains ["合法的","自由和权利"] && parts.count ["自由","和","权利"] == 2
 )).isSome
 
-private def event51 : ObjectId := ⟨"event"⟩
-private def actor51 : ObjectId := ⟨"actor"⟩
-private def victim51 : ObjectId := ⟨"victim"⟩
-private def missing51 : ObjectId := ⟨"unrelated"⟩
-private def known51 (ok : Bool) : FactStatus := if ok then .established else .undetermined
-private def statuses51 : List FactStatus := [.established,.negated,.undetermined]
-private def owners51 : List ObjectId :=
-  [⟨GeneralPrinciple.stateNature.subject.key⟩, RetirementAndSupport.protectRetiredLife.society, collective]
-private def types51 := [freedom, OverseasChinese.protectOverseas.right]
-#guard (restriction.argumentAt? .obj).any (fun arg =>
-  arg.nominalFrames.any (fun f => f.head == interest &&
-    (f.directQualifications.filter (·.role == .nmod)).map (·.modifier.value) == owners51))
-#guard owners51.eraseDups.length == 3
-#guard exerciseFrame.membersAt? .obj == some types51 && freedom != entitlement
-#guard (restriction.argumentAt? .obj).any (fun arg => arg.nominalFrames.map (·.head) == interest :: types51 &&
-  arg.nominalFrames.all (fun f => if f.head == interest then true else
-    f.directQualifications.map (fun e => (e.role,e.modifier.value)) == [(.amod,lawful),(.nmod,otherCitizen)] &&
-    f.meanings.any (fun m => m.role == .det && m.governed.value == otherCitizen &&
-      m.modifier.meaning == some (.referentConstraint (.distinctFromDependency .nsubj)))))
-
-#guard citizen == PrivateProperty.protectListedOwnership.citizen && otherCitizen == citizen
-#guard interest == OverseasChinese.protectOverseas.interest && lawful == OverseasChinese.protectOverseas.lawful
-private def citizen51 (e person org category : ObjectId) :=
-  known51 (e == event51 && [actor51,victim51].contains person &&
-    org == GeneralPrinciple.stateNature.subject && category == citizen)
--- Actual source geometry supplies every selected legal role; these are
--- case adapters for the original independent evidence assertions only.
-private def nativeLimitAt (event actor kind other : ObjectId) (scope : FactStatus)
-    (identity : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
-    (action : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
-    (valid : ObjectId → ObjectId → ObjectId → ObjectId → FactStatus)
-    (damage : ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → ObjectId → FactStatus) :
-    FactStatus × List (ObjectId × FactStatus) × List (ObjectId × FactStatus) :=
-  let facts : ScopedQualifiedMemberCase :=
-    { scope := scope
-      holder := ⟨actor,fun _ _ => .undetermined,fun p h c => identity event p c h⟩
-      temporal := some fun _ => some ⟨.dependency .obj,kind,fun _ frame member =>
-        match frame.predicate,member.value with
-        | some step,some item => action event actor step item
-        | _,_ => .undetermined⟩
-      memberRole := .obj
-      qualifierRole := .nmod
-      referent := fun edge => if edge.modifier.value == otherCitizen then some other else some edge.modifier.value
-      identity := fun governor edge actual =>
-        if edge.modifier.value != otherCitizen then FactStatus.ofBool (actual == edge.modifier.value)
-        else
-          match governor.argumentAt? .nsubj with
-          | some subject =>
-            match subject.nominalFrames with
-            | [holder] =>
-              match holder.modifierAt? .nmod with
-              | some nation => identity event actual nation.value edge.modifier.value
-              | none => .undetermined
-            | _ => .undetermined
-          | none => .undetermined
-      qualification := fun edge q actual => valid event actual q.modifier.value edge.governed.value
-      reference := fun _ => none
-      observe := fun _ frame edge actual =>
-        match frame.predicate with
-        | some act => damage event actor kind act actual edge.governed.value
-        | none => .undetermined }
-  match restriction.query.evaluate facts with
-  | .error _ => (.undetermined,[],[])
-  | .ok (due, reports) =>
-    let publicCases := reports.filterMap fun r =>
-      if r.edge.governed.value == interest then some (r.edge.modifier.value,r.status) else none
-    let personalCases := reports.filterMap fun r =>
-      if r.edge.governed.value != interest then some (r.edge.governed.value,r.status) else none
-    (due,publicCases,personalCases)
-
-private def query51 (kind other owner target : ObjectId) (exercised valid injury : FactStatus) :=
-  nativeLimitAt event51 actor51 kind other .established citizen51
+private def query51Using {db : Registry Edition} {k : ProvisionId} {s : Selected db k}
+    (rule : TemporalProhibition s) (kind other owner target : ObjectId) (exercised valid injury : FactStatus) :=
+  nativeLimitUsing rule event51 actor51 kind other .established citizen51
     (fun e p step item => if e == event51 && p == actor51 && step == exercise && item == kind
       then exercised else .undetermined)
     (fun e p criterion item => if e == event51 && p == victim51 && criterion == lawful && item == target
@@ -217,19 +273,31 @@ private def query51 (kind other owner target : ObjectId) (exercised valid injury
       if e == event51 && p == actor51 && item == kind && step == harm && who == owner && what == target
       then injury else .undetermined)
 
+private def withPlan51 (check : {db : Registry Edition} → {k : ProvisionId} →
+    {s : Selected db k} → TemporalProhibition s → Bool) : Bool := (show Option Bool from do
+  let db ← registry51
+  let s ← (selected51 db .amended2018).toOption
+  return check (← plan51 s)).getD false
+
+private def query51 (kind other owner target : ObjectId) (exercised valid injury : FactStatus) :=
+  (show Option (FactStatus × List (ObjectId × FactStatus) × List (ObjectId × FactStatus)) from do
+    let db ← registry51
+    let s ← (selected51 db .amended2018).toOption
+    return query51Using (← plan51 s) kind other owner target exercised valid injury).getD (.undetermined,[],[])
+
 -- 合法性缺证或明确否定均不改变国家、社会、集体利益的判定。
-#guard types51.all fun k => owners51.all fun owner => statuses51.all fun injury =>
+#guard withPlan51 fun rule => types51.all fun k => owners51.all fun owner => statuses51.all fun injury =>
   statuses51.all fun valid =>
-    let (due, publicCases, _) := query51 k victim51 owner interest .established valid injury
+    let (due, publicCases, _) := query51Using rule k victim51 owner interest .established valid injury
     due == .established && publicCases == owners51.map fun x =>
       (x, if x == owner then injury else .undetermined)
-#guard types51.all fun k => types51.all fun t => statuses51.all fun injury =>
+#guard withPlan51 fun rule => types51.all fun k => types51.all fun t => statuses51.all fun injury =>
   statuses51.all fun valid => statuses51.all fun exercised =>
-    let (due, _, hits) := query51 k victim51 victim51 t exercised valid injury
+    let (due, _, hits) := query51Using rule k victim51 victim51 t exercised valid injury
     due == exercised && hits == types51.map fun x =>
       (x, exercised.and (if x == t then valid.and injury else .undetermined))
-#guard (query51 freedom actor51 actor51 entitlement .established .established .established).2.2.all
-  (·.2 == .negated)
+#guard let rows := (query51 freedom actor51 actor51 entitlement .established .established .established).2.2
+  rows.map (·.1) == types51 && rows.all (·.2 == .negated)
 #guard (query51 interest victim51 state interest .established .established .established).1 == .negated
 #guard (nativeLimitAt event51 actor51 freedom victim51 .established (fun _ _ _ _ => .negated)
   (fun _ _ _ _ => .established) (fun _ _ _ _ => .established)
@@ -244,12 +312,15 @@ private def query51 (kind other owner target : ObjectId) (exercised valid injury
     let (due, pubHits, personalHits) := nativeLimitAt event51 actor51 freedom victim51 .established citizen51
       (fun _ _ _ _ => .established) (fun _ _ _ _ => .established)
       (fun e p item _ _ _ => known51 ((e,p,item) == key))
-    due == .established && (pubHits ++ personalHits).all (·.2 == .undetermined)
+    due == .established && pubHits.map (·.1) == owners51 && personalHits.map (·.1) == types51 &&
+      (pubHits ++ personalHits).all (·.2 == .undetermined)
 #guard (nativeLimitAt event51 missing51 freedom victim51 .established citizen51
   (fun _ _ _ _ => .established) (fun _ _ _ _ => .established)
   (fun _ _ _ _ _ _ => .established)).1 == .undetermined
 #guard (query51 freedom missing51 state interest .established .undetermined .established).1 == .established
-#guard (nativeLimitAt event51 actor51 freedom missing51 .established citizen51
+#guard let rows := (nativeLimitAt event51 actor51 freedom missing51 .established citizen51
   (fun _ _ _ _ => .established) (fun _ _ _ _ => .established)
-  (fun _ _ _ _ _ _ => .established)).2.2.all (·.2 == .undetermined)
+  (fun _ _ _ _ _ _ => .established)).2.2
+  rows.map (·.1) == types51 && rows.all (·.2 == .undetermined)
+end CheckSelected51
 CNLAW-END-TESTS -/
