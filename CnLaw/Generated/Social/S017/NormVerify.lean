@@ -3,6 +3,7 @@
 import CnLawNormVerify.Adapter
 import CnLaw.Semantics.Social.Science.BenefitRecovery
 import CnLaw.Semantics.Social.SciencePopularization.Duties
+import CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations
 import CnLaw.Semantics.Social.SciencePopularization.Liability
 import CnLaw.Semantics.Social.SciencePopularization.RuralAndUrbanOutreach
 import CnLawNational.N.Social.S017
@@ -30,6 +31,14 @@ def NormSemanticsPilot.snapshot_cn_06_017 : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_06_017","2024-12-25",22,0,"1","科学研究和技术开发机构、高等学校应当支持和组织科学技术人员、教师开展科普活动，有条件的可以设置专职科普岗位和专门科普场所，"],"owners":["CnLaw.Semantics.Social.SciencePopularization.Duties"],"spans":[[0,11],[12,16],[39,60]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_06_017","2024-12-25",22,0,"1","科学研究和技术开发机构、高等学校应当支持和组织科学技术人员、教师开展科普活动，有条件的可以设置专职科普岗位和专门科普场所，使科普成为机构运行的重要内容，为开展科普活动提供必要的支持和保障，促进科技研发、科技成果转化与科普紧密结合。"],"owners":["CnLaw.Semantics.Social.SciencePopularization.Duties"],"spans":[[0,114]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_017","2024-12-25",23,0,"1","科技企业应当把科普作为履行社会责任的重要内容，结合科技创新和职工技能培训面向公众开展科普活动。"],"owners":["CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations"],"spans":[[0,46]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_017","2024-12-25",23,0,"2","有条件的可以设立向公众开放的科普场馆和设施。"],"owners":["CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations"],"spans":[[0,21]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_017","2024-12-25",23,0,"2","鼓励企业将自身科技资源转化为科普资源，向公众开放实验室、生产线等科研、生产设施"],"owners":["CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations"],"spans":[[0,39]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_017","2024-12-25",24,0,"1","自然科学和社会科学类社会团体等应当组织开展专业领域科普活动，促进科学技术的普及推广。"],"owners":["CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations"],"spans":[[0,41]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_06_017","2024-12-25",26,0,"1","农村基层群众性自治组织协助当地人民政府根据当地经济与社会发展的需要，围绕科学生产、文明健康生活，发挥农村科普组织、农村学校、基层医疗卫生机构等作用，开展科普工作，提升农民科学文化素质。"],"owners":["CnLaw.Semantics.Social.SciencePopularization.RuralAndUrbanOutreach"],"spans":[[0,91]],"unmappedClauses":[]}
 
@@ -365,6 +374,38 @@ def NormSemanticsPilot.snapshot_cn_06_017 : CnLawNormVerify.Snapshot :=
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.SciencePopularization.art44p1Scope
     CnLaw.Semantics.SciencePopularization.art44p1Projection
+    NormSemanticsPilot.snapshot_cn_06_017)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations","key":["cn_06_017","2024-12-25",24,0,"1","自然科学和社会科学类社会团体等应当组织开展专业领域科普活动，促进科学技术的普及推广。","List CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations.OutreachProvision","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations.associationClause
+    CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations.associationProjection
+    NormSemanticsPilot.snapshot_cn_06_017)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations","key":["cn_06_017","2024-12-25",23,0,"2","鼓励企业将自身科技资源转化为科普资源，向公众开放实验室、生产线等科研、生产设施","List CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations.OutreachProvision","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations.resourceClause
+    CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations.resourceProjection
+    NormSemanticsPilot.snapshot_cn_06_017)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations","key":["cn_06_017","2024-12-25",23,0,"2","有条件的可以设立向公众开放的科普场馆和设施。","List CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations.OutreachProvision","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations.venueClause
+    CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations.venueProjection
+    NormSemanticsPilot.snapshot_cn_06_017)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations","key":["cn_06_017","2024-12-25",23,0,"1","科技企业应当把科普作为履行社会责任的重要内容，结合科技创新和职工技能培训面向公众开展科普活动。","List CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations.OutreachProvision","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations.technologyClause
+    CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations.technologyProjection
     NormSemanticsPilot.snapshot_cn_06_017)
 
 -- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.SciencePopularization.Liability","key":["cn_06_017","2024-12-25",59,0,"1","构成犯罪的，依法追究刑事责任。","List CnLaw.Semantics.SciencePopularization.Liability.Route","enumeration"]}

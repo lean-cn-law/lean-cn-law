@@ -1,0 +1,110 @@
+[
+  {
+    "law_id": "cn_06_017",
+    "article": "23",
+    "module": "CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations",
+    "theorem": "CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations.priority_gap_iff"
+  },
+  {
+    "law_id": "cn_06_017",
+    "article": "23",
+    "module": "CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations",
+    "theorem": "CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations.priority_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_017",
+    "article": "23",
+    "module": "CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations",
+    "theorem": "CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations.activity_gap_iff"
+  },
+  {
+    "law_id": "cn_06_017",
+    "article": "23",
+    "module": "CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations",
+    "theorem": "CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations.activity_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_017",
+    "article": "23",
+    "module": "CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations",
+    "theorem": "CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations.internal_training"
+  },
+  {
+    "law_id": "cn_06_017",
+    "article": "23",
+    "module": "CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations",
+    "theorem": "CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations.conversion_iff"
+  },
+  {
+    "law_id": "cn_06_017",
+    "article": "23",
+    "module": "CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations",
+    "theorem": "CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations.conversion_excluded"
+  },
+  {
+    "law_id": "cn_06_017",
+    "article": "23",
+    "module": "CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations",
+    "theorem": "CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations.access_iff"
+  },
+  {
+    "law_id": "cn_06_017",
+    "article": "23",
+    "module": "CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations",
+    "theorem": "CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations.access_excluded"
+  },
+  {
+    "law_id": "cn_06_017",
+    "article": "23",
+    "module": "CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations",
+    "theorem": "CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations.permission_iff"
+  },
+  {
+    "law_id": "cn_06_017",
+    "article": "23",
+    "module": "CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations",
+    "theorem": "CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations.permission_excluded"
+  },
+  {
+    "law_id": "cn_06_017",
+    "article": "23",
+    "module": "CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations",
+    "theorem": "CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations.second_paragraph_scope"
+  },
+  {
+    "law_id": "cn_06_017",
+    "article": "23",
+    "module": "CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations",
+    "theorem": "CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations.access_without_permission_finding"
+  },
+  {
+    "law_id": "cn_06_017",
+    "article": "23",
+    "module": "CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations",
+    "theorem": "CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations.enterprise_sources"
+  },
+  {
+    "law_id": "cn_06_017",
+    "article": "24",
+    "module": "CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations",
+    "theorem": "CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations.professional_gap_iff"
+  },
+  {
+    "law_id": "cn_06_017",
+    "article": "24",
+    "module": "CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations",
+    "theorem": "CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations.professional_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_017",
+    "article": "24",
+    "module": "CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations",
+    "theorem": "CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations.attendance_and_scope"
+  },
+  {
+    "law_id": "cn_06_017",
+    "article": "24",
+    "module": "CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations",
+    "theorem": "CnLaw.Semantics.Social.SciencePopularization.EnterprisesAndAssociations.association_source"
+  }
+]
