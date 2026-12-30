@@ -250,8 +250,8 @@ def Readings.contextSource [DecidableEq E] (roster : Readings) (_origin : Cursor
 
 /-- Read the declared support term using exactly the selected registry and
 edition. A same-spelling or same-typed unrelated object does not suffice. -/
-private def ReadingObjectSpec.check [DecidableEq E] (spec : ReadingObjectSpec)
-    (_origin : Cursor s) (edition : E) : Except Failure Unit := do
+private def ReadingObjectSpec.checkedSource [DecidableEq E] (spec : ReadingObjectSpec)
+    (_origin : Cursor s) (edition : E) : Except Failure LawSource.SourceText := do
   let some ref := db.reference edition | throw .missingEvidence
   unless ref.instrument == s.ref.instrument do throw .wrongSource
   let [(target, term)] := db.targets key edition spec.term | throw .missingEvidence
@@ -259,6 +259,7 @@ private def ReadingObjectSpec.check [DecidableEq E] (spec : ReadingObjectSpec)
   let found ← selected.term term
   discard <| db.exactSource (.unique edition ref) selected.record.site.source
   unless found.origin.identity == some spec.identity do throw .wrongSource
+  return selected.record.site.source
 
 private def ReadingObjectSpec.checkBase [DecidableEq E] (spec : ReadingObjectSpec)
     (origin : Cursor s) : Except Failure Unit := do
@@ -266,18 +267,31 @@ private def ReadingObjectSpec.checkBase [DecidableEq E] (spec : ReadingObjectSpe
   discard <| db.exactSource (.unique link.target.edition link.target.ref) link.target.record.site.source
   unless link.origin.identity == some spec.identity do throw .wrongSource
 
-def Readings.authenticate [DecidableEq E] (roster : Readings) (origin : Cursor s)
-    (contextEdition : E) : Except Failure Unit := do
+/-- The same source authentication also preserves the independent refinement
+sources for generic logical witnesses. Conflicting sources for one symbolic
+criterion are not interchangeable. No separate interpretation reader. -/
+def Readings.authenticatedRefinements [DecidableEq E] (roster : Readings) (origin : Cursor s)
+    (contextEdition : E) : Except Failure (List ((Objects.ObjectId × Objects.ObjectId) × LawSource.SourceText)) := do
   discard <| db.exactSource (.unique s.edition s.ref) s.record.site.source
+  let mut refinements := []
   for alternative in roster.alternatives do
     match alternative.program with
     | .classification concept => concept.checkBase origin
     | .refinement concept qualification =>
       concept.checkBase origin
-      qualification.check origin s.edition
+      let source ← qualification.checkedSource origin s.edition
+      let role := (concept.identity,qualification.identity)
+      if let some old := refinements.lookup role then
+        unless old == source do throw .conflict
+      else refinements := (role,source) :: refinements
     | .designation subject _ concepts =>
-      subject.check origin contextEdition
-      for concept in concepts do concept.check origin contextEdition
+      discard <| subject.checkedSource origin contextEdition
+      for concept in concepts do discard <| concept.checkedSource origin contextEdition
+  return refinements
+
+def Readings.authenticate [DecidableEq E] (roster : Readings) (origin : Cursor s)
+    (contextEdition : E) : Except Failure Unit :=
+  discard <| roster.authenticatedRefinements origin contextEdition
 
 def Comparisons.bind [DecidableEq E] {roster : Readings} {origin : Cursor s}
     {context : Option LawSource.SourceText} (bundle : Comparisons origin roster context T)

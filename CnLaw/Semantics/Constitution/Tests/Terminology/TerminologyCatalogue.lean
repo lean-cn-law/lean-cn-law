@@ -3,7 +3,8 @@ import CnLaw.Kernel.Syntax.Reference.Selected
 import CnLaw.Kernel.Syntax.Tree.Attachments
 import CnLaw.Kernel.Syntax.Tree.Powers
 import CnLaw.Semantics.Constitution.History
-import CnLaw.Semantics.Constitution.Interpretations.StateNature
+import CnLaw.Kernel.Syntax.Tree.CompetitionProof
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Shared.ActionVocabulary
 
 /-! Source discovery is independent of the printed name of the Lean module.
@@ -12,7 +13,7 @@ checks the two alternative parses. InterpretationEvidence checks external propos
 and difference witnesses. Here the actual first article binds them to its sources. -/
 namespace CnLaw.TerminologyCatalogueChecks
 open CnLaw.Syntax CnLaw.Syntax.Static CnLaw.LegalModel CnLaw.Objects
-open CnLaw.Semantics.Constitution GeneralPrinciple Interpretations CnLaw.TemporalValidity
+open CnLaw.Semantics.Constitution GeneralPrinciple CnLaw.TemporalValidity
 
 open Lean Elab Command in
 run_cmd do
@@ -132,21 +133,18 @@ private def checkCatalogue : Option Bool := do
         context.admittedIn system.record.site.source [context.source] &&
         wrong.activeOn 20180311 && !wrong.admittedIn system.record.site.source [context.source])
       let current ← (query system `fundamentalSystem.socialismInterpretations).toOption
-      let meaning : ConceptReading :=
-        { source := system.record.site.source, methods := [.systematic]
-          conclusion := "制度归类", scopeNote := "同一对象与时点" }
-      let nature : ConceptReading :=
-        { source := first.record.site.source, methods := [.literal]
-          conclusion := "国家性质", scopeNote := "第一款的独立限定" }
-      let proof ← (SystemReadings.checkedComparisons current.cursor meaning nature context.source).toOption
-      let contest ← (proof.bind .amended2018).toOption
+      let certified ← (article1.autoCompetition db `fundamentalSystem `socialismInterpretations
+        (articlePreparedWindows.windowIndex (articlePreparedWindows.recordedFrom .enacted1982))).toOption
+      let contest := certified.contest
+      guard (certified.selected.record.site == system.record.site && certified.origin.id == current.id &&
+        contest.context == some context.source)
       let descriptions := [
-        (`article1SocialismGeneral,"一般归类",SystemReadings.generalReading.requiredContext),
-        (`article1SocialismAtDate,"指定日期的制度归类",(SystemReadings.datedReading context).requiredContext),
-        (`article1SocialismFromFirst,"第一款限定",(SystemReadings.qualifiedReading common).requiredContext)]
+        (`article1SocialismGeneral,"一般归类",none),
+        (`article1SocialismAtDate,"指定日期的制度归类",some context),
+        (`article1SocialismFromFirst,"第一款限定",none)]
       let use ← (contest.termEntry descriptions).toOption
       guard ((contest.termEntry descriptions.reverse).toOption.isNone && !use.declaresTerm &&
-        use.source == system.record.site.source && proof.certificates.size == 3)
+        use.source == system.record.site.source && contest.proof.certificates.size == 3)
       let [(_,proposals)] := Terminology.lookup (use :: entries) "社会主义" | none
       guard (proposals.length == 3 && proposals.all fun (offer,origin) =>
         origin.source == system.record.site.source && offer.comparedWith.length == 2 &&
@@ -160,7 +158,17 @@ private def checkCatalogue : Option Bool := do
       let renamed := {article1 with symbols := `RenamedAuthor}
       guard (renamed.symbols != article1.symbols && [`stateNature,`fundamentalSystem,
         `partyLeadership,`prohibitUndermine].all (fun owner => renamed.key owner == article1.key owner))
-      let .ok () := SystemReadings.certifyAt2018 db | none
+      -- These article-specific source/choice checks are regressions, not
+      -- author-supplied witness programs or certified facts.
+      let inherited ← (query ban `prohibitUndermine.systemReading).toOption
+      let cited ← (inherited.cursor.resolve `fundamentalSystem.socialistSystemTerm).toOption
+      let anchor ← cited.origin.readingAnchor.toOption
+      guard (cited.targetKey == article1.key `fundamentalSystem && anchor.id == current.id &&
+        cited.target.record.site == system.record.site)
+      for request in [none,some `article1SocialismGeneral,some `article1SocialismAtDate,some `article1SocialismFromFirst] do
+        let choice ← (contest.choose request).toOption
+        guard (choice.key == request.getD `article1SocialismFromFirst)
+      let .error .missingField := contest.choose (some `notDeclared) | none
   let head :: tail := origins | none
   return addresses.length == 19 && addresses.eraseDups.length == 19 && origins.length == 6 &&
     (origins.map (·.provision.edition)).eraseDups.length == 6 &&
@@ -180,16 +188,25 @@ private def checkCatalogue : Option Bool := do
       else timed } }
   (conflicting.proofReadings? `fundamentalSystem `socialismInterpretations).isNone
 
-example (q : SystemReadings.Query Int) (context : RequiredEditionContext)
-    (general : SystemReadings.generalReading.judgesObjectAt q true)
-    (limited : (SystemReadings.datedReading context).judgesObjectAt q false) :
-    SystemReadings.generalReading.judgesObjectAt q true ∧
-      ¬ (SystemReadings.datedReading context).judgesObjectAt q true :=
-  ⟨general, fun positive => Bool.noConfusion
-    ((SystemReadings.datedReading context).judgesObjectAt_unique q limited positive)⟩
+-- These are the original arbitrary-query proof obligations, now instantiated
+-- by the actual declared alternatives instead of a separately written program.
+private def roster := (article1.proofReadings? `fundamentalSystem `socialismInterpretations).get (by decide)
+private def generalAlternative := (roster.alternatives.find? (·.key == `article1SocialismGeneral)).get (by decide)
+private def datedAlternative := (roster.alternatives.find? (·.key == `article1SocialismAtDate)).get (by decide)
+private def generalReading := (generalAlternative.interpretation roster.window none).get (by decide)
+private def datedReading (context : RequiredEditionContext) :=
+  (datedAlternative.interpretation roster.window (some context)).get (by rfl)
 
-example (q : SystemReadings.Query Unit) (source : LawSource.SourceText) (answer : Bool) :
-    ¬ (SystemReadings.datedReading ⟨source,featureWindow⟩).judgesObjectAt
+example (q : ClassificationQuery Int) (context : RequiredEditionContext)
+    (general : generalReading.judgesObjectAt q true)
+    (limited : (datedReading context).judgesObjectAt q false) :
+    generalReading.judgesObjectAt q true ∧
+      ¬ (datedReading context).judgesObjectAt q true :=
+  ⟨general, fun positive => Bool.noConfusion
+    ((datedReading context).judgesObjectAt_unique q limited positive)⟩
+
+example (q : ClassificationQuery Unit) (source : LawSource.SourceText) (answer : Bool) :
+    ¬ (datedReading ⟨source,featureWindow⟩).judgesObjectAt
         { q with clock := { legalDay := fun _ => 20040314 } } answer := by
   intro applicable
   have inForce := applicable.1
@@ -199,5 +216,31 @@ example (q : SystemReadings.Query Unit) (source : LawSource.SourceText) (answer 
   unfold RecordedWindow.inForceAt at inForce
   revert inForce
   decide
+
+-- A same-key changed program in an unselected source must not receive the
+-- actual registry's certificate, even when its source spelling is unchanged.
+private def forgeAlternative (a : ReadingAlternative) : ReadingAlternative :=
+  if a.key == `article1SocialismGeneral then { a with program := datedAlternative.program } else a
+
+private def forgeLink (link : Link) : Link :=
+  match link with
+  | .alternatives r => .alternatives { r with alternatives := r.alternatives.map forgeAlternative }
+  | _ => link
+
+private def forgeRow (timed : TimedRow Label Bindings) : TimedRow Label Bindings :=
+  if timed.row.names.contains `fundamentalSystem.socialismInterpretations then
+    { timed with row := { timed.row with grammar := { timed.row.grammar with
+      references := timed.row.grammar.references.map forgeLink } } }
+  else timed
+
+private def forgeSentence (sentence : Sentence Label Bindings) : Sentence Label Bindings :=
+  { sentence with rows := sentence.rows.map forgeRow }
+
+#guard (show Option Bool from do
+  let db ← sources.toOption
+  let changed : Article Edition Label Bindings :=
+    { article1 with sentences := article1.sentences.map forgeSentence }
+  return (changed.autoCompetition db `fundamentalSystem `socialismInterpretations
+    (articlePreparedWindows.windowIndex (articlePreparedWindows.recordedFrom .enacted1982))).isOk == false).getD false
 
 end CnLaw.TerminologyCatalogueChecks

@@ -133,6 +133,7 @@ import CnLaw.Kernel.Syntax.Tree.ClassifiedDuty
 import CnLaw.Kernel.Syntax.Tree.Collective
 import CnLaw.Kernel.Syntax.Tree.Comparison
 import CnLaw.Kernel.Syntax.Tree.Competition
+import CnLaw.Kernel.Syntax.Tree.CompetitionProof
 import CnLaw.Kernel.Syntax.Tree.Completion
 import CnLaw.Kernel.Syntax.Tree.Continuity
 import CnLaw.Kernel.Syntax.Tree.ControlledPower
@@ -1512,7 +1513,6 @@ import CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions
 import CnLaw.Semantics.Constitution.GeneralPrinciples.StateOrgans
 import CnLaw.Semantics.Constitution.GeneralPrinciples.SystemReadings
 import CnLaw.Semantics.Constitution.History
-import CnLaw.Semantics.Constitution.Interpretations.StateNature
 import CnLaw.Semantics.Constitution.StateInstitutions.CentralMilitaryCommission
 import CnLaw.Semantics.Constitution.StateInstitutions.HistoricalCentralInstitutions
 import CnLaw.Semantics.Constitution.StateInstitutions.IndependentPowers

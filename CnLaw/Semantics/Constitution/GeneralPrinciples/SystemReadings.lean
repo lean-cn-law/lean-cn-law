@@ -1,3 +1,3 @@
-import CnLaw.Semantics.Constitution.Interpretations.StateNature
+import CnLaw.Kernel.Syntax.Tree.CompetitionProof
 
-/-! Deprecated import path. Implementation is in the independent interpretations module. -/
+/-! Deprecated import path. Use the source-selected generic competition proof. -/

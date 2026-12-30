@@ -1,6 +1,7 @@
 -- @audit-support
 import CnLaw.Semantics.Constitution.Tests.Adapters.Reviewed
-import CnLaw.Semantics.Constitution.Interpretations.StateNature
+import CnLaw.Kernel.Syntax.Tree.CompetitionProof
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 
 /-! Compare the four 2018 records using the compiled sentence, its own
 modality and the typed roles. The independent extraction enters only at
@@ -9,7 +10,7 @@ namespace CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionStateNature
 open CnLawNormVerify
 
 open CnLaw CnLaw.Syntax CnLaw.Objects CnLaw.TemporalValidity
-open CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.Interpretations
+open CnLaw.Semantics.Constitution.GeneralPrinciple
 open CnLawNormVerify.ArticleAlignment
 
 open CnLaw.Syntax.Static
@@ -60,7 +61,10 @@ private def systemRoles (s : Selected db key) : Option Unit := do
     ideology.origin.identity == some ⟨"cn.constitution.socialism"⟩ &&
     (← node s `fundamentalSystem.role).identity == some ⟨"cn.constitution.fundamental"⟩ &&
     (← node s `fundamentalSystem.classification).identity == some ⟨"cn.constitution.socialistSystem"⟩)
-  let .ok () := SystemReadings.certifyAt2018 db | none
+  let actual ← (article1.autoCompetition db `fundamentalSystem `socialismInterpretations
+    (articlePreparedWindows.windowIndex (articlePreparedWindows.recordedFrom .enacted1982))).toOption
+  guard (actual.contest.proof.certificates.size == 3 && actual.selected.edition == .amended2018 &&
+    actual.origin.id == (← node actual.selected `fundamentalSystem.socialismInterpretations).id)
 
 private def partyRoles (root : Cursor s) : Option Unit := do
   let reading : LegalModel.ConceptReading :=
