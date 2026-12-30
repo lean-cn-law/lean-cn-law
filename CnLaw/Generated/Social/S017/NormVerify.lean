@@ -4,6 +4,7 @@ import CnLawNormVerify.Adapter
 import CnLaw.Semantics.Social.Science.BenefitRecovery
 import CnLaw.Semantics.Social.SciencePopularization.Duties
 import CnLaw.Semantics.Social.SciencePopularization.Liability
+import CnLaw.Semantics.Social.SciencePopularization.RuralAndUrbanOutreach
 import CnLawNational.N.Social.S017
 import CnLawNational.S.Social.S017
 
@@ -29,6 +30,12 @@ def NormSemanticsPilot.snapshot_cn_06_017 : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_06_017","2024-12-25",22,0,"1","科学研究和技术开发机构、高等学校应当支持和组织科学技术人员、教师开展科普活动，有条件的可以设置专职科普岗位和专门科普场所，"],"owners":["CnLaw.Semantics.Social.SciencePopularization.Duties"],"spans":[[0,11],[12,16],[39,60]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_06_017","2024-12-25",22,0,"1","科学研究和技术开发机构、高等学校应当支持和组织科学技术人员、教师开展科普活动，有条件的可以设置专职科普岗位和专门科普场所，使科普成为机构运行的重要内容，为开展科普活动提供必要的支持和保障，促进科技研发、科技成果转化与科普紧密结合。"],"owners":["CnLaw.Semantics.Social.SciencePopularization.Duties"],"spans":[[0,114]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_017","2024-12-25",26,0,"1","农村基层群众性自治组织协助当地人民政府根据当地经济与社会发展的需要，围绕科学生产、文明健康生活，发挥农村科普组织、农村学校、基层医疗卫生机构等作用，开展科普工作，提升农民科学文化素质。"],"owners":["CnLaw.Semantics.Social.SciencePopularization.RuralAndUrbanOutreach"],"spans":[[0,91]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_017","2024-12-25",26,0,"2","各类农村经济组织、农业科研和技术推广机构、农民教育培训机构、农村专业技术协（学）会以及科技特派员等，应当开展农民科技培训和农业科技服务，结合推广先进适用技术和科技成果转化应用向农民普及科学技术。"],"owners":["CnLaw.Semantics.Social.SciencePopularization.RuralAndUrbanOutreach"],"spans":[[0,96]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_017","2024-12-25",27,0,"1","城市基层群众性自治组织协助当地人民政府利用当地科技、教育、文化、旅游、医疗卫生等资源，结合居民的生活、学习等需要开展科普活动，完善社区综合服务设施科普功能，提高科普服务质量和水平。"],"owners":["CnLaw.Semantics.Social.SciencePopularization.RuralAndUrbanOutreach"],"spans":[[0,89]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_06_017","2024-12-25",35,0,"1","不得有虚假错误的内容。"],"owners":["CnLaw.Semantics.Social.SciencePopularization.Duties"],"spans":[[0,10]],"unmappedClauses":[]}
 
@@ -390,4 +397,28 @@ def NormSemanticsPilot.snapshot_cn_06_017 : CnLawNormVerify.Snapshot :=
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.SciencePopularization.Liability.civil
     CnLaw.Semantics.SciencePopularization.Liability.civilProjection
+    NormSemanticsPilot.snapshot_cn_06_017)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.SciencePopularization.RuralAndUrbanOutreach","key":["cn_06_017","2024-12-25",26,0,"2","各类农村经济组织、农业科研和技术推广机构、农民教育培训机构、农村专业技术协（学）会以及科技特派员等，应当开展农民科技培训和农业科技服务，结合推广先进适用技术和科技成果转化应用向农民普及科学技术。","List CnLaw.Semantics.Social.SciencePopularization.RuralAndUrbanOutreach.OutreachRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.SciencePopularization.RuralAndUrbanOutreach.servicesClause
+    CnLaw.Semantics.Social.SciencePopularization.RuralAndUrbanOutreach.servicesProjection
+    NormSemanticsPilot.snapshot_cn_06_017)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.SciencePopularization.RuralAndUrbanOutreach","key":["cn_06_017","2024-12-25",26,0,"1","农村基层群众性自治组织协助当地人民政府根据当地经济与社会发展的需要，围绕科学生产、文明健康生活，发挥农村科普组织、农村学校、基层医疗卫生机构等作用，开展科普工作，提升农民科学文化素质。","List CnLaw.Semantics.Social.SciencePopularization.RuralAndUrbanOutreach.OutreachRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.SciencePopularization.RuralAndUrbanOutreach.ruralClause
+    CnLaw.Semantics.Social.SciencePopularization.RuralAndUrbanOutreach.ruralProjection
+    NormSemanticsPilot.snapshot_cn_06_017)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.SciencePopularization.RuralAndUrbanOutreach","key":["cn_06_017","2024-12-25",27,0,"1","城市基层群众性自治组织协助当地人民政府利用当地科技、教育、文化、旅游、医疗卫生等资源，结合居民的生活、学习等需要开展科普活动，完善社区综合服务设施科普功能，提高科普服务质量和水平。","List CnLaw.Semantics.Social.SciencePopularization.RuralAndUrbanOutreach.OutreachRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.SciencePopularization.RuralAndUrbanOutreach.urbanClause
+    CnLaw.Semantics.Social.SciencePopularization.RuralAndUrbanOutreach.urbanProjection
     NormSemanticsPilot.snapshot_cn_06_017)
