@@ -42,3 +42,9 @@ name = "CnLawNormVerify"
 name = "CnLawTools"
 # Every tracked tool submodule is an explicit audit target; no umbrella source needed.
 globs = ["CnLawTools.+"]
+
+# Opt-in native verification driver; not a default target or author dependency.
+[[lean_exe]]
+name = "cnlaw-static-header"
+root = "CnLawTools.HeaderCache.LakeNative"
+supportInterpreter = true

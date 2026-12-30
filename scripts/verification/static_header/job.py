@@ -54,7 +54,7 @@ def main():
     print('Verified protected trial base',context['base'],'candidate',context['candidate'],flush=True)
     t1=time.monotonic()
     # Normal Lake preparation; no special flags on runtime, proof or legacy modules.
-    preparation=['CnLawTools.HeaderCache.Detect','CnLawTools.HeaderCache.LakeNative']
+    preparation=['CnLawTools.HeaderCache.Detect','cnlaw-static-header']
     if sys.argv[1]=='--ab':
         # The independent native fixture has its own edition-family declaration.
         # Its import is deliberately not an author/compiler-Detect dependency.
@@ -104,9 +104,13 @@ def main():
         shutil.copyfile(tools/'compiler.py',shim);shim.chmod(0o700)
         check(h(shim)==files[str(tools/'compiler.py')],'compiler adapter changed')
         start=time.monotonic()
-        native=job/'LakeDriver.lean'
-        native.write_text('import CnLawTools.HeaderCache.LakeNative\ndef main := CnLawTools.HeaderCache.build\n')
-        command('lake','env','lean','-j1','--root='+str(job),'--run',native,shim,job/'names',sys.argv[1],env=env)
+        # The workspace loader elaborates actual dependency lakefile.lean
+        # configurations. It requires a native Lake-linked executable, not
+        # the Lean command interpreter's inaccessible builtin initializer.
+        native=root/'.lake/build/bin/cnlaw-static-header'
+        check(native.is_file() and native.resolve()==native and os.access(native,os.X_OK),
+              'missing native header verification driver')
+        command('lake','env',native,shim,job/'names',sys.argv[1],env=env)
         elapsed=time.monotonic()-start
         check(files==manifest(),'source drift during build')
         reports=[json.loads(q.read_bytes()) for q in job.glob('*.record.json')]

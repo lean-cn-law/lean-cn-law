@@ -5,6 +5,23 @@ import Lake.Load.Workspace
 open Lake System
 namespace CnLawTools.HeaderCache
 
+/-- Check a configured output parent against the independently constructed
+standard path below the canonical build root. A missing parent is safe only
+when its nearest existing ancestor has the corresponding canonical identity. -/
+private partial def verifyOutputParent (actual expected : FilePath) : IO Unit := do
+  if ← actual.pathExists then
+    let resolved ← IO.FS.realPath actual
+    unless resolved.normalize == expected.normalize do
+      throw <| IO.userError s!"noncanonical module output parent: {actual}; resolved {resolved}; expected {expected}"
+  else
+    unless actual.fileName == expected.fileName do
+      throw <| IO.userError s!"unexpected missing output component: {actual}; expected {expected}"
+    let some a := actual.parent | throw <| IO.userError s!"missing output ancestor: {actual}"
+    let some e := expected.parent | throw <| IO.userError s!"missing expected output ancestor: {expected}"
+    if a == actual || e == expected then
+      throw <| IO.userError "noncanonical output ancestor cycle"
+    verifyOutputParent a e
+
 /-- Private CLI trial. Only the executable in this in-memory workspace changes.
 Lake still schedules its own elabArts jobs and owns output hashes and traces. -/
 def build (args : List String) : IO Unit := do
@@ -13,8 +30,14 @@ def build (args : List String) : IO Unit := do
   if files.isEmpty then throw <| IO.userError "no static targets"
   unless mode == "--ab" || mode == "--group" do throw <| IO.userError "unknown mode"
   if mode == "--ab" && files.size != 3 then throw <| IO.userError "exactly three smoke targets required"
-  let (elan, some lean, some lake) ← findInstall?
-    | throw <| IO.userError "installation unavailable"
+  -- This executable lives in the workspace, not beside the toolchain's
+  -- `lean` binary. Use the actual pinned Lean installation supplied by
+  -- `lake env`; standalone Lake-install discovery assumes a build tree.
+  let elan ← findElanInstall?
+  let some lean ← findLeanInstall?
+    | throw <| IO.userError "Lean toolchain unavailable"
+  let lake := LakeInstall.ofLean lean
+  unless ← lake.lake.pathExists do throw <| IO.userError "Lake toolchain unavailable"
   let prior ← (Lake.Env.compute lake lean elan).toIO IO.userError
   let base ← IO.currentDir
   let some ws ← (loadWorkspace {
@@ -26,8 +49,19 @@ def build (args : List String) : IO Unit := do
     noCache := if mode == "--ab" then true else ws.lakeEnv.noCache,
     enableArtifactCache? := if mode == "--ab" then some false else ws.lakeEnv.enableArtifactCache? } }
   let mods ← files.mapM fun (path : String) => do
-    let canonical ← IO.FS.realPath (path : FilePath)
-    let some mod := ws.findModuleBySrc? canonical
+    -- The reviewed manifest contains canonical project-relative module paths.
+    -- Lake's path resolver compares the source-directory spelling lexically;
+    -- Windows canonical real paths can have a different spelling. Resolve the
+    -- exact module Name by the same official lookup as `lake build +Module`,
+    -- then authenticate the actual source path independently below.
+    let relative : FilePath := path
+    let components := relative.components
+    if relative.isAbsolute || relative.extension != some "lean" ||
+        components.any (fun part => part.isEmpty || part == "." || part == "..") then
+      throw <| IO.userError s!"invalid relative module path {path}"
+    let moduleName := (relative.withExtension "").components.foldl Lean.Name.str Lean.Name.anonymous
+    let canonical ← IO.FS.realPath relative
+    let some mod := ws.findTargetModule? moduleName
       | throw <| IO.userError s!"unknown Lake module {path}"
     unless (← IO.FS.realPath mod.leanFile) == canonical do
       throw <| IO.userError s!"path mismatch {path}"
@@ -44,10 +78,11 @@ def build (args : List String) : IO Unit := do
           (← IO.FS.realPath mod.pkg.buildDir) == expectedBuild &&
           mod.pkg.enableArtifactCache? != some true do
         throw <| IO.userError "not a root-package smoke target"
-      for parent in [mod.leanLibDir, mod.irDir] do
-        if ← parent.pathExists then
-          unless (← IO.FS.realPath parent) == parent.normalize do
-            throw <| IO.userError "noncanonical module output parent"
+      let modulePrefix := mod.name.getPrefix
+      let expectedLean := Lean.modToFilePath (expectedBuild / "lib" / "lean") modulePrefix ""
+      let expectedIr := Lean.modToFilePath (expectedBuild / "ir") modulePrefix ""
+      verifyOutputParent mod.leanLibDir expectedLean
+      verifyOutputParent mod.irDir expectedIr
     for mod in mods do
       mod.clearOutputArtifacts
       mod.clearOutputHashes
@@ -58,3 +93,6 @@ def build (args : List String) : IO Unit := do
     pure (Job.mixArray jobs)
 
 end CnLawTools.HeaderCache
+
+/-- Native opt-in entry; Lake configuration elaboration needs linked interpreter symbols. -/
+def main := CnLawTools.HeaderCache.build
