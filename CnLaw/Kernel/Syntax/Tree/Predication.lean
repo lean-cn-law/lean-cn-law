@@ -383,29 +383,14 @@ def Cursor.predicateContentFor (verb : Cursor s) (choice : Option Lean.Name) :
   unless p.controller.isNone do throw .wrongSource
   return ⟨verb,p.subject,p.object,p.modal,p.distributed,p.obliques,p.roleNodes⟩
 
-/-- Typed role endpoint(s) from the same selected predicate path. A phrasal
-role may carry its own payload or an immediate lexical payload of its category;
-do not search nested clauses or another predicate for a matching value. -/
+/-- A predicate uses the actual role nodes already selected by predicatePath. -/
 def PredicateContent.roleMeanings (frame : PredicateContent s) (role : UD.DepRel)
     (accept : SourceAtomicMeaning → Bool) : List (Cursor s × SourcePayloadBinding) :=
-  (frame.roleNodes.filter (·.node.row.grammar.dependency == some role)).flatMap fun node =>
-    let sources := node :: ((node.children.getD []).filter fun child =>
-      child.node.children.isEmpty &&
-      child.node.row.grammar.category == node.node.row.grammar.category &&
-      child.node.row.grammar.dependency.isNone)
-    sources.flatMap fun source =>
-      ((source.node.row.value.getD []).filter fun binding =>
-        binding.meaning.any accept).map (fun binding => (source,binding))
+  Cursor.roleMeaningsIn frame.roleNodes role accept
 
-/-- Unrelated meanings do not mask a requested role; duplicate actual matching
-occurrences are ambiguous even if their value is identical. -/
 def PredicateContent.uniqueRoleMeaning (frame : PredicateContent s) (role : UD.DepRel)
-    (accept : SourceAtomicMeaning → Bool) :
-    Except Failure (Option (Cursor s × SourcePayloadBinding)) :=
-  match frame.roleMeanings role accept with
-  | [] => .ok none
-  | [value] => .ok (some value)
-  | _ => .error .conflict
+    (accept : SourceAtomicMeaning → Bool) : Except Failure (Option (Cursor s × SourcePayloadBinding)) :=
+  Cursor.uniqueRoleMeaningIn frame.roleNodes role accept
 
 /-- A named owning predicate phrase identifies one actual lexical predicate.
 The resolved source still supplies external arguments. Do not choose the
@@ -624,6 +609,18 @@ def Cursor.ascribedAction (root verb : Cursor s) : Except Failure (AscribedActio
     return ← root.clausalAscription verb
   let some positions := root.ascriptions | throw .wrongSource
   ascribedActionUsing verb positions
+
+/-- Select the actual nominal occurrence before resolving shared content.
+Distinct positions can distribute one lexical action, but neither a bare
+kind nor a caller-defined position is authority to select it. -/
+def Cursor.ascribedActionFor (root verb nominal : Cursor s) : Except Failure (AscribedAction s) := do
+  if root.frame.any (fun frame => frame.subject.node.row.grammar.dependency == some .csubj) then
+    let action ← root.ascribedAction verb
+    unless action.position.nominal.id == nominal.id do throw .wrongSource
+    return action
+  let some positions := root.ascriptions | throw .wrongSource
+  let [position] := positions.filter (fun p => p.nominal.id == nominal.id) | throw .conflict
+  ascribedActionUsing verb [position]
 
 /-- Select one actual matrix coordination branch, then use the same scoped
 ascribed-action binder. An independent branch cannot lend its content. -/
@@ -988,8 +985,9 @@ def Cursor.relativePredications (clause : Cursor s) : Except Failure (List (Embe
 It does not inherit either the governing or the content clause's subject. -/
 def Cursor.conditionalPredications (clause : Cursor s) : Except Failure (List (EmbeddedPredication s)) := do
   let g := clause.node.row.grammar
-  unless g.adjunction && g.dependency == some .advcl &&
-      [PhraseStructure.Cat.S,.lex .VERB].contains g.category &&
+  unless g.adjunction &&
+      ((g.dependency == some .advcl && [PhraseStructure.Cat.S,.lex .VERB].contains g.category) ||
+       (g.dependency == some .advmod && g.category == .lex .VERB)) &&
       (clause.node.row.input.isSome || clause.node.row.group.isSome) do throw .wrongSource
   (← embeddedMembers clause).mapM (embeddedAt clause)
 

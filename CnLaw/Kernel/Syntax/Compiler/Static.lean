@@ -362,6 +362,41 @@ private def specField (domain : Domain) (owner : Name) (f : Fields) (spec : TSyn
     return { f with overrides := f.overrides.push (period,.grammar cat dep att) }
   | _ => bad spec "unsupported static phrase attribute"
 
+/-- Read the same normalized direct roles that select condition inputs.
+This does not infer a legal relation from a token or from spelling. -/
+private def conditionChildMarks (child : TSyntax `articleIndentedLine) : List Name :=
+  if child.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase then
+    child.raw[2].getArgs.toList.map (fun mark => mark[1].getId)
+  else
+    (child.raw[3].getArgs.filter (·.isIdent)).toList.map (·.getId)
+
+private def conditionChildExplicit (child : TSyntax `articleIndentedLine) : Bool :=
+  match child with
+  | `(articleIndentedLine| | $_:ident $[. $_:ident]* $[$_:articleNodeWindow]? $specs:articlePhraseExport*
+      $[($_name:ident := $_model:term)]? $_children:articleIndentedLine* $[, $_note:term]?) =>
+    specs.any (fun spec => spec.raw[0].getAtomVal == "condition")
+  | _ => false
+
+private def conditionHead (child : TSyntax `articleIndentedLine) : Bool :=
+  (conditionChildMarks child).all (fun role =>
+    [`projection,`all,`any,`not].contains role)
+
+/-- An explicit coordinator is a link between actual constituents,
+never a leading or trailing marker. The checked evidence operation is
+still erased only at lexicalCoordinator, not inferred from spelling. -/
+private def checkConditionLinks (children : Array (TSyntax `articleIndentedLine)) : Result Unit := do
+  let operand := fun (c : TSyntax `articleIndentedLine) =>
+    let tag := c.raw[1].getId
+    ![`PUNCT,`CCONJ,`SCONJ,`PART,`DET,`AUX].contains tag &&
+      (tag != `ADP || c.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase)
+  for (child,i) in children.toList.zipIdx do
+    if (conditionLink? child).isSome then
+      unless (children.extract 0 i).any operand && (children.extract (i+1) children.size).any operand do
+        bad child "misplaced condition coordinator"
+
+/-- Propagate an explicit observation to eligible heads only. A named
+compound owns its own observation; grouped alternatives keep their own
+source inputs. Never manufacture an input from punctuation or spelling. -/
 private def observedChild (parent : Name) (child : TSyntax `articleIndentedLine)
     (explicitCondition : Bool) : Bool :=
   let tag := child.raw[1].getId
@@ -371,14 +406,13 @@ private def observedChild (parent : Name) (child : TSyntax `articleIndentedLine)
   -- leaf qualifies this act. Manner phrases outside the condition are content.
   if parent == `VERB && tag == `ADV then
     explicitCondition && !child.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase &&
-      child.raw[3].getArgs.any (fun r => r.isIdent && r.getId == `advmod)
+      (conditionChildMarks child).contains `advmod
   else if parent == `VERB && tag != `VERB && tag != `S then false
   else if [`PUNCT,`CCONJ,`SCONJ,`PART,`ADP,`AUX,`DET].contains tag then false
   else if child.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase then
-    child.raw[2].getArgs.all (fun mark => [`conj,`projection,`all,`any,`not].contains mark[1].getId)
+    (conditionChildMarks child).all (fun role => [`conj,`projection,`all,`any,`not].contains role)
   else
-    let roles := child.raw[3].getArgs.filter (·.isIdent)
-    roles.all (fun r => [`conj,`amod,`advmod].contains r.getId)
+    (conditionChildMarks child).all (fun role => [`conj,`amod,`advmod].contains role)
 
 private partial def emit (domain : Domain) (owner : Name) (raw : TSyntax `articleIndentedLine)
     (out : Array Cell) (observe : Bool) (namedParent := false) : Result (Array Cell) := do
@@ -431,10 +465,30 @@ private partial def emit (domain : Domain) (owner : Name) (raw : TSyntax `articl
     if let some n := note then f ← annotations domain owner f n
     let groups := children.filterMap conditionLink?
     if groups.any (fun g => some g != groups[0]?) then bad line "mixed condition links"
+    unless groups.isEmpty do checkConditionLinks children
     let observed := (observe || f.implicitInput) && f.input.isNone
     -- Bare negation governs the implicit conjunction of all eligible
     -- children, exactly as explicit `.not .all` does.
     let grouped := !groups.isEmpty || marks.any (fun m => [`all,`any,`not].contains m.getId)
+    if observed && f.names.isEmpty then
+      -- A lexical verbal object is not a valid predicate operand of an
+      -- observed sentential condition. A nominalized verb belongs in its
+      -- own real nominal projection, not silently discarded here.
+      if tag.getId == `S then
+        for child in children do
+          if child.raw[1].getId == `VERB &&
+              !child.raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase &&
+              (conditionChildMarks child).contains `obj then
+            bad child "expected a predicate head or conjunct in the condition"
+      if !grouped && [`S,`VERB].contains tag.getId then
+        let heads := children.filter (fun c => c.raw[1].getId == `VERB && conditionHead c)
+        if heads.size > 1 && !(heads.all conditionChildExplicit) then
+          bad line "ambiguous condition predicates require a grouping"
+      if !grouped && f.implicitInput && tag.getId == `ADP then
+        let heads := children.filter (fun c =>
+          [`NOUN,`PROPN,`PRON].contains c.raw[1].getId && conditionHead c)
+        if heads.size > 1 && !(heads.all conditionChildExplicit) then
+          bad line "condition must name a unique operand within this scope"
     if observed && !grouped && f.names.size == 1 then f := { f with input := f.names[0]? }
     let below := (observed || grouped) && f.input.isNone
     let rows ← children.foldlM (fun acc child =>

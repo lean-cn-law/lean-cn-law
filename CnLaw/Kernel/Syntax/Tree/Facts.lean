@@ -123,6 +123,13 @@ structure SourceThematicTargetOccurrence where
   role : ArgumentStructure.ThetaRole
   deriving DecidableEq
 
+/-- An actor/member observation retains the source's thematic role
+marker and its actual member separately from the predicate's object. -/
+structure SourceAscribedParticipant where
+  marker : SourceThematicTargetOccurrence
+  member : SourceObjectOccurrence
+  deriving DecidableEq
+
 structure SourcePredicationEvidence where
   subject : Option SourceObjectOccurrence
   predicate : SourcePredicateOccurrence
@@ -288,7 +295,18 @@ inductive FactRole where
       (qualifications : List SourceQualificationOccurrence)
   | qualifiedCondition (person : ObjectId) (predicate : SourcePredicateOccurrence)
       (target : SourceObjectOccurrence) (qualifications : List SourceQualificationOccurrence)
+  /-- A nominal qualifier's own predicate is not the matrix actor or
+  a nominal identity. Preserve the actual governor, attachment and roles,
+  including an adjective's oblique rather than fabricating an object. -/
+  | nominalPredicateCondition (person : ObjectId) (governor : SourceObjectOccurrence)
+      (relation : UD.DepRel) (clause : SourceClauseOccurrence)
+      (qualifications : List SourceQualificationOccurrence)
   | normativeBasis (authority basis : SourceObjectOccurrence) (operator : SourcePredicateOccurrence)
+  /-- Access and performance of distinct actual normative positions are
+  distinct observations, even when their lexical content is shared. -/
+  | ascribedConduct (nominal : Nat) (kind : NKind) (person : ObjectId)
+      (predicate : SourcePredicateOccurrence) (target : Option SourceObjectOccurrence)
+      (qualifications : List SourceQualificationOccurrence) (participant : Option SourceAscribedParticipant)
   | predicateObservation (evidence : SourcePredicationEvidence)
   | clauseObservation (evidence : SourceClauseOccurrence)
       (subjectQualifications objectQualifications : List SourceQualificationOccurrence)

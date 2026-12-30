@@ -788,6 +788,27 @@ def Cursor.semanticMeaning {α : Type} (c : Cursor source)
 def Cursor.binding (c : Cursor source) : Option SourcePayloadBinding :=
   c.bound.toOption
 
+/-- Actual role sources chosen by the shared nominal/predicate geometry.
+A phrasal role may carry its own payload or an immediate lexical payload;
+a nested clause or unrelated sibling never donates a typed meaning. -/
+def Cursor.roleMeaningsIn (nodes : List (Cursor source)) (role : UD.DepRel)
+    (accept : SourceAtomicMeaning → Bool) : List (Cursor source × SourcePayloadBinding) :=
+  (nodes.filter (·.node.row.grammar.dependency == some role)).flatMap fun node =>
+    let sources := node :: ((node.children.getD []).filter fun child =>
+      child.node.children.isEmpty &&
+      child.node.row.grammar.category == node.node.row.grammar.category &&
+      child.node.row.grammar.dependency.isNone)
+    sources.flatMap fun actual =>
+      ((actual.node.row.value.getD []).filter fun binding =>
+        binding.meaning.any accept).map (fun binding => (actual,binding))
+
+def Cursor.uniqueRoleMeaningIn (nodes : List (Cursor source)) (role : UD.DepRel)
+    (accept : SourceAtomicMeaning → Bool) : Except Failure (Option (Cursor source × SourcePayloadBinding)) :=
+  match Cursor.roleMeaningsIn nodes role accept with
+  | [] => .ok none
+  | [value] => .ok (some value)
+  | _ => .error .conflict
+
 /-- A typed universal determiner scopes over the following conjuncts.
 Keep that determiner on the parent and use the ordinary coordination grammar.
 
@@ -913,7 +934,16 @@ private def Frame.ascribedPositions (frame : Frame source) : Option (List (Posit
   guard (!frame.predicate.annotatedModal &&
     !(frame.predicate.children.getD []).any Cursor.localAuxiliaryModal)
   if let some group := frame.object.projectedGroup then
+    -- Memberwise normative positions cannot silently discard actual common
+    -- content whose attachment distribution is collective or unresolved.
+    guard (group.modifiers.all (fun modifier =>
+      modifier.node.row.grammar.distribution == .distributive))
     return ← group.members.mapM fun member => do
+      -- A distributive adjunct on an individual constituent is not evidence
+      -- that its content was attached to this outer coordination.
+      let parts ← member.children
+      guard (!parts.any (fun part => part.adjunct &&
+        part.node.row.grammar.distribution == .distributive))
       return ⟨frame.subject, verb, member, ← member.modality, ← group.modifiersFor member, none⟩
   if let some positions := sharedPositions frame verb then return positions
   -- A single real nominal may carry its own norm without an invented

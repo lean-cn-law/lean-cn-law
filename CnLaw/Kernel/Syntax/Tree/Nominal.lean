@@ -220,6 +220,13 @@ def Cursor.nominalSelections (object : Cursor s) : Except Failure (List (Nominal
   object.nominalSelectionsFor none
 
 omit [DecidableEq E] in
+/-- A local nominal role uses the same typed source collector as the
+predicate path. A nested qualifier has its own nominal scope. -/
+def Cursor.nominalRoleMeaning (c : Cursor s) (role : UD.DepRel)
+    (accept : SourceAtomicMeaning → Bool) : Except Failure (Option (Cursor s × SourcePayloadBinding)) := do
+  Cursor.uniqueRoleMeaningIn (← c.nominalDependents (· == role)) role accept
+
+omit [DecidableEq E] in
 def Cursor.nominalModifier (c : Cursor s) (role : UD.DepRel) :
     Except Failure (Option (Cursor s)) := do
   match ← c.nominalDependents (· == role) with
