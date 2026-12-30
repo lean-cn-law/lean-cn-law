@@ -71,6 +71,7 @@ def provisionWindows : List ProvisionWindow := [
   ⟨.corpus "government_procurement_expert_measures", 20170101, none⟩,
   ⟨.corpus "government_procurement_framework_measures", 20220301, none⟩,
   ⟨.corpus "government_procurement_info_release_measures", 20200301, none⟩,
+  ⟨.corpus "government_procurement_innovation_measures", 20240601, none⟩,
   ⟨.corpus "government_procurement_query_complaint_measures", 20180301, none⟩,
   ⟨.corpus "government_procurement_regulation", 20150301, none⟩,
   ⟨.corpus "gradual_retirement_decision", 20250101, none⟩,

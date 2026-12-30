@@ -146,6 +146,7 @@ def corpusDigest? : String → Option String
   | "government_procurement_expert_measures" => some "daf90877881fa6820b7b24ba809234007990dc44b53a0f88106bc2fb7d709e5a"
   | "government_procurement_framework_measures" => some "90347f617386e531888521643c09ea6b97b5ae812e2ce4e1a28da979d3ad7a4e"
   | "government_procurement_info_release_measures" => some "6f2c0503b2a9d18b9c025e73538adaa2a5f4712a8b179785c098cd6290906563"
+  | "government_procurement_innovation_measures" => some "3e41f4419652933f5e0c3fdd90c0c86719dd4961611f9416e42f26fd7e94ce4d"
   | "government_procurement_query_complaint_measures" => some "4eb604a017fa8309fe58e7d0bb151f1b5efb4e6ed05825cf8a184b16c8cd83f8"
   | "government_procurement_regulation" => some "54a88edc94c7d719752ca966726ccdcb8edd23b23ee9e8e7ec5d84a07471801b"
   | "investor_suitability_measures" => some "b42796b1360ae69d4370339082ce57a89bede07e2a1f3789092b23513632dfd5"

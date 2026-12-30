@@ -269,6 +269,7 @@ import CnLaw.Generated.Economic.GovernmentProcurementBiddingMeasures
 import CnLaw.Generated.Economic.GovernmentProcurementExpertMeasures
 import CnLaw.Generated.Economic.GovernmentProcurementFrameworkMeasures
 import CnLaw.Generated.Economic.GovernmentProcurementInfoReleaseMeasures
+import CnLaw.Generated.Economic.GovernmentProcurementInnovationMeasures
 import CnLaw.Generated.Economic.GovernmentProcurementQueryComplaintMeasures
 import CnLaw.Generated.Economic.GovernmentProcurementRegulation
 import CnLaw.Generated.Economic.IitTransitionNotice
