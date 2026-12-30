@@ -161,7 +161,10 @@ def project(workbench, index, review_language=None):
             if article_key is None or source.get("registration") != "registered":
                 continue
             if review_language is not None:
-                _attach_reuse(row, spans, reuse_by_source, review_language)
+                # A selected static bundle resolves its own term occurrences.
+                # Do not fall back to a span-only reader when that bundle is stale.
+                if row.get("grammarReview") is None:
+                    _attach_reuse(row, spans, reuse_by_source, review_language)
                 _attach_grammar(row, review_language)
             key = source["law"], article_key, source["paragraph"], source["quotation"]
             if not models_by_source[key]:

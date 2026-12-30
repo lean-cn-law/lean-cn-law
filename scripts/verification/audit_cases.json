@@ -41,6 +41,7 @@
     {"file": "tests/fixtures/authoring/syntax/StaticAlignment.lean", "tag": "static-alignment", "replay": false},
     {"file": "tests/fixtures/authoring/syntax/StaticArtifact.lean", "tag": "static-artifact", "replay": false},
     {"file": "tests/fixtures/authoring/syntax/StaticAscription.lean", "tag": "static-ascription", "replay": false},
+    {"file": "tests/fixtures/authoring/syntax/SelectedReviewFacts.lean", "tag": "selected-review-facts", "replay": false},
     {"file": "tests/fixtures/authoring/syntax/StaticSourceAuthority.lean", "tag": "static-source-authority", "replay": false},
     {"file": "tests/fixtures/authoring/syntax/AutomaticCompetition.lean", "tag": "automatic-competition", "replay": false},
     {"file": "tests/fixtures/authoring/syntax/StaticComputedReadingStrings.lean", "tag": "static-computed-reading-strings", "replay": false},

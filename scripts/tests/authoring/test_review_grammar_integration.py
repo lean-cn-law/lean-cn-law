@@ -10,13 +10,43 @@ leaf=lambda t: {"text":t}
 group={"children":[leaf("前"),leaf("、"),leaf("后")]}
 REFERENCE={"law":"fixture","articleKey":"2","paragraph":"1",
            "quotation":"共同前、后","edition":"2018","registration":"registered"}
+def checked_fixture_bundle(row):
+    """Construct test-only occurrence geometry; production comes exclusively from Lean."""
+    nodes = {}
+    def visit(node,path,offset,next_id):
+        first=offset
+        if "text" in node:
+            offset += len(node["text"])
+        else:
+            for i,child in enumerate(node["children"]):
+                offset,next_id=visit(child,(*path,i),offset,next_id)
+        node.update(nodeId=next_id,first=first,stop=offset)
+        nodes[path]=next_id
+        return offset,next_id+1
+    visit(row["tree"],(),0,0)
+    bundle=row["grammarReview"]
+    bundle["schema"]=2
+    bundle["source"]=copy.deepcopy(row["source"])
+    for f in bundle["facts"]:
+        path=f.get("path")
+        if isinstance(path,list) and all(type(i) is int for i in path) and tuple(path) in nodes:
+            f["nodeId"]=nodes[tuple(path)]
+        targets=f.get("targets")
+        if isinstance(targets,list) and all(isinstance(x,list) and all(type(i) is int for i in x)
+                                           and tuple(x) in nodes for x in targets):
+            f["targetIds"]=[nodes[tuple(x)] for x in targets]
+
+
 def fixture():
     row={"source":dict(REFERENCE),"tree":{"children":[leaf("共同"),copy.deepcopy(group)]}}
+    row["source"].update(identity="fixture/article2/s1",position={"corpusId":"fixture2018","sha256":"a"*64,
+                                                   "articleKey":"2","path":[1,1]})
     row["grammarReview"]={"sourceKey":"fixture:2018:2:1","quotation":REFERENCE["quotation"],
            "shape":shape(row["tree"]),"facts":[
            {"kind":"coordination","path":[1],"targets":[[1,0],[1,2]]},
            {"kind":"sharedAdjunct","path":[0],"mode":"distributive","targets":[[1,0]]},
            {"kind":"sharedAdjunct","path":[0],"mode":"distributive","targets":[[1,2]]}]}
+    checked_fixture_bundle(row)
     work={"sourceRef":"clean","groups":[{"syntaxRows":[row]}]}
     index={"dirty":False,"commit":"clean","entries":[],"nodeCompetitionProofs":[]}
     return work,index,row
@@ -70,10 +100,43 @@ class GrammarProjectionTests(unittest.TestCase):
         self.assertNotIn("explanation",row["tree"]["children"][0])
         self.assertNotIn("explanation",row["tree"]["children"][1])
 
+    def test_checked_predicate_roles_and_term_reuse(self):
+        work,index,row=fixture()
+        row["grammarReview"]["facts"]=[
+            {"kind":"predicate","path":[0],"targets":[]},
+            {"kind":"argument","path":[0],"mode":"object","targets":[[1]]},
+            {"kind":"nominalQualifier","path":[1,0],"mode":"amod","targets":[[1,2]]},
+            {"kind":"conditionGroup","path":[1],"mode":"not:any","targets":[]},
+            {"kind":"termReuse","path":[1,2],"targets":[],
+             "reuse":{"kind":"termReuse","termId":"fixture.term","term":"后",
+                       "registeredSource":"fixture:2018:1:1","quotation":"定义后","identity":"fixture/1/s1",
+                       "originNode":2,"position":{"corpusId":"fixture2018","sha256":"b"*64,
+                                                  "articleKey":"1","path":[1,1]}}}]
+        checked_fixture_bundle(row)
+        for lang, pred, reuse in [("zh","实际谓词","复用术语"),("en","Actual predicate","Reuses the term"),
+                                  ("fr","Prédicat effectif","Terme réutilisé")]:
+            rows=grammar_review_rows(row,row["grammarReview"],lang)
+            self.assertEqual(len(rows),5)
+            self.assertTrue(any(r["kind"]=="predicate" and pred in r["text"] for r in rows))
+            self.assertTrue(any(r["kind"]=="termReuse" and reuse in r["text"] for r in rows))
+        invalid=copy.deepcopy(row)
+        invalid["grammarReview"]["facts"][1]["targetIds"]=[invalid["tree"]["children"][0]["nodeId"]]
+        self.assertFalse(any(x["kind"]=="object" for x in grammar_review_rows(invalid,invalid["grammarReview"],"zh")))
+        invalid=copy.deepcopy(row)
+        invalid["grammarReview"]["facts"][-1]["reuse"]["registeredSource"]="fixture:1982:1:1"
+        self.assertFalse(any(x["kind"]=="termReuse" for x in grammar_review_rows(invalid,invalid["grammarReview"],"zh")))
+        invalid=copy.deepcopy(row)
+        invalid["source"]["position"]["sha256"]="c"*64
+        self.assertEqual(grammar_review_rows(invalid,invalid["grammarReview"],"zh"),[])
+        invalid=copy.deepcopy(row)
+        invalid["tree"]["children"][1]["children"][2]["nodeId"]=invalid["tree"]["children"][0]["nodeId"]
+        self.assertEqual(grammar_review_rows(invalid,invalid["grammarReview"],"zh"),[])
+
     def test_unknown_and_collective_remain_group(self):
         for mode in ("collective","unresolved"):
             work,index,row=fixture()
             row["grammarReview"]["facts"]=[{"kind":"sharedAdjunct","path":[0],"mode":mode,"targets":[[1]]}]
+            checked_fixture_bundle(row)
             rows=grammar_review_rows(row,row["grammarReview"],"zh")
             self.assertEqual(len(rows),1)
             self.assertEqual(rows[0]["kind"],mode)
