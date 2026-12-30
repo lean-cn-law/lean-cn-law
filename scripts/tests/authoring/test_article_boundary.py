@@ -454,8 +454,15 @@ end FixtureCheck
             "ordinary": (legal.replace('.adjunction .nmod', '.nmod'), ["marker"]),
             "duplicate": (legal.replace('        | PART "marker" .case\n',
                 '        | PART "marker" .case\n        | PART "other" .case\n'), ["marker", "other"]),
-            "foreign": (legal.replace('        | PART "marker" .case\n',
-                '      | PART "marker" .case\n'), ["marker"]),
+            # A direct case word after the actual qualifying nominal phrase
+            # and before the unique outer head is also valid geometry.
+            "directQualifier": (legal.replace('        | PART "marker" .case\n',
+                '      | PART "marker" .case\n'), []),
+            "detached": (legal.replace('        | PART "marker" .case\n', '')
+                .replace('      | NOUN .adjunction .nmod\n',
+                         '      | PART "marker" .case\n      | NOUN .adjunction .nmod\n'), ["marker"]),
+            "afterHead": (legal.replace('        | PART "marker" .case\n', '') +
+                '      | PART "marker" .case\n', ["marker"]),
             "noHead": (legal.replace('        | NOUN "head"\n', ''), ["marker"]),
         }
         with tempfile.TemporaryDirectory() as folder:
@@ -478,7 +485,7 @@ end FixtureCheck
                 self.assertIn("target", spelling)
                 if Path(file).stem != "noHead":
                     self.assertIn("head", spelling)
-                self.assertEqual([word for word in spelling if word in {"marker", "other"}], expected)
+                self.assertEqual([word for word in spelling if word in {"marker", "other"}], expected, file)
 
     def test_direct_case_marker_requires_an_actual_qualifier_and_unique_head(self):
         prefix = ('import CnLaw.Kernel.Syntax.Article\n'

@@ -1325,10 +1325,13 @@ class NormVerifyFastLeanIntegrationTest(unittest.TestCase):
         # aliases and exported references need an independently pinned registry
         # before the inventory may credit them; explanation-only tokens are
         # not evidence. Validated coordination markers are structural only.
-        self.assertEqual((article["mapped"], article["extracted"], article["material"]), (136, 0, 204))
+        # Four formerly local two-character bindings now reference the actual
+        # Preamble equality/unity/assistance/harmony sources. Without a pinned
+        # resolver they must remain uncovered, not credit the same object twice.
+        self.assertEqual((article["mapped"], article["extracted"], article["material"]), (128, 0, 204))
         self.assertEqual([(r["start"], r["end"], r["text"]) for r in report["unmappedSourceSpans"]],
-                         [(0, 7, "中华人民共和国"), (15, 17, "国家"), (40, 42, "民族"),
-                          (43, 45, "平等"), (59, 61, "民族"), (72, 76, "民族团结"),
+                         [(0, 7, "中华人民共和国"), (12, 14, "平等"), (15, 17, "国家"),
+                          (40, 42, "民族"), (43, 51, "平等团结互助和谐"), (59, 61, "民族"), (72, 76, "民族团结"),
                           (79, 81, "民族"), (88, 90, "国家"), (93, 97, "少数民族"),
                           (107, 111, "少数民族"), (126, 130, "少数民族"), (132, 133, "的"),
                           (137, 139, "区域"), (144, 148, "自治机关"), (151, 153, "自治"),
