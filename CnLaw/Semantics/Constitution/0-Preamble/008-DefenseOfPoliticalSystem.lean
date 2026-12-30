@@ -58,3 +58,12 @@ formalized_article preamble
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.Preamble.Paragraph08
+
+/- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.CorpusParagraphCoverage
+import CnLaw.Semantics.Constitution.«0-Preamble».«008-DefenseOfPoliticalSystem»
+
+open CnLaw CnLaw.Semantics.Constitution
+open CnLaw.Semantics.Constitution.Tests.Sources.CorpusParagraphCoverage in
+#guard checks Preamble.Paragraph08.preamble (.ordinary 0) 8
+CNLAW-END-TESTS -/

@@ -157,3 +157,12 @@ formalized_article preamble
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.Preamble.Paragraph06
+
+/- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.CorpusParagraphCoverage
+import CnLaw.Semantics.Constitution.«0-Preamble».«006-SocialistTransformation»
+
+open CnLaw CnLaw.Semantics.Constitution
+open CnLaw.Semantics.Constitution.Tests.Sources.CorpusParagraphCoverage in
+#guard checks Preamble.Paragraph06.preamble (.ordinary 0) 6
+CNLAW-END-TESTS -/

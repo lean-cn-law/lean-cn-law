@@ -25,3 +25,12 @@ formalized_article preamble
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.Preamble.Paragraph03
+
+/- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.CorpusParagraphCoverage
+import CnLaw.Semantics.Constitution.«0-Preamble».«003-TwentiethCentury»
+
+open CnLaw CnLaw.Semantics.Constitution
+open CnLaw.Semantics.Constitution.Tests.Sources.CorpusParagraphCoverage in
+#guard checks Preamble.Paragraph03.preamble (.ordinary 0) 3
+CNLAW-END-TESTS -/

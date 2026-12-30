@@ -222,3 +222,12 @@ formalized_article preamble
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.Preamble.Paragraph10
+
+/- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.Tests.Sources.CorpusParagraphCoverage
+import CnLaw.Semantics.Constitution.«0-Preamble».«010-UnitedFront»
+
+open CnLaw CnLaw.Semantics.Constitution
+open CnLaw.Semantics.Constitution.Tests.Sources.CorpusParagraphCoverage in
+#guard checks Preamble.Paragraph10.preamble (.ordinary 0) 10
+CNLAW-END-TESTS -/

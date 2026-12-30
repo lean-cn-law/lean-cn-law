@@ -38,7 +38,39 @@ class ForkIsolationTests(unittest.TestCase):
         self.assertNotIn("pull_request_target", header)
         self.assertEqual(workflow_permissions(header),
                          ["permissions:\n  contents: read"])
-        self.assertEqual(set(jobs), {"verify", "verify-national", "report-sync-results"})
+        partition_jobs = {"partition_producer", "partition_left", "partition_right"}
+        self.assertEqual(set(jobs), {"verify", "verify-national", "report-sync-results"} | partition_jobs)
+        # The optional experiment is manually dispatched on an exact reviewed SHA,
+        # not runnable on a fork PR. All three jobs have read-only permissions.
+        manual = "if: github.event_name == 'workflow_dispatch' && inputs.partition_ab_sha != ''"
+        token = "          GH_TOKEN: ${{ github.token }}\n"
+        for name in sorted(partition_jobs):
+            job = jobs[name]
+            self.assertEqual(re.findall(r"(?m)^    if: (.+)$", job), [manual.removeprefix("if: ")])
+            self.assertIn("\n    runs-on: ubuntu-latest\n", job)
+            permission = "\n    permissions:\n      contents: read\n      actions: read\n"
+            self.assertEqual(job.count(permission), 1)
+            job = job.replace(permission, "\n", 1)
+            self.assertIn("APPROVED_PARTITION_SHA: ${{ inputs.partition_ab_sha }}", job)
+            self.assertIn('test "$GITHUB_REPOSITORY" = lean-cn-law/lean-cn-law', job)
+            self.assertIn('test "$APPROVED_PARTITION_SHA" = "$GITHUB_SHA"', job)
+            self.assertIn('test "$(git rev-parse HEAD)" = "$GITHUB_SHA"', job)
+            self.assertEqual(job.count("actions/checkout@"), 1)
+            self.assertRegex(job, r"uses: actions/checkout@\S+\n        with:\n          persist-credentials: false\n          ref: \$\{\{ github.sha \}\}")
+            self.assertEqual(job.count("persist-credentials:"), 1)
+            if name == "partition_producer":
+                self.assertNotRegex(job, r"(?m)^    needs:")
+                self.assertNotIn(token, job)
+            else:
+                self.assertIn("\n    needs: [partition_producer]\n", job)
+                download = [step for step in job.split("\n      - name: ")
+                            if step.startswith("Verify and download exact same-run archive(s)\n")]
+                self.assertEqual(len(download), 1)
+                self.assertEqual(download[0].count(token), 1)
+                self.assertIn('bash scripts/verification/partition_download.sh "$PRODUCER_ID" "$PRODUCER_DIGEST"', download[0])
+                job = job.replace(token, "", 1)
+            self.assertNotRegex(job, r"(?m)^    (permissions|environment):")
+            self.assertNotRegex(header + job, r"(?i)\bsecrets\b|github\s*(?:\.\s*token|\[)|toJSON\(\s*github\s*\)")
         for name in ("verify", "verify-national"):
             job = jobs[name]
             self.assertIn("\n    runs-on: ubuntu-latest\n", job)
@@ -60,6 +92,20 @@ class ForkIsolationTests(unittest.TestCase):
                 scripts = [line.strip() for line in baseline.splitlines() if "python3 scripts/" in line]
                 self.assertTrue(scripts)
                 self.assertTrue(all(line.startswith("env -u GH_TOKEN python3 scripts/") for line in scripts))
+                job = job.replace(baseline, baseline.replace(token, "", 1), 1)
+                partition = [step for step in job.split("\n      - name: ")
+                             if step.startswith("Download exact same-run partition artifacts (optional build acceleration)\n")]
+                self.assertEqual(len(partition), 1)
+                self.assertEqual(partition[0].strip(),
+                    "Download exact same-run partition artifacts (optional build acceleration)\n"
+                    "        id: partition-fetch\n"
+                    "        " + manual + "\n"
+                    "        continue-on-error: true\n"
+                    "        env:\n"
+                    "          APPROVED_PARTITION_SHA: ${{ inputs.partition_ab_sha }}\n"
+                    "          GH_TOKEN: ${{ github.token }}\n"
+                    '        run: python3 scripts/verification/partition_wait.py "$RUNNER_TEMP"')
+                self.assertEqual(partition[0].count(token), 1)
                 job = job.replace(token, "", 1)
             self.assertNotRegex(job, r"(?m)^    (permissions|environment):")
             self.assertNotRegex(header + job, r"(?i)\bsecrets\b|github\s*(?:\.\s*token|\[)|toJSON\(\s*github\s*\)")
@@ -72,11 +118,17 @@ class ForkIsolationTests(unittest.TestCase):
         # Keep this exact step local; the report below has a separate guard.
         step = jobs["verify"].split("\n      - name: Require reviewed static header A/B result\n")
         self.assertEqual(len(step), 2)
-        self.assertEqual(step[1].strip(),
+        static_gate, partition_gate = step[1].split("\n      - name: Require reviewed real partition seed result\n")
+        self.assertEqual(static_gate.split("\n      #", 1)[0].strip(),
                          "if: always() && github.event_name == 'workflow_dispatch' && inputs.static_header_ab_sha != ''\n"
                          "        env:\n"
                          "          TRIAL_OUTCOME: ${{ steps.static_header_ab.outcome }}\n"
                          '        run: test "$TRIAL_OUTCOME" = success')
+        self.assertEqual(partition_gate.strip(),
+                         "if: always() && github.event_name == 'workflow_dispatch' && inputs.partition_ab_sha != ''\n"
+                         "        env:\n"
+                         "          SEED_OUTCOME: ${{ steps.partition-seed.outcome }}\n"
+                         '        run: test "$SEED_OUTCOME" = success')
 
         report = jobs["report-sync-results"]
         guard = report.split("\n    if: >-\n")[1].split("\n    runs-on:")[0]
@@ -191,6 +243,11 @@ class ForkIsolationTests(unittest.TestCase):
             (self.ci, self.check_ci, "if: always() && github.event_name == 'workflow_dispatch' && inputs.static_header_ab_sha != ''",
              "if: always() || github.event_name == 'workflow_dispatch' && inputs.static_header_ab_sha != ''"),
             (self.ci, self.check_ci, 'run: test "$TRIAL_OUTCOME" = success', 'run: true'),
+            (self.ci, self.check_ci, "if: github.event_name == 'workflow_dispatch' && inputs.partition_ab_sha != ''",
+             "if: github.event_name == 'pull_request'"),
+            (self.ci, self.check_ci, 'test "$APPROVED_PARTITION_SHA" = "$GITHUB_SHA"', 'true'),
+            (self.ci, self.check_ci, 'test "$GITHUB_REPOSITORY" = lean-cn-law/lean-cn-law', 'true'),
+            (self.ci, self.check_ci, 'run: test "$SEED_OUTCOME" = success', 'run: true'),
             (self.triage, check_triage, "contents: read", "contents: write"),
             (self.triage, check_triage, "pull-requests: write", "pull-requests: write\n\n  actions: write"),
             (self.triage, check_triage, "        run: |", "        run: |\n          gh pr checkout 1"),
