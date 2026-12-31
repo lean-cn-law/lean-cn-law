@@ -18,6 +18,53 @@ spec.loader.exec_module(runner)
 
 
 class RegressionShardTests(unittest.TestCase):
+    def test_live_failure_keeps_exact_ids_before_suite_summary(self):
+        import io
+        stream = io.StringIO()
+        parent = self
+
+        class InterruptedSuiteProbe(unittest.TestCase):
+            def test_01_failure(self):
+                self.fail("first actual failure")
+
+            def test_02_error(self):
+                raise RuntimeError("first actual error")
+
+            def test_03_subtest(self):
+                with self.subTest(point=7):
+                    self.fail("first actual subtest failure")
+
+            @unittest.expectedFailure
+            def test_04_expected(self):
+                self.fail("expected negative")
+
+            @unittest.skip("no external service")
+            def test_05_skip(self):
+                self.fail("must not run")
+
+            def test_06_before_summary(self):
+                text = stream.getvalue()
+                prefix = "REGRESSION FAILURE:"
+                parent.assertEqual(text.count(prefix), 3)
+                for method in ("test_01_failure", "test_02_error", "test_03_subtest"):
+                    parent.assertIn(prefix + " " + self.id().rsplit(".", 1)[0] + "." + method, text)
+                parent.assertIn("(point=7)", text)
+                parent.assertIn("first actual failure", text)
+                parent.assertIn("first actual error", text)
+                parent.assertIn("first actual subtest failure", text)
+                parent.assertNotIn("Ran 6 tests", text)
+                parent.assertNotIn("expected negative", text)
+
+        result = unittest.TextTestRunner(
+            stream=stream, resultclass=runner.LiveFailureResult
+        ).run(unittest.defaultTestLoader.loadTestsFromTestCase(InterruptedSuiteProbe))
+        self.assertEqual(result.testsRun, 6)
+        self.assertEqual(len(result.failures), 2)
+        self.assertEqual(len(result.errors), 1)
+        self.assertEqual(len(result.expectedFailures), 1)
+        self.assertEqual(len(result.skipped), 1)
+        self.assertFalse(result.wasSuccessful())
+
     def test_partition_is_exhaustive_disjoint_and_keeps_order(self):
         tests = [unittest.FunctionTestCase(lambda: None, description=str(i)) for i in range(12)]
         # Give deterministic distinct test IDs, as in unittest discovery.

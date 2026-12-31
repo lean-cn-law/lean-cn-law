@@ -18,6 +18,31 @@ from zlib import crc32
 ROOT = Path(__file__).resolve().parents[2]
 
 
+class LiveFailureResult(unittest.TextTestResult):
+    """Keep exact failing test identities available even if a runner stops
+    before unittest prints its final aggregate report."""
+
+    def _report_failure(self, test, trace):
+        self.stream.writeln()
+        self.stream.writeln(f"REGRESSION FAILURE: {test.id()}")
+        self.stream.writeln(trace)
+        self.stream.flush()
+
+    def addFailure(self, test, err):
+        super().addFailure(test, err)
+        self._report_failure(test, self.failures[-1][1])
+
+    def addError(self, test, err):
+        super().addError(test, err)
+        self._report_failure(test, self.errors[-1][1])
+
+    def addSubTest(self, test, subtest, err):
+        super().addSubTest(test, subtest, err)
+        if err is not None:
+            recorded = self.failures if issubclass(err[0], test.failureException) else self.errors
+            self._report_failure(subtest, recorded[-1][1])
+
+
 def cases(suite):
     for test in suite:
         if isinstance(test, unittest.TestSuite):
@@ -337,7 +362,7 @@ def main(argv=None):
         if [case.id() for case in selected] != selected_ids:
             raise ValueError("actual test selection mismatch")
         print(f"Regression qualification {args.matrix_slot}: {len(selected)}/{len(discovered)} tests",flush=True)
-        result = unittest.TextTestRunner(verbosity=1,durations=20).run(unittest.TestSuite(selected))
+        result = unittest.TextTestRunner(verbosity=1,durations=20,resultclass=LiveFailureResult).run(unittest.TestSuite(selected))
         if not result.wasSuccessful():
             return 1
         # Identical unittest skip/expected-failure semantics to the
@@ -361,7 +386,7 @@ def main(argv=None):
         return 0
     group = "+".join(args.group or ["all"])
     print(f"Regression shard {args.index + 1}/{args.count} ({group}): {len(selected)}/{len(discovered)} tests", flush=True)
-    result = unittest.TextTestRunner(verbosity=1, durations=20).run(unittest.TestSuite(selected))
+    result = unittest.TextTestRunner(verbosity=1, durations=20, resultclass=LiveFailureResult).run(unittest.TestSuite(selected))
     return 0 if result.wasSuccessful() else 1
 
 

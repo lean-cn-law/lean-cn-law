@@ -330,7 +330,8 @@ def read_packet(path,ident,phase,stage,*,plan_validator=None):
                 if q[len('project/'):] not in admissible:raise ValueError('unexpected project artifact')
             elif phase!='common' or not q.startswith('packages/'):
                 raise ValueError('unexpected archive payload')
-            if not isinstance(v['size'],int) or v['size']!=z.getinfo(q).file_size:raise ValueError('size mismatch')
+            if not isinstance(v,dict) or set(v)!={'size','sha'} or not isinstance(v['sha'],str) or not re.fullmatch(r'[0-9a-f]{64}',v['sha']):raise ValueError('invalid artifact receipt')
+            if type(v['size']) is not int or v['size']!=z.getinfo(q).file_size:raise ValueError('size mismatch')
             if incompatible is not None:continue
             t=stage/q;t.parent.mkdir(parents=True,exist_ok=True)
             with z.open(q) as src,t.open('xb') as dst:shutil.copyfileobj(src,dst,length=2**20)
@@ -423,6 +424,35 @@ def complete_local_partition(plan,phases):
     build(targets,stock=True,label='partition-abi-local-stock')
 
 
+def assemble_partition(stage,rec,common_usable,parts):
+    """Reuse a child only with its authenticated, compatible common parent."""
+    plan=rec['plan'];phases=('common','left','right')
+    if not common_usable:
+        complete_local_partition(plan,phases)
+        return
+    missing=[part['phase'] for _,part,usable in parts if not usable]
+    # A mixed ABI assembly is still ordinary local compilation of the
+    # missing exact source owners. Independently rediscover before installation.
+    if missing and discover()!=plan:
+        raise ValueError('different actual local partition plan')
+    install_packages(stage/'common',rec);install_projects(stage/'common',rec)
+    retained=[rec]
+    for sr,part,usable in parts:
+        if usable:
+            install_projects(sr,part);retained.append(part)
+    external=set(package_targets(plan))
+    warm=sorted(external.union(*(plan['groups'][part['phase']] for part in retained)))
+    complete_restored_targets(warm,retained)
+    if missing:
+        print('Partition mixed ABI; rebuilding only incompatible owners',json.dumps(missing),flush=True)
+        for phase in missing:
+            build(ordered_modules(plan['groups'][phase],plan),label='partition-abi-local-'+phase,
+                  maximum_threads=2,limit=48)
+        build(sorted(external.union(*(plan['groups'][phase] for phase in phases))),
+              stock=True,label='partition-mixed-final-stock')
+        for part in retained:verify_restored_projects(part)
+
+
 def main():
     p=argparse.ArgumentParser();p.add_argument('phase',choices=('common','left','right','assemble'))
     p.add_argument('paths',nargs='+',type=P);a=p.parse_args();ident=identity();resolve_packages()
@@ -468,13 +498,8 @@ def main():
         for phase,path in [('left',left),('right',right)]:
             sr=stage/phase;part,usable=receive_partition(path,ident,phase,sr)
             if part['plan']!=plan or part['producer_sha']!=digest(common):raise ValueError('different dependency plan/producer')
-            parts.append((sr,part));compatible=compatible and usable
-        if compatible:
-            install_packages(stage/'common',rec);install_projects(stage/'common',rec)
-            for sr,part in parts:install_projects(sr,part)
-            complete_restored_targets(sorted(set(package_targets(plan))|set(plan['groups']['common'])|set(plan['groups']['left'])|set(plan['groups']['right'])),[rec,*[part for _,part in parts]])
-        else:
-            complete_local_partition(plan,('common','left','right'))
+            parts.append((sr,part,usable))
+        assemble_partition(stage,rec,compatible,parts)
         print('PARTITION SEED VERIFIED; ordinary full core verification must still run',flush=True)
     if identity()!=ident:raise ValueError('source runtime changed')
 if __name__=='__main__':main()

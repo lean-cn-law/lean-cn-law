@@ -285,7 +285,7 @@ class PartitionRuntimeTests(unittest.TestCase):
   common={'plan':plan};left={'plan':plan,'producer_sha':'packet-hash'};right=dict(left)
   for phase,args,received,expected in (
     ('right',['common','output'],[(common,False)],('common','right')),
-    ('assemble',['common','left','right'],[(common,True),(left,False),(right,True)],('common','left','right'))):
+    ('assemble',['common','left','right'],[(common,False),(left,False),(right,True)],('common','left','right'))):
    with tempfile.TemporaryDirectory() as td, ExitStack() as stack:
     root=P(td);(root/'.lake').mkdir()
     stack.enter_context(patch.object(trial,'ROOT',root))
@@ -306,6 +306,85 @@ class PartitionRuntimeTests(unittest.TestCase):
      trial.receive_partition.side_effect=[(common,True),(left,False),(dict(right,producer_sha='wrong'),True)]
      with self.assertRaisesRegex(ValueError,'different dependency plan/producer'):trial.main()
      trial.complete_local_partition.assert_not_called()
+ def test_mixed_abi_uses_only_authenticated_common_and_matching_sides(self):
+  from contextlib import ExitStack
+  plan={'groups':{'common':['Shared'],'left':['Left'],'right':['Right']},
+        'graph':{'Shared':[],'Left':['Shared'],'Right':['Shared']}}
+  common={'plan':plan,'phase':'common'}
+  left={'plan':plan,'phase':'left'};right={'plan':plan,'phase':'right'}
+  stage=P('stage')
+  for l,r in ((True,False),(False,True),(False,False),(True,True)):
+   with self.subTest(left=l,right=r),ExitStack() as stack:
+    for name,options in (('discover',{'return_value':plan}),('package_targets',{'return_value':['Pkg']}),
+      ('install_packages',{}),('install_projects',{}),('complete_restored_targets',{}),
+      ('verify_restored_projects',{}),('complete_local_partition',{}),('build',{})):
+     stack.enter_context(patch.object(trial,name,**options))
+    parts=[(stage/'left',left,l),(stage/'right',right,r)]
+    trial.assemble_partition(stage,common,True,parts)
+    retained=[common]+[part for _,part,usable in parts if usable]
+    trial.install_packages.assert_called_once_with(stage/'common',common)
+    self.assertEqual([c.args[1] for c in trial.install_projects.call_args_list],retained)
+    warm=sorted({'Pkg'}.union(*(plan['groups'][part['phase']] for part in retained)))
+    trial.complete_restored_targets.assert_called_once_with(warm,retained)
+    missing=[part['phase'] for _,part,usable in parts if not usable]
+    if missing:
+     self.assertEqual([c.args[0] for c in trial.build.call_args_list],
+       [plan['groups'][phase] for phase in missing]+[['Left','Pkg','Right','Shared']])
+     self.assertTrue(trial.build.call_args_list[-1].kwargs['stock'])
+     self.assertEqual([c.args[0] for c in trial.verify_restored_projects.call_args_list],retained)
+     trial.discover.assert_called_once()
+    else:
+     trial.build.assert_not_called();trial.discover.assert_not_called()
+    trial.complete_local_partition.assert_not_called()
+ def test_mixed_actual_packets_read_only_compatible_payloads(self):
+  import os,zipfile
+  from contextlib import ExitStack
+  # Real receipt/zip readers, with the same mismatch shape as hosted
+  # 20261220.41.1 versus 20261214.36.1 (ar/as/ld only).
+  ident=dict(repo="1",run="2",attempt="1",commit="c",tree="t",package_identity="p",
+             runtime={"bin/lean":"lean-hash"},version="v",abi={"native_tools":{"ar":"a"*64,"as":"b"*64,"ld":"c"*64}})
+  other=copy.deepcopy(ident);other['abi']['native_tools']={'ar':'d'*64,'as':'e'*64,'ld':'f'*64}
+  plan={'groups':{'common':['Shared'],'left':['Left'],'right':['Right']},
+        'graph':{'Shared':[],'Left':['Shared'],'Right':['Shared']}}
+  with tempfile.TemporaryDirectory() as td,patch.dict(os.environ,ImageOS='ubuntu26',ImageVersion='20261220.41.1'),ExitStack() as stack:
+   root=P(td);(root/'.lake').mkdir();paths={phase:root/(phase+'.zip') for phase in plan['groups']}
+   def write(phase,abi,producer=None,malformed=False,corrupt=False):
+    pieces={'project/lib/lean/'+plan['groups'][phase][0]+suffix:b'actual piece' for suffix in ('.olean','.olean.hash','.trace')}
+    rows={q:{'size':len(data),'sha':trial.sha(data)} for q,data in pieces.items()}
+    if malformed:rows[next(iter(rows))]['sha']='bad'
+    if corrupt:rows[next(iter(rows))]['sha']='0'*64
+    rec={'identity':abi,'phase':phase,'plan':plan,'runner_image':'fixture','files':rows,'producer_sha':producer}
+    with zipfile.ZipFile(paths[phase],'w') as z:
+     z.writestr('receipt.json',json.dumps(rec))
+     for q,data in pieces.items():z.writestr(q,data)
+   write('common',ident);parent=trial.digest(paths['common']);write('left',ident,parent);write('right',other,parent)
+   stack.enter_context(patch.object(trial,'ROOT',root))
+   stack.enter_context(patch.object(trial.sys,'argv',['partition_trial.py','assemble',*(str(paths[p]) for p in ('common','left','right'))]))
+   for name,options in (('identity',{'return_value':ident}),('resolve_packages',{}),('validate_plan',{}),('discover',{'return_value':plan}),('package_targets',{'return_value':[]}),('install_packages',{}),('install_projects',{}),('complete_restored_targets',{}),('verify_restored_projects',{}),('build',{})):
+    stack.enter_context(patch.object(trial,name,**options))
+   original=zipfile.ZipFile.open;accessed=[]
+   def record(z,name,*a,**kw):
+    accessed.append((P(z.filename).name,name));return original(z,name,*a,**kw)
+   with patch.object(zipfile.ZipFile,'open',record):trial.main()
+   self.assertEqual([name for file,name in accessed if file=='right.zip'],['receipt.json'])
+   self.assertEqual([c.args[1]['phase'] for c in trial.install_projects.call_args_list],['common','left'])
+   self.assertEqual([c.args[0] for c in trial.build.call_args_list],[['Right'],['Left','Right','Shared']])
+   for phase,abi,kwargs,error in (('right',other,{'malformed':True},'invalid artifact receipt'),('left',ident,{'corrupt':True},'artifact digest mismatch')):
+    write(phase,abi,parent,**kwargs);trial.install_projects.reset_mock();trial.build.reset_mock()
+    with self.assertRaisesRegex(ValueError,error):trial.main()
+    trial.install_projects.assert_not_called();trial.build.assert_not_called()
+    write(phase,abi,parent)
+ def test_mixed_abi_rebuild_cannot_hide_plan_or_output_failure(self):
+  plan={'groups':{'common':['Shared'],'left':['Left'],'right':['Right']},
+        'graph':{'Shared':[],'Left':['Shared'],'Right':['Shared']}}
+  common={'plan':plan,'phase':'common'};left={'plan':plan,'phase':'left'};right={'plan':plan,'phase':'right'}
+  parts=[(P('left'),left,True),(P('right'),right,False)]
+  with patch.object(trial,'discover',return_value={}) as discover,patch.object(trial,'install_projects') as install,patch.object(trial,'install_packages') as packages:
+   with self.assertRaisesRegex(ValueError,'different actual local partition plan'):trial.assemble_partition(P('stage'),common,True,parts)
+   install.assert_not_called();packages.assert_not_called()
+  with patch.object(trial,'discover',return_value=plan),patch.object(trial,'install_projects'),patch.object(trial,'install_packages'),patch.object(trial,'package_targets',return_value=[]),patch.object(trial,'complete_restored_targets'),patch.object(trial,'build') as build,patch.object(trial,'verify_restored_projects',side_effect=ValueError('left build output changed')):
+   with self.assertRaisesRegex(ValueError,'left build output changed'):trial.assemble_partition(P('stage'),common,True,parts)
+   self.assertTrue(build.call_args_list[-1].kwargs['stock'])
  def test_partition_receive_cannot_fallback_on_unvalidated_identity(self):
   with patch.object(trial,'read_packet',side_effect=trial.PartitionABIIncompatible('raw')):
    with self.assertRaises(trial.PartitionABIIncompatible):trial.receive_partition(P('p'),{},'common',P('s'))
