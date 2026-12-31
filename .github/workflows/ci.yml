@@ -220,7 +220,10 @@ jobs:
       actions: read
     env:
       APPROVED_PARTITION_SHA: ${{ inputs.national_matrix_ab_sha }}
-    needs: [national_trial_seed, partition_producer, partition_left, partition_right]
+    # Independent proof overlay already has a validated National seed. Waiting
+    # for both whole-law partitions serializes unrelated proof paths and can
+    # trigger a second complete ordinary build on a different hosted ABI.
+    needs: [national_trial_seed]
     steps:
       - uses: actions/checkout@v5
         with:
@@ -253,40 +256,13 @@ jobs:
           ARTIFACT_DIGEST: ${{ needs.national_trial_seed.outputs.plan_digest }}
         run: bash scripts/verification/partition_download.sh "$ARTIFACT_ID" "$ARTIFACT_DIGEST" "national-trial-plan-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/national-plan.zip"
       - name: Download exact same-run seed archive
-        if: ${{ !(inputs.partition_ab_sha != '' && needs.partition_producer.result == 'success' && needs.partition_left.result == 'success' && needs.partition_right.result == 'success') }}
         env:
           GH_TOKEN: ${{ github.token }}
           ARTIFACT_ID: ${{ needs.national_trial_seed.outputs.seed_id }}
           ARTIFACT_DIGEST: ${{ needs.national_trial_seed.outputs.seed_digest }}
         run: bash scripts/verification/partition_download.sh "$ARTIFACT_ID" "$ARTIFACT_DIGEST" "national-trial-seed-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/national-seed.zip"
-      - name: Download exact same-run ordinary partition archives
-        if: inputs.partition_ab_sha != '' && needs.partition_producer.result == 'success' && needs.partition_left.result == 'success' && needs.partition_right.result == 'success'
-        id: full-partition
-        env:
-          GH_TOKEN: ${{ github.token }}
-          PARTITION_SHA: ${{ inputs.partition_ab_sha }}
-          PRODUCER_ID: ${{ needs.partition_producer.outputs.artifact_id }}
-          PRODUCER_DIGEST: ${{ needs.partition_producer.outputs.artifact_digest }}
-          LEFT_ID: ${{ needs.partition_left.outputs.artifact_id }}
-          LEFT_DIGEST: ${{ needs.partition_left.outputs.artifact_digest }}
-          RIGHT_ID: ${{ needs.partition_right.outputs.artifact_id }}
-          RIGHT_DIGEST: ${{ needs.partition_right.outputs.artifact_digest }}
-        run: |
-          set -euo pipefail
-          test "$PARTITION_SHA" = "$GITHUB_SHA"
-          bash scripts/verification/partition_download.sh "$PRODUCER_ID" "$PRODUCER_DIGEST" "partition-producer-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/partition-producer.zip"
-          bash scripts/verification/partition_download.sh "$LEFT_ID" "$LEFT_DIGEST" "partition-left-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/partition-left.zip"
-          bash scripts/verification/partition_download.sh "$RIGHT_ID" "$RIGHT_DIGEST" "partition-right-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/partition-right.zip"
       - name: Actual NormVerify overlay proofs
-        env:
-          PARTITION_OUTCOME: ${{ steps.full-partition.outcome }}
-        run: |
-          set -euo pipefail
-          args=()
-          if [ "$PARTITION_OUTCOME" = success ]; then
-            args=(--partition "$RUNNER_TEMP/partition-producer.zip" "$RUNNER_TEMP/partition-left.zip" "$RUNNER_TEMP/partition-right.zip")
-          fi
-          python3 scripts/verification/national_trial.py primary "$RUNNER_TEMP/national-plan.zip" "$RUNNER_TEMP/national-seed.zip" --primary-stage norm-verify "${args[@]}"
+        run: python3 scripts/verification/national_trial.py primary "$RUNNER_TEMP/national-plan.zip" "$RUNNER_TEMP/national-seed.zip" --primary-stage norm-verify
 
   national_trial_workers:
     name: National qualification (${{ matrix.slot }})

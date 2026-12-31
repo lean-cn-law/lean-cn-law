@@ -181,16 +181,19 @@ class ForkIsolationTests(unittest.TestCase):
         self.assertIn("needs: [national_trial_seed]", primary)
         self.assertNotIn("partition_left", primary)
         self.assertIn("--primary-stage national", primary)
-        self.assertIn("needs: [national_trial_seed, partition_producer, partition_left, partition_right]", norm)
-        self.assertIn("--primary-stage norm-verify", norm)
-        self.assertIn('test "$PARTITION_SHA" = "$GITHUB_SHA"', norm)
-        for name in ("producer", "left", "right"):
-            self.assertIn(f"needs.partition_{name}.result == 'success'", norm)
-            self.assertIn(f'needs.partition_{name}.outputs.artifact_id', norm)
-            self.assertIn(f'needs.partition_{name}.outputs.artifact_digest', norm)
-            self.assertIn(f'"partition-{name}-$GITHUB_RUN_ATTEMPT"', norm)
-        self.assertIn('if [ "$PARTITION_OUTCOME" = success ]', norm)
-        self.assertIn("--partition", norm)
+        # Standalone NormVerify must not wait for or install unrelated full
+        # law partitions; the same exact independently validated seed runner
+        # invokes the real proof/axiom stage. Aggregate still requires success.
+        self.assertIn("needs: [national_trial_seed]", norm)
+        self.assertNotRegex(norm, r"needs\.partition_(producer|left|right)")
+        self.assertNotIn("--partition", norm)
+        self.assertIn("needs.national_trial_seed.outputs.plan_id", norm)
+        self.assertIn("needs.national_trial_seed.outputs.plan_digest", norm)
+        self.assertIn("needs.national_trial_seed.outputs.seed_id", norm)
+        self.assertIn("needs.national_trial_seed.outputs.seed_digest", norm)
+        self.assertIn('"national-trial-plan-$GITHUB_RUN_ATTEMPT"', norm)
+        self.assertIn('"national-trial-seed-$GITHUB_RUN_ATTEMPT"', norm)
+        self.assertIn('run: python3 scripts/verification/national_trial.py primary "$RUNNER_TEMP/national-plan.zip" "$RUNNER_TEMP/national-seed.zip" --primary-stage norm-verify', norm)
         # The optional experiment is manually dispatched on an exact reviewed SHA,
         # not runnable on a fork PR. All three jobs have read-only permissions.
         manual = "if: github.event_name == 'workflow_dispatch' && inputs.partition_ab_sha != ''"
