@@ -136,6 +136,8 @@ import CnLaw.Kernel.Syntax.Tree.Powers
 import CnLaw.Semantics.Constitution.Editions
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLawNational.N.Constitution.S001.Part002
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
+import CnLaw.Semantics.Constitution.«0-Preamble».«013-ConstitutionalStatusAndDuty»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
@@ -150,8 +152,49 @@ namespace CnLaw.Semantics.Constitution.Tests.VotingContract064
 open CnLaw CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.LegalModel CnLaw.VotingThreshold
 open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.CongressVoting
 open CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
-private def articles := [CnLaw.Semantics.Constitution.GeneralPrinciple.article1,CnLaw.Semantics.Constitution.GeneralPrinciple.article2,CnLaw.Semantics.Constitution.RuleOfLaw.article5,CnLaw.Semantics.Constitution.CongressStatus.article57,CnLaw.Semantics.Constitution.CongressComposition.article59,CnLaw.Semantics.Constitution.StateInstitution.article62,CnLaw.Semantics.Constitution.CongressVoting.article64]
+private def articlesWithoutFirstSources := [CnLaw.Semantics.Constitution.GeneralPrinciple.article1,CnLaw.Semantics.Constitution.GeneralPrinciple.article2,CnLaw.Semantics.Constitution.RuleOfLaw.article5,CnLaw.Semantics.Constitution.CongressStatus.article57,CnLaw.Semantics.Constitution.CongressComposition.article59,CnLaw.Semantics.Constitution.StateInstitution.article62,CnLaw.Semantics.Constitution.CongressVoting.article64]
+-- Both cited identities have their first registered source in the Preamble.
+private def articles := Preamble.Paragraph05.preamble :: Preamble.Paragraph13.preamble ::
+  articlesWithoutFirstSources
 private def database := registryFor articles
+
+private def exactFirstSources : Bool := (show Option Bool from do
+  let e := Edition.amended2018
+  let missingLaw ← (registryFor (Preamble.Paragraph05.preamble :: articlesWithoutFirstSources)).toOption
+  let a ← (missingLaw.atEdition (article64.key `amendment) e).toOption
+  let law ← (query a `amendment.constitution).toOption
+  let relay ← (law.cursor.resolve `constitutionalSupremacy.constitutionTerm).toOption
+  let .error .missingEvidence := relay.origin.resolve `constitutionStatus.constitutionTerm | none
+  guard (law.cursor.objectId.toOption.isNone)
+  let missingState ← (registryFor (Preamble.Paragraph13.preamble :: articlesWithoutFirstSources)).toOption
+  let o ← (missingState.atEdition (GeneralPrinciple.article2.key `popularSovereignty) e).toOption
+  let state ← (query o `popularSovereignty.state).toOption
+  let relay ← (state.cursor.resolve `stateNature.prcTerm).toOption
+  let .error .missingEvidence := relay.origin.resolve `paragraph5sentence1_1982.prcTerm | none
+  guard (state.cursor.objectId.toOption.isNone)
+  let db ← database.toOption
+  let a ← (db.atEdition (article64.key `amendment) e).toOption
+  let law ← (query a `amendment.constitution).toOption
+  let relay ← (law.cursor.resolve `constitutionalSupremacy.constitutionTerm).toOption
+  let source ← (relay.origin.resolve `constitutionStatus.constitutionTerm).toOption
+  let first ← (db.atEdition (Preamble.Paragraph13.preamble.key `constitutionStatus) e).toOption
+  let term ← (first.term `constitutionStatus.constitutionTerm).toOption
+  guard (source.targetKey == Preamble.Paragraph13.preamble.key `constitutionStatus &&
+    source.target.record.site == first.record.site && source.origin.id == term.origin.id &&
+    source.target.ref == a.ref && source.origin.spelling == "宪法" &&
+    law.cursor.objectId.toOption == some ⟨"cn.constitution.art5.constitution"⟩)
+  let o ← (db.atEdition (GeneralPrinciple.article2.key `popularSovereignty) e).toOption
+  let state ← (query o `popularSovereignty.state).toOption
+  let relay ← (state.cursor.resolve `stateNature.prcTerm).toOption
+  let source ← (relay.origin.resolve `paragraph5sentence1_1982.prcTerm).toOption
+  let first ← (db.atEdition (Preamble.Paragraph05.preamble.key `paragraph5sentence1_1982) e).toOption
+  let term ← (first.term `paragraph5sentence1_1982.prcTerm).toOption
+  return source.targetKey == Preamble.Paragraph05.preamble.key `paragraph5sentence1_1982 &&
+    source.target.record.site == first.record.site && source.origin.id == term.origin.id &&
+    source.target.ref == o.ref && source.origin.spelling == "中华人民共和国" &&
+    state.cursor.objectId.toOption == some ⟨"cn-prc"⟩).getD false
+
+#guard exactFirstSources
 private def checkSource : Bool :=
   (checkedSites [article64] article64 (fun site index =>
     (childSpellings index).any fun q =>

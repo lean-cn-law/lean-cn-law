@@ -197,6 +197,8 @@ private def terms79 (e : Edition) : Option Bool := do
   let op ← loc s `term.equality
   let frame ← op.parent?
   let comparisons ← frame.measureComparisons.toOption
+  let country ← loc s `term.tenureCountry
+  let scope : Option ObjectRef := some (.object prc79)
   let congress ← (db.atEdition (CongressTerm.article60.key `termLength) e).toOption
   let origin ← loc congress `termLength.tenure
   let lhs ← loc s `term.termDuration
@@ -206,14 +208,23 @@ private def terms79 (e : Edition) : Option Bool := do
   guard (lhs.id != rhs.id && l.targetKey == r.targetKey && l.origin.id == r.origin.id &&
     l.origin.id == origin.id && comparisons.map (·.owner) == people79 &&
     frame.measureComparison.toOption.isNone &&
+    idAt country == some prc79 &&
     comparisons.all (fun c => c.referenceOwner == npc79 && c.source == congress.record.site &&
+      c.ownerScope == some ⟨country.id,.object prc79⟩ && c.referenceScope.isNone &&
+      c.comparisonSite == s.record.site && c.comparisonOccurrence == frame.id &&
       c.origin == origin.id && c.magnitude == 5 && c.scale == .calendarYear && c.operation == .eq &&
       c.operation.test 5 5 && !c.operation.test 4 5 && !c.operation.test 6 5 &&
-      c.evaluate c.owner 5 .calendarYear == some true && c.evaluate other79 5 .calendarYear == none))
+      c.evaluateFor c.owner scope npc79 none 5 .calendarYear == some true &&
+      c.evaluateFor other79 scope npc79 none 5 .calendarYear == none &&
+      c.evaluate c.owner 5 .calendarYear == none &&
+      c.evaluateFor c.owner (some (.object other79)) npc79 none 5 .calendarYear == none &&
+      c.evaluateFor c.owner scope other79 none 5 .calendarYear == none))
   if e == .amended2018 then return (loc s `term.exceed).isNone
   let exceed ← loc s `term.exceed
   let limit ← (← exceed.parent?).memberBound.toOption
-  return limit.participants == people79 && limit.limit.amount == 2 && limit.limit.scale == .count &&
+  return limit.participants == people79 &&
+    limit.members.all (fun member => member.owner == some ⟨country.id,.object prc79⟩) &&
+    limit.limit.amount == 2 && limit.limit.scale == .count &&
     limit.kind == .prohibition && !limit.op.test 2 2 && limit.op.test 3 2 &&
     Tests.TenureEvidence.samples limit [other79]
 

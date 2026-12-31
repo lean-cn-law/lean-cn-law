@@ -86,14 +86,23 @@ def check (articles : List (Article Edition Label Bindings)) (article : Article 
 
 def samples {db : Registry Edition} {key : ProvisionId} {s : Selected db key}
     (limit : MemberBound s) (excluded : List ObjectId) : Bool := Id.run do
-  for office in limit.participants do
-    let some need := limit.demand office "test.term" | return false
+  for member in limit.members do
+    let office := member.office
+    let owner := member.owner.map (·.identity)
+    let some need := limit.demandFor office owner "test.term" | return false
     let basis : Quantitative.Basis := ⟨office.key,"consecutive-terms"⟩
     let sample : Quantitative.QuantitySample := ⟨3,.count,basis,"test.term"⟩
     let facts := [(need,basis)]
-    let test := limit.evaluate office "test.term"
+    let test := limit.evaluateFor office owner "test.term"
     if !(decide (need.site = s.record.site) && need.occurrence == limit.frame.id && need.participant == office &&
-      need.predicate == limit.predicate && need.modifier == limit.modifier &&
+      need.predicate == limit.predicate && need.modifier == limit.modifier && need.owner == member.owner &&
+      (if owner.isSome then
+        (limit.demand office "test.term").isNone && (limit.evaluate office "test.term" sample facts).isNone
+      else limit.demand office "test.term" == some need && limit.evaluate office "test.term" sample facts == some .established) &&
+      (limit.evaluateFor office (some (.object ⟨"test.wrong.owner"⟩)) "test.term" sample facts).isNone &&
+      (if let some actual := need.owner then
+        test sample [({need with owner := some {actual with occurrence := actual.occurrence + 1}},basis)] == some .undetermined
+      else true) &&
       test sample facts == some .established && test {sample with amount := 2} facts == some .negated &&
       test {sample with amount := 0} facts == some .negated &&
       test sample [] == some .undetermined && test {sample with unit := .calendarYear} facts == some .undetermined &&
@@ -104,7 +113,9 @@ def samples {db : Registry Edition} {key : ProvisionId} {s : Selected db key}
       test sample [({need with modifier := ⟨"nonconsecutive"⟩},basis)] == some .undetermined &&
       test sample [({need with caseKey := "other.case"},basis)] == some .undetermined &&
       test sample [(need,basis),(need,basis)] == some .undetermined &&
-      (excluded.all fun outsider => (limit.evaluate outsider "test.term" sample facts).isNone) &&
+      (excluded.all fun outsider => (limit.evaluateFor outsider owner "test.term" sample facts).isNone &&
+        (limit.evaluate outsider "test.term" sample facts).isNone) &&
+      (limit.evaluateFor ⟨"other.office"⟩ owner "test.term" sample facts).isNone &&
       (limit.evaluate ⟨"other.office"⟩ "test.term" sample facts).isNone) then return false
   return true
 
