@@ -30,10 +30,10 @@ private def articlePreparedWindows : PreparedInput := ⟨⟨"fixture"⟩⟩
 
 formalized_article demo retained_from false where
   | S claim source 1 "1"
-    | NOUN "甲" .nsubj
+    | NOUN "甲" .nsubj => model registeredLaw : LawSource.LawIdentity := (.registered "fixture.referenced")
     | VERB
       | VERB "做" => model duty : NKind := .duty => { explanation := "合成义务" }
-      | NOUN "乙" .obj
+      | NOUN "乙" .obj => model pendingLaw : LawSource.LawIdentity := (.pending "fixture.referenced" "Hypothetical instrument")
     | PUNCT "。"
 
 private def reference (e : Bool) : Edition.Reference := ⟨"fixture",if e then "new" else "old"⟩
@@ -102,6 +102,15 @@ private def checks : Bool := Id.run do
       !(PacketDomain.prepare "fixture" articleOrdinals (fun _ => none)).isOk do
     return false
   let input := encode packet
+  -- The same spelling is not authority to change the typed variant.
+  -- Malformed JSON constructors/fields must fail actual packet decoding.
+  let wrongTag := input.replace "\"registered\"" "\"unrecognized-law-identity\""
+  let missingField := input.replace "\"registered\"" "\"pending\""
+  let wrongValue := input.replace "\"fixture.referenced\"" "12345"
+  unless wrongTag != input && missingField != input && wrongValue != input &&
+      !(decode (64*1024*1024) wrongTag).isOk &&
+      !(decode (64*1024*1024) missingField).isOk &&
+      !(decode (64*1024*1024) wrongValue).isOk do return false
   let typed := withReadings packet roster
   unless typed != packet do return false
   let typedInput := encode typed
@@ -122,6 +131,16 @@ private def checks : Bool := Id.run do
     (fun id e => if id == key then some (pin e) else none) articles | return false
   for edition in [false,true] do
     let .ok selected := select db key (.unique edition (reference edition)) | return false
+    let .ok named := query selected `claim.registeredLaw | return false
+    let .ok pending := query selected `claim.pendingLaw | return false
+    let .ok namedValue := named.cursor.bound | return false
+    let .ok pendingValue := pending.cursor.bound | return false
+    unless named.id != pending.id &&
+        namedValue.meaning == some (.lawIdentity (.registered "fixture.referenced")) &&
+        pendingValue.meaning == some (.lawIdentity (.pending "fixture.referenced" "Hypothetical instrument")) &&
+        namedValue.meaning != pendingValue.meaning &&
+        namedValue.identity.isNone && namedValue.referent.isNone &&
+        pendingValue.identity.isNone && pendingValue.referent.isNone do return false
     let mut words := []
     for i in [:selected.record.tree.index.nodes.size] do
       let some c := Cursor.at? selected i | return false
