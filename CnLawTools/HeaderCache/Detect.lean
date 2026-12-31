@@ -14,10 +14,8 @@ def detect : CommandElabM Unit := do
   for file in paths do
     try
       let raw ← IO.FS.readFile file
-      let (hdr,_,_) ← Parser.parseHeader (Parser.mkInputContext raw file)
-      let imports := Lean.Elab.HeaderSyntax.imports hdr
-      if let some offset ← CnLaw.Syntax.Static.Direct.discoverCommand env imports file raw then
-        selected := selected.push (Json.mkObj [("path",toJson file),("imports",toJson imports),("headerBytes",toJson offset)])
+      if let some actual ← CnLaw.Syntax.Static.Direct.discoverFile env file raw then
+        selected := selected.push (Json.mkObj [("path",toJson file),("imports",toJson actual.imports),("headerBytes",toJson actual.headerBytes)])
     catch _ => pure ()
   for row in selected[:1] do
     let path ← match row.getObjValAs? String "path" with | .ok p => pure p | .error e => throwError e

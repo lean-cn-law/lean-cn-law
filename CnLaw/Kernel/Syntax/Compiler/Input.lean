@@ -84,19 +84,35 @@ def readCommand (env : Environment) (plan : FilePlan) (s : String) : IO Lean.Syn
   | .ok a => return a
   | .error e => throw <| IO.userError s!"{plan.path}: {e}"
 
+/-- A discovery receipt carries the actual parsed import roster and byte
+boundary together. It is not a source or artifact certificate. -/
+structure DiscoveredHeader where
+  imports : Array Import
+  headerBytes : Nat
+
+private def discoverHeader (env : Environment) (expected : Option (Array Import))
+    (path s : String) : IO (Option DiscoveredHeader) := do
+  let input := Parser.mkInputContext s path
+  let (header,ps,msgs) ← Parser.parseHeader input
+  let imports := Lean.Elab.HeaderSyntax.imports header
+  if msgs.hasErrors || Lean.Elab.HeaderSyntax.isModule header ||
+      !(expected.all (· == imports)) then return none
+  unless imports.any (fun dep => dep.module == `CnLaw.Kernel.Syntax.Article) do return none
+  match parseFile env none input ps msgs with
+  | .ok _ => return some ⟨imports,ps.pos.byteIdx⟩
+  | .error _ => return none
+
 /-- Automatic eligibility for the official header-cache optimization only.
 The caller still runs full formal Lean compilation, source and proof audits.
 A missing/unsupported command always takes the ordinary compiler path. -/
 def discoverCommand (env : Environment) (imports : Array Import) (path s : String) :
     IO (Option Nat) := do
-  let input := Parser.mkInputContext s path
-  let (header,ps,msgs) ← Parser.parseHeader input
-  if msgs.hasErrors || Lean.Elab.HeaderSyntax.isModule header ||
-      Lean.Elab.HeaderSyntax.imports header != imports then return none
-  unless imports.any (fun dep => dep.module == `CnLaw.Kernel.Syntax.Article) do return none
-  match parseFile env none input ps msgs with
-  | .ok _ => return some ps.pos.byteIdx
-  | .error _ => return none
+  return (← discoverHeader env (some imports) path s).map (·.headerBytes)
+
+/-- Where the host needs to discover the import roster itself, read the exact
+same header once instead of parsing identical source bytes a second time. -/
+def discoverFile (env : Environment) (path s : String) : IO (Option DiscoveredHeader) :=
+  discoverHeader env none path s
 
 /-- Structural closure only. Authority, active edition, identity and ambiguity
 must still be checked by the selected registry or the full history audit. -/

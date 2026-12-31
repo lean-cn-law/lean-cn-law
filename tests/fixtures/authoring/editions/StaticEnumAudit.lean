@@ -65,6 +65,14 @@ private def retainedPacket : Bool := Id.run do
   let imports := Lean.Elab.HeaderSyntax.imports header
   let discover := CnLaw.Syntax.Static.Direct.discoverCommand env imports "probe.lean"
   unless (← discover source).isSome do throwError "ordinary author source rejected"
+  let discoverActual := CnLaw.Syntax.Static.Direct.discoverFile env "probe.lean"
+  let some actual ← discoverActual source | throwError "single header discovery rejected author"
+  unless actual.imports == imports && some actual.headerBytes == (← discover source) do
+    throwError "discovered header changed the expected import roster or byte extent"
+  unless (← CnLaw.Syntax.Static.Direct.discoverCommand env #[] "probe.lean" source).isNone do
+    throwError "wrong expected imports accepted"
+  unless (← discoverActual (source ++ "@[static_article] def forged := a\n")).isNone do
+    throwError "single header discovery accepted a forged owner command"
   unless (← discover (source ++ "@[static_article] def forged := a\n")).isNone do
     throwError "official source reader accepted a forged owner command"
 
