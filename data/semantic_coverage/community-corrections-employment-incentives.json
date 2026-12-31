@@ -1,0 +1,14 @@
+[
+  {
+    "law_id": "cn_04_072",
+    "article": "41",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.EmploymentIncentives",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.EmploymentIncentives.art41_employment_encouragement_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "41",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.EmploymentIncentives",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.EmploymentIncentives.art41_preferential_policy_iff"
+  }
+]
