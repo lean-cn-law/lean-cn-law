@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_03_022",
+    "article": "1",
+    "module": "CnLaw.Semantics.Procedural.ForeignRelated.Purpose",
+    "theorem": "CnLaw.Semantics.Procedural.ForeignRelated.Purpose.art1_purpose_iff"
+  }
+]
