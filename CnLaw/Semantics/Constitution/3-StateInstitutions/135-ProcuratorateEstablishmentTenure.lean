@@ -32,7 +32,8 @@ formalized_article article135
     | S as tenureFrames
       | S
         | NOUN .nsubj
-          | NOUN .nmod as tenureOffice
+          | NOUN .nmod
+            , { syntaxRef := some `tenureOffice }
             | PROPN "最高人民检察院" .nmod => use_term procuratorateEstablishment.supremeTerm as institution
             | NOUN "检察长" => model office := powers.procuratorGeneralOffice
           | DET "每届" .det => model everyOfficeTerm := termLength.eachTerm
@@ -133,77 +134,113 @@ private def actualBindings : Option Bool := do
 #guard actualBindings == some true
 -- Same actual supreme office, independent duration and consecutive-term
 -- count; no implied local office limit and no same-date tenure requirement.
-private def tenureControl : Option Bool := do
-  let db ← (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.registryFor [article1,article2,article3,CongressStatus.article57,
-    CongressTerm.article60,StateInstitution.article62,StateCouncilTerm.article87,LocalPersonnel.article101,
-    RuleOfLaw.article5,CourtNature.article128,PublicTrialDefense.article130,article135]).toOption
+private def diagnosticResult {α : Type u} (name : String) (result : Except Failure α) : Except String α :=
+  match result with
+  | .ok value => .ok value
+  | .error failure => .error (name ++ ": " ++ reprStr failure)
+
+private def diagnosticOption {α : Type u} (name : String) (result : Option α) : Except String α :=
+  match result with
+  | some value => .ok value
+  | none => .error (name ++ ": none")
+
+private def tenureControlAt (e : Edition) : Except String Bool := do
+  let db ← diagnosticResult "db" ((CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.registryFor [article1,article2,article3,CongressStatus.article57, CongressTerm.article60,StateInstitution.article62,StateCouncilTerm.article87,LocalPersonnel.article101, RuleOfLaw.article5,CourtNature.article128,PublicTrialDefense.article130,article135]))
   let office : ObjectId := ⟨"cn.office.procuratorGeneral"⟩
   let institution : ObjectId := ⟨"cn-spp"⟩
   let reference : ObjectId := ⟨"cn-npc"⟩
   let owner : Option ObjectRef := some (.object institution)
   let outsider : ObjectId := ⟨"cn.office.courtPresident"⟩
+  let selected ← diagnosticResult "selected" ((db.atEdition (article135.key `procuratorateTenure) e))
+  let equality ← diagnosticResult "equality" ((query selected `procuratorateTenure.equality))
+  let frame ← diagnosticOption "frame" (equality.cursor.parent?)
+  let comparison ← diagnosticResult "comparison" (frame.measureComparison)
+  let operands ← diagnosticResult "operands" frame.comparisonOperands
+  let endpoint ← diagnosticResult "tenureOffice endpoint" (selected.syntaxEndpoint `tenureOffice true)
+  unless endpoint.id == operands.leftOwner.id do throw "tenureOffice does not identify actual comparison owner"
+  unless (selected.syntaxEndpoint `missingTenureOffice true).toOption.isNone do throw "missing endpoint unexpectedly resolved"
+  let congress ← diagnosticResult "congress" ((db.atEdition (CongressTerm.article60.key `termLength) e))
+  let origin ← diagnosticResult "origin" ((query congress `termLength.tenure))
+  unless (comparison.owner == office) do throw "check 1: comparison.owner == office"
+  unless (comparison.referenceOwner == ⟨"cn-npc"⟩) do throw "check 2: comparison.referenceOwner == ⟨\"cn-npc\"⟩"
+  unless (comparison.magnitude == 5) do throw "check 3: comparison.magnitude == 5"
+  unless (comparison.scale == .calendarYear) do throw "check 4: comparison.scale == .calendarYear"
+  unless (comparison.operation == .eq) do throw "check 5: comparison.operation == .eq"
+  unless (comparison.source == congress.record.site) do throw "check 6: comparison.source == congress.record.site"
+  unless (comparison.origin == origin.id) do throw "check 7: comparison.origin == origin.id"
+  unless (comparison.ownerScope.map (·.identity) == owner) do throw "check 8: comparison.ownerScope.map (·.identity) == owner"
+  unless (comparison.referenceScope.isNone) do throw "check 9: comparison.referenceScope.isNone"
+  unless (comparison.comparisonSite == selected.record.site) do throw "check 10: comparison.comparisonSite == selected.record.site"
+  unless (comparison.comparisonOccurrence == frame.id) do throw "check 11: comparison.comparisonOccurrence == frame.id"
+  unless (comparison.evaluateFor office owner reference none 5 .calendarYear == some true) do throw "check 12: comparison.evaluateFor office owner reference none 5 .calendarYear == some true"
+  unless (comparison.evaluateFor office owner reference none 4 .calendarYear == some false) do throw "check 13: comparison.evaluateFor office owner reference none 4 .calendarYear == some false"
+  unless (comparison.evaluateFor office owner reference none 6 .calendarYear == some false) do throw "check 14: comparison.evaluateFor office owner reference none 6 .calendarYear == some false"
+  unless ((comparison.evaluateFor outsider owner reference none 5 .calendarYear).isNone) do throw "check 15: (comparison.evaluateFor outsider owner reference none 5 .calendarYear).isNone"
+  unless ((comparison.evaluateFor office owner ⟨"cn-npcsc"⟩ none 5 .calendarYear).isNone) do throw "check 16: (comparison.evaluateFor office owner ⟨\"cn-npcsc\"⟩ none 5 .calendarYear).isNone"
+  unless ((comparison.evaluateFor office owner reference none 5 .count).isNone) do throw "check 17: (comparison.evaluateFor office owner reference none 5 .count).isNone"
+  unless ((comparison.evaluate office 5 .calendarYear).isNone) do throw "check 18: (comparison.evaluate office 5 .calendarYear).isNone"
+  let exceed ← diagnosticResult "exceed" ((query selected `procuratorateTenure.exceed))
+  let parent ← diagnosticOption "bound.parent" exceed.cursor.parent?
+  let endpointDiagnostic := reprStr ((selected.syntaxEndpoint `tenureOffice true).map (·.id))
+  let bound ← diagnosticResult ("bound; control endpoint=" ++ endpointDiagnostic) (parent.memberBound)
+  unless (bound.participants == [office]) do throw "check 19: bound.participants == [office]"
+  unless (bound.members.all (fun member => member.owner.map (·.identity) == owner)) do throw "check 20: bound.members.all (fun member => member.owner.map (·.identity) == owner)"
+  unless (bound.limit.amount == 2) do throw "check 21: bound.limit.amount == 2"
+  unless (bound.limit.scale == .count) do throw "check 22: bound.limit.scale == .count"
+  unless (bound.kind == .prohibition) do throw "check 23: bound.kind == .prohibition"
+  unless (!bound.op.test 2 2) do throw "check 24: !bound.op.test 2 2"
+  unless (bound.op.test 3 2) do throw "check 25: bound.op.test 3 2"
+  unless (Tests.TenureEvidence.samples bound [outsider,⟨"fixture.localOffice"⟩]) do throw "check 26: Tests.TenureEvidence.samples bound [outsider,⟨\"fixture.localOffice\"⟩]"
+  let establishment ← diagnosticResult "establishment" ((db.atEdition (article135.key `procuratorateEstablishment) e))
+  let extent ← diagnosticResult "extent" ((query establishment `procuratorateEstablishment.openExtent))
+  unless (extent.cursor.binding.bind (·.meaning) == some (.enumerationExtent .nonExhaustive)) do throw "check 27: extent.cursor.binding.bind (·.meaning) == some (.enumerationExtent .nonExhaustive)"
+  if e == .amended2018 then
+    -- The actual local office has the SAME identity, not a made-up outsider.
+    let localArticle ← diagnosticResult "localArticle" ((db.atEdition (LocalPersonnel.article101.key `localOfficers) e))
+    let localOffice ← diagnosticResult "localOffice" ((query localArticle `localOfficers.procuratorGeneralOffice))
+    let localOrg ← diagnosticResult "localOrg" ((query localArticle `localOfficers.procuratorate))
+    let localRef ← diagnosticResult "localRef" (localOrg.cursor.objectReference)
+    unless (localOffice.cursor.identity == some office) do throw "check 28: localOffice.cursor.identity == some office"
+    unless (some localRef != owner) do throw "check 29: some localRef != owner"
+    unless ((comparison.evaluateFor office (some localRef) reference none 5 .calendarYear).isNone) do throw "check 30: (comparison.evaluateFor office (some localRef) reference none 5 .calendarYear).isNone"
+    unless ((bound.demandFor office (some localRef) "same.case").isNone) do throw "check 31: (bound.demandFor office (some localRef) \"same.case\").isNone"
+    -- The same printed number in another edition is an unrelated source.
+    let historical ← diagnosticResult "historical" ((db.atEdition (article135.key `procuratorateTenure) .amended2004))
+    let cross ← diagnosticResult "cross" ((db.atEdition (PublicTrialDefense.article130.key `publicTrial) .amended2018))
+    unless (historical.record.site.source.provision.article == .ordinary 130) do throw "check 32: historical.record.site.source.provision.article == .ordinary 130"
+    unless (cross.record.site.source.provision.article == .ordinary 130) do throw "check 33: cross.record.site.source.provision.article == .ordinary 130"
+    unless (selected.record.site.source.provision.article == .ordinary 135) do throw "check 34: selected.record.site.source.provision.article == .ordinary 135"
+    unless (historical.record.site != cross.record.site) do throw "check 35: historical.record.site != cross.record.site"
+    unless (selected.record.site != historical.record.site) do throw "check 36: selected.record.site != historical.record.site"
+    unless (articlePreparedWindows.referenceInForceAt historical.ref 20040314) do throw "check 37: articlePreparedWindows.referenceInForceAt historical.ref 20040314"
+    unless (!articlePreparedWindows.referenceInForceAt historical.ref 20180311) do throw "check 38: !articlePreparedWindows.referenceInForceAt historical.ref 20180311"
+    unless (articlePreparedWindows.referenceInForceAt selected.ref 20180311) do throw "check 39: articlePreparedWindows.referenceInForceAt selected.ref 20180311"
+    unless (historical.active ((articlePreparedWindows.windowIndex article135.domain.editions).selectionAtLegalDay 20040314)) do throw "check 40: historical.active ((articlePreparedWindows.windowIndex article135.domain.editions).selectionAtLegalDay 20040314)"
+    unless (!historical.active ((articlePreparedWindows.windowIndex article135.domain.editions).selectionAtLegalDay 20180311)) do throw "check 41: !historical.active ((articlePreparedWindows.windowIndex article135.domain.editions).selectionAtLegalDay 20180311)"
+    unless (selected.active ((articlePreparedWindows.windowIndex article135.domain.editions).selectionAtLegalDay 20180311)) do throw "check 42: selected.active ((articlePreparedWindows.windowIndex article135.domain.editions).selectionAtLegalDay 20180311)"
+    let historicalExceed ← diagnosticResult "historicalExceed" ((query historical `procuratorateTenure.exceed))
+    let parent ← diagnosticOption "historicalBound.parent" historicalExceed.cursor.parent?
+    let historicalBound ← diagnosticResult "historicalBound" (parent.memberBound)
+    let oldKey ← diagnosticOption "oldKey" (historicalBound.demandFor office owner "same.case")
+    let newKey ← diagnosticOption "newKey" (bound.demandFor office owner "same.case")
+    let basis : Quantitative.Basis := ⟨office.key,"consecutive-terms"⟩
+    let sample : Quantitative.QuantitySample := ⟨3,.count,basis,"same.case"⟩
+    unless (oldKey.site == historical.record.site) do throw "check 43: oldKey.site == historical.record.site"
+    unless (newKey.site == selected.record.site) do throw "check 44: newKey.site == selected.record.site"
+    unless (oldKey != newKey) do throw "check 45: oldKey != newKey"
+    unless (newKey.site != cross.record.site) do throw "check 46: newKey.site != cross.record.site"
+    unless (bound.evaluateFor office owner "same.case" sample [(oldKey,basis)] == some .undetermined) do throw "check 47: bound.evaluateFor office owner \"same.case\" sample [(oldKey,basis)] == some .undetermined"
+    unless (bound.evaluateFor office owner "same.case" sample [(newKey,basis)] == some .established) do throw "check 48: bound.evaluateFor office owner \"same.case\" sample [(newKey,basis)] == some .established"
+    unless ((bound.evaluateFor office (some localRef) "same.case" sample [(newKey,basis)]).isNone) do throw "check 49: (bound.evaluateFor office (some localRef) \"same.case\" sample [(newKey,basis)]).isNone"
+  return true
+
+
+#eval supportedEditions.zipIdx.map (fun (e,i) => (i, tenureControlAt e))
+
+private def tenureControl : Option Bool := do
   for e in supportedEditions do
-    let selected ← (db.atEdition (article135.key `procuratorateTenure) e).toOption
-    let equality ← (query selected `procuratorateTenure.equality).toOption
-    let frame ← equality.cursor.parent?
-    let comparison ← frame.measureComparison.toOption
-    let congress ← (db.atEdition (CongressTerm.article60.key `termLength) e).toOption
-    let origin ← (query congress `termLength.tenure).toOption
-    guard (comparison.owner == office && comparison.referenceOwner == ⟨"cn-npc"⟩ &&
-      comparison.magnitude == 5 && comparison.scale == .calendarYear &&
-      comparison.operation == .eq && comparison.source == congress.record.site &&
-      comparison.origin == origin.id &&
-      comparison.ownerScope.map (·.identity) == owner && comparison.referenceScope.isNone &&
-      comparison.comparisonSite == selected.record.site && comparison.comparisonOccurrence == frame.id &&
-      comparison.evaluateFor office owner reference none 5 .calendarYear == some true &&
-      comparison.evaluateFor office owner reference none 4 .calendarYear == some false &&
-      comparison.evaluateFor office owner reference none 6 .calendarYear == some false &&
-      (comparison.evaluateFor outsider owner reference none 5 .calendarYear).isNone &&
-      (comparison.evaluateFor office owner ⟨"cn-npcsc"⟩ none 5 .calendarYear).isNone &&
-      (comparison.evaluateFor office owner reference none 5 .count).isNone &&
-      (comparison.evaluate office 5 .calendarYear).isNone)
-    let exceed ← (query selected `procuratorateTenure.exceed).toOption
-    let bound ← (← exceed.cursor.parent?).memberBound.toOption
-    guard (bound.participants == [office] && bound.members.all (fun member => member.owner.map (·.identity) == owner) &&
-      bound.limit.amount == 2 && bound.limit.scale == .count &&
-      bound.kind == .prohibition && !bound.op.test 2 2 && bound.op.test 3 2 &&
-      Tests.TenureEvidence.samples bound [outsider,⟨"fixture.localOffice"⟩])
-    let establishment ← (db.atEdition (article135.key `procuratorateEstablishment) e).toOption
-    let extent ← (query establishment `procuratorateEstablishment.openExtent).toOption
-    guard (extent.cursor.binding.bind (·.meaning) == some (.enumerationExtent .nonExhaustive))
-    if e == .amended2018 then
-      -- The actual local office has the SAME identity, not a made-up outsider.
-      let localArticle ← (db.atEdition (LocalPersonnel.article101.key `localOfficers) e).toOption
-      let localOffice ← (query localArticle `localOfficers.procuratorGeneralOffice).toOption
-      let localOrg ← (query localArticle `localOfficers.procuratorate).toOption
-      let localRef ← localOrg.cursor.objectReference.toOption
-      guard (localOffice.cursor.identity == some office && some localRef != owner &&
-        (comparison.evaluateFor office (some localRef) reference none 5 .calendarYear).isNone &&
-        (bound.demandFor office (some localRef) "same.case").isNone)
-      -- The same printed number in another edition is an unrelated source.
-      let historical ← (db.atEdition (article135.key `procuratorateTenure) .amended2004).toOption
-      let cross ← (db.atEdition (PublicTrialDefense.article130.key `publicTrial) .amended2018).toOption
-      guard (historical.record.site.source.provision.article == .ordinary 130 &&
-        cross.record.site.source.provision.article == .ordinary 130 &&
-        selected.record.site.source.provision.article == .ordinary 135 &&
-        historical.record.site != cross.record.site && selected.record.site != historical.record.site &&
-        articlePreparedWindows.referenceInForceAt historical.ref 20040314 &&
-        !articlePreparedWindows.referenceInForceAt historical.ref 20180311 &&
-        articlePreparedWindows.referenceInForceAt selected.ref 20180311 &&
-        historical.active ((articlePreparedWindows.windowIndex article135.domain.editions).selectionAtLegalDay 20040314) &&
-        !historical.active ((articlePreparedWindows.windowIndex article135.domain.editions).selectionAtLegalDay 20180311) &&
-        selected.active ((articlePreparedWindows.windowIndex article135.domain.editions).selectionAtLegalDay 20180311))
-      let historicalExceed ← (query historical `procuratorateTenure.exceed).toOption
-      let historicalBound ← (← historicalExceed.cursor.parent?).memberBound.toOption
-      let oldKey ← historicalBound.demandFor office owner "same.case"
-      let newKey ← bound.demandFor office owner "same.case"
-      let basis : Quantitative.Basis := ⟨office.key,"consecutive-terms"⟩
-      let sample : Quantitative.QuantitySample := ⟨3,.count,basis,"same.case"⟩
-      guard (oldKey.site == historical.record.site && newKey.site == selected.record.site &&
-        oldKey != newKey && newKey.site != cross.record.site &&
-        bound.evaluateFor office owner "same.case" sample [(oldKey,basis)] == some .undetermined &&
-        bound.evaluateFor office owner "same.case" sample [(newKey,basis)] == some .established &&
-        (bound.evaluateFor office (some localRef) "same.case" sample [(newKey,basis)]).isNone)
+    let passed ← (tenureControlAt e).toOption
+    guard passed
   return true
 
 #guard tenureControl == some true
