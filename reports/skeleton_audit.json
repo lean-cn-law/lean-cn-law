@@ -2339,6 +2339,24 @@
       "parenthesis_issues": 0
     },
     {
+      "id": "museum_regulation",
+      "title_zh": "博物馆条例",
+      "norm_level": "adminRegulation",
+      "china_law_path": "",
+      "articles": 47,
+      "paragraphs": 69,
+      "items": 25,
+      "open_texture_articles": 10,
+      "open_texture_breakdown": {
+        "publicOrderGoodMorals": 1,
+        "fairnessOrGoodFaith": 1,
+        "reasonableScope": 3,
+        "discretionaryMay": 3,
+        "severityThreshold": 2
+      },
+      "parenthesis_issues": 0
+    },
+    {
       "id": "patent_law",
       "title_zh": "中华人民共和国专利法",
       "norm_level": "nationalLaw",
@@ -2429,15 +2447,15 @@
     }
   ],
   "totals": {
-    "corpora_count": 155,
-    "articles": 6188,
+    "corpora_count": 156,
+    "articles": 6235,
     "unnumbered_sections": 10,
-    "paragraphs": 9375,
-    "items": 3599,
-    "open_texture_articles": 2139,
+    "paragraphs": 9444,
+    "items": 3624,
+    "open_texture_articles": 2149,
     "open_texture_unnumbered_sections": 4,
-    "resolved_refs": 1503,
-    "in_scope_resolved_refs": 1503,
+    "resolved_refs": 1505,
+    "in_scope_resolved_refs": 1505,
     "located_historical_refs": 1,
     "external_refs": 1,
     "unresolved_refs": 1,

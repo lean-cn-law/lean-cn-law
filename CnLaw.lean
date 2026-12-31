@@ -202,6 +202,7 @@ import CnLaw.Kernel.VotingThreshold
 import CnLaw.Generated.AdminRegAudit
 import CnLaw.Generated.AdminVersionRegression
 import CnLaw.Generated.Administrative.AdministrativePenaltyLaw
+import CnLaw.Generated.Administrative.MuseumRegulation
 import CnLaw.Generated.Administrative.PublicInstitutionAbsence
 import CnLaw.Generated.Administrative.PublicInstitutionArticle16
 import CnLaw.Generated.Administrative.PublicInstitutionPersonnel

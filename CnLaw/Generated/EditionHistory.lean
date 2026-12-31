@@ -98,6 +98,7 @@ def editionVersion_medical_leave_regulation : Version := ⟨"medical_leave_regul
 def editionVersion_medical_security_fund_regulation : Version := ⟨"medical_security_fund_regulation", "medical_security_fund_regulation", "ba6b6a94597b3fb5cefd1ecdb13a7ddc8ea9b8e1ff0dae57affd46d3ccec3876", 20210501, none⟩
 def editionVersion_migrant_worker_wage_payment_regulation : Version := ⟨"migrant_worker_wage_payment_regulation", "migrant_worker_wage_payment_regulation", "90a68184ecd110661fad81bbf472e0375eb0f3520f008afd6b16ce46dac734a1", 20200501, none⟩
 def editionVersion_mineral_resources_interp : Version := ⟨"mineral_resources_interp", "mineral_resources_interp", "04a399788b506e07d37b96a09001e407d2556050babe70f0f76820b450695de8", 20260201, none⟩
+def editionVersion_museum_regulation : Version := ⟨"museum_regulation", "museum_regulation", "c6faa500246711b4435b10b291ae72d84f190d11031e6ae7e705ea80516e7ef4", 20150320, none⟩
 def editionVersion_network_data_security_regulation : Version := ⟨"network_data_security_regulation", "network_data_security_regulation", "6ad4c1309f8b533e5c3d26162293d71ca84bdcecabd22080360afcb3bf43b300", 20250101, none⟩
 def editionVersion_occupational_annuity_measures : Version := ⟨"occupational_annuity_measures", "occupational_annuity_measures", "d2e198a14ea17c5bf74330f0e8a9bff44d4925c252830150dda97144391ae5c8", 20141001, none⟩
 def editionVersion_older_unemployed_pension_notice : Version := ⟨"older_unemployed_pension_notice", "older_unemployed_pension_notice", "8754072328bba21e1529825297a93657293f8716ba383daa428b93fca9e085b5", 20250101, some (20400101, .expired)⟩
@@ -257,6 +258,7 @@ def versions : List Version := [
   editionVersion_medical_security_fund_regulation,
   editionVersion_migrant_worker_wage_payment_regulation,
   editionVersion_mineral_resources_interp,
+  editionVersion_museum_regulation,
   editionVersion_network_data_security_regulation,
   editionVersion_occupational_annuity_measures,
   editionVersion_older_unemployed_pension_notice,

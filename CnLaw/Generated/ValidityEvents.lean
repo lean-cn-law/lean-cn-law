@@ -88,6 +88,8 @@ def edition_medical_security_fund_regulation_2021_01_15 : CnLaw.Edition.Referenc
 
 def edition_migrant_worker_wage_payment_regulation_2019_12_30 : CnLaw.Edition.Reference := ⟨"migrant_worker_wage_payment_regulation", "2019-12-30"⟩
 
+def edition_museum_regulation_2015_02_09 : CnLaw.Edition.Reference := ⟨"museum_regulation", "2015-02-09"⟩
+
 def edition_network_data_security_regulation_2024_09_24 : CnLaw.Edition.Reference := ⟨"network_data_security_regulation", "2024-09-24"⟩
 
 def edition_online_consumer_interp1_2022_02_15 : CnLaw.Edition.Reference := ⟨"online_consumer_interp1", "2022-02-15"⟩
@@ -141,6 +143,7 @@ def knownEditions : List CnLaw.Edition.Reference := [
   edition_medical_insurance_law_2026_08_28,
   edition_medical_security_fund_regulation_2021_01_15,
   edition_migrant_worker_wage_payment_regulation_2019_12_30,
+  edition_museum_regulation_2015_02_09,
   edition_network_data_security_regulation_2024_09_24,
   edition_online_consumer_interp1_2022_02_15,
   edition_private_fund_regulation_2023_07_03,
@@ -261,6 +264,9 @@ def review_medical_security_fund_regulation_2021_01_15_50_1 : ReviewedValidity :
 def review_migrant_worker_wage_payment_regulation_2019_12_30_64_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_migrant_worker_wage_payment_regulation_2019_12_30 ⟨64, 0⟩ "1" "本条例自2020年5月1日起施行。"), ⟨[⟨.corpus "migrant_worker_wage_payment_regulation", 20200501, .commencement⟩]⟩, true⟩
 
+def review_museum_regulation_2015_02_09_47_1 : ReviewedValidity :=
+  ⟨(SourceText.inEdition edition_museum_regulation_2015_02_09 ⟨47, 0⟩ "1" "本条例自2015年3月20日起施行。"), ⟨[⟨.corpus "museum_regulation", 20150320, .commencement⟩]⟩, true⟩
+
 def review_network_data_security_regulation_2024_09_24_64_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_network_data_security_regulation_2024_09_24 ⟨64, 0⟩ "1" "本条例自2025年1月1日起施行。"), ⟨[⟨.corpus "network_data_security_regulation", 20250101, .commencement⟩]⟩, true⟩
 
@@ -322,6 +328,7 @@ def reviewed : List ReviewedValidity := [
   review_medical_insurance_law_2026_08_28_56_1,
   review_medical_security_fund_regulation_2021_01_15_50_1,
   review_migrant_worker_wage_payment_regulation_2019_12_30_64_1,
+  review_museum_regulation_2015_02_09_47_1,
   review_network_data_security_regulation_2024_09_24_64_1,
   review_online_consumer_interp1_2022_02_15_20_1,
   review_private_fund_regulation_2023_07_03_62_1,
