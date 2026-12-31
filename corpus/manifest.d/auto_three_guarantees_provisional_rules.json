@@ -1,0 +1,20 @@
+{
+  "id": "auto_three_guarantees_provisional_rules",
+  "department": "CivilCommercial",
+  "local_file": "corpus/auto_three_guarantees_provisional_rules.md",
+  "lawrefbook_path": "",
+  "china_law_path": "",
+  "source_url": "https://www.samr.gov.cn/fgs/zcfg/art/2023/art_9fba188e30944b618bfe670a00e9a1c5.html",
+  "title_zh": "家用汽车产品修理、更换、退货责任规定",
+  "title_en": "Provisional Rules on Repair, Replacement and Return Liability for Household Automobile Products",
+  "norm_level": "departmentalRule",
+  "enacted_date": "2012-12-29",
+  "amended_date": "2012-12-29",
+  "effective_date": "2013-10-01",
+  "expected_start_article": 1,
+  "parent_law_id": null,
+  "sha256": "6919dc3778f45d807bfecbbd61733da0aa2fec01d06194b48f867b7c89dc041c",
+  "bytes": 18440,
+  "lines": 229,
+  "document_number": null
+}
