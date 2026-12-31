@@ -2103,6 +2103,23 @@
       "parenthesis_issues": 0
     },
     {
+      "id": "archives_law_implementation_regulation",
+      "title_zh": "中华人民共和国档案法实施条例",
+      "norm_level": "adminRegulation",
+      "china_law_path": "",
+      "articles": 52,
+      "paragraphs": 89,
+      "items": 49,
+      "open_texture_articles": 15,
+      "open_texture_breakdown": {
+        "discretionaryMay": 12,
+        "reasonableScope": 2,
+        "indeterminateStandard": 1,
+        "severityThreshold": 2
+      },
+      "parenthesis_issues": 0
+    },
+    {
       "id": "auction_law",
       "title_zh": "中华人民共和国拍卖法",
       "norm_level": "nationalLaw",
@@ -2116,6 +2133,55 @@
         "discretionaryMay": 13,
         "reasonableScope": 2,
         "severityThreshold": 1
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "competitive_consultation_measures",
+      "title_zh": "政府采购竞争性磋商采购方式管理暂行办法",
+      "norm_level": "normativeDocument",
+      "china_law_path": "",
+      "articles": 38,
+      "paragraphs": 68,
+      "items": 30,
+      "open_texture_articles": 17,
+      "open_texture_breakdown": {
+        "publicOrderGoodMorals": 1,
+        "discretionaryMay": 14,
+        "indeterminateStandard": 2,
+        "reasonableScope": 3
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "detention_center_regulation",
+      "title_zh": "拘留所条例",
+      "norm_level": "adminRegulation",
+      "china_law_path": "",
+      "articles": 35,
+      "paragraphs": 50,
+      "items": 13,
+      "open_texture_articles": 8,
+      "open_texture_breakdown": {
+        "severityThreshold": 2,
+        "reasonableScope": 5,
+        "publicOrderGoodMorals": 1,
+        "discretionaryMay": 2
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "earthquake_forecast_administration_regulation",
+      "title_zh": "地震预报管理条例",
+      "norm_level": "adminRegulation",
+      "china_law_path": "",
+      "articles": 24,
+      "paragraphs": 31,
+      "items": 11,
+      "open_texture_articles": 6,
+      "open_texture_breakdown": {
+        "discretionaryMay": 5,
+        "reasonableScope": 1
       },
       "parenthesis_issues": 0
     },
@@ -2137,6 +2203,39 @@
       "parenthesis_issues": 0
     },
     {
+      "id": "gov_procurement_non_tender_measures",
+      "title_zh": "政府采购非招标采购方式管理办法",
+      "norm_level": "departmentalRule",
+      "china_law_path": "",
+      "articles": 62,
+      "paragraphs": 95,
+      "items": 86,
+      "open_texture_articles": 25,
+      "open_texture_breakdown": {
+        "publicOrderGoodMorals": 1,
+        "discretionaryMay": 17,
+        "indeterminateStandard": 2,
+        "reasonableScope": 5,
+        "severityThreshold": 4
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "government_procurement_agency_measures",
+      "title_zh": "政府采购代理机构管理暂行办法",
+      "norm_level": "normativeDocument",
+      "china_law_path": "",
+      "articles": 27,
+      "paragraphs": 35,
+      "items": 20,
+      "open_texture_articles": 7,
+      "open_texture_breakdown": {
+        "reasonableScope": 4,
+        "discretionaryMay": 5
+      },
+      "parenthesis_issues": 0
+    },
+    {
       "id": "government_procurement_bidding_measures",
       "title_zh": "政府采购货物和服务招标投标管理办法",
       "norm_level": "departmentalRule",
@@ -2152,6 +2251,90 @@
         "fairnessOrGoodFaith": 4,
         "indeterminateStandard": 2,
         "severityThreshold": 3
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "government_procurement_expert_measures",
+      "title_zh": "政府采购评审专家管理办法",
+      "norm_level": "normativeDocument",
+      "china_law_path": "",
+      "articles": 36,
+      "paragraphs": 36,
+      "items": 25,
+      "open_texture_articles": 11,
+      "open_texture_breakdown": {
+        "discretionaryMay": 5,
+        "reasonableScope": 5,
+        "publicOrderGoodMorals": 1,
+        "indeterminateStandard": 2,
+        "fairnessOrGoodFaith": 1
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "government_procurement_framework_measures",
+      "title_zh": "政府采购框架协议采购方式管理暂行办法",
+      "norm_level": "departmentalRule",
+      "china_law_path": "",
+      "articles": 52,
+      "paragraphs": 93,
+      "items": 84,
+      "open_texture_articles": 17,
+      "open_texture_breakdown": {
+        "indeterminateStandard": 2,
+        "discretionaryMay": 13,
+        "reasonableScope": 2,
+        "severityThreshold": 1
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "government_procurement_info_release_measures",
+      "title_zh": "政府采购信息发布管理办法",
+      "norm_level": "departmentalRule",
+      "china_law_path": "",
+      "articles": 21,
+      "paragraphs": 27,
+      "items": 0,
+      "open_texture_articles": 4,
+      "open_texture_breakdown": {
+        "discretionaryMay": 2,
+        "reasonableScope": 2
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "government_procurement_innovation_measures",
+      "title_zh": "政府采购合作创新采购方式管理暂行办法",
+      "norm_level": "normativeDocument",
+      "china_law_path": "",
+      "articles": 42,
+      "paragraphs": 77,
+      "items": 69,
+      "open_texture_articles": 19,
+      "open_texture_breakdown": {
+        "indeterminateStandard": 1,
+        "discretionaryMay": 16,
+        "reasonableScope": 5,
+        "publicOrderGoodMorals": 1
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "government_procurement_query_complaint_measures",
+      "title_zh": "政府采购质疑和投诉办法",
+      "norm_level": "departmentalRule",
+      "china_law_path": "",
+      "articles": 45,
+      "paragraphs": 67,
+      "items": 51,
+      "open_texture_articles": 16,
+      "open_texture_breakdown": {
+        "fairnessOrGoodFaith": 2,
+        "discretionaryMay": 10,
+        "reasonableScope": 4,
+        "severityThreshold": 1
       },
       "parenthesis_issues": 0
     },
@@ -2205,6 +2388,40 @@
       "parenthesis_issues": 0
     },
     {
+      "id": "meteorological_facilities_protection_regulation",
+      "title_zh": "气象设施和气象探测环境保护条例",
+      "norm_level": "adminRegulation",
+      "china_law_path": "",
+      "articles": 26,
+      "paragraphs": 40,
+      "items": 24,
+      "open_texture_articles": 5,
+      "open_texture_breakdown": {
+        "reasonableScope": 3,
+        "discretionaryMay": 2,
+        "severityThreshold": 1
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "museum_regulation",
+      "title_zh": "博物馆条例",
+      "norm_level": "adminRegulation",
+      "china_law_path": "",
+      "articles": 47,
+      "paragraphs": 69,
+      "items": 25,
+      "open_texture_articles": 10,
+      "open_texture_breakdown": {
+        "publicOrderGoodMorals": 1,
+        "fairnessOrGoodFaith": 1,
+        "reasonableScope": 3,
+        "discretionaryMay": 3,
+        "severityThreshold": 2
+      },
+      "parenthesis_issues": 0
+    },
+    {
       "id": "patent_law",
       "title_zh": "中华人民共和国专利法",
       "norm_level": "nationalLaw",
@@ -2224,6 +2441,22 @@
       "parenthesis_issues": 0
     },
     {
+      "id": "police_weapons_regulation",
+      "title_zh": "中华人民共和国人民警察使用警械和武器条例",
+      "norm_level": "adminRegulation",
+      "china_law_path": "",
+      "articles": 17,
+      "paragraphs": 23,
+      "items": 30,
+      "open_texture_articles": 6,
+      "open_texture_breakdown": {
+        "reasonableScope": 2,
+        "discretionaryMay": 4,
+        "indeterminateStandard": 3
+      },
+      "parenthesis_issues": 0
+    },
+    {
       "id": "private_fund_interim_measures",
       "title_zh": "私募投资基金监督管理暂行办法",
       "norm_level": "departmentalRule",
@@ -2238,6 +2471,36 @@
         "reasonableScope": 5,
         "discretionaryMay": 3,
         "severityThreshold": 1
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "public_security_supervision_regulation",
+      "title_zh": "公安机关督察条例",
+      "norm_level": "adminRegulation",
+      "china_law_path": "",
+      "articles": 18,
+      "paragraphs": 29,
+      "items": 17,
+      "open_texture_articles": 7,
+      "open_texture_breakdown": {
+        "discretionaryMay": 6,
+        "reasonableScope": 2,
+        "severityThreshold": 1
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "returned_overseas_chinese_rights_implementation_measures",
+      "title_zh": "中华人民共和国归侨侨眷权益保护法实施办法",
+      "norm_level": "adminRegulation",
+      "china_law_path": "",
+      "articles": 30,
+      "paragraphs": 47,
+      "items": 0,
+      "open_texture_articles": 5,
+      "open_texture_breakdown": {
+        "discretionaryMay": 5
       },
       "parenthesis_issues": 0
     },
@@ -2276,6 +2539,39 @@
       "parenthesis_issues": 0
     },
     {
+      "id": "state_secrets_implementation_regulation",
+      "title_zh": "中华人民共和国保守国家秘密法实施条例",
+      "norm_level": "adminRegulation",
+      "china_law_path": "",
+      "articles": 74,
+      "paragraphs": 125,
+      "items": 87,
+      "open_texture_articles": 29,
+      "open_texture_breakdown": {
+        "discretionaryMay": 11,
+        "reasonableScope": 18,
+        "indeterminateStandard": 1,
+        "severityThreshold": 4
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "surveying_results_administration_regulation",
+      "title_zh": "中华人民共和国测绘成果管理条例",
+      "norm_level": "adminRegulation",
+      "china_law_path": "",
+      "articles": 32,
+      "paragraphs": 46,
+      "items": 21,
+      "open_texture_articles": 3,
+      "open_texture_breakdown": {
+        "discretionaryMay": 2,
+        "publicOrderGoodMorals": 1,
+        "reasonableScope": 1
+      },
+      "parenthesis_issues": 0
+    },
+    {
       "id": "tender_bidding_law",
       "title_zh": "中华人民共和国招标投标法",
       "norm_level": "nationalLaw",
@@ -2295,18 +2591,18 @@
     }
   ],
   "totals": {
-    "corpora_count": 147,
-    "articles": 5865,
+    "corpora_count": 165,
+    "articles": 6543,
     "unnumbered_sections": 10,
-    "paragraphs": 8877,
-    "items": 3234,
-    "open_texture_articles": 2023,
+    "paragraphs": 9924,
+    "items": 3876,
+    "open_texture_articles": 2233,
     "open_texture_unnumbered_sections": 4,
-    "resolved_refs": 1453,
-    "in_scope_resolved_refs": 1453,
+    "resolved_refs": 1520,
+    "in_scope_resolved_refs": 1520,
     "located_historical_refs": 1,
     "external_refs": 1,
-    "unresolved_refs": 0,
+    "unresolved_refs": 1,
     "parenthesis_issues": 0,
     "numbering_issues": 0
   },

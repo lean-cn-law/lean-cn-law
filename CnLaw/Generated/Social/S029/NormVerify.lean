@@ -4,6 +4,7 @@ import CnLawNormVerify.Adapter
 import CnLaw.Semantics.Social.AccessibilityConstruction.FacilitiesAndInformation
 import CnLaw.Semantics.Social.AccessibilityOversight.TelecomService
 import CnLaw.Semantics.Social.AccessibleServices.ServiceAndExam
+import CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment
 import CnLawNational.N.Social.S029
 import CnLawNational.S.Social.S029
 
@@ -85,6 +86,16 @@ def NormSemanticsPilot.snapshot_cn_06_029 : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_06_029","2023-06-28",43,0,"1","教育行政部门和教育机构应当加强教育场所的无障碍环境建设，为有残疾的师生、员工提供无障碍服务。"],"owners":["CnLaw.Semantics.Social.AccessibleServices.ServiceAndExam"],"spans":[[0,45]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_06_029","2023-06-28",43,0,"2","国家举办的教育考试、职业资格考试、技术技能考试、招录招聘考试以及各类学校组织的统一考试，应当为有残疾的考生提供便利服务。"],"owners":["CnLaw.Semantics.Social.AccessibleServices.ServiceAndExam"],"spans":[[0,59]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_029","2023-06-28",55,0,"1","国家建立无障碍环境建设相关领域人才培养机制。"],"owners":["CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment"],"spans":[[0,21]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_029","2023-06-28",55,0,"2","国家鼓励高等学校、中等职业学校等开设无障碍环境建设相关专业和课程，开展无障碍环境建设理论研究、国际交流和实践活动。"],"owners":["CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment"],"spans":[[0,56]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_029","2023-06-28",55,0,"3","建筑、交通运输、计算机科学与技术等相关学科专业应当增加无障碍环境建设的教学和实践内容"],"owners":["CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment"],"spans":[[0,42]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_029","2023-06-28",55,0,"3","相关领域职业资格、继续教育以及其他培训的考试内容应当包括无障碍环境建设知识。"],"owners":["CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment"],"spans":[[0,37]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_029","2023-06-28",56,0,"1","国家鼓励机关、企业事业单位、社会团体以及其他社会组织，对工作人员进行无障碍服务知识与技能培训。"],"owners":["CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment"],"spans":[[0,46]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_06_029","2023-06-28",62,0,"1","任何组织和个人有权向政府有关主管部门提出加强和改进无障碍环境建设的意见和建议，对违反本法规定的行为进行投诉、举报。"],"owners":["CnLaw.Semantics.Social.AccessibilityConstruction.FacilitiesAndInformation"],"spans":[[0,56]],"unmappedClauses":[]}
 
@@ -348,4 +359,44 @@ def NormSemanticsPilot.snapshot_cn_06_029 : CnLawNormVerify.Snapshot :=
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Social.AccessibleServices.ServiceAndExam.art40Scope
     CnLaw.Semantics.Social.AccessibleServices.ServiceAndExam.art40Proj
+    NormSemanticsPilot.snapshot_cn_06_029)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment","key":["cn_06_029","2023-06-28",55,0,"2","国家鼓励高等学校、中等职业学校等开设无障碍环境建设相关专业和课程，开展无障碍环境建设理论研究、国际交流和实践活动。","List CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment.TrainingRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment.educationClause
+    CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment.educationProjection
+    NormSemanticsPilot.snapshot_cn_06_029)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment","key":["cn_06_029","2023-06-28",55,0,"3","建筑、交通运输、计算机科学与技术等相关学科专业应当增加无障碍环境建设的教学和实践内容","List CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment.TrainingRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment.teachingClause
+    CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment.teachingProjection
+    NormSemanticsPilot.snapshot_cn_06_029)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment","key":["cn_06_029","2023-06-28",56,0,"1","国家鼓励机关、企业事业单位、社会团体以及其他社会组织，对工作人员进行无障碍服务知识与技能培训。","List CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment.TrainingRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment.workforceClause
+    CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment.workforceProjection
+    NormSemanticsPilot.snapshot_cn_06_029)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment","key":["cn_06_029","2023-06-28",55,0,"1","国家建立无障碍环境建设相关领域人才培养机制。","List CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment.TrainingRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment.talentClause
+    CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment.talentProjection
+    NormSemanticsPilot.snapshot_cn_06_029)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment","key":["cn_06_029","2023-06-28",55,0,"3","相关领域职业资格、继续教育以及其他培训的考试内容应当包括无障碍环境建设知识。","List CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment.TrainingRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment.assessmentClause
+    CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment.assessmentProjection
     NormSemanticsPilot.snapshot_cn_06_029)

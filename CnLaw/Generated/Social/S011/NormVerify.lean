@@ -4,6 +4,7 @@ import CnLawNormVerify.Adapter
 import CnLaw.Semantics.Social.MaternalInfantHealth.Appraisal
 import CnLaw.Semantics.Social.MaternalInfantHealth.MedicalAdvice
 import CnLaw.Semantics.Social.MaternalInfantHealth.Practice
+import CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities
 import CnLawNational.N.Social.S011
 import CnLawNational.S.Social.S011
 
@@ -63,6 +64,14 @@ def NormSemanticsPilot.snapshot_cn_06_011 : CnLawNormVerify.Snapshot :=
 -- @norm-verify-text-mapping {"key":["cn_06_011","2017-11-04",27,0,"1","医学技术鉴定实行回避制度。"],"owners":["CnLaw.Semantics.Social.MaternalInfantHealth.Appraisal"],"spans":[[0,12]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_06_011","2017-11-04",27,0,"1","医学技术鉴定实行回避制度。凡与当事人有利害关系，可能影响公正鉴定的人员，应当回避。"],"owners":["CnLaw.Semantics.Social.MaternalInfantHealth.Appraisal"],"spans":[[0,12],[13,40]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_011","2017-11-04",28,0,"1","各级人民政府应当采取措施，加强母婴保健工作，提高医疗保健服务水平，积极防治由环境因素所致严重危害母亲和婴儿健康的地方性高发性疾病，促进母婴保健事业的发展。"],"owners":["CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities"],"spans":[[0,76]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_011","2017-11-04",29,0,"1","县级以上地方人民政府卫生行政部门管理本行政区域内的母婴保健工作。"],"owners":["CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities"],"spans":[[0,31]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_011","2017-11-04",30,0,"1","省、自治区、直辖市人民政府卫生行政部门指定的医疗保健机构负责本行政区域内的母婴保健监测和技术指导。"],"owners":["CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities"],"spans":[[0,48]],"unmappedClauses":[]}
+
+-- @norm-verify-text-mapping {"key":["cn_06_011","2017-11-04",31,0,"1","医疗保健机构按照国务院卫生行政部门的规定，负责其职责范围内的母婴保健工作，建立医疗保健工作规范，提高医学技术水平，采取各种措施方便人民群众，做好母婴保健服务工作。"],"owners":["CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities"],"spans":[[0,80]],"unmappedClauses":[]}
 
 -- @norm-verify-text-mapping {"key":["cn_06_011","2017-11-04",32,0,"1","医疗保健机构依照本法规定开展婚前医学检查、遗传病诊断、产前诊断以及施行结扎手术和终止妊娠手术的，必须符合国务院卫生行政部门规定的条件和技术标准，并经县级以上地方人民政府卫生行政部门许可。"],"owners":["CnLaw.Semantics.Social.MaternalInfantHealth.Practice"],"spans":[[0,92]],"unmappedClauses":[]}
 
@@ -248,4 +257,36 @@ def NormSemanticsPilot.snapshot_cn_06_011 : CnLawNormVerify.Snapshot :=
   (CnLawNormVerify.enumerationProjectionRegressions
     CnLaw.Semantics.Social.MaternalInfantHealth.Practice.banModel
     CnLaw.Semantics.Social.MaternalInfantHealth.Practice.banProjection
+    NormSemanticsPilot.snapshot_cn_06_011)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities","key":["cn_06_011","2017-11-04",31,0,"1","医疗保健机构按照国务院卫生行政部门的规定，负责其职责范围内的母婴保健工作，建立医疗保健工作规范，提高医学技术水平，采取各种措施方便人民群众，做好母婴保健服务工作。","List CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities.RegionalRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities.servicesClause
+    CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities.servicesProjection
+    NormSemanticsPilot.snapshot_cn_06_011)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities","key":["cn_06_011","2017-11-04",30,0,"1","省、自治区、直辖市人民政府卫生行政部门指定的医疗保健机构负责本行政区域内的母婴保健监测和技术指导。","List CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities.RegionalRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities.designationClause
+    CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities.designationProjection
+    NormSemanticsPilot.snapshot_cn_06_011)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities","key":["cn_06_011","2017-11-04",29,0,"1","县级以上地方人民政府卫生行政部门管理本行政区域内的母婴保健工作。","List CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities.RegionalRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities.managementClause
+    CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities.managementProjection
+    NormSemanticsPilot.snapshot_cn_06_011)
+
+-- @norm-verify-typed-projection {"owner":"CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities","key":["cn_06_011","2017-11-04",28,0,"1","各级人民政府应当采取措施，加强母婴保健工作，提高医疗保健服务水平，积极防治由环境因素所致严重危害母亲和婴儿健康的地方性高发性疾病，促进母婴保健事业的发展。","List CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities.RegionalRule","enumeration"]}
+
+#guard (fun results : List Bool => !results.isEmpty && results.all id)
+  (CnLawNormVerify.enumerationProjectionRegressions
+    CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities.measuresClause
+    CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities.measuresProjection
     NormSemanticsPilot.snapshot_cn_06_011)

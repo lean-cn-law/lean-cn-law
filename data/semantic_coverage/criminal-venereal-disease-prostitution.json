@@ -1,0 +1,4 @@
+[
+  {"law_id": "cn_08_001", "article": "360", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.VenerealDiseaseProstitutionCrime", "theorem": "CnLaw.Semantics.CriminalVenerealDiseaseProstitution.art360_elements_iff"},
+  {"law_id": "cn_08_001", "article": "360", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.VenerealDiseaseProstitutionCrime", "theorem": "CnLaw.Semantics.CriminalVenerealDiseaseProstitution.art360_fixed_term_bounds_iff"}
+]

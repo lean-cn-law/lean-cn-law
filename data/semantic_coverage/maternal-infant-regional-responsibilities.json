@@ -1,0 +1,104 @@
+[
+  {
+    "law_id": "cn_06_011",
+    "article": "28",
+    "module": "CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities",
+    "theorem": "CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities.general_gap_iff"
+  },
+  {
+    "law_id": "cn_06_011",
+    "article": "28",
+    "module": "CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities",
+    "theorem": "CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities.general_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_011",
+    "article": "28",
+    "module": "CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities",
+    "theorem": "CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities.prevention_gap_iff"
+  },
+  {
+    "law_id": "cn_06_011",
+    "article": "28",
+    "module": "CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities",
+    "theorem": "CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities.prevention_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_011",
+    "article": "28",
+    "module": "CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities",
+    "theorem": "CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities.measures_and_prevention_differ"
+  },
+  {
+    "law_id": "cn_06_011",
+    "article": "29",
+    "module": "CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities",
+    "theorem": "CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities.administration_iff"
+  },
+  {
+    "law_id": "cn_06_011",
+    "article": "29",
+    "module": "CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities",
+    "theorem": "CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities.administration_excluded"
+  },
+  {
+    "law_id": "cn_06_011",
+    "article": "29",
+    "module": "CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities",
+    "theorem": "CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities.levels_and_borders"
+  },
+  {
+    "law_id": "cn_06_011",
+    "article": "30",
+    "module": "CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities",
+    "theorem": "CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities.special_duty_iff"
+  },
+  {
+    "law_id": "cn_06_011",
+    "article": "30",
+    "module": "CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities",
+    "theorem": "CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities.special_duty_excluded"
+  },
+  {
+    "law_id": "cn_06_011",
+    "article": "30",
+    "module": "CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities",
+    "theorem": "CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities.technical_gap_iff"
+  },
+  {
+    "law_id": "cn_06_011",
+    "article": "30",
+    "module": "CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities",
+    "theorem": "CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities.technical_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_011",
+    "article": "30",
+    "module": "CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities",
+    "theorem": "CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities.monitoring_alone_insufficient"
+  },
+  {
+    "law_id": "cn_06_011",
+    "article": "31",
+    "module": "CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities",
+    "theorem": "CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities.service_gap_iff"
+  },
+  {
+    "law_id": "cn_06_011",
+    "article": "31",
+    "module": "CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities",
+    "theorem": "CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities.service_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_011",
+    "article": "31",
+    "module": "CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities",
+    "theorem": "CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities.service_without_designation"
+  },
+  {
+    "law_id": "cn_06_011",
+    "article": "28",
+    "module": "CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities",
+    "theorem": "CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities.responsibility_sources"
+  }
+]

@@ -1,0 +1,20 @@
+{
+  "id": "government_procurement_info_release_measures",
+  "department": "Economic",
+  "local_file": "corpus/government_procurement_info_release_measures.md",
+  "lawrefbook_path": "",
+  "china_law_path": "",
+  "source_url": "https://www.gov.cn/zhengce/2019-11/27/content_5717201.htm",
+  "title_zh": "政府采购信息发布管理办法",
+  "title_en": "Measures for the Administration of Government Procurement Information Release",
+  "norm_level": "departmentalRule",
+  "enacted_date": "2019-11-27",
+  "amended_date": "2019-11-27",
+  "effective_date": "2020-03-01",
+  "expected_start_article": 1,
+  "parent_law_id": null,
+  "sha256": "6f2c0503b2a9d18b9c025e73538adaa2a5f4712a8b179785c098cd6290906563",
+  "bytes": 4987,
+  "lines": 60,
+  "document_number": "财政部令第101号"
+}
