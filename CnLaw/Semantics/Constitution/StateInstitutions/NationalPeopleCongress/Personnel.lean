@@ -97,21 +97,13 @@ private def roles {db : Registry Edition} {key} {s : Selected db key} {α : Type
   return result.reverse
 
 private def selectionForItem {db : Registry Edition} {key} {s : Selected db key}
-    (list child : Cursor s) (actor : ObjectId) : Option (List Power) := do
+    (list child : Cursor s) : Option (List Power) := do
+  let item ← (list.powerItem (← child.node.row.grammar.address)).toOption
+  guard (item.item.id == child.id)
+  let actor ← (← item.subject).objectId.toOption
+  let exercises ← (item.exercisesMatching Action.ofObjectId).toOption
   let mut routes := []
-  let rows := (s.record.tree.rows.drop child.node.start).take (child.id - child.node.start)
-  for row in rows do
-    unless row.grammar.category == .lex .VERB do continue
-    let .token _ := row.shape | continue
-    let identity := match row.value with
-      | some [value] => value.identity
-      | none => row.names.head?.bind fun n => (query s n).toOption.bind (·.cursor.identity)
-      | _ => none
-    let some action := identity.bind Action.ofObjectId | continue
-    let [name] := row.names | none
-    let address ← child.node.row.grammar.address
-    let item ← (list.powerItem address).toOption
-    let clause ← (item.action name).toOption
+  for (action,clause) in exercises do
     let nominees ← roles (clause.conditions ++ clause.qualifications) Nominator.ofObjectId
     let nominee ← match action, nominees with
       | .elect, [] => some none
@@ -129,10 +121,9 @@ def selectionItemRoutesFor (e : Edition) : Option (List (List Power)) := do
     [article1, article2, article62, CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble]).toOption
   let s ← (db.atEdition (article62.key `powers) e).toOption
   let list := (← (query s `powers.items).toOption).cursor
-  let actor ← (← (query s `powers.congress).toOption).cursor.objectId.toOption
   let mut rows := []
-  for child in ← list.children do
-    let powers ← selectionForItem list child actor
+  for (_,child) in ← list.numberedMembers.toOption do
+    let powers ← selectionForItem list child
     if !powers.isEmpty then rows := powers :: rows
   return rows.reverse
 

@@ -70,16 +70,11 @@ private def subjects {db : Registry Edition} {key} {s : Selected db key}
 
 private def routes {db : Registry Edition} {key} {s : Selected db key}
     (list child : Cursor s) : Option (List ListedRoute) := do
-  let rows := (s.record.tree.rows.drop child.node.start).take (child.id - child.node.start)
+  let power ← (list.powerItem (← child.node.row.grammar.address)).toOption
+  guard (power.item.id == child.id)
+  let selected ← (power.exercisesMatching Action.ofObjectId).toOption
   let mut exercises := []
-  for row in rows do
-    unless row.grammar.category == .lex .VERB do continue
-    let .token _ := row.shape | continue
-    let some [value] := row.value | continue
-    let some action := value.identity.bind Action.ofObjectId | continue
-    let [name] := row.names | none
-    let power ← (list.powerItem (← child.node.row.grammar.address)).toOption
-    let clause ← (power.action name).toOption
+  for (action,clause) in selected do
     let [arg] := clause.arguments | none
     let limited := !(clause.conditions.isEmpty && clause.qualifications.isEmpty &&
       clause.prohibitions.isEmpty)
@@ -105,7 +100,8 @@ private def itemSource (edition : Edition) : Option ItemSource := do
 private def listedScope (edition : Edition) : Option ListedScope := do
   let list := (← itemSource edition).items
   let actor ← (← (← (← list.parent?).parent?).role .nsubj).objectId.toOption
-  let groups ← (← list.children).mapM (routes list)
+  let members ← list.numberedMembers.toOption
+  let groups ← members.mapM (fun (_,child) => routes list child)
   return ⟨actor, groups.filter (!·.isEmpty)⟩
 
 @[legal_auxiliary "Project the numbered action and object pairs from one edition"]
@@ -119,7 +115,7 @@ def residualScope (edition : Edition) : Option (ObjectId × ResidualPowerBasis) 
   let s := source.selected
   let h ← (source.db.atEdition (CongressStatus.article57.key `highest) edition).toOption
   let list := source.items
-  let child ← (← list.children).getLast?
+  let (_,child) ← (← list.numberedMembers.toOption).getLast?
   let item ← (list.powerItem (← child.node.row.grammar.address)).toOption
   let actor ← (← item.subject).objectId.toOption
   guard ((← (query h `highest.classification).toOption).cursor.modality == some .definition)
