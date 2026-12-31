@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_03_020",
+    "article": "64",
+    "module": "CnLaw.Semantics.CivilCommercial.Bankruptcy.CreditorsMeetingResolutionEffects",
+    "theorem": "CnLaw.Semantics.Bankruptcy.CreditorsMeetingResolutionEffects.art64_resolution_adoption_iff"
+  }
+]
