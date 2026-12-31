@@ -22,6 +22,12 @@ on:
         default: ""
         type: string
 
+      semantic_audit_sources:
+        description: "Comma-separated exact tracked native article paths with valid EOF tests (optional)"
+        required: false
+        default: ""
+        type: string
+
 permissions:
   contents: read
 
@@ -127,6 +133,7 @@ jobs:
     env:
       APPROVED_SEMANTIC_SHA: ${{ inputs.semantic_audit_sha }}
       REGISTERED_SEMANTIC_TAGS: ${{ inputs.semantic_audit_tags }}
+      REGISTERED_SEMANTIC_SOURCES: ${{ inputs.semantic_audit_sources }}
       LEAN_NUM_THREADS: 2
     steps:
       - uses: actions/checkout@v5

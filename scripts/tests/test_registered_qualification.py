@@ -39,6 +39,64 @@ class RegisteredQualificationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "invalid selected"):
                 runner.select_audits("source-proof", root=root)
 
+    def test_untagged_embedded_article_exact_source_and_controls(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp).resolve()
+            relative = "CnLaw/Semantics/Example/001-Actual.lean"
+            support = "CnLaw/Semantics/Example/Tests/Fixture.lean"
+            legacy = "CnLaw/Semantics/Example/Legacy.lean"
+            missing = "CnLaw/Semantics/Example/Missing.lean"
+            malformed = "CnLaw/Semantics/Example/Malformed.lean"
+            body = "/- CNLAW-EMBEDDED-TESTS\n#guard true\nCNLAW-END-TESTS -/\n"
+            for name, content in ((relative, "formalized_article example where\n" + body),
+                                  (support, "formalized_article support where\n" + body),
+                                  (legacy, "def legacy := 1\n" + body),
+                                  (missing, "formalized_article missing where\n"),
+                                  (malformed, "formalized_article malformed where\n" + body + "def trailing := 1\n")):
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(content, encoding="utf-8")
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+            subprocess.run(["git", "add", "--", "CnLaw"], cwd=root, check=True)
+            selected = runner.select_audits("", sources=relative, root=root)
+            self.assertEqual(selected, [runner.Audit(root / relative, embedded=True)])
+            for bad in (support, legacy, missing, malformed, relative + "," + relative,
+                        relative.replace("/", "\\"), "./" + relative, "../" + relative,
+                        str(root / relative), relative + ";echo bad", relative + ","):
+                with self.subTest(bad=bad), self.assertRaises(ValueError):
+                    runner.select_audits("", sources=bad, root=root)
+            subprocess.run(["git", "rm", "--cached", "-f", "--", relative],
+                           cwd=root, check=True, capture_output=True)
+            with self.assertRaisesRegex(ValueError, "invalid selected embedded"):
+                runner.select_audits("", sources=relative, root=root)
+
+    def test_combined_limit_supports_ten_reviewed_selectors(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp).resolve()
+            tags = [f"tag-{n}" for n in range(9)]
+            tagged = []
+            for tag in tags:
+                path = root / f"CnLaw/Semantics/Example/Tests/{tag}.lean"
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(f"-- @audit-tag {tag}\n#guard true\n", encoding="utf-8")
+                tagged.append(path)
+            sources = [f"CnLaw/Semantics/Example/{n:03d}-Article.lean" for n in range(13)]
+            for relative in sources:
+                (root / relative).write_text(
+                    "formalized_article example where\n/- CNLAW-EMBEDDED-TESTS\n"
+                    "#guard true\nCNLAW-END-TESTS -/\n", encoding="utf-8")
+            registry = root / "scripts/verification/audit_cases.json"
+            registry.parent.mkdir(parents=True)
+            registry.write_text('{"standalone": []}', encoding="utf-8")
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+            subprocess.run(["git", "add", "--", "CnLaw", "scripts"], cwd=root, check=True)
+            selected = runner.select_audits(",".join(tags[:4]), sources=",".join(sources[:6]), root=root)
+            self.assertEqual([audit.file for audit in selected], tagged[:4] + [root / p for p in sources[:6]])
+            self.assertEqual(len(runner.select_audits(",".join(tags[:4]), sources=",".join(sources[:8]), root=root)), 12)
+            for ts, ps in ((tags[:4], sources[:9]), ([], sources), (tags, [])):
+                with self.assertRaisesRegex(ValueError, "invalid registered Lean audit tag selection"):
+                    runner.select_audits(",".join(ts), sources=",".join(ps), root=root)
+
     def test_exact_source_before_selection_and_original_runner(self):
         sha = "a" * 40
         env = {"APPROVED_SEMANTIC_SHA": sha, "GITHUB_SHA": sha,
@@ -52,7 +110,7 @@ class RegisteredQualificationTests(unittest.TestCase):
              patch.object(runner, "resolve_packages") as packages, \
              patch.object(runner, "run_audits") as run:
             runner.main()
-            select.assert_called_once_with("source-proof", root=runner.ROOT)
+            select.assert_called_once_with("source-proof", sources="", root=runner.ROOT)
             packages.assert_called_once()
             run.assert_called_once_with([audit], root=runner.ROOT)
         for overrides, outputs in (
