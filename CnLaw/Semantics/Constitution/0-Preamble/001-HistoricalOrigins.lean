@@ -9,7 +9,7 @@ formalized_article preamble
   source body
   where
   | S paragraph1.sentence1 source "1[1]"
-    | PROPN "中国" .nsubj
+    | PROPN "中国" .nsubj export_term historicalChinaTerm => model historicalChina : ObjectId := ⟨"cn.geography.chinaHistoricalPolity"⟩
     | AUX "是" .cop
     | NOUN
       | S .adjunction .acl

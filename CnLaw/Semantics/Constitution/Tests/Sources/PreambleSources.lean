@@ -954,6 +954,38 @@ private def firstTermSourcesAt (e : Edition) : Option Bool := do
   let .error .missingEvidence := actual.cursor.objectReference | return false
   return true) == some true
 
+-- China in the historical narrative is a continuing historical polity,
+-- not the distinct PRC legal person established later in paragraph five.
+private def historicalCountryAt (e : Edition) : Option Bool := do
+  let db ← registry.toOption
+  let prior ← (db.atEdition (bodyKey `paragraph1.sentence1) e).toOption
+  let term ← (prior.term `paragraph1.sentence1.historicalChinaTerm).toOption
+  let prc ← (db.atEdition (bodyKey `paragraph5.sentence1) e).toOption
+  let legal ← (prc.term `paragraph5.sentence1.prcTerm).toOption
+  guard (term.spelling == "中国" &&
+    term.origin.objectId.toOption == some ⟨"cn.geography.chinaHistoricalPolity"⟩ &&
+    legal.origin.objectId.toOption == some ⟨"cn-prc"⟩ &&
+    term.origin.objectId.toOption != legal.origin.objectId.toOption &&
+    term.origin.modality.isNone)
+  for owner in [`paragraph2.sentence1, `paragraph3.sentence1] do
+    let selected ← (db.atEdition (bodyKey owner) e).toOption
+    let actual ← (query selected (owner ++ `historicalChina)).toOption
+    let origin ← (actual.cursor.resolve `preamble.paragraph1.sentence1.historicalChinaTerm).toOption
+    guard (actual.cursor.spelling == "中国" && origin.targetKey == bodyKey `paragraph1.sentence1 &&
+      origin.term == `paragraph1.sentence1.historicalChinaTerm && origin.target.ref == selected.ref &&
+      origin.origin.id == term.origin.id && actual.cursor.objectReference.toOption == term.origin.objectReference.toOption &&
+      selected.record.site.source.provision.article == .ordinary 0 &&
+      actual.cursor.modality.isNone)
+  return true
+#guard supportedEditions.all fun e => historicalCountryAt e == some true
+#guard (show Option Bool from do
+  let db ← (registryFor [Paragraph03.preamble]).toOption
+  let selected ← (db.atEdition (bodyKey `paragraph3.sentence1) .enacted1982).toOption
+  let actual ← (query selected `paragraph3.sentence1.historicalChina).toOption
+  let .error .missingEvidence := actual.cursor.resolve `preamble.paragraph1.sentence1.historicalChinaTerm | return false
+  let .error .missingEvidence := actual.cursor.objectReference | return false
+  return true) == some true
+
 -- The party leadership occurrence was added in 2018; its identity is
 -- inherited from the actual Preamble first source, not a local payload.
 #guard (show Option Bool from do

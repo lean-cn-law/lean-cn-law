@@ -13,7 +13,7 @@ formalized_article preamble
       | NUM "二十" .nummod => model historicalNumber : Nat := 20
       | NOUN "世纪"
     | PUNCT "，"
-    | PROPN "中国" .nsubj
+    | PROPN "中国" .nsubj => use_term preamble.paragraph1.sentence1.historicalChinaTerm as historicalChina
     | VERB
       | VERB "发生" => model undergoChange : ObjectId := ⟨"cn.preamble.undergoTwentiethCenturyChange"⟩
       | PART "了" .aux => model perfective1 : Aspect.ViewpointType := .perfective

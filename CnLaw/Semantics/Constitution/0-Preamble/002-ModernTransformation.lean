@@ -17,7 +17,7 @@ formalized_article preamble
     | NOUN .nsubj
       | ADJ "封建" .amod => model feudalQualifier : ObjectId := ⟨"cn.preamble.feudalPoliticalStructure"⟩
       | PART "的" .case
-      | PROPN "中国"
+      | PROPN "中国" => use_term preamble.paragraph1.sentence1.historicalChinaTerm as historicalChina
     | VERB
       | ADV "逐渐" .advmod => model gradualChange : LexicalPredicateModifier := .gradualChange
       | VERB "变成" => model transformPoliticalStructure : ObjectId := ⟨"cn.preamble.transformPoliticalStructure"⟩
@@ -39,7 +39,7 @@ formalized_article preamble
     | NOUN .nsubj
       | ADJ "封建" .amod => model feudalQualifier : ObjectId := ⟨"cn.preamble.feudalPoliticalStructure"⟩
       | PART "的" .case
-      | PROPN "中国"
+      | PROPN "中国" => use_term preamble.paragraph1.sentence1.historicalChinaTerm as historicalChina
     | VERB
       | ADV "逐渐" .advmod => model gradualChange : LexicalPredicateModifier := .gradualChange
       | VERB "变成" => model transformPoliticalStructure : ObjectId := ⟨"cn.preamble.transformPoliticalStructure"⟩
@@ -61,7 +61,7 @@ formalized_article preamble
     | NOUN .nsubj
       | ADJ "封建" .amod => model feudalQualifier : ObjectId := ⟨"cn.preamble.feudalPoliticalStructure"⟩
       | PART "的" .case
-      | PROPN "中国"
+      | PROPN "中国" => use_term preamble.paragraph1.sentence1.historicalChinaTerm as historicalChina
     | VERB
       | ADV "逐渐" .advmod => model gradualChange : LexicalPredicateModifier := .gradualChange
       | VERB "变成" => model transformPoliticalStructure : ObjectId := ⟨"cn.preamble.transformPoliticalStructure"⟩
