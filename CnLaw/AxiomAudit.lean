@@ -832,6 +832,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Generated.collective_contract_rules_numbering_ok
 #print axioms CnLaw.Generated.company_law_increasing_ok
 #print axioms CnLaw.Generated.company_law_numbering_ok
+#print axioms CnLaw.Generated.competitive_consultation_measures_increasing_ok
+#print axioms CnLaw.Generated.competitive_consultation_measures_numbering_ok
 #print axioms CnLaw.Generated.condominium_ownership_interp_increasing_ok
 #print axioms CnLaw.Generated.condominium_ownership_interp_numbering_ok
 #print axioms CnLaw.Generated.construction_contract_interp1_increasing_ok
