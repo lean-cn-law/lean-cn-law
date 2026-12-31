@@ -464,7 +464,8 @@ private def geometryPicked37 : Option (CompiledCondition Facts) := do
 
 private theorem picked37_projection (available : picked37.isSome = true) :
     picked37 = geometryPicked37 := by
-  unfold picked37 geometryPicked37 at available ⊢
+  unfold picked37 at available ⊢
+  unfold geometryPicked37
   generalize (HistoricalCorpus.registryFor [article3,article37]).toOption = database
     at available ⊢
   cases database with
