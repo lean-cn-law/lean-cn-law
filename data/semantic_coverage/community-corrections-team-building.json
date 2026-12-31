@@ -1,0 +1,14 @@
+[
+  {
+    "law_id": "cn_04_072",
+    "article": "16",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.TeamBuilding",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.TeamBuilding.art16_team_building_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "16",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.TeamBuilding",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.TeamBuilding.art16_staff_development_iff"
+  }
+]
