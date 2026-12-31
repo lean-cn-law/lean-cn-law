@@ -1,10 +1,11 @@
 import CnLaw.Kernel.Syntax.Article
 import CnLaw.Kernel.Syntax.Artifact.Codec
 import CnLaw.Kernel.Syntax.Tree.Static
+import CnLaw.Kernel.Syntax.Compiler.StaticRoster
 
 /-! Synthetic two-edition data; not a real statute or authority token. -/
 namespace StaticArtifactFixture
-open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Syntax.Static.Artifact
+open Lean CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Syntax.Static.Artifact
 
 -- Resource, duplicate-key, and unknown-field controls.
 #guard withinDepth 2 "{\"n\":\"[\\\"}]\",\"x\":[]}".toUTF8
@@ -35,6 +36,65 @@ formalized_article demo retained_from false where
       | VERB "做" => model duty : NKind := .duty => { explanation := "合成义务" }
       | NOUN "乙" .obj => model pendingLaw : LawSource.LawIdentity := (.pending "fixture.referenced" "Hypothetical instrument")
     | PUNCT "。"
+
+-- The actual author projection uses only the shared typed literal
+-- constructors. An equivalent but unregistered callable is not a literal.
+private def unregisteredTimedRow {G V : Type} (shape : Shape) (grammar : G) : TimedRow G V :=
+  literalBareTimedRow shape grammar
+
+run_cmd do
+  let env ← getEnv
+  let some info := env.find? ``demo | throwError "missing authored declaration"
+  let some body := info.value? | throwError "missing authored data"
+  unless Lower.StaticRoster.canonicalStaticArticleBody env body do
+    throwError "compact article is not canonical literal data"
+  let refs := body.getUsedConstants
+  unless refs.contains ``literalBareTimedRow && refs.contains ``literalTimedRow &&
+      refs.contains ``literalLabel do
+    throwError "actual author did not use compact literal constructors"
+  let forged := body.replace fun node =>
+    if node.isConstOf ``literalBareTimedRow then some (mkConst ``unregisteredTimedRow) else none
+  unless !Lower.StaticRoster.canonicalStaticArticleBody env forged do
+    throwError "unregistered compact callable was accepted"
+
+-- A nonempty payload option is not the bare-row form, even when the
+-- carried list happens to be empty. Rich source fields stay fully typed.
+run_cmd do
+  let label : Label := { category := .lex .NOUN }
+  let bare : TimedRow Label Bindings := literalBareTimedRow (.token "甲") label
+  let someEmpty : TimedRow Label Bindings :=
+    { bare with row := { bare.row with value := some [] } }
+  let details : Attachment :=
+    { syntaxRef := some `anchor
+      controlledSubject := true
+      scope := [("scope","actual")] }
+  let richLabel : Label :=
+    { label with
+      dependency := some .obj
+      adjunction := true
+      references := [.parent 1]
+      details := details }
+  let richRow : Row Label Bindings :=
+    { bare.row with
+      grammar := richLabel
+      names := [`item]
+      value := some []
+      input := some `premise
+      group := some .all
+      use := .exception
+      exports := [`exported] }
+  let rich : TimedRow Label Bindings :=
+    { row := richRow
+      window := some ⟨1,2⟩
+      labels := [(⟨0,1⟩,richLabel)]
+      requireLabel := true }
+  let emptyRefs := (toExpr someEmpty).getUsedConstants
+  unless emptyRefs.contains ``literalTimedRow && !(emptyRefs.contains ``literalBareTimedRow) do
+    throwError "present empty payload was collapsed to absent payload"
+  let richRefs := (toExpr rich).getUsedConstants
+  unless richRefs.contains ``TimedRow.mk && richRefs.contains ``Row.mk &&
+      richRefs.contains ``Label.mk && richRefs.contains ``Attachment.mk do
+    throwError "nondefault source fields were compacted away"
 
 private def reference (e : Bool) : Edition.Reference := ⟨"fixture",if e then "new" else "old"⟩
 private def key := demo.key `claim

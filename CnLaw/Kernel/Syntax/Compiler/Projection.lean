@@ -82,14 +82,64 @@ deriving instance ToExpr for CnLaw.Syntax.Static.AliasView
 deriving instance ToExpr for CnLaw.Syntax.Static.Link
 deriving instance ToExpr for CnLaw.Syntax.Static.ReferentReading
 deriving instance ToExpr for CnLaw.Syntax.Static.Attachment
+
+instance (priority := 1100) compactAttachmentToExpr : ToExpr Attachment where
+  toTypeExpr := instToExprAttachment.toTypeExpr
+  toExpr value :=
+    if value = Artifact.literalAttachment then mkConst ``Artifact.literalAttachment
+    else instToExprAttachment.toExpr value
+
 deriving instance ToExpr for CnLaw.Syntax.Static.Projection
 deriving instance ToExpr for CnLaw.Syntax.Static.Label
+
+instance (priority := 1100) compactLabelToExpr : ToExpr Label where
+  toTypeExpr := instToExprLabel.toTypeExpr
+  toExpr value :=
+    if value = Artifact.literalLabel value.category value.dependency value.adjunction value.distribution then
+      mkApp4 (mkConst ``Artifact.literalLabel) (toExpr value.category) (toExpr value.dependency)
+        (toExpr value.adjunction) (toExpr value.distribution)
+    else instToExprLabel.toExpr value
+
 deriving instance ToExpr for CnLaw.Syntax.ConditionGrouping
 deriving instance ToExpr for CnLaw.Syntax.Static.Shape
 deriving instance ToExpr for CnLaw.Syntax.Static.Use
 deriving instance ToExpr for CnLaw.Syntax.Static.Interval
 deriving instance ToExpr for CnLaw.Syntax.Static.Row
+
+/-- Match every actual row constructor field. Only the four fields
+supplied to the compact constructor may differ from their defaults. -/
+private def compactRowFields (row : Row G V) : Bool :=
+  match row with
+  | @Row.mk _ _ _ _ _ _ input group usage exports =>
+    input.isNone && group.isNone && decide (usage = .premise) && exports.isEmpty
+
+instance (priority := 1100) compactRowToExpr {G V : Type} [ToExpr G] [ToExpr V] :
+    ToExpr (Row G V) where
+  toTypeExpr := (instToExprRow : ToExpr (Row G V)).toTypeExpr
+  toExpr row :=
+    if compactRowFields row then
+      mkAppN (mkConst ``Artifact.literalRow) #[toTypeExpr G,toTypeExpr V,
+        toExpr row.shape,toExpr row.grammar,toExpr row.names,toExpr row.value]
+    else (instToExprRow : ToExpr (Row G V)).toExpr row
+
 deriving instance ToExpr for CnLaw.Syntax.Static.TimedRow
+
+instance (priority := 1100) compactTimedRowToExpr {G V : Type} [ToExpr G] [ToExpr V] :
+    ToExpr (TimedRow G V) where
+  toTypeExpr := (instToExprTimedRow : ToExpr (TimedRow G V)).toTypeExpr
+  toExpr timed :=
+    match timed with
+    | @TimedRow.mk _ _ row window labels requireLabel =>
+      if window.isNone && labels.isEmpty && !requireLabel then
+        if compactRowFields row then
+          if row.names.isEmpty && row.value.isNone then
+            mkAppN (mkConst ``Artifact.literalBareTimedRow) #[toTypeExpr G,toTypeExpr V,
+              toExpr row.shape,toExpr row.grammar]
+          else mkAppN (mkConst ``Artifact.literalTimedRow) #[toTypeExpr G,toTypeExpr V,
+            toExpr row.shape,toExpr row.grammar,toExpr row.names,toExpr row.value]
+        else mkAppN (mkConst ``Artifact.literalTimed) #[toTypeExpr G,toTypeExpr V,toExpr row]
+      else (instToExprTimedRow : ToExpr (TimedRow G V)).toExpr timed
+
 deriving instance ToExpr for CnLaw.Syntax.Static.ConstructorOrigin
 deriving instance ToExpr for CnLaw.Syntax.Static.Sentence
 

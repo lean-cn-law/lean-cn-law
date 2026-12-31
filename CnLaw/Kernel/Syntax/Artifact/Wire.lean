@@ -9,6 +9,32 @@ open CnLaw.Syntax.Static
 deriving instance DecidableEq for TimedRow
 deriving instance DecidableEq for Sentence
 
+/-! Compact literal constructors for compiler reflection. These are plain
+reducible constructors of the existing typed records, not decoders or
+semantic operations. Keep the calls in native code so every article need
+not compile the same default-field initialization instructions. -/
+
+def literalAttachment : Attachment := {}
+
+@[noinline] def literalLabel (category : PhraseStructure.Cat)
+    (dependency : Option UD.DepRel) (adjunction : Bool)
+    (distribution : AdjunctDistribution) : Label :=
+  { category, dependency, adjunction, distribution, details := literalAttachment }
+
+@[noinline] def literalRow {G V : Type} (shape : Shape) (grammar : G)
+    (names : List Lean.Name) (value : Option V) : Row G V :=
+  { shape, grammar, names, value }
+
+@[noinline] def literalTimed {G V : Type} (row : Row G V) : TimedRow G V :=
+  { row }
+
+@[noinline] def literalTimedRow {G V : Type} (shape : Shape) (grammar : G)
+    (names : List Lean.Name) (value : Option V) : TimedRow G V :=
+  { row := literalRow shape grammar names value }
+
+@[noinline] def literalBareTimedRow {G V : Type} (shape : Shape) (grammar : G) : TimedRow G V :=
+  { row := literalRow shape grammar [] none }
+
 /-- Serialize only actual immutable source data; the shared registered
 ordinal domain and its runtime indexes are reconstructed once. -/
 structure ArticleData where
