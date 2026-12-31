@@ -35,6 +35,14 @@ private theorem checkedProjection {α : Type} (value : Option α) (test : α →
     change decide (test a) = true at ok
     exact ⟨rfl, fun _ => of_decide_eq_true ok⟩
 
+/-- Assemble checked data and its proof while the predicate and source
+remain abstract. Consumers project the same value and property rather than
+asking conversion to normalize a concrete source model. -/
+private def checkedValue {α : Type} (value : Option α) (test : α → Prop)
+    (proof : value.isSome = true ∧ ∀ h : value.isSome = true, test (value.get h)) :
+    {data : α // test data} :=
+  ⟨value.get proof.1, proof.2 proof.1⟩
+
 namespace CnLaw.Semantics.Constitution.CongressRemoval
 open CnLaw.Semantics.Constitution
 
@@ -67,30 +75,29 @@ private def convertedRemoval : Option RemovalModel := do
             conclusion := "按原文各项读取罢免机关与职务。"
             scopeNote := "列明罢免权限，不推定已罢免。" }, (actor,mode,action,rows)⟩
 
--- One proof of presence plus the required properties of the exact selected value.
+-- One exact certificate for the actual source. Keep the proof predicate
+-- named so projections do not re-run conversion on the selected corpus.
+private def validRemoval (model : RemovalModel) : Prop :=
+  Personnel.Action.remove = model.expected.2.2.1 ∧
+  Personnel.officeUniverse.all (fun office =>
+    (model.expected.2.2.2.flatten.find? (·.office == office)).isSome) = true
+
 private theorem currentCertificate :
     convertedRemoval.isSome = true ∧ ∀ h : convertedRemoval.isSome = true,
-      Personnel.Action.remove = (convertedRemoval.get h).expected.2.2.1 ∧
-      Personnel.officeUniverse.all (fun office =>
-        ((convertedRemoval.get h).expected.2.2.2.flatten.find? (·.office == office)).isSome) = true :=
-  @checkedProjection RemovalModel convertedRemoval (fun model =>
-    Personnel.Action.remove = model.expected.2.2.1 ∧
-    Personnel.officeUniverse.all (fun office =>
-      (model.expected.2.2.2.flatten.find? (·.office == office)).isSome) = true)
-    (fun _ => inferInstance) (by decide +kernel)
+      validRemoval (convertedRemoval.get h) :=
+  @checkedProjection RemovalModel convertedRemoval validRemoval
+    (fun model => by unfold validRemoval; infer_instance) (by decide +kernel)
+
+private def currentChecked : {model : RemovalModel // validRemoval model} :=
+  checkedValue convertedRemoval validRemoval currentCertificate
 
 @[legal_model]
 def current : CnLaw.LegalModel
     (ObjectId × CnLaw.NKind × Personnel.Action × List (List Personnel.Power)) :=
-  convertedRemoval.get currentCertificate.1
+  currentChecked.1
 
-private theorem currentChecks :
-    Personnel.Action.remove = current.expected.2.2.1 ∧
-    Personnel.officeUniverse.all (fun office =>
-      (current.expected.2.2.2.flatten.find? (·.office == office)).isSome) = true := by
-  -- Reveal just the alias; do not normalize the corpus to discover defeq.
-  delta current
-  exact currentCertificate.2 currentCertificate.1
+private theorem currentChecks : validRemoval current :=
+  currentChecked.2
 
 theorem currentAction : Personnel.Action.remove = current.expected.2.2.1 :=
   currentChecks.1
@@ -153,19 +160,25 @@ def selectionItemRoutesFor (e : Edition) : Option (List (List Power)) := do
 
 private abbrev selectedRows := selectionItemRoutesFor .amended2018
 
+private def validSelection (rows : List (List Power)) : Prop :=
+  officeUniverse.all (fun office => (rows.flatten.find? (·.office == office)).isSome) = true ∧
+  rows.flatten.all (fun power => decide (power.actor = npcOrgId)) = true
+
 private theorem selectionCertificate :
     selectedRows.isSome = true ∧ ∀ h : selectedRows.isSome = true,
-      officeUniverse.all (fun office =>
-        ((selectedRows.get h).flatten.find? (·.office == office)).isSome) = true ∧
-      (selectedRows.get h).flatten.all (fun power => decide (power.actor = npcOrgId)) = true :=
-  @checkedProjection (List (List Power)) selectedRows (fun rows =>
-    officeUniverse.all (fun office =>
-      (rows.flatten.find? (·.office == office)).isSome) = true ∧
-    rows.flatten.all (fun power => decide (power.actor = npcOrgId)) = true) (fun _ => inferInstance) (by decide +kernel)
+      validSelection (selectedRows.get h) :=
+  @checkedProjection (List (List Power)) selectedRows validSelection
+    (fun rows => by unfold validSelection; infer_instance) (by decide +kernel)
+
+private def selectionChecked : {rows : List (List Power) // validSelection rows} :=
+  checkedValue selectedRows validSelection selectionCertificate
 
 @[legal_auxiliary "从正式条文树读取按印刷项分组的权能"]
 def selectionItemRoutes : List (List Power) :=
-  selectedRows.get selectionCertificate.1
+  selectionChecked.1
+
+private theorem selectionChecks : validSelection selectionItemRoutes :=
+  selectionChecked.2
 
 @[legal_auxiliary "查询第六十二条 2018 年版的选择路线"]
 private def selectionRoutes : List Power := selectionItemRoutes.flatten
@@ -173,7 +186,9 @@ private def selectionRoutes : List Power := selectionItemRoutes.flatten
 @[legal_auxiliary "以正式句树证明既有全域查询覆盖 2018 年职务"]
 private theorem selectionHasOffice :
     officeUniverse.all (fun office => (selectionRoutes.find? (·.office == office)).isSome) = true :=
-  (selectionCertificate.2 selectionCertificate.1).1
+  by
+    delta selectionRoutes
+    exact selectionChecks.1
 
 @[legal_auxiliary "对已证明覆盖职务全集的路线执行全域查询"]
 private def coveredOfficeRoute (routes : List Power)
@@ -197,7 +212,7 @@ theorem selectionForOffice_find (office : Office) :
 
 private theorem selectedActors :
     selectionItemRoutes.flatten.all (fun power => decide (power.actor = npcOrgId)) = true :=
-  (selectionCertificate.2 selectionCertificate.1).2
+  selectionChecks.2
 
 private theorem actorOfMember (routes : List Power) (power : Power)
     (actors : routes.all (fun row => decide (row.actor = npcOrgId)) = true)
