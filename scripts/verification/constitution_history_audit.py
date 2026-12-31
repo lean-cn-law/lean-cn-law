@@ -132,8 +132,8 @@ def build_targets(root: Path = ROOT) -> list[str]:
     return list(dict.fromkeys([*modules, *HISTORY_SUPPORT]))
 
 
-def render_repository() -> str:
-    return render(history_modules())
+def render_repository(root: Path = ROOT) -> str:
+    return render(history_modules(root))
 
 
 if __name__ == "__main__":
