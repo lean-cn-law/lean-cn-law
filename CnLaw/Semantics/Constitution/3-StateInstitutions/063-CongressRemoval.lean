@@ -140,6 +140,7 @@ import CnLaw.Kernel.Syntax.Tree.Operations
 import CnLaw.Kernel.Syntax.Tree.Powers
 import CnLaw.Semantics.Constitutional.Organization.Authority
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLawNational.N.Constitution.S001.Part002
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
@@ -150,7 +151,8 @@ namespace CnLaw.Semantics.Constitution.Tests.RemovalContract063
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax.Static CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.StateInstitution
 open CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
-private def articles := [article1,article2,article62,article63]
+private def articles := [article1,article2,article62,article63,
+  CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble]
 private def database := registryFor articles
 private def expected (e : Edition) : List (String × String) :=
   [("cn-prc","cn.office.president"),("cn-prc","cn.office.vicePresident"),
