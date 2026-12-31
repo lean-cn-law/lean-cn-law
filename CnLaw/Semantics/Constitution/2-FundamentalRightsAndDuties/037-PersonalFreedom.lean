@@ -313,7 +313,7 @@ private def procedureCases (e : Edition) : Option Bool := do
   let root ← (query s `arrestProtection).toOption
   let p ← root.procedure.toOption
   let person : ObjectId := ⟨"example.person"⟩
-  let rule := p.rule 1 person .established .established .established
+  let rule ← (p.rule (1 : Nat) person .established .established .established).toOption
   let demands := p.demands 1 person
   let keys := [`arrestProtection.procuratorateApproval,`arrestProtection.procuratorateDecision,
     `arrestProtection.courtDecision,`arrestProtection.publicSecurityExecution]
@@ -351,16 +351,20 @@ private def procedureCases (e : Edition) : Option Bool := do
     guard (rule.activeStatus ((d,.established)::claimed) == .established)
   let .error .undetermined := rule.conclusion observations.dropLast | none
   for status in values do
-    guard ((p.rule 1 person status .established .established).activeStatus failed == status &&
-      (p.rule 1 person .established status .established).activeStatus failed == status &&
-      (p.rule 1 person .established .established status).activeStatus failed == status)
+    let scoped ← (p.rule (1 : Nat) person status .established .established).toOption
+    let eligible ← (p.rule (1 : Nat) person .established status .established).toOption
+    let occurrence ← (p.rule (1 : Nat) person .established .established status).toOption
+    guard (scoped.activeStatus failed == status &&
+      eligible.activeStatus failed == status &&
+      occurrence.activeStatus failed == status)
   for granted in [a,b,c] do
     let rest := [a,b,c].map fun k => (k,FactStatus.ofBool (k == granted))
     for performed in values do
       guard (rule.activeStatus ((d,performed)::rest.reverse) == performed.not)
+  let otherEvent ← (p.rule (2 : Nat) person .established .established .established).toOption
   guard (rule.activeStatus observations.reverse == .negated &&
     rule.activeStatus observations.dropLast == .undetermined &&
-    (p.rule 2 person .established .established .established).activeStatus observations == .undetermined)
+    otherEvent.activeStatus observations == .undetermined)
   let [_,sentence,_] := article37.sentences | none
   let [_,_,predicate,_] ← root.cursor.children | none
   let [condition,_,focus] ← predicate.children | none
@@ -383,8 +387,9 @@ private def procedureCases (e : Edition) : Option Bool := do
     else
       let q ← h.procedure.toOption
       let only := [(a,FactStatus.established),(b,.negated),(c,.negated),(d,.negated)]
+      let alternativeRule ← (q.rule (1 : Nat) person .established .established .established).toOption
       guard (rule.activeStatus only == .established &&
-        (q.rule 1 person .established .established .established).activeStatus only == .negated)
+        alternativeRule.activeStatus only == .negated)
   return (match rule.conclusion failed with
     | .ok (.prohibition,act) => act == p.action
     | _ => false) && (match rule.conclusion observations with
