@@ -1,0 +1,80 @@
+[
+  {
+    "law_id": "cn_08_001",
+    "article": "339",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.SolidWasteImportsCrime",
+    "theorem": "CnLaw.Semantics.CriminalSolidWasteImports.art339_para1_elements_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "339",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.SolidWasteImportsCrime",
+    "theorem": "CnLaw.Semantics.CriminalSolidWasteImports.art339_para1_basic_tier_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "339",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.SolidWasteImportsCrime",
+    "theorem": "CnLaw.Semantics.CriminalSolidWasteImports.art339_para1_accident_tier_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "339",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.SolidWasteImportsCrime",
+    "theorem": "CnLaw.Semantics.CriminalSolidWasteImports.art339_para1_especially_serious_tier_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "339",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.SolidWasteImportsCrime",
+    "theorem": "CnLaw.Semantics.CriminalSolidWasteImports.art339Para1BasicFixedTermBounds_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "339",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.SolidWasteImportsCrime",
+    "theorem": "CnLaw.Semantics.CriminalSolidWasteImports.art339Para1AccidentFixedTermBounds_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "339",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.SolidWasteImportsCrime",
+    "theorem": "CnLaw.Semantics.CriminalSolidWasteImports.art339Para1EspeciallySeriousFixedTermBounds_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "339",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.SolidWasteImportsCrime",
+    "theorem": "CnLaw.Semantics.CriminalSolidWasteImports.art339_para2_elements_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "339",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.SolidWasteImportsCrime",
+    "theorem": "CnLaw.Semantics.CriminalSolidWasteImports.art339_para2_basic_tier_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "339",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.SolidWasteImportsCrime",
+    "theorem": "CnLaw.Semantics.CriminalSolidWasteImports.art339_para2_especially_serious_tier_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "339",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.SolidWasteImportsCrime",
+    "theorem": "CnLaw.Semantics.CriminalSolidWasteImports.art339Para2BasicFixedTermBounds_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "339",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.SolidWasteImportsCrime",
+    "theorem": "CnLaw.Semantics.CriminalSolidWasteImports.art339Para2EspeciallySeriousFixedTermBounds_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "339",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.SolidWasteImportsCrime",
+    "theorem": "CnLaw.Semantics.CriminalSolidWasteImports.art339_para3_referral_iff"
+  }
+]
