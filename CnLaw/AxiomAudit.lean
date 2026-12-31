@@ -512,6 +512,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Generated.annual_leave_measures_numbering_ok
 #print axioms CnLaw.Generated.annual_leave_regulation_increasing_ok
 #print axioms CnLaw.Generated.annual_leave_regulation_numbering_ok
+#print axioms CnLaw.Generated.archives_law_implementation_regulation_increasing_ok
+#print axioms CnLaw.Generated.archives_law_implementation_regulation_numbering_ok
 #print axioms CnLaw.Generated.auction_law_increasing_ok
 #print axioms CnLaw.Generated.auction_law_numbering_ok
 #print axioms CnLaw.Generated.bankruptcy_interp2_increasing_ok
@@ -588,6 +590,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Generated.consumer_protection_law_numbering_ok
 #print axioms CnLaw.Generated.criminal_law_general_increasing_ok
 #print axioms CnLaw.Generated.criminal_law_general_numbering_ok
+#print axioms CnLaw.Generated.detention_center_regulation_increasing_ok
+#print axioms CnLaw.Generated.detention_center_regulation_numbering_ok
 #print axioms CnLaw.Generated.disability_allowance_measures_increasing_ok
 #print axioms CnLaw.Generated.disability_allowance_measures_numbering_ok
 #print axioms CnLaw.Generated.earthquake_forecast_administration_regulation_increasing_ok
@@ -685,6 +689,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Generated.medical_leave_regulation_numbering_ok
 #print axioms CnLaw.Generated.medical_security_fund_regulation_increasing_ok
 #print axioms CnLaw.Generated.medical_security_fund_regulation_numbering_ok
+#print axioms CnLaw.Generated.meteorological_facilities_protection_regulation_increasing_ok
+#print axioms CnLaw.Generated.meteorological_facilities_protection_regulation_numbering_ok
 #print axioms CnLaw.Generated.migrant_worker_wage_payment_regulation_increasing_ok
 #print axioms CnLaw.Generated.migrant_worker_wage_payment_regulation_numbering_ok
 #print axioms CnLaw.Generated.mineral_resources_interp_increasing_ok
@@ -719,6 +725,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Generated.personal_pension_tax_notice_numbering_ok
 #print axioms CnLaw.Generated.personal_pension_withdrawal_notice_increasing_ok
 #print axioms CnLaw.Generated.personal_pension_withdrawal_notice_numbering_ok
+#print axioms CnLaw.Generated.police_weapons_regulation_increasing_ok
+#print axioms CnLaw.Generated.police_weapons_regulation_numbering_ok
 #print axioms CnLaw.Generated.private_fund_interim_measures_increasing_ok
 #print axioms CnLaw.Generated.private_fund_interim_measures_numbering_ok
 #print axioms CnLaw.Generated.private_fund_regulation_increasing_ok
@@ -741,6 +749,10 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Generated.public_institution_personnel_numbering_ok
 #print axioms CnLaw.Generated.public_institution_service_reply_increasing_ok
 #print axioms CnLaw.Generated.public_institution_service_reply_numbering_ok
+#print axioms CnLaw.Generated.public_security_supervision_regulation_increasing_ok
+#print axioms CnLaw.Generated.public_security_supervision_regulation_numbering_ok
+#print axioms CnLaw.Generated.returned_overseas_chinese_rights_implementation_measures_increasing_ok
+#print axioms CnLaw.Generated.returned_overseas_chinese_rights_implementation_measures_numbering_ok
 #print axioms CnLaw.Generated.road_traffic_safety_law_impl_increasing_ok
 #print axioms CnLaw.Generated.road_traffic_safety_law_impl_numbering_ok
 #print axioms CnLaw.Generated.road_traffic_safety_law_increasing_ok
@@ -783,7 +795,11 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Generated.social_insurance_law_implementation_numbering_ok
 #print axioms CnLaw.Generated.social_insurance_law_increasing_ok
 #print axioms CnLaw.Generated.social_insurance_law_numbering_ok
+#print axioms CnLaw.Generated.state_secrets_implementation_regulation_increasing_ok
+#print axioms CnLaw.Generated.state_secrets_implementation_regulation_numbering_ok
 #print axioms CnLaw.Generated.succession_hierarchy_ok
+#print axioms CnLaw.Generated.surveying_results_administration_regulation_increasing_ok
+#print axioms CnLaw.Generated.surveying_results_administration_regulation_numbering_ok
 #print axioms CnLaw.Generated.tax_hierarchy_ok
 #print axioms CnLaw.Generated.tender_bidding_law_increasing_ok
 #print axioms CnLaw.Generated.tender_bidding_law_numbering_ok
