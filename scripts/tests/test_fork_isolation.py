@@ -32,6 +32,28 @@ class ForkIsolationTests(unittest.TestCase):
     governance_path = WORKFLOWS / "pr-governance.yml"
     governance = governance_path.read_text(encoding="utf-8") if governance_path.exists() else None
 
+    def test_independent_history_advisory_is_exact_manual_read_only_runner(self):
+        advisory = (WORKFLOWS / "semantics-inventory.yml").read_text(encoding="utf8")
+        header, jobs = split_jobs(advisory)
+        self.assertEqual(set(jobs), {"inventory", "history_qualification"})
+        self.assertIn('cron: "23 19 * * *"', header)
+        self.assertIn("history_audit_sha:", header)
+        self.assertEqual(workflow_permissions(header), ["permissions:\n  contents: read"])
+        self.assertNotRegex(header, r"(?m)^  (pull_request|pull_request_target|push):")
+        self.assertNotRegex(jobs["inventory"], r"(?m)^    (if|needs):")
+        # The ordinary advisory inventory is not replaced by a qualification.
+        self.assertIn("scripts/check_semantics_conformance.py --inventory", jobs["inventory"])
+        actual = jobs["history_qualification"].strip()
+        expected = split_jobs(self.ci)[1]["history_qualification"].strip()
+        expected = expected.replace("Native constitution history qualification",
+                                    "Independent native constitution history qualification")
+        expected = expected.replace("github.event_name == 'workflow_dispatch' &&",
+                                    "github.event_name == 'workflow_dispatch' && github.repository == 'lean-cn-law/lean-cn-law' &&", 1)
+        self.assertEqual(actual, expected)
+        self.assertNotRegex(actual, r"(?i)\bsecrets\b|github\s*(?:\.\s*token|\[)|pull_request_target")
+        self.assertNotIn("continue-on-error", actual)
+        self.assertNotRegex(actual, r"(?m)^    (needs|environment):")
+
     def check_ci(self, text):
         header, jobs = split_jobs(text)
         self.assertIn("\n  pull_request:\n", header)
