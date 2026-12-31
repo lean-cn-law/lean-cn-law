@@ -112,9 +112,7 @@ private def roles {db : Registry Edition} {key} {s : Selected db key} {α : Type
   return result.reverse
 
 private def selectionForItem {db : Registry Edition} {key} {s : Selected db key}
-    (list child : Cursor s) : Option (List Power) := do
-  let item ← (list.powerItem (← child.node.row.grammar.address)).toOption
-  guard (item.item.id == child.id)
+    (item : PowerItem s) : Option (List Power) := do
   let actor ← (← item.subject).objectId.toOption
   let exercises ← (item.exercisesMatching Action.ofObjectId).toOption
   let mut routes := []
@@ -137,8 +135,8 @@ def selectionItemRoutesFor (e : Edition) : Option (List (List Power)) := do
   let s ← (db.atEdition (article62.key `powers) e).toOption
   let list := (← (query s `powers.items).toOption).cursor
   let mut rows := []
-  for (_,child) in ← list.numberedMembers.toOption do
-    let powers ← selectionForItem list child
+  for item in ← list.numberedPowers.toOption do
+    let powers ← selectionForItem item
     if !powers.isEmpty then rows := powers :: rows
   return rows.reverse
 

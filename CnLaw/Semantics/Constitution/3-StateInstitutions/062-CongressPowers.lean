@@ -565,11 +565,18 @@ private def check (e : Edition) : Bool := Id.run do
       | .error _ => false) then return false
   let .ok numbered := list.cursor.numberedMembers | return false
   unless numbered.map (·.1) == (List.range total).map (fun i => .sentence "1" 1 [i+1]) do return false
+  let .ok powers := list.cursor.numberedPowers | return false
+  unless powers.map (·.item.id) == numbered.map (·.2.id) &&
+      powers.all (fun p => p.subject.any (·.id == actor.id) && p.modality.modality == some .power) do
+    return false
   let witnesses := expected e
   let project := fun (id : ObjectId) =>
     if witnesses.any (fun witness => witness.effect == id) then some id else none
   for i in List.range total do
     let .ok item := list.cursor.powerItem (.sentence "1" 1 [i+1]) | return false
+    let some shared := powers[i]? | return false
+    unless shared.item.id == item.item.id && shared.modality.id == item.modality.id &&
+        shared.subject.map (·.id) == item.subject.map (·.id) do return false
     let .ok exercises := item.exercisesMatching project | return false
     let expectedHere := witnesses.filter (fun witness => witness.item == i+1)
     let expectedRows := expectedHere.mapM fun witness => do

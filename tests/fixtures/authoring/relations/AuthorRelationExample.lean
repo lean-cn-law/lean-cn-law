@@ -337,6 +337,13 @@ private def authorityGeometryChecked {db : Registry Edition} {key : ProvisionId}
   let firstItem ← geometryResult "firstItem" (list.powerItem (.sentence "1" 1 [1]))
   let secondItem ← geometryResult "secondItem" (list.powerItem (.sentence "1" 1 [2]))
   geometryGuard "guard 8" (firstItem.item.id == firstMember.id && secondItem.item.id == secondMember.id)
+  let powers ← geometryResult "numberedPowers" list.numberedPowers
+  let [firstShared,secondShared] := powers | throw "numbered power count"
+  geometryGuard "numbered common header" (firstShared.item.id == firstItem.item.id &&
+    secondShared.item.id == secondItem.item.id &&
+    firstShared.modality.id == firstItem.modality.id && secondShared.modality.id == secondItem.modality.id &&
+    firstShared.subject.map (·.id) == firstItem.subject.map (·.id) &&
+    secondShared.subject.map (·.id) == secondItem.subject.map (·.id))
   let first ← geometryResult "first" (firstItem.action `nativeAuthority.approveFirst)
   let second ← geometryResult "second" (firstItem.action `nativeAuthority.approveSecond)
   let third ← geometryResult "third" (firstItem.action `nativeAuthority.amendLaw)

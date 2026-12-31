@@ -36,16 +36,6 @@ open CnLaw.Organization CnLaw.Semantics.OrganizationAuthority
 open CnLaw.Syntax CnLaw.Objects
 open CnLaw.Syntax.Static GeneralPrinciple StateInstitution
 
-private structure ListedRoute where
-  action : Action
-  subject : Subject
-  constrained : Bool
-  qualified : Bool
-
-private structure ListedScope where
-  actor : ObjectId
-  items : List (List ListedRoute)
-
 private def decisionScope {db : Registry Edition} {key} {s : Selected db key}
     (arg : Cursor s) : Option Bool := do
   let holder ← arg.role .nmod
@@ -68,23 +58,16 @@ private def subjects {db : Registry Edition} {key} {s : Selected db key}
   let group ← (← arg.role .nmod).projectedGroup
   heads group.members
 
-private def routes {db : Registry Edition} {key} {s : Selected db key}
-    (list child : Cursor s) : Option (List ListedRoute) := do
-  let power ← (list.powerItem (← child.node.row.grammar.address)).toOption
-  guard (power.item.id == child.id)
-  let selected ← (power.exercisesMatching Action.ofObjectId).toOption
-  let mut exercises := []
-  for (action,clause) in selected do
-    let [arg] := clause.arguments | none
-    let limited := !(clause.conditions.isEmpty && clause.qualifications.isEmpty &&
-      clause.prohibitions.isEmpty)
-    exercises := (action,arg,limited) :: exercises
-  let some (_,target,_) := exercises.head? | return []
-  guard (exercises.all fun (_,arg,_) => arg.id == target.id)
-  let values ← subjects target
-  let qualified := values.contains .standingCommitteeDecision && (decisionScope target).getD false
-  return values.flatMap fun subject => exercises.reverse.map fun (action,_,constrained) =>
-    ⟨action,subject,constrained,qualified⟩
+-- The legacy enum decoder projects the actual shared exercise group.
+-- Preserve its common argument and printed order; do not store a second
+-- authority model with independent condition or qualification flags.
+private def listedGroup {db : Registry Edition} {key} {s : Selected db key}
+    (power : PowerItem s) : Option (List (Subject × List (Action × Exercise s))) := do
+  let exercises ← (power.exercisesMatching Action.ofObjectId).toOption
+  let some (_,first) := exercises.head? | return []
+  let [target] := first.arguments | none
+  guard (exercises.all fun (_,exercise) => exercise.arguments.map (·.id) == [target.id])
+  return (← subjects target).map fun subject => (subject,exercises)
 
 private structure ItemSource where
   db : Registry Edition
@@ -97,17 +80,17 @@ private def itemSource (edition : Edition) : Option ItemSource := do
   let list := (← (query s `powers.items).toOption).cursor
   return ⟨db, s, list⟩
 
-private def listedScope (edition : Edition) : Option ListedScope := do
-  let list := (← itemSource edition).items
-  let actor ← (← (← (← list.parent?).parent?).role .nsubj).objectId.toOption
-  let members ← list.numberedMembers.toOption
-  let groups ← members.mapM (fun (_,child) => routes list child)
-  return ⟨actor, groups.filter (!·.isEmpty)⟩
+private def listedGroups (source : ItemSource) :
+    Option (List (List (Subject × List (Action × Exercise source.selected)))) := do
+  let members ← source.items.numberedPowers.toOption
+  let groups ← members.mapM listedGroup
+  return groups.filter (!·.isEmpty)
 
 @[legal_auxiliary "Project the numbered action and object pairs from one edition"]
 def listedItemRoutesFor (edition : Edition) : Option (List (List (Action × Subject))) := do
-  let scope ← listedScope edition
-  return scope.items.map fun rows => rows.map fun r => (r.action,r.subject)
+  let groups ← listedGroups (← itemSource edition)
+  return groups.map fun rows => rows.flatMap fun (subject,exercises) =>
+    exercises.map fun (action,_) => (action,subject)
 
 @[legal_auxiliary "Check the residual scope against the standing classification in the same edition"]
 def residualScope (edition : Edition) : Option (ObjectId × ResidualPowerBasis) := do
@@ -115,8 +98,7 @@ def residualScope (edition : Edition) : Option (ObjectId × ResidualPowerBasis) 
   let s := source.selected
   let h ← (source.db.atEdition (CongressStatus.article57.key `highest) edition).toOption
   let list := source.items
-  let (_,child) ← (← list.numberedMembers.toOption).getLast?
-  let item ← (list.powerItem (← child.node.row.grammar.address)).toOption
+  let item ← (← list.numberedPowers.toOption).getLast?
   let actor ← (← item.subject).objectId.toOption
   guard ((← (query h `highest.classification).toOption).cursor.modality == some .definition)
   guard ((← (query h `highest.congress).toOption).cursor.objectReference.toOption == some (.object actor))
@@ -135,33 +117,43 @@ def residualScope (edition : Edition) : Option (ObjectId × ResidualPowerBasis) 
   let basis ← ResidualPowerBasis.ofObjectId (← (← inside `powers.residual).identity)
   return (actor,basis)
 
-/-- Keep the linked qualifier on the same governed object. An absent
-or ambiguous interpretation cannot establish a grant. -/
-@[legal_auxiliary "Evaluate one exact action and subject in the selected list"]
-private def listedPowerFor (authority : ListedScope)
-    (actor : OrgId) (action : Action) (subject : Subject) (impropriety : FactStatus) : FactStatus :=
-  if actor != authority.actor then .negated else
-    match authority.items.flatten.filter (fun row => row.action == action && row.subject == subject) with
-    | [] => .negated
-    | [route] =>
-      if route.constrained then .undetermined
-      else if subject != .standingCommitteeDecision then .established
-      else if route.qualified then impropriety else .undetermined
-    | _ => .undetermined
+-- The retired observation interface supplies only the impropriety of the
+-- actual selected decision. All other required observations remain unknown.
+-- Use the common exercise evaluator before accepting that limited input.
+private def legacyObservation {db : Registry Edition} {key} {s : Selected db key}
+    (subject : Subject) (exercise : Exercise s) : FactStatus → FactStatus :=
+  let applicability := exercise.evaluate .established fun node =>
+    if exercise.power.subject.any (·.id == node.id) then .established else .undetermined
+  if applicability.toOption != some .established then fun _ => .undetermined
+  else if subject != .standingCommitteeDecision then fun _ => .established
+  else
+    let qualified := match exercise.arguments with
+      | [target] => (decisionScope target).getD false
+      | _ => false
+    if qualified then id else fun _ => .undetermined
 
--- The retired point-query interface selects one fixed edition. Reuse the
--- result of the existing source query rather than preparing the same registry
--- for each observation; no other edition is prepared or persisted here.
-private def selectedListedScope : Option ListedScope := listedScope .amended2018
+-- A compact, transient compatibility dispatch table is generated from the
+-- selected exercises, not stored as a separate legal relation or per-edition
+-- model. No case observation is admitted without the checked source geometry.
+private def listedQueryFor (edition : Edition) :
+    Option (OrgId → Action → Subject → FactStatus → FactStatus) := do
+  let source ← itemSource edition
+  let list := source.items
+  let holder ← (← (← (← list.parent?).parent?).role .nsubj).objectId.toOption
+  let groups ← listedGroups source
+  let routes := groups.flatten.flatMap fun (subject,exercises) =>
+    exercises.map fun (action,exercise) => ((action,subject),legacyObservation subject exercise)
+  return fun actor action subject impropriety =>
+    if actor != holder then .negated else
+      match (routes.filter (fun entry => entry.1 == (action,subject))).map Prod.snd with
+      | [] => .negated
+      | [observe] => observe impropriety
+      | _ => .undetermined
 
--- Capture the selected source once before applying any observations. The
--- point-query type and evaluator remain identical, including missing scope.
 @[legal_model] def listedPower :
     (actor : OrgId) → (action : Action) → (subject : Subject) →
       (impropriety : FactStatus) → FactStatus :=
-  match selectedListedScope with
-  | some scope => listedPowerFor scope
-  | none => fun _ _ _ _ => .undetermined
+  (listedQueryFor .amended2018).getD (fun _ _ _ _ => .undetermined)
 
 @[deprecated listedPower (since := "2026-12-20"), legal_auxiliary "旧查询入口转发到正式条文派生模型"]
 abbrev listed (actor : OrgId) (action : Action) (subject : Subject)

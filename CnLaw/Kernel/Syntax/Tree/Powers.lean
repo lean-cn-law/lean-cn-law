@@ -13,11 +13,9 @@ structure PowerItem (s : Selected db key) where
   modality : Cursor s
   subject : Option (Cursor s)
 
-/-- The introductory power must govern this enumeration. Resolve the
-subject by its dependency, independently of the surface word order. -/
-def Cursor.powerItem (list : Cursor s) (address : LawSource.ArticlePosition) :
-    Except Failure (PowerItem s) := do
-  let item ← list.numberedItem address
+-- The same governing header belongs to each actual numbered member.
+private def Cursor.powerHeader (list : Cursor s) :
+    Except Failure (Cursor s × Option (Cursor s)) := do
   let some pred := list.parent? | throw .wrongSource
   let some clause := pred.parent? | throw .wrongSource
   unless clause.node.row.grammar.category == .S &&
@@ -31,7 +29,24 @@ def Cursor.powerItem (list : Cursor s) (address : LawSource.ArticlePosition) :
   let some parts := clause.children | throw .invalidTree
   let subjects := parts.filter (·.node.row.grammar.dependency == some .nsubj)
   if subjects.length > 1 then throw .conflict
-  return ⟨list,item,modality,subjects.head?⟩
+  return (modality,subjects.head?)
+
+/-- The introductory power must govern this enumeration. Resolve the
+subject by its dependency, independently of the surface word order. -/
+def Cursor.powerItem (list : Cursor s) (address : LawSource.ArticlePosition) :
+    Except Failure (PowerItem s) := do
+  let item ← list.numberedItem address
+  let (modality, subject) ← list.powerHeader
+  return ⟨list,item,modality,subject⟩
+
+/-- Read the ordinary selected numbered roster and its common governing
+header once. Each member carries the very same source-bound `PowerItem`
+as point lookup; no enum membership is itself an exercise of authority. -/
+def Cursor.numberedPowers (list : Cursor s) : Except Failure (List (PowerItem s)) := do
+  let members ← list.numberedMembers
+  if members.isEmpty then return []
+  let (modality, subject) ← list.powerHeader
+  return members.map fun (_,item) => ⟨list,item,modality,subject⟩
 
 structure Exercise (s : Selected db key) where
   private mk ::
