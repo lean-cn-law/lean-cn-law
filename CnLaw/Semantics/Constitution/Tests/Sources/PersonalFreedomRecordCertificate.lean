@@ -37,7 +37,7 @@ private theorem ownerCount :
 /-- Exact registered source read for the actual Article 37 procedure. The
 owner and registry maps remain abstract; local Entry.read is unchanged. -/
 theorem actualSelectedRecord :
-    ∃ db (template : EntryTemplate Edition Label Bindings),
+    ∃ (db : Registry Edition) (template : EntryTemplate Edition Label Bindings),
       HistoricalCorpus.registryFor sources = .ok db ∧
       db.reference = articlePreparedWindows.referenceFor? ∧ template.identity = key ∧
       ∀ edition, db.record key edition =
@@ -82,15 +82,15 @@ theorem actualSelectedRecord :
 -- Direct actual positive and wrong-source controls for the same template.
 -- Dropping unrelated pins may not affect the selected source; changing its
 -- own identity must fail, rather than becoming an unknown legal fact.
-private def localReadControls : Bool := (do
+private def localReadControls : Bool := (show Option Bool from do
   let templates ← article37.entryTemplates.toOption
-  let [template] := templates.filter (fun item => item.identity == key) | none
+  let [template] := templates.filter (fun (item : EntryTemplate Edition Label Bindings) => item.identity == key) | none
   let full := HistoricalCorpus.pin sources
   let localOnly := fun id e => if id == key then full id e else none
   let changed := fun id e => if id == key then full (article37.key `personalFreedomInviolable) e
     else full id e
   return HistoricalCorpus.supportedEditions.all fun e =>
-    ((do
+    ((show Option Bool from do
       let original ← (template.bindPin full |>.read e).toOption
       let localRecord ← (template.bindPin localOnly |>.read e).toOption
       let .error .wrongSource := (template.bindPin changed).read e | none
