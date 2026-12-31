@@ -15,7 +15,11 @@ The declaration refers to one typed value: no per-field term elaboration. -/
   let body : TSyntax `term := ⟨stx⟩
   let before ← getEnv
   let expanded ← `(def $name := $body)
-  withMacroExpansion stx expanded <| elabCommand expanded
+  -- One immutable article is already a top-level cached constant. Do
+  -- not turn every closed constructor fragment into its own native
+  -- initializer. This compiler option is scoped to this generated def.
+  withMacroExpansion stx expanded <|
+    withScope (fun scope => { scope with opts := scope.opts.setBool `compiler.extract_closed false }) <| elabCommand expanded
   if (← get).messages.hasErrors then return
   let decl ← liftTermElabM <| resolveGlobalConstNoOverload name.raw
   unless !before.contains decl do throwErrorAt name "expected a new authored declaration"
