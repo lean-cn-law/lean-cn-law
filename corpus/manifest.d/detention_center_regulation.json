@@ -1,0 +1,20 @@
+{
+  "id": "detention_center_regulation",
+  "department": "Administrative",
+  "local_file": "corpus/detention_center_regulation.md",
+  "lawrefbook_path": "",
+  "china_law_path": "",
+  "source_url": "https://xzfg.moj.gov.cn/front/law/detail?LawID=340",
+  "title_zh": "拘留所条例",
+  "title_en": "Detention Center Regulations",
+  "norm_level": "adminRegulation",
+  "enacted_date": "2012-02-23",
+  "amended_date": "2012-02-23",
+  "effective_date": "2012-04-01",
+  "expected_start_article": 1,
+  "parent_law_id": null,
+  "sha256": "91eff192088642ef76afdfbd957b5f126c8517312c182de83c6d9bf3928c1895",
+  "bytes": 8382,
+  "lines": 144,
+  "document_number": "中华人民共和国国务院令第614号"
+}
