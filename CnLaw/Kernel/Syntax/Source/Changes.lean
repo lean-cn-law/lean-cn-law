@@ -593,12 +593,12 @@ private theorem mapM_except_map {A B C : Type} (items : List A)
   induction items with
   | nil => rfl
   | cons item rest ih =>
-    cases found : read item with
-    | error issue => simp [List.mapM_cons, found, Except.map, bind, Except.bind]
-    | ok value =>
-      cases tail : rest.mapM read with
-      | error issue => simp [List.mapM_cons, found, ih, tail, Except.map, bind, Except.bind]
-      | ok values => simp [List.mapM_cons, found, ih, tail, Except.map, bind, Except.bind] <;> rfl
+    -- Rewrite the recursive fusion equality before unfolding Except.map;
+    -- otherwise the projected lambda ceases to match the induction hypothesis.
+    simp only [List.mapM_cons]
+    rw [ih]
+    cases found : read item <;> cases tail : rest.mapM read <;>
+      simp [found,tail,Except.map,bind,Except.bind] <;> rfl
 
 /-- Bind a source proof without rerunning the actual list of logical entries.
 Both sides use the same variant checks, order, errors and deferred plans. -/
