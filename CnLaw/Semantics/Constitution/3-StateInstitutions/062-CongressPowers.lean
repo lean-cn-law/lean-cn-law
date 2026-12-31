@@ -444,7 +444,7 @@ formalized_article article62
                   | ADP "由"
                   | NOUN .obl
                     | ADJ "最高" .amod =>
-                        model residualRank : ObjectId := highest.rank
+                        model residualRank : ObjectId := CnLaw.Semantics.Constitution.CongressStatus.highest.rank
                     | NOUN
                       | NOUN "国家权力" .nmod =>
                           use_term powerOrgans.statePowerTerm =>

@@ -17,6 +17,8 @@ import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«031-SpecialAdminis
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«059-CongressComposition»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«060-CongressTerm»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«085-StateCouncilIdentity»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«065-StandingCommitteeComposition»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«068-StandingCommitteeLeadership»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«069-StandingCommitteeAccountability»
@@ -259,5 +261,43 @@ private def sourceCounts : List (Article Edition Label Bindings × Nat) :=
     localMember.member.node.start ≤ range.id && range.id < level.id &&
     level.id < localMember.member.id &&
     !(national.member.node.start ≤ range.id && range.id ≤ national.member.id)).getD false
+
+-- A bare same-spelling model is not a legal citation. The full registry
+-- contains both the national congress rank and the supervisory rank.
+private def rankRegistry := (registryFor (articles ++ [
+  StateInstitution.article62, StateCouncilIdentity.article85])).toOption
+
+#guard supportedEditions.all fun e => (show Option Bool from do
+  let db ← rankRegistry
+  let r62 ← (db.atEdition (StateInstitution.article62.key `powers) e).toOption
+  let r85 ← (db.atEdition (StateCouncilIdentity.article85.key `identity) e).toOption
+  let source ← (db.atEdition (CongressStatus.article57.key `highest) e).toOption
+  let rank ← loc source `highest.rank
+  let one ← loc r62 `powers.residualRank
+  let two ← loc r85 `identity.rank
+  let read ← db.modelWithOrigin
+  let first ← (read (StateInstitution.article62.key `powers) e `powers.residualRank).toOption
+  let second ← (read (StateCouncilIdentity.article85.key `identity) e `identity.rank).toOption
+  let actual := CongressStatus.article57.key `highest
+  let exactOrigin := fun (trace : ModelResolution Bindings) =>
+    trace.steps.getLast?.any (fun step => step.owner == actual &&
+      step.evidence.any (fun witness => witness.site == source.record.site))
+  return rank.objectId.toOption == some ⟨"cn.constitution.art57.highest"⟩ &&
+    one.objectId.toOption == rank.objectId.toOption && two.objectId.toOption == rank.objectId.toOption &&
+    exactOrigin first && exactOrigin second).getD false
+
+#guard (show Option Bool from do
+  let db ← rankRegistry
+  let caller := StateInstitution.article62.key `powers
+  let e := Edition.amended2018
+  let .error .conflict := db.model caller e `highest.rank | none
+  let [congress] ← (db.model caller e `CnLaw.Semantics.Constitution.CongressStatus.highest.rank).toOption | none
+  let [commission] ← (db.model caller e `CnLaw.Semantics.Constitution.SupervisoryLeadership.highest.rank).toOption | none
+  let read ← db.modelWithOrigin
+  let congressTrace ← (read caller e `CnLaw.Semantics.Constitution.CongressStatus.highest.rank).toOption
+  let commissionTrace ← (read caller e `CnLaw.Semantics.Constitution.SupervisoryLeadership.highest.rank).toOption
+  return congress.identity == commission.identity &&
+    congressTrace.steps.head?.any (·.owner == CongressStatus.article57.key `highest) &&
+    commissionTrace.steps.head?.any (·.owner == SupervisoryLeadership.article125.key `highest)).getD false
 
 end CheckGroupBSourceGeometry

@@ -31,7 +31,7 @@ formalized_article article85
         | AUX "是" .cop, { explanation := "系词，引出机关身份。" }
         | NOUN
           | NOUN .adjunction .nmod
-            | ADJ "最高" .amod => model rank := highest.rank => { explanation := "引用第五十七条的最高地位。" }
+            | ADJ "最高" .amod => model rank := CnLaw.Semantics.Constitution.CongressStatus.highest.rank => { explanation := "引用第五十七条的最高地位。" }
             | NOUN "国家权力机关" =>
                 model principal := highest.congress =>
                   { explanation := "第五十七条认定的全国人大。" }

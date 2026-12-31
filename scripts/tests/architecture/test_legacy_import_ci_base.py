@@ -68,6 +68,7 @@ class ProtectedBase(unittest.TestCase):
                         for name, command in (("seed", "seed"), ("primary", "primary"),
                                               ("normverify", "primary"),
                                               ("workers", "worker"), ("aggregate", "aggregate"))}
+        experimental["history_qualification"] = "history_qualification.py"
         prepare = "scripts/legacy_import_baseline.py --prepare-ci"
         self.assertEqual({name for name, body in jobs.items() if prepare in body},
                          ordinary.keys() | experimental.keys())
@@ -83,7 +84,8 @@ class ProtectedBase(unittest.TestCase):
                                     body.index(prepare))
                 else:
                     self.assertIn("github.event_name == 'workflow_dispatch'", body)
-                    self.assertIn("inputs.national_matrix_ab_sha", body)
+                    self.assertIn("inputs.history_audit_sha" if name == "history_qualification" else
+                                  "inputs.national_matrix_ab_sha", body)
                     self.assertLess(body.index('test "$(git rev-parse HEAD)" = "$GITHUB_SHA"'),
                                     body.index(prepare))
 

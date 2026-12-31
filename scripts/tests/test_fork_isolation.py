@@ -41,7 +41,26 @@ class ForkIsolationTests(unittest.TestCase):
         partition_jobs = {"partition_producer", "partition_left", "partition_right"}
         national_jobs = {"national_trial_seed", "national_trial_primary", "national_trial_workers",
                          "national_trial_aggregate", "national_trial_normverify"}
-        self.assertEqual(set(jobs), {"verify", "verify-national", "report-sync-results"} | partition_jobs | national_jobs)
+        self.assertEqual(set(jobs), {"verify", "verify-national", "report-sync-results", "history_qualification"} | partition_jobs | national_jobs)
+        history = jobs["history_qualification"]
+        self.assertEqual(re.findall(r"(?m)^    if: (.+)$", history),
+                         ["github.event_name == 'workflow_dispatch' && inputs.history_audit_sha != ''"])
+        self.assertEqual(re.findall(r"(?m)^    permissions:.*(?:\n      .*)*", history),
+                         ["    permissions:\n      contents: read"])
+        self.assertNotRegex(history, r"(?m)^    (needs|environment):")
+        self.assertIn("APPROVED_HISTORY_SHA: ${{ inputs.history_audit_sha }}", history)
+        self.assertIn('test "$GITHUB_REPOSITORY" = lean-cn-law/lean-cn-law', history)
+        self.assertIn('test "$APPROVED_HISTORY_SHA" = "$GITHUB_SHA"', history)
+        self.assertIn('test "$(git rev-parse HEAD)" = "$GITHUB_SHA"', history)
+        self.assertEqual(history.count("actions/checkout@"), 1)
+        self.assertRegex(history, r"uses: actions/checkout@\S+\n        with:\n          persist-credentials: false\n          fetch-depth: 2\n          ref: \$\{\{ github.sha \}\}")
+        self.assertEqual(history.count("persist-credentials:"), 1)
+        self.assertNotIn("continue-on-error", history)
+        self.assertNotRegex(history, r"(?i)\bsecrets\b|github\s*(?:\.\s*token|\[)|pull_request_target")
+        prepare = "scripts/legacy_import_baseline.py --prepare-ci"
+        self.assertEqual(history.count(prepare), 1)
+        self.assertLess(history.index('test "$(git rev-parse HEAD)" = "$GITHUB_SHA"'), history.index(prepare))
+        self.assertLess(history.index(prepare), history.index("scripts/verification/history_qualification.py"))
         for name in sorted(national_jobs):
             body = jobs[name]
             gate = "github.event_name == 'workflow_dispatch' && inputs.national_matrix_ab_sha != ''"

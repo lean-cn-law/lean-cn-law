@@ -1,0 +1,74 @@
+import sys
+import os
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from verification import constitution_history_audit as audit
+
+
+class HistoryQualificationTests(unittest.TestCase):
+    def test_single_discovery_scope(self):
+        owners = ["CnLaw.Semantics.Constitution.Example", "CnLaw.Semantics.Other.Example",
+                  "CnLaw.Semantics.Constitution.NewOwner"]
+        with patch.object(audit, "formalized_modules", return_value=owners):
+            expected = [owners[0], owners[2]]
+            self.assertEqual(audit.history_modules(), expected)
+            self.assertEqual(audit.build_targets(), [*expected, *audit.HISTORY_SUPPORT])
+            rendered = audit.render_repository()
+            self.assertFalse("import " + owners[1] in rendered)
+            self.assertTrue(all("import " + name in rendered for name in audit.build_targets()))
+
+    def test_malformed_or_empty_roster_fails_closed(self):
+        for owners in ([], ["CnLaw.Semantics.Constitution.Example"] * 2):
+            with patch.object(audit, "formalized_modules", return_value=owners):
+                with self.assertRaises(ValueError):
+                    audit.build_targets()
+                with self.assertRaises(ValueError):
+                    audit.render_repository()
+
+    def test_diagnostic_keeps_original_failed_exit(self):
+        rendered = audit.render(["CnLaw.Semantics.Constitution.Example"])
+        self.assertIn("article.auditHistory db", rendered)
+        self.assertIn("diagnoseArticle article db", rendered)
+        self.assertIn("wholeCorpusEditions={complete} failed={failed}", rendered)
+        self.assertIn('if failed != 0 then throw (IO.userError "incomplete history audit")', rendered)
+
+    def test_exact_official_dispatch_and_dirty_source_gate(self):
+        from verification import history_qualification as runner
+        sha = "a" * 40
+        good = {"GITHUB_REPOSITORY": "lean-cn-law/lean-cn-law", "GITHUB_EVENT_NAME": "workflow_dispatch",
+                "GITHUB_SHA": sha, "APPROVED_HISTORY_SHA": sha}
+        with patch.dict(os.environ, good, clear=True), \
+             patch.object(runner.subprocess, "check_output", side_effect=[sha + "\n", ""]), \
+             patch.object(runner.subprocess, "run") as generate, \
+             patch.object(runner, "resolve_packages") as packages, \
+             patch.object(runner, "build_targets", return_value=["CnLaw.Semantics.Constitution.Example"]) as targets, \
+             patch.object(runner, "build") as build, \
+             patch.object(runner, "verify_constitution_history") as audit_history, \
+             patch.object(runner, "registered_audits", return_value=["registered fixture"]) as registered, \
+             patch.object(runner, "run_audits") as audit_runner:
+            runner.main()
+            generate.assert_called_once()
+            packages.assert_called_once()
+            targets.assert_called_once()
+            self.assertEqual(build.call_count, 2)
+            self.assertTrue(build.call_args.kwargs["stock"])
+            audit_history.assert_called_once()
+            registered.assert_called_once_with("supervisory-source-geometry", root=runner.ROOT)
+            audit_runner.assert_called_once_with(["registered fixture"], root=runner.ROOT)
+        for overrides in ({"GITHUB_REPOSITORY": "fork/lean-cn-law"},
+                          {"GITHUB_EVENT_NAME": "pull_request"},
+                          {"APPROVED_HISTORY_SHA": "b" * 40},
+                          {"GITHUB_SHA": "branch", "APPROVED_HISTORY_SHA": "branch"}, {}):
+            with patch.dict(os.environ, {**good, **overrides}, clear=True), \
+                 patch.object(runner.subprocess, "check_output", side_effect=[sha + "\n", "M source\n"]), \
+                 patch.object(runner, "build") as build:
+                with self.assertRaises(ValueError):
+                    runner.main()
+                build.assert_not_called()
+
+
+if __name__ == "__main__":
+    unittest.main()
