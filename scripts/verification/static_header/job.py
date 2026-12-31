@@ -129,7 +129,9 @@ def launch(private,env,files,seal,chosen,headers,paths,mode,resident,run_native,
     # The actual Lake launcher owns all output, traces and build hashes.
     prepared_start=time.monotonic()
     check(files==manifest(),'source change before launch')
+    sealed=time.monotonic()
     lean=(P(sp.check_output(['lake','env','lean','--print-prefix'],text=True).strip())/'bin/lean').resolve(strict=True)
+    toolchain_ready=time.monotonic()
     policy=dict(lean=str(lean),lean_sha=h(lean),root=str(root),job=fingerprint([seal,uuid.uuid4().hex]),ab=mode=="--ab",
                 headers={str(root/x['path']):headers[str(root/x['path'])] for x in chosen},
                 sources={str(root/x['path']):files[str(root/x['path'])] for x in chosen})
@@ -154,7 +156,7 @@ def launch(private,env,files,seal,chosen,headers,paths,mode,resident,run_native,
     else:server=nullcontext()
     with server as broker:
         run_native(['lake','env',str(native),str(shim),str(private/'names'),mode],env)
-    result=dict(preparation_seconds=start-prepared_start,lake_seconds=time.monotonic()-start)
+    result=dict(preparation_seconds=start-prepared_start,lake_seconds=time.monotonic()-start, preparation_detail_seconds=dict(source_reseal=sealed-prepared_start,toolchain_lookup=toolchain_ready-sealed,adapter=start-toolchain_ready))
     if resident:result.update(worker_telemetry=broker.measurements(),relay=policy["resident"])
     return result
 
@@ -167,6 +169,33 @@ def cold_order(possible,chosen):
     order=accelerated+[p for p in possible if p not in selected]
     check(len(order)==len(possible) and set(order)==set(possible),'incomplete cold roster')
     return order
+
+def native_phase_profile(reports):
+    # Bounded diagnostic summary of the already authenticated native receipt.
+    # No extra compiler runs, no changed flags, no new eligibility decision.
+    phases=("frontend","olean","ilean","c")
+    for row in reports:
+        ns=row["phaseNs"]
+        check(len(ns)==len(phases) and all(type(x) is int and x>=0 for x in ns),
+              "invalid actual native phase receipt")
+    out={}
+    for label,rows in (("ordinary_compared",[r for r in reports if len(r["records"])==2]),
+                       ("resident_only",[r for r in reports if len(r["records"])==1])):
+        summary={}
+        for i,phase in enumerate(phases):
+            ordered=sorted(rows,key=lambda r:(r["phaseNs"][i],r["module"]))
+            if not ordered:
+                summary[phase]={"sum_seconds":0,"median_seconds":None,"p95_seconds":None,"slowest":[]}
+                continue
+            size=len(ordered)
+            summary[phase]={"sum_seconds":sum(r["phaseNs"][i] for r in ordered)/1e9,
+                "median_seconds":ordered[(size-1)//2]["phaseNs"][i]/1e9,
+                "p95_seconds":ordered[(95*size+99)//100-1]["phaseNs"][i]/1e9,
+                "slowest":[{"module":r["module"],"seconds":r["phaseNs"][i]/1e9,
+                            "artifact_bytes":{flag:a["bytes"] for flag,a in r["records"][-1]["artifacts"].items()}}
+                           for r in reversed(ordered[-5:])]}
+        out[label]={"count":len(rows),"phases":summary}
+    return out
 
 def cold_receipts(paths,chosen,files,reports):
     from lean_module_path import module_name_for_path
@@ -199,7 +228,7 @@ def cold_receipts(paths,chosen,files,reports):
         if labels==['ordinary','resident']:
             check(all(r['records'][0][k]==final[k] for k in ('artifacts','stdout','stderr')),'resident comparison drift');ordinary+=1
         else:warm+=1
-    return dict(context_detail_seconds={k:sum(r["contextSeconds"][k] for r in reports) for k in ("resolve","region_prepare","other")},adapter_seconds={k:sum(r["adapterSeconds"][k] for r in reports) for k in ("context","queue","beforeLoad","afterLoad","outputs","other")},native_phase_seconds={k:sum(r["phaseNs"][i] for r in reports)/1e9 for i,k in enumerate(("frontend","olean","ilean","c"))},requested=len(paths),eligible=len(eligible),resident=len(names),ordinary_fallback=len(paths)-len(names),ordinary_comparisons=ordinary,warm_only=warm,trace_sha=fingerprint(traces),resident_receipts_sha=fingerprint(sorted(reports,key=lambda r:r['module'])),phase_seconds={phase:sum(op['seconds'] for r in reports for op in r['records'] if op['label']==phase) for phase in ('ordinary','resident')})
+    return dict(native_profile=native_phase_profile(reports),context_detail_seconds={k:sum(r["contextSeconds"][k] for r in reports) for k in ("resolve","region_prepare","other")},adapter_seconds={k:sum(r["adapterSeconds"][k] for r in reports) for k in ("context","queue","beforeLoad","afterLoad","outputs","other")},native_phase_seconds={k:sum(r["phaseNs"][i] for r in reports)/1e9 for i,k in enumerate(("frontend","olean","ilean","c"))},requested=len(paths),eligible=len(eligible),resident=len(names),ordinary_fallback=len(paths)-len(names),ordinary_comparisons=ordinary,warm_only=warm,trace_sha=fingerprint(traces),resident_receipts_sha=fingerprint(sorted(reports,key=lambda r:r['module'])),phase_seconds={phase:sum(op['seconds'] for r in reports for op in r['records'] if op['label']==phase) for phase in ('ordinary','resident')})
 
 def cold_resident_build(paths,run_native,*,approval,workers=2):
     """Reviewed exact cold roster, no prewarmed or externally supplied native artifacts.
@@ -213,7 +242,7 @@ def cold_resident_build(paths,run_native,*,approval,workers=2):
     check((approval=="APPROVED_HISTORY_SHA" and os.getenv("CNLAW_HISTORY_RESIDENT")=="true") or (approval=="APPROVED_STATIC_HEADER_SHA" and os.getenv("CNLAW_DISPOSABLE_TRUSTED_JOB")=="1"),"explicit reviewed resident mode required")
     ctx=trusted_trial_context(os.environ,approval=approval)
     check(paths and len(paths)==len(set(paths)),'empty or duplicate cold source roster')
-    started=time.monotonic();files=manifest();seal=fingerprint(files)
+    started=time.monotonic();files=manifest();seal=fingerprint(files);initial_sealed=time.monotonic()
     from lean_module_path import module_name_for_path,source_path_for_module
     for p in paths:
         q=P(p);check(not q.is_absolute() and q.as_posix()==p and source_path_for_module(module_name_for_path(q)).as_posix()==p and str(root/q) in files,'unreviewed cold source')
@@ -222,9 +251,14 @@ def cold_resident_build(paths,run_native,*,approval,workers=2):
         detection_done=time.monotonic()
         launched=launch(private,env,files,seal,chosen,headers,order,'--cold',True,run_native,workers=workers)
         reports=[json.loads(q.read_bytes()) for q in private.glob('*.record.json')]
+        receipt_started=time.monotonic()
         receipt=cold_receipts(paths,chosen,files,reports)
+        receipts_ready=time.monotonic()
         check(files==manifest() and trusted_trial_context(os.environ,approval=approval)==ctx,'reviewed source changed during cold compile')
-        receipt.update(dict(worker_telemetry=launched['worker_telemetry'],relay=launched['relay'],recognized=recognized,discovery_seconds=detection_done-started,launch_preparation_seconds=launched['preparation_seconds'],lake_seconds=launched['lake_seconds'],total_seconds=time.monotonic()-started,commit=ctx['candidate'],source=seal,adopted=False))
+        receipt.update(dict(worker_telemetry=launched['worker_telemetry'],relay=launched['relay'],recognized=recognized,discovery_seconds=detection_done-started,
+                            discovery_detail_seconds=dict(initial_seal=initial_sealed-started,detector_and_roster=detection_done-initial_sealed),
+                            final_detail_seconds=dict(receipts=receipts_ready-receipt_started,source_reseal_and_context=time.monotonic()-receipts_ready),
+                            launch_preparation_detail_seconds=launched['preparation_detail_seconds'],launch_preparation_seconds=launched['preparation_seconds'],lake_seconds=launched['lake_seconds'],total_seconds=time.monotonic()-started,commit=ctx['candidate'],source=seal,adopted=False))
         print('Cold resident actual author build '+json.dumps(receipt,sort_keys=True),flush=True)
         return receipt
 

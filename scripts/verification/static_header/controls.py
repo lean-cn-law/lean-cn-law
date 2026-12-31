@@ -141,7 +141,7 @@ with tempfile.TemporaryDirectory() as folder:
         f=j.root/p;f.parent.mkdir(parents=True,exist_ok=True);f.write_text('fixture');inputs[str(f)]=j.h(f)
         stem=Path(p).with_suffix('');trace=j.root/'.lake/build/lib/lean'/stem.with_suffix('.trace');trace.parent.mkdir(parents=True,exist_ok=True);trace.write_text(json.dumps(dict(synthetic=False,outputs={'o':['stock']})));traces.append(trace)
         for flag,tree,suffix in [('-o','lib/lean','.olean'),('-i','lib/lean','.ilean'),('-c','ir','.c')]:
-            f=j.root/'.lake/build'/tree/stem.with_suffix(suffix);f.parent.mkdir(parents=True,exist_ok=True);f.write_text('ordinary bytes');artifacts.setdefault(p,{})[flag]={'sha':j.h(f)}
+            f=j.root/'.lake/build'/tree/stem.with_suffix(suffix);f.parent.mkdir(parents=True,exist_ok=True);f.write_text('ordinary bytes');artifacts.setdefault(p,{})[flag]={'sha':j.h(f),'bytes':f.stat().st_size}
     op=dict(label='resident',seconds=1,artifacts=artifacts[paths[0]],stdout='out',stderr='err')
     stem=Path(paths[0]).with_suffix('');setup=j.root/'.lake/build/ir'/stem.with_suffix('.setup.json');setup.write_text('actual setup');argv=[str(j.root/paths[0])]
     for flag,tree,suffix in [('-o','lib/lean','.olean'),('-i','lib/lean','.ilean'),('-c','ir','.c')]:argv.extend([flag,str(j.root/'.lake/build'/tree/stem.with_suffix(suffix))])
@@ -258,3 +258,25 @@ if sys.platform != 'win32':
             wrong=root/f'{n}.setup.json';wrong.write_bytes(setup.read_bytes());args[-2]=str(wrong);bad={};assert m.resolve_context(args,policy,root,'/actual/path',bad) is None and not bad
         assert entries[0][0][4]==entries[1][0][4] and entries[0][1]['descriptor']==entries[1][1]['descriptor'] and entries[0][1]['setup']!=entries[1][1]['setup']
     print('Single authenticated actual setup bytes and wrong setup path controls passed')
+
+
+# Timing-only profile preserves original authenticated records and exact cohorts.
+def fixture_profile(name,phase,trial):
+    return dict(module=name,phaseNs=[phase,2,3,4],
+        records=([dict(label="ordinary")] if trial else [])+
+        [dict(label="resident",artifacts={"-o":{"bytes":123},"-i":{"bytes":4},"-c":{"bytes":42}})])
+rows=[fixture_profile("A",100,True),fixture_profile("B",300,True),
+      *[fixture_profile(str(i),i,False) for i in range(1,21)]]
+profile=j.native_phase_profile(rows)
+assert profile["ordinary_compared"]["count"]==2 and profile["resident_only"]["count"]==20
+p=profile["ordinary_compared"]["phases"]["frontend"]
+assert p["sum_seconds"]==400/1e9 and p["median_seconds"]==100/1e9 and p["p95_seconds"]==300/1e9
+assert p["slowest"][0]=={"module":"B","seconds":300/1e9,"artifact_bytes":{"-o":123,"-i":4,"-c":42}}
+p=profile["resident_only"]["phases"]["frontend"]
+assert p["p95_seconds"]==19/1e9 and len(p["slowest"])==5
+assert j.native_phase_profile([])["resident_only"]["phases"]["c"]["p95_seconds"] is None
+for invalid in ([1,2,3],[-1,2,3,4],[True,2,3,4],[1.0,2,3,4]):
+    try:j.native_phase_profile([dict(rows[0],phaseNs=invalid)])
+    except RuntimeError:pass
+    else:raise AssertionError("invalid native timing receipt accepted")
+print("Actual native timing receipt distribution, top-5, empty and malformed controls passed")
