@@ -67,33 +67,12 @@ private def convertedRemoval : Option RemovalModel := do
             conclusion := "按原文各项读取罢免机关与职务。"
             scopeNote := "列明罢免权限，不推定已罢免。" }, (actor,mode,action,rows)⟩
 
-private abbrev removalEvidence (model : RemovalModel) : Prop :=
-  Personnel.officeUniverse.all (fun office =>
-    (model.expected.2.2.2.flatten.find? (·.office == office)).isSome) = true ∧
-    Personnel.Action.remove = model.expected.2.2.1
-
-private theorem removalCertificate :
-    convertedRemoval.isSome = true ∧
-    ∀ h : convertedRemoval.isSome = true, removalEvidence (convertedRemoval.get h) :=
-  @checkedProjection RemovalModel convertedRemoval removalEvidence (fun _ => inferInstance)
-    (by decide +kernel)
-
 @[legal_model]
 def current : CnLaw.LegalModel
     (ObjectId × CnLaw.NKind × Personnel.Action × List (List Personnel.Power)) :=
-  convertedRemoval.get removalCertificate.1
+  convertedRemoval.get (by decide +kernel)
 
--- Change the name of the model once, before projecting its fields.
-private theorem currentEvidence : removalEvidence current :=
-  removalCertificate.2 removalCertificate.1
-
-private theorem currentCovered :
-    Personnel.officeUniverse.all (fun office =>
-      (current.expected.2.2.2.flatten.find? (·.office == office)).isSome) = true :=
-  currentEvidence.1
-
-theorem currentAction : Personnel.Action.remove = current.expected.2.2.1 :=
-  currentEvidence.2
+theorem currentAction : Personnel.Action.remove = current.expected.2.2.1 := by decide +kernel
 
 end CnLaw.Semantics.Constitution.CongressRemoval
 
@@ -244,8 +223,8 @@ def removalItemRoutes : List (List Power) :=
 
 @[legal_auxiliary "由正式树核验 2018 年兼容查询覆盖全部职位值"]
 private theorem removalHasOffice :
-    officeUniverse.all (fun office => (removalItemRoutes.flatten.find? (·.office == office)).isSome) = true :=
-  CongressRemoval.currentCovered
+    officeUniverse.all (fun office => (removalItemRoutes.flatten.find? (·.office == office)).isSome) = true := by
+  decide +kernel
 
 /-- 2018 年罢免职务查询使用同一正式条文树。 -/
 @[legal_model] def removalForOffice : Office → Power :=
