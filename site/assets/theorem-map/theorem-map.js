@@ -10,6 +10,12 @@
   function tn(n, one, many) { return Number(n) === 1 ? one : many; }
   var byId = {};
   laws.forEach(function (l) { byId[l.id] = l; });
+  var thByIndex = {};
+  laws.forEach(function (l) {
+    l.arts.forEach(function (a) {
+      a.ths.forEach(function (t) { thByIndex[t.idx] = t; });
+    });
+  });
   var depts = [];
   laws.forEach(function (l) { if (depts.indexOf(l.dept) < 0) depts.push(l.dept); });
   var DEPT_EN = {
@@ -52,7 +58,10 @@
     citedBy: 'Cited by', citedCount: function (n) { return tn(n, ' conclusion', ' conclusions'); },
     leanModule: 'Lean module', atlasPath: 'Atlas path',
     parts: function (n) { return 'Proof parts · directly uses ' + n + ' concepts/theorems'; },
-    seeNetwork: 'View in proof network →'
+    seeNetwork: 'View in proof network →',
+    copyVerify: 'Copy verification command',
+    copied: 'Verification command copied.',
+    copyFailed: 'Could not copy automatically. Select the command below.'
   } : {
     all: '全部', showCount: function (vis, total, s) {
       return '显示 ' + vis + ' / ' + total + ' 部 · 现行 ' + s.lawsTotal + ' 部中 ' + s.lawsCovered +
@@ -81,11 +90,14 @@
     citedBy: '被 ', citedCount: function (n) { return ' 条结论引用'; },
     leanModule: 'Lean 模块', atlasPath: '图谱路径',
     parts: function (n) { return '证明零件 · 直接用到 ' + n + ' 个概念/定理'; },
-    seeNetwork: '在证明网络里看它 →'
+    seeNetwork: '在证明网络里看它 →',
+    copyVerify: '复制验证命令',
+    copied: '已复制验证命令。',
+    copyFailed: '无法自动复制，请手动选中下面的命令。'
   };
 
   function init() {
-    var st = { dept: '', q: '', law: null, art: null };
+    var st = { dept: '', q: '', law: null, art: null, tab: 'network', node: null, th: null };
   var els = {
     depts: document.querySelector('[data-lawdepts]'),
     list: document.querySelector('[data-lawlist]'),
@@ -218,26 +230,38 @@
         return '<li class="part-chip" title="' + esc(nm) + '"><i class="dot s' + stt + '"></i>' + esc(label) + '</li>';
       }).join('');
       h += '<details class="th-parts"' + (art.ths.length === 1 ? ' open' : '') + '><summary>' + T.parts(deps.length) + '</summary><ul class="th-parts-ul">' + parts + '</ul></details>';
-      h += '<div class="th-actions"><button type="button" data-see-network="' + idx + '">' + T.seeNetwork + '</button></div>';
+      h += '<div class="th-actions"><button type="button" data-see-network="' + idx + '">' + T.seeNetwork + '</button>';
+      if (modCov) {
+        h += '<button type="button" data-copy-verify="' + idx + '">' + T.copyVerify + '</button>';
+      }
+      h += '<span class="th-copy-status" role="status" aria-live="polite"></span></div>';
       h += '</article>';
     });
     h += '</div>';
     els.detail.innerHTML = h;
+    if (st.th !== null && st.th !== undefined) {
+      var on = els.detail.querySelector('.th-card[data-idx="' + st.th + '"]');
+      if (on) on.classList.add('th-on');
+    }
   }
 
-  function selectLaw(id) {
+  function selectLaw(id, art, thIdx) {
     if (!byId[id]) return;
     st.law = id;
+    st.th = null;
     var l = byId[id];
     if (!l.arts.length) { st.art = null; renderList(); renderDetail(); return; }
     var has = function (n) { return l.arts.some(function (a) { return a.n === n; }); };
-    if (id === 'cn_03_001' && has('962')) st.art = '962';
+    if (art !== undefined && art !== null && has(art)) st.art = art;
+    else if (id === 'cn_03_001' && has('962')) st.art = '962';
     else if (!st.art || !has(st.art)) st.art = l.arts[0].n;
     renderList();
     renderDetail();
+    if (thIdx !== undefined && thIdx !== null) focusTheorem(thIdx, true);
   }
 
   function setTab(name) {
+    st.tab = name;
     document.querySelectorAll('button[data-lawtab]').forEach(function (b) {
       b.setAttribute('aria-pressed', String(b.dataset.lawtab === name));
     });
@@ -247,8 +271,123 @@
     if (name === 'network' && window.__theoremMap) window.__theoremMap.layout();
   }
 
+  // Address-bar state: #browse/<lawId>/<artNo>[/<thIdx>] and #node/<idx>.
+  // Empty or unrecognised hashes fall back to the default network view.
+  function encPart(s) { return encodeURIComponent(String(s)); }
+  function parseHash() {
+    var raw = location.hash.replace(/^#/, '');
+    if (!raw) return null;
+    var parts = raw.split('/');
+    var out = [];
+    for (var i = 0; i < parts.length; i++) {
+      try { out.push(decodeURIComponent(parts[i])); } catch (e) { return null; }
+    }
+    if (out[0] === 'browse' && out.length >= 2 && out.length <= 4 && byId[out[1]]) {
+      var parsed = { type: 'browse', law: out[1], art: out.length >= 3 ? out[2] : null, th: null };
+      if (out.length === 4 && /^\d+$/.test(out[3])) {
+        var th = parseInt(out[3], 10);
+        if (String(th) === out[3]) parsed.th = th;
+      }
+      return parsed;
+    }
+    if (out[0] === 'node' && out.length === 2 && /^\d+$/.test(out[1])) {
+      var idx = parseInt(out[1], 10);
+      if (String(idx) === out[1] && thByIndex[idx]) return { type: 'node', idx: idx };
+    }
+    return null;
+  }
+  function currentHash() {
+    if (st.tab === 'browse' && st.law) {
+      var seg = ['browse', encPart(st.law)];
+      if (st.art !== null && st.art !== undefined && st.art !== '') seg.push(encPart(st.art));
+      if (st.th !== null && st.th !== undefined) seg.push(String(st.th));
+      return '#' + seg.join('/');
+    }
+    if (st.tab === 'network' && st.node !== null) return '#node/' + st.node;
+    return '';
+  }
+  function syncHash() {
+    var target = currentHash();
+    if (location.hash === target) return;
+    try {
+      history.replaceState(null, '', target || location.pathname + location.search);
+    } catch (e) { /* sandboxed frames may refuse history updates */ }
+  }
+  function applyHash() {
+    var target = parseHash();
+    if (target && target.type === 'browse') {
+      setTab('browse');
+      selectLaw(target.law, target.art, target.th);
+    } else if (target && target.type === 'node') {
+      showNetwork(target.idx);
+    } else {
+      st.node = null;
+      setTab('network');
+    }
+    syncHash();
+  }
+  function focusTheorem(idx, scroll) {
+    var on = els.detail.querySelectorAll('.th-card.th-on');
+    for (var i = 0; i < on.length; i++) on[i].classList.remove('th-on');
+    var card = els.detail.querySelector('.th-card[data-idx="' + idx + '"]');
+    if (!card) return false;
+    card.classList.add('th-on');
+    st.th = idx;
+    if (scroll && card.scrollIntoView) card.scrollIntoView({ block: 'center' });
+    return true;
+  }
+  function verifyCommand(t) {
+    var mod = X.modules && X.modules[t.name];
+    if (!mod) return '';
+    return "lake env lean --stdin <<'EOF'\nimport " + mod + '\n#print axioms ' + t.name + '\nEOF';
+  }
+  function copyVerify(btn) {
+    var t = thByIndex[parseInt(btn.dataset.copyVerify, 10)];
+    if (!t) return;
+    var cmd = verifyCommand(t);
+    if (!cmd) return;
+    var card = btn.closest('.th-card');
+    var status = card ? card.querySelector('.th-copy-status') : null;
+    var reset = null;
+    function report(ok) {
+      if (status) {
+        status.textContent = ok ? T.copied : T.copyFailed;
+        if (reset) window.clearTimeout(reset);
+        reset = window.setTimeout(function () { status.textContent = ''; }, 6000);
+      }
+      if (ok || !card) return;
+      var pre = card.querySelector('.th-verify-cmd');
+      if (!pre) {
+        pre = document.createElement('pre');
+        pre.className = 'th-verify-cmd';
+        pre.tabIndex = 0;
+        card.appendChild(pre);
+      }
+      pre.textContent = cmd;
+      if (pre.focus) pre.focus();
+      if (window.getSelection && document.createRange) {
+        var range = document.createRange();
+        range.selectNodeContents(pre);
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+      }
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(cmd).then(function () { report(true); }, function () { report(false); });
+      } else {
+        report(false);
+      }
+    } catch (e) {
+      report(false);
+    }
+  }
+
   function showNetwork(idx) {
     setTab('network');
+    st.node = idx;
+    syncHash();
     var api = window.__theoremMap;
     if (!api) return;
     api.showNode(idx);
@@ -267,22 +406,31 @@
   });
   els.list.addEventListener('click', function (ev) {
     var b = ev.target.closest('[data-law]');
-    if (b) selectLaw(b.dataset.law);
+    if (b) { selectLaw(b.dataset.law); syncHash(); }
   });
   els.detail.addEventListener('click', function (ev) {
     var ab = ev.target.closest('[data-art]');
-    if (ab) { st.art = ab.dataset.art; renderDetail(); return; }
+    if (ab) { st.art = ab.dataset.art; st.th = null; renderDetail(); syncHash(); return; }
     var sn = ev.target.closest('[data-see-network]');
-    if (sn) showNetwork(parseInt(sn.dataset.seeNetwork, 10));
+    if (sn) { showNetwork(parseInt(sn.dataset.seeNetwork, 10)); return; }
+    var cp = ev.target.closest('[data-copy-verify]');
+    if (cp) { copyVerify(cp); return; }
+    var head = ev.target.closest('.th-head');
+    if (head && !(window.getSelection && String(window.getSelection()))) {
+      var card = head.closest('.th-card');
+      if (card) { focusTheorem(parseInt(card.dataset.idx, 10), false); syncHash(); }
+    }
   });
   if (els.q) els.q.addEventListener('input', function () { st.q = els.q.value; renderList(); });
   document.querySelectorAll('button[data-lawtab]').forEach(function (b) {
-    b.addEventListener('click', function () { setTab(b.dataset.lawtab); });
+    b.addEventListener('click', function () { setTab(b.dataset.lawtab); syncHash(); });
   });
 
   renderDepts();
   if (byId['cn_03_001']) selectLaw('cn_03_001');
   else selectLaw(laws[0].id);
+  window.addEventListener('hashchange', applyHash);
+  applyHash();
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

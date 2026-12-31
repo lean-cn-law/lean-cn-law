@@ -4,11 +4,15 @@
 from __future__ import annotations
 
 import copy
+import http.server
 import io
 import json
 import os
+import shutil
+import subprocess
 import sys
 import tempfile
+import threading
 import unittest
 from collections import defaultdict
 from contextlib import ExitStack, redirect_stderr, redirect_stdout
@@ -877,9 +881,10 @@ class PageTests(unittest.TestCase):
             ]
             positions = [page.index(asset) for asset in order]
             self.assertEqual(positions, sorted(positions))
-            self.assertIn('theorem-map.css?v=20261217', page)
+            self.assertIn('theorem-map.css?v=20270101', page)
             self.assertIn('engine-core.js?v=20261217', page)
             self.assertIn('engine-app.js?v=20261217', page)
+            self.assertIn('theorem-map.js?v=20270101', page)
             self.assertIn('app.js?v=20261210a', page)
             self.assertIn('id="themeToggle"', page)
             self.assertIn('class="site-header"', page)
@@ -900,6 +905,225 @@ class PageTests(unittest.TestCase):
         self.assertIn("tip.offsetWidth", app)
         for selector in (".theorem-map .atlas-prog", ".theorem-map .atlas-chip-tip"):
             self.assertIn(selector, css)
+
+
+class DeepLinkAndVerifyCommandTests(unittest.TestCase):
+    """Exercise theorem-map.js hash routing and the per-theorem verification command."""
+
+    JS = ROOT / "site/assets/theorem-map/theorem-map.js"
+    CSS = ROOT / "site/assets/theorem-map/theorem-map.css"
+    FIXTURE_LAWS = {
+        "stats": {
+            "lawsTotal": 2,
+            "lawsCovered": 1,
+            "lawsUnmodeled": 1,
+            "articlesTotal": 3,
+            "articlesCovered": 2,
+        },
+        "modules": {"CnLaw.Semantics.Demo.thmA": "CnLaw.Semantics.Demo"},
+        "glossary": {},
+        "lawText": {},
+        "laws": [
+            {
+                "id": "cn_03_001",
+                "title": "民法典",
+                "short": "民法典",
+                "dept": "民法商法",
+                "articleCount": 3,
+                "effective": "2021-01-01",
+                "covered": True,
+                "arts": [
+                    {
+                        "n": "962",
+                        "ths": [
+                            {"idx": 101, "name": "CnLaw.Semantics.Demo.thmA", "short": "thmA"}
+                        ],
+                    },
+                    {
+                        "n": "963",
+                        "ths": [
+                            {"idx": 102, "name": "CnLaw.Semantics.Demo.thmB", "short": "thmB"}
+                        ],
+                    },
+                ],
+            },
+            {
+                "id": "cn_01_001",
+                "title": "宪法",
+                "short": "宪法",
+                "dept": "宪法",
+                "articleCount": 1,
+                "effective": "",
+                "covered": False,
+                "arts": [],
+            },
+        ],
+    }
+
+    def test_static_contract_literals(self) -> None:
+        js = self.JS.read_text(encoding="utf-8")
+        css = self.CSS.read_text(encoding="utf-8")
+        for needle in (
+            "location.hash",
+            "hashchange",
+            "history.replaceState",
+            "'#node/'",
+            "lake env lean --stdin <<'EOF'",
+            "#print axioms",
+            "data-copy-verify",
+            "copyVerify: '复制验证命令'",
+            "copyVerify: 'Copy verification command'",
+            'role="status" aria-live="polite"',
+            "th-on",
+        ):
+            self.assertIn(needle, js, needle)
+        for needle in (".th-card.th-on", ".th-copy-status:empty", ".th-verify-cmd"):
+            self.assertIn(needle, css, needle)
+
+    def _fixture(self, probe: str) -> str:
+        js = self.JS.read_text(encoding="utf-8")
+        return (
+            '<!doctype html>\n<html lang="zh-CN"><head><meta charset="utf-8"></head><body>\n'
+            '<button type="button" data-lawtab="network" aria-pressed="true">网络</button>'
+            '<button type="button" data-lawtab="browse" aria-pressed="false">法条</button>\n'
+            '<div data-lawtab-panel="network"><div class="atlas" data-atlas></div></div>\n'
+            '<div data-lawtab-panel="browse" hidden>'
+            '<input type="search" data-lawq>'
+            '<div data-lawdepts></div><div data-lawcount></div>'
+            '<ul data-lawlist></ul><section class="lawdetail" data-lawdetail></section>'
+            "</div>\n"
+            "<script>window.calls = [];\n"
+            f"window.EXPLAIN = {json.dumps(self.FIXTURE_LAWS, ensure_ascii=False)};\n"
+            "window.__theoremMap = {\n"
+            "  layout: function () { window.calls.push('layout'); },\n"
+            "  showNode: function (idx) { window.calls.push(idx); },\n"
+            "  closure: function () { return { before: { size: 0 }, after: { size: 0 } }; },\n"
+            "  engine: { IN_E: null }\n"
+            "};\n</script>\n"
+            f"<script>{js}</script>\n"
+            f"<script>{probe}</script>\n"
+            "</body></html>"
+        )
+
+    def test_hash_routing_and_copy_command_in_browser(self) -> None:
+        browser = shutil.which("google-chrome") or shutil.which("chromium") or shutil.which("chrome")
+        if not browser:
+            self.skipTest("Chrome or Chromium not on PATH")
+        default_probe = """
+        window.addEventListener("load", function () {
+          try {
+            if (location.hash !== "") throw Error("hash written on default load: " + location.hash);
+            if (document.querySelector('[data-lawtab-panel="network"]').hidden) throw Error("network tab not default");
+            if (!document.querySelector('[data-lawtab-panel="browse"]').hidden) throw Error("browse tab shown by default");
+            document.body.textContent = "passed";
+          } catch (error) { document.body.textContent = error.message; }
+        });
+        window.onerror = function (message) { document.body.textContent = message; };
+        """
+        deep_probe = """
+        window.addEventListener("load", async function () {
+          const q = (s) => document.querySelector(s);
+          const check = (ok, why) => { if (!ok) throw Error(why); };
+          const tick = () => new Promise((r) => setTimeout(r, 20));
+          try {
+            const browse = q('[data-lawtab-panel="browse"]');
+            const network = q('[data-lawtab-panel="network"]');
+            check(!browse.hidden && network.hidden, "deep link did not open browse");
+            check(q('button[data-lawtab="browse"]').getAttribute("aria-pressed") === "true", "browse tab aria");
+            check(q('[data-art="963"]').getAttribute("aria-pressed") === "true", "deep link article");
+            const on = q('[data-lawdetail] .th-card.th-on');
+            check(on && on.dataset.idx === "102", "deep link theorem highlight");
+            check(location.hash === "#browse/cn_03_001/963/102", "deep link hash should stay canonical");
+            check(!q('[data-copy-verify="102"]'), "copy button rendered without a Lean module");
+
+            q('[data-art="962"]').click();
+            check(location.hash === "#browse/cn_03_001/962", "article tab should rewrite hash: " + location.hash);
+            check(!q('[data-lawdetail] .th-card.th-on'), "article switch should clear highlight");
+
+            q('[data-lawdetail] .th-card[data-idx="101"] .th-head').click();
+            check(location.hash === "#browse/cn_03_001/962/101", "theorem click should add third segment");
+            check(q('[data-lawdetail] .th-card[data-idx="101"]').classList.contains("th-on"), "theorem click highlight");
+
+            let copied = null, reject = false;
+            Object.defineProperty(navigator, "clipboard", {
+              configurable: true,
+              value: { writeText(text) { copied = text; return reject ? Promise.reject(Error("denied")) : Promise.resolve(); } }
+            });
+            const expected = "lake env lean --stdin <<'EOF'\\nimport CnLaw.Semantics.Demo\\n#print axioms CnLaw.Semantics.Demo.thmA\\nEOF";
+            const btn = q('[data-copy-verify="101"]');
+            check(btn, "missing copy button");
+            btn.click();
+            await tick();
+            check(copied === expected, "copied command mismatch");
+            check(btn.closest(".th-card").querySelector(".th-copy-status").textContent.indexOf("已复制") >= 0, "no copy feedback");
+            reject = true;
+            btn.click();
+            await tick();
+            const pre = q('[data-lawdetail] .th-verify-cmd');
+            check(pre && pre.textContent === expected, "manual fallback missing");
+            check(btn.closest(".th-card").querySelector(".th-copy-status").textContent.indexOf("无法自动复制") >= 0, "no fallback notice");
+
+            location.hash = "#browse/cn_03_001/963";
+            await tick();
+            check(q('[data-art="963"]').getAttribute("aria-pressed") === "true", "hashchange article");
+            check(!q('[data-lawdetail] .th-card.th-on'), "hashchange should clear highlight");
+
+            location.hash = "#node/101";
+            await tick();
+            check(!network.hidden && browse.hidden, "node hash should switch to network");
+            check(window.calls.indexOf(101) >= 0, "node hash should focus the theorem");
+
+            location.hash = "#browse/unknown/law";
+            await tick();
+            check(location.hash === "", "invalid hash should be normalised");
+            check(!network.hidden, "invalid hash should fall back to network");
+
+            document.body.textContent = "passed";
+          } catch (error) { document.body.textContent = error.message; }
+        });
+        window.onerror = function (message) { document.body.textContent = message; };
+        """
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "default.html").write_text(self._fixture(default_probe), encoding="utf-8")
+            (root / "deep.html").write_text(self._fixture(deep_probe), encoding="utf-8")
+
+            class Handler(http.server.SimpleHTTPRequestHandler):
+                def __init__(self, *args, **kwargs):
+                    super().__init__(*args, directory=tmp, **kwargs)
+
+                def log_message(self, *args):
+                    pass
+
+            server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            try:
+                base = f"http://127.0.0.1:{server.server_address[1]}/"
+                for name, url in (
+                    ("default", base + "default.html"),
+                    ("deep", base + "deep.html#browse/cn_03_001/963/102"),
+                ):
+                    with self.subTest(name=name):
+                        with tempfile.TemporaryDirectory() as profile:
+                            result = subprocess.run(
+                                [
+                                    browser,
+                                    "--headless=new",
+                                    "--disable-background-networking",
+                                    f"--user-data-dir={profile}",
+                                    "--virtual-time-budget=2000",
+                                    "--dump-dom",
+                                    url,
+                                ],
+                                check=True,
+                                capture_output=True,
+                                timeout=60,
+                            )
+                        self.assertTrue(b"<body>passed</body>" in result.stdout, result.stdout[-500:])
+            finally:
+                server.shutdown()
+                server.server_close()
 
 
 class EditionStructureFixTests(unittest.TestCase):
