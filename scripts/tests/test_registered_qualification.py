@@ -71,6 +71,63 @@ class RegisteredQualificationTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 runner.select_audits("", sources=paths[0], root=root)
 
+    def test_exact_registered_module_builds_original_and_requires_stock(self):
+        sha = "a" * 40
+        relative = "CnLaw/Semantics/Example/Tests/Actual.lean"
+        audit = runner.Audit(runner.ROOT / relative, "source-proof")
+        env = {"APPROVED_SEMANTIC_SHA": sha, "GITHUB_SHA": sha,
+               "GITHUB_REPOSITORY": "lean-cn-law/lean-cn-law",
+               "GITHUB_EVENT_NAME": "workflow_dispatch", "REGISTERED_SEMANTIC_TAGS": "",
+               "REGISTERED_SEMANTIC_SOURCES": relative, "REGISTERED_SEMANTIC_ORDINARY": "true"}
+        for fail in (None, 0, 1):
+            with patch.dict(os.environ, env, clear=True), \
+                 patch.object(runner.subprocess, "check_output", side_effect=[sha+"\n", ""]), \
+                 patch.object(runner, "select_audits", return_value=[audit]), \
+                 patch.object(runner, "resolve_packages"), \
+                 patch.object(runner, "build", side_effect=[RuntimeError("failed") if fail == n else None for n in range(2)]) as build, \
+                 patch.object(runner, "run_audits") as run:
+                if fail is None:
+                    runner.main()
+                else:
+                    with self.assertRaisesRegex(RuntimeError, "failed"):
+                        runner.main()
+                self.assertEqual(build.call_count, 1 if fail == 0 else 2)
+                self.assertEqual(build.call_args_list[0].args, (["CnLaw.Semantics.Example.Tests.Actual"],))
+                self.assertEqual(build.call_args_list[0].kwargs, {"label": "registered-module-qualification", "maximum_threads": 1})
+                if fail != 0:
+                    self.assertEqual(build.call_args_list[1].kwargs, {"stock": True, "label": "registered-module-qualification"})
+                run.assert_not_called()
+
+    def test_exact_module_path_defaults_to_original_audit_and_rejects_invalid_ordinary_mode(self):
+        sha = "a" * 40
+        relative = "CnLaw/Semantics/Example/Tests/Actual.lean"
+        audit = runner.Audit(runner.ROOT / relative, "source-proof")
+        env = {"APPROVED_SEMANTIC_SHA": sha, "GITHUB_SHA": sha,
+               "GITHUB_REPOSITORY": "lean-cn-law/lean-cn-law",
+               "GITHUB_EVENT_NAME": "workflow_dispatch", "REGISTERED_SEMANTIC_TAGS": "",
+               "REGISTERED_SEMANTIC_SOURCES": relative}
+        with patch.dict(os.environ, env, clear=True), \
+             patch.object(runner.subprocess, "check_output", side_effect=[sha+"\n", ""]), \
+             patch.object(runner, "select_audits", return_value=[audit]), \
+             patch.object(runner, "resolve_packages"), patch.object(runner, "build") as build, \
+             patch.object(runner, "run_audits") as run:
+            runner.main()
+            run.assert_called_once_with([audit], root=runner.ROOT, collect_failures=True)
+            build.assert_not_called()
+        for overrides, selected in (({"REGISTERED_SEMANTIC_ORDINARY": "yes"}, [audit]),
+                                    ({"REGISTERED_SEMANTIC_ORDINARY": "true", "REGISTERED_SEMANTIC_TAGS": "source-proof"}, [audit]),
+                                    ({"REGISTERED_SEMANTIC_ORDINARY": "true"}, [runner.Audit(audit.file, embedded=True)]),
+                                    ({"REGISTERED_SEMANTIC_ORDINARY": "true"}, [audit, audit])):
+            with patch.dict(os.environ, {**env, **overrides}, clear=True), \
+                 patch.object(runner.subprocess, "check_output", side_effect=[sha+"\n", ""]), \
+                 patch.object(runner, "select_audits", return_value=selected), \
+                 patch.object(runner, "resolve_packages") as packages, patch.object(runner, "build") as build, \
+                 patch.object(runner, "run_audits") as run, self.assertRaises(ValueError):
+                runner.main()
+                packages.assert_not_called()
+                build.assert_not_called()
+                run.assert_not_called()
+
     def test_untagged_embedded_article_exact_source_and_controls(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp).resolve()

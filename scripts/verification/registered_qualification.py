@@ -8,7 +8,8 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 from verification.history_qualification import require_reviewed_source
-from verification.partition_trial import resolve_packages
+from verification.partition_trial import build, resolve_packages
+from lean_module_path import module_name_for_path
 from verification.embedded_article_tests import discover_embedded_suite
 from verification.check_architecture_imports import module_roles
 from sync_registry import is_semantics_test
@@ -67,12 +68,28 @@ def select_audits(value: str, *, sources: str = "", root: Path = ROOT) -> list[A
 
 def main() -> None:
     require_reviewed_source(os.environ["APPROVED_SEMANTIC_SHA"], root=ROOT)
-    audits = select_audits(os.environ["REGISTERED_SEMANTIC_TAGS"],
-                           sources=os.environ.get("REGISTERED_SEMANTIC_SOURCES", ""), root=ROOT)
+    tags = os.environ["REGISTERED_SEMANTIC_TAGS"]
+    sources = os.environ.get("REGISTERED_SEMANTIC_SOURCES", "")
+    ordinary = os.environ.get("REGISTERED_SEMANTIC_ORDINARY", "false")
+    if ordinary not in {"true", "false"}:
+        raise ValueError("invalid ordinary registered module qualification mode")
+    audits = select_audits(tags, sources=sources, root=ROOT)
+    if ordinary == "true" and (tags or len(audits) != 1 or audits[0].embedded
+                                or audits[0].file.relative_to(ROOT).as_posix() != sources):
+        raise ValueError("ordinary qualification requires one exact registered law-test module path")
     for audit in audits:
         print(f"REGISTERED SEMANTIC AUDIT {audit.tag or 'embedded'} {audit.file.relative_to(ROOT).as_posix()}", flush=True)
     resolve_packages()
-    run_audits(audits, root=ROOT, collect_failures=True)
+    if ordinary == "true":
+        # Qualification of the actual ordinary module, including its original
+        # guards/proofs. No alternate test logic, no change to the tag gate.
+        module = module_name_for_path(audits[0].file.relative_to(ROOT))
+        print(f"REGISTERED ORDINARY MODULE START {module}", flush=True)
+        build([module], label="registered-module-qualification", maximum_threads=1)
+        build([module], stock=True, label="registered-module-qualification")
+        print(f"REGISTERED ORDINARY MODULE PASS {module}", flush=True)
+    else:
+        run_audits(audits, root=ROOT, collect_failures=True)
 
 
 if __name__ == "__main__":
