@@ -284,6 +284,19 @@ formalized_article fixture retained_from .enacted2020 where
         | NOUN "C" .nsubj
         | VERB "acts"
 
+  | S nominalCharacter source 1 "40"
+    | NOUN .nsubj as subject
+      | NOUN "grassroots" .nmod => model level : LexicalModifier := .grassrootsCharacter
+      | ADJ "mass" .amod => model mass : LexicalModifier := .massCharacter
+      | NOUN
+        | NOUN "self-governance" .nmod => model selfGovernance : LexicalModifier := .selfGovernanceCharacter
+        | NOUN "group" => model group : ObjectId := ⟨"group"⟩
+    | VERB
+      | VERB "supports" => model act : ObjectId := ⟨"supports"⟩
+      | NOUN .obj as target
+        | ADJ "local" .amod => model locality : LexicalModifier := .localCharacter
+        | NOUN "work" => model work : ObjectId := ⟨"work"⟩
+
 private def checks : Option Bool := do
   let printed := [(fixture.key `first,"1","AdoesdoneB"),(fixture.key `second,"2","AwilldoesB"),
     (fixture.key `third,"3","AongoingmustdoesB"),(fixture.key `fourth,"4","ApriorgradualdoesB"),
@@ -315,7 +328,8 @@ private def checks : Option Bool := do
     (fixture.key `requiredExistence,"32","mustexistsBacts"),
     (fixture.key `wrongUniversal,"33","everyBacts"),
     (fixture.key `wrongExistentialSubject,"34","existsacts"),
-    (fixture.key `wrongExistentialObject,"35","existsBCacts")]
+    (fixture.key `wrongExistentialObject,"35","existsBCacts"),
+    (fixture.key `nominalCharacter,"40","grassrootsmassself-governancegroupsupportslocalwork")]
   let pin := fun key e => do
     let (_,paragraph,text) ← printed.find? fun row => row.1 == key
     let stamp ← editionFamily.reference? e
@@ -478,6 +492,21 @@ private def checks : Option Bool := do
       content.subject.map Cursor.id == some participant.id &&
       actual.modality.bind Cursor.modality == kind && marker.cursor.modality.isNone &&
       act.cursor.existentialComplement.toOption.isNone)
+  let nominal ← (db.atEdition (fixture.key `nominalCharacter) .enacted2020).toOption
+  let subject ← (query nominal `nominalCharacter.subject).toOption
+  let target ← (query nominal `nominalCharacter.target).toOption
+  let level ← (query nominal `nominalCharacter.level).toOption
+  let mass ← (query nominal `nominalCharacter.mass).toOption
+  let selfGovernance ← (query nominal `nominalCharacter.selfGovernance).toOption
+  let locality ← (query nominal `nominalCharacter.locality).toOption
+  let [left] ← subject.cursor.nominalSelections.toOption | none
+  let [right] ← target.cursor.nominalSelections.toOption | none
+  let [l,m,g] ← left.lexicalModifiers.toOption | none
+  let [t] ← right.lexicalModifiers.toOption | none
+  guard (l.marker.id == level.id && m.marker.id == mass.id && g.marker.id == selfGovernance.id &&
+    t.marker.id == locality.id && l.host.id == subject.id && m.host.id == subject.id &&
+    g.host.id != subject.id && t.host.id == target.id &&
+    [l,m,g,t].all (fun row => row.marker.objectReference.toOption.isNone))
   for owner in [`wrongUniversal,`wrongExistentialSubject,`wrongExistentialObject] do
     let selected ← (db.atEdition (fixture.key owner) .enacted2020).toOption
     let marker ← (query selected (owner ++ `existsClaim)).toOption
@@ -534,6 +563,28 @@ formalized_article wrongPartitiveRole retained_from .enacted2020 where
 formalized_article wrongTimeRole retained_from .enacted2020 where
   | S passage source 1 "1"
     | ADP "after" .obj => model marker : Tense.Connective.Relation := .after
+
+/-- invalid lexical modifier role -/
+#guard_msgs (error, substring := true) in
+formalized_article wrongNounQuality retained_from .enacted2020 where
+  | S passage source 1 "1"
+    | NOUN .nsubj
+      | NOUN "broad" .nmod => model marker : LexicalModifier := .broadScope
+      | NOUN "group"
+
+/-- invalid lexical modifier role -/
+#guard_msgs (error, substring := true) in
+formalized_article wrongCharacterRole retained_from .enacted2020 where
+  | S passage source 1 "1"
+    | NOUN .nsubj
+      | NOUN "grassroots" .obj => model marker : LexicalModifier := .grassrootsCharacter
+      | NOUN "group"
+
+/-- invalid lexical modifier role -/
+#guard_msgs (error, substring := true) in
+formalized_article wrongCharacterPredicate retained_from .enacted2020 where
+  | S passage source 1 "1"
+    | ADV "self-governed" .advmod => model marker : LexicalModifier := .selfGovernanceCharacter
 
 -- The same typed data survives the canonical artifact; no special wire model.
 private def codecChecks : Bool := (show Option Bool from do

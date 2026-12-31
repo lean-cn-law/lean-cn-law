@@ -148,6 +148,10 @@ VALUE_LABELS = {
     "evaluativeGreatness": ("伟大评价", "evaluative greatness", "grandeur appréciative"),
     "broadScope": ("范围广泛", "broad scope", "portée étendue"),
     "sacredCharacter": ("神圣性质", "sacred character", "caractère sacré"),
+    "grassrootsCharacter": ("基层性质", "grassroots character", "caractère de base"),
+    "massCharacter": ("群众性", "mass-based character", "caractère populaire"),
+    "selfGovernanceCharacter": ("自治性质", "self-governing character", "caractère autonome"),
+    "localCharacter": ("地方性质", "local character", "caractère local"),
     "continuingRelevance": ("尚仍适用", "continuing relevance", "pertinence persistante"),
     "additiveFocus": ("追加焦点", "additive focus", "foyer additif"),
     "parallelApplication": ("并行适用", "parallel application", "application parallèle"),
@@ -265,7 +269,7 @@ ENUM_VALUES={
     "relationDirection": {"oneWay","mutual"},
     "viewpoint": {"imperfective","perfective","perfect","prospective"},
     "phase": {"cessation","inception","continuation"},
-    "lexicalModifier": {"gradualChange","stagedChange","persistentProgression","extendedDuration","eventualCulmination","furtherProgression","approximateExtent","markedDegree","increasedRate","autonomousDetermination","closeAssociation","principalFocus","transformativeCharacter","evaluativeGreatness","broadScope","sacredCharacter","continuingRelevance","additiveFocus","parallelApplication","unifiedDirection","substantiveFocus"},
+    "lexicalModifier": {"gradualChange","stagedChange","persistentProgression","extendedDuration","eventualCulmination","furtherProgression","approximateExtent","markedDegree","increasedRate","autonomousDetermination","closeAssociation","principalFocus","transformativeCharacter","evaluativeGreatness","broadScope","sacredCharacter","continuingRelevance","additiveFocus","parallelApplication","unifiedDirection","substantiveFocus","grassrootsCharacter","massCharacter","selfGovernanceCharacter","localCharacter"},
     "eventTimeRelation": {"before","after","asSoonAs","when_","whenever","while_","asLongAs","until_","since"},
 }
 ENUM_VALUES["modality"]=ENUM_VALUES["simpleEffect"]

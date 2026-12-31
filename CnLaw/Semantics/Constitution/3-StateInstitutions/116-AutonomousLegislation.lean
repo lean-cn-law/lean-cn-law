@@ -32,7 +32,7 @@ formalized_article article116
               | CCONJ "和"
               | NOUN "文化" .conj => model culturalDomain := CnLaw.Semantics.Constitution.CultureAndHeritage.developCulture.culturalDomain
             | PART "的"
-          | NOUN "特点"
+          | NOUN "特点" => model ethnicFeatures : ObjectId := ⟨"cn.subject.ethnicCharacteristics"⟩
       | PUNCT "，"
       | VERB "制定" => model enact : ObjectId := ⟨"cn.constitution.art116.enact"⟩
       | NOUN .obj
@@ -184,4 +184,20 @@ private def territorialAlternative116 (e : Edition) : Option Bool := do
     suffix.node.row.grammar.dependency == some .case &&
     group.children.any (fun children => children.any (·.spelling == "或者"))
 #guard supportedEditions.all fun e => territorialAlternative116 e == some true
+-- Existing ethnic-characteristics concept, not a factual finding about
+-- the local community or a grant of unconstrained legislative power.
+private def features116 (e : Edition) : Option Bool := do
+  let db ← (registryFor [article116]).toOption
+  let selected ← (db.atEdition (article116.key `legislativeAuthority) e).toOption
+  let features ← (query selected `legislativeAuthority.ethnicFeatures).toOption
+  let community ← (query selected `legislativeAuthority.localEthnicCommunity).toOption
+  let politics ← (query selected `legislativeAuthority.politicalDomain).toOption
+  let economy ← (query selected `legislativeAuthority.economicDomain).toOption
+  let culture ← (query selected `legislativeAuthority.culturalDomain).toOption
+  let nominal ← features.cursor.parent?
+  let [scope] ← (nominal.nominalDependents (· == .nmod)).toOption | none
+  return features.cursor.objectId.toOption == some ⟨"cn.subject.ethnicCharacteristics"⟩ &&
+    [community.id,politics.id,economy.id,culture.id].all (fun id => scope.node.start ≤ id && id ≤ scope.id) &&
+    features.id != community.id && features.cursor.modality.isNone
+#guard supportedEditions.all fun e => features116 e == some true
 CNLAW-END-TESTS -/

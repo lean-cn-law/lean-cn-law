@@ -521,8 +521,10 @@ private def checkedSourceMarkers (rows : List (Cursor s × SourcePayloadBinding)
     let g := marker.node.row.grammar
     let some meaning := binding.meaning | throw .wrongSource
     let adverb := g.category == .lex .ADV && g.dependency == some .advmod
-    let adjective := g.category == .lex .ADJ && g.dependency == some .amod
-    let validRole := if nominal then meaning.isNominalLexicalModifier && adjective
+    let validRole := if nominal then
+        match g.category with
+        | .lex pos => meaning.acceptsNominalLexicalRole pos g.dependency
+        | .S => false
       else if meaning.isLexicalModifier then !meaning.isNominalLexicalModifier && adverb
       else ([.lex .AUX,.lex .PART].contains g.category && g.dependency == some .aux) || adverb
     unless marker.node.children.isEmpty && !g.adjunction && validRole do
@@ -545,11 +547,15 @@ of every member. Its actual source remains available in the selected tree.
 No category membership or legal condition is inferred from its value. -/
 def NominalSelection.lexicalModifiers (member : NominalSelection s) :
     Except Failure (List (PredicateSourceMarker s)) := do
-  let shared ← Cursor.roleMeaningsIn member.shared .amod SourceAtomicMeaning.isLexicalModifier
+  let nominalRows (nodes : List (Cursor s)) : Except Failure (List (Cursor s × SourcePayloadBinding)) := do
+    let adjectives ← Cursor.roleMeaningsIn nodes .amod SourceAtomicMeaning.isLexicalModifier
+    let nouns ← Cursor.roleMeaningsIn nodes .nmod SourceAtomicMeaning.isLexicalModifier
+    return adjectives ++ nouns
+  let shared ← nominalRows member.shared
   if !shared.isEmpty then
     unless !member.collective && shared.all (fun (marker,_) =>
       marker.node.row.grammar.distribution == .distributive) do throw .missingEvidence
-  let localRows ← Cursor.roleMeaningsIn member.dependents .amod SourceAtomicMeaning.isLexicalModifier
+  let localRows ← nominalRows member.dependents
   checkedSourceMarkers (shared ++ localRows) true
 
 /-- Compatibility projection: lexical descriptions are not grammatical aspects. -/

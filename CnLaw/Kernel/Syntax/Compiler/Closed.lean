@@ -48,6 +48,43 @@ evaluation, term elaboration or dynamic typeclass lookup. -/
 namespace CnLaw.Syntax.Static.Closed
 open Lean
 
+/-- The closed source annotations are read by both lowering and the
+spelling advisory. Parsing a declared reading never certifies its
+actual reference or selected endpoint. -/
+abbrev AnnotationTerm := TSyntax `term
+abbrev AnnotationResult := Except String
+
+private def annotationBad {α : Type} (stx : Lean.Syntax) (msg : String) : AnnotationResult α :=
+  .error s!"at byte {stx.getPos?.map (·.byteIdx)}: {msg}"
+
+def nameLit (s : AnnotationTerm) : AnnotationResult Name := do
+  unless s.raw.isOfKind `Lean.Parser.Term.quotedName do annotationBad s "expected literal name"
+  let some n := s.raw[0].isNameLit? | annotationBad s "expected name"
+  if n.isAnonymous then annotationBad s "empty reference"
+  return n
+
+def optName (s : AnnotationTerm) : AnnotationResult (Option Name) := do
+  match s with
+  | `(some $n:term) => return some (← nameLit n)
+  | `(none) => return none
+  | _ => annotationBad s "expected optional name"
+
+def items {α : Type} (read : AnnotationTerm → AnnotationResult α) (s : AnnotationTerm) : AnnotationResult (List α) := do
+  let `([$vs:term,*]) := s | annotationBad s "expected closed list"
+  vs.getElems.toList.mapM read
+
+
+def referentReading (s : AnnotationTerm) : AnnotationResult ReferentReading := do
+  let `(⟨$k:term, $ts:term, $reason:str⟩) := s | annotationBad s "expected a referent reading"
+  return ⟨← optName k, ← items nameLit ts, reason.getString⟩
+
+def apposition (s : AnnotationTerm) : AnnotationResult ConfirmedApposition := do
+  let `(some { supplement := $ref:term, reading := $kind:term }) := s | annotationBad s "invalid apposition"
+  match kind with
+  | `(.specifies) => return ⟨← nameLit ref, .specifies⟩
+  | `(.identifies) => return ⟨← nameLit ref, .identifies⟩
+  | _ => annotationBad kind "invalid apposition reading"
+
 /-- A link is a deferred, NOT certified, occurrence. Only the existing
 registry may discharge it for a particular selection and provenance. -/
 inductive Field where
@@ -117,6 +154,10 @@ private def scalar (k t : Name) (arg : Lean.Syntax) : Option Field := do
   | `CnLaw.Syntax.LexicalModifier, `additiveFocus => some (valueOf k (.additiveFocus : LexicalModifier))
   | `CnLaw.Syntax.LexicalModifier, `parallelApplication => some (valueOf k (.parallelApplication : LexicalModifier))
   | `CnLaw.Syntax.LexicalModifier, `unifiedDirection => some (valueOf k (.unifiedDirection : LexicalModifier))
+  | `CnLaw.Syntax.LexicalModifier, `grassrootsCharacter => some (valueOf k (.grassrootsCharacter : LexicalModifier))
+  | `CnLaw.Syntax.LexicalModifier, `massCharacter => some (valueOf k (.massCharacter : LexicalModifier))
+  | `CnLaw.Syntax.LexicalModifier, `selfGovernanceCharacter => some (valueOf k (.selfGovernanceCharacter : LexicalModifier))
+  | `CnLaw.Syntax.LexicalModifier, `localCharacter => some (valueOf k (.localCharacter : LexicalModifier))
   | `CnLaw.Syntax.LexicalModifier, `substantiveFocus => some (valueOf k (.substantiveFocus : LexicalModifier))
   | `Tense.Connective.Relation, `before => some (valueOf k (.before : Tense.Connective.Relation))
   | `Tense.Connective.Relation, `after => some (valueOf k (.after : Tense.Connective.Relation))

@@ -28,7 +28,8 @@ formalized_article article118
         | CCONJ "和"
         | VERB "管理" .conj => model manage : ObjectId := ⟨"cn.constitution.art118.manageEconomy"⟩
       | NOUN .obj
-        | NOUN "地方性的" .nmod
+        | ADJ "地方性" .amod => model localCharacter : LexicalModifier := .localCharacter
+        | PART "的" .case
         | NOUN "经济建设事业" => model economicWork : ObjectId := ⟨"cn.constitution.art118.economicWork"⟩
     | PUNCT "。"
   | S localInterests source "2"
@@ -138,4 +139,25 @@ private def enterpriseDomain118 (e : Edition) : Option Bool := do
   let absent ← (query without `localInterests.enterprise).toOption
   return absent.cursor.semanticPayloads.toOption.isNone
 #guard supportedEditions.all fun e => enterpriseDomain118 e == some true
+-- The shared local character is a description of the economic work,
+-- distinct from the governing actors' autonomous determination.
+private def localCharacter118 (e : Edition) : Option Bool := do
+  let db ← (registryFor [article118]).toOption
+  let selected ← (db.atEdition (article118.key `economicAutonomy) e).toOption
+  let work ← (query selected `economicAutonomy.economicWork).toOption
+  let quality ← (query selected `economicAutonomy.localCharacter).toOption
+  let host ← quality.cursor.parent?
+  let [member] ← host.nominalSelections.toOption | none
+  let [marker] ← member.lexicalModifiers.toOption | none
+  let arrange ← (query selected `economicAutonomy.arrange).toOption
+  let frame ← (arrange.cursor.predicateContentFor none).toOption
+  return member.head.id == work.id && marker.marker.id == quality.id &&
+    marker.host.id == host.id && marker.meaning == .lexicalModifier .localCharacter &&
+    frame.object.map Cursor.id == some host.id &&
+    frame.lexicalModifiers.toOption.any (fun rows =>
+      !rows.any (·.meaning == .lexicalModifier .localCharacter)) &&
+    (host.children.getD []).any (fun child => child.spelling == "的" &&
+      child.node.row.grammar.dependency == some .case) &&
+    quality.cursor.modality.isNone && quality.cursor.objectReference.toOption.isNone
+#guard supportedEditions.all fun e => localCharacter118 e == some true
 CNLAW-END-TESTS -/

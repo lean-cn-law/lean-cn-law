@@ -1,4 +1,5 @@
 import Linglib.Semantics.ClauseLinking.Basic
+import Linglib.Data.UD.UPOS.Basic
 import Linglib.Semantics.Aspect.Viewpoint.Types
 import Linglib.Semantics.Aspect.Phasal.Defs
 import Linglib.Semantics.Tense.Connective.Types
@@ -78,6 +79,7 @@ inductive LexicalModifier where
   | autonomousDetermination | closeAssociation | principalFocus
   | transformativeCharacter | evaluativeGreatness | broadScope | sacredCharacter
   | continuingRelevance | additiveFocus | parallelApplication | unifiedDirection | substantiveFocus
+  | grassrootsCharacter | massCharacter | selfGovernanceCharacter | localCharacter
   deriving DecidableEq, BEq
 
 /-- Former predicate-only name remains the same type. -/
@@ -86,8 +88,19 @@ abbrev LexicalPredicateModifier := LexicalModifier
 /-- A nominal characterization is not an event manner, numerical degree,
 actual membership, verified fact or independently enacted modality. -/
 def LexicalModifier.isNominal : LexicalModifier → Bool
-  | .transformativeCharacter | .evaluativeGreatness | .broadScope | .sacredCharacter => true
+  | .transformativeCharacter | .evaluativeGreatness | .broadScope | .sacredCharacter
+  | .grassrootsCharacter | .massCharacter | .selfGovernanceCharacter | .localCharacter => true
   | _ => false
+
+/-- A typed nominal description has its actual lexical modification
+role. The noun modifiers here are not broad permissions to attach any
+adjectival quality to arbitrary nouns. The source carries no conclusion
+about rank, membership, powers or a named place. -/
+def LexicalModifier.acceptsNominalRole (m : LexicalModifier)
+    (pos : UD.UPOS) (role : Option UD.DepRel) : Bool :=
+  (m.isNominal && pos == .ADJ && role == some .amod) ||
+    ((m == .grassrootsCharacter || m == .selfGovernanceCharacter) &&
+      pos == .NOUN && role == some .nmod)
 
 /-- A value of a recognized, independent legal semantic type. This is
 not an ObjectId or a grammatical role; the source binding carries the
@@ -147,6 +160,12 @@ def SourceAtomicMeaning.isPredicativeDurationQuality : SourceAtomicMeaning → B
 
 def SourceAtomicMeaning.isNominalLexicalModifier : SourceAtomicMeaning → Bool
   | .lexicalModifier m => m.isNominal
+  | _ => false
+
+def SourceAtomicMeaning.acceptsNominalLexicalRole (m : SourceAtomicMeaning)
+    (pos : UD.UPOS) (role : Option UD.DepRel) : Bool :=
+  match m with
+  | .lexicalModifier value => value.acceptsNominalRole pos role
   | _ => false
 
 /-- Source markers of one governing predicate, including distinct lexical

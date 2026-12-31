@@ -99,10 +99,8 @@ run_cmd checkConditionCoordinatorCoverage
 /-- A named leaf with an explicit term link has a source declaration;
 prose, an inheritance request or a different annotation is not that link.
 The compiler and selected registry still verify the actual reference. -/
-private def explicitNamedFields (s : Syntax) :
+private def explicitAnnotationFields (note : TSyntax `term) :
     Option (Array (TSyntax `Lean.Parser.Term.structInstField)) := do
-  let `(articleIndentedLine| | $_:ident $_:str $[. $_:ident]? $[$_:articleNodeWindow]? as $_:ident , $note:term) :=
-    (⟨s⟩ : TSyntax `articleIndentedLine) | none
   let `({ $fields:structInstField,* }) := note | none
   let names := fields.getElems.toList.filterMap fun field =>
     match field.raw with
@@ -110,6 +108,105 @@ private def explicitNamedFields (s : Syntax) :
     | _ => none
   guard (names.length == fields.getElems.size && names.eraseDups.length == names.length)
   return fields.getElems
+
+private def explicitNamedFields (s : Syntax) :
+    Option (Array (TSyntax `Lean.Parser.Term.structInstField)) := do
+  let `(articleIndentedLine| | $_:ident $_:str $[. $_:ident]? $[$_:articleNodeWindow]? as $_:ident , $note:term) :=
+    (⟨s⟩ : TSyntax `articleIndentedLine) | none
+  explicitAnnotationFields note
+
+private def annotationValue (fields : Array (TSyntax `Lean.Parser.Term.structInstField))
+    (key : Name) : Option (TSyntax `term) :=
+  fields.toList.findSome? fun field => match field.raw with
+    | `(Lean.Parser.Term.structInstField| $name:ident := $v:term) =>
+      if name.getId == key then some v else none
+    | _ => none
+
+private def explicitNamedReferents (s : Syntax) : Bool := Id.run do
+  let `(articleIndentedLine| | $tag:ident $_:str $[. $role:ident]? $[$_:articleNodeWindow]? as $name:ident , $note:term) :=
+    (⟨s⟩ : TSyntax `articleIndentedLine) | return false
+  unless tag.getId == `PRON && !name.getId.isAnonymous &&
+      role.all (fun r => [`nsubj,`obj,`iobj,`nmod,`obl].contains r.getId) do return false
+  let some fields := explicitAnnotationFields note | return false
+  unless fields.all (fun field => match field.raw with
+    | `(Lean.Parser.Term.structInstField| $key:ident := $_:term) =>
+      [`description,`explanation,`referentReadings].contains key.getId
+    | _ => false) do return false
+  let some value := annotationValue fields `referentReadings | return false
+  let .ok readings := CnLaw.Syntax.Static.Closed.items CnLaw.Syntax.Static.Closed.referentReading value | return false
+  return !readings.isEmpty && decide (readings.map (·.key)).Nodup &&
+    (readings.filter (·.key.isNone)).length == 1 &&
+    readings.all (fun row => !row.targets.isEmpty && decide row.targets.Nodup &&
+      !row.reason.trimAscii.isEmpty)
+
+-- A determiner can mark the source of an explicitly confirmed forward
+-- apposition. Its host, adpositional complement and actual later supplement
+-- must be present in one direct governing phrase; prose alone is not coverage.
+private structure LocalPhrase where
+  tag : Name
+  roles : List Name
+  children : Array (TSyntax `articleIndentedLine)
+  note : Option (TSyntax `term)
+
+private def localPhrase (s : Syntax) : Option LocalPhrase := do
+  let `(articleIndentedLine| | $tag:ident $[. $roles:ident]* $[$_:articleNodeWindow]?
+      $_:articlePhraseExport* $children:articleIndentedLine* $[, $note:term]?) :=
+    (⟨s⟩ : TSyntax `articleIndentedLine) | none
+  return ⟨tag.getId,roles.toList.map (·.getId),children,note⟩
+
+private def sameOccurrence (a b : Syntax) : Bool :=
+  a.getPos?.isSome && a.getPos? == b.getPos? && a.getTailPos? == b.getTailPos?
+
+private def annotationRef (s : Syntax) : Option Name := do
+  let p ← localPhrase s
+  let note ← p.note
+  let fields ← explicitAnnotationFields note
+  let value ← annotationValue fields `syntaxRef
+  let .ok ref := CnLaw.Syntax.Static.Closed.optName value | none
+  ref
+
+private def appositionClaim (s : Syntax) : Option CnLaw.Syntax.ConfirmedApposition := do
+  let p ← localPhrase s
+  let note ← p.note
+  let fields ← explicitAnnotationFields note
+  let value ← annotationValue fields `confirmedApposition
+  (CnLaw.Syntax.Static.Closed.apposition value).toOption
+
+private partial def phraseOccurrences (s : Syntax) : List Syntax :=
+  match localPhrase s with
+  | none => []
+  | some p => s :: p.children.toList.flatMap (fun c => phraseOccurrences c.raw)
+
+private def explicitAppositionDeterminer (governor adposition host marker : Syntax) : Bool := Id.run do
+  let `(articleIndentedLine| | $tag:ident $_:str . $role:ident) :=
+    (⟨marker⟩ : TSyntax `articleIndentedLine) | return false
+  unless tag.getId == `DET && role.getId == `det do return false
+  let some h := localPhrase host | return false
+  let some a := localPhrase adposition | return false
+  let some g := localPhrase governor | return false
+  unless h.tag == `NOUN && h.roles == [`obl] &&
+    a.tag == `ADP && a.roles == [`adjunction,`obl] &&
+    [`S,`VERB].contains g.tag && !containsVersionedNode governor do return false
+  let #[det,head] := h.children | return false
+  unless sameOccurrence det.raw marker && head.raw[1].getId == `NOUN &&
+    head.raw[2].isStrLit?.isSome && head.raw[3].getArgs.isEmpty do return false
+  let some anchor := annotationRef host | return false
+  let some claim := appositionClaim host | return false
+  unless claim.reading == .specifies && claim.supplement != anchor do return false
+  let #[prep,complement] := a.children | return false
+  unless prep.raw[1].getId == `ADP && prep.raw[2].isStrLit?.isSome &&
+    sameOccurrence complement.raw host do return false
+  let some ai := g.children.findIdx? (fun c => sameOccurrence c.raw adposition) | return false
+  let endpoints := g.children.zipIdx.filter (fun (c,_) => annotationRef c.raw == some claim.supplement)
+  let #[(supplement,si)] := endpoints | return false
+  let some target := localPhrase supplement.raw | return false
+  let occurrences := phraseOccurrences governor
+  unless (occurrences.filter (fun c => annotationRef c == some anchor)).length == 1 &&
+    (occurrences.filter (fun c => annotationRef c == some claim.supplement)).length == 1 &&
+    (occurrences.filter (fun c => (appositionClaim c).any (·.supplement == claim.supplement))).length == 1 do
+      return false
+  return ai < si && target.tag == `NOUN && target.roles == [`appos] &&
+    (appositionClaim supplement.raw).isNone
 
 private def explicitNamedTermReference (s : Syntax) : Bool := Id.run do
   let some fields := explicitNamedFields s | return false
@@ -133,6 +230,44 @@ private def explicitNamedCollective (owner s : Syntax) : Bool := Id.run do
     | `(Lean.Parser.Term.structInstField| $name:ident := .collective) =>
       name.getId == `adjunctDistribution
     | _ => false
+
+private def checkDeclaredReferenceCoverage : CommandElabM Unit := do
+  let env ← getEnv
+  let referents : List (String × Bool) := [
+    ("| PRON \"they\" as who, { referentReadings := [⟨none, [`a], \"default\"⟩, ⟨some `many, [`a,`b], \"wide\"⟩] }",true),
+    ("| NOUN \"they\" as who, { referentReadings := [⟨none, [`a], \"default\"⟩] }",false),
+    ("| PRON \"they\" as who, { referentReadings := [⟨none, [], \"default\"⟩] }",false),
+    ("| PRON \"they\" as who, { referentReadings := [⟨none, [`a,`a], \"default\"⟩] }",false),
+    ("| PRON \"they\" as who, { referentReadings := [⟨none, [`a], \"default\"⟩, ⟨none, [`b], \"other\"⟩] }",false),
+    ("| PRON \"they\" as who, { referentReadings := [⟨some `many, [`a], \"wide\"⟩] }",false),
+    ("| PRON \"they\" as who, { referentReadings := [⟨none, [`a], \"\"⟩] }",false),
+    ("| PRON \"they\" as who, { explanation := \"only prose\" }",false)]
+  for (source,expected) in referents do
+    let .ok leaf := Parser.runParserCategory env `articleIndentedLine source |
+      throwError "malformed referent coverage control"
+    unless explicitNamedReferents leaf == expected do
+      throwError "unexpected declared referent coverage"
+  let core := "| VERB\n  | ADP .adjunction .obl\n    | ADP \"by\"\n    | NOUN .obl\n      , { syntaxRef := some `host, confirmedApposition := some { supplement := `members, reading := .specifies } }\n      | DET \"following\" .det\n      | NOUN \"staff\" => model staff : ObjectId := ⟨\"staff\"⟩\n  | VERB \"compose\"\n  | PUNCT \":\"\n  | NOUN .appos\n    , { syntaxRef := some `members }\n    | NOUN \"director\""
+  let cases : List (String × Bool) := [(core,true),
+    (core.replace "supplement := `members" "supplement := `missing",false),
+    (core.replace "reading := .specifies" "reading := .identifies",false),
+    (core.replace "NOUN .appos" "NOUN .nmod",false),
+    (core.replace "DET \"following\" .det" "DET \"following\" .obj",false),
+    (core ++ "\n  | NOUN .appos\n    , { syntaxRef := some `members }\n    | NOUN \"other\"",false)]
+  for (source,expected) in cases do
+    let .ok raw := Parser.runParserCategory env `articleIndentedLine source |
+      throwError "malformed forward apposition control"
+    let root := normalizeArticleReviewOrder raw
+    let some g := localPhrase root | throwError "missing governing phrase"
+    let some a := g.children[0]? | throwError "missing adposition"
+    let some ap := localPhrase a.raw | throwError "missing adpositional geometry"
+    let some h := ap.children[1]? | throwError "missing host"
+    let some hp := localPhrase h.raw | throwError "missing host geometry"
+    let some det := hp.children[0]? | throwError "missing determiner"
+    unless explicitAppositionDeterminer root a.raw h.raw det.raw == expected do
+      throwError "unexpected forward apposition coverage"
+
+run_cmd checkDeclaredReferenceCoverage
 
 private def checkExplicitSourceSpellingCoverage : CommandElabM Unit := do
   let env ← getEnv
@@ -254,7 +389,8 @@ run_cmd checkScopedDelimiterCoverage
 -- This is a finding list, not a proof of coverage or of rule consumption.
 private partial def bareLeaves (f : FileMap) (s : Syntax)
     (owner : Option (Nat × String) := none) (windows : List (String × Option String) := [])
-    (parent : Syntax := .missing) (grandparent : Syntax := .missing) : List Json :=
+    (parent : Syntax := .missing) (grandparent : Syntax := .missing)
+    (greatGrandparent : Syntax := .missing) : List Json :=
   let owner := if s.getKind == `CnLaw.Syntax.articleIndentedPhrase || isSentence s.getKind then
     some ((f.toPosition (s.getPos?.getD ⟨0⟩)).line, quotation s)
     else owner
@@ -269,7 +405,8 @@ private partial def bareLeaves (f : FileMap) (s : Syntax)
     -- An unresolved collection must never fall back to grammar-only coverage.
     let collected := s[1].getId == `CCONJ && parent.isOfKind `CnLaw.Syntax.articleIndentedPhrase &&
       parent[4].getArgs.any (fun spec => spec[0].getAtomVal == "as")
-    let covered := if directCitationSpelling parent s || directConditionCoordinator parent s then true
+    let covered := if directCitationSpelling parent s || directConditionCoordinator parent s ||
+      explicitAppositionDeterminer greatGrandparent grandparent parent s then true
       else if collected then (collectionLink? ⟨parent⟩ ⟨s⟩).isSome
       else (s[3].getArgs.isEmpty &&
         (if s[1].getId == `CCONJ then directCoordinationMarker parent s
@@ -277,7 +414,7 @@ private partial def bareLeaves (f : FileMap) (s : Syntax)
     if covered then [] else
     finding s[1].getId.toString (s[2].isStrLit?.getD "") "spelling-only"
   else if s.isOfKind `CnLaw.Syntax.articleNamedLeaf then
-    if explicitNamedTermReference s || explicitNamedCollective parent s then [] else
+    if explicitNamedTermReference s || explicitNamedCollective parent s || explicitNamedReferents s then [] else
       finding s[1].getId.toString (s[2].isStrLit?.getD "") "spelling-only"
   else if s.isOfKind `CnLaw.Syntax.articleWindowedLeaf then
     match (⟨s⟩ : TSyntax `articleIndentedLine) with
@@ -295,7 +432,8 @@ private partial def bareLeaves (f : FileMap) (s : Syntax)
     -- Only transparent parser containers may separate the two lines.
     let direct := if s.isOfKind nullKind then parent else s
     let outer := if s.isOfKind nullKind then grandparent else parent
-    s.getArgs.toList.flatMap (fun child => bareLeaves f child owner windows direct outer)
+    let third := if s.isOfKind nullKind then greatGrandparent else grandparent
+    s.getArgs.toList.flatMap (fun child => bareLeaves f child owner windows direct outer third)
 
 /-- The body of a scoped command remains subject to the same layer audit. -/
 private partial def scopedCommandBody (command : Syntax) : Syntax :=

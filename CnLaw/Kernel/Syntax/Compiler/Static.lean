@@ -57,23 +57,6 @@ private def nodeWindow (d : Domain) (w : TSyntax `articleNodeWindow) : Result In
   | `(articleNodeWindow| through $hi:term) => bounds d none (some hi)
   | _ => bad w "invalid node window"
 
-private def nameLit (s : Term) : Result Name := do
-  unless s.raw.isOfKind `Lean.Parser.Term.quotedName do bad s "expected literal name"
-  let some n := s.raw[0].isNameLit? | bad s "expected name"
-  if n.isAnonymous then bad s "empty reference"
-  return n
-
-private def optName (s : Term) : Result (Option Name) := do
-  match s with
-  | `(some $n:term) => return some (← nameLit n)
-  | `(none) => return none
-  | _ => bad s "expected optional name"
-
-private def items {α : Type} (read : Term → Result α) (s : Term) : Result (List α) := do
-  let `([$vs:term,*]) := s | bad s "expected closed list"
-  vs.getElems.toList.mapM read
-
-
 /-- A closed request for an actual registered time range. An absent last
 ordinal means the registered contiguous suffix, not an invented future date. -/
 structure ReadingWindowRequest where
@@ -97,7 +80,7 @@ structure InlineReadingsSpec where
 
 private def literalReadingObject (s : Term) : Result ReadingObjectSpec := do
   let `(⟨$name:term, ⟨$identity:str⟩⟩) := s | bad s "expected a literal term and object identity"
-  return ⟨← nameLit name, Objects.ObjectId.ofString identity.getString⟩
+  return ⟨← Closed.nameLit name, Objects.ObjectId.ofString identity.getString⟩
 
 private def literalReadingProgram (s : Term) : Result ClassificationReadingSpec := do
   match s with
@@ -106,7 +89,7 @@ private def literalReadingProgram (s : Term) : Result ClassificationReadingSpec 
     return .refinement (← literalReadingObject concept) (← literalReadingObject qualification)
   | `(.designation $subject:term ⟨$property:str⟩ $concepts:term) =>
     return .designation (← literalReadingObject subject) (Objects.ObjectId.ofString property.getString)
-      (← items literalReadingObject concepts)
+      (← Closed.items literalReadingObject concepts)
   | _ => bad s "expected a closed reading program"
 
 private def literalReadingAlternative (s : Term) : Result ReadingAlternative := do
@@ -119,7 +102,7 @@ private def literalReadingAlternative (s : Term) : Result ReadingAlternative := 
     if seen.contains n.getId then bad n "duplicate reading field"
     seen := seen.insert n.getId
     match n.getId with
-    | `key => key := some (← nameLit v)
+    | `key => key := some (← Closed.nameLit v)
     | `program => program := some (← literalReadingProgram v)
     | _ => bad n "unknown reading field"
   let some k := key | bad s "missing reading key"
@@ -148,7 +131,7 @@ private def inlineReadingContext (d : Domain) (s : Term) : Result (Option Inline
       if seen.contains n.getId then bad n "duplicate context field"
       seen := seen.insert n.getId
       match n.getId with
-      | `term => term := some (← nameLit v)
+      | `term => term := some (← Closed.nameLit v)
       | `edition => edition := some (← ord d v)
       | _ => bad n "unknown context field"
     let some t := term | bad s "missing context term"
@@ -168,8 +151,8 @@ def inlineReadingsSpec (d : Domain) (s : Term) : Result InlineReadingsSpec := do
     if seen.contains n.getId then bad n "duplicate readings field"
     seen := seen.insert n.getId
     match n.getId with
-    | `alternatives => alternatives := some (← items literalReadingAlternative v)
-    | `preferred => preferred ← optName v
+    | `alternatives => alternatives := some (← Closed.items literalReadingAlternative v)
+    | `preferred => preferred ← Closed.optName v
     | `window => window := some (← readingWindowRequest d v)
     | `context => context ← inlineReadingContext d v
     | _ => bad n "unknown readings field"
@@ -215,23 +198,19 @@ private def localCandidate (s : Term) : Result LocalSyntaxCandidate := do
     if seen.contains n.getId then bad n "duplicate attachment"
     seen := seen.insert n.getId
     match n.getId with
-    | `target => target := some (← nameLit v)
+    | `target => target := some (← Closed.nameLit v)
     | `reason =>
       match v with
       | `($txt:str) => reason := some txt.getString
       | `($a:str ++ $b:str) => reason := some (a.getString ++ b.getString)
       | _ => bad v "expected literal reason"
-    | `key => key ← optName v
-    | `modifiers => modifiers ← items (items nameLit) v
-    | `fromTargets => refs ← items nameLit v
+    | `key => key ← Closed.optName v
+    | `modifiers => modifiers ← Closed.items (Closed.items Closed.nameLit) v
+    | `fromTargets => refs ← Closed.items Closed.nameLit v
     | _ => bad n "unknown attachment field"
   let some t := target | bad s "missing attachment target"
   let some r := reason | bad s "missing reason"
   return ⟨key,modifiers,refs,t,r⟩
-
-private def alternative (s : Term) : Result ReferentReading := do
-  let `(⟨$k:term, $ts:term, $reason:str⟩) := s | bad s "expected a referent reading"
-  return ⟨← optName k, ← items nameLit ts, reason.getString⟩
 
 private def qualifier (s : Term) : Result LegalModel.ReviewScopeFacet := do
   let `(⟨$k:str, $v:str⟩) := s | bad s "expected literal facet"
@@ -254,13 +233,6 @@ private def distribution (s : Term) : Result AdjunctDistribution := do
   | `(.collective) => return .collective
   | `(.unresolved) => return .unresolved
   | _ => bad s "unknown distribution"
-
-private def apposition (s : Term) : Result ConfirmedApposition := do
-  let `(some { supplement := $ref:term, reading := $kind:term }) := s | bad s "invalid apposition"
-  match kind with
-  | `(.specifies) => return ⟨← nameLit ref, .specifies⟩
-  | `(.identifies) => return ⟨← nameLit ref, .identifies⟩
-  | _ => bad kind "invalid apposition reading"
 
 inductive Change where
   | position (p : Pos)
@@ -349,21 +321,21 @@ private def annotations (domain : Domain) (owner : Name) (f : Fields) (note : Te
           pure r
       unless roster.valid do bad v "invalid readings"
       result := { result with references := result.references.push (.alternatives roster) }
-    | `referentReadings => result := {result with readings := ← items alternative v}
-    | `scopeFacets => result := {result with facets := ← items qualifier v}
+    | `referentReadings => result := {result with readings := ← Closed.items Closed.referentReading v}
+    | `scopeFacets => result := {result with facets := ← Closed.items qualifier v}
     | `relationSlot => result := {result with slot := some (← slotValue v)}
-    | `syntaxRef => result := {result with details.syntaxRef := ← optName v}
-    | `syntaxCandidates => result := {result with details.syntaxCandidates := ← items localCandidate v}
-    | `confirmedApposition => result := {result with details.confirmedApposition := some (← apposition v)}
-    | `pairedWith => result := {result with details.pairedWith := ← optName v}
-    | `controlledSubjectFrom => result := {result with details.controlledSubjectFrom := ← optName v}
+    | `syntaxRef => result := {result with details.syntaxRef := ← Closed.optName v}
+    | `syntaxCandidates => result := {result with details.syntaxCandidates := ← Closed.items localCandidate v}
+    | `confirmedApposition => result := {result with details.confirmedApposition := some (← Closed.apposition v)}
+    | `pairedWith => result := {result with details.pairedWith := ← Closed.optName v}
+    | `controlledSubjectFrom => result := {result with details.controlledSubjectFrom := ← Closed.optName v}
     | `controlledSubject =>
       let b ← match v with
         | `(true) => pure true
         | `(false) => pure false
         | _ => bad v "expected literal control flag"
       result := {result with details.controlledSubject := b}
-    | `scope => result := {result with details.scope := ← items scopePair v}
+    | `scope => result := {result with details.scope := ← Closed.items scopePair v}
     | `description | `explanation =>
       match v with
       | `($_:str) | `(spelling ++ $_:str) => pure ()
@@ -432,7 +404,11 @@ private def row (tag : Ident) (marks : Array Ident) (shape : Shape) (f : Fields)
     let .token _ := shape | bad tag "lexical modifier requires an actual lexical occurrence"
     let nominal := lexicalModifiers.any fun payload => payload.meaning.any SourceAtomicMeaning.isNominalLexicalModifier
     let quality := lexicalModifiers.any fun payload => payload.meaning.any SourceAtomicMeaning.isPredicativeDurationQuality
-    let correct := if nominal then pos == .lex .ADJ && relation == some .amod
+    let correct := if nominal then
+        match pos with
+        | .lex tag => lexicalModifiers.all (fun payload =>
+            payload.meaning.any (fun m => m.acceptsNominalLexicalRole tag relation))
+        | .S => false
       else (pos == .lex .ADV && relation == some .advmod) ||
         (quality && pos == .lex .ADJ && relation.isNone)
     unless lexicalModifiers.size == 1 && aspects.isEmpty && !attachment && correct do

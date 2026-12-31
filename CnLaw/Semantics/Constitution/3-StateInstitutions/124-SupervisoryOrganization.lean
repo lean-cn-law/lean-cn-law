@@ -105,6 +105,8 @@ end CnLaw.Semantics.Constitution.SupervisoryOrganization
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«124-SupervisoryOrganization»
 
+import CnLaw.Kernel.Syntax.Tree.Nominal
+
 namespace CheckArticle124Source
 open CnLaw CnLaw.Syntax.Static CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.SupervisoryOrganization
 open CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
@@ -116,5 +118,22 @@ open CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
     row.source.provision.edition == "2018-03-11")) &&
   [Edition.enacted1982, .amended1988, .amended1993, .amended1999, .amended2004].all
     (fun e => (indexed article124 e).any List.isEmpty)
+-- The actual listed personnel is a forward apposition, not an independent
+-- assertion that a concrete person holds any office.
+#guard (show Option Bool from do
+  let db ← (registryFor [article124]).toOption
+  let selected ← (db.atEdition (article124.key `composition) .amended2018).toOption
+  let personnel ← (query selected `composition.personnel).toOption
+  let director ← (query selected `composition.director).toOption
+  let host ← (selected.syntaxEndpoint `compositionPersonnel).toOption
+  let members ← (selected.syntaxEndpoint `compositionMembers).toOption
+  let actual ← personnel.cursor.appositionGeometry.toOption
+  let some group := actual.content.projectedGroup | none
+  return actual.head.id == personnel.id && actual.host.id == host.id &&
+    actual.supplement.id == members.id && actual.reading == some .specifies &&
+    group.members.map (·.spelling) == ["主任","副主任若干人","委员若干人"] &&
+    (host.children.getD []).any (fun c => c.spelling == "下列" &&
+      c.node.row.grammar.dependency == some .det && c.modality.isNone) &&
+    (director.cursor.appositionGeometry.toOption).isNone) == some true
 end CheckArticle124Source
 CNLAW-END-TESTS -/

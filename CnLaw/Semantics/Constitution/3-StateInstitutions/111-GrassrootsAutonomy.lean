@@ -28,12 +28,12 @@ formalized_article article111
     | AUX "是" .cop => model status : NKind := .definition => { explanation := "确认组织地位，不认定任何具体组织。" }
     | NOUN export_term grassrootsTerm model grassroots : ObjectRef :=
         (.category grassrootsStatus.organizationKind ⟨"prc.grassroots_mass_autonomy"⟩)
-      | NOUN "基层" .nmod
-      | ADJ "群众性" .amod
+      | NOUN "基层" .nmod => model grassrootsCharacter : LexicalModifier := .grassrootsCharacter
+      | ADJ "群众性" .amod => model massCharacter : LexicalModifier := .massCharacter
       | NOUN export_term autonomyOrganizationTerm
           model autonomyOrganization : ObjectRef :=
             (.category grassrootsStatus.organizationKind ⟨"cn.category.organization-kind.autonomous-organization"⟩)
-        | NOUN "自治" .nmod
+        | NOUN "自治" .nmod => model selfGovernanceCharacter : LexicalModifier := .selfGovernanceCharacter
         | NOUN "组织" export_term organizationKindTerm =>
             model organizationKind : ObjectId := ⟨"cn.classification.organization-kind"⟩
       , { description := "基层群众性自治组织，不因此成为基层政权。" }
@@ -203,4 +203,28 @@ private def maintainedAction111 (e : Edition) : Option Bool := do
     maintain.cursor.actionIdentity.toOption != assist.cursor.actionIdentity.toOption &&
     maintain.cursor.modality.isNone
 #guard supportedEditions.all fun e => maintainedAction111 e == some true
+-- The two whole nominal categories retain their different actual scopes.
+-- These three descriptions neither identify rank nor establish membership.
+private def nominalCharacter111 (e : Edition) : Option Bool := do
+  let db ← (registryFor [article111]).toOption
+  let selected ← (db.atEdition (article111.key `grassrootsStatus) e).toOption
+  let outer ← (query selected `grassrootsStatus.grassroots).toOption
+  let inner ← (query selected `grassrootsStatus.autonomyOrganization).toOption
+  let level ← (query selected `grassrootsStatus.grassrootsCharacter).toOption
+  let mass ← (query selected `grassrootsStatus.massCharacter).toOption
+  let selfGovernance ← (query selected `grassrootsStatus.selfGovernanceCharacter).toOption
+  let [whole] ← outer.cursor.nominalSelections.toOption | none
+  let [narrow] ← inner.cursor.nominalSelections.toOption | none
+  let [a,b,c] ← whole.lexicalModifiers.toOption | none
+  let [d] ← narrow.lexicalModifiers.toOption | none
+  return outer.cursor.objectReference.toOption ==
+      some (.category ⟨"cn.classification.organization-kind"⟩ ⟨"prc.grassroots_mass_autonomy"⟩) &&
+    inner.cursor.objectReference.toOption ==
+      some (.category ⟨"cn.classification.organization-kind"⟩ ⟨"cn.category.organization-kind.autonomous-organization"⟩) &&
+    a.marker.id == level.id && a.host.id == outer.id && a.meaning == .lexicalModifier .grassrootsCharacter &&
+    b.marker.id == mass.id && b.host.id == outer.id && b.meaning == .lexicalModifier .massCharacter &&
+    c.marker.id == selfGovernance.id && c.host.id == inner.id &&
+    c.meaning == .lexicalModifier .selfGovernanceCharacter && d.marker.id == c.marker.id &&
+    [a,b,c].all (fun x => x.marker.objectReference.toOption.isNone && x.marker.modality.isNone)
+#guard supportedEditions.all fun e => nominalCharacter111 e == some true
 CNLAW-END-TESTS -/
