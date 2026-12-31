@@ -35,7 +35,7 @@ class ForkIsolationTests(unittest.TestCase):
     def test_independent_history_advisory_is_exact_manual_read_only_runner(self):
         advisory = (WORKFLOWS / "semantics-inventory.yml").read_text(encoding="utf8")
         header, jobs = split_jobs(advisory)
-        self.assertEqual(set(jobs), {"inventory", "history_qualification", "semantic_qualification"})
+        self.assertEqual(set(jobs), {"inventory", "history_qualification", "semantic_qualification", "resident_smoke"})
         self.assertIn('cron: "23 19 * * *"', header)
         self.assertIn("history_audit_sha:", header)
         self.assertEqual(workflow_permissions(header), ["permissions:\n  contents: read"])
@@ -44,13 +44,22 @@ class ForkIsolationTests(unittest.TestCase):
         self.assertEqual(" ".join(concurrency.split()),
             "group: >- ${{ github.event_name == 'workflow_dispatch' && "
             "github.repository == 'lean-cn-law/lean-cn-law' && "
-            "(inputs.history_audit_sha != '' || inputs.semantic_audit_sha != '') && "
+            "(inputs.history_audit_sha != '' || inputs.semantic_audit_sha != '' || inputs.resident_smoke_sha != '') && "
             "(inputs.history_audit_sha == '' || inputs.history_audit_sha == github.sha) && "
             "(inputs.semantic_audit_sha == '' || inputs.semantic_audit_sha == github.sha) && "
+            "(inputs.resident_smoke_sha == '' || inputs.resident_smoke_sha == github.sha) && "
             "format('semantics-inventory-reviewed-{0}', github.run_id) || 'semantics-inventory' }} "
             "cancel-in-progress: false")
-        self.assertNotRegex(jobs["inventory"], r"(?m)^    (if|needs):")
-        # The ordinary advisory inventory is not replaced by a qualification.
+        self.assertIn("resident_smoke_sha:", header)
+        self.assertNotRegex(jobs["inventory"], r"(?m)^    needs:")
+        # Only the new sole exact official smoke mode runs independently;
+        # schedules and original manual/history/semantic requests retain inventory.
+        condition = jobs["inventory"].split("    if: >-", 1)[1].split("    runs-on:", 1)[0]
+        self.assertEqual(" ".join(condition.split()),
+            "${{ !(github.event_name == 'workflow_dispatch' && "
+            "github.repository == 'lean-cn-law/lean-cn-law' && "
+            "inputs.resident_smoke_sha != '' && inputs.resident_smoke_sha == github.sha && "
+            "inputs.history_audit_sha == '' && inputs.semantic_audit_sha == '') }}")
         self.assertIn("scripts/check_semantics_conformance.py --inventory", jobs["inventory"])
         actual = jobs["history_qualification"].strip()
         expected = split_jobs(self.ci)[1]["history_qualification"].strip()
@@ -84,6 +93,23 @@ class ForkIsolationTests(unittest.TestCase):
             "scripts/verification/history_qualification.py",
             "scripts/verification/registered_qualification.py")
         self.assertEqual(semantic, expected_semantic)
+
+        smoke = jobs["resident_smoke"]
+        self.assertEqual(re.findall(r"(?m)^    if: (.+)$", smoke), [
+            "github.event_name == 'workflow_dispatch' && github.repository == 'lean-cn-law/lean-cn-law' && inputs.resident_smoke_sha != ''"])
+        self.assertIn("APPROVED_STATIC_HEADER_SHA: ${{ inputs.resident_smoke_sha }}", smoke)
+        self.assertIn("HISTORY_REQUEST: ${{ inputs.history_audit_sha }}", smoke)
+        self.assertIn("SEMANTIC_REQUEST: ${{ inputs.semantic_audit_sha }}", smoke)
+        self.assertIn('test -z "$HISTORY_REQUEST"', smoke)
+        self.assertIn('test -z "$SEMANTIC_REQUEST"', smoke)
+        self.assertIn('test "$APPROVED_STATIC_HEADER_SHA" = "$GITHUB_SHA"', smoke)
+        self.assertIn('test "$(git rev-parse HEAD)" = "$GITHUB_SHA"', smoke)
+        self.assertRegex(smoke, r"uses: actions/checkout@\S+\n        with:\n          persist-credentials: false\n          fetch-depth: 2\n          ref: \$\{\{ github.sha \}\}")
+        self.assertEqual(re.findall(r"(?m)^    permissions:.*(?:\n      .*)*", smoke), ["    permissions:\n      contents: read"])
+        self.assertNotRegex(smoke, r"(?i)\bsecrets\b|github\s*(?:\.\s*token|\[)|pull_request_target")
+        self.assertNotRegex(smoke, r"(?m)^    (needs|environment|continue-on-error):")
+        self.assertLess(smoke.index('test "$(git rev-parse HEAD)" = "$GITHUB_SHA"'), smoke.index("scripts/legacy_import_baseline.py --prepare-ci"))
+        self.assertLess(smoke.index("scripts/legacy_import_baseline.py --prepare-ci"), smoke.index("scripts/verification/static_header/resident_smoke.py"))
 
 
     def check_ci(self, text):

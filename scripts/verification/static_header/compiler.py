@@ -65,7 +65,7 @@ def reader_trial(ab,seal,unlock):
         unlock()
     return trial
 
-def context():
+def resolve_context(args,policy,root,lean_path):
     if '--setup' not in args or '--json' not in args or args[-3]!='--setup':return
     if any(x.startswith(('--incr','--plugin','--run')) for x in args):return
     candidates=[P(x).resolve() for x in args if x.endswith('.lean')]
@@ -98,8 +98,29 @@ def context():
     header=policy['headers'][str(source)]
     if hashlib.sha256(raw[:header['headerBytes']]).hexdigest()!=header['rawSHA']:return
     key=sig(dict(header=header,lean=policy['lean_sha'],job=policy['job'],setup=setup,flags=flags,
-                 targets=list(outputs),libs=libs,path=os.environ.get('LEAN_PATH'),root=str(root)))
+                 targets=list(outputs),libs=libs,path=lean_path,root=str(root)))
     return source,setupfile,name,outputs,key
+def context():
+    return resolve_context(args,policy,root,os.environ.get('LEAN_PATH'))
+
+def resident_call():
+    # The ordinary Lake shim still owns the exact real argv. Broker only
+    # consumes actual calls; unsupported compiler forms stay stock Lean.
+    import socket, base64
+    with socket.socket(socket.AF_UNIX,socket.SOCK_STREAM) as client:
+        client.connect(str(job/'resident.sock'))
+        payload=json.dumps(dict(argv=args,leanPath=os.environ.get('LEAN_PATH'))).encode()+b'\n'
+        client.sendall(payload)
+        raw=client.makefile('rb').readline(16*1024*1024+1)
+    require(len(raw)<=16*1024*1024 and raw.endswith(b'\n'),'invalid resident response')
+    result=json.loads(raw)
+    if 'failure' in result:raise RuntimeError(result['failure'])
+    if result.get('ordinaryFallback') is True:ordinary()
+    require(type(result['rc']) is int,'invalid resident compiler status')
+    sys.stdout.buffer.write(base64.b64decode(result['stdout'],validate=True))
+    sys.stderr.buffer.write(base64.b64decode(result['stderr'],validate=True))
+    sys.exit(result['rc'])
+
 if __name__=='__main__':
     entered=time.monotonic()
     job=P(os.environ['STATIC_JOB'])
@@ -109,6 +130,7 @@ if __name__=='__main__':
     try:entry=context()
     except (ValueError,KeyError,TypeError,OSError):entry=None
     if entry is None:ordinary()
+    if policy.get("resident") is not None:resident_call()
     source,setupfile,name,outputs,key=entry
     queued=time.monotonic()
     with (job/'worker.lock').open('a') as lock:

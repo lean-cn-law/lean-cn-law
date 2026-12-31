@@ -20,7 +20,7 @@ on:
         required: false
         default: ab
         type: choice
-        options: [ab, group]
+        options: [ab, group, resident-ab]
       static_header_ab_sha:
         description: "Reviewed exact commit SHA for disposable official static header A/B (optional)"
         required: false
@@ -867,10 +867,10 @@ jobs:
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           git diff --exit-code HEAD -- "*.lean" lean-toolchain lake-manifest.json lakefile.toml
           tools="$(mktemp -d "$RUNNER_TEMP/static-header-tools.XXXXXXXX")"
-          cp scripts/verification/static_header/{compiler,job,controls,native_controls}.py "$tools/"
+          cp scripts/verification/static_header/{compiler,job,controls,native_controls,resident_broker}.py "$tools/"
           python3 -B "$tools/controls.py"
           seal="$(python3 -B "$tools/job.py")"
-          test "$STATIC_HEADER_MODE" = ab || test "$STATIC_HEADER_MODE" = group
+          case "$STATIC_HEADER_MODE" in ab|group|resident-ab) ;; *) exit 1 ;; esac
           CNLAW_DISPOSABLE_TRUSTED_JOB=1 python3 -B "$tools/job.py" "--$STATIC_HEADER_MODE" "$seal"
           # Ordinary required verification below still runs in this checkout
           # using Lake's own standard output and dependency traces.

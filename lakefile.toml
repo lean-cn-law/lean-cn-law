@@ -48,3 +48,9 @@ globs = ["CnLawTools.+"]
 name = "cnlaw-static-header"
 root = "CnLawTools.HeaderCache.LakeNative"
 supportInterpreter = true
+
+# Private opt-in resident frontend, never an author or default target.
+[[lean_exe]]
+name = "cnlaw-static-resident"
+root = "CnLawTools.HeaderCache.ResidentFrontend"
+supportInterpreter = true

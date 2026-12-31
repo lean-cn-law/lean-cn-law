@@ -767,7 +767,7 @@ class VerificationCoverageClassificationTests(unittest.TestCase):
     def test_registered_compilation_tools_are_audited_unknown_tools_fail(self) -> None:
         expected = {
             "CnLawTools/Constitution.lean", "CnLawTools/HeaderCache/Detect.lean",
-            "CnLawTools/HeaderCache/LakeNative.lean", "CnLawTools/StaticBatch.lean",
+            "CnLawTools/HeaderCache/LakeNative.lean", "CnLawTools/HeaderCache/ResidentFrontend.lean", "CnLawTools/StaticBatch.lean",
         }
         for path in expected:
             file = self.root / path
@@ -793,11 +793,11 @@ class VerificationCoverageClassificationTests(unittest.TestCase):
 
     def test_source_aware_independent_batches_isolate_registered_native_main(self) -> None:
         modules = ["CnLawNormVerify.ReviewDeclarations", "CnLawNormVerify.ReviewProofOrigins",
-                   "CnLawTools.HeaderCache.LakeNative", "CnLawTools.StaticBatch"]
+                   "CnLawTools.HeaderCache.LakeNative", "CnLawTools.HeaderCache.ResidentFrontend", "CnLawTools.StaticBatch"]
         for mod in modules:
             path = self.root / Path(*mod.split(".")).with_suffix(".lean")
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text("def main := pure ()\n" if not mod.endswith("StaticBatch")
+            path.write_text("public unsafe def main := pure ()\n" if mod.endswith("ResidentFrontend") else "def main := pure ()\n" if not mod.endswith("StaticBatch")
                             else "-- def main in comment\ndef other := 0\n", encoding="utf8")
         batches = verify_coverage._independent_import_batches(modules, self.root)
         self.assertEqual(batches, [["CnLawTools.StaticBatch"], *[[m] for m in sorted(modules[:-1])]])

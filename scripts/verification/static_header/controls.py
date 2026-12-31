@@ -97,3 +97,29 @@ with tempfile.TemporaryDirectory() as folder:
     except RuntimeError:pass
     else:raise AssertionError('body drift accepted')
 print('Streaming offsets, partial marker, UTF-8, invalid extents and source drift passed')
+
+# Resident admission uses exactly the same actual compiler context. Test the
+# pinned classic/module import-region shapes and independent output containment.
+if sys.platform != 'win32':
+    import resident_broker as resident
+    with tempfile.TemporaryDirectory() as tmp:
+        root=Path(tmp).resolve();source=root/'Trial/A.lean';source.parent.mkdir();source.write_text('fixture')
+        build=root/'.lake/build';lib=build/'lib/lean/Trial';ir=build/'ir/Trial';lib.mkdir(parents=True);ir.mkdir(parents=True)
+        setup=ir/'A.setup.json';artifact=lib/'Dep.olean';artifact.write_bytes(b'ordinary');signature=ir/'Dep.ir.sig';signature.write_bytes(b'ir')
+        def setup_for(values):setup.write_text(json.dumps(dict(importArts=values,dynlibs=[])))
+        setup_for({'Dep':[[str(artifact)]]});assert resident.imports(setup,[build])=={artifact}
+        setup_for({'Dep':[[str(artifact)],[str(signature)]]});assert resident.imports(setup,[build])=={artifact,signature}
+        outside=root/'outside.olean';outside.write_bytes(b'bad')
+        for val in ([str(artifact)],[],[[]],[[str(artifact)],[],[]],[[str(outside)]]):
+            setup_for({'Dep':val})
+            try:resident.imports(setup,[build])
+            except RuntimeError:pass
+            else:raise AssertionError('invalid resident region accepted')
+        setup_for({'Dep':[[str(artifact)]]})
+        outputs={'-o':lib/'A.olean','-i':lib/'A.ilean','-c':ir/'A.c'}
+        assert resident.outputs_for(root,source,setup,outputs)
+        assert not resident.outputs_for(root,source,setup,dict(outputs,**{'-o':lib/'Wrong.olean'}))
+        assert not resident.outputs_for(root,source,setup,dict(outputs,**{'-b':ir/'A.bc'}))
+        assert not resident.outputs_for(root,source,ir/'Wrong.setup.json',outputs)
+        outputs['-o'].write_bytes(b'old');assert not resident.outputs_for(root,source,setup,outputs)
+    print('Resident strict classic/module regions and output containment controls passed')

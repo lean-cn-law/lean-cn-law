@@ -1,7 +1,7 @@
 """Single trusted, disposable POSIX CI workspace. No external snapshots."""
 import os,sys,tempfile,subprocess as sp,json,hashlib,shutil,uuid,time
 from pathlib import Path as P
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 def check(ok,msg):
     if not ok:raise RuntimeError(msg)
 def h(f):
@@ -72,7 +72,7 @@ def manifest(candidates=None):
         if candidates is not None and f.suffix=='.lean':
             return scan_source(f,candidates)
         return h(f)
-    return {str(f):seal_input(f) for f in [*paths,tools/'compiler.py',tools/'job.py',tools/'controls.py',tools/'native_controls.py']}
+    return {str(f):seal_input(f) for f in [*paths,tools/'compiler.py',tools/'job.py',tools/'controls.py',tools/'native_controls.py',tools/'resident_broker.py']}
 def main():
     check(os.name=='posix' and sys.version_info>=(3,11),'POSIX CI, Python >=3.11')
     check(not any(os.getenv(k) for k in ('LEAN_PATH','LEAN_SRC_PATH','LEAN_OPTS','STATIC_JOB')),'start from clean shell')
@@ -82,13 +82,16 @@ def main():
     seal=fingerprint(files)
     if len(sys.argv)==1:
         print(seal);return
-    check(len(sys.argv)==3 and sys.argv[1] in ('--ab','--group') and sys.argv[2]==seal,'trusted source digest required')
+    check(len(sys.argv)==3 and sys.argv[1] in ('--ab','--group','--resident-ab','--resident-group') and sys.argv[2]==seal,'trusted source digest required')
     check(os.getenv('CNLAW_DISPOSABLE_TRUSTED_JOB')=='1','use only a trusted disposable job')
     context=trusted_trial_context(os.environ)
+    resident=sys.argv[1].startswith('--resident-')
+    mode=sys.argv[1].replace('--resident-','--')
     print('Verified protected trial base',context['base'],'candidate',context['candidate'],flush=True)
     t1=time.monotonic()
     # Normal Lake preparation; no special flags on runtime, proof or legacy modules.
     preparation=['CnLawTools.HeaderCache.Detect','cnlaw-static-header']
+    if resident:preparation.append('cnlaw-static-resident')
     # Both measured modes retain the same independent real native controls.
     preparation.append('CnLaw.Kernel.Syntax.Source.EditionRegistry')
     command('lake','build',*preparation)
@@ -113,7 +116,7 @@ def main():
         headers=headers_for(chosen,files)
         recognized=len(chosen)
         if not chosen:
-            check(sys.argv[1]!='--ab','no actual eligible smoke inputs')
+            check(mode!='--ab','no actual eligible smoke inputs')
             print("no structurally eligible inputs; ordinary build only")
             if path:=os.getenv('CNLAW_HEADER_TRIAL_REPORT'):
                 P(path).write_text(json.dumps(dict(mode=sys.argv[1],commit=context['candidate'],recognized=0,targets=0,ordinaryOnly=True,total=time.monotonic()-t0)))
@@ -122,7 +125,7 @@ def main():
         for x in chosen:
             header=headers[str(root/x['path'])]
             cohorts.setdefault(fingerprint([x['imports'],header['rawSHA']]),[]).append(x)
-        if sys.argv[1]=='--ab':
+        if mode=='--ab':
             biggest=max(cohorts.values(),key=len)
             check(len(biggest)>=3,'need three actual same-header smoke candidates')
             chosen=sorted(biggest,key=lambda x:x['path'])[:3]
@@ -138,9 +141,15 @@ def main():
                 return
         t3=time.monotonic()
         check(files==manifest(),'source change before launch')
-        policy=dict(lean=str(lean),lean_sha=h(lean),root=str(root),job=fingerprint([seal,uuid.uuid4().hex]),ab=sys.argv[1]=="--ab",
+        policy=dict(lean=str(lean),lean_sha=h(lean),root=str(root),job=fingerprint([seal,uuid.uuid4().hex]),ab=mode=="--ab",
                     headers={str(root/x['path']):headers[str(root/x['path'])] for x in chosen},
                     sources={str(root/x['path']):files[str(root/x['path'])] for x in chosen})
+        if resident:
+            binary=root/'.lake/build/bin/cnlaw-static-resident'
+            check(binary.is_file() and binary.resolve()==binary and os.access(binary,os.X_OK),'missing native resident frontend')
+            # Initially qualify the same two OS-level workers as the ordinary
+            # remote resource plan. Local 6-worker experiments aren't CI admission.
+            policy['resident']=dict(native=str(binary),sha=h(binary),workers=2)
         (job/'policy.json').write_text(json.dumps(policy))
         (job/'names').write_text('\n'.join(k for k in (x['path'] for x in chosen))+'\n')
         shim=job/'compile'
@@ -153,7 +162,12 @@ def main():
         native=root/'.lake/build/bin/cnlaw-static-header'
         check(native.is_file() and native.resolve()==native and os.access(native,os.X_OK),
               'missing native header verification driver')
-        command('lake','env',native,shim,job/'names',sys.argv[1],env=env)
+        if resident:
+            import resident_broker
+            server=resident_broker.serve(job,policy)
+        else:server=nullcontext()
+        with server:
+            command('lake','env',native,shim,job/'names',mode,env=env)
         elapsed=time.monotonic()-start
         from lean_module_path import module_name_for_path
         recheckStart=time.monotonic()
@@ -165,9 +179,9 @@ def main():
             cert=json.loads(q.read_bytes())
             check(all(h(f)==info['sha'] for f,info in cert['imports'].items()),'dependency changed')
         groups=len(set(r['key'] for r in reports))
-        phases={phase:sum(op['seconds'] for r in reports for op in r['records'] if op['label']==phase) for phase in ('ordinary','save','load')}
+        phases={phase:sum(op['seconds'] for r in reports for op in r['records'] if op['label']==phase) for phase in ('ordinary','save','load','resident')}
         end=time.monotonic()
-        warmOnly=sum([op['label'] for op in r['records']]==['load'] for r in reports)
+        warmOnly=sum([op['label'] for op in r['records']]in (['load'],['resident']) for r in reports)
         # Accumulated process work, not wall time. Python startup, final
         # report IO and Lake scheduling remain in the workspace wall only.
         adapter={k:sum(r['adapterSeconds'][k] for r in reports)
@@ -178,9 +192,9 @@ def main():
             recheck=end-start-elapsed,noBuildSeconds=noBuildSeconds,total=end-t0),source=seal,
             commit=context['candidate'],stockLakeNoBuild=True)
         print(json.dumps(dict(summary,measured=reports)))
-        if sys.argv[1]=='--ab':
+        if mode=='--ab':
             check(len(reports)==len(chosen) and groups==1,'need all three real same-setup compiler calls; ordinary Lake hits are not measurements')
-        if sys.argv[1]=='--group':
+        if mode=='--group':
             # A cache hit/fallback is still valid ordinary Lake; never call it
             # an accelerated intercept. Report each independently proved cohort.
             for q in job.glob('*/ready.json'):

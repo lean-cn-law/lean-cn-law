@@ -5,6 +5,12 @@ on:
     - cron: "23 19 * * *"
   workflow_dispatch:
     inputs:
+      resident_smoke_sha:
+        description: "Reviewed exact commit SHA for tiny native resident Lake qualification only"
+        required: false
+        default: ""
+        type: string
+
       history_audit_sha:
         description: "Reviewed exact commit SHA for independent native history qualification (optional)"
         required: false
@@ -49,14 +55,23 @@ concurrency:
   group: >-
     ${{ github.event_name == 'workflow_dispatch' &&
         github.repository == 'lean-cn-law/lean-cn-law' &&
-        (inputs.history_audit_sha != '' || inputs.semantic_audit_sha != '') &&
+        (inputs.history_audit_sha != '' || inputs.semantic_audit_sha != '' || inputs.resident_smoke_sha != '') &&
         (inputs.history_audit_sha == '' || inputs.history_audit_sha == github.sha) &&
         (inputs.semantic_audit_sha == '' || inputs.semantic_audit_sha == github.sha) &&
+        (inputs.resident_smoke_sha == '' || inputs.resident_smoke_sha == github.sha) &&
         format('semantics-inventory-reviewed-{0}', github.run_id) || 'semantics-inventory' }}
   cancel-in-progress: false
 
 jobs:
   inventory:
+    # The existing advisory inventory still runs for all schedules, ordinary
+    # dispatches and history/semantic qualification. Only a sole, exact,
+    # reviewed smoke request selects the tiny independent job instead.
+    if: >-
+      ${{ !(github.event_name == 'workflow_dispatch' &&
+            github.repository == 'lean-cn-law/lean-cn-law' &&
+            inputs.resident_smoke_sha != '' && inputs.resident_smoke_sha == github.sha &&
+            inputs.history_audit_sha == '' && inputs.semantic_audit_sha == '') }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -182,3 +197,42 @@ jobs:
           "$HOME/.elan/bin/elan" toolchain install "$(tr -d '\r\n' < lean-toolchain)"
       - name: Run original selected registered Lean audits
         run: python3 scripts/verification/registered_qualification.py
+
+  resident_smoke:
+    name: Independent resident native Lake smoke qualification
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'lean-cn-law/lean-cn-law' && inputs.resident_smoke_sha != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      APPROVED_STATIC_HEADER_SHA: ${{ inputs.resident_smoke_sha }}
+      HISTORY_REQUEST: ${{ inputs.history_audit_sha }}
+      SEMANTIC_REQUEST: ${{ inputs.semantic_audit_sha }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Verify reviewed source and pinned toolchain
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = lean-cn-law/lean-cn-law
+          test "$APPROVED_STATIC_HEADER_SHA" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$HISTORY_REQUEST"
+          test -z "$SEMANTIC_REQUEST"
+          python3 scripts/legacy_import_baseline.py --prepare-ci
+          if [ ! -x "$HOME/.elan/bin/elan" ]; then
+            curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(tr -d '\r\n' < lean-toolchain)"
+      - name: Real stock Lake resident compiler and proof-failure smoke
+        env:
+          CNLAW_DISPOSABLE_TRUSTED_JOB: "1"
+        run: python3 -B scripts/verification/static_header/resident_smoke.py
