@@ -1,6 +1,9 @@
 -- @audit-tag ascribed-conduct-evidence
 import CnLaw.Kernel.Syntax.Tree.Qualification
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+import CnLaw.Semantics.Constitution.«0-Preamble».«001-HistoricalOrigins»
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
+import CnLaw.Semantics.Constitution.«0-Preamble».«011-EthnicRelations»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
@@ -14,8 +17,13 @@ open CnLaw.Semantics.Constitution.Tests.Sources
 statutory basis, individual applicability and observed performance. -/
 namespace CnLaw.Semantics.Constitution.Tests.AscribedConductEvidence
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax.Static CnLaw.Semantics.Constitution
-def inputs := [GeneralPrinciple.article1, EthnicRelations.article4,
+private def articleInputs := [GeneralPrinciple.article1, EthnicRelations.article4,
   RuleOfLaw.article5, PrivateProperty.article13, UnityDuties.article52, TaxDuty.article56]
+
+-- The selected country and solidarity now have real first-source owners in
+-- the preamble; a text-only registry is not enough to resolve those models.
+def inputs := [Preamble.Paragraph01.preamble, Preamble.Paragraph05.preamble,
+  Preamble.Paragraph11.preamble] ++ articleInputs
 private def evidenceStates : List FactStatus := [.established,.negated,.undetermined]
 private def evidencePerson : ObjectId := ⟨"person"⟩
 private def evidenceEvent : ObjectId := ⟨"event"⟩
@@ -154,6 +162,23 @@ private def evidence56 (e : Edition) : Bool := (show Option Bool from do
   return true).getD false
 #guard HistoricalCorpus.supportedEditions.all evidence52
 #guard HistoricalCorpus.supportedEditions.all evidence56
+-- Missing first-source ownership is not guessed from the re-exported term
+-- or another occurrence with the same spelling. Neither removal changes the
+-- actual authored constitutional source rows.
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
+  let noCountry ← (HistoricalCorpus.registryFor
+    ([Preamble.Paragraph01.preamble,Preamble.Paragraph11.preamble] ++ articleInputs)).toOption
+  let a52 ← (noCountry.atEdition (UnityDuties.article52.key `maintainUnity) e).toOption
+  let a56 ← (noCountry.atEdition (TaxDuty.article56.key `taxation) e).toOption
+  let c52 ← (query a52 `maintainUnity.country).toOption
+  let c56 ← (query a56 `taxation.country).toOption
+  guard (c52.cursor.objectId.toOption.isNone && c56.cursor.objectId.toOption.isNone)
+  let noSolidarity ← (HistoricalCorpus.registryFor
+    ([Preamble.Paragraph01.preamble,Preamble.Paragraph05.preamble] ++ articleInputs)).toOption
+  let chosen ← (noSolidarity.atEdition (UnityDuties.article52.key `maintainUnity) e).toOption
+  let country ← (query chosen `maintainUnity.country).toOption
+  let solidarity ← (query chosen `maintainUnity.solidarity).toOption
+  return country.cursor.objectId.toOption == some ⟨"cn-prc"⟩ && solidarity.cursor.objectId.toOption.isNone).getD false
 #guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites inputs UnityDuties.article52 (fun _ index =>
   (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.childSpellings index).any fun parts =>
     parts.contains ["中华人民共和国公民","有维护国家统一和全国各民族团结的义务","。"] &&

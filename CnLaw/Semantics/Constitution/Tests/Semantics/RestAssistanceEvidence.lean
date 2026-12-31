@@ -2,6 +2,7 @@
 import CnLaw.Kernel.Syntax.Reference.Selected
 import CnLaw.Kernel.Syntax.Tree.Qualification
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivateProperty»
@@ -19,10 +20,43 @@ namespace CnLaw.Semantics.Constitution.Tests.RestAssistanceEvidence
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax.Static
 open CnLaw.Semantics.Constitution
 
-def inputs := [GeneralPrinciple.article1,EthnicRelations.article4,
+private def inputsWithoutFirstSource := [GeneralPrinciple.article1,EthnicRelations.article4,
   PrivateProperty.article13,EconomicDevelopment.article14,StateEnterprise.article16,
   HealthAndSports.article21,LaborAndEmployment.article42,RestAndLeave.article43,
   RetirementAndSupport.article44,MaterialAssistance.article45]
+
+-- The first registered national identity is in the Preamble. Article 1
+-- re-exports it; Article 4 and the actual 43/45 holder and actor queries
+-- consume that citation chain. A model cannot substitute a missing origin.
+def inputs := Preamble.Paragraph05.preamble :: inputsWithoutFirstSource
+
+private def exactFirstSource : Bool := (show Option Bool from do
+  let e := Edition.amended2018
+  let lacking ← (HistoricalCorpus.registryFor inputsWithoutFirstSource).toOption
+  let missing ← (lacking.atEdition (RestAndLeave.article43.key `rightToRest) e).toOption
+  let country ← (query missing `rightToRest.country).toOption
+  let relay ← (country.cursor.resolve `stateNature.prcTerm).toOption
+  let .error .missingEvidence := relay.origin.resolve `paragraph5sentence1_1982.prcTerm | none
+  guard (country.cursor.objectId.toOption.isNone)
+  let db ← (HistoricalCorpus.registryFor inputs).toOption
+  let selected ← (db.atEdition (RestAndLeave.article43.key `rightToRest) e).toOption
+  let holder ← (query selected `rightToRest.country).toOption
+  let intermediate ← (holder.cursor.resolve `stateNature.prcTerm).toOption
+  let original ← (intermediate.origin.resolve `paragraph5sentence1_1982.prcTerm).toOption
+  let first ← (db.atEdition (Preamble.Paragraph05.preamble.key `paragraph5sentence1_1982) e).toOption
+  let actual ← (first.term `paragraph5sentence1_1982.prcTerm).toOption
+  guard (original.targetKey == Preamble.Paragraph05.preamble.key `paragraph5sentence1_1982 &&
+    original.target.record.site == first.record.site && original.origin.id == actual.origin.id &&
+    original.target.ref == selected.ref && original.origin.spelling == "中华人民共和国" &&
+    holder.cursor.objectId.toOption == some ⟨"cn-prc"⟩)
+  let support ← (db.atEdition (RestAndLeave.article43.key `supportRest) e).toOption
+  let state ← (query support `supportRest.state).toOption
+  let assistance ← (db.atEdition (MaterialAssistance.article45.key `developAssistanceSystems) e).toOption
+  let actor ← (query assistance `developAssistanceSystems.stateActor).toOption
+  return state.cursor.objectId.toOption == holder.cursor.objectId.toOption &&
+    actor.cursor.objectId.toOption == holder.cursor.objectId.toOption).getD false
+
+#guard exactFirstSource
 private def states : List FactStatus := [.established,.negated,.undetermined]
 private def person : ObjectId := ⟨"fixture.person"⟩
 private def event : ObjectId := ⟨"fixture.event"⟩
