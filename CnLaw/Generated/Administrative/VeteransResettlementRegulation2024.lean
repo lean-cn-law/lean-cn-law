@@ -189,7 +189,7 @@ def sec_18 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 70 }
+    lineNo := 72 }
 
 def sec_19 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art19"
@@ -199,7 +199,7 @@ def sec_19 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 72 }
+    lineNo := 74 }
 
 def sec_20 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art20"
@@ -209,7 +209,7 @@ def sec_20 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 74 }
+    lineNo := 78 }
 
 def sec_21 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art21"
@@ -219,7 +219,7 @@ def sec_21 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 78 }
+    lineNo := 82 }
 
 def sec_22 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art22"
@@ -230,7 +230,7 @@ def sec_22 : Sec :=
     childPaths := [[1, 1], [1, 2], [1, 3], [1, 4], [1, 5]]
     openTexture := []
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 82 }
+    lineNo := 86 }
 
 def sec_23 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art23"
@@ -240,7 +240,7 @@ def sec_23 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 94 }
+    lineNo := 98 }
 
 def sec_24 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art24"
@@ -250,7 +250,7 @@ def sec_24 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 96 }
+    lineNo := 100 }
 
 def sec_25 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art25"
@@ -261,7 +261,7 @@ def sec_25 : Sec :=
     childPaths := [[1, 1], [1, 2], [1, 3], [1, 4], [1, 5], [1, 6]]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 98 }
+    lineNo := 104 }
 
 def sec_26 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art26"
@@ -271,7 +271,7 @@ def sec_26 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 116 }
+    lineNo := 122 }
 
 def sec_27 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art27"
@@ -281,7 +281,7 @@ def sec_27 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce), ("3", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay, OpenTextureTag.reasonableScope]
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 120 }
+    lineNo := 126 }
 
 def sec_28 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art28"
@@ -291,7 +291,7 @@ def sec_28 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 126 }
+    lineNo := 132 }
 
 def sec_29 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art29"
@@ -301,7 +301,7 @@ def sec_29 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay, OpenTextureTag.reasonableScope]
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 128 }
+    lineNo := 134 }
 
 def sec_30 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art30"
@@ -311,7 +311,7 @@ def sec_30 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 130 }
+    lineNo := 136 }
 
 def sec_31 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art31"
@@ -321,7 +321,7 @@ def sec_31 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 134 }
+    lineNo := 140 }
 
 def sec_32 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art32"
@@ -331,7 +331,7 @@ def sec_32 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 138 }
+    lineNo := 144 }
 
 def sec_33 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art33"
@@ -341,7 +341,7 @@ def sec_33 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 140 }
+    lineNo := 146 }
 
 def sec_34 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art34"
@@ -351,7 +351,7 @@ def sec_34 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 144 }
+    lineNo := 150 }
 
 def sec_35 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art35"
@@ -362,7 +362,7 @@ def sec_35 : Sec :=
     childPaths := [[1, 1], [1, 2], [1, 3]]
     openTexture := [OpenTextureTag.indeterminateStandard]
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 146 }
+    lineNo := 152 }
 
 def sec_36 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art36"
@@ -373,7 +373,7 @@ def sec_36 : Sec :=
     childPaths := [[1, 1], [1, 2], [1, 3], [1, 4]]
     openTexture := []
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 154 }
+    lineNo := 162 }
 
 def sec_37 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art37"
@@ -383,7 +383,7 @@ def sec_37 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 164 }
+    lineNo := 172 }
 
 def sec_38 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art38"
@@ -393,7 +393,7 @@ def sec_38 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce), ("3", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 166 }
+    lineNo := 174 }
 
 def sec_39 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art39"
@@ -403,7 +403,7 @@ def sec_39 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce), ("3", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 174 }
+    lineNo := 184 }
 
 def sec_40 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art40"
@@ -413,7 +413,7 @@ def sec_40 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 180 }
+    lineNo := 190 }
 
 def sec_41 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art41"
@@ -423,7 +423,7 @@ def sec_41 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 184 }
+    lineNo := 194 }
 
 def sec_42 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art42"
@@ -433,7 +433,7 @@ def sec_42 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 186 }
+    lineNo := 196 }
 
 def sec_43 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art43"
@@ -443,7 +443,7 @@ def sec_43 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 188 }
+    lineNo := 200 }
 
 def sec_44 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art44"
@@ -453,7 +453,7 @@ def sec_44 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 190 }
+    lineNo := 202 }
 
 def sec_45 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art45"
@@ -464,7 +464,7 @@ def sec_45 : Sec :=
     childPaths := [[2, 1], [2, 2], [2, 3], [2, 4]]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 192 }
+    lineNo := 204 }
 
 def sec_46 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art46"
@@ -474,7 +474,7 @@ def sec_46 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 206 }
+    lineNo := 218 }
 
 def sec_47 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art47"
@@ -484,7 +484,7 @@ def sec_47 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 210 }
+    lineNo := 222 }
 
 def sec_48 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art48"
@@ -494,7 +494,7 @@ def sec_48 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 212 }
+    lineNo := 224 }
 
 def sec_49 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art49"
@@ -504,7 +504,7 @@ def sec_49 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce), ("3", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 214 }
+    lineNo := 226 }
 
 def sec_50 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art50"
@@ -514,7 +514,7 @@ def sec_50 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce), ("3", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 220 }
+    lineNo := 234 }
 
 def sec_51 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art51"
@@ -524,7 +524,7 @@ def sec_51 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := [OpenTextureTag.reasonableScope]
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 226 }
+    lineNo := 240 }
 
 def sec_52 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art52"
@@ -534,7 +534,7 @@ def sec_52 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 230 }
+    lineNo := 244 }
 
 def sec_53 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art53"
@@ -544,7 +544,7 @@ def sec_53 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce), ("3", Status.inForce)]
     openTexture := [OpenTextureTag.reasonableScope]
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 232 }
+    lineNo := 246 }
 
 def sec_54 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art54"
@@ -554,7 +554,7 @@ def sec_54 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := [OpenTextureTag.reasonableScope]
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 238 }
+    lineNo := 252 }
 
 def sec_55 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art55"
@@ -564,7 +564,7 @@ def sec_55 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 240 }
+    lineNo := 254 }
 
 def sec_56 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art56"
@@ -574,7 +574,7 @@ def sec_56 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 244 }
+    lineNo := 258 }
 
 def sec_57 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art57"
@@ -584,7 +584,7 @@ def sec_57 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce), ("3", Status.inForce), ("4", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 248 }
+    lineNo := 262 }
 
 def sec_58 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art58"
@@ -594,7 +594,7 @@ def sec_58 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := [OpenTextureTag.reasonableScope]
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 256 }
+    lineNo := 270 }
 
 def sec_59 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art59"
@@ -604,7 +604,7 @@ def sec_59 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 260 }
+    lineNo := 274 }
 
 def sec_60 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art60"
@@ -614,7 +614,7 @@ def sec_60 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 262 }
+    lineNo := 276 }
 
 def sec_61 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art61"
@@ -624,7 +624,7 @@ def sec_61 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 266 }
+    lineNo := 280 }
 
 def sec_62 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art62"
@@ -634,7 +634,7 @@ def sec_62 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 268 }
+    lineNo := 282 }
 
 def sec_63 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art63"
@@ -644,7 +644,7 @@ def sec_63 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 272 }
+    lineNo := 286 }
 
 def sec_64 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art64"
@@ -654,7 +654,7 @@ def sec_64 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 274 }
+    lineNo := 288 }
 
 def sec_65 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art65"
@@ -664,7 +664,7 @@ def sec_65 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 278 }
+    lineNo := 292 }
 
 def sec_66 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art66"
@@ -674,7 +674,7 @@ def sec_66 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 282 }
+    lineNo := 296 }
 
 def sec_67 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art67"
@@ -684,7 +684,7 @@ def sec_67 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 284 }
+    lineNo := 298 }
 
 def sec_68 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art68"
@@ -694,7 +694,7 @@ def sec_68 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce), ("3", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay, OpenTextureTag.reasonableScope]
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 288 }
+    lineNo := 302 }
 
 def sec_69 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art69"
@@ -704,7 +704,7 @@ def sec_69 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 294 }
+    lineNo := 308 }
 
 def sec_70 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art70"
@@ -714,7 +714,7 @@ def sec_70 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 296 }
+    lineNo := 310 }
 
 def sec_71 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art71"
@@ -724,7 +724,7 @@ def sec_71 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 300 }
+    lineNo := 314 }
 
 def sec_72 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art72"
@@ -734,7 +734,7 @@ def sec_72 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 304 }
+    lineNo := 318 }
 
 def sec_73 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art73"
@@ -744,7 +744,7 @@ def sec_73 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 306 }
+    lineNo := 320 }
 
 def sec_74 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art74"
@@ -754,7 +754,7 @@ def sec_74 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 310 }
+    lineNo := 324 }
 
 def sec_75 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art75"
@@ -764,7 +764,7 @@ def sec_75 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 312 }
+    lineNo := 326 }
 
 def sec_76 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art76"
@@ -774,7 +774,7 @@ def sec_76 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 316 }
+    lineNo := 330 }
 
 def sec_77 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art77"
@@ -784,7 +784,7 @@ def sec_77 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 318 }
+    lineNo := 332 }
 
 def sec_78 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art78"
@@ -794,7 +794,7 @@ def sec_78 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 322 }
+    lineNo := 336 }
 
 def sec_79 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art79"
@@ -804,7 +804,7 @@ def sec_79 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay]
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 326 }
+    lineNo := 340 }
 
 def sec_80 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art80"
@@ -814,7 +814,7 @@ def sec_80 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 328 }
+    lineNo := 342 }
 
 def sec_81 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art81"
@@ -824,7 +824,7 @@ def sec_81 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce), ("3", Status.inForce)]
     openTexture := [OpenTextureTag.reasonableScope]
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 332 }
+    lineNo := 346 }
 
 def sec_82 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art82"
@@ -834,7 +834,7 @@ def sec_82 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 338 }
+    lineNo := 352 }
 
 def sec_83 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art83"
@@ -844,7 +844,7 @@ def sec_83 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce), ("3", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 340 }
+    lineNo := 354 }
 
 def sec_84 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art84"
@@ -854,7 +854,7 @@ def sec_84 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 346 }
+    lineNo := 360 }
 
 def sec_85 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art85"
@@ -864,7 +864,7 @@ def sec_85 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := [OpenTextureTag.discretionaryMay, OpenTextureTag.reasonableScope]
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 350 }
+    lineNo := 364 }
 
 def sec_86 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art86"
@@ -874,7 +874,7 @@ def sec_86 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 352 }
+    lineNo := 366 }
 
 def sec_87 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art87"
@@ -885,7 +885,7 @@ def sec_87 : Sec :=
     childPaths := [[1, 1], [1, 2], [1, 3], [1, 4], [1, 5], [1, 6]]
     openTexture := []
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 356 }
+    lineNo := 370 }
 
 def sec_88 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art88"
@@ -896,7 +896,7 @@ def sec_88 : Sec :=
     childPaths := [[1, 1], [1, 2], [1, 3], [1, 4], [1, 5], [1, 6], [1, 7]]
     openTexture := []
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 370 }
+    lineNo := 384 }
 
 def sec_89 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art89"
@@ -906,7 +906,7 @@ def sec_89 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 388 }
+    lineNo := 402 }
 
 def sec_90 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art90"
@@ -916,7 +916,7 @@ def sec_90 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 390 }
+    lineNo := 404 }
 
 def sec_91 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art91"
@@ -926,7 +926,7 @@ def sec_91 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce), ("3", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 394 }
+    lineNo := 408 }
 
 def sec_92 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art92"
@@ -936,7 +936,7 @@ def sec_92 : Sec :=
     subs := [("1", Status.inForce), ("2", Status.inForce), ("3", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 400 }
+    lineNo := 414 }
 
 def sec_93 : Sec :=
   { id := "veterans_resettlement_regulation_2024#art93"
@@ -946,7 +946,7 @@ def sec_93 : Sec :=
     subs := [("1", Status.inForce)]
     openTexture := []
     sourceFile := "corpus/veterans_resettlement_regulation_2024.md"
-    lineNo := 406 }
+    lineNo := 420 }
 
 def sections : List Sec :=
   [sec_1, sec_2, sec_3, sec_4, sec_5, sec_6, sec_7, sec_8, sec_9, sec_10, sec_11, sec_12, sec_13, sec_14, sec_15, sec_16, sec_17, sec_18, sec_19, sec_20, sec_21, sec_22, sec_23, sec_24, sec_25, sec_26, sec_27, sec_28, sec_29, sec_30, sec_31, sec_32, sec_33, sec_34, sec_35, sec_36, sec_37, sec_38, sec_39, sec_40, sec_41, sec_42, sec_43, sec_44, sec_45, sec_46, sec_47, sec_48, sec_49, sec_50, sec_51, sec_52, sec_53, sec_54, sec_55, sec_56, sec_57, sec_58, sec_59, sec_60, sec_61, sec_62, sec_63, sec_64, sec_65, sec_66, sec_67, sec_68, sec_69, sec_70, sec_71, sec_72, sec_73, sec_74, sec_75, sec_76, sec_77, sec_78, sec_79, sec_80, sec_81, sec_82, sec_83, sec_84, sec_85, sec_86, sec_87, sec_88, sec_89, sec_90, sec_91, sec_92, sec_93]
