@@ -154,11 +154,14 @@ private def listedPowerFor (authority : ListedScope)
 -- for each observation; no other edition is prepared or persisted here.
 private def selectedListedScope : Option ListedScope := listedScope .amended2018
 
-@[legal_model] def listedPower (actor : OrgId) (action : Action) (subject : Subject)
-    (impropriety : FactStatus) : FactStatus :=
+-- Capture the selected source once before applying any observations. The
+-- point-query type and evaluator remain identical, including missing scope.
+@[legal_model] def listedPower :
+    (actor : OrgId) → (action : Action) → (subject : Subject) →
+      (impropriety : FactStatus) → FactStatus :=
   match selectedListedScope with
-  | some scope => listedPowerFor scope actor action subject impropriety
-  | none => .undetermined
+  | some scope => listedPowerFor scope
+  | none => fun _ _ _ _ => .undetermined
 
 @[deprecated listedPower (since := "2026-12-20"), legal_auxiliary "旧查询入口转发到正式条文派生模型"]
 abbrev listed (actor : OrgId) (action : Action) (subject : Subject)

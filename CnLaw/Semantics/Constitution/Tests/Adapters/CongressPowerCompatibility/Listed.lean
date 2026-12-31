@@ -19,14 +19,16 @@ private def independentListedPairs :=
    ListedPowers.listedPairsItem14Mapping.entries, ListedPowers.listedPairsItem15Mapping.entries]
     |>.flatten |>.flatMap Prod.snd
 
-#guard [npcOrgId, npcscOrgId].all fun actor =>
-  ListedPowers.actionUniverse.all fun action =>
-    ListedPowers.listedSubjectTerms.expected.all fun subject =>
-      [FactStatus.established, .negated, .undetermined].all fun evidence =>
-        let expected :=
-          if actor != npcOrgId || !independentListedPairs.contains (action, subject) then .negated
-          else if subject == .standingCommitteeDecision then evidence else .established
-        ListedPowers.listedPower actor action subject evidence == expected
+#guard
+  let check := ListedPowers.listedPower
+  [npcOrgId, npcscOrgId].all fun actor =>
+    ListedPowers.actionUniverse.all fun action =>
+      ListedPowers.listedSubjectTerms.expected.all fun subject =>
+        [FactStatus.established, .negated, .undetermined].all fun evidence =>
+          let expected :=
+            if actor != npcOrgId || !independentListedPairs.contains (action, subject) then .negated
+            else if subject == .standingCommitteeDecision then evidence else .established
+          check actor action subject evidence == expected
 
 set_option linter.deprecated false in
 example : ListedPowers.listed = ListedPowers.listedPower := rfl
