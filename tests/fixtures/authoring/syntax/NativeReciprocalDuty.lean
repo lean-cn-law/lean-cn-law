@@ -44,8 +44,11 @@ private def check : Option Bool := do
     first.map (·.member.identity) == [⟨"cn.constitution.dutyViolationCase"⟩] &&
     second.map (·.member.identity) == [⟨"cn.constitution.dutyCrimeCase"⟩] &&
     violation.occurrence != crime.occurrence)
-  let reading : CnLaw.LegalModel.ConceptReading := { source := s.record.site.source,
-    methods := [.literal], conclusion := "test classification evidence", scopeNote := "synthetic objects" }
+  let reading : CnLaw.LegalModel.ConceptReading := {
+    source := s.record.site.source
+    methods := [.literal]
+    conclusion := "test classification evidence"
+    scopeNote := "synthetic objects" }
   let live := fun who => CnLaw.Objects.RelationClaims.existenceRecord ⟨"fixture.life"⟩ who
     ⟨fun (_ : Nat) => true⟩ (.recorded reading.source) true
   let member := fun who kind => CnLaw.Objects.RelationClaims.classificationRecord
@@ -73,7 +76,8 @@ private def check : Option Bool := do
     report [({keys.reverse with instanceId := {event with event := ⟨"fixture.otherCase"⟩}},.established)] == some .undetermined &&
     report [({keys.reverse with role := .relation partner ⟨"cn.action.cooperate"⟩ ⟨"fixture.otherActor"⟩},.established)] == some .undetermined)
   guard ((c.performanceDemands event {request with partner := actor}).toOption.isNone &&
-    (c.performanceDemands event {request with actorClass := .category system court,
+    (c.performanceDemands event {request with
+      actorClass := .category system court
       partnerClass := .category system commission}).toOption.isNone)
   guard ((c.assess root event request articlePreparedWindows {data with instant := day+1} []).toOption.isNone)
   return true

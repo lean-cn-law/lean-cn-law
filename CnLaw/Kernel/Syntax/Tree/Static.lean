@@ -905,26 +905,42 @@ def Cursor.semanticMeaning {α : Type} (c : Cursor source)
 def Cursor.binding (c : Cursor source) : Option SourcePayloadBinding :=
   c.bound.toOption
 
+/-- Exact local declaration boundary. A bare constituent is not a semantic
+source simply because its unique child has a value. A declared but
+unresolved alias, on the other hand, is not an absent payload. -/
+private def Cursor.localRolePayloads (c : Cursor source) :
+    Except Failure (List SourcePayloadBinding) :=
+  if c.node.row.value.isSome || c.node.row.grammar.references.any (fun link =>
+      match link with | .alias .. => true | _ => false) || !(namedCitations c.node.row).isEmpty then
+    c.semanticPayloads
+  else .ok []
+
 /-- Actual role sources chosen by the shared nominal/predicate geometry.
 A phrasal role may carry its own payload or an immediate lexical payload;
-a nested clause or unrelated sibling never donates a typed meaning. -/
+a nested clause or unrelated sibling never donates a typed meaning.
+Resolve actual local declarations through the same canonical semantic
+reader. A missing/ambiguous declaration cannot turn another value into
+the unique answer. Direct payloads need no model callback. -/
 def Cursor.roleMeaningsIn (nodes : List (Cursor source)) (role : UD.DepRel)
-    (accept : SourceAtomicMeaning → Bool) : List (Cursor source × SourcePayloadBinding) :=
-  (nodes.filter (·.node.row.grammar.dependency == some role)).flatMap fun node =>
-    let sources := node :: ((node.children.getD []).filter fun child =>
+    (accept : SourceAtomicMeaning → Bool) : Except Failure (List (Cursor source × SourcePayloadBinding)) := do
+  let groups ← (nodes.filter (·.node.row.grammar.dependency == some role)).mapM fun node => do
+    let some children := node.children | throw .invalidTree
+    let sources := node :: (children.filter fun child =>
       child.node.children.isEmpty &&
       child.node.row.grammar.category == node.node.row.grammar.category &&
       child.node.row.grammar.dependency.isNone)
-    sources.flatMap fun actual =>
-      ((actual.node.row.value.getD []).filter fun binding =>
-        binding.meaning.any accept).map (fun binding => (actual,binding))
+    let entries ← sources.mapM fun actual => do
+      let values ← actual.localRolePayloads
+      return (values.filter fun binding => binding.meaning.any accept).map (fun binding => (actual,binding))
+    return entries.flatten
+  return groups.flatten
 
 def Cursor.uniqueRoleMeaningIn (nodes : List (Cursor source)) (role : UD.DepRel)
-    (accept : SourceAtomicMeaning → Bool) : Except Failure (Option (Cursor source × SourcePayloadBinding)) :=
-  match Cursor.roleMeaningsIn nodes role accept with
-  | [] => .ok none
-  | [value] => .ok (some value)
-  | _ => .error .conflict
+    (accept : SourceAtomicMeaning → Bool) : Except Failure (Option (Cursor source × SourcePayloadBinding)) := do
+  match ← Cursor.roleMeaningsIn nodes role accept with
+  | [] => return none
+  | [value] => return some value
+  | _ => throw .conflict
 
 /-- A typed universal determiner scopes over the following conjuncts.
 Keep that determiner on the parent and use the ordinary coordination grammar.

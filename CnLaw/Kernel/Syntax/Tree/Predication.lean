@@ -307,12 +307,18 @@ private def predicatePath (verb : Cursor s)
       -- Retain only actual local or explicitly distributed role nodes.
       -- Same-role untyped material may coexist, but equal typed values at
       -- distinct nodes must remain distinct occurrences.
-      let hasPredicateMarker := !((Cursor.roleMeaningsIn [part] .aux SourceAtomicMeaning.isPredicateMarker) ++
-        (Cursor.roleMeaningsIn [part] .advmod SourceAtomicMeaning.isPredicateMarker)).isEmpty
-      let temporalClause := label.adjunction && label.dependency == some .advcl &&
-        (((part.node.row.value.getD []).any fun value =>
-          (value.meaning.bind eventBoundaryMeaning).isSome) ||
-          !(Cursor.roleMeaningsIn (part.children.getD []) .mark SourceAtomicMeaning.isEventTimeRelation).isEmpty)
+      let hasPredicateMarker ← match label.dependency with
+        | some role =>
+          if [UD.DepRel.aux,.advmod].contains role then do
+            let markers ← Cursor.roleMeaningsIn [part] role SourceAtomicMeaning.isPredicateMarker
+            pure (!markers.isEmpty)
+          else pure false
+        | none => pure false
+      let temporalClause ← if label.adjunction && label.dependency == some .advcl then do
+        let markers ← Cursor.roleMeaningsIn (part.children.getD []) .mark SourceAtomicMeaning.isEventTimeRelation
+        pure (((part.node.row.value.getD []).any fun value =>
+          (value.meaning.bind eventBoundaryMeaning).isSome) || !markers.isEmpty)
+      else pure false
       if hasPredicateMarker || temporalClause then
         -- An actual shared prefix belongs to the coordinated projection as a
         -- whole, not independently to every member. Keep the original host.
@@ -415,7 +421,7 @@ def Cursor.predicateContentFor (verb : Cursor s) (choice : Option Lean.Name) :
 
 /-- A predicate uses the actual role nodes already selected by predicatePath. -/
 def PredicateContent.roleMeanings (frame : PredicateContent s) (role : UD.DepRel)
-    (accept : SourceAtomicMeaning → Bool) : List (Cursor s × SourcePayloadBinding) :=
+    (accept : SourceAtomicMeaning → Bool) : Except Failure (List (Cursor s × SourcePayloadBinding)) :=
   Cursor.roleMeaningsIn frame.roleNodes role accept
 
 def PredicateContent.uniqueRoleMeaning (frame : PredicateContent s) (role : UD.DepRel)
@@ -436,8 +442,9 @@ abbrev PredicateAspect (s : Selected db key) := PredicateSourceMarker s
 markers remain distinct (e.g. a perfective and a perfect); consumers may
 require a single marker but may not collapse a shared host to a member. -/
 def PredicateContent.predicateMarkers (frame : PredicateContent s) : Except Failure (List (PredicateSourceMarker s)) := do
-  let rows := frame.roleMeanings .aux SourceAtomicMeaning.isPredicateMarker ++
-    frame.roleMeanings .advmod SourceAtomicMeaning.isPredicateMarker
+  let auxiliary ← frame.roleMeanings .aux SourceAtomicMeaning.isPredicateMarker
+  let adverbs ← frame.roleMeanings .advmod SourceAtomicMeaning.isPredicateMarker
+  let rows := auxiliary ++ adverbs
   unless (rows.map (·.1.id)).eraseDups.length == rows.length do throw .conflict
   (rows.mergeSort fun a b => a.1.node.first ≤ b.1.node.first).mapM fun (marker,binding) => do
     let g := marker.node.row.grammar
@@ -946,7 +953,7 @@ def PredicateContent.relativeEventTimes (frame : PredicateContent s) :
     Except Failure (List (EventTimeRelation s)) := do
   let mut results := []
   for oblique in frame.obliques do
-    let direct := Cursor.roleMeaningsIn (oblique.children.getD []) .case SourceAtomicMeaning.isEventTimeRelation
+    let direct ← Cursor.roleMeaningsIn (oblique.children.getD []) .case SourceAtomicMeaning.isEventTimeRelation
     unless direct.isEmpty do
       let [(marker,binding)] := direct | throw .conflict
       let (_,dependents) ← oblique.nominalWithDependents (· == .case)
@@ -957,7 +964,7 @@ def PredicateContent.relativeEventTimes (frame : PredicateContent s) :
   for clause in frame.roleNodes do
     let g := clause.node.row.grammar
     if g.adjunction && g.dependency == some .advcl then
-      let direct := Cursor.roleMeaningsIn (clause.children.getD []) .mark SourceAtomicMeaning.isEventTimeRelation
+      let direct ← Cursor.roleMeaningsIn (clause.children.getD []) .mark SourceAtomicMeaning.isEventTimeRelation
       unless direct.isEmpty do
         let [(marker,binding)] := direct | throw .conflict
         let some scope := clause.parent? | throw .wrongSource
@@ -1277,10 +1284,11 @@ def PredicateContent.eventBoundaries (frame : PredicateContent s) :
       let content ← scope.semanticMeaning eventBoundaryMeaning
       let some parts := scope.children | throw .invalidTree
       let markers := parts.filter (·.node.row.grammar.dependency == some .mark)
+      let timeMarkers ← Cursor.roleMeaningsIn parts .mark SourceAtomicMeaning.isEventTimeRelation
       unless !markers.isEmpty && markers.all (fun marker =>
         marker.node.children.isEmpty && !marker.node.row.grammar.adjunction &&
         [.lex .ADP,.lex .PART,.lex .SCONJ].contains marker.node.row.grammar.category) &&
-        (Cursor.roleMeaningsIn parts .mark SourceAtomicMeaning.isEventTimeRelation).isEmpty do
+        timeMarkers.isEmpty do
         throw .wrongSource
       let predicates ← scope.adverbialPredications
       unless !predicates.isEmpty do throw .missingField
@@ -1288,7 +1296,7 @@ def PredicateContent.eventBoundaries (frame : PredicateContent s) :
     else if grammar.adjunction && grammar.dependency == some .advmod &&
         grammar.category == .lex .ADP then
       let some parts := scope.children | throw .invalidTree
-      let markers := Cursor.roleMeaningsIn parts .case (fun value => (eventBoundaryMeaning value).isSome)
+      let markers ← Cursor.roleMeaningsIn parts .case (fun value => (eventBoundaryMeaning value).isSome)
       if markers.isEmpty then continue
       let [(marker,_)] := markers | throw .conflict
       let content ← marker.semanticMeaning eventBoundaryMeaning

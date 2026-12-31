@@ -464,7 +464,7 @@ private def nominalMeaningChecks : Bool := (show Option Bool from do
   let (_,mods) ← target.nominalStructure.toOption
   let [nested] := mods | none
   let nodes ← (nested.nominalDependents (· == .det)).toOption
-  let [(first,f),(second,g)] := Cursor.roleMeaningsIn nodes .det universal | none
+  let [(first,f),(second,g)] ← (Cursor.roleMeaningsIn nodes .det universal).toOption | none
   let .error .conflict := nested.nominalRoleMeaning .det universal | none
   return first.id != second.id && f.meaning == g.meaning && f.declaration != g.declaration).getD false
 #guard nominalMeaningChecks

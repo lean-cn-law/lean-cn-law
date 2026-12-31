@@ -83,6 +83,26 @@ formalized_article chainFixture retained_from .enactedinitial where
     | NOUN "term" => model unrelatedValue : ObjectId := ⟨"fixture.unrelated"⟩
     | PUNCT "."
 
+formalized_article roleOrigin retained_from .enactedinitial where
+  | S roleDefinition source 11 "1" retained_from .enactedinitial through .amendedmiddle
+    | ADV "mutual" .advmod => model direction : CnLaw.Syntax.RelationClaims.Direction := .mutual
+    | VERB "acts"
+
+formalized_article roleUsers retained_from .enactedinitial where
+  | S roleUnique source 12 "1"
+    | ADV "mutual" .advmod => model sharedMarker := roleDefinition.direction
+    | ADV "plain" .advmod
+    | ADV "wrong" .obj => model wrong : CnLaw.Syntax.RelationClaims.Direction := .mutual
+    | VERB "acts"
+  | S roleDuplicate source 12 "2"
+    | ADV "mutual" .advmod => model sharedMarker := roleDefinition.direction
+    | ADV "mutual" .advmod => model direct : CnLaw.Syntax.RelationClaims.Direction := .mutual
+    | VERB "acts"
+  | S roleAbsent source 12 "3"
+    | ADV "wrong" .obj => model wrong : CnLaw.Syntax.RelationClaims.Direction := .mutual
+    | ADV "plain" .advmod
+    | VERB "acts"
+
 private def editions := [Edition.enactedinitial,.amendedmiddle,.amendedcurrent]
 private def shared : ObjectId := ⟨"shared"⟩
 
@@ -102,6 +122,10 @@ private def pin (key : ProvisionId) (e : Edition) : Option Site := do
     else if key == chainFixture.key `cycleA then some (10,"4",4,"term.")
     else if key == chainFixture.key `cycleB then some (10,"5",5,"term.")
     else if key == chainFixture.key `unrelated then some (10,"6",6,"term.")
+    else if key == roleOrigin.key `roleDefinition && e != .amendedcurrent then some (11,"1",1,"mutualacts")
+    else if key == roleUsers.key `roleUnique then some (12,"1",1,"mutualplainwrongacts")
+    else if key == roleUsers.key `roleDuplicate then some (12,"2",2,"mutualmutualacts")
+    else if key == roleUsers.key `roleAbsent then some (12,"3",3,"wrongplainacts")
     else none
   let (article,p,n,text) ← located
   return ⟨key,⟨"fixture","alias-availability-digest",article,[n]⟩,.paragraph p,
@@ -110,6 +134,48 @@ private def pin (key : ProvisionId) (e : Edition) : Option Site := do
 private def database := (registry editionFamily.reference? (fun key ref => do
   let e ← editions.find? (fun e => editionFamily.reference? e == some ref)
   pin key e) pin [exampleLaw,retiredFixture,categoryFixture,chainFixture]).toOption
+
+private def roleDatabase (complete : Bool) := (registry editionFamily.reference? (fun key ref => do
+  let e ← editions.find? (fun e => editionFamily.reference? e == some ref)
+  pin key e) pin (if complete then [roleOrigin,roleUsers] else [roleUsers])).toOption
+
+private def directionMeaning : SourceAtomicMeaning → Bool
+  | .relationDirection _ => true
+  | _ => false
+
+#guard editions.all fun e => (show Option Bool from do
+  let db ← roleDatabase true
+  let selected ← (db.atEdition (roleUsers.key `roleUnique) e).toOption
+  let subject ← (query selected `roleUnique).toOption
+  let aliased ← (query selected `roleUnique.sharedMarker).toOption
+  let nodes ← subject.cursor.children
+  let some (marker,value) ← (Cursor.uniqueRoleMeaningIn nodes .advmod directionMeaning).toOption | none
+  guard (marker.id == aliased.id && value.meaning == some (.relationDirection .mutual) &&
+    marker.node.row.grammar.dependency == some .advmod)
+  let [trace] ← marker.semanticPayloadsWithOrigin.toOption | none
+  let some origin := trace.steps.getLast? | none
+  guard (trace.value == value && origin.owner == roleOrigin.key `roleDefinition)
+  if e == .amendedcurrent then guard origin.evidence.isNone
+  else
+    let source ← (db.atEdition (roleOrigin.key `roleDefinition) e).toOption
+    let declaration ← (query source `roleDefinition.direction).toOption
+    guard (origin.evidence == some (evidence declaration))
+  let duplicate ← (db.atEdition (roleUsers.key `roleDuplicate) e).toOption
+  let root ← (query duplicate `roleDuplicate).toOption
+  let parts ← root.cursor.children
+  let [(first,_),(second,_)] ← (Cursor.roleMeaningsIn parts .advmod directionMeaning).toOption | none
+  guard (first.id != second.id)
+  let .error .conflict := Cursor.uniqueRoleMeaningIn parts .advmod directionMeaning | none
+  let absent ← (db.atEdition (roleUsers.key `roleAbsent) e).toOption
+  let root ← (query absent `roleAbsent).toOption
+  let parts ← root.cursor.children
+  guard ((Cursor.uniqueRoleMeaningIn parts .advmod directionMeaning).toOption.any Option.isNone)
+  let missing ← roleDatabase false
+  let broken ← (missing.atEdition (roleUsers.key `roleDuplicate) e).toOption
+  let root ← (query broken `roleDuplicate).toOption
+  let parts ← root.cursor.children
+  guard ((Cursor.uniqueRoleMeaningIn parts .advmod directionMeaning).toOption.isNone)
+  return true).getD false
 
 -- A shared static model definition is not a source citation. The earlier
 -- local alias remains typed even when its later printed origin is absent.
