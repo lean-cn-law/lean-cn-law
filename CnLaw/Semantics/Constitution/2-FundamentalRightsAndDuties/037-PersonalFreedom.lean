@@ -453,12 +453,58 @@ private theorem each37_true {p : FactStatus → Bool} (h : each37 p = true)
   simp only [each37,Bool.and_eq_true] at h
   cases v <;> simp_all
 
+-- The same source selection, followed only by the canonical condition
+-- compiler. The verified procedure is still required to succeed.
+private def geometryPicked37 : Option (CompiledCondition Facts) := do
+  let db ← (HistoricalCorpus.registryFor [article3,article37]).toOption
+  let s ← (db.atEdition (article37.key `arrestProtection) .amended2018).toOption
+  let root ← (query s `arrestProtection).toOption
+  let (plan,_) ← (interpretLocated root).toOption
+  return plan
+
+private theorem picked37_projection (available : picked37.isSome = true) :
+    picked37 = geometryPicked37 := by
+  unfold picked37 geometryPicked37 at available ⊢
+  generalize (HistoricalCorpus.registryFor [article3,article37]).toOption = database
+    at available ⊢
+  cases database with
+  | none => simp [bind, Option.bind] at available
+  | some db =>
+    simp only [bind, Option.bind] at available ⊢
+    generalize (db.atEdition (article37.key `arrestProtection) .amended2018).toOption = choice
+      at available ⊢
+    cases choice with
+    | none => simp [bind, Option.bind] at available
+    | some selected =>
+      simp only [bind, Option.bind] at available ⊢
+      generalize (query selected `arrestProtection).toOption = rootChoice
+        at available ⊢
+      cases rootChoice with
+      | none => simp [bind, Option.bind] at available
+      | some root =>
+        simp only [bind, Option.bind] at available ⊢
+        cases accepted : root.procedure with
+        | error issue => simp [accepted, bind, Option.bind, Except.toOption] at available
+        | ok p =>
+          have exactPlan := root.procedure_plan_projection p accepted
+          cases found : interpretLocated root with
+          | error issue => simp [found] at exactPlan
+          | ok pair =>
+            rcases pair with ⟨plan,locations⟩
+            have same : plan = p.plan := by simpa [found, Except.map] using exactPlan
+            simp [accepted, found, same, bind, Option.bind, Except.toOption]
+
+-- Closed availability is independently checked by Lean's proof-producing
+-- cbv decision tactic. This proves success, not a new interpretation.
+private theorem picked37_available : picked37.isSome = true := by decide_cbv
+
 -- Reduce and identify the actual selected source program once with
 -- arbitrary observations. The subsequent finite algebra does not repeat
 -- source registration, selection or procedure validation for each case.
 private theorem prepared37 (a b c d : FactStatus) :
     (picked37.map fun plan => plan.evaluate (read37 a b c d)) =
       some ((a.or (b.or c)).and d).not := by
+  rw [picked37_projection picked37_available]
   change some (((a.or b).or c).and d).not = some ((a.or (b.or c)).and d).not
   cases a <;> cases b <;> cases c <;> cases d <;> rfl
 
