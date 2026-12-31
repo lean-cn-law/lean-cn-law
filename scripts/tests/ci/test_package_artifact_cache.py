@@ -6,9 +6,10 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from verification import package_artifact_cache as cache
+from verification import package_artifact_cache as cache, partition_trial as trial
 
 
 def git(folder, *args):
@@ -113,3 +114,76 @@ class PackageArtifactCacheTest(unittest.TestCase):
                      target / "objects/demo" / self.prepared)
         self.assertEqual(cache.restore_snapshot(self.dest, target), 3)
         self.assertEqual(self.output(self.q, self.prepared).read_bytes(), b"artifact")
+
+
+    def test_partition_packet_consumes_locked_package_and_project_bundles(self):
+        # Literal fixture artifacts test transport only. No claim of a Lean
+        # proof; the actual stock command is asserted below, never bypassed.
+        graph = {"CnLaw.Common": [], "CnLaw.Left": ["CnLaw.Common"],
+                 "CnLaw.Right": ["CnLaw.Common"], "CnLaw": ["CnLaw.Left", "CnLaw.Right"],
+                 "Main": ["CnLaw"]}
+        for r in (self.root, self.dest):
+            (r / "CnLaw").mkdir()
+            for m in graph:
+                source = r / (m.replace(".", "/") + ".lean")
+                source.write_text("-- fixture source\n", encoding="utf-8")
+        targets = sorted(graph)
+        plan = dict(targets=targets, graph=graph, external=["Demo.Known"],
+                    groups={"common": ["CnLaw.Common"], "left": ["CnLaw.Left"],
+                            "right": ["CnLaw.Right"], "aggregate": ["CnLaw", "Main"]})
+        snapshot = self.root / cache.SNAPSHOT
+        self.assertEqual(cache.save_snapshot(self.root, snapshot, {"Demo/Known"}), 3)
+        for suffix in (".olean", ".olean.hash", ".trace"):
+            q = self.root / ".lake/build/lib/lean/CnLaw" / ("Common" + suffix)
+            q.parent.mkdir(parents=True, exist_ok=True)
+            q.write_bytes(("project" + suffix).encode())
+        with patch.object(trial, "ROOT", self.root):
+            files = trial.project_rows(["CnLaw.Common"])
+        files.update({"packages/" + q.relative_to(snapshot).as_posix(): q
+                      for q in snapshot.rglob("*") if q.is_file()})
+        ident = dict(repo="fixture", run="1", attempt="1", commit="source",
+                     tree="fixture-tree", runtime={"lean": "fixture"}, abi={"os": "fixture"})
+        archive = self.root / "packet.zip"
+        with patch.dict(trial.os.environ, {"ImageOS": "fixture", "ImageVersion": "one"}):
+            trial.packet(archive, ident, "common", plan, files)
+        stage = self.dest / ".lake/stage"
+        with patch.object(trial, "ROOT", self.dest), patch.object(trial.verify, "ROOT", self.dest), \
+             patch.dict(trial.os.environ, {"ImageOS": "fixture", "ImageVersion": "two"}):
+            # The wrong-source negative must reject before extraction.
+            with self.assertRaisesRegex(ValueError, "cross-run/source/runtime receipt"):
+                trial.read_packet(archive, dict(ident, tree="wrong"), "common", stage / "wrong")
+            self.assertFalse((stage / "wrong").exists())
+            rec = trial.read_packet(archive, ident, "common", stage)
+            # Removing a locked module trace, consistently from both packet
+            # inventories, may not be treated as a usable partial module.
+            import copy
+            broken = copy.deepcopy(rec)
+            receipt = stage / "packages/receipt.json"
+            original = receipt.read_bytes()
+            rows = json.loads(original)
+            row = next(x for x in rows["files"] if x["artifact"].endswith(".trace"))
+            rows["files"].remove(row)
+            broken["files"].pop("packages/objects/" + row["package"] + "/" + row["artifact"])
+            receipt.write_text(json.dumps(rows), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "incomplete package module bundle"):
+                trial.install_packages(stage, broken)
+            self.assertFalse(self.output(self.q, self.prepared).exists())
+            receipt.write_bytes(original)
+            trial.install_packages(stage, rec)
+            trial.install_projects(stage, rec)
+            self.assertEqual(self.output(self.q, self.prepared).read_bytes(), b"artifact")
+            self.assertFalse(self.output(self.q, "bin/Demo").exists())
+            self.assertEqual({name: trial.digest(path) for name, path in
+                              trial.project_rows(["CnLaw.Common"]).items()},
+                             {name: row["sha"] for name, row in rec["files"].items()
+                              if name.startswith("project/")})
+            # Only this test double stands in for the unavailable Lean.
+            # Both an ordinary success and a real failure code stay mandatory.
+            argv = ["lake", "--no-build", "--no-cache", "build",
+                    "+Demo.Known:olean", "+CnLaw.Common:olean"]
+            with patch.object(trial, "run", return_value=0) as run:
+                trial.build(["Demo.Known", "CnLaw.Common"], stock=True)
+                run.assert_called_once_with(argv, label="build-stock", threads=1)
+            with patch.object(trial, "run", return_value=1):
+                with self.assertRaisesRegex(RuntimeError, "final stock Lake validation failed"):
+                    trial.build(["Demo.Known", "CnLaw.Common"], stock=True)

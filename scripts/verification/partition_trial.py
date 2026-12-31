@@ -304,7 +304,7 @@ def install_packages(stage,rec):
         key='packages/objects/'+name+'/'+relative
         if key in expected or key not in rec['files'] or rec['files'][key]['sha']!=h:
             raise ValueError('package inventory mismatch')
-        expected.add(key);groups.setdefault((name,module),set()).add(relative)
+        expected.add(key);groups.setdefault((name,module),{})[relative]=h
     if expected!={q for q in rec['files'] if q.startswith('packages/')}:
         raise ValueError('extra package payload')
     if not all(pkg.module_bundle_complete(module,files) for (_,module),files in groups.items()):
