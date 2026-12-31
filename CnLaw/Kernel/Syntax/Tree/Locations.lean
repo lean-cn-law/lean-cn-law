@@ -65,33 +65,68 @@ private def Cursor.checkNumberedAddress (list : Cursor s) (address : ArticlePosi
     if declared != paragraph then throw .wrongSource
   return ()
 
-/-- Single numbered member lookup retains its original exact address behavior. -/
-def Cursor.numberedItem (list : Cursor s) (address : ArticlePosition) :
-    Except Failure (Cursor s) := do
+-- The position of an actual member is optional. If present it must
+-- identify that member in the independently checked selected source index.
+private def Cursor.checkMemberLocations (list : Cursor s) (group : Group s) : Except Failure Unit := do
+  let addressed := group.members.filterMap fun member =>
+    member.node.row.grammar.address.map fun address => (address,member)
+  if addressed.isEmpty then return ()
+  let index ← s.locations
+  unless (addressed.map (·.1)).Nodup do throw .conflict
+  for (address,member) in addressed do
+    list.checkNumberedAddress address
+    let some exact := index.cursor? address | throw .wrongSource
+    unless exact.id == member.id do throw .wrongSource
+
+/-- One structural roster. Native coordination supplies members and shared
+modifiers; a complete explicitly positioned list is a separate textual
+layout of the same Group. Partial positions alone are not a grouping rule.
+Neither form makes the roster exhaustive or establishes a legal effect. -/
+def Cursor.enumerationGroup (list : Cursor s) : Except Failure (Group s) := do
+  let some children := list.children | throw .invalidTree
+  let delimiter := fun (c : Cursor s) =>
+    c.node.children.isEmpty &&
+      [(.lex .PUNCT),(.lex .CCONJ)].contains c.node.row.grammar.category
+  let constituents := children.filter (!delimiter ·)
+  let positioned := children.filter (·.node.row.grammar.address.isSome)
+  let group ←
+    if !positioned.isEmpty && constituents.all (·.node.row.grammar.address.isSome) &&
+        positioned.all (!delimiter ·) then
+      pure ({ members := constituents, modifiers := [] } : Group s)
+    else if let some coordinated := list.projectedGroup then do
+      unless positioned.all (fun c => coordinated.members.any (·.id == c.id)) do throw .wrongSource
+      pure coordinated
+    else if positioned.isEmpty && constituents.isEmpty then
+      pure ({ members := [], modifiers := [] } : Group s)
+    else throw .missingField
+  list.checkMemberLocations group
+  return group
+
+/-- Exact positional selection is a projection of the ordinary roster,
+not a second member parser or a legal judgment. A nested member cannot
+borrow a direct list's printed address. -/
+def Cursor.numberedMemberGroup (list : Cursor s) (address : ArticlePosition) :
+    Except Failure (Group s × Cursor s) := do
   list.checkNumberedAddress address
-  let some items := list.children | throw .invalidTree
-  match items.filter (·.node.row.grammar.address == some address) with
+  let group ← list.enumerationGroup
+  match group.members.filter (fun member => member.node.row.grammar.address == some address &&
+      member.parent?.any (·.id == list.id)) with
   | [] => throw .missingField
-  | [item] => return item
+  | [item] => return (group,item)
   | _ => throw .conflict
 
-/-- An ordered numbered enumeration of actual selected source members.
-This carries addresses and geometry only, not a closed-world or legal effect.
-A repeated or missing numbered address cannot establish enumeration membership. -/
+def Cursor.numberedItem (list : Cursor s) (address : ArticlePosition) :
+    Except Failure (Cursor s) :=
+  (list.numberedMemberGroup address).map Prod.snd
+
+/-- Compatibility projection of a completely positioned direct roster.
+An ordinary unnumbered member is valid geometry but not a printed item. -/
 def Cursor.numberedMembers (list : Cursor s) : Except Failure (List (ArticlePosition × Cursor s)) := do
-  let index ← s.locations
-  let some children := list.children | throw .invalidTree
-  let mut result := []
-  for child in children do
-    if let some address := child.node.row.grammar.address then
-      list.checkNumberedAddress address
-      let some exact := index.cursor? address | throw .wrongSource
-      unless exact.id == child.id do throw .wrongSource
-      result := (address,child) :: result
-    else
-      unless child.node.row.grammar.category == .lex .PUNCT || child.node.row.grammar.category == .lex .CCONJ do
-        throw .missingField
-  unless (result.map (·.1)).Nodup do throw .conflict
-  return result.reverse
+  let group ← list.enumerationGroup
+  unless group.modifiers.isEmpty do throw .missingField
+  group.members.mapM fun member => do
+    let some address := member.node.row.grammar.address | throw .missingField
+    unless member.parent?.any (·.id == list.id) do throw .wrongSource
+    return (address,member)
 
 end CnLaw.Syntax.Static

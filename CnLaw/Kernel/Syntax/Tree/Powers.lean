@@ -1,7 +1,8 @@
 import CnLaw.Kernel.Syntax.Tree.Locations
 
-/-! Authority is read from a numbered source list. A subordinate verb
-or a predicate in a restriction does not become a listed power. -/
+/-! Authority is an application of ordinary source-list geometry and its
+governing modal header. Textual numbering neither creates a power nor
+changes the effect of an unnumbered member. -/
 namespace CnLaw.Syntax.Static
 open CnLaw.Organization
 variable {E : Type} {db : Registry E} {key : ProvisionId} {s : Selected db key}
@@ -31,22 +32,35 @@ private def Cursor.powerHeader (list : Cursor s) :
   if subjects.length > 1 then throw .conflict
   return (modality,subjects.head?)
 
-/-- The introductory power must govern this enumeration. Resolve the
-subject by its dependency, independently of the surface word order. -/
+-- A structural Group carries no authority. Apply only the actual governing
+-- power header; a shared modifier must not silently disappear from an
+-- exercise. Unresolved shared binding fails closed here.
+private def Cursor.bindPowerGroup (list : Cursor s) (group : Group s) :
+    Except Failure (List (PowerItem s)) := do
+  unless group.modifiers.isEmpty do throw .missingEvidence
+  if group.members.isEmpty then return []
+  let (modality,subject) ← list.powerHeader
+  return group.members.map fun item => ⟨list,item,modality,subject⟩
+
+/-- Read actual governed members independently of textual numbering. -/
+def Cursor.governedPowers (list : Cursor s) : Except Failure (List (PowerItem s)) := do
+  list.bindPowerGroup (← list.enumerationGroup)
+
+/-- A positional legacy authority query selects one member of the very same
+checked Group, and uses the same header/role binding as the ordinary roster. -/
 def Cursor.powerItem (list : Cursor s) (address : LawSource.ArticlePosition) :
     Except Failure (PowerItem s) := do
-  let item ← list.numberedItem address
-  let (modality, subject) ← list.powerHeader
-  return ⟨list,item,modality,subject⟩
+  let (group,item) ← list.numberedMemberGroup address
+  let powers ← list.bindPowerGroup group
+  let [selected] := powers.filter (·.item.id == item.id) | throw .conflict
+  return selected
 
-/-- Read the ordinary selected numbered roster and its common governing
-header once. Each member carries the very same source-bound `PowerItem`
-as point lookup; no enum membership is itself an exercise of authority. -/
+/-- Compatibility projection for a completely positioned direct roster. -/
 def Cursor.numberedPowers (list : Cursor s) : Except Failure (List (PowerItem s)) := do
-  let members ← list.numberedMembers
-  if members.isEmpty then return []
-  let (modality, subject) ← list.powerHeader
-  return members.map fun (_,item) => ⟨list,item,modality,subject⟩
+  let powers ← list.governedPowers
+  unless powers.all (fun p => p.item.node.row.grammar.address.isSome &&
+      p.item.parent?.any (·.id == list.id)) do throw .missingField
+  return powers
 
 structure Exercise (s : Selected db key) where
   private mk ::

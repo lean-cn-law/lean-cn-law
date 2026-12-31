@@ -9,9 +9,12 @@ explicit coordination supplies members. Do not search arbitrary leaves. -/
 private def Cursor.enumeratedModifier (root : Cursor s) : Except Failure (List (Cursor s)) := do
   let mut current := root
   for _ in [:root.id-root.node.start+1] do
-    if let some group := current.projectedGroup then
+    match current.enumerationGroup with
+    | .ok group =>
       unless group.modifiers.isEmpty do throw .missingEvidence
-      return group.members
+      unless group.members.isEmpty do return group.members
+    | .error .missingField => pure ()
+    | .error failure => throw failure
     let some next ← current.nominalModifier .nmod | throw .missingField
     current := next
   throw .invalidTree

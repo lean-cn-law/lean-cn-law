@@ -125,6 +125,47 @@ formalized_article anonymousAuthorityArticle retained_from .enacted2020 source 5
             | VERB "approve" => use_term nativeAuthority.approvalTerm
             | NOUN "request" .obj => model request : ObjectId := ⟨"example.request"⟩
 
+-- The same ordinary list geometry without any printed item numbers.
+formalized_article unnumberedAuthorityArticle retained_from .enacted2020 source 6 where
+  | S unnumberedAuthority source "1"
+    | PROPN "council" .nsubj => model council : ObjectId := ⟨"example.council"⟩
+    | VERB
+      | VERB "exercise"
+      | NOUN "powers" => model modality : NKind := .power
+      | PUNCT ":"
+      | VERB as items
+        | VERB
+          | VERB "approve" => model approve : ObjectId := ⟨"example.approve"⟩
+          | NOUN "request" .obj => model request : ObjectId := ⟨"example.request"⟩
+        | CCONJ "and"
+        | VERB .conj
+          | VERB "reject" => model reject : ObjectId := ⟨"example.reject"⟩
+          | NOUN "appeal" .obj => model appeal : ObjectId := ⟨"example.appeal"⟩
+        | CCONJ "and"
+        | VERB .conj
+          | NOUN
+            | DET "other" .det =>
+                model extent : CnLaw.Interpretation.EnumerationExtent := .nonExhaustive
+            | NOUN "powers" => model remainder : ObjectId := ⟨"example.remainder"⟩
+
+-- Identical unnumbered coordination, but an actual duty header: geometry
+-- succeeds without establishing the authority application.
+formalized_article unnumberedDutyArticle retained_from .enacted2020 source 7 where
+  | S unnumberedDuty source "1"
+    | PROPN "council" .nsubj => model council : ObjectId := ⟨"example.council"⟩
+    | VERB
+      | VERB "perform"
+      | NOUN "duties" => model modality : NKind := .duty
+      | PUNCT ":"
+      | VERB as items
+        | VERB
+          | VERB "approve" => model approve : ObjectId := ⟨"example.approve"⟩
+          | NOUN "request" .obj => model request : ObjectId := ⟨"example.request"⟩
+        | CCONJ "and"
+        | VERB .conj
+          | VERB "reject" => model reject : ObjectId := ⟨"example.reject"⟩
+          | NOUN "appeal" .obj => model appeal : ObjectId := ⟨"example.appeal"⟩
+
 private def office : ObjectId := ⟨"example.office"⟩
 private def process : ObjectId := ⟨"example.process"⟩
 private def application : ObjectId := ⟨"example.application"⟩
@@ -139,6 +180,10 @@ private def pin (key : ProvisionId) (e : Edition) : Option Site := do
       some (4,"councilexercisepowers:a)performapprovefirstandadditional,butmust notviolateprincipleandsecondapproveandconcerninglawamendb)otherpowers")
     else if key == anonymousAuthorityArticle.key `anonymousAuthority then
       some (5,"councilexercisepowers:a)approverequest")
+    else if key == unnumberedAuthorityArticle.key `unnumberedAuthority then
+      some (6,"councilexercisepowers:approverequestandrejectappealandotherpowers")
+    else if key == unnumberedDutyArticle.key `unnumberedDuty then
+      some (7,"councilperformduties:approverequestandrejectappeal")
     else none
   return ⟨key,⟨"fixture","author-relation-example",number,[1]⟩,.paragraph "1",
     LawSource.SourceText.inEdition ref number "1" text⟩
@@ -146,7 +191,7 @@ private def pin (key : ProvisionId) (e : Edition) : Option Site := do
 private def database := (registry editionFamily.reference? (fun key ref => do
   let actual ← editionFamily.reference? .enacted2020
   guard (actual == ref)
-  pin key .enacted2020) pin [exampleArticle,numberedArticle,heterogeneousNumberedArticle,nativeAuthorityArticle,anonymousAuthorityArticle]).toOption
+  pin key .enacted2020) pin [exampleArticle,numberedArticle,heterogeneousNumberedArticle,nativeAuthorityArticle,anonymousAuthorityArticle,unnumberedAuthorityArticle,unnumberedDutyArticle]).toOption
 
 private def selectedAcceptance (db : Registry Edition) (inside : Bool) :=
   select db (exampleArticle.key `acceptApplication)
@@ -155,6 +200,35 @@ private def selectedAcceptance (db : Registry Edition) (inside : Bool) :=
 
 private def field {db : Registry Edition} {key : ProvisionId} (s : Selected db key)
     (name : Lean.Name) : Option (Cursor s) := (Static.query s name).toOption.map Hit.cursor
+
+#guard (show Option Bool from do
+  let db ← database
+  let s ← (db.atEdition (unnumberedAuthorityArticle.key `unnumberedAuthority) .enacted2020).toOption
+  let list ← field s `unnumberedAuthority.items
+  let group ← list.enumerationGroup.toOption
+  let powers ← list.governedPowers.toOption
+  let [first,second,remainder] := powers | none
+  guard (group.members.map (·.id) == powers.map (·.item.id) && group.modifiers.isEmpty &&
+    group.members.all (·.node.row.grammar.address.isNone) &&
+    list.numberedMembers.toOption.isNone && list.numberedPowers.toOption.isNone &&
+    (list.powerItem (.sentence "1" 1 [1])).toOption.isNone)
+  let approve ← (first.action `unnumberedAuthority.approve).toOption
+  let reject ← (second.action `unnumberedAuthority.reject).toOption
+  guard ((first.action `unnumberedAuthority.reject).toOption.isNone &&
+    (second.action `unnumberedAuthority.approve).toOption.isNone &&
+    approve.action.identity == some ⟨"example.approve"⟩ &&
+    reject.action.identity == some ⟨"example.reject"⟩ &&
+    (approve.evaluate .established (fun _ => .established)).toOption == some .established &&
+    (reject.evaluate .established (fun _ => .undetermined)).toOption == some .undetermined)
+  let other ← (remainder.exercisesMatching (fun (id : ObjectId) => some id)).toOption
+  let extent ← field s `unnumberedAuthority.extent
+  let some (.enumerationExtent extentKind) := extent.binding.bind (·.meaning) | none
+  guard (other.isEmpty && extentKind == .nonExhaustive &&
+    (enumerationDispositionFromPresence extentKind false).assess (fun _ => .undetermined) == .undetermined)
+  let d ← (db.atEdition (unnumberedDutyArticle.key `unnumberedDuty) .enacted2020).toOption
+  let dutyList ← field d `unnumberedDuty.items
+  let dutyGroup ← dutyList.enumerationGroup.toOption
+  return dutyGroup.members.length == 2 && dutyList.governedPowers.toOption.isNone).getD false
 
 private def selectedQuotation : Option String := do
   let db ← database

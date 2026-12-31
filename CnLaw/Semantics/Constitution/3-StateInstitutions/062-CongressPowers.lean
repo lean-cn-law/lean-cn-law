@@ -565,7 +565,9 @@ private def check (e : Edition) : Bool := Id.run do
       | .error _ => false) then return false
   let .ok numbered := list.cursor.numberedMembers | return false
   unless numbered.map (·.1) == (List.range total).map (fun i => .sentence "1" 1 [i+1]) do return false
-  let .ok powers := list.cursor.numberedPowers | return false
+  let .ok powers := list.cursor.governedPowers | return false
+  let .ok numberedPowers := list.cursor.numberedPowers | return false
+  unless powers.map (·.item.id) == numberedPowers.map (·.item.id) do return false
   unless powers.map (·.item.id) == numbered.map (·.2.id) &&
       powers.all (fun p => p.subject.any (·.id == actor.id) && p.modality.modality == some .power) do
     return false

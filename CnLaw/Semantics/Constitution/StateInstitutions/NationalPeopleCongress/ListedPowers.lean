@@ -82,7 +82,7 @@ private def itemSource (edition : Edition) : Option ItemSource := do
 
 private def listedGroups (source : ItemSource) :
     Option (List (List (Subject × List (Action × Exercise source.selected)))) := do
-  let members ← source.items.numberedPowers.toOption
+  let members ← source.items.governedPowers.toOption
   let groups ← members.mapM listedGroup
   return groups.filter (!·.isEmpty)
 
@@ -98,7 +98,7 @@ def residualScope (edition : Edition) : Option (ObjectId × ResidualPowerBasis) 
   let s := source.selected
   let h ← (source.db.atEdition (CongressStatus.article57.key `highest) edition).toOption
   let list := source.items
-  let item ← (← list.numberedPowers.toOption).getLast?
+  let item ← (← list.governedPowers.toOption).getLast?
   let actor ← (← item.subject).objectId.toOption
   guard ((← (query h `highest.classification).toOption).cursor.modality == some .definition)
   guard ((← (query h `highest.congress).toOption).cursor.objectReference.toOption == some (.object actor))

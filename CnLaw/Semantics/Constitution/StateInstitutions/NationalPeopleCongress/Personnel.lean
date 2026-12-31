@@ -135,7 +135,7 @@ def selectionItemRoutesFor (e : Edition) : Option (List (List Power)) := do
   let s ← (db.atEdition (article62.key `powers) e).toOption
   let list := (← (query s `powers.items).toOption).cursor
   let mut rows := []
-  for item in ← list.numberedPowers.toOption do
+  for item in ← list.governedPowers.toOption do
     let powers ← selectionForItem item
     if !powers.isEmpty then rows := powers :: rows
   return rows.reverse
