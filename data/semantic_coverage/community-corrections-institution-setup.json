@@ -1,0 +1,20 @@
+[
+  {
+    "law_id": "cn_04_072",
+    "article": "9",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.InstitutionSetup",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.InstitutionSetup.art9_institution_setup_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "9",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.InstitutionSetup",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.InstitutionSetup.art9_institution_approval_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "9",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.InstitutionSetup",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.InstitutionSetup.art9_judicial_office_entrustment_iff"
+  }
+]
