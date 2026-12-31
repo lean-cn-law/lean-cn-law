@@ -206,7 +206,7 @@ private def step (env : Environment) (policy : Policy) (base : Option Snapshot)
   let same := prior.filter (fun old => Artifact.agrees packet old.packet)
   let comparedAt ← IO.monoNanosNow
   let (published,encodeNs,verifyNs) ← match same with
-    | some previous => pure (previous,0,0)
+    | some reusedWire => pure (reusedWire,0,0)
     | none => encodeChecked packet
   let writeNs ← writeOnce output published
   let doneAt ← IO.monoMsNow
