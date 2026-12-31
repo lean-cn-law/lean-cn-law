@@ -42,7 +42,7 @@ theorem ClauseTree.nominalHeadSourceBinding_eq_of_unique
     (nominal : node.value.cat.isNominalConstituent = true)
     (resolved : node.nominalMembersWithAttachments = some [member]) :
     node.nominalHeadSourceBinding? = member.headBinding := by
-  simp [ClauseTree.nominalHeadSourceBinding?, nominal, resolved]
+  simp [ClauseTree.nominalHeadSourceBinding?, nominal, resolved, guard]
 
 /-- Every projected dependent belongs to a real edge governed by the same
 source head and binding, with exactly the requested relation. -/
