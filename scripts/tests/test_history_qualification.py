@@ -35,6 +35,27 @@ class HistoryQualificationTests(unittest.TestCase):
         self.assertIn("wholeCorpusEditions={complete} failed={failed}", rendered)
         self.assertIn('if failed != 0 then throw (IO.userError "incomplete history audit")', rendered)
 
+    def test_repository_requires_complete_instrument_not_only_present_documents(self):
+        owners = ["CnLaw.Semantics.Constitution.First"]
+        with patch.object(audit, "formalized_modules", return_value=owners):
+            full = audit.render_repository()
+        partial = audit.render(owners)
+        explicit = audit.render(owners, require_complete=True)
+        self.assertEqual(full, explicit)
+        for gate in (
+            "unless !supportedEditions.isEmpty && decide supportedEditions.Nodup do",
+            "unless complete == supportedEditions.length do",
+            'throw (IO.userError "incomplete authenticated whole-instrument coverage")',
+        ):
+            self.assertIn(gate, full)
+            self.assertNotIn(gate, partial)
+        # Source authentication and failure diagnostics are unchanged in both modes.
+        for gate in ("Corpus.coversRegistered archive articles e",
+                     "Corpus.coversEdition archive articles e", "article.auditHistory db",
+                     'if failed != 0 then throw (IO.userError "incomplete history audit")'):
+            self.assertIn(gate, full)
+            self.assertIn(gate, partial)
+
     def test_actual_compiler_phase_has_no_prewarmed_article_and_preserves_all_checks(self):
         import tempfile
         from verification import history_qualification as runner

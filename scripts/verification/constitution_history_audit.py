@@ -17,11 +17,19 @@ HISTORY_SUPPORT = ("CnLaw.Generated.Corpus.Constitution", "CnLaw.Kernel.Syntax.T
                    "CnLaw.Kernel.Syntax.Tree.Audit", "CnLaw.Kernel.Syntax.Compiler.StaticRoster")
 
 
-def render(modules: list[str]) -> str:
+def render(modules: list[str], *, require_complete: bool = False) -> str:
     if not modules or len(set(modules)) != len(modules) or not all(map(valid_module_name, modules)):
         raise ValueError("expected distinct compiled source modules")
     imports = "".join(f"import {m}\n" for m in dict.fromkeys([*modules, *HISTORY_SUPPORT]))
     names = ",\n    ".join("`" + m for m in modules)
+    # Focused diagnostics may deliberately select a subcorpus. The actual
+    # repository-wide verifier must reject a missing whole document or edition.
+    complete_gate = """
+  unless !supportedEditions.isEmpty && decide supportedEditions.Nodup do
+    throw (IO.userError "empty or duplicate authenticated edition roster")
+  unless complete == supportedEditions.length do
+    throw (IO.userError "incomplete authenticated whole-instrument coverage")
+""" if require_complete else ""
     return imports + """
 open CnLaw CnLaw.Syntax.Static CnLaw.Semantics.Constitution
 open CnLaw.Generated.Corpus.Constitution
@@ -117,7 +125,7 @@ def main : IO Unit := do
       failed := failed + 1
   IO.println s!"articles={articles.length} editions={supportedEditions.length} wholeCorpusEditions={complete} failed={failed}"
   if failed != 0 then throw (IO.userError "incomplete history audit")
-"""
+""" + complete_gate
 
 
 def history_modules(root: Path = ROOT) -> list[str]:
@@ -133,7 +141,7 @@ def build_targets(root: Path = ROOT) -> list[str]:
 
 
 def render_repository(root: Path = ROOT) -> str:
-    return render(history_modules(root))
+    return render(history_modules(root), require_complete=True)
 
 
 if __name__ == "__main__":
