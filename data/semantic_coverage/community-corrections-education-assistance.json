@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_04_072",
+    "article": "39",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.EducationAssistance",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.EducationAssistance.art39_education_assistance_iff"
+  }
+]
