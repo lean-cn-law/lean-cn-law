@@ -16,7 +16,7 @@ The declaration refers to one typed value: no per-field term elaboration. -/
   let before ← getEnv
   let expanded ← `(def $name := $body)
   withMacroExpansion stx expanded <| elabCommand expanded
-  if ← hasErrors then return
+  if (← get).messages.hasErrors then return
   let decl ← liftTermElabM <| resolveGlobalConstNoOverload name.raw
   unless !before.contains decl do throwErrorAt name "expected a new authored declaration"
   Static.Lower.staticArticleTag.setTag decl
