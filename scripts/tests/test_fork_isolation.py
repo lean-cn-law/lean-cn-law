@@ -205,15 +205,31 @@ class ForkIsolationTests(unittest.TestCase):
                 partition = [step for step in job.split("\n      - name: ")
                              if step.startswith("Download exact same-run partition artifacts (optional build acceleration)\n")]
                 self.assertEqual(len(partition), 1)
+                self.assertEqual(re.findall(r"(?m)^    needs: (.+)$", job),
+                                 ["[partition_producer, partition_left, partition_right]"])
+                self.assertEqual(re.findall(r"(?m)^    if: (.+)$", job),
+                                 ["${{ always() && !cancelled() && !(github.event_name == 'pull_request' && (github.event.pull_request.draft == true || github.event.action == 'closed')) }}"])
                 self.assertEqual(partition[0].strip(),
-                    "Download exact same-run partition artifacts (optional build acceleration)\n"
-                    "        id: partition-fetch\n"
-                    "        " + manual + "\n"
-                    "        continue-on-error: true\n"
-                    "        env:\n"
-                    "          APPROVED_PARTITION_SHA: ${{ inputs.partition_ab_sha }}\n"
-                    "          GH_TOKEN: ${{ github.token }}\n"
-                    '        run: python3 scripts/verification/partition_wait.py "$RUNNER_TEMP"')
+                    'Download exact same-run partition artifacts (optional build acceleration)\n'
+                    '        id: partition-fetch\n'
+                    "        if: github.event_name == 'workflow_dispatch' && inputs.partition_ab_sha != '' && needs.partition_producer.result == 'success' && needs.partition_left.result == 'success' && needs.partition_right.result == 'success'\n"
+                    '        continue-on-error: true\n'
+                    '        env:\n'
+                    '          APPROVED_PARTITION_SHA: ${{ inputs.partition_ab_sha }}\n'
+                    '          GH_TOKEN: ${{ github.token }}\n'
+                    '          PRODUCER_ID: ${{ needs.partition_producer.outputs.artifact_id }}\n'
+                    '          PRODUCER_DIGEST: ${{ needs.partition_producer.outputs.artifact_digest }}\n'
+                    '          LEFT_ID: ${{ needs.partition_left.outputs.artifact_id }}\n'
+                    '          LEFT_DIGEST: ${{ needs.partition_left.outputs.artifact_digest }}\n'
+                    '          RIGHT_ID: ${{ needs.partition_right.outputs.artifact_id }}\n'
+                    '          RIGHT_DIGEST: ${{ needs.partition_right.outputs.artifact_digest }}\n'
+                    '        run: |\n'
+                    '          set -euo pipefail\n'
+                    '          test "$APPROVED_PARTITION_SHA" = "$GITHUB_SHA"\n'
+                    '          bash scripts/verification/partition_download.sh "$PRODUCER_ID" "$PRODUCER_DIGEST" "partition-producer-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/partition-producer.zip"\n'
+                    '          bash scripts/verification/partition_download.sh "$LEFT_ID" "$LEFT_DIGEST" "partition-left-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/partition-left.zip"\n'
+                    '          bash scripts/verification/partition_download.sh "$RIGHT_ID" "$RIGHT_DIGEST" "partition-right-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/partition-right.zip"'
+                )
                 self.assertEqual(partition[0].count(token), 1)
                 job = job.replace(token, "", 1)
             self.assertNotRegex(job, r"(?m)^    (permissions|environment):")
@@ -357,6 +373,12 @@ class ForkIsolationTests(unittest.TestCase):
             (self.ci, self.check_ci, 'test "$APPROVED_PARTITION_SHA" = "$GITHUB_SHA"', 'true'),
             (self.ci, self.check_ci, 'test "$GITHUB_REPOSITORY" = lean-cn-law/lean-cn-law', 'true'),
             (self.ci, self.check_ci, 'run: test "$SEED_OUTCOME" = success', 'run: true'),
+            (self.ci, self.check_ci, "needs: [partition_producer, partition_left, partition_right]",
+             "needs: [partition_producer, partition_right]"),
+            (self.ci, self.check_ci, "${{ always() && !cancelled() && !(github.event_name == 'pull_request'",
+             "${{ !cancelled() && !(github.event_name == 'pull_request'"),
+            (self.ci, self.check_ci, "          LEFT_ID: ${{ needs.partition_left.outputs.artifact_id }}",
+             "          LEFT_ID: ${{ needs.partition_right.outputs.artifact_id }}"),
             (self.triage, check_triage, "contents: read", "contents: write"),
             (self.triage, check_triage, "pull-requests: write", "pull-requests: write\n\n  actions: write"),
             (self.triage, check_triage, "        run: |", "        run: |\n          gh pr checkout 1"),

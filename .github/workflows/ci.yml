@@ -595,7 +595,9 @@ jobs:
 
   verify:
     name: ${{ github.event_name == 'pull_request' && (github.event.pull_request.draft == true || github.event.action == 'closed') && 'inactive-verify' || 'verify' }}
-    if: ${{ !(github.event_name == 'pull_request' && (github.event.pull_request.draft == true || github.event.action == 'closed')) }}
+    # Run ordinary checks even when optional partition jobs were skipped or failed.
+    needs: [partition_producer, partition_left, partition_right]
+    if: ${{ always() && !cancelled() && !(github.event_name == 'pull_request' && (github.event.pull_request.draft == true || github.event.action == 'closed')) }}
     permissions:
       contents: read
       actions: read
@@ -756,12 +758,23 @@ jobs:
 
       - name: Download exact same-run partition artifacts (optional build acceleration)
         id: partition-fetch
-        if: github.event_name == 'workflow_dispatch' && inputs.partition_ab_sha != ''
+        if: github.event_name == 'workflow_dispatch' && inputs.partition_ab_sha != '' && needs.partition_producer.result == 'success' && needs.partition_left.result == 'success' && needs.partition_right.result == 'success'
         continue-on-error: true
         env:
           APPROVED_PARTITION_SHA: ${{ inputs.partition_ab_sha }}
           GH_TOKEN: ${{ github.token }}
-        run: python3 scripts/verification/partition_wait.py "$RUNNER_TEMP"
+          PRODUCER_ID: ${{ needs.partition_producer.outputs.artifact_id }}
+          PRODUCER_DIGEST: ${{ needs.partition_producer.outputs.artifact_digest }}
+          LEFT_ID: ${{ needs.partition_left.outputs.artifact_id }}
+          LEFT_DIGEST: ${{ needs.partition_left.outputs.artifact_digest }}
+          RIGHT_ID: ${{ needs.partition_right.outputs.artifact_id }}
+          RIGHT_DIGEST: ${{ needs.partition_right.outputs.artifact_digest }}
+        run: |
+          set -euo pipefail
+          test "$APPROVED_PARTITION_SHA" = "$GITHUB_SHA"
+          bash scripts/verification/partition_download.sh "$PRODUCER_ID" "$PRODUCER_DIGEST" "partition-producer-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/partition-producer.zip"
+          bash scripts/verification/partition_download.sh "$LEFT_ID" "$LEFT_DIGEST" "partition-left-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/partition-left.zip"
+          bash scripts/verification/partition_download.sh "$RIGHT_ID" "$RIGHT_DIGEST" "partition-right-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/partition-right.zip"
 
       - name: Stock Lake verify and seed complete partition artifacts
         id: partition-seed
