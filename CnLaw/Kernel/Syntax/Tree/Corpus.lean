@@ -348,7 +348,9 @@ theorem registryFor_stableTemplate_complete [DecidableEq E] (archive : CorpusDat
       template.identity = key ∧
       (∀ e, db.record key e = (template.bindPin (pin archive (first :: rest))).read e) := by
   have templateMember := List.mem_of_find?_eq_some found
-  have sameKey : template.identity = key := beq_iff_eq.mp (List.find?_some found)
+  have foundMatches := List.find?_some
+    (p := fun item : EntryTemplate E Label Bindings => item.identity == key) found
+  have sameKey : template.identity = key := beq_iff_eq.mp foundMatches
   obtain ⟨owners,db,indexed,_,built,ref,pinned,records⟩ := registryFor_templates_complete
     archive reference first rest templates uniqueOwners instrument geometry sourceTemplates unique nonempty
   obtain ⟨sameOwners,ownerBuilt,localPin⟩ := registryOwnerPin archive (first :: rest)

@@ -98,9 +98,10 @@ theorem Cursor.objectReference_fromExport (c : Cursor s) (term : Lean.Name)
     (reconciled : reconcileReferencePayload canonical localValue = .ok chosen)
     (chosenBearing : (chosen.identity.isSome || chosen.referent.isSome) = true) :
     c.objectReference = payloadReference chosen := by
+  have pureOk {A : Type} (x : A) : (pure x : Except Failure A) = .ok x := rfl
   simp [Cursor.objectReference,Cursor.objectReferenceUsing,terms,alias,localResolved,
     sourceResolved,canonicalResolved,localBearing,canonicalBearing,reconciled,chosenBearing,
-    bind,Except.bind] <;> rfl
+    pureOk,List.filter_cons,bind,Except.bind] <;> rfl
 
 /-- A positive antecedent may be an ordinary cited object or category. Read
 the actual local payload and the verified exported origin exactly once;
@@ -175,8 +176,9 @@ theorem Cursor.objectReference_fromPayload (c : Cursor s) (value : SourcePayload
     (resolved : c.semanticPayloads = .ok [value])
     (bearing : (value.identity.isSome || value.referent.isSome) = true) :
     c.objectReference = payloadReference value := by
+  have pureOk {A : Type} (x : A) : (pure x : Except Failure A) = .ok x := rfl
   simp [Cursor.objectReference,Cursor.objectReferenceUsing,noTerms,resolved,bearing,
-    bind,Except.bind] <;> rfl
+    pureOk,List.filter_cons,bind,Except.bind] <;> rfl
 
 def Cursor.objectId (c : Cursor s) : Except Failure ObjectId := do
   let .object id ← c.objectReference | throw .missingEvidence
