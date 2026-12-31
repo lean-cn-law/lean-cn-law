@@ -65,7 +65,7 @@ def main() -> None:
     for audit in audits:
         print(f"REGISTERED SEMANTIC AUDIT {audit.tag or 'embedded'} {audit.file.relative_to(ROOT).as_posix()}", flush=True)
     resolve_packages()
-    run_audits(audits, root=ROOT)
+    run_audits(audits, root=ROOT, collect_failures=True)
 
 
 if __name__ == "__main__":

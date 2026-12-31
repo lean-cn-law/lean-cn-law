@@ -1,5 +1,6 @@
 from pathlib import Path
 import sys
+import subprocess
 import json
 import tempfile
 import unittest
@@ -82,6 +83,55 @@ class AuditDependencyBoundary(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "Unregistered standalone audit import"):
                     run_audits([Audit(root / audit_file)], root=root)
                 run.assert_not_called()
+
+    def test_optional_collection_keeps_all_original_checks_and_final_failure(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            paths = ["CnLaw/Semantics/Example/Tests/First.lean",
+                     "CnLaw/Semantics/Example/Article.lean",
+                     "CnLaw/Semantics/Example/Tests/Last.lean"]
+            for path in paths:
+                source = root / path
+                source.parent.mkdir(parents=True, exist_ok=True)
+                source.touch()
+            support = root / "CnLaw/Kernel/Sample.lean"
+            support.parent.mkdir(parents=True)
+            support.touch()
+            audits = [Audit(root / paths[0]), Audit(root / paths[1], embedded=True),
+                      Audit(root / paths[2], replay=True)]
+            expected = [["lake", "build", "CnLaw.Kernel.Sample"],
+                        ["lake", "env", "lean", paths[0]],
+                        ["lake", "env", "lean", "--stdin"],
+                        ["lake", "env", "lean", "--run", paths[2]]]
+            with patch("verification.run_registered_audits._read_snapshot_headers",
+                       return_value=[{"CnLaw.Kernel.Sample"}] * 3), \
+                 patch("verification.run_registered_audits.read_embedded_article_tests",
+                       return_value="\n#guard true\n"), \
+                 patch("verification.run_registered_audits.subprocess.run") as run:
+                for errors, collect, count, result in (
+                    ([None, subprocess.CalledProcessError(1, expected[1]), None, None],
+                     True, 4, ValueError),
+                    ([None, None, None, None], True, 4, None),
+                    ([None, subprocess.CalledProcessError(1, expected[1])],
+                     False, 2, subprocess.CalledProcessError),
+                    ([subprocess.CalledProcessError(1, expected[0])],
+                     True, 1, subprocess.CalledProcessError),
+                    ([None, subprocess.CalledProcessError(143, expected[1])],
+                     True, 2, subprocess.CalledProcessError),
+                    ([None, OSError("runtime failure")], True, 2, OSError),
+                ):
+                    with self.subTest(errors=errors, collect=collect):
+                        run.reset_mock()
+                        run.side_effect = errors
+                        if result is None:
+                            run_audits(audits, root=root, collect_failures=collect)
+                        else:
+                            with self.assertRaises(result):
+                                run_audits(audits, root=root, collect_failures=collect)
+                        self.assertEqual([c.args[0] for c in run.call_args_list], expected[:count])
+                        self.assertTrue(all(c.kwargs["check"] for c in run.call_args_list))
+                        if count == 4:
+                            self.assertEqual(run.call_args_list[2].kwargs["input"], "\n#guard true\n")
 
     def test_transitive_audit_import_is_rejected(self):
         files = [

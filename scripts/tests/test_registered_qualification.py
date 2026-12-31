@@ -112,7 +112,7 @@ class RegisteredQualificationTests(unittest.TestCase):
             runner.main()
             select.assert_called_once_with("source-proof", sources="", root=runner.ROOT)
             packages.assert_called_once()
-            run.assert_called_once_with([audit], root=runner.ROOT)
+            run.assert_called_once_with([audit], root=runner.ROOT, collect_failures=True)
         for overrides, outputs in (
             ({"GITHUB_REPOSITORY": "fork/repo"}, []),
             ({"GITHUB_EVENT_NAME": "pull_request"}, []),

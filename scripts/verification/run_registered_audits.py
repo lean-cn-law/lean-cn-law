@@ -113,7 +113,7 @@ def check_audit_dependency_boundary(root: Path = ROOT) -> None:
         pending.extend(path + (dependency,) for dependency in sorted(graph.get(module, ())))
 
 
-def run_audits(audits: list[Audit], *, root: Path = ROOT) -> None:
+def run_audits(audits: list[Audit], *, root: Path = ROOT, collect_failures: bool = False) -> None:
     paths = [audit.file.relative_to(root).as_posix() for audit in audits]
     embedded = {path: read_embedded_article_tests(audit.file)
                 for path, audit in zip(paths, audits, strict=True) if audit.embedded}
@@ -173,13 +173,29 @@ def run_audits(audits: list[Audit], *, root: Path = ROOT) -> None:
             output.parent.mkdir(parents=True, exist_ok=True)
             subprocess.run(["lake", "env", "lean", "-o", str(output), path],
                            cwd=root, check=True, env=env)
+        failed = []
         for path, audit in zip(paths, audits, strict=True):
-            if path in embedded:
-                subprocess.run(["lake", "env", "lean", "--stdin"], cwd=root, check=True,
-                               input=embedded[path], encoding="utf-8", env=env)
-            elif path not in fixture_order or audit.replay:
-                flags = ["--run"] if audit.replay else []
-                subprocess.run(["lake", "env", "lean", *flags, path], cwd=root, check=True, env=env)
+            try:
+                if path in embedded:
+                    subprocess.run(["lake", "env", "lean", "--stdin"], cwd=root, check=True,
+                                   input=embedded[path], encoding="utf-8", env=env)
+                elif path not in fixture_order or audit.replay:
+                    flags = ["--run"] if audit.replay else []
+                    subprocess.run(["lake", "env", "lean", *flags, path], cwd=root, check=True, env=env)
+                # A selected fixture already built as a dependency is checked
+                # by that exact successful invocation above.
+                if collect_failures:
+                    print(f"REGISTERED SEMANTIC RESULT PASS {path}", flush=True)
+            except subprocess.CalledProcessError as error:
+                # Only ordinary Lean proof/guard failures can be aggregated.
+                # Runtime errors, cancellation and failed shared dependencies
+                # still abort immediately, as do all ordinary required gates.
+                if not collect_failures or error.returncode != 1:
+                    raise
+                print(f"REGISTERED SEMANTIC RESULT FAIL {path} exit={error.returncode}", flush=True)
+                failed.append(path)
+        if failed:
+            raise ValueError("registered Lean audits failed: " + ", ".join(failed))
 
 
 def external_commands(tag: str, *, root: Path = ROOT) -> list[list[str]]:
