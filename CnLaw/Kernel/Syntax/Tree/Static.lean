@@ -1718,7 +1718,7 @@ private def registryIndexed (reference : E → Option Edition.Reference)
     Except Failure (Registry E) :=
   registryUsing preparedEffectiveDefinitions preparedDestinations reference corpus pin articles targets
 
-@[csimp] theorem registry_compiled : @registry = @registryIndexed := by
+theorem registry_compiled : @registry = @registryIndexed := by
   funext E reference corpus pin articles targets
   unfold registry registryIndexed
   rw [preparedEffectiveDefinitions_exact,preparedDestinations_exact]
