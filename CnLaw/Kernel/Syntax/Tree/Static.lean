@@ -1,6 +1,7 @@
 import CnLaw.Kernel.Syntax.Source.Changes
 import CnLaw.Kernel.Syntax.Reference.Competition
 import CnLaw.Kernel.Syntax.Tree.Coordination
+import Std.Data.TreeSet.Lemmas
 
 namespace CnLaw.Syntax.Static
 
@@ -1246,10 +1247,16 @@ private theorem projectedModelName_exact (articles : List (Article E Label Bindi
       .ok (lookupScopedName scopes caller written table.contains) := by
   have lookupEq : projectedContains articles caller = table.contains := by
     funext needle
-    simp [projectedContains,declarationProjectionAt_exact _ _ declared,declarationProject,
-      Except.toOption,Std.TreeMap.contains_eq_isSome_getElem?]
-  simp [projectedModelName,declarationProjectionAt_exact _ _ declared,declarationProject,
-    lookupEq,lookupScopedName,bind,Except.bind] <;> rfl
+    unfold projectedContains
+    rw [declarationProjectionAt_exact _ _ declared needle caller]
+    change table[needle]?.isSome = table.contains needle
+    exact (Std.TreeMap.contains_eq_isSome_getElem?).symm
+  unfold projectedModelName
+  rw [declarationProjectionAt_exact _ _ declared written caller]
+  change Except.ok (lookupScopedNameAt (scopes.getD caller.key .anonymous) written
+    (projectedContains articles caller)) = _
+  rw [lookupEq]
+  rfl
 
 private theorem projectedModelDefinitions_exact (articles : List (Article E Label Bindings))
     (table : Definitions E) (exports : Exports E) (scopes : Scopes)
@@ -1658,7 +1665,7 @@ theorem modelFromDeclarations_fromProjectedDirect {E : Type} (base : Registry E)
   have scopeExact := Except.ok.inj ((projectedModelName_exact _ _ _ _ declared caller written).symm.trans lookup)
   have found := Except.ok.inj ((projectedModelDefinitions_exact _ _ _ _ declared caller edition resolved).symm.trans atom)
   have read := @resolveAtom_fromDirect E first.domain.equal base edition scopes table caller owner
-    written resolved {} table.size value scopeExact (by simp) found
+    written resolved {} table.size value scopeExact (by rw [Std.TreeSet.contains_emptyc]; decide) found
   have model := @resolveDefinition_fromAtom E first.domain.equal base scopes table caller edition written value read
   simpa [modelFromDeclarations,declared,bind,Except.bind] using model
 
@@ -1696,7 +1703,11 @@ theorem modelFromDeclarations_fromProjectedAliasAtom {E : Type} (base : Registry
   have fresh : ¬ (({} : Std.TreeSet Lean.Name Lean.Name.cmp).insert resolved).contains targetResolved := by
     have unequal : Lean.Name.cmp resolved targetResolved ≠ .eq :=
       fun h => distinct (Std.LawfulEqCmp.eq_of_compare h)
-    simp [Std.TreeSet.contains_insert,unequal]
+    rw [Std.TreeSet.contains_insert,Std.TreeSet.contains_emptyc]
+    cases h : Lean.Name.cmp resolved targetResolved with
+    | lt => decide
+    | eq => exact False.elim (unequal h)
+    | gt => decide
   obtain ⟨fuel,sizeEq⟩ := Nat.exists_eq_succ_of_ne_zero sizeNZ
   have next := @resolveAtom_fromDirect E first.domain.equal base edition scopes table owner
     targetOwner target targetResolved (({} : Std.TreeSet Lean.Name Lean.Name.cmp).insert resolved)
@@ -1706,7 +1717,7 @@ theorem modelFromDeclarations_fromProjectedAliasAtom {E : Type} (base : Registry
     rw [sizeEq]
     exact next
   have read := @resolveAtom_fromUnchangedAlias E first.domain.equal base edition scopes table caller
-    owner written resolved localKey target {} table.size value scopeExact (by simp) found nextExact
+    owner written resolved localKey target {} table.size value scopeExact (by rw [Std.TreeSet.contains_emptyc]; decide) found nextExact
   have model := @resolveDefinition_fromAtom E first.domain.equal base scopes table caller edition written value read
   simpa [modelFromDeclarations,declared,bind,Except.bind] using model
 
