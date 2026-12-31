@@ -323,16 +323,27 @@ theorem register_lookup (reference : E → Option Edition.Reference)
       Std.TreeMap.getElem?_emptyc absent
     simp [archiveFromIndex, missing] <;> rfl
 
+-- Recognize precisely the same plain identifier components as before.
+private def plainSourceComponent (s : String) : Bool :=
+  let cs := s.toList
+  cs.head?.any (·.isAlpha) && cs.all (fun c => c.isAlphanum || c == '_')
+
+private def plainSourceSymbol : Lean.Name → Option String
+  | .str .anonymous s => if plainSourceComponent s then some s else none
+  | .str p s => do
+    guard (plainSourceComponent s)
+    let prefixName ← plainSourceSymbol p
+    return prefixName ++ "." ++ s
+  | _ => none
+
 /-- Legal keys use the printed source symbol, never the Lean namespace.
-Simple identifiers need no pretty-printer or escaping. Keeping this case
-transparent also lets the kernel check closed source witnesses. -/
+Plain hierarchical identifiers also need no pretty-printer or escaping.
+Keep their serialization transparent for closed kernel source witnesses,
+and retain the original escaped representation for all other names. -/
 private def sourceSymbol (n : Lean.Name) : String :=
-  match n with
-  | .str .anonymous s =>
-    let cs := s.toList
-    if cs.head?.any (·.isAlpha) && cs.all (fun c => c.isAlphanum || c == '_')
-    then s else n.toString
-  | _ => n.toString
+  match plainSourceSymbol n with
+  | some text => text
+  | none => n.toString
 
 def Article.key (a : Article E G V) (owner : Lean.Name) : ProvisionId :=
   let localId := sourceSymbol a.name

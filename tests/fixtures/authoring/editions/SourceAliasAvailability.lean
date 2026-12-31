@@ -20,6 +20,16 @@ formalized_article exampleLaw retained_from .enactedinitial where
       { explanation := "Original wording remains in force.", value := .term aliasValue }
     | PUNCT "."
 
+-- Hierarchical source identities must remain kernel-computable, not only
+-- runtime-evaluable. Preserve the original printed key and distinguish an
+-- escaped single component from two plain components with the same text.
+example : (exampleLaw.key `paragraph5.sentence1).key =
+    "26:fixture.alias-availability10:exampleLawparagraph5.sentence1" := by decide +kernel
+#guard (exampleLaw.key (Lean.Name.str .anonymous "paragraph5.sentence1")).key ==
+    "26:fixture.alias-availability10:exampleLaw«paragraph5.sentence1»"
+#guard exampleLaw.key (Lean.Name.str .anonymous "paragraph5.sentence1") !=
+    exampleLaw.key `paragraph5.sentence1
+
 -- A separate explicitly synthetic legal identity is retired before the
 -- last edition. Its shared model definition remains available, but the
 -- retired printed source is not recast as a current legal citation.
