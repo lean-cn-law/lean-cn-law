@@ -9,12 +9,14 @@ theorem ClauseTree.coordinatedClauseSubject_none_of_localSubject
     (subject : ∃ child ∈ node.children, child.value.cat.dependency = some UD.DepRel.nsubj ∨
       child.value.cat.dependency = some UD.DepRel.csubj) :
     tree.coordinatedClauseSubject? path = none := by
-  simp [ClauseTree.coordinatedClauseSubject?, actual]
-  intro _ absent
-  obtain ⟨child, member, alternative⟩ := subject
-  rcases alternative with nominal | clausal
-  · exact False.elim ((absent child member).1 nominal)
-  · exact False.elim ((absent child member).2 clausal)
+  have present : node.children.any (fun child =>
+      [some UD.DepRel.nsubj, some UD.DepRel.csubj].contains child.value.cat.dependency) = true := by
+    rw [List.any_eq_true]
+    obtain ⟨child, member, alternative⟩ := subject
+    rcases alternative with nominal | clausal
+    · exact ⟨child, member, by simp [nominal]⟩
+    · exact ⟨child, member, by simp [clausal]⟩
+  simp [ClauseTree.coordinatedClauseSubject?, actual, present, guard]
 
 /-- Only a selected clause can inherit an outer subject. -/
 theorem ClauseTree.coordinatedClauseSubject_none_of_nonClause
@@ -22,6 +24,6 @@ theorem ClauseTree.coordinatedClauseSubject_none_of_nonClause
     (actual : tree.subtreeAt path = some node)
     (nonClause : node.value.cat.linguistic ≠ some .S) :
     tree.coordinatedClauseSubject? path = none := by
-  simp [ClauseTree.coordinatedClauseSubject?, actual, nonClause]
+  simp [ClauseTree.coordinatedClauseSubject?, actual, nonClause, guard]
 
 end CnLaw.Syntax
