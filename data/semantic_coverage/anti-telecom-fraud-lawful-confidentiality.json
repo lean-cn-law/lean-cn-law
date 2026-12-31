@@ -1,0 +1,14 @@
+[
+  {
+    "law_id": "cn_08_004",
+    "article": "5",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.LawfulConfidentiality",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.LawfulConfidentiality.art5_lawful_conduct_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "5",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.LawfulConfidentiality",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.LawfulConfidentiality.art5_confidentiality_iff"
+  }
+]
