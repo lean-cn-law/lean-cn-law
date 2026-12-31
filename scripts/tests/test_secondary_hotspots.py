@@ -26,6 +26,7 @@ import build_skeleton  # noqa: E402
 import corpus_manifest  # noqa: E402
 import generated_hotspots  # noqa: E402
 import sync_registry  # noqa: E402
+import sync_status_allowlist  # noqa: E402
 
 
 def _git(root: Path, *args: str) -> str:
@@ -358,14 +359,15 @@ class CorpusManifestShardingTests(unittest.TestCase):
         wf = (ROOT / ".github/workflows/sync-status.yml").read_text(encoding="utf-8")
         self.assertIn("python3 scripts/build_skeleton.py\n", wf)
         self.assertIn("python3 scripts/build_skeleton.py --check\n", wf)
+        self.assertIn("python3 scripts/sync_status_allowlist.py", wf)
         for rel in sorted(build_skeleton.GLOBAL_SKELETON_OUTPUTS):
             if rel.endswith(".lean"):
                 self.assertIn(Path(rel).stem, corpus_manifest.RESERVED_MODULES)
             self.assertIn(rel, generated_hotspots.CLASS_A_GENERATED_HOTSPOTS)
-            self.assertGreaterEqual(wf.count(rel), 2, f"Expected {rel} in both allowlist and git add in sync-status.yml")
+            self.assertIn(rel, sync_status_allowlist.ALLOWLIST)
         for rel in ("docs/README.md", "docs/en/README.md"):
             self.assertIn(rel, generated_hotspots.CLASS_B_MARKER_HOTSPOTS)
-            self.assertGreaterEqual(wf.count(rel), 2, f"Expected {rel} in both allowlist and git add in sync-status.yml")
+            self.assertIn(rel, sync_status_allowlist.ALLOWLIST)
 
 
 if __name__ == "__main__":

@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Bounded single retry for scheduled/manual sync-status refreshes when a
 # concurrent push moved origin/main during the 30-second regeneration window.
-# Reuses the exact allowlist verifier from .github/workflows/sync-status.yml
-# so allowlist, symlink, and advisory-header checks can never drift.
+# Runs the shared scripts/sync_status_allowlist.py verifier also used by
+# .github/workflows/sync-status.yml so allowlist, symlink, and
+# advisory-header checks can never drift.
 set -eo pipefail
 
 fresh_snap="${RUNNER_TEMP:?RUNNER_TEMP is required}/fresh-normverify-conclusions.json"
@@ -64,83 +65,7 @@ python3 scripts/scan_outdated_references.py --check
 python3 scripts/sync_registry.py --all --check
 python3 scripts/build_site.py --check --check-links
 
-# Execute the canonical allowlist, symlink, and advisory-header verifier from sync-status.yml.
-python3 -c '
-from pathlib import Path
-import re, sys, textwrap
-wf = Path(".github/workflows/sync-status.yml").read_text(encoding="utf-8")
-m = re.search(r"python3 - <<'\''PY'\''\n(.*?)\n          PY", wf, re.S)
-if not m:
-    print("::error::Could not locate canonical allowlist verifier in sync-status.yml", file=sys.stderr)
-    sys.exit(1)
-exec(compile(textwrap.dedent(m.group(1)), ".github/workflows/sync-status.yml#allowlist", "exec"), {})
-'
-
-git add -- \
-  CnLaw.lean \
-  CnLaw/AxiomAudit.lean \
-  CnLaw/Generated/CorpusDigests.lean \
-  CnLaw/Generated/SkeletonProofs.lean \
-  CnLaw/Generated/DatedReferenceData.lean \
-  CnLaw/Generated/ValidityEvents.lean \
-  CnLaw/Generated/EditionHistory.lean \
-  CnLaw/Generated/NormVerify.lean \
-  docs/README.md \
-  docs/en/README.md \
-  docs/legal-mapping.md \
-  docs/en/legal-mapping.md \
-  docs/STATUS.md \
-  docs/en/STATUS.md \
-  README.md \
-  README_EN.md \
-  reports/citation_index.json \
-  reports/skeleton_audit.json \
-  reports/civil_structure_refs.json \
-  results/SCHEMA.md \
-  results/faults.csv \
-  results/faults.json \
-  results/faults.jsonl \
-  results/summary.csv \
-  results/summary.json \
-  results/by-family/reference.csv \
-  results/by-family/numbering.csv \
-  results/by-family/wording.csv \
-  results/by-family/logic.csv \
-  results/by-family/outdated.csv \
-  site/docs/dashboard.html \
-  site/en/docs/dashboard.html \
-  site/defects/index.html \
-  site/en/defects/index.html \
-  site/theorem-map/index.html \
-  site/en/theorem-map/index.html \
-  site/assets/theorem-map/progress-data.js \
-  site/assets/theorem-map/explain-data.js \
-  results/unified_defects_ledger.json \
-  site/assets/defects_ledger.json \
-  site/index.html \
-  site/en/index.html \
-  site/research/phase-3.html \
-  site/en/research/phase-3.html
-
-while IFS= read -r -d '' nv_file; do
-  case "$nv_file" in
-    CnLaw/Generated/*/NormVerify.lean|CnLaw/Generated/*/*/NormVerify.lean)
-      git add -- "$nv_file"
-      ;;
-  esac
-done < <(
-  {
-    [ -d CnLaw/Generated ] && find CnLaw/Generated -mindepth 2 -maxdepth 3 -type f -name 'NormVerify.lean' -print0
-    git ls-files --deleted -z -- CnLaw/Generated
-  }
-)
-
-if [ -f reports/outdated_references.json ]; then
-  git add -- reports/outdated_references.json
-fi
-if [ -f reports/norm_verify_article_conclusions.json ]; then
-  git add -- reports/norm_verify_article_conclusions.json
-fi
+python3 scripts/sync_status_allowlist.py
 
 if git diff --cached --quiet; then
   echo "Status ledger already up to date on latest main."
