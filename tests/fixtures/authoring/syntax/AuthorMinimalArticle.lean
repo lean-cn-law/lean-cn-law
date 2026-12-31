@@ -196,19 +196,31 @@ formalized_article conditionRoles retained_from .enacted2020 where
       | CCONJ "and"
       | NOUN "B" .conj => model second : ObjectId := ⟨"fixture.b"⟩ => { explanation := "Second." }
 
+  | S positionedGroup source 152 "3"
+    | NOUN .all as inputs
+      | NOUN source "3[1].1"
+        | NOUN "A" => model first : ObjectId := ⟨"fixture.a"⟩
+      | NOUN source "3[1].2"
+        | NOUN "B" => model second : ObjectId := ⟨"fixture.b"⟩
 private def conditionChecks : Option Bool := do
   let db ← selectedRegistry conditionRoles fun n =>
-    if n == `keyedGroup then some (152,"1","AorB") else if n == `allGroup then some (152,"2","AandB") else none
+    if n == `keyedGroup then some (152,"1","AorB")
+    else if n == `allGroup then some (152,"2","AandB")
+    else if n == `positionedGroup then some (152,"3","AB") else none
   let states := [FactStatus.established,.negated,.undetermined]
-  for owner in [`keyedGroup,`allGroup] do
+  for owner in [`keyedGroup,`allGroup,`positionedGroup] do
     let s ← (db.atEdition (conditionRoles.key owner) .enacted2020).toOption
     let g ← (query s (owner ++ `inputs)).toOption
     let first ← (query s (owner ++ `first)).toOption
     let second ← (query s (owner ++ `second)).toOption
+    let roster ← g.cursor.enumerationGroup.toOption
+    let [left,right] := roster.members | none
+    guard (left.node.start ≤ first.id && first.id ≤ left.id &&
+      right.node.start ≤ second.id && second.id ≤ right.id)
     for a in states do
       for b in states do
         let actual ← (g.cursor.evaluateMembers (fun c =>
-          if c.id == first.id then a else if c.id == second.id then b else .undetermined)).toOption
+          if c.id == left.id then a else if c.id == right.id then b else .undetermined)).toOption
         guard (actual == if owner == `keyedGroup then a.or b else a.and b)
   return true
 #guard conditionChecks == some true

@@ -39,26 +39,9 @@ def Cursor.enumeration [DecidableEq E] (range : Cursor s) : Except Failure (Enum
   unless !members.isEmpty && (members.map (·.identity)).Nodup do throw .conflict
   return ⟨scope,extentSource,extent,members⟩
 
-inductive EnumerationDisposition where
-  | listed | excluded | observe
-  deriving DecidableEq
-
-/-- Shared pure disposition when the actual selected list does or does not
-name the requested member. A legacy explicitly residual request has no
-concrete member identity and must not invent one. -/
-def enumerationDispositionFromPresence (extent : CnLaw.Interpretation.EnumerationExtent)
-    (listed : Bool) : EnumerationDisposition :=
-  if listed then .listed else if extent == .exhaustive then .excluded else .observe
-
 def enumerationDisposition (extent : CnLaw.Interpretation.EnumerationExtent)
-    (members : List SourceObjectOccurrence) (candidate : ObjectId) : EnumerationDisposition :=
-  enumerationDispositionFromPresence extent (members.any (·.identity == candidate))
-
-def EnumerationDisposition.assess (d : EnumerationDisposition) (observe : Unit → FactStatus) : FactStatus :=
-  match d with
-  | .listed => .established
-  | .excluded => .negated
-  | .observe => observe ()
+    (members : List SourceObjectOccurrence) (candidate : ObjectId) : CnLaw.Interpretation.EnumerationDisposition :=
+  extent.disposition (members.any (·.identity == candidate))
 
 /-- Mathematical evaluation of already selected geometry. For an actual
 case, the observation provider must be authenticated against this source. -/

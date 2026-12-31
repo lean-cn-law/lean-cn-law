@@ -89,10 +89,8 @@ structure EnumerationMembershipCase where
 def ClauseTree.enumerationStatus (tree : ClauseTree Component)
     (frame : SourceNominalFrame) (facts : EnumerationMembershipCase) : Except ConditionError FactStatus := do
   let some (extent, members) := tree.enumerationFor? frame | throw .invalidScope
-  if members.any (·.value == facts.candidate) then return .established
-  match extent.value with
-  | .exhaustive => return .negated
-  | .nonExhaustive => return facts.additional frame.head facts.candidate
+  return (extent.value.disposition (members.any (·.value == facts.candidate))).assess
+    (fun _ => facts.additional frame.head facts.candidate)
 
 instance : SourceQueryEvaluation.{u} SourceNominalFrame EnumerationMembershipCase
     (Except ConditionError FactStatus) where

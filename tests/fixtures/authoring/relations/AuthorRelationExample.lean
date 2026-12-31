@@ -208,6 +208,7 @@ private def field {db : Registry Edition} {key : ProvisionId} (s : Selected db k
   let group ← list.enumerationGroup.toOption
   let powers ← list.governedPowers.toOption
   let [first,second,remainder] := powers | none
+  let .error .missingField := list.evaluateMembers (fun _ => .established) | none
   guard (group.members.map (·.id) == powers.map (·.item.id) && group.modifiers.isEmpty &&
     group.members.all (·.node.row.grammar.address.isNone) &&
     list.numberedMembers.toOption.isNone && list.numberedPowers.toOption.isNone &&
@@ -224,7 +225,7 @@ private def field {db : Registry Edition} {key : ProvisionId} (s : Selected db k
   let extent ← field s `unnumberedAuthority.extent
   let some (.enumerationExtent extentKind) := extent.binding.bind (·.meaning) | none
   guard (other.isEmpty && extentKind == .nonExhaustive &&
-    (enumerationDispositionFromPresence extentKind false).assess (fun _ => .undetermined) == .undetermined)
+    (CnLaw.Interpretation.EnumerationExtent.disposition extentKind false).assess (fun _ => .undetermined) == .undetermined)
   let d ← (db.atEdition (unnumberedDutyArticle.key `unnumberedDuty) .enacted2020).toOption
   let dutyList ← field d `unnumberedDuty.items
   let dutyGroup ← dutyList.enumerationGroup.toOption
@@ -472,11 +473,11 @@ private def authorityGeometryChecked {db : Registry Edition} {key : ProvisionId}
     if id == ⟨"example.unlisted"⟩ then some id else none
   let absentFirst ← geometryResult "absentFirst" (firstItem.exercisesMatching unlisted)
   let absentSecond ← geometryResult "absentSecond" (secondItem.exercisesMatching unlisted)
-  let absent := enumerationDispositionFromPresence extentKind
+  let absent := CnLaw.Interpretation.EnumerationExtent.disposition extentKind
     (!(absentFirst ++ absentSecond).isEmpty)
   geometryGuard "guard 64" (absent == .observe &&
     absent.assess (fun _ => .undetermined) == .undetermined)
-  let listed := enumerationDispositionFromPresence extentKind (!allApprovals.isEmpty)
+  let listed := CnLaw.Interpretation.EnumerationExtent.disposition extentKind (!allApprovals.isEmpty)
   let within := listed.assess (fun _ => .undetermined)
   geometryGuard "guard 68" (within == .established)
   for exception in [FactStatus.established,.negated,.undetermined] do

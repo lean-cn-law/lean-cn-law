@@ -1,4 +1,5 @@
 import CnLaw.Kernel.Source.Basic
+import CnLaw.Kernel.Logic.FactStatus
 
 /-!
 # CnLaw.Kernel.Interpretation — 多解释语义建模、法源依据与跨模型稳健性内核
@@ -96,6 +97,25 @@ not itself establish membership in an unlisted case. -/
 inductive EnumerationExtent where
   | exhaustive | nonExhaustive
   deriving DecidableEq, Repr
+
+/-- Structural inclusion, structural exclusion, or an independent observation.
+This is not a logical connective or an affirmative legal permission. -/
+inductive EnumerationDisposition where
+  | listed | excluded | observe
+  deriving DecidableEq
+
+/-- One scope decision after the actual roster has been resolved. Neither
+numbering nor the number of members determines the extent. -/
+def EnumerationExtent.disposition (extent : EnumerationExtent) (listed : Bool) : EnumerationDisposition :=
+  if listed then .listed else if extent == .exhaustive then .excluded else .observe
+
+/-- An open unlisted case still needs its independently bound observation. -/
+def EnumerationDisposition.assess (d : EnumerationDisposition)
+    (observe : Unit → CnLaw.Organization.FactStatus) : CnLaw.Organization.FactStatus :=
+  match d with
+  | .listed => .established
+  | .excluded => .negated
+  | .observe => observe ()
 
 /-- The independently interpreted legal effect of an apposition. A
 syntactic apposition does not by itself identify two legal objects, exhaust

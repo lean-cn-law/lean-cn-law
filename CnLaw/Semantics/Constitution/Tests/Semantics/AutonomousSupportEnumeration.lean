@@ -37,6 +37,6 @@ private def other : ObjectId := ⟨"fixture.additionalSupportMeasure"⟩
     b.cursor.enumeration.toOption.isNone).getD false
 -- Abstract legacy residual request and concrete candidate use the same
 -- status algebra; closed scopes never gain a candidate through a fact.
-#guard (enumerationDispositionFromPresence .exhaustive false).assess (fun _ => .established) == .negated
-#guard (enumerationDispositionFromPresence .nonExhaustive false).assess (fun _ => .undetermined) == .undetermined
-#guard (enumerationDispositionFromPresence .nonExhaustive true).assess (fun _ => .negated) == .established
+#guard (CnLaw.Interpretation.EnumerationExtent.disposition .exhaustive false).assess (fun _ => .established) == .negated
+#guard (CnLaw.Interpretation.EnumerationExtent.disposition .nonExhaustive false).assess (fun _ => .undetermined) == .undetermined
+#guard (CnLaw.Interpretation.EnumerationExtent.disposition .nonExhaustive true).assess (fun _ => .negated) == .established

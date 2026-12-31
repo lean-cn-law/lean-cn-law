@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Entity.Objects
-import CnLaw.Kernel.Syntax.Tree.Static
+import CnLaw.Kernel.Syntax.Tree.Locations
 import CnLaw.Kernel.Temporal.Edition.Prepared
 
 /-! Operations consume typed facts supplied at a selected occurrence.
@@ -24,7 +24,7 @@ a fact. The input function is caller evidence, absent from the static tree. -/
 def Cursor.evaluateMembers (c : Cursor s) (fact : Cursor s → FactStatus) :
     Except Failure FactStatus := do
   let some op := c.node.row.group | throw .missingField
-  let some parts := c.coordination | throw .invalidTree
+  let parts ← c.enumerationGroup
   let first :: second :: rest := parts.members | throw .invalidTree
   return op.evaluate (fact first) ((second :: rest).map fact)
 
