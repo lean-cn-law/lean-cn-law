@@ -91,6 +91,7 @@ formalized_article article54
 end CnLaw.Semantics.Constitution.Motherland
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«054-Motherland»
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«040-CommunicationsProtection»
@@ -106,7 +107,7 @@ open CnLaw.Semantics.Constitution.Tests.Sources
 namespace CheckSelected54
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
 open Tests.InstitutionEvidence Motherland
-private def registry54 := (HistoricalCorpus.registryFor [GeneralPrinciple.article1,PrivateProperty.article13,NationalDefense.article29,CommunicationsProtection.article40,OverseasChinese.article50,Motherland.article54]).toOption
+private def registry54 := (HistoricalCorpus.registryFor [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,GeneralPrinciple.article1,PrivateProperty.article13,NationalDefense.article29,CommunicationsProtection.article40,OverseasChinese.article50,Motherland.article54]).toOption
 private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article54] article54).getD []
 #guard sentences.length == 6
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6

@@ -36,6 +36,7 @@ formalized_article article141
 end CnLaw.Semantics.Constitution.NationalSymbolsAndCapital
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Kernel.Syntax.Tree.Predication
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
@@ -48,7 +49,7 @@ open CnLaw CnLaw.Syntax.Static CnLaw.Objects CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.NationalSymbolsAndCapital
 open CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 
-private def db := registryFor [article1,article141,article142,article143]
+private def db := registryFor [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,article1,article141,article142,article143]
 private def chapterAt (e : Edition) : Option Bool := do
   let registry ← db.toOption
   let modern := e == .amended2018

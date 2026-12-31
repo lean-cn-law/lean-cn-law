@@ -269,6 +269,7 @@ formalized_article article41
 end CnLaw.Semantics.Constitution.CivicSupervision
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Semantics.Constitution.Tests.Semantics.ScopeEvidence
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.Tests.Sources.Geometry
@@ -331,7 +332,7 @@ private def response := CnLawNational.N.Constitution.S001.i_96.rules
 private def recovery := CnLawNational.N.Constitution.S001.i_97.rules
 private def independentWritten : List String :=
   [String.intercalate "，" (earlier.map (·.quote))] ++ response.map (·.quote) ++ recovery.map (·.quote)
-private def inputs41 := [GeneralPrinciple.article1,RuleOfLaw.article5,PrivateProperty.article13,PublicService.article27,PersonalityDignity.article38,article41]
+private def inputs41 := [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,GeneralPrinciple.article1,RuleOfLaw.article5,PrivateProperty.article13,PublicService.article27,PersonalityDignity.article38,article41]
 private def id41 (n : String) : ObjectId := ⟨"cn.constitution.art41." ++ n⟩
 private def state : ObjectId := ⟨"cn-prc"⟩
 private def citizen : ObjectId := ⟨"cn.constitution.citizen"⟩

@@ -167,6 +167,7 @@ formalized_article article29
 end CnLaw.Semantics.Constitution.NationalDefense
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«029-NationalDefense»
 import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
@@ -180,7 +181,7 @@ open CnLaw.Semantics.Constitution.Tests.Sources
 namespace CheckScope29
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
 open Tests.InstitutionEvidence NationalDefense
-private def registry29 := (HistoricalCorpus.registryFor [GeneralPrinciple.article1,GeneralPrinciple.article2,EthnicRelations.article4,RuleOfLaw.article5,NationalDefense.article29]).toOption
+private def registry29 := (HistoricalCorpus.registryFor [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,GeneralPrinciple.article1,GeneralPrinciple.article2,EthnicRelations.article4,RuleOfLaw.article5,NationalDefense.article29]).toOption
 private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article29] article29).getD []
 #guard sentences.length == 18
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6

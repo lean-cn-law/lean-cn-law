@@ -148,6 +148,7 @@ formalized_article article32
 end CnLaw.Semantics.Constitution.ForeignPersons
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Semantics.Constitution.Tests.Semantics.ScopeEvidence
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«032-ForeignPersons»
@@ -195,7 +196,7 @@ open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnL
 open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests.Sources
 open CnLaw.Semantics.Constitution.ForeignPersons
 open CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.RuleOfLaw
-private def articles32 := [article1,article5,article32]
+private def articles32 := [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,article1,article5,article32]
 private def sites32 := (HistoricalCorpus.checkedSites articles32 article32).getD []
 #guard sites32.length == 12
 #guard (sites32.map (·.source.provision.edition)).eraseDups.length == 6

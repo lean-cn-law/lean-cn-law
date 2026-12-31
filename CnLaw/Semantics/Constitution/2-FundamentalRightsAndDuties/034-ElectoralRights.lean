@@ -154,6 +154,7 @@ formalized_article article34
 end CnLaw.Semantics.Constitution.ElectoralRights
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivateProperty»
@@ -166,7 +167,7 @@ open CnLaw.Semantics.Constitution.Tests.Sources
 namespace StaticElectoral34
 open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Quantitative
 open CnLaw.Semantics.Constitution GeneralPrinciple RuleOfLaw PrivateProperty CitizenshipAndRights ElectoralRights
-private def inputs := [article1,article5,article13,article33,article34]
+private def inputs := [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,article1,article5,article13,article33,article34]
 private def id34 (n : String) : ObjectId := ⟨"cn.constitution.art34." ++ n⟩
 private def state : ObjectId := ⟨"cn-prc"⟩
 private def citizen : ObjectId := ⟨"cn.constitution.citizen"⟩

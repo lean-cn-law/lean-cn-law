@@ -341,6 +341,8 @@ formalized_article article14
 end CnLaw.Semantics.Constitution.EconomicDevelopment
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
+import CnLaw.Semantics.Constitution.«0-Preamble».«006-SocialistTransformation»
 import CnLaw.Kernel.Syntax.Tree.Relation
 import CnLaw.Kernel.Syntax.Tree.Qualification
 import CnLaw.Kernel.Syntax.Tree.Attachments
@@ -357,7 +359,7 @@ open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static CnL
 open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.EconomicDevelopment
 open CnLaw.Semantics.Constitution.Tests.Sources
 
-private def inputs := [GeneralPrinciple.article1, GeneralPrinciple.article2,
+private def inputs := [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,CnLaw.Semantics.Constitution.Preamble.Paragraph06.preamble,GeneralPrinciple.article1, GeneralPrinciple.article2,
   EthnicRelations.article4, EconomicSystem.article6, article14]
 private def database := HistoricalCorpus.registryFor inputs
 private def id14 (suffix : String) : ObjectId := ⟨"cn.constitution.art14." ++ suffix⟩

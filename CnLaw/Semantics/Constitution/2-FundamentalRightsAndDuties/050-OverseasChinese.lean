@@ -77,6 +77,7 @@ formalized_article article50
 end CnLaw.Semantics.Constitution.OverseasChinese
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«050-OverseasChinese»
 import CnLawNational.N.Constitution.S001.Part001
@@ -88,7 +89,7 @@ open CnLaw.Semantics.Constitution.Tests.Sources
 namespace CheckSelected50
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
 open Tests.InstitutionEvidence OverseasChinese
-private def registry50 := (HistoricalCorpus.registryFor [GeneralPrinciple.article1,OverseasChinese.article50]).toOption
+private def registry50 := (HistoricalCorpus.registryFor [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,GeneralPrinciple.article1,OverseasChinese.article50]).toOption
 private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article50] article50).getD []
 #guard sentences.length == 6
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6

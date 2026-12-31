@@ -53,6 +53,7 @@ formalized_article article57
 end CnLaw.Semantics.Constitution.CongressStatus
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
 import CnLawNational.N.Constitution.S001.Part001
@@ -66,7 +67,7 @@ namespace CheckOrg57
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
 open Tests.InstitutionEvidence CongressStatus
 
-private def registry57 := (HistoricalCorpus.registryFor [GeneralPrinciple.article1,GeneralPrinciple.article2,CongressStatus.article57]).toOption
+private def registry57 := (HistoricalCorpus.registryFor [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,GeneralPrinciple.article1,GeneralPrinciple.article2,CongressStatus.article57]).toOption
 private def npc57 : ObjectId := ⟨"cn-npc"⟩
 private def committee57 : ObjectId := ⟨"cn-npcsc"⟩
 private def exported57 (e : Edition) : Option ObjectRef := do

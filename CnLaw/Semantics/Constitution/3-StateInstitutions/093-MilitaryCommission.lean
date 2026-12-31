@@ -110,6 +110,7 @@ formalized_article article93
 end CnLaw.Semantics.Constitution.MilitaryCommission
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Semantics.Constitution.Tests.Semantics.TenureEvidence
 import CnLawNational.N.Constitution.S001.Part002
 import CnLaw.Kernel.Syntax.Tree.Predication
@@ -146,7 +147,7 @@ private def chair93 : ObjectId := ⟨"cn.office.militaryChair"⟩
 private def vice93 : ObjectId := ⟨"cn.office.militaryViceChair"⟩
 private def member93 : ObjectId := ⟨"cn.office.militaryCommissioner"⟩
 
-private def articles := [GeneralPrinciple.article1,GeneralPrinciple.article2,RuleOfLaw.article5,
+private def articles := [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,GeneralPrinciple.article1,GeneralPrinciple.article2,RuleOfLaw.article5,
   CongressTerm.article60,StateInstitution.article62,article93]
 #guard Tests.TenureEvidence.check articles article93 cmc93 `duration.commissionTerm
 

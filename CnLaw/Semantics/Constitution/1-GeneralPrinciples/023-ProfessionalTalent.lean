@@ -107,6 +107,8 @@ formalized_article article23
 end CnLaw.Semantics.Constitution.ProfessionalTalent
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
+import CnLaw.Semantics.Constitution.«0-Preamble».«006-SocialistTransformation»
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«023-ProfessionalTalent»
 import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
@@ -118,7 +120,7 @@ open CnLaw.Semantics.Constitution.Tests.Sources
 namespace CheckSelected23
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
 open Tests.InstitutionEvidence ProfessionalTalent
-private def registry23 := (HistoricalCorpus.registryFor [GeneralPrinciple.article1,EthnicRelations.article4,ProfessionalTalent.article23]).toOption
+private def registry23 := (HistoricalCorpus.registryFor [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,CnLaw.Semantics.Constitution.Preamble.Paragraph06.preamble,GeneralPrinciple.article1,EthnicRelations.article4,ProfessionalTalent.article23]).toOption
 private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article23] article23).getD []
 #guard sentences.length == 6
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6

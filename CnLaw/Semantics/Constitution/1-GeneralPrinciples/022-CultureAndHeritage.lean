@@ -182,6 +182,8 @@ formalized_article article22
 end CnLaw.Semantics.Constitution.CultureAndHeritage
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
+import CnLaw.Semantics.Constitution.«0-Preamble».«006-SocialistTransformation»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«022-CultureAndHeritage»
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Tree.Qualification
@@ -195,7 +197,7 @@ open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnL
 open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests.Sources
 open CnLaw.Semantics.Constitution.CultureAndHeritage
 open CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Semantics.Constitution.EthnicRelations
-private def articles22 := [article1,article2,article4,article22]
+private def articles22 := [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,CnLaw.Semantics.Constitution.Preamble.Paragraph06.preamble,article1,article2,article4,article22]
 private def sites22 := (HistoricalCorpus.checkedSites articles22 article22).getD []
 #guard sites22.length == 12
 #guard (sites22.map (·.source.provision.edition)).eraseDups.length == 6

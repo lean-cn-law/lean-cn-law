@@ -213,6 +213,7 @@ formalized_article article37
 end CnLaw.Semantics.Constitution.PersonalFreedom
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«033-CitizenshipAndRights»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivateProperty»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
@@ -395,7 +396,7 @@ private def procedureCases (e : Edition) : Option Bool := do
 #print axioms CnLaw.Syntax.Static.Procedure.active
 
 private def citizenshipLinks (e : Edition) : Option Bool := do
-  let db ← (HistoricalCorpus.registryFor [article1,article3,article13,article33,article37]).toOption
+  let db ← (HistoricalCorpus.registryFor [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,article1,article3,article13,article33,article37]).toOption
   let source ← (db.atEdition (article33.key `defineCitizenship) e).toOption
   let kind ← (query source `defineCitizenship.definitionKind).toOption
   let country := (← (query source `defineCitizenship.citizenshipState).toOption).cursor
@@ -457,7 +458,7 @@ private theorem compiled37 (a b c d : FactStatus) :
   of_decide_eq_true (each37_true (each37_true (each37_true (each37_true verified37 a) b) c) d)
 
 private def citizenPlan : Option (CompiledCondition Facts) := do
-  let db ← (HistoricalCorpus.registryFor [article1,article13,article33]).toOption
+  let db ← (HistoricalCorpus.registryFor [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,article1,article13,article33]).toOption
   let s ← (db.atEdition (article33.key `defineCitizenship) .amended2018).toOption
   let root ← (query s `defineCitizenship).toOption
   let kind ← (query s `defineCitizenship.definitionKind).toOption
@@ -523,7 +524,7 @@ private abbrev Observation37 := CnLaw.Objects.RelationClaims.DatedClaim Nat CnLa
 private def linked (e : Edition) : Option Bool := do
   let person37 : ObjectId := ⟨"case.person"⟩
   let event37 : ObjectId := ⟨"case.arrest"⟩
-  let db ← (HistoricalCorpus.registryFor [article1,article3,article13,article33,article37]).toOption
+  let db ← (HistoricalCorpus.registryFor [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,article1,article3,article13,article33,article37]).toOption
   let first ← (db.atEdition (article37.key `personalFreedomInviolable) e).toOption
   let second ← (db.atEdition (article37.key `arrestProtection) e).toOption
   let h ← (query first `personalFreedomInviolable).toOption
@@ -611,7 +612,7 @@ private def linked (e : Edition) : Option Bool := do
   let some [value] := row.row.value | none
   let changed := {row with row := {row.row with value := some [{value with meaning := some (.modality .power)}]}}
   let alt := {article37 with sentences := article37.sentences.set 0 {sentence with rows := sentence.rows.set p.modal.id changed}}
-  let other ← (HistoricalCorpus.registryFor [article1,article3,article13,article33,alt]).toOption
+  let other ← (HistoricalCorpus.registryFor [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,article1,article3,article13,article33,alt]).toOption
   let synthetic ← (other.atEdition (alt.key `personalFreedomInviolable) e).toOption
   guard (!validate first first.record.site synthetic.record.tree.rows)
   let root ← (query synthetic `personalFreedomInviolable).toOption
@@ -634,7 +635,7 @@ open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static CnL
 private def statuses : List FactStatus := [.established,.negated,.undetermined]
 
 private def conduct (e : Edition) : Option Bool := do
-  let db ← (HistoricalCorpus.registryFor [article1,article3,article13,article33,article37]).toOption
+  let db ← (HistoricalCorpus.registryFor [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,article1,article3,article13,article33,article37]).toOption
   let source ← (db.atEdition (article37.key `prohibitDetentionAndSearch) e).toOption
   let lib ← (query source `prohibitDetentionAndSearch.libertyScopeTest).toOption
   let body ← (query source `prohibitDetentionAndSearch.searchScope).toOption

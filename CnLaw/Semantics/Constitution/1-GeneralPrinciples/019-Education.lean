@@ -338,6 +338,8 @@ formalized_article article19
 end CnLaw.Semantics.Constitution.Education
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
+import CnLaw.Semantics.Constitution.«0-Preamble».«006-SocialistTransformation»
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Tree.Qualification
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
@@ -359,7 +361,7 @@ private def state : ObjectId := ⟨"cn-prc"⟩
 private def id19 (s : String) : ObjectId := ⟨"cn.constitution.art19." ++ s⟩
 private def id21 (s : String) : ObjectId := ⟨"cn.constitution.art21." ++ s⟩
 private def subjectPeople : ObjectId := ⟨"cn.constitution.people"⟩
-private def inputs := [article1,article2,article4,article6,article8,article17,article19]
+private def inputs := [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,CnLaw.Semantics.Constitution.Preamble.Paragraph06.preamble,article1,article2,article4,article6,article8,article17,article19]
 private def selectedRows (article : Article Edition Label Bindings) (e : Edition) (owner : Lean.Name)
     (actions : List Lean.Name) : Option (List (NKind × ObjectId × ObjectId × List ObjectId)) := do
   let db ← (HistoricalCorpus.registryFor inputs).toOption

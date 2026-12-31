@@ -101,6 +101,7 @@ formalized_article article55
 end CnLaw.Semantics.Constitution.DefenseAndService
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Kernel.Syntax.Tree.Qualification
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
@@ -122,7 +123,7 @@ private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalC
 private def national55 := CnLawNational.N.Constitution.S001.i_122.rules ++
   CnLawNational.N.Constitution.S001.i_123.rules
 #guard (sentences.map (·.source.quotation)).eraseDups == national55.map (·.quote)
-private def registry55 := (HistoricalCorpus.registryFor [GeneralPrinciple.article1, RuleOfLaw.article5,
+private def registry55 := (HistoricalCorpus.registryFor [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,GeneralPrinciple.article1, RuleOfLaw.article5,
   PrivateProperty.article13, NationalDefense.article29, Motherland.article54, article55]).toOption
 private def event55 : ObjectId := ⟨"event"⟩
 private def person55 : ObjectId := ⟨"person"⟩

@@ -82,6 +82,7 @@ end CnLaw.Semantics.Constitution.PersonalityDignity
 
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivateProperty»
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«033-CitizenshipAndRights»
@@ -102,7 +103,7 @@ open CnLaw.Syntax.Static
 open CnLaw.Semantics.Constitution
 
 private def rightDb38 := HistoricalCorpus.registryFor
-  [GeneralPrinciple.article1,PrivateProperty.article13,CitizenshipAndRights.article33,article38]
+  [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,GeneralPrinciple.article1,PrivateProperty.article13,CitizenshipAndRights.article33,article38]
 
 private def rightReport38 (e : Edition) (day : Nat) (event who : ObjectId)
     (scope member infringement : FactStatus) : Option ProtectionReport := do

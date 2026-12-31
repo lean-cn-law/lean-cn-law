@@ -169,6 +169,7 @@ formalized_article article40
 end CnLaw.Semantics.Constitution.CommunicationsProtection
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Semantics.Constitution.Tests.Sources.Geometry
 import CnLaw.Kernel.Syntax.Tree.Qualification
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
@@ -208,7 +209,7 @@ private structure CommunicationKey (Time : Type) where
   communication : ObjectId
   deriving DecidableEq
 
-private def inputs40 := [GeneralPrinciple.article1,GeneralPrinciple.article3,RuleOfLaw.article5,PrivateProperty.article13,PublicOrder.article28,PersonalFreedom.article37,article40]
+private def inputs40 := [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,GeneralPrinciple.article1,GeneralPrinciple.article3,RuleOfLaw.article5,PrivateProperty.article13,PublicOrder.article28,PersonalFreedom.article37,article40]
 private def id40 (n : String) : ObjectId := ⟨"cn.constitution.art40." ++ n⟩
 private def country : ObjectId := ⟨"cn-prc"⟩
 private def citizen : ObjectId := ⟨"cn.constitution.citizen"⟩

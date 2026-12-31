@@ -142,6 +142,8 @@ formalized_article article28
 end CnLaw.Semantics.Constitution.PublicOrder
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.«0-Preamble».«006-SocialistTransformation»
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Semantics.Constitution.Tests.Semantics.ScopeEvidence
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
@@ -159,7 +161,7 @@ open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnL
 open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests.Sources
 open CnLaw.Semantics.Constitution.Tests
 open CnLaw.Semantics.Constitution.PublicOrder
-private def articles28 := [GeneralPrinciple.article1,EthnicRelations.article4,EconomicSystem.article6,article28,CommunicationsProtection.article40]
+private def articles28 := [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,CnLaw.Semantics.Constitution.Preamble.Paragraph06.preamble,GeneralPrinciple.article1,EthnicRelations.article4,EconomicSystem.article6,article28,CommunicationsProtection.article40]
 private def sites28 := (HistoricalCorpus.checkedSites articles28 article28).getD []
 #guard sites28.length == 6
 #guard (sites28.map (·.source.provision.edition)).eraseDups.length == 6

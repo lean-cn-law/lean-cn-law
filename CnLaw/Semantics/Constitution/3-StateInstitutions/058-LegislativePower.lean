@@ -35,6 +35,7 @@ formalized_article article58
 end CnLaw.Semantics.Constitution.LegislativePower
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«058-LegislativePower»
 import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
@@ -50,7 +51,7 @@ namespace CheckOrg58
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
 open Tests.InstitutionEvidence LegislativePower
 
-private def registry58 := (HistoricalCorpus.registryFor [GeneralPrinciple.article1,GeneralPrinciple.article2,CongressStatus.article57,LegislativePower.article58]).toOption
+private def registry58 := (HistoricalCorpus.registryFor [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,GeneralPrinciple.article1,GeneralPrinciple.article2,CongressStatus.article57,LegislativePower.article58]).toOption
 open CnLaw.Semantics.OrganizationAuthority
 private def rows58 := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites
     [article58] article58).getD []
