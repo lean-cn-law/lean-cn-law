@@ -1964,6 +1964,49 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
                     with self.subTest(source=source), self.assertRaisesRegex(ValueError, "invalid corpus"):
                         render_argument({"text": source}, out)
 
+    def test_discovery_timing_preserves_generated_driver_arguments_and_failure(self):
+        import re
+        import subprocess
+        from verification import norm_verify_generation as generator
+        modules = ("CnLaw.Semantics.Example", "CnLaw.Semantics.Other")
+        readers = ("Example.reader",)
+        rows = '{"module":"Fixture","declaration":"Fixture.model","kind":"value"}\n'
+        calls = []
+        def run(argv, **kwargs):
+            calls.append((argv, kwargs))
+            if argv[1] == "build":
+                return subprocess.CompletedProcess(argv, 0)
+            driver = pathlib.Path(argv[-1]).read_text(encoding="utf8")
+            self.assertTrue(driver.startswith("import CnLaw.Semantics.Example\nimport CnLaw.Semantics.Other\n"))
+            self.assertIn("discoverCheckedReader `Example.reader", driver)
+            self.assertIn("discoverNormVerify", driver)
+            target = re.search(r'IO.FS.Handle.mk ("(?:[^"\\]|\\.)*") .write', driver)
+            self.assertIsNotNone(target)
+            pathlib.Path(json.loads(target.group(1))).write_text(rows, encoding="utf8")
+            return subprocess.CompletedProcess(argv, 7 if failed else 0,
+                                               "original stdout", "original stderr")
+        for failed in (False, True):
+            calls.clear()
+            with patch.object(generator.subprocess, "run", side_effect=run), \
+                    contextlib.redirect_stdout(io.StringIO()) as out, \
+                    contextlib.redirect_stderr(io.StringIO()):
+                if failed:
+                    with self.assertRaisesRegex(ValueError, r"NormVerify discovery failed \(7\): original stdout original stderr") as error:
+                        generator.scan_compiled_bindings(modules, readers)
+                    self.assertIn("Last completed discovery anchors (not accepted evidence)", str(error.exception))
+                else:
+                    self.assertEqual(generator.scan_compiled_bindings(modules, readers), rows)
+            self.assertEqual(calls[0], (["lake", "build", "CnLawNormVerify.Discovery", *modules],
+                                        {"cwd": generator.ROOT, "check": True}))
+            self.assertEqual(calls[1][0][:3], ["lake", "env", "lean"])
+            self.assertEqual(calls[1][1], {"cwd": generator.ROOT, "text": True,
+                                          "capture_output": True, "encoding": "utf-8"})
+            events = [json.loads(line.removeprefix("NormVerify timing ")) for line in out.getvalue().splitlines()
+                      if line.startswith("NormVerify timing ")]
+            self.assertEqual([(e["phase"], e["event"], e["count"]) for e in events], [
+                ("discovery-model-lake-build","start",3), ("discovery-model-lake-build","end",3),
+                ("discovery-captured-driver","start",2), ("discovery-captured-driver","end",2)])
+
     def test_discovery_failure_context_is_bounded_and_does_not_credit_partial_rows(self):
         from verification.norm_verify_generation import _discovery_failure_context
         with tempfile.TemporaryDirectory() as root:

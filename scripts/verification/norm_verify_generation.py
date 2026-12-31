@@ -595,9 +595,11 @@ def scan_compiled_bindings(model_modules: tuple[str, ...], readers: tuple[str, .
     emit = "".join(f"  out.putStrLn (← discoverCheckedReader `{name}).compress\n"
                    for name in readers)
     from verification.check_semantics_conformance import module_build_batches
+    from verification.verify_norm_verify_audit import timed_command
 
-    for build_batch in module_build_batches(list(model_modules)) or [()]:
-        subprocess.run(["lake", "build", "CnLawNormVerify.Discovery", *build_batch], cwd=ROOT, check=True)
+    for ordinal, build_batch in enumerate(module_build_batches(list(model_modules)) or [()], 1):
+        timed_command("discovery-model-lake-build", len(build_batch) + 1, ordinal, subprocess.run,
+                      ["lake", "build", "CnLawNormVerify.Discovery", *build_batch], cwd=ROOT, check=True)
     # Avoid formatting the entire JSONL stream as a single Lean diagnostic.
     # Keep #eval (MetaM uses the imported environment) and its failure status.
     with tempfile.TemporaryDirectory() as tmp:
@@ -612,8 +614,9 @@ set_option maxHeartbeats 4000000 in
 {emit}  out.flush
 """
         driver.write_text("".join(f"import {m}\n" for m in model_modules) + scanner, encoding="utf-8")
-        result = subprocess.run(["lake", "env", "lean", str(driver)], cwd=ROOT, text=True,
-                                capture_output=True, encoding="utf-8")
+        result = timed_command("discovery-captured-driver", len(model_modules), 1, subprocess.run,
+                               ["lake", "env", "lean", str(driver)], cwd=ROOT, text=True,
+                               capture_output=True, encoding="utf-8")
         if result.returncode:
             anchors = _discovery_failure_context(output)
             context = f"\nLast completed discovery anchors (not accepted evidence): {json.dumps(anchors, ensure_ascii=False)}" if anchors else ""
@@ -710,11 +713,13 @@ def discover_bindings(registrations: dict, all_models: bool = False,
                if model_modules else [[]])
     records: list[dict] = []
     seen_modules: set[str] = set()
+    from verification.verify_norm_verify_audit import timed_command
     for index, batch in enumerate(batches):
         batch_modules: set[str] = set()
         # Parse a fresh copy for each caller, even if both gates read the same imports.
         imports = tuple(dict.fromkeys([*batch, *adapters])) if index == 0 else tuple(batch)
-        stream = scan(imports, tuple(expected)) if index == 0 and expected else scan(imports)
+        args = (imports, tuple(expected)) if index == 0 and expected else (imports,)
+        stream = timed_command("discovery-scan-batch", len(imports), index + 1, scan, *args)
         for line in io.StringIO(stream):
 
             if not line.strip():
@@ -2121,7 +2126,10 @@ def render(registrations: dict, bindings: list[dict] | None = None, *,
            source_root: Path | None = None) -> dict[Path, str]:
     registrations = with_validity_snapshots(registrations)
     sources = registered_sources(registrations)
-    bindings = discover_bindings(registrations) if bindings is None else bindings
+    if bindings is None:
+        from verification.verify_norm_verify_audit import timed_command
+        bindings = timed_command("render-discover-bindings", len(sources), 1,
+                                 discover_bindings, registrations)
     discovered = resolve_discovered(bindings, sources, registrations)
     mapped_by_owner = {}
     for row in text_mapping_inventory(bindings, **ordered_source_positions(bindings, sources)):
@@ -4012,7 +4020,8 @@ def build_temporary(registrations: dict, targets: list[str]) -> None:
     cache.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="norm-check-", dir=cache) as directory:
         work = Path(directory)
-        outputs = render(registrations, source_root=work)
+        outputs = timed_command("temporary-overlay-render", len(targets), 1,
+                                render, registrations, source_root=work)
         modules = {module_name_for_path(p.relative_to(root)): p for p in outputs}
         if not targets or any(t not in modules and
                               not (is_layer_module(t) and valid_module_name(t))
