@@ -35,17 +35,69 @@ class HistoryQualificationTests(unittest.TestCase):
         self.assertIn("wholeCorpusEditions={complete} failed={failed}", rendered)
         self.assertIn('if failed != 0 then throw (IO.userError "incomplete history audit")', rendered)
 
+    def test_actual_compiler_phase_has_no_prewarmed_article_and_preserves_all_checks(self):
+        import tempfile
+        from verification import history_qualification as runner
+        from verification.partition_trial import allowed
+        authors = ["CnLaw.Semantics.Example.One", "CnLaw.Semantics.Example.Two"]
+        support = list(audit.HISTORY_SUPPORT)
+        dep = "CnLaw.Kernel.Example"
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            paths = [runner.source_path_for_module(m).as_posix() for m in [*authors, dep]]
+            for path in paths:
+                src = root / path
+                src.parent.mkdir(parents=True, exist_ok=True)
+                src.write_text("-- actual synthetic source\n")
+            artifact = root / ".lake/build" / sorted(allowed(authors[0]))[0]
+            def prewarm(*args, **kwargs):
+                if kwargs.get("label") == "history-author-dependencies" and not kwargs.get("stock"):
+                    artifact.parent.mkdir(parents=True, exist_ok=True)
+                    artifact.write_bytes(b"unexpected warm actual author")
+            with patch.object(runner.subprocess, "check_output", return_value="\0".join(paths)), \
+                 patch.object(runner, "header_imports", return_value=[{dep}, {dep, authors[0]}]) as header, \
+                 patch.object(runner, "package_targets", return_value=[]), \
+                 patch.object(runner, "build") as build, \
+                 patch.object(runner, "project_rows", return_value={"dummy": root / paths[0]}) as rows:
+                artifact.parent.mkdir(parents=True, exist_ok=True)
+                artifact.write_bytes(b"warm artifact")
+                with self.assertRaisesRegex(ValueError, "already built"):
+                    runner.measure_history_compilation([*authors, *support], root=root)
+                build.assert_not_called()
+                artifact.unlink()
+                build.side_effect = prewarm
+                with self.assertRaisesRegex(ValueError, "already built"):
+                    runner.measure_history_compilation([*authors, *support], root=root)
+                self.assertEqual([c.args[0] for c in build.call_args_list], [[dep], [dep]])
+                artifact.unlink()
+                build.reset_mock()
+                build.side_effect = None
+                receipt = runner.measure_history_compilation([*authors, *support], root=root)
+                self.assertEqual(receipt["authors"], 2)
+                self.assertEqual(receipt["dependency_targets"], [dep])
+                self.assertEqual([c.args[0] for c in build.call_args_list],
+                                 [[dep], [dep], authors, authors, support, [*authors, *support]])
+                self.assertEqual([c.kwargs.get("stock", False) for c in build.call_args_list],
+                                 [False, True, False, True, False, True])
+                rows.assert_called_once_with(authors)
+                header.assert_called_with(root, paths[:2])
+                build.reset_mock()
+                build.side_effect = RuntimeError("real build error")
+                with self.assertRaisesRegex(RuntimeError, "real build error"):
+                    runner.measure_history_compilation([*authors, *support], root=root)
+                build.assert_called_once()
+
     def test_exact_official_dispatch_and_dirty_source_gate(self):
         from verification import history_qualification as runner
         sha = "a" * 40
         good = {"GITHUB_REPOSITORY": "lean-cn-law/lean-cn-law", "GITHUB_EVENT_NAME": "workflow_dispatch",
                 "GITHUB_SHA": sha, "APPROVED_HISTORY_SHA": sha}
         with patch.dict(os.environ, good, clear=True), \
-             patch.object(runner.subprocess, "check_output", side_effect=[sha + "\n", ""]), \
+             patch.object(runner.subprocess, "check_output", side_effect=[sha + "\n", "", sha + "\n", ""]), \
              patch.object(runner.subprocess, "run") as generate, \
              patch.object(runner, "resolve_packages") as packages, \
              patch.object(runner, "build_targets", return_value=["CnLaw.Semantics.Constitution.Example"]) as targets, \
-             patch.object(runner, "build") as build, \
+             patch.object(runner, "measure_history_compilation") as measured, \
              patch.object(runner, "verify_constitution_history") as audit_history, \
              patch.object(runner, "registered_audits", return_value=["registered fixture"]) as registered, \
              patch.object(runner, "run_audits") as audit_runner:
@@ -53,8 +105,7 @@ class HistoryQualificationTests(unittest.TestCase):
             generate.assert_called_once()
             packages.assert_called_once()
             targets.assert_called_once()
-            self.assertEqual(build.call_count, 2)
-            self.assertTrue(build.call_args.kwargs["stock"])
+            measured.assert_called_once_with(["CnLaw.Semantics.Constitution.Example"], root=runner.ROOT)
             audit_history.assert_called_once()
             registered.assert_called_once_with("supervisory-source-geometry", root=runner.ROOT)
             audit_runner.assert_called_once_with(["registered fixture"], root=runner.ROOT)
