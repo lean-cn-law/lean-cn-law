@@ -105,7 +105,8 @@ private def checks : Option Bool := do
     -- internal spelling is not an independently represented restriction.
     let x ← (a.term `atomic.organizationTerm).toOption
     let y ← (b.term `atomic.organizationTerm).toOption
-    guard (x.origin.objectId.toOption == some ⟨"un"⟩ && y.origin.objectId.toOption == some ⟨"un"⟩ &&
+    guard (x.origin.objectId.toOption == some (⟨"un"⟩ : ObjectId) &&
+      y.origin.objectId.toOption == some (⟨"un"⟩ : ObjectId) &&
       regressions a b == some [])
     let a ← (old.atEdition (prior.key `modifier) e).toOption
     let wrong ← (new.atEdition (candidate.key `otherAddress) e).toOption

@@ -1272,7 +1272,7 @@ private def check (e : Edition) : Bool := (show Option Bool from do
     let facts := [(first,FactStatus.established),(second,.established),(q1,x),(q2,y),(conduct,.established)]
     first.read facts == .established && second.read facts == .established &&
     q1.read facts == x && q2.read facts == y &&
-    recipient.observationStatus 0 .established facts == .ok .established &&
+    (recipient.observationStatus 0 .established facts).toOption == some .established &&
     (first.qualifiedParticipationReport .established actor facts).any (fun a => a.applicability == .established && a.observed == x) &&
     (second.qualifiedParticipationReport .established actor facts).any (fun a => a.applicability == .established && a.observed == y) &&
     (first.qualifiedParticipationReport .established ⟨"wrong"⟩ facts).any

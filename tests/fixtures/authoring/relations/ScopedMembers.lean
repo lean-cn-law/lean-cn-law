@@ -448,7 +448,7 @@ private def modalItem (n : Nat) (branch : ClauseTree CnLaw.LegalModel.ReviewType
 -- list of action identities. Only this test fixture constructs the selection.
 private def modalSelection (tree : ClauseTree CnLaw.LegalModel.ReviewTypeBinding)
     (wrong : Bool := false) : Option (NumberedSource SourcePayloadBinding) := do
-  let items ← tree.numberedItemsAt? ⟨[1]⟩
+  let some items := tree.numberedItemsAt? ⟨[1]⟩ | none
   return ⟨some ⟨[1]⟩, items.map fun (_, label, item) => (label,
     item.fold (β := RoseTree (SelectedNode SourcePayloadBinding)) fun node children =>
       let binding := node.cat.payloads.head?
