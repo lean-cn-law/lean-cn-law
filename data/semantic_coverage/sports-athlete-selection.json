@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_04_025",
+    "article": "49",
+    "module": "CnLaw.Semantics.Administrative.Sports.AthleteSelection",
+    "theorem": "CnLaw.Semantics.Administrative.Sports.AthleteSelection.art49_athlete_selection_iff"
+  }
+]
