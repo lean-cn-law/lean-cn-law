@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_04_072",
+    "article": "32",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.LibertyRestrictionNotice",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.LibertyRestrictionNotice.art32_liberty_restriction_notice_iff"
+  }
+]
