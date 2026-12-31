@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_04_027",
+    "article": "1",
+    "module": "CnLaw.Semantics.Administrative.LawyersAndNotarization.LawyerPurpose",
+    "theorem": "CnLaw.Semantics.Administrative.LawyersAndNotarization.LawyerPurpose.art1_lawyer_purpose_iff"
+  }
+]
