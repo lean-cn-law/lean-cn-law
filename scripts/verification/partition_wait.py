@@ -2,7 +2,42 @@
 import json,os,re,subprocess as sp,sys,time
 from pathlib import Path
 PHASES=('producer','left','right')
-PAT=re.compile(r'(?m)^.*?\bPARTITION_PACKET (producer|left|right) ([0-9]+) ([a-f0-9]{64})\s*$')
+def receipt_pattern(tag, phases):
+    # Only the actual uncoloured GitHub timestamped output line can carry
+    # a receipt. Commands echoed by the runner, escape/control prefixes
+    # and arbitrary text preceding the marker are not receipt lines.
+    return re.compile(r"(?m)^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z "
+                      + re.escape(tag) + r" (" + phases + r") ([0-9]+) ([a-f0-9]{64})[ \t\r]*$")
+
+PAT=receipt_pattern("PARTITION_PACKET", "producer|left|right")
+
+
+class JobLogNotReady(RuntimeError):
+    """Only the official job log endpoint may still be publishing."""
+
+
+def read_job_log(api, job_id, *, attempts=3):
+    if not str(job_id).isdigit():
+        raise ValueError("invalid official job ID")
+    args=["gh","api",f"{api}/jobs/{job_id}/logs"]
+    raw=False
+    for attempt in range(attempts):
+        result=sp.run(args+(["--allow-escape-sequences"] if raw else []),
+                      stdout=sp.PIPE,stderr=sp.PIPE,timeout=60)
+        # Recent gh refuses raw terminal escapes even when stdout is captured.
+        # Retry only that exact diagnostic, only for logs, never display bytes.
+        if not raw and result.returncode and b"response contains terminal escape sequences" in result.stderr:
+            raw=True
+            result=sp.run(args+["--allow-escape-sequences"],stdout=sp.PIPE,
+                          stderr=sp.PIPE,timeout=60)
+        if result.returncode==0:
+            return result.stdout.decode("utf8","replace")
+        if b"(HTTP 404)" not in result.stderr:
+            raise RuntimeError("official job log retrieval failed")
+        if attempt+1<attempts:
+            time.sleep(5)
+    raise JobLogNotReady("official completed-job log is not yet available")
+
 def collect(jobs,logs,run,head):
     return collect_named(jobs,logs,run,head,{phase:f'Real law partition build ({phase})' for phase in PHASES},PAT)
 
@@ -38,12 +73,17 @@ def main():
     def get(path):
         return sp.check_output(['gh','api',api+'/'+path],timeout=60).decode('utf8','replace')
     deadline=time.monotonic()+35*60
+    log_deadline=None
     while True:
         data=json.loads(get(f'runs/{run}/attempts/{attempt}/jobs?per_page=100'))
         # Never silently omit a job on truncated pagination.
         if data['total_count']!=len(data['jobs']):raise ValueError('incomplete job inventory')
-        try:ready=collect(data['jobs'],lambda id:get(f'jobs/{id}/logs'),run,e['GITHUB_SHA'])
-        except sp.CalledProcessError:ready=None # log endpoint may still be publishing
+        try:ready=collect(data['jobs'],lambda id:read_job_log(api,id),run,e['GITHUB_SHA'])
+        except JobLogNotReady:
+            ready=None
+            if log_deadline is None:log_deadline=time.monotonic()+60
+            if time.monotonic()>log_deadline:
+                raise TimeoutError("completed partition log unavailable; ordinary full Lake fallback")
         if ready is not None:break
         if time.monotonic()>deadline:raise TimeoutError('partition receipts not available; ordinary full Lake fallback')
         print('Waiting only for reviewed current-run partition build receipts',flush=True);time.sleep(15)

@@ -65,6 +65,45 @@ class PartitionTests(unittest.TestCase):
    with self.assertRaises(ValueError):wait.collect(wrong_jobs,wrong_log,'3','commit')
   jobs[0]['status']='in_progress'
   self.assertIsNone(wait.collect(jobs,log,'3','commit'))
+ def test_captured_raw_log_retry_is_narrow_and_never_displays_bytes(self):
+  import subprocess,io
+  from contextlib import redirect_stdout, redirect_stderr
+  prefix="repos/lean-cn-law/lean-cn-law/actions"
+  argv=["gh","api",prefix+"/jobs/123/logs"]
+  denied=subprocess.CompletedProcess(argv,1,b"",b"the response contains terminal escape sequences; pass --allow-escape-sequences to output it anyway")
+  raw=b"\x1b[31munsafe terminal stream\x1b[0m\n2026-12-31T12:00:01.000Z PARTITION_PACKET left 123 "+b"a"*64+b"\n"
+  okay=subprocess.CompletedProcess(argv,0,raw,b"")
+  out,err=io.StringIO(),io.StringIO()
+  with redirect_stdout(out),redirect_stderr(err),patch.object(wait.sp,"run",side_effect=[denied,okay]) as run:
+   self.assertEqual(wait.read_job_log(prefix,123),raw.decode())
+   self.assertEqual([c.args[0] for c in run.call_args_list],[argv,argv+["--allow-escape-sequences"]])
+   self.assertTrue(all(c.kwargs["stdout"]==subprocess.PIPE and c.kwargs["stderr"]==subprocess.PIPE for c in run.call_args_list))
+  self.assertEqual(out.getvalue()+err.getvalue(),"")
+  with patch.object(wait.sp,"run",return_value=okay) as run:
+   wait.read_job_log(prefix,123)
+   run.assert_called_once()
+   self.assertEqual(run.call_args.args[0],argv)
+  failed=subprocess.CompletedProcess(argv,1,b"",b"gh: Forbidden (HTTP 403)")
+  with patch.object(wait.sp,"run",return_value=failed) as run:
+   with self.assertRaisesRegex(RuntimeError,"retrieval failed"):wait.read_job_log(prefix,123)
+   run.assert_called_once()
+  pending=subprocess.CompletedProcess(argv,1,b"",b"gh: Not Found (HTTP 404)")
+  with patch.object(wait.sp,"run",return_value=pending) as run,patch.object(wait.time,"sleep") as sleep:
+   with self.assertRaises(wait.JobLogNotReady):wait.read_job_log(prefix,123)
+   self.assertEqual(run.call_count,3);self.assertEqual(sleep.call_count,2)
+ def test_raw_receipt_rejects_terminal_prefix_and_forged_duplicate(self):
+  stem="a"*64
+  names={"left":"Real law partition build (left)"}
+  jobs=[dict(name=names["left"],id=1,run_id=3,head_sha="commit",status="completed",conclusion="success")]
+  real=f"2026-12-31T12:00:01.000Z PARTITION_PACKET left 123 {stem}\n"
+  other=f"2026-12-31T12:00:01.000Z \x1b[31mPARTITION_PACKET left 456 {stem}\x1b[0m\n"
+  command=f"2026-12-31T12:00:01.000Z printf PARTITION_PACKET left 456 {stem}\n"
+  self.assertEqual(wait.collect_named(jobs,lambda _:other+command+real,"3","commit",names,wait.PAT),{"left":("123",stem)})
+  for log in (other,command,real+real):
+   with self.assertRaisesRegex(ValueError,"ambiguous or missing"):
+    wait.collect_named(jobs,lambda _:log,"3","commit",names,wait.PAT)
+  national_pattern=wait.receipt_pattern("NATIONAL_PACKET","[0-9]+-other-[0-9]+")
+  self.assertEqual(national_pattern.findall(real.replace("PARTITION_PACKET left","NATIONAL_PACKET 1-other-0")),[("1-other-0","123",stem)])
  def test_scan_failed_sibling_before_accessing_logs(self):
   names=('producer','left','right')
   jobs=[dict(name=f'Real law partition build ({phase})',id=i,run_id=3,head_sha='commit',

@@ -252,9 +252,9 @@ def aggregate(plan_path, directory):
     actual_names=[j["name"] for j in data["jobs"] if j["name"].startswith("National qualification (")]
     if sorted(actual_names)!=sorted(jobs.values()):
         raise ValueError("extra or missing official National worker")
-    pattern=re.compile(r"(?m)^.*?\bNATIONAL_PACKET ([0-9]+-(?:corpus|probes|replays|other)-[0-9]+) ([0-9]+) ([a-f0-9]{64})\s*$")
-    from verification.partition_wait import collect_named
-    receipts=collect_named(data["jobs"],lambda j:get(f"jobs/{j}/logs"),source["run"],source["commit"],jobs,pattern)
+    from verification.partition_wait import collect_named, read_job_log, receipt_pattern
+    pattern=receipt_pattern("NATIONAL_PACKET", "[0-9]+-(?:corpus|probes|replays|other)-[0-9]+")
+    receipts=collect_named(data["jobs"],lambda j:read_job_log(api,j),source["run"],source["commit"],jobs,pattern)
     if receipts is None:
         raise ValueError("missing successful official National worker")
     results=[]
