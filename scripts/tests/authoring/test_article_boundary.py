@@ -534,28 +534,39 @@ end FixtureCheck
         simple = ('    | NOUN "subject" .nsubj\n'
                   '    | AUX "copula" .cop\n'
                   '    | NOUN "predicate"\n')
+        # CopularLayout shares grammatical structure with selected-tree
+        # predication. Subjectless clauses and verbal/adjectival complements
+        # are legitimate geometry, not inferred subjects or legal models.
+        # NativeNominalPredications.lean independently checks subject.none,
+        # the complement kind, the absence of untyped legal modality, and
+        # true shared-subject scope. Here each spelling-only occurrence is
+        # checked exactly so grammatical coverage cannot hide a bare content
+        # word, invent a subject, or accept malformed role geometry.
         rows = {
-            "nominal": (simple, False),
-            "wrongRole": (simple.replace('.cop', '.aux'), True),
-            "wrongPOS": (simple.replace('AUX "copula"', 'VERB "copula"'), True),
-            "noSubject": (simple.replace('    | NOUN "subject" .nsubj\n', ''), True),
-            "twoSubjects": (simple.replace('    | AUX', '    | NOUN "other" .nsubj\n    | AUX'), True),
-            "twoCopulas": (simple.replace('    | AUX', '    | AUX "other" .cop\n    | AUX'), True),
-            "twoNominals": (simple + '    | NOUN "other"\n', True),
-            "verbal": (simple.replace('NOUN "predicate"', 'VERB "predicate"'), True),
-            "adjectival": (simple.replace('NOUN "predicate"', 'ADJ "predicate"'), True),
+            "nominal": (simple, ["subject", "predicate"]),
+            "wrongRole": (simple.replace('.cop', '.aux'), ["subject", "copula", "predicate"]),
+            "wrongPOS": (simple.replace('AUX "copula"', 'VERB "copula"'), ["subject", "copula", "predicate"]),
+            "noSubject": (simple.replace('    | NOUN "subject" .nsubj\n', ''), ["predicate"]),
+            "twoSubjects": (simple.replace('    | AUX', '    | NOUN "other" .nsubj\n    | AUX'), ["subject", "other", "copula", "predicate"]),
+            "twoCopulas": (simple.replace('    | AUX', '    | AUX "other" .cop\n    | AUX'), ["subject", "other", "copula", "predicate"]),
+            "twoNominals": (simple + '    | NOUN "other"\n', ["subject", "copula", "predicate", "other"]),
+            "verbal": (simple.replace('NOUN "predicate"', 'VERB "predicate"'), ["subject", "predicate"]),
+            "adjectival": (simple.replace('NOUN "predicate"', 'ADJ "predicate"'), ["subject", "predicate"]),
+            "wrongSubjectRole": (simple.replace('.nsubj', '.obj'), ["subject", "copula", "predicate"]),
+            "noComplement": (simple.replace('    | NOUN "predicate"\n', ''), ["subject", "copula"]),
+            "conflictingComplementKinds": (simple + '    | ADJ "other"\n', ["subject", "copula", "predicate", "other"]),
+            "wrongComplementRole": (simple.replace('NOUN "predicate"', 'NOUN "predicate" .obj'), ["subject", "copula", "predicate"]),
         }
         # Same generic source geometry across languages, including a different
         # linear order. A spelling match alone must not override the role.
         rows.update({
-            "English": (simple.replace('"copula"', '"is"'), False),
-            "French": (simple.replace('"copula"', '"est"'), False),
+            "English": (simple.replace('"copula"', '"is"'), ["subject", "predicate"]),
+            "French": (simple.replace('"copula"', '"est"'), ["subject", "predicate"]),
             "Japanese": (simple.replace('"copula"', '"です"').replace(
                 '    | AUX "です" .cop\n    | NOUN "predicate"\n',
-                '    | NOUN "predicate"\n    | AUX "です" .cop\n'), False),
-            "FrenchWrongRole": (simple.replace('"copula"', '"est"').replace('.cop', '.aux'), True),
+                '    | NOUN "predicate"\n    | AUX "です" .cop\n'), ["subject", "predicate"]),
+            "FrenchWrongRole": (simple.replace('"copula"', '"est"').replace('.cop', '.aux'), ["subject", "est", "predicate"]),
         })
-        markers = {"English": "is", "French": "est", "Japanese": "です", "FrenchWrongRole": "est"}
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             files = {}
@@ -571,8 +582,7 @@ end FixtureCheck
             for file, expected in files.items():
                 self.assertFalse(docs[file]["parseError"], docs[file])
                 bare = [x["text"] for x in check_article_style.findings(docs[file]) if x["kind"] == "spelling-only"]
-                self.assertEqual(markers.get(Path(file).stem, "copula") in bare, expected, file)
-                self.assertIn("predicate", bare)
+                self.assertCountEqual(bare, expected, file)
 
     def test_direct_relative_marker_requires_actual_nominal_host(self):
         prefix = ('import CnLaw.Kernel.Syntax.Article\n'
