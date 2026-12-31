@@ -807,7 +807,7 @@ private def Cursor.clausalAscription (root verb : Cursor s) :
       particle.node.children.isEmpty do throw .wrongSource
   let head ← nominal.nominalHead
   let some kind := head.modality | throw .missingEvidence
-  unless [NKind.duty,.right].contains kind do throw .wrongSource
+  unless kind.isAscribablePosition do throw .wrongSource
   let some children := nominal.children | throw .invalidTree
   let modifiers := children.filter (·.id != head.id)
   unless modifiers.all (fun c => c.node.row.grammar.dependency == some .amod) do throw .wrongSource
@@ -1275,6 +1275,45 @@ def Cursor.purposeFrame (clause : Cursor s) : Except Failure (PurposeFrame s) :=
 A missing embedded actor stays missing. -/
 def Cursor.clausalComplement (verb : Cursor s) : Except Failure (List (EmbeddedPredication s)) :=
   verb.embeddedComplement .ccomp
+
+/-- An existential assertion has an actual clausal argument. The
+embedded subject is the quantified source, not an observed person or a
+matrix actor. A local legal force, if explicitly present, remains a
+separate source occurrence. -/
+structure ExistentialComplement (s : Selected db key) where
+  private mk ::
+  marker : Cursor s
+  scope : Cursor s
+  content : List (EmbeddedPredication s)
+  modality : Option (Cursor s)
+
+/-- Reuse the actual clausal complement projection. Only a lexical
+existential operator with its own direct clausal argument qualifies;
+mere possession, normative ascription, universal quantification and
+a subjectless or competing clause cannot supply an existential witness. -/
+def Cursor.existentialComplement (marker : Cursor s) : Except Failure (ExistentialComplement s) := do
+  let g := marker.node.row.grammar
+  unless marker.node.children.isEmpty && g.category == .lex .VERB &&
+    g.dependency.isNone && !g.adjunction && !marker.annotatedModal do throw .wrongSource
+  let values ← marker.semanticPayloads
+  let [CnLaw.LegalModel.ScopeQuantifier.existential] := values.filterMap (fun value => match value.meaning with
+    | some (.quantifier q) => some q
+    | _ => none) | throw .wrongSource
+  unless values.length == 1 do throw .conflict
+  let some scope := marker.parent? | throw .wrongSource
+  unless scope.node.row.grammar.category == .lex .VERB do throw .wrongSource
+  let some children := scope.children | throw .invalidTree
+  unless (children.filter Cursor.governingPredicateProjection).map (·.id) == [marker.id] &&
+    !(children.any (·.node.row.grammar.dependency == some .obj)) do throw .wrongSource
+  let content ← marker.clausalComplement
+  unless !content.isEmpty && content.all (·.subject.isSome) do throw .missingEvidence
+  let localModals := (if scope.annotatedModal then [scope] else []) ++
+    children.filter Cursor.localAuxiliaryModal
+  let modality ← match localModals with
+    | [] => pure none
+    | [modal] => pure (some modal)
+    | _ => throw .conflict
+  return ⟨marker,scope,content,modality⟩
 
 /-- An explicitly typed oblique recipient is a separate source premise,
 not the direct object and not an upper or sibling predicate's argument. -/

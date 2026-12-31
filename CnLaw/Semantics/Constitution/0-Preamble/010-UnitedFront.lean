@@ -53,7 +53,7 @@ formalized_article preamble
             | PART "的" .case
           | PUNCT "，"
           | VERB .adjunction .acl
-            | VERB "有"
+            | VERB "有" => model participationExists : CnLaw.LegalModel.ScopeQuantifier := .existential
             | S .ccomp
               | NOUN .nsubj
                 | NOUN "各民主党派" => model democraticParties : ObjectId := ⟨"cn.preamble.democraticParties"⟩
@@ -97,7 +97,7 @@ formalized_article preamble
             | PART "的" .case
           | PUNCT "，"
           | VERB .adjunction .acl
-            | VERB "有"
+            | VERB "有" => model participationExists : CnLaw.LegalModel.ScopeQuantifier := .existential
             | S .ccomp
               | NOUN .nsubj
                 | NOUN "各民主党派" => model democraticParties : ObjectId := ⟨"cn.preamble.democraticParties"⟩
@@ -141,7 +141,7 @@ formalized_article preamble
             | PART "的" .case
           | PUNCT "，"
           | VERB .adjunction .acl
-            | VERB "有"
+            | VERB "有" => model participationExists : CnLaw.LegalModel.ScopeQuantifier := .existential
             | S .ccomp
               | NOUN .nsubj
                 | NOUN "各民主党派" => model democraticParties : ObjectId := ⟨"cn.preamble.democraticParties"⟩

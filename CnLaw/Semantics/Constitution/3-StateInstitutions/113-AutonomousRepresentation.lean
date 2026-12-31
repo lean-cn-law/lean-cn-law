@@ -67,7 +67,7 @@ formalized_article article113
       | ADP "中"
     | VERB
       | AUX "应当" => model dutyKind : NKind := .duty
-      | VERB "有"
+      | VERB "有" => model officeHolderExists : ScopeQuantifier := .existential
       | S .ccomp
         | NOUN .nsubj
           | NOUN .adjunction .nmod
@@ -120,4 +120,27 @@ private def sourceFocus113 (e : Edition) : Option Bool := do
     !(frame.obliques.any (·.id == addition.id)))
   return true
 #guard supportedEditions.all fun e => sourceFocus113 e == some true
+private def officeExistence113 (e : Edition) : Option Bool := do
+  let db ← (registryFor [article113]).toOption
+  let selected ← (db.atEdition (article113.key `standingRepresentation) e).toOption
+  let marker ← (query selected `standingRepresentation.officeHolderExists).toOption
+  let hold ← (query selected `standingRepresentation.hold).toOption
+  let citizen ← (query selected `standingRepresentation.citizen).toOption
+  let duty ← (query selected `standingRepresentation.dutyKind).toOption
+  let existence ← marker.cursor.existentialComplement.toOption
+  let [content] := existence.content | none
+  let subject ← content.subject
+  let object ← content.object
+  let [director,deputy] ← object.nominalSelections.toOption | none
+  guard (existence.marker.id == marker.id && marker.cursor.spelling == "有" &&
+    marker.cursor.modality.isNone && content.predicate.id == hold.id &&
+    subject.node.start ≤ citizen.id && citizen.id ≤ subject.id &&
+    subject.id != existence.scope.id &&
+    existence.modality.map Cursor.id == some duty.id && duty.cursor.modality == some .duty &&
+    director.head.spelling == "主任" && deputy.head.spelling == "副主任" &&
+    object.node.row.group == some .any && hold.cursor.existentialComplement.toOption.isNone)
+  let other ← (db.atEdition (article113.key `representation) e).toOption
+  let possess ← (query other `representation.representation).toOption
+  return possess.cursor.existentialComplement.toOption.isNone
+#guard supportedEditions.all fun e => officeExistence113 e == some true
 CNLAW-END-TESTS -/

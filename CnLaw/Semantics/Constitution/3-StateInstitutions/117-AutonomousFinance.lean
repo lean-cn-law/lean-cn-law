@@ -14,14 +14,15 @@ formalized_article article117
         | NOUN "民族自治地方" => model agencyArea := autonomousAreas.place
         | PART "的" .case
       | NOUN "自治机关" => model agency := autonomousComposition.autonomyOrganRole
-    | VERB model mode : NKind := .power
-      | VERB "有"
+    | VERB
+      | VERB "有" => model ascription : NormativeAscription := .ascribes
       | NOUN .obj
         | S .adjunction .acl
           | VERB "管理" => model manage : ObjectId := ⟨"cn.constitution.art117.manageFinance"⟩
           | NOUN "地方财政" .obj
           | PART "的"
-        | NOUN "自治权" => model power : ObjectId := ⟨"cn.constitution.art117.financeAutonomy"⟩
+        | NOUN "自治权" => model power : NamedNormativePosition :=
+            { identity := ⟨"cn.constitution.art117.financeAutonomy"⟩, kind := .power }
     | PUNCT "。"
   | S revenueUse source "1"
     | NOUN .nsubj condition
@@ -88,4 +89,22 @@ private def discretionary117 (e : Edition) : Option Bool := do
       marker.marker.modality.isNone && frame.predicate.id == action.id)
   return true
 #guard supportedEditions.all fun e => discretionary117 e == some true
+private def fiscalPosition117 (e : Edition) : Option Bool := do
+  let db ← (registryFor [article117]).toOption
+  let selected ← (db.atEdition (article117.key `fiscalAutonomy) e).toOption
+  let root ← (query selected `fiscalAutonomy).toOption
+  let carrier ← (query selected `fiscalAutonomy.ascription).toOption
+  let power ← (query selected `fiscalAutonomy.power).toOption
+  let manage ← (query selected `fiscalAutonomy.manage).toOption
+  let actor ← (query selected `fiscalAutonomy.agency).toOption
+  let [position] ← root.cursor.ascriptions | none
+  let action ← (root.cursor.ascribedAction manage.cursor).toOption
+  return position.verb.id == carrier.id && position.nominal.id == power.id &&
+    position.kind == .power && power.cursor.objectId.toOption == some ⟨"cn.constitution.art117.financeAutonomy"⟩ &&
+    position.holder.node.start ≤ actor.id && actor.id ≤ position.holder.id &&
+    action.position.nominal.id == position.nominal.id && action.predicate.id == manage.id &&
+    action.subject.isNone && action.object.any (·.spelling == "地方财政") &&
+    carrier.cursor.modality.isNone && carrier.cursor.existentialComplement.toOption.isNone &&
+    (root.cursor.ascribedAction carrier.cursor).toOption.isNone
+#guard supportedEditions.all fun e => fiscalPosition117 e == some true
 CNLAW-END-TESTS -/

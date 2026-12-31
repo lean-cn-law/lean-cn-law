@@ -1252,4 +1252,25 @@ open CnLaw.Organization in
 #guard observeExtremal .undetermined ([] : List Nat) false (fun _ => .undetermined)
   (fun _ => .undetermined) == .undetermined
 
+-- Existential participation is a source assertion across actual
+-- retained texts, not verified membership of any concrete organization.
+private def participationExistenceAt (e : Edition) : Option Bool := do
+  let db ← registry.toOption
+  let selected ← (db.atEdition (bodyKey `paragraph10.sentence2) e).toOption
+  let marker ← (query selected `paragraph10.sentence2.participationExists).toOption
+  let participant ← (query selected `paragraph10.sentence2.democraticParties).toOption
+  let other ← (query selected `paragraph10.sentence2.peoplesGroups).toOption
+  let action ← (query selected `paragraph10.sentence2.participateFront).toOption
+  let existence ← marker.cursor.existentialComplement.toOption
+  let [content] := existence.content | none
+  let actor ← content.subject
+  let [first,second] ← actor.nominalSelections.toOption | none
+  guard (marker.cursor.spelling == "有" && existence.marker.id == marker.id &&
+    marker.cursor.modality.isNone && existence.modality.isNone &&
+    first.head.id == participant.id && second.head.id == other.id &&
+    first.head.id != second.head.id && content.predicate.id == action.id &&
+    content.object.isNone && action.cursor.existentialComplement.toOption.isNone)
+  return true
+#guard supportedEditions.all fun e => participationExistenceAt e == some true
+
 end CheckPreamble

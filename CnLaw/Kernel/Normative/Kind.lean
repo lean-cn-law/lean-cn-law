@@ -16,9 +16,15 @@ inductive NKind where
   | other         -- 其他规范
   deriving DecidableEq, Repr, Inhabited
 
+/-- Normative positions that can be directly ascribed to a holder.
+The lexical assertion and the type of position remain independent. -/
+def NKind.isAscribablePosition : NKind → Bool
+  | .right | .duty | .power => true
+  | _ => false
+
 /-- Independent assertion of a holder's normative position. Merely
 mentioning, denying or discussing a right or duty does not ascribe it.
-The actual right/duty kind remains on its nominal source, not here. -/
+The actual kind of the position remains on its nominal source, not here. -/
 inductive NormativeAscription where
   | ascribes
   deriving DecidableEq, Repr, Inhabited

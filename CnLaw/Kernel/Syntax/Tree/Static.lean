@@ -1041,7 +1041,7 @@ private def sharedPositions (frame : Frame source) (verb : Cursor source) :
   let values ← head.node.row.value
   let [kind] := values.filterMap (fun v => match v.meaning with
     | some (.modality k) => some k | _ => none) | none
-  guard ((kind == .right || kind == .duty) && (values.filter (·.meaning.isSome)).length == 1)
+  guard (kind.isAscribablePosition && (values.filter (·.meaning.isSome)).length == 1)
   let part :: rest := (← acl.children).reverse | none
   guard (part.node.row.grammar.category == .lex .PART && part.node.children.isEmpty)
   for ref in part.node.row.grammar.references do
@@ -1094,7 +1094,7 @@ private def Frame.ascribedPositions (frame : Frame source) : Option (List (Posit
   let head ← frame.object.head
   let kind ← head.modality
   guard (head.node.children.isEmpty && head.node.row.grammar.category == .lex .NOUN &&
-    (kind == .right || kind == .duty))
+    kind.isAscribablePosition)
   let parts ← frame.object.children
   if frame.object.id == head.id then
     guard parts.isEmpty

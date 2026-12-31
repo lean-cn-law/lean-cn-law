@@ -248,6 +248,42 @@ formalized_article fixture retained_from .enacted2020 where
       | VERB "acts" => model act : ObjectId := ⟨"act"⟩
       | NOUN "B" .obj
 
+  | S descriptiveExistence source 1 "31"
+    | VERB
+      | VERB "exists" => model existsClaim : CnLaw.LegalModel.ScopeQuantifier := .existential
+      | S .ccomp
+        | NOUN "B" .nsubj => model participant : ObjectId := ⟨"B"⟩
+        | VERB "acts" => model act : ObjectId := ⟨"act"⟩
+
+  | S requiredExistence source 1 "32"
+    | VERB
+      | AUX "must" .aux => model force : NKind := .duty
+      | VERB "exists" => model existsClaim : CnLaw.LegalModel.ScopeQuantifier := .existential
+      | S .ccomp
+        | NOUN "B" .nsubj => model participant : ObjectId := ⟨"B"⟩
+        | VERB "acts" => model act : ObjectId := ⟨"act"⟩
+
+  | S wrongUniversal source 1 "33"
+    | VERB
+      | VERB "every" => model existsClaim : CnLaw.LegalModel.ScopeQuantifier := .universal
+      | S .ccomp
+        | NOUN "B" .nsubj
+        | VERB "acts"
+
+  | S wrongExistentialSubject source 1 "34"
+    | VERB
+      | VERB "exists" => model existsClaim : CnLaw.LegalModel.ScopeQuantifier := .existential
+      | S .ccomp
+        | VERB "acts"
+
+  | S wrongExistentialObject source 1 "35"
+    | VERB
+      | VERB "exists" => model existsClaim : CnLaw.LegalModel.ScopeQuantifier := .existential
+      | NOUN "B" .obj
+      | S .ccomp
+        | NOUN "C" .nsubj
+        | VERB "acts"
+
 private def checks : Option Bool := do
   let printed := [(fixture.key `first,"1","AdoesdoneB"),(fixture.key `second,"2","AwilldoesB"),
     (fixture.key `third,"3","AongoingmustdoesB"),(fixture.key `fourth,"4","ApriorgradualdoesB"),
@@ -274,7 +310,12 @@ private def checks : Option Bool := do
     (fixture.key `propositionScope,"27","Astillnotcompletedandalsoexpects"),
     (fixture.key `degreeWrongHost,"28","AhighestactsB"),
     (fixture.key `degreeCompeting,"29","AactshighestlowestB"),
-    (fixture.key `portionWrongHost,"30","AoneactsB")]
+    (fixture.key `portionWrongHost,"30","AoneactsB"),
+    (fixture.key `descriptiveExistence,"31","existsBacts"),
+    (fixture.key `requiredExistence,"32","mustexistsBacts"),
+    (fixture.key `wrongUniversal,"33","everyBacts"),
+    (fixture.key `wrongExistentialSubject,"34","existsacts"),
+    (fixture.key `wrongExistentialObject,"35","existsBCacts")]
   let pin := fun key e => do
     let (_,paragraph,text) ← printed.find? fun row => row.1 == key
     let stamp ← editionFamily.reference? e
@@ -426,6 +467,21 @@ private def checks : Option Bool := do
   let selected ← (db.atEdition (fixture.key `portionWrongHost) .enacted2020).toOption
   let marker ← (query selected `portionWrongHost.part).toOption
   guard marker.cursor.partitiveSource.toOption.isNone
+  for (owner,kind) in [(`descriptiveExistence,none),(`requiredExistence,some NKind.duty)] do
+    let selected ← (db.atEdition (fixture.key owner) .enacted2020).toOption
+    let marker ← (query selected (owner ++ `existsClaim)).toOption
+    let participant ← (query selected (owner ++ `participant)).toOption
+    let act ← (query selected (owner ++ `act)).toOption
+    let actual ← marker.cursor.existentialComplement.toOption
+    let [content] := actual.content | none
+    guard (actual.marker.id == marker.id && content.predicate.id == act.id &&
+      content.subject.map Cursor.id == some participant.id &&
+      actual.modality.bind Cursor.modality == kind && marker.cursor.modality.isNone &&
+      act.cursor.existentialComplement.toOption.isNone)
+  for owner in [`wrongUniversal,`wrongExistentialSubject,`wrongExistentialObject] do
+    let selected ← (db.atEdition (fixture.key owner) .enacted2020).toOption
+    let marker ← (query selected (owner ++ `existsClaim)).toOption
+    guard marker.cursor.existentialComplement.toOption.isNone
   return true
 #guard checks == some true
 
