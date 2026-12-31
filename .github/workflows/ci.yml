@@ -766,7 +766,10 @@ jobs:
           APPROVED_PARTITION_SHA: ${{ inputs.partition_ab_sha }}
         run: |
           set -euo pipefail
-          python3 scripts/verification/partition_trial.py assemble "$RUNNER_TEMP/partition-producer.zip" "$RUNNER_TEMP/partition-left.zip" "$RUNNER_TEMP/partition-right.zip"
+          # If the common ABI is incompatible and no artifact was installed,
+          # leave this optional seed unsuccessful. The original Core cache
+          # restore and all required ordinary proofs follow unchanged.
+          python3 scripts/verification/partition_trial.py assemble "$RUNNER_TEMP/partition-producer.zip" "$RUNNER_TEMP/partition-left.zip" "$RUNNER_TEMP/partition-right.zip" --optional-core-seed
           echo "seeded=true" >> "$GITHUB_OUTPUT"
 
       # Exact pinned third-party artifacts, separate from source checkouts.

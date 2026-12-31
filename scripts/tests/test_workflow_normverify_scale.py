@@ -116,6 +116,40 @@ class WorkflowNormVerifyScaleTests(unittest.TestCase):
             else:
                 self.assertIn(expected_lake, lines)
 
+    def test_optional_core_seed_failure_keeps_existing_cache_and_required_gate(self) -> None:
+        ci = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        seed=ci.split("      - name: Stock Lake verify and seed complete partition artifacts\n",1)[1].split("\n      # Exact pinned",1)[0]
+        self.assertIn("continue-on-error: true",seed)
+        self.assertIn("if: steps.partition-fetch.outcome == 'success'",seed)
+        script=textwrap.dedent(seed.split("        run: |\n",1)[1])
+        self.assertIn("--optional-core-seed",script)
+        self.assertIn('echo "seeded=true" >> "$GITHUB_OUTPUT"',script)
+        # The actual step shell must not emit seeded=true for a rejected
+        # optional seed. The original cache restore and ordinary gates follow.
+        bash=_find_native_bash()
+        if bash:
+            with tempfile.TemporaryDirectory() as td:
+                output=Path(td)/"github-output"
+                for rc in (0,1):
+                    output.write_text("",encoding="utf8")
+                    proc=subprocess.run([bash,"-c",f"python3() {{ return {rc}; }}\n"+script],
+                        env={**os.environ,"GITHUB_OUTPUT":_posix_path(output),"RUNNER_TEMP":_posix_path(Path(td))},
+                        capture_output=True,text=True,check=False)
+                    self.assertEqual(proc.returncode,rc,proc.stderr)
+                    self.assertEqual(output.read_text(encoding="utf8"),"seeded=true\n" if rc==0 else "")
+        for title in ("Restore core package artifact snapshot","Verify and seed pinned dependency artifacts",
+                      "Cache Lake build artifacts"):
+            step=ci.split(f"      - name: {title}\n",1)[1].split("\n      - name:",1)[0]
+            self.assertIn("steps.partition-seed.outputs.seeded != 'true'",step)
+        for title in ("Core proofs, PR gates and regression shards 0 and 2",
+                      "Verify independent-layer coverage, Pairing build & axiom audit (core layer)"):
+            step=ci.split(f"      - name: {title}\n",1)[1].split("\n      - name:",1)[0]
+            self.assertIn("steps.changes.outputs.docs_only != 'true'",step)
+            self.assertNotIn("partition-seed.outputs",step)
+        final=ci.split("      - name: Require reviewed real partition seed result\n",1)[1].split("\n  verify-national:",1)[0]
+        self.assertIn('SEED_OUTCOME: ${{ steps.partition-seed.outcome }}',final)
+        self.assertIn('test "$SEED_OUTCOME" = success',final)
+
     def test_sync_status_workflow_lake_cache_and_zero_lean_push_safety(self) -> None:
         wf = (ROOT / ".github/workflows/sync-status.yml").read_text(encoding="utf-8")
 

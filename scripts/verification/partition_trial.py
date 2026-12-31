@@ -455,7 +455,12 @@ def assemble_partition(stage,rec,common_usable,parts):
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('phase',choices=('common','left','right','assemble'))
-    p.add_argument('paths',nargs='+',type=P);a=p.parse_args();ident=identity();resolve_packages()
+    p.add_argument('paths',nargs='+',type=P)
+    p.add_argument('--optional-core-seed',action='store_true',
+                   help='reject an incompatible common parent instead of rebuilding it before ordinary Core')
+    a=p.parse_args()
+    if a.optional_core_seed and a.phase!='assemble':p.error('optional Core seed requires assemble')
+    ident=identity();resolve_packages()
     stage=P(tempfile.mkdtemp(prefix='partition-',dir=ROOT/'.lake'))
     if a.phase=='common':
         out,=a.paths;plan=discover();validate_plan(plan);external=package_targets(plan)
@@ -499,6 +504,15 @@ def main():
             sr=stage/phase;part,usable=receive_partition(path,ident,phase,sr)
             if part['plan']!=plan or part['producer_sha']!=digest(common):raise ValueError('different dependency plan/producer')
             parts.append((sr,part,usable))
+        if a.optional_core_seed and not compatible:
+            # The original validation has rejected the common ABI, checked
+            # all envelopes and parent identities, and installed no payload.
+            # The optional Core caller has its existing cache restore and
+            # mandatory ordinary build/proof gates. Do not mark a seed usable
+            # by cold rebuilding it ahead of that ordinary path.
+            if discover()!=plan:raise ValueError('different actual local partition plan')
+            if identity()!=ident:raise ValueError('source runtime changed')
+            raise PartitionABIIncompatible('optional Core seed rejected: incompatible common ABI; use ordinary Core cache and verification')
         assemble_partition(stage,rec,compatible,parts)
         print('PARTITION SEED VERIFIED; ordinary full core verification must still run',flush=True)
     if identity()!=ident:raise ValueError('source runtime changed')

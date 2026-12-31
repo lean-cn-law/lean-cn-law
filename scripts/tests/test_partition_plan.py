@@ -374,6 +374,76 @@ class PartitionRuntimeTests(unittest.TestCase):
     with self.assertRaisesRegex(ValueError,error):trial.main()
     trial.install_projects.assert_not_called();trial.build.assert_not_called()
     write(phase,abi,parent)
+ def test_optional_core_seed_rejects_incompatible_common_before_any_install(self):
+  import os,zipfile
+  from contextlib import ExitStack,redirect_stdout
+  from io import StringIO
+  ident=dict(repo="1",run="2",attempt="1",commit="c",tree="t",package_identity="p",
+             runtime={"bin/lean":"lean-hash"},version="v",
+             abi={"native_tools":{"ar":"a"*64,"as":"b"*64,"ld":"c"*64}})
+  other=copy.deepcopy(ident);other['abi']['native_tools']={'ar':'d'*64,'as':'e'*64,'ld':'f'*64}
+  plan={'groups':{'common':['Shared'],'left':['Left'],'right':['Right']},
+        'graph':{'Shared':[],'Left':['Shared'],'Right':['Shared']}}
+  with tempfile.TemporaryDirectory() as td,patch.dict(os.environ,ImageOS='ubuntu26',ImageVersion='20261214.36.1'),ExitStack() as stack:
+   root=P(td);(root/'.lake').mkdir()
+   paths={phase:root/(phase+'.zip') for phase in plan['groups']}
+   def write(phase,abi,producer=None,corrupt=False,malformed=False):
+    pieces={'project/lib/lean/'+plan['groups'][phase][0]+suffix:b'actual piece' for suffix in ('.olean','.olean.hash','.trace')}
+    rows={q:{'size':len(data),'sha':trial.sha(data)} for q,data in pieces.items()}
+    if corrupt:rows[next(iter(rows))]['sha']='0'*64
+    if malformed:rows[next(iter(rows))]['sha']='bad'
+    rec={'identity':abi,'phase':phase,'plan':plan,'runner_image':'fixture','files':rows,'producer_sha':producer}
+    with zipfile.ZipFile(paths[phase],'w') as z:
+     z.writestr('receipt.json',json.dumps(rec))
+     for q,data in pieces.items():z.writestr(q,data)
+   write('common',other);parent=trial.digest(paths['common']);write('left',ident,parent);write('right',other,parent)
+   stack.enter_context(patch.object(trial,'ROOT',root))
+   stack.enter_context(patch.object(trial.sys,'argv',['partition_trial.py','assemble',*(str(paths[p]) for p in ('common','left','right')),'--optional-core-seed']))
+   for name,options in (('identity',{'return_value':ident}),('resolve_packages',{}),('validate_plan',{}),
+     ('discover',{'return_value':plan}),('package_targets',{'return_value':[]}),('install_packages',{}),
+     ('install_projects',{}),('complete_restored_targets',{}),('verify_restored_projects',{}),
+     ('complete_local_partition',{}),('build',{})):
+    stack.enter_context(patch.object(trial,name,**options))
+   original=zipfile.ZipFile.open;accessed=[]
+   def record(z,name,*a,**kw):
+    accessed.append((P(z.filename).name,name));return original(z,name,*a,**kw)
+   out=StringIO()
+   with patch.object(zipfile.ZipFile,'open',record),redirect_stdout(out),self.assertRaisesRegex(trial.PartitionABIIncompatible,'optional Core seed rejected'):
+    trial.main()
+   self.assertNotIn('PARTITION SEED VERIFIED',out.getvalue())
+   for phase in ('common','right'):
+    self.assertEqual([name for f,name in accessed if f==phase+'.zip'],['receipt.json'])
+   trial.discover.assert_called_once();self.assertEqual(trial.identity.call_count,2)
+   for name in ('install_packages','install_projects','complete_restored_targets','complete_local_partition','build'):
+    getattr(trial,name).assert_not_called()
+   # Even when optional, a corrupt compatible child or malformed/foreign
+   # envelope remains its genuine error, not the narrow verified ABI outcome.
+   for phase,abi,kwargs,error in (
+    ('left',ident,{'corrupt':True},'artifact digest mismatch'),
+    ('right',other,{'malformed':True},'invalid artifact receipt'),
+    ('right',{**other,'commit':'foreign'}, {},'cross-run/source/runtime receipt')):
+    write(phase,abi,parent,**kwargs)
+    with self.assertRaisesRegex(ValueError,error):trial.main()
+    trial.install_projects.assert_not_called();trial.build.assert_not_called()
+    write(phase,abi,parent)
+    if phase=='right':write('right',other,parent)
+   write('right',other,'wrong parent')
+   with self.assertRaisesRegex(ValueError,'different dependency plan/producer'):trial.main()
+   write('right',other,parent)
+   trial.discover.return_value={}
+   with self.assertRaisesRegex(ValueError,'different actual local partition plan'):trial.main()
+   trial.discover.return_value=plan
+   trial.identity.side_effect=[ident,{**ident,'commit':'changed'}]
+   with self.assertRaisesRegex(ValueError,'source runtime changed'):trial.main()
+   trial.identity.side_effect=None
+   # A compatible common still follows the original mixed-ABI completion.
+   write('common',ident);parent=trial.digest(paths['common']);write('left',ident,parent);write('right',other,parent)
+   trial.main()
+   self.assertEqual([c.args[1]['phase'] for c in trial.install_projects.call_args_list],['common','left'])
+   self.assertEqual([c.args[0] for c in trial.build.call_args_list],[['Right'],['Left','Right','Shared']])
+   self.assertTrue(trial.build.call_args_list[-1].kwargs['stock'])
+   trial.complete_local_partition.assert_not_called()
+
  def test_mixed_abi_rebuild_cannot_hide_plan_or_output_failure(self):
   plan={'groups':{'common':['Shared'],'left':['Left'],'right':['Right']},
         'graph':{'Shared':[],'Left':['Shared'],'Right':['Shared']}}
