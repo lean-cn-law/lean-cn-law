@@ -1,0 +1,32 @@
+[
+  {
+    "law_id": "cn_08_004",
+    "article": "8",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.PublicEducation",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.PublicEducation.art8_public_education_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "8",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.PublicEducation",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.PublicEducation.art8_targeted_education_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "8",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.PublicEducation",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.PublicEducation.art8_internal_prevention_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "8",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.PublicEducation",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.PublicEducation.art8_individual_awareness_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "8",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.PublicEducation",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.PublicEducation.art8_assistance_cooperation_iff"
+  }
+]
