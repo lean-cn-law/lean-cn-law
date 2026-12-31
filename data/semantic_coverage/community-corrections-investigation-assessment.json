@@ -1,0 +1,14 @@
+[
+  {
+    "law_id": "cn_04_072",
+    "article": "18",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.InvestigationAssessment",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.InvestigationAssessment.art18_investigation_assessment_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "18",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.InvestigationAssessment",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.InvestigationAssessment.art18_assistance_obligation_iff"
+  }
+]
