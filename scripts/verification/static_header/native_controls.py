@@ -48,6 +48,13 @@ end IndependentHeaderLaw
         lean('DetectControl')
         chosen=json.loads((t/'selected.json').read_bytes())
         require([x['path'] for x in chosen]==[str(t/'NewArticle.lean')],'native independent positive or legacy fallback failed')
+        # Genuine original Shell query in the already prepared same Lake
+        # environment: qualification compares it with the actual detector.
+        receipt=json.loads((t/'compiler.json').read_bytes())
+        prefix=P(sp.check_output(['lean','--print-prefix'],env=env,cwd=t,text=True).strip()).resolve(strict=True)
+        require(P(receipt['prefix']).resolve(strict=True)==prefix and
+                P(receipt['executable']).resolve(strict=True)==(prefix/'bin/lean').resolve(strict=True),
+                'native detector reported a different compiler installation')
         build('NewArticle')
         build('LegacyMixed')
         write('CheckIndependent','import NewArticle\n#guard IndependentHeaderLaw.single.sentences.length == 1\n')

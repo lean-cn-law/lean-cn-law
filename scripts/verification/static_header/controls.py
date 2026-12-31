@@ -98,6 +98,34 @@ with tempfile.TemporaryDirectory() as folder:
     else:raise AssertionError('body drift accepted')
 print('Streaming offsets, partial marker, UTF-8, invalid extents and source drift passed')
 
+# The actual detector's installation and executable must agree. Reject
+# malformed, wrong-runtime, non-executable, and changed binary receipts
+# before any ordinary or resident compiler can be launched.
+if sys.platform!='win32':
+    with tempfile.TemporaryDirectory() as folder:
+        private=Path(folder).resolve();prefix=private/'toolchain';lean=prefix/'bin/lean'
+        lean.parent.mkdir(parents=True);lean.write_bytes(b'pinned compiler');lean.chmod(0o700)
+        other=private/'other';other.write_bytes(b'wrong compiler');other.chmod(0o700)
+        receipt=private/'compiler.json';valid=dict(prefix=str(prefix),executable=str(lean))
+        receipt.write_text(json.dumps(valid))
+        compiler=j.discovered_compiler(private)
+        assert compiler==dict(path=str(lean),sha=j.h(lean)) and j.checked_discovered_compiler(compiler)==lean
+        for wrong in ({},dict(valid,extra='unexpected'),dict(valid,prefix='relative'),
+                      dict(valid,executable=str(other)),dict(valid,prefix=str(other))):
+            receipt.write_text(json.dumps(wrong))
+            try:j.discovered_compiler(private)
+            except (RuntimeError,OSError):pass
+            else:raise AssertionError('invalid detector compiler receipt accepted')
+        receipt.write_text(json.dumps(valid));lean.chmod(0o600)
+        try:j.discovered_compiler(private)
+        except RuntimeError:pass
+        else:raise AssertionError('nonexecutable detector compiler accepted')
+        lean.chmod(0o700);lean.write_bytes(b'compiler drift')
+        try:j.checked_discovered_compiler(compiler)
+        except RuntimeError:pass
+        else:raise AssertionError('changed detector compiler accepted')
+    print('Detected compiler identity, actual file seal and changed runtime controls passed')
+
 # Resident admission uses exactly the same actual compiler context. Test the
 # pinned classic/module import-region shapes and independent output containment.
 if sys.platform != 'win32':

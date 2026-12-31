@@ -40,5 +40,13 @@ def detect : CommandElabM Unit := do
     if (← CnLaw.Syntax.Static.Direct.discoverCommand env (Lean.Elab.HeaderSyntax.imports hdr) "negative" sample).isSome then
       throwError "lexical false positive"
   IO.FS.writeFile (root / "selected.json") (Json.arr selected).compress
+  -- Lean.Shell --print-prefix uses the same getBuildDir in this pinned
+  -- toolchain. Report the actual running frontend's installation too,
+  -- rather than starting another Lake workspace just to ask for it.
+  let installPrefix ← Lean.getBuildDir
+  let executable ← IO.appPath
+  IO.FS.writeFile (root / "compiler.json") (Json.mkObj [
+    ("prefix", toJson installPrefix.toString),
+    ("executable", toJson executable.toString)]).compress
 
 end CnLawTools.HeaderCache

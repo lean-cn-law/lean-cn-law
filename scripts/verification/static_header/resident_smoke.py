@@ -63,6 +63,14 @@ supportInterpreter = true
         native=fixture/'.lake/build/bin/resident-pilot';loader=fixture/'.lake/build/bin/native-lake';private=base/'job';private.mkdir(mode=0o700);relay_source=base/'resident_relay.c';relay_source.write_bytes(source['scripts/verification/static_header/resident_relay.c']);shim=private/'compile';relay=job.build_relay(relay_source,shim,source_sha['scripts/verification/static_header/resident_relay.c'])
         headers={str(f):dict(imports=['Lean.Elab.Frontend'],headerBytes=len(prefix.encode()),rawSHA=hashlib.sha256(prefix.encode()).hexdigest()) for f in paths}
         policy=dict(lean=str(lean),lean_sha=compiler.h(lean),root=str(fixture),job=job.fingerprint([commit,source_sha]),ab=True,headers=headers,sources={str(f):compiler.h(f) for f in paths},resident=dict(native=str(native),sha=compiler.h(native),workers=1,**relay));(private/'policy.json').write_text(json.dumps(policy));(private/'names').write_text('\n'.join(f.relative_to(fixture).as_posix() for f in paths)+'\n')
+        # Actual Lake independently rejects even a well-formed but wrong
+        # compiler receipt before clearing any ordinary output or using a shim.
+        (private/'policy.json').write_text(json.dumps(dict(policy,lean=str(native))))
+        wrong=run(lake,'env',loader,shim,private/'names','--ab',check=False,capture=True,
+            extra={'STATIC_JOB':str(private),'CNLAW_RESIDENT_LEAN':str(lean)})
+        require(wrong.returncode!=0 and b'detected compiler differs from Lake installation' in wrong.stdout+wrong.stderr and
+                all(compiler.h(f)==h for f,h in original.items()),'wrong compiler policy was not rejected before mutation')
+        (private/'policy.json').write_text(json.dumps(policy))
         t=time.monotonic()
         with resident_broker.serve(private,policy) as broker:run(lake,'env',loader,shim,private/'names','--ab',extra={'STATIC_JOB':str(private),'CNLAW_RESIDENT_LEAN':str(lean)})
         broker_seconds=time.monotonic()-t;run(lake,'--no-build','--no-cache','-q','query',*(f'+{m}:olean' for m in modules))

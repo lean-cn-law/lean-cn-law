@@ -82,6 +82,25 @@ def preparation_targets(resident):
     # The same independent registry controls are required in either frontend.
     return targets+['CnLaw.Kernel.Syntax.Source.EditionRegistry']
 
+def discovered_compiler(private):
+    # The reviewed real Lean detector and Shell --print-prefix use the
+    # same getBuildDir. Independently require that its actual executable
+    # is the corresponding installed compiler, then seal its actual bytes.
+    receipt=json.loads((private/'compiler.json').read_bytes())
+    check(isinstance(receipt,dict) and set(receipt)=={'prefix','executable'} and
+          all(isinstance(v,str) and P(v).is_absolute() and not any(c in v for c in ('\n','\r','\x00'))
+              for v in receipt.values()),'invalid detected compiler receipt')
+    lean=(P(receipt['prefix'])/'bin/lean').resolve(strict=True)
+    check(lean==P(receipt['executable']).resolve(strict=True) and lean.is_file() and
+          os.access(lean,os.X_OK),'detector executable differs from installation')
+    return dict(path=str(lean),sha=h(lean))
+
+def checked_discovered_compiler(compiler):
+    lean=P(compiler['path'])
+    check(lean.resolve(strict=True)==lean and lean.is_file() and os.access(lean,os.X_OK) and
+          h(lean)==compiler['sha'],'detected compiler changed before launch')
+    return lean
+
 def discover(possible,files,private,env,run_native):
     # The sole native eligibility detector. Callers choose a source roster,
     # never a law-specific acceleration list or a second parser.
@@ -90,10 +109,11 @@ def discover(possible,files,private,env,run_native):
     detect=private/'DetectDriver.lean'
     detect.write_text('import CnLawTools.HeaderCache.Detect\nopen Lean Elab Command\nrun_cmd CnLawTools.HeaderCache.detect\n')
     run_native(['lake','env','lean','-j1','--root='+str(private),str(detect)],env)
+    compiler=discovered_compiler(private)
     chosen=json.loads((private/'selected.json').read_bytes())
     check(all(item['path'] in possible for item in chosen),'unscanned target')
     check(len(chosen)==len(set(x['path'] for x in chosen)),'duplicate source')
-    return chosen,headers_for(chosen,files)
+    return chosen,headers_for(chosen,files),compiler
 
 def grouped(chosen,headers):
     cohorts={}
@@ -124,15 +144,15 @@ def resident_cpu_limit():
     import resident_broker
     return resident_broker.cpu_capacity(maximum=3)
 
-def launch(private,env,files,seal,chosen,headers,paths,mode,resident,run_native,workers=2):
+def launch(private,env,files,seal,chosen,headers,paths,mode,resident,run_native,compiler,workers=2):
     # Same exact compiler adapter and same already-qualified private broker.
     # The actual Lake launcher owns all output, traces and build hashes.
     prepared_start=time.monotonic()
     check(files==manifest(),'source change before launch')
     sealed=time.monotonic()
-    lean=(P(sp.check_output(['lake','env','lean','--print-prefix'],text=True).strip())/'bin/lean').resolve(strict=True)
+    lean=checked_discovered_compiler(compiler)
     toolchain_ready=time.monotonic()
-    policy=dict(lean=str(lean),lean_sha=h(lean),root=str(root),job=fingerprint([seal,uuid.uuid4().hex]),ab=mode=="--ab",
+    policy=dict(lean=str(lean),lean_sha=compiler['sha'],root=str(root),job=fingerprint([seal,uuid.uuid4().hex]),ab=mode=="--ab",
                 headers={str(root/x['path']):headers[str(root/x['path'])] for x in chosen},
                 sources={str(root/x['path']):files[str(root/x['path'])] for x in chosen})
     shim=private/'compile';env=dict(env)
@@ -247,9 +267,9 @@ def cold_resident_build(paths,run_native,*,approval,workers=2):
     for p in paths:
         q=P(p);check(not q.is_absolute() and q.as_posix()==p and source_path_for_module(module_name_for_path(q)).as_posix()==p and str(root/q) in files,'unreviewed cold source')
     with tempfile.TemporaryDirectory(prefix='lean-local-') as temp:
-        private=P(temp).resolve();env=dict(os.environ,STATIC_JOB=str(private));chosen,headers=discover(paths,files,private,env,run_native);recognized=len(chosen);chosen=large_cohorts(grouped(chosen,headers));order=cold_order(paths,chosen)
+        private=P(temp).resolve();env=dict(os.environ,STATIC_JOB=str(private));chosen,headers,compiler=discover(paths,files,private,env,run_native);recognized=len(chosen);chosen=large_cohorts(grouped(chosen,headers));order=cold_order(paths,chosen)
         detection_done=time.monotonic()
-        launched=launch(private,env,files,seal,chosen,headers,order,'--cold',True,run_native,workers=workers)
+        launched=launch(private,env,files,seal,chosen,headers,order,'--cold',True,run_native,compiler,workers=workers)
         reports=[json.loads(q.read_bytes()) for q in private.glob('*.record.json')]
         receipt_started=time.monotonic()
         receipt=cold_receipts(paths,chosen,files,reports)
@@ -291,7 +311,7 @@ def main():
         targets={source_path_for_module(m).as_posix() for m in project_lean_modules()}
         possible=[p.relative_to(root).as_posix() for p in candidates if p.relative_to(root).as_posix() in targets]
         run_native=lambda args,env:command(*args,env=env)
-        chosen,headers=discover(possible,files,job,env,run_native)
+        chosen,headers,compiler=discover(possible,files,job,env,run_native)
         recognized=len(chosen)
         if not chosen:
             check(mode!='--ab','no actual eligible smoke inputs')
@@ -316,7 +336,7 @@ def main():
                 return
         t3=time.monotonic()
         start=time.monotonic()
-        launched=launch(job,env,files,seal,chosen,headers,[x['path'] for x in chosen],mode,resident,run_native)
+        launched=launch(job,env,files,seal,chosen,headers,[x['path'] for x in chosen],mode,resident,run_native,compiler)
         elapsed=launched["lake_seconds"]
         from lean_module_path import module_name_for_path
         recheckStart=time.monotonic()

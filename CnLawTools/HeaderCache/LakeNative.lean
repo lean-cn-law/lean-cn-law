@@ -38,6 +38,18 @@ def build (args : List String) : IO Unit := do
   let elan ← findElanInstall?
   let some lean ← findLeanInstall?
     | throw <| IO.userError "Lean toolchain unavailable"
+  -- The detector's sealed compiler must also be the original compiler
+  -- independently selected by this actual Lake workspace. Check before
+  -- replacing it with the private adapter; no stale toolchain fallback.
+  let some job ← IO.getEnv "STATIC_JOB"
+    | throw <| IO.userError "missing private compiler policy"
+  let .ok policy := Lean.Json.parse (← IO.FS.readFile (FilePath.mk job / "policy.json"))
+    | throw <| IO.userError "invalid private compiler policy"
+  let .ok expected := policy.getObjValAs? String "lean"
+    | throw <| IO.userError "missing detected compiler path"
+  let expected ← IO.FS.realPath expected
+  unless (← IO.FS.realPath lean.lean) == expected do
+    throw <| IO.userError "detected compiler differs from Lake installation"
   let lake := LakeInstall.ofLean lean
   unless ← lake.lake.pathExists do throw <| IO.userError "Lake toolchain unavailable"
   let prior ← (Lake.Env.compute lake lean elan).toIO IO.userError
@@ -46,6 +58,8 @@ def build (args : List String) : IO Unit := do
       lakeEnv := prior, wsDir := base, relConfigFile := "lakefile.toml",
       updateDeps := false, updateToolchain := false }).toBaseIO
     | throw <| IO.userError "cannot resolve workspace"
+  unless (← IO.FS.realPath ws.lakeEnv.lean.lean) == expected do
+    throw <| IO.userError "detected compiler differs from Lake workspace"
   let ws := { ws with lakeEnv := { ws.lakeEnv with
     lean := { ws.lakeEnv.lean with lean := (shim : FilePath) },
     noCache := if mode != "--group" then true else ws.lakeEnv.noCache,
