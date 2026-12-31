@@ -219,7 +219,7 @@ private partial def judgmentReferences (owner : Name) (value : Expr) :
   | _ => return inspected value.getUsedConstants
 
 /-- 取实际 LegalModel 构造的 expected 字段；不抽取 Reading 的依赖。 -/
-private def expectedReferences (owner : Name) (value : Expr) : MetaM MeaningReferenceInventory := do
+private partial def expectedReferences (owner : Name) (value : Expr) : MetaM MeaningReferenceInventory := do
   if value.isAppOf ``LegalModel.Versioned.caseAt then
     let args := value.getAppArgs
     -- The trailing membership proof may retain the elaborated source data.
@@ -251,6 +251,15 @@ private def expectedReferences (owner : Name) (value : Expr) : MetaM MeaningRefe
     if model.isAppOf ``LegalModel.mk then
       return ← judgmentReferences owner model.getAppArgs.back!
     return ← unresolved
+  -- A computed projection can also produce the entire LegalModel, e.g. the
+  -- value of a proof-carrying selected-source subtype. Apply the same
+  -- constructor authentication as for judgment fields before reduction.
+  -- A checked property of the receiver is not provenance of its model.
+  let env ← getEnv
+  if let some (structureName, index, receiver, args) := projection? env value then
+    if let some field := constructorField? env structureName index receiver then
+      return ← expectedReferences owner (mkAppN field args)
+    return unresolvedMeaning owner .computedProjection
   let body ← Meta.whnf value
   if body.isAppOf ``LegalModel.mk then
     return ← judgmentReferences owner body.getAppArgs.back!

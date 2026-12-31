@@ -334,8 +334,19 @@ def selected : LegalModel Nat := ⟨readingOnly.reading, pair.2.1⟩
 def literal : LegalModel Nat := ⟨readingOnly.reading, (other.expected, known.expected).2⟩
 def computed : LegalModel Nat := ⟨readingOnly.reading, opaquePair.1⟩
 def mixed : LegalModel Nat := ⟨readingOnly.reading, opaquePair.1 + known.expected⟩
+-- Same projection rule at the model root, not only the expected field.
+private def directModels : LegalModel Nat × LegalModel Nat :=
+  (⟨readingOnly.reading, known.expected⟩, other)
+def literalModel : LegalModel Nat := directModels.1
+private def makeChecked (candidate : LegalModel Nat) : {model : LegalModel Nat // True} :=
+  ⟨candidate, trivial⟩
+private def opaqueChecked : {model : LegalModel Nat // True} :=
+  makeChecked ⟨readingOnly.reading, known.expected⟩
+def computedModel : LegalModel Nat := opaqueChecked.1
+def directChecked : LegalModel Nat :=
+  (⟨⟨readingOnly.reading, known.expected⟩, trivial⟩ : {model : LegalModel Nat // True}).1
 #eval show Lean.MetaM Unit from do
-  for name in [``selected, ``literal] do
+  for name in [``selected, ``literal, ``literalModel, ``directChecked] do
     let result ← modelMeaningReferenceInventory (← getConstInfo name)
     unless result.references.contains ``known && !result.references.contains ``other &&
         !result.references.contains ``readingOnly && result.unresolved.isEmpty do
@@ -349,6 +360,11 @@ def mixed : LegalModel Nat := ⟨readingOnly.reading, opaquePair.1 + known.expec
   unless result.unresolved.any (fun issue => issue.reason == .computedProjection) &&
       result.references.contains ``known && !result.references.contains ``other do
     throwError "unresolved field suppressed independent judgment dependency"
+  let result ← modelMeaningReferenceInventory (← getConstInfo ``computedModel)
+  unless result.unresolved.any (fun issue => issue.reason == .computedProjection) &&
+      !result.references.contains ``known && !result.references.contains ``readingOnly &&
+      !result.references.contains ``opaqueChecked do
+    throwError "computed proof-carrying model manufactured judgment dependencies"
   IO.println "PROJECTION_DEPENDENCY_GUARDS_PASS"
 end ProjectionDependencyProbe
 """
