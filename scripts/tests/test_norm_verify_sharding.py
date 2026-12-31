@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import collections
 import contextlib
 from copy import deepcopy
 import hashlib
@@ -590,7 +591,70 @@ class NormVerifyShardingTest(unittest.TestCase):
                 with contextlib.redirect_stdout(out_batched):
                     batched = nv.discover_bindings(regs, batch_size=1)
         self.assertEqual(batched, mono)
-        self.assertEqual(out_batched.getvalue(), out_mono.getvalue())
+
+        def semantic_output(output: str, *, scans: int, builds: int) -> str:
+            # Timing telemetry is intentionally batch-dependent. Nothing
+            # except the exact structured timing rows may be excluded from
+            # the original byte-for-byte semantic stdout comparison.
+            prefix = "NormVerify timing "
+            counts = collections.Counter()
+            active = []
+            semantic = []
+            phases = {"discovery-scan-batch", "discovery-model-lake-build", "discovery-captured-driver"}
+            for line in output.splitlines(keepends=True):
+                if not line.startswith(prefix):
+                    semantic.append(line)
+                    continue
+                row = json.loads(line.removeprefix(prefix))
+                self.assertIn(row["phase"], phases)
+                self.assertIs(type(row["batch"]), int)
+                self.assertGreaterEqual(row["batch"], 1)
+                self.assertIs(type(row["count"]), int)
+                self.assertGreaterEqual(row["count"], 1)
+                key = (row["phase"], row["batch"], row["count"])
+                if row["event"] == "start":
+                    self.assertEqual(set(row), {"phase", "batch", "count", "event"})
+                    active.append(key)
+                    counts[row["phase"]] += 1
+                else:
+                    self.assertEqual(row["event"], "end")
+                    self.assertEqual(set(row), {"phase", "batch", "count", "event", "elapsed", "outcome"})
+                    self.assertEqual(row["outcome"], "returned")
+                    self.assertIs(type(row["elapsed"]), float)
+                    self.assertGreaterEqual(row["elapsed"], 0.0)
+                    self.assertTrue(active)
+                    self.assertEqual(active.pop(), key)
+            self.assertEqual(active, [])
+            self.assertEqual(counts, {"discovery-scan-batch": scans,
+                                      "discovery-model-lake-build": builds,
+                                      "discovery-captured-driver": scans})
+            return "".join(semantic)
+
+        self.assertEqual(semantic_output(out_batched.getvalue(), scans=3, builds=3),
+                         semantic_output(out_mono.getvalue(), scans=1, builds=1))
+
+        # An arbitrary line with the timing prefix is not permission to hide
+        # output: malformed JSON, unknown phases/events, illegal counts,
+        # extra keys or unmatched end events all fail this test.
+        prefix = "NormVerify timing "
+        event = {"phase": "discovery-scan-batch", "batch": 1, "count": 1, "event": "start"}
+        malformed = [
+            "{not-json}",
+            json.dumps(dict(event, phase="unknown-phase")),
+            json.dumps(dict(event, event="unknown-event")),
+            json.dumps(dict(event, count=True)),
+            json.dumps(dict(event, unexpected="non-telemetry data")),
+            json.dumps(dict(event, event="end", elapsed=0.0, outcome="returned")),
+            json.dumps(dict(event, event="end", elapsed=-1.0, outcome="returned")),
+        ]
+        for payload in malformed:
+            with self.subTest(malformed_telemetry=payload), self.assertRaises((ValueError, AssertionError)):
+                semantic_output(out_mono.getvalue() + prefix + payload + "\n", scans=1, builds=1)
+        # A non-telemetry line containing similar text anywhere else must
+        # still be included verbatim in the semantic comparison.
+        extra = "REVIEW [NormVerify timing] actual semantic message\n"
+        self.assertTrue(semantic_output(out_mono.getvalue() + extra,
+                                        scans=1, builds=1).endswith(extra))
 
     def test_article_cache_preserves_extraction_review_targets(self) -> None:
         from parsers import parse_single_markdown
