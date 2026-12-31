@@ -39,7 +39,7 @@ formalized_article article113
       | ADJ "其他" .amod
       | S .adjunction .acl
         | VERB "居住" => model reside : ObjectId := ⟨"cn.action.reside"⟩
-        | ADP "在本行政区域内" .obl
+        | ADP "在本行政区域内" .obl => model localResidenceScope : ObjectId := ⟨"cn.scope.ownAdministrativeArea"⟩
         | PART "的"
       | NOUN "民族" => model otherEthnic : ObjectId := ⟨"cn.constitution.art113.otherEthnicGroup"⟩ => { explanation := "本区域其他居住民族，定员须实际核实。" }
     | VERB
@@ -150,12 +150,15 @@ private def residenceSource113 (e : Edition) : Option Bool := do
   let s ← (db.atEdition (article113.key `representation) e).toOption
   let residence ← (query s `representation.reside).toOption
   let community ← (query s `representation.otherEthnic).toOption
+  let area ← (query s `representation.localResidenceScope).toOption
   let scope ← residence.cursor.parent?
   let noun ← scope.parent?
   return scope.node.row.grammar.dependency == some .acl &&
     (noun.children.getD []).any (·.id == community.id) &&
-    (scope.children.getD []).any (fun c => c.spelling == "在本行政区域内" &&
+    (scope.children.getD []).any (fun c => c.id == area.id && c.spelling == "在本行政区域内" &&
       c.node.row.grammar.dependency == some .obl) &&
+    area.cursor.objectId.toOption == some ⟨"cn.scope.ownAdministrativeArea"⟩ &&
+    area.cursor.modality.isNone && area.id != community.id &&
     residence.cursor.actionIdentity.toOption == some ⟨"cn.action.reside"⟩ &&
     residence.cursor.modality.isNone && residence.id != community.id
 #guard supportedEditions.all fun e => residenceSource113 e == some true

@@ -25,7 +25,13 @@ formalized_article article115
           | NOUN "宪法第三章第五节" .nsubj => model citedPart : ObjectId := ⟨"cn.constitution.chapter3.section5"⟩ => { explanation := "指向本宪法规定的地方国家机关职权。" }
           | VERB "规定" => model ordinaryPrescription := CnLaw.Semantics.Constitution.StateCouncilPowers.powers.prescribeBinding5
           | PART "的"
-        | NOUN "地方国家机关的职权"
+        | NOUN
+          | NOUN .adjunction .nmod
+            | NOUN
+              | NOUN "地方" .nmod => model ordinaryLocalLevel : ObjectId := ⟨"cn.constitution.localLevel"⟩
+              | NOUN "国家机关" => model ordinaryOrgans : ObjectId := ⟨"cn.category.stateOrgans"⟩
+            | PART "的" .case
+          | NOUN "职权" => model ordinaryAuthority : ObjectId := ⟨"cn.constitution.authority"⟩
     | PUNCT "，"
     | VERB .conj model autonomyKind : NKind := .power
       | ADV "同时" .advmod => model parallelApplication : LexicalModifier := .parallelApplication
@@ -41,7 +47,7 @@ formalized_article article115
               | NOUN "其他法律" .conj
             | VERB "规定" => model autonomyPrescription := CnLaw.Semantics.Constitution.StateCouncilPowers.powers.prescribeBinding5
             | PART "的"
-          | NOUN "权限"
+          | NOUN "权限" => model autonomyCompetence : ObjectId := ⟨"cn.scope.competence"⟩
       | VERB "行使" => model exerciseAutonomy : ObjectId := ⟨"cn.constitution.art115.exerciseAutonomy"⟩
       | NOUN "自治权" .obj => use_term regionalAutonomy.autonomyPowerTerm as autonomyPower
     | PUNCT "，"
@@ -120,4 +126,36 @@ private def prescriptionSources115 (e : Edition) : Option Bool := do
   return absent.cursor.semanticPayloads.toOption.isNone &&
     (absentState.cursor.resolve `preamble.paragraph5.sentence1.prcTerm).toOption.isNone
 #guard supportedEditions.all fun e => prescriptionSources115 e == some true
+-- Ordinary local organs' powers and the competence that limits exercise
+-- of autonomy are different actual nominal arguments, not transferable
+-- grants of power to a concrete institution.
+private def authoritySources115 (e : Edition) : Option Bool := do
+  let db ← (registryFor [article115]).toOption
+  let s ← (db.atEdition (article115.key `autonomyPowers) e).toOption
+  let ordinary ← (query s `autonomyPowers.ordinaryAuthority).toOption
+  let organs ← (query s `autonomyPowers.ordinaryOrgans).toOption
+  let level ← (query s `autonomyPowers.ordinaryLocalLevel).toOption
+  let competence ← (query s `autonomyPowers.autonomyCompetence).toOption
+  let ordinaryAction ← (query s `autonomyPowers.exerciseOrdinary).toOption
+  let autonomyAction ← (query s `autonomyPowers.exerciseAutonomy).toOption
+  let first ← (ordinaryAction.cursor.predicateContentFor none).toOption
+  let second ← (autonomyAction.cursor.predicateContentFor none).toOption
+  let obj ← first.object
+  let ordinaryNominal ← ordinary.cursor.parent?
+  let possessive ← (ordinaryNominal.children.getD []).find? (fun c =>
+    c.node.row.grammar.adjunction && c.node.row.grammar.dependency == some .nmod)
+  let orgNominal ← organs.cursor.parent?
+  let competenceNominal ← competence.cursor.parent?
+  let [scope] := second.obliques | none
+  let (_,actualBasis) ← scope.adposition .obl
+  return obj.node.start ≤ ordinary.id && ordinary.id ≤ obj.id &&
+    possessive.node.start ≤ organs.id && organs.id ≤ possessive.id &&
+    (orgNominal.children.getD []).any (fun c => c.id == level.id && c.node.row.grammar.dependency == some .nmod) &&
+    ordinary.cursor.objectId.toOption == some ⟨"cn.constitution.authority"⟩ &&
+    organs.cursor.objectId.toOption == some ⟨"cn.category.stateOrgans"⟩ &&
+    level.cursor.objectId.toOption == some ⟨"cn.constitution.localLevel"⟩ &&
+    competence.cursor.objectId.toOption == some ⟨"cn.scope.competence"⟩ &&
+    actualBasis.id == competenceNominal.id && ordinary.id != competence.id &&
+    !(obj.node.start ≤ competence.id && competence.id ≤ obj.id)
+#guard supportedEditions.all fun e => authoritySources115 e == some true
 CNLAW-END-TESTS -/

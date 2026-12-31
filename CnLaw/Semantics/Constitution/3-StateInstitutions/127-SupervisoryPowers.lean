@@ -16,7 +16,7 @@ formalized_article article127
           | ADP "依照" => model basis : NormativeBasis := .sourceRequired
           | NOUN .obl
             | NOUN "法律" => use_term constitutionalSupremacy.nationalLawTerm as law
-            | NOUN "规定" .compound
+            | NOUN "规定" .compound => model prescriptionKind : ObjectId := ⟨"cn.qualifier.statutoryRule"⟩
         | ADV "独立" .advmod => model independence : ObjectId := ⟨"cn.constitution.independentExercise"⟩
         | VERB "行使" => model exercise : ObjectId := ⟨"cn.action.exercise"⟩
         | NOUN "监察权" .obj => model power : ObjectId := ⟨"cn.constitution.supervisoryPower"⟩
@@ -76,6 +76,8 @@ end CnLaw.Semantics.Constitution.SupervisoryPowers
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«127-SupervisoryPowers»
 
+import CnLaw.Kernel.Syntax.Tree.Nominal
+
 namespace CheckArticle127Source
 open CnLaw CnLaw.Syntax.Static CnLaw.Semantics.Constitution.SupervisoryPowers
 
@@ -90,5 +92,20 @@ private def sourceChecks : Option Bool := do
       !(db.atEdition (article127.key `coordination) e).isOk)
 
 #guard sourceChecks == some true
+
+-- A generic prescription qualifier identifies no specific applicable law.
+#guard (show Option Bool from do
+  let db ← (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.registryFor [article127]).toOption
+  let selected ← (db.atEdition (article127.key `independent) .amended2018).toOption
+  let p ← (query selected `independent.prescriptionKind).toOption
+  let law ← (query selected `independent.law).toOption
+  let marker ← (query selected `independent.basis).toOption
+  let scope ← marker.cursor.parent?
+  let (_,nominal) ← scope.adposition .obl
+  let head ← nominal.nominalHead.toOption
+  return head.id == law.id && (nominal.children.getD []).any (·.id == p.id) &&
+    p.cursor.node.row.grammar.dependency == some .compound &&
+    p.cursor.objectId.toOption == some ⟨"cn.qualifier.statutoryRule"⟩ &&
+    marker.cursor.binding.bind (·.meaning) == some (.legalBasis .sourceRequired)) == some true
 end CheckArticle127Source
 CNLAW-END-TESTS -/

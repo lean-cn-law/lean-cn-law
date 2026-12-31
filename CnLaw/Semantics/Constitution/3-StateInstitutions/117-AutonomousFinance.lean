@@ -19,7 +19,9 @@ formalized_article article117
       | NOUN .obj
         | S .adjunction .acl
           | VERB "管理" => model manage : ObjectId := ⟨"cn.constitution.art117.manageFinance"⟩
-          | NOUN "地方财政" .obj
+          | NOUN .obj
+            | NOUN "地方" .nmod => model financeLevel : ObjectId := ⟨"cn.constitution.localLevel"⟩
+            | NOUN "财政" => model finance : ObjectId := ⟨"cn.qualifier.publicFinance"⟩
           | PART "的"
         | NOUN "自治权" => model power : NamedNormativePosition :=
             { identity := ⟨"cn.constitution.art117.financeAutonomy"⟩, kind := .power }
@@ -99,6 +101,15 @@ private def fiscalPosition117 (e : Edition) : Option Bool := do
   let actor ← (query selected `fiscalAutonomy.agency).toOption
   let [position] ← root.cursor.ascriptions | none
   let action ← (root.cursor.ascribedAction manage.cursor).toOption
+  let finance ← (query selected `fiscalAutonomy.finance).toOption
+  let level ← (query selected `fiscalAutonomy.financeLevel).toOption
+  let object ← action.object
+  let head ← object.nominalHead.toOption
+  guard (head.id == finance.id && (object.children.getD []).any
+    (fun c => c.id == level.id && c.node.row.grammar.dependency == some .nmod) &&
+    finance.cursor.objectId.toOption == some ⟨"cn.qualifier.publicFinance"⟩ &&
+    level.cursor.objectId.toOption == some ⟨"cn.constitution.localLevel"⟩ &&
+    level.cursor.objectId.toOption != actor.cursor.objectId.toOption)
   return position.verb.id == carrier.id && position.nominal.id == power.id &&
     position.kind == .power && power.cursor.objectId.toOption == some ⟨"cn.constitution.art117.financeAutonomy"⟩ &&
     position.holder.node.start ≤ actor.id && actor.id ≤ position.holder.id &&

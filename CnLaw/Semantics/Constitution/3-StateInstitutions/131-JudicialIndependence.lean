@@ -18,7 +18,7 @@ formalized_article article131
           | ADP "依照" => model legalBasis : NormativeBasis := .sourceRequired
           | NOUN .obl
             | NOUN "法律" => use_term constitutionalSupremacy.nationalLawTerm as statute
-            | NOUN "规定" .compound
+            | NOUN "规定" .compound => model prescriptionKind : ObjectId := ⟨"cn.qualifier.statutoryRule"⟩
         | ADV "独立" .advmod => model independent : ObjectId := ⟨"cn.constitution.independentExercise"⟩
         | VERB "行使" => model exercise : ObjectId := ⟨"cn.action.exercise"⟩
         | NOUN .obj export_term authorityTerm model power : ObjectId := ⟨"cn.constitution.judicialPower"⟩
@@ -89,6 +89,14 @@ private def lawfulPassiveControl : Option Bool := do
     let receive ← (query selected `courtIndependence.affected).toOption
     let composite ← (query selected `courtIndependence.power).toOption
     let scope ← (exercise.cursor.lawfulPassiveScope receive.cursor).toOption
+    let prescription ← (query selected `courtIndependence.prescriptionKind).toOption
+    let statuteWord ← (query selected `courtIndependence.statute).toOption
+    let (legalMarker,nominal) ← scope.law.adposition .obl
+    let head ← nominal.nominalHead.toOption
+    guard (prescription.cursor.objectId.toOption == some ⟨"cn.qualifier.statutoryRule"⟩ &&
+      prescription.cursor.node.row.grammar.dependency == some .compound &&
+      (nominal.children.getD []).any (·.id == prescription.id) && head.id == statuteWord.id &&
+      legalMarker.binding.bind (·.meaning) == some (.legalBasis .sourceRequired))
     guard (composite.cursor.identity == some ⟨"cn.constitution.judicialPower"⟩)
     let window ← articlePreparedWindows.windowForReference? selected.ref
     let event : DatedOccurrenceKey Nat := ⟨⟨"fixture.case"⟩,window.begins⟩
