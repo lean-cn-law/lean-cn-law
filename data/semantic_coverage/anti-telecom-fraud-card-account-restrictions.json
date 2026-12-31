@@ -1,0 +1,20 @@
+[
+  {
+    "law_id": "cn_08_004",
+    "article": "31",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.CardAccountRestrictions",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.CardAccountRestrictions.art31_prohibited_card_account_acts_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "31",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.CardAccountRestrictions",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.CardAccountRestrictions.art31_credit_record_and_measures_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "31",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.CardAccountRestrictions",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.CardAccountRestrictions.art31_appeal_and_remedies_iff"
+  }
+]
