@@ -14,6 +14,13 @@ reducible constructors of the existing typed records, not decoders or
 semantic operations. Keep the calls in native code so every article need
 not compile the same default-field initialization instructions. -/
 
+/-- The exact identity-only binding already produced by the source reader.
+Share construction of its two present and two absent fields; this does
+not resolve a declaration, cast a category, or infer missing identity. -/
+@[noinline] def literalIdentityBinding (declaration : Lean.Name)
+    (identity : CnLaw.Objects.ObjectId) : SourcePayloadBinding :=
+  ⟨some declaration, some identity, none, none⟩
+
 def literalAttachment : Attachment := {}
 
 @[noinline] def literalLabel (category : PhraseStructure.Cat)

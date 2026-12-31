@@ -18,7 +18,7 @@ private def staticLiteralPrimitive (n : Name) : Bool :=
    ``List.toArray,
    ``Artifact.literalAttachment, ``Artifact.literalLabel, ``Artifact.literalRow,
    ``Artifact.literalTimed, ``Artifact.literalTimedRow, ``Artifact.literalBareTimedRow,
-   ``Artifact.literalList4].contains n
+   ``Artifact.literalList4, ``Artifact.literalIdentityBinding].contains n
 
 /-- Lean's actual Nat reifier uses the standard numeral instance application.
 Accept only the exact fully applied shape with matching literal argument; no

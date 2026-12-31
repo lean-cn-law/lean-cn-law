@@ -37,6 +37,124 @@ formalized_article demo retained_from false where
       | NOUN "乙" .obj => model pendingLaw : LawSource.LawIdentity := (.pending "fixture.referenced" "Hypothetical instrument")
     | PUNCT "。"
 
+-- Keep the actual source binding and its stable identity distinct from
+-- a referent classification, anonymous binding, or normative meaning.
+-- The same static source constructors accept independent scripts; this
+-- deliberately does not claim to tokenize or parse an unannotated language.
+formalized_article identityFixture retained_from false where
+  | S english source 2 "1"
+    | NOUN "worker" => model owner : CnLaw.Objects.ObjectId := ⟨"fixture.worker"⟩
+  | S chinese source 2 "2"
+    | NOUN "劳动者" => model owner : CnLaw.Objects.ObjectId := ⟨"fixture.劳动者"⟩
+  | S arabic source 2 "3"
+    | NOUN "عامل" => model owner : CnLaw.Objects.ObjectId := ⟨"fixture.عامل"⟩
+  | S japanese source 2 "4"
+    | NOUN "労働者" => model owner : CnLaw.Objects.ObjectId := ⟨"fixture.労働者"⟩
+
+-- Universal, type-parametric constructor equalities, independent of any
+-- author source spelling, position, law, edition, or test sample length.
+example : literalAttachment = ({} : Attachment) := rfl
+
+example (cat : PhraseStructure.Cat) (dep : Option UD.DepRel) (adj : Bool)
+    (distribution : AdjunctDistribution) :
+    literalLabel cat dep adj distribution =
+      { category := cat, dependency := dep, adjunction := adj, distribution := distribution } := rfl
+
+example {G V : Type} (shape : Shape) (grammar : G)
+    (names : List Name) (value : Option V) :
+    literalRow shape grammar names value =
+      (⟨shape,grammar,names,value,none,none,.premise,[]⟩ : Row G V) := rfl
+
+example {G V : Type} (row : Row G V) :
+    literalTimed row = (⟨row,none,[],false⟩ : TimedRow G V) := rfl
+
+example {G V : Type} (shape : Shape) (grammar : G)
+    (names : List Name) (value : Option V) :
+    literalTimedRow shape grammar names value =
+      (⟨⟨shape,grammar,names,value,none,none,.premise,[]⟩,none,[],false⟩ : TimedRow G V) := rfl
+
+example {G V : Type} (shape : Shape) (grammar : G) :
+    literalBareTimedRow (V := V) shape grammar =
+      (⟨⟨shape,grammar,[],none,none,none,.premise,[]⟩,none,[],false⟩ : TimedRow G V) := rfl
+
+example {α : Type} (a b c d : α) (tail : List α) :
+    literalList4 a b c d tail = a :: b :: c :: d :: tail := rfl
+
+example (declaration : Name) (id : CnLaw.Objects.ObjectId) :
+    literalIdentityBinding declaration id =
+      (⟨some declaration,some id,none,none⟩ : SourcePayloadBinding) := rfl
+
+private def unregisteredIdentityBinding (declaration : Name)
+    (identity : CnLaw.Objects.ObjectId) : SourcePayloadBinding :=
+  literalIdentityBinding declaration identity
+
+run_cmd do
+  let env ← getEnv
+  let some body := (env.find? ``identityFixture).bind (·.value?)
+    | throwError "missing authored identity binding"
+  unless Lower.StaticRoster.canonicalStaticArticleBody env body &&
+      body.getUsedConstants.contains ``literalIdentityBinding do
+    throwError "actual authored identity did not use the shared literal"
+  let forged := body.replace fun node =>
+    if node.isConstOf ``literalIdentityBinding then some (mkConst ``unregisteredIdentityBinding) else none
+  if Lower.StaticRoster.canonicalStaticArticleBody env forged then
+    throwError "unregistered identity binding constructor accepted"
+
+-- All genuine field combinations retain the ordinary typed constructor if
+-- any optional field differs. Compare each expression to the unchanged
+-- derived constructor using Lean's actual definitional equality.
+run_cmd do
+  let id : CnLaw.Objects.ObjectId := ⟨"fixture.owner"⟩
+  let only : SourcePayloadBinding := ⟨some `claim.owner, some id, none, none⟩
+  let otherId := { only with identity := some ⟨"fixture.other"⟩ }
+  let otherName := { only with declaration := some `claim.other }
+  let presentEmpty := { only with identity := some (CnLaw.Objects.ObjectId.ofString "") }
+  let presentAnonymous := { only with declaration := some .anonymous }
+  let cases : List (SourcePayloadBinding × Bool) :=
+    [(only,true),(otherId,true),(otherName,true),(presentEmpty,true),(presentAnonymous,true),
+     ({only with declaration := none},false),
+     ({only with identity := none},false),
+     ({only with referent := some (.object id)},false),
+     ({only with referent := some (.category ⟨"fixture.class"⟩ id)},false),
+     ({only with referent := some .unidentified},false),
+     ({only with meaning := some (.lawIdentity (.registered "fixture.referenced"))},false)]
+  let verify : SourcePayloadBinding → Bool → Lean.Elab.Command.CommandElabM Unit :=
+    fun value compact => do
+      let actual := toExpr value
+      unless actual.getUsedConstants.contains ``literalIdentityBinding == compact do
+        throwError "shared identity constructor used for non-identity data"
+      let ordinary := instToExprSourcePayloadBinding.toExpr value
+      let equal ← Lean.Elab.Command.liftTermElabM do
+        Lean.Meta.isDefEq actual ordinary
+      unless equal do throwError "identity binding projection changed a typed field"
+  for (value,compact) in cases do
+    verify value compact
+  -- Exhaust every optional-field presence mask with independent values,
+  -- including encoded names with numeric and string components and mixed
+  -- scripts. No classification is guessed from any of these spellings.
+  let declarations : List (Option Name) :=
+    [none,some .anonymous,some (.str .anonymous "droit"),
+      some (.num (.str .anonymous "权利") 7)]
+  let identities : List (Option CnLaw.Objects.ObjectId) :=
+    [none,some ⟨""⟩,some ⟨"droit.résident"⟩,some ⟨"حق.عامل"⟩,some ⟨"法.権利"⟩]
+  let referents : List (Option CnLaw.Objects.ObjectRef) :=
+    [none,some .unidentified,some (.object id),some (.category ⟨"fixture.category"⟩ id)]
+  let meanings : List (Option SourceAtomicMeaning) :=
+    [none,some (.lawIdentity (.registered "fixture.referenced")),
+      some (.lawIdentity (.pending "fixture.pending" "unverified"))]
+  for declaration in declarations do
+    for identity in identities do
+      for referent in referents do
+        for meaning in meanings do
+          verify ⟨declaration,identity,referent,meaning⟩
+            (declaration.isSome && identity.isSome && referent.isNone && meaning.isNone)
+  for (left,right) in [(only,otherId),(only,otherName),
+      (presentEmpty,{presentEmpty with identity := none}),
+      (presentAnonymous,{presentAnonymous with declaration := none})] do
+    let equal ← Lean.Elab.Command.liftTermElabM do
+      Lean.Meta.isDefEq (toExpr left) (toExpr right)
+    if equal then throwError "distinct or absent identity field was collapsed"
+
 -- The actual author projection uses only the shared typed literal
 -- constructors. An equivalent but unregistered callable is not a literal.
 private def unregisteredTimedRow {G V : Type} (shape : Shape) (grammar : G) : TimedRow G V :=
@@ -67,22 +185,37 @@ run_cmd do
 -- Compare the compact reflection against an independently constructed
 -- ordinary List.cons expression, including a distinct final tail, and use
 -- Lean's definitional equality (not a separately interpreted packet).
-private def plainRowsExpr (rows : List (TimedRow Label Bindings)) : Expr :=
-  let ty := toTypeExpr (TimedRow Label Bindings)
+private def plainRowsExpr {G V : Type} [ToExpr G] [ToExpr V]
+    (rows : List (TimedRow G V)) : Expr :=
+  let ty := toTypeExpr (TimedRow G V)
   rows.foldr (fun row rest => mkApp3 (mkConst ``List.cons [.zero]) ty (toExpr row) rest)
     (mkApp (mkConst ``List.nil [.zero]) ty)
 
+private def verifyRowsExpr {G V : Type} [ToExpr G] [ToExpr V]
+    (rows : List (TimedRow G V)) : Lean.Elab.Command.CommandElabM Unit := do
+  let actual := toExpr rows
+  unless actual.getUsedConstants.contains ``literalList4 == decide (4 ≤ rows.length) do
+    throwError "wrong shared-list extent: {rows.length}"
+  let equal ← Lean.Elab.Command.liftTermElabM do
+    Lean.Meta.isDefEq actual (plainRowsExpr rows)
+  unless equal do throwError "shared list changed row order or tail: {rows.length}"
+
 run_cmd do
   let label : Label := { category := .lex .NOUN }
-  for n in [0,1,2,3,4,5,6,7,8,9,10,11] do
+  for n in List.range 12 ++ [31,32,33,63,64,65] do
     let rows : List (TimedRow Label Bindings) :=
       (List.range n).map fun i => literalBareTimedRow (.token (toString i)) label
-    let actual := toExpr rows
-    unless actual.getUsedConstants.contains ``literalList4 == decide (4 ≤ n) do
-      throwError "wrong shared-list extent: {n}"
-    let equal ← Lean.Elab.Command.liftTermElabM do
-      Lean.Meta.isDefEq actual (plainRowsExpr rows)
-    unless equal do throwError "shared list changed row order or tail: {n}"
+    verifyRowsExpr rows
+    -- The very same List reflection works for arbitrary, non-legal element
+    -- types, present vs absent payload and tracked mutable-edition fields.
+    let words := #["", "worker", "résident", "劳动者", "عامل", "労働者", "근로자"]
+    let generic : List (TimedRow Bool Nat) := (List.range n).map fun i =>
+      { row :=
+          { shape := .token (words[i % words.size]! ++ toString i)
+            grammar := i % 2 == 0
+            value := if i % 3 == 0 then none else some i }
+        window := if i % 2 == 0 then none else some ⟨i,i+1⟩ }
+    verifyRowsExpr generic
 
 -- A nonempty payload option is not the bare-row form, even when the
 -- carried list happens to be empty. Rich source fields stay fully typed.

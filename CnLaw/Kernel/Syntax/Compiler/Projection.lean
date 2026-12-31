@@ -62,6 +62,15 @@ deriving instance ToExpr for CnLaw.Syntax.SourceOperation
 deriving instance ToExpr for CnLaw.LawSource.LawIdentity
 deriving instance ToExpr for CnLaw.Syntax.SourceAtomicMeaning
 deriving instance ToExpr for CnLaw.Syntax.SourcePayloadBinding
+
+instance (priority := 1100) compactIdentityBindingToExpr : ToExpr SourcePayloadBinding where
+  toTypeExpr := instToExprSourcePayloadBinding.toTypeExpr
+  toExpr value :=
+    match value with
+    | ⟨some declaration, some identity, none, none⟩ =>
+      mkApp2 (mkConst ``Artifact.literalIdentityBinding) (toExpr declaration) (toExpr identity)
+    | _ => instToExprSourcePayloadBinding.toExpr value
+
 deriving instance ToExpr for CnLaw.LawSource.ArticlePosition
 deriving instance ToExpr for CnLaw.Syntax.AdjunctDistribution
 deriving instance ToExpr for CnLaw.Syntax.LocalSyntaxCandidate
