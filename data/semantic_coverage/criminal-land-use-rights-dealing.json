@@ -1,0 +1,7 @@
+[
+  {"law_id": "cn_08_001", "article": "228", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.LandUseRightsDealingCrime", "theorem": "CnLaw.Semantics.CriminalLandUseRightsDealing.art228_elements_iff"},
+  {"law_id": "cn_08_001", "article": "228", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.LandUseRightsDealingCrime", "theorem": "CnLaw.Semantics.CriminalLandUseRightsDealing.art228_penalty_tiers_iff"},
+  {"law_id": "cn_08_001", "article": "228", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.LandUseRightsDealingCrime", "theorem": "CnLaw.Semantics.CriminalLandUseRightsDealing.art228_basic_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "228", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.LandUseRightsDealingCrime", "theorem": "CnLaw.Semantics.CriminalLandUseRightsDealing.art228_aggravated_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "228", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.LandUseRightsDealingCrime", "theorem": "CnLaw.Semantics.CriminalLandUseRightsDealing.art228_fine_ratio_bounds_iff"}
+]
