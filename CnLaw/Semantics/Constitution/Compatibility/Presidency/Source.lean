@@ -141,7 +141,7 @@ def atEdition? (e : Edition) : Option Output := do
   let election ← (db.atEdition (article79.key `election) e).toOption
   let plan ← (← (query election `election.electAction).toOption).cursor.agentivePassive.toOption
   let elector ← plan.actor.objectId.toOption
-  let electionOffices ← plan.targets.mapM fun c => Office.ofObjectId (← c.objectId.toOption)
+  let electionOffices ← plan.targets.mapM fun c => do Office.ofObjectId (← c.objectId.toOption)
   let eligibility ← (db.atEdition (article79.key `eligibility) e).toOption
   let checked ← checkedEligibility eligibility
   let q := checked.permission
