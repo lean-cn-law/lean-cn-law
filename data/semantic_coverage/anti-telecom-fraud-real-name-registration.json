@@ -1,0 +1,14 @@
+[
+  {
+    "law_id": "cn_08_004",
+    "article": "9",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.RealNameRegistration",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.RealNameRegistration.art9_real_name_registration_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "9",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.RealNameRegistration",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.RealNameRegistration.art9_agent_management_iff"
+  }
+]
