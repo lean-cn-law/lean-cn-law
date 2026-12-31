@@ -536,7 +536,7 @@ theorem interpretLocated_index (hit : Hit s name) :
   simp [interpretLocated,interpretScopeLocated,compileConditionIndex,hit.bound]
   split
   · rename_i outside
-    have absent : s.record.tree.index.nodes[hit.id]? = none := Array.getElem?_eq_none outside
+    have absent : s.record.tree.index.nodes[hit.id]? = none := outside
     have impossible : (none : Option (Occurrence Grammar Value)) = some hit.node :=
       absent.symm.trans hit.located
     cases impossible
@@ -566,7 +566,7 @@ theorem interpret_status_index (hit : Hit s name) :
     hit.bound,ConditionScope.activeStatusPlan,Except.map,bind,Except.bind]
   split
   · rename_i outside
-    have absent : s.record.tree.index.nodes[hit.id]? = none := Array.getElem?_eq_none outside
+    have absent : s.record.tree.index.nodes[hit.id]? = none := outside
     have impossible : (none : Option (Occurrence Grammar Value)) = some hit.node :=
       absent.symm.trans hit.located
     cases impossible
