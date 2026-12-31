@@ -593,6 +593,9 @@ private theorem ProcedureGeometry.fromPlan_plan (g : ProcedureGeometry s)
       | error issue => simp [needed, certified, actual, bind, Except.bind] at built
       | ok action =>
         simp [needed, certified, actual, bind, Except.bind] at built
+        change Except.ok (⟨g.subject,g.act,g.kind,action,steps,source⟩ : Procedure s) =
+          .ok p at built
+        have same := Except.ok.inj built
         subst p
         exact located.certify_plan _ source certified
 
