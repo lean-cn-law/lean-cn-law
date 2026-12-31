@@ -457,9 +457,9 @@ private def handlingStatus41 (scope applicant organ : FactStatus) (submitted : O
     if name == `handlePetitions.handlingOrgan then organ else if name == `handlePetitions.applicant then applicant else submitted id) (inputs41.filter fun a => a.name != article41.name)
 #guard (rightMembers41 true .established (fun _ => .established)).any (fun answer => answer.2 == forms)
 #guard forms.length == 3
-#guard forms.all (fun form => handlingStatus41 .established .established .established (one form) == .ok .established &&
-  handlingStatus41 .established .established .undetermined (one form) == .ok .undetermined)
-#guard handlingStatus41 .established .established .established (one criticism) == .ok .negated
+#guard forms.all (fun form => (handlingStatus41 .established .established .established (one form)).toOption == some .established &&
+  (handlingStatus41 .established .established .undetermined (one form)).toOption == some .undetermined)
+#guard (handlingStatus41 .established .established .established (one criticism)).toOption == some .negated
 
 -- The shared person qualification and local alternative actions are read
 -- with the same source-aware condition compiler that generated the rule.
@@ -467,17 +467,17 @@ private def retaliationStatus41 (scope : FactStatus) (person action : ObjectId �
   ScopeEvidence.assess article41 `prohibitRetaliation `prohibitRetaliation scope
     (fun name id => if name == `prohibitRetaliation.person then person id else action id)
 
-#guard retaliationStatus41 .established (fun _ => .established) (one (suppress)) == .ok .established
-#guard retaliationStatus41 .established (fun _ => .established) (one (retaliate)) == .ok .established
-#guard retaliationStatus41 .established (fun _ => .established) (one (retaliate) .undetermined) == .ok .undetermined
+#guard (retaliationStatus41 .established (fun _ => .established) (one (suppress))).toOption == some .established
+#guard (retaliationStatus41 .established (fun _ => .established) (one (retaliate))).toOption == some .established
+#guard (retaliationStatus41 .established (fun _ => .established) (one (retaliate) .undetermined)).toOption == some .undetermined
 
 #guard
   let values := [FactStatus.established,.negated,.undetermined]
   values.all fun actor => values.all fun suppressed => values.all fun retaliated =>
-      retaliationStatus41 .established (one (id41 "person") actor)
+      (retaliationStatus41 .established (one (id41 "person") actor)
         (fun key => if key == (suppress) then suppressed
-          else if key == (retaliate) then retaliated else .negated) ==
-        .ok (actor.and (suppressed.or retaliated))
+          else if key == (retaliate) then retaliated else .negated)).toOption ==
+        some (actor.and (suppressed.or retaliated))
 
 
 private def key : CompensationKey := ⟨⟨"infringement"⟩, ⟨"citizen"⟩, ⟨"claimant"⟩, ⟨"loss"⟩⟩
@@ -748,9 +748,9 @@ private def dutiesReport41 (who event organ : ObjectId) (scope : FactStatus)
       one action .established kind else .undetermined
   let run := fun actor event target => retaliationStatus41 .established (classify41 actor)
     (observe actor event target)
-  run official41 case41 author41 == .ok .established &&
-    run official41 case41 organ41 == .ok .undetermined &&
-    run official41 factB author41 == .ok .undetermined
+  (run official41 case41 author41).toOption == some .established &&
+    (run official41 case41 organ41).toOption == some .undetermined &&
+    (run official41 factB author41).toOption == some .undetermined
 
 private def compensation41 (who incident injured claimant harm : ObjectId) (cause : FactStatus) := (show Option FactStatus from do
   let wanted : CompensationKey := ⟨incident,injured,claimant,harm⟩

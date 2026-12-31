@@ -227,10 +227,10 @@ private def cultivationStatus (actor member : ObjectId → FactStatus) : Except 
 
 #guard [(⟨"cn.constitution.art46.youth"⟩ : ObjectId), (⟨"cn.constitution.art46.adolescents"⟩ : ObjectId),
     (⟨"cn.constitution.art46.children"⟩ : ObjectId)].all (fun ageGroup =>
-  cultivationStatus state (fun k => if k == ageGroup then .established else .negated) == .ok .established)
-#guard cultivationStatus state (fun _ => .undetermined) == .ok .undetermined
-#guard cultivationStatus state (fun _ => .negated) == .ok .negated
-#guard cultivationStatus (fun _ => .negated) (fun _ => .established) == .ok .negated
+  (cultivationStatus state (fun k => if k == ageGroup then .established else .negated)).toOption == some .established)
+#guard (cultivationStatus state (fun _ => .undetermined)).toOption == some .undetermined
+#guard (cultivationStatus state (fun _ => .negated)).toOption == some .negated
+#guard (cultivationStatus (fun _ => .negated) (fun _ => .established)).toOption == some .negated
 
 #guard
   let statuses := [FactStatus.established, .negated, .undetermined]
@@ -241,13 +241,13 @@ private def cultivationStatus (actor member : ObjectId → FactStatus) : Except 
       else if k == (⟨"cn.constitution.art46.children"⟩ : ObjectId) then child else .undetermined
     let result := cultivationStatus (fun k => if k == (⟨"cn-prc"⟩ : ObjectId) then actor else .undetermined) read
 
-    result == .ok (actor.and (youth.or (teen.or child)))
+    result.toOption == some (actor.and (youth.or (teen.or child)))
 private def dimensions46 := (at46 .amended2018).map (·.aspects)
 #guard dimensions46.any (fun kinds => kinds.eraseDups.length == 3 &&
-  kinds.all (fun kind => dimension kind (fun _ => .negated) == .ok .established))
-#guard dimension ⟨"not-enumerated"⟩ (fun _ => .undetermined) == .ok .undetermined
-#guard dimension ⟨"not-enumerated"⟩ (fun _ => .negated) == .ok .negated
-#guard dimension ⟨"separately-evidenced"⟩ (fun _ => .established) == .ok .established
+  kinds.all (fun kind => (dimension kind (fun _ => .negated)).toOption == some .established))
+#guard (dimension ⟨"not-enumerated"⟩ (fun _ => .undetermined)).toOption == some .undetermined
+#guard (dimension ⟨"not-enumerated"⟩ (fun _ => .negated)).toOption == some .negated
+#guard (dimension ⟨"separately-evidenced"⟩ (fun _ => .established)).toOption == some .established
 
 #guard (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article46] article46 (fun site index =>
   if site.source.provision.paragraph == "2" then (CnLaw.Semantics.Constitution.Tests.Sources.Geometry.ofIndex index).any fun geo =>
@@ -308,12 +308,12 @@ private def cultivate46 (e who age field : ObjectId) (other : FactStatus) :
   return (target.and included,if e == event46 && who == student && field == (⟨"cn.constitution.art46.character"⟩ : ObjectId)
     then .established else .undetermined)
 #guard ages46.all fun age => listed46.all fun field =>
-  cultivate46 event46 student age field .negated ==
-    .ok (.established, if field == (⟨"cn.constitution.art46.character"⟩ : ObjectId) then .established else .undetermined)
+  (cultivate46 event46 student age field .negated).toOption ==
+    some (.established, if field == (⟨"cn.constitution.art46.character"⟩ : ObjectId) then .established else .undetermined)
 #guard ages46.all fun age => states46.all fun other =>
-  cultivate46 event46 student age ⟨"unlisted"⟩ other == .ok (other,.undetermined)
-#guard cultivate46 student student (⟨"cn.constitution.art46.youth"⟩ : ObjectId) (⟨"cn.constitution.art46.character"⟩ : ObjectId) .negated ==
-  .ok (.undetermined,.undetermined)
+  (cultivate46 event46 student age ⟨"unlisted"⟩ other).toOption == some (other,.undetermined)
+#guard (cultivate46 student student (⟨"cn.constitution.art46.youth"⟩ : ObjectId) (⟨"cn.constitution.art46.character"⟩ : ObjectId) .negated).toOption ==
+  some (.undetermined,.undetermined)
 
 private def rejected46 (e : Edition) (clause : Bool) : Option Bool := do
   let db ← registry46
