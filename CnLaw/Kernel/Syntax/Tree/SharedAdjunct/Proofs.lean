@@ -16,7 +16,7 @@ theorem ClauseTree.coordinatedClauseSubject_none_of_localSubject
     rcases alternative with nominal | clausal
     · exact ⟨child, member, by simp [nominal]⟩
     · exact ⟨child, member, by simp [clausal]⟩
-  simp [ClauseTree.coordinatedClauseSubject?, actual, present, guard]
+  simp only [ClauseTree.coordinatedClauseSubject?, actual, present] <;> simp [guard]
 
 /-- Only a selected clause can inherit an outer subject. -/
 theorem ClauseTree.coordinatedClauseSubject_none_of_nonClause
