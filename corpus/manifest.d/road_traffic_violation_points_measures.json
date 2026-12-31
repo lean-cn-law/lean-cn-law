@@ -1,0 +1,20 @@
+{
+  "id": "road_traffic_violation_points_measures",
+  "department": "Administrative",
+  "local_file": "corpus/road_traffic_violation_points_measures.md",
+  "lawrefbook_path": "",
+  "china_law_path": "",
+  "source_url": "https://www.gov.cn/gongbao/content/2022/content_5679697.htm",
+  "title_zh": "道路交通安全违法行为记分管理办法",
+  "title_en": "Measures for Points-Based Administration of Road Traffic Safety Violations",
+  "norm_level": "departmentalRule",
+  "enacted_date": "2021-12-17",
+  "amended_date": "2021-12-17",
+  "effective_date": "2022-04-01",
+  "expected_start_article": 1,
+  "parent_law_id": null,
+  "sha256": "f7e26b7208ae7a8832d9780c78780e67d83c3c08ad9af5f527ab577c660e57a7",
+  "bytes": 19949,
+  "lines": 267,
+  "document_number": "中华人民共和国公安部令第163号"
+}
