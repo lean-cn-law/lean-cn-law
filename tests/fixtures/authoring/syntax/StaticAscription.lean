@@ -664,8 +664,9 @@ private def checkAliasViews : Bool := Id.run do
   let id := reuse.key `uses
   let defSite := {pinned defKey false with source := LawSource.SourceText.inEdition (ref false) 7 "1" "甲乙"}
   let usePin := pinned id false
-  let site := {usePin with position := {usePin.position with path := [2,1]},
-    address := .paragraph "2", source := LawSource.SourceText.inEdition (ref false) 7 "2" "甲乙丙丁戊"}
+  let usePosition : TextPosition := {usePin.position with path := [2,1]}
+  let site : Site := ⟨id, usePosition, .paragraph "2",
+    LawSource.SourceText.inEdition (ref false) 7 "2" "甲乙丙丁戊"⟩
   let pin := fun (key : ProvisionId) (e : Bool) => if e then none else if key == defKey then some defSite
     else if key == id then some site else none
   let corpus := fun (key : ProvisionId) (r : Edition.Reference) => if r == ref false then pin key false else none

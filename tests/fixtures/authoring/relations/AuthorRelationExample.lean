@@ -293,45 +293,59 @@ private def nativeTargets {db : Registry Edition} {key : ProvisionId} {s : Selec
     guard (!row.collective)
     row.head.objectId.toOption
 
-private def authorityGeometry {db : Registry Edition} {key : ProvisionId}
-    (s : Selected db key) : Option Bool := do
-  let list ← field s `nativeAuthority.items
-  let numbered ← list.numberedMembers.toOption
-  let [(firstAddress,firstMember),(secondAddress,secondMember)] := numbered | none
-  guard (firstAddress == .sentence "1" 1 [1] && secondAddress == .sentence "1" 1 [2] &&
+private def geometryOption {A : Type} (label : String) (result : Option A) : Except String A :=
+  match result with
+  | some value => .ok value
+  | none => .error label
+
+private def geometryGuard (label : String) (condition : Bool) : Except String Unit :=
+  if condition then .ok () else .error label
+
+private def geometryResult {A : Type} (label : String) (result : Except Failure A) : Except String A :=
+  match result with
+  | .ok value => .ok value
+  | .error issue => .error (label ++ ": " ++ reprStr issue)
+
+private def authorityGeometryChecked {db : Registry Edition} {key : ProvisionId}
+    (s : Selected db key) : Except String Bool := do
+  let list ← geometryOption "list" (field s `nativeAuthority.items)
+  let numbered ← geometryResult "numbered" list.numberedMembers
+  let [(firstAddress,firstMember),(secondAddress,secondMember)] := numbered | throw "pattern 3"
+  geometryGuard "guard 4" (firstAddress == .sentence "1" 1 [1] && secondAddress == .sentence "1" 1 [2] &&
     firstMember.id != secondMember.id)
-  let firstItem ← (list.powerItem (.sentence "1" 1 [1])).toOption
-  let secondItem ← (list.powerItem (.sentence "1" 1 [2])).toOption
-  guard (firstItem.item.id == firstMember.id && secondItem.item.id == secondMember.id)
-  let first ← (firstItem.action `nativeAuthority.approveFirst).toOption
-  let second ← (firstItem.action `nativeAuthority.approveSecond).toOption
-  let third ← (firstItem.action `nativeAuthority.amendLaw).toOption
+  let firstItem ← geometryResult "firstItem" (list.powerItem (.sentence "1" 1 [1]))
+  let secondItem ← geometryResult "secondItem" (list.powerItem (.sentence "1" 1 [2]))
+  geometryGuard "guard 8" (firstItem.item.id == firstMember.id && secondItem.item.id == secondMember.id)
+  let first ← geometryResult "first" (firstItem.action `nativeAuthority.approveFirst)
+  let second ← geometryResult "second" (firstItem.action `nativeAuthority.approveSecond)
+  let third ← geometryResult "third" (firstItem.action `nativeAuthority.amendLaw)
   let approveOnly := fun (id : ObjectId) => if id == ⟨"example.approve"⟩ then some id else none
-  let allApprovals ← (firstItem.exercisesMatching approveOnly).toOption
-  let [(firstId,firstExercise),(secondId,secondExercise)] := allApprovals | none
-  guard (firstId == secondId && firstExercise.action.id == first.action.id &&
+  let allApprovals ← geometryResult "allApprovals" (firstItem.exercisesMatching approveOnly)
+  let [(firstId,firstExercise),(secondId,secondExercise)] := allApprovals |
+    throw ("approval count=" ++ toString allApprovals.length)
+  geometryGuard "guard 15" (firstId == secondId && firstExercise.action.id == first.action.id &&
     secondExercise.action.id == second.action.id &&
     firstExercise.arguments.map (·.id) == first.arguments.map (·.id) &&
     secondExercise.arguments.map (·.id) == second.arguments.map (·.id) &&
     firstExercise.prohibitions.map (·.id) == first.prohibitions.map (·.id) &&
     secondExercise.prohibitions.map (·.id) == second.prohibitions.map (·.id))
   let negative := fun (id : ObjectId) => if id == ⟨"example.violate"⟩ then some id else none
-  let .error .wrongSource := firstItem.exercisesMatching negative | none
-  let noneHere ← (secondItem.exercisesMatching approveOnly).toOption
-  guard noneHere.isEmpty
-  let firstTargets ← nativeTargets first
-  let secondTargets ← nativeTargets second
-  let thirdTargets ← nativeTargets third
-  let [restriction] := first.prohibitions | none
-  let violate ← field s `nativeAuthority.violate
-  let ban ← field s `nativeAuthority.restrictApproval
-  let [restrictionModal] := (restriction.children.getD []).filter (·.modality == some .prohibition) | none
-  let basis ← field s `nativeAuthority.remainder
-  let extent ← field s `nativeAuthority.enumeration
-  let window ← articlePreparedWindows.windowForReference? s.ref
-  let actor ← (← firstItem.subject).objectId.toOption
-  let action ← first.action.objectId.toOption
-  let target ← firstTargets.head?
+  let .error .wrongSource := firstItem.exercisesMatching negative | throw "pattern 22"
+  let noneHere ← geometryResult "noneHere" (secondItem.exercisesMatching approveOnly)
+  geometryGuard "guard 24" noneHere.isEmpty
+  let firstTargets ← geometryOption "firstTargets" (nativeTargets first)
+  let secondTargets ← geometryOption "secondTargets" (nativeTargets second)
+  let thirdTargets ← geometryOption "thirdTargets" (nativeTargets third)
+  let [restriction] := first.prohibitions | throw "pattern 28"
+  let violate ← geometryOption "violate" (field s `nativeAuthority.violate)
+  let ban ← geometryOption "ban" (field s `nativeAuthority.restrictApproval)
+  let [restrictionModal] := (restriction.children.getD []).filter (·.modality == some .prohibition) | throw "pattern 31"
+  let basis ← geometryOption "basis" (field s `nativeAuthority.remainder)
+  let extent ← geometryOption "extent" (field s `nativeAuthority.enumeration)
+  let window ← geometryOption "window" (articlePreparedWindows.windowForReference? s.ref)
+  let actor ← geometryOption "actor" (firstItem.subject.bind fun node => node.objectId.toOption)
+  let action ← geometryOption "action" (first.action.objectId.toOption)
+  let target ← geometryOption "target" (firstTargets.head?)
   let reading : ConceptReading := {
     source := s.record.site.source
     methods := [.literal]
@@ -342,7 +356,7 @@ private def authorityGeometry {db : Registry Edition} {key : ProvisionId}
   let agrees := fun (r : ConceptReading) (_ : Nat) => r.source == s.record.site.source
   let ask := fun facts day => TemporalRelation.uniqueTruthAt facts agrees actor action target day
   let contrary := {relation with affirmed := false}
-  guard (ask [relation] 20191231 == none && ask [relation] 20200101 == some true &&
+  geometryGuard "guard 48" (ask [relation] 20191231 == none && ask [relation] 20200101 == some true &&
     ask [] 20200101 == none && ask [contrary] 20200101 == some false &&
     ask [relation,contrary] 20200101 == none &&
     TemporalRelation.uniqueTruthAt [relation] (fun _ _ => false) actor action target 20200101 == none &&
@@ -350,43 +364,52 @@ private def authorityGeometry {db : Registry Edition} {key : ProvisionId}
   for facts in [[relation],[contrary],[],[relation,contrary]] do
     let status := ((ask facts 20200101).map FactStatus.ofBool).getD .undetermined
     let observed := fun c : Cursor s => if c.id == restriction.id then .negated else .established
-    guard ((first.evaluate status observed).toOption == some status)
-  let some (.enumerationExtent extentKind) := extent.binding.bind (·.meaning) | none
+    geometryGuard "guard 56" ((first.evaluate status observed).toOption == some status)
+  let some (.enumerationExtent extentKind) := extent.binding.bind (·.meaning) | throw "pattern 57"
   let unlisted := fun (id : ObjectId) =>
     if id == ⟨"example.unlisted"⟩ then some id else none
-  let absentFirst ← (firstItem.exercisesMatching unlisted).toOption
-  let absentSecond ← (secondItem.exercisesMatching unlisted).toOption
+  let absentFirst ← geometryResult "absentFirst" (firstItem.exercisesMatching unlisted)
+  let absentSecond ← geometryResult "absentSecond" (secondItem.exercisesMatching unlisted)
   let absent := enumerationDispositionFromPresence extentKind
     (!(absentFirst ++ absentSecond).isEmpty)
-  guard (absent == .observe &&
+  geometryGuard "guard 64" (absent == .observe &&
     absent.assess (fun _ => .undetermined) == .undetermined)
   let listed := enumerationDispositionFromPresence extentKind (!allApprovals.isEmpty)
   let within := listed.assess (fun _ => .undetermined)
-  guard (within == .established)
+  geometryGuard "guard 68" (within == .established)
   for exception in [FactStatus.established,.negated,.undetermined] do
     let observed := fun c : Cursor s => if c.id == restriction.id then exception else .established
-    guard ((first.evaluate within observed).toOption == some exception.not)
-  let actualPayloads ← actualPayloads firstItem.item
-  let firstLabel ← printedLabel firstItem.item
-  let secondLabel ← printedLabel secondItem.item
-  return firstLabel == "a)" && secondLabel == "b)" &&
-    first.action.objectId.toOption == some ⟨"example.approve"⟩ &&
-    second.action.objectId.toOption == first.action.objectId.toOption &&
-    first.action.id != second.action.id && third.action.objectId.toOption == some ⟨"example.amend"⟩ &&
-    firstTargets == [⟨"example.first"⟩,⟨"example.additional"⟩] &&
-    secondTargets == [⟨"example.second"⟩] && thirdTargets == [⟨"example.law"⟩] &&
-    third.arguments.any (·.node.row.grammar.dependency == some .obl) &&
-    second.prohibitions.isEmpty && third.prohibitions.isEmpty &&
-    restriction.node.start ≤ violate.id && violate.id ≤ restriction.id &&
-    violate.objectId.toOption == some ⟨"example.violate"⟩ && restrictionModal.id == ban.id &&
-    first.conditions.isEmpty &&
-    actualPayloads.any (fun b => b.identity == some ⟨"example.additional"⟩ &&
-      b.declaration == some `nativeAuthority.additionalTarget) &&
-    secondItem.item.node.start ≤ basis.id && basis.id ≤ secondItem.item.id &&
-    secondItem.item.node.start ≤ extent.id && extent.id ≤ secondItem.item.id &&
-    extent.node.row.grammar.dependency == some .det &&
-    extent.binding.any (·.meaning == some (.enumerationExtent .nonExhaustive)) &&
-    basis.objectId.toOption == some ⟨"example.remainder"⟩
+    geometryGuard "guard 71" ((first.evaluate within observed).toOption == some exception.not)
+  let actualPayloads ← geometryOption "actualPayloads" (actualPayloads firstItem.item)
+  let firstLabel ← geometryOption "firstLabel" (printedLabel firstItem.item)
+  let secondLabel ← geometryOption "secondLabel" (printedLabel secondItem.item)
+  geometryGuard "terminal 1" (firstLabel == "a)" && secondLabel == "b)")
+  geometryGuard "terminal 2" (first.action.objectId.toOption == some ⟨"example.approve"⟩)
+  geometryGuard "terminal 3" (second.action.objectId.toOption == first.action.objectId.toOption)
+  geometryGuard "terminal 4" (first.action.id != second.action.id && third.action.objectId.toOption == some ⟨"example.amend"⟩)
+  geometryGuard "terminal 5" (firstTargets == [⟨"example.first"⟩,⟨"example.additional"⟩])
+  geometryGuard "terminal 6" (secondTargets == [⟨"example.second"⟩] && thirdTargets == [⟨"example.law"⟩])
+  geometryGuard "terminal 7" (third.arguments.any (·.node.row.grammar.dependency == some .obl))
+  geometryGuard "terminal 8" (second.prohibitions.isEmpty && third.prohibitions.isEmpty)
+  geometryGuard "terminal 9" (restriction.node.start ≤ violate.id && violate.id ≤ restriction.id)
+  geometryGuard "terminal 10" (violate.objectId.toOption == some ⟨"example.violate"⟩ && restrictionModal.id == ban.id)
+  geometryGuard "terminal 11" (first.conditions.isEmpty)
+  geometryGuard "terminal 12-13" (actualPayloads.any (fun b =>
+    b.identity == some ⟨"example.additional"⟩ && b.declaration == some `nativeAuthority.additionalTarget))
+  geometryGuard "terminal 14" (secondItem.item.node.start ≤ basis.id && basis.id ≤ secondItem.item.id)
+  geometryGuard "terminal 15" (secondItem.item.node.start ≤ extent.id && extent.id ≤ secondItem.item.id)
+  geometryGuard "terminal 16" (extent.node.row.grammar.dependency == some .det)
+  geometryGuard "terminal 17" (extent.binding.any (·.meaning == some (.enumerationExtent .nonExhaustive)))
+  geometryGuard "terminal 18" (basis.objectId.toOption == some ⟨"example.remainder"⟩)
+  return true
+
+private def authorityGeometry {db : Registry Edition} {key : ProvisionId}
+    (s : Selected db key) : Option Bool := (authorityGeometryChecked s).toOption
+
+#eval (show Except String Bool from do
+  let db ← geometryOption "registry" database
+  let s ← geometryResult "selected" (db.atEdition (nativeAuthorityArticle.key `nativeAuthority) .enacted2020)
+  authorityGeometryChecked s)
 
 #guard (show Option Bool from do
   let db ← database
@@ -395,14 +418,14 @@ private def authorityGeometry {db : Registry Edition} {key : ProvisionId}
 
 -- The selected whole quotation is unchanged when an independently stored
 -- alias/citation resolver loses or duplicates the exact registered model.
-#guard (show Option Bool from do
-  let db ← database
+private def referenceDiagnostics : Except String Bool := do
+  let db ← geometryOption "reference registry" database
   let key := nativeAuthorityArticle.key `nativeAuthority
   let e := Edition.enacted2020
-  let s ← (db.atEdition key e).toOption
-  let second ← field s `nativeAuthority.approveSecond
+  let s ← geometryResult "reference selected" (db.atEdition key e)
+  let second ← geometryOption "reference second" (field s `nativeAuthority.approveSecond)
   let [name] := second.node.row.grammar.references.filterMap (fun link =>
-    match link with | .alias localKey .. => some localKey | _ => none) | none
+    match link with | .alias localKey .. => some localKey | _ => none) | throw "reference alias pattern"
   let project := fun (id : ObjectId) => if id == ⟨"example.approve"⟩ then some id else none
   for duplicate in [false,true] do
     let altered : Registry Edition := {db with model := fun k edition n => do
@@ -412,19 +435,24 @@ private def authorityGeometry {db : Registry Edition} {key : ProvisionId}
           return payload ++ payload
         else throw .missingEvidence
       else db.model k edition n}
-    let selected ← (altered.atEdition key e).toOption
-    let list ← field selected `nativeAuthority.items
-    let item ← (list.powerItem (.sentence "1" 1 [1])).toOption
-    guard (match item.exercisesMatching project with
+    let selected ← geometryResult "altered alias selected" (altered.atEdition key e)
+    let list ← geometryOption "altered alias list" (field selected `nativeAuthority.items)
+    let item ← geometryResult "altered item" (list.powerItem (.sentence "1" 1 [1]))
+    let result := item.exercisesMatching project
+    let matchesExpected : Bool := match result with
       | .error .conflict => duplicate
       | .error .missingEvidence => !duplicate
-      | _ => false)
+      | _ => false
+    geometryGuard ("negative result, duplicate=" ++ toString duplicate ++ ", result=" ++
+      (match result with
+        | .ok values => "ok " ++ toString values.length
+        | .error issue => reprStr issue)) matchesExpected
   let anonymousKey := anonymousAuthorityArticle.key `anonymousAuthority
-  let selected ← (db.atEdition anonymousKey e).toOption
-  let list ← field selected `anonymousAuthority.items
-  let item ← (list.powerItem (.sentence "1" 1 [1])).toOption
-  let [(_,exercise)] ← (item.exercisesMatching project).toOption | none
-  guard (exercise.action.node.row.names.isEmpty && exercise.action.spelling == "approve")
+  let selected ← geometryResult "anonymous selected" (db.atEdition anonymousKey e)
+  let list ← geometryOption "anonymous list" (field selected `anonymousAuthority.items)
+  let item ← geometryResult "anonymous item" (list.powerItem (.sentence "1" 1 [1]))
+  let [(_,exercise)] ← geometryResult "anonymous action" (item.exercisesMatching project) | throw "anonymous count"
+  geometryGuard "anonymous spelling and names" (exercise.action.node.row.names.isEmpty && exercise.action.spelling == "approve")
   for duplicate in [false,true] do
     let changedTargets := fun (k : ProvisionId) (edition : Edition) (n : Lean.Name) =>
       let original := db.targets k edition n
@@ -432,14 +460,22 @@ private def authorityGeometry {db : Registry Edition} {key : ProvisionId}
         if duplicate then (original ++ original) else []
       else original
     let altered : Registry Edition := { db with targets := changedTargets }
-    let chosen ← (altered.atEdition anonymousKey e).toOption
-    let list ← field chosen `anonymousAuthority.items
-    let item ← (list.powerItem (.sentence "1" 1 [1])).toOption
-    guard (match item.exercisesMatching project with
+    let chosen ← geometryResult "altered anonymous selected" (altered.atEdition anonymousKey e)
+    let list ← geometryOption "altered anonymous list" (field chosen `anonymousAuthority.items)
+    let item ← geometryResult "altered item" (list.powerItem (.sentence "1" 1 [1]))
+    let result := item.exercisesMatching project
+    let matchesExpected : Bool := match result with
       | .error .conflict => duplicate
       | .error .missingEvidence => !duplicate
-      | _ => false)
-  return true).getD false
+      | _ => false
+    geometryGuard ("negative result, duplicate=" ++ toString duplicate ++ ", result=" ++
+      (match result with
+        | .ok values => "ok " ++ toString values.length
+        | .error issue => reprStr issue)) matchesExpected
+  return true
+
+#eval referenceDiagnostics
+#guard referenceDiagnostics.toOption == some true
 
 private def alteredAuthority {db : Registry Edition} {key : ProvisionId} (s : Selected db key)
     (rows : Program Label Bindings) : Option Bool := do
