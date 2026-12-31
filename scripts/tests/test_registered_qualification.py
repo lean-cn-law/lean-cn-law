@@ -39,6 +39,82 @@ class RegisteredQualificationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "invalid selected"):
                 runner.select_audits("source-proof", root=root)
 
+    def test_explicit_external_mode_preserves_registry_and_fixed_tree(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp).resolve()
+            source = root / "CnLaw/Semantics/Example/Tests/Actual.lean"
+            script = root / "scripts/check_example.py"
+            registry = root / "scripts/verification/audit_cases.json"
+            for path, text in ((source, "-- @audit-tag exact-external\n#guard true\n"),
+                               (script, "print('fixture')\n"),
+                               (registry, '{"external":{"exact-external":[{"build":["CnLaw.Semantics.Example.Tests.Actual"]},{"script":"scripts/check_example.py"}]}}')):
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text, encoding="utf-8")
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+            subprocess.run(["git", "add", "--", "CnLaw", "scripts"], cwd=root, check=True)
+            with self.assertRaisesRegex(ValueError, "external audit not supported"):
+                runner.select_audits("exact-external", root=root)
+            self.assertEqual(runner.select_audits("exact-external", allow_external=True, root=root),
+                             [runner.Audit(source, "exact-external")])
+            expected = [["lake", "build", "CnLaw.Semantics.Example.Tests.Actual"],
+                        [sys.executable, "scripts/check_example.py"]]
+            self.assertEqual(runner.selected_external_commands("exact-external", root=root), expected)
+            with self.assertRaisesRegex(ValueError, "requires registered tags"):
+                runner.select_audits("", sources=source.relative_to(root).as_posix(),
+                                     allow_external=True, root=root)
+            subprocess.run(["git", "rm", "--cached", "-f", "--", str(script)],
+                           cwd=root, check=True, capture_output=True)
+            with self.assertRaisesRegex(ValueError, "not tracked in reviewed tree"):
+                runner.selected_external_commands("exact-external", root=root)
+
+    def test_external_mode_executes_same_registry_commands_and_preserves_failure(self):
+        sha = "a" * 40
+        audit = runner.Audit(runner.ROOT / "CnLaw/Semantics/Example/Tests/Actual.lean", "exact-external")
+        env = {"APPROVED_SEMANTIC_SHA": sha, "GITHUB_SHA": sha,
+               "GITHUB_REPOSITORY": "lean-cn-law/lean-cn-law", "GITHUB_EVENT_NAME": "workflow_dispatch",
+               "REGISTERED_SEMANTIC_TAGS": "exact-external", "REGISTERED_SEMANTIC_EXTERNAL": "true"}
+        commands = [["lake", "build", "Example"], [sys.executable, "scripts/check_example.py"]]
+        for failure in (None, "audit", "external"):
+            with patch.dict(os.environ, env, clear=True), \
+                 patch.object(runner.subprocess, "check_output", side_effect=[sha+"\n", ""]), \
+                 patch.object(runner, "select_audits", return_value=[audit]) as select, \
+                 patch.object(runner, "selected_external_commands", return_value=commands), \
+                 patch.object(runner, "resolve_packages"), patch.object(runner, "build") as build, \
+                 patch.object(runner, "run_audits", side_effect=RuntimeError("audit failed") if failure=="audit" else None) as run, \
+                 patch.object(runner, "run_external_commands", side_effect=RuntimeError("external failed") if failure=="external" else None) as external:
+                if failure:
+                    with self.assertRaisesRegex(RuntimeError, "failed"): runner.main()
+                else:
+                    runner.main()
+                select.assert_called_once_with("exact-external", sources="", allow_external=True, root=runner.ROOT)
+                run.assert_called_once_with([audit], root=runner.ROOT, collect_failures=True)
+                if failure=="audit": external.assert_not_called()
+                else: external.assert_called_once_with(commands, root=runner.ROOT)
+                build.assert_not_called()
+        for bad in ({"REGISTERED_SEMANTIC_EXTERNAL": "yes"},
+                    {"REGISTERED_SEMANTIC_ORDINARY": "true"},
+                    {"REGISTERED_SEMANTIC_SOURCES": "anything"}):
+            with patch.dict(os.environ, {**env, **bad}, clear=True), \
+                 patch.object(runner.subprocess, "check_output", side_effect=[sha+"\n", ""]), \
+                 patch.object(runner, "resolve_packages") as resolve, self.assertRaises(ValueError):
+                runner.main()
+                resolve.assert_not_called()
+
+    def test_stable_data_external_checks_reuse_required_core_verifier(self):
+        from verification import check_stable_data
+        sources = [Path("Producer1.lean"), Path("Producer2.lean")]
+        with patch.object(check_stable_data, "stable_data_programs", return_value=sources), \
+             patch.object(check_stable_data, "check_no_sorry_or_custom_axiom") as purity, \
+             patch.object(check_stable_data, "run_stable_data_checks") as run:
+            check_stable_data.main()
+            purity.assert_called_once_with(sources)
+            run.assert_called_once_with()
+            purity.side_effect = RuntimeError("forbidden proof")
+            run.reset_mock()
+            with self.assertRaisesRegex(RuntimeError, "forbidden proof"):
+                check_stable_data.main()
+            run.assert_not_called()
+
     def test_exact_registered_module_selects_one_without_changing_tag_roster(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp).resolve()

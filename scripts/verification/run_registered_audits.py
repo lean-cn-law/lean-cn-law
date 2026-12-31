@@ -218,6 +218,12 @@ def external_commands(tag: str, *, root: Path = ROOT) -> list[list[str]]:
     return commands
 
 
+def run_external_commands(commands: list[list[str]], *, root: Path = ROOT) -> None:
+    """Run the exact registry-decoded commands; any actual failure is fatal."""
+    for command in commands:
+        subprocess.run(command, cwd=root, check=True)
+
+
 def main() -> None:
     args = argparse.ArgumentParser(description=__doc__)
     args.add_argument("--tag")
@@ -236,8 +242,7 @@ def main() -> None:
         if options.tag is None:
             check_audit_dependency_boundary()
         run_audits(audits)
-        for command in commands:
-            subprocess.run(command, cwd=ROOT, check=True)
+        run_external_commands(commands, root=ROOT)
 
 
 if __name__ == "__main__":

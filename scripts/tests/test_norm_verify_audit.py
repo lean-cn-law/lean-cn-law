@@ -206,7 +206,48 @@ class ScopeClassificationTests(unittest.TestCase, FakeTreeMixin):
             self.assertIn("ParserTool.checked", generator.audited_names(generator.render(root)))
 
     def test_stable_data_producer_and_artifact_share_the_pinned_tree(self) -> None:
-        [(producer, artifact)] = scope.STABLE_DATA_EXPORTS.items()
+        producer = "scripts/generation/StableDataExport.lean"
+        artifact = scope.STABLE_DATA_EXPORTS[producer]
+        files = {producer: "def main : IO UInt32 := pure 0\n",
+                 artifact: "def checked : Nat := 1\n"}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_tree(tmp, files)
+            result = scope.classify(root)
+            scope.require_fully_classified(result)
+            self.assertEqual({producer}, {obj.rel for obj in result.in_scope("stable-data-export")})
+            self.assertIn("EXEMPT stable-data-export: 1 object(s)", scope.render_scope_ledger(result))
+            self.assertIn("verify.py", scope.SCOPES["stable-data-export"].obligation)
+        for missing in (producer, artifact):
+            with self.subTest(missing=missing), tempfile.TemporaryDirectory() as tmp:
+                root = self.make_tree(tmp, {rel: value for rel, value in files.items() if rel != missing})
+                # A working-tree file cannot cover a missing object in the committed tree.
+                write(root, missing, files[missing])
+                with self.assertRaisesRegex(RuntimeError, missing):
+                    scope.require_fully_classified(scope.classify(root))
+
+    def test_stable_data_producer_and_artifact_share_the_pinned_tree_presidency(self) -> None:
+        producer = "scripts/generation/PresidentialStableDataExport.lean"
+        artifact = scope.STABLE_DATA_EXPORTS[producer]
+        files = {producer: "def main : IO UInt32 := pure 0\n",
+                 artifact: "def checked : Nat := 1\n"}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self.make_tree(tmp, files)
+            result = scope.classify(root)
+            scope.require_fully_classified(result)
+            self.assertEqual({producer}, {obj.rel for obj in result.in_scope("stable-data-export")})
+            self.assertIn("EXEMPT stable-data-export: 1 object(s)", scope.render_scope_ledger(result))
+            self.assertIn("verify.py", scope.SCOPES["stable-data-export"].obligation)
+        for missing in (producer, artifact):
+            with self.subTest(missing=missing), tempfile.TemporaryDirectory() as tmp:
+                root = self.make_tree(tmp, {rel: value for rel, value in files.items() if rel != missing})
+                # A working-tree file cannot cover a missing object in the committed tree.
+                write(root, missing, files[missing])
+                with self.assertRaisesRegex(RuntimeError, missing):
+                    scope.require_fully_classified(scope.classify(root))
+
+    def test_stable_data_producer_and_artifact_share_the_pinned_tree_administrative_divisions(self) -> None:
+        producer = "scripts/generation/AdministrativeDivisionDataExport.lean"
+        artifact = scope.STABLE_DATA_EXPORTS[producer]
         files = {producer: "def main : IO UInt32 := pure 0\n",
                  artifact: "def checked : Nat := 1\n"}
         with tempfile.TemporaryDirectory() as tmp:

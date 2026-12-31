@@ -33,6 +33,12 @@ on:
         default: false
         type: boolean
 
+      semantic_audit_external:
+        description: "Also execute the selected tags' exact registered external checks (reviewed SHA only; optional)"
+        required: false
+        default: false
+        type: boolean
+
 permissions:
   contents: read
 
@@ -151,6 +157,7 @@ jobs:
       REGISTERED_SEMANTIC_TAGS: ${{ inputs.semantic_audit_tags }}
       REGISTERED_SEMANTIC_SOURCES: ${{ inputs.semantic_audit_sources }}
       REGISTERED_SEMANTIC_ORDINARY: ${{ inputs.semantic_audit_ordinary }}
+      REGISTERED_SEMANTIC_EXTERNAL: ${{ inputs.semantic_audit_external }}
       LEAN_NUM_THREADS: 2
     steps:
       - uses: actions/checkout@v5

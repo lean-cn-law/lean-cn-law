@@ -1,3 +1,4 @@
+import CnLaw.Semantics.Constitution.Compatibility.AdministrativeDivisions.Data
 import CnLaw.Kernel.Metadata.Declarations
 import CnLaw.Kernel.Syntax.Tree.Nominal
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
@@ -11,21 +12,6 @@ import CnLaw.Kernel.Syntax.Tree.Powers
 import CnLaw.Kernel.Syntax.Tree.Threshold
 
 deprecated_module "Use the formal Article 30 and 31 modules." (since := "2026-12-20")
-
-namespace CnLaw.Semantics.Constitution.LocalOrgans
-
-/-- 宪法第30、31、95条所用行政区划类别的统一类型。
-保留原地方机关专题的名称以便调用方复用同一类型；地区、人民公社是历史制度的分类，不能放进2018年各款的现行名单。 -/
-@[legal_model, legal_non_action] inductive Unit where
-  | province | municipality | county | city | municipalDistrict | township | ethnicTownship | town
-  | autonomousRegion | autonomousPrefecture | autonomousCounty | specialAdministrativeRegion
-  | region | peopleCommune
-  deriving DecidableEq, Repr
-
--- Legacy proofs opening LocalOrgans use the predecessor form of natural-number bounds.
-attribute [scoped simp high] Nat.succ_le_succ_iff
-
-end CnLaw.Semantics.Constitution.LocalOrgans
 
 namespace CnLaw.Semantics.Constitution.LocalOrgans
 open CnLaw CnLaw.Organization CnLaw.Syntax CnLaw.Objects
@@ -66,7 +52,7 @@ def printedDivisionParts : List String :=
     return (← root.cursor.children).map Cursor.spelling : Option (List String)).getD []
 
 /-- 全国直接划分的三类；不是所有地域名称的全集。 -/
-@[legal_model] def firstLevelUnits : List Unit := [.province,.autonomousRegion,.municipality]
+@[legal_model] def firstLevelUnits : List Unit := AdministrativeDivisionData.firstLevelUnits
 
 @[legal_model] def firstLevelBinding : LegalModel (List Unit) :=
   ⟨{ source := editionFamily.source .amended2018 30 "1.1" (printedDivisionParts[1]?.getD "")
@@ -75,10 +61,10 @@ def printedDivisionParts : List String :=
      scopeNote := "不将本项未列明的特别行政区误判为不存在；另见第31条。" }, firstLevelUnits⟩
 
 @[legal_model] def firstLevelMapping : LegalModel.EnumerationMapping firstLevelBinding :=
-  { entries := [("省",[.province]),("自治区",[.autonomousRegion]),("直辖市",[.municipality])] }
+  { entries := AdministrativeDivisionData.firstLevelUnitsMembers.map fun member => (member.spelling,[member.unit]) }
 
 /-- 省、自治区下的四类单位。直接层级关系的具体地域身份另查。 -/
-@[legal_model] def provincialChildren : List Unit := [.autonomousPrefecture,.county,.autonomousCounty,.city]
+@[legal_model] def provincialChildren : List Unit := AdministrativeDivisionData.provincialChildren
 
 @[legal_model] def provincialChildrenBinding : LegalModel (List Unit) :=
   ⟨{ source := editionFamily.source .amended2018 30 "1.2" (printedDivisionParts[2]?.getD "")
@@ -87,9 +73,9 @@ def printedDivisionParts : List String :=
      scopeNote := "不认定某个实际市与其他行政区域的隶属关系。" }, provincialChildren⟩
 
 @[legal_model] def provincialChildrenMapping : LegalModel.EnumerationMapping provincialChildrenBinding :=
-  { entries := [("自治州",[.autonomousPrefecture]),("县",[.county]),("自治县",[.autonomousCounty]),("市",[.city])] }
+  { entries := AdministrativeDivisionData.provincialChildrenMembers.map fun member => (member.spelling,[member.unit]) }
 
-@[legal_model] def countyChildren : List Unit := [.township,.ethnicTownship,.town]
+@[legal_model] def countyChildren : List Unit := AdministrativeDivisionData.countyChildren
 
 @[legal_model] def countyChildrenBinding : LegalModel (List Unit) :=
   ⟨{ source := editionFamily.source .amended2018 30 "1.3" (printedDivisionParts[3]?.getD "")
@@ -98,7 +84,7 @@ def printedDivisionParts : List String :=
      scopeNote := "本项仅明确行政区域的划分类型。" }, countyChildren⟩
 
 @[legal_model] def countyChildrenMapping : LegalModel.EnumerationMapping countyChildrenBinding :=
-  { entries := [("乡",[.township]),("民族乡",[.ethnicTownship]),("镇",[.town])] }
+  { entries := AdministrativeDivisionData.countyChildrenMembers.map fun member => (member.spelling,[member.unit]) }
 
 /-! ### 第30条第一款的完整结构对照
 
@@ -106,11 +92,11 @@ def printedDivisionParts : List String :=
 本投影按父款原文对照，不以抽取列表位置推定缺少的项号。
 -/
 
-private def provinceScope : List Unit := [.province,.autonomousRegion]
+private def provinceScope : List Unit := AdministrativeDivisionData.provinceScope
 
-private def countyScope : List Unit := [.county,.autonomousCounty]
+private def countyScope : List Unit := AdministrativeDivisionData.countyScope
 
-private def cityScope : List Unit := [.municipality,.city]
+private def cityScope : List Unit := AdministrativeDivisionData.cityScope
 
 @[legal_model] def firstParagraphEdges : List (Option Unit × Unit) :=
   firstLevelUnits.map (fun child => (none,child)) ++
@@ -131,9 +117,9 @@ private def cityScope : List Unit := [.municipality,.city]
 
 @[legal_model] def firstParagraphEdgesMapping : LegalModel.EnumerationMapping firstParagraphEdgesBinding :=
   { entries := [("中华人民共和国的行政区域划分如下：\n（一）全国分为省、自治区、直辖市",firstLevelUnits.map (fun child => (none,child))),
-    ("省、自治区分为自治州、县、自治县、市",[Unit.province,.autonomousRegion].flatMap (fun parent =>
+    ("省、自治区分为自治州、县、自治县、市",provinceScope.flatMap (fun parent =>
       provincialChildren.map (fun child => (some parent,child)))),
-    ("县、自治县分为乡、民族乡、镇",[Unit.county,.autonomousCounty].flatMap (fun parent =>
+    ("县、自治县分为乡、民族乡、镇",countyScope.flatMap (fun parent =>
       countyChildren.map (fun child => (some parent,child))))] }
 
 /-- 主语、下级类别均解码到已经绑定的区划对象；未知用语保持待定。 -/
@@ -176,7 +162,7 @@ private def secondParagraphText : String := (do
   return city ++ prefecture : Option String).getD ""
 
 /-- “区”在本款直辖市及较大的市的上下文表达市辖区；不是无条件将所有“区”或“市”归为同一层级。 -/
-@[legal_model] def cityChildren : List Unit := [.municipalDistrict,.county]
+@[legal_model] def cityChildren : List Unit := AdministrativeDivisionData.cityChildren
 
 @[legal_model] def cityChildrenBinding : LegalModel (List Unit) :=
   ⟨{ source := editionFamily.source .amended2018 30 "2"
@@ -187,9 +173,9 @@ private def secondParagraphText : String := (do
      supporting := [⟨editionFamily.source .amended2018 95 "1" "省、直辖市、县、市、市辖区、乡、民族乡、镇设立人民代表大会和人民政府。",.relatedProvision,"市辖区的宪法表述。 "⟩] }, cityChildren⟩
 
 @[legal_model] def cityChildrenMapping : LegalModel.EnumerationMapping cityChildrenBinding :=
-  { entries := [("区",[.municipalDistrict]),("县",[.county])] }
+  { entries := AdministrativeDivisionData.cityChildrenMembers.map fun member => (member.spelling,[member.unit]) }
 
-@[legal_model] def prefectureChildren : List Unit := [.county,.autonomousCounty,.city]
+@[legal_model] def prefectureChildren : List Unit := AdministrativeDivisionData.prefectureChildren
 
 @[legal_model] def prefectureChildrenBinding : LegalModel (List Unit) :=
   ⟨{ source := editionFamily.source .amended2018 30 "2"
@@ -199,20 +185,22 @@ private def secondParagraphText : String := (do
      scopeNote := "不将自治州与省、自治区的直接下级清单混同。" }, prefectureChildren⟩
 
 @[legal_model] def prefectureChildrenMapping : LegalModel.EnumerationMapping prefectureChildrenBinding :=
-  { entries := [("县",[.county]),("自治县",[.autonomousCounty]),("市",[.city])] }
+  { entries := AdministrativeDivisionData.prefectureChildrenMembers.map fun member => (member.spelling,[member.unit]) }
 
 /-- 按实际条文明列的类型关系判断。对较大的市须先获得其法律分类证据；
 明文未覆盖的其他情形保持待定，不推定真实隶属。 -/
 @[legal_model] def directSubdivision (parent child : Unit) (largerCity : FactStatus) : FactStatus :=
-  match parent with
-  | .province | .autonomousRegion => .ofBool (provincialChildren.contains child)
-  | .county | .autonomousCounty => .ofBool (countyChildren.contains child)
-  | .municipality => .ofBool (cityChildren.contains child)
-  | .city => if cityChildren.contains child then largerCity else .undetermined
-  | .autonomousPrefecture => .ofBool (prefectureChildren.contains child)
-  | _ => .undetermined
+  if provinceScope.contains parent then .ofBool (provincialChildren.contains child)
+  else if countyScope.contains parent then .ofBool (countyChildren.contains child)
+  else if cityScope.contains parent then
+    if parent == AdministrativeDivisionData.qualifiedCity then
+      if cityChildren.contains child then largerCity else .undetermined
+    else .ofBool (cityChildren.contains child)
+  else if parent == AdministrativeDivisionData.prefectureParent then
+    .ofBool (prefectureChildren.contains child)
+  else .undetermined
 
-private def largerCityQualification : ObjectId := ⟨"cn.constitution.art30.legallyLargerCity"⟩
+private def largerCityQualification : ObjectId := AdministrativeDivisionData.largerCityQualification
 
 /-- Obtain the special city qualification via the authored condition. A
 case that merely shares the spelling of the city does not establish it. -/
@@ -234,13 +222,15 @@ def subdivisionFor (parent child : Unit) (evidence : ObjectId → FactStatus) : 
   ⟨{ cityChildrenBinding.reading with conclusion := "直辖市及较大的市划分区县；自治州划分县、自治县和市。" },
     (cityScope.flatMap fun parent => cityChildren.map fun child =>
       (parent,child,directSubdivision parent child .established)) ++
-    (prefectureChildren.map fun child => (.autonomousPrefecture,child,directSubdivision .autonomousPrefecture child .established))⟩
+    (prefectureChildren.map fun child => (AdministrativeDivisionData.prefectureParent,child,
+      directSubdivision AdministrativeDivisionData.prefectureParent child .established))⟩
 
 @[legal_model] def secondParagraphEdgesMapping : LegalModel.EnumerationMapping secondParagraphEdges :=
-  { entries := [("直辖市和较大的市分为区、县",[(.municipality,.municipalDistrict,.established),(.municipality,.county,.established),
-       (.city,.municipalDistrict,.established),(.city,.county,.established)]),
-      ("自治州分为县、自治县、市",[(.autonomousPrefecture,.county,.established),(.autonomousPrefecture,.autonomousCounty,.established),
-       (.autonomousPrefecture,.city,.established)])] }
+  { entries := [("直辖市和较大的市分为区、县",cityScope.flatMap fun parent =>
+       cityChildren.map fun child => (parent,child,directSubdivision parent child .established)),
+      ("自治州分为县、自治县、市",prefectureChildren.map fun child =>
+       (AdministrativeDivisionData.prefectureParent,child,
+         directSubdivision AdministrativeDivisionData.prefectureParent child .established))] }
 
 @[norm_projection] def secondParagraphEdgesProjection : LegalModel.EnumerationProjection secondParagraphEdges :=
   { relation := .composition,actor := "直辖市和较大的市、自治州",prerequisites := []
@@ -248,7 +238,7 @@ def subdivisionFor (parent child : Unit) (evidence : ObjectId → FactStatus) : 
 
 /-! ## 第30条第三款：民族自治地方 -/
 
-@[legal_model] def ethnicAutonomousAreas : List Unit := [.autonomousRegion,.autonomousPrefecture,.autonomousCounty]
+@[legal_model] def ethnicAutonomousAreas : List Unit := AdministrativeDivisionData.ethnicAutonomousAreas
 
 @[legal_model] def ethnicAutonomousAreasBinding : LegalModel (List Unit) :=
   ⟨{ source := editionFamily.source .amended2018 30 "3" ((selectedDivision .amended2018 `autonomousAreas).getD "")
@@ -257,65 +247,12 @@ def subdivisionFor (parent child : Unit) (evidence : ObjectId → FactStatus) : 
      scopeNote := "不否定民族乡依其他条文取得相应职权。" }, ethnicAutonomousAreas⟩
 
 @[legal_model] def ethnicAutonomousAreasMapping : LegalModel.EnumerationMapping ethnicAutonomousAreasBinding :=
-  { entries := [("自治区、自治州、自治县都是民族自治地方",[.autonomousRegion,.autonomousPrefecture,.autonomousCounty])] }
+  { entries := [("自治区、自治州、自治县都是民族自治地方",ethnicAutonomousAreas)] }
 
 @[norm_projection] def ethnicAutonomousAreasProjection : LegalModel.EnumerationProjection ethnicAutonomousAreasBinding :=
   { relation := .composition,actor := "自治区、自治州、自治县",prerequisites := []
     decode := fun text => ethnicAutonomousAreasMapping.decode ("自治区、自治州、自治县" ++ text)
     auditModelOmissions := true }
-
-/- Closed enumerations are used by EnumerationMapping's kernel proofs.
-Check each one against actual role, order and object identity in every edition. -/
-private def verifiesDivisions (e : Edition) : Option Bool := do
-  let db ← divisionRegistry
-  let identity := fun (u : Unit) => "cn.category.administrative-division." ++
-    match u with
-    | .province => "province" | .autonomousRegion => "autonomous-region"
-    | .municipality => "municipality" | .autonomousPrefecture => "autonomous-prefecture"
-    | .county => "county" | .autonomousCounty => "autonomous-county" | .city => "city"
-    | .township => "township" | .ethnicTownship => "ethnic-township" | .town => "town"
-    | .municipalDistrict => "municipal-district"
-    | .specialAdministrativeRegion | .region | .peopleCommune => ""
-  let mut classificationSystem : Option ObjectId := none
-  for (owner,groups) in ([
-      (`divisionOutline,[(`divisionOutline.nationalUnits,.obj,firstLevelUnits),
-        (`divisionOutline.provincialParents,.nsubj,provinceScope),
-        (`divisionOutline.provincialUnits,.obj,provincialChildren),
-        (`divisionOutline.countyParents,.nsubj,countyScope),
-        (`divisionOutline.countyUnits,.obj,countyChildren)]),
-      (`cityDivision,[(`cityDivision.parentScope,.nsubj,cityScope),
-        (`cityDivision.units,.obj,cityChildren)]),
-      (`prefectureDivision,[(`prefectureDivision.units,.obj,prefectureChildren)]),
-      (`autonomousAreas,[(`autonomousAreas.units,.nsubj,ethnicAutonomousAreas)])] :
-      List (Lean.Name × List (Lean.Name × UD.DepRel × List Unit))) do
-    let s ← (db.atEdition (article30.key owner) e).toOption
-    let root := (← (query s owner).toOption).cursor
-    if owner == `divisionOutline then
-      guard ((← root.children).map Cursor.spelling == printedDivisionParts && printedDivisionParts.length == 4)
-      let systemHit ← (query s `divisionOutline.system).toOption
-      let system ← systemHit.cursor.objectId.toOption
-      guard (system.key == "cn.classification.administrative-division")
-      classificationSystem := some system
-    let system ← classificationSystem
-    if owner == `prefectureDivision then
-      let parent ← root.role .nsubj
-      guard ((← (parent.categoryKeyFor system).toOption).key == identity .autonomousPrefecture)
-    for (name,role,expected) in groups do
-      let group := (← (query s name).toOption).cursor
-      guard (group.node.row.grammar.dependency == some role)
-      let members := (← group.coordination).members
-      let ids ← members.mapM fun m => do
-        let h ← m.nominalHead.toOption
-        return (← (h.categoryKeyFor system).toOption).key
-      guard (ids == expected.map identity)
-      if name == `cityDivision.parentScope then
-        let [municipality,city] := members | none
-        let condition ← (query s `cityDivision.qualifiedCity).toOption
-        guard (municipality.id < city.node.start && city.node.start ≤ condition.id && condition.id < city.id &&
-          (← condition.cursor.objectId.toOption) == largerCityQualification)
-  return true
-
-#guard _root_.CnLaw.Generated.Corpus.Constitution.archive.editions.all fun e => verifiesDivisions e == some true
 
 attribute [deprecated "Use the formal category references of Articles 30 and 31." (since := "2026-12-21")] Unit
 

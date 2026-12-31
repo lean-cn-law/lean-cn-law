@@ -243,7 +243,44 @@ class VerificationCoverageClassificationTests(unittest.TestCase):
             verify_coverage.assert_all_classified(bad_plan)
 
     def test_stable_export_requires_exact_fixed_tree_artifact_and_runner(self) -> None:
-        [(producer, artifact)] = verify_coverage.STABLE_DATA_EXPORTS.items()
+        producer = "scripts/generation/StableDataExport.lean"
+        artifact = verify_coverage.STABLE_DATA_EXPORTS[producer]
+        runner = "scripts/verification/verify.py"
+        for rel in (producer, artifact, runner):
+            path = self.root / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("fixture", encoding="utf-8")
+            _git(self.root, "add", rel)
+        _git(self.root, "commit", "-qm", "registered stable export")
+        plan = verify_coverage.classify_tree(verify_coverage.git_tree_snapshot("HEAD", self.root), self.root)
+        self.assertIn(producer, plan.exemptions)
+        self.assertIn("run_stable_data_checks", plan.exemptions[producer]["alternative_check"])
+        _git(self.root, "rm", artifact)
+        _git(self.root, "commit", "-qm", "missing generated artifact")
+        with self.assertRaisesRegex(RuntimeError, "Missing fixed-tree stable data verifier or artifact"):
+            verify_coverage.classify_tree(verify_coverage.git_tree_snapshot("HEAD", self.root), self.root)
+
+    def test_stable_export_requires_exact_fixed_tree_artifact_and_runner_presidency(self) -> None:
+        producer = "scripts/generation/PresidentialStableDataExport.lean"
+        artifact = verify_coverage.STABLE_DATA_EXPORTS[producer]
+        runner = "scripts/verification/verify.py"
+        for rel in (producer, artifact, runner):
+            path = self.root / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("fixture", encoding="utf-8")
+            _git(self.root, "add", rel)
+        _git(self.root, "commit", "-qm", "registered stable export")
+        plan = verify_coverage.classify_tree(verify_coverage.git_tree_snapshot("HEAD", self.root), self.root)
+        self.assertIn(producer, plan.exemptions)
+        self.assertIn("run_stable_data_checks", plan.exemptions[producer]["alternative_check"])
+        _git(self.root, "rm", artifact)
+        _git(self.root, "commit", "-qm", "missing generated artifact")
+        with self.assertRaisesRegex(RuntimeError, "Missing fixed-tree stable data verifier or artifact"):
+            verify_coverage.classify_tree(verify_coverage.git_tree_snapshot("HEAD", self.root), self.root)
+
+    def test_stable_export_requires_exact_fixed_tree_artifact_and_runner_administrative_divisions(self) -> None:
+        producer = "scripts/generation/AdministrativeDivisionDataExport.lean"
+        artifact = verify_coverage.STABLE_DATA_EXPORTS[producer]
         runner = "scripts/verification/verify.py"
         for rel in (producer, artifact, runner):
             path = self.root / rel

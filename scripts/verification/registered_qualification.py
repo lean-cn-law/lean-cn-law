@@ -9,16 +9,18 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 from verification.history_qualification import require_reviewed_source
 from verification.partition_trial import build, resolve_packages
-from lean_module_path import module_name_for_path
+from lean_module_path import module_name_for_path, source_path_for_module
 from verification.embedded_article_tests import discover_embedded_suite
 from verification.check_architecture_imports import module_roles
 from sync_registry import is_semantics_test
-from verification.run_registered_audits import Audit, external_commands, law_test_audit, registered_audits, run_audits
+from verification.run_registered_audits import Audit, external_commands, law_test_audit, registered_audits, run_audits, run_external_commands
 
 
-def select_audits(value: str, *, sources: str = "", root: Path = ROOT) -> list[Audit]:
+def select_audits(value: str, *, sources: str = "", allow_external: bool = False, root: Path = ROOT) -> list[Audit]:
     tags = value.split(",") if value else []
     paths = sources.split(",") if sources else []
+    if allow_external and paths:
+        raise ValueError("external qualification requires registered tags, not individual source paths")
     if (not all(re.fullmatch(r"[a-z0-9][a-z0-9-]{0,79}", tag) for tag in tags)
             or len(tags) != len(set(tags)) or len(paths) != len(set(paths))
             or len(tags) > 8 or not 1 <= len(tags) + len(paths) <= 12):
@@ -28,9 +30,12 @@ def select_audits(value: str, *, sources: str = "", root: Path = ROOT) -> list[A
         cwd=root, text=True, encoding="utf-8").split("\0"))
     selected = []
     seen = set()
+    has_external = False
     for tag in tags:
-        if external_commands(tag, root=root):
+        commands = external_commands(tag, root=root)
+        if commands and not allow_external:
             raise ValueError(f"external audit not supported by Lean-only qualification: {tag}")
+        has_external |= bool(commands)
         audits = registered_audits(tag, root=root)
         if not audits:
             raise ValueError(f"unknown registered Lean audit tag: {tag}")
@@ -63,7 +68,38 @@ def select_audits(value: str, *, sources: str = "", root: Path = ROOT) -> list[A
                 raise ValueError(f"invalid selected embedded article: {path}")
             selected.append(Audit(source, embedded=True))
         seen.add(path)
+    if allow_external and not has_external:
+        raise ValueError("external qualification requires at least one selected registered external check")
     return selected
+
+
+def selected_external_commands(tags: str, *, root: Path = ROOT) -> list[list[str]]:
+    """Additional fixed-tree membership check for reviewed manual dispatch.
+
+    Command syntax/target validation and execution remain the ordinary audit
+    runner's implementation; neither raw command strings nor untracked files
+    can enter the reviewed qualification.
+    """
+    commands = [command for tag in tags.split(",")
+                for command in external_commands(tag, root=root)]
+    tracked = set(subprocess.check_output(
+        ["git", "ls-files", "-z"], cwd=root, text=True, encoding="utf-8").split("\0"))
+    if "scripts/verification/audit_cases.json" not in tracked:
+        raise ValueError("external audit registration is not tracked")
+    for command in commands:
+        if command[:2] == ["lake", "build"]:
+            paths = [source_path_for_module(name).as_posix() for name in command[2:]]
+        elif command[0] == sys.executable:
+            paths = [command[1]]
+        else:
+            raise ValueError("unexpected registry-decoded external command")
+        for relative in paths:
+            source = root / relative
+            if relative not in tracked or not source.is_file() or source.resolve() != source:
+                raise ValueError(f"external audit target not tracked in reviewed tree: {relative}")
+    if not commands:
+        raise ValueError("no selected registered external commands")
+    return commands
 
 
 def main() -> None:
@@ -73,7 +109,14 @@ def main() -> None:
     ordinary = os.environ.get("REGISTERED_SEMANTIC_ORDINARY", "false")
     if ordinary not in {"true", "false"}:
         raise ValueError("invalid ordinary registered module qualification mode")
-    audits = select_audits(tags, sources=sources, root=ROOT)
+    external = os.environ.get("REGISTERED_SEMANTIC_EXTERNAL", "false")
+    if external not in {"true", "false"}:
+        raise ValueError("invalid external registered audit qualification mode")
+    if external == "true" and (ordinary == "true" or sources):
+        raise ValueError("external qualification cannot be combined with ordinary or exact-source mode")
+    audits = (select_audits(tags, sources=sources, allow_external=True, root=ROOT)
+              if external == "true" else select_audits(tags, sources=sources, root=ROOT))
+    commands = selected_external_commands(tags, root=ROOT) if external == "true" else []
     if ordinary == "true" and (tags or len(audits) != 1 or audits[0].embedded
                                 or audits[0].file.relative_to(ROOT).as_posix() != sources):
         raise ValueError("ordinary qualification requires one exact registered law-test module path")
@@ -90,6 +133,10 @@ def main() -> None:
         print(f"REGISTERED ORDINARY MODULE PASS {module}", flush=True)
     else:
         run_audits(audits, root=ROOT, collect_failures=True)
+        if commands:
+            print(f"REGISTERED EXTERNAL AUDIT START {len(commands)}", flush=True)
+            run_external_commands(commands, root=ROOT)
+            print(f"REGISTERED EXTERNAL AUDIT PASS {len(commands)}", flush=True)
 
 
 if __name__ == "__main__":

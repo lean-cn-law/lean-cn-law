@@ -177,7 +177,7 @@ def commissionType : CnLaw.Organization.OrgType := ⟨"prc.sc_commission"⟩
 
 
 @[legal_model] def councilTermModelBinding : LegalModel (Nat → Nat → Bool) :=
-  ⟨{ source := (constitutionFamily.source .amended2018 (.ordinary 87) "1" "国务院每届任期同全国人民代表大会每届任期相同。"), methods := [.literal,.systematic]
+  ⟨{ source := StableData.durationOrigin, methods := [.literal,.systematic]
      conclusion := "国务院每届任期同对应全国人大每届任期相等，不先假定一律实际五年。"
      scopeNote := "届期关系；全国人大通常届期和非常情况延任据第60条另核。"
      supporting := [⟨(constitutionFamily.source .amended2018 (.ordinary 60) "1" "全国人民代表大会每届任期五年。"),.relatedProvision,"全国人大通常届期。"⟩,
@@ -194,16 +194,16 @@ example : sameTerm 5 6 = false := rfl
 
 /-- 第87条第二款对三类职务规定连续任职上限，其他职务超出本条判断范围。
 第87条明列连续任职限制的三类职务为总理、副总理、国务委员；不是国务院组成职务全集。 -/
-@[legal_model] def termLimitedOffices : List Office := [.premier, .vicePremier, .stateCouncillor]
+@[legal_model] def termLimitedOffices : List Office := StableData.termLimitedMembers.map OfficeMember.office
 
 /-- 第87条仅总理、副总理、国务委员有本条明示连续两届限制，其他职务不得据此自动加限。 -/
 @[legal_model] def consecutiveTermsAllowed (office : Office) (count : Nat) : Option Bool :=
-  if termLimitedOffices.contains office then some (decide (count ≤ 2))
+  if termLimitedOffices.contains office then some (decide (count ≤ StableData.termCeiling))
   else none
 
 
 def consecutiveLimitReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
-  source := (constitutionFamily.source .amended2018 (.ordinary 87) "2" "总理、副总理、国务委员连续任职不得超过两届。")
+  source := StableData.limitOrigin
   methods := [.literal]
   conclusion := "总理、副总理、国务委员连续任职至多两届，含第二届。"
   scopeNote := "仅三类明列职务；其他职务未由本款确定，不代表无限制。"
@@ -213,7 +213,7 @@ def consecutiveLimitReading : CnLaw.Interpretation.Reading CnLaw.LawSource.Sourc
   ⟨consecutiveLimitReading, termLimitedOffices⟩
 
 @[legal_model] def consecutiveLimitMapping : CnLaw.LegalModel.EnumerationMapping consecutiveLimitBinding :=
-  { entries := [("总理",[.premier]), ("副总理",[.vicePremier]), ("国务委员",[.stateCouncillor])] }
+  { entries := StableData.termLimitedMembers.map fun member => (member.spelling,[member.office]) }
 
 
 @[legal_model] def councilTermCeilingModelBinding : LegalModel (Office → Nat → Option Bool) :=
@@ -228,24 +228,25 @@ example : consecutiveTermsAllowed .minister 3 = none := by decide
 
 
 /-- 第88条只明列副总理、国务委员协助总理；其他职位是否依法协助须另有依据。 -/
-@[legal_model] def assistingOffices : List Office := [.vicePremier, .stateCouncillor]
+@[legal_model] def assistingOffices : List Office := StableData.assistingMembers.map OfficeMember.office
 
 /-- 第88条明确副总理和国务委员协助总理工作；协助不等于取得总理全部职权。 -/
-@[legal_model] def assistsPremier (office : Office) := assistingOffices.contains office
+@[legal_model] def assistsPremier (office : Office) :=
+  StableData.assistanceRecipient == .premier && assistingOffices.contains office
 
 
 def premierAssistanceReading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
-  source := (constitutionFamily.source .amended2018 (.ordinary 88) "1" "副总理、国务委员协助总理工作。")
+  source := StableData.assistanceOrigin
   methods := [.literal]
   conclusion := "副总理、国务委员协助总理工作；并非全部国务院职务均为本款明列协助者。"
   scopeNote := "第88条第一款明列的协助角色，不把协助当作独立授权。"
-  supporting := [⟨(constitutionFamily.source .amended2018 (.ordinary 88) "1" "总理领导国务院的工作。副总理、国务委员协助总理工作。"),.relatedProvision,"总理领导国务院工作的完整上下文。"⟩]
+  supporting := [⟨{ StableData.assistanceOrigin with quotation := StableData.leadershipOrigin.quotation ++ StableData.assistanceOrigin.quotation },.relatedProvision,"总理领导国务院工作的完整上下文。"⟩]
 
 @[legal_model] def assistanceBinding : LegalModel (List Office) :=
   ⟨premierAssistanceReading, assistingOffices⟩
 
 @[legal_model] def assistanceMapping : CnLaw.LegalModel.EnumerationMapping assistanceBinding :=
-  { entries := [("副总理",[.vicePremier]), ("国务委员",[.stateCouncillor])] }
+  { entries := StableData.assistingMembers.map fun member => (member.spelling,[member.office]) }
 
 
 @[legal_model] def premierAssistanceModelBinding : LegalModel (Office → Bool) :=
@@ -261,16 +262,16 @@ example : assistsPremier .minister = false := by decide
 
 /-- 第88条常务会议组成的完整职务名单小于第86条国务院组成范围，不能纳入审计长等未明列职务。 -/
 @[legal_model] def executiveMeetingOffices : List Office :=
-  [.premier, .vicePremier, .stateCouncillor, .secretaryGeneral]
+  StableData.executiveMeetingMembers.map OfficeMember.office
 
 
 @[legal_model] def executiveCompositionBinding : LegalModel (List Office) :=
-  ⟨{ source := (constitutionFamily.source .amended2018 (.ordinary 88) "2" "总理、副总理、国务委员、秘书长组成国务院常务会议。"), methods := [.literal]
+  ⟨{ source := StableData.standingMeetingOrigin, methods := [.literal]
      conclusion := "常务会议由总理、副总理、国务委员和秘书长组成。"
      scopeNote := "常务会议的四类职务，不等同国务院全体成员；不推出会议已经举行。" }, executiveMeetingOffices⟩
 
 @[legal_model] def executiveCompositionMapping : CnLaw.LegalModel.EnumerationMapping executiveCompositionBinding :=
-  { entries := [("总理",[.premier]), ("副总理",[.vicePremier]), ("国务委员",[.stateCouncillor]), ("秘书长",[.secretaryGeneral])] }
+  { entries := StableData.executiveMeetingMembers.map fun member => (member.spelling,[member.office]) }
 
 
 -- 审计长虽为国务院成员，仍不在第88条常务会议成员清单中。
@@ -279,23 +280,23 @@ example : executiveMeetingOffices.contains .auditorGeneral = false := by decide
 /-! ## 第88条第三款：召集和主持会议 -/
 
 
-@[legal_model, legal_non_action] inductive Meeting where | executive | plenary deriving DecidableEq, Repr
 
 /-- 第88条第三款规定，总理召集和主持国务院常务会议和全体会议。
 总理召集并主持全体会议与常务会议，本函数不核定本次会议是否实际召集或主持。 -/
-@[legal_model] def convenesAndPresides (_ : Meeting) : Office := .premier
+@[legal_model] def convenesAndPresides (_ : Meeting) : Office := StableData.presidingOffice
 
 
 @[legal_model] def premierPresidingModelBinding : LegalModel (Meeting → Office) :=
-  ⟨{ source := (constitutionFamily.source .amended2018 (.ordinary 88) "3" "总理召集和主持国务院常务会议和国务院全体会议。"), methods := [.literal]
+  ⟨{ source := StableData.proceedingsOrigin, methods := [.literal]
      conclusion := "总理召集和主持国务院常务会议及全体会议。"
      scopeNote := "Meeting 表示本款两类会议；实际召集主持情况另核。" }, convenesAndPresides⟩
 
 @[legal_model] def presidedMeetings : CnLaw.LegalModel (List Meeting) :=
-  CnLaw.LegalModel.mk premierPresidingModelBinding.reading [.executive,.plenary]
+  CnLaw.LegalModel.mk premierPresidingModelBinding.reading
+    (StableData.presidedMeetingMembers.map MeetingMember.meeting)
 
 @[legal_model] def presidedMeetingsMapping : CnLaw.LegalModel.EnumerationMapping presidedMeetings :=
-  { entries := [("国务院常务会议",[.executive]), ("国务院全体会议",[.plenary])] }
+  { entries := StableData.presidedMeetingMembers.map fun member => (member.spelling,[member.meeting]) }
 
 
 -- 国务院常务会议召集主持者为总理。

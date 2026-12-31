@@ -1546,6 +1546,12 @@ import CnLaw.Semantics.CivilCommercial.Trust.DispositionRemedies
 import CnLaw.Semantics.CivilCommercial.Trust.Termination
 import CnLaw.Semantics.CivilCommercial.Trust.TrustEnforcement
 import CnLaw.Semantics.CivilCommercial.Trust.TrustEnforcementNormVerify
+import CnLaw.Semantics.Constitution.Compatibility.AdministrativeDivisions.Data
+import CnLaw.Semantics.Constitution.Compatibility.AdministrativeDivisions.Source
+import CnLaw.Semantics.Constitution.Compatibility.AdministrativeDivisions.Vocabulary
+import CnLaw.Semantics.Constitution.Compatibility.Presidency.Data
+import CnLaw.Semantics.Constitution.Compatibility.Presidency.Source
+import CnLaw.Semantics.Constitution.Compatibility.StableDataRender
 import CnLaw.Semantics.Constitution.EditionRegistry
 import CnLaw.Semantics.Constitution.Editions
 import CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions
@@ -1605,6 +1611,7 @@ import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.DepartmentalW
 import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.Organization
 import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.StableData
 import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.StableDataSource
+import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.StableDataVocabulary
 import CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions
 import CnLaw.Semantics.Constitution.StateInstitutions.SupervisionJudiciaryOrganization
 import CnLaw.Semantics.Constitution.«0-Preamble».«001-HistoricalOrigins»

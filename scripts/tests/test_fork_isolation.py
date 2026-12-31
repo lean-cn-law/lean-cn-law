@@ -65,6 +65,8 @@ class ForkIsolationTests(unittest.TestCase):
         self.assertIn("semantic_audit_sha:", header)
         self.assertIn("semantic_audit_tags:", header)
         self.assertIn("semantic_audit_sources:", header)
+        self.assertIn("semantic_audit_ordinary:", header)
+        self.assertIn("semantic_audit_external:", header)
         semantic = jobs["semantic_qualification"].strip()
         # Same strict gate/setup, with tag input confined to an environment value.
         expected_semantic = actual.replace(
@@ -74,6 +76,8 @@ class ForkIsolationTests(unittest.TestCase):
             "APPROVED_HISTORY_SHA", "APPROVED_SEMANTIC_SHA").replace(
             "    steps:", "      REGISTERED_SEMANTIC_TAGS: ${{ inputs.semantic_audit_tags }}\n"
             "      REGISTERED_SEMANTIC_SOURCES: ${{ inputs.semantic_audit_sources }}\n"
+            "      REGISTERED_SEMANTIC_ORDINARY: ${{ inputs.semantic_audit_ordinary }}\n"
+            "      REGISTERED_SEMANTIC_EXTERNAL: ${{ inputs.semantic_audit_external }}\n"
             "      LEAN_NUM_THREADS: 2\n    steps:").replace(
             "Build actual history dependency scope and run unchanged corpus audit",
             "Run original selected registered Lean audits").replace(

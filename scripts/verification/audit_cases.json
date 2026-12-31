@@ -1,5 +1,15 @@
 {
   "external": {
+    "stable-data-certificate": [
+      {
+        "build": [
+          "CnLaw.Kernel.Interpretation.Authority.CitedSelection",
+          "CnLaw.Kernel.Normative.ConductScope",
+          "CnLaw.Semantics.Constitutional.Legislation.Promulgation"
+        ]
+      },
+      {"script": "scripts/verification/check_stable_data.py"}
+    ],
     "source-concordance": [
       {
         "script": "scripts/verification/check_sentence_sources.py"

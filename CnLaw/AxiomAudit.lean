@@ -23522,7 +23522,10 @@ DO NOT hand-edit; regenerate with:
 #print axioms Native106RegistryProof.historicalSelected
 -- CnLaw.Semantics.Constitution.Tests.Sources.PersonalFreedomRecordCertificate
 #print axioms PersonalFreedomRecordCertificate.actualSelectedRecord
+-- CnLaw.Semantics.Constitution.Tests.Sources.PresidentialCompatibility
+#print axioms CnLaw.Semantics.Constitution.Presidency.stableData_agrees_with_selected
 -- CnLaw.Semantics.Constitution.Tests.Sources.StableDataCertificate
+#print axioms CnLaw.Semantics.Constitution.LocalOrgans.administrativeDivisionData_agrees_with_selected_source
 #print axioms CnLaw.Semantics.Constitution.StateCouncil.stableData_agrees_with_selected_source
 
 -- === CnLaw.Semantics.Constitutional ===

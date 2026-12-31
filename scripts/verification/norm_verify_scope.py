@@ -41,6 +41,10 @@ ADVISORY_PROGRAMS = {"scripts/verification/PrintArticleLayers.lean"}
 STABLE_DATA_EXPORTS = {
     "scripts/generation/StableDataExport.lean":
         "CnLaw/Semantics/Constitution/StateInstitutions/StateCouncil/StableData.lean",
+    "scripts/generation/AdministrativeDivisionDataExport.lean":
+        "CnLaw/Semantics/Constitution/Compatibility/AdministrativeDivisions/Data.lean",
+    "scripts/generation/PresidentialStableDataExport.lean":
+        "CnLaw/Semantics/Constitution/Compatibility/Presidency/Data.lean",
 }
 
 
