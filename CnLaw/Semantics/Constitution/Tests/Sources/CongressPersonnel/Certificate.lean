@@ -1,89 +1,86 @@
 -- @audit-tag stable-data-certificate
 import CnLaw.Semantics.Constitution.Tests.Sources.CongressPersonnel.Expected
-import CnLaw.Semantics.Constitution.Tests.Sources.CongressPersonnel.SelectionHeader
-import CnLaw.Semantics.Constitution.Tests.Sources.CongressPersonnel.SelectionPoints001To003
-import CnLaw.Semantics.Constitution.Tests.Sources.CongressPersonnel.SelectionPoints004To006
-import CnLaw.Semantics.Constitution.Tests.Sources.CongressPersonnel.SelectionPoints007To009
-import CnLaw.Semantics.Constitution.Tests.Sources.CongressPersonnel.SelectionPoints010To012
-import CnLaw.Semantics.Constitution.Tests.Sources.CongressPersonnel.SelectionPoints013To015
-import CnLaw.Semantics.Constitution.Tests.Sources.CongressPersonnel.SelectionPoints016To016
-import CnLaw.Semantics.Constitution.Tests.Sources.CongressPersonnel.RemovalHeader
-import CnLaw.Semantics.Constitution.Tests.Sources.CongressPersonnel.RemovalPoints001To003
-import CnLaw.Semantics.Constitution.Tests.Sources.CongressPersonnel.RemovalPoints004To006
 import CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Personnel
 
 namespace CnLaw.Semantics.Constitution.Compatibility.CongressPersonnel.Certificate
 open CnLaw.Syntax.Static
 
-private theorem selectionPoints (i : Nat) (member : i ∈ List.range Data.selection.addresses.length) :
-    (selectionPlanAt? .amended2018).bind (fun p => p.read i) = some (expectedSelection i) := by
-  rw [selectionKeysData] at member
-  simp only [List.mem_cons,List.mem_nil_iff,or_false] at member
-  rcases member with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact selectionPoint0
-  · exact selectionPoint1
-  · exact selectionPoint2
-  · exact selectionPoint3
-  · exact selectionPoint4
-  · exact selectionPoint5
-  · exact selectionPoint6
-  · exact selectionPoint7
-  · exact selectionPoint8
-  · exact selectionPoint9
-  · exact selectionPoint10
-  · exact selectionPoint11
-  · exact selectionPoint12
-  · exact selectionPoint13
-  · exact selectionPoint14
-  · exact selectionPoint15
+/-- Check a selected roster in one traversal. Do not construct a second
+table of semantic rows: each expected row is compared immediately to its
+actual selected point. No missing row can equal an explicit empty row. -/
+private def checkRows (plan : RosterPlan) (expected : Nat → List CnLaw.Semantics.Constitution.Personnel.Power) : Bool :=
+  plan.keys.all fun i => decide (plan.read i = some (expected i))
 
-/-- Compose actual point certificates without normalizing any selected
-source program or recomputing the whole roster. -/
-private theorem selectionRowsExact :
-    (selectionPlanAt? .amended2018).bind RosterPlan.rows = some Data.selection.rows := by
-  have combined := collect_eq_of_roster_points (selectionPlanAt? .amended2018)
-    RosterPlan.keys RosterPlan.read (List.range Data.selection.addresses.length) expectedSelection
-    (RosterPlan.keys_of_header (selectionPlanAt? .amended2018) Data.selection.header selectionHeaderExact)
-    selectionPoints
-  rw [selectionExpectedRows] at combined
-  exact combined
+private theorem checkRows_sound (plan : RosterPlan)
+    (expected : Nat → List CnLaw.Semantics.Constitution.Personnel.Power)
+    (checked : checkRows plan expected = true) :
+    plan.rows = some (plan.keys.map expected) := by
+  unfold RosterPlan.rows
+  apply mapM_eq_some_of_roster_points
+  intro i hi
+  exact of_decide_eq_true (List.all_eq_true.mp checked i hi)
 
-private theorem removalPoints (i : Nat) (member : i ∈ List.range Data.removal.addresses.length) :
-    (removalRosterAt? .amended2018).bind (fun p => p.read i) = some (expectedRemoval i) := by
-  rw [removalKeysData] at member
-  simp only [List.mem_cons,List.mem_nil_iff,or_false] at member
-  rcases member with rfl | rfl | rfl | rfl | rfl | rfl
-  · exact removalPoint0
-  · exact removalPoint1
-  · exact removalPoint2
-  · exact removalPoint3
-  · exact removalPoint4
-  · exact removalPoint5
+private def checkSelection (p : Option RosterPlan) (expected : Selection) : Bool :=
+  match p with
+  | none => false
+  | some plan => decide (plan.header = expected.header) &&
+      checkRows plan (fun i => expected.rows[i]?.getD [])
 
-private theorem removalRosterHeaderExact :
-    (removalRosterAt? .amended2018).map RosterPlan.header = some Data.removal.header.roster :=
-  removal_roster_header (removalPlanAt? .amended2018) Data.removal removalHeaderExact
+private theorem checkSelection_sound (p : Option RosterPlan) (expected : Selection)
+    (lengthCorrect : expected.addresses.length = expected.rows.length)
+    (rowsCorrect : (List.range expected.addresses.length).map
+        (fun i => expected.rows[i]?.getD []) = expected.rows)
+    (checked : checkSelection p expected = true) :
+    p.bind RosterPlan.selection = some expected := by
+  cases p with
+  | none => cases checked
+  | some plan =>
+    have checks : (decide (plan.header = expected.header) &&
+        checkRows plan (fun i => expected.rows[i]?.getD [])) = true := checked
+    have parts := Bool.and_eq_true_iff.mp checks
+    have header : plan.header = expected.header := of_decide_eq_true parts.1
+    have addressEq : plan.addresses = expected.addresses :=
+      congrArg RosterHeader.addresses header
+    have rows := checkRows_sound plan (fun i => expected.rows[i]?.getD []) parts.2
+    rw [RosterPlan.keys,addressEq,rowsCorrect] at rows
+    exact selection_from_parts (some plan) expected (congrArg some header) rows
 
-/-- Compose actual point certificates without normalizing any selected
-source program or recomputing the whole roster. -/
-private theorem removalRowsExact :
-    (removalRosterAt? .amended2018).bind RosterPlan.rows = some Data.removal.rows := by
-  have combined := collect_eq_of_roster_points (removalRosterAt? .amended2018)
-    RosterPlan.keys RosterPlan.read (List.range Data.removal.addresses.length) expectedRemoval
-    (RosterPlan.keys_of_header (removalRosterAt? .amended2018) Data.removal.header.roster removalRosterHeaderExact)
-    removalPoints
-  rw [removalExpectedRows] at combined
-  exact combined
+private def checkRemoval (p : Option RemovalPlan) (expected : RemovalSelection) : Bool :=
+  match p with
+  | none => false
+  | some plan => decide (plan.header = expected.header) &&
+      checkRows plan.roster (fun i => expected.rows[i]?.getD [])
 
-/-- The same complete typed conclusions as the old whole-table certificates,
-now composed from independently kernel-checked actual source points. -/
+private theorem checkRemoval_sound (p : Option RemovalPlan) (expected : RemovalSelection)
+    (lengthCorrect : expected.addresses.length = expected.rows.length)
+    (rowsCorrect : (List.range expected.addresses.length).map
+        (fun i => expected.rows[i]?.getD []) = expected.rows)
+    (checked : checkRemoval p expected = true) :
+    p.bind RemovalPlan.selection = some expected := by
+  cases p with
+  | none => cases checked
+  | some plan =>
+    have checks : (decide (plan.header = expected.header) &&
+        checkRows plan.roster (fun i => expected.rows[i]?.getD [])) = true := checked
+    have parts := Bool.and_eq_true_iff.mp checks
+    have header : plan.header = expected.header := of_decide_eq_true parts.1
+    have addressEq : plan.roster.addresses = expected.addresses :=
+      congrArg (fun h : RemovalHeader => h.roster.addresses) header
+    have rows := checkRows_sound plan.roster (fun i => expected.rows[i]?.getD []) parts.2
+    rw [RosterPlan.keys,addressEq,rowsCorrect] at rows
+    exact removal_from_parts (some plan) expected (congrArg some header) rows
+
+/-- One closed computation per selected plan, including complete source
+geometry and all members. The proof itself then uses only abstract laws. -/
 theorem selectionData_agrees_with_selected_source :
     selectionAt? .amended2018 = some Data.selection :=
-  selection_from_parts (selectionPlanAt? .amended2018) Data.selection selectionHeaderExact selectionRowsExact
+  checkSelection_sound (selectionPlanAt? .amended2018) Data.selection selectionShape
+    selectionExpectedRows (by decide +kernel)
 
 theorem removalData_agrees_with_selected_source :
     removalAt? .amended2018 = some Data.removal :=
-  removal_from_parts (removalPlanAt? .amended2018) Data.removal removalHeaderExact removalRowsExact
+  checkRemoval_sound (removalPlanAt? .amended2018) Data.removal removalShape
+    removalExpectedRows (by decide +kernel)
 
 theorem currentSelectionRows_agree :
     Personnel.selectionItemRoutesFor .amended2018 = some Personnel.selectionItemRoutes := by
