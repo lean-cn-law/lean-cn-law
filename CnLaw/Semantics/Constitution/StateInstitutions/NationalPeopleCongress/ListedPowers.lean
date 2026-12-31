@@ -156,8 +156,9 @@ private def listedQueryFor (edition : Edition) :
   (listedQueryFor .amended2018).getD (fun _ _ _ _ => .undetermined)
 
 @[deprecated listedPower (since := "2026-12-20"), legal_auxiliary "旧查询入口转发到正式条文派生模型"]
-abbrev listed (actor : OrgId) (action : Action) (subject : Subject)
-    (impropriety : FactStatus) : FactStatus := listedPower actor action subject impropriety
+abbrev listed :
+    (actor : OrgId) → (action : Action) → (subject : Subject) →
+      (impropriety : FactStatus) → FactStatus := listedPower
 
 
 @[legal_model] def listedFunctionsModelBinding :=
@@ -190,8 +191,9 @@ basis 是针对具体 matter 的外部依据评估；即使机关为人大，缺
       (other.assess .negated matter)
 
 @[deprecated residualPower (since := "2026-12-20"), legal_auxiliary "旧查询入口转发到正式条文派生模型"]
-abbrev otherPower {Matter : Type} (actor : OrgId) (matter : Matter)
-    (basis : Option (Matter → FactStatus)) : FactStatus := residualPower actor matter basis
+abbrev otherPower :
+    {Matter : Type} → (actor : OrgId) → (matter : Matter) →
+      (basis : Option (Matter → FactStatus)) → FactStatus := @residualPower
 
 
 @[legal_model] def residualPowerModelBinding :=

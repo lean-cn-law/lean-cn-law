@@ -13,11 +13,8 @@ open CnLaw.Syntax
 #guard ListedPowers.listedPower npcscOrgId .change .standingCommitteeDecision .established == .negated
 #guard ListedPowers.listedPower npcOrgId .change .stateBudget .established == .negated
 -- 用迁移前保留的短语配对检查查询在整个有限输入域的结果。
-private def independentListedPairs :=
-  [ListedPowers.listedPairsItem10Mapping.entries, ListedPowers.listedPairsItem11Mapping.entries,
-   ListedPowers.listedPairsItem12Mapping.entries, ListedPowers.listedPairsItem13Mapping.entries,
-   ListedPowers.listedPairsItem14Mapping.entries, ListedPowers.listedPairsItem15Mapping.entries]
-    |>.flatten |>.flatMap Prod.snd
+private def independentListedPairs : List (ListedPowers.Action × ListedPowers.Subject) :=
+  ListedPowers.independentListedPairs
 
 #guard
   let check := ListedPowers.listedPower

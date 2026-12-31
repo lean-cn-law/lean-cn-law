@@ -39,6 +39,13 @@ private def listedPairsItem15Entries : List (String × List (Action × Subject))
 private def listedPairsItemIndependentRows : List (List (Action × Subject)) :=
   [listedPairsItem10Entries, listedPairsItem11Entries, listedPairsItem12Entries, listedPairsItem13Entries, listedPairsItem14Entries, listedPairsItem15Entries].map (·.flatMap Prod.snd)
 
+/-- The finite compatibility audit reads the original independent expectations,
+not the indexed proof/model types of the six review mappings. Those same rows
+are independently compared with the native source by listedPairsItemRowsMatch. -/
+@[legal_auxiliary "Finite audit input from the independently reviewed source pairs"]
+def independentListedPairs : List (Action × Subject) :=
+  listedPairsItemIndependentRows.flatten
+
 @[legal_auxiliary "从正式条文树读取按印刷项分组的权能"]
 private def listedPairsItemRoutes : List (List (Action × Subject)) :=
   (listedItemRoutesFor .amended2018).getD []
@@ -226,6 +233,14 @@ article to prove the same equality a second time. -/
   CnLaw.LegalModel.EnumerationMapping.ofProjectedEquality listedPairsItem15Reading listedPairsItemRoutes (fun rows => rows[5]?.getD [])
     listedPairsItem15Entries listedPairsItemRowsMatch (by decide)
     (present := by simp [listedPairsItem15Entries])
+
+-- The dependent mappings remain genuine, checked projections. Keep their
+-- finite entry roster equal to the independent input without transporting
+-- their large dependent model types into every downstream finite audit.
+#guard ([listedPairsItem10Mapping.entries, listedPairsItem11Mapping.entries,
+   listedPairsItem12Mapping.entries, listedPairsItem13Mapping.entries,
+   listedPairsItem14Mapping.entries, listedPairsItem15Mapping.entries]
+    |>.flatten |>.flatMap Prod.snd) == independentListedPairs
 
 /-! ## 既有解码查询入口 -/
 
