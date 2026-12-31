@@ -47,14 +47,15 @@ private def retainedPacket : Bool := Id.run do
     CnLaw.Syntax.Static.Label CnLaw.Syntax.Static.Bindings :=
   {sample with sentences := sample.sentences.map fun s =>
     {s with constructorOrigins := s.constructorOrigins.map fun origin =>
-      if origin.ctor == ``Act.old then {origin with ctor := ``Act.sameIdentity} else origin}}}
+      if origin.ctor == ``Act.old then {origin with ctor := ``Act.sameIdentity} else origin}}
 
 -- The official source reader, not only the Lean attribute, refuses a second
 -- ordinary command adjacent to a true author declaration.
 #eval show Lean.CoreM Unit from do
-  let imports : Array Lean.Import := #[{module := `CnLaw.Kernel.Syntax.Article}]
   let source := "import CnLaw.Kernel.Syntax.Article\nnamespace P\nformalized_article a retained_from .enacted2000 where\n  | S row source 1 \"1\"\n    | VERB \"甲\"\nend P\n"
   let env ← Lean.getEnv
+  let (header,_,_) ← Lean.Parser.parseHeader (Lean.Parser.mkInputContext source "probe.lean")
+  let imports := Lean.Elab.HeaderSyntax.imports header
   let discover := CnLaw.Syntax.Static.Direct.discoverCommand env imports "probe.lean"
   unless (← discover source).isSome do throwError "ordinary author source rejected"
   unless (← discover (source ++ "@[static_article] def forged := a\n")).isNone do
