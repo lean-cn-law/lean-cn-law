@@ -39,6 +39,15 @@ with tempfile.TemporaryDirectory(dir=Path(__file__).parent) as tmp:
         try:m.verify_header(r)
         except RuntimeError:return
         raise AssertionError('stale snapshot accepted')
+    events=[]
+    def unlock():
+        events.append('unlock')
+    warm=dict(seal,testedNames=['A','B'])
+    assert not m.reader_trial(False,warm,unlock) and events==['unlock']
+    assert m.reader_trial(True,warm,unlock)
+    assert m.reader_trial(False,dict(seal,testedNames=['A']),unlock)
+    assert m.reader_trial(False,None,unlock)
+    assert events==['unlock']
     reject(dict(seal,job='K'));reject(dict(seal,key='y'))
     for f in [m.snap,m.dep,imp]:
         f.write_bytes(b'mutated')
@@ -58,3 +67,33 @@ for names in (None, ['A','A'], ['A',None], ['A','']):
     except RuntimeError: pass
     else: raise AssertionError('invalid cross-file receipt accepted')
 print('8 cross-file group proof controls passed, no Lean invocation')
+
+# Discovery stays with Lean. The streaming prefilter must preserve exact
+# full-file hashes and candidates, including a hit crossing a read boundary.
+spec=importlib.util.spec_from_file_location('job',Path(__file__).with_name('job.py'))
+j=importlib.util.module_from_spec(spec);spec.loader.exec_module(j)
+with tempfile.TemporaryDirectory() as folder:
+    j.root=Path(folder).resolve()
+    source=j.root/'Example.lean'
+    marker=b'formalized_article'
+    for offset in range(len(marker)+1):
+        raw=b'x'*(65536-offset)+marker+b'tail'
+        source.write_bytes(raw)
+        candidates=[]
+        assert j.scan_source(source,candidates)==j.h(source) and candidates==[source]
+    source.write_bytes(marker[:-1])
+    candidates=[]
+    assert j.scan_source(source,candidates)==j.h(source) and not candidates
+    source.write_bytes('··'.encode()+marker)
+    files={str(source):j.h(source)}
+    row=dict(path=source.name,imports=['A'],headerBytes=4)
+    assert j.headers_for([row],files)[str(source)]['rawSHA']==hashlib.sha256('··'.encode()).hexdigest()
+    for size in [0,True,-1,999]:
+        try:j.headers_for([dict(row,headerBytes=size)],files)
+        except RuntimeError:pass
+        else:raise AssertionError('invalid extent accepted')
+    source.write_bytes('··'.encode()+marker+b'!')
+    try:j.headers_for([row],files)
+    except RuntimeError:pass
+    else:raise AssertionError('body drift accepted')
+print('Streaming offsets, partial marker, UTF-8, invalid extents and source drift passed')

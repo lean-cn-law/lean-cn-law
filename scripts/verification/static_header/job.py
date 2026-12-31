@@ -29,7 +29,36 @@ def trusted_trial_context(env):
           'protected base is no longer valid')
     return ctx
 
-def manifest():
+def scan_source(path, candidates):
+    # Only a prefilter for the existing Lean parser. Hash the entire file
+    # even after a hit and carry split markers across bounded chunks.
+    marker=b'formalized_article'
+    digest=hashlib.sha256()
+    suffix=b''
+    found=False
+    with path.open('rb') as stream:
+        while block:=stream.read(65536):
+            digest.update(block)
+            if not found:
+                found=marker in block or marker in suffix+block[:len(marker)-1]
+                suffix=block[1-len(marker):]
+    if found:
+        candidates.append(path)
+    return digest.hexdigest()
+
+def headers_for(chosen, files):
+    # Bind parser extents and group identity to the very same sealed bytes.
+    headers={}
+    for item in chosen:
+        path=root/item['path']
+        raw=path.read_bytes()
+        check(hashlib.sha256(raw).hexdigest()==files[str(path)],'source drift after discovery')
+        n=item['headerBytes']
+        check(type(n) is int and 0<n<=len(raw),'invalid parser byte extent')
+        headers[str(path)]=dict(imports=item['imports'],headerBytes=n,rawSHA=hashlib.sha256(raw[:n]).hexdigest())
+    return headers
+
+def manifest(candidates=None):
     # Never seal generated/modified working sources as reviewed committed input.
     # Reports and temporary ignored artifacts are not inputs to this snapshot.
     inputs=['*.lean','lean-toolchain','lake-manifest.json','lakefile.toml']
@@ -39,12 +68,17 @@ def manifest():
           'untracked Lean source in trial checkout')
     paths=[root/os.fsdecode(p) for p in git('ls-files','-z','--','*.lean','lean-toolchain','lake-manifest.json','lakefile.toml').split(b'\0') if p]
     check(all(f.is_file() and f.resolve()==f and '\n' not in str(f) and '\r' not in str(f) for f in paths),'non-canonical input')
-    return {str(f):h(f) for f in [*paths,tools/'compiler.py',tools/'job.py',tools/'controls.py',tools/'native_controls.py']}
+    def seal_input(f):
+        if candidates is not None and f.suffix=='.lean':
+            return scan_source(f,candidates)
+        return h(f)
+    return {str(f):seal_input(f) for f in [*paths,tools/'compiler.py',tools/'job.py',tools/'controls.py',tools/'native_controls.py']}
 def main():
     check(os.name=='posix' and sys.version_info>=(3,11),'POSIX CI, Python >=3.11')
     check(not any(os.getenv(k) for k in ('LEAN_PATH','LEAN_SRC_PATH','LEAN_OPTS','STATIC_JOB')),'start from clean shell')
     t0=time.monotonic()
-    files=manifest()
+    candidates=[]
+    files=manifest(candidates if len(sys.argv)>1 else None)
     seal=fingerprint(files)
     if len(sys.argv)==1:
         print(seal);return
@@ -68,7 +102,7 @@ def main():
         from verification.verify import project_lean_modules
         from lean_module_path import source_path_for_module
         targets={source_path_for_module(m).as_posix() for m in project_lean_modules()}
-        possible=[str(P(path).relative_to(root).as_posix()) for path in files if P(path).is_relative_to(root) and str(P(path).relative_to(root).as_posix()) in targets and b'formalized_article' in P(path).read_bytes()]
+        possible=[p.relative_to(root).as_posix() for p in candidates if p.relative_to(root).as_posix() in targets]
         (job/'files').write_text('\n'.join(possible)+'\n')
         detect=job/'DetectDriver.lean'
         detect.write_text('import CnLawTools.HeaderCache.Detect\nopen Lean Elab Command\nrun_cmd CnLawTools.HeaderCache.detect\n')
@@ -76,7 +110,7 @@ def main():
         chosen=json.loads((job/'selected.json').read_bytes())
         check(all(item['path'] in possible for item in chosen),'unscanned target')
         check(len(chosen)==len(set(x['path'] for x in chosen)),'duplicate source')
-        check(all(type(x['headerBytes']) is int and 0<x['headerBytes']<=len((root/x['path']).read_bytes()) for x in chosen),'invalid parser byte extent')
+        headers=headers_for(chosen,files)
         recognized=len(chosen)
         if not chosen:
             check(sys.argv[1]!='--ab','no actual eligible smoke inputs')
@@ -86,8 +120,8 @@ def main():
             return
         cohorts={}
         for x in chosen:
-            raw=(root/x['path']).read_bytes()[:x['headerBytes']]
-            cohorts.setdefault(fingerprint([x['imports'],hashlib.sha256(raw).hexdigest()]),[]).append(x)
+            header=headers[str(root/x['path'])]
+            cohorts.setdefault(fingerprint([x['imports'],header['rawSHA']]),[]).append(x)
         if sys.argv[1]=='--ab':
             biggest=max(cohorts.values(),key=len)
             check(len(biggest)>=3,'need three actual same-header smoke candidates')
@@ -105,7 +139,8 @@ def main():
         t3=time.monotonic()
         check(files==manifest(),'source change before launch')
         policy=dict(lean=str(lean),lean_sha=h(lean),root=str(root),job=fingerprint([seal,uuid.uuid4().hex]),ab=sys.argv[1]=="--ab",
-                    headers={str(root/x['path']):dict(imports=x['imports'],headerBytes=x['headerBytes'],rawSHA=hashlib.sha256((root/x['path']).read_bytes()[:x['headerBytes']]).hexdigest()) for x in chosen},sources={str(root/x['path']):files[str(root/x['path'])] for x in chosen})
+                    headers={str(root/x['path']):headers[str(root/x['path'])] for x in chosen},
+                    sources={str(root/x['path']):files[str(root/x['path'])] for x in chosen})
         (job/'policy.json').write_text(json.dumps(policy))
         (job/'names').write_text('\n'.join(k for k in (x['path'] for x in chosen))+'\n')
         shim=job/'compile'
@@ -133,7 +168,11 @@ def main():
         phases={phase:sum(op['seconds'] for r in reports for op in r['records'] if op['label']==phase) for phase in ('ordinary','save','load')}
         end=time.monotonic()
         warmOnly=sum([op['label'] for op in r['records']]==['load'] for r in reports)
-        summary=dict(mode=sys.argv[1],recognized=recognized,targets=len(chosen),intercepted=len(reports),groups=groups,warmOnly=warmOnly,
+        # Accumulated process work, not wall time. Python startup, final
+        # report IO and Lake scheduling remain in the workspace wall only.
+        adapter={k:sum(r['adapterSeconds'][k] for r in reports)
+                 for k in ('context','queue','beforeLoad','afterLoad','outputs','other')}
+        summary=dict(adapter_seconds=adapter,mode=sys.argv[1],recognized=recognized,targets=len(chosen),intercepted=len(reports),groups=groups,warmOnly=warmOnly,
             unmeasured=len(chosen)-len(reports),child_seconds=phases,wall_seconds=dict(input=t1-t0,
             dependencies=t2-t1,recognition=t3-t2,seal=start-t3,workspace=elapsed,
             recheck=end-start-elapsed,noBuildSeconds=noBuildSeconds,total=end-t0),source=seal,

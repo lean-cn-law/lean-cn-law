@@ -28,7 +28,7 @@ def measure(label,extra):
         sys.stdout.buffer.write(out.stdout);sys.stderr.buffer.write(out.stderr)
         sys.exit(out.returncode)
     artefacts={flag:dict(bytes=f.stat().st_size,sha=h(f)) for flag,f in outputs.items()}
-    return dict(label=label,seconds=elapsed,artifacts=artefacts,
+    return dict(label=label,seconds=elapsed,outputSeconds=time.monotonic()-start-elapsed,artifacts=artefacts,
                 stdout=hashlib.sha256(out.stdout).hexdigest(),stderr=hashlib.sha256(out.stderr).hexdigest()),out
 def trial_needed(ab, initial, seal):
     if ab or initial:
@@ -52,6 +52,19 @@ def verify_header(r):
     for path,record in r['imports'].items():
         require(list(statkey(P(path)))==record['stat'],'dependency changed during private job')
     return r
+def reader_trial(ab,seal,unlock):
+    """Called under writer lock. Only a published, qualified cohort is immutable."""
+    trial=trial_needed(ab,seal is None,seal)
+    if trial:
+        if seal is not None:
+            verify_header(seal)
+    else:
+        # Publication uses atomic rename; after two distinct successes no
+        # group-mode worker can change this cohort. Never wait behind another
+        # reader's digest. The full integrity check still precedes --incr-load.
+        unlock()
+    return trial
+
 def context():
     if '--setup' not in args or '--json' not in args or args[-3]!='--setup':return
     if any(x.startswith(('--incr','--plugin','--run')) for x in args):return
@@ -59,7 +72,9 @@ def context():
     if len(candidates)!=1:return
     source=candidates[0]
     src=policy['sources'].get(str(source))
-    if not src or h(source)!=src:return
+    if not src:return
+    raw=source.read_bytes()
+    if hashlib.sha256(raw).hexdigest()!=src:return
     setupfile=P(args[-2]);setup=get(setupfile)
     required={'name','isModule','importArts','dynlibs','plugins','options'}
     if required-set(setup) or set(setup)-(required|{'package','imports'}):return
@@ -81,11 +96,12 @@ def context():
     if args[pos:-3]!=tail:return
     libs={str(P(s).resolve()):bind(P(s)) for s in setup.get('dynlibs',[])}
     header=policy['headers'][str(source)]
-    if hashlib.sha256(source.read_bytes()[:header['headerBytes']]).hexdigest()!=header['rawSHA']:return
+    if hashlib.sha256(raw[:header['headerBytes']]).hexdigest()!=header['rawSHA']:return
     key=sig(dict(header=header,lean=policy['lean_sha'],job=policy['job'],setup=setup,flags=flags,
                  targets=list(outputs),libs=libs,path=os.environ.get('LEAN_PATH'),root=str(root)))
     return source,setupfile,name,outputs,key
 if __name__=='__main__':
+    entered=time.monotonic()
     job=P(os.environ['STATIC_JOB'])
     require(job.is_absolute() and not job.is_symlink() and job.stat().st_uid==os.getuid() and not job.stat().st_mode&0o077,'not a private job')
     policy=get(job/'policy.json');lean=policy['lean'];root=P(policy['root']);args=sys.argv[1:]
@@ -94,8 +110,10 @@ if __name__=='__main__':
     except (ValueError,KeyError,TypeError,OSError):entry=None
     if entry is None:ordinary()
     source,setupfile,name,outputs,key=entry
+    queued=time.monotonic()
     with (job/'worker.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)
+        acquired=time.monotonic()
         before=bind(setupfile)
         require(context()==entry,'input changed waiting for slot')
         group=job/key;group.mkdir(exist_ok=True,mode=0o700)
@@ -105,9 +123,7 @@ if __name__=='__main__':
         # The first two *different* module names in every exact setup group
         # must prove cold-vs-load equality in this job. Only then amortize.
         seal=None if initial else get(stamp)
-        if seal is not None:
-            verify_header(seal)
-        trial=trial_needed(policy["ab"],initial,seal)
+        trial=reader_trial(policy["ab"],seal,lambda:fcntl.flock(lock,fcntl.LOCK_UN))
         if trial:
             baseline,_=measure('ordinary',[])
             records.append(baseline)
@@ -120,24 +136,25 @@ if __name__=='__main__':
             seal=dict(job=policy['job'],key=key,files={str(x):bind(x) for x in [snap,dep]},
                            imports={str(f):bind(f) for f in paths},testedNames=[])
             if trial:require(same(baseline,created),'save differed from original')
-        if trial or not records:
-            verify_header(seal)
-            # A locally verified group is immutable after two distinct cross-
-            # file comparisons. Warm readers use Lake's existing scheduler,
-            # do not create new workers, mutate the snapshot, or hold the global
-            # proof-writer lock for the duration of an ordinary compilation.
-            if not trial:
-                require(not policy["ab"] and len(seal['testedNames'])>=2,
-                        'cross-file proof not established')
-                fcntl.flock(lock,fcntl.LOCK_UN)
-            loaded,result=measure('load',['--incr-load='+str(snap)])
-            records.append(loaded)
-            verify_header(seal)
-            if trial:require(same(baseline,loaded),'snapshot outputs or diagnostics differ')
+        # Never trust the mere presence of a receipt. Check both files
+        # and every dependent region immediately before and after the load.
+        pre=time.monotonic()
+        verify_header(seal)
+        preSeconds=time.monotonic()-pre
+        loaded,result=measure('load',['--incr-load='+str(snap)])
+        records.append(loaded)
+        post=time.monotonic()
+        verify_header(seal)
+        postSeconds=time.monotonic()-post
+        if trial:require(same(baseline,loaded),'snapshot outputs or diagnostics differ')
         require(before==bind(setupfile) and h(source)==policy['sources'][str(source)],'source/setup changed')
         if trial:
             if name not in seal['testedNames']:seal['testedNames'].append(name)
             verify_header(seal)
             put(stamp,seal)
-        put(job/(sig(name)+'.record.json'),dict(module=name,key=key,argv=args,source=h(source),setup=before,records=records))
+        adapter=dict(context=queued-entered,queue=acquired-queued,
+                     beforeLoad=preSeconds,afterLoad=postSeconds,
+                     outputs=sum(r['outputSeconds'] for r in records))
+        adapter['other']=time.monotonic()-entered-sum(adapter.values())-sum(r['seconds'] for r in records)
+        put(job/(sig(name)+'.record.json'),dict(module=name,key=key,argv=args,source=h(source),setup=before,records=records,adapterSeconds=adapter))
         sys.stdout.buffer.write(result.stdout);sys.stderr.buffer.write(result.stderr)
