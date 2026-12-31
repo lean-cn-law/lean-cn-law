@@ -1,0 +1,20 @@
+{
+  "id": "patent_law_implementation_rules_2024",
+  "department": "CivilCommercial",
+  "local_file": "corpus/patent_law_implementation_rules_2024.md",
+  "lawrefbook_path": "",
+  "china_law_path": "",
+  "source_url": "https://www.gov.cn/gongbao/2024/issue_11086/202401/content_6924971.html",
+  "title_zh": "中华人民共和国专利法实施细则",
+  "title_en": "Implementation Rules of the Patent Law of the People's Republic of China",
+  "norm_level": "adminRegulation",
+  "enacted_date": "2001-06-15",
+  "amended_date": "2023-12-11",
+  "effective_date": "2001-07-01",
+  "expected_start_article": 1,
+  "parent_law_id": null,
+  "sha256": "c884afee7a89bb3f6cc73f1bd4497b6124b045b64be2b1d458129e8370c73596",
+  "bytes": 77828,
+  "lines": 877,
+  "document_number": "中华人民共和国国务院令第306号"
+}
