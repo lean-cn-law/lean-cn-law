@@ -314,11 +314,11 @@ theorem actualProcedureAvailable :
   have ref3 : actor3.objectReference = .ok arrestProtection.publicSecurityOrganization := by
     rw [actor3.objectReference_fromPayload value3 (by rfl) payload3 (by rfl)]
     rfl
-  have step0 := geometry.readStep_fromChecks input0 actor0 stateOrganAccountability.procuratorate
+  have step0 := geometry.readStep_fromChecks input0 actor0 PersonalFreedomRoleCertificate.procuratorateRole
     arrestProtection.procuratorateApproval (by rfl) (by rfl) (by rfl) ref0 (by rfl)
-  have step1 := geometry.readStep_fromChecks input1 actor1 stateOrganAccountability.procuratorate
+  have step1 := geometry.readStep_fromChecks input1 actor1 PersonalFreedomRoleCertificate.procuratorateRole
     arrestProtection.procuratorateDecision (by rfl) (by rfl) (by rfl) ref1 (by rfl)
-  have step2 := geometry.readStep_fromChecks input2 actor2 stateOrganAccountability.court
+  have step2 := geometry.readStep_fromChecks input2 actor2 PersonalFreedomRoleCertificate.courtRole
     arrestProtection.courtDecision (by rfl) (by rfl) (by rfl) ref2 (by rfl)
   have step3 := geometry.readStep_fromChecks input3 actor3 arrestProtection.publicSecurityOrganization
     arrestProtection.publicSecurityExecution (by rfl) (by rfl) (by rfl) ref3 (by rfl)

@@ -169,10 +169,11 @@ instance : RuleEffect Bindings where
 
 abbrev Registry (E : Type) := Archive E Label Bindings
 
-private inductive Definition where
+inductive Definition where
   | atom (value : SourcePayloadBinding)
   | citation (localName target : Lean.Name)
   | alias (localKey target : Lean.Name) (view : AliasView)
+  deriving DecidableEq
 
 private structure DefinitionAt (E : Type) where
   owner : ProvisionId
@@ -196,14 +197,18 @@ private abbrev Scopes := Std.TreeMap String Lean.Name
 
 /-- Apply ordinary enclosing namespace lookup to declarations only.
 A registered legal identity always comes from the chosen entry. -/
-private def lookupScopedName (scopes : Scopes) (caller : ProvisionId) (name : Lean.Name)
+private def lookupScopedNameAt (scope name : Lean.Name)
     (existsAt : Lean.Name → Bool) : Lean.Name := Id.run do
-  let mut ns := scopes.getD caller.key .anonymous
+  let mut ns := scope
   for _ in ns.components do
     let qualified := ns ++ name
     if existsAt qualified then return qualified
     ns := ns.getPrefix
   return name
+
+private def lookupScopedName (scopes : Scopes) (caller : ProvisionId) (name : Lean.Name)
+    (existsAt : Lean.Name → Bool) : Lean.Name :=
+  lookupScopedNameAt (scopes.getD caller.key .anonymous) name existsAt
 
 private structure Export (E : Type) where
   key : ProvisionId
@@ -451,12 +456,39 @@ private theorem addDeclaration_projection {A : Type}
     (fun rows key => prependAt key needle value rows) (fun current => current.getD needle [])
     (fun current key => prependAt_insert current key needle value) table keys
 
+private def prependAtOption {A : Type} (written needle : Lean.Name) (new : A)
+    (rows : Option (List A)) : Option (List A) :=
+  if Lean.Name.cmp written needle = .eq then some (new :: rows.getD []) else rows
+
+private theorem prependAtOption_insert {A : Type}
+    (table : Std.TreeMap Lean.Name (List A) Lean.Name.cmp)
+    (written needle : Lean.Name) (new : A) :
+    (table.insert written (new :: table.getD written []))[needle]? =
+      prependAtOption written needle new table[needle]? := by
+  rw [Std.TreeMap.getElem?_insert]
+  by_cases same : Lean.Name.cmp written needle = .eq
+  · have equal : written = needle := Std.LawfulEqCmp.eq_of_compare same
+    subst written
+    simp [prependAtOption,same,Std.TreeMap.getD_eq_getD_getElem?]
+  · simp [prependAtOption,same]
+
+private theorem addDeclaration_projectionOption {A : Type}
+    (table : Std.TreeMap Lean.Name (List A) Lean.Name.cmp)
+    (keys : List Lean.Name) (needle : Lean.Name) (value : A) :
+    (addDeclaration table keys value)[needle]? =
+      keys.foldl (fun rows key => prependAtOption key needle value rows) table[needle]? := by
+  unfold addDeclaration
+  exact foldl_projection
+    (fun current key => current.insert key (value :: current.getD key []))
+    (fun rows key => prependAtOption key needle value rows) (fun current => current[needle]?)
+    (fun current key => prependAtOption_insert current key needle value) table keys
+
 private abbrev DeclarationProjection (E : Type) :=
-  List (DefinitionAt E) × List (Export E) × Lean.Name
+  Option (List (DefinitionAt E)) × List (Export E) × Lean.Name
 
 private def declarationProject (needle : Lean.Name) (caller : ProvisionId)
     (tables : DeclarationTables E) : DeclarationProjection E :=
-  (tables.1.getD needle [],tables.2.1.getD needle [],tables.2.2.getD caller.key .anonymous)
+  (tables.1[needle]?,tables.2.1.getD needle [],tables.2.2.getD caller.key .anonymous)
 
 private def declarationAddProjected (needle : Lean.Name) (a : Article E Label Bindings)
     (key : ProvisionId) (active : Interval) (value : DeclarationProjection E)
@@ -464,7 +496,7 @@ private def declarationAddProjected (needle : Lean.Name) (a : Article E Label Bi
   match event with
   | .binding name binding =>
     let entry : DefinitionAt E := ⟨key,binding,a.domain,active⟩
-    let defs := (declarationNames a name).foldl (fun rows n => prependAt n needle entry rows) value.1
+    let defs := (declarationNames a name).foldl (fun rows n => prependAtOption n needle entry rows) value.1
     (defs,value.2)
   | .export name =>
     let entry : Export E := ⟨key,name,a.domain,active⟩
@@ -478,7 +510,7 @@ private theorem declarationAdd_projection (needle : Lean.Name) (caller : Provisi
       declarationAddProjected needle a key active (declarationProject needle caller tables) event := by
   cases event with
   | binding name value =>
-    simp [declarationProject, declarationAdd, declarationAddProjected, addDeclaration_projection]
+    simp [declarationProject, declarationAdd, declarationAddProjected, addDeclaration_projectionOption]
   | «export» name =>
     simp [declarationProject, declarationAdd, declarationAddProjected, addDeclaration_projection]
 
@@ -1160,9 +1192,8 @@ end Legal
 
 /-- Direct caller definitions take precedence over the same scoped name's
 other definitions, exactly as the original resolver did. -/
-private def effectiveDefinitions (table : Definitions E) (caller : ProvisionId) (edition : E)
-    (name : Lean.Name) : List (ProvisionId × Definition) :=
-  let options := table.getD name []
+private def effectiveDefinitionList (options : List (DefinitionAt E)) (caller : ProvisionId)
+    (edition : E) : List (ProvisionId × Definition) :=
   let nearby := options.filter (·.owner == caller)
   let inScope := if nearby.isEmpty then options else nearby
   let active := inScope.filter (fun d => (d.domain.ordinal? edition).any d.scope.contains)
@@ -1173,6 +1204,61 @@ private def effectiveDefinitions (table : Definitions E) (caller : ProvisionId) 
   let chosen := if (inScope.map (·.owner)).eraseDups.length > 1 then inScope
     else if active.isEmpty && inScope.length == 1 then inScope else active
   chosen.map (fun d => (d.owner,d.value))
+
+private def effectiveDefinitions (table : Definitions E) (caller : ProvisionId) (edition : E)
+    (name : Lean.Name) : List (ProvisionId × Definition) :=
+  effectiveDefinitionList (table.getD name []) caller edition
+
+private def declarationProjectionAt (articles : List (Article E Label Bindings))
+    (needle : Lean.Name) (caller : ProvisionId) : Except Failure (DeclarationProjection E) :=
+  declarationTraverse (declarationStartProjected caller) (declarationVisitProjected needle)
+    (declarationProject needle caller (({}, {}, {}) : DeclarationTables E)) articles
+
+private theorem declarationProjectionAt_exact (articles : List (Article E Label Bindings))
+    (tables : DeclarationTables E) (declared : declarations articles = .ok tables)
+    (needle : Lean.Name) (caller : ProvisionId) :
+    declarationProjectionAt articles needle caller = .ok (declarationProject needle caller tables) := by
+  have h := declarations_projection articles needle caller
+  simpa [declarationProjectionAt,declared,Except.map] using h.symm
+
+private def projectedContains (articles : List (Article E Label Bindings))
+    (caller : ProvisionId) (needle : Lean.Name) : Bool :=
+  (declarationProjectionAt articles needle caller).toOption.any (fun row => row.1.isSome)
+
+/-- Proof-side exact scoped lookup from the existing per-name projection. -/
+def projectedModelName (articles : List (Article E Label Bindings))
+    (caller : ProvisionId) (written : Lean.Name) : Except Failure Lean.Name := do
+  let projection ← declarationProjectionAt articles written caller
+  return lookupScopedNameAt projection.2.2 written (projectedContains articles caller)
+
+/-- Proof-side actual candidates, with the same scope/edition filtering. -/
+def projectedModelDefinitions (articles : List (Article E Label Bindings))
+    (caller : ProvisionId) (edition : E) (resolved : Lean.Name) :
+    Except Failure (List (ProvisionId × Definition)) := do
+  let projection ← declarationProjectionAt articles resolved caller
+  return effectiveDefinitionList (projection.1.getD []) caller edition
+
+private theorem projectedModelName_exact (articles : List (Article E Label Bindings))
+    (table : Definitions E) (exports : Exports E) (scopes : Scopes)
+    (declared : declarations articles = .ok (table,exports,scopes))
+    (caller : ProvisionId) (written : Lean.Name) :
+    projectedModelName articles caller written =
+      .ok (lookupScopedName scopes caller written table.contains) := by
+  have lookupEq : projectedContains articles caller = table.contains := by
+    funext needle
+    simp [projectedContains,declarationProjectionAt_exact _ _ declared,declarationProject,
+      Except.toOption,Std.TreeMap.contains_eq_isSome_getElem?]
+  simp [projectedModelName,declarationProjectionAt_exact _ _ declared,declarationProject,
+    lookupEq,lookupScopedName,bind,Except.bind] <;> rfl
+
+private theorem projectedModelDefinitions_exact (articles : List (Article E Label Bindings))
+    (table : Definitions E) (exports : Exports E) (scopes : Scopes)
+    (declared : declarations articles = .ok (table,exports,scopes))
+    (caller : ProvisionId) (edition : E) (resolved : Lean.Name) :
+    projectedModelDefinitions articles caller edition resolved =
+      .ok (effectiveDefinitions table caller edition resolved) := by
+  simp [projectedModelDefinitions,declarationProjectionAt_exact _ _ declared,declarationProject,
+    effectiveDefinitions,Std.TreeMap.getD_eq_getD_getElem?,bind,Except.bind] <;> rfl
 
 private structure AtomResolution where
   value : SourcePayloadBinding
@@ -1557,6 +1643,72 @@ theorem registry_targets_usesDeclarations {E : Type}
             (registryTargets exports scopes targets) base registered
           simp [targetsFromDeclarations,declared,targetEq,bind,Except.bind] <;> rfl
   · simp [registry,instrument,bind,Except.bind] at built
+
+/-- One exact projected declaration atom proves the existing model reader,
+without normalizing its complete declaration table. -/
+theorem modelFromDeclarations_fromProjectedDirect {E : Type} (base : Registry E)
+    (first : Article E Label Bindings) (rest : List (Article E Label Bindings))
+    (caller owner : ProvisionId) (edition : E) (written resolved : Lean.Name)
+    (value : SourcePayloadBinding)
+    (geometry : declarationGeometryValid (first :: rest) = true)
+    (lookup : projectedModelName (first :: rest) caller written = .ok resolved)
+    (atom : projectedModelDefinitions (first :: rest) caller edition resolved = .ok [(owner,.atom value)]) :
+    modelFromDeclarations base first rest caller edition written = .ok [value] := by
+  obtain ⟨⟨table,exports,scopes⟩,declared⟩ := declarations_complete (first :: rest) geometry
+  have scopeExact := Except.ok.inj ((projectedModelName_exact _ _ _ _ declared caller written).symm.trans lookup)
+  have found := Except.ok.inj ((projectedModelDefinitions_exact _ _ _ _ declared caller edition resolved).symm.trans atom)
+  have read := @resolveAtom_fromDirect E first.domain.equal base edition scopes table caller owner
+    written resolved {} table.size value scopeExact (by simp) found
+  have model := @resolveDefinition_fromAtom E first.domain.equal base scopes table caller edition written value read
+  simpa [modelFromDeclarations,declared,bind,Except.bind] using model
+
+/-- One actual unchanged alias and its actual direct target. The existing
+resolver's scope, uniqueness, visited-set and table-size fuel are checked,
+not replaced by the two projected declarations. -/
+theorem modelFromDeclarations_fromProjectedAliasAtom {E : Type} (base : Registry E)
+    (first : Article E Label Bindings) (rest : List (Article E Label Bindings))
+    (caller owner targetOwner : ProvisionId) (edition : E)
+    (written resolved localKey target targetResolved : Lean.Name) (value : SourcePayloadBinding)
+    (geometry : declarationGeometryValid (first :: rest) = true)
+    (lookup : projectedModelName (first :: rest) caller written = .ok resolved)
+    (alias : projectedModelDefinitions (first :: rest) caller edition resolved =
+      .ok [(owner,.alias localKey target .unchanged)])
+    (targetLookup : projectedModelName (first :: rest) owner target = .ok targetResolved)
+    (atom : projectedModelDefinitions (first :: rest) owner edition targetResolved =
+      .ok [(targetOwner,.atom value)])
+    (distinct : resolved ≠ targetResolved) :
+    modelFromDeclarations base first rest caller edition written = .ok [value] := by
+  obtain ⟨⟨table,exports,scopes⟩,declared⟩ := declarations_complete (first :: rest) geometry
+  have scopeExact := Except.ok.inj ((projectedModelName_exact _ _ _ _ declared caller written).symm.trans lookup)
+  have found := Except.ok.inj ((projectedModelDefinitions_exact _ _ _ _ declared caller edition resolved).symm.trans alias)
+  have targetScope := Except.ok.inj ((projectedModelName_exact _ _ _ _ declared owner target).symm.trans targetLookup)
+  have targetFound := Except.ok.inj ((projectedModelDefinitions_exact _ _ _ _ declared owner edition targetResolved).symm.trans atom)
+  have present : table.contains resolved = true := by
+    rw [Std.TreeMap.contains_eq_isSome_getElem?]
+    cases h : table[resolved]? with
+    | none => simp [effectiveDefinitions,Std.TreeMap.getD_eq_getD_getElem?,h,effectiveDefinitionList] at found
+    | some entries => rfl
+  have emptyFalse := Std.TreeMap.isEmpty_eq_false_of_contains present
+  have sizeNZ : table.size ≠ 0 := by
+    intro zero
+    rw [Std.TreeMap.isEmpty_eq_size_eq_zero,zero] at emptyFalse
+    contradiction
+  have fresh : ¬ (({} : Std.TreeSet Lean.Name Lean.Name.cmp).insert resolved).contains targetResolved := by
+    have unequal : Lean.Name.cmp resolved targetResolved ≠ .eq :=
+      fun h => distinct (Std.LawfulEqCmp.eq_of_compare h)
+    simp [Std.TreeSet.contains_insert,unequal]
+  obtain ⟨fuel,sizeEq⟩ := Nat.exists_eq_succ_of_ne_zero sizeNZ
+  have next := @resolveAtom_fromDirect E first.domain.equal base edition scopes table owner
+    targetOwner target targetResolved (({} : Std.TreeSet Lean.Name Lean.Name.cmp).insert resolved)
+    fuel value targetScope fresh targetFound
+  have nextExact : @resolveAtom E first.domain.equal base edition scopes table owner target
+      (({} : Std.TreeSet Lean.Name Lean.Name.cmp).insert resolved) table.size = .ok value := by
+    rw [sizeEq]
+    exact next
+  have read := @resolveAtom_fromUnchangedAlias E first.domain.equal base edition scopes table caller
+    owner written resolved localKey target {} table.size value scopeExact (by simp) found nextExact
+  have model := @resolveDefinition_fromAtom E first.domain.equal base scopes table caller edition written value read
+  simpa [modelFromDeclarations,declared,bind,Except.bind] using model
 
 -- Generic actual registry construction, using register_lookup and preserving
 -- the declaration and term target state of the production interpreter.
