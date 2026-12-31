@@ -813,7 +813,9 @@ private def lexicalMarkersAt (e : Edition) : Option Nat := do
     (⟨`paragraph7.sentence4, .amended2018, .amended2018⟩, `stagedChange, "逐步", .lexicalModifier .stagedChange),
     (⟨`paragraph8.sentence1, .enacted1982, .amended2018⟩, `extendedDuration, "长期", .lexicalModifier .extendedDuration),
     (⟨`cppccRole, .enacted1982, .amended2018⟩, `furtherProgression, "进一步", .lexicalModifier .furtherProgression),
-    (⟨`paragraph10.sentence4, .amended1993, .amended2018⟩, `extendedDuration, "长期", .lexicalModifier .extendedDuration)]
+    (⟨`paragraph10.sentence4, .amended1993, .amended2018⟩, `extendedDuration, "长期", .lexicalModifier .extendedDuration),
+    (⟨`paragraph11.sentence3, .enacted1982, .amended2018⟩, `principalFocus, "主要", .lexicalModifier .principalFocus),
+    (⟨`paragraph12.sentence2, .enacted1982, .amended2018⟩, `closeAssociation, "紧密地", .lexicalModifier .closeAssociation)]
   let mut count := 0
   for (variant,name,word,meaning) in rows do
     if variant.active e then
@@ -825,11 +827,51 @@ private def lexicalMarkersAt (e : Edition) : Option Nat := do
         source.record.site.source.provision.article == .ordinary 0)
       count := count + 1
   return count
-#guard supportedEditions.map lexicalMarkersAt == [some 9, some 9, some 10, some 11, some 11, some 11]
+#guard supportedEditions.map lexicalMarkersAt == [some 11, some 11, some 12, some 13, some 13, some 13]
 
 -- Local event markers and shared predicate host are read by the same
 -- generic predicate-content path. A grammatical subject is not itself a
 -- verified legal actor, and the aspect gives no event/edition date.
+private def lexicalScopesAt (e : Edition) : Option Bool := do
+  let db ← registry.toOption
+  let historic ← (db.atEdition (bodyKey `paragraph1.sentence2) e).toOption
+  let create ← (query historic `paragraph1.sentence2.createCulture).toOption
+  let content ← (create.cursor.predicateContentFor none).toOption
+  let some subject := content.subject | none
+  let [marker] := content.roleNodes.filter (fun c =>
+    c.node.row.grammar.distribution == .collective && c.node.row.grammar.dependency == some .advmod) | none
+  let parent ← create.cursor.parent?
+  guard (subject.spelling == "中国各族人民" && marker.spelling == "共同" &&
+    marker.parent?.map Cursor.id == some parent.id && marker.modality.isNone)
+  let union ← (db.atEdition (bodyKey `paragraph11.sentence1) e).toOption
+  let create ← (query union `paragraph11.sentence1.createPRC).toOption
+  let clause ← create.cursor.parent?
+  let [frame] ← clause.relativePredications.toOption | none
+  let some subject := frame.subject | none
+  let [marker] := (clause.children.getD []).filter (fun c => c.node.row.grammar.distribution == .collective &&
+    c.node.row.grammar.dependency == some .advmod) | none
+  guard (frame.predicate.id == create.id && subject.spelling == "全国各族人民" &&
+    marker.spelling == "共同" && marker.modality.isNone)
+  let focus ← (db.atEdition (bodyKey `paragraph11.sentence3) e).toOption
+  let expected ← (query focus `paragraph11.sentence3.principalFocus).toOption
+  let clause ← expected.cursor.parent?
+  let [copular] ← clause.copularContents.toOption | none
+  let [marker] ← copular.lexicalModifiers.toOption | none
+  guard (copular.layout.kind == .nominal && copular.layout.complement.spelling == "大汉族主义" &&
+    marker.marker.id == expected.id && marker.host.id == clause.id &&
+    marker.meaning == .lexicalModifier .principalFocus && copular.predicateContent.toOption.isNone)
+  let relation ← (db.atEdition (bodyKey `paragraph12.sentence2) e).toOption
+  let expected ← (query relation `paragraph12.sentence2.closeAssociation).toOption
+  let root ← (query relation `paragraph12.sentence2).toOption
+  let [copular] ← root.cursor.copularContents.toOption | none
+  let content ← copular.predicateContent.toOption
+  let [marker] ← content.lexicalModifiers.toOption | none
+  guard (marker.marker.id == expected.id && marker.host.id == copular.layout.complement.id &&
+    marker.meaning == .lexicalModifier .closeAssociation &&
+    copular.lexicalModifiers.toOption.any List.isEmpty)
+  return true
+#guard supportedEditions.all fun e => lexicalScopesAt e == some true
+
 private def lexicalLinksAt (e : Edition) : Option Bool := do
   let db ← registry.toOption
   let cases : List (Lean.Name × Lean.Name × String × Clause.Linking × String × String) := [

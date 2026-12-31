@@ -512,13 +512,10 @@ structure PredicateSourceMarker (s : Selected db key) where
 
 abbrev PredicateAspect (s : Selected db key) := PredicateSourceMarker s
 
-/-- Use the same checked role path as every other predicate meaning. Multiple
-markers remain distinct (e.g. a perfective and a perfect); consumers may
-require a single marker but may not collapse a shared host to a member. -/
-def PredicateContent.predicateMarkers (frame : PredicateContent s) : Except Failure (List (PredicateSourceMarker s)) := do
-  let auxiliary ← frame.roleMeanings .aux SourceAtomicMeaning.isPredicateMarker
-  let adverbs ← frame.roleMeanings .advmod SourceAtomicMeaning.isPredicateMarker
-  let rows := auxiliary ++ adverbs
+/-- Validate the actual lexical source once for predicate and copular
+constituents. A copied meaning or another host's marker is not evidence. -/
+private def checkedPredicateMarkers (rows : List (Cursor s × SourcePayloadBinding)) :
+    Except Failure (List (PredicateSourceMarker s)) := do
   unless (rows.map (·.1.id)).eraseDups.length == rows.length do throw .conflict
   (rows.mergeSort fun a b => a.1.node.first ≤ b.1.node.first).mapM fun (marker,binding) => do
     let g := marker.node.row.grammar
@@ -530,6 +527,15 @@ def PredicateContent.predicateMarkers (frame : PredicateContent s) : Except Fail
       throw .wrongSource
     let some host := marker.parent? | throw .wrongSource
     return ⟨marker,host,meaning⟩
+
+/-- Use the same checked role path as every other predicate meaning. Multiple
+markers remain distinct (e.g. a perfective and a perfect); consumers may
+require a single marker but may not collapse a shared host to a member. -/
+def PredicateContent.predicateMarkers (frame : PredicateContent s) :
+    Except Failure (List (PredicateSourceMarker s)) := do
+  let auxiliary ← frame.roleMeanings .aux SourceAtomicMeaning.isPredicateMarker
+  let adverbs ← frame.roleMeanings .advmod SourceAtomicMeaning.isPredicateMarker
+  checkedPredicateMarkers (auxiliary ++ adverbs)
 
 /-- Compatibility projection: lexical descriptions are not grammatical aspects. -/
 def PredicateContent.aspects (frame : PredicateContent s) : Except Failure (List (PredicateAspect s)) := do
@@ -631,6 +637,17 @@ def Cursor.copularContents (scope : Cursor s) :
   let some group := host.coordination | throw .wrongSource
   unless group.modifiers.isEmpty && group.members.all (fun c => c.node.row.grammar.category == .S) do throw .wrongSource
   group.members.mapM (fun member => copularAt member shared)
+
+/-- A nominal copula can carry an explicit lexical focus without becoming
+an event predicate. Only the already checked outer copular modifiers
+supply this reading; a marker inside the complement belongs to its own
+predicate, not the class relation. -/
+def CopularContent.lexicalModifiers (frame : CopularContent s) :
+    Except Failure (List (PredicateSourceMarker s)) := do
+  let rows ← Cursor.roleMeaningsIn frame.layout.modifiers .advmod SourceAtomicMeaning.isLexicalModifier
+  let markers ← checkedPredicateMarkers rows
+  unless markers.all (fun m => m.host.id == frame.clause.id) do throw .wrongSource
+  return markers
 
 /-- The previous class-oriented projection is deliberately nominal and
 unmodified. A clausal/verbal/adjectival or qualified complement cannot

@@ -22,7 +22,7 @@ formalized_article article118
         | NOUN "指导下"
     | PUNCT "，"
     | VERB model mode : NKind := .power
-      | ADV "自主地" .advmod
+      | ADV "自主地" .advmod => model autonomousDetermination : LexicalPredicateModifier := .autonomousDetermination
       | VERB
         | VERB "安排" => model arrange : ObjectId := ⟨"cn.constitution.art118.arrangeEconomy"⟩
         | CCONJ "和"
@@ -62,6 +62,7 @@ end CnLaw.Semantics.Constitution.StateInstitution
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«118-AutonomousEconomy»
+import CnLaw.Kernel.Syntax.Tree.Predication
 open CnLaw CnLaw.Syntax.Static CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.StateInstitution
 open CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 #guard (checkedSites [article118] article118).any fun rows => rows.length == 12 &&
@@ -77,4 +78,19 @@ private def planGeometry118 (e : Edition) : Option Bool := do
     marker.node.row.grammar.dependency == some .case && marker.spelling == "的" &&
     head.spelling == "指导下" && head.node.row.grammar.dependency.isNone
 #guard supportedEditions.all fun e => planGeometry118 e == some true
+
+private def discretionary118 (e : Edition) : Option Bool := do
+  let db ← (registryFor [article118]).toOption
+  let selected ← (db.atEdition (article118.key `economicAutonomy) e).toOption
+  let expected ← (query selected `economicAutonomy.autonomousDetermination).toOption
+  let host ← expected.cursor.parent?
+  for name in [`economicAutonomy.arrange, `economicAutonomy.manage] do
+    let action ← (query selected name).toOption
+    let frame ← (action.cursor.predicateContentFor none).toOption
+    let [marker] ← frame.lexicalModifiers.toOption | none
+    guard (marker.marker.id == expected.id && marker.host.id == host.id &&
+      marker.meaning == .lexicalModifier .autonomousDetermination &&
+      marker.marker.modality.isNone && frame.predicate.id == action.id)
+  return true
+#guard supportedEditions.all fun e => discretionary118 e == some true
 CNLAW-END-TESTS -/

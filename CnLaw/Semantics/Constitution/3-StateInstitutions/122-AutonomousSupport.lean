@@ -25,7 +25,7 @@ formalized_article article122
       | VERB "帮助" => model help : ObjectId := ⟨"cn.constitution.art122.help"⟩
       | S .ccomp
         | NOUN .nsubj
-          | DET "各" .det
+          | DET "各" .det => model allMinorityGroups : ScopeQuantifier := .universal
           | NOUN "少数民族" => use_term protectionAndRelations.minorityTerm as ethnic
         | VERB
           | ADV "加速" .advmod => model increasedRate : LexicalPredicateModifier := .increasedRate
@@ -103,4 +103,16 @@ private def sharedDomains122 (e : Edition) : Option Bool := do
     guard unbound.cursor.semanticPayloads.toOption.isNone
   return true
 #guard supportedEditions.all fun e => sharedDomains122 e == some true
+
+private def minorityScope122 (e : Edition) : Option Bool := do
+  let db ← (registryFor [article122]).toOption
+  let selected ← (db.atEdition (article122.key `ethnicDevelopmentSupport) e).toOption
+  let marker ← (query selected `ethnicDevelopmentSupport.allMinorityGroups).toOption
+  let group ← (query selected `ethnicDevelopmentSupport.ethnic).toOption
+  let subject ← marker.cursor.parent?
+  let [det,head] ← subject.children | none
+  return marker.id == det.id && group.id == head.id &&
+    marker.cursor.binding.bind (·.meaning) == some (.quantifier .universal) &&
+    marker.cursor.node.row.grammar.dependency == some .det && marker.cursor.modality.isNone
+#guard supportedEditions.all fun e => minorityScope122 e == some true
 CNLAW-END-TESTS -/

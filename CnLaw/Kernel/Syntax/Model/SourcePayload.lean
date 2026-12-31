@@ -54,14 +54,15 @@ inductive SourceOperation where
   | inProvision | sameObject | exactOfficeHolders
   deriving DecidableEq, BEq
 
-/-- A lexical description of a predicate's progression, duration, extent or
-rate. These distinctions are explicitly interpreted at the source. They do
+/-- A lexical description of a predicate's progression, duration, extent, rate,
+qualitative manner or focus. These distinctions are explicitly interpreted at the source. They do
 not specify a numerical threshold, absolute date, legal modality, or fact
 about a concrete event. In particular, persistent progression does not
 assert that every instant is observed or uninterrupted. -/
 inductive LexicalPredicateModifier where
   | gradualChange | stagedChange | persistentProgression | extendedDuration
   | eventualCulmination | furtherProgression | approximateExtent | markedDegree | increasedRate
+  | autonomousDetermination | closeAssociation | principalFocus
   deriving DecidableEq, BEq
 
 /-- A value of a recognized, independent legal semantic type. This is

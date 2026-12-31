@@ -87,7 +87,7 @@ formalized_article article110
         | NOUN "国家行政机关" => model category := superiorAccountability.recipient => { explanation := "国家行政机关类别。" }
     | PUNCT "，"
     | VERB .conj model dutyKind : NKind := .duty
-      | ADV "都"
+      | ADV "都" .advmod => model universalConcord := councilDirection.all
       | VERB "服从" => model comply : ObjectId := ⟨"cn.constitution.art110.complyWithCouncil"⟩ => { explanation := "服从国务院。" }
       | PROPN "国务院" .obj => use_term identity.cabinetTerm as superior => { explanation := "国务院。" }
     | PUNCT "。"
@@ -120,4 +120,18 @@ private def nationwide110 (e : Edition) : Option Bool := do
   guard (unbound.cursor.resolve `preamble.paragraph5.sentence1.prcTerm).toOption.isNone
   return true
 #guard supportedEditions.all fun e => nationwide110 e == some true
+
+private def concord110 (e : Edition) : Option Bool := do
+  let db ← (registryFor [article110]).toOption
+  let selected ← (db.atEdition (article110.key `councilDirection) e).toOption
+  let original ← (query selected `councilDirection.all).toOption
+  let marker ← (query selected `councilDirection.universalConcord).toOption
+  let owner ← marker.cursor.parent?
+  let [actual] ← (Cursor.roleMeaningsIn (owner.children.getD []) .advmod
+    (fun meaning => meaning == .quantifier .universal)).toOption | none
+  let first ← original.cursor.bound.toOption
+  return marker.id != original.id && actual.1.id == marker.id &&
+    actual.2.meaning == first.meaning && first.meaning == some (.quantifier .universal) &&
+    marker.cursor.modality.isNone
+#guard supportedEditions.all fun e => concord110 e == some true
 CNLAW-END-TESTS -/

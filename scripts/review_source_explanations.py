@@ -141,6 +141,9 @@ VALUE_LABELS = {
     "approximateExtent": ("大体程度", "approximate extent", "ampleur approximative"),
     "markedDegree": ("显著程度", "marked degree", "degré notable"),
     "increasedRate": ("加快速度", "increased rate", "rythme accru"),
+    "autonomousDetermination": ("自主决定方式", "autonomous determination", "détermination autonome"),
+    "closeAssociation": ("紧密联系程度", "close association", "association étroite"),
+    "principalFocus": ("主要指向", "principal focus", "objet principal"),
     "oneWay": ("单向", "one-way", "unidirectionnel"), "mutual": ("相互", "mutual", "mutuel"),
     "imperfective": ("未完成体", "imperfective", "imperfectif"), "perfective": ("完整体", "perfective", "perfectif"), "perfect": ("完成体", "perfect", "parfait"), "prospective": ("将然体", "prospective", "prospectif"),
     "cessation": ("终止", "cessation", "cessation"), "inception": ("开始", "inception", "début"), "continuation": ("继续", "continuation", "continuation"),
@@ -247,7 +250,7 @@ ENUM_VALUES={
     "relationDirection": {"oneWay","mutual"},
     "viewpoint": {"imperfective","perfective","perfect","prospective"},
     "phase": {"cessation","inception","continuation"},
-    "lexicalModifier": {"gradualChange","stagedChange","persistentProgression","extendedDuration","eventualCulmination","furtherProgression","approximateExtent","markedDegree","increasedRate"},
+    "lexicalModifier": {"gradualChange","stagedChange","persistentProgression","extendedDuration","eventualCulmination","furtherProgression","approximateExtent","markedDegree","increasedRate","autonomousDetermination","closeAssociation","principalFocus"},
     "eventTimeRelation": {"before","after","asSoonAs","when_","whenever","while_","asLongAs","until_","since"},
 }
 ENUM_VALUES["modality"]=ENUM_VALUES["simpleEffect"]

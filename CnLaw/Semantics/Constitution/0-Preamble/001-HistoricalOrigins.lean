@@ -26,7 +26,7 @@ formalized_article preamble
     | NOUN "中国各族人民" .nsubj => model ethnicPeoples : ObjectId := ⟨"cn.preamble.chineseEthnicPeoples"⟩
     | VERB
       | VERB
-        | ADV "共同" .advmod
+        | ADV "共同" .advmod, { adjunctDistribution := .collective }
         | VERB "创造" => model createCulture : ObjectId := ⟨"cn.preamble.createChineseCulture"⟩
         | PART "了" .aux => model perfective1 : Aspect.ViewpointType := .perfective
         | NOUN "光辉灿烂的文化" .obj => model culture : ObjectId := ⟨"cn.preamble.chineseCulture"⟩

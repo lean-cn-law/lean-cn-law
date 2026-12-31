@@ -198,6 +198,12 @@ formalized_article fixture retained_from .enacted2020 where
     | CCONJ "but" => model other : Clause.Linking := .contrast
     | VERB "results" => model outcome : ObjectId := ⟨"outcome"⟩
 
+  | S nominalFocus source 1 "25"
+    | NOUN "A" .nsubj
+    | ADV "mainly" .advmod => model focus : LexicalPredicateModifier := .principalFocus
+    | AUX "is" .cop
+    | NOUN "B"
+
 private def checks : Option Bool := do
   let printed := [(fixture.key `first,"1","AdoesdoneB"),(fixture.key `second,"2","AwilldoesB"),
     (fixture.key `third,"3","AongoingmustdoesB"),(fixture.key `fourth,"4","ApriorgradualdoesB"),
@@ -218,7 +224,8 @@ private def checks : Option Bool := do
     (fixture.key `linkResult,"21","Aactsthereforeresults"),
     (fixture.key `linkWrong,"22","Athereforeresults"),
     (fixture.key `linkMissing,"23","thereforeresults"),
-    (fixture.key `linkCompeting,"24","actsthereforeleadsbutresults")]
+    (fixture.key `linkCompeting,"24","actsthereforeleadsbutresults"),
+    (fixture.key `nominalFocus,"25","AmainlyisB")]
   let pin := fun key e => do
     let (_,paragraph,text) ← printed.find? fun row => row.1 == key
     let stamp ← editionFamily.reference? e
@@ -322,6 +329,14 @@ private def checks : Option Bool := do
     let selected ← (db.atEdition (fixture.key name) .enacted2020).toOption
     let marker ← (query selected (name ++ `marker)).toOption
     guard marker.cursor.clauseLinkSource.toOption.isNone
+  let nominal ← (db.atEdition (fixture.key `nominalFocus) .enacted2020).toOption
+  let focus ← (query nominal `nominalFocus.focus).toOption
+  let root ← (query nominal `nominalFocus).toOption
+  let [content] ← root.cursor.copularContents.toOption | none
+  let [marker] ← content.lexicalModifiers.toOption | none
+  guard (marker.marker.id == focus.id && marker.host.id == root.id &&
+    marker.meaning == .lexicalModifier .principalFocus &&
+    content.predicateContent.toOption.isNone && content.layout.complement.spelling == "B")
   return true
 #guard checks == some true
 

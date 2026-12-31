@@ -14,7 +14,7 @@ formalized_article preamble
     | NOUN
       | VERB .adjunction .acl
         | NOUN "全国各族人民" .nsubj => model allEthnicPeoples : ObjectId := ⟨"cn.preamble.allEthnicPeoples"⟩
-        | ADV "共同" .advmod
+        | ADV "共同" .advmod, { adjunctDistribution := .collective }
         | VERB "缔造" => model createPRC : ObjectId := ⟨"cn.preamble.createPRC"⟩
         | PART "的" .case
       | ADJ .amod
@@ -85,7 +85,7 @@ formalized_article preamble
         | NOUN "大民族主义" .obj => model majorEthnicChauvinism : ObjectId := ⟨"cn.preamble.majorEthnicChauvinism"⟩
       | PUNCT "，"
       | S
-        | ADV "主要" .advmod
+        | ADV "主要" .advmod => model principalFocus : LexicalPredicateModifier := .principalFocus
         | AUX "是" .cop
         | NOUN "大汉族主义" => model hanChauvinism : ObjectId := ⟨"cn.preamble.hanChauvinism"⟩
       | PUNCT "，"

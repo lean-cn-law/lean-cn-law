@@ -51,7 +51,7 @@ formalized_article preamble
           | PART "的" .case
         | NOUN "前途" => model worldFuture : ObjectId := ⟨"cn.preamble.worldFuture"⟩
     | VERB
-      | ADV "紧密地" .advmod
+      | ADV "紧密地" .advmod => model closeAssociation : LexicalPredicateModifier := .closeAssociation
       | VERB "联系" => model connectFutures : ObjectId := ⟨"cn.preamble.connectChinaWorldFutures"⟩
       | NOUN "在一起" .obl
       | PART "的" .discourse
