@@ -492,6 +492,8 @@ theorem Hit.conditionPlan_projection {E : Type} {db : Registry E} {key : Provisi
     | error issue => simp [found, placed, bind, Except.bind] at checked
     | ok inputs =>
       simp [found, placed, bind, Except.bind] at checked
+      change Except.ok (⟨plan, inputs⟩ : LocatedConditionPlan s) = .ok output at checked
+      have same := Except.ok.inj checked
       subst output
       rfl
 
@@ -555,8 +557,12 @@ theorem LocatedConditionPlan.certify_plan {E Result : Type} {db : Registry E} {k
   unfold LocatedConditionPlan.certify at checked
   cases found : located.checkAnchors anchors with
   | error issue => simp [found, bind, Except.bind] at checked
-  | ok unit =>
+  | ok _ =>
     simp [found, bind, Except.bind] at checked
+    change Except.ok (⟨located.plan, s.record.site,
+      (located.inputs.map (·.name)).zip (anchors.map (·.id))⟩ : SourceConditionPlan Result) =
+      .ok certificate at checked
+    have same := Except.ok.inj checked
     subst certificate
     rfl
 
