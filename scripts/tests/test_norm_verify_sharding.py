@@ -630,7 +630,7 @@ class NormVerifyShardingTest(unittest.TestCase):
                                       "discovery-captured-driver": scans})
             return "".join(semantic)
 
-        self.assertEqual(semantic_output(out_batched.getvalue(), scans=3, builds=3),
+        self.assertEqual(semantic_output(out_batched.getvalue(), scans=3, builds=1),
                          semantic_output(out_mono.getvalue(), scans=1, builds=1))
 
         # An arbitrary line with the timing prefix is not permission to hide

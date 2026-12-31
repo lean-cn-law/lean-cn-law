@@ -588,18 +588,24 @@ def _discovery_failure_context(path: Path) -> list[dict]:
     return list(anchors)
 
 
-def scan_compiled_bindings(model_modules: tuple[str, ...], readers: tuple[str, ...] = ()) -> str:
-    """Build and scan one exact import set, returning the immutable JSONL stream."""
-    # Only independent reviewer declarations are pinned. Lean resolves their
-    # actual production imports, model readers and edition-local addresses.
-    emit = "".join(f"  out.putStrLn (← discoverCheckedReader `{name}).compress\n"
-                   for name in readers)
+def _build_discovery_imports(model_modules: tuple[str, ...]) -> None:
+    """Validate an exact union of import targets with ordinary Lake builds."""
     from verification.check_semantics_conformance import module_build_batches
     from verification.verify_norm_verify_audit import timed_command
 
     for ordinal, build_batch in enumerate(module_build_batches(list(model_modules)) or [()], 1):
         timed_command("discovery-model-lake-build", len(build_batch) + 1, ordinal, subprocess.run,
                       ["lake", "build", "CnLawNormVerify.Discovery", *build_batch], cwd=ROOT, check=True)
+
+
+def _scan_built_discovery(model_modules: tuple[str, ...], readers: tuple[str, ...] = ()) -> str:
+    """Run the unchanged driver after its complete import set was built."""
+    from verification.verify_norm_verify_audit import timed_command
+
+    # Only independent reviewer declarations are pinned. Lean resolves their
+    # actual production imports, model readers and edition-local addresses.
+    emit = "".join(f"  out.putStrLn (← discoverCheckedReader `{name}).compress\n"
+                   for name in readers)
     # Avoid formatting the entire JSONL stream as a single Lean diagnostic.
     # Keep #eval (MetaM uses the imported environment) and its failure status.
     with tempfile.TemporaryDirectory() as tmp:
@@ -627,6 +633,12 @@ set_option maxHeartbeats 4000000 in
         return output.read_text(encoding="utf-8")
 
 
+def scan_compiled_bindings(model_modules: tuple[str, ...], readers: tuple[str, ...] = ()) -> str:
+    """Build and scan one exact import set, returning the immutable JSONL stream."""
+    _build_discovery_imports(model_modules)
+    return _scan_built_discovery(model_modules, readers)
+
+
 def registered_reviewer_modules(registrations: dict) -> set[str]:
     from lean_module_path import source_path_for_module
     from sync_registry import is_semantics_test
@@ -646,7 +658,7 @@ def discover_bindings(registrations: dict, all_models: bool = False,
                       extra_modules: list[str] | None = None, *,
                       scoped_laws: set[str] | None = None,
                       batch_size: int = DEFAULT_DISCOVERY_BATCH_SIZE,
-                      scan=scan_compiled_bindings) -> list[dict]:
+                      scan=None) -> list[dict]:
     """Read attributes from compiled model environments, never from source tokens."""
     review_modules = registered_reviewer_modules(registrations)
     if all_models:
@@ -711,14 +723,26 @@ def discover_bindings(registrations: dict, all_models: bool = False,
     batches = ([model_modules[i:i + effective_batch_size]
                 for i in range(0, len(model_modules), effective_batch_size)]
                if model_modules else [[]])
+    requests = [(tuple(dict.fromkeys([*batch, *adapters])) if index == 0 else tuple(batch),
+                 tuple(expected) if index == 0 else ())
+                for index, batch in enumerate(batches)]
+    if scan is None:
+        # The generator's read-only discovery invocation can validate the
+        # union of build targets once. EACH driver still imports exactly its
+        # original batch (including the first-batch reviewer adapters), with
+        # independent reader calls, output and errors. A failed build aborts
+        # before any scanner is run. Custom/shared scan callers retain their
+        # own exact build/scan behavior.
+        _build_discovery_imports(tuple(dict.fromkeys(
+            module for imports, _ in requests for module in imports)))
+        scan = _scan_built_discovery
     records: list[dict] = []
     seen_modules: set[str] = set()
     from verification.verify_norm_verify_audit import timed_command
-    for index, batch in enumerate(batches):
+    for index, (imports, readers) in enumerate(requests):
         batch_modules: set[str] = set()
         # Parse a fresh copy for each caller, even if both gates read the same imports.
-        imports = tuple(dict.fromkeys([*batch, *adapters])) if index == 0 else tuple(batch)
-        args = (imports, tuple(expected)) if index == 0 and expected else (imports,)
+        args = (imports, readers) if readers else (imports,)
         stream = timed_command("discovery-scan-batch", len(imports), index + 1, scan, *args)
         for line in io.StringIO(stream):
 

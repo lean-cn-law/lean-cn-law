@@ -2007,6 +2007,96 @@ class NormVerifyAdvisoryTest(unittest.TestCase):
                 ("discovery-model-lake-build","start",3), ("discovery-model-lake-build","end",3),
                 ("discovery-captured-driver","start",2), ("discovery-captured-driver","end",2)])
 
+    def test_coalesced_discovery_build_preserves_exact_batch_readers_and_failures(self):
+        from verification import norm_verify_generation as v
+        from verification import check_semantics_conformance as conformance
+        import re
+        import subprocess
+
+        modules = ("CnLaw.Semantics.A", "CnLaw.Semantics.B", "CnLaw.Semantics.C")
+        adapter = "CnLaw.Semantics.Tests.Reviewer"
+        reader = adapter + ".review"
+        article = "Example.article"
+        sentence = article + ".source"
+        address = dict(module=modules[0], registration="registered", law="fixture", title="",
+                       edition="v1", article=1, suffix=0, paragraph="1", quotation="甲。")
+        position = dict(address, kind="realized_positions", declaration=article, sentence=sentence,
+                        staticKey="source", mappedText=[{"kind": "ordered", "terms": []}])
+        checked = {**address, "kind": "checked_reader", "declaration": reader, "reader": sentence,
+                   "staticKey": "source", "staticArticle": article, "contract": "typedSentence"}
+        # This synthetic metadata fixture tests orchestration, not Lean or legal
+        # proof success. Both paths invoke the original production JSON decoder
+        # and exact attachment/reader-count validation.
+        regs = dict(groups=[dict(imports=list(modules))], sources=[
+            dict(law="fixture", edition="v1", comparisons=[dict(adapter=adapter, checks=["review"])])])
+        calls = []
+
+        def fake_run(cmd, **kwargs):
+            if cmd[:2] == ["lake", "build"]:
+                calls.append(("build", tuple(cmd[3:])))
+                self.assertTrue(kwargs["check"])
+                if failure == "build" and sum(x[0] == "build" for x in calls) == 2:
+                    raise subprocess.CalledProcessError(1, cmd)
+                return subprocess.CompletedProcess(cmd, 0)
+            self.assertEqual(cmd[:3], ["lake", "env", "lean"])
+            driver = pathlib.Path(cmd[-1]).read_text("utf8")
+            imports = tuple(line.removeprefix("import ") for line in driver.splitlines()
+                            if line.startswith("import CnLaw.Semantics."))
+            readers = tuple(re.findall(r"discoverCheckedReader `([^\s)]+)", driver))
+            calls.append(("driver", imports, readers))
+            self.assertIn("discoverNormVerify", driver)
+            rows = [position] if modules[0] in imports else []
+            if readers:
+                self.assertEqual(readers, (reader,))
+                if failure != "missing":
+                    rows.append(checked if failure != "wrong-source" else dict(checked, quotation="乙。"))
+                if failure == "duplicate":
+                    rows.append(checked)
+            output = re.search(r'IO.FS.Handle.mk ("(?:[^"\\]|\\.)*") .write', driver)
+            self.assertIsNotNone(output)
+            pathlib.Path(json.loads(output.group(1))).write_text(
+                "".join(json.dumps(row) + "\n" for row in rows), encoding="utf8")
+            if failure == "driver" and modules[1] in imports:
+                return subprocess.CompletedProcess(cmd, 7, "original stdout", "original stderr")
+            return subprocess.CompletedProcess(cmd, 0, "", "")
+
+        def plan_chunks(imports):
+            return [imports[i:i + 2] for i in range(0, len(imports), 2)]
+
+        with tempfile.TemporaryDirectory() as tmp, patch.object(v, "ROOT", pathlib.Path(tmp)):
+            path = v.ROOT / "CnLaw/Semantics/Tests/Reviewer.lean"
+            path.parent.mkdir(parents=True)
+            path.touch()
+            with patch.object(conformance, "module_build_batches", side_effect=plan_chunks), \
+                    patch.object(v.subprocess, "run", side_effect=fake_run), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                failure = None
+                ordinary = v.discover_bindings(regs, batch_size=1, scan=v.scan_compiled_bindings)
+                original_drivers = [x for x in calls if x[0] == "driver"]
+                self.assertEqual(original_drivers, [
+                    ("driver", (modules[0], adapter), (reader,)),
+                    ("driver", (modules[1],), ()), ("driver", (modules[2],), ())])
+                self.assertEqual(sum(x[0] == "build" for x in calls), 3)
+                calls.clear()
+                coalesced = v.discover_bindings(regs, batch_size=1)
+                self.assertEqual(coalesced, ordinary)
+                self.assertEqual(coalesced[0]["checkedReader"], checked)
+                self.assertEqual(calls[:2], [("build", (modules[0], adapter)),
+                                             ("build", (modules[1], modules[2]))])
+                self.assertEqual(calls[2:], original_drivers)
+                for failure, pattern in (("missing", "Missing or repeated compiled comparison reader"),
+                                         ("duplicate", "Missing or repeated compiled comparison reader"),
+                                         ("wrong-source", "Missing or ambiguous checked sentence"),
+                                         ("driver", r"NormVerify discovery failed \(7\): original stdout original stderr")):
+                    with self.subTest(failure=failure), self.assertRaisesRegex(ValueError, pattern):
+                        calls.clear()
+                        v.discover_bindings(regs, batch_size=1)
+                calls.clear()
+                failure = "build"
+                with self.assertRaises(subprocess.CalledProcessError):
+                    v.discover_bindings(regs, batch_size=1)
+                self.assertEqual([x[0] for x in calls], ["build", "build"])
+
     def test_discovery_failure_context_is_bounded_and_does_not_credit_partial_rows(self):
         from verification.norm_verify_generation import _discovery_failure_context
         with tempfile.TemporaryDirectory() as root:
