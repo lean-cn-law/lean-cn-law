@@ -1,0 +1,5 @@
+[
+  {"law_id": "cn_08_001", "article": "63", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.MitigatedPunishmentCrime", "theorem": "CnLaw.Semantics.CriminalMitigatedPunishment.art63_paragraph_one_below_range_iff"},
+  {"law_id": "cn_08_001", "article": "63", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.MitigatedPunishmentCrime", "theorem": "CnLaw.Semantics.CriminalMitigatedPunishment.art63_paragraph_one_next_range_iff"},
+  {"law_id": "cn_08_001", "article": "63", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.MitigatedPunishmentCrime", "theorem": "CnLaw.Semantics.CriminalMitigatedPunishment.art63_paragraph_two_approval_iff"}
+]
