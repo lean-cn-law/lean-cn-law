@@ -1,0 +1,20 @@
+{
+  "id": "meteorological_facilities_protection_regulation",
+  "department": "Administrative",
+  "local_file": "corpus/meteorological_facilities_protection_regulation.md",
+  "lawrefbook_path": "",
+  "china_law_path": "",
+  "source_url": "https://xzfg.moj.gov.cn/front/law/detail?LawID=353",
+  "title_zh": "气象设施和气象探测环境保护条例",
+  "title_en": "Regulations on the Protection of Meteorological Facilities and Meteorological Observation Environment",
+  "norm_level": "adminRegulation",
+  "enacted_date": "2012-08-29",
+  "amended_date": "2016-02-06",
+  "effective_date": "2012-12-01",
+  "expected_start_article": 1,
+  "parent_law_id": null,
+  "sha256": "08ae1cc6751333c604c22fb36a048277233ab137e16c8679eb21adca9891d5a7",
+  "bytes": 11304,
+  "lines": 134,
+  "document_number": "中华人民共和国国务院令第623号"
+}
