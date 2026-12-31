@@ -34,7 +34,7 @@ formalized_article article122
             | NOUN "经济建设" => model economy : ObjectId := ⟨"cn.constitution.art122.economicDevelopment"⟩
             | CCONJ "和"
             | NOUN .conj
-              | NOUN "文化建设"
+              | NOUN "文化建设" => model cultureConstruction := CnLaw.Semantics.Constitution.LocalCongressPowers.localGuarantee.culture
               | NOUN "事业" => model culture : ObjectId := ⟨"cn.constitution.art122.culturalDevelopment"⟩
     | PUNCT "。"
   | S ethnicTrainingSupport source "2"
@@ -64,6 +64,7 @@ end CnLaw.Semantics.Constitution.StateInstitution
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«122-AutonomousSupport»
 import CnLaw.Kernel.Syntax.Tree.Predication
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«099-LocalCongressPowers»
 open CnLaw CnLaw.Syntax.Static CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.StateInstitution
 open CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 #guard (checkedSites [article122] article122).any fun rows => rows.length == 12 &&
@@ -78,4 +79,28 @@ private def lexical122 (e : Edition) : Option Bool := do
     marker.cursor.node.row.grammar.dependency == some .advmod && marker.cursor.modality.isNone)
   return true
 #guard supportedEditions.all fun e => lexical122 e == some true
+
+-- A neutral shared definition does not import the originating legal rule.
+private def sharedDomains122 (e : Edition) : Option Bool := do
+  let db ← (registryFor [article122,LocalCongressPowers.article99]).toOption
+  let missing ← (registryFor [article122]).toOption
+  let rows : List (Lean.Name × Lean.Name × String × Article Edition Label Bindings × Lean.Name × Lean.Name × String × String) := [
+    (`ethnicDevelopmentSupport, `ethnicDevelopmentSupport.cultureConstruction, "文化建设", LocalCongressPowers.article99, `localGuarantee, `localGuarantee.culture, "文化建设", "cn.field.culturalConstruction")]
+  for (owner,field,word,origin,originOwner,originField,originWord,expected) in rows do
+    let selected ← (db.atEdition (article122.key owner) e).toOption
+    let source ← (db.atEdition (origin.key originOwner) e).toOption
+    let hit ← (query selected field).toOption
+    let original ← (query source originField).toOption
+    let [trace] ← hit.cursor.semanticPayloadsWithOrigin.toOption | none
+    let [value] ← hit.cursor.semanticPayloads.toOption | none
+    guard (hit.cursor.spelling == word && original.cursor.spelling == originWord &&
+      trace.value == value && value.identity == some ⟨expected⟩ && value.meaning.isNone &&
+      trace.steps.any (fun step => step.owner == origin.key originOwner &&
+        step.evidence == some (evidence original)) &&
+      selected.record.site.identity != source.record.site.identity)
+    let without ← (missing.atEdition (article122.key owner) e).toOption
+    let unbound ← (query without field).toOption
+    guard unbound.cursor.semanticPayloads.toOption.isNone
+  return true
+#guard supportedEditions.all fun e => sharedDomains122 e == some true
 CNLAW-END-TESTS -/

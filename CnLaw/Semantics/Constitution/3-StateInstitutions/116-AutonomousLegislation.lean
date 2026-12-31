@@ -24,9 +24,9 @@ formalized_article article116
             | NOUN
               | NOUN "政治"
               | PUNCT "、"
-              | NOUN "经济" .conj
+              | NOUN "经济" .conj => model economicDomain := CnLaw.Semantics.Constitution.EconomicSystem.publicOwnershipFoundation.economicDomain
               | CCONJ "和"
-              | NOUN "文化" .conj
+              | NOUN "文化" .conj => model culturalDomain := CnLaw.Semantics.Constitution.CultureAndHeritage.developCulture.culturalDomain
             | PART "的"
           | NOUN "特点"
       | PUNCT "，"
@@ -93,8 +93,35 @@ end CnLaw.Semantics.Constitution.StateInstitution
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«116-AutonomousLegislation»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«022-CultureAndHeritage»
 open CnLaw CnLaw.Syntax.Static CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.StateInstitution
 open CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 #guard (checkedSites [article116] article116).any fun rows => rows.length == 18 &&
   (rows.map (·.source.provision.edition)).eraseDups.length == 6
+
+-- A neutral shared definition does not import the originating legal rule.
+private def sharedDomains116 (e : Edition) : Option Bool := do
+  let db ← (registryFor [article116,EconomicSystem.article6,CultureAndHeritage.article22]).toOption
+  let missing ← (registryFor [article116]).toOption
+  let rows : List (Lean.Name × Lean.Name × String × Article Edition Label Bindings × Lean.Name × Lean.Name × String × String) := [
+    (`legislativeAuthority, `legislativeAuthority.economicDomain, "经济", EconomicSystem.article6, `publicOwnershipFoundation, `publicOwnershipFoundation.economicDomain, "经济", "cn.constitution.art6.economicDomain"),
+    (`legislativeAuthority, `legislativeAuthority.culturalDomain, "文化", CultureAndHeritage.article22, `developCulture, `developCulture.culturalDomain, "文化", "cn.constitution.art22.culturalDomain")]
+  for (owner,field,word,origin,originOwner,originField,originWord,expected) in rows do
+    let selected ← (db.atEdition (article116.key owner) e).toOption
+    let source ← (db.atEdition (origin.key originOwner) e).toOption
+    let hit ← (query selected field).toOption
+    let original ← (query source originField).toOption
+    let [trace] ← hit.cursor.semanticPayloadsWithOrigin.toOption | none
+    let [value] ← hit.cursor.semanticPayloads.toOption | none
+    guard (hit.cursor.spelling == word && original.cursor.spelling == originWord &&
+      trace.value == value && value.identity == some ⟨expected⟩ && value.meaning.isNone &&
+      trace.steps.any (fun step => step.owner == origin.key originOwner &&
+        step.evidence == some (evidence original)) &&
+      selected.record.site.identity != source.record.site.identity)
+    let without ← (missing.atEdition (article116.key owner) e).toOption
+    let unbound ← (query without field).toOption
+    guard unbound.cursor.semanticPayloads.toOption.isNone
+  return true
+#guard supportedEditions.all fun e => sharedDomains116 e == some true
 CNLAW-END-TESTS -/

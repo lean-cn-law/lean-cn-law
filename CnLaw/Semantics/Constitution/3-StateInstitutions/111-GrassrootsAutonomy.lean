@@ -12,9 +12,9 @@ formalized_article article111
     | NOUN .nsubj
       | S .adjunction .acl
         | NOUN .obl
-          | NOUN "城市"
+          | NOUN "城市" => model urban := CnLaw.Semantics.Constitution.Land.urbanLand.city
           | CCONJ "和"
-          | NOUN "农村" .conj
+          | NOUN "农村" .conj => model rural := CnLaw.Semantics.Constitution.Land.collectiveLand.ruralArea
         | ADP .adjunction .obl
           | ADP "按"
           | NOUN "居民居住地区" .obl => model residentialArea : ObjectId := ⟨"cn.constitution.art111.residentialArea"⟩ => { explanation := "按实际居民居住地区设置。" }
@@ -126,13 +126,13 @@ formalized_article article111
           | NOUN .obj
             | NOUN "群众的" .nmod
             | NOUN
-              | NOUN "意见"
+              | NOUN "意见" => model opinions := CnLaw.Semantics.Constitution.PublicService.serveAndAnswer.opinions
               | PUNCT "、"
-              | NOUN "要求" .conj
+              | NOUN "要求" .conj => model requests := CnLaw.Semantics.Constitution.DeputyDuties.publicContact.requests
         | CCONJ "和"
         | VERB .conj
           | VERB "提出" => model propose : ObjectId := ⟨"cn.constitution.art111.propose"⟩ => { explanation := "提出建议。" }
-          | NOUN "建议" .obj
+          | NOUN "建议" .obj => model suggestions := CnLaw.Semantics.Constitution.PublicService.serveAndAnswer.suggestions
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.StateInstitution
@@ -140,8 +140,39 @@ end CnLaw.Semantics.Constitution.StateInstitution
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«111-GrassrootsAutonomy»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«010-Land»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«027-PublicService»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«076-DeputyDuties»
 open CnLaw CnLaw.Syntax.Static CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.StateInstitution
 open CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 #guard (checkedSites [article111] article111).any fun rows => rows.length == 24 &&
   (rows.map (·.source.provision.edition)).eraseDups.length == 6
+
+-- A neutral shared definition does not import the originating legal rule.
+private def sharedDomains111 (e : Edition) : Option Bool := do
+  let db ← (registryFor [article111,Land.article10,PublicService.article27,DeputyDuties.article76]).toOption
+  let missing ← (registryFor [article111]).toOption
+  let rows : List (Lean.Name × Lean.Name × String × Article Edition Label Bindings × Lean.Name × Lean.Name × String × String) := [
+    (`grassrootsStatus, `grassrootsStatus.urban, "城市", Land.article10, `urbanLand, `urbanLand.city, "城市", "cn.constitution.art10.urbanArea"),
+    (`grassrootsStatus, `grassrootsStatus.rural, "农村", Land.article10, `collectiveLand, `collectiveLand.ruralArea, "农村", "cn.constitution.art10.ruralArea"),
+    (`committeeWork, `committeeWork.opinions, "意见", PublicService.article27, `serveAndAnswer, `serveAndAnswer.opinions, "意见", "cn.constitution.art27.opinions"),
+    (`committeeWork, `committeeWork.requests, "要求", DeputyDuties.article76, `publicContact, `publicContact.requests, "要求", "cn.constitution.art76.requests"),
+    (`committeeWork, `committeeWork.suggestions, "建议", PublicService.article27, `serveAndAnswer, `serveAndAnswer.suggestions, "建议", "cn.constitution.art27.suggestions")]
+  for (owner,field,word,origin,originOwner,originField,originWord,expected) in rows do
+    let selected ← (db.atEdition (article111.key owner) e).toOption
+    let source ← (db.atEdition (origin.key originOwner) e).toOption
+    let hit ← (query selected field).toOption
+    let original ← (query source originField).toOption
+    let [trace] ← hit.cursor.semanticPayloadsWithOrigin.toOption | none
+    let [value] ← hit.cursor.semanticPayloads.toOption | none
+    guard (hit.cursor.spelling == word && original.cursor.spelling == originWord &&
+      trace.value == value && value.identity == some ⟨expected⟩ && value.meaning.isNone &&
+      trace.steps.any (fun step => step.owner == origin.key originOwner &&
+        step.evidence == some (evidence original)) &&
+      selected.record.site.identity != source.record.site.identity)
+    let without ← (missing.atEdition (article111.key owner) e).toOption
+    let unbound ← (query without field).toOption
+    guard unbound.cursor.semanticPayloads.toOption.isNone
+  return true
+#guard supportedEditions.all fun e => sharedDomains111 e == some true
 CNLAW-END-TESTS -/

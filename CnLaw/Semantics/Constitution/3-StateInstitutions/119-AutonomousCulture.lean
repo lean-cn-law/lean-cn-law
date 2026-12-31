@@ -11,7 +11,7 @@ formalized_article article119
   | S culturalAutonomy source "1"
     | NOUN .nsubj
       | NOUN .adjunction .nmod
-        | NOUN "民族自治地方" => model agencyArea := autonomousAreas.place
+        | NOUN "民族自治地方" => model agencyArea := autonomousAreas.place => { syntaxRef := some `agencyArea }
         | PART "的" .case
       | NOUN "自治机关" => model agency := autonomousComposition.autonomyOrganRole
     | VERB model managementKind : NKind := .power
@@ -19,7 +19,7 @@ formalized_article article119
       | VERB "管理" => model manage : ObjectId := ⟨"cn.constitution.art119.manage"⟩
       | NOUN .obj
         | NOUN .adjunction .nmod
-          | NOUN "本地方"
+          | NOUN "本地方" => model ownArea : ReferentConstraint := (.sameFromSource `agencyArea)
           | PART "的"
         | NOUN .compound
           | NOUN "教育" => model education : ObjectId := ⟨"cn.constitution.art119.education"⟩
@@ -55,8 +55,22 @@ end CnLaw.Semantics.Constitution.StateInstitution
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«119-AutonomousCulture»
+import CnLaw.Kernel.Syntax.Tree.Attachments
 open CnLaw CnLaw.Syntax.Static CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.StateInstitution
 open CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 #guard (checkedSites [article119] article119).any fun rows => rows.length == 6 &&
   (rows.map (·.source.provision.edition)).eraseDups.length == 6
+
+private def ownArea119 (e : Edition) : Option Bool := do
+  let db ← (registryFor [article119]).toOption
+  let selected ← (db.atEdition (article119.key `culturalAutonomy) e).toOption
+  let hit ← (query selected `culturalAutonomy.ownArea).toOption
+  let actual ← (query selected `culturalAutonomy.agencyArea).toOption
+  let target ← (selected.syntaxEndpoint `agencyArea).toOption
+  let value ← hit.cursor.bound.toOption
+  return hit.cursor.spelling == "本地方" && value.meaning == some (.referentConstraint (.sameFromSource `agencyArea)) &&
+    value.identity.isNone && value.referent.isNone && target.id == actual.id &&
+    target.id < hit.id && target.spelling == "民族自治地方" &&
+    (selected.syntaxEndpoint `agency).toOption.isNone
+#guard supportedEditions.all fun e => ownArea119 e == some true
 CNLAW-END-TESTS -/

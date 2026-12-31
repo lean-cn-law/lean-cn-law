@@ -73,7 +73,7 @@ formalized_article article110
     | PUNCT "。"
   | S councilDirection source "2"
     | NOUN .nsubj
-      | NOUN "全国" .nmod
+      | NOUN "全国" .nmod => use_term preamble.paragraph5.sentence1.prcTerm as nationwide
       | NOUN "地方各级人民政府" => use_term localOrganization.localGovernmentTerm as government => { explanation := "全国各地政府。" }
     | VERB model mode : NKind := .definition
       | ADV "都" .advmod => model all : ScopeQuantifier := .universal => { explanation := "覆盖全部相关政府。" }
@@ -97,8 +97,27 @@ end CnLaw.Semantics.Constitution.StateInstitution
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«110-LocalGovernmentAccountability»
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 open CnLaw CnLaw.Syntax.Static CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.StateInstitution
 open CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 #guard (checkedSites [article110] article110).any fun rows => rows.length == 24 &&
   (rows.map (·.source.provision.edition)).eraseDups.length == 6
+
+private def nationwide110 (e : Edition) : Option Bool := do
+  let first := CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble
+  let db ← (registryFor [first,article110]).toOption
+  let selected ← (db.atEdition (article110.key `councilDirection) e).toOption
+  let source ← (db.atEdition (first.key `paragraph5.sentence1) e).toOption
+  let hit ← (query selected `councilDirection.nationwide).toOption
+  let target ← (query source `paragraph5.sentence1.state).toOption
+  let reference ← (hit.cursor.resolve `preamble.paragraph5.sentence1.prcTerm).toOption
+  guard (hit.cursor.spelling == "全国" && reference.targetKey == first.key `paragraph5.sentence1 &&
+    reference.target.record.site == source.record.site &&
+    reference.origin.id == target.id && (← hit.cursor.bound.toOption).identity == some ⟨"cn-prc"⟩)
+  let missing ← (registryFor [article110]).toOption
+  let absent ← (missing.atEdition (article110.key `councilDirection) e).toOption
+  let unbound ← (query absent `councilDirection.nationwide).toOption
+  guard (unbound.cursor.resolve `preamble.paragraph5.sentence1.prcTerm).toOption.isNone
+  return true
+#guard supportedEditions.all fun e => nationwide110 e == some true
 CNLAW-END-TESTS -/
