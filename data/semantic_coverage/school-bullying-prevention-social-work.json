@@ -1,0 +1,98 @@
+[
+  {
+    "law_id": "cn_06_013",
+    "article": "20",
+    "module": "CnLaw.Semantics.Social.JuvenileEducation.BullyingPreventionAndSocialWork",
+    "theorem": "CnLaw.Semantics.Social.JuvenileEducation.BullyingPreventionAndSocialWork.system_gap_iff"
+  },
+  {
+    "law_id": "cn_06_013",
+    "article": "20",
+    "module": "CnLaw.Semantics.Social.JuvenileEducation.BullyingPreventionAndSocialWork",
+    "theorem": "CnLaw.Semantics.Social.JuvenileEducation.BullyingPreventionAndSocialWork.joint_action_matters"
+  },
+  {
+    "law_id": "cn_06_013",
+    "article": "20",
+    "module": "CnLaw.Semantics.Social.JuvenileEducation.BullyingPreventionAndSocialWork",
+    "theorem": "CnLaw.Semantics.Social.JuvenileEducation.BullyingPreventionAndSocialWork.prevention_gap_iff"
+  },
+  {
+    "law_id": "cn_06_013",
+    "article": "20",
+    "module": "CnLaw.Semantics.Social.JuvenileEducation.BullyingPreventionAndSocialWork",
+    "theorem": "CnLaw.Semantics.Social.JuvenileEducation.BullyingPreventionAndSocialWork.prevention_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_013",
+    "article": "20",
+    "module": "CnLaw.Semantics.Social.JuvenileEducation.BullyingPreventionAndSocialWork",
+    "theorem": "CnLaw.Semantics.Social.JuvenileEducation.BullyingPreventionAndSocialWork.elimination_gap_iff"
+  },
+  {
+    "law_id": "cn_06_013",
+    "article": "20",
+    "module": "CnLaw.Semantics.Social.JuvenileEducation.BullyingPreventionAndSocialWork",
+    "theorem": "CnLaw.Semantics.Social.JuvenileEducation.BullyingPreventionAndSocialWork.elimination_gap_excluded"
+  },
+  {
+    "law_id": "cn_06_013",
+    "article": "20",
+    "module": "CnLaw.Semantics.Social.JuvenileEducation.BullyingPreventionAndSocialWork",
+    "theorem": "CnLaw.Semantics.Social.JuvenileEducation.BullyingPreventionAndSocialWork.screening_without_known_hazard"
+  },
+  {
+    "law_id": "cn_06_013",
+    "article": "20",
+    "module": "CnLaw.Semantics.Social.JuvenileEducation.BullyingPreventionAndSocialWork",
+    "theorem": "CnLaw.Semantics.Social.JuvenileEducation.BullyingPreventionAndSocialWork.screening_without_timely_removal"
+  },
+  {
+    "law_id": "cn_06_013",
+    "article": "21",
+    "module": "CnLaw.Semantics.Social.JuvenileEducation.BullyingPreventionAndSocialWork",
+    "theorem": "CnLaw.Semantics.Social.JuvenileEducation.BullyingPreventionAndSocialWork.placement_scope_iff"
+  },
+  {
+    "law_id": "cn_06_013",
+    "article": "21",
+    "module": "CnLaw.Semantics.Social.JuvenileEducation.BullyingPreventionAndSocialWork",
+    "theorem": "CnLaw.Semantics.Social.JuvenileEducation.BullyingPreventionAndSocialWork.regular_visits"
+  },
+  {
+    "law_id": "cn_06_013",
+    "article": "21",
+    "module": "CnLaw.Semantics.Social.JuvenileEducation.BullyingPreventionAndSocialWork",
+    "theorem": "CnLaw.Semantics.Social.JuvenileEducation.BullyingPreventionAndSocialWork.named_tasks_iff"
+  },
+  {
+    "law_id": "cn_06_013",
+    "article": "21",
+    "module": "CnLaw.Semantics.Social.JuvenileEducation.BullyingPreventionAndSocialWork",
+    "theorem": "CnLaw.Semantics.Social.JuvenileEducation.BullyingPreventionAndSocialWork.named_tasks_excluded"
+  },
+  {
+    "law_id": "cn_06_013",
+    "article": "21",
+    "module": "CnLaw.Semantics.Social.JuvenileEducation.BullyingPreventionAndSocialWork",
+    "theorem": "CnLaw.Semantics.Social.JuvenileEducation.BullyingPreventionAndSocialWork.support_iff"
+  },
+  {
+    "law_id": "cn_06_013",
+    "article": "21",
+    "module": "CnLaw.Semantics.Social.JuvenileEducation.BullyingPreventionAndSocialWork",
+    "theorem": "CnLaw.Semantics.Social.JuvenileEducation.BullyingPreventionAndSocialWork.support_excluded"
+  },
+  {
+    "law_id": "cn_06_013",
+    "article": "21",
+    "module": "CnLaw.Semantics.Social.JuvenileEducation.BullyingPreventionAndSocialWork",
+    "theorem": "CnLaw.Semantics.Social.JuvenileEducation.BullyingPreventionAndSocialWork.support_and_screening"
+  },
+  {
+    "law_id": "cn_06_013",
+    "article": "20",
+    "module": "CnLaw.Semantics.Social.JuvenileEducation.BullyingPreventionAndSocialWork",
+    "theorem": "CnLaw.Semantics.Social.JuvenileEducation.BullyingPreventionAndSocialWork.bullying_prevention_sources"
+  }
+]

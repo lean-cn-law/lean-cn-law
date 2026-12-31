@@ -1,0 +1,4 @@
+[
+  {"law_id": "cn_08_001", "article": "323", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.DestroyingBorderMarkersCrime", "theorem": "CnLaw.Semantics.CriminalDestroyingBorderMarkers.art323_elements_iff"},
+  {"law_id": "cn_08_001", "article": "323", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.DestroyingBorderMarkersCrime", "theorem": "CnLaw.Semantics.CriminalDestroyingBorderMarkers.art323_fixed_term_bounds_iff"}
+]

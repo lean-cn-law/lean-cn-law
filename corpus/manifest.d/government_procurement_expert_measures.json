@@ -1,0 +1,20 @@
+{
+  "id": "government_procurement_expert_measures",
+  "department": "Economic",
+  "local_file": "corpus/government_procurement_expert_measures.md",
+  "lawrefbook_path": "",
+  "china_law_path": "",
+  "source_url": "https://www.mof.gov.cn/zcsjtsgb/gfxwj/201611/t20161118_3583457.htm",
+  "title_zh": "政府采购评审专家管理办法",
+  "title_en": "Measures for the Administration of Government Procurement Review Experts",
+  "norm_level": "normativeDocument",
+  "enacted_date": "2016-11-18",
+  "amended_date": "2016-11-18",
+  "effective_date": "2017-01-01",
+  "expected_start_article": 1,
+  "parent_law_id": null,
+  "sha256": "daf90877881fa6820b7b24ba809234007990dc44b53a0f88106bc2fb7d709e5a",
+  "bytes": 12009,
+  "lines": 138,
+  "document_number": "财库〔2016〕198号"
+}

@@ -1,0 +1,6 @@
+[
+  {"law_id": "cn_08_001", "article": "320", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.EntryExitDocumentOffenses", "theorem": "CnLaw.Semantics.CriminalEntryExitDocumentOffenses.art320_elements_iff"},
+  {"law_id": "cn_08_001", "article": "320", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.EntryExitDocumentOffenses", "theorem": "CnLaw.Semantics.CriminalEntryExitDocumentOffenses.art320_penalty_tiers_iff"},
+  {"law_id": "cn_08_001", "article": "320", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.EntryExitDocumentOffenses", "theorem": "CnLaw.Semantics.CriminalEntryExitDocumentOffenses.art320_basic_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "320", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.EntryExitDocumentOffenses", "theorem": "CnLaw.Semantics.CriminalEntryExitDocumentOffenses.art320_aggravated_fixed_term_bounds_iff"}
+]

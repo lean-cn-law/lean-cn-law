@@ -42565,6 +42565,25 @@ Module and theorem prefix `CnLaw.Semantics.Administrative.PrivateEducation.Teach
 
 ---
 
+## Learners’ rights and complaints in private schools
+
+The [Private Education Promotion Law](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_7d481035209f42e39f2b0c0557f8b9b5.html), Articles 33 and 43, is read with the [commencement of its third amendment](https://www.12371.cn/2018/12/30/ARTI1546152267123348.shtml). A gap records a failure of duty. The right to complain concerns the chosen person and recipient.
+
+Module and theorem prefix `CnLaw.Semantics.Administrative.PrivateEducation.StudentRightsAndComplaints`.
+
+| Provision | Legal test | Theorems |
+| --- | --- | --- |
+| Art. 33(1) | Test the failure to protect rights where a private school infringes the rights of its own learner. | `rights_gap_iff`, `rights_gap_excluded` |
+| Art. 33(2) | Check whether the school has established a student status management system and whether it meets national requirements. | `register_gap_iff`, `register_gap_excluded` |
+| Art. 33(2) | Check a particular reward or sanction against national requirements. The system and the individual measure may yield different findings. | `measure_gap_iff`, `measure_gap_excluded`, `management_paths_diverge` |
+| Art. 43 | Where a private school infringes a learner’s lawful rights and interests, the learner or a relative may complain to the education authority or another relevant department. | `complaint_right_iff`, `complaint_right_excluded`, `petition_condition_is_infringement` |
+| Art. 43 | The relevant department must handle a complaint of this kind promptly upon receipt. Testing for delay does not require a prior finding on the merits. | `handling_gap_iff`, `handling_gap_excluded`, `handling_independent_of_merits` |
+| Art. 33(2) and Art. 43 | A noncompliant sanction, unresolved merits and receipt of a complaint can coexist. | `sanction_and_pending_merits` |
+| Art. 43 | A relative may have the right to complain before any complaint reaches the department. | `relative_can_complain_before_filing` |
+| Arts. 33 and 43 | Pin all five excerpts to the provisions and edition of the Act. | `complaint_sources` |
+
+---
+
 [Public Cultural Services Guarantee Law of the PRC](https://zwgk.mct.gov.cn/zfxxgkml/zcfg/fl/202012/t20201204_905423.html), adopted 2016-12-25 and effective 2017-03-01 under Article 65. `cn_04_064`
 
 Module `CnLaw.Semantics.Administrative.PublicCulture.Benefits`, namespace `CnLaw.Semantics.Administrative.PublicCulture.Benefits`
@@ -42579,6 +42598,28 @@ Supply all plausible complete accounts of one matter, keeping linked facts toget
 | [Art. 50(1)](../../CnLaw/Semantics/Administrative/PublicCulture/Benefits.lean#L95) | For a citizen, legal person or other organization donating property for public cultural services, check the intermediary too. For a government or its department, the government must be at or above county level. Public-interest social groups face no such rank test. | `CnLaw.Semantics.Administrative.PublicCulture.Benefits.tax_iff`, `CnLaw.Semantics.Administrative.PublicCulture.Benefits.tax_excluded_iff`, `CnLaw.Semantics.Administrative.PublicCulture.Benefits.tax_pending_iff`, `CnLaw.Semantics.Administrative.PublicCulture.Benefits.department_threshold`, `CnLaw.Semantics.Administrative.PublicCulture.Benefits.society_independent` |
 | [Art. 50(2)](../../CnLaw/Semantics/Administrative/PublicCulture/Benefits.lean#L172) | The state encourages setting up a dedicated fund by donation or other means. A mixed-purpose plan falls outside that description. A dedicated fund cannot supply the missing intermediary under paragraph 1. | `CnLaw.Semantics.Administrative.PublicCulture.Benefits.fund_iff`, `CnLaw.Semantics.Administrative.PublicCulture.Benefits.fund_excluded_iff`, `CnLaw.Semantics.Administrative.PublicCulture.Benefits.fund_pending_iff`, `CnLaw.Semantics.Administrative.PublicCulture.Benefits.dedicated_fund_cannot_replace_channel` |
 | [Arts. 47 and 50(1)](../../CnLaw/Semantics/Administrative/PublicCulture/Benefits.lean#L206) | Even with a citizen’s donation and its purpose settled, varying evidence on access and intermediary alone yields all nine pairs of outcomes. | `CnLaw.Semantics.Administrative.PublicCulture.Benefits.independent_benefits` |
+
+---
+
+## Community activities and services for enrolled students
+
+Articles 37 and 38 of the [Public Cultural Services Guarantee Law](https://zwgk.mct.gov.cn/zfxxgkml/zcfg/fl/202012/t20201204_905423.html), adopted on 25 December 2016 and [effective from 1 March 2017](https://whly.hebei.gov.cn/c/2024-04-08/576064.html). Cross-article rows show all relevant provisions. Coverage uses the first article listed.
+
+Module and theorem prefix `CnLaw.Semantics.Administrative.PublicCulture.CommunityAndStudentActivities`.
+
+| Provision | Legal test | Theorems |
+| --- | --- | --- |
+| Art. 37(1) | The state encourages citizens to take an active part in public cultural services and independently organize healthy, civilized community cultural and sports activities. Check both aspects of encouragement. | `encouragement_iff` |
+| Art. 37(1) | Local governments at all levels must provide the necessary guidance, support and help. Assess each against what the initiative requires. | `assistance_gap_iff`, `assistance_gap_excluded` |
+| Art. 37(1) | Even with both forms of state encouragement, necessary local help may be missing or uncertain. | `encouragement_and_local_help` |
+| Art. 37(2) | Residents’ and villagers’ committees must conduct community cultural and sports activities based on residents’ needs. | `event_gap_iff` |
+| Art. 37(2) | Both kinds of committee must also assist the relevant local government departments in public cultural service work. | `cooperation_gap_iff` |
+| Art. 37(2) | Needs-based activities and departmental assistance can diverge. Insufficient evidence can leave either question open. | `committee_work_can_diverge` |
+| Art. 37(3) | State organs, social organizations, enterprises and public institutions must organize cultural and sports activities in light of their own characteristics and needs to enrich employees’ cultural life. | `staff_gap_iff`, `staff_gap_excluded` |
+| Art. 37(3) | An event held by a public institution still requires evidence of work to enrich employees’ cultural life. | `staff_purpose_matters` |
+| Art. 38 | Local governments at all levels must strengthen public cultural services for enrolled students, support schools in running activities suited to those students and promote moral, intellectual, physical and aesthetic education. | `student_gap_iff`, `student_gap_excluded` |
+| Art. 38 and Art. 37(2) | Completion of both committee tasks proves neither government support for the school nor the activity’s suitability for students. | `community_without_school_support` |
+| Art. 37(1)–(3) and Art. 38 | Check all six passages against their provisions and edition. | `culture_participation_sources` |
 
 ---
 
@@ -53194,6 +53235,27 @@ The link between the articles assumes that the established failure under Article
 
 ---
 
+## Teaching, examinations and staff training on accessibility
+
+Articles 55 and 56 of the [Law on Building Accessible Environments](https://gxca.miit.gov.cn/zwgk/zcwj/flfg/art/2024/art_340a68cb6a8e45ae81c121630dd37346.html), adopted on 28 June 2023 and [effective from 1 September 2023](https://legalinfo.moj.gov.cn/pub/sfbzhfx/ttzdxw/202306/t20230629_481641.html). Cross-article rows list the relevant provisions and register the first article.
+
+Module and theorem prefix `CnLaw.Semantics.Social.AccessibleServices.TrainingAndAssessment`.
+
+| Provision | Legal test | Theorems |
+| --- | --- | --- |
+| Art. 55(1) | Check whether the state has established a mechanism for training people in fields related to accessibility. | `mechanism_iff` |
+| Art. 55(2) | For higher education institutions, secondary vocational schools and other covered institutions, check whether the state encourages relevant programmes and courses, theoretical research, international exchanges and practical activities. | `education_support_iff`, `education_support_excluded` |
+| Art. 55(1) and (2) | Encouragement for secondary vocational schools and establishment of the training mechanism require separate evidence. | `mechanism_and_encouragement` |
+| Art. 55(3) | Relevant disciplines and programmes, including architecture, transport and computer science and technology, must add teaching and practical content on accessibility. | `curriculum_gap_iff`, `curriculum_gap_excluded` |
+| Art. 55(3) | The list is illustrative. The relevance of another programme may be confirmed, ruled out or unresolved. | `discipline_list_is_open` |
+| Art. 55(3) | Examinations for professional qualifications, continuing education or other training in relevant fields must cover knowledge of accessibility. | `exam_gap_iff`, `exam_gap_excluded` |
+| Art. 55(3) | A programme may lack practical content even when the continuing education exam covers accessibility, and conversely. | `curriculum_and_exam_can_diverge` |
+| Art. 56 | The state encourages state organs, enterprises, public institutions, social groups and other social organizations to train staff in the knowledge and skills needed for accessible services. | `encouraged_training_iff`, `encouraged_training_excluded` |
+| Art. 56 and Art. 55(3) | Training staff of a public institution can fall within the encouragement without establishing that the relevant training exam covers accessibility. | `training_does_not_settle_exam` |
+| Art. 55(1)–(3) and Art. 56 | Check the provisions and edition for all five passages. | `training_sources` |
+
+---
+
 ## Correction and discipline for accessible services and examination accommodations
 
 [Statutory text](https://gxca.miit.gov.cn/zwgk/zcwj/flfg/art/2024/art_340a68cb6a8e45ae81c121630dd37346.html) (`cn_06_029`). Module and namespace `CnLaw.Semantics.Social.AccessibleServices.ServiceAndExam`.
@@ -54160,6 +54222,30 @@ The [Work Safety Law of the People’s Republic of China](https://www.mem.gov.cn
 | 10(3), 17(1) | Check each proposed participant in drawing up the list of powers and responsibilities. Both emergency management departments and sector regulators qualify. Publication alone does not satisfy the requirement to accept public oversight. Article 17 is read to include the central government, while Article 10(2) specifies local governments. | `safety_list_department_tests`, `safety_list_publicity_tests`, `central_list_local_designation` |
 
 Each check concerns one matter. Facts are confirmed, refuted or unresolved. Conflicting evidence remains unresolved. Verify the claimed government category separately. County level qualifies, lower levels do not. An unverified or ineligible actor leaves the individual assessment unresolved. Article 10’s procedural trigger is independent of the proposed actor. Article 17 checks department coverage separately from government performance, without inferring that every department was involved or that drafting was lawful. A negative finding concerns only the condition tested and determines neither exemption nor sanction.
+
+---
+
+## Public interest employment services and placement activities
+
+Read the [Employment Promotion Law](https://www.gjxfj.gov.cn/2015-04/24/c_139960051.htm) and its [amendment](https://www.samr.gov.cn/djzcj/zcfg/fl/art/2023/art_b1691ebb86de439abaaeae675d4947d7.html) with the [interim regulations on the human resources market](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_d0f9fd2e7dcb4286a55c87b188f38bbc.html) for context. The first two tests identify a subsidy duty and encouraged support. The others check prohibitions and omissions.
+
+Module and theorem prefix `CnLaw.Semantics.Social.EmploymentPromotion.AgencyServices`.
+
+| Provision | Legal test | Theorems |
+| --- | --- | --- |
+| Art. 36(1) | Local governments at or above county level grant subsidies under applicable rules for public interest employment services provided by placement agencies. | `subsidy_duty_iff`, `subsidy_duty_excluded` |
+| Art. 36(2) | The state encourages donations or financial support for public interest employment services. The recipient need not be a placement agency. | `encouraged_support_iff`, `encouraged_support_excluded`, `aid_without_agency` |
+| Art. 37(1) | Local governments at all levels and relevant departments must not run a commercial placement agency, alone or jointly with others. | `founding_breach_iff`, `founding_breach_excluded` |
+| Art. 37(1) | A subsidy for public interest services creates no exception to the ban on jointly running a commercial placement agency. | `subsidy_no_exception_for_joint_founder` |
+| Art. 37(2) | Job fairs held by local governments at any level, relevant departments or public employment service institutions must not charge workers. | `fair_fee_breach_iff`, `fair_fee_breach_excluded` |
+| Art. 37(2) | A public employment service institution falls within the fair fee ban. Paragraph one separately tests government or department status. | `different_organizers` |
+| Art. 38 | Governments at or above county level and relevant departments must strengthen supervision, encourage better service and put agencies’ employment promotion role to use. | `oversight_gap_iff`, `oversight_gap_excluded` |
+| Art. 38 | Management duties have a county threshold. A local government below county level remains subject to the ban on running a commercial agency. | `below_county_still_bound_by_ban` |
+| Art. 39(1) | Placement activities must comply with legality, good faith, fairness and openness. | `principle_gap_iff`, `principle_gap_excluded` |
+| Art. 39(2) | An employer recruiting through an agency must give the agency truthful information about job requirements. | `vacancy_gap_iff`, `vacancy_gap_excluded` |
+| Art. 39(3) | No organization or individual may use placement activities to infringe workers’ lawful rights and interests. | `rights_breach_iff`, `rights_breach_excluded` |
+| Art. 39(2) | Failure to supply job requirements and infringement through placement activities call for separate findings. | `disclosure_and_harm_differ` |
+| Art. 36 | Check the statute, edition, articles and paragraphs for all eight excerpts from Articles 36 to 39. | `agency_service_sources` |
 
 ---
 
@@ -55653,6 +55739,26 @@ Run `python3 -B scripts/normverify_scaffold.py inspect --law-id cn_06_011 --arti
 
 ---
 
+## Local administration and maternal and infant health services
+
+Under the [Maternal and Infant Health Care Law](https://wsjk.ln.gov.cn/wsjk/zfxxgk/fdzdgknr/lzyj/fl/2025102214523931942/index.shtml) and its [amendment](https://kjs.mof.gov.cn/gongzuodongtai/201711/t20171106_2744313.htm), distinguish government measures, administration, special assignments and service gaps. See Articles 34 and 44 of the [implementing measures](https://www.jiangyin.gov.cn/doc/2025/06/25/1369741.shtml) for context.
+
+Module and theorem prefix `CnLaw.Semantics.Social.MaternalInfantHealth.RegionalResponsibilities`.
+
+| Provision | Legal test | Theorems |
+| --- | --- | --- |
+| Art. 28 | Governments at all levels must take measures to strengthen maternal and infant health care, improve services and promote development. | `general_gap_iff`, `general_gap_excluded` |
+| Art. 28 | For locally prevalent diseases caused by environmental factors that seriously endanger mothers and infants, assess active prevention and control separately. | `prevention_gap_iff`, `prevention_gap_excluded`, `measures_and_prevention_differ` |
+| Art. 29 | Local health authorities at or above county level administer maternal and infant health work within their jurisdictions. | `administration_iff`, `administration_excluded` |
+| Art. 29 | The level restriction on local health authorities differs from the duty of governments at all levels to take measures. Check the territorial boundary too. | `levels_and_borders` |
+| Art. 30 | A health care institution designated by the provincial health authority has specific duties within that region. | `special_duty_iff`, `special_duty_excluded` |
+| Art. 30 | Both monitoring and technical guidance are required. Monitoring alone can leave a gap. | `technical_gap_iff`, `technical_gap_excluded`, `monitoring_alone_insufficient` |
+| Art. 31 | Under rules of the State Council’s health department, institutions must undertake care within their remit, set standards, improve medical skills, facilitate access and provide proper services. | `service_gap_iff`, `service_gap_excluded` |
+| Art. 31 | An institution without provincial designation may still fail to facilitate access within its remit. | `service_without_designation` |
+| Art. 28 | Check the statute, edition, article and paragraph for all four excerpts from Articles 28 to 31. | `responsibility_sources` |
+
+---
+
 ## Breaches of duty and fraudulent claims by medical insurance agencies
 
 Module `CnLaw.Semantics.Social.MedicalInsurance.AgencySanctions`, namespace `CnLaw.Semantics.MedicalInsurance.AgencySanctions`.
@@ -55687,6 +55793,30 @@ The model applies [State Council Order 735](https://app.www.gov.cn/govdata/gov/2
 Check loss timing, amounts, repayments, exemptions, mitigation and discretion separately under Articles 36 and 38–43 of the rules. Article 40 fine validation requires a positive verified base. Range checks alone cannot establish liability. Independent fraud, licensing and other consequences remain outside scope.
 
 Under Article 27(4) of the rules, resubmitting previously settled medical expenses for fund settlement may lead to penalties under Article 40, paragraph 1, item 4 of the Regulation. Assess that route separately. Resubmission alone does not establish duplicate billing for this table.
+
+---
+
+## Military insurance administration and individual entitlement records
+
+Read [the Military Insurance Law](https://www.nhsa.gov.cn/art/2012/4/27/art_104_6421.html) alongside the [promulgated text](https://jjjcz.mee.gov.cn/djfg/gjflfg/fl/201204/t20120401_444444.html). In Articles 38 and 39, military finance departments are those of military logistics or joint logistics authorities. Local agencies administer social insurance. Each gap concerns only the stated duty.
+
+Module and theorem prefix `CnLaw.Semantics.Social.MilitaryInsurance.Administration`.
+
+| Provision | Legal test | Theorems |
+| --- | --- | --- |
+| Art. 38(1) | Both military finance departments and local agencies must establish and maintain sound procedures for administering military insurance. | `system_gap_iff`, `system_gap_excluded` |
+| Art. 38(2) | Military finance departments must pay military insurance benefits on time and in full when due. | `payment_gap_iff`, `payment_gap_excluded` |
+| Art. 38(2) | Late payment and underpayment each show a gap. Distinguish a payment that is not yet due from one whose amount is uncertain. | `late_or_short` |
+| Art. 38(3) | Military finance departments and local agencies must promptly complete their respective steps to transfer and continue military and social insurance coverage. | `transfer_gap_iff`, `transfer_gap_excluded` |
+| Art. 38(3) | A local agency may lack sound procedures or delay its transfer step. Paragraph 2 assigns payment to a different actor. | `local_agency_can_miss_transfer` |
+| Art. 39(1) | Check service members and their accompanying spouses without employment as two routes. Paragraph 2 covers the same groups. | `covered_person_iff`, `covered_person_excluded` |
+| Art. 39(1) | The spouse route requires both accompanying the service member and being without employment. Neither condition limits the service member route. | `spouse_needs_both_conditions` |
+| Art. 39(1) | Military finance departments must keep files and timely, complete and accurate records of personal contributions, state subsidies, benefits received and other entitlements. | `entry_gap_iff`, `entry_gap_excluded` |
+| Art. 39(1) | Military finance departments must also deliver individual entitlement statements to the persons concerned at regular intervals. | `delivery_gap_iff`, `delivery_gap_excluded` |
+| Art. 39(1) | Even a sound file and accurate records can coexist with late or misdirected delivery. An omitted subsidy differs from uncertainty about accuracy. | `accurate_file_and_missing_statement` |
+| Art. 39(2) | Military finance departments and local agencies both owe covered persons services such as advice on military and social insurance. | `advice_gap_iff`, `advice_gap_excluded` |
+| Art. 39(2) | A local agency may fail to provide advice it owes. Paragraph 1 assigns delivery of statements to military finance departments. | `local_advice_without_delivery_duty` |
+| Art. 38(1) | Verify the law, edition, article and paragraph for the five passages in Articles 38 and 39. | `administration_sources` |
 
 ---
 
@@ -56355,6 +56485,29 @@ Article 2 of the Measures separately governs recognition and notarized proof of 
 
 ---
 
+## Facilitating lawful activities of overseas NGOs
+
+Read Chapter IV of the [law governing activities of overseas NGOs in China](https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/bgt/art/2023/art_9b8ae77c383e4756b8e221995d85d375.html) with the [commencement of the amendment](https://ngo.mps.gov.cn/ngo/portal/view.do?p_articleId=270012). Scope, guidance work, policy entitlements and eligibility to handle formalities are positive tests. Service failures and prohibited charges are separate outcomes.
+
+Module and theorem prefix `CnLaw.Semantics.Social.OverseasNGO.Facilitation`.
+
+| Provision | Legal test | Theorems |
+| --- | --- | --- |
+| Art. 33 | The state safeguards and supports lawful activities of overseas NGOs in China. | `support_scope_iff`, `support_scope_excluded` |
+| Art. 33 | Relevant government departments at all levels must provide necessary facilities and services for those activities. | `service_gap_iff`, `service_gap_excluded` |
+| Art. 34 | The public security department of the State Council and provincial public security authorities work with relevant departments to draw up a catalogue of fields and projects, publish the list of professional supervisory units and provide guidance. | `guidance_work_iff`, `guidance_work_excluded` |
+| Art. 35(1) | Relevant government departments at or above county level must provide policy consultation and guidance on activities in accordance with law. | `advice_gap_iff`, `advice_gap_excluded` |
+| Art. 33 and Art. 35(1) | Necessary facilities and services involve all levels. Policy consultation and activity guidance have a county-level threshold. | `service_levels_differ` |
+| Art. 35(2) | Registration authorities must make the procedures for representative office applications and temporary activity filings available to overseas NGOs on a unified website. | `publication_gap_iff`, `publication_gap_excluded` |
+| Art. 34 and Art. 35(2) | Even with complete directories, temporary activity filing procedures may remain unpublished. | `directory_does_not_replace_procedures` |
+| Art. 36 | Representative offices benefit from tax preferences and other policies subject to applicable conditions. | `policy_right_iff`, `policy_right_excluded` |
+| Art. 37 | No fee may be collected for the annual inspection of an overseas NGO representative office. | `fee_breach_iff`, `fee_breach_excluded` |
+| Arts. 36 and 37 | Ineligibility for a tax preference leaves the ban on annual inspection fees intact. | `no_tax_condition_for_fee_ban` |
+| Art. 38 | Overseas personnel serving as chief representatives or representatives may lawfully handle employment and other work formalities with the registration certificate, proof of representative status and other relevant documents. | `work_access_iff`, `work_access_excluded`, `overseas_status_for_both_roles` |
+| Arts. 33 to 38 | Pin the edition, articles and paragraphs of eight excerpts. | `facilitation_sources` |
+
+---
+
 ## What else must be checked when funds pass through a Chinese partner’s account?
 
 Module `CnLaw.Semantics.Social.OverseasNGO.ProjectFunds`, namespace `CnLaw.Semantics.Social.OverseasNGO.ProjectFunds`.
@@ -56595,6 +56748,27 @@ Module `CnLaw.Semantics.Social.SafetyInspection.FieldDuties`, namespace `CnLaw.S
 | 62–63, 66–69 | Each rule checks its own parties and relationship. An inapplicable or unverified party leaves all outputs of that rule unresolved. | `inspection_subject_unconfirmed` |
 
 Each call concerns one matter at one stage. Unverified or conflicting evidence is supplied as uncertain. Failure of a condition settles only that test. Applicable clearance and lawfulness are assessed externally. These tests do not decide sanctions, investigation after a report, actual timeliness, confidentiality, ordinary signature procedures or referrals. Article 65 inspection powers are covered [separately](mapping/social/workplace-safety-duties.md).
+
+---
+
+## Tests for bullying prevention and school social work
+
+Articles 20 and 21 of the [Law on the Prevention of Juvenile Delinquency](https://www.hncourt.gov.cn/public/detail.php?id=183544), revised on 26 December 2020 and [effective from 1 June 2021](https://www.12371.cn/2020/12/27/ARTI1609033751952263.shtml). For theorems spanning both provisions, the coverage entry uses the first article shown in the row.
+
+Module and theorem prefix `CnLaw.Semantics.Social.JuvenileEducation.BullyingPreventionAndSocialWork`.
+
+| Provision | Legal test | Theorems |
+| --- | --- | --- |
+| Art. 20 | The education authority must establish a student bullying prevention and control system jointly with relevant departments. Unilateral action or consultation alone leaves a gap. | `system_gap_iff`, `joint_action_matters` |
+| Art. 20 | Schools must strengthen daily safety management, improve procedures for detecting and addressing bullying, and thoroughly screen for relevant hazards. | `prevention_gap_iff`, `prevention_gap_excluded` |
+| Art. 20 | Schools must promptly remove hazards that may lead to bullying. Failure to remove one when required, or late removal, leaves a gap. | `elimination_gap_iff`, `elimination_gap_excluded` |
+| Art. 20 | A joint system or a lack of reported hazards cannot replace school screening. A hazard ruled out differs from one whose existence is uncertain. | `screening_without_known_hazard` |
+| Art. 20 | Even after thorough screening, timely removal needs its own evidence. Uncertain timing does not establish delay. | `screening_without_timely_removal` |
+| Art. 21 | The school may engage social workers for long-term or regular placements. A single event alone does not establish such an arrangement. | `placement_scope_iff`, `regular_visits` |
+| Art. 21 | Check whether the plan includes assistance with moral, rule-of-law, life and mental health education and participation in preventing and addressing bullying and similar conduct. | `named_tasks_iff`, `named_tasks_excluded` |
+| Art. 21 | Check both encouragement and support from the education authority for the specified arrangement. Hiring alone establishes neither measure. | `support_iff`, `support_excluded` |
+| Arts. 21 and 20 | Even where all named tasks and both measures are covered, the school can still have a screening gap. | `support_and_screening` |
+| Arts. 20 and 21 | Verify the edition and provision references for all three passages. | `bullying_prevention_sources` |
 
 ---
 
@@ -57291,6 +57465,24 @@ The [Law of the People’s Republic of China on the Protection of Rights and Int
 | 70(2), 71 | If the father lacks guardianship capacity, maternal guardianship is protected. With all other custody conditions met, priority remains open if the child’s best interests are unresolved. | `maternal_guardianship_vs_priority` |
 
 Each check concerns one event and subject. Unverified or conflicting evidence leaves the fact unresolved. Other facts may still determine the result. A negative answer concerns only the condition tested and gives no permission to interfere. Main support, lawful disposition and the child’s best interests require external assessment. The models neither divide the estate nor award custody.
+
+---
+
+## Women’s rights in culture, education and literacy
+
+Under the [Law on the Protection of Rights and Interests of Women](https://gzca.miit.gov.cn/zwgk/zcwj/zcfg/art/2022/art_47b4c78a8f52484587e1b198c52fa909.html) and its [commencement provision](https://www.12371.cn/2022/10/30/ARTI1667123252677297.shtml), Article 35 separates entitlement from protection, Article 38 addresses government work and Article 40 concerns the unit involved in an activity.
+
+Module and theorem prefix `CnLaw.Semantics.Social.WomenEducationEmployment.LiteracyAndCulturalRights`.
+
+| Provision | Legal test | Theorems |
+| --- | --- | --- |
+| Art. 35 | Women have equal rights with men in matters of culture or education. | `equality_right_iff`, `equality_right_excluded` |
+| Art. 35 | The state safeguards equality in both culture and education. A failure of protection leaves the right intact. | `guarantee_gap_iff`, `guarantee_gap_excluded`, `entitlement_despite_gap` |
+| Art. 38 | Governments at all levels must plan as prescribed for literacy and subsequent continuing education for women who are illiterate or semiliterate. | `plan_gap_iff`, `plan_gap_excluded` |
+| Art. 38 | Use organizational arrangements and working methods suited to women, and organize and supervise implementation by the relevant departments. | `implementation_gap_iff`, `implementation_gap_excluded` |
+| Art. 38 | Review planning and implementation independently. Organizing implementation does not establish supervision. | `literacy_plan_and_action_can_diverge` |
+| Art. 40 | State organs, social groups, enterprises and public institutions must implement relevant state provisions and ensure women have equal rights with men in science, technology, literature, the arts and other cultural activities. | `participation_gap_iff`, `participation_gap_excluded`, `other_cultural_activity_matters` |
+| Arts. 35, 38 and 40 | Pin the version and provisions for all three quotations. | `literacy_sources` |
 
 ---
 
@@ -61049,6 +61241,29 @@ Module `CnLaw.Semantics.Criminal.GeneralProvisions.CommunicationFreedomCrime` ·
 
 ---
 
+## Criminal Law Art. 403: abuse of power in company and securities administration
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 403 (two paragraphs): paragraph 1 — personnel of state organs in the competent state departments who engage in favouritism and malpractice and abuse their power by approving or registering company establishment or registration applications, or stock or bond issuance or listing applications, that do not meet the conditions prescribed by law, causing major losses to public property, state and people's interests: up to five years or criminal detention. Paragraph 2 — where a superior department orders a registration authority and its personnel to carry out the act of the preceding paragraph, the directly responsible persons in charge are punished according to the preceding paragraph. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.CompanySecuritiesApprovalAbuseCrime` · namespace `CnLaw.Semantics.CriminalCompanySecuritiesApprovalAbuse`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 403 para. 1 (elements) | State organ personnel engage in favouritism and abuse of power ∧ approve or register ineligible company establishment or registration applications or stock or bond issuance or listing applications ∧ cause major losses to public property, state and people's interests → elements established. | `art403_para1_elements_iff`, `art403_para1_elements_negated_iff`, `art403_para1_elements_edges` |
+| Article 403 para. 1 fixed-term bounds | Up to five years is 6 to 60 months (Article 45 six-month floor; Article 99 inclusive); criminal detention not modeled here. | `art403_para1_fixed_term_bounds_iff`, `art403_para1_fixed_term_bounds_negated_iff`, `art403_para1_fixed_term_bounds_edges` |
+| Article 403 para. 2 (elements) | Superior department orders the registration authority and its personnel to carry out the para. 1 act ∧ directly responsible person in charge → punished according to the preceding paragraph. | `art403_para2_elements_iff`, `art403_para2_elements_negated_iff`, `art403_para2_elements_edges` |
+| Article 403 para. 2 fixed-term bounds | Punished according to the preceding paragraph (para. 1): up to five years is 6 to 60 months (Article 45 six-month floor; Article 99 inclusive); criminal detention not modeled here. | `art403_para2_fixed_term_bounds_iff`, `art403_para2_fixed_term_bounds_negated_iff`, `art403_para2_fixed_term_bounds_edges` |
+
+**Outside this module.** The assessment of “personnel of state organs in the competent state departments”, “favouritism and malpractice”, “abuse of power”, “applications that do not meet the conditions prescribed by law”, “major losses to public property, state and people's interests”, “superior department” and “directly responsible persons in charge”; surrender, meritorious service, combined punishment; sentencing discretion; and the specific application of criminal detention — all determined by external norms or facts.
+
+**Scope note.** The two paragraphs of Article 403 are modeled separately: para. 1 has a three-way conjunction and up to five years or criminal detention; para. 2 consists of “superior department orders the para. 1 act ∧ directly responsible person in charge”, punishing the directly responsible persons according to the preceding paragraph; fixed-term months follow Articles 45 and 99 (6–60). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.CompanySecuritiesApprovalAbuseCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/CompanySecuritiesApprovalAbuseCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第403条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-company-securities-approval-abuse.json`](../../data/semantic_coverage/criminal-company-securities-approval-abuse.json).
+
+---
+
 ## Family shares and repayment on confiscation of all property (Criminal Law Arts. 59–60)
 
 `CriminalConfiscation.allocate` implements both paragraphs of Article 59 and Article 60 of the [Criminal Law as amended in 2023, effective 1 March 2024](https://czt.ln.gov.cn/czt/attachDir/2026/05/2026050715041524122.pdf). Ownership is settled and amounts use integer fen. At finality the offender lawfully owns CNY 200,000. The family owns or is entitled to a separate CNY 100,000, all excluded. Reserving CNY 30,000 for the offender and dependent family members leaves CNY 170,000. Paying a qualifying CNY 50,000 debt first leaves CNY 120,000 for confiscation (`sample_allocation`).
@@ -61056,6 +61271,29 @@ Module `CnLaw.Semantics.Criminal.GeneralProvisions.CommunicationFreedomCrime` ·
 - Under [SPC Interpretation No. 45 of 2000, Art. 7, effective 19 December 2000 (national database mirror)](https://github.com/LawRefBook/Laws/blob/8cb05f0dfd02c442b28e3fa1299014246aa7d3da/司法解释/最高人民法院关于适用财产刑若干问题的规定%282000-12-13%29.md), a lawful debt to another must predate the judgment taking effect. Debts incurred after pronouncement but before finality meet the timing test. Those incurred at or after finality fail it. [Item 10 of SPC Decision No. 2 of 2015](https://www.court.gov.cn/fabu/xiangqing/13243.html) repealed Interpretation No. 4 of 2010 effective 19 January 2015.
 - Under [SPC Interpretation No. 13 of 2014, Arts. 9 and 13, effective 6 November 2014](https://www.court.gov.cn/zixun/xiangqing/6880.html), living expenses are assessed externally with reference to the previous year's local minimum living expenses published by the government at the dependent's domicile. The model covers one debt and excludes competing civil debts, priority claims, restitution, fines, partial confiscation and recovery under Article 64.
 - `family_isolated` and `reclassification` show that extra family cash leaves confiscation unchanged and reallocating a fixed total toward the family cannot increase it. `conserved` and `living_exhausts_cash` account for all personal cash and reserve it all when needs meet or exceed it. `paid_positive_iff`, `before_effective` and `at_or_after_effective` check timing, lawfulness, necessity of repayment from this property and creditor request. Payment equals the lesser of the available balance and qualifying amount. Nonpayment here implies no conclusion about discharge.
+
+---
+
+## Criminal Law Art. 406: state organ personnel defrauded through gross negligence in concluding or performing contracts
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 406: state organ personnel who, in the course of concluding or performing a contract, are defrauded because of gross negligence and thereby cause major losses to state interests: up to three years or criminal detention; causing especially major losses: three to seven years. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.ContractNegligenceFraudCrime` · namespace `CnLaw.Semantics.CriminalContractNegligenceFraud`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 406 (elements) | State organ personnel in the course of concluding or performing a contract ∧ defrauded because of gross negligence ∧ cause major losses to state interests → elements established. | `art406_elements_iff`, `art406_elements_negated_iff`, `art406_elements_edges` |
+| Article 406 (two penalty tiers) | Elements established ∧ no especially major losses → basic tier (up to three years or criminal detention); elements established ∧ especially major losses → aggravated tier (three to seven years); the tiers are exclusive. | `art406_penalty_tiers_iff`, `art406_penalty_tiers_negated_iff`, `art406_penalty_tiers_exclusive`, `art406_penalty_tiers_edges` |
+| Article 406 basic fixed-term bounds | Up to three years is 6 to 36 months (Article 45 six-month floor; Article 99 inclusive); criminal detention not modeled here. | `art406_basic_fixed_term_bounds_iff`, `art406_basic_fixed_term_bounds_negated_iff`, `art406_basic_fixed_term_bounds_edges` |
+| Article 406 aggravated fixed-term bounds | Three to seven years is 36 to 84 months (Article 99 inclusive). | `art406_aggravated_fixed_term_bounds_iff`, `art406_aggravated_fixed_term_bounds_negated_iff`, `art406_aggravated_fixed_term_bounds_edges` |
+
+**Outside this module.** The assessment of “state organ personnel”, “in the course of concluding or performing a contract”, “gross negligence”, “defrauded”, “major losses” and “especially major losses”; surrender, meritorious service, combined punishment; sentencing discretion; and the specific application of criminal detention — all determined by external norms or facts.
+
+**Scope note.** The elements of Article 406 are a three-way conjunction (state organ personnel in contract process ∧ defrauded through gross negligence ∧ major losses to state interests); the penalty has a basic and an especially-major-losses tier (mutually exclusive); fixed-term months follow Articles 45 and 99 (6–36, 36–84). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.ContractNegligenceFraudCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/ContractNegligenceFraudCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第406条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-contract-negligence-fraud.json`](../../data/semantic_coverage/criminal-contract-negligence-fraud.json).
 
 ---
 
@@ -61270,6 +61508,27 @@ Module `CnLaw.Semantics.Criminal.GeneralProvisions.DefenderEvidenceCrime` · nam
 
 ---
 
+## Criminal Law Art. 323: intentionally destroying border markers, boundary posts or permanent surveying markers
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 323: intentionally destroying boundary tablets or boundary posts on the national border, or permanent surveying markers: up to three years or criminal detention. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.DestroyingBorderMarkersCrime` · namespace `CnLaw.Semantics.CriminalDestroyingBorderMarkers`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 323 (elements) | Intentionally destroys boundary tablets or posts on the national border ∨ intentionally destroys permanent surveying markers → elements established; not established only when neither object is destroyed. | `art323_elements_iff`, `art323_elements_negated_iff`, `art323_elements_edges` |
+| Article 323 fixed-term bounds | Up to three years is 6 to 36 months (Article 45 six-month floor; Article 99 inclusive); criminal detention not modeled here. | `art323_fixed_term_bounds_iff`, `art323_fixed_term_bounds_negated_iff`, `art323_fixed_term_bounds_edges` |
+
+**Outside this module.** The assessment of “boundary tablets or posts on the national border”, “permanent surveying markers” and “intentionally destroying”; surrender, meritorious service, combined punishment; sentencing discretion; and the specific application of criminal detention — all determined by external norms or facts.
+
+**Scope note.** The elements of Article 323 are alternative acts on two kinds of object; the sanction is up to three years or criminal detention; fixed-term months follow Articles 45 and 99 (6–36). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.DestroyingBorderMarkersCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/DestroyingBorderMarkersCrime.lean --check-downstream` (19 candidates: 19 valid, 0 invalid; killed 19/19, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第323条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-destroying-border-markers.json`](../../data/semantic_coverage/criminal-destroying-border-markers.json).
+
+---
+
 ## Criminal Law Arts. 116–119: destroying transport vehicles, transport facilities and electric, gas or combustible equipment
 
 The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Articles 116–119: the elements of destroying transport vehicles, transport facilities, or electric, gas or other combustible equipment; the aggravated result and the two negligent-offence tiers in Article 119; and the fixed-term month bounds. Articles 45 and 99 are supporting sources for the month bounds.
@@ -61429,6 +61688,29 @@ Module `CnLaw.Semantics.Criminal.GeneralProvisions.ElectionDisruptionCrime` · n
 **Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.ElectionDisruptionCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/ElectionDisruptionCrime.lean --check-downstream` (24 candidates: 22 valid, 2 invalid; killed 22/22, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
 
 **Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第256条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-election-disruption.json`](../../data/semantic_coverage/criminal-election-disruption.json).
+
+---
+
+## Criminal Law Art. 320: providing forged or altered entry-exit documents, selling entry-exit documents
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 320: providing others with forged or altered passports, visas or other entry-exit documents, or selling passports, visas or other entry-exit documents: up to five years and a fine; if the circumstances are serious: five years or more and a fine. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.EntryExitDocumentOffenses` · namespace `CnLaw.Semantics.CriminalEntryExitDocumentOffenses`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 320 (elements) | Provides others with forged or altered passports, visas or other entry-exit documents ∨ sells passports, visas or other entry-exit documents → elements established; not established only when neither act is established. | `art320_elements_iff`, `art320_elements_negated_iff`, `art320_elements_edges` |
+| Article 320 (two penalty tiers) | Elements established ∧ not serious circumstances → basic tier (up to five years and a fine); elements established ∧ serious circumstances → aggravated tier (five years or more and a fine); the tiers are exclusive. | `art320_penalty_tiers_iff`, `art320_penalty_tiers_negated_iff`, `art320_penalty_tiers_exclusive`, `art320_penalty_tiers_edges` |
+| Article 320 basic fixed-term bounds | Up to five years is 6 to 60 months (Article 45 six-month floor; Article 99 inclusive); fine not modeled here. | `art320_basic_fixed_term_bounds_iff`, `art320_basic_fixed_term_bounds_negated_iff`, `art320_basic_fixed_term_bounds_edges` |
+| Article 320 aggravated fixed-term bounds | Five years or more, capped at fifteen years by Article 45, is 60 to 180 months (Article 99 inclusive); fine not modeled here. | `art320_aggravated_fixed_term_bounds_iff`, `art320_aggravated_fixed_term_bounds_negated_iff`, `art320_aggravated_fixed_term_bounds_edges` |
+
+**Outside this module.** The assessment of “forged or altered”, “entry-exit documents”, “providing others”, “selling” and “serious circumstances”, and the amount of fines; surrender, meritorious service, combined punishment and sentencing discretion — all determined by external norms or facts.
+
+**Scope note.** The elements of Article 320 are two alternative acts; the penalty has a basic and an aggravated tier (mutually exclusive), with no criminal detention or public surveillance; fixed-term months follow Articles 45 and 99 (6–60, 60–180). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.EntryExitDocumentOffenses`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/EntryExitDocumentOffenses.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第320条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-entry-exit-document-offenses.json`](../../data/semantic_coverage/criminal-entry-exit-document-offenses.json).
 
 ---
 
@@ -61666,6 +61948,27 @@ Module `CnLaw.Semantics.Criminal.GeneralProvisions.ForeignExchangeEvasionCrime` 
 **Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.ForeignExchangeEvasionCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/ForeignExchangeEvasionCrime.lean --check-downstream` (results in the topic note). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
 
 **Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第190条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-foreign-exchange-evasion.json`](../../data/semantic_coverage/criminal-foreign-exchange-evasion.json).
+
+---
+
+## Criminal Law Art. 407: illegally issuing forestry felling permits
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 407: forestry authority personnel who, in violation of the Forestry Law, issue forestry felling permits beyond the approved annual felling quota or abuse the issuance of forestry felling permits in violation of regulations, if the circumstances are serious and forests are seriously damaged: up to three years or criminal detention. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.ForestryFellingPermitAbuseCrime` · namespace `CnLaw.Semantics.CriminalForestryFellingPermitAbuse`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 407 (elements) | Forestry authority personnel violate the Forestry Law ∧ (issue permits beyond the approved annual felling quota ∨ abuse the issuance of forestry felling permits) ∧ serious circumstances ∧ serious damage to forests → elements established. | `art407_elements_iff`, `art407_elements_negated_iff`, `art407_elements_edges` |
+| Article 407 fixed-term bounds | Up to three years is 6 to 36 months (Article 45 six-month floor; Article 99 inclusive); criminal detention not modeled here. | `art407_fixed_term_bounds_iff`, `art407_fixed_term_bounds_negated_iff`, `art407_fixed_term_bounds_edges` |
+
+**Outside this module.** The assessment of “forestry authority personnel”, “violation of the Forestry Law”, “approved annual felling quota”, “abuse of permit issuance”, “serious circumstances” and “serious damage to forests”; surrender, meritorious service, combined punishment; sentencing discretion; and the specific application of criminal detention — all determined by external norms or facts.
+
+**Scope note.** The elements of Article 407 are “forestry authority personnel violate the Forestry Law ∧ (over-quota issuance ∨ abusive issuance) ∧ serious circumstances ∧ serious damage to forests”; the sanction is up to three years or criminal detention; fixed-term months follow Articles 45 and 99 (6–36). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.ForestryFellingPermitAbuseCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/ForestryFellingPermitAbuseCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第407条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-forestry-felling-permit-abuse.json`](../../data/semantic_coverage/criminal-forestry-felling-permit-abuse.json).
 
 ---
 
@@ -63156,6 +63459,54 @@ Module `CnLaw.Semantics.Criminal.GeneralProvisions.SurrenderAndMerit` · namespa
 
 ---
 
+## Criminal Law Art. 405: malpractice in invoice sale, tax deduction or export tax rebate; illegally providing export tax rebate certificates
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 405 (two paragraphs): paragraph 1 — tax authority personnel violating laws and administrative regulations and engaging in favouritism and malpractice in handling the sale of invoices, tax deduction or export tax rebate, causing major losses to state interests: up to five years or criminal detention; causing especially major losses: five years or more. Paragraph 2 — other state organ personnel violating state regulations and engaging in favouritism and malpractice in providing export goods declaration forms, export proceeds verification forms or other export tax rebate certificates, causing major losses to state interests: punished according to the preceding paragraph. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.TaxInvoiceRebateMalpracticeCrime` · namespace `CnLaw.Semantics.CriminalTaxInvoiceRebateMalpractice`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 405 para. 1 (elements) | Tax authority personnel violate laws and administrative regulations ∧ engage in favouritism and malpractice in invoice sale, tax deduction or export tax rebate work ∧ cause major losses to state interests → elements established. | `art405_para1_elements_iff`, `art405_para1_elements_negated_iff`, `art405_para1_elements_edges` |
+| Article 405 para. 1 (two penalty tiers) | Elements established ∧ no especially major losses → basic tier; elements established ∧ especially major losses → aggravated tier; the tiers are exclusive. | `art405_penalty_tiers_iff`, `art405_penalty_tiers_negated_iff`, `art405_penalty_tiers_exclusive`, `art405_penalty_tiers_edges` |
+| Article 405 para. 1 basic fixed-term bounds | Up to five years is 6 to 60 months (Article 45 six-month floor; Article 99 inclusive); criminal detention not modeled here. | `art405_basic_fixed_term_bounds_iff`, `art405_basic_fixed_term_bounds_negated_iff`, `art405_basic_fixed_term_bounds_edges` |
+| Article 405 para. 1 aggravated fixed-term bounds | Five years or more, capped at fifteen years by Article 45, is 60 to 180 months (Article 99 inclusive). | `art405_aggravated_fixed_term_bounds_iff`, `art405_aggravated_fixed_term_bounds_negated_iff`, `art405_aggravated_fixed_term_bounds_edges` |
+| Article 405 para. 2 (elements) | Other state organ personnel violate state regulations ∧ engage in favouritism and malpractice in providing export goods declaration forms, export proceeds verification forms or other export tax rebate certificates ∧ cause major losses to state interests → elements established. | `art405_para2_elements_iff`, `art405_para2_elements_negated_iff`, `art405_para2_elements_edges` |
+| Article 405 para. 2 fixed-term bounds | Punished according to the preceding paragraph (para. 1): this model checks only the 6–60 months of para. 1's basic tier; para. 1's especially-major-losses tier is not modeled here. | `art405_para2_fixed_term_bounds_iff`, `art405_para2_fixed_term_bounds_negated_iff`, `art405_para2_fixed_term_bounds_edges` |
+
+**Outside this module.** The assessment of “tax authority personnel”, “other state organ personnel”, “favouritism and malpractice”, “invoice sale, tax deduction, export tax rebate work”, “export tax rebate certificates”, “major losses” and “especially major losses”; surrender, meritorious service, combined punishment; sentencing discretion; criminal detention; and the especially-major-losses tier under para. 2's reference to the preceding paragraph — all determined by external norms or facts.
+
+**Scope note.** The two paragraphs of Article 405 are modeled separately: para. 1 has a three-way conjunction and a basic/especially-major-losses two-tier penalty (mutually exclusive); para. 2 has a three-way conjunction and is punished according to the preceding paragraph; the para. 2 bounds model checks only the 6–60 months basic tier of para. 1 (para. 1's especially-major-losses tier not modeled here). Fixed-term months follow Articles 45 and 99 (6–60, 60–180). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.TaxInvoiceRebateMalpracticeCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/TaxInvoiceRebateMalpracticeCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第405条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-tax-invoice-rebate-malpractice.json`](../../data/semantic_coverage/criminal-tax-invoice-rebate-malpractice.json).
+
+---
+
+## Criminal Law Art. 404: malpractice in failing to levy or under-levying tax
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 404: tax authority personnel who engage in favouritism and malpractice by failing to levy or levying less than the tax due, causing major losses to state tax revenue: up to five years or criminal detention; causing especially major losses: five years or more. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.TaxUnderlevyMalpracticeCrime` · namespace `CnLaw.Semantics.CriminalTaxUnderlevyMalpractice`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 404 (elements) | Tax authority personnel engage in favouritism and malpractice ∧ (fail to levy ∨ levy less than the tax due) ∧ cause major losses to state tax revenue → elements established. | `art404_elements_iff`, `art404_elements_negated_iff`, `art404_elements_edges` |
+| Article 404 (two penalty tiers) | Elements established ∧ no especially major losses → basic tier (up to five years or criminal detention); elements established ∧ especially major losses → aggravated tier (five years or more); the tiers are exclusive. | `art404_penalty_tiers_iff`, `art404_penalty_tiers_negated_iff`, `art404_penalty_tiers_exclusive`, `art404_penalty_tiers_edges` |
+| Article 404 basic fixed-term bounds | Up to five years is 6 to 60 months (Article 45 six-month floor; Article 99 inclusive); criminal detention not modeled here. | `art404_basic_fixed_term_bounds_iff`, `art404_basic_fixed_term_bounds_negated_iff`, `art404_basic_fixed_term_bounds_edges` |
+| Article 404 aggravated fixed-term bounds | Five years or more, capped at fifteen years by Article 45, is 60 to 180 months (Article 99 inclusive). | `art404_aggravated_fixed_term_bounds_iff`, `art404_aggravated_fixed_term_bounds_negated_iff`, `art404_aggravated_fixed_term_bounds_edges` |
+
+**Outside this module.** The assessment of “tax authority personnel”, “favouritism and malpractice”, “tax due”, “major losses” and “especially major losses”; surrender, meritorious service, combined punishment; sentencing discretion; and the specific application of criminal detention — all determined by external norms or facts.
+
+**Scope note.** The elements of Article 404 are “tax authority personnel engage in favouritism and malpractice ∧ (fail to levy ∨ levy less) ∧ cause major losses to state tax revenue”; the penalty has a basic and an especially-major-losses tier (mutually exclusive); fixed-term months follow Articles 45 and 99 (6–60, 60–180). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.TaxUnderlevyMalpracticeCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/TaxUnderlevyMalpracticeCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第404条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-tax-underlevy-malpractice.json`](../../data/semantic_coverage/criminal-tax-underlevy-malpractice.json).
+
+---
+
 ## Criminal Law Arts. 120-3, 120-5 and 120-6: advocating terrorism or extremism, coercing the wearing of advocacy clothing, and unlawful possession of advocacy materials
 
 The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Articles 120-3 (advocating terrorism or extremism / inciting terrorist activities), 120-5 (coercing others to wear or display advocacy clothing or symbols) and 120-6 (unlawfully possessing advocacy materials): elements and penalty tiers; Articles 45 and 99 support the month bounds.
@@ -63350,6 +63701,27 @@ Module `CnLaw.Semantics.Criminal.GeneralProvisions.UnlawfulGunManufactureAndSale
 **Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.UnlawfulGunManufactureAndSaleCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/UnlawfulGunManufactureAndSaleCrime.lean --check-downstream` (24 candidates: 23 valid, 1 invalid; killed 23/23, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
 
 **Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第126条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-unlawful-gun-manufacture-sale.json`](../../data/semantic_coverage/criminal-unlawful-gun-manufacture-sale.json).
+
+---
+
+## Criminal Law Art. 360: spreading venereal diseases
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 360: knowingly suffering from syphilis, gonorrhoea or other serious venereal diseases and engaging in prostitution or soliciting prostitution: up to five years, criminal detention or public surveillance, and a fine. Articles 45 and 99 support the month bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.VenerealDiseaseProstitutionCrime` · namespace `CnLaw.Semantics.CriminalVenerealDiseaseProstitution`. Distinct from the other articles of the same chapter; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 360 (elements) | Knowingly suffers from syphilis, gonorrhoea or other serious venereal diseases ∧ (engages in prostitution ∨ solicits prostitution) → elements established. | `art360_elements_iff`, `art360_elements_negated_iff`, `art360_elements_edges` |
+| Article 360 fixed-term bounds | Up to five years is 6 to 60 months (Article 45 six-month floor; Article 99 inclusive); criminal detention, public surveillance and fines not modeled here. | `art360_fixed_term_bounds_iff`, `art360_fixed_term_bounds_negated_iff`, `art360_fixed_term_bounds_edges` |
+
+**Outside this module.** The assessment of “syphilis, gonorrhoea or other serious venereal diseases”, “knowingly”, “prostitution” and “soliciting prostitution”; surrender, meritorious service, combined punishment; sentencing discretion; and the specific application of criminal detention, public surveillance and fines — all determined by external norms or facts.
+
+**Scope note.** The elements of Article 360 are “knowingly suffering from a serious venereal disease ∧ (prostitution ∨ soliciting prostitution)”; the sanction is up to five years, criminal detention or public surveillance, and a fine; fixed-term months follow Articles 45 and 99 (6–60). Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.VenerealDiseaseProstitutionCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/VenerealDiseaseProstitutionCrime.lean --check-downstream` (23 candidates: 23 valid, 0 invalid; killed 23/23, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第360条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-venereal-disease-prostitution.json`](../../data/semantic_coverage/criminal-venereal-disease-prostitution.json).
 
 ---
 
