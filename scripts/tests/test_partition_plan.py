@@ -106,6 +106,84 @@ class PartitionRuntimeTests(unittest.TestCase):
      trial.assert_identity(wrong,ident,"common","common")
   with self.assertRaisesRegex(ValueError,"cross-run/source/runtime receipt"):
    trial.assert_identity(ident,ident,"left","common")
+ def test_abi_only_packet_metadata_verified_without_payload_read(self):
+  import os,zipfile
+  ident=dict(repo="1",run="2",attempt="1",commit="c",tree="t",package_identity="p",
+             runtime={"bin/lean":"lean-hash"},version="v",abi={"native_tools":{"cc":"a"*64}})
+  other=copy.deepcopy(ident)
+  other["abi"]["native_tools"]["cc"]="b"*64
+  plan={"groups":{"common":["Example"]}}
+  pieces={"project/lib/lean/Example"+s:b"never read" for s in (".olean",".olean.hash",".trace")}
+  with tempfile.TemporaryDirectory() as td, patch.dict(os.environ,ImageOS="ubuntu26",ImageVersion="local"):
+   root=P(td);file=root/"packet.zip";dest=root/"extract"
+   def packet(identity,phase="common",malformed=False):
+    rows={q:{"size":len(v),"sha":trial.sha(v)} for q,v in pieces.items()}
+    if malformed:rows.pop(next(iter(rows)))
+    rec={"identity":identity,"phase":phase,"plan":plan,"runner_image":"older","files":rows}
+    with zipfile.ZipFile(file,"w") as z:
+     z.writestr("receipt.json",json.dumps(rec))
+     for q,v in pieces.items():z.writestr(q,v)
+   packet(other)
+   accessed=[]
+   original=zipfile.ZipFile.open
+   def observe(z,name,*args,**kwargs):
+    accessed.append(name)
+    return original(z,name,*args,**kwargs)
+   with patch.object(zipfile.ZipFile,"open",observe):
+    with self.assertRaises(trial.PartitionABIIncompatible):
+     trial.read_packet(file,ident,"common",dest,plan_validator=lambda p:self.assertEqual(p,plan))
+    self.assertEqual(accessed,["receipt.json"])
+    self.assertFalse(dest.exists())
+    for field in ("repo","run","attempt","commit","tree","package_identity","runtime","version"):
+     bad=copy.deepcopy(other);bad[field]="wrong";packet(bad)
+     with self.assertRaises(ValueError) as rejected:
+      trial.read_packet(file,ident,"common",dest,plan_validator=lambda p:self.fail("wrong source"))
+     self.assertNotIsInstance(rejected.exception,trial.PartitionABIIncompatible)
+    packet(other,"left")
+    with self.assertRaises(ValueError) as rejected:trial.read_packet(file,ident,"common",dest,plan_validator=lambda p:self.fail("wrong phase"))
+    self.assertNotIsInstance(rejected.exception,trial.PartitionABIIncompatible)
+    packet(other,malformed=True)
+    with self.assertRaisesRegex(ValueError,"archive inventory mismatch") as rejected:
+     trial.read_packet(file,ident,"common",dest,plan_validator=lambda p:None)
+    self.assertNotIsInstance(rejected.exception,trial.PartitionABIIncompatible)
+    packet(other)
+    with self.assertRaisesRegex(ValueError,"different plan"):
+     trial.read_packet(file,ident,"common",dest,plan_validator=lambda p:(_ for _ in ()).throw(ValueError("different plan")))
+    self.assertFalse(dest.exists())
+ def test_abi_local_seed_uses_exact_plan_and_no_package_restore(self):
+  from contextlib import ExitStack
+  native=national.trial;root=native.ROOT
+  plan={"groups":{"common":["Example"]},"warm_targets":["Example"]}
+  with tempfile.TemporaryDirectory() as td:
+   work=P(td);(work/".lake").mkdir()
+   with ExitStack() as stack:
+    mocks={}
+    for obj,name,kwargs in (
+      (national,"full_identity",{"return_value":{"fixture":"identity"}}),
+      (native,"resolve_packages",{}),
+      (native,"read_packet",{"side_effect":native.PartitionABIIncompatible("incompatible")}),
+      (native,"install_packages",{}),(native,"install_projects",{}),
+      (native,"git",{"return_value":b"Example.lean\x00"}),
+      (national.ci,"planned_warm_targets",{"return_value":["Example"]}),
+      (national.ci,"prepare_regressions",{}),
+      (national.ci,"query_module_import_closures",{"return_value":{"Example":[]}}),
+      (native,"build",{})):
+     mocks[name]=stack.enter_context(patch.object(obj,name,**kwargs))
+    national.install_seed(plan,work/"packet.zip",work)
+    mocks["install_packages"].assert_not_called();mocks["install_projects"].assert_not_called()
+    mocks["prepare_regressions"].assert_called_once_with(work,["Example"])
+    self.assertEqual([c.kwargs for c in mocks["build"].call_args_list],
+                     [{"stock":True,"label":"national-abi-local-warm"},{"stock":True,"label":"national-abi-local-stock"}])
+    self.assertEqual(native.ROOT,root)
+    mocks["prepare_regressions"].reset_mock()
+    mocks["read_packet"].side_effect=ValueError("wrong source")
+    with self.assertRaisesRegex(ValueError,"wrong source"):national.install_seed(plan,work/"packet.zip",work)
+    mocks["prepare_regressions"].assert_not_called()
+    mocks["read_packet"].side_effect=native.PartitionABIIncompatible("incompatible")
+    mocks["planned_warm_targets"].return_value=["Wrong"]
+    with self.assertRaisesRegex(ValueError,"different actual warm target plan"):national.install_seed(plan,work/"packet.zip",work)
+    mocks["prepare_regressions"].assert_not_called()
+    self.assertEqual(native.ROOT,root)
  def test_loader_entries_and_unknown_dependencies(self):
   row=["linux-vdso.so.1 (0x123)","libc.so.6 => /usr/lib/x86_64-linux-gnu/libc.so.6 (0x456)",
        "/lib64/ld-linux-x86-64.so.2 (0x789)"]

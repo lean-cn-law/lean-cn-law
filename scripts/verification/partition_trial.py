@@ -98,12 +98,37 @@ def runtime_abi(prefix, runtime):
                 "CC","CXX","CFLAGS","CXXFLAGS","CPPFLAGS","LDFLAGS","LEAN_CC",
                 "LEAN_CFLAGS","LEAN_LDFLAGS","LEAN_PATH","LEAN_SRC_PATH")}}
 
+class PartitionABIIncompatible(ValueError):
+    """Exact run/source/toolchain identity, but incompatible local ABI."""
+
+
+def abi_differences(received, expected, prefix="abi"):
+    """Report exact differing fingerprint paths; hashes remain diagnostic."""
+    if isinstance(received,dict) and isinstance(expected,dict):
+        for name in sorted(set(received)|set(expected)):
+            yield from abi_differences(received.get(name),expected.get(name),f"{prefix}.{name}")
+    elif received!=expected:
+        def fingerprint(value):
+            if isinstance(value,str) and re.fullmatch(r"[0-9a-f]{64}",value):
+                return value
+            return None
+        yield {"field":prefix,"recorded_sha":fingerprint(received),"local_sha":fingerprint(expected)}
+
+
 def assert_identity(received, expected, received_phase, expected_phase):
     if received!=expected or received_phase!=expected_phase:
         keys=set(received)|set(expected)
-        print("Partition mismatched identity fields",
-              sorted(k for k in keys if received.get(k)!=expected.get(k)),flush=True)
+        mismatched=sorted(k for k in keys if received.get(k)!=expected.get(k))
+        print("Partition mismatched identity fields",mismatched,flush=True)
+        if (received_phase==expected_phase and set(received)==set(expected)
+                and mismatched==["abi"] and isinstance(received["abi"],dict)
+                and isinstance(expected["abi"],dict)
+                and set(received["abi"])==set(expected["abi"])):
+            print("Partition incompatible ABI fingerprint",json.dumps(
+                list(abi_differences(received["abi"],expected["abi"])),sort_keys=True),flush=True)
+            raise PartitionABIIncompatible("cross-run/source/runtime receipt: ABI incompatible")
         raise ValueError("cross-run/source/runtime receipt")
+
 
 def identity():
     env=os.environ
@@ -264,7 +289,13 @@ def read_packet(path,ident,phase,stage,*,plan_validator=None):
         rec=json.loads(z.read('receipt.json'));plan=rec['plan']
         print('Partition source image',rec['runner_image'],'local image',
               os.environ['ImageOS']+'@'+os.environ['ImageVersion'],flush=True)
-        assert_identity(rec['identity'],ident,rec['phase'],phase)
+        incompatible=None
+        try:
+            assert_identity(rec['identity'],ident,rec['phase'],phase)
+        except PartitionABIIncompatible as error:
+            # Still validate the exact plan and archive metadata; never read or
+            # extract an incompatible package/project object's bytes.
+            incompatible=error
         (plan_validator or validate_plan)(plan)
         admissible=set().union(*(allowed(m) for m in plan['groups'][phase]))
         rows=rec['files']
@@ -280,6 +311,7 @@ def read_packet(path,ident,phase,stage,*,plan_validator=None):
             elif phase!='common' or not q.startswith('packages/'):
                 raise ValueError('unexpected archive payload')
             if not isinstance(v['size'],int) or v['size']!=z.getinfo(q).file_size:raise ValueError('size mismatch')
+            if incompatible is not None:continue
             t=stage/q;t.parent.mkdir(parents=True,exist_ok=True)
             with z.open(q) as src,t.open('xb') as dst:shutil.copyfileobj(src,dst,length=2**20)
             if digest(t)!=v['sha']:raise ValueError('artifact digest mismatch')
@@ -288,6 +320,7 @@ def read_packet(path,ident,phase,stage,*,plan_validator=None):
             stem=source_path_for_module(m).with_suffix('').as_posix()
             if not all('project/lib/lean/'+stem+s in rows for s in ('.olean','.olean.hash','.trace')):
                 raise ValueError('incomplete project bundle')
+        if incompatible is not None:raise incompatible
     return rec
 def install_projects(stage,rec):
     pairs=[]

@@ -47,6 +47,16 @@ from verify import (  # noqa: E402
 )
 
 from verification.norm_verify_scope import STABLE_DATA_EXPORTS
+from verification.verify_norm_verify_audit import import_batches
+
+# Reviewed compiler/tool modules in the existing independent audit scope.
+# Adding an arbitrary file under CnLawTools must still fail fixed-tree coverage.
+INDEPENDENT_TOOL_PATHS = frozenset({
+    "CnLawTools/Constitution.lean",
+    "CnLawTools/HeaderCache/Detect.lean",
+    "CnLawTools/HeaderCache/LakeNative.lean",
+    "CnLawTools/StaticBatch.lean",
+})
 
 ADVISORY_MARKER = "-- @norm-verify-advisory"
 VALID_MODULE_PART = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
@@ -478,6 +488,7 @@ def classify_tree(snapshot: TreeSnapshot, root: Path = ROOT) -> CoveragePlan:
             if (
                 rel_path == "CnLawNormVerify.lean"
                 or rel_path.startswith("CnLawNormVerify/")
+                or rel_path in INDEPENDENT_TOOL_PATHS
                 or rel_path in ("CnLaw.lean", "Main.lean")
                 or (rel_path.startswith("CnLaw/") and rel_path != "CnLaw/AxiomAudit.lean")
             ):
@@ -506,7 +517,8 @@ def classify_tree(snapshot: TreeSnapshot, root: Path = ROOT) -> CoveragePlan:
                 national_axiom_audit[rel_path] = blob_sha
             elif rel_path == "CnLawNormVerify/AxiomAudit.lean":
                 exemptions[rel_path] = {**DOCUMENTED_EXEMPTIONS[rel_path], "blob_sha": blob_sha}
-            elif rel_path == "CnLawNormVerify.lean" or rel_path.startswith("CnLawNormVerify/"):
+            elif (rel_path == "CnLawNormVerify.lean" or rel_path.startswith("CnLawNormVerify/")
+                  or rel_path in INDEPENDENT_TOOL_PATHS):
                 mod = module_name_for_path(rel_path)
                 independent_norm_verify[mod] = rel_path
                 independent_blobs[mod] = blob_sha
@@ -1009,13 +1021,13 @@ def build_independent_targets(
     }
 
 
-def _independent_import_batches(modules: list[str]) -> list[list[str]]:
-    # Both CLIs export a root-level main. Never import them in the same Lean
-    # process, including when both have public theorems to audit.
-    origins = "CnLawNormVerify.ReviewProofOrigins"
-    if origins in modules and "CnLawNormVerify.ReviewDeclarations" in modules:
-        return [sorted(m for m in modules if m != origins), [origins]]
-    return [sorted(modules)]
+def _independent_import_batches(modules: list[str], root: Path) -> list[list[str]]:
+    # Reuse the ordinary independent audit's source-aware batching, including
+    # any registered native compiler executable with a root-level main.
+    ordered = sorted(modules)
+    sources = {mod: (root / Path(*mod.split(".")).with_suffix(".lean")).read_text(encoding="utf8")
+               for mod in ordered}
+    return import_batches(ordered, sources)
 
 
 def collect_independent_theorems(
@@ -1027,7 +1039,7 @@ def collect_independent_theorems(
     _run_lake(["build", "CnLawNormVerify.Inventory"], cwd=root, display_output=False)
     seen: set[str] = set()
     theorems: list[dict[str, str]] = []
-    for batch in _independent_import_batches(modules):
+    for batch in _independent_import_batches(modules, root):
         for record in _collect_inventory_batch(batch, root):
             name = record["name"]
             if name in seen:
@@ -1099,7 +1111,7 @@ def audit_independent_axioms(
         print("Verified independent-layer kernel axiom allowlist: 0 explicit public theorems in selected layer.")
         return {}
     theorem_mods = {item["module"] for item in theorems}
-    for batch in _independent_import_batches(list(theorem_mods)):
+    for batch in _independent_import_batches(list(theorem_mods), root):
         selected = [item for item in theorems if item["module"] in batch]
         lines = [f"import {mod}" for mod in batch]
         lines.append("")

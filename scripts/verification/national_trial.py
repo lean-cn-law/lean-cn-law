@@ -130,6 +130,24 @@ def complete_received(common):
     trial.build(common, stock=True, label="national-received")
 
 
+def ordinary_seed(plan, work):
+    """Rebuild only from the exact pinned private checkout, never the seed."""
+    targets = list(ci.planned_warm_targets(work))
+    if targets != plan["warm_targets"]:
+        raise ValueError("different actual warm target plan")
+    print("National incompatible ABI; no project/package artifacts imported; ordinary local build",flush=True)
+    ci.prepare_regressions(work, targets)
+    trial.build(targets, stock=True, label="national-abi-local-warm")
+    closure = ci.query_module_import_closures(work, targets)
+    modules = set(targets).union(*(closure.values()))
+    tracked = set(trial.git("ls-files","-z","--","*.lean").decode().split("\0"))
+    project = sorted(m for m in modules if trial.valid_module_name(m)
+                     and trial.source_path_for_module(m).as_posix() in tracked)
+    if project != plan["groups"]["common"]:
+        raise ValueError("different actual local project closure")
+    trial.build(project, stock=True, label="national-abi-local-stock")
+
+
 def install_seed(plan, artifact, work):
     ident = full_identity()
     before = trial.ROOT
@@ -140,7 +158,15 @@ def install_seed(plan, artifact, work):
         trial.resolve_packages()
         with tempfile.TemporaryDirectory(prefix="national-receive-",dir=work/".lake") as path:
             stage = Path(path)
-            record = trial.read_packet(artifact,ident,"common",stage,plan_validator=validate_seed_plan)
+            def same_plan(received):
+                validate_seed_plan(received)
+                if received != plan:
+                    raise ValueError("seed and independent plan differ")
+            try:
+                record = trial.read_packet(artifact,ident,"common",stage,plan_validator=same_plan)
+            except trial.PartitionABIIncompatible:
+                ordinary_seed(plan, work)
+                return
             if record["plan"] != plan:
                 raise ValueError("seed and independent plan differ")
             trial.install_packages(stage,record)

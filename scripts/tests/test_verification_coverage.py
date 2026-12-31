@@ -727,16 +727,59 @@ class VerificationCoverageClassificationTests(unittest.TestCase):
         ):
             verify_coverage.verify_evidence_record(old_evidence, new_plan, expected_theorems)
 
+    def test_registered_compilation_tools_are_audited_unknown_tools_fail(self) -> None:
+        expected = {
+            "CnLawTools/Constitution.lean", "CnLawTools/HeaderCache/Detect.lean",
+            "CnLawTools/HeaderCache/LakeNative.lean", "CnLawTools/StaticBatch.lean",
+        }
+        for path in expected:
+            file = self.root / path
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_text("import Lean\ndef tool : Nat := 1\n", encoding="utf8")
+        _git(self.root, "add", ".")
+        _git(self.root, "commit", "-qm", "registered independent compiler tools")
+        plan = verify_coverage.classify_tree(verify_coverage.git_tree_snapshot("HEAD", self.root), self.root)
+        verify_coverage.assert_all_classified(plan)
+        for path in expected:
+            mod = verify_coverage.module_name_for_path(path)
+            self.assertEqual(plan.independent_norm_verify[mod], path)
+            self.assertEqual(plan.independent_layers[mod], "core")
+            self.assertNotIn(path, plan.exemptions)
+            self.assertEqual(plan.independent_blobs[mod], plan.snapshot.blobs[path])
+        unknown = self.root / "CnLawTools/Unknown.lean"
+        unknown.write_text("import Lean\ndef unknown : Nat := 1\n", encoding="utf8")
+        _git(self.root, "add", ".")
+        _git(self.root, "commit", "-qm", "unknown tool")
+        plan = verify_coverage.classify_tree(verify_coverage.git_tree_snapshot("HEAD", self.root), self.root)
+        with self.assertRaisesRegex(RuntimeError, "CnLawTools/Unknown.lean"):
+            verify_coverage.assert_all_classified(plan)
+
+    def test_source_aware_independent_batches_isolate_registered_native_main(self) -> None:
+        modules = ["CnLawNormVerify.ReviewDeclarations", "CnLawNormVerify.ReviewProofOrigins",
+                   "CnLawTools.HeaderCache.LakeNative", "CnLawTools.StaticBatch"]
+        for mod in modules:
+            path = self.root / Path(*mod.split(".")).with_suffix(".lean")
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("def main := pure ()\n" if not mod.endswith("StaticBatch")
+                            else "-- def main in comment\ndef other := 0\n", encoding="utf8")
+        batches = verify_coverage._independent_import_batches(modules, self.root)
+        self.assertEqual(batches, [["CnLawTools.StaticBatch"], *[[m] for m in sorted(modules[:-1])]])
+        self.assertEqual(sorted(m for batch in batches for m in batch), sorted(modules))
+
     def test_cli_inventory_requires_unique_theorems_across_batches(self) -> None:
         from unittest.mock import patch
 
         modules = ["CnLawNormVerify.ReviewDeclarations", "CnLawNormVerify.ReviewProofOrigins"]
+        for mod in modules:
+            path = self.root / Path(*mod.split(".")).with_suffix(".lean")
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("def main := pure ()\n", encoding="utf8")
         batches = [[{"module": mod, "name": "duplicate", "print_name": "duplicate"}] for mod in modules]
         with patch.object(verify_coverage, "_run_lake"), patch.object(
             verify_coverage, "_collect_inventory_batch", side_effect=batches
         ):
             with self.assertRaisesRegex(RuntimeError, "Duplicate theorem record"):
-                verify_coverage.collect_independent_theorems(modules)
+                verify_coverage.collect_independent_theorems(modules, self.root)
 
     def test_followup_triggers_cover_the_replay_protocol(self) -> None:
         import review_followup
