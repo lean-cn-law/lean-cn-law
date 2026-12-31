@@ -1,0 +1,21 @@
+## Criminal Law Art. 276-1: refusing to pay labor remuneration
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 276-1: evading payment of labor remuneration by transferring property or fleeing, or having the ability to pay but failing to pay, where the amount is relatively large and the offender still fails to pay after being ordered by the relevant government department: up to three years or criminal detention, and/or a fine; where serious consequences are caused: three to seven years and a fine. Where a unit commits the crime in the preceding paragraph: the unit shall be fined and directly responsible personnel punished under the preceding paragraph. Where a person commits the acts under the preceding two paragraphs, has not yet caused serious consequences, pays the labor remuneration before prosecution and bears corresponding compensation liability: may be given mitigated or exempted punishment.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.UnpaidLaborRemunerationCrime` · namespace `CnLaw.Semantics.CriminalUnpaidLaborRemuneration`. Distinct from the existing modules; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 276-1 para. 1 (elements) | (Evades/refuses payment by transfer or flight or has ability but fails to pay) ∧ amount relatively large ∧ still fails to pay after government order → elements established. | `art276_1_elements_iff`, `art276_1_elements_negated_iff`, `art276_1_elements_edges` |
+| Article 276-1 para. 1 (two penalty tiers) | Elements ∧ no serious consequences → up to three years or criminal detention, and/or fine; elements ∧ serious consequences → three to seven years and fine; the tiers are exclusive. | `art276_1_penalty_tiers_iff`, `art276_1_penalty_tiers_negated_iff`, `art276_1_penalty_tiers_exclusive`, `art276_1_penalty_tiers_edges` |
+| Article 276-1 para. 1 fixed-term bounds | Basic 6–36 months; aggravated 36–84 months. | `art276_1_basic_fixed_term_bounds_iff`, `art276_1_aggravated_fixed_term_bounds_iff`, plus `*_negated_iff`/`*_edges` |
+| Article 276-1 para. 2 (unit crime) | Unit commits para. 1 crime → unit fined and directly responsible personnel punished per para. 1. | `art276_1_unit_crime_iff`, `art276_1_unit_crime_negated_iff`, `art276_1_unit_crime_edges` |
+| Article 276-1 para. 3 (mitigation) | Acts under paras. 1–2 ∧ no serious consequences yet ∧ pays remuneration before prosecution ∧ bears corresponding compensation liability → may be given mitigated or exempted punishment. | `art276_1_mitigation_iff`, `art276_1_mitigation_negated_iff`, `art276_1_mitigation_edges` |
+
+**Outside this module.** The assessment of “amount relatively large”, “ordered by the relevant government department”, “serious consequences” and “directly responsible persons in charge”; criminal detention; sentencing discretion — all determined by external norms or facts.
+
+**Scope note.** The para. 1 elements are a three-way conjunction, the two penalty tiers are exclusive; fixed-term months follow Articles 45 and 99 (6–36, 36–84); para. 2 is unit crime; para. 3 mitigation is a four-way conjunction. Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.UnpaidLaborRemunerationCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw.Semantics.Criminal.GeneralProvisions.UnpaidLaborRemunerationCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第276条之一.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-unpaid-labor-remuneration.json`](../../../../data/semantic_coverage/criminal-unpaid-labor-remuneration.json).
