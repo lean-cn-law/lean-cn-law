@@ -1193,6 +1193,44 @@ private def scopedMarkersAt (e : Edition) : Option Bool := do
   return true
 #guard supportedEditions.all fun e => scopedMarkersAt e == some true
 
+-- Same historical founding event is cited, not a new factual date. The
+-- experience clause has its own action and argument; no embedded actor is inferred.
+private def historicalActionSourcesAt (e : Edition) : Option Bool := do
+  let db ← registry.toOption
+  let history ← (db.atEdition (bodyKey `paragraph5.sentence1) e).toOption
+  let experience ← (query history `paragraph5.sentence1.experienceStruggle).toOption
+  let object ← (query history `paragraph5.sentence1.experiencedStruggle).toOption
+  let scope ← experience.cursor.parent?
+  let [frame] ← scope.adverbialPredications.toOption | none
+  guard (frame.predicate.id == experience.id && frame.object.map Cursor.id == some object.id &&
+    frame.subject.isNone && experience.cursor.modality.isNone &&
+    experience.cursor.actionIdentity.toOption == some ⟨"cn.preamble.experienceRevolutionaryStruggle"⟩ &&
+    object.cursor.objectId.toOption == some ⟨"cn.preamble.revolutionaryStruggleAcrossForms"⟩ &&
+    object.cursor.spelling == "长期的艰难曲折的武装斗争和其他形式的斗争")
+  let later ← (db.atEdition (bodyKey `paragraph6.sentence1) e).toOption
+  let founded ← (query later `paragraph6.sentence1.foundingReference).toOption
+  let origin ← (history.term `paragraph5.sentence1.foundingEventTerm).toOption
+  let actual ← (founded.cursor.resolve `preamble.paragraph5.sentence1.foundingEventTerm).toOption
+  guard (founded.cursor.spelling == "成立" && origin.origin.spelling == "建立" &&
+    actual.targetKey == bodyKey `paragraph5.sentence1 && actual.origin.id == origin.origin.id &&
+    actual.target.edition == e && founded.cursor.actionIdentity.toOption == some ⟨"cn.preamble.establishPRC"⟩ &&
+    founded.cursor.modality.isNone)
+  let old ← (query later `paragraph6.sentence1.newDemocracy).toOption
+  let modernConcept ← (query later `paragraph6.sentence1.ideology).toOption
+  let a ← old.cursor.parent?
+  let b ← modernConcept.cursor.parent?
+  let (fromMarker,_) ← a.adposition .obl
+  let (toMarker,_) ← b.adposition .obl
+  guard (old.cursor.objectId.toOption == some ⟨"cn.constitution.newDemocracy"⟩ &&
+    old.cursor.objectId.toOption != modernConcept.cursor.objectId.toOption &&
+    fromMarker.binding.bind (·.meaning) == some (.participantRole .source) &&
+    toMarker.binding.bind (·.meaning) == some (.participantRole .goal))
+  let missing ← (registryFor [Paragraph06.preamble]).toOption
+  let absent ← (missing.atEdition (bodyKey `paragraph6.sentence1) e).toOption
+  let noOrigin ← (query absent `paragraph6.sentence1.foundingReference).toOption
+  return noOrigin.cursor.actionIdentity.toOption.isNone
+#guard supportedEditions.all fun e => historicalActionSourcesAt e == some true
+
 -- A source-bound extremal assertion has no implicit numerical ranking.
 -- The age-of-history cohort is not a claim of a unique oldest state,
 -- nor a proof of a concrete state's membership. The legal effect clause

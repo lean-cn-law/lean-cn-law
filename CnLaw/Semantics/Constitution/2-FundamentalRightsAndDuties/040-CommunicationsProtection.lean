@@ -143,7 +143,7 @@ formalized_article article40
           | NOUN "理由" =>
               model reasons : ObjectId := ⟨"cn.constitution.art40.otherReasons"⟩ =>
                 { explanation := "一般理由不能扩大本句列出的例外。" }
-      | VERB "侵犯" as infringement, { explanation := "侵犯任一项权利即满足本句行为范围。" }
+      | VERB "侵犯" => model infringement : ObjectId := ⟨"cn.constitution.art40.infringeCommunicationRights"⟩ => { explanation := "侵犯任一项权利即满足本句行为范围。" }
       | NOUN .obj
         | NOUN .adjunction .nmod condition citizen
           | NOUN "公民" =>
@@ -614,4 +614,13 @@ private def observed40 (k : CommunicationKey Nat) (act : FactStatus) := (show Op
             return geo.text p) == some
           ["因国家安全或者追查刑事犯罪的需要","由公安机关或者检察机关","依照法律规定的程序"]
   else true)).isSome
+-- Infringing a protected right and lawful inspection are not the same act.
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
+  let db ← (HistoricalCorpus.registryFor inputs40).toOption
+  let s ← (db.atEdition (article40.key `noCommunicationInterference) e).toOption
+  let a ← (query s `noCommunicationInterference.infringement).toOption
+  let frame ← (a.cursor.predicateContentFor none).toOption
+  return a.cursor.actionIdentity.toOption == some ⟨"cn.constitution.art40.infringeCommunicationRights"⟩ &&
+    a.cursor.actionIdentity.toOption != some inspection &&
+    frame.predicate.id == a.id && frame.modal.any (·.modality == some .prohibition)).getD false
 CNLAW-END-TESTS -/

@@ -112,7 +112,7 @@ formalized_article article111
     | VERB .conj model securityKind : NKind := .procedure
       | VERB "协助" => model assist : ObjectId := ⟨"cn.constitution.art111.assist"⟩ => { explanation := "协助并非取得公安职权。" }
       | VERB .xcomp
-        | VERB "维护"
+        | VERB "维护" => model maintainSecurity : ObjectId := ⟨"cn.constitution.art120.maintainOrder"⟩
         | NOUN "社会治安" .obj => model publicSecurity := CnLaw.Semantics.Constitution.PublicOrder.maintainPublicOrder.publicSecurity
     | PUNCT "，"
     | VERB .conj model communicationKind : NKind := .procedure
@@ -190,4 +190,17 @@ private def additive111 (e : Edition) : Option Bool := do
     !link.left.isEmpty && link.left.all (fun c => c.node.stop ≤ branch.node.first) &&
     branch.node.row.grammar.dependency == some .conj && marker.cursor.modality.isNone
 #guard supportedEditions.all fun e => additive111 e == some true
+-- The controlled action has its own source and is not the controlling duty.
+private def maintainedAction111 (e : Edition) : Option Bool := do
+  let db ← (registryFor [article111]).toOption
+  let s ← (db.atEdition (article111.key `committeeWork) e).toOption
+  let assist ← (query s `committeeWork.assist).toOption
+  let maintain ← (query s `committeeWork.maintainSecurity).toOption
+  let target ← (query s `committeeWork.publicSecurity).toOption
+  let [localEvent] ← (assist.cursor.embeddedComplement .xcomp).toOption | none
+  return localEvent.predicate.id == maintain.id && localEvent.object.map Cursor.id == some target.id &&
+    maintain.cursor.actionIdentity.toOption == some ⟨"cn.constitution.art120.maintainOrder"⟩ &&
+    maintain.cursor.actionIdentity.toOption != assist.cursor.actionIdentity.toOption &&
+    maintain.cursor.modality.isNone
+#guard supportedEditions.all fun e => maintainedAction111 e == some true
 CNLAW-END-TESTS -/

@@ -38,7 +38,7 @@ formalized_article article113
     | NOUN .nsubj
       | ADJ "其他" .amod
       | S .adjunction .acl
-        | VERB "居住"
+        | VERB "居住" => model reside : ObjectId := ⟨"cn.action.reside"⟩
         | ADP "在本行政区域内" .obl
         | PART "的"
       | NOUN "民族" => model otherEthnic : ObjectId := ⟨"cn.constitution.art113.otherEthnicGroup"⟩ => { explanation := "本区域其他居住民族，定员须实际核实。" }
@@ -143,4 +143,20 @@ private def officeExistence113 (e : Edition) : Option Bool := do
   let possess ← (query other `representation.representation).toOption
   return possess.cursor.existentialComplement.toOption.isNone
 #guard supportedEditions.all fun e => officeExistence113 e == some true
+-- Residence is a local qualifier of the community, not a verified
+-- holder/representative or an independent legal entitlement.
+private def residenceSource113 (e : Edition) : Option Bool := do
+  let db ← (registryFor [article113]).toOption
+  let s ← (db.atEdition (article113.key `representation) e).toOption
+  let residence ← (query s `representation.reside).toOption
+  let community ← (query s `representation.otherEthnic).toOption
+  let scope ← residence.cursor.parent?
+  let noun ← scope.parent?
+  return scope.node.row.grammar.dependency == some .acl &&
+    (noun.children.getD []).any (·.id == community.id) &&
+    (scope.children.getD []).any (fun c => c.spelling == "在本行政区域内" &&
+      c.node.row.grammar.dependency == some .obl) &&
+    residence.cursor.actionIdentity.toOption == some ⟨"cn.action.reside"⟩ &&
+    residence.cursor.modality.isNone && residence.id != community.id
+#guard supportedEditions.all fun e => residenceSource113 e == some true
 CNLAW-END-TESTS -/

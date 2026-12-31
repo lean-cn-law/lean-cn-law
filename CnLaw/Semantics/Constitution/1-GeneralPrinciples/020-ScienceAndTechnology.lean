@@ -60,7 +60,7 @@ formalized_article article20
                 { explanation := "科学和技术皆限定知识，不等同于成果奖励。" }
       | PUNCT "，"
       | VERB .conj
-        | VERB "奖励" as awardPolicy,
+        | VERB "奖励" => model awardPolicy : ObjectId := ⟨"cn.constitution.art20.rewardScientificAchievements"⟩ =>
                 { explanation := "本句规定国家奖励职责，不直接决定个案授奖或奖项金额。" }
         | NOUN .obj
           , { description := "两类奖励对象并列：科学研究成果、技术发明创造；未确定属于其中一类时保留未知。" }
@@ -279,5 +279,15 @@ private def resultOn (corroborated : ObjectId) (researchStatus : FactStatus) :=
     parts.contains ["自然科学和社会科学", "事业"] && parts.contains ["科学和技术", "知识"] &&
     parts.contains ["科学研究", "成果"] && parts.contains ["技术", "发明创造"]
 )).isSome
+-- The actual reward action is distinct from the other two duties.
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
+  let db ← registry20
+  let s ← (db.atEdition (article20.key `scienceAndTechnology) e).toOption
+  let reward ← loc s `scienceAndTechnology.awardPolicy
+  let development ← loc s `scienceAndTechnology.developScience
+  let frame ← reward.predication.toOption
+  return frame.predicate.id == reward.id && frame.modality == some .duty &&
+    reward.actionIdentity.toOption == some ⟨"cn.constitution.art20.rewardScientificAchievements"⟩ &&
+    reward.actionIdentity.toOption != development.actionIdentity.toOption).getD false
 end CheckSelected20
 CNLAW-END-TESTS -/

@@ -11,7 +11,7 @@ formalized_article preamble
   | S paragraph6.sentence1 source "6[1]"
     | S .adjunction .advcl
       | PROPN "中华人民共和国" .nsubj => use_term preamble.paragraph5.sentence1.prcTerm as polity
-      | VERB "成立"
+      | VERB "成立" => use_term preamble.paragraph5.sentence1.foundingEventTerm as foundingReference
       | PART "以后" .mark => model afterReference : Tense.Connective.Relation := .after
     | PUNCT "，"
     | NOUN "我国社会" .nsubj => model prcSociety : ObjectId := ⟨"cn.preamble.prcSociety"⟩
@@ -23,7 +23,8 @@ formalized_article preamble
         | NOUN .obj model transition : ObjectId := ⟨"cn.preamble.newDemocraticSocialistTransition"⟩
           | ADP .adjunction .nmod
             | ADP "由" => model originRole : ArgumentStructure.ThetaRole := .source
-            | NOUN "新民主主义" .obl
+            | NOUN "新民主主义" .obl export_term newDemocracyTerm =>
+                model newDemocracy : ObjectId := ⟨"cn.constitution.newDemocracy"⟩
           | ADP .adjunction .nmod
             | ADP "到" => model targetRole : ArgumentStructure.ThetaRole := .goal
             | NOUN "社会主义" .obl export_term socialismTerm => model ideology : ObjectId := ⟨"cn.constitution.socialism"⟩

@@ -26,9 +26,10 @@ formalized_article preamble
     | PUNCT "，"
     | S .adjunction .advcl
       | SCONJ "在" .mark
-      | VERB "经历"
+      | VERB "经历" => model experienceStruggle : ObjectId := ⟨"cn.preamble.experienceRevolutionaryStruggle"⟩
       | PART "了" .aux => model historicalExperienceViewpoint : Aspect.ViewpointType := .perfective
-      | NOUN "长期的艰难曲折的武装斗争和其他形式的斗争" .obj
+      | NOUN "长期的艰难曲折的武装斗争和其他形式的斗争" .obj =>
+          model experiencedStruggle : ObjectId := ⟨"cn.preamble.revolutionaryStruggleAcrossForms"⟩
       | PART "以后" .mark => model afterExperience : Tense.Connective.Relation := .after
     | PUNCT "，"
     | VERB
@@ -44,7 +45,7 @@ formalized_article preamble
         | NOUN "新民主主义革命的伟大胜利" .obj => model victory : ObjectId := ⟨"cn.preamble.newDemocraticVictory"⟩
       | PUNCT "，"
       | VERB .conj
-        | VERB "建立" => model establishPRC : ObjectId := ⟨"cn.preamble.establishPRC"⟩
+        | VERB "建立" export_term foundingEventTerm => model establishPRC : ObjectId := ⟨"cn.preamble.establishPRC"⟩
         | PART "了" .aux => model perfective3 : Aspect.ViewpointType := .perfective
         | PROPN "中华人民共和国" .obj export_term prcTerm => model state : ObjectId := ⟨"cn-prc"⟩
     | PUNCT "。"
