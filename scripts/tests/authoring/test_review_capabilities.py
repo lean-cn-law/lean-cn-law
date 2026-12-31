@@ -83,6 +83,16 @@ class ReviewCapabilities(unittest.TestCase):
                 self.assertIsNone(declared_meaning_text({tag: {"value": "unknown"}}, tag, lang))
                 self.assertIsNone(declared_meaning_text({tag: {"value": values[0]}}, "orientation", lang))
 
+    def test_extremal_operators_are_distinct_source_descriptions(self):
+        values = ("upperExtremum", "lowerExtremum", "comparisonDomain", "comparisonScale",
+                  "cohortMember", "partitivePortion")
+        for lang in ("zh", "en", "fr"):
+            rendered = [declared_meaning_text({"operation": {"value": value}}, "operation", lang)
+                        for value in values]
+            self.assertTrue(all(rendered))
+            self.assertEqual(len(set(rendered)), len(values))
+            self.assertIsNone(declared_meaning_text({"operation": {"value": values[0]}}, "quantity", lang))
+
     def test_all_actual_codec_meanings_not_reclassified(self):
         # Structural type tags, not any legal truth judgments.
         for lang in ("zh","en","fr"):

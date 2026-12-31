@@ -1,4 +1,5 @@
 -- @audit-tag preamble-sources
+import CnLaw.Kernel.Syntax.Tree.Comparison
 import CnLaw.Kernel.Syntax.Tree.Predication
 import CnLaw.Kernel.Syntax.Tree.DirectExport
 import CnLaw.Kernel.Syntax.Compiler.StaticRoster
@@ -1191,5 +1192,64 @@ private def scopedMarkersAt (e : Edition) : Option Bool := do
     (group.children.getD []).any (fun c => c.spelling == "和"))
   return true
 #guard supportedEditions.all fun e => scopedMarkersAt e == some true
+
+-- A source-bound extremal assertion has no implicit numerical ranking.
+-- The age-of-history cohort is not a claim of a unique oldest state,
+-- nor a proof of a concrete state's membership. The legal effect clause
+-- has an actual scale but no explicit comparison roster.
+private def extremalSourcesAt (e : Edition) : Option Bool := do
+  let db ← registry.toOption
+  let history ← (db.atEdition (bodyKey `paragraph1.sentence1) e).toOption
+  let high ← (query history `paragraph1.sentence1.extremalDegree).toOption
+  let scale ← (query history `paragraph1.sentence1.comparisonScale).toOption
+  let domain ← (query history `paragraph1.sentence1.comparisonDomain).toOption
+  let quality ← (query history `paragraph1.sentence1.durationQuality).toOption
+  let choice ← (query history `paragraph1.sentence1.cohortMembership).toOption
+  let classHead ← (query history `paragraph1.sentence1.stateType).toOption
+  let read ← high.cursor.extremalSource.toOption
+  let some cohort := read.cohort | none
+  guard (read.marker.id == high.id && read.direction == .upperExtremum &&
+    read.head.id == classHead.id && read.scale.id == scale.id &&
+    read.degreePredicate.id == quality.id && read.comparisonDomain.map Cursor.id == some domain.id &&
+    cohort.marker.id == choice.id && cohort.kind == .cohortMember && cohort.whole.isNone &&
+    cohort.head.id == classHead.id && cohort.scope.id == read.nominal.id &&
+    scale.cursor.spelling == "历史" && domain.cursor.spelling == "世界上" &&
+    high.cursor.spelling == "最" && quality.cursor.spelling == "悠久" && choice.cursor.spelling == "之一" &&
+    classHead.cursor.objectReference.toOption == some (.organizationType ⟨"state"⟩))
+  guard (scale.cursor.extremalSource.toOption.isNone && choice.cursor.extremalSource.toOption.isNone &&
+    high.cursor.partitiveSource.toOption.isNone)
+  let state ← (db.atEdition (bodyKey `constitutionStatus) e).toOption
+  let highest ← (query state `constitutionStatus.legalExtremum).toOption
+  let effect ← (query state `constitutionStatus.legalEffect).toOption
+  let legal ← highest.cursor.extremalSource.toOption
+  guard (legal.marker.id == highest.id && legal.head.id == effect.id && legal.scale.id == effect.id &&
+    legal.degreePredicate.id == highest.id && highest.cursor.spelling == "最高" &&
+    legal.comparisonDomain.isNone && legal.cohort.isNone && legal.direction == .upperExtremum &&
+    highest.cursor.modality.isNone && effect.cursor.extremalSource.toOption.isNone)
+  let territory ← (db.atEdition (bodyKey `paragraph9.sentence1) e).toOption
+  let portion ← (query territory `paragraph9.sentence1.portionSelection).toOption
+  let part ← (query territory `paragraph9.sentence1.part).toOption
+  let whole ← (query territory `paragraph9.sentence1.territory).toOption
+  let relation ← portion.cursor.partitiveSource.toOption
+  return relation.marker.id == portion.id && relation.kind == .partitivePortion &&
+    relation.head.id == part.id && relation.whole.map Cursor.id == some whole.id &&
+    portion.cursor.extremalSource.toOption.isNone && whole.cursor.partitiveSource.toOption.isNone
+#guard supportedEditions.all fun e => extremalSourcesAt e == some true
+
+-- Independent mathematical controls, not findings of historical or legal
+-- superiority. Tied extremal candidates need not be rejected, incomplete
+-- evidence stays open, and an actual strictly better member defeats it.
+open CnLaw.Organization in
+#guard observeExtremal .established [1,2] true (fun _ => .established)
+  (fun _ => .established) == .established
+open CnLaw.Organization in
+#guard observeExtremal .established [1,2] false (fun _ => .established)
+  (fun _ => .established) == .undetermined
+open CnLaw.Organization in
+#guard observeExtremal .established [1,2] false (fun _ => .established)
+  (fun i => if i == 2 then .negated else .established) == .negated
+open CnLaw.Organization in
+#guard observeExtremal .undetermined ([] : List Nat) false (fun _ => .undetermined)
+  (fun _ => .undetermined) == .undetermined
 
 end CheckPreamble

@@ -52,7 +52,7 @@ formalized_article preamble
         | VERB
           | VERB "具有" => model possessLegalEffect : ObjectId := ⟨"cn.preamble.possessConstitutionalLegalEffect"⟩
           | NOUN .obj
-            | ADJ "最高" .amod
+            | ADJ "最高" .amod => model legalExtremum : SourceOperation := .upperExtremum
             | PART "的" .case
             | NOUN "法律效力" => model legalEffect : ObjectId := ⟨"cn.preamble.constitutionalLegalEffect"⟩
     | PUNCT "。"

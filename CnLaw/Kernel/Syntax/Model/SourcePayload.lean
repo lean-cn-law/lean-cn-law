@@ -52,7 +52,20 @@ inductive SourceOperation where
   | conjunction | disjunction | negation | booleanComplement
   | attribution (arity : Option Nat := none)
   | inProvision | sameObject | exactOfficeHolders
+  -- Extremal order is not a numerical threshold or a unique winner.
+  | upperExtremum | lowerExtremum | comparisonDomain | comparisonScale
+  -- A member of a cohort is not a proportional portion of a whole.
+  | cohortMember | partitivePortion
   deriving DecidableEq, BEq
+
+def SourceOperation.isExtremum : SourceOperation → Bool
+  | .upperExtremum | .lowerExtremum => true
+  | _ => false
+
+def SourceOperation.isDegreeRole : SourceOperation → Bool
+  | .upperExtremum | .lowerExtremum | .comparisonDomain | .comparisonScale => true
+  | .cohortMember | .partitivePortion => true
+  | _ => false
 
 /-- A lexical description of progression, duration, extent, rate,
 qualitative manner, focus or nominal characterization. These distinctions are explicitly interpreted at the source. They do
@@ -124,6 +137,12 @@ def SourceAtomicMeaning.isAspect : SourceAtomicMeaning → Bool
 
 def SourceAtomicMeaning.isLexicalModifier : SourceAtomicMeaning → Bool
   | .lexicalModifier _ => true
+  | _ => false
+
+/-- A long-duration quality can also be the actual lexical adjectival
+predicate, rather than an event modifier. This does not establish time. -/
+def SourceAtomicMeaning.isPredicativeDurationQuality : SourceAtomicMeaning → Bool
+  | .lexicalModifier .extendedDuration => true
   | _ => false
 
 def SourceAtomicMeaning.isNominalLexicalModifier : SourceAtomicMeaning → Bool

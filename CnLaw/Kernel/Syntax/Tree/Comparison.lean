@@ -152,4 +152,136 @@ def ScopedComparisonDemand.assess [DecidableEq T] (c : ScopedComparisonDemand T)
   let included := if c.excluded then FactStatus.negated else (c.inclusion.map (·.read facts)).getD .established
   (force.and ((c.membership.read facts).and included),c.observation.read facts)
 
+/-- One actual partitive marker owns a nominal scope. A contextual
+cohort and a portion of a whole are different relations. No fraction,
+membership, or exclusion is inferred from the marker. -/
+structure PartitiveSource (s : Selected db key) where
+  private mk ::
+  marker : Cursor s
+  scope : Cursor s
+  head : Cursor s
+  kind : SourceOperation
+  whole : Option (Cursor s)
+
+private def sourceOperationIs (value : SourceAtomicMeaning) (op : SourceOperation) : Bool :=
+  value == .operation op
+
+private def Cursor.degreeOperation (c : Cursor s) : Except Failure SourceOperation := do
+  unless c.node.children.isEmpty && !c.node.row.grammar.adjunction do throw .wrongSource
+  let value ← c.operation
+  unless value.isDegreeRole do throw .wrongSource
+  return value
+
+def Cursor.partitiveSource (marker : Cursor s) : Except Failure (PartitiveSource s) := do
+  let kind ← marker.degreeOperation
+  let g := marker.node.row.grammar
+  let some scope := marker.parent? | throw .wrongSource
+  unless [.lex .NOUN,.lex .PROPN,.lex .PRON].contains scope.node.row.grammar.category do throw .wrongSource
+  let [member] ← scope.nominalSelections | throw .conflict
+  unless !member.collective && member.shared.isEmpty do throw .wrongSource
+  let some children := scope.children | throw .invalidTree
+  let whole ← match kind with
+    | .cohortMember => do
+      unless g.category == .lex .PART && g.dependency == some .case do throw .wrongSource
+      let [(actual,_)] ← Cursor.roleMeaningsIn children .case (fun m => sourceOperationIs m kind)
+        | throw .conflict
+      unless actual.id == marker.id do throw .wrongSource
+      pure none
+    | .partitivePortion => do
+      unless g.category == .lex .DET && g.dependency == some .det do throw .wrongSource
+      let [(actual,_)] ← Cursor.roleMeaningsIn children .det (fun m => sourceOperationIs m kind)
+        | throw .conflict
+      unless actual.id == marker.id do throw .wrongSource
+      let [owner] := member.dependents | throw .conflict
+      unless owner.node.row.grammar.dependency == some .nmod do throw .wrongSource
+      let head ← owner.nominalHead
+      pure (some head)
+    | _ => throw .wrongSource
+  return ⟨marker,scope,member.head,kind,whole⟩
+
+/-- An extremal lexical assertion over an actual scale. The comparison
+domain may be unexpressed; the source may instead select a contextual
+cohort rather than one unique maximal entity. Neither situation supplies
+a complete comparison roster or a numerical threshold. -/
+structure ExtremalSource (s : Selected db key) where
+  private mk ::
+  marker : Cursor s
+  nominal : Cursor s
+  head : Cursor s
+  degreePredicate : Cursor s
+  scale : Cursor s
+  direction : SourceOperation
+  comparisonDomain : Option (Cursor s)
+  cohort : Option (PartitiveSource s)
+
+private def extremalMeaning : SourceAtomicMeaning → Bool
+  | .operation op => op.isExtremum
+  | _ => false
+
+/-- Read a fused nominal adjective or an actual adjectival relative.
+The latter's explicitly typed scale and domain remain local to the
+relative; an unrelated oblique is not the comparison class. The existing
+nominal selection and embedded predicate projection are authoritative. -/
+def Cursor.extremalSource (marker : Cursor s) : Except Failure (ExtremalSource s) := do
+  let direction ← marker.degreeOperation
+  unless direction.isExtremum do throw .wrongSource
+  let g := marker.node.row.grammar
+  let some host := marker.parent? | throw .wrongSource
+  let some children := host.children | throw .invalidTree
+  let (nominal,predicate,scale,domain) ←
+    if g.category == .lex .ADJ && g.dependency == some .amod then do
+      let [(actual,_)] ← Cursor.roleMeaningsIn children .amod extremalMeaning | throw .conflict
+      unless actual.id == marker.id do throw .wrongSource
+      let scale ← host.nominalHead
+      pure (host,marker,scale,(none : Option (Cursor s)))
+    else do
+      unless g.category == .lex .ADV && g.dependency == some .advmod do throw .wrongSource
+      let [(actual,_)] ← Cursor.roleMeaningsIn children .advmod extremalMeaning | throw .conflict
+      unless actual.id == marker.id do throw .wrongSource
+      let [relative] ← host.relativePredications | throw .conflict
+      let some scale := relative.subject | throw .missingField
+      let [domain] := relative.obliques | throw .missingField
+      unless relative.predicate.node.row.grammar.category == .lex .ADJ &&
+        relative.object.isNone && (← scale.degreeOperation) == .comparisonScale &&
+        (← domain.degreeOperation) == .comparisonDomain do throw .wrongSource
+      let quality ← relative.predicate.semanticMeaning (fun meaning =>
+        if meaning.isPredicativeDurationQuality then some meaning else none)
+      unless quality.isPredicativeDurationQuality do throw .wrongSource
+      let some nominal := host.parent? | throw .wrongSource
+      pure (nominal,relative.predicate,scale,some domain)
+  unless [.lex .NOUN,.lex .PROPN,.lex .PRON].contains nominal.node.row.grammar.category do throw .wrongSource
+  let [member] ← nominal.nominalSelections | throw .conflict
+  unless !member.collective && member.shared.isEmpty &&
+    member.dependents.any (fun attachment => attachment.id == (if domain.isSome then host.id else marker.id)) do
+    throw .wrongSource
+  let some parts := nominal.children | throw .invalidTree
+  let cohortMarkers ← Cursor.roleMeaningsIn parts .case (fun m => sourceOperationIs m .cohortMember)
+  let cohort ← match cohortMarkers with
+    | [] => pure none
+    | [(actual,_)] => some <$> actual.partitiveSource
+    | _ => throw .conflict
+  return ⟨marker,nominal,member.head,predicate,scale,direction,domain,cohort⟩
+
+/-- Mathematical three-valued observation of a non-strict extreme using
+the existing quantifier. The caller supplies membership and the actual
+ordered comparison (no strictly better candidate), not a numerical
+measure. This is not a certified source judgment or a contextual cohort
+selector: the official evidence layer must separately bind a comparison
+class, applicable time and all observations to the selected assertion. -/
+def observeExtremal {α : Type} (candidateMembership : FactStatus)
+    (candidates : List α) (complete : Bool)
+    (membership noStrictlyBetter : α → FactStatus) : FactStatus :=
+  candidateMembership.and
+    (CnLaw.LegalModel.ScopeQuantifier.universal.observe candidates complete membership noStrictlyBetter)
+
+theorem observeExtremal_incomplete {α : Type} (candidateMembership : FactStatus)
+    (candidates : List α) (membership noStrictlyBetter : α → FactStatus) :
+    observeExtremal candidateMembership candidates false membership noStrictlyBetter ≠ .established := by
+  intro h
+  change candidateMembership.and
+    (CnLaw.LegalModel.ScopeQuantifier.universal.observe candidates false membership noStrictlyBetter) =
+    .established at h
+  exact CnLaw.LegalModel.ScopeQuantifier.observe_incomplete_universal candidates membership noStrictlyBetter
+    ((FactStatus.and_eq_established_iff _ _).mp h).2
+
 end CnLaw.Syntax.Static

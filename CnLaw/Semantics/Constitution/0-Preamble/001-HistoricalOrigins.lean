@@ -13,13 +13,13 @@ formalized_article preamble
     | AUX "是" .cop
     | NOUN
       | S .adjunction .acl
-        | NOUN "世界上" .obl
-        | NOUN "历史" .nsubj
-        | ADV "最" .advmod
-        | ADJ "悠久"
+        | NOUN "世界上" .obl => model comparisonDomain : SourceOperation := .comparisonDomain
+        | NOUN "历史" .nsubj => model comparisonScale : SourceOperation := .comparisonScale
+        | ADV "最" .advmod => model extremalDegree : SourceOperation := .upperExtremum
+        | ADJ "悠久" => model durationQuality : LexicalModifier := .extendedDuration
         | PART "的" .case
       | NOUN "国家" export_term stateTerm => model stateType : ObjectRef := (.organizationType ⟨"state"⟩)
-      | PART "之一"
+      | PART "之一" .case => model cohortMembership : SourceOperation := .cohortMember
     | PUNCT "。"
 
   | S paragraph1.sentence2 source "1[2]"

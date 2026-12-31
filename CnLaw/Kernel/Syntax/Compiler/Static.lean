@@ -431,10 +431,30 @@ private def row (tag : Ident) (marks : Array Ident) (shape : Shape) (f : Fields)
   unless lexicalModifiers.isEmpty do
     let .token _ := shape | bad tag "lexical modifier requires an actual lexical occurrence"
     let nominal := lexicalModifiers.any fun payload => payload.meaning.any SourceAtomicMeaning.isNominalLexicalModifier
+    let quality := lexicalModifiers.any fun payload => payload.meaning.any SourceAtomicMeaning.isPredicativeDurationQuality
     let correct := if nominal then pos == .lex .ADJ && relation == some .amod
-      else pos == .lex .ADV && relation == some .advmod
+      else (pos == .lex .ADV && relation == some .advmod) ||
+        (quality && pos == .lex .ADJ && relation.isNone)
     unless lexicalModifiers.size == 1 && aspects.isEmpty && !attachment && correct do
       bad tag "invalid lexical modifier role"
+  let degreeRoles := f.values.filterMap fun payload => match payload.meaning with
+    | some (.operation value) => if value.isDegreeRole then some value else none
+    | _ => none
+  unless degreeRoles.isEmpty do
+    let .token _ := shape | bad tag "degree role requires an actual lexical occurrence"
+    let #[degree] := degreeRoles | bad tag "competing degree roles"
+    let correct := match degree with
+      | .upperExtremum | .lowerExtremum =>
+          (pos == .lex .ADV && relation == some .advmod) ||
+          (pos == .lex .ADJ && relation == some .amod)
+      | .comparisonDomain =>
+          [.lex .NOUN,.lex .PROPN,.lex .PRON].contains pos && relation == some .obl
+      | .comparisonScale =>
+          [.lex .NOUN,.lex .PROPN].contains pos && relation == some .nsubj
+      | .cohortMember => pos == .lex .PART && relation == some .case
+      | .partitivePortion => pos == .lex .DET && relation == some .det
+      | _ => false
+    unless !attachment && correct do bad tag "invalid degree source role"
   let eventTimes := f.values.filter fun payload => payload.meaning.any SourceAtomicMeaning.isEventTimeRelation
   unless eventTimes.isEmpty do
     let .token _ := shape | bad tag "relative event time requires an actual lexical connective"

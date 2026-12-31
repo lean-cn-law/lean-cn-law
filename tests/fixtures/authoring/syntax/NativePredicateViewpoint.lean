@@ -1,6 +1,7 @@
 import CnLaw.Kernel.Syntax.Article
 import CnLaw.Kernel.Syntax.Source.EditionRegistry
 import CnLaw.Kernel.Syntax.Tree.Predication
+import CnLaw.Kernel.Syntax.Tree.Comparison
 import CnLaw.Kernel.Syntax.Artifact.Codec
 
 /-! Synthetic source-pinned linguistic viewpoint, not real legal facts. -/
@@ -224,6 +225,29 @@ formalized_article fixture retained_from .enacted2020 where
         | ADV "also" .advmod => model addition : LexicalModifier := .additiveFocus
         | VERB "expects" => model second : ObjectId := ⟨"second"⟩
 
+  | S degreeWrongHost source 1 "28"
+    | NOUN "A" .nsubj
+    | VERB
+      | ADJ "highest" .amod => model degree : SourceOperation := .upperExtremum
+      | VERB "acts" => model act : ObjectId := ⟨"act"⟩
+      | NOUN "B" .obj
+
+  | S degreeCompeting source 1 "29"
+    | NOUN "A" .nsubj
+    | VERB
+      | VERB "acts" => model act : ObjectId := ⟨"act"⟩
+      | NOUN .obj
+        | ADJ "highest" .amod => model topDegree : SourceOperation := .upperExtremum
+        | ADJ "lowest" .amod => model lowDegree : SourceOperation := .lowerExtremum
+        | NOUN "B"
+
+  | S portionWrongHost source 1 "30"
+    | NOUN "A" .nsubj
+    | VERB
+      | DET "one" .det => model part : SourceOperation := .partitivePortion
+      | VERB "acts" => model act : ObjectId := ⟨"act"⟩
+      | NOUN "B" .obj
+
 private def checks : Option Bool := do
   let printed := [(fixture.key `first,"1","AdoesdoneB"),(fixture.key `second,"2","AwilldoesB"),
     (fixture.key `third,"3","AongoingmustdoesB"),(fixture.key `fourth,"4","ApriorgradualdoesB"),
@@ -247,7 +271,10 @@ private def checks : Option Bool := do
     (fixture.key `linkCompeting,"24","actsthereforeleadsbutresults"),
     (fixture.key `nominalFocus,"25","AmainlyisB"),
     (fixture.key `nominalQuality,"26","broadgroupdoesB"),
-    (fixture.key `propositionScope,"27","Astillnotcompletedandalsoexpects")]
+    (fixture.key `propositionScope,"27","Astillnotcompletedandalsoexpects"),
+    (fixture.key `degreeWrongHost,"28","AhighestactsB"),
+    (fixture.key `degreeCompeting,"29","AactshighestlowestB"),
+    (fixture.key `portionWrongHost,"30","AoneactsB")]
   let pin := fun key e => do
     let (_,paragraph,text) ← printed.find? fun row => row.1 == key
     let stamp ← editionFamily.reference? e
@@ -391,6 +418,14 @@ private def checks : Option Bool := do
     (g.roleMeanings .advmod (· == .operation .negation)).toOption.any List.isEmpty &&
     f.aspects.toOption.any List.isEmpty && g.aspects.toOption.any List.isEmpty &&
     f.modal.isNone && g.modal.isNone)
+  for (owner,field) in [(`degreeWrongHost,`degree),(`degreeCompeting,`topDegree),
+      (`degreeCompeting,`lowDegree)] do
+    let selected ← (db.atEdition (fixture.key owner) .enacted2020).toOption
+    let marker ← (query selected (owner ++ field)).toOption
+    guard marker.cursor.extremalSource.toOption.isNone
+  let selected ← (db.atEdition (fixture.key `portionWrongHost) .enacted2020).toOption
+  let marker ← (query selected `portionWrongHost.part).toOption
+  guard marker.cursor.partitiveSource.toOption.isNone
   return true
 #guard checks == some true
 
@@ -425,6 +460,18 @@ formalized_article wrongPredicateAsQuality retained_from .enacted2020 where
     | NOUN .nsubj
       | ADJ "gradual" .amod => model marker : LexicalModifier := .gradualChange
       | NOUN "group"
+
+/-- invalid degree source role -/
+#guard_msgs (error, substring := true) in
+formalized_article wrongExtremumRole retained_from .enacted2020 where
+  | S passage source 1 "1"
+    | NOUN "highest" .obj => model marker : SourceOperation := .upperExtremum
+
+/-- invalid degree source role -/
+#guard_msgs (error, substring := true) in
+formalized_article wrongPartitiveRole retained_from .enacted2020 where
+  | S passage source 1 "1"
+    | ADV "one of" .advmod => model marker : SourceOperation := .cohortMember
 
 /-- invalid relative event time marker role -/
 #guard_msgs (error, substring := true) in

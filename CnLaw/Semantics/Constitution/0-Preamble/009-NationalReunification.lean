@@ -19,7 +19,7 @@ formalized_article preamble
           | ADJ "神圣" .amod => model sacredCharacter : LexicalModifier := .sacredCharacter
           | NOUN "领土" => model territory : ObjectId := ⟨"cn.preamble.prcTerritory"⟩
         | PART "的" .case
-      | DET "一" .det
+      | DET "一" .det => model portionSelection : SourceOperation := .partitivePortion
       | NOUN "部分" => model part : ObjectId := ⟨"cn.preamble.territorialPart"⟩
     | PUNCT "。"
 
