@@ -104,8 +104,8 @@ def regressions (binding : Binding E)
     !check (edit fun r => { r with «when» := "额外时点" })] ++
     (match binding.review.scope with
     | .enumerationAt _ child _ variants =>
-      [!check {snapshot with itemSources := snapshot.itemSources.filter
-        (·.provision != child.provision)},
+      let missing := snapshot.itemSources.filter (·.provision != child.provision)
+      [!check {snapshot with itemSources := missing},
        !check {snapshot with itemSources := child :: snapshot.itemSources}] ++
       variants.map fun change =>
         !check (edit fun r => {r with what := change r.what})
