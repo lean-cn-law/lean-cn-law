@@ -147,7 +147,8 @@ def ordered_modules(modules,plan):
     for m in sorted(selected):visit(m)
     return order
 
-def build(modules, *, stock=False, label='build', maximum_threads=2, limit=48):
+def build(modules, *, stock=False, label='build', maximum_threads=2, limit=48, resume=False):
+    if stock and resume:raise ValueError('stock validation cannot complete stale targets')
     if not modules:return
     if stock:
         # Final stock validation remains mandatory and ordinary. A genuine
@@ -156,15 +157,24 @@ def build(modules, *, stock=False, label='build', maximum_threads=2, limit=48):
             verify_stock(row,lambda targets:run(['lake','--no-build','--no-cache','build',*targets],
                 label=label+'-stock',threads=1))
         return
-    threads=maximum_threads;deadline=time.monotonic()+40*60
+    started=time.monotonic();threads=maximum_threads;deadline=started+40*60
+    stale_checks=ordinary_calls=0
     def execute(row,cap,check):
+        nonlocal stale_checks,ordinary_calls
         if check:
-            return run(['lake','--no-build','--no-cache','--rehash','build',*row],
-                       label=label+'-resume-check',threads=1,allow_stale=True)
+            rc=run(['lake','--no-build','--no-cache','--rehash','build',*row],
+                   label=label+'-resume-check',threads=1,allow_stale=True)
+            if rc==3:stale_checks+=1
+            return rc
+        ordinary_calls+=1
         return run(['lake','--no-cache','build',*row],label=label,threads=cap)
     for row in batches(modules,limit=limit):
         wait_admission()
-        threads=recover_batch(row,threads,execute,deadline=deadline)
+        threads=recover_batch(row,threads,execute,resume=resume,deadline=deadline)
+    if resume:
+        print('Partition verified seed local completion',json.dumps(dict(
+            label=label,stale_checks=stale_checks,ordinary_calls=ordinary_calls,
+            elapsed=round(time.monotonic()-started,3))),flush=True)
 
 def resolve_packages():
     # Same actual Lake package-loader precondition as package_artifact_cache.

@@ -121,6 +121,15 @@ def seed(plan_path, seed_path):
           {s:len(ids) for s,ids in matrix["slots"].items()},flush=True)
 
 
+def complete_received(common):
+    # Module packets intentionally exclude native binaries. Only the actual
+    # official stale status (exit 3) can trigger ordinary local completion
+    # from the exact locked sources. A proof failure is never a cache miss.
+    trial.build(common, label="national-received-completion",
+                maximum_threads=2, limit=2000, resume=True)
+    trial.build(common, stock=True, label="national-received")
+
+
 def install_seed(plan, artifact, work):
     ident = full_identity()
     before = trial.ROOT
@@ -136,7 +145,18 @@ def install_seed(plan, artifact, work):
                 raise ValueError("seed and independent plan differ")
             trial.install_packages(stage,record)
             trial.install_projects(stage,record)
-            trial.build(plan["groups"]["common"],stock=True,label="national-received")
+            common = plan["groups"]["common"]
+            expected = {q: row["sha"] for q,row in record["files"].items()
+                        if q.startswith("project/")}
+            before_pieces = {q: trial.digest(p) for q,p in trial.project_rows(common).items()}
+            if any(before_pieces.get(q)!=h for q,h in expected.items()):
+                raise ValueError("restored project seed changed before completion")
+            complete_received(common)
+            after_pieces = {q: trial.digest(p) for q,p in trial.project_rows(common).items()}
+            print("National project seed pieces",json.dumps(dict(
+                transported=len(expected),unchanged=sum(after_pieces.get(q)==h for q,h in expected.items()),
+                changed=sum(after_pieces.get(q)!=h for q,h in expected.items()),
+                new_pieces=len(set(after_pieces)-set(expected)))),flush=True)
         # The actual original warm planner is run on this exact source/ABI;
         # a producer cannot arbitrarily omit a changed required warm target.
         actual = list(ci.planned_warm_targets(work))

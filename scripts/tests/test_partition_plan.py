@@ -1,7 +1,9 @@
 from pathlib import Path as P
 import unittest
 import copy, json, tempfile
-from scripts.verification import partition_plan as p, partition_wait as wait, partition_trial as trial
+from unittest.mock import patch
+from scripts.verification import partition_plan as p, partition_wait as wait, partition_trial as trial, national_trial as national
+from verification import ci_build_resources as resources
 class PartitionTests(unittest.TestCase):
  def test_diamond_and_exact_coverage(self):
   graph={'Common':set(),'Left':{'Common'},'Right':{'Common'},'CnLaw':{'Left','Right'},'Main':{'CnLaw'}}
@@ -98,6 +100,58 @@ class PartitionRuntimeTests(unittest.TestCase):
    self.assertEqual(trial.loader_search(roots,{}),[])
    if trial.platform.system()=="Linux":
     self.assertEqual(trial.loader_search(roots,{"LD_LIBRARY_PATH":str(py)}),["hosted-toolcache/Python"])
+ def test_received_seed_completes_only_actual_stale_then_stock(self):
+  # Test double for the unavailable Lean only. Real recovery scheduler,
+  # ordinary argv construction and mandatory final stock remain exercised.
+  native = national.trial
+  probe = ["lake","--no-build","--no-cache","--rehash","build","+Example:olean"]
+  ordinary = ["lake","--no-cache","build","+Example:olean"]
+  stock = ["lake","--no-build","--no-cache","build","+Example:olean"]
+  with patch.object(native,"wait_admission"), patch.object(resources,"wait_admission"):
+   for states, expected in (([3,0,0],[probe,ordinary,stock]),([0,0],[probe,stock])):
+    with patch.object(native,"run",side_effect=states) as run:
+     national.complete_received(["Example"])
+     self.assertEqual([call.args[0] for call in run.call_args_list],expected)
+     self.assertEqual(run.call_args_list[0].kwargs["allow_stale"],True)
+     self.assertNotIn("allow_stale",run.call_args_list[-1].kwargs)
+   for states,expected in (([1],[probe]),([3,1],[probe,ordinary]),([3,0,3],[probe,ordinary,stock])):
+    with patch.object(native,"run",side_effect=states) as run:
+     with self.assertRaises(RuntimeError):
+      national.complete_received(["Example"])
+     self.assertEqual([call.args[0] for call in run.call_args_list],expected)
+ def test_install_seed_restores_original_roots_even_on_completion_failure(self):
+  from contextlib import ExitStack
+  native = national.trial
+  root, verification_root = native.ROOT, native.verify.ROOT
+  plan = {"groups":{"common":["Example"]},"warm_targets":["Example"]}
+  rec = {"plan":plan,"files":{"project/lib/lean/Example.olean":{"sha":"known"}}}
+  with tempfile.TemporaryDirectory() as folder:
+   work = P(folder)
+   (work/".lake").mkdir()
+   for fails in (False,True):
+    with ExitStack() as stack:
+     for obj,name,kwargs in (
+         (national,"full_identity",{"return_value":{"fixture":"identity"}}),
+         (native,"resolve_packages",{}),
+         (native,"read_packet",{"return_value":rec}),
+         (native,"install_packages",{}),(native,"install_projects",{}),
+         (native,"project_rows",{"return_value":{"project/lib/lean/Example.olean":work/"fixture"}}),
+         (native,"digest",{"return_value":"known"}),
+         (national.ci,"planned_warm_targets",{"return_value":plan["warm_targets"]})):
+      stack.enter_context(patch.object(obj,name,**kwargs))
+     def complete(modules):
+      self.assertEqual(native.ROOT,work)
+      self.assertEqual(modules,["Example"])
+      if fails:raise RuntimeError("actual completion failed")
+     completion=stack.enter_context(patch.object(national,"complete_received",side_effect=complete))
+     if fails:
+      with self.assertRaisesRegex(RuntimeError,"actual completion failed"):
+       national.install_seed(plan,work/"packet.zip",work)
+     else:
+      national.install_seed(plan,work/"packet.zip",work)
+     completion.assert_called_once_with(["Example"])
+    self.assertEqual(native.ROOT,root)
+    self.assertEqual(native.verify.ROOT,verification_root)
  def test_no_native_packet_payloads(self):
   actual=trial.allowed("Example").union(trial.pkg.artifact_names("Example"))
   self.assertIn("lib/lean/Example.olean",actual)
