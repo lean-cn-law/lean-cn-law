@@ -2,7 +2,7 @@ import CnLaw.Kernel.Entity.Organization.Reference
 import CnLaw.Kernel.Syntax.Compiler.Address
 import CnLaw.Kernel.Syntax.Tree.Data
 import CnLaw.Kernel.Syntax.Source.Program
-import CnLaw.Kernel.Entity.Objects
+import CnLaw.Kernel.Entity.ObjectId
 
 namespace CnLaw.LegalModel
 

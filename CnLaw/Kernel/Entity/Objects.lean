@@ -150,25 +150,6 @@ def classificationKey : ObjectId := ⟨"relation.classification"⟩
 private def existenceKey : ObjectId := ⟨"relation.existence"⟩
 private def subcategoryKey : ObjectId := ⟨"relation.subcategory"⟩
 
-/-- The classification system used for general identity requirements. -/
-def identitySystem : ObjectId := ⟨"classification.identity"⟩
-
-/- Reusable category identifiers. Membership and hierarchy still require
-dated evidence from the selected system. -/
-namespace Category
-
-def person : ObjectId := ⟨"category.person"⟩
-def organization : ObjectId := ⟨"category.organization"⟩
-def socialClass : ObjectId := ⟨"category.social-class"⟩
-
-/-- Canonical references retain the classification system. Reusing a
-category does not assert the identity or membership of a concrete object. -/
-def personRef : ObjectRef := .category identitySystem person
-def organizationRef : ObjectRef := .category identitySystem organization
-def socialClassRef : ObjectRef := .category identitySystem socialClass
-
-end Category
-
 private def systemRole : ObjectId := ⟨"role.classification-system"⟩
 private def subjectRole : ObjectId := ⟨"role.subject"⟩
 private def categoryRole : ObjectId := ⟨"role.category"⟩

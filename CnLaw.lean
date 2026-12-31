@@ -21,6 +21,7 @@ import CnLaw.Kernel.Interpretation.Authority.DefaultSelection
 import CnLaw.Kernel.Interpretation.Builders
 import CnLaw.Kernel.Interpretation.Core
 import CnLaw.Kernel.Interpretation.Model
+import CnLaw.Kernel.Interpretation.Model.SourceData
 import CnLaw.Kernel.Interpretation.ParentTransport
 import CnLaw.Kernel.Interpretation.Review
 import CnLaw.Kernel.InterpretationReview
@@ -39,6 +40,7 @@ import CnLaw.Kernel.Normative.Authorization
 import CnLaw.Kernel.Normative.Conditions
 import CnLaw.Kernel.Normative.ConductScope
 import CnLaw.Kernel.Normative.Effect
+import CnLaw.Kernel.Normative.Effect.Types
 import CnLaw.Kernel.Normative.EffectVerification
 import CnLaw.Kernel.Normative.Fault
 import CnLaw.Kernel.Normative.Kind

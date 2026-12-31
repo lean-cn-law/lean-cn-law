@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Source.LawSource
-import CnLaw.Kernel.Interpretation.Core
+import CnLaw.Kernel.Interpretation.Model.SourceData
 import CnLaw.Kernel.Temporal.TemporalValidity
 import CnLaw.Kernel.Temporal.Edition.Prepared
 
@@ -463,12 +463,6 @@ def Versioned.expectedAt [DecidableEq β] (v : Versioned β α)
     (edition : CnLaw.Edition.Selection v.supported) : α :=
   expectedAtSupportedEdition v.family v.rules edition
 
-/-- 一个连续原文片段及其类型化解释。说明不属于引文。 -/
-structure ReviewScopeFacet where
-  label : String
-  description : String
-  deriving BEq
-
 structure SourceComponent (α : Type u) where
   text : String
   category : String
@@ -476,9 +470,6 @@ structure SourceComponent (α : Type u) where
   value : α
   scopeFacets : List ReviewScopeFacet := []
   aiFields : List CnLaw.Interpretation.ReviewAuthoredField := []
-
-/-- 时变概念沿用通用解释；不另设一份含义文本、定义模板或法律判据。 -/
-abbrev ConceptReading := CnLaw.Interpretation.Reading LawSource.SourceText
 
 /-- 效力窗口由法源解析器提供；没有已核实的窗口时不推出适用。 -/
 def sourceInForce (validity : LawSource.Provision → Option TemporalValidity.RecordedWindow)
@@ -492,11 +483,6 @@ def sourceInForceAt (validity : LawSource.Provision → Option TemporalValidity.
   match validity source.provision with
   | some window => window.statusAt? clock instant == some .inForce
   | none => false
-
-/-- 同一个概念保留稳定的身份，含义直接由既有解释对象提供。 -/
-structure TemporalConcept (Key : Type) where
-  id : Key
-  readings : List ConceptReading
 
 /-- 概念的解释查询不限制时间的表示或精度。 -/
 def TemporalConcept.readingsAt (concept : TemporalConcept Key)

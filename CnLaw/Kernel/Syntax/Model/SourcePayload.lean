@@ -3,13 +3,13 @@ import Linglib.Semantics.Aspect.Viewpoint.Types
 import Linglib.Semantics.Aspect.Phasal.Defs
 import Linglib.Semantics.Tense.Connective.Types
 import CnLaw.Kernel.Syntax.Reference.PredicativeReference
-import CnLaw.Kernel.Normative.Effect
+import CnLaw.Kernel.Normative.Effect.Types
 import CnLaw.Kernel.Quantitative.QuantityCriteria
 import Linglib.Semantics.ArgumentStructure.EntailmentProfile.ThetaRole.Basic
 
 import CnLaw.Kernel.Quantitative.VotingThreshold
 import CnLaw.Kernel.Logic.Quantifier
-import CnLaw.Kernel.Interpretation.Model
+import CnLaw.Kernel.Interpretation.Model.SourceData
 
 namespace CnLaw.Syntax
 open CnLaw.LegalModel
