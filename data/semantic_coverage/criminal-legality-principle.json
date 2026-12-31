@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_08_001",
+    "article": "3",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.LegalityPrincipleCrime",
+    "theorem": "CnLaw.Semantics.CriminalLegalityPrinciple.art3_legality_tiers_iff"
+  }
+]
