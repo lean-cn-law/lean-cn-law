@@ -1,0 +1,14 @@
+[
+  {
+    "law_id": "cn_04_072",
+    "article": "62",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.ProcuratorialSupervision",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.ProcuratorialSupervision.art62_procuratorate_supervision_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "62",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.ProcuratorialSupervision",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.ProcuratorialSupervision.art62_written_reply_iff"
+  }
+]
