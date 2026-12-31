@@ -145,6 +145,10 @@ structure ClauseLinkSource (s : Selected db key) where
   left : List (Cursor s)
   right : List (Cursor s)
   linking : Clause.Linking
+  /-- A leading contrast at a sentence root may refer to the authenticated
+  preceding printed sentence instead of a local left subtree. Exactly
+  one of the local left list and this prior selection is populated. -/
+  preceding : Option (Σ priorKey : ProvisionId, Selected db priorKey) := none
 
 private def Cursor.directClauseEndpoint (c : Cursor s) : Bool :=
   c.governingPredicateProjection ||
@@ -164,7 +168,8 @@ parent column, never searching for a same-spelling word. Prefix markers in
 a genuine conjunct or purpose adjunct use that geometric boundary,
 not an arbitrary nearby sentence or a sibling's actor. An infix purpose's
 preceding oblique is its goal description, not an assertion of achievement.
-Unsupported cross-sentence or competing local links fail closed. -/
+A leading root contrast may use only the verified adjacent printed sentence;
+other unsupported cross-sentence or competing local links fail closed. -/
 def Cursor.clauseLinkSource (marker : Cursor s) : Except Failure (ClauseLinkSource s) := do
   let g := marker.node.row.grammar
   unless marker.node.children.isEmpty && !g.adjunction do throw .wrongSource
@@ -193,7 +198,13 @@ def Cursor.clauseLinkSource (marker : Cursor s) : Except Failure (ClauseLinkSour
           goal.node.row.grammar.category do throw .wrongSource
     else
       unless left.any Cursor.directClauseEndpoint do throw .wrongSource
-    return ⟨marker,owner,left,right,kind⟩
+    return ⟨marker,owner,left,right,kind,none⟩
+  if kind == .contrast && owner.parent?.isNone then
+    unless owner.node.row.grammar.category == .S && !owner.node.row.grammar.adjunction &&
+        g.category == .lex .CCONJ && [none,some UD.DepRel.cc].contains g.dependency &&
+        earlierParts.isEmpty do throw .wrongSource
+    let prior ← s.precedingSentence
+    return ⟨marker,owner,[],right,kind,some prior⟩
   let relation := owner.node.row.grammar.dependency
   if kind == .purpose then
     unless [PhraseStructure.Cat.lex .ADP,.lex .SCONJ].contains g.category &&
@@ -206,7 +217,7 @@ def Cursor.clauseLinkSource (marker : Cursor s) : Except Failure (ClauseLinkSour
   let some siblings := scope.children | throw .invalidTree
   let prior := (siblings.takeWhile (·.id != owner.id)).filter Cursor.directClauseEndpoint
   unless siblings.any (·.id == owner.id) && !prior.isEmpty do throw .wrongSource
-  return ⟨marker,scope,prior,[owner],kind⟩
+  return ⟨marker,scope,prior,[owner],kind,none⟩
 
 /-- A modified adjective projection may express an actual predicate with
 its own oblique or object, unlike a lexical attributive adjective. A
@@ -1161,7 +1172,7 @@ def Cursor.positiveReferent [DecidableEq E] (reference : Cursor s) :
   let antecedent ← match constraint with
     | .sameFromDependency role => reference.sameDependencyAntecedent role
     | .sameFromSource target => s.syntaxEndpoint target
-    | .distinctFromDependency _ => throw .wrongSource
+    | .distinctFromDependency _ | .complementFromSource _ | .currentInstrument => throw .wrongSource
   unless antecedent.id < reference.node.start &&
       antecedent.node.stop ≤ reference.node.first &&
       [.lex .NOUN,.lex .PROPN,.lex .PRON,.lex .NUM].contains

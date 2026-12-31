@@ -1073,6 +1073,84 @@ private def EmbeddedPredication.sourceOccurrenceUsing (p : EmbeddedPredication s
     Except Failure (SourceClauseOccurrence × List SourceQualificationOccurrence × List SourceQualificationOccurrence) :=
   sourceClauseUsing p.clause.id p.predicate p.subject p.object p.obliques nominal
 
+/-- The observed qualified class uses the same nominal geometry and
+source-clause observation as ordinary qualified premises. An overt
+embedded subject is not a statement about the class member. -/
+private def PreparedNominalMember.classQualificationDemands
+    (member : PreparedNominalMember s ObjectId) (event : T) (person : ObjectId) :
+    Except Failure (List (FactKey T)) := do
+  unless member.qualifiers.nominal.all (fun edge => edge.referring.isNone) do throw .wrongSource
+  let site := s.record.site
+  let nominal := member.qualifiers.nominal.map fun edge =>
+    (⟨site,edge.attachment,event,.qualifiedMembership person member.head [edge]⟩ : FactKey T)
+  let relative ← member.qualifiers.relative.mapM fun q => do
+    let frame := q.frame
+    let some role := q.attachment.node.row.grammar.dependency | throw .wrongSource
+    unless q.governor.occurrence == member.head.occurrence &&
+        [UD.DepRel.acl,.amod].contains role && frame.subject.isNone &&
+        frame.modifiers.all (fun modifier => frame.obliques.any (·.id == modifier.id))
+      do throw .wrongSource
+    let (source,subjectQualifications,objectQualifications) ← sourceClauseUsing q.attachment.id
+      frame.predicate frame.subject frame.object frame.obliques Cursor.qualifiedConditionObject true
+    unless subjectQualifications.isEmpty do throw .wrongSource
+    let manner ← frame.predicate.lexicalMannerEdges
+    return (⟨site,q.attachment.id,event,.nominalPredicateCondition person member.head role source
+      (objectQualifications ++ manner)⟩ : FactKey T)
+  return nominal ++ relative
+
+/-- A checked composition of existing observation keys, not another
+classification model. The same base observation participates in both
+classes when their authentic base identity agrees. Neither absence nor
+a different concrete identity establishes the complement. -/
+structure QualifiedClassComplement (T : Type) where
+  private mk ::
+  base : FactKey T
+  included : List (FactKey T)
+  excluded : List (FactKey T)
+
+def QualifiedClassComplement.evaluate [DecidableEq T] (d : QualifiedClassComplement T)
+    (facts : Observations T) : FactStatus :=
+  let base := d.base.readCondition facts
+  let localStatus := FactStatus.all (d.included.map (·.readCondition facts))
+  let excluded := base.and (FactStatus.all (d.excluded.map (·.readCondition facts)))
+  base.and (localStatus.and excluded.not)
+
+/-- The explicit complement marker on the selected subject resolves the
+qualified antecedent in a preceding actual premise of this predicate.
+The source's object must really have that narrower nominal qualifier.
+An unrelated sentence, bare class, wrong source role or untyped
+qualification does not supply a complement. -/
+def PredicateContent.qualifiedClassComplement (frame : PredicateContent s)
+    (event : T) (person : ObjectId) : Except Failure (QualifiedClassComplement T) := do
+  let some subject := frame.subject | throw .missingField
+  let [selected] ← subject.nominalGroupQualificationsUsing Cursor.objectOccurrence | throw .conflict
+  let some (markerId,.complementFromSource name) ← subject.referentConstraintMarker | throw .wrongSource
+  let some marker := Cursor.at? s markerId | throw .invalidTree
+  unless marker.node.row.grammar.category == .lex .DET &&
+      marker.node.children.isEmpty do throw .wrongSource
+  let [payload] ← marker.semanticPayloads | throw .conflict
+  unless payload.identity.isNone && payload.referent.isNone &&
+      payload.meaning == some (.referentConstraint (.complementFromSource name)) do throw .wrongSource
+  let antecedent ← s.syntaxEndpoint name
+  unless antecedent.node.stop ≤ marker.node.first do throw .wrongSource
+  let [scope] := frame.roleNodes.filter (fun scope =>
+    scope.node.row.use == .premise && scope.node.row.grammar.adjunction &&
+    scope.node.row.grammar.dependency == some .advmod &&
+    scope.node.start ≤ antecedent.id && antecedent.id < scope.id) | throw .wrongSource
+  let some (_,body) := scope.adposition .obj | throw .wrongSource
+  let (_,attachments) ← body.nominalStructure
+  let [actual] := attachments.filter (·.id == antecedent.id) | throw .wrongSource
+  unless actual.node.row.grammar.dependency == some .nmod do throw .wrongSource
+  let [excluded] ← actual.nominalGroupQualificationsUsing Cursor.objectOccurrence | throw .conflict
+  unless selected.head.identity == excluded.head.identity &&
+      selected.head.occurrence != excluded.head.occurrence &&
+      (← actual.referentConstraintMarker).isNone do throw .wrongSource
+  let included ← selected.classQualificationDemands event person
+  let omitted ← excluded.classQualificationDemands event person
+  unless !omitted.isEmpty do throw .missingEvidence
+  return ⟨⟨s.record.site,selected.head.occurrence,event,
+    .qualifiedMembership person selected.head []⟩,included,omitted⟩
+
 /-- A named or lexical input owns one actual local predicate projection.
 The marked phrase fixes the observation boundary, not a nearby matrix
 action. Both standalone condition and ascribed-circumstance readers use

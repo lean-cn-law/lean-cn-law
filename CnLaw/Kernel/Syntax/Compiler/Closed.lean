@@ -336,6 +336,12 @@ private def referent (arg : Lean.Syntax) : Except String ReferentConstraint := d
     let some ref := n.raw[0].isNameLit? | throw "expected a literal occurrence name"
     if ref.isAnonymous then throw "empty occurrence name"
     return .sameFromSource ref
+  | `((.complementFromSource $n:term)) =>
+    unless n.raw.isOfKind `Lean.Parser.Term.quotedName do throw "expected a name literal"
+    let some ref := n.raw[0].isNameLit? | throw "expected a literal occurrence name"
+    if ref.isAnonymous then throw "empty occurrence name"
+    return .complementFromSource ref
+  | `(.currentInstrument) => return .currentInstrument
   | _ => throw "unsupported referent constraint"
 
 private def resolveType (ctx : Context) (ty : Lean.Syntax) : Except String Name := do

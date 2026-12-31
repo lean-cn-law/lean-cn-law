@@ -23,6 +23,12 @@ inductive ReferentConstraint where
   | distinctFromDependency (role : UD.DepRel)
   | sameFromDependency (role : UD.DepRel)
   | sameFromSource (antecedent : Lean.Name)
+  /-- The referent is in the base class but outside an actual preceding
+  qualified class, not merely distinct from a named concrete object. -/
+  | complementFromSource (antecedent : Lean.Name)
+  /-- The source demonstrative refers to its own selected legal instrument,
+  not to a concrete object or some independently selected edition. -/
+  | currentInstrument
   deriving DecidableEq, BEq, Repr
 
 end Syntax

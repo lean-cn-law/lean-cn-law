@@ -271,6 +271,32 @@ theorem select_unique_fromRecord (archive : Archive E Grammar Value) (key : Prov
 
 variable {archive : Archive E Grammar Value} {key : ProvisionId}
 
+/-- Read only the immediately preceding printed sentence in this same
+paragraph and edition. The reverse source roster supplies candidates;
+the ordinary selected-source verifier still authenticates the record,
+quotation and complete pinned structure. A missing or competing source
+cannot supply a discourse antecedent. No temporal event order follows. -/
+def Selected.precedingSentence (s : Selected archive key) :
+    Except Failure (Σ priorKey : ProvisionId, Selected archive priorKey) := do
+  let actual := s.record.site
+  let .sentence label ordinal [] := actual.address | throw .wrongSource
+  unless ordinal > 1 do throw .outside
+  let address := ArticlePosition.sentence label (ordinal-1)
+  let provision := {actual.source.provision with paragraph := address.key}
+  let owners ← archive.sourceOwners s.edition provision
+  let [owner] := owners | throw (if owners.isEmpty then .missingEvidence else .conflict)
+  unless owner != key do throw .wrongSource
+  let prior ← select archive owner (.unique s.edition s.ref)
+  let site := prior.record.site
+  let [paragraph,position] := actual.position.path | throw .wrongSource
+  unless position == ordinal && site.address == address &&
+      site.source.provision == provision &&
+      site.position.corpusId == actual.position.corpusId &&
+      site.position.sha256 == actual.position.sha256 &&
+      site.position.article == actual.position.article &&
+      site.position.path == [paragraph,ordinal-1] do throw .wrongSource
+  return ⟨owner,prior⟩
+
 theorem Selected.corpus_exact (s : Selected archive key) :
     archive.corpus key s.ref = some s.record.site := by
   have h := s.verified

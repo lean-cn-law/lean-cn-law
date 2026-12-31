@@ -31,17 +31,18 @@ formalized_article article113
             | PART "的" .mark
           | NOUN "民族" => use_term ethnicEquality.communityTerm as autonomousEthnicCommunity
           | PART "的" .case
+          , { syntaxRef := some `autonomousCommunity }
         | NOUN "代表" => use_term localElection.localDeputyTerm as autonomousDeputy
       | ADP "外"
       , { description := "除……外……也增加其他民族代表保障，不排除实行区域自治民族的代表。" }
     | PUNCT "，"
     | NOUN .nsubj
-      | ADJ "其他" .amod
+      | DET "其他" .det => model complement : ReferentConstraint := (.complementFromSource `autonomousCommunity)
       | S .adjunction .acl
         | VERB "居住" => model reside : ObjectId := ⟨"cn.action.reside"⟩
         | ADP "在本行政区域内" .obl => model localResidenceScope : ObjectId := ⟨"cn.scope.ownAdministrativeArea"⟩
         | PART "的"
-      | NOUN "民族" => model otherEthnic : ObjectId := ⟨"cn.constitution.art113.otherEthnicGroup"⟩ => { explanation := "本区域其他居住民族，定员须实际核实。" }
+      | NOUN "民族" => use_term ethnicEquality.communityTerm as otherEthnic
     | VERB
       | ADV "也" .advmod => model additiveFocus : LexicalModifier := .additiveFocus
       | AUX "应当" .aux => model dutyKind : NKind := .duty
@@ -91,6 +92,8 @@ end CnLaw.Semantics.Constitution.StateInstitution
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«113-AutonomousRepresentation»
 import CnLaw.Kernel.Syntax.Tree.Predication
+import CnLaw.Kernel.Syntax.Tree.Qualification
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 open CnLaw CnLaw.Syntax.Static CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.StateInstitution
 open CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 #guard (checkedSites [article113] article113).any fun rows => rows.length == 12 &&
@@ -182,4 +185,64 @@ private def quotaSource113 (e : Edition) : Option Bool := do
     obj.node.start ≤ quota.id && quota.id ≤ obj.id &&
     quota.cursor.modality.isNone && standard.cursor.modality.isNone
 #guard supportedEditions.all fun e => quotaSource113 e == some true
+-- A source-authentic base class, residence and autonomy are independent
+-- observed premises. A qualified source's complement is not distinct identity.
+private def complementSource113 (e : Edition) : Option Bool := do
+  let db ← (registryFor [article113,EthnicRelations.article4]).toOption
+  let key := article113.key `representation
+  let s ← (db.atEdition key e).toOption
+  let action ← (query s `representation.representation).toOption
+  let marker ← (query s `representation.complement).toOption
+  let included ← (query s `representation.otherEthnic).toOption
+  let excluded ← (query s `representation.autonomousEthnicCommunity).toOption
+  let residence ← (query s `representation.reside).toOption
+  let autonomy ← (query s `representation.regionalImplement).toOption
+  let frame ← (action.cursor.predicateContentFor none).toOption
+  let person : CnLaw.Objects.ObjectId := ⟨"fixture.community"⟩
+  let d ← (frame.qualifiedClassComplement (1 : Nat) person).toOption
+  let [localKey] := d.included | none
+  let [excludedKey] := d.excluded | none
+  let .qualifiedMembership actual base [] := d.base.role | none
+  let .nominalPredicateCondition p localOwner .acl localClause _ := localKey.role | none
+  let .nominalPredicateCondition q excludedOwner .acl excludedClause _ := excludedKey.role | none
+  guard (marker.cursor.spelling == "其他" && marker.cursor.objectReference.toOption.isNone &&
+    base.occurrence == included.id && localOwner.occurrence == included.id &&
+    excludedOwner.occurrence == excluded.id && base.identity == excludedOwner.identity &&
+    localClause.predicate.occurrence == residence.id &&
+    excludedClause.predicate.occurrence == autonomy.id &&
+    actual == person && p == person && q == person)
+  let statuses : List CnLaw.Organization.FactStatus := [.established,.negated,.undetermined]
+  for b in statuses do
+    for r in statuses do
+      for a in statuses do
+        let facts := [(d.base,b),(localKey,r),(excludedKey,a)]
+        guard (d.evaluate facts == b.and (r.and (b.and a).not))
+  guard (d.evaluate [(d.base,.established),(localKey,.established)] == .undetermined &&
+    d.evaluate [(d.base,.established),(localKey,.established),
+      ({excludedKey with instanceId := 2},.negated)] == .undetermined &&
+    d.evaluate [(d.base,.established),(localKey,.established),
+      (excludedKey,.established),(excludedKey,.negated)] == .undetermined)
+  let endpoint ← (s.syntaxEndpoint `autonomousCommunity).toOption
+  -- Even identical source text is insufficient when the anchor is moved
+  -- from the actual qualified nominal to a different source node.
+  for wrong in [residence.id, included.id] do
+    let rows := s.record.tree.rows.zipIdx.map fun (row,i) =>
+      if i == endpoint.id then {row with grammar.details.syntaxRef := none}
+      else if i == wrong then {row with grammar.details.syntaxRef := some `autonomousCommunity}
+      else row
+    let tree ← certify rows
+    guard (tree.index.text == s.record.tree.index.text)
+    let override (id : ProvisionId) (epoch : Edition) : Except Failure (CnLaw.Syntax.Static.Record Label Bindings) :=
+      if id == key && epoch == e then .ok ⟨s.record.site,tree⟩ else db.record id epoch
+    let changed : Registry Edition := {db with record := override}
+    let bad ← (changed.atEdition key e).toOption
+    let badAction ← (query bad `representation.representation).toOption
+    let badFrame ← (badAction.cursor.predicateContentFor none).toOption
+    guard (badFrame.qualifiedClassComplement (1 : Nat) person).toOption.isNone
+  let missing ← (registryFor [article113]).toOption
+  let without ← (missing.atEdition key e).toOption
+  let missingAction ← (query without `representation.representation).toOption
+  let missingFrame ← (missingAction.cursor.predicateContentFor none).toOption
+  return (missingFrame.qualifiedClassComplement (1 : Nat) person).toOption.isNone
+#guard supportedEditions.all fun e => complementSource113 e == some true
 CNLAW-END-TESTS -/

@@ -20,6 +20,15 @@ def AdpositionalProjection.fromCategories? {Category : Type u}
   guard (linguistic host == some (.lex .ADP))
   let nominal := fun cat => [some (.lex .NOUN), some (.lex .PROPN), some (.lex .PRON)].contains
     (linguistic cat)
+  -- A paired nominal delimiter is a different actual grammatical
+  -- shape, not an ordinary single preposition or a semantic exception.
+  -- No lexical spelling or legal consequence is inferred.
+  if role == .obj then
+    let [opening,body,closing] := children | none
+    guard (linguistic opening == some (.lex .ADP) && (dependency opening).isNone &&
+      nominal body && dependency body == some .obj &&
+      linguistic closing == some (.lex .ADP) && (dependency closing).isNone)
+    return ⟨0,1⟩
   let [(_, head)] := children.zipIdx.filter (fun (part, _) =>
     (dependency part).isNone && linguistic part == some (.lex .ADP)) | none
   let [(_, complement)] := children.zipIdx.filter (fun (part, _) =>

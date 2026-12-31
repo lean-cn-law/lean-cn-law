@@ -18,6 +18,9 @@ def Cursor.adposition (phrase : Cursor s) (role : UD.DepRel) :
   let complement ← children[positions.complementIndex]?
   guard (head.node.children.isEmpty && !head.node.row.grammar.adjunction &&
     !complement.node.row.grammar.adjunction)
+  if role == .obj then
+    let some closing := children[2]? | none
+    guard (closing.node.children.isEmpty && !closing.node.row.grammar.adjunction)
   return (head,complement)
 
 /-- Select one independently typed identity/reference without discarding
@@ -257,6 +260,38 @@ omit [DecidableEq E] in
 def Cursor.nominalDependents (c : Cursor s) (keep : UD.DepRel → Bool) :
     Except Failure (List (Cursor s)) := do
   return (← c.nominalWithDependents keep).2
+
+/-- One source demonstrative and its actual nominal head, referring to
+the current instrument identity from the selected record. It does not
+identify the head's independent object with a law-registration key or
+supply a legal applicability judgment. -/
+structure CurrentInstrumentReference (s : Selected db key) where
+  private mk ::
+  marker : Cursor s
+  head : Cursor s
+  instrument : LawSource.LawIdentity
+
+def Cursor.currentInstrumentReference (marker : Cursor s) :
+    Except Failure (CurrentInstrumentReference s) := do
+  unless marker.node.children.isEmpty && marker.node.row.grammar.category == .lex .DET &&
+      marker.node.row.grammar.dependency == some .det do throw .wrongSource
+  let [payload] ← marker.semanticPayloads | throw .conflict
+  unless payload.identity.isNone && payload.referent.isNone &&
+      payload.meaning == some (.referentConstraint .currentInstrument) do throw .wrongSource
+  let some parent := marker.parent? | throw .invalidTree
+  unless [.lex .NOUN,.lex .PROPN].contains parent.node.row.grammar.category do throw .wrongSource
+  let (head,markers) ← parent.nominalWithDependents (· == .det) true
+  unless markers.map Cursor.id == [marker.id] && head.id != marker.id do throw .wrongSource
+  let instrument := s.record.site.source.provision.law
+  -- An explicitly named instrument may agree, but cannot override the
+  -- verified source selected by the caller.
+  let values ← head.semanticPayloads
+  let named := values.filterMap (fun v => match v.meaning with
+    | some (.lawIdentity law) => some law
+    | _ => none)
+  unless named.isEmpty || named == [instrument] do throw .wrongSource
+  unless named.length == 1 || head.objectReference.isOk do throw .missingEvidence
+  return ⟨marker,head,instrument⟩
 
 omit [DecidableEq E] in
 /-- The single head and its actual nominal attachments. The attachment

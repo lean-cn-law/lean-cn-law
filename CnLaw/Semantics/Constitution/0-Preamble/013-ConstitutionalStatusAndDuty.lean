@@ -10,7 +10,7 @@ formalized_article preamble
   where
   | S constitutionStatus source "13[1]"
     | NOUN .nsubj
-      | DET "本" .det
+      | DET "本" .det => model thisInstrument : ReferentConstraint := .currentInstrument
       | NOUN "宪法" export_term constitutionTerm => model constitution : ObjectId := ⟨"cn.constitution"⟩
     | S
       | S
@@ -113,10 +113,27 @@ formalized_article preamble
 end CnLaw.Semantics.Constitution.Preamble.Paragraph13
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Kernel.Syntax.Tree.Nominal
+import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.Tests.Sources.CorpusParagraphCoverage
 import CnLaw.Semantics.Constitution.«0-Preamble».«013-ConstitutionalStatusAndDuty»
 
 open CnLaw CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.Tests.Sources.CorpusParagraphCoverage in
 #guard checks Preamble.Paragraph13.preamble (.ordinary 0) 13
+open CnLaw.Syntax.Static
+open CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+private def currentInstrument13 (e : Edition) : Option Bool := do
+  let a := CnLaw.Semantics.Constitution.Preamble.Paragraph13.preamble
+  let db ← (registryFor [a]).toOption
+  let s ← (db.atEdition (a.key `constitutionStatus) e).toOption
+  let marker ← (query s `constitutionStatus.thisInstrument).toOption
+  let constitution ← (query s `constitutionStatus.constitution).toOption
+  let witness ← marker.cursor.currentInstrumentReference.toOption
+  return marker.cursor.spelling == "本" && witness.marker.id == marker.id &&
+    witness.head.id == constitution.id && witness.instrument == s.record.site.source.provision.law &&
+    witness.instrument == .registered s.ref.instrument &&
+    marker.cursor.objectReference.toOption.isNone && marker.cursor.modality.isNone &&
+    constitution.cursor.currentInstrumentReference.toOption.isNone
+#guard supportedEditions.all fun e => currentInstrument13 e == some true
 CNLAW-END-TESTS -/
