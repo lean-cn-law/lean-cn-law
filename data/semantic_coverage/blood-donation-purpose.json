@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_04_032",
+    "article": "1",
+    "module": "CnLaw.Semantics.Administrative.BloodDonation.Purpose",
+    "theorem": "CnLaw.Semantics.Administrative.BloodDonation.Purpose.art1_purpose_iff"
+  }
+]
