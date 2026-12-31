@@ -1,0 +1,14 @@
+[
+  {
+    "law_id": "cn_08_004",
+    "article": "27",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.PoliceDuties",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.PoliceDuties.art27_mechanism_and_team_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "27",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.PoliceDuties",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.PoliceDuties.art27_filing_and_investigation_iff"
+  }
+]
