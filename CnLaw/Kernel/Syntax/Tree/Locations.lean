@@ -159,4 +159,34 @@ def Selected.structuralChildSource (selected : Selected db key) (address : Artic
   unless exact.id == member.id do throw .wrongSource
   return (member,SourceText.inEdition selected.ref site.position.article path member.spelling)
 
+/-- Complete point evidence for the actual roster gives the existing
+ordered monadic collection. An absent point is never read as an empty row. -/
+theorem mapM_eq_some_of_roster_points {Key Row : Type} (keys : List Key)
+    (read : Key → Option Row) (expected : Key → Row)
+    (points : ∀ key ∈ keys, read key = some (expected key)) :
+    keys.mapM read = some (keys.map expected) := by
+  induction keys with
+  | nil => rfl
+  | cons key keys ih =>
+    have first := points key (List.mem_cons_self ..)
+    have rest := ih (fun k hk => points k (List.mem_cons_of_mem _ hk))
+    simp [List.mapM_cons, first, rest]
+
+/-- A selected plan is abstract here. Neither its source representation nor
+its registry is unfolded to compose independently checked point evidence.
+The actual roster equality prevents omissions from being treated as cover. -/
+theorem collect_eq_of_roster_points {Plan Key Row : Type}
+    (selected : Option Plan) (members : Plan → List Key)
+    (read : Plan → Key → Option Row) (keys : List Key) (expected : Key → Row)
+    (roster : selected.map members = some keys)
+    (points : ∀ key ∈ keys, selected.bind (fun p => read p key) = some (expected key)) :
+    selected.bind (fun p => (members p).mapM (read p)) = some (keys.map expected) := by
+  cases selected with
+  | none => cases roster
+  | some plan =>
+    have exactRoster : members plan = keys := Option.some.inj roster
+    change (members plan).mapM (read plan) = some (keys.map expected)
+    rw [exactRoster]
+    exact mapM_eq_some_of_roster_points keys (read plan) expected points
+
 end CnLaw.Syntax.Static

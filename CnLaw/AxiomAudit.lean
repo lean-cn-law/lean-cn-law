@@ -495,6 +495,9 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.LocatedConditionPlan.certify_plan
 #print axioms CnLaw.Syntax.Static.SourceConditionPlan.bind_exact
 #print axioms CnLaw.Syntax.Static.bindConditionObservations_exact
+-- CnLaw.Kernel.Syntax.Tree.Locations
+#print axioms CnLaw.Syntax.Static.collect_eq_of_roster_points
+#print axioms CnLaw.Syntax.Static.mapM_eq_some_of_roster_points
 -- CnLaw.Kernel.Syntax.Tree.Nominal
 #print axioms CnLaw.Syntax.Static.Cursor.objectReference_fromExport
 #print axioms CnLaw.Syntax.Static.Cursor.objectReference_fromPayload
@@ -23514,6 +23517,11 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Semantics.TrustEnforcement.priority_only
 
 -- === CnLaw.Semantics.Constitution ===
+-- CnLaw.Semantics.Constitution.Compatibility.CongressPersonnel.Source
+#print axioms CnLaw.Semantics.Constitution.Compatibility.CongressPersonnel.RosterPlan.keys_of_header
+#print axioms CnLaw.Semantics.Constitution.Compatibility.CongressPersonnel.removal_from_parts
+#print axioms CnLaw.Semantics.Constitution.Compatibility.CongressPersonnel.removal_roster_header
+#print axioms CnLaw.Semantics.Constitution.Compatibility.CongressPersonnel.selection_from_parts
 -- CnLaw.Semantics.Constitution.Compatibility.Presidency.Source
 #print axioms CnLaw.Semantics.Constitution.Presidency.StableDataSource.atEdition?_eq_of_parts
 -- CnLaw.Semantics.Constitution.History
@@ -23564,6 +23572,52 @@ DO NOT hand-edit; regenerate with:
 #print axioms CitizenshipRecordCertificate.actualCitizenRecords
 #print axioms CitizenshipRecordCertificate.localCitizenPrepared
 #print axioms CitizenshipRecordCertificate.selectedCitizenPrepared
+-- CnLaw.Semantics.Constitution.Tests.Sources.CongressPersonnel.Certificate
+#print axioms CnLaw.Semantics.Constitution.Compatibility.CongressPersonnel.Certificate.currentRemovalRows_agree
+#print axioms CnLaw.Semantics.Constitution.Compatibility.CongressPersonnel.Certificate.currentSelectionRows_agree
+#print axioms CnLaw.Semantics.Constitution.Compatibility.CongressPersonnel.Certificate.removalData_agrees_with_selected_source
+#print axioms CnLaw.Semantics.Constitution.Compatibility.CongressPersonnel.Certificate.selectionData_agrees_with_selected_source
+-- CnLaw.Semantics.Constitution.Tests.Sources.CongressPersonnel.Expected
+#print axioms CnLaw.Semantics.Constitution.Compatibility.CongressPersonnel.Certificate.removalExpectedRows
+#print axioms CnLaw.Semantics.Constitution.Compatibility.CongressPersonnel.Certificate.removalKeysData
+#print axioms CnLaw.Semantics.Constitution.Compatibility.CongressPersonnel.Certificate.removalShape
+#print axioms CnLaw.Semantics.Constitution.Compatibility.CongressPersonnel.Certificate.selectionExpectedRows
+#print axioms CnLaw.Semantics.Constitution.Compatibility.CongressPersonnel.Certificate.selectionKeysData
+#print axioms CnLaw.Semantics.Constitution.Compatibility.CongressPersonnel.Certificate.selectionShape
+-- CnLaw.Semantics.Constitution.Tests.Sources.CongressPersonnel.RemovalHeader
+#print axioms CnLaw.Semantics.Constitution.Compatibility.CongressPersonnel.Certificate.removalHeaderExact
+-- CnLaw.Semantics.Constitution.Tests.Sources.CongressPersonnel.RemovalPoints001To003
+#print axioms CnLaw.Semantics.Constitution.Compatibility.CongressPersonnel.Certificate.removalPoint0
+#print axioms CnLaw.Semantics.Constitution.Compatibility.CongressPersonnel.Certificate.removalPoint1
+#print axioms CnLaw.Semantics.Constitution.Compatibility.CongressPersonnel.Certificate.removalPoint2
+-- CnLaw.Semantics.Constitution.Tests.Sources.CongressPersonnel.RemovalPoints004To006
+#print axioms CnLaw.Semantics.Constitution.Compatibility.CongressPersonnel.Certificate.removalPoint3
+#print axioms CnLaw.Semantics.Constitution.Compatibility.CongressPersonnel.Certificate.removalPoint4
+#print axioms CnLaw.Semantics.Constitution.Compatibility.CongressPersonnel.Certificate.removalPoint5
+-- CnLaw.Semantics.Constitution.Tests.Sources.CongressPersonnel.SelectionHeader
+#print axioms CnLaw.Semantics.Constitution.Compatibility.CongressPersonnel.Certificate.selectionHeaderExact
+-- CnLaw.Semantics.Constitution.Tests.Sources.CongressPersonnel.SelectionPoints001To003
+#print axioms CnLaw.Semantics.Constitution.Compatibility.CongressPersonnel.Certificate.selectionPoint0
+#print axioms CnLaw.Semantics.Constitution.Compatibility.CongressPersonnel.Certificate.selectionPoint1
+#print axioms CnLaw.Semantics.Constitution.Compatibility.CongressPersonnel.Certificate.selectionPoint2
+-- CnLaw.Semantics.Constitution.Tests.Sources.CongressPersonnel.SelectionPoints004To006
+#print axioms CnLaw.Semantics.Constitution.Compatibility.CongressPersonnel.Certificate.selectionPoint3
+#print axioms CnLaw.Semantics.Constitution.Compatibility.CongressPersonnel.Certificate.selectionPoint4
+#print axioms CnLaw.Semantics.Constitution.Compatibility.CongressPersonnel.Certificate.selectionPoint5
+-- CnLaw.Semantics.Constitution.Tests.Sources.CongressPersonnel.SelectionPoints007To009
+#print axioms CnLaw.Semantics.Constitution.Compatibility.CongressPersonnel.Certificate.selectionPoint6
+#print axioms CnLaw.Semantics.Constitution.Compatibility.CongressPersonnel.Certificate.selectionPoint7
+#print axioms CnLaw.Semantics.Constitution.Compatibility.CongressPersonnel.Certificate.selectionPoint8
+-- CnLaw.Semantics.Constitution.Tests.Sources.CongressPersonnel.SelectionPoints010To012
+#print axioms CnLaw.Semantics.Constitution.Compatibility.CongressPersonnel.Certificate.selectionPoint10
+#print axioms CnLaw.Semantics.Constitution.Compatibility.CongressPersonnel.Certificate.selectionPoint11
+#print axioms CnLaw.Semantics.Constitution.Compatibility.CongressPersonnel.Certificate.selectionPoint9
+-- CnLaw.Semantics.Constitution.Tests.Sources.CongressPersonnel.SelectionPoints013To015
+#print axioms CnLaw.Semantics.Constitution.Compatibility.CongressPersonnel.Certificate.selectionPoint12
+#print axioms CnLaw.Semantics.Constitution.Compatibility.CongressPersonnel.Certificate.selectionPoint13
+#print axioms CnLaw.Semantics.Constitution.Compatibility.CongressPersonnel.Certificate.selectionPoint14
+-- CnLaw.Semantics.Constitution.Tests.Sources.CongressPersonnel.SelectionPoints016To016
+#print axioms CnLaw.Semantics.Constitution.Compatibility.CongressPersonnel.Certificate.selectionPoint15
 -- CnLaw.Semantics.Constitution.Tests.Sources.NativeRegistryDeclarations
 #print axioms Native106DeclarationProof.actualIndexedRecord
 #print axioms Native106DeclarationProof.actualRegistryRecords
