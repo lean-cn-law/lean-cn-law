@@ -1,5 +1,6 @@
 -- @audit-tag preamble-sources
 import CnLaw.Kernel.Syntax.Tree.Comparison
+import CnLaw.Kernel.Syntax.Tree.Quantity
 import CnLaw.Kernel.Syntax.Tree.Predication
 import CnLaw.Kernel.Syntax.Tree.DirectExport
 import CnLaw.Kernel.Syntax.Compiler.StaticRoster
@@ -127,8 +128,17 @@ private def sourceMarkersAt (e : Edition) : Option Bool := do
       let name := variant.owner
       let selected ← (db.atEdition (bodyKey name) e).toOption
       let hit ← (query selected (name ++ `historicalNumber)).toOption
-      guard (hit.cursor.binding.bind (·.meaning) == some (.quantityMagnitude amount) &&
-        hit.cursor.modality.isNone && selected.record.site.source.provision.article == ArticleId.body)
+      let phrase ← hit.cursor.parent?
+      let calendar ← phrase.calendarOrdinal.toOption
+      let isCentury := name == `paragraph3.sentence1
+      let unit ← (query selected (name ++ (if isCentury then `centuryUnit else `yearUnit))).toOption
+      guard (hit.cursor.binding.bind (·.meaning) == some (.ordinalIndex amount) &&
+        calendar.number.id == hit.id && calendar.unit.id == unit.id && calendar.index == amount &&
+        calendar.scale == (if isCentury then .calendarCentury else .calendarYear) &&
+        (if isCentury then calendar.suffix.isNone else
+          calendar.suffix.any (fun (marker,relation) => marker.spelling == "以后" && relation == .after)) &&
+        phrase.measure.toOption.isNone && hit.cursor.modality.isNone &&
+        selected.record.site.source.provision.article == ArticleId.body)
       numbers := numbers + 1
   guard (numbers == 2)
   let quantified : List (ExpectedVariant × Lean.Name) := [(⟨`paragraph7.sentence1, .enacted1982, .amended1993⟩, `both),
@@ -149,6 +159,31 @@ private def sourceMarkersAt (e : Edition) : Option Bool := do
   guard (quantifierCount == (if e == .enacted1982 || e == .amended1988 || e == .amended1993 then 6 else 5))
   return true
 #guard supportedEditions.all fun e => sourceMarkersAt e == some true
+
+-- The same actual words with a forged ordinary quantity, zero index or
+-- a noncalendar unit do not become a calendar position.
+private def wrongCalendarOrdinal (e : Edition) : Option Bool := do
+  let db ← registry.toOption
+  let key := bodyKey `paragraph3.sentence1
+  let s ← (db.atEdition key e).toOption
+  let number ← (query s `paragraph3.sentence1.historicalNumber).toOption
+  let unit ← (query s `paragraph3.sentence1.centuryUnit).toOption
+  for (id,meaning) in [(number.id,CnLaw.Syntax.SourceAtomicMeaning.quantityMagnitude 20),
+      (number.id,.ordinalIndex 0),(unit.id,.quantityUnit .count)] do
+    let rows := s.record.tree.rows.zipIdx.map fun (r,i) =>
+      if i == id then {r with value := r.value.map (List.map fun binding =>
+        {binding with meaning := some meaning})} else r
+    let tree ← certify rows
+    guard (tree.index.text == s.record.tree.index.text)
+    let override (id : ProvisionId) (epoch : Edition) : Except Failure (CnLaw.Syntax.Static.Record Label Bindings) :=
+      if id == key && epoch == e then .ok ⟨s.record.site,tree⟩ else db.record id epoch
+    let changed : Registry Edition := {db with record := override}
+    let bad ← (changed.atEdition key e).toOption
+    let hit ← (query bad `paragraph3.sentence1.historicalNumber).toOption
+    let scope ← hit.cursor.parent?
+    guard scope.calendarOrdinal.toOption.isNone
+  return true
+#guard supportedEditions.all fun e => wrongCalendarOrdinal e == some true
 
 -- The source-local typed identities are concepts / act types, not facts that
 -- those acts occurred, or new authority / obligations. Check every exact selected

@@ -228,6 +228,7 @@ private def scalar (k t : Name) (arg : Lean.Syntax) : Option Field := do
   | `CnLaw.Quantitative.Unit, `calendarDay => some (valueOf k (.calendarDay : CnLaw.Quantitative.Unit))
   | `CnLaw.Quantitative.Unit, `calendarMonth => some (valueOf k (.calendarMonth : CnLaw.Quantitative.Unit))
   | `CnLaw.Quantitative.Unit, `calendarYear => some (valueOf k (.calendarYear : CnLaw.Quantitative.Unit))
+  | `CnLaw.Quantitative.Unit, `calendarCentury => some (valueOf k (.calendarCentury : CnLaw.Quantitative.Unit))
   | `CnLaw.Quantitative.Unit, `completedYear => some (valueOf k (.completedYear : CnLaw.Quantitative.Unit))
   | `CnLaw.Quantitative.Unit, `count => some (valueOf k (.count : CnLaw.Quantitative.Unit))
   | `CnLaw.Quantitative.Unit, `workingDay => some (valueOf k (.workingDay : CnLaw.Quantitative.Unit))
@@ -306,6 +307,7 @@ private def criterionUnit (s : Lean.Syntax) : Except String Quantitative.Unit :=
   | `(.calendarDay) => return .calendarDay
   | `(.calendarMonth) => return .calendarMonth
   | `(.calendarYear) => return .calendarYear
+  | `(.calendarCentury) => return .calendarCentury
   | `(.completedYear) => return .completedYear
   | `(.count) => return .count
   | `(.workingDay) => return .workingDay
@@ -402,6 +404,10 @@ private def readValue (ctx : Context) (k : Name) (decl : Option Name)
   | `Nat =>
     let some n := arg.isNatLit? | throw "expected natural literal"
     return valueOf k n
+  | `CnLaw.Quantitative.OrdinalIndex =>
+    let `(⟨$number:num⟩) := arg | throw "expected literal ordinal index"
+    if number.getNat == 0 then throw "ordinal index must be positive"
+    return valueOf k (⟨number.getNat⟩ : CnLaw.Quantitative.OrdinalIndex)
   | `CnLaw.Objects.ObjectRef => objectValue ctx k arg
   | `CnLaw.LegalModel.SimpleNormEffect =>
     let `(⟨$modality:term⟩) := arg | throw "expected a simple modality"

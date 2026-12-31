@@ -6,7 +6,19 @@ namespace CnLaw.Quantitative
 
 @[legal_auxiliary "通用计量单位，不决定具体法条采用何种单位"] inductive Unit where
   | calendarDay | workingDay | calendarMonth | calendarYear | completedYear | count | yuan
+  | calendarCentury
   deriving DecidableEq, BEq, Repr
+
+/-- An ordinal identifies a positive position in an ordered domain.
+It is not a counted magnitude or a time duration. Source decoders and
+ordinal readers reject zero; this wrapper carries no calendar epoch. -/
+structure OrdinalIndex where
+  value : Nat
+  deriving DecidableEq, BEq, Repr
+
+def Unit.isCalendar : Unit → Bool
+  | .calendarDay | .calendarMonth | .calendarYear | .calendarCentury => true
+  | _ => false
 
 abbrev Comparison := CnLaw.NumericComparison true true
 

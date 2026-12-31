@@ -10,8 +10,8 @@ formalized_article preamble
   where
   | S paragraph3.sentence1 source "3[1]"
     | NOUN .obl
-      | NUM "二十" .nummod => model historicalNumber : Nat := 20
-      | NOUN "世纪"
+      | NUM "二十" .nummod => model historicalNumber : CnLaw.Quantitative.OrdinalIndex := ⟨20⟩
+      | NOUN "世纪" => model centuryUnit : CnLaw.Quantitative.Unit := .calendarCentury
     | PUNCT "，"
     | PROPN "中国" .nsubj => use_term preamble.paragraph1.sentence1.historicalChinaTerm as historicalChina
     | VERB

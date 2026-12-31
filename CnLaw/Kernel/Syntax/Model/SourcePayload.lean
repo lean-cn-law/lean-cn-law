@@ -145,6 +145,8 @@ inductive SourceAtomicMeaning where
   /-- An instrument named by the source, not a selected edition, provision,
   finding of registration, or finding of legal applicability. -/
   | lawIdentity (value : CnLaw.LawSource.LawIdentity)
+  /-- A position in an indexed domain, not a quantitative magnitude. -/
+  | ordinalIndex (value : Nat)
   deriving DecidableEq, BEq
 
 def SourceAtomicMeaning.isAspect : SourceAtomicMeaning → Bool
@@ -274,6 +276,9 @@ instance : SourceAtomicValue Nat where
 
 instance : SourceAtomicValue CnLaw.Quantitative.IndefiniteCardinality where
   meaning := .indefiniteCardinality
+
+instance : SourceAtomicValue CnLaw.Quantitative.OrdinalIndex where
+  meaning index := .ordinalIndex index.value
 
 instance : SourceAtomicValue CnLaw.Quantitative.Unit where
   meaning := .quantityUnit

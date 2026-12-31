@@ -24,6 +24,18 @@ class ReviewCapabilities(unittest.TestCase):
             self.assertNotEqual(declared_meaning_text(actual,"lawIdentity",lang),declared_meaning_text(pending,"lawIdentity",lang))
             self.assertIsNone(declared_meaning_text({"lawIdentity":{"value":{"registered":{"id":""}}}},"lawIdentity",lang))
 
+    def test_ordinal_and_century_are_not_quantity_magnitudes(self):
+        ordinal={"ordinalIndex":{"value":20}}
+        century={"quantityUnit":{"value":"calendarCentury"}}
+        magnitude={"quantityMagnitude":{"value":20}}
+        for lang in ("zh","en","fr"):
+            self.assertIn("20", declared_meaning_text(ordinal,"ordinalIndex",lang))
+            self.assertNotEqual(declared_meaning_text(ordinal,"ordinalIndex",lang),
+                                declared_meaning_text(magnitude,"quantityMagnitude",lang))
+            self.assertIsNotNone(declared_meaning_text(century,"quantityUnit",lang))
+            for bad in (0, -1, True, "20"):
+                self.assertIsNone(declared_meaning_text({"ordinalIndex":{"value":bad}},"ordinalIndex",lang))
+
     def test_declared_binding_and_meaning(self):
         _,_,row=fixture()
         row["grammarReview"]["facts"]=[

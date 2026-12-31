@@ -17,14 +17,32 @@ structure Measure (s : Selected db key) where
 
 omit [DecidableEq E] in
 def Cursor.measure (phrase : Cursor s) : Except Failure (Measure s) := do
-  let some [n,u] := phrase.children | throw .wrongSource
-  unless n.node.row.grammar.category == .lex .NUM &&
-      n.node.row.grammar.dependency == some .nummod &&
-      u.node.row.grammar.dependency.isNone && n.node.children.isEmpty &&
-      u.node.children.isEmpty do throw .wrongSource
+  let (n,u,_) ← match phrase.numberUnitPair with
+    | .error .invalidTree => throw .wrongSource
+    | other => other
   let some (.quantityMagnitude amount) := (← n.bound).meaning | throw .missingEvidence
   let some (.quantityUnit scale) := (← u.bound).meaning | throw .missingEvidence
   return ⟨n,u,amount,scale⟩
+
+/-- A calendar position retains the genuine ordinal and calendar unit,
+not a number of elapsed units, an absolute day, a particular era, or the
+effective legal edition. A temporal suffix stays a lexical relation. -/
+structure CalendarOrdinal (s : Selected db key) where
+  private mk ::
+  number : Cursor s
+  unit : Cursor s
+  index : Nat
+  scale : CnLaw.Quantitative.Unit
+  suffix : Option (Cursor s × Tense.Connective.Relation)
+
+omit [DecidableEq E] in
+def Cursor.calendarOrdinal (phrase : Cursor s) : Except Failure (CalendarOrdinal s) := do
+  let (number,unit,suffix) ← phrase.numberUnitPair true
+  let some (.ordinalIndex index) := (← number.bound).meaning | throw .missingEvidence
+  let some (.quantityUnit scale) := (← unit.bound).meaning | throw .missingEvidence
+  unless index > 0 && scale.isCalendar && phrase.node.row.grammar.category == .lex .NOUN &&
+      unit.node.row.grammar.category == .lex .NOUN do throw .wrongSource
+  return ⟨number,unit,index,scale,suffix⟩
 
 omit [DecidableEq E] in
 private def comparison (phrase : Cursor s) : Except Failure Comparison := do

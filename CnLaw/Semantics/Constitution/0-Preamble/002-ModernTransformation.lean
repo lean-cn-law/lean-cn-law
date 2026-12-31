@@ -10,7 +10,7 @@ formalized_article preamble
   where
   | S paragraph2.sentence1 source "2[1]" retained_from .enacted1982 through .amended1999
     | NOUN .obl
-      | NUM "一八四〇" .nummod => model historicalNumber : Nat := 1840
+      | NUM "一八四〇" .nummod => model historicalNumber : CnLaw.Quantitative.OrdinalIndex := ⟨1840⟩
       | NOUN "年" => model yearUnit : CnLaw.Quantitative.Unit := .calendarYear
       | ADP "以后" .case => model afterReference : Tense.Connective.Relation := .after
     | PUNCT "，"
@@ -32,7 +32,7 @@ formalized_article preamble
 
   | S paragraph2.sentence1 source "2[1]" retained_from .amended2004 through .amended2004
     | NOUN .obl
-      | NUM "一八四０" .nummod => model historicalNumber : Nat := 1840
+      | NUM "一八四０" .nummod => model historicalNumber : CnLaw.Quantitative.OrdinalIndex := ⟨1840⟩
       | NOUN "年" => model yearUnit : CnLaw.Quantitative.Unit := .calendarYear
       | ADP "以后" .case => model afterReference : Tense.Connective.Relation := .after
     | PUNCT "，"
@@ -54,7 +54,7 @@ formalized_article preamble
 
   | S paragraph2.sentence1 source "2[1]" retained_from .amended2018
     | NOUN .obl
-      | NUM "一八四○" .nummod => model historicalNumber : Nat := 1840
+      | NUM "一八四○" .nummod => model historicalNumber : CnLaw.Quantitative.OrdinalIndex := ⟨1840⟩
       | NOUN "年" => model yearUnit : CnLaw.Quantitative.Unit := .calendarYear
       | ADP "以后" .case => model afterReference : Tense.Connective.Relation := .after
     | PUNCT "，"

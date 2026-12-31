@@ -527,6 +527,30 @@ def Cursor.apposition (head : Cursor s) : Except Failure (Apposition s) := do
 
 open CnLaw.Quantitative
 
+omit [DecidableEq E] in
+/-- The direct numeric dependent and its unit use one source geometry
+for measured and ordinal readings. The optional trailing temporal
+delimiter is permitted only for ordinal calendar expressions, and
+retains its independently typed meaning rather than being discarded. -/
+def Cursor.numberUnitPair (phrase : Cursor s) (allowTemporalSuffix := false) :
+    Except Failure (Cursor s × Cursor s × Option (Cursor s × Tense.Connective.Relation)) := do
+  let some parts := phrase.children | throw .invalidTree
+  let pair : Cursor s × Cursor s × Option (Cursor s × Tense.Connective.Relation) ← match parts with
+    | [number,unit] => pure (number,unit,none)
+    | [number,unit,marker] => do
+      unless allowTemporalSuffix && marker.node.children.isEmpty &&
+          marker.node.row.grammar.dependency == some .case &&
+          [.lex .ADP,.lex .PART].contains marker.node.row.grammar.category do throw .wrongSource
+      let some (.eventTimeRelation relation) := (← marker.bound).meaning | throw .missingEvidence
+      pure (number,unit,some (marker,relation))
+    | _ => throw .wrongSource
+  let (number,unit,suffix) := pair
+  unless number.node.row.grammar.category == .lex .NUM &&
+      number.node.row.grammar.dependency == some .nummod &&
+      unit.node.row.grammar.dependency.isNone && number.node.children.isEmpty &&
+      unit.node.children.isEmpty do throw .wrongSource
+  return (number,unit,suffix)
+
 structure IndefiniteMeasure (s : Selected db key) where
   private mk ::
   number : Cursor s
@@ -537,12 +561,7 @@ structure IndefiniteMeasure (s : Selected db key) where
 omit [DecidableEq E] in
 /-- A source-indefinite measure has no numerical magnitude. -/
 def Cursor.indefiniteMeasurePhrase (phrase : Cursor s) : Except Failure (IndefiniteMeasure s) := do
-  let some parts := phrase.children | throw .invalidTree
-  let [number,unit] := parts | throw .wrongSource
-  unless number.node.row.grammar.category == .lex .NUM &&
-      number.node.row.grammar.dependency == some .nummod &&
-      unit.node.row.grammar.dependency.isNone && number.node.children.isEmpty &&
-      unit.node.children.isEmpty do throw .wrongSource
+  let (number,unit,_) ← phrase.numberUnitPair
   let some (.indefiniteCardinality n) := (← number.bound).meaning | throw .missingEvidence
   let some (.quantityUnit u) := (← unit.bound).meaning | throw .missingEvidence
   return ⟨number,unit,n,u⟩

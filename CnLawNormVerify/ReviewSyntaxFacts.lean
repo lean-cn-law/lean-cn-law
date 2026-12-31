@@ -163,6 +163,7 @@ private def meaningCode : SourceAtomicMeaning → String
   | .lexicalModifier _ => "lexicalModifier"
   | .eventTimeRelation _ => "eventTimeRelation"
   | .lawIdentity _ => "lawIdentity"
+  | .ordinalIndex _ => "ordinalIndex"
 
 private def FactKind.code : FactKind → String × Option String
   | .coordination => ("coordination",none)
