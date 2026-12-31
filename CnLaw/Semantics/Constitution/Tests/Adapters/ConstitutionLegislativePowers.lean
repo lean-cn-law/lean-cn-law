@@ -34,21 +34,29 @@ private def coverageOf (scope : LegislativeScope) : LegislativeCoverage :=
   (scope.actions.filter (· == .amendConstitution), scope.actions.filter (· == .superviseImplementation),
     scope.pairs, [scope.actor])
 
+private def legislativeCoverageInput : Option LegislativeCoverage :=
+  (legislativeScope .amended2018).map coverageOf
+
 @[legal_auxiliary "以同一次读取取得正式条文树的明列立法和监督权能"]
 private def legislativeCoverage : LegislativeCoverage :=
-  ((legislativeScope .amended2018).map coverageOf).getD ([],[],[],[])
+  legislativeCoverageInput.getD ([],[],[],[])
 
 @[legal_auxiliary "供完整性核验的独立短语及配对"]
 private def independentLegislativeCoverage : LegislativeCoverage :=
   (constitutionalAmendmentEntries.flatMap Prod.snd, supervisionEntries.flatMap Prod.snd,
     basicLegislationEntries.flatMap Prod.snd, congressIntroductionEntries.flatMap Prod.snd)
 
+-- Check the complete option, including presence, exactly once. Keep the
+-- selected computation named so projecting its checked value is rewriting,
+-- not a second conversion that normalizes the entire source registry.
+private theorem legislativeCoveragePresent :
+    legislativeCoverageInput = some independentLegislativeCoverage := by
+  decide +kernel
+
 @[legal_auxiliary "一次核验全部立法权能及其正式条文共同主体"]
 private theorem legislativeCoverageMatches :
     independentLegislativeCoverage = legislativeCoverage := by
-  have found : some independentLegislativeCoverage =
-      (legislativeScope .amended2018).map coverageOf := by decide +kernel
-  exact congrArg (fun row : Option LegislativeCoverage => row.getD ([],[],[],[])) found
+  simp only [legislativeCoverage, legislativeCoveragePresent, Option.getD_some]
 
 @[legal_auxiliary "合并经核对的明列行为类别，保留对应查询顺序"]
 private def aggregateLegislativeFunctions (coverage : LegislativeCoverage) : List Function :=
