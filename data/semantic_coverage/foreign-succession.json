@@ -1,0 +1,44 @@
+[
+  {
+    "law_id": "cn_03_022",
+    "article": "19",
+    "module": "CnLaw.Semantics.Procedural.ForeignRelated.Succession",
+    "theorem": "CnLaw.Semantics.ForeignSuccession.multiple_iff"
+  },
+  {
+    "law_id": "cn_03_022",
+    "article": "19",
+    "module": "CnLaw.Semantics.Procedural.ForeignRelated.Succession",
+    "theorem": "CnLaw.Semantics.ForeignSuccession.fallbacks"
+  },
+  {
+    "law_id": "cn_03_022",
+    "article": "20",
+    "module": "CnLaw.Semantics.Procedural.ForeignRelated.Succession",
+    "theorem": "CnLaw.Semantics.ForeignSuccession.residence_missing"
+  },
+  {
+    "law_id": "cn_03_022",
+    "article": "32",
+    "module": "CnLaw.Semantics.Procedural.ForeignRelated.Succession",
+    "theorem": "CnLaw.Semantics.ForeignSuccession.established_iff"
+  },
+  {
+    "law_id": "cn_03_022",
+    "article": "33",
+    "module": "CnLaw.Semantics.Procedural.ForeignRelated.Succession",
+    "theorem": "CnLaw.Semantics.ForeignSuccession.effect_iff"
+  },
+  {
+    "law_id": "cn_03_022",
+    "article": "34",
+    "module": "CnLaw.Semantics.Procedural.ForeignRelated.Succession",
+    "theorem": "CnLaw.Semantics.ForeignSuccession.situs_rules"
+  },
+  {
+    "law_id": "cn_03_022",
+    "article": "35",
+    "module": "CnLaw.Semantics.Procedural.ForeignRelated.Succession",
+    "theorem": "CnLaw.Semantics.ForeignSuccession.distinct_situs"
+  }
+]
