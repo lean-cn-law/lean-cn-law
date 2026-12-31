@@ -566,9 +566,6 @@ def Hit.procedureGeometry {name : Lean.Name} (root : Hit s name) :
   unless act.node.children.isEmpty && act.node.row.grammar.dependency.isNone do throw .wrongSource
   return ⟨subject,condition,act,kind⟩
 
-/-- Resolve the actual ordered operand occurrences and their actor/action
-references within the checked geometry. A successful geometry alone never
-authorizes a procedure; all source conditions and bindings are still checked. -/
 /-- One actual procedure operand and its own source actor. Each step
 retains its exact predicate occurrence and typed reference. -/
 def ProcedureGeometry.readStep (g : ProcedureGeometry s)
@@ -592,6 +589,9 @@ theorem ProcedureGeometry.readStep_fromChecks (g : ProcedureGeometry s)
     g.readStep input = .ok (ProcedureStep.mk input.name input.binding action who) := by
   simp [ProcedureGeometry.readStep,inside,subject,actorInside,resolved,predicate,bind,Except.bind] <;> rfl
 
+/-- Resolve the actual ordered operand occurrences and their actor/action
+references within the checked geometry. A successful geometry alone never
+authorizes a procedure; all source conditions and bindings are still checked. -/
 def ProcedureGeometry.readSteps (g : ProcedureGeometry s)
     (located : LocatedConditionPlan s) : Except Failure (List (ProcedureStep s)) := do
   let plan := located.plan
