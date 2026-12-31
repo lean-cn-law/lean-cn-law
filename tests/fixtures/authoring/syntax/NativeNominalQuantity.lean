@@ -70,9 +70,12 @@ private def check : Option Bool := do
     if i == group.id then {row with group := some .all} else row
   let tree ← certify rows
   guard (tree.index.text == selected.record.tree.index.text && !validate selected selected.record.site rows)
-  let altered : Registry Edition := {db with record := fun id e =>
-    if id == selected.record.site.identity && e == .enactedinitial then .ok ⟨selected.record.site,tree⟩
-    else db.record id e}
+  let altered : Registry Edition :=
+    { db with
+      record := fun id e =>
+        if id == selected.record.site.identity && e == .enactedinitial then
+          .ok ⟨selected.record.site,tree⟩
+        else db.record id e }
   let invalid ← (altered.atEdition (testArticle.key `rule) .enactedinitial).toOption
   let wrong ← (query invalid `rule.use).toOption
   let wrongFrame ← (wrong.cursor.predicateContentFor none).toOption
@@ -80,7 +83,7 @@ private def check : Option Bool := do
   return true
 
 #guard check == some true
-/-- The compiler's closed type vocabulary is untouched by widening the
+/- The compiler's closed type vocabulary is untouched by widening the
 syntax position. Both model shapes lower to the same typed payload and
 unregistered / ambiguous types remain errors. -/
 open Lean in
