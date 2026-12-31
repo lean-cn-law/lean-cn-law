@@ -11,13 +11,14 @@ def command(*args,**kw):return sp.run(args,check=True,**kw)
 def git(*args):return sp.check_output(['git','--no-optional-locks',*args])
 root=P.cwd().resolve()
 tools=P(__file__).parent.resolve()
-def trusted_trial_context(env):
+def trusted_trial_context(env,approval="APPROVED_STATIC_HEADER_SHA"):
+    check(approval in ("APPROVED_STATIC_HEADER_SHA","APPROVED_HISTORY_SHA"),"unknown reviewed approval lane")
     # Re-use the existing protected-main resolver; a missing environment pin
     # is not an approval or a guessed first parent.
     sys.path.insert(0,str(root/'scripts'))
     import legacy_import_baseline as baseline
     check(env.get('GITHUB_ACTIONS')=='true' and env.get('GITHUB_EVENT_NAME')=='workflow_dispatch'
-          and env.get('APPROVED_STATIC_HEADER_SHA')==env.get('GITHUB_SHA')
+          and env.get(approval)==env.get('GITHUB_SHA')
           and env.get('GITHUB_REPOSITORY')==baseline.OFFICIAL_REPO
           and baseline.official_ci_root(root,env),'not a reviewed disposable dispatch')
     ctx=baseline.context_for_run(root,env)
@@ -73,6 +74,139 @@ def manifest(candidates=None):
             return scan_source(f,candidates)
         return h(f)
     return {str(f):seal_input(f) for f in [*paths,tools/'compiler.py',tools/'job.py',tools/'controls.py',tools/'native_controls.py',tools/'resident_broker.py']}
+def preparation_targets(resident):
+    targets=['CnLawTools.HeaderCache.Detect','cnlaw-static-header']
+    if resident:targets.append('cnlaw-static-resident')
+    # The same independent registry controls are required in either frontend.
+    return targets+['CnLaw.Kernel.Syntax.Source.EditionRegistry']
+
+def discover(possible,files,private,env,run_native):
+    # The sole native eligibility detector. Callers choose a source roster,
+    # never a law-specific acceleration list or a second parser.
+    check(len(possible)==len(set(possible)),'duplicate requested source')
+    (private/'files').write_text('\n'.join(possible)+'\n')
+    detect=private/'DetectDriver.lean'
+    detect.write_text('import CnLawTools.HeaderCache.Detect\nopen Lean Elab Command\nrun_cmd CnLawTools.HeaderCache.detect\n')
+    run_native(['lake','env','lean','-j1','--root='+str(private),str(detect)],env)
+    chosen=json.loads((private/'selected.json').read_bytes())
+    check(all(item['path'] in possible for item in chosen),'unscanned target')
+    check(len(chosen)==len(set(x['path'] for x in chosen)),'duplicate source')
+    return chosen,headers_for(chosen,files)
+
+def grouped(chosen,headers):
+    cohorts={}
+    for x in chosen:
+        header=headers[str(root/x['path'])]
+        cohorts.setdefault(fingerprint([x['imports'],header['rawSHA']]),[]).append(x)
+    return cohorts
+
+def large_cohorts(cohorts):
+    # Existing measured amortization rule. Keep each exact header group
+    # together in the real Lake target queue, and compile all other requested
+    # targets through ordinary Lean rather than silently removing them.
+    return [x for cohort in cohorts.values() if len(cohort)>=12 for x in cohort]
+
+def launch(private,env,files,seal,chosen,headers,paths,mode,resident,run_native):
+    # Same exact compiler adapter and same already-qualified private broker.
+    # The actual Lake launcher owns all output, traces and build hashes.
+    prepared_start=time.monotonic()
+    check(files==manifest(),'source change before launch')
+    lean=P(sp.check_output(['lake','env','lean','--print-prefix'],text=True).strip())/'bin/lean'
+    policy=dict(lean=str(lean),lean_sha=h(lean),root=str(root),job=fingerprint([seal,uuid.uuid4().hex]),ab=mode=="--ab",
+                headers={str(root/x['path']):headers[str(root/x['path'])] for x in chosen},
+                sources={str(root/x['path']):files[str(root/x['path'])] for x in chosen})
+    if resident:
+        binary=root/'.lake/build/bin/cnlaw-static-resident'
+        check(binary.is_file() and binary.resolve()==binary and os.access(binary,os.X_OK),'missing native resident frontend')
+        # Same actual remote 2-worker cap; the local six-worker pilot is not
+        # a portable hosted-runner admission rule.
+        policy['resident']=dict(native=str(binary),sha=h(binary),workers=2)
+    (private/'policy.json').write_text(json.dumps(policy))
+    (private/'names').write_text('\n'.join(paths)+'\n')
+    shim=private/'compile'
+    shutil.copyfile(tools/'compiler.py',shim);shim.chmod(0o700)
+    check(h(shim)==files[str(tools/'compiler.py')],'compiler adapter changed')
+    native=root/'.lake/build/bin/cnlaw-static-header'
+    check(native.is_file() and native.resolve()==native and os.access(native,os.X_OK),'missing native header verification driver')
+    start=time.monotonic()
+    if resident:
+        sys.path.insert(0,str(tools))
+        import resident_broker
+        server=resident_broker.serve(private,policy)
+    else:server=nullcontext()
+    with server:
+        run_native(['lake','env',str(native),str(shim),str(private/'names'),mode],env)
+    return dict(preparation_seconds=start-prepared_start,lake_seconds=time.monotonic()-start)
+
+def cold_order(possible,chosen):
+    # Explicitly retain every originally requested source, including
+    # unrecognized author syntax and small independent cohorts.
+    accelerated=[x['path'] for x in chosen]
+    check(len(accelerated)==len(set(accelerated)) and set(accelerated)<=set(possible),'invalid resident source partition')
+    selected=set(accelerated)
+    order=accelerated+[p for p in possible if p not in selected]
+    check(len(order)==len(possible) and set(order)==set(possible),'incomplete cold roster')
+    return order
+
+def cold_receipts(paths,chosen,files,reports):
+    from lean_module_path import module_name_for_path
+    eligible={module_name_for_path(P(x['path'])) for x in chosen}
+    requested={module_name_for_path(P(path)):path for path in paths}
+    names=[r['module'] for r in reports]
+    check(len(names)==len(set(names)) and set(names)<=eligible,'invalid resident receipt roster')
+    # Native --cold forbids prewarmed outputs and cache reuse. Every requested
+    # module must now have a real Lake trace, regardless of resident fallback.
+    traces={}
+    for name,path in requested.items():
+        stem=P(path).with_suffix('');trace=root/'.lake/build/lib/lean'/stem.with_suffix('.trace')
+        check(trace.is_file() and trace.resolve()==trace and not trace.is_symlink(),"missing or linked actual Lake trace")
+        entry=json.loads(trace.read_bytes())
+        check(entry.get('synthetic') is False and entry.get('outputs',{}).get('o'),'missing actual compiler trace '+name)
+        traces[name]=h(trace)
+    ordinary=warm=0
+    for r in reports:
+        name=r['module'];source=root/requested[name];stem=P(requested[name]).with_suffix('')
+        check(r['source']==files[str(source)] and h(source)==r['source'],'resident source drift')
+        outputs={'-o':root/'.lake/build/lib/lean'/stem.with_suffix('.olean'),'-i':root/'.lake/build/lib/lean'/stem.with_suffix('.ilean'),'-c':root/'.lake/build/ir'/stem.with_suffix('.c')}
+        setup=root/'.lake/build/ir'/stem.with_suffix('.setup.json')
+        argv=r['argv']
+        check(r['setup']['sha']==h(setup) and argv[argv.index('-o')-1]==str(source) and argv[argv.index('--setup')+1]==str(setup) and all(argv[argv.index(k)+1]==str(p) for k,p in outputs.items()),'resident actual call/setup drift')
+        labels=[x['label'] for x in r['records']]
+        check(labels in (['resident'],['ordinary','resident']),'invalid actual resident phase')
+        final=r['records'][-1]
+        check(set(final['artifacts'])==set(outputs) and all(h(p)==final['artifacts'][k]['sha'] for k,p in outputs.items()),'resident Lake output drift')
+        if labels==['ordinary','resident']:
+            check(all(r['records'][0][k]==final[k] for k in ('artifacts','stdout','stderr')),'resident comparison drift');ordinary+=1
+        else:warm+=1
+    return dict(requested=len(paths),eligible=len(eligible),resident=len(names),ordinary_fallback=len(paths)-len(names),ordinary_comparisons=ordinary,warm_only=warm,trace_sha=fingerprint(traces),resident_receipts_sha=fingerprint(sorted(reports,key=lambda r:r['module'])),phase_seconds={phase:sum(op['seconds'] for r in reports for op in r['records'] if op['label']==phase) for phase in ('ordinary','resident')})
+
+def cold_resident_build(paths,run_native,*,approval):
+    """Reviewed exact cold roster, no prewarmed or externally supplied native artifacts.
+
+    Caller prepares actual dependencies, verifies absent outputs, then retains
+    its existing stock/proof/source/edition gates independently. This function
+    neither chooses a law nor replaces any of the caller's obligations.
+    """
+    check(os.name=='posix' and sys.version_info>=(3,11),'POSIX CI required')
+    check(not any(os.getenv(k) for k in ('LEAN_PATH','LEAN_SRC_PATH','LEAN_OPTS','STATIC_JOB')),'start from clean shell')
+    check((approval=="APPROVED_HISTORY_SHA" and os.getenv("CNLAW_HISTORY_RESIDENT")=="true") or (approval=="APPROVED_STATIC_HEADER_SHA" and os.getenv("CNLAW_DISPOSABLE_TRUSTED_JOB")=="1"),"explicit reviewed resident mode required")
+    ctx=trusted_trial_context(os.environ,approval=approval)
+    check(paths and len(paths)==len(set(paths)),'empty or duplicate cold source roster')
+    started=time.monotonic();files=manifest();seal=fingerprint(files)
+    from lean_module_path import module_name_for_path,source_path_for_module
+    for p in paths:
+        q=P(p);check(not q.is_absolute() and q.as_posix()==p and source_path_for_module(module_name_for_path(q)).as_posix()==p and str(root/q) in files,'unreviewed cold source')
+    with tempfile.TemporaryDirectory(prefix='lean-local-') as temp:
+        private=P(temp).resolve();env=dict(os.environ,STATIC_JOB=str(private));chosen,headers=discover(paths,files,private,env,run_native);recognized=len(chosen);chosen=large_cohorts(grouped(chosen,headers));order=cold_order(paths,chosen)
+        detection_done=time.monotonic()
+        launched=launch(private,env,files,seal,chosen,headers,order,'--cold',True,run_native)
+        reports=[json.loads(q.read_bytes()) for q in private.glob('*.record.json')]
+        receipt=cold_receipts(paths,chosen,files,reports)
+        check(files==manifest() and trusted_trial_context(os.environ,approval=approval)==ctx,'reviewed source changed during cold compile')
+        receipt.update(dict(recognized=recognized,discovery_seconds=detection_done-started,launch_preparation_seconds=launched['preparation_seconds'],lake_seconds=launched['lake_seconds'],total_seconds=time.monotonic()-started,commit=ctx['candidate'],source=seal,adopted=False))
+        print('Cold resident actual author build '+json.dumps(receipt,sort_keys=True),flush=True)
+        return receipt
+
 def main():
     check(os.name=='posix' and sys.version_info>=(3,11),'POSIX CI, Python >=3.11')
     check(not any(os.getenv(k) for k in ('LEAN_PATH','LEAN_SRC_PATH','LEAN_OPTS','STATIC_JOB')),'start from clean shell')
@@ -90,13 +224,8 @@ def main():
     print('Verified protected trial base',context['base'],'candidate',context['candidate'],flush=True)
     t1=time.monotonic()
     # Normal Lake preparation; no special flags on runtime, proof or legacy modules.
-    preparation=['CnLawTools.HeaderCache.Detect','cnlaw-static-header']
-    if resident:preparation.append('cnlaw-static-resident')
-    # Both measured modes retain the same independent real native controls.
-    preparation.append('CnLaw.Kernel.Syntax.Source.EditionRegistry')
-    command('lake','build',*preparation)
+    command('lake','build',*preparation_targets(resident))
     command('lake','env',sys.executable,tools/'native_controls.py')
-    lean=P(sp.check_output(['lake','env','lean','--print-prefix'],text=True).strip())/'bin/lean'
     with tempfile.TemporaryDirectory(prefix='lean-local-') as temp:
         job=P(temp).resolve()
         env=dict(os.environ,STATIC_JOB=str(job))
@@ -106,14 +235,8 @@ def main():
         from lean_module_path import source_path_for_module
         targets={source_path_for_module(m).as_posix() for m in project_lean_modules()}
         possible=[p.relative_to(root).as_posix() for p in candidates if p.relative_to(root).as_posix() in targets]
-        (job/'files').write_text('\n'.join(possible)+'\n')
-        detect=job/'DetectDriver.lean'
-        detect.write_text('import CnLawTools.HeaderCache.Detect\nopen Lean Elab Command\nrun_cmd CnLawTools.HeaderCache.detect\n')
-        command('lake','env','lean','-j1','--root='+str(job),detect,env=env)
-        chosen=json.loads((job/'selected.json').read_bytes())
-        check(all(item['path'] in possible for item in chosen),'unscanned target')
-        check(len(chosen)==len(set(x['path'] for x in chosen)),'duplicate source')
-        headers=headers_for(chosen,files)
+        run_native=lambda args,env:command(*args,env=env)
+        chosen,headers=discover(possible,files,job,env,run_native)
         recognized=len(chosen)
         if not chosen:
             check(mode!='--ab','no actual eligible smoke inputs')
@@ -121,10 +244,7 @@ def main():
             if path:=os.getenv('CNLAW_HEADER_TRIAL_REPORT'):
                 P(path).write_text(json.dumps(dict(mode=sys.argv[1],commit=context['candidate'],recognized=0,targets=0,ordinaryOnly=True,total=time.monotonic()-t0)))
             return
-        cohorts={}
-        for x in chosen:
-            header=headers[str(root/x['path'])]
-            cohorts.setdefault(fingerprint([x['imports'],header['rawSHA']]),[]).append(x)
+        cohorts=grouped(chosen,headers)
         if mode=='--ab':
             biggest=max(cohorts.values(),key=len)
             check(len(biggest)>=3,'need three actual same-header smoke candidates')
@@ -133,42 +253,16 @@ def main():
             # Conservative warm amortization threshold, based on measured pilot
             # costs and per-job setup/hash overhead. All smaller cohorts remain
             # ordinary formal compilation in the original verification.
-            chosen=[x for cohort in cohorts.values() if len(cohort)>=12 for x in cohort]
+            chosen=large_cohorts(cohorts)
             if not chosen:
                 print("No large exact-header cohort; ordinary verification continues")
                 if path:=os.getenv('CNLAW_HEADER_TRIAL_REPORT'):
                     P(path).write_text(json.dumps(dict(mode=sys.argv[1],commit=context['candidate'],recognized=recognized,targets=0,ordinaryOnly=True,total=time.monotonic()-t0)))
                 return
         t3=time.monotonic()
-        check(files==manifest(),'source change before launch')
-        policy=dict(lean=str(lean),lean_sha=h(lean),root=str(root),job=fingerprint([seal,uuid.uuid4().hex]),ab=mode=="--ab",
-                    headers={str(root/x['path']):headers[str(root/x['path'])] for x in chosen},
-                    sources={str(root/x['path']):files[str(root/x['path'])] for x in chosen})
-        if resident:
-            binary=root/'.lake/build/bin/cnlaw-static-resident'
-            check(binary.is_file() and binary.resolve()==binary and os.access(binary,os.X_OK),'missing native resident frontend')
-            # Initially qualify the same two OS-level workers as the ordinary
-            # remote resource plan. Local 6-worker experiments aren't CI admission.
-            policy['resident']=dict(native=str(binary),sha=h(binary),workers=2)
-        (job/'policy.json').write_text(json.dumps(policy))
-        (job/'names').write_text('\n'.join(k for k in (x['path'] for x in chosen))+'\n')
-        shim=job/'compile'
-        shutil.copyfile(tools/'compiler.py',shim);shim.chmod(0o700)
-        check(h(shim)==files[str(tools/'compiler.py')],'compiler adapter changed')
         start=time.monotonic()
-        # The workspace loader elaborates actual dependency lakefile.lean
-        # configurations. It requires a native Lake-linked executable, not
-        # the Lean command interpreter's inaccessible builtin initializer.
-        native=root/'.lake/build/bin/cnlaw-static-header'
-        check(native.is_file() and native.resolve()==native and os.access(native,os.X_OK),
-              'missing native header verification driver')
-        if resident:
-            import resident_broker
-            server=resident_broker.serve(job,policy)
-        else:server=nullcontext()
-        with server:
-            command('lake','env',native,shim,job/'names',mode,env=env)
-        elapsed=time.monotonic()-start
+        launched=launch(job,env,files,seal,chosen,headers,[x['path'] for x in chosen],mode,resident,run_native)
+        elapsed=launched["lake_seconds"]
         from lean_module_path import module_name_for_path
         recheckStart=time.monotonic()
         command('lake','--no-build','-q','query',*(f"+{module_name_for_path(P(x['path']))}:olean" for x in chosen))
@@ -188,8 +282,8 @@ def main():
                  for k in ('context','queue','beforeLoad','afterLoad','outputs','other')}
         summary=dict(adapter_seconds=adapter,mode=sys.argv[1],recognized=recognized,targets=len(chosen),intercepted=len(reports),groups=groups,warmOnly=warmOnly,
             unmeasured=len(chosen)-len(reports),child_seconds=phases,wall_seconds=dict(input=t1-t0,
-            dependencies=t2-t1,recognition=t3-t2,seal=start-t3,workspace=elapsed,
-            recheck=end-start-elapsed,noBuildSeconds=noBuildSeconds,total=end-t0),source=seal,
+            dependencies=t2-t1,recognition=t3-t2,seal=start-t3+launched["preparation_seconds"],workspace=elapsed,
+            recheck=end-recheckStart,noBuildSeconds=noBuildSeconds,total=end-t0),source=seal,
             commit=context['candidate'],stockLakeNoBuild=True)
         print(json.dumps(dict(summary,measured=reports)))
         if mode=='--ab':

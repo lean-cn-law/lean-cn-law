@@ -67,6 +67,32 @@ supportInterpreter = true
         with resident_broker.serve(private,policy):run(lake,'env',loader,shim,private/'names','--ab',extra={'STATIC_JOB':str(private)})
         broker_seconds=time.monotonic()-t;run(lake,'--no-build','--no-cache','-q','query',*(f'+{m}:olean' for m in modules))
         reports=[json.loads(p.read_bytes()) for p in sorted(private.glob('*.record.json'))];require(len(reports)==3 and all([x['label'] for x in r['records']]==['ordinary','resident'] and compiler.same(*r['records']) for r in reports),'actual Lake did not run all three resident comparisons');require({r['module'] for r in reports}==set(modules),'wrong real Lake modules');require(all(compiler.h(f)==v for f,v in original.items()),'resident outputs differ from independently built original Lake artifacts')
+        # Qualify the same generic --cold mode used by the whole history
+        # roster, including a genuine ordinary compiler fallback. None of
+        # these three independently authored fixture modules has been built.
+        cold_names=['ColdA','ColdB','ColdLegacy'];cold_modules=['Trial.'+n for n in cold_names]
+        for stem,value in zip(cold_names,[6,7,8]):
+            text=prefix+f'namespace {stem}\ndef a : Nat := {value}\nprivate def b := a + 2\ntheorem good : b = {value+2} := rfl\nend {stem}\n'
+            (fixture/f'Trial/{stem}.lean').write_text(text)
+            require(all(not p.exists() for p in artifacts(stem).values()) and not setup(stem).exists(),'cold fixture was prewarmed')
+        cold_paths=[fixture/f'Trial/{n}.lean' for n in cold_names];cold_job=base/'cold';cold_job.mkdir(mode=0o700)
+        cold_policy=dict(policy,job=job.fingerprint([commit,source_sha,'cold']),ab=False,
+            headers={str(f):dict(imports=['Lean.Elab.Frontend'],headerBytes=len(prefix.encode()),rawSHA=hashlib.sha256(prefix.encode()).hexdigest()) for f in cold_paths[:2]},
+            sources={str(f):compiler.h(f) for f in cold_paths[:2]})
+        (cold_job/'policy.json').write_text(json.dumps(cold_policy));(cold_job/'names').write_text('\n'.join(f.relative_to(fixture).as_posix() for f in cold_paths)+'\n');cold_shim=cold_job/'compile';cold_shim.write_bytes(source['scripts/verification/static_header/compiler.py']);cold_shim.chmod(0o700)
+        with resident_broker.serve(cold_job,cold_policy):run(lake,'env',loader,cold_shim,cold_job/'names','--cold',extra={'STATIC_JOB':str(cold_job)})
+        run(lake,'--no-build','--no-cache','-q','query',*(f'+{m}:olean' for m in cold_modules))
+        cold_reports=[json.loads(p.read_bytes()) for p in cold_job.glob('*.record.json')];require({r['module'] for r in cold_reports}==set(cold_modules[:2]) and all([x['label'] for x in r['records']]==['ordinary','resident'] and compiler.same(*r['records']) for r in cold_reports),'cold resident/fallback roster mismatch')
+        cold_stock={str(p):compiler.h(p) for stem in cold_names for p in artifacts(stem).values()};cold_traces={stem:compiler.h(fixture/f'.lake/build/lib/lean/Trial/{stem}.trace') for stem in cold_names}
+        # The unknown-to-resident fixture was genuinely built by ordinary
+        # Lean. Independently compare all three cold outputs to stock compiler.
+        cold_compare=base/'cold-ordinary';cold_compare.mkdir();cold_env={**env,'LEAN_PATH':str(fixture/'.lake/build/lib/lean'),'LEAN_NUM_THREADS':'1'}
+        for stem in cold_names:
+            a=cold_compare/stem;a.mkdir();ap={k:a/p.name for k,p in artifacts(stem).items()};src=fixture/f'Trial/{stem}.lean';p=subprocess.run([str(lean),str(src),*(x for k,v in ap.items() for x in (k,str(v))),'--setup',str(setup(stem)),'--json'],cwd=fixture,env=cold_env,capture_output=True);require(p.returncode==0 and not p.stdout and not p.stderr and all(compiler.h(ap[k])==cold_stock[str(f)] for k,f in artifacts(stem).items()),'cold independent ordinary byte comparison failed')
+        # Reusing --cold on a genuinely prewarmed source must fail without
+        # deleting, copying or rewriting its outputs or actual Lake trace.
+        rejected=run(lake,'env',loader,cold_shim,cold_job/'names','--cold',check=False,capture=True,extra={'STATIC_JOB':str(cold_job)})
+        require(rejected.returncode!=0 and b'cold target already built' in rejected.stdout+rejected.stderr and all(compiler.h(p)==h for p,h in cold_stock.items()) and all(compiler.h(fixture/f'.lake/build/lib/lean/Trial/{n}.trace')==h for n,h in cold_traces.items()),'prewarmed --cold target not refused without mutation')
         # The stock Lake negative creates its actual setup but must not emit
         # any of the three compiler outputs. It is not installed as a proof.
         bad=run(lake,'--no-cache','-v','build','+Trial.Bad:olean',check=False,capture=True)
@@ -81,6 +107,6 @@ supportInterpreter = true
         # The real Lake metadata was created by its own elabArts jobs; no
         # trace/cache file is copied from our direct comparison directories.
         traces={stem:compiler.h(fixture/f'.lake/build/lib/lean/Trial/{stem}.trace') for stem in names};verify_source(ctx);require(all(checked_source(commit,n)==v for n,v in source.items()) and job.trusted_trial_context(os.environ)==ctx,'reviewed provenance changed')
-        print('RESIDENT_STOCK_SMOKE '+json.dumps(dict(candidate=commit,protectedBase=ctx['base'],native=policy['resident']['sha'],sourceSHA=source_sha,stockBuildSeconds=stock_seconds,brokerWallSeconds=broker_seconds,actualLakeStock=True,ordinaryArtifacts=original,stockTraces=traces,records=reports,streamNegative=dict(rc=proc.returncode,phase=phase,byteIdentical=True),adopted=False),sort_keys=True),flush=True)
+        print('RESIDENT_STOCK_SMOKE '+json.dumps(dict(candidate=commit,protectedBase=ctx['base'],native=policy['resident']['sha'],sourceSHA=source_sha,stockBuildSeconds=stock_seconds,brokerWallSeconds=broker_seconds,actualLakeStock=True,ordinaryArtifacts=original,stockTraces=traces,records=reports,cold=dict(actualLakeStock=True,requested=3,resident=2,ordinaryFallback=1,artifacts=cold_stock,traceSHA=cold_traces,prewarmedRejected=True),streamNegative=dict(rc=proc.returncode,phase=phase,byteIdentical=True),adopted=False),sort_keys=True),flush=True)
 
 if __name__=='__main__':main()

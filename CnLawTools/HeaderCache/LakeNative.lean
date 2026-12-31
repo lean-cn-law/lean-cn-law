@@ -28,7 +28,9 @@ def build (args : List String) : IO Unit := do
   let [shim,manifest,mode] := args | throw <| IO.userError "missing compiler launcher"
   let files ← IO.FS.lines manifest
   if files.isEmpty then throw <| IO.userError "no static targets"
-  unless mode == "--ab" || mode == "--group" do throw <| IO.userError "unknown mode"
+  if files.toList.eraseDups.length != files.size then
+    throw <| IO.userError "duplicate static targets"
+  unless mode == "--ab" || mode == "--group" || mode == "--cold" do throw <| IO.userError "unknown mode"
   if mode == "--ab" && files.size != 3 then throw <| IO.userError "exactly three smoke targets required"
   -- This executable lives in the workspace, not beside the toolchain's
   -- `lean` binary. Use the actual pinned Lean installation supplied by
@@ -46,8 +48,8 @@ def build (args : List String) : IO Unit := do
     | throw <| IO.userError "cannot resolve workspace"
   let ws := { ws with lakeEnv := { ws.lakeEnv with
     lean := { ws.lakeEnv.lean with lean := (shim : FilePath) },
-    noCache := if mode == "--ab" then true else ws.lakeEnv.noCache,
-    enableArtifactCache? := if mode == "--ab" then some false else ws.lakeEnv.enableArtifactCache? } }
+    noCache := if mode != "--group" then true else ws.lakeEnv.noCache,
+    enableArtifactCache? := if mode != "--group" then some false else ws.lakeEnv.enableArtifactCache? } }
   let mods ← files.mapM fun (path : String) => do
     -- The reviewed manifest contains canonical project-relative module paths.
     -- Lake's path resolver compares the source-directory spelling lexically;
@@ -66,9 +68,9 @@ def build (args : List String) : IO Unit := do
     unless (← IO.FS.realPath mod.leanFile) == canonical do
       throw <| IO.userError s!"path mismatch {path}"
     pure mod
-  -- Smoke only: exact root modules and official Lake's own cleanup API.
-  -- No source edit and no package/output cache deletion beyond these targets.
-  if mode == "--ab" then
+  -- Both cold modes authenticate exact root modules. Only the three-file
+  -- smoke clears outputs; a whole cold roster must already be unbuilt.
+  if mode != "--group" then
     let canonicalBase ← IO.FS.realPath base
     let expectedBuild ← IO.FS.realPath (base / ".lake" / "build")
     unless expectedBuild == canonicalBase / ".lake" / "build" do
@@ -83,6 +85,16 @@ def build (args : List String) : IO Unit := do
       let expectedIr := Lean.modToFilePath (expectedBuild / "ir") modulePrefix ""
       verifyOutputParent mod.leanLibDir expectedLean
       verifyOutputParent mod.irDir expectedIr
+    if mode == "--cold" then
+      for mod in mods do
+        for output in #[mod.ltarFile, mod.oleanFile, mod.oleanServerFile,
+            mod.oleanPrivateFile, mod.ileanFile, mod.irSigFile, mod.irFile,
+            mod.cFile, mod.bcFile] do
+          if (← output.pathExists) || (← (output.addExtension "hash").pathExists) then
+            throw <| IO.userError s!"cold target already built: {mod.name}"
+        if (← mod.traceFile.pathExists) || (← mod.setupFile.pathExists) then
+          throw <| IO.userError s!"cold target already prepared: {mod.name}"
+  if mode == "--ab" then
     for mod in mods do
       mod.clearOutputArtifacts
       mod.clearOutputHashes

@@ -87,6 +87,44 @@ class HistoryQualificationTests(unittest.TestCase):
                     runner.measure_history_compilation([*authors, *support], root=root)
                 build.assert_called_once()
 
+    def test_resident_cold_keeps_exact_original_stock_support_and_failure(self):
+        import tempfile
+        from verification import history_qualification as runner
+        from verification.static_header import job as frontend
+        authors=["CnLaw.Semantics.Example.One","CnLaw.Semantics.Example.Legacy"]
+        support=list(audit.HISTORY_SUPPORT);dep="CnLaw.Kernel.Example"
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td).resolve();paths=[runner.source_path_for_module(m).as_posix() for m in [*authors,dep]]
+            for path in paths:
+                p=root/path;p.parent.mkdir(parents=True,exist_ok=True);p.write_text("-- test source\n")
+            artifact=root/".lake/build"/sorted(runner.allowed(authors[0]))[0]
+            report={"requested":2,"eligible":1,"resident":1,"ordinary_fallback":1}
+            with patch.object(runner.subprocess,"check_output",return_value="\0".join(paths)), \
+                 patch.object(runner,"header_imports",return_value=[{dep},{dep,authors[0]}]), \
+                 patch.object(runner,"package_targets",return_value=[]), \
+                 patch.object(frontend,"root",root),patch.object(frontend,"trusted_trial_context") as gate, \
+                 patch.object(frontend,"cold_resident_build",return_value=report) as cold, \
+                 patch.object(runner,"run") as tools,patch.object(runner,"build") as build, \
+                 patch.object(runner,"project_rows",return_value={"dummy":root/paths[0]}):
+                receipt=runner.measure_history_compilation([*authors,*support],root=root,resident=True)
+                gate.assert_called_once_with(os.environ,approval="APPROVED_HISTORY_SHA")
+                self.assertEqual(cold.call_args.args[0],paths[:2]);self.assertEqual(cold.call_args.kwargs,{"approval":"APPROVED_HISTORY_SHA"})
+                self.assertEqual(receipt["resident"],report)
+                self.assertEqual([c.args[0] for c in build.call_args_list],[[dep],[dep],authors,support,[*authors,*support]])
+                self.assertEqual([c.kwargs.get("stock",False) for c in build.call_args_list],[False,True,True,False,True])
+                self.assertEqual([c.kwargs["label"] for c in tools.call_args_list],["history-resident-tools","history-resident-controls"])
+                build.reset_mock();cold.reset_mock();tools.reset_mock()
+                def prewarm(*args,**kwargs):
+                    artifact.parent.mkdir(parents=True,exist_ok=True);artifact.write_bytes(b"unexpected actual author")
+                tools.side_effect=prewarm
+                with self.assertRaisesRegex(ValueError,"already built"):
+                    runner.measure_history_compilation([*authors,*support],root=root,resident=True)
+                cold.assert_not_called();self.assertEqual([c.args[0] for c in build.call_args_list],[[dep],[dep]])
+                artifact.unlink();tools.side_effect=None;build.reset_mock();cold.side_effect=RuntimeError("real resident failure")
+                with self.assertRaisesRegex(RuntimeError,"real resident failure"):
+                    runner.measure_history_compilation([*authors,*support],root=root,resident=True)
+                self.assertEqual([c.args[0] for c in build.call_args_list],[[dep],[dep]])
+
     def test_exact_official_dispatch_and_dirty_source_gate(self):
         from verification import history_qualification as runner
         sha = "a" * 40

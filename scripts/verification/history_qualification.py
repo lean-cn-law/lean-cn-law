@@ -11,7 +11,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 from verification.constitution_history_audit import build_targets, HISTORY_SUPPORT
-from verification.partition_trial import build, resolve_packages, package_targets, allowed, project_rows, digest
+from verification.partition_trial import build, resolve_packages, package_targets, allowed, project_rows, digest, run
 from check_term_import_cycles import header_imports
 from lean_module_path import source_path_for_module
 from verification.verify import verify_constitution_history
@@ -39,7 +39,7 @@ def require_unbuilt(modules: list[str], *, root: Path = ROOT) -> None:
                 raise ValueError(f"article was already built before measurement: {module}")
 
 
-def measure_history_compilation(targets: list[str], *, root: Path = ROOT) -> dict:
+def measure_history_compilation(targets: list[str], *, root: Path = ROOT, resident: bool = False) -> dict:
     """Separate exact actual author compilation from its dependency/support build."""
     authors = [m for m in targets if m not in HISTORY_SUPPORT]
     support = [m for m in targets if m in HISTORY_SUPPORT]
@@ -61,8 +61,28 @@ def measure_history_compilation(targets: list[str], *, root: Path = ROOT) -> dic
     build(dependencies, label="history-author-dependencies", maximum_threads=2)
     build(dependencies, stock=True, label="history-author-dependencies")
     require_unbuilt(authors, root=root)
+    if resident:
+        # Opt-in only, same reviewed approval and existing native controls.
+        # Tool preparation is outside the measured cold author stage.
+        from verification.static_header import job as frontend
+        if root.resolve()!=frontend.root:
+            raise ValueError("resident frontend requires the reviewed actual root")
+        frontend.trusted_trial_context(os.environ,approval="APPROVED_HISTORY_SHA")
+        run(['lake','--no-cache','build',*frontend.preparation_targets(True)],label='history-resident-tools',threads=2)
+        run(['lake','env',sys.executable,str(frontend.tools/'native_controls.py')],label='history-resident-controls',threads=1)
+        require_unbuilt(authors, root=root)
     ready = time.monotonic()
-    build(authors, label="history-author-compilation", maximum_threads=2)
+    resident_receipt = None
+    if resident:
+        # The original roster is passed intact. Only the real source detector
+        # chooses accelerated calls; the remaining targets use ordinary Lean.
+        def execute(args,env):
+            run(['env','STATIC_JOB='+env['STATIC_JOB'],*args],label='history-resident-actual',threads=2)
+        resident_receipt=frontend.cold_resident_build(paths,execute,approval="APPROVED_HISTORY_SHA")
+        if resident_receipt["requested"]!=len(authors) or resident_receipt["resident"]+resident_receipt["ordinary_fallback"]!=len(authors):
+            raise ValueError("incomplete original author compile roster")
+    else:
+        build(authors, label="history-author-compilation", maximum_threads=2)
     compiled = time.monotonic()
     build(authors, stock=True, label="history-author-compilation")
     artifacts = project_rows(authors)
@@ -74,6 +94,8 @@ def measure_history_compilation(targets: list[str], *, root: Path = ROOT) -> dic
                "artifact_count": len(artifacts), "preparation_seconds": ready - start,
                "author_compile_wall_seconds": compiled - ready,
                }
+    if resident_receipt is not None:
+        receipt["resident"] = resident_receipt
     verified = time.monotonic()
     receipt["author_stock_and_inventory_seconds"] = verified - compiled
     # The original support and complete stock build remain mandatory.
@@ -89,7 +111,13 @@ def main() -> None:
     subprocess.run([sys.executable, "scripts/verification/generate_constitution_historical_corpus.py"], cwd=ROOT, check=True)
     targets = build_targets(ROOT)
     resolve_packages()
-    measure_history_compilation(targets, root=ROOT)
+    mode=os.getenv("CNLAW_HISTORY_RESIDENT","false")
+    if mode not in ("true","false"):
+        raise ValueError("invalid reviewed history compiler mode")
+    if mode=="true":
+        measure_history_compilation(targets, root=ROOT, resident=True)
+    else:
+        measure_history_compilation(targets, root=ROOT)
     started = time.monotonic()
     verify_constitution_history()
     print(f"Native history audit seconds: {time.monotonic() - started:.3f}", flush=True)

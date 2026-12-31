@@ -123,3 +123,37 @@ if sys.platform != 'win32':
         assert not resident.outputs_for(root,source,ir/'Wrong.setup.json',outputs)
         outputs['-o'].write_bytes(b'old');assert not resident.outputs_for(root,source,setup,outputs)
     print('Resident strict classic/module regions and output containment controls passed')
+
+# Generic cold target/receipt contract (no Lean invocation): the original
+# roster is retained, unrecognized targets remain ordinary, and no forged
+# resident result or synthetic/corrupted actual Lake trace is accepted.
+with tempfile.TemporaryDirectory() as folder:
+    j.root=Path(folder).resolve()
+    paths=['Independent/A.lean','Independent/B.lean','Independent/C.lean']
+    chosen=[dict(path=paths[1]),dict(path=paths[0])]
+    assert j.cold_order(paths,chosen)==[paths[1],paths[0],paths[2]]
+    for bad in ([dict(path=paths[0])]*2,[dict(path='Other/Wrong.lean')]):
+        try:j.cold_order(paths,bad)
+        except RuntimeError:pass
+        else:raise AssertionError('invalid cold partition accepted')
+    inputs={};artifacts={};traces=[]
+    for p in paths:
+        f=j.root/p;f.parent.mkdir(parents=True,exist_ok=True);f.write_text('fixture');inputs[str(f)]=j.h(f)
+        stem=Path(p).with_suffix('');trace=j.root/'.lake/build/lib/lean'/stem.with_suffix('.trace');trace.parent.mkdir(parents=True,exist_ok=True);trace.write_text(json.dumps(dict(synthetic=False,outputs={'o':['stock']})));traces.append(trace)
+        for flag,tree,suffix in [('-o','lib/lean','.olean'),('-i','lib/lean','.ilean'),('-c','ir','.c')]:
+            f=j.root/'.lake/build'/tree/stem.with_suffix(suffix);f.parent.mkdir(parents=True,exist_ok=True);f.write_text('ordinary bytes');artifacts.setdefault(p,{})[flag]={'sha':j.h(f)}
+    op=dict(label='resident',seconds=1,artifacts=artifacts[paths[0]],stdout='out',stderr='err')
+    stem=Path(paths[0]).with_suffix('');setup=j.root/'.lake/build/ir'/stem.with_suffix('.setup.json');setup.write_text('actual setup');argv=[str(j.root/paths[0])]
+    for flag,tree,suffix in [('-o','lib/lean','.olean'),('-i','lib/lean','.ilean'),('-c','ir','.c')]:argv.extend([flag,str(j.root/'.lake/build'/tree/stem.with_suffix(suffix))])
+    argv.extend(['--setup',str(setup),'--json'])
+    record=dict(module='Independent.A',source=inputs[str(j.root/paths[0])],setup=dict(sha=j.h(setup)),argv=argv,records=[dict(op,label='ordinary'),op])
+    result=j.cold_receipts(paths,chosen,inputs,[record]);assert (result['requested'],result['eligible'],result['resident'],result['ordinary_fallback'],result['ordinary_comparisons'])==(3,2,1,2,1)
+    for bad in ([dict(record,module='Other.Wrong')],[record,record],[dict(record,source='wrong')],[dict(record,setup={'sha':'wrong'})],[dict(record,records=[dict(op,label='ordinary',stdout='forged'),op])]):
+        try:j.cold_receipts(paths,chosen,inputs,bad)
+        except RuntimeError:pass
+        else:raise AssertionError('forged resident receipt accepted')
+    traces[2].write_text(json.dumps(dict(synthetic=True,outputs={'o':['stock']})))
+    try:j.cold_receipts(paths,chosen,inputs,[record])
+    except RuntimeError:pass
+    else:raise AssertionError('synthetic ordinary fallback trace accepted')
+print('Cold exact roster, actual output/diagnostic identity and ordinary fallback trace controls passed')

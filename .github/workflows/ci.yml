@@ -44,6 +44,11 @@ on:
         required: false
         default: ""
         type: string
+      history_resident:
+        description: "Optional reviewed native resident frontend for the original cold history build"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -62,6 +67,7 @@ jobs:
       contents: read
     env:
       APPROVED_HISTORY_SHA: ${{ inputs.history_audit_sha }}
+      CNLAW_HISTORY_RESIDENT: ${{ inputs.history_resident }}
     steps:
       - uses: actions/checkout@v5
         with:

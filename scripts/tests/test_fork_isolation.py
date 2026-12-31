@@ -38,6 +38,7 @@ class ForkIsolationTests(unittest.TestCase):
         self.assertEqual(set(jobs), {"inventory", "history_qualification", "semantic_qualification", "resident_smoke"})
         self.assertIn('cron: "23 19 * * *"', header)
         self.assertIn("history_audit_sha:", header)
+        self.assertRegex(header, r"history_resident:\n(?:        .+\n){2}        default: false\n        type: boolean")
         self.assertEqual(workflow_permissions(header), ["permissions:\n  contents: read"])
         self.assertNotRegex(header, r"(?m)^  (pull_request|pull_request_target|push):")
         concurrency = header.split("\nconcurrency:\n", 1)[1].strip()
@@ -83,6 +84,7 @@ class ForkIsolationTests(unittest.TestCase):
             "Independent registered Lean audit qualification").replace(
             "inputs.history_audit_sha", "inputs.semantic_audit_sha").replace(
             "APPROVED_HISTORY_SHA", "APPROVED_SEMANTIC_SHA").replace(
+            "      CNLAW_HISTORY_RESIDENT: ${{ inputs.history_resident }}\n", "").replace(
             "    steps:", "      REGISTERED_SEMANTIC_TAGS: ${{ inputs.semantic_audit_tags }}\n"
             "      REGISTERED_SEMANTIC_SOURCES: ${{ inputs.semantic_audit_sources }}\n"
             "      REGISTERED_SEMANTIC_ORDINARY: ${{ inputs.semantic_audit_ordinary }}\n"
@@ -129,6 +131,7 @@ class ForkIsolationTests(unittest.TestCase):
                          ["    permissions:\n      contents: read"])
         self.assertNotRegex(history, r"(?m)^    (needs|environment):")
         self.assertIn("APPROVED_HISTORY_SHA: ${{ inputs.history_audit_sha }}", history)
+        self.assertIn("CNLAW_HISTORY_RESIDENT: ${{ inputs.history_resident }}", history)
         self.assertIn('test "$GITHUB_REPOSITORY" = lean-cn-law/lean-cn-law', history)
         self.assertIn('test "$APPROVED_HISTORY_SHA" = "$GITHUB_SHA"', history)
         self.assertIn('test "$(git rev-parse HEAD)" = "$GITHUB_SHA"', history)
