@@ -72,8 +72,6 @@ private def checkInheritedFields : CommandElabM Unit := do
       !inheritedField other && !inheritedField bound do
     throwError "unexpected classification of a source field"
 
-run_cmd checkInheritedFields
-
 private def checkConditionCoordinatorCoverage : CommandElabM Unit := do
   let env ← getEnv
   let cases : List (String × Bool) := [
@@ -93,8 +91,6 @@ private def checkConditionCoordinatorCoverage : CommandElabM Unit := do
       throwError "condition-coordinator control lacks a marker"
     unless directConditionCoordinator raw marker == expected do
       throwError "unexpected condition-coordinator source marker coverage"
-
-run_cmd checkConditionCoordinatorCoverage
 
 /-- A named leaf with an explicit term link has a source declaration;
 prose, an inheritance request or a different annotation is not that link.
@@ -267,8 +263,6 @@ private def checkDeclaredReferenceCoverage : CommandElabM Unit := do
     unless explicitAppositionDeterminer root a.raw h.raw det.raw == expected do
       throwError "unexpected forward apposition coverage"
 
-run_cmd checkDeclaredReferenceCoverage
-
 private def checkExplicitSourceSpellingCoverage : CommandElabM Unit := do
   let env ← getEnv
   let cases : List (String × Bool) := [
@@ -295,8 +289,6 @@ private def checkExplicitSourceSpellingCoverage : CommandElabM Unit := do
       throwError "malformed named-reference control"
     unless explicitNamedTermReference leaf == expected do
       throwError "unexpected named-term coverage"
-
-run_cmd checkExplicitSourceSpellingCoverage
 
 
 private def checkExplicitGeometryCoverage : CommandElabM Unit := do
@@ -339,8 +331,6 @@ private def checkExplicitGeometryCoverage : CommandElabM Unit := do
     unless explicitNamedCollective root marker == expected do
       throwError "unexpected collective modifier coverage"
 
-run_cmd checkExplicitGeometryCoverage
-
 
 private def checkCaseGeometryCoverage : CommandElabM Unit := do
   let env ← getEnv
@@ -359,8 +349,6 @@ private def checkCaseGeometryCoverage : CommandElabM Unit := do
       throwError "case geometry control lacks actual suffix"
     unless directCaseMarker root marker == expected do
       throwError "unexpected case geometry coverage"
-
-run_cmd checkCaseGeometryCoverage
 
 private def checkScopedDelimiterCoverage : CommandElabM Unit := do
   let env ← getEnv
@@ -383,7 +371,19 @@ private def checkScopedDelimiterCoverage : CommandElabM Unit := do
       (children.back?.any (fun c => directScopedDelimiter root c)) == last do
       throwError "unexpected scoped delimiter coverage"
 
-run_cmd checkScopedDelimiterCoverage
+/-- Keep the actual parser controls at the same production compile gate.
+The inventory recognizes this one exact command, not arbitrary run_cmd.
+Each independent positive/negative control still runs in its original order. -/
+private def checkArticleLayerParserControls : CommandElabM Unit := do
+  checkInheritedFields
+  checkConditionCoordinatorCoverage
+  checkDeclaredReferenceCoverage
+  checkExplicitSourceSpellingCoverage
+  checkExplicitGeometryCoverage
+  checkCaseGeometryCoverage
+  checkScopedDelimiterCoverage
+
+run_cmd checkArticleLayerParserControls
 
 -- An authored spelling and POS alone is not a semantic binding.
 -- This is a finding list, not a proof of coverage or of rule consumption.

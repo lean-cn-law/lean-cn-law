@@ -273,6 +273,42 @@ end
         with contextlib.redirect_stdout(io.StringIO()), self.assertRaises(RuntimeError):
             verify.run_cmd(self.fixture_runner(), input_text=task)
 
+    def test_article_layer_parser_controls_keep_exact_inventory_boundary(self) -> None:
+        module = "CnLawNormVerify.ArticleLayers"
+        relative = Path("CnLawNormVerify/ArticleLayers.lean")
+        source = (ROOT / relative).read_text(encoding="utf-8")
+        # Build the real production parser with all original controls executed.
+        verify.run_cmd(verify.lean_cmd("lake build " + module), display_output=False)
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            target = root / relative
+            target.parent.mkdir(parents=True)
+            target.write_text(source, encoding="utf-8")
+            manifest = ROOT / "CnLawNormVerify/AxiomAudit.lean"
+            request = dict(root=verify.lean_file_path(root), modules=[module],
+                           audit=verify.lean_file_path(manifest), replays=[])
+            with verify.inventory_request_file(request) as literal:
+                command = f"run_cmd CnLawAudit.collectInventoryFile {literal}"
+                result = verify.run_native_inventory_query(command, [module])
+                self.assertIsInstance(result["theorems"], list)
+                self.assertTrue(all(row["module"] == module for row in result["theorems"]))
+                # Do not silently credit a different command in the same module.
+                for extra in (
+                    "\nrun_cmd pure ()\n",
+                    "\nrun_cmd do\n  checkArticleLayerParserControls\n  pure ()\n",
+                ):
+                    target.write_text(source + extra, encoding="utf-8")
+                    with self.assertRaises(RuntimeError):
+                        verify.run_native_inventory_query(command, [module])
+            # The identifier alone does not authorize a command in another module.
+            foreign = self.root / "ForeignLayerControls.lean"
+            foreign.write_text("import Lean\nopen Lean Elab Command\n"
+                "private def checkArticleLayerParserControls : CommandElabM Unit := pure ()\n"
+                "run_cmd checkArticleLayerParserControls\n", encoding="utf-8")
+            self.compile_source(foreign)
+            with self.assertRaises(RuntimeError):
+                self.collect(["ForeignLayerControls"])
+
     def test_unsupported_command_cannot_be_silently_skipped(self) -> None:
         original = self.source.read_text(encoding="utf-8")
         try:

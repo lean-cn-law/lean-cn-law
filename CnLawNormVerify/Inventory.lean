@@ -213,7 +213,7 @@ private partial def theoremSpans (cmd : Syntax) (replay : Bool := false) (attrib
   if syntaxModule == `CnLawNormVerify.ArticleLayers && kind == `Lean.runCmd &&
       cmd[1].isOfKind ``Parser.Term.doSeqIndent && cmd[1][0].getArgs.size == 1 &&
       cmd[1][0][0][0].isOfKind ``Parser.Term.doExpr &&
-      cmd[1][0][0][0][0].getId == `checkInheritedFields then return #[]
+      cmd[1][0][0][0][0].getId == `checkArticleLayerParserControls then return #[]
   -- Discovery terms and the layer-report command emit no theorem declarations.
   if syntaxModule == `CnLaw.Kernel.Syntax.Compiler.Command &&
       kind == `Lean.Parser.Command.elab && cmd.getArgs.size == 9 &&
