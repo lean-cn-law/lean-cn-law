@@ -93,7 +93,8 @@ def superior (root : Cursor s) (kind : NKind) : Option Norm := do
   let [_,modal,verb] ← predicate.children | none
   let [oblique,_,action] ← verb.children | none
   let [_,constitution] ← oblique.children | none
-  let kinds := ["nationalLaw","administrativeRegulation","localRegulation"].map id5
+  let kinds : List ObjectId := [⟨"cn.legal.nationalLaw"⟩,
+    ⟨"cn.legal.administrativeRegulation"⟩,⟨"cn.legal.localRegulation"⟩]
   guard (subject.node.row.grammar.dependency == some .nsubj &&
     first.node.row.grammar.dependency == some .compound &&
     first.identity == some (id5 "administrativeScope") &&
@@ -137,8 +138,9 @@ def comply (root : Cursor s) (kind : NKind) : Option Norm := do
   guard (country.node.row.grammar.dependency == some .compound &&
     (← organs.nominalHead.toOption).id == head.id && country.identity == some ⟨"cn-prc"⟩ &&
     [head,forces,party,association,unit].mapM Cursor.identity == some
-      (["stateOrgans","armedForces","politicalParties","socialAssociations",
-        "enterpriseAndInstitutionOrganizations"].map id5) &&
+      [⟨"cn.category.stateOrgans"⟩,⟨"cn.category.armedForces"⟩,
+        ⟨"cn.category.politicalParties"⟩,⟨"cn.category.socialAssociations"⟩,
+        ⟨"cn.category.enterpriseAndInstitutionOrganizations"⟩] &&
     (← constituents.children).filterMap Cursor.identity ==
       [(⟨"cn.category.enterpriseOrganization"⟩ : ObjectId),(⟨"cn.category.institutionOrganization"⟩ : ObjectId)] &&
     modal.modality == some .duty && act.identity == some (id5 "complyWithLaw"))
