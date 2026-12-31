@@ -1,0 +1,20 @@
+[
+  {
+    "law_id": "cn_04_072",
+    "article": "40",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.PurchasedServices",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.PurchasedServices.art40_purchasing_services_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "40",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.PurchasedServices",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.PurchasedServices.art40_project_entrustment_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "40",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.PurchasedServices",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.PurchasedServices.art40_cross_regional_exchange_iff"
+  }
+]
