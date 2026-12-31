@@ -1,0 +1,32 @@
+[
+  {
+    "law_id": "cn_08_004",
+    "article": "6",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.Responsibilities",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.Responsibilities.art6_state_council_mechanism_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "6",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.Responsibilities",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.Responsibilities.art6_local_government_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "6",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.Responsibilities",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.Responsibilities.art6_public_security_lead_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "6",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.Responsibilities",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.Responsibilities.art6_courts_and_procuratorates_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "6",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.Responsibilities",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.Responsibilities.art6_business_operator_responsibility_iff"
+  }
+]
