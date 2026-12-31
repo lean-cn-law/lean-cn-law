@@ -1,0 +1,38 @@
+[
+  {
+    "law_id": "cn_08_001",
+    "article": "17",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.AgeOfCriminalResponsibilityCrime",
+    "theorem": "CnLaw.Semantics.CriminalAgeOfCriminalResponsibility.art17_para1_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "17",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.AgeOfCriminalResponsibilityCrime",
+    "theorem": "CnLaw.Semantics.CriminalAgeOfCriminalResponsibility.art17_para2_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "17",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.AgeOfCriminalResponsibilityCrime",
+    "theorem": "CnLaw.Semantics.CriminalAgeOfCriminalResponsibility.art17_para3_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "17",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.AgeOfCriminalResponsibilityCrime",
+    "theorem": "CnLaw.Semantics.CriminalAgeOfCriminalResponsibility.art17_para4_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "17",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.AgeOfCriminalResponsibilityCrime",
+    "theorem": "CnLaw.Semantics.CriminalAgeOfCriminalResponsibility.art17_para5_discipline_order_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "17",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.AgeOfCriminalResponsibilityCrime",
+    "theorem": "CnLaw.Semantics.CriminalAgeOfCriminalResponsibility.art17_para5_special_correction_iff"
+  }
+]
