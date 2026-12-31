@@ -86,12 +86,12 @@ private def checkConditionCoordinatorCoverage : CommandElabM Unit := do
   for (source,expected) in cases do
     let .ok raw := Parser.runParserCategory env `articleIndentedLine source |
       throwError "malformed condition-coordinator control"
-    let `(articleIndentedLine| | $_:ident $[. $_:ident]* $_:articlePhraseExport*
-      $children:articleIndentedLine*) := (⟨raw⟩ : TSyntax `articleIndentedLine) |
+    unless raw.isOfKind `CnLaw.Syntax.articleIndentedPhrase do
       throwError "condition-coordinator control must have a direct parent"
-    let some marker := children.find? (fun c => c.raw[1].getId == `CCONJ) |
+    let children := raw[6].getArgs
+    let some marker := children.find? (fun c => c[1].getId == `CCONJ) |
       throwError "condition-coordinator control lacks a marker"
-    unless directConditionCoordinator raw marker.raw == expected do
+    unless directConditionCoordinator raw marker == expected do
       throwError "unexpected condition-coordinator source marker coverage"
 
 run_cmd checkConditionCoordinatorCoverage
