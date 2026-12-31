@@ -1,6 +1,7 @@
 -- @audit-tag authorization
 import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Kernel.Normative.Authorization
+import CnLaw.Kernel.Temporal.Query
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«058-LegislativePower»
 import CnLaw.Semantics.Constitution.StateInstitutions.Presidency.DecisionQueries
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«079-PresidentialElection»
@@ -154,6 +155,75 @@ private theorem signingChecks :
       decisionAtIndex person npcOrgId 3 7 == .undetermined &&
     check [postHandoff, tenure ⟨"another"⟩ (fun _ => true)] == .undetermined &&
     check [tenure person (fun _ => true) ⟨"cn.office.vicePresident"⟩] == .undetermined
+
+/-- Synthetic evidence only. The same binary assertion is observed through
+the original compatibility view and through a relation with explicit named
+endpoints. An event role keeps distinct occurrences from supplying one
+another's evidence. A raw recorded observation is not source verification. -/
+example (source : SourceText) :
+    let actor : ObjectId := ⟨"fixture.actor"⟩
+    let office : ObjectId := ⟨"fixture.office"⟩
+    let key : ObjectId := ⟨"fixture.holding"⟩
+    let roleActor : ObjectId := ⟨"role.actor"⟩
+    let roleOffice : ObjectId := ⟨"role.office"⟩
+    let roleEvent : ObjectId := ⟨"role.event"⟩
+    let first : ObjectId := ⟨"fixture.event.first"⟩
+    let second : ObjectId := ⟨"fixture.event.second"⟩
+    let period : LegalModel.PropertyPeriod (Nat × Nat) := ⟨fun t => t.2 == 9⟩
+    let basis : LegalModel.PropertyBasis SourceText := .recorded source
+    let binary : LegalModel.TemporalRelation (Nat × Nat) ObjectId ObjectId ObjectId :=
+      ⟨actor, key, office, period, basis, true⟩
+    let required := [(roleActor, actor), (roleOffice, office)]
+    let named (event : ObjectId) (value : Bool) :
+        TemporalObjectRelation (Nat × Nat) ObjectId (Option ObjectId) ObjectId ObjectId Bool SourceText :=
+      ⟨fun role => (required ++ [(roleEvent, event)]).lookup role,
+        ⟨event, [], [⟨event, key, value, period, basis⟩]⟩⟩
+    let raw := fun (_ : Interpretation.Reading SourceText) (_ : Nat × Nat) => false
+    let binaryAt rows time := LegalModel.TemporalRelation.uniqueTruthAt rows raw actor key office time
+    let namedAt rows time := TemporalObjectRelation.uniqueAttributeAtFor rows required raw key time
+    let positive := named first true
+    let negative := named first false
+    binaryAt [binary] (1, 9) = some true ∧ namedAt [positive] (1, 9) = some true ∧
+    binaryAt [{binary with affirmed := false}] (1, 9) = some false ∧ namedAt [negative] (1, 9) = some false ∧
+    binaryAt [binary] (1, 10) = none ∧ namedAt [positive] (1, 10) = none ∧
+    binaryAt [binary, {binary with affirmed := false}] (1, 9) = none ∧
+      namedAt [positive, negative] (1, 9) = none ∧
+    TemporalObjectRelation.uniqueAttributeAtFor [positive, named second false]
+      (required ++ [(roleEvent, first)]) raw key (1, 9) = some true ∧
+    TemporalObjectRelation.uniqueAttributeAtFor [positive, named second false]
+      (required ++ [(roleEvent, second)]) raw key (1, 9) = some false ∧
+    namedAt [positive, named second false] (1, 9) = none ∧
+    LegalModel.Facts.uniqueVerifiedValueAt positive.history.relations
+      (fun _ _ => false) first key (1, 9) = none ∧
+    LegalModel.Facts.uniqueVerifiedValueAt positive.history.relations
+      (fun _ _ => true) first key (1, 9) = some true :=
+  ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
+
+/-- The same identified office has a changing holder attribute, rather than
+two persisted representations of tenure. Two overlapping contradictory
+holder observations for the same office do not select either person.
+The day is deliberately unchanged while the hour changes. -/
+example (source : SourceText) :
+    let office : ObjectId := ⟨"fixture.office"⟩
+    let holderA : ObjectId := ⟨"fixture.holder.A"⟩
+    let holderB : ObjectId := ⟨"fixture.holder.B"⟩
+    let key : ObjectId := ⟨"relation.incumbent"⟩
+    let role : ObjectId := ⟨"role.office"⟩
+    let basis : LegalModel.PropertyBasis SourceText := .recorded source
+    let before : LegalModel.TemporalFactRelation (Nat × Nat) ObjectId ObjectId ObjectId SourceText :=
+      ⟨office, key, holderA, ⟨fun t => t.2 < 12⟩, basis⟩
+    let after : LegalModel.TemporalFactRelation (Nat × Nat) ObjectId ObjectId ObjectId SourceText :=
+      ⟨office, key, holderB, ⟨fun t => 12 ≤ t.2⟩, basis⟩
+    let row : TemporalObjectRelation (Nat × Nat) ObjectId (Option ObjectId) ObjectId ObjectId ObjectId SourceText :=
+      ⟨fun r => if r == role then some office else none, ⟨office, [], [before, after]⟩⟩
+    let overlap := {row with history := {row.history with relations :=
+      [before, after, {before with period := ⟨fun _ => true⟩} ]}}
+    let atTime rows time := TemporalObjectRelation.uniqueAttributeAtFor rows [(role, office)]
+      (fun _ _ => true) key time
+    atTime [row] (1, 11) = some holderA ∧
+    atTime [row] (1, 12) = some holderB ∧
+    atTime [overlap] (1, 12) = none ∧
+    atTime [] (1, 12) = none := ⟨rfl, rfl, rfl, rfl⟩
 
 private def genericChain (origin : String) : Chain Bool String String Nat Nat :=
   { origin := ⟨"order", origin, (show CnLaw.LegalModel (List (_ × ObjectId)) from plenaryStages).reading.source⟩

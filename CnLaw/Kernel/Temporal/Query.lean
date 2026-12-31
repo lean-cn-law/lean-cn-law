@@ -302,12 +302,42 @@ def TemporalRelation.uniqueTruthAt [DecidableEq Left] [DecidableEq Kind] [Decida
     (relations : List (TemporalRelation Instant Left Kind Right Source))
     (readingApplies : CnLaw.Interpretation.Reading Source → Instant → Bool)
     (left : Left) (kind : Kind) (right : Right) (instant : Instant) : Option Bool :=
-  let readings := relations.filter fun r =>
-    decide (r.left = left ∧ r.kind = kind ∧ r.right = right) &&
-      r.period.contains instant && r.basis.isApplicable readingApplies instant
-  match (readings.map (·.affirmed)).eraseDups with
-  | [answer] => some answer
-  | _ => none
+  let readings := TemporalFactRelation.entriesAtUsing relations
+    (fun r => decide (r.left = left ∧ r.kind = kind ∧ r.right = right))
+    (·.period) (·.basis) readingApplies instant
+  agreedValue? (readings.map (·.affirmed))
+
+/-- Exact compatibility of the binary projection with its previous
+selection and duplicate collapse, for every clock, source and role value. -/
+theorem TemporalRelation.uniqueTruthAt_eq_eraseDups
+    [DecidableEq Left] [DecidableEq Kind] [DecidableEq Right]
+    (relations : List (TemporalRelation Instant Left Kind Right Source))
+    (readingApplies : CnLaw.Interpretation.Reading Source → Instant → Bool)
+    (left : Left) (kind : Kind) (right : Right) (instant : Instant) :
+    TemporalRelation.uniqueTruthAt relations readingApplies left kind right instant =
+      (match ((relations.filter fun r =>
+        decide (r.left = left ∧ r.kind = kind ∧ r.right = right) &&
+          r.period.contains instant && r.basis.isApplicable readingApplies instant).map
+            (·.affirmed)).eraseDups with
+      | [answer] => some answer
+      | _ => none) := by
+  simp only [TemporalRelation.uniqueTruthAt, TemporalFactRelation.entriesAtUsing_eq_filter,
+    agreedValue_eq_eraseDups]
+
+-- One legal day may contain independently changing facts. Missing, conflicting
+-- and explicitly false observations are different cases.
+example (source : Source) :
+    let morning : TemporalRelation (Nat × Nat) Nat Nat Nat Source :=
+      ⟨1, 2, 3, ⟨fun t => t.2 == 9⟩, .recorded source, true⟩
+    let noon := {morning with period := ⟨fun t => t.2 == 12⟩, affirmed := false}
+    let conflict := {morning with affirmed := false}
+    TemporalRelation.uniqueTruthAt [morning, noon] (fun _ _ => true) 1 2 3 (1, 9) = some true ∧
+    TemporalRelation.uniqueTruthAt [morning, noon] (fun _ _ => true) 1 2 3 (1, 12) = some false ∧
+    TemporalRelation.uniqueTruthAt [morning, noon] (fun _ _ => true) 1 2 3 (1, 13) = none ∧
+    TemporalRelation.uniqueTruthAt [morning, morning] (fun _ _ => true) 1 2 3 (1, 9) = some true ∧
+    TemporalRelation.uniqueTruthAt [morning, conflict] (fun _ _ => true) 1 2 3 (1, 9) = none ∧
+    TemporalRelation.uniqueTruthAt [morning] (fun _ _ => true) 3 2 1 (1, 9) = none ∧
+    TemporalRelation.uniqueTruthAt [morning] (fun _ _ => true) 1 4 3 (1, 9) = none := ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-- AI：调用者带入时点、事实核验函数和选定的解释；解释可以不返回结果。
 先核验关系的时效和法源，再核验投影解释的依据。返回的是这个查询时点的属性，

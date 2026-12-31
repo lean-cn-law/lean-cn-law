@@ -98,6 +98,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Interpretation.unverified_not_in_current
 -- CnLaw.Kernel.Interpretation.Model
 #print axioms CnLaw.LegalModel.TemporalFactRelation.asProperty_toRelation
+#print axioms CnLaw.LegalModel.TemporalFactRelation.entriesAtUsing_eq_filter
+#print axioms CnLaw.LegalModel.TemporalProperty.entriesAt_eq_filter
 #print axioms CnLaw.LegalModel.agreedValue_eq_eraseDups
 #print axioms CnLaw.LegalModel.eraseDups_isEmpty_eq
 #print axioms CnLaw.LegalModel.supportedEdition_hasRule
@@ -560,6 +562,7 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.LegalModel.ObjectClassificationQuery.classifiesAt_of_selected
 #print axioms CnLaw.LegalModel.ObjectClassificationQuery.judgesDesignationAt_unique
 #print axioms CnLaw.LegalModel.ObjectClassificationQuery.refinement_unresolved_of_missing
+#print axioms CnLaw.LegalModel.TemporalRelation.uniqueTruthAt_eq_eraseDups
 -- CnLaw.Kernel.Temporal.Schedule
 #print axioms CnLaw.Schedule.CoupledDualCap.evalCoupled_cliff_at_cap
 #print axioms CnLaw.Schedule.CoupledDualCap.evalCoupled_monotone_of_factor_le

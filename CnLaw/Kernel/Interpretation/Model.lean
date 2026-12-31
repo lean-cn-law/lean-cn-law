@@ -602,6 +602,37 @@ def PropertyBasis.isApplicable (basis : PropertyBasis Source)
   | .recorded _ => true
   | .interpreted reading => readingApplies reading day
 
+/-- 有时效及法源的关系：主体和右端由一个有类型的关系键连接。
+字段名保留原查询接口的用词；`key` 是关系种类，`value` 是右端，
+不是写在主体对象上的字段。缺少边不等于明确否定。 -/
+structure TemporalFactRelation (Instant Subject Key Value Source : Type) where
+  subject : Subject
+  key : Key
+  value : Value
+  period : PropertyPeriod Instant
+  basis : PropertyBasis Source
+
+/-- Select temporal observations through their identity predicate, actual
+period and interpretation basis. The canonical atom and compatibility
+views share this single pass; a recorded observation remains subject to
+the caller's separate source verification when requested. -/
+@[inline] def TemporalFactRelation.entriesAtUsing (rows : List Row)
+    (matching : Row → Bool) (period : Row → PropertyPeriod Instant)
+    (basis : Row → PropertyBasis Source)
+    (readingApplies : CnLaw.Interpretation.Reading Source → Instant → Bool)
+    (instant : Instant) : List Row :=
+  rows.filter fun row => matching row && (period row).contains instant &&
+    (basis row).isApplicable readingApplies instant
+
+@[simp] theorem TemporalFactRelation.entriesAtUsing_eq_filter
+    (rows : List Row) (matching : Row → Bool) (period : Row → PropertyPeriod Instant)
+    (basis : Row → PropertyBasis Source)
+    (readingApplies : CnLaw.Interpretation.Reading Source → Instant → Bool)
+    (instant : Instant) :
+    TemporalFactRelation.entriesAtUsing rows matching period basis readingApplies instant =
+      rows.filter (fun row => matching row && (period row).contains instant &&
+        (basis row).isApplicable readingApplies instant) := rfl
+
 /-- 查询使用的属性视图，而非事实存储。它回答的是「按这个判据、在所查时点，
 这个对象取什么值」；关系有记录不代表另一解释会给出同一属性。
 不得把此视图作为事实库的行写回或缓存成第二份事实。 -/
@@ -625,9 +656,9 @@ def TemporalProperty.entriesAt [DecidableEq Subject] [DecidableEq Key]
     (readingApplies : CnLaw.Interpretation.Reading Source → Instant → Bool)
     (subject : Subject) (key : Key) (day : Instant) :
     List (TemporalProperty Instant Subject Key Value Source) :=
-  entries.filter fun entry =>
-    decide (entry.subject = subject ∧ entry.key = key) && entry.period.contains day &&
-      entry.basis.isApplicable readingApplies day
+  TemporalFactRelation.entriesAtUsing entries
+    (fun entry => decide (entry.subject = subject ∧ entry.key = key))
+    (·.period) (·.basis) readingApplies day
 
 /-- A unique observed value requires at least one observation, and
 agreement of every further observation. Repeated equal evidence is not
@@ -713,16 +744,6 @@ example : ¬ TemporalProperty.ConstantOn (Source := Nat) [] (fun _ _ => false)
   have impossible := constant 10 rfl
   contradiction
 
-/-- 有时效及法源的关系：主体和右端由一个有类型的关系键连接。
-字段名保留原查询接口的用词；`key` 是关系种类，`value` 是右端，
-不是写在主体对象上的字段。缺少边不等于明确否定。 -/
-structure TemporalFactRelation (Instant Subject Key Value Source : Type) where
-  subject : Subject
-  key : Key
-  value : Value
-  period : PropertyPeriod Instant
-  basis : PropertyBasis Source
-
 /-- 属性视图只由读出的一条关系生成，不写回事实库。 -/
 def TemporalFactRelation.asProperty (edge : TemporalFactRelation Instant Subject Key Value Source) :
     TemporalProperty Instant Subject Key Value Source :=
@@ -738,9 +759,19 @@ def TemporalFactRelation.entriesAt [DecidableEq Subject] [DecidableEq Key]
     (readingApplies : CnLaw.Interpretation.Reading Source → Instant → Bool)
     (subject : Subject) (key : Key) (instant : Instant) :
     List (TemporalFactRelation Instant Subject Key Value Source) :=
-  edges.filter fun edge =>
-    decide (edge.subject = subject ∧ edge.key = key) && edge.period.contains instant &&
-      edge.basis.isApplicable readingApplies instant
+  TemporalFactRelation.entriesAtUsing edges
+    (fun edge => decide (edge.subject = subject ∧ edge.key = key))
+    (·.period) (·.basis) readingApplies instant
+
+/-- The legacy property selection retains exactly the old source rows and
+their order; it neither verifies missing recorded sources nor changes time. -/
+theorem TemporalProperty.entriesAt_eq_filter [DecidableEq Subject] [DecidableEq Key]
+    (entries : List (TemporalProperty Instant Subject Key Value Source))
+    (readingApplies : CnLaw.Interpretation.Reading Source → Instant → Bool)
+    (subject : Subject) (key : Key) (instant : Instant) :
+    TemporalProperty.entriesAt entries readingApplies subject key instant =
+      entries.filter (fun entry => decide (entry.subject = subject ∧ entry.key = key) &&
+        entry.period.contains instant && entry.basis.isApplicable readingApplies instant) := rfl
 
 theorem TemporalFactRelation.asProperty_toRelation (edge : TemporalFactRelation Instant Subject Key Value Source) :
     edge.asProperty.toRelation = edge := by cases edge <;> rfl
