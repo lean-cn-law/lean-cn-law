@@ -1,0 +1,20 @@
+[
+  {
+    "law_id": "cn_04_072",
+    "article": "34",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.RightsRemedy",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.RightsRemedy.art34_rights_protection_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "34",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.RightsRemedy",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.RightsRemedy.art34_complaint_right_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "34",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.RightsRemedy",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.RightsRemedy.art34_handling_and_notice_iff"
+  }
+]
