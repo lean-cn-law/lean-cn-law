@@ -1,0 +1,5 @@
+[
+  {"law_id": "cn_08_001", "article": "367", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.PornographyDefinitionCrime", "theorem": "CnLaw.Semantics.CriminalPornographyDefinition.art367_paragraph_one_definition_iff"},
+  {"law_id": "cn_08_001", "article": "367", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.PornographyDefinitionCrime", "theorem": "CnLaw.Semantics.CriminalPornographyDefinition.art367_paragraph_two_exemption_iff"},
+  {"law_id": "cn_08_001", "article": "367", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.PornographyDefinitionCrime", "theorem": "CnLaw.Semantics.CriminalPornographyDefinition.art367_paragraph_three_exemption_iff"}
+]
