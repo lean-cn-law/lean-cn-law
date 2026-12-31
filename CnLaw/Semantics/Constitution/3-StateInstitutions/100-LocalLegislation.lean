@@ -165,6 +165,7 @@ formalized_article article100
 end CnLaw.Semantics.Constitution.LocalLegislation
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.«0-Preamble».«013-ConstitutionalStatusAndDuty»
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
@@ -189,7 +190,7 @@ private def city100 : ObjectId := ⟨"cn.category.administrative-division.city"�
 private def municipality100 : ObjectId := ⟨"cn.category.administrative-division.municipality"⟩
 private def province100 : ObjectId := ⟨"cn.category.administrative-division.province"⟩
 private def autonomous100 : ObjectId := ⟨"cn.category.administrative-division.autonomous-region"⟩
-private def registry100 := (HistoricalCorpus.registryFor [GeneralPrinciple.article2,RuleOfLaw.article5,article30,CongressStatus.article57,
+private def registry100 := (HistoricalCorpus.registryFor [Preamble.Paragraph13.preamble,GeneralPrinciple.article2,RuleOfLaw.article5,article30,CongressStatus.article57,
   StateInstitution.article62,LocalInstitutions.article95,LocalCongressStatus.article96,LocalDeputyElections.article97,article100]).toOption
 #guard Id.run do
   let some rows := CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article100] article100 | return false

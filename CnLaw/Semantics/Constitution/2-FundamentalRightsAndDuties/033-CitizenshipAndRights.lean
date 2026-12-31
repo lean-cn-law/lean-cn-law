@@ -149,6 +149,7 @@ formalized_article article33
 end CnLaw.Semantics.Constitution.CitizenshipAndRights
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.«0-Preamble».«013-ConstitutionalStatusAndDuty»
 import CnLaw.Semantics.Constitution.Tests.Semantics.ScopeEvidence
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivateProperty»
@@ -190,7 +191,7 @@ open CnLaw CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects
 open CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.CitizenshipAndRights
 
-private def inputs33 := [Preamble.Paragraph05.preamble,GeneralPrinciple.article1,EthnicRelations.article4,RuleOfLaw.article5,PrivateProperty.article13,article33]
+private def inputs33 := [Preamble.Paragraph13.preamble,Preamble.Paragraph05.preamble,GeneralPrinciple.article1,EthnicRelations.article4,RuleOfLaw.article5,PrivateProperty.article13,article33]
 private def id33 (n : String) : ObjectId := ⟨"cn.constitution.art33." ++ n⟩
 private def state : ObjectId := ⟨"cn-prc"⟩
 private def citizen : ObjectId := ⟨"cn.constitution.citizen"⟩

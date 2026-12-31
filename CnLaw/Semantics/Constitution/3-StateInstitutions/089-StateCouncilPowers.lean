@@ -635,6 +635,7 @@ formalized_article article89
 end CnLaw.Semantics.Constitution.StateCouncilPowers
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.«0-Preamble».«013-ConstitutionalStatusAndDuty»
 import CnLaw.Kernel.Syntax.Tree.Powers
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLawNational.N.Constitution.S001.Part002
@@ -687,7 +688,7 @@ private def expected : List (Nat × Lean.Name × ObjectId) := [
   (17,`powers.trainBinding203,⟨"cn.action.train"⟩),
   (17,`powers.assessBinding204,⟨"cn.action.assess"⟩),
   (17,`powers.rewardDisciplineBinding206,⟨"cn.action.rewardDiscipline"⟩)]
-private def database := registryFor [CnLaw.Semantics.Constitution.RuleOfLaw.article5,CnLaw.Semantics.Constitution.StateInstitution.article62,CnLaw.Semantics.Constitution.StateCouncilIdentity.article85,CnLaw.Semantics.Constitution.StateCouncilPowers.article89,CnLaw.Semantics.Constitution.StateCouncilOrganization.article86]
+private def database := registryFor [CnLaw.Semantics.Constitution.Preamble.Paragraph13.preamble,CnLaw.Semantics.Constitution.RuleOfLaw.article5,CnLaw.Semantics.Constitution.StateInstitution.article62,CnLaw.Semantics.Constitution.StateCouncilIdentity.article85,CnLaw.Semantics.Constitution.StateCouncilPowers.article89,CnLaw.Semantics.Constitution.StateCouncilOrganization.article86]
 private def checkActions (e : Edition) : Bool := Id.run do
   let .ok db := database | return false
   let some ref := articlePreparedWindows.referenceFor? e | return false

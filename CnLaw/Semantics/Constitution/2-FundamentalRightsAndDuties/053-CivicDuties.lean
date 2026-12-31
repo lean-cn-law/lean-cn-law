@@ -98,6 +98,8 @@ formalized_article article53
 end CnLaw.Semantics.Constitution.CivicDuties
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.«0-Preamble».«013-ConstitutionalStatusAndDuty»
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Semantics.Constitution.Tests.Semantics.ScopeEvidence
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivateProperty»
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
@@ -116,7 +118,7 @@ open CnLaw.Semantics.Constitution.Tests.Sources
 namespace CheckSelected53
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
 open Tests.InstitutionEvidence CivicDuties
-private def registry53 := (HistoricalCorpus.registryFor [GeneralPrinciple.article1,RuleOfLaw.article5,PublicProperty.article12,PrivateProperty.article13,CivicEducation.article24,LaborAndEmployment.article42,RetirementAndSupport.article44,CivicDuties.article53]).toOption
+private def registry53 := (HistoricalCorpus.registryFor [Preamble.Paragraph13.preamble,Preamble.Paragraph05.preamble,GeneralPrinciple.article1,RuleOfLaw.article5,PublicProperty.article12,PrivateProperty.article13,CivicEducation.article24,LaborAndEmployment.article42,RetirementAndSupport.article44,CivicDuties.article53]).toOption
 namespace SelectedScope53
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Semantics.Constitution
 open CivicDuties
