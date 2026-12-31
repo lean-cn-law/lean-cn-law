@@ -815,8 +815,11 @@ theorem Cursor.semanticPayloads_fromAlias (c head : Cursor source)
     (named : head.node.row.names.contains name = true)
     (resolved : registry.model key source.edition name = .ok [value]) :
     c.semanticPayloads = .ok [value] := by
-  simp [Cursor.semanticPayloads,Cursor.payloadsUsing,actualHead,aliases,noDirect,named,resolved,
-    bind,Except.bind] <;> cases value.declaration <;> rfl
+  have member : name ∈ head.node.row.names := List.contains_iff_mem.mp named
+  have pureOk {A : Type} (x : A) : (pure x : Except Failure A) = .ok x := rfl
+  cases declaration : value.declaration <;>
+    simp [Cursor.semanticPayloads,Cursor.payloadsUsing,actualHead,aliases,noDirect,member,resolved,
+      pureOk,List.mapM_cons,bind,Except.bind,declaration] <;> rfl
 
 /-- A unique direct source payload is read without a model callback. -/
 theorem Cursor.semanticPayloads_fromDirect (c head : Cursor source) (value : SourcePayloadBinding)
@@ -825,8 +828,10 @@ theorem Cursor.semanticPayloads_fromDirect (c head : Cursor source) (value : Sou
       match link with | .alias n _ _ => some n | _ => none) = [])
     (direct : head.node.row.value = some [value]) :
     c.semanticPayloads = .ok [value] := by
-  simp [Cursor.semanticPayloads,Cursor.payloadsUsing,actualHead,aliases,direct,bind,Except.bind]
-    <;> cases value.declaration <;> rfl
+  have pureOk {A : Type} (x : A) : (pure x : Except Failure A) = .ok x := rfl
+  cases declaration : value.declaration <;>
+    simp [Cursor.semanticPayloads,Cursor.payloadsUsing,actualHead,aliases,direct,
+      pureOk,List.mapM_cons,bind,Except.bind,declaration] <;> rfl
 
 /-- A review query requests provenance through the same actual selected head
 and alias lookup. A raw archive without trace metadata does not claim one. -/
