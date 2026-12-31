@@ -1,0 +1,20 @@
+{
+  "id": "employee_home_leave_provisional_rules",
+  "department": "Social",
+  "local_file": "corpus/employee_home_leave_provisional_rules.md",
+  "lawrefbook_path": "",
+  "china_law_path": "",
+  "source_url": "https://www.beijing.gov.cn/zhengce/zfwj/zfwj/szfwj/201905/t20190523_70552.html",
+  "title_zh": "国务院关于职工探亲待遇的规定",
+  "title_en": "Provisions of the State Council on Employee Home Leave",
+  "norm_level": "normativeDocument",
+  "enacted_date": "1981-03-14",
+  "amended_date": "1981-03-14",
+  "effective_date": "1981-03-14",
+  "expected_start_article": 1,
+  "parent_law_id": null,
+  "sha256": "c6a5f32ff3c5624760e7e827dd39e46723ffa37a81df148d1ca04820be3ad825",
+  "bytes": 2507,
+  "lines": 35,
+  "document_number": "国发〔1981〕36号"
+}
