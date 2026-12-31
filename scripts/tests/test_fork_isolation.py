@@ -40,13 +40,15 @@ class ForkIsolationTests(unittest.TestCase):
                          ["permissions:\n  contents: read"])
         partition_jobs = {"partition_producer", "partition_left", "partition_right"}
         national_jobs = {"national_trial_seed", "national_trial_primary", "national_trial_workers",
-                         "national_trial_aggregate"}
+                         "national_trial_aggregate", "national_trial_normverify"}
         self.assertEqual(set(jobs), {"verify", "verify-national", "report-sync-results"} | partition_jobs | national_jobs)
         for name in sorted(national_jobs):
             body = jobs[name]
             gate = "github.event_name == 'workflow_dispatch' && inputs.national_matrix_ab_sha != ''"
             if name == "national_trial_aggregate":
                 gate = "always() && " + gate
+            if name == "national_trial_normverify":
+                gate = "always() && !cancelled() && " + gate + " && needs.national_trial_seed.result == 'success'"
             self.assertEqual(re.findall(r"(?m)^    if: (.+)$", body), [gate])
             self.assertIn("\n    permissions:\n      contents: read\n      actions: read\n", body)
             self.assertIn('test "$APPROVED_PARTITION_SHA" = "$GITHUB_SHA"', body)
@@ -69,9 +71,24 @@ class ForkIsolationTests(unittest.TestCase):
         self.assertIn("fail-fast: false", worker)
         self.assertIn("fromJSON(needs.national_trial_seed.outputs.matrix)", worker)
         aggregate = jobs["national_trial_aggregate"]
-        self.assertIn("needs: [national_trial_seed, national_trial_primary, national_trial_workers]", aggregate)
-        for variable in ("SEED_RESULT", "PRIMARY_RESULT", "WORKER_RESULT"):
+        self.assertIn("needs: [national_trial_seed, national_trial_primary, national_trial_normverify, national_trial_workers]", aggregate)
+        for variable in ("SEED_RESULT", "PRIMARY_RESULT", "NORMVERIFY_RESULT", "WORKER_RESULT"):
             self.assertIn(f'test "${variable}" = success', aggregate)
+        primary = jobs["national_trial_primary"]
+        norm = jobs["national_trial_normverify"]
+        self.assertIn("needs: [national_trial_seed]", primary)
+        self.assertNotIn("partition_left", primary)
+        self.assertIn("--primary-stage national", primary)
+        self.assertIn("needs: [national_trial_seed, partition_producer, partition_left, partition_right]", norm)
+        self.assertIn("--primary-stage norm-verify", norm)
+        self.assertIn('test "$PARTITION_SHA" = "$GITHUB_SHA"', norm)
+        for name in ("producer", "left", "right"):
+            self.assertIn(f"needs.partition_{name}.result == 'success'", norm)
+            self.assertIn(f'needs.partition_{name}.outputs.artifact_id', norm)
+            self.assertIn(f'needs.partition_{name}.outputs.artifact_digest', norm)
+            self.assertIn(f'"partition-{name}-$GITHUB_RUN_ATTEMPT"', norm)
+        self.assertIn('if [ "$PARTITION_OUTCOME" = success ]', norm)
+        self.assertIn("--partition", norm)
         # The optional experiment is manually dispatched on an exact reviewed SHA,
         # not runnable on a fork PR. All three jobs have read-only permissions.
         manual = "if: github.event_name == 'workflow_dispatch' && inputs.partition_ab_sha != ''"

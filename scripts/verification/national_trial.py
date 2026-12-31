@@ -184,16 +184,33 @@ def worker(plan_path, seed_path, slot, result_path):
             "--matrix-receipt",str(result_path)],cwd=work,env=env,check=True)
 
 
-def primary(plan_path, seed_path):
-    plan=read_plan(plan_path)
-    install_seed(plan,seed_path,ROOT)
+def primary(plan_path, seed_path, stage, partitions=None):
+    plan = read_plan(plan_path)
+    if stage == "national":
+        if partitions is not None:
+            raise ValueError("ordinary partition is reserved for NormVerify")
+        commands = (
+            "python3 scripts/verify_all.py --stage national",
+            "python3 scripts/verify_coverage.py --audit-independent --layer national --no-base",
+        )
+    elif stage == "norm-verify":
+        commands = ("python3 scripts/verify_all.py --stage norm-verify",)
+    else:
+        raise ValueError("unknown National primary stage")
+    if partitions is None:
+        install_seed(plan, seed_path, ROOT)
+    else:
+        # Do not mix separate regression and ordinary partition artifacts.
+        # Existing full receipt, exact-source/ABI, and stock Lake validation
+        # run in this checkout before independent overlay generation.
+        if len(partitions) != 3:
+            raise ValueError("incomplete ordinary partition")
+        subprocess.run([sys.executable, "scripts/verification/partition_trial.py",
+                        "assemble", *map(str, partitions)], cwd=ROOT, check=True)
     with tempfile.TemporaryDirectory(prefix="national-primary-") as folder:
-        env=ci.primary_env(folder,False)
-        subprocess.run(["bash","-eo","pipefail","-c",
-            "python3 scripts/verify_all.py --stage national\n"
-            "python3 scripts/verify_all.py --stage norm-verify\n"
-            "python3 scripts/verify_coverage.py --audit-independent --layer national --no-base"],
-            cwd=ROOT,env=env,check=True)
+        env = ci.primary_env(folder, False)
+        subprocess.run(["bash", "-eo", "pipefail", "-c", "\n".join(commands)],
+                       cwd=ROOT, env=env, check=True)
 
 
 def aggregate(plan_path, directory):
@@ -232,9 +249,13 @@ def main():
     p.add_argument("other",type=Path)
     p.add_argument("--slot")
     p.add_argument("--receipt",type=Path)
+    p.add_argument("--primary-stage",choices=("national","norm-verify"))
+    p.add_argument("--partition",nargs=3,type=Path)
     a=p.parse_args()
     if a.phase=="seed":seed(a.plan,a.other)
-    elif a.phase=="primary":primary(a.plan,a.other)
+    elif a.phase=="primary":
+        if not a.primary_stage:p.error("--primary-stage is required for primary")
+        primary(a.plan,a.other,a.primary_stage,a.partition)
     elif a.phase=="worker":worker(a.plan,a.other,a.slot,a.receipt)
     else:aggregate(a.plan,a.other)
 

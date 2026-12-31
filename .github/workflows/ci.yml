@@ -162,8 +162,86 @@ jobs:
           ARTIFACT_ID: ${{ needs.national_trial_seed.outputs.seed_id }}
           ARTIFACT_DIGEST: ${{ needs.national_trial_seed.outputs.seed_digest }}
         run: bash scripts/verification/partition_download.sh "$ARTIFACT_ID" "$ARTIFACT_DIGEST" "national-trial-seed-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/national-seed.zip"
-      - name: Actual National and NormVerify proofs
-        run: python3 scripts/verification/national_trial.py primary "$RUNNER_TEMP/national-plan.zip" "$RUNNER_TEMP/national-seed.zip"
+      - name: Actual National and independent National proofs
+        run: python3 scripts/verification/national_trial.py primary "$RUNNER_TEMP/national-plan.zip" "$RUNNER_TEMP/national-seed.zip" --primary-stage national
+
+  national_trial_normverify:
+    name: National trial NormVerify proofs
+    if: always() && !cancelled() && github.event_name == 'workflow_dispatch' && inputs.national_matrix_ab_sha != '' && needs.national_trial_seed.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+    env:
+      APPROVED_PARTITION_SHA: ${{ inputs.national_matrix_ab_sha }}
+    needs: [national_trial_seed, partition_producer, partition_left, partition_right]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Verify exact reviewed source and protected base
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = lean-cn-law/lean-cn-law
+          test "$APPROVED_PARTITION_SHA" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 scripts/legacy_import_baseline.py --prepare-ci
+      - name: Install original witness dependencies
+        run: python3 -m pip install -r scripts/search-requirements.txt
+      - name: Install pinned Lean toolchain
+        run: |
+          if [ ! -x "$HOME/.elan/bin/elan" ]; then
+            curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(tr -d '\r\n' < lean-toolchain)"
+      - name: Download exact same-run plan archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ needs.national_trial_seed.outputs.plan_id }}
+          ARTIFACT_DIGEST: ${{ needs.national_trial_seed.outputs.plan_digest }}
+        run: bash scripts/verification/partition_download.sh "$ARTIFACT_ID" "$ARTIFACT_DIGEST" "national-trial-plan-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/national-plan.zip"
+      - name: Download exact same-run seed archive
+        if: ${{ !(inputs.partition_ab_sha != '' && needs.partition_producer.result == 'success' && needs.partition_left.result == 'success' && needs.partition_right.result == 'success') }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ needs.national_trial_seed.outputs.seed_id }}
+          ARTIFACT_DIGEST: ${{ needs.national_trial_seed.outputs.seed_digest }}
+        run: bash scripts/verification/partition_download.sh "$ARTIFACT_ID" "$ARTIFACT_DIGEST" "national-trial-seed-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/national-seed.zip"
+      - name: Download exact same-run ordinary partition archives
+        if: inputs.partition_ab_sha != '' && needs.partition_producer.result == 'success' && needs.partition_left.result == 'success' && needs.partition_right.result == 'success'
+        id: full-partition
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PARTITION_SHA: ${{ inputs.partition_ab_sha }}
+          PRODUCER_ID: ${{ needs.partition_producer.outputs.artifact_id }}
+          PRODUCER_DIGEST: ${{ needs.partition_producer.outputs.artifact_digest }}
+          LEFT_ID: ${{ needs.partition_left.outputs.artifact_id }}
+          LEFT_DIGEST: ${{ needs.partition_left.outputs.artifact_digest }}
+          RIGHT_ID: ${{ needs.partition_right.outputs.artifact_id }}
+          RIGHT_DIGEST: ${{ needs.partition_right.outputs.artifact_digest }}
+        run: |
+          set -euo pipefail
+          test "$PARTITION_SHA" = "$GITHUB_SHA"
+          bash scripts/verification/partition_download.sh "$PRODUCER_ID" "$PRODUCER_DIGEST" "partition-producer-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/partition-producer.zip"
+          bash scripts/verification/partition_download.sh "$LEFT_ID" "$LEFT_DIGEST" "partition-left-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/partition-left.zip"
+          bash scripts/verification/partition_download.sh "$RIGHT_ID" "$RIGHT_DIGEST" "partition-right-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/partition-right.zip"
+      - name: Actual NormVerify overlay proofs
+        env:
+          PARTITION_OUTCOME: ${{ steps.full-partition.outcome }}
+        run: |
+          set -euo pipefail
+          args=()
+          if [ "$PARTITION_OUTCOME" = success ]; then
+            args=(--partition "$RUNNER_TEMP/partition-producer.zip" "$RUNNER_TEMP/partition-left.zip" "$RUNNER_TEMP/partition-right.zip")
+          fi
+          python3 scripts/verification/national_trial.py primary "$RUNNER_TEMP/national-plan.zip" "$RUNNER_TEMP/national-seed.zip" --primary-stage norm-verify "${args[@]}"
 
   national_trial_workers:
     name: National qualification (${{ matrix.slot }})
@@ -253,16 +331,18 @@ jobs:
       actions: read
     env:
       APPROVED_PARTITION_SHA: ${{ inputs.national_matrix_ab_sha }}
-    needs: [national_trial_seed, national_trial_primary, national_trial_workers]
+    needs: [national_trial_seed, national_trial_primary, national_trial_normverify, national_trial_workers]
     steps:
       - name: Require all actual trial jobs
         env:
           SEED_RESULT: ${{ needs.national_trial_seed.result }}
           PRIMARY_RESULT: ${{ needs.national_trial_primary.result }}
+          NORMVERIFY_RESULT: ${{ needs.national_trial_normverify.result }}
           WORKER_RESULT: ${{ needs.national_trial_workers.result }}
         run: |
           test "$SEED_RESULT" = success
           test "$PRIMARY_RESULT" = success
+          test "$NORMVERIFY_RESULT" = success
           test "$WORKER_RESULT" = success
       - uses: actions/checkout@v5
         with:

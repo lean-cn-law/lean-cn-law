@@ -66,6 +66,7 @@ class ProtectedBase(unittest.TestCase):
                     "verify-national": "run_ci_workers.py national "}
         experimental = {f"national_trial_{name}": f"national_trial.py {command} "
                         for name, command in (("seed", "seed"), ("primary", "primary"),
+                                              ("normverify", "primary"),
                                               ("workers", "worker"), ("aggregate", "aggregate"))}
         prepare = "scripts/legacy_import_baseline.py --prepare-ci"
         self.assertEqual({name for name, body in jobs.items() if prepare in body},

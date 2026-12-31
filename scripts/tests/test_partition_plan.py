@@ -5,6 +5,34 @@ from unittest.mock import patch
 from scripts.verification import partition_plan as p, partition_wait as wait, partition_trial as trial, national_trial as national
 from verification import ci_build_resources as resources
 class PartitionTests(unittest.TestCase):
+ def test_primary_stage_routes_preserve_all_original_checks(self):
+  commands={"national":["python3 scripts/verify_all.py --stage national",
+                        "python3 scripts/verify_coverage.py --audit-independent --layer national --no-base"],
+            "norm-verify":["python3 scripts/verify_all.py --stage norm-verify"]}
+  for stage in commands:
+   with patch.object(national,"read_plan",return_value={"exact":True}), patch.object(national,"install_seed") as seed, patch.object(national.ci,"primary_env",return_value={}), patch.object(national.subprocess,"run") as run:
+    national.primary(P("plan"),P("seed"),stage)
+    seed.assert_called_once_with({"exact":True},P("seed"),national.ROOT)
+    self.assertEqual(run.call_count,1)
+    self.assertEqual(run.call_args.args[0],["bash","-eo","pipefail","-c","\n".join(commands[stage])])
+    self.assertTrue(run.call_args.kwargs["check"])
+  packets=[P("producer"),P("left"),P("right")]
+  with patch.object(national,"read_plan",return_value={"exact":True}), patch.object(national,"install_seed") as seed, patch.object(national.ci,"primary_env",return_value={}), patch.object(national.subprocess,"run") as run:
+   national.primary(P("plan"),P("seed"),"norm-verify",packets)
+   seed.assert_not_called()
+   self.assertEqual(run.call_count,2)
+   self.assertEqual(run.call_args_list[0].args[0][1:],["scripts/verification/partition_trial.py","assemble","producer","left","right"])
+   self.assertTrue(all(c.kwargs["check"] for c in run.call_args_list))
+   self.assertEqual(run.call_args_list[1].args[0][-1],commands["norm-verify"][0])
+   run.reset_mock()
+   run.side_effect=RuntimeError("stock receipt rejected")
+   with self.assertRaisesRegex(RuntimeError,"stock receipt rejected"):
+    national.primary(P("plan"),P("seed"),"norm-verify",packets)
+   self.assertEqual(run.call_count,1)
+   for stage,bad in (("national",packets),("norm-verify",packets[:2]),("unknown",None)):
+    run.reset_mock()
+    with self.assertRaises(ValueError):national.primary(P("plan"),P("seed"),stage,bad)
+    run.assert_not_called()
  def test_diamond_and_exact_coverage(self):
   graph={'Common':set(),'Left':{'Common'},'Right':{'Common'},'CnLaw':{'Left','Right'},'Main':{'CnLaw'}}
   targets=set(graph);w={k:1 for k in graph}
