@@ -1,0 +1,3 @@
+[
+  {"law_id": "cn_08_001", "article": "85", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ParoleCompletionCrime", "theorem": "CnLaw.Semantics.CriminalParoleCompletion.art85_parole_completion_iff"}
+]
