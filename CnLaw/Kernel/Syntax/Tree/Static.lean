@@ -185,8 +185,8 @@ private abbrev Definitions (E : Type) := Std.TreeMap Lean.Name (List (Definition
 /-- One canonical logical path, with existing local and declaration-scope
 spellings as lookup shorthands. The same keys index fields and exports. -/
 private def declarationNames (a : Article E Label Bindings) (name : Lean.Name) : List Lean.Name :=
-  let scoped := if a.symbols.isAnonymous || a.symbols.isPrefixOf name then name else a.symbols ++ name
-  [name,a.logicalPath name,scoped].eraseDups
+  let qualifiedName := if a.symbols.isAnonymous || a.symbols.isPrefixOf name then name else a.symbols ++ name
+  [name,a.logicalPath name,qualifiedName].eraseDups
 
 private def addDeclaration {A : Type} (table : Std.TreeMap Lean.Name (List A) Lean.Name.cmp)
     (keys : List Lean.Name) (value : A) : Std.TreeMap Lean.Name (List A) Lean.Name.cmp :=
@@ -1134,14 +1134,14 @@ private def effectiveDefinitions (table : Definitions E) (caller : ProvisionId) 
     (name : Lean.Name) : List (ProvisionId × Definition) :=
   let options := table.getD name []
   let nearby := options.filter (·.owner == caller)
-  let scoped := if nearby.isEmpty then options else nearby
-  let active := scoped.filter (fun d => (d.domain.ordinal? edition).any d.scope.contains)
+  let inScope := if nearby.isEmpty then options else nearby
+  let active := inScope.filter (fun d => (d.domain.ordinal? edition).any d.scope.contains)
   -- Different logical owners remain ambiguous. Only versions of the same
   -- actual owner are compared by their effective interval. A single shared
   -- definition retains its original neutral identity while inactive; active
   -- legal citations still require the independently selected source.
-  let chosen := if (scoped.map (·.owner)).eraseDups.length > 1 then scoped
-    else if active.isEmpty && scoped.length == 1 then scoped else active
+  let chosen := if (inScope.map (·.owner)).eraseDups.length > 1 then inScope
+    else if active.isEmpty && inScope.length == 1 then inScope else active
   chosen.map (fun d => (d.owner,d.value))
 
 private structure AtomResolution where
