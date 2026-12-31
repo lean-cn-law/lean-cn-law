@@ -1,0 +1,20 @@
+[
+  {
+    "law_id": "cn_04_072",
+    "article": "61",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.OfficialLiability",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.OfficialLiability.art61_disciplinary_liability_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "61",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.OfficialLiability",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.OfficialLiability.art61_criminal_liability_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "61",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.OfficialLiability",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.OfficialLiability.art61_listed_acts_iff"
+  }
+]
