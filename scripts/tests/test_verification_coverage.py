@@ -1379,10 +1379,19 @@ class IncrementalConformanceSelectionTests(unittest.TestCase):
 
         check = check_semantics_conformance
         self._write("CnLaw/Semantics/Example.lean", "")
+        fixture = "CnLaw.Semantics.A.Tests.Proof"
+        self._write("CnLaw/Semantics/A/Tests/Proof.lean", "")
         self._write("scripts/norm_verify_registrations.json", '{"sources": [], "groups": []}\n')
-        drivers = []
+        from contextlib import redirect_stdout
+        import io
+        drivers, builds = [], []
+        fail = False
 
         def capture(cmd, **kwargs):
+            if cmd[:2] == ["lake", "build"]:
+                builds.append(cmd)
+                if fail:
+                    raise subprocess.CalledProcessError(17, cmd)
             if cmd[:3] == ["lake", "env", "lean"]:
                 drivers.append(Path(cmd[3]).read_text(encoding="utf-8"))
             return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
@@ -1403,10 +1412,31 @@ class IncrementalConformanceSelectionTests(unittest.TestCase):
             patch.object(check, "detect_pr_number", return_value=None),
             patch.object(subprocess, "run", side_effect=capture),
         ):
-            self.assertEqual(check.main(["--inventory"]), 0)
+            output = io.StringIO()
+            with redirect_stdout(output):
+                self.assertEqual(check.main(["--inventory"]), 0)
+            self.assertEqual(builds, [["lake", "build", "CnLawNormVerify.Conformance",
+                "CnLaw.Semantics.A.Tests.Proof", "CnLaw.Semantics.Example", "CnLawNational.Sample"]])
+            self.assertIn("Verified Lean assertions in 1 Semantics test module(s).", output.getvalue())
+            self.assertNotIn(fixture, drivers[0])
+            fail = True
+            output = io.StringIO()
+            with redirect_stdout(output), self.assertRaises(subprocess.CalledProcessError):
+                check.main(["--inventory"])
+            self.assertEqual(len(drivers), 1)
+            self.assertNotIn("Verified Lean assertions", output.getvalue())
+            fail = False
             dependents.assert_not_called()
             self.assertEqual(check.main(["--base", "HEAD"]), 0)
             dependents.assert_called_once()
+            # No production modules: retain the original direct assertion
+            # build, with no conformance driver or independent owner lookup.
+            (self.root / "CnLaw/Semantics/Example.lean").unlink()
+            output = io.StringIO()
+            with redirect_stdout(output):
+                self.assertEqual(check.main(["--inventory"]), 0)
+            self.assertEqual(builds[-1], ["lake", "build", fixture])
+            self.assertIn("Verified Lean assertions in 1 Semantics test module(s).", output.getvalue())
         inventory, incremental = drivers
         self.assertIn("import CnLawNational.Sample\n", inventory)
         self.assertRegex(inventory, r'set_option maxHeartbeats [1-9]\d* in\n#eval auditSemantics \["CnLaw.Semantics.Example"\] "\." true false')

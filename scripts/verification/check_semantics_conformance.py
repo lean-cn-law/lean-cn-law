@@ -1233,12 +1233,15 @@ def main(argv: list[str] | None = None):
     from verification.article_boundary import check_article_boundary
     check_article_boundary((source_path_for_module(m) for m in modules), root=ROOT)
     # A fixture cannot register an owner or be audited as a production model.
-    # Build it separately so its Lean assertions still block this check.
+    # Keep fixture environments out of the production audit. Inventory can
+    # build both exact target sets together; changed-file and fixture-only
+    # checks keep their original independent assertion build.
     test_modules = [m for m in modules if is_semantics_test(ROOT / source_path_for_module(m), ROOT)]
-    for batch in module_build_batches(test_modules):
-        subprocess.run(["lake", "build", *batch], cwd=ROOT, check=True)
     if test_modules:
-        print(f"Verified Lean assertions in {len(test_modules)} Semantics test module(s).", flush=True)
+        if not args.inventory or len(test_modules) == len(modules):
+            for batch in module_build_batches(test_modules):
+                subprocess.run(["lake", "build", *batch], cwd=ROOT, check=True)
+            print(f"Verified Lean assertions in {len(test_modules)} Semantics test module(s).", flush=True)
         tests = set(test_modules)
         modules = [m for m in modules if m not in tests]
         direct_modules = [m for m in direct_modules if m not in tests]
@@ -1257,7 +1260,7 @@ def main(argv: list[str] | None = None):
     if args.inventory:
         batches = inventory_module_batches(modules)
         batch_plans: list[tuple[list[str], list[str], str, str, str]] = []
-        all_build_targets: set[str] = set(owners) | set(organization_owners)
+        all_build_targets: set[str] = set(owners) | set(organization_owners) | set(test_modules)
         for batch_mods in batches:
             rel_laws = referenced_laws_in_closure(batch_mods, registrations["sources"], root=ROOT)
             s_imports, s_values, s_prelude, s_complete = structural_snapshot_driver_inputs(
@@ -1270,6 +1273,8 @@ def main(argv: list[str] | None = None):
         for build_batch in module_build_batches(sorted(all_build_targets)):
             subprocess.run(["lake", "build", "CnLawNormVerify.Conformance", *build_batch],
                            cwd=ROOT, check=True)
+        if test_modules:
+            print(f"Verified Lean assertions in {len(test_modules)} Semantics test module(s).", flush=True)
         total_errors = 0
         with tempfile.TemporaryDirectory() as tmp:
             for idx, (batch_mods, b_imports, s_values, s_prelude, s_complete) in enumerate(batch_plans):
