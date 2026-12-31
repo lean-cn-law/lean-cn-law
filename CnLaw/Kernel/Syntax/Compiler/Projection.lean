@@ -57,6 +57,7 @@ deriving instance ToExpr for CnLaw.Syntax.SourceRelationSlot
 deriving instance ToExpr for CnLaw.Syntax.RelationClaims.Orientation
 deriving instance ToExpr for CnLaw.Syntax.RelationClaims.Direction
 deriving instance ToExpr for CnLaw.Syntax.SourceOperation
+deriving instance ToExpr for CnLaw.LawSource.LawIdentity
 deriving instance ToExpr for CnLaw.Syntax.SourceAtomicMeaning
 deriving instance ToExpr for CnLaw.Syntax.SourcePayloadBinding
 deriving instance ToExpr for CnLaw.LawSource.ArticlePosition

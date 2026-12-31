@@ -8,7 +8,7 @@ namespace CnLaw.LawSource
 inductive LawIdentity where
   | registered (id : String)
   | pending (customKey officialTitle : String)
-  deriving DecidableEq, Repr
+  deriving DecidableEq, BEq, Repr
 
 /-- 精确的版本及条款位置。版别日的语义由来源元数据确定。 -/
 structure Provision where

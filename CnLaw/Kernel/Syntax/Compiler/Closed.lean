@@ -407,6 +407,17 @@ private def readValue (ctx : Context) (k : Name) (decl : Option Name)
     let some kind := exactKind modality.raw | throw "invalid position kind"
     return valueOf k ({ identity := Objects.ObjectId.ofString txt.getString, kind } :
       LegalModel.NamedNormativePosition)
+  | `CnLaw.LawSource.LawIdentity =>
+    let value : CnLaw.LawSource.LawIdentity ← match arg with
+      | `((.registered $id:str)) =>
+        if id.getString.trimAscii.isEmpty then throw "empty registered law key"
+        else pure (.registered id.getString)
+      | `((.pending $key:str $title:str)) =>
+        if key.getString.trimAscii.isEmpty || title.getString.trimAscii.isEmpty then
+          throw "empty pending law identity"
+        else pure (.pending key.getString title.getString)
+      | _ => throw "expected literal instrument identity"
+    return valueOf k value
   | `CnLaw.Syntax.ReferentConstraint => return valueOf k (← referent arg)
   | `CnLaw.Quantitative.QuantityCriterion => return valueOf k (← criterion arg)
   | `CnLaw.NormativeTrigger =>

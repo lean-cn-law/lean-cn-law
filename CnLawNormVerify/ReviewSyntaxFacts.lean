@@ -162,6 +162,7 @@ private def meaningCode : SourceAtomicMeaning → String
   | .phase _ => "phase"
   | .lexicalModifier _ => "lexicalModifier"
   | .eventTimeRelation _ => "eventTimeRelation"
+  | .lawIdentity _ => "lawIdentity"
 
 private def FactKind.code : FactKind → String × Option String
   | .coordination => ("coordination",none)

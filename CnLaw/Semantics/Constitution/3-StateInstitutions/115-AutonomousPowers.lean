@@ -42,9 +42,11 @@ formalized_article article115
             | NOUN .nsubj
               | NOUN "宪法" => use_term constitutionStatus.constitutionTerm as constitution
               | PUNCT "、"
-              | NOUN "民族区域自治法" .conj
+              | NOUN "民族区域自治法" .conj => model regionalAutonomyLaw : LawSource.LawIdentity := (.registered "cn_02_009")
               | CCONJ "和"
-              | NOUN "其他法律" .conj
+              | NOUN .conj
+                | DET "其他" .det => model otherLawKind : ObjectId := ⟨"cn.qualifier.otherLaws"⟩
+                | NOUN "法律" => use_term constitutionalSupremacy.nationalLawTerm as otherLaw
             | VERB "规定" => model autonomyPrescription := CnLaw.Semantics.Constitution.StateCouncilPowers.powers.prescribeBinding5
             | PART "的"
           | NOUN "权限" => model autonomyCompetence : ObjectId := ⟨"cn.scope.competence"⟩
@@ -72,6 +74,7 @@ end CnLaw.Semantics.Constitution.StateInstitution
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«115-AutonomousPowers»
 import CnLaw.Kernel.Syntax.Tree.Predication
+import CnLawNational.S.Constitutional.S009
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«089-StateCouncilPowers»
 import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 open CnLaw CnLaw.Syntax.Static CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.StateInstitution
@@ -158,4 +161,27 @@ private def authoritySources115 (e : Edition) : Option Bool := do
     actualBasis.id == competenceNominal.id && ordinary.id != competence.id &&
     !(obj.node.start ≤ competence.id && competence.id ≤ obj.id)
 #guard supportedEditions.all fun e => authoritySources115 e == some true
+-- The named law is an instrument reference in all six Constitution
+-- editions; no edition of that law or concrete authority is manufactured.
+private def namedInstrument115 (e : Edition) : Option Bool := do
+  let db ← (registryFor [article115]).toOption
+  let selected ← (db.atEdition (article115.key `autonomyPowers) e).toOption
+  let constitution ← (query selected `autonomyPowers.constitution).toOption
+  let instrument ← (query selected `autonomyPowers.regionalAutonomyLaw).toOption
+  let other ← (query selected `autonomyPowers.otherLaw).toOption
+  let residual ← (query selected `autonomyPowers.otherLawKind).toOption
+  let group ← instrument.cursor.parent?
+  let right ← other.cursor.parent?
+  let [first,_,named,_,last] ← group.children | none
+  let id := CnLawNational.S.Constitutional.S009.s_1.lawId
+  return first.id == constitution.id && named.id == instrument.id && last.id == right.id &&
+    instrument.cursor.binding.bind (·.meaning) == some (.lawIdentity (.registered id)) &&
+    instrument.cursor.objectReference.toOption.isNone && instrument.cursor.modality.isNone &&
+    (right.children.getD []).any (fun c => c.id == residual.id && c.node.row.grammar.dependency == some .det) &&
+    residual.cursor.objectId.toOption == some ⟨"cn.qualifier.otherLaws"⟩ &&
+    other.cursor.node.row.grammar.references.contains (.exported `constitutionalSupremacy.nationalLawTerm)
+#guard supportedEditions.all fun e => namedInstrument115 e == some true
+#guard (LawSource.LawIdentity.pending CnLawNational.S.Constitutional.S009.s_1.lawId "待核法律" !=
+  .registered CnLawNational.S.Constitutional.S009.s_1.lawId)
+
 CNLAW-END-TESTS -/

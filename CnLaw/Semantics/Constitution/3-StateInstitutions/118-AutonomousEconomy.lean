@@ -19,7 +19,7 @@ formalized_article article118
       | NOUN .obl
         | NOUN "国家计划" .nmod => model plan : ObjectId := ⟨"cn.constitution.art118.statePlan"⟩
         | PART "的" .case
-        | NOUN "指导下"
+        | NOUN "指导下" => model guidance : ObjectId := ⟨"cn.constitution.art17.nationalPlanGuidance"⟩
     | PUNCT "，"
     | VERB model mode : NKind := .power
       | ADV "自主地" .advmod => model autonomousDetermination : LexicalPredicateModifier := .autonomousDetermination
@@ -75,10 +75,13 @@ private def planGeometry118 (e : Edition) : Option Bool := do
   let selected ← (db.atEdition (article118.key `economicAutonomy) e).toOption
   let hit ← (query selected `economicAutonomy.plan).toOption
   let owner ← hit.cursor.parent?
+  let guidance ← (query selected `economicAutonomy.guidance).toOption
   let [modifier,marker,head] ← owner.children | none
   return modifier.id == hit.id && modifier.node.row.grammar.dependency == some .nmod &&
     marker.node.row.grammar.dependency == some .case && marker.spelling == "的" &&
-    head.spelling == "指导下" && head.node.row.grammar.dependency.isNone
+    head.spelling == "指导下" && head.node.row.grammar.dependency.isNone &&
+    head.id == guidance.id && head.objectId.toOption == some ⟨"cn.constitution.art17.nationalPlanGuidance"⟩ &&
+    head.modality.isNone && head.id != hit.id
 #guard supportedEditions.all fun e => planGeometry118 e == some true
 
 private def discretionary118 (e : Edition) : Option Bool := do

@@ -110,11 +110,11 @@ for lang, labels in {
 
 # Constructor names come from the existing typed static artifact codec. The
 # structured value is preserved verbatim; only presentation is localized.
-MEANING_TAGS = ("operation", "simpleEffect", "linking", "orientation", "boolean", "quantifier", "quantity", "quantityMagnitude", "indefiniteCardinality", "quantityUnit", "relationalEffect", "modality", "ascription", "legalBasis", "normativeTrigger", "participantRole", "enumerationExtent", "appositionReading", "predicativeContent", "referentConstraint", "numericComparison", "ratioRole", "ratioFraction", "ratioBoundary", "ratioThreshold", "denominatorBase", "relationDirection", "viewpoint", "phase", "eventTimeRelation", "lexicalModifier")
+MEANING_TAGS = ("operation", "simpleEffect", "linking", "orientation", "boolean", "quantifier", "quantity", "quantityMagnitude", "indefiniteCardinality", "quantityUnit", "relationalEffect", "modality", "ascription", "legalBasis", "normativeTrigger", "participantRole", "enumerationExtent", "appositionReading", "predicativeContent", "referentConstraint", "numericComparison", "ratioRole", "ratioFraction", "ratioBoundary", "ratioThreshold", "denominatorBase", "relationDirection", "viewpoint", "phase", "eventTimeRelation", "lexicalModifier", "lawIdentity")
 MEANING_LABELS = {
-    "zh": ("操作", "效果", "连接", "方向", "布尔标记", "量词", "数量条件", "数量值", "不定数量", "计量单位", "关系效果", "规范模态", "规范归属", "法源依据", "规范触发", "参与角色", "列举范围", "同位读法", "谓词内容", "指称约束", "数值比较", "比例角色", "分数", "比例界限", "比例阈值", "分母口径", "关系履行方向", "事件视点", "事件阶段", "相对事件时间", "谓词词汇修饰"),
-    "en": ("Operation", "Effect", "Linking", "Orientation", "Boolean marker", "Quantifier", "Quantity condition", "Quantity value", "Indefinite quantity", "Unit", "Relational effect", "Normative modality", "Ascription", "Legal basis", "Trigger", "Participant role", "Enumeration extent", "Apposition reading", "Predicative content", "Referent constraint", "Numerical comparison", "Ratio role", "Fraction", "Ratio boundary", "Ratio threshold", "Denominator basis", "Relation performance direction", "Event viewpoint", "Event phase", "Relative event time", "Lexical predicate modifier"),
-    "fr": ("Opération", "Effet", "Liaison", "Orientation", "Marqueur booléen", "Quantificateur", "Condition quantitative", "Quantité", "Quantité indéfinie", "Unité", "Effet relationnel", "Modalité normative", "Ascription", "Fondement juridique", "Déclencheur", "Rôle du participant", "Étendue de l'énumération", "Lecture d'apposition", "Contenu prédicatif", "Contrainte référentielle", "Comparaison numérique", "Rôle proportionnel", "Fraction", "Limite proportionnelle", "Seuil proportionnel", "Base du dénominateur", "Direction de mise en œuvre", "Point de vue événementiel", "Phase événementielle", "Temps événementiel relatif", "Modificateur lexical du prédicat"),
+    "zh": ("操作", "效果", "连接", "方向", "布尔标记", "量词", "数量条件", "数量值", "不定数量", "计量单位", "关系效果", "规范模态", "规范归属", "法源依据", "规范触发", "参与角色", "列举范围", "同位读法", "谓词内容", "指称约束", "数值比较", "比例角色", "分数", "比例界限", "比例阈值", "分母口径", "关系履行方向", "事件视点", "事件阶段", "相对事件时间", "谓词词汇修饰", "声明法名标识（非生效判断）"),
+    "en": ("Operation", "Effect", "Linking", "Orientation", "Boolean marker", "Quantifier", "Quantity condition", "Quantity value", "Indefinite quantity", "Unit", "Relational effect", "Normative modality", "Ascription", "Legal basis", "Trigger", "Participant role", "Enumeration extent", "Apposition reading", "Predicative content", "Referent constraint", "Numerical comparison", "Ratio role", "Fraction", "Ratio boundary", "Ratio threshold", "Denominator basis", "Relation performance direction", "Event viewpoint", "Event phase", "Relative event time", "Lexical predicate modifier", "Declared instrument identity (not an applicability judgment)"),
+    "fr": ("Opération", "Effet", "Liaison", "Orientation", "Marqueur booléen", "Quantificateur", "Condition quantitative", "Quantité", "Quantité indéfinie", "Unité", "Effet relationnel", "Modalité normative", "Ascription", "Fondement juridique", "Déclencheur", "Rôle du participant", "Étendue de l'énumération", "Lecture d'apposition", "Contenu prédicatif", "Contrainte référentielle", "Comparaison numérique", "Rôle proportionnel", "Fraction", "Limite proportionnelle", "Seuil proportionnel", "Base du dénominateur", "Direction de mise en œuvre", "Point de vue événementiel", "Phase événementielle", "Temps événementiel relatif", "Modificateur lexical du prédicat", "Identité déclarée de la loi (sans jugement d’applicabilité)"),
 }
 VALUE_LABELS = {
     "succession": ("时序先后", "temporal succession", "succession temporelle"),
@@ -281,6 +281,20 @@ def declared_meaning_text(value, mode, language):
     if not isinstance(payload,dict) or not payload:return None
     if mode in ENUM_VALUES:
         if set(payload)!={"value"} or not isinstance(payload["value"],str) or payload["value"] not in ENUM_VALUES[mode]:return None
+    if mode == "lawIdentity":
+        if set(payload)!={"value"} or not isinstance(payload["value"],dict): return None
+        law = payload["value"]
+        if set(law)=={"registered"} and isinstance(law["registered"],dict) and set(law["registered"])=={"id"}:
+            identity = law["registered"]["id"]
+            if not isinstance(identity,str) or not identity.strip(): return None
+            kind = {"zh":"登记键","en":"registered key","fr":"clé enregistrée"}[language]
+            return MEANING_LABELS[language][MEANING_TAGS.index(mode)]+": "+kind+" "+identity
+        if set(law)=={"pending"} and isinstance(law["pending"],dict) and set(law["pending"])=={"customKey","officialTitle"}:
+            entry = law["pending"]
+            if not all(isinstance(entry[k],str) and entry[k].strip() for k in entry): return None
+            kind = {"zh":"待登记","en":"pending","fr":"en attente"}[language]
+            return MEANING_LABELS[language][MEANING_TAGS.index(mode)]+": "+kind+" "+entry["customKey"]+" / "+entry["officialTitle"]
+        return None
     if mode == "quantityMagnitude" and (set(payload)!={"value"} or type(payload["value"]) is not int or payload["value"]<0):return None
     if mode == "boolean" and (set(payload)!={"value"} or type(payload["value"]) is not bool):return None
     try: return MEANING_LABELS[language][MEANING_TAGS.index(mode)]+": "+typed_value_text(payload,language)

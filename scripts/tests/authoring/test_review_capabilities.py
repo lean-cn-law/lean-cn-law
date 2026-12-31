@@ -15,6 +15,15 @@ else:
 
 
 class ReviewCapabilities(unittest.TestCase):
+    def test_law_identity_is_not_applicability(self):
+        actual={"lawIdentity":{"value":{"registered":{"id":"fixture.law"}}}}
+        pending={"lawIdentity":{"value":{"pending":{"customKey":"fixture.law","officialTitle":"fixture title"}}}}
+        for lang in ("zh","en","fr"):
+            self.assertIn("fixture.law", declared_meaning_text(actual,"lawIdentity",lang))
+            self.assertIn("fixture title", declared_meaning_text(pending,"lawIdentity",lang))
+            self.assertNotEqual(declared_meaning_text(actual,"lawIdentity",lang),declared_meaning_text(pending,"lawIdentity",lang))
+            self.assertIsNone(declared_meaning_text({"lawIdentity":{"value":{"registered":{"id":""}}}},"lawIdentity",lang))
+
     def test_declared_binding_and_meaning(self):
         _,_,row=fixture()
         row["grammarReview"]["facts"]=[

@@ -138,6 +138,7 @@ deriving instance ToJson, FromJson for CnLaw.Syntax.SourceRelationSlot
 deriving instance ToJson, FromJson for CnLaw.Syntax.RelationClaims.Orientation
 deriving instance ToJson, FromJson for CnLaw.Syntax.RelationClaims.Direction
 deriving instance ToJson, FromJson for CnLaw.Syntax.SourceOperation
+deriving instance ToJson, FromJson for CnLaw.LawSource.LawIdentity
 deriving instance ToJson, FromJson for CnLaw.Syntax.SourceAtomicMeaning
 deriving instance ToJson, FromJson for CnLaw.Syntax.SourcePayloadBinding
 deriving instance ToJson, FromJson for CnLaw.LawSource.ArticlePosition

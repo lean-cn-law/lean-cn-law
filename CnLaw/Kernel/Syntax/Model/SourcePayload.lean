@@ -142,6 +142,9 @@ inductive SourceAtomicMeaning where
   | lexicalModifier (value : LexicalModifier)
   /-- Lexical relative event time; not an absolute date or a legal commencement. -/
   | eventTimeRelation (value : Tense.Connective.Relation)
+  /-- An instrument named by the source, not a selected edition, provision,
+  finding of registration, or finding of legal applicability. -/
+  | lawIdentity (value : CnLaw.LawSource.LawIdentity)
   deriving DecidableEq, BEq
 
 def SourceAtomicMeaning.isAspect : SourceAtomicMeaning → Bool
@@ -245,6 +248,9 @@ instance : SourceAtomicValue LexicalModifier where
 
 instance : SourceAtomicValue Tense.Connective.Relation where
   meaning := .eventTimeRelation
+
+instance : SourceAtomicValue CnLaw.LawSource.LawIdentity where
+  meaning := .lawIdentity
 
 instance : SourceAtomicValue RelationClaims.Orientation where
   meaning := .orientation
