@@ -146,7 +146,7 @@ with tempfile.TemporaryDirectory() as folder:
     stem=Path(paths[0]).with_suffix('');setup=j.root/'.lake/build/ir'/stem.with_suffix('.setup.json');setup.write_text('actual setup');argv=[str(j.root/paths[0])]
     for flag,tree,suffix in [('-o','lib/lean','.olean'),('-i','lib/lean','.ilean'),('-c','ir','.c')]:argv.extend([flag,str(j.root/'.lake/build'/tree/stem.with_suffix(suffix))])
     argv.extend(['--setup',str(setup),'--json'])
-    record=dict(module='Independent.A',source=inputs[str(j.root/paths[0])],setup=dict(sha=j.h(setup)),argv=argv,records=[dict(op,label='ordinary'),op])
+    record=dict(module='Independent.A',source=inputs[str(j.root/paths[0])],setup=dict(sha=j.h(setup)),argv=argv,adapterSeconds=dict(context=1,queue=1,beforeLoad=1,afterLoad=1,outputs=1,other=1),phaseNs=[1,1,1,1],records=[dict(op,label='ordinary'),op])
     result=j.cold_receipts(paths,chosen,inputs,[record]);assert (result['requested'],result['eligible'],result['resident'],result['ordinary_fallback'],result['ordinary_comparisons'])==(3,2,1,2,1)
     for bad in ([dict(record,module='Other.Wrong')],[record,record],[dict(record,source='wrong')],[dict(record,setup={'sha':'wrong'})],[dict(record,records=[dict(op,label='ordinary',stdout='forged'),op])]):
         try:j.cold_receipts(paths,chosen,inputs,bad)
@@ -157,3 +157,26 @@ with tempfile.TemporaryDirectory() as folder:
     except RuntimeError:pass
     else:raise AssertionError('synthetic ordinary fallback trace accepted')
 print('Cold exact roster, actual output/diagnostic identity and ordinary fallback trace controls passed')
+
+# Exact relay transport and measured admission math. These are engineering
+# controls, not Lean proofs or a substitute for the real native Lake smoke.
+if sys.platform != 'win32':
+    import io,struct
+    def segment(s):
+        b=s.encode();return struct.pack('!I',len(b))+b
+    raw=b'CRS1'+struct.pack('!I',2)+segment('OtherLaw/«12-条»')+segment('-Dfoo=1')+segment('/actual/path')+segment('/pinned/lean')
+    assert resident.read_request(io.BytesIO(raw))==dict(argv=['OtherLaw/«12-条»','-Dfoo=1'],leanPath='/actual/path',lean='/pinned/lean')
+    for malformed in (b'WRNG'+raw[4:],raw[:-1],b'CRS1'+struct.pack('!I',4097),b'CRS1'+struct.pack('!I',1)+segment('bad\0name')+segment('/path')+segment('/lean')):
+        try:resident.read_request(io.BytesIO(malformed))
+        except (RuntimeError,UnicodeError):pass
+        else:raise AssertionError('malformed relay frame accepted')
+    assert resident.response(resident.wire(23,b'out\0',b'err\xff'))==struct.pack('!III',23,4,4)+b'out\0err\xff'
+    assert resident.response(dict(ordinaryFallback=True))==struct.pack('!III',256,0,0)
+    G=1024**3
+    assert resident.admitted_slots(3,15*G,0,0,[])[0]==2
+    assert resident.admitted_slots(3,14*G,2*G,2,[])[0]==2
+    assert resident.admitted_slots(3,12*G,2*G,2,[800*1024**2,850*1024**2])[0]==3
+    assert resident.admitted_slots(3,4*G+100,2*G,2,[800*1024**2])[0]==2
+    assert resident.admitted_slots(3,12*G,4*G+900*1024**2,2,[800*1024**2])[0]==2
+    assert resident.admitted_slots(3,12*G,2*G,2,[3*G])[0]==2
+    print('Binary relay transport and bounded measured admission controls passed')

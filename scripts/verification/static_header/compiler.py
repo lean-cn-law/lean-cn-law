@@ -103,34 +103,16 @@ def resolve_context(args,policy,root,lean_path):
 def context():
     return resolve_context(args,policy,root,os.environ.get('LEAN_PATH'))
 
-def resident_call():
-    # The ordinary Lake shim still owns the exact real argv. Broker only
-    # consumes actual calls; unsupported compiler forms stay stock Lean.
-    import socket, base64
-    with socket.socket(socket.AF_UNIX,socket.SOCK_STREAM) as client:
-        client.connect(str(job/'resident.sock'))
-        payload=json.dumps(dict(argv=args,leanPath=os.environ.get('LEAN_PATH'))).encode()+b'\n'
-        client.sendall(payload)
-        raw=client.makefile('rb').readline(16*1024*1024+1)
-    require(len(raw)<=16*1024*1024 and raw.endswith(b'\n'),'invalid resident response')
-    result=json.loads(raw)
-    if 'failure' in result:raise RuntimeError(result['failure'])
-    if result.get('ordinaryFallback') is True:ordinary()
-    require(type(result['rc']) is int,'invalid resident compiler status')
-    sys.stdout.buffer.write(base64.b64decode(result['stdout'],validate=True))
-    sys.stderr.buffer.write(base64.b64decode(result['stderr'],validate=True))
-    sys.exit(result['rc'])
-
 if __name__=='__main__':
     entered=time.monotonic()
     job=P(os.environ['STATIC_JOB'])
     require(job.is_absolute() and not job.is_symlink() and job.stat().st_uid==os.getuid() and not job.stat().st_mode&0o077,'not a private job')
     policy=get(job/'policy.json');lean=policy['lean'];root=P(policy['root']);args=sys.argv[1:]
     require(h(lean)==policy['lean_sha'],'compiler changed')
+    require(policy.get("resident") is None,"resident job requires reviewed native relay")
     try:entry=context()
     except (ValueError,KeyError,TypeError,OSError):entry=None
     if entry is None:ordinary()
-    if policy.get("resident") is not None:resident_call()
     source,setupfile,name,outputs,key=entry
     queued=time.monotonic()
     with (job/'worker.lock').open('a') as lock:

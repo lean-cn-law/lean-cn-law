@@ -103,12 +103,13 @@ class HistoryQualificationTests(unittest.TestCase):
                  patch.object(runner,"header_imports",return_value=[{dep},{dep,authors[0]}]), \
                  patch.object(runner,"package_targets",return_value=[]), \
                  patch.object(frontend,"root",root),patch.object(frontend,"trusted_trial_context") as gate, \
+                 patch.object(frontend,"resident_cpu_limit",return_value=3), \
                  patch.object(frontend,"cold_resident_build",return_value=report) as cold, \
                  patch.object(runner,"run") as tools,patch.object(runner,"build") as build, \
                  patch.object(runner,"project_rows",return_value={"dummy":root/paths[0]}):
                 receipt=runner.measure_history_compilation([*authors,*support],root=root,resident=True)
                 gate.assert_called_once_with(os.environ,approval="APPROVED_HISTORY_SHA")
-                self.assertEqual(cold.call_args.args[0],paths[:2]);self.assertEqual(cold.call_args.kwargs,{"approval":"APPROVED_HISTORY_SHA"})
+                self.assertEqual(cold.call_args.args[0],paths[:2]);self.assertEqual(cold.call_args.kwargs,{"approval":"APPROVED_HISTORY_SHA","workers":3})
                 self.assertEqual(receipt["resident"],report)
                 self.assertEqual([c.args[0] for c in build.call_args_list],[[dep],[dep],authors,support,[*authors,*support]])
                 self.assertEqual([c.kwargs.get("stock",False) for c in build.call_args_list],[False,True,True,False,True])

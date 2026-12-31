@@ -62,9 +62,9 @@ def headers_for(chosen, files):
 def manifest(candidates=None):
     # Never seal generated/modified working sources as reviewed committed input.
     # Reports and temporary ignored artifacts are not inputs to this snapshot.
-    inputs=['*.lean','lean-toolchain','lake-manifest.json','lakefile.toml']
+    inputs=['*.lean','lean-toolchain','lake-manifest.json','lakefile.toml','scripts/verification/static_header']
     check(sp.run(['git','diff','--quiet','HEAD','--',*inputs]).returncode==0,
-          'tracked Lean/config source drift')
+          'tracked Lean/config/adapter source drift')
     check(not git('ls-files','--others','--exclude-standard','-z','--','*.lean'),
           'untracked Lean source in trial checkout')
     paths=[root/os.fsdecode(p) for p in git('ls-files','-z','--','*.lean','lean-toolchain','lake-manifest.json','lakefile.toml').split(b'\0') if p]
@@ -73,7 +73,9 @@ def manifest(candidates=None):
         if candidates is not None and f.suffix=='.lean':
             return scan_source(f,candidates)
         return h(f)
-    return {str(f):seal_input(f) for f in [*paths,tools/'compiler.py',tools/'job.py',tools/'controls.py',tools/'native_controls.py',tools/'resident_broker.py']}
+    names=['compiler.py','job.py','controls.py','native_controls.py','resident_broker.py','resident_relay.c']
+    check(all(h(tools/n)==h(root/'scripts/verification/static_header'/n) for n in names),'reviewed adapter source copy drift')
+    return {str(f):seal_input(f) for f in [*paths,*(tools/n for n in names)]}
 def preparation_targets(resident):
     targets=['CnLawTools.HeaderCache.Detect','cnlaw-static-header']
     if resident:targets.append('cnlaw-static-resident')
@@ -106,26 +108,42 @@ def large_cohorts(cohorts):
     # targets through ordinary Lean rather than silently removing them.
     return [x for cohort in cohorts.values() if len(cohort)>=12 for x in cohort]
 
-def launch(private,env,files,seal,chosen,headers,paths,mode,resident,run_native):
+def build_relay(source,output,expected):
+    # A tiny C transport executable, never an alternate legal compiler. Its
+    # exact source and current same-job host compiler/binary are sealed.
+    check(h(source)==expected and not output.exists(),'unreviewed relay source/output')
+    cc=shutil.which('cc');check(cc is not None,'host C compiler unavailable');cc=P(cc).resolve(strict=True)
+    cc_sha=h(cc);version=sp.check_output([str(cc),'--version'])
+    flags=['-std=c11','-O2','-Wall','-Wextra','-Werror']
+    command(str(cc),*flags,str(source),'-o',str(output))
+    check(output.is_file() and output.resolve()==output and os.access(output,os.X_OK) and h(source)==expected and h(cc)==cc_sha,'relay build/source/compiler drift')
+    return dict(relay=str(output),relay_sha=h(output),relay_source_sha=expected,relay_cc_sha=cc_sha,relay_cc_version_sha=hashlib.sha256(version).hexdigest(),relay_flags=flags)
+
+def resident_cpu_limit():
+    sys.path.insert(0,str(tools))
+    import resident_broker
+    return resident_broker.cpu_capacity(maximum=3)
+
+def launch(private,env,files,seal,chosen,headers,paths,mode,resident,run_native,workers=2):
     # Same exact compiler adapter and same already-qualified private broker.
     # The actual Lake launcher owns all output, traces and build hashes.
     prepared_start=time.monotonic()
     check(files==manifest(),'source change before launch')
-    lean=P(sp.check_output(['lake','env','lean','--print-prefix'],text=True).strip())/'bin/lean'
+    lean=(P(sp.check_output(['lake','env','lean','--print-prefix'],text=True).strip())/'bin/lean').resolve(strict=True)
     policy=dict(lean=str(lean),lean_sha=h(lean),root=str(root),job=fingerprint([seal,uuid.uuid4().hex]),ab=mode=="--ab",
                 headers={str(root/x['path']):headers[str(root/x['path'])] for x in chosen},
                 sources={str(root/x['path']):files[str(root/x['path'])] for x in chosen})
+    shim=private/'compile';env=dict(env)
     if resident:
         binary=root/'.lake/build/bin/cnlaw-static-resident'
         check(binary.is_file() and binary.resolve()==binary and os.access(binary,os.X_OK),'missing native resident frontend')
-        # Same actual remote 2-worker cap; the local six-worker pilot is not
-        # a portable hosted-runner admission rule.
-        policy['resident']=dict(native=str(binary),sha=h(binary),workers=2)
+        policy['resident']=dict(native=str(binary),sha=h(binary),workers=workers,**build_relay(tools/'resident_relay.c',shim,files[str(tools/'resident_relay.c')]))
+        env['CNLAW_RESIDENT_LEAN']=str(lean)
+    else:
+        shutil.copyfile(tools/'compiler.py',shim);shim.chmod(0o700)
+        check(h(shim)==files[str(tools/'compiler.py')],'compiler adapter changed')
     (private/'policy.json').write_text(json.dumps(policy))
     (private/'names').write_text('\n'.join(paths)+'\n')
-    shim=private/'compile'
-    shutil.copyfile(tools/'compiler.py',shim);shim.chmod(0o700)
-    check(h(shim)==files[str(tools/'compiler.py')],'compiler adapter changed')
     native=root/'.lake/build/bin/cnlaw-static-header'
     check(native.is_file() and native.resolve()==native and os.access(native,os.X_OK),'missing native header verification driver')
     start=time.monotonic()
@@ -134,9 +152,11 @@ def launch(private,env,files,seal,chosen,headers,paths,mode,resident,run_native)
         import resident_broker
         server=resident_broker.serve(private,policy)
     else:server=nullcontext()
-    with server:
+    with server as broker:
         run_native(['lake','env',str(native),str(shim),str(private/'names'),mode],env)
-    return dict(preparation_seconds=start-prepared_start,lake_seconds=time.monotonic()-start)
+    result=dict(preparation_seconds=start-prepared_start,lake_seconds=time.monotonic()-start)
+    if resident:result.update(worker_telemetry=broker.measurements(),relay=policy["resident"])
+    return result
 
 def cold_order(possible,chosen):
     # Explicitly retain every originally requested source, including
@@ -171,6 +191,7 @@ def cold_receipts(paths,chosen,files,reports):
         setup=root/'.lake/build/ir'/stem.with_suffix('.setup.json')
         argv=r['argv']
         check(r['setup']['sha']==h(setup) and argv[argv.index('-o')-1]==str(source) and argv[argv.index('--setup')+1]==str(setup) and all(argv[argv.index(k)+1]==str(p) for k,p in outputs.items()),'resident actual call/setup drift')
+        check(set(r['adapterSeconds'])=={'context','queue','beforeLoad','afterLoad','outputs','other'} and len(r['phaseNs'])==4,'incomplete actual native phase receipt')
         labels=[x['label'] for x in r['records']]
         check(labels in (['resident'],['ordinary','resident']),'invalid actual resident phase')
         final=r['records'][-1]
@@ -178,9 +199,9 @@ def cold_receipts(paths,chosen,files,reports):
         if labels==['ordinary','resident']:
             check(all(r['records'][0][k]==final[k] for k in ('artifacts','stdout','stderr')),'resident comparison drift');ordinary+=1
         else:warm+=1
-    return dict(requested=len(paths),eligible=len(eligible),resident=len(names),ordinary_fallback=len(paths)-len(names),ordinary_comparisons=ordinary,warm_only=warm,trace_sha=fingerprint(traces),resident_receipts_sha=fingerprint(sorted(reports,key=lambda r:r['module'])),phase_seconds={phase:sum(op['seconds'] for r in reports for op in r['records'] if op['label']==phase) for phase in ('ordinary','resident')})
+    return dict(adapter_seconds={k:sum(r["adapterSeconds"][k] for r in reports) for k in ("context","queue","beforeLoad","afterLoad","outputs","other")},native_phase_seconds={k:sum(r["phaseNs"][i] for r in reports)/1e9 for i,k in enumerate(("frontend","olean","ilean","c"))},requested=len(paths),eligible=len(eligible),resident=len(names),ordinary_fallback=len(paths)-len(names),ordinary_comparisons=ordinary,warm_only=warm,trace_sha=fingerprint(traces),resident_receipts_sha=fingerprint(sorted(reports,key=lambda r:r['module'])),phase_seconds={phase:sum(op['seconds'] for r in reports for op in r['records'] if op['label']==phase) for phase in ('ordinary','resident')})
 
-def cold_resident_build(paths,run_native,*,approval):
+def cold_resident_build(paths,run_native,*,approval,workers=2):
     """Reviewed exact cold roster, no prewarmed or externally supplied native artifacts.
 
     Caller prepares actual dependencies, verifies absent outputs, then retains
@@ -199,11 +220,11 @@ def cold_resident_build(paths,run_native,*,approval):
     with tempfile.TemporaryDirectory(prefix='lean-local-') as temp:
         private=P(temp).resolve();env=dict(os.environ,STATIC_JOB=str(private));chosen,headers=discover(paths,files,private,env,run_native);recognized=len(chosen);chosen=large_cohorts(grouped(chosen,headers));order=cold_order(paths,chosen)
         detection_done=time.monotonic()
-        launched=launch(private,env,files,seal,chosen,headers,order,'--cold',True,run_native)
+        launched=launch(private,env,files,seal,chosen,headers,order,'--cold',True,run_native,workers=workers)
         reports=[json.loads(q.read_bytes()) for q in private.glob('*.record.json')]
         receipt=cold_receipts(paths,chosen,files,reports)
         check(files==manifest() and trusted_trial_context(os.environ,approval=approval)==ctx,'reviewed source changed during cold compile')
-        receipt.update(dict(recognized=recognized,discovery_seconds=detection_done-started,launch_preparation_seconds=launched['preparation_seconds'],lake_seconds=launched['lake_seconds'],total_seconds=time.monotonic()-started,commit=ctx['candidate'],source=seal,adopted=False))
+        receipt.update(dict(worker_telemetry=launched['worker_telemetry'],relay=launched['relay'],recognized=recognized,discovery_seconds=detection_done-started,launch_preparation_seconds=launched['preparation_seconds'],lake_seconds=launched['lake_seconds'],total_seconds=time.monotonic()-started,commit=ctx['candidate'],source=seal,adopted=False))
         print('Cold resident actual author build '+json.dumps(receipt,sort_keys=True),flush=True)
         return receipt
 
@@ -285,6 +306,7 @@ def main():
             dependencies=t2-t1,recognition=t3-t2,seal=start-t3+launched["preparation_seconds"],workspace=elapsed,
             recheck=end-recheckStart,noBuildSeconds=noBuildSeconds,total=end-t0),source=seal,
             commit=context['candidate'],stockLakeNoBuild=True)
+        if resident:summary.update(worker_telemetry=launched["worker_telemetry"],relay=launched["relay"])
         print(json.dumps(dict(summary,measured=reports)))
         if mode=='--ab':
             check(len(reports)==len(chosen) and groups==1,'need all three real same-setup compiler calls; ordinary Lake hits are not measurements')

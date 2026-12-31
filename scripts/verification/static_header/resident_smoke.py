@@ -25,7 +25,7 @@ def main():
     require(os.getenv('CNLAW_DISPOSABLE_TRUSTED_JOB')=='1','not reviewed disposable job')
     require(not os.getenv('HISTORY_REQUEST') and not os.getenv('SEMANTIC_REQUEST'),'smoke is a distinct advisory selection')
     ctx=job.trusted_trial_context(os.environ);verify_source(ctx);commit=ctx['candidate']
-    copied=['lean-toolchain','CnLawTools/HeaderCache/LakeNative.lean','CnLawTools/HeaderCache/ResidentFrontend.lean','scripts/lean_module_path.py','scripts/verification/static_header/compiler.py','scripts/verification/static_header/resident_broker.py','scripts/verification/static_header/job.py','scripts/verification/static_header/resident_smoke.py']
+    copied=['lean-toolchain','CnLawTools/HeaderCache/LakeNative.lean','CnLawTools/HeaderCache/ResidentFrontend.lean','scripts/lean_module_path.py','scripts/verification/static_header/compiler.py','scripts/verification/static_header/resident_broker.py','scripts/verification/static_header/resident_relay.c','scripts/verification/static_header/job.py','scripts/verification/static_header/resident_smoke.py']
     source={name:checked_source(commit,name) for name in copied};source_sha={name:hashlib.sha256(value).hexdigest() for name,value in source.items()}
     lean_prefix=Path(subprocess.check_output(['lean','--print-prefix'],cwd=ROOT,text=True).strip()).resolve(strict=True);lean=lean_prefix/'bin/lean';lake=lean_prefix/'bin/lake'
     expected=source['lean-toolchain'].decode().strip().split(':')[-1].removeprefix('v');version=subprocess.check_output([lean,'--version'],text=True);require(f'version {expected},' in version,'actual compiler differs from reviewed toolchain pin')
@@ -60,11 +60,11 @@ supportInterpreter = true
         def artifacts(stem):return {'-o':fixture/f'.lake/build/lib/lean/Trial/{stem}.olean','-i':fixture/f'.lake/build/lib/lean/Trial/{stem}.ilean','-c':fixture/f'.lake/build/ir/Trial/{stem}.c'}
         def setup(stem):return fixture/f'.lake/build/ir/Trial/{stem}.setup.json'
         original={str(p):compiler.h(p) for stem in names for p in artifacts(stem).values()};paths=[fixture/f'Trial/{n}.lean' for n in names]
-        native=fixture/'.lake/build/bin/resident-pilot';loader=fixture/'.lake/build/bin/native-lake';private=base/'job';private.mkdir(mode=0o700)
+        native=fixture/'.lake/build/bin/resident-pilot';loader=fixture/'.lake/build/bin/native-lake';private=base/'job';private.mkdir(mode=0o700);relay_source=base/'resident_relay.c';relay_source.write_bytes(source['scripts/verification/static_header/resident_relay.c']);shim=private/'compile';relay=job.build_relay(relay_source,shim,source_sha['scripts/verification/static_header/resident_relay.c'])
         headers={str(f):dict(imports=['Lean.Elab.Frontend'],headerBytes=len(prefix.encode()),rawSHA=hashlib.sha256(prefix.encode()).hexdigest()) for f in paths}
-        policy=dict(lean=str(lean),lean_sha=compiler.h(lean),root=str(fixture),job=job.fingerprint([commit,source_sha]),ab=True,headers=headers,sources={str(f):compiler.h(f) for f in paths},resident=dict(native=str(native),sha=compiler.h(native),workers=1));(private/'policy.json').write_text(json.dumps(policy));(private/'names').write_text('\n'.join(f.relative_to(fixture).as_posix() for f in paths)+'\n');shim=private/'compile';shim.write_bytes(source['scripts/verification/static_header/compiler.py']);shim.chmod(0o700)
+        policy=dict(lean=str(lean),lean_sha=compiler.h(lean),root=str(fixture),job=job.fingerprint([commit,source_sha]),ab=True,headers=headers,sources={str(f):compiler.h(f) for f in paths},resident=dict(native=str(native),sha=compiler.h(native),workers=1,**relay));(private/'policy.json').write_text(json.dumps(policy));(private/'names').write_text('\n'.join(f.relative_to(fixture).as_posix() for f in paths)+'\n')
         t=time.monotonic()
-        with resident_broker.serve(private,policy):run(lake,'env',loader,shim,private/'names','--ab',extra={'STATIC_JOB':str(private)})
+        with resident_broker.serve(private,policy) as broker:run(lake,'env',loader,shim,private/'names','--ab',extra={'STATIC_JOB':str(private),'CNLAW_RESIDENT_LEAN':str(lean)})
         broker_seconds=time.monotonic()-t;run(lake,'--no-build','--no-cache','-q','query',*(f'+{m}:olean' for m in modules))
         reports=[json.loads(p.read_bytes()) for p in sorted(private.glob('*.record.json'))];require(len(reports)==3 and all([x['label'] for x in r['records']]==['ordinary','resident'] and compiler.same(*r['records']) for r in reports),'actual Lake did not run all three resident comparisons');require({r['module'] for r in reports}==set(modules),'wrong real Lake modules');require(all(compiler.h(f)==v for f,v in original.items()),'resident outputs differ from independently built original Lake artifacts')
         # Qualify the same generic --cold mode used by the whole history
@@ -76,11 +76,11 @@ supportInterpreter = true
             (fixture/f'Trial/{stem}.lean').write_text(text)
             require(all(not p.exists() for p in artifacts(stem).values()) and not setup(stem).exists(),'cold fixture was prewarmed')
         cold_paths=[fixture/f'Trial/{n}.lean' for n in cold_names];cold_job=base/'cold';cold_job.mkdir(mode=0o700)
-        cold_policy=dict(policy,job=job.fingerprint([commit,source_sha,'cold']),ab=False,
+        cold_shim=cold_job/'compile';cold_relay=job.build_relay(relay_source,cold_shim,source_sha['scripts/verification/static_header/resident_relay.c']);cold_policy=dict(policy,job=job.fingerprint([commit,source_sha,'cold']),ab=False,resident=dict(native=str(native),sha=compiler.h(native),workers=1,**cold_relay),
             headers={str(f):dict(imports=['Lean.Elab.Frontend'],headerBytes=len(prefix.encode()),rawSHA=hashlib.sha256(prefix.encode()).hexdigest()) for f in cold_paths[:2]},
             sources={str(f):compiler.h(f) for f in cold_paths[:2]})
-        (cold_job/'policy.json').write_text(json.dumps(cold_policy));(cold_job/'names').write_text('\n'.join(f.relative_to(fixture).as_posix() for f in cold_paths)+'\n');cold_shim=cold_job/'compile';cold_shim.write_bytes(source['scripts/verification/static_header/compiler.py']);cold_shim.chmod(0o700)
-        with resident_broker.serve(cold_job,cold_policy):run(lake,'env',loader,cold_shim,cold_job/'names','--cold',extra={'STATIC_JOB':str(cold_job)})
+        (cold_job/'policy.json').write_text(json.dumps(cold_policy));(cold_job/'names').write_text('\n'.join(f.relative_to(fixture).as_posix() for f in cold_paths)+'\n')
+        with resident_broker.serve(cold_job,cold_policy) as cold_broker:run(lake,'env',loader,cold_shim,cold_job/'names','--cold',extra={'STATIC_JOB':str(cold_job),'CNLAW_RESIDENT_LEAN':str(lean)})
         run(lake,'--no-build','--no-cache','-q','query',*(f'+{m}:olean' for m in cold_modules))
         cold_reports=[json.loads(p.read_bytes()) for p in cold_job.glob('*.record.json')];require({r['module'] for r in cold_reports}==set(cold_modules[:2]) and all([x['label'] for x in r['records']]==['ordinary','resident'] and compiler.same(*r['records']) for r in cold_reports),'cold resident/fallback roster mismatch')
         cold_stock={str(p):compiler.h(p) for stem in cold_names for p in artifacts(stem).values()};cold_traces={stem:compiler.h(fixture/f'.lake/build/lib/lean/Trial/{stem}.trace') for stem in cold_names}
@@ -91,7 +91,7 @@ supportInterpreter = true
             a=cold_compare/stem;a.mkdir();ap={k:a/p.name for k,p in artifacts(stem).items()};src=fixture/f'Trial/{stem}.lean';p=subprocess.run([str(lean),str(src),*(x for k,v in ap.items() for x in (k,str(v))),'--setup',str(setup(stem)),'--json'],cwd=fixture,env=cold_env,capture_output=True);require(p.returncode==0 and not p.stdout and not p.stderr and all(compiler.h(ap[k])==cold_stock[str(f)] for k,f in artifacts(stem).items()),'cold independent ordinary byte comparison failed')
         # Reusing --cold on a genuinely prewarmed source must fail without
         # deleting, copying or rewriting its outputs or actual Lake trace.
-        rejected=run(lake,'env',loader,cold_shim,cold_job/'names','--cold',check=False,capture=True,extra={'STATIC_JOB':str(cold_job)})
+        rejected=run(lake,'env',loader,cold_shim,cold_job/'names','--cold',check=False,capture=True,extra={'STATIC_JOB':str(cold_job),'CNLAW_RESIDENT_LEAN':str(lean)})
         require(rejected.returncode!=0 and b'cold target already built' in rejected.stdout+rejected.stderr and all(compiler.h(p)==h for p,h in cold_stock.items()) and all(compiler.h(fixture/f'.lake/build/lib/lean/Trial/{n}.trace')==h for n,h in cold_traces.items()),'prewarmed --cold target not refused without mutation')
         # The stock Lake negative creates its actual setup but must not emit
         # any of the three compiler outputs. It is not installed as a proof.
@@ -107,6 +107,6 @@ supportInterpreter = true
         # The real Lake metadata was created by its own elabArts jobs; no
         # trace/cache file is copied from our direct comparison directories.
         traces={stem:compiler.h(fixture/f'.lake/build/lib/lean/Trial/{stem}.trace') for stem in names};verify_source(ctx);require(all(checked_source(commit,n)==v for n,v in source.items()) and job.trusted_trial_context(os.environ)==ctx,'reviewed provenance changed')
-        print('RESIDENT_STOCK_SMOKE '+json.dumps(dict(candidate=commit,protectedBase=ctx['base'],native=policy['resident']['sha'],sourceSHA=source_sha,stockBuildSeconds=stock_seconds,brokerWallSeconds=broker_seconds,actualLakeStock=True,ordinaryArtifacts=original,stockTraces=traces,records=reports,cold=dict(actualLakeStock=True,requested=3,resident=2,ordinaryFallback=1,artifacts=cold_stock,traceSHA=cold_traces,prewarmedRejected=True),streamNegative=dict(rc=proc.returncode,phase=phase,byteIdentical=True),adopted=False),sort_keys=True),flush=True)
+        print('RESIDENT_STOCK_SMOKE '+json.dumps(dict(candidate=commit,protectedBase=ctx['base'],native=policy['resident']['sha'],relay=relay,workerTelemetry=broker.measurements(),sourceSHA=source_sha,stockBuildSeconds=stock_seconds,brokerWallSeconds=broker_seconds,actualLakeStock=True,ordinaryArtifacts=original,stockTraces=traces,records=reports,cold=dict(actualLakeStock=True,requested=3,resident=2,ordinaryFallback=1,relay=cold_relay,workerTelemetry=cold_broker.measurements(),artifacts=cold_stock,traceSHA=cold_traces,prewarmedRejected=True),streamNegative=dict(rc=proc.returncode,phase=phase,byteIdentical=True),adopted=False),sort_keys=True),flush=True)
 
 if __name__=='__main__':main()

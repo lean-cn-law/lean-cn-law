@@ -76,9 +76,12 @@ def measure_history_compilation(targets: list[str], *, root: Path = ROOT, reside
     if resident:
         # The original roster is passed intact. Only the real source detector
         # chooses accelerated calls; the remaining targets use ordinary Lean.
+        workers=frontend.resident_cpu_limit()
         def execute(args,env):
-            run(['env','STATIC_JOB='+env['STATIC_JOB'],*args],label='history-resident-actual',threads=2)
-        resident_receipt=frontend.cold_resident_build(paths,execute,approval="APPROVED_HISTORY_SHA")
+            transport=['STATIC_JOB='+env['STATIC_JOB']]
+            if 'CNLAW_RESIDENT_LEAN' in env:transport.append('CNLAW_RESIDENT_LEAN='+env['CNLAW_RESIDENT_LEAN'])
+            run(['env',*transport,*args],label='history-resident-actual',threads=workers)
+        resident_receipt=frontend.cold_resident_build(paths,execute,approval="APPROVED_HISTORY_SHA",workers=workers)
         if resident_receipt["requested"]!=len(authors) or resident_receipt["resident"]+resident_receipt["ordinary_fallback"]!=len(authors):
             raise ValueError("incomplete original author compile roster")
     else:
