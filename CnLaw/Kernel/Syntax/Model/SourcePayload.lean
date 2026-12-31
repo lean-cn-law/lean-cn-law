@@ -54,16 +54,26 @@ inductive SourceOperation where
   | inProvision | sameObject | exactOfficeHolders
   deriving DecidableEq, BEq
 
-/-- A lexical description of a predicate's progression, duration, extent, rate,
-qualitative manner or focus. These distinctions are explicitly interpreted at the source. They do
+/-- A lexical description of progression, duration, extent, rate,
+qualitative manner, focus or nominal characterization. These distinctions are explicitly interpreted at the source. They do
 not specify a numerical threshold, absolute date, legal modality, or fact
 about a concrete event. In particular, persistent progression does not
 assert that every instant is observed or uninterrupted. -/
-inductive LexicalPredicateModifier where
+inductive LexicalModifier where
   | gradualChange | stagedChange | persistentProgression | extendedDuration
   | eventualCulmination | furtherProgression | approximateExtent | markedDegree | increasedRate
   | autonomousDetermination | closeAssociation | principalFocus
+  | transformativeCharacter | evaluativeGreatness | broadScope | sacredCharacter
   deriving DecidableEq, BEq
+
+/-- Former predicate-only name remains the same type. -/
+abbrev LexicalPredicateModifier := LexicalModifier
+
+/-- A nominal characterization is not an event manner, numerical degree,
+actual membership, verified fact or independently enacted modality. -/
+def LexicalModifier.isNominal : LexicalModifier → Bool
+  | .transformativeCharacter | .evaluativeGreatness | .broadScope | .sacredCharacter => true
+  | _ => false
 
 /-- A value of a recognized, independent legal semantic type. This is
 not an ObjectId or a grammatical role; the source binding carries the
@@ -102,7 +112,7 @@ inductive SourceAtomicMeaning where
   not absolute event times, edition commencement, legal modality or verified facts. -/
   | viewpoint (value : Aspect.ViewpointType)
   | phase (value : Aspect.Phasal)
-  | lexicalModifier (value : LexicalPredicateModifier)
+  | lexicalModifier (value : LexicalModifier)
   /-- Lexical relative event time; not an absolute date or a legal commencement. -/
   | eventTimeRelation (value : Tense.Connective.Relation)
   deriving DecidableEq, BEq
@@ -113,6 +123,10 @@ def SourceAtomicMeaning.isAspect : SourceAtomicMeaning → Bool
 
 def SourceAtomicMeaning.isLexicalModifier : SourceAtomicMeaning → Bool
   | .lexicalModifier _ => true
+  | _ => false
+
+def SourceAtomicMeaning.isNominalLexicalModifier : SourceAtomicMeaning → Bool
+  | .lexicalModifier m => m.isNominal
   | _ => false
 
 /-- Source markers of one governing predicate, including distinct lexical
@@ -187,7 +201,7 @@ instance : SourceAtomicValue Aspect.ViewpointType where
 instance : SourceAtomicValue Aspect.Phasal where
   meaning := .phase
 
-instance : SourceAtomicValue LexicalPredicateModifier where
+instance : SourceAtomicValue LexicalModifier where
   meaning := .lexicalModifier
 
 instance : SourceAtomicValue Tense.Connective.Relation where

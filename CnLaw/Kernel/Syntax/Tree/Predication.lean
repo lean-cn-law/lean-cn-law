@@ -514,16 +514,18 @@ abbrev PredicateAspect (s : Selected db key) := PredicateSourceMarker s
 
 /-- Validate the actual lexical source once for predicate and copular
 constituents. A copied meaning or another host's marker is not evidence. -/
-private def checkedPredicateMarkers (rows : List (Cursor s × SourcePayloadBinding)) :
-    Except Failure (List (PredicateSourceMarker s)) := do
+private def checkedSourceMarkers (rows : List (Cursor s × SourcePayloadBinding))
+    (nominal : Bool := false) : Except Failure (List (PredicateSourceMarker s)) := do
   unless (rows.map (·.1.id)).eraseDups.length == rows.length do throw .conflict
   (rows.mergeSort fun a b => a.1.node.first ≤ b.1.node.first).mapM fun (marker,binding) => do
     let g := marker.node.row.grammar
     let some meaning := binding.meaning | throw .wrongSource
     let adverb := g.category == .lex .ADV && g.dependency == some .advmod
-    unless marker.node.children.isEmpty && !g.adjunction &&
-      (if meaning.isLexicalModifier then adverb else
-        ([.lex .AUX,.lex .PART].contains g.category && g.dependency == some .aux) || adverb) do
+    let adjective := g.category == .lex .ADJ && g.dependency == some .amod
+    let validRole := if nominal then meaning.isNominalLexicalModifier && adjective
+      else if meaning.isLexicalModifier then !meaning.isNominalLexicalModifier && adverb
+      else ([.lex .AUX,.lex .PART].contains g.category && g.dependency == some .aux) || adverb
+    unless marker.node.children.isEmpty && !g.adjunction && validRole do
       throw .wrongSource
     let some host := marker.parent? | throw .wrongSource
     return ⟨marker,host,meaning⟩
@@ -535,7 +537,20 @@ def PredicateContent.predicateMarkers (frame : PredicateContent s) :
     Except Failure (List (PredicateSourceMarker s)) := do
   let auxiliary ← frame.roleMeanings .aux SourceAtomicMeaning.isPredicateMarker
   let adverbs ← frame.roleMeanings .advmod SourceAtomicMeaning.isPredicateMarker
-  checkedPredicateMarkers (auxiliary ++ adverbs)
+  checkedSourceMarkers (auxiliary ++ adverbs)
+
+/-- The existing member selection owns a lexical characterization. A
+collective/shared modifier cannot be reported as an independent property
+of every member. Its actual source remains available in the selected tree.
+No category membership or legal condition is inferred from its value. -/
+def NominalSelection.lexicalModifiers (member : NominalSelection s) :
+    Except Failure (List (PredicateSourceMarker s)) := do
+  let shared ← Cursor.roleMeaningsIn member.shared .amod SourceAtomicMeaning.isLexicalModifier
+  if !shared.isEmpty then
+    unless !member.collective && shared.all (fun (marker,_) =>
+      marker.node.row.grammar.distribution == .distributive) do throw .missingEvidence
+  let localRows ← Cursor.roleMeaningsIn member.dependents .amod SourceAtomicMeaning.isLexicalModifier
+  checkedSourceMarkers (shared ++ localRows) true
 
 /-- Compatibility projection: lexical descriptions are not grammatical aspects. -/
 def PredicateContent.aspects (frame : PredicateContent s) : Except Failure (List (PredicateAspect s)) := do
@@ -645,7 +660,7 @@ predicate, not the class relation. -/
 def CopularContent.lexicalModifiers (frame : CopularContent s) :
     Except Failure (List (PredicateSourceMarker s)) := do
   let rows ← Cursor.roleMeaningsIn frame.layout.modifiers .advmod SourceAtomicMeaning.isLexicalModifier
-  let markers ← checkedPredicateMarkers rows
+  let markers ← checkedSourceMarkers rows
   unless markers.all (fun m => m.host.id == frame.clause.id) do throw .wrongSource
   return markers
 

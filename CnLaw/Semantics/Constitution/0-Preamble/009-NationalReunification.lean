@@ -16,7 +16,7 @@ formalized_article preamble
         | NOUN
           | PROPN "中华人民共和国" .nmod => use_term preamble.paragraph5.sentence1.prcTerm as country
           | PART "的" .case
-          | ADJ "神圣" .amod
+          | ADJ "神圣" .amod => model sacredCharacter : LexicalModifier := .sacredCharacter
           | NOUN "领土" => model territory : ObjectId := ⟨"cn.preamble.prcTerritory"⟩
         | PART "的" .case
       | DET "一" .det
@@ -37,7 +37,7 @@ formalized_article preamble
           | PART "的" .mark
         | NOUN "全中国人民" => model allChinesePeople : ObjectId := ⟨"cn.preamble.allChinesePeople"⟩
         | PART "的" .case
-      | ADJ "神圣" .amod
+      | ADJ "神圣" .amod => model sacredCharacter : LexicalModifier := .sacredCharacter
       | NOUN "职责" => model duty : CnLaw.NKind := .duty
     | PUNCT "。"
 

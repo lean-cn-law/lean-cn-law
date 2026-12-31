@@ -70,7 +70,7 @@ class ReviewCapabilities(unittest.TestCase):
             "relationDirection": ("oneWay", "mutual"),
             "viewpoint": ("imperfective", "perfective", "perfect", "prospective"),
             "phase": ("cessation", "inception", "continuation"),
-            "lexicalModifier": ("gradualChange", "stagedChange", "persistentProgression", "extendedDuration", "eventualCulmination", "furtherProgression", "approximateExtent", "markedDegree", "increasedRate", "autonomousDetermination", "closeAssociation", "principalFocus"),
+            "lexicalModifier": ("gradualChange", "stagedChange", "persistentProgression", "extendedDuration", "eventualCulmination", "furtherProgression", "approximateExtent", "markedDegree", "increasedRate", "autonomousDetermination", "closeAssociation", "principalFocus", "transformativeCharacter", "evaluativeGreatness", "broadScope", "sacredCharacter"),
             "eventTimeRelation": ("before", "after", "asSoonAs", "when_", "whenever",
                                   "while_", "asLongAs", "until_", "since"),
         }

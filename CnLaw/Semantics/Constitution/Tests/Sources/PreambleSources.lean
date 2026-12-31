@@ -1095,4 +1095,30 @@ private def relativeTimeSourcesAt (e : Edition) : Option Bool := do
   return true
 #guard supportedEditions.all fun e => relativeTimeSourcesAt e == some true
 
+-- Qualitative meanings stay on their actual nominal heads. Neither
+-- breadth nor solemn characterization decides a member roster or norm.
+private def nominalQualitiesAt (e : Edition) : Option Bool := do
+  let db ← registry.toOption
+  for (owner,field,headName,spelling,meaning) in [
+      (`paragraph3.sentence1,`transformativeCharacter,`historicalChange,"翻天覆地",
+        CnLaw.Syntax.SourceAtomicMeaning.lexicalModifier .transformativeCharacter),
+      (`paragraph3.sentence1,`evaluativeGreatness,`historicalChange,"伟大",.lexicalModifier .evaluativeGreatness),
+      (`paragraph9.sentence1,`sacredCharacter,`territory,"神圣",.lexicalModifier .sacredCharacter),
+      (`unityDuty,`sacredCharacter,`duty,"神圣",.lexicalModifier .sacredCharacter),
+      (`paragraph10.sentence2,`broadScope,`unitedFront,"广泛",.lexicalModifier .broadScope)] do
+    let selected ← (db.atEdition (bodyKey owner) e).toOption
+    let expected ← (query selected (owner ++ field)).toOption
+    let head ← (query selected (owner ++ headName)).toOption
+    let host ← expected.cursor.parent?
+    let [member] ← host.nominalSelections.toOption | none
+    let markers ← member.lexicalModifiers.toOption
+    guard (member.head.id == head.id && expected.cursor.spelling == spelling &&
+      markers.any (fun marker => marker.marker.id == expected.id && marker.host.id == host.id &&
+        marker.meaning == meaning) && expected.cursor.modality.isNone &&
+      expected.cursor.objectReference.toOption.isNone)
+    let [plain] ← head.cursor.nominalSelections.toOption | none
+    guard (plain.lexicalModifiers.toOption.any List.isEmpty)
+  return true
+#guard supportedEditions.all fun e => nominalQualitiesAt e == some true
+
 end CheckPreamble

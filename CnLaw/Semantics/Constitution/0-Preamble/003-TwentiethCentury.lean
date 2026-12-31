@@ -18,9 +18,9 @@ formalized_article preamble
       | VERB "发生" => model undergoChange : ObjectId := ⟨"cn.preamble.undergoTwentiethCenturyChange"⟩
       | PART "了" .aux => model perfective1 : Aspect.ViewpointType := .perfective
       | NOUN .obj
-        | ADJ "翻天覆地" .amod
+        | ADJ "翻天覆地" .amod => model transformativeCharacter : LexicalModifier := .transformativeCharacter
         | PART "的" .case
-        | ADJ "伟大" .amod
+        | ADJ "伟大" .amod => model evaluativeGreatness : LexicalModifier := .evaluativeGreatness
         | NOUN "历史变革" => model historicalChange : ObjectId := ⟨"cn.preamble.twentiethCenturyHistoricalChange"⟩
     | PUNCT "。"
 

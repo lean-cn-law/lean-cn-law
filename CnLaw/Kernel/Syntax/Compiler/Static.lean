@@ -430,8 +430,11 @@ private def row (tag : Ident) (marks : Array Ident) (shape : Shape) (f : Fields)
   let lexicalModifiers := f.values.filter fun payload => payload.meaning.any SourceAtomicMeaning.isLexicalModifier
   unless lexicalModifiers.isEmpty do
     let .token _ := shape | bad tag "lexical modifier requires an actual lexical occurrence"
-    unless lexicalModifiers.size == 1 && aspects.isEmpty && !attachment &&
-      pos == .lex .ADV && relation == some .advmod do bad tag "invalid lexical modifier role"
+    let nominal := lexicalModifiers.any fun payload => payload.meaning.any SourceAtomicMeaning.isNominalLexicalModifier
+    let correct := if nominal then pos == .lex .ADJ && relation == some .amod
+      else pos == .lex .ADV && relation == some .advmod
+    unless lexicalModifiers.size == 1 && aspects.isEmpty && !attachment && correct do
+      bad tag "invalid lexical modifier role"
   let eventTimes := f.values.filter fun payload => payload.meaning.any SourceAtomicMeaning.isEventTimeRelation
   unless eventTimes.isEmpty do
     let .token _ := shape | bad tag "relative event time requires an actual lexical connective"

@@ -204,6 +204,14 @@ formalized_article fixture retained_from .enacted2020 where
     | AUX "is" .cop
     | NOUN "B"
 
+  | S nominalQuality source 1 "26"
+    | NOUN .nsubj as subject
+      | ADJ "broad" .amod => model quality : LexicalModifier := .broadScope
+      | NOUN "group" => model group : ObjectId := ⟨"group"⟩
+    | VERB
+      | VERB "does" => model act : ObjectId := ⟨"act"⟩
+      | NOUN "B" .obj => model target : ObjectId := ⟨"target"⟩
+
 private def checks : Option Bool := do
   let printed := [(fixture.key `first,"1","AdoesdoneB"),(fixture.key `second,"2","AwilldoesB"),
     (fixture.key `third,"3","AongoingmustdoesB"),(fixture.key `fourth,"4","ApriorgradualdoesB"),
@@ -225,7 +233,8 @@ private def checks : Option Bool := do
     (fixture.key `linkWrong,"22","Athereforeresults"),
     (fixture.key `linkMissing,"23","thereforeresults"),
     (fixture.key `linkCompeting,"24","actsthereforeleadsbutresults"),
-    (fixture.key `nominalFocus,"25","AmainlyisB")]
+    (fixture.key `nominalFocus,"25","AmainlyisB"),
+    (fixture.key `nominalQuality,"26","broadgroupdoesB")]
   let pin := fun key e => do
     let (_,paragraph,text) ← printed.find? fun row => row.1 == key
     let stamp ← editionFamily.reference? e
@@ -337,6 +346,20 @@ private def checks : Option Bool := do
   guard (marker.marker.id == focus.id && marker.host.id == root.id &&
     marker.meaning == .lexicalModifier .principalFocus &&
     content.predicateContent.toOption.isNone && content.layout.complement.spelling == "B")
+  let selected ← (db.atEdition (fixture.key `nominalQuality) .enacted2020).toOption
+  let subj ← (query selected `nominalQuality.subject).toOption
+  let quality ← (query selected `nominalQuality.quality).toOption
+  let target ← (query selected `nominalQuality.target).toOption
+  let head ← (query selected `nominalQuality.group).toOption
+  let act ← (query selected `nominalQuality.act).toOption
+  let [member] ← subj.cursor.nominalSelections.toOption | none
+  let [actual] ← member.lexicalModifiers.toOption | none
+  let [other] ← target.cursor.nominalSelections.toOption | none
+  let frame ← (act.cursor.predicateContentFor none).toOption
+  guard (member.head.id == head.id && actual.marker.id == quality.id &&
+    actual.host.id == subj.id && actual.meaning == .lexicalModifier .broadScope &&
+    other.lexicalModifiers.toOption.any List.isEmpty && frame.lexicalModifiers.toOption.any List.isEmpty &&
+    quality.cursor.objectReference.toOption.isNone && quality.cursor.modality.isNone)
   return true
 #guard checks == some true
 
@@ -357,6 +380,20 @@ formalized_article wrongModifierRole retained_from .enacted2020 where
 formalized_article wrongModifierCategory retained_from .enacted2020 where
   | S passage source 1 "1"
     | ADJ "staged" .advmod => model marker : LexicalPredicateModifier := .stagedChange
+
+/-- invalid lexical modifier role -/
+#guard_msgs (error, substring := true) in
+formalized_article wrongNominalQualityRole retained_from .enacted2020 where
+  | S passage source 1 "1"
+    | ADV "broad" .advmod => model marker : LexicalModifier := .broadScope
+
+/-- invalid lexical modifier role -/
+#guard_msgs (error, substring := true) in
+formalized_article wrongPredicateAsQuality retained_from .enacted2020 where
+  | S passage source 1 "1"
+    | NOUN .nsubj
+      | ADJ "gradual" .amod => model marker : LexicalModifier := .gradualChange
+      | NOUN "group"
 
 /-- invalid relative event time marker role -/
 #guard_msgs (error, substring := true) in

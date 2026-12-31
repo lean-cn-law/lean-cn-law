@@ -66,7 +66,7 @@ formalized_article preamble
             | VERB "包括" => model includeParticipants : ObjectId := ⟨"cn.preamble.includePatrioticUnitedFrontParticipants"⟩
             | NOUN "全体社会主义劳动者、拥护社会主义的爱国者和拥护祖国统一的爱国者" .obj => model memberScope : ObjectId := ⟨"cn.preamble.frontMembershipScope1982"⟩
             | PART "的" .case
-          | ADJ "广泛" .amod
+          | ADJ "广泛" .amod => model broadScope : LexicalModifier := .broadScope
           | PART "的" .case
           | NOUN "爱国统一战线" => model unitedFront : ObjectId := ⟨"cn.preamble.patrioticUnitedFront"⟩
     | PUNCT "，"
@@ -110,7 +110,7 @@ formalized_article preamble
             | VERB "包括" => model includeParticipants : ObjectId := ⟨"cn.preamble.includePatrioticUnitedFrontParticipants"⟩
             | NOUN "全体社会主义劳动者、社会主义事业的建设者、拥护社会主义的爱国者和拥护祖国统一的爱国者" .obj => model memberScope : ObjectId := ⟨"cn.preamble.frontMembershipScope2004"⟩
             | PART "的" .case
-          | ADJ "广泛" .amod
+          | ADJ "广泛" .amod => model broadScope : LexicalModifier := .broadScope
           | PART "的" .case
           | NOUN "爱国统一战线" => model unitedFront : ObjectId := ⟨"cn.preamble.patrioticUnitedFront"⟩
     | PUNCT "，"
@@ -154,7 +154,7 @@ formalized_article preamble
             | VERB "包括" => model includeParticipants : ObjectId := ⟨"cn.preamble.includePatrioticUnitedFrontParticipants"⟩
             | NOUN "全体社会主义劳动者、社会主义事业的建设者、拥护社会主义的爱国者、拥护祖国统一和致力于中华民族伟大复兴的爱国者" .obj => model memberScope : ObjectId := ⟨"cn.preamble.frontMembershipScope2018"⟩
             | PART "的" .case
-          | ADJ "广泛" .amod
+          | ADJ "广泛" .amod => model broadScope : LexicalModifier := .broadScope
           | PART "的" .case
           | NOUN "爱国统一战线" => model unitedFront : ObjectId := ⟨"cn.preamble.patrioticUnitedFront"⟩
     | PUNCT "，"
