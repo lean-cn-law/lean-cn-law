@@ -1388,14 +1388,28 @@ def Hit.distributedConditionDemands {name : Lean.Name} (root : Hit s name)
     let [selected] := qualifications.filter (fun edge => edge.member.occurrence == input.binding.id &&
       edge.governor == target.occurrence) | throw .wrongSource
     let some group := Cursor.at? s selected.attachment | throw .invalidTree
-    unless group.node.row.group == some .any && input.owner.id == input.binding.id &&
-      group.node.start ≤ input.owner.id && input.owner.id ≤ group.id do throw .wrongSource
-    let some members := group.projectedGroup | throw .missingEvidence
+    unless group.node.row.group == some .any &&
+      group.node.start ≤ input.owner.node.start && input.owner.id ≤ group.id do throw .wrongSource
+    let some layout := group.projectedGroup | throw .missingEvidence
+    let members ← group.nominalSelections
     let alternatives := qualifications.filter (·.attachment == group.id)
-    unless members.modifiers.isEmpty && alternatives.length == members.members.length &&
-      members.members.all (fun member => alternatives.any fun edge => edge.member.occurrence == member.id) &&
-      alternatives.all (fun edge => inputs.any fun branch => branch.owner.id == edge.member.occurrence &&
-        branch.binding.id == edge.member.occurrence) do throw .missingEvidence
+    -- The qualifier edge identifies the actual lexical head, while a
+    -- condition may be attached either to that head or its direct group
+    -- constituent. Retain the member/head pair from the ordinary nominal
+    -- traversal; a nested group, shared modifier, or sibling is not a
+    -- substitute for an independently marked alternative.
+    unless layout.modifiers.isEmpty && members.map (·.member.id) == layout.members.map (·.id) &&
+      alternatives.length == members.length && (members.map (·.head.id)).Nodup &&
+      members.all (fun m => !m.collective && m.shared.isEmpty && m.dependents.isEmpty) do
+      throw .missingEvidence
+    let belongs := fun (member : NominalSelection s) (branch : ConditionInput s) =>
+      branch.binding.id == member.head.id &&
+      [member.member.id,member.head.id].contains branch.owner.id
+    let [_] := members.filter (fun member => belongs member input) | throw .wrongSource
+    for member in members do
+      let [_] := alternatives.filter (fun edge => edge.member.occurrence == member.head.id &&
+        edge.governor == target.occurrence) | throw .missingEvidence
+      let [_] := inputs.filter (belongs member) | throw .missingEvidence
     -- A selected alternative must be a simple direct case modifier; its
     -- dependent qualifiers cannot be attributed to the other alternative.
     unless alternatives.all (fun edge => !qualifications.any (·.governor == edge.member.occurrence)) do

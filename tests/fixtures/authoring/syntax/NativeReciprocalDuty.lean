@@ -2,6 +2,7 @@ import CnLaw.Kernel.Syntax.Tree.Relation
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«003-StateOrganization»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«060-CongressTerm»
@@ -15,12 +16,34 @@ open CnLaw.Semantics.Constitution SupervisoryIdentity SupervisoryPowers
 
 private def check : Option Bool := do
   let db ← (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.registryFor [GeneralPrinciple.article1,GeneralPrinciple.article2,
-    RuleOfLaw.article5,CongressStatus.article57,CongressTerm.article60,
+    GeneralPrinciple.article3,RuleOfLaw.article5,CongressStatus.article57,CongressTerm.article60,
     StandingCommitteeAccountability.article69,article123,article127]).toOption
   let s ← (db.atEdition (article127.key `coordination) .amended2018).toOption
   let root ← (query s `coordination).toOption
   let cooperate ← (query s `coordination.cooperate).toOption
   let constrain ← (query s `coordination.constrain).toOption
+  -- All three class references use the actual original Article 3 source,
+  -- independently of the two actions, the concrete case and its evidence.
+  let original ← (db.atEdition (GeneralPrinciple.article3.key `stateOrganAccountability) .amended2018).toOption
+  for (name,originName) in [(`coordination.commission,`stateOrganAccountability.supervisionCommission),
+      (`coordination.court,`stateOrganAccountability.court),
+      (`coordination.procuratorate,`stateOrganAccountability.procuratorate)] do
+    let hit ← (query s name).toOption
+    let source ← (query original originName).toOption
+    let expected ← source.cursor.objectReference.toOption
+    let actual ← hit.cursor.objectReference.toOption
+    let [trace] ← hit.cursor.semanticPayloadsWithOrigin.toOption | none
+    guard (actual == expected && trace.steps.any (fun step =>
+      step.owner == GeneralPrinciple.article3.key `stateOrganAccountability &&
+      step.evidence == some (evidence source)))
+  -- Omission of the real original owner cannot fabricate a role class.
+  let missing ← (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.registryFor
+    [GeneralPrinciple.article1,GeneralPrinciple.article2,RuleOfLaw.article5,
+      CongressStatus.article57,CongressTerm.article60,StandingCommitteeAccountability.article69,
+      article123,article127]).toOption
+  let absent ← (missing.atEdition (article127.key `coordination) .amended2018).toOption
+  let unbound ← (query absent `coordination.cooperate).toOption
+  guard unbound.cursor.reciprocalDuty.toOption.isNone
   let c ← cooperate.cursor.reciprocalDuty.toOption
   let r ← constrain.cursor.reciprocalDuty.toOption
   guard (c.pairs.length == 3 && r.pairs == c.pairs)
@@ -36,6 +59,16 @@ private def check : Option Bool := do
   let other ← (r.performanceDemands event request).toOption
   let scope ← (c.conditionDemands root event actor).toOption
   let [(_,violation),(_,crime)] := scope.demands | none
+  let located ← root.conditionPlan.toOption
+  let [vInput,kInput] := located.inputs | none
+  let vParent ← vInput.binding.parent?
+  let kParent ← kInput.binding.parent?
+  guard (vInput.owner.id == vParent.id && kInput.owner.id == kParent.id &&
+    vInput.owner.id != vInput.binding.id && kInput.owner.id != kInput.binding.id &&
+    vInput.owner.id != kInput.owner.id && vInput.binding.id != kInput.binding.id &&
+    violation.occurrence == vInput.owner.id && crime.occurrence == kInput.owner.id &&
+    vInput.binding.spelling == "职务违法" && kInput.binding.spelling == "职务犯罪" &&
+    (c.conditionDemands cooperate event actor).toOption.isNone)
   let .qualifiedCondition a handling cases first := violation.role | none
   let .qualifiedCondition b handling' cases' second := crime.role | none
   guard (a == actor && b == actor && decide (handling = handling') &&
@@ -43,6 +76,8 @@ private def check : Option Bool := do
     cases.identity == ⟨"cn.constitution.case"⟩ &&
     first.map (·.member.identity) == [⟨"cn.constitution.dutyViolationCase"⟩] &&
     second.map (·.member.identity) == [⟨"cn.constitution.dutyCrimeCase"⟩] &&
+    first.map (·.member.occurrence) == [vInput.binding.id] &&
+    second.map (·.member.occurrence) == [kInput.binding.id] &&
     violation.occurrence != crime.occurrence)
   let reading : CnLaw.LegalModel.ConceptReading := {
     source := s.record.site.source
@@ -67,6 +102,12 @@ private def check : Option Bool := do
             [(violation,v),(crime,k),(keys.forward,f),(keys.reverse,g)]).toOption
           guard (report.applicability == v.or k && report.fulfillment ==
             (if v.or k == .established then f.and g else .undetermined))
+  -- The other real branch's lexical qualification cannot be supplied
+  -- under this branch's actual condition owner, even with observed actions.
+  let wrongAnchor := {crime with occurrence := violation.occurrence}
+  let wrongBranch ← (c.assess root event request articlePreparedWindows data
+    [(wrongAnchor,.established),(keys.forward,.established),(keys.reverse,.established)]).toOption
+  guard (wrongBranch.applicability == .undetermined && wrongBranch.fulfillment == .undetermined)
   let facts := [(violation,FactStatus.established),(keys.forward,.established)]
   let report := fun more => (c.assess root event request articlePreparedWindows data (facts ++ more)).toOption.map (·.fulfillment)
   guard (report [(keys.reverse,.established)] == some .established &&
