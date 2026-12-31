@@ -45,7 +45,7 @@ formalized_article article118
         | VERB .conj
           | VERB "建设" => model build : ObjectId := ⟨"cn.constitution.art118.buildEnterprise"⟩
           | NOUN "企业" .obj
-      | NOUN "的时候"
+      | PART "的时候" .mark => model localEventTime : Tense.Connective.Relation := .when_
     | PUNCT "，"
     | VERB
       | AUX "应当" .aux => model mode : NKind := .duty
@@ -93,4 +93,26 @@ private def discretionary118 (e : Edition) : Option Bool := do
       marker.marker.modality.isNone && frame.predicate.id == action.id)
   return true
 #guard supportedEditions.all fun e => discretionary118 e == some true
+private def developmentTime118 (e : Edition) : Option Bool := do
+  let db ← (registryFor [article118]).toOption
+  let selected ← (db.atEdition (article118.key `localInterests) e).toOption
+  let marker ← (query selected `localInterests.localEventTime).toOption
+  let develop ← (query selected `localInterests.develop).toOption
+  let build ← (query selected `localInterests.build).toOption
+  let act ← (query selected `localInterests.consider).toOption
+  let frame ← (act.cursor.predicateContentFor none).toOption
+  let [relative] ← frame.relativeEventTimes.toOption | none
+  let [first,second] := relative.referencePredicates | none
+  let scope ← marker.cursor.parent?
+  guard (relative.relation == .when_ && relative.marker.id == marker.id &&
+    relative.reference.id == scope.id && marker.cursor.spelling == "的时候" &&
+    first.predicate.id == develop.id && second.predicate.id == build.id &&
+    first.object.any (·.spelling == "资源") && second.object.any (·.spelling == "企业") &&
+    first.subject.isNone && second.subject.isNone && frame.subject.isSome &&
+    marker.cursor.modality.isNone)
+  let other ← (db.atEdition (article118.key `economicAutonomy) e).toOption
+  let unrelated ← (query other `economicAutonomy.arrange).toOption
+  let unrelatedFrame ← (unrelated.cursor.predicateContentFor none).toOption
+  return unrelatedFrame.relativeEventTimes.toOption.any List.isEmpty
+#guard supportedEditions.all fun e => developmentTime118 e == some true
 CNLAW-END-TESTS -/

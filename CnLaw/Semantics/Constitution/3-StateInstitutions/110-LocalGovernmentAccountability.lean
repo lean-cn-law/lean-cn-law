@@ -31,13 +31,13 @@ formalized_article article110
         | ADP "以上" .nmod => model threshold := localAuditEstablishment.threshold
         | PART "的" .case
       | NOUN "地方各级人民政府" => use_term localOrganization.localGovernmentTerm as government => { explanation := "仅相关层级。" }
-    | ADP .adjunction .advcl condition
+    | S .adjunction .advcl condition
       | ADP "在"
-      | NOUN .obl
+      | NOUN .nsubj
         | NOUN "本级" .nmod => model recessCongressLevel := congressAccountability.same
         | NOUN "人民代表大会" => use_term powerOrgans.localCongressTerm as congress => { explanation := "本级人大的闭会状态。" }
-        | VERB "闭会" => model recess : ObjectId := ⟨"cn.constitution.art110.congressRecess"⟩ => { explanation := "须核实实际闭会期间。" }
-        | NOUN "期间"
+      | VERB "闭会" => model recess : ObjectId := ⟨"cn.constitution.art110.congressRecess"⟩ => { explanation := "须核实实际闭会期间。" }
+      | PART "期间" .mark => model recessTime : Tense.Connective.Relation := .while_
     | PUNCT "，"
     | VERB model dutyKind : NKind := .duty
       | ADP .adjunction .obl
@@ -98,6 +98,7 @@ end CnLaw.Semantics.Constitution.StateInstitution
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«110-LocalGovernmentAccountability»
 import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
+import CnLaw.Kernel.Syntax.Tree.Predication
 open CnLaw CnLaw.Syntax.Static CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.StateInstitution
 open CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 #guard (checkedSites [article110] article110).any fun rows => rows.length == 24 &&
@@ -134,4 +135,24 @@ private def concord110 (e : Edition) : Option Bool := do
     actual.2.meaning == first.meaning && first.meaning == some (.quantifier .universal) &&
     marker.cursor.modality.isNone
 #guard supportedEditions.all fun e => concord110 e == some true
+private def recessTime110 (e : Edition) : Option Bool := do
+  let db ← (registryFor [article110]).toOption
+  let selected ← (db.atEdition (article110.key `recessAccountability) e).toOption
+  let marker ← (query selected `recessAccountability.recessTime).toOption
+  let recess ← (query selected `recessAccountability.recess).toOption
+  let congress ← (query selected `recessAccountability.congress).toOption
+  let scope ← marker.cursor.parent?
+  for name in [`recessAccountability.accountable, `recessAccountability.report] do
+    let act ← (query selected name).toOption
+    let frame ← (act.cursor.predicateContentFor none).toOption
+    let [relative] ← frame.relativeEventTimes.toOption | none
+    let [event] := relative.referencePredicates | none
+    guard (relative.relation == .while_ && relative.marker.id == marker.id &&
+      relative.reference.id == scope.id && relative.marker.spelling == "期间" &&
+      event.predicate.id == recess.id && event.subject.any (fun actual =>
+        actual.node.start ≤ congress.id && congress.id ≤ actual.id) &&
+      frame.subject.any (fun actual => event.subject.all (·.id != actual.id)) &&
+      marker.cursor.modality.isNone)
+  return true
+#guard supportedEditions.all fun e => recessTime110 e == some true
 CNLAW-END-TESTS -/

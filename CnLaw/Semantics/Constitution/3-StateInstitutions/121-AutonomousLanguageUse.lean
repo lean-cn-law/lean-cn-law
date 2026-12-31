@@ -14,12 +14,12 @@ formalized_article article121
         | NOUN "民族自治地方" => model agencyArea := autonomousAreas.place => { syntaxRef := some `agencyArea }
         | PART "的" .case
       | NOUN "自治机关" => model agency := autonomousComposition.autonomyOrganRole
-    | ADP .adjunction .advcl condition execute
+    | S .adjunction .advcl condition execute
       | ADP "在"
-      | VERB .advcl
+      | VERB
         | VERB "执行" => model execute : ObjectId := ⟨"cn.constitution.art121.executeFunctions"⟩
         | NOUN "职务" .obj
-        | NOUN "的时候"
+      | PART "的时候" .mark => model executionTime : Tense.Connective.Relation := .when_
     | PUNCT "，"
     | VERB model mode : NKind := .duty
       | ADP .adjunction .obl condition prescription
@@ -56,8 +56,28 @@ end CnLaw.Semantics.Constitution.StateInstitution
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«121-AutonomousLanguageUse»
+import CnLaw.Kernel.Syntax.Tree.Predication
+import CnLaw.Kernel.Syntax.Tree.Facts
 open CnLaw CnLaw.Syntax.Static CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.StateInstitution
 open CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 #guard (checkedSites [article121] article121).any fun rows => rows.length == 6 &&
   (rows.map (·.source.provision.edition)).eraseDups.length == 6
+private def executionTime121 (e : Edition) : Option Bool := do
+  let db ← (registryFor [article121]).toOption
+  let selected ← (db.atEdition (article121.key `languageUse) e).toOption
+  let root ← (query selected `languageUse).toOption
+  let (inputs,_) ← root.conditionInputs.toOption
+  let marker ← (query selected `languageUse.executionTime).toOption
+  let expected ← (query selected `languageUse.execute).toOption
+  let scope ← marker.cursor.parent?
+  let act ← (query selected `languageUse.use).toOption
+  let frame ← (act.cursor.predicateContentFor none).toOption
+  let [relative] ← frame.relativeEventTimes.toOption | none
+  let [event] := relative.referencePredicates | none
+  return relative.marker.id == marker.id && relative.reference.id == scope.id &&
+    marker.cursor.spelling == "的时候" && relative.relation == .when_ &&
+    event.predicate.id == expected.id && event.object.any (·.spelling == "职务") &&
+    event.subject.isNone && frame.subject.isSome && marker.cursor.modality.isNone &&
+    inputs.inputs.contains `languageUse.execute && inputs.inputs.contains `languageUse.prescription
+#guard supportedEditions.all fun e => executionTime121 e == some true
 CNLAW-END-TESTS -/
