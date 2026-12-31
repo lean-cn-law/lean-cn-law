@@ -1,0 +1,4 @@
+[
+  {"law_id": "cn_08_001", "article": "361", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.HotelProstitutionFacilitationCrime", "theorem": "CnLaw.Semantics.CriminalHotelProstitutionFacilitation.art361_paragraph_one_elements_iff"},
+  {"law_id": "cn_08_001", "article": "361", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.HotelProstitutionFacilitationCrime", "theorem": "CnLaw.Semantics.CriminalHotelProstitutionFacilitation.art361_paragraph_two_aggravation_iff"}
+]
