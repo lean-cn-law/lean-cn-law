@@ -1,0 +1,33 @@
+# 重整期间：企业破产法第72条
+
+[English](../../en/topics/civil-commercial/bankruptcy-reorganization-period.md) · [Lean 模型](../../../CnLaw/Semantics/CivilCommercial/Bankruptcy/ReorganizationPeriod.lean) · [映射分片](../../mapping/civil-commercial/bankruptcy-reorganization-period.md)
+
+《企业破产法》第72条规定：自人民法院裁定债务人重整之日起至重整程序终止，为重整期间。
+
+## 法源与范围
+
+- 《中华人民共和国企业破产法》（cn_03_020，2006-08-27 通过，2007-06-01 施行）。
+- 与既有 `Bankruptcy` 模块不重复。
+- 未纳入：重整裁定日与程序终止日的具体认定。
+
+## 模型核到的边界
+
+- **第72条**：自人民法院裁定债务人重整之日起至重整程序终止为重整期间。
+
+## 算例与边界
+
+- 单一要件：成立 / 否定 / 未定。
+
+## 待法学复核的问题
+
+1. **“重整期间”**：起止日认定与期间计算。
+2. **“重整程序终止”**：终止事由。
+
+## 范围与验证
+
+- 模型证明的是第72条所写条件在给定事实输入下的逻辑后果；要件与事实的认定由外部核定，不代替个案裁判。
+- `lake build CnLaw.Semantics.CivilCommercial.Bankruptcy.ReorganizationPeriod`：通过。
+- `python scripts/check_semantics_conformance.py --base origin/main`：本模块 0 项架构问题。
+- 模型给出 `.established` 与 `.negated` 双充要刻画（`*_negated_iff`），二者合起来穷尽三值。
+- `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/CivilCommercial/Bankruptcy/ReorganizationPeriod.lean --check-downstream`：生成 2 个候选（2 有效、0 无效），拦截 2/2，存活 0 个。
+- 公开定理的 `#print axioms` 仅使用 `propext`、`Classical.choice`、`Quot.sound`。
