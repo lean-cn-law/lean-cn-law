@@ -88,12 +88,15 @@ private theorem courtModel (base : Registry Edition) :
     (by apply exactOk; decide +kernel) (by apply exactOk; decide +kernel)
     (by decide +kernel)
 
--- The actual resolved target is the corresponding Article 3 declaration,
--- not just another object with a similar identity.
-private theorem procTarget : projectedModelName sources actorSource `stateOrganAccountability.procuratorate =
-    .ok procData.targetResolved := by apply exactOk; decide +kernel
-private theorem courtTarget : projectedModelName sources actorSource `stateOrganAccountability.court =
-    .ok courtData.targetResolved := by apply exactOk; decide +kernel
+-- Same actual named Article 3 declaration, allowing its own scoped lookup key.
+private theorem procTarget :
+    ((projectedModelName sources actorSource `stateOrganAccountability.procuratorate).toOption.bind
+      (fun n => (projectedModelDefinitions sources actorSource .amended2018 n).toOption)) =
+      some [(actorSource,.atom procData.value)] := by decide +kernel
+private theorem courtTarget :
+    ((projectedModelName sources actorSource `stateOrganAccountability.court).toOption.bind
+      (fun n => (projectedModelDefinitions sources actorSource .amended2018 n).toOption)) =
+      some [(actorSource,.atom courtData.value)] := by decide +kernel
 
 private theorem procBearing : (procData.value.identity.isSome || procData.value.referent.isSome) = true := by
   decide +kernel
@@ -107,6 +110,9 @@ private theorem courtReferent : courtData.value.referent = some courtRole := by 
 private def resolvedReferent (payloads : Except Failure Bindings) : Option ObjectRef := do
   let [payload] ← payloads.toOption | none
   payload.referent
+
+private theorem resolvedReferent_ok (payload : SourcePayloadBinding) :
+    resolvedReferent (.ok [payload]) = payload.referent := rfl
 
 /-- The actual alias reader returns the identical whole source payload.
 Only the exact source registry witness can supply these model equations. -/
@@ -142,6 +148,6 @@ theorem actualAliasActors (db : Registry Edition)
     resolvedReferent (modelFromDeclarations base article3 [article37]
       procedureKey .amended2018 courtWritten) = some courtRole
   rw [procModel base,courtModel base]
-  exact ⟨procReferent,courtReferent⟩
+  simp only [resolvedReferent_ok] <;> exact ⟨procReferent,courtReferent⟩
 
 end PersonalFreedomRoleCertificate

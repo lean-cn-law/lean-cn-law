@@ -67,19 +67,28 @@ private def convertedRemoval : Option RemovalModel := do
             conclusion := "按原文各项读取罢免机关与职务。"
             scopeNote := "列明罢免权限，不推定已罢免。" }, (actor,mode,action,rows)⟩
 
+-- One proof of presence plus the required properties of the exact selected value.
+private theorem currentCertificate :
+    convertedRemoval.isSome = true ∧ ∀ h : convertedRemoval.isSome = true,
+      Personnel.Action.remove = (convertedRemoval.get h).expected.2.2.1 ∧
+      Personnel.officeUniverse.all (fun office =>
+        ((convertedRemoval.get h).expected.2.2.2.flatten.find? (·.office == office)).isSome) = true :=
+  @checkedProjection RemovalModel convertedRemoval (fun model =>
+    Personnel.Action.remove = model.expected.2.2.1 ∧
+    Personnel.officeUniverse.all (fun office =>
+      (model.expected.2.2.2.flatten.find? (·.office == office)).isSome) = true)
+    (fun _ => inferInstance) (by decide +kernel)
+
 @[legal_model]
 def current : CnLaw.LegalModel
     (ObjectId × CnLaw.NKind × Personnel.Action × List (List Personnel.Power)) :=
-  convertedRemoval.get (by decide +kernel)
+  convertedRemoval.get currentCertificate.1
 
--- Keep the already checked present value as the literal shared term in both
--- proof conclusions. This avoids projecting a dependent witness through a
--- separately unfolded current model, which can force the full corpus again.
 private theorem currentChecks :
     Personnel.Action.remove = current.expected.2.2.1 ∧
     Personnel.officeUniverse.all (fun office =>
-      (current.expected.2.2.2.flatten.find? (·.office == office)).isSome) = true := by
-  decide +kernel
+      (current.expected.2.2.2.flatten.find? (·.office == office)).isSome) = true :=
+  currentCertificate.2 currentCertificate.1
 
 theorem currentAction : Personnel.Action.remove = current.expected.2.2.1 :=
   currentChecks.1
