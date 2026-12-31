@@ -1,3 +1,4 @@
+import CnLaw.Kernel.Source.LawSource
 import CnLaw.Kernel.Syntax.Source.Aliases
 import Lean.Parser.Command
 import CnLaw.Kernel.Metadata.StaticTags
