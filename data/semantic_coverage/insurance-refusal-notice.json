@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_03_010",
+    "article": "24",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.RefusalNotice",
+    "theorem": "CnLaw.Semantics.CivilCommercial.Insurance.RefusalNotice.art24_refusal_notice_iff"
+  }
+]
