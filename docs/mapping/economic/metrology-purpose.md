@@ -1,0 +1,17 @@
+## 《计量法》第一条：立法目的
+
+《中华人民共和国计量法》（cn_05_005，2018-10-26 第五次修正施行）第一条：为了加强计量监督管理，保障国家计量单位制的统一和量值的准确可靠，有利于生产、贸易和科学技术的发展，适应社会主义现代化建设的需要，维护国家、人民的利益，制定本法。
+
+模块 `CnLaw.Semantics.Economic.Metrology.MetrologyPurpose`，命名空间 `CnLaw.Semantics.Economic.Metrology.MetrologyPurpose`。与既有 `Metrology` 模块不重复。
+
+| 条款 | 前提、结果与边界 | 证明 |
+| --- | --- | --- |
+| 第1条（立法目的） | 加强计量监督管理 ∧ 保障单位制统一和量值准确可靠 ∧ 有利于生产贸易科技发展 ∧ 适应现代化需要 ∧ 维护国家和人民利益 → 第1条目的成立。 | `art1_metrology_purpose_iff`, `art1_metrology_purpose_negated_iff`, `art1_metrology_purpose_edges` |
+
+**未纳入本模块。** 五项目的的具体认定，均由外部规范或事实核定。
+
+**适用说明。** 第1条为五项目的合取。模型给出 `.established` 与 `.negated` 双充要刻画（#3066），二者合起来穷尽三值。以上不作为立法缺陷定性。
+
+**验证。** `lake build CnLaw.Semantics.Economic.Metrology.MetrologyPurpose`；`python scripts/check_semantics_conformance.py --base origin/main`（本模块 0 项架构问题）；`python scripts/semantic_mutation_check.py --file CnLaw.Semantics.Economic.Metrology.MetrologyPurpose.lean --check-downstream`（生成 17 个候选：17 有效、0 无效；拦截 17/17，存活 0 个）。公开定理 `#print axioms` 仅依赖 `propext`、`Classical.choice`、`Quot.sound`。
+
+**法源引文核验。** 本模块全部引文逐字核对自 `corpus/national/cn_05_005/articles/第001条.md`；全国覆盖登记见 [`data/semantic_coverage/metrology-purpose.json`](../../../data/semantic_coverage/metrology-purpose.json)。

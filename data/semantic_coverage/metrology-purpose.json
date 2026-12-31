@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_05_005",
+    "article": "1",
+    "module": "CnLaw.Semantics.Economic.Metrology.MetrologyPurpose",
+    "theorem": "CnLaw.Semantics.Economic.Metrology.MetrologyPurpose.art1_metrology_purpose_iff"
+  }
+]
