@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_04_042",
+    "article": "1",
+    "module": "CnLaw.Semantics.Administrative.IdentityCard.Purpose",
+    "theorem": "CnLaw.Semantics.Administrative.IdentityCard.Purpose.art1_purpose_iff"
+  }
+]
