@@ -65,6 +65,60 @@ class ResourceTests(unittest.TestCase):
    with patch.object(r,'wait_admission'),self.assertRaises(RuntimeError):
     r.recover_batch(['one'],1,execute)
    self.assertEqual(len(calls),1)
+ def test_repeated_verified_single_ordinary_dependency_stops_without_bisection(self):
+  calls=[]
+  identity={'source':'CnLaw/Shared.lean','source_sha256':'a','compiler_invocation_sha256':'b'}
+  def execute(row,threads,stock):
+   calls.append((tuple(row),threads,stock))
+   if stock:return 3
+   if threads==2:raise r.ResourceStop('soft-memory',{})
+   raise r.ResourceStop('hard-memory',{'single_ordinary_compiler':identity})
+  with patch.object(r,'wait_admission'),self.assertRaisesRegex(RuntimeError,'repeated single ordinary compiler exceeds memory budget: CnLaw/Shared.lean') as ex:
+   r.recover_batch(list('abcdefgh'),2,execute)
+  self.assertIsInstance(ex.exception.__cause__,r.ResourceStop)
+  self.assertEqual(ex.exception.__cause__.reason,'hard-memory')
+  self.assertEqual(calls,[(tuple('abcdefgh'),2,False),(tuple('abcd'),1,True),(tuple('abcd'),1,False),(tuple('ab'),1,True),(tuple('ab'),1,False)])
+ def test_different_or_uncertain_single_failure_keeps_stock_recovery(self):
+  ids=[{'source':'A.lean','source_sha256':'a','compiler_invocation_sha256':'b'},
+       {'source':'A.lean','source_sha256':'changed','compiler_invocation_sha256':'b'},
+       {'source':'A.lean','source_sha256':'changed','compiler_invocation_sha256':'new'}]
+  for reasons in [('hard-memory','hard-memory'),('hard-memory','soft-memory'),('hard-memory','memory-admission')]:
+   calls=[];ordinary=0
+   def execute(row,threads,stock):
+    nonlocal ordinary
+    calls.append((tuple(row),threads,stock))
+    if stock:return 3
+    ordinary+=1
+    if ordinary<=2:raise r.ResourceStop(reasons[ordinary-1],{'single_ordinary_compiler':ids[ordinary-1]})
+    return 0
+   with patch.object(r,'wait_admission'):
+    self.assertEqual(r.recover_batch(list('abcdefgh'),1,execute),1)
+   self.assertGreater(ordinary,2)
+ def test_single_compiler_identity_rejects_incomplete_or_mismatched_observation(self):
+  self.assertIsNone(r.single_ordinary_compiler({'compiler_count':2},Path('.'),99))
+  self.assertIsNone(r.single_ordinary_compiler({'compiler_count':1,'top':[]},Path('.'),99))
+  self.assertIsNone(r.single_ordinary_compiler({'compiler_count':1,'top':[{'compiler':True,'source':'A.lean','session':98,'rss':1}]},Path('.'),99))
+ def test_single_compiler_identity_seals_actual_process_source_and_invocation(self):
+  with tempfile.TemporaryDirectory() as d:
+   root=Path(d);proc=root/'proc';p=proc/'100';p.mkdir(parents=True)
+   src=root/'CnLaw'/'Shared.lean';src.parent.mkdir();src.write_bytes(b'def x := 1')
+   (p/'stat').write_text('100 (lean) S 1 99 99 '+'0 '*15+'20')
+   (p/'exe').write_bytes(b'compiler')
+   argv=b'lean\0'+str(src).encode()+b'\0-o\0out.olean'
+   (p/'cmdline').write_bytes(argv)
+   row={'compiler':True,'source':'CnLaw/Shared.lean','session':99,'rss':1,'pid':100,'start_ticks':20}
+   group={'compiler_count':1,'top':[row]}
+   original=r.single_ordinary_compiler(group,root,99,proc)
+   self.assertIsNotNone(original)
+   self.assertEqual(original,r.single_ordinary_compiler(group,root,99,proc))
+   src.write_bytes(b'def x := 2')
+   changed=r.single_ordinary_compiler(group,root,99,proc)
+   self.assertNotEqual(original['source_sha256'],changed['source_sha256'])
+   (p/'cmdline').write_bytes(argv+b'\0--json')
+   invoked=r.single_ordinary_compiler(group,root,99,proc)
+   self.assertNotEqual(changed['compiler_invocation_sha256'],invoked['compiler_invocation_sha256'])
+   row['start_ticks']=21
+   self.assertIsNone(r.single_ordinary_compiler(group,root,99,proc))
  def test_nonresource_never_retry_or_fake_stock_success(self):
   with patch.object(r,'wait_admission'):
    with self.assertRaises(RuntimeError):

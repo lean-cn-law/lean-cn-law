@@ -7,6 +7,7 @@ import signal
 import subprocess as sp
 import time
 import json
+import hashlib
 import re
 import sys
 import threading
@@ -104,6 +105,38 @@ def group_processes(pgid,proc=Path('/proc'),root=None):
             'compiler_count':sum(r['compiler'] for r in rows),
             'top':sorted(rows,key=lambda x:-x['rss'])[:6]}
 
+
+def single_ordinary_compiler(group,root,pgid,proc=Path('/proc')):
+    """Seal the observed single compiler, its actual source and invocation.
+
+    This is optional diagnostic evidence only: uncertain identity must retain
+    ordinary bounded recovery. No argv or environment content is logged.
+    """
+    if group['compiler_count']!=1:return None
+    rows=[row for row in group['top'] if row['compiler']]
+    if len(rows)!=1:return None
+    row=rows[0];source=row.get('source')
+    if not source or row['session']!=pgid or row['rss']<=0:return None
+    p=proc/str(row['pid'])
+    try:
+        def still_owned():
+            stat=(p/'stat').read_text();tail=stat[stat.rfind(')')+2:].split()
+            return int(tail[2])==pgid and int(tail[3])==pgid and int(tail[19])==row['start_ticks']
+        if not still_owned():return None
+        raw=(p/'cmdline').read_bytes()
+        if compiler_source(raw.split(b'\0'),root)!=source:return None
+        exe=(p/'exe').stat()
+        digest=hashlib.sha256()
+        digest.update(repr((exe.st_dev,exe.st_ino,exe.st_size,exe.st_mtime_ns)).encode())
+        digest.update(b'\0');digest.update(raw)
+        source_path=Path(root)/source
+        source_sha=hashlib.sha256(source_path.read_bytes()).hexdigest()
+        if not still_owned():return None
+        return {'source':source,'source_sha256':source_sha,
+                'compiler_invocation_sha256':digest.hexdigest()}
+    except (OSError,ValueError,IndexError):return None
+
+
 def group_identity(pgid,proc=Path('/proc')):
     """PID+starttime+session, to avoid signaling an unrelated reused PGID."""
     owned={}
@@ -182,6 +215,9 @@ def run_command(args,root,*,threads=1,allow_stale=False,soft=True,timeout=2400,l
                 if reason is None and over_samples>=2:reason='compiler-concurrency-overrun'
             if reason is None and now-start>timeout+35:reason='command-timeout'
             if reason:
+                if reason=='hard-memory' and threads==1 and peak_compilers==1 and observer:
+                    identity=single_ordinary_compiler(group,root,proc.pid)
+                    if identity is not None:detail['single_ordinary_compiler']=identity
                 print('Partition resource stop',json.dumps({**detail,'reason':reason}),flush=True)
                 stop_group(proc)
                 if reader:reader.join(timeout=10)
@@ -215,7 +251,7 @@ def wait_admission(timeout=60):
         if time.monotonic()>=deadline:raise RuntimeError('partition memory did not recover for ordinary retry')
         time.sleep(2)
 
-def recover_batch(row,threads,run,*,resume=False,deadline=None):
+def recover_batch(row,threads,run,*,resume=False,deadline=None,_prior_single=None):
     """Retry a memory-only interruption in smaller bounded ordinary batches.
 
     run(row,threads,stock) returns 0 or stock-stale 3; actual failures raise.
@@ -243,6 +279,10 @@ def recover_batch(row,threads,run,*,resume=False,deadline=None):
         if error.reason not in ('hard-memory','soft-memory','memory-admission','compiler-concurrency-overrun'):
             raise
         next_threads=max(1,threads-1)
+        identity=(error.telemetry.get('single_ordinary_compiler')
+                  if error.reason=='hard-memory' and threads==1 else None)
+        if identity is not None and identity==_prior_single:
+            raise RuntimeError('repeated single ordinary compiler exceeds memory budget: '+identity['source']) from error
         if len(row)==1 and threads==1:raise RuntimeError('single ordinary target exceeds memory budget') from error
         if len(row)>1:
             mid=len(row)//2
@@ -251,7 +291,7 @@ def recover_batch(row,threads,run,*,resume=False,deadline=None):
         print('Partition recovery',error.reason,'targets',len(row),'chunks',[len(x) for x in chunks],
               'threads',threads,'→',next_threads,flush=True)
         for chunk in chunks:
-            next_threads=recover_batch(chunk,next_threads,run,resume=True,deadline=deadline)
+            next_threads=recover_batch(chunk,next_threads,run,resume=True,deadline=deadline,_prior_single=identity)
         return next_threads
 
 def verify_stock(row,run):
