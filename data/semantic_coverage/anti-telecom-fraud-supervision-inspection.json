@@ -1,0 +1,14 @@
+[
+  {
+    "law_id": "cn_08_004",
+    "article": "28",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.SupervisionInspection",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.SupervisionInspection.art28_supervision_inspection_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "28",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.SupervisionInspection",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.SupervisionInspection.art28_lawful_and_standardized_inspection_iff"
+  }
+]
