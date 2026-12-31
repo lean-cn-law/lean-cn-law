@@ -151,20 +151,16 @@ def Ymd.ofDay? (k : Day) : Option Ymd :=
 def Ymd.toOrdinal (d : Ymd) : Nat :=
   daysBeforeYear d.year + daysBeforeMonth d.year d.month + d.day
 
+/-- Walk at most twelve actual month lengths. The Gregorian month table is
+the source of subtraction; there is no second hard-coded cutoff table. -/
+private def monthAndDayFromRemaining (y : Nat) : Nat → Nat → Nat → Nat × Nat
+  | 0, month, doy0 => (month, doy0 + 1)
+  | fuel + 1, month, doy0 =>
+    if doy0 < daysInMonth y month then (month, doy0 + 1)
+    else monthAndDayFromRemaining y fuel (month + 1) (doy0 - daysInMonth y month)
+
 private def monthAndDayFromDoy0 (y doy0 : Nat) : Nat × Nat :=
-  let leap := if isLeapYear y then 1 else 0
-  if doy0 < 31 then (1, doy0 + 1)
-  else if doy0 < 59 + leap then (2, doy0 - 31 + 1)
-  else if doy0 < 90 + leap then (3, doy0 - (59 + leap) + 1)
-  else if doy0 < 120 + leap then (4, doy0 - (90 + leap) + 1)
-  else if doy0 < 151 + leap then (5, doy0 - (120 + leap) + 1)
-  else if doy0 < 181 + leap then (6, doy0 - (151 + leap) + 1)
-  else if doy0 < 212 + leap then (7, doy0 - (181 + leap) + 1)
-  else if doy0 < 243 + leap then (8, doy0 - (212 + leap) + 1)
-  else if doy0 < 273 + leap then (9, doy0 - (243 + leap) + 1)
-  else if doy0 < 304 + leap then (10, doy0 - (273 + leap) + 1)
-  else if doy0 < 334 + leap then (11, doy0 - (304 + leap) + 1)
-  else (12, doy0 - (334 + leap) + 1)
+  monthAndDayFromRemaining y 11 1 doy0
 
 /-- O(1) inverse of `Ymd.toOrdinal`: converts any positive Gregorian ordinal `n ≥ 1`
 to its unique valid `Ymd` (`0 ↦ none`). -/
@@ -381,18 +377,38 @@ private theorem daysBeforeMonth_bound (y m : Nat) (hm1 : 1 ≤ m) (hm12 : m ≤ 
   all_goals unfold daysBeforeMonth daysInMonth daysInYear
   all_goals cases isLeapYear y <;> simp <;> omega
 
+-- Prove the calendar's adjacent-month identity once. All wider month
+-- comparisons follow from it, rather than expanding both month tables.
+private theorem daysBeforeMonth_succ (y m : Nat) (h1 : 1 ≤ m) (h11 : m ≤ 11) :
+    daysBeforeMonth y (m + 1) = daysBeforeMonth y m + daysInMonth y m := by
+  have hm : m = 1 ∨ m = 2 ∨ m = 3 ∨ m = 4 ∨ m = 5 ∨ m = 6 ∨
+            m = 7 ∨ m = 8 ∨ m = 9 ∨ m = 10 ∨ m = 11 := by omega
+  rcases hm with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  all_goals unfold daysBeforeMonth daysInMonth
+  all_goals cases isLeapYear y <;> simp <;> omega
+
 private theorem daysBeforeMonth_lt_step (y m₁ m₂ : Nat)
     (h1 : 1 ≤ m₁) (hlt : m₁ < m₂) (h12 : m₂ ≤ 12) :
     daysBeforeMonth y m₁ + daysInMonth y m₁ ≤ daysBeforeMonth y m₂ := by
-  have hm1 : m₁ = 1 ∨ m₁ = 2 ∨ m₁ = 3 ∨ m₁ = 4 ∨ m₁ = 5 ∨ m₁ = 6 ∨
-             m₁ = 7 ∨ m₁ = 8 ∨ m₁ = 9 ∨ m₁ = 10 ∨ m₁ = 11 := by omega
-  have hm2 : m₂ = 2 ∨ m₂ = 3 ∨ m₂ = 4 ∨ m₂ = 5 ∨ m₂ = 6 ∨
-             m₂ = 7 ∨ m₂ = 8 ∨ m₂ = 9 ∨ m₂ = 10 ∨ m₂ = 11 ∨ m₂ = 12 := by omega
-  rcases hm1 with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-  rcases hm2 with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-  try (exfalso; omega)
-  all_goals unfold daysBeforeMonth daysInMonth
-  all_goals cases isLeapYear y <;> simp <;> omega
+  have walk : ∀ k : Nat, m₁ + 1 + k ≤ 12 →
+      daysBeforeMonth y m₁ + daysInMonth y m₁ ≤ daysBeforeMonth y (m₁ + 1 + k) := by
+    intro k
+    induction k with
+    | zero =>
+      intro hb
+      have hs := daysBeforeMonth_succ y m₁ h1 (by omega)
+      simpa only [Nat.add_zero, hs] using
+        (Nat.le_refl (daysBeforeMonth y m₁ + daysInMonth y m₁))
+    | succ k ih =>
+      intro hb
+      have prev := ih (by omega)
+      have hs := daysBeforeMonth_succ y (m₁ + 1 + k) (by omega) (by omega)
+      have hx : m₁ + 1 + (k + 1) = (m₁ + 1 + k) + 1 := by omega
+      rw [hx, hs]
+      omega
+  have hk : m₂ = m₁ + 1 + (m₂ - m₁ - 1) := by omega
+  rw [hk]
+  exact walk (m₂ - m₁ - 1) (by omega)
 
 theorem toOrdinal_pos {d : Ymd} (hv : d.valid = true) : 1 ≤ d.toOrdinal := by
   simp only [Ymd.valid, decide_eq_true_eq] at hv
@@ -452,59 +468,44 @@ theorem toOrdinal_inj {a b : Ymd} (ha : a.valid = true) (hb : b.valid = true)
     · have := (toOrdinal_lt_iff ha hb).mpr h1; omega
     · have := (toOrdinal_lt_iff hb ha).mpr h2; omega
 
+-- The last month closes exactly the same cumulative calendar used by
+-- toOrdinal. Together with the adjacent-month identity it proves the bounded
+-- inverse without expanding a separate leap/non-leap table of cutoffs.
+private theorem monthAndDayFromRemaining_spec (y : Nat) :
+    ∀ fuel month doy0, 1 ≤ month → month + fuel = 12 →
+      daysBeforeMonth y month + doy0 < daysInYear y →
+      let (m, d) := monthAndDayFromRemaining y fuel month doy0
+      1 ≤ m ∧ m ≤ 12 ∧ 1 ≤ d ∧ d ≤ daysInMonth y m ∧
+      daysBeforeMonth y m + d = daysBeforeMonth y month + doy0 + 1
+  | 0, month, doy0, hm, hend, h => by
+    have hm12 : month = 12 := by omega
+    subst month
+    have hlast : daysBeforeMonth y 12 + daysInMonth y 12 = daysInYear y := by
+      unfold daysBeforeMonth daysInMonth daysInYear
+      cases isLeapYear y <;> decide
+    simp only [monthAndDayFromRemaining]
+    exact ⟨by decide, by decide, by omega, by omega, by omega⟩
+  | fuel + 1, month, doy0, hm, hend, h => by
+    by_cases inside : doy0 < daysInMonth y month
+    · simp only [monthAndDayFromRemaining, if_pos inside]
+      exact ⟨hm, by omega, by omega, by omega, by omega⟩
+    · have hs := daysBeforeMonth_succ y month hm (by omega)
+      have hsum : daysBeforeMonth y (month + 1) +
+          (doy0 - daysInMonth y month) = daysBeforeMonth y month + doy0 := by
+        rw [hs]
+        omega
+      have next := monthAndDayFromRemaining_spec y fuel (month + 1)
+        (doy0 - daysInMonth y month) (by omega) (by omega) (by rw [hsum]; exact h)
+      simpa only [monthAndDayFromRemaining, if_neg inside, hsum] using next
+
 private theorem monthAndDayFromDoy0_spec (y doy0 : Nat) (h : doy0 < daysInYear y) :
     let (m, d) := monthAndDayFromDoy0 y doy0
     1 ≤ m ∧ m ≤ 12 ∧ 1 ≤ d ∧ d ≤ daysInMonth y m ∧
     daysBeforeMonth y m + d = doy0 + 1 := by
-  unfold daysInYear at h
-  unfold monthAndDayFromDoy0
-  cases hleap : isLeapYear y <;> simp only [hleap, ↓reduceIte, Bool.false_eq_true] at h ⊢
-  · by_cases c1 : doy0 < 31
-    · simp [c1, daysInMonth, daysBeforeMonth]; omega
-    · by_cases c2 : doy0 < 59
-      · simp [c1, c2, daysInMonth, daysBeforeMonth, hleap]; omega
-      · by_cases c3 : doy0 < 90
-        · simp [c1, c2, c3, daysInMonth, daysBeforeMonth, hleap]; omega
-        · by_cases c4 : doy0 < 120
-          · simp [c1, c2, c3, c4, daysInMonth, daysBeforeMonth, hleap]; omega
-          · by_cases c5 : doy0 < 151
-            · simp [c1, c2, c3, c4, c5, daysInMonth, daysBeforeMonth, hleap]; omega
-            · by_cases c6 : doy0 < 181
-              · simp [c1, c2, c3, c4, c5, c6, daysInMonth, daysBeforeMonth, hleap]; omega
-              · by_cases c7 : doy0 < 212
-                · simp [c1, c2, c3, c4, c5, c6, c7, daysInMonth, daysBeforeMonth, hleap]; omega
-                · by_cases c8 : doy0 < 243
-                  · simp [c1, c2, c3, c4, c5, c6, c7, c8, daysInMonth, daysBeforeMonth, hleap]; omega
-                  · by_cases c9 : doy0 < 273
-                    · simp [c1, c2, c3, c4, c5, c6, c7, c8, c9, daysInMonth, daysBeforeMonth, hleap]; omega
-                    · by_cases c10 : doy0 < 304
-                      · simp [c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, daysInMonth, daysBeforeMonth, hleap]; omega
-                      · by_cases c11 : doy0 < 334
-                        · simp [c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, daysInMonth, daysBeforeMonth, hleap]; omega
-                        · simp [c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, daysInMonth, daysBeforeMonth, hleap]; omega
-  · by_cases c1 : doy0 < 31
-    · simp [c1, daysInMonth, daysBeforeMonth]; omega
-    · by_cases c2 : doy0 < 60
-      · simp [c1, c2, daysInMonth, daysBeforeMonth, hleap]; omega
-      · by_cases c3 : doy0 < 91
-        · simp [c1, c2, c3, daysInMonth, daysBeforeMonth, hleap]; omega
-        · by_cases c4 : doy0 < 121
-          · simp [c1, c2, c3, c4, daysInMonth, daysBeforeMonth, hleap]; omega
-          · by_cases c5 : doy0 < 152
-            · simp [c1, c2, c3, c4, c5, daysInMonth, daysBeforeMonth, hleap]; omega
-            · by_cases c6 : doy0 < 182
-              · simp [c1, c2, c3, c4, c5, c6, daysInMonth, daysBeforeMonth, hleap]; omega
-              · by_cases c7 : doy0 < 213
-                · simp [c1, c2, c3, c4, c5, c6, c7, daysInMonth, daysBeforeMonth, hleap]; omega
-                · by_cases c8 : doy0 < 244
-                  · simp [c1, c2, c3, c4, c5, c6, c7, c8, daysInMonth, daysBeforeMonth, hleap]; omega
-                  · by_cases c9 : doy0 < 274
-                    · simp [c1, c2, c3, c4, c5, c6, c7, c8, c9, daysInMonth, daysBeforeMonth, hleap]; omega
-                    · by_cases c10 : doy0 < 305
-                      · simp [c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, daysInMonth, daysBeforeMonth, hleap]; omega
-                      · by_cases c11 : doy0 < 335
-                        · simp [c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, daysInMonth, daysBeforeMonth, hleap]; omega
-                        · simp [c1, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, daysInMonth, daysBeforeMonth, hleap]; omega
+  have hstart : daysBeforeMonth y 1 = 0 := by simp [daysBeforeMonth]
+  have next := monthAndDayFromRemaining_spec y 11 1 doy0
+    (by decide) (by decide) (by simpa only [hstart, Nat.zero_add] using h)
+  simpa only [monthAndDayFromDoy0, hstart, Nat.zero_add] using next
 
 private theorem min_div3_spec (r d : Nat) (hd : 0 < d) (hr : r ≤ 4 * d) :
     let q := Nat.min (r / d) 3
