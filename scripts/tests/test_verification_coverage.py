@@ -1350,7 +1350,18 @@ class NativeImportParsingTests(unittest.TestCase):
 
 
 class IncrementalConformanceSelectionTests(unittest.TestCase):
+    """Real temporary Git graphs; production Lean parsing is tested separately."""
+
     def setUp(self) -> None:
+        from unittest.mock import patch
+
+        # An isolated Git fixture has no Lake project. Exercise the real
+        # structural fallback without implicitly provisioning the repository's
+        # native parser or fetching its dependencies. The explicitly native
+        # TransitiveConformanceExperimentTests below still run the real parser
+        # and feed its changed_modules selection into actual Lean audits.
+        self.enterContext(patch.object(check_semantics_conformance,
+                                       "_ensure_lean_metadata_tools", return_value=False))
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
@@ -1551,11 +1562,11 @@ class IncrementalConformanceSelectionTests(unittest.TestCase):
         _git(self.root, "add", "CnLaw/Semantics/Shared/Base.lean")
         _git(self.root, "commit", "-qm", "reclassify base")
 
-        # Works via Lean-parsed headers/attributes when Lake is present.
+        # Real Git graph with native metadata tools unavailable.
         expanded = check_semantics_conformance.changed_modules(base, root=self.root, include_reverse_deps=True)
         self.assertEqual(expanded, ["CnLaw.Semantics.Shared.Base", "CnLaw.Semantics.Shared.Top"])
 
-        # Also works via Python fallback if Lean metadata helper is unavailable.
+        # An explicit missing parser result is the same structural selection.
         from unittest.mock import patch
         with patch.object(check_semantics_conformance, "_lean_parse_imports", return_value=None), \
                 patch.object(check_semantics_conformance, "_lean_parse_source_imports", return_value=None), \
