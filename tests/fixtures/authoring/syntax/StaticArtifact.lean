@@ -42,6 +42,9 @@ formalized_article demo retained_from false where
 private def unregisteredTimedRow {G V : Type} (shape : Shape) (grammar : G) : TimedRow G V :=
   literalBareTimedRow shape grammar
 
+private def unregisteredList4 {α : Type} (a b c d : α) (tail : List α) : List α :=
+  literalList4 a b c d tail
+
 run_cmd do
   let env ← getEnv
   let some info := env.find? ``demo | throwError "missing authored declaration"
@@ -50,12 +53,36 @@ run_cmd do
     throwError "compact article is not canonical literal data"
   let refs := body.getUsedConstants
   unless refs.contains ``literalBareTimedRow && refs.contains ``literalTimedRow &&
-      refs.contains ``literalLabel do
+      refs.contains ``literalLabel && refs.contains ``literalList4 do
     throwError "actual author did not use compact literal constructors"
   let forged := body.replace fun node =>
     if node.isConstOf ``literalBareTimedRow then some (mkConst ``unregisteredTimedRow) else none
   unless !Lower.StaticRoster.canonicalStaticArticleBody env forged do
     throwError "unregistered compact callable was accepted"
+  let forgedList := body.replace fun node =>
+    if node.isConstOf ``literalList4 then some (mkConst ``unregisteredList4) else none
+  unless !Lower.StaticRoster.canonicalStaticArticleBody env forgedList do
+    throwError "unregistered list callable was accepted"
+
+-- Compare the compact reflection against an independently constructed
+-- ordinary List.cons expression, including a distinct final tail, and use
+-- Lean's definitional equality (not a separately interpreted packet).
+private def plainRowsExpr (rows : List (TimedRow Label Bindings)) : Expr :=
+  let ty := toTypeExpr (TimedRow Label Bindings)
+  rows.foldr (fun row rest => mkApp3 (mkConst ``List.cons [.zero]) ty (toExpr row) rest)
+    (mkApp (mkConst ``List.nil [.zero]) ty)
+
+run_cmd do
+  let label : Label := { category := .lex .NOUN }
+  for n in [0,1,2,3,4,5,6,7,8,9,10,11] do
+    let rows : List (TimedRow Label Bindings) :=
+      (List.range n).map fun i => literalBareTimedRow (.token (toString i)) label
+    let actual := toExpr rows
+    unless actual.getUsedConstants.contains ``literalList4 == decide (4 ≤ n) do
+      throwError "wrong shared-list extent: {n}"
+    let equal ← Lean.Elab.Command.liftTermElabM do
+      Lean.Meta.isDefEq actual (plainRowsExpr rows)
+    unless equal do throwError "shared list changed row order or tail: {n}"
 
 -- A nonempty payload option is not the bare-row form, even when the
 -- carried list happens to be empty. Rich source fields stay fully typed.

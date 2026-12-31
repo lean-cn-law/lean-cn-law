@@ -140,6 +140,20 @@ instance (priority := 1100) compactTimedRowToExpr {G V : Type} [ToExpr G] [ToExp
         else mkAppN (mkConst ``Artifact.literalTimed) #[toTypeExpr G,toTypeExpr V,toExpr row]
       else (instToExprTimedRow : ToExpr (TimedRow G V)).toExpr timed
 
+/-- Reify only the long row sequences in groups of the shared typed
+constructor. The trailing 0–3 cells use the ordinary List reifier. -/
+private def compactTimedRowsExpr {G V : Type} [ToExpr G] [ToExpr V] :
+    List (TimedRow G V) → Expr
+  | a :: b :: c :: d :: tail =>
+    mkAppN (mkConst ``Artifact.literalList4) #[toTypeExpr (TimedRow G V),
+      toExpr a, toExpr b, toExpr c, toExpr d, compactTimedRowsExpr tail]
+  | tail => toExpr tail
+
+instance (priority := 1100) compactTimedRowsToExpr {G V : Type} [ToExpr G] [ToExpr V] :
+    ToExpr (List (TimedRow G V)) where
+  toTypeExpr := mkApp (mkConst ``List [.zero]) (toTypeExpr (TimedRow G V))
+  toExpr := compactTimedRowsExpr
+
 deriving instance ToExpr for CnLaw.Syntax.Static.ConstructorOrigin
 deriving instance ToExpr for CnLaw.Syntax.Static.Sentence
 

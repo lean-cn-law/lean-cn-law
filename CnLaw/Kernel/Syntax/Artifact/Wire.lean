@@ -35,6 +35,11 @@ def literalAttachment : Attachment := {}
 @[noinline] def literalBareTimedRow {G V : Type} (shape : Shape) (grammar : G) : TimedRow G V :=
   { row := literalRow shape grammar [] none }
 
+/-- Share native initialization of consecutive typed list cells. This is
+ordinary List.cons, with no decoding or interpretation of the element. -/
+@[noinline] def literalList4 {α : Type} (a b c d : α) (tail : List α) : List α :=
+  a :: b :: c :: d :: tail
+
 /-- Serialize only actual immutable source data; the shared registered
 ordinal domain and its runtime indexes are reconstructed once. -/
 structure ArticleData where
