@@ -11,7 +11,7 @@ theorem SourcePredicateFrame.subjectBindings_of_unique
     frame.subjectBindings? = some subject.bindings := by
   unfold subjectBindings?
   rw [unique]
-  simp [nonempty]
+  simp [nonempty, guard]
 
 /-- The legacy single-subject projection cannot silently choose a
 participant from a plural subject. -/
