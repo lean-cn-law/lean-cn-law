@@ -62,10 +62,15 @@ def CopularLayout.fromChildren {α : Type u} (category : α → Option PhraseStr
     subject.any (same c) || category c == some (PhraseStructure.Cat.lex UD.UPOS.PUNCT))
   -- Only an actual, locally marked modifier can stay outside the unique
   -- complement. A clause-final discourse particle must actually follow it.
+  let beforeCopula : List α := parts.takeWhile fun c => !same c copula
   let after : List α := (parts.dropWhile fun c => !same c complement).drop 1
   unless modifiers.all (fun (c : α) => extended && (
       (dependency c == some UD.DepRel.advmod && category c == some (PhraseStructure.Cat.lex UD.UPOS.ADV)) ||
-      (kind != CopularComplementKind.clausal && dependency c == some UD.DepRel.obl &&
+      -- A preposed clause-level oblique qualifies the copular assertion,
+      -- not the embedded clause's actor or event. A trailing oblique of
+      -- a clausal complement is not silently assigned to the outer clause.
+      ((kind != CopularComplementKind.clausal || beforeCopula.any (same c)) &&
+        dependency c == some UD.DepRel.obl &&
         ([some (PhraseStructure.Cat.lex UD.UPOS.ADP),some (PhraseStructure.Cat.lex UD.UPOS.NOUN),
           some (PhraseStructure.Cat.lex UD.UPOS.PROPN),some (PhraseStructure.Cat.lex UD.UPOS.PRON)] : List (Option PhraseStructure.Cat)).contains (category c)) ||
       (dependency c == some UD.DepRel.discourse && category c == some (PhraseStructure.Cat.lex UD.UPOS.PART) &&

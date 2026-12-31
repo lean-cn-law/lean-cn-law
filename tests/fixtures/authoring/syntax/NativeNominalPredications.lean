@@ -743,7 +743,13 @@ private def particle : Part := ⟨6,.lex .PART,some .discourse,false,true⟩
   l.subject.isNone && l.kind == .nominal
 #guard (extended [subject,marker,degree,nominal]).toOption.any fun l =>
   l.kind == .nominal && l.modifiers.map (·.id) == [4]
+#guard (extended [oblique,subject,marker,clause]).toOption.any fun l =>
+  l.kind == .clausal && l.modifiers.map (·.id) == [5] && l.subject.any (·.id == 0)
+#guard (extended [{oblique with cat := .lex .NOUN, adjunct := false, terminal := true},
+    subject,marker,clause]).toOption.any fun l =>
+  l.kind == .clausal && l.modifiers.map (·.id) == [5]
 #guard (extended [subject,marker,clause,oblique]).toOption.isNone
+#guard (extended [subject,marker,oblique,clause]).toOption.isNone
 #guard (extended [subject,marker,adjective,{adjective with id := 7}]).toOption.isNone
 #guard (extended [subject,marker,{adjective with dep := some .amod}]).toOption.isNone
 #guard (extended [subject,marker,{clause with terminal := true}]).toOption.isNone

@@ -559,10 +559,13 @@ def CopularContent.predicateContent (c : CopularContent s) :
     Except Failure (PredicateContent s) := do
   match c.layout.kind with
   | .nominal => throw .wrongSource
-  | .clausal => c.layout.complement.owningPredicateContent
-  | .verbal | .adjectival =>
+  | .clausal => do
+    let some parts := c.layout.complement.children | throw .invalidTree
+    let [host] := parts.filter Cursor.governingPredicateProjection | throw .wrongSource
+    host.owningPredicateContent
+  | .verbal | .adjectival => do
     unless c.clause.node.row.grammar.category == .S do throw .wrongSource
-    c.clause.owningPredicateContent
+    c.layout.complement.owningPredicateContent
 
 /-- Convert an already-read transitive content to its stricter view;
 no second predicate path is required by downstream evidence readers. -/
