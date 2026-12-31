@@ -8,9 +8,10 @@
   if (!laws.length) return;
   function fmt(n) { return Number(n).toLocaleString('en-US'); }
   function tn(n, one, many) { return Number(n) === 1 ? one : many; }
-  var byId = {};
+  // Null-prototype maps: hash segments like __proto__/constructor/toString must not resolve to Object.prototype.
+  var byId = Object.create(null);
   laws.forEach(function (l) { byId[l.id] = l; });
-  var thByIndex = {};
+  var thByIndex = Object.create(null);
   laws.forEach(function (l) {
     l.arts.forEach(function (a) {
       a.ths.forEach(function (t) { thByIndex[t.idx] = t; });

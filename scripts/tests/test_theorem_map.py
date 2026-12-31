@@ -1078,6 +1078,34 @@ class DeepLinkAndVerifyCommandTests(unittest.TestCase):
             check(location.hash === "", "invalid hash should be normalised");
             check(!network.hidden, "invalid hash should fall back to network");
 
+            for (const key of ["__proto__", "constructor", "toString"]) {
+              location.hash = "#browse/" + key + "/962";
+              await tick();
+              check(!network.hidden && browse.hidden, "prototype-key hash should fall back to network: " + key);
+              check(location.hash === "", "prototype-key hash should be cleared: " + key + " -> " + location.hash);
+            }
+
+            location.hash = "#browse/cn_03_001/962";
+            await tick();
+            check(!browse.hidden && network.hidden, "valid deep link after prototype-key hashes should open browse");
+            check(q('[data-art="962"]').getAttribute("aria-pressed") === "true", "valid deep link article after prototype-key hashes");
+            check(location.hash === "#browse/cn_03_001/962", "valid deep link hash kept after prototype-key hashes: " + location.hash);
+
+            document.body.textContent = "passed";
+          } catch (error) { document.body.textContent = error.message; }
+        });
+        window.onerror = function (message) { document.body.textContent = message; };
+        """
+        proto_probe = """
+        window.addEventListener("load", async function () {
+          const q = (s) => document.querySelector(s);
+          const check = (ok, why) => { if (!ok) throw Error(why); };
+          const tick = () => new Promise((r) => setTimeout(r, 20));
+          try {
+            await tick();
+            check(!q('[data-lawtab-panel="network"]').hidden, "prototype-key hash should fall back to network");
+            check(q('[data-lawtab-panel="browse"]').hidden, "prototype-key hash should keep browse hidden");
+            check(location.hash === "", "prototype-key hash should be cleared: " + location.hash);
             document.body.textContent = "passed";
           } catch (error) { document.body.textContent = error.message; }
         });
@@ -1087,6 +1115,7 @@ class DeepLinkAndVerifyCommandTests(unittest.TestCase):
             root = Path(tmp)
             (root / "default.html").write_text(self._fixture(default_probe), encoding="utf-8")
             (root / "deep.html").write_text(self._fixture(deep_probe), encoding="utf-8")
+            (root / "proto.html").write_text(self._fixture(proto_probe), encoding="utf-8")
 
             class Handler(http.server.SimpleHTTPRequestHandler):
                 def __init__(self, *args, **kwargs):
@@ -1103,6 +1132,9 @@ class DeepLinkAndVerifyCommandTests(unittest.TestCase):
                 for name, url in (
                     ("default", base + "default.html"),
                     ("deep", base + "deep.html#browse/cn_03_001/963/102"),
+                    ("proto", base + "proto.html#browse/__proto__/962"),
+                    ("constructor", base + "proto.html#browse/constructor/962"),
+                    ("toString", base + "proto.html#browse/toString/962"),
                 ):
                     with self.subTest(name=name):
                         with tempfile.TemporaryDirectory() as profile:
