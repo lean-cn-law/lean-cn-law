@@ -1,0 +1,14 @@
+[
+  {
+    "law_id": "cn_04_072",
+    "article": "10",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.StaffEquipping",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.StaffEquipping.art10_staff_equipping_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "10",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.StaffEquipping",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.StaffEquipping.art10_staff_duties_iff"
+  }
+]
