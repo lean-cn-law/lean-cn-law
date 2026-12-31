@@ -30,13 +30,13 @@ private def congressIntroductionEntries : List (String × List CnLaw.Objects.Obj
 private abbrev LegislativeCoverage :=
   List Function × List Function × List (Function × BasicLawClass) × List CnLaw.Objects.ObjectId
 
+private def coverageOf (scope : LegislativeScope) : LegislativeCoverage :=
+  (scope.actions.filter (· == .amendConstitution), scope.actions.filter (· == .superviseImplementation),
+    scope.pairs, [scope.actor])
+
 @[legal_auxiliary "以同一次读取取得正式条文树的明列立法和监督权能"]
 private def legislativeCoverage : LegislativeCoverage :=
-  match legislativeScope .amended2018 with
-  | none => ([],[],[],[])
-  | some scope =>
-    (scope.actions.filter (· == .amendConstitution), scope.actions.filter (· == .superviseImplementation),
-      scope.pairs, [scope.actor])
+  ((legislativeScope .amended2018).map coverageOf).getD ([],[],[],[])
 
 @[legal_auxiliary "供完整性核验的独立短语及配对"]
 private def independentLegislativeCoverage : LegislativeCoverage :=
@@ -46,7 +46,9 @@ private def independentLegislativeCoverage : LegislativeCoverage :=
 @[legal_auxiliary "一次核验全部立法权能及其正式条文共同主体"]
 private theorem legislativeCoverageMatches :
     independentLegislativeCoverage = legislativeCoverage := by
-  decide +kernel
+  have found : some independentLegislativeCoverage =
+      (legislativeScope .amended2018).map coverageOf := by decide +kernel
+  exact congrArg (fun row : Option LegislativeCoverage => row.getD ([],[],[],[])) found
 
 @[legal_auxiliary "合并经核对的明列行为类别，保留对应查询顺序"]
 private def aggregateLegislativeFunctions (coverage : LegislativeCoverage) : List Function :=

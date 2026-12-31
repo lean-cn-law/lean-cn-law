@@ -91,10 +91,19 @@ private def routes {db : Registry Edition} {key} {s : Selected db key}
   return values.flatMap fun subject => exercises.reverse.map fun (action,_,constrained) =>
     ⟨action,subject,constrained,qualified⟩
 
-private def listedScope (edition : Edition) : Option ListedScope := do
+private structure ItemSource where
+  db : Registry Edition
+  selected : Selected db (article62.key `powers)
+  items : Cursor selected
+
+private def itemSource (edition : Edition) : Option ItemSource := do
   let db ← ((CnLaw.Syntax.Static.Corpus.registryFor CnLaw.Generated.Corpus.Constitution.archive CnLaw.Semantics.Constitution.articlePreparedWindows.referenceFor?) [article1,article2,CongressStatus.article57,article62]).toOption
   let s ← (db.atEdition (article62.key `powers) edition).toOption
   let list := (← (query s `powers.items).toOption).cursor
+  return ⟨db, s, list⟩
+
+private def listedScope (edition : Edition) : Option ListedScope := do
+  let list := (← itemSource edition).items
   let actor ← (← (← (← list.parent?).parent?).role .nsubj).objectId.toOption
   let groups ← (← list.children).mapM (routes list)
   return ⟨actor, groups.filter (!·.isEmpty)⟩
@@ -106,10 +115,10 @@ def listedItemRoutesFor (edition : Edition) : Option (List (List (Action × Subj
 
 @[legal_auxiliary "Check the residual scope against the standing classification in the same edition"]
 def residualScope (edition : Edition) : Option (ObjectId × ResidualPowerBasis) := do
-  let db ← ((CnLaw.Syntax.Static.Corpus.registryFor CnLaw.Generated.Corpus.Constitution.archive CnLaw.Semantics.Constitution.articlePreparedWindows.referenceFor?) [article1,article2,CongressStatus.article57,article62]).toOption
-  let s ← (db.atEdition (article62.key `powers) edition).toOption
-  let h ← (db.atEdition (CongressStatus.article57.key `highest) edition).toOption
-  let list := (← (query s `powers.items).toOption).cursor
+  let source ← itemSource edition
+  let s := source.selected
+  let h ← (source.db.atEdition (CongressStatus.article57.key `highest) edition).toOption
+  let list := source.items
   let child ← (← list.children).getLast?
   let item ← (list.powerItem (← child.node.row.grammar.address)).toOption
   let actor ← (← item.subject).objectId.toOption

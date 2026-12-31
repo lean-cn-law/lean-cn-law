@@ -381,7 +381,8 @@ private def removalReading6 : CnLaw.Interpretation.Reading CnLaw.LawSource.Sourc
   ⟨removalPowers.reading,[CongressRemoval.current.expected.2.2.1]⟩
 
 private theorem removalActionMatch :
-    Action.remove = CongressRemoval.current.expected.2.2.1 := by decide +kernel
+    Action.remove = CongressRemoval.current.expected.2.2.1 :=
+  CongressRemoval.currentAction
 
 @[legal_model] def removalIntroductionMapping : EnumerationMapping removalIntroduction :=
   EnumerationMapping.ofProjectedEquality removalIntroduction.reading

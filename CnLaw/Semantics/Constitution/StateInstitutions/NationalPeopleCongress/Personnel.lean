@@ -24,13 +24,26 @@ import CnLaw.Kernel.Syntax.Tree.Threshold
 具体资格、投票有效性、提名提请是否真实及实际任免程序由其他法源与事实核对。
 -/
 
+-- Keep finite checks in proofs. Program projections read the original value
+-- without traversing the office table again to construct a subtype.
+private theorem checkedProjection {α : Type} (value : Option α) (test : α → Prop)
+    [DecidablePred test] (ok : value.any (fun a => decide (test a)) = true) :
+    value.isSome = true ∧ ∀ h : value.isSome = true, test (value.get h) := by
+  cases value with
+  | none => cases ok
+  | some a =>
+    change decide (test a) = true at ok
+    exact ⟨rfl, fun _ => of_decide_eq_true ok⟩
+
 namespace CnLaw.Semantics.Constitution.CongressRemoval
 open CnLaw.Semantics.Constitution
 
 open CnLaw.Syntax.Static CnLaw.Objects GeneralPrinciple StateInstitution
 
-private def convertedRemoval : Option (CnLaw.LegalModel
-    (ObjectId × CnLaw.NKind × Personnel.Action × List (List Personnel.Power))) := do
+private abbrev RemovalModel :=
+  CnLaw.LegalModel (ObjectId × CnLaw.NKind × Personnel.Action × List (List Personnel.Power))
+
+private def convertedRemoval : Option RemovalModel := do
   let db ← (CnLaw.Syntax.Static.Corpus.registryFor CnLaw.Generated.Corpus.Constitution.archive
     CnLaw.Semantics.Constitution.articlePreparedWindows.referenceFor?
     [article1, article2, article62, article63, CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble]).toOption
@@ -54,10 +67,29 @@ private def convertedRemoval : Option (CnLaw.LegalModel
             conclusion := "按原文各项读取罢免机关与职务。"
             scopeNote := "列明罢免权限，不推定已罢免。" }, (actor,mode,action,rows)⟩
 
+private abbrev removalEvidence (model : RemovalModel) : Prop :=
+  Personnel.officeUniverse.all (fun office =>
+    (model.expected.2.2.2.flatten.find? (·.office == office)).isSome) = true ∧
+    Personnel.Action.remove = model.expected.2.2.1
+
+private theorem removalCertificate :
+    convertedRemoval.isSome = true ∧
+    ∀ h : convertedRemoval.isSome = true, removalEvidence (convertedRemoval.get h) :=
+  @checkedProjection RemovalModel convertedRemoval removalEvidence (fun _ => inferInstance)
+    (by decide +kernel)
+
 @[legal_model]
 def current : CnLaw.LegalModel
     (ObjectId × CnLaw.NKind × Personnel.Action × List (List Personnel.Power)) :=
-  convertedRemoval.get (by decide +kernel)
+  convertedRemoval.get removalCertificate.1
+
+private theorem currentCovered :
+    Personnel.officeUniverse.all (fun office =>
+      (current.expected.2.2.2.flatten.find? (·.office == office)).isSome) = true :=
+  (removalCertificate.2 removalCertificate.1).1
+
+theorem currentAction : Personnel.Action.remove = current.expected.2.2.1 :=
+  (removalCertificate.2 removalCertificate.1).2
 
 end CnLaw.Semantics.Constitution.CongressRemoval
 
@@ -121,17 +153,29 @@ def selectionItemRoutesFor (e : Edition) : Option (List (List Power)) := do
     if !powers.isEmpty then rows := powers :: rows
   return rows.reverse
 
+private abbrev selectedRows := selectionItemRoutesFor .amended2018
+
+private theorem selectionCertificate :
+    selectedRows.isSome = true ∧ ∀ h : selectedRows.isSome = true,
+      officeUniverse.all (fun office =>
+        ((selectedRows.get h).flatten.find? (·.office == office)).isSome) = true ∧
+      (selectedRows.get h).flatten.all (fun power => decide (power.actor = npcOrgId)) = true :=
+  @checkedProjection (List (List Power)) selectedRows (fun rows =>
+    officeUniverse.all (fun office =>
+      (rows.flatten.find? (·.office == office)).isSome) = true ∧
+    rows.flatten.all (fun power => decide (power.actor = npcOrgId)) = true) (fun _ => inferInstance) (by decide +kernel)
+
 @[legal_auxiliary "从正式条文树读取按印刷项分组的权能"]
 def selectionItemRoutes : List (List Power) :=
-  (selectionItemRoutesFor .amended2018).getD []
+  selectedRows.get selectionCertificate.1
 
 @[legal_auxiliary "查询第六十二条 2018 年版的选择路线"]
 private def selectionRoutes : List Power := selectionItemRoutes.flatten
 
 @[legal_auxiliary "以正式句树证明既有全域查询覆盖 2018 年职务"]
 private theorem selectionHasOffice :
-    officeUniverse.all (fun office => (selectionRoutes.find? (·.office == office)).isSome) = true := by
-  decide +kernel
+    officeUniverse.all (fun office => (selectionRoutes.find? (·.office == office)).isSome) = true :=
+  (selectionCertificate.2 selectionCertificate.1).1
 
 @[legal_auxiliary "对已证明覆盖职务全集的路线执行全域查询"]
 private def coveredOfficeRoute (routes : List Power)
@@ -152,6 +196,17 @@ theorem selectionForOffice_find (office : Office) :
     selectionItemRoutes.flatten.find? (·.office == office) = some (selectionForOffice office) := by
   unfold selectionForOffice coveredOfficeRoute selectionRoutes
   rw [Option.some_get]
+
+/-- Every total legacy lookup reads a row in the checked selected table.
+Use its source actor proof, without re-reducing the selected corpus. -/
+theorem selectionForOffice_actor (office : Office) :
+    (selectionForOffice office).actor = npcOrgId := by
+  have member : selectionForOffice office ∈ selectionItemRoutes.flatten :=
+    List.mem_of_find?_eq_some (selectionForOffice_find office)
+  exact of_decide_eq_true
+    ((List.all_eq_true (l := selectionItemRoutes.flatten)
+      (p := fun power => decide (power.actor = npcOrgId))).mp
+      (selectionCertificate.2 selectionCertificate.1).2 (selectionForOffice office) member)
 
 @[deprecated selectionForOffice (since := "2026-12-20"), legal_auxiliary "旧查询入口转发到正式条文派生模型"]
 abbrev selection : Office → Power := selectionForOffice
@@ -179,8 +234,8 @@ def removalItemRoutes : List (List Power) :=
 
 @[legal_auxiliary "由正式树核验 2018 年兼容查询覆盖全部职位值"]
 private theorem removalHasOffice :
-    officeUniverse.all (fun office => (removalItemRoutes.flatten.find? (·.office == office)).isSome) = true := by
-  decide +kernel
+    officeUniverse.all (fun office => (removalItemRoutes.flatten.find? (·.office == office)).isSome) = true :=
+  CongressRemoval.currentCovered
 
 /-- 2018 年罢免职务查询使用同一正式条文树。 -/
 @[legal_model] def removalForOffice : Office → Power :=

@@ -23471,6 +23471,8 @@ DO NOT hand-edit; regenerate with:
 -- CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.OfficeVocabulary
 #print axioms CnLaw.Semantics.Constitution.Personnel.officeUniverse_complete
 -- CnLaw.Semantics.Constitution.StateInstitutions.NationalPeopleCongress.Personnel
+#print axioms CnLaw.Semantics.Constitution.CongressRemoval.currentAction
+#print axioms CnLaw.Semantics.Constitution.Personnel.selectionForOffice_actor
 #print axioms CnLaw.Semantics.Constitution.Personnel.selectionForOffice_find
 -- CnLaw.Semantics.Constitution.StateInstitutions.SupervisionCommissions
 #print axioms CnLaw.Semantics.Constitution.SupervisionCommissions.amendmentDateBoundary

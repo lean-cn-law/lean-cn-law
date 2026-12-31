@@ -50,13 +50,20 @@ private def residualIndependentBases : List ResidualPowerBasis := [.highestState
 private def residualActualBases : List ResidualPowerBasis :=
   ((residualScope .amended2018).map Prod.snd).toList
 
-@[legal_auxiliary "一次核对所有编号项的短语配对与正式句树"]
-private theorem listedPairsItemRowsMatch : listedPairsItemIndependentRows = listedPairsItemRoutes := by
+-- Both projections reduce the same selected item source in a single
+-- kernel check, while either lookup can still fail independently.
+private theorem numberedAndOpen :
+    (listedPairsItemIndependentRows, residualIndependentBases) =
+      (listedPairsItemRoutes, residualActualBases) := by
   decide +kernel
 
+@[legal_auxiliary "一次核对所有编号项的短语配对与正式句树"]
+private theorem listedPairsItemRowsMatch : listedPairsItemIndependentRows = listedPairsItemRoutes :=
+  congrArg Prod.fst numberedAndOpen
+
 @[legal_auxiliary "Verify the open scope independently of the closed enumeration"]
-private theorem residualBasesMatch : residualIndependentBases = residualActualBases := by
-  decide +kernel
+private theorem residualBasesMatch : residualIndependentBases = residualActualBases :=
+  congrArg Prod.snd numberedAndOpen
 
 private def listedPairsItem10Reading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := listedFunctionsModelBinding.reading.source

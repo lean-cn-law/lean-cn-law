@@ -162,7 +162,8 @@ example : ¬ minorityRepresentationSupported (fun _ : _root_.Unit => .undetermin
 example : Function.presideDeputyElection.holder = npcscOrgId := rfl
 -- 国家监察委员会主任由全国人大选举，和选举主持权区分。
 theorem supervisionDirectorElectedByCongress :
-    Function.electSupervisionDirector.holder = npcOrgId := by decide +kernel
+    Function.electSupervisionDirector.holder = npcOrgId :=
+  Personnel.selectionForOffice_actor .supervisionDirector
 
 /-! ## 第60条第一款：通常届期 -/
 
