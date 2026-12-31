@@ -126,6 +126,7 @@ def editionVersion_public_institution_personnel_article_14 : Version := ⟨"publ
 def editionVersion_public_institution_personnel_interp : Version := ⟨"public_institution_personnel_interp", "public_institution_personnel_interp", "3c50b90c28d5c656742cb07eaeeb82a6269c52f74829fee4282fc7c63898f659", 20030905, none⟩
 def editionVersion_public_institution_service_reply : Version := ⟨"public_institution_service_reply", "public_institution_service_reply", "8b1bca6072acc6daf352a4dd2266039dfedc0246a0d3d78bd5a8fc1f0e9f5ead", 20260730, none⟩
 def editionVersion_public_security_supervision_regulation : Version := ⟨"public_security_supervision_regulation", "public_security_supervision_regulation", "b1b94fe85f77288ab5fd2a365bfb9eb61d353f5e891eafccb2148ea1abe1303f", 20111001, none⟩
+def editionVersion_returned_overseas_chinese_rights_implementation_measures : Version := ⟨"returned_overseas_chinese_rights_implementation_measures", "returned_overseas_chinese_rights_implementation_measures", "b9a99910f0eea77bf170bb3546352170f44aedc1f9c578221e2fdab85145e542", 20040701, none⟩
 def editionVersion_road_traffic_safety_law : Version := ⟨"road_traffic_safety_law", "road_traffic_safety_law", "11e91bdb5e06c449a1ba092e9b855503cda0551fdc3b146b4f1ec05993e65d0d", 20210429, none⟩
 def editionVersion_road_traffic_safety_law_impl : Version := ⟨"road_traffic_safety_law_impl", "road_traffic_safety_law_impl", "a5d54cbc2fcf44e0c3050cc645a048188090b53f78dacdfe08258e9c1b4fd17d", 20171007, none⟩
 def editionVersion_sale_contract_interp : Version := ⟨"sale_contract_interp", "sale_contract_interp", "7f4d49926b5999ad00a140e751f2c1dedf047555ce658b18e09fb47b57df01d4", 20210101, none⟩
@@ -288,6 +289,7 @@ def versions : List Version := [
   editionVersion_public_institution_personnel_interp,
   editionVersion_public_institution_service_reply,
   editionVersion_public_security_supervision_regulation,
+  editionVersion_returned_overseas_chinese_rights_implementation_measures,
   editionVersion_road_traffic_safety_law,
   editionVersion_road_traffic_safety_law_impl,
   editionVersion_sale_contract_interp,

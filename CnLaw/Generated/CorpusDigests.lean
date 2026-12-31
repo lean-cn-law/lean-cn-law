@@ -158,6 +158,7 @@ def corpusDigest? : String → Option String
   | "patent_law" => some "9b7b40d79652bc562b26efc89e2ab91398bf0e6b3167747af20571fdecdec48d"
   | "private_fund_interim_measures" => some "0044e395980c6d1e7cc4b3dd756f6d57eef8b28f882040c612d4872a5a726cb8"
   | "public_security_supervision_regulation" => some "b1b94fe85f77288ab5fd2a365bfb9eb61d353f5e891eafccb2148ea1abe1303f"
+  | "returned_overseas_chinese_rights_implementation_measures" => some "b9a99910f0eea77bf170bb3546352170f44aedc1f9c578221e2fdab85145e542"
   | "securities_futures_investment_consulting" => some "63dd0d4fcdcea885202228b15a2a2dde72b21902d4f5a134ebf30eb6a37ceee6"
   | "social_assistance_law" => some "2656c53082f4be2b3abecf9b760cf24a9e1fd1601d5165e549ffad23f4edd005"
   | "tender_bidding_law" => some "560e894f14c07e32bba59b6b54c65296d0bb4d0e61b3efed4c950b899d4131a5"

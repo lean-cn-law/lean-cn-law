@@ -340,6 +340,7 @@ import CnLaw.Generated.Social.PersonalPensionMeasures
 import CnLaw.Generated.Social.PersonalPensionWithdrawalNotice
 import CnLaw.Generated.Social.PublicInstitutionPersonnelInterp
 import CnLaw.Generated.Social.PublicInstitutionServiceReply
+import CnLaw.Generated.Social.ReturnedOverseasChineseRightsImplementationMeasures
 import CnLaw.Generated.Social.ShanghaiEnterprisePensionNotice
 import CnLaw.Generated.Social.ShanghaiResidentPensionImplementation
 import CnLaw.Generated.Social.ShanghaiResidentPensionMeasures
