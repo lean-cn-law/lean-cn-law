@@ -1,0 +1,20 @@
+{
+  "id": "surveying_results_administration_regulation",
+  "department": "Administrative",
+  "local_file": "corpus/surveying_results_administration_regulation.md",
+  "lawrefbook_path": "",
+  "china_law_path": "",
+  "source_url": "https://xzfg.moj.gov.cn/front/law/detail?LawID=168",
+  "title_zh": "中华人民共和国测绘成果管理条例",
+  "title_en": "Regulations on the Administration of Surveying and Mapping Results",
+  "norm_level": "adminRegulation",
+  "enacted_date": "2006-05-27",
+  "amended_date": "2006-05-27",
+  "effective_date": "2006-09-01",
+  "expected_start_article": 1,
+  "parent_law_id": null,
+  "sha256": "0566c9f73904bfcedfc850dff4c639e70fa4607a68e25329c5680a46c7f33f82",
+  "bytes": 11032,
+  "lines": 152,
+  "document_number": "中华人民共和国国务院令第469号"
+}
