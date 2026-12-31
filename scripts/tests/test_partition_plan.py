@@ -241,8 +241,9 @@ class PartitionRuntimeTests(unittest.TestCase):
     accessed.append(name)
     return original(z,name,*args,**kwargs)
    with patch.object(zipfile.ZipFile,"open",observe):
-    with self.assertRaises(trial.PartitionABIIncompatible):
+    with self.assertRaises(trial.PartitionABIIncompatible) as rejected:
      trial.read_packet(file,ident,"common",dest,plan_validator=lambda p:self.assertEqual(p,plan))
+    self.assertEqual(rejected.exception.validated_receipt["plan"],plan)
     self.assertEqual(accessed,["receipt.json"])
     self.assertFalse(dest.exists())
     for field in ("repo","run","attempt","commit","tree","package_identity","runtime","version"):
@@ -261,6 +262,55 @@ class PartitionRuntimeTests(unittest.TestCase):
     with self.assertRaisesRegex(ValueError,"different plan"):
      trial.read_packet(file,ident,"common",dest,plan_validator=lambda p:(_ for _ in ()).throw(ValueError("different plan")))
     self.assertFalse(dest.exists())
+ def test_partition_local_abi_rebuild_exact_plan_and_stock(self):
+  plan={'groups':{'common':['Shared'],'left':['Left'],'right':['Right']},
+        'graph':{'Shared':[],'Left':['Shared'],'Right':['Shared']}}
+  with patch.object(trial,'discover',return_value=plan) as discover, \
+       patch.object(trial,'package_targets',return_value=['Pkg']) as pkg, \
+       patch.object(trial,'build') as build:
+   trial.complete_local_partition(plan,('common','right'))
+   self.assertEqual([c.args[0] for c in build.call_args_list],[['Pkg'],['Shared'],['Right'],['Pkg','Right','Shared']])
+   self.assertTrue(build.call_args_list[-1].kwargs['stock'])
+   build.reset_mock();discover.return_value={'different':'actual'}
+   with self.assertRaisesRegex(ValueError,'different actual local partition plan'):
+    trial.complete_local_partition(plan,('common','right'))
+   build.assert_not_called()
+   discover.return_value=plan;build.side_effect=[None,RuntimeError('proof failure')]
+   with self.assertRaisesRegex(RuntimeError,'proof failure'):
+    trial.complete_local_partition(plan,('common','right'))
+   self.assertEqual(build.call_count,2)
+ def test_partition_abi_metadata_only_never_installs_on_worker_or_assembly(self):
+  from contextlib import ExitStack
+  ident={'exact':'identity'};plan={'groups':{'common':['Shared'],'left':['Left'],'right':['Right']}}
+  common={'plan':plan};left={'plan':plan,'producer_sha':'packet-hash'};right=dict(left)
+  for phase,args,received,expected in (
+    ('right',['common','output'],[(common,False)],('common','right')),
+    ('assemble',['common','left','right'],[(common,True),(left,False),(right,True)],('common','left','right'))):
+   with tempfile.TemporaryDirectory() as td, ExitStack() as stack:
+    root=P(td);(root/'.lake').mkdir()
+    stack.enter_context(patch.object(trial,'ROOT',root))
+    stack.enter_context(patch.object(trial.sys,'argv',['partition_trial.py',phase,*args]))
+    for name,options in (('identity',{'return_value':ident}),('resolve_packages',{}),
+      ('receive_partition',{'side_effect':received}),('complete_local_partition',{}),('install_packages',{}),
+      ('install_projects',{}),('complete_restored_targets',{}),('project_rows',{'return_value':{}}),
+      ('packet',{}),('digest',{'return_value':'packet-hash'})):
+     stack.enter_context(patch.object(trial,name,**options))
+    trial.main()
+    trial.complete_local_partition.assert_called_once_with(plan,expected)
+    trial.install_packages.assert_not_called();trial.install_projects.assert_not_called()
+    trial.complete_restored_targets.assert_not_called()
+    if phase=='right':
+     trial.packet.assert_called_once_with(P('output'),ident,'right',plan,{},'packet-hash')
+    else:
+     trial.packet.assert_not_called();trial.complete_local_partition.reset_mock()
+     trial.receive_partition.side_effect=[(common,True),(left,False),(dict(right,producer_sha='wrong'),True)]
+     with self.assertRaisesRegex(ValueError,'different dependency plan/producer'):trial.main()
+     trial.complete_local_partition.assert_not_called()
+ def test_partition_receive_cannot_fallback_on_unvalidated_identity(self):
+  with patch.object(trial,'read_packet',side_effect=trial.PartitionABIIncompatible('raw')):
+   with self.assertRaises(trial.PartitionABIIncompatible):trial.receive_partition(P('p'),{},'common',P('s'))
+  with patch.object(trial,'read_packet',side_effect=ValueError('wrong source')):
+   with self.assertRaisesRegex(ValueError,'wrong source'):trial.receive_partition(P('p'),{},'common',P('s'))
  def test_abi_local_seed_uses_exact_plan_and_no_package_restore(self):
   from contextlib import ExitStack
   native=national.trial;root=native.ROOT

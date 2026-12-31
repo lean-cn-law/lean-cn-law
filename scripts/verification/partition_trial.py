@@ -340,7 +340,11 @@ def read_packet(path,ident,phase,stage,*,plan_validator=None):
             stem=source_path_for_module(m).with_suffix('').as_posix()
             if not all('project/lib/lean/'+stem+s in rows for s in ('.olean','.olean.hash','.trace')):
                 raise ValueError('incomplete project bundle')
-        if incompatible is not None:raise incompatible
+        if incompatible is not None:
+            # Only the fully validated envelope is available; no artifact was
+            # read or extracted on this path. Never install this receipt.
+            incompatible.validated_receipt=rec
+            raise incompatible
     return rec
 def install_projects(stage,rec):
     pairs=[]
@@ -394,6 +398,31 @@ def complete_restored_targets(modules,receipts):
     build(modules,stock=True,label='restored-final')
     for rec in receipts:verify_restored_projects(rec)
 
+def receive_partition(path,ident,phase,stage):
+    """The packet is either locally usable or a validated metadata-only hint."""
+    try:
+        return read_packet(path,ident,phase,stage),True
+    except PartitionABIIncompatible as error:
+        # The exception raised directly by assert_identity has no validated
+        # envelope. Only read_packet can attach one after checking metadata.
+        if not hasattr(error,'validated_receipt'):raise
+        return error.validated_receipt,False
+
+
+def complete_local_partition(plan,phases):
+    """Incompatible images cannot share outputs: rebuild exact pinned sources."""
+    if discover()!=plan:
+        raise ValueError('different actual local partition plan')
+    print('Partition incompatible ABI; no project/package artifacts imported; ordinary local build',flush=True)
+    external=package_targets(plan)
+    build(external,label='partition-abi-local-packages',maximum_threads=3,limit=12)
+    for phase in phases:
+        build(ordered_modules(plan['groups'][phase],plan),label='partition-abi-local-'+phase,
+              maximum_threads=2,limit=48)
+    targets=sorted(set(external).union(*(plan['groups'][phase] for phase in phases)))
+    build(targets,stock=True,label='partition-abi-local-stock')
+
+
 def main():
     p=argparse.ArgumentParser();p.add_argument('phase',choices=('common','left','right','assemble'))
     p.add_argument('paths',nargs='+',type=P);a=p.parse_args();ident=identity();resolve_packages()
@@ -423,23 +452,29 @@ def main():
         else:raise AssertionError('real wrong-source receipt was admitted')
         print('Real producer packet wrong-source identity rejected',flush=True)
     elif a.phase in ('left','right'):
-        incoming,out=a.paths;rec=read_packet(incoming,ident,'common',stage);plan=rec['plan']
-        install_packages(stage,rec);install_projects(stage,rec)
-        complete_restored_targets(sorted(set(package_targets(plan))|set(plan['groups']['common'])),[rec])
-        build(ordered_modules(plan['groups'][a.phase],plan),label=a.phase+'-project',maximum_threads=2,limit=48);build(plan['groups'][a.phase],stock=True,label=a.phase)
-        # A shared artifact may not be rebuilt or changed after validation.
-        verify_restored_projects(rec)
+        incoming,out=a.paths;rec,compatible=receive_partition(incoming,ident,'common',stage);plan=rec['plan']
+        if compatible:
+            install_packages(stage,rec);install_projects(stage,rec)
+            complete_restored_targets(sorted(set(package_targets(plan))|set(plan['groups']['common'])),[rec])
+            build(ordered_modules(plan['groups'][a.phase],plan),label=a.phase+'-project',maximum_threads=2,limit=48);build(plan['groups'][a.phase],stock=True,label=a.phase)
+            # A shared artifact may not be rebuilt or changed after validation.
+            verify_restored_projects(rec)
+        else:
+            complete_local_partition(plan,('common',a.phase))
         packet(out,ident,a.phase,plan,project_rows(plan['groups'][a.phase]),digest(incoming))
     else:
         common,left,right=a.paths
-        rec=read_packet(common,ident,'common',stage/'common');plan=rec['plan'];parts=[]
+        rec,compatible=receive_partition(common,ident,'common',stage/'common');plan=rec['plan'];parts=[]
         for phase,path in [('left',left),('right',right)]:
-            sr=stage/phase;part=read_packet(path,ident,phase,sr)
+            sr=stage/phase;part,usable=receive_partition(path,ident,phase,sr)
             if part['plan']!=plan or part['producer_sha']!=digest(common):raise ValueError('different dependency plan/producer')
-            parts.append((sr,part))
-        install_packages(stage/'common',rec);install_projects(stage/'common',rec)
-        for sr,part in parts:install_projects(sr,part)
-        complete_restored_targets(sorted(set(package_targets(plan))|set(plan['groups']['common'])|set(plan['groups']['left'])|set(plan['groups']['right'])),[rec,*[part for _,part in parts]])
+            parts.append((sr,part));compatible=compatible and usable
+        if compatible:
+            install_packages(stage/'common',rec);install_projects(stage/'common',rec)
+            for sr,part in parts:install_projects(sr,part)
+            complete_restored_targets(sorted(set(package_targets(plan))|set(plan['groups']['common'])|set(plan['groups']['left'])|set(plan['groups']['right'])),[rec,*[part for _,part in parts]])
+        else:
+            complete_local_partition(plan,('common','left','right'))
         print('PARTITION SEED VERIFIED; ordinary full core verification must still run',flush=True)
     if identity()!=ident:raise ValueError('source runtime changed')
 if __name__=='__main__':main()
