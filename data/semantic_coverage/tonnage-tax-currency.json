@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_05_051",
+    "article": "19",
+    "module": "CnLaw.Semantics.Economic.TonnageTax.CurrencyDenomination",
+    "theorem": "CnLaw.Semantics.Economic.TonnageTax.CurrencyDenomination.art19_currency_denomination_iff"
+  }
+]
