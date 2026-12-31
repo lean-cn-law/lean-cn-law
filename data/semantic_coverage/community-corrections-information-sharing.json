@@ -1,0 +1,14 @@
+[
+  {
+    "law_id": "cn_04_072",
+    "article": "5",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.InformationSharing",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.InformationSharing.art5_informatization_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "5",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.InformationSharing",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.InformationSharing.art5_information_sharing_iff"
+  }
+]
