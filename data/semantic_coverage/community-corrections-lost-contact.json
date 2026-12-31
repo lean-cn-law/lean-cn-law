@@ -1,0 +1,20 @@
+[
+  {
+    "law_id": "cn_04_072",
+    "article": "30",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.LostContact",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.LostContact.art30_search_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "30",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.LostContact",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.LostContact.art30_cooperation_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "30",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.LostContact",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.LostContact.art30_handling_after_finding_iff"
+  }
+]
