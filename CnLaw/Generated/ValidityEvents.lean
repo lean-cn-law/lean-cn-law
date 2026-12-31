@@ -96,6 +96,8 @@ def edition_online_consumer_interp1_2022_02_15 : CnLaw.Edition.Reference := ⟨"
 
 def edition_private_fund_regulation_2023_07_03 : CnLaw.Edition.Reference := ⟨"private_fund_regulation", "2023-07-03"⟩
 
+def edition_public_security_supervision_regulation_2011_08_24 : CnLaw.Edition.Reference := ⟨"public_security_supervision_regulation", "2011-08-24"⟩
+
 def edition_securities_futures_investment_consulting_1997_12_25 : CnLaw.Edition.Reference := ⟨"securities_futures_investment_consulting", "1997-12-25"⟩
 
 def edition_sme_payment_regulation_2025_03_17 : CnLaw.Edition.Reference := ⟨"sme_payment_regulation", "2025-03-17"⟩
@@ -147,6 +149,7 @@ def knownEditions : List CnLaw.Edition.Reference := [
   edition_network_data_security_regulation_2024_09_24,
   edition_online_consumer_interp1_2022_02_15,
   edition_private_fund_regulation_2023_07_03,
+  edition_public_security_supervision_regulation_2011_08_24,
   edition_securities_futures_investment_consulting_1997_12_25,
   edition_sme_payment_regulation_2025_03_17,
   edition_social_assistance_law_2026_04_30,
@@ -276,6 +279,9 @@ def review_online_consumer_interp1_2022_02_15_20_1 : ReviewedValidity :=
 def review_private_fund_regulation_2023_07_03_62_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_private_fund_regulation_2023_07_03 ⟨62, 0⟩ "1" "本条例自2023年9月1日起施行。"), ⟨[⟨.corpus "private_fund_regulation", 20230901, .commencement⟩]⟩, true⟩
 
+def review_public_security_supervision_regulation_2011_08_24_18_1 : ReviewedValidity :=
+  ⟨(SourceText.inEdition edition_public_security_supervision_regulation_2011_08_24 ⟨18, 0⟩ "1" "本条例自2011年10月1日起施行。"), ⟨[⟨.corpus "public_security_supervision_regulation", 20111001, .commencement⟩]⟩, true⟩
+
 def review_securities_futures_investment_consulting_1997_12_25_38_1 : ReviewedValidity :=
   ⟨(SourceText.inEdition edition_securities_futures_investment_consulting_1997_12_25 ⟨38, 0⟩ "1" "本办法自1998年4月1日起施行。"), ⟨[⟨.corpus "securities_futures_investment_consulting", 19980401, .commencement⟩]⟩, true⟩
 
@@ -332,6 +338,7 @@ def reviewed : List ReviewedValidity := [
   review_network_data_security_regulation_2024_09_24_64_1,
   review_online_consumer_interp1_2022_02_15_20_1,
   review_private_fund_regulation_2023_07_03_62_1,
+  review_public_security_supervision_regulation_2011_08_24_18_1,
   review_securities_futures_investment_consulting_1997_12_25_38_1,
   review_sme_payment_regulation_2025_03_17_37_1,
   review_social_assistance_law_2026_04_30_78_1,

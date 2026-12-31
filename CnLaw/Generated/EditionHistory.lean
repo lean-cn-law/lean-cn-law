@@ -49,6 +49,7 @@ def editionVersion_consumer_protection_impl : Version := ⟨"consumer_protection
 def editionVersion_consumer_protection_law : Version := ⟨"consumer_protection_law", "consumer_protection_law", "88373eb7ee5cd3e3f156b20b2e192f3dd3601a035a3e4591ec56500498e151b9", 20140315, none⟩
 def editionVersion_criminal_law_general : Version := ⟨"criminal_law_general", "criminal_law_general", "0128ce021a6855201cf43d80729eecd80dd25be0210b4a8afc84df6e5f310527", 20240301, none⟩
 def editionVersion_disability_allowance_measures : Version := ⟨"disability_allowance_measures", "disability_allowance_measures", "76b8d461d5352502cd2e3977aa91fac3c0b0468246d1d8687363adcf06dca0c4", 20250101, none⟩
+def editionVersion_earthquake_forecast_administration_regulation : Version := ⟨"earthquake_forecast_administration_regulation", "earthquake_forecast_administration_regulation", "a1e5b5e6b41c6a917c6bb3cd8e6cc618e639c411d6fe1012cca35dc32278d86e", 19981217, none⟩
 def editionVersion_ecological_punitive_interp : Version := ⟨"ecological_punitive_interp", "ecological_punitive_interp", "c08b96845875f2b417069feec124525dae9005f472412931c05aceee18bce633", 20260815, none⟩
 def editionVersion_ecological_tort_interp : Version := ⟨"ecological_tort_interp", "ecological_tort_interp", "83a825a10a3574030d37295d97e0da71e4f6de586ffaeca7da09e5a67a5b223a", 20260815, none⟩
 def editionVersion_employee_pension_decision : Version := ⟨"employee_pension_decision", "employee_pension_decision", "5bdec477a7154195ccf2c3184946189b1a3079247fa6124a322d072f4e2c9e1b", 20051203, none⟩
@@ -124,6 +125,7 @@ def editionVersion_public_institution_personnel : Version := ⟨"public_institut
 def editionVersion_public_institution_personnel_article_14 : Version := ⟨"public_institution_personnel_article_14", "public_institution_personnel_article_14", "65ea07a56fc706ba3c599395cf5c9e3e75aeb79c5e0891864a781b0c7c3aa546", 20140701, none⟩
 def editionVersion_public_institution_personnel_interp : Version := ⟨"public_institution_personnel_interp", "public_institution_personnel_interp", "3c50b90c28d5c656742cb07eaeeb82a6269c52f74829fee4282fc7c63898f659", 20030905, none⟩
 def editionVersion_public_institution_service_reply : Version := ⟨"public_institution_service_reply", "public_institution_service_reply", "8b1bca6072acc6daf352a4dd2266039dfedc0246a0d3d78bd5a8fc1f0e9f5ead", 20260730, none⟩
+def editionVersion_public_security_supervision_regulation : Version := ⟨"public_security_supervision_regulation", "public_security_supervision_regulation", "b1b94fe85f77288ab5fd2a365bfb9eb61d353f5e891eafccb2148ea1abe1303f", 20111001, none⟩
 def editionVersion_road_traffic_safety_law : Version := ⟨"road_traffic_safety_law", "road_traffic_safety_law", "11e91bdb5e06c449a1ba092e9b855503cda0551fdc3b146b4f1ec05993e65d0d", 20210429, none⟩
 def editionVersion_road_traffic_safety_law_impl : Version := ⟨"road_traffic_safety_law_impl", "road_traffic_safety_law_impl", "a5d54cbc2fcf44e0c3050cc645a048188090b53f78dacdfe08258e9c1b4fd17d", 20171007, none⟩
 def editionVersion_sale_contract_interp : Version := ⟨"sale_contract_interp", "sale_contract_interp", "7f4d49926b5999ad00a140e751f2c1dedf047555ce658b18e09fb47b57df01d4", 20210101, none⟩
@@ -209,6 +211,7 @@ def versions : List Version := [
   editionVersion_consumer_protection_law,
   editionVersion_criminal_law_general,
   editionVersion_disability_allowance_measures,
+  editionVersion_earthquake_forecast_administration_regulation,
   editionVersion_ecological_punitive_interp,
   editionVersion_ecological_tort_interp,
   editionVersion_employee_pension_decision,
@@ -284,6 +287,7 @@ def versions : List Version := [
   editionVersion_public_institution_personnel_article_14,
   editionVersion_public_institution_personnel_interp,
   editionVersion_public_institution_service_reply,
+  editionVersion_public_security_supervision_regulation,
   editionVersion_road_traffic_safety_law,
   editionVersion_road_traffic_safety_law_impl,
   editionVersion_sale_contract_interp,

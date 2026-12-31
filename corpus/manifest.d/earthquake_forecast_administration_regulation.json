@@ -1,0 +1,20 @@
+{
+  "id": "earthquake_forecast_administration_regulation",
+  "department": "Administrative",
+  "local_file": "corpus/earthquake_forecast_administration_regulation.md",
+  "lawrefbook_path": "",
+  "china_law_path": "",
+  "source_url": "https://xzfg.moj.gov.cn/front/law/detail?LawID=513",
+  "title_zh": "地震预报管理条例",
+  "title_en": "Regulations on the Administration of Earthquake Prediction",
+  "norm_level": "adminRegulation",
+  "enacted_date": "1998-12-17",
+  "amended_date": "1998-12-17",
+  "effective_date": "1998-12-17",
+  "expected_start_article": 1,
+  "parent_law_id": null,
+  "sha256": "a1e5b5e6b41c6a917c6bb3cd8e6cc618e639c411d6fe1012cca35dc32278d86e",
+  "bytes": 6779,
+  "lines": 102,
+  "document_number": "中华人民共和国国务院令第255号"
+}
