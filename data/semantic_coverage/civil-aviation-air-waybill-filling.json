@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_05_024",
+    "article": "119",
+    "module": "CnLaw.Semantics.Economic.CivilAviation.AirWaybillFilling",
+    "theorem": "CnLaw.Semantics.Economic.CivilAviation.AirWaybillFilling.art119_consignor_filling_iff"
+  }
+]
