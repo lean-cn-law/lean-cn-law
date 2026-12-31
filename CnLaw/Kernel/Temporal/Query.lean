@@ -323,6 +323,16 @@ theorem TemporalRelation.uniqueTruthAt_eq_eraseDups
       | _ => none) := by
   simp only [TemporalRelation.uniqueTruthAt, TemporalFactRelation.entriesAtUsing_eq_filter,
     agreedValue_eq_eraseDups]
+  all_goals
+    first
+    | rfl
+    | generalize hvalues : ((relations.filter fun r =>
+        decide (r.left = left ∧ r.kind = kind ∧ r.right = right) &&
+          r.period.contains instant && r.basis.isApplicable readingApplies instant).map
+            (·.affirmed)).eraseDups = values
+      cases values with
+      | nil => rfl
+      | cons answer rest => cases rest <;> rfl
 
 -- One legal day may contain independently changing facts. Missing, conflicting
 -- and explicitly false observations are different cases.
