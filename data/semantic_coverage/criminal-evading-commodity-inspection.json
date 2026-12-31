@@ -1,0 +1,4 @@
+[
+  {"law_id": "cn_08_001", "article": "230", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.EvadingCommodityInspectionCrime", "theorem": "CnLaw.Semantics.CriminalEvadingCommodityInspection.art230_elements_iff"},
+  {"law_id": "cn_08_001", "article": "230", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.EvadingCommodityInspectionCrime", "theorem": "CnLaw.Semantics.CriminalEvadingCommodityInspection.art230_fixed_term_bounds_iff"}
+]
