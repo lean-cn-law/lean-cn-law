@@ -1,0 +1,14 @@
+[
+  {
+    "law_id": "cn_08_004",
+    "article": "22",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.InternetAccounts",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.InternetAccounts.art22_abnormal_account_reverification_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "22",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.InternetAccounts",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.InternetAccounts.art22_associated_account_verification_iff"
+  }
+]
