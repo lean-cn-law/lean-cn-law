@@ -670,11 +670,142 @@ def _sanitized_subprocess_env(*, bytecode_dir: str | None = None) -> dict[str, s
     return env
 
 
+def _ordinary_locked_package_outputs(package: Path, sources: dict[str, str]) -> bool:
+    """Admit only normal local Lake products, never ignored executable source.
+
+    Output shape and local traces are not independent provenance. Lake still
+    builds and validates the actual target graph; transported package snapshots
+    remain governed by the existing (narrower) artifact cache whitelist.
+    """
+    from verification import package_artifact_cache as pkg
+
+    raw = pkg.git(package, "ls-files", "--others", "--ignored", "--exclude-standard", "-z")
+    entries = {os.fsdecode(row) for row in raw.split(b"\0") if row}
+    build = package / ".lake/build"
+    if not entries:
+        return True
+    prefix = ".lake/build/"
+    if any(not entry.startswith(prefix) for entry in entries):
+        return False
+    files = {entry[len(prefix):] for entry in entries}
+    if any(not pkg.no_links(package, build / rel) or not (build / rel).is_file() for rel in files):
+        return False
+    module_outputs = {path for module in sources for path in pkg.artifact_names(module)}
+    module_outputs.update("ir/" + module + ".setup.json" for module in sources)
+    remaining = files - module_outputs
+    # Existing same-job native compiler outputs can have Lake custom target
+    # paths. Require the exact companion non-synthetic trace and hash; reject
+    # a bare executable, shared library or C/header source anywhere else.
+    products = set()
+    for rel in remaining:
+        path = PurePosixPath(rel)
+        if rel.endswith((".hash", ".trace", ".rsp")):
+            continue
+        if rel.endswith((".o", ".o.export")):
+            # Generated module C or a tracked C source compiled by a custom
+            # extern_lib target in the pinned package; no loose C input.
+            module = rel.removeprefix("ir/").split(".c.o", 1)[0]
+            tracked_c = (package / path.with_suffix(".c"))
+            if rel.startswith("ir/") and module in sources:
+                suffix = ".o"
+            elif path.suffix == ".o" and tracked_c.is_file() and pkg.no_links(package, tracked_c) and pkg.git(
+                    package, "ls-files", "--error-unmatch", "--", tracked_c.relative_to(package).as_posix()):
+                suffix = ".o"
+            else:
+                return False
+        elif path.parts[0] == "lib" and path.suffix in {".a", ".so", ".dylib", ".dll"}:
+            suffix = path.suffix
+        elif path.parts[0] == "bin" and (not path.suffix or path.suffix == ".exe"):
+            suffix = path.suffix
+        else:
+            return False
+        if rel + ".hash" not in files or rel + ".trace" not in files:
+            return False
+        digest = (build / (rel + ".hash")).read_text(encoding="ascii").strip()
+        trace = json.loads((build / (rel + ".trace")).read_bytes())
+        # Lake custom extern libraries may have an opaque (null) output
+        # descriptor; the original target graph and stock rehash below remain
+        # authoritative, not the presence of this metadata.
+        ordinary_output = (trace.get("outputs") == digest + suffix or
+                           (path.parts[0] == "lib" and "outputs" in trace and trace["outputs"] is None))
+        if (not re.fullmatch(r"[0-9a-f]{16}", digest) or trace.get("synthetic") is not False or
+                not ordinary_output or not trace.get("inputs")):
+            return False
+        products.update((rel, rel + ".hash", rel + ".trace"))
+        if rel + ".rsp" in files:
+            products.add(rel + ".rsp")
+    return remaining <= products
+
+
+def _verified_locked_package_directories(root: Path, commit_sha: str, entries: list[str]) -> set[str]:
+    """Recognize only exact pinned Lake Git checkouts, never loose ignored sources.
+
+    Git lists a nested package repository as one ignored directory for a
+    *.lean/*.py pathspec. Independently inspect its own tracked and ignored
+    source inventory before admitting that directory as an ordinary dependency.
+    """
+    from verification import package_artifact_cache as pkg
+
+    candidates = {}
+    for entry in entries:
+        path = PurePosixPath(entry)
+        if len(path.parts) == 3 and path.parts[:2] == (".lake", "packages") and entry == path.as_posix() + "/":
+            candidates[path.name] = entry
+    if not candidates:
+        return set()
+    try:
+        lock = root / "lake-manifest.json"
+        if not pkg.no_links(root, lock) or not lock.is_file() or lock.read_bytes() != subprocess.check_output(
+                ["git", "show", f"{commit_sha}:lake-manifest.json"], cwd=root, stderr=subprocess.DEVNULL):
+            return set()
+        locked = pkg.locked_packages(root)
+    except (OSError, ValueError, KeyError, TypeError, subprocess.CalledProcessError):
+        return set()
+    accepted = set()
+    for name, entry in candidates.items():
+        if name not in locked:
+            continue
+        try:
+            verified = pkg.verified_package(root, name, locked[name])
+            if verified is None:
+                continue
+            package, sources = verified
+            if (not (package / ".git").is_dir() or (package / ".git").is_symlink() or
+                    pkg.git(package, "status", "--porcelain", "--untracked-files=all", "--ignore-submodules=none") or
+                    not _ordinary_locked_package_outputs(package, sources)):
+                continue
+            # Gitlink content and symlinked source directories cannot be
+            # authenticated merely by the outer package commit. Ordinary
+            # tracked document symlinks to in-package files are harmless.
+            linked_source = False
+            for row in pkg.git(package, "ls-files", "--stage", "-z").split(b"\0"):
+                if not row:
+                    continue
+                meta, path = row.split(b"\t", 1)
+                if meta.startswith(b"160000 "):
+                    linked_source = True
+                    break
+                if meta.startswith(b"120000 "):
+                    link = package / os.fsdecode(path)
+                    dest = link.resolve(strict=True)
+                    if (not dest.is_relative_to(package.resolve()) or not dest.is_file() or
+                            link.suffix in {".lean", ".py"} or dest.suffix in {".lean", ".py"}):
+                        linked_source = True
+                        break
+            if not linked_source:
+                accepted.add(entry)
+        except (OSError, ValueError, KeyError, TypeError, RuntimeError, subprocess.CalledProcessError):
+            # Unverifiable dependency remains a dirty-tree issue below.
+            continue
+    return accepted
+
+
 def _worktree_dirtiness(
     commit_sha: str,
     root: Path = ROOT,
     *,
     ignore_paths: set[Path] | None = None,
+    reuse_package_build: bool = False,
 ) -> list[str]:
     """Return reasons why `root` does not cleanly match `commit_sha` on disk."""
     ignored = {p.resolve() for p in (ignore_paths or set())}
@@ -735,11 +866,14 @@ def _worktree_dirtiness(
          "--", "*.lean", "*.py"],
         cwd=root,
     )
-    for entry in ignored_sources.split(b"\x00"):
-        if entry:
-            rel = os.fsdecode(entry)
-            kind = "Lean" if rel.endswith(".lean") else "Python"
-            issues.append(f"{rel} (ignored untracked {kind} file in working tree)")
+    ignored_entries = [os.fsdecode(entry) for entry in ignored_sources.split(b"\x00") if entry]
+    verified_packages = (_verified_locked_package_directories(root, commit_sha, ignored_entries)
+                         if reuse_package_build else set())
+    for rel in ignored_entries:
+        if rel in verified_packages:
+            continue
+        kind = "Lean" if rel.endswith(".lean") else "Python"
+        issues.append(f"{rel} (ignored untracked {kind} file in working tree)")
     return issues
 
 
@@ -763,6 +897,7 @@ def isolated_commit_workspace(
     root: Path = ROOT,
     *,
     ignore_paths: set[Path] | None = None,
+    reuse_package_build: bool = False,
 ) -> Iterator[Path]:
     """Yield an execution root guaranteed to match `snapshot.commit_sha` hermetically.
 
@@ -772,7 +907,7 @@ def isolated_commit_workspace(
     otherwise materializes a fresh checkout of `snapshot.commit_sha` via `git archive`
     with isolated build cache and import paths.
     """
-    issues = _worktree_dirtiness(snapshot.commit_sha, root=root, ignore_paths=ignore_paths)
+    issues = _worktree_dirtiness(snapshot.commit_sha, root=root, ignore_paths=ignore_paths, reuse_package_build=reuse_package_build)
     if not issues:
         yield root
         return
@@ -1000,6 +1135,7 @@ def build_independent_targets(
     *,
     layer: str = "all",
     exec_root: Path | None = None,
+    local_verified_cache: bool = False,
 ) -> dict[str, dict[str, str]]:
     selected = plan.independent_modules_for_layer(layer)
     modules = sorted(selected)
@@ -1010,7 +1146,11 @@ def build_independent_targets(
         run_root = root
     else:
         run_root = exec_root
-    _run_lake(["build", *modules], cwd=run_root)
+    if local_verified_cache:
+        _run_lake(["--no-cache", "build", *modules], cwd=run_root)
+        _run_lake(["--no-build", "--no-cache", "--rehash", "build", *modules], cwd=run_root)
+    else:
+        _run_lake(["build", *modules], cwd=run_root)
     return {
         mod: {
             "path": selected[mod],
@@ -1515,6 +1655,24 @@ def verify_evidence_record(
         raise RuntimeError("Verification coverage evidence check failed:\n  " + "\n  ".join(errors))
 
 
+def _reviewed_same_run_package_build(snapshot: TreeSnapshot, root: Path) -> bool:
+    """Only an official reviewed manual same-job proof lane may opt in.
+
+    The caller runs the original ordinary build first. Local/other invocations
+    cannot silently accept a pre-existing package build of unknown provenance.
+    """
+    import legacy_import_baseline as baseline
+    env = os.environ
+    if (env.get("GITHUB_ACTIONS") != "true" or env.get("GITHUB_EVENT_NAME") != "workflow_dispatch" or
+            env.get("GITHUB_SHA") != snapshot.commit_sha or not baseline.official_ci_root(root, env)):
+        return False
+    try:
+        context = baseline.context_for_run(root, env)
+        return bool(context and context.get("candidate") == snapshot.commit_sha and baseline.verify_context(context, env) == context)
+    except (OSError, ValueError, TypeError, KeyError, subprocess.CalledProcessError):
+        return False
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--ref", default="HEAD", help="Git commit/tree ref to classify (default: HEAD)")
@@ -1563,6 +1721,8 @@ def main(argv: list[str] | None = None) -> int:
             "--run-triggered/--run-all-explicit is also passed"
         ),
     )
+    parser.add_argument("--reuse-local-package-build", action="store_true",
+                        help="reuse only verified same-job package builds after the official reviewed National proof stage")
     args = parser.parse_args(argv)
     if args.write_evidence and not args.audit_independent:
         parser.error("--write-evidence requires --audit-independent")
@@ -1610,7 +1770,11 @@ def main(argv: list[str] | None = None) -> int:
         run_all=args.run_all_explicit,
     )
 
-    with isolated_commit_workspace(snapshot, ROOT, ignore_paths=ignore_paths) as exec_root:
+    reuse_package_build = (args.reuse_local_package_build and args.audit_independent and args.layer == "national" and
+                           args.no_base and not (args.run_triggered or args.run_all_explicit or args.verify_evidence or
+                                                args.write_evidence or args.check_test_discovery) and
+                           _reviewed_same_run_package_build(snapshot, ROOT))
+    with isolated_commit_workspace(snapshot, ROOT, ignore_paths=ignore_paths, reuse_package_build=reuse_package_build) as exec_root:
         if args.check_test_discovery or plan.zero_case_tests:
             verify_default_unit_test_discovery(
                 plan, ROOT, exec_root=exec_root, pending_only=not args.check_test_discovery
@@ -1627,7 +1791,8 @@ def main(argv: list[str] | None = None) -> int:
             check_independent_purity(plan, ROOT)
             layer_modules = sorted(plan.independent_modules_for_layer(args.layer))
             built_targets = build_independent_targets(
-                plan, ROOT, layer=args.layer, exec_root=exec_root
+                plan, ROOT, layer=args.layer, exec_root=exec_root,
+                local_verified_cache=bool(reuse_package_build and exec_root == ROOT)
             )
             theorems_list = collect_independent_theorems(
                 layer_modules,

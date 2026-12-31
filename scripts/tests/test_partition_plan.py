@@ -37,7 +37,7 @@ class PartitionTests(unittest.TestCase):
     with self.assertRaisesRegex(ValueError,'common build output changed'):trial.verify_restored_projects(rec)
  def test_primary_stage_routes_preserve_all_original_checks(self):
   commands={"national":["python3 scripts/verify_all.py --stage national",
-                        "python3 scripts/verify_coverage.py --audit-independent --layer national --no-base"],
+                        "python3 scripts/verify_coverage.py --audit-independent --layer national --no-base --reuse-local-package-build"],
             "norm-verify":["python3 scripts/verify_all.py --stage norm-verify"]}
   for stage in commands:
    with patch.object(national,"read_plan",return_value={"exact":True}), patch.object(national,"install_seed") as seed, patch.object(national.ci,"primary_env",return_value={}), patch.object(national.subprocess,"run") as run:

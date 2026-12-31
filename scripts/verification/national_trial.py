@@ -217,7 +217,7 @@ def primary(plan_path, seed_path, stage, partitions=None):
             raise ValueError("ordinary partition is reserved for NormVerify")
         commands = (
             "python3 scripts/verify_all.py --stage national",
-            "python3 scripts/verify_coverage.py --audit-independent --layer national --no-base",
+            "python3 scripts/verify_coverage.py --audit-independent --layer national --no-base --reuse-local-package-build",
         )
     elif stage == "norm-verify":
         commands = ("python3 scripts/verify_all.py --stage norm-verify",)

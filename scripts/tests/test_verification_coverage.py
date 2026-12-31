@@ -382,6 +382,91 @@ class VerificationCoverageClassificationTests(unittest.TestCase):
         self.assertNotIn("negative-control", log)
         self.assertNotIn("self-check", log)
 
+    def test_exact_locked_package_is_not_a_loose_ignored_source(self):
+        package = self.root / ".lake/packages/Pinned"
+        package.mkdir(parents=True)
+        _git(package, "init", "-q")
+        _git(package, "config", "user.email", "test@example.invalid")
+        _git(package, "config", "user.name", "test")
+        (package / ".gitignore").write_text(".lake/\nHidden.lean\nHidden.py\nHidden.c\nHidden.h\nHidden.so\nconfig/\nlakefile.toml\nlean-toolchain\nlake-manifest.json\n", encoding="utf8")
+        source = package / "Dependency.lean"
+        source.write_text("def original := true\n", encoding="utf8")
+        _git(package, "add", ".")
+        _git(package, "commit", "-qm", "pinned dependency")
+        revision = _git(package, "rev-parse", "HEAD").strip()
+        lock = self.root / "lake-manifest.json"
+        lock.write_text(json.dumps({"packagesDir": ".lake/packages", "packages": [
+            {"name": "Pinned", "type": "git", "rev": revision}]}), encoding="utf8")
+        _git(self.root, "add", "-f", "lake-manifest.json")
+        _git(self.root, "commit", "-qm", "lock dependency")
+        head = _git(self.root, "rev-parse", "HEAD").strip()
+        snapshot = verify_coverage.git_tree_snapshot(head, self.root)
+        # Real Git nested-repo pathspec output; ordinary binary artifacts are
+        # not sources. A clean package can reuse ordinary same-tree Lake output.
+        output = _git(self.root, "ls-files", "--others", "--ignored", "--exclude-standard", "--", "*.lean", "*.py")
+        self.assertIn(".lake/packages/Pinned/", output)
+        artifact = package / ".lake/build/lib/lean/Dependency.olean"
+        artifact.parent.mkdir(parents=True); artifact.write_bytes(b"opaque ordinary artifact")
+        self.assertEqual(verify_coverage._worktree_dirtiness(head, self.root, reuse_package_build=True), [])
+        self.assertTrue(verify_coverage._worktree_dirtiness(head, self.root))
+        with verify_coverage.isolated_commit_workspace(snapshot, self.root, reuse_package_build=True) as work:
+            self.assertEqual(work, self.root)
+        def refused():
+            self.assertTrue(any(".lake/packages/Pinned/" in why for why in verify_coverage._worktree_dirtiness(head, self.root, reuse_package_build=True)))
+        for name in ("Hidden.lean", "Hidden.py", "Loose.lean", "Loose.py", "Hidden.c", "Hidden.h", "Hidden.so", "lakefile.toml", "lean-toolchain", "lake-manifest.json"):
+            hidden = package / name; hidden.write_text("# not locked", encoding="utf8")
+            refused(); hidden.unlink()
+        hidden = package / ".lake/build/Hidden.lean"; hidden.write_text("def hidden := false", encoding="utf8")
+        refused(); hidden.unlink()
+        for name in ("Loose.c", "Loose.h", "libLoose.so", "config.toml"):
+            hidden = package / ".lake/build" / name; hidden.write_bytes(b"not a Lake product")
+            refused(); hidden.unlink()
+        symlink = package / ".lake/build" / "lib/lean/Dependency.olean"
+        artifact.unlink();symlink.symlink_to(source);refused();symlink.unlink();artifact.write_bytes(b"opaque ordinary artifact")
+        source.write_text("def original := false\n", encoding="utf8"); refused()
+        _git(package, "restore", "Dependency.lean")
+        _git(package, "update-index", "--assume-unchanged", "Dependency.lean"); refused()
+        _git(package, "update-index", "--no-assume-unchanged", "Dependency.lean")
+        _git(package, "commit", "--allow-empty", "-qm", "wrong dependency commit"); refused()
+        _git(package, "checkout", "--detach", revision)
+        self.assertEqual(verify_coverage._worktree_dirtiness(head, self.root, reuse_package_build=True), [])
+        unknown = package.parent / "Unknown"
+        unknown.mkdir(); _git(unknown, "init", "-q")
+        self.assertTrue(any(".lake/packages/Unknown/" in why for why in verify_coverage._worktree_dirtiness(head, self.root, reuse_package_build=True)))
+        shutil.rmtree(unknown)
+        # A symlink masquerading as a package cannot be admitted even if it
+        # points at the exact verified repository.
+        outside = package.parent / "Moved"; package.rename(outside)
+        package.symlink_to(outside, target_is_directory=True)
+        self.assertNotIn(".lake/packages/Pinned/", verify_coverage._verified_locked_package_directories(
+            self.root, head, [".lake/packages/Pinned/"]))
+        package.unlink();outside.rename(package)
+        lock.write_text("{}", encoding="utf8"); refused()
+        _git(self.root, "restore", "lake-manifest.json")
+        self.assertEqual(verify_coverage._worktree_dirtiness(head, self.root, reuse_package_build=True), [])
+
+    def test_same_job_package_opt_in_requires_reviewed_official_manual_context(self):
+        from unittest.mock import patch
+        import legacy_import_baseline as baseline
+        snap = verify_coverage.git_tree_snapshot("HEAD", self.root)
+        env = {"GITHUB_ACTIONS":"true", "GITHUB_EVENT_NAME":"workflow_dispatch", "GITHUB_SHA":snap.commit_sha}
+        ctx={"candidate":snap.commit_sha}
+        with patch.dict(os.environ,env,clear=True), patch.object(baseline,"official_ci_root",return_value=True), \
+             patch.object(baseline,"context_for_run",return_value=ctx), patch.object(baseline,"verify_context",return_value=ctx):
+            self.assertTrue(verify_coverage._reviewed_same_run_package_build(snap,self.root))
+            for key,value in (("GITHUB_ACTIONS","false"),("GITHUB_EVENT_NAME","pull_request"),("GITHUB_SHA","wrong")):
+                with patch.dict(os.environ,{key:value}):
+                    self.assertFalse(verify_coverage._reviewed_same_run_package_build(snap,self.root))
+            with patch.object(baseline,"verify_context",return_value=None):
+                self.assertFalse(verify_coverage._reviewed_same_run_package_build(snap,self.root))
+        plan=verify_coverage.classify_tree(snap,self.root)
+        with patch.object(verify_coverage,"_run_lake") as lake:
+            verify_coverage.build_independent_targets(plan,self.root,layer="national",exec_root=self.root,local_verified_cache=True)
+            modules=sorted(plan.independent_modules_for_layer("national"))
+            self.assertEqual([c.args[0] for c in lake.call_args_list],[["--no-cache","build",*modules],["--no-build","--no-cache","--rehash","build",*modules]])
+            lake.reset_mock();lake.side_effect=[None,RuntimeError("real stock failure")]
+            with self.assertRaisesRegex(RuntimeError,"real stock failure"):
+                verify_coverage.build_independent_targets(plan,self.root,layer="national",exec_root=self.root,local_verified_cache=True)
     def test_classification_reads_fixed_git_blob_not_dirty_worktree(self) -> None:
         advisory = self.root / "CnLaw/Generated/CivilCommercial/NormVerify.lean"
         advisory.write_text("-- marker removed only in dirty working tree\n", encoding="utf-8", newline="\n")
