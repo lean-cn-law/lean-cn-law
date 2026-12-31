@@ -141,6 +141,7 @@ formalized_article article95
 end CnLaw.Semantics.Constitution.LocalInstitutions
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.«0-Preamble».«013-ConstitutionalStatusAndDuty»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
@@ -160,6 +161,7 @@ open CnLaw CnLaw.Organization CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
 open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.Tests
 open InstitutionEvidence LocalInstitutions
 private def inputs := [
+  Preamble.Paragraph13.preamble,
   GeneralPrinciple.article1,
   GeneralPrinciple.article2,
   EthnicRelations.article4,
@@ -170,6 +172,26 @@ private def inputs := [
   StateInstitution.article112]
 private def registry := (HistoricalCorpus.registryFor inputs).toOption
 open CnLawNational.N.Constitution.S001
+
+-- Article 95 cites Article 5, which in turn cites the first constitutional
+-- identity declaration in the Preamble. The intermediate export is not a
+-- substitute for its missing defining source.
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
+  let db ← registry
+  let selected ← (db.atEdition (article95.key `autonomyReservation) e).toOption
+  let cited ← loc selected `autonomyReservation.constitution
+  let [.exported written] := cited.node.row.grammar.references | none
+  let intermediate ← (cited.resolve written).toOption
+  guard (intermediate.targetKey == RuleOfLaw.article5.key `constitutionalSupremacy)
+  let [.exported original] := intermediate.origin.node.row.grammar.references | none
+  let first ← (intermediate.origin.resolve original).toOption
+  guard (first.targetKey == Preamble.Paragraph13.preamble.key `constitutionStatus &&
+    first.target.edition == e && intermediate.target.edition == e &&
+    idAt cited == some ⟨"cn.constitution.art5.constitution"⟩)
+  let absent ← (HistoricalCorpus.registryFor inputs.tail).toOption
+  let source ← (absent.atEdition (article95.key `autonomyReservation) e).toOption
+  let missing ← loc source `autonomyReservation.constitution
+  return idAt missing == none).getD false
 #guard Id.run do
   let some rows := CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article95] article95 | return false
   let quotes := (i_205.rules ++ i_206.rules ++ i_207.rules).map (·.quote)

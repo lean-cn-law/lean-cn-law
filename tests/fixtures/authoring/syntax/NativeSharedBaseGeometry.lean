@@ -300,9 +300,10 @@ private def scopeChecks : Bool := (show Option Bool from do
   let ⟨_,r⟩ ← nativeSelected actualProvisionScope `actualScope
   let root ← nativeField r `actualScope.inScope
   let actual ← root.provisionScope.toOption
-  return actual.evaluate (fun law rule scope =>
+  let .ok status := actual.evaluate (fun law rule scope =>
     if law == ⟨"fixture.instrument"⟩ && rule == ⟨"fixture.prescription"⟩ &&
-        scope == ⟨"scope"⟩ then .established else .negated) == .ok .established).getD false
+        scope == ⟨"scope"⟩ then .established else .negated) | return false
+  return status == .established).getD false
 #guard scopeChecks
 
 private def groupedChecks : Bool := (show Option Bool from do

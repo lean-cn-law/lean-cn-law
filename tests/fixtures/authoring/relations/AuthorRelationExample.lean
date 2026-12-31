@@ -222,7 +222,28 @@ private def actualPayloads {db : Registry Edition} {key : ProvisionId} {s : Sele
     if node.node.row.value.isSome || node.node.row.grammar.references.any (fun link =>
         match link with | .alias .. => true | _ => false) then
       let values ← node.semanticPayloads.toOption
-      guard (values.all (fun value => value.declaration.all (node.node.row.names.contains ·)))
+      let traces ← node.semanticPayloadsWithOrigin.toOption
+      guard (traces.map (·.value) == values)
+      for resolved in traces do
+        unless resolved.value.declaration.all (node.node.row.names.contains ·) do
+          -- An unchanged alias retains the canonical declaration. Check the
+          -- local occurrence and its exact independently selected origin,
+          -- rather than require the origin's declaration to be local here.
+          let declared ← resolved.value.declaration
+          let [(localName,target)] := node.node.row.grammar.references.filterMap (fun link =>
+            match link with
+            | .alias localName target .unchanged => some (localName,target)
+            | _ => none) | none
+          let localHit ← (Static.query s localName).toOption
+          let originHit ← (Static.query s declared).toOption
+          let [aliasStep,atom] := resolved.steps | none
+          guard (node.node.row.names.contains localName && localHit.cursor.id == node.id &&
+            originHit.cursor.id != node.id && target == declared &&
+            aliasStep.owner == key && aliasStep.kind == .unchangedAlias &&
+            aliasStep.target == some target && aliasStep.targetOwner == some key &&
+            aliasStep.evidence.isNone && atom.owner == key && atom.kind == .atom &&
+            atom.evidence == some (evidence originHit) &&
+            (originHit.node.row.value.getD []).contains resolved.value)
       result := result ++ values
   return result
 
