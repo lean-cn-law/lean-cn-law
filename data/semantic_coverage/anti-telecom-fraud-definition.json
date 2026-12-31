@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_08_004",
+    "article": "2",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.Definition",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.Definition.art2_telecom_fraud_definition_iff"
+  }
+]
