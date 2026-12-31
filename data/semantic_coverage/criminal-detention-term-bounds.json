@@ -1,0 +1,3 @@
+[
+  {"law_id": "cn_08_001", "article": "42", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.DetentionTermBoundsCrime", "theorem": "CnLaw.Semantics.CriminalDetentionTermBounds.art42_detention_term_bounds_iff"}
+]
