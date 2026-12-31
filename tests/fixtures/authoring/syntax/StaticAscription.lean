@@ -818,12 +818,14 @@ formalized_article tests retained_from false where
           | VERB
             | AUX "戊" .aux => model limit : NKind := .prohibition => { explanation := "限制" }
             | VERB "己" as restricted
+        | VERB source "2[1].2"
+          | VERB "庚" as anotherAction
 
 private def checkQueries : Bool := Id.run do
   let locate := fun id =>
     let first := id == tests.key `motion
     let p := if first then "1" else "2"
-    let q := if first then "甲乙丙丁戊" else "甲乙丙丁戊己"
+    let q := if first then "甲乙丙丁戊" else "甲乙丙丁戊己庚"
     let site : Site := ⟨id, ⟨"case","fixture-digest",7,[if first then 1 else 2]⟩, .paragraph p,
       LawSource.SourceText.inEdition (ref false) 7 p q⟩
     some site
@@ -858,6 +860,19 @@ private def checkQueries : Bool := Id.run do
   let .ok second := select db (tests.key `authority) (.unique false (ref false)) | return false
   let .ok list := query second `authority.items | return false
   let .ok item := list.cursor.powerItem (.sentence "2" 1 [1]) | return false
+  let .ok [firstPower,secondPower] := list.cursor.governedPowers | return false
+  let .ok another := list.cursor.powerItem (.sentence "2" 1 [2]) | return false
+  let subject := firstPower.subject
+  unless subject.isSome && firstPower.item.id == item.item.id &&
+      secondPower.item.id == another.item.id && firstPower.item.id != secondPower.item.id &&
+      secondPower.subject.map (·.id) == subject.map (·.id) &&
+      secondPower.modality.id == firstPower.modality.id do return false
+  -- A syntactically shared subject does not invent an identity for either item.
+  let some actor := subject | return false
+  unless actor.objectId.toOption.isNone do return false
+  let .error .wrongSource := item.action `authority.anotherAction | return false
+  let .ok _ := another.action `authority.anotherAction | return false
+  let .error .missingField := list.cursor.powerItem (.sentence "2" 1 [3]) | return false
   let .error .wrongSource := list.cursor.powerItem (.sentence "1" 1 [1]) | return false
   let .ok x := item.action `authority.action | return false
   let .error .wrongSource := item.action `authority.restricted | return false
@@ -872,6 +887,28 @@ private def checkQueries : Bool := Id.run do
   return true
 
 #guard checkQueries
+
+-- The public generic finite roster theorem is independent of any law,
+-- cardinality, key or row type. Exercise it using a closed-check contract
+-- at arbitrary keys without adding another exported proof API.
+example {Key Row : Type} [DecidableEq Row] (keys : List Key)
+    (read : Key → Option Row) (expected : Key → Row)
+    (checked : keys.all (fun k => decide (read k = some (expected k))) = true) :
+    keys.mapM read = some (keys.map expected) := by
+  apply mapM_eq_some_of_roster_points
+  intro k member
+  exact of_decide_eq_true (List.all_eq_true.mp checked k member)
+
+-- A generic proof control, not an extra fixed law. Even an arbitrary row
+-- expected to be empty must be present, and a conflicting row must fail.
+example {Key Value : Type} [DecidableEq Value] (key : Key) (value : Value) :
+    let keys := [key]
+    let expected : Key → List Value := fun _ => []
+    let read : Key → Option (List Value) := fun _ => some []
+    (keys.mapM read = some (keys.map expected)) ∧
+      (keys.all (fun k => decide ((none : Option (List Value)) = some (expected k))) = false) ∧
+      (keys.all (fun k => decide (some [value] = some (expected k))) = false) := by
+  simp
 
 -- A root ratio-only sentence has exactly the actual ratio and population.
 -- An independent predicate or competing population cannot donate a scope.
