@@ -1,4 +1,4 @@
-import CnLaw.Kernel.Temporal.Edition
+import CnLaw.Kernel.Temporal.Edition.Core
 import Std.Data.HashMap.Lemmas
 
 namespace CnLaw.Edition

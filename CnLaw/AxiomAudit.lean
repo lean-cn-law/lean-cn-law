@@ -315,9 +315,6 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.articlesContiguousFrom_go_append
 #print axioms CnLaw.articlesStrictlyIncreasing_of_numbering_ok
 -- CnLaw.Kernel.Source.TextPosition
-#print axioms CnLaw.PinnedRef.validIn_sound
-#print axioms CnLaw.TextPosition.ofLoc_hasPath
-#print axioms CnLaw.TextPosition.ofPath_hasPath
 #print axioms CnLaw.TextPosition.other_snapshot_not_resolved
 #print axioms CnLaw.TextPosition.resolveValidityWith_determined_sound
 #print axioms CnLaw.TextPosition.resolveValidityWith_inForce_ancestors_authorized
@@ -325,6 +322,10 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.TextPosition.resolveValidity_inForce_all_ancestors_inForce
 #print axioms CnLaw.TextPosition.resolveValidity_nonexistent_position
 #print axioms CnLaw.TextPosition.resolveValidity_unverified_digest
+-- CnLaw.Kernel.Source.TextPosition.Address
+#print axioms CnLaw.PinnedRef.validIn_sound
+#print axioms CnLaw.TextPosition.ofLoc_hasPath
+#print axioms CnLaw.TextPosition.ofPath_hasPath
 -- CnLaw.Kernel.Syntax.Artifact.Codec
 #print axioms CnLaw.Syntax.Static.Artifact.verified_eq
 -- CnLaw.Kernel.Syntax.Artifact.Wire
@@ -468,6 +469,8 @@ DO NOT hand-edit; regenerate with:
 -- CnLaw.Kernel.Syntax.Tree.Collective
 #print axioms CnLaw.Syntax.Static.Collective.ballot_known
 #print axioms CnLaw.Syntax.Static.Collective.wrong_action
+-- CnLaw.Kernel.Syntax.Tree.Comparison
+#print axioms CnLaw.Syntax.Static.observeExtremal_incomplete
 -- CnLaw.Kernel.Syntax.Tree.Completion
 #print axioms CnLaw.Syntax.Static.Completion.continues_observed
 -- CnLaw.Kernel.Syntax.Tree.ControlledPower
@@ -590,7 +593,21 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.TemporalValidity.LegalBoundary.before_trans
 #print axioms CnLaw.TemporalValidity.LegalBoundary.samePoint_iff
 #print axioms CnLaw.TemporalValidity.LegalBoundary.status_samePoint
--- CnLaw.Kernel.Temporal.Edition
+-- CnLaw.Kernel.Temporal.Clock.Window
+#print axioms CnLaw.TemporalValidity.ProvisionWindow.not_inForce_cases
+#print axioms CnLaw.TemporalValidity.ProvisionWindow.statusAtInstant_dateClock
+#print axioms CnLaw.TemporalValidity.ProvisionWindow.statusAtInstant_sameLegalDay
+#print axioms CnLaw.TemporalValidity.ProvisionWindow.statusAt_before_begins
+#print axioms CnLaw.TemporalValidity.ProvisionWindow.statusAt_ended
+#print axioms CnLaw.TemporalValidity.ProvisionWindow.statusAt_inForce_iff
+#print axioms CnLaw.TemporalValidity.ValidityScope.covers_same_specificity_eq
+#print axioms CnLaw.TemporalValidity.ValidityScope.covers_specificity_le
+#print axioms CnLaw.TemporalValidity.ValidityScope.isExact_covers
+#print axioms CnLaw.TemporalValidity.ValidityScope.isExact_specificity
+#print axioms CnLaw.TemporalValidity.pathPrefix_length_le
+#print axioms CnLaw.TemporalValidity.pathPrefix_refl
+#print axioms CnLaw.TemporalValidity.pathPrefix_same_length_eq
+-- CnLaw.Kernel.Temporal.Edition.Core
 #print axioms CnLaw.Edition.end_date_excluded
 #print axioms CnLaw.Edition.origins?_agrees
 #print axioms CnLaw.Edition.predecessor_iff_successor
@@ -679,21 +696,8 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.TimePeriod.combineDayClass_unknown_left
 #print axioms CnLaw.TimePeriod.combineDayClass_unknown_right
 -- CnLaw.Kernel.Temporal.TemporalValidity
-#print axioms CnLaw.TemporalValidity.ProvisionWindow.not_inForce_cases
-#print axioms CnLaw.TemporalValidity.ProvisionWindow.statusAtInstant_dateClock
-#print axioms CnLaw.TemporalValidity.ProvisionWindow.statusAtInstant_sameLegalDay
-#print axioms CnLaw.TemporalValidity.ProvisionWindow.statusAt_before_begins
-#print axioms CnLaw.TemporalValidity.ProvisionWindow.statusAt_ended
-#print axioms CnLaw.TemporalValidity.ProvisionWindow.statusAt_inForce_iff
-#print axioms CnLaw.TemporalValidity.ValidityScope.covers_same_specificity_eq
-#print axioms CnLaw.TemporalValidity.ValidityScope.covers_specificity_le
-#print axioms CnLaw.TemporalValidity.ValidityScope.isExact_covers
-#print axioms CnLaw.TemporalValidity.ValidityScope.isExact_specificity
 #print axioms CnLaw.TemporalValidity.exactEndExcluded
 #print axioms CnLaw.TemporalValidity.intervalsCoverRange_sound
-#print axioms CnLaw.TemporalValidity.pathPrefix_length_le
-#print axioms CnLaw.TemporalValidity.pathPrefix_refl
-#print axioms CnLaw.TemporalValidity.pathPrefix_same_length_eq
 #print axioms CnLaw.TemporalValidity.resolveProvisionWith_authorized_child_inForce
 #print axioms CnLaw.TemporalValidity.resolveProvisionWith_determined_sound
 #print axioms CnLaw.TemporalValidity.resolveProvisionWith_inForce_ancestors_authorized

@@ -2,6 +2,7 @@ import CnLaw.Kernel.Source.LawSource
 import CnLaw.Kernel.Interpretation.Model.SourceData
 import CnLaw.Kernel.Temporal.TemporalValidity
 import CnLaw.Kernel.Temporal.Edition.Prepared
+import CnLaw.Kernel.Temporal.Edition
 
 /-! 具体法律模型的解释关联。
 不加载全国抽取，也不判断解释的法律权威。 -/

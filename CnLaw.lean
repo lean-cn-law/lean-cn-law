@@ -69,6 +69,7 @@ import CnLaw.Kernel.Source.LexicalIndex
 import CnLaw.Kernel.Source.PrintedItem
 import CnLaw.Kernel.Source.StructuredProjection
 import CnLaw.Kernel.Source.TextPosition
+import CnLaw.Kernel.Source.TextPosition.Address
 import CnLaw.Kernel.StatutoryHolidayCalendar
 import CnLaw.Kernel.Syntax.Article
 import CnLaw.Kernel.Syntax.Artifact.Codec
@@ -190,7 +191,9 @@ import CnLaw.Kernel.Temporal.BoundarySweep.Proofs
 import CnLaw.Kernel.Temporal.Clock
 import CnLaw.Kernel.Temporal.Clock.Boundary
 import CnLaw.Kernel.Temporal.Clock.Proofs
+import CnLaw.Kernel.Temporal.Clock.Window
 import CnLaw.Kernel.Temporal.Edition
+import CnLaw.Kernel.Temporal.Edition.Core
 import CnLaw.Kernel.Temporal.Edition.Index
 import CnLaw.Kernel.Temporal.Edition.Index.Proofs
 import CnLaw.Kernel.Temporal.Edition.Ordinals
