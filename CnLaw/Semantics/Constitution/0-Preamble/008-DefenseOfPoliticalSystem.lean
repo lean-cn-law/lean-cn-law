@@ -26,7 +26,7 @@ formalized_article preamble
     | S .conj
       | NOUN "阶级斗争" .nsubj => model classStruggle : ObjectId := ⟨"cn.preamble.classStruggle"⟩
       | VERB
-        | ADV "还" .advmod
+        | ADV "还" .advmod => model continuingRelevance : LexicalModifier := .continuingRelevance
         | AUX "将" .aux => model prospective1 : Aspect.ViewpointType := .prospective
         | ADP .adjunction .obl
           | ADP "在"

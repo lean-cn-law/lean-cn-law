@@ -64,6 +64,7 @@ inductive LexicalModifier where
   | eventualCulmination | furtherProgression | approximateExtent | markedDegree | increasedRate
   | autonomousDetermination | closeAssociation | principalFocus
   | transformativeCharacter | evaluativeGreatness | broadScope | sacredCharacter
+  | continuingRelevance | additiveFocus | parallelApplication | unifiedDirection | substantiveFocus
   deriving DecidableEq, BEq
 
 /-- Former predicate-only name remains the same type. -/

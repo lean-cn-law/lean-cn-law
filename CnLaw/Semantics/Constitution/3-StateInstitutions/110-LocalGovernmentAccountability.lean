@@ -81,7 +81,7 @@ formalized_article article110
       | NOUN
         | S .adjunction .acl
           | PROPN "国务院" .nsubj => use_term identity.cabinetTerm as council => { explanation := "统一领导机关。" }
-          | ADV "统一" .advmod
+          | ADV "统一" .advmod => model unifiedDirection : LexicalModifier := .unifiedDirection
           | VERB "领导" => model lead : ObjectId := ⟨"cn.constitution.art110.unifiedLeadership"⟩ => { explanation := "国务院统一领导关系。" }
           | ADP "下的"
         | NOUN "国家行政机关" => model category := superiorAccountability.recipient => { explanation := "国家行政机关类别。" }
@@ -155,4 +155,17 @@ private def recessTime110 (e : Edition) : Option Bool := do
       marker.cursor.modality.isNone)
   return true
 #guard supportedEditions.all fun e => recessTime110 e == some true
+private def sourceFocus110 (e : Edition) : Option Bool := do
+  let db ← (registryFor [article110]).toOption
+  let selected ← (db.atEdition (article110.key `councilDirection) e).toOption
+  let expected ← (query selected `councilDirection.unifiedDirection).toOption
+  let act ← (query selected `councilDirection.lead).toOption
+  let host ← expected.cursor.parent?
+  let frame ← (act.cursor.predicateContentFor none).toOption
+  let [marker] ← frame.lexicalModifiers.toOption | none
+  guard (marker.marker.id == expected.id && marker.host.id == host.id &&
+    marker.meaning == .lexicalModifier .unifiedDirection && expected.cursor.spelling == "统一" &&
+    expected.cursor.modality.isNone && expected.cursor.objectReference.toOption.isNone)
+  return true
+#guard supportedEditions.all fun e => sourceFocus110 e == some true
 CNLAW-END-TESTS -/

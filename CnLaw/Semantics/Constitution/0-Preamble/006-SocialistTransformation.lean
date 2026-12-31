@@ -68,8 +68,8 @@ formalized_article preamble
       | NOUN "人民民主专政" export_term peoplesDemocraticDictatorshipTerm => model regime : ObjectId := ⟨"cn.constitution.peoplesDemocraticDictatorship"⟩
     | PUNCT "，"
     | S
-      | ADV "实质上" .advmod
-      | ADV "即" .advmod
+      | ADV "实质上" .advmod => model substantiveFocus : LexicalModifier := .substantiveFocus
+      | AUX "即" .cop
       | NOUN "无产阶级专政" => model proletarianDictatorship : ObjectId := ⟨"cn.preamble.proletarianDictatorship"⟩
     | PUNCT "，"
     | S .conj

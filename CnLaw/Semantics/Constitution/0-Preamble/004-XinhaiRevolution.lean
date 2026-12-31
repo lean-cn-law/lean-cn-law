@@ -43,8 +43,8 @@ formalized_article preamble
         | PART "的" .case
       | NOUN "历史任务" => model historicTask : ObjectId := ⟨"cn.preamble.antiImperialistFeudalHistoricTask"⟩
     | VERB
-      | ADV "还" .advmod
-      | ADV "没有" .advmod
+      | ADV "还" .advmod => model continuingRelevance : LexicalModifier := .continuingRelevance
+      | ADV "没有" .advmod => model incompleteNegation : SourceOperation := .negation
       | VERB "完成" => model completeTask : ObjectId := ⟨"cn.preamble.completeHistoricTask"⟩
     | PUNCT "。"
 

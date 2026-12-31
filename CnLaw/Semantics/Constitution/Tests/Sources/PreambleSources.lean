@@ -1121,4 +1121,46 @@ private def nominalQualitiesAt (e : Edition) : Option Bool := do
   return true
 #guard supportedEditions.all fun e => nominalQualitiesAt e == some true
 
+-- Lexical focus scopes over a selected proposition, including its actual
+-- negation. Reading "still" is not establishing a continued positive event.
+private def propositionFocusAt (e : Edition) : Option Bool := do
+  let db ← registry.toOption
+  for (owner,action,field,word,meaning) in [
+    (`paragraph4.sentence2,`completeTask,`continuingRelevance,"还",
+      CnLaw.Syntax.SourceAtomicMeaning.lexicalModifier .continuingRelevance),
+    (`paragraph8.sentence1,`persistClassStruggle,`continuingRelevance,"还",.lexicalModifier .continuingRelevance),
+    (`paragraph11.sentence3,`opposeLocalEthnicChauvinism,`additiveFocus,"也",.lexicalModifier .additiveFocus)] do
+    let selected ← (db.atEdition (bodyKey owner) e).toOption
+    let expected ← (query selected (owner ++ field)).toOption
+    let act ← (query selected (owner ++ action)).toOption
+    let host ← expected.cursor.parent?
+    let frame ← (act.cursor.predicateContentFor none).toOption
+    let markers ← frame.lexicalModifiers.toOption
+    guard (markers.any (fun marker => marker.marker.id == expected.id && marker.host.id == host.id &&
+      marker.meaning == meaning) && expected.cursor.spelling == word &&
+      expected.cursor.modality.isNone && expected.cursor.objectReference.toOption.isNone)
+    let negation ← (frame.roleMeanings .advmod (· == .operation .negation)).toOption
+    if owner == `paragraph4.sentence2 then
+      let expectedNegation ← (query selected (owner ++ `incompleteNegation)).toOption
+      let [(actual,_)] := negation | none
+      guard (actual.id == expectedNegation.id && actual.spelling == "没有" &&
+        actual.parent?.any (·.id == host.id))
+    else guard negation.isEmpty
+  let selected ← (db.atEdition (bodyKey `paragraph11.sentence3) e).toOption
+  let prior ← (query selected `paragraph11.sentence3.opposeMajorEthnicChauvinism).toOption
+  let frame ← (prior.cursor.predicateContentFor none).toOption
+  guard (frame.lexicalModifiers.toOption.any (fun rows =>
+    !rows.any (·.meaning == .lexicalModifier .additiveFocus)))
+  let state ← (db.atEdition (bodyKey `paragraph6.sentence3) e).toOption
+  let expected ← (query state `paragraph6.sentence3.substantiveFocus).toOption
+  let host ← expected.cursor.parent?
+  let [copular] ← host.copularContents.toOption | none
+  let [marker] ← copular.lexicalModifiers.toOption | none
+  guard (marker.marker.id == expected.id && marker.host.id == host.id &&
+    marker.meaning == .lexicalModifier .substantiveFocus &&
+    copular.layout.copula.spelling == "即" && copular.layout.complement.spelling == "无产阶级专政" &&
+    copular.layout.copula.modality.isNone && copular.predicateContent.toOption.isNone)
+  return true
+#guard supportedEditions.all fun e => propositionFocusAt e == some true
+
 end CheckPreamble

@@ -21,7 +21,7 @@ formalized_article article113
         | NOUN "人民代表大会" => use_term powerOrgans.localCongressTerm as congress
       | ADP "中"
     | PUNCT "，"
-    | ADP .adjunction .obl
+    | ADP .adjunction .advmod
       | ADP "除"
       | NOUN .obj
         | NOUN .adjunction .nmod
@@ -43,7 +43,7 @@ formalized_article article113
         | PART "的"
       | NOUN "民族" => model otherEthnic : ObjectId := ⟨"cn.constitution.art113.otherEthnicGroup"⟩ => { explanation := "本区域其他居住民族，定员须实际核实。" }
     | VERB
-      | ADV "也"
+      | ADV "也" .advmod => model additiveFocus : LexicalModifier := .additiveFocus
       | AUX "应当" .aux => model dutyKind : NKind := .duty
       | VERB "有" => model representation : ObjectId := ⟨"cn.constitution.art113.representation"⟩ => { explanation := "其他民族同有适当代表名额。" }
       | NOUN .obj
@@ -90,8 +90,34 @@ end CnLaw.Semantics.Constitution.StateInstitution
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«113-AutonomousRepresentation»
+import CnLaw.Kernel.Syntax.Tree.Predication
 open CnLaw CnLaw.Syntax.Static CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.StateInstitution
 open CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 #guard (checkedSites [article113] article113).any fun rows => rows.length == 12 &&
   (rows.map (·.source.provision.edition)).eraseDups.length == 6
+private def sourceFocus113 (e : Edition) : Option Bool := do
+  let db ← (registryFor [article113]).toOption
+  let selected ← (db.atEdition (article113.key `representation) e).toOption
+  let expected ← (query selected `representation.additiveFocus).toOption
+  let act ← (query selected `representation.representation).toOption
+  let host ← expected.cursor.parent?
+  let frame ← (act.cursor.predicateContentFor none).toOption
+  let [marker] ← frame.lexicalModifiers.toOption | none
+  guard (marker.marker.id == expected.id && marker.host.id == host.id &&
+    marker.meaning == .lexicalModifier .additiveFocus && expected.cursor.spelling == "也" &&
+    expected.cursor.modality.isNone && expected.cursor.objectReference.toOption.isNone)
+  let root ← host.parent?
+  let [location] := frame.obliques | none
+  let (locative,_) ← location.adposition .obl
+  let [addition] := (root.children.getD []).filter (fun c =>
+    c.node.row.grammar.adjunction && c.node.row.grammar.dependency == some .advmod) | none
+  let [opening,body,closing] ← addition.children | none
+  guard (locative.spelling == "中" && location.id != addition.id &&
+    opening.spelling == "除" && closing.spelling == "外" &&
+    body.node.row.grammar.dependency == some .obj &&
+    addition.node.row.use == .premise &&
+    frame.roleNodes.any (·.id == addition.id) &&
+    !(frame.obliques.any (·.id == addition.id)))
+  return true
+#guard supportedEditions.all fun e => sourceFocus113 e == some true
 CNLAW-END-TESTS -/

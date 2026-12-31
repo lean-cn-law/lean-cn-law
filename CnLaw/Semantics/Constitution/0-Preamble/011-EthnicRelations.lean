@@ -90,7 +90,7 @@ formalized_article preamble
         | NOUN "大汉族主义" => model hanChauvinism : ObjectId := ⟨"cn.preamble.hanChauvinism"⟩
       | PUNCT "，"
       | VERB .conj
-        | ADV "也" .advmod
+        | ADV "也" .advmod => model additiveFocus : LexicalModifier := .additiveFocus
         | AUX "要" .aux
         | VERB "反对" => model opposeLocalEthnicChauvinism : ObjectId := ⟨"cn.preamble.opposeLocalEthnicChauvinism"⟩
         | NOUN "地方民族主义" .obj => model localEthnicChauvinism : ObjectId := ⟨"cn.preamble.localEthnicChauvinism"⟩

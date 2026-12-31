@@ -212,6 +212,18 @@ formalized_article fixture retained_from .enacted2020 where
       | VERB "does" => model act : ObjectId := ⟨"act"⟩
       | NOUN "B" .obj => model target : ObjectId := ⟨"target"⟩
 
+  | S propositionScope source 1 "27"
+    | NOUN "A" .nsubj
+    | VERB
+      | VERB
+        | ADV "still" .advmod => model scope : LexicalModifier := .continuingRelevance
+        | ADV "not" .advmod => model negate : SourceOperation := .negation
+        | VERB "completed" => model first : ObjectId := ⟨"first"⟩
+      | CCONJ "and"
+      | VERB .conj
+        | ADV "also" .advmod => model addition : LexicalModifier := .additiveFocus
+        | VERB "expects" => model second : ObjectId := ⟨"second"⟩
+
 private def checks : Option Bool := do
   let printed := [(fixture.key `first,"1","AdoesdoneB"),(fixture.key `second,"2","AwilldoesB"),
     (fixture.key `third,"3","AongoingmustdoesB"),(fixture.key `fourth,"4","ApriorgradualdoesB"),
@@ -234,7 +246,8 @@ private def checks : Option Bool := do
     (fixture.key `linkMissing,"23","thereforeresults"),
     (fixture.key `linkCompeting,"24","actsthereforeleadsbutresults"),
     (fixture.key `nominalFocus,"25","AmainlyisB"),
-    (fixture.key `nominalQuality,"26","broadgroupdoesB")]
+    (fixture.key `nominalQuality,"26","broadgroupdoesB"),
+    (fixture.key `propositionScope,"27","Astillnotcompletedandalsoexpects")]
   let pin := fun key e => do
     let (_,paragraph,text) ← printed.find? fun row => row.1 == key
     let stamp ← editionFamily.reference? e
@@ -360,6 +373,24 @@ private def checks : Option Bool := do
     actual.host.id == subj.id && actual.meaning == .lexicalModifier .broadScope &&
     other.lexicalModifiers.toOption.any List.isEmpty && frame.lexicalModifiers.toOption.any List.isEmpty &&
     quality.cursor.objectReference.toOption.isNone && quality.cursor.modality.isNone)
+  let selected ← (db.atEdition (fixture.key `propositionScope) .enacted2020).toOption
+  let first ← (query selected `propositionScope.first).toOption
+  let second ← (query selected `propositionScope.second).toOption
+  let expected ← (query selected `propositionScope.scope).toOption
+  let expectedNegation ← (query selected `propositionScope.negate).toOption
+  let addition ← (query selected `propositionScope.addition).toOption
+  let f ← (first.cursor.predicateContentFor none).toOption
+  let g ← (second.cursor.predicateContentFor none).toOption
+  let [one] ← f.lexicalModifiers.toOption | none
+  let [two] ← g.lexicalModifiers.toOption | none
+  let [(negation,_)] ← (f.roleMeanings .advmod (· == .operation .negation)).toOption | none
+  guard (one.marker.id == expected.id && two.marker.id == addition.id &&
+    one.host.id != two.host.id && negation.id == expectedNegation.id &&
+    one.meaning == .lexicalModifier .continuingRelevance &&
+    two.meaning == .lexicalModifier .additiveFocus &&
+    (g.roleMeanings .advmod (· == .operation .negation)).toOption.any List.isEmpty &&
+    f.aspects.toOption.any List.isEmpty && g.aspects.toOption.any List.isEmpty &&
+    f.modal.isNone && g.modal.isNone)
   return true
 #guard checks == some true
 
