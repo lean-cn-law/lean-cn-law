@@ -1,0 +1,4 @@
+[
+  {"law_id": "cn_08_001", "article": "98", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ComplaintOnlyOffensesCrime", "theorem": "CnLaw.Semantics.CriminalComplaintOnlyOffenses.art98_complaint_tiers_iff"},
+  {"law_id": "cn_08_001", "article": "98", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ComplaintOnlyOffensesCrime", "theorem": "CnLaw.Semantics.CriminalComplaintOnlyOffenses.art98_alternative_complaint_iff"}
+]
