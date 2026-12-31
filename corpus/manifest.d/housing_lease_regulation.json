@@ -1,0 +1,20 @@
+{
+  "id": "housing_lease_regulation",
+  "department": "Administrative",
+  "local_file": "corpus/housing_lease_regulation.md",
+  "lawrefbook_path": "",
+  "china_law_path": "",
+  "source_url": "https://xzfg.moj.gov.cn/front/law/detail?LawID=1774",
+  "title_zh": "住房租赁条例",
+  "title_en": "Housing Lease Regulations",
+  "norm_level": "adminRegulation",
+  "enacted_date": "2025-07-16",
+  "amended_date": "2025-07-16",
+  "effective_date": "2025-09-15",
+  "expected_start_article": 1,
+  "parent_law_id": null,
+  "sha256": "cfa476a3082d9ebc8cd7a5e773c8e4a4e6b60a6afd4d2b95da2e1ac2323feecd",
+  "bytes": 17106,
+  "lines": 222,
+  "document_number": "中华人民共和国国务院令第812号"
+}
