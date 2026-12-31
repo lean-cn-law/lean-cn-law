@@ -1,0 +1,8 @@
+[
+  {"law_id": "cn_08_001", "article": "203", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.TaxArrearsEvasionCrime", "theorem": "CnLaw.Semantics.CriminalTaxArrearsEvasion.art203_elements_iff"},
+  {"law_id": "cn_08_001", "article": "203", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.TaxArrearsEvasionCrime", "theorem": "CnLaw.Semantics.CriminalTaxArrearsEvasion.art203_basic_amount_tier_iff"},
+  {"law_id": "cn_08_001", "article": "203", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.TaxArrearsEvasionCrime", "theorem": "CnLaw.Semantics.CriminalTaxArrearsEvasion.art203_aggravated_amount_tier_iff"},
+  {"law_id": "cn_08_001", "article": "203", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.TaxArrearsEvasionCrime", "theorem": "CnLaw.Semantics.CriminalTaxArrearsEvasion.art203_basic_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "203", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.TaxArrearsEvasionCrime", "theorem": "CnLaw.Semantics.CriminalTaxArrearsEvasion.art203_aggravated_fixed_term_bounds_iff"},
+  {"law_id": "cn_08_001", "article": "203", "module": "CnLaw.Semantics.Criminal.GeneralProvisions.TaxArrearsEvasionCrime", "theorem": "CnLaw.Semantics.CriminalTaxArrearsEvasion.art203_fine_ratio_bounds_iff"}
+]
