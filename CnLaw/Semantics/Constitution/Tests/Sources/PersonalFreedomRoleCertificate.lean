@@ -26,46 +26,18 @@ def courtRole : ObjectRef :=
 
 private theorem geometry : declarationGeometryValid sources = true := by decide +kernel
 
--- Proof data from the actual name-specific declaration projection; not a
--- model or independent legal resolver. Every field is checked below.
-private structure AliasProofData where
-  resolved : Lean.Name
-  localKey : Lean.Name
-  target : Lean.Name
-  targetResolved : Lean.Name
-  value : SourcePayloadBinding
-
-private def aliasProofData (written : Lean.Name) : Option AliasProofData := do
-  let resolved ← (projectedModelName sources procedureKey written).toOption
-  let [(owner,.alias localKey target .unchanged)] ←
-    (projectedModelDefinitions sources procedureKey .amended2018 resolved).toOption | none
-  guard (owner == procedureKey)
-  let targetResolved ← (projectedModelName sources owner target).toOption
-  let [(targetOwner,.atom value)] ←
-    (projectedModelDefinitions sources owner .amended2018 targetResolved).toOption | none
-  guard (targetOwner == actorSource)
-  return ⟨resolved,localKey,target,targetResolved,value⟩
-
 private def procWritten := `arrestProtection.procuratorateOrganization
 private def courtWritten := `arrestProtection.courtOrganization
-private def procData := (aliasProofData procWritten).get (by decide +kernel)
-private def courtData := (aliasProofData courtWritten).get (by decide +kernel)
+private def procData := (projectedAliasWitness sources procedureKey .amended2018 procWritten).get
+  (by decide +kernel)
+private def courtData := (projectedAliasWitness sources procedureKey .amended2018 courtWritten).get
+  (by decide +kernel)
 
-private theorem aliasModel (base : Registry Edition) (written : Lean.Name) (data : AliasProofData)
-    (lookup : projectedModelName sources procedureKey written = .ok data.resolved)
-    (alias : projectedModelDefinitions sources procedureKey .amended2018 data.resolved =
-      .ok [(procedureKey,.alias data.localKey data.target .unchanged)])
-    (targetLookup : projectedModelName sources procedureKey data.target = .ok data.targetResolved)
-    (atom : projectedModelDefinitions sources procedureKey .amended2018 data.targetResolved =
-      .ok [(actorSource,.atom data.value)])
-    (distinct : data.resolved ≠ data.targetResolved) :
-    modelFromDeclarations base article3 [article37] procedureKey .amended2018 written = .ok [data.value] :=
-  modelFromDeclarations_fromProjectedAliasAtom base article3 [article37] procedureKey procedureKey actorSource
-    .amended2018 written data.resolved data.localKey data.target data.targetResolved data.value
-    geometry lookup alias targetLookup atom distinct
+private theorem expectedOwners :
+    procData.owner = procedureKey ∧ courtData.owner = procedureKey ∧
+      procData.targetOwner = actorSource ∧ courtData.targetOwner = actorSource := by
+  decide +kernel
 
--- Except has no DecidableEq instance here. A successful Option projection
--- is exactly the original Except.ok, not a weaker success check.
 private theorem exactOk {F A : Type} (result : Except F A) (value : A)
     (h : result.toOption = some value) : result = .ok value := by
   cases result with
@@ -75,18 +47,12 @@ private theorem exactOk {F A : Type} (result : Except F A) (value : A)
 private theorem procModel (base : Registry Edition) :
     modelFromDeclarations base article3 [article37] procedureKey .amended2018 procWritten =
       .ok [procData.value] :=
-  aliasModel base procWritten procData
-    (by apply exactOk; decide +kernel) (by apply exactOk; decide +kernel)
-    (by apply exactOk; decide +kernel) (by apply exactOk; decide +kernel)
-    (by decide +kernel)
+  ProjectedAliasWitness.model base article3 [article37] procedureKey .amended2018 procWritten geometry procData
 
 private theorem courtModel (base : Registry Edition) :
     modelFromDeclarations base article3 [article37] procedureKey .amended2018 courtWritten =
       .ok [courtData.value] :=
-  aliasModel base courtWritten courtData
-    (by apply exactOk; decide +kernel) (by apply exactOk; decide +kernel)
-    (by apply exactOk; decide +kernel) (by apply exactOk; decide +kernel)
-    (by decide +kernel)
+  ProjectedAliasWitness.model base article3 [article37] procedureKey .amended2018 courtWritten geometry courtData
 
 -- Same actual named Article 3 declaration, allowing its own scoped lookup key.
 private theorem procTarget :
