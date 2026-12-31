@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_04_025",
+    "article": "111",
+    "module": "CnLaw.Semantics.Administrative.Sports.SchoolLiability",
+    "theorem": "CnLaw.Semantics.Administrative.Sports.SchoolLiability.art111_school_liability_iff"
+  }
+]
