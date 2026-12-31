@@ -566,6 +566,53 @@ end FixtureCheck
                 self.assertEqual("marker" in bare, expected, file)
                 self.assertIn("relativeObject", bare)
 
+    def test_phrase_model_accepts_applied_type_like_leaf(self):
+        prefix = ('import CnLaw.Kernel.Syntax.Article\n'
+                  'namespace NativeModelType\n'
+                  'formalized_article typedArticle retained_from .enacted1982 where\n'
+                  '  | S sample source 1 "1"\n')
+        suffix = '\nend NativeModelType\n'
+        phrase = ('    | NOUN model minimum : NumericComparison true true := .ge\n'
+                  '      | NOUN "quantity"\n')
+        leaf = '    | NOUN "quantity" => model minimum : NumericComparison true true := .ge\n'
+        rows = {
+            "phrase": (phrase, False),
+            "leaf": (leaf, False),
+            "parenthesized": (phrase.replace('NumericComparison true true', '(NumericComparison true true)'), False),
+            "untyped": (phrase.replace(' : NumericComparison true true', ''), False),
+            "nextModel": (phrase.replace(' := .ge', ' := .ge model second : Nat := 1'), False),
+            "malformed": (phrase.replace(' := .ge', ' .ge'), True),
+            "unclosed": (phrase.replace('NumericComparison true true', '(NumericComparison true true'), True),
+        }
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            files = {}
+            for label, (body, _) in rows.items():
+                p = root / f"{label}.lean"
+                p.write_text(prefix + body + suffix, encoding="utf8", newline="\n")
+                files[label] = str(p)
+            inputs = root / "files.txt"
+            inputs.write_text("\n".join(files.values()), encoding="utf8", newline="\n")
+            parsed = run_article_layer_parser(inputs, os.environ, include_style=True)
+            self.assertEqual(parsed.returncode, 0, parsed.stdout + parsed.stderr)
+            docs = json.loads(parsed.stdout)
+            for label, (_, error) in rows.items():
+                doc = docs[files[label]]
+                self.assertEqual(doc["parseError"], error, doc)
+                if not error:
+                    models = [m for m in doc["modelInventory"] if m["model"] == "minimum"]
+                    self.assertEqual(len(models), 1)
+                    self.assertFalse(models[0]["gateCandidate"])
+            phrase_key = next(m["key"] for m in docs[files["phrase"]]["modelInventory"] if m["model"] == "minimum")
+            leaf_key = next(m["key"] for m in docs[files["leaf"]]["modelInventory"] if m["model"] == "minimum")
+            # The declaration role differs, but both annotation AST and value agree.
+            self.assertEqual(leaf_key[1][0], "null")
+            self.assertEqual(leaf_key[1][1][0], ":")
+            self.assertEqual(phrase_key[1], leaf_key[1][1][1])
+            self.assertEqual(phrase_key[2], leaf_key[2])
+            next_models = [m["model"] for m in docs[files["nextModel"]]["modelInventory"]]
+            self.assertIn("second", next_models)
+
     def test_native_coordinator_uses_actual_shared_runtime_layout(self):
         prefix = ('import CnLaw.Kernel.Syntax.Article\n'
                   'formalized_article grammarCoord retained_from .enacted1982 where\n'

@@ -85,7 +85,8 @@ syntax (name := articleRelativePhraseSource) &"source " articleSourceParagraph :
 syntax &"condition" (ppSpace ident)? : articlePhraseExport
 syntax (name := articleRetainedPhraseCategory) &"category " ident ("." ident)* articleNodeWindow : articlePhraseExport
 syntax &"as " ident (" : " term:max)? : articlePhraseExport
-syntax articleModelIntro ident (" : " term:max)? " := " term:max : articlePhraseExport
+-- A phrase and a leaf accept the same typed-model annotation grammar.
+syntax articleModelIntro ident (" : " term)? " := " term:max : articlePhraseExport
 syntax articleModelIntro ident : articlePhraseExport
 syntax &"export_term " ident ("[" str,+ "]")? : articlePhraseExport
 syntax "use_term " ident : articlePhraseExport

@@ -80,4 +80,45 @@ private def check : Option Bool := do
   return true
 
 #guard check == some true
+/-- The compiler's closed type vocabulary is untouched by widening the
+syntax position. Both model shapes lower to the same typed payload and
+unregistered / ambiguous types remain errors. -/
+open Lean in
+run_cmd do
+  let env ← getEnv
+  -- Use the actual authored parser, not hygienic macro-generated identifiers.
+  let .ok phrase := Parser.runParserCategory env `articlePhraseExport
+      "model minimum : NumericComparison true true := .ge" |
+    throwError "registered phrase syntax rejected"
+  let .ok leaf := Parser.runParserCategory env `term
+      "model minimum : NumericComparison true true := .ge" |
+    throwError "registered leaf syntax rejected"
+  let `(articlePhraseExport| model $_:ident : $pt:term := $pv:term) := phrase |
+    throwError "expected applied phrase type"
+  let `(model $_:ident : $lt:term := $lv:term) := leaf |
+    throwError "expected applied leaf type"
+  let ctx : Closed.Context := {
+    types := fun n => if n.eraseMacroScopes == `NumericComparison then [`CnLaw.NumericComparison] else []
+    symbols := fun _ _ => [] }
+  let .ok a := Closed.field ctx `fixture.minimum (some pt.raw) (some pv.raw) |
+    throwError "registered phrase type rejected"
+  let .ok b := Closed.field ctx `fixture.minimum (some lt.raw) (some lv.raw) |
+    throwError "registered leaf type rejected"
+  unless a = b do throwError "leaf and phrase typed payload differ"
+  unless a = .atom (Encode.encode `fixture.minimum (.ge : CnLaw.Quantitative.Comparison)) do
+    throwError "wrong comparison payload"
+  let unknown : Closed.Context := {ctx with types := fun _ => []}
+  let ambiguous : Closed.Context := {ctx with types := fun _ =>
+    [`CnLaw.NumericComparison, `Nat]}
+  let .ok wrongIndex := Parser.runParserCategory env `articlePhraseExport
+      "model minimum : NumericComparison false true := .ge" |
+    throwError "expected wrong-index parser acceptance"
+  let `(articlePhraseExport| model $_:ident : $it:term := $iv:term) := wrongIndex |
+    throwError "expected wrong-index syntax"
+  match Closed.field unknown `fixture.minimum (some pt.raw) (some pv.raw),
+      Closed.field ambiguous `fixture.minimum (some pt.raw) (some pv.raw),
+      Closed.field ctx `fixture.minimum (some it.raw) (some iv.raw) with
+  | .error "unregistered name", .error "ambiguous name", .error _ => pure ()
+  | _, _, _ => throwError "closed type validation unexpectedly accepted malformed or ambiguous type"
+
 end NativeNominalQuantity
