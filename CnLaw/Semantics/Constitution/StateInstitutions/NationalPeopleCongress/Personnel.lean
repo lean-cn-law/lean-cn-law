@@ -67,31 +67,27 @@ private def convertedRemoval : Option RemovalModel := do
             conclusion := "按原文各项读取罢免机关与职务。"
             scopeNote := "列明罢免权限，不推定已罢免。" }, (actor,mode,action,rows)⟩
 
--- The selected removal table is checked once, just like the selection table.
--- All later compatibility proofs use the same result, not another corpus reduction.
-private theorem removalCertificate :
-    convertedRemoval.isSome = true ∧ ∀ h : convertedRemoval.isSome = true,
-      Personnel.Action.remove = (convertedRemoval.get h).expected.2.2.1 ∧
-      Personnel.officeUniverse.all (fun office =>
-        ((convertedRemoval.get h).expected.2.2.2.flatten.find? (·.office == office)).isSome) = true :=
-  @checkedProjection RemovalModel convertedRemoval (fun value =>
-    Personnel.Action.remove = value.expected.2.2.1 ∧
-      Personnel.officeUniverse.all (fun office =>
-        (value.expected.2.2.2.flatten.find? (·.office == office)).isSome) = true)
-    (fun _ => inferInstance) (by decide +kernel)
-
 @[legal_model]
 def current : CnLaw.LegalModel
     (ObjectId × CnLaw.NKind × Personnel.Action × List (List Personnel.Power)) :=
-  convertedRemoval.get removalCertificate.1
+  convertedRemoval.get (by decide +kernel)
+
+-- Keep the already checked present value as the literal shared term in both
+-- proof conclusions. This avoids projecting a dependent witness through a
+-- separately unfolded current model, which can force the full corpus again.
+private theorem currentChecks :
+    Personnel.Action.remove = current.expected.2.2.1 ∧
+    Personnel.officeUniverse.all (fun office =>
+      (current.expected.2.2.2.flatten.find? (·.office == office)).isSome) = true := by
+  decide +kernel
 
 theorem currentAction : Personnel.Action.remove = current.expected.2.2.1 :=
-  (removalCertificate.2 removalCertificate.1).1
+  currentChecks.1
 
 private theorem currentCoversOffices :
     Personnel.officeUniverse.all (fun office =>
       (current.expected.2.2.2.flatten.find? (·.office == office)).isSome) = true :=
-  (removalCertificate.2 removalCertificate.1).2
+  currentChecks.2
 
 end CnLaw.Semantics.Constitution.CongressRemoval
 
@@ -233,8 +229,9 @@ def removalItemRoutes : List (List Power) :=
 
 @[legal_auxiliary "由正式树核验 2018 年兼容查询覆盖全部职位值"]
 private theorem removalHasOffice :
-    officeUniverse.all (fun office => (removalItemRoutes.flatten.find? (·.office == office)).isSome) = true :=
-  CongressRemoval.currentCoversOffices
+    officeUniverse.all (fun office => (removalItemRoutes.flatten.find? (·.office == office)).isSome) = true := by
+  delta removalItemRoutes
+  exact CongressRemoval.currentCoversOffices
 
 /-- 2018 年罢免职务查询使用同一正式条文树。 -/
 @[legal_model] def removalForOffice : Office → Power :=
