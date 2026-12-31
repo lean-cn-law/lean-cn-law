@@ -448,9 +448,19 @@ private theorem each37_true {p : FactStatus → Bool} (h : each37 p = true)
   simp only [each37,Bool.and_eq_true] at h
   cases v <;> simp_all
 
+-- Reduce and identify the actual selected source program once with
+-- arbitrary observations. The subsequent finite algebra does not repeat
+-- source registration, selection or procedure validation for each case.
+private theorem prepared37 (a b c d : FactStatus) :
+    (picked37.map fun plan => plan.evaluate (read37 a b c d)) =
+      some ((a.or (b.or c)).and d).not := by
+  change some (((a.or b).or c).and d).not = some ((a.or (b.or c)).and d).not
+  cases a <;> cases b <;> cases c <;> cases d <;> rfl
+
 private theorem verified37 : (each37 fun a => each37 fun b => each37 fun c => each37 fun d =>
     decide ((picked37.map fun plan => plan.evaluate (read37 a b c d)) =
-      some ((a.or (b.or c)).and d).not)) = true := by decide +kernel
+      some ((a.or (b.or c)).and d).not)) = true := by
+  simp only [each37, prepared37, decide_true, Bool.true_and]
 
 private theorem compiled37 (a b c d : FactStatus) :
     (picked37.map fun plan => plan.evaluate (read37 a b c d)) =
@@ -472,10 +482,19 @@ private def eligibility (person nationality : FactStatus) : Option FactStatus :=
     if key == `defineCitizenship.person then person
     else if key == `defineCitizenship.nationality then nationality else .undetermined
 
+private theorem preparedCitizen37 (person nationality : FactStatus) :
+    eligibility person nationality = some (person.and nationality) := by
+  -- The source compiler, not the expected truth table, decides operand order.
+  first
+  | change some (person.and nationality) = some (person.and nationality)
+  | change some (nationality.and person) = some (person.and nationality)
+  cases person <;> cases nationality <;> rfl
+
 private theorem citizen37 (person nationality : FactStatus) :
     eligibility person nationality = some (person.and nationality) := by
   have h : (each37 fun x => each37 fun y =>
-      decide (eligibility x y = some (x.and y))) = true := by decide +kernel
+      decide (eligibility x y = some (x.and y))) = true := by
+    simp only [each37, preparedCitizen37, decide_true, Bool.true_and]
   exact of_decide_eq_true (each37_true (each37_true h person) nationality)
 
 private def arrestStatus (scope citizen arrest a b c execution : FactStatus) :=
