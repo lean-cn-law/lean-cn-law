@@ -182,6 +182,7 @@ import CnLaw.Kernel.Syntax.Tree.Threshold
 import CnLaw.Kernel.Syntax.Verification.Completeness
 import CnLaw.Kernel.Syntax.Verification.Effect
 import CnLaw.Kernel.Temporal.BoundarySweep
+import CnLaw.Kernel.Temporal.BoundarySweep.Proofs
 import CnLaw.Kernel.Temporal.Clock
 import CnLaw.Kernel.Temporal.Clock.Boundary
 import CnLaw.Kernel.Temporal.Clock.Proofs

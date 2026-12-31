@@ -11,24 +11,39 @@ structure Event (Value Time : Type) where
   value : Value
   begins : Bool
 
+/-- Ordinal keys are input row positions, not identities or values. Each
+actual closed window contributes its begin and exclusive end. -/
+def closedEvents (rows : List Value) (bounds : Value → Nat × Nat) (base : Nat := 0) :
+    List (Event Value Nat) :=
+  (rows.zipIdx base).flatMap fun (value,key) =>
+    [⟨(bounds value).1,key,value,true⟩, ⟨(bounds value).2+1,key,value,false⟩]
+
+/-- The active set transition used by the boundary sweep. -/
+def applyEvent (active : Std.TreeMap Nat Value) (event : Event Value Time) :
+    Std.TreeMap Nat Value :=
+  if event.begins then active.insert event.ordinal event.value
+  else active.erase event.ordinal
+
 abbrev Boundaries (Value Time : Type) := Array (Time × Std.TreeMap Nat Value)
+
+/-- The actual sweep accumulator: current active set and completed snapshots. -/
+abbrev SweepState (Value Time : Type) :=
+  Std.TreeMap Nat Value × Boundaries Value Time
+
+def sweepStep [LT Time] [DecidableRel ((· < ·) : Time → Time → Prop)]
+    (state : SweepState Value Time) (event : Event Value Time) : SweepState Value Time :=
+  let active := applyEvent state.1 event
+  let boundaries := if state.2.back?.any
+      (fun row => !(row.1 < event.boundary) && !(event.boundary < row.1)) then
+      state.2.pop else state.2
+  (active, boundaries.push (event.boundary,active))
 
 /-- Keep multiplicity and original ordinal ordering. Each distinct cut
 uses a persistent balanced snapshot; untouched branches are shared. -/
 def sweep [LT Time] [DecidableRel ((· < ·) : Time → Time → Prop)]
-    (events : List (Event Value Time)) : Boundaries Value Time := Id.run do
-  let orderedEvents := events.mergeSort (fun a b => !(b.boundary < a.boundary))
-  let mut active : Std.TreeMap Nat Value := ∅
-  let mut boundaries : Boundaries Value Time := #[]
-  for event in orderedEvents do
-    if event.begins then
-      active := active.insert event.ordinal event.value
-    else
-      active := active.erase event.ordinal
-    if boundaries.back?.any (fun row => !(row.1 < event.boundary) && !(event.boundary < row.1)) then
-      boundaries := boundaries.pop
-    boundaries := boundaries.push (event.boundary, active)
-  return boundaries
+    (events : List (Event Value Time)) : Boundaries Value Time :=
+  ((events.mergeSort (fun a b => !(b.boundary < a.boundary))).foldl
+    sweepStep (∅,#[])).2
 
 /-- Existing logarithmic point selection over actual sorted boundaries. -/
 def upperBound (boundaries : Boundaries Value Time)

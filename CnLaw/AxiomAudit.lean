@@ -445,6 +445,7 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.SourceQuery.validatedOrigins_exact
 -- CnLaw.Kernel.Syntax.Source.ScopeIndex.Proofs
 #print axioms CnLaw.Syntax.Static.Interval.contains_eq_of_no_cut
+#print axioms CnLaw.Syntax.Static.SourceScopeIndex.prepare_activeAt
 #print axioms CnLaw.Syntax.Static.scopeRows_eq_of_no_cut
 -- CnLaw.Kernel.Syntax.Static
 #print axioms CnLaw.Syntax.Static.Selected.corpus_exact
@@ -561,6 +562,18 @@ DO NOT hand-edit; regenerate with:
 #print axioms CnLaw.Syntax.Static.resolveDefinition_fromAtom
 -- CnLaw.Kernel.Syntax.Tree.Threshold
 #print axioms CnLaw.Syntax.Static.Threshold.evaluate_known
+-- CnLaw.Kernel.Temporal.BoundarySweep.Proofs
+#print axioms CnLaw.TemporalBoundary.activeSetAt_eq_fold
+#print axioms CnLaw.TemporalBoundary.applyEvent_lookup
+#print axioms CnLaw.TemporalBoundary.closedEvents_activeList
+#print axioms CnLaw.TemporalBoundary.closedEvents_activeLookup
+#print axioms CnLaw.TemporalBoundary.closedEvents_key
+#print axioms CnLaw.TemporalBoundary.closedWindow_lookup
+#print axioms CnLaw.TemporalBoundary.foldEvents_lookup
+#print axioms CnLaw.TemporalBoundary.foldSweep_active
+#print axioms CnLaw.TemporalBoundary.prefixSnapshot_lookup
+#print axioms CnLaw.TemporalBoundary.sweepStep_back
+#print axioms CnLaw.TemporalBoundary.upperBound_exact
 -- CnLaw.Kernel.Temporal.Clock.Proofs
 #print axioms CnLaw.TemporalValidity.BoundaryClock.coincident_legal_iff
 #print axioms CnLaw.TemporalValidity.LegalBoundary.before_iff
