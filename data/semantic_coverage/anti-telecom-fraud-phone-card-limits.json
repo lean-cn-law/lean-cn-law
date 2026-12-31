@@ -1,0 +1,20 @@
+[
+  {
+    "law_id": "cn_08_004",
+    "article": "10",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.PhoneCardLimits",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.PhoneCardLimits.art10_quantity_limit_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "10",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.PhoneCardLimits",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.PhoneCardLimits.art10_abnormal_card_handling_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "10",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.PhoneCardLimits",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.PhoneCardLimits.art10_mechanisms_iff"
+  }
+]
