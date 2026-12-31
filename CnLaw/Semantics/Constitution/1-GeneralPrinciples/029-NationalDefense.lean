@@ -167,6 +167,7 @@ formalized_article article29
 end CnLaw.Semantics.Constitution.NationalDefense
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.«0-Preamble».«013-ConstitutionalStatusAndDuty»
 import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«029-NationalDefense»
@@ -181,7 +182,10 @@ open CnLaw.Semantics.Constitution.Tests.Sources
 namespace CheckScope29
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
 open Tests.InstitutionEvidence NationalDefense
-private def registry29 := (HistoricalCorpus.registryFor [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,GeneralPrinciple.article1,GeneralPrinciple.article2,EthnicRelations.article4,RuleOfLaw.article5,NationalDefense.article29]).toOption
+private def inputs29 := [Preamble.Paragraph13.preamble,
+  Preamble.Paragraph05.preamble,GeneralPrinciple.article1,GeneralPrinciple.article2,
+  EthnicRelations.article4,RuleOfLaw.article5,NationalDefense.article29]
+private def registry29 := (HistoricalCorpus.registryFor inputs29).toOption
 private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article29] article29).getD []
 #guard sentences.length == 18
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
@@ -264,6 +268,24 @@ private def expectedBuild : List (ObjectId × ObjectId) :=
   [(forces,⟨"cn.constitution.art29.revolutionary"⟩),(forces,⟨"cn.constitution.art29.modernized"⟩),
     (forces,⟨"cn.constitution.art29.regularized"⟩)]
 private def tasks := (duties .amended2018 forces).getD []
+
+-- Article 29 uses Article 5's intervening export of the first identity
+-- declared in the Preamble. A missing owner is not positive evidence.
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
+  let db ← registry29
+  let s ← (db.atEdition (article29.key `armedForcesBelong) e).toOption
+  let f ← (← loc s `armedForcesBelong.institutionalBelonging).predication.toOption
+  let [_,army] ← f.subject.children | none
+  let middle ← (army.resolve `complianceDuty.armedForcesTerm).toOption
+  guard (middle.targetKey == RuleOfLaw.article5.key `complianceDuty)
+  let [.exported written] := middle.origin.node.row.grammar.references | none
+  let first ← (middle.origin.resolve written).toOption
+  guard (first.targetKey == Preamble.Paragraph13.preamble.key `constitutionalDuty &&
+    first.target.edition == e && middle.target.edition == e &&
+    idAt middle.origin == some forces && idAt first.origin == some forces)
+  let incomplete ← (HistoricalCorpus.registryFor inputs29.tail).toOption
+  let missing ← (incomplete.atEdition (article29.key `constitutionalMissions) e).toOption
+  return idAt (← loc missing `constitutionalMissions.forces) == none).getD false
 #guard (ownership .amended2018).any fun r => r.2.2.1 == people
 #guard (ownership .amended2018).any fun r => r.2.1 == .purpose
 #guard (ownership .amended2018).any fun r => (duties .amended2018 r.1).any fun ts => ts.length == 6
