@@ -1,3 +1,4 @@
+import CnLaw.Kernel.Entity.Objects
 import CnLaw.Kernel.Syntax.Tree.Static
 import CnLaw.Kernel.Temporal.Edition.Prepared
 

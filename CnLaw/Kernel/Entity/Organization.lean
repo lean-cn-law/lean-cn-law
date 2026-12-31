@@ -1,6 +1,7 @@
 import CnLaw.Kernel.Logic.FactStatus
 import CnLaw.Kernel.Source.Basic
 import CnLaw.Kernel.Entity.ObjectId
+import CnLaw.Kernel.Entity.Organization.Reference
 import CnLaw.Kernel.Temporal.TemporalValidity
 import CnLaw.Kernel.Source.TextPosition
 
@@ -456,31 +457,6 @@ abbrev mk := CnLaw.Objects.ObjectId.ofString
 abbrev key (id : OrgId) : String := CnLaw.Objects.ObjectId.key id
 end OrgId
 
-/-- Extensible classification tag for an organization's statutory status
-(defined by versioned semantic modules rather than a closed kernel enum). -/
-structure OrgType where
-  key : String
-  deriving DecidableEq, Repr, Inhabited
-
-end CnLaw.Organization
-
-namespace CnLaw.Objects.ObjectRef
-
-/-- The historical unscoped organization-type vocabulary. Its key supplies
-no evidence of classification. -/
-def legacyOrganizationSystem : ObjectId := ⟨"classification.compatibility.organization-type"⟩
-
-@[match_pattern]
-abbrev organization := ObjectRef.object
-
-abbrev organizationType (category : CnLaw.Organization.OrgType) : ObjectRef :=
-  .category legacyOrganizationSystem (ObjectId.ofString category.key)
-
-end CnLaw.Objects.ObjectRef
-
-namespace CnLaw.Organization
-open CnLaw.Objects (ObjectId)
-open CnLaw.TemporalValidity
 
 /-- Source compatibility for legacy exhaustive patterns. New classifications
 require a system and therefore use ObjectRef directly. -/

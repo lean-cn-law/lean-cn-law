@@ -3,7 +3,7 @@ import CnLaw.Semantics.Constitution.GeneralPrinciples.AdministrativeDivisions
 import CnLaw.Semantics.Constitution.StateInstitutions.Organizations
 
 namespace LegacyMetadataCompatibility
-open Lean CnLaw.LegalModel
+open Lean CnLaw.LegalModel CnLaw.Objects
 
 @[legal_model] def exampleModel : Nat := 1
 @[legal_action] inductive ExampleAction where
@@ -31,5 +31,11 @@ run_cmd do
       organizationTag.hasTag env ``CnLaw.Semantics.OrganizationAuthority.npcNames &&
       organizationTag.hasTag env ``CnLaw.Semantics.OrganizationAuthority.npcscNames do
     throwError "legacy reviewer and organization metadata were not retained"
+
+-- The old organization import still exposes exactly the same compatibility API.
+example : (ObjectRef.organizationType (⟨"fixture.kind"⟩ : CnLaw.Organization.OrgType)) =
+    .category ⟨"classification.compatibility.organization-type"⟩ ⟨"fixture.kind"⟩ := rfl
+#guard (ObjectRef.organizationType ⟨"fixture.kind"⟩).categoryKeyFor? ⟨"fixture.system"⟩ == none
+#guard (ObjectRef.organization ⟨"fixture.member"⟩) == .object ⟨"fixture.member"⟩
 
 end LegacyMetadataCompatibility

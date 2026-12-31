@@ -1,3 +1,4 @@
+import CnLaw.Kernel.Entity.Objects
 import CnLaw.Kernel.Syntax.Tree.Qualification
 
 /-! One applicable subject suffices for a universally distributed duty.

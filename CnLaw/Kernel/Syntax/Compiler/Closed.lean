@@ -1,3 +1,4 @@
+import CnLaw.Kernel.Entity.Organization.Reference
 import CnLaw.Kernel.Syntax.Compiler.Address
 import CnLaw.Kernel.Syntax.Tree.Data
 import CnLaw.Kernel.Syntax.Source.Program
