@@ -1,0 +1,20 @@
+[
+  {
+    "law_id": "cn_08_001",
+    "article": "162_2",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.FalseBankruptcyCrime",
+    "theorem": "CnLaw.Semantics.CriminalFalseBankruptcy.art162_2_elements_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "162_2",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.FalseBankruptcyCrime",
+    "theorem": "CnLaw.Semantics.CriminalFalseBankruptcy.art162_2_fixed_term_bounds_iff"
+  },
+  {
+    "law_id": "cn_08_001",
+    "article": "162_2",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.FalseBankruptcyCrime",
+    "theorem": "CnLaw.Semantics.CriminalFalseBankruptcy.art162_2_fine_bounds_iff"
+  }
+]
