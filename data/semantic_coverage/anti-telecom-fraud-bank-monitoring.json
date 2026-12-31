@@ -1,0 +1,26 @@
+[
+  {
+    "law_id": "cn_08_004",
+    "article": "18",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.BankMonitoring",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.BankMonitoring.art18_monitoring_system_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "18",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.BankMonitoring",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.BankMonitoring.art18_unified_system_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "18",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.BankMonitoring",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.BankMonitoring.art18_preventive_measures_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "18",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.BankMonitoring",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.BankMonitoring.art18_information_use_iff"
+  }
+]
