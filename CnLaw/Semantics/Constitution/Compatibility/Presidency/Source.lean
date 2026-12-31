@@ -16,6 +16,7 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«079-PresidentialEl
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«080-PresidentialDomesticPowers»
 import CnLaw.Kernel.Syntax.Tree.NominalEligibility
 import CnLaw.Kernel.Syntax.Tree.Relation
+import CnLaw.Kernel.Syntax.Tree.Quantity
 import CnLaw.Kernel.Syntax.Tree.Corpus
 import CnLaw.Generated.Corpus.Constitution
 

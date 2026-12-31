@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Constitution.Compatibility.AdministrativeDivisions.DataSource
+import CnLaw.Semantics.Constitution.Compatibility.AdministrativeDivisions.Source
 open CnLaw.Semantics.Constitution.LocalOrgans.AdministrativeDivisionDataSource
 
 /-- Generate from the actual selected native source, or check the complete

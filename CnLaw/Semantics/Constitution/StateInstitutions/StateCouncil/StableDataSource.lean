@@ -8,6 +8,7 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«062-CongressPowers
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«087-StateCouncilTerm»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«088-StateCouncilMeetings»
 import CnLaw.Kernel.Syntax.Tree.Relation
+import CnLaw.Kernel.Syntax.Tree.Quantity
 import CnLaw.Kernel.Syntax.Tree.Corpus
 import CnLaw.Generated.Corpus.Constitution
 import CnLaw.Kernel.Syntax.Tree.Audit

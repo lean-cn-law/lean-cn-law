@@ -1,7 +1,7 @@
 -- @audit-tag stable-data-certificate
 import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.StableDataSource
 import CnLaw.Semantics.Constitution.StateInstitutions.StateCouncil.StableData
-import CnLaw.Semantics.Constitution.Compatibility.AdministrativeDivisions.DataSource
+import CnLaw.Semantics.Constitution.Compatibility.AdministrativeDivisions.Source
 import CnLaw.Semantics.Constitution.Compatibility.AdministrativeDivisions.Data
 
 namespace CnLaw.Semantics.Constitution.StateCouncil

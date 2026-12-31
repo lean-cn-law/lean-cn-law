@@ -1,4 +1,4 @@
-import CnLaw.Semantics.Constitution.Compatibility.Presidency.DataSource
+import CnLaw.Semantics.Constitution.Compatibility.Presidency.Source
 open CnLaw.Semantics.Constitution.Presidency.StableDataSource
 
 /-- Generate from the actual selected native source, or check the complete

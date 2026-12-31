@@ -254,6 +254,4 @@ def subdivisionFor (parent child : Unit) (evidence : ObjectId → FactStatus) : 
     decode := fun text => ethnicAutonomousAreasMapping.decode ("自治区、自治州、自治县" ++ text)
     auditModelOmissions := true }
 
-attribute [deprecated "Use the formal category references of Articles 30 and 31." (since := "2026-12-21")] Unit
-
 end CnLaw.Semantics.Constitution.LocalOrgans

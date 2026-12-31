@@ -1,5 +1,5 @@
 import CnLaw.Semantics.Constitution.Compatibility.Presidency.Data
-import CnLaw.Semantics.Constitution.Compatibility.Presidency.DataSource
+import CnLaw.Semantics.Constitution.Compatibility.Presidency.Source
 import CnLaw.Kernel.Entity.OfficeHolding
 import CnLaw.Semantics.Shared.NumericBounds
 import CnLaw.Semantics.Shared.ActionVocabulary
