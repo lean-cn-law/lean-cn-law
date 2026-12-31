@@ -135,8 +135,11 @@ private def reciprocalControls : Option Bool := do
     actualCase.identity == ⟨"cn.category.criminalCase"⟩ &&
     qualifiers.any (fun q => q.member.identity == ⟨"cn.category.criminal"⟩) &&
     keys.forward != keys.reverse && keys.forward != otherAction.forward)
-  let reading : CnLaw.LegalModel.ConceptReading := { source := s.record.site.source,
-    methods := [.literal], conclusion := "synthetic classification witness", scopeNote := "test only" }
+  let reading : CnLaw.LegalModel.ConceptReading := {
+    source := s.record.site.source
+    methods := [.literal]
+    conclusion := "synthetic classification witness"
+    scopeNote := "test only" }
   let live := fun who => CnLaw.Objects.RelationClaims.existenceRecord ⟨"fixture.life"⟩ who
     ⟨fun (_ : Nat) => true⟩ (.recorded reading.source) true
   let member := fun sys who kind => CnLaw.Objects.RelationClaims.classificationRecord
