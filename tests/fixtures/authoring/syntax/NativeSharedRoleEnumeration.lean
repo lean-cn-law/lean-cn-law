@@ -1,3 +1,4 @@
+import tests.fixtures.authoring.support.StaticSourceFixture
 import CnLaw.Kernel.Syntax.Article
 import CnLaw.Kernel.Syntax.Source.EditionRegistry
 import CnLaw.Kernel.Syntax.Tree.Enumeration
@@ -5,30 +6,7 @@ import CnLaw.Kernel.Syntax.Tree.Audit
 
 namespace SharedAdjunctNativeControls
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.LegalModel CnLaw.Organization CnLaw.Objects
-
-private def archive {E : Type} [DecidableEq E] (articles : List (Article E Label Bindings))
-    (ref : E → Option CnLaw.Edition.Reference) (editions : List E)
-    (printed : ProvisionId → E → Option (ArticleId × String × String)) : Option (Registry E) := do
-  let pin := fun (id : ProvisionId) (e : E) => do
-    let edition ← ref e
-    let (number,paragraph,text) ← printed id e
-    return (⟨id,⟨"fixture","fixture-digest",number,[← paragraph.toNat?]⟩,.paragraph paragraph,
-      LawSource.SourceText.inEdition edition number paragraph text⟩ : Site)
-  (registry ref (fun id r => do
-    let e ← editions.find? (fun e => ref e == some r)
-    pin id e) pin articles).toOption
-
-private def field {E : Type} {db : Registry E} {key : ProvisionId} (s : Selected db key)
-    (name : Lean.Name) : Option (Cursor s) := (query s name).toOption.map (·.cursor)
-
-private def edit {E : Type} [DecidableEq E] {db : Registry E} {key : ProvisionId} (s : Selected db key)
-    (change : Nat → Row Label Bindings → Row Label Bindings) : Option (Registry E) := do
-  let rows := s.record.tree.rows.zipIdx.map fun (row,i) => change i row
-  let tree ← certify rows
-  guard (tree.index.text == s.record.tree.index.text)
-  let replace (k : ProvisionId) (atEdition : E) : Except Failure (Record Label Bindings) :=
-    if k == key && atEdition == s.edition then .ok ⟨s.record.site,tree⟩ else db.record k atEdition
-  return {db with record := replace}
+open AuthoringFixtureSupport (archive field selectedEdit)
 
 namespace Local
 edition_family for registered "native-shared-role-controls" titled "Synthetic role and enumeration controls" where
@@ -75,13 +53,13 @@ private def scopeCheck : Bool := (show Option Bool from do
     binding.meaning == some (.quantifier .universal) && binding.identity.isNone && binding.referent.isNone &&
     (← obj.nominalHead.toOption).id == capability.id &&
     capability.objectId.toOption == some ⟨"fixture.capability"⟩)
-  let moved ← edit s (fun i row => if i == scope.id then {row with grammar.dependency := some .amod} else row)
+  let moved ← selectedEdit s (fun i row => if i == scope.id then {row with grammar.dependency := some .amod} else row)
   let movedS ← (moved.atEdition key .enacted2020).toOption
   let movedFrame ← (← field movedS `scopedPredicate.predicate).owningPredicateContent.toOption
   guard ((movedFrame.uniqueRoleMeaning .advmod quantifier).toOption.any Option.isNone)
   let some (newScope,newBinding) ← (movedFrame.uniqueRoleMeaning .amod quantifier).toOption | none
   guard (newScope.id == scope.id && newBinding == binding)
-  let dup ← edit s (fun i row => if i == manner.id then
+  let dup ← selectedEdit s (fun i row => if i == manner.id then
     {row with value := row.value.map fun values => values.map fun b =>
       if b.declaration == some `scopedPredicate.manner then
         {b with identity := none, meaning := some (.quantifier .universal)} else b}
@@ -164,7 +142,7 @@ private def enumerationCheck : Bool := (show Option Bool from do
     e.membership ⟨"fixture.otherAspect"⟩ (fun scope candidate =>
       if scope == ⟨"fixture.enumAspect"⟩ && candidate == ⟨"fixture.otherAspect"⟩ then extra else .undetermined) == extra &&
     c.membership ⟨"fixture.otherAspect"⟩ (fun _ _ => extra) == .negated)
-  let wrong ← edit s (fun i row => if i == marker.id then {row with grammar.dependency := some .obj} else row)
+  let wrong ← selectedEdit s (fun i row => if i == marker.id then {row with grammar.dependency := some .obj} else row)
   let wrongS ← (wrong.atEdition opened .enacted2020).toOption
   guard (((← field wrongS `aspectsOpen.range).enumeration.toOption).isNone)
   let nestedS ← (db.atEdition nested .enacted2020).toOption

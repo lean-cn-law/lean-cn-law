@@ -95,6 +95,7 @@ formalized_article article110
 end CnLaw.Semantics.Constitution.StateInstitution
 
 /- CNLAW-EMBEDDED-TESTS
+-- @audit-tag autonomous-local-article-sources
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«110-LocalGovernmentAccountability»
 import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»

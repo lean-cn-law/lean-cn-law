@@ -1,3 +1,4 @@
+import tests.fixtures.authoring.support.StaticSourceFixture
 import CnLaw.Kernel.Syntax.Article
 import CnLaw.Kernel.Syntax.Source.EditionRegistry
 import CnLaw.Kernel.Syntax.Tree.Relation
@@ -8,52 +9,8 @@ import CnLaw.Kernel.Syntax.Tree.Audit
 import CnLaw.Kernel.Syntax.Tree.Threshold
 import CnLaw.Kernel.Syntax.Tree.PurposeObservation
 
-namespace NativeNominalStatic
-open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects
-variable {E : Type} [DecidableEq E]
-
-def oid (name : String) : ObjectId := ⟨"fixture." ++ name⟩
-
-/-- Test pins are independent quotations: never synthesize the source text
-from the tree being checked. -/
-def archive (articles : List (Article E Label Bindings))
-    (ref : E → Option CnLaw.Edition.Reference) (editions : List E)
-    (printed : ProvisionId → E → Option (ArticleId × String × String)) : Option (Registry E) := do
-  let pin := fun (id : ProvisionId) (e : E) => do
-    let edition ← ref e
-    let (number,paragraph,text) ← printed id e
-    return (⟨id,⟨"fixture","fixture-digest",number,[← paragraph.toNat?]⟩,.paragraph paragraph,
-      LawSource.SourceText.inEdition edition number paragraph text⟩ : Site)
-  (registry ref (fun id r => do
-    let e ← editions.find? (fun e => ref e == some r)
-    pin id e) pin articles).toOption
-
-def field {db : Registry E} {key : ProvisionId} (s : Selected db key)
-    (name : Lean.Name) : Option (Cursor s) := (query s name).toOption.map (·.cursor)
-
-def identities {db : Registry E} {key : ProvisionId} {s : Selected db key}
-    (cs : List (Cursor s)) : Option (List ObjectId) :=
-  cs.mapM fun c => do (← c.nominalHead.toOption).objectId.toOption
-
-def selectedEdit {db : Registry E} {key : ProvisionId} (s : Selected db key)
-    (edit : Nat → Row Label Bindings → Row Label Bindings) : Option (Registry E) := do
-  let rows := s.record.tree.rows.zipIdx.map fun (row,i) => edit i row
-  let tree ← certify rows
-  guard (tree.index.text == s.record.tree.index.text)
-  let replace (k : ProvisionId) (atEdition : E) : Except Failure (Record Label Bindings) :=
-    if k == key && atEdition == s.edition then .ok ⟨s.record.site,tree⟩
-    else db.record k atEdition
-  return {db with record := replace}
-
-def atPath {db : Registry E} {key : ProvisionId} (s : Selected db key)
-    (path : List Nat) : Option (Cursor s) := do
-  let root ← Cursor.at? s (s.record.tree.index.nodes.size - 1)
-  path.foldlM (fun node i => do (← node.children)[i]?) root
-
-end NativeNominalStatic
-
 namespace NativeNominalGroup
-open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.LegalModel CnLaw.Organization NativeNominalStatic
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.LegalModel CnLaw.Organization AuthoringFixtureSupport
 edition_family for registered "native-nominal-group" titled "Native nominal group" where
   enacted ("initial", 20260101)
   amended ("later", 20270101)
@@ -102,7 +59,7 @@ private def check : Bool := (show Option Bool from do
 end NativeNominalGroup
 
 namespace NativeNominalVersionGeometry
-open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.LegalModel CnLaw.Organization NativeNominalStatic
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.LegalModel CnLaw.Organization AuthoringFixtureSupport
 edition_family for registered "nominal-version-geometry" titled "Nominal version geometry" where
   enacted ("initial", 20260101)
   amended ("second", 20270101)
@@ -181,7 +138,7 @@ private def check (e : Edition) : Bool := (show Option Bool from do
 end NativeNominalVersionGeometry
 
 namespace NativeDirectNominalGroup
-open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.LegalModel CnLaw.Organization NativeNominalStatic
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.LegalModel CnLaw.Organization AuthoringFixtureSupport
 edition_family for registered "native-direct-nominal-group" titled "Direct qualified nominal group" where
   enacted ("initial", 20260101)
   amended ("later", 20270101)
@@ -218,7 +175,7 @@ private def check : Bool := (show Option Bool from do
 end NativeDirectNominalGroup
 
 namespace NativePredicateMemberObservations
-open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.LegalModel NativeNominalStatic
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.LegalModel AuthoringFixtureSupport
 edition_family for registered "native-predicate-members" titled "Predicate member observations" where
   enacted ("initial", 20260101)
   amended ("later", 20270101)
@@ -285,7 +242,7 @@ private def check : Bool := (show Option Bool from do
 end NativePredicateMemberObservations
 
 namespace ControlledPredicateGroup
-open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.LegalModel CnLaw.Organization NativeNominalStatic
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.LegalModel CnLaw.Organization AuthoringFixtureSupport
 edition_family for registered "controlled-predicate-group" titled "Controlled nonfinite subject" where
   enacted ("initial", 20260101)
 formalized_article controlled retained_from .enactedinitial where
@@ -341,7 +298,7 @@ private def check : Bool := (show Option Bool from do
 end ControlledPredicateGroup
 
 namespace DirectSupportedPredicateGroup
-open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.LegalModel CnLaw.Organization NativeNominalStatic
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.LegalModel CnLaw.Organization AuthoringFixtureSupport
 edition_family for registered "direct-supported-group" titled "Shared predicate arguments" where
   enacted ("initial", 20260101)
 formalized_article fixture retained_from .enactedinitial where
@@ -537,7 +494,7 @@ private def directClauseCheck : Bool := (show Option Bool from do
 end DirectSupportedPredicateGroup
 
 namespace PredicateParticipation
-open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.LegalModel CnLaw.Organization NativeNominalStatic
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.LegalModel CnLaw.Organization AuthoringFixtureSupport
 edition_family for registered "predicate-participation" titled "Independent participant evidence" where
   enacted ("initial", 20260101)
 formalized_article fixture retained_from .enactedinitial where
@@ -596,7 +553,7 @@ private def check : Bool := (show Option Bool from do
 end PredicateParticipation
 
 namespace PredicativeQualification
-open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.LegalModel CnLaw.Organization NativeNominalStatic
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.LegalModel CnLaw.Organization AuthoringFixtureSupport
 edition_family for registered "predicative-qualification" titled "Nested qualification evidence" where
   enacted ("initial", 20260101)
 formalized_article fixture retained_from .enactedinitial where
@@ -658,7 +615,7 @@ private def check : Bool := (show Option Bool from do
 end PredicativeQualification
 
 namespace ConditionalClausalPredicates
-open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.LegalModel CnLaw.Organization NativeNominalStatic
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.LegalModel CnLaw.Organization AuthoringFixtureSupport
 edition_family for registered "conditional-clausal" titled "Independent comparative case evidence" where
   enacted ("initial", 20260101)
 formalized_article fixture retained_from .enactedinitial where
@@ -740,7 +697,7 @@ end ConditionalClausalPredicates
 
 namespace NativeAdpositionalNominalGeometry
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.LegalModel CnLaw.Organization
-open NativeNominalStatic
+open AuthoringFixtureSupport
 edition_family for registered "native-adpositional-nominal" titled "Native adpositional nominal geometry" where
   enacted ("initial",20260101)
 formalized_article fixture retained_from .enactedinitial where
@@ -773,20 +730,20 @@ formalized_article fixture retained_from .enactedinitial where
           | NOUN "office" .nmod => model office : ObjectId := ⟨"fixture.office"⟩ => { explanation := "Local modifier only." }
           | NOUN "coercion" => model coerce : ObjectId := ⟨"fixture.coercion"⟩ => { explanation := "Second act." }
 
-private def db := NativeNominalStatic.archive [fixture] editionFamily.reference? articleOrdinals.editions
+private def db := AuthoringFixtureSupport.archive [fixture] editionFamily.reference? articleOrdinals.editions
   (fun id _ => if id == fixture.key `directed then some (1,"1","againstanygroupdiscriminationandofficecoercion")
     else if id == fixture.key `collective then some (1,"2","againstanygroupdiscriminationandofficecoercion") else none)
 
 private def adpositionalChecks : Bool := (show Option Bool from do
   let db ← db
   let s ← (db.atEdition (fixture.key `directed) .enactedinitial).toOption
-  let frames ← NativeNominalStatic.field s `directed.frames
+  let frames ← AuthoringFixtureSupport.field s `directed.frames
   let actualGroup ← frames.projectedGroup
   let [first,second] := actualGroup.members | none
   let [scope] := actualGroup.modifiers | none
-  let group ← NativeNominalStatic.field s `directed.group
-  let office ← NativeNominalStatic.field s `directed.office
-  let quantifier ← NativeNominalStatic.field s `directed.scope
+  let group ← AuthoringFixtureSupport.field s `directed.group
+  let office ← AuthoringFixtureSupport.field s `directed.office
+  let quantifier ← AuthoringFixtureSupport.field s `directed.scope
   let (head,complement) ← scope.adposition .obl
   guard (head.spelling == "against" && (← complement.nominalHead.toOption).id == group.id &&
     quantifier.binding.bind (·.meaning) == some (.quantifier .universal))
@@ -818,7 +775,7 @@ private def adpositionalChecks : Bool := (show Option Bool from do
   let certified ← certify changed
   guard (certified.index.text == s.record.tree.index.text && !validate s s.record.site changed)
   let different ← (db.atEdition (fixture.key `collective) .enactedinitial).toOption
-  let other ← NativeNominalStatic.field different `collective.frames
+  let other ← AuthoringFixtureSupport.field different `collective.frames
   let collectiveGroup ← other.projectedGroup
   let [shared] := collectiveGroup.modifiers | none
   return s.record.site.source.quotation == different.record.site.source.quotation &&
@@ -829,7 +786,7 @@ end NativeAdpositionalNominalGeometry
 
 namespace NativeSharedConditionGeometry
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.LegalModel
-open NativeNominalStatic
+open AuthoringFixtureSupport
 edition_family for registered "shared-condition-geometry" titled "Shared condition geometry" where
   enacted ("initial",20260101)
 formalized_article fixture retained_from .enactedinitial where
@@ -878,7 +835,7 @@ formalized_article fixture retained_from .enactedinitial where
           | PART "that", { explanation := "Restrictive attachment." }
         | NOUN "conduct" => model conduct : ObjectId := ⟨"fixture.conduct"⟩ => { explanation := "Actual common nominal head." }
 
-private def db := NativeNominalStatic.archive [fixture] editionFamily.reference? articleOrdinals.editions
+private def db := AuthoringFixtureSupport.archive [fixture] editionFamily.reference? articleOrdinals.editions
   (fun id _ => if id == fixture.key `directing then some (1,"1","prohibitagainstanygroupabuseorcoercion")
     else if id == fixture.key `relative then some (1,"2","prohibitdisturborderorharmhealththatconduct")
     else if id == fixture.key `wrongRelative then some (1,"3","prohibitdisturborderorharmhealththatconduct") else none)
@@ -886,7 +843,7 @@ private def states := [FactStatus.established,.negated,.undetermined]
 private def directingChecks : Bool := (show Option Bool from do
   let db ← db
   let s ← (db.atEdition (fixture.key `directing) .enactedinitial).toOption
-  let verb ← NativeNominalStatic.field s `directing.prohibition
+  let verb ← AuthoringFixtureSupport.field s `directing.prohibition
   let frame ← (verb.predicateContentFor none).toOption
   let rule ← (query s `directing.rule).toOption
   let .ok plan := interpret rule | none
@@ -898,7 +855,7 @@ private def directingChecks : Bool := (show Option Bool from do
     scope.node.row.grammar.dependency == some .nmod && scope.node.row.grammar.distribution == .distributive &&
     first.head.identity == some ⟨"fixture.abuse"⟩ && second.head.identity == some ⟨"fixture.coercion"⟩ && first.head.id != second.head.id)
   let (_,audience) ← scope.adposition .obl
-  let actual ← NativeNominalStatic.field s `directing.audience
+  let actual ← AuthoringFixtureSupport.field s `directing.audience
   guard ((← audience.nominalHead.toOption).id == actual.id && actual.identity == some ⟨"fixture.audience"⟩)
   let op ← verb.predicateOccurrence.toOption
   let a ← first.head.objectOccurrence.toOption
@@ -915,17 +872,17 @@ private def directingChecks : Bool := (show Option Bool from do
 private def relativeChecks : Bool := (show Option Bool from do
   let db ← db
   let s ← (db.atEdition (fixture.key `relative) .enactedinitial).toOption
-  let verb ← NativeNominalStatic.field s `relative.prohibition
+  let verb ← AuthoringFixtureSupport.field s `relative.prohibition
   let outer ← (verb.predicateContentFor none).toOption
   let some target := outer.object | none
-  let conduct ← NativeNominalStatic.field s `relative.conduct
+  let conduct ← AuthoringFixtureSupport.field s `relative.conduct
   let (head,attachments) ← target.nominalStructure.toOption
   let [acl] := attachments | none
   let [first,second] ← acl.relativePredications.toOption | none
   let h ← (query s `relative.rule).toOption
   let .ok plan := interpret h | none
-  let order ← NativeNominalStatic.field s `relative.order
-  let health ← NativeNominalStatic.field s `relative.health
+  let order ← AuthoringFixtureSupport.field s `relative.order
+  let health ← AuthoringFixtureSupport.field s `relative.health
   guard (outer.modal.bind Cursor.modality == some .prohibition && head.id == conduct.id &&
     acl.node.row.grammar.dependency == some .acl &&
     first.predicate.identity == some ⟨"fixture.disturb"⟩ && second.predicate.identity == some ⟨"fixture.harm"⟩ &&
@@ -944,7 +901,7 @@ private def relativeChecks : Bool := (show Option Bool from do
   let cert ← certify changed
   guard (cert.index.text == s.record.tree.index.text && !validate s s.record.site changed)
   let bad ← (db.atEdition (fixture.key `wrongRelative) .enactedinitial).toOption
-  let badVerb ← NativeNominalStatic.field bad `wrongRelative.prohibition
+  let badVerb ← AuthoringFixtureSupport.field bad `wrongRelative.prohibition
   let badOuter ← (badVerb.predicateContentFor none).toOption
   let some badTarget := badOuter.object | none
   let (_,badAttachments) ← badTarget.nominalStructure.toOption
@@ -963,7 +920,7 @@ private def relativeChecks : Bool := (show Option Bool from do
 end NativeSharedConditionGeometry
 
 namespace NativeInstrumentalObservation
-open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.LegalModel CnLaw.Organization NativeNominalStatic
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.LegalModel CnLaw.Organization AuthoringFixtureSupport
 edition_family for registered "native-instrumental-observation" titled "Native instrumental observation" where
   enacted ("initial", 20260101)
   amended ("later", 20270101)
@@ -1066,7 +1023,7 @@ private def check (e : Edition) : Bool := (show Option Bool from do
 end NativeInstrumentalObservation
 
 namespace CoordinatedContextReading
-open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Organization CnLaw.Objects CnLaw.LegalModel NativeNominalStatic
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Organization CnLaw.Objects CnLaw.LegalModel AuthoringFixtureSupport
 edition_family for registered "context-reading" titled "Context reading" where
   enacted ("initial", 20260101)
   amended ("later", 20270101)
@@ -1203,7 +1160,7 @@ private def check (e : Edition) : Bool := (show Option Bool from do
 end CoordinatedContextReading
 
 namespace NativeTargetSpecificObservation
-open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.LegalModel NativeNominalStatic
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.LegalModel AuthoringFixtureSupport
 edition_family for registered "native-target-specific-observation" titled "Actual target and qualification" where
   enacted ("initial",20260101)
   amended ("later",20270101)
@@ -1298,7 +1255,7 @@ private def check (e : Edition) : Bool := (show Option Bool from do
 end NativeTargetSpecificObservation
 
 namespace NativeOuterQuantifierScope
-open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.LegalModel NativeNominalStatic
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.LegalModel AuthoringFixtureSupport
 edition_family for registered "native-outer-quantifier-scope" titled "Outer nominal quantifier scope" where
   enacted ("initial",20260101)
   amended ("later",20270101)
@@ -1348,7 +1305,7 @@ private def check (e : Edition) : Bool := (show Option Bool from do
 end NativeOuterQuantifierScope
 
 namespace NativeQualifiedProvisionMembers
-open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.LegalModel CnLaw.Organization NativeNominalStatic
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.LegalModel CnLaw.Organization AuthoringFixtureSupport
 edition_family for registered "native-qualified-provision-members" titled "Qualified provision members" where
   enacted ("initial", 20260101)
   amended ("later", 20270101)

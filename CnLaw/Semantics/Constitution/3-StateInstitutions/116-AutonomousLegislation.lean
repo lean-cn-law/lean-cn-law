@@ -96,6 +96,7 @@ formalized_article article116
 end CnLaw.Semantics.Constitution.StateInstitution
 
 /- CNLAW-EMBEDDED-TESTS
+-- @audit-tag autonomous-local-article-sources
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«116-AutonomousLegislation»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem»

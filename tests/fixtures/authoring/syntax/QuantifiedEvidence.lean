@@ -1,3 +1,4 @@
+import tests.fixtures.authoring.support.StaticSourceFixture
 import CnLaw.Kernel.Syntax.Tree.Predication
 import CnLaw.Kernel.Syntax.Article
 import CnLaw.Kernel.Syntax.Source.EditionRegistry
@@ -19,38 +20,9 @@ private def domain (_ : Nat) : FactStatus := .established
 #guard ScopeQuantifier.universal.observe [1] true (fun _ => .undetermined) (fun _ => .negated) == .undetermined
 end QuantifierLogicFixture
 
-namespace QuantifiedFixtureSource
-open CnLaw CnLaw.Syntax CnLaw.Syntax.Static
-def archive {E : Type} [DecidableEq E] (articles : List (Article E Label Bindings))
-    (ref : E → Option CnLaw.Edition.Reference) (editions : List E)
-    (key : ProvisionId) (text : String) : Option (Registry E) := do
-  let pin := fun (id : ProvisionId) (e : E) => do
-    guard (id == key)
-    let edition ← ref e
-    return (⟨id,⟨"fixture","fixture-digest",1,[1]⟩,.paragraph "1",
-      LawSource.SourceText.inEdition edition 1 "1" text⟩ : Site)
-  (registry ref (fun id r => do
-    let e ← editions.find? (fun e => ref e == some r)
-    pin id e) pin articles).toOption
-
-def edited {E : Type} [DecidableEq E] {db : Registry E} {key : ProvisionId}
-    (s : Selected db key) (edit : Row Label Bindings → Row Label Bindings) : Option (Registry E) := do
-  let tree ← certify (s.record.tree.rows.map edit)
-  guard (tree.index.text == s.record.tree.index.text)
-  let replace (k : ProvisionId) (atEdition : E) : Except Failure (Record Label Bindings) :=
-    if k == key && atEdition == s.edition then .ok ⟨s.record.site,tree⟩
-    else db.record k atEdition
-  return {db with record := replace}
-
-def atPath {E : Type} {db : Registry E} {key : ProvisionId}
-    (s : Selected db key) (path : List Nat) : Option (Cursor s) := do
-  let root ← Cursor.at? s (s.record.tree.index.nodes.size - 1)
-  path.foldlM (fun node i => do (← node.children)[i]?) root
-
-end QuantifiedFixtureSource
-
 namespace QuantifiedArgumentFixture
-open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.LegalModel QuantifiedFixtureSource
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.LegalModel
+open AuthoringFixtureSupport (singleArchive edited atPath)
 edition_family for registered "quantified-argument" titled "Quantified native roles" where
   enacted ("initial", 20260101)
   amended ("later", 20270101)
@@ -67,7 +39,7 @@ formalized_article fixture retained_from .enactedinitial where
       | NOUN "representative" => model representative : ObjectId := ⟨"fixture.representative"⟩ => { explanation := "Dependent domain." }
 private def key := fixture.key `relation
 private def editions : List Edition := [.enactedinitial,.amendedlater]
-private def corpus := archive [fixture] editionFamily.reference? editions key
+private def corpus := singleArchive [fixture] editionFamily.reference? editions key
   "everygroupallmusthavesomerepresentative"
 private def valid {db : Registry Edition} (s : Selected db key) : Bool := (show Option Bool from do
   let verb ← (query s `relation.possess).toOption
@@ -100,7 +72,8 @@ private def check (e : Edition) (bad : Bool) : Bool := (show Option Bool from do
 end QuantifiedArgumentFixture
 
 namespace NumericalQuantifierFixture
-open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.LegalModel CnLaw.Organization QuantifiedFixtureSource
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.LegalModel CnLaw.Organization
+open AuthoringFixtureSupport (singleArchive edited atPath)
 open CnLaw.Quantitative (QuantityCriterion QuantitySample)
 edition_family for registered "numerical-quantifier" titled "Exact count in quantified domain" where
   enacted ("initial", 20260101)
@@ -118,7 +91,7 @@ formalized_article fixture retained_from .enactedinitial where
       | NOUN "representatives" => model representative : ObjectId := ⟨"fixture.representative"⟩ => { explanation := "Measured object." }
 private def key := fixture.key `allocation
 private def editions : List Edition := [.enactedinitial,.amendedlater]
-private def corpus := archive [fixture] editionFamily.reference? editions key
+private def corpus := singleArchive [fixture] editionFamily.reference? editions key
   "everygroupmusthavetworepresentatives"
 private def actual {db : Registry Edition} (s : Selected db key) :
     Option (ScopeQuantifier × QuantityCriterion) := do

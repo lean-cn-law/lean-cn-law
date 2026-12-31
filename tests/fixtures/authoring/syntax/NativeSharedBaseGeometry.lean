@@ -1,3 +1,4 @@
+import tests.fixtures.authoring.support.StaticSourceFixture
 import CnLaw.Kernel.Syntax.Article
 import CnLaw.Kernel.Syntax.Source.EditionRegistry
 import CnLaw.Kernel.Syntax.Tree.Qualification
@@ -7,30 +8,7 @@ import CnLaw.Kernel.Syntax.Tree.Audit
 
 namespace SharedAdjunctNativeBase
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.LegalModel CnLaw.Organization CnLaw.Objects
-
-private def archive {E : Type} [DecidableEq E] (articles : List (Article E Label Bindings))
-    (ref : E → Option CnLaw.Edition.Reference) (editions : List E)
-    (printed : ProvisionId → E → Option (ArticleId × String × String)) : Option (Registry E) := do
-  let pin := fun (id : ProvisionId) (e : E) => do
-    let edition ← ref e
-    let (number,paragraph,text) ← printed id e
-    return (⟨id,⟨"fixture","fixture-digest",number,[← paragraph.toNat?]⟩,.paragraph paragraph,
-      LawSource.SourceText.inEdition edition number paragraph text⟩ : Site)
-  (registry ref (fun id r => do
-    let e ← editions.find? (fun e => ref e == some r)
-    pin id e) pin articles).toOption
-
-private def field {E : Type} {db : Registry E} {key : ProvisionId} (s : Selected db key)
-    (name : Lean.Name) : Option (Cursor s) := (query s name).toOption.map (·.cursor)
-
-private def edit {E : Type} [DecidableEq E] {db : Registry E} {key : ProvisionId} (s : Selected db key)
-    (change : Nat → Row Label Bindings → Row Label Bindings) : Option (Registry E) := do
-  let rows := s.record.tree.rows.zipIdx.map fun (row,i) => change i row
-  let tree ← certify rows
-  guard (tree.index.text == s.record.tree.index.text)
-  let replace (k : ProvisionId) (atEdition : E) : Except Failure (Record Label Bindings) :=
-    if k == key && atEdition == s.edition then .ok ⟨s.record.site,tree⟩ else db.record k atEdition
-  return {db with record := replace}
+open AuthoringFixtureSupport (archive field selectedEdit)
 
 namespace Local
 edition_family for registered "native-shared-base-controls" titled "Synthetic role and enumeration controls" where
@@ -72,8 +50,8 @@ private def nativePath {db : Registry Edition} {key : ProvisionId}
   path.foldlM (fun c i => do (← c.children)[i]?) root
 
 private def nativeEdit {db : Registry Edition} {key : ProvisionId}
-    (s : Selected db key) (edit : Nat → Row Label Bindings → Row Label Bindings) : Option (Registry Edition) := do
-  let rows := s.record.tree.rows.zipIdx.map fun (row,i) => edit i row
+    (s : Selected db key) (selectedEdit : Nat → Row Label Bindings → Row Label Bindings) : Option (Registry Edition) := do
+  let rows := s.record.tree.rows.zipIdx.map fun (row,i) => selectedEdit i row
   let tree ← certify rows
   guard (tree.index.text == s.record.tree.index.text)
   let replace (k : ProvisionId) (atEdition : Edition) : Except Failure (Record Label Bindings) :=

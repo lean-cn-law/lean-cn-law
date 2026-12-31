@@ -141,6 +141,7 @@ formalized_article article111
 end CnLaw.Semantics.Constitution.StateInstitution
 
 /- CNLAW-EMBEDDED-TESTS
+-- @audit-tag autonomous-local-article-sources
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«111-GrassrootsAutonomy»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«010-Land»

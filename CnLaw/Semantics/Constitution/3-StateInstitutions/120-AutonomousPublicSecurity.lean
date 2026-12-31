@@ -41,6 +41,7 @@ formalized_article article120
 end CnLaw.Semantics.Constitution.StateInstitution
 
 /- CNLAW-EMBEDDED-TESTS
+-- @audit-tag autonomous-local-article-sources
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«120-AutonomousPublicSecurity»
 import CnLaw.Kernel.Syntax.Tree.Attachments

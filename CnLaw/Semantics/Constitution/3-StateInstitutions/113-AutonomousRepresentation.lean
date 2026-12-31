@@ -89,6 +89,7 @@ formalized_article article113
 end CnLaw.Semantics.Constitution.StateInstitution
 
 /- CNLAW-EMBEDDED-TESTS
+-- @audit-tag autonomous-local-article-sources
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«113-AutonomousRepresentation»
 import CnLaw.Kernel.Syntax.Tree.Predication

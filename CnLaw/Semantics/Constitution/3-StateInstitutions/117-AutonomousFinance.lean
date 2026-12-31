@@ -55,6 +55,7 @@ formalized_article article117
 end CnLaw.Semantics.Constitution.StateInstitution
 
 /- CNLAW-EMBEDDED-TESTS
+-- @audit-tag autonomous-local-article-sources
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«117-AutonomousFinance»
 import CnLaw.Kernel.Syntax.Tree.Predication

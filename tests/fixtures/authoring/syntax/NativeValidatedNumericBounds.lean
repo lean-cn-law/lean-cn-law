@@ -1,9 +1,11 @@
+import tests.fixtures.authoring.support.StaticSourceFixture
 import CnLaw.Kernel.Syntax.Article
 import CnLaw.Kernel.Syntax.Tree.Quantity
 import CnLaw.Kernel.Syntax.Source.EditionRegistry
 
 namespace NativeExactNumericBounds
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.LegalModel CnLaw.Organization CnLaw.Quantitative
+open AuthoringFixtureSupport (singleArchive edited)
 edition_family for registered "numeric-bounds" titled "Native legal numerical boundaries" where
   enacted ("initial",20260101)
   amended ("later",20270101)
@@ -36,30 +38,9 @@ formalized_article fixture retained_from .enactedinitial where
             { explanation := "Counts terms of consecutive service." }
     | PUNCT "."
 
-private def archive {E : Type} [DecidableEq E] (articles : List (Article E Label Bindings))
-    (ref : E → Option CnLaw.Edition.Reference) (editions : List E)
-    (key : ProvisionId) (text : String) : Option (Registry E) := do
-  let pin := fun (id : ProvisionId) (e : E) => do
-    guard (id == key)
-    let edition ← ref e
-    return (⟨id,⟨"fixture","fixture-digest",1,[1]⟩,.paragraph "1",
-      LawSource.SourceText.inEdition edition 1 "1" text⟩ : Site)
-  (registry ref (fun id r => do
-    let e ← editions.find? (fun e => ref e == some r)
-    pin id e) pin articles).toOption
-
-private def edited {E : Type} [DecidableEq E] {db : Registry E} {key : ProvisionId}
-    (s : Selected db key) (edit : Row Label Bindings → Row Label Bindings) : Option (Registry E) := do
-  let tree ← certify (s.record.tree.rows.map edit)
-  guard (tree.index.text == s.record.tree.index.text)
-  let replace (k : ProvisionId) (atEdition : E) : Except Failure (Record Label Bindings) :=
-    if k == key && atEdition == s.edition then .ok ⟨s.record.site,tree⟩
-    else db.record k atEdition
-  return {db with record := replace}
-
 private def key := fixture.key `limit
 private def editions : List Edition := [.enactedinitial,.amendedlater]
-private def corpus := archive [fixture] editionFamily.reference? editions key
+private def corpus := singleArchive [fixture] editionFamily.reference? editions key
   "officer,deputy,memberconsecutivelyservemust notexceedtwoterms."
 private def frame {db : Registry Edition} (s : Selected db key) :=
   (query s `limit.limitFrame).toOption.map (·.cursor)

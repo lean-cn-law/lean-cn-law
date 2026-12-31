@@ -1,3 +1,4 @@
+import tests.fixtures.authoring.support.StaticSourceFixture
 import CnLaw.Kernel.Syntax.Article
 import CnLaw.Kernel.Syntax.Source.EditionRegistry
 import CnLaw.Kernel.Syntax.Tree.Qualification
@@ -5,30 +6,7 @@ import CnLaw.Kernel.Syntax.Tree.Audit
 
 namespace SharedAdjunctNativeNested
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.LegalModel CnLaw.Organization CnLaw.Objects
-
-private def archive {E : Type} [DecidableEq E] (articles : List (Article E Label Bindings))
-    (ref : E → Option CnLaw.Edition.Reference) (editions : List E)
-    (printed : ProvisionId → E → Option (ArticleId × String × String)) : Option (Registry E) := do
-  let pin := fun (id : ProvisionId) (e : E) => do
-    let edition ← ref e
-    let (number,paragraph,text) ← printed id e
-    return (⟨id,⟨"fixture","fixture-digest",number,[← paragraph.toNat?]⟩,.paragraph paragraph,
-      LawSource.SourceText.inEdition edition number paragraph text⟩ : Site)
-  (registry ref (fun id r => do
-    let e ← editions.find? (fun e => ref e == some r)
-    pin id e) pin articles).toOption
-
-private def field {E : Type} {db : Registry E} {key : ProvisionId} (s : Selected db key)
-    (name : Lean.Name) : Option (Cursor s) := (query s name).toOption.map (·.cursor)
-
-private def edit {E : Type} [DecidableEq E] {db : Registry E} {key : ProvisionId} (s : Selected db key)
-    (change : Nat → Row Label Bindings → Row Label Bindings) : Option (Registry E) := do
-  let rows := s.record.tree.rows.zipIdx.map fun (row,i) => change i row
-  let tree ← certify rows
-  guard (tree.index.text == s.record.tree.index.text)
-  let replace (k : ProvisionId) (atEdition : E) : Except Failure (Record Label Bindings) :=
-    if k == key && atEdition == s.edition then .ok ⟨s.record.site,tree⟩ else db.record k atEdition
-  return {db with record := replace}
+open AuthoringFixtureSupport (archive field selectedEdit)
 
 namespace Local
 edition_family for registered "native-shared-nested-controls" titled "Synthetic role and enumeration controls" where
@@ -143,7 +121,7 @@ private def select (a : Article Edition Label Bindings) (name : Lean.Name) :
 private def states : List FactStatus := [.established,.negated,.undetermined]
 private def changeRole {db : Registry Edition} {key : ProvisionId} (s : Selected db key)
     (pos : Nat) (role : UD.DepRel) : Option (Registry Edition) :=
-  edit s fun i row => if i == pos then {row with grammar := {row.grammar with dependency := some role}} else row
+  selectedEdit s fun i row => if i == pos then {row with grammar := {row.grammar with dependency := some role}} else row
 
 
 private def nestedConditions : Bool := (show Option Bool from do
@@ -209,7 +187,7 @@ private def quantifiedChecks : Bool := (show Option Bool from do
     members.map (·.head.id) == [first.id,second.id] &&
     marker.binding.any (fun b => b.declaration == some `quantifiedGroup.scope &&
       b.identity.isNone && b.meaning == some (.quantifier .universal)))
-  let bad ← edit s fun i row => if i == scope.id then
+  let bad ← selectedEdit s fun i row => if i == scope.id then
     {row with value := row.value.map fun values => values.map fun b =>
       {b with identity := some ⟨"fixture.notScope"⟩, meaning := none}} else row
   let changed ← (bad.atEdition (quantifiedGroupFixture.key `quantifiedGroup) .enacted2020).toOption

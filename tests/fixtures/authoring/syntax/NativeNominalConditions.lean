@@ -1,3 +1,4 @@
+import tests.fixtures.authoring.support.StaticSourceFixture
 import CnLaw.Kernel.Syntax.Article
 import CnLaw.Kernel.Syntax.Tree.Qualification
 import CnLaw.Kernel.Syntax.Tree.Predication
@@ -19,12 +20,6 @@ def archive (articles : List (Static.Article E Label Bindings))
     let e ← editions.find? (fun e => ref e == some r)
     pin id e) pin articles).toOption
 
-def field {db : Registry E} {key : ProvisionId} (s : Selected db key) (name : Lean.Name) : Option (Cursor s) :=
-  (query s name).toOption.map (·.cursor)
-def atPath {db : Registry E} {key : ProvisionId} (s : Selected db key) (path : List Nat) : Option (Cursor s) := do
-  let root ← Cursor.at? s (s.record.tree.index.nodes.size - 1)
-  path.foldlM (fun c i => do (← c.children)[i]?) root
-
 def selectedEdit {db : Registry E} {key : ProvisionId} (s : Selected db key)
     (edit : Nat → Row Label Bindings → Row Label Bindings) : Option (Registry E) := do
   let rows := s.record.tree.rows.zipIdx.map fun (row,i) => edit i row
@@ -39,6 +34,7 @@ end NativeNominalConditionStatic
 
 namespace NativeNominalConditions
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.LegalModel CnLaw.Organization NativeNominalConditionStatic
+open AuthoringFixtureSupport (field atPath)
 
 edition_family for registered "native-nominal-conditions" titled "Native nominal conditions" where
   enacted ("initial", 20260101)
@@ -321,6 +317,7 @@ end NativeNominalConditions
 
 namespace NativeSharedSubjectCase
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.LegalModel NativeNominalConditionStatic
+open AuthoringFixtureSupport (field atPath)
 edition_family for registered "native-shared-subject-case" titled "Actual common subject and alternative recipients" where
   enacted ("initial",20260101)
   amended ("later",20270101)
@@ -405,6 +402,7 @@ end NativeSharedSubjectCase
 
 namespace NativeObliqueConditionGeometry
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.LegalModel NativeNominalConditionStatic
+open AuthoringFixtureSupport (field atPath)
 edition_family for registered "native-oblique-condition" titled "Native oblique conditions" where
   enacted ("initial",20260101)
   amended ("later",20270101)
@@ -471,6 +469,7 @@ end NativeObliqueConditionGeometry
 
 namespace NativeRootConditionGeometry
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.LegalModel NativeNominalConditionStatic
+open AuthoringFixtureSupport (field atPath)
 edition_family for registered "native-root-condition" titled "Native root predicate conditions" where
   enacted ("initial",20260101)
   amended ("later",20270101)
@@ -541,6 +540,7 @@ end NativeRootConditionGeometry
 
 namespace NativeQualifiedNominalGroup
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.LegalModel CnLaw.Organization NativeNominalConditionStatic
+open AuthoringFixtureSupport (field atPath)
 
 edition_family for registered "native-qualified-nominal-group" titled "Native qualified nominal group" where
   enacted ("initial", 20260101)
@@ -590,6 +590,7 @@ end NativeQualifiedNominalGroup
 
 namespace NativeRetainedTermDiscovery
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.LegalModel CnLaw.Organization NativeNominalConditionStatic
+open AuthoringFixtureSupport (field atPath)
 edition_family for registered "native-retained-term-discovery" titled "Native retained term discovery" where
   enacted ("initial",20260101)
   amended ("later",20270101)
@@ -715,6 +716,7 @@ end NativeRetainedTermDiscovery
 
 namespace NativeQualifiedNominalHeadConditions
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.LegalModel NativeNominalConditionStatic
+open AuthoringFixtureSupport (field atPath)
 edition_family for registered "native-qualified-nominal-head-conditions" titled "Qualified nominal head conditions" where
   enacted ("initial",20260101)
   amended ("later",20270101)

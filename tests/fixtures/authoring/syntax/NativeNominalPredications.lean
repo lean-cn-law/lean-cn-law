@@ -1,55 +1,12 @@
+import tests.fixtures.authoring.support.StaticSourceFixture
 import CnLaw.Kernel.Syntax.Article
 import CnLaw.Kernel.Syntax.Source.EditionRegistry
 
 import CnLaw.Kernel.Syntax.Tree.Qualification
 import CnLaw.Kernel.Syntax.Tree.Operations
 
-namespace NativePredicationStatic
-open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects
-variable {E : Type} [DecidableEq E]
-
-def oid (name : String) : ObjectId := ⟨"fixture." ++ name⟩
-
-/-- Test pins are independent quotations: never synthesize the source text
-from the tree being checked. -/
-def archive (articles : List (Article E Label Bindings))
-    (ref : E → Option CnLaw.Edition.Reference) (editions : List E)
-    (printed : ProvisionId → E → Option (ArticleId × String × String)) : Option (Registry E) := do
-  let pin := fun (id : ProvisionId) (e : E) => do
-    let edition ← ref e
-    let (number,paragraph,text) ← printed id e
-    return (⟨id,⟨"fixture","fixture-digest",number,[← paragraph.toNat?]⟩,.paragraph paragraph,
-      LawSource.SourceText.inEdition edition number paragraph text⟩ : Site)
-  (registry ref (fun id r => do
-    let e ← editions.find? (fun e => ref e == some r)
-    pin id e) pin articles).toOption
-
-def field {db : Registry E} {key : ProvisionId} (s : Selected db key)
-    (name : Lean.Name) : Option (Cursor s) := (query s name).toOption.map (·.cursor)
-
-def identities {db : Registry E} {key : ProvisionId} {s : Selected db key}
-    (cs : List (Cursor s)) : Option (List ObjectId) :=
-  cs.mapM fun c => do (← c.nominalHead.toOption).objectId.toOption
-
-def selectedEdit {db : Registry E} {key : ProvisionId} (s : Selected db key)
-    (edit : Nat → Row Label Bindings → Row Label Bindings) : Option (Registry E) := do
-  let rows := s.record.tree.rows.zipIdx.map fun (row,i) => edit i row
-  let tree ← certify rows
-  guard (tree.index.text == s.record.tree.index.text)
-  let replace (k : ProvisionId) (atEdition : E) : Except Failure (Record Label Bindings) :=
-    if k == key && atEdition == s.edition then .ok ⟨s.record.site,tree⟩
-    else db.record k atEdition
-  return {db with record := replace}
-
-def atPath {db : Registry E} {key : ProvisionId} (s : Selected db key)
-    (path : List Nat) : Option (Cursor s) := do
-  let root ← Cursor.at? s (s.record.tree.index.nodes.size - 1)
-  path.foldlM (fun node i => do (← node.children)[i]?) root
-
-end NativePredicationStatic
-
 namespace NativeNominalPredications
-open CnLaw CnLaw.Syntax CnLaw.Syntax.Static NativePredicationStatic CnLaw.Objects CnLaw.LegalModel CnLaw.Organization
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static AuthoringFixtureSupport CnLaw.Objects CnLaw.LegalModel CnLaw.Organization
 edition_family for registered "native-nominal-predication" titled "Native nominal predication" where
   enacted ("initial", 20260101)
 formalized_article predicationFixture retained_from .enactedinitial where
@@ -101,7 +58,7 @@ private def check : Bool := (show Option Bool from do
 end NativeNominalPredications
 
 namespace NestedNominalPredication
-open CnLaw CnLaw.Syntax CnLaw.Syntax.Static NativePredicationStatic CnLaw.Objects CnLaw.LegalModel
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static AuthoringFixtureSupport CnLaw.Objects CnLaw.LegalModel
 edition_family for registered "nested-nominal-predication" titled "Nested nominal predication" where
   enacted ("initial", 20260101)
 formalized_article fixture retained_from .enactedinitial where
@@ -163,7 +120,7 @@ private def check : Bool := (show Option Bool from do
 end NestedNominalPredication
 
 namespace NativeNominalizedAction
-open CnLaw CnLaw.Syntax CnLaw.Syntax.Static NativePredicationStatic CnLaw.Objects CnLaw.Organization CnLaw.LegalModel
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static AuthoringFixtureSupport CnLaw.Objects CnLaw.Organization CnLaw.LegalModel
 edition_family for registered "native-nominalized-action" titled "Native nominalized action" where
   enacted ("initial", 20260101)
   amended ("later", 20270101)
@@ -211,7 +168,7 @@ private def check (e : Edition) : Bool := (show Option Bool from do
 end NativeNominalizedAction
 
 namespace NativeNestedPredicateProjection
-open CnLaw CnLaw.Syntax CnLaw.Syntax.Static NativePredicationStatic CnLaw.Objects CnLaw.LegalModel
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static AuthoringFixtureSupport CnLaw.Objects CnLaw.LegalModel
 edition_family for registered "native-nested-predicate-projection" titled "Nested predicate projection" where
   enacted ("initial", 20260101)
   amended ("later", 20270101)
@@ -269,7 +226,7 @@ private def check (e : Edition) : Bool := (show Option Bool from do
 end NativeNestedPredicateProjection
 
 namespace NativeProvisionAction
-open CnLaw CnLaw.Syntax CnLaw.Syntax.Static NativePredicationStatic CnLaw.Objects CnLaw.LegalModel CnLaw.Organization
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static AuthoringFixtureSupport CnLaw.Objects CnLaw.LegalModel CnLaw.Organization
 edition_family for registered "native-provision-action" titled "Source-authorized action" where
   enacted ("initial", 20260101)
 formalized_article fixture retained_from .enactedinitial where
@@ -327,7 +284,7 @@ private def check : Bool := (show Option Bool from do
 end NativeProvisionAction
 
 namespace CopularSharedSubject
-open CnLaw CnLaw.Syntax CnLaw.Syntax.Static NativePredicationStatic CnLaw.Objects CnLaw.LegalModel
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static AuthoringFixtureSupport CnLaw.Objects CnLaw.LegalModel
 edition_family for registered "copular-shared-subject" titled "Shared subject and qualified nominal predications" where
   enacted ("initial", 20260101)
   amended ("later", 20270101)
@@ -414,7 +371,7 @@ private def check (e : Edition) : Bool := (show Option Bool from do
 end CopularSharedSubject
 
 namespace PronominalArguments
-open CnLaw CnLaw.Syntax CnLaw.Syntax.Static NativePredicationStatic CnLaw.Objects CnLaw.LegalModel
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static AuthoringFixtureSupport CnLaw.Objects CnLaw.LegalModel
 edition_family for registered "pronominal-arguments" titled "Actual pronominal argument roles" where
   enacted ("initial", 20260101)
   amended ("later", 20270101)
@@ -479,7 +436,7 @@ private def check (e : Edition) : Bool := (show Option Bool from do
 end PronominalArguments
 
 namespace TypedCopulaFixture
-open CnLaw CnLaw.Syntax CnLaw.Syntax.Static NativePredicationStatic CnLaw.Objects CnLaw.LegalModel
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static AuthoringFixtureSupport CnLaw.Objects CnLaw.LegalModel
 edition_family for registered "typed-copula" titled "Typed copula" where
   enacted ("initial", 20260101)
   amended ("later", 20270101)
@@ -524,7 +481,7 @@ private def check (e : Edition) : Bool := (show Option Bool from do
 end TypedCopulaFixture
 
 namespace NativeWholeClausalArguments
-open CnLaw CnLaw.Syntax CnLaw.Syntax.Static NativePredicationStatic CnLaw.Objects CnLaw.Organization CnLaw.LegalModel
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static AuthoringFixtureSupport CnLaw.Objects CnLaw.Organization CnLaw.LegalModel
 edition_family for registered "native-whole-clause" titled "Whole clausal argument" where
   enacted ("initial", 20260101)
   amended ("later", 20270101)
@@ -637,7 +594,7 @@ private def check (e : Edition) : Bool := (show Option Bool from do
 end NativeWholeClausalArguments
 
 namespace NativeModifierParticle
-open CnLaw CnLaw.Syntax CnLaw.Syntax.Static NativePredicationStatic CnLaw.Objects CnLaw.LegalModel
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static AuthoringFixtureSupport CnLaw.Objects CnLaw.LegalModel
 edition_family for registered "native-modifier-particle" titled "Marked particle and actual lexical modifier" where
   enacted ("initial",20260101)
   amended ("later",20270101)
@@ -759,7 +716,7 @@ private def particle : Part := ⟨6,.lex .PART,some .discourse,false,true⟩
 end NativeCopularLayout
 
 namespace IndependentUnspecifiedDomain
-open CnLaw CnLaw.Syntax CnLaw.Syntax.Static NativePredicationStatic CnLaw.Objects CnLaw.Organization
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static AuthoringFixtureSupport CnLaw.Objects CnLaw.Organization
 edition_family for registered "fixture.unknown-domain" titled "Synthetic restrictions" where
   enacted ("first",20260101)
   amended ("second",20280101)
