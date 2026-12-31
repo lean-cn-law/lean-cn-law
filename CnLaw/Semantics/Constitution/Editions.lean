@@ -1,4 +1,4 @@
-import CnLaw.Kernel.Metadata.Declarations
+import CnLaw.Kernel.Metadata.StaticTags
 import CnLaw.Kernel.Syntax.Source.EditionRegistry
 
 namespace CnLaw.Semantics.Constitution

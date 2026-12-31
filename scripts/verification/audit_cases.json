@@ -34,6 +34,8 @@
   },
   "standalone": [
     {"file": "tests/fixtures/authoring/syntax/StaticParentColumn.lean", "tag": "static-parent-column", "replay": false},
+    {"file": "tests/fixtures/authoring/editions/StaticTagsOnly.lean", "tag": "static-metadata-compatibility", "replay": false},
+    {"file": "tests/fixtures/authoring/editions/LegacyMetadataCompatibility.lean", "tag": "static-metadata-compatibility", "replay": false},
     {"file": "tests/fixtures/authoring/editions/StaticEnumInput.lean", "tag": "static-enumeration-evidence", "replay": false},
     {"file": "tests/fixtures/authoring/editions/StaticEnumAudit.lean", "tag": "static-enumeration-evidence", "replay": false},
     {"file": "tests/fixtures/authoring/editions/StaticFragments.lean", "tag": "static-fragments", "replay": false},

@@ -1,5 +1,5 @@
 import CnLaw.Kernel.Quantitative.NumericComparison
-import CnLaw.Kernel.Metadata.Declarations
+import CnLaw.Kernel.Metadata.StaticTags
 
 /-! Shared, typed comparison data. No dependency on generated Norms or parsers. -/
 namespace CnLaw.Quantitative

@@ -1,3 +1,4 @@
+import CnLaw.Kernel.Logic.FactStatus
 import CnLaw.Kernel.Quantitative.NumericBounds
 
 /-!

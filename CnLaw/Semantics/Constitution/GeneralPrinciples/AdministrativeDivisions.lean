@@ -1,3 +1,4 @@
+import CnLaw.Kernel.Metadata.Declarations
 import CnLaw.Kernel.Syntax.Tree.Nominal
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«030-AdministrativeDivisions»

@@ -1,6 +1,6 @@
 import CnLaw.Kernel.Syntax.Source.Aliases
 import Lean.Parser.Command
-import CnLaw.Kernel.Metadata.Declarations
+import CnLaw.Kernel.Metadata.StaticTags
 import CnLaw.Kernel.Temporal.Edition.Ordinals
 
 namespace CnLaw.Edition

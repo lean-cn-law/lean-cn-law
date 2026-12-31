@@ -31,6 +31,7 @@ import CnLaw.Kernel.LegalModel.Builders
 import CnLaw.Kernel.Logic.FactStatus
 import CnLaw.Kernel.Logic.Quantifier
 import CnLaw.Kernel.Metadata.Declarations
+import CnLaw.Kernel.Metadata.StaticTags
 import CnLaw.Kernel.Norm
 import CnLaw.Kernel.Normative.Allocation
 import CnLaw.Kernel.Normative.Authorization

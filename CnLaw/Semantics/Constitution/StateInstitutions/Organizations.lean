@@ -1,3 +1,4 @@
+import CnLaw.Kernel.Metadata.Declarations
 import CnLaw.Semantics.Constitution.EditionRegistry
 import CnLaw.Kernel.OrganizationIdentity
 import CnLaw.Semantics.Constitutional.Organization.Authority
