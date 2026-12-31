@@ -1,0 +1,14 @@
+[
+  {
+    "law_id": "cn_08_004",
+    "article": "3",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.Scope",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.Scope.art3_scope_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "3",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.Scope",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.Scope.art3_foreign_party_liability_iff"
+  }
+]
