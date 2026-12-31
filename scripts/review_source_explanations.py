@@ -117,6 +117,21 @@ MEANING_LABELS = {
     "fr": ("Opération", "Effet", "Liaison", "Orientation", "Marqueur booléen", "Quantificateur", "Condition quantitative", "Quantité", "Quantité indéfinie", "Unité", "Effet relationnel", "Modalité normative", "Ascription", "Fondement juridique", "Déclencheur", "Rôle du participant", "Étendue de l'énumération", "Lecture d'apposition", "Contenu prédicatif", "Contrainte référentielle", "Comparaison numérique", "Rôle proportionnel", "Fraction", "Limite proportionnelle", "Seuil proportionnel", "Base du dénominateur", "Direction de mise en œuvre", "Point de vue événementiel", "Phase événementielle", "Temps événementiel relatif", "Modificateur lexical du prédicat"),
 }
 VALUE_LABELS = {
+    "succession": ("时序先后", "temporal succession", "succession temporelle"),
+    "relativeTime": ("相对时间", "relative time", "temps relatif"),
+    "conditional": ("条件", "condition", "condition"),
+    "cause": ("原因", "cause", "cause"),
+    "result": ("结果", "result", "résultat"),
+    "possibleConsequence": ("可能后果", "possible consequence", "conséquence possible"),
+    "unorderedAddition": ("补充并列", "unordered addition", "addition sans ordre"),
+    "sameEventAddition": ("同一事件补充", "same-event addition", "addition au même événement"),
+    "elaboration": ("进一步阐述", "elaboration", "élaboration"),
+    "contrast": ("转折", "contrast", "contraste"),
+    "disjunction": ("备选析取", "disjunction", "disjonction"),
+    "rejection": ("排斥备选", "rejection", "rejet"),
+    "suggestion": ("优选备选", "preferred alternative", "alternative préférée"),
+    "realManner": ("实际方式", "real manner", "manière réelle"),
+    "hypotheticalManner": ("假设方式", "hypothetical manner", "manière hypothétique"),
     "gradualChange": ("渐变", "gradual change", "changement graduel"),
     "stagedChange": ("分阶段变化", "staged change", "changement par étapes"),
     "persistentProgression": ("持续推进", "persistent progression", "progression persistante"),
@@ -219,6 +234,7 @@ def declared_binding_text(binding, language):
 
 
 ENUM_VALUES={
+    "linking": {"succession","relativeTime","conditional","cause","result","purpose","possibleConsequence","unorderedAddition","sameEventAddition","elaboration","contrast","disjunction","rejection","suggestion","realManner","hypotheticalManner"},
     "simpleEffect": {"duty","prohibition","permission","power","right","exemption","definition","penalty","effect","procedure","purpose","other"},
     "orientation": {"directed","symmetric"}, "quantifier": {"universal","existential"},
     "indefiniteCardinality": {"unspecified"}, "quantityUnit": {"calendarDay","workingDay","calendarMonth","calendarYear","completedYear","count","yuan"},

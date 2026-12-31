@@ -87,7 +87,7 @@ formalized_article preamble
       | PUNCT "，"
       | VERB .conj
         | NOUN "为维护世界和平和促进人类进步事业" .obl => model peaceProgressGoals : ObjectId := ⟨"cn.preamble.worldPeaceHumanProgressGoals"⟩
-        | CCONJ "而"
+        | CCONJ "而" => model purposeLink : Clause.Linking := .purpose
         | VERB "努力" => model striveForGoals : ObjectId := ⟨"cn.preamble.striveForWorldPeaceHumanProgress"⟩
     | PUNCT "。"
 
@@ -133,7 +133,7 @@ formalized_article preamble
       | PUNCT "，"
       | VERB .conj
         | NOUN "为维护世界和平和促进人类进步事业" .obl => model peaceProgressGoals : ObjectId := ⟨"cn.preamble.worldPeaceHumanProgressGoals"⟩
-        | CCONJ "而"
+        | CCONJ "而" => model purposeLink : Clause.Linking := .purpose
         | VERB "努力" => model striveForGoals : ObjectId := ⟨"cn.preamble.striveForWorldPeaceHumanProgress"⟩
     | PUNCT "。"
 

@@ -134,6 +134,80 @@ private def Cursor.governingPredicateProjection (c : Cursor s) : Bool :=
   [.lex .VERB,.lex .ADJ].contains g.category && !g.adjunction &&
     [none,some UD.DepRel.conj].contains g.dependency
 
+/-- The typed lexical connective and its actual immediate source scope.
+Sides are in source order, not temporal/causal order. No side is a
+formal legal norm, verified historical event, or isolated Boolean.
+For a leading subordinate/conjunct marker the entire branch is the right side. -/
+structure ClauseLinkSource (s : Selected db key) where
+  private mk ::
+  marker : Cursor s
+  scope : Cursor s
+  left : List (Cursor s)
+  right : List (Cursor s)
+  linking : Clause.Linking
+
+private def Cursor.directClauseEndpoint (c : Cursor s) : Bool :=
+  c.governingPredicateProjection ||
+    (c.node.row.grammar.category == .S && !c.node.row.grammar.adjunction &&
+      [none,some UD.DepRel.conj].contains c.node.row.grammar.dependency)
+
+private def Cursor.lexicalClauseLink (c : Cursor s) : Option Clause.Linking := do
+  guard (c.node.children.isEmpty &&
+    [PhraseStructure.Cat.lex .CCONJ,.lex .ADP,.lex .SCONJ].contains c.node.row.grammar.category)
+  let value ← c.binding
+  guard (value.identity.isNone && value.referent.isNone)
+  let .linking kind ← value.meaning | none
+  return kind
+
+/-- Read source order around one actual connective from its existing
+parent column, never searching for a same-spelling word. Prefix markers in
+a genuine conjunct or purpose adjunct use that geometric boundary,
+not an arbitrary nearby sentence or a sibling's actor. An infix purpose's
+preceding oblique is its goal description, not an assertion of achievement.
+Unsupported cross-sentence or competing local links fail closed. -/
+def Cursor.clauseLinkSource (marker : Cursor s) : Except Failure (ClauseLinkSource s) := do
+  let g := marker.node.row.grammar
+  unless marker.node.children.isEmpty && !g.adjunction do throw .wrongSource
+  let some kind := marker.lexicalClauseLink | throw .missingEvidence
+  unless [Clause.Linking.contrast,.result,.purpose,.unorderedAddition].contains kind do
+    throw .wrongSource
+  let some owner := marker.parent? | throw .invalidTree
+  unless [.S,.lex .VERB].contains owner.node.row.grammar.category do throw .wrongSource
+  let some children := owner.children | throw .invalidTree
+  unless (children.filter (fun c => c.lexicalClauseLink.isSome)).map (·.id) == [marker.id] do
+    throw .conflict
+  let earlierParts := children.takeWhile (·.id != marker.id)
+  let [actual] := (children.drop earlierParts.length).take 1 | throw .wrongSource
+  unless actual.id == marker.id do throw .wrongSource
+  let nonPunct := fun (c : Cursor s) => c.node.row.grammar.category != .lex .PUNCT
+  let left := earlierParts.filter nonPunct
+  let right := ((children.drop (earlierParts.length+1)).filter nonPunct)
+  unless right.any Cursor.directClauseEndpoint do throw .wrongSource
+  if !left.isEmpty then
+    unless g.category == .lex .CCONJ && [none,some UD.DepRel.cc].contains g.dependency do
+      throw .wrongSource
+    if kind == .purpose then
+      let [goal] := left | throw .conflict
+      unless goal.node.row.grammar.dependency == some .obl &&
+        [PhraseStructure.Cat.lex .NOUN,.lex .ADP,.lex .PROPN,.lex .PRON].contains
+          goal.node.row.grammar.category do throw .wrongSource
+    else
+      unless left.any Cursor.directClauseEndpoint do throw .wrongSource
+    return ⟨marker,owner,left,right,kind⟩
+  let relation := owner.node.row.grammar.dependency
+  if kind == .purpose then
+    unless [PhraseStructure.Cat.lex .ADP,.lex .SCONJ].contains g.category &&
+        [none,some UD.DepRel.mark].contains g.dependency && relation == some .advcl do
+      throw .wrongSource
+  else unless kind == .unorderedAddition && g.category == .lex .CCONJ &&
+    [none,some UD.DepRel.cc].contains g.dependency && relation == some .conj do throw .wrongSource
+  let some scope := owner.parent? | throw .invalidTree
+  unless [.S,.lex .VERB].contains scope.node.row.grammar.category do throw .wrongSource
+  let some siblings := scope.children | throw .invalidTree
+  let prior := (siblings.takeWhile (·.id != owner.id)).filter Cursor.directClauseEndpoint
+  unless siblings.any (·.id == owner.id) && !prior.isEmpty do throw .wrongSource
+  return ⟨marker,scope,prior,[owner],kind⟩
+
 /-- A modified adjective projection may express an actual predicate with
 its own oblique or object, unlike a lexical attributive adjective. A
 malformed prospective complement still selects the checked path and

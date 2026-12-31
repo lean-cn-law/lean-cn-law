@@ -116,7 +116,7 @@ formalized_article article111
         | NOUN "社会治安" .obj => model publicSecurity := CnLaw.Semantics.Constitution.PublicOrder.maintainPublicOrder.publicSecurity
     | PUNCT "，"
     | VERB .conj model communicationKind : NKind := .procedure
-      | CCONJ "并且"
+      | CCONJ "并且" => model additionLink : Clause.Linking := .unorderedAddition
       | ADP .adjunction .obl
         | ADP "向"
         | NOUN "人民政府" .obl => use_term ordinaryLocal.governmentTerm as government
@@ -143,6 +143,7 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«111-GrassrootsAuto
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«010-Land»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«027-PublicService»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«076-DeputyDuties»
+import CnLaw.Kernel.Syntax.Tree.Predication
 open CnLaw CnLaw.Syntax.Static CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.StateInstitution
 open CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 #guard (checkedSites [article111] article111).any fun rows => rows.length == 24 &&
@@ -175,4 +176,18 @@ private def sharedDomains111 (e : Edition) : Option Bool := do
     guard unbound.cursor.semanticPayloads.toOption.isNone
   return true
 #guard supportedEditions.all fun e => sharedDomains111 e == some true
+
+private def additive111 (e : Edition) : Option Bool := do
+  let db ← (registryFor [article111]).toOption
+  let selected ← (db.atEdition (article111.key `committeeWork) e).toOption
+  let marker ← (query selected `committeeWork.additionLink).toOption
+  let link ← marker.cursor.clauseLinkSource.toOption
+  let branch ← marker.cursor.parent?
+  let scope ← branch.parent?
+  let [actual] := link.right | none
+  return link.marker.id == marker.id && marker.cursor.spelling == "并且" &&
+    link.linking == .unorderedAddition && link.scope.id == scope.id && actual.id == branch.id &&
+    !link.left.isEmpty && link.left.all (fun c => c.node.stop ≤ branch.node.first) &&
+    branch.node.row.grammar.dependency == some .conj && marker.cursor.modality.isNone
+#guard supportedEditions.all fun e => additive111 e == some true
 CNLAW-END-TESTS -/

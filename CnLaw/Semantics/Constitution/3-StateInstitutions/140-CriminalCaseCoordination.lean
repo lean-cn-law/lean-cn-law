@@ -39,7 +39,7 @@ formalized_article article140
           | VERB "制约" => model constrain : ObjectId := ⟨"cn.action.constrain"⟩
       | PUNCT "，"
       | S .advcl
-        | ADP "以"
+        | ADP "以" => model purposeLink : Clause.Linking := .purpose
         | VERB
           | VERB "保证" => model guarantee : ObjectId := ⟨"cn.action.guarantee"⟩
           | S .xcomp
@@ -83,6 +83,15 @@ private def actualBindings : Option Bool := do
   for e in supportedEditions do
     let s0 ← (db.atEdition (article140.key `criminalCoordination) e).toOption
     let h0 ← (query s0 `criminalCoordination.cooperate).toOption
+    let marker ← (query s0 `criminalCoordination.purposeLink).toOption
+    let link ← marker.cursor.clauseLinkSource.toOption
+    let branch ← marker.cursor.parent?
+    let duties ← (query s0 `criminalCoordination.duties).toOption
+    let [purpose] := link.right | none
+    guard (link.marker.id == marker.id && marker.cursor.spelling == "以" &&
+      link.linking == .purpose && purpose.id == branch.id &&
+      link.left.map Cursor.id == [duties.id] &&
+      branch.node.row.grammar.dependency == some .advcl && marker.cursor.modality.isNone)
     let execution ← (query s0 `criminalCoordination.execute).toOption
     let owner ← execution.cursor.parent?
     let [accurate,effective,suffix,head,_] ← owner.children | none

@@ -22,7 +22,7 @@ formalized_article preamble
         | ADV "已经" .advmod => model perfect1 : Aspect.ViewpointType := .perfect
         | VERB "消灭" => model eliminateClass : ObjectId := ⟨"cn.preamble.eliminateExploitingClassAsClass"⟩
     | PUNCT "，"
-    | CCONJ "但是"
+    | CCONJ "但是" => model contrastLink : Clause.Linking := .contrast
     | S .conj
       | NOUN "阶级斗争" .nsubj => model classStruggle : ObjectId := ⟨"cn.preamble.classStruggle"⟩
       | VERB

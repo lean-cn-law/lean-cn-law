@@ -36,7 +36,7 @@ formalized_article preamble
         | VERB .conj
           | VERB "战胜" => model overcomeDifficulties : ObjectId := ⟨"cn.preamble.overcomeDifficulties"⟩
           | NOUN "许多艰难险阻" .obj => model difficulties : ObjectId := ⟨"cn.preamble.historicDifficulties"⟩
-      | CCONJ "而"
+      | CCONJ "而" => model resultLink : Clause.Linking := .result
       | VERB "取得" => model achieve : ObjectId := ⟨"cn.preamble.achieveHistoricVictoryAndResults"⟩
       | PART "的" .discourse
     | PUNCT "。"
@@ -68,7 +68,7 @@ formalized_article preamble
         | VERB .conj
           | VERB "战胜" => model overcomeDifficulties : ObjectId := ⟨"cn.preamble.overcomeDifficulties"⟩
           | NOUN "许多艰难险阻" .obj => model difficulties : ObjectId := ⟨"cn.preamble.historicDifficulties"⟩
-      | CCONJ "而"
+      | CCONJ "而" => model resultLink : Clause.Linking := .result
       | VERB "取得" => model achieve : ObjectId := ⟨"cn.preamble.achieveHistoricVictoryAndResults"⟩
       | PART "的" .discourse
     | PUNCT "。"

@@ -176,6 +176,28 @@ formalized_article fixture retained_from .enacted2020 where
         | ADP "after" .case => model two : Tense.Connective.Relation := .after
       | VERB "does" => model act : ObjectId := ⟨"act"⟩
 
+  | S linkResult source 1 "21"
+    | NOUN "A" .nsubj
+    | VERB "acts" => model act : ObjectId := ⟨"act"⟩
+    | CCONJ "therefore" => model marker : Clause.Linking := .result
+    | VERB "results" => model outcome : ObjectId := ⟨"outcome"⟩
+
+  | S linkWrong source 1 "22"
+    | NOUN "A" .nsubj
+    | NOUN "therefore" .obj => model marker : Clause.Linking := .result
+    | VERB "results" => model outcome : ObjectId := ⟨"outcome"⟩
+
+  | S linkMissing source 1 "23"
+    | CCONJ "therefore" => model marker : Clause.Linking := .result
+    | VERB "results" => model outcome : ObjectId := ⟨"outcome"⟩
+
+  | S linkCompeting source 1 "24"
+    | VERB "acts" => model act : ObjectId := ⟨"act"⟩
+    | CCONJ "therefore" => model marker : Clause.Linking := .result
+    | VERB "leads" => model intermediate : ObjectId := ⟨"intermediate"⟩
+    | CCONJ "but" => model other : Clause.Linking := .contrast
+    | VERB "results" => model outcome : ObjectId := ⟨"outcome"⟩
+
 private def checks : Option Bool := do
   let printed := [(fixture.key `first,"1","AdoesdoneB"),(fixture.key `second,"2","AwilldoesB"),
     (fixture.key `third,"3","AongoingmustdoesB"),(fixture.key `fourth,"4","ApriorgradualdoesB"),
@@ -192,7 +214,11 @@ private def checks : Option Bool := do
     (fixture.key `time17,"17","Areferenceuntil_does"),
     (fixture.key `time18,"18","Areferencesincedoes"),
     (fixture.key `clausalTime,"19","BhappensafterAdoes"),
-    (fixture.key `ambiguousTime,"20","Areferencebeforeafterdoes")]
+    (fixture.key `ambiguousTime,"20","Areferencebeforeafterdoes"),
+    (fixture.key `linkResult,"21","Aactsthereforeresults"),
+    (fixture.key `linkWrong,"22","Athereforeresults"),
+    (fixture.key `linkMissing,"23","thereforeresults"),
+    (fixture.key `linkCompeting,"24","actsthereforeleadsbutresults")]
   let pin := fun key e => do
     let (_,paragraph,text) ← printed.find? fun row => row.1 == key
     let stamp ← editionFamily.reference? e
@@ -284,6 +310,18 @@ private def checks : Option Bool := do
   let act ← (query selected `ambiguousTime.act).toOption
   let frame ← (act.cursor.predicateContentFor none).toOption
   guard frame.relativeEventTimes.toOption.isNone
+  let linked ← (db.atEdition (fixture.key `linkResult) .enacted2020).toOption
+  let marker ← (query linked `linkResult.marker).toOption
+  let act ← (query linked `linkResult.act).toOption
+  let outcome ← (query linked `linkResult.outcome).toOption
+  let link ← marker.cursor.clauseLinkSource.toOption
+  guard (link.linking == .result && link.marker.id == marker.id &&
+    link.left.getLast?.map Cursor.id == some act.id && link.right.map Cursor.id == [outcome.id] &&
+    marker.cursor.modality.isNone)
+  for name in [`linkWrong,`linkMissing,`linkCompeting] do
+    let selected ← (db.atEdition (fixture.key name) .enacted2020).toOption
+    let marker ← (query selected (name ++ `marker)).toOption
+    guard marker.cursor.clauseLinkSource.toOption.isNone
   return true
 #guard checks == some true
 

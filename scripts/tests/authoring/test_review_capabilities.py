@@ -66,6 +66,7 @@ class ReviewCapabilities(unittest.TestCase):
 
     def test_relation_direction_and_temporal_meaning_tags(self):
         actual = {
+            "linking": ("succession", "relativeTime", "conditional", "cause", "result", "purpose", "possibleConsequence", "unorderedAddition", "sameEventAddition", "elaboration", "contrast", "disjunction", "rejection", "suggestion", "realManner", "hypotheticalManner"),
             "relationDirection": ("oneWay", "mutual"),
             "viewpoint": ("imperfective", "perfective", "perfect", "prospective"),
             "phase": ("cessation", "inception", "continuation"),

@@ -830,6 +830,26 @@ private def lexicalMarkersAt (e : Edition) : Option Nat := do
 -- Local event markers and shared predicate host are read by the same
 -- generic predicate-content path. A grammatical subject is not itself a
 -- verified legal actor, and the aspect gives no event/edition date.
+private def lexicalLinksAt (e : Edition) : Option Bool := do
+  let db ← registry.toOption
+  let cases : List (Lean.Name × Lean.Name × String × Clause.Linking × String × String) := [
+    (`paragraph7.sentence1,`resultLink,"而",.result,"中国共产党","取得"),
+    (`paragraph8.sentence1,`contrastLink,"但是",.contrast,"在我国","阶级斗争还将在一定范围内长期存在"),
+    (`paragraph12.sentence3,`purposeLink,"而",.purpose,"为维护世界和平和促进人类进步事业","努力")]
+  for (owner,name,word,kind,first,last) in cases do
+    let selected ← (db.atEdition (bodyKey owner) e).toOption
+    let marker ← (query selected (owner ++ name)).toOption
+    let link ← marker.cursor.clauseLinkSource.toOption
+    let parent ← marker.cursor.parent?
+    guard (link.marker.id == marker.id && marker.cursor.spelling == word && link.scope.id == parent.id &&
+      link.linking == kind && link.left.head?.map Cursor.spelling == some first &&
+      link.right.head?.map Cursor.spelling == some last &&
+      link.left.all (fun c => c.node.stop ≤ marker.cursor.node.first) &&
+      link.right.all (fun c => marker.cursor.node.stop ≤ c.node.first) &&
+      marker.cursor.modality.isNone)
+  return true
+#guard supportedEditions.all fun e => lexicalLinksAt e == some true
+
 private def eventGeometryAt (e : Edition) : Option Bool := do
   let db ← registry.toOption
   let ethnic := `paragraph11.sentence2
