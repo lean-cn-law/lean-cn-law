@@ -654,7 +654,14 @@ class WorkflowTests(unittest.TestCase):
             "scripts/tests/test_workflow_normverify_scale.py",
         ))
         for lane, job in (("core", core), ("national", national)):
-            self.assertNotIn("needs:", job)
+            if lane == "core":
+                # Optional qualification artifacts may speed the ordinary job;
+                # skipped/failed optional dependencies cannot suppress it.
+                self.assertEqual(re.findall(r"(?m)^    needs: (.+)$", job),
+                                 ["[partition_producer, partition_left, partition_right]"])
+                self.assertIn("if: ${{ always() && !cancelled() && !(", job)
+            else:
+                self.assertNotIn("needs:", job)
             self.assertIn("fetch-depth: 2", job)
             self.assertLess(job.index('python3 -I "$RUNNER_TEMP/ci_scope.py"'),
                             job.index("python3 scripts/"))

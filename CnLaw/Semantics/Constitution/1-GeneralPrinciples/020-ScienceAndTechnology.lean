@@ -93,6 +93,7 @@ formalized_article article20
 end CnLaw.Semantics.Constitution.ScienceAndTechnology
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«020-ScienceAndTechnology»
 import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
@@ -104,7 +105,30 @@ open CnLaw.Semantics.Constitution.Tests.Sources
 namespace CheckSelected20
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
 open Tests.InstitutionEvidence ScienceAndTechnology
-private def registry20 := (HistoricalCorpus.registryFor [GeneralPrinciple.article1,EthnicRelations.article4,ScienceAndTechnology.article20]).toOption
+private def inputs20 := [Preamble.Paragraph05.preamble,
+  GeneralPrinciple.article1,EthnicRelations.article4,ScienceAndTechnology.article20]
+private def registry20 := (HistoricalCorpus.registryFor inputs20).toOption
+
+-- The state actor is a citation to Article 4's alias of Article 1's
+-- reference, whose first identity is declared in the Preamble.
+#guard HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
+  let db ← registry20
+  let s ← (db.atEdition (article20.key `scienceAndTechnology) e).toOption
+  let actor ← loc s `scienceAndTechnology.state
+  let [.exported written] := actor.node.row.grammar.references | none
+  let intermediate ← (actor.resolve written).toOption
+  guard (intermediate.targetKey == EthnicRelations.article4.key `protectionAndRelations)
+  let nature ← (db.atEdition (GeneralPrinciple.article1.key `stateNature) e).toOption
+  let subject ← loc nature `stateNature.subject
+  let [.exported sourceName] := subject.node.row.grammar.references | none
+  let first ← (subject.resolve sourceName).toOption
+  guard (first.targetKey == Preamble.Paragraph05.preamble.key `paragraph5.sentence1 &&
+    first.target.edition == e && intermediate.target.edition == e &&
+    idAt actor == some ⟨"cn-prc"⟩ && idAt intermediate.origin == idAt subject &&
+    idAt subject == idAt first.origin)
+  let missing ← (HistoricalCorpus.registryFor inputs20.tail).toOption
+  let selected ← (missing.atEdition (article20.key `scienceAndTechnology) e).toOption
+  return idAt (← loc selected `scienceAndTechnology.state) == none).getD false
 private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article20] article20).getD []
 #guard sentences.length == 6
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
