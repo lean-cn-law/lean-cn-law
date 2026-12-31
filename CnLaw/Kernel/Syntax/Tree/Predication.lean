@@ -201,6 +201,11 @@ private structure PredicatePathResult (s : Selected db key) where
 object overrides an inherited one. An attachment or subordinate event
 cannot borrow its host's participants. Multiple modal scopes require
 a separate interpretation and are not silently collapsed. -/
+private def eventBoundaryMeaning : SourceAtomicMeaning → Option PredicativeNominalContent
+  | .predicativeContent .beforeEvent => some .beforeEvent
+  | .predicativeContent .untilEvent => some .untilEvent
+  | _ => none
+
 private def predicatePath (verb : Cursor s)
     (boundary : Option (Cursor s) := none) (retainObliques : Bool := false)
     (attachment : Option (AttachmentChoice s) := none) (allowSubjectless : Bool := false) :
@@ -305,7 +310,9 @@ private def predicatePath (verb : Cursor s)
       let hasAspect := !((Cursor.roleMeaningsIn [part] .aux SourceAtomicMeaning.isAspect) ++
         (Cursor.roleMeaningsIn [part] .advmod SourceAtomicMeaning.isAspect)).isEmpty
       let temporalClause := label.adjunction && label.dependency == some .advcl &&
-        !((Cursor.roleMeaningsIn (part.children.getD []) .mark SourceAtomicMeaning.isEventTimeRelation).isEmpty)
+        (((part.node.row.value.getD []).any fun value =>
+          (value.meaning.bind eventBoundaryMeaning).isSome) ||
+          !(Cursor.roleMeaningsIn (part.children.getD []) .mark SourceAtomicMeaning.isEventTimeRelation).isEmpty)
       if hasAspect || temporalClause then
         -- An actual shared prefix belongs to the coordinated projection as a
         -- whole, not independently to every member. Keep the original host.
@@ -1224,6 +1231,63 @@ def Cursor.adverbialPredications (clause : Cursor s) : Except Failure (List (Emb
       ((g.dependency == some .advcl && [PhraseStructure.Cat.S,.lex .VERB].contains g.category) ||
        (g.dependency == some .advmod && g.category == .lex .VERB)) do throw .wrongSource
   (← embeddedMembers clause).mapM (embeddedAt clause)
+
+/-- A typed before/until boundary and the exact embedded source situation.
+This is structural temporal content, not a factual event, clock value, or
+a finding that a legal power continues. -/
+structure EventBoundary (s : Selected db key) where
+  private mk ::
+  scope : Cursor s
+  marker : Cursor s
+  delimiters : List (Cursor s)
+  reference : Cursor s
+  content : PredicativeNominalContent
+  predicates : List (EmbeddedPredication s)
+
+/-- These projections are taken only from the actual predicatePath role nodes.
+A finite boundary is typed on the clause; a verbal adpositional boundary is
+typed on its actual case marker and uses the existing adposition reader.
+Neither a lexical spelling nor a neighboring predicate supplies an actor. -/
+def PredicateContent.eventBoundaries (frame : PredicateContent s) :
+    Except Failure (List (EventBoundary s)) := do
+  let mut result : List (EventBoundary s) := []
+  for scope in frame.roleNodes do
+    let grammar := scope.node.row.grammar
+    if grammar.adjunction && grammar.dependency == some .advcl &&
+        [PhraseStructure.Cat.S,.lex .VERB].contains grammar.category then
+      let values := (scope.node.row.value.getD []).filterMap fun value =>
+        value.meaning.bind eventBoundaryMeaning
+      if values.isEmpty then continue
+      let content ← scope.semanticMeaning eventBoundaryMeaning
+      let some parts := scope.children | throw .invalidTree
+      let markers := parts.filter (·.node.row.grammar.dependency == some .mark)
+      unless !markers.isEmpty && markers.all (fun marker =>
+        marker.node.children.isEmpty && !marker.node.row.grammar.adjunction &&
+        [.lex .ADP,.lex .PART,.lex .SCONJ].contains marker.node.row.grammar.category) &&
+        (Cursor.roleMeaningsIn parts .mark SourceAtomicMeaning.isEventTimeRelation).isEmpty do
+        throw .wrongSource
+      let predicates ← scope.adverbialPredications
+      unless !predicates.isEmpty do throw .missingField
+      result := result ++ [⟨scope,scope,markers,scope,content,predicates⟩]
+    else if grammar.adjunction && grammar.dependency == some .advmod &&
+        grammar.category == .lex .ADP then
+      let some parts := scope.children | throw .invalidTree
+      let markers := Cursor.roleMeaningsIn parts .case (fun value => (eventBoundaryMeaning value).isSome)
+      if markers.isEmpty then continue
+      let [(marker,_)] := markers | throw .conflict
+      let content ← marker.semanticMeaning eventBoundaryMeaning
+      let some (head,body) := scope.adposition .xcomp | throw .wrongSource
+      unless marker.node.children.isEmpty && !marker.node.row.grammar.adjunction &&
+        marker.node.row.grammar.category == .lex .ADP &&
+        parts.map (·.id) == [head.id,body.id,marker.id] do throw .wrongSource
+      let predicates ← if body.node.children.isEmpty then do
+          unless body.predicativeLeaf do throw .wrongSource
+          pure [⟨body,body,none,none,[],[]⟩]
+        else (← embeddedMembers body).mapM (embeddedAt body)
+      unless !predicates.isEmpty do throw .missingField
+      result := result ++ [⟨scope,marker,[head,marker],body,content,predicates⟩]
+  unless (result.map (·.scope.id)).Nodup do throw .conflict
+  return result
 
 /-- A marked condition is one use of the shared actual adverbial geometry. -/
 def Cursor.conditionalPredications (clause : Cursor s) : Except Failure (List (EmbeddedPredication s)) := do

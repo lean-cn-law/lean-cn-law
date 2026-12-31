@@ -28,7 +28,7 @@ formalized_article article83
       | NOUN "职权" .obj =>
           model powers : ObjectId := ⟨"cn.constitution.art83.powers"⟩ =>
             { explanation := "指当前职务的权能。" }
-      | S .advcl model endpoint : PredicativeNominalContent := .untilEvent
+      | S .adjunction .advcl model endpoint : PredicativeNominalContent := .untilEvent
         | ADP "到" .mark, { explanation := "引入实际终点。" }
         | NOUN .nsubj
           | VERB .adjunction .acl
@@ -100,14 +100,20 @@ private def transfer (e : Edition) :
   let subject ← (← loc s `continuance).role .nsubj
   let offices ← (pieces subject).mapM idAt
   let frame ← loc s `continuance.continuanceFrame
-  let endpoint ← frame.role .advcl
-  let next ← endpoint.role .nsubj
+  let exercise ← loc s `continuance.exercise
+  let content ← (exercise.predicateContentFor none).toOption
+  let [boundary] ← content.eventBoundaries.toOption | none
+  let [successorEvent] := boundary.predicates | none
+  let endpoint := boundary.scope
+  let next ← successorEvent.subject
   let relative ← next.role .acl
   let chosen ← loc s `continuance.elected
   let electorate ← (← chosen.parent?).role .nsubj
   let inauguration ← loc s `continuance.inaugurate
   guard (endpoint.id == (← loc s `continuance.endpoint).id &&
-    (← endpoint.binding).meaning == some (.predicativeContent .untilEvent) &&
+    boundary.marker.id == endpoint.id && boundary.reference.id == endpoint.id &&
+    boundary.content == .untilEvent && boundary.delimiters.length == 2 &&
+    successorEvent.predicate.id == inauguration.id && successorEvent.object.isNone &&
     (← inauguration.parent?).id == endpoint.id &&
     relative.node.row.grammar.distribution == .distributive && relative.node.row.grammar.adjunction && relative.node.start <= electorate.node.start &&
     chosen.id < relative.id && offices.eraseDups == offices &&
@@ -146,6 +152,18 @@ private def continuity83 (edition : Edition) (office outgoing transition : Objec
   evaluate 1 [other] .undetermined == .undetermined &&
   continuity83 .amended2018 ⟨"cn.office.premier"⟩ oldHolder session 1 holding [chosen] .established elected entered == .negated &&
   continuity83 .amended2018 ⟨"cn.office.vicePresident"⟩ oldHolder ⟨"wrong.transition"⟩ 1 holding [chosen] .undetermined elected entered == .undetermined
+
+-- Missing actual attachment cannot supply an until-event boundary.
+#guard (do
+  let db ← registry
+  let selected ← (db.atEdition (article83.key `continuance) .amended2018).toOption
+  let endpoint ← loc selected `continuance.endpoint
+  changedLabel endpoint (fun label => {label with adjunction := false})
+    (fun altered => do
+      let exercise ← loc altered `continuance.exercise
+      let frame ← (exercise.predicateContentFor none).toOption
+      let [boundary] ← frame.eventBoundaries.toOption | none
+      return boundary.content == .untilEvent)) == some true
 
 end DelegationTest83
 CNLAW-END-TESTS -/

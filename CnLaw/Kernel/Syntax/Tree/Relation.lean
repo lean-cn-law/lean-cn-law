@@ -471,18 +471,35 @@ structure DuringEvent (s : Selected db key) where
   period : Cursor s
   content : EmbeddedPredication s
 
+/-- Both a direct temporal nominal and an adpositional temporal nominal
+use the same actual attached relative-clause reader. The returned content
+retains its own predicate, participants and modifiers. -/
+private def duringEventContent [DecidableEq E] (phrase period : Cursor s) :
+    Except Failure (DuringEvent s) := do
+  let head ← period.nominalHead
+  unless head.binding.bind (·.meaning) == some (.predicativeContent .duringEvent) do throw .wrongSource
+  let some clause ← period.nominalModifier .acl | throw .missingField
+  let [frame] ← clause.relativePredications | throw .conflict
+  return ⟨phrase,head,frame⟩
+
+/-- Direct temporal nominal adjunct; unlike the narrower legacy ADP reader,
+a governed group may have actual independent qualifiers. -/
+def Cursor.duringNominalEvent [DecidableEq E] (phrase : Cursor s) :
+    Except Failure (DuringEvent s) := do
+  let grammar := phrase.node.row.grammar
+  unless grammar.category == .lex .NOUN && grammar.adjunction &&
+      grammar.dependency == some .advmod do throw .wrongSource
+  duringEventContent phrase phrase
+
 def Cursor.duringEvent [DecidableEq E] (phrase : Cursor s) :
     Except Failure (DuringEvent s) := do
   let grammar := phrase.node.row.grammar
   unless grammar.category == .lex .ADP && grammar.adjunction &&
       [some UD.DepRel.advmod,some .obl].contains grammar.dependency do throw .wrongSource
   let some (_,period) := phrase.adposition .obl | throw .wrongSource
-  let head ← period.nominalHead
-  unless head.binding.bind (·.meaning) == some (.predicativeContent .duringEvent) do throw .wrongSource
-  let some clause ← period.nominalModifier .acl | throw .missingField
-  let [frame] ← clause.relativePredications | throw .conflict
-  unless frame.modifiers.isEmpty && frame.obliques.isEmpty do throw .wrongSource
-  return ⟨phrase,head,frame⟩
+  let actual ← duringEventContent phrase period
+  unless actual.content.modifiers.isEmpty && actual.content.obliques.isEmpty do throw .wrongSource
+  return actual
 
 private def eventScope [DecidableEq E] (phrase : Cursor s) : Except Failure (EventScope s) := do
   unless phrase.node.row.grammar.dependency == some .advmod do throw .wrongSource

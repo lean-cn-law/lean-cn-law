@@ -89,7 +89,7 @@ formalized_article article84
       | VERB .conj
         | ADP .adjunction .advmod
           | ADP "在", { explanation := "引出实际时间范围。" }
-          | VERB "补选" => model pendingElection := jointVacancy.byElection =>
+          | VERB "补选" .xcomp => model pendingElection := jointVacancy.byElection =>
               { explanation := "回指本次两职补选；实际是否已经补选仍另行取证。" }
           | ADP "以前" .case => model pending : PredicativeNominalContent := .beforeEvent =>
               { explanation := "后置时间界标，仅限本次补选以前。" }
@@ -156,10 +156,14 @@ private def event : ObjectId := ⟨"joint-case"⟩
 private def vacancy {db : Registry Edition} {k : ProvisionId} (s : Selected db k)
     (root : Lean.Name) : Option (List ObjectId) := do
   let period ← (← loc s root).role .advmod
-  let eventClause ← period.role .acl
-  let offices ← (pieces (← eventClause.role .nsubj)).mapM idAt
+  let actual ← period.duringNominalEvent.toOption
+  let eventClause := actual.content.clause
+  let subject ← actual.content.subject
+  let selected ← subject.nominalSelections.toOption
+  let offices ← selected.mapM (fun member => idAt member.head)
   let predicate ← loc s (root ++ `vacancy)
-  guard ((← (← period.nominalHead.toOption).binding).meaning == some (.predicativeContent .duringEvent) &&
+  guard (actual.scope.id == period.id && actual.content.predicate.id == predicate.id &&
+    actual.content.object.isNone && actual.content.obliques.isEmpty &&
     (← predicate.parent?).id == eventClause.id && idAt predicate == some ⟨"cn.constitution.art84.vacancy"⟩ &&
     offices.eraseDups == offices)
   if offices.length > 1 then
@@ -189,10 +193,14 @@ private def vacancyCases (e : Edition) : Option (Bool × Bool) := do
   let agent ← loc both `jointVacancy.act
   let chamber ← agentOf agent
   let acting ← agent.parent?
-  let [before] := (← acting.children).filter (fun child => child.node.row.grammar.adjunction &&
-    child.node.row.grammar.dependency == some .advmod) | none
-  let [_,pending,marker] ← before.children | none
-  let some (.predicativeContent mode) := (← marker.binding).meaning | none
+  let frame ← (agent.predicateContentFor none).toOption
+  let [boundary] ← frame.eventBoundaries.toOption | none
+  let [referenceEvent] := boundary.predicates | none
+  let pending := referenceEvent.predicate
+  let marker := boundary.marker
+  let mode := boundary.content
+  guard (boundary.reference.id == pending.id && referenceEvent.subject.isNone &&
+    referenceEvent.object.isNone && (← boundary.scope.parent?).id == acting.id)
   let act ← idAt byElection
   guard (mode == .beforeEvent && marker.node.row.grammar.dependency == some .case &&
     idAt pending == some act && idAt elect == some act &&
@@ -242,6 +250,18 @@ private def vacancyCases (e : Edition) : Option (Bool × Bool) := do
 private def reports := HistoricalCorpus.supportedEditions.map vacancyCases
 #guard reports.all fun report => report.any Prod.fst
 #guard reports.all fun report => report.any Prod.snd
+
+-- An unmarked lexical event is not a recognized before-event complement.
+#guard (do
+  let db ← registry
+  let selected ← (db.atEdition (article84.key `jointVacancy) .amended2018).toOption
+  let pending ← loc selected `jointVacancy.pendingElection
+  changedLabel pending (fun label => {label with dependency := some .obj})
+    (fun altered => do
+      let act ← loc altered `jointVacancy.act
+      let frame ← (act.predicateContentFor none).toOption
+      let [boundary] ← frame.eventBoundaries.toOption | none
+      return boundary.content == .beforeEvent)) == some true
 
 end DelegationTest84
 CNLAW-END-TESTS -/
