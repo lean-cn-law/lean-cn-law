@@ -77,6 +77,7 @@ end CnLaw.Semantics.Constitution.CourtEstablishmentTenure
 
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Kernel.Syntax.Tree.Quantity
+import CnLaw.Kernel.Temporal.Edition.Prepared.Application
 import CnLaw.Semantics.Constitution.Tests.Semantics.TenureEvidence
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus»
@@ -133,7 +134,7 @@ private def actualBindings : Option Bool := do
 -- count; no implied local office limit and no same-date tenure requirement.
 private def tenureControl : Option Bool := do
   let db ← (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.registryFor [article1,article2,article3,CongressStatus.article57,
-    CongressTerm.article60,CongressPowers.article62,StateCouncilTerm.article87,LocalPersonnel.article101,
+    CongressTerm.article60,StateInstitution.article62,StateCouncilTerm.article87,LocalPersonnel.article101,
     SupervisoryIdentity.article123,SupervisoryOrganization.article124,article129]).toOption
   let office : ObjectId := ⟨"cn.office.courtPresident"⟩
   let institution : ObjectId := ⟨"cn-spc"⟩
@@ -187,7 +188,10 @@ private def tenureControl : Option Bool := do
         historical.record.site != cross.record.site && selected.record.site != historical.record.site &&
         articlePreparedWindows.referenceInForceAt historical.ref 20040314 &&
         !articlePreparedWindows.referenceInForceAt historical.ref 20180311 &&
-        articlePreparedWindows.referenceInForceAt selected.ref 20180311)
+        articlePreparedWindows.referenceInForceAt selected.ref 20180311 &&
+        historical.active ((articlePreparedWindows.windowIndex article129.domain.editions).selectionAtLegalDay 20040314) &&
+        !historical.active ((articlePreparedWindows.windowIndex article129.domain.editions).selectionAtLegalDay 20180311) &&
+        selected.active ((articlePreparedWindows.windowIndex article129.domain.editions).selectionAtLegalDay 20180311))
       let historicalExceed ← (query historical `courtTenure.exceed).toOption
       let historicalBound ← (← historicalExceed.cursor.parent?).memberBound.toOption
       let oldKey ← historicalBound.demandFor office owner "same.case"
