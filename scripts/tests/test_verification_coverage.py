@@ -1374,6 +1374,47 @@ class IncrementalConformanceSelectionTests(unittest.TestCase):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content, encoding="utf-8", newline="\n")
 
+    def test_inventory_resource_guard_keeps_actual_targets_and_failure(self) -> None:
+        from unittest.mock import patch
+        from verification import ci_build_resources as resources
+
+        check = check_semantics_conformance
+        targets = ["A", "B"]
+        support = ["CnLawNormVerify.Conformance"]
+        with (
+            patch.object(check.sys, "platform", "linux"),
+            patch.dict(os.environ, CNLAW_INVENTORY_BUILD_GUARD="1"),
+            patch.object(resources, "wait_admission"),
+            patch.object(resources, "run_command") as command,
+        ):
+            command.return_value = 0
+            check.build_inventory_targets(targets, extra=support)
+            command.assert_called_once_with(["lake", "build", *support, *targets], check.ROOT,
+                threads=2, allow_stale=False, label="inventory-build")
+            command.reset_mock()
+            # Only actual observed resource stop permits smaller ordinary
+            # recovery. A validated stock target can remain unchanged.
+            command.side_effect = [resources.ResourceStop("hard-memory", {}), 0, 3, 0]
+            check.build_inventory_targets(targets, extra=support)
+            self.assertEqual([c.args[0] for c in command.call_args_list], [
+                ["lake", "build", *support, *targets],
+                ["lake", "--no-build", "--no-cache", "--rehash", "build", *support, "A"],
+                ["lake", "--no-build", "--no-cache", "--rehash", "build", *support, "B"],
+                ["lake", "build", *support, "B"],
+            ])
+            self.assertEqual([c.kwargs["threads"] for c in command.call_args_list], [2, 1, 1, 1])
+            command.reset_mock()
+            command.side_effect = RuntimeError("actual ordinary Lean error")
+            with self.assertRaisesRegex(RuntimeError, "actual ordinary Lean error"):
+                check.build_inventory_targets(targets, extra=support)
+            command.assert_called_once()
+            command.reset_mock()
+            command.side_effect = [resources.ResourceStop("hard-memory", {}),
+                3, resources.ResourceStop("hard-memory", {})]
+            with self.assertRaisesRegex(RuntimeError, "single ordinary target exceeds memory budget"):
+                check.build_inventory_targets(["A"], extra=support)
+            self.assertEqual(command.call_count, 3)
+
     def test_inventory_budget_is_local_and_preserves_structural_imports(self) -> None:
         from unittest.mock import patch
 

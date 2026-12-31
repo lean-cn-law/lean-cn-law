@@ -79,6 +79,8 @@ jobs:
             lake-${{ runner.os }}-v2-
 
       - name: Inventory existing Semantics migration debt (advisory)
+        env:
+          CNLAW_INVENTORY_BUILD_GUARD: "1"
         shell: bash
         run: |
           report="$RUNNER_TEMP/semantics-inventory.txt"

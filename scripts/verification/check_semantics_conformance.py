@@ -1051,6 +1051,32 @@ def module_build_batches(imports, platform=None):
     return batches
 
 
+def build_inventory_targets(imports: list[str], *, extra: list[str] | None = None) -> None:
+    """Build the original default Lake targets, with the shared CI resource guard."""
+    extra = extra or []
+    if sys.platform != "linux" or os.environ.get("CNLAW_INVENTORY_BUILD_GUARD") != "1":
+        for batch in module_build_batches(imports):
+            subprocess.run(["lake", "build", *extra, *batch], cwd=ROOT, check=True)
+        return
+    import time
+    from verification.ci_build_resources import run_command, recover_batch, wait_admission
+    deadline = time.monotonic() + 40 * 60
+    threads = 2
+
+    def execute(row, cap, stock):
+        # These are original default module targets, not a substitute :olean
+        # facet. Only an actual resource interruption permits stock rehash
+        # and an ordinary retry, with the same target identities.
+        command = (["lake", "--no-build", "--no-cache", "--rehash", "build", *extra, *row]
+                   if stock else ["lake", "build", *extra, *row])
+        return run_command(command, ROOT, threads=cap, allow_stale=stock,
+                           label="inventory-stock" if stock else "inventory-build")
+
+    for batch in module_build_batches(imports):
+        wait_admission()
+        threads = recover_batch(batch, threads, execute, deadline=deadline)
+
+
 def filter_new_reverse_dep_errors(head_errors: list[str], baseline_errors: list[str]) -> list[str]:
     """Return error lines newly introduced in untouched reverse-dependent modules vs baseline."""
     remaining = Counter(baseline_errors)
@@ -1238,7 +1264,10 @@ def main(argv: list[str] | None = None):
     # checks keep their original independent assertion build.
     test_modules = [m for m in modules if is_semantics_test(ROOT / source_path_for_module(m), ROOT)]
     if test_modules:
-        if not args.inventory or len(test_modules) == len(modules):
+        if args.inventory and len(test_modules) == len(modules):
+            build_inventory_targets(test_modules)
+            print(f"Verified Lean assertions in {len(test_modules)} Semantics test module(s).", flush=True)
+        elif not args.inventory:
             for batch in module_build_batches(test_modules):
                 subprocess.run(["lake", "build", *batch], cwd=ROOT, check=True)
             print(f"Verified Lean assertions in {len(test_modules)} Semantics test module(s).", flush=True)
@@ -1270,9 +1299,7 @@ def main(argv: list[str] | None = None):
             b_imports = sorted(set(batch_mods) | owners | organization_owners | set(s_imports))
             all_build_targets.update(b_imports)
             batch_plans.append((batch_mods, b_imports, s_values, s_prelude, s_complete))
-        for build_batch in module_build_batches(sorted(all_build_targets)):
-            subprocess.run(["lake", "build", "CnLawNormVerify.Conformance", *build_batch],
-                           cwd=ROOT, check=True)
+        build_inventory_targets(sorted(all_build_targets), extra=["CnLawNormVerify.Conformance"])
         if test_modules:
             print(f"Verified Lean assertions in {len(test_modules)} Semantics test module(s).", flush=True)
         total_errors = 0
