@@ -1,5 +1,6 @@
 """Actual local Git object/strategy checks; never contact the public network."""
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -57,11 +58,33 @@ class ProtectedBase(unittest.TestCase):
 
     def test_both_workflow_lanes_prepare_pin_before_workers(self):
         workflow = (Path(__file__).resolve().parents[3] / ".github/workflows/ci.yml").read_text(encoding="utf8")
-        for lane, body in zip(("core", "national"), workflow.split("  verify-national:", 1)):
-            self.assertEqual(body.count("scripts/legacy_import_baseline.py --prepare-ci"), 1)
-            self.assertLess(body.index("scripts/legacy_import_baseline.py --prepare-ci"),
-                            body.index(f"run_ci_workers.py {lane} "))
-            self.assertIn("github.event.pull_request.base.sha", body)
+        # The ordinary gates and every exact-SHA National qualification job
+        # independently establish the protected base in their own checkout.
+        jobs = dict(re.findall(r"^  ([\w-]+):\n(.*?)(?=^  [\w-]+:\n|\Z)",
+                               workflow.split("\njobs:\n", 1)[1], re.M | re.S))
+        ordinary = {"verify": "run_ci_workers.py core ",
+                    "verify-national": "run_ci_workers.py national "}
+        experimental = {f"national_trial_{name}": f"national_trial.py {command} "
+                        for name, command in (("seed", "seed"), ("primary", "primary"),
+                                              ("workers", "worker"), ("aggregate", "aggregate"))}
+        prepare = "scripts/legacy_import_baseline.py --prepare-ci"
+        self.assertEqual({name for name, body in jobs.items() if prepare in body},
+                         ordinary.keys() | experimental.keys())
+        for name, command in (ordinary | experimental).items():
+            with self.subTest(job=name):
+                body = jobs[name]
+                self.assertEqual(body.count(prepare), 1)
+                self.assertLess(body.index(prepare), body.index(command))
+                if name in ordinary:
+                    for field in ("sha", "repo.full_name", "ref"):
+                        self.assertIn(f"github.event.pull_request.base.{field}", body)
+                    self.assertLess(body.index("github.event.pull_request.base.sha"),
+                                    body.index(prepare))
+                else:
+                    self.assertIn("github.event_name == 'workflow_dispatch'", body)
+                    self.assertIn("inputs.national_matrix_ab_sha", body)
+                    self.assertLess(body.index('test "$(git rev-parse HEAD)" = "$GITHUB_SHA"'),
+                                    body.index(prepare))
 
     def test_pr_exact_event_base(self):
         repo = self.clone("merge")
