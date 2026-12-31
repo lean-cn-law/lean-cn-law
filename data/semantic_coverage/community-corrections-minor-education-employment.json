@@ -1,0 +1,26 @@
+[
+  {
+    "law_id": "cn_04_072",
+    "article": "55",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.MinorEducationEmployment",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.MinorEducationEmployment.art55_compulsory_education_institution_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "55",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.MinorEducationEmployment",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.MinorEducationEmployment.art55_guardian_compulsory_education_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "55",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.MinorEducationEmployment",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.MinorEducationEmployment.art55_employment_support_sixteen_plus_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "55",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.MinorEducationEmployment",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.MinorEducationEmployment.art55_sixteen_age_threshold_iff"
+  }
+]
