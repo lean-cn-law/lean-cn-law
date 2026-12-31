@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_04_025",
+    "article": "104",
+    "module": "CnLaw.Semantics.Administrative.Sports.SportsItemManagement",
+    "theorem": "CnLaw.Semantics.Administrative.Sports.SportsItemManagement.art104_sports_item_management_iff"
+  }
+]
