@@ -47,23 +47,29 @@ def CopularLayout.fromChildren {α : Type u} (category : α → Option PhraseStr
   let [copula] := parts.filter (fun c => dependency c == some .cop) | throw .missingField
   unless terminal copula && !adjunct copula && category copula == some (.lex .AUX) do
     throw .wrongSource
-  let candidates := parts.filterMap fun c => do
-    guard ((dependency c).isNone && !adjunct c)
-    let kind ← copularComplementKind (category c)
-    guard ((extended || kind == .nominal) && (kind != .clausal || !terminal c))
-    return (c,kind)
-  let [(complement,kind)] := candidates | throw .wrongSource
-  let modifiers := parts.filter fun c => !(same c complement || same c copula ||
-    subject.any (same c) || category c == some (.lex .PUNCT))
+  let candidates : List (α × CopularComplementKind) := parts.filterMap fun (c : α) =>
+    if (dependency c).isNone && !adjunct c then
+      match copularComplementKind (category c) with
+      | some kind =>
+        if (extended || kind == CopularComplementKind.nominal) &&
+            (kind != CopularComplementKind.clausal || !terminal c) then some (c,kind) else none
+      | none => none
+    else none
+  let [candidate] := candidates | throw CopularLayoutFailure.wrongSource
+  let complement : α := candidate.1
+  let kind : CopularComplementKind := candidate.2
+  let modifiers : List α := parts.filter fun (c : α) => !(same c complement || same c copula ||
+    subject.any (same c) || category c == some (PhraseStructure.Cat.lex UD.UPOS.PUNCT))
   -- Only an actual, locally marked modifier can stay outside the unique
   -- complement. A clause-final discourse particle must actually follow it.
-  let after := (parts.dropWhile fun c => !same c complement).drop 1
-  unless modifiers.all (fun c => extended && (
-      (dependency c == some .advmod && category c == some (.lex .ADV)) ||
-      (kind != .clausal && dependency c == some .obl &&
-        [some (.lex .ADP),some (.lex .NOUN),some (.lex .PROPN),some (.lex .PRON)].contains (category c)) ||
-      (dependency c == some .discourse && category c == some (.lex .PART) &&
-        terminal c && !adjunct c && after.any (same c)))) do throw .wrongSource
+  let after : List α := (parts.dropWhile fun c => !same c complement).drop 1
+  unless modifiers.all (fun (c : α) => extended && (
+      (dependency c == some UD.DepRel.advmod && category c == some (PhraseStructure.Cat.lex UD.UPOS.ADV)) ||
+      (kind != CopularComplementKind.clausal && dependency c == some UD.DepRel.obl &&
+        ([some (PhraseStructure.Cat.lex UD.UPOS.ADP),some (PhraseStructure.Cat.lex UD.UPOS.NOUN),
+          some (PhraseStructure.Cat.lex UD.UPOS.PROPN),some (PhraseStructure.Cat.lex UD.UPOS.PRON)] : List (Option PhraseStructure.Cat)).contains (category c)) ||
+      (dependency c == some UD.DepRel.discourse && category c == some (PhraseStructure.Cat.lex UD.UPOS.PART) &&
+        terminal c && !adjunct c && after.any (same c)))) do throw CopularLayoutFailure.wrongSource
   return ⟨subject,copula,complement,kind,modifiers⟩
 
 end CnLaw.Syntax
