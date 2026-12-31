@@ -24,7 +24,9 @@ class RegisteredQualificationTests(unittest.TestCase):
             registry.write_text('{"standalone": []}', encoding="utf-8")
             subprocess.run(["git", "init", "-q"], cwd=root, check=True)
             subprocess.run(["git", "add", "--", "CnLaw", "scripts"], cwd=root, check=True)
-            selected = runner.select_audits("other-proof,source-proof", root=root)
+            with patch.object(runner, "registered_groups", wraps=runner.registered_groups) as groups:
+                selected = runner.select_audits("other-proof,source-proof", root=root)
+                groups.assert_called_once_with(root)
             self.assertEqual([a.file for a in selected], list(reversed(paths)))
             for bad in ("", "source-proof,", "source-proof,source-proof", "--help",
                         "source-proof;echo bad", "../source-proof", "unknown"):

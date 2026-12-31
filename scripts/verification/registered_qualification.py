@@ -13,7 +13,7 @@ from lean_module_path import module_name_for_path, source_path_for_module
 from verification.embedded_article_tests import discover_embedded_suite
 from verification.check_architecture_imports import module_roles
 from sync_registry import is_semantics_test
-from verification.run_registered_audits import Audit, external_commands, law_test_audit, registered_audits, run_audits, run_external_commands
+from verification.run_registered_audits import Audit, external_commands, law_test_audit, registered_groups, run_audits, run_external_commands
 
 
 def select_audits(value: str, *, sources: str = "", allow_external: bool = False, root: Path = ROOT) -> list[Audit]:
@@ -31,12 +31,15 @@ def select_audits(value: str, *, sources: str = "", allow_external: bool = False
     selected = []
     seen = set()
     has_external = False
+    groups = None
     for tag in tags:
         commands = external_commands(tag, root=root)
         if commands and not allow_external:
             raise ValueError(f"external audit not supported by Lean-only qualification: {tag}")
         has_external |= bool(commands)
-        audits = registered_audits(tag, root=root)
+        if groups is None:
+            groups = registered_groups(root)
+        audits = groups.get(tag, [])
         # The ordinary registry runner also accepts a registered external-only
         # tag. In reviewed manual mode this requires explicit external opt-in,
         # and selected_external_commands still authenticates every target.
@@ -60,9 +63,11 @@ def select_audits(value: str, *, sources: str = "", allow_external: bool = False
                 source.resolve() != source or path in seen or not source.is_file()):
             raise ValueError(f"invalid selected embedded article or registered module: {path}")
         if is_semantics_test(source, root):
+            if groups is None:
+                groups = registered_groups(root)
             audit = law_test_audit(source, root)
             if (audit is None or audit.tag is None or external_commands(audit.tag, root=root)
-                    or registered_audits(audit.tag, root=root).count(audit) != 1):
+                    or groups.get(audit.tag, []).count(audit) != 1):
                 raise ValueError(f"invalid selected registered module: {path}")
             selected.append(audit)
         else:

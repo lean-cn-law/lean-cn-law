@@ -70,7 +70,7 @@ def registered_standalone_audits(root: Path) -> list[Audit]:
     return audits
 
 
-def registered_audits(tag: str | None = None, *, root: Path = ROOT) -> list[Audit]:
+def _registered_files(root: Path) -> list[Audit]:
     audits = []
     for path in sorted((root / "CnLaw" / "Semantics").rglob("*.lean")):
         if not is_semantics_test(path, root):
@@ -83,10 +83,22 @@ def registered_audits(tag: str | None = None, *, root: Path = ROOT) -> list[Audi
                 raise ValueError(f"Missing audit registration: {path.relative_to(root)}")
 
     audits.extend(registered_standalone_audits(root))
-    if tag is not None:
-        audits.extend(registered_embedded_audits(root=root))
-        audits = [audit for audit in audits if audit.tag == tag]
     return audits
+
+
+def registered_groups(root: Path) -> dict[str, list[Audit]]:
+    """One ordered registry per selection. Untagged embedded suites stay opt-in."""
+    groups: dict[str, list[Audit]] = {}
+    for audit in _registered_files(root) + registered_embedded_audits(root=root):
+        if audit.tag is not None:
+            groups.setdefault(audit.tag, []).append(audit)
+    return groups
+
+
+def registered_audits(tag: str | None = None, *, root: Path = ROOT) -> list[Audit]:
+    if tag is None:
+        return _registered_files(root)
+    return registered_groups(root).get(tag, [])
 
 
 def check_audit_dependency_boundary(root: Path = ROOT) -> None:
@@ -113,6 +125,24 @@ def check_audit_dependency_boundary(root: Path = ROOT) -> None:
         pending.extend(path + (dependency,) for dependency in sorted(graph.get(module, ())))
 
 
+def _lean_session(root: Path, env: dict[str, str], count: int) -> tuple[list[str], dict[str, str]]:
+    """Resolve the actual executable inside Lake once, without sharing any Lean state."""
+    if count < 2:
+        return ["lake", "env", "lean"], env
+    probe = ("import json,os,shutil; "
+             "print(json.dumps([shutil.which('lean'),dict(os.environ)]))")
+    # The full environment can contain secrets. Never print or persist the response.
+    raw = subprocess.check_output(["lake", "env", sys.executable, "-I", "-S", "-c", probe],
+                                  cwd=root, env=env)
+    binary, resolved = json.loads(raw)
+    if (not isinstance(binary, str) or not Path(binary).is_absolute() or not Path(binary).is_file()
+            or not isinstance(resolved, dict) or not all(isinstance(k, str) and isinstance(v, str)
+                                                       for k, v in resolved.items())
+            or env["LEAN_PATH"].split(os.pathsep)[0] not in resolved.get("LEAN_PATH", "").split(os.pathsep)):
+        raise ValueError("invalid Lean executable or missing fixture search path")
+    return [binary], resolved
+
+
 def run_audits(audits: list[Audit], *, root: Path = ROOT, collect_failures: bool = False) -> None:
     paths = [audit.file.relative_to(root).as_posix() for audit in audits]
     embedded = {path: read_embedded_article_tests(audit.file)
@@ -131,8 +161,32 @@ def run_audits(audits: list[Audit], *, root: Path = ROOT, collect_failures: bool
     headers = dict(zip(paths, imports, strict=True))
     modules: set[str] = set()
     fixture_order: list[str] = []
+    needed: set[str] = set()
     visiting: set[str] = set()
     visited: set[str] = set()
+
+    # Resolve only reachable fixture headers, once per dependency depth.
+    dependencies: dict[str, list[str]] = {}
+    frontier = paths
+    while frontier:
+        missing = set()
+        for path in frontier:
+            dependencies[path] = []
+            for module in sorted(headers[path]):
+                source = source_path_for_module(module)
+                if source.parts[0] == "tests":
+                    dependency = source.as_posix()
+                    if dependency not in fixture_paths:
+                        raise ValueError(f"Unregistered standalone audit import: {module}")
+                    dependencies[path].append(dependency)
+                    if dependency not in headers:
+                        missing.add(dependency)
+                elif (root / source).is_file():
+                    modules.add(module)
+        frontier = sorted(missing)
+        if frontier:
+            rows = _read_snapshot_headers(root, frontier, {}, native=True)
+            headers.update(zip(frontier, rows, strict=True))
 
     def visit(path: str) -> None:
         if path in visiting:
@@ -140,19 +194,11 @@ def run_audits(audits: list[Audit], *, root: Path = ROOT, collect_failures: bool
         if path in visited:
             return
         visiting.add(path)
-        if path not in headers:
-            headers[path] = _read_snapshot_headers(root, [path], {}, native=True)[0]
-        for module in sorted(headers[path]):
-            source = source_path_for_module(module)
-            if source.parts[0] == "tests":
-                dependency = source.as_posix()
-                if dependency not in fixture_paths:
-                    raise ValueError(f"Unregistered standalone audit import: {module}")
-                visit(dependency)
-                if dependency not in fixture_order:
-                    fixture_order.append(dependency)
-            elif (root / source).is_file():
-                modules.add(module)
+        for dependency in dependencies[path]:
+            visit(dependency)
+            if dependency not in needed:
+                needed.add(dependency)
+                fixture_order.append(dependency)
         visiting.remove(path)
         visited.add(path)
 
@@ -168,20 +214,24 @@ def run_audits(audits: list[Audit], *, root: Path = ROOT, collect_failures: bool
         env = dict(os.environ)
         prior = env.get("LEAN_PATH")
         env["LEAN_PATH"] = str(abi) + (os.pathsep + prior if prior else "")
+        count = len(fixture_order) + sum(
+            path in embedded or path not in needed or audit.replay
+            for path, audit in zip(paths, audits, strict=True))
+        lean, env = _lean_session(root, env, count)
         for path in fixture_order:
             output = abi / Path(path).with_suffix(".olean")
             output.parent.mkdir(parents=True, exist_ok=True)
-            subprocess.run(["lake", "env", "lean", "-o", str(output), path],
+            subprocess.run([*lean, "-o", str(output), path],
                            cwd=root, check=True, env=env)
         failed = []
         for path, audit in zip(paths, audits, strict=True):
             try:
                 if path in embedded:
-                    subprocess.run(["lake", "env", "lean", "--stdin"], cwd=root, check=True,
+                    subprocess.run([*lean, "--stdin"], cwd=root, check=True,
                                    input=embedded[path], encoding="utf-8", env=env)
-                elif path not in fixture_order or audit.replay:
+                elif path not in needed or audit.replay:
                     flags = ["--run"] if audit.replay else []
-                    subprocess.run(["lake", "env", "lean", *flags, path], cwd=root, check=True, env=env)
+                    subprocess.run([*lean, *flags, path], cwd=root, check=True, env=env)
                 # A selected fixture already built as a dependency is checked
                 # by that exact successful invocation above.
                 if collect_failures:
