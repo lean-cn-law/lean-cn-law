@@ -23,7 +23,7 @@ formalized_article article115
       | NOUN .obj
         | S .adjunction .acl
           | NOUN "宪法第三章第五节" .nsubj => model citedPart : ObjectId := ⟨"cn.constitution.chapter3.section5"⟩ => { explanation := "指向本宪法规定的地方国家机关职权。" }
-          | VERB "规定"
+          | VERB "规定" => model ordinaryPrescription := CnLaw.Semantics.Constitution.StateCouncilPowers.powers.prescribeBinding5
           | PART "的"
         | NOUN "地方国家机关的职权"
     | PUNCT "，"
@@ -39,7 +39,7 @@ formalized_article article115
               | NOUN "民族区域自治法" .conj
               | CCONJ "和"
               | NOUN "其他法律" .conj
-            | VERB "规定"
+            | VERB "规定" => model autonomyPrescription := CnLaw.Semantics.Constitution.StateCouncilPowers.powers.prescribeBinding5
             | PART "的"
           | NOUN "权限"
       | VERB "行使" => model exerciseAutonomy : ObjectId := ⟨"cn.constitution.art115.exerciseAutonomy"⟩
@@ -51,7 +51,9 @@ formalized_article article115
         | NOUN "本地方实际情况" .obl
       | VERB "贯彻执行" => model implement : ObjectId := ⟨"cn.constitution.art115.implementStateRules"⟩
       | NOUN .obj
-        | NOUN "国家的" .nmod
+        | NOUN .adjunction .nmod
+          | NOUN "国家" => use_term preamble.paragraph5.sentence1.prcTerm as prescribingState
+          | PART "的" .case
         | NOUN
           | NOUN "法律" => use_term constitutionalSupremacy.nationalLawTerm as law
           | PUNCT "、"
@@ -64,6 +66,8 @@ end CnLaw.Semantics.Constitution.StateInstitution
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«115-AutonomousPowers»
 import CnLaw.Kernel.Syntax.Tree.Predication
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«089-StateCouncilPowers»
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 open CnLaw CnLaw.Syntax.Static CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.StateInstitution
 open CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 #guard (checkedSites [article115] article115).any fun rows => rows.length == 6 &&
@@ -85,4 +89,35 @@ private def sourceFocus115 (e : Edition) : Option Bool := do
     !rows.any (·.meaning == .lexicalModifier .parallelApplication)))
   return true
 #guard supportedEditions.all fun e => sourceFocus115 e == some true
+-- Shared lexical action identity is not shared authority, prescribed
+-- subject matter or legal source. Each actual clause is kept distinct.
+private def prescriptionSources115 (e : Edition) : Option Bool := do
+  let prior := CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble
+  let db ← (registryFor [article115,StateCouncilPowers.article89,prior]).toOption
+  let selected ← (db.atEdition (article115.key `autonomyPowers) e).toOption
+  let source ← (db.atEdition (StateCouncilPowers.article89.key `powers) e).toOption
+  let canonical ← (query source `powers.prescribeBinding5).toOption
+  let first ← (query selected `autonomyPowers.ordinaryPrescription).toOption
+  let second ← (query selected `autonomyPowers.autonomyPrescription).toOption
+  guard (first.id != second.id && first.cursor.parent?.map Cursor.id != second.cursor.parent?.map Cursor.id)
+  for actual in [first.cursor,second.cursor] do
+    let [trace] ← actual.semanticPayloadsWithOrigin.toOption | none
+    guard (actual.spelling == "规定" && trace.value.identity == some ⟨"cn.action.prescribe"⟩ &&
+      trace.value.meaning.isNone &&
+      trace.steps.any (fun step => step.owner == StateCouncilPowers.article89.key `powers &&
+        step.evidence == some (evidence canonical)))
+  let nation ← (query selected `autonomyPowers.prescribingState).toOption
+  let reference ← (nation.cursor.resolve `preamble.paragraph5.sentence1.prcTerm).toOption
+  let stateSource ← (db.atEdition (prior.key `paragraph5.sentence1) e).toOption
+  let state ← (stateSource.term `paragraph5.sentence1.prcTerm).toOption
+  guard (nation.cursor.spelling == "国家" && reference.targetKey == prior.key `paragraph5.sentence1 &&
+    reference.origin.id == state.origin.id && reference.target.ref == selected.ref &&
+    nation.cursor.objectId.toOption == some ⟨"cn-prc"⟩)
+  let missing ← (registryFor [article115]).toOption
+  let without ← (missing.atEdition (article115.key `autonomyPowers) e).toOption
+  let absent ← (query without `autonomyPowers.ordinaryPrescription).toOption
+  let absentState ← (query without `autonomyPowers.prescribingState).toOption
+  return absent.cursor.semanticPayloads.toOption.isNone &&
+    (absentState.cursor.resolve `preamble.paragraph5.sentence1.prcTerm).toOption.isNone
+#guard supportedEditions.all fun e => prescriptionSources115 e == some true
 CNLAW-END-TESTS -/

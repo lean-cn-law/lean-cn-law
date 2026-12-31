@@ -11,7 +11,7 @@ formalized_article article116
   | S legislativeAuthority source "1"
     | NOUN .nsubj
       | NOUN .adjunction .nmod
-        | NOUN "民族自治地方" => model agencyArea := autonomousAreas.place
+        | NOUN "民族自治地方" => model agencyArea := autonomousAreas.place => { syntaxRef := some `agencyArea }
         | PART "的" .case
       | NOUN "人民代表大会" => use_term powerOrgans.localCongressTerm as congress
     | VERB
@@ -20,9 +20,13 @@ formalized_article article116
         | ADP "依照"
         | NOUN .obl
           | NOUN .adjunction .nmod
-            | NOUN "当地民族的"
+            | NOUN .adjunction .nmod
+              | NOUN
+                | NOUN "当地" .nmod => model localArea : ReferentConstraint := (.sameFromSource `agencyArea)
+                | NOUN "民族" => use_term ethnicEquality.communityTerm as localEthnicCommunity
+              | PART "的" .case
             | NOUN
-              | NOUN "政治"
+              | NOUN "政治" => model politicalDomain := CnLaw.Semantics.Constitution.Education.widerEducation.politics
               | PUNCT "、"
               | NOUN "经济" .conj => model economicDomain := CnLaw.Semantics.Constitution.EconomicSystem.publicOwnershipFoundation.economicDomain
               | CCONJ "和"
@@ -96,6 +100,8 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«116-AutonomousLegi
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«022-CultureAndHeritage»
 import CnLaw.Kernel.Syntax.Tree.Predication
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«019-Education»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 open CnLaw CnLaw.Syntax.Static CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.StateInstitution
 open CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 #guard (checkedSites [article116] article116).any fun rows => rows.length == 18 &&
@@ -103,9 +109,10 @@ open CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 
 -- A neutral shared definition does not import the originating legal rule.
 private def sharedDomains116 (e : Edition) : Option Bool := do
-  let db ← (registryFor [article116,EconomicSystem.article6,CultureAndHeritage.article22]).toOption
+  let db ← (registryFor [article116,EconomicSystem.article6,CultureAndHeritage.article22,Education.article19]).toOption
   let missing ← (registryFor [article116]).toOption
   let rows : List (Lean.Name × Lean.Name × String × Article Edition Label Bindings × Lean.Name × Lean.Name × String × String) := [
+    (`legislativeAuthority, `legislativeAuthority.politicalDomain, "政治", Education.article19, `widerEducation, `widerEducation.politics, "政治", "cn.constitution.art19.politics"),
     (`legislativeAuthority, `legislativeAuthority.economicDomain, "经济", EconomicSystem.article6, `publicOwnershipFoundation, `publicOwnershipFoundation.economicDomain, "经济", "cn.constitution.art6.economicDomain"),
     (`legislativeAuthority, `legislativeAuthority.culturalDomain, "文化", CultureAndHeritage.article22, `developCulture, `developCulture.culturalDomain, "文化", "cn.constitution.art22.culturalDomain")]
   for (owner,field,word,origin,originOwner,originField,originWord,expected) in rows do
@@ -139,4 +146,26 @@ private def additive116 (e : Edition) : Option Bool := do
     !link.left.isEmpty && link.left.all (fun c => c.node.stop ≤ branch.node.first) &&
     branch.node.row.grammar.dependency == some .conj && marker.cursor.modality.isNone
 #guard supportedEditions.all fun e => additive116 e == some true
+private def localEthnicity116 (e : Edition) : Option Bool := do
+  let db ← (registryFor [article116,EthnicRelations.article4]).toOption
+  let selected ← (db.atEdition (article116.key `legislativeAuthority) e).toOption
+  let area ← (query selected `legislativeAuthority.agencyArea).toOption
+  let qualified ← (query selected `legislativeAuthority.localArea).toOption
+  let actual ← (selected.syntaxEndpoint `agencyArea).toOption
+  let group ← (query selected `legislativeAuthority.localEthnicCommunity).toOption
+  let term ← (group.cursor.resolve `ethnicEquality.communityTerm).toOption
+  let source ← (db.atEdition (EthnicRelations.article4.key `ethnicEquality) e).toOption
+  let origin ← (source.term `ethnicEquality.communityTerm).toOption
+  let value ← qualified.cursor.bound.toOption
+  guard (area.id == actual.id && actual.id < qualified.id && qualified.cursor.spelling == "当地" &&
+    value.meaning == some (.referentConstraint (.sameFromSource `agencyArea)) &&
+    value.identity.isNone && value.referent.isNone && group.cursor.spelling == "民族" &&
+    term.targetKey == EthnicRelations.article4.key `ethnicEquality && term.origin.id == origin.origin.id &&
+    term.target.ref == selected.ref && group.cursor.objectReference.toOption == origin.origin.objectReference.toOption &&
+    qualified.cursor.parent?.map Cursor.id == group.cursor.parent?.map Cursor.id)
+  let missing ← (registryFor [article116]).toOption
+  let without ← (missing.atEdition (article116.key `legislativeAuthority) e).toOption
+  let unresolved ← (query without `legislativeAuthority.localEthnicCommunity).toOption
+  return (unresolved.cursor.resolve `ethnicEquality.communityTerm).toOption.isNone
+#guard supportedEditions.all fun e => localEthnicity116 e == some true
 CNLAW-END-TESTS -/

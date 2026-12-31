@@ -44,7 +44,7 @@ formalized_article article118
         | PUNCT "、"
         | VERB .conj
           | VERB "建设" => model build : ObjectId := ⟨"cn.constitution.art118.buildEnterprise"⟩
-          | NOUN "企业" .obj
+          | NOUN "企业" .obj => model enterprise := CnLaw.Semantics.Constitution.RuleOfLaw.complianceDuty.enterpriseKind
       | PART "的时候" .mark => model localEventTime : Tense.Connective.Relation := .when_
     | PUNCT "，"
     | VERB
@@ -63,6 +63,7 @@ end CnLaw.Semantics.Constitution.StateInstitution
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«118-AutonomousEconomy»
 import CnLaw.Kernel.Syntax.Tree.Predication
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«005-RuleOfLaw»
 open CnLaw CnLaw.Syntax.Static CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.StateInstitution
 open CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 #guard (checkedSites [article118] article118).any fun rows => rows.length == 12 &&
@@ -115,4 +116,26 @@ private def developmentTime118 (e : Edition) : Option Bool := do
   let unrelatedFrame ← (unrelated.cursor.predicateContentFor none).toOption
   return unrelatedFrame.relativeEventTimes.toOption.any List.isEmpty
 #guard supportedEditions.all fun e => developmentTime118 e == some true
+private def enterpriseDomain118 (e : Edition) : Option Bool := do
+  let db ← (registryFor [article118,RuleOfLaw.article5]).toOption
+  let selected ← (db.atEdition (article118.key `localInterests) e).toOption
+  let source ← (db.atEdition (RuleOfLaw.article5.key `complianceDuty) e).toOption
+  let canonical ← (query source `complianceDuty.enterpriseKind).toOption
+  let actual ← (query selected `localInterests.enterprise).toOption
+  let [trace] ← actual.cursor.semanticPayloadsWithOrigin.toOption | none
+  let expectedBuild ← (query selected `localInterests.build).toOption
+  let expectedDevelop ← (query selected `localInterests.develop).toOption
+  let marker ← (query selected `localInterests.localEventTime).toOption
+  let scope ← marker.cursor.parent?
+  let [first,second] ← scope.adverbialPredications.toOption | none
+  guard (actual.cursor.spelling == "企业" && trace.value.identity == some ⟨"cn.category.enterpriseOrganization"⟩ &&
+    trace.value.meaning.isNone && trace.steps.any (fun step =>
+      step.owner == RuleOfLaw.article5.key `complianceDuty && step.evidence == some (evidence canonical)) &&
+    second.predicate.id == expectedBuild.id && second.object.any (·.id == actual.id) &&
+    first.predicate.id == expectedDevelop.id && first.object.all (·.id != actual.id))
+  let missing ← (registryFor [article118]).toOption
+  let without ← (missing.atEdition (article118.key `localInterests) e).toOption
+  let absent ← (query without `localInterests.enterprise).toOption
+  return absent.cursor.semanticPayloads.toOption.isNone
+#guard supportedEditions.all fun e => enterpriseDomain118 e == some true
 CNLAW-END-TESTS -/

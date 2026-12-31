@@ -39,7 +39,9 @@ formalized_article article119
         | CCONJ "和"
         | VERB "整理" .conj => model arrange : ObjectId := ⟨"cn.constitution.art119.arrangeHeritage"⟩
       | NOUN .obj
-        | NOUN "民族的" .nmod
+        | NOUN .adjunction .nmod
+          | NOUN "民族" => use_term ethnicEquality.communityTerm as heritageCommunity
+          | PART "的" .case
         | NOUN "文化遗产" => model heritage : ObjectId := ⟨"cn.constitution.art119.heritage"⟩
     | PUNCT "，"
     | VERB .conj model developmentKind : NKind := .procedure
@@ -57,6 +59,7 @@ import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«119-AutonomousCulture»
 import CnLaw.Kernel.Syntax.Tree.Attachments
 import CnLaw.Kernel.Syntax.Tree.Predication
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 open CnLaw CnLaw.Syntax.Static CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.StateInstitution
 open CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 #guard (checkedSites [article119] article119).any fun rows => rows.length == 6 &&
@@ -89,4 +92,25 @@ private def discretionary119 (e : Edition) : Option Bool := do
       marker.marker.modality.isNone && frame.predicate.id == action.id)
   return true
 #guard supportedEditions.all fun e => discretionary119 e == some true
+private def heritageCommunity119 (e : Edition) : Option Bool := do
+  let db ← (registryFor [article119,EthnicRelations.article4]).toOption
+  let selected ← (db.atEdition (article119.key `culturalAutonomy) e).toOption
+  let actual ← (query selected `culturalAutonomy.heritageCommunity).toOption
+  let head ← (query selected `culturalAutonomy.heritage).toOption
+  let reference ← (actual.cursor.resolve `ethnicEquality.communityTerm).toOption
+  let source ← (db.atEdition (EthnicRelations.article4.key `ethnicEquality) e).toOption
+  let origin ← (source.term `ethnicEquality.communityTerm).toOption
+  let host ← actual.cursor.parent?
+  let nominal ← host.parent?
+  let (governor,modifiers) ← nominal.nominalStructure.toOption
+  guard (governor.id == head.id && modifiers.any (·.id == host.id) &&
+    actual.cursor.spelling == "民族" && actual.cursor.modality.isNone &&
+    reference.targetKey == EthnicRelations.article4.key `ethnicEquality &&
+    reference.origin.id == origin.origin.id && reference.target.ref == selected.ref &&
+    actual.cursor.objectReference.toOption == origin.origin.objectReference.toOption)
+  let missing ← (registryFor [article119]).toOption
+  let without ← (missing.atEdition (article119.key `culturalAutonomy) e).toOption
+  let unresolved ← (query without `culturalAutonomy.heritageCommunity).toOption
+  return (unresolved.cursor.resolve `ethnicEquality.communityTerm).toOption.isNone
+#guard supportedEditions.all fun e => heritageCommunity119 e == some true
 CNLAW-END-TESTS -/
