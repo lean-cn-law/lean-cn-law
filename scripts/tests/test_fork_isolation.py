@@ -39,7 +39,39 @@ class ForkIsolationTests(unittest.TestCase):
         self.assertEqual(workflow_permissions(header),
                          ["permissions:\n  contents: read"])
         partition_jobs = {"partition_producer", "partition_left", "partition_right"}
-        self.assertEqual(set(jobs), {"verify", "verify-national", "report-sync-results"} | partition_jobs)
+        national_jobs = {"national_trial_seed", "national_trial_primary", "national_trial_workers",
+                         "national_trial_aggregate"}
+        self.assertEqual(set(jobs), {"verify", "verify-national", "report-sync-results"} | partition_jobs | national_jobs)
+        for name in sorted(national_jobs):
+            body = jobs[name]
+            gate = "github.event_name == 'workflow_dispatch' && inputs.national_matrix_ab_sha != ''"
+            if name == "national_trial_aggregate":
+                gate = "always() && " + gate
+            self.assertEqual(re.findall(r"(?m)^    if: (.+)$", body), [gate])
+            self.assertIn("\n    permissions:\n      contents: read\n      actions: read\n", body)
+            self.assertIn('test "$APPROVED_PARTITION_SHA" = "$GITHUB_SHA"', body)
+            self.assertIn('test "$GITHUB_REPOSITORY" = lean-cn-law/lean-cn-law', body)
+            self.assertIn('test "$(git rev-parse HEAD)" = "$GITHUB_SHA"', body)
+            self.assertIn("persist-credentials: false", body)
+            self.assertEqual(body.count("actions/checkout@"), 1)
+            self.assertIn("ref: ${{ github.sha }}", body)
+            self.assertIn("scripts/search-requirements.txt", body)
+            self.assertNotIn("continue-on-error", body)
+            self.assertNotIn("actions/cache", body)
+            # All tokens confined to immutable read/download or aggregate receipts.
+            for step in body.split("\n      - name: ")[1:]:
+                if "github.token" in step:
+                    self.assertTrue(step.startswith("Download exact same-run ") or
+                                    step.startswith("Verify official exact disjoint test receipts"))
+            sanitized = body.replace("          GH_TOKEN: ${{ github.token }}\n", "")
+            self.assertNotRegex(sanitized, r"(?i)\bsecrets\b|pull_request_target|github\s*(?:\.\s*token|\[)")
+        worker = jobs["national_trial_workers"]
+        self.assertIn("fail-fast: false", worker)
+        self.assertIn("fromJSON(needs.national_trial_seed.outputs.matrix)", worker)
+        aggregate = jobs["national_trial_aggregate"]
+        self.assertIn("needs: [national_trial_seed, national_trial_primary, national_trial_workers]", aggregate)
+        for variable in ("SEED_RESULT", "PRIMARY_RESULT", "WORKER_RESULT"):
+            self.assertIn(f'test "${variable}" = success', aggregate)
         # The optional experiment is manually dispatched on an exact reviewed SHA,
         # not runnable on a fork PR. All three jobs have read-only permissions.
         manual = "if: github.event_name == 'workflow_dispatch' && inputs.partition_ab_sha != ''"

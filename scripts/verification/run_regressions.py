@@ -3,6 +3,12 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
+import math
+import os
+import subprocess
+from collections import defaultdict
 from itertools import groupby
 import sys
 from pathlib import Path
@@ -174,10 +180,124 @@ def case_group(case):
     return "other"
 
 
+# Additional runner partitions never select new tests: they subdivide the
+# original per-index group exactly, preserving the existing discovery order.
+MATRIX_GROUPS = ("corpus", "probes", "replays", "other")
+
+
+def matrix_plan(discovered, indices, *, count=4, other_parts=3, weights=None):
+    """Generate deterministic slots; previous measured costs are hints only."""
+    indices = list(indices)
+    if not indices or len(indices) != len(set(indices)) or any(
+            type(i) is not int or not 0 <= i < count for i in indices):
+        raise ValueError("invalid matrix shard indices")
+    if type(other_parts) is not int or not 1 <= other_parts <= 16:
+        raise ValueError("invalid matrix part limit")
+    weights = weights or {}
+    if any(type(v) not in (int, float) or not math.isfinite(v) or v <= 0 for v in weights.values()):
+        raise ValueError("invalid measured cost hint")
+    slots = {}
+    for index in sorted(indices):
+        original = partition(discovered, index, count)
+        for group in MATRIX_GROUPS:
+            group_cases = [case.id() for case in original if case_group(case) == group]
+            if not group_cases:
+                continue
+            if group != "other":
+                slots[f"{index}-{group}-0"] = group_cases
+                continue
+            classes = defaultdict(list)
+            for tid in group_cases:
+                classes[tid.rpartition(".")[0]].append(tid)
+            bins = [set() for _ in range(min(other_parts, len(classes)))]
+            loads = [0.] * len(bins)
+            cost = lambda ids: sum(weights.get(tid, 1.) for tid in ids)
+            for cls, members in sorted(classes.items(), key=lambda item: (-cost(item[1]), item[0])):
+                owner = min(range(len(bins)), key=lambda i: (loads[i], i))
+                bins[owner].update(members)
+                loads[owner] += cost(members)
+            for j, ids in enumerate(bins):
+                slots[f"{index}-{group}-{j}"] = [tid for tid in group_cases if tid in ids]
+    result = dict(schema=1, count=count, indices=sorted(indices),
+                  other_parts=other_parts, slots=slots)
+    validate_matrix_plan(discovered, result)
+    return result
+
+
+def validate_matrix_plan(discovered, plan):
+    """Independently prove exact exhaustive/disjoint original-group selection."""
+    if set(plan) != {"schema","count","indices","other_parts","slots"} or plan["schema"] != 1:
+        raise ValueError("invalid regression matrix plan")
+    count, indices, parts = plan["count"], plan["indices"], plan["other_parts"]
+    if (type(count) is not int or count < 1 or not indices or
+            any(type(i) is not int or not 0 <= i < count for i in indices) or
+            indices != sorted(set(indices)) or type(parts) is not int or not 1 <= parts <= 16):
+        raise ValueError("invalid regression matrix scope")
+    expected = {}
+    for index in indices:
+        original = partition(discovered, index, count)
+        for group in MATRIX_GROUPS:
+            expected[index, group] = [case.id() for case in original if case_group(case) == group]
+    seen = defaultdict(set)
+    class_owners = {}
+    for slot, ids in plan["slots"].items():
+        try:
+            ix, group, part = slot.split("-")
+            index, j = int(ix), int(part)
+        except (ValueError, AttributeError):
+            raise ValueError("invalid regression matrix slot") from None
+        if (slot != f"{index}-{group}-{j}" or (index, group) not in expected or
+                not 0 <= j < (parts if group == "other" else 1) or
+                not isinstance(ids, list) or not ids):
+            raise ValueError("invalid regression matrix slot")
+        allowed = expected[index, group]
+        chosen = set(ids)
+        if (len(chosen) != len(ids) or ids != [tid for tid in allowed if tid in chosen]
+                or seen[index, group] & chosen):
+            raise ValueError("extra, repeated or reordered regression selection")
+        seen[index, group].update(chosen)
+        if group == "other":
+            for tid in ids:
+                key = index, tid.rpartition(".")[0]
+                if class_owners.setdefault(key, slot) != slot:
+                    raise ValueError("shared test class split between matrix slots")
+    if any(seen[key] != set(ids) for key, ids in expected.items()):
+        raise ValueError("incomplete regression matrix coverage")
+
+
+def matrix_digest(plan):
+    return hashlib.sha256(json.dumps(plan, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def verify_matrix_receipts(discovered, plan, identity, receipts):
+    """Only exact successful same-source batch receipts can cover the gate.
+
+    Caller separately verifies official job provenance and successful
+    conclusion. This function cannot override or stand in for either.
+    """
+    validate_matrix_plan(discovered, plan)
+    seen = set()
+    required = {"identity","plan","slot","selection","successful"}
+    for receipt in receipts:
+        if set(receipt) != required or receipt["identity"] != identity or receipt["plan"] != matrix_digest(plan):
+            raise ValueError("cross-run or source regression receipt")
+        slot = receipt["slot"]
+        if slot in seen or slot not in plan["slots"]:
+            raise ValueError("duplicate or unknown regression receipt slot")
+        if receipt["successful"] is not True or receipt["selection"] != plan["slots"][slot]:
+            raise ValueError("failed or incomplete regression receipt")
+        seen.add(slot)
+    if seen != set(plan["slots"]):
+        raise ValueError("missing regression receipt")
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--index", required=True, type=int)
-    parser.add_argument("--count", required=True, type=int)
+    parser.add_argument("--index", type=int)
+    parser.add_argument("--count", type=int)
+    parser.add_argument("--matrix-plan", type=Path)
+    parser.add_argument("--matrix-slot")
+    parser.add_argument("--matrix-receipt", type=Path)
     parser.add_argument("--group", choices=("probes", "replays", "corpus", "other"), action="append")
     parser.add_argument("--list", action="store_true", help="list selected test IDs without running")
     args = parser.parse_args(argv)
@@ -189,6 +309,46 @@ def main(argv=None):
     if loader.errors:
         print("\n".join(loader.errors), file=sys.stderr)
         return 1
+    if args.matrix_plan is not None:
+        if (args.index is not None or args.count is not None or args.group or args.list
+                or not args.matrix_slot or not args.matrix_receipt):
+            parser.error("matrix execution requires an exact plan, slot and receipt")
+        data = json.loads(args.matrix_plan.read_text(encoding="utf-8"))
+        ident = data["identity"]
+        env = os.environ
+        head = subprocess.check_output(["git","rev-parse","HEAD"],cwd=ROOT,text=True).strip()
+        if (env.get("GITHUB_EVENT_NAME") != "workflow_dispatch" or
+                env.get("GITHUB_REPOSITORY") != "lean-cn-law/lean-cn-law" or
+                head != env.get("GITHUB_SHA") or head != env.get("APPROVED_PARTITION_SHA") or
+                ident["commit"] != head or ident["tree"] != subprocess.check_output(
+                    ["git","rev-parse","HEAD^{tree}"],cwd=ROOT,text=True).strip() or
+                ident["run"] != env.get("GITHUB_RUN_ID") or
+                ident["attempt"] != env.get("GITHUB_RUN_ATTEMPT") or
+                ident["repo"] != env.get("GITHUB_REPOSITORY_ID") or
+                ident["base"] != env.get("CNLAW_CI_TRUSTED_BASE_SHA")):
+            raise ValueError("matrix execution source mismatch")
+        plan = data["matrix"]
+        validate_matrix_plan(discovered,plan)
+        if data["digest"] != matrix_digest(plan) or args.matrix_slot not in plan["slots"]:
+            raise ValueError("wrong discovered matrix slot")
+        selected_ids = plan["slots"][args.matrix_slot]
+        selected_set = set(selected_ids)
+        selected = [case for case in discovered if case.id() in selected_set]
+        if [case.id() for case in selected] != selected_ids:
+            raise ValueError("actual test selection mismatch")
+        print(f"Regression qualification {args.matrix_slot}: {len(selected)}/{len(discovered)} tests",flush=True)
+        result = unittest.TextTestRunner(verbosity=1,durations=20).run(unittest.TestSuite(selected))
+        if not result.wasSuccessful():
+            return 1
+        # Identical unittest skip/expected-failure semantics to the
+        # ordinary runner. The job result and exact slot receipt are both
+        # required by the official aggregate.
+        with args.matrix_receipt.open("x",encoding="utf-8") as receipt:
+            json.dump(dict(identity=ident,plan=data["digest"],slot=args.matrix_slot,
+                           selection=selected_ids,successful=True),receipt,sort_keys=True)
+        return 0
+    if args.index is None or args.count is None or args.matrix_slot or args.matrix_receipt:
+        parser.error("ordinary execution requires index and count")
     try:
         selected = partition(discovered, args.index, args.count)
         if args.group:

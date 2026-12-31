@@ -243,7 +243,7 @@ def packet(path,ident,phase,plan,files,producer=None):
         for q,p in sorted(files.items()):z.write(p,q)
     if path.stat().st_size>MAX or any(digest(p)!=entries[q]['sha'] for q,p in files.items()):
         raise ValueError('artifact changed while exporting')
-def read_packet(path,ident,phase,stage):
+def read_packet(path,ident,phase,stage,*,plan_validator=None):
     if path.stat().st_size>MAX:raise ValueError('archive exceeds budget')
     with zipfile.ZipFile(path) as z:
         info=z.infolist();names=z.namelist()
@@ -255,7 +255,7 @@ def read_packet(path,ident,phase,stage):
         print('Partition source image',rec['runner_image'],'local image',
               os.environ['ImageOS']+'@'+os.environ['ImageVersion'],flush=True)
         assert_identity(rec['identity'],ident,rec['phase'],phase)
-        validate_plan(plan)
+        (plan_validator or validate_plan)(plan)
         admissible=set().union(*(allowed(m) for m in plan['groups'][phase]))
         rows=rec['files']
         if set(names)!={'receipt.json'}|set(rows):raise ValueError('archive inventory mismatch')

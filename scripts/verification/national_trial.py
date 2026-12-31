@@ -1,0 +1,223 @@
+"""Reviewed manual National regression qualification, never the ordinary gate."""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from verification import partition_trial as trial
+from verification import run_ci_workers as ci
+from verification import run_regressions as rr
+from verification import package_artifact_cache as pkg
+
+ROOT = trial.ROOT
+SHARD_INDICES = ci.SHARDS["national"]
+
+
+def source_identity():
+    env = os.environ
+    if (env.get("GITHUB_EVENT_NAME") != "workflow_dispatch" or
+            env.get("GITHUB_REPOSITORY") != "lean-cn-law/lean-cn-law" or
+            env.get("GITHUB_SHA") != env.get("APPROVED_PARTITION_SHA")):
+        raise ValueError("not an approved manual National trial")
+    head = trial.git("rev-parse", "HEAD").decode().strip()
+    base = env.get("CNLAW_CI_TRUSTED_BASE_SHA", "")
+    if (head != env["GITHUB_SHA"] or not re.fullmatch(r"[0-9a-f]{40}", base) or
+            not env["GITHUB_RUN_ID"].isdigit() or not env["GITHUB_RUN_ATTEMPT"].isdigit()):
+        raise ValueError("missing reviewed source or protected baseline")
+    if (trial.git("diff", "--name-only", "HEAD").strip() or
+            trial.git("ls-files","--others","--exclude-standard","-z","--","*.lean")):
+        raise ValueError("changed source")
+    return dict(repo=env["GITHUB_REPOSITORY_ID"],run=env["GITHUB_RUN_ID"],
+                attempt=env["GITHUB_RUN_ATTEMPT"],commit=head,
+                tree=trial.git("rev-parse","HEAD^{tree}").decode().strip(),base=base)
+
+
+def full_identity():
+    return dict(trial.identity(), baseline=source_identity()["base"])
+
+
+def discover(root=ROOT):
+    sys.path.insert(0, str(root))
+    loader = unittest.TestLoader()
+    cases = list(rr.cases(loader.discover(str(root / "scripts/tests"))))
+    if loader.errors:
+        raise ValueError("National qualification test discovery failed: " + "\n".join(loader.errors))
+    return cases
+
+
+def read_plan(path):
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if set(data) != {"identity","matrix","digest","warm_targets","groups"} or data["identity"] != source_identity():
+        raise ValueError("cross-run/source National qualification plan")
+    if data["digest"] != rr.matrix_digest(data["matrix"]):
+        raise ValueError("matrix plan digest mismatch")
+    if data["matrix"]["indices"] != list(SHARD_INDICES) or data["matrix"]["count"] != 4:
+        raise ValueError("wrong original National shard scope")
+    return data
+
+
+def validate_seed_plan(plan):
+    if set(plan) != {"identity","matrix","digest","warm_targets","groups"}:
+        raise ValueError("wrong National seed plan")
+    if plan["digest"] != rr.matrix_digest(plan["matrix"]):
+        raise ValueError("seed matrix digest mismatch")
+    if set(plan["groups"]) != {"common"} or not plan["groups"]["common"]:
+        raise ValueError("missing seed project closure")
+    common = plan["groups"]["common"]
+    targets = plan["warm_targets"]
+    tracked = set(trial.git("ls-files","-z","--","*.lean").decode().split("\0"))
+    if (common != sorted(set(common)) or not targets or len(targets) != len(set(targets))
+            or not set(targets) <= set(common)):
+        raise ValueError("incorrect seed target coverage")
+    for m in common:
+        if not trial.valid_module_name(m) or trial.source_path_for_module(m).as_posix() not in tracked:
+            raise ValueError("unverified warm project owner")
+    if any(m in ("CnLaw", "Main") for m in common):
+        raise ValueError("aggregate root cannot seed isolated tests")
+
+
+def seed(plan_path, seed_path):
+    ident = full_identity()
+    original = source_identity()
+    discovered = discover()
+    matrix = rr.matrix_plan(discovered, SHARD_INDICES, other_parts=3)
+    trial.resolve_packages()
+    targets = list(ci.planned_warm_targets(ROOT))
+    ci.prepare_regressions(ROOT, targets)
+    trial.build(targets, stock=True, label="national-warm")
+    closure = ci.query_module_import_closures(ROOT, targets)
+    modules = set(targets).union(*(closure.values()))
+    tracked = set(trial.git("ls-files","-z","--","*.lean").decode().split("\0"))
+    project = sorted(m for m in modules if trial.valid_module_name(m)
+                     and trial.source_path_for_module(m).as_posix() in tracked)
+    plan = dict(identity=original,matrix=matrix,digest=rr.matrix_digest(matrix),
+                warm_targets=targets,groups={"common":project})
+    validate_seed_plan(plan)
+    trial.build(project, stock=True, label="national-seed")
+    with tempfile.TemporaryDirectory(prefix="national-warm-",dir=ROOT/".lake") as folder:
+        snapshot = Path(folder)/"packages"
+        paths = {trial.source_path_for_module(m).with_suffix("").as_posix()
+                 for m in modules if trial.valid_module_name(m)}
+        if not pkg.save_snapshot(ROOT,snapshot,paths):
+            raise ValueError("no locked package seed")
+        files = trial.project_rows(project)
+        files.update({"packages/"+q.relative_to(snapshot).as_posix():q
+                      for q in snapshot.rglob("*") if q.is_file()})
+        trial.packet(seed_path,ident,"common",plan,files)
+    plan_path.write_text(json.dumps(plan,sort_keys=True),encoding="utf-8")
+    if full_identity()!=ident or source_identity()!=original:
+        raise ValueError("seed changed during build")
+    with Path(os.environ["GITHUB_OUTPUT"]).open("a",encoding="utf-8") as out:
+        out.write("matrix="+json.dumps(list(matrix["slots"]),separators=(",",":"))+"\n")
+    print("National qualification discovery",len(discovered),"slots",
+          {s:len(ids) for s,ids in matrix["slots"].items()},flush=True)
+
+
+def install_seed(plan, artifact, work):
+    ident = full_identity()
+    before = trial.ROOT
+    # One-shot isolated CLI: packet identity is established in the original
+    # reviewed checkout, all package/project writes stay in the private tree.
+    trial.ROOT = work
+    try:
+        trial.resolve_packages()
+        with tempfile.TemporaryDirectory(prefix="national-receive-",dir=work/".lake") as path:
+            stage = Path(path)
+            record = trial.read_packet(artifact,ident,"common",stage,plan_validator=validate_seed_plan)
+            if record["plan"] != plan:
+                raise ValueError("seed and independent plan differ")
+            trial.install_packages(stage,record)
+            trial.install_projects(stage,record)
+            trial.build(plan["groups"]["common"],stock=True,label="national-received")
+        # The actual original warm planner is run on this exact source/ABI;
+        # a producer cannot arbitrarily omit a changed required warm target.
+        actual = list(ci.planned_warm_targets(work))
+        if actual != plan["warm_targets"]:
+            raise ValueError("different actual warm target plan")
+    finally:
+        trial.ROOT = before
+
+
+def worker(plan_path, seed_path, slot, result_path):
+    plan=read_plan(plan_path)
+    if slot not in plan["matrix"]["slots"]:
+        raise ValueError("unknown National trial slot")
+    source=source_identity()
+    with tempfile.TemporaryDirectory(prefix="national-regression-") as folder:
+        work=Path(folder)
+        ci.checkout(ROOT,work,source["commit"])
+        if "-corpus-" not in slot:
+            install_seed(plan, seed_path, work)
+        env=ci.set_context(dict(os.environ,CNLAW_TEST_LEAN_HEADER="1",LEAN_NUM_THREADS="1"),ROOT)
+        # Consume neither credentials nor code from a shared writable seed.
+        env.pop("GH_TOKEN",None)
+        subprocess.run([sys.executable,"scripts/verification/run_regressions.py",
+            "--matrix-plan",str(plan_path),"--matrix-slot",slot,
+            "--matrix-receipt",str(result_path)],cwd=work,env=env,check=True)
+
+
+def primary(plan_path, seed_path):
+    plan=read_plan(plan_path)
+    install_seed(plan,seed_path,ROOT)
+    with tempfile.TemporaryDirectory(prefix="national-primary-") as folder:
+        env=ci.primary_env(folder,False)
+        subprocess.run(["bash","-eo","pipefail","-c",
+            "python3 scripts/verify_all.py --stage national\n"
+            "python3 scripts/verify_all.py --stage norm-verify\n"
+            "python3 scripts/verify_coverage.py --audit-independent --layer national --no-base"],
+            cwd=ROOT,env=env,check=True)
+
+
+def aggregate(plan_path, directory):
+    plan=read_plan(plan_path)
+    source=source_identity()
+    api=f"repos/{os.environ['GITHUB_REPOSITORY']}/actions"
+    def get(path):
+        return subprocess.check_output(["gh","api",api+"/"+path],timeout=60).decode()
+    data=json.loads(get(f"runs/{source['run']}/attempts/{source['attempt']}/jobs?per_page=100"))
+    if data["total_count"]!=len(data["jobs"]):
+        raise ValueError("incomplete official National job inventory")
+    jobs={s:f"National qualification ({s})" for s in plan["matrix"]["slots"]}
+    actual_names=[j["name"] for j in data["jobs"] if j["name"].startswith("National qualification (")]
+    if sorted(actual_names)!=sorted(jobs.values()):
+        raise ValueError("extra or missing official National worker")
+    pattern=re.compile(r"(?m)^.*?\bNATIONAL_PACKET ([0-9]+-(?:corpus|probes|replays|other)-[0-9]+) ([0-9]+) ([a-f0-9]{64})\s*$")
+    from verification.partition_wait import collect_named
+    receipts=collect_named(data["jobs"],lambda j:get(f"jobs/{j}/logs"),source["run"],source["commit"],jobs,pattern)
+    if receipts is None:
+        raise ValueError("missing successful official National worker")
+    results=[]
+    for slot,(artifact,digest) in receipts.items():
+        out=directory/(slot+".json")
+        subprocess.run(["bash","scripts/verification/partition_download.sh",artifact,digest,
+            f"national-trial-{slot}-{source['attempt']}",str(out)],check=True,timeout=600)
+        results.append(json.loads(out.read_text(encoding="utf-8")))
+    os.environ.pop("GH_TOKEN",None)
+    rr.verify_matrix_receipts(discover(),plan["matrix"],source,results)
+    print("NATIONAL QUALIFICATION MATRIX PASSED; ordinary National gate unchanged",flush=True)
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("phase",choices=("seed","worker","primary","aggregate"))
+    p.add_argument("plan",type=Path)
+    p.add_argument("other",type=Path)
+    p.add_argument("--slot")
+    p.add_argument("--receipt",type=Path)
+    a=p.parse_args()
+    if a.phase=="seed":seed(a.plan,a.other)
+    elif a.phase=="primary":primary(a.plan,a.other)
+    elif a.phase=="worker":worker(a.plan,a.other,a.slot,a.receipt)
+    else:aggregate(a.plan,a.other)
+
+
+if __name__=="__main__":
+    main()

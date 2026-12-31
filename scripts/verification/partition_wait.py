@@ -4,12 +4,15 @@ from pathlib import Path
 PHASES=('producer','left','right')
 PAT=re.compile(r'(?m)^.*?\bPARTITION_PACKET (producer|left|right) ([0-9]+) ([a-f0-9]{64})\s*$')
 def collect(jobs,logs,run,head):
+    return collect_named(jobs,logs,run,head,{phase:f'Real law partition build ({phase})' for phase in PHASES},PAT)
+
+def collect_named(jobs,logs,run,head,names,pattern):
     # Inspect the full metadata inventory before downloading any large logs.
     # A known failed sibling invalidates this seed even if another phase has
     # not yet started or its log endpoint is still publishing.
     completed={}
-    for phase in PHASES:
-        rows=[j for j in jobs if j['name']==f'Real law partition build ({phase})']
+    for phase, name in names.items():
+        rows=[j for j in jobs if j['name']==name]
         if len(rows)>1:raise ValueError('ambiguous partition job: '+phase)
         if not rows:continue
         job=rows[0]
@@ -17,10 +20,10 @@ def collect(jobs,logs,run,head):
         if job['status']!='completed':continue
         if job['conclusion']!='success':raise ValueError('partition job not successful: '+phase)
         completed[phase]=job
-    if len(completed)!=len(PHASES):return None
+    if len(completed)!=len(names):return None
     selected={}
     for phase,job in completed.items():
-        matches=PAT.findall(logs(job['id']))
+        matches=pattern.findall(logs(job['id']))
         if len(matches)!=1 or matches[0][0]!=phase:raise ValueError('ambiguous or missing actual artifact log receipt')
         selected[phase]=matches[0][1:]
     return selected

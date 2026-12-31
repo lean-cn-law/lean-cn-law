@@ -27,6 +27,12 @@ on:
         default: ""
         type: string
 
+      national_matrix_ab_sha:
+        description: "Reviewed exact SHA for National matrix qualification (optional)"
+        required: false
+        default: ""
+        type: string
+
       partition_ab_sha:
         description: "Reviewed exact commit SHA for real full-law same-run partition build (optional)"
         required: false
@@ -41,6 +47,253 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  national_trial_seed:
+    name: National trial seed
+    if: github.event_name == 'workflow_dispatch' && inputs.national_matrix_ab_sha != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+    env:
+      APPROVED_PARTITION_SHA: ${{ inputs.national_matrix_ab_sha }}
+    outputs:
+      matrix: ${{ steps.build.outputs.matrix }}
+      plan_id: ${{ steps.plan.outputs.artifact-id }}
+      plan_digest: ${{ steps.plan.outputs.artifact-digest }}
+      seed_id: ${{ steps.seed.outputs.artifact-id }}
+      seed_digest: ${{ steps.seed.outputs.artifact-digest }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Verify exact reviewed source and protected base
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = lean-cn-law/lean-cn-law
+          test "$APPROVED_PARTITION_SHA" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 scripts/legacy_import_baseline.py --prepare-ci
+      - name: Install original witness dependencies
+        run: python3 -m pip install -r scripts/search-requirements.txt
+      - name: Install pinned Lean toolchain
+        run: |
+          if [ ! -x "$HOME/.elan/bin/elan" ]; then
+            curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(tr -d '\r\n' < lean-toolchain)"
+      - name: Build actual shared National test dependencies
+        id: build
+        run: |
+          mkdir "$RUNNER_TEMP/national-plan" "$RUNNER_TEMP/national-seed"
+          python3 scripts/verification/national_trial.py seed "$RUNNER_TEMP/national-plan/packet.zip" "$RUNNER_TEMP/national-seed/packet.zip"
+      - name: Upload immutable National plan
+        id: plan
+        uses: actions/upload-artifact@v6
+        with:
+          name: national-trial-plan-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/national-plan/packet.zip
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: false
+          compression-level: 0
+      - name: Upload immutable National seed
+        id: seed
+        uses: actions/upload-artifact@v6
+        with:
+          name: national-trial-seed-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/national-seed/packet.zip
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: false
+          compression-level: 0
+
+  national_trial_primary:
+    name: National trial primary proofs
+    if: github.event_name == 'workflow_dispatch' && inputs.national_matrix_ab_sha != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+    env:
+      APPROVED_PARTITION_SHA: ${{ inputs.national_matrix_ab_sha }}
+    needs: [national_trial_seed]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Verify exact reviewed source and protected base
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = lean-cn-law/lean-cn-law
+          test "$APPROVED_PARTITION_SHA" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 scripts/legacy_import_baseline.py --prepare-ci
+      - name: Install original witness dependencies
+        run: python3 -m pip install -r scripts/search-requirements.txt
+      - name: Install pinned Lean toolchain
+        run: |
+          if [ ! -x "$HOME/.elan/bin/elan" ]; then
+            curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(tr -d '\r\n' < lean-toolchain)"
+      - name: Download exact same-run plan archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ needs.national_trial_seed.outputs.plan_id }}
+          ARTIFACT_DIGEST: ${{ needs.national_trial_seed.outputs.plan_digest }}
+        run: bash scripts/verification/partition_download.sh "$ARTIFACT_ID" "$ARTIFACT_DIGEST" "national-trial-plan-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/national-plan.zip"
+      - name: Download exact same-run seed archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ needs.national_trial_seed.outputs.seed_id }}
+          ARTIFACT_DIGEST: ${{ needs.national_trial_seed.outputs.seed_digest }}
+        run: bash scripts/verification/partition_download.sh "$ARTIFACT_ID" "$ARTIFACT_DIGEST" "national-trial-seed-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/national-seed.zip"
+      - name: Actual National and NormVerify proofs
+        run: python3 scripts/verification/national_trial.py primary "$RUNNER_TEMP/national-plan.zip" "$RUNNER_TEMP/national-seed.zip"
+
+  national_trial_workers:
+    name: National qualification (${{ matrix.slot }})
+    if: github.event_name == 'workflow_dispatch' && inputs.national_matrix_ab_sha != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+    env:
+      APPROVED_PARTITION_SHA: ${{ inputs.national_matrix_ab_sha }}
+    needs: [national_trial_seed]
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        slot: ${{ fromJSON(needs.national_trial_seed.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Verify exact reviewed source and protected base
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = lean-cn-law/lean-cn-law
+          test "$APPROVED_PARTITION_SHA" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 scripts/legacy_import_baseline.py --prepare-ci
+      - name: Install original witness dependencies
+        run: python3 -m pip install -r scripts/search-requirements.txt
+      - name: Install pinned Lean toolchain
+        if: ${{ !contains(matrix.slot, '-corpus-') }}
+        run: |
+          if [ ! -x "$HOME/.elan/bin/elan" ]; then
+            curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          "$HOME/.elan/bin/elan" toolchain install "$(tr -d '\r\n' < lean-toolchain)"
+      - name: Download exact same-run plan archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ needs.national_trial_seed.outputs.plan_id }}
+          ARTIFACT_DIGEST: ${{ needs.national_trial_seed.outputs.plan_digest }}
+        run: bash scripts/verification/partition_download.sh "$ARTIFACT_ID" "$ARTIFACT_DIGEST" "national-trial-plan-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/national-plan.zip"
+      - name: Download exact same-run seed archive
+        if: ${{ !contains(matrix.slot, '-corpus-') }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ needs.national_trial_seed.outputs.seed_id }}
+          ARTIFACT_DIGEST: ${{ needs.national_trial_seed.outputs.seed_digest }}
+        run: bash scripts/verification/partition_download.sh "$ARTIFACT_ID" "$ARTIFACT_DIGEST" "national-trial-seed-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/national-seed.zip"
+      - name: Actual isolated National regression partition
+        env:
+          SLOT: ${{ matrix.slot }}
+        run: |
+          mkdir "$RUNNER_TEMP/national-receipt"
+          python3 scripts/verification/national_trial.py worker "$RUNNER_TEMP/national-plan.zip" "$RUNNER_TEMP/national-seed.zip" --slot "$SLOT" --receipt "$RUNNER_TEMP/national-receipt/packet.zip"
+      - name: Upload immutable National worker receipt
+        id: receipt
+        uses: actions/upload-artifact@v6
+        with:
+          name: national-trial-${{ matrix.slot }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/national-receipt/packet.zip
+          if-no-files-found: error
+          overwrite: false
+          retention-days: 1
+          compression-level: 0
+      - name: Record exact National worker artifact identity
+        env:
+          SLOT: ${{ matrix.slot }}
+          ARTIFACT_ID: ${{ steps.receipt.outputs.artifact-id }}
+          ARTIFACT_DIGEST: ${{ steps.receipt.outputs.artifact-digest }}
+        run: printf 'NATIONAL_PACKET %s %s %s\n' "$SLOT" "$ARTIFACT_ID" "$ARTIFACT_DIGEST"
+
+  national_trial_aggregate:
+    name: National trial exhaustive qualification
+    if: always() && github.event_name == 'workflow_dispatch' && inputs.national_matrix_ab_sha != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+    env:
+      APPROVED_PARTITION_SHA: ${{ inputs.national_matrix_ab_sha }}
+    needs: [national_trial_seed, national_trial_primary, national_trial_workers]
+    steps:
+      - name: Require all actual trial jobs
+        env:
+          SEED_RESULT: ${{ needs.national_trial_seed.result }}
+          PRIMARY_RESULT: ${{ needs.national_trial_primary.result }}
+          WORKER_RESULT: ${{ needs.national_trial_workers.result }}
+        run: |
+          test "$SEED_RESULT" = success
+          test "$PRIMARY_RESULT" = success
+          test "$WORKER_RESULT" = success
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Verify exact reviewed source and protected base
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = lean-cn-law/lean-cn-law
+          test "$APPROVED_PARTITION_SHA" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 scripts/legacy_import_baseline.py --prepare-ci
+      - name: Install original witness dependencies
+        run: python3 -m pip install -r scripts/search-requirements.txt
+      - name: Download exact same-run plan archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ needs.national_trial_seed.outputs.plan_id }}
+          ARTIFACT_DIGEST: ${{ needs.national_trial_seed.outputs.plan_digest }}
+        run: bash scripts/verification/partition_download.sh "$ARTIFACT_ID" "$ARTIFACT_DIGEST" "national-trial-plan-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/national-plan.zip"
+      - name: Verify official exact disjoint test receipts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir "$RUNNER_TEMP/national-aggregate"
+          python3 scripts/verification/national_trial.py aggregate "$RUNNER_TEMP/national-plan.zip" "$RUNNER_TEMP/national-aggregate"
+
   partition_producer:
     name: Real law partition build (producer)
     if: github.event_name == 'workflow_dispatch' && inputs.partition_ab_sha != ''

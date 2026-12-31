@@ -35,6 +35,39 @@ class RegressionShardTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "index"):
             runner.partition(tests, 3, 3)
 
+    def test_matrix_exact_original_groups_and_receipt_coverage(self):
+        import copy
+        def case(tid):
+            value = unittest.FunctionTestCase(lambda: None)
+            value.id = lambda: tid
+            return value
+        tests = [case(f"test_other_{j}.Cases.test_{i:02}") for j in range(16) for i in range(12)]
+        tests += [case(f"{runner.PROBE_CLASS}.{method}") for method in runner.PROBE_WEIGHTS]
+        tests += [case(f"test_review_pages.ReviewTests.test_{i:02}") for i in range(8)]
+        plan = runner.matrix_plan(tests, [1, 3], other_parts=3,
+                                  weights={tests[0].id(): 400.})
+        expected = [t.id() for i in (1,3) for t in runner.partition(tests,i,4)]
+        self.assertCountEqual([tid for ids in plan["slots"].values() for tid in ids],expected)
+        self.assertEqual(len([s for s in plan["slots"] if "-other-" in s]),6)
+        identity = {"repo":"r","run":"1","attempt":"1","head":"h","tree":"t","base":"b"}
+        receipts = [dict(identity=identity, plan=runner.matrix_digest(plan), slot=slot,
+                         selection=ids, successful=True) for slot,ids in plan["slots"].items()]
+        runner.verify_matrix_receipts(tests,plan,identity,receipts)
+        for bad in (receipts[:-1],receipts+[receipts[0]]):
+            with self.assertRaises(ValueError):
+                runner.verify_matrix_receipts(tests,plan,identity,bad)
+        for key,value in (("identity",dict(identity,head="wrong")),("plan","wrong"),
+                          ("selection",[]),("successful",False)):
+            broken=copy.deepcopy(receipts); broken[0][key]=value
+            with self.assertRaises(ValueError):
+                runner.verify_matrix_receipts(tests,plan,identity,broken)
+        forged=copy.deepcopy(plan)
+        slot=next(iter(forged["slots"])); forged["slots"][slot].pop()
+        with self.assertRaises(ValueError):runner.validate_matrix_plan(tests,forged)
+        forged=copy.deepcopy(plan)
+        slot=next(iter(forged["slots"])); forged["slots"][slot].append(forged["slots"][slot][0])
+        with self.assertRaises(ValueError):runner.validate_matrix_plan(tests,forged)
+
     def test_article_syntax_proofs_are_required_but_reader_labels_are_advisory(self):
         workflow = (ROOT / ".github/workflows/ci.yml").read_text()
         for name, command, advisory in (
