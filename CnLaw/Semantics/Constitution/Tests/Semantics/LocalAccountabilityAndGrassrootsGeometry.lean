@@ -24,6 +24,8 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«112-AutonomousOrga
 import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
 import CnLaw.Kernel.Syntax.Tree.Relation
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«111-GrassrootsAutonomy»
+import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«028-PublicOrder»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«120-AutonomousPublicSecurity»
 
 namespace NativeAccountabilityScope
 open CnLaw CnLaw.Objects CnLaw.Syntax CnLaw.Syntax.Static
@@ -117,6 +119,37 @@ private def reportCase (e : Edition) (sentence : Lean.Name) (body : ObjectRef)
   let parent ← marker.parent?
   changedLabel parent (fun g => {g with dependency := some .amod}) fun altered =>
     return (targets altered `auditIndependence.accountability).isSome).getD false
+
+-- A shared public-security object does not mean the two institutions have
+-- the same action or authority. Source identity and actual clause roles
+-- remain independently checked.
+private def securityObjects := (Tests.Sources.HistoricalCorpus.registryFor
+  (inputs ++ [CnLaw.Semantics.Constitution.PublicOrder.article28,article111,article120])).toOption
+
+#guard Tests.Sources.HistoricalCorpus.supportedEditions.all fun e => (show Option Bool from do
+  let db ← securityObjects
+  let sourceKey := CnLaw.Semantics.Constitution.PublicOrder.article28.key `maintainPublicOrder
+  let source ← (db.atEdition sourceKey e).toOption
+  let head ← loc source `maintainPublicOrder.publicSecurity
+  let order ← loc source `maintainPublicOrder.order
+  let a ← (db.atEdition (article111.key `committeeWork) e).toOption
+  let b ← (db.atEdition (article120.key `securityForce) e).toOption
+  let one ← loc a `committeeWork.publicSecurity
+  let two ← loc b `securityForce.publicSecurity
+  let ap ← one.parent?
+  let bp ← two.parent?
+  let read ← db.modelWithOrigin
+  let first ← (read (article111.key `committeeWork) e `committeeWork.publicSecurity).toOption
+  let second ← (read (article120.key `securityForce) e `securityForce.publicSecurity).toOption
+  let sourceTrace := fun (trace : ModelResolution Bindings) =>
+    trace.steps.getLast?.any (fun step => step.owner == sourceKey &&
+      step.evidence.any (fun witness => witness.site == source.record.site))
+  return idAt head == some ⟨"cn.constitution.art28.publicSecurity"⟩ &&
+    idAt one == idAt head && idAt two == idAt head && idAt order != idAt head &&
+    sourceTrace first && sourceTrace second &&
+    ap.node.row.grammar.dependency == some .xcomp &&
+    bp.node.row.grammar.dependency == some .acl).getD false
+
 end NativeAccountabilityScope
 
 namespace Native111Class

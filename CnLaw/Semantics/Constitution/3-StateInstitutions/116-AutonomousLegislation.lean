@@ -72,7 +72,7 @@ formalized_article article116
       | VERB "报" => model submit := regionApproval.submit
       | NOUN .obl
         | NOUN .adjunction .nmod
-          | NOUN "省"
+          | NOUN "省" => model province := divisionOutline.kindProvince
           | CCONJ "或者"
           | NOUN "自治区" .conj => use_term divisionOutline.autonomousRegionTerm as regionKind
           | PART "的"

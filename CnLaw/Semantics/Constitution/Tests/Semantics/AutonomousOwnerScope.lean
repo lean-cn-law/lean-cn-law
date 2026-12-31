@@ -20,6 +20,7 @@ import CnLaw.Semantics.Constitution.«3-StateInstitutions».«057-CongressStatus
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«078-CongressLegislativeReservation»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«095-LocalInstitutions»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«096-LocalCongressStatus»
+import CnLaw.Semantics.Constitution.«3-StateInstitutions».«097-LocalDeputyElections»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«112-AutonomousOrganComposition»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«113-AutonomousRepresentation»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«114-AutonomousExecutiveOffices»
@@ -51,6 +52,7 @@ private def inputs := [
   CnLaw.Semantics.Constitution.CongressLegislativeReservation.article78,
   CnLaw.Semantics.Constitution.LocalInstitutions.article95,
   CnLaw.Semantics.Constitution.LocalCongressStatus.article96,
+  CnLaw.Semantics.Constitution.LocalDeputyElections.article97,
   CnLaw.Semantics.Constitution.StateInstitution.article112,
   CnLaw.Semantics.Constitution.StateInstitution.article113,
   CnLaw.Semantics.Constitution.StateInstitution.article114,
@@ -152,4 +154,80 @@ private def languageScope (e : Edition) : Option Bool := do
     evaluate [({demand.key with instanceId := {event with event := ⟨"fixture.other"⟩}},sample 1)] == .undetermined
 
 #guard supportedEditions.all fun e => languageScope e == some true
+
+-- Reuse the actual general ethnic community and local congress deputy
+-- terms, without equating all communities or deriving factual membership.
+private def referenceOrigins (e : Edition) : Option Bool := do
+  let db ← database
+  let ethnicKey := EthnicRelations.article4.key `ethnicEquality
+  let deputyKey := LocalDeputyElections.article97.key `localElection
+  let es ← (db.atEdition ethnicKey e).toOption
+  let ds ← (db.atEdition deputyKey e).toOption
+  let ethnic ← field es `ethnicEquality.community
+  let deputy ← field ds `localElection.deputy
+  let a ← (db.atEdition (article113.key `representation) e).toOption
+  let b ← (db.atEdition (article113.key `standingRepresentation) e).toOption
+  let c ← (db.atEdition (article114.key `executiveOffice) e).toOption
+  let ae ← field a `representation.autonomousEthnicCommunity
+  let be ← field b `standingRepresentation.autonomousEthnicCommunity
+  let ce ← field c `executiveOffice.autonomousEthnicCommunity
+  let one ← field a `representation.autonomousDeputy
+  let two ← field a `representation.otherDeputy
+  let ar ← (ae.resolve `ethnicEquality.communityTerm).toOption
+  let br ← (be.resolve `ethnicEquality.communityTerm).toOption
+  let cr ← (ce.resolve `ethnicEquality.communityTerm).toOption
+  let oneRef ← (one.resolve `localElection.localDeputyTerm).toOption
+  let twoRef ← (two.resolve `localElection.localDeputyTerm).toOption
+  return [ar.targetKey,br.targetKey,cr.targetKey] == [ethnicKey,ethnicKey,ethnicKey] &&
+    [ar.target.edition,br.target.edition,cr.target.edition] == [e,e,e] &&
+    [ar.origin.id,br.origin.id,cr.origin.id] == [ethnic.id,ethnic.id,ethnic.id] &&
+    ethnic.objectReference.toOption == some (.object ⟨"cn.constitution.art4.ethnicCommunities"⟩) &&
+    ae.objectReference.toOption == ethnic.objectReference.toOption &&
+    be.objectReference.toOption == ethnic.objectReference.toOption &&
+    ce.objectReference.toOption == ethnic.objectReference.toOption &&
+    oneRef.targetKey == deputyKey && twoRef.targetKey == deputyKey &&
+    oneRef.target.edition == e && twoRef.target.edition == e &&
+    oneRef.origin.id == deputy.id && twoRef.origin.id == deputy.id &&
+    one.objectReference.toOption == some (.object ⟨"cn.role.localCongress.deputy"⟩) &&
+    two.objectReference.toOption == one.objectReference.toOption && one.id != two.id &&
+    (ae.resolve `localElection.localDeputyTerm).toOption.isNone &&
+    (one.resolve `ethnicEquality.communityTerm).toOption.isNone
+
+#guard supportedEditions.all fun e => referenceOrigins e == some true
+
+-- A generic constitutional autonomy term is cited as the object of the
+-- second power; no particular autonomy competence follows from the citation.
+-- The lower-level regulation approver's province is a category, not an
+-- autonomous region or a particular province.
+#guard supportedEditions.all fun e => (show Option Bool from do
+  let db ← database
+  let p ← (db.atEdition (article115.key `autonomyPowers) e).toOption
+  let power ← field p `autonomyPowers.autonomyPower
+  let ref ← (power.resolve `regionalAutonomy.autonomyPowerTerm).toOption
+  let originKey := EthnicRelations.article4.key `regionalAutonomy
+  let actual ← (db.atEdition originKey e).toOption
+  let head ← field actual `regionalAutonomy.autonomyPower
+  let lower ← (db.atEdition (article116.key `lowerApproval) e).toOption
+  let province ← field lower `lowerApproval.province
+  let region ← field lower `lowerApproval.regionKind
+  let provinceSourceKey := GeneralPrinciple.article30.key `divisionOutline
+  let provinceSource ← (db.atEdition provinceSourceKey e).toOption
+  let named ← field provinceSource `divisionOutline.kindProvince
+  let read ← db.modelWithOrigin
+  let trace ← (read (article116.key `lowerApproval) e `lowerApproval.province).toOption
+  return ref.targetKey == originKey && ref.target.edition == e &&
+    ref.origin.node.start ≤ head.id && head.id ≤ ref.origin.id &&
+    ref.origin.head.map (·.id) == some head.id &&
+    head.objectReference.toOption == some (.object ⟨"cn.constitution.art4.autonomyPower"⟩) &&
+    power.objectReference.toOption == head.objectReference.toOption &&
+    ref.origin.objectReference.toOption == head.objectReference.toOption &&
+    power.node.row.grammar.dependency == some .obj &&
+    (power.resolve `regionalAutonomy.autonomousOrganTerm).toOption.isNone &&
+    province.objectReference.toOption == some (territory "province") &&
+    province.objectReference.toOption == named.objectReference.toOption &&
+    region.objectReference.toOption == some (territory "autonomous-region") &&
+    province.objectReference.toOption != region.objectReference.toOption &&
+    trace.steps.getLast?.any (fun step => step.owner == provinceSourceKey &&
+      step.evidence.any (fun witness => witness.site == provinceSource.record.site))).getD false
+
 end NativeAutonomousOwnerScope

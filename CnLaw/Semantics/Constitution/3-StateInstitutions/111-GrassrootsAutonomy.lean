@@ -113,7 +113,7 @@ formalized_article article111
       | VERB "协助" => model assist : ObjectId := ⟨"cn.constitution.art111.assist"⟩ => { explanation := "协助并非取得公安职权。" }
       | VERB .xcomp
         | VERB "维护"
-        | NOUN "社会治安" .obj
+        | NOUN "社会治安" .obj => model publicSecurity := CnLaw.Semantics.Constitution.PublicOrder.maintainPublicOrder.publicSecurity
     | PUNCT "，"
     | VERB .conj model communicationKind : NKind := .procedure
       | CCONJ "并且"

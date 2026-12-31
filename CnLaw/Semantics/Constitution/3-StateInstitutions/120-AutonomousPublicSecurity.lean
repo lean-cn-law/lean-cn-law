@@ -33,7 +33,7 @@ formalized_article article120
         | S .adjunction .acl
           | NOUN "本地方" .nmod
           | VERB "维护" => model maintain : ObjectId := ⟨"cn.constitution.art120.maintainOrder"⟩
-          | NOUN "社会治安" .obj
+          | NOUN "社会治安" .obj => model publicSecurity := CnLaw.Semantics.Constitution.PublicOrder.maintainPublicOrder.publicSecurity
           | PART "的"
         | NOUN "公安部队" => model force : ObjectRef := (.category ⟨"cn.classification.state-organ"⟩ ⟨"prc.autonomous_area.public_security_force"⟩) => { explanation := "限定地方社会治安，不由此推定已成立或一般军事权限。" }
     | PUNCT "。"

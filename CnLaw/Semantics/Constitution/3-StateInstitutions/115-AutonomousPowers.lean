@@ -43,7 +43,7 @@ formalized_article article115
             | PART "的"
           | NOUN "权限"
       | VERB "行使" => model exerciseAutonomy : ObjectId := ⟨"cn.constitution.art115.exerciseAutonomy"⟩
-      | NOUN "自治权" .obj
+      | NOUN "自治权" .obj => use_term regionalAutonomy.autonomyPowerTerm as autonomyPower
     | PUNCT "，"
     | VERB .conj model implementationKind : NKind := .duty
       | ADP .adjunction .obl
