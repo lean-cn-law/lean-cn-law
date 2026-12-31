@@ -1,4 +1,5 @@
 import CnLaw.Kernel.Temporal.Edition.Index
+import CnLaw.Kernel.Syntax.Source.ScopeIndex
 import CnLaw.Kernel.Syntax.Source.EditionRegistry
 import CnLaw.Kernel.Syntax.Article
 import CnLaw.Kernel.Syntax.Source.SentenceAddress
@@ -270,3 +271,42 @@ edition_family for registered "missing-basis" titled "Synthetic" where
 edition_family for registered "invalid-minute" titled "Synthetic" time_basis "clock" where
   enacted ("v1", 20260102 at 9:60)
 end InvalidAuthoredClock
+
+
+namespace SourceScopeSweepFixture
+open CnLaw.Syntax.Static
+
+-- One thousand genuine source changes in a much larger ordinal domain:
+-- the implementation constructs cuts, not one record per edition.
+private def amendmentRows : List (Interval × Nat) :=
+  (List.range 1000).map fun i => (⟨i * 1000, i * 1000 + 499⟩,i)
+
+private def sparseAmendments : Bool := Id.run do
+  let some index := SourceScopeIndex.prepare 1000000 amendmentRows | return false
+  return index.boundaryCount == 2000 &&
+    (List.range 1000).all (fun i =>
+      index.activeAt (i * 1000) == some [i] &&
+      index.activeAt (i * 1000 + 499) == some [i] &&
+      index.activeAt (i * 1000 + 500) == some [] &&
+      index.activeAt (i * 1000 + 999) == some [] &&
+      (index.runAt (i * 1000 + 250)).any (fun run =>
+        run.scope.first == i * 1000 && run.scope.last == i * 1000 + 499 && run.active == [i]) &&
+      (index.runAt (i * 1000 + 750)).any (fun run =>
+        run.scope.first == i * 1000 + 500 && run.scope.last == i * 1000 + 999 && run.active.isEmpty)) &&
+    (index.activeAt 1000000).isNone
+
+#guard sparseAmendments
+
+-- Actual overlap, ordered duplicate values, equal start/end cuts,
+-- out-of-domain and invalid windows must not be collapsed to a winner.
+private def overlapRows : List (Interval × Nat) :=
+  [(⟨4,9⟩,7),(⟨0,4⟩,9),(⟨4,4⟩,7),(⟨5,5⟩,8)]
+
+#guard (do
+  let index ← SourceScopeIndex.prepare 10 overlapRows
+  return (List.range 10).all fun i =>
+    index.activeAt i == some ((overlapRows.filter (fun row => row.1.contains i)).map Prod.snd)) == some true
+#guard (SourceScopeIndex.prepare 10 ([(⟨7,6⟩,1)] : List (Interval × Nat))).isNone
+#guard (SourceScopeIndex.prepare 10 ([(⟨0,10⟩,1)] : List (Interval × Nat))).isNone
+
+end SourceScopeSweepFixture

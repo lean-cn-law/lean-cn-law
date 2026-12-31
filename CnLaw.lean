@@ -130,6 +130,8 @@ import CnLaw.Kernel.Syntax.Source.ParentColumn
 import CnLaw.Kernel.Syntax.Source.Program
 import CnLaw.Kernel.Syntax.Source.Query
 import CnLaw.Kernel.Syntax.Source.Query.Validation
+import CnLaw.Kernel.Syntax.Source.ScopeIndex
+import CnLaw.Kernel.Syntax.Source.ScopeIndex.Proofs
 import CnLaw.Kernel.Syntax.Source.SentenceAddress
 import CnLaw.Kernel.Syntax.Static
 import CnLaw.Kernel.Syntax.Tree.Adposition
@@ -179,6 +181,7 @@ import CnLaw.Kernel.Syntax.Tree.TemporalProhibition
 import CnLaw.Kernel.Syntax.Tree.Threshold
 import CnLaw.Kernel.Syntax.Verification.Completeness
 import CnLaw.Kernel.Syntax.Verification.Effect
+import CnLaw.Kernel.Temporal.BoundarySweep
 import CnLaw.Kernel.Temporal.Clock
 import CnLaw.Kernel.Temporal.Clock.Boundary
 import CnLaw.Kernel.Temporal.Clock.Proofs
