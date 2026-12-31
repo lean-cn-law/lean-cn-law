@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_08_001",
+    "article": "5",
+    "module": "CnLaw.Semantics.Criminal.GeneralProvisions.ProportionalityCrime",
+    "theorem": "CnLaw.Semantics.CriminalProportionality.art5_proportionality_iff"
+  }
+]
