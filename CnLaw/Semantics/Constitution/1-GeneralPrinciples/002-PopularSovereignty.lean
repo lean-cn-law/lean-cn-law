@@ -200,6 +200,7 @@ end CnLaw.Semantics.Constitution.GeneralPrinciple
 import CnLaw.Kernel.Syntax.Tree.Relation
 import CnLaw.Semantics.Constitution.Tests.Sources.Geometry
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+import CnLaw.Semantics.Constitution.«0-Preamble».«006-SocialistTransformation»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.Tests.Adapters.ConstitutionSovereignty
@@ -430,8 +431,35 @@ open CnLaw.Objects.RelationClaims
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.LegalModel
 open CnLaw.Semantics.Constitution GeneralPrinciple CnLaw.Semantics.OrganizationAuthority
 
+private def channelInputs := [Preamble.Paragraph06.preamble,article1,article2]
+
+private def exactAllianceSource (e : Edition) : Option Bool := do
+  let missing ← (HistoricalCorpus.registryFor [article1,article2]).toOption
+  let nature ← (missing.atEdition (article1.key `stateNature) e).toOption
+  let alliance := (← (query nature `stateNature.alliance).toOption).cursor
+  let head := (← (query nature `stateNature.allianceHead).toOption).cursor
+  let .error .missingEvidence := alliance.resolve `paragraph6sentence3_1982.workerPeasantAllianceTerm | none
+  let .error .missingEvidence := head.resolve `paragraph6sentence3_1982.workerPeasantAllianceTerm | none
+  guard (alliance.objectId.toOption.isNone && head.objectId.toOption.isNone)
+  let db ← (HistoricalCorpus.registryFor channelInputs).toOption
+  let nature ← (db.atEdition (article1.key `stateNature) e).toOption
+  let alliance := (← (query nature `stateNature.alliance).toOption).cursor
+  let head := (← (query nature `stateNature.allianceHead).toOption).cursor
+  let first ← (db.atEdition (Preamble.Paragraph06.preamble.key `paragraph6sentence3_1982) e).toOption
+  let term ← (first.term `paragraph6sentence3_1982.workerPeasantAllianceTerm).toOption
+  let original ← (alliance.resolve `paragraph6sentence3_1982.workerPeasantAllianceTerm).toOption
+  let lexical ← (head.resolve `paragraph6sentence3_1982.workerPeasantAllianceTerm).toOption
+  return original.targetKey == first.record.site.identity && lexical.targetKey == original.targetKey &&
+    original.target.record.site == first.record.site && lexical.target.record.site == first.record.site &&
+    original.origin.id == term.origin.id && lexical.origin.id == term.origin.id &&
+    original.target.ref == nature.ref && lexical.target.ref == nature.ref &&
+    term.spelling == "工农联盟" && alliance.objectId.toOption == some ⟨"cn.constitution.workerPeasantAlliance"⟩ &&
+    head.objectId.toOption == alliance.objectId.toOption
+
+#guard HistoricalCorpus.supportedEditions.all fun e => exactAllianceSource e == some true
+
 private def channels2 (e : Edition) : Option Bool := do
-  let db ← (HistoricalCorpus.registryFor [article1,article2]).toOption
+  let db ← (HistoricalCorpus.registryFor channelInputs).toOption
   let nature ← (db.atEdition (article1.key `stateNature) e).toOption
   let worker := (← (query nature `stateNature.workerClassHead).toOption).cursor
   let alliance := (← (query nature `stateNature.alliance).toOption).cursor

@@ -75,6 +75,7 @@ formalized_article article35
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Tree.Qualification
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivateProperty»
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«035-PoliticalFreedoms»
@@ -83,8 +84,18 @@ open CnLaw.Semantics.Constitution.Tests.Sources
 
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Semantics.Constitution PoliticalFreedoms
 open CnLaw.Objects CnLaw.Organization GeneralPrinciple PrivateProperty
-private def inspectPositions (e : Edition) : Option Bool := do
+private def exactCountrySourceMissing (e : CnLaw.Semantics.Constitution.Edition) : Option Bool := do
   let db ← (HistoricalCorpus.registryFor [article1,article13,article35]).toOption
+  let selected ← (db.atEdition (article35.key `politicalFreedoms) e).toOption
+  let country := (← (query selected `politicalFreedoms.country).toOption).cursor
+  let relay ← (country.resolve `stateNature.prcTerm).toOption
+  let .error .missingEvidence := relay.origin.resolve `paragraph5sentence1_1982.prcTerm | none
+  return country.objectId.toOption.isNone
+
+#guard HistoricalCorpus.supportedEditions.all fun e => exactCountrySourceMissing e == some true
+
+private def inspectPositions (e : Edition) : Option Bool := do
+  let db ← (HistoricalCorpus.registryFor [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,article1,article13,article35]).toOption
   let key := article35.key `politicalFreedoms
   let s ← (db.atEdition key e).toOption
   let root := (← (query s `politicalFreedoms).toOption).cursor
@@ -162,7 +173,7 @@ private def inspectPositions (e : Edition) : Option Bool := do
   for (i,row) in mutations do
     let old ← sentence.rows[i]?
     let bad := {article35 with sentences := [{sentence with rows := sentence.rows.set i {old with row}}]}
-    let alt ← (HistoricalCorpus.registryFor [article1,article13,bad]).toOption
+    let alt ← (HistoricalCorpus.registryFor [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,article1,article13,bad]).toOption
     let other ← (alt.atEdition key e).toOption
     let hit ← (query other `politicalFreedoms).toOption
     guard (other.record.site == s.record.site && !validate s other.record.site other.record.tree.rows &&

@@ -315,6 +315,7 @@ end CnLaw.Semantics.Constitution.LaborAndEmployment
 
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.Tests.Semantics.ScopeEvidence
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
@@ -334,7 +335,17 @@ open CnLaw.Semantics.Constitution.Tests.Sources
 namespace VerifiedRight42
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
 open Tests.InstitutionEvidence Tests LaborAndEmployment
-private def registry42 := (HistoricalCorpus.registryFor [GeneralPrinciple.article1,EthnicRelations.article4,PrivateProperty.article13,StateEnterprise.article16,LaborAndEmployment.article42]).toOption
+private def exactCountrySourceMissing (e : CnLaw.Semantics.Constitution.Edition) : Option Bool := do
+  let db ← (HistoricalCorpus.registryFor [GeneralPrinciple.article1,EthnicRelations.article4,PrivateProperty.article13,StateEnterprise.article16,LaborAndEmployment.article42]).toOption
+  let selected ← (db.atEdition (LaborAndEmployment.article42.key `laborRights) e).toOption
+  let country := (← (query selected `laborRights.country).toOption).cursor
+  let relay ← (country.resolve `stateNature.prcTerm).toOption
+  let .error .missingEvidence := relay.origin.resolve `paragraph5sentence1_1982.prcTerm | none
+  return country.objectId.toOption.isNone
+
+#guard HistoricalCorpus.supportedEditions.all fun e => exactCountrySourceMissing e == some true
+
+private def registry42 := (HistoricalCorpus.registryFor [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,GeneralPrinciple.article1,EthnicRelations.article4,PrivateProperty.article13,StateEnterprise.article16,LaborAndEmployment.article42]).toOption
 namespace SelectedScope42
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Semantics.Constitution
 open LaborAndEmployment
@@ -840,7 +851,7 @@ private def employment42 (e : Edition) : Bool :=
 #guard [Edition.amended1993,.amended1999,.amended2004,.amended2018].all fun e => (jobAt e).any fun j =>
   j.enterprise == (⟨"cn.constitution.art16.enterpriseCategory"⟩ : ObjectId) &&
     j.nature == (⟨"cn.constitution.art16.stateOwnedEnterprise"⟩ : ObjectId)
-#guard (HistoricalCorpus.registryFor [article42, GeneralPrinciple.article1, EthnicRelations.article4]).toOption.any fun db =>
+#guard (HistoricalCorpus.registryFor [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,article42, GeneralPrinciple.article1, EthnicRelations.article4]).toOption.any fun db =>
   HistoricalCorpus.supportedEditions.all fun e =>
     (db.atEdition (article42.key `promoteAndReward) e).toOption.any fun s =>
       (do

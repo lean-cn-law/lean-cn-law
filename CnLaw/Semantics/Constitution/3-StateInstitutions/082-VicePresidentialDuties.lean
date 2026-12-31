@@ -65,6 +65,7 @@ end CnLaw.Semantics.Constitution.VicePresidentialDuties
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.Tests.Semantics.ClauseEvidence
 import CnLawNational.N.Constitution.S001.Part002
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«079-PresidentialElection»
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«082-VicePresidentialDuties»
@@ -83,8 +84,18 @@ private def reference := CnLawNational.N.Constitution.S001.i_169.rules ++ CnLawN
   reference.map (·.quote)
 #guard reference.map (·.kind) == [.duty, .permission]
 
-private def check82 : Option Bool := do
+private def exactCountrySourceMissing (e : CnLaw.Semantics.Constitution.Edition) : Option Bool := do
   let db ← (HistoricalCorpus.registryFor [GeneralPrinciple.article1,PresidentialElection.article79,article82]).toOption
+  let selected ← (db.atEdition (article82.key `delegation) e).toOption
+  let country := (← (query selected `delegation.viceState).toOption).cursor
+  let relay ← (country.resolve `stateNature.prcTerm).toOption
+  let .error .missingEvidence := relay.origin.resolve `paragraph5sentence1_1982.prcTerm | none
+  return country.objectId.toOption.isNone
+
+#guard HistoricalCorpus.supportedEditions.all fun e => exactCountrySourceMissing e == some true
+
+private def check82 : Option Bool := do
+  let db ← (HistoricalCorpus.registryFor [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,GeneralPrinciple.article1,PresidentialElection.article79,article82]).toOption
   let vice : ObjectId := ⟨"cn.office.vicePresident"⟩
   let president : ObjectId := ⟨"cn.office.president"⟩
   let mandate : ObjectId := ⟨"commission"⟩
