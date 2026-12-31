@@ -16,7 +16,7 @@ open CnLaw.Syntax.SemanticCompleteness
 edition_family for registered "fixture-completeness-errors" titled "合成拒绝语法夹具" where
   enacted ("2020-01-01", 20200101)
 
-/-- error: a material token cannot inherit a grammar-only relation as its model -/
+/-- error: at byte (some 1123): a material token cannot inherit a grammar-only relation as its model -/
 #guard_msgs in
 formalized_article rejectedStandalone1 retained_from .enacted2020 where
   | S rejected source 901 "1"
@@ -26,7 +26,7 @@ formalized_article rejectedStandalone1 retained_from .enacted2020 where
         | NOUN "单位" []
         | VERB "决定" .conj
 
-/-- error: expected a single typed condition predicate -/
+/-- error: at byte (some 1415): expected a single typed condition predicate -/
 #guard_msgs in
 formalized_article rejectedStandalone2 retained_from .enacted2020 where
   | S rejected source 902 "1"
