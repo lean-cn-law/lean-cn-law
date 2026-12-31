@@ -215,8 +215,12 @@ import CnLaw.Kernel.VotingThreshold
 import CnLaw.Generated.AdminRegAudit
 import CnLaw.Generated.AdminVersionRegression
 import CnLaw.Generated.Administrative.AdministrativePenaltyLaw
+import CnLaw.Generated.Administrative.ArchivesLawImplementationRegulation
+import CnLaw.Generated.Administrative.DetentionCenterRegulation
 import CnLaw.Generated.Administrative.EarthquakeForecastAdministrationRegulation
+import CnLaw.Generated.Administrative.MeteorologicalFacilitiesProtectionRegulation
 import CnLaw.Generated.Administrative.MuseumRegulation
+import CnLaw.Generated.Administrative.PoliceWeaponsRegulation
 import CnLaw.Generated.Administrative.PublicInstitutionAbsence
 import CnLaw.Generated.Administrative.PublicInstitutionArticle16
 import CnLaw.Generated.Administrative.PublicInstitutionPersonnel
@@ -224,6 +228,8 @@ import CnLaw.Generated.Administrative.PublicInstitutionPersonnelArticle14
 import CnLaw.Generated.Administrative.PublicSecuritySupervisionRegulation
 import CnLaw.Generated.Administrative.RoadTrafficSafetyLaw
 import CnLaw.Generated.Administrative.RoadTrafficSafetyLawImpl
+import CnLaw.Generated.Administrative.StateSecretsImplementationRegulation
+import CnLaw.Generated.Administrative.SurveyingResultsAdministrationRegulation
 import CnLaw.Generated.BoundaryWitnesses
 import CnLaw.Generated.CivilCommercial.BankruptcyInterp2
 import CnLaw.Generated.CivilCommercial.BankruptcyPendingCases

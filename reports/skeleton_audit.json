@@ -2103,6 +2103,23 @@
       "parenthesis_issues": 0
     },
     {
+      "id": "archives_law_implementation_regulation",
+      "title_zh": "中华人民共和国档案法实施条例",
+      "norm_level": "adminRegulation",
+      "china_law_path": "",
+      "articles": 52,
+      "paragraphs": 89,
+      "items": 49,
+      "open_texture_articles": 15,
+      "open_texture_breakdown": {
+        "discretionaryMay": 12,
+        "reasonableScope": 2,
+        "indeterminateStandard": 1,
+        "severityThreshold": 2
+      },
+      "parenthesis_issues": 0
+    },
+    {
       "id": "auction_law",
       "title_zh": "中华人民共和国拍卖法",
       "norm_level": "nationalLaw",
@@ -2133,6 +2150,23 @@
         "discretionaryMay": 14,
         "indeterminateStandard": 2,
         "reasonableScope": 3
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "detention_center_regulation",
+      "title_zh": "拘留所条例",
+      "norm_level": "adminRegulation",
+      "china_law_path": "",
+      "articles": 35,
+      "paragraphs": 50,
+      "items": 13,
+      "open_texture_articles": 8,
+      "open_texture_breakdown": {
+        "severityThreshold": 2,
+        "reasonableScope": 5,
+        "publicOrderGoodMorals": 1,
+        "discretionaryMay": 2
       },
       "parenthesis_issues": 0
     },
@@ -2354,6 +2388,22 @@
       "parenthesis_issues": 0
     },
     {
+      "id": "meteorological_facilities_protection_regulation",
+      "title_zh": "气象设施和气象探测环境保护条例",
+      "norm_level": "adminRegulation",
+      "china_law_path": "",
+      "articles": 26,
+      "paragraphs": 40,
+      "items": 24,
+      "open_texture_articles": 5,
+      "open_texture_breakdown": {
+        "reasonableScope": 3,
+        "discretionaryMay": 2,
+        "severityThreshold": 1
+      },
+      "parenthesis_issues": 0
+    },
+    {
       "id": "museum_regulation",
       "title_zh": "博物馆条例",
       "norm_level": "adminRegulation",
@@ -2387,6 +2437,22 @@
         "fairnessOrGoodFaith": 2,
         "indeterminateStandard": 1,
         "severityThreshold": 2
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "police_weapons_regulation",
+      "title_zh": "中华人民共和国人民警察使用警械和武器条例",
+      "norm_level": "adminRegulation",
+      "china_law_path": "",
+      "articles": 17,
+      "paragraphs": 23,
+      "items": 30,
+      "open_texture_articles": 6,
+      "open_texture_breakdown": {
+        "reasonableScope": 2,
+        "discretionaryMay": 4,
+        "indeterminateStandard": 3
       },
       "parenthesis_issues": 0
     },
@@ -2473,6 +2539,39 @@
       "parenthesis_issues": 0
     },
     {
+      "id": "state_secrets_implementation_regulation",
+      "title_zh": "中华人民共和国保守国家秘密法实施条例",
+      "norm_level": "adminRegulation",
+      "china_law_path": "",
+      "articles": 74,
+      "paragraphs": 125,
+      "items": 87,
+      "open_texture_articles": 29,
+      "open_texture_breakdown": {
+        "discretionaryMay": 11,
+        "reasonableScope": 18,
+        "indeterminateStandard": 1,
+        "severityThreshold": 4
+      },
+      "parenthesis_issues": 0
+    },
+    {
+      "id": "surveying_results_administration_regulation",
+      "title_zh": "中华人民共和国测绘成果管理条例",
+      "norm_level": "adminRegulation",
+      "china_law_path": "",
+      "articles": 32,
+      "paragraphs": 46,
+      "items": 21,
+      "open_texture_articles": 3,
+      "open_texture_breakdown": {
+        "discretionaryMay": 2,
+        "publicOrderGoodMorals": 1,
+        "reasonableScope": 1
+      },
+      "parenthesis_issues": 0
+    },
+    {
       "id": "tender_bidding_law",
       "title_zh": "中华人民共和国招标投标法",
       "norm_level": "nationalLaw",
@@ -2492,15 +2591,15 @@
     }
   ],
   "totals": {
-    "corpora_count": 159,
-    "articles": 6307,
+    "corpora_count": 165,
+    "articles": 6543,
     "unnumbered_sections": 10,
-    "paragraphs": 9551,
-    "items": 3652,
-    "open_texture_articles": 2167,
+    "paragraphs": 9924,
+    "items": 3876,
+    "open_texture_articles": 2233,
     "open_texture_unnumbered_sections": 4,
-    "resolved_refs": 1506,
-    "in_scope_resolved_refs": 1506,
+    "resolved_refs": 1520,
+    "in_scope_resolved_refs": 1520,
     "located_historical_refs": 1,
     "external_refs": 1,
     "unresolved_refs": 1,
