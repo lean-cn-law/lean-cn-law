@@ -577,6 +577,8 @@ theorem SourceConditionPlan.bind_exact {T Result : Type} [DecidableEq T]
       keys.all (fun (_,key) => key.site == source.site)) = true
   · simpa [SourceConditionPlan.bind,actual] using ok
   · simp [SourceConditionPlan.bind,actual] at ok
+    change Except.error Failure.wrongSource = Except.ok bound at ok
+    cases ok
 
 /-- Successful checked binding uses the unchanged ordinary algebra. -/
 theorem bindConditionObservations_exact {Result : Type} [DecidableEq T]
@@ -587,8 +589,14 @@ theorem bindConditionObservations_exact {Result : Type} [DecidableEq T]
   by_cases shape : conditionBindingShape plan keys = true
   · by_cases context : conditionBindingContext keys = true
     · simp [bindConditionObservations,shape,context] at ok
-      exact ok.symm
+      change Except.ok (plan.contramap (fun facts field =>
+        ((keys.lookup field).map (·.readCondition facts)).getD .undetermined)) = Except.ok bound at ok
+      exact Except.ok.inj ok.symm
     · simp [bindConditionObservations,shape,context] at ok
+      change Except.error Failure.wrongSource = Except.ok bound at ok
+      cases ok
   · simp [bindConditionObservations,shape] at ok
+    change Except.error Failure.conflict = Except.ok bound at ok
+    cases ok
 
 end CnLaw.Syntax.Static

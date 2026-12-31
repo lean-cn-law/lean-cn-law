@@ -66,8 +66,8 @@ def compare [DecidableEq E] (archive : Corpus.CorpusData E)
       if !checked.contains key then
         checked := checked.insert key findings
         result := {result with structuralPairs := result.structuralPairs + 1}
-      result := {result with compared := result.compared + 1,
-        violations := findings.map (fun f => (ref,site,f)) ++ result.violations}
+      let violations := findings.map (fun f => (ref,site,f)) ++ result.violations
+      result := {result with compared := result.compared + 1, violations := violations}
     for (position,_) in previous.toList do
       if !next.contains position then result := {result with unknown := result.unknown + 1}
   return result
