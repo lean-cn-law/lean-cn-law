@@ -371,6 +371,73 @@ private def checkScopedDelimiterCoverage : CommandElabM Unit := do
       (children.back?.any (fun c => directScopedDelimiter root c)) == last do
       throwError "unexpected scoped delimiter coverage"
 
+
+
+/-- A literal whole nominal already has a semantic source. Its unique
+unmarked lexical head need not duplicate the model, provided its other
+children are explicit nominal modifiers or the actual grammatical suffix.
+This checks the declaration using the shared closed-data decoder, not an
+identity inferred from the head's spelling. -/
+private def directBoundNominalHead (owner child : Syntax) : Bool := Id.run do
+  let `(articleIndentedLine| | $tag:ident $[. $_:ident]* $[$_:articleNodeWindow]?
+      $specs:articlePhraseExport* $children:articleIndentedLine* $[, $_:term]?) :=
+    (⟨owner⟩ : TSyntax `articleIndentedLine) | return false
+  let `(articleIndentedLine| | $headTag:ident $_:str) :=
+    (⟨child⟩ : TSyntax `articleIndentedLine) | return false
+  unless tag.getId == `NOUN && headTag.getId == `NOUN &&
+      !containsVersionedNode owner && children.size > 1 do return false
+  let #[spec] := specs | return false
+  let `(articlePhraseExport| model $name:ident : $ty:term := $value:term) := spec | return false
+  let ctx : CnLaw.Syntax.Static.Closed.Context :=
+    { types := fun n => if [`ObjectId,`CnLaw.Objects.ObjectId,`_root_.CnLaw.Objects.ObjectId].contains n
+        then [`CnLaw.Objects.ObjectId] else []
+      symbols := fun _ _ => [] }
+  let .ok (.atom binding) := CnLaw.Syntax.Static.Closed.field ctx name.getId (some ty.raw) (some value.raw)
+    | return false
+  unless binding.identity.isSome && binding.referent.isNone && binding.meaning.isNone do return false
+  let some last := children.back? | return false
+  unless sameOccurrence child last.raw do return false
+  -- Do not infer a head through a competing, unmarked or coordinated child.
+  let qualifiers := children.extract 0 (children.size-1)
+  return qualifiers.all (fun part =>
+    if part.raw[1].getId == `PART then directCaseMarker owner part.raw
+    else match part with
+      | `(articleIndentedLine| | $kind:ident $[. $roles:ident]* $[$_:articleNodeWindow]?
+          $_:articlePhraseExport* $_:articleIndentedLine* $[, $_:term]?) =>
+        ([`ADP,`NOUN,`ADJ,`S,`VERB].contains kind.getId &&
+          roles.any (fun r => [`nmod,`amod,`acl].contains r.getId))
+      | _ => false)
+
+/-- These are coverage controls only; the checked selected source remains
+the authority for whole identity and the actual attached clause. -/
+private def checkNominalGeometryCoverage : CommandElabM Unit := do
+  let env ← getEnv
+  let whole := "| NOUN .obj model transition : ObjectId := ⟨\"transition\"⟩\n  | ADP .adjunction .nmod\n    | ADP \"from\"\n    | NOUN \"A\" .obl\n  | PART \"of\" .case\n  | NOUN \"transition\""
+  for (source,expected) in [(whole,true),
+      (whole.replace " : ObjectId := ⟨\"transition\"⟩" "",false),
+      (whole.replace "ADP .adjunction .nmod" "ADP .adjunction .obj",false),
+      (whole ++ "\n  | NOUN \"competing\"",false),
+      (whole.replace "NOUN \"transition\"" "NOUN \"transition\" .conj",false)] do
+    let .ok root := Parser.runParserCategory env `articleIndentedLine source |
+      throwError "malformed whole-nominal control"
+    let some head := root[6].getArgs.back? | throwError "missing head"
+    unless directBoundNominalHead root head == expected do throwError "unexpected complete nominal coverage"
+  let clausal := "| NOUN\n  | NOUN .adjunction .nmod\n    | S\n      | NOUN \"A\" .nsubj\n      | VERB \"acts\"\n    | ADP \"under\" .case\n    | PART \"of\" .case\n  | NOUN \"place\""
+  for (source,expected) in [(clausal,true),
+      (clausal.replace "NOUN .adjunction .nmod" "NOUN .adjunction .obj",false),
+      (clausal.replace "NOUN \"A\" .nsubj" "NOUN \"A\" .obj",false),
+      (clausal.replace "ADP \"under\" .case" "ADP \"under\" .obl",false),
+      (clausal ++ "\n  | NOUN \"competing\"",false)] do
+    let .ok root := Parser.runParserCategory env `articleIndentedLine source |
+      throwError "malformed clausal nominal control"
+    let some owner := root[6].getArgs[0]? | throwError "missing clause attachment"
+    let some marker := owner[6].getArgs.back? | throwError "missing suffix"
+    unless directClausalNominalSuffix root owner marker == expected do
+      throwError "unexpected clausal suffix coverage"
+    let some relation := owner[6].getArgs[1]? | throwError "missing independent relation"
+    unless !directClausalNominalSuffix root owner relation do
+      throwError "an independent adposition must not inherit suffix coverage"
+
 /-- Keep the actual parser controls at the same production compile gate.
 The inventory recognizes this one exact command, not arbitrary run_cmd.
 Each independent positive/negative control still runs in its original order. -/
@@ -382,6 +449,7 @@ private def checkArticleLayerParserControls : CommandElabM Unit := do
   checkExplicitGeometryCoverage
   checkCaseGeometryCoverage
   checkScopedDelimiterCoverage
+  checkNominalGeometryCoverage
 
 run_cmd checkArticleLayerParserControls
 
@@ -406,7 +474,8 @@ private partial def bareLeaves (f : FileMap) (s : Syntax)
     let collected := s[1].getId == `CCONJ && parent.isOfKind `CnLaw.Syntax.articleIndentedPhrase &&
       parent[4].getArgs.any (fun spec => spec[0].getAtomVal == "as")
     let covered := if directCitationSpelling parent s || directConditionCoordinator parent s ||
-      explicitAppositionDeterminer greatGrandparent grandparent parent s then true
+      explicitAppositionDeterminer greatGrandparent grandparent parent s ||
+      directBoundNominalHead parent s || directClausalNominalSuffix grandparent parent s then true
       else if collected then (collectionLink? ⟨parent⟩ ⟨s⟩).isSome
       else (s[3].getArgs.isEmpty &&
         (if s[1].getId == `CCONJ then directCoordinationMarker parent s

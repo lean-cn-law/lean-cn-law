@@ -538,6 +538,38 @@ private def directAttachmentMarker (owner child : Syntax)
       ([`S,`VERB,`ADJ].contains category && relations.contains `acl) ||
       directAdpositionalModifier qualifier)
 
+/-- A clausal situation may qualify a nominal through an overt adpositional
+case followed by a distinct grammatical suffix. The suffix is structurally
+explained by the actual host; the adposition's own semantic relation is
+not inferred. No arbitrary adjacent or nested particle is licensed. -/
+def directClausalNominalSuffix (host owner child : Syntax) : Bool := Id.run do
+  let `(articleIndentedLine| | $tag:ident $[. $roles:ident]* $[$_:articleNodeWindow]?
+      $_:articlePhraseExport* $children:articleIndentedLine* $[, $_:term]?) :=
+    (⟨owner⟩ : TSyntax `articleIndentedLine) | return false
+  unless tag.getId == `NOUN && roles.toList.map (·.getId) == [`adjunction,`nmod] &&
+      !containsVersionedNode owner do return false
+  let #[clause,postposition,suffix] := children | return false
+  unless syntaxSameOccurrence suffix ⟨child⟩ do return false
+  let `(articleIndentedLine| | $pos:ident $_:str . $dep:ident) := suffix | return false
+  let `(articleIndentedLine| | $prep:ident $_:str . $prepDep:ident) := postposition | return false
+  unless pos.getId == `PART && dep.getId == `case && prep.getId == `ADP && prepDep.getId == `case do return false
+  let `(articleIndentedLine| | $clauseTag:ident $[. $clauseRoles:ident]* $[$_:articleNodeWindow]?
+      $_:articlePhraseExport* $parts:articleIndentedLine* $[, $_:term]?) := clause | return false
+  unless clauseTag.getId == `S && clauseRoles.isEmpty do return false
+  let heads := parts.filter fun c =>
+    [`VERB,`ADJ].contains c.raw[1].getId && (directMarks c).isEmpty
+  let subjects := parts.filter fun c => (directMarks c).any (fun r => [`nsubj,`csubj].contains r)
+  unless heads.size == 1 && subjects.size == 1 do return false
+  let `(articleIndentedLine| | $hostTag:ident $[. $_:ident]* $[$_:articleNodeWindow]?
+      $_:articlePhraseExport* $hostChildren:articleIndentedLine* $[, $_:term]?) :=
+    (⟨host⟩ : TSyntax `articleIndentedLine) | return false
+  unless [`NOUN,`PROPN,`PRON].contains hostTag.getId && !containsVersionedNode host do return false
+  let some modifierIndex := hostChildren.findIdx? (fun c => syntaxSameOccurrence c ⟨owner⟩) | return false
+  let heads := hostChildren.zipIdx.filter fun (c,_) =>
+    [`NOUN,`PROPN,`PRON].contains c.raw[1].getId && (directMarks c).isEmpty
+  let #[(_,headIndex)] := heads | return false
+  return modifierIndex < headIndex
+
 /-- The original direct case-marker check is unchanged. -/
 def directCaseMarker (owner child : Syntax) : Bool :=
   directAttachmentMarker owner child `case

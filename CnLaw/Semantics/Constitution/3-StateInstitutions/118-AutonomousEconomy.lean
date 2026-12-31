@@ -41,7 +41,7 @@ formalized_article article118
       | VERB
         | VERB
           | VERB "开发" => model develop : ObjectId := ⟨"cn.constitution.art118.developResources"⟩
-          | NOUN "资源" .obj
+          | NOUN "资源" .obj => model resources : ObjectId := ⟨"cn.subject.resources"⟩
         | PUNCT "、"
         | VERB .conj
           | VERB "建设" => model build : ObjectId := ⟨"cn.constitution.art118.buildEnterprise"⟩
@@ -103,6 +103,7 @@ private def developmentTime118 (e : Edition) : Option Bool := do
   let selected ← (db.atEdition (article118.key `localInterests) e).toOption
   let marker ← (query selected `localInterests.localEventTime).toOption
   let develop ← (query selected `localInterests.develop).toOption
+  let resources ← (query selected `localInterests.resources).toOption
   let build ← (query selected `localInterests.build).toOption
   let act ← (query selected `localInterests.consider).toOption
   let frame ← (act.cursor.predicateContentFor none).toOption
@@ -113,6 +114,10 @@ private def developmentTime118 (e : Edition) : Option Bool := do
     relative.reference.id == scope.id && marker.cursor.spelling == "的时候" &&
     first.predicate.id == develop.id && second.predicate.id == build.id &&
     first.object.any (·.spelling == "资源") && second.object.any (·.spelling == "企业") &&
+    first.object.map Cursor.id == some resources.id && second.object.all (·.id != resources.id) &&
+    resources.cursor.objectId.toOption == some ⟨"cn.subject.resources"⟩ &&
+    resources.cursor.objectId.toOption != some ⟨"cn.constitution.art9.naturalResources"⟩ &&
+    resources.cursor.modality.isNone &&
     first.subject.isNone && second.subject.isNone && frame.subject.isSome &&
     marker.cursor.modality.isNone)
   let other ← (db.atEdition (article118.key `economicAutonomy) e).toOption

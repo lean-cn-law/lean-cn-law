@@ -762,7 +762,10 @@ private def caseGeometryAt (e : Edition) : Option Bool := do
   guard ([origin,target].all (fun c => c.node.row.grammar.category == .lex .ADP &&
     c.node.row.grammar.dependency == some .nmod && (c.adposition .obl).isSome) &&
     particle.spelling == "的" && particle.node.row.grammar.dependency == some .case &&
-    head.spelling == "过渡")
+    head.spelling == "过渡" &&
+    transition.cursor.nominalHead.toOption.map Cursor.id == some head.id &&
+    transition.cursor.nominalValueReference.toOption == some (.object ⟨"cn.preamble.newDemocraticSocialistTransition"⟩) &&
+    head.objectReference.toOption.isNone)
   let unity ← (db.atEdition (bodyKey `unityDuty) e).toOption
   let included ← (query unity `unityDuty.includeCompatriots).toOption
   let acl ← included.cursor.parent?

@@ -76,6 +76,15 @@ private def chapterAt (e : Edition) : Option Bool := do
   let modifier ← (query selectedEmblem `nationalEmblem.illuminated).toOption
   let enclosing ← modifier.cursor.parent?
   guard (enclosing.id == center.nominal.id && modifier.cursor.node.row.grammar.dependency == some .nmod)
+  let [clause,postposition,suffix] ← modifier.cursor.children | none
+  let [stars,illuminate] ← clause.children | none
+  guard (clause.node.row.grammar.category == .S && stars.node.row.grammar.dependency == some .nsubj &&
+    illuminate.actionIdentity.toOption == some ⟨"cn.action.illuminate"⟩ &&
+    postposition.spelling == "下" && postposition.node.row.grammar.category == .lex .ADP &&
+    postposition.node.row.grammar.dependency == some .case &&
+    suffix.spelling == "的" && suffix.node.row.grammar.category == .lex .PART &&
+    suffix.node.row.grammar.dependency == some .case &&
+    suffix.objectReference.toOption.isNone && suffix.modality.isNone)
   return true
 
 #guard supportedEditions.all fun edition => chapterAt edition == some true

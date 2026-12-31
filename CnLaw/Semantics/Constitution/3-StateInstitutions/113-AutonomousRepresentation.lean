@@ -49,7 +49,7 @@ formalized_article article113
       | NOUN .obj
         | NOUN .adjunction .nmod
           | ADJ "适当" .amod => model appropriate : CnLaw.Quantitative.QuantityCriterion := (.qualitative .count ⟨"本区域其他民族代表名额","依据具体民族人口和适用法核实"⟩)
-          | NOUN "名额"
+          | NOUN "名额" => model deputyQuota : ObjectId := ⟨"cn.election.deputyQuota"⟩
           | PART "的"
         | NOUN "代表" => use_term localElection.localDeputyTerm as otherDeputy
     | PUNCT "。"
@@ -162,4 +162,24 @@ private def residenceSource113 (e : Edition) : Option Bool := do
     residence.cursor.actionIdentity.toOption == some ⟨"cn.action.reside"⟩ &&
     residence.cursor.modality.isNone && residence.id != community.id
 #guard supportedEditions.all fun e => residenceSource113 e == some true
+-- The actual representative quota and its qualitative criterion
+-- are separate from any concrete number or membership finding.
+private def quotaSource113 (e : Edition) : Option Bool := do
+  let db ← (registryFor [article113]).toOption
+  let s ← (db.atEdition (article113.key `representation) e).toOption
+  let quota ← (query s `representation.deputyQuota).toOption
+  let standard ← (query s `representation.appropriate).toOption
+  let deputy ← (query s `representation.otherDeputy).toOption
+  let action ← (query s `representation.representation).toOption
+  let qualifier ← quota.cursor.parent?
+  let frame ← (action.cursor.predicateContentFor none).toOption
+  let obj ← frame.object
+  let some (.quantity (.qualitative .count _)) := standard.cursor.binding.bind (·.meaning) | none
+  return quota.cursor.objectId.toOption == some ⟨"cn.election.deputyQuota"⟩ &&
+    standard.cursor.objectId.toOption.isNone && quota.id != deputy.id &&
+    qualifier.node.row.grammar.dependency == some .nmod &&
+    (qualifier.children.getD []).any (fun c => c.id == standard.id && c.node.row.grammar.dependency == some .amod) &&
+    obj.node.start ≤ quota.id && quota.id ≤ obj.id &&
+    quota.cursor.modality.isNone && standard.cursor.modality.isNone
+#guard supportedEditions.all fun e => quotaSource113 e == some true
 CNLAW-END-TESTS -/

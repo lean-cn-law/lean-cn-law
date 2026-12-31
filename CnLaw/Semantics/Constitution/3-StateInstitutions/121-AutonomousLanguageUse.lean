@@ -18,7 +18,7 @@ formalized_article article121
       | ADP "在"
       | VERB
         | VERB "执行" => model execute : ObjectId := ⟨"cn.constitution.art121.executeFunctions"⟩
-        | NOUN "职务" .obj
+        | NOUN "职务" .obj => model officialFunctions : ObjectId := ⟨"cn.subject.officialFunctions"⟩
       | PART "的时候" .mark => model executionTime : Tense.Connective.Relation := .when_
     | PUNCT "，"
     | VERB model mode : NKind := .duty
@@ -69,6 +69,7 @@ private def executionTime121 (e : Edition) : Option Bool := do
   let (inputs,_) ← root.conditionInputs.toOption
   let marker ← (query selected `languageUse.executionTime).toOption
   let expected ← (query selected `languageUse.execute).toOption
+  let functions ← (query selected `languageUse.officialFunctions).toOption
   let scope ← marker.cursor.parent?
   let act ← (query selected `languageUse.use).toOption
   let frame ← (act.cursor.predicateContentFor none).toOption
@@ -77,6 +78,10 @@ private def executionTime121 (e : Edition) : Option Bool := do
   return relative.marker.id == marker.id && relative.reference.id == scope.id &&
     marker.cursor.spelling == "的时候" && relative.relation == .when_ &&
     event.predicate.id == expected.id && event.object.any (·.spelling == "职务") &&
+    event.object.map Cursor.id == some functions.id &&
+    functions.cursor.objectId.toOption == some ⟨"cn.subject.officialFunctions"⟩ &&
+    functions.cursor.objectId.toOption != some ⟨"cn.role.office"⟩ &&
+    functions.cursor.modality.isNone &&
     event.subject.isNone && frame.subject.isSome && marker.cursor.modality.isNone &&
     inputs.inputs.contains `languageUse.execute && inputs.inputs.contains `languageUse.prescription
 #guard supportedEditions.all fun e => executionTime121 e == some true

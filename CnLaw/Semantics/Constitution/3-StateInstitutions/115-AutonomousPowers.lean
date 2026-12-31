@@ -65,7 +65,7 @@ formalized_article article115
         | NOUN
           | NOUN "法律" => use_term constitutionalSupremacy.nationalLawTerm as law
           | PUNCT "、"
-          | NOUN "政策" .conj
+          | NOUN "政策" .conj => model policy : ObjectId := ⟨"cn.subject.policy"⟩
     | PUNCT "。"
 
 end CnLaw.Semantics.Constitution.StateInstitution
@@ -184,4 +184,25 @@ private def namedInstrument115 (e : Edition) : Option Bool := do
 #guard (LawSource.LawIdentity.pending CnLawNational.S.Constitutional.S009.s_1.lawId "待核法律" !=
   .registered CnLawNational.S.Constitutional.S009.s_1.lawId)
 
+-- Laws and policies are distinct actual objects, not identified
+-- applicable instruments or an assertion of fulfilled implementation.
+private def policySource115 (e : Edition) : Option Bool := do
+  let db ← (registryFor [article115]).toOption
+  let s ← (db.atEdition (article115.key `autonomyPowers) e).toOption
+  let policy ← (query s `autonomyPowers.policy).toOption
+  let law ← (query s `autonomyPowers.law).toOption
+  let nation ← (query s `autonomyPowers.prescribingState).toOption
+  let action ← (query s `autonomyPowers.implement).toOption
+  let frame ← (action.cursor.predicateContentFor none).toOption
+  let obj ← frame.object
+  let group ← policy.cursor.parent?
+  let [first,separator,second] ← group.children | none
+  return first.id == law.id && separator.spelling == "、" && second.id == policy.id &&
+    policy.cursor.node.row.grammar.dependency == some .conj &&
+    policy.cursor.objectId.toOption == some ⟨"cn.subject.policy"⟩ &&
+    policy.cursor.binding.bind (·.meaning) == none && policy.cursor.modality.isNone &&
+    law.cursor.node.row.grammar.references.contains (.exported `constitutionalSupremacy.nationalLawTerm) &&
+    obj.node.start ≤ nation.id && nation.id ≤ obj.id &&
+    obj.node.start ≤ policy.id && policy.id ≤ obj.id
+#guard supportedEditions.all fun e => policySource115 e == some true
 CNLAW-END-TESTS -/
