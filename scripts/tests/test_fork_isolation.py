@@ -40,6 +40,15 @@ class ForkIsolationTests(unittest.TestCase):
         self.assertIn("history_audit_sha:", header)
         self.assertEqual(workflow_permissions(header), ["permissions:\n  contents: read"])
         self.assertNotRegex(header, r"(?m)^  (pull_request|pull_request_target|push):")
+        concurrency = header.split("\nconcurrency:\n", 1)[1].strip()
+        self.assertEqual(" ".join(concurrency.split()),
+            "group: >- ${{ github.event_name == 'workflow_dispatch' && "
+            "github.repository == 'lean-cn-law/lean-cn-law' && "
+            "(inputs.history_audit_sha != '' || inputs.semantic_audit_sha != '') && "
+            "(inputs.history_audit_sha == '' || inputs.history_audit_sha == github.sha) && "
+            "(inputs.semantic_audit_sha == '' || inputs.semantic_audit_sha == github.sha) && "
+            "format('semantics-inventory-reviewed-{0}', github.run_id) || 'semantics-inventory' }} "
+            "cancel-in-progress: false")
         self.assertNotRegex(jobs["inventory"], r"(?m)^    (if|needs):")
         # The ordinary advisory inventory is not replaced by a qualification.
         self.assertIn("scripts/check_semantics_conformance.py --inventory", jobs["inventory"])

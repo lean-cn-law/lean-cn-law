@@ -31,8 +31,17 @@ on:
 permissions:
   contents: read
 
+# A reviewed manual qualification is independent of earlier inventory runs.
+# Use a run-specific key, not a SHA/tag key: distinct selections at the same
+# commit must never silently replace one another in the pending queue.
 concurrency:
-  group: semantics-inventory
+  group: >-
+    ${{ github.event_name == 'workflow_dispatch' &&
+        github.repository == 'lean-cn-law/lean-cn-law' &&
+        (inputs.history_audit_sha != '' || inputs.semantic_audit_sha != '') &&
+        (inputs.history_audit_sha == '' || inputs.history_audit_sha == github.sha) &&
+        (inputs.semantic_audit_sha == '' || inputs.semantic_audit_sha == github.sha) &&
+        format('semantics-inventory-reviewed-{0}', github.run_id) || 'semantics-inventory' }}
   cancel-in-progress: false
 
 jobs:
