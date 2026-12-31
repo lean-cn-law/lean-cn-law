@@ -37,7 +37,13 @@ class SemanticsConformanceTransitionTests(unittest.TestCase):
                                   ([2], [conformance.module_name_for_path(Path(paths[2]))])]:
             diff = "".join(paths[i] + "\0" for i in indices).encode()
             with self.subTest(indices=indices), patch.object(subprocess, "check_output", return_value=diff):
-                changed = conformance.changed_modules("base")
+                # This test exercises direct Git-diff selection and the split
+                # enumeration mapping, not transitive dependency discovery.
+                # The mocked base is not a real Git ref. Real reverse discovery
+                # has independent integration/rename/proof/fixture tests.
+                with patch.object(conformance, "transitive_conformance_dependents",
+                                  side_effect=AssertionError("unexpected reverse scan")):
+                    changed = conformance.changed_modules("base", include_reverse_deps=False)
                 self.assertEqual(changed, [conformance.module_name_for_path(Path(paths[i])) for i in indices])
                 self.assertEqual(sorted(conformance.audit_shared_enumerations(set(changed))), expected)
 
