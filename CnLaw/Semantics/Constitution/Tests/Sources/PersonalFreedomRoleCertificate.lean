@@ -64,31 +64,43 @@ private theorem aliasModel (base : Registry Edition) (written : Lean.Name) (data
     .amended2018 written data.resolved data.localKey data.target data.targetResolved data.value
     geometry lookup alias targetLookup atom distinct
 
+-- Except has no DecidableEq instance here. A successful Option projection
+-- is exactly the original Except.ok, not a weaker success check.
+private theorem exactOk {F A : Type} (result : Except F A) (value : A)
+    (h : result.toOption = some value) : result = .ok value := by
+  cases result with
+  | error issue => simp [Except.toOption] at h
+  | ok actual => exact congrArg Except.ok (Option.some.inj h)
+
 private theorem procModel (base : Registry Edition) :
     modelFromDeclarations base article3 [article37] procedureKey .amended2018 procWritten =
       .ok [procData.value] :=
-  aliasModel base procWritten procData (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  aliasModel base procWritten procData
+    (by apply exactOk; decide +kernel) (by apply exactOk; decide +kernel)
+    (by apply exactOk; decide +kernel) (by apply exactOk; decide +kernel)
+    (by decide +kernel)
 
 private theorem courtModel (base : Registry Edition) :
     modelFromDeclarations base article3 [article37] procedureKey .amended2018 courtWritten =
       .ok [courtData.value] :=
-  aliasModel base courtWritten courtData (by decide +kernel) (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  aliasModel base courtWritten courtData
+    (by apply exactOk; decide +kernel) (by apply exactOk; decide +kernel)
+    (by apply exactOk; decide +kernel) (by apply exactOk; decide +kernel)
+    (by decide +kernel)
 
 -- The actual resolved target is the corresponding Article 3 declaration,
 -- not just another object with a similar identity.
 private theorem procTarget : projectedModelName sources actorSource `stateOrganAccountability.procuratorate =
-    .ok procData.targetResolved := by decide +kernel
+    .ok procData.targetResolved := by apply exactOk; decide +kernel
 private theorem courtTarget : projectedModelName sources actorSource `stateOrganAccountability.court =
-    .ok courtData.targetResolved := by decide +kernel
+    .ok courtData.targetResolved := by apply exactOk; decide +kernel
 
 private theorem procBearing : (procData.value.identity.isSome || procData.value.referent.isSome) = true := by
   decide +kernel
 private theorem courtBearing : (courtData.value.identity.isSome || courtData.value.referent.isSome) = true := by
   decide +kernel
-private theorem procRef : payloadReference procData.value = .ok procuratorateRole := by decide +kernel
-private theorem courtRef : payloadReference courtData.value = .ok courtRole := by decide +kernel
+private theorem procRef : payloadReference procData.value = .ok procuratorateRole := by apply exactOk; decide +kernel
+private theorem courtRef : payloadReference courtData.value = .ok courtRole := by apply exactOk; decide +kernel
 private theorem procReferent : procData.value.referent = some procuratorateRole := by decide +kernel
 private theorem courtReferent : courtData.value.referent = some courtRole := by decide +kernel
 
@@ -124,7 +136,12 @@ theorem actualAliasActors (db : Registry Edition)
   obtain ⟨owners,indexed,_⟩ := Corpus.ownerIndex_complete sources ownerRoster
   obtain ⟨base,actual⟩ := Corpus.registryFor_model_usesDeclarations HistoricalCorpus.archive
     articlePreparedWindows.referenceFor? article3 [article37] owners indexed db built
-  rw [actual,procModel base,courtModel base]
+  rw [actual]
+  change resolvedReferent (modelFromDeclarations base article3 [article37]
+    procedureKey .amended2018 procWritten) = some procuratorateRole ∧
+    resolvedReferent (modelFromDeclarations base article3 [article37]
+      procedureKey .amended2018 courtWritten) = some courtRole
+  rw [procModel base,courtModel base]
   exact ⟨procReferent,courtReferent⟩
 
 end PersonalFreedomRoleCertificate
