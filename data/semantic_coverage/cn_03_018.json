@@ -1,0 +1,20 @@
+[
+  {
+    "law_id": "cn_03_018",
+    "article": "73",
+    "module": "CnLaw.Semantics.CivilCommercial.SecuritiesFunds.ProhibitedActs",
+    "theorem": "CnLaw.Semantics.SecuritiesFunds.ProhibitedActs.lending_prohibited_iff"
+  },
+  {
+    "law_id": "cn_03_018",
+    "article": "73",
+    "module": "CnLaw.Semantics.CivilCommercial.SecuritiesFunds.ProhibitedActs",
+    "theorem": "CnLaw.Semantics.SecuritiesFunds.ProhibitedActs.other_funds_exception_iff"
+  },
+  {
+    "law_id": "cn_03_018",
+    "article": "73",
+    "module": "CnLaw.Semantics.CivilCommercial.SecuritiesFunds.ProhibitedActs",
+    "theorem": "CnLaw.Semantics.SecuritiesFunds.ProhibitedActs.readings_disagree_iff"
+  }
+]
