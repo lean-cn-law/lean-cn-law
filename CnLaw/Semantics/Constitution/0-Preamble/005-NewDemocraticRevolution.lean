@@ -33,7 +33,7 @@ formalized_article preamble
     | PUNCT "，"
     | VERB
       | VERB
-        | ADV "终于" .advmod
+        | ADV "终于" .advmod => model eventualCulmination : LexicalPredicateModifier := .eventualCulmination
         | VERB "推翻" => model overthrowRule : ObjectId := ⟨"cn.preamble.overthrowImperialistFeudalBureaucraticRule"⟩
         | PART "了" .aux => model perfective1 : Aspect.ViewpointType := .perfective
         | NOUN "帝国主义、封建主义和官僚资本主义的统治" .obj => model overthrownRule : ObjectId := ⟨"cn.preamble.imperialistFeudalBureaucraticRule"⟩

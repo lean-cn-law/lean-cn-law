@@ -28,7 +28,7 @@ formalized_article article122
           | DET "各" .det
           | NOUN "少数民族" => use_term protectionAndRelations.minorityTerm as ethnic
         | VERB
-          | ADV "加速" .advmod
+          | ADV "加速" .advmod => model increasedRate : LexicalPredicateModifier := .increasedRate
           | VERB "发展" => model develop : ObjectId := ⟨"cn.constitution.art122.develop"⟩
           | NOUN .obj
             | NOUN "经济建设" => model economy : ObjectId := ⟨"cn.constitution.art122.economicDevelopment"⟩
@@ -63,8 +63,19 @@ end CnLaw.Semantics.Constitution.StateInstitution
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«122-AutonomousSupport»
+import CnLaw.Kernel.Syntax.Tree.Predication
 open CnLaw CnLaw.Syntax.Static CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.StateInstitution
 open CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 #guard (checkedSites [article122] article122).any fun rows => rows.length == 12 &&
   (rows.map (·.source.provision.edition)).eraseDups.length == 6
+
+private def lexical122 (e : Edition) : Option Bool := do
+  let db ← (registryFor [article122]).toOption
+  let selected ← (db.atEdition (article122.key `ethnicDevelopmentSupport) e).toOption
+  let marker ← (query selected `ethnicDevelopmentSupport.increasedRate).toOption
+  guard (marker.cursor.spelling == "加速" &&
+    marker.cursor.binding.bind (·.meaning) == some (.lexicalModifier .increasedRate) &&
+    marker.cursor.node.row.grammar.dependency == some .advmod && marker.cursor.modality.isNone)
+  return true
+#guard supportedEditions.all fun e => lexical122 e == some true
 CNLAW-END-TESTS -/

@@ -102,7 +102,7 @@ formalized_article preamble
     | PRON "我国" .nsubj => use_term preamble.paragraph5.sentence1.prcTerm as state
     | VERB
       | AUX "将" .aux => model prospective1 : Aspect.ViewpointType := .prospective
-      | ADV "长期" .advmod
+      | ADV "长期" .advmod => model extendedDuration : LexicalPredicateModifier := .extendedDuration
       | VERB "处于" => model beInInitialStage : ObjectId := ⟨"cn.preamble.beInInitialStage"⟩
       | NOUN "社会主义初级阶段" .obl => model initialStage : ObjectId := ⟨"cn.preamble.socialismInitialStage"⟩
     | PUNCT "。"
@@ -134,7 +134,7 @@ formalized_article preamble
           | NOUN "社会主义道路" .obj => model socialistRoad : ObjectId := ⟨"cn.preamble.socialistRoad"⟩
         | PUNCT "，"
         | VERB .conj
-          | ADV "不断" .advmod
+          | ADV "不断" .advmod => model persistentProgression : LexicalPredicateModifier := .persistentProgression
           | VERB "完善" => model improveSocialistInstitutions : ObjectId := ⟨"cn.preamble.improveSocialistInstitutions"⟩
           | NOUN "社会主义的各项制度" .obj => model socialistInstitutions : ObjectId := ⟨"cn.preamble.socialistInstitutions"⟩
         | PUNCT "，"
@@ -153,7 +153,7 @@ formalized_article preamble
           | VERB "艰苦奋斗" => model hardWork : ObjectId := ⟨"cn.preamble.hardWork"⟩
         | PUNCT "，"
         | VERB .conj
-          | ADV "逐步" .advmod
+          | ADV "逐步" .advmod => model stagedChange : LexicalPredicateModifier := .stagedChange
           | VERB "实现" => model realizeSectorModernization : ObjectId := ⟨"cn.preamble.realizeSectorModernization"⟩
           | NOUN "工业、农业、国防和科学技术的现代化" .obj => model sectorModernization : ObjectId := ⟨"cn.preamble.fourSectorModernization"⟩
         | PUNCT "，"
@@ -254,7 +254,7 @@ formalized_article preamble
           | NOUN "改革开放" .obj => model reformOpening : ObjectId := ⟨"cn.preamble.reformOpening"⟩
         | PUNCT "，"
         | VERB .conj
-          | ADV "不断" .advmod
+          | ADV "不断" .advmod => model persistentProgression : LexicalPredicateModifier := .persistentProgression
           | VERB "完善" => model improveSocialistInstitutions : ObjectId := ⟨"cn.preamble.improveSocialistInstitutions"⟩
           | NOUN "社会主义的各项制度" .obj => model socialistInstitutions : ObjectId := ⟨"cn.preamble.socialistInstitutions"⟩
         | PUNCT "，"
@@ -273,7 +273,7 @@ formalized_article preamble
           | VERB "艰苦奋斗" => model hardWork : ObjectId := ⟨"cn.preamble.hardWork"⟩
         | PUNCT "，"
         | VERB .conj
-          | ADV "逐步" .advmod
+          | ADV "逐步" .advmod => model stagedChange : LexicalPredicateModifier := .stagedChange
           | VERB "实现" => model realizeSectorModernization : ObjectId := ⟨"cn.preamble.realizeSectorModernization"⟩
           | NOUN "工业、农业、国防和科学技术的现代化" .obj => model sectorModernization : ObjectId := ⟨"cn.preamble.fourSectorModernization"⟩
         | PUNCT "，"
@@ -317,7 +317,7 @@ formalized_article preamble
           | NOUN "改革开放" .obj => model reformOpening : ObjectId := ⟨"cn.preamble.reformOpening"⟩
         | PUNCT "，"
         | VERB .conj
-          | ADV "不断" .advmod
+          | ADV "不断" .advmod => model persistentProgression : LexicalPredicateModifier := .persistentProgression
           | VERB "完善" => model improveSocialistInstitutions : ObjectId := ⟨"cn.preamble.improveSocialistInstitutions"⟩
           | NOUN "社会主义的各项制度" .obj => model socialistInstitutions : ObjectId := ⟨"cn.preamble.socialistInstitutions"⟩
         | PUNCT "，"
@@ -340,7 +340,7 @@ formalized_article preamble
           | VERB "艰苦奋斗" => model hardWork : ObjectId := ⟨"cn.preamble.hardWork"⟩
         | PUNCT "，"
         | VERB .conj
-          | ADV "逐步" .advmod
+          | ADV "逐步" .advmod => model stagedChange : LexicalPredicateModifier := .stagedChange
           | VERB "实现" => model realizeSectorModernization : ObjectId := ⟨"cn.preamble.realizeSectorModernization"⟩
           | NOUN "工业、农业、国防和科学技术的现代化" .obj => model sectorModernization : ObjectId := ⟨"cn.preamble.fourSectorModernization"⟩
         | PUNCT "，"
@@ -384,7 +384,7 @@ formalized_article preamble
           | NOUN "改革开放" .obj => model reformOpening : ObjectId := ⟨"cn.preamble.reformOpening"⟩
         | PUNCT "，"
         | VERB .conj
-          | ADV "不断" .advmod
+          | ADV "不断" .advmod => model persistentProgression : LexicalPredicateModifier := .persistentProgression
           | VERB "完善" => model improveSocialistInstitutions : ObjectId := ⟨"cn.preamble.improveSocialistInstitutions"⟩
           | NOUN "社会主义的各项制度" .obj => model socialistInstitutions : ObjectId := ⟨"cn.preamble.socialistInstitutions"⟩
         | PUNCT "，"
@@ -407,7 +407,7 @@ formalized_article preamble
           | VERB "艰苦奋斗" => model hardWork : ObjectId := ⟨"cn.preamble.hardWork"⟩
         | PUNCT "，"
         | VERB .conj
-          | ADV "逐步" .advmod
+          | ADV "逐步" .advmod => model stagedChange : LexicalPredicateModifier := .stagedChange
           | VERB "实现" => model realizeSectorModernization : ObjectId := ⟨"cn.preamble.realizeSectorModernization"⟩
           | NOUN "工业、农业、国防和科学技术的现代化" .obj => model sectorModernization : ObjectId := ⟨"cn.preamble.fourSectorModernization"⟩
         | PUNCT "，"
@@ -455,7 +455,7 @@ formalized_article preamble
           | NOUN "改革开放" .obj => model reformOpening : ObjectId := ⟨"cn.preamble.reformOpening"⟩
         | PUNCT "，"
         | VERB .conj
-          | ADV "不断" .advmod
+          | ADV "不断" .advmod => model persistentProgression : LexicalPredicateModifier := .persistentProgression
           | VERB "完善" => model improveSocialistInstitutions : ObjectId := ⟨"cn.preamble.improveSocialistInstitutions"⟩
           | NOUN "社会主义的各项制度" .obj => model socialistInstitutions : ObjectId := ⟨"cn.preamble.socialistInstitutions"⟩
         | PUNCT "，"
@@ -482,7 +482,7 @@ formalized_article preamble
           | VERB "艰苦奋斗" => model hardWork : ObjectId := ⟨"cn.preamble.hardWork"⟩
         | PUNCT "，"
         | VERB .conj
-          | ADV "逐步" .advmod
+          | ADV "逐步" .advmod => model stagedChange : LexicalPredicateModifier := .stagedChange
           | VERB "实现" => model realizeSectorModernization : ObjectId := ⟨"cn.preamble.realizeSectorModernization"⟩
           | NOUN "工业、农业、国防和科学技术的现代化" .obj => model sectorModernization : ObjectId := ⟨"cn.preamble.fourSectorModernization"⟩
         | PUNCT "，"

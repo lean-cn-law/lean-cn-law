@@ -19,7 +19,7 @@ formalized_article preamble
       | PART "的" .case
       | PROPN "中国"
     | VERB
-      | ADV "逐渐" .advmod
+      | ADV "逐渐" .advmod => model gradualChange : LexicalPredicateModifier := .gradualChange
       | VERB "变成" => model transformPoliticalStructure : ObjectId := ⟨"cn.preamble.transformPoliticalStructure"⟩
       | NOUN
         | ADJ .amod
@@ -41,7 +41,7 @@ formalized_article preamble
       | PART "的" .case
       | PROPN "中国"
     | VERB
-      | ADV "逐渐" .advmod
+      | ADV "逐渐" .advmod => model gradualChange : LexicalPredicateModifier := .gradualChange
       | VERB "变成" => model transformPoliticalStructure : ObjectId := ⟨"cn.preamble.transformPoliticalStructure"⟩
       | NOUN
         | ADJ .amod
@@ -63,7 +63,7 @@ formalized_article preamble
       | PART "的" .case
       | PROPN "中国"
     | VERB
-      | ADV "逐渐" .advmod
+      | ADV "逐渐" .advmod => model gradualChange : LexicalPredicateModifier := .gradualChange
       | VERB "变成" => model transformPoliticalStructure : ObjectId := ⟨"cn.preamble.transformPoliticalStructure"⟩
       | NOUN
         | ADJ .amod

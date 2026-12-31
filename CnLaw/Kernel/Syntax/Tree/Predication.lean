@@ -307,13 +307,13 @@ private def predicatePath (verb : Cursor s)
       -- Retain only actual local or explicitly distributed role nodes.
       -- Same-role untyped material may coexist, but equal typed values at
       -- distinct nodes must remain distinct occurrences.
-      let hasAspect := !((Cursor.roleMeaningsIn [part] .aux SourceAtomicMeaning.isAspect) ++
-        (Cursor.roleMeaningsIn [part] .advmod SourceAtomicMeaning.isAspect)).isEmpty
+      let hasPredicateMarker := !((Cursor.roleMeaningsIn [part] .aux SourceAtomicMeaning.isPredicateMarker) ++
+        (Cursor.roleMeaningsIn [part] .advmod SourceAtomicMeaning.isPredicateMarker)).isEmpty
       let temporalClause := label.adjunction && label.dependency == some .advcl &&
         (((part.node.row.value.getD []).any fun value =>
           (value.meaning.bind eventBoundaryMeaning).isSome) ||
           !(Cursor.roleMeaningsIn (part.children.getD []) .mark SourceAtomicMeaning.isEventTimeRelation).isEmpty)
-      if hasAspect || temporalClause then
+      if hasPredicateMarker || temporalClause then
         -- An actual shared prefix belongs to the coordinated projection as a
         -- whole, not independently to every member. Keep the original host.
         if governingHosts.length > 1 then
@@ -425,26 +425,39 @@ def PredicateContent.uniqueRoleMeaning (frame : PredicateContent s) (role : UD.D
 /-- A genuine linguistic marker and its actual governing source geometry.
 The host may be a coordinated projection; it does not assert independent
 aspect facts for every member, or any absolute legal/event date. -/
-structure PredicateAspect (s : Selected db key) where
+structure PredicateSourceMarker (s : Selected db key) where
   marker : Cursor s
   host : Cursor s
   meaning : SourceAtomicMeaning
 
+abbrev PredicateAspect (s : Selected db key) := PredicateSourceMarker s
+
 /-- Use the same checked role path as every other predicate meaning. Multiple
 markers remain distinct (e.g. a perfective and a perfect); consumers may
 require a single marker but may not collapse a shared host to a member. -/
-def PredicateContent.aspects (frame : PredicateContent s) : Except Failure (List (PredicateAspect s)) := do
-  let rows := frame.roleMeanings .aux SourceAtomicMeaning.isAspect ++
-    frame.roleMeanings .advmod SourceAtomicMeaning.isAspect
+def PredicateContent.predicateMarkers (frame : PredicateContent s) : Except Failure (List (PredicateSourceMarker s)) := do
+  let rows := frame.roleMeanings .aux SourceAtomicMeaning.isPredicateMarker ++
+    frame.roleMeanings .advmod SourceAtomicMeaning.isPredicateMarker
   unless (rows.map (·.1.id)).eraseDups.length == rows.length do throw .conflict
   (rows.mergeSort fun a b => a.1.node.first ≤ b.1.node.first).mapM fun (marker,binding) => do
     let g := marker.node.row.grammar
-    unless marker.node.children.isEmpty && !g.adjunction &&
-      (([.lex .AUX,.lex .PART].contains g.category && g.dependency == some .aux) ||
-        (g.category == .lex .ADV && g.dependency == some .advmod)) do throw .wrongSource
-    let some host := marker.parent? | throw .wrongSource
     let some meaning := binding.meaning | throw .wrongSource
+    let adverb := g.category == .lex .ADV && g.dependency == some .advmod
+    unless marker.node.children.isEmpty && !g.adjunction &&
+      (if meaning.isLexicalModifier then adverb else
+        ([.lex .AUX,.lex .PART].contains g.category && g.dependency == some .aux) || adverb) do
+      throw .wrongSource
+    let some host := marker.parent? | throw .wrongSource
     return ⟨marker,host,meaning⟩
+
+/-- Compatibility projection: lexical descriptions are not grammatical aspects. -/
+def PredicateContent.aspects (frame : PredicateContent s) : Except Failure (List (PredicateAspect s)) := do
+  return (← frame.predicateMarkers).filter (fun marker => marker.meaning.isAspect)
+
+/-- Read only explicit lexical descriptions from the same checked role path. -/
+def PredicateContent.lexicalModifiers (frame : PredicateContent s) :
+    Except Failure (List (PredicateSourceMarker s)) := do
+  return (← frame.predicateMarkers).filter (fun marker => marker.meaning.isLexicalModifier)
 
 /-- A caller asking for a unique viewpoint receives the actual marker and
 its value only when exactly one viewpoint was declared. For shared scope,

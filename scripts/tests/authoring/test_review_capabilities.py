@@ -69,6 +69,7 @@ class ReviewCapabilities(unittest.TestCase):
             "relationDirection": ("oneWay", "mutual"),
             "viewpoint": ("imperfective", "perfective", "perfect", "prospective"),
             "phase": ("cessation", "inception", "continuation"),
+            "lexicalModifier": ("gradualChange", "stagedChange", "persistentProgression", "extendedDuration", "eventualCulmination", "furtherProgression", "approximateExtent", "markedDegree", "increasedRate"),
             "eventTimeRelation": ("before", "after", "asSoonAs", "when_", "whenever",
                                   "while_", "asLongAs", "until_", "since"),
         }

@@ -30,6 +30,7 @@ deriving instance ToExpr for PhraseStructure.Cat
 deriving instance ToExpr for Clause.Linking
 deriving instance ToExpr for Aspect.ViewpointType
 deriving instance ToExpr for Aspect.Phasal
+deriving instance ToExpr for CnLaw.Syntax.LexicalPredicateModifier
 deriving instance ToExpr for Tense.Connective.Relation
 deriving instance ToExpr for ArgumentStructure.ThetaRole
 deriving instance ToExpr for CnLaw.Interpretation.EnumerationExtent

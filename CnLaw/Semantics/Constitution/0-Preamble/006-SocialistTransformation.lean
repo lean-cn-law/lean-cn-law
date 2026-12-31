@@ -17,7 +17,7 @@ formalized_article preamble
     | NOUN "我国社会" .nsubj => model prcSociety : ObjectId := ⟨"cn.preamble.prcSociety"⟩
     | VERB
       | VERB
-        | ADV "逐步" .advmod
+        | ADV "逐步" .advmod => model stagedChange : LexicalPredicateModifier := .stagedChange
         | VERB "实现" => model realizeTransition : ObjectId := ⟨"cn.preamble.realizeNewDemocraticSocialistTransition"⟩
         | PART "了" .aux => model perfective1 : Aspect.ViewpointType := .perfective
         | NOUN .obj model transition : ObjectId := ⟨"cn.preamble.newDemocraticSocialistTransition"⟩
@@ -121,13 +121,13 @@ formalized_article preamble
       | NOUN "独立的、比较完整的社会主义工业体系" .nsubj => model industrialSystem : ObjectId := ⟨"cn.preamble.independentSocialistIndustrialSystem"⟩
       | VERB
         | ADV "已经" .advmod => model perfect1 : Aspect.ViewpointType := .perfect
-        | ADV "基本" .advmod
+        | ADV "基本" .advmod => model approximateExtent : LexicalPredicateModifier := .approximateExtent
         | VERB "形成" => model formIndustrialSystem : ObjectId := ⟨"cn.preamble.formIndustrialSystem"⟩
     | PUNCT "，"
     | S .conj
       | NOUN "农业生产" .nsubj => model agriculture : ObjectId := ⟨"cn.preamble.agriculturalProduction"⟩
       | VERB
-        | ADV "显著" .advmod
+        | ADV "显著" .advmod => model markedDegree : LexicalPredicateModifier := .markedDegree
         | VERB "提高" => model improveAgriculture : ObjectId := ⟨"cn.preamble.improveAgriculturalProduction"⟩
     | PUNCT "。"
 

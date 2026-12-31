@@ -197,7 +197,7 @@ formalized_article preamble
         | PUNCT "，"
         | VERB
           | AUX "将" .aux => model prospective1 : Aspect.ViewpointType := .prospective
-          | ADV "进一步" .advmod
+          | ADV "进一步" .advmod => model furtherProgression : LexicalPredicateModifier := .furtherProgression
           | VERB "发挥" => model performFutureRole : ObjectId := ⟨"cn.preamble.performCppccFutureRole"⟩
           | NOUN "它的重要作用" .obj => model futureRole : ObjectId := ⟨"cn.preamble.cppccFutureRole"⟩
     | PUNCT "。"
@@ -214,7 +214,7 @@ formalized_article preamble
         | NOUN "政治协商制度" .conj => model politicalConsultationSystem : ObjectId := ⟨"cn.preamble.politicalConsultationSystem"⟩
     | VERB
       | AUX "将" .aux => model prospective1 : Aspect.ViewpointType := .prospective
-      | ADV "长期" .advmod
+      | ADV "长期" .advmod => model extendedDuration : LexicalPredicateModifier := .extendedDuration
       | VERB
         | VERB "存在" => model continueExistence : ObjectId := ⟨"cn.preamble.continueMultipartyCooperationExistence"⟩
         | CCONJ "和"

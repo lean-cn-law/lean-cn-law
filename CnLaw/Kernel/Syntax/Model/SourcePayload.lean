@@ -54,6 +54,16 @@ inductive SourceOperation where
   | inProvision | sameObject | exactOfficeHolders
   deriving DecidableEq, BEq
 
+/-- A lexical description of a predicate's progression, duration, extent or
+rate. These distinctions are explicitly interpreted at the source. They do
+not specify a numerical threshold, absolute date, legal modality, or fact
+about a concrete event. In particular, persistent progression does not
+assert that every instant is observed or uninterrupted. -/
+inductive LexicalPredicateModifier where
+  | gradualChange | stagedChange | persistentProgression | extendedDuration
+  | eventualCulmination | furtherProgression | approximateExtent | markedDegree | increasedRate
+  deriving DecidableEq, BEq
+
 /-- A value of a recognized, independent legal semantic type. This is
 not an ObjectId or a grammatical role; the source binding carries the
 actual typed value without relying on a declaration's spelling. -/
@@ -91,6 +101,7 @@ inductive SourceAtomicMeaning where
   not absolute event times, edition commencement, legal modality or verified facts. -/
   | viewpoint (value : Aspect.ViewpointType)
   | phase (value : Aspect.Phasal)
+  | lexicalModifier (value : LexicalPredicateModifier)
   /-- Lexical relative event time; not an absolute date or a legal commencement. -/
   | eventTimeRelation (value : Tense.Connective.Relation)
   deriving DecidableEq, BEq
@@ -98,6 +109,15 @@ inductive SourceAtomicMeaning where
 def SourceAtomicMeaning.isAspect : SourceAtomicMeaning → Bool
   | .viewpoint _ | .phase _ => true
   | _ => false
+
+def SourceAtomicMeaning.isLexicalModifier : SourceAtomicMeaning → Bool
+  | .lexicalModifier _ => true
+  | _ => false
+
+/-- Source markers of one governing predicate, including distinct lexical
+and grammatical aspect meanings. -/
+def SourceAtomicMeaning.isPredicateMarker (m : SourceAtomicMeaning) : Bool :=
+  m.isAspect || m.isLexicalModifier
 
 def SourceAtomicMeaning.isEventTimeRelation : SourceAtomicMeaning → Bool
   | .eventTimeRelation _ => true
@@ -165,6 +185,9 @@ instance : SourceAtomicValue Aspect.ViewpointType where
 
 instance : SourceAtomicValue Aspect.Phasal where
   meaning := .phase
+
+instance : SourceAtomicValue LexicalPredicateModifier where
+  meaning := .lexicalModifier
 
 instance : SourceAtomicValue Tense.Connective.Relation where
   meaning := .eventTimeRelation

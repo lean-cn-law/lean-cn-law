@@ -34,6 +34,7 @@ formalized_article fixture retained_from .enacted2020 where
     | NOUN "A" .nsubj
     | VERB
       | ADV "prior" .advmod => model marker : Aspect.ViewpointType := .perfect
+      | ADV "gradual" .advmod => model description : LexicalPredicateModifier := .gradualChange
       | VERB "does" => model act : ObjectId := ⟨"act"⟩
       | NOUN "B" .obj
   | S absent source 1 "5"
@@ -55,6 +56,7 @@ formalized_article fixture retained_from .enacted2020 where
       | VERB
         | VERB "first" => model left : ObjectId := ⟨"first"⟩
         | PART "done" .aux => model leftView : Aspect.ViewpointType := .perfective
+        | ADV "persistent" .advmod => model progression : LexicalPredicateModifier := .persistentProgression
         | NOUN "B" .obj
       | CCONJ "and"
       | VERB .conj
@@ -67,6 +69,7 @@ formalized_article fixture retained_from .enacted2020 where
     | VERB
       | AUX "will" .aux => model future : Aspect.ViewpointType := .prospective
       | ADV "continue" .advmod => model phase : Aspect.Phasal := .continuation
+      | ADV "staged" .advmod => model progression : LexicalPredicateModifier := .stagedChange
       | VERB
         | VERB "first" => model left : ObjectId := ⟨"first"⟩
         | NOUN "B" .obj
@@ -175,9 +178,9 @@ formalized_article fixture retained_from .enacted2020 where
 
 private def checks : Option Bool := do
   let printed := [(fixture.key `first,"1","AdoesdoneB"),(fixture.key `second,"2","AwilldoesB"),
-    (fixture.key `third,"3","AongoingmustdoesB"),(fixture.key `fourth,"4","ApriordoesB"),
-    (fixture.key `absent,"5","AdoesB"),(fixture.key `competing,"6","ApriorwilldoesB"),(fixture.key `coordinated,"7","AfirstdoneBandwillsecondC"),
-    (fixture.key `shared,"8","AwillcontinuefirstBandsecondC"),
+    (fixture.key `third,"3","AongoingmustdoesB"),(fixture.key `fourth,"4","ApriorgradualdoesB"),
+    (fixture.key `absent,"5","AdoesB"),(fixture.key `competing,"6","ApriorwilldoesB"),(fixture.key `coordinated,"7","AfirstdonepersistentBandwillsecondC"),
+    (fixture.key `shared,"8","AwillcontinuestagedfirstBandsecondC"),
     (fixture.key `wrongShared,"9","willfirstBsecondC"),
     (fixture.key `time10,"10","Areferencebeforedoes"),
     (fixture.key `time11,"11","Areferenceafterdoes"),
@@ -207,11 +210,20 @@ private def checks : Option Bool := do
     let some (actual,value) ← frame.viewpoint.toOption | none
     guard (actual.id == expected.id && value == kind && frame.modal.bind Cursor.modality == modal &&
       actual.modality.isNone && [some UD.DepRel.aux,some .advmod].contains actual.node.row.grammar.dependency)
+  let fourth ← (db.atEdition (fixture.key `fourth) .enacted2020).toOption
+  let act ← (query fourth `fourth.act).toOption
+  let expected ← (query fourth `fourth.description).toOption
+  let frame ← (act.cursor.predicateContentFor none).toOption
+  let [marker] ← frame.lexicalModifiers.toOption | none
+  let host ← expected.cursor.parent?
+  guard (marker.marker.id == expected.id && marker.host.id == host.id &&
+    marker.meaning == .lexicalModifier .gradualChange && frame.modal.isNone)
   let absent ← (db.atEdition (fixture.key `absent) .enacted2020).toOption
   let act ← (query absent `absent.act).toOption
   let frame ← (act.cursor.predicateContentFor none).toOption
   let result ← frame.viewpoint.toOption
   guard result.isNone
+  guard (frame.lexicalModifiers.toOption.any List.isEmpty)
   let competing ← (db.atEdition (fixture.key `competing) .enacted2020).toOption
   let act ← (query competing `competing.act).toOption
   let frame ← (act.cursor.predicateContentFor none).toOption
@@ -227,12 +239,19 @@ private def checks : Option Bool := do
   let some (actualR,rv) ← second.viewpoint.toOption | none
   guard (actualL.id == l.id && actualR.id == r.id && l.id != r.id &&
     lv == .perfective && rv == .prospective)
+  let expected ← (query together `coordinated.progression).toOption
+  let [localMarker] ← first.lexicalModifiers.toOption | none
+  let localHost ← expected.cursor.parent?
+  guard (localMarker.marker.id == expected.id && localMarker.host.id == localHost.id &&
+    localMarker.meaning == .lexicalModifier .persistentProgression &&
+    second.lexicalModifiers.toOption.any List.isEmpty)
   let shared ← (db.atEdition (fixture.key `shared) .enacted2020).toOption
   let left ← (query shared `shared.left).toOption
   let right ← (query shared `shared.right).toOption
   let future ← (query shared `shared.future).toOption
   let phase ← (query shared `shared.phase).toOption
   let expectedHost ← future.cursor.parent?
+  let sharedMarker ← (query shared `shared.progression).toOption
   for act in [left.cursor,right.cursor] do
     let frame ← (act.predicateContentFor none).toOption
     let values ← frame.aspects.toOption
@@ -240,6 +259,9 @@ private def checks : Option Bool := do
       values.any (fun item => item.marker.id == future.id && item.meaning == .viewpoint .prospective) &&
       values.any (fun item => item.marker.id == phase.id && item.meaning == .phase .continuation) &&
       frame.modal.isNone)
+    let [modifier] ← frame.lexicalModifiers.toOption | none
+    guard (modifier.marker.id == sharedMarker.id && modifier.host.id == expectedHost.id &&
+      modifier.meaning == .lexicalModifier .stagedChange)
   let wrong ← (db.atEdition (fixture.key `wrongShared) .enacted2020).toOption
   let left ← (query wrong `wrongShared.left).toOption
   guard (left.cursor.predicateContentFor none).toOption.isNone
@@ -271,6 +293,18 @@ formalized_article wrongRole retained_from .enacted2020 where
   | S passage source 1 "1"
     | PART "done" .obj => model marker : Aspect.ViewpointType := .perfective
 
+/-- invalid lexical modifier role -/
+#guard_msgs (error, substring := true) in
+formalized_article wrongModifierRole retained_from .enacted2020 where
+  | S passage source 1 "1"
+    | ADV "gradual" .obj => model marker : LexicalPredicateModifier := .gradualChange
+
+/-- invalid lexical modifier role -/
+#guard_msgs (error, substring := true) in
+formalized_article wrongModifierCategory retained_from .enacted2020 where
+  | S passage source 1 "1"
+    | ADJ "staged" .advmod => model marker : LexicalPredicateModifier := .stagedChange
+
 /-- invalid relative event time marker role -/
 #guard_msgs (error, substring := true) in
 formalized_article wrongTimeRole retained_from .enacted2020 where
@@ -288,6 +322,8 @@ private def codecChecks : Bool := (show Option Bool from do
   guard (bad != wire && (Artifact.decode (bad.toUTF8.size + 1) bad).toOption.isNone)
   let badPhase := wire.replace "continuation" "invalid-phase"
   guard (badPhase != wire && (Artifact.decode (badPhase.toUTF8.size + 1) badPhase).toOption.isNone)
+  let badLexical := wire.replace "stagedChange" "invalid-lexical-modifier"
+  guard (badLexical != wire && (Artifact.decode (badLexical.toUTF8.size + 1) badLexical).toOption.isNone)
   let badTime := wire.replace "asLongAs" "invalid-relative-time"
   guard (badTime != wire && (Artifact.decode (badTime.toUTF8.size + 1) badTime).toOption.isNone)
   return true).getD false

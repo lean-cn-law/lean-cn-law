@@ -160,6 +160,7 @@ private def meaningCode : SourceAtomicMeaning → String
   | .denominatorBase _ => "denominatorBase"
   | .viewpoint _ => "viewpoint"
   | .phase _ => "phase"
+  | .lexicalModifier _ => "lexicalModifier"
   | .eventTimeRelation _ => "eventTimeRelation"
 
 private def FactKind.code : FactKind → String × Option String

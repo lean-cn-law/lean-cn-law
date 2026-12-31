@@ -32,7 +32,7 @@ formalized_article preamble
           | ADP "在"
           | NOUN "一定范围" .obl
           | ADP "内" .case
-        | ADV "长期" .advmod
+        | ADV "长期" .advmod => model extendedDuration : LexicalPredicateModifier := .extendedDuration
         | VERB "存在" => model persistClassStruggle : ObjectId := ⟨"cn.preamble.persistClassStruggle"⟩
     | PUNCT "。"
 

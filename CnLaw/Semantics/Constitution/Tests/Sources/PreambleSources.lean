@@ -750,6 +750,44 @@ private def eventAspectMarkersAt (e : Edition) : Option Nat := do
   return count
 #guard supportedEditions.map eventAspectMarkersAt == [some 35, some 35, some 37, some 37, some 37, some 37]
 
+-- Lexical descriptions are source-bound, not inferred factual outcomes.
+private def lexicalMarkersAt (e : Edition) : Option Nat := do
+  let db ← registry.toOption
+  let rows : List (ExpectedVariant × Lean.Name × String × CnLaw.Syntax.SourceAtomicMeaning) := [
+    (⟨`paragraph2.sentence1, .enacted1982, .amended1999⟩, `gradualChange, "逐渐", .lexicalModifier .gradualChange),
+    (⟨`paragraph2.sentence1, .amended2004, .amended2004⟩, `gradualChange, "逐渐", .lexicalModifier .gradualChange),
+    (⟨`paragraph2.sentence1, .amended2018, .amended2018⟩, `gradualChange, "逐渐", .lexicalModifier .gradualChange),
+    (⟨`paragraph5.sentence1, .enacted1982, .amended2018⟩, `eventualCulmination, "终于", .lexicalModifier .eventualCulmination),
+    (⟨`paragraph6.sentence1, .enacted1982, .amended2018⟩, `stagedChange, "逐步", .lexicalModifier .stagedChange),
+    (⟨`paragraph6.sentence5, .enacted1982, .amended2018⟩, `approximateExtent, "基本", .lexicalModifier .approximateExtent),
+    (⟨`paragraph6.sentence5, .enacted1982, .amended2018⟩, `markedDegree, "显著", .lexicalModifier .markedDegree),
+    (⟨`paragraph7.sentence2, .amended1999, .amended2018⟩, `extendedDuration, "长期", .lexicalModifier .extendedDuration),
+    (⟨`paragraph7.sentence3, .enacted1982, .amended1988⟩, `persistentProgression, "不断", .lexicalModifier .persistentProgression),
+    (⟨`paragraph7.sentence3, .enacted1982, .amended1988⟩, `stagedChange, "逐步", .lexicalModifier .stagedChange),
+    (⟨`paragraph7.sentence4, .amended1993, .amended1993⟩, `persistentProgression, "不断", .lexicalModifier .persistentProgression),
+    (⟨`paragraph7.sentence4, .amended1993, .amended1993⟩, `stagedChange, "逐步", .lexicalModifier .stagedChange),
+    (⟨`paragraph7.sentence4, .amended1999, .amended1999⟩, `persistentProgression, "不断", .lexicalModifier .persistentProgression),
+    (⟨`paragraph7.sentence4, .amended1999, .amended1999⟩, `stagedChange, "逐步", .lexicalModifier .stagedChange),
+    (⟨`paragraph7.sentence4, .amended2004, .amended2004⟩, `persistentProgression, "不断", .lexicalModifier .persistentProgression),
+    (⟨`paragraph7.sentence4, .amended2004, .amended2004⟩, `stagedChange, "逐步", .lexicalModifier .stagedChange),
+    (⟨`paragraph7.sentence4, .amended2018, .amended2018⟩, `persistentProgression, "不断", .lexicalModifier .persistentProgression),
+    (⟨`paragraph7.sentence4, .amended2018, .amended2018⟩, `stagedChange, "逐步", .lexicalModifier .stagedChange),
+    (⟨`paragraph8.sentence1, .enacted1982, .amended2018⟩, `extendedDuration, "长期", .lexicalModifier .extendedDuration),
+    (⟨`cppccRole, .enacted1982, .amended2018⟩, `furtherProgression, "进一步", .lexicalModifier .furtherProgression),
+    (⟨`paragraph10.sentence4, .amended1993, .amended2018⟩, `extendedDuration, "长期", .lexicalModifier .extendedDuration)]
+  let mut count := 0
+  for (variant,name,word,meaning) in rows do
+    if variant.active e then
+      let owner := variant.owner
+      let source ← (db.atEdition (bodyKey owner) e).toOption
+      let hit ← (query source (owner ++ name)).toOption
+      guard (hit.cursor.spelling == word && hit.cursor.binding.bind (·.meaning) == some meaning &&
+        hit.cursor.node.row.grammar.dependency == some .advmod && hit.cursor.modality.isNone &&
+        source.record.site.source.provision.article == .ordinary 0)
+      count := count + 1
+  return count
+#guard supportedEditions.map lexicalMarkersAt == [some 9, some 9, some 10, some 11, some 11, some 11]
+
 -- Local event markers and shared predicate host are read by the same
 -- generic predicate-content path. A grammatical subject is not itself a
 -- verified legal actor, and the aspect gives no event/edition date.
