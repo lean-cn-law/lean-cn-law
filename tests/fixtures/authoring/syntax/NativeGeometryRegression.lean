@@ -1,5 +1,6 @@
 import CnLaw.Kernel.Syntax.Article
 import CnLaw.Kernel.Syntax.Source.EditionRegistry
+import CnLaw.Kernel.Syntax.Tree.Nominal
 import CnLawNormVerify.GeometryPublication
 
 namespace NativeGeometryRegression
