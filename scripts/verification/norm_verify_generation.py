@@ -4003,7 +4003,7 @@ def check_or_write_outputs(
 def build_temporary(registrations: dict, targets: list[str]) -> None:
     """Build current checks with Lake without updating the archived sources."""
     from verification.check_semantics_conformance import module_build_batches
-    from verification.verify_norm_verify_audit import check_purity
+    from verification.verify_norm_verify_audit import check_purity, timed_command
     from verification.norm_verify_scope import is_layer_module
     from sync_registry import scan_public_theorems_in_source
 
@@ -4034,9 +4034,10 @@ def build_temporary(registrations: dict, targets: list[str]) -> None:
                           '\n[[lean_lib]]\nname = "NormVerificationRun"\nsrcDir = ' +
                           json.dumps(work.relative_to(root).as_posix()) + '\nroots = ' +
                           json.dumps(sorted(modules)) + '\n', encoding="utf-8")
-        for batch in module_build_batches(targets):
-            subprocess.run(["lake", "-f", config.relative_to(root).as_posix(), "build", *batch],
-                           cwd=root, check=True)
+        for ordinal, batch in enumerate(module_build_batches(targets), 1):
+            timed_command("temporary-lake-build", len(batch), ordinal, subprocess.run,
+                          ["lake", "-f", config.relative_to(root).as_posix(), "build", *batch],
+                          cwd=root, check=True)
 
 
 def main(argv: list[str] | None = None) -> None:

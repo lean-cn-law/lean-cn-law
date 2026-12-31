@@ -91,6 +91,42 @@ def write(root: Path, rel: str, text: str) -> None:
     path.write_text(text, encoding="utf-8")
 
 
+class NormVerifyTimingTests(unittest.TestCase):
+    def test_timing_preserves_result_exception_and_flushes_boundaries(self):
+        import json
+        import subprocess
+        from unittest.mock import patch
+        from verification.verify_norm_verify_audit import timed_command
+        marker = object()
+        with patch("builtins.print") as output, patch(
+            "verification.verify_norm_verify_audit.time.monotonic", side_effect=[1.0, 3.25]
+        ):
+            result = timed_command("temporary-lake-build", 3, 2, lambda x: x, marker)
+        self.assertIs(result, marker)
+        self.assertEqual([c.args[0] for c in output.call_args_list], ["NormVerify timing"] * 2)
+        self.assertTrue(all(c.kwargs == {"flush": True} for c in output.call_args_list))
+        self.assertEqual([json.loads(c.args[1]) for c in output.call_args_list], [
+            {"phase":"temporary-lake-build","batch":2,"count":3,"event":"start"},
+            {"phase":"temporary-lake-build","batch":2,"count":3,"event":"end","outcome":"returned","elapsed":2.25},
+        ])
+        failure = subprocess.CalledProcessError(7, ["lake", "build"], output="original")
+        def fail():
+            raise failure
+        with patch("builtins.print") as output, patch(
+            "verification.verify_norm_verify_audit.time.monotonic", side_effect=[1.0, 1.5]
+        ):
+            with self.assertRaises(subprocess.CalledProcessError) as raised:
+                timed_command("layer-native-inventory-command", 4, 1, fail)
+        self.assertIs(raised.exception, failure)
+        self.assertEqual(raised.exception.returncode, 7)
+        self.assertEqual(raised.exception.output, "original")
+        self.assertEqual(json.loads(output.call_args_list[-1].args[1]), {
+            "phase":"layer-native-inventory-command","batch":1,"count":4,"event":"end",
+            "outcome":"exception","error_type":"CalledProcessError","elapsed":0.5,
+        })
+        self.assertTrue(all(c.kwargs == {"flush": True} for c in output.call_args_list))
+
+
 class FakeTreeMixin:
     """A minimal committed tree that satisfies the declared scope ledger."""
 

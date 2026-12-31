@@ -32,6 +32,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import time
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -64,6 +65,27 @@ from verification.norm_verify_scope import (  # noqa: E402
 
 FORBIDDEN_PROOF_TOKENS = re.compile(r"\b(sorry|sorryAx|admit|native_decide)\b")
 NAMES_REPORTED = 20
+
+
+def timed_command(phase, count, batch, operation, /, *args, **kwargs):
+    """Observe an existing verifier call without altering output or failure."""
+    fields = {"phase": phase, "batch": batch, "count": count}
+    started = time.monotonic()
+    print("NormVerify timing", json.dumps({**fields, "event": "start"}, sort_keys=True), flush=True)
+    try:
+        result = operation(*args, **kwargs)
+    except BaseException as error:
+        print("NormVerify timing", json.dumps({
+            **fields, "event": "end", "outcome": "exception",
+            "error_type": type(error).__name__,
+            "elapsed": round(time.monotonic() - started, 3),
+        }, sort_keys=True), flush=True)
+        raise
+    print("NormVerify timing", json.dumps({
+        **fields, "event": "end", "outcome": "returned",
+        "elapsed": round(time.monotonic() - started, 3),
+    }, sort_keys=True), flush=True)
+    return result
 
 
 def compare_audit_coverage(public: list[str], audited: list[str]) -> list[str]:
@@ -255,7 +277,7 @@ def collect_layer_theorems(
     seen: set[str] = set()
     audited: list[str] | None = None
     manifest_path = manifest if manifest.is_absolute() else manifest.resolve()
-    for batch in import_batches(modules, sources):
+    for ordinal, batch in enumerate(import_batches(modules, sources), 1):
         payload = {
             "root": lean_file_path(ROOT),
             "modules": batch,
@@ -263,7 +285,8 @@ def collect_layer_theorems(
             "replays": [],
         }
         with inventory_request_file(payload) as req_literal:
-            result = run_native_inventory_query(
+            result = timed_command(
+                "layer-native-inventory-command", len(batch), ordinal, run_native_inventory_query,
                 f"run_cmd CnLawAudit.collectInventoryFile {req_literal}",
                 batch,
             )
@@ -315,9 +338,10 @@ def scanner_covered_theorems(result: Classification) -> set[str]:
     # the core inventory's source-command whitelist for #guard or export.
     modules = sorted(expected)
     actual = {mod: set() for mod in modules}
-    for batch in import_batches(modules, expected_sources):
+    for ordinal, batch in enumerate(import_batches(modules, expected_sources), 1):
         with inventory_request_file(batch) as batch_literal:
-            compiled = run_native_inventory_query(
+            compiled = timed_command(
+                "scanner-native-inventory-command", len(batch), ordinal, run_native_inventory_query,
                 "run_cmd do\n"
                 f"  let mods ← liftIO <| CnLawAudit.readModuleNamesFile {batch_literal}\n"
                 "  let env ← getEnv\n"
@@ -404,7 +428,8 @@ def main(argv: list[str] | None = None) -> int:
         f"Verified inventory: {len(layer_public)} kernel-inventoriable and {len(scanner_covered)} "
         f"scanner-covered public theorems across {len(modules)} modules."
     )
-    audit_out = run_cmd(
+    audit_out = timed_command(
+        "final-axiom-command", len(audited_records), 1, run_cmd,
         lean_cmd(f"lake env lean {manifest.relative_to(ROOT).as_posix()}"), display_output=False
     )
     if "sorryAx" in audit_out or "error:" in audit_out:
