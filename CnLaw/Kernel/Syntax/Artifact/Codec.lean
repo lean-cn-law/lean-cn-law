@@ -183,6 +183,7 @@ deriving instance ToJson, FromJson for CnLaw.Syntax.Static.Use
 deriving instance ToJson, FromJson for CnLaw.Syntax.Static.Interval
 deriving instance ToJson, FromJson for CnLaw.Syntax.Static.Row
 deriving instance ToJson, FromJson for CnLaw.Syntax.Static.TimedRow
+deriving instance ToJson, FromJson for CnLaw.Syntax.Static.ConstructorOrigin
 deriving instance ToJson, FromJson for CnLaw.Syntax.Static.Sentence
 deriving instance ToJson, FromJson for ArticleData
 deriving instance ToJson, FromJson for Packet

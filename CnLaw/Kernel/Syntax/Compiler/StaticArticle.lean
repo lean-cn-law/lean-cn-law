@@ -7,6 +7,7 @@ open Lean Lean.Elab Lean.Meta
 
 initialize staticArticleTag : Lean.TagAttribute ←
   Lean.registerTagAttribute `static_article "Static authored article with registered edition ordinals"
+    (fun _ => throwError "static_article is emitted only by formalized_article")
 
 /-- Only closed constants already in the trusted environment can contribute
 a roster. No author-supplied expression is elaborated or evaluated here. -/
@@ -166,8 +167,8 @@ private def onlyGlobals (resolved : List (Name × List String)) : List Name :=
 if the existing Encode instance is definitionally an identity binding for
 *every* local key. No constant evaluation, tactics, or authored macros. -/
 private def closedEnum (ty : Name) (ctors : List Name) :
-    Term.TermElabM (NameMap Objects.ObjectId) := do
-  let mut members : NameMap Objects.ObjectId := {}
+    Term.TermElabM (NameMap Closed.EnumValue) := do
+  let mut members : NameMap Closed.EnumValue := {}
   for ctor in ctors do
     let c ← getConstInfoCtor ctor
     if c.numFields != 0 || c.numParams != 0 then return {}
@@ -181,7 +182,7 @@ private def closedEnum (ty : Name) (ctors : List Name) :
       let canonical ← mkAppM ``Encode.encode #[key,toExpr obj]
       unless ← isDefEq e canonical do throwError "enum {ty} carries more than a closed identity"
       return obj
-    members := members.insert (Name.mkSimple ctor.getString!) id
+    members := members.insert (Name.mkSimple ctor.getString!) ⟨ctor,id⟩
   return members
 
 /-- Trusted module boundary only. Anonymous or projected terms cannot be
@@ -192,7 +193,7 @@ def moduleContext (cmd : Lean.Syntax) : Term.TermElabM (Closed.Context × NameMa
   let ns ← getCurrNamespace
   let opened ← getOpenDecls
   let resolve := fun n => onlyGlobals (ResolveName.resolveGlobalName env opts ns opened n)
-  let mut knownEnums : NameMap (NameMap Objects.ObjectId) := {}
+  let mut knownEnums : NameMap (NameMap Closed.EnumValue) := {}
   let mut seen : NameSet := {}
   let mut extra : NameMap Objects.ObjectId := {}
   let mut rosters : NameMap Readings := {}

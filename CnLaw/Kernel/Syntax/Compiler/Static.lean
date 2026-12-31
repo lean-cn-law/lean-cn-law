@@ -5,7 +5,16 @@ namespace CnLaw.Syntax.Static.Direct
 open Lean
 abbrev Term := TSyntax `term
 abbrev Result := Except String
+-- Constructor provenance is transient until it is indexed in the sentence.
 abbrev Cell := TimedRow Label Bindings
+
+private structure PreparedCell where
+  timed : TimedRow Label Bindings
+  constructors : List (Name × Name) := []
+
+structure LoweredProgram where
+  rows : List (TimedRow Label Bindings)
+  constructorOrigins : List ConstructorOrigin := []
 abbrev Pos := LawSource.ArticlePosition
 abbrev Numbers := List (Interval × ArticleId)
 
@@ -275,6 +284,7 @@ structure Fields where
   overrides : Array (Interval × Change) := #[]
   implicitInput : Bool := false
   values : Array SourcePayloadBinding := #[]
+  constructors : Array (Name × Name) := #[]
   input : Option Name := none
   distribution : Option AdjunctDistribution := none
 
@@ -284,6 +294,8 @@ def bound (d : Domain) (f : Fields) (key : Name) (ty : Option Term) (value : Ter
   match Closed.field d.symbols key (ty.map (·.raw)) (some value.raw) with
   | .error msg => bad value s!"{key}: {msg}"
   | .ok (.atom b) => return {next with values := f.values.push b}
+  | .ok (.enumeration b ctor) =>
+    return {next with values := f.values.push b, constructors := f.constructors.push (key,ctor)}
   | .ok (.link l) => return {next with references := f.references.push l}
   | .ok (.distribution m) =>
     if f.distribution.isSome then bad value "duplicate modifier distribution"
@@ -431,9 +443,11 @@ private def row (tag : Ident) (marks : Array Ident) (shape : Shape) (f : Fields)
     f.input,op,edge,f.exports.toList⟩
 
 private def timed (domain : Domain) (data : Row Label Bindings)
-    (window : Option (TSyntax `articleNodeWindow)) (f : Fields := {}) : Result Cell := do
+    (window : Option (TSyntax `articleNodeWindow)) (f : Fields := {})
+    (constructors : List (Name × Name) := []) : Result PreparedCell := do
   let variants := f.overrides.toList.map fun (w,c) => (w,c.apply data.grammar)
-  return ⟨data,← window.mapM (nodeWindow domain),variants,!variants.isEmpty && f.address.isSome⟩
+  return ⟨⟨data,← window.mapM (nodeWindow domain),variants,!variants.isEmpty && f.address.isSome⟩,
+    constructors⟩
 
 private def positions (domain : Domain) (f : Fields) (addr : TSyntax `articleSourceParagraph) :
     Result Fields := do
@@ -555,13 +569,13 @@ private def observedChild (parent : Name) (child : TSyntax `articleIndentedLine)
     (conditionChildMarks child).all (fun role => [`conj,`amod,`advmod].contains role)
 
 private partial def emit (domain : Domain) (owner : Name) (raw : TSyntax `articleIndentedLine)
-    (out : Array Cell) (observe : Bool) (namedParent := false) : Result (Array Cell) := do
+    (out : Array PreparedCell) (observe : Bool) (namedParent := false) : Result (Array PreparedCell) := do
   let line : TSyntax `articleIndentedLine := ⟨inferCollectedDependencies raw.raw⟩
   let leaf (tag : Ident) (text : StrLit) (dep : Option Ident) (f : Fields)
       (window : Option (TSyntax `articleNodeWindow) := none) := do
     let f := if observe && f.names.size == 1 then {f with input := f.names[0]?} else f
     let shape := Shape.token text.getString
-    return out.push (← timed domain (← row tag dep.toArray shape f) window)
+    return out.push (← timed domain (← row tag dep.toArray shape f) window {} f.constructors.toList)
   match lexicalCoordinator line with
   | `(articleIndentedLine| | $tag:ident $text:str [] $[$w:articleNodeWindow]? $[, $note:term]?) =>
     if !namedParent && [`NOUN, `PROPN, `VERB, `ADJ, `NUM].contains tag.getId then
@@ -640,18 +654,20 @@ private partial def emit (domain : Domain) (owner : Name) (raw : TSyntax `articl
       (children.filter (·.raw[1].getId == `S)).size == 1 &&
       children.all (fun c => [`ADP,`S,`PART,`PUNCT].contains c.raw[1].getId)
     let branch ← row tag marks (.branch children.size) f op wrapped
-    return rows.push (← timed domain branch window f)
+    return rows.push (← timed domain branch window f f.constructors.toList)
   | _ => bad line "unsupported static tree node"
 
 /-- Emit one data plan with sparse local changes. The source owner and its
 root names are supplied after resolving the article address. -/
 def program (domain : Domain) (owner : Name) (fields : Fields)
-    (children : Array (TSyntax `articleIndentedLine)) : Result (List Cell) := do
+    (children : Array (TSyntax `articleIndentedLine)) : Result LoweredProgram := do
   let rows ← children.foldlM (fun acc child =>
     emit domain owner ⟨normalizeArticleReviewOrder child.raw⟩ acc false) #[]
   let root ← row (mkIdent `S) #[] (.branch children.size) { fields with names := #[owner] ++ fields.names }
-  let all := rows.push (← timed domain root none)
-  return all.toList
+  let all := (rows.push (← timed domain root none {} fields.constructors.toList)).toList
+  let origins := all.zipIdx.flatMap fun (cell,i) =>
+    cell.constructors.map fun (field,ctor) => (⟨i,field,ctor⟩ : ConstructorOrigin)
+  return ⟨all.map (·.timed),origins⟩
 
 private def period (domain : Domain) (lo : Term) (hi : Option Term) : Result Interval :=
   bounds domain (some lo) hi
@@ -739,8 +755,8 @@ private def lowerItem (domain : Domain) (articleScope : Interval) (root : Option
     else
       if ty.isSome then bad m "typed model requires a value"
       fields := {fields with names := #[key]}
-  let rows ← program domain owner fields (s.getArgs.back!.getArgs.map fun c => ⟨c⟩)
-  return ⟨owner,numbers,addresses,scope,inserted,rows,conclusion,note⟩
+  let plan ← program domain owner fields (s.getArgs.back!.getArgs.map fun c => ⟨c⟩)
+  return ⟨owner,numbers,addresses,scope,inserted,plan.rows,conclusion,note,plan.constructorOrigins⟩
 
 def article (domain : Domain) (cmd : Lean.Syntax) (ns : Name) : Result Artifact.ArticleData := do
   let `(formalized_article $name:ident retained_from $first:term $[through $last:term]?

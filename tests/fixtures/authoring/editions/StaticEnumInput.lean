@@ -9,12 +9,12 @@ edition_family for registered "fixture-enum" titled "Synthetic evidence" where
   amended ("2001-01-01", 20010101)
 
 @[legal_model, legal_action] inductive Act where
-  | old | current | unbound
+  | old | current | unbound | sameIdentity
   deriving DecidableEq
 
 instance : Encode Act where
   encode n a := ⟨some n, some ⟨match a with
-    | .old => "old" | .current => "current" | .unbound => "unbound"⟩, none, none⟩
+    | .old => "old" | .current => "current" | .unbound => "unbound" | .sameIdentity => "old"⟩, none, none⟩
 
 def unused := Act.unbound
 

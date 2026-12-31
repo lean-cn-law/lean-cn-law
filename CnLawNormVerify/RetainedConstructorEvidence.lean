@@ -11,10 +11,7 @@ namespace CnLawNormVerify
 
 open CnLaw.Syntax.Static CnLawNormVerify.StaticPositions
 
-/-- The coordinates belong to the typed article expression. They never
-serve as legal identities and are not emitted into the author module. -/
-private abbrev Slot := Nat × Nat × Nat
-
+/-- Read a reified list without evaluating its elements. -/
 private def literalList (e : Expr) : Array Expr := Id.run do
   let mut rest := e.consumeMData
   let mut result := #[]
@@ -23,44 +20,35 @@ private def literalList (e : Expr) : Array Expr := Id.run do
     rest := rest.getAppArgs[2]!.consumeMData
   return if rest.isAppOf ``List.nil then result else #[]
 
-/-- Inspect only the direct argument of a typed encoding in the row's value
-list. Do not search arbitrary subexpressions for constructor names. -/
-private def candidates (modules : Std.HashSet String) (body : Expr) :
-    MetaM (Std.HashMap Slot Name) := do
-  let env ← getEnv
-  let mut found := {}
-  unless body.isAppOf ``Article.mk do return found
-  let sentences := literalList body.getAppArgs[7]!
-  for si in [:sentences.size] do
-    let sentence := sentences[si]!.consumeMData
-    unless sentence.isAppOf ``Sentence.mk do continue
-    let rows := literalList sentence.getAppArgs[7]!
-    for ri in [:rows.size] do
-      let timed := rows[ri]!.consumeMData
-      let timed ← if timed.isLet then Meta.whnf timed else pure timed
-      unless timed.isAppOf ``TimedRow.mk do continue
-      let row := timed.getAppArgs[2]!.consumeMData
-      unless row.isAppOf ``Row.mk do continue
-      let value := row.getAppArgs[5]!.consumeMData
-      unless value.isAppOf ``Option.some do continue
-      let fields := literalList value.appArg!
-      for vi in [:fields.size] do
-        let field := fields[vi]!.consumeMData
-        unless field.isAppOf ``Encode.encode do continue
-        let some typeName := field.getAppArgs[0]!.constName? | continue
-        let some idx := env.getModuleIdxFor? typeName | continue
-        unless modules.contains env.header.moduleNames[idx]!.toString &&
-          (actionTypeTag.hasTag env typeName || nonActionTypeTag.hasTag env typeName) do continue
-        let some ctor := (← Meta.whnf field.appArg!).getAppFn.constName? | continue
-        let some (.ctorInfo info) := env.find? ctor | continue
-        if info.induct == typeName then found := found.insert (si,ri,vi) ctor
-  return found
+/-- Only inspect the sparse metadata before preparing the canonical article.
+Do not unfold the article or visit historical trees without any origins. -/
+private def hasConstructorOrigins (body : Expr) : Bool := Id.run do
+  let body := body.consumeMData
+  unless body.isAppOfArity ``Artifact.ArticleData.toArticle 3 do return false
+  let data := body.getAppArgs[1]!.consumeMData
+  unless data.isAppOfArity ``Artifact.ArticleData.mk 5 do return false
+  let sentences := literalList data.getAppArgs[3]!
+  return sentences.any fun sentence =>
+    let s := sentence.consumeMData
+    s.isAppOfArity ``Sentence.mk 11 && s.getAppArgs[10]!.consumeMData.isAppOf ``List.cons
 
-/-- Carry original row indices through exactly the same window and parent
-selection. An inactive branch cannot lend a same-spelled terminal to a
-different edition. This pass runs only for audited enumeration candidates. -/
-private def activeSlots (si ordinal : Nat) (sentence : Sentence Label Bindings)
-    (tree : Prepared Label Bindings) : Except Failure (Array Slot) := do
+private structure SelectedConstructor where
+  ctor : Name
+  binding : SourcePayloadBinding
+
+/-- Carry raw source row indices through the same selected window and parent
+selection. Only an active actual lexical occurrence with the matching named
+binding can provide retained constructor evidence. No identity reverse lookup. -/
+private def activeConstructors (_si ordinal : Nat) (sentence : Sentence Label Bindings)
+    (tree : Prepared Label Bindings) : Except Failure (Array SelectedConstructor) := do
+  if sentence.constructorOrigins.isEmpty then return #[]
+  let mut origins : Std.HashMap Nat (List ConstructorOrigin) := {}
+  for origin in sentence.constructorOrigins do
+    unless origin.rowIndex < sentence.rows.length &&
+        !origin.field.isAnonymous && !origin.ctor.isAnonymous do throw .invalidTree
+    let entries := origins.getD origin.rowIndex []
+    if entries.any (·.field == origin.field) then throw .conflict
+    origins := origins.insert origin.rowIndex (origin :: entries)
   let indexed : List (TimedRow Label Nat) := sentence.rows.zipIdx.map fun (entry,i) =>
     {entry with row := {entry.row with value := some i}}
   let active ← realize indexed ordinal
@@ -69,17 +57,32 @@ private def activeSlots (si ordinal : Nat) (sentence : Sentence Label Bindings)
   for (row, marker) in tree.rows.zip active do
     let .token word := row.shape | continue
     let some ri := marker.value | throw .invalidTree
-    let some values := row.value | continue
     if word.isEmpty then continue
-    for (value,vi) in values.zipIdx do
-      let some name := value.declaration | continue
-      unless row.names.contains name && (value.identity.isSome ||
-          value.referent.isSome || value.meaning.isSome) do continue
-      result := result.push (si,ri,vi)
+    for origin in origins.getD ri [] do
+      let some values := row.value | throw .wrongSource
+      let [binding] := values.filter (·.declaration == some origin.field) | throw .wrongSource
+      unless row.names.contains origin.field && binding.identity.isSome do throw .wrongSource
+      result := result.push ⟨origin.ctor,binding⟩
   return result
 
 private def slotPositions {E : Type} (a : Article E Label Bindings)
-    (family : CnLaw.Edition.Family E) := collect activeSlots a family
+    (family : CnLaw.Edition.Family E) := collect activeConstructors a family
+
+/-- Authenticate the expressly retained constructor against its real inductive
+type and the same typed Encode instance used by the closed compiler. -/
+private def checkedConstructor (modules : Std.HashSet String) (value : SelectedConstructor) : MetaM Bool := do
+  let env ← getEnv
+  let some (.ctorInfo info) := env.find? value.ctor | return false
+  unless info.numFields == 0 && info.numParams == 0 do return false
+  let ty := info.induct
+  let some idx := env.getModuleIdxFor? ty | return false
+  unless modules.contains env.header.moduleNames[idx]!.toString && modelTag.hasTag env ty &&
+      (actionTypeTag.hasTag env ty || nonActionTypeTag.hasTag env ty) do return false
+  let some field := value.binding.declaration | return false
+  try
+    let encoded ← mkAppM ``Encode.encode #[toExpr field,mkConst value.ctor]
+    isDefEq encoded (toExpr value.binding)
+  catch _ => return false
 
 unsafe def checkedRetainedConstructors (typeModules : Std.HashSet String)
     (structures : List NormSemanticsPilot.SourceStructure)
@@ -90,15 +93,13 @@ unsafe def checkedRetainedConstructors (typeModules : Std.HashSet String)
   for i in [:env.header.moduleNames.size] do
     Core.checkSystem "checkedRetainedConstructors"
     for decl in Lower.StaticRoster.moduleArticles env i do
-      unless Lower.StaticRoster.canonicalArticle env decl do continue
       let info ← getConstInfo decl
       let some body := info.value? | continue
-      let fields ← candidates typeModules body.consumeMData
-      if fields.isEmpty then continue
+      unless hasConstructorOrigins body && Lower.StaticRoster.canonicalArticle env decl do continue
       let some edition := info.type.getAppArgs[0]? | continue
       let #[family] := families.getD edition #[] | continue
       let expr ← Meta.mkAppM ``slotPositions #[mkConst decl,mkConst family]
-      let .ok rows ← Meta.evalExpr (Except Failure (Array (Position (Array Slot))))
+      let .ok rows ← Meta.evalExpr (Except Failure (Array (Position (Array SelectedConstructor))))
         (← Meta.inferType expr) expr | continue
       for row in rows do
         let some full := NormSemanticsPilot.verifiedCompleteSource? row.source structures sources
@@ -106,8 +107,8 @@ unsafe def checkedRetainedConstructors (typeModules : Std.HashSet String)
         unless !row.source.quotation.isEmpty &&
             (full.quotation == row.source.quotation ||
              full.quotation.replace "\n" "" == row.source.quotation) do continue
-        for slot in row.pieces do
-          if let some ctor := fields[slot]? then result := result.insert ctor
+        for value in row.pieces do
+          if ← checkedConstructor typeModules value then result := result.insert value.ctor
   return result
 
 /-- A selected enumeration must be the complete pinned paragraph. Require

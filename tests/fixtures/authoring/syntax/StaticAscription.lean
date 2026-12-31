@@ -82,7 +82,7 @@ local elab "inspect_rows% " item:articleSentenceSpec : term => do
   let (size,ordinal) ← Lower.finiteDomain ord
   let d : Direct.Domain := ⟨"fixture",size,ordinal,symbols,readings,{}⟩
   match Direct.program d owner { names := aliases } (s[8].getArgs.map (fun c => ⟨c⟩)) with
-  | .ok rows => return toExpr rows
+  | .ok plan => return toExpr plan.rows
   | .error msg => throwErrorAt s "{msg}"
 
 local macro "inspect_static% " item:articleSentenceSpec : term =>

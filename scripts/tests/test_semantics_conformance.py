@@ -142,20 +142,32 @@ edition_family for registered "fixture_static_projection" titled "Fixture" where
 formalized_article canonical retained_from .enacted2020 where
   | S exampleSentence source 1 "1"
     | NOUN "fixture"
--- Deliberate negative controls. Neither a named article alias, a computed
--- data producer, nor a function-applied domain is the command's direct RHS.
+-- Deliberate negative controls. A source author cannot attach the compiler's
+-- ownership metadata to any ordinary declaration, even a literal projection.
+/-- error: static_article is emitted only by formalized_article -/
+#guard_msgs in
 @[static_article] def partiallyApplied := @ArticleData.toArticle Edition
+/-- error: static_article is emitted only by formalized_article -/
+#guard_msgs in
 @[static_article] def forwarded := canonical
+/-- error: static_article is emitted only by formalized_article -/
+#guard_msgs in
 @[static_article] def computed :=
   (ArticleData.ofArticle canonical).toArticle articleOrdinals
+/-- error: static_article is emitted only by formalized_article -/
+#guard_msgs in
 @[static_article] def computedFields :=
   (ArticleData.mk "fixture_static_projection" `canonical canonical.scope
     canonical.sentences canonical.symbols).toArticle articleOrdinals
+/-- error: static_article is emitted only by formalized_article -/
+#guard_msgs in
 @[static_article] def computedDomain :=
   (ArticleData.mk "fixture_static_projection" `computedDomain ⟨0, 0⟩
     [] `StaticProjectionProbe).toArticle (id articleOrdinals)
 -- This direct ArticleData constructor has a named domain, but its numeral
 -- is produced by a different instance, not the trusted Nat literal reifier.
+/-- error: static_article is emitted only by formalized_article -/
+#guard_msgs in
 @[static_article] def customNumeral :=
   (ArticleData.mk "fixture_static_projection" `customNumeral
     ⟨@OfNat.ofNat Nat 0 ⟨1⟩, 0⟩ [] `StaticProjectionProbe).toArticle articleOrdinals
@@ -168,8 +180,9 @@ end StaticProjectionProbe
         self.assertNotEqual(result.returncode, 0, msg=result.stdout + result.stderr)
         reason = ": static_article requires a direct typed article and no competing declaration classification"
         self.assertNotIn("StaticProjectionProbe.canonical" + reason, result.stdout)
-        for label in ("partiallyApplied", "forwarded", "computed", "computedFields", "computedDomain", "customNumeral", "competing"):
-            self.assertIn("StaticProjectionProbe." + label + reason, result.stdout)
+        # Each direct attribute above is separately checked by Lean's guard_msgs.
+        # The genuinely compiled declaration still exercises the conformance gate.
+        self.assertIn("StaticProjectionProbe.competing" + reason, result.stdout)
     def test_static_reading_declarations_require_unique_source_and_registered_context(self):
         result = self.audit("""import CnLaw.Kernel.Syntax.Article
 import CnLaw.Kernel.Syntax.Source.EditionRegistry

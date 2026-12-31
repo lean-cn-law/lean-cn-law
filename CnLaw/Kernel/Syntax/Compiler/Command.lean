@@ -10,11 +10,16 @@ The declaration refers to one typed value: no per-field term elaboration. -/
 @[term_elab formalizedArticleCmd] private def elabArticleValue : Lean.Elab.Term.TermElab := fun stx _ =>
   Static.Lower.articleExpr stx
 
-@[command_elab formalizedArticleCmd] private def elabFormalizedArticle : CommandElab :=
-  adaptExpander fun stx => do
-    let name : Ident := ⟨stx[1]⟩
-    let body : TSyntax `term := ⟨stx⟩
-    `(@[static_article] def $name := $body)
+@[command_elab formalizedArticleCmd] private def elabFormalizedArticle : CommandElab := fun stx => do
+  let name : Ident := ⟨stx[1]⟩
+  let body : TSyntax `term := ⟨stx⟩
+  let before ← getEnv
+  let expanded ← `(def $name := $body)
+  withMacroExpansion stx expanded <| elabCommand expanded
+  if ← hasErrors then return
+  let decl ← liftTermElabM <| resolveGlobalConstNoOverload name.raw
+  unless !before.contains decl do throwErrorAt name "expected a new authored declaration"
+  Static.Lower.staticArticleTag.setTag decl
 
 /-- Check resolved locals, so a global or shadowing binder with the same spelling is legal. -/
 elab "selected_scope% " "[" forbidden:ident,* "] " value:term : term => do

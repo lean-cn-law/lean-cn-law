@@ -312,6 +312,7 @@ private def nativeDataKind (env : Environment) (opened : List Name)
   match CnLaw.Syntax.Static.Closed.field ctx name (if ty.isMissing then none else some ty)
       (some value) with
   | .ok (.atom _) => some "closedLiteral"
+  | .ok (.enumeration ..) => some "closedLiteral"
   | .ok (.distribution _) => some "closedLiteral"
   | .ok (.link (.alias _ _ (.categoryDeclaration _))) => some "sourceBoundDeclaration"
   | _ => none

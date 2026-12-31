@@ -1,5 +1,7 @@
 import tests.fixtures.authoring.editions.StaticEnumInput
 import CnLawNormVerify.RetainedConstructorEvidence
+import CnLaw.Kernel.Syntax.Artifact.Codec
+import CnLaw.Kernel.Syntax.Compiler.Input
 open CnLaw CnLaw.LawSource StaticEnum
 #eval show Lean.MetaM Unit from do
   let sec : Sec := { id := "fixture-enum#art1", lawId := "fixture-enum", articleNo := 1, status := .inForce, subs := [("1",.inForce)] }
@@ -11,9 +13,52 @@ open CnLaw CnLaw.LawSource StaticEnum
       (.ofList ["tests.fixtures.authoring.editions.StaticEnumInput"]) [{outline with actualDigest := digest}]
       [⟨SourceText.inEdition ref 1 "1" word,["1"],[]⟩]
     let ok ← check "pin" "甲"
-    unless ok.toList == [expected] do throwError "wrong constructor evidence: {ok.toList}"
+    unless ok.toList == [expected] && !ok.contains ``Act.sameIdentity && !ok.contains ``Act.unbound do
+      throwError "wrong constructor evidence: {ok.toList}"
+    let wrongRoster ← CnLawNormVerify.checkedRetainedConstructors (.ofList ["unrelated.fixture"])
+      [outline] [⟨SourceText.inEdition ref 1 "1" "甲",["1"],[]⟩]
+    unless wrongRoster.isEmpty do throwError "accepted constructor from wrong authorized module"
     unless (← check "wrong" "甲").isEmpty && (← check "pin" "乙").isEmpty do
       throwError "accepted incorrect independent evidence"
+
+-- The formal author and packet share the exact sparse source coordinates.
+private def retainedPacket : Bool := Id.run do
+  let .ok packet := CnLaw.Syntax.Static.Artifact.Packet.fromArticles "fixture-enum" articleOrdinals
+    editionFamily.reference? [sample] | return false
+  let .ok decoded := CnLaw.Syntax.Static.Artifact.decode (64*1024)
+    (CnLaw.Syntax.Static.Artifact.encode packet) | return false
+  let [article] := decoded.articles | return false
+  let [_,sentence] := article.sentences | return false
+  let forged := {packet with articles := packet.articles.map fun a =>
+    {a with sentences := a.sentences.map fun s =>
+      {s with constructorOrigins := s.constructorOrigins.map fun origin =>
+        if origin.ctor == ``Act.old then {origin with ctor := ``Act.sameIdentity} else origin}}}
+  return sentence.constructorOrigins.map (·.ctor) == [``Act.old,``Act.current] &&
+    sentence.constructorOrigins.map (·.field) == [`exampleSentence.prior,`exampleSentence.later] &&
+    decide (decoded = packet) && decide (forged ≠ packet) &&
+    !(CnLaw.Syntax.Static.Artifact.verify (64*1024) packet
+      (CnLaw.Syntax.Static.Artifact.encode forged)).isOk
+#guard retainedPacket
+
+-- The same encoded identity is not authority to assert a different constructor.
+/-- error: static_article is emitted only by formalized_article -/
+#guard_msgs in
+@[static_article] def forgedEnum : CnLaw.Syntax.Static.Article Edition
+    CnLaw.Syntax.Static.Label CnLaw.Syntax.Static.Bindings :=
+  {sample with sentences := sample.sentences.map fun s =>
+    {s with constructorOrigins := s.constructorOrigins.map fun origin =>
+      if origin.ctor == ``Act.old then {origin with ctor := ``Act.sameIdentity} else origin}}}
+
+-- The official source reader, not only the Lean attribute, refuses a second
+-- ordinary command adjacent to a true author declaration.
+#eval show Lean.CoreM Unit from do
+  let imports : Array Lean.Import := #[{module := `CnLaw.Kernel.Syntax.Article}]
+  let source := "import CnLaw.Kernel.Syntax.Article\nnamespace P\nformalized_article a retained_from .enacted2000 where\n  | S row source 1 \"1\"\n    | VERB \"甲\"\nend P\n"
+  let env ← Lean.getEnv
+  let discover := CnLaw.Syntax.Static.Direct.discoverCommand env imports "probe.lean"
+  unless (← discover source).isSome do throwError "ordinary author source rejected"
+  unless (← discover (source ++ "@[static_article] def forged := a\n")).isNone do
+    throwError "official source reader accepted a forged owner command"
 
 private def checkPowers : Bool := Id.run do
   let some ref := editionFamily.reference? .amended2001 | return false

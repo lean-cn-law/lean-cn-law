@@ -86,6 +86,7 @@ deriving instance ToExpr for CnLaw.Syntax.Static.Use
 deriving instance ToExpr for CnLaw.Syntax.Static.Interval
 deriving instance ToExpr for CnLaw.Syntax.Static.Row
 deriving instance ToExpr for CnLaw.Syntax.Static.TimedRow
+deriving instance ToExpr for CnLaw.Syntax.Static.ConstructorOrigin
 deriving instance ToExpr for CnLaw.Syntax.Static.Sentence
 
 deriving instance ToExpr for Artifact.ArticleData

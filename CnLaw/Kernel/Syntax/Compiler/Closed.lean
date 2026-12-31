@@ -52,6 +52,7 @@ open Lean
 registry may discharge it for a particular selection and provenance. -/
 inductive Field where
   | atom (binding : SourcePayloadBinding)
+  | enumeration (binding : SourcePayloadBinding) (ctor : Name)
   | link (edge : Link)
   | distribution (mode : AdjunctDistribution)
   | label
@@ -63,10 +64,15 @@ inductive Symbol where
   | constant (typeName : Name) (binding : SourcePayloadBinding)
   | occurrence
 
+/-- A checked nullary constructor and its canonical encoded identity. -/
+structure EnumValue where
+  ctor : Name
+  identity : Objects.ObjectId
+
 structure Context where
   types : Name → List Name
   symbols : Name → Name → List Symbol
-  enumerated : Name → Name → Option Objects.ObjectId := fun _ _ => none
+  enumerated : Name → Name → Option EnumValue := fun _ _ => none
 
 private def single {α} (xs : List α) : Except String α :=
   match xs with
@@ -290,7 +296,8 @@ private def readValue (ctx : Context) (k : Name) (decl : Option Name)
   let some t := decl | throw "untyped closed value"
   if let some scalarField := scalar k t arg then return scalarField
   if arg.isOfKind `Lean.Parser.Term.dotIdent && arg[1].isIdent then
-    if let some id := ctx.enumerated t arg[1].getId then return valueOf k id
+    if let some v := ctx.enumerated t arg[1].getId then
+      return .enumeration (Encode.encode k v.identity) v.ctor
   match t with
   | `CnLaw.Syntax.SourceOperation =>
     let `((.attribution (some $arity:num))) := arg | throw "unsupported operation"

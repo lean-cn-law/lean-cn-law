@@ -55,6 +55,15 @@ structure TimedRow (Grammar Value : Type) where
   labels : List (Interval × Grammar) := []
   requireLabel : Bool := false
 
+/-- Sparse typed constructor provenance from the actual closed author expression.
+The raw row and its model name identify the occurrence independently of edition
+selection. The constructor is not a separate legal identity or fact. -/
+structure ConstructorOrigin where
+  rowIndex : Nat
+  field : Lean.Name
+  ctor : Lean.Name
+  deriving DecidableEq
+
 /-- Printed numbering and paragraph paths change independently. -/
 structure Sentence (G V : Type) where
   owner : Lean.Name
@@ -65,6 +74,7 @@ structure Sentence (G V : Type) where
   rows : List (TimedRow G V)
   conclusion : Option String := none
   scopeNote : Option String := none
+  constructorOrigins : List ConstructorOrigin := []
 
 structure Article (E G V : Type) where
   instrument : String

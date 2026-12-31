@@ -25,9 +25,9 @@ structure Packet where
   articles : List ArticleData
   deriving DecidableEq
 
-/-- Version 2 carries typed interpretation programs and their exact
-declared context/window rather than the retired key-only reading roster. -/
-def schemaVersion : Nat := 2
+/-- Version 3 additionally carries sparse typed constructor origins on their
+actual sentences. Earlier packets without this evidence are not accepted. -/
+def schemaVersion : Nat := 3
 
 def ArticleData.ofArticle (a : Article E Label Bindings) : ArticleData :=
   ⟨a.instrument,a.name,a.scope,a.sentences,a.symbols⟩
