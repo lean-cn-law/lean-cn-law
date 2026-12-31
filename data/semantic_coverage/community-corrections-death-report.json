@@ -1,0 +1,14 @@
+[
+  {
+    "law_id": "cn_04_072",
+    "article": "51",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.DeathReport",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.DeathReport.art51_death_report_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "51",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.DeathReport",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.DeathReport.art51_death_notification_iff"
+  }
+]
