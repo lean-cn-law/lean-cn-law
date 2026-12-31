@@ -50,6 +50,12 @@ private def residualIndependentBases : List ResidualPowerBasis := [.highestState
 private def residualActualBases : List ResidualPowerBasis :=
   ((residualScope .amended2018).map Prod.snd).toList
 
+-- Eliminate the pair while the components are variables. The result
+-- contains no projection on a pair of closed archive queries.
+private theorem pairComponents {α β : Type} (x x' : α) (y y' : β)
+    (same : (x, y) = (x', y')) : x = x' ∧ y = y' :=
+  ⟨congrArg Prod.fst same, congrArg Prod.snd same⟩
+
 -- Both projections reduce the same selected item source in a single
 -- kernel check, while either lookup can still fail independently.
 private theorem numberedAndOpen :
@@ -57,13 +63,19 @@ private theorem numberedAndOpen :
       (listedPairsItemRoutes, residualActualBases) := by
   decide +kernel
 
+private theorem checkedComponents :
+    listedPairsItemIndependentRows = listedPairsItemRoutes ∧
+    residualIndependentBases = residualActualBases :=
+  pairComponents listedPairsItemIndependentRows listedPairsItemRoutes
+    residualIndependentBases residualActualBases numberedAndOpen
+
 @[legal_auxiliary "一次核对所有编号项的短语配对与正式句树"]
 private theorem listedPairsItemRowsMatch : listedPairsItemIndependentRows = listedPairsItemRoutes :=
-  congrArg Prod.fst numberedAndOpen
+  checkedComponents.1
 
 @[legal_auxiliary "Verify the open scope independently of the closed enumeration"]
 private theorem residualBasesMatch : residualIndependentBases = residualActualBases :=
-  congrArg Prod.snd numberedAndOpen
+  checkedComponents.2
 
 private def listedPairsItem10Reading : CnLaw.Interpretation.Reading CnLaw.LawSource.SourceText where
   source := listedFunctionsModelBinding.reading.source

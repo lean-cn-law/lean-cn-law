@@ -83,13 +83,17 @@ def current : CnLaw.LegalModel
     (ObjectId × CnLaw.NKind × Personnel.Action × List (List Personnel.Power)) :=
   convertedRemoval.get removalCertificate.1
 
+-- Change the name of the model once, before projecting its fields.
+private theorem currentEvidence : removalEvidence current :=
+  removalCertificate.2 removalCertificate.1
+
 private theorem currentCovered :
     Personnel.officeUniverse.all (fun office =>
       (current.expected.2.2.2.flatten.find? (·.office == office)).isSome) = true :=
-  (removalCertificate.2 removalCertificate.1).1
+  currentEvidence.1
 
 theorem currentAction : Personnel.Action.remove = current.expected.2.2.1 :=
-  (removalCertificate.2 removalCertificate.1).2
+  currentEvidence.2
 
 end CnLaw.Semantics.Constitution.CongressRemoval
 
@@ -197,16 +201,22 @@ theorem selectionForOffice_find (office : Office) :
   unfold selectionForOffice coveredOfficeRoute selectionRoutes
   rw [Option.some_get]
 
+private theorem selectedActors :
+    selectionItemRoutes.flatten.all (fun power => decide (power.actor = npcOrgId)) = true :=
+  (selectionCertificate.2 selectionCertificate.1).2
+
+private theorem actorOfMember (routes : List Power) (power : Power)
+    (actors : routes.all (fun row => decide (row.actor = npcOrgId)) = true)
+    (member : power ∈ routes) : power.actor = npcOrgId :=
+  of_decide_eq_true ((List.all_eq_true.mp actors) power member)
+
 /-- Every total legacy lookup reads a row in the checked selected table.
 Use its source actor proof, without re-reducing the selected corpus. -/
 theorem selectionForOffice_actor (office : Office) :
     (selectionForOffice office).actor = npcOrgId := by
   have member : selectionForOffice office ∈ selectionItemRoutes.flatten :=
     List.mem_of_find?_eq_some (selectionForOffice_find office)
-  exact of_decide_eq_true
-    ((List.all_eq_true (l := selectionItemRoutes.flatten)
-      (p := fun power => decide (power.actor = npcOrgId))).mp
-      (selectionCertificate.2 selectionCertificate.1).2 (selectionForOffice office) member)
+  exact actorOfMember selectionItemRoutes.flatten (selectionForOffice office) selectedActors member
 
 @[deprecated selectionForOffice (since := "2026-12-20"), legal_auxiliary "旧查询入口转发到正式条文派生模型"]
 abbrev selection : Office → Power := selectionForOffice
