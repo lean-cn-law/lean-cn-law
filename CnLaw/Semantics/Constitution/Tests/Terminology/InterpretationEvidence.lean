@@ -1,4 +1,5 @@
 -- @audit-tag interpretation-evidence
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Kernel.Interpretation.ParentTransport
 import CnLaw.Kernel.Entity.ActorIdentityEvidence
 import CnLaw.Kernel.Syntax.Reference.Selected
@@ -194,7 +195,7 @@ private def external : Terminology.Entry :=
     models := [Terminology.Offer.simple reading.key "假设读法，不是有权解释"] }
 
 private def checkSource (e : Edition) : Option Bool := do
-  let db ← (HistoricalCorpus.registryFor [article1]).toOption
+  let db ← (HistoricalCorpus.registryFor [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,article1]).toOption
   let first ← (db.atEdition (article1.key `stateNature) e).toOption
   let owner ← (first.term `stateNature.prcTerm).toOption
   guard (owner.origin.identity == some ParentProof.country)

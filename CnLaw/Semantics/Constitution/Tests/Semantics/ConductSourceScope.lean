@@ -1,4 +1,5 @@
 -- @audit-support
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem»
@@ -15,7 +16,7 @@ open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static
 open CnLaw.Semantics.Constitution GeneralPrinciple EthnicRelations EconomicSystem NaturalResources PublicProperty
 open CnLaw.Semantics.Constitution.Tests.Sources
 
-def sources9and12 := [article1,article4,article6,article9,article12]
+def sources9and12 := [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,article1,article4,article6,article9,article12]
 private def statuses9and12 : List FactStatus := [.established,.negated,.undetermined]
 def sameBan (e : Edition) (natural : Bool) : Bool := (show Option Bool from do
   let db ← (HistoricalCorpus.registryFor sources9and12).toOption

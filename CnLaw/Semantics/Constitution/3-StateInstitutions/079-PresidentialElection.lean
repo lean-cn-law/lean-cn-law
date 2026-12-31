@@ -129,6 +129,7 @@ import CnLaw.Kernel.Syntax.Tree.Relation
 import CnLaw.Kernel.Syntax.Tree.NominalEligibility
 import CnLaw.Semantics.Constitution.Tests.Semantics.TenureEvidence
 import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«002-PopularSovereignty»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«013-PrivateProperty»
@@ -142,7 +143,8 @@ open CnLaw.Semantics.Constitution.Tests.Sources
 namespace CheckSelected79
 open CnLaw CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
 open PresidentialElection Tests.InstitutionEvidence
-private def registry79 := (HistoricalCorpus.registryFor [GeneralPrinciple.article1, GeneralPrinciple.article2,
+private def registry79 := (HistoricalCorpus.registryFor [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,
+  GeneralPrinciple.article1, GeneralPrinciple.article2,
   PrivateProperty.article13, ElectoralRights.article34, CongressStatus.article57,CongressTerm.article60,article79]).toOption
 private def rows := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article79] article79).getD []
 private def reference := CnLawNational.N.Constitution.S001.i_164.rules ++ CnLawNational.N.Constitution.S001.i_165.rules ++ CnLawNational.N.Constitution.S001.i_166.rules

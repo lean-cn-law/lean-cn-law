@@ -1,4 +1,5 @@
 -- @audit-tag institutional-procedure-certificate
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import Lean.Elab.Tactic.Basic
 import CnLaw.Semantics.Constitution.StateInstitutions.InstitutionalPowers
 import CnLaw.Kernel.Syntax.Tree.Nominal
@@ -16,7 +17,7 @@ open CnLaw CnLaw.Syntax CnLaw.Organization CnLaw.Objects
 open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.GeneralPrinciple CnLaw.Syntax.Static
 open CnLaw.Semantics.OrganizationAuthority (npcOrgId npcscOrgId)
 
-private def regionInputs := [article1,article2,EthnicRelations.article4,RuleOfLaw.article5,article30,article31]
+private def regionInputs := [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,article1,article2,EthnicRelations.article4,RuleOfLaw.article5,article30,article31]
 
 -- Both hits are tied to the same actual registry and their provision keys.
 -- This is test data, with no second interpreter or synthetic law records.

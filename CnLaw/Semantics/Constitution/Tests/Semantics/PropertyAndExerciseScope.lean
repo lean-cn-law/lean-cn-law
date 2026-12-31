@@ -1,4 +1,5 @@
 -- @audit-support
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Kernel.Syntax.Tree.ControlledPower
 import CnLaw.Kernel.Syntax.Tree.ClassifiedDuty
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«012-PublicProperty»
@@ -19,7 +20,7 @@ namespace CnLaw.Semantics.Constitution.Tests.PropertyAndExerciseScope
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static
 open CnLaw.Semantics.Constitution GeneralPrinciple EthnicRelations EconomicSystem CollectiveEconomy Land PrivateProperty
 open CnLaw.Semantics.Constitution.Tests.Sources
-private def inputLaws := [article1,article4,article6,article8,article10,PublicProperty.article12,article13]
+private def inputLaws := [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,article1,article4,article6,article8,article10,PublicProperty.article12,article13]
 private def truth : List FactStatus := [.established,.negated,.undetermined]
 
 def qualifiedTransfer10 (e : Edition) : Option Bool := do
@@ -252,7 +253,7 @@ def permits (e : Edition) : Bool := (show Option Bool from do
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static
 open CnLaw.Semantics.Constitution GeneralPrinciple EthnicRelations EconomicSystem CollectiveEconomy Land PrivateProperty
 open CnLaw.Semantics.Constitution.Tests.Sources
-def sources10and13 := [article1,article4,article6,article8,article10,article13]
+def sources10and13 := [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,article1,article4,article6,article8,article10,article13]
 private def states10and13 : List FactStatus := [.established,.negated,.undetermined]
 private def modern10and13 (e : Edition) := [Edition.amended2004,.amended2018].contains e
 private def id10and13 (land : Bool) (name : String) := ObjectId.ofString ((if land then "cn.constitution.art10." else "cn.constitution.art13.") ++ name)

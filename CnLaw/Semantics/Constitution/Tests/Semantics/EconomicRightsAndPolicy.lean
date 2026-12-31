@@ -1,4 +1,5 @@
 -- @audit-support
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«001-StateNature»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«004-EthnicRelations»
 import CnLaw.Semantics.Constitution.«1-GeneralPrinciples».«006-EconomicSystem»
@@ -17,7 +18,8 @@ namespace CnLaw.Semantics.Constitution.Tests.Semantics.EconomicRightsAndPolicy
 open CnLaw CnLaw.Objects CnLaw.Organization CnLaw.Syntax CnLaw.Syntax.Static
 open CnLaw.Semantics.Constitution GeneralPrinciple EthnicRelations EconomicSystem CollectiveEconomy NonPublicEconomy EconomicOrder
 def privatePermission11 (e : Edition) : Option Bool := do
-  let db ← (HistoricalCorpus.registryFor [article1,article4,article6,article8,article11,article15]).toOption
+  let db ← (HistoricalCorpus.registryFor [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,
+    article1,article4,article6,article8,article11,article15]).toOption
   let selected := db.atEdition (article11.key `permitPrivateEconomy) e
   if ![Edition.amended1988,.amended1993].contains e then return selected.toOption.isNone
   let s ← selected.toOption
@@ -31,7 +33,8 @@ def privatePermission11 (e : Edition) : Option Bool := do
   return a.evaluate facts == .established && b.evaluate facts == .undetermined &&
     a.participation == b.participation && a.prescription == b.prescription
 def rights11 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (HistoricalCorpus.registryFor [article1,article4,article6,article8,article11,article15]).toOption
+  let db ← (HistoricalCorpus.registryFor [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,
+    article1,article4,article6,article8,article11,article15]).toOption
   let s ← (db.atEdition (article11.key `protectRights) e).toOption
   let q ← (query s `protectRights).toOption
   let plan ← (interpret q).toOption
@@ -54,7 +57,8 @@ def rights11 (e : Edition) : Bool := (show Option Bool from do
       (i.or ((if hasPrivate then p else .negated).or (if hasOther then o else .negated))).and l
   ).getD false
 def historical11 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (HistoricalCorpus.registryFor [article1,article4,article6,article8,article11,article15]).toOption
+  let db ← (HistoricalCorpus.registryFor [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,
+    article1,article4,article6,article8,article11,article15]).toOption
   let older := [Edition.enacted1982,.amended1988,.amended1993].contains e
   let before := db.atEdition (article11.key `individualSupplement) e
   let after := db.atEdition (article11.key `marketComponent) e
@@ -100,7 +104,8 @@ def historical11 (e : Edition) : Bool := (show Option Bool from do
       relation.cursor.identity == some ⟨"cn.constitution.art11.constitutesPart"⟩)
   return true).getD false
 def regulation11 (e : Edition) : Option Bool := do
-  let db ← (HistoricalCorpus.registryFor [article1,article4,article6,article8,article11,article15]).toOption
+  let db ← (HistoricalCorpus.registryFor [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,
+    article1,article4,article6,article8,article11,article15]).toOption
   let (owner,targets,acts) ← match e with
     | .enacted1982 => return (db.atEdition (article11.key `promoteAndSupervise) e).toOption.isNone
     | .amended1988 | .amended1993 => pure (`protectAndAdministerPrivate,["私营经济"],[`guide,`supervise,`manage])
@@ -144,7 +149,8 @@ def regulation11 (e : Edition) : Option Bool := do
 
 
 def earlyAdministration11 (e : Edition) : Bool := (show Option Bool from do
-  let db ← (HistoricalCorpus.registryFor [article1,article4,article6,article8,article11,article15]).toOption
+  let db ← (HistoricalCorpus.registryFor [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,
+    article1,article4,article6,article8,article11,article15]).toOption
   let selected := db.atEdition (article11.key `administerIndividual) e
   if ![Edition.enacted1982,.amended1988,.amended1993].contains e then return selected.toOption.isNone
   let r ← selected.toOption

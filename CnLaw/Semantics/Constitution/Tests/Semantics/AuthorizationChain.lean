@@ -1,4 +1,5 @@
 -- @audit-tag authorization
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Kernel.Normative.Authorization
 import CnLaw.Semantics.Constitution.«3-StateInstitutions».«058-LegislativePower»
 import CnLaw.Semantics.Constitution.StateInstitutions.Presidency.DecisionQueries
@@ -29,7 +30,7 @@ private def credential (_ : Bool) (_ : ObjectId)
 
 open CnLaw.Syntax.Static GeneralPrinciple RuleOfLaw CongressStatus LegislativePower PresidentialElection
 
-private def signingSources := HistoricalCorpus.registryFor [article1,article2,article5,article57,article58,article79,article80]
+private def signingSources := HistoricalCorpus.registryFor [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,article1,article2,article5,article57,article58,article79,article80]
 
 private def signingAuthority {Instant Instrument : Type}
     (sourceInForce : SourceText → Instant → FactStatus)

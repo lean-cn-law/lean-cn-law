@@ -1,4 +1,6 @@
 -- @audit-tag native-scoped-predicate-evidence
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
+import CnLaw.Semantics.Constitution.«0-Preamble».«006-SocialistTransformation»
 import CnLaw.Kernel.Syntax.Article
 import CnLaw.Kernel.Syntax.Source.EditionRegistry
 import CnLaw.Kernel.Syntax.Tree.Qualification
@@ -26,7 +28,7 @@ open CnLaw.Semantics.Constitution.EconomicSystem CnLaw.Semantics.Constitution.St
 open CnLaw.Semantics.Constitution.StateEnterprise
 open CnLaw.Semantics.Constitution.Tests.Sources CnLaw.Semantics.Constitution.EconomicDevelopment CnLaw.Semantics.Constitution.Education
 
-private def inputs := [article1,article4,article6,article7,article14,article15,article16,article17,article19]
+private def inputs := [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,article1,article4,article6,article7,article14,article15,article16,article17,article19]
 private def newer (e : Edition) := ![Edition.enacted1982,.amended1988].contains e
 private def actual17 (e : Edition) : Bool := (show Option Bool from do
   let db ← (HistoricalCorpus.registryFor inputs).toOption
@@ -161,7 +163,8 @@ open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.GeneralPrinciple
 open CnLaw.Semantics.Constitution.EthnicRelations CnLaw.Semantics.Constitution.EconomicSystem CnLaw.Semantics.Constitution.CollectiveEconomy
 open CnLaw.Semantics.Constitution.CollectiveEnterprise CnLaw.Semantics.Constitution.Education CnLaw.Semantics.Constitution.HealthAndSports
 open CnLaw.Semantics.Constitution.Tests.Sources
-private def inputs := [article1,article2,article4,article6,article8,article17,article19,article21]
+private def inputs := [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,CnLaw.Semantics.Constitution.Preamble.Paragraph06.preamble,
+  article1,article2,article4,article6,article8,article17,article19,article21]
 private def cases := [FactStatus.established,.undetermined,.negated]
 private def state : ObjectId := ⟨"cn-prc"⟩
 private def checks19 (e : Edition) : Bool := (show Option Bool from do
