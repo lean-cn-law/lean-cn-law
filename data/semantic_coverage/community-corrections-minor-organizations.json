@@ -1,0 +1,14 @@
+[
+  {
+    "law_id": "cn_04_072",
+    "article": "56",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.MinorOrganizations",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.MinorOrganizations.art56_organizations_assistance_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "56",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.MinorOrganizations",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.MinorOrganizations.art56_social_organizations_participation_iff"
+  }
+]
