@@ -1,0 +1,23 @@
+## Criminal Law Art. 227: forging or reselling forged valuable tickets; reselling train or boat tickets
+
+The [Criminal Law of the PRC](https://fgk.chinatax.gov.cn/zcfgk/c100009/c5212248/content.html) (amended 2023-12-29, effective 2024-03-01, `cn_08_001`), Article 227: forging or reselling forged train tickets, boat tickets, postage stamps or other valuable tickets, where the amount is relatively large: up to two years, criminal detention or public surveillance, and/or a fine of 1 to 5 times the ticket value; where the amount is huge: two to seven years and a fine of 1 to 5 times the ticket value. Reselling train or boat tickets in serious circumstances: up to three years, criminal detention or public surveillance, and/or a fine of 1 to 5 times the ticket value. Articles 45 and 99 support the month and multiple bounds.
+
+Module `CnLaw.Semantics.Criminal.GeneralProvisions.ValuableTicketsForgeryCrime` · namespace `CnLaw.Semantics.CriminalValuableTicketsForgery`. Distinct from the existing modules; no duplication.
+
+| Provision | Conditions, consequences and limits | Proofs |
+| --- | --- | --- |
+| Article 227 para. 1 (two penalty tiers) | Elements established ∧ relatively large ∧ not huge → basic tier; elements established ∧ huge → aggravated tier; the tiers are exclusive. | `art227_penalty_tiers_iff`, `art227_penalty_tiers_negated_iff`, `art227_penalty_tiers_exclusive`, `art227_penalty_tiers_edges` |
+| Article 227 para. 1 basic fixed-term bounds | Up to two years is 6 to 24 months (Article 45 six-month floor; Article 99 inclusive); criminal detention and public surveillance not modeled here. | `art227_basic_fixed_term_bounds_iff`, `art227_basic_fixed_term_bounds_negated_iff`, `art227_basic_fixed_term_bounds_edges` |
+| Article 227 para. 1 aggravated fixed-term bounds | Two to seven years is 24 to 84 months (Article 99 inclusive). | `art227_aggravated_fixed_term_bounds_iff`, `art227_aggravated_fixed_term_bounds_negated_iff`, `art227_aggravated_fixed_term_bounds_edges` |
+| Article 227 para. 1 fine multiple bounds | Ticket value ≤ fine ∧ fine ≤ 5 × ticket value (1 to 5 times, inclusive, in fen). | `art227_paragraph_one_fine_ratio_iff`, `art227_paragraph_one_fine_ratio_negated_iff`, `art227_paragraph_one_fine_ratio_edges` |
+| Article 227 para. 2 (elements) | Resells train or boat tickets ∧ serious circumstances → elements established. | `art227_paragraph_two_elements_iff`, `art227_paragraph_two_elements_negated_iff`, `art227_paragraph_two_elements_edges` |
+| Article 227 para. 2 fixed-term bounds | Up to three years is 6 to 36 months; criminal detention and public surveillance not modeled here. | `art227_paragraph_two_fixed_term_bounds_iff`, `art227_paragraph_two_fixed_term_bounds_negated_iff`, `art227_paragraph_two_fixed_term_bounds_edges` |
+| Article 227 para. 2 fine multiple bounds | Ticket value ≤ fine ∧ fine ≤ 5 × ticket value (in fen). | `art227_paragraph_two_fine_ratio_iff`, `art227_paragraph_two_fine_ratio_negated_iff`, `art227_paragraph_two_fine_ratio_edges` |
+
+**Outside this module.** The assessment of “forging or reselling forged”, “train, boat, postage or other valuable tickets”, “relatively large”, “huge”, “reselling train or boat tickets” and “serious circumstances”; criminal detention and public surveillance; surrender, meritorious service, combined punishment; sentencing discretion — all determined by external norms or facts.
+
+**Scope note.** The para. 1 penalty tiers (relatively large vs huge) are exclusive (treating “huge” as a separate tier beyond “relatively large” per the statutory wording); the para. 2 elements are a two-way conjunction; fixed-term months follow Articles 45 and 99 (6–24, 24–84, 6–36); the fine band is the closed 1–5 times interval of the ticket value. Every model carries both `.established` and `.negated` characterizations (#3066), which together exhaust the three values. None of this is stated as a legislative defect.
+
+**Verification.** `lake build CnLaw.Semantics.Criminal.GeneralProvisions.ValuableTicketsForgeryCrime`; `python scripts/check_semantics_conformance.py --base origin/main` (0 structural issues for this module); `python scripts/semantic_mutation_check.py --file CnLaw/Semantics/Criminal/GeneralProvisions/ValuableTicketsForgeryCrime.lean --check-downstream` (24 candidates: 24 valid, 0 invalid; killed 24/24, 0 survivors). `#print axioms` on its public theorems uses only `propext`, `Classical.choice` and `Quot.sound`.
+
+**Citation check.** All quotations were checked verbatim against `corpus/national/cn_08_001/articles/第227条.md`, `第045条.md` and `第099条.md`; national coverage entries are in [`data/semantic_coverage/criminal-valuable-tickets-forgery.json`](../../../../data/semantic_coverage/criminal-valuable-tickets-forgery.json).
