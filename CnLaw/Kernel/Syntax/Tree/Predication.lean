@@ -1108,6 +1108,10 @@ structure EventTimeRelation (s : Selected db key) where
   marker : Cursor s
   relation : Tense.Connective.Relation
   referencePredicates : List (EmbeddedPredication s) := []
+  /-- The reference expression may instead be an explicit discourse
+  anaphor. Preserve the entire authenticated preceding sentence, without
+  selecting one event, an absolute time, or a claim of continuous conduct. -/
+  preceding : Option (Σ priorKey : ProvisionId, Selected db priorKey) := none
 
 /-- The actual predicate's existing oblique and embedded-clause paths supply
 relative temporal markers, so an unrelated sibling never donates a time.
@@ -1116,6 +1120,29 @@ def PredicateContent.relativeEventTimes (frame : PredicateContent s) :
     Except Failure (List (EventTimeRelation s)) := do
   let mut results := []
   for oblique in frame.obliques do
+    let anaphoric ← Cursor.roleMeaningsIn [oblique] .obl (fun meaning =>
+      meaning.isEventTimeRelation || meaning == .referentConstraint .precedingSentence)
+    unless anaphoric.isEmpty do
+      unless oblique.node.children.isEmpty && !oblique.node.row.grammar.adjunction &&
+          oblique.node.row.grammar.category == .lex .NOUN &&
+          oblique.node.row.grammar.dependency == some .obl &&
+          anaphoric.all (fun (marker,_) => marker.id == oblique.id) do throw .wrongSource
+      let values ← oblique.semanticPayloads
+      unless values.length == 2 && values.all (fun value =>
+          value.identity.isNone && value.referent.isNone) &&
+          values.countP (fun value => value.meaning == some (.eventTimeRelation .since)) == 1 &&
+          values.countP (fun value => value.meaning == some (.referentConstraint .precedingSentence)) == 1 do
+        throw .wrongSource
+      let some scope := oblique.parent? | throw .wrongSource
+      unless scope.parent?.isNone && scope.node.row.grammar.category == .S &&
+          frame.predicate.node.start ≥ scope.node.start && frame.predicate.id < scope.id do throw .wrongSource
+      let some children := scope.children | throw .invalidTree
+      let some first := children.find? (fun child => child.node.row.grammar.category != .lex .PUNCT)
+        | throw .wrongSource
+      unless first.id == oblique.id do throw .wrongSource
+      let prior ← s.precedingSentence
+      results := results ++ [⟨scope,oblique,oblique,.since,[],some prior⟩]
+      continue
     let direct ← Cursor.roleMeaningsIn (oblique.children.getD []) .case SourceAtomicMeaning.isEventTimeRelation
     unless direct.isEmpty do
       let [(marker,binding)] := direct | throw .conflict
@@ -1123,7 +1150,7 @@ def PredicateContent.relativeEventTimes (frame : PredicateContent s) :
       unless dependents.any (·.id == marker.id) do throw .wrongSource
       let some scope := oblique.parent? | throw .wrongSource
       let some (.eventTimeRelation relation) := binding.meaning | throw .wrongSource
-      results := results ++ [⟨scope,oblique,marker,relation,[]⟩]
+      results := results ++ [⟨scope,oblique,marker,relation,[],none⟩]
   for clause in frame.roleNodes do
     let g := clause.node.row.grammar
     if g.adjunction && g.dependency == some .advcl then
@@ -1134,7 +1161,7 @@ def PredicateContent.relativeEventTimes (frame : PredicateContent s) :
         let some (.eventTimeRelation relation) := binding.meaning | throw .wrongSource
         let references ← (← embeddedMembers clause).mapM (embeddedAt clause)
         unless !references.isEmpty do throw .missingField
-        results := results ++ [⟨scope,clause,marker,relation,references⟩]
+        results := results ++ [⟨scope,clause,marker,relation,references,none⟩]
   return results
 
 /-- A positive source reference joins actual nominal occurrences. Equal
@@ -1212,7 +1239,7 @@ def Cursor.positiveReferent [DecidableEq E] (reference : Cursor s) :
   let antecedent ← match constraint with
     | .sameFromDependency role => reference.sameDependencyAntecedent role
     | .sameFromSource target => s.syntaxEndpoint target
-    | .distinctFromDependency _ | .complementFromSource _ | .currentInstrument => throw .wrongSource
+    | .distinctFromDependency _ | .complementFromSource _ | .currentInstrument | .precedingSentence => throw .wrongSource
   unless antecedent.id < reference.node.start &&
       antecedent.node.stop ≤ reference.node.first &&
       [.lex .NOUN,.lex .PROPN,.lex .PRON,.lex .NUM].contains

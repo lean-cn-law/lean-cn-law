@@ -277,4 +277,17 @@ formalized_article wrongScopePhrase retained_from false where
     | NOUN .obl model extent : SourceOperation := .unspecifiedDomain
       | NOUN "scope"
 
+/-- invalid preceding-sentence temporal source -/
+#guard_msgs (error, substring := true) in
+formalized_article wrongDiscourseTimeRole retained_from false where
+  | S passage source 1 "1"
+    | NOUN "from then" .obj => model relation : Tense.Connective.Relation := .since =>
+        model antecedent : ReferentConstraint := .precedingSentence
+
+/-- invalid preceding-sentence temporal source -/
+#guard_msgs (error, substring := true) in
+formalized_article missingDiscourseTimeRelation retained_from false where
+  | S passage source 1 "1"
+    | NOUN "from then" .obl => model antecedent : ReferentConstraint := .precedingSentence
+
 end StaticArtifactFixture

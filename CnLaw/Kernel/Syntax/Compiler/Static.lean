@@ -445,11 +445,19 @@ private def row (tag : Ident) (marks : Array Ident) (shape : Shape) (f : Fields)
       pos == .lex .NOUN && relation == some .obl do bad tag "invalid unspecified domain source"
     unless domain.identity.isNone && domain.referent.isNone do bad tag "invalid unspecified domain source"
   let eventTimes := f.values.filter fun payload => payload.meaning.any SourceAtomicMeaning.isEventTimeRelation
+  let discourse := f.values.filter fun payload => payload.meaning == some (.referentConstraint .precedingSentence)
+  unless discourse.isEmpty do
+    unless discourse.size == 1 && eventTimes.size == 1 && f.values.size == 2 &&
+        f.values.all (fun value => value.identity.isNone && value.referent.isNone) &&
+        eventTimes.all (fun value => value.meaning == some (.eventTimeRelation .since)) &&
+        !attachment && pos == .lex .NOUN && relation == some .obl do
+      bad tag "invalid preceding-sentence temporal source"
   unless eventTimes.isEmpty do
     let .token _ := shape | bad tag "relative event time requires an actual lexical connective"
     unless eventTimes.size == 1 && !attachment &&
-      (([.lex .ADP,.lex .PART].contains pos && relation == some .case) ||
-        ([.lex .SCONJ,.lex .PART].contains pos && relation == some .mark)) do
+      ((discourse.size == 1 && pos == .lex .NOUN && relation == some .obl) ||
+       (discourse.isEmpty && (([.lex .ADP,.lex .PART].contains pos && relation == some .case) ||
+        ([.lex .SCONJ,.lex .PART].contains pos && relation == some .mark)))) do
       bad tag "invalid relative event time marker role"
   if let some (.not _) := group then bad tag "invalid nested negation"
   let op := if negated then group.map ConditionGrouping.not else group

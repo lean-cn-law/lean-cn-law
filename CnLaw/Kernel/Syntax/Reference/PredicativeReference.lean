@@ -29,6 +29,9 @@ inductive ReferentConstraint where
   /-- The source demonstrative refers to its own selected legal instrument,
   not to a concrete object or some independently selected edition. -/
   | currentInstrument
+  /-- The immediately preceding authenticated printed sentence supplies
+  a discourse reference. No individual event or timestamp is selected. -/
+  | precedingSentence
   deriving DecidableEq, BEq, Repr
 
 end Syntax

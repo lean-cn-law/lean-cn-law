@@ -65,7 +65,7 @@ private def ScopedQualifiedMemberCase.constraintStatus (facts : ScopedQualifiedM
     (observed role).map (fun actual => FactStatus.ofBool (referent != actual)) |>.getD .undetermined
   | .sameFromDependency role =>
     (observed role).map (fun actual => FactStatus.ofBool (referent == actual)) |>.getD .undetermined
-  | .sameFromSource _ | .complementFromSource _ | .currentInstrument => .undetermined
+  | .sameFromSource _ | .complementFromSource _ | .currentInstrument | .precedingSentence => .undetermined
 
 /-- The actual positive referential relation contains an ordered source
 group, not a synthetic group identity or proof of the case observations.
@@ -142,7 +142,7 @@ def SourceQuery.referentGroupFor? (source : NativeSentenceSource)
   let occurrences := sourceOccurrences source.tree
   let [(_, span, _)] := occurrences.filter (fun (p, _, _) => p == path) | none
   let selection : Option (GornAddress × List SourceNominalMember) := match marker.value with
-    | .distinctFromDependency _ | .complementFromSource _ | .currentInstrument => none
+    | .distinctFromDependency _ | .complementFromSource _ | .currentInstrument | .precedingSentence => none
     | .sameFromSource ref => do
       let (target, preceding) ← resolveSourceEndpoint? occurrences ref
       guard (preceding.2 ≤ span.1 && source.tree.referentScope? target path)

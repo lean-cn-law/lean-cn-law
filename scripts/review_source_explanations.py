@@ -167,6 +167,7 @@ VALUE_LABELS = {
     "upperExtremum": ("上端极值", "upper extremum", "extrême supérieur"),
     "lowerExtremum": ("下端极值", "lower extremum", "extrême inférieur"),
     "comparisonDomain": ("比较范围", "comparison domain", "domaine de comparaison"),
+    "precedingSentence": ("真实前句指称", "preceding source sentence", "phrase source précédente"),
     "comparisonScale": ("比较尺度", "comparison scale", "échelle de comparaison"),
     "cohortMember": ("群组成员选择", "cohort member selection", "sélection d’un membre de cohorte"),
     "unspecifiedDomain": ("范围受限但边界未明确", "restricted domain with unspecified bounds", "domaine restreint aux limites non précisées"),

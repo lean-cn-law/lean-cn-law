@@ -352,6 +352,7 @@ private def referent (arg : Lean.Syntax) : Except String ReferentConstraint := d
     if ref.isAnonymous then throw "empty occurrence name"
     return .complementFromSource ref
   | `(.currentInstrument) => return .currentInstrument
+  | `(.precedingSentence) => return .precedingSentence
   | _ => throw "unsupported referent constraint"
 
 private def resolveType (ctx : Context) (ty : Lean.Syntax) : Except String Name := do

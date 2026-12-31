@@ -51,7 +51,9 @@ formalized_article preamble
     | PUNCT "。"
 
   | S paragraph5.sentence2 source "5[2]"
-    | NOUN "从此" .obl
+    | NOUN "从此" .obl =>
+        model timeRelation : Tense.Connective.Relation := .since =>
+          model discourseAnchor : ReferentConstraint := .precedingSentence
     | PUNCT "，"
     | NOUN "中国人民" .nsubj => model chinesePeople : ObjectId := ⟨"cn.preamble.chinesePeople"⟩
     | VERB
@@ -70,8 +72,41 @@ end CnLaw.Semantics.Constitution.Preamble.Paragraph05
 /- CNLAW-EMBEDDED-TESTS
 import CnLaw.Semantics.Constitution.Tests.Sources.CorpusParagraphCoverage
 import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
+import CnLaw.Kernel.Syntax.Tree.Predication
 
 open CnLaw CnLaw.Semantics.Constitution
 open CnLaw.Semantics.Constitution.Tests.Sources.CorpusParagraphCoverage in
 #guard checks Preamble.Paragraph05.preamble (.ordinary 0) 5
+open CnLaw.Syntax.Static
+open CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
+private def anchoredTime005 (e : Edition) : Option Bool := do
+  let a := Preamble.Paragraph05.preamble
+  let db ← (registryFor [a]).toOption
+  let currentKey := a.key `paragraph5.sentence2
+  let priorKey := a.key `paragraph5.sentence1
+  let current ← (db.atEdition currentKey e).toOption
+  let prior ← (db.atEdition priorKey e).toOption
+  let marker ← (query current `paragraph5.sentence2.timeRelation).toOption
+  let reference ← (query current `paragraph5.sentence2.discourseAnchor).toOption
+  let scope ← marker.cursor.parent?
+  for field in [`acquirePower,`becomeMaster] do
+    let action ← (query current (`paragraph5.sentence2 ++ field)).toOption
+    let frame ← (action.cursor.predicateContentFor none).toOption
+    let [relation] ← frame.relativeEventTimes.toOption | none
+    let some ⟨actualKey,actual⟩ := relation.preceding | none
+    guard (marker.id == reference.id && relation.marker.id == marker.id &&
+      relation.reference.id == marker.id && relation.governingScope.id == scope.id &&
+      relation.relation == .since && relation.referencePredicates.isEmpty &&
+      actualKey == priorKey && actual.record.site == prior.record.site && actual.ref == current.ref &&
+      marker.cursor.spelling == "从此" && marker.cursor.modality.isNone && frame.modal.isNone)
+  -- No reverse source evidence, an ambiguous roster, and another
+  -- selected sentence cannot quietly supply an absolute event time.
+  for owners in [[],[priorKey,priorKey],[currentKey]] do
+    let changed : Registry Edition := {db with sourceOwners := fun _ _ => .ok owners}
+    let bad ← (changed.atEdition currentKey e).toOption
+    let action ← (query bad `paragraph5.sentence2.acquirePower).toOption
+    let frame ← (action.cursor.predicateContentFor none).toOption
+    guard frame.relativeEventTimes.toOption.isNone
+  return prior.precedingSentence.toOption.isNone
+#guard supportedEditions.all fun e => anchoredTime005 e == some true
 CNLAW-END-TESTS -/
