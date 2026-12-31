@@ -93,6 +93,7 @@ formalized_article article46
 end CnLaw.Semantics.Constitution.EducationRights
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Semantics.Constitution.Tests.Sources.Geometry
 import CnLaw.Semantics.Constitution.«2-FundamentalRightsAndDuties».«046-EducationRights»
 import CnLawNational.N.Constitution.S001.Part001
@@ -110,7 +111,7 @@ open CnLaw.Semantics.Constitution.Tests.Sources
 namespace VerifiedRight46
 open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Objects CnLaw.Organization CnLaw.Semantics.Constitution
 open Tests.InstitutionEvidence Tests EducationRights
-private def registry46 := (HistoricalCorpus.registryFor [GeneralPrinciple.article1,EthnicRelations.article4,PrivateProperty.article13,Education.article19,EducationRights.article46]).toOption
+private def registry46 := (HistoricalCorpus.registryFor [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,GeneralPrinciple.article1,EthnicRelations.article4,PrivateProperty.article13,Education.article19,EducationRights.article46]).toOption
 private def sentences := (CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus.checkedSites [article46] article46).getD []
 private def national := CnLawNational.N.Constitution.S001.i_108.rules ++ CnLawNational.N.Constitution.S001.i_109.rules
 #guard sentences.length == 12

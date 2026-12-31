@@ -161,6 +161,7 @@ formalized_article article48
 end CnLaw.Semantics.Constitution.EqualRights
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Semantics.Constitution.Tests.Sources.Geometry
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Kernel.Syntax.Tree.Comparison
@@ -174,7 +175,7 @@ open CnLaw CnLaw.Syntax CnLaw.Syntax.Static CnLaw.Organization CnLaw.Objects
 open CnLaw.Semantics.Constitution CnLaw.Semantics.Constitution.GeneralPrinciple
 open CnLaw.Semantics.Constitution.EthnicRelations CnLaw.Semantics.Constitution.LaborAndEmployment CnLaw.Semantics.Constitution.EqualRights
 open CnLaw.Semantics.Constitution.Tests.Sources
-private def inputs := [article1,article4,article42,article48]
+private def inputs := [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,article1,article4,article42,article48]
 private def id48 (n : String) : ObjectId := ⟨"cn.constitution.art48." ++ n⟩
 private def state : ObjectId := ⟨"cn-prc"⟩
 private def states := [FactStatus.established,.negated,.undetermined]

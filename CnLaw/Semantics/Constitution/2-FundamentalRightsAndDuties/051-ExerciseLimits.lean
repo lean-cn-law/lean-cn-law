@@ -104,6 +104,7 @@ end CnLaw.Semantics.Constitution.ExerciseLimits
 
 
 /- CNLAW-EMBEDDED-TESTS
+import CnLaw.Semantics.Constitution.«0-Preamble».«005-NewDemocraticRevolution»
 import CnLaw.Kernel.Syntax.Tree.TemporalProhibition
 import CnLaw.Semantics.Constitution.Tests.Sources.HistoricalCorpus
 import CnLaw.Semantics.Constitution.Tests.Semantics.InstitutionEvidence
@@ -124,7 +125,7 @@ private def sentences := (Tests.Sources.HistoricalCorpus.checkedSites [article51
 #guard (sentences.map (·.source.provision.edition)).eraseDups.length == 6
 private def national51 := CnLawNational.N.Constitution.S001.i_118.rules
 #guard national51.map (·.quote) == (sentences.map (·.source.quotation)).eraseDups
-private def registry51 := (HistoricalCorpus.registryFor [GeneralPrinciple.article1,PrivateProperty.article13,
+private def registry51 := (HistoricalCorpus.registryFor [CnLaw.Semantics.Constitution.Preamble.Paragraph05.preamble,GeneralPrinciple.article1,PrivateProperty.article13,
   RetirementAndSupport.article44,OverseasChinese.article50,article51]).toOption
 
 private def event51 : ObjectId := ⟨"event"⟩
