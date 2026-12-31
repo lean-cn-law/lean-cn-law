@@ -527,6 +527,53 @@ end FixtureCheck
                 self.assertEqual("marker" in bare, expected, file)
                 self.assertIn("qualifier", bare)
 
+    def test_direct_copula_reuses_unique_nominal_geometry(self):
+        prefix = ('import CnLaw.Kernel.Syntax.Article\n'
+                  'formalized_article grammarCopula retained_from .enacted1982 where\n'
+                  '  | S sample source 1 "1"\n')
+        simple = ('    | NOUN "subject" .nsubj\n'
+                  '    | AUX "copula" .cop\n'
+                  '    | NOUN "predicate"\n')
+        rows = {
+            "nominal": (simple, False),
+            "wrongRole": (simple.replace('.cop', '.aux'), True),
+            "wrongPOS": (simple.replace('AUX "copula"', 'VERB "copula"'), True),
+            "noSubject": (simple.replace('    | NOUN "subject" .nsubj\n', ''), True),
+            "twoSubjects": (simple.replace('    | AUX', '    | NOUN "other" .nsubj\n    | AUX'), True),
+            "twoCopulas": (simple.replace('    | AUX', '    | AUX "other" .cop\n    | AUX'), True),
+            "twoNominals": (simple + '    | NOUN "other"\n', True),
+            "verbal": (simple.replace('NOUN "predicate"', 'VERB "predicate"'), True),
+            "adjectival": (simple.replace('NOUN "predicate"', 'ADJ "predicate"'), True),
+        }
+        # Same generic source geometry across languages, including a different
+        # linear order. A spelling match alone must not override the role.
+        rows.update({
+            "English": (simple.replace('"copula"', '"is"'), False),
+            "French": (simple.replace('"copula"', '"est"'), False),
+            "Japanese": (simple.replace('"copula"', '"です"').replace(
+                '    | AUX "です" .cop\n    | NOUN "predicate"\n',
+                '    | NOUN "predicate"\n    | AUX "です" .cop\n'), False),
+            "FrenchWrongRole": (simple.replace('"copula"', '"est"').replace('.cop', '.aux'), True),
+        })
+        markers = {"English": "is", "French": "est", "Japanese": "です", "FrenchWrongRole": "est"}
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            files = {}
+            for label, (body, expected) in rows.items():
+                p = root / f"{label}.lean"
+                p.write_text(prefix + body, encoding="utf8", newline="\n")
+                files[str(p)] = expected
+            inputs = root / "files.txt"
+            inputs.write_text("\n".join(files), encoding="utf8", newline="\n")
+            parsed = run_article_layer_parser(inputs, os.environ, include_style=True)
+            self.assertEqual(parsed.returncode, 0, parsed.stdout + parsed.stderr)
+            docs = json.loads(parsed.stdout)
+            for file, expected in files.items():
+                self.assertFalse(docs[file]["parseError"], docs[file])
+                bare = [x["text"] for x in check_article_style.findings(docs[file]) if x["kind"] == "spelling-only"]
+                self.assertEqual(markers.get(Path(file).stem, "copula") in bare, expected, file)
+                self.assertIn("predicate", bare)
+
     def test_direct_relative_marker_requires_actual_nominal_host(self):
         prefix = ('import CnLaw.Kernel.Syntax.Article\n'
                   'formalized_article grammarRelative retained_from .enacted1982 where\n'

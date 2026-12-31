@@ -688,3 +688,39 @@ private def check (e : Edition) : Bool := (show Option Bool from do
   return true).getD false
 #guard articleOrdinals.editions.all check
 end NativeModifierParticle
+
+namespace NativeCopularLayout
+open CnLaw.Syntax
+private structure Part where
+  id : Nat
+  cat : PhraseStructure.Cat
+  dep : Option UD.DepRel := none
+  adjunct : Bool := false
+  terminal : Bool := true
+private def subject : Part := ⟨0,.lex .NOUN,some .nsubj,false,true⟩
+private def marker : Part := ⟨1,.lex .AUX,some .cop,false,true⟩
+private def nominal : Part := ⟨2,.lex .NOUN,none,false,true⟩
+private def punctuation : Part := ⟨3,.lex .PUNCT,none,false,true⟩
+private def read (parts : List Part) : Except CopularLayoutFailure (CopularLayout Part) :=
+  CopularLayout.fromChildren (fun p => some p.cat) (·.dep) (·.adjunct) (·.terminal)
+    (fun a b => a.id == b.id) parts
+private def check (parts : List Part) : Nat :=
+  match read parts with
+  | .ok layout => if layout.copula.id == 1 && layout.nominal.id == 2 then
+      if layout.subject.any (·.id == 0) then 1 else if layout.subject.isNone then 2 else 99
+    else 99
+  | .error .conflict => 3
+  | .error .missingField => 4
+  | .error .wrongSource => 5
+#guard check [subject,marker,nominal,punctuation] == 1
+#guard check [marker,nominal] == 2
+#guard check [subject,{subject with id := 4},marker,nominal] == 3
+#guard check [subject,nominal] == 4
+#guard check [subject,marker,{marker with id := 5},nominal] == 4
+#guard check [subject,{marker with terminal := false},nominal] == 5
+#guard check [subject,{marker with cat := .lex .VERB},nominal] == 5
+#guard check [subject,marker,{nominal with cat := .S}] == 5
+#guard check [subject,marker,{nominal with cat := .lex .ADJ}] == 5
+#guard check [subject,marker,nominal,{nominal with id := 4}] == 5
+#guard check [subject,marker,nominal,⟨4,.lex .ADV,some .advmod,false,true⟩] == 5
+end NativeCopularLayout

@@ -1,6 +1,7 @@
 import Lean.Parser.Command
 import CnLaw.Kernel.Normative.Conditions
 import CnLaw.Kernel.Syntax.Tree.Coordination.Basic
+import CnLaw.Kernel.Syntax.Tree.Predication.Basic
 
 /-! The shared article parser and pure source-structure helpers. Both
 the authored-structure checker and the compiler use the same syntax and
@@ -338,6 +339,36 @@ def directCoordinationMarker (owner child : Syntax) : Bool := Id.run do
   let some layout := CoordinationLayout.fromChildren? terminal adjunct dependency (fun _ => .unresolved) members
     | return false
   return layout.members.any (· < markerIndex) && layout.members.any (markerIndex < ·)
+
+/-- A bare copula is covered by an actual direct nominal predication,
+not a lexical model or a typed legal modality. The source auditor is
+conservative for versioned and absent-subject clauses. -/
+def directCopulaMarker (owner child : Syntax) : Bool := Id.run do
+  let possible : Option (Array (TSyntax `articleIndentedLine)) :=
+    if [`CnLaw.Syntax.articleSourceAddressInForce,`CnLaw.Syntax.articleInheritedSourceAddress,
+        `CnLaw.Syntax.articleDeclaredSourceModel,`CnLaw.Syntax.articleInheritedSourceModel].contains
+          owner.getKind then
+      some (owner.getArgs.back!.getArgs.map (fun c => ⟨c⟩))
+    else
+      match (⟨owner⟩ : TSyntax `articleIndentedLine) with
+      | `(articleIndentedLine| | $tag:ident $[. $_:ident]* $[$_:articleNodeWindow]?
+          $_:articlePhraseExport* $children:articleIndentedLine* $[, $_:term]?) =>
+        if tag.getId == `S then some children else none
+      | _ => none
+  let some children := possible | return false
+  let `(articleIndentedLine| | $tag:ident $_:str . $role:ident) :=
+    (⟨child⟩ : TSyntax `articleIndentedLine) | return false
+  unless tag.getId == `AUX && role.getId == `cop &&
+      !(children.any (fun c => containsVersionedNode c.raw)) do return false
+  let category := fun (c : TSyntax `articleIndentedLine) => nativeCategory? c.raw[1].getId
+  let dependency := fun c => (directMarks c).toList.findSome? nativeDependency?
+  let adjunct := fun c => (directMarks c).contains `adjunction
+  let terminal := fun (c : TSyntax `articleIndentedLine) => c.raw[2].isStrLit?.isSome
+  let same := fun (a b : TSyntax `articleIndentedLine) =>
+    a.raw.getPos? == b.raw.getPos? && a.raw.getTailPos? == b.raw.getTailPos?
+  let .ok layout := CopularLayout.fromChildren category dependency adjunct terminal same children.toList
+    | return false
+  return child.getPos?.isSome && same layout.copula ⟨child⟩ && layout.subject.isSome
 
 /-- A declared case edge is grammar information, not an independent legal
 meaning. Only the actual direct lexical marker in a unique qualifying

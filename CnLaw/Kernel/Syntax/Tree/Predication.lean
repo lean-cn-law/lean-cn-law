@@ -1,4 +1,5 @@
 import CnLaw.Kernel.Syntax.Tree.Nominal
+import CnLaw.Kernel.Syntax.Tree.Predication.Basic
 
 /-! Bind a transitive predicate at its actual position. Coordination can
 share an argument without transferring another conjunct's modal operator. -/
@@ -484,29 +485,28 @@ structure CopularPredication (s : Selected db key) where
   nominal : Cursor s
   head : Cursor s
 
+private def copularFailure : CopularLayoutFailure → Failure
+  | .conflict => .conflict
+  | .missingField => .missingField
+  | .wrongSource => .wrongSource
+
 private def copularSubject (parts : List (Cursor s)) :
-    Except Failure (Option (Cursor s)) := do
-  match parts.filter (fun c =>
-    [some UD.DepRel.nsubj,some .csubj].contains c.node.row.grammar.dependency) with
-  | [] => return none
-  | [subject] => return some subject
-  | _ => throw .conflict
+    Except Failure (Option (Cursor s)) :=
+  match CopularLayout.subjectFor (·.node.row.grammar.dependency) parts with
+  | .ok subject => .ok subject
+  | .error error => .error (copularFailure error)
 
 private def copularAt (clause : Cursor s) (inherited : Option (Cursor s)) :
     Except Failure (CopularPredication s) := do
   unless clause.node.row.grammar.category == .S do throw .wrongSource
   let some parts := clause.children | throw .invalidTree
-  let ownSubject ← copularSubject parts
-  let some copula := clause.role .cop | throw .missingField
-  unless copula.node.children.isEmpty && !copula.node.row.grammar.adjunction &&
-      copula.node.row.grammar.category == .lex .AUX do throw .wrongSource
-  let [nominal] := parts.filter (fun c =>
-    [.lex .NOUN,.lex .PROPN,.lex .PRON].contains c.node.row.grammar.category &&
-      c.node.row.grammar.dependency.isNone && !c.node.row.grammar.adjunction) | throw .wrongSource
-  unless parts.all (fun c => c.id == nominal.id || c.id == copula.id ||
-      ownSubject.any (·.id == c.id) || c.node.row.grammar.category == .lex .PUNCT) do throw .wrongSource
-  let head ← nominal.nominalHead
-  return ⟨clause,ownSubject.orElse (fun _ => inherited),copula,nominal,head⟩
+  let layout ← match CopularLayout.fromChildren (fun c => some c.node.row.grammar.category)
+      (·.node.row.grammar.dependency) (·.node.row.grammar.adjunction)
+      (·.node.children.isEmpty) (fun a b => a.id == b.id) parts with
+    | .ok layout => pure layout
+    | .error error => throw (copularFailure error)
+  let head ← layout.nominal.nominalHead
+  return ⟨clause,layout.subject.orElse (fun _ => inherited),layout.copula,layout.nominal,head⟩
 
 /-- One actual copular scope. A parent subject is shared only through a
 single explicit group of clauses; a member's own overt subject overrides
