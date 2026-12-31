@@ -35,6 +35,26 @@ class PartitionTests(unittest.TestCase):
    with self.assertRaises(ValueError):wait.collect(wrong_jobs,wrong_log,'3','commit')
   jobs[0]['status']='in_progress'
   self.assertIsNone(wait.collect(jobs,log,'3','commit'))
+ def test_scan_failed_sibling_before_accessing_logs(self):
+  names=('producer','left','right')
+  jobs=[dict(name=f'Real law partition build ({phase})',id=i,run_id=3,head_sha='commit',
+             status='completed',conclusion='success') for i,phase in enumerate(names)]
+  requested=[]
+  def no_log(i):
+   requested.append(i)
+   raise AssertionError('logs should not be requested before all phases pass')
+  jobs[1].update(status='in_progress', conclusion=None)
+  self.assertIsNone(wait.collect(jobs,no_log,'3','commit'))
+  jobs[2].update(status='completed', conclusion='failure')
+  with self.assertRaisesRegex(ValueError,'partition job not successful: right'):
+   wait.collect(jobs,no_log,'3','commit')
+  # A missing earlier job must not hide a terminal failed later one.
+  with self.assertRaisesRegex(ValueError,'partition job not successful: right'):
+   wait.collect([jobs[0],jobs[2]],no_log,'3','commit')
+  self.assertEqual(requested,[])
+  with self.assertRaisesRegex(ValueError,'ambiguous partition job'):
+   wait.collect(jobs+[jobs[0]],no_log,'3','commit')
+
 class PartitionRuntimeTests(unittest.TestCase):
  def test_image_metadata_does_not_authorize_incompatible_identity(self):
   ident=dict(repo="1",run="2",attempt="1",commit="c",tree="t",package_identity="p",
