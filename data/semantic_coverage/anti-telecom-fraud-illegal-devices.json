@@ -1,0 +1,20 @@
+[
+  {
+    "law_id": "cn_08_004",
+    "article": "14",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.IllegalDevices",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.IllegalDevices.art14_prohibited_conduct_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "14",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.IllegalDevices",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.IllegalDevices.art14_device_categories_iff"
+  },
+  {
+    "law_id": "cn_08_004",
+    "article": "14",
+    "module": "CnLaw.Semantics.Criminal.AntiTelecomFraud.IllegalDevices",
+    "theorem": "CnLaw.Semantics.AntiTelecomFraud.IllegalDevices.art14_provider_blocking_and_reporting_iff"
+  }
+]
