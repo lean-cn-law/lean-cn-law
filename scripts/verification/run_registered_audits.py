@@ -57,6 +57,19 @@ def law_test_audit(path: Path, root: Path) -> Audit | None:
     return None
 
 
+def registered_standalone_audits(root: Path) -> list[Audit]:
+    """Standalone files are registered source paths, not necessarily modules."""
+    registry = root / "scripts/verification/audit_cases.json"
+    audits = []
+    if registry.is_file():
+        for row in json.loads(registry.read_text(encoding="utf-8")).get("standalone", ()):
+            path = (root / row["file"]).resolve()
+            if not path.is_relative_to(root / "tests") or path.suffix != ".lean" or not path.is_file():
+                raise ValueError(f"Standalone audit has an invalid test path: {row['file']}")
+            audits.append(Audit(path, row["tag"], replay=row.get("replay", False)))
+    return audits
+
+
 def registered_audits(tag: str | None = None, *, root: Path = ROOT) -> list[Audit]:
     audits = []
     for path in sorted((root / "CnLaw" / "Semantics").rglob("*.lean")):
@@ -69,13 +82,7 @@ def registered_audits(tag: str | None = None, *, root: Path = ROOT) -> list[Audi
             if source.readline().strip() != "-- @audit-support":
                 raise ValueError(f"Missing audit registration: {path.relative_to(root)}")
 
-    registry = root / "scripts/verification/audit_cases.json"
-    if registry.is_file():
-        for row in json.loads(registry.read_text(encoding="utf-8")).get("standalone", ()):
-            path = (root / row["file"]).resolve()
-            if not path.is_relative_to(root / "tests") or path.suffix != ".lean" or not path.is_file():
-                raise ValueError(f"Standalone audit has an invalid test path: {row['file']}")
-            audits.append(Audit(path, row["tag"], replay=row.get("replay", False)))
+    audits.extend(registered_standalone_audits(root))
     if tag is not None:
         audits.extend(registered_embedded_audits(root=root))
         audits = [audit for audit in audits if audit.tag == tag]
@@ -115,11 +122,12 @@ def run_audits(audits: list[Audit], *, root: Path = ROOT) -> None:
     imports = _read_snapshot_headers(root, paths, embedded, native=True)
     # Standalone inputs can be imported by another registered fixture, but
     # they are deliberately outside Lake's production library roots.
-    registry = root / "scripts/verification/audit_cases.json"
-    fixture_paths = {
-        module_name_for_path(Path(row["file"])): row["file"]
-        for row in json.loads(registry.read_text(encoding="utf-8")).get("standalone", [])
-    } if registry.is_file() else {}
+    # Map actual imported module names to their resolved source paths instead
+    # of converting every unrelated registered standalone input to a Lean
+    # module name. A path like norm-pilot/CheckedKnownReader.lean is a valid
+    # direct audit file, not an importable production module.
+    fixture_paths = {audit.file.relative_to(root).as_posix()
+                     for audit in registered_standalone_audits(root)}
     headers = dict(zip(paths, imports, strict=True))
     modules: set[str] = set()
     fixture_order: list[str] = []
@@ -137,8 +145,8 @@ def run_audits(audits: list[Audit], *, root: Path = ROOT) -> None:
         for module in sorted(headers[path]):
             source = source_path_for_module(module)
             if source.parts[0] == "tests":
-                dependency = fixture_paths.get(module)
-                if dependency is None:
+                dependency = source.as_posix()
+                if dependency not in fixture_paths:
                     raise ValueError(f"Unregistered standalone audit import: {module}")
                 visit(dependency)
                 if dependency not in fixture_order:
