@@ -757,3 +757,49 @@ private def particle : Part := ⟨6,.lex .PART,some .discourse,false,true⟩
 #guard (extended [subject,marker,adjective,{particle with dep := none}]).toOption.isNone
 #guard (extended [subject,marker,adjective,{degree with dep := some .obj}]).toOption.isNone
 end NativeCopularLayout
+
+namespace IndependentUnspecifiedDomain
+open CnLaw CnLaw.Syntax CnLaw.Syntax.Static NativePredicationStatic CnLaw.Objects CnLaw.Organization
+edition_family for registered "fixture.unknown-domain" titled "Synthetic restrictions" where
+  enacted ("first",20260101)
+  amended ("second",20280101)
+
+formalized_article sample retained_from .enactedfirst where
+  | S statement source 27 "9"
+    | NOUN "birds" .nsubj => model subject : ObjectId := ⟨"fixture.birds"⟩
+    | VERB
+      | ADP .adjunction .obl
+        | ADP "within"
+        | NOUN "an area" .obl => model domain : SourceOperation := .unspecifiedDomain
+      | VERB "nest" => model act : ObjectId := ⟨"fixture.nest"⟩
+
+private def check : Bool := (show Option Bool from do
+  let k := sample.key `statement
+  let db ← archive [sample] editionFamily.reference? [.enactedfirst,.amendedsecond]
+    (fun key _ => if key == k then some (27,"9","birdswithinan areanest") else none)
+  for e in articleOrdinals.editions do
+    let selected ← (db.atEdition k e).toOption
+    let action ← field selected `statement.act
+    let domain ← field selected `statement.domain
+    let subject ← field selected `statement.subject
+    let p ← (action.predicateContentFor none).toOption
+    let key ← (p.unspecifiedDomainDemand (oid "observed-area") (19 : Nat)).toOption
+    let .withinScope scope verb member (some source) := key.role | none
+    guard (key.site == selected.record.site && key.occurrence == domain.id &&
+      scope == oid "observed-area" && verb == oid "nest" && member == oid "birds" &&
+      source.predicate == action.id && source.subject == subject.id && source.domain == domain.id &&
+      domain.objectReference.toOption.isNone && key.read [] == .undetermined &&
+      key.read [(key,.established),(key,.negated)] == .undetermined &&
+      key.read [(key,.negated)] == .negated && key.read [(key,.established)] == .established &&
+      (p.unspecifiedDomainDemand ⟨""⟩ (19 : Nat)).toOption.isNone)
+    let other ← (p.unspecifiedDomainDemand (oid "different-area") (19 : Nat)).toOption
+    guard (key.read [(other,.established)] == .undetermined)
+    let changed ← selectedEdit selected (fun i row => if i == domain.id then
+      {row with value := none} else row)
+    let bad ← (changed.atEdition k e).toOption
+    let verb ← field bad `statement.act
+    let frame ← (verb.predicateContentFor none).toOption
+    guard (frame.unspecifiedDomainDemand (oid "observed-area") (19 : Nat)).toOption.isNone
+  return true).getD false
+#guard check
+end IndependentUnspecifiedDomain
