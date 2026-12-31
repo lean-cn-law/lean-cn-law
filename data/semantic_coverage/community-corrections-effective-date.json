@@ -1,0 +1,20 @@
+[
+  {
+    "law_id": "cn_04_072",
+    "article": "63",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.EffectiveDate",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.EffectiveDate.art63_effective_on_date_established_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "63",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.EffectiveDate",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.EffectiveDate.art63_effective_on_date_negated_iff"
+  },
+  {
+    "law_id": "cn_04_072",
+    "article": "63",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.EffectiveDate",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.EffectiveDate.art63_effective_date_boundary"
+  }
+]
