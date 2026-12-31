@@ -40,7 +40,10 @@ formalized_article article113
       | DET "其他" .det => model complement : ReferentConstraint := (.complementFromSource `autonomousCommunity)
       | S .adjunction .acl
         | VERB "居住" => model reside : ObjectId := ⟨"cn.action.reside"⟩
-        | ADP "在本行政区域内" .obl => model localResidenceScope : ObjectId := ⟨"cn.scope.ownAdministrativeArea"⟩
+        | ADP .adjunction .obl
+          | ADP "在"
+          | NOUN "本行政区域" .obl => model localResidenceScope : ObjectId := ⟨"cn.scope.ownAdministrativeArea"⟩
+          | ADP "内" .case
         | PART "的"
       | NOUN "民族" => use_term ethnicEquality.communityTerm as otherEthnic
     | VERB
@@ -157,10 +160,17 @@ private def residenceSource113 (e : Edition) : Option Bool := do
   let area ← (query s `representation.localResidenceScope).toOption
   let scope ← residence.cursor.parent?
   let noun ← scope.parent?
+  let oblique ← area.cursor.parent?
+  let (opening,body) ← oblique.adposition .obl
+  let some [first,member,closing] := oblique.children | none
   return scope.node.row.grammar.dependency == some .acl &&
     (noun.children.getD []).any (·.id == community.id) &&
-    (scope.children.getD []).any (fun c => c.id == area.id && c.spelling == "在本行政区域内" &&
-      c.node.row.grammar.dependency == some .obl) &&
+    (scope.children.getD []).any (fun c => c.id == oblique.id &&
+      c.spelling == "在本行政区域内" && c.node.row.grammar.dependency == some .obl) &&
+    opening.id == first.id && body.id == member.id && body.id == area.id &&
+    opening.spelling == "在" && body.spelling == "本行政区域" &&
+    body.node.row.grammar.dependency == some .obl && closing.spelling == "内" &&
+    closing.node.row.grammar.dependency == some .case &&
     area.cursor.objectId.toOption == some ⟨"cn.scope.ownAdministrativeArea"⟩ &&
     area.cursor.modality.isNone && area.id != community.id &&
     residence.cursor.actionIdentity.toOption == some ⟨"cn.action.reside"⟩ &&
@@ -198,6 +208,9 @@ private def complementSource113 (e : Edition) : Option Bool := do
   let excluded ← (query s `representation.autonomousEthnicCommunity).toOption
   let residence ← (query s `representation.reside).toOption
   let autonomy ← (query s `representation.regionalImplement).toOption
+  let area ← (query s `representation.localResidenceScope).toOption
+  let oblique ← area.cursor.parent?
+  let (opening,body) ← oblique.adposition .obl
   let frame ← (action.cursor.predicateContentFor none).toOption
   let person : CnLaw.Objects.ObjectId := ⟨"fixture.community"⟩
   let d ← (frame.qualifiedClassComplement (1 : Nat) person).toOption
@@ -206,6 +219,11 @@ private def complementSource113 (e : Edition) : Option Bool := do
   let .qualifiedMembership actual base [] := d.base.role | none
   let .nominalPredicateCondition p localOwner .acl localClause _ := localKey.role | none
   let .nominalPredicateCondition q excludedOwner .acl excludedClause _ := excludedKey.role | none
+  let [localOblique] := localClause.obliques | none
+  let [localArea] := localOblique.members | none
+  guard (localOblique.occurrence == oblique.id && localOblique.adposition == some opening.id &&
+    localArea.occurrence == area.id && body.id == area.id &&
+    localArea.identity == ⟨"cn.scope.ownAdministrativeArea"⟩ && excludedClause.obliques.isEmpty)
   guard (marker.cursor.spelling == "其他" && marker.cursor.objectReference.toOption.isNone &&
     base.occurrence == included.id && localOwner.occurrence == included.id &&
     excludedOwner.occurrence == excluded.id && base.identity == excludedOwner.identity &&
@@ -240,6 +258,19 @@ private def complementSource113 (e : Edition) : Option Bool := do
     let badAction ← (query bad `representation.representation).toOption
     let badFrame ← (badAction.cursor.predicateContentFor none).toOption
     guard (badFrame.qualifiedClassComplement (1 : Nat) person).toOption.isNone
+  -- A same-text role mutation cannot turn the area's nominal oblique
+  -- into an object of residence or provide alternative scope evidence.
+  let rows := s.record.tree.rows.zipIdx.map fun (row,i) =>
+    if i == area.id then {row with grammar.dependency := some .obj} else row
+  let tree ← certify rows
+  guard (tree.index.text == s.record.tree.index.text)
+  let override (id : ProvisionId) (epoch : Edition) : Except Failure (CnLaw.Syntax.Static.Record Label Bindings) :=
+    if id == key && epoch == e then .ok ⟨s.record.site,tree⟩ else db.record id epoch
+  let changed : Registry Edition := {db with record := override}
+  let bad ← (changed.atEdition key e).toOption
+  let badAction ← (query bad `representation.representation).toOption
+  let badFrame ← (badAction.cursor.predicateContentFor none).toOption
+  guard (badFrame.qualifiedClassComplement (1 : Nat) person).toOption.isNone
   let missing ← (registryFor [article113]).toOption
   let without ← (missing.atEdition key e).toOption
   let missingAction ← (query without `representation.representation).toOption
