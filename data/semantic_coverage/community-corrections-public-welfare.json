@@ -1,0 +1,8 @@
+[
+  {
+    "law_id": "cn_04_072",
+    "article": "42",
+    "module": "CnLaw.Semantics.Procedural.CommunityCorrections.PublicWelfare",
+    "theorem": "CnLaw.Semantics.CommunityCorrections.PublicWelfare.art42_public_welfare_iff"
+  }
+]
