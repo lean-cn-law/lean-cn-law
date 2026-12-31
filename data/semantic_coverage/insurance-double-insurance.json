@@ -1,0 +1,20 @@
+[
+  {
+    "law_id": "cn_03_010",
+    "article": "56",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.DoubleInsurance",
+    "theorem": "CnLaw.Semantics.DoubleInsurance.insurer_share"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "56",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.DoubleInsurance",
+    "theorem": "CnLaw.Semantics.DoubleInsurance.statutory_conserves"
+  },
+  {
+    "law_id": "cn_03_010",
+    "article": "56",
+    "module": "CnLaw.Semantics.CivilCommercial.Insurance.DoubleInsurance",
+    "theorem": "CnLaw.Semantics.DoubleInsurance.definition_boundaries"
+  }
+]
